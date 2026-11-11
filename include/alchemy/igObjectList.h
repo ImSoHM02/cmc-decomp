@@ -36,6 +36,18 @@ public:
         }
         func_0013A800(this, index, 1, &object);
     }
+    /* hand: alch291 (ruling rename21). Stores object at index, counting the new element and
+       releasing the old one (igVisualContext::vfunc41C and vfunc424). */
+    void setObject(int index, igObject* object) {
+        if (object) {
+            igObjectRef::addRef(object);
+        }
+        igObject* old = ((igObject**)_data)[index];
+        if (old) {
+            igObjectRef::release(old);
+        }
+        set(index, object);
+    }
 };
 
 /* hand: alch3. Invented template between igObjectList and a typed list (twins1 and alch3

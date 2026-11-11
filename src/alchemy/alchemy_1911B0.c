@@ -4520,7 +4520,20 @@ igCustomState* igVisualContext::vfunc420(int collectionIndex, unsigned int state
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc420__15igVisualContextFiUi);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc424__15igVisualContextFi);
+igResult igVisualContext::vfunc424(int index) {
+    igCustomStateCollectionList* states = _customStates;
+    if (index >= states->_count || ((igObject**)states->_data)[index] == NULL) {
+        return D_0042B278;
+    }
+    for (int i = 0; i < _customFields->_count; i++) {
+        igCustomStateField* field = ((igCustomStateField**)_customFields->_data)[i];
+        if (field && index == field->_stateCollectionHandle) {
+            _customFields->setObject(i, NULL);
+        }
+    }
+    _customStates->setObject(index, NULL);
+    return D_0042B270;
+}
 
 /* Empties the custom field and custom state lists, releasing their entries (alch285). */
 void igVisualContext::vfunc428() {
@@ -6407,7 +6420,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8930);
 #endif
 
 /* Collects the vertex data of an array that func_001ADF00 accepts into list (alch129). */
-extern "C" void func_001A8A10(igVertexArray2* array, igRef<igObjectList>& list) {
+extern "C" void func_001A8A10(igVertexArray2* array, igRef<igVertexDataList> list) {
     func_00161BB0(list, 0);
     for (int i = 0; i < array->_objList->_count; i++) {
         igObject* item = ((igObject**)array->_objList->_data)[i];
@@ -7649,7 +7662,19 @@ void igPsx2VisualContext::vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ,
     *farZ = _viewportFar;
 }
 
+#ifdef NON_MATCHING
+void igPsx2VisualContext::vfunc2B8(const igVec4f* colour) {
+    _clearColor.x = colour->x;
+    _clearColor.y = colour->y;
+    _clearColor.z = colour->z;
+    _clearColor.w = colour->w;
+    _uiClearColor = ((unsigned int)(255.0f * _clearColor.y) << 8) + (unsigned int)(255.0f * _clearColor.x) +
+                    ((unsigned int)(255.0f * _clearColor.z) << 16) +
+                    ((unsigned int)(255.0f * (128.0f * _clearColor.w / 255.0f)) << 24);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2B8__19igPsx2VisualContextFPC7igVec4f);
+#endif
 
 void igPsx2VisualContext::vfunc2BC(unsigned int rgba) {
     _uiClearColor = (rgba & 0xFFFFFF) | (((rgba >> 1) & 0x7F000000) + (rgba & 0x1000000));
@@ -11700,7 +11725,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2VertexArray2FUiiiP15igVisualContext);
+int igPsx2VertexArray2::vfunc54(unsigned int flags, int count, int access, igVisualContext* context) {
+    if (_vertexStream == NULL) {
+        igRef<igVertexStream> created(igVertexStream::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        _vertexStream = created;
+    }
+    igVertexStream* stream = _vertexStream;
+    if (stream->_isConfigured) {
+        return 1;
+    }
+    igRef<igVertexDataList> list(igVertexDataList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    func_001A8A10(this, list);
+    stream->_primitive = (IG_GFX_DRAW)flags;
+    context->vfunc408(this, 0);
+    int result = stream->vfunc60(list, count, (igPrimLengthArray*)access, context);
+    return result;
+}
 
 void igPsx2VertexArray2::vfunc2C() {
     vfunc58();
