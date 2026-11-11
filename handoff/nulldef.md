@@ -1,28 +1,37 @@
-# Hand-off: null-default delay slot (chain nulldef, after nulldef3)
+# Hand-off: null-default delay slot (chain nulldef, after nulldef4)
 
 Read first: `docs/matching-notes.md` 3.0b52, "Null-default delay slot" (paragraph incl. the
-nulldef3 sentence, and the survey table); `docs/matching-log.md` "## nulldef3".
+nulldef3 and nulldef4 sentences, and the survey table: rows ending "(done, nulldef4)" are done);
+`docs/matching-log.md` "## nulldef4".
 
 Lever (ruling nulldef2): `const char* text = obj->_buffer;` then `text == NULL ? D_003F0408 : text`
-at the use (argument, assignment, or a second local). Where the string is read twice, assign
-`text = obj->_buffer;` again before the second use (vfunc60). Not the lever: `if (!text) text = D;`,
+at the use (argument, assignment, return, or `(...)[0]`). Where a string is read twice, assign
+`text = obj->_buffer;` again before the second use. Not the lever: `if (!text) text = D;`,
 `text ? text : D`, getString().
 
-Done (nulldef3, rows in `docs/hard-functions-done.md`): func_00167F50, func_00165E70,
-igMemoryPoolInfo vfunc5C, igMemoryPoolContextInfo vfunc60, func_0013D250 (all alchemy_1169E0).
-Join kinds covered: `lui` heads, `jal` heads (incl. `jal strcmp` in a loop), a `beqz` head with
-the extra `b join; lw`, and a site whose target slot is `nop`. Not tried: `lw`/`lb` heads,
-`b`/`jr` fall-throughs (func_00135790, func_00167980, func_00189B90).
+Join kinds covered so far: `lui`, `jal`, `beqz` (extra `b; lw`), `nop` slot (nulldef3); `lw`,
+`lb` (copy arm in the slot), `jr` with a `b` fall-through (nulldef4). None has failed.
 
-Open targets, in order
-1. The 21 bare survey functions in the table that are still INCLUDE_ASM (no drafts): write each
-   from the m2c draft with the lever in from the start; smallest first. Kinds to test first:
-   func_0013E300 (`lw` head), func_0016AF50 (`lb` head), func_00167980 (`jr` head, `b` ft).
-2. func_0014AD20 (guarded, 12 diffs): only the list store left (its row, part (1)).
+Done by nulldef4 (all alchemy_1169E0, bare and exact, rows in `hard-functions-done.md`):
+func_0013E300, func_0016AF50, func_00167980, func_0016B2D0, func_0013E490.
+
+Open targets, in order (smallest first; `python build/nulldef4/bare.py` lists them)
+1. func_0021B450, func_00200050 (alchemy_1DDC30), func_0013E5B0, func_00165CD0, func_0013E110,
+   func_001475F0, func_002196D0, vfunc64 igIniShaderFactory, func_00188020, func_00188930,
+   func_00167610, func_00189B90, func_00135790, func_00214EE0, func_00215EA0, func_00219A80.
+   No drafts yet: write each from the asm and the m2c draft
+   (`build/tools-shared/m2c/alchemy/<split unit>/FUNC.c`) with the lever in from the start.
+   func_0013E5B0/func_0013E110 belong to the driver database group next to func_0013E300
+   (entry classes `igDriverDatabaseSettings`/`Section` are defined just above it).
+2. func_0014AD20 (guarded, 12 diffs): list store only (its row, part (1)).
 3. igPsx2ControllerManager init (alchemy_18D5C0, guarded, 8 diffs): igRef tag byte stack slot
-   (120 vs 124) and the multitap bit-test registers; slot diffs gone. Its row.
+   and the multitap bit-test registers. Its row.
 
-Scripts (`build/nulldef3/`, gitignored): `mvrow.py UNIT FUNC LEVER` (move a row to done),
-`apply.py`/`guard.py` (blocks into src), `a1.txt`..`a4.txt`, `b1.txt`, `c1.txt` (try blocks).
-Score with `bash tools/lane/try.sh alchemy/alchemy_1169E0 build/nulldef3/X.txt`; a guarded
-region's block can be `//== NAME` then `#nm` for base-only scoring.
+What helped beyond the lever: `if (!a || strlen(a) == 0) ok = false; else ok = f(...)` for a
+shared `b` block; a loop counter declared at the function top to swap s0/s1 (func_0013E300);
+`p + (a + b)` to reuse a sum computed in a test (func_0016B2D0).
+
+Scripts (`build/nulldef4/`, gitignored): `bare.py` (open survey functions by size),
+`mark.py FUNC` (mark a survey row done), `mvrow.py UNIT FUNC LEVER`, `apply.py UNIT BLOCKS`,
+try blocks `e1`-`e3`, `f1`, `g1`, `h1`, `i1.txt`. Score with
+`bash tools/lane/try.sh alchemy/alchemy_1169E0 build/nulldef4/X.txt`.

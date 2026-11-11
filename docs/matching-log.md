@@ -6162,3 +6162,13 @@ Lane on the null-default delay slot (from `3ca24513`).
 - Exact in place: `func_0024A0E0` (alchemy_246400, 380 bytes; lever: `int addr` parameter, the game does not re-sign-extend it; the prototype of the guarded `func_0024A0A0` added above it), `func_00251BA0` (alchemy_251940, 496 bytes; levers: the sixteen matrix elements as locals loaded in the game's order and declared column by column in reverse (`float m33, m23, m13, m03;` ...), since 3.0.3 gives f20 and the lowest spill slot to the first declared; the scale loop as `do`/`while`).
 - Guarded: `func_002466E0` (row). Row only: `func_0024E050`.
 - Not started (16-byte templates copied with `lq`/`sq` into the stack: needs a 16-byte aligned template type first): `func_0024D8E0`, `func_0024DB90`, `func_0025B000` (24-byte SemaParam template, `lq` + `ld`).
+
+## nulldef4
+
+- Five survey functions written from the asm with the null-default lever in from the start, all
+  exact in alchemy_1169E0: func_0013E300 (0x184, `lw` heads; `if (!value || strlen(value) == 0)`
+  for the shared `b` block, `int i;` at the top for the s0/s1 split), func_0016AF50 (0xA8, `lb`
+  heads, four sites), func_00167980 (0x50, `jr` head and `b` fall-through), func_0016B2D0 (0xE8,
+  `jal` head; `_buffer + (position + length)`), func_0013E490 (0x11C, three sites on one
+  reassigned local). func_0013E300's third parameter is now `igRegistry*` to agree with
+  func_0013E490.
