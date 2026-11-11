@@ -5064,7 +5064,53 @@ extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, f
     *top = 2.0f * width + *bottom;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBAC0);
+/* Quaternion from a rotation matrix (the trace method; m[3][3] stands in for the 1). */
+extern "C" void func_001DBAC0(igQuaternionf* q, const igMatrix44f* m) {
+    float s;
+    float trace = m->m[0][0] + m->m[1][1] + m->m[2][2];
+    if (trace >= 0.0f) {
+        s = sqrtf(trace + 1.0f);
+        q->w = 0.5f * s;
+        s = 0.5f / s;
+        q->x = s * (m->m[2][1] - m->m[1][2]);
+        q->y = s * (m->m[0][2] - m->m[2][0]);
+        q->z = s * (m->m[1][0] - m->m[0][1]);
+    } else {
+        int i = 0;
+        if (m->m[1][1] > m->m[0][0]) {
+            i = 1;
+        }
+        if (m->m[2][2] > m->m[i][i]) {
+            i = 2;
+        }
+        switch (i) {
+        case 0:
+            s = sqrtf(m->m[0][0] - (m->m[1][1] + m->m[2][2]) + m->m[3][3]);
+            q->x = 0.5f * s;
+            s = 0.5f / s;
+            q->y = s * (m->m[0][1] + m->m[1][0]);
+            q->z = s * (m->m[2][0] + m->m[0][2]);
+            q->w = s * (m->m[2][1] - m->m[1][2]);
+            break;
+        case 1:
+            s = sqrtf(m->m[1][1] - (m->m[2][2] + m->m[0][0]) + m->m[3][3]);
+            q->y = 0.5f * s;
+            s = 0.5f / s;
+            q->z = s * (m->m[1][2] + m->m[2][1]);
+            q->x = s * (m->m[0][1] + m->m[1][0]);
+            q->w = s * (m->m[0][2] - m->m[2][0]);
+            break;
+        case 2:
+            s = sqrtf(m->m[2][2] - (m->m[0][0] + m->m[1][1]) + m->m[3][3]);
+            q->z = 0.5f * s;
+            s = 0.5f / s;
+            q->x = s * (m->m[2][0] + m->m[0][2]);
+            q->y = s * (m->m[1][2] + m->m[2][1]);
+            q->w = s * (m->m[1][0] - m->m[0][1]);
+            break;
+        }
+    }
+}
 
 /* Quaternion from rotation angles about x, y and z. */
 extern "C" void func_001DBCE0(igQuaternionf* q, float x, float y, float z) {
