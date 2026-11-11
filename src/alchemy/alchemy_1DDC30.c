@@ -10487,7 +10487,24 @@ extern "C" void func_00214CC0(igObject* object, void* arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214D40);
+extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const char* name);
+
+/* Loads the implementation registry named by _implementationName unless one is loaded and
+   reload is false; a different registry drops the interface (registry, file name and section)
+   before it is stored. Returns whether an implementation is held. */
+extern "C" bool func_00214D40(igIniShaderFactory* factory, bool reload) {
+    if (!reload && factory->_implementation) {
+        return true;
+    }
+    igRef<igRegistry> registry = func_0021B890(factory, factory->_implementationName._string);
+    if (registry != factory->_implementation) {
+        factory->_interface = NULL;
+        factory->_interfaceFileName = (const char*)NULL;
+        factory->_interfaceSection = -1;
+        factory->_implementation = registry;
+    }
+    return factory->_implementation != NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214EE0);
 
