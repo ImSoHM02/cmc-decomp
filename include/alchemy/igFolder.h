@@ -6,6 +6,7 @@
 #include "alchemy/igObject.h"
 
 class igStringRefList;
+class igStringObj; /* hand: rename20 */
 
 /* igFolder: meta 0x0046FF10, size 0xC, registered by func_00126E00.
    vtable 0x00461480 (23 slots; from factory + getMeta slot).
@@ -16,7 +17,7 @@ class igStringRefList;
 class igFolder : public igObject {
 public:
     IG_DECLARE_META(igFolder)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual igRef<igStringObj> vfunc54(const char* name); /* 0x54: new string formatted from _folderName and name (D_00429EB8) */ /* hand: rename20 */
     virtual igRef<igStringRefList> vfunc58(); /* 0x58 */ /* hand: alch192, igPsx2Folder fills an igStringRefList from fioDopen */
     virtual igRef<igStringRefList> vfunc5C(); /* 0x5C */ /* hand: alch192, as 0x58 */
     virtual igRef<igStringRefList> vfunc60(); /* 0x60 */ /* hand: alch192, as 0x58 */

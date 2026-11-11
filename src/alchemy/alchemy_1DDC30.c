@@ -10276,7 +10276,7 @@ void igInterpretedShader::vfunc74() {
     mask->setCount(0, sizeof(unsigned int));
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShader);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShaderPv);
 
 struct UnkSelectNode {
     unsigned char _unknown00[0x74];
@@ -11030,7 +11030,7 @@ igObject* igShaderInfo::vfunc58(const char* name) {
     return func_00161F90(_factoryList, igNamedObject_k_name, D_0043AAC8);
 }
 
-bool igShaderProcessor::vfunc58(igSimpleShader* shader) {
+bool igShaderProcessor::vfunc58(igSimpleShader* shader, void* arg) {
     return shader->_shaderData->_attrPushLists->_count > 0;
 }
 
@@ -11323,9 +11323,9 @@ void igTransform::vfunc74() {
 void igTransformSource::vfunc7C() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igTransformSequenceFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igTransformSequenceFiP11igMatrix44f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__19igTransformSequenceFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__19igTransformSequenceFiP11igMatrix44f);
 
 
 bool igTransformSequence::vfunc6C() {
@@ -11375,11 +11375,11 @@ void igTransformSequence1_5::vfuncF0(long offset) {
     _keyframeTimeOffset = offset;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5FiP11igMatrix44f);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__22igTransformSequence1_5Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5FiP11igMatrix44f);
 
 extern "C" void func_0022C600() {
     igMetaObject* meta = igTransformSequence1_5::_Meta;

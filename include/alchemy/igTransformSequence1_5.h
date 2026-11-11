@@ -39,8 +39,8 @@ public:
     virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand: toolsfix6 */
     virtual long vfunc74(); /* 0x74 */ /* hand: alch14 */
     virtual long vfunc78(); /* 0x78 */ /* hand: alch14 */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 (igTransformSequence) */ /* hand: rename20 */
+    virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 (igTransformSequence) */ /* hand: rename20 */
     virtual void vfunc88(int index); /* 0x88: removes key frame index from the lists (alch147) */
     virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */

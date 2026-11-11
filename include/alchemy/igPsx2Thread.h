@@ -34,7 +34,7 @@ public:
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_0018B6B0) */
     virtual igResult vfunc74(); /* 0x74 hand: alch64 igResult; twins1, the class's vtable fills this slot (func_0018B8B0) */
     virtual bool vfunc78(); /* 0x78 hand: twins1, alch54 bool, the class's vtable fills this slot (func_0018B860) */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual igResult vfunc9C(bool wait, void** result); /* 0x9C join: waits on _threadDoneSema, hands back _result */ /* hand: rename20 */
     virtual int vfuncA0(); /* 0xA0 override; signature from igThread */ /* hand: toolsfix6 */
     virtual int vfuncA4(); /* 0xA4 override; signature from igThread */ /* hand: toolsfix6 */
     virtual igResult vfuncA8(); /* 0xA8 */ /* hand: alch64 igResult */
