@@ -5453,3 +5453,17 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 
 - igLocationTable::vfunc6C (0x14D8A0) and igSymbolTable::vfunc6C (0x16D490) exact: the grow test written `getCount() + n > getCapacity()` (not `getCapacity() < getCount() + n`) loads the count first and fills the delay slot with `sll a1`; igSymbolTable's index declared after the two -1 locals. Blocks `build/alch284/u1.txt`, `v1.txt`.
 - func_00228D00 (igSorter): 13 diffs best (`s5.txt`); func_00228840 holds six swaps of the same shape (second site for the swap-inline ruling); the outer `d[0]` CSE is the open puzzle (row).
+
+## alch286
+
+Lane alch286 (chain alch252), units alchemy_1169E0 and alchemy_1DDC30, 3.0b52.
+- Exact: `func_00224A60` (1DDC30; the node and source classes are unknown, so local view
+  structs `UnkTransformNode`/`UnkTransformSource`; the prototype now takes `UnkTransformNode*`,
+  which put the node in s1: with a cast local it sat in s0, 18 diffs), `func_0013C390`
+  (igDirectory make-concrete loop, unsigned count/index for the `sltu`), `func_0014CDB0`
+  (__internalObjectList insert; func_0014CFB0's grow test as template), `func_00159850`
+  (pool info by name; `int i;` declared before `int count` swaps s0/s1), `func_0015F110`
+  (finish a read object: slots 0x4C, 0x08, 0x30, 0x20, then the meta's instance count/list).
+- Open with rows: `func_0013DD90` (char re-extension), `func_00162150` (final delay slot).
+- Not tried: igArkCore's initialiser `func_00134F50` needs many header fields (one batched
+  header edit); func_00154050/func_00154220 need the pool-manager class with 40 0x90 records.
