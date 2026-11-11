@@ -11011,7 +11011,56 @@ extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string);
 extern "C" bool func_0013EA10(igDriverDatabase* database, igDriverDatabaseSettings* entry);
 extern "C" bool func_0013ED10(igDriverDatabase* database, igDriverDatabaseSection* entry);
 
+#ifdef NON_MATCHING
+/* Reads the next database entry: a "SETTINGS" block or one of the 13 named sections; returns it,
+   or NULL at the end of the text or when it fails to parse. */
+extern "C" void* func_0013E110(igDriverDatabase* database) {
+    void* result = NULL;
+    int i;
+    int section;
+    bool found;
+    igStringObj* string = NULL;
+    func_0013E740(database);
+    if (*database->_dbIndex == '\0') {
+        return NULL;
+    }
+    if (func_0013E800(database, &string)) {
+        const char* text = string->_buffer;
+        if (strcmp(text == NULL ? D_003F0408 : text, D_00429B00) == 0) {
+            igDriverDatabaseSettings* settings = new igDriverDatabaseSettings;
+            if (func_0013EA10(database, settings)) {
+                result = settings;
+            } else {
+                delete settings;
+            }
+        } else {
+            section = -1;
+            found = false;
+            for (i = 0; i < 13; i++) {
+                const char* name = D_00429A60[i];
+                text = string->_buffer;
+                if (strcmp(text == NULL ? D_003F0408 : text, name) == 0) {
+                    section = i;
+                    found = true;
+                    break;
+                }
+            }
+            if (found) {
+                igDriverDatabaseSection* entry = new igDriverDatabaseSection(section);
+                if (func_0013ED10(database, entry)) {
+                    result = entry;
+                } else {
+                    delete entry;
+                }
+            }
+        }
+        igObjectRef::release(string);
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013E110);
+#endif
 
 extern "C" int func_0013EF60(igDriverDatabase* database, int section);
 extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name, igRegistry* registry,
