@@ -20074,7 +20074,61 @@ igResult igStackMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, v
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igStackMemoryPoolFUsPUiPPv);
 #endif
 
+#ifdef NON_MATCHING
+igResult igStackMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) {
+    unsigned int total = 0;
+    unsigned int padSum = 0;
+    unsigned int i;
+    for (i = 0; i < count; i++) {
+        total += sizes[i];
+        padSum += (unsigned short)(_alignment < alignments[i] ? alignments[i] : _alignment);
+    }
+    padSum -= count;
+    total += padSum + count * 4;
+    unsigned int nextInt;
+    unsigned int stackPtr;
+    stackPtr = _stackPtr;
+    nextInt = _nextInt;
+    if (total <= nextInt + 4 - stackPtr) {
+        for (i = 0; i < count; i++) {
+            unsigned short align = _alignment < alignments[i] ? alignments[i] : _alignment;
+            unsigned int padding = (align - 1) & (align - (_stackPtr & (align - 1)));
+            unsigned int size = padding + sizes[i];
+            blocks[i] = (void*)(_stackPtr + padding);
+            _stackPtr += size;
+            *(unsigned int*)nextInt = size;
+            nextInt -= 4;
+        }
+        _nextInt = nextInt;
+        return D_0042B270;
+    }
+    if (total - padSum <= nextInt + 4 - stackPtr) {
+        for (i = 0; i < count; i++) {
+            unsigned short align = _alignment < alignments[i] ? alignments[i] : _alignment;
+            unsigned int padding = (align - 1) & (align - (_stackPtr & (align - 1)));
+            unsigned int size = padding + sizes[i];
+            if (nextInt - stackPtr < size) {
+                break;
+            }
+            blocks[i] = (void*)(_stackPtr + padding);
+            stackPtr += size;
+            *(unsigned int*)nextInt = size;
+            nextInt -= 4;
+        }
+        if (i == count) {
+            _stackPtr = stackPtr;
+            _nextInt = nextInt;
+            return D_0042B270;
+        }
+    }
+    for (i = 0; i < count; i++) {
+        blocks[i] = NULL;
+    }
+    return D_0042B278;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE8__17igStackMemoryPoolFUsPUiPPvPUs);
+#endif
 
 unsigned int igStackMemoryPool::vfunc13C(void* block) {
     if (!vfunc140(block)) {

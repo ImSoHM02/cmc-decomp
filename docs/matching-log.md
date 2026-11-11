@@ -5892,6 +5892,16 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - Target 1 closed: `build/refit4/t9scan.py` lists guarded game functions with `jalr $t9`; every one already calls through C++ virtuals or the typed `UnkNodeVtbl` (game_36DCC0, in the parked `func_0036E510`). The other function-pointer members in game units (`UnkDrawState::callback`, `UnkSoundReq::callback`, `follow` in stage.h) are real callbacks assigned from functions, and their callers use `jalr $v0`. No function-table view struct is left in `src/game/`.
 - Colouring dumps (build/refit4/d1-d7) for func_003AE2E0, func_002E6000, func_0038B070, func_00377B20, func_002D2D90, func_0035A3A0: 2.3 numbers virtual registers in code-selection order and sweeps the highest first; each game colouring needs a local swept before one defined earlier (rows updated with the replay results). func_003AE2E0 27 -> 25 words with `u8 w`/`u8 h` locals (the zext order now matches). Nothing made exact.
 
+## alch314
+
+- igStackMemoryPool::vfuncE8 (0x184AD0): guarded draft at 3 diffs (block `build/alch314/e8_v7.txt`).
+  `padSum -= count; total += padSum + count * 4;`, C89 `unsigned int nextInt; unsigned int stackPtr;`
+  assigned stackPtr first (39 -> 10), the mask inline as `align - 1` (10 -> 3; fast loop exact).
+  Left: the checked loop's `padding` register (s0 vs t9). A mask local in the checked loop only: 8.
+- igStackMemoryPool::vfuncE4: E8's spelling (C89 nextInt/stackPtr, `nextInt + 4 - stackPtr`, loads
+  before `total +=`) stays at 5; the alch311 draft (2 diffs) stays.
+- Nothing linked.
+
 ## alch312
 - func_00214D40 (igIniShaderFactory implementation load, 408 bytes) exact first try: `if (!reload && factory->_implementation) return true;`, the registry from `func_0021B890(factory, name)` by value, the interface dropped with `_interfaceFileName = (const char*)NULL` before `_implementation = registry`.
 - func_0021E930 (world-transform walk, 412 bytes) exact: view struct `UnkWorldTransform : igTransform` (meta D_00473000, world matrix 0x6C, igMatrixObject 0xAC) as the typed first parameter (a cast local put the node in s3 instead of s5); the caller func_00209660 casts its node at both calls (byte-identical). pool and attr declared C89-style before the child at the loop top (child to s0). `D_00473000 == child->getMeta()` (the global is loaded before the call).
