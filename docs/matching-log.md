@@ -5448,3 +5448,9 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Not exact: `func_00228D00` (hard-functions row: an inline igTDataList swap gets to 17 diffs, needs a ruling).
 - Scripts in `build/alch283/`: rename14's apply.py, guard.py, sh.py, cands2.py (paths set), docs283.py; blocks ok1.txt, ok2.txt, d1.txt (exact), c1.txt (func_00228D00 test).
 - GATES alch283: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 8429 -> 8434
+
+## alch285
+- Exact: `func_001ABF80` (the position/normal component count: the five scalar list types share one `||` test returning `_componentSize`, as the twin `func_001AC0D0`), `igPsx2ParticleArray::vfunc48` (copies the hardware particles back with `*dst = *src` on `igParticle`: the implicit assignment calls the out-of-line `__as__7igVecNf` copies the target shows), `igTextureAttr::vfunc90` (sscanf of `D_00426300` into a 0x2000 name buffer and eight ints, `NO_IMAGE` unless the image has a name, `getFileName(_pNameString._string)`), `igVisualContext::vfunc428` (empties `_customFields` then `_customStates`: a release loop and a NULL loop, each with `count` re-read into a local), `func_001B3E20` (binds an igClut to a CLUT handle).
+- Not exact (guarded, rows): `igGeometryAttr1_5::vfunc58` (65 diffs, scheduling), `func_001B2270` (66 diffs, one `_count` CSE; `igPsx2BufList::isUsed` added to the local record).
+- Need a symbol rename before they can be written (mangled `Fv` but the code reads a1/a2): igVertexArray2Helper::vfuncB4 `(int index, int component)` returning a byte, igTextureInfo::vfunc5C (returns an igRef through a0, takes two pointers), igVertexArray2::vfunc54 (called with four zero arguments from igVisualContext::vfunc408), igVisualContext::vfunc410 `(int index)` (a meta-field lookup with a 47-entry jump table).
+- Scripts in `build/alch285/`: rename16's py tools (paths set), blocks b1-b7.txt, addfree.py, logentry.py.
