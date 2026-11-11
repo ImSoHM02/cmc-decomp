@@ -24290,18 +24290,24 @@ extern "C" int toupper(int c);
 
 /* Joins a device prefix and a file name into a counted path. A "cdrom0:" prefix gets a
    separator when the name has none, a version suffix, and the part after the device
-   upper-cased with '/' turned into '\\'. */
+   upper-cased with '/' turned into '\\'. Draft (colour1): one function-level `length` for
+   every append (one variable live at all four sites) gives 16 -> 4 diffs: only the first
+   append, inside the separator test, still swaps the string and length registers. */
 extern "C" igStringRef func_00188020(const char* prefix, const char* name) {
     igRef<igStringObj> string(igStringObj::instantiateFromPool(NULL), igTakeReference());
+    int length;
     if (prefix == NULL) {
         func_0016ACE0(string, name);
     } else if (prefix[0] == 'c') {
         func_0016ACE0(string, prefix);
         if (name[0] != '\\' && name[0] != '/') {
-            appendText(string, D_0042EF58);
+            length = string->_length;
+            func_0016AD80(string, D_0042EF58, length, strlen(D_0042EF58));
         }
-        appendText(string, name);
-        appendText(string, D_0042EF60);
+        length = string->_length;
+        func_0016AD80(string, name, length, strlen(name));
+        length = string->_length;
+        func_0016AD80(string, D_0042EF60, length, strlen(D_0042EF60));
         int end = strlen(name) + 8;
         for (int i = 7; i < end; i++) {
             char* p = string->_buffer + i;
@@ -24313,7 +24319,8 @@ extern "C" igStringRef func_00188020(const char* prefix, const char* name) {
         }
     } else {
         func_0016ACE0(string, prefix);
-        appendText(string, name);
+        length = string->_length;
+        func_0016AD80(string, name, length, strlen(name));
     }
     const char* text = string->_buffer;
     igStringRef path(text == NULL ? D_003F0408 : text);
