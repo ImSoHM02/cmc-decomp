@@ -8350,7 +8350,21 @@ extern "C" int func_001FCA40(igAnimationBinding* binding, int track) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCA40);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCAC0);
+/* Creates the bone-info pool D_00473BC0 (reset mode off) and the animation-state pool
+   D_00473BD8 in the module pool, releasing the previous ones. */
+extern "C" void func_001FCAC0() {
+    igMemoryPool* pool = func_001523F0();
+    if (D_00473BC0) {
+        igObjectRef::release(D_00473BC0);
+    }
+    D_00473BC0 = igAnimationCombinerBoneInfoPool::instantiateFromPool(pool);
+    D_00473BC0->_resetMode = false;
+    pool = func_001523F0();
+    if (D_00473BD8) {
+        igObjectRef::release(D_00473BD8);
+    }
+    D_00473BD8 = igAnimationStatePool::instantiateFromPool(pool);
+}
 
 extern "C" void func_001FCB80() {
     if (D_00473BC0) {
@@ -8957,7 +8971,26 @@ extern "C" void func_00202820(igBitMask* mask)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002028B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202A00);
+extern "C" void func_002028B0(igBitMask* mask, unsigned int count);
+/* Appends one bit to the mask: grows it by one (func_002028B0) and sets or clears the new
+   bit. */
+extern "C" void func_00202A00(igBitMask* mask, bool value) {
+    unsigned int index = mask->_bitCount;
+    func_002028B0(mask, index + 1);
+    if (value) {
+        int word = index >> 5;
+        unsigned int bits = (1 << (index & 31)) | ((unsigned int*)mask->_data)[word];
+        if (mask->_count != 0 && word >= 0 && word < mask->_count) {
+            ((unsigned int*)mask->_data)[word] = bits;
+        }
+    } else {
+        int word = index >> 5;
+        unsigned int bits = ~(1 << (index & 31)) & ((unsigned int*)mask->_data)[word];
+        if (mask->_count != 0 && word >= 0 && word < mask->_count) {
+            ((unsigned int*)mask->_data)[word] = bits;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202AD0);
 
@@ -9136,7 +9169,28 @@ void igCommonTraversal::vfunc70() {
     _sorter->vfunc54(_attrStack);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__17igCommonTraversalFv);
+extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
+/* Resets the traversal for a new pass: opens the sorter's output unless it is already created,
+   resets the attribute stack and the sorter, and empties the attribute pools and the palette
+   lists. */
+void igCommonTraversal::vfunc74() {
+    if (!_sorter->_outputCreated) {
+        func_002281D0(_sorter, _attrStack);
+    }
+    _timeBuffered = false;
+    _attrStack->vfunc54();
+    _sorter->vfunc58();
+    _matrixPool->_freeIndex = 0;
+    _blendMatrixPool->_freeIndex = 0;
+    _texMatPool->_freeIndex = 0;
+    _vertexBlendMatListPool->_freeIndex = 0;
+    _blendMatricesAttrPool->_freeIndex = 0;
+    _matrixObjectPool->_freeIndex = 0;
+    _projectionMatrixPool->_freeIndex = 0;
+    _timePool->_freeIndex = 0;
+    _boneMatrixPaletteList->_count = 0;
+    _blendMatrixPaletteList->_count = 0;
+}
 
 extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src);
 
@@ -10634,7 +10688,27 @@ extern "C" void func_002247F0(UnkListNode* node, igTraversal* traversal) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224870);
+extern "C" void func_001DA220(igMatrix44f* matrix, const igVec3f* scale);
+extern "C" void func_001DA0B0(igMatrix44f* matrix, const igVec3f* translation);
+/* Builds a texture-projection matrix: out = base * a * b, then the bias that maps clip space
+   to texture space (scale 0.5, -0.5, 0; translate 0.5, 0.5, 1). */
+extern "C" void func_00224870(void* node, const igMatrix44f* base, const igMatrix44f* a, const igMatrix44f* b, igMatrix44f* out) {
+    func_001D9F90(out, base);
+    func_001D9B90(out, out, a);
+    func_001D9B90(out, out, b);
+    igMatrix44f bias;
+    igVec3f scale;
+    scale.x = 0.5f;
+    scale.y = -0.5f;
+    scale.z = 0.0f;
+    func_001DA220(&bias, &scale);
+    igVec3f translation;
+    translation.x = 0.5f;
+    translation.y = 0.5f;
+    translation.z = 1.0f;
+    func_001DA0B0(&bias, &translation);
+    func_001D9B90(out, out, &bias);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224930);
 
@@ -10845,11 +10919,50 @@ void igShaderData::vfunc58(igObject* push, igObject* pop, igObject* child) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc5C__12igShaderDataFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226B50);
+/* Sets the attribute push list at index (counted). */
+extern "C" void func_00226B50(igShaderData* data, int index, igAttrList* list) {
+    igAttrListList* lists = data->_attrPushLists;
+    if (list) {
+        igObjectRef::addRef(list);
+    }
+    igObject* old = ((igObject**)lists->_data)[index];
+    if (old) {
+        igObjectRef::release(old);
+    }
+    if (lists->_count != 0 && index >= 0 && index < lists->_count) {
+        ((igObject**)lists->_data)[index] = list;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226C10);
+/* Sets the attribute pop list at index (counted). */
+extern "C" void func_00226C10(igShaderData* data, int index, igAttrList* list) {
+    igAttrListList* lists = data->_attrPopLists;
+    if (list) {
+        igObjectRef::addRef(list);
+    }
+    igObject* old = ((igObject**)lists->_data)[index];
+    if (old) {
+        igObjectRef::release(old);
+    }
+    if (lists->_count != 0 && index >= 0 && index < lists->_count) {
+        ((igObject**)lists->_data)[index] = list;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00226CD0);
+/* Sets the child list at index (counted). */
+extern "C" void func_00226CD0(igShaderData* data, int index, igNodeList* list) {
+    igNodeListList* lists = data->_childLists;
+    if (list) {
+        igObjectRef::addRef(list);
+    }
+    igObject* old = ((igObject**)lists->_data)[index];
+    if (old) {
+        igObjectRef::release(old);
+    }
+    if (lists->_count != 0 && index >= 0 && index < lists->_count) {
+        ((igObject**)lists->_data)[index] = list;
+    }
+}
 
 void igShaderData::vfunc40() {
     igObject::vfunc40();
@@ -11848,7 +11961,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__26igPsx2Environm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC4__26igPsx2EnvironmentMapShaderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC8__26igPsx2EnvironmentMapShaderFv);
+/* Releases the shader's PS2 attributes after the base class's step. */
+void igPsx2EnvironmentMapShader::vfuncC8() {
+    igEnvironmentMapShader2::vfuncC8();
+    _envMapBlendFunc = NULL;
+    _envMapTexGenMatrix = NULL;
+    _multiPassEnable = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2EnvironmentMapShaderFP11igTraversal);
 
