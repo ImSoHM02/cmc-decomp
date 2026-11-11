@@ -11003,7 +11003,7 @@ extern "C" bool func_001661C0(igRegistry* registry, int section, const char* nam
                               igRef<igStringObj>* value, const char* defaultValue, int a);
 extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
 /* One name = value line of a driver database settings block (invented). */
-struct igDriverDatabaseValue {
+struct UnkDriverDatabaseValue {
     igStringObj* _name;
     igStringObj* _value;
 };
@@ -11014,7 +11014,7 @@ extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, ig
                               int section) {
     igRef<igStringObj> value(igStringObj::instantiateFromPool(func_00160E30(database)), igTakeOver);
     for (int i = 0; i < values->_count; i++) {
-        igDriverDatabaseValue* pair = ((igDriverDatabaseValue**)values->_data)[i];
+        UnkDriverDatabaseValue* pair = ((UnkDriverDatabaseValue**)values->_data)[i];
         const char* text = pair->_name->_buffer;
         func_001661C0(registry, section, text == NULL ? D_003F0408 : text, &value, D_00427ED0, 0);
         text = pair->_name->_buffer;
