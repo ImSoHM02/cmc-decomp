@@ -10238,7 +10238,24 @@ extern "C" igObject* func_0013C380(igObjectList* list, const char* name) {
     return func_00161F90(list, igNamedObject_k_name, name);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013C390);
+/* Makes the directory concrete once: hands each object entry's object its type meta (slot
+   0x4C) when that meta has an abstract proxy. */
+extern "C" void func_0013C390(igDirectory* dir) {
+    if (dir->_concreteState == 1) {
+        return;
+    }
+    unsigned int count = dir->_count;
+    for (unsigned int i = 0; i < count; i++) {
+        igObjectDirEntry* entry = (igObjectDirEntry*)func_0013B450(dir, i);
+        if (entry && func_00160B00(entry, igObjectDirEntry::_Meta)) {
+            igMetaObject* meta = entry->_typeMeta;
+            if (meta && meta->_abstractProxy) {
+                ((igObject*)entry->_ref)->vfunc4C(meta);
+            }
+        }
+    }
+    dir->_concreteState = 1;
+}
 
 extern "C" void func_0013C450(igDirectory* directory, const char* name) {
     directory->_name = name;
@@ -11954,7 +11971,19 @@ extern "C" igObject* func_0014CD10(__internalObjectList* list, igMetaField* fiel
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CDB0);
+/* Inserts the object at index, growing the list when it is full (as func_0014CFB0) and moving
+   the later objects up one. */
+extern "C" void func_0014CDB0(__internalObjectList* list, int index, igObject* object) {
+    int count = list->_count;
+    if (count >= (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*)))) {
+        func_0014CC20(list, count);
+    }
+    for (int i = list->_count; i > index; i--) {
+        list->_data[i] = list->_data[i - 1];
+    }
+    list->_data[index] = object;
+    list->_count++;
+}
 
 extern "C" int func_0014CE70(__internalObjectList* list, int index) {
     int i;
@@ -13870,7 +13899,18 @@ extern "C" void func_00159760(igMemoryPoolContextInfo* info, igMemoryPoolInfo* i
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159790);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159850);
+/* The pool info with the given name, or NULL (an unnamed info compares as D_0042F108). */
+extern "C" igMemoryPoolInfo* func_00159850(igMemoryPoolContextInfo* info, const char* name) {
+    int i;
+    int count = info->_memoryPoolInfos->_count;
+    for (i = 0; i < count; i++) {
+        igMemoryPoolInfo* item = ((igMemoryPoolInfo**)info->_memoryPoolInfos->_data)[i];
+        if (item && strcmp(item->_name._string ? item->_name._string : D_0042F108, name) == 0) {
+            return item;
+        }
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159910);
 
@@ -14901,7 +14941,25 @@ extern "C" void func_0015F060(igObject* object, igMetaObject* meta) {
     func_0015F6C0(object);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F110);
+/* Finishes a read object: hands it its type meta (slot 0x4C) when that meta has an abstract
+   proxy, runs its slots 0x08, 0x30 and 0x20, then counts it in its class meta and adds it to
+   the meta's instance list when there is one. */
+extern "C" void func_0015F110(void* ref, igMetaObject* meta) {
+    igObject* object = (igObject*)ref;
+    if (meta && meta->_abstractProxy) {
+        object->vfunc4C(meta);
+    }
+    object->vfunc08(0);
+    object->vfunc30(false);
+    object->vfunc20(1);
+    igMetaObject* objectMeta = object->getMeta();
+    if (objectMeta) {
+        objectMeta->_instanceCount++;
+        if (objectMeta->_instances) {
+            func_0014CFB0(objectMeta->_instances, object);
+        }
+    }
+}
 
 extern "C" igObject* func_0015F540(igMemoryPool* pool);
 

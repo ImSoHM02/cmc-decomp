@@ -224,7 +224,8 @@ extern "C" void func_001F5080();
 #include "alchemy/igGeometryAttr.h" /* hand: alch121 (igGeometry::vfunc94) */
 #include "alchemy/igGroup.h" /* hand: alch19 */
 /* hand: alch22. Module functions of this unit named by address; signatures read from the code. */
-extern "C" void func_00224A60(igObject* a, igObject* b);
+struct UnkTransformNode;
+extern "C" void func_00224A60(UnkTransformNode* node, igObject* traversal);
 extern "C" void func_0020FF70(igObject* a, igObject* b);
 extern "C" igObject* func_00208A10(igObject* a, igObject* b);
 extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonTraversal* traversal);
@@ -9335,7 +9336,7 @@ extern "C" int func_0020B110(igTraversal* t, igObject* o) {
 }
 
 extern "C" int func_0020B170(igObject* a, igObject* b) {
-    func_00224A60(b, a);
+    func_00224A60((UnkTransformNode*)b, a);
     return 0;
 }
 
@@ -10584,7 +10585,46 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224870);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224930);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224A60);
+/* hand: alch286. Views of the node class traversed by func_0020B170 and of the object at its
+   0xC8 (both classes unknown); only the fields func_00224A60 touches. */
+struct UnkTransformSource {
+    unsigned char _unknown00[0x60];
+    float _scale; /* 0x60 */
+    unsigned char _unknown64[0x10];
+    igVec3f _position; /* 0x74 */
+    igVec3f _direction; /* 0x80 */
+};
+struct UnkTransformNode {
+    unsigned char _unknown00[0x20];
+    igVec3f _position; /* 0x20 */
+    igVec3f _direction; /* 0x2C */
+    float _scale; /* 0x38 */
+    unsigned char _unknown3C[0x2C];
+    int _initialized; /* 0x68 */
+    unsigned char _unknown6C[0x5C];
+    UnkTransformSource* _source; /* 0xC8 */
+};
+extern "C" void func_002234B0(UnkTransformNode* node);
+extern "C" void func_00223E80(UnkTransformNode* node);
+extern "C" void func_00224930(UnkTransformNode* node, char* data);
+extern "C" void func_00224540(UnkTransformNode* node, igObject* traversal);
+
+/* Sets the node up once, copies its source's position, direction and scale when it has a
+   source, then runs the two update steps with the traversal. */
+extern "C" void func_00224A60(UnkTransformNode* node, igObject* traversal) {
+    if (!node->_initialized) {
+        func_002234B0(node);
+        func_00223E80(node);
+        node->_initialized = 1;
+    }
+    if (node->_source) {
+        node->_position = node->_source->_position;
+        node->_direction = node->_source->_direction;
+        node->_scale = node->_source->_scale;
+    }
+    func_00224930(node, (char*)traversal + 0xA4);
+    func_00224540(node, traversal);
+}
 
 igObject* igSceneInfo::vfunc58(const char* name) {
     if (strcmp(name, _name._string) == 0) {

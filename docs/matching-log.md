@@ -5460,3 +5460,16 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Need a symbol rename before they can be written (mangled `Fv` but the code reads a1/a2): igVertexArray2Helper::vfuncB4 `(int index, int component)` returning a byte, igTextureInfo::vfunc5C (returns an igRef through a0, takes two pointers), igVertexArray2::vfunc54 (called with four zero arguments from igVisualContext::vfunc408), igVisualContext::vfunc410 `(int index)` (a meta-field lookup with a 47-entry jump table).
 - Scripts in `build/alch285/`: rename16's py tools (paths set), blocks b1-b9.txt (b8, b9: func_001A7C10 tries, 99 and 26 diffs, row), addfree.py, logentry.py.
 - GATES alch285: build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (5 now 100%), 0 worse, 0 new; matched functions 8440 -> 8445
+
+## alch286
+Lane alch286 (chain alch252), units alchemy_1169E0 and alchemy_1DDC30, 3.0b52.
+- Exact: `func_00224A60` (1DDC30; the node and source classes are unknown, so local view
+  structs `UnkTransformNode`/`UnkTransformSource`; the prototype now takes `UnkTransformNode*`,
+  which put the node in s1: with a cast local it sat in s0, 18 diffs), `func_0013C390`
+  (igDirectory make-concrete loop, unsigned count/index for the `sltu`), `func_0014CDB0`
+  (__internalObjectList insert; func_0014CFB0's grow test as template), `func_00159850`
+  (pool info by name; `int i;` declared before `int count` swaps s0/s1), `func_0015F110`
+  (finish a read object: slots 0x4C, 0x08, 0x30, 0x20, then the meta's instance count/list).
+- Open with rows: `func_0013DD90` (char re-extension), `func_00162150` (final delay slot).
+- Not tried: igArkCore's initialiser `func_00134F50` needs many header fields (one batched
+  header edit); func_00154050/func_00154220 need the pool-manager class with 40 0x90 records.
