@@ -85,6 +85,12 @@
 #include "alchemy/igInfo.h"
 #include "alchemy/igIniShaderFactory.h"
 #include "alchemy/igIntList.h"
+#include "alchemy/igLightingStateAttr.h" /* hand: alch318 */
+#include "alchemy/igTextureStateAttr.h" /* hand: alch318 */
+#include "alchemy/igAlphaStateAttr.h" /* hand: alch318 */
+#include "alchemy/igGeometryMaskAttr.h" /* hand: alch318 */
+#include "alchemy/igStencilFunctionAttr.h" /* hand: alch318 */
+#include "alchemy/igMath.h" /* hand: alch318 (igFabs) */
 #include "alchemy/igIntListList.h"
 #include "alchemy/igInterpretedShader.h"
 #include "alchemy/igInterpretedShaderData.h"
@@ -11017,16 +11023,62 @@ void igMorphInstance::vfunc40() {
     func_00213D90(this, 4, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002209F0);
-
 /* View of the node class whose meta is D_00472EF8 (no field metadata; its traversal callback is
    func_002087A0). Invented name (alch252). */
 struct UnkMorphNode {
     unsigned char _unknown00[0x2C];
     igFloatList* _coef; /* 0x2C */
-    unsigned char _unknown30[0x4];
+    igIntList* _active; /* 0x30: indices of the coefficients that are not zero (alch318) */
     igMorphSequence* _morphSeq; /* 0x34 */
+    struct UnkMorphTargetSet* _targetSet; /* 0x38 (alch318) */
 };
+
+/* Views for func_002209F0 (alch318): the object at UnkMorphNode 0x38 keeps a list of targets at
+   0x10; each target takes the active coefficient count (slot 0x58), then each active
+   coefficient's weight (slot 0x60) and index (slot 0x68). Invented names. */
+struct UnkMorphTargetSet {
+    unsigned char _unknown00[0x10];
+    igObjectList* _targets; /* 0x10 */
+};
+class UnkMorphTarget : public igObject {
+public:
+    virtual void vfunc54(); /* 0x54 placeholder */
+    virtual void vfunc58(unsigned int count); /* 0x58 */
+    virtual void vfunc5C(); /* 0x5C placeholder */
+    virtual void vfunc60(unsigned int index, float weight); /* 0x60 */
+    virtual void vfunc64(); /* 0x64 placeholder */
+    virtual void vfunc68(unsigned int index, int coef); /* 0x68 */
+};
+
+/* Rebuilds the list of the coefficients that are not (nearly) zero, then hands each target
+   of the node's set the active count and each active coefficient with its index. */
+extern "C" void func_002209F0(UnkMorphNode* node) {
+    node->_active->_count = 0;
+    unsigned int count = node->_coef->_count;
+    for (unsigned int i = 0; i < count; i++) {
+        if (igFabs(((float*)node->_coef->_data)[i]) > 5e-7f) {
+            int index = node->_active->getCount();
+            igIntList* list = node->_active;
+            if (index < list->getCapacity()) {
+                list->_count++;
+            } else {
+                func_0013A480(list, index + 1, sizeof(int));
+            }
+            ((int*)list->_data)[index] = i;
+        }
+    }
+    igObjectList* targets = node->_targetSet->_targets;
+    unsigned int active = node->_active->_count;
+    for (int j = 0; j < targets->_count; j++) {
+        UnkMorphTarget* target = ((UnkMorphTarget**)targets->_data)[j];
+        target->vfunc58(active);
+        for (unsigned int k = 0; k < active; k++) {
+            int coef = ((int*)node->_active->_data)[k];
+            target->vfunc60(k, ((float*)node->_coef->_data)[coef]);
+            target->vfunc68(k, coef);
+        }
+    }
+}
 
 extern "C" void func_002209F0(UnkMorphNode* node);
 
@@ -11149,7 +11201,51 @@ void igNode::vfunc40() {
     _handle = getMeta()->_id;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__20igPlanarShadowShaderFi);
+/* The shared shadow-pass attrs, made by the first instance (alch318). */
+extern igBlendFunctionAttr* D_00473DA8;
+extern igBlendFunctionAttr* D_00473DB0;
+extern igBlendStateAttr* D_00473DB8;
+extern igLightingStateAttr* D_00473DC0;
+extern igTextureStateAttr* D_00473DC8;
+extern igGeometryMaskAttr* D_00473DD0;
+extern igAlphaStateAttr* D_00473DD8;
+extern igStencilFunctionAttr* D_00473DE0;
+extern igCullFaceAttr* D_00473DE8;
+
+void igPlanarShadowShader::vfunc20(int arg) {
+    igNode::vfunc20(arg);
+    if (!func_0015D920(getMeta(), true)) {
+        D_00473DA8 = igBlendFunctionAttr::instantiateFromPool(NULL);
+        igBlendFunctionAttr* blend = igBlendFunctionAttr::instantiateFromPool(NULL);
+        D_00473DB0 = blend;
+        blend->setSrc(IG_GFX_BLENDING_FUNCTION_ZERO);
+        D_00473DB0->setDst(IG_GFX_BLENDING_FUNCTION_ZERO);
+        igBlendStateAttr* blendState = igBlendStateAttr::instantiateFromPool(NULL);
+        D_00473DB8 = blendState;
+        blendState->setEnabled(true);
+        igLightingStateAttr* lighting = igLightingStateAttr::instantiateFromPool(NULL);
+        D_00473DC0 = lighting;
+        lighting->setEnabled(false);
+        igTextureStateAttr* texture = igTextureStateAttr::instantiateFromPool(NULL);
+        D_00473DC8 = texture;
+        texture->setEnabled(false);
+        igAlphaStateAttr* alpha = igAlphaStateAttr::instantiateFromPool(NULL);
+        D_00473DD8 = alpha;
+        alpha->setEnabled(false);
+        igGeometryMaskAttr* mask = igGeometryMaskAttr::instantiateFromPool(NULL);
+        D_00473DD0 = mask;
+        mask->_mask = 1;
+        igStencilFunctionAttr* stencil = igStencilFunctionAttr::instantiateFromPool(NULL);
+        D_00473DE0 = stencil;
+        stencil->setRefVal(1);
+        D_00473DE0->setFunc(IG_GFX_STENCIL_FUNCTION_EQUAL);
+        D_00473DE0->vfunc84(IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_INCR,
+                            IG_GFX_STENCIL_OPERATION_INCR);
+        igCullFaceAttr* cull = igCullFaceAttr::instantiateFromPool(NULL);
+        D_00473DE8 = cull;
+        cull->setEnabled(false);
+    }
+}
 
 igMetaObject* igPlanarShadowShader::getMeta() {
     return _Meta;
@@ -11163,7 +11259,39 @@ void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blen
     func_00161B00(_blendmats, blendMat);
 }
 
+#ifdef NON_MATCHING
+/* Builds each light's planar shadow projection matrix (from the shadow plane and the light's
+   cached position, or its negated cached direction for a non-point light) into the matching
+   model-view matrix attr. */
+extern "C" void func_00222F90(igPlanarShadowShader* shader) {
+    for (int i = 0; i < shader->_lights->_count; i++) {
+        igLightAttr* light = ((igLightAttr**)shader->_lights->_data)[i];
+        igVec4f l;
+        if (light->_lightType == 1) {
+            l.set(light->_cachedPosition.x, light->_cachedPosition.y, light->_cachedPosition.z, 1.0f);
+        } else {
+            l.set(-light->_cachedDirection.x, -light->_cachedDirection.y, -light->_cachedDirection.z, 0.0f);
+        }
+        float dot = shader->_shadowPlane.dot(l);
+        float px = shader->_shadowPlane.x;
+        float py = shader->_shadowPlane.y;
+        float pz = shader->_shadowPlane.z;
+        float pw = shader->_shadowPlane.w;
+        float m[4][4];
+        ((igVec4f*)m[0])->set(dot - l.x * px, -(l.y * px),
+                 -(l.z * px), -(l.w * px));
+        ((igVec4f*)m[1])->set(-(l.x * py), dot - l.y * py,
+                 -(l.z * py), -(l.w * py));
+        ((igVec4f*)m[2])->set(-(l.x * pz), -(l.y * pz),
+                 dot - l.z * pz, -(l.w * pz));
+        ((igVec4f*)m[3])->set(-(l.x * pw), -(l.y * pw),
+                 -(l.z * pw), dot - l.w * pw);
+        ((igModelViewMatrixAttr**)shader->_mvmList->_data)[i]->setM(*(igMatrix44f*)m);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00222F90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00223150);
 

@@ -47,6 +47,9 @@ struct igVec4f {
     igVec4f(const igVec4f& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
     /* hand: reread3. As igVec3f's (the morph weighted add 0x1CA770). */
     void set(float a, float b, float c, float d) { x = a; y = b; z = c; w = d; }
+    /* hand: alch318. Four-component dot product (igPlanarShadowShader's shadow matrices,
+       0x222F90, read the plane again for it). */
+    float dot(const igVec4f& o) const { return x * o.x + y * o.y + z * o.z + w * o.w; }
     /* hand: alch82. Member-wise equality: igPsx2VisualContext's material colour setters
        (0x1BA360..) compare the four components with a bool kept per step. */
     bool operator==(const igVec4f& other) const {
