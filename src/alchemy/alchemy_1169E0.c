@@ -249,7 +249,7 @@ extern "C" char D_0042AD80[]; /* the reference line format (indent, name, pointe
 extern "C" void func_001602C0(igObject* object, int recurse, const char* indent); /* prints an object */
 extern "C" char D_0042AD90[]; /* the field line format (indent, name, value) */
 extern "C" char D_0046E83C; /* the default indent: a zero word in .sbss read as an empty string */
-extern "C" igObject* func_00160B00(igObject* object, igMetaObject* meta);
+extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
 inline bool igObject::isNotOfType(igMetaObject* meta) { return !func_00160B00(this, meta); } /* hand: isof1 */
 extern "C" bool func_00160650(igObject* object1, igObject* object2);
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
@@ -10311,8 +10311,8 @@ igDirEntry* igDirEntry::vfunc60() {
     return this;
 }
 
-igObject* igDirEntry::vfunc98() {
-    return 0;
+bool igDirEntry::vfunc98() {
+    return false;
 }
 
 void igDirEntry::vfunc94(igIGBFile* file) {
@@ -13335,7 +13335,7 @@ extern "C" void func_00150E90(igMemoryDirEntry* entry, igMetaField* type) {
     }
 }
 
-igObject* igMemoryDirEntry::vfunc98() {
+bool igMemoryDirEntry::vfunc98() {
     return func_00160B00(_memType, igRefMetaField::_Meta);
 }
 
