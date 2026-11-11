@@ -5808,3 +5808,15 @@ Survey refresh of the guarded game functions whose rows cite only closed compile
 
 ## alch304
 - igMemoryDirEntry::vfunc94 (0x1510D0, 780 bytes): guarded draft, 158 diff. Registers and the spilled locals (size 0x100, elemSize 0xF0, count 0xE0, src 0xC0, done 0xD0, dst 0xA0, i 0xB0, this 0x11C) come out right from plain C; MWCC spills a whole variable to one slot, so the store-then-reload pairs need nothing special. Left: the `!func_00160B00(...) && file->_endianSwap` test (target materialises `sltu; xori; beqz`, a static inline bool helper folds) and a join-block register (place + n in a0, target v1). Row in hard-functions.
+
+## isof1
+- The `sltu zero,v0; xori 1; beqz` test after func_00160B00 is an inlined function returning the
+  negated walk result, called positively: `inline bool igObject::isNotOfType(igMetaObject* meta)
+  { return !func_00160B00(this, meta); }` and `if (obj->isNotOfType(meta))`. func_0014B300
+  (0x14B300, 388 bytes) scores EXACT with it, under the unit's `igObject*` declaration and under a
+  `bool` one alike. Not it: a bool local tested with `!` or `== false` (sltu, bnez); a negated
+  bool or int local (sltu, xori, andi 0xFF, beqz); `!(bool)f()`; an inline returning the plain
+  result with `!` at the call (folds to bnez, pointer, int or bool declaration). func_0014B300 is
+  guarded until the member is ruled on. No shared declaration of func_00160B00 was made: game
+  units declare it `s32` and include igObject.h, so the member is declared in the class and
+  defined inline in alchemy_1169E0.c.

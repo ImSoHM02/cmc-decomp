@@ -250,6 +250,7 @@ extern "C" void func_001602C0(igObject* object, int recurse, const char* indent)
 extern "C" char D_0042AD90[]; /* the field line format (indent, name, value) */
 extern "C" char D_0046E83C; /* the default indent: a zero word in .sbss read as an empty string */
 extern "C" igObject* func_00160B00(igObject* object, igMetaObject* meta);
+inline bool igObject::isNotOfType(igMetaObject* meta) { return !func_00160B00(this, meta); } /* hand: isof1 */
 extern "C" bool func_00160650(igObject* object1, igObject* object2);
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
 extern "C" bool func_00160850(igObject* object1, igObject* object2);
@@ -12137,7 +12138,33 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014AD20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B0F0);
 
+#ifdef NON_MATCHING
+/* isof1: exact in try.sh; guarded until igObject::isNotOfType is ruled on. */
+extern "C" igResult func_0014B300(igIGBFile* file) {
+    int i;
+    for (i = 0; i < file->_count; i++) {
+        if (((igObject**)file->_data)[i]->isNotOfType(igObjectDirEntry::_Meta)) {
+            func_0013B450(file, i)->vfunc70(file);
+        }
+    }
+    if (file->_magicVersion < 4) {
+        for (i = 0; i < file->_count; i++) {
+            if (((igObject**)file->_data)[i]->isNotOfType(igObjectDirEntry::_Meta)) {
+                func_0013B450(file, i)->vfunc74(file);
+            }
+        }
+    } else {
+        for (i = 0; i < file->_count; i++) {
+            if (((igObject**)file->_data)[i]->isNotOfType(igObjectDirEntry::_Meta)) {
+                func_0013B450(file, i)->vfunc78(file);
+            }
+        }
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B300);
+#endif
 
 extern "C" void func_0014B490(igIGBFile* file) {
     if (file->_autoOpened > 0) {

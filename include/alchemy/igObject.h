@@ -45,6 +45,11 @@ public:
     /* hand: alch204. True when the object's class is exactly meta (not a subclass); the argument is
        evaluated before the getMeta call, as in func_0022EA60. */
     bool hasMeta(igMetaObject* meta) { return getMeta() == meta; }
+    /* hand: isof1 (needs a ruling). True when the object is not an instance of meta: the negated
+       func_00160B00 (meta walk) result. Defined inline in the unit that uses it (the walk's return
+       type is declared per unit); the inlined negation gives the original's `sltu; xori 1` test,
+       which `!func_00160B00(...)` at the call site folds into a `bnez`. */
+    inline bool isNotOfType(igMetaObject* meta);
     /* Hand edits (lane alch1). */
     static igMetaObject* _Meta; /* 0x00470AF8 */
     igObject(); /* 0x15ED10 */

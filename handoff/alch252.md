@@ -1,27 +1,29 @@
-# alch252 chain hand-off (after alch304; unit alchemy_1169E0 only)
-Scripts: `build/alch304/` (apply.py, guard.py, mv3.py, cands2.py, rowcheck.py; v1..v4.txt are
-the vfunc94 drafts). Set `R` in each with Edit to your worktree; rowcheck.py's `units` is
-`("alchemy_1169E0",)`.
-Done in alch304: igMemoryDirEntry::vfunc94 (0x1510D0) guarded, 158 diff of 195 words.
-Read its hard-functions row (next to the vfunc78 row) first.
-What worked on vfunc94
-- Plain C from the matched `vfunc7C` (the read side): file fields loaded first in the target's
-  order, `n = n < remaining ? n : remaining` for the movz, `n` reused for the aligned place.
-  Every register and spill slot already matches; MWCC spills whole variables, nothing special.
-- Statement order is kept by the scheduler: `done += n` before the place update moved it (v3).
-What to avoid
-- A static inline `bool` helper around func_00160B00 folds away (v2, same code).
-- `place += n; place %= chunkSize;` adds in s3 in place (v4).
+# alch252 chain hand-off (after isof1; unit alchemy_1169E0 only)
+Scripts: `build/isof1/` (apply.py, guard.py, mv3.py, cands2.py, rowcheck.py, findpat.py; b1..b10.txt
+are the func_0014B300 probes). Set `R` in each with Edit to your worktree.
+
+The `sltu zero,v0; xori 1; beqz/bnez` test after func_00160B00 is solved (isof1):
+- It is an inlined bool function whose body is `return !func_00160B00(this, meta);`, called
+  positively: `if (obj->isNotOfType(meta))`. The inline's return value is not narrowed (no
+  `andi 0xFF`), and the call-site `!` cannot fold into a branch. Works with the unit's
+  `igObject*` declaration and with a `bool` one (b9, b10: func_0014B300 EXACT).
+- Not it (all tried on func_0014B300): `bool b = f(); if (!b)` (sltu, bnez), `if (b == false)`
+  (same), `bool nb = !f(); if (nb)` and `int nb = !f()` (sltu, xori, andi 0xFF, beqz),
+  `if (!(bool)f())` (bnez), an inline `bool isOfType() { return f(this, m); }` with `!` at the
+  call site (folds to bnez; pointer, int and bool declarations alike).
+- Committed: `inline bool isNotOfType(igMetaObject*)` declared in igObject (igObject.h, hand:
+  isof1), defined inline under the func_00160B00 declaration in alchemy_1169E0.c. The name and
+  the negating body need an orchestrator ruling; func_0014B300 is guarded until then (exact).
+- func_00169540: `if (dir && !obj->isNotOfType(meta))` is the expected form (sltu, xori, bnez).
+  vfunc78 first test: `if (_memType->isNotOfType(igRefMetaField::_Meta) && _endianSwap)`.
+
 Open targets, in order
-1. The `sltu zero,v0; xori 1; beqz` test after func_00160B00 (vfunc94, vfunc78, func_0014B300,
-   func_00169540 in this unit; update__10igDataPumpFl elsewhere). One solution unlocks several.
-   Untried: a non-static inline member on igMetaField/igObject (header owned by rename28 this
-   round), and the bool-declared prototype together with `!f()` inside an `&&` (alch277 tried
-   it alone).
-2. vfunc94's join-block register (place + n in a0, target v1) once (1) is in.
-3. Candidates of 100..256 instructions: `py -3 build/alch304/cands2.py 256 > build/alch304/cands.txt`
-   then `py -3 build/alch304/rowcheck.py build/alch304/cands.txt 100 256` (not yet run).
-4. func_00204AB0 and func_00208650 (1DDC30, alch303's hand-off) belong to the 1DDC30 lane now.
-Skip: as rename27's hand-off (git show 48438e7c:handoff/alch252.md), plus func_00219930,
-func_0015D390 (rename28) and every function with a hard-functions row.
-Read: matching-log "## alch304"; hard-functions rows for vfunc94 and vfunc78.
+1. After the ruling: unguard func_0014B300 (exact; 388 bytes).
+2. vfunc78 (row) and vfunc94 (row; draft build/tools-shared/worker_tools/alch304/v1.txt) with
+   isNotOfType at the first test (and vfunc94's last); then vfunc94's join register.
+3. func_00169540 with `!isNotOfType` after the `dir &&` test.
+4. Candidates of 100..256 instructions (`cands2.py 256`, `rowcheck.py cands.txt 100 256`; not run).
+5. update__10igDataPumpFl (alchemy_238790, another unit) likely takes the same form over func_0015DE80.
+Skip: as before (git show 48438e7c:handoff/alch252.md), func_00219930, func_0015D390 and every
+function with a hard-functions row other than those above.
+Read: matching-log "## isof1"; hard-functions rows for vfunc94 and vfunc78.
