@@ -13904,7 +13904,25 @@ extern "C" igMemoryPool* func_00154050(igNamedPoolTable* table, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154110);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154220);
+/* Sets record index's pool (counted), letting slot 0xC8 drop the old one first; the table's
+   used count grows past index. */
+extern "C" void func_00154220(igNamedPoolTable* table, int index, igMemoryPool* pool) {
+    if (index >= 0 && index < 40) {
+        if (table->_records[index]._key != NULL && table->_records[index]._key == pool) {
+            return;
+        }
+        if (table->_records[index]._key != NULL) {
+            table->vfuncC8(index);
+        }
+        table->_records[index]._key = pool;
+        if (pool != NULL) {
+            igObjectRef::addRef(pool);
+            if (index >= table->_unknown08) {
+                table->_unknown08 = index + 1;
+            }
+        }
+    }
+}
 
 const char* igNamedPoolTable::vfunc60(int index) {
     if (index >= 0 && index < 40) {
