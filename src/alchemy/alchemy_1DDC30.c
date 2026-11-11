@@ -12205,10 +12205,10 @@ extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long
             }
             float value;
             if (sequence->_interpolationMethod == igMorphSequence::BEZIER) {
-                float c0 = data->_interpList->get(2 * lo2);
                 float c1 = data->_interpList->get(2 * lo2 + 1);
-                float p0 = data->_dataList->get(lo2);
+                float c0 = data->_interpList->get(2 * lo2);
                 float p1 = data->_dataList->get(hi2);
+                float p0 = data->_dataList->get(lo2);
                 float q1 = c0 + frac2 * (c1 - c0);
                 float q0 = p0 + frac2 * (c0 - p0);
                 float q2 = c1 + frac2 * (p1 - c1);
