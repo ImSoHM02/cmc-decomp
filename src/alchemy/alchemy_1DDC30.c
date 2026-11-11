@@ -10821,9 +10821,68 @@ extern "C" int func_0021E190(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021E1A0);
+extern "C" int func_0021D310(igIntersectTraversal* traversal, igNode* node);
+/* igIntersectTraversal's group callback: a group with children goes on the node stack, is
+   tested (func_0021D310) and, when that returns 0, has its children traversed; returns 2 on 2. */
+extern "C" int func_0021E1A0(igTraversal* t, igNode* node) {
+    igIntersectTraversal* traversal = (igIntersectTraversal*)t;
+    igGroup* group = (igGroup*)node;
+    int count;
+    if (group->_childList) {
+        count = group->_childList->_count;
+    } else {
+        count = 0;
+    }
+    if (!count) {
+        return 0;
+    }
+    func_00161B00(traversal->_nodeStack, group);
+    int result = func_0021D310(traversal, group);
+    if (!result) {
+        result = func_0022ED40(traversal, group);
+    }
+    igNodeList* list = traversal->_nodeStack;
+    list->removeAt(list->_count - 1);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021E2B0);
+/* igIntersectTraversal's transform callback: the node-select procedure first (1 skips the
+   node, 2 traverses a non-igNode's children only); then the transform is updated to the
+   traversal time, goes on the node stack, is tested and, when that returns 0, has its
+   children traversed under its matrix. */
+extern "C" int func_0021E2B0(igTraversal* t, igNode* node) {
+    igIntersectTraversal* traversal = (igIntersectTraversal*)t;
+    igTransform* transform = (igTransform*)node;
+    if (traversal->_nodeSelectProcEnabled) {
+        int select = ((igTraversalFunction)traversal->_nodeSelectProc)(traversal, transform);
+        if (select == 1) {
+            return 0;
+        }
+        if (select == 2 && !transform->hasMeta(igNode::_Meta)) {
+            if (func_0022ED40(traversal, transform) == 2) {
+                return 2;
+            }
+            return 0;
+        }
+    }
+    transform->vfunc94(traversal->vfunc60());
+    func_00161B00(traversal->_nodeStack, transform);
+    int result = func_0021D310(traversal, transform);
+    if (!result) {
+        traversal->_matStack->pushPreMultiply(&transform->_m);
+        result = func_0022ED40(traversal, transform);
+        traversal->_matStack->pop();
+    }
+    igNodeList* list = traversal->_nodeStack;
+    list->removeAt(list->_count - 1);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 igMetaObject* igTransform::getMeta() {
     return _Meta;
