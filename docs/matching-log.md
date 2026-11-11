@@ -6296,3 +6296,8 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_00188930 (alchemy_1169E0, 772 bytes) exact on the third try: the lever on the registry folder; the loop's `if (fd < 0) free; else { fioClose; break; }` (the fail arm first; the other order put fioClose first, 77 diffs); `strlen(found) > 0xFB` gives the target's `sltiu at` + `bnez at`, `>= 0xFC` gives `sltiu v0` (the same as func_0016E4E0's clamp in report6).
 - func_00188020 (alchemy_1169E0, 648 bytes) guarded at 16 diffs: `igTakeReference()` gives the zero byte at 0x54 (`igTakeOver` gives none: 153 diffs); the select into `igStringRef path(...)` then `return path;` gives the temp at 0x58 and the copy into the sret slot. Left: every inlined `appendText` has the string in s1 and the length in s3, the target the other way; a copy inline with swapped parameters, `unsigned int end`, and the loop locals declared at the block top all stay at 16; the call written out is 131.
 - `toupper` is not in the project's `ctype.h`; declared above func_00188020 (`extern "C" int toupper(int c);`, as game_3D6B00 does).
+
+## nulldef8
+- func_00167610 (alchemy_1169E0, 880 bytes) guarded at 153 diffs (four missing `move a0,s0` at the `return entry;` sites, the rest exact): the lever, `operator=`, `instantiate` and `setObject` all give the target's code.
+- func_00189B90 (alchemy_1169E0, 928 bytes) guarded at 20 diffs, registers only (the inlined appends' string/length colouring); `if (j < 2) cdrom = 1; else cdrom = 0;` gives the target's branch where `cdrom = j < 2` and the ternary give `slti` (natural-C question for a ruling).
+- Not started: func_00135790 (508 words, igArkCore setup), func_00214EE0, func_00215EA0, func_00219A80; the one-try list.
