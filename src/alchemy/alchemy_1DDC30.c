@@ -67,6 +67,7 @@
 #include "alchemy/igCullFaceAttr.h"
 #include "alchemy/igDataList.h"
 #include "alchemy/igDataPumpInfo.h"
+#include "alchemy/igDataPumpList.h"
 #include "alchemy/igDataPumpManager.h"
 #include "alchemy/igDepthWriteStateAttr.h"
 #include "alchemy/igDisplayListAttr.h"
@@ -11054,7 +11055,27 @@ bool igShaderProcessor::vfunc58(igSimpleShader* shader, void* arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__17igShaderProcessorFP14igSimpleShaderP11igTraversal);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__14igSimpleShaderFPv);
+extern "C" void func_002277B0(igSimpleShader* shader, int pass, int enable);
+
+/* Configures the shader through its processor; on success makes the pass mask cover every
+   push list and builds a data pump manager for the shader data's pumps. */
+bool igSimpleShader::vfunc90(void* arg) {
+    _dataPumpManager = NULL;
+    _configured = _processor->vfunc58(this, arg);
+    if (_configured) {
+        int count = _shaderData->_attrPushLists->_count;
+        if ((int)_passMask->_bitCount < count) {
+            func_002277B0(this, count - 1, 1);
+        }
+        if (_shaderData->_dataPumps) {
+            if (_shaderData->_dataPumps->getDataPumpList()->_count > 0) {
+                _dataPumpManager.instantiate(func_00160E30(this));
+                _dataPumpManager->addInfo(_shaderData->_dataPumps);
+            }
+        }
+    }
+    return _configured;
+}
 
 void igSimpleShader::vfunc94(igTraversal* traversal) {
     igDataPumpManager* manager = _dataPumpManager;
@@ -11365,7 +11386,32 @@ void igTransformSource::vfunc7C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__19igTransformSequenceFiP11igMatrix44f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__19igTransformSequenceFiP11igMatrix44f);
+extern "C" void func_001DBE00(const igQuaternionf* q, igMatrix44f* m);
+extern "C" void func_001DA290(igMatrix44f* matrix, const igVec3f* scale);
+
+/* Key frame get: the rotation as a matrix, the translation corrected for a centre of rotation
+   (when one is set), then the scale. */
+void igTransformSequence::vfunc84(int index, igMatrix44f* m) {
+    func_001DBE00(&((igQuaternionf*)_quatList->_data)[index], m);
+    igVec3f* xlate = &((igVec3f*)_xlateList->_data)[index];
+    float x = xlate->x;
+    float y = xlate->y;
+    float z = xlate->z;
+    if (_centerOfRotation.x != 0.0f || _centerOfRotation.y != 0.0f || _centerOfRotation.z != 0.0f) {
+        igVec3f rotated;
+        func_001DC620(&rotated, &_centerOfRotation, m);
+        x -= rotated.x;
+        y -= rotated.y;
+        z -= rotated.z;
+        x += _centerOfRotation.x;
+        y += _centerOfRotation.y;
+        z += _centerOfRotation.z;
+    }
+    m->m[3][0] = x;
+    m->m[3][1] = y;
+    m->m[3][2] = z;
+    func_001DA290(m, &((igVec3f*)_scaleList->_data)[index]);
+}
 
 
 bool igTransformSequence::vfunc6C() {

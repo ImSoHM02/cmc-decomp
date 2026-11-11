@@ -3922,7 +3922,13 @@ void igMemoryFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__12igMemoryFileFv);
+igObjectRef igMemoryFile::arkRegister() {
+    func_001169E0();
+    igObjectRef list = func_0015E830(false, &_Meta, igFile::arkRegister, igFile::getStaticMeta,
+                                     getClassMeta, "igMemoryFile", 0x3C, instantiateVtable, NULL,
+                                     arkRegisterFields, func_00122B70, NULL);
+    return list;
+}
 
 igMetaObject* igMemoryFile::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
@@ -5329,7 +5335,13 @@ void igFile::registerClass() {
     func_0015E780(arkRegister);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", arkRegister__6igFileFv);
+igObjectRef igFile::arkRegister() {
+    func_001169E0();
+    igObjectRef list = func_0015E830(true, &_Meta, igNamedObject::arkRegister, igNamedObject::getStaticMeta,
+                                     getClassMeta, "igFile", 0x2C, NULL, NULL, arkRegisterFields, NULL,
+                                     NULL);
+    return list;
+}
 
 igMetaField* igFile_k_fileName;
 igMetaField* igFile_k_readMode;
@@ -11773,7 +11785,23 @@ extern "C" void func_00149B60() {
     func_001668A0(D_00470908->_registry, 2, D_00429EF0, &D_0046E820, false, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00149B90);
+/* Refills the IGB file's chunk buffer: moves the unread tail to the front and reads the rest of
+   the chunk (no further than the buffer's end) from the file. */
+extern "C" igResult func_00149B90(igIGBFile* file) {
+    int left = (file->_chunkSize - file->_chunkPlace) % file->_chunkSize;
+    if (left > 0) {
+        memcpy(file->_chunk, file->_chunk + file->_chunkPlace, left);
+    }
+    int size = file->_chunkSize - left;
+    if (file->_bufferPlace + size + left > file->_bufferSize) {
+        size = file->_bufferSize - file->_bufferPlace - left;
+    }
+    if (file->_file->vfunc64(file->_chunk + left, size, 1) != 1) {
+        return D_0042B278;
+    }
+    file->_chunkPlace = 0;
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00149C60);
 
@@ -12601,7 +12629,17 @@ extern "C" void func_0014E750(igMediaFile* file, int size) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igMediaFileFPvii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igMediaFileFPviPFii_ii);
+/* Read with a completion callback: tells the callback about a closed file with -1, starts a
+   media read for binary files, then reads through slot 0x64 and passes the count on. */
+int igMediaFile::vfunc68(void* buffer, int count, int (*callback)(int, int), int arg) {
+    if (!_isOpen) {
+        callback(arg, -1);
+    }
+    if (_isBinary == true) {
+        _media->vfunc6C(_fileHandle, buffer, count, (void*)callback, arg);
+    }
+    return callback(arg, vfunc64(buffer, 1, count));
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igMediaFileFPCvii);
 
@@ -14145,7 +14183,27 @@ extern "C" void func_0015AEA0(igMetaField* field, int value) {
     field->vfunc84(&value);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__20igMemoryRefMetaFieldFP8igObject);
+extern "C" igResult func_0015B640(igMemoryRefMetaField* field, igObject* object, unsigned int count,
+                                  igMemoryPool* pool);
+
+/* Constructs the field's memory block: _memSize bytes rounded up to whole elements, from the
+   named pool when there is one, else from the object's pool. */
+void igMemoryRefMetaField::vfunc74(igObject* object) {
+    if (_construct) {
+        unsigned int size = _memType->vfunc5C();
+        unsigned int count = (_memSize + size - 1) / size;
+        igMemoryPool* pool;
+        if (_poolName._string && _poolName._string[0]) {
+            pool = func_00159640(_poolName._string);
+            if (!pool) {
+                pool = func_00160E30(object);
+            }
+        } else {
+            pool = func_00160E30(object);
+        }
+        func_0015B640(this, object, count, pool);
+    }
+}
 
 void igMemoryRefMetaField::vfunc78(igObject* object) {
     if (_destruct) {
