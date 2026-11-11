@@ -5805,3 +5805,6 @@ Survey refresh of the guarded game functions whose rows cite only closed compile
   virtual-register order). Callback signature `(igTraversal*, igObject* object)`, C89 `int i;`
   first, `UnkMaskGroup* group = (UnkMaskGroup*)object;`, then `int count; igBitMask* mask;` with
   mask assigned first. Only mask/count left swapped; see the row.
+
+## alch304
+- igMemoryDirEntry::vfunc94 (0x1510D0, 780 bytes): guarded draft, 158 diff. Registers and the spilled locals (size 0x100, elemSize 0xF0, count 0xE0, src 0xC0, done 0xD0, dst 0xA0, i 0xB0, this 0x11C) come out right from plain C; MWCC spills a whole variable to one slot, so the store-then-reload pairs need nothing special. Left: the `!func_00160B00(...) && file->_endianSwap` test (target materialises `sltu; xori; beqz`, a static inline bool helper folds) and a join-block register (place + n in a0, target v1). Row in hard-functions.

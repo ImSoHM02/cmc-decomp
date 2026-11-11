@@ -13319,7 +13319,75 @@ igObject* igMemoryDirEntry::vfunc98() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEntryFP9igIGBFile);
 
+#ifdef NON_MATCHING
+void igMemoryDirEntry::vfunc94(igIGBFile* file) {
+    int chunkSize = file->_chunkSize;
+    int place = file->_memoryBufferPlace;
+    int copied = file->_memoryBytesCopied;
+    int remaining = file->_bytesRemainingInChunk;
+    char* chunk = file->_chunk;
+    int size = _memSize;
+    igMetaField* type = _memType;
+    int typeSize = type->_size;
+    int count = size / typeSize;
+    int elements;
+    int done;
+    char* src;
+    int n;
+    if (!func_00160B00(type, igRefMetaField::_Meta) && file->_endianSwap) {
+        type->vfuncC8(_ref, count);
+    }
+    elements = 0;
+    done = 0;
+    src = (char*)_ref;
+    while (done < size) {
+        n = size - done;
+        n = n < remaining ? n : remaining;
+        if (func_00160B00(type, igRefMetaField::_Meta)) {
+            int i;
+            char* dst;
+            int k = n / typeSize;
+            elements = count - elements;
+            elements = elements < k ? elements : k;
+            dst = chunk + place;
+            for (i = 0; i < elements; i++) {
+                type->vfuncC0(src + i * typeSize, dst + i * typeSize, file, file->_endianSwap);
+            }
+        } else {
+            memcpy(chunk + place, src, n);
+        }
+        remaining -= n;
+        src += n;
+        place = (place + n) % chunkSize;
+        done += n;
+        if (remaining == 0) {
+            copied += chunkSize * file->_file->vfunc6C(chunk, chunkSize, 1);
+            remaining = file->_memoryRefBufferSize - copied;
+            remaining = remaining < chunkSize ? remaining : chunkSize;
+            chunkSize = remaining;
+        }
+    }
+    if (chunkSize != 0) {
+        n = ((place + 3) & ~3) % chunkSize;
+        remaining -= n - place;
+        if (n < place) {
+            copied += chunkSize * file->_file->vfunc6C(chunk, chunkSize, 1);
+            remaining = file->_memoryRefBufferSize - copied;
+            remaining = remaining < chunkSize ? remaining : chunkSize;
+            chunkSize = remaining;
+        }
+        if (!func_00160B00(type, igRefMetaField::_Meta) && file->_endianSwap) {
+            type->vfuncC8(_ref, count);
+        }
+        file->_memoryBytesCopied = copied;
+        file->_bytesRemainingInChunk = remaining;
+        file->_memoryBufferPlace = n;
+        file->_chunkSize = chunkSize;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__16igMemoryDirEntryFP9igIGBFile);
+#endif
 
 void igMemoryDirEntry::vfunc8C(igIGBFile* file) {
     file->_memoryRefCount++;
