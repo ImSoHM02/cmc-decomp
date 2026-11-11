@@ -18,7 +18,6 @@ extern "C" void func_002525C0();
 
 struct Ps2Delta { int _00; int _04; Ps2Delta* _08; };
 extern Ps2Delta* D_0047D880;
-struct Ps2VramBlock;
 extern Ps2VramBlock* D_0047D6D0[];
 extern "C" void func_0025F640(Ps2VramBlock* block);
 
@@ -47,45 +46,6 @@ extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* param);
 extern "C" int iSignalSema(int sema);
 
 extern "C" int func_002464F0(int i, s64 value);
-/* The block's GS TEX0 register (Sony's sceGsTex0 layout). */
-struct Ps2Tex0 {
-    u64 TBP0 : 14;
-    u64 TBW : 6;
-    u64 PSM : 6;
-    u64 TW : 4;
-    u64 TH : 4;
-    u64 TCC : 1;
-    u64 TFX : 2;
-    u64 CBP : 14;
-    u64 CPSM : 4;
-    u64 CSM : 1;
-    u64 CSA : 5;
-    u64 CLD : 3;
-};
-struct Ps2VramBlock {
-    s64 _00;
-    s64 _08;
-    Ps2Tex0 _tex0;
-    Ps2VramBlock* _18;
-    int _1C;
-    Ps2VramBlock* _next;
-    Ps2VramBlock* _24;
-    int _28;
-    int _2C;
-    int _30;
-    int _34;
-    int _38;
-    unsigned short _width;
-    unsigned short _3E;
-    unsigned short _40;
-    unsigned short _psm;
-    unsigned short _44;
-    volatile signed char _state : 7;
-    signed char _flag : 1;
-    signed char _count;
-    signed char _48;
-    unsigned char _49;
-};
 
 struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; int _28; char _2C[4]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
 extern Ps2Sched* D_0047A5A4;

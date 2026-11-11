@@ -65,7 +65,7 @@ extern unsigned char* D_004743A8;
 extern int D_004743B0;
 extern "C" void func_0023DD00();
 
-struct Ps2ListNode { int _00; Ps2ListNode* _next; int _08; Ps2VramBlock* _0C; };
+struct Ps2ListNode { int _00; Ps2ListNode* _next; void* _08; Ps2VramBlock* _0C; signed char _kind : 2; signed char _fmt : 4; short _mode : 4; };
 extern unsigned int D_004742F0[];
 extern int D_0047A9D0;
 extern int D_004743D8;
@@ -519,7 +519,56 @@ extern "C" Ps2VramBlock* func_00240860(Ps2ListNode* node)
     return node->_0C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240870);
+static inline Ps2ListNode* Ps2ListPop()
+{
+    Ps2ListNode* node;
+    if (D_00474408 == NULL) {
+        func_00258E80(3, &D_00474408);
+    }
+    node = D_00474408;
+    D_00474408 = node->_next;
+    node->_08 = 0;
+    return node;
+}
+
+extern "C" Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data)
+{
+    int h;
+    int w;
+    int psm;
+    Ps2ListNode* node;
+    switch (arg2) {
+    case 0:
+    case 2:
+    case 10:
+        break;
+    default:
+        return NULL;
+    }
+    switch (kind) {
+    case 0:
+        w = 8;
+        h = 2;
+        psm = 13;
+        break;
+    case 1:
+        h = w = 16;
+        psm = 14;
+        break;
+    default:
+        return NULL;
+    }
+    node = Ps2ListPop();
+    node->_08 = data;
+    node->_kind = kind;
+    node->_fmt = arg1;
+    node->_mode = arg2;
+    node->_0C = func_0025FE20((int)node->_08, w, h, psm, 0);
+    if (node->_0C != NULL) {
+        node->_0C->_2C = node;
+    }
+    return node;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_00240A10);
 
