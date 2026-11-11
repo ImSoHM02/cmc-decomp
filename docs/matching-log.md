@@ -5747,3 +5747,15 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
 - No function made exact. `func_001C9820` (7 variants, 94-97), `func_001DACB0` (an inline `igVec3f::normalize()`, 202/204, member not kept), `igTextureAttr::vfunc58` (`default: case 1:`, 108): rows updated with what was tried and the next step.
 - `igVisualContext::vfunc68` (0x1AFAF0, frame-rate counter) calls slot 0x70 as `vfunc70(0, 0, D_00471E40)` after `sprintf` into that buffer: it needs slot 0x70 retyped (`vfunc70__15igVisualContextFv` -> `(int, int, const char*)`), a rename batch item.
 - Scripts in `build/alch300/`: `docs300.py` (these notes), blocks `m1.txt`-`m7.txt` (0x1C9820 variants), `l2.txt`/`l3.txt` (0x1DACB0 with the normalize member, needs the igTypes.h member), `t2.txt` (vfunc58 default-first).
+
+## alch301
+- `func_00209660` (1DDC30) exact: the 56-vs-56 shape from rename27 called func_001D9A20 twice once
+  the constructor `igMatrix44f()` was declared in igTypes.h; dropping the explicit call and adding the
+  `last` and `matrix` locals before the slot 0x60 call matched (block `build/alch301/a8b.txt`).
+- `func_0020CB10` (1DDC30) exact: typed parameters (`igTransform*`, `igCommonTraversal*`) and the
+  declaration order `result; manager; target;` (block `a6d.txt`). Typed parameters with initialised
+  declarations gave 8 diff (result s0, manager s2).
+- `func_00136720` (1169E0) exact: mv3.py (fixed to cut at the end of the class, not the record struct)
+  moved igNamedPoolRecord/igNamedPoolTable above it; rename27's block `t3.txt` then matched as is.
+- `func_00208650`: its traversal-table index is 28, whose meta is `D_00472980` (unnamed; only
+  func_00207370 and game func_003147C0 reference it). Class not identified yet.
