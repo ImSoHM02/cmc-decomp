@@ -26,7 +26,7 @@ public:
     virtual void vfunc3C(); /* 0x3C */ /* hand: alch19 */
     virtual void vfunc54(igImage* other, bool flag); /* 0x54 copy from other (other == this makes the pixels local) */ /* hand: alch34 */
     virtual void vfunc58(igImage* source, int x, int y, unsigned short width, unsigned short height); /* 0x58 copies a width x height block of source at (x, y) (game65, from func_0033CD70) */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc5C(int width, int height, igImage* source); /* 0x5C resamples source (this when NULL) to width x height */ /* hand: rename33 */
     virtual void vfunc60(igImage* source); /* 0x60 hand: alch73, vfunc90(source or this, func_001A33F0(format)) */
     virtual void vfunc64(unsigned char* image, int size); /* 0x64 */ /* hand: alch19 */
     virtual void vfunc68(unsigned short x); /* 0x68 */ /* hand: alch8 */

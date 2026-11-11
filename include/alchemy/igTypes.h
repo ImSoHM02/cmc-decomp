@@ -67,6 +67,9 @@ struct igVec4f {
 struct igVec4uc { unsigned char x, y, z, w; };
 struct igQuaternionf { /* hand: alch4 (igQuaternionfList's element; layout inferred) */
     float x, y, z, w;
+    /* hand: rename33. As igVec3f's: an empty default constructor and a member-wise copy (ruling rename32). */
+    igQuaternionf() {}
+    igQuaternionf(const igQuaternionf& other) : x(other.x), y(other.y), z(other.z), w(other.w) {}
     /* hand: alch112. Length (the nlerp 0x1DC2B0 reloads the components after its sum). */
     float length() const { return sqrtf(x * x + y * y + z * z + w * w); }
 };

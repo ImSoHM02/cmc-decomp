@@ -6,6 +6,7 @@
 #include "alchemy/igObject.h"
 
 class igVisualContext; /* hand: igref1 */
+class igCapabilityManager; /* hand: rename33 */
 
 /* igAttr: meta 0x0046F268, size 0xC, abstract, registered by func_0010EA10.
    vtable 0x0045D730 (28 slots; from getMeta slot).
@@ -27,7 +28,7 @@ public:
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
+    virtual int vfunc74(igCapabilityManager* manager); /* 0x74 units this attribute needs; func_002006C0 passes igAttrStackManager's _capabilityManager (alch368) */ /* hand: alch7, rename33 */
     short _cachedAttrIndex; /* 0x08 igShortMetaField */
     short _cachedUnitID; /* 0x0A igShortMetaField */
 };

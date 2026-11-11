@@ -9081,9 +9081,50 @@ extern "C" void func_00200510() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200570);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002006C0);
+#ifdef NON_MATCHING
+extern "C" void* func_00160C80(igObject* object, void* block, int size);
+extern "C" int func_002264F0(igMetaObject* meta);
 
-extern "C" void func_002006C0(igAttrStackManager* stack, igObject* item);
+/* Adds attribute stacks for an attribute type: one per unit (the meta's own count, else what
+   its default attribute's slot 0x74 asks of the capability manager, at least 1). */
+extern "C" void func_002006C0(igAttrStackManager* stack, igMetaObject* meta) {
+    if (stack->_defaultManager && stack->_capabilityManager) {
+        int id = meta->_id;
+        if (id >= stack->_attrStackIndexTableSize) {
+            stack->_attrStackIndexTableSize = id + 4;
+            stack->_attrStackIndexTable = (int*)func_00160C80(stack, stack->_attrStackIndexTable,
+                                                               stack->_attrStackIndexTableSize * sizeof(int));
+        }
+        int units = func_002264F0(meta);
+        if (units <= 0) {
+            igRef<igAttr> attr = stack->_defaultManager->vfunc54(meta, 0);
+            units = attr->vfunc74(stack->_capabilityManager);
+            if (units <= 0) {
+                units = 1;
+            }
+        }
+        int first = stack->_numAttrStacks;
+        int total = first + units;
+        func_00161BB0((igObjectList*)(igAttrList*)stack->_attrDefaults, total);
+        func_00161BB0((igObjectList*)(igAttrStackList*)stack->_attrStacks, total);
+        stack->_attrStackIndexTable[id] = first;
+        stack->_numAttrStacks = total;
+        for (int i = 0; i < units; i++, first++) {
+            igRef<igAttr> def = stack->_defaultManager->vfunc54(meta, i);
+            igRef<igAttrStack> attrStack(igAttrStack::instantiateFromPool(func_00160E30(stack)), igTakeOver);
+            attrStack->_default = def;
+            attrStack->_popProc = NULL;
+            attrStack->_lastIncrementalFlushedAttr = def;
+            ((igObjectList*)(igAttrStackList*)stack->_attrStacks)->setObject(first, attrStack);
+            ((igObjectList*)(igAttrList*)stack->_attrDefaults)->setObject(first, def);
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002006C0);
+#endif
+
+extern "C" void func_002006C0(igAttrStackManager* stack, igMetaObject* meta);
 
 /* Sets the stack's default and capability managers, resets it, releases its default and stack
    lists and rebuilds them from the registered attribute list. */
@@ -9125,7 +9166,7 @@ extern "C" void func_00200A30(igAttrStackManager* stack, igMetaObject* meta, igA
     stack->_numAttrStacks = 0;
     int count = D_00473BF8->_count;
     for (int i = 0; i < count; i++) {
-        func_002006C0(stack, ((igObject**)D_00473BF8->_data)[i]);
+        func_002006C0(stack, (igMetaObject*)((igObject**)D_00473BF8->_data)[i]);
     }
 }
 
@@ -14443,11 +14484,7 @@ void igTransformSequence1_5::vfunc8C(int index) {
     }
     if ((_drivenChannels & 2) || (_drivenChannels & 4)) {
         igQuaternionf& q = _quatList->get(index);
-        igQuaternionf value;
-        value.x = q.x;
-        value.y = q.y;
-        value.z = q.z;
-        value.w = q.w;
+        igQuaternionf value = q;
         func_0013A500(_quatList, index, 1, &value, sizeof(igQuaternionf));
         if (_interpolationDataRotation) {
             igVec3f in = _interpolationDataRotation->get(index * 2);

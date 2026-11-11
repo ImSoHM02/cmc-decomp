@@ -304,7 +304,7 @@ public:
     virtual bool vfunc3F4(int format); /* 0x3F4 */ /* hand: alch114 */
     virtual bool vfunc3F8(int format); /* 0x3F8 */ /* hand: alch114 true for the formats the table accepts */
     virtual void vfunc3FC(); /* 0x3FC placeholder, signature unknown */
-    virtual void vfunc400(); /* 0x400 placeholder, signature unknown */
+    virtual float vfunc400(int which); /* 0x400 statistics read-out (alch369) */ /* hand: rename33 */
     virtual int vfunc404(int texture, unsigned char* image); /* 0x404: copies image data into the texture's igImage; 1 when done */ /* hand: alch100 */
     virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand: igref1 */
     virtual igVertexArray* vfunc438(igVertexArray* source); /* 0x438 */ /* hand: alch322 */

@@ -201,7 +201,7 @@ extern int D_003F31C0[];
 extern "C" void func_0023EC80(int func, int ref, int arg);
 extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent); /* alch65; bool from the body (alch167) */
 extern int D_004356C0[]; /* alch65: stage type to texture function */
-extern int D_00471F30[]; /* alch65: 126 redundant-set counters */
+extern unsigned int D_00471F30[]; /* alch65: 126 redundant-set counters; unsigned (vfunc400 converts them, alch369) */
 extern igMetaObject* D_00471DC0[]; /* alch65 */
 extern const char D_0042B1F0[]; /* alch65 */
 extern "C" void func_001454D0(igExternalDirEntry* entry, const char* name); /* alch65 */
@@ -4804,7 +4804,7 @@ extern "C" void func_001A0350(igImage* image, igClut* clut) {
     image->_pClut = clut;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__7igImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__7igImageFiiP7igImage);
 
 extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igImageConvert** converter) {
     bool ok = false;
@@ -7535,9 +7535,251 @@ extern "C" int func_001AC0D0(void* entry) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE4__20igVertexArray2HelperFv);
+#ifdef NON_MATCHING
+void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
+    igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, kind, index);
+    *result = 1e23f;
+    igDataList* list = data->_data;
+    igFloatList* floats;
+    if (list && func_00160B00(list, igFloatList::_Meta)) {
+        floats = (igFloatList*)list;
+    } else {
+        floats = NULL;
+    }
+    list = data->_data;
+    igVec2fList* vec2s;
+    if (list && func_00160B00(list, igVec2fList::_Meta)) {
+        vec2s = (igVec2fList*)list;
+    } else {
+        vec2s = NULL;
+    }
+    list = data->_data;
+    igVec3fList* vec3s;
+    if (list && func_00160B00(list, igVec3fList::_Meta)) {
+        vec3s = (igVec3fList*)list;
+    } else {
+        vec3s = NULL;
+    }
+    list = data->_data;
+    igVec4fList* vec4s;
+    if (list && func_00160B00(list, igVec4fList::_Meta)) {
+        vec4s = (igVec4fList*)list;
+    } else {
+        vec4s = NULL;
+    }
+    switch (kind) {
+    case 1:
+    case 3:
+    case 7:
+    case 8:
+        if (vec3s) {
+            int i;
+            int count = data->_data->_count;
+            float x = 1e23f;
+            float y = x;
+            float z = x;
+            for (i = 0; i < count; i++) {
+                igVec3f* v = &((igVec3f*)vec3s->_data)[i];
+                if (x > v->x) x = v->x;
+                if (y > v->y) y = v->y;
+                if (z > v->z) z = v->z;
+            }
+            *result = x < y ? x : y;
+            *result = *result < z ? *result : z;
+        }
+        break;
+    case 4:
+        if (vec2s) {
+            int count = data->_data->_count;
+            float x = 1e23f;
+            float y = x;
+            for (int i = 0; i < count; i++) {
+                igVec2f* v = &((igVec2f*)vec2s->_data)[i];
+                if (x > v->x) x = v->x;
+                if (y > v->y) y = v->y;
+            }
+            *result = x < y ? x : y;
+        }
+        break;
+    case 5:
+    case 9:
+        if (floats) {
+            int count = data->_data->_count;
+            float m = 1e23f;
+            for (int i = 0; i < count; i++) {
+                float v = ((float*)floats->_data)[i];
+                m = m < v ? m : v;
+            }
+            *result = m;
+        } else if (vec2s) {
+            int count = data->_data->_count;
+            float x = 1e23f;
+            float y = x;
+            for (int i = 0; i < count; i++) {
+                igVec2f* v = &((igVec2f*)vec2s->_data)[i];
+                if (x > v->x) x = v->x;
+                if (y > v->y) y = v->y;
+            }
+            *result = x < y ? x : y;
+        } else if (vec3s) {
+            int count = data->_data->_count;
+            float x = 1e23f;
+            float y = x;
+            float z = x;
+            for (int i = 0; i < count; i++) {
+                igVec3f* v = &((igVec3f*)vec3s->_data)[i];
+                if (x > v->x) x = v->x;
+                if (y > v->y) y = v->y;
+                if (z > v->z) z = v->z;
+            }
+            *result = x < y ? x : y;
+            *result = *result < z ? *result : z;
+        } else if (vec4s) {
+            int count = data->_data->_count;
+            float x = 1e23f;
+            float y = x;
+            float z = x;
+            float w = x;
+            for (int i = 0; i < count; i++) {
+                igVec4f* v = &((igVec4f*)vec4s->_data)[i];
+                if (x > v->x) x = v->x;
+                if (y > v->y) y = v->y;
+                if (z > v->z) z = v->z;
+                if (w > v->w) w = v->w;
+            }
+            *result = x < y ? x : y;
+            *result = *result < z ? *result : z;
+            *result = *result < w ? *result : w;
+        }
+        break;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE4__20igVertexArray2HelperFiPfi);
+#endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE8__20igVertexArray2HelperFv);
+#ifdef NON_MATCHING
+void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
+    igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, kind, index);
+    *result = -1e23f;
+    igDataList* list = data->_data;
+    igFloatList* floats;
+    if (list && func_00160B00(list, igFloatList::_Meta)) {
+        floats = (igFloatList*)list;
+    } else {
+        floats = NULL;
+    }
+    list = data->_data;
+    igVec2fList* vec2s;
+    if (list && func_00160B00(list, igVec2fList::_Meta)) {
+        vec2s = (igVec2fList*)list;
+    } else {
+        vec2s = NULL;
+    }
+    list = data->_data;
+    igVec3fList* vec3s;
+    if (list && func_00160B00(list, igVec3fList::_Meta)) {
+        vec3s = (igVec3fList*)list;
+    } else {
+        vec3s = NULL;
+    }
+    list = data->_data;
+    igVec4fList* vec4s;
+    if (list && func_00160B00(list, igVec4fList::_Meta)) {
+        vec4s = (igVec4fList*)list;
+    } else {
+        vec4s = NULL;
+    }
+    switch (kind) {
+    case 1:
+    case 3:
+    case 7:
+    case 8:
+        if (vec3s) {
+            int i;
+            int count = data->_data->_count;
+            float x = -1e23f;
+            float y = x;
+            float z = x;
+            for (i = 0; i < count; i++) {
+                igVec3f* v = &((igVec3f*)vec3s->_data)[i];
+                if (x < v->x) x = v->x;
+                if (y < v->y) y = v->y;
+                if (z < v->z) z = v->z;
+            }
+            *result = x > y ? x : y;
+            *result = *result > z ? *result : z;
+        }
+        break;
+    case 4:
+        if (vec2s) {
+            int count = data->_data->_count;
+            float x = -1e23f;
+            float y = x;
+            for (int i = 0; i < count; i++) {
+                igVec2f* v = &((igVec2f*)vec2s->_data)[i];
+                if (x < v->x) x = v->x;
+                if (y < v->y) y = v->y;
+            }
+            *result = x > y ? x : y;
+        }
+        break;
+    case 5:
+    case 9:
+        if (floats) {
+            int count = data->_data->_count;
+            float m = -1e23f;
+            for (int i = 0; i < count; i++) {
+                float v = ((float*)floats->_data)[i];
+                m = m > v ? m : v;
+            }
+            *result = m;
+        } else if (vec2s) {
+            int count = data->_data->_count;
+            float x = -1e23f;
+            float y = x;
+            for (int i = 0; i < count; i++) {
+                igVec2f* v = &((igVec2f*)vec2s->_data)[i];
+                if (x < v->x) x = v->x;
+                if (y < v->y) y = v->y;
+            }
+            *result = x > y ? x : y;
+        } else if (vec3s) {
+            int count = data->_data->_count;
+            float x = -1e23f;
+            float y = x;
+            float z = x;
+            for (int i = 0; i < count; i++) {
+                igVec3f* v = &((igVec3f*)vec3s->_data)[i];
+                if (x < v->x) x = v->x;
+                if (y < v->y) y = v->y;
+                if (z < v->z) z = v->z;
+            }
+            *result = x > y ? x : y;
+            *result = *result > z ? *result : z;
+        } else if (vec4s) {
+            int count = data->_data->_count;
+            float x = -1e23f;
+            float y = x;
+            float z = x;
+            float w = x;
+            for (int i = 0; i < count; i++) {
+                igVec4f* v = &((igVec4f*)vec4s->_data)[i];
+                if (x < v->x) x = v->x;
+                if (y < v->y) y = v->y;
+                if (z < v->z) z = v->z;
+                if (w < v->w) w = v->w;
+            }
+            *result = x > y ? x : y;
+            *result = *result > z ? *result : z;
+            *result = *result > w ? *result : w;
+        }
+        break;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE8__20igVertexArray2HelperFiPfi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2HelperFv);
 
@@ -13093,7 +13335,183 @@ void igPsx2VisualContext::vfunc3FC() {
     func_0024CC30(&D_00472380);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc400__19igPsx2VisualContextFv);
+extern "C" long long D_00472558;
+extern "C" int func_00259480(int index);
+
+static inline float counterDelta(int i) {
+    return (float)(D_00472380._counts[i] - D_004721B0._counts[i]);
+}
+
+static inline float toMilliseconds(float ticks) {
+    return 1000.0f * (ticks / 9216000);
+}
+
+float igPsx2VisualContext::vfunc400(int which) {
+    float result = -1.0f;
+    float frames = counterDelta(5);
+    if (frames > 0.0f) {
+        switch (which) {
+        case 4:
+            result = frames;
+            break;
+        case 5:
+            result = counterDelta(6);
+            break;
+        case 0:
+            result = counterDelta(0) / frames;
+            break;
+        case 1:
+            result = counterDelta(1) / frames;
+            break;
+        case 6:
+            result = toMilliseconds(counterDelta(36)) / frames;
+            break;
+        case 7:
+            result = toMilliseconds((float)D_00472380._counts[37]);
+            break;
+        case 8:
+            result = toMilliseconds((float)D_00472380._counts[38]);
+            break;
+        case 2:
+            result = counterDelta(2) / frames;
+            break;
+        case 0x24:
+            result = counterDelta(26) / frames;
+            break;
+        case 0x25:
+            result = counterDelta(25) / frames;
+            break;
+        case 3:
+            result = (float)D_00472558;
+            break;
+        case 0x1E:
+            result = toMilliseconds(counterDelta(30)) / frames;
+            break;
+        case 0x1F:
+            result = 16.0f * counterDelta(29) / frames;
+            break;
+        case 0x20:
+            result = counterDelta(27) / frames;
+            break;
+        case 0x21:
+            result = toMilliseconds(counterDelta(34)) / frames;
+            break;
+        case 0x22:
+            result = 16.0f * counterDelta(33) / frames;
+            break;
+        case 0x23:
+            result = counterDelta(31) / frames;
+            break;
+        case 0x27:
+            result = toMilliseconds(counterDelta(43) / frames);
+            break;
+        case 0x26:
+            result = counterDelta(39) / frames;
+            result += counterDelta(40) / frames;
+            result += counterDelta(41) / frames;
+            result += counterDelta(42) / frames;
+            result += counterDelta(44) / frames;
+            result += counterDelta(45) / frames;
+            result += counterDelta(46) / frames;
+            result = toMilliseconds(result);
+            break;
+        case 0x28:
+            result = counterDelta(24) / frames;
+            break;
+        case 0x29:
+            result = counterDelta(7) / frames;
+            break;
+        case 0x2C:
+            result = func_00259480(3);
+            break;
+        case 0x2D:
+            result = func_00259480(7);
+            break;
+        case 0x2E:
+            result = func_00259480(8);
+            break;
+        case 0x2F:
+            result = func_00259480(9);
+            break;
+        case 0x30:
+            result = func_00259480(10);
+            break;
+        case 0x31:
+            result = func_00259480(0);
+            break;
+        case 0x32:
+            result = func_00259480(1);
+            break;
+        case 0x33:
+            result = func_00259480(2);
+            break;
+        case 0x34:
+            result = func_00259480(4);
+            break;
+        case 0x35:
+            result = func_00259480(5);
+            break;
+        case 0x36:
+            result = func_00259480(6);
+            break;
+        case 0x37:
+            result = func_00259480(11);
+            break;
+        case 0x38:
+            result = func_00259480(12);
+            break;
+        case 0x3A:
+            result = (float)D_00471CD8 / frames;
+            D_00471CD8 = 0;
+            break;
+        case 0x3B:
+            result = (float)D_00471CD0 / frames;
+            D_00471CD0 = 0;
+            break;
+        case 0x10:
+            result = (float)D_00471F10 / frames;
+            D_00471F10 = 0;
+            break;
+        case 0x11:
+            result = (float)D_00471F10 / frames;
+            D_00471F10 = 0;
+            break;
+        case 0x14:
+            result = (float)D_00471F10 / frames;
+            D_00471F10 = 0;
+            break;
+        case 0x18:
+            result = (float)D_00471F10 / frames;
+            D_00471F10 = 0;
+            break;
+        case 0xBB:
+            result = counterDelta(48) / frames;
+            break;
+        case 0xBC:
+            result = counterDelta(49) / frames;
+            break;
+        case 0xBE:
+            result = counterDelta(56) / frames;
+            break;
+        }
+        if (which >= 0x3C && which < 0xBB) {
+            result = (float)D_00471F30[which - 0x3C] / frames;
+            D_00471F30[which - 0x3C] = 0;
+        }
+    }
+    if (result == -1.0f) {
+        if (which == 0x2A) {
+            UnkPsx2Counters counters;
+            func_0024CC30(&counters);
+            result = (float)counters._counts[3];
+        } else if (which == 0x2B) {
+            UnkPsx2Counters counters;
+            func_0024CC30(&counters);
+            result = (float)counters._counts[4];
+        }
+    }
+    return result;
+}
 
 extern "C" void func_001C1050(igPsx2VisualContext* context) {
     context->_unknown610 = 0;
