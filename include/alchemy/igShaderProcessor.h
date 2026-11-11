@@ -17,7 +17,7 @@ public:
     virtual int vfunc54(igSimpleShader* shader); /* 0x54 */ /* hand: alch14 */
     virtual bool vfunc58(igSimpleShader* shader, void* arg); /* 0x58; arg from igSimpleShader::vfunc90 */ /* hand: alch14, rename20 */
     virtual void vfunc5C(igSimpleShader* shader, igTraversal* traversal); /* 0x5C */ /* hand: alch14 */
-    virtual void vfunc60(igSimpleShader* shader, igTraversal* traversal); /* 0x60 */ /* hand: alch14 */
+    virtual int vfunc60(igSimpleShader* shader, igTraversal* traversal); /* 0x60 */ /* hand: alch14; alch360: returns 2 when a child traversal stops, else 0 */
 };
 
 #endif

@@ -9181,7 +9181,59 @@ extern "C" void func_00200E80(igAttrStackManager* manager, igNonRefCountedAttrLi
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201120);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002014D0);
+extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+/* Pops a light-state attribute: with the simple light manager, queues a pooled light state with
+   the opposite enable for the light; otherwise pops the light's stack (found through the sorted
+   _lightAttrAddrs), calling the pop callback only when flag is set and the attribute is on top. */
+extern "C" void func_002014D0(igAttrStackManager* manager, igLightStateAttr* attr, int flag) {
+    if (attr->_light) {
+        if (manager->_simpleLightMgr == true) {
+            igLightStateAttrPool* pool = manager->_lightDisableAttrPool;
+            if (pool->_freeIndex >= pool->_count) {
+                func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igLightStateAttr::instantiateFromPool);
+            }
+            igLightStateAttr* disable = ((igLightStateAttr**)pool->_data)[pool->_freeIndex++];
+            disable->_light = attr->_light;
+            disable->setEnabled(!attr->_enabled);
+            int count = manager->_updateLightAttrs->getCount();
+            igNonRefCountedAttrList* list = manager->_updateLightAttrs;
+            if (count < list->getCapacity()) {
+                list->_count++;
+            } else {
+                func_0013A480(list, count + 1, sizeof(igAttr*));
+            }
+            ((igAttr**)list->_data)[count] = disable;
+        } else {
+            int found = manager->_lightAttrAddrs->findSorted(attr->_light);
+            if (found != -1) {
+                int unit = ((int*)manager->_lightAttrStackAddrs->_data)[found];
+                int index = unit + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+                if (flag) {
+                    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+                    int last = stack->_count - 1;
+                    igAttr* top = ((igAttr**)stack->_data)[last];
+                    if (stack->_popProc && top == attr) {
+                        ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+                    }
+                    stack->_count--;
+                    if (stack->_count == stack->_cachedOverride) {
+                        stack->_cachedOverride = -1;
+                    }
+                    func_00201EF0(manager, stack, index);
+                } else {
+                    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+                    int last = stack->_count - 1;
+                    igAttr* top = ((igAttr**)stack->_data)[last];
+                    if (stack->_popProc) {
+                        ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+                    }
+                    stack->_count--;
+                    func_00201EF0(manager, stack, index);
+                }
+            }
+        }
+    }
+}
 
 /* Drops the light of each light-state stack's default attribute, then empties the light lists. */
 extern "C" void func_002017F0(igAttrStackManager* manager) {
@@ -10107,20 +10159,20 @@ extern "C" int func_002094C0(int* value);
 extern "C" int func_002094D0(int* value);
 extern "C" void func_00209470(int unused, igCommonTraversal* traversal);
 
-/* The hierarchy update of igActor::vfunc8C, skipped when the actor cache is off and the
+/* hand: alch360. The hierarchy update of igActor::vfunc8C (an inline member, ruling alch357), skipped when the actor cache is off and the
    animation system reports the hierarchy up to date. */
-static inline void igActor_updateHierarchy(igActor* actor, igCommonTraversal* traversal, int result) {
-    if (!actor->_actorCacheUsed) {
-        if (actor->_animationSystem._ptr->vfunc5C()) {
+inline void igActor::updateHierarchy(igCommonTraversal* traversal, int result) {
+    if (!_actorCacheUsed) {
+        if (_animationSystem->vfunc5C()) {
             return;
         }
-        actor->_animationSystem._ptr->setHierarchyUpdated(true);
+        _animationSystem->setHierarchyUpdated(true);
     }
-    igAnimationHierarchy* hierarchy = actor->_animationSystem._ptr->_animHierarchy._ptr;
-    igAnimationModifierList* modifiers = actor->_modifierList._ptr;
-    igMatrix44f* bones = actor->_actorCacheUsed ? actor->_boneMatrixCacheArray : actor->_animationSystem._ptr->vfunc64();
-    igMatrix44f* blends = actor->_actorCacheUsed ? actor->_blendMatrixCacheArray : actor->_animationSystem._ptr->vfunc6C();
-    hierarchy->vfunc54(traversal, actor, result, bones, blends, modifiers);
+    igAnimationHierarchy* hierarchy = _animationSystem->_animHierarchy;
+    igAnimationModifierList* modifiers = _modifierList;
+    igMatrix44f* bones = _actorCacheUsed ? _boneMatrixCacheArray : _animationSystem->vfunc64();
+    igMatrix44f* blends = _actorCacheUsed ? _blendMatrixCacheArray : _animationSystem->vfunc6C();
+    hierarchy->vfunc54(traversal, this, result, bones, blends, modifiers);
 }
 
 int igActor::vfunc8C(igCommonTraversal* traversal) {
@@ -10145,7 +10197,7 @@ int igActor::vfunc8C(igCommonTraversal* traversal) {
         igMatrix44f* transform = (igMatrix44f*)((char*)this + igActor_k_transform->_offset);
         igMatrix44f* cache = _actorCacheUsed ? _boneMatrixCacheArray : _animationSystem->vfunc64();
         func_001D9B90(cache, transform, mvm);
-        igActor_updateHierarchy(this, traversal, _animationSystem->vfunc58(traversal, this));
+        updateHierarchy(traversal, _animationSystem->vfunc58(traversal, this));
     }
     if (_render) {
         func_002094E0(this, traversal);
@@ -10342,7 +10394,7 @@ extern "C" int func_0020A9C0(igCommonTraversal* traversal, igAttrSet* set) {
 }
 
 extern "C" void func_00201120(igAttrStackManager* manager, igAttr* attr, int flag);
-extern "C" void func_002014D0(igAttrStackManager* manager, igAttr* attr, int flag);
+extern "C" void func_002014D0(igAttrStackManager* manager, igLightStateAttr* attr, int flag);
 
 /* igAttrSet traversal: pushes the set's attributes, traverses the children, then pops the
    attributes in reverse order. */
@@ -10354,7 +10406,7 @@ extern "C" int func_0020AA80(igCommonTraversal* traversal, igAttrSet* set) {
     }
     func_0022ED40(traversal, set);
     while (--count >= 0) {
-        func_002014D0(traversal->_attrStack, ((igAttr**)set->_attributes->_data)[count], 0);
+        func_002014D0(traversal->_attrStack, ((igLightStateAttr**)set->_attributes->_data)[count], 0);
     }
     return 0;
 }
@@ -13214,7 +13266,70 @@ bool igShaderProcessor::vfunc58(igSimpleShader* shader, void* arg) {
     return shader->_shaderData->_attrPushLists->_count > 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+int igShaderProcessor::vfunc60(igSimpleShader* shader, igTraversal* traversal) {
+    igAttrStackManager* manager;
+    igShaderData* data;
+    igBitMask* mask;
+    bool done;
+    int passCount;
+    int i;
+    manager = ((igCommonTraversal*)traversal)->_attrStack;
+    done = false;
+    data = shader->_shaderData;
+    mask = shader->_passMask;
+    passCount = data->_attrPushLists->_count;
+    for (i = 0; i < passCount && !done; i++) {
+        igAttrList* pushList = ((igAttrList**)data->_attrPushLists->_data)[i];
+        int pushCount = pushList->_count;
+        for (int j = 0; j < pushCount; j++) {
+            igAttr* attr = ((igAttr**)pushList->_data)[j];
+            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+            igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+            if (stack->_cachedOverride < 0) {
+                stack->_cachedOverride = stack->_count;
+            }
+            stack->push(attr);
+            func_00201EF0(manager, stack, index);
+        }
+        if (((unsigned int*)mask->_data)[(unsigned int)i >> 5] & (1 << (i & 31))) {
+            igNodeList* children = ((igNodeList**)data->_childLists->_data)[i];
+            if (children == NULL) {
+                if (func_0022ED40(traversal, shader) == 2) {
+                    done = true;
+                }
+            } else {
+                for (int k = 0; k < children->_count; k++) {
+                    if (func_0022EA60(traversal, ((igNode**)children->_data)[k]) == 2) {
+                        done = true;
+                        break;
+                    }
+                }
+            }
+        }
+        igAttrList* popList = ((igAttrList**)data->_attrPopLists->_data)[i];
+        for (int k = popList->_count - 1; k >= 0; k--) {
+            igAttr* attr = ((igAttr**)popList->_data)[k];
+            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+            igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+            int last = stack->_count - 1;
+            igAttr* top = ((igAttr**)stack->_data)[last];
+            if (stack->_popProc && top == attr) {
+                ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+            }
+            stack->_count--;
+            if (stack->_count == stack->_cachedOverride) {
+                stack->_cachedOverride = -1;
+            }
+            func_00201EF0(manager, stack, index);
+        }
+    }
+    return done ? 2 : 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__17igShaderProcessorFP14igSimpleShaderP11igTraversal);
+#endif
 
 extern "C" void func_002277B0(igSimpleShader* shader, int pass, int enable);
 

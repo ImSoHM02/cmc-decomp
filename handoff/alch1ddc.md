@@ -1,31 +1,33 @@
-# alchemy_1DDC30 hand-off (after alch357)
-Scripts: `build/alch357/` (apply.py, guard.py with R set to alch357's worktree; log_b.py, mkclr.py,
-mkov.py, twinfind.py as alch354's, R not reset). Copy the .py files, then set R with the Edit tool.
-The worktree guard refuses heredocs into scripts and `printf >>` appends: write block files and
-doc edits with the Write/Edit tools.
+# alchemy_1DDC30 hand-off (after alch360)
+Scripts: `build/alch360/` (apply.py, guard.py, regionput.py, rowfix.py with R set to alch360's
+worktree; the rest copied from alch357, R not reset). Copy the .py files, then set R with the
+Edit tool. regionput.py UNIT NAME BODY replaces a guarded body and keeps the guard.
 
-Guarded in alch357 (rows in docs/hard-functions.md)
-- igActor vfunc8C (624 bytes): 47 diff, all s-register colouring. The hierarchy update is a
-  `static inline` helper with an early `return` (asks for a ruling: inline helper in place of a
-  goto); igRef `operator->` is not inlined inside the helper, so it reads `._ptr`.
-  `if (count == 0 && !force) false; else true;` gives the target's store layout.
-- func_0021ED20 (696 bytes, `UnkLodGroup`): 38 diff, integer code exact; only the hysteresis FP
-  (`mula.s h,h` + `msub.s`/`madd.s (2h)*sqrt`) is left. The draft's minus case does not fuse at
-  all and its plus case fuses the other way; operand order, `+=` and a negated product made no
-  difference. Needs a 3.0b52 `msub.s` precedent or a dump.
+Linked in alch360
+- func_002014D0 (792 bytes): first parameter typed `igLightStateAttr*` (func_0020AA80's
+  declaration and call updated), the append's count read from `manager->_updateLightAttrs`
+  before the `list` local, `int unit = ...[found];` before the index sum.
 
-Avoid: more spelling tries on those two without a dump (5 and 3 tries spent).
+Guarded (rows in docs/hard-functions.md)
+- igShaderProcessor vfunc60 (784 bytes, now returns int): 63 diff, colouring and four spill
+  slots only. C89 order and static inline push/pop helpers changed nothing.
+- igActor vfunc8C: the inline member `igActor::updateHierarchy` (igActor.h) is in the draft;
+  still 47 diff. Both need an mwdump of the colouring, not more spellings.
 
-Blocked (unchanged): func_002196D0 and func_0021CA90 wait for the
-func_0011A840 -> igStringObj::instantiateFromPool rename.
+Next good target: func_00201120 (944 bytes), the push twin of func_002014D0: the same
+simple-light append and findSorted; on a miss it inserts the light sorted into `_lightAttrAddrs`
+and `_lightAttrStackAddrs` (func_00226460, func_00116490, func_0013A800: callee types first),
+then pushes with an igRef store. Type its parameter `igLightStateAttr*` as well (caller
+func_0020AA80 and the declaration above it).
 
 Skip (not C-ready): func_00207370 and func_0022A750 (data placement), func_00212EC0 (VU0
-`.word` ops), func_00202500 (log only), func_0022D270 (log only).
+`.word` ops), func_00202500 and func_0022D270 (log only); vfunc54__19igVertexArrayHelperFii
+calls igVertexArrayHelper slots 0x5C/0x68 whose argument types are pending (alch352 note).
 
-Open targets, in order (cands_range 100-256, smallest first, minus skips)
-1. vfunc60__17igShaderProcessor (196; attr-stack push/pop per pass, deep).
-2. func_002014D0 (200; light attr push via the findSorted inline that func_002018D0's row covers).
-3. vfunc54__19igVertexArrayHelperFii (208), then the 216+ list.
-4. func_00220EE0, igActor vfunc8C, func_0021ED20 (rows: mwdump of colouring / FP).
+Open targets, in order
+1. func_00201120 (twin above).
+2. vfunc54__19igVertexArrayHelperFii (208) once the slot types are set, then the 216+ list
+   (`cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20 100 256`).
+3. vfunc60 igShaderProcessor, igActor vfunc8C, func_0021ED20, func_00220EE0 (dumps / FP).
 
-Rows to read: igActor vfunc8C, func_0021ED20, func_00220EE0, func_002018D0.
+Rows to read: igShaderProcessor vfunc60, igActor vfunc8C, func_002018D0.
