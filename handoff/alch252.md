@@ -9,7 +9,9 @@ so the `gets` name waits for a ruling). No body came out exact on the first try;
 INCLUDE_ASM under the new names. Blocks: `build/rename14/t2.txt` (igMediaFile/igPsx2File 0x88:
 differs from the copy loop on, the `lw _bufPos` vs `addu buffer + i`/`li 10` order),
 `build/rename14/t3.txt` (0x5C pair through `list->find(thread)`: differs from the `sw` of the
-searched item at sp+0x34 on; func_0016DB50 with `igObjectRef::release` twice, untested alone).
+item at sp+0x34 on: igThreadManager 4 diffs, igPsx2ThreadManager 46 (47 vs 45 words)).
+func_0016DB50 is EXACT and guarded (`igObjectRef::release` twice): unguard it first
+(`tools/unguard_loop.sh alchemy_1169E0 build/<lane>/report.json` after the gates).
 Start with `try.sh -v` on t3 then t2 (they are first in the list below).
 
 Open targets, in order

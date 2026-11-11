@@ -17321,7 +17321,18 @@ void igThreadManager::vfunc28() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016DAA0);
 
+#ifdef NON_MATCHING
+/* Shuts the thread manager down: drops the calling thread from it, then releases both. */
+extern "C" void func_0016DB50() {
+    igThread* thread = D_00470B30->vfunc54();
+    D_00470B30->vfunc5C(thread);
+    igObjectRef::release(thread);
+    igObjectRef::release(D_00470B30);
+    D_00470B30 = NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016DB50);
+#endif
 
 void igUnsignedCharArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
