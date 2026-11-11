@@ -17,7 +17,7 @@ class igStringTable : public igObject {
 public:
     IG_DECLARE_META(igStringTable)
     virtual int vfunc54(const char* string); /* 0x54 hash bucket of a string (_hashIndex count) */ /* hand: rename7 */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual bool vfunc58(char* string, int offset); /* 0x58 hash insert of a string at offset in _strings; false after a rehash */ /* hand: rename22 */
     virtual void vfunc5C(int hashCapacity); /* 0x5C sets the hash capacity and rebuilds _hashIndex (alch131) */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */

@@ -21,7 +21,7 @@ public:
     virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand: toolsfix6 */
     virtual bool vfunc8C(); /* 0x8C */ /* hand: alch9 */
-    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */
+    virtual bool vfunc90(void* arg) = 0; /* 0x90 pure (0 in the vtable); igSimpleShader configures through its processor */ /* hand: rename22 */
     virtual void vfunc94(igTraversal* traversal); /* 0x94 */ /* hand: alch14 */
     virtual void vfunc98(igTraversal* traversal) = 0; /* 0x98 */ /* hand: alch14 */
     virtual bool vfunc9C(); /* 0x9C */ /* hand: alch14 */
