@@ -1,34 +1,32 @@
-# alchemy_1DDC30 hand-off (after alch328)
-Scripts: `build/alch328/` (apply.py, guard.py, rowcheck.py with R set; d3.py adds log/handbook/names
-lines by key; twinfind.py, cands2.py from alch324). Copy them, then set R with the Edit tool.
+# alchemy_1DDC30 hand-off (after alch332)
+Scripts: `build/alch332/` (apply.py, guard.py with R set; rename332.py the slot-0x54 batch; docs*.py
+append log/rows/names; twinfind.py, cands2.py). Copy them, then set R with the Edit tool.
 
-Done in alch328 (exact, unguarded):
-- func_00204560 (492 bytes): geometry callback of the draw node in D_00473C60 (unit view
-  `UnkGeometryDrawNode : igNode`, slot 0x9C, mask at 0xB8); func_00202A00's bit append inlined.
-- func_0022B1E0 (488 bytes): timed child switch (unit view `UnkTimedSwitch : igGroup`), doubles.
-- igCompileTraversal::vfunc74 (504 bytes): three written-out list clears in their own blocks.
+Done in alch332
+- Rename: igTraversal slot 0x54 is `vfunc54(igNode*)` (apply passes its node); igTraversal,
+  igCommonTraversal, igCompileTraversal, igIntersectTraversal retyped; re-split, byte-identical.
+- igCompileTraversal::vfunc54 (484 bytes) exact: two take-over igRef locals in their own block
+  (released before the user-time push), `xform->_source = NULL`, `igMatrix44f m;`.
+- func_001FF840 (520 bytes) exact: `igObjectRef ref(object)`, igTObjectList's `find(T*)` through a
+  cast of the `igObject*` list parameter, then `igRef<igNamedObject>` from igDynamicCast.
+- Guarded with rows: func_00225B90 (array zero-fill shape), func_0022AC30 (s1/s2 swap).
 
 Levers that worked
-- `int last = count - 1;` (and `int index = call(...);`) as locals where the target keeps the
-  `addiu -1` / the call before the list load; in place the -1 folds into a `-4`/`-8` offset.
-- The target's `xor`/`sltiu`/`xori` bool with branches: `if (p) b = !(p->_count == 0); else b = false;`.
-- Delay-slot select `x = A; if (n > 1) x = B;` (`n >= 2` and `2 <= n` gave `slti v1`, target `slti at`).
-- s-register swap: C89 declaration `unsigned int index;` before `bool textured;`.
-- Soft doubles (dpsub/dpdiv/_dpflt/litodp) come out of plain `double` C; `(int)floor(x)` is dptoli.
+- Ref locals scoped in a block when the target releases them before later code.
+- A `package` local read after the count in a written-out non-counted append (target loads it in
+  the compare's delay slot).
 
 Open targets, in order
-1. func_0021CA90 (igRef by-value return, igFile instantiate; looked at, not started), func_00225B90,
-   func_001FF840, func_0022AC30, then cands_range 100-256 upward.
-2. igCompileTraversal::vfunc54: blocked on a rename (its a1 goes on to `igTraversal::vfunc54`,
-   declared `()`); see docs/proposed-names.md alch328.
-3. igEnvironmentMapShader2 vfuncC4 / C8 / A8 / B8 (brief target 2, not started).
-4. func_002018D0 (binary search of `_lightAttrAddrs`), func_002143F0 (inline child count; drafts
-   m1/m2 in build/alch328): two tries each. alch328 ran m1 once: 87 diff, the count read through
-   v1 and `_childList` loaded again (`lw 0x1C(s3)`) before the element; next: an inline
-   `getChildCount()` on igGroup in igGroup.h, the count taken through it.
+1. igCommonTraversal::vfunc54 (0x207D60, now typed `(igNode*)`; twin of the compile one with a
+   registerClass check and a push of func_00207CB0).
+2. func_0022AC30 row: one s1/s2 swap left (sorter vs list).
+3. func_00225B90 row: find what MWCC clears with a byte loop.
+4. func_0021CA90: blocked on the rename `func_0011A840` -> igStringObj::instantiateFromPool
+   (docs/proposed-names.md alch332).
+5. cands_range 100-256 upward; igEnvironmentMapShader2 vfuncC4/C8/A8/B8; func_002143F0 (inline
+   `getChildCount()`); func_002018D0.
 
-Skip: as alch324's hand-off (alch252's list, func_00219930, func_0022D670, func_0021E480,
-func_00222F90, func_002194F0, igGroup::vfunc40, func_0020B8F0).
-Constructs for a ruling: `!(stack->_count == 0)` (func_00204560); the view structs
-`UnkGeometryDrawNode` and `UnkTimedSwitch`; vfunc74's three written-out clears (an inline
-`removeAll`-like member on the object list may be the original).
+Skip: as alch328's list (alch252's list, func_00219930, func_0022D670, func_0021E480,
+func_00222F90, func_002194F0, igGroup::vfunc40, func_0020B8F0) and every row.
+Constructs for a ruling: the scoped block for igRef lifetimes (vfunc54); the
+`(igTObjectList<igObject>*)list` cast in func_001FF840 (or retype the parameter `igObjectList*`).

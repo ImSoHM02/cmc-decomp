@@ -12340,7 +12340,63 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AA20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AB20);
 
+#ifdef NON_MATCHING
+/* Closes a compound render package: at the outermost level a non-empty package takes the sort
+   key and distance of its first member, drops its own attributes and goes to the transparent,
+   first or opaque list. */
+extern "C" void func_0022AC30(igSorter* sorter) {
+    if (sorter->_compoundPackageNestCount == 0) {
+        return;
+    }
+    if (--sorter->_compoundPackageNestCount > 0) {
+        return;
+    }
+    sorter->_isCompoundPackageOpen = false;
+    igRenderPackage* compound = sorter->_compoundPackage;
+    if (compound->_theMass->_count == 0) {
+        return;
+    }
+    igRenderPackage* first = ((igRenderPackage**)compound->_theMass->_data)[0];
+    compound->_geomAttrs->setCount(0, sizeof(igAttr*));
+    sorter->_compoundPackage->_stateAttrs->setCount(0, sizeof(igAttr*));
+    sorter->_compoundPackage->_sortingCache = first->_sortingCache;
+    sorter->_compoundPackage->_distance = first->_distance;
+    if (sorter->_isCompoundPackageTransparent) {
+        igRenderPackageList* list = sorter->_transpPackages;
+        int index = list->getCount();
+        igRenderPackage* package = sorter->_compoundPackage;
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(igRenderPackage*));
+        }
+        ((igRenderPackage**)list->_data)[index] = package;
+    } else if (sorter->_isCompoundPackageFirst) {
+        igRenderPackageList* list = sorter->_firstPackages;
+        int index = list->getCount();
+        igRenderPackage* package = sorter->_compoundPackage;
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(igRenderPackage*));
+        }
+        ((igRenderPackage**)list->_data)[index] = package;
+    } else {
+        igRenderPackageList* list = sorter->_opaquePackages;
+        int index = list->getCount();
+        igRenderPackage* package = sorter->_compoundPackage;
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(igRenderPackage*));
+        }
+        ((igRenderPackage**)list->_data)[index] = package;
+    }
+    sorter->_compoundPackage = NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AC30);
+#endif
 
 bool igStringKey::vfunc54(igPropertyKey* other) {
     igMetaObject* meta;
