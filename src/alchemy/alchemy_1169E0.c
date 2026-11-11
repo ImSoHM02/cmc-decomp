@@ -11268,7 +11268,15 @@ extern "C" const char* func_00144540(igEventTracker* tracker, int code) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__14igEventTrackerFUiPcPci);
+igResult igEventTracker::vfunc94(unsigned int key, char* name, char* buffer, int size) {
+    char symbol[0x100];
+    char file[0x100];
+    int line;
+    int x;
+    igResult result = vfunc98(key, symbol, 0xFF, &line, file, 0xFF, &x);
+    _callStackTracer->vfunc68(key, symbol, line, file, x, name, buffer, size);
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__14igEventTrackerFUiPciPiPciPi);
 
@@ -14675,7 +14683,20 @@ int igMetaField::vfunc60() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE0__11igMetaFieldFPviiPCci);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__11igMetaFieldFPCcPvii);
+int igMetaField::vfuncE4(const char* string, void* value, int count, int arg) {
+    const char* place = string;
+    char* data = (char*)value;
+    for (int i = 0; i < count; i++) {
+        int read = vfuncD8(data, place, arg);
+        if (read != 0) {
+            place += read;
+            data += vfunc60();
+        } else {
+            return 0;
+        }
+    }
+    return place - string;
+}
 
 int igMetaField::vfuncD0(igObject* object, const char* string, int arg) {
     void* data = (char*)object + _offset;
@@ -15116,7 +15137,14 @@ extern "C" int func_0015E510(igMetaObject* meta) {
     return count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E580);
+/* Sets a meta object's index in the ark core's meta-object list, appending it when absent. */
+extern "C" void func_0015E580(igMetaObject* meta) {
+    meta->_index = D_00470908->_metaObjectList->indexOf(meta);
+    if (meta->_index == -1) {
+        func_00136F70(D_00470908, meta);
+        meta->_index = D_00470908->_metaObjectList->indexOf(meta);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E660);
 
@@ -17792,7 +17820,15 @@ int igSymbolTable::vfunc60(unsigned int address) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__13igSymbolTableFUiPciPUiPUiPciPi);
+igResult igSymbolTable::vfunc64(unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x) {
+    int index = vfunc60(address);
+    igResult result = D_0042B278;
+    *x = 0;
+    if (index != -1) {
+        result = vfunc5C(index, name, nameSize, symbolAddress, size, file, fileSize);
+    }
+    return result;
+}
 
 int igSymbolTable::vfunc68(const char* name, unsigned int address, unsigned int size, const char* file) {
     int index = vfunc60(address);

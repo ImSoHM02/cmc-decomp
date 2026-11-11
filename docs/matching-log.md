@@ -5603,6 +5603,14 @@ exact, all bare in place (`apply.py`):
 - GATES rename22: build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 8500 -> 8507
 - Scripts in `build/rename22/`: `rn22.py` (the batch), `ed2.py`, `mk_apply.py`, `docs22.py`; blocks `t1.txt` (append inline), `t2.txt`/`t2b.txt`, `t7.txt`/`t8.txt`.
 
+## rename23
+- Batch (one re-split, one full build, byte-identical): `D_0042B270`/`D_0042B278` declared `extern "C" igResult` without `const` (ruling alch294); igSymbolTable 0x64 `igResult (unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x)` (`...FUiPciPUiPUiPciPi`); igMetaField 0xD8 takes a third `int arg` in all 23 entries (`...FPvPCci`; 17 bodies in 1169E0 and 5 in 1C9820 got the parameter, one definition line each in 1C9820, rename24's unit), and igMetaField 0xD0 too (`...FP8igObjectPCci`): its matched body calls 0xD8 with a3 untouched, so it passes the same argument through; igEventTracker 0x94 `igResult (unsigned int key, char* name, char* buffer, int size)` and igCallStackTracer 0x68 `igResult (unsigned int key, char* symbol, int line, char* file, int x, char* name, char* buffer, int size)` (what 0x94 passes it).
+- Dropped: the igDataList grow inline for `func_0016C7D0` (not scored: the batch was already in the headers, and try.sh cannot build 1169E0 before the re-split renames its asm files).
+- Exact, bare in place (alchemy_1169E0): `igSymbolTable::vfunc64` (first try: `int index = vfunc60(address); igResult result = D_0042B278; *x = 0; if (index != -1) result = vfunc5C(...); return result;`), `igEventTracker::vfunc94` (second try: `symbol` declared before `file` and `line` before `x` set the stack layout), `igMetaField::vfuncE4` (third try: the success path nested with `else return 0;`, and `char* data = (char*)value;` declared after `place` for the target's s1/s2), `func_0015E580` (first try: `meta->_index = D_00470908->_metaObjectList->indexOf(meta);` twice around func_00136F70).
+- Not written: `func_00134CD0` (the ark initialiser) builds a stack object whose vtable is `D_00462520` (slots func_00134C90 and func_00134CC0, the latter called directly on the local): a vtable-writing local that needs a class and a `__vt__` name first (proposed-names).
+- Not exact: igTransformSequence1_5 vfunc84 (5 diff) and vfunc80 (78 diff), func_00166020 (13 with a `while`), func_00166EC0 (4 with `char*` format); rows updated.
+- Scripts in `build/rename23/`: `rn23.py`/`rn23b.py` (the batch; rn23.py's 1C9820 count was wrong, rn23b.py finished it), `docs23.py`, `docs23b.py`; blocks `b2.txt` (the pair), `b9.txt` (vfunc84), `b10.txt` (the exact four).
+
 ## alch291
 - `igPsx2VertexArray2::vfunc54` exact: the stream made through a named take-over local then
   `_vertexStream = created;` (a temporary gives a re-read of the temp in its release); the
