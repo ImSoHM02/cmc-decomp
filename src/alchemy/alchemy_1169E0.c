@@ -17855,7 +17855,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165840);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165CD0);
 
-#ifdef NON_MATCHING
 extern "C" int func_0016B5B0(const char* a, const char* b);
 extern "C" const char* D_0042AFC0[];
 
@@ -17871,8 +17870,8 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
     }
     count = registry->_additionalSectionNames->_count;
     for (i = 0; i < count; i++) {
-        const char* section = ((igStringObj**)registry->_additionalSectionNames->_data)[i]->getString();
-        if (!func_0016B5B0(name, section)) {
+        const char* text = ((igStringObj**)registry->_additionalSectionNames->_data)[i]->_buffer;
+        if (!func_0016B5B0(name, text == NULL ? D_003F0408 : text)) {
             return i + 10;
         }
     }
@@ -17884,9 +17883,6 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165E70);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165FC0);
 
@@ -18439,7 +18435,6 @@ extern "C" int func_00167ED0(int level, const char* format, va_list args) {
     return D_003F0400(level, buffer);
 }
 
-#ifdef NON_MATCHING
 extern "C" bool D_0046E794;
 extern "C" char D_0042B1B0[];
 extern "C" char D_0042B1C0[];
@@ -18455,10 +18450,8 @@ extern "C" void func_00167F50() {
         func_001668A0(registry, 2, D_0042B1B0, &D_0046E794, true, 0);
         igRef<igStringObj> value(func_0011A840(NULL), igTakeReference());
         if (func_001661C0(registry, 2, D_0042B1C0, &value, D_00427ED0, 0)) {
-            const char* name = value->_buffer;
-            if (!name) {
-                name = D_003F0408;
-            }
+            const char* text = value->_buffer;
+            const char* name = text == NULL ? D_003F0408 : text;
             if (strcmp(name, D_0042B1D8) == 0) {
                 D_003F03F8 = 6;
             } else if (strcmp(name, D_0042B1E0) == 0) {
@@ -18473,9 +18466,6 @@ extern "C" void func_00167F50() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167F50);
-#endif
 
 extern "C" void func_001680E0() {
     D_003F0400 = func_00167D90;
