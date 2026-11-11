@@ -12691,7 +12691,36 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147A10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147B10);
 
+#ifdef NON_MATCHING
+/* Builds the file's reference list, entry pool and unique-entry list from its entries (once;
+   _sharedEntries marks it done). */
+extern "C" igResult func_00147CC0(igIGBFile* file) {
+    if (file->_sharedEntries) {
+        return D_0042B270;
+    }
+    file->_refList.instantiate(file->_temporaryMemoryPool);
+    file->_refList->setCount(file->_count, sizeof(void*));
+    file->_entryPool.instantiate(file->_temporaryMemoryPool);
+    file->_uniqueEntryList.instantiate(NULL);
+    int count = file->_count;
+    for (int i = 0; i < count; i++) {
+        igDirEntry* entry = ((igDirEntry**)file->_data)[i];
+        if (entry == entry->vfunc60(file)) {
+            file->_uniqueEntryList->insertSorted(entry);
+        }
+        void* ref = entry->_ref;
+        file->_refList->set(i, ref);
+        entry->vfunc64(entry->_ref);
+        entry->vfunc54(NULL);
+        entry->_index = i;
+        file->setObject(i, entry->vfunc60(file));
+    }
+    file->_sharedEntries = true;
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147CC0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147FA0);
 
@@ -14540,7 +14569,6 @@ void igMemoryDirEntry::vfunc8C(igIGBFile* file) {
     file->_memoryRefBufferSize += (_memSize + 3) & ~3;
 }
 
-#ifdef NON_MATCHING
 /* Shares memory entries through the file's entry pool: the pool holds, at the entry class's
    meta index, a list of the entries met so far; an entry of the same memory type index, size
    and counting is returned in place of this one, else this one is added and returned. */
@@ -14562,18 +14590,16 @@ igDirEntry* igMemoryDirEntry::vfunc60(igIGBFile* file) {
     }
     int count = list->_count;
     _index = -1;
+    igObjectList* entries = list;
     for (i = 0; i < count; i++) {
-        igMemoryDirEntry* entry = ((igMemoryDirEntry**)list->_data)[i];
+        igMemoryDirEntry* entry = ((igMemoryDirEntry**)entries->_data)[i];
         if (entry->_memTypeIndex == _memTypeIndex && entry->_memSize == _memSize && entry->_refCounted == _refCounted) {
             return entry;
         }
     }
-    func_00161B00(list, this);
+    func_00161B00(entries, this);
     return this;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryDirEntryFP9igIGBFile);
-#endif
 
 igMetaObject* igMemoryDirEntry::getMeta() {
     return _Meta;

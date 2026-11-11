@@ -6296,3 +6296,10 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_00188930 (alchemy_1169E0, 772 bytes) exact on the third try: the lever on the registry folder; the loop's `if (fd < 0) free; else { fioClose; break; }` (the fail arm first; the other order put fioClose first, 77 diffs); `strlen(found) > 0xFB` gives the target's `sltiu at` + `bnez at`, `>= 0xFC` gives `sltiu v0` (the same as func_0016E4E0's clamp in report6).
 - func_00188020 (alchemy_1169E0, 648 bytes) guarded at 16 diffs: `igTakeReference()` gives the zero byte at 0x54 (`igTakeOver` gives none: 153 diffs); the select into `igStringRef path(...)` then `return path;` gives the temp at 0x58 and the copy into the sret slot. Left: every inlined `appendText` has the string in s1 and the length in s3, the target the other way; a copy inline with swapped parameters, `unsigned int end`, and the loop locals declared at the block top all stay at 16; the call written out is 131.
 - `toupper` is not in the project's `ctype.h`; declared above func_00188020 (`extern "C" int toupper(int c);`, as game_3D6B00 does).
+
+## alch358
+
+- Slot rename: igDirEntry/igObjectDirEntry slot 0x64 takes `void* ref` (the entry's `_ref`; igObjectDirEntry counts it): `vfunc64__10igDirEntryFPv`, `vfunc64__16igObjectDirEntryFPv` (slot.py found no other override). Re-split, byte-identical.
+- igMemoryDirEntry `vfunc60` exact (944 bytes), bare: a raw `igObjectList* entries = list;` local (the row's next step).
+- `func_00147CC0` guarded at 123 diff after 3 tries (row): two differences left, the zero tag byte stored before the `_uniqueEntryList` release and the list load before the insert's stack store. New header inline `igObjectList::insertSorted(igObject*)` (ruling alch355) and the `func_00116490` prototype in igObjectList.h.
+- `func_0014A4A0` does not call the sorted insert (no `func_00116490` in it): the hand-off's note was wrong; it shares the refList/entryPool rebuild and the per-entry `set`/`vfunc64`/`vfunc54`/`setObject` tail with `func_00147CC0`.
