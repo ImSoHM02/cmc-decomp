@@ -10604,7 +10604,49 @@ extern "C" igDirEntry* func_0013B450(igDirectory* dir, int index) {
     return ((igDirEntry**)dir->_data)[index];
 }
 
+#ifdef NON_MATCHING
+/* Replaces oldObject by newObject in the directory: in each entry (or the reference list) that
+   holds it, and in every object-reference field of the objects the directory's object entries
+   hold. Returns the number of references replaced. */
+extern "C" int func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igObjectRef newObject) {
+    int replaced = 0;
+    for (int i = 0; i < directory->_count; i++) {
+        if (func_0013B320(directory, i) == oldObject) {
+            if (directory->_refList) {
+                if (oldObject._ptr) {
+                    igObjectRef::release(oldObject._ptr);
+                }
+                if (newObject._ptr) {
+                    igObjectRef::addRef(newObject._ptr);
+                }
+                directory->_refList->set(i, newObject);
+            } else {
+                ((igDirEntry**)directory->_data)[i]->vfunc54(newObject);
+            }
+            replaced++;
+        }
+        igObjectDirEntry* entry = igDynamicCast<igObjectDirEntry>(func_0013B450(directory, i));
+        if (!entry) {
+            continue;
+        }
+        igObjectRef object = (igObject*)entry->_ref;
+        if (object == NULL) {
+            continue;
+        }
+        int count = func_0015E070(object->getMeta());
+        for (int j = 0; j < count; j++) {
+            igObjectRefMetaField* field = igDynamicCast<igObjectRefMetaField>(func_0015DB30(object->getMeta(), j));
+            if (field && *(igObject**)((char*)object._ptr + field->_offset) == oldObject._ptr) {
+                func_00163050(field, object, newObject);
+                replaced++;
+            }
+        }
+    }
+    return replaced;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B4D0);
+#endif
 
 igMetaObject* igObject::getMeta() {
     return _Meta;
@@ -13055,7 +13097,59 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc0C__9igIGBFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B760);
 
+#ifdef NON_MATCHING
+extern "C" void* func_001691E0();
+extern "C" igDirectory* func_00168720(igResource* resource, const char* name);
+/* Reads the IGB file's external directory names (when it has any): a 12-byte header, then the
+   names' sizes and the names; each named directory is loaded through the managing resource
+   (func_00168720, with the resource's relative path set to the file's base path meanwhile) and
+   appended to _externalDirectoryList. */
+extern "C" igResult func_0014B870(igIGBFile* file) {
+    int header[3];
+    if (file->_hasExternal) {
+        if (file->_file->vfunc64(header, 0xC, 1) != 1) {
+            return D_0042B278;
+        }
+        if (file->_endianSwap) {
+            file->imf->vfuncC8(header, 3);
+        }
+        file->_externalDirectoryBufferSize = header[0] - 0xC;
+        int count = header[2];
+        file->_externalDirectoryBuffer = (char*)file->_temporaryMemoryPool->alloc(file->_externalDirectoryBufferSize, 0x10);
+        if (file->_file->vfunc64(file->_externalDirectoryBuffer, file->_externalDirectoryBufferSize, 1) != 1) {
+            return D_0042B278;
+        }
+        int* sizes = (int*)file->_externalDirectoryBuffer;
+        if (file->_endianSwap) {
+            file->imf->vfuncC8(sizes, count);
+        }
+        char* name = (char*)sizes + count * 4;
+        if (!file->_managingResource) {
+            file->_managingResource = (igResource*)func_001691E0();
+        }
+        if (file->_managingResource) {
+            file->_previousResourceFilePath = file->_managingResource->_relativeFilePath._string;
+            igResource* resource = file->_managingResource;
+            resource->_relativeFilePath = file->_basePath;
+        }
+        for (int i = 0; i < count; i++) {
+            igDirectory* directory = func_00168720(file->_managingResource, name);
+            func_00161B00(file->_externalDirectoryList, directory);
+            name += sizes[i];
+        }
+        file->_temporaryMemoryPool->vfuncF4(file->_externalDirectoryBuffer);
+        file->_externalDirectoryBuffer = NULL;
+        igResource* resource = file->_managingResource;
+        if (resource) {
+            resource->_relativeFilePath = file->_previousResourceFilePath._string;
+            file->_previousResourceFilePath = (const char*)NULL;
+        }
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B870);
+#endif
 
 extern "C" int func_0014BC00(igIGBFile* file) {
     func_0014B4C0(file);
@@ -15762,7 +15856,57 @@ igResult igMemoryPoolInfo::vfunc60(igRegistry* registry, int section) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__16igMemoryPoolInfoFv);
+extern "C" char D_0042AB70[];
+extern "C" char D_0042AB90[];
+extern "C" char D_0042ABB0[];
+extern "C" char D_0042ABD0[];
+extern "C" char D_0042ABF0[];
+extern "C" char D_0042AC10[];
+extern "C" char D_0042AC40[];
+extern "C" char D_0042AC60[];
+extern "C" char D_0042AC80[];
+extern "C" char D_0042ACA0[];
+extern "C" char D_0042ACC0[];
+extern "C" char D_0042ACE0[];
+extern "C" char D_0042AD00[];
+extern "C" char D_0042AD20[];
+extern "C" char D_0042AD40[];
+extern "C" char D_0042AD60[];
+/* Prints the info, one line per field (a string field without a value as D_00427ED0). */
+void igMemoryPoolInfo::vfunc64() {
+    func_00164010(D_0042AB70, getName() ? getName() : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AB90, _handleName._string ? _handleName._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ABB0, _aliasedTo._string ? _aliasedTo._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ABD0, _size);
+    func_00164260();
+    func_00164010(D_0042ABF0, _maxSize);
+    func_00164260();
+    func_00164010(D_0042AC10, _address);
+    func_00164260();
+    func_00164010(D_0042AC40, _class._string ? _class._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AC60, _arenaType._string ? _arenaType._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AC80, _source._string ? _source._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ACA0, _scope._string ? _scope._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ACC0, _debugOptions._string ? _debugOptions._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042ACE0, _releaseOptions._string ? _releaseOptions._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AD00, _debugChecking._string ? _debugChecking._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AD20, _releaseChecking._string ? _releaseChecking._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AD40, _debugMessages._string ? _debugMessages._string : D_00427ED0);
+    func_00164260();
+    func_00164010(D_0042AD60, _releaseMessages._string ? _releaseMessages._string : D_00427ED0);
+    func_00164260();
+}
 
 igMemoryPoolArray::igMemoryPoolArray() {
     _capacity = 0x40;
@@ -16147,7 +16291,22 @@ extern "C" int func_0015BF40(igMetaEnum* metaEnum, int index) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BF90);
+/* Makes an enum meta in the ark core's meta pool: its name, the count names and values, then
+   registers it with the core (func_00136FC0). */
+extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values, int count) {
+    igMetaEnum* metaEnum = igMetaEnum::instantiateFromPool(D_00470908->_metaObjectPool);
+    metaEnum->_name = name;
+    metaEnum->_names.instantiate(D_00470908->_metaObjectPool);
+    func_0016C390(metaEnum->_names, count);
+    metaEnum->_values.instantiate(D_00470908->_metaObjectPool);
+    metaEnum->_values->setCount(count, 4);
+    for (int i = 0; i < count; i++) {
+        metaEnum->_names->set(i, igStringRef(names[i]));
+        metaEnum->_values->igTDataList<int>::set(i, values[i]);
+    }
+    func_00136FC0(D_00470908, metaEnum);
+    return metaEnum;
+}
 
 igMetaField::igMetaField(igMetaObject* meta, int flag) : igObject(meta, flag) {
     _parentMetaObject = NULL;
@@ -19227,7 +19386,7 @@ extern "C" igObject* func_00169420(igResource* resource, igDirectory* directory,
     return NULL;
 }
 
-extern "C" void func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igObjectRef newObject);
+extern "C" int func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igObjectRef newObject);
 /* Replaces every object of class `fromName` in the directory by a new instance of class `toName`
    holding a copy of each field the two classes share by name and type (the fields igObject adds
    are skipped); the new object takes the old one's place, and an info is added to the info list. */

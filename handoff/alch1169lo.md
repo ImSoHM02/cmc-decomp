@@ -1,26 +1,30 @@
-# alch1169lo chain hand-off (alchemy_1169E0 below 0x160000; after alch349)
-Scripts: `build/alch349/` (apply.py, guard.py, combine.py with R set; alch345's blocks in
-`build/alch349/a345/`). One try of the unit took about 30 to 40 s this lane.
+# alch1169lo chain hand-off (alchemy_1169E0 below 0x160000; after alch351)
+Scripts: `build/alch351/` (apply.py, guard.py, combine.py with R set; chkdiff.py prints only
+the differing lines of `build/try/alchemy_1169E0.chk`). One try of the unit took 70 to 120 s.
 Candidates: `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py
-alchemy/alchemy_1169E0 116A00 160000 100 256` (smallest first).
+alchemy/alchemy_1169E0 116A00 160000 100 300` (smallest first).
 
-Done in alch349 (exact, bare): igCompoundMetaField::vfuncDC (660 bytes), func_00139D80 (712),
-func_00148BB0 (684), func_0014A9B0 (584). See matching-log "## alch349".
+Done in alch351 (exact, bare): func_0015BF90 (748 bytes), igMemoryPoolInfo vfunc64 (772).
+See matching-log "## alch351".
 
-What worked: a plain pointer plus `igObjectRef::release(p)` where the target releases a fresh
-instance with no null test (an `igRef` take-over local gets a stack slot); a field assigned from
-`instantiateFromPool` then `igObjectRef::release(field)`; `strcpy(buffer, open); buffer[3] = ' ';
-char* place = buffer + 4;`; a unit-local header struct with an anonymous union for a word read
-both by `lhu` and `lw` (needs a ruling); C89 `bool found; __internalObjectList* list;` at the
-top for the fp/s7 order (in place, or the other order, swapped them).
+What worked: igRef `instantiate(pool)` for a field released then refilled from a pool read
+first; a temporary `igStringRef(names[i])` passed to `set` where the target destroys the string
+before the next statement; the template's `igTDataList<int>::set` (by reference) where the
+target reads the value after the list's `_data` (ruling pending); `x ? x : D_00427ED0` where the
+copy arm is laid out first with a `b` over the default (the other order from nulldef2's lever).
+
+Blocked by signatures (need a rename batch first; mangled names change):
+- igDirEntry `vfunc60` takes the igIGBFile (func_00147CC0, func_0014A4A0, igMemoryDirEntry
+  vfunc60 all pass it in a1): vfunc60__10igDirEntryFv and its overrides.
+- igExternalDirEntry `vfuncA0` takes the user load function (vfunc9C passes a1).
+- igMemoryPool `vfunc15C(block, pool)` returns igResult (igAliasMemoryPool vfunc180 calls it with
+  both); func_001523A0 takes (block, pool) like func_00152320.
+- igIGBFile vfunc68 takes an argument (a1 to func_00146B20).
 
 Open targets, in order
-1. Untried: igExternalDirEntry vfunc9C (func_00168110 returns an igRef<igDirectory> by value into
-   a stack slot, then slot 0x5C, 0xA0, the callback, a field via func_00160A90),
-   igAliasMemoryPool vfunc180, igMediaFile vfunc70, func_00147CC0, func_0015BF90.
-2. Rows, one try each: func_001475F0 (6), func_00147840 (10), igCallStackTable vfunc68 (34);
-   func_0015DCC0 (open ruling question on the dead `size`).
-Skip: func_0013D250, func_00135590, func_00147B10, func_0015F2C0, func_0012B170,
-func_0013E300/func_0013E5B0, func_0013BD80, igAliasMemoryPool vfunc80, func_001575E0,
-igMemoryDirEntry vfunc6C, func_0015D390, func_00158190/func_00157810, the igDriverDatabaseEntry
-family, every hard-functions row not named.
+1. func_0013B4D0 (guarded, 3 diff; row): one igRef reload in the `continue` path.
+2. func_0014B870 (guarded, 2 diff; row): two loads swapped at the first path store.
+3. Untried: igMediaFile vfunc70 (vsscanf-like parser, 0x2D0 frame), igMediaFile vfunc54 (two jump
+   tables), func_0013CEF0 (igDriverDatabase: needs func_0013AE30 on an igStringRefList), func_0015E830.
+4. Rows, one try each: func_001475F0 (6), func_00147840 (10), igCallStackTable vfunc68 (34).
+Skip: alch349's Skip list, func_0013BD80, igAliasMemoryPool vfunc80, func_001575E0.
