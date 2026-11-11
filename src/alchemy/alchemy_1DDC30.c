@@ -13378,7 +13378,74 @@ void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
+#ifdef NON_MATCHING
+extern "C" void func_001D9B10(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
+void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) {
+    int i;
+    igMatrix44f* inv;
+    int j;
+    igSkeletonBoneInfo* bone;
+    igAnimationModifier* modifier;
+    igMatrix44f* world;
+    int count = vfunc58();
+    inv = _invJointArray;
+    int modifierCount;
+    if (modifiers == NULL || (modifierCount = modifiers->_count) == 0) {
+        for (i = 1; i < count; i++) {
+            bone = _boneInfoList->get(i);
+            if (bone->_parentIdx == 0) {
+                world = &boneCache[i];
+                func_001D9F90(world, &((igMatrix44f*)arg)[i]);
+            } else {
+                world = &boneCache[i];
+                func_001D9B10(world, &((igMatrix44f*)arg)[i], &boneCache[bone->_parentIdx]);
+            }
+            if (bone->_bmIdx != -1) {
+                func_001D9B10(&blendCache[bone->_bmIdx], inv, world);
+                inv++;
+            }
+        }
+    } else {
+        for (i = 1; i < count; i++) {
+            bone = _boneInfoList->get(i);
+            igMatrix44f m(((igMatrix44f*)arg)[i]);
+            for (j = 0; j < modifierCount; j++) {
+                modifier = modifiers->get(j);
+                if (i == modifier->_boneIndex) {
+                    modifier->_transform->vfunc94(traversal->vfunc60());
+                    igMatrix44f* tm = &modifier->_transform->_m;
+                    if (modifier->_type == igAnimationModifier::kOverride) {
+                        func_001D9F90(&m, tm);
+                    }
+                    if (modifier->_type == igAnimationModifier::kOverrideOrientation) {
+                        igVec3f translation;
+                        func_001DA0D0(&m, &translation);
+                        func_001D9F90(&m, tm);
+                        func_001DA0B0(&m, &translation);
+                    } else if (modifier->_type == igAnimationModifier::kPre) {
+                        func_001D9D70(&m, tm);
+                    } else if (modifier->_type == igAnimationModifier::kPost) {
+                        func_001D9B90(&m, &m, tm);
+                    }
+                }
+            }
+            if (bone->_parentIdx != 0) {
+                world = &boneCache[i];
+                func_001D9B90(world, &m, &boneCache[bone->_parentIdx]);
+            } else {
+                world = &boneCache[i];
+                func_001D9F90(world, &m);
+            }
+            if (bone->_bmIdx != -1) {
+                func_001D9B90(&blendCache[bone->_bmIdx], inv, world);
+                inv++;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__10igSkeletonFP17igCommonTraversalP7igActoriP11igMatrix44fP11igMatrix44fP23igAnimationModifierList);
+#endif
 
 int igSkeleton::vfunc58() {
     return _boneInfoList->_count;

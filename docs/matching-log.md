@@ -6321,3 +6321,7 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_00189B90 (alchemy_1169E0, 928 bytes) guarded at 20 diffs, registers only (the inlined appends' string/length colouring); `if (j < 2) cdrom = 1; else cdrom = 0;` gives the target's branch where `cdrom = j < 2` and the ternary give `slti` (natural-C question for a ruling).
 - Not started: func_00135790 (508 words, igArkCore setup), func_00214EE0, func_00215EA0, func_00219A80.
 - One-try list: igPsx2ControllerManager init with `value` in an inner block instead of `value = NULL;`: 126 (was 8), dropped; func_0013E110 with the table read inside the loop's strcmp after `text`: 11 (was 4), dropped. func_00188020 and func_0014AD20 not tried.
+
+## alch362
+
+- igSkeleton `vfunc54` (0x227920, 752 bytes) guarded at 13 diff (row): colouring only. The levers that moved it: `world` assigned in both branches of the parent test (the target computes `&boneCache[i]` twice), the `arg` cast written inline, and one set of C89 locals shared by both loops (each loop's web is coloured on its own) with `inv` declared second. Scripts: `build/alch362/mkord.py`, `mkvar*.py`, `runord.sh` (one try per variant, about 15 s each).
