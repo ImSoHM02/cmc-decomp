@@ -13,8 +13,8 @@
 class igContextExt : public igContext {
 public:
     IG_DECLARE_META(igContextExt)
-    virtual int vfunc68(igContext* context); /* 0x68 override; signature from igContext */
-    virtual void vfunc6C(igContext* context); /* 0x6C override of a pure slot */ /* hand: alch10 */
+    virtual int vfunc68(igContext* context); /* 0x68 first own slot: igContext::vfunc60 calls it with the new extension's context and drops the extension on 0 */ /* hand: alch10, rename17 */
+    virtual void vfunc6C(igContext* context); /* 0x6C called after the extension is added */ /* hand: alch10, rename17 */
 };
 
 #endif

@@ -50,8 +50,8 @@ public:
     virtual bool vfunc54(int capability); /* 0x54 override; signature from igContext */ /* hand: toolsfix6 */
     virtual int vfunc58(); /* 0x58 override; signature from igContext */ /* hand: toolsfix6 */
     igVisualContext(); /* 0x199A20, out of line (hand: twins1) */
-    virtual int vfunc68(igContext* context); /* 0x68 override; signature from igContext */ /* hand: toolsfix6 */
-    virtual void vfunc6C(igContext* context); /* 0x6C override; signature from igContext */ /* hand: alch23 */
+    virtual void vfunc68(float time, float frameTime); /* 0x68 first own slot: frame-rate counter (f12/f13; igPsx2VisualContext::vfunc2AC passes the timer and its step) */ /* hand: rename17 */
+    virtual void vfunc6C(float time); /* 0x6C empty here */ /* hand: rename17 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual igResult vfunc78() = 0; /* 0x78 */ /* hand: alch2 */
@@ -286,7 +286,7 @@ public:
     virtual int vfunc404(int texture, unsigned char* image); /* 0x404, returns 0 here (func_001C94C0); igPsx2: load image data into a texture */ /* hand: igref1, alch100 */
     virtual void vfunc408(igVertexArray2* array, int index); /* 0x408 */ /* hand: igref1 */
     virtual igVertexArray2* vfunc40C(int index); /* 0x40C */ /* hand: alch8 */
-    virtual void vfunc410(); /* 0x410 placeholder, signature unknown (func_0019EC30) */ /* hand: igref1 */
+    virtual igMetaObject* vfunc410(int index); /* 0x410 meta of field index: 47 built-in cases by jump table, then the custom list at 0x134 (func_0019EC30) */ /* hand: igref1, rename17 */
     virtual int vfunc414(); /* 0x414 */ /* hand: alch8 */
     virtual int vfunc418(); /* 0x418 */ /* hand: alch8 */
     virtual void vfunc41C(); /* 0x41C placeholder, signature unknown (func_0019EEB0) */ /* hand: igref1 */

@@ -48,7 +48,7 @@ public:
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
+    virtual unsigned char vfuncB4(int index, int component); /* 0xB4 byte component of a colour element (igUnsignedCharList, 3-byte, igVec4ucList data) */ /* hand: rename17 */
     virtual void vfuncB8(int unit, int index, const igVec2f* value); /* 0xB8 hand: alch69, sets an igVec2fList element of kind 4 (texture coordinates) */
     virtual void vfuncBC(int unit, int index, igVec2f* out); /* 0xBC hand: alch69, copies out an igVec2fList element of kind 4 */
     virtual igVec2f* vfuncC0(int unit, int index); /* 0xC0 hand: alch69, an igVec2fList element of kind 4 */

@@ -4438,7 +4438,7 @@ int igGenericCapabilityManager::vfunc54(int capability) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc410__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc410__15igVisualContextFi);
 
 extern "C" igMemoryPool* func_00159600(int index);
 extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
@@ -6359,7 +6359,7 @@ int igVertexArray2::vfunc5C(int index) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2FUiiiP15igVisualContext);
 
 void igVertexStream::vfunc64() {
     _isConfigured = false;
@@ -6608,7 +6608,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB4__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB4__20igVertexArray2HelperFii);
 
 void igVertexArray2Helper::vfuncB8(int unit, int index, const igVec2f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 4, unit))->_data;
@@ -7033,12 +7033,12 @@ void igVisualContext::vfunc238(bool on) {
     _ditherState = on;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igVisualContextFP9igContext);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igVisualContextFff);
 
 void igVisualContext::vfunc70() {
 }
 
-void igVisualContext::vfunc6C(igContext* context) {
+void igVisualContext::vfunc6C(float time) {
 }
 
 void igVisualContext::vfunc118(int prim, unsigned int count, unsigned int offset) {
@@ -11530,7 +11530,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2VertexArray2Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2VertexArray2FUiiiP15igVisualContext);
 
 void igPsx2VertexArray2::vfunc2C() {
     vfunc58();

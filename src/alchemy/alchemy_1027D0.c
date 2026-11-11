@@ -5355,7 +5355,7 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc5C__13igTextureInfoFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc5C__13igTextureInfoFPP13igTextureAttr);
 
 void igTextureMatrixAttr::vfunc58(igVisualContext* context) {
     func_001C4F20(context, _unitID, _isProjective);
