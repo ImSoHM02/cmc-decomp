@@ -4745,7 +4745,6 @@ void igGeometrySetAttr::vfunc68() {
 void igGeometrySetAttr::vfunc60(igVisualContext* context) {
 }
 
-#ifdef NON_MATCHING
 void igLightAttr::vfunc58(igVisualContext* context) {
     if (_lightId == -1) {
         _lightId = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc128(_lightType);
@@ -4781,9 +4780,6 @@ void igLightAttr::vfunc58(igVisualContext* context) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__11igLightAttrFP15igVisualContext);
-#endif
 
 void igLightAttr::vfunc68() {
     if (_lightId != -1 && _vc) {

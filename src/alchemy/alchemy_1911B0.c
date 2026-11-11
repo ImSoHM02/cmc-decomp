@@ -4851,7 +4851,6 @@ void igImage::vfunc88(int x, int y, const void* src) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc80__7igImageFv);
 
-#ifdef NON_MATCHING
 int igImage::vfuncA8(igFile* file) {
     int imageSize;
     unsigned int depth;
@@ -4904,9 +4903,6 @@ int igImage::vfuncA8(igFile* file) {
     _order = 100;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__7igImageFP6igFile);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A2180);
 
@@ -8755,7 +8751,6 @@ int igPsx2Image::vfunc9C(igFile* file) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 int igPsx2Image::vfuncA8(igFile* file) {
     int imageSize;
     unsigned int depth;
@@ -8793,9 +8788,6 @@ int igPsx2Image::vfuncA8(igFile* file) {
     igObjectRef::release(file);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__11igPsx2ImageFP6igFile);
-#endif
 
 void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y) {
     vfunc70(format);
@@ -9284,7 +9276,6 @@ bool igPsx2VisualContext::vfunc124() {
     return _bLightingEnabled;
 }
 
-#ifdef NON_MATCHING
 extern "C" char D_004369F0[];
 extern "C" char D_00435710[];
 extern "C" bool D_0046EA20;
@@ -9323,9 +9314,6 @@ int igPsx2VisualContext::vfunc128(IG_GFX_LIGHT_TYPE type) {
     }
     return index;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc128__19igPsx2VisualContextF17IG_GFX_LIGHT_TYPE);
-#endif
 
 #ifdef NON_MATCHING
 /* 1 diff: the target tests light again and leaves on NULL (see hard-functions.md) */
