@@ -5839,3 +5839,7 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
   guarded until the member is ruled on. No shared declaration of func_00160B00 was made: game
   units declare it `s32` and include igObject.h, so the member is declared in the class and
   defined inline in alchemy_1169E0.c.
+
+## refit3
+
+- func_002FBFB0 (game_2F9AF0, 248 bytes) exact: the `$t9` against `$v0` difference at the three slot calls was the view struct; typed as the Alchemy `igVisualContext` the calls are real virtuals and load through `$t9`. Case 0 as `if (... == 0) step++; break;` gives the target's `bnez` to the shared return.
