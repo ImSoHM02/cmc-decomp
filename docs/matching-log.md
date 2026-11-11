@@ -5521,3 +5521,8 @@ Lane alch286 (chain alch252), units alchemy_1169E0 and alchemy_1DDC30, 3.0b52.
 - Guarded: `vfunc164__17igArenaMemoryPoolFPv` (row; the igMallocMemoryPool twin's block-order puzzle).
 - Not written: `vfunc54__8igFolderFv` (uses a1/a2; a0 is stored through like a returned igRef), `vfunc68__11igMediaFileFPviPFiPv_iPv`
   (calls the callback as `(arg, int)`, so its type is `int (*)(void*, int)`): both for a rename batch.
+
+## ps2l1
+- Exact and unguarded in place: `func_002454F0` (sync/ei asm lines, `func_002452B0(ch, c)`), `func_00244BE0`, `func_00245890` (lever: `size * sizeof(Ps2DmaTag) + 0x7F` for the allocation, so it is not CSE'd with the pointer arithmetic's `size * 16`), `func_00245A20`. `Ps2Chan` (241750) now has its fields to 0x40 and the byte-0x40 bitfields (`c->_40b0` replaces `c->_40 & 1`); `Ps2DmaTag` added; `Ps2Slot64q` (251940) names `_28`; `Ps2TMode`/`Ps2TCount` (25BE10) moved out of the guard above `func_00260B90`.
+- Rows: `func_00245550`/`func_002456F0`, `func_00260B90`, `func_00261A50` (with `func_00245BB0`), `func_002557A0`.
+- Skipped as waiting for the data split (switch tables in assembly data): `func_00241EB0` (`jtbl_0043B000`), `func_00259480` (`jtbl_0043B560`), `func_00258D90` (`jtbl_0043B4E0`). VU0 bodies with C loops: `func_0023FC10`, `func_0023F780`, `func_0023FB10`, `func_0023F9E0`, `func_0023F880`.
