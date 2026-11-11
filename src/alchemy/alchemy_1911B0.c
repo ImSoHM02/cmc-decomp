@@ -6495,7 +6495,65 @@ void igPrimLengthArray1_1::vfunc4C(igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FF0);
 
+#ifdef NON_MATCHING
+extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* src, int srcIndex, unsigned int* format) {
+    if (*format & 1) {
+        igVec3f normal;
+        src->vfunc70(srcIndex, &normal);
+        dst->vfunc6C(dstIndex, &normal);
+    }
+    if (*format & 2) {
+        igVec3f position;
+        src->vfunc7C(srcIndex, &position);
+        dst->vfunc78(dstIndex, &position);
+    }
+    if (*format & 4) {
+        dst->vfunc9C(dstIndex, src->vfuncA4(srcIndex));
+    }
+    float sum = 0.0f;
+    unsigned char count = (*format & 0xF0) >> 4;
+    for (int i = 0; i < count - 1; i++) {
+        float weight = src->vfuncB0(i, srcIndex);
+        sum += weight;
+        dst->vfuncAC(i, dstIndex, weight);
+    }
+    if (count > 0) {
+        float last = 1.0f - sum;
+        last = last < 0.0f ? 0.0f : last;
+        dst->vfuncAC(count - 1, dstIndex, last);
+    }
+    count = (*format & 0xF00) >> 8;
+    for (unsigned int i = 0; i < count; i++) {
+        dst->vfuncB8(i, dstIndex, src->vfuncBC(i, srcIndex));
+    }
+    count = (*format & 0xF0000) >> 16;
+    for (unsigned int i = 0; i < count; i++) {
+        igVec2f texCoord;
+        src->vfuncC4(i, srcIndex, &texCoord);
+        dst->vfuncC0(i, dstIndex, &texCoord);
+    }
+    if ((unsigned char)((*format & 0x300000) >> 20) == 1) {
+        dst->vfuncCC(dstIndex, src->vfuncD0(srcIndex));
+    }
+    if ((unsigned char)((*format & 0x300000) >> 20) == 2) {
+        igVec2f size;
+        src->vfuncD8(srcIndex, &size);
+        dst->vfuncD4(dstIndex, size);
+    }
+    if (*format & 0x400000) {
+        igVec3f tangent;
+        src->vfunc88(srcIndex, &tangent);
+        dst->vfunc84(dstIndex, &tangent);
+    }
+    if (*format & 0x800000) {
+        igVec3f binormal;
+        src->vfunc94(srcIndex, &binormal);
+        dst->vfunc90(dstIndex, &binormal);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7020);
+#endif
 
 void igVertexArray1_1::vfunc30(bool reset) {
     igObject::vfunc30(reset);
@@ -7205,7 +7263,31 @@ void igVertexArray2Helper::vfuncA8(int component, int index, float value) {
     }
 }
 
+#ifdef NON_MATCHING
+float igVertexArray2Helper::vfuncAC(int component, int index) {
+    igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, 5, 0);
+    if (igFloatList::_Meta == data->_data->getMeta()) {
+        float* floats = (float*)data->_data->_data;
+        int offset = component + index * data->_componentSize;
+        return floats[offset];
+    }
+    if (igVec2fList::_Meta == data->_data->getMeta()) {
+        igVec2f v = ((igVec2f*)data->_data->_data)[index];
+        return v[component];
+    }
+    if (igVec3fList::_Meta == data->_data->getMeta()) {
+        igVec3f v = ((igVec3f*)data->_data->_data)[index];
+        return v[component];
+    }
+    if (igVec4fList::_Meta == data->_data->getMeta()) {
+        igVec4f v = ((igVec4f*)data->_data->_data)[index];
+        return v[component];
+    }
+    return 0.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFii);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFiiUc);
 
