@@ -25,8 +25,9 @@ public:
     virtual igContextExtInfoList* vfunc5C(); /* 0x5C the extension list, built by func_00139D80 on first use; NULL when it has no extensions */ /* hand: alch192 */
     virtual igContextExt* vfunc60(const char* name); /* 0x60 the extension of that name, found or created (func_0013A190) */ /* hand: igref1 */
     virtual void vfunc64(igDriverDatabase* database); /* 0x64 fills driver database properties (igPsx2VisualContext: five func_0013C8F0 calls) */ /* hand: alch242 */
-    virtual int vfunc68(igContext* context) = 0; /* 0x68 */ /* hand: alch10; context from func_0013A190 (alch224) */
-    virtual void vfunc6C(igContext* context) = 0; /* 0x6C pure (0 in the vtable) */ /* hand: alch23, from the extension setters; igContext* from func_0013A190 (alch224) */
+    /* hand: rename17. No 0x68/0x6C here: the two zero words after 0x64 in __vt__9igContext are
+       the 16-byte padding every vtable gets. igContextExt (int (igContext*)) and igVisualContext
+       (void (float, float), void (float)) each declare their own 0x68 and 0x6C. */
     igRef<igContextExtInfoList> _pExtList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     int _iNumExts; /* 0x0C igIntMetaField */
     igRef<igContextExtList> _pExtInstances; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
