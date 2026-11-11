@@ -13,8 +13,10 @@ extern const char _ctype_[];
 }
 #endif
 
+#define _N 4 /* digit */
 #define _S 8 /* white space */
 
+#define isdigit(c) ((_ctype_ + 1)[(unsigned)(c)] & _N)
 #define isspace(c) ((_ctype_ + 1)[(unsigned)(c)] & _S)
 
 #endif
