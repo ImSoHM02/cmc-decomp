@@ -11054,7 +11054,7 @@ bool igShaderProcessor::vfunc58(igSimpleShader* shader, void* arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__17igShaderProcessorFP14igSimpleShaderP11igTraversal);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__14igSimpleShaderFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__14igSimpleShaderFPv);
 
 void igSimpleShader::vfunc94(igTraversal* traversal) {
     igDataPumpManager* manager = _dataPumpManager;

@@ -11520,7 +11520,7 @@ extern "C" void func_00146060(const char* path) {
     }
 }
 
-int igFile::vfunc68(void* buffer, int count, int (*callback)(int, void*), void* arg) {
+int igFile::vfunc68(void* buffer, int count, int (*callback)(int, int), int arg) {
     return callback(vfunc64(buffer, 1, count), arg);
 }
 
@@ -12601,7 +12601,7 @@ extern "C" void func_0014E750(igMediaFile* file, int size) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igMediaFileFPvii);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igMediaFileFPviPFiPv_iPv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__11igMediaFileFPviPFii_ii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igMediaFileFPCvii);
 
@@ -17510,7 +17510,7 @@ int igStringTable::vfunc54(const char* string) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableFPCc);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igStringTableFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igStringTableFPci);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__13igStringTableFi);
 
