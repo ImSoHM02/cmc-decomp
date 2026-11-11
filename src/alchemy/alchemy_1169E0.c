@@ -12544,7 +12544,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148A90);
 extern "C" igResult func_0014C620(igIGBFile* file, int size);
 
 /* The IGB file header's 12 words as func_00148BB0 reads them (hand: alch349). */
-struct igIGBHeader {
+struct UnkIGBHeader {
     int _entryBufferSize;      /* 0x00 */
     int _entryCount;           /* 0x04 */
     int _metaObjectBufferSize; /* 0x08 */
@@ -12568,7 +12568,7 @@ extern "C" igResult func_00148BB0(igIGBFile* file) {
     if (func_0014C620(file, 0xC0) == D_0042B278) {
         return D_0042B278;
     }
-    igIGBHeader* header = (igIGBHeader*)file->_chunk;
+    UnkIGBHeader* header = (UnkIGBHeader*)file->_chunk;
     file->_file->vfunc64(header, 4, 12);
     if (!D_0046FCC8) {
         igIntMetaField::registerClass();
