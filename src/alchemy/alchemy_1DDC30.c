@@ -10619,6 +10619,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209DE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209FF0);
 
+/* hand: alch376. igAttrStackManager's one-attribute push and pop (ruling alch372): the bodies
+   of func_00201A90 and func_00201B60, which the compiler also emits out of line. */
+inline void igAttrStackManager::push(igAttr* attr) {
+    int index = attr->_cachedUnitID + _attrStackIndexTable[attr->_cachedAttrIndex];
+    igAttrStack* stack = ((igAttrStack**)_attrStacks->_data)[index];
+    stack->push(attr);
+    func_00201EF0(this, stack, index);
+}
+inline void igAttrStackManager::pop(igAttr* attr) {
+    int index = attr->_cachedUnitID + _attrStackIndexTable[attr->_cachedAttrIndex];
+    igAttrStack* stack = ((igAttrStack**)_attrStacks->_data)[index];
+    int last = stack->_count - 1;
+    igAttr* top = ((igAttr**)stack->_data)[last];
+    if (stack->_popProc) {
+        ((void (*)(igAttr*, void*))stack->_popProc)(top, _popProcData);
+    }
+    stack->_count--;
+    func_00201EF0(this, stack, index);
+}
+
 #ifdef NON_MATCHING
 extern "C" igMatrix44f* func_002265C0(igShader* shader, int pass);
 extern "C" igModelViewMatrixAttr* func_002265E0(igShader* shader, int pass);
@@ -10807,58 +10827,23 @@ extern "C" int func_0020AD20(igCommonTraversal* traversal, igMultiTextureShader*
     }
     int passes = shader->_platformAttrLists->_count;
     if (passes > 1) {
-        igAttr* attr = traversal->_matrixOptimization;
-        igAttrStackManager* stacks = traversal->_attrStack;
-        int index = attr->_cachedUnitID + stacks->_attrStackIndexTable[attr->_cachedAttrIndex];
-        igAttrStack* stack = ((igAttrStack**)stacks->_attrStacks->_data)[index];
-        stack->push(attr);
-        func_00201EF0(stacks, stack, index);
+        traversal->_attrStack->push(traversal->_matrixOptimization);
     }
     func_0022AB20(traversal->_sorter, 0, 0);
     for (int j = 0; j < passes; j++) {
         igAttrList* list = ((igAttrList**)shader->_platformAttrLists->_data)[j];
         igAttr** attrs = (igAttr**)list->_data;
-        int k;
-        igAttrStack* stack;
-        int m;
-        for (k = 0; k < list->_count; k++) {
-            igAttr* attr = attrs[k];
-            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
-            stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
-            stack->push(attr);
-            func_00201EF0(manager, stack, index);
+        for (int k = 0; k < list->_count; k++) {
+            manager->push(attrs[k]);
         }
         func_0022ED40(traversal, shader);
-        for (m = list->_count - 1; m >= 0; m--) {
-            igAttr* attr = attrs[m];
-            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
-            stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
-            int last = stack->_count - 1;
-            igAttr* top = ((igAttr**)stack->_data)[last];
-            if (stack->_popProc) {
-                ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
-            }
-            stack->_count--;
-            func_00201EF0(manager, stack, index);
+        for (int m = list->_count - 1; m >= 0; m--) {
+            manager->pop(attrs[m]);
         }
     }
     func_0022AC30(traversal->_sorter);
     if (passes > 1) {
-        igAttr* attr;
-        int index;
-        igAttrStack* stack;
-        igAttrStackManager* stacks;
-        attr = traversal->_matrixOptimization;
-        stacks = traversal->_attrStack;
-        index = attr->_cachedUnitID + stacks->_attrStackIndexTable[attr->_cachedAttrIndex];
-        stack = ((igAttrStack**)stacks->_attrStacks->_data)[index];
-        int last = stack->_count - 1;
-        igAttr* top = ((igAttr**)stack->_data)[last];
-        if (stack->_popProc) {
-            ((void (*)(igAttr*, void*))stack->_popProc)(top, stacks->_popProcData);
-        }
-        stack->_count--;
-        func_00201EF0(stacks, stack, index);
+        traversal->_attrStack->pop(traversal->_matrixOptimization);
     }
     return 0;
 }
