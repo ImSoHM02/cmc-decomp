@@ -294,6 +294,10 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igRenderListAttr.h" /* hand: alch16 */
 #include "alchemy/__internalObjectList.h" /* hand: alch16 */
 #include "alchemy/igVisualContext.h" /* hand: alch16 */
+#include "alchemy/igGenericAttrDefaultManager.h" /* hand: alch370 */
+#include "alchemy/igGenericCapabilityManager.h" /* hand: alch370 */
+#include "alchemy/igVisualContextAttrDefaultManager.h" /* hand: alch370 */
+#include "alchemy/igVisualContextCapabilityManager.h" /* hand: alch370 */
 #include "alchemy/igMetaObject.h" /* hand: alch16 */
 #include "alchemy/igMetaField.h" /* hand: alch16 */
 #include "alchemy/igMemoryRefMetaField.h" /* hand: alch16 */
@@ -10077,7 +10081,37 @@ extern "C" void func_002078B0(igCommonTraversal* traversal, igAttrDefaultManager
     func_00200A30(traversal->_attrStack, igAttr::_Meta, traversal->_defaultManager, traversal->_capabilityManager);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__17igCommonTraversalFP15igVisualContext);
+/* hand: alch370. Sets the visual context; with none, holds new generic default and capability
+   managers, else creates the managers still missing for that context; hands changed managers
+   to the attribute stack (func_002078B0). */
+void igCommonTraversal::vfunc68(igVisualContext* context) {
+    bool changed;
+    _vc = context;
+    changed = false;
+    if (!context) {
+        _defaultManager.instantiateAs<igGenericAttrDefaultManager>(func_00160E30(this));
+        _capabilityManager.instantiateAs<igGenericCapabilityManager>(func_00160E30(this));
+        changed = true;
+    } else {
+        if (!_defaultManager) {
+            igRef<igVisualContextAttrDefaultManager> manager(
+                igVisualContextAttrDefaultManager::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            manager->setVisualContext(context);
+            _defaultManager = manager;
+            changed = true;
+        }
+        if (!_capabilityManager) {
+            igRef<igVisualContextCapabilityManager> manager(
+                igVisualContextCapabilityManager::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            manager->setVisualContext(context);
+            _capabilityManager = manager;
+            changed = true;
+        }
+    }
+    if (changed) {
+        func_002078B0(this, _defaultManager, _capabilityManager);
+    }
+}
 
 extern "C" igModelViewMatrixAttr* func_00207CB0(igCommonTraversal* traversal, const igMatrix44f& m) {
     igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
