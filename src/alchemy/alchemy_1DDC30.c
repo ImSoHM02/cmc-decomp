@@ -10101,7 +10101,63 @@ extern "C" int func_002091E0(igTraversal* traversal, igObject* object) {
     return ((igActor*)object)->vfunc8C((igCommonTraversal*)traversal);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_002094E0(igActor* actor, igCommonTraversal* traversal);
+extern "C" int func_002094C0(int* value);
+extern "C" int func_002094D0(int* value);
+extern "C" void func_00209470(int unused, igCommonTraversal* traversal);
+
+/* The hierarchy update of igActor::vfunc8C, skipped when the actor cache is off and the
+   animation system reports the hierarchy up to date. */
+static inline void igActor_updateHierarchy(igActor* actor, igCommonTraversal* traversal, int result) {
+    if (!actor->_actorCacheUsed) {
+        if (actor->_animationSystem._ptr->vfunc5C()) {
+            return;
+        }
+        actor->_animationSystem._ptr->setHierarchyUpdated(true);
+    }
+    igAnimationHierarchy* hierarchy = actor->_animationSystem._ptr->_animHierarchy._ptr;
+    igAnimationModifierList* modifiers = actor->_modifierList._ptr;
+    igMatrix44f* bones = actor->_actorCacheUsed ? actor->_boneMatrixCacheArray : actor->_animationSystem._ptr->vfunc64();
+    igMatrix44f* blends = actor->_actorCacheUsed ? actor->_blendMatrixCacheArray : actor->_animationSystem._ptr->vfunc6C();
+    hierarchy->vfunc54(traversal, actor, result, bones, blends, modifiers);
+}
+
+int igActor::vfunc8C(igCommonTraversal* traversal) {
+    if (_update) {
+        igAttrStackManager* manager = traversal->_attrStack;
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+        igModelViewMatrixAttr* top;
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igModelViewMatrixAttr**)stack->_data)[last];
+        }
+        func_001D9F90(&_mvmWhenTraversed, &top->_m);
+        func_001D9F90(&_inverseViewWhenTraversed, &traversal->_viewMatInv);
+        if (_modifierList->_count == 0 && !_forceActorCacheUse) {
+            _actorCacheUsed = false;
+        } else {
+            _actorCacheUsed = true;
+        }
+        igMatrix44f* mvm = &_mvmWhenTraversed;
+        igMatrix44f* transform = (igMatrix44f*)((char*)this + igActor_k_transform->_offset);
+        igMatrix44f* cache = _actorCacheUsed ? _boneMatrixCacheArray : _animationSystem->vfunc64();
+        func_001D9B90(cache, transform, mvm);
+        igActor_updateHierarchy(this, traversal, _animationSystem->vfunc58(traversal, this));
+    }
+    if (_render) {
+        func_002094E0(this, traversal);
+        int result = func_002094D0((int*)&_appearance) ? func_00200050((igAppearance*)func_002094C0((int*)&_appearance), traversal) : 0;
+        func_00209470((int)this, traversal);
+        return result;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__7igActorFP17igCommonTraversal);
+#endif
 
 extern "C" void func_00209470(int unused, igCommonTraversal* traversal) {
     func_0013AA20(traversal->_boneMatrixPaletteList, traversal->_boneMatrixPaletteList->_count - 1);

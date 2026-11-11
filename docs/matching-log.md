@@ -6274,3 +6274,6 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_00168720 guarded (row): exact in the objdiff base, 140 diffs in the full build. The base-register shape (`&obj->field` in an s-register instead of the object) appears only in the full build here; in func_00164420 a direct `_location =` gives it in the base build too.
 - func_00188EF0 (registry flag D_0042F060: two igPsx2File as the default files, 145 instructions, 580 bytes) exact in the full build, bare: `first->setPrefix(D_00470CA0)` through a new inline `igPsx2File::setPrefix` (as igPluginRepository::setLocation) keeps the object as the base register; the direct `first->_prefix = ...` put the field's address there (113 diffs). The same lever is the next step for func_00168720's pool sets.
 - func_00169890: `found` typed `void*` gives the same 22 diffs (row).
+
+## alch357
+- vfunc8C__7igActorFP17igCommonTraversal (igActor update and render, 155 instructions, 624 bytes) guarded at 47 diff after five tries (row): every instruction but the s-register colouring matches. The hierarchy update is a `static inline` helper with an early `return` (the target jumps from the slot-0x5C test to the render half); igRef `operator->` is not inlined inside that helper, so it reads `._ptr`.
