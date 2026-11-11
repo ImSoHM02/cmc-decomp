@@ -11241,7 +11241,42 @@ extern "C" void func_00220BB0(UnkMorphNode* node, long time) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220BF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220CF0);
+/* Finds the key frames around time in a sorted time list: *hi is the first key at or after
+   time, *lo the one before it, *t the fraction of the way from *lo to *hi. Past the last key a
+   looping sequence interpolates from the last key towards the animation's end (back to key 0);
+   otherwise it holds the last key. */
+extern "C" void func_00220CF0(igMorphSequence* sequence, int* lo, int* hi, float* t, igUnsignedIntList* times,
+                              int count, unsigned int time) {
+    if (count <= 0) {
+        *lo = 0;
+        *hi = 0;
+        *t = 0.0f;
+        return;
+    }
+    *hi = 0;
+    while (*hi < count && time > ((unsigned int*)times->_data)[*hi]) {
+        (*hi)++;
+    }
+    if (*hi >= count) {
+        if (sequence->_playMode == igMorphSequence::LOOP) {
+            *lo = count - 1;
+            *hi = 0;
+            *t = (float)(time - ((unsigned int*)times->_data)[*lo]) /
+                 (float)(sequence->_animationDuration - ((unsigned int*)times->_data)[*lo]);
+        } else {
+            *hi = count - 1;
+            *lo = count - 1;
+            *t = 0.0f;
+        }
+    } else if (*hi == 0) {
+        *lo = *hi;
+        *t = 0.0f;
+    } else {
+        *lo = *hi - 1;
+        *t = (float)(time - ((unsigned int*)times->_data)[*lo]) /
+             (float)(((unsigned int*)times->_data)[*hi] - ((unsigned int*)times->_data)[*lo]);
+    }
+}
 
 extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time) {
     func_00220EE0(sequence, instance->_coef, time);
