@@ -8010,8 +8010,8 @@ int igPsx2VisualContext::vfunc2A0(int arg1, int arg2, int arg3, int arg4, int ar
     return 1;
 }
 
-void igPsx2VisualContext::vfunc2A4(int a, int b, int c, int d, int e, int f) {
-    func_001B2DE0(this, a, (igImage*)b, c, d, e, f, 0);
+void igPsx2VisualContext::vfunc2A4(int index, igImage* image, int c, int d, int width, int height) {
+    func_001B2DE0(this, index, image, c, d, width, height, 0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2DE0);
@@ -10410,9 +10410,71 @@ void igPsx2VisualContext::vfunc328(int index, igMatrix44f* matrix) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc32C__19igPsx2VisualContextFv);
+void igPsx2VisualContext::vfunc32C(int index, const igMatrix44f* matrix) {
+    switch (index) {
+    case 0:
+        _projMat->preMultiplyTop(matrix);
+        vfunc320(index, _projMat->getTop());
+        break;
+    case 1:
+        _mvMat->preMultiplyTop(matrix);
+        vfunc320(index, _mvMat->getTop());
+        break;
+    case 2:
+        _texMat->preMultiplyTop(matrix);
+        vfunc320(index, _texMat->getTop());
+        break;
+    case 10:
+        _blendMat0->preMultiplyTop(matrix);
+        vfunc320(index, _blendMat0->getTop());
+        break;
+    case 11:
+        _blendMat1->preMultiplyTop(matrix);
+        vfunc320(index, _blendMat1->getTop());
+        break;
+    case 12:
+        _blendMat2->preMultiplyTop(matrix);
+        vfunc320(index, _blendMat2->getTop());
+        break;
+    case 13:
+        _blendMat3->preMultiplyTop(matrix);
+        vfunc320(index, _blendMat3->getTop());
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc330__19igPsx2VisualContextFv);
+void igPsx2VisualContext::vfunc330(int index, const igMatrix44f* matrix) {
+    switch (index) {
+    case 0:
+        _projMat->postMultiplyTop(matrix);
+        vfunc320(index, _projMat->getTop());
+        break;
+    case 1:
+        _mvMat->postMultiplyTop(matrix);
+        vfunc320(index, _mvMat->getTop());
+        break;
+    case 2:
+        _texMat->postMultiplyTop(matrix);
+        vfunc320(index, _texMat->getTop());
+        break;
+    case 10:
+        _blendMat0->postMultiplyTop(matrix);
+        vfunc320(index, _blendMat0->getTop());
+        break;
+    case 11:
+        _blendMat1->postMultiplyTop(matrix);
+        vfunc320(index, _blendMat1->getTop());
+        break;
+    case 12:
+        _blendMat2->postMultiplyTop(matrix);
+        vfunc320(index, _blendMat2->getTop());
+        break;
+    case 13:
+        _blendMat3->postMultiplyTop(matrix);
+        vfunc320(index, _blendMat3->getTop());
+        break;
+    }
+}
 
 void igPsx2VisualContext::vfunc334(int index, igMatrix44f& matrix) {
     switch (index) {
@@ -11908,7 +11970,65 @@ void igPsx2VisualContext::vfunc1F4(int texture) {
     vfunc1F0(texture, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1F0__19igPsx2VisualContextFii);
+extern "C" void func_00260420(int bit);
+extern "C" void func_002603E0(Ps2VramBlock* block, int value);
+extern "C" void func_001C3E40(igPsx2VisualContext* context, igPsx2TexEntry* entry);
+extern "C" bool func_001C3C50(igPsx2VisualContext* context, void* texture, int unitID, void* clut, int handle);
+
+/* Binds texture slot texture to unit unitID (-1 unbinds the unit; returns true at once while
+   textures are disabled through igPsx2DisableExt): uploads the entry's GS block first when it is
+   missing, finds its CLUT handle (word 0x68, else 0x64), re-uploads a kind-2 entry's image when
+   flagged, and rebinds (func_001C3C50, func_0025F770) only when the texture, unit, CLUT or image
+   changed. */
+bool igPsx2VisualContext::vfunc1F0(int texture, int unitID) {
+    if (texture == -1) {
+        func_00260420(unitID);
+        return false;
+    }
+    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
+    bool result = true;
+    bool clutDirty = false;
+    igPsx2ClutSlot* slot = NULL;
+    int handle = -1;
+    bool enabled = true;
+    if (D_0046EA54) {
+        enabled = false;
+    }
+    if (!enabled) {
+        return true;
+    }
+    if (entry->_48[0] == NULL) {
+        func_001C3E40(this, entry);
+    }
+    if (entry->_68 >= 0 || entry->_64 >= 0) {
+        if (entry->_68 >= 0) {
+            slot = &((igPsx2ClutList*)_pClutList)->_data[entry->_68];
+            handle = entry->_68;
+        } else if (entry->_64 >= 0) {
+            slot = &((igPsx2ClutList*)_pClutList)->_data[entry->_64];
+            handle = entry->_64;
+        }
+        if (slot->_04->_clutDirty) {
+            clutDirty = true;
+        }
+    }
+    bool upload = false;
+    bool isTarget = entry != NULL && entry->_14 == 2;
+    if (isTarget && entry->_51) {
+        upload = true;
+    }
+    if (_currentTex != texture || entry->_1C != unitID || clutDirty || upload) {
+        if (upload) {
+            entry->_51 = false;
+            func_002603E0(entry->_48[0], (int)entry->_34->_pImage);
+        }
+        func_001C3C50(this, entry, unitID, slot, handle);
+        entry->_1C = unitID;
+        _currentTex = texture;
+        result = func_0025F770(entry->_48, unitID, !_texPageEnable) != 0;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3BE0);
 
@@ -11991,7 +12111,48 @@ void igPsx2VisualContext::vfunc1FC(int texId) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", freeTexture__19igPsx2VisualContextFi);
+extern long long D_00472558; /* texture memory in use, bytes (freeTexture subtracts each entry's size) */
+extern int D_003B3960[];
+
+/* Frees texture slot texture: slot 0x1FC first, its CLUT handle when the image's igPsx2Clut is
+   unreferenced, its GS blocks for kind 3, its size from the in-use count, its references, then
+   puts the slot on the free list. */
+void igPsx2VisualContext::freeTexture(int texture) {
+    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
+    vfunc1FC(texture);
+    if (entry->_68 >= 0) {
+        igPsx2Clut* clut = (igPsx2Clut*)(igClut*)entry->_34->_pClut;
+        if (clut != NULL && clut->_refCount == 0) {
+            func_001B3A40(this, entry->_68);
+            clut->_id = -1;
+        }
+    }
+    if (entry->_14 == 3 && entry->_48[0] != NULL) {
+        func_00260590(entry->_48[0]);
+        if (entry->_4C != NULL) {
+            func_00260590(entry->_4C);
+        }
+    }
+    if (entry->_00 < 0x10000) {
+        int size = D_003F3930[entry->_00] * (entry->_20 * entry->_24);
+        D_00472558 += -size;
+    }
+    if (entry->_00 >= 0x10000) {
+        int size = (D_003B3960[entry->_00] * (entry->_20 * entry->_24)) >> 1;
+        D_00472558 += -size;
+    }
+    func_001C2930(entry);
+    igPsx2TexList* list = (igPsx2TexList*)_pTexList;
+    if (texture < list->_count && texture >= 0) {
+        if (list->_freeCount >= list->_freeCapacity) {
+            igMemoryPool* pool = func_0014F6B0(list);
+            list->_freeCapacity += 8;
+            list->_free = (unsigned short*)pool->vfuncD4(list->_free, list->_freeCapacity * 2);
+        }
+        list->_free[list->_freeCount] = texture;
+        list->_freeCount++;
+    }
+}
 
 void igPsx2VisualContext::loadTexture(int texture, igImage* image) {
     vfunc208(texture, image, 0);
