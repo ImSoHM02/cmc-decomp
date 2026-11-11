@@ -20,6 +20,7 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l3". Candidates:
 
 ## Open targets, in order
 1. The `lq`/`sq` template family: `func_0024D8E0`, `func_0024DB90`, `func_0025B000` copy a 16-byte
+   (`func_00256EB0` writes a 0x30-byte GS packet, then copies its 3 quads to `D_0047CD00`.. with `lq`/`sq`;
    (or 24-byte) data template into the stack with `lq`/`sq`, then edit bitfields (GIF tag NREG at
    byte 7 bits 4-7). Find the type first: a 16-byte aligned struct (an `__int128` member, see
    alchemy_23DC20.c) with byte bitfields.
