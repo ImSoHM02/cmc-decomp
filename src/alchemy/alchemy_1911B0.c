@@ -7780,7 +7780,44 @@ extern "C" void func_001B2270(igPsx2VisualContext* context, int keep) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2270);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", createRenderDestination__19igPsx2VisualContextFP25igRenderDestinationFormat);
+extern "C" bool D_0046EA04;
+extern "C" char D_00436A80[];
+
+/* Makes a render buffer from format and makes it current, growing the pool by 4 when no handle
+   is free (func_001B3BE0's pattern). */
+int igPsx2VisualContext::createRenderDestination(igRenderDestinationFormat* format) {
+    igPsx2BufList* list = (igPsx2BufList*)_pBufList;
+    if (list->_activeCount <= 0) {
+        list->_data = (igPsx2BufEntry*)func_0014F600(list->_data, (list->_count + 4) * sizeof(igPsx2BufEntry));
+        memset(list->at(list->_count), 0, 4 * sizeof(igPsx2BufEntry));
+        IG_REPORT_WARNING(D_0046EA04, D_00436A80, D_004353A0, list->_count);
+        if (list->_activeCapacity < 4) {
+            list->_active = (unsigned short*)func_0014F6B0(list)->vfuncD4(list->_active, 4 * sizeof(unsigned short));
+            list->_activeCapacity = 4;
+        }
+        for (int i = 0; i < 4; i++) {
+            list->_active[i] = list->_count + i;
+        }
+        list->_activeCount = 4;
+        list->_count += 4;
+    }
+    int handle = list->_active[list->_activeCount - 1];
+    list->_activeCount--;
+    igPsx2BufEntry* entry = ((igPsx2BufList*)_pBufList)->at(handle);
+    entry->_1C = format->_type;
+    entry->_00 = format->_width;
+    entry->_04 = format->_height;
+    entry->_08 = format->_bpp;
+    entry->_10 = format->_alpha;
+    entry->_0C = format->_depth;
+    entry->_14 = format->_stencil;
+    entry->_18 = format->_scale;
+    entry->_28 = NULL;
+    entry->_2C = 0;
+    entry->_24 = -1;
+    _currentBuf = handle;
+    return handle;
+}
 
 void igPsx2VisualContext::vfuncB4(int id) {
     igPsx2BufEntry* entry = ((igPsx2BufList*)_pBufList)->at(id);
