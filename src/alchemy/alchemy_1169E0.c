@@ -13816,19 +13816,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153EF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153F90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154050);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154110);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154220);
-
 /* (alch125) The object behind vtable 0x460A00 (slot 0x98 makes the ark core's arena pool) keeps
    40 named records of 0x90 bytes at 0x14: a key word, then a name. */
 struct igNamedPoolRecord {
     igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
     char _name[0x80];
     igNamedObject* _object84; /* (alch128) passed to func_0015EC00 with the new name */
-    unsigned char _unknown88[0x08];
+    unsigned char _unknown88[0x04];
+    unsigned int _flags8C; /* bit 26: made on first lookup (func_00154050 calls slot 0xC4) */
 };
 
 
@@ -13868,7 +13863,7 @@ public:
     virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
+    virtual igResult vfuncC4(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */
     virtual void vfuncC8(int index); /* 0xC8: called for each record */
     virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
     virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
@@ -13889,6 +13884,27 @@ public:
     int _unknown10;
     igNamedPoolRecord _records[40];
 };
+
+/* The pool of record index, made through slot 0xC4 when the record asks for it (bit 26); NULL
+   past the 40 records. */
+extern "C" igMemoryPool* func_00154050(igNamedPoolTable* table, int index) {
+    igMemoryPool* pool = NULL;
+    if (index >= 0 && index < 40) {
+        pool = table->_records[index]._key;
+        if (pool == NULL && (table->_records[index]._flags8C & 0x4000000)) {
+            table->vfuncC4(index, 1);
+            pool = table->_records[index]._key;
+            if (pool != NULL && !pool->vfunc7C()) {
+                pool->vfunc70();
+            }
+        }
+    }
+    return pool;
+}
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154110);
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154220);
 
 const char* igNamedPoolTable::vfunc60(int index) {
     if (index >= 0 && index < 40) {
