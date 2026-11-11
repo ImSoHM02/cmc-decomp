@@ -12664,7 +12664,63 @@ igVec2f* igPsx2VertexArray1_1::vfuncC8(int unit, int index) {
     return &((igVec2f*)_vdata[slot])[index];
 }
 
+#ifdef NON_MATCHING
+void igPsx2VertexArray1_1::vfunc64(igVertexArrayLock* lock, int arg) {
+    if (lock->_count == 0) {
+        lock->_count = _numVerts - lock->_first;
+    }
+    int access = lock->_access;
+    int first = lock->_first;
+    switch (lock->_component) {
+    case 0:
+        lock->_data = (unsigned char*)&((igVec3f*)_vdata[0])[lock->_first];
+        lock->_stride = 12;
+        break;
+    case 1:
+        lock->_data = (unsigned char*)&((igVec3f*)_vdata[1])[lock->_first];
+        lock->_stride = 12;
+        break;
+    case 2:
+        lock->_data = (unsigned char*)&((unsigned int*)_vdata[2])[lock->_first];
+        lock->_stride = 4;
+        break;
+    case 3:
+        lock->_data = (unsigned char*)&((igVec2f*)_vdata[access + 11])[lock->_first];
+        lock->_stride = 8;
+        break;
+    case 4: {
+        unsigned char count = (*vfunc5C() & 0xF0) >> 4;
+        lock->_data = (unsigned char*)&_blendWeights[access + first * count];
+        lock->_stride = count * 4;
+        break;
+    }
+    case 5: {
+        unsigned char count = (*vfunc5C() & 0xF00) >> 8;
+        lock->_data = &_blendIndices[access + first * count];
+        lock->_stride = count;
+        break;
+    }
+    case 6:
+        lock->_data = (unsigned char*)&((unsigned int*)_vdata[15])[lock->_first];
+        lock->_stride = (unsigned char)((*vfunc5C() & 0x300000) >> 20) * 4;
+        break;
+    case 7:
+        lock->_data = (unsigned char*)&((igVec3f*)_vdata[17])[lock->_first];
+        lock->_stride = 12;
+        break;
+    case 8:
+        lock->_data = (unsigned char*)&((igVec3f*)_vdata[18])[lock->_first];
+        lock->_stride = 12;
+        break;
+    }
+    lock->_unk18 = 0;
+    if (_usageFlags & 4) {
+        func_00246550(1, _lSequence);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki);
+#endif
 
 void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 }
