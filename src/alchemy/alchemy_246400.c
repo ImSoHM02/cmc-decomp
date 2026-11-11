@@ -8,7 +8,8 @@ extern Ps2VifCode D_003F8F30;
 extern Ps2GifTag D_003F8F40;
 extern short D_003F94FA;
 extern int D_0043B3A0;
-struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[0xC]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; unsigned char _40b2 : 1; };
+struct Ps2Sched { s64 _00; char _08[8]; int _10; char _14[8]; void* _1C; int _20; char _24[0xC]; int _30; Ps2Sched* _34; char _38[8];
+    unsigned char _40b0 : 1; unsigned char _40b1 : 1; unsigned char _40b2 : 1; unsigned char _40b3 : 1; unsigned char _40b4 : 1; };
 extern Ps2Sched* D_0047A5A4;
 struct Ps2Slot { int (*_00)(s64); const char* _04; };
 extern Ps2Slot D_0047A870[];
@@ -33,7 +34,7 @@ extern s64 D_0047C5B8;
 extern s64 D_0047C5A8;
 
 extern void* D_0047A600[];
-extern void* D_0047A5A0[];
+extern Ps2Sched* D_0047A5A0[];
 extern char D_0043B3C0[];
 extern "C" int printf(const char* fmt, ...);
 
@@ -126,7 +127,68 @@ extern "C" int func_002466C0(int i, s64 value)
     return D_0047A680[i] >= value;
 }
 
+#ifdef NON_MATCHING
+extern int D_003F8DF0[];
+extern int D_0047A7C0[];
+extern s64 D_0047A630[];
+extern s64 D_0047A6E0[];
+extern char D_0047A760[];
+extern "C" int FlushCache(int mode);
+extern "C" void func_00258D40(int i);
+extern "C" void func_0018BDD0(void* block, int tag);
+extern "C" void func_00245E80(int i);
+
+extern "C" void func_002466E0()
+{
+    int i;
+    Ps2Sched* cur;
+    Ps2Sched* head;
+    Ps2Sched* prev;
+    FlushCache(0);
+    i = 0;
+    do {
+        func_00258D40(i);
+        D_003F8DF0[i] = -1;
+        D_0047A7C0[i] = -1;
+        cur = D_0047A5A0[i];
+        do {
+            func_0018BDD0(cur->_1C, 0x13);
+            cur->_1C = 0;
+            if (cur->_10 == 0 && i == 2) {
+                func_00245E80(i);
+            }
+            cur = cur->_34;
+        } while (cur != (head = D_0047A5A0[i]));
+        while (!head->_40b4) {
+            head = head->_34;
+        }
+        cur = head->_34;
+        prev = head;
+        do {
+            if (prev && prev->_40b4 && !cur->_40b4) {
+                prev->_34 = cur->_34;
+            } else if (prev && prev->_40b4 && cur->_40b4) {
+                prev = cur;
+            }
+            cur = cur->_34;
+        } while (cur != head);
+        do {
+            prev = cur;
+            cur = cur->_34;
+            func_0018BDD0(prev, 0x13);
+        } while (cur != head);
+        D_0047A5A0[i] = 0;
+        D_0047A680[i] = -1;
+        D_0047A630[i] = -1;
+        D_0047A6E0[i] = 0;
+        D_0047A760[i] = 1;
+        D_0047A600[i] = 0;
+        i++;
+    } while (i < 3);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002466E0);
+#endif
 
 extern "C" asm void func_002468E0(void)
 {
