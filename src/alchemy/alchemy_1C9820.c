@@ -2805,7 +2805,77 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D41C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D4290);
 
+#ifdef NON_MATCHING
+/* Component-wise sum (the corner sums keep pointers to the summed corner's y and z). */
+static inline void addVec(igVec3f& r, const igVec3f& a, const igVec3f& b) {
+    r.x = a.x + b.x;
+    r.y = a.y + b.y;
+    r.z = a.z + b.z;
+}
+/* Extends the box by a point, as func_001D4FB0. */
+static inline void extendBox(igAABox* box, const igVec3f& point) {
+    if (box->_min.x > point.x) {
+        box->_min.x = point.x;
+    }
+    if (box->_min.y > point.y) {
+        box->_min.y = point.y;
+    }
+    if (box->_min.z > point.z) {
+        box->_min.z = point.z;
+    }
+    if (box->_max.x < point.x) {
+        box->_max.x = point.x;
+    }
+    if (box->_max.y < point.y) {
+        box->_max.y = point.y;
+    }
+    if (box->_max.z < point.z) {
+        box->_max.z = point.z;
+    }
+}
+/* NonMatching: the target keeps &box->_min.y and .z in s1/s2 for the empty box (row in
+   hard-functions.md). */
+/* Transforms the box by a matrix: the minimum corner goes through the matrix, the edges become
+   the matrix's scaled axes, and the box is rebuilt around the eight transformed corners. */
+extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix) {
+    if (!(box->_min.x > box->_max.x)) {
+        igVec3f xAxis;
+        igVec3f yAxis;
+        igVec3f zAxis;
+        float dx = box->_max.x - box->_min.x;
+        float dy = box->_max.y - box->_min.y;
+        float dz = box->_max.z - box->_min.z;
+        xAxis.set(dx, dx, dx);
+        yAxis.set(dy, dy, dy);
+        zAxis.set(dz, dz, dz);
+        xAxis.x *= matrix->m[0][0];
+        xAxis.y *= matrix->m[0][1];
+        xAxis.z *= matrix->m[0][2];
+        yAxis.x *= matrix->m[1][0];
+        yAxis.y *= matrix->m[1][1];
+        yAxis.z *= matrix->m[1][2];
+        zAxis.x *= matrix->m[2][0];
+        zAxis.y *= matrix->m[2][1];
+        zAxis.z *= matrix->m[2][2];
+        igVec3f corners[8];
+        corners[0] = box->_min;
+        func_001DC690(&corners[0], &corners[0], matrix);
+        addVec(corners[1], corners[0], zAxis);
+        addVec(corners[2], corners[0], yAxis);
+        addVec(corners[3], corners[0], xAxis);
+        addVec(corners[4], corners[2], zAxis);
+        addVec(corners[5], corners[3], yAxis);
+        addVec(corners[6], corners[3], zAxis);
+        addVec(corners[7], corners[5], zAxis);
+        box->makeEmpty();
+        for (int i = 0; i < 8; i++) {
+            extendBox(box, corners[i]);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D43A0);
+#endif
 
 /* Box against sphere: the squared distance from the centre to the box within the radius. */
 extern "C" bool func_001D46C0(igVolume* a, igVolume* b) {
