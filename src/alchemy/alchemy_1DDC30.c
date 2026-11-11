@@ -59,6 +59,7 @@
 #include "alchemy/igBoundingBoxesMaker.h"
 #include "alchemy/igCapabilityManager.h"
 #include "alchemy/igCharArrayMetaField.h"
+#include "alchemy/igClearAttr.h"
 #include "alchemy/igClippingStateAttr.h"
 #include "alchemy/igColorAttr.h"
 #include "alchemy/igCommonTraversal.h"
@@ -8679,7 +8680,18 @@ extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animat
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDatabaseFPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FF840);
+/* When the list holds object and it is a named object, saves it to the file under its name
+   ("" for none) as the database's entry; false otherwise. */
+extern "C" bool func_001FF840(igAnimationDatabase* database, igObject* list, igIGBFile* file, igObject* object) {
+    igObjectRef ref(object);
+    if (((igTObjectList<igObject>*)list)->find(ref) != -1) {
+        igRef<igNamedObject> named(igDynamicCast<igNamedObject>(ref));
+        if (named) {
+            return func_00145B40(file, database, named->_name._string ? named->_name._string : D_0042F108, object);
+        }
+    }
+    return false;
+}
 
 #ifdef NON_MATCHING
 bool igAnimationDatabase::vfunc54(igIGBFile* file, igObject* object) {
@@ -9478,7 +9490,7 @@ extern "C" void func_00207D50(igCommonTraversal* traversal) {
     func_00201C10(traversal->_attrStack, igModelViewMatrixAttr::_Meta);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFP6igNode);
 
 void igCommonTraversal::vfunc78(long time) {
     int index = _timeStack->getCount();
@@ -10065,7 +10077,34 @@ extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igCompileTraversalFv);
+/* Starts a compile: clears the visual context through the clear attribute's default, then
+   pushes a fresh model-view matrix (the view matrix, an identity camera) with its root
+   compiled-transform record (no source, no parent, bone 0) and sets the next bone index to 1. */
+void igCompileTraversal::vfunc54(igNode* node) {
+    if (_vc) {
+        igAttrStackManager* manager = _attrStack;
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igClearAttr::_Meta->_id]];
+        stack->_default->vfunc60(_vc);
+    }
+    {
+        igRef<igModelViewMatrixAttr> mvm(igModelViewMatrixAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        igRef<igCompiledTransform> xform(igCompiledTransform::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        xform->_source = NULL;
+        xform->_parentIdx = -1;
+        xform->_boneIndex = 0;
+        _currentBoneIndex = 1;
+        igMatrix44f m;
+        func_00207860(this, &m);
+        mvm->setM(_viewMat);
+        func_00161B00(_mvmList, mvm);
+        func_00161B00(_xformInfoList, xform);
+        func_00201A90(_attrStack, mvm);
+    }
+    if (_userTimeState) {
+        vfunc78(_timeLong);
+    }
+    igTraversal::vfunc54(node);
+}
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 
@@ -11071,8 +11110,8 @@ extern "C" void func_0021D1D0(igIntersectTraversal* traversal) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D1D0);
 #endif
 
-void igIntersectTraversal::vfunc54() {
-    igTraversal::vfunc54();
+void igIntersectTraversal::vfunc54(igNode* node) {
+    igTraversal::vfunc54(node);
 }
 
 void igIntersectTraversal::vfunc58(igNode* node) {
@@ -11791,7 +11830,48 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002253A0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002258B0);
 
+#ifdef NON_MATCHING
+extern igTraversalFunctionList* D_00473EA0;
+extern igTraversalFunctionList* D_00473EA8;
+extern "C" void func_00160A30(igObject* object, igObject* source, int mode);
+extern "C" int func_0015DFD0(void* meta);
+extern "C" igMetaObject* func_0015DF00(igMetaObject* meta, int index);
+
+/* A class and the traversal function registered for it and its subclasses (alch332). */
+struct UnkMetaFunction {
+    igMetaObject* meta;
+    igTraversalFunction function;
+};
+
+/* Builds the two function tables in D_00473EA0 and D_00473EA8 from copies of the compile
+   traversal's table: the first runs the group traversal (func_0022ED40) on the light state
+   set and every shader class, the second on the multi-texture shader and two other shader
+   classes, with func_0020B760 for the environment-map shader. */
+extern "C" void func_00225B90() {
+    func_00160A30(D_00473EA0, D_00473CB0, 1);
+    func_00160A30(D_00473EA8, D_00473CB0, 1);
+    igMetaObject* metas[7] = {igLightStateSet::_Meta, igEnvironmentMapShader2::_Meta, igMultiTextureShader::_Meta,
+                              D_00473560, D_004735B0, igShader::_Meta, igShader2::_Meta};
+    for (int i = 0; i < 7; i++) {
+        int count = func_0015DFD0(metas[i]);
+        for (int j = 0; j < count; j++) {
+            func_0022EC60(D_00473EA0, func_0015DF00(metas[i], j), func_0022ED40);
+        }
+    }
+    UnkMetaFunction pairs[4] = {{igMultiTextureShader::_Meta, func_0022ED40},
+                                {D_00473560, func_0022ED40},
+                                {D_004735B0, func_0022ED40},
+                                {igEnvironmentMapShader2::_Meta, (igTraversalFunction)func_0020B760}};
+    for (int k = 0; k < 4; k++) {
+        int count = func_0015DFD0(pairs[k].meta);
+        for (int j = 0; j < count; j++) {
+            func_0022EC60(D_00473EA8, func_0015DF00(pairs[k].meta, j), pairs[k].function);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225B90);
+#endif
 
 /* A local view of the node class whose meta is D_00472CD8 (traversal callback func_0020B1A0,
    which calls func_00225DF0 on it). */
@@ -12260,7 +12340,63 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AA20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AB20);
 
+#ifdef NON_MATCHING
+/* Closes a compound render package: at the outermost level a non-empty package takes the sort
+   key and distance of its first member, drops its own attributes and goes to the transparent,
+   first or opaque list. */
+extern "C" void func_0022AC30(igSorter* sorter) {
+    if (sorter->_compoundPackageNestCount == 0) {
+        return;
+    }
+    if (--sorter->_compoundPackageNestCount > 0) {
+        return;
+    }
+    sorter->_isCompoundPackageOpen = false;
+    igRenderPackage* compound = sorter->_compoundPackage;
+    if (compound->_theMass->_count == 0) {
+        return;
+    }
+    igRenderPackage* first = ((igRenderPackage**)compound->_theMass->_data)[0];
+    compound->_geomAttrs->setCount(0, sizeof(igAttr*));
+    sorter->_compoundPackage->_stateAttrs->setCount(0, sizeof(igAttr*));
+    sorter->_compoundPackage->_sortingCache = first->_sortingCache;
+    sorter->_compoundPackage->_distance = first->_distance;
+    if (sorter->_isCompoundPackageTransparent) {
+        igRenderPackageList* list = sorter->_transpPackages;
+        int index = list->getCount();
+        igRenderPackage* package = sorter->_compoundPackage;
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(igRenderPackage*));
+        }
+        ((igRenderPackage**)list->_data)[index] = package;
+    } else if (sorter->_isCompoundPackageFirst) {
+        igRenderPackageList* list = sorter->_firstPackages;
+        int index = list->getCount();
+        igRenderPackage* package = sorter->_compoundPackage;
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(igRenderPackage*));
+        }
+        ((igRenderPackage**)list->_data)[index] = package;
+    } else {
+        igRenderPackageList* list = sorter->_opaquePackages;
+        int index = list->getCount();
+        igRenderPackage* package = sorter->_compoundPackage;
+        if (index < list->getCapacity()) {
+            list->_count++;
+        } else {
+            func_0013A480(list, index + 1, sizeof(igRenderPackage*));
+        }
+        ((igRenderPackage**)list->_data)[index] = package;
+    }
+    sorter->_compoundPackage = NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AC30);
+#endif
 
 bool igStringKey::vfunc54(igPropertyKey* other) {
     igMetaObject* meta;
@@ -12718,7 +12854,7 @@ extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
     return ((igTraversalFunction*)traversal->_travProcs->_data)[node->_handle](traversal, node);
 }
 
-void igTraversal::vfunc54() {
+void igTraversal::vfunc54(igNode* node) {
 }
 
 void igTraversal::vfunc58(igNode* node) {

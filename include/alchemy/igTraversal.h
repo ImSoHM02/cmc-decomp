@@ -17,7 +17,7 @@ class igTraversalFunctionList;
 class igTraversal : public igObject {
 public:
     IG_DECLARE_META(igTraversal)
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
+    virtual void vfunc54(igNode* node); /* 0x54: apply passes its node before func_0022EA60 */ /* hand: alch332 */
     virtual void vfunc58(igNode* node); /* 0x58: apply passes its node (alch144) */
     virtual void apply(igNode* node); /* 0x5C */ /* hand: igref1 */
     virtual long vfunc60(); /* 0x60 */ /* hand: alch9 */

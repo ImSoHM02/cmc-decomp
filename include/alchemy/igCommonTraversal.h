@@ -52,7 +52,7 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(long time); /* 0x78 */ /* hand: alch9 */
     virtual void vfunc7C(); /* 0x7C */ /* hand: alch9 */
-    virtual void vfunc54(); /* 54: func_00207D60 (vtab2) */
+    virtual void vfunc54(igNode* node); /* 54: func_00207D60 (vtab2) */ /* hand: alch332 */
     igRef<igCapabilityManager> _capabilityManager; /* 0x20 igObjectRefMetaField (hand: ctor2, counted reference) */
     igRef<igAttrDefaultManager> _defaultManager; /* 0x24 igObjectRefMetaField (hand: ctor2, counted reference) */
     long _timeLongBuf; /* 0x28 igLongMetaField */
