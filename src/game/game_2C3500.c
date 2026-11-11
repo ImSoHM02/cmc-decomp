@@ -358,7 +358,7 @@ public:
     virtual f32 setSpeed(f32 speed);
     virtual void unk1C();
     virtual void unk20(f32 a, f32 b);
-    virtual void unk24(f32 arg);
+    virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
     virtual void pause();
     virtual void resume();
 };
@@ -585,7 +585,74 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C73D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7590);
 
+extern "C" {
+void func_0014F610(void *p);
+u32 func_003362F0(UnkStageEntry *entry);
+s32 func_002AE6C0(UnkStage *stage);
+s32 func_002B17D0(s32 arg0, u16 arg1, u16 arg2);
+void *func_002B1EA0(s32 handle);
+s32 func_002B1EF0(s32 handle);
+s32 func_002B1F30(s32 handle);
+s32 func_002AE180(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index);
+void func_0033B840(UnkStageEntry *entry);
+}
+#ifdef NON_MATCHING
+/* NonMatching (docs/hard-functions.md): step 2's argument scheduling. Script opcode: loads a
+ * stage entry from the archive (kind op[2] & 0x7F, id op[3..4] & 0x7FFF)
+ * over several frames (step 0-3), then gives it the id func_002AF9B0(op[0..1]). Returns 0x80
+ * while waiting, 1 when the entry could not be added. */
+extern "C" s32 func_002C77C0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 newId;
+    s32 kind = op[2] & 0x7F;
+    s32 id = (u16)(op[3] | (op[4] << 8)) & 0x7FFF;
+    s32 handle = D_0048FD40.regs[7].w;
+
+    newId = func_002AF9B0(op[0] | op[1] << 8);
+
+    switch (D_0048FD40.step) {
+    case 0:
+        handle = func_002B17D0(0, kind, id);
+        D_0048FD40.regs[7].w = handle;
+        D_0048FD40.step++;
+    case 1:
+        if (func_002B1F30(handle) == 0) {
+            break;
+        }
+        if (func_002AE6C0(D_004869B0)) {
+            return 0x80;
+        }
+        D_0048FD40.regs[5].w = 0;
+        D_0048FD40.regs[6].w = (s32)func_002B1EA0(handle);
+        D_0048FD40.step++;
+    case 2: {
+        s32 size = func_002B1EF0(handle);
+
+        D_0048FD40.regs[7].w = func_002AE180(D_004869B0, -1, ((u8)kind << 16 | id) & 0x7FFFFFFF, 0x20000000,
+                                             (u8 *)D_0048FD40.regs[6].w, size, &D_0048FD40.regs[5].w);
+        if (D_0048FD40.regs[7].w == -1) {
+            if ((void *)D_0048FD40.regs[6].w != NULL) {
+                func_0014F610((void *)D_0048FD40.regs[6].w);
+            }
+            D_0048FD40.pos += 5;
+            return 1;
+        }
+        D_0048FD40.step++;
+    } break;
+    case 3:
+        if (func_003362F0(D_004869B0->entries[D_0048FD40.regs[7].w])) {
+            D_004869B0->entries[D_0048FD40.regs[7].w]->id = newId;
+            func_00339460(D_004869B0->entries[D_0048FD40.regs[7].w], 9);
+            func_0033B840(D_004869B0->entries[D_0048FD40.regs[7].w]);
+            D_0048FD40.step = 2;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C77C0);
+#endif
 
 s32 func_002C7A50(void) {
     s32 i;
@@ -619,7 +686,94 @@ s32 func_002C7CA0(void) {
     return jtbl_00415500[D_0048FD40.args[0]]();
 }
 
+extern "C" {
+extern UnkStageEntry *D_004FE910[4];
+extern u8 D_004FE96A;
+extern u8 *D_004935F8;
+s32 func_002AD3D0(UnkStage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
+void func_0033A190(UnkStageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
+void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+}
+#ifdef NON_MATCHING
+/* NonMatching (docs/hard-functions.md): f12/f13 for the first func_002C4210 call's 0.0f (objdiff
+ * scores it exact). Script opcode: loads the four parts of archive group 0xB, file op[0] into D_004FE910 over
+ * several frames (step 0-4), each part's data a sub-file of the loaded table. Returns 0x80 while
+ * waiting, 1 when done. */
+extern "C" s32 func_002C7CD0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        D_004FE910[0] = NULL;
+        D_004FE910[1] = NULL;
+        D_004FE910[2] = NULL;
+        D_004FE910[3] = NULL;
+        D_0048FD40.regs[0].w = func_002B17D0(0, 0xB, op[0]);
+        D_0048FD40.regs[1].w = 0;
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (func_002B1F30(D_0048FD40.regs[0].w) == 0) {
+            break;
+        }
+        D_004935F8 = (u8 *)func_002B1EA0(D_0048FD40.regs[0].w);
+        D_0048FD40.step++;
+    case 2: {
+        u8 *entry = D_004935F8 + D_0048FD40.regs[1].w * 4;
+        u8 *start = entry + (entry[0] | (entry[1] << 8) | (entry[2] << 16) | (entry[3] << 24));
+        s32 next = entry[4] | (entry[5] << 8) | (entry[6] << 16) | (entry[7] << 24);
+        u8 *end = entry + next + 4;
+
+        if (next == 0) {
+            D_0048FD40.step = 4;
+        } else if (start == end) {
+            D_0048FD40.regs[1].w++;
+        } else {
+            D_0048FD40.regs[2].w = func_002AD3D0(D_004869B0, -1, ((D_0048FD40.regs[1].w << 24) | (0xB << 16) | op[0]) & 0x7FFFFFFF,
+                                                 0, start, end - start);
+            D_004FE910[D_0048FD40.regs[1].w] = D_004869B0->entries[D_0048FD40.regs[2].w];
+            D_0048FD40.step++;
+        }
+    } break;
+    case 3:
+        if (func_003362F0(D_004FE910[D_0048FD40.regs[1].w])) {
+            UnkStageEntry *entry;
+
+            if (D_0048FD40.regs[1].w == 1) {
+                func_00338EA0(D_004FE910[D_0048FD40.regs[1].w], 1);
+                func_0033A190(D_004FE910[D_0048FD40.regs[1].w], 1, 0, 0);
+            } else {
+                func_00339460(D_004FE910[D_0048FD40.regs[1].w], 9);
+            }
+            entry = D_004FE910[D_0048FD40.regs[1].w];
+            if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
+                (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
+                func_002C4210(func_002C4410((UnkLink2C *)entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+            }
+            if (entry->track != NULL) {
+                entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+            }
+            D_0048FD40.regs[1].w++;
+            if ((u32)D_0048FD40.regs[1].w >= 4) {
+                D_0048FD40.step++;
+            } else {
+                D_0048FD40.step = 2;
+            }
+        }
+        break;
+    case 4:
+        D_004FE96A |= 0x20;
+        if (D_004935F8 != NULL) {
+            func_0014F610(D_004935F8);
+        }
+        D_0048FD40.pos += 1;
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7CD0);
+#endif
 
 extern "C" void func_00328FD0(s32 a, s32 b);
 extern "C" s32 func_003270B0(void);
@@ -641,7 +795,7 @@ extern "C" s32 func_002C80D0(void) {
 
 extern "C" void func_00326D20(void *marker, u8 x, u8 z);
 extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
-extern "C" char D_004FE910[];
+extern "C" UnkStageEntry *D_004FE910[4];
 extern "C" f32 D_004FE940;
 
 /* Script opcode: moves the marker D_004FE910 to the middle of the board. */
