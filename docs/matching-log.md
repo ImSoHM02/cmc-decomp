@@ -6104,3 +6104,10 @@ Lane on the null-default delay slot (from `9d0814b1`); no source change.
 - fillprobe on func_00166EC0 with variants a (inline with four parameters), b (format local first), c (ternary at the call), e (if/else with re-read), g (inline returning a ternary): a gives the same decision as main (`lui r7` moved), b fills the slot from the branch block, c/e/g give `beq` + empty `b`.
 - Scripts in `build/nulldef1/`: `slotfind.py`, `joins.py` (survey with join heads), `variant.py` + `probe.sh V` (fillprobe on a variant of func_00166EC0 via `--src-override`), probe logs `p*.log`.
 - Constructs for a ruling: none.
+
+## nulldef2
+Lane on the null-default delay slot (from `3ca24513`).
+- The sets read by `0x4C7320` are physical-register liveness: `0x4BB3E0` (after every filler move/copy) -> `0x4BAED0` (per class, four bit vectors per block: use, def, in, out), `0x4BAFE0` (operand flag 1 use, 2 def), exit seed from `0x58ACC0`, `0x4BB140` (in = use | (out & ~def), out = union of successors' in). A join head that writes a register is never live in or out of the branch block.
+- fillprobe variants of func_00166EC0: i (`if (!t) s = D; else s = t;`) gives `beq` to the default with the empty copy block first (31-diff shape); j (`if (t == NULL) s = D; else s = t;`) and k (`t == NULL ? D : t` at the call) give an empty target block (head `-`), so step 2 moves the fall-through `lui at`; the `b` over the empty block is gone in the object. k applied: func_00166EC0, func_00166FA0 exact (53 instructions each), full build OK.
+- Other 3.0 builds on the old form (`build/nulldef2/vercmp.py`): 3.0b50 same as 3.0b52; 3.0.1b44, b51, b74 lay it out with `beqz`.
+- Constructs for a ruling: `text == NULL ? D_003F0408 : text` with the text in a local (a plain ternary, the default arm first).
