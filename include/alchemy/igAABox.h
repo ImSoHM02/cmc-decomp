@@ -13,6 +13,12 @@
 class igAABox : public igVolume {
 public:
     IG_DECLARE_META(igAABox)
+    /* hand: alch321. Empties the box (min at the largest float, max at the smallest), z first;
+       through a counted reference the pointer is read once (func_00203220). */
+    void makeEmpty() {
+        _min.x = _min.y = _min.z = 3.4028235e+38f;
+        _max.x = _max.y = _max.z = -3.4028235e+38f;
+    }
     igVec3f _min; /* 0x08 igVec3fMetaField */
     igVec3f _max; /* 0x14 igVec3fMetaField */
 };
