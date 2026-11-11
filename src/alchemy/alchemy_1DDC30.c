@@ -261,7 +261,7 @@ extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
 extern "C" void func_00201A90(igAttrStackManager* stack, igAttr* attr); /* hand: alch278, pushes any attribute (func_00207CB0 passes a model-view matrix) */
-extern "C" void func_00201B60(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
+extern "C" void func_00201B60(igAttrStackManager* stack, igAttr* attr); /* pops what func_00201A90 pushed */
 extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00205700(igNode* node, igCommonTraversal* traversal);
 extern "C" void func_00223150(igNode* node, igCommonTraversal* traversal);
@@ -9634,7 +9634,52 @@ extern "C" int func_0020B760(igCompileTraversal* traversal, igEnvironmentMapShad
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B7C0);
 
+#ifdef NON_MATCHING
+extern "C" int func_00209DE0(igCommonTraversal* traversal, igNode* node);
+/* Pushes a blend-matrices attribute holding the node's selection from the current palette (the
+   last entry of the traversal's palette list), traverses the children, pops it; returns 2 on 2. */
+extern "C" int func_0020B8F0(igTraversal* t, igObject* o) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igBlendMatrixSelect* node = (igBlendMatrixSelect*)o;
+    igAttrStackManager* stack;
+    igBlendMatricesAttrPool* pool;
+    pool = traversal->_blendMatricesAttrPool;
+    stack = traversal->_attrStack;
+    if (pool->_freeIndex >= pool->_count) {
+        func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igBlendMatricesAttr::instantiateFromPool);
+    }
+    igBlendMatricesAttr* attr = ((igBlendMatricesAttr**)pool->_data)[pool->_freeIndex++];
+    igNonRefCountedTransformList* list = traversal->_blendMatrixPaletteList;
+    igMatrix44f* palette = NULL;
+    if (list->_count > 0) {
+        int last = list->_count - 1;
+        palette = ((igMatrix44f**)list->_data)[last];
+    }
+    unsigned int count = node->_blendMatrixIndices->_count;
+    if (attr->_matrixCacheCapacity < count) {
+        if (attr->_matrixCache) {
+            func_00160D80(attr, attr->_matrixCache);
+        }
+        attr->_matrixCache = (igMatrix44f*)func_00160BE0(attr, count * sizeof(igMatrix44f), 16);
+        attr->_matrixCacheCapacity = count;
+    }
+    attr->_currentMatrixCount = count;
+    igMatrix44f* dst = attr->_matrixCache;
+    for (int i = 0; i < node->_blendMatrixIndices->_count; i++) {
+        func_001D9F90(dst, &palette[((int*)node->_blendMatrixIndices->_data)[i]]);
+        dst++;
+    }
+    func_00201A90(stack, attr);
+    int result = func_00209DE0(traversal, node);
+    func_00201B60(stack, attr);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
+#endif
 
 extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
 extern "C" void func_002082C0(igTraversal* traversal, const char* name);
