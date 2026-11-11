@@ -17759,11 +17759,103 @@ extern "C" bool func_00166960(const char* text, unsigned int* value, igMetaEnum*
     return ok;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166C50);
+/* Parses one enum value: a number ("0x" hex or decimal), or one name of metaEnum. format's
+   leading text is skipped in text; its text after a "%s" ends the name. Returns false when the
+   name is unknown or the trailing text is missing. */
+extern "C" bool func_00166C50(const char* text, int* value, igMetaEnum* metaEnum, const char* format) {
+    const char* p = text;
+    const char* end = text + strlen(text);
+    while (*p && isspace(*p)) {
+        p++;
+    }
+    while (*p && *format && *p == *format) {
+        p++;
+        format++;
+    }
+    if (*format == '%') {
+        format++;
+        if (*format == 's') {
+            format++;
+        }
+    }
+    if (*format) {
+        const char* found = strstr(p, format);
+        if (found) {
+            end = found;
+        } else {
+            return false;
+        }
+    }
+    if (isdigit(*p)) {
+        if (strncmp(text, D_0042AFF0, 2) == 0) {
+            if (sscanf(text, D_0042AFF8, value) == 1) {
+                return true;
+            }
+        } else if (sscanf(text, D_00429A08, value) == 1) {
+            return true;
+        }
+    } else {
+        const char* start = p;
+        while (*p && !isspace(*p) && p < end) {
+            p++;
+        }
+        if (*start) {
+            int length = p - start;
+            char name[256];
+            if (length > 0xFF) {
+                length = 0xFF;
+            }
+            strncpy(name, start, length);
+            name[length] = 0;
+            if (func_0015BD50(metaEnum, name, value) == D_0042B270) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+    return false;
+}
 
+#ifdef NON_MATCHING
+/* Reads an enum value (one name) from the registry, storing (and optionally creating) the
+   default when absent. */
+extern "C" bool func_00166EC0(igRegistry* registry, int section, const char* name, igMetaEnum* metaEnum,
+                             int* value, int defaultValue, int create) {
+    igRegistryValue* entry = func_00167610(registry, section, name, 0);
+    if (entry) {
+        func_00166C50(entry->_value->getString(), value, metaEnum, D_004299E8);
+    } else {
+        *value = defaultValue;
+        if (create) {
+            func_001670B0(registry, section, name, defaultValue);
+        }
+    }
+    return entry != NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166EC0);
+#endif
 
+#ifdef NON_MATCHING
+/* Reads an enum value (or-ed names) from the registry, storing (and optionally creating) the
+   default when absent. */
+extern "C" bool func_00166FA0(igRegistry* registry, int section, const char* name, igMetaEnum* metaEnum,
+                             unsigned int* value, int defaultValue, int create) {
+    igRegistryValue* entry = func_00167610(registry, section, name, 0);
+    if (entry) {
+        func_00166960(entry->_value->getString(), value, metaEnum, D_004299E8);
+    } else {
+        *value = defaultValue;
+        if (create) {
+            func_001670B0(registry, section, name, defaultValue);
+        }
+    }
+    return entry != NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166FA0);
+#endif
 
 extern "C" igObject* func_00167080(igRegistry* registry, int index) {
     return ((igObject**)registry->_valueTable->_data)[index];
@@ -18113,7 +18205,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001689F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168D40);
 
+#ifdef NON_MATCHING
+/* Unloads a resource's directory by name: when its loaded count drops to 0 it leaves the
+   directory list (and stops being the image directory). */
+extern "C" void func_00168E40(igResource* resource, const char* name) {
+    igRef<igDirectory> directory = func_00168110(resource, name);
+    if (!directory) {
+        return;
+    }
+    if (--directory->_loadedRefCount <= 0) {
+        int index = resource->_directoryList->find(directory);
+        resource->_directoryList->removeAt(index);
+        if (resource->_imageDirectory == directory) {
+            resource->_imageDirectory = NULL;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168E40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169000);
 
