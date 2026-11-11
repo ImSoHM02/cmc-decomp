@@ -6053,3 +6053,8 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - func_0021CA90 not written: its result is set through `igRef::instantiate`-style release-then-create of an igStringObj, and `func_0011A840` is `igStringObj::instantiateFromPool` (proposed rename).
 - func_001FF840 (igAnimationDatabase save helper, 130 instructions, 520 bytes) exact on the first build: a counted `igObjectRef ref(object)`, igTObjectList's inline `find(T* item)` (the by-value copy at 0x54) through a cast of the `igObject*` list parameter, then `igRef<igNamedObject> named(igDynamicCast<igNamedObject>(ref))` with the success path nested and `return false` last.
 - func_0022AC30 (igSorter compound-package close, 129 instructions, 516 bytes) guarded: 35 lines, an s1/s2 swap between the sorter and the append's list (row).
+
+## alch336
+- New inline `igTNonRefCountedObjectStack<T>::push(T* item)` passing `&item` to `push(T* const* item)` (the alch324 find form): the target stores the pushed attribute to the frame and re-reads it for the store, in func_00201A90 and in igCommonTraversal::vfunc54's inlined push of `_defaultTimeAttr`. A `T* const&` parameter does not do it (the copy stays in a register).
+- igCommonTraversal::vfunc54 (traversal start, 135 instructions, 540 bytes) guarded: 18 lines, the push's count against its stack and index locals (row). The registerClass checks are open-coded `if (!X::_Meta || !X::_Meta->isRegistered()) X::registerClass();` as in func_0010F340; `long time = vfunc60();` before the `_defaultTimeAttr->_time` store puts the field load after the call.
+- func_00201A90 (attribute push, 49 instructions, 200 bytes) guarded: 7 lines, the same count/index colouring (row).

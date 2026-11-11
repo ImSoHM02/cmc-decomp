@@ -21,6 +21,22 @@ public:
    (igTransformStack, igAttrStack): the stacks' constructors store its vtable, a copy of the
    base's with no slot of its own. */
 template <class T> class igTNonRefCountedObjectStack : public igNonRefCountedObjectStack {
+public:
+    /* hand: alch336. Pushes item, growing the stack by one when it is full. As the lists'
+       find (alch324), the item's address goes to the push, so its copy goes to the stack frame
+       and is re-read for the store (func_00201A90 and igCommonTraversal::vfunc54). */
+    void push(T* item) {
+        push(&item);
+    }
+    void push(T* const* item) {
+        int count = getCount();
+        if (count < getCapacity()) {
+            _count++;
+        } else {
+            func_0013A480(this, count + 1, sizeof(T*));
+        }
+        ((T**)_data)[count] = *item;
+    }
 };
 
 #endif

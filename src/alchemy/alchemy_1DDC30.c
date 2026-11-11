@@ -8921,7 +8921,17 @@ extern "C" void func_002017F0(igAttrStackManager* manager) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002018D0);
 
+#ifdef NON_MATCHING
+extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+extern "C" void func_00201A90(igAttrStackManager* manager, igAttr* attr) {
+    int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+    stack->push(attr);
+    func_00201EF0(manager, stack, index);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201A90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201B60);
 
@@ -9490,7 +9500,42 @@ extern "C" void func_00207D50(igCommonTraversal* traversal) {
     func_00201C10(traversal->_attrStack, igModelViewMatrixAttr::_Meta);
 }
 
+#ifdef NON_MATCHING
+/* Starts a traversal: with a visual context, applies the clear and projection-matrix
+   attributes' defaults to it; pushes the view matrix, the user time when one is set, and the
+   default time attribute stamped with the current time. */
+void igCommonTraversal::vfunc54(igNode* node) {
+    if (_vc) {
+        if (!igClearAttr::_Meta || !igClearAttr::_Meta->isRegistered()) {
+            igClearAttr::registerClass();
+        }
+        igAttrStackManager* manager = _attrStack;
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igClearAttr::_Meta->_id]];
+        stack->_default->vfunc60(_vc);
+        if (!igProjectionMatrixAttr::_Meta || !igProjectionMatrixAttr::_Meta->isRegistered()) {
+            igProjectionMatrixAttr::registerClass();
+        }
+        manager = _attrStack;
+        stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igProjectionMatrixAttr::_Meta->_id]];
+        stack->_default->vfunc60(_vc);
+    }
+    func_00207CB0(this, _viewMat);
+    if (_userTimeState) {
+        vfunc78(_timeLong);
+    }
+    long time = vfunc60();
+    _defaultTimeAttr->_time = time;
+    igAttr* attr = _defaultTimeAttr;
+    igAttrStackManager* manager = _attrStack;
+    int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+    stack->push(attr);
+    func_00201EF0(manager, stack, index);
+    igTraversal::vfunc54(node);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFP6igNode);
+#endif
 
 void igCommonTraversal::vfunc78(long time) {
     int index = _timeStack->getCount();
