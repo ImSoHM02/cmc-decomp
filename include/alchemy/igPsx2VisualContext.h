@@ -103,7 +103,7 @@ public:
     virtual int vfuncAC(); /* 0xAC */ /* hand: alch19 */
     virtual int createRenderDestination(igRenderDestinationFormat* format); /* 0xB0 (hand: toolsfix4, was vfuncB0: a new slot past the base's) */
     virtual void vfuncB4(int id); /* 0xB4 (alch124: frees the buffer entry id) */
-    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
+    virtual void vfuncB8(int id); /* 0xB8 makes render buffer id current (0x368), resetting the scissor when the buffer kind changes */ /* hand: rename16 */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
     virtual int getRenderDestination(); /* 0xC0 (hand: toolsfix4, was vfuncC0) */
     virtual int vfuncC4(int index); /* 0xC4 */ /* hand: alch19 */
@@ -224,7 +224,7 @@ public:
     virtual void vfunc2A0(); /* 0x2A0 placeholder, signature unknown */
     virtual void vfunc2A4(int a, int b, int c, int d, int e, int f); /* 0x2A4 */ /* hand: alch19 */
     virtual bool vfunc2A8(); /* 0x2A8 hand: alch182, returns true; ticks the node list at 0x610 */
-    virtual void vfunc2AC(); /* 0x2AC placeholder, signature unknown */
+    virtual void vfunc2AC(); /* 0x2AC per-frame timer step (_timer 0x5C as a float), then flushes the finished buffer nodes from 0x610 */ /* hand: rename16 */
     virtual void vfunc2B0(); /* 0x2B0 */ /* hand: alch19 */
     virtual void vfunc2B4(int mask); /* 0x2B4 */ /* hand: alch19 */
     virtual void vfunc2B8(); /* 0x2B8 placeholder, signature unknown */

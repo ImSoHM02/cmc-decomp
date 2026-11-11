@@ -7,6 +7,19 @@
 
 class igVertexDataList;
 
+/* hand: rename16. The record slot 0x58 fills: igPsx2VertexStream's override looks up the
+   vertex data of _componentType/_componentIndex and stores where element _first starts, the
+   elements left after it, and the byte stride (element size times _componentSize). */
+struct igVertexStreamAccess {
+    IG_VERTEX_COMPONENT_TYPE _componentType; /* 0x00 in */
+    int _first; /* 0x04 in: first element */
+    int _count; /* 0x08 out: the list's count minus _first */
+    unsigned int _componentIndex; /* 0x0C in */
+    unsigned char* _data; /* 0x10 out: address of element _first */
+    int _stride; /* 0x14 out: bytes per element */
+    int _ready; /* 0x18 out: set to 1 */
+};
+
 /* igVertexStream: meta 0x004710D8, size 0x24, registered by func_00192E50.
    vtable 0x004660E0 (24 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
@@ -17,7 +30,7 @@ class igVertexStream : public igNamedObject {
 public:
     IG_DECLARE_META(igVertexStream)
     virtual void* vfunc54(); /* 0x54 */ /* hand: alch19 */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc58(igVertexStreamAccess* access); /* 0x58 empty here */ /* hand: rename16 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual int vfunc60(); /* 0x60 */ /* hand: alch19 */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */

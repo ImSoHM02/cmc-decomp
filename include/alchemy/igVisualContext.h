@@ -70,7 +70,7 @@ public:
     virtual int vfuncAC() = 0; /* 0xAC */ /* hand: alch19 */
     virtual int createRenderDestination(igRenderDestinationFormat* format) = 0; /* 0xB0 */ /* hand: alch2 */
     virtual void vfuncB4(int id); /* 0xB4 */ /* hand: alch2; (int id) alch124 */
-    virtual void vfuncB8() = 0; /* 0xB8 */ /* hand: alch2 */
+    virtual void vfuncB8(int id) = 0; /* 0xB8 */ /* hand: alch2, rename16 */
     virtual void vfuncBC() = 0; /* 0xBC */ /* hand: alch2 */
     virtual int getRenderDestination() = 0; /* 0xC0 */ /* hand: alch2 */
     virtual int vfuncC4(int index) = 0; /* 0xC4 */ /* hand: alch19 */
@@ -197,7 +197,7 @@ public:
     virtual void vfunc2A0() = 0; /* 0x2A0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc2A4(int a, int b, int c, int d, int e, int f) = 0; /* 0x2A4 */ /* hand: alch19 */
     virtual bool vfunc2A8() = 0; /* 0x2A8 pure (0 in the vtable); hand: alch182, return type from the override */ /* hand: igref1 */
-    virtual void vfunc2AC() = 0; /* 0x2AC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc2AC() = 0; /* 0x2AC pure (0 in the vtable); void, no arguments (rename16) */ /* hand: igref1 */
     virtual void vfunc2B0() = 0; /* 0x2B0 */ /* hand: alch19 */
     virtual void vfunc2B4(int mask) = 0; /* 0x2B4 */ /* hand: alch19 */
     virtual void vfunc2B8() = 0; /* 0x2B8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */

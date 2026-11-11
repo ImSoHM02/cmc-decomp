@@ -129,7 +129,7 @@ extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
 extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
-struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; int _pad28[2]; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1 (alch124) */
+struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; Ps2VramBlock* _28; int _2C; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1 (alch124); _28/_2C go to func_0025EA10 for kind 2 (rename16) */
 struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ igPsx2BufEntry* at(int index) { return &_data[index]; } };
 struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; float _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; int _6C; int _70; int _74; int _78; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
 struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of deleted (free) light slots; vfunc12C pushes on it (alch122, alch281) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2LightEntry* at(int index) { return &_data[index]; } };
@@ -7356,7 +7356,25 @@ void igPsx2VisualContext::vfuncB4(int id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB8__19igPsx2VisualContextFv);
+void igPsx2VisualContext::vfuncB8(int id) {
+    igPsx2BufEntry* buffers = ((igPsx2BufList*)_pBufList)->_data;
+    igPsx2BufEntry* next = &buffers[id];
+    igPsx2BufEntry* cur = &buffers[_currentBuf];
+    if (next->_1C != 2 && cur->_1C == 2) {
+        func_0025EDC0();
+        func_00261710(_iViewportX, _iViewportY, _iViewportW, _iViewportH, 1.0f - _viewportNear, 1.0f - _viewportFar);
+    } else if (next->_1C == 2) {
+        func_0025EA10(next->_28, next->_2C);
+        func_00261710(0, 0, next->_00, next->_04, 1.0f - _viewportNear, 1.0f - _viewportFar);
+    }
+    _currentBuf = id;
+    func_001B34C0(this);
+    if (next->_0C <= 0) {
+        vfunc398(false);
+    } else {
+        vfunc398(true);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncBC__19igPsx2VisualContextFv);
 
@@ -7654,12 +7672,6 @@ extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned i
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B3E20);
-
-extern "C" void func_002603A0(Ps2VramBlock* block);
-extern "C" Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data);
-extern "C" int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
-extern "C" int D_003F31A0[];
-extern "C" int D_003F31AC;
 
 /* Uploads a CLUT handle's colours to GS memory when it has no block yet or its igClut is dirty, then binds it unless it is already bound (state 5); the bind's result. */
 extern "C" bool func_001B3F80(igPsx2VisualContext* context, int handle) {
@@ -11479,7 +11491,7 @@ extern "C" void func_001C8420(igRef<igUnsignedIntList> src, igRef<igUnsignedIntL
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8420);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2VertexStreamFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2VertexStreamFP20igVertexStreamAccess);
 
 extern "C" void func_00244D00(int handle);
 extern "C" void func_001C86C0(igPsx2VertexStream* stream);
@@ -11848,7 +11860,7 @@ igMetaObject* igVertexStream::getMeta() {
     return _Meta;
 }
 
-void igVertexStream::vfunc58() {
+void igVertexStream::vfunc58(igVertexStreamAccess* access) {
 }
 
 int igVertexStream::vfunc60() {
