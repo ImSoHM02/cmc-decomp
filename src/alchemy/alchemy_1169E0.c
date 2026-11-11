@@ -593,6 +593,25 @@ extern "C" bool D_0046E8FC;
 extern "C" bool D_0046E900;
 extern "C" igMemoryPool* func_00159640(const char* name);
 extern "C" int fioClose(int fd);
+extern "C" int fioDopen(const char* name);
+extern "C" int fioDread(int fd, void* entry);
+extern "C" int fioDclose(int fd);
+struct fio_stat_t {
+    unsigned int mode;
+    unsigned int attr;
+    unsigned int size;
+    unsigned char ctime[8];
+    unsigned char atime[8];
+    unsigned char mtime[8];
+    unsigned int hisize;
+    unsigned int private_[6];
+};
+struct fio_dirent_t {
+    fio_stat_t stat;
+    char name[256];
+    unsigned int unknown;
+};
+extern "C" int fioGetstat(const char* name, struct fio_stat_t* stat);
 extern "C" void func_0014CC20(__internalObjectList* list, int capacity);
 extern "C" igStringRef func_0015BE60(igMetaEnum* metaEnum, int value);
 extern "C" void func_00162460(igObjectRefArrayMetaField* field, igObject* object, int index, igObject* value);
@@ -19463,7 +19482,47 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00180CF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__9igElfFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00180EF0);
+extern "C" igElfName D_003F0630[];
+extern "C" igElfName D_003F0660[];
+extern "C" char D_0042E4E0[];
+extern "C" char D_0042E500[];
+extern "C" char D_0042E530[];
+extern "C" char D_0042E560[];
+extern "C" char D_0042E590[];
+extern "C" char D_0042E5C0[];
+extern "C" char D_0042E5F0[];
+extern "C" char D_0042E620[];
+extern "C" char D_0042E650[];
+/* Prints symbol index of the file: name, value, size, info (binding and type), other and section. */
+extern "C" void func_00180EF0(igElfFile* file, int index, igElfSymbol* symbol) {
+    unsigned char* section = func_0017FB50(file, symbol->st_shndx);
+    const char* sectionName;
+    if (section) {
+        sectionName = (char*)file->_sectionHeaderStringTable + *(int*)section;
+    } else {
+        sectionName = D_00427ED0;
+    }
+    func_00164010(D_0042E4E0, index);
+    func_00164260();
+    func_00164010(D_0042E500, symbol->st_name, file->_symbolStringTable + symbol->st_name);
+    func_00164260();
+    func_00164010(D_0042E530, symbol->st_value);
+    func_00164260();
+    func_00164010(D_0042E560, symbol->st_size);
+    func_00164260();
+    func_00164010(D_0042E590, symbol->st_info);
+    func_00164260();
+    func_00164010(D_0042E5C0, func_001808C0(symbol->st_info >> 4, D_003F0630));
+    func_00164260();
+    func_00164010(D_0042E5F0, func_001808C0(symbol->st_info & 0xF, D_003F0660));
+    func_00164260();
+    func_00164010(D_0042E620, symbol->st_other);
+    func_00164260();
+    func_00164010(D_0042E650, symbol->st_shndx, sectionName);
+    func_00164260();
+    func_00164010(D_00429A10);
+    func_00164260();
+}
 
 #ifdef NON_MATCHING
 /* Registers: the original copies the base result out of its temporary into a saved register at
@@ -20830,7 +20889,20 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__12igPsx2FolderFv
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__12igPsx2FolderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__12igPsx2FolderFv);
+igRef<igStringRefList> igPsx2Folder::vfunc60() {
+    int fd = fioDopen(_folderName._string);
+    if (fd < 0) {
+        return NULL;
+    }
+    igRef<igStringRefList> list(igStringRefList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    fio_dirent_t entry;
+    while (fioDread(fd, &entry)) {
+        igStringRef name(entry.name);
+        func_0013ADA0(list, &name);
+    }
+    fioDclose(fd);
+    return list;
+}
 
 extern "C" void func_001888A0(igStringObj* path) {
     char* string = path->_buffer;
