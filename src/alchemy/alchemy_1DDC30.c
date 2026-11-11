@@ -2,6 +2,7 @@
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igDriverDatabase.h" /* hand: alch321 */
+#include "alchemy/igImage.h" /* hand: alch324 */
 #include "alchemy/igObjectList.h" /* hand: alch321 */
 #include "alchemy/igResource.h" /* hand: sig31 */
 #include "alchemy/igIntMetaField.h" /* hand: alch17 */
@@ -12977,7 +12978,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncBC__26igPsx2Environm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__26igPsx2EnvironmentMapShaderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC4__26igPsx2EnvironmentMapShaderFv);
+extern "C" void func_00114410(igTextureCubeAttr* attr, int mode);
+/* The PS2 set-up: a sphere-mapped environment texture, a gloss image in format 1, then fresh
+   tex-gen matrix, blend-function and multi-pass attrs. */
+void igPsx2EnvironmentMapShader::vfuncC4() {
+    igEnvironmentMapShader2::vfuncC4();
+    _envMapTexture->_applyType = igTextureCubeAttr::SPHERE_MAP;
+    bool hasImage = _envMapTexture->getImage(0) != NULL;
+    if (!hasImage) {
+        func_00211920(_envMapTexture);
+    }
+    if (_glossMapTexture && _glossMapTexture->getImage(0) && _glossMapTexture->getImage(0)->_pfmt == 0) {
+        _glossMapTexture->getImage(0)->vfunc70((IG_GFX_TEXTURE_FORMAT)1);
+    }
+    if (_discardUnusedImages) {
+        func_00114410(_envMapTexture, 1);
+    }
+    _envMapCoordSource->setMode((IG_GFX_TEXTURE_COORD_SOURCE)2);
+    _envMapTexGenMatrix.instantiate(func_00160E30(this));
+    _envMapBlendFunc.instantiate(func_00160E30(this));
+    _envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)1);
+    _envMapBlendFunc->setDst((IG_GFX_BLENDING_FUNCTION)1);
+    _multiPassEnable.instantiate(func_00160E30(this));
+}
 
 /* Releases the shader's PS2 attributes after the base class's step. */
 void igPsx2EnvironmentMapShader::vfuncC8() {
