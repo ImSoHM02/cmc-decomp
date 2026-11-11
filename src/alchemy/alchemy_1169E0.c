@@ -12113,11 +12113,110 @@ extern "C" igResult func_00149B90(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00149C60);
+extern "C" int func_0015FD50(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
+                             bool endianSwap);
+extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
+                             bool endianSwap);
+extern "C" void func_0015F110(void* ref, igMetaObject* meta);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00149F10);
+/* Reads the next directory entry from the IGB file's chunk (refilling it when the entry may not
+   fit): its meta index, a new entry of that class, then the entry's fields (func_0015FD50 before
+   version 4, func_00160060 after). NULL when the refill fails. */
+extern "C" igRef<igDirEntry> func_00149C60(igIGBFile* file) {
+    char* place = file->_chunk + file->_chunkPlace;
+    if (file->_chunkPlace > file->_chunkSize - 9 ||
+        file->_chunkPlace + func_001466F0(file, (int*)place) +
+                file->_version1CruftMultiply * 4 >
+            file->_chunkSize) {
+        if (func_00149B90(file) == D_0042B278) {
+            return NULL;
+        }
+    }
+    place = file->_chunk + file->_chunkPlace;
+    int index = *(int*)place;
+    if (file->_endianSwap) {
+        if (!D_0046FCC8) {
+            igIntMetaField::registerClass();
+        }
+        D_0046FCC8->vfuncC8(&index, 1);
+    }
+    igRef<igDirEntry> entry(igDynamicCast<igDirEntry>(func_0015D750(
+        ((igMetaObject**)file->_metaObjectListInFile->_data)[index], file->_temporaryMemoryPool)));
+    igObjectRef::release(entry);
+    func_0015F110(entry, NULL);
+    int size;
+    if (file->_magicVersion < 4) {
+        size = func_0015FD50(entry, place, file, file->_metaObjectListInFile, file->_endianSwap);
+    } else {
+        size = func_00160060(entry, place, file, file->_metaObjectListInFile, file->_endianSwap);
+    }
+    file->_chunkPlace += size;
+    file->_bufferPlace += size;
+    file->_chunkPlace += file->_version1CruftMultiply * 4;
+    file->_bufferPlace += file->_version1CruftMultiply * 4;
+    return entry;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A140);
+extern "C" igRef<igDirEntry> func_00149C60(igIGBFile* file);
+
+/* Reads the IGB file's directory entries into _uniqueEntryList, one counted entry per index;
+   fails when an entry can't be read or the file had a critical failure. */
+extern "C" igResult func_00149F10(igIGBFile* file) {
+    file->_chunkPlace = file->_chunkSize;
+    file->_bufferPlace = 0;
+    file->_bufferSize = file->_entryBufferSize;
+    file->_uniqueEntryList.instantiate(file->_temporaryMemoryPool);
+    func_00161BB0(file->_uniqueEntryList, file->_entryCount);
+    if (func_00149B90(file) == D_0042B278) {
+        return D_0042B278;
+    }
+    for (int i = 0; i < file->_entryCount; i++) {
+        igRef<igDirEntry> entry = func_00149C60(file);
+        if (!entry) {
+            return D_0042B278;
+        }
+        file->_uniqueEntryList->setObject(i, entry);
+    }
+    if (file->_hasCriticalFailure) {
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
+
+/* Reads the IGB file's entry index buffer: its size and the entry count, then the 16-bit indices
+   chunk by chunk, each storing the unique entry of that index (func_0013B310) at its place in
+   the directory. */
+extern "C" igResult func_0014A140(igIGBFile* file) {
+    int count = 0;
+    file->_file->vfunc64(&file->_indexBufferSize, 4, 1);
+    file->_file->vfunc64(&count, 4, 1);
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(&file->_indexBufferSize, 1);
+        file->imf->vfuncC8(&count, 1);
+    }
+    if (func_0014C620(file, 0x1000) == D_0042B278) {
+        return D_0042B278;
+    }
+    int read = 8;
+    func_00161BB0(file, count);
+    while (read < file->_indexBufferSize) {
+        int size = file->_chunkSize & ~1;
+        if (file->_indexBufferSize - read < size) {
+            size = file->_indexBufferSize - read;
+        }
+        int n = size >> 1;
+        file->_file->vfunc64(file->_chunk, size, 1);
+        if (file->_endianSwap) {
+            file->smf->vfuncC8(file->_chunk, n);
+        }
+        int base = (read - 8) / sizeof(short);
+        for (int i = 0; i < n; i++) {
+            file->setObject(i + base, func_0013B310(file->_uniqueEntryList, ((short*)file->_chunk)[i]));
+        }
+        read += size;
+    }
+    return D_0042B270;
+}
 
 extern "C" igResult func_0014A3B0(igIGBFile* file) {
     int count = file->_count;
@@ -14838,7 +14937,67 @@ igResult igMemoryPoolContextInfo::vfunc5C(igRegistry* registry, const char* sect
     return D_0042B278;
 }
 
+#ifdef NON_MATCHING
+extern "C" unsigned int func_00165FC0(igRegistry* registry, int section);
+extern "C" bool func_00166020(igRegistry* registry, int section, unsigned int index,
+                              igRef<igStringObj>* key);
+extern "C" igMemoryPoolInfo* func_00159910(igMemoryPoolContextInfo* info, const char* handleName);
+
+/* Reads each pool info named in the registry section (the default section when -1): a value
+   names the info's own section, read through the info's slot 0x5C; a new info is added. */
+igResult igMemoryPoolContextInfo::vfunc60(igRegistry* registry, int section) {
+    if (!registry) {
+        registry = D_00470908->_registry;
+    }
+    if (!registry) {
+        return D_0042B278;
+    }
+    if (section == -1) {
+        section = func_00165E70(registry, D_003F0360, 0);
+        if (section == -1) {
+            return D_0042B278;
+        }
+    }
+    unsigned int count = func_00165FC0(registry, section);
+    igRef<igStringObj> key;
+    igRef<igStringObj> value;
+    igRef<igMemoryPoolInfo> info;
+    for (unsigned int i = 0; i < count; i++) {
+        if (!func_00166020(registry, section, i, &key)) {
+            break;
+        }
+        if (func_001661C0(registry, section, key->getString(), &value, D_00427ED0, 0) && value &&
+            value->_length) {
+            bool created;
+            info = func_00159850(this, key->getString());
+            if (!info) {
+                info.instantiate(func_00160E30(this));
+                created = true;
+            } else {
+                created = false;
+            }
+            if (info->vfunc5C(registry, value->getString()) == D_0042B270) {
+                if (!info->getName() || !*info->getName()) {
+                    func_0015EC00(info, key->getString());
+                }
+                const char* handle = info->_handleName._string;
+                if (handle && *handle) {
+                    igMemoryPoolInfo* found = func_00159910(this, handle);
+                    if (found != info) {
+                        func_00159760(this, found);
+                    }
+                }
+            }
+            if (created) {
+                func_00159750(this, info);
+            }
+        }
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__23igMemoryPoolContextInfoFP10igRegistryi);
+#endif
 
 void igMemoryPoolContextInfo::vfunc64() {
     int count = func_001596C0(this);

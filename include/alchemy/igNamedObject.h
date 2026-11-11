@@ -10,9 +10,15 @@
    Slots this class sets (offset: function):
      0x50: func_00116430
 */
+/* hand: alch335. The empty string an unnamed object reports. */
+extern "C" char D_0042F108[];
+
 class igNamedObject : public igObject {
 public:
     IG_DECLARE_META(igNamedObject)
+    /* hand: alch335. The name, or the empty string when unnamed (igMemoryPoolContextInfo
+       vfunc60 reads it twice, the field re-read each time). */
+    const char* getName() const { return _name._string ? _name._string : D_0042F108; }
     igStringRef _name; /* 0x08 igStringMetaField (hand: twins1, counted string) */
 };
 
