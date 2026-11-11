@@ -8627,58 +8627,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc110__19igPsx2VisualC
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc11C__19igPsx2VisualContextFiiii);
 
-#ifdef NON_MATCHING
-extern "C" void func_001B6840(igPsx2VisualContext* context, int first);
-extern "C" void func_00247010(void* positions, void* normals, void* colors, void* texCoords);
-
-/* Draws `count` vertices from `first`: sets the PS2 layer's position, normal, colour and texture
-   coordinate pointers, then calls `drawIndexed` with the index data when an index array is bound,
-   else `draw`. The normal stride comes from the vertex format (12, 4 or 8 bytes). */
-extern "C" void func_001B6630(igPsx2VisualContext* context, int count, int first, char* positions, char* normals,
-                              void (*draw)(int), void (*drawIndexed)(int, unsigned short*)) {
-    igIndexArray* indices = context->_pIndexArray;
-    int start = first;
-    void** vdata;
-    char* colors;
-    char* texCoords;
-    char* p;
-    if (indices) {
-        start = 0;
-    }
-    vdata = context->_pVertexArray->_vdata;
-    p = (char*)vdata[2];
-    colors = p ? p + start * 4 : NULL;
-    if (indices) {
-        start = 0;
-    } else {
-        start = first;
-    }
-    p = (char*)vdata[11 + context->_texCoordIndex[0]];
-    texCoords = p ? p + start * 8 : NULL;
-    func_001B6840(context, first);
-    if (context->_pIndexArray) {
-        unsigned short* data = (unsigned short*)context->_pIndexArray->_indexData;
-        func_00247010(positions, normals, colors, texCoords);
-        drawIndexed(count, data + first);
-        return;
-    }
-    if (normals == NULL) {
-        p = NULL;
-    } else if (*context->_pVertexArray->vfunc5C() & 2) {
-        p = normals + first * 12;
-    } else if ((unsigned char)((*context->_pVertexArray->vfunc5C() & 0x300000) >> 20) == 1) {
-        p = normals + first * 4;
-    } else if ((unsigned char)((*context->_pVertexArray->vfunc5C() & 0x300000) >> 20) == 2) {
-        p = normals + first * 8;
-    } else {
-        p = NULL;
-    }
-    func_00247010(positions + first * 12, p, colors, texCoords);
-    draw(count);
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6630);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6840);
 
