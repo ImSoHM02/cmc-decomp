@@ -5720,3 +5720,11 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
 - Exact, bare replaced: alchemy_1911B0 `igPsx2VisualContext::createRenderDestination` (func_001B3BE0's pool pattern on `igPsx2BufList`, first try).
 - Not exact: `func_001DACB0` (look-at matrix, guarded, 199 diff, row), `igPsx2VisualContext::vfunc2F8` (78 diff from one missing `andi 0xFF`; the guarded body drew an equiv_check WARN, so it went back to asm; row; `Ps2DListTable::isUsed` added for it).
 - Scripts in `build/alch299/`: `genreg.py UNIT OUT NAMES` (volume table setters from the asm), `row1.py`, `row2.py`, `unguard2f8.py`, `log299.py`.
+
+## rename25
+- Batch (one re-split, one full build, byte-identical): igCallStackTracer 0x60 `...FUiPcPci` and 0x64 `...FUiPciPiPciPi` (igResult; only igPsx2CallStackTracer inherits them), igEventTracker 0xA8 `...FPCc` (igResult), igIGBFile 0x80 returns int (name unchanged).
+- Dropped: `igGroup();` in igGroup.h. A declared out-of-line ctor makes every derived C ctor in 1DDC30 call `__ct__7igGroupFv` instead of inlining it, and the weak `__ct__22igRef<13igVertexArray>Fv` (game_31DE60's `func_001EA350`) stops being emitted: the link fails. Left implicit.
+- Not renamed: the nine igRef<T> dtors (no caller names T: eight are referenced only from `.pdr`; `func_00227E90` goes to `__destroy_arr` in game_31DE60.c, a C declaration that cannot name a `<>` symbol); the vtable ctors (vtables D_0045E850, D_0045E430, D_00461C28 are unnamed and not igObject-derived); putc/puts, igThread 0x94, igDirEntry 0x94 (evidence in the hand-off, next batch).
+- Exact, bare in place (alchemy_1169E0): `igCallStackTracer::vfunc60` (igEventTracker::vfunc94's shape, first try), `igCallStackTracer::vfunc64` (second try: the slot 0x64 call compared straight with `== D_0042B270`; a `result` local gave one instruction more).
+- Not exact (not kept, blocks build/rename25/t6.txt): `func_0020CB10` (8 diff, same length: igTransform `_target` select of the matrix attr), `func_0020BA80` (9 diff, 52 vs 54: three `_name._string ? : D_0042F108` reads).
+- GATES rename25: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8579 -> 8581

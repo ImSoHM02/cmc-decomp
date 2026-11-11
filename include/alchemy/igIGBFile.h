@@ -35,7 +35,7 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual igResult vfunc78(); /* 0x78: makes the directory concrete */ /* hand: alch80 */
     virtual igResult vfunc7C(); /* 0x7C */ /* hand: alch93 */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual int vfunc80(); /* 0x80 returns 1 (calls each igDirEntry's 0x94 with the file) */ /* hand: rename25 */
     virtual void vfunc0C(); /* 0C: func_0014B660 (vtab2) */
     int _majorVersion; /* 0x44 igIntMetaField */
     int _minorVersion; /* 0x48 igIntMetaField */

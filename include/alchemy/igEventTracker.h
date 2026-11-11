@@ -99,7 +99,7 @@ public:
     virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (vfunc64, vfunc90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand: alch80, alch229 */
     virtual void vfuncA0(); /* 0xA0: vfunc9C on every record */ /* hand: alch80 */
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual igResult vfuncA8(const char* name); /* 0xA8 (func_00136720 passes D_004299B0) */ /* hand: rename25 */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
     virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
