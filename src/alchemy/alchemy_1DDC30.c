@@ -388,6 +388,7 @@ extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
 extern "C" igMemoryPool* func_00160E30(igObject* object);
 extern "C" void func_001604D0(igObject* object, igObject* source); /* hand: alch321 */
 extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char* name); /* hand: alch321 */
+extern "C" void func_001D97D0(igVolume* a, igVolume* b); /* hand: alch321 (ExtendBy through the volume class's table) */
 extern "C" int func_0013AE30(igStringRefList* list, igStringRef value, int start); /* hand: alch321 (an igStringRefList find, by value) */
 extern "C" igStringRef func_0013D210(igStringRefList* list, int index); /* hand: alch321 */
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name); /* hand: alch321 */
@@ -9154,7 +9155,31 @@ void igTransform::vfunc94(long time) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203220);
+/* Grows a bounding box over a transform sequence's key frames: the box is moved by each key's
+   matrix from its starting extent and the union of the moved boxes replaces it. False when the
+   object is not a transform sequence. */
+extern "C" bool func_00203220(igAABox* box, igObject* object) {
+    if (func_00160B00(object, igTransformSequence::_Meta)) {
+        igTransformSequence* sequence = (igTransformSequence*)object;
+        igRef<igAABox> start(igAABox::instantiateFromPool(NULL), igTakeReference());
+        func_001D97D0(start, box);
+        igRef<igAABox> total(igAABox::instantiateFromPool(NULL), igTakeReference());
+        total->makeEmpty();
+        unsigned int count = sequence->vfunc94();
+        for (unsigned int i = 0; i < count; i++) {
+            igMatrix44f m;
+            sequence->vfunc84(i, &m);
+            func_001D43A0(box, &m);
+            func_001D97D0(total, box);
+            box->makeEmpty();
+            func_001D97D0(box, start);
+        }
+        box->makeEmpty();
+        func_001D97D0(box, total);
+        return true;
+    }
+    return false;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203400);
 
