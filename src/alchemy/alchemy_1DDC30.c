@@ -11198,11 +11198,13 @@ struct UnkTransformNode {
     int _initialized; /* 0x68 */
     unsigned char _unknown6C[0x8];
     igColorAttr* _color; /* 0x74 */
-    unsigned char _unknown78[0x20];
+    unsigned char _unknown78[0x18];
+    igAttr* _attr90; /* 0x90 */
+    bool _drawChildren; /* 0x94 */
     igAttr* _attr98; /* 0x98 */
     igAttr* _attr9C; /* 0x9C */
     unsigned char _unknownA0[0x4];
-    int _result; /* 0xA4 */
+    igAttr* _attrA4; /* 0xA4 (func_00224380 returns it) */
     unsigned char _unknownA8[0x18];
     igAttr* _attrC0; /* 0xC0 */
     igAttr* _attrC4; /* 0xC4 */
@@ -11218,8 +11220,8 @@ extern igAttr* D_00473E28;
 extern igAttr* D_00473E48;
 extern igAttr* D_00473E58;
 /* Draws the node's list (func_002247F0) between pushes and pops of its attributes and the
-   module's shared ones, with its colour set to (0, 0, 0, 1 - _alpha); returns _result. */
-extern "C" int func_00224380(UnkTransformNode* node, igCommonTraversal* traversal) {
+   module's shared ones, with its colour set to (0, 0, 0, 1 - _alpha); returns the attribute at 0xA4. */
+extern "C" igAttr* func_00224380(UnkTransformNode* node, igCommonTraversal* traversal) {
     igAttrStackManager* stack = traversal->_attrStack;
     func_0022AB20(traversal->_sorter, 0, 0);
     igVec4f color(0.0f, 0.0f, 0.0f, 1.0f - node->_alpha);
@@ -11247,10 +11249,52 @@ extern "C" int func_00224380(UnkTransformNode* node, igCommonTraversal* traversa
     func_00201E30(stack, D_00473E58);
     func_00201E30(stack, D_00473E28);
     func_0022AC30(traversal->_sorter);
-    return node->_result;
+    return node->_attrA4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224540);
+extern "C" void func_00224700(char* object, char* other);
+extern "C" void func_00224760(igGroup* group, igTraversal* traversal);
+extern igAttr* D_00473DF0;
+extern igAttr* D_00473E08;
+extern igAttr* D_00473E18;
+extern igAttr* D_00473E60;
+extern igAttr* D_00473E70;
+extern igAttr* D_00473E80;
+extern igAttr* D_00473E90;
+/* Draws the node's list through func_00224380, then (optionally) its children and its children
+   again under the attribute func_00224380 returned and the module's shared attributes. */
+extern "C" void func_00224540(UnkTransformNode* node, igObject* t) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igAttrStackManager* stack = traversal->_attrStack;
+    func_0022AB20(traversal->_sorter, 0, 0);
+    igAttr* attr = func_00224380(node, traversal);
+    func_00201D50(stack, traversal->_matrixOptimization);
+    if (node->_drawChildren) {
+        func_00224760((igGroup*)node, traversal);
+    }
+    func_00201D50(stack, D_00473DF0);
+    func_00201D50(stack, attr);
+    func_00201D50(stack, D_00473E60);
+    func_00201D50(stack, D_00473E70);
+    func_00201D50(stack, node->_attr90);
+    func_00201D50(stack, D_00473E80);
+    func_00201D50(stack, D_00473E18);
+    func_00201D50(stack, D_00473E08);
+    func_00201D50(stack, D_00473E90);
+    func_00224760((igGroup*)node, traversal);
+    func_00201E30(stack, D_00473E90);
+    func_00201E30(stack, D_00473E08);
+    func_00201E30(stack, D_00473E18);
+    func_00201E30(stack, D_00473E80);
+    func_00201E30(stack, node->_attr90);
+    func_00201E30(stack, D_00473E70);
+    func_00201E30(stack, D_00473E60);
+    func_00201E30(stack, attr);
+    func_00201E30(stack, D_00473DF0);
+    func_00201E30(stack, traversal->_matrixOptimization);
+    func_00224700((char*)node, (char*)traversal);
+    func_0022AC30(traversal->_sorter);
+}
 
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager);
 
