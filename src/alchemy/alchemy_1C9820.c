@@ -3946,7 +3946,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8C00);
 
 extern "C" int func_0015DEB0(igMetaObject* meta);
 extern "C" igMetaObject* func_0015DEE0(igMetaObject* meta, int index);
-extern "C" igObjectRef func_0015D390(igMetaObject* meta, igMemoryPool* pool);
 
 /* A list holding one new instance of every registered volume class. */
 extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool) {
