@@ -9317,7 +9317,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A850);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A9C0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AA80);
+extern "C" void func_00201120(igAttrStackManager* manager, igAttr* attr, int flag);
+extern "C" void func_002014D0(igAttrStackManager* manager, igAttr* attr, int flag);
+
+/* igAttrSet traversal: pushes the set's attributes, traverses the children, then pops the
+   attributes in reverse order. */
+extern "C" int func_0020AA80(igCommonTraversal* traversal, igAttrSet* set) {
+    int i;
+    int count = set->_attributes->_count;
+    for (i = 0; i < count; i++) {
+        func_00201120(traversal->_attrStack, ((igAttr**)set->_attributes->_data)[i], 0);
+    }
+    func_0022ED40(traversal, set);
+    while (--count >= 0) {
+        func_002014D0(traversal->_attrStack, ((igAttr**)set->_attributes->_data)[count], 0);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AB40);
 
