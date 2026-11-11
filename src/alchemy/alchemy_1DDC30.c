@@ -10914,7 +10914,49 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__23igEnvironmentM
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC4__23igEnvironmentMapShader2Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC8__23igEnvironmentMapShader2Fv);
+/* Empties the push and pop attribute lists and releases the configured attributes. */
+void igEnvironmentMapShader2::vfuncC8() {
+    {
+        igObjectList* list = _attrPushLists;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = _attrPopLists;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+    }
+    _useRenderPackage = false;
+    _envMapTextureBind = NULL;
+    _envMapCoordSource = NULL;
+    _envMapTextureFunc = NULL;
+    _diffuseCoordSource = NULL;
+    _diffuseTextureFunc = NULL;
+    _diffuseBlendState = NULL;
+    _glossMapTextureBind = NULL;
+    _glossMapCoordSource = NULL;
+    _glossMapTextureFunc = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA8__23igEnvironmentMapShader2FP11igTraversal);
 
@@ -12209,10 +12251,10 @@ extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long
             }
             float value;
             if (sequence->_interpolationMethod == igMorphSequence::BEZIER) {
-                float c0 = data->_interpList->get(2 * lo2);
                 float c1 = data->_interpList->get(2 * lo2 + 1);
-                float p0 = data->_dataList->get(lo2);
+                float c0 = data->_interpList->get(2 * lo2);
                 float p1 = data->_dataList->get(hi2);
+                float p0 = data->_dataList->get(lo2);
                 float q1 = c0 + frac2 * (c1 - c0);
                 float q0 = p0 + frac2 * (c0 - p0);
                 float q2 = c1 + frac2 * (p1 - c1);
