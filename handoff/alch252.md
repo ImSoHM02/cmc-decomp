@@ -1,34 +1,30 @@
-# alch252 chain hand-off (after alch292)
-Scripts: `build/alch292/` (apply.py, guard.py, sh.py, cands2.py, slot.py, mk_apply.py, vdiff.py;
-docs292.py/docs292b.py as doc-edit models). Copy only the .py/.txt files and set `R` in apply.py,
-guard.py and sh.py by hand, one file at a time. Write block files with the Write tool. List
-candidates with `py -3 build/<lane>/cands2.py 200`.
+# alch252 chain hand-off (after alch294)
+Scripts: `build/alch294/` (apply.py, guard.py, sh.py, cands2.py, slot.py, mk_apply.py, vdiff.py,
+docs294.py as a doc-edit model). Copy only the .py/.txt files; set `R` in apply.py, guard.py and
+sh.py by hand, one file at a time. Write block files with the Write tool.
 
-Done in alch292 (all bare, applied in place): igTransformSequence::vfunc80, igPluginHelper::vfunc24,
-func_001FFF80 (igAnimationState local time).
+Done in alch294 (all bare, in place, alchemy_1169E0): func_00160850, igEventTracker::vfunc5C,
+igIGBFile::vfunc60, func_00185AC0, func_00185D60, func_00180900, func_00169100.
 Levers that worked:
-- `v.set(1.0f / s[0], 1.0f / s[1], 1.0f / s[2])` for three loads then three divides (vfunc80).
-- A by-value `igRef<T>` parameter on a pure slot with no implementation (igLibraryLoader 0x58): the
-  caller's temporary re-reads the pointer before the 23-bit test, which a named local can't give.
-  Needs a ruling. The open row igInterpretedShaderProcessor::vfunc58 has the same release shape.
-- Running-value locals: `float scaled = (unsigned int)(t >> 18); scaled *= k;` and
-  `long x = c << 18; x += bias;` (func_001FFF80).
+- C89 declarations in a chosen order to set s-registers (func_00160850: i, fields, count).
+- `int top = services->vfunc30(); if (top == (int)address + size)` keeps the sum after the call.
+- `(char*)x + size` instead of `x + size` (int) flipped the addu operand order (func_00185AC0).
+- Success path nested, failure return last, to get the target's block order (func_00185D60).
 
 Open targets, in order
-1. func_0016C7D0 (38 diffs, row; block `build/alch292/b3.txt`): only a v0/v1 swap in the capacity
-   test. Try an igDataList grow inline in the header (batch it with other header edits).
-2. igStringTable::vfunc58 (58 diffs, block in `build/rename22/t7.txt`, not retried).
-3. igTransformSequence1_5 vfunc80/vfunc84: blocked (row): they read a float through `%gp_rel`
-   (D_0046E6DC 57.29578, D_0046E6E8), which `-sdatathreshold 2` can't produce. Wait for a ruling.
-4. Bare candidates: func_0018AD20 (fills a stack-bounds record from a local's address,
-   0x30000 below it; struct unknown), func_00134CD0, vfunc5C igEventTracker, vfunc60
-   igCallStackTracer/igIGBFile, vfuncC8 igCompoundMetaField; the 56s: func_0011F6F0, func_00136720,
-   func_0013A0B0, func_0013B800, func_0015D390, func_0015E580, func_00160850, func_00160E40,
-   func_00166020, func_00166EC0, func_00166FA0, func_00169100, func_00170EE0, func_00180900,
-   func_00185AC0, func_00185D60, vfunc140 igArenaMemoryPool, vfunc74 igMediaFile.
-5. Waiting on a rename (proposed-names rename22): igSymbolTable 0x64, igMetaField 0xD8 (vfuncE4),
-   igEventTracker 0x94.
-Skip: rename20's list (see git history), func_0016AF50/B220, func_0015FAE0 (row), the vfunc164 pair,
-func_0013DD90/func_0013DE50 (rows), pool manager, quicksort.
-Rows to read: hard-functions `func_0016C7D0`, `vfunc80__22igTransformSequence1_5...`,
-`vfunc58__28igInterpretedShaderProcessor...`.
+1. func_00166020 (11 diff, row; block `build/alch294/a8.txt`): register order only.
+2. func_00166EC0/func_00166FA0 (4 diff each, row; block a4.txt first form): delay-slot only.
+3. func_00134CD0 (ark init): writes D_0042B270 = 0 and D_0042B278 = 1, which are declared
+   `const igResult`: needs an orchestrator ruling (non-const declaration or const_cast) first.
+4. Bare candidates from alch292's list not yet tried: vfunc60 igCallStackTracer (big frame,
+   slots 0x64/0x68 of its a1 object), vfuncC8 igCompoundMetaField, func_0011F6F0, func_00136720,
+   func_0013A0B0, func_0013B800, func_0015D390, func_0015E580, func_00160E40, func_00170EE0
+   (igArenaMemoryPool dump, fields 0x7E4..0x7EC of _0C), vfunc140 igArenaMemoryPool,
+   vfunc74 igMediaFile; then `py -3 build/<lane>/cands2.py 200` (check rows by hand; the small
+   ctor/dtor ones are vtable-writing and on the Skip list).
+5. func_0016C7D0 (row), igStringTable::vfunc58 (block `build/alch292/t7.txt`, not retried).
+6. Waiting on rename/ruling: igSymbolTable 0x64, igMetaField 0xD8, igEventTracker 0x94,
+   igTransformSequence1_5 vfunc80/84 ($gp floats).
+Skip: rename20/alch288 lists (git show 3f7a81f4:handoff/alch252.md), func_0016AF50/B220,
+func_0015FAE0, the vfunc164 pair, func_0013DD90/DE50, pool manager, quicksort.
+Rows to read: hard-functions `func_00166EC0`, `func_00166020`, `func_0016C7D0`.

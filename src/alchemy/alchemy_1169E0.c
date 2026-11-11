@@ -10849,7 +10849,20 @@ void igEventTracker::vfunc58() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__14igEventTrackerFv);
+extern "C" void func_0016C5F0(igStringTable* table);
+
+void igEventTracker::vfunc5C() {
+    igSemaphoreLock lock(_lock);
+    _count = 0;
+    func_0016C5F0(_groups);
+    func_0016C5F0(_classNames);
+    func_0016C5F0(_sourceFileNames);
+    func_0016C5F0(_annotations);
+    func_0016C5F0(_sourceFileNames);
+    func_00137770(_callStacks);
+    _eventRecords->setCount(0, sizeof(char));
+    vfuncC0(_hashIndex->_capacity);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__14igEventTrackerFP13igEventRecordi);
 
@@ -11830,7 +11843,25 @@ char* igIGBFile::vfunc64() {
     return _objectBufferPlace;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__9igIGBFileFPc);
+void igIGBFile::vfunc60(char* place) {
+    if (_file->_openMode == igFile::kReadBinary) {
+        char* old = _chunk + _chunkPlace;
+        _chunkPlace = place - _chunk;
+        _bufferPlace += place - old;
+        if (_bufferPlace != _bufferSize) {
+            if (_chunkPlace > _chunkSize - 9) {
+                func_00149B90(this);
+            } else {
+                int size = func_001466F0(this, (int*)place) + _version1CruftMultiply * 4;
+                if (_chunkPlace + size > _chunkSize) {
+                    func_00149B90(this);
+                }
+            }
+        }
+    } else {
+        _objectBufferPlace = place;
+    }
+}
 
 extern "C" igResult func_0014A960(igIGBFile* file) {
     file->_temporaryMemoryPool->vfuncF4(file->_basePath);
@@ -15403,7 +15434,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160650);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160850);
+extern "C" bool func_00160850(igObject* object1, igObject* object2) {
+    int i;
+    __internalObjectList* fields;
+    int count;
+    if (object2->getMeta() != object1->getMeta()) {
+        return false;
+    }
+    fields = object1->getMeta()->_metaFields;
+    count = fields->_count;
+    for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+        if (!func_0015CFF0((igMetaField*)fields->_data[i], object1, object2)) {
+            return false;
+        }
+    }
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160930);
 
@@ -16637,7 +16683,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168E40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169000);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169100);
+/* Releases and removes every IGB file from the resource's directory list, last first. */
+extern "C" void func_00169100(igResource* resource) {
+    for (int i = resource->_directoryList->_count - 1; i >= 0; i--) {
+        if (func_00160B00(((igObject**)resource->_directoryList->_data)[i], igIGBFile::_Meta)) {
+            resource->_directoryList->removeAt(i);
+        }
+    }
+}
 
 extern "C" void* func_001691E0() {
     return D_00470908->_unknown40;
@@ -18982,7 +19035,26 @@ extern "C" const char* func_001808C0(int value, igElfName* names) {
     return D_00427ED0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00180900);
+extern "C" char D_0042DDC0[];
+extern "C" char D_0042DDC8[];
+
+/* Writes the names of the set bits of flags (looked up in names) into buffer, separated by
+   D_0042DDC0 after the first; returns buffer. */
+extern "C" char* func_00180900(int flags, igElfName* names, char* buffer) {
+    int i;
+    *buffer = 0;
+    for (i = 0; i < 32; i++) {
+        int bit = flags & (1 << i);
+        if (bit) {
+            const char* name = func_001808C0(bit, names);
+            if (*name) {
+                const char* separator = *buffer ? D_00427ED0 : D_0042DDC0;
+                sprintf(buffer + strlen(buffer), D_0042DDC8, separator, name);
+            }
+        }
+    }
+    return buffer;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__9igElfFileFv);
 
@@ -19758,11 +19830,39 @@ extern "C" void func_00185AB0(void* self, void* block) {
     free(block);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185AC0);
+/* Grows (size > 0, through slot 0x28, retrying at address 0 when the top fails) or shrinks
+   (size < 0, through slot 0x2C) the region ending at slot 0x30's top; returns the new block or top. */
+extern "C" void* func_00185AC0(igOsServices* services, int size) {
+    if (size > 0) {
+        void* result = services->vfunc28((void*)services->vfunc30(), size);
+        if (result == (void*)-1) {
+            result = services->vfunc28(NULL, size);
+        }
+        return result;
+    } else if (size < 0) {
+        services->vfunc2C((char*)services->vfunc30() + size, -size);
+        return (void*)services->vfunc30();
+    }
+    return (void*)services->vfunc30();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185BA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185D60);
+/* Releases address..address + size: when the range ends at slot 0x30's top, slot 0x78 with -size
+   then slot 0x50 mode 0 over what it returns; otherwise slot 0x7C. */
+extern "C" igResult func_00185D60(igOsServices* services, void* address, int size) {
+    int top = services->vfunc30();
+    if (top == (int)address + size) {
+        int result = services->vfunc78(-size);
+        if (result != -1) {
+            services->vfunc50(0, (void*)result, size);
+            return D_0042B270;
+        }
+    } else {
+        return services->vfunc7C(address, size);
+    }
+    return D_0042B278;
+}
 
 /* igOsServices slot 0x30: slot 0x78 with 0, and -1 when that gives 0. */
 int igOsServices::vfunc30() {
