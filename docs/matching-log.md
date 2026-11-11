@@ -5742,3 +5742,16 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
 - Not exact: `func_0020CB10` (6 diff, s0/s1 swap of manager and `_target`), `func_00209660` (15 diff): rows written.
 - Not started (clock): func_00136720 (mv3.py + t3.txt), func_00208650 (class: the traversal table D_003F6750 filled by func_00207370 pairs it with a meta), func_00204AB0/func_00204CE0 (unnamed class at 0x90/0xB0/0xB4), func_00219930 (callees untyped).
 - GATES rename27: build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 8585 -> 8592
+
+## alch301
+
+- `func_00209660` (1DDC30) exact: the 56-vs-56 shape from rename27 called func_001D9A20 twice once
+  the constructor `igMatrix44f()` was declared in igTypes.h; dropping the explicit call and adding the
+  `last` and `matrix` locals before the slot 0x60 call matched (block `build/alch301/a8b.txt`).
+- `func_0020CB10` (1DDC30) exact: typed parameters (`igTransform*`, `igCommonTraversal*`) and the
+  declaration order `result; manager; target;` (block `a6d.txt`). Typed parameters with initialised
+  declarations gave 8 diff (result s0, manager s2).
+- `func_00136720` (1169E0) exact: mv3.py (fixed to cut at the end of the class, not the record struct)
+  moved igNamedPoolRecord/igNamedPoolTable above it; rename27's block `t3.txt` then matched as is.
+- `func_00208650`: its traversal-table index is 28, whose meta is `D_00472980` (unnamed; only
+  func_00207370 and game func_003147C0 reference it). Class not identified yet.
