@@ -12006,7 +12006,79 @@ extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instan
     func_00220EE0(sequence, instance->_coef, time);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00220BF0(igMorphSequence* sequence, igFloatList* coef, int last);
+/* Evaluates the sequence at time into coef: the time past _keyFrameTimeOffset (in units of
+   2^18) is clamped, bounced or wrapped by the play mode, the key pair found in the sequence's
+   time list (or each channel's own), and each channel's value taken at the lower key, lerped,
+   or evaluated as a cubic Bezier through the two control values in its interpolation list. */
+extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long time) {
+    long delta = time - sequence->_keyFrameTimeOffset;
+    if (delta <= 0) {
+        func_00220BF0(sequence, coef, 0);
+        return;
+    }
+    unsigned int t = (int)(delta >> 18);
+    if (sequence->_playMode == igMorphSequence::CLAMP && t > sequence->_animationDuration) {
+        func_00220BF0(sequence, coef, 1);
+        return;
+    }
+    if (sequence->_playMode == igMorphSequence::BOUNCEONCE && !(t < sequence->_animationDuration * 2)) {
+        func_00220BF0(sequence, coef, 0);
+        return;
+    }
+    if (sequence->_playMode == igMorphSequence::BOUNCE || sequence->_playMode == igMorphSequence::BOUNCEONCE) {
+        unsigned int duration = sequence->_animationDuration;
+        unsigned int period = duration * 2;
+        t = t % period;
+        if (t > duration) {
+            t = period - t;
+        }
+    } else {
+        t = t % sequence->_animationDuration;
+    }
+    int lo;
+    int hi;
+    float frac;
+    func_00220CF0(sequence, &lo, &hi, &frac, sequence->_timeList, sequence->_keyCount, t);
+    for (int i = 0; i < sequence->_coefCount; i++) {
+        igMorphSequenceData* data = ((igMorphSequenceData**)sequence->_coefList->_data)[i];
+        if (data->_dataList->_count > 0) {
+            int lo2;
+            int hi2;
+            float frac2;
+            if (data->_keyCount > 0) {
+                func_00220CF0(sequence, &lo2, &hi2, &frac2, data->_timeList, data->_keyCount, t);
+            } else {
+                lo2 = lo;
+                frac2 = frac;
+                hi2 = hi;
+            }
+            float value;
+            if (sequence->_interpolationMethod == igMorphSequence::BEZIER) {
+                float c0 = data->_interpList->get(2 * lo2);
+                float c1 = data->_interpList->get(2 * lo2 + 1);
+                float p0 = data->_dataList->get(lo2);
+                float p1 = data->_dataList->get(hi2);
+                float q1 = c0 + frac2 * (c1 - c0);
+                float q0 = p0 + frac2 * (c0 - p0);
+                float q2 = c1 + frac2 * (p1 - c1);
+                float r1 = q1 + frac2 * (q2 - q1);
+                float r0 = q0 + frac2 * (q1 - q0);
+                value = r0 + frac2 * (r1 - r0);
+            } else if (sequence->_interpolationMethod == igMorphSequence::LINEAR) {
+                float a = ((float*)data->_dataList->_data)[lo2];
+                value = a + frac2 * (((float*)data->_dataList->_data)[hi2] - a);
+            } else {
+                value = ((float*)data->_dataList->_data)[lo2];
+            }
+            coef->set(i, value);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220EE0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002211F0);
 

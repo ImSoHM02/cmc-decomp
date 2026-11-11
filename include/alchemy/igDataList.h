@@ -66,6 +66,8 @@ extern "C" void func_0013AA20(igDataList* list, int index);
    the first copy (docs/game-engine.md 2.1). */
 template <class T> class igTDataList : public igDataList {
 public:
+    /* hand: alch352. Element index, no bounds test (func_00220EE0's Bezier control values). */
+    T& get(int index) { return ((T*)_data)[index]; }
     virtual void vfunc44() { /* 0x44 */
         if (_count < _capacity) {
             func_0013A370(this, _count, sizeof(T));
