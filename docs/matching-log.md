@@ -5877,3 +5877,7 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - func_002FBFB0 (game_2F9AF0, 248 bytes) exact: the `$t9` against `$v0` difference at the three slot calls was the view struct; typed as the Alchemy `igVisualContext` the calls are real virtuals and load through `$t9`. Case 0 as `if (... == 0) step++; break;` gives the target's `bnez` to the shared return.
 - func_002CD190 (game_2CB350, 544 bytes) exact: the board reference cleared through a pointer to it with `_ptr` cached in a local (the release of `operator=` written out); the bare block with a `UnkBoard *board` local is gone.
 - func_002BA3A0, func_002C2710: only the loop-end `nop` (difference 4) left (`last = op[1]` before the loop, `i == 0 ? 1 : 0`). func_003AE2E0: colouring only (dump build/refit3/d1). func_002C2990, func_00373130, func_00326A50: no closer.
+
+## alch311
+
+- igStackMemoryPool::vfuncE4 (396 bytes): guarded draft at 2 diffs (register/schedule at 0x3c-0x4c). `<=` spellings for the two `sltu at` compares and `total += (mask + 4) * count` were the levers; the slow loop pads from the field `_stackPtr` but advances a local copy, as the target does. Row in hard-functions.md.
