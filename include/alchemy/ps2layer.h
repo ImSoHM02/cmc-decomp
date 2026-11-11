@@ -89,6 +89,12 @@ void func_0025BD00(unsigned int target);
    (one 32-bit word each: the value comes from the context's 64-bit table, the address
    byte from D_0047C4F0), in GIF packets of up to 16 (sig27). */
 void func_0024D4D0(int count, const int* regs);
+/* Sets texture unit unit's coordinate pointer for the next draw (D_0047A960[unit]);
+   func_001C7050 passes each pass's coordinates (rename28). */ /* hand: rename28 */
+void func_00246FF0(int unit, void* texCoords);
+/* Sets the draw arrays for the next draw: positions, normals, colours and unit 0's
+   texture coordinates (func_001B6630) (rename28). */ /* hand: rename28 */
+void func_00247010(void* positions, void* normals, void* colors, void* texCoords);
 /* Reads the EE timer 0 count with its overflow count in the high half (sig26). */
 void func_00260E50(unsigned int* out);
 /* Stores the EE timer 0 count (with its overflow count) in nanoseconds; `long` is 64 bits

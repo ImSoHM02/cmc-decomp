@@ -246,22 +246,22 @@ extern "C" void func_00246ED0(unsigned int count, signed char* data, int first, 
     *(Ps2GifTag*)start = D_003F8F60;
 }
 
-extern int D_0047A960[];
-extern int D_0047A948;
-extern int D_0047A950;
-extern int D_0047A9A0;
+extern void* D_0047A960[];
+extern void* D_0047A948;
+extern void* D_0047A950;
+extern void* D_0047A9A0;
 
-extern "C" void func_00246FF0(int i, int value)
+extern "C" void func_00246FF0(int unit, void* texCoords)
 {
-    D_0047A960[i] = value;
+    D_0047A960[unit] = texCoords;
 }
 
-extern "C" void func_00247010(int a, int b, int c, int d)
+extern "C" void func_00247010(void* positions, void* normals, void* colors, void* texCoords)
 {
-    D_0047A948 = a;
-    D_0047A950 = b;
-    D_0047A960[0] = d;
-    D_0047A9A0 = c;
+    D_0047A948 = positions;
+    D_0047A950 = normals;
+    D_0047A960[0] = texCoords;
+    D_0047A9A0 = colors;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247040);

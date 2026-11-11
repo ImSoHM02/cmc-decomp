@@ -52,7 +52,7 @@ public:
     igVisualContext(); /* 0x199A20, out of line (hand: twins1) */
     virtual void vfunc68(float time, float frameTime); /* 0x68 first own slot: frame-rate counter (f12/f13; igPsx2VisualContext::vfunc2AC passes the timer and its step) */ /* hand: rename17 */
     virtual void vfunc6C(float time); /* 0x6C empty here */ /* hand: rename17 */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual void vfunc70(int x, int y, const char* text); /* 0x70 prints text at x, y; empty here (vfunc68 passes 0, 0 and the frame-rate line) */ /* hand: rename28 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual igResult vfunc78() = 0; /* 0x78 */ /* hand: alch2 */
     virtual void vfunc7C(); /* 0x7C */ /* hand: alch2 */
