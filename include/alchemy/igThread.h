@@ -43,7 +43,7 @@ public:
     };
     IG_DECLARE_META(igThread)
     virtual bool vfunc54(igThread* other) = 0; /* 0x54 */ /* hand: alch20 */
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual igResult vfunc58(igThread* other) = 0; /* 0x58 pure (0 in the vtable): waits for other to finish (a join) */ /* hand: rename30 */
     virtual igResult vfunc5C(unsigned long long usec) = 0; /* 0x5C pure (0 in the vtable): sleep */ /* hand: alch68 */
     virtual void vfunc60(void* result) = 0; /* 0x60 pure (0 in the vtable): exit with a result */ /* hand: alch63 */
     virtual igResult vfunc64() = 0; /* 0x64 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */

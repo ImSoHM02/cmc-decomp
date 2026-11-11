@@ -4570,7 +4570,6 @@ igMetaObject* igVisualContext::vfunc410(int index) {
 }
 
 extern "C" igMemoryPool* func_00159600(int index);
-extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 extern "C" void func_0016AEE0(igStringObj* string);
 extern "C" void func_0016B2D0(igStringObj* string, int index, int count);
@@ -4579,7 +4578,7 @@ extern "C" const char* D_003F0408;
 /* A state name's key for vfunc41C/42C/430: the name with func_0016AEE0 applied and every '_'
    removed, as a counted string. */
 extern "C" igStringRef func_0019ED80(const char* name) {
-    igRef<igStringObj> key(func_0011A840(func_00159600(4)), igTakeOver);
+    igRef<igStringObj> key(igStringObj::instantiateFromPool(func_00159600(4)), igTakeOver);
     func_0016ACE0(key, name);
     func_0016AEE0(key);
     for (int i = key->_length - 1; i >= 0; i--) {
@@ -7336,7 +7335,7 @@ int igVertexArray2Helper::vfunc5C() {
     return func_001AC0D0(func_001A8930(_vertexArray, 6, 0));
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD8__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD8__20igVertexArray2HelperFiP13igVertexArrayiPUi);
 
 int igVertexArray2Helper::vfuncDC() {
     return 0;
@@ -9714,14 +9713,13 @@ extern const char D_00435698[];
 extern const char D_004356A0[];
 extern const char D_004356A8[];
 extern const char D_004356B0[];
-extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 
 bool igPsx2Image::vfunc94(const char* name) {
     bool result = false;
     const char* extension = func_001A4290(name);
     if (extension && (!strcmp(extension, D_00435698) || !strcmp(extension, D_004356A0))) {
-        igRef<igStringObj> path(func_0011A840(func_00160E30(this)), igTakeOver);
+        igRef<igStringObj> path(igStringObj::instantiateFromPool(func_00160E30(this)), igTakeOver);
         func_0016ACE0(path, name);
         igRef<igTgaLoader> loader(igTgaLoader::instantiateFromPool(func_00160E30(this)), igTakeOver);
         result = loader->vfunc54(path, this);
@@ -12820,8 +12818,8 @@ static inline void insertString(igStringObj* string, const char* value, int at, 
 }
 /* Builds the context's node list from the registry: one node per section named D_004368D0 + n. */
 extern "C" void func_001C25B0(igPsx2VisualContext* context) {
-    igRef<igStringObj> name(func_0011A840(func_001AEDE0(context)), igTakeOver);
-    igRef<igStringObj> number(func_0011A840(func_001AEDE0(context)), igTakeOver);
+    igRef<igStringObj> name(igStringObj::instantiateFromPool(func_001AEDE0(context)), igTakeOver);
+    igRef<igStringObj> number(igStringObj::instantiateFromPool(func_001AEDE0(context)), igTakeOver);
     igRegistry* registry = D_00470908->_registry;
     int index = 0;
     int section;
@@ -12837,7 +12835,7 @@ extern "C" void func_001C25B0(igPsx2VisualContext* context) {
         *(int*)node->_pad00 = index;
         func_0023DA10(registry, section, D_004368E8, &node->_04, 1, 0);
         func_0023DA10(registry, section, D_004368F8, &node->_08, -1 - node->_04, 0);
-        node->_object = func_0011A840(func_001AEDE0(context));
+        node->_object = igStringObj::instantiateFromPool(func_001AEDE0(context));
         func_0023DA20(registry, section, D_00436908, (igRef<igStringObj>*)&node->_object, D_004328D0, 0);
         node->_next = context->_unknown610;
         context->_unknown610 = node;

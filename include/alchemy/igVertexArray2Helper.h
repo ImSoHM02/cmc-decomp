@@ -6,6 +6,7 @@
 #include "alchemy/igNamedObject.h"
 
 class igVertexArray2;
+class igVertexArray; /* hand: rename30 */
 
 /* igVertexArray2Helper: meta 0x00471098, size 0x10, registered by func_001925D0.
    vtable 0x00465FF0 (58 slots; from factory + getMeta slot).
@@ -57,7 +58,7 @@ public:
     virtual void vfuncCC(int index, const igVec2f* value); /* 0xCC hand: alch69, sets an igVec2fList element of kind 9 */
     virtual void vfuncD0(int index, igVec2f* out); /* 0xD0 hand: alch69, copies out an igVec2fList element of kind 9 */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
-    virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
+    virtual void vfuncD8(int dstIndex, igVertexArray* source, int srcIndex, unsigned int* format); /* 0xD8 copies the format's components of source's vertex srcIndex into vertex dstIndex */ /* hand: rename30 */
     virtual int vfuncDC(); /* 0xDC */ /* hand: alch19 */
     virtual void vfuncE0(unsigned int* format); /* 0xE0 fills the vertex format word from the data sets */ /* hand: alch322 */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
