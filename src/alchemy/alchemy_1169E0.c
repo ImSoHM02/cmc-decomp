@@ -17405,7 +17405,40 @@ extern "C" int func_00162150(igObjectList* list, igMetaField* field, int value) 
     return low;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162210);
+/* Sorts the list in place by an unsigned int field of its objects, smallest first (a bubble
+   sort: passes over the list until one swaps nothing). */
+extern "C" void func_00162210(igObjectList* list, igMetaField* field) {
+    int i;
+    int count;
+    igObject* other;
+    igObject* object;
+    int swapped;
+    unsigned int previous;
+    unsigned int key;
+    if (!field) {
+        return;
+    }
+    swapped = 1;
+    count = list->_count;
+    if (count <= 1) {
+        return;
+    }
+    while (swapped > 0) {
+        swapped = 0;
+        previous = *(unsigned int*)((char*)((igObject**)list->_data)[0] + field->_offset);
+        for (i = 1; i < count; i++) {
+            object = ((igObject**)list->_data)[i];
+            key = *(unsigned int*)((char*)object + field->_offset);
+            if (key < previous) {
+                other = ((igObject**)list->_data)[i - 1];
+                list->setObject(i, other);
+                list->setObject(i - 1, object);
+                swapped = 1;
+            }
+            previous = key;
+        }
+    }
+}
 
 void igObjectRefArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
