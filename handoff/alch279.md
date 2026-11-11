@@ -6,7 +6,6 @@ dumpasm.py, guard.py, rowcheck.py, docs295.py). PS2 layer 23DC20..261EF0 is out.
 
 alch295 (log "## alch295") made exact: func_001C2CC0, func_001C3C50, igPrimLengthArray1_1::
 arkRegisterFields (1911B0), func_001CC450 (1C9820). Gates: build OK, 4/4, 8532 -> 8536.
-
 Open targets, in order
 1. Ruling pending: func_001C3C50's `void*` parameters cast to typed locals (register order).
    If refused, its next try is typed parameters plus some other ordering lever (29 diffs).
