@@ -199,8 +199,8 @@ public:
     bool operator!=(const igResult& other) const { return _code != other._code; } /* hand: alch227 */
     int _code;
 };
-extern "C" const igResult D_0042B270;
-extern "C" const igResult D_0042B278;
+extern "C" igResult D_0042B270; /* hand: rename23 */
+extern "C" igResult D_0042B278; /* the ark initialiser func_00134CD0 stores 0 and 1 into both */ /* hand: rename23 */
 
 /* Frees a counted string's block: (owner, block), the owner being the header's first word
    (0x16BEE0, probably a member function of the owner). */

@@ -94,7 +94,7 @@ public:
     virtual int vfunc88(int* index); /* 0x88: from *index on, the offset of the next live record (not of type 3, 8, 2 or 7), *index moved past it; -1 at the end */ /* hand: alch229 */
     virtual void vfunc8C(const char* name); /* 0x8C: marks type 3 every live record whose call stack has a symbol containing name (not D_00429D10) */ /* hand: alch231; return type unknown */
     virtual void vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) */ /* hand: alch227; return type unknown */
-    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual igResult vfunc94(unsigned int key, char* name, char* buffer, int size); /* 0x94 looks key up (vfunc98, 0xFF-byte symbol and file buffers) and formats it through _callStackTracer's 0x68; returns vfunc98's result */ /* hand: rename23 */
     virtual igResult vfunc98(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x98: _locations->vfunc64 with the same arguments, falling back on _callStackTracer */ /* hand: alch231 */
     virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (vfunc64, vfunc90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand: alch80, alch229 */
     virtual void vfuncA0(); /* 0xA0: vfunc9C on every record */ /* hand: alch80 */
