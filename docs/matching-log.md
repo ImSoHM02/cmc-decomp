@@ -5602,3 +5602,14 @@ exact, all bare in place (`apply.py`):
 - Not exact: igStringTable::vfunc58 (58 diffs, 67 vs 66, first draft), func_0016C7D0 (45 diffs, 50 vs 51, first draft with `setCapacity`), igPluginHelper::vfunc24 (20 diffs: the target re-reads the stack igRef's pointer after the count store, before the 23-bit test; first draft with an `igRef<igLibrary>` local passed by address). Blocks in `build/rename22/t7.txt`.
 - GATES rename22: build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 8500 -> 8507
 - Scripts in `build/rename22/`: `rn22.py` (the batch), `ed2.py`, `mk_apply.py`, `docs22.py`; blocks `t1.txt` (append inline), `t2.txt`/`t2b.txt`, `t7.txt`/`t8.txt`.
+
+## alch292
+
+- Exact: `igTransformSequence::vfunc80` (key frame set; `igVec3f::set(1.0f / scale[0], ...)` gives the
+  target's three loads then three divides; the row lengths with `sqrtf` in a 3-pass loop),
+  `igPluginHelper::vfunc24` (igLibraryLoader 0x58 takes `igRef<igLibrary>` by value: the caller
+  builds the counted temporary and destroys it after the call, re-reading the pointer before
+  the 23-bit test, which a named local cannot give), `func_001FFF80` (igAnimationState local time:
+  `float scaled = ...; scaled *= _timeScale;` and `long localTime = ... << 18; localTime += _timeBias;`
+  for the target's running registers f12 and a0).
+- Open: `func_0016C7D0` (row), the igTransformSequence1_5 vfunc80/vfunc84 pair (row: `$gp` floats).
