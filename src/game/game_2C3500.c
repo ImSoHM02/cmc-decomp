@@ -390,7 +390,54 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5230);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C53C0);
 
+extern "C" {
+void func_00338610(UnkStageEntry *entry, u32 mask, s32 arg2);
+void func_002C5730(UnkStageEntry *entry, u32 mode);
+void func_002C58A0(UnkStageEntry *entry);
+}
+#ifdef NON_MATCHING
+/* Script opcode: on every stage entry with the id func_002AF9B0(op[0..1]): resumes its track
+ * and the linked entries' (func_002C58A0), sets the track mode op[2] & 0xF (func_002C5730 on the
+ * linked ones), then func_00338610 with the flags op[2] >> 4 picks (0: 0x60000 off, 1: 0x20000,
+ * 2: 0x40000). */
+extern "C" s32 func_002C5530(void) {
+    s32 i;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 raw = op[0] | op[1] << 8;
+    u8 kind = (op[2] & 0xF0) >> 4;
+    u8 mode = op[2] & 0xF;
+    u16 id = func_002AF9B0(raw);
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
+            (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
+            func_002C58A0(func_002C4410((UnkLink2C *)entry->unk120));
+        }
+        entry->track->resume();
+        if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
+            (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
+            func_002C5730(func_002C4410((UnkLink2C *)entry->unk120), mode);
+        }
+        entry->track->setMode(mode);
+        switch (kind) {
+        case 0:
+            func_00338610(entry, 0x60000, 0);
+            break;
+        case 1:
+            func_00338610(entry, 0x20000, 1);
+            break;
+        case 2:
+            func_00338610(entry, 0x40000, 1);
+            break;
+        }
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5530);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5730);
 
