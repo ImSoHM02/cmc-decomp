@@ -6215,11 +6215,8 @@ extern "C" void func_001A6F80(igPointSpriteExt* ext, int index, float size) {
     ext->_vertexArray->vfuncCC(index, size);
 }
 
-extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, const igVec2f* size) {
-    igVec2f copy;
-    copy.x = size->x;
-    copy.y = size->y;
-    ext->_vertexArray->vfuncD4(index, &copy);
+extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, igVec2f size) {
+    ext->_vertexArray->vfuncD4(index, size);
 }
 
 void igPrimLengthArray1_1::vfunc4C(igMetaObject* meta) {
@@ -6368,7 +6365,7 @@ float igVertexArray1_1::vfuncD0(int index) {
     return 2.0f * ((float*)_vdata[15])[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD4__16igVertexArray1_1FiPC7igVec2f);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD4__16igVertexArray1_1Fi7igVec2f);
 
 void igVertexArray1_1::vfuncD8(int index, igVec2f* value) {
     igVec2f* in = &((igVec2f*)_vdata[15])[index];
@@ -7896,7 +7893,7 @@ void igPsx2VisualContext::vfunc2B4(int mask) {
     func_002400B0(flags, _uiClearColor, _uiClearDepth);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2A0__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2A0__19igPsx2VisualContextFiiiiiiii);
 
 void igPsx2VisualContext::vfunc2A4(int a, int b, int c, int d, int e, int f) {
     func_001B2DE0(this, a, b, c, d, e, f, 0);
@@ -11615,7 +11612,6 @@ extern int D_003F3980[];
 extern int D_003F3990[];
 extern "C" void func_0025CFA0(int wrapS, int wrapT, int minU, int minV, int maxU, int maxV, int colorComponent);
 extern "C" void func_0025D250(int minFilter, int magFilter);
-extern "C" void func_00260390(Ps2VramBlock* block, Ps2VramBlock* clut);
 
 /* Binds texture entry state to unit unitID: clamp modes and filters when they changed, then the
    CLUT handle's GS block when slot is given (false when the CLUT could not be loaded). The
@@ -12247,7 +12243,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8420);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2VertexStreamFP20igVertexStreamAccess);
 
-extern "C" void func_00244D00(int handle);
 extern "C" void func_001C86C0(igPsx2VertexStream* stream);
 
 void igPsx2VertexStream::vfunc64() {

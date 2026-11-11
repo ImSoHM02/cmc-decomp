@@ -194,7 +194,7 @@ public:
     virtual int vfunc294() = 0; /* 0x294 */ /* hand: alch8 */
     virtual void vfunc298(unsigned int writeMask) = 0; /* 0x298 stencil write mask (igStencilFunctionAttr::vfunc58), pure (0 in the vtable) */ /* hand: alch24 */
     virtual int vfunc29C() = 0; /* 0x29C */ /* hand: alch8 */
-    virtual void vfunc2A0() = 0; /* 0x2A0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual int vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8) = 0; /* 0x2A0 pure (0 in the vtable) */ /* hand: igref1, rename26 */
     virtual void vfunc2A4(int a, int b, int c, int d, int e, int f) = 0; /* 0x2A4 */ /* hand: alch19 */
     virtual bool vfunc2A8() = 0; /* 0x2A8 pure (0 in the vtable); hand: alch182, return type from the override */ /* hand: igref1 */
     virtual void vfunc2AC() = 0; /* 0x2AC pure (0 in the vtable); void, no arguments (rename16) */ /* hand: igref1 */
