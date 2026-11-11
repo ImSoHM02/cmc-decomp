@@ -23727,12 +23727,14 @@ extern "C" void func_00188EC0() {
     func_00188D50();
 }
 
-#ifdef NON_MATCHING
 extern "C" char D_0042F060[];
 extern "C" char D_0042F078[];
 extern "C" char D_0042F088[];
 extern "C" const char* D_00470CA0;
 
+/* When the registry flag D_0042F060 is set, makes two igPsx2File (prefixed with D_00470CA0 when
+   D_00470C80 is set) and installs each as a default file (func_00163F30, func_00163FA0) when its
+   slot 0x5C accepts the names D_0042F078 and D_0042F088. */
 extern "C" void func_00188EF0() {
     bool enabled;
     func_001668A0(D_00470908->_registry, 2, D_0042F060, &enabled, true, 0);
@@ -23742,8 +23744,8 @@ extern "C" void func_00188EF0() {
         igRef<igPsx2File> first(igPsx2File::instantiateFromPool(NULL), igTakeReference());
         igRef<igPsx2File> second(igPsx2File::instantiateFromPool(NULL), igTakeReference());
         if (D_00470C80) {
-            first._ptr->_prefix = D_00470CA0;
-            second._ptr->_prefix = D_00470CA0;
+            first->setPrefix(D_00470CA0);
+            second->setPrefix(D_00470CA0);
         }
         if (first->vfunc5C(D_0042F078, D_0042A040)) {
             func_00163F30(first);
@@ -23753,9 +23755,6 @@ extern "C" void func_00188EF0() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188EF0);
-#endif
 
 struct SemaParam {
     int count;
