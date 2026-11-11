@@ -7195,6 +7195,7 @@ int igVertexArray2Helper::vfuncDC() {
    normals (bit 1), colours (bit 2), the counts from slots 0x58 and 0x5C (bits 4..7 and 8..11),
    sets 8 and 7 (bits 23 and 22), set 9's kind (bits 20..21: 1 for an igFloatList, else 2) and
    the number of texture coordinate sets (bits 16..19). */
+#ifdef NON_MATCHING
 void igVertexArray2Helper::vfuncE0(unsigned int* format) {
     igVertexData* positions = (igVertexData*)func_001A8930(_vertexArray, 1, 0);
     igVertexData* normals = (igVertexData*)func_001A8930(_vertexArray, 3, 0);
@@ -7251,6 +7252,9 @@ void igVertexArray2Helper::vfuncE0(unsigned int* format) {
     *format &= ~0xF0000;
     *format |= (unsigned char)sets << 16;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__20igVertexArray2HelperFPUi);
+#endif
 
 /* The component count of a position or normal data set (alch285). */
 extern "C" int func_001ABF80(void* entry) {
