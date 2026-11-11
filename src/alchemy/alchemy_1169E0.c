@@ -12575,7 +12575,99 @@ extern "C" igResult func_00146E10(igIGBFile* file) {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+extern "C" int D_003F0290; /* the fill of func_00146EA0's persistent-field counts */
+extern "C" int D_003F0298; /* the fill of func_00146EA0's field counts */
+/* Builds the IGB file's meta-object buffer: a 24-byte record per meta object in the file
+   (aligned name length, major and minor version, persistent field count, parent index, first
+   field index), then each name followed by its persistent fields' (type, internal index, size). */
+extern "C" igResult func_00146EA0(igIGBFile* file) {
+    int k;
+    int* record;
+    int first;
+    char* names;
+    int i;
+    file->_metaObjectCount = file->_metaObjectListInFile->_count;
+    file->_metaObjectBufferSize = file->_metaObjectCount * 24;
+    igRef<igIntList> persistentCounts(igIntList::instantiateFromPool(file->_temporaryMemoryPool), igTakeOver);
+    persistentCounts->setCount(file->_metaObjectCount, 4);
+    int count = persistentCounts->_count;
+    int* data = (int*)persistentCounts->_data;
+    for (int j = 0; j < count; j++) {
+        data[j] = D_003F0290;
+    }
+    igRef<igIntList> fieldCounts(igIntList::instantiateFromPool(file->_temporaryMemoryPool), igTakeOver);
+    fieldCounts->setCount(file->_metaObjectCount, 4);
+    count = fieldCounts->_count;
+    data = (int*)fieldCounts->_data;
+    for (int j = 0; j < count; j++) {
+        data[j] = D_003F0298;
+    }
+    first = func_0015E070(igObject::_Meta);
+    for (i = 0; i < file->_metaObjectCount; i++) {
+        igMetaObject* meta = ((igMetaObject**)file->_metaObjectListInFile->_data)[i];
+        __internalObjectList* fields = meta->_metaFields;
+        int fieldCount = fields->_count;
+        for (int j = first; j < fieldCount; j++) {
+            igMetaField* field = (igMetaField*)fields->_data[j];
+            if (!field->_isRunTime) {
+                if (field->_persistent) {
+                    file->_metaObjectBufferSize += 6;
+                    ((int*)persistentCounts->_data)[i]++;
+                }
+                ((int*)fieldCounts->_data)[i]++;
+            }
+        }
+        file->_metaObjectBufferSize += strlen(meta->_name._string) + 1;
+        file->_metaObjectBufferSize = (file->_metaObjectBufferSize + 1) & ~1;
+    }
+    file->_metaObjectBuffer = (char*)file->_temporaryMemoryPool->alloc(file->_metaObjectBufferSize, 16);
+    record = (int*)file->_metaObjectBuffer;
+    for (i = 0; i < file->_metaObjectCount; i++) {
+        igMetaObject* meta = ((igMetaObject**)file->_metaObjectListInFile->_data)[i];
+        int length = strlen(meta->_name._string) + 1;
+        record[0] = (length + 1) & ~1;
+        record[1] = meta->_majorVersion;
+        record[2] = meta->_minorVersion;
+        record[3] = ((int*)persistentCounts->_data)[i];
+        record[4] = file->_metaObjectListInFile->find(meta->_parent);
+        record[5] = first + ((int*)fieldCounts->_data)[i];
+        record += 6;
+    }
+    names = file->_metaObjectBuffer + file->_metaObjectCount * 24;
+    if (!D_0046F5C8) {
+        igShortMetaField::registerClass();
+    }
+    igMetaField* shortField = D_0046F5C8;
+    for (k = 0; k < file->_metaObjectCount; k++) {
+        igMetaObject* meta = ((igMetaObject**)file->_metaObjectListInFile->_data)[k];
+        strcpy(names, meta->_name._string);
+        __internalObjectList* fields = meta->_metaFields;
+        names += ((int*)file->_metaObjectBuffer)[k * 6];
+        short* out = (short*)names;
+        int fieldCount = fields->_count;
+        for (int j = first; j < fieldCount; j++) {
+            igMetaField* field = (igMetaField*)fields->_data[j];
+            if (field->_persistent && !field->_isRunTime) {
+                out[0] = field->_typeIndex;
+                out[1] = field->_internalIndex;
+                out[2] = field->_size;
+                out += 3;
+            }
+        }
+        if (file->_endianSwap) {
+            shortField->vfuncC8(names, ((int*)persistentCounts->_data)[k] * 3);
+        }
+        names = (char*)out;
+    }
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(file->_metaObjectBuffer, file->_metaObjectCount * 6);
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146EA0);
+#endif
 
 /* Builds the IGB file's meta-field buffer from the registered internal objects: a header of
    (name length + 1, major version, minor version) per object, then the names. */
