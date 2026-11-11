@@ -288,6 +288,9 @@ public:
         _string = other._string;
         return *this;
     }
+    /* hand: alch330. The characters (an inline call: its result is held in a register when
+       passed to another inline, func_001664F0). */
+    char* getString() const { return _string; }
     char* _string;
 };
 
