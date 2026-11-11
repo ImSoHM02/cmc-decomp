@@ -8768,3 +8768,9 @@ D_004721B0 = 0x004721B0; // size:0x1C8
 D_00472380 = 0x00472380; // size:0x1C8
 jtbl_00429FE0 = 0x00429FE0; // size:0x24
 jtbl_004597E0 = 0x004597E0; // size:0x24
+// Lane split2: the 0xAF0-byte state copied whole between these two (memcpy in game_37E970 and
+// game_385700, memsets of 0xAF0), and the 0xC80-byte board s8[][8] (memsets in func_002F1650
+// and func_003AD2C0; D_00492000 came from a number in data_3FE1E4's tables).
+D_00490CE8 = 0x00490CE8; // size:0xAF0
+D_00492858 = 0x00492858; // size:0xAF0
+D_004917D8 = 0x004917D8; // size:0xC80
