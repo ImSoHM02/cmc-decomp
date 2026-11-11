@@ -11970,7 +11970,65 @@ void igPsx2VisualContext::vfunc1F4(int texture) {
     vfunc1F0(texture, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1F0__19igPsx2VisualContextFii);
+extern "C" void func_00260420(int bit);
+extern "C" void func_002603E0(Ps2VramBlock* block, int value);
+extern "C" void func_001C3E40(igPsx2VisualContext* context, igPsx2TexEntry* entry);
+extern "C" bool func_001C3C50(igPsx2VisualContext* context, void* texture, int unitID, void* clut, int handle);
+
+/* Binds texture slot texture to unit unitID (-1 unbinds the unit; returns true at once while
+   textures are disabled through igPsx2DisableExt): uploads the entry's GS block first when it is
+   missing, finds its CLUT handle (word 0x68, else 0x64), re-uploads a kind-2 entry's image when
+   flagged, and rebinds (func_001C3C50, func_0025F770) only when the texture, unit, CLUT or image
+   changed. */
+bool igPsx2VisualContext::vfunc1F0(int texture, int unitID) {
+    if (texture == -1) {
+        func_00260420(unitID);
+        return false;
+    }
+    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
+    bool result = true;
+    bool clutDirty = false;
+    igPsx2ClutSlot* slot = NULL;
+    int handle = -1;
+    bool enabled = true;
+    if (D_0046EA54) {
+        enabled = false;
+    }
+    if (!enabled) {
+        return true;
+    }
+    if (entry->_48[0] == NULL) {
+        func_001C3E40(this, entry);
+    }
+    if (entry->_68 >= 0 || entry->_64 >= 0) {
+        if (entry->_68 >= 0) {
+            slot = &((igPsx2ClutList*)_pClutList)->_data[entry->_68];
+            handle = entry->_68;
+        } else if (entry->_64 >= 0) {
+            slot = &((igPsx2ClutList*)_pClutList)->_data[entry->_64];
+            handle = entry->_64;
+        }
+        if (slot->_04->_clutDirty) {
+            clutDirty = true;
+        }
+    }
+    bool upload = false;
+    bool isTarget = entry != NULL && entry->_14 == 2;
+    if (isTarget && entry->_51) {
+        upload = true;
+    }
+    if (_currentTex != texture || entry->_1C != unitID || clutDirty || upload) {
+        if (upload) {
+            entry->_51 = false;
+            func_002603E0(entry->_48[0], (int)entry->_34->_pImage);
+        }
+        func_001C3C50(this, entry, unitID, slot, handle);
+        entry->_1C = unitID;
+        _currentTex = texture;
+        result = func_0025F770(entry->_48, unitID, !_texPageEnable) != 0;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3BE0);
 
