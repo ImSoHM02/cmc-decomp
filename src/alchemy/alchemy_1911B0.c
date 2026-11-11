@@ -4593,7 +4593,62 @@ extern "C" igStringRef func_0019ED80(const char* name) {
     return igStringRef(string);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0016AD80(igStringObj* string, const char* text, int position, int length);
+extern "C" char D_00434930[]; /* "light." */
+
+/* Makes a custom state collection of the count objects under the key of name ("light." keys
+   set flag 1), puts it in the first free slot of _customStates (or appends it), then adds one
+   custom state field per igVec4f or igMatrix44f meta field of objects[0], named
+   "<key>.<field key>". Returns the collection's index (alch373; 271 diff from the first
+   find(NULL) on: the target reads the list before it stores the null and the count before
+   it loads it, hard-functions row). */
+int igVisualContext::vfunc41C(igObject** objects, unsigned int count, const char* name) {
+    igStringRef key = func_0019ED80(name);
+    igRef<igCustomStateCollection> collection(igCustomStateCollection::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    collection->setName(key.getString());
+    const char* keyName = key._string;
+    if (strstr(keyName, D_00434930) == keyName) {
+        collection->_flags = 1;
+    }
+    for (unsigned int i = 0; i < count; i++) {
+        func_00161B00(collection, objects[i]);
+    }
+    int index = _customStates->find((igCustomStateCollection*)NULL);
+    if (index < 0) {
+        index = _customStates->_count;
+        func_00161B00(_customStates, collection);
+    } else {
+        _customStates->setObject(index, collection);
+    }
+    for (int f = 0; f < func_0015E070(objects[0]->getMeta()); f++) {
+        igMetaField* field = func_0015DB30(objects[0]->getMeta(), f);
+        if (igVec4fMetaField::_Meta == field->getMeta() || igMatrix44fMetaField::_Meta == field->getMeta()) {
+            igRef<igCustomStateField> state(igCustomStateField::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            state->_stateCollectionHandle = index;
+            state->_stateField = field;
+            igRef<igStringObj> stateName(igStringObj::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            func_0016ACE0(stateName, key._string);
+            char dot = '.';
+            func_0016AD80(stateName, &dot, stateName->_length, 1);
+            {
+                igStringRef fieldKey = func_0019ED80(field->_fieldName._string);
+                func_0016AD80(stateName, fieldKey._string, stateName->_length, strlen(fieldKey._string));
+            }
+            func_0015EC00(state, stateName->_buffer == NULL ? D_003F0408 : stateName->_buffer);
+            int slot = _customFields->find((igCustomStateField*)NULL);
+            if (slot < 0) {
+                func_00161B00(_customFields, state);
+            } else {
+                _customFields->setObject(slot, state);
+            }
+        }
+    }
+    return index;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc41C__15igVisualContextFPP8igObjectUiPCc);
+#endif
 
 #ifdef NON_MATCHING
 igCustomState* igVisualContext::vfunc420(int collectionIndex, unsigned int stateIndex) {
@@ -9405,7 +9460,81 @@ void igPsx2VisualContext::vfunc08(int arg) {
     igVisualContext::vfunc08(arg);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001C2AB0(igPsx2VisualContext* context);
+extern "C" void func_001B3800(igPsx2VisualContext* context);
+extern "C" void func_001C1050(igPsx2VisualContext* context);
+extern "C" void func_001B8FF0(igPsx2VisualContext* context);
+extern "C" bool D_0046EA10;
+extern "C" char D_00435470[];
+extern "C" char D_004340A0[]; /* "igScissorExt" */
+/* Resets the PS2 context: the base reset, the driver lists, one identity matrix on each of the
+   twelve stacks, the default video mode and the display-list table (alch373; 120 diff: s1/s2
+   swapped in all twelve inlined pushes, hard-functions row). */
+void igPsx2VisualContext::vfunc20(int arg) {
+    igVisualContext::vfunc20(arg);
+    _iContextOpen = false;
+    func_001B2120(this);
+    func_001C2AB0(this);
+    func_001B3800(this);
+    func_001C4EF0(this);
+    func_001C1050(this);
+    func_001B8FF0(this);
+    _pVertexArray = NULL;
+    _pIndexArray = NULL;
+    _vMask = -1;
+    _currentColor = -1;
+    _iCLUT_I8 = -1;
+    _iCLUT_IA16 = -1;
+    _iCLUT_IA8 = -1;
+    igMatrix44f identity;
+    func_001D9A20(&identity);
+    _projMat->push(&identity);
+    _mvMat->push(&identity);
+    _texMat->push(&identity);
+    _texgenMat->push(&identity);
+    _blendMat0->push(&identity);
+    _blendMat1->push(&identity);
+    _blendMat2->push(&identity);
+    _blendMat3->push(&identity);
+    _invTransBlendMat0->push(&identity);
+    _invTransBlendMat1->push(&identity);
+    _invTransBlendMat2->push(&identity);
+    _invTransBlendMat3->push(&identity);
+    _videoMode._01 = 1;
+    _videoMode._04 = 2;
+    _videoMode._08 = 1;
+    _videoMode._0C = 59.94f; /* NTSC field rate */
+    _videoMode._14 = 0;
+    if (_showFrameRate) {
+        _commandLineFrameRate = true;
+    }
+    int count = 10;
+    func_0023DA10(D_00470908->_registry, 4, D_00435450, &count, count, 0);
+    IG_REPORT_WARNING(D_0046EA10, D_00435470, count);
+    Ps2DListTable* table = (Ps2DListTable*)func_0014F440(sizeof(Ps2DListTable), func_001AEDF0(this));
+    if (table) {
+        int n = count;
+        if (n == 0) {
+            n = 1;
+        }
+        igMemoryPool* pool = func_0014F6B0(table);
+        table->_entries = (Ps2DListEntry**)pool->vfuncCC(n, sizeof(Ps2DListEntry*));
+        table->_free = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        table->_freeCapacity = n;
+        table->_count = n;
+        table->_freeCount = n;
+        for (int i = 0; i < n; i++) {
+            table->_free[i] = i;
+        }
+    }
+    _pDLists = table;
+    _currentDListHandle = -1;
+    _scissoringExt = (igPsx2ScissorExt*)vfunc60(D_004340A0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc20__19igPsx2VisualContextFi);
+#endif
 
 void igPsx2VisualContext::vfunc24() {
     if (_inverseTranspose) {
