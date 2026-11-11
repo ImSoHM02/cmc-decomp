@@ -17932,7 +17932,6 @@ extern "C" bool func_001661C0(igRegistry* registry, int section, const char* nam
     return entry != NULL;
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
 
 /* Reads a string value from the registry, storing (and optionally creating) the default when absent. */
@@ -17941,10 +17940,7 @@ extern "C" bool func_00166360(igRegistry* registry, int section, const char* nam
     igRegistryValue* entry = func_00167610(registry, section, name, 0);
     if (entry) {
         const char* text = entry->_value->_buffer;
-        if (!text) {
-            text = D_003F0408;
-        }
-        *value = text;
+        *value = text == NULL ? D_003F0408 : text;
     } else {
         *value = defaultValue;
         if (create) {
@@ -17953,9 +17949,6 @@ extern "C" bool func_00166360(igRegistry* registry, int section, const char* nam
     }
     return entry != NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166360);
-#endif
 
 extern "C" void func_0016B3C0(igStringObj* string, char separator, igStringRefList* list);
 extern "C" void func_0016B5C0(igStringObj* string);

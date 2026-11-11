@@ -12,8 +12,8 @@ arm first or no empty block). The two liveness sets are plain physical liveness 
 no C shape makes a join head that writes a register "live".
 
 Open targets, in order
-1. func_00166360 (`*value = text == NULL ? D_003F0408 : text;` was being scored when the lane
-   ended: check `build/nulldef2/b2.txt` with `tools/lane/try.sh`); func_00167F50 (name for the
+1. func_00166360 is done (same lever, `*value = text == NULL ? D_003F0408 : text;`). Next:
+   func_00167F50 (name for the
    strcmp chain), func_00165E70 (argument of func_0016B5B0), igMemoryPoolInfo vfunc5C,
    igMemoryPoolContextInfo vfunc60, then the rest of the survey table.
 2. For heads that are a `jal`/load in the target (18 of 30), the same empty-copy-arm block may
