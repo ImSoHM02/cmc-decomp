@@ -32,7 +32,6 @@ What worked
 Avoid
 - A guarded body whose constants differ (a missing `andi 0xFF`) draws an equiv_check WARN: leave it
   bare with the block kept in the row instead. No heredocs or multi-step commands; never `py -3 -`.
-
 Skip: as before (igCapabilityManager::vfunc58; func_00114110; igRef/igStringRef dtor copies
 incl. func_00116670/166F0/16770/16960; func_00103A30; igVec*MetaField vfuncDC; vtable
 ctors/dtors, instantiateVtable; func_001B0420; igVec `__as__`; func_001DB710/7E0;
