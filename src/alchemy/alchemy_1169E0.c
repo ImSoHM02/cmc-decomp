@@ -10788,7 +10788,33 @@ extern "C" igStringRef func_0013D210(igStringRefList* list, int index) {
     return ((igStringRef*)list->_data)[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D250);
+extern "C" int func_0013DF00(igStringObj* string);
+extern "C" int func_0013DF30(igStringObj* string);
+extern "C" int func_0013DF60(igStringObj* string);
+
+/* Fills the database's first properties from the three default strings, then lets each context
+   in list add its own. */
+extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list) {
+    igRef<igStringObj> string(func_0011A840(func_00160E30(database)), igTakeOver);
+    if (func_0013DF00(string)) {
+        const char* text = string->_buffer;
+        func_0013C8F0(database, 0, text == NULL ? D_003F0408 : text);
+    }
+    if (func_0013DF30(string)) {
+        const char* text = string->_buffer;
+        func_0013C8F0(database, 6, text == NULL ? D_003F0408 : text);
+    }
+    if (func_0013DF60(string)) {
+        const char* text = string->_buffer;
+        func_0013C8F0(database, 7, text == NULL ? D_003F0408 : text);
+    }
+    if (!list || !list->_count) {
+        return;
+    }
+    for (int i = 0; i < list->_count; i++) {
+        ((igContext**)list->_data)[i]->vfunc64(database);
+    }
+}
 
 void igContext::vfunc64(igDriverDatabase* database) {
 }
@@ -12556,11 +12582,8 @@ extern "C" igResult func_0014AD20(igIGBFile* file) {
         int alignment = 0x10;
         int j;
         for (j = 0; j < typeCount; j++) {
-            const char* typeName = ((igStringObj**)typeNames->_data)[j]->_buffer;
-            if (!typeName) {
-                typeName = D_003F0408;
-            }
-            if (strcmp(typeName, names) == 0) {
+            const char* text = ((igStringObj**)typeNames->_data)[j]->_buffer;
+            if (strcmp(text == NULL ? D_003F0408 : text, names) == 0) {
                 found = true;
                 break;
             }
@@ -15217,7 +15240,6 @@ igResult igMemoryPoolContextInfo::vfunc5C(igRegistry* registry, const char* sect
     return D_0042B278;
 }
 
-#ifdef NON_MATCHING
 extern "C" unsigned int func_00165FC0(igRegistry* registry, int section);
 extern "C" bool func_00166020(igRegistry* registry, int section, unsigned int index,
                               igRef<igStringObj>* key);
@@ -15246,10 +15268,12 @@ igResult igMemoryPoolContextInfo::vfunc60(igRegistry* registry, int section) {
         if (!func_00166020(registry, section, i, &key)) {
             break;
         }
-        if (func_001661C0(registry, section, key->getString(), &value, D_00427ED0, 0) && value &&
-            value->_length) {
+        const char* text = key->_buffer;
+        if (func_001661C0(registry, section, text == NULL ? D_003F0408 : text, &value, D_00427ED0, 0) &&
+            value && value->_length) {
             bool created;
-            info = func_00159850(this, key->getString());
+            text = key->_buffer;
+            info = func_00159850(this, text == NULL ? D_003F0408 : text);
             if (!info) {
                 info.instantiate(func_00160E30(this));
                 created = true;
@@ -15275,9 +15299,6 @@ igResult igMemoryPoolContextInfo::vfunc60(igRegistry* registry, int section) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__23igMemoryPoolContextInfoFP10igRegistryi);
-#endif
 
 void igMemoryPoolContextInfo::vfunc64() {
     int count = func_001596C0(this);
@@ -15293,7 +15314,6 @@ void igMemoryPoolContextInfo::vfunc64() {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" const char* D_003F0360; /* the registry's default section name */
 extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
 
@@ -15317,10 +15337,8 @@ igResult igMemoryPoolInfo::vfunc5C(igRegistry* registry, const char* section) {
         if (!func_001661C0(registry, defaults, _name._string ? _name._string : D_0042F108, &name, D_00427ED0, 0)) {
             return D_0042B278;
         }
-        section = name->_buffer;
-        if (!section) {
-            section = D_003F0408;
-        }
+        const char* text = name->_buffer;
+        section = text == NULL ? D_003F0408 : text;
     }
     if (section && *section) {
         index = func_00165E70(registry, section, 0);
@@ -15333,9 +15351,6 @@ igResult igMemoryPoolInfo::vfunc5C(igRegistry* registry, const char* section) {
     }
     return D_0042B278;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__16igMemoryPoolInfoFP10igRegistryPCc);
-#endif
 
 extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value,
                              int defaultValue, int create);
@@ -17999,7 +18014,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165840);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165CD0);
 
-#ifdef NON_MATCHING
 extern "C" int func_0016B5B0(const char* a, const char* b);
 extern "C" const char* D_0042AFC0[];
 
@@ -18015,8 +18029,8 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
     }
     count = registry->_additionalSectionNames->_count;
     for (i = 0; i < count; i++) {
-        const char* section = ((igStringObj**)registry->_additionalSectionNames->_data)[i]->getString();
-        if (!func_0016B5B0(name, section)) {
+        const char* text = ((igStringObj**)registry->_additionalSectionNames->_data)[i]->_buffer;
+        if (!func_0016B5B0(name, text == NULL ? D_003F0408 : text)) {
             return i + 10;
         }
     }
@@ -18028,9 +18042,6 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165E70);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165FC0);
 
@@ -18583,7 +18594,6 @@ extern "C" int func_00167ED0(int level, const char* format, va_list args) {
     return D_003F0400(level, buffer);
 }
 
-#ifdef NON_MATCHING
 extern "C" bool D_0046E794;
 extern "C" char D_0042B1B0[];
 extern "C" char D_0042B1C0[];
@@ -18599,10 +18609,8 @@ extern "C" void func_00167F50() {
         func_001668A0(registry, 2, D_0042B1B0, &D_0046E794, true, 0);
         igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
         if (func_001661C0(registry, 2, D_0042B1C0, &value, D_00427ED0, 0)) {
-            const char* name = value->_buffer;
-            if (!name) {
-                name = D_003F0408;
-            }
+            const char* text = value->_buffer;
+            const char* name = text == NULL ? D_003F0408 : text;
             if (strcmp(name, D_0042B1D8) == 0) {
                 D_003F03F8 = 6;
             } else if (strcmp(name, D_0042B1E0) == 0) {
@@ -18617,9 +18625,6 @@ extern "C" void func_00167F50() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167F50);
-#endif
 
 extern "C" void func_001680E0() {
     D_003F0400 = func_00167D90;

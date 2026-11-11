@@ -6152,3 +6152,8 @@ Lane on the null-default delay slot (from `3ca24513`).
   in D_00473C60, empties its object lists at 0x28 and 0x2C (each clear in its own block, as
   igEnvironmentMapShader2::vfunc24), traverses through `func_0022ED40` and puts the callbacks back.
 - func_00209BA0 (igAttrSet traversal, 144 instructions, 576 bytes) guarded, 29 diff (row): the structure is exact with pointer loops and the inline `stack->push(attr)`; only the s-register colouring of the loop locals differs.
+
+## nulldef3
+- Lever (`const char* text = obj->_buffer;` then `text == NULL ? D_003F0408 : text`) made exact: func_00167F50 (97 words), func_00165E70 (84, `jal` join head), igMemoryPoolInfo vfunc5C (190, `beqz` head), igMemoryPoolContextInfo vfunc60 (243, two sites; `text` assigned again for the second), func_0013D250 (105, bare before; target slot `nop`).
+- Same lever in two guarded drafts: func_0014AD20 107 -> 12 diffs (left: the list store), igPsx2ControllerManager init 12 -> 8 (left: igRef tag-byte stack slot, multitap registers).
+- Not reached: the 21 bare survey functions (no drafts).

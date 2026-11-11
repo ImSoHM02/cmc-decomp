@@ -1,26 +1,28 @@
-# Hand-off: null-default delay slot (chain nulldef, after nulldef2)
+# Hand-off: null-default delay slot (chain nulldef, after nulldef3)
 
-Read first: `docs/matching-notes.md` 3.0b52, "Null-default delay slot" (paragraph, nulldef2 part, and
-the survey table). Done rows: func_00166EC0, func_00166FA0 in `docs/hard-functions-done.md`.
+Read first: `docs/matching-notes.md` 3.0b52, "Null-default delay slot" (paragraph incl. the
+nulldef3 sentence, and the survey table); `docs/matching-log.md` "## nulldef3".
 
-Lever (nulldef2): write the default as `const char* text = obj->_buffer;` then
-`text == NULL ? D_003F0408 : text` (or `if (text == NULL) s = D_003F0408; else s = text;`).
-The default arm is laid out first and the copy arm is an empty block at fill time, so the
-filler's step 1 has no join head and moves the fall-through `lui at` into the `bnez` slot.
-Not the lever: `text ? text : D`, `if (!text) ... else ...`, getString(), the plain if-form (copy
-arm first or no empty block). The two liveness sets are plain physical liveness (0x4BB3E0):
-no C shape makes a join head that writes a register "live".
+Lever (ruling nulldef2): `const char* text = obj->_buffer;` then `text == NULL ? D_003F0408 : text`
+at the use (argument, assignment, or a second local). Where the string is read twice, assign
+`text = obj->_buffer;` again before the second use (vfunc60). Not the lever: `if (!text) text = D;`,
+`text ? text : D`, getString().
+
+Done (nulldef3, rows in `docs/hard-functions-done.md`): func_00167F50, func_00165E70,
+igMemoryPoolInfo vfunc5C, igMemoryPoolContextInfo vfunc60, func_0013D250 (all alchemy_1169E0).
+Join kinds covered: `lui` heads, `jal` heads (incl. `jal strcmp` in a loop), a `beqz` head with
+the extra `b join; lw`, and a site whose target slot is `nop`. Not tried: `lw`/`lb` heads,
+`b`/`jr` fall-throughs (func_00135790, func_00167980, func_00189B90).
 
 Open targets, in order
-1. func_00166360 is done (same lever, `*value = text == NULL ? D_003F0408 : text;`). Next:
-   func_00167F50 (name for the
-   strcmp chain), func_00165E70 (argument of func_0016B5B0), igMemoryPoolInfo vfunc5C,
-   igMemoryPoolContextInfo vfunc60, then the rest of the survey table.
-2. For heads that are a `jal`/load in the target (18 of 30), the same empty-copy-arm block may
-   still be the lever: try it first before anything else.
-3. igStringObj::getString() (include) is the alch321 if-form; a `== NULL ? :` getter would be a
-   header batch for the orchestrator (it would change matched callers), not a lane edit.
+1. The 21 bare survey functions in the table that are still INCLUDE_ASM (no drafts): write each
+   from the m2c draft with the lever in from the start; smallest first. Kinds to test first:
+   func_0013E300 (`lw` head), func_0016AF50 (`lb` head), func_00167980 (`jr` head, `b` ft).
+2. func_0014AD20 (guarded, 12 diffs): only the list store left (its row, part (1)).
+3. igPsx2ControllerManager init (alchemy_18D5C0, guarded, 8 diffs): igRef tag byte stack slot
+   (120 vs 124) and the multitap bit-test registers; slot diffs gone. Its row.
 
-Scripts (`build/nulldef2/`, gitignored): `variant.py` + `probe.sh V` (fillprobe on a variant of
-func_00166EC0; j and k are the working shapes), `vercmp.py` (compile the unit with other 3.0
-builds, never b119+), `xref.py` (find an absolute address in mwccps2.exe), `b1.txt`/`b2.txt`.
+Scripts (`build/nulldef3/`, gitignored): `mvrow.py UNIT FUNC LEVER` (move a row to done),
+`apply.py`/`guard.py` (blocks into src), `a1.txt`..`a4.txt`, `b1.txt`, `c1.txt` (try blocks).
+Score with `bash tools/lane/try.sh alchemy/alchemy_1169E0 build/nulldef3/X.txt`; a guarded
+region's block can be `//== NAME` then `#nm` for base-only scoring.

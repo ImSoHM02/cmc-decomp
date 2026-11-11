@@ -1257,10 +1257,8 @@ void igPsx2ControllerManager::init(igWindow* window) {
     padInit(0);
     igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
     if (func_001661C0(D_00470908->_registry, 3, "supportMultitap", &value, "", 0)) {
-        const char* string = value->_buffer;
-        if (!string) {
-            string = D_003F0408;
-        }
+        const char* text = value->_buffer;
+        const char* string = text == NULL ? D_003F0408 : text;
         if (strcmp(string, "ALL") == 0) {
             _multitap = ALL;
         } else if (strcmp(string, "NONE") == 0) {
