@@ -4413,7 +4413,53 @@ void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Draws the geometry: one strip directly, several through the strip lengths (alch285; 65 diffs, scheduling: hard-functions row). */
+void igGeometryAttr1_5::vfunc58(igVisualContext* context) {
+    igPsx2VisualContext* ctx = (igPsx2VisualContext*)context;
+    ctx->igPsx2VisualContext::vfuncE4(_vertexArray);
+    igIndexArray* indexArray = _indexArray;
+    IG_GFX_DRAW primType = _primType;
+    unsigned int numPrims = _numPrims;
+    igPrimLengthArray* strips = _stripLengths;
+    unsigned int offset = _offset;
+    if (indexArray) {
+        ctx->igPsx2VisualContext::vfuncE8(indexArray);
+    }
+    if (strips) {
+        int mode;
+        int trim = 2;
+        if (primType == 2) {
+            mode = 0;
+            trim = 1;
+        } else if (primType == 4) {
+            mode = 1;
+        } else if (primType == 5) {
+            mode = 2;
+        } else {
+            return;
+        }
+        switch (numPrims) {
+        case 0:
+            break;
+        case 1:
+            ctx->igPsx2VisualContext::vfunc110(primType, strips->vfunc64(0) - trim, offset);
+            break;
+        default:
+            ctx->igPsx2VisualContext::vfuncF4(strips);
+            ctx->igPsx2VisualContext::vfunc11C(mode, numPrims, offset, 0);
+            break;
+        }
+    } else {
+        ctx->igPsx2VisualContext::vfunc110(primType, numPrims, offset);
+    }
+    if (indexArray) {
+        ctx->igPsx2VisualContext::vfuncE8(NULL);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometryAttr1_5FP15igVisualContext);
+#endif
 
 bool igGeometryAttr1_5::vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
     _primType = primType;
@@ -4981,7 +5027,34 @@ const char* getFileName(const char* path) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__13igTextureAttrFiP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc90__13igTextureAttrFPCc);
+extern "C" int sscanf(const char* string, const char* format, ...);
+extern "C" const char D_00426300[]; /* "%s %d %d %d %d %d %d %d %d" */
+extern "C" const char D_004262E8[]; /* "NO_IMAGE" */
+
+/* Parses a texture description and compares it with this attribute and its image name (alch285). */
+int igTextureAttr::vfunc90(const char* desc) {
+    char name[0x2000];
+    int bColor;
+    int magFilter;
+    int minFilter;
+    int wrapS;
+    int wrapT;
+    int mipmapMode;
+    int source;
+    int paging;
+    if (sscanf(desc, D_00426300, name, &bColor, &magFilter, &minFilter, &wrapS, &wrapT, &mipmapMode, &source, &paging) != 9) {
+        return 0;
+    }
+    const char* imageName = D_004262E8;
+    if (getImage(0) && getImage(0)->_pNameString._string) {
+        imageName = getFileName(getImage(0)->_pNameString._string);
+    }
+    if (strcmp(name, imageName) == 0 && bColor == _bColor && magFilter == _magFilter && minFilter == _minFilter
+        && wrapS == _wrapS && wrapT == _wrapT && mipmapMode == _mipmapMode && source == _source && paging == _paging) {
+        return 1;
+    }
+    return 0;
+}
 
 void igTextureAttr::vfunc60(igVisualContext* context) {
 }
