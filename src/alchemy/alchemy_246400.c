@@ -8,7 +8,7 @@ extern Ps2VifCode D_003F8F30;
 extern Ps2GifTag D_003F8F40;
 extern short D_003F94FA;
 extern int D_0043B3A0;
-struct Ps2Sched { s64 _00; char _08[8]; int _10; char _14[8]; void* _1C; int _20; char _24[0xC]; int _30; Ps2Sched* _34; char _38[8];
+struct Ps2Sched { s64 _00; char _08[8]; int _10; char _14[8]; void* _1C; int _20; char _24[4]; unsigned int _28; char _2C[4]; int _30; Ps2Sched* _34; char _38[8];
     unsigned char _40b0 : 1; unsigned char _40b1 : 1; unsigned char _40b2 : 1; unsigned char _40b3 : 1; unsigned char _40b4 : 1; };
 extern Ps2Sched* D_0047A5A4;
 struct Ps2Slot { int (*_00)(s64); const char* _04; };
@@ -59,7 +59,7 @@ extern int D_0047A8C0;
 extern int D_003F94D8;
 extern int D_003F8E68;
 extern int D_0047A9D0;
-struct Ps2DrawCtx { char _000[0x120]; s64 _120; char _128[0x98]; };
+struct Ps2DrawCtx { s64 _000[0x24]; s64 _120; char _128[0x98]; };
 extern Ps2DrawCtx D_0047A9E0[];
 extern Ps2DrawCtx* D_0047C420;
 extern s64 D_0047C4D8;
@@ -528,11 +528,112 @@ extern "C" void func_0024D8B0()
     }
 }
 
+#ifdef NON_MATCHING
+struct Ps2GifTagT { u64 _0 : 60; u64 _7hi : 4; s64 _8; };
+union Ps2GifTagQ { __int128 _q; Ps2GifTagT _t; };
+struct Ps2DrawCtxR { char _000[0x1B0]; s64 _1B0; s64 _1B8; };
+extern Ps2GifTagQ D_003F9130;
+extern Ps2GifTag D_003F9100;
+extern Ps2VifCode D_003F9110;
+extern Ps2VifCode D_003F9118;
+extern Ps2VifCode D_003F9120;
+extern Ps2VifCode D_003F9128;
+extern Ps2VifCode D_0047C568;
+extern int D_0047C4E0;
+extern "C" int func_00241230(int i);
+
+extern "C" void func_0024D8E0()
+{
+    __int128* p = (__int128*)D_0047A5A4->_30;
+    Ps2GifTagQ tag = D_003F9130;
+    __int128* q;
+    Ps2DrawCtxR* ctx;
+    D_003F9120._0 = func_00241230(D_0047C4E0);
+    tag._t._7hi = 2;
+    D_003F9100._0 = 5;
+    *(Ps2GifTag*)p = D_003F9100;
+    D_003F9118._0 = 2;
+    D_003F9110._2 = 3;
+    ((Ps2VifCode*)p)[4] = D_003F9128;
+    ((Ps2VifCode*)p)[5] = D_0047C568;
+    ((Ps2VifCode*)p)[6] = D_003F9118;
+    ((Ps2VifCode*)p)[7] = D_003F9110;
+    p += 2;
+    *(Ps2GifTagT*)p = tag._t;
+    ctx = (Ps2DrawCtxR*)D_0047C420;
+    q = p + 1;
+    ((s64*)q)[0] = ctx->_1B8;
+    ((s64*)q)[1] = 0x62;
+    q++;
+    ((s64*)q)[0] = ctx->_1B0;
+    ((s64*)q)[1] = 0x61;
+    ((Ps2GifTagT*)p)->_8 = -0x12LL;
+    q++;
+    D_003F9118._0 = 3;
+    ((Ps2VifCode*)q)[0] = D_003F9118;
+    ((Ps2VifCode*)q)[1] = D_003F9120;
+    ((Ps2VifCode*)q)[2] = D_0047C568;
+    ((Ps2VifCode*)q)[3] = D_003F9128;
+    q++;
+    D_0047A5A4->_30 = (int)q;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D8E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DA70);
 
+#ifdef NON_MATCHING
+struct Ps2GifTagR { u64 _0 : 60; u64 _nreg : 4; s64 _regs; };
+extern Ps2GifTagR D_003F9190;
+extern Ps2GifTag D_003F9180;
+extern Ps2Sched* D_0047A5A8;
+extern unsigned char D_0047C4F0[];
+extern "C" void func_00244560();
+extern "C" void func_00244ED0(int a);
+
+extern "C" void func_0024DB90(int count, int* regs, int flush)
+{
+    while (count > 0) {
+        int n = count < 16 ? count : 16;
+        s64 mask = 0;
+        char* p = (char*)D_0047A5A8->_30;
+        Ps2GifTagR tag = D_003F9190;
+        Ps2GifTagR* tp = (Ps2GifTagR*)(p + 0x10);
+        int i;
+        Ps2DrawCtx* ctx;
+        D_003F9180._0 = n + 1;
+        tag._nreg = n;
+        *(Ps2GifTag*)p = D_003F9180;
+        *tp = tag;
+        ctx = D_0047C420;
+        p += 0x20;
+        for (i = 0; i < n; i++) {
+            int r = regs[i];
+            mask |= 0xELL << (i * 4);
+            ((s64*)p)[0] = ctx->_000[r];
+            ((s64*)p)[1] = D_0047C4F0[r];
+            p += 0x10;
+        }
+        mask |= -1LL << (n * 4);
+        tp->_regs = mask;
+        D_0047A5A8->_30 = (int)p;
+        if (flush) {
+            if (!((unsigned int)D_0047A5A8->_30 < D_0047A5A8->_28)) {
+                if (D_0047A4D0) {
+                    func_00244560();
+                } else {
+                    func_00244ED0(2);
+                }
+            }
+        }
+        count -= n;
+        regs += n;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DB90);
+#endif
 
 extern char D_0043B3E0[];
 
