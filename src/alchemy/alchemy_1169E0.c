@@ -22433,7 +22433,56 @@ void igArenaMemoryPool::vfuncEC(unsigned int count, void** blocks) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF0__17igArenaMemoryPoolFUi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc168__17igArenaMemoryPoolFv);
+extern "C" bool D_0046E974;
+extern "C" bool D_0046E978;
+extern "C" char D_0042D430[];
+extern "C" int D_00470B48;
+/* Resets the pool: a fresh count word, a cleared 0x814-byte arena state, the statistics and
+   options at their defaults, and the arena's range table (0x200 entries) on first use. */
+void igArenaMemoryPool::vfunc168() {
+    _refCount = 0;
+    _countBits._count = 1;
+    _countBytes._poolIndex = 0;
+    _arenaState = (igArenaState*)D_00470B60->vfunc10(0x814);
+    if (!_arenaState) {
+        IG_REPORT_ERROR(D_0046E974, D_0042D430);
+    }
+    memset(_arenaState, 0, 0x814);
+    _rawMemory = NULL;
+    _isAlchemyMemory = false;
+    _allocedBytes = 0;
+    _allocedBytesWithOverhead = 0;
+    _systemAllocated = 0;
+    _elementSize = 0;
+    _nAllocs = 0;
+    _nFrees = 0;
+    _netAllocsHigh = 0;
+    _maxSize = (unsigned long)-1;
+    _size = 0;
+    _preSize = 0;
+    _alignment = 1;
+    _eventTracker = NULL;
+    _isActive = false;
+    D_00470B48++;
+    _allocationLock = NULL;
+    _poolIndex = 0;
+    _heapIntegrityCheckLevel = kNoChecking;
+    _messageLevel = kErrorMessages;
+    _poolOptionFlags = D_003F0428 & ~8;
+    _poolPreSized = 0;
+    _smallestChunkSize = 0x10;
+    if (!_arenaState->_ranges7E4) {
+        _arenaState->_ranges7E4 = (igArenaChunk**)D_00470B60->vfunc14(0x200, 4);
+        if (!_arenaState->_ranges7E4) {
+            IG_REPORT_ERROR(D_0046E978, D_0042D430);
+        }
+        _arenaState->_capacity7E8 = 0x200;
+        _arenaState->_count7EC = 0;
+        _arenaState->_value7F0 = 0;
+        _arenaState->_start80C = (void*)-1;
+        _arenaState->_end810 = NULL;
+    }
+}
 
 extern "C" bool D_0046E97C;
 extern "C" bool D_0046E980;
@@ -23265,7 +23314,28 @@ void igMallocMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     func_00181570(this);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc168__18igMallocMemoryPoolFv);
+/* Resets the pool: a fresh count word and the statistics and options at their defaults. */
+void igMallocMemoryPool::vfunc168() {
+    _refCount = 0;
+    _countBits._count = 1;
+    _countBytes._poolIndex = 0;
+    _allocedBytes = 0;
+    _allocedBytesWithOverhead = 0;
+    _allocedBytesHigh = 0;
+    _allocedBytesHighWithOverhead = 0;
+    _elementSize = 0;
+    _nAllocs = 0;
+    _nFrees = 0;
+    _netAllocsHigh = 0;
+    _maxSize = (unsigned long)-1;
+    _size = 0;
+    _alignment = 1;
+    _eventTracker = NULL;
+    _isActive = false;
+    D_0046E9C4++;
+    _allocationLock = NULL;
+    _messageLevel = kErrorMessages;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF4__18igMallocMemoryPoolFPv);
 
