@@ -447,7 +447,52 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C65B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6720);
 
+extern "C" {
+extern void *D_00486520;
+void func_00324890(void *a, s32 slot);
+void func_00324DA0(void *a, s32 slot, s32 c);
+void func_00324E50(void *a, s32 slot, s32 c);
+void func_00324F70(void *a, s32 slot, f32 c);
+}
+#ifdef NON_MATCHING
+/* Script opcode: on every stage entry slot with the id func_002AF9B0(op[1]), the D_00486520 call
+ * op[0] picks (func_002DC920's set, by stage slot): 1 and 2 with op[2], 3 with op[2] as a float. */
+extern "C" s32 func_002C6A70(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 id = func_002AF9B0(op[1]);
+    s32 i;
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        switch (op[0]) {
+        case 1:
+            func_00324DA0(D_00486520, i, op[2]);
+            break;
+        case 0:
+            func_00324890(D_00486520, i);
+            break;
+        case 2:
+            func_00324E50(D_00486520, i, op[2]);
+            break;
+        case 3:
+            func_00324F70(D_00486520, i, (u32)op[2]);
+            break;
+        }
+    }
+    switch (op[0]) {
+    case 0:
+        D_0048FD40.pos += 2;
+        break;
+    case 1:
+    case 2:
+    case 3:
+        D_0048FD40.pos += 3;
+        break;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6A70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6C30);
 
