@@ -14339,7 +14339,74 @@ int igMediaFile::vfunc78() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__11igMediaFileFPCce);
+/* Reads from the text buffer at _bufPos like vscanf (igPsx2File::vfunc70's twin): each conversion
+   of the format is run through sscanf on its own with a %n appended (D_0042A088). Returns the
+   number of fields assigned, or -1 for a binary file. */
+int igMediaFile::vfunc70(const char* format, ...) {
+    if (_isBinary) {
+        return -1;
+    }
+    va_list args;
+    va_start(args, format);
+    if (!format) {
+        return 0;
+    }
+    int length = strlen(format);
+    int pos = 0;
+    int count = 0;
+    while (pos < length) {
+        char spec[520];
+        int state = 0;
+        int n = 0;
+        while (!state) {
+            if (pos == length) {
+                state = 1;
+            } else {
+                char c = format[pos];
+                if (c != '%') {
+                    spec[n++] = c;
+                    pos++;
+                } else if (c == '%' && format[pos + 1] == '%') {
+                    spec[n] = c;
+                    spec[n + 1] = format[pos + 1];
+                    n += 2;
+                    pos += 2;
+                } else if (c == '%') {
+                    spec[n++] = c;
+                    pos++;
+                    while (!isspace(format[pos]) && format[pos] != 'u' && format[pos] != 'x' &&
+                           format[pos] != 'i' && format[pos] != 's' && format[pos] != 'S' &&
+                           (unsigned int)(format[pos] - 'c') > 4 && format[pos] != 'C' &&
+                           format[pos] != ']' && (unsigned int)(format[pos] - 'n') > 2 &&
+                           pos != length) {
+                        spec[n++] = format[pos++];
+                    }
+                    if (!isspace(format[pos])) {
+                        spec[n++] = format[pos++];
+                    }
+                    state = 2;
+                }
+            }
+        }
+        spec[n] = 0;
+        strcat(spec, D_0042A088);
+        if (state == 1) {
+            int read = 0;
+            sscanf((char*)_fBuf + _bufPos, spec, &read);
+            _bufPos += read;
+        } else {
+            void* field = va_arg(args, void*);
+            int read = 0;
+            int result = sscanf((char*)_fBuf + _bufPos, spec, field, &read);
+            if (result == -1) {
+                break;
+            }
+            count += result;
+            _bufPos += read;
+        }
+    }
+    return count;
+}
 
 int igMediaFile::vfunc74(const char* format, ...) {
     char buffer[0x4000];
