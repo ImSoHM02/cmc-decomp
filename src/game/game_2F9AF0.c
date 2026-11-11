@@ -3,6 +3,7 @@
 #include "game/battle.h"
 #include "string.h"
 #include "game/options.h"
+#include "alchemy/igVisualContext.h"
 
 /* Event-script opcode handlers for the battle screen's message panels and sounds
  * (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
@@ -12,22 +13,11 @@ typedef struct UnkColor {
     u8 r, g, b, a;
 } UnkColor;
 
-/* The object at D_00486518->unk94: three slots of its function table (view). */
-typedef struct UnkRenderTarget UnkRenderTarget;
-typedef struct UnkRenderTargetFuncs {
-    /* 0x000 */ char pad000[0x2A8];
-    /* 0x2A8 */ void (*f2A8)(UnkRenderTarget *self);
-    /* 0x2AC */ void (*f2AC)(UnkRenderTarget *self);
-    /* 0x2B0 */ void (*f2B0)(UnkRenderTarget *self);
-} UnkRenderTargetFuncs;
-struct UnkRenderTarget {
-    /* 0x0 */ UnkRenderTargetFuncs *vtbl;
-};
 
 /* The game's main object at D_00486518 (view). */
 typedef struct UnkGame {
     /* 0x00000 */ char pad00000[0x94];
-    /* 0x00094 */ UnkRenderTarget *unk94;
+    /* 0x00094 */ igVisualContext *unk94;
     /* 0x00098 */ char pad00098[0x183DC];
     /* 0x18474 */ s32 unk18474;
 } UnkGame;
@@ -904,17 +894,15 @@ s32 func_002FBF30(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002FBFB0(void) {
     u16 step = D_0048FD40.step;
     s32 i;
 
     switch (step) {
     case 0:
-        if (func_002A97E0() != 0) {
-            return 0x80;
+        if (func_002A97E0() == 0) {
+            D_0048FD40.step++;
         }
-        D_0048FD40.step++;
         break;
     case 5:
         D_0048FD40.step = 5;
@@ -922,9 +910,9 @@ s32 func_002FBFB0(void) {
         D_0048FD40.step = step;
         func_002A9900();
         for (i = 0; i < 16; i++) {
-            D_00486518->unk94->vtbl->f2A8(D_00486518->unk94);
-            D_00486518->unk94->vtbl->f2B0(D_00486518->unk94);
-            D_00486518->unk94->vtbl->f2AC(D_00486518->unk94);
+            D_00486518->unk94->vfunc2A8();
+            D_00486518->unk94->vfunc2B0();
+            D_00486518->unk94->vfunc2AC();
         }
         return 0x81;
     default:
@@ -933,6 +921,3 @@ s32 func_002FBFB0(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FBFB0);
-#endif

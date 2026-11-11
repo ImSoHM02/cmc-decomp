@@ -5872,3 +5872,8 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - igGroup::vfunc40 guarded (37 diffs, row). func_002143F0 (igGroup child removal, returns
   igRef<igNode>): 87 diffs with ternary or if/else count; the target re-reads _childList for the
   element where both drafts reuse the count's load. Not committed.
+
+## refit3
+- func_002FBFB0 (game_2F9AF0, 248 bytes) exact: the `$t9` against `$v0` difference at the three slot calls was the view struct; typed as the Alchemy `igVisualContext` the calls are real virtuals and load through `$t9`. Case 0 as `if (... == 0) step++; break;` gives the target's `bnez` to the shared return.
+- func_002CD190 (game_2CB350, 544 bytes) exact: the board reference cleared through a pointer to it with `_ptr` cached in a local (the release of `operator=` written out); the bare block with a `UnkBoard *board` local is gone.
+- func_002BA3A0, func_002C2710: only the loop-end `nop` (difference 4) left (`last = op[1]` before the loop, `i == 0 ? 1 : 0`). func_003AE2E0: colouring only (dump build/refit3/d1). func_002C2990, func_00373130, func_00326A50: no closer.
