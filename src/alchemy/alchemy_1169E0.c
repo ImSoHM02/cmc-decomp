@@ -11020,7 +11020,22 @@ extern "C" igErrorHandler* func_0013FBE0() {
 extern "C" void func_0013FC40() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FC50);
+/* Creates the tracker's lock semaphore (enable) or takes it down. */
+extern "C" void func_0013FC50(igEventTracker* tracker, int enable) {
+    if (enable) {
+        if (!tracker->_lock) {
+            igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(tracker)), igTakeOver);
+            lock->vfunc54();
+            tracker->_lock = lock;
+        }
+    } else if (tracker->_lock) {
+        igRef<igSemaphore> lock = tracker->_lock;
+        tracker->_lock = NULL;
+        if (lock) {
+            lock->vfunc58();
+        }
+    }
+}
 
 extern "C" void func_0013FDF0(igEventTracker* tracker, int capacity) {
     tracker->_capacity = capacity;
@@ -12186,7 +12201,24 @@ extern "C" void func_0014B490(igIGBFile* file) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B4C0);
+/* Drops the file's load-time tables and buffers (the meta-field list is released twice). */
+extern "C" void func_0014B4C0(igIGBFile* file) {
+    if (file->_metaFieldListInFile._ptr) {
+        igRef<igMetaFieldList>::release(file->_metaFieldListInFile._ptr);
+    }
+    file->_metaFieldListInFile = NULL;
+    file->_metaObjectListInFile = NULL;
+    file->_metaFieldPerObjectIndices = NULL;
+    file->_metaObjectBuffer = NULL;
+    file->_dirBuf = NULL;
+    file->_mfBuf = NULL;
+    file->_objBuf = NULL;
+    file->_entryPool = NULL;
+    file->_indexBuffer = NULL;
+    file->_uniqueEntryList = NULL;
+    file->_temporaryMemoryPool->vfuncF4(file->_chunk);
+    file->_chunk = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc0C__9igIGBFileFv);
 
