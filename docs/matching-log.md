@@ -6441,3 +6441,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 - `func_00170FC0` (0x170FC0, arena range check, 784 bytes): 160 diff after two tries (returns, then an else-if chain; s-register order and the block layout both off); left as INCLUDE_ASM, drafts `build/alch377/fc0.txt`, `fc0b.txt`.
 - `func_00160060`: the select helper returning `int` (with `short limit`) scores 106 diff, worse than the guarded `short` helper (35); source unchanged.
 - igArenaMemoryPool `vfunc1A0`: not tried, its mangled name is `Fv` while the body reads a1/a2 (slot signature proposed).
+- igObjectDirEntry `vfunc60`, third try (`build/alch377/d60b.txt`): the loop without an `entry` local (each use through `entries->_data[i]`) still scores 77 diff; the compiler merges the reads the same way. Next: the element read through an igTObjectList accessor, or a compiler dump of the CSE.
