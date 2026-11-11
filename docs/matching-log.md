@@ -5695,3 +5695,11 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
 - `func_001CC450`: 5th argument an igVertexArray (slot 0x6C, the vertex setter with `const igVec3f*`), 6th a vertex array of unknown class with a counted reference at 0x18 (`UnkMorphVertexArray`, local in alchemy_1C9820) that holds the 5th argument while the loop writes through its slot 0x88; with no 6th argument the loop writes through the 5th's slot 0x6C. Count and first index are unsigned (`sltu`).
 - igVertexArray2Helper::vfuncB0: two more tries (row updated), still open.
 - Scripts in `build/alch295/`: blocks `t1.txt`..`t5b.txt`, `mkvar.py`/`mkvar2.py` (register-order variants of `t2.txt`), `docs295.py`.
+
+## alch297
+
+- Exact, unguarded (bare INCLUDE_ASM replaced), alchemy_1C9820: 27 morph loops, `func_001C9C90`, `func_001C9FA0`, `func_001CA240`, `func_001CA510`, `func_001CA7F0`, `func_001CABB0`, `func_001CAEE0`, `func_001CB1E0`, `func_001CB500`, `func_001CB790`, `func_001CBAA0`, `func_001CBDD0`, `func_001CC100`, and `func_001CC6B0` .. `func_001CED40` (14), all from func_001CC450's shape: `unsigned` count and first, `(UnkMorphVertex*)(base + i * stride)`, the getters and weighted adds, then the slots. Locals are declared position, then size/pair, then colour (the stack order).
+- The sink is an igPointSpriteExt (`_vertexArray` at 0x18, setter slot 0x88, colour slot 0x90, `func_001A6F80`/`func_001A6FA0`), so `func_001CC450` now takes `igPointSpriteExt*` and alch295's local `UnkMorphVertexArray` is gone.
+- For a ruling: the pair-size loops copy the pair before the call (`igVec2f size = pair; func_001A6FA0(sink, i, &size);` and `igVec2f copy = pair; target->vfuncD4(i, &copy);`). The original probably passed `igVec2f` by value (func_001A6FA0's own body copies once more before slot 0xD4); a by-value parameter on `func_001A6FA0` alone put the two copies in swapped stack slots (6 diffs), and slot 0xD4's declaration can't change without a mangled-name change.
+- Open: `func_001C9820` and `func_001C9A30` (row).
+- Scripts in `build/alch297/`: `gen6.py`, `gen7.py`, `gen8.py` (generators of the loop blocks `c6.txt`..`c8.txt`), `scan.py UNIT NAMES` (one line of calls and stack slots per loop), `fixcc450.py`, `docs297.py`.

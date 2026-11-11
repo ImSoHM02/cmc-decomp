@@ -793,30 +793,23 @@ extern "C" void func_001CC640(igVec3f* out, const igVec3f* a, const igVec3f* b, 
                               float t, float u);
 extern "C" float* func_001CC6A0(UnkMorphVertex* vertex);
 
-/* The 6th argument of func_001CC450 (alch295): a vertex array (class unknown) whose word 0x18
-   is a counted reference, held to the 5th argument while it is written through slot 0x88. */
-class UnkMorphVertexArray : public igVertexArray {
-public:
-    igRef<igVertexArray> _18; /* 0x18 */
-};
-
 /* Writes count vertices from first on: each is a + b * t + c * t * t of the record's 0x00, 0x0C
    and 0x18 vectors, through slot 0x88 of sink (holding a reference to target meanwhile), or
    slot 0x6C of target with no sink. */
 extern "C" void func_001CC450(unsigned int count, unsigned int first, char* base, int stride,
-                              igVertexArray* target, UnkMorphVertexArray* sink, float t) {
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
     float t2 = t * t;
     igVec3f value;
     unsigned int i;
     if (sink) {
-        sink->_18 = target;
+        sink->_vertexArray = target;
         for (i = first; i < first + count; i++) {
             UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
             func_001CC640(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex),
                           (igVec3f*)func_001CC6A0(vertex), t, t2);
             sink->vfunc88(i, &value);
         }
-        sink->_18 = NULL;
+        sink->_vertexArray = NULL;
     } else {
         for (i = first; i < first + count; i++) {
             UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
