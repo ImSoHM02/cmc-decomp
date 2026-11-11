@@ -18143,14 +18143,14 @@ extern "C" bool func_00166C50(const char* text, int* value, igMetaEnum* metaEnum
     return false;
 }
 
-#ifdef NON_MATCHING
 /* Reads an enum value (one name) from the registry, storing (and optionally creating) the
    default when absent. */
 extern "C" bool func_00166EC0(igRegistry* registry, int section, const char* name, igMetaEnum* metaEnum,
                              int* value, int defaultValue, int create) {
     igRegistryValue* entry = func_00167610(registry, section, name, 0);
     if (entry) {
-        func_00166C50(entry->_value->getString(), value, metaEnum, D_004299E8);
+        const char* text = entry->_value->_buffer;
+        func_00166C50(text == NULL ? D_003F0408 : text, value, metaEnum, D_004299E8);
     } else {
         *value = defaultValue;
         if (create) {
@@ -18159,18 +18159,15 @@ extern "C" bool func_00166EC0(igRegistry* registry, int section, const char* nam
     }
     return entry != NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166EC0);
-#endif
 
-#ifdef NON_MATCHING
 /* Reads an enum value (or-ed names) from the registry, storing (and optionally creating) the
    default when absent. */
 extern "C" bool func_00166FA0(igRegistry* registry, int section, const char* name, igMetaEnum* metaEnum,
                              unsigned int* value, int defaultValue, int create) {
     igRegistryValue* entry = func_00167610(registry, section, name, 0);
     if (entry) {
-        func_00166960(entry->_value->getString(), value, metaEnum, D_004299E8);
+        const char* text = entry->_value->_buffer;
+        func_00166960(text == NULL ? D_003F0408 : text, value, metaEnum, D_004299E8);
     } else {
         *value = defaultValue;
         if (create) {
@@ -18179,9 +18176,6 @@ extern "C" bool func_00166FA0(igRegistry* registry, int section, const char* nam
     }
     return entry != NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166FA0);
-#endif
 
 extern "C" igObject* func_00167080(igRegistry* registry, int index) {
     return ((igObject**)registry->_valueTable->_data)[index];
