@@ -17642,7 +17642,40 @@ extern "C" int func_00162150(igObjectList* list, igMetaField* field, int value) 
     return low;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162210);
+/* Sorts the list in place by an unsigned int field of its objects, smallest first (a bubble
+   sort: passes over the list until one swaps nothing). */
+extern "C" void func_00162210(igObjectList* list, igMetaField* field) {
+    int i;
+    int count;
+    igObject* other;
+    igObject* object;
+    int swapped;
+    unsigned int previous;
+    unsigned int key;
+    if (!field) {
+        return;
+    }
+    swapped = 1;
+    count = list->_count;
+    if (count <= 1) {
+        return;
+    }
+    while (swapped > 0) {
+        swapped = 0;
+        previous = *(unsigned int*)((char*)((igObject**)list->_data)[0] + field->_offset);
+        for (i = 1; i < count; i++) {
+            object = ((igObject**)list->_data)[i];
+            key = *(unsigned int*)((char*)object + field->_offset);
+            if (key < previous) {
+                other = ((igObject**)list->_data)[i - 1];
+                list->setObject(i, other);
+                list->setObject(i - 1, object);
+                swapped = 1;
+            }
+            previous = key;
+        }
+    }
+}
 
 void igObjectRefArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
@@ -19016,7 +19049,25 @@ extern "C" void func_001681C0(igResource* resource, igDirectory* directory) {
     func_00161B00(resource->_directoryList, directory);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001681D0);
+/* Registers the alignment of a class name for the IGB loader: the name list and the value list
+   are made on first use, then the name and the value are appended to them. */
+extern "C" void func_001681D0(igResource* resource, const char* name, int alignment) {
+    if (!resource->_alignmentStrings) {
+        resource->_alignmentStrings = igRef<igStringObjList>(igStringObjList::instantiateFromPool(func_00160E30(resource)), igTakeOver);
+        resource->_alignmentValues = igRef<igIntList>(igIntList::instantiateFromPool(func_00160E30(resource)), igTakeOver);
+    }
+    igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(resource)), igTakeOver);
+    func_0016ACE0(string, name);
+    func_00161B00(resource->_alignmentStrings, string);
+    igIntList* list = resource->_alignmentValues;
+    int index = list->getCount();
+    if (index < list->getCapacity()) {
+        list->_count++;
+    } else {
+        func_0013A480(list, index + 1, sizeof(int));
+    }
+    ((int*)list->_data)[index] = alignment;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168400);
 
@@ -19073,11 +19124,96 @@ extern "C" void* func_001691E0() {
     return D_00470908->_unknown40;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001691F0);
+/* The index-th info of class `typeName` (counting instances of subclasses) in a resource's
+   directory, NULL when the directory or the class is unknown or there are not that many. */
+extern "C" igInfo* func_001691F0(igResource* resource, const char* name, const char* typeName, int index) {
+    igRef<igDirectory> directory = func_00168110(resource, name);
+    igRef<igMetaObject> meta = func_0015E060(typeName);
+    if (!directory || !meta) {
+        return NULL;
+    }
+    int found = 0;
+    for (unsigned int i = 0; i < func_0013C590(directory); i++) {
+        if (func_00160B00(func_0013B940(directory, i), meta)) {
+            if (found++ == index) {
+                return func_0013B940(directory, i);
+            }
+        }
+    }
+    return NULL;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169420);
+inline bool igMetaObject::isNotSubclassOf(igMetaObject* base) { return !func_0015DE80(this, base); } /* hand: alch347 */
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169540);
+/* The object an info of the directory holds in an object-reference field: NULL when the info is
+   not in the directory's info list or the field is not one of its class's. */
+extern "C" igObject* func_00169420(igResource* resource, igDirectory* directory, igInfo* info, igMetaField* field) {
+    if (!directory) {
+        return NULL;
+    }
+    if (!info) {
+        return NULL;
+    }
+    if (!field) {
+        return NULL;
+    }
+    igInfoList* list = directory->_infoList;
+    if (list->find(info) == -1) {
+        return NULL;
+    }
+    if (info->getMeta()->isNotSubclassOf(field->_parentMetaObject)) {
+        return NULL;
+    }
+    if (func_00160B00(field, igObjectRefMetaField::_Meta)) {
+        return *(igObject**)((char*)info + field->_offset);
+    }
+    return NULL;
+}
+
+extern "C" void func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igObjectRef newObject);
+/* Replaces every object of class `fromName` in the directory by a new instance of class `toName`
+   holding a copy of each field the two classes share by name and type (the fields igObject adds
+   are skipped); the new object takes the old one's place, and an info is added to the info list. */
+extern "C" void func_00169540(igDirectory* directory, const char* fromName, const char* toName) {
+    if (!directory) {
+        return;
+    }
+    igMetaObject* from = func_0015E060(fromName);
+    igMetaObject* to = func_0015E060(toName);
+    if (!from) {
+        return;
+    }
+    int count = directory->_count;
+    for (int i = 0; i < count; i++) {
+        igDirEntry* found = func_0013B450(directory, i);
+        igObjectDirEntry* entry;
+        if (found && func_00160B00(found, igObjectDirEntry::_Meta)) {
+            entry = (igObjectDirEntry*)found;
+        } else {
+            entry = NULL;
+        }
+        if (entry && func_00160B00((igObject*)entry->_ref, from)) {
+            if (!to) {
+                return;
+            }
+            igObjectRef object = (igObject*)entry->_ref;
+            igObjectRef created = func_0015D610(to);
+            igObjectRef::release(created);
+            int fieldCount = func_0015E070(from);
+            for (int j = func_0015E070(igObject::_Meta); j < fieldCount; j++) {
+                igMetaField* field = func_0015DB30(from, j);
+                igMetaField* toField = func_0015DB50(to, field->_fieldName._string);
+                if (toField && !toField->isNotOfType(field->getMeta())) {
+                    func_0015CA30(field, (igObject*)((char*)created._ptr + toField->_offset - field->_offset), object);
+                }
+            }
+            func_0013B4D0(directory, object, created);
+            if (func_00160B00(created, igInfo::_Meta)) {
+                func_0013B8E0(directory, (igInfo*)(igObject*)created);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169890);
 
@@ -19465,7 +19601,28 @@ extern "C" bool func_0016B2D0(igStringObj* string, unsigned int position, int le
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B3C0);
+/* Splits the string at each separator into the list: the old entries are emptied and the count
+   reset, then each piece of a copy cut at the separators is appended. */
+extern "C" void func_0016B3C0(igStringObj* string, char separator, igStringRefList* list) {
+    int count = list->_count;
+    for (int i = 0; i < count; i++) {
+        ((igStringRef*)list->_data)[i] = (const char*)NULL;
+    }
+    list->_count = 0;
+    if (string->_buffer) {
+        char* copy = func_00160DD0(string, string->_buffer);
+        for (unsigned int j = 0; j < string->_length; j++) {
+            if (copy[j] == separator) {
+                copy[j] = 0;
+            }
+        }
+        for (char* p = copy; p < copy + string->_length; p += strlen(p) + 1) {
+            igStringRef piece(p);
+            func_0013ADA0(list, &piece);
+        }
+        func_0014F610(copy);
+    }
+}
 
 extern "C" int strcasecmp(const char* a, const char* b);
 
