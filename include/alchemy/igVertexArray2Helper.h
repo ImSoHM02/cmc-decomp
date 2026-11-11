@@ -41,8 +41,8 @@ public:
     virtual void vfunc8C(int index, const igVec3f* value); /* 0x8C hand: alch69, sets an igVec3fList element of a vertex data kind */
     virtual void vfunc90(int index, igVec3f* out); /* 0x90 hand: alch69, copies out an igVec3fList element of a vertex data kind */
     virtual igVec3f* vfunc94(int index); /* 0x94 hand: alch65, an igVec3fList element of a vertex data kind */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual void vfunc98(int index, igVec4uc colour); /* 0x98 sets a colour of kind 2: the word in an igUnsignedIntList, the four bytes in an igVec4ucList */ /* hand: rename13 */
+    virtual void vfunc9C(int index, const igVec4f* colour); /* 0x9C as 0x98 with the colour packed by func_001DC8D0(colour, 1) */ /* hand: rename13 */
     virtual unsigned int vfuncA0(int index); /* 0xA0 hand: alch69, a colour of kind 2 (igUnsignedIntList or igVec4ucList) */
     virtual void vfuncA4(int index, int arg); /* 0xA4 hand: alch185, vfuncA0's colour passed on as func_001DCC60(arg, 1, colour) */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */

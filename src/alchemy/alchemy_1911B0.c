@@ -4192,7 +4192,7 @@ void igPsx2BlendEquationExt::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__19igCapabilityManagerFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__19igCapabilityManagerFP16igDriverDatabase);
 
 extern "C" int func_0019E490(int format, int count, int* size, int* stride);
 extern "C" void func_0019E750(igClut* clut, unsigned int count);
@@ -5378,7 +5378,7 @@ int igIndexArray::vfunc54(unsigned int numIndices, unsigned int usageFlags, IG_G
     return size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__12igIndexArrayFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__12igIndexArrayFUiUi22IG_GFX_INDEX_DATA_SIZEP15igVisualContext);
 
 void igIndexArray::vfunc88() {
 }
@@ -5745,7 +5745,7 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii);
 #endif
 
-extern igMatrix44f D_00437160; /* the identity matrix (alch206) */
+extern const igMatrix44f D_00437160; /* the identity matrix (alch206) */
 extern "C" void func_001A6970(igPointSpriteExt* ext);
 
 void igPointSpriteExt::vfunc70() {
@@ -6453,9 +6453,9 @@ igVec3f* igVertexArray2Helper::vfunc94(int index) {
     return &((igVec3f*)list->_data)[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc98__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc98__20igVertexArray2HelperFi8igVec4uc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc9C__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc9C__20igVertexArray2HelperFiPC7igVec4f);
 
 unsigned int igVertexArray2Helper::vfuncA0(int index) {
     igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
@@ -9112,7 +9112,7 @@ void igPsx2VisualContext::vfunc31C(int matrix) {
     }
 }
 
-void igPsx2VisualContext::vfunc320(int index, igMatrix44f* matrix) {
+void igPsx2VisualContext::vfunc320(int index, const igMatrix44f* matrix) {
     igMatrixStack* stack;
     switch (index) {
     case 0:
