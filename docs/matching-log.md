@@ -6353,3 +6353,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_00204750 (864 bytes, 216 instructions, exact, bare): the multi-pass draw called by func_00204AB0. Plain C from the asm; `igAttrStackManager* stack = traversal->_attrStack;` declared before the `func_0022AB20(traversal->_sorter, 0, 0)` call puts the stack load right after the sorter load as the target has it. func_001A0950 is called with the image at 0xA0 as both image and source (`(igImage*, int format, igImage* source)` from its asm).
 - Skipped (slot signatures, proposed-names): igVertexArrayHelper `vfunc6C` (its `int` fourth parameter is a list pointer), igCommonTraversal `vfunc68` (`Fv` but reads a1), igTransformSequence1_5 `vfunc8C` (`Fv` but reads a1).
 - func_00223150 (852 bytes, 213 instructions, exact, bare, first try): igPlanarShadowShader's draw (callback func_0020B110). Its first parameter typed `igPlanarShadowShader*` (the caller's cast local now has that type); the projection stack's top read as func_002018D0's three-way pick (override, last, default) and the pool allocation as func_002099E0's; `float m[4][4];` declared inside the loop.
+
+## alch368
+
+- `vfunc58__19igAnimationDatabaseFPCc` (872 bytes) guarded at 4 diff: the tail's counted temporary (row). `#include <string.h>` added to the unit for strlen/strncmp.
+- `func_0020A490` (880 bytes) guarded, one missing reload of `traversal->_attrStack` (row).
+- `func_002006C0` (880 bytes) not written: igAttr slot 0x74 is declared `bool vfunc74(igVisualContext*)` but this caller passes igAttrStackManager `_capabilityManager` (0x34) and uses the result as an int count (`bgtz`, then `max(n, 1)`); logged in proposed-names.
