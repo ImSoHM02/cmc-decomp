@@ -1,36 +1,36 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Candidates:
 `py -3 build/<lane>/cands2.py 200 > cands.txt`, then `rowcheck.py cands.txt 0 200` (decimal size
-bounds) drops rows and other units. Copy the .py tools from build/alch295 (set R in apply.py,
-dumpasm.py, guard.py, rowcheck.py, docs295.py). PS2 layer 23DC20..261EF0 is out.
+bounds) drops rows and other units. Copy the .py tools from build/alch297 (set R in apply.py,
+dumpasm.py, guard.py, rowcheck.py, scan.py, gen*.py). PS2 layer 23DC20..261EF0 is out.
 
-alch295 (log "## alch295") made exact: func_001C2CC0, func_001C3C50, igPrimLengthArray1_1::
-arkRegisterFields (1911B0), func_001CC450 (1C9820). Gates: build OK, 4/4, 8532 -> 8536.
+alch297 (log "## alch297") made 27 morph loops exact in alchemy_1C9820 (0x1C9C90 .. 0x1CED40,
+all but 0x1C9820/0x1C9A30). Gates: build OK, 4/4, 8540 -> 8567.
 Open targets, in order
-1. Ruling pending: func_001C3C50's `void*` parameters cast to typed locals (register order).
-   If refused, its next try is typed parameters plus some other ordering lever (29 diffs).
-2. The 1C9820 morph loops (func_001C9A30, C9C90, C9FA0, CA240, CA510, CB1E0 ... CC100):
-   func_001CC450 is now the template (unsigned count/first, `char* base + i * stride` cast to
-   UnkMorphVertex*, helper getters, func_001CC640/C9F40-style weighted add, then a vertex array
-   slot). Prototypes of helpers defined later in the file go with the block.
-3. Rows: igVertexArray2Helper::vfuncB0 (alch295 row note: per-field byte copies through one
-   `dst` pointer next), igPsx2VisualContext::vfunc15C (light70.py retype; untried this lane).
-4. igVisualContext::vfunc41C (398 lines): `_customStates->setObject(i, obj)` after `find(NULL)`.
-5. Next cands under 200 words: igPsx2VisualContext createRenderDestination, vfunc2F8, vfunc354,
-   vfunc2A0 (112-120 bytes), igVisualContext::vfunc68, igTextureAttr::vfunc58.
+1. Ruling pending: the pair-size loops copy the pair into a local before `func_001A6FA0` and
+   slot 0xD4 (`igVec2f size = pair;`), which stands for a by-value `igVec2f` argument.
+2. func_001C9820, func_001C9A30 (row): rotated loop and inlined helpers. The helpers' out-of-line
+   copies sit after their first caller in reverse call order, so they look like inline functions.
+   Next: make the getters/weighted adds inline above 0x1C9820 in one block, then gates.
+3. igVertexArray2Helper::vfuncB0 (row, alch297 note): byte order right now; only the hoisted
+   `addiu a3,sp,109` addresses of the address-taken local are left (80).
+4. Cands under 200 words, untried: igPsx2VisualContext createRenderDestination (render
+   destination pool at 0x364: count/free stack/0x30-byte records, like the CLUT list),
+   vfunc354, vfunc2F8, vfunc2A0, igVisualContext::vfunc68, igTextureAttr::vfunc58.
+5. igPsx2VisualContext::vfunc15C, igVisualContext::vfunc41C (later).
 
 What worked
-- Twins: func_001B9200 -> func_001C2CC0, igPsx2LongList::arkRegisterFields -> igPrimLength
-  ArrayList1_1 (string as `extern char D_...[]`, bss storage symbol defined like the twin's).
-- Register order of parameters: typed locals made from untyped parameters, declared after the
-  first local, moved them to the low s-registers (for a ruling).
-- A `bool` call argument loaded with `lbu` sits in the delay slot only when the callee's
-  parameter is `int`.
+- One loop by hand, then a generator (`build/alch297/gen8.py`) for the family: 14 of 14 exact
+  first try. `scan.py UNIT NAMES` prints each loop's call/slot/stack sequence to pick the variant.
+- Locals declared in stack order (highest first): position, then size/pair, then colour.
+- Helpers defined later in the file (or only under NON_MATCHING) need a prototype in the block.
 
 Avoid
-- try.sh's restore can fail with "Device or resource busy"; check `git diff --stat` after each
-  try and delete build/try/UNIT.c.orig once it equals the source.
 - Shell heredocs or several steps in one command (refused): write scripts with Write.
+- try.sh's restore can fail ("Device or resource busy"); check `git diff --stat` after each try.
+
+Renames for a later batch: igPsx2VisualContext::vfunc2A0 is `Fv` but takes a1..t3 and a stack
+argument (eight parameters).
 
 Skip: as before (igCapabilityManager::vfunc58; func_00114110; igRef/igStringRef dtor copies
 incl. func_00116670/166F0/16770/16960; func_00103A30; igVec*MetaField vfuncDC; vtable
