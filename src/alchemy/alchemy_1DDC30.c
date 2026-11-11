@@ -12106,7 +12106,78 @@ void igLightStateSet::vfunc74() {
     }
 }
 
+#ifdef NON_MATCHING
+/* View of the level-of-detail group func_0020AB40 traverses (name unknown): squared switch
+   distances at 0x20 (ascending), the child shown at 0x24 and its index at 0x28, the squared
+   distance band it is valid for at 0x2C/0x30, and per-level hysteresis distances at 0x40.
+   Invented names (alch357). */
+struct UnkLodGroup : public igGroup {
+    igFloatList* _ranges; /* 0x20 */
+    igRef<igNode> _current; /* 0x24 */
+    int _index; /* 0x28 */
+    float _min; /* 0x2C */
+    float _max; /* 0x30 */
+    unsigned char _unknown34[0xC];
+    igFloatList* _hysteresis; /* 0x40 */
+};
+
+/* The child for a squared distance: when it leaves the current band, the range index walks
+   down or up to the band holding it, the child and band are updated, and the band is widened
+   by the hysteresis distance of each level (in linear distance, so (sqrt(r) -+ h)^2). */
+extern "C" igNode* func_0021ED20(UnkLodGroup* lod, float distance) {
+    int lo;
+    int hi;
+    int count;
+    float* ranges;
+    int childCount;
+    if (!(distance < lod->_min) && distance < lod->_max) {
+        return lod->_current;
+    }
+    count = lod->_ranges->_count;
+    childCount = lod->getChildCount();
+    ranges = (float*)lod->_ranges->_data;
+    if (distance < lod->_min) {
+        for (lo = lod->_index; lo >= 0 && distance < ranges[lo]; lo--) {
+        }
+        hi = lo + 1;
+    } else {
+        for (hi = lod->_index + 2; hi < count && !(distance < ranges[hi]); hi++) {
+        }
+        lo = hi - 1;
+    }
+    lod->_index = lo;
+    if (lo >= 0) {
+        lod->_min = ranges[lo];
+        if (lo < childCount) {
+            lod->_current = ((igNode**)lod->_childList->_data)[lo];
+        } else {
+            lod->_current = NULL;
+        }
+    } else {
+        lod->_min = 0.0f;
+        lod->_current = NULL;
+    }
+    if (hi < count) {
+        lod->_max = ranges[hi];
+    } else {
+        lod->_max = 3.402823466e+38f;
+    }
+    if (lod->_hysteresis) {
+        int n = lod->_hysteresis->_count;
+        if (lo < n && lo >= 0) {
+            float h = ((float*)lod->_hysteresis->_data)[lo];
+            lod->_min += h * h - 2.0f * h * sqrtf(lod->_min);
+        }
+        if (hi < n) {
+            float h = ((float*)lod->_hysteresis->_data)[hi];
+            lod->_max += h * h + 2.0f * h * sqrtf(lod->_max);
+        }
+    }
+    return lod->_current;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021ED20);
+#endif
 
 bool igMorphBase::vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
     _primType = primType;

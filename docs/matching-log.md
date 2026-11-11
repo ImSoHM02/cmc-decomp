@@ -6277,3 +6277,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 
 ## alch357
 - vfunc8C__7igActorFP17igCommonTraversal (igActor update and render, 155 instructions, 624 bytes) guarded at 47 diff after five tries (row): every instruction but the s-register colouring matches. The hierarchy update is a `static inline` helper with an early `return` (the target jumps from the slot-0x5C test to the render half); igRef `operator->` is not inlined inside that helper, so it reads `._ptr`.
+- func_0021ED20 (level-of-detail child for a squared distance, 174 instructions, 696 bytes) guarded at 38 diff after three tries (row): integer code exact with an early return and C89 declarations; the hysteresis `mula.s`/`msub.s` FP is left. New unit-local view `UnkLodGroup` (the igGroup subclass behind func_0020AB40's callback; class name unknown).
