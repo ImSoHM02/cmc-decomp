@@ -13664,7 +13664,126 @@ extern "C" igResult func_0014BCF0(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igIGBFileFPCc);
+extern "C" char D_00470960[];
+extern "C" char D_00429F00[];
+extern "C" char D_00429F10[];
+extern "C" bool D_0046E824;
+extern "C" igResult func_00148A90(igIGBFile* file, const char* fileName);
+extern "C" igResult func_00148F10(igIGBFile* file);
+extern "C" igResult func_0014B760(igIGBFile* file);
+extern "C" igResult func_0014B870(igIGBFile* file);
+extern "C" igResult func_00148BB0(igIGBFile* file);
+extern "C" igResult func_0014A9B0(igIGBFile* file);
+extern "C" igResult func_0014AD20(igIGBFile* file);
+extern "C" igResult func_00148E60(igIGBFile* file);
+extern "C" igResult func_00149AB0(igIGBFile* file);
+extern "C" igResult func_00149F10(igIGBFile* file);
+extern "C" igResult func_0014A140(igIGBFile* file);
+extern "C" igResult func_0014A3B0(igIGBFile* file);
+extern "C" igResult func_0014A4A0(igIGBFile* file);
+extern "C" igResult func_0014B0F0(igIGBFile* file);
+extern "C" igResult func_0014B300(igIGBFile* file);
+extern "C" igResult func_0014A960(igIGBFile* file);
+
+/* Reads the named file: the header, the meta objects and fields, the entries and the objects,
+   in the order the file's version asks for. */
+int igIGBFile::vfunc6C(const char* fileName) {
+    sprintf(D_00470960, D_00429F00, fileName);
+    D_00470B38->vfunc5C();
+    _validState = false;
+    _loadPendingState = true;
+    _concreteState = false;
+    if (func_00148A90(this, fileName) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (func_00148BB0(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (_magicVersion < 5 && _hasExternal) {
+        IG_REPORT_ERROR(D_0046E824, D_00429F10, _file->_fileName._string, _file->_fileName._string);
+        return func_0014BC00(this);
+    }
+    if (_magicVersion >= 3) {
+        if (func_0014A9B0(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+        if (func_0014AD20(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (func_00148E60(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (func_00148F10(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (func_00149AB0(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (_magicVersion >= 5) {
+        if (func_0014B870(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (_sharedEntries) {
+        if (func_00149F10(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+        if (func_0014A140(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+        if (func_0014A3B0(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    } else {
+        if (func_0014A4A0(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (_magicVersion >= 5) {
+        if (func_0014B760(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (func_0014B0F0(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (vfunc7C() == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (_magicVersion < 3) {
+        if (func_0014A9B0(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (_magicVersion < 5) {
+        if (func_0014B760(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (_magicVersion < 5) {
+        if (func_0014B870(this) == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    if (func_0014B300(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    if (func_0014A960(this) == D_0042B278) {
+        return func_0014BC00(this);
+    }
+    func_0014BC40(this);
+    if (_autoReadFilePostProcessState == true) {
+        if (vfunc70() == D_0042B278) {
+            return func_0014BC00(this);
+        }
+    }
+    _validState = true;
+    _loadPendingState = false;
+    func_0014B490(this);
+    func_0014B4C0(this);
+    return _count;
+}
 
 igResult igIGBFile::vfunc78() {
     if (!_concreteState) {
