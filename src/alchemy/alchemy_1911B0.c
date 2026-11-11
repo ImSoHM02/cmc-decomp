@@ -4624,7 +4624,49 @@ extern "C" void func_001A19A0(igImage* image) {
     image->_order = 0x66;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A19B0);
+extern "C" IG_GFX_TEXTURE_FORMAT func_001A3380(int components);
+
+/* Completes an image's description from its format: the format from the component count when unset, the compressed flag, the size, depth and row bytes, and the channel bit counts. */
+extern "C" void func_001A19B0(igImage* image) {
+    if (func_001A36C0(image->_pfmt)) {
+        return;
+    }
+    if (image->_pfmt < 0 && image->_pz > 0 && image->_pz < 5) {
+        image->_pfmt = func_001A3380(image->_pz);
+    }
+    switch (image->_pfmt) {
+    case 34:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+        image->_compressed = true;
+        break;
+    }
+    IG_GFX_TEXTURE_FORMAT format = image->_pfmt;
+    unsigned int depth;
+    int imageSize;
+    int bytesPerRow;
+    unsigned int bitsInt;
+    unsigned int bitsIdx;
+    unsigned int bitsRed;
+    unsigned int bitsGrn;
+    unsigned int bitsBlu;
+    unsigned int bitsAlpha;
+    unsigned int bitsDepth;
+    func_001A27B0(image, format, image->_px, image->_py, &imageSize, &depth, &bytesPerRow);
+    image->_imageSize = imageSize;
+    image->_bytesPerRow = bytesPerRow;
+    func_001A2F10(format, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+    image->_bitsInt = bitsInt;
+    image->_bitsIdx = bitsIdx;
+    image->_bitsRed = bitsRed;
+    image->_bitsGrn = bitsGrn;
+    image->_bitsBlu = bitsBlu;
+    image->_bitsAlpha = bitsAlpha;
+    image->_bitsDepth = bitsDepth;
+    image->_pz = depth;
+}
 
 void igImage::vfunc74() {
     if (_pImage && _localImage) {
