@@ -8916,7 +8916,7 @@ extern "C" void func_001FFF80(igAnimationState* state, long time) {
     state->_localTime = localTime;
 }
 
-extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
+extern "C" void func_00208140(igTraversal* traversal, const char* name, igNode* graph);
 extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal);
 
@@ -8928,7 +8928,7 @@ extern "C" int func_00200050(igAppearance* appearance, igTraversal* traversal) {
     int result = 0;
     int count = appearance->_segmentOverrideNameList->_count;
     for (i = 0; i < count; i++) {
-        int graph = ((int*)appearance->_segmentOverrideGraphList->_data)[i];
+        igNode* graph = ((igNode**)appearance->_segmentOverrideGraphList->_data)[i];
         const char* text = ((igStringObj**)appearance->_segmentOverrideNameList->_data)[i]->_buffer;
         func_00208140(traversal, text == NULL ? D_003F0408 : text, graph);
     }
@@ -10417,7 +10417,7 @@ extern "C" int func_0020B8F0(igTraversal* t, igObject* o) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
 #endif
 
-extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
+extern "C" void func_00208140(igTraversal* traversal, const char* name, igNode* graph);
 extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name);
 extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
