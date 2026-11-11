@@ -5627,3 +5627,16 @@ exact, all bare in place (`apply.py`):
   `float scaled = ...; scaled *= _timeScale;` and `long localTime = ... << 18; localTime += _timeBias;`
   for the target's running registers f12 and a0).
 - Open: `func_0016C7D0` (row), the igTransformSequence1_5 vfunc80/vfunc84 pair (row: `$gp` floats).
+
+## alch294
+
+- Exact (all bare, in place, alchemy_1169E0): `func_00160850` (field-by-field object compare:
+  C89 declarations `int i; __internalObjectList* fields; int count;` in that order set s2/s1/s0),
+  `igEventTracker::vfunc5C` (reset under `igSemaphoreLock`; passes `_hashIndex->_capacity` to
+  slot 0xC0), `igIGBFile::vfunc60` (set read place; first try), `func_00185AC0` (igOsServices
+  grow/shrink: `(char*)services->vfunc30() + size` for the target's `addu a2, v0, s0`),
+  `func_00185D60` (igOsServices release: `int top = vfunc30();` keeps the sum after the call; the
+  success path nested with the failure return last), `func_00180900` (flag names to a buffer),
+  `func_00169100` (drop IGB files from igResource's directory list through `removeAt`).
+- Open: `func_00166EC0`/`func_00166FA0` (4 diff each, row), `func_00166020` (11 diff, row),
+  `func_00134CD0` (writes the const `D_0042B270`/`D_0042B278`, needs a ruling).
