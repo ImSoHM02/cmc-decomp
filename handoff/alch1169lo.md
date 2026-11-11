@@ -1,31 +1,33 @@
-# alch1169lo chain hand-off (alchemy_1169E0 below 0x160000; after alch327)
-Scripts: `build/alch327/` (copied from alch323: apply.py, guard.py, combine.py, addlog.py with R
-set; block files w6.txt, d4.txt, e30.txt, e98.txt). One try of the unit takes about 60 to 90 s.
+# alch1169lo chain hand-off (alchemy_1169E0 below 0x160000; after alch331)
+Scripts: `build/alch331/` (apply.py, guard.py with R set; rename331.py the batch; docs331.py;
+block files p5c.txt, c5c.txt, p60.txt, n5c.txt). One try of the unit takes about 60 to 90 s.
 Candidates: `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py
 alchemy/alchemy_1169E0 116A00 160000` (smallest first).
 
-Done in alch327 (exact, bare): func_0015FBB0 (object writer), func_0015FD50 (object reader),
-igMemoryRefMetaField::vfunc88, igEventTracker::vfunc30, igEventTracker::vfunc98.
-Guarded: func_0015DCC0 (3 diffs, one load order; read its hard-functions row).
-
-What worked
-- `void* object` parameters whose declaration sits in alch326's range: cast at each use; a cast
-  local takes another s-register.
-- An increment the target puts in a call's delay slot: write it before the call.
-- func_0015FBB0: a second meta variable for the write-proxy result fixed an s3/s4 swap that C89
-  declaration orders did not.
-- func_0015DCC0: `unsigned short` where the target has `daddiu`; a ternary for `movz`; a bool set
-  in if / else-if (an `||` chain spills it); `f(x) <= i` for the fused `slt at`.
+Done in alch331: rename batch (igMemoryPoolInfo/igMemoryPoolContextInfo 0x5C
+`igResult (igRegistry*, const char* section)`, 0x60 `igResult (igRegistry*, int section)`,
+igNamedPoolTable 0x5C `void (int, igMemoryPool*)`); exact bare: igMemoryPoolInfo::vfunc60,
+func_00155C00. Guarded: igMemoryPoolInfo::vfunc5C (null-default `b join` puzzle),
+igMemoryPoolContextInfo::vfunc5C (EXACT, waits on a ruling about its unused igRef local).
+Not done: func_0015FBB0/FD50 retype (needs casts at alch330's two callers; see proposed-names
+alch331); igMemoryPoolInfo 0x64 stays `()` (its body uses only this).
 
 Open targets, in order
-1. func_0015DCC0: one more idea in its row, then leave it.
-2. igIGBFile readers func_00149F10 / func_00149C60 / func_0014A140 (igRef by-value returns and an
-   inlined list set); func_0013BD80 (adds an object dir entry; igRef locals on the stack).
-3. igEventTracker and igCallStackTable neighbours: vfunc74/vfunc68__16igCallStackTable.
-4. Blocked by signatures (proposed-names "alch327"): igMemoryPoolInfo vfunc5C/60/64,
-   igMemoryPoolContextInfo vfunc5C/60 (symbols are `Fv` but take registry and section),
-   func_00155C00 (igNamedPoolTable's placeholder vfunc5C takes (int, igMemoryPool*)).
-Skip: func_0013D250 (null-default delay slot: `bnez; nop; lui at`), func_00135590 (needs igArkCore
-0x394/0x398 typed igStringRef), func_00147B10 (inlined binary search with a spilled key), the
-brief's Skip list, every hard-functions row.
-Read: matching-log "## alch327"; hard-functions row func_0015DCC0.
+1. igMemoryPoolContextInfo::vfunc60 (0x159C60, 274 lines). Shape read from the asm: registry
+   default and fail; `if (section == -1)` look up D_003F0360; `count = func_00165FC0(registry,
+   section)` (unsigned, `sltu`); igRef locals key 0x8C, value 0x88, info 0x84 (declared in that
+   frame order); loop i: `if (!func_00166020(registry, section, i, &key)) break;`
+   func_001661C0(registry, section, key name, &value, D_00427ED0, 0) else continue; skip unless
+   value && value->_length; `info = func_00159850(this, keyname)` (igRef assign, addref);
+   if NULL `info = igRef(igMemoryPoolInfo::instantiateFromPool(func_00160E30(this)), take-over)`,
+   created = 1; `if (info->vfunc5C(registry, value name) == D_0042B270)`: name empty (an inline
+   `_name` getter with D_0042F108 default, read twice) -> func_0015EC00(info, keyname); handle name
+   non-empty and `func_00159910(this, handle) != info` -> func_00159760(this, found);
+   then `if (created) func_00159750(this, info)`. Return D_0042B270. Prototypes all missing.
+2. func_0015DCC0: one more idea in its row, then leave it.
+3. igIGBFile readers func_00149F10 / func_00149C60 / func_0014A140; func_0013BD80.
+4. igCallStackTable vfunc74/vfunc68; then Target 3 candidates (100-256 instructions).
+Skip: func_0013D250, func_00135590, func_00147B10, the brief's Skip list, every hard-functions
+row (new: the two vfunc5C rows above).
+Read: matching-log "## alch331"; hard-functions rows vfunc5C__16igMemoryPoolInfo...,
+vfunc5C__23igMemoryPoolContextInfo..., func_0015DCC0.
