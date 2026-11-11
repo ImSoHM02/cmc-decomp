@@ -16073,7 +16073,37 @@ int igMetaField::vfunc60() {
     return size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE0__11igMetaFieldFPviiPCci);
+extern "C" char D_004299E8[];
+
+/* The string of count values: each value's slot 0xDC string (null ones skipped, the value advanced
+   by slot 0x60 only past a non-null one), joined through D_004299E8 into one counted string. */
+igStringRef igMetaField::vfuncE0(void* value, int count, int arg, const char* separator, int width) {
+    int i;
+    igStringRef* strings;
+    int length;
+    int used;
+    strings = (igStringRef*)func_00160BA0(this, count * sizeof(igStringRef));
+    length = 0;
+    used = 0;
+    for (i = 0; i < count; i++) {
+        igStringRef string = vfuncDC(value, arg);
+        if (string._string) {
+            strings[used++] = string;
+            length += strlen(string._string);
+            value = (char*)value + vfunc60();
+        }
+    }
+    char* buffer = (char*)func_00160BA0(this, length + 1);
+    char* place = buffer;
+    for (i = 0; i < used; i++) {
+        place += sprintf(place, D_004299E8, strings[i]._string);
+    }
+    *place = 0;
+    igStringRef result(buffer);
+    func_00160D80(this, strings);
+    func_00160D80(this, buffer);
+    return result;
+}
 
 int igMetaField::vfuncE4(const char* string, void* value, int count, int arg) {
     const char* place = string;
