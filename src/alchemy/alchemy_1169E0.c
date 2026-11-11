@@ -16683,7 +16683,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168E40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169000);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169100);
+/* Releases and removes every IGB file from the resource's directory list, last first. */
+extern "C" void func_00169100(igResource* resource) {
+    for (int i = resource->_directoryList->_count - 1; i >= 0; i--) {
+        if (func_00160B00(((igObject**)resource->_directoryList->_data)[i], igIGBFile::_Meta)) {
+            resource->_directoryList->removeAt(i);
+        }
+    }
+}
 
 extern "C" void* func_001691E0() {
     return D_00470908->_unknown40;
