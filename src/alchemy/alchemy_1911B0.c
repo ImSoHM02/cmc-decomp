@@ -10949,7 +10949,56 @@ float igPsx2VisualContext::vfunc180() {
     return ((igPsx2Material*)_currentMaterial)->_44;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1B4__19igPsx2VisualContextFRC7igVec4fRC7igVec4fRC7igVec4fRC7igVec4ff);
+void igPsx2VisualContext::vfunc1B4(const igVec4f& ambient, const igVec4f& diffuse, const igVec4f& specular, const igVec4f& emission, float shininess) {
+    if (((igPsx2Material*)_currentMaterial)->_14 == diffuse) {
+        D_00471F68++;
+    }
+    if (((igPsx2Material*)_currentMaterial)->_04 == ambient) {
+        D_00471F6C++;
+    }
+    if (((igPsx2Material*)_currentMaterial)->_34 == emission) {
+        D_00471F70++;
+    }
+    if (((igPsx2Material*)_currentMaterial)->_24 == specular) {
+        D_00471F74++;
+    }
+    if (((igPsx2Material*)_currentMaterial)->_44 == shininess) {
+        D_00471F78++;
+    }
+    igPsx2Material* material = (igPsx2Material*)_currentMaterial;
+    material->_14.x = diffuse.x;
+    material->_14.y = diffuse.y;
+    material->_14.z = diffuse.z;
+    material->_14.w = diffuse.w;
+    material = (igPsx2Material*)_currentMaterial;
+    material->_04.x = ambient.x;
+    material->_04.y = ambient.y;
+    material->_04.z = ambient.z;
+    material->_04.w = ambient.w;
+    material = (igPsx2Material*)_currentMaterial;
+    material->_34.x = emission.x;
+    material->_34.y = emission.y;
+    material->_34.z = emission.z;
+    material->_34.w = emission.w;
+    material = (igPsx2Material*)_currentMaterial;
+    material->_24.x = specular.x;
+    material->_24.y = specular.y;
+    material->_24.z = specular.z;
+    material->_24.w = specular.w;
+    ((igPsx2Material*)_currentMaterial)->_44 = shininess;
+    int* flags = &((igPsx2Material*)_currentMaterial)->_48;
+    int old = *flags;
+    if (0.0f != specular.x || 0.0f != specular.y || 0.0f != specular.z) {
+        *flags |= 1;
+    } else {
+        *flags = old & ~1;
+    }
+    flags = &((igPsx2Material*)_currentMaterial)->_48;
+    if (old != *flags) {
+        *flags |= 2;
+    }
+    func_001BAE20(this, _currentMaterial);
+}
 
 extern "C" void func_001BABC0(igPsx2VisualContext* context, int id) {
     if (((igPsx2Material*)context->_currentMaterial)->_00 == id) {
