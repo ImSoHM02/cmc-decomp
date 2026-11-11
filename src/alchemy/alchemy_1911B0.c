@@ -8232,6 +8232,7 @@ extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int
 extern "C" void func_001B8690(unsigned short* dst, const unsigned char* src, int count);
 extern "C" void func_001B84D0(unsigned int* dst, const unsigned short* src, int count);
 extern "C" void func_001B87C0(unsigned short* dst, const unsigned int* src, int count);
+extern "C" void func_001A40D0(unsigned char* dst, unsigned char* src, int count);
 
 igImageConvertFunc igPsx2ImageConvert::vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) {
     igImageConvertFunc result;
