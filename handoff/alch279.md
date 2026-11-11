@@ -1,37 +1,36 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Candidates:
 `py -3 build/<lane>/cands2.py 400 > cands.txt`, then `rowcheck.py cands.txt 0 400` (decimal size
-bounds) drops rows and other units. Copy the .py tools from build/rename26 (set R in apply.py,
+bounds) drops rows and other units. Copy the .py tools from build/alch300 (set R in apply.py,
 dumpasm.py, guard.py, rowcheck.py, scan.py). PS2 layer 23DC20..261EF0 is out.
 
-rename26 (log "## rename26"): one batch, byte-identical: igVisualContext/igPsx2VisualContext 0x2A0
-`int (int arg1..arg8)`; slot 0xD4 and func_001A6FA0 take `igVec2f` by value (the 12 pair loops pass
-`pair` straight, all exact); func_00260390 `(Ps2VramBlock* block, Ps2VramBlock* clut)` and
-func_00244D00 `(int handle)` declared once in ps2layer.h. Blocks in build/rename26: a2a0.txt
-(vfunc2A0), a354.txt (vfunc354), b2v.txt (vfunc2F8 variant), b4.txt + light70.py (vfunc15C).
-Exact (bare, first try): igPsx2VisualContext::vfunc2A0 and vfunc354. Gates: build OK, 4/4,
-8583 -> 8585. Not exact: igTextureAttr::vfunc58 (108, row: one kept `beq 1` compare), vfunc2F8 (78).
-Not done: light70.py (igPsx2LightEntry _70 retype, for vfunc15C) still queued.
+alch300 (log "## alch300"): nothing exact; three rows updated (0x1C9820, 0x1DACB0, igTextureAttr
+vfunc58) and one rename-batch entry (igVisualContext slot 0x70, docs/proposed-names.md).
 
 Open targets, in order
-1. func_001C9820, func_001C9A30 (row): rotated loop and inlined helpers; getters and weighted adds
-   as inline functions above 0x1C9820 in one block. Not tried yet.
-2. func_001DACB0 (row, guarded, block l1.txt): an igVec3f normalize()-style inline for the first
-   two vectors; twin func_001DAFD0 with the same block once it matches.
-3. igTextureAttr::vfunc58 (row, block t58.txt), igVisualContext::vfunc68, then the cands list (132-200 bytes:
-   func_001B2DE0, 1B6630, 1B8FF0/1C2AB0, 1C7050, 1C54C0, 1D8EC0).
-4. igPsx2VisualContext::vfunc15C (row), vfunc2F8 (row), igVertexArray2Helper::vfuncB0,
+1. The cands list (132-200 bytes): func_001B6630, 1B8FF0/1C2AB0, 1C7050, 1C54C0, 1D8EC0
+   (func_001B2DE0 is ~520 bytes, args unclear: a2 an object with slot 0x8C, 0x364 list stride
+   0x30; leave it for a lane with time), then `cands2.py 400` for more.
+2. igVisualContext::vfunc68 (0x1AFAF0, frame-rate counter): after the slot 0x70 retype in a
+   rename batch; the body is plain globals (D_00471E10/18/20/28/30, D_003F3130 min, D_00471EA8
+   max, sprintf into D_00471E40).
+3. func_001C9820/9A30 (row): the target's loop preheader (end, `sltu at` guard, `b` to the
+   bottom test) sits after the epilogue branch; 7 source shapes failed. Match a loop of
+   func_001D8510 (same end-placed preheaders) first to learn the construct.
+4. func_001DACB0 (row): an inline igVec3f::normalize() for f and u changed nothing; s still
+   gets cached addresses in ours. Try s through a copy (row's next step).
+5. igTextureAttr::vfunc58 (row): check `_source` writers before a no-default switch.
+6. igPsx2VisualContext::vfunc15C (light70 retype), vfunc2F8, igVertexArray2Helper::vfuncB0,
    igVisualContext::vfunc41C.
 
-What worked
-- A by-value class parameter (`igVec2f`) compiles to a fresh stack copy passed by pointer: when
-  every caller copies before the call, retype the parameter rather than writing the copy.
-- A generator from the asm for a family (genreg.py); pool code: copy func_001B3BE0 / func_001B3A40.
-- Local `extern "C"` prototypes above a body for helpers defined later in 1911B0 (vfunc354).
+What worked (earlier lanes)
+- A by-value class parameter (`igVec2f`) compiles to a fresh stack copy passed by pointer.
+- A generator from the asm for a family (genreg.py, gen8.py); pool code: copy func_001B3BE0.
+- Local `extern "C"` prototypes above a body for helpers defined later in 1911B0.
 
 Avoid
-- A guarded body whose constants differ (a missing `andi 0xFF`) draws an equiv_check WARN: leave it
-  bare with the block kept in the row instead. No heredocs or multi-step commands; never `py -3 -`.
+- A guarded body whose constants differ draws an equiv_check WARN: leave it bare, block in row.
+- No heredocs or multi-step commands; never `py -3 -`. Header experiments: revert before gates.
 Skip: as before (igCapabilityManager::vfunc58; func_00114110; igRef/igStringRef dtor copies
 incl. func_00116670/166F0/16770/16960; func_00103A30; igVec*MetaField vfuncDC; vtable
 ctors/dtors, instantiateVtable; func_001B0420; igVec `__as__`; func_001DB710/7E0;

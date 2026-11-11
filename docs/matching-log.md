@@ -5734,3 +5734,8 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
 - Exact, bare INCLUDE_ASM replaced (apply.py, first try): igPsx2VisualContext::vfunc2A0 (render buffer to texture copy: the two list entries, the GS block made on demand, three PS2-layer copies by arg7/arg8 and the buffer kind), igPsx2VisualContext::vfunc354 (the base reset, the four mask groups, then a flat list of state calls with `igMatrix44f m; func_001D9A20(&m);` and `igVec4f color(0.50196075f, ..., 1.0f)`; local prototypes above it). Not exact: igTextureAttr::vfunc58 (108 diff, row), vfunc2F8 (a nested bool inline layer for isUsed still 78, row).
 - Scripts in `build/rename26/`: `rename26.py` (the batch), `d4.py` (the by-value 0xD4 piece), `d4list.py` (score list of the pair loops), `docs26.py`; blocks `a2a0.txt`, `a354.txt`, `b2v.txt`.
 - GATES rename26: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8583 -> 8585
+
+## alch300
+- No function made exact. `func_001C9820` (7 variants, 94-97), `func_001DACB0` (an inline `igVec3f::normalize()`, 202/204, member not kept), `igTextureAttr::vfunc58` (`default: case 1:`, 108): rows updated with what was tried and the next step.
+- `igVisualContext::vfunc68` (0x1AFAF0, frame-rate counter) calls slot 0x70 as `vfunc70(0, 0, D_00471E40)` after `sprintf` into that buffer: it needs slot 0x70 retyped (`vfunc70__15igVisualContextFv` -> `(int, int, const char*)`), a rename batch item.
+- Scripts in `build/alch300/`: `docs300.py` (these notes), blocks `m1.txt`-`m7.txt` (0x1C9820 variants), `l2.txt`/`l3.txt` (0x1DACB0 with the normalize member, needs the igTypes.h member), `t2.txt` (vfunc58 default-first).
