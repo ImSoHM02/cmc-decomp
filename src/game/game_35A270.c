@@ -55,10 +55,10 @@ s32 func_0035A270(UnkTextBuf *pkt, UnkTextBuf *text) {
 s32 func_0035A3A0(UnkTextBuf *pkt, UnkTextBuf *text) {
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
-    u16 id;
+    s32 id;
     u16 width1;
     u16 width2;
-    s32 width;
+    u16 width;
     s32 box;
 
     if (mem != NULL) {

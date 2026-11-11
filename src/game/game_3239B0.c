@@ -854,7 +854,8 @@ void func_00326A50(void) {
     UnkActor *to = D_004FE0E0.target;
     f32 dz = to->cur.pos.z - from->cur.pos.z;
     f32 dx = to->cur.pos.x - from->cur.pos.x;
-    f32 inv = 1.0f / sqrtf(dz * dz + (dx * dx + 0.0f));
+    f32 dy = 0.0f;
+    f32 inv = 1.0f / sqrtf(dz * dz + (dx * dx + dy));
     f32 angle;
     UnkActor *actor;
     igVec4f angles;

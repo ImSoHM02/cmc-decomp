@@ -482,9 +482,9 @@ s32 func_002E6000(void) {
                 D_0048FDE0.ai.params[i].byte5 = 0xFF;
             } else {
                 if (k == 3) {
-                    u8 old = D_0048FDE0.ai.params[i].kind;
+                    s32 old = D_0048FDE0.ai.params[i].kind;
 
-                    if (old < 10 || old >= 0x10) {
+                    if (old < 10 || old > 0xF) {
                         f32 ten = 10.0f;
 
                         D_0048FDE0.ai.params[i].x = actor->cur.pos.x / ten;
