@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
+#include <stdio.h>
 extern int D_003F8D34;
 extern int D_003F8D38;
 extern int D_0047D888;
@@ -18,7 +19,6 @@ extern "C" void func_002525C0();
 
 struct Ps2Delta { int _00; int _04; Ps2Delta* _08; };
 extern Ps2Delta* D_0047D880;
-struct Ps2VramBlock;
 extern Ps2VramBlock* D_0047D6D0[];
 extern "C" void func_0025F640(Ps2VramBlock* block);
 
@@ -47,45 +47,6 @@ extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* param);
 extern "C" int iSignalSema(int sema);
 
 extern "C" int func_002464F0(int i, s64 value);
-/* The block's GS TEX0 register (Sony's sceGsTex0 layout). */
-struct Ps2Tex0 {
-    u64 TBP0 : 14;
-    u64 TBW : 6;
-    u64 PSM : 6;
-    u64 TW : 4;
-    u64 TH : 4;
-    u64 TCC : 1;
-    u64 TFX : 2;
-    u64 CBP : 14;
-    u64 CPSM : 4;
-    u64 CSM : 1;
-    u64 CSA : 5;
-    u64 CLD : 3;
-};
-struct Ps2VramBlock {
-    s64 _00;
-    s64 _08;
-    Ps2Tex0 _tex0;
-    Ps2VramBlock* _18;
-    int _1C;
-    Ps2VramBlock* _next;
-    Ps2VramBlock* _24;
-    int _28;
-    int _2C;
-    int _30;
-    int _34;
-    int _38;
-    unsigned short _width;
-    unsigned short _3E;
-    unsigned short _40;
-    unsigned short _psm;
-    unsigned short _44;
-    volatile signed char _state : 7;
-    signed char _flag : 1;
-    signed char _count;
-    signed char _48;
-    unsigned char _49;
-};
 
 struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; int _28; char _2C[4]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
 extern Ps2Sched* D_0047A5A4;
@@ -404,7 +365,51 @@ extern "C" s64 func_0025EEE0(Ps2VramBlock* block)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025EEF0);
 
+#ifdef NON_MATCHING
+extern "C" Ps2VramBlock* func_0025F2C0(Ps2VramBlock* req, int* out, int strict, s64* outSize)
+{
+    Ps2VramBlock* end = NULL;
+    Ps2VramBlock* b = D_0047D6C8;
+    s64 size = 0;
+    int pass;
+    for (pass = 0; pass < 2; pass++) {
+        for (; b != end; b = b->_18) {
+            if (b->_48 == 0 && (b->_state == 5 || b->_state == 0 || (strict == 0 && b->_state == 4))) {
+                int addr = b->_38;
+                int top = addr + b->_40;
+                int align = req->_44;
+                Ps2VramBlock* n = b->_18;
+                size = b->_08;
+                addr = ~align & (addr + align);
+                while (n != NULL && n->_48 == 0
+                       && (n->_state == 5 || n->_state == 0 || (strict == 0 && n->_state == 4))
+                       && top < addr + req->_40) {
+                    if (size < n->_08) {
+                        size = n->_08;
+                    }
+                    top += n->_40;
+                    n = n->_18;
+                }
+                if (top >= addr + req->_40) {
+                    *out = addr;
+                    break;
+                }
+            }
+        }
+        if (*out != -1) {
+            break;
+        }
+        b = D_0047D6C0;
+        end = D_0047D6C8;
+    }
+    if (outSize != NULL) {
+        *outSize = size;
+    }
+    return b;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F2C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F460);
 

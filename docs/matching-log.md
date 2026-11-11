@@ -5567,3 +5567,8 @@ exact, all bare in place (`apply.py`):
 - Exact and unguarded in place: `func_002454F0` (sync/ei asm lines, `func_002452B0(ch, c)`), `func_00244BE0`, `func_00245890` (lever: `size * sizeof(Ps2DmaTag) + 0x7F` for the allocation, so it is not CSE'd with the pointer arithmetic's `size * 16`), `func_00245A20`. `Ps2Chan` (241750) now has its fields to 0x40 and the byte-0x40 bitfields (`c->_40b0` replaces `c->_40 & 1`); `Ps2DmaTag` added; `Ps2Slot64q` (251940) names `_28`; `Ps2TMode`/`Ps2TCount` (25BE10) moved out of the guard above `func_00260B90`.
 - Rows: `func_00245550`/`func_002456F0`, `func_00260B90`, `func_00261A50` (with `func_00245BB0`), `func_002557A0`.
 - Skipped as waiting for the data split (switch tables in assembly data): `func_00241EB0` (`jtbl_0043B000`), `func_00259480` (`jtbl_0043B560`), `func_00258D90` (`jtbl_0043B4E0`). VU0 bodies with C loops: `func_0023FC10`, `func_0023F780`, `func_0023FB10`, `func_0023F9E0`, `func_0023F880`.
+
+## ps2l2
+
+- `func_00240870` exact in place (alchemy_23DC20). Levers: `int h; int w;` declared in that order and `h = w = 16` (the game copies w into h); a `static inline` pop helper that clears word 8, since the game stores 0 and then `data` to the same word (needs a ruling, see the report); node bitfields `signed char _kind : 2; signed char _fmt : 4; short _mode : 4;` give the game's lb/lb/lh accesses. `Ps2VramBlock`/`Ps2Tex0` moved from alchemy_25BE10.c to ps2layer.h, word 0x2C typed `Ps2ListNode*`.
+- `func_0025F2C0` guarded (NON_MATCHING, row; it returns the block, a caller reads v0). `func_002611A0` row only (equiv_check WARN on the hoisted 0x10000010 store). `func_0024D270` tried three ways, row only.

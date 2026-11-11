@@ -6,8 +6,47 @@
 #include "common.h"
 
 struct igVec4f;
-struct Ps2VramBlock;
 struct Ps2ListNode;
+
+/* The block's GS TEX0 register (Sony's sceGsTex0 layout). */
+struct Ps2Tex0 {
+    u64 TBP0 : 14;
+    u64 TBW : 6;
+    u64 PSM : 6;
+    u64 TW : 4;
+    u64 TH : 4;
+    u64 TCC : 1;
+    u64 TFX : 2;
+    u64 CBP : 14;
+    u64 CPSM : 4;
+    u64 CSM : 1;
+    u64 CSA : 5;
+    u64 CLD : 3;
+};
+struct Ps2VramBlock {
+    s64 _00;
+    s64 _08;
+    Ps2Tex0 _tex0;
+    Ps2VramBlock* _18;
+    int _1C;
+    Ps2VramBlock* _next;
+    Ps2VramBlock* _24;
+    int _28;
+    Ps2ListNode* _2C;
+    int _30;
+    int _34;
+    int _38;
+    unsigned short _width;
+    unsigned short _3E;
+    unsigned short _40;
+    unsigned short _psm;
+    unsigned short _44;
+    volatile signed char _state : 7;
+    signed char _flag : 1;
+    signed char _count;
+    signed char _48;
+    unsigned char _49;
+};
 
 /* Set while the GS is being reset (241750 saves, sets and restores it); the watchdog thread
    (261EF0) polls it, so it is volatile (sig28). */
