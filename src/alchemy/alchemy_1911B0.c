@@ -9598,7 +9598,41 @@ void igPsx2VisualContext::vfunc144(int lightId, const igVec4f& color) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc15C__19igPsx2VisualContextFiRC7igVec3f);
+extern "C" void func_001DC620(igVec3f* out, const igVec3f* in, igMatrix44f* matrix);
+extern int D_00471F50;
+
+void igPsx2VisualContext::vfunc15C(int lightId, const igVec3f& direction) {
+    igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
+    if (light) {
+        if (light->_4C == direction) {
+            D_00471F50++;
+        }
+        light->_4C.x = direction.x;
+        light->_4C.y = direction.y;
+        light->_4C.z = direction.z;
+        if (light->_08 == 0) {
+            light->_70[0] = -direction[0];
+            light->_70[1] = -direction[1];
+            light->_70[2] = -direction[2];
+            float matrix[4][4];
+            vfunc334(1, *(igMatrix44f*)matrix);
+            func_001DC620(&light->_70, &light->_70, (igMatrix44f*)matrix);
+            float scale = 1.0f / sqrtf(light->_70.dot(light->_70));
+            light->_70[0] *= scale;
+            light->_70[1] *= scale;
+            light->_70[2] *= scale;
+        } else if (light->_08 == 2) {
+            float matrix[4][4];
+            vfunc334(1, *(igMatrix44f*)matrix);
+            func_001DC620(&light->_70, &direction, (igMatrix44f*)matrix);
+            float scale = 1.0f / sqrtf(light->_70.dot(light->_70));
+            light->_70.x *= scale;
+            light->_70.y *= scale;
+            light->_70.z *= scale;
+        }
+        func_001BA250(this, light);
+    }
+}
 
 void igPsx2VisualContext::vfunc154(int lightId, const igVec3f& position) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
