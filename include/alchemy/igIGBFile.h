@@ -30,7 +30,7 @@ public:
     virtual void vfunc60(char* place); /* 0x60: sets the read place (alch125) */
     virtual char* vfunc64(); /* 0x64: the current read place */ /* hand: alch64 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
+    virtual int vfunc6C(const char* fileName); /* 0x6C read the named file: _count on success, func_0014BC00's -1 on each failure */ /* hand: rename34 */
     virtual igResult vfunc70(); /* 0x70: post-processes the read file */ /* hand: alch93 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual igResult vfunc78(); /* 0x78: makes the directory concrete */ /* hand: alch80 */

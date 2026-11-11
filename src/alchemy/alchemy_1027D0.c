@@ -4045,7 +4045,7 @@ extern "C" void func_0010F340(igMetaObject* meta) {
     }
 }
 
-igRef<igAttr> igAttrDefaultManager::vfunc54(igMetaObject* meta, short unitID) {
+igRef<igAttr> igAttrDefaultManager::vfunc54(igMetaObject* meta, int unitID) {
     igRef<igAttr> attr = vfunc58(meta, unitID);
     igRef<igAttr> result = func_0010F4F0(func_0010FB20(), attr);
     return result;
@@ -4351,7 +4351,7 @@ void igFogStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
-igRef<igAttr> igGenericAttrDefaultManager::vfunc58(igMetaObject* meta, short unitID) {
+igRef<igAttr> igGenericAttrDefaultManager::vfunc58(igMetaObject* meta, int unitID) {
     func_0015DE80(meta, igAttr::_Meta);
     igObjectRef object = func_0015D2C0(meta);
     return (igAttr*)object._ptr;
@@ -5771,7 +5771,7 @@ void igViewportAttr::vfunc60(igVisualContext* context) {
     _farZ = farZ;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__33igVisualContextAttrDefaultManagerFP12igMetaObjects);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__33igVisualContextAttrDefaultManagerFP12igMetaObjecti);
 
 void igAttr::vfunc60(igVisualContext* context) {
 }

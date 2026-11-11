@@ -15102,7 +15102,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayHelperFP14igGeometryAttr);
 
 void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
     if (attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_offset == 0 && attr->_indexArray) {
