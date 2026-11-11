@@ -9478,7 +9478,7 @@ extern "C" void func_00207D50(igCommonTraversal* traversal) {
     func_00201C10(traversal->_attrStack, igModelViewMatrixAttr::_Meta);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFP6igNode);
 
 void igCommonTraversal::vfunc78(long time) {
     int index = _timeStack->getCount();
@@ -10065,7 +10065,7 @@ extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igCompileTraversalFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igCompileTraversalFP6igNode);
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 
@@ -11071,8 +11071,8 @@ extern "C" void func_0021D1D0(igIntersectTraversal* traversal) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D1D0);
 #endif
 
-void igIntersectTraversal::vfunc54() {
-    igTraversal::vfunc54();
+void igIntersectTraversal::vfunc54(igNode* node) {
+    igTraversal::vfunc54(node);
 }
 
 void igIntersectTraversal::vfunc58(igNode* node) {
@@ -12718,7 +12718,7 @@ extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
     return ((igTraversalFunction*)traversal->_travProcs->_data)[node->_handle](traversal, node);
 }
 
-void igTraversal::vfunc54() {
+void igTraversal::vfunc54(igNode* node) {
 }
 
 void igTraversal::vfunc58(igNode* node) {

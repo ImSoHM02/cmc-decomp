@@ -21,7 +21,7 @@ class igIntersectTraversal : public igTraversal {
 public:
     IG_DECLARE_META(igIntersectTraversal)
     virtual void vfunc58(igNode* node); /* hand: alch18 */ /* node: alch144 */
-    virtual void vfunc54(); /* hand: alch18 */
+    virtual void vfunc54(igNode* node); /* hand: alch18 */ /* hand: alch332 */
     virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual void vfunc20(int arg); /* 20: func_0021CE30 (vtab1) */
