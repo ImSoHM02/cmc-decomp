@@ -11447,7 +11447,57 @@ void igPsx2ParticleArray::vfunc64(const igParticle& particle) {
     vfunc5C(&copy, _currentEditIndex);
 }
 
+extern const float D_004373F0[4];
+struct Ps2ParticleFormat;
+extern "C" void func_00252F40(Ps2ParticleFormat* format, unsigned int index, const float* position, const float* velocity, const float* acceleration);
+extern "C" void func_00253000(Ps2ParticleFormat* format, unsigned int index, const float* color, const float* colorDelta, const float* colorDelta2);
+extern "C" void func_00253140(Ps2ParticleFormat* format, unsigned int index, const float* size, const float* sizeDelta, const float* sizeDelta2);
+extern "C" void func_002532B0(Ps2ParticleFormat* format, unsigned int index, const float* texCoord);
+#ifdef NON_MATCHING
+void igPsx2ParticleArray::vfunc5C(void* data, unsigned int count) {
+    if (!_hardwareSupport) {
+        igParticleArray::vfunc5C(data, count);
+        return;
+    }
+    if (_bSynchronize) {
+        func_00246550(1, _lSequence);
+    }
+    igPsx2Particle* particle = (igPsx2Particle*)data;
+    Ps2ParticleFormat* format = (Ps2ParticleFormat*)_ps2ParticleFormat;
+    func_00252F40(format, count, &particle->_00.x, &particle->_0C.x, &particle->_18.x);
+    if (_particleFormat->_color) {
+        if (_particleFormat->_color == 1) {
+            igVec4f color;
+            color.x = particle->_24;
+            color.y = particle->_28;
+            color.z = particle->_2C;
+            color.w = particle->_30;
+            if (color.x > D_004373E0[0]) color.x = D_004373E0[0];
+            if (color.y > D_004373E0[1]) color.y = D_004373E0[1];
+            if (color.z > D_004373E0[2]) color.z = D_004373E0[2];
+            if (color.w > D_004373E0[3]) color.w = D_004373E0[3];
+            if (color.x < D_004373F0[0]) color.x = D_004373F0[0];
+            if (color.y < D_004373F0[1]) color.y = D_004373F0[1];
+            if (color.z < D_004373F0[2]) color.z = D_004373F0[2];
+            if (color.w < D_004373F0[3]) color.w = D_004373F0[3];
+            func_00253000(format, count, &color.x, NULL, NULL);
+        } else {
+            func_00253000(format, count, &particle->_24, &particle->_34, &particle->_44);
+        }
+    }
+    if (_particleFormat->_height || _particleFormat->_width) {
+        func_00253140(format, count, &particle->_54, &particle->_5C, &particle->_64);
+    }
+    if (_particleFormat->_textureCoord) {
+        func_002532B0(format, count, &particle->_6C);
+    }
+    if (_arrayIndex <= count) {
+        _arrayIndex = count + 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__19igPsx2ParticleArrayFPvUi);
+#endif
 
 #ifdef NON_MATCHING
 /* PS2 particle buffer set-up (alch210; 8 diffs: v0/v1 swapped on the two igParticleFormat two-field tests, hard-functions row). */
