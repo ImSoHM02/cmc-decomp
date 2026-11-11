@@ -6085,3 +6085,9 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - igPsx2VisualContext::vfunc438: rebuilt on the twin, 55 diff (was 132), guarded; three open points in its row.
 - igVertexArray2Helper::vfuncD8 is declared `()` but reads a1-a3 and t0: a slot-signature gap (proposed-names).
 - func_001DC8D0 (colour pack, seven-case jump table) reads clamp bounds from D_004373E0/D_004373F0, which are zero in the file: statics filled at run time; not started.
+
+## alch338
+- func_0013BD80 (directory add-object, 132 instructions, 528 bytes): exact in try.sh but guarded with a row: it needs two `if (object)` re-tests that never decide after the `!object` return (ruling question). Levers: the write proxy in a local (`igMetaObject* (*proxy)() = object->getMeta()->_writeProxy;`), `igRef<igObjectDirEntry> entry(..., igTakeOver)`, `dir->insert(index, entry)`.
+- igCallStackTable::vfunc74 (hash rebuild, 121 instructions, 484 bytes): exact and bare. `_hashIndex.instantiate(func_00160E30(this))` inside `if (!_hashIndex)`, setCapacity then setCount inlines, a fill loop reading `extern "C" const int D_003EFFF8` (-1) each pass, then a walk over `_callStacks` calling vfunc70 with `stack - begin`. Levers: C89 declarations `unsigned int* begin; unsigned int* end; unsigned int* stack;` (stack s0, end s1; declared with initialisers they swapped), `unsigned int* p = stack;` declared before `int length = 0;` (length a0, p a1), and `else if (_hashIndex._ptr) { _hashIndex = NULL; }` (one load for both tests, as in alch316's `_pClut`).
+- igCallStackTable::vfunc68 (140 instructions) guarded, 34 lines, registers only: `while (*a && *b && *a == *b)` in the compare inline gives the target's `sltu/xori/bnez` where `*a != 0` gives `beqz` (row).
+- func_00147840 (IGB external-directory buffer, 116 instructions) guarded, 10 diff, registers only (row). igMemoryDirEntry::vfunc6C (116 instructions) guarded, 36 diff (row).

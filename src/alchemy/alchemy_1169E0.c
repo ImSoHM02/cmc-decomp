@@ -9778,7 +9778,65 @@ int igCallStackTable::vfunc64(unsigned int* stack) {
     return vfunc60(stack);
 }
 
+#ifdef NON_MATCHING
+static inline int compareCallStacks(const unsigned int* a, const unsigned int* b) {
+    while (*a && *b && *a == *b) {
+        a++;
+        b++;
+    }
+    if (*a < *b) {
+        return 1;
+    }
+    if (*a > *b) {
+        return -1;
+    }
+    return 0;
+}
+
+int igCallStackTable::vfunc68(unsigned int* stack) {
+    if (_hashIndex && _hashIndex->_count != 0) {
+        int slot = vfunc6C(stack);
+        int i = 0;
+        int count = _hashIndex->_count;
+        int* table = (int*)_hashIndex->_data;
+        for (;;) {
+            int entry = table[slot];
+            if (entry == -1) {
+                return -1;
+            }
+            if (compareCallStacks((unsigned int*)_callStacks->_data + entry, stack) == 0) {
+                return entry;
+            }
+            if (++slot >= count) {
+                slot = 0;
+            }
+            if (++i >= count) {
+                return -1;
+            }
+        }
+    }
+    unsigned int* begin;
+    unsigned int* end;
+    unsigned int* p;
+    begin = (unsigned int*)_callStacks->_data;
+    p = begin;
+    end = begin + _callStacks->_count;
+    while (p < end) {
+        if (compareCallStacks(stack, p) == 0) {
+            return p - begin;
+        }
+        unsigned int* q = p;
+        int length = 0;
+        while (*q++ != 0) {
+            length++;
+        }
+        p += length + 1;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__16igCallStackTableFPUi);
+#endif
 
 unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
     unsigned int hash = 0;
@@ -9816,7 +9874,41 @@ bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__16igCallStackTableFi);
+extern "C" const int D_003EFFF8;
+void igCallStackTable::vfunc74(int hashCapacity) {
+    func_00137630(this, hashCapacity);
+    if (hashCapacity) {
+        if (!_hashIndex) {
+            _hashIndex.instantiate(func_00160E30(this));
+        }
+        _hashIndex->setCapacity(hashCapacity, sizeof(int));
+        _hashIndex->setCount(hashCapacity, sizeof(int));
+        int count = _hashIndex->_count;
+        int* data = (int*)_hashIndex->_data;
+        for (int i = 0; i < count; i++) {
+            data[i] = D_003EFFF8;
+        }
+        unsigned int* begin;
+        unsigned int* end;
+        unsigned int* stack;
+        begin = (unsigned int*)_callStacks->_data;
+        stack = begin;
+        end = begin + _callStacks->_count;
+        while (stack < end) {
+            if (!vfunc70(stack, stack - begin)) {
+                return;
+            }
+            unsigned int* p = stack;
+            int length = 0;
+            while (*p++ != 0) {
+                length++;
+            }
+            stack += length + 1;
+        }
+    } else if (_hashIndex._ptr) {
+        _hashIndex = NULL;
+    }
+}
 
 unsigned int* igCallStackTracer::vfunc58() {
     setCount(1, sizeof(unsigned int));
@@ -10492,7 +10584,48 @@ extern "C" int func_0013BBF0(igDirectory* dir, igObject* object, const char* nam
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BC80);
 
+#ifdef NON_MATCHING
+extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* name, igDirEntry::ResolveMethod method) {
+    int index = 0;
+    if (!object) {
+        return -1;
+    }
+    if (dir->_count > 0) {
+        index = func_0013BC80(dir, igDirEntry_k_ref, object);
+        if (index < dir->_count && func_0013B320(dir, index) == object) {
+            return -1;
+        }
+    }
+    if (object) {
+        object->vfunc44();
+        if (func_00160B00(dir, igIGBFile::_Meta)) {
+            if (dir->_autoWriteFilePreProcessState == true) {
+                object->vfunc38();
+            }
+            igMetaObject* (*proxy)() = object->getMeta()->_writeProxy;
+            if (proxy) {
+                dir->_concreteState = false;
+                object->vfunc48(proxy());
+            }
+        }
+    }
+    igRef<igObjectDirEntry> entry(igObjectDirEntry::instantiateFromPool(func_00160E30(dir)), igTakeOver);
+    entry->_index = index;
+    dir->insert(index, entry);
+    if (name) {
+        func_0015EC00(entry, name);
+    }
+    entry->_resolveMethod = method;
+    entry->_refType = igDirEntry::kObjectRef;
+    entry->vfunc54(object);
+    if (object) {
+        func_001613B0(entry, object->getMeta());
+    }
+    return index;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BD80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BF90);
 
@@ -11999,7 +12132,41 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001473B0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001475F0);
 
+#ifdef NON_MATCHING
+extern "C" igResult func_00147840(igIGBFile* file) {
+    int i;
+    int count;
+    if (file->_externalDirectoryList && (count = file->_externalDirectoryList->_count) > 0) {
+        file->_hasExternal = true;
+        file->_externalDirectoryBufferSize = (count + 3) * sizeof(int);
+        for (i = 0; i < count; i++) {
+            file->_externalDirectoryBufferSize += strlen(((igDirectory**)file->_externalDirectoryList->_data)[i]->_name._string) + 1;
+        }
+        file->_externalDirectoryBuffer = (char*)file->_temporaryMemoryPool->alloc(file->_externalDirectoryBufferSize, 16);
+        ((int*)file->_externalDirectoryBuffer)[0] = file->_externalDirectoryBufferSize;
+        ((int*)file->_externalDirectoryBuffer)[1] = 1;
+        ((int*)file->_externalDirectoryBuffer)[2] = count;
+        int* lengths = (int*)file->_externalDirectoryBuffer + 3;
+        for (i = 0; i < count; i++) {
+            lengths[i] = strlen(((igDirectory**)file->_externalDirectoryList->_data)[i]->_name._string) + 1;
+        }
+        int k;
+        char* place = file->_externalDirectoryBuffer + (count + 3) * sizeof(int);
+        for (k = 0; k < count; k++) {
+            strcpy(place, ((igDirectory**)file->_externalDirectoryList->_data)[k]->_name._string);
+            place += strlen(place) + 1;
+        }
+        if (file->_endianSwap) {
+            file->imf->vfuncC8(file->_externalDirectoryBuffer, count + 2);
+        }
+    } else {
+        file->_hasExternal = false;
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147840);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147A10);
 
@@ -13557,7 +13724,35 @@ bool igMemoryDirEntry::vfunc98() {
     return func_00160B00(_memType, igRefMetaField::_Meta);
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_0042A110[];
+extern "C" char D_0042A128[];
+extern "C" char D_00426450[];
+void igMemoryDirEntry::vfunc6C(igIGBFile* file) {
+    int alignment = 16;
+    igMetaFieldList* fields = file->_metaFieldListInFile;
+    igRef<igIntList> alignments(file->_alignmentListInFile);
+    if (_alignmentTypeIndex >= 0) {
+        alignment = ((int*)alignments->_data)[_alignmentTypeIndex];
+    } else if (fields && _memTypeIndex >= 0) {
+        char text[256];
+        _memType = ((igMetaField**)fields->_data)[_memTypeIndex];
+        alignment = _memType->vfunc64();
+        igMetaObject* owner = _memType->_parentMetaObject;
+        sprintf(text, D_0042A110, owner ? owner->_name._string : D_0042A128, _memType->getMeta()->_name._string, alignment);
+        if (strcmp(D_00426450, _memType->getMeta()->_name._string) == 0 && alignment < 16) {
+            alignment = 16;
+        }
+    }
+    if (alignment < 5) {
+        func_0013B360(file, _index, (igObject*)file->_dataMemoryPool->vfuncC4(_memSize));
+    } else {
+        func_0013B360(file, _index, (igObject*)file->_dataMemoryPool->alloc(_memSize, alignment));
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEntryFP9igIGBFile);
+#endif
 
 void igMemoryDirEntry::vfunc94(igIGBFile* file) {
     int chunkSize = file->_chunkSize;
