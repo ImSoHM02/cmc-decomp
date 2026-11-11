@@ -4717,7 +4717,52 @@ extern "C" void func_0019FC00(igImage* image, const igStringRef& name) {
     image->_pNameString._string = name._string;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__7igImageFP7igImageb);
+void igImage::vfunc54(igImage* other, bool flag) {
+    if (other == this) {
+        if (!_localImage && flag && _pImage) {
+            unsigned char* data = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+            memcpy(data, _pImage, _imageSize);
+            _localImage = true;
+            _pImage = data;
+        }
+        return;
+    }
+    _px = other->_px;
+    _py = other->_py;
+    _pz = other->_pz;
+    _ps = other->_ps;
+    _order = other->_order;
+    _pfmt = other->_pfmt;
+    _compressed = other->_compressed;
+    func_0019FC00(this, igStringRef(other->_pNameString._string));
+    _imageSize = other->_imageSize;
+    _bytesPerRow = other->_bytesPerRow;
+    _bitsInt = other->_bitsInt;
+    _bitsRed = other->_bitsRed;
+    _bitsGrn = other->_bitsGrn;
+    _bitsBlu = other->_bitsBlu;
+    _bitsAlpha = other->_bitsAlpha;
+    _bitsIdx = other->_bitsIdx;
+    _bitsDepth = other->_bitsDepth;
+    if (_pImage && _localImage) {
+        func_0014F610(_pImage);
+    }
+    _pImage = NULL;
+    if (_pClut._ptr) {
+        _pClut = NULL;
+    }
+    if (flag) {
+        if (other->_pImage) {
+            _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+            _localImage = true;
+            memcpy(_pImage, other->_pImage, _imageSize);
+        }
+        if (other->_pClut) {
+            _pClut.instantiate(func_00160E30(this));
+            func_0019E5A0(_pClut, other->_pClut, true);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__7igImageFP7igImageiiUsUs);
 
@@ -6401,7 +6446,62 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1
 void igVertexArray1_1::vfuncE4() {
 }
 
+#ifdef NON_MATCHING
+/* Allocates a vertex array's component buffers from its format (positions, normals with their
+   extra blocks, colours, blend weights and indices, texture coordinates, then vfuncF0/vfuncF4);
+   returns the bytes allocated. */
+extern "C" int func_001A7940(igVertexArray1_1* array) {
+    int size = 0;
+    unsigned int* format = array->vfunc5C();
+    if (!array->_memPool) {
+        array->_memPool = func_00160E30(array);
+    }
+    if (*format & 1) {
+        int bytes = array->_numVerts * 12;
+        array->_vdata[0] = array->_memPool->vfuncC4(bytes);
+        size += bytes;
+    }
+    if (*format & 2) {
+        int bytes = array->_numVerts * 12;
+        if ((*format & 0x400000) || (*format & 0x800000)) {
+            bytes += array->_numVerts * 24;
+        }
+        array->_vdata[1] = array->_memPool->vfuncC4(bytes);
+        size += bytes;
+    }
+    if (*format & 4) {
+        int bytes = array->_numVerts * 4;
+        array->_vdata[2] = array->_memPool->vfuncC4(bytes);
+        size += bytes;
+    }
+    unsigned char units = (*format & 0xF0) >> 4;
+    if (units != 0) {
+        int bytes = array->_numVerts * units * 4;
+        size += bytes;
+        if (!array->_blendWeights) {
+            array->_blendWeights = (float*)array->_memPool->alloc(bytes, 0x10);
+        }
+    }
+    unsigned char indices = (*format & 0xF00) >> 8;
+    if (indices != 0) {
+        int bytes = array->_numVerts * indices;
+        size += bytes;
+        if (!array->_blendIndices) {
+            array->_blendIndices = (unsigned char*)array->_memPool->alloc(bytes, 0x10);
+        }
+    }
+    for (unsigned int i = 0; i < (unsigned char)((*format & 0xF0000) >> 16); i++) {
+        int bytes = array->_numVerts * 8;
+        array->_vdata[11 + i] = array->_memPool->vfuncC4(bytes);
+        size += bytes;
+    }
+    size += array->vfuncF0();
+    size += array->vfuncF4();
+    return size;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7940);
+#endif
 
 unsigned int* igVertexArray1_1::vfunc5C() {
     return &_vertexFormat;
@@ -11849,7 +11949,51 @@ extern "C" void func_001C1090(igPsx2VisualContext* context, int arg) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1120);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C25B0);
+extern "C" void func_0016B000(igStringObj* string, int value, const char* format);
+extern "C" void func_0016AD80(igStringObj* string, const char* value, int at, int count);
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int a);
+extern "C" bool func_0023DA20(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a);
+extern "C" char D_004368D0[];
+extern "C" char D_004346F8[];
+extern "C" char D_004368E8[];
+extern "C" char D_004368F8[];
+extern "C" char D_00436908[];
+/* func_0016AD80 with a null buffer read as "" (the target tests the buffer after loading all four arguments). */
+static inline void insertString(igStringObj* string, const char* value, int at, int count) {
+    if (!value) {
+        value = D_003F0408;
+    }
+    func_0016AD80(string, value, at, count);
+}
+/* Builds the context's node list from the registry: one node per section named D_004368D0 + n. */
+extern "C" void func_001C25B0(igPsx2VisualContext* context) {
+    igRef<igStringObj> name(func_0011A840(func_001AEDE0(context)), igTakeOver);
+    igRef<igStringObj> number(func_0011A840(func_001AEDE0(context)), igTakeOver);
+    igRegistry* registry = D_00470908->_registry;
+    int index = 0;
+    int section;
+    func_0016ACE0(name, D_004368D0);
+    func_0016B000(number, 0, D_004346F8);
+    insertString(name, number->_buffer, name->_length, number->_length);
+    while ((section = func_00165E70(registry, name->_buffer ? name->_buffer : D_003F0408, 0)) != -1) {
+        igPsx2ContextNode* node = (igPsx2ContextNode*)func_001AEDE0(context)->vfuncC4(0x3C0);
+        if (!node) {
+            break;
+        }
+        node->_10 = true;
+        *(int*)node->_pad00 = index;
+        func_0023DA10(registry, section, D_004368E8, &node->_04, 1, 0);
+        func_0023DA10(registry, section, D_004368F8, &node->_08, -1 - node->_04, 0);
+        node->_object = func_0011A840(func_001AEDE0(context));
+        func_0023DA20(registry, section, D_00436908, (igRef<igStringObj>*)&node->_object, D_004328D0, 0);
+        node->_next = context->_unknown610;
+        context->_unknown610 = node;
+        index++;
+        func_0016B000(number, index, D_004346F8);
+        func_0016ACE0(name, D_004368D0);
+        insertString(name, number->_buffer, name->_length, number->_length);
+    }
+}
 
 extern "C" void func_001C2820(igPsx2TexEntry* entry) {
     entry->_00 = 7;
@@ -12760,7 +12904,66 @@ extern "C" void func_001C7050(igPsx2VisualContext* context, igVertexDataList* li
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
+#ifdef NON_MATCHING
+extern "C" int func_001BFC20(igPsx2VisualContext* context, igPsx2VertexStream* stream, bool* flag);
+extern "C" void func_001C7260(igPsx2VisualContext* context, igVertexDataList* list, int prim, int count, int offset, int lengthIndex, bool flag);
+extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* stream, int count);
+/* Draws prim from the context's first vertex array: replays the stream's render list when it is
+   still valid, else rebuilds it (func_001C7260). */
+extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count, int offset, int lengthIndex) {
+    igRef<igVertexArray2> array = context->_vertexArray2[0];
+    if (!array->_vertexStream || !array->_vertexStream->_isConfigured) {
+        array->vfunc54(prim, (int)(igIndexArray*)context->_pIndexArray, (int)(igPrimLengthArray*)context->_pStripLengthArray, context);
+    }
+    igPsx2VertexStream* stream = (igPsx2VertexStream*)(igVertexStream*)array->_vertexStream;
+    bool cached = stream->_renderListHandle != 0;
+    bool flag = false;
+    int state = func_001BFC20(context, stream, &flag);
+    switch (prim) {
+    case 0x1000:
+    case 0:
+        break;
+    case 1:
+        count = count * 2;
+        break;
+    case 2:
+        count = count + 1;
+        break;
+    case 3:
+        count = count * 3;
+        break;
+    case 4:
+    case 5:
+        count = count + 2;
+        break;
+    case 0x2000:
+    case 0x2002:
+    case 0x2001:
+        break;
+    default:
+        count = 0;
+        break;
+    }
+    bool sync = stream->_accessMode == IG_VERTEX_ACCESS_READ_WRITE || stream->_accessMode == IG_VERTEX_ACCESS_READ;
+    if (state == 3 || state == 1 || (cached && (offset || lengthIndex || count != stream->_vertexCountCompiled))) {
+        if (state == 1) {
+            func_001C8C30(context, stream, count);
+            sync = true;
+        }
+        cached = false;
+    }
+    if (cached) {
+        func_002446B0((short*)stream->_renderListHandle);
+    } else {
+        func_001C7260(context, stream->_vertexDataList, prim, count, offset, lengthIndex, flag);
+    }
+    if (sync) {
+        stream->_syncSequence = func_00246520();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
+#endif
 
 int igPsx2VertexArray2::vfunc54(unsigned int flags, int count, int access, igVisualContext* context) {
     if (_vertexStream == NULL) {
