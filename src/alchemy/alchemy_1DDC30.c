@@ -9130,7 +9130,23 @@ extern "C" int func_00204BE0(char* object) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204BF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204CE0);
+extern "C" int func_002018D0(igAttrStackManager* manager, igObject* object);
+/* Sets the object's flag bits (0x40, at most 8) from the attr stack, one per object of its
+   list at 0x90. */
+extern "C" void func_00204CE0(char* object, igCommonTraversal* traversal) {
+    igObjectList* list = *(igObjectList**)(object + 0x90);
+    igAttrStackManager* manager = traversal->_attrStack;
+    int count = 0;
+    if (list) {
+        count = list->_count;
+    }
+    if (count > 8) {
+        count = 8;
+    }
+    for (int i = 0; i < count; i++) {
+        func_00204B50(object, i, func_002018D0(manager, ((igObject**)(*(igObjectList**)(object + 0x90))->_data)[i]));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204D80);
 
