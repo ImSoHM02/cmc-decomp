@@ -10243,7 +10243,39 @@ int igCompoundMetaField::vfuncD8(void* value, const char* string, int arg) {
     return start + end;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__19igCompoundMetaFieldFPvi);
+extern "C" char D_00429A40[]; /* " { " */
+extern "C" char D_00429A48[]; /* " } " */
+extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned int size);
+
+/* The member fields' slot 0xDC strings joined between D_00429A40 and D_00429A48, each followed by
+   a space (the 9 is both brackets with their spaces and the terminator). */
+igStringRef igCompoundMetaField::vfuncDC(void* value, int arg) {
+    const char* open = D_00429A40;
+    const char* close = D_00429A48;
+    igMetaFieldList* list = ((igCompoundMetaField*)vfunc54())->_fieldList;
+    int count = list->_count;
+    igStringRef* strings = (igStringRef*)func_00160C30(this, count, sizeof(igStringRef));
+    int length = 9;
+    int i;
+    for (i = 0; i < count; i++) {
+        igMetaField* field = ((igMetaField**)list->_data)[i];
+        strings[i] = field->vfuncDC((char*)value + field->_offset, arg);
+        length += strlen(strings[i]._string) + 1;
+    }
+    char* buffer = (char*)func_00160BA0(this, length);
+    strcpy(buffer, open);
+    buffer[3] = ' ';
+    char* place = buffer + 4;
+    for (i = 0; i < count; i++) {
+        strcpy(place, strings[i]._string);
+        place += strlen(strings[i]._string);
+        *place++ = ' ';
+    }
+    strcpy(place, close);
+    igStringRef result(buffer);
+    func_00160D80(this, buffer);
+    return result;
+}
 
 bool igContext::vfunc54(int capability) {
 }
@@ -10252,7 +10284,33 @@ int igContext::vfunc58() {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00139D80);
+extern "C" char D_00428B38[]; /* "igContextExt" */
+extern "C" igMetaObject* func_0015E060(const char* name);
+
+/* Builds the context's extension info list once: one igContextExtInfo (meta, name, no vendor)
+   for each class below igContextExt (the base itself, index 0, is skipped). */
+extern "C" void func_00139D80(igContext* context) {
+    if (context->_pExtList == NULL) {
+        context->_pExtList = igContextExtInfoList::instantiateFromPool(NULL);
+        igObjectRef::release(context->_pExtList);
+        context->getMeta(); /* the original makes this call and discards the result too */
+        igMetaObject* base = func_0015E060(D_00428B38);
+        context->_iNumExts = func_0015DFD0(base) - 1;
+        if (context->_iNumExts >= context->_pExtList->_count) {
+            func_0013A370(context->_pExtList, context->_iNumExts, 4);
+        }
+        func_00161BB0(context->_pExtList, context->_iNumExts);
+        for (int i = 0; i < context->_iNumExts; i++) {
+            igMetaObject* meta = func_0015DF00(base, i + 1);
+            igContextExtInfo* info = igContextExtInfo::instantiateFromPool(func_00160E30(context));
+            info->_pMeta = meta;
+            info->_pName = meta->_name._string;
+            info->_pVendorName = NULL;
+            context->_pExtList->setObject(i, info);
+            igObjectRef::release(info);
+        }
+    }
+}
 
 igMetaObject* igContext::getMeta() {
     return _Meta;
