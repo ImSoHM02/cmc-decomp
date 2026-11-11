@@ -9167,6 +9167,7 @@ extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence);
 /* Draws count primitives of type prim from offset: points, lines, line strips, triangles,
    strips and fans through the PS2 layer's draw functions, 0x1000 (sprites) with the second
    texture-coordinate set and component 15 in place of the normals. */
+#ifdef NON_MATCHING
 void igPsx2VisualContext::vfunc110(int prim, unsigned int count, unsigned int offset) {
     if (_pVertexArray) {
         char* positions = NULL;
@@ -9218,6 +9219,9 @@ void igPsx2VisualContext::vfunc110(int prim, unsigned int count, unsigned int of
         func_001C7750(this, prim, count, offset, 0);
     }
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc110__19igPsx2VisualContextFiUiUi);
+#endif
 
 extern "C" void func_001B6630(igPsx2VisualContext* context, int count, int first, char* positions, char* normals,
                               void (*draw)(int), void (*drawIndexed)(int, unsigned short*));
