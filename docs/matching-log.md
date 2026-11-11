@@ -5779,3 +5779,7 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
   See the hard-functions row.
 - igMemoryDirEntry `vfunc94` (0x1510D0) looked at, not tried: 0x120 frame with many locals spilled
   to the stack (store-then-reload of `0xF0($sp)`, `0xB0($sp)` as the inner index); ~190 words.
+
+## alch304
+
+- igMemoryDirEntry::vfunc94 (0x1510D0, 780 bytes): guarded draft, 158 diff. Registers and the spilled locals (size 0x100, elemSize 0xF0, count 0xE0, src 0xC0, done 0xD0, dst 0xA0, i 0xB0, this 0x11C) come out right from plain C; MWCC spills a whole variable to one slot, so the store-then-reload pairs need nothing special. Left: the `!func_00160B00(...) && file->_endianSwap` test (target materialises `sltu; xori; beqz`, a static inline bool helper folds) and a join-block register (place + n in a0, target v1). Row in hard-functions.
