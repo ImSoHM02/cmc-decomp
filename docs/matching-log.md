@@ -5422,3 +5422,8 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Exact, linked in place (alchemy_1911B0): `igPsx2VisualContext::vfunc3A0` (twin of vfunc2C8: the redundant-set counter `D_00472020`, `func_001BD8A0`, `_uiClearDepth` from `_clearDepth` by the depth function's bit 4), `igPsx2VisualContext::vfunc3F0` (states 0x1F/0x22 kept in `D_0046EA4C`/`D_0046EA50`, GS state 0x15 on with either, off when both clear; state 0x39 re-arms every context node), `igPsx2ParticleArray::vfunc68` (the context-found branch first: `if (context) {...} else { *status = 1; return 0; }`).
 - Not done (rows): igPsx2ImageConvert 0x64/0x68 (registers only), `igPsx2VisualContext::vfunc100` (relocation only: the literal 1/255 is `D_0046E6D4`), `igTextureInfo::vfunc58` (one delay slot). `func_001C5980` drafted once (block `t5.txt`, 129 diffs, not studied).
 - Scripts in `build/rename15/`: `rename15.py`, `rename15b.py` (0x2C0), `docs15.py`; blocks `t1.txt`..`t8.txt`.
+
+## alch282
+
+- Exact: `igTextureInfo::vfunc58` (one `return NULL` after an if/else of the two loops), `func_001C5980` (igRef `instantiate` for the three blend lists), `func_001A19B0` (the switch's case labels written 34, 13, 14, 15, 16: MWCC tests them in reverse order, so the target's 16-first chain needs them last-first), `func_001B3F80` (CLUT upload; slot word 0x4 retyped `igRef<igClut>`, `result` declared before `slot` for s1/s0, an `igClut*` local for the dirty store and the data read), `func_001C5AC0` (frees the blend lists). Gates: build OK, 4/4, 5 better, 0 worse.
+- Not exact: igPsx2ImageConvert 0x64/0x68 (three more spellings, same diffs), igPsx2VisualContext 0x100 (the literal belongs to another pool: hard-functions row).
