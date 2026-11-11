@@ -138,6 +138,7 @@ struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; 
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; int _18; int _1C; unsigned int _20; unsigned int _24; int _28; int _2C; igRef<igImage> _30; igRef<igImage> _34; igRef<igObject>* _38; unsigned int _3C; char _pad40[8]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[2]; int _54; int _58; int _5C; int _60; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes; func_001C2820 resets one, func_001C2930 frees its references (alch281) */
 struct igPsx2TexList { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; igPsx2TexEntry* _data; /* _free: ids of freed texture slots, as igPsx2ClutList (alch295) */ bool isUsed(int texture) { if (texture < _count && texture >= 0) { for (int i = 0; i < _freeCount; i++) { if (texture == _free[i]) { return false; } } return true; } return false; } igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
+struct igPngSigBits { unsigned char red; unsigned char green; unsigned char blue; unsigned char gray; unsigned char alpha; }; /* libpng's png_color_8 (the sBIT chunk) */
 extern int D_00471F80; /* counts redundant state sets, like its neighbours */
 extern int D_00471F98[]; /* counts redundant blend source sets, per stage */
 extern int D_00471FB8[]; /* counts redundant blend constant sets, per stage */
@@ -7848,7 +7849,96 @@ extern "C" int func_001B0490(igFileImagePng* image, void* png, void* info, void*
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B05C0);
+/* Picks the texture format for a PNG of the given bit depth and colour type: the source pixel
+   format goes to *format, the returned format narrows it by the significant bits when the file
+   has them (sigBits); -1 for a combination it can't load. */
+extern "C" int func_001B05C0(igFileImagePng* image, int bitDepth, int colorType, igPngSigBits* sigBits, int* format) {
+    int result = -1;
+    *format = result;
+    switch (colorType) {
+    case 0:
+        switch (bitDepth) {
+        case 1:
+        case 2:
+        case 4:
+        case 8:
+        case 16:
+            *format = 0;
+            result = *format;
+            break;
+        }
+        break;
+    case 2:
+        switch (bitDepth) {
+        case 8:
+        case 16:
+            *format = 5;
+            result = *format;
+            if (sigBits) {
+                if (sigBits->red == 3 && sigBits->green == 3 && sigBits->blue == 2) {
+                    result = 4;
+                } else if (sigBits->red == 5 && sigBits->green == 6 && sigBits->blue == 5) {
+                    result = 10;
+                } else if (sigBits->red == 8 && sigBits->green == 8 && sigBits->blue == 8) {
+                    result = 5;
+                }
+            }
+            break;
+        }
+        break;
+    case 3:
+        switch (bitDepth) {
+        case 8:
+            *format = 0x10000;
+            result = *format;
+            break;
+        case 4:
+        case 2:
+        case 1:
+            *format = 0x10000;
+            result = 0x10001;
+            break;
+        }
+        break;
+    case 4:
+        switch (bitDepth) {
+        case 8:
+        case 16:
+            *format = 3;
+            result = *format;
+            if (sigBits) {
+                if (sigBits->gray == 4 && sigBits->alpha == 4) {
+                    result = 2;
+                } else if (sigBits->gray == 8 && sigBits->alpha == 8) {
+                    result = 3;
+                }
+            }
+            break;
+        }
+        break;
+    case 6:
+        switch (bitDepth) {
+        case 8:
+        case 16:
+            *format = 7;
+            result = *format;
+            if (sigBits) {
+                if (sigBits->red == 5 && sigBits->green == 5 && sigBits->blue == 5 && sigBits->alpha == 1) {
+                    result = 8;
+                } else if (sigBits->red == 2 && sigBits->green == 2 && sigBits->blue == 2 && sigBits->alpha == 2) {
+                    result = 6;
+                } else if (sigBits->red == 4 && sigBits->green == 4 && sigBits->blue == 4 && sigBits->alpha == 4) {
+                    result = 9;
+                } else if (sigBits->red == 8 && sigBits->green == 8 && sigBits->blue == 8 && sigBits->alpha == 8) {
+                    result = 7;
+                }
+            }
+            break;
+        }
+        break;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__14igFileImagePngFPCc);
 
