@@ -50,9 +50,19 @@ if [[ -e "$orig" ]]; then
 fi
 cp "$src" "$orig"
 restore=$orig
-# A plain cp (new mtime) so ninja rebuilds the objects made from the tried source.
+# A plain cp (new mtime) so ninja rebuilds the objects made from the tried source. On Windows
+# the copy can fail for a moment while another process holds the file ("Device or resource
+# busy", alch295, alch296), so it is retried before giving up with a message.
 cleanup() {
-    cp "$restore" "$src" && rm -f "$orig" "$dir/$base.c.keep"
+    local n
+    for n in 1 2 3 4 5 6; do
+        if cp "$restore" "$src" 2>/dev/null; then
+            rm -f "$orig" "$dir/$base.c.keep"
+            return
+        fi
+        sleep 1
+    done
+    echo "error: could not restore $src from $restore; copy it back by hand, then delete $orig."
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
