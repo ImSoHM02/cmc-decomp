@@ -294,6 +294,10 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igRenderListAttr.h" /* hand: alch16 */
 #include "alchemy/__internalObjectList.h" /* hand: alch16 */
 #include "alchemy/igVisualContext.h" /* hand: alch16 */
+#include "alchemy/igGenericAttrDefaultManager.h" /* hand: alch370 */
+#include "alchemy/igGenericCapabilityManager.h" /* hand: alch370 */
+#include "alchemy/igVisualContextAttrDefaultManager.h" /* hand: alch370 */
+#include "alchemy/igVisualContextCapabilityManager.h" /* hand: alch370 */
 #include "alchemy/igMetaObject.h" /* hand: alch16 */
 #include "alchemy/igMetaField.h" /* hand: alch16 */
 #include "alchemy/igMemoryRefMetaField.h" /* hand: alch16 */
@@ -397,6 +401,8 @@ extern "C" char D_0043AAC8[]; /* "empty" (hand: alch139) */
 extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const char* name);
 extern "C" int func_0015D920(igMetaObject* meta, bool recursive); /* hand: alch139 */
 extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
+inline bool igObject::isNotOfType(igMetaObject* meta) { return !func_00160B00(this, meta); } /* hand: isof1 */
+inline bool igMetaObject::isNotSubclassOf(igMetaObject* base) { return !func_0015DE80(this, base); } /* hand: alch347 */
 extern "C" igMemoryPool* func_00160E30(igObject* object);
 extern "C" void func_001604D0(igObject* object, igObject* source); /* hand: alch321 */
 extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char* name); /* hand: alch321 */
@@ -10075,7 +10081,37 @@ extern "C" void func_002078B0(igCommonTraversal* traversal, igAttrDefaultManager
     func_00200A30(traversal->_attrStack, igAttr::_Meta, traversal->_defaultManager, traversal->_capabilityManager);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__17igCommonTraversalFP15igVisualContext);
+/* hand: alch370. Sets the visual context; with none, holds new generic default and capability
+   managers, else creates the managers still missing for that context; hands changed managers
+   to the attribute stack (func_002078B0). */
+void igCommonTraversal::vfunc68(igVisualContext* context) {
+    bool changed;
+    _vc = context;
+    changed = false;
+    if (!context) {
+        _defaultManager.instantiateAs<igGenericAttrDefaultManager>(func_00160E30(this));
+        _capabilityManager.instantiateAs<igGenericCapabilityManager>(func_00160E30(this));
+        changed = true;
+    } else {
+        if (!_defaultManager) {
+            igRef<igVisualContextAttrDefaultManager> manager(
+                igVisualContextAttrDefaultManager::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            manager->setVisualContext(context);
+            _defaultManager = manager;
+            changed = true;
+        }
+        if (!_capabilityManager) {
+            igRef<igVisualContextCapabilityManager> manager(
+                igVisualContextCapabilityManager::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            manager->setVisualContext(context);
+            _capabilityManager = manager;
+            changed = true;
+        }
+    }
+    if (changed) {
+        func_002078B0(this, _defaultManager, _capabilityManager);
+    }
+}
 
 extern "C" igModelViewMatrixAttr* func_00207CB0(igCommonTraversal* traversal, const igMatrix44f& m) {
     igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
@@ -11868,7 +11904,48 @@ igRef<igStringObj> igIniShaderFactory::vfunc58(const char* name) {
     return value;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField* source, char* data);
+extern "C" const char D_00437958[]; /* hand: alch368, the source field's name looked up on the value's meta */
+/* hand: alch368. Sets object's field from value (a reference field directly, after a type check,
+   else through the value's field named D_00437958), then, given an interface, adds a data pump
+   driving that field to the factory's shader data (creating its pump info on first use). */
+extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igMetaField* field, igObject* value,
+                              igDataPumpInterface* dpi) {
+    if (func_00160B00(field, igObjectRefMetaField::_Meta)) {
+        if (value && !func_00160B00(value, ((igObjectRefMetaField*)field)->_metaObject)) {
+            return false;
+        }
+        func_00163050((igObjectRefMetaField*)field, object, value);
+    } else {
+        igMetaField* source = func_0015DB50(value->getMeta(), D_00437958);
+        if (!source) {
+            return false;
+        }
+        if (source->isNotOfType(field->getMeta())) {
+            return false;
+        }
+        func_0015D1E0(field, object, source, (char*)value);
+    }
+    if (dpi) {
+        igMetaField* computed = dpi->vfunc54();
+        igRef<igDataPump> pump(igDataPump::instantiateFromPool(func_00160E30(factory)), igTakeOver);
+        if (computed->getMeta()->isNotSubclassOf(field->getMeta())) {
+            return false;
+        }
+        pump->setInterface(dpi);
+        pump->setDestination(object, field->_fieldName._string);
+        if (!factory->_data->_dataPumps) {
+            igRef<igDataPumpInfo> info(igDataPumpInfo::instantiateFromPool(func_00160E30(factory)), igTakeOver);
+            factory->_data->_dataPumps = info;
+        }
+        factory->_data->_dataPumps->addDataPump(pump);
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215A90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215E20);
 
@@ -12518,7 +12595,37 @@ bool igMorphBase::vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned 
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F110);
+extern float D_003F6888; /* hand: alch370, a new coefficient's initial value */
+extern float D_003F6890; /* hand: alch370, a new old-coefficient's initial value */
+extern unsigned char D_0046E7A8; /* hand: alch370, a new coefficient source's initial value */
+/* hand: alch370. Creates the morph instance's coefficient lists on first use (one entry per
+   base coefficient, set to their initial values), then tells whether any of the first count
+   coefficients differs from its old value. */
+extern "C" bool func_0021F110(igMorphInstance* instance, int count) {
+    bool changed = false;
+    if (!instance->_coef) {
+        int n = instance->_base->_coefCount;
+        instance->_coef = igRef<igFloatList>(igFloatList::instantiateFromPool(func_00160E30(instance)), igTakeOver);
+        instance->_oldCoef = igRef<igFloatList>(igFloatList::instantiateFromPool(func_00160E30(instance)), igTakeOver);
+        instance->_coefSource =
+            igRef<igUnsignedCharList>(igUnsignedCharList::instantiateFromPool(func_00160E30(instance)), igTakeOver);
+        instance->_coef->setCount(n, 4);
+        instance->_oldCoef->setCount(n, 4);
+        instance->_coefSource->setCount(n, 1);
+        for (int i = 0; i < n; i++) {
+            instance->_coef->set(i, D_003F6888);
+            instance->_oldCoef->set(i, D_003F6890);
+            instance->_coefSource->set(i, D_0046E7A8);
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        if (instance->_oldCoef->get(i) != instance->_coef->get(i)) {
+            changed = true;
+            break;
+        }
+    }
+    return changed;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F4D0);
 
@@ -15109,7 +15216,61 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2Environm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00235FC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002363E0);
+extern igRef<igAttr> D_00473D40; /* hand: alch370, a shared attribute (type not yet known) */
+extern igRef<igAttr> D_00473D48; /* hand: alch370, a shared attribute (type not yet known) */
+/* hand: alch370. Builds the PS2 environment-map shader's two passes: a push and a pop attribute
+   list for each, appended to _attrPushLists/_attrPopLists, filled with the shared and the shader's
+   own attributes (the diffuse ones only with a diffuse texture bind); a reflection amount other
+   than 1 (clamped to 0..1) sets the blend function to mode 11 with a constant of 128 * amount. */
+extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader) {
+    igRef<igAttrList> push1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igAttrList> pop1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    func_00161B00(shader->_attrPushLists, push1);
+    func_00161B00(shader->_attrPopLists, pop1);
+    igRef<igAttrList> push2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igAttrList> pop2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    func_00161B00(shader->_attrPushLists, push2);
+    func_00161B00(shader->_attrPopLists, pop2);
+    func_00161B00(push1, D_00474040);
+    func_00161B00(pop2, D_00474040);
+    if (shader->_diffuseTextureBind) {
+        func_00161B00(push1, D_00473D40);
+        func_00161B00(pop2, D_00473D40);
+        func_00161B00(push1, shader->_diffuseTextureBind);
+        func_00161B00(pop1, shader->_diffuseTextureBind);
+        func_00161B00(push1, shader->_diffuseTextureFunc);
+        func_00161B00(pop1, shader->_diffuseTextureFunc);
+        func_00161B00(push1, shader->_diffuseBlendState);
+        func_00161B00(pop1, shader->_diffuseBlendState);
+        func_00161B00(push1, shader->_diffuseCoordSource);
+        func_00161B00(pop1, shader->_diffuseCoordSource);
+    } else {
+        func_00161B00(push2, D_00473D40);
+        func_00161B00(pop2, D_00473D40);
+    }
+    func_00161B00(push2, shader->_envMapTexGenMatrix);
+    func_00161B00(pop2, shader->_envMapTexGenMatrix);
+    func_00161B00(push2, D_00473D48);
+    func_00161B00(pop2, D_00473D48);
+    if (shader->_reflectionAmount != 1.0f) {
+        if (shader->_reflectionAmount > 1.0f || shader->_reflectionAmount < 0.0f) {
+            shader->_reflectionAmount = 1.0f;
+        }
+        shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)11);
+        shader->_envMapBlendFunc->_blendConstant = 128.0f * shader->_reflectionAmount;
+    }
+    func_00161B00(push2, shader->_envMapBlendFunc);
+    func_00161B00(pop2, shader->_envMapBlendFunc);
+    func_00161B00(push2, shader->_envMapCoordSource);
+    func_00161B00(pop2, shader->_envMapCoordSource);
+    func_00161B00(push2, D_00474058);
+    func_00161B00(pop2, D_00474058);
+    func_00161B00(push2, shader->_envMapTextureBind);
+    func_00161B00(pop2, shader->_envMapTextureBind);
+    shader->_envMapTextureFunc->_mode = 0;
+    func_00161B00(push2, shader->_envMapTextureFunc);
+    func_00161B00(pop2, shader->_envMapTextureFunc);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00236790);
 

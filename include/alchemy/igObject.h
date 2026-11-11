@@ -146,6 +146,14 @@ public:
         }
         _ptr = T::instantiateFromPool(pool);
     }
+    /* hand: alch370 (ruling rename32). As instantiate, but holds a new instance of the subclass U
+       in a base-typed field (igCommonTraversal vfunc68's generic managers). */
+    template <class U> void instantiateAs(igMemoryPool* pool) {
+        if (_ptr) {
+            release(_ptr);
+        }
+        _ptr = U::instantiateFromPool(pool);
+    }
     igRef(const igRef& other) : _ptr(other._ptr) {
         if (_ptr) {
             addRef(_ptr);
