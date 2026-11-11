@@ -13724,35 +13724,7 @@ bool igMemoryDirEntry::vfunc98() {
     return func_00160B00(_memType, igRefMetaField::_Meta);
 }
 
-#ifdef NON_MATCHING
-extern "C" char D_0042A110[];
-extern "C" char D_0042A128[];
-extern "C" char D_00426450[];
-void igMemoryDirEntry::vfunc6C(igIGBFile* file) {
-    int alignment = 16;
-    igMetaFieldList* fields = file->_metaFieldListInFile;
-    igRef<igIntList> alignments(file->_alignmentListInFile);
-    if (_alignmentTypeIndex >= 0) {
-        alignment = ((int*)alignments->_data)[_alignmentTypeIndex];
-    } else if (fields && _memTypeIndex >= 0) {
-        char text[256];
-        _memType = ((igMetaField**)fields->_data)[_memTypeIndex];
-        alignment = _memType->vfunc64();
-        igMetaObject* owner = _memType->_parentMetaObject;
-        sprintf(text, D_0042A110, owner ? owner->_name._string : D_0042A128, _memType->getMeta()->_name._string, alignment);
-        if (strcmp(D_00426450, _memType->getMeta()->_name._string) == 0 && alignment < 16) {
-            alignment = 16;
-        }
-    }
-    if (alignment < 5) {
-        func_0013B360(file, _index, (igObject*)file->_dataMemoryPool->vfuncC4(_memSize));
-    } else {
-        func_0013B360(file, _index, (igObject*)file->_dataMemoryPool->alloc(_memSize, alignment));
-    }
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEntryFP9igIGBFile);
-#endif
 
 void igMemoryDirEntry::vfunc94(igIGBFile* file) {
     int chunkSize = file->_chunkSize;
