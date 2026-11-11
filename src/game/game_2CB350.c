@@ -493,14 +493,14 @@ s32 func_002CD190(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 slot;
     UnkActor *actor;
-    s32 count;
+    u16 count;
 
     D_0048FD40.pos = 3;
     slot = func_0032E310(op[0], 0);
     actor = &D_004FEA30[slot];
     count = func_0032C5C0(actor->skills[actor->unk1C4].id, 0x11);
     func_003651C0(slot, 0);
-    if ((s32)(u16)count < 2) {
+    if (count < 2) {
         D_005033A0->flags |= 8;
     } else {
         D_005033A0->flags |= 0x2000;

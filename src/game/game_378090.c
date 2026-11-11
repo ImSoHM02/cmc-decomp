@@ -363,17 +363,20 @@ s32 func_003796D0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_00379760(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkBattleObj *obj = D_004FDFD0->objs[op[0]];
     UnkBattleSide *s = D_004FDFD0->sides[op[0]];
-    u8 mode = op[1];
+    s32 mode = op[1];
     if (mode == 0) {
         s->unk0A = D_004934C8.menu.index;
         s->unk02 = D_004934C8.menu.count;
         s->unk0E = D_004934C8.menu.unk04;
-        s->base = s->pageBase();
+        if (s->unk0A < s->unk0E) {
+            s->base = s->unk0A + ((s->unk02 + s->unk06 - 1) / s->unk06) * s->unk06 - s->unk0E;
+        } else {
+            s->base = s->unk0A - s->unk0E;
+        }
     } else if (mode == 1) {
         D_004934C8.menu.index = s->unk0A;
         D_004934C8.menu.unk04 = s->unk0E;
@@ -385,7 +388,11 @@ s32 func_00379760(void) {
         }
         s->unk0E = D_004934C8.menu.unk04;
         obj->unk1466 = 0;
-        s->base = s->pageBase();
+        if (s->unk0A < s->unk0E) {
+            s->base = s->unk0A + ((s->unk02 + s->unk06 - 1) / s->unk06) * s->unk06 - s->unk0E;
+        } else {
+            s->base = s->unk0A - s->unk0E;
+        }
     } else if (mode == 3) {
     } else if (mode == 4) {
         D_004934C8.menu.values[2] = s->unk0A;
@@ -395,14 +402,13 @@ s32 func_00379760(void) {
     } else if (mode == 6) {
         D_00503230.current = D_004933B0[D_004934C8.menu.index];
     } else if (mode == 7) {
-        s->base = (s16)s->unk0A - (s16)s->unk0E;
+        s16 top = s->unk0A;
+        s16 first = s->unk0E;
+        s->base = top - first;
     }
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00379760);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_00379990(void) {
