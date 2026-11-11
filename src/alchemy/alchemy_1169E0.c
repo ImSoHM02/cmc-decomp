@@ -12765,7 +12765,49 @@ extern "C" igResult func_0014A960(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014A9B0);
+/* Reads the IGB file's meta-field buffer: for each name in the file finds the registered
+   internal object of that meta name and appends it (or NULL when there is none) to
+   _metaFieldListInFile. */
+extern "C" igResult func_0014A9B0(igIGBFile* file) {
+    bool found;
+    __internalObjectList* list;
+    if (func_0014C620(file, file->_metaFieldBufferSize) == D_0042B278) {
+        return D_0042B278;
+    }
+    file->_mfBuf = file->_chunk;
+    file->_file->vfunc64(file->_mfBuf, file->_metaFieldBufferSize, 1);
+    int* header = (int*)file->_mfBuf;
+    list = D_00470AE8;
+    int count = list->_count;
+    char* name = (char*)header + file->_metaFieldCount * 12;
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(header, file->_metaFieldCount * 3);
+    }
+    file->_metaFieldListInFile = igMetaFieldList::instantiateFromPool(file->_temporaryMemoryPool);
+    if (file->_metaFieldCount >= file->_metaFieldListInFile->_count) {
+        func_0013A370(file->_metaFieldListInFile, file->_metaFieldCount, 4);
+    }
+    for (int i = 0; i < file->_metaFieldCount; i++) {
+        found = false;
+        igObject* field = NULL;
+        for (int j = 0; j < count; j++) {
+            field = list->_data[j];
+            if (strcmp(field->getMeta()->_name._string, name) == 0) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            field = NULL;
+        } else {
+            field->getMeta(); /* the original makes this call and discards the result too */
+        }
+        func_00161B00(file->_metaFieldListInFile, field);
+        name += header[i * 3];
+    }
+    file->_mfBuf = NULL;
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc30__9igIGBFileFb);
 
