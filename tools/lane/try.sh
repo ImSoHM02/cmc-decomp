@@ -9,11 +9,11 @@
 # ("#nm" first: guarded; "//== @head": declarations put after the includes as one piece, skipped
 # only if that exact text is already there). A block whose function is in neither form stops the
 # run with a FAIL line and "TRY FAILED" before anything is built or scored. The script copies
-# src/UNIT.c to build/try/, puts the blocks in, builds the unit's objdiff base object and its
-# full-build object, prints the compiler errors and one score line per block (a bare block is
-# EXACT only when both objects have the original's code: the full build's INCLUDE_ASM
-# placeholders can change what 2.3 makes of later functions, fprcheck1; a "#nm" block is scored
-# in the base object only), then copies the source back (an EXIT trap, so
+# src/UNIT.c to build/try/, puts the blocks in, builds the unit's objdiff base object, prints the
+# compiler errors and one score line per block (a bare block exact in the base is compared again
+# in the full-build object, built only then, log build/try/UNIT.full.log: the full build's
+# INCLUDE_ASM placeholders can change what 2.3 makes of later functions, fprcheck1; a "#nm"
+# block is scored in the base object only), then copies the source back (an EXIT trap, so
 # also on an error or Ctrl-C). --keep then puts the blocks that scored EXACT back in, each in
 # #ifdef NON_MATCHING / #else INCLUDE_ASM / #endif (with the @head lines), ready for
 # tools/unguard_loop.sh. -v writes each differing function side by side to build/try/UNIT.chk
@@ -74,7 +74,7 @@ if ! "$PY" tools/lane/try.py put "$unit" "$blk"; then
     echo "TRY FAILED: a block could not be put in (FAIL lines above); nothing was built or scored"
     exit 1
 fi
-"$NINJA" "build/objdiff/$src.o" "build/$src.o" > "$dir/$base.cc.log" 2>&1
+"$NINJA" "build/objdiff/$src.o" > "$dir/$base.cc.log" 2>&1
 echo "ninja $?"
 grep -B1 -A2 "Error: " "$dir/$base.cc.log" | grep -v "^--" | head -30 | cut -c1-160
 syms=$dir/syms_$(basename "${blk%.*}").txt
