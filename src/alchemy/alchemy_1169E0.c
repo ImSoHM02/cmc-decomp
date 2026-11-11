@@ -19028,7 +19028,26 @@ extern "C" const char* func_001808C0(int value, igElfName* names) {
     return D_00427ED0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00180900);
+extern "C" char D_0042DDC0[];
+extern "C" char D_0042DDC8[];
+
+/* Writes the names of the set bits of flags (looked up in names) into buffer, separated by
+   D_0042DDC0 after the first; returns buffer. */
+extern "C" char* func_00180900(int flags, igElfName* names, char* buffer) {
+    int i;
+    *buffer = 0;
+    for (i = 0; i < 32; i++) {
+        int bit = flags & (1 << i);
+        if (bit) {
+            const char* name = func_001808C0(bit, names);
+            if (*name) {
+                const char* separator = *buffer ? D_00427ED0 : D_0042DDC0;
+                sprintf(buffer + strlen(buffer), D_0042DDC8, separator, name);
+            }
+        }
+    }
+    return buffer;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__9igElfFileFv);
 
