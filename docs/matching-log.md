@@ -5827,3 +5827,15 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - Exact and unguarded: `func_003855F0` (game_37E970, 164 bytes; `s32 i;` first, `i = 0;` after the actor pointer), `func_003731F0` (game_36EB00, 216; `req->index | (req->bank << 16)`, the call test negated, `if (result <= 0) return result;`), `func_002F5FA0` (game_2F5850, 180; `u32 lo = (u16)(...)`), `func_0038D3B0` (game_38C400, 248; `info` field on the left of the last three tests), `func_002F8190` (game_2F5850, 192; `b` and `mode` locals after `tempo`).
 - Closer, still guarded: `func_0035A3A0` (91 to 26 words, colouring), `func_002E6000` (69 to 26, colouring), `func_00326A50` (82 to 1, `f32 dy = 0.0f` for the game's unfolded zero add), `func_002D2D90` (103 to 7, an `else` arm), `func_00373130` (9 to 6), `func_0039AFA0` (12 to 1, difference 20).
 - Only open differences left (rows updated): `func_003B1960`, `func_003817E0`, `func_003BBBD0` (loop-end `nop`, 4); `func_0037AD60` (`divu`, loop `nop`); `func_003AE180` (24); `func_003B4720` (one `lb`); `func_00377B20`, `func_0038B070` (colouring); `func_002BB350` (struct-copy tail registers); `func_003C6EB0`, `func_002AFAA0` (mechanism 1 shapes still show).
+
+## isof1
+- The `sltu zero,v0; xori 1; beqz` test after func_00160B00 is an inlined function returning the
+  negated walk result, called positively: `inline bool igObject::isNotOfType(igMetaObject* meta)
+  { return !func_00160B00(this, meta); }` and `if (obj->isNotOfType(meta))`. func_0014B300
+  (0x14B300, 388 bytes) scores EXACT with it, under the unit's `igObject*` declaration and under a
+  `bool` one alike. Not it: a bool local tested with `!` or `== false` (sltu, bnez); a negated
+  bool or int local (sltu, xori, andi 0xFF, beqz); `!(bool)f()`; an inline returning the plain
+  result with `!` at the call (folds to bnez, pointer, int or bool declaration). func_0014B300 is
+  guarded until the member is ruled on. No shared declaration of func_00160B00 was made: game
+  units declare it `s32` and include igObject.h, so the member is declared in the class and
+  defined inline in alchemy_1169E0.c.
