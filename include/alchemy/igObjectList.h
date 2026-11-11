@@ -13,6 +13,11 @@ extern "C" void func_0013A800(igDataList* list, int index, int count, void* item
    (0x13AB90). Prototypes from registers only. */
 extern "C" int func_0013AAA0(igDataList* list, void* item, void* compare);
 extern "C" int func_0013AB90(igDataList* list, void* item, void* compare);
+class igObjectList;
+class igObject;
+/* hand: alch358. Binary search of an object list sorted by address: the index of key, or the
+   index to insert it at (0x116490, name unknown). */
+extern "C" int func_00116490(igObjectList* list, igObject* const& key);
 
 /* igObjectList: meta 0x0046F7D0, size 0x14, registered by func_0011F6F0.
    vtable 0x0045E1B0 (21 slots; from factory + getMeta slot).
@@ -35,6 +40,15 @@ public:
             igObjectRef::addRef(object);
         }
         func_0013A800(this, index, 1, &object);
+    }
+    /* hand: alch358 (ruling alch355). Counts object and inserts it at its place in a list kept
+       sorted by address (func_00147CC0 and func_0014A4A0 build an IGB file's unique-entry
+       list): the search and the insert take the parameter's stack slot. */
+    void insertSorted(igObject* object) {
+        if (object) {
+            igObjectRef::addRef(object);
+        }
+        func_0013A800(this, func_00116490(this, object), 1, &object);
     }
     /* hand: alch291 (ruling rename21). Stores object at index, counting the new element and
        releasing the old one (igVisualContext::vfunc41C and vfunc424). */
