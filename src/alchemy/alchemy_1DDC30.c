@@ -1,6 +1,7 @@
 #include "common.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
+#include "alchemy/igDriverDatabase.h" /* hand: alch321 */
 #include "alchemy/igResource.h" /* hand: sig31 */
 #include "alchemy/igIntMetaField.h" /* hand: alch17 */
 #include "alchemy/igAABox.h"
@@ -384,6 +385,8 @@ extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const
 extern "C" int func_0015D920(igMetaObject* meta, bool recursive); /* hand: alch139 */
 extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
 extern "C" igMemoryPool* func_00160E30(igObject* object);
+extern "C" void func_001604D0(igObject* object, igObject* source); /* hand: alch321 */
+extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char* name); /* hand: alch321 */
 extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va);
 extern igMetaField* D_00473030;
 extern "C" int func_00209FF0(igTraversal* traversal, igGeometry* geometry);
@@ -10691,7 +10694,22 @@ void igIniShaderFactory::vfunc44() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021B890);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021C130);
+extern "C" igRef<igStringObj> func_0021C2F0(igObject* object, const char* name);
+
+/* Makes a driver database from the named file's text: a copy of the ark core's database that
+   then reads the text; NULL when there is no text or it fails to parse. */
+extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* name) {
+    igRef<igDriverDatabase> database(NULL);
+    igRef<igStringObj> text = func_0021C2F0(object, name);
+    if (text) {
+        database.instantiate(func_00160E30(object));
+        func_001604D0(database, D_00470908->_driverDatabase);
+        if (!func_0013D9E0(database, text->getString(), name)) {
+            database = NULL;
+        }
+    }
+    return database;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021C2F0);
 
