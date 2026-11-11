@@ -12476,7 +12476,79 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igIGBFileFv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148A90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148BB0);
+extern "C" igResult func_0014C620(igIGBFile* file, int size);
+
+/* The IGB file header's 12 words as func_00148BB0 reads them (hand: alch349). */
+struct igIGBHeader {
+    int _entryBufferSize;      /* 0x00 */
+    int _entryCount;           /* 0x04 */
+    int _metaObjectBufferSize; /* 0x08 */
+    int _metaObjectCount;      /* 0x0C */
+    int _objectBufferSize;     /* 0x10 */
+    int _objectCount;          /* 0x14 */
+    int _memoryRefBufferSize;  /* 0x18 */
+    int _memoryRefCount;       /* 0x1C */
+    int _metaFieldBufferSize;  /* 0x20 */
+    int _metaFieldCount;       /* 0x24 */
+    int _magicCookie;          /* 0x28 */
+    union {
+        unsigned short _version; /* the low half: the format version */
+        int _flags;              /* the high bits: info, external, shared entries; 1: version 1 */
+    };                         /* 0x2C */
+};
+
+/* Reads the IGB header into the chunk: swaps it when the magic cookie matches only swapped,
+   fails on a wrong cookie or a version above 6, then takes the flags and the section sizes. */
+extern "C" igResult func_00148BB0(igIGBFile* file) {
+    if (func_0014C620(file, 0xC0) == D_0042B278) {
+        return D_0042B278;
+    }
+    igIGBHeader* header = (igIGBHeader*)file->_chunk;
+    file->_file->vfunc64(header, 4, 12);
+    if (!D_0046FCC8) {
+        igIntMetaField::registerClass();
+    }
+    file->imf = D_0046FCC8;
+    if (!D_0046F5C8) {
+        igShortMetaField::registerClass();
+    }
+    file->smf = D_0046F5C8;
+    if (header->_magicCookie != file->_magicCookie) {
+        file->imf->vfuncC8(header, 12);
+        if (header->_magicCookie == file->_magicCookie) {
+            file->_endianSwap = true;
+        }
+    } else {
+        file->_endianSwap = false;
+    }
+    if (header->_magicCookie != file->_magicCookie) {
+        return D_0042B278;
+    }
+    file->_magicVersion = header->_version;
+    if (file->_magicVersion > 6) {
+        return D_0042B278;
+    }
+    file->_hasInfo = (header->_flags & 0x80000000) != 0;
+    file->_hasExternal = (header->_flags & 0x40000000) > 0;
+    file->_sharedEntries = (header->_flags & 0x20000000) > 0;
+    file->_hasVersion1Cruft = header->_flags == 1;
+    if (file->_hasVersion1Cruft) {
+        file->_version1CruftMultiply = 1;
+    } else {
+        file->_version1CruftMultiply = 0;
+    }
+    file->_entryBufferSize = header->_entryBufferSize;
+    file->_entryCount = header->_entryCount;
+    file->_metaObjectBufferSize = header->_metaObjectBufferSize;
+    file->_metaObjectCount = header->_metaObjectCount;
+    file->_objectBufferSize = header->_objectBufferSize;
+    file->_objectCount = header->_objectCount;
+    file->_memoryRefBufferSize = header->_memoryRefBufferSize;
+    file->_memoryRefCount = header->_memoryRefCount;
+    file->_metaFieldBufferSize = header->_metaFieldBufferSize;
+    file->_metaFieldCount = header->_metaFieldCount;
+    return D_0042B270;
+}
 
 extern "C" igResult func_0014C620(igIGBFile* file, int size);
 
