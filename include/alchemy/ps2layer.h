@@ -110,6 +110,11 @@ void func_002614B0(int value);
    and frame-buffer areas. func_0025FE20 takes one and records the size and format;
    func_00260590 frees it and merges its area back into the free list (sig28). */
 Ps2VramBlock* func_0025FE20(int arg0, int w, int h, int z, int kind);
+/* Stores clut as the block's CLUT block (word 0x24) (rename26). */ /* hand: rename26 */
+void func_00260390(Ps2VramBlock* block, Ps2VramBlock* clut);
+/* Ends a render list: the handle is igPsx2VertexStream's int field (the 241750 node it
+   casts back); waits for it, then frees the node chain (rename26). */ /* hand: rename26 */
+void func_00244D00(int handle);
 void func_00260590(Ps2VramBlock* block);
 /* Returns the block's 64-bit word 0x00: the draw sequence that last used it, which
    igPsx2VisualContext waits for (func_00246550(2, ...)) before freeing it (sig27, sig28). */

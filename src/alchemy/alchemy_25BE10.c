@@ -557,9 +557,9 @@ extern "C" Ps2VramBlock* func_0025FE20(int arg0, int w, int h, int z, int kind)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260350);
 
-extern "C" void func_00260390(int* p, int value)
+extern "C" void func_00260390(Ps2VramBlock* block, Ps2VramBlock* clut)
 {
-    p[9] = value;
+    block->_24 = clut;
 }
 
 extern "C" void func_002603A0(Ps2VramBlock* block)

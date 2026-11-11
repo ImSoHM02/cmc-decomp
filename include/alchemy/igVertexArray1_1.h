@@ -35,7 +35,7 @@ public:
     virtual unsigned char vfuncBC(int index, int vertex); /* 0xBC */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual void vfuncCC(int index, float value); /* 0xCC */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual float vfuncD0(int index); /* 0xD0 */ /* hand: alch19 */ /* vtab7: in both vtables */
-    virtual void vfuncD4(int index, const igVec2f* value); /* 0xD4 */ /* hand: alch19 */ /* vtab7: in both vtables */
+    virtual void vfuncD4(int index, igVec2f value); /* 0xD4 */ /* hand: alch19, rename26 */ /* vtab7: in both vtables */
     virtual void vfuncD8(int index, igVec2f* value); /* 0xD8 */ /* hand: alch19 */ /* vtab7: in both vtables */
     virtual int vfuncE0(unsigned int* format, int count, int access, igVisualContext* context); /* 0xE0, slot 0x58's arguments (one implementation, no callers seen: provisional) */ /* vtab7: in both vtables */ /* hand: sig14 */
     virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */ /* vtab7: in both vtables */

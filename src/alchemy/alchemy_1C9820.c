@@ -206,7 +206,7 @@ extern "C" float* func_001C9F30(UnkMorphVertex* vertex);
 extern "C" void func_001C9F40(igVec3f* out, const igVec3f* a, const igVec3f* b, float t);
 extern "C" float* func_001C9F80(UnkMorphVertex* vertex);
 extern "C" float* func_001C9F90(UnkMorphVertex* vertex);
-extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, const igVec2f* size);
+extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, igVec2f size);
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
    and its 0x54 pair plus its 0x5C pair times t, through sink (slot 0x88 and func_001A6FA0,
@@ -223,8 +223,7 @@ extern "C" void func_001C9C90(unsigned int count, unsigned int first, char* base
             func_001C9F40(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex), t);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->vfunc88(i, &value);
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -233,8 +232,7 @@ extern "C" void func_001C9C90(unsigned int count, unsigned int first, char* base
             func_001C9F40(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex), t);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->vfunc6C(i, &value);
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -338,8 +336,7 @@ extern "C" void func_001CA240(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->vfunc88(i, &value);
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -349,8 +346,7 @@ extern "C" void func_001CA240(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->vfunc6C(i, &value);
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -497,8 +493,7 @@ extern "C" void func_001CABB0(unsigned int count, unsigned int first, char* base
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->vfunc88(i, &value);
             sink->vfunc90(i, func_001DC8D0(&color, 1));
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -510,8 +505,7 @@ extern "C" void func_001CABB0(unsigned int count, unsigned int first, char* base
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->vfunc6C(i, &value);
             target->vfunc9C(i, func_001DC8D0(&color, 1));
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -575,8 +569,7 @@ extern "C" void func_001CB1E0(unsigned int count, unsigned int first, char* base
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->vfunc88(i, &value);
             sink->vfunc90(i, func_001DC8D0(&color, 1));
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -588,8 +581,7 @@ extern "C" void func_001CB1E0(unsigned int count, unsigned int first, char* base
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->vfunc6C(i, &value);
             target->vfunc9C(i, func_001DC8D0(&color, 1));
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -688,8 +680,7 @@ extern "C" void func_001CBAA0(unsigned int count, unsigned int first, char* base
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->vfunc88(i, &value);
             sink->vfunc90(i, func_001DC8D0(&color, 1));
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -701,8 +692,7 @@ extern "C" void func_001CBAA0(unsigned int count, unsigned int first, char* base
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->vfunc6C(i, &value);
             target->vfunc9C(i, func_001DC8D0(&color, 1));
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -769,8 +759,7 @@ extern "C" void func_001CC100(unsigned int count, unsigned int first, char* base
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->vfunc88(i, &value);
             sink->vfunc90(i, func_001DC8D0(&color, 1));
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -783,8 +772,7 @@ extern "C" void func_001CC100(unsigned int count, unsigned int first, char* base
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->vfunc6C(i, &value);
             target->vfunc9C(i, func_001DC8D0(&color, 1));
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -882,8 +870,7 @@ extern "C" void func_001CC920(unsigned int count, unsigned int first, char* base
                           (igVec3f*)func_001CC6A0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->vfunc88(i, &value);
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -893,8 +880,7 @@ extern "C" void func_001CC920(unsigned int count, unsigned int first, char* base
                           (igVec3f*)func_001CC6A0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->vfunc6C(i, &value);
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -949,8 +935,7 @@ extern "C" void func_001CCE50(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->vfunc88(i, &value);
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -961,8 +946,7 @@ extern "C" void func_001CCE50(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->vfunc6C(i, &value);
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -1056,8 +1040,7 @@ extern "C" void func_001CD6D0(unsigned int count, unsigned int first, char* base
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->vfunc88(i, &value);
             sink->vfunc90(i, func_001DC8D0(&color, 1));
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -1070,8 +1053,7 @@ extern "C" void func_001CD6D0(unsigned int count, unsigned int first, char* base
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->vfunc6C(i, &value);
             target->vfunc9C(i, func_001DC8D0(&color, 1));
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -1134,8 +1116,7 @@ extern "C" void func_001CDD50(unsigned int count, unsigned int first, char* base
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->vfunc88(i, &value);
             sink->vfunc90(i, func_001DC8D0(&color, 1));
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -1148,8 +1129,7 @@ extern "C" void func_001CDD50(unsigned int count, unsigned int first, char* base
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->vfunc6C(i, &value);
             target->vfunc9C(i, func_001DC8D0(&color, 1));
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -1245,8 +1225,7 @@ extern "C" void func_001CE690(unsigned int count, unsigned int first, char* base
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->vfunc88(i, &value);
             sink->vfunc90(i, func_001DC8D0(&color, 1));
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -1259,8 +1238,7 @@ extern "C" void func_001CE690(unsigned int count, unsigned int first, char* base
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->vfunc6C(i, &value);
             target->vfunc9C(i, func_001DC8D0(&color, 1));
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }
@@ -1326,8 +1304,7 @@ extern "C" void func_001CED40(unsigned int count, unsigned int first, char* base
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->vfunc88(i, &value);
             sink->vfunc90(i, func_001DC8D0(&color, 1));
-            igVec2f size = pair;
-            func_001A6FA0(sink, i, &size);
+            func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
     } else {
@@ -1341,8 +1318,7 @@ extern "C" void func_001CED40(unsigned int count, unsigned int first, char* base
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->vfunc6C(i, &value);
             target->vfunc9C(i, func_001DC8D0(&color, 1));
-            igVec2f copy = pair;
-            target->vfuncD4(i, &copy);
+            target->vfuncD4(i, pair);
         }
     }
 }

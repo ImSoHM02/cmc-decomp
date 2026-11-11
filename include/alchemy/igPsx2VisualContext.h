@@ -221,7 +221,7 @@ public:
     virtual int vfunc294(); /* 0x294 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc298(unsigned int writeMask); /* 0x298 */ /* hand: alch24 */
     virtual int vfunc29C(); /* 0x29C override; signature from igVisualContext */ /* hand: toolsfix6 */
-    virtual void vfunc2A0(); /* 0x2A0 placeholder, signature unknown */
+    virtual int vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8); /* 0x2A0 arg1 indexes the 0x364 list, arg2 the 0x144 list; arg3..arg8 go to func_0025DA80/E280/E640 by the entry's kind; returns 1 */ /* hand: rename26 */
     virtual void vfunc2A4(int a, int b, int c, int d, int e, int f); /* 0x2A4 */ /* hand: alch19 */
     virtual bool vfunc2A8(); /* 0x2A8 hand: alch182, returns true; ticks the node list at 0x610 */
     virtual void vfunc2AC(); /* 0x2AC per-frame timer step (_timer 0x5C as a float), then flushes the finished buffer nodes from 0x610 */ /* hand: rename16 */
