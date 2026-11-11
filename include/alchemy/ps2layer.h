@@ -80,6 +80,12 @@ void func_00260450(Ps2VramBlock* block);
 /* GS memory list nodes (23DC20): word 0xC holds the block (sig28). */
 Ps2VramBlock* func_00240860(Ps2ListNode* node);
 void func_00240CE0(Ps2ListNode* node);
+/* Resets the GS frame setup; igPsx2VisualContext::vfuncB8 calls it when leaving a kind-2
+   render buffer (rename16). */
+void func_0025EDC0();
+/* Sets a block up as the render target; vfuncB8 passes a kind-2 buffer's words 0x28/0x2C
+   (rename16). */
+void func_0025EA10(Ps2VramBlock* block, int arg1);
 /* Takes a GS memory list node of a kind for data (1911B0's CLUT upload, alch282). */
 Ps2ListNode* func_00240870(int kind, int arg1, int arg2, void* data);
 /* Called on a CLUT block before func_001B3F80 refills it (alch282). */
