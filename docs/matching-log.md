@@ -6053,3 +6053,7 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - func_0021CA90 not written: its result is set through `igRef::instantiate`-style release-then-create of an igStringObj, and `func_0011A840` is `igStringObj::instantiateFromPool` (proposed rename).
 - func_001FF840 (igAnimationDatabase save helper, 130 instructions, 520 bytes) exact on the first build: a counted `igObjectRef ref(object)`, igTObjectList's inline `find(T* item)` (the by-value copy at 0x54) through a cast of the `igObject*` list parameter, then `igRef<igNamedObject> named(igDynamicCast<igNamedObject>(ref))` with the success path nested and `return false` last.
 - func_0022AC30 (igSorter compound-package close, 129 instructions, 516 bytes) guarded: 35 lines, an s1/s2 swap between the sorter and the append's list (row).
+
+## alch333
+
+- igPsx2VisualContext::vfunc438 (alchemy_1911B0, 199 instructions): guarded draft, 132 diff (block `build/alch333/p438k.txt`, row in hard-functions.md). MWCC takes GCC-style inline asm with "r" operands and `vf` register names inside a C function and schedules the asm's instructions with the C around them (the `mfc1` for a float "r" operand lands right before its use). Two adjacent `&=` on an address-taken local merge into one `and`; a statement with code between them keeps the target's store/reload steps. Loop counters' registers follow scope: one shared counter vs per-loop `for (int v...)` swap s0/s1.
