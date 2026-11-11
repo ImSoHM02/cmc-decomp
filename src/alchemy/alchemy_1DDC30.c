@@ -2,6 +2,7 @@
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igDriverDatabase.h" /* hand: alch321 */
+#include "alchemy/igImage.h" /* hand: alch324 */
 #include "alchemy/igObjectList.h" /* hand: alch321 */
 #include "alchemy/igResource.h" /* hand: sig31 */
 #include "alchemy/igIntMetaField.h" /* hand: alch17 */
@@ -9494,7 +9495,56 @@ extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) 
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002087A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208830);
+/* View of the geometry class whose common-traversal callback is func_00208830 (name unknown):
+   a fade by the distance of its centre from the eye. Invented names (alch324). */
+struct UnkFadeGeometry : public igGeometry {
+    unsigned char _unknown2C[0x1C];
+    int _fadeMode; /* 0x48: 0 linear, 1 squared, 2 square root, 3 always opaque */
+    igVec3f _center; /* 0x4C */
+    float _near; /* 0x58: fully opaque at or below this distance */
+    float _far; /* 0x5C: fully transparent at or beyond this distance */
+};
+extern "C" void func_002211F0(UnkFadeGeometry* geometry, float alpha);
+/* Fades the geometry by the eye-space distance of its centre (through the current model-view
+   matrix), then draws it as a geometry. */
+extern "C" int func_00208830(igCommonTraversal* traversal, UnkFadeGeometry* geometry) {
+    igVec3f eye;
+    igVec3f center = geometry->_center;
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_cachedOverride >= 0) {
+        top = ((igModelViewMatrixAttr**)stack->_data)[stack->_cachedOverride];
+    } else if (stack->_count != 0) {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    } else {
+        top = (igModelViewMatrixAttr*)(igAttr*)stack->_default;
+    }
+    const igMatrix44f* matrix = &top->_m;
+    if (geometry->_flags & 0x20) {
+        return 0;
+    }
+    func_001DC690(&eye, &center, matrix);
+    float distance = sqrtf(eye.x * eye.x + eye.y * eye.y + eye.z * eye.z);
+    float nearD = geometry->_near;
+    float farD = geometry->_far;
+    if (distance <= nearD || geometry->_fadeMode == 3) {
+        func_002211F0(geometry, 1.0f);
+    } else if (distance >= farD) {
+        func_002211F0(geometry, 0.0f);
+    } else {
+        float t = (farD - distance) / (farD - nearD);
+        if (geometry->_fadeMode == 0) {
+            func_002211F0(geometry, t);
+        } else if (geometry->_fadeMode == 1) {
+            func_002211F0(geometry, t * t);
+        } else if (geometry->_fadeMode == 2) {
+            func_002211F0(geometry, sqrtf(t));
+        }
+    }
+    return func_00209FF0(traversal, geometry);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208A10);
 
@@ -10056,7 +10106,37 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DF70);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E070);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E4A0);
+/* Records, for each model-view attr of the traversal's list, every place it takes in the
+   graph's compiled list: the attr's index in _srcMvmAttrIdx and the slot's address in
+   _destMvmAttrPtr. */
+extern "C" void func_0020E4A0(igCompiledGraph* graph, igCompileTraversal* traversal) {
+    int count = traversal->_mvmList->_count;
+    for (int i = 0; i < count; i++) {
+        int index;
+        igModelViewMatrixAttr* attr = ((igModelViewMatrixAttr**)traversal->_mvmList->_data)[i];
+        index = graph->_compiledList->find(attr, 0);
+        while (index != -1) {
+            int n = graph->_srcMvmAttrIdx->getCount();
+            igIntList* indices = graph->_srcMvmAttrIdx;
+            if (n < indices->getCapacity()) {
+                indices->_count++;
+            } else {
+                func_0013A480(indices, n + 1, sizeof(int));
+            }
+            ((int*)indices->_data)[n] = i;
+            igAttr** slot = &((igAttr**)graph->_compiledList->_data)[index];
+            int m = graph->_destMvmAttrPtr->getCount();
+            igNonRefCountedAttrList* slots = graph->_destMvmAttrPtr;
+            if (m < slots->getCapacity()) {
+                slots->_count++;
+            } else {
+                func_0013A480(slots, m + 1, sizeof(igAttr*));
+            }
+            ((igAttr***)slots->_data)[m] = slot;
+            index = graph->_compiledList->find(attr, index + 1);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E680);
 
@@ -11162,7 +11242,42 @@ extern "C" void func_00220BB0(UnkMorphNode* node, long time) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220BF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220CF0);
+/* Finds the key frames around time in a sorted time list: *hi is the first key at or after
+   time, *lo the one before it, *t the fraction of the way from *lo to *hi. Past the last key a
+   looping sequence interpolates from the last key towards the animation's end (back to key 0);
+   otherwise it holds the last key. */
+extern "C" void func_00220CF0(igMorphSequence* sequence, int* lo, int* hi, float* t, igUnsignedIntList* times,
+                              int count, unsigned int time) {
+    if (count <= 0) {
+        *lo = 0;
+        *hi = 0;
+        *t = 0.0f;
+        return;
+    }
+    *hi = 0;
+    while (*hi < count && time > ((unsigned int*)times->_data)[*hi]) {
+        (*hi)++;
+    }
+    if (*hi >= count) {
+        if (sequence->_playMode == igMorphSequence::LOOP) {
+            *lo = count - 1;
+            *hi = 0;
+            *t = (float)(time - ((unsigned int*)times->_data)[*lo]) /
+                 (float)(sequence->_animationDuration - ((unsigned int*)times->_data)[*lo]);
+        } else {
+            *hi = count - 1;
+            *lo = count - 1;
+            *t = 0.0f;
+        }
+    } else if (*hi == 0) {
+        *lo = *hi;
+        *t = 0.0f;
+    } else {
+        *lo = *hi - 1;
+        *t = (float)(time - ((unsigned int*)times->_data)[*lo]) /
+             (float)(((unsigned int*)times->_data)[*hi] - ((unsigned int*)times->_data)[*lo]);
+    }
+}
 
 extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time) {
     func_00220EE0(sequence, instance->_coef, time);
@@ -11376,6 +11491,10 @@ struct UnkTransformNode {
     igAttr* _attrC0; /* 0xC0 */
     igAttr* _attrC4; /* 0xC4 */
     UnkTransformSource* _source; /* 0xC8 */
+    unsigned char _unknownCC[0x18];
+    igAttr* _attrE4; /* 0xE4 (sorted by func_00224700) */
+    igAttr* _attrE8; /* 0xE8 (sorted by func_00224700) */
+    bool _sortExtra; /* 0xEC */
 };
 
 extern "C" void func_0022AB20(igSorter* sorter, int a, int b);
@@ -11419,7 +11538,7 @@ extern "C" igAttr* func_00224380(UnkTransformNode* node, igCommonTraversal* trav
     return node->_attrA4;
 }
 
-extern "C" void func_00224700(char* object, char* other);
+extern "C" void func_00224700(UnkTransformNode* node, igCommonTraversal* traversal);
 extern "C" void func_00224760(igGroup* group, igTraversal* traversal);
 extern igAttr* D_00473DF0;
 extern igAttr* D_00473E08;
@@ -11459,16 +11578,17 @@ extern "C" void func_00224540(UnkTransformNode* node, igObject* t) {
     func_00201E30(stack, attr);
     func_00201E30(stack, D_00473DF0);
     func_00201E30(stack, traversal->_matrixOptimization);
-    func_00224700((char*)node, (char*)traversal);
+    func_00224700(node, traversal);
     func_0022AC30(traversal->_sorter);
 }
 
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager);
 
-extern "C" void func_00224700(char* object, char* other) {
-    if (*(bool*)(object + 0xEC)) {
-        func_002280E0(*(igSorter**)(other + 0x44), *(igAttr**)(object + 0xE4), *(igAttrStackManager**)(other + 0x34));
-        func_002280E0(*(igSorter**)(other + 0x44), *(igAttr**)(object + 0xE8), *(igAttrStackManager**)(other + 0x34));
+/* When the node's flag at 0xEC is set, sorts its two attributes at 0xE4 and 0xE8. */
+extern "C" void func_00224700(UnkTransformNode* node, igCommonTraversal* traversal) {
+    if (node->_sortExtra) {
+        func_002280E0(traversal->_sorter, node->_attrE4, traversal->_attrStack);
+        func_002280E0(traversal->_sorter, node->_attrE8, traversal->_attrStack);
     }
 }
 
@@ -12858,7 +12978,29 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncBC__26igPsx2Environm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__26igPsx2EnvironmentMapShaderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC4__26igPsx2EnvironmentMapShaderFv);
+extern "C" void func_00114410(igTextureCubeAttr* attr, int mode);
+/* The PS2 set-up: a sphere-mapped environment texture, a gloss image in format 1, then fresh
+   tex-gen matrix, blend-function and multi-pass attrs. */
+void igPsx2EnvironmentMapShader::vfuncC4() {
+    igEnvironmentMapShader2::vfuncC4();
+    _envMapTexture->_applyType = igTextureCubeAttr::SPHERE_MAP;
+    bool hasImage = _envMapTexture->getImage(0) != NULL;
+    if (!hasImage) {
+        func_00211920(_envMapTexture);
+    }
+    if (_glossMapTexture && _glossMapTexture->getImage(0) && _glossMapTexture->getImage(0)->_pfmt == 0) {
+        _glossMapTexture->getImage(0)->vfunc70((IG_GFX_TEXTURE_FORMAT)1);
+    }
+    if (_discardUnusedImages) {
+        func_00114410(_envMapTexture, 1);
+    }
+    _envMapCoordSource->setMode((IG_GFX_TEXTURE_COORD_SOURCE)2);
+    _envMapTexGenMatrix.instantiate(func_00160E30(this));
+    _envMapBlendFunc.instantiate(func_00160E30(this));
+    _envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)1);
+    _envMapBlendFunc->setDst((IG_GFX_BLENDING_FUNCTION)1);
+    _multiPassEnable.instantiate(func_00160E30(this));
+}
 
 /* Releases the shader's PS2 attributes after the base class's step. */
 void igPsx2EnvironmentMapShader::vfuncC8() {

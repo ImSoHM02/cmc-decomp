@@ -1,31 +1,33 @@
-# alchemy_1DDC30 hand-off (after alch321)
-Scripts: `build/alch321/` (apply.py, guard.py, rowcheck.py, head1.py with R set; cands2.py;
-twinfind.py). apply.py and guard.py do not place `//== @head` lines: add prototypes by a small
-script after the `/* hand: alch321 */` lines near `func_00160E30`'s declaration (ap1-ap3.py).
+# alchemy_1DDC30 hand-off (after alch324)
+Scripts: `build/alch324/` (apply.py, guard.py, rowcheck.py with R set; cands2.py, twinfind.py;
+d2.py adds log/handbook lines by key). Copy them, then set R with the Edit tool.
 
-Done in alch321 (exact, unguarded):
-- func_0021C130 (436 bytes): by-value igRef<igDriverDatabase>; new inline `igStringObj::getString()`.
-- func_00203220 (468 bytes): box over a transform sequence's keys; new inline `igAABox::makeEmpty()`.
-Guarded: func_002194F0 (row in hard-functions.md, 15 diff lines, s-registers only; dump in
-build/alch321/dread.txt).
+Done in alch324 (exact, unguarded):
+- func_00224700 retyped `(UnkTransformNode*, igCommonTraversal*)`; func_00224540's casts gone.
+- func_00208830 (472 bytes): distance fade callback, unit view `UnkFadeGeometry`; `sqrtf`.
+- func_0020E4A0 (476 bytes): igCompiledGraph model-view slots; new inline
+  `igTNonRefCountedObjectList<T>::find(T* item, int start)` -> `find(&item, start)`.
+- func_00220CF0 (472 bytes): morph key-frame bracket search (leaf).
+- igPsx2EnvironmentMapShader::vfuncC4 (472 bytes); `alchemy/igImage.h` now included.
 
 Levers that worked
-- An inline getter written as a call argument: its branch comes after the earlier arguments'
-  loads (`lw a0` in the `bnez` delay slot). A local with `if (!s) s = D_003F0408;` before the call
-  put the load after the join. May also settle alch318's alchemy_1169E0 rows (func_00166360,
-  func_00167F50, igPsx2Folder::vfunc58/5C): another lane's unit, not tried here.
-- `igRef<igAABox> x(...)` then `x->makeEmpty()` reads the pointer once; the written-out chained
-  stores re-read it before the max stores.
-- Success path nested (`if (isA) { ... return true; } return false;`) where the target lays the
-  success block first.
+- Key copied to a stack slot per search: the by-value item passed by address (`find(&item, start)`);
+  a plain conversion to the base's `find(const T&, int)` kept it in a register.
+- `igRef::instantiate(pool)` where the target releases the old pointer after `func_00160E30`
+  and stores the new one raw (not an `igRef<T>(..., igTakeOver)` assignment).
+- Operand order `time > key` put the `sltu` in `at` (the `key < time` spelling used v1).
+- s-registers: `int index;` declared before the attr local swapped them into place.
+- A pointer computed before an early return (`const igMatrix44f* matrix = &top->_m;`) when
+  the target's `addiu` sits before the flag test.
 
 Open targets, in order
-1. func_002194F0 row: try `mwdump_read --sim` on value's live range.
-2. rowcheck 116-256 from func_00208830 (float, sqrt `c1` ops: check how other units write sqrtf),
-   func_0020E4A0, func_00220CF0, igPsx2EnvironmentMapShader::vfuncC4, func_00204560, ...
-3. func_002018D0 (binary search), func_002143F0 (inline child count; drafts in alch318's m1/m2).
-4. func_00222F90 row; igGroup::vfunc40 and func_0020B8F0 rows.
+1. func_00204560, then rowcheck 100-256 (`py -3 build/alch324/rowcheck.py build/alch324/cands.txt
+   100 256` after `cands2.py 256`): func_0022B1E0, igCompileTraversal::vfunc54/74, func_0021CA90,
+   func_00225B90, func_001FF840, func_0022AC30, ...
+2. igEnvironmentMapShader2::vfuncC4 (the base of the one matched here) and its siblings C8/A8/B8.
+3. func_002018D0 (binary search), func_002143F0 (inline child count; drafts m1/m2).
+4. func_002194F0 / func_00222F90 rows; igGroup::vfunc40 and func_0020B8F0 rows.
 
 Skip: as alch318's hand-off (alch252's list, func_00219930, func_0022D670, func_0021E480).
-Constructs for a ruling: `igStringObj::getString()` and `igAABox::makeEmpty()` (new inline
-members in generated headers, hand-marked).
+Constructs for a ruling: the new `find(T* item, int start)` pair in igNonRefCountedObjectList.h;
+the `UnkFadeGeometry` view; `_sortExtra`/`_attrE4`/`_attrE8` on UnkTransformNode.

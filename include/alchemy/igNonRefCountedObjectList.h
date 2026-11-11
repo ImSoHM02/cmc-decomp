@@ -40,6 +40,19 @@ public:
         }
         return -1;
     }
+    /* hand: alch324. The search from start (func_0020E4A0): as find above, the item's address
+       goes to the search, so each search stores its copy to the stack. */
+    int find(T* item, int start) {
+        return find(&item, start);
+    }
+    int find(T* const* item, int start) {
+        for (int i = start; i < _count; i++) {
+            if (*item == ((T**)_data)[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
 };
 
 #endif
