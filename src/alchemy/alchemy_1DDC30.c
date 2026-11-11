@@ -12595,7 +12595,37 @@ bool igMorphBase::vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned 
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F110);
+extern float D_003F6888; /* hand: alch370, a new coefficient's initial value */
+extern float D_003F6890; /* hand: alch370, a new old-coefficient's initial value */
+extern unsigned char D_0046E7A8; /* hand: alch370, a new coefficient source's initial value */
+/* hand: alch370. Creates the morph instance's coefficient lists on first use (one entry per
+   base coefficient, set to their initial values), then tells whether any of the first count
+   coefficients differs from its old value. */
+extern "C" bool func_0021F110(igMorphInstance* instance, int count) {
+    bool changed = false;
+    if (!instance->_coef) {
+        int n = instance->_base->_coefCount;
+        instance->_coef = igRef<igFloatList>(igFloatList::instantiateFromPool(func_00160E30(instance)), igTakeOver);
+        instance->_oldCoef = igRef<igFloatList>(igFloatList::instantiateFromPool(func_00160E30(instance)), igTakeOver);
+        instance->_coefSource =
+            igRef<igUnsignedCharList>(igUnsignedCharList::instantiateFromPool(func_00160E30(instance)), igTakeOver);
+        instance->_coef->setCount(n, 4);
+        instance->_oldCoef->setCount(n, 4);
+        instance->_coefSource->setCount(n, 1);
+        for (int i = 0; i < n; i++) {
+            instance->_coef->set(i, D_003F6888);
+            instance->_oldCoef->set(i, D_003F6890);
+            instance->_coefSource->set(i, D_0046E7A8);
+        }
+    }
+    for (int i = 0; i < count; i++) {
+        if (instance->_oldCoef->get(i) != instance->_coef->get(i)) {
+            changed = true;
+            break;
+        }
+    }
+    return changed;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F4D0);
 
