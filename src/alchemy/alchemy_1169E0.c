@@ -16458,7 +16458,25 @@ extern "C" int func_00167150(igRegistry* registry, const char* section, const ch
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001671A0);
+/* Clears the registry: releases and drops the additional section names, then clears the
+   value table. */
+extern "C" void func_001671A0(igRegistry* registry) {
+    igStringObjList* names = registry->_additionalSectionNames;
+    int count = names->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        igStringObj* name = ((igStringObj**)names->_data)[i];
+        if (name) {
+            igObjectRef::release(name);
+        }
+    }
+    count = names->_count;
+    for (i = 0; i < count; i++) {
+        ((igStringObj**)names->_data)[i] = NULL;
+    }
+    names->_count = 0;
+    func_00161A50(registry->_valueTable);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167270);
 
