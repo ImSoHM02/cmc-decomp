@@ -4413,7 +4413,53 @@ void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Draws the geometry: one strip directly, several through the strip lengths (alch285; 65 diffs, scheduling: hard-functions row). */
+void igGeometryAttr1_5::vfunc58(igVisualContext* context) {
+    igPsx2VisualContext* ctx = (igPsx2VisualContext*)context;
+    ctx->igPsx2VisualContext::vfuncE4(_vertexArray);
+    igIndexArray* indexArray = _indexArray;
+    IG_GFX_DRAW primType = _primType;
+    unsigned int numPrims = _numPrims;
+    igPrimLengthArray* strips = _stripLengths;
+    unsigned int offset = _offset;
+    if (indexArray) {
+        ctx->igPsx2VisualContext::vfuncE8(indexArray);
+    }
+    if (strips) {
+        int mode;
+        int trim = 2;
+        if (primType == 2) {
+            mode = 0;
+            trim = 1;
+        } else if (primType == 4) {
+            mode = 1;
+        } else if (primType == 5) {
+            mode = 2;
+        } else {
+            return;
+        }
+        switch (numPrims) {
+        case 0:
+            break;
+        case 1:
+            ctx->igPsx2VisualContext::vfunc110(primType, strips->vfunc64(0) - trim, offset);
+            break;
+        default:
+            ctx->igPsx2VisualContext::vfuncF4(strips);
+            ctx->igPsx2VisualContext::vfunc11C(mode, numPrims, offset, 0);
+            break;
+        }
+    } else {
+        ctx->igPsx2VisualContext::vfunc110(primType, numPrims, offset);
+    }
+    if (indexArray) {
+        ctx->igPsx2VisualContext::vfuncE8(NULL);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometryAttr1_5FP15igVisualContext);
+#endif
 
 bool igGeometryAttr1_5::vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
     _primType = primType;
