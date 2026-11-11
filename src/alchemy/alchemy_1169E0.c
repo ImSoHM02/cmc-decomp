@@ -18312,12 +18312,11 @@ bool igSymbolTable::vfunc74(unsigned int address, unsigned int size, int index) 
     return true;
 }
 
-#ifdef NON_MATCHING
 extern "C" int D_003F0418; /* the empty slot igSymbolTable::vfunc78 fills _hashIndex with */
 struct igSymbol {
     int name;
     unsigned int address;
-    unsigned int size;
+    int size; /* passed to vfunc74's unsigned size: the target evaluates it before the index */
     int file;
 };
 void igSymbolTable::vfunc78(int capacity) {
@@ -18346,9 +18345,6 @@ void igSymbolTable::vfunc78(int capacity) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__13igSymbolTableFi);
-#endif
 
 igResult igThread::vfuncC0(Priority priority) {
     _priority = priority;

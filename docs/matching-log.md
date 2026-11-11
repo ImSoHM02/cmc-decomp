@@ -5947,3 +5947,7 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - game_2C3500: `func_002C77C0` (5 words: the `func_002AE180` argument schedule) and `func_002C7CD0` (objdiff 100%, full build 4 bytes: `$f13` for `$f12` in the first `func_002C4210` call) guarded with rows. Lever for both: no `default:` in the step switch; `default: return 0x80;` makes 2.3 fill the slot of `if (!func_002B1F30(h)) break;` from the `li v0, 0x80` block, where the game fills it from the fall-through.
 - objdiff scored `func_002C7CD0` exact while the full build differed in FPR numbers (`mtc1 zero, f13` for `f12`): check float-argument functions with the full build before putting them in bare.
 - Skipped: `func_002C6120` and `func_002C3E60` (a `nop` after a call block in a loop, 33); `func_002C6720` and `func_002C5D70` (`nop`s after `mtc1` and around `div.s` before a call, 5/21; `beql` in 6720).
+
+## alch320
+- alchemy_1169E0: `igSymbolTable::vfunc78` exact and bare (400 bytes): the record field `size` typed `int` where the callee takes `unsigned int`. A signed field passed to an unsigned parameter is evaluated ahead of the other arguments (here before the index's `subu`/`bgez` block); an unsigned field is a plain operand loaded late.
+- Null-default delay slot (func_00166360): a `static inline const char* stringOf(igStringObj*)` getter (if-form) and a `static inline void setString(igStringRef*, const char*)` setter both leave the `bnez` slot empty, like the plain statement; the getter changes nothing in func_00167F50 (4) or igPsx2Folder vfunc58/5C (99).
