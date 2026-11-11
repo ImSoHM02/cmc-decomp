@@ -6078,3 +6078,10 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - func_00214650 (group flag removal, 72 instructions, 288 bytes; twin of func_002143F0's callee) guarded: 58 lines, our compiler hoists the child list's null test out of the loop (row). Recursion passes `(igGroup*)group->vfunc58(j)` (slots 0x54/0x58 look like the parent count and parent).
 - func_00214650: a `while` loop with `i++` in the index gives the same 58 lines (the null-test hoist stays); not the loop form, so look at the null test's spelling or a dump next.
 - func_0022AC30 (one try, as the brief asked): an inline by-value `igTNonRefCountedObjectList<T>::append(T* item)` for the three appends scores 38 lines against the written-out appends' 35 (the package is read before the count); header not kept.
+
+## nulldef1
+Lane on the null-default delay slot (from `9d0814b1`); no source change.
+- Survey and filler evidence: `docs/matching-notes.md` 3.0b52, "Null-default delay slot".
+- fillprobe on func_00166EC0 with variants a (inline with four parameters), b (format local first), c (ternary at the call), e (if/else with re-read), g (inline returning a ternary): a gives the same decision as main (`lui r7` moved), b fills the slot from the branch block, c/e/g give `beq` + empty `b`.
+- Scripts in `build/nulldef1/`: `slotfind.py`, `joins.py` (survey with join heads), `variant.py` + `probe.sh V` (fillprobe on a variant of func_00166EC0 via `--src-override`), probe logs `p*.log`.
+- Constructs for a ruling: none.
