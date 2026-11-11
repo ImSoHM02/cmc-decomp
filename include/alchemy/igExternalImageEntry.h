@@ -13,7 +13,7 @@
 class igExternalImageEntry : public igExternalDirEntry {
 public:
     IG_DECLARE_META(igExternalImageEntry)
-    virtual bool vfuncA0(); /* A0: func_0019EA20 (vtab2) */ /* hand: alch274, bool */
+    virtual bool vfuncA0(void* load); /* A0: func_0019EA20 (vtab2) */ /* hand: alch274, bool; rename31 */
     virtual void vfunc28(); /* 28: func_0019EBE0 (vtab2) */
 };
 

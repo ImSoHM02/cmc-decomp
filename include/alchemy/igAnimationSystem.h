@@ -6,6 +6,8 @@
 #include "alchemy/igNamedObject.h"
 
 class igAnimationHierarchy;
+class igCommonTraversal; /* hand: rename31 */
+class igActor; /* hand: rename31 */
 
 /* igAnimationSystem: meta 0x00473790, size 0x10, abstract, registered by func_001F6190.
    vtable 0x0046AB20 (20 slots; from getMeta slot).
@@ -16,7 +18,7 @@ class igAnimationSystem : public igNamedObject {
 public:
     IG_DECLARE_META(igAnimationSystem)
     virtual bool vfunc54(); /* 0x54 */ /* hand: alch9 */
-    virtual void vfunc58() = 0; /* 0x58 placeholder, pure (0 in the vtable) */
+    virtual int vfunc58(igCommonTraversal* traversal, igActor* actor) = 0; /* 0x58 pure (0 in the vtable); igActor::vfunc8C passes these and uses the result (alch348) */ /* hand: rename31 */
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch9 */
     virtual void setHierarchyUpdated(bool hierarchyUpdated) = 0; /* 0x60 */ /* hand: alch9 */
     virtual igMatrix44f* vfunc64() = 0; /* 0x64 */ /* hand: alch14 */

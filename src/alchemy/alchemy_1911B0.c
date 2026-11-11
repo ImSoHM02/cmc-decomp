@@ -4506,7 +4506,7 @@ extern "C" bool func_0019E840(igClut* clut, const char* name) {
 
 extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image);
 
-bool igExternalImageEntry::vfuncA0() {
+bool igExternalImageEntry::vfuncA0(void* load) {
     igImage* image = igImage::instantiateFromPool(func_00160E30(this));
     if (!func_0019EAE0(this, image)) {
         igRef<igImage>::release(image);

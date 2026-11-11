@@ -23,7 +23,7 @@ public:
     virtual void vfunc6C(igIGBFile* file); /* 6C: func_00150F00 (vtab2; file argument alch133) */
     virtual void vfunc94(igIGBFile* file); /* 0x94 override */ /* hand: rename27 */
     virtual void vfunc8C(igIGBFile* file); /* 8C: func_001513E0 (vtab2) */
-    virtual igDirEntry* vfunc60(); /* 60: func_00151410 (vtab2) */
+    virtual igDirEntry* vfunc60(igIGBFile* file); /* 60: func_00151410 (vtab2) */ /* hand: rename31 */
     virtual void vfunc7C(igIGBFile* file); /* 7C: func_001517D0 (vtab2) */
     virtual void vfunc78(igIGBFile* file); /* 78: func_00151950 (vtab2) */ /* hand: rename8 */
     int _memSize; /* 0x1C igIntMetaField */

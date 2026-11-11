@@ -9257,7 +9257,76 @@ void igAliasMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
 }
 
+#ifdef NON_MATCHING
+/* Exact in the try (rename31); guarded: the inner `if (block)` repeats the outer test. */
+extern "C" igResult func_00152320(void* block, igMemoryPool* pool);
+extern "C" igResult func_001523A0(void* block, igMemoryPool* pool);
+
+void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short alignment) {
+    void* result = NULL;
+    func_001342A0(this);
+    if (alignment < _alignment) {
+        alignment = _alignment;
+    }
+    while (true) {
+        if (size == (unsigned int)-1) {
+            result = NULL;
+            if (!block) {
+                func_001342E0(this);
+                return NULL;
+            }
+            int blockSize = vfunc13C(block);
+            _allocedBytes -= blockSize;
+            _nFrees++;
+            if (_isReassignable) {
+                _aliasedMemoryPool->vfunc15C(block, _aliasedMemoryPool);
+            } else {
+                func_001523A0(block, this);
+            }
+            _aliasedMemoryPool->vfuncF4(block);
+            break;
+        }
+        if (_allocedBytes + (int)size > _maxSize) {
+            if (!vfunc54(size, 1)) {
+                result = NULL;
+                break;
+            }
+            continue;
+        }
+        if (block) {
+            if (_aliasedMemoryPool) {
+                if (block) {
+                    int blockSize = vfunc13C(block);
+                    _allocedBytes -= blockSize;
+                    _nFrees++;
+                }
+                result = _aliasedMemoryPool->vfuncD8(block, size, alignment);
+            }
+        } else if (_aliasedMemoryPool) {
+            result = _aliasedMemoryPool->alloc(size, alignment);
+        }
+        if (result) {
+            _allocedBytes += (int)size;
+            if (_allocedBytesHigh < _allocedBytes) {
+                _allocedBytesHigh = _allocedBytes;
+            }
+            _nAllocs++;
+            if (_netAllocsHigh < _nAllocs - _nFrees) {
+                _netAllocsHigh = _nAllocs - _nFrees;
+            }
+            if (_isReassignable) {
+                _aliasedMemoryPool->vfunc15C(result, this);
+            } else {
+                func_00152320(result, this);
+            }
+        }
+        break;
+    }
+    return func_00134310(this, result);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc180__17igAliasMemoryPoolFPvUiUs);
+#endif
 
 extern "C" void func_00134C70() {
     func_001027A0();
@@ -10497,7 +10566,7 @@ void igDirEntry::vfunc64() {
 void igDirEntry::vfunc68(igObject* object) {
 }
 
-igDirEntry* igDirEntry::vfunc60() {
+igDirEntry* igDirEntry::vfunc60(igIGBFile* file) {
     return this;
 }
 
@@ -12239,7 +12308,7 @@ void igExternalDirEntry::vfunc54(void* arg) {
     _ref = object;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__18igExternalDirEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__18igExternalDirEntryFPv);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__18igExternalDirEntryFPv);
 
@@ -14437,7 +14506,7 @@ void igMemoryDirEntry::vfunc8C(igIGBFile* file) {
     file->_memoryRefBufferSize += (_memSize + 3) & ~3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryDirEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igMemoryDirEntryFP9igIGBFile);
 
 igMetaObject* igMemoryDirEntry::getMeta() {
     return _Meta;
@@ -14765,7 +14834,7 @@ extern "C" igResult func_00152320(void* block, igMemoryPool* pool) {
     return D_0042B278;
 }
 
-extern "C" igResult func_001523A0(void* block) {
+extern "C" igResult func_001523A0(void* block, igMemoryPool* pool) {
     if (D_00470AC0) {
         return D_00470AC0->vfunc78((unsigned int)block);
     }
@@ -14796,7 +14865,7 @@ extern "C" void func_001524F0(igMemoryPool* pool) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152580);
 
-igResult igMemoryPool::vfunc15C() {
+igResult igMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
     return D_0042B278;
 }
 
@@ -17619,7 +17688,7 @@ void igObjectDirEntry::vfunc2C() {
     igObject::vfunc2C();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igObjectDirEntryFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igObjectDirEntryFP9igIGBFile);
 
 igMetaObject* igObjectDirEntry::getMeta() {
     return _Meta;
@@ -21866,7 +21935,7 @@ void igArenaMemoryPool::vfunc158(int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__17igArenaMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__17igArenaMemoryPoolFPvP12igMemoryPool);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__17igArenaMemoryPoolFP12igMemoryPool);
 
@@ -22475,7 +22544,7 @@ void igMallocMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__18igMallocMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__18igMallocMemoryPoolFPvP12igMemoryPool);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__18igMallocMemoryPoolFP12igMemoryPool);
 
@@ -23038,7 +23107,34 @@ bool igStandardQueue::vfunc5C() {
     return _data != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__15igStandardQueueFv);
+extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity);
+
+igResult igStandardQueue::vfunc60(void* item, bool wait) {
+    if (vfunc6C() && vfunc68() > _maxCapacity && !wait) {
+        return D_0042B278;
+    }
+    while (vfunc6C() && vfunc68() > _maxCapacity) {
+        ((igThread**)D_00470B30->_threadList->_data)[0]->vfunc5C(100000000);
+    }
+    if (_insertLock->vfunc7C(wait) != D_0042B270) {
+        return D_0042B278;
+    }
+    if (vfunc6C()) {
+        if (_removeLock->vfunc7C(wait) != D_0042B270) {
+            return D_0042B278;
+        }
+        if (vfunc6C()) {
+            unsigned int size = _capacity * 2;
+            func_001855F0(this, _maxCapacity < size ? _maxCapacity : size);
+        }
+        _removeLock->vfunc74();
+    }
+    _data[_insertElement] = item;
+    _insertElement = (_insertElement + 1) % _capacity;
+    _insertLock->vfunc74();
+    _queueSema->vfunc74();
+    return D_0042B270;
+}
 
 bool igStandardQueue::vfunc6C() {
     return _capacity == _queueSema->vfunc70();
@@ -23046,8 +23142,8 @@ bool igStandardQueue::vfunc6C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igStandardQueueFPPvb);
 
-void igStandardQueue::vfunc68() {
-    _queueSema->vfunc70();
+unsigned int igStandardQueue::vfunc68() {
+    return _queueSema->vfunc70();
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001855F0);
