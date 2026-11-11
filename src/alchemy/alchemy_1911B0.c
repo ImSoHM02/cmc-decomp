@@ -7899,7 +7899,107 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__15igVisualContextFi);
+extern "C" const char D_00435118[]; /* "shadingMode" */
+extern "C" const char D_00435128[]; /* "cullEnable" */
+extern "C" const char D_00435138[]; /* "cullMode" */
+extern "C" const char D_00435148[];
+
+void igVisualContext::vfunc354(int flags) {
+    igRegistry* registry = D_00470908->_registry;
+    int shadingMode;
+    bool cullEnable;
+    int cullMode;
+    int mode;
+    unsigned int mask;
+    if (flags & 1) {
+        vfunc120(false);
+        vfunc1B8(false);
+        igVec4f zero(0.0f, 0.0f, 0.0f, 0.0f);
+        vfunc1C0(&zero);
+    }
+    if (flags & 2) {
+        igVec4f white(1.0f, 1.0f, 1.0f, 1.0f);
+        vfuncF8(&white);
+        vfunc17C(0.0f);
+        igVec4f diffuse(1.0f, 1.0f, 1.0f, 1.0f);
+        vfunc18C(diffuse);
+        igVec4f specular(0.0f, 0.0f, 0.0f, 1.0f);
+        vfunc194(specular);
+        igVec4f ambient(0.0f, 0.0f, 0.0f, 1.0f);
+        vfunc19C(ambient);
+        igVec4f emission(0.0f, 0.0f, 0.0f, 1.0f);
+        vfunc1A4(emission);
+        vfunc1AC(true);
+        vfunc184(0);
+    }
+    if (flags & 4) {
+        int unit;
+        int units = vfunc8C(8);
+        if (units > 0x200) units = 1;
+        if (units > 16) units = 16;
+        units = units <= 0 ? 1 : units;
+        for (unit = 0; unit < units; unit++) {
+            vfunc1C8(unit, false);
+            vfunc244(unit, 1);
+            vfunc24C(unit, 0, 0);
+            vfunc338(unit, false);
+        }
+    }
+    if (flags & 8) {
+        vfunc254(false);
+        vfunc26C(4, 5);
+    }
+    if (flags & 0x80) {
+        vfunc270(false);
+        vfunc278(0);
+        vfunc280(IG_GFX_STENCIL_FUNCTION_ALWAYS);
+        vfunc290(0xFFFFFFFF);
+        vfunc298(0xFFFFFFFF);
+        vfunc288(IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_KEEP);
+    }
+    if (flags & 0x10) {
+        vfunc3B8(false);
+        vfunc3C0(0.0f);
+        vfunc3C8(2);
+        igVec4f fogColor(0.0f, 0.0f, 0.0f, 1.0f);
+        vfunc3D0(fogColor);
+        vfunc3D8(1.0f);
+        vfunc3E0(1000.0f);
+    }
+    if (flags & 0x20) {
+        func_0023DA10(registry, 4, D_00435118, &shadingMode, 1, 1);
+        mask = 0xFFFFFFFF;
+        vfunc108(&mask);
+        igVec4f clearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        vfunc2B8(&clearColor);
+        vfunc2C8(1.0f);
+        vfunc2D0(0);
+        vfunc340(false);
+        vfunc370(true);
+        vfunc378(true, true, true, true);
+        vfunc380(shadingMode);
+    }
+    if (flags & 0x40) {
+        func_0023DA30(registry, 4, D_00435128, &cullEnable, false, 1);
+        func_0023DA10(registry, 4, D_00435138, &cullMode, 0, 1);
+        func_0023DA10(registry, 4, D_00435148, &mode, 0, 1);
+        vfunc358(false);
+        vfunc360(IG_GFX_ALPHA_FUNCTION_GEQUAL);
+        vfunc368(0.0f);
+        vfunc388(cullEnable);
+        vfunc390((IG_GFX_CULL_FACE_MODE)cullMode);
+        vfunc398(true);
+        vfunc3A0(3);
+        vfunc3A8(true);
+        vfunc3B0(mode);
+        vfunc238(false);
+        vfunc2EC(IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT);
+        vfunc408(NULL, 0);
+        for (int i = 1; i < 16; i++) {
+            vfunc408(NULL, i);
+        }
+    }
+}
 
 void igVisualContext::vfunc238(bool on) {
     _ditherState = on;
