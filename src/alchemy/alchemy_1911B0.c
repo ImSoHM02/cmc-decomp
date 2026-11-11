@@ -135,7 +135,7 @@ struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; fl
 struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2BufEntry* at(int index) { return &_data[index]; } };
 struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; float _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; int _6C; igVec3f _70; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114); _70 the normalised eye-space direction toward the light (rename28) */
 struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of deleted (free) light slots; vfunc12C pushes on it (alch122, alch281) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2LightEntry* at(int index) { return &_data[index]; } };
-struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; int _18; int _1C; unsigned int _20; unsigned int _24; int _28; int _2C; igRef<igImage> _30; igRef<igImage> _34; igRef<igObject>* _38; unsigned int _3C; char _pad40[8]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[2]; int _54; int _58; int _5C; int _60; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes; func_001C2820 resets one, func_001C2930 frees its references (alch281) */
+struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; int _18; int _1C; unsigned int _20; unsigned int _24; int _28; int _2C; igRef<igImage> _30; igRef<igImage> _34; igRef<igImage>* _38; unsigned int _3C; char _pad40[8]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[2]; int _54; int _58; int _5C; int _60; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes; func_001C2820 resets one, func_001C2930 frees its references (alch281) */
 struct igPsx2TexList { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; igPsx2TexEntry* _data; /* _free: ids of freed texture slots, as igPsx2ClutList (alch295) */ bool isUsed(int texture) { if (texture < _count && texture >= 0) { for (int i = 0; i < _freeCount; i++) { if (texture == _free[i]) { return false; } } return true; } return false; } igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
 struct igPngSigBits { unsigned char red; unsigned char green; unsigned char blue; unsigned char gray; unsigned char alpha; }; /* libpng's png_color_8 (the sBIT chunk) */
@@ -13405,7 +13405,62 @@ extern "C" bool func_001C3C50(igPsx2VisualContext* context, void* texture, int u
     return result;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00260350(Ps2VramBlock* base, Ps2VramBlock* level);
+
+static inline int texturePsm(igPsx2TexEntry* entry) {
+    if (func_001A33F0((IG_GFX_TEXTURE_FORMAT)entry->_00)) {
+        return D_003F3970[entry->_00 - 0x10000];
+    }
+    return D_003F3900[entry->_00];
+}
+
+extern "C" void func_001C3E40(igPsx2VisualContext* context, igPsx2TexEntry* entry) {
+    int level = 0;
+    int psm = texturePsm(entry);
+    entry->_48[level] = func_0025FE20(entry->_34 ? (int)entry->_34->_pImage : 0, entry->_20, entry->_24, psm, 0);
+    level++;
+    int count = entry->_3C;
+    if (count) {
+        if (entry->_18 & 1) {
+            int width = entry->_20;
+            int height = entry->_24;
+            igRef<igImage> source = entry->_34;
+            for (int i = 0; i < count; i++) {
+                igRef<igImage> image(igImage::instantiateFromPool(func_001AEDD0(context)), igTakeOver);
+                image->vfunc60(source);
+                entry->_38[i] = image;
+                psm = texturePsm(entry);
+                entry->_48[level] = func_0025FE20((int)image->_pImage, image->_px, image->_py, psm, 0);
+                func_00260350(entry->_48[0], entry->_48[level]);
+                level++;
+                width >>= 1;
+                height >>= 1;
+                source = image;
+                if (width <= 0) {
+                    width = 1;
+                }
+                if (height <= 0) {
+                    height = 1;
+                }
+            }
+            entry->_18 &= ~1;
+        } else {
+            for (unsigned int i = 0; i < entry->_3C; i++) {
+                psm = texturePsm(entry);
+                entry->_48[level] = func_0025FE20((int)entry->_38[i]->_pImage, entry->_38[i]->_px, entry->_38[i]->_py, psm, 0);
+                func_00260350(entry->_48[0], entry->_48[level]);
+                level++;
+            }
+        }
+    }
+    if (entry->_68 >= 0 || entry->_64 >= 0) {
+        entry->_6C = level;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3E40);
+#endif
 
 int igPsx2VisualContext::vfunc1F8() {
     return _currentTex;
