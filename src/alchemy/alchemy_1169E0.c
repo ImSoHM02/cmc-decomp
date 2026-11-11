@@ -12501,11 +12501,8 @@ extern "C" igResult func_0014AD20(igIGBFile* file) {
         int alignment = 0x10;
         int j;
         for (j = 0; j < typeCount; j++) {
-            const char* typeName = ((igStringObj**)typeNames->_data)[j]->_buffer;
-            if (!typeName) {
-                typeName = D_003F0408;
-            }
-            if (strcmp(typeName, names) == 0) {
+            const char* text = ((igStringObj**)typeNames->_data)[j]->_buffer;
+            if (strcmp(text == NULL ? D_003F0408 : text, names) == 0) {
                 found = true;
                 break;
             }
