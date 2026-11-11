@@ -9257,7 +9257,76 @@ void igAliasMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
 }
 
+#ifdef NON_MATCHING
+/* Exact in the try (rename31); guarded: the inner `if (block)` repeats the outer test. */
+extern "C" igResult func_00152320(void* block, igMemoryPool* pool);
+extern "C" igResult func_001523A0(void* block, igMemoryPool* pool);
+
+void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short alignment) {
+    void* result = NULL;
+    func_001342A0(this);
+    if (alignment < _alignment) {
+        alignment = _alignment;
+    }
+    while (true) {
+        if (size == (unsigned int)-1) {
+            result = NULL;
+            if (!block) {
+                func_001342E0(this);
+                return NULL;
+            }
+            int blockSize = vfunc13C(block);
+            _allocedBytes -= blockSize;
+            _nFrees++;
+            if (_isReassignable) {
+                _aliasedMemoryPool->vfunc15C(block, _aliasedMemoryPool);
+            } else {
+                func_001523A0(block, this);
+            }
+            _aliasedMemoryPool->vfuncF4(block);
+            break;
+        }
+        if (_allocedBytes + (int)size > _maxSize) {
+            if (!vfunc54(size, 1)) {
+                result = NULL;
+                break;
+            }
+            continue;
+        }
+        if (block) {
+            if (_aliasedMemoryPool) {
+                if (block) {
+                    int blockSize = vfunc13C(block);
+                    _allocedBytes -= blockSize;
+                    _nFrees++;
+                }
+                result = _aliasedMemoryPool->vfuncD8(block, size, alignment);
+            }
+        } else if (_aliasedMemoryPool) {
+            result = _aliasedMemoryPool->alloc(size, alignment);
+        }
+        if (result) {
+            _allocedBytes += (int)size;
+            if (_allocedBytesHigh < _allocedBytes) {
+                _allocedBytesHigh = _allocedBytes;
+            }
+            _nAllocs++;
+            if (_netAllocsHigh < _nAllocs - _nFrees) {
+                _netAllocsHigh = _nAllocs - _nFrees;
+            }
+            if (_isReassignable) {
+                _aliasedMemoryPool->vfunc15C(result, this);
+            } else {
+                func_00152320(result, this);
+            }
+        }
+        break;
+    }
+    return func_00134310(this, result);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc180__17igAliasMemoryPoolFPvUiUs);
+#endif
 
 extern "C" void func_00134C70() {
     func_001027A0();
