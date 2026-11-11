@@ -6078,3 +6078,10 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - func_00214650 (group flag removal, 72 instructions, 288 bytes; twin of func_002143F0's callee) guarded: 58 lines, our compiler hoists the child list's null test out of the loop (row). Recursion passes `(igGroup*)group->vfunc58(j)` (slots 0x54/0x58 look like the parent count and parent).
 - func_00214650: a `while` loop with `i++` in the index gives the same 58 lines (the null-test hoist stays); not the loop form, so look at the null test's spelling or a dump next.
 - func_0022AC30 (one try, as the brief asked): an inline by-value `igTNonRefCountedObjectList<T>::append(T* item)` for the three appends scores 38 lines against the written-out appends' 35 (the package is read before the count); header not kept.
+
+## alch337
+
+- igVisualContext::vfunc438 (0x1AEF00, 1408 bytes) exact and linked: the vertex format copy as a local `struct igVertexFormat { unsigned int _value; }` (igVertexArray1_1::_vertexFormat is an igStructMetaField); `format._value &= ~0xF0; format._value &= ~0xF00;` keep their own store/reload steps (a plain unsigned int merges them; a struct copy-initialised from `*(igVertexFormat*)` copies through `lwc1/swc1`, so the member is assigned). Components through `operator[]` (the target hoists `&pos[1]`, `&pos[2]` to s7/fp), `1.0f / sqrtf(n[0] * n[0] + n[1] * n[1] + n[2] * n[2])`, scoped loop counters.
+- igPsx2VisualContext::vfunc438: rebuilt on the twin, 55 diff (was 132), guarded; three open points in its row.
+- igVertexArray2Helper::vfuncD8 is declared `()` but reads a1-a3 and t0: a slot-signature gap (proposed-names).
+- func_001DC8D0 (colour pack, seven-case jump table) reads clamp bounds from D_004373E0/D_004373F0, which are zero in the file: statics filled at run time; not started.

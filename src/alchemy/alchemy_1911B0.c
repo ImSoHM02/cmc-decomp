@@ -139,6 +139,7 @@ struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; in
 struct igPsx2TexList { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; igPsx2TexEntry* _data; /* _free: ids of freed texture slots, as igPsx2ClutList (alch295) */ bool isUsed(int texture) { if (texture < _count && texture >= 0) { for (int i = 0; i < _freeCount; i++) { if (texture == _free[i]) { return false; } } return true; } return false; } igPsx2TexEntry* at(int index) { return &_data[index]; } };
 struct igPsx2Material { int _00; igVec4f _04; igVec4f _14; igVec4f _24; igVec4f _34; float _44; int _48; IG_GFX_MATERIAL_COMPONENT _4C; igVec4f _50; };
 struct igPngSigBits { unsigned char red; unsigned char green; unsigned char blue; unsigned char gray; unsigned char alpha; }; /* libpng's png_color_8 (the sBIT chunk) */
+struct igVertexFormat { unsigned int _value; }; /* the 32-bit vertex format word (igVertexArray1_1::_vertexFormat is an igStructMetaField); masks on _value stay separate store/reload steps, a plain unsigned int merges them (alch337) */
 extern int D_00471F80; /* counts redundant state sets, like its neighbours */
 extern int D_00471F98[]; /* counts redundant blend source sets, per stage */
 extern int D_00471FB8[]; /* counts redundant blend constant sets, per stage */
@@ -7619,7 +7620,96 @@ int igVisualContext::vfunc30C() {
     return _blendMatricesCount;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__15igVisualContextFP13igVertexArray);
+extern "C" void* func_0014F420(size_t size);
+extern "C" void func_001DC620(igVec3f* out, const igVec3f* in, igMatrix44f* matrix);
+
+igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
+    if (source) {
+        igVertexArray* copy = igVertexArray::instantiateFromPool(func_001AEDB0(this));
+        igVertexFormat format;
+        format._value = *source->vfunc5C();
+        format._value &= ~0xF0;
+        format._value &= ~0xF00;
+        int count = source->_numVerts;
+        copy->vfunc58(&format._value, count, source->_usageFlags, this);
+        if (format._value & 4) {
+            for (int v = 0; v < count; v++) {
+                copy->vfunc9C(v, source->vfuncA4(v));
+            }
+        }
+        for (int unit = 0; unit < (unsigned char)((format._value & 0xF0000) >> 16); unit++) {
+            for (int v = 0; v < count; v++) {
+                copy->vfuncC0(unit, v, source->vfuncC8(unit, v));
+            }
+        }
+        int weights = (unsigned char)((*source->vfunc5C() & 0xF0) >> 4);
+        for (int i = 0; i < count; i++) {
+            igVec3f* src = source->vfunc74(i);
+            igVec3f pos;
+            pos[0] = (*src)[0];
+            pos[1] = (*src)[1];
+            pos[2] = (*src)[2];
+            for (int w = 0; w < weights; w++) {
+                float weight = source->vfuncB0(w, i);
+                if (weight > 0.0f) {
+                    unsigned char index = source->vfuncBC(w, i);
+                    igVec3f t;
+                    func_001DC690(&t, src, (igMatrix44f*)_blendMatrices + index);
+                    t[0] -= (*src)[0];
+                    t[1] -= (*src)[1];
+                    t[2] -= (*src)[2];
+                    t[0] *= weight;
+                    t[1] *= weight;
+                    t[2] *= weight;
+                    pos[0] += t[0];
+                    pos[1] += t[1];
+                    pos[2] += t[2];
+                }
+            }
+            copy->vfunc6C(i, &pos);
+        }
+        if (format._value & 2) {
+            igMatrix44f* normalMatrices = (igMatrix44f*)func_0014F420(_blendMatricesCount * sizeof(igMatrix44f));
+            for (int m = 0; m < _blendMatricesCount; m++) {
+                igMatrix44f* matrix = normalMatrices + m;
+                func_001DB2E0(matrix, (igMatrix44f*)_blendMatrices + m);
+                func_001D9A70(matrix);
+            }
+            for (int i = 0; i < count; i++) {
+                igVec3f* src = source->vfunc80(i);
+                igVec3f n;
+                n[0] = (*src)[0];
+                n[1] = (*src)[1];
+                n[2] = (*src)[2];
+                for (int w = 0; w < weights; w++) {
+                    float weight = source->vfuncB0(w, i);
+                    if (weight > 0.0f) {
+                        unsigned char index = source->vfuncBC(w, i);
+                        igVec3f t;
+                        func_001DC620(&t, src, normalMatrices + index);
+                        t[0] -= (*src)[0];
+                        t[1] -= (*src)[1];
+                        t[2] -= (*src)[2];
+                        t[0] *= weight;
+                        t[1] *= weight;
+                        t[2] *= weight;
+                        n[0] += t[0];
+                        n[1] += t[1];
+                        n[2] += t[2];
+                    }
+                }
+                float scale = 1.0f / sqrtf(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+                n[0] *= scale;
+                n[1] *= scale;
+                n[2] *= scale;
+                copy->vfunc78(i, &n);
+            }
+            func_0014F610(normalMatrices);
+        }
+        return copy;
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__15igVisualContextFi);
 
@@ -9356,7 +9446,59 @@ void igPsx2VisualContext::vfunc2B0() {
     func_0025B2A0();
 }
 
+#ifdef NON_MATCHING
+igVertexArray* igPsx2VisualContext::vfunc438(igVertexArray* source) {
+    if (source) {
+        igVertexArray* copy = igVertexArray::instantiateFromPool(NULL);
+        igVertexFormat format;
+        format._value = *source->vfunc5C();
+        format._value &= ~0xF0;
+        format._value &= ~0xF00;
+        int count = source->_numVerts;
+        copy->vfunc58(&format._value, count, source->_usageFlags, this);
+        if (format._value & 4) {
+            for (int v = 0; v < count; v++) {
+                copy->vfunc9C(v, source->vfuncA4(v));
+            }
+        }
+        if (format._value & 2) {
+            for (int v = 0; v < count; v++) {
+                copy->vfunc78(v, source->vfunc80(v));
+            }
+        }
+        for (int unit = 0; unit < (unsigned char)((format._value & 0xF0000) >> 16); unit++) {
+            for (int v = 0; v < count; v++) {
+                copy->vfuncC0(unit, v, source->vfuncC8(unit, v));
+            }
+        }
+        int weights = (unsigned char)((*source->vfunc5C() & 0xF0) >> 4);
+        for (int i = 0; i < count; i++) {
+            igVec3f* src = source->vfunc74(i);
+            igVec3f pos = *src;
+            asm("vmulx.xyzw vf9, vf0, vf0x");
+            asm("mtsab %0, 0\n\tlq $6, 0(%0)\n\tlq $7, 0x10(%0)\n\tqfsrv $6, $7, $6\n\tqmtc2.ni $6, vf17" : : "r"(src) : "$6", "$7");
+            for (int w = 0; w < weights; w++) {
+                int index = source->vfuncBC(w, i);
+                float weight = source->vfuncB0(w, i);
+                asm("lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0x10(%1)\n\tlqc2 vf3, 0x20(%1)\n\tlqc2 vf4, 0x30(%1)\n\tqmtc2.ni %0, vf8\n\tvmulax.xyzw ACC, vf1, vf17x\n\tvmadday.xyzw ACC, vf2, vf17y\n\tvmaddaz.xyzw ACC, vf3, vf17z\n\tvmaddw.xyzw vf25, vf4, vf0w\n\tvmulx.xyzw vf25, vf25, vf8x\n\tvadd.xyzw vf9, vf9, vf25" : : "r"(weight), "r"((igMatrix44f*)_blendMatrices + index));
+            }
+            igVec3f* out = &pos;
+            int t;
+            asm("qmfc2.ni %0, vf9" : "=r"(t));
+            ((int*)&out)[0] = t;
+            asm("prot3w %0, %0" : "=r"(t) : "0"(t));
+            ((int*)&out)[1] = t;
+            asm("prot3w %0, %0" : "=r"(t) : "0"(t));
+            ((int*)&out)[2] = t;
+            copy->vfunc6C(i, &pos);
+        }
+        return copy;
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__19igPsx2VisualContextFP13igVertexArray);
+#endif
 
 extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence) {
     long value = sequence;
