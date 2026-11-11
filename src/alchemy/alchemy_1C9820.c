@@ -3227,7 +3227,94 @@ extern "C" int func_001D62A0(igPlane* plane, igSphere* sphere) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Plane against box: the corner on the plane's octant side decides inside (2); else the
+   opposite corner decides overlap (1) or outside (0). */
+extern "C" igVolumeContainment func_001D63A0(igVolume* a, igVolume* b) {
+    igPlane* plane = (igPlane*)a;
+    igAABox* box = (igAABox*)b;
+    if (box->_min.x > box->_max.x) {
+        return IG_VOLUME_OUTSIDE;
+    }
+    switch (plane->_octant) {
+    case IG_MATH_SPATIAL_REGION_XN_YN_ZN: {
+        if (func_001D67F0(plane, &box->_min)) {
+            return IG_VOLUME_INSIDE;
+        }
+        return func_001D67F0(plane, &box->_max) ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+    }
+    case IG_MATH_SPATIAL_REGION_XN_YN_ZP: {
+        igVec3f inner;
+        inner.set(box->_min.x, box->_min.y, box->_max.z);
+        if (func_001D67F0(plane, &inner)) {
+            return IG_VOLUME_INSIDE;
+        }
+        igVec3f outer;
+        outer.set(box->_max.x, box->_max.y, box->_min.z);
+        return func_001D67F0(plane, &outer) ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+    }
+    case IG_MATH_SPATIAL_REGION_XN_YP_ZN: {
+        igVec3f inner;
+        inner.set(box->_min.x, box->_max.y, box->_min.z);
+        if (func_001D67F0(plane, &inner)) {
+            return IG_VOLUME_INSIDE;
+        }
+        igVec3f outer;
+        outer.set(box->_max.x, box->_min.y, box->_max.z);
+        return func_001D67F0(plane, &outer) ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+    }
+    case IG_MATH_SPATIAL_REGION_XN_YP_ZP: {
+        igVec3f inner;
+        inner.set(box->_min.x, box->_max.y, box->_max.z);
+        if (func_001D67F0(plane, &inner)) {
+            return IG_VOLUME_INSIDE;
+        }
+        igVec3f outer;
+        outer.set(box->_max.x, box->_min.y, box->_min.z);
+        return func_001D67F0(plane, &outer) ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+    }
+    case IG_MATH_SPATIAL_REGION_XP_YN_ZN: {
+        igVec3f inner;
+        inner.set(box->_max.x, box->_min.y, box->_min.z);
+        if (func_001D67F0(plane, &inner)) {
+            return IG_VOLUME_INSIDE;
+        }
+        igVec3f outer;
+        outer.set(box->_min.x, box->_max.y, box->_max.z);
+        return func_001D67F0(plane, &outer) ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+    }
+    case IG_MATH_SPATIAL_REGION_XP_YN_ZP: {
+        igVec3f inner;
+        inner.set(box->_max.x, box->_min.y, box->_max.z);
+        if (func_001D67F0(plane, &inner)) {
+            return IG_VOLUME_INSIDE;
+        }
+        igVec3f outer;
+        outer.set(box->_min.x, box->_max.y, box->_min.z);
+        return func_001D67F0(plane, &outer) ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+    }
+    case IG_MATH_SPATIAL_REGION_XP_YP_ZN: {
+        igVec3f inner;
+        inner.set(box->_max.x, box->_max.y, box->_min.z);
+        if (func_001D67F0(plane, &inner)) {
+            return IG_VOLUME_INSIDE;
+        }
+        igVec3f outer;
+        outer.set(box->_min.x, box->_min.y, box->_max.z);
+        return func_001D67F0(plane, &outer) ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+    }
+    case IG_MATH_SPATIAL_REGION_XP_YP_ZP: {
+        if (func_001D67F0(plane, &box->_max)) {
+            return IG_VOLUME_INSIDE;
+        }
+        return func_001D67F0(plane, &box->_min) ? IG_VOLUME_OVERLAP : IG_VOLUME_OUTSIDE;
+    }
+    }
+    return IG_VOLUME_OUTSIDE;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D63A0);
+#endif
 
 /* Plane contains sphere: 2 wholly inside, 1 crossing, 0 outside. */
 extern "C" int func_001D66B0(igVolume* a, igVolume* b) {
