@@ -18964,55 +18964,7 @@ extern "C" const char* func_00167980(igRegistry* registry, int section) {
     return text == NULL ? D_003F0408 : text;
 }
 
-#ifdef NON_MATCHING
-extern "C" char D_0042B0E0[];
-extern "C" int D_00470B20;
-extern "C" bool func_00165840(igRegistry* registry, const char* path, const char* directory);
-extern "C" bool func_00165CD0(igRegistry* registry, igRegistry* source, bool overwrite);
-extern "C" void func_0016B180(igStringObj* string);
-
-/* Handles a '#include "file"' or '#include <file>' registry line: reads the file (next to the
-   current one first, then from the default place) into a new registry and merges it, at most
-   12 levels deep. */
-extern "C" void func_001679D0(igRegistry* registry, igFile* file, const char* line, int lineNumber, int overwrite) {
-    char path[0x1000];
-    char open;
-    char close;
-    if (sscanf(line, D_0042B0E0, &open, path, &close) != 3) {
-        return;
-    }
-    switch (open) {
-    case '<':
-    case '"':
-        break;
-    default:
-        return;
-    }
-    if (open == '"' && close != '"') {
-        return;
-    }
-    if (open == '<' && close != '>') {
-        return;
-    }
-    if (D_00470B20 < 12) {
-        D_00470B20++;
-        igRef<igRegistry> include(igRegistry::instantiateFromPool(func_00160E30(registry)), igTakeOver);
-        bool found = false;
-        igRef<igStringObj> directory(igStringObj::instantiateFromPool(func_00160E30(registry)), igTakeOver);
-        func_0016ACE0(directory, file->_fileName._string);
-        func_0016B180(directory);
-        if (directory->_length) {
-            found = func_00165840(include, path, directory->getString());
-        }
-        if (found || func_00165840(include, path, D_00427ED0)) {
-            func_00165CD0(registry, include, overwrite);
-        }
-        D_00470B20--;
-    }
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001679D0);
-#endif
 
 extern "C" int func_00167ED0(int level, const char* format, va_list args);
 
