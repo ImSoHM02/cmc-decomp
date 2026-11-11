@@ -9179,7 +9179,66 @@ extern "C" void func_00200E80(igAttrStackManager* manager, igNonRefCountedAttrLi
     manager->_stackChanged = false;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+/* Pushes a light-state attribute: with the simple light manager, queues it for the light update;
+   otherwise pushes it on its light's stack (found through the sorted _lightAttrAddrs). A light
+   not yet in the list (while there is room for it, func_00226460) is inserted at its sorted
+   place in _lightAttrAddrs, with its stack unit in _lightAttrStackAddrs, and that unit's default
+   light state gets the light, disabled. With flag set, a stack with no override takes the new
+   top as its override. */
+extern "C" void func_00201120(igAttrStackManager* manager, igLightStateAttr* attr, int flag) {
+    igLightAttr* light = attr->_light;
+    if (light) {
+        if (manager->_simpleLightMgr == true) {
+            int count = manager->_updateLightAttrs->getCount();
+            igNonRefCountedAttrList* list = manager->_updateLightAttrs;
+            if (count < list->getCapacity()) {
+                list->_count++;
+            } else {
+                func_0013A480(list, count + 1, sizeof(igAttr*));
+            }
+            ((igAttr**)list->_data)[count] = attr;
+        } else {
+            int index;
+            int found = manager->_lightAttrAddrs->findSorted(light);
+            if (found != -1) {
+                int unit = ((int*)manager->_lightAttrStackAddrs->_data)[found];
+                index = unit + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+            } else {
+                int count = manager->_lightAttrAddrs->_count;
+                if (count >= func_00226460()) {
+                    return;
+                }
+                int pos;
+                igNonRefCountedAttrList* lights = manager->_lightAttrAddrs;
+                igObject* key = light;
+                pos = func_00116490((igObjectList*)lights, key);
+                func_0013A800(lights, pos, 1, &key);
+                func_0013A800(manager->_lightAttrStackAddrs, pos, 1, &count);
+                index = count + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+                igLightStateAttr* def = (igLightStateAttr*)((igAttr**)manager->_attrDefaults->_data)[index];
+                def->_light = light;
+                ((igLightStateAttr*)((igAttr**)manager->_attrDefaults->_data)[index])->setEnabled(false);
+            }
+            if (flag) {
+                igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+                if (stack->_cachedOverride < 0) {
+                    stack->_cachedOverride = stack->_count;
+                }
+                stack->push(attr);
+                func_00201EF0(manager, stack, index);
+            } else {
+                igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+                stack->push(attr);
+                func_00201EF0(manager, stack, index);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201120);
+#endif
 
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
 /* Pops a light-state attribute: with the simple light manager, queues a pooled light state with
@@ -10393,7 +10452,7 @@ extern "C" int func_0020A9C0(igCommonTraversal* traversal, igAttrSet* set) {
     return 0;
 }
 
-extern "C" void func_00201120(igAttrStackManager* manager, igAttr* attr, int flag);
+extern "C" void func_00201120(igAttrStackManager* manager, igLightStateAttr* attr, int flag);
 extern "C" void func_002014D0(igAttrStackManager* manager, igLightStateAttr* attr, int flag);
 
 /* igAttrSet traversal: pushes the set's attributes, traverses the children, then pops the
@@ -10402,7 +10461,7 @@ extern "C" int func_0020AA80(igCommonTraversal* traversal, igAttrSet* set) {
     int i;
     int count = set->_attributes->_count;
     for (i = 0; i < count; i++) {
-        func_00201120(traversal->_attrStack, ((igAttr**)set->_attributes->_data)[i], 0);
+        func_00201120(traversal->_attrStack, ((igLightStateAttr**)set->_attributes->_data)[i], 0);
     }
     func_0022ED40(traversal, set);
     while (--count >= 0) {
