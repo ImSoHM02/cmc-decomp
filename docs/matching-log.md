@@ -5728,3 +5728,11 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
 - Exact, bare in place (alchemy_1169E0): `igCallStackTracer::vfunc60` (igEventTracker::vfunc94's shape, first try), `igCallStackTracer::vfunc64` (second try: the slot 0x64 call compared straight with `== D_0042B270`; a `result` local gave one instruction more).
 - Not exact (not kept, blocks build/rename25/t6.txt): `func_0020CB10` (8 diff, same length: igTransform `_target` select of the matrix attr), `func_0020BA80` (9 diff, 52 vs 54: three `_name._string ? : D_0042F108` reads).
 - GATES rename25: build OK, gates 4/4 passed, 0 WARN/HIT, 2 better (2 now 100%), 0 worse, 0 new; matched functions 8579 -> 8581
+
+## rename27
+- Batch (one re-split, one full build, byte-identical from the fresh link): igFile 0x84 `putc(int c)` and 0x8C `puts(const char* s)` with the igMediaFile, igPsx2File and igMemoryFile overrides (`putc__11igMediaFileFi` etc.); igDirEntry 0x94 `void (igIGBFile* file)` with igMemoryDirEntry's override (`...FP9igIGBFile`); igThread 0x94 `igResult (unsigned int stackSize)` (`vfunc94__8igThreadFUi`, igPsx2Thread inherits). No caller declarations needed changing (no C caller of these slots).
+- Exact, bare in place, first try (alchemy_1169E0): igMediaFile::putc/puts, igPsx2File::putc/puts (vfunc70's grow-then-copy shape), igThread::vfunc94 (vfunc8C's shape), igIGBFile::vfunc80 (chunk set-up, loop over `func_0013B450(this, i)->vfunc94(this)`).
+- Exact (alchemy_1DDC30): `func_0020BA80`, second form: `int result;` with the success path and the `func_0022ED40` fallback both assigning it in an if/else and one `return result;` (the early-return form was 52 vs 54).
+- Not exact: `func_0020CB10` (6 diff, s0/s1 swap of manager and `_target`), `func_00209660` (15 diff): rows written.
+- Not started (clock): func_00136720 (mv3.py + t3.txt), func_00208650 (class: the traversal table D_003F6750 filled by func_00207370 pairs it with a meta), func_00204AB0/func_00204CE0 (unnamed class at 0x90/0xB0/0xB4), func_00219930 (callees untyped).
+- GATES rename27: build OK, gates 4/4 passed, 0 WARN/HIT, 7 better (7 now 100%), 0 worse, 0 new; matched functions 8585 -> 8592
