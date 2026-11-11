@@ -22,7 +22,13 @@ What is known
 Open targets, in order
 1. Read `0x4C7320`: which pass fills `[0x5B67A4 + class*12]` +8/+0xC, and when an argument register
    (a0..a3) counts as live out of a block. Use `build/dslot2/x86dis.py` (dslot2's listing tool).
-   That gives the source shape. Test it on func_00166EC0 with fillprobe `--src-override`.
+   That gives the source shape. Read so far (dslot2's `fill.txt` lines 303-344): it picks operand 0,
+   or operand 1 when bit 31 of `[insn+0xC]` is set (22-byte operand records from `insn+0x3C`), takes
+   the register number from the operand's word at +4 and its class from the byte at +1, and returns 1
+   when that bit is set in either `[[0x5B67A4 + class*12] + block_index*16 + 0xC]` or `... + 8`
+   (block index at `[block+0x1C]`; 16-byte per-block records, likely use/def/in/out). Left: which two
+   sets these are, and whether operand+4 is still a virtual register number at fill time (then the
+   test would hit by number collision, which would explain a source-shape effect). Test it on func_00166EC0 with fillprobe `--src-override`.
 2. Apply it to func_00166EC0/func_00166FA0 (4 diffs each), func_00166360 (1), func_00167F50,
    func_00165E70, igMemoryPoolInfo vfunc5C, igMemoryPoolContextInfo vfunc60, then the table.
 3. If the bit sets are only liveness, ask whether the original was built with another 3.0 build
