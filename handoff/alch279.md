@@ -1,35 +1,30 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Size list: build/alch316/rc.txt
-(instruction counts). Copy the .py/.txt tools from worker_tools/alch319 (apply.py, guard.py: set R; the
+(instruction counts). Copy the .py/.txt tools from worker_tools/alch322 (apply.py, guard.py: set R; the
 newer scripts find the worktree themselves). PS2 layer 23DC20..261EF0 is out.
 
-alch319 (log "## alch319"): igPsx2VisualContext::vfunc11C, func_001D8C00, func_00196BD0 exact.
-Guarded with a row: func_001D63A0 (48, float registers only).
+alch322 (log "## alch322"): rename batch applied (slots 0x1E0/0xBC/0x438 of igVisualContext,
+igVertexArray2Helper 0xA8/0xE0, igImage 0xA0, igVertexArray2 0x54, igVertexStream 0x60).
+Exact: igPsx2VisualContext::vfunc1E0, igVertexArray2Helper::vfuncA8 and vfuncE0.
+vfuncE0's set-9 `if ((unsigned char)(list ? 1 : 2)) {...} else {...}` waits on a ruling.
 
-Open targets, in order (rc.txt, smallest first, rows and Skip removed)
-1. func_001B05C0 (200, 1911B0: nested format switches, writes -1 then a code to *t0),
-   igPsx2ImageConvert::vfunc58 (200), func_001D43A0 (200, 1C9820: box by matrix, 8 corners, float heavy),
-   igPsx2VisualContext::vfunc438 (208), igImage::vfunc7C (212), then on up rc.txt.
-2. func_001B6630 and vfunc110 (rows): try alch319's lever below on the texture-coordinate pointer.
-3. Rows: func_001D63A0 (corner z/y register swap), func_001A7940, func_001C7750.
+Open targets, in order
+1. igPsx2VisualContext::vfuncBC (188, now typed `(int index, int* handle)`), vfunc438 (208, typed
+   `igVertexArray* (igVertexArray* source)`; igVisualContext::vfunc438 is its larger twin).
+2. func_001B05C0 (200), igPsx2ImageConvert::vfunc58 (200), func_001D43A0 (200), igImage::vfunc7C
+   (212), then on up rc.txt. igPsx2Image::vfuncA0 (typed `bool (IG_GFX_TEXTURE_FORMAT, igImage*)`).
+3. func_001C7750 (guarded, casts gone; row: switch order), func_001B6630 (row: alch322 added the
+   unsigned-index try, 108), vfunc110.
 
 What worked
-- `unsigned int component = _texCoordIndex[0] + 11;` then `_pVertexArray->_vdata[component]`: the
-  unsigned index keeps the explicit `addiu 11` (an int index folds it into `lw 44(...)`). This is
-  exactly func_001B6630's row problem: try it there first.
-- Re-reading `_pVertexArray->_vdata` rather than a `void** vdata` local fixed a v1/a0 swap.
-- Switch compare order 1, 2, 0 = cases written 0, 2, 1 (MWCC compares last-first).
-- `if (p) igObjectRef::release(p);` for a static release of global lists (func_001D8C00).
-- func_001321B0 (alchemy_1169E0) is the template for meta-field registration lists (func_00196BD0).
-- `if (box->_min.x > box->_max.x) return 0;` gives the target's `c.le.s` + `bc1t` over a `b` return.
+- A module-local `static inline` helper used twice keeps a join block the target has where an
+  if/else chain gets its branches chained (vfunc1E0's `firstChannel`).
+- `bits = f(...); bits += alpha;` rather than `f(...) + alpha` for the addu operand order.
+- Element copy then `v[component] = value` then write-back (igVec4f now has operator[]).
+- Switch cases in source order = reverse of the compare order (1, 2, 8, 4, 0x10).
 
-Avoid
-- igVertexArray2Helper::vfuncE0 and igPsx2VisualContext::vfuncBC: mangled `Fv` but read argument
-  registers; they wait for a rename batch (proposed-names, alch319).
-- Heredocs, `python -`, multi-step shell chains, `sed` chains with `&&` plus python (refused).
-Skip: as alch316's list (rows; igCapabilityManager::vfunc58; func_00114110; igRef dtor copies;
-func_00103A30; vtable ctors/dtors; func_001B0420; igVec `__as__`; func_001DB710/7E0;
-func_001ADB90..ADDC0; igPsx2ImageConvert 0x64/0x68; vfunc100; func_001D8250, func_001DC0A0,
-func_001C7DE0, igVertexArray2Helper::vfuncA8/AC/B0/E0, igVisualContext::vfunc41C,
-func_001C9820/9A30, func_001DACB0, igTextureAttr::vfunc58, vfunc2F8, vfunc1E0, vfuncBC,
-func_001B2DE0, vfunc174, func_001C54C0, igImage::vfunc90), plus the alch319 brief's Skip list.
+Avoid / dropped
+- func_002603E0 pointer parameter: needs Ps2VramBlock::_30 retyped in ps2layer.h (PS2 layer).
+- func_001BF7D0 packet as int: callee passes it on to func_00244690(short*), so a cast stays.
+- Heredocs, `python -`, multi-step shell chains.
+Skip: as alch319's hand-off and the alch322 brief's Skip list.
