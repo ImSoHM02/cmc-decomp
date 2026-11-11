@@ -9226,7 +9226,70 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__17igCommonTraver
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203AC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204560);
+/* View of the node class whose common-traversal callbacks are func_00204AB0..func_00204D80
+   (name unknown): func_00204D80 stores the node being drawn in D_00473C60 and registers
+   func_00204560 for every geometry class; slot 0x9C draws one geometry under a model-view
+   matrix, and 0xB8 is a bit mask with one bit per drawn geometry (set when it is textured).
+   Invented names (alch328). */
+struct UnkGeometryDrawNode : public igNode {
+    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
+    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual void vfunc9C(igGeometry* geometry, igModelViewMatrixAttr* matrix); /* 0x9C */
+    unsigned char _unknown1C[0x9C];
+    igBitMask* _texturedMask; /* 0xB8 */
+};
+extern UnkGeometryDrawNode* D_00473C60;
+
+/* Common-traversal callback for geometry under the node in D_00473C60: the node draws the
+   geometry with the current model-view matrix (NULL on an empty stack), records in its mask
+   whether a texture is bound, and the geometry gets flag 4. */
+extern "C" int func_00204560(igCommonTraversal* traversal, igGeometry* geometry) {
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_count == 0) {
+        top = NULL;
+    } else {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    }
+    D_00473C60->vfunc9C(geometry, top);
+    if (!igTextureBindAttr::_Meta || !igTextureBindAttr::_Meta->isRegistered()) {
+        igTextureBindAttr::registerClass();
+    }
+    manager = traversal->_attrStack._ptr;
+    igAttrStack* bindStack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igTextureBindAttr::_Meta->_id]];
+    unsigned int index;
+    bool textured;
+    if (bindStack) {
+        textured = !(bindStack->_count == 0);
+    } else {
+        textured = false;
+    }
+    igBitMask* mask = D_00473C60->_texturedMask;
+    index = mask->_bitCount;
+    func_002028B0(mask, index + 1);
+    mask = D_00473C60->_texturedMask;
+    if (textured) {
+        int word = index >> 5;
+        unsigned int bits = (1 << (index & 31)) | ((unsigned int*)mask->_data)[word];
+        if (mask->_count != 0 && word >= 0 && word < mask->_count) {
+            ((unsigned int*)mask->_data)[word] = bits;
+        }
+    } else {
+        int word = index >> 5;
+        unsigned int bits = ~(1 << (index & 31)) & ((unsigned int*)mask->_data)[word];
+        if (mask->_count != 0 && word >= 0 && word < mask->_count) {
+            ((unsigned int*)mask->_data)[word] = bits;
+        }
+    }
+    func_00213D90(geometry, 4, 1);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204750);
 
