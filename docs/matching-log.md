@@ -5847,3 +5847,14 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - igVertexArray1_1::vfunc4C guarded at 125 diff (row).
 - vfunc174 (10, 43) and func_001C54C0 (32) tried as the brief asked; rows updated, sources unchanged.
 - igXxxMetaField::vfuncDC family (Vec2f/Vec3f/Vec4f/Vec4uc/Matrix44f, alchemy_1C9820) has igIntMetaField's unfolded `igStringRef` null test (its row): skipped.
+
+## alch308
+- `func_00160B00` is declared `bool` in alchemy_1169E0, and igDirEntry/igMemoryDirEntry `vfunc98` return `bool`
+  (igDirEntry's body `return false;`). The full build stayed byte-identical (every exact caller unchanged).
+- igMemoryDirEntry::vfunc78 (372 bytes) exact: the `bool` declaration gives the third call's `andi 0xFF`; `int size`
+  (not `unsigned short`) and the inner block's C89-style declarations `int size; int count; char* data; bool saved;
+  bool isObjectRef; int i;` put size/count/data in s4/s3/s7 (declaration order, not assignment order, moved them).
+- igMemoryDirEntry::vfunc94 (780 bytes) exact: `isNotOfType` at the first and last tests, then the join as
+  `src += n; place = (place + n) % chunkSize; remaining -= n; done += n;`. With `remaining -= n` before
+  `place` the temp `place + n` took a0 and was hoisted into the `b` delay slot; with `place` first it took v1
+  but was scheduled before the src update.

@@ -249,7 +249,7 @@ extern "C" char D_0042AD80[]; /* the reference line format (indent, name, pointe
 extern "C" void func_001602C0(igObject* object, int recurse, const char* indent); /* prints an object */
 extern "C" char D_0042AD90[]; /* the field line format (indent, name, value) */
 extern "C" char D_0046E83C; /* the default indent: a zero word in .sbss read as an empty string */
-extern "C" igObject* func_00160B00(igObject* object, igMetaObject* meta);
+extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
 inline bool igObject::isNotOfType(igMetaObject* meta) { return !func_00160B00(this, meta); } /* hand: isof1 */
 extern "C" bool func_00160650(igObject* object1, igObject* object2);
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
@@ -10311,8 +10311,8 @@ igDirEntry* igDirEntry::vfunc60() {
     return this;
 }
 
-igObject* igDirEntry::vfunc98() {
-    return 0;
+bool igDirEntry::vfunc98() {
+    return false;
 }
 
 void igDirEntry::vfunc94(igIGBFile* file) {
@@ -13335,13 +13335,77 @@ extern "C" void func_00150E90(igMemoryDirEntry* entry, igMetaField* type) {
     }
 }
 
-igObject* igMemoryDirEntry::vfunc98() {
+bool igMemoryDirEntry::vfunc98() {
     return func_00160B00(_memType, igRefMetaField::_Meta);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEntryFP9igIGBFile);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__16igMemoryDirEntryFP9igIGBFile);
+void igMemoryDirEntry::vfunc94(igIGBFile* file) {
+    int chunkSize = file->_chunkSize;
+    int place = file->_memoryBufferPlace;
+    int copied = file->_memoryBytesCopied;
+    int remaining = file->_bytesRemainingInChunk;
+    char* chunk = file->_chunk;
+    int size = _memSize;
+    igMetaField* type = _memType;
+    int typeSize = type->_size;
+    int count = size / typeSize;
+    int elements;
+    int done;
+    char* src;
+    int n;
+    if (type->isNotOfType(igRefMetaField::_Meta) && file->_endianSwap) {
+        type->vfuncC8(_ref, count);
+    }
+    elements = 0;
+    done = 0;
+    src = (char*)_ref;
+    while (done < size) {
+        n = size - done;
+        n = n < remaining ? n : remaining;
+        if (func_00160B00(type, igRefMetaField::_Meta)) {
+            int i;
+            char* dst;
+            int k = n / typeSize;
+            elements = count - elements;
+            elements = elements < k ? elements : k;
+            dst = chunk + place;
+            for (i = 0; i < elements; i++) {
+                type->vfuncC0(src + i * typeSize, dst + i * typeSize, file, file->_endianSwap);
+            }
+        } else {
+            memcpy(chunk + place, src, n);
+        }
+        src += n;
+        place = (place + n) % chunkSize;
+        remaining -= n;
+        done += n;
+        if (remaining == 0) {
+            copied += chunkSize * file->_file->vfunc6C(chunk, chunkSize, 1);
+            remaining = file->_memoryRefBufferSize - copied;
+            remaining = remaining < chunkSize ? remaining : chunkSize;
+            chunkSize = remaining;
+        }
+    }
+    if (chunkSize != 0) {
+        n = ((place + 3) & ~3) % chunkSize;
+        remaining -= n - place;
+        if (n < place) {
+            copied += chunkSize * file->_file->vfunc6C(chunk, chunkSize, 1);
+            remaining = file->_memoryRefBufferSize - copied;
+            remaining = remaining < chunkSize ? remaining : chunkSize;
+            chunkSize = remaining;
+        }
+        if (type->isNotOfType(igRefMetaField::_Meta) && file->_endianSwap) {
+            type->vfuncC8(_ref, count);
+        }
+        file->_memoryBytesCopied = copied;
+        file->_bytesRemainingInChunk = remaining;
+        file->_memoryBufferPlace = n;
+        file->_chunkSize = chunkSize;
+    }
+}
 
 void igMemoryDirEntry::vfunc8C(igIGBFile* file) {
     file->_memoryRefCount++;
@@ -13402,7 +13466,36 @@ void igMemoryDirEntry::vfunc74(igIGBFile* file) {
     vfunc78(file);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__16igMemoryDirEntryFP9igIGBFile);
+void igMemoryDirEntry::vfunc78(igIGBFile* file) {
+    igMetaField* type = ((igMetaField**)file->_metaFieldListInFile->_data)[_memTypeIndex];
+    _memType = type;
+    if (type->isNotOfType(igRefMetaField::_Meta) && file->_endianSwap) {
+        type->vfuncC8(_ref, _memSize / type->_size);
+    }
+    if (func_00160B00(type, igRefMetaField::_Meta)) {
+        int size;
+        int count;
+        char* data;
+        bool saved;
+        bool isObjectRef;
+        int i;
+        size = type->_size;
+        data = (char*)_ref;
+        count = _memSize / size;
+        saved = false;
+        isObjectRef = func_00160B00(type, igObjectRefMetaField::_Meta);
+        if (isObjectRef) {
+            saved = ((igObjectRefMetaField*)type)->_refCounted;
+            ((igObjectRefMetaField*)type)->_refCounted = _refCounted;
+        }
+        for (i = 0; i < count; i++) {
+            type->vfuncC4(data + i * size, data + i * size, file, file->_endianSwap);
+        }
+        if (isObjectRef) {
+            ((igObjectRefMetaField*)type)->_refCounted = saved;
+        }
+    }
+}
 
 extern "C" void func_00151AD0() {
     D_00470A88 = igMemoryFileEntryList::instantiateFromPool(func_001523F0());
