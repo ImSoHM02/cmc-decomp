@@ -3942,7 +3942,45 @@ extern "C" bool func_001D8BF0(igVolume* volume, igRay* ray) {
     return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D8C00);
+/* Releases the twelve volume function tables (the shutdown hook igVolume::arkRegisterFields passes to func_0015E080). */
+extern "C" void func_001D8C00() {
+    if (D_00472758) {
+        igObjectRef::release(D_00472758);
+    }
+    if (D_00472760) {
+        igObjectRef::release(D_00472760);
+    }
+    if (D_00472768) {
+        igObjectRef::release(D_00472768);
+    }
+    if (D_00472770) {
+        igObjectRef::release(D_00472770);
+    }
+    if (D_00472778) {
+        igObjectRef::release(D_00472778);
+    }
+    if (D_00472780) {
+        igObjectRef::release(D_00472780);
+    }
+    if (D_00472788) {
+        igObjectRef::release(D_00472788);
+    }
+    if (D_00472790) {
+        igObjectRef::release(D_00472790);
+    }
+    if (D_00472798) {
+        igObjectRef::release(D_00472798);
+    }
+    if (D_004727A0) {
+        igObjectRef::release(D_004727A0);
+    }
+    if (D_004727A8) {
+        igObjectRef::release(D_004727A8);
+    }
+    if (D_004727B0) {
+        igObjectRef::release(D_004727B0);
+    }
+}
 
 extern "C" int func_0015DEB0(igMetaObject* meta);
 extern "C" igMetaObject* func_0015DEE0(igMetaObject* meta, int index);

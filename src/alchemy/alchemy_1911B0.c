@@ -2759,7 +2759,32 @@ void igTrackedElementMetaField::vfunc28() {
     func_00196BD0(_fieldList);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_00196BD0);
+extern "C" void func_0015C570(igMetaField* field, igStringRef name);
+extern "C" char D_00432C90[];
+extern "C" char D_00432C98[];
+extern "C" char D_00432CA0[];
+/* igTrackedElementMetaField's three fields: an enum at 0 (func_00196860's enum), ints at 4 and 8. */
+extern "C" void func_00196BD0(igMetaFieldList* list) {
+    igEnumMetaField* field = (igEnumMetaField*)func_00128E30(func_001523F0());
+    func_0015C570(field, D_00432C90);
+    field->_offset = 0;
+    field->_getMetaEnumFunction = func_00196860;
+    func_0015C6B0(field);
+    func_00161B00(list, field);
+    igRef<igMetaField>::release(field);
+    igMetaField* field2 = func_001252B0(func_001523F0());
+    func_0015C570(field2, D_00432C98);
+    field2->_offset = 4;
+    func_0015C6B0(field2);
+    func_00161B00(list, field2);
+    igRef<igMetaField>::release(field2);
+    igMetaField* field3 = func_001252B0(func_001523F0());
+    func_0015C570(field3, D_00432CA0);
+    field3->_offset = 8;
+    func_0015C6B0(field3);
+    func_00161B00(list, field3);
+    igRef<igMetaField>::release(field3);
+}
 
 igCustomStateFieldList* igCustomStateFieldList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
