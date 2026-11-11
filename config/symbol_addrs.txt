@@ -8761,3 +8761,10 @@ __nw__17igMemoryPoolArrayFUi = 0x0015AB70; // type:func
 __ct__17igMemoryPoolArrayFv = 0x0015A980; // type:func
 __dt__17igMemoryPoolArrayFv = 0x0015A9F0; // type:func
 __dl__17igMemoryPoolArrayFPv = 0x0015AB90; // type:func
+// Data objects the split would otherwise cut at every referenced word (lane split1). A size:
+// keeps one label over the whole object; assembly inside it reads symbol + offset.
+jtbl_00441020 = 0x00441020; // size:0x1C
+D_004721B0 = 0x004721B0; // size:0x1C8
+D_00472380 = 0x00472380; // size:0x1C8
+jtbl_00429FE0 = 0x00429FE0; // size:0x24
+jtbl_004597E0 = 0x004597E0; // size:0x24
