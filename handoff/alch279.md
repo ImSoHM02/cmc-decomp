@@ -8,7 +8,7 @@ now returns bool. Guarded with rows: igPsx2ParticleArray::vfunc5C (33), igPsx2Ve
 
 Open targets, in order (rc.txt, smallest first, rows and Skip removed)
 1. func_001C25B0 (156; igStringRef string building, a registry walk, two igRef releases),
-   func_001C7750 (160), igPsx2Image::vfuncA0 (160), igPsx2VisualContext::vfunc110 (168),
+   func_001C7750 (160), igPsx2VisualContext::vfunc110 (168) (vfuncA0 needs its slot typed),
    vfunc11C (172), igImage::vfunc54 (172), then on up rc.txt.
 2. igVertexArray2Helper::vfuncA8: needs `(int component, int index, float value)` first
    (proposed-names "alch313"); vfunc1E0 likewise ("rename29"). Next rename batch.
