@@ -327,8 +327,17 @@ extern "C" void func_0014F780(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
 /* hand: alch124. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
 struct Ps2DList : igDataList { short** packets() { return (short**)_data; } }; /* alch124: igDataList layout, GS packet pointers */
-struct Ps2DListEntry { Ps2DList* _list; };
-struct Ps2DListTable { unsigned short _count; char _02[6]; void* _08; Ps2DListEntry** _entries; };
+struct Ps2DListEntry {
+    Ps2DListEntry() : _list(NULL), _04(0) {}
+    static void* operator new(size_t size, igMemoryPool* pool) { return func_0014F440(size, pool); }
+    Ps2DList* _list;
+    int _04;
+}; /* 8 bytes, made zeroed from the context pool (vfunc2F4) */
+/* Same header as igPsx2ClutList: a handle is free when it is on the free list (alch287, vfunc2F4). */
+struct Ps2DListTable { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; Ps2DListEntry** _entries; };
+extern "C" char D_00436A20[]; /* ">> internal list [%s] extpanded %d" (a second copy) */
+extern "C" char D_00435450[]; /* "IG_GFX_VC_RENDERLIST_ARRAY_SIZE" */
+extern "C" bool D_0046EA14;
 extern "C" int func_001BF7D0(igPsx2VisualContext* context, int a, int b, short* packet, int handle);
 extern "C" int func_00244690(short* packet); /* returns the packet's short at 0x30 widened (alch124: the callers here do not sign-extend) */
 extern "C" void func_002446B0(short* packet);
@@ -7971,14 +7980,39 @@ extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
         Ps2DListTable* table = (Ps2DListTable*)context->_pDLists;
         if (table) {
             func_0014F610(table->_entries);
-            func_0014F610(table->_08);
+            func_0014F610(table->_free);
             func_0014F780(table);
         }
         context->_pDLists = NULL;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2F4__19igPsx2VisualContextFv);
+/* Makes a display list and returns its handle, growing the pool by 4 when no handle is free. */
+int igPsx2VisualContext::vfunc2F4() {
+    Ps2DListTable* table = (Ps2DListTable*)_pDLists;
+    if (table->_freeCount <= 0) {
+        table->_entries = (Ps2DListEntry**)func_0014F600(table->_entries, (table->_count + 4) * sizeof(Ps2DListEntry*));
+        memset(table->_entries + table->_count, 0, 4 * sizeof(Ps2DListEntry*));
+        IG_REPORT_WARNING(D_0046EA14, D_00436A20, D_00435450, table->_count);
+        if (table->_freeCapacity < 4) {
+            table->_free = (unsigned short*)func_0014F6B0(table)->vfuncD4(table->_free, 4 * sizeof(unsigned short));
+            table->_freeCapacity = 4;
+        }
+        for (int i = 0; i < 4; i++) {
+            table->_free[i] = table->_count + i;
+        }
+        table->_freeCount = 4;
+        table->_count += 4;
+    }
+    int handle = table->_free[table->_freeCount - 1];
+    table->_freeCount--;
+    Ps2DListEntry* entry = new (func_001AEDA0(this)) Ps2DListEntry;
+    Ps2DList* list = (Ps2DList*)igIntList::instantiateFromPool(func_001AEDA0(this));
+    ((Ps2DListTable*)_pDLists)->_entries[handle] = entry;
+    entry->_list = list;
+    _dlistErrors = false;
+    return handle;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2F8__19igPsx2VisualContextFi);
 
