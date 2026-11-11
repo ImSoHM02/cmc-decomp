@@ -9613,8 +9613,8 @@ extern "C" bool D_0046EA10;
 extern "C" char D_00435470[];
 extern "C" char D_004340A0[]; /* "igScissorExt" */
 /* Resets the PS2 context: the base reset, the driver lists, one identity matrix on each of the
-   twelve stacks, the default video mode and the display-list table (alch373; 120 diff: s1/s2
-   swapped in all twelve inlined pushes, hard-functions row). */
+   twelve stacks, the default video mode and the display-list table (alch373, colour3; 10 diff:
+   s1/s2 swapped in the first inlined push only, hard-functions row). */
 void igPsx2VisualContext::vfunc20(int arg) {
     igVisualContext::vfunc20(arg);
     _iContextOpen = false;
@@ -9631,20 +9631,33 @@ void igPsx2VisualContext::vfunc20(int arg) {
     _iCLUT_I8 = -1;
     _iCLUT_IA16 = -1;
     _iCLUT_IA8 = -1;
+    igMatrixStack* stack;
     igMatrix44f identity;
     func_001D9A20(&identity);
-    _projMat->push(&identity);
-    _mvMat->push(&identity);
-    _texMat->push(&identity);
-    _texgenMat->push(&identity);
-    _blendMat0->push(&identity);
-    _blendMat1->push(&identity);
-    _blendMat2->push(&identity);
-    _blendMat3->push(&identity);
-    _invTransBlendMat0->push(&identity);
-    _invTransBlendMat1->push(&identity);
-    _invTransBlendMat2->push(&identity);
-    _invTransBlendMat3->push(&identity);
+    stack = _projMat._ptr;
+    stack->push(&identity);
+    stack = _mvMat._ptr;
+    stack->push(&identity);
+    stack = _texMat._ptr;
+    stack->push(&identity);
+    stack = _texgenMat._ptr;
+    stack->push(&identity);
+    stack = _blendMat0._ptr;
+    stack->push(&identity);
+    stack = _blendMat1._ptr;
+    stack->push(&identity);
+    stack = _blendMat2._ptr;
+    stack->push(&identity);
+    stack = _blendMat3._ptr;
+    stack->push(&identity);
+    stack = _invTransBlendMat0._ptr;
+    stack->push(&identity);
+    stack = _invTransBlendMat1._ptr;
+    stack->push(&identity);
+    stack = _invTransBlendMat2._ptr;
+    stack->push(&identity);
+    stack = _invTransBlendMat3._ptr;
+    stack->push(&identity);
     _videoMode._01 = 1;
     _videoMode._04 = 2;
     _videoMode._08 = 1;

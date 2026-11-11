@@ -6444,3 +6444,7 @@ Lane on the null-default delay slot (from `3ca24513`).
 - `func_00115310` (1048 bytes): exact and bare, first try: two static inlines `isNearOne`/`isNearZero` (`v >= lo && v <= hi`, used 4 and 12 times) give the materialised bool per element; 0.999999f, 1.000001f, -1e-6f, 1e-6f have the target's bits.
 - `func_001D5100` (1176 bytes): guarded, 152 diff after three tries. Row.
 - igVisualContextAttrDefaultManager `vfunc58` (416 bytes): exact and bare, first try: early `return NULL;` when the meta or `_visualContext` is null, `igObjectRef object = func_0015D390(meta, func_00160E30(this));`, `igRef<igAttr> attr(igDynamicCast<igAttr>(object));`, then slots 0x5C (unit) and 0x60 (context) when set.
+
+## colour3
+- igMallocMemoryPool `vfunc164` (120 bytes) and `vfunc13C` (112 bytes): exact, bare, with `if (header->_isLarge == 0)` for the last test (rename7's `== 0` was in another shape; `!= 1` gives the right layout with a compare against 1). `vfuncF4`: 29 -> 8 with the same lever in both arms, guarded.
+- igPsx2VisualContext `vfunc20`: 120 -> 10 with a function-level `igMatrixStack* stack` reused at the twelve pushes (`stack = _xxxMat._ptr;`, the spelling of the matched `vfunc318`); one block-scoped `stack` per site stays at 120.
