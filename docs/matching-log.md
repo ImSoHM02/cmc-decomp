@@ -5887,3 +5887,7 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 
 ## alch311
 - igStackMemoryPool::vfuncE4 (396 bytes): guarded draft at 2 diffs (register/schedule at 0x3c-0x4c). `<=` spellings for the two `sltu at` compares and `total += (mask + 4) * count` were the levers; the slow loop pads from the field `_stackPtr` but advances a local copy, as the target does. Row in hard-functions.md.
+
+## refit4
+- Target 1 closed: `build/refit4/t9scan.py` lists guarded game functions with `jalr $t9`; every one already calls through C++ virtuals or the typed `UnkNodeVtbl` (game_36DCC0, in the parked `func_0036E510`). The other function-pointer members in game units (`UnkDrawState::callback`, `UnkSoundReq::callback`, `follow` in stage.h) are real callbacks assigned from functions, and their callers use `jalr $v0`. No function-table view struct is left in `src/game/`.
+- Colouring dumps (build/refit4/d1-d7) for func_003AE2E0, func_002E6000, func_0038B070, func_00377B20, func_002D2D90, func_0035A3A0: 2.3 numbers virtual registers in code-selection order and sweeps the highest first; each game colouring needs a local swept before one defined earlier (rows updated with the replay results). func_003AE2E0 27 -> 25 words with `u8 w`/`u8 h` locals (the zext order now matches). Nothing made exact.

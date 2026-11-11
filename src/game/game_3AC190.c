@@ -461,6 +461,8 @@ s32 func_003AE2E0(void) {
     s32 y0;
     s32 x1;
     s32 y1;
+    u8 w;
+    u8 h;
     if (x0 < 0) {
         x0 = 0;
     }
@@ -477,7 +479,9 @@ s32 func_003AE2E0(void) {
     if (y1 >= size[1]) {
         y1 = size[1] - 1;
     }
-    func_003D6D90(&D_004934C8.mask, (u8)x0, (u8)y0, (u8)(x1 - x0 + 1), (u8)(y1 - y0 + 1), 1);
+    w = x1 - x0 + 1;
+    h = y1 - y0 + 1;
+    func_003D6D90(&D_004934C8.mask, (u8)x0, (u8)y0, w, h, 1);
     D_0048FD40.pos += 1;
     return 1;
 }

@@ -1,30 +1,36 @@
-# refit hand-off (refit3, 2026-11-12)
+# refit hand-off (refit4, 2026-11-12)
 
-Read `docs/matching-log.md` "## refit3" and the rows named below. List: regenerate with
-`python build/refit2/guarded.py . build/refit2/report.json > build/refit2/guarded.tsv`, then
-`closedsel.py` as in refit2 (scripts in the shared `worker_tools/refit2/`; refit3's copies and
-`rownote.py`, which appends a lane note to a row's last column, are in its `build/refit3/`).
+Read `docs/matching-log.md` "## refit4" and the rows named below (each has a `refit4:` note).
+Scripts in refit4's `build/refit4/` (copy to the shared `worker_tools/refit4/`): `look.sh UNIT FUNC TAG`
+(row, draft to TAG.txt, score), `t.sh UNIT TAG`, `rownote.py NOTES`, `t9scan.py` (guarded game
+functions with `jalr`, and whether the body has a pointer call). `bare.py` makes a function bare:
+don't use it to edit a guarded draft.
 
-Done by refit3: 2 exact and unguarded (`func_002FBFB0` 248 bytes, `func_002CD190` 544 bytes);
-`func_002BA3A0` and `func_002C2710` down to the loop-end `nop` (difference 4, open); 8 rows rescored.
+Done by refit4: nothing exact. The function-table view-struct lead is closed: no view struct is left in
+`src/game/` (t9scan: every `$t9` caller already uses virtuals; the remaining function-pointer members
+are real callbacks with `$v0` calls). `func_003AE2E0` 27 -> 25 words (`u8 w`/`u8 h` locals).
+
+What the dumps showed (build/refit4/d1-d7): 2.3 numbers virtual registers in code-selection order and
+colours the highest first, first free register; statement order and declaration order rarely change
+the code-selection order. Each colouring row needs a value coloured before one defined earlier, so
+the lever is a different expression shape (an inline helper taking the value as a parameter, a
+ternary clamp, a temporary that code selection creates later), not reordering statements.
+`mwdump_read.py DUMP --sim --target vA=reg,...` and `--what renum:vA:vB` say which sweep order
+gives the game's registers before you write C.
 
 Open targets, in order:
-1. Colouring only, one register dump each (`tools/mwdump.py`, then `tools/mwdump_read.py`):
-   `func_003AE2E0` (27 words; dump `build/refit3/d1` shows 2.3 colouring the locals in descending
-   virtual-register order, and declaration order does not change the numbering), `func_002E6000`,
-   `func_0038B070`, `func_00377B20`, `func_00373130`, `func_002D2D90`, `func_0035A3A0`, `func_002C2990`.
-2. `func_00326A50`: one `add.s` operand order; `dy * dy` is worse (86). Try a vector form.
-3. refit1's leftovers: `func_00331140`, `func_00367350`; then the closed.tsv rows under 90%.
-4. Look for other view structs called through a function table: the game's `lw t9; jalr t9`
-   means a real C++ virtual call (a struct of function pointers gives `v0`). `D_00486518->unk94`
-   is the Alchemy `igVisualContext` (`alchemy/igVisualContext.h`, slots `vfunc2A8`..`vfunc2B0`).
+1. `func_002E6000` (index must be coloured after the actor pointer; the replay confirms any later place
+   works): try an inline taking the index as a parameter.
+2. `func_003AE2E0`, `func_0038B070`: same family (the `func_003D6D90` rectangle calls); see rows.
+3. `func_00377B20`: width byte must be coloured before the z conversion; try an inline width getter.
+4. `func_0035A3A0`: parameters coloured first in 2.3, last in the game; the C++ `new` form needs a
+   constructor name for `func_0030C410` (a symbol change, for the orchestrator).
+5. `func_002D2D90` (a0/a1 blocked in the game), `func_00373130`, `func_00331140` (dump the first block),
+   `func_00367350`, `func_00326A50`; then the closed.tsv rows under 90%.
 
-What worked: re-score first. Levers this lane: real virtuals for `$t9` calls; `if (f() == 0) x++;
-break;` for a branch straight to the shared return; `last = op[1];` before `for (i = op[0]; ...)`
-(load order and saved registers); `i == 0 ? 1 : 0` for the game's `li 1; movn`; an `igRef` release
-written out with `_ptr` cached in a local where the game keeps `&ref` in a saved register.
-Avoid: the `result` form on `func_00373130` (17); a `bool`/`u8` flag on `func_002C2990` (29-31).
+Avoid: `left` after the inner `if` on `func_00367350` (72); `op[0]` in place of `i` on `func_002E6000`
+(112); `(u16)-1` or `*track->list48` on `func_00331140` (14); `u8 w`/`h` on `func_0038B070` (15).
 
-Skip (rulings or open differences): `func_00379760`, `func_002CE980`, refit1's structural list,
-rows citing 3, 4/33, 16, 20, 21, 22, 28; `func_002BB350`, `func_002AFAA0`, `func_0039AFA0`
-(one difference-20 `andi`).
+Skip (rulings or open differences): `func_00379760`, `func_002CE980`, `func_002BA3A0`, `func_002C2710`,
+`func_0039AFA0`, `func_002BB350`, `func_002AFAA0`, `func_002C2990` (flag register, game_2B7750 row),
+rows citing 3, 4/33, 16, 20, 21, 22, 28.
