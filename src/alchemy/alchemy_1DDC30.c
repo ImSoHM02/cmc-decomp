@@ -11163,7 +11163,39 @@ void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blen
     func_00161B00(_blendmats, blendMat);
 }
 
+#ifdef NON_MATCHING
+/* Builds each light's planar shadow projection matrix (from the shadow plane and the light's
+   cached position, or its negated cached direction for a non-point light) into the matching
+   model-view matrix attr. */
+extern "C" void func_00222F90(igPlanarShadowShader* shader) {
+    for (int i = 0; i < shader->_lights->_count; i++) {
+        igLightAttr* light = ((igLightAttr**)shader->_lights->_data)[i];
+        igVec4f l;
+        if (light->_lightType == 1) {
+            l.set(light->_cachedPosition.x, light->_cachedPosition.y, light->_cachedPosition.z, 1.0f);
+        } else {
+            l.set(-light->_cachedDirection.x, -light->_cachedDirection.y, -light->_cachedDirection.z, 0.0f);
+        }
+        float dot = shader->_shadowPlane.dot(l);
+        float px = shader->_shadowPlane.x;
+        float py = shader->_shadowPlane.y;
+        float pz = shader->_shadowPlane.z;
+        float pw = shader->_shadowPlane.w;
+        float m[4][4];
+        ((igVec4f*)m[0])->set(dot - l.x * px, -(l.y * px),
+                 -(l.z * px), -(l.w * px));
+        ((igVec4f*)m[1])->set(-(l.x * py), dot - l.y * py,
+                 -(l.z * py), -(l.w * py));
+        ((igVec4f*)m[2])->set(-(l.x * pz), -(l.y * pz),
+                 dot - l.z * pz, -(l.w * pz));
+        ((igVec4f*)m[3])->set(-(l.x * pw), -(l.y * pw),
+                 -(l.z * pw), dot - l.w * pw);
+        ((igModelViewMatrixAttr**)shader->_mvmList->_data)[i]->setM(*(igMatrix44f*)m);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00222F90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00223150);
 
