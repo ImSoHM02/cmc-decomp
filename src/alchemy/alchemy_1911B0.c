@@ -13842,9 +13842,80 @@ void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6610);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6C60);
-
 extern "C" void func_00241A10(int i, int lo, int mant, int exp);
+
+/* Point sprites: the size and first texture coordinate arrays of a vertex list for the PS2
+   layer, with the fixed-point format of integer lists; true when the sizes are signed bytes. */
+extern "C" bool func_001C6C60(igPsx2VisualContext* context, igVertexDataList* list, int first, char** sizes, char** coords) {
+    bool result = false;
+    igVertexData* vdata = func_001A8850(list, IG_VERTEX_COMPONENT_SIZE, 0);
+    if (vdata) {
+        if (igFloatList::_Meta == vdata->_data->getMeta()) {
+            *sizes = (char*)vdata->_data->_data;
+            func_00241A10(4, 0, 0, 0);
+        } else if (igVec2fList::_Meta == vdata->_data->getMeta()) {
+            *sizes = (char*)vdata->_data->_data;
+            func_00241A10(4, 0, 0, 0);
+        } else {
+            igDataList* data = vdata->_data;
+            if (igCharList::_Meta == data->getMeta()) {
+                func_00241A10(4, 1, 7 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *sizes = (char*)data->_data;
+            } else if (igUnsignedCharList::_Meta == data->getMeta()) {
+                func_00241A10(4, 0, 8 - vdata->_componentFraction, vdata->_componentFraction);
+                *sizes = (char*)data->_data;
+            } else if (igShortList::_Meta == data->getMeta()) {
+                func_00241A10(4, 1, 15 - vdata->_componentFraction, vdata->_componentFraction);
+                *sizes = (char*)data->_data;
+            } else if (igUnsignedShortList::_Meta == data->getMeta()) {
+                func_00241A10(4, 0, 16 - vdata->_componentFraction, vdata->_componentFraction);
+                *sizes = (char*)data->_data;
+            }
+        }
+    } else {
+        *sizes = NULL;
+    }
+    igVertexData* coordData = func_001A8850(list, IG_VERTEX_COMPONENT_TEXCOORD, 1);
+    if (coordData) {
+        igDataList* data = coordData->_data;
+        igVec2fList* floats;
+        if (data && func_00160B00(data, igVec2fList::_Meta)) {
+            floats = (igVec2fList*)data;
+        } else {
+            floats = NULL;
+        }
+        if (floats) {
+            *coords = (char*)floats->_data;
+        } else {
+            data = coordData->_data;
+            if (igCharList::_Meta == data->getMeta()) {
+                func_00241A10(2, 1, 7 - coordData->_componentFraction, coordData->_componentFraction);
+                *coords = (char*)data->_data;
+            } else if (igUnsignedCharList::_Meta == data->getMeta()) {
+                func_00241A10(2, 0, 8 - coordData->_componentFraction, coordData->_componentFraction);
+                *coords = (char*)data->_data;
+            } else if (igShortList::_Meta == data->getMeta()) {
+                func_00241A10(2, 1, 15 - coordData->_componentFraction, coordData->_componentFraction);
+                *coords = (char*)data->_data;
+            } else if (igUnsignedShortList::_Meta == data->getMeta()) {
+                func_00241A10(2, 0, 16 - coordData->_componentFraction, coordData->_componentFraction);
+                *coords = (char*)data->_data;
+            }
+        }
+    } else {
+        *coords = NULL;
+    }
+    if (!context->_pIndexArray) {
+        if (*sizes) {
+            *sizes += first * 4;
+        }
+        if (*coords) {
+            *coords += first * 8;
+        }
+    }
+    return result;
+}
 
 /* Multi-pass texturing: for each pass after the first, hands the PS2 layer the texture
    coordinates of the pass's unit (from `first` unless an index array is bound), with the
