@@ -6104,3 +6104,9 @@ Lane on the null-default delay slot (from `9d0814b1`); no source change.
 - fillprobe on func_00166EC0 with variants a (inline with four parameters), b (format local first), c (ternary at the call), e (if/else with re-read), g (inline returning a ternary): a gives the same decision as main (`lui r7` moved), b fills the slot from the branch block, c/e/g give `beq` + empty `b`.
 - Scripts in `build/nulldef1/`: `slotfind.py`, `joins.py` (survey with join heads), `variant.py` + `probe.sh V` (fillprobe on a variant of func_00166EC0 via `--src-override`), probe logs `p*.log`.
 - Constructs for a ruling: none.
+
+## alch340
+- func_001D43A0 (igAABox transform): reference locals `min`/`max` give the target's frame (0xD0) and saved-register count; 63 diff (was 199), guarded. Left: the target's s1/s2 are `&_min.y`/`&_min.z`, ours `&_min`/`&_max` (row).
+- func_001A3C90 (igImage tile copy, 916 bytes): new guarded draft, 155 diff at the target's size; row pointers per tile row and `src` declared after the tile counts were the levers (row).
+- Scripts in `build/alch340/`: `gen43*.py` (func_001D43A0 variants), `put43.py` (splices a variant into the guarded body), `gen3c90*.py` (func_001A3C90 variants), `docs340.py`.
+- Constructs for a ruling: reference locals to two members of a parameter (`igVec3f& min = box->_min;`) in func_001D43A0's guarded draft.
