@@ -6220,3 +6220,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_00188EF0: guarded (row); `igTakeReference()` gives the tag byte where `igTakeOver` stores none here.
 - vfunc60__15igStandardQueueFv and vfunc68__9igElfFileFv: slot signatures differ from the mangled names (proposed-names); not drafted.
 - func_00169890 (directory compatibility info, 158 instructions): guarded with a row after three builds; only a rotation of three s-registers is left (declaration order changes nothing).
+- func_00168E40: one try (`directory == resource->_imageDirectory`), 40 diffs; row extended, still guarded.
