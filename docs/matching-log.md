@@ -5686,3 +5686,10 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
 - Not exact (rows): igVertexArray2Helper::vfuncB0 (80 diffs, the colour-array addresses), igPsx2VisualContext::vfunc15C (137 diffs, frame and the type-0 normalise pointers).
 - Scripts in `build/rename24/`: `rename24.py` (the batch), `light70.py` (the light-record retype for vfunc15C), `docs24.py`; blocks `c1.txt` (= `b1.txt` + `b2.txt`: A8 pair, B0, 128), `b3.txt` (igLightAttr), `b4.txt` (15C).
 - GATES rename24: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 8528 -> 8532 (then unguarded: 3 in alchemy_1911B0, 1 in alchemy_1027D0, byte-identical)
+
+## alch296
+
+- Exact, bare (apply.py): `igCompoundMetaField::vfuncC8` (`char* element = (char*)data;` declared before the list local put the data pointer in s3 and count in s4; after it they swapped), `igCompoundMetaField::vfuncD8` (`int end;` declared before `int start = 0;` gave start the lower stack slot; the field list read once through `((igCompoundMetaField*)vfunc54())->_fieldList`), `func_0011F6F0` (igObjectList's arkRegister, the `igPsx2CallStackTracer::arkRegister` model, first try), `func_0013A0B0` (igContext extension meta lookup by name: `int i; bool searching; igContextExtInfo* info = NULL;` in that order for s2/s1/s0, and `if (searching == true)` for the target's `andi 0xFF` and `bne` with 1).
+- Not exact: igTransformSequence1_5 `vfunc84` (5 diff; three more spellings of the Euler scale, see its row), `func_0013B800` (46 diff, row), `func_00160E40` (one try), igTransformSequence1_5 `vfunc80` (`euler->w = 0.0f;` matches the target's `sw zero,12` and gives 148 vs 151 instructions, still 78 diff).
+- Blocked by a signature (rename batch): igCallStackTracer `vfunc60` and `vfunc64`, igEventTracker `vfuncA8` (needed by `func_00136720`).
+- GATES alch296: build OK, gates 4/4 passed, 0 WARN/HIT, 4 better (4 now 100%), 0 worse, 0 new; matched functions 8536 -> 8540.
