@@ -10813,7 +10813,31 @@ extern "C" int func_00214590(igGroup* group, igNode* child) {
     return -1;
 }
 
+#ifdef NON_MATCHING
+extern "C" int D_003F68B8;
+/* After a child with these flags leaves: the flags (within D_003F68B8 and not the group's own,
+   vfunc70) that no remaining child still has are cleared from the group (vfunc68), and the
+   same goes up to each of its parents (slots 0x54/0x58). */
+extern "C" void func_00214650(igGroup* group, int flags) {
+    int own = group->vfunc70();
+    flags = ~own & (flags & D_003F68B8);
+    if (flags) {
+        int kept = 0;
+        for (int i = 0; i < group->getChildCount(); i++) {
+            kept |= ((igNode**)group->_childList->_data)[i]->_flags;
+        }
+        int lost = ~own & (D_003F68B8 & (flags & ~kept));
+        if (lost) {
+            group->vfunc68(lost, false);
+            for (int j = 0; j < group->vfunc54(); j++) {
+                func_00214650((igGroup*)group->vfunc58(j), lost);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214650);
+#endif
 
 void igNode::vfunc68(int flags, bool on) {
     if (on) {
