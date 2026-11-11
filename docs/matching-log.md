@@ -6221,3 +6221,12 @@ Lane on the null-default delay slot (from `3ca24513`).
 - An argument the target loads before the select's join (in the `bnez` delay slot) was read into a local
   before the `text` line; a call result the target masks with `andi 0xff` was a `bool` local.
 - Loop counters and locals declared at the top fixed s-register order (func_0021B450, func_00200050).
+
+## nulldef6
+- Exact (bare): func_002196D0 (149 words) and igIniShaderFactory::vfunc64 (152 words), alchemy_1DDC30.
+- func_00208140's third parameter is `igNode*` (both declarations); func_00200050 reads the graph as
+  `igNode*`, no int cast. Byte-identical.
+- func_0013E110 guarded at 4 diffs (alchemy_1169E0): declaring `result, i, section, found, string` in that
+  order gave the target's s0-s3 (colouring in reverse declaration order); `section = -1; found = false;`
+  inside the `else` put the `li -1` in the strcmp's `bnez` slot. Left: v0/v1 in the loop's table read.
+- alchemy_1DDC30 now includes igIntObject.h, igFloatObject.h, igBoolObject.h and igRegistryValue.h.
