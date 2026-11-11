@@ -17134,12 +17134,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165FC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166020);
 
-extern "C" igRegistryValue* func_00167610(igRegistry* registry, const char* section, const char* name, int create);
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
 extern "C" bool func_0016AF10(igStringObj* string, int* value);
-extern "C" int func_001670B0(igRegistry* registry, const char* section, const char* name, int value);
+extern "C" int func_001670B0(igRegistry* registry, int section, const char* name, int value);
 
 /* Reads an int value from the registry, storing (and optionally creating) the default when absent. */
-extern "C" bool func_00166100(igRegistry* registry, const char* section, const char* name, int* value,
+extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value,
                              int defaultValue, int create) {
     bool found = false;
     igRegistryValue* entry = func_00167610(registry, section, name, 0);
@@ -17155,13 +17155,30 @@ extern "C" bool func_00166100(igRegistry* registry, const char* section, const c
     return found;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001661C0);
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
+
+/* Reads a string object from the registry, storing (and optionally creating) the default when absent. */
+extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name,
+                              igRef<igStringObj>* value, const char* defaultValue, int a) {
+    igRegistryValue* entry = func_00167610(registry, section, name, 0);
+    if (entry) {
+        *value = entry->_value;
+    } else {
+        igRef<igStringObj> string(func_0011A840(func_00160E30(registry)), igTakeOver);
+        func_0016ACE0(string, defaultValue);
+        *value = string;
+        if (a) {
+            func_00167100(registry, section, name, defaultValue);
+        }
+    }
+    return entry != NULL;
+}
 
 #ifdef NON_MATCHING
-extern "C" int func_00167100(igRegistry* registry, const char* section, const char* name, const char* value);
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
 
 /* Reads a string value from the registry, storing (and optionally creating) the default when absent. */
-extern "C" bool func_00166360(igRegistry* registry, const char* section, const char* name, igStringRef* value,
+extern "C" bool func_00166360(igRegistry* registry, int section, const char* name, igStringRef* value,
                              const char* defaultValue, int create) {
     igRegistryValue* entry = func_00167610(registry, section, name, 0);
     if (entry) {
@@ -17202,11 +17219,11 @@ extern "C" int func_001670A0(igRegistry* registry) {
     return registry->_valueTable->getCount();
 }
 
-extern "C" igRegistryValue* func_00167610(igRegistry* registry, const char* section, const char* name, int create);
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
 extern "C" void func_0016B000(igStringObj* string, int value, const char* format);
 
 /* Stores an int value in the registry. */
-extern "C" int func_001670B0(igRegistry* registry, const char* section, const char* name, int value) {
+extern "C" int func_001670B0(igRegistry* registry, int section, const char* name, int value) {
     igRegistryValue* entry = func_00167610(registry, section, name, 1);
     if (!entry) {
         return 0;
@@ -17216,7 +17233,7 @@ extern "C" int func_001670B0(igRegistry* registry, const char* section, const ch
 }
 
 /* Stores a string value in the registry. */
-extern "C" int func_00167100(igRegistry* registry, const char* section, const char* name, const char* value) {
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value) {
     igRegistryValue* entry = func_00167610(registry, section, name, 1);
     if (!entry) {
         return 0;
@@ -17228,7 +17245,7 @@ extern "C" int func_00167100(igRegistry* registry, const char* section, const ch
 extern "C" void func_0016B050(igStringObj* string, int value, int flag);
 
 /* Stores a bool value in the registry. */
-extern "C" int func_00167150(igRegistry* registry, const char* section, const char* name, int value) {
+extern "C" int func_00167150(igRegistry* registry, int section, const char* name, int value) {
     igRegistryValue* entry = func_00167610(registry, section, name, 1);
     if (!entry) {
         return 0;
