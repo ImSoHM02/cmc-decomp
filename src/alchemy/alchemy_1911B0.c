@@ -4717,7 +4717,52 @@ extern "C" void func_0019FC00(igImage* image, const igStringRef& name) {
     image->_pNameString._string = name._string;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__7igImageFP7igImageb);
+void igImage::vfunc54(igImage* other, bool flag) {
+    if (other == this) {
+        if (!_localImage && flag && _pImage) {
+            unsigned char* data = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+            memcpy(data, _pImage, _imageSize);
+            _localImage = true;
+            _pImage = data;
+        }
+        return;
+    }
+    _px = other->_px;
+    _py = other->_py;
+    _pz = other->_pz;
+    _ps = other->_ps;
+    _order = other->_order;
+    _pfmt = other->_pfmt;
+    _compressed = other->_compressed;
+    func_0019FC00(this, igStringRef(other->_pNameString._string));
+    _imageSize = other->_imageSize;
+    _bytesPerRow = other->_bytesPerRow;
+    _bitsInt = other->_bitsInt;
+    _bitsRed = other->_bitsRed;
+    _bitsGrn = other->_bitsGrn;
+    _bitsBlu = other->_bitsBlu;
+    _bitsAlpha = other->_bitsAlpha;
+    _bitsIdx = other->_bitsIdx;
+    _bitsDepth = other->_bitsDepth;
+    if (_pImage && _localImage) {
+        func_0014F610(_pImage);
+    }
+    _pImage = NULL;
+    if (_pClut._ptr) {
+        _pClut = NULL;
+    }
+    if (flag) {
+        if (other->_pImage) {
+            _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+            _localImage = true;
+            memcpy(_pImage, other->_pImage, _imageSize);
+        }
+        if (other->_pClut) {
+            _pClut.instantiate(func_00160E30(this));
+            func_0019E5A0(_pClut, other->_pClut, true);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__7igImageFP7igImageiiUsUs);
 
