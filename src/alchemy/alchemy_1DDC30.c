@@ -62,6 +62,7 @@
 #include "alchemy/igClearAttr.h"
 #include "alchemy/igClippingStateAttr.h"
 #include "alchemy/igColorAttr.h"
+#include "alchemy/igColorMaskAttr.h" /* hand: alch352 */
 #include "alchemy/igCommonTraversal.h"
 #include "alchemy/igCompileTraversal.h"
 #include "alchemy/igCompiledGraph.h"
@@ -140,6 +141,7 @@
 #include "alchemy/igObjectPool.h"
 #include "alchemy/igObjectStringMap.h"
 #include "alchemy/igOverrideAttrSet.h"
+#include "alchemy/igPixelPipelineModeAttr.h" /* hand: alch352 */
 #include "alchemy/igPlanarShadowShader.h"
 #include "alchemy/igPrimLengthArray.h"
 #include "alchemy/igProbe.h"
@@ -185,6 +187,7 @@
 #include "alchemy/igTextureFunctionAttr.h"
 #include "alchemy/igTextureMatrixAttr.h"
 #include "alchemy/igTextureMatrixAttrPool.h"
+#include "alchemy/igTextureMatrixStateAttr.h" /* hand: alch352 */
 #include "alchemy/igTimeAttr.h"
 #include "alchemy/igTimeAttrPool.h"
 #include "alchemy/igTimeTransform.h"
@@ -12078,7 +12081,79 @@ extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instan
     func_00220EE0(sequence, instance->_coef, time);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00220BF0(igMorphSequence* sequence, igFloatList* coef, int last);
+/* Evaluates the sequence at time into coef: the time past _keyFrameTimeOffset (in units of
+   2^18) is clamped, bounced or wrapped by the play mode, the key pair found in the sequence's
+   time list (or each channel's own), and each channel's value taken at the lower key, lerped,
+   or evaluated as a cubic Bezier through the two control values in its interpolation list. */
+extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long time) {
+    long delta = time - sequence->_keyFrameTimeOffset;
+    if (delta <= 0) {
+        func_00220BF0(sequence, coef, 0);
+        return;
+    }
+    unsigned int t = (int)(delta >> 18);
+    if (sequence->_playMode == igMorphSequence::CLAMP && t > sequence->_animationDuration) {
+        func_00220BF0(sequence, coef, 1);
+        return;
+    }
+    if (sequence->_playMode == igMorphSequence::BOUNCEONCE && !(t < sequence->_animationDuration * 2)) {
+        func_00220BF0(sequence, coef, 0);
+        return;
+    }
+    if (sequence->_playMode == igMorphSequence::BOUNCE || sequence->_playMode == igMorphSequence::BOUNCEONCE) {
+        unsigned int duration = sequence->_animationDuration;
+        unsigned int period = duration * 2;
+        t = t % period;
+        if (t > duration) {
+            t = period - t;
+        }
+    } else {
+        t = t % sequence->_animationDuration;
+    }
+    int lo;
+    int hi;
+    float frac;
+    func_00220CF0(sequence, &lo, &hi, &frac, sequence->_timeList, sequence->_keyCount, t);
+    for (int i = 0; i < sequence->_coefCount; i++) {
+        igMorphSequenceData* data = ((igMorphSequenceData**)sequence->_coefList->_data)[i];
+        if (data->_dataList->_count > 0) {
+            int lo2;
+            int hi2;
+            float frac2;
+            if (data->_keyCount > 0) {
+                func_00220CF0(sequence, &lo2, &hi2, &frac2, data->_timeList, data->_keyCount, t);
+            } else {
+                lo2 = lo;
+                frac2 = frac;
+                hi2 = hi;
+            }
+            float value;
+            if (sequence->_interpolationMethod == igMorphSequence::BEZIER) {
+                float c0 = data->_interpList->get(2 * lo2);
+                float c1 = data->_interpList->get(2 * lo2 + 1);
+                float p0 = data->_dataList->get(lo2);
+                float p1 = data->_dataList->get(hi2);
+                float q1 = c0 + frac2 * (c1 - c0);
+                float q0 = p0 + frac2 * (c0 - p0);
+                float q2 = c1 + frac2 * (p1 - c1);
+                float r1 = q1 + frac2 * (q2 - q1);
+                float r0 = q0 + frac2 * (q1 - q0);
+                value = r0 + frac2 * (r1 - r0);
+            } else if (sequence->_interpolationMethod == igMorphSequence::LINEAR) {
+                float a = ((float*)data->_dataList->_data)[lo2];
+                value = a + frac2 * (((float*)data->_dataList->_data)[hi2] - a);
+            } else {
+                value = ((float*)data->_dataList->_data)[lo2];
+            }
+            coef->set(i, value);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220EE0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002211F0);
 
@@ -12503,21 +12578,102 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224CF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002253A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002258B0);
+/* A local view of the projector node class whose meta is D_00472CD8 (traversal callback
+   func_0020B1A0, which calls func_00225DF0 on it). */
+struct UnkProjectorNode {
+    unsigned char _unknown00[0x24];
+    igVec3f _position; /* 0x24 */
+    igVec3f _direction; /* 0x30 */
+    float _fov; /* 0x3C (degrees, halved) */
+    float _near; /* 0x40 */
+    float _far; /* 0x44 */
+    igVec3f _up; /* 0x48 */
+    unsigned char _unknown54[0x8];
+    igModelViewMatrixAttr* _viewAttr; /* 0x5C */
+    igProjectionMatrixAttr* _projectionAttr; /* 0x60 */
+    igTextureMatrixAttr* _textureMatrix; /* 0x64 */
+    unsigned char _unknown68[0x4];
+    float _depthOffset; /* 0x6C */
+    igVec4f _unknown70; /* 0x70 */
+    unsigned char _unknown80[0x40];
+    UnkTransformSource* _source; /* 0xC0 */
+    igTexGenMatrixAttr* _texGen0; /* 0xC4 */
+    igTexGenMatrixAttr* _texGen1; /* 0xC8 */
+    igColorAttr* _colorAttr; /* 0xCC */
+    bool _orthographic; /* 0xD0 */
+    float _right; /* 0xD4 */
+    float _left; /* 0xD8 */
+    float _top; /* 0xDC */
+    float _bottom; /* 0xE0 */
+};
+
+extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f* center, const igVec3f* up);
+extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
+                              float nearZ, float farZ);
+extern "C" void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ,
+                              float farZ);
+extern igMetaField* igTextureMatrixAttr_k_m;
+extern igMetaField* igTexGenMatrixAttr_km;
+extern const igMatrix44f D_004371A0;
+/* Copies the source's position, direction and field of view, builds the view and projection
+   matrices into the two attributes, the texture matrix base * view * projection * bias, and
+   the two texture-generation matrices with a depth ramp over near..far. */
+extern "C" void func_002258B0(UnkProjectorNode* node, const igMatrix44f* base) {
+    if (node->_source) {
+        node->_position = node->_source->_position;
+        node->_direction = node->_source->_direction;
+        node->_fov = node->_source->_scale;
+    }
+    igVec3f center;
+    center.x = node->_position.x + node->_direction.x;
+    center.y = node->_position.y + node->_direction.y;
+    center.z = node->_position.z + node->_direction.z;
+    float view[4][4];
+    func_001DACB0((igMatrix44f*)view, &node->_position, &center, &node->_up);
+    float projection[4][4];
+    if (node->_orthographic) {
+        func_001DAA00((igMatrix44f*)projection, node->_bottom, node->_top, node->_left, node->_right, node->_near, node->_far);
+    } else {
+        float fov = 0.017453292f * (2.0f * node->_fov);
+        func_001DAB70((igMatrix44f*)projection, fov, fov, 1.0f, node->_near, node->_far);
+    }
+    node->_viewAttr->setM(*(igMatrix44f*)view);
+    node->_projectionAttr->setM(*(igMatrix44f*)projection);
+    igMatrix44f* texture = (igMatrix44f*)((char*)node->_textureMatrix + igTextureMatrixAttr_k_m->_offset);
+    func_001D9F90(texture, base);
+    func_001D9B90(texture, texture, (igMatrix44f*)view);
+    func_001D9B90(texture, texture, (igMatrix44f*)projection);
+    igMatrix44f bias;
+    igVec3f scale;
+    scale.x = 0.5f;
+    scale.y = -0.5f;
+    scale.z = 0.0f;
+    func_001DA220(&bias, &scale);
+    igVec3f translation;
+    translation.x = 0.5f;
+    translation.y = 0.5f;
+    translation.z = 0.0f;
+    func_001DA0B0(&bias, &translation);
+    func_001D9B90(texture, texture, &bias);
+    igMatrix44f* gen0 = (igMatrix44f*)((char*)node->_texGen0 + igTexGenMatrixAttr_km->_offset);
+    igMatrix44f* gen1 = (igMatrix44f*)((char*)node->_texGen1 + igTexGenMatrixAttr_km->_offset);
+    func_001D9F90(gen1, base);
+    func_001D9B90(gen1, gen1, (igMatrix44f*)view);
+    float range = node->_far - node->_near;
+    igMatrix44f depth(D_004371A0);
+    depth.m[2][3] = 128.0f / range;
+    depth.m[3][3] = 128.0f + 128.0f * (node->_depthOffset + node->_near) / range;
+    func_001D9B90(gen1, gen1, &depth);
+    depth.m[2][3] = -128.0f / range;
+    depth.m[3][3] = 128.0f * -node->_near / range;
+    func_001D9F90(gen0, &depth);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225B90);
 
-/* A local view of the node class whose meta is D_00472CD8 (traversal callback func_0020B1A0,
-   which calls func_00225DF0 on it). */
-struct UnkColorNode {
-    unsigned char _unknown00[0x70];
-    igVec4f _unknown70; /* 0x70 */
-    unsigned char _unknown80[0xCC - 0x80];
-    igColorAttr* _colorAttr; /* 0xCC */
-};
 
 /* Stores v at 0x70 and sets the colour attribute to black with v's fourth component as alpha. */
-extern "C" void func_00225D90(UnkColorNode* node, const igVec4f* v) {
+extern "C" void func_00225D90(UnkProjectorNode* node, const igVec4f* v) {
     node->_unknown70 = *v;
     igVec4f color(0.0f, 0.0f, 0.0f, v->w);
     node->_colorAttr->setColor(color);
@@ -13967,7 +14123,39 @@ void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc98__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002338A0);
+extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
+extern "C" float fabsf(float x);
+/* The tangent and binormal of a triangle from its positions and texture coordinates, one
+   component at a time: the cross product of the two edges (position component, u, v) gives
+   the component as -n.y / n.x and -n.z / n.x; a component whose n.x is not above 1e-6 is left
+   as it was. */
+extern "C" void func_002338A0(igVec3f* tangent, igVec3f* binormal, const igVec3f* p0, const igVec3f* p1,
+                              const igVec3f* p2, const igVec2f* t0, const igVec2f* t1, const igVec2f* t2) {
+    igVec3f e1;
+    igVec3f e2;
+    igVec3f n;
+    e1.set(p1->x - p0->x, t1->x - t0->x, t1->y - t0->y);
+    e2.set(p2->x - p0->x, t2->x - t0->x, t2->y - t0->y);
+    func_001DC4E0(&n, &e1, &e2);
+    if (fabsf(n.x) > 1e-6) {
+        tangent->x = -n.y / n.x;
+        binormal->x = -n.z / n.x;
+    }
+    e1.set(p1->y - p0->y, t1->x - t0->x, t1->y - t0->y);
+    e2.set(p2->y - p0->y, t2->x - t0->x, t2->y - t0->y);
+    func_001DC4E0(&n, &e1, &e2);
+    if (fabsf(n.x) > 1e-6) {
+        tangent->y = -n.y / n.x;
+        binormal->y = -n.z / n.x;
+    }
+    e1.set(p1->z - p0->z, t1->x - t0->x, t1->y - t0->y);
+    e2.set(p2->z - p0->z, t2->x - t0->x, t2->y - t0->y);
+    func_001DC4E0(&n, &e1, &e2);
+    if (fabsf(n.x) > 1e-6) {
+        tangent->z = -n.y / n.x;
+        binormal->z = -n.z / n.x;
+    }
+}
 
 #ifdef NON_MATCHING
 extern "C" void func_002338A0(igVec3f* tangent, igVec3f* binormal, const igVec3f* p0, const igVec3f* p1,
@@ -14043,7 +14231,33 @@ igMetaObject* igPsx2EnvironmentMapShader::getMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncBC__26igPsx2EnvironmentMapShaderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__26igPsx2EnvironmentMapShaderFv);
+/* The shared attributes igPsx2EnvironmentMapShader::vfuncBC creates. */
+extern igRef<igMatrixOptStateAttr> D_00474040;
+extern igRef<igTextureMatrixStateAttr> D_00474058;
+extern igRef<igTextureStateAttr> D_00474070;
+extern igRef<igTextureStateAttr> D_00474088;
+extern igRef<igTextureStateAttr> D_004740A0;
+extern igRef<igTextureStateAttr> D_004740B8;
+extern igRef<igBlendFunctionAttr> D_004740D0;
+extern igRef<igBlendFunctionAttr> D_004740E8;
+extern igRef<igColorMaskAttr> D_00474100;
+extern igRef<igPixelPipelineModeAttr> D_00474118;
+extern igRef<igBlendFunctionAttr> D_00474130;
+/* Releases and clears the shared attributes, then runs igEnvironmentMapShader2's slot. */
+void igPsx2EnvironmentMapShader::vfuncC0() {
+    D_00474040 = NULL;
+    D_00474058 = NULL;
+    D_00474070 = NULL;
+    D_00474088 = NULL;
+    D_004740A0 = NULL;
+    D_004740B8 = NULL;
+    D_004740D0 = NULL;
+    D_004740E8 = NULL;
+    D_00474100 = NULL;
+    D_00474118 = NULL;
+    D_00474130 = NULL;
+    igEnvironmentMapShader2::vfuncC0();
+}
 
 extern "C" void func_00114410(igTextureCubeAttr* attr, int mode);
 /* The PS2 set-up: a sphere-mapped environment texture, a gloss image in format 1, then fresh
