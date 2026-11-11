@@ -9684,7 +9684,41 @@ void igPsx2VisualContext::vfunc16C(int lightId, float value) {
     }
 }
 
+#ifdef NON_MATCHING
+extern int D_00471F5C; /* counts redundant constant attenuation sets */
+extern int D_00471F60; /* counts redundant linear attenuation sets */
+extern int D_00471F64; /* counts redundant quadratic attenuation sets */
+
+void igPsx2VisualContext::vfunc174(int lightId, const igVec3f& attenuation) {
+    igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
+    if (light) {
+        if (light->_60.x == attenuation.x) {
+            D_00471F5C++;
+        }
+        if (light->_60.y == attenuation.y) {
+            D_00471F60++;
+        }
+        if (light->_60.z == attenuation.z) {
+            D_00471F64++;
+        }
+        light->_60.x = attenuation.x;
+        light->_60.y = attenuation.y;
+        light->_60.z = attenuation.z;
+        int flags = light->_88;
+        if (1.0f != attenuation.x || 0.0f != attenuation.y || 0.0f != attenuation.z) {
+            light->_88 |= 2;
+        } else {
+            light->_88 &= ~2;
+        }
+        if (flags != light->_88) {
+            light->_88 |= 8;
+        }
+        func_001BA250(this, light);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc174__19igPsx2VisualContextFiRC7igVec3f);
+#endif
 
 void igPsx2VisualContext::vfunc140(int lightId, igVec4f& color) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
