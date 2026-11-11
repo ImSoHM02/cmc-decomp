@@ -5716,7 +5716,102 @@ extern "C" void func_001A3BE0(igImage* image, long* dst) {
     }
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: same size, saved registers assigned differently and the 32-bit case does not spill
+   (row in hard-functions.md). */
+/* Copies the image out in tiles (4x4 for 32 and 16 bits, 8x4 for 8 bits, 8x8 for 4 bits), tile
+   after tile; a 32-bit tile's pixels go out as their high halves then their low halves. A
+   compressed image goes through func_001A3BE0. */
+extern "C" void func_001A3C90(igImage* image, unsigned char* dst) {
+    if (image->_compressed) {
+        func_001A3BE0(image, (long*)dst);
+        return;
+    }
+    unsigned int bits = image->_bitsRed + image->_bitsGrn + image->_bitsBlu + image->_bitsAlpha +
+                        image->_bitsIdx + image->_bitsInt + image->_bitsDepth;
+    unsigned int tileW;
+    unsigned int tileH;
+    unsigned int scale;
+    switch (bits) {
+    case 4:
+        tileW = 8;
+        tileH = 8;
+        scale = 1;
+        break;
+    case 8:
+        tileW = 8;
+        tileH = 4;
+        scale = 2;
+        break;
+    case 16:
+        tileW = 4;
+        tileH = 4;
+        scale = 4;
+        break;
+    case 32:
+        tileW = 4;
+        tileH = 4;
+        scale = 8;
+        break;
+    default:
+        return;
+    }
+    unsigned int width = (image->_px + tileW - 1) & ~(tileW - 1);
+    unsigned int height = (image->_py + tileH - 1) & ~(tileH - 1);
+    unsigned int tilesX = width / tileW;
+    unsigned int tilesY = height / tileH;
+    unsigned char* src = image->_pImage;
+    for (unsigned int ty = 0; ty < tilesY; ty++) {
+        for (unsigned int tx = 0; tx < tilesX; tx++) {
+            unsigned char* tile = dst + (((tx + ty * tilesX) * tileW * tileH * scale) >> 1);
+            unsigned int x0 = tx * tileW;
+            unsigned int y0 = ty * tileH;
+            switch (bits) {
+            case 4:
+                for (unsigned int y = 0; y < tileH; y++) {
+                    for (unsigned int x = 0; x < tileW; x += 2) {
+                        tile[(x + y * tileW) >> 1] = src[(x0 + x + width * (y0 + y)) >> 1];
+                    }
+                }
+                break;
+            case 8:
+                for (unsigned int y = 0; y < tileH; y++) {
+                    unsigned char* in = src + x0 + width * (y0 + y);
+                    unsigned char* out = tile + y * tileW;
+                    for (unsigned int x = 0; x < tileW; x++) {
+                        out[x] = in[x];
+                    }
+                }
+                break;
+            case 16:
+                for (unsigned int y = 0; y < tileH; y++) {
+                    unsigned short* out = (unsigned short*)tile + y * tileW;
+                    for (unsigned int x = 0; x < tileW; x++) {
+                        out[x] = ((unsigned short*)src)[x0 + x + width * (y0 + y)];
+                    }
+                }
+                break;
+            case 32: {
+                unsigned short* high = (unsigned short*)tile;
+                unsigned short* low = (unsigned short*)(tile + 32);
+                for (unsigned int y = 0; y < tileH; y++) {
+                    unsigned short* highRow = high + y * tileW;
+                    unsigned short* lowRow = low + y * tileW;
+                    for (unsigned int x = 0; x < tileW; x++) {
+                        unsigned int pixel = ((unsigned int*)src)[x0 + x + width * (y0 + y)];
+                        highRow[x] = pixel >> 16;
+                        lowRow[x] = pixel;
+                    }
+                }
+                break;
+            }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3C90);
+#endif
 
 /* Packs pairs of 4-bit values (one per source byte) into bytes, low nibble first. */
 extern "C" void func_001A4030(unsigned char* dst, const unsigned char* src, int count) {
