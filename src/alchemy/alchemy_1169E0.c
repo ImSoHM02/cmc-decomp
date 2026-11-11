@@ -11054,11 +11054,68 @@ extern "C" int func_0013EF60(igDriverDatabase* database, int section) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EFD0);
+extern "C" char D_00429B78[];
+extern "C" bool func_0013F270(void* unused, const char* name, int mode, const char* pattern);
+extern "C" bool func_0013F310(void* owner, int a, int op, int b);
+extern "C" bool func_0013F360(void* owner, float a, int op, float b);
+extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b);
+extern "C" bool func_0016AF50(igStringObj* string, bool* value);
+
+/* Compares a database value with a pattern by type: 0 a name (func_0013F270), 1 ints, 2 floats,
+   3 bools (parsed through an igStringObj); false when a value does not parse. */
+extern "C" bool func_0013EFD0(igDriverDatabase* database, int type, const char* value, int op, const char* pattern) {
+    bool result;
+    switch (type) {
+    case 1: {
+        int a = 0;
+        int b = 0;
+        if (sscanf(value, D_00429B70, &a) != 1) {
+            return false;
+        }
+        if (sscanf(pattern, D_00429B70, &b) != 1) {
+            return false;
+        }
+        result = func_0013F310(database, a, op, b);
+        break;
+    }
+    case 2: {
+        float a = 0.0f;
+        float b = 0.0f;
+        if (sscanf(value, D_00429B78, &a) != 1) {
+            return false;
+        }
+        if (sscanf(pattern, D_00429B78, &b) != 1) {
+            return false;
+        }
+        result = func_0013F360(database, a, op, b);
+        break;
+    }
+    case 3: {
+        bool a = false;
+        bool b = false;
+        igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(database)), igTakeOver);
+        func_0016ACE0(string, value);
+        if (!func_0016AF50(string, &a)) {
+            return false;
+        }
+        func_0016ACE0(string, pattern);
+        if (!func_0016AF50(string, &b)) {
+            return false;
+        }
+        result = func_0013F3E0(database, a, op, b);
+        break;
+    }
+    case 0:
+    default:
+        result = func_0013F270(database, value, op, pattern);
+        break;
+    }
+    return result;
+}
 
 extern "C" int strcasecmp(const char* a, const char* b); /* hand: rename8 */
 /* Compares a name with a pattern: 0 equal, 1 pattern is a prefix of the name, 2 different. */
-extern "C" int func_0013F270(void* unused, const char* name, int mode, const char* pattern) {
+extern "C" bool func_0013F270(void* unused, const char* name, int mode, const char* pattern) {
     switch (mode) {
     case 0:
         return strcasecmp(name, pattern) == 0;
@@ -12208,7 +12265,46 @@ extern "C" igResult func_001473B0(igIGBFile* file) {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+/* Builds the IGB file's alignment buffer from the resource manager's alignment type names: a
+   header of (buffer size, 1, count), the name lengths + 1, then the names. */
+extern "C" igResult func_001475F0(igIGBFile* file) {
+    int i;
+    int j;
+    int* header;
+    int* lengths;
+    char* names;
+    igRef<igStringObjList> typeNames(D_00470910->_alignmentStrings);
+    file->_alignmentCount = typeNames ? typeNames->_count : 0;
+    file->_alignmentBufferSize = file->_alignmentCount * sizeof(int) + 0xC;
+    for (i = 0; i < file->_alignmentCount; i++) {
+        const char* text = ((igStringObj**)typeNames->_data)[i]->_buffer;
+        file->_alignmentBufferSize += strlen(text == NULL ? D_003F0408 : text) + 1;
+    }
+    file->_alignmentBuffer = (char*)file->_temporaryMemoryPool->alloc(file->_alignmentBufferSize, 16);
+    header = (int*)file->_alignmentBuffer;
+    lengths = header + 3;
+    header[0] = file->_alignmentBufferSize;
+    header[1] = 1;
+    header[2] = file->_alignmentCount;
+    for (j = 0; j < file->_alignmentCount; j++) {
+        const char* text = ((igStringObj**)typeNames->_data)[j]->_buffer;
+        lengths[j] = strlen(text == NULL ? D_003F0408 : text) + 1;
+    }
+    names = (char*)(lengths + file->_alignmentCount);
+    for (j = 0; j < file->_alignmentCount; j++) {
+        const char* text = ((igStringObj**)typeNames->_data)[j]->_buffer;
+        strcpy(names, text == NULL ? D_003F0408 : text);
+        names += lengths[j];
+    }
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(file->_alignmentBuffer, file->_alignmentCount + 3);
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001475F0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" igResult func_00147840(igIGBFile* file) {
@@ -15992,7 +16088,37 @@ int igMetaField::vfunc60() {
     return size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE0__11igMetaFieldFPviiPCci);
+extern "C" char D_004299E8[];
+
+/* The string of count values: each value's slot 0xDC string (null ones skipped, the value advanced
+   by slot 0x60 only past a non-null one), joined through D_004299E8 into one counted string. */
+igStringRef igMetaField::vfuncE0(void* value, int count, int arg, const char* separator, int width) {
+    int i;
+    igStringRef* strings;
+    int length;
+    int used;
+    strings = (igStringRef*)func_00160BA0(this, count * sizeof(igStringRef));
+    length = 0;
+    used = 0;
+    for (i = 0; i < count; i++) {
+        igStringRef string = vfuncDC(value, arg);
+        if (string._string) {
+            strings[used++] = string;
+            length += strlen(string._string);
+            value = (char*)value + vfunc60();
+        }
+    }
+    char* buffer = (char*)func_00160BA0(this, length + 1);
+    char* place = buffer;
+    for (i = 0; i < used; i++) {
+        place += sprintf(place, D_004299E8, strings[i]._string);
+    }
+    *place = 0;
+    igStringRef result(buffer);
+    func_00160D80(this, strings);
+    func_00160D80(this, buffer);
+    return result;
+}
 
 int igMetaField::vfuncE4(const char* string, void* value, int count, int arg) {
     const char* place = string;
