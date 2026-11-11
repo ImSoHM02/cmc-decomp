@@ -1802,9 +1802,9 @@ igMetaObject* igStringObjList::getClassMeta() {
     return _Meta;
 }
 
-extern "C" igStringObj* func_0011A840(igMemoryPool* pool) {
-    igStringObj::registerClass();
-    return (igStringObj*)func_0015D620(igStringObj::_Meta, pool);
+igStringObj* igStringObj::instantiateFromPool(igMemoryPool* pool) {
+    registerClass();
+    return (igStringObj*)func_0015D620(_Meta, pool);
 }
 
 void* igStringObj::instantiateVtable() {
@@ -10936,7 +10936,7 @@ extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string) 
     func_0013E740(database);
     if (sscanf(database->_dbIndex, D_00429B10, buffer) == 1) {
         database->_dbIndex += strlen(buffer);
-        *string = func_0011A840(func_00160E30(database));
+        *string = igStringObj::instantiateFromPool(func_00160E30(database));
         func_0016ACE0(*string, buffer);
         result = true;
     }
@@ -10950,7 +10950,7 @@ extern "C" bool func_0013E8A0(igDriverDatabase* database, igStringObj** string) 
     if (sscanf(database->_dbIndex, D_00429B58, buffer) == 1) {
         database->_dbIndex += strlen(buffer);
         func_0013E7A0(database, buffer);
-        *string = func_0011A840(func_00160E30(database));
+        *string = igStringObj::instantiateFromPool(func_00160E30(database));
         func_0016ACE0(*string, buffer);
         result = true;
     }
@@ -11988,7 +11988,7 @@ extern "C" void func_001461B0() {
     const char* defaultPath = D_003F0288;
     igRegistry* registry = D_00470908->_registry;
     if (registry) {
-        igRef<igStringObj> value(func_0011A840(NULL), igTakeReference());
+        igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
         func_001661C0(registry, 2, D_00429E98, &value, defaultPath, 0);
         const char* path = value->_buffer;
         if (!path) {
@@ -12046,7 +12046,7 @@ extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...);
 extern const char D_00429EB8[]; /* "%s/%s" */
 /* Returns a new string holding _folderName and name joined with '/'. */
 igRef<igStringObj> igFolder::vfunc54(const char* name) {
-    igRef<igStringObj> path(func_0011A840(func_00160E30(this)), igTakeOver);
+    igRef<igStringObj> path(igStringObj::instantiateFromPool(func_00160E30(this)), igTakeOver);
     func_0016B0C0(path, D_00429EB8, _folderName._string, name);
     return path;
 }
@@ -12280,7 +12280,7 @@ extern "C" igResult func_00149B90(igIGBFile* file) {
     return D_0042B270;
 }
 
-extern "C" int func_0015FD50(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
+extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
                              bool endianSwap);
 extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
                              bool endianSwap);
@@ -16654,7 +16654,7 @@ extern "C" int func_0015C780(igMetaField* field, igObject* object, char* place, 
 
 /* Writes an object to place: its meta index, its size, then each persistent field the class adds to
    igObject's (func_0015C780); swaps the header when endianSwap. Returns the object's size. */
-extern "C" int func_0015FBB0(void* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap) {
+extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap) {
     igMetaObject* objectMeta = ((igObject*)object)->getMeta();
     if (!objectMeta->_persistent) {
         return 0;
@@ -16688,7 +16688,7 @@ extern "C" int func_0015FBB0(void* object, char* place, igIGBFile* file, igMetaO
 /* Reads an object from place: swaps the header when endianSwap, then reads each field the class
    adds to igObject's (func_0015C7D0), resetting run-time fields and fields past the stored count.
    Returns the object's size from the header. */
-extern "C" int func_0015FD50(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
+extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
                              bool endianSwap) {
     igMetaObject* meta = ((igObject*)object)->getMeta();
     if (!meta->_persistent) {
@@ -16927,10 +16927,10 @@ void igObjectDirEntry::vfunc54(void* arg) {
     _ref = object;
 }
 
-extern "C" int func_0015FBB0(void* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap);
+extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap);
 void igObjectDirEntry::vfunc90(igIGBFile* file) {
     char* place = file->vfunc64();
-    int size = func_0015FBB0(_ref, place, file, file->_metaObjectListInFile, file->_endianSwap);
+    int size = func_0015FBB0((igObject*)_ref, place, file, file->_metaObjectListInFile, file->_endianSwap);
     file->vfunc60(place + size);
 }
 
@@ -16972,10 +16972,10 @@ void igObjectDirEntry::vfunc84(igIGBFile* file) {
 }
 
 /* Reads the entry's object at the file's read place and moves the place past it. */
-extern "C" int func_0015FD50(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
-                             bool endianSwap); /* hand: rename7 */
+extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
+                             bool endianSwap); /* hand: rename7, rename30 */
 void igObjectDirEntry::vfunc74(igIGBFile* file) {
-    void* object = _ref;
+    igObject* object = (igObject*)_ref;
     int size = func_0015FD50(object, file->vfunc64(), file, file->_metaObjectListInFile, file->_endianSwap);
     file->vfunc60(file->vfunc64() + size);
 }
@@ -17696,7 +17696,38 @@ igResult igThread::vfunc94(unsigned int stackSize) {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164CA0);
+/* Shuts the queue's service threads down: each running thread is stopped (slot 0xA8) and joined
+   from the current thread while it still runs, and its reference dropped; then the list releases
+   and clears its entries. */
+extern "C" void func_00164CA0(igQueue* queue) {
+    int count = queue->_serviceThreads->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        igThread* thread = ((igThread**)queue->_serviceThreads->_data)[i];
+        if (thread->vfunc78()) {
+            thread->vfuncA8();
+        }
+        if (thread->vfunc78()) {
+            D_00470B30->vfunc54()->vfunc58(thread);
+        }
+        igObjectRef::release(thread);
+    }
+    if (count > 0) {
+        igThreadList* threads = queue->_serviceThreads;
+        count = threads->_count;
+        for (i = 0; i < count; i++) {
+            igThread* thread = ((igThread**)threads->_data)[i];
+            if (thread) {
+                igObjectRef::release(thread);
+            }
+        }
+        count = threads->_count;
+        for (i = 0; i < count; i++) {
+            ((igThread**)threads->_data)[i] = NULL;
+        }
+        threads->_count = 0;
+    }
+}
 
 void igQueue::vfunc2C() {
     func_00164CA0(this);
@@ -17877,7 +17908,7 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
         }
     }
     if (create) {
-        igRef<igStringObj> string(func_0011A840(func_00160E30(registry)), igTakeOver);
+        igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(registry)), igTakeOver);
         func_0016ACE0(string, name);
         func_00161B00(registry->_additionalSectionNames, string);
         return count + 10;
@@ -17922,7 +17953,7 @@ extern "C" bool func_001661C0(igRegistry* registry, int section, const char* nam
     if (entry) {
         *value = entry->_value;
     } else {
-        igRef<igStringObj> string(func_0011A840(func_00160E30(registry)), igTakeOver);
+        igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(registry)), igTakeOver);
         func_0016ACE0(string, defaultValue);
         *value = string;
         if (a) {
@@ -17968,14 +17999,14 @@ extern "C" bool func_001664F0(igRegistry* registry, int section, const char* nam
     igRegistryValue* entry = func_00167610(registry, section, name, 0);
     if (entry) {
         func_0016B3C0(entry->_value, ',', value);
-        igRef<igStringObj> string(func_0011A840(func_00160E30(registry)), igTakeOver);
+        igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(registry)), igTakeOver);
         for (int i = 0; i < value->_count; i++) {
             func_0016ACE0(string, func_0013D210(value, i)._string);
             func_0016B5C0(string);
             value->set(i, igStringRef(string->getString()));
         }
     } else if (create) {
-        igRef<igStringObj> string(func_0011A840(func_00160E30(registry)), igTakeOver);
+        igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(registry)), igTakeOver);
         int count = value->_count;
         if (count) {
             func_0016ACE0(string, func_0013D210(value, 0)._string);
@@ -18385,7 +18416,7 @@ extern "C" void func_001679D0(igRegistry* registry, igFile* file, const char* li
         D_00470B20++;
         igRef<igRegistry> include(igRegistry::instantiateFromPool(func_00160E30(registry)), igTakeOver);
         bool found = false;
-        igRef<igStringObj> directory(func_0011A840(func_00160E30(registry)), igTakeOver);
+        igRef<igStringObj> directory(igStringObj::instantiateFromPool(func_00160E30(registry)), igTakeOver);
         func_0016ACE0(directory, file->_fileName._string);
         func_0016B180(directory);
         if (directory->_length) {
@@ -18453,7 +18484,7 @@ extern "C" void func_00167F50() {
     igRegistry* registry = D_00470908->_registry;
     if (registry) {
         func_001668A0(registry, 2, D_0042B1B0, &D_0046E794, true, 0);
-        igRef<igStringObj> value(func_0011A840(NULL), igTakeReference());
+        igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
         if (func_001661C0(registry, 2, D_0042B1C0, &value, D_00427ED0, 0)) {
             const char* name = value->_buffer;
             if (!name) {
@@ -21358,7 +21389,37 @@ igResult igProgramFile::vfunc5C() {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__13igProgramFileFv);
+extern "C" char D_0042EA90[];
+extern "C" char D_0042EAC0[];
+extern "C" char D_0042DAE0[];
+
+/* Reads size bytes at offset of the file into *buffer (allocated when NULL, cleared first); on a
+   failed seek, allocation or read, reports it, closes the file and fails. */
+igResult igProgramFile::vfunc60(int offset, int size, void** buffer) {
+    if (_file->vfunc90(offset, 0) == -1) {
+        func_00164010(D_0042EA90, offset, _fileName._string);
+        func_00164260();
+        vfunc5C();
+        return D_0042B278;
+    }
+    if (!*buffer) {
+        *buffer = func_00160BA0(this, size);
+        if (!*buffer) {
+            func_00164010(D_0042EAC0, size, _fileName._string);
+            func_00164260();
+            vfunc5C();
+            return D_0042B278;
+        }
+    }
+    memset(*buffer, 0, size);
+    if (_file->vfunc64(*buffer, size, 1) != 1) {
+        func_00164010(D_0042DAE0, _fileName._string);
+        func_00164260();
+        vfunc5C();
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
 
 igResult igProgramFile::vfunc64(void* buffer, int size, int count) {
     return D_0042B278;
@@ -22428,7 +22489,7 @@ igRef<igStringRefList> igPsx2Folder::vfunc58() {
         return NULL;
     }
     igRef<igStringRefList> list(igStringRefList::instantiateFromPool(func_00160E30(this)), igTakeOver);
-    igRef<igStringObj> path(func_0011A840(func_00160E30(this)), igTakeOver);
+    igRef<igStringObj> path(igStringObj::instantiateFromPool(func_00160E30(this)), igTakeOver);
     fio_dirent_t entry;
     fio_stat_t stat;
     while (fioDread(fd, &entry)) {
@@ -22456,7 +22517,7 @@ igRef<igStringRefList> igPsx2Folder::vfunc5C() {
         return NULL;
     }
     igRef<igStringRefList> list(igStringRefList::instantiateFromPool(func_00160E30(this)), igTakeOver);
-    igRef<igStringObj> path(func_0011A840(func_00160E30(this)), igTakeOver);
+    igRef<igStringObj> path(igStringObj::instantiateFromPool(func_00160E30(this)), igTakeOver);
     fio_dirent_t entry;
     fio_stat_t stat;
     while (fioDread(fd, &entry)) {
@@ -23045,7 +23106,7 @@ void igPsx2Thread::vfuncD4() {
     _stack = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__12igPsx2ThreadFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__12igPsx2ThreadFP8igThread);
 
 extern "C" unsigned char D_0046E9C8; /* set once the kernel thread layer is up (hand: alch68) */
 extern "C" void func_00260F10(int usec);

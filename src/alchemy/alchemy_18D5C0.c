@@ -70,8 +70,7 @@ extern "C" void* func_0014F460(int size, int align);
 extern "C" void func_0014F610(void* block);
 /* Loads an IRX module (name, then three words: 1, 0, 0 here). */
 extern "C" igResult func_00188C40(const char* name, int a, int b, int c);
-/* igStringObj::instantiateFromPool (0x11A840) and the registry's string lookup (0x1661C0). */
-extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
+/* The registry's string lookup (0x1661C0). */
 extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name,
                               igRef<igStringObj>* value, const char* defaultValue, int a);
 extern "C" const char* D_003F0408; /* the string used when the value has no buffer */
@@ -1256,7 +1255,7 @@ void igPsx2ControllerManager::init(igWindow* window) {
         func_00188C40("padman.irx", 1, 0, 0);
     }
     padInit(0);
-    igRef<igStringObj> value(func_0011A840(NULL), igTakeReference());
+    igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
     if (func_001661C0(D_00470908->_registry, 3, "supportMultitap", &value, "", 0)) {
         const char* string = value->_buffer;
         if (!string) {

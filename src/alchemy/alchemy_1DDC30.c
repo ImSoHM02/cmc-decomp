@@ -355,7 +355,7 @@ extern "C" void* memset(void* dst, int c, unsigned int n);
 extern "C" const char D_0043A8C0[]; /* hand: alch195, the empty default string */
 extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload); /* hand: alch195, loads _interface unless loaded and !reload */
 extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a); /* hand: alch195, as in alchemy_18D5C0 */
-extern "C" bool func_001FF840(igAnimationDatabase* database, igObject* list, igIGBFile* file, igObject* object); /* dcast2: one list's entries against object */
+extern "C" bool func_001FF840(igAnimationDatabase* database, igObjectList* list, igIGBFile* file, igObject* object); /* dcast2: one list's entries against object */
 extern "C" int func_0013BC80(igDirectory* directory, igMetaField* field, igObject* value); /* dcast2: index of the entry whose field holds value */
 extern igMetaField* igDirEntry_k_ref;
 extern "C" igMetaField* D_00473BE8; /* dcast2: igAnimation's track-list field, looked up once */
@@ -8760,7 +8760,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDat
 
 /* When the list holds object and it is a named object, saves it to the file under its name
    ("" for none) as the database's entry; false otherwise. */
-extern "C" bool func_001FF840(igAnimationDatabase* database, igObject* list, igIGBFile* file, igObject* object) {
+extern "C" bool func_001FF840(igAnimationDatabase* database, igObjectList* list, igIGBFile* file, igObject* object) {
     igObjectRef ref(object);
     if (((igTObjectList<igObject>*)list)->find(ref) != -1) {
         igRef<igNamedObject> named(igDynamicCast<igNamedObject>(ref));
@@ -9000,11 +9000,11 @@ extern "C" void func_002017F0(igAttrStackManager* manager) {
 #ifdef NON_MATCHING
 /* Whether the light attribute's stack (found through the sorted _lightAttrAddrs) has its top
    light state enabled; false for an attribute not in the list. */
-extern "C" int func_002018D0(igAttrStackManager* manager, igObject* object) {
+extern "C" int func_002018D0(igAttrStackManager* manager, igAttr* object) {
     if (!object) {
         return 0;
     }
-    int index = manager->_lightAttrAddrs->findSorted((igAttr*)object);
+    int index = manager->_lightAttrAddrs->findSorted(object);
     if (index != -1) {
         int unit = ((int*)manager->_lightAttrStackAddrs->_data)[index];
         if (!igLightStateAttr::_Meta || !igLightStateAttr::_Meta->isRegistered()) {
@@ -9467,7 +9467,7 @@ extern "C" int func_00204BE0(char* object) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204BF0);
 
-extern "C" int func_002018D0(igAttrStackManager* manager, igObject* object);
+extern "C" int func_002018D0(igAttrStackManager* manager, igAttr* object);
 /* Sets the object's flag bits (0x40, at most 8) from the attr stack, one per object of its
    list at 0x90. */
 extern "C" void func_00204CE0(char* object, igCommonTraversal* traversal) {
@@ -9481,7 +9481,7 @@ extern "C" void func_00204CE0(char* object, igCommonTraversal* traversal) {
         count = 8;
     }
     for (int i = 0; i < count; i++) {
-        func_00204B50(object, i, func_002018D0(manager, ((igObject**)(*(igObjectList**)(object + 0x90))->_data)[i]));
+        func_00204B50(object, i, func_002018D0(manager, ((igAttr**)(*(igObjectList**)(object + 0x90))->_data)[i]));
     }
 }
 
@@ -9679,7 +9679,6 @@ extern "C" int func_00208110(igStringObj** a, igStringObj** b) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208140);
 
 #ifdef NON_MATCHING
-extern "C" igStringObj* func_0011A840(igMemoryPool* pool);
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 extern "C" void func_0016AEE0(igStringObj* string);
 
@@ -9687,7 +9686,7 @@ extern "C" void func_0016AEE0(igStringObj* string);
    stack are dropped when the stack is left empty. NULL for a name not in the list. */
 extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name) {
     igCommonTraversal* common = (igCommonTraversal*)traversal;
-    igStringObj* key = func_0011A840(NULL);
+    igStringObj* key = igStringObj::instantiateFromPool(NULL);
     func_0016ACE0(key, name);
     func_0016AEE0(key);
     int index = common->_segmentOverrideNames->sortedFind(key, func_00208110);
@@ -11212,7 +11211,37 @@ extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* n
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021C2F0);
 
+#ifdef NON_MATCHING
+#include "alchemy/igFile.h"
+/* (rename30) The object at D_00473D98 (read only by func_0021CA90): slot 0x54 resolves a file
+   name to the path to open. */
+class UnkPathResolver : public igObject {
+public:
+    virtual igRef<igStringObj> vfunc54(const char* name);
+};
+extern "C" UnkPathResolver* D_00473D98;
+extern "C" char D_0043AA10[];
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+/* The opened name of a file: the resolver's path for name, opened with "r"; NULL when there is
+   no resolver or the open fails. */
+extern "C" igRef<igStringObj> func_0021CA90(const char* name) {
+    UnkPathResolver* resolver = D_00473D98;
+    if (!resolver) {
+        return NULL;
+    }
+    igRef<igFile> file(igFile::instantiateFromPool(NULL), igTakeReference());
+    igRef<igStringObj> result(NULL);
+    igFile* opened = file->vfunc5C(resolver->vfunc54(name)->getString(), D_0043AA10);
+    if (opened) {
+        result.instantiate(NULL);
+        func_0016ACE0(result, file->_fileName._string);
+        file->vfunc60();
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CA90);
+#endif
 
 void igInterpretedShader::vfunc74() {
     igMemoryPool* pool = func_00160E30(this);
