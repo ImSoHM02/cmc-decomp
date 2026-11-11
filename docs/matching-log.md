@@ -6436,3 +6436,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 
 ## alch376
 - `func_0020AD20`: still guarded at 26 diff; now written with the inline members `igAttrStackManager::push(igAttr*)`/`pop(igAttr*)` (ruling alch372) for every push and pop. The pass loops match without C89 declarations; the two `_matrixOptimization` blocks keep a register order (row).
+- `func_0020E680`: two more tries (C89 `n`, an inline matrix-list getter), both 120 diff; row extended. Nothing else started: the next candidates (`func_002132F0`, `func_002211F0`, `func_0020FF70`, `func_00231CC0`) are 240-280 instructions each, too big for the clock left.

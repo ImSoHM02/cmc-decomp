@@ -1,33 +1,30 @@
-# alchemy_1DDC30 hand-off (after alch372)
-Scripts: `build/alch372/` (apply.py, guard.py, unguard.py UNIT BLOCKS replaces a guarded region with a
-block; mk.py SRC DST OLD NEW copies a blocks file with one replacement, `~` for a newline). Set `R`
-in each to your worktree. try.sh writes the side-by-side diff to `build/try/alchemy_1DDC30.chk`.
-No m2c drafts exist for this unit (split changed): work from `asm/nonmatchings/...`.
+# alchemy_1DDC30 hand-off (after alch376)
+Scripts: `build/alch376/` (copied from alch372; set `R` in each): apply.py, guard.py, unguard.py,
+regard.py UNIT BLOCKS (replace an already-guarded body with a block, stays guarded), mk.py SRC DST
+OLD NEW (`~` newline), mkad*.py (func_0020AD20 variants), mke6.py (func_0020E680 block).
+try.sh writes its side-by-side diff (ours | target) to `build/try/alchemy_1DDC30.chk`.
+A block containing `Class::member(` text makes try.py look for a member symbol: put helper
+inline member definitions in the source, not in the block.
 
-alch372
-- func_00215A90 (904 bytes) exact, bare: inline `igShaderData::setDataPumps(info)` setter.
-- func_0020E680 (976 bytes) guarded at 120 diff: only the palette index loop (igRef address
-  `attr + 24` hoisted, target re-reads). `igBlendListRecord::_fwdPtr` is now `igAttr**`.
-- func_0020AD20 (1004 bytes) guarded at 26 diff, registers only, in the `_matrixOptimization`
-  push and pop blocks (the inlined bodies of func_00201A90/func_00201B60).
-
-Levers that worked here
-- s-register order: C89 declarations at the top of a loop body (`int k; igAttrStack* stack; int m;`)
-  with a separate counter for a reverse loop; `int i;` before `int count = ...`.
-- The inline field setter (alch370's lever) again: store through the object, not the igRef address.
+alch376
+- `igAttrStackManager::push(igAttr*)`/`pop(igAttr*)` inline members (ruling alch372), declared in
+  igAttrStackManager.h and defined in alchemy_1DDC30.c just before func_0020A490's guard.
+- func_0020AD20 (1004 bytes) now uses them for every push/pop: pass loops match with no C89
+  declarations; still 26 diff in the two `_matrixOptimization` blocks (row). A block-local
+  manager is copy-propagated (no change).
+- func_0020E680: 2 more tries, 120 diff (row): the igRef address `attr + 24` stays hoisted.
 
 Open targets, in order
-1. func_0020AD20: try inline igAttrStackManager members for the one-attr push/pop (needs a ruling;
-   see its row). func_0020A490 has the same `_matrixOptimization` push puzzle (row).
-2. func_0020E680: see its row (an inline getter/setter around the index loop).
-3. Rest of `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20 100 500`, smallest first, skipping
-   the brief's Skip list: func_002132F0, func_002211F0 (memcpy + 3 slot calls), func_00235FC0,
-   func_0020E070, func_0020FF70, igTransformSequence1_5 vfuncDC/vfunc54, ...
-4. igAnimationDatabase vfunc58 (row), func_00201120, igSkeleton vfunc54, igShaderProcessor vfunc60,
-   igActor vfunc8C (rows).
+1. func_0020AD20: a mwdump of the current form (inline `this` temp numbered after the inline's
+   locals). func_0020A490 calls func_00201A90 out of line, so the members don't apply there.
+2. igVertexArrayHelper vfunc90 (0x234B40, 912 bytes) and vfunc84 (`func_00231CC0`, 240 instr:
+   two igIntList creations sized to `a1->_0C`, globals D_00474018/1C/20, func_00231A20 per item).
+3. cands_range 100..500 smallest first (all 240+ instructions): func_002132F0 (inlined push/pop
+   of attr 0x224 around a slot call through D_00473CB0, a switch on a2 = 1..5),
+   func_002211F0 (FP index fade, memcpy), func_00235FC0, func_0020E070, func_0020FF70 (15
+   func_00201D50/E30 pairs, fptodp).
+4. func_0020E680 (row), igAnimationDatabase vfunc58, func_00201120, igSkeleton vfunc54,
+   igShaderProcessor vfunc60, igActor vfunc8C (rows).
 
-Skip (not C-ready): as alch370's list (igVertexArrayHelper vfunc90/68/54/5C/60/6C, func_00231CC0,
-func_00207370, func_0022A750, func_00212EC0, func_00202500, func_0022D270, func_002006C0) plus the
-brief's colouring/FP rows.
-
+Skip: as the alch376 brief's Skip list (colouring rows, FP rows, data placement, argument types).
 Rows to read: func_0020AD20, func_0020E680, func_0020A490.
