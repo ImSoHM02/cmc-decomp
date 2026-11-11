@@ -9514,7 +9514,7 @@ extern "C" void func_001373B0(igBoolArrayMetaField* field, bool value) {
     }
 }
 
-int igBoolMetaField::vfuncD8(void* value, const char* string) {
+int igBoolMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     int number = 0;
     sscanf(string, D_004299D0, &number, &count);
@@ -9717,7 +9717,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__17igCallStackTra
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__17igCallStackTracerFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__17igCallStackTracerFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__17igCallStackTracerFUiPciPciPcPci);
 
 void igCallStackTracer::vfunc6C() {
 }
@@ -9743,7 +9743,7 @@ void igCharArrayMetaField::setDefault(int index, char value) {
     data[index] = value;
 }
 
-int igCharMetaField::vfuncD8(void* value, const char* string) {
+int igCharMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     int number = 0;
     sscanf(string, D_004299D0, &number, &count);
@@ -9946,7 +9946,7 @@ void igCompoundMetaField::vfuncCC(igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__19igCompoundMetaFieldFPvPCc);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD8__19igCompoundMetaFieldFPvPCci);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__19igCompoundMetaFieldFPvi);
 
@@ -10376,7 +10376,7 @@ unsigned short igDoubleArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
-int igDoubleMetaField::vfuncD8(void* value, const char* string) {
+int igDoubleMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429A50, value, &count);
     return count;
@@ -10762,7 +10762,7 @@ extern "C" void func_0013F9F0(igMetaField* field, int* value) {
 extern "C" igResult func_0015BD50(igMetaEnum* metaEnum, const char* name, int* value);
 /* Parses an enum value: a number, or else the name of one of the enum's values. Returns the
    count of characters read. */
-int igEnumMetaField::vfuncD8(void* value, const char* string) {
+int igEnumMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     int scanned = sscanf(string, D_004299D0, value, &count);
     if ((scanned == 0 || scanned == -1) && string) {
@@ -11268,7 +11268,15 @@ extern "C" const char* func_00144540(igEventTracker* tracker, int code) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__14igEventTrackerFv);
+igResult igEventTracker::vfunc94(unsigned int key, char* name, char* buffer, int size) {
+    char symbol[0x100];
+    char file[0x100];
+    int line;
+    int x;
+    igResult result = vfunc98(key, symbol, 0xFF, &line, file, 0xFF, &x);
+    _callStackTracer->vfunc68(key, symbol, line, file, x, name, buffer, size);
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc98__14igEventTrackerFUiPciPiPciPi);
 
@@ -11592,7 +11600,7 @@ void igFloatArrayMetaField::vfuncC8(void* data, int count) {
     D_0046FF28->vfuncC8(data, count * num);
 }
 
-int igFloatMetaField::vfuncD8(void* value, const char* string) {
+int igFloatMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429EA8, value, &count);
     return count;
@@ -12080,7 +12088,7 @@ extern "C" void func_0014C990(igIntArrayMetaField* field, int value) {
     }
 }
 
-int igIntMetaField::vfuncD8(void* value, const char* string) {
+int igIntMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_004299D0, value, &count);
     return count;
@@ -12523,7 +12531,7 @@ unsigned short igLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
-int igLongMetaField::vfuncD8(void* value, const char* string) {
+int igLongMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429FB0, value, &count);
     return count;
@@ -14675,12 +14683,25 @@ int igMetaField::vfunc60() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE0__11igMetaFieldFPviiPCci);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__11igMetaFieldFPCcPvii);
+int igMetaField::vfuncE4(const char* string, void* value, int count, int arg) {
+    const char* place = string;
+    char* data = (char*)value;
+    for (int i = 0; i < count; i++) {
+        int read = vfuncD8(data, place, arg);
+        if (read != 0) {
+            place += read;
+            data += vfunc60();
+        } else {
+            return 0;
+        }
+    }
+    return place - string;
+}
 
-int igMetaField::vfuncD0(igObject* object, const char* string) {
+int igMetaField::vfuncD0(igObject* object, const char* string, int arg) {
     void* data = (char*)object + _offset;
     if (data != NULL) {
-        return vfuncD8(data, string);
+        return vfuncD8(data, string, arg);
     }
     return 0;
 }
@@ -14689,7 +14710,7 @@ igStringRef igMetaField::vfuncD4(igObject* object, int arg) {
     return vfuncDC((char*)object + _offset, arg);
 }
 
-int igMetaField::vfuncD8(void* value, const char* string) {
+int igMetaField::vfuncD8(void* value, const char* string, int arg) {
     return strlen(string);
 }
 
@@ -15116,7 +15137,14 @@ extern "C" int func_0015E510(igMetaObject* meta) {
     return count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E580);
+/* Sets a meta object's index in the ark core's meta-object list, appending it when absent. */
+extern "C" void func_0015E580(igMetaObject* meta) {
+    meta->_index = D_00470908->_metaObjectList->indexOf(meta);
+    if (meta->_index == -1) {
+        func_00136F70(D_00470908, meta);
+        meta->_index = D_00470908->_metaObjectList->indexOf(meta);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E660);
 
@@ -16392,7 +16420,7 @@ igRawRefMetaField::igRawRefMetaField(igMetaObject* meta, int flag) : igRefMetaFi
     _size = 4;
 }
 
-int igRefMetaField::vfuncD8(void* value, const char* string) {
+int igRefMetaField::vfuncD8(void* value, const char* string, int arg) {
     return 0;
 }
 
@@ -16734,7 +16762,7 @@ unsigned short igShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
 
-int igShortMetaField::vfuncD8(void* value, const char* string) {
+int igShortMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B280, value, &count);
     return count;
@@ -16812,7 +16840,7 @@ void igStringMetaField::vfunc28() {
     vfunc84(NULL);
 }
 
-int igStringMetaField::vfuncD8(void* value, const char* string) {
+int igStringMetaField::vfuncD8(void* value, const char* string, int arg) {
     igStringRef* ref = (igStringRef*)value;
     *ref = string;
     return strlen(string);
@@ -17635,7 +17663,7 @@ unsigned short igStructMetaField::vfunc5C() {
     return _size;
 }
 
-int igStructMetaField::vfuncD8(void* value, const char* string) {
+int igStructMetaField::vfuncD8(void* value, const char* string, int arg) {
     return strlen(string);
 }
 
@@ -17792,7 +17820,15 @@ int igSymbolTable::vfunc60(unsigned int address) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__13igSymbolTableFv);
+igResult igSymbolTable::vfunc64(unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x) {
+    int index = vfunc60(address);
+    igResult result = D_0042B278;
+    *x = 0;
+    if (index != -1) {
+        result = vfunc5C(index, name, nameSize, symbolAddress, size, file, fileSize);
+    }
+    return result;
+}
 
 int igSymbolTable::vfunc68(const char* name, unsigned int address, unsigned int size, const char* file) {
     int index = vfunc60(address);
@@ -17930,7 +17966,7 @@ unsigned short igUnsignedCharArrayMetaField::vfunc5C() {
     return _num;
 }
 
-int igUnsignedCharMetaField::vfuncD8(void* value, const char* string) {
+int igUnsignedCharMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     int number = 0;
     sscanf(string, D_0042B2A0, &number, &count);
@@ -17964,7 +18000,7 @@ unsigned short igUnsignedIntArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
-int igUnsignedIntMetaField::vfuncD8(void* value, const char* string) {
+int igUnsignedIntMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B2A0, value, &count);
     return count;
@@ -18000,7 +18036,7 @@ unsigned short igUnsignedLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
 
-int igUnsignedLongMetaField::vfuncD8(void* value, const char* string) {
+int igUnsignedLongMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_00429FB0, value, &count);
     return count;
@@ -18036,7 +18072,7 @@ unsigned short igUnsignedShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
 
-int igUnsignedShortMetaField::vfuncD8(void* value, const char* string) {
+int igUnsignedShortMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B280, value, &count);
     return count;
@@ -18061,7 +18097,7 @@ int igUnsignedShortMetaField::vfunc64() {
     return 2;
 }
 
-int igVirtualCFuncMetaField::vfuncD8(void* value, const char* string) {
+int igVirtualCFuncMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B2B0, value, &count);
     return count;

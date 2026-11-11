@@ -2044,7 +2044,7 @@ void igMatrix44fMetaField::vfuncC8(void* data, int count) {
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igMatrix44fMetaField::vfuncD8(void* value, const char* string) {
+int igMatrix44fMetaField::vfuncD8(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 0x10, 4, true);
 }
 
@@ -2548,7 +2548,7 @@ void igVec2fMetaField::vfuncC8(void* data, int count) {
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igVec2fMetaField::vfuncD8(void* value, const char* string) {
+int igVec2fMetaField::vfuncD8(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 2, 4, true);
 }
 
@@ -2572,7 +2572,7 @@ void igVec3fMetaField::vfuncC8(void* data, int count) {
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igVec3fMetaField::vfuncD8(void* value, const char* string) {
+int igVec3fMetaField::vfuncD8(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 3, 4, true);
 }
 
@@ -2613,7 +2613,7 @@ void igVec4fMetaField::vfuncC8(void* data, int count) {
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igVec4fMetaField::vfuncD8(void* value, const char* string) {
+int igVec4fMetaField::vfuncD8(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 4, 4, true);
 }
 
@@ -2633,7 +2633,7 @@ int igVec4fMetaField::vfunc64() {
 }
 
 /* Reads the value from a string (0x1D55A0 parses the components). */
-int igVec4ucMetaField::vfuncD8(void* value, const char* string) {
+int igVec4ucMetaField::vfuncD8(void* value, const char* string, int arg) {
     return func_001D55A0(string, value, 4, 1, false);
 }
 

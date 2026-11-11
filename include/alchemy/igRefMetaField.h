@@ -23,7 +23,7 @@ public:
     virtual igMetaField* vfunc54(); /* 0x54 override; signature from igMetaField */
     virtual unsigned short vfunc5C(); /* 0x5C override; signature from igMetaField */
     virtual int vfunc64(); /* 0x64 override; signature from igMetaField */
-    virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */
+    virtual int vfuncD8(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */
     virtual void vfunc7C(igObject* object); /* 7C: func_00165120 (vtab2) */ /* hand: sig20 */
     virtual igStringRef vfuncE0(void* value, int count, int arg, const char* separator, int width); /* E0: func_00165430 (vtab2) */ /* hand: sig20, provisional (bodies only) */
     virtual int vfuncE4(const char* string, void* value, int count, int arg); /* E4: func_00165660 (vtab2) */ /* hand: sig20, provisional (bodies only) */

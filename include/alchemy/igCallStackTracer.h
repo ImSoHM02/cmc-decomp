@@ -18,7 +18,7 @@ public:
     virtual bool vfunc5C(); /* 5C: func_001380A0 (vtab5; returns 0/1) */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual igResult vfunc68(unsigned int key, char* symbol, int line, char* file, int x, char* name, char* buffer, int size); /* 0x68 formats a looked-up code address into buffer; name defaults to D_00470930 or D_004299F8 when empty */ /* hand: rename23 */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
 };

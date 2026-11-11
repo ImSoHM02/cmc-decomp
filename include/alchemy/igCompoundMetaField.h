@@ -28,7 +28,7 @@ public:
     virtual int vfunc64(); /* 0x64 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual bool vfuncB8(igObject* object1, igObject* object2); /* B8: func_00139590 (vtab2) */
     virtual void vfuncC8(void* data, int count); /* 0xC8 override; signature from igMetaField */ /* hand: toolsfix6 */
-    virtual int vfuncD8(void* value, const char* string); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
+    virtual int vfuncD8(void* value, const char* string, int arg); /* 0xD8 override; signature from igMetaField */ /* hand: toolsfix6 */
     virtual igStringRef vfuncDC(void* value, int arg); /* DC: func_00139AC0 (vtab2) */
     virtual void vfunc68(igObject* object); /* 68: func_00138BF0 (vtab2) */
     virtual void vfunc70(igObject* object); /* 70: func_00138C70 (vtab2) */
