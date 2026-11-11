@@ -18231,7 +18231,34 @@ void igRegistry::vfunc28() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165840);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165CD0);
+extern "C" const char* func_00167980(igRegistry* registry, int section);
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
+
+/* Copies every value of the source registry into the registry, under the same section names;
+   without overwrite a value the registry already has is kept. */
+extern "C" bool func_00165CD0(igRegistry* registry, igRegistry* source, bool overwrite) {
+    igRef<igRegistryValue> entry;
+    for (int i = 0; i < source->_valueTable->_count; i++) {
+        entry = ((igRegistryValue**)source->_valueTable->_data)[i];
+        if (entry) {
+            int section = func_00165E70(registry, func_00167980(source, entry->_section), 1);
+            const char* text;
+            if (!overwrite) {
+                text = entry->_valueName->_buffer;
+                if (func_00167610(registry, section, text == NULL ? D_003F0408 : text, 0)) {
+                    continue;
+                }
+            }
+            igStringObj* string = entry->_value;
+            text = entry->_valueName->_buffer;
+            const char* name = text == NULL ? D_003F0408 : text;
+            const char* value = string->_buffer;
+            func_00167100(registry, section, name, value == NULL ? D_003F0408 : value);
+        }
+    }
+    return true;
+}
 
 extern "C" int func_0016B5B0(const char* a, const char* b);
 extern "C" const char* D_0042AFC0[];
@@ -18736,7 +18763,7 @@ extern "C" const char* func_00167980(igRegistry* registry, int section) {
 extern "C" char D_0042B0E0[];
 extern "C" int D_00470B20;
 extern "C" bool func_00165840(igRegistry* registry, const char* path, const char* directory);
-extern "C" void func_00165CD0(igRegistry* registry, igRegistry* source, int overwrite);
+extern "C" bool func_00165CD0(igRegistry* registry, igRegistry* source, bool overwrite);
 extern "C" void func_0016B180(igStringObj* string);
 
 /* Handles a '#include "file"' or '#include <file>' registry line: reads the file (next to the

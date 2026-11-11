@@ -6192,7 +6192,7 @@ Lane on the null-default delay slot (from `3ca24513`).
 
 ## nulldef5
 - igDriverDatabaseSection `_unk18` retyped `igStringObj*`; the cast in func_0013E300 dropped (byte-identical).
-- Exact (bare): func_0021B450 and func_00200050 (alchemy_1DDC30), func_0013E5B0 (alchemy_1169E0). All `lui` join heads.
+- Exact (bare): func_0021B450 and func_00200050 (alchemy_1DDC30), func_0013E5B0 and func_00165CD0 (alchemy_1169E0; the latter returns `bool`, `bool overwrite`). All `lui` join heads.
 - func_0013E5B0 takes four parameters (registry and current section); func_0013E300's call passes them through.
 - An argument the target loads before the select's join (in the `bnez` delay slot) was read into a local
   before the `text` line; a call result the target masks with `andi 0xff` was a `bool` local.
