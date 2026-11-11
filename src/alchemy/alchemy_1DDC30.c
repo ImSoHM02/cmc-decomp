@@ -12428,21 +12428,102 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224CF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002253A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002258B0);
+/* A local view of the projector node class whose meta is D_00472CD8 (traversal callback
+   func_0020B1A0, which calls func_00225DF0 on it). */
+struct UnkProjectorNode {
+    unsigned char _unknown00[0x24];
+    igVec3f _position; /* 0x24 */
+    igVec3f _direction; /* 0x30 */
+    float _fov; /* 0x3C (degrees, halved) */
+    float _near; /* 0x40 */
+    float _far; /* 0x44 */
+    igVec3f _up; /* 0x48 */
+    unsigned char _unknown54[0x8];
+    igModelViewMatrixAttr* _viewAttr; /* 0x5C */
+    igProjectionMatrixAttr* _projectionAttr; /* 0x60 */
+    igTextureMatrixAttr* _textureMatrix; /* 0x64 */
+    unsigned char _unknown68[0x4];
+    float _depthOffset; /* 0x6C */
+    igVec4f _unknown70; /* 0x70 */
+    unsigned char _unknown80[0x40];
+    UnkTransformSource* _source; /* 0xC0 */
+    igTexGenMatrixAttr* _texGen0; /* 0xC4 */
+    igTexGenMatrixAttr* _texGen1; /* 0xC8 */
+    igColorAttr* _colorAttr; /* 0xCC */
+    bool _orthographic; /* 0xD0 */
+    float _right; /* 0xD4 */
+    float _left; /* 0xD8 */
+    float _top; /* 0xDC */
+    float _bottom; /* 0xE0 */
+};
+
+extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f* center, const igVec3f* up);
+extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
+                              float nearZ, float farZ);
+extern "C" void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ,
+                              float farZ);
+extern igMetaField* igTextureMatrixAttr_k_m;
+extern igMetaField* igTexGenMatrixAttr_km;
+extern const igMatrix44f D_004371A0;
+/* Copies the source's position, direction and field of view, builds the view and projection
+   matrices into the two attributes, the texture matrix base * view * projection * bias, and
+   the two texture-generation matrices with a depth ramp over near..far. */
+extern "C" void func_002258B0(UnkProjectorNode* node, const igMatrix44f* base) {
+    if (node->_source) {
+        node->_position = node->_source->_position;
+        node->_direction = node->_source->_direction;
+        node->_fov = node->_source->_scale;
+    }
+    igVec3f center;
+    center.x = node->_position.x + node->_direction.x;
+    center.y = node->_position.y + node->_direction.y;
+    center.z = node->_position.z + node->_direction.z;
+    float view[4][4];
+    func_001DACB0((igMatrix44f*)view, &node->_position, &center, &node->_up);
+    float projection[4][4];
+    if (node->_orthographic) {
+        func_001DAA00((igMatrix44f*)projection, node->_bottom, node->_top, node->_left, node->_right, node->_near, node->_far);
+    } else {
+        float fov = 0.017453292f * (2.0f * node->_fov);
+        func_001DAB70((igMatrix44f*)projection, fov, fov, 1.0f, node->_near, node->_far);
+    }
+    node->_viewAttr->setM(*(igMatrix44f*)view);
+    node->_projectionAttr->setM(*(igMatrix44f*)projection);
+    igMatrix44f* texture = (igMatrix44f*)((char*)node->_textureMatrix + igTextureMatrixAttr_k_m->_offset);
+    func_001D9F90(texture, base);
+    func_001D9B90(texture, texture, (igMatrix44f*)view);
+    func_001D9B90(texture, texture, (igMatrix44f*)projection);
+    igMatrix44f bias;
+    igVec3f scale;
+    scale.x = 0.5f;
+    scale.y = -0.5f;
+    scale.z = 0.0f;
+    func_001DA220(&bias, &scale);
+    igVec3f translation;
+    translation.x = 0.5f;
+    translation.y = 0.5f;
+    translation.z = 0.0f;
+    func_001DA0B0(&bias, &translation);
+    func_001D9B90(texture, texture, &bias);
+    igMatrix44f* gen0 = (igMatrix44f*)((char*)node->_texGen0 + igTexGenMatrixAttr_km->_offset);
+    igMatrix44f* gen1 = (igMatrix44f*)((char*)node->_texGen1 + igTexGenMatrixAttr_km->_offset);
+    func_001D9F90(gen1, base);
+    func_001D9B90(gen1, gen1, (igMatrix44f*)view);
+    float range = node->_far - node->_near;
+    igMatrix44f depth(D_004371A0);
+    depth.m[2][3] = 128.0f / range;
+    depth.m[3][3] = 128.0f + 128.0f * (node->_depthOffset + node->_near) / range;
+    func_001D9B90(gen1, gen1, &depth);
+    depth.m[2][3] = -128.0f / range;
+    depth.m[3][3] = 128.0f * -node->_near / range;
+    func_001D9F90(gen0, &depth);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225B90);
 
-/* A local view of the node class whose meta is D_00472CD8 (traversal callback func_0020B1A0,
-   which calls func_00225DF0 on it). */
-struct UnkColorNode {
-    unsigned char _unknown00[0x70];
-    igVec4f _unknown70; /* 0x70 */
-    unsigned char _unknown80[0xCC - 0x80];
-    igColorAttr* _colorAttr; /* 0xCC */
-};
 
 /* Stores v at 0x70 and sets the colour attribute to black with v's fourth component as alpha. */
-extern "C" void func_00225D90(UnkColorNode* node, const igVec4f* v) {
+extern "C" void func_00225D90(UnkProjectorNode* node, const igVec4f* v) {
     node->_unknown70 = *v;
     igVec4f color(0.0f, 0.0f, 0.0f, v->w);
     node->_colorAttr->setColor(color);
