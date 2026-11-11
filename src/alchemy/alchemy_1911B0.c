@@ -7020,7 +7020,40 @@ void igVertexArray2Helper::vfuncA4(int index, igVec4f* colour) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__20igVertexArray2HelperFiif);
+void igVertexArray2Helper::vfuncA8(int component, int index, float value) {
+    igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, 5, 0);
+    if (igFloatList::_Meta == data->_data->getMeta()) {
+        igDataList* list = data->_data;
+        int offset = component + index * data->_componentSize;
+        if (list->_count != 0 && offset >= 0 && offset < list->_count) {
+            ((float*)list->_data)[offset] = value;
+        }
+    } else if (igVec2fList::_Meta == data->_data->getMeta()) {
+        igDataList* list = data->_data;
+        igVec2f* dst = &((igVec2f*)list->_data)[index];
+        igVec2f v = *dst;
+        v[component] = value;
+        if (list->_count != 0 && index >= 0 && index < list->_count) {
+            *dst = v;
+        }
+    } else if (igVec3fList::_Meta == data->_data->getMeta()) {
+        igDataList* list = data->_data;
+        igVec3f* dst = &((igVec3f*)list->_data)[index];
+        igVec3f v = *dst;
+        v[component] = value;
+        if (list->_count != 0 && index >= 0 && index < list->_count) {
+            *dst = v;
+        }
+    } else if (igVec4fList::_Meta == data->_data->getMeta()) {
+        igDataList* list = data->_data;
+        igVec4f* dst = &((igVec4f*)list->_data)[index];
+        igVec4f v = *dst;
+        v[component] = value;
+        if (list->_count != 0 && index >= 0 && index < list->_count) {
+            *dst = v;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFii);
 
