@@ -6315,3 +6315,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - vfunc64__9igElfFileFPvii (exact, 768 bytes, first try): four `func_0017FB50` lookups (index, index-1, index+1, index+2) in call order; an if / else if / else chain over the three string-table candidates with the error last; `symbols->sh_size / sizeof(igElfSymbol)` for the `srl 4`.
 - func_001801E0 (588 bytes, left after two tries, 140 then 129 diffs): a `switch` on the letter gives `beq` 'Q' then 'P' (the target has `bne` 'P' then 'Q', as an if chain); with the if chain, C89 locals and a branch clamp the parameters still take the wrong s-registers (target name s3, out s5, size s4; mine name s5, out s4, size s3). Drafts `build/alch359/f1e0.txt`, `f1e0b.txt` (not committed).
 - func_001689F0 (844 bytes, guarded): written from its twin func_00168720; 23 diffs, all in the async tail's igRef release and return (target `lw s0, 0x5C(sp); move a0, s0`, mine uses s0 as the base). Row in hard-functions.
+
+## nulldef8
+- func_00167610 (alchemy_1169E0, 880 bytes) guarded at 153 diffs (four missing `move a0,s0` at the `return entry;` sites, the rest exact): the lever, `operator=`, `instantiate` and `setObject` all give the target's code.
+- func_00189B90 (alchemy_1169E0, 928 bytes) guarded at 20 diffs, registers only (the inlined appends' string/length colouring); `if (j < 2) cdrom = 1; else cdrom = 0;` gives the target's branch where `cdrom = j < 2` and the ternary give `slti` (natural-C question for a ruling).
+- Not started: func_00135790 (508 words, igArkCore setup), func_00214EE0, func_00215EA0, func_00219A80.
+- One-try list: igPsx2ControllerManager init with `value` in an inner block instead of `value = NULL;`: 126 (was 8), dropped; func_0013E110 with the table read inside the loop's strcmp after `text`: 11 (was 4), dropped. func_00188020 and func_0014AD20 not tried.

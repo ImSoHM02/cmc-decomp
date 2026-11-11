@@ -19490,7 +19490,49 @@ extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, 
     return result;
 }
 
+#ifdef NON_MATCHING
+/* Finds the value named name in registry section section (case sensitive when the registry's
+   _valueNameCaseSensitive is set); when absent and create is set, makes it in the first empty
+   slot (or grows the table to twice its count) and returns it, else returns NULL. */
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create) {
+    int i;
+    int slot = -1;
+    igRef<igRegistryValue> entry;
+    for (i = 0; i < registry->_valueTable->_count; i++) {
+        entry = ((igRegistryValue**)registry->_valueTable->_data)[i];
+        if (entry && section == entry->_section) {
+            const char* text;
+            if (registry->_valueNameCaseSensitive) {
+                text = entry->_valueName->_buffer;
+                if (!strcmp(text == NULL ? D_003F0408 : text, name)) {
+                    return entry;
+                }
+            } else {
+                text = entry->_valueName->_buffer;
+                if (!func_0016B5B0(text == NULL ? D_003F0408 : text, name)) {
+                    return entry;
+                }
+            }
+        } else if (!entry && slot < 0) {
+            slot = i;
+        }
+    }
+    if (create) {
+        if (slot < 0) {
+            slot = registry->_valueTable->_count;
+            func_00161BB0(registry->_valueTable, slot * 2);
+        }
+        entry.instantiate(func_00160E30(registry));
+        registry->_valueTable->setObject(slot, entry);
+        entry->_section = section;
+        func_0016ACE0(entry->_valueName, name);
+        return entry;
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167610);
+#endif
 
 /* Returns the name of registry section index (func_00165E70's inverse). */
 extern "C" const char* func_00167980(igRegistry* registry, int section) {
@@ -24534,7 +24576,83 @@ void igPsx2Media::vfunc58(int index) {
     _sema->vfunc74();
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_0042EF58[];
+extern "C" char D_0042EF60[];
+extern "C" const char* D_003F06E0[];
+extern "C" int toupper(int c);
+
+/* Converts name into the device path a media handle opens: a name without a known device
+   prefix (D_003F06E0, the first two being cdrom devices) gets the current device (D_00470CB0);
+   a cdrom path gets the part after the device upper-cased with '/' turned into '\\' and a
+   version suffix (unless it has one). The result goes to handle index's counted path. */
+extern "C" void func_00189B90(igPsx2Media* media, int index, igStringRef name) {
+    bool plain = true;
+    unsigned char cdrom = D_0046E9CC;
+    const char* path;
+    const char* text;
+    int end;
+    int i;
+    char* colon = strchr(name._string, ':');
+    if (colon) {
+        int length = colon - name._string;
+        for (int j = 0; j < 5; j++) {
+            if (length == strlen(D_003F06E0[j]) && !strncasecmp(name._string, D_003F06E0[j], length)) {
+                if (j < 2) {
+                    cdrom = 1;
+                } else {
+                    cdrom = 0;
+                }
+                plain = false;
+                break;
+            }
+        }
+    }
+    if (plain) {
+        if (cdrom) {
+            func_0016ACE0(media->_conversionString, D_00470CB0);
+            if (name._string[0] != '\\' && name._string[0] != '/') {
+                appendText(media->_conversionString, D_0042EF58);
+            }
+            appendText(media->_conversionString, name._string);
+            end = strlen(name._string) + 6;
+            for (i = 6; i < end; i++) {
+                char* p = media->_conversionString->_buffer + i;
+                if (*p == '/') {
+                    *p = '\\';
+                } else {
+                    *p = toupper(*p);
+                }
+            }
+            appendText(media->_conversionString, D_0042EF60);
+        } else {
+            func_0016ACE0(media->_conversionString, D_00470CB0);
+            appendText(media->_conversionString, name._string);
+        }
+        text = media->_conversionString->_buffer;
+        path = text == NULL ? D_003F0408 : text;
+    } else if (cdrom && !strchr(name._string, ';')) {
+        func_0016ACE0(media->_conversionString, name._string);
+        end = strlen(name._string);
+        for (i = 6; i < end; i++) {
+            char* p = media->_conversionString->_buffer + i;
+            if (*p == '/') {
+                *p = '\\';
+            } else {
+                *p = toupper(*p);
+            }
+        }
+        appendText(media->_conversionString, D_0042EF60);
+        text = media->_conversionString->_buffer;
+        path = text == NULL ? D_003F0408 : text;
+    } else {
+        path = name._string;
+    }
+    ((igPsx2MediaHandlePool*)media->_handlePool)->get(index)->_path = path;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00189B90);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_00189B90(igPsx2Media* media, int index, igStringRef name);
