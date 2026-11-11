@@ -204,7 +204,7 @@ void func_003255E0(void *obj, UnkColor *color, s32 arg2, s32 arg3);
 void func_003257C0(void *obj, f32 arg1, f32 arg2, f32 arg3);
 void func_00326870(void **set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
-void func_0032D660(u8 slot, bool on);
+void func_0032D660(u8 slot, s32 on);
 s32 func_0032E090(s32 owner, s32 start);
 void func_00339030(UnkStageEntry *entry, u8 part);
 void func_003391A0(UnkStageEntry *entry, u8 part);
@@ -493,14 +493,14 @@ s32 func_002CD190(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 slot;
     UnkActor *actor;
-    s32 count;
+    u16 count;
 
     D_0048FD40.pos = 3;
     slot = func_0032E310(op[0], 0);
     actor = &D_004FEA30[slot];
     count = func_0032C5C0(actor->skills[actor->unk1C4].id, 0x11);
     func_003651C0(slot, 0);
-    if ((s32)(u16)count < 2) {
+    if (count < 2) {
         D_005033A0->flags |= 8;
     } else {
         D_005033A0->flags |= 0x2000;
@@ -1039,7 +1039,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE860);
 s32 func_002CE980(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i;
-    bool on;
+    u8 on;
     s32 code = op[0];
 
     on = op[1] ? 1 : 0;

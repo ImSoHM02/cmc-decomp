@@ -88,7 +88,6 @@ equiv  game/game_2E2C60:func_002E77A0  0370e5817005  2026-11-08  known differenc
 equiv  game/game_2CB350:func_002CD920  212bd0ad50bc  2026-11-08  known difference 20: the game zero-extends the operand byte to 64 bits (dsll32/dsrl32 0) and masks it again; same value (game19b) (cpatch8b)
 equiv  game/game_2CB350:func_002CF540  97c43f5c5016  2026-11-08  known difference 20, as func_002CD920 (game19b) (cpatch8b)
 equiv  game/game_2BB7A0:func_002BC9A0  9b149f0111b0  2026-11-08  known difference 20: the game zero-extends the alpha byte with dsll32/dsrl32 0, a no-op on a lbu value (game20)
-equiv  game/game_378090:func_00379760  a28c8614af5c  2026-11-08  mechanism 1: lt against ltu on zero-extended halfwords, and the inline's one store site for two (behaviour same) (game21); under -pcrel ours re-masks a u8 operand with andi 0xFF before the compare against 1 (promotion of a narrow operand); a u8 value is already 0..255 (cpatch7b)
 equiv  game/game_3B1960:func_003B2DF0  806eee934019  2026-11-08  x > 99999 written x < 100000 unsigned: same test; the game keeps 99999 in a register (game21)
 behav  game/game_3B1960:func_003B2DF0  feb417f35c55  2026-11-08  x > 99999 written x < 100000 unsigned: same test; the game keeps 99999 in a register (game21)
 equiv  game/game_2BB7A0:func_002BF760  0167b032dfed  2026-11-08  same value: the game reads 0.5f from the pool word D_004153E0 into f1, ours lui/mtc1; literal by ruling (game20), 2.3 has no pool for it (game20b)

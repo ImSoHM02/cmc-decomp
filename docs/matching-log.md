@@ -5779,3 +5779,10 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
   See the hard-functions row.
 - igMemoryDirEntry `vfunc94` (0x1510D0) looked at, not tried: 0x120 frame with many locals spilled
   to the stack (store-then-reload of `0xF0($sp)`, `0xB0($sp)` as the inner index); ~190 words.
+
+## refit1
+Survey refresh of the guarded game functions whose rows cite only closed compiler differences (1, 2, 7, 9, 31, 32), then re-fits. Counts in `compiler-id.md` "Open differences after cpatch9 (refit1, 2026-11-12)"; list in the lane's `build/refit1/closed.tsv`.
+- `func_00379760` (game_378090, 548 bytes) exact: the inline `pageBase` written out in modes 0 and 2 (the game has a store in each arm), `s32 mode = op[1];` (a `u8 mode` was re-masked with `andi` before the compare chain), and `s16 top = s->unk0A; s16 first = s->unk0E;` in mode 7 (the `(s16)` casts folded to `lhu`; the game has `lh`). Held back at the merge: it is exact only with an empty `else if (mode == 3) {}` arm, a refused construct (ruling refit1), so it stays guarded.
+- `func_002CD190`: `u16 count;` with a plain `count < 2` replaces the refused `(s32)(u16)count`; 4 words left, all the `igRef` release.
+- `func_002CE980`: `u8 on = op[1] ? 1 : 0` gives the game's `movz`/`andi`; one `andi` left at the call to `func_0032D660(u8, s32)`. A `u8 on` parameter in this unit's declaration makes it exact, but the definition with `u8` changes 21 bytes, so not committed (needs a ruling).
+- `func_00331140`, `func_00367350`: the cited differences 1 and 9 no longer show; colouring only (6 words each).
