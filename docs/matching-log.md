@@ -5759,3 +5759,10 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
   moved igNamedPoolRecord/igNamedPoolTable above it; rename27's block `t3.txt` then matched as is.
 - `func_00208650`: its traversal-table index is 28, whose meta is `D_00472980` (unnamed; only
   func_00207370 and game func_003147C0 reference it). Class not identified yet.
+
+## alch302
+- Exact (unguarded): `func_001B8FF0` (light list, current material and hardware light slots; func_001B2120's pattern), `func_001C2AB0` (texture list; the same pattern, then `_pTexLoadedList = igIntList::instantiateFromPool(...); igRef<igIntList>::release(_pTexLoadedList);` as igGeometryAttr1_5::vfunc78), `func_001C7050` (multi-pass texture coordinates), `func_001D8EC0` (alchemy_1C9820: an igVolumeList with one instance of every volume class).
+- Levers: `func_001C7050`'s entry test `_bMultiPassNum > 1` gives the target's `slti at, v1, 2` (`>= 2` gives `slti v1`, and an early-return `< 2 ||` reorders the branches). `func_001D8EC0`: the by-value `igObjectRef` from `func_0015D390` held as `igRef<igVolume> volume = (igVolume*)func_0015D390(...)._ptr;` (igGenericAttrDefaultManager::vfunc58's form): the copy into a second slot with an add-ref and the temporary's release after it; `igObjectRef volume = func_0015D390(...)` and direct initialisation elide the copy (97 diff).
+- `func_001B6630` (vfunc110's draw helper): 102 diff, bare, row written.
+- Not started: `func_001C54C0` (CLUT builder: two channel widths expanded to 8 bits per entry, 256 or 16 entries, an igClut from `instantiateFromPool(NULL)` handed to `func_001B3E20`); no twin in the file.
+- Scripts in `build/alch302/`: `bare.py` (put a guarded block back to its INCLUDE_ASM line), `docs302.py` (these notes); blocks `b1.txt` (0x1B6630), `b2.txt`-`b5.txt` (the four exact ones).

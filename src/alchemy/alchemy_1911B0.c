@@ -9323,7 +9323,48 @@ extern "C" void func_001B8F40(igPsx2LightEntry* light) {
     light->_88 = 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B8FF0);
+extern "C" void func_001BA280(igPsx2Material* material);
+extern "C" char D_00435710[]; /* the light list's registry key, also its name in vfunc128's report */
+extern "C" bool D_0046EA1C;
+extern "C" char D_00435730[];
+extern igMatrix44f D_00471ED0;
+
+/* Makes the light list (IG_GFX_VC_LIGHT_ARRAY_SIZE entries from the registry, default 32), the
+   current material, and the hardware light slot table (capability 9 slots, all free). */
+extern "C" void func_001B8FF0(igPsx2VisualContext* context) {
+    int count = 32;
+    func_0023DA10(D_00470908->_registry, 4, D_00435710, &count, count, 0);
+    IG_REPORT_WARNING(D_0046EA1C, D_00435730, count);
+    igPsx2LightList* list = (igPsx2LightList*)func_0014F440(sizeof(igPsx2LightList), func_001AEDF0(context));
+    if (list) {
+        int n = count;
+        if (n == 0) {
+            n = 1;
+        }
+        igMemoryPool* pool = func_0014F6B0(list);
+        list->_data = (igPsx2LightEntry*)pool->vfuncCC(n, sizeof(igPsx2LightEntry));
+        list->_active = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_activeCapacity = n;
+        list->_count = n;
+        list->_activeCount = n;
+        for (int i = 0; i < n; i++) {
+            list->_active[i] = i;
+        }
+    }
+    context->_pLightList = list;
+    igPsx2Material* material = (igPsx2Material*)func_0014F440(sizeof(igPsx2Material), func_001AEDC0(context));
+    if (material) {
+        func_001BA280(material);
+    }
+    context->_currentMaterial = material;
+    func_001BA280((igPsx2Material*)context->_currentMaterial);
+    D_00471EC0 = context->vfunc8C(9);
+    D_00471EC8 = (int*)func_001AEDC0(context)->vfuncC4(D_00471EC0 * sizeof(int));
+    for (int i = 0; i < D_00471EC0; i++) {
+        D_00471EC8[i] = -1;
+    }
+    func_001D9A20(&D_00471ED0);
+}
 
 extern "C" void func_001B9200(igPsx2VisualContext* context, int keep) {
     for (int i = ((igPsx2LightList*)context->_pLightList)->_count - 1; i > -1; i--) {
@@ -11549,7 +11590,41 @@ extern "C" int func_001C2A60(unsigned int value) {
     return D_003F3900[value];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C2AB0);
+extern "C" char D_00436920[];
+extern "C" char D_00436940[];
+extern "C" bool D_0046EA58;
+
+/* Makes the texture list (registry count, default 64), no texture current, the next free id 1,
+   every texture stage off, and an empty loaded-texture list. */
+extern "C" void func_001C2AB0(igPsx2VisualContext* context) {
+    int count = 64;
+    func_0023DA10(D_00470908->_registry, 4, D_00436920, &count, count, 0);
+    IG_REPORT_WARNING(D_0046EA58, D_00436940, count);
+    igPsx2TexList* list = (igPsx2TexList*)func_0014F440(sizeof(igPsx2TexList), func_001AEDF0(context));
+    if (list) {
+        int n = count;
+        if (n == 0) {
+            n = 1;
+        }
+        igMemoryPool* pool = func_0014F6B0(list);
+        list->_data = (igPsx2TexEntry*)pool->vfuncCC(n, sizeof(igPsx2TexEntry));
+        list->_free = (unsigned short*)pool->vfuncCC(n, sizeof(unsigned short));
+        list->_freeCapacity = n;
+        list->_count = n;
+        list->_freeCount = n;
+        for (int i = 0; i < n; i++) {
+            list->_free[i] = i;
+        }
+    }
+    context->_pTexList = list;
+    context->_currentTex = -1;
+    context->_iNextFreeTexID = 1;
+    for (int i = 0; i < 16; i++) {
+        context->_texEnable[i] = false;
+    }
+    context->_pTexLoadedList = igIntList::instantiateFromPool(func_001AEDF0(context));
+    igRef<igIntList>::release(context->_pTexLoadedList);
+}
 
 extern "C" void func_001C2CC0(igPsx2VisualContext* context, int keep) {
     for (int i = ((igPsx2TexList*)context->_pTexList)->_count - 1; i > -1; i--) {
@@ -12227,7 +12302,51 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6610);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6C60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7050);
+extern "C" void func_00241A10(int i, int lo, int mant, int exp);
+extern "C" void func_00246FF0(int i, void* value);
+
+/* Multi-pass texturing: for each pass after the first, hands the PS2 layer the texture
+   coordinates of the pass's unit (from `first` unless an index array is bound), with the
+   fixed-point format of integer coordinate lists. */
+extern "C" void func_001C7050(igPsx2VisualContext* context, igVertexDataList* list, int first) {
+    if (context->_bMultiPassNum > 1 && context->_pixelPipelineMode == 3) {
+        for (int i = 1; i < context->_bMultiPassNum; i++) {
+            igVertexData* vdata = func_001A8850(list, IG_VERTEX_COMPONENT_TEXCOORD, context->_texCoordIndex[i]);
+            char* coords = NULL;
+            if (vdata) {
+                igDataList* data = vdata->_data;
+                igVec2fList* floats;
+                if (data && func_00160B00(data, igVec2fList::_Meta)) {
+                    floats = (igVec2fList*)data;
+                } else {
+                    floats = NULL;
+                }
+                if (floats) {
+                    coords = (char*)floats->_data;
+                } else {
+                    data = vdata->_data;
+                    if (igCharList::_Meta == data->getMeta()) {
+                        func_00241A10(2, 1, 7 - vdata->_componentFraction, vdata->_componentFraction);
+                        coords = (char*)data->_data;
+                    } else if (igUnsignedCharList::_Meta == data->getMeta()) {
+                        func_00241A10(2, 0, 8 - vdata->_componentFraction, vdata->_componentFraction);
+                        coords = (char*)data->_data;
+                    } else if (igShortList::_Meta == data->getMeta()) {
+                        func_00241A10(2, 1, 15 - vdata->_componentFraction, vdata->_componentFraction);
+                        coords = (char*)data->_data;
+                    } else if (igUnsignedShortList::_Meta == data->getMeta()) {
+                        func_00241A10(2, 0, 16 - vdata->_componentFraction, vdata->_componentFraction);
+                        coords = (char*)data->_data;
+                    }
+                }
+                if (!context->_pIndexArray) {
+                    coords += first * 8;
+                }
+            }
+            func_00246FF0(i, coords);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
