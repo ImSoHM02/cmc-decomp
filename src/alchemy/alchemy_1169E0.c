@@ -10005,7 +10005,31 @@ igContextExtInfoList* igContext::vfunc5C() {
     return _pExtList;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A0B0);
+igMetaObject* func_0013A0B0(igContext* context, const char* name) {
+    int i;
+    bool searching;
+    igContextExtInfo* info = NULL;
+    if (!context->_pExtList) {
+        func_00139D80(context);
+    }
+    if (context->_iNumExts <= 0) {
+        return NULL;
+    }
+    i = 0;
+    searching = true;
+    while (i < context->_iNumExts && searching) {
+        info = ((igContextExtInfo**)context->_pExtList->_data)[i];
+        if (strcmp(info->_pName._string, name) == 0) {
+            searching = false;
+        } else {
+            i++;
+        }
+    }
+    if (searching == true) {
+        return NULL;
+    }
+    return info->_pMeta;
+}
 
 igContextExt* igContext::vfunc60(const char* name) {
     igMetaObject* meta = func_0013A0B0(this, name);
