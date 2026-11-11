@@ -5014,7 +5014,42 @@ extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB3E0);
+/* Adjoint of a 4x4 matrix (the transposed cofactors) into adjoint; self is not read. */
+extern "C" void func_001DB3E0(igMatrix44f* self, const igMatrix44f* src, float adjoint[4][4]) {
+    float a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4, d1, d2, d3, d4;
+    a1 = src->m[0][0];
+    b1 = src->m[0][1];
+    c1 = src->m[0][2];
+    d1 = src->m[0][3];
+    a2 = src->m[1][0];
+    b2 = src->m[1][1];
+    c2 = src->m[1][2];
+    d2 = src->m[1][3];
+    a3 = src->m[2][0];
+    b3 = src->m[2][1];
+    c3 = src->m[2][2];
+    d3 = src->m[2][3];
+    a4 = src->m[3][0];
+    b4 = src->m[3][1];
+    c4 = src->m[3][2];
+    d4 = src->m[3][3];
+    adjoint[0][0] = igDet3x3(b2, b3, b4, c2, c3, c4, d2, d3, d4);
+    adjoint[1][0] = -igDet3x3(a2, a3, a4, c2, c3, c4, d2, d3, d4);
+    adjoint[2][0] = igDet3x3(a2, a3, a4, b2, b3, b4, d2, d3, d4);
+    adjoint[3][0] = -igDet3x3(a2, a3, a4, b2, b3, b4, c2, c3, c4);
+    adjoint[0][1] = -igDet3x3(b1, b3, b4, c1, c3, c4, d1, d3, d4);
+    adjoint[1][1] = igDet3x3(a1, a3, a4, c1, c3, c4, d1, d3, d4);
+    adjoint[2][1] = -igDet3x3(a1, a3, a4, b1, b3, b4, d1, d3, d4);
+    adjoint[3][1] = igDet3x3(a1, a3, a4, b1, b3, b4, c1, c3, c4);
+    adjoint[0][2] = igDet3x3(b1, b2, b4, c1, c2, c4, d1, d2, d4);
+    adjoint[1][2] = -igDet3x3(a1, a2, a4, c1, c2, c4, d1, d2, d4);
+    adjoint[2][2] = igDet3x3(a1, a2, a4, b1, b2, b4, d1, d2, d4);
+    adjoint[3][2] = -igDet3x3(a1, a2, a4, b1, b2, b4, c1, c2, c4);
+    adjoint[0][3] = -igDet3x3(b1, b2, b3, c1, c2, c3, d1, d2, d3);
+    adjoint[1][3] = igDet3x3(a1, a2, a3, c1, c2, c3, d1, d2, d3);
+    adjoint[2][3] = -igDet3x3(a1, a2, a3, b1, b2, b3, d1, d2, d3);
+    adjoint[3][3] = igDet3x3(a1, a2, a3, b1, b2, b3, c1, c2, c3);
+}
 
 extern "C" float func_001DB640(const igMatrix44f* m) {
     float a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4, d1, d2, d3, d4;
@@ -5064,7 +5099,53 @@ extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, f
     *top = 2.0f * width + *bottom;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBAC0);
+/* Quaternion from a rotation matrix (the trace method; m[3][3] stands in for the 1). */
+extern "C" void func_001DBAC0(igQuaternionf* q, const igMatrix44f* m) {
+    float s;
+    float trace = m->m[0][0] + m->m[1][1] + m->m[2][2];
+    if (trace >= 0.0f) {
+        s = sqrtf(trace + 1.0f);
+        q->w = 0.5f * s;
+        s = 0.5f / s;
+        q->x = s * (m->m[2][1] - m->m[1][2]);
+        q->y = s * (m->m[0][2] - m->m[2][0]);
+        q->z = s * (m->m[1][0] - m->m[0][1]);
+    } else {
+        int i = 0;
+        if (m->m[1][1] > m->m[0][0]) {
+            i = 1;
+        }
+        if (m->m[2][2] > m->m[i][i]) {
+            i = 2;
+        }
+        switch (i) {
+        case 0:
+            s = sqrtf(m->m[0][0] - (m->m[1][1] + m->m[2][2]) + m->m[3][3]);
+            q->x = 0.5f * s;
+            s = 0.5f / s;
+            q->y = s * (m->m[0][1] + m->m[1][0]);
+            q->z = s * (m->m[2][0] + m->m[0][2]);
+            q->w = s * (m->m[2][1] - m->m[1][2]);
+            break;
+        case 1:
+            s = sqrtf(m->m[1][1] - (m->m[2][2] + m->m[0][0]) + m->m[3][3]);
+            q->y = 0.5f * s;
+            s = 0.5f / s;
+            q->z = s * (m->m[1][2] + m->m[2][1]);
+            q->x = s * (m->m[0][1] + m->m[1][0]);
+            q->w = s * (m->m[0][2] - m->m[2][0]);
+            break;
+        case 2:
+            s = sqrtf(m->m[2][2] - (m->m[0][0] + m->m[1][1]) + m->m[3][3]);
+            q->z = 0.5f * s;
+            s = 0.5f / s;
+            q->x = s * (m->m[2][0] + m->m[0][2]);
+            q->y = s * (m->m[1][2] + m->m[2][1]);
+            q->w = s * (m->m[1][0] - m->m[0][1]);
+            break;
+        }
+    }
+}
 
 /* Quaternion from rotation angles about x, y and z. */
 extern "C" void func_001DBCE0(igQuaternionf* q, float x, float y, float z) {

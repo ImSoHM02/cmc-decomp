@@ -41,7 +41,7 @@ public:
     virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 0x8C sets size, format and order and takes the pixels (alch149) */
     virtual void vfunc90(igImage* source, bool flag); /* 0x90 hand: alch73, from vfunc60 (flag: func_001A33F0 of the format) */
     virtual bool vfunc94(const char* name); /* 0x94 load from a file name (igPsx2Image: TGA or PNG by extension) */ /* hand: sig14 */
-    virtual int vfunc98(igFile* file); /* 0x98 read from an open file (igPsx2Image: the words vfunc9C writes, through the file's slot 0x64, then closes it) */ /* hand: sig14 */
+    virtual bool vfunc98(igFile* file); /* 0x98 read from an open file (bool: alch313, func_001A2180 tests it with andi 0xFF) (igPsx2Image: the words vfunc9C writes, through the file's slot 0x64, then closes it) */ /* hand: sig14 */
     virtual int vfunc9C(igFile* file); /* 0x9C write to an open file (igPsx2Image: header words through the file's slot 0x6C) */ /* hand: sig14 */
     virtual int vfuncA0(); /* 0xA0 */ /* hand: alch19 */
     virtual void vfuncA4(int* bytesPerRow); /* 0xA4 hand: alch105, called by func_001A27B0 to adjust the row size; empty in igImage */

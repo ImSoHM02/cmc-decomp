@@ -4927,10 +4927,61 @@ int igImage::vfuncA8(igFile* file) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A2180);
+/* Load an image from an open file: the image's own slot 0x98 first; otherwise the raw header
+   (size, width, height, depth, 1, packed channel bits, two skipped words) and the pixels, closing
+   the file; then the derived sizes and bit counts, order 100. */
+extern "C" int func_001A2180(igImage* image, igFile* file) {
+    int skipped;
+    unsigned int bits;
+    int imageSize;
+    unsigned int depth;
+    int bytesPerRow;
+    unsigned int bitsInt;
+    unsigned int bitsIdx;
+    unsigned int bitsRed;
+    unsigned int bitsGrn;
+    unsigned int bitsBlu;
+    unsigned int bitsAlpha;
+    unsigned int bitsDepth;
+    if (image->vfunc98(file) == false) {
+        file->vfunc64(&image->_imageSize, 4, 1);
+        file->vfunc64(&image->_px, 4, 1);
+        file->vfunc64(&image->_py, 4, 1);
+        file->vfunc64(&image->_pz, 4, 1);
+        file->vfunc64(&image->_ps, 4, 1);
+        file->vfunc64(&bits, 4, 1);
+        image->_bitsRed = bits >> 24 & 0xFF;
+        image->_bitsGrn = bits >> 16 & 0xFF;
+        image->_bitsBlu = bits >> 8 & 0xFF;
+        image->_bitsAlpha = bits & 0xFF;
+        image->_bitsDepth = 0;
+        image->_bitsIdx = 0;
+        image->_bitsInt = 0;
+        file->vfunc64(&skipped, 4, 1);
+        file->vfunc64(&skipped, 4, 1);
+        image->_pImage = (unsigned char*)func_00160BE0(image, image->_imageSize, 0x80);
+        image->_localImage = true;
+        file->vfunc64(image->_pImage, 1, image->_imageSize);
+        file->vfunc60();
+        image->_pfmt = func_001A3380(image->_pz);
+    }
+    IG_GFX_TEXTURE_FORMAT format = image->_pfmt;
+    func_001A27B0(image, format, image->_px, image->_py, &imageSize, &depth, &bytesPerRow);
+    image->_bytesPerRow = bytesPerRow;
+    func_001A2F10(format, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+    image->_bitsInt = bitsInt;
+    image->_bitsIdx = bitsIdx;
+    image->_bitsRed = bitsRed;
+    image->_bitsGrn = bitsGrn;
+    image->_bitsBlu = bitsBlu;
+    image->_bitsAlpha = bitsAlpha;
+    image->_bitsDepth = bitsDepth;
+    image->_order = 100;
+    return 1;
+}
 
-int igImage::vfunc98(igFile* file) {
-    return 0;
+bool igImage::vfunc98(igFile* file) {
+    return false;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__7igImageFPCc);
@@ -8872,7 +8923,7 @@ bool igPsx2Image::vfunc94(const char* name) {
     return result;
 }
 
-int igPsx2Image::vfunc98(igFile* file) {
+bool igPsx2Image::vfunc98(igFile* file) {
     int skipped;
     unsigned int bits;
     file->vfunc64(&_imageSize, 4, 1);
@@ -8897,7 +8948,7 @@ int igPsx2Image::vfunc98(igFile* file) {
     _pfmt = func_001A3380(_pz);
     _order = 0x66;
     func_001A3B40(this);
-    return 1;
+    return true;
 }
 
 int igPsx2Image::vfunc9C(igFile* file) {
@@ -11396,7 +11447,57 @@ void igPsx2ParticleArray::vfunc64(const igParticle& particle) {
     vfunc5C(&copy, _currentEditIndex);
 }
 
+extern const float D_004373F0[4];
+struct Ps2ParticleFormat;
+extern "C" void func_00252F40(Ps2ParticleFormat* format, unsigned int index, const float* position, const float* velocity, const float* acceleration);
+extern "C" void func_00253000(Ps2ParticleFormat* format, unsigned int index, const float* color, const float* colorDelta, const float* colorDelta2);
+extern "C" void func_00253140(Ps2ParticleFormat* format, unsigned int index, const float* size, const float* sizeDelta, const float* sizeDelta2);
+extern "C" void func_002532B0(Ps2ParticleFormat* format, unsigned int index, const float* texCoord);
+#ifdef NON_MATCHING
+void igPsx2ParticleArray::vfunc5C(void* data, unsigned int count) {
+    if (!_hardwareSupport) {
+        igParticleArray::vfunc5C(data, count);
+        return;
+    }
+    if (_bSynchronize) {
+        func_00246550(1, _lSequence);
+    }
+    igPsx2Particle* particle = (igPsx2Particle*)data;
+    Ps2ParticleFormat* format = (Ps2ParticleFormat*)_ps2ParticleFormat;
+    func_00252F40(format, count, &particle->_00.x, &particle->_0C.x, &particle->_18.x);
+    if (_particleFormat->_color) {
+        if (_particleFormat->_color == 1) {
+            igVec4f color;
+            color.x = particle->_24;
+            color.y = particle->_28;
+            color.z = particle->_2C;
+            color.w = particle->_30;
+            if (color.x > D_004373E0[0]) color.x = D_004373E0[0];
+            if (color.y > D_004373E0[1]) color.y = D_004373E0[1];
+            if (color.z > D_004373E0[2]) color.z = D_004373E0[2];
+            if (color.w > D_004373E0[3]) color.w = D_004373E0[3];
+            if (color.x < D_004373F0[0]) color.x = D_004373F0[0];
+            if (color.y < D_004373F0[1]) color.y = D_004373F0[1];
+            if (color.z < D_004373F0[2]) color.z = D_004373F0[2];
+            if (color.w < D_004373F0[3]) color.w = D_004373F0[3];
+            func_00253000(format, count, &color.x, NULL, NULL);
+        } else {
+            func_00253000(format, count, &particle->_24, &particle->_34, &particle->_44);
+        }
+    }
+    if (_particleFormat->_height || _particleFormat->_width) {
+        func_00253140(format, count, &particle->_54, &particle->_5C, &particle->_64);
+    }
+    if (_particleFormat->_textureCoord) {
+        func_002532B0(format, count, &particle->_6C);
+    }
+    if (_arrayIndex <= count) {
+        _arrayIndex = count + 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__19igPsx2ParticleArrayFPvUi);
+#endif
 
 #ifdef NON_MATCHING
 /* PS2 particle buffer set-up (alch210; 8 diffs: v0/v1 swapped on the two igParticleFormat two-field tests, hard-functions row). */
@@ -12563,7 +12664,63 @@ igVec2f* igPsx2VertexArray1_1::vfuncC8(int unit, int index) {
     return &((igVec2f*)_vdata[slot])[index];
 }
 
+#ifdef NON_MATCHING
+void igPsx2VertexArray1_1::vfunc64(igVertexArrayLock* lock, int arg) {
+    if (lock->_count == 0) {
+        lock->_count = _numVerts - lock->_first;
+    }
+    int access = lock->_access;
+    int first = lock->_first;
+    switch (lock->_component) {
+    case 0:
+        lock->_data = (unsigned char*)&((igVec3f*)_vdata[0])[lock->_first];
+        lock->_stride = 12;
+        break;
+    case 1:
+        lock->_data = (unsigned char*)&((igVec3f*)_vdata[1])[lock->_first];
+        lock->_stride = 12;
+        break;
+    case 2:
+        lock->_data = (unsigned char*)&((unsigned int*)_vdata[2])[lock->_first];
+        lock->_stride = 4;
+        break;
+    case 3:
+        lock->_data = (unsigned char*)&((igVec2f*)_vdata[access + 11])[lock->_first];
+        lock->_stride = 8;
+        break;
+    case 4: {
+        unsigned char count = (*vfunc5C() & 0xF0) >> 4;
+        lock->_data = (unsigned char*)&_blendWeights[access + first * count];
+        lock->_stride = count * 4;
+        break;
+    }
+    case 5: {
+        unsigned char count = (*vfunc5C() & 0xF00) >> 8;
+        lock->_data = &_blendIndices[access + first * count];
+        lock->_stride = count;
+        break;
+    }
+    case 6:
+        lock->_data = (unsigned char*)&((unsigned int*)_vdata[15])[lock->_first];
+        lock->_stride = (unsigned char)((*vfunc5C() & 0x300000) >> 20) * 4;
+        break;
+    case 7:
+        lock->_data = (unsigned char*)&((igVec3f*)_vdata[17])[lock->_first];
+        lock->_stride = 12;
+        break;
+    case 8:
+        lock->_data = (unsigned char*)&((igVec3f*)_vdata[18])[lock->_first];
+        lock->_stride = 12;
+        break;
+    }
+    lock->_unk18 = 0;
+    if (_usageFlags & 4) {
+        func_00246550(1, _lSequence);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki);
+#endif
 
 void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 }

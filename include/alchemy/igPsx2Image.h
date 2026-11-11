@@ -24,7 +24,7 @@ public:
     virtual bool vfuncAC(); /* 0xAC override; signature from igImage */ /* hand: alch8 */
     virtual int vfuncA0(); /* A0: func_001B70C0 (vtab2) */
     virtual bool vfunc94(const char* name); /* 94: func_001B7340 (vtab2); TGA through igTgaLoader, PNG through igFileImagePng */ /* hand: sig14 */
-    virtual int vfunc98(igFile* file); /* 98: func_001B75D0 (vtab2) */ /* hand: sig14 */
+    virtual bool vfunc98(igFile* file); /* 98: func_001B75D0 (vtab2) */ /* hand: sig14 */
     virtual int vfunc9C(igFile* file); /* 9C: func_001B7790 (vtab2) */ /* hand: sig14 */
     virtual int vfuncA8(igFile* file); /* A8: func_001B79C0 (vtab2) */ /* hand: rename24 */
     virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 8C: func_001B7B80 (vtab2); always copies the pixels (alch149) */
