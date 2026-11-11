@@ -9,6 +9,8 @@ Done in alch364 (matching-log "## alch364")
 - func_00135060 exact, bare (1268 bytes, second build). igNamedPoolRecord/igNamedPoolTable now
   sit above it (moved unchanged; it calls the table's slots 0xA0/0xA4). igArkCore 0x04/0x08 are
   `_metaObjectCount`/`_metaFieldCount`.
+- vfunc70__11igMediaFileFPCce exact, bare (712 bytes, first try): a copy of igPsx2File::vfunc70.
+  Look for more igMediaFile/igPsx2File and igMemoryFile twins before writing from asm.
 
 What worked: `meta = func_00120590(NULL); X::_Meta = meta; func_0015D9B0(meta, name);` with one
 reused local (writing the global and passing it re-reads it); a call argument equal to a constant
@@ -24,7 +26,8 @@ Open targets, in order
    `core->_unknown40`, then loops over D_00470AB8/D_00470AB0 lists calling slots 0x80/0x14C and
    func_0013FC50. Untried.
 3. vfunc6C__9igIGBFileFv, igCallStackTracer vfunc68, func_00136910, func_00156F10,
-   func_00154A70, func_00155180; then igMediaFile vfunc70 and func_0015E830.
+   func_00154A70, func_00155180; then func_0015E830 (the arkRegister core every registerClass
+   calls: 11 arguments in a0..t3, a 0x1B0 frame, a by-value igObjectRef return; untried).
 4. func_00146EA0 (guarded, row): one try left at most; fill loops' count/data/index at the top.
 Skip: vfunc68__9igIGBFileFv (rename first) and the brief's Skip list.
 Read: hard-functions row for func_00146EA0; matching-log "## alch361", "## alch364".
