@@ -191,7 +191,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 | func_0016AF50 | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `lb $a0, 0x0($a2)` (done, nulldef4) |
 | func_0016B2D0 | alchemy_1169E0 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_0016ACE0` (done, nulldef4) |
 | func_00188020 | alchemy_1169E0 | `lw $s0, %lo(D_003F0408)($at)` | `bnez $s0, .L001881CC` |
-| func_00188930 | alchemy_1169E0 | `lw $s1, %lo(D_003F0408)($at)` | `jal strlen` |
+| func_00188930 | alchemy_1169E0 | `lw $s1, %lo(D_003F0408)($at)` | `jal strlen` (done, nulldef7) |
 | func_00189B90 | alchemy_1169E0 | `lw $s0, %lo(D_003F0408)($at)` | `b .L00189E7C` |
 | vfunc5C__16igMemoryPoolInfoFP10igRegistryPCc | alchemy_1169E0 | `b .L0015A294` | `beqz $a3, .L0015A30C` |
 | vfunc60__23igMemoryPoolContextInfoFP10igRegistryi | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `lui $t0, %hi(D_00427ED0)` |

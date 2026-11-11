@@ -23770,7 +23770,45 @@ const char* igPsx2File::vfunc9C(const char* name) {
     return path._string;
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_0042EF58[];
+extern "C" char D_0042EF60[];
+extern "C" int toupper(int c);
+
+/* Joins a device prefix and a file name into a counted path. A "cdrom0:" prefix gets a
+   separator when the name has none, a version suffix, and the part after the device
+   upper-cased with '/' turned into '\\'. */
+extern "C" igStringRef func_00188020(const char* prefix, const char* name) {
+    igRef<igStringObj> string(igStringObj::instantiateFromPool(NULL), igTakeReference());
+    if (prefix == NULL) {
+        func_0016ACE0(string, name);
+    } else if (prefix[0] == 'c') {
+        func_0016ACE0(string, prefix);
+        if (name[0] != '\\' && name[0] != '/') {
+            appendText(string, D_0042EF58);
+        }
+        appendText(string, name);
+        appendText(string, D_0042EF60);
+        int end = strlen(name) + 8;
+        for (int i = 7; i < end; i++) {
+            char* p = string->_buffer + i;
+            if (*p == '/') {
+                *p = '\\';
+            } else {
+                *p = toupper(*p);
+            }
+        }
+    } else {
+        func_0016ACE0(string, prefix);
+        appendText(string, name);
+    }
+    const char* text = string->_buffer;
+    igStringRef path(text == NULL ? D_003F0408 : text);
+    return path;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188020);
+#endif
 
 #ifdef NON_MATCHING
 igRef<igStringRefList> igPsx2Folder::vfunc58() {
@@ -23858,7 +23896,78 @@ extern "C" void func_001888A0(igStringObj* path) {
     string[i] = '\0';
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188930);
+extern "C" char D_0042EF68[];
+extern "C" char D_0042EF80[];
+extern "C" char D_0042EF98[];
+extern "C" char D_0042EFB0[];
+extern "C" char D_0042EFD0[];
+extern "C" char D_0042EFF0[];
+extern "C" char D_0042F020[];
+extern "C" char D_0042F040[];
+extern "C" int fioOpen(const char* name, int mode);
+
+/* Finds an IOP module file: kind 0 takes the name as it is; otherwise the module path from the
+   registry (kind 1 the Sony modules, else the Alchemy ones), "\\MODULES\\" on CD, or the first of
+   the default folders where the file opens. Returns a device path (func_00187F00) the caller
+   frees, or NULL when none is found or the path is too long. */
+extern "C" char* func_00188930(const char* name, int kind) {
+    char* path = NULL;
+    char* found = NULL;
+    if (kind == 0) {
+        path = func_0014F730(name);
+    } else {
+        igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
+        if (func_001661C0(D_00470908->_registry, 2, kind == 1 ? D_0042EF68 : D_0042EF80, &value, D_00427ED0, 0)) {
+            func_001888A0(value);
+            const char* text = value->_buffer;
+            const char* folder = text == NULL ? D_003F0408 : text;
+            path = (char*)func_0014F420(strlen(folder) + strlen(name) + 2);
+            sprintf(path, D_00429EB8, folder, name);
+        } else if (D_00470C80) {
+            path = (char*)func_0014F420(strlen(name) + 10);
+            sprintf(path, D_0042EF98, name);
+        } else {
+            char* buffer = (char*)func_0014F420(strlen(name) + 0x28);
+            const char* folders[3];
+            if (kind == 1) {
+                folders[0] = D_0042EFB0;
+                folders[1] = D_0042EFD0;
+                folders[2] = D_0042EFF0;
+            } else {
+                folders[2] = NULL;
+                folders[0] = D_0042F020;
+                folders[1] = D_0042F040;
+            }
+            int i;
+            for (i = 0; i < 3; i++) {
+                if (folders[i]) {
+                    sprintf(buffer, D_00429EB8, folders[i], name);
+                    found = func_00187F00(buffer);
+                    int fd = fioOpen(found, 1);
+                    if (fd < 0) {
+                        func_0014F660(found);
+                    } else {
+                        fioClose(fd);
+                        break;
+                    }
+                }
+            }
+            func_0014F660(buffer);
+            if (i == 3) {
+                return NULL;
+            }
+        }
+    }
+    if (found == NULL) {
+        found = func_00187F00(path);
+        func_0014F660(path);
+    }
+    if (strlen(found) > 0xFB) {
+        func_0014F660(found);
+        return NULL;
+    }
+    return found;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188C40);
 
