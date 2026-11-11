@@ -25,9 +25,9 @@ Open targets, in order
    argument's stack slot; no inline exists for it yet: ask for a ruling before adding one).
 3. func_0013CEF0 (igDriverDatabase lookup): calls `func_0013AE30` (igIntList's find, out of line) on an
    igStringRefList with an igStringRef: needs a ruling on how the original typed that call.
-4. func_0015E830 (the class register routine, 976 bytes): a 15-byte copy of D_0042ADA0 into a 0x104
-   stack buffer (ld/lwc1/lh/lb, no memset) then `strcat(buf, name)`, buffer unused afterwards; five
-   stack arguments; `list = parentRegister();` through igRef's copy assignment.
+4. func_0015E830 (class register routine): 214 diff after two tries, log only. `strcpy(buffer,
+   "igMetaObject: ")` into `char buffer[256]` fixes the head; then `_validity` is re-read for `|= 8`
+   (ours reuses the test's load); blocks `build/alch355/e830b.txt`.
 5. igMediaFile vfunc70 (vsscanf-like, `_ctype_`, va_list arithmetic): untried.
 Spent (4 tries each, rows): func_0013B4D0 (3 diff), func_0014B870 (2 diff): mwdump only.
 Skip: the brief's Skip list, func_0013BD80, igAliasMemoryPool vfunc80, func_001575E0.
