@@ -690,6 +690,27 @@ Every probe function other than the two `b1`s compiled to the same code as `-pcr
 
 Score (full `-j1` build from main `d9ed5a44`, gates once): byte-identical, no exact function lost; 6 functions closer (`func_00377180` 82.29% -> 95.83%, `func_003B8D80` 90.68% -> 95.45%, 97.73% after its re-fit, `func_003B8E30` 91.29% -> 96.57%, `func_00332570` 91.43% -> 97.62%, `func_003C1E90` 90.25% -> 94.48%, `func_003C35D0` 87.16% -> 92.73%), 4 worse, all in `game_3BC880` and all register allocation after a hoist elsewhere in the function (`func_003C2050`, `func_003C24C0`, `func_003C28A0`, `func_003C4080`, 1 to 2.5 points each); none became exact. `func_00377180` and `func_003B8D80` (after declaring `found` before `req`) now differ only by the `nop` after the loop branch (difference 4). Gates 4/4, 0 WARN/HIT.
 
+## Open differences after cpatch9 (refit1, 2026-11-12)
+
+Main `38c22907`, the lane's baseline objdiff report. 716 guarded game functions are under 100%. Each was matched to its `hard-functions.md` row and `gate_known.txt` reason, and the difference numbers the text cites were counted (`build/refit1/closedsel.py`; "only" = the one number the row cites). Rows also cite differences by description without a number, so these are lower bounds.
+
+| Difference | Cited (bytes) | Only (bytes) |
+|---|---|---|
+| 4, `nop`s at loop ends | 153 (51,256) | 31 (10,300) |
+| 3, loop induction | 158 (50,204) | 43 (11,484) |
+| 1, narrow compares | 72 (24,340) | 26 (8,548) |
+| 9, compare register (closed) | 45 (12,084) | 17 (3,432) |
+| 28 | 32 (10,176) | 20 (5,576) |
+| 20, byte zero-extended to 64 bits | 29 (8,012) | 26 (7,220) |
+| 21, `nop` after `mtc1` | 23 (6,940) | 20 (5,572) |
+| 7 (closed) | 22 (6,052) | 10 (2,636) |
+| 33, `nop` after a call block | 10 (1,948) | 8 (1,568) |
+| 16, unrolling | 9 (4,216) | 8 (3,752) |
+| 2 (closed) | 6 (2,116) | 6 (2,116) |
+| 32, load hoist (closed by cpatch9) | 2 (376) | 1 (200) |
+
+64 rows (17,260 bytes) cite only closed differences (1, 2, 7, 9, 31, 32) and no open pattern; 39 of them score 90% or more (`build/refit1/closed.tsv`). refit1 rescored 12 of them. In 5 the cited difference no longer shows: `func_00379760` is now exact (548 bytes), `func_002CD190` (the compare matches with `u16 count`, no cast), `func_00331140` and `func_00367350` (colouring only) and `func_002CE980` (one `andi` re-mask of a `u8` argument, a remnant of difference 1). The other 7 (`func_002CDC00`, `func_002CE3F0`, `func_002CCC60`, `func_002D2170`, `func_002D1CF0`, `func_002D03E0`, `func_002F9B30`) differ by 37 to 83 words of structure (frame size, block order), so their rows understate what is left. Differences 3 and 4 (with 33) still block the most bytes, each about 50 KB cited.
+
 ## Vendor evidence and the archive.org installers (deep1, cwinv1, 2026-11-10)
 
 - **Metrowerks' release notes** (CodeWarrior PS2 R3.01, Compiler section, "in Release 3.0"): "Upgrade to 2.4.5 FrontEnd for EE and IOP compiler"; "Replaced qmove 128 bit instruction with double word (64 bit) equivalent"; "Save and restore return address with sd/ld instead of 128 bit sq/lq sequence". The game has `qmove`-style moves (`paddub`) and `sd $ra` together, so its compiler is a development build from before both changes shipped together in R3.0. R3.03's notes: "#pragma fastmath is ON by default" (difference 7) and "WB1-36042 Short loop of 6 step or less problem (Case 2)" (difference 4). Source: archive.org `cw_consoles`, `PS2/CW_PS2_Release_Notes_R3.01.txt` and `R3.03.txt` (read, not stored).
