@@ -18543,7 +18543,14 @@ extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, 
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167610);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167980);
+/* Returns the name of registry section index (func_00165E70's inverse). */
+extern "C" const char* func_00167980(igRegistry* registry, int section) {
+    if (section < 10) {
+        return D_0042AFC0[section];
+    }
+    const char* text = ((igStringObj**)registry->_additionalSectionNames->_data)[section - 10]->_buffer;
+    return text == NULL ? D_003F0408 : text;
+}
 
 #ifdef NON_MATCHING
 extern "C" char D_0042B0E0[];
