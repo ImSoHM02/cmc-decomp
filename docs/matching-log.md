@@ -6417,3 +6417,8 @@ Lane on the null-default delay slot (from `3ca24513`).
 - igVisualContext `vfunc41C` (1440 bytes): guarded, 271 diff. An inline `igCustomStateCollection::setName(key.getString())` made the first 0x114 bytes exact; the free-slot `find((T*)NULL)` stores the null before reading the list where the target reads the list first. Row.
 - igVertexArray2Helper `vfuncE4`: a loop-body `float c` after x, y in the chain arms: 31, same.
 - `func_001C3E40`: size locals before the call: 6, same (scheduling of the three argument loads).
+
+## alch372
+- func_00215A90 (904 bytes): exact on the first build, bare. `factory->_data->setDataPumps(info)` through a new inline setter on igShaderData (alch5 setter names) replaces the direct `_dataPumps = info` store; the setter keeps the object as the base register where the direct igRef store kept the field's address across the release call (alch370's lever).
+- func_0020E680 (976 bytes) guarded at 120 diff after three builds (row): the palette's index loop keeps the igRef address `attr + 24` hoisted where the target re-reads the field. `igBlendListRecord::_fwdPtr` retyped `igAttr**` (it holds the address of the attr's slot in `_compiledList`); the unit now includes igMatrixObjectList.h.
+- func_0020AD20 (1004 bytes) guarded at 26 diff after two builds (row): only the `_matrixOptimization` push and pop blocks are coloured wrong. C89 `int k; igAttrStack* stack; int m;` at the top of the pass loop (a separate counter for the reverse pop loop) fixed both pass loops; `int i;` before `count` fixed the stage loop.

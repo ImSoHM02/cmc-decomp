@@ -17,7 +17,7 @@ class igBlendListRecord : public igObject {
 public:
     IG_DECLARE_META(igBlendListRecord)
     igRef<igBlendMatrixPaletteAttr> _attr; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
-    igAttr* _fwdPtr; /* 0x0C igObjectRefMetaField */
+    igAttr** _fwdPtr; /* 0x0C igObjectRefMetaField (hand: alch372, holds the address of the attr's slot in igCompiledGraph::_compiledList, func_0020E680) */
 };
 
 #endif

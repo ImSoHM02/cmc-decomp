@@ -112,6 +112,7 @@
 #include "alchemy/igLongStack.h"
 #include "alchemy/igMatrix44fList.h"
 #include "alchemy/igMatrixObject.h"
+#include "alchemy/igMatrixObjectList.h"
 #include "alchemy/igMatrixObjectPool.h"
 #include "alchemy/igMatrixOptStateAttr.h"
 #include "alchemy/igMatrixStack.h"
@@ -10741,7 +10742,92 @@ extern "C" int func_0020ACC0(igTraversal* t, igObject* o) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_002218E0(igMultiTextureShader* shader);
+extern "C" igAttr* func_00226590(igShader* shader, int pass, int index);
+/* hand: alch372. igMultiTextureShader traversal: unless optimised, sets the shader's texture
+   stage count from capability 0x16 (down to 2 when a pass past the second has a texture function
+   mode of 1, 4 or 2) and calls func_002218E0; then, with more than one platform pass, pushes the
+   traversal's matrix optimisation attr, and for each platform pass pushes its attributes,
+   traverses the children and pops them in reverse order, all inside one sorter pass; then pops the
+   matrix optimisation attr. */
+extern "C" int func_0020AD20(igCommonTraversal* traversal, igMultiTextureShader* shader) {
+    igAttrStackManager* manager = traversal->_attrStack;
+    if (!shader->_isOptimized) {
+        shader->_numTextureStages = traversal->_capabilityManager->vfunc54(0x16);
+        int i;
+        int count = shader->_attrLists->_count;
+        if (count > 2 && shader->_numTextureStages > 2) {
+            for (i = 2; i < count; i++) {
+                int mode = ((igTextureFunctionAttr*)func_00226590(shader, i, 1))->_mode;
+                if (mode == 1 || mode == 4 || mode == 2) {
+                    shader->_numTextureStages = 2;
+                    break;
+                }
+            }
+        }
+        func_002218E0(shader);
+    }
+    int passes = shader->_platformAttrLists->_count;
+    if (passes > 1) {
+        igAttr* attr = traversal->_matrixOptimization;
+        igAttrStackManager* stacks = traversal->_attrStack;
+        int index = attr->_cachedUnitID + stacks->_attrStackIndexTable[attr->_cachedAttrIndex];
+        igAttrStack* stack = ((igAttrStack**)stacks->_attrStacks->_data)[index];
+        stack->push(attr);
+        func_00201EF0(stacks, stack, index);
+    }
+    func_0022AB20(traversal->_sorter, 0, 0);
+    for (int j = 0; j < passes; j++) {
+        igAttrList* list = ((igAttrList**)shader->_platformAttrLists->_data)[j];
+        igAttr** attrs = (igAttr**)list->_data;
+        int k;
+        igAttrStack* stack;
+        int m;
+        for (k = 0; k < list->_count; k++) {
+            igAttr* attr = attrs[k];
+            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+            stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+            stack->push(attr);
+            func_00201EF0(manager, stack, index);
+        }
+        func_0022ED40(traversal, shader);
+        for (m = list->_count - 1; m >= 0; m--) {
+            igAttr* attr = attrs[m];
+            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+            stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+            int last = stack->_count - 1;
+            igAttr* top = ((igAttr**)stack->_data)[last];
+            if (stack->_popProc) {
+                ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+            }
+            stack->_count--;
+            func_00201EF0(manager, stack, index);
+        }
+    }
+    func_0022AC30(traversal->_sorter);
+    if (passes > 1) {
+        igAttr* attr;
+        int index;
+        igAttrStack* stack;
+        igAttrStackManager* stacks;
+        attr = traversal->_matrixOptimization;
+        stacks = traversal->_attrStack;
+        index = attr->_cachedUnitID + stacks->_attrStackIndexTable[attr->_cachedAttrIndex];
+        stack = ((igAttrStack**)stacks->_attrStacks->_data)[index];
+        int last = stack->_count - 1;
+        igAttr* top = ((igAttr**)stack->_data)[last];
+        if (stack->_popProc) {
+            ((void (*)(igAttr*, void*))stack->_popProc)(top, stacks->_popProcData);
+        }
+        stack->_count--;
+        func_00201EF0(stacks, stack, index);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AD20);
+#endif
 
 extern "C" int func_0020B110(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
@@ -11252,7 +11338,62 @@ extern "C" void func_0020E4A0(igCompiledGraph* graph, igCompileTraversal* traver
     }
 }
 
+#ifdef NON_MATCHING
+/* hand: alch372. Builds the graph's blend records: each vertex-blend matrix list attr of the
+   compiled list is replaced by a new blend matrix palette attr whose indices are its matrices'
+   places in the traversal's matrix object list (0 when absent), each palette attr already in the
+   list gets a record of its own, and each matrix-optimisation state attr is replaced by the
+   graph's own. A record holds the palette and the address of its slot in the compiled list. */
+extern "C" int func_0020E680(igCompiledGraph* graph, igCompileTraversal* traversal) {
+    int count = graph->_compiledList->_count;
+    for (int i = 0; i < count; i++) {
+        igAttr* attr = ((igAttr**)graph->_compiledList->_data)[i];
+        if (func_00160B00(attr, igVertexBlendMatrixListAttr::_Meta)) {
+            igBlendMatrixPaletteAttr* palette;
+            igBlendListRecord* record;
+            record = igBlendListRecord::instantiateFromPool(NULL);
+            func_00161B00(graph->_bRecList, record);
+            igObjectRef::release(record);
+            palette = igBlendMatrixPaletteAttr::instantiateFromPool(NULL);
+            record->_attr = palette;
+            igObjectRef::release(palette);
+            record->_fwdPtr = &((igAttr**)graph->_compiledList->_data)[i];
+            graph->_compiledList->set(i, palette);
+            int n = ((igVertexBlendMatrixListAttr*)attr)->_matrixList->_count;
+            if (palette->_capacity < n) {
+                if (palette->_matrixCache) {
+                    func_00160D80(palette, palette->_matrixCache);
+                }
+                if (palette->_matrixIndices) {
+                    func_00160D80(palette, palette->_matrixIndices);
+                }
+                palette->_matrixIndices = (unsigned int*)func_00160BA0(palette, n * 4);
+                palette->_capacity = n;
+            }
+            palette->_currentMatrixCount = n;
+            for (int j = 0; j < n; j++) {
+                int index = traversal->_moList->find(((igVertexBlendMatrixListAttr*)attr)->_matrixList->get(j));
+                if (index == -1) {
+                    index = 0;
+                }
+                palette->_matrixIndices[j] = index;
+            }
+        } else if (func_00160B00(attr, igBlendMatrixPaletteAttr::_Meta)) {
+            igBlendListRecord* record = igBlendListRecord::instantiateFromPool(NULL);
+            func_00161B00(graph->_bRecList, record);
+            igObjectRef::release(record);
+            record->_attr = (igBlendMatrixPaletteAttr*)attr;
+            record->_fwdPtr = &((igAttr**)graph->_compiledList->_data)[i];
+            graph->_compiledList->set(i, attr);
+        } else if (attr->getMeta() == igMatrixOptStateAttr::_Meta) {
+            graph->_compiledList->set(i, graph->_matOptStateAttr);
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E680);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EA50);
 
@@ -11904,7 +12045,6 @@ igRef<igStringObj> igIniShaderFactory::vfunc58(const char* name) {
     return value;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField* source, char* data);
 extern "C" const char D_00437958[]; /* hand: alch368, the source field's name looked up on the value's meta */
 /* hand: alch368. Sets object's field from value (a reference field directly, after a type check,
@@ -11937,15 +12077,12 @@ extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igM
         pump->setDestination(object, field->_fieldName._string);
         if (!factory->_data->_dataPumps) {
             igRef<igDataPumpInfo> info(igDataPumpInfo::instantiateFromPool(func_00160E30(factory)), igTakeOver);
-            factory->_data->_dataPumps = info;
+            factory->_data->setDataPumps(info);
         }
         factory->_data->_dataPumps->addDataPump(pump);
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215A90);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215E20);
 

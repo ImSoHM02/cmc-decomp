@@ -25,6 +25,7 @@ public:
     igRef<igAttrListList> _attrPushLists; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igAttrListList> _attrPopLists; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igDataPumpInfo> _dataPumps; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */
+    void setDataPumps(igDataPumpInfo* pumps) { _dataPumps = pumps; } /* hand: alch372, field setter (alch5 names) */
     igRef<igNodeListList> _childLists; /* 0x14 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 
