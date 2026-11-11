@@ -8859,7 +8859,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201120);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002014D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002017F0);
+/* Drops the light of each light-state stack's default attribute, then empties the light lists. */
+extern "C" void func_002017F0(igAttrStackManager* manager) {
+    int count = manager->_lightAttrAddrs->_count;
+    for (int i = 0; i < count; i++) {
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)
+            [i + manager->_attrStackIndexTable[igLightStateAttr::_Meta->_id]];
+        ((igLightStateAttr*)(igAttr*)stack->_default)->_light = NULL;
+    }
+    manager->_lightAttrAddrs->_count = 0;
+    manager->_lightAttrStackAddrs->_count = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002018D0);
 
@@ -9199,7 +9209,15 @@ extern "C" void func_00207860(igCommonTraversal* traversal, const igMatrix44f* v
     func_001DB2E0(&traversal->_viewMatInv, viewMat);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002078B0);
+extern "C" void func_00200A30(igAttrStackManager* stack, igMetaObject* meta, igAttrDefaultManager* defaults,
+                              igCapabilityManager* capabilities);
+/* Sets the traversal's default and capability managers and hands them to the attribute stack. */
+extern "C" void func_002078B0(igCommonTraversal* traversal, igAttrDefaultManager* defaults,
+                              igCapabilityManager* capabilities) {
+    traversal->_capabilityManager = capabilities;
+    traversal->_defaultManager = defaults;
+    func_00200A30(traversal->_attrStack, igAttr::_Meta, traversal->_defaultManager, traversal->_capabilityManager);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__17igCommonTraversalFv);
 

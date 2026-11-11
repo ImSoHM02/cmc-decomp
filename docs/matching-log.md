@@ -5572,3 +5572,17 @@ exact, all bare in place (`apply.py`):
 
 - `func_00240870` exact in place (alchemy_23DC20). Levers: `int h; int w;` declared in that order and `h = w = 16` (the game copies w into h); a `static inline` pop helper that clears word 8, since the game stores 0 and then `data` to the same word (needs a ruling, see the report); node bitfields `signed char _kind : 2; signed char _fmt : 4; short _mode : 4;` give the game's lb/lb/lh accesses. `Ps2VramBlock`/`Ps2Tex0` moved from alchemy_25BE10.c to ps2layer.h, word 0x2C typed `Ps2ListNode*`.
 - `func_0025F2C0` guarded (NON_MATCHING, row; it returns the block, a caller reads v0). `func_002611A0` row only (equiv_check WARN on the hoisted 0x10000010 store). `func_0024D270` tried three ways, row only.
+
+## alch290
+- Exact in place (bare): `func_0015B0B0` (the release twin of `func_0015B000`), `func_0015DBF0`,
+  `func_0015DF00` (lever: `int next = func_0015DFD0(child); next += base;` gives `addu v0, v0, s1`;
+  `base + f()`, `f() + base` and a `size` local do not), `func_0015E1E0`, `func_0015F6C0`,
+  `func_0015F8E0` (templates: `func_0015F790`/`func_0015F840`), `func_001671A0` (count re-read
+  into the same local before the clearing loop), `func_002078B0`, `func_002017F0`.
+- Retyped (extern "C", no mangling): `func_0015E1E0`/`func_0015E2B0` take `(igMetaObject* meta,
+  igMetaField* field)` (the 1DDC30 caller passes the field in a1), `func_0015DF00` takes and returns
+  `igMetaObject*`, `func_0015E2E0` takes `igMetaObject*`. With `void*` parameters and a cast local,
+  the two arguments' s registers came out swapped.
+- Row: `func_0015FAE0` (write-proxy meta register). Skipped for a signature: `func_0016C7D0` calls
+  `igStringTable::vfunc58` with `(char* string, int offset)` (placeholder `Fv`).
+- Gates: build OK, 4/4, 0 WARN/HIT, 9 better, 0 worse; 8490 -> 8499.

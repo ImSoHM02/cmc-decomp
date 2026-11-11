@@ -224,8 +224,8 @@ extern "C" igMemoryPool* func_00159600(int index);
 extern "C" void* func_0014F3C0(int count, size_t size, igMemoryPool* pool);
 extern "C" igMemoryFileEntryList* D_00470A88;
 extern "C" void func_00145170(void* block);
-extern "C" void func_0015E1E0(void* object);
-extern "C" void func_0015E2E0(void* object);
+extern "C" void func_0015E1E0(igMetaObject* meta, igMetaField* field);
+extern "C" void func_0015E2E0(igMetaObject* meta);
 /* hand: alch23 end */
 /* hand: alch20. Module functions of this unit named by address; signatures read from the code. */
 #include <string.h>
@@ -485,7 +485,7 @@ extern "C" char D_00429B58[];
 extern "C" char D_00429B68[];
 extern "C" const char* D_00429AB0[];
 extern "C" int func_0015DFD0(void* meta);
-extern "C" void* func_0015DF00(void* meta, int index);
+extern "C" igMetaObject* func_0015DF00(igMetaObject* meta, int index);
 extern "C" void func_0015DCC0(void* field);
 extern "C" void func_00160430(igObject* object, igObject* source);
 extern "C" void func_001604D0(igObject* object, igObject* source);
@@ -14170,7 +14170,21 @@ extern "C" void func_0015B000(igMemoryRefMetaField* field, igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B0B0);
+/* Releases every object in a counted object-reference block (the twin of func_0015B000). */
+extern "C" void func_0015B0B0(igMemoryRefMetaField* field, igObject* object) {
+    if (field->_refCounted && field->_memType && func_00160B00(field->_memType, igObjectRefMetaField::_Meta)) {
+        igObject** data = *(igObject***)((char*)object + field->_offset);
+        if (data) {
+            int count = func_0014F670(data) / sizeof(igObject*);
+            int i;
+            for (i = 0; i < count; i++) {
+                if (data[i]) {
+                    igObjectRef::release(data[i]);
+                }
+            }
+        }
+    }
+}
 
 void igMemoryRefMetaField::vfunc68(igObject* object) {
     func_0015B0B0(this, object);
@@ -14840,7 +14854,17 @@ extern "C" void func_0015DB70(igMetaObject* meta, igMetaFieldFactory* factories,
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DBF0);
+/* Names the fields from first on and sets their index slots and offsets, then finishes each. */
+extern "C" void func_0015DBF0(igMetaObject* meta, const char** names, igMetaField*** slots, int* offsets,
+                              int first) {
+    int count = func_0015E070(meta);
+    int i;
+    for (i = 0; first < count; first++, i++) {
+        igMetaField* field = (igMetaField*)meta->_metaFields->_data[first];
+        func_0015C3A0(field, names[i], slots[i], offsets[i], meta);
+        func_0015C6B0(field);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DCC0);
 
@@ -14870,7 +14894,27 @@ extern "C" igMetaObject* func_0015DEE0(igMetaObject* meta, int index) {
     return (igMetaObject*)meta->_children->_data[index];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DF00);
+/* The class at a preorder index in this class's subtree (0 is the class itself). */
+extern "C" igMetaObject* func_0015DF00(igMetaObject* meta, int index) {
+    if (index == 0) {
+        return meta;
+    }
+    if (meta->_children == NULL) {
+        return NULL;
+    }
+    int count = meta->_children->_count;
+    int base = 1;
+    for (int i = 0; i < count; i++) {
+        igMetaObject* child = (igMetaObject*)meta->_children->_data[i];
+        int next = func_0015DFD0(child);
+        next += base;
+        if (index < next) {
+            return func_0015DF00(child, index - base);
+        }
+        base = next;
+    }
+    return NULL;
+}
 
 extern "C" int func_0015DFD0(void* object) {
     igMetaObject* meta = (igMetaObject*)object;
@@ -14927,17 +14971,31 @@ void igMetaObject::vfunc2C() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E1E0);
-
-extern "C" void func_0015E2B0(void* object) {
-    func_0015E1E0(object);
-    func_0015E2E0(object);
+/* Adds a run-time field to a class and to every class below it. */
+extern "C" void func_0015E1E0(igMetaObject* meta, igMetaField* field) {
+    meta->_validity &= ~4;
+    field->_isRunTime = true;
+    field->_parentMetaObject = meta;
+    func_0015C6B0(field);
+    int index = func_0014CFB0(meta->_metaFields, field);
+    int count = func_0015DFD0(meta);
+    for (int i = 1; i < count; i++) {
+        igMetaObject* child = func_0015DF00(meta, i);
+        child->_validity &= ~4;
+        func_0014CDB0(child->_metaFields, index, field);
+    }
+    field->_refCount++;
 }
 
-extern "C" void func_0015E2E0(void* object) {
-    int count = func_0015DFD0(object);
+extern "C" void func_0015E2B0(igMetaObject* meta, igMetaField* field) {
+    func_0015E1E0(meta, field);
+    func_0015E2E0(meta);
+}
+
+extern "C" void func_0015E2E0(igMetaObject* meta) {
+    int count = func_0015DFD0(meta);
     for (int i = 0; i < count; i++) {
-        func_0015DCC0(func_0015DF00(object, i));
+        func_0015DCC0(func_0015DF00(meta, i));
     }
 }
 
@@ -15157,7 +15215,21 @@ extern "C" igObject* func_0015F540(igMemoryPool* pool) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F5D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F6C0);
+/* Calls slot 0x7C of each field the object's class adds to igObject's, when the class is
+   registered or the ark core allows it. */
+extern "C" void func_0015F6C0(igObject* object) {
+    igMetaObject* meta = object->getMeta();
+    if ((meta && meta->isRegistered()) || !D_00470908->_unknown14 || D_00470908->_poolsReady) {
+        __internalObjectList* fields = meta->_metaFields;
+        int count;
+        int i;
+        i = igObject::_Meta->_metaFields->_count;
+        count = fields->_count;
+        for (; i < count; i++) {
+            ((igMetaField*)fields->_data[i])->vfunc7C(object);
+        }
+    }
+}
 
 /* Calls slot 0x74 of each field the object's class adds to igObject's, then slot 0x08 with 1. */
 extern "C" void func_0015F790(igObject* object) {
@@ -15187,7 +15259,22 @@ extern "C" void func_0015F840(igObject* object) {
 
 extern "C" void func_0015F840(igObject* object); /* hand: alch39 */
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F8E0);
+/* Runs func_0015C5E0 on each field the object's class adds to igObject's, except reference
+   fields that construct their object, then resets it. */
+extern "C" void func_0015F8E0(igObject* object) {
+    __internalObjectList* fields = object->getMeta()->_metaFields;
+    int count;
+    int i;
+    i = igObject::_Meta->_metaFields->_count;
+    count = fields->_count;
+    for (; i < count; i++) {
+        igMetaField* field = (igMetaField*)fields->_data[i];
+        if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+            func_0015C5E0(field, object);
+        }
+    }
+    object->vfunc30(true);
+}
 
 /* Calls slot 0x0C, then clears each field the object's class adds to igObject's (slot 0x78). */
 extern "C" void func_0015F9B0(igObject* object) {
@@ -16371,7 +16458,25 @@ extern "C" int func_00167150(igRegistry* registry, const char* section, const ch
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001671A0);
+/* Clears the registry: releases and drops the additional section names, then clears the
+   value table. */
+extern "C" void func_001671A0(igRegistry* registry) {
+    igStringObjList* names = registry->_additionalSectionNames;
+    int count = names->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        igStringObj* name = ((igStringObj**)names->_data)[i];
+        if (name) {
+            igObjectRef::release(name);
+        }
+    }
+    count = names->_count;
+    for (i = 0; i < count; i++) {
+        ((igStringObj**)names->_data)[i] = NULL;
+    }
+    names->_count = 0;
+    func_00161A50(registry->_valueTable);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167270);
 
