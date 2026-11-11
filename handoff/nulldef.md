@@ -16,7 +16,8 @@ Done by nulldef5 (bare and exact, rows in `hard-functions-done.md`): func_0021B4
 func_00200050 (alchemy_1DDC30), func_0013E5B0 (alchemy_1169E0; four parameters now).
 
 Open targets, in order (`python build/nulldef5/bare.py` lists them; skip func_001475F0)
-1. func_00165CD0, func_0013E110, func_002196D0, vfunc64 igIniShaderFactory, func_00188020,
+1. func_00165CD0 (untried draft `build/nulldef5/n1.txt`: returns 1, so its later prototype at
+   the func_00165CD0 call (`void ... int overwrite`) must become `bool ... bool` first), func_0013E110, func_002196D0, vfunc64 igIniShaderFactory, func_00188020,
    func_00188930, func_00167610, func_00189B90, func_00135790, func_00214EE0, func_00215EA0,
    func_00219A80. No drafts yet: write each from the asm and the m2c draft
    (`build/tools-shared/m2c/alchemy/<split unit>/FUNC.c`).
