@@ -42,7 +42,7 @@ public:
     virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 (igTransformSequence) */ /* hand: rename20 */
     virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 (igTransformSequence) */ /* hand: rename20 */
     virtual void vfunc88(int index); /* 0x88: removes key frame index from the lists (alch147) */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc8C(int index); /* 0x8C removes key index from the lists at 0x38, 0x08 and 0x3C */ /* hand: rename32 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
     virtual int vfunc94(); /* 0x94 */ /* hand: alch9 */
     virtual void vfunc98(int index, const igVec3f& value); /* 0x98 */ /* hand: alch14 */

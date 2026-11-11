@@ -21,7 +21,7 @@ public:
     virtual igResult vfunc58(const char* fileName); /* 0x58 open: sets _fileName and the file; a0 is the igResult return slot, a1 this */ /* hand: alch359 */
     virtual igResult vfunc5C(); /* 0x5C close: the file's 0x58, then this class's 0x54; a0 is the igResult return slot, a1 this */ /* hand: rename4 */
     virtual igResult vfunc60(int offset, int size, void** buffer); /* 0x60 reads size bytes at offset into a new buffer */ /* hand: rename30 */
-    virtual igResult vfunc64(void* buffer, int size, int count); /* 0x64 */ /* hand: alch20, alch33 */
+    virtual igResult vfunc64(); /* 0x64 read symbols; igElfFile's vfunc68 passes only this (alch359) */ /* hand: alch20, alch33, rename32 */
     virtual igResult vfunc68(); /* 0x68 */ /* hand: alch20 */
     virtual igResult vfunc6C(const char* name, char* buffer, int bufferSize); /* 0x6C */ /* hand: alch68 args from igElfFile's override */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */

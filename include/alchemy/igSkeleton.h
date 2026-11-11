@@ -17,7 +17,7 @@ class igSkeletonBoneInfoList;
 class igSkeleton : public igAnimationHierarchy {
 public:
     IG_DECLARE_META(igSkeleton)
-    virtual void vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00227920); arguments from igActor::vfunc8C (rename31) */
+    virtual void vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers); /* 0x54 hand: twins1, the class's vtable fills this slot (func_00227920); arguments from igActor::vfunc8C (rename31) */ /* hand: rename32, the local pose matrices (alch362) */
     virtual int vfunc58(); /* 0x58 */ /* hand: alch9 */
     virtual int vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_00237750) */
     virtual const char* vfunc60(int index); /* 0x60 hand: twins1, the class's vtable fills this slot (func_00237760) */ /* bone name (alch121) */

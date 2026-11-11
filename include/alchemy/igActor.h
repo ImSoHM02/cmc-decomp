@@ -21,7 +21,7 @@ public:
     IG_DECLARE_META(igActor)
     virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand: toolsfix6 */
     virtual int vfunc8C(igCommonTraversal* traversal); /* 0x8C hand: alch44, the traversal apply at 0x2091E0 forwards to it */
-    inline void updateHierarchy(igCommonTraversal* traversal, int result); /* hand: alch360, the hierarchy update inlined in vfunc8C (defined in alchemy_1DDC30.c) */
+    inline void updateHierarchy(igCommonTraversal* traversal, igMatrix44f* localPose); /* hand: rename32 */ /* hand: alch360, the hierarchy update inlined in vfunc8C (defined in alchemy_1DDC30.c) */
     igRef<igAnimationSystem> _animationSystem; /* 0x20 igObjectRefMetaField (hand: twins1, counted reference) */
     igMatrix44f* _boneMatrixCacheArray; /* 0x24 igMemoryRefMetaField of igMatrix44fMetaField */
     igMatrix44f* _blendMatrixCacheArray; /* 0x28 igMemoryRefMetaField of igMatrix44fMetaField */

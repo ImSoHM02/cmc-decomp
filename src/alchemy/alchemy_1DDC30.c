@@ -9262,7 +9262,7 @@ extern "C" void func_00201120(igAttrStackManager* manager, igLightStateAttr* att
                 int pos;
                 igNonRefCountedAttrList* lights = manager->_lightAttrAddrs;
                 igObject* key = light;
-                pos = func_00116490((igObjectList*)lights, key);
+                pos = func_00116490(lights, key);
                 func_0013A800(lights, pos, 1, &key);
                 func_0013A800(manager->_lightAttrStackAddrs, pos, 1, &count);
                 index = count + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
@@ -10075,7 +10075,7 @@ extern "C" void func_002078B0(igCommonTraversal* traversal, igAttrDefaultManager
     func_00200A30(traversal->_attrStack, igAttr::_Meta, traversal->_defaultManager, traversal->_capabilityManager);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__17igCommonTraversalFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__17igCommonTraversalFP15igVisualContext);
 
 extern "C" igModelViewMatrixAttr* func_00207CB0(igCommonTraversal* traversal, const igMatrix44f& m) {
     igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
@@ -10345,7 +10345,7 @@ extern "C" void func_00209470(int unused, igCommonTraversal* traversal);
 
 /* hand: alch360. The hierarchy update of igActor::vfunc8C (an inline member, ruling alch357), skipped when the actor cache is off and the
    animation system reports the hierarchy up to date. */
-inline void igActor::updateHierarchy(igCommonTraversal* traversal, int result) {
+inline void igActor::updateHierarchy(igCommonTraversal* traversal, igMatrix44f* localPose) {
     if (!_actorCacheUsed) {
         if (_animationSystem->vfunc5C()) {
             return;
@@ -10356,7 +10356,7 @@ inline void igActor::updateHierarchy(igCommonTraversal* traversal, int result) {
     igAnimationModifierList* modifiers = _modifierList;
     igMatrix44f* bones = _actorCacheUsed ? _boneMatrixCacheArray : _animationSystem->vfunc64();
     igMatrix44f* blends = _actorCacheUsed ? _blendMatrixCacheArray : _animationSystem->vfunc6C();
-    hierarchy->vfunc54(traversal, this, result, bones, blends, modifiers);
+    hierarchy->vfunc54(traversal, this, localPose, bones, blends, modifiers);
 }
 
 int igActor::vfunc8C(igCommonTraversal* traversal) {
@@ -13722,7 +13722,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
 #ifdef NON_MATCHING
 extern "C" void func_001D9B10(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
-void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) {
+void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) {
     int i;
     igMatrix44f* inv;
     int j;
@@ -13737,10 +13737,10 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, 
             bone = _boneInfoList->get(i);
             if (bone->_parentIdx == 0) {
                 world = &boneCache[i];
-                func_001D9F90(world, &((igMatrix44f*)arg)[i]);
+                func_001D9F90(world, &localPose[i]);
             } else {
                 world = &boneCache[i];
-                func_001D9B10(world, &((igMatrix44f*)arg)[i], &boneCache[bone->_parentIdx]);
+                func_001D9B10(world, &localPose[i], &boneCache[bone->_parentIdx]);
             }
             if (bone->_bmIdx != -1) {
                 func_001D9B10(&blendCache[bone->_bmIdx], inv, world);
@@ -13750,7 +13750,7 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, 
     } else {
         for (i = 1; i < count; i++) {
             bone = _boneInfoList->get(i);
-            igMatrix44f m(((igMatrix44f*)arg)[i]);
+            igMatrix44f m(localPose[i]);
             for (j = 0; j < modifierCount; j++) {
                 modifier = modifiers->get(j);
                 if (i == modifier->_boneIndex) {
@@ -13786,7 +13786,7 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, int arg, 
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__10igSkeletonFP17igCommonTraversalP7igActoriP11igMatrix44fP11igMatrix44fP23igAnimationModifierList);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__10igSkeletonFP17igCommonTraversalP7igActorP11igMatrix44fP11igMatrix44fP11igMatrix44fP23igAnimationModifierList);
 #endif
 
 int igSkeleton::vfunc58() {
@@ -14308,7 +14308,48 @@ void igTransformSequence1_5::vfuncF0(long offset) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5FiP11igMatrix44f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__22igTransformSequence1_5Fv);
+extern "C" void func_0013A500(igDataList* list, int index, int count, void* items, int size);
+/* hand: rename32. Removes key index: its time, and for each driven channel its value and the two
+   interpolation values (2 * index and 2 * index + 1) when that list is there. */
+void igTransformSequence1_5::vfunc8C(int index) {
+    long time = _timeListLong->get(index);
+    func_0013A500(_timeListLong, index, 1, &time, sizeof(long));
+    if (_drivenChannels & 1) {
+        igVec3f value = _xlateList->get(index);
+        func_0013A500(_xlateList, index, 1, &value, sizeof(igVec3f));
+        if (_interpolationDataTranslation) {
+            igVec3f in = _interpolationDataTranslation->get(index * 2);
+            igVec3f out = _interpolationDataTranslation->get(index * 2 + 1);
+            func_0013A500(_interpolationDataTranslation, index * 2, 1, &out, sizeof(igVec3f));
+            func_0013A500(_interpolationDataTranslation, index * 2, 1, &in, sizeof(igVec3f));
+        }
+    }
+    if (_drivenChannels & 8) {
+        igVec3f value = _scaleList->get(index);
+        func_0013A500(_scaleList, index, 1, &value, sizeof(igVec3f));
+        if (_interpolationDataScale) {
+            igVec3f in = _interpolationDataScale->get(index * 2);
+            igVec3f out = _interpolationDataScale->get(index * 2 + 1);
+            func_0013A500(_interpolationDataScale, index * 2, 1, &out, sizeof(igVec3f));
+            func_0013A500(_interpolationDataScale, index * 2, 1, &in, sizeof(igVec3f));
+        }
+    }
+    if ((_drivenChannels & 2) || (_drivenChannels & 4)) {
+        igQuaternionf& q = _quatList->get(index);
+        igQuaternionf value;
+        value.x = q.x;
+        value.y = q.y;
+        value.z = q.z;
+        value.w = q.w;
+        func_0013A500(_quatList, index, 1, &value, sizeof(igQuaternionf));
+        if (_interpolationDataRotation) {
+            igVec3f in = _interpolationDataRotation->get(index * 2);
+            igVec3f out = _interpolationDataRotation->get(index * 2 + 1);
+            func_0013A500(_interpolationDataRotation, index * 2, 1, &out, sizeof(igVec3f));
+            func_0013A500(_interpolationDataRotation, index * 2, 1, &in, sizeof(igVec3f));
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5FiP11igMatrix44f);
 

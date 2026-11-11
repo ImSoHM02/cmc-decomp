@@ -45,7 +45,7 @@ public:
     virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual long vfunc60(); /* 0x60 override; signature from igTraversal */
     virtual void vfunc64(long time); /* 0x64 override; signature from igTraversal */ /* hand: toolsfix6 */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual void vfunc68(igVisualContext* context); /* 0x68 sets the visual context (0x3C) and builds the default and capability managers for it */ /* hand: rename32 */
     virtual void vfunc6C(igSorter* sorter); /* 0x6C */ /* hand: alch121, sets _sorter */
     virtual void vfunc70(); /* 0x70 */ /* hand: alch9 */
     virtual void vfunc58(igNode* node); /* 0x58 */ /* hand: alch22 */ /* node: alch144 */
