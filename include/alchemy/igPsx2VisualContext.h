@@ -121,7 +121,7 @@ public:
     virtual void vfuncF4(igPrimLengthArray* array); /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
     virtual void vfuncF8(const igVec4f* color); /* 0xF8 */ /* hand: alch111 sets the current colour */
     virtual void vfuncFC(unsigned int color); /* 0xFC signature from 1027D0's calls */ /* hand: vtab8 (func_001B5CF0) */
-    virtual void vfunc100(); /* 0x100 placeholder, signature unknown */
+    virtual void vfunc100(igVec4f* colour); /* 0x100 the current colour (0x3BC) as four floats scaled from bytes */ /* hand: rename15 */
     virtual unsigned int vfunc104(); /* 0x104 */ /* hand: alch5 */
     virtual void vfunc108(const unsigned int* mask); /* 0x108 */ /* hand: alch19 */
     virtual igVisualMask vfunc10C(); /* 0x10C */ /* hand: alch86 */
@@ -229,7 +229,7 @@ public:
     virtual void vfunc2B4(int mask); /* 0x2B4 */ /* hand: alch19 */
     virtual void vfunc2B8(); /* 0x2B8 placeholder, signature unknown */
     virtual void vfunc2BC(unsigned int rgba); /* 0x2BC */ /* hand: igref1 */
-    virtual void vfunc2C0(int arg); /* 0x2C0 */ /* hand: alch19 */
+    virtual void vfunc2C0(igVec4f* colour); /* 0x2C0 the clear colour unpacked by func_001DCC60 */ /* hand: alch19, rename15 */
     virtual unsigned int vfunc2C4(); /* 0x2C4 */ /* hand: alch5 */
     virtual void vfunc2C8(float depth); /* 0x2C8 signature from 1027D0's calls */ /* hand: vtab8 (func_001B3320) */
     virtual float vfunc2CC(); /* 0x2CC */ /* hand: alch5 */
@@ -280,7 +280,7 @@ public:
     virtual IG_GFX_CULL_FACE_MODE vfunc394(); /* 0x394 */ /* hand: alch5 */
     virtual void vfunc398(bool enabled); /* 0x398 signature from 1027D0's calls */ /* hand: vtab8 (func_001BD6B0) */
     virtual bool vfunc39C(); /* 0x39C */ /* hand: alch5 */
-    virtual void vfunc3A0(); /* 0x3A0 placeholder, signature unknown */
+    virtual void vfunc3A0(int func); /* 0x3A0 stores 0x500, then derives 0x384 from 0x37C */ /* hand: rename15 */
     virtual int vfunc3A4(); /* 0x3A4 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc3A8(bool on); /* 0x3A8 */ /* hand: alch19 */
     virtual bool vfunc3AC(); /* 0x3AC */ /* hand: alch5 */
@@ -300,7 +300,7 @@ public:
     virtual float vfunc3E4(); /* 0x3E4 */ /* hand: alch5 */
     virtual igResult vfunc3E8(const struct igPsx2VideoMode* mode); /* 0x3E8 */ /* hand: alch114 sets the video mode */
     virtual void vfunc3EC(struct igPsx2VideoMode* out); /* 0x3EC */ /* hand: alch19 */
-    virtual void vfunc3F0(); /* 0x3F0 placeholder, signature unknown */
+    virtual bool vfunc3F0(int state, bool enable); /* 0x3F0 enables a state when 0x3F8 accepts it, returning 0x3F8's answer */ /* hand: rename15 */
     virtual bool vfunc3F4(int format); /* 0x3F4 */ /* hand: alch114 */
     virtual bool vfunc3F8(int format); /* 0x3F8 */ /* hand: alch114 true for the formats the table accepts */
     virtual void vfunc3FC(); /* 0x3FC placeholder, signature unknown */

@@ -20,8 +20,8 @@ public:
     virtual bool vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height); /* 0x58 hand: twins1, alch88: signature from func_001A0890 (func_001B7F70) */
     virtual void vfunc5C(); /* 0x5C hand: twins1, the class's vtable fills this slot (func_001B7C40) */
     virtual void vfunc60(); /* 0x60 hand: twins1, the class's vtable fills this slot (func_001B7C50) */
-    virtual void vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_001B7C60) */
-    virtual void vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_001B7D60) */
+    virtual void vfunc64(unsigned char* data, int count, const int* format); /* 0x64 hand: twins1, rename15; 5-5-5-1 texel channel swap in place */
+    virtual void vfunc68(unsigned char* data, int count, const int* format); /* 0x68 hand: twins1, rename15; 4-4-4-4 texel nibble swap in place */
     virtual void vfunc6C(unsigned char* data, int count); /* 0x6C hand: twins1, alch73: swaps red and blue of 16-bit 565 pixels in place */
     virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001B7EB0) */
     virtual void vfunc74(); /* 0x74 hand: twins1, the class's vtable fills this slot (func_001B7EC0) */

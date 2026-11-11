@@ -4981,7 +4981,7 @@ const char* getFileName(const char* path) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__13igTextureAttrFiP12igMemoryPool);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc90__13igTextureAttrFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc90__13igTextureAttrFPCc);
 
 void igTextureAttr::vfunc60(igVisualContext* context) {
 }

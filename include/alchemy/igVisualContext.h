@@ -90,7 +90,7 @@ public:
     virtual void vfuncF4(igPrimLengthArray* array) = 0; /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
     virtual void vfuncF8(const igVec4f* color) = 0; /* 0xF8 pure (0 in the vtable) */ /* hand: igref1; alch111 signature from igPsx2VisualContext */
     virtual void vfuncFC(unsigned int color) = 0; /* 0xFC placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc100() = 0; /* 0x100 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc100(igVec4f* colour) = 0; /* 0x100 pure (0 in the vtable) */ /* hand: igref1, rename15 */
     virtual unsigned int vfunc104() = 0; /* 0x104 */ /* hand: alch5 */
     virtual void vfunc108(const unsigned int* mask) = 0; /* 0x108 */ /* hand: alch19 */
     virtual igVisualMask vfunc10C() = 0; /* 0x10C, pure (0 in the vtable) */ /* hand: igref1, alch86 */
@@ -202,7 +202,7 @@ public:
     virtual void vfunc2B4(int mask) = 0; /* 0x2B4 */ /* hand: alch19 */
     virtual void vfunc2B8() = 0; /* 0x2B8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc2BC(unsigned int rgba) = 0; /* 0x2BC */ /* hand: igref1 */
-    virtual void vfunc2C0(int arg) = 0; /* 0x2C0 */ /* hand: alch19 */
+    virtual void vfunc2C0(igVec4f* colour) = 0; /* 0x2C0 */ /* hand: alch19, rename15 */
     virtual unsigned int vfunc2C4() = 0; /* 0x2C4 */ /* hand: alch5 */
     virtual void vfunc2C8(float depth) = 0; /* 0x2C8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual float vfunc2CC() = 0; /* 0x2CC */ /* hand: alch5 */
@@ -258,7 +258,7 @@ public:
     virtual IG_GFX_CULL_FACE_MODE vfunc394() = 0; /* 0x394 */ /* hand: alch5 */
     virtual void vfunc398(bool enabled) = 0; /* 0x398 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual bool vfunc39C() = 0; /* 0x39C */ /* hand: alch5 */
-    virtual void vfunc3A0() = 0; /* 0x3A0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc3A0(int func) = 0; /* 0x3A0 pure (0 in the vtable) */ /* hand: igref1, rename15 */
     virtual int vfunc3A4() = 0; /* 0x3A4 */ /* hand: alch8 */
     virtual void vfunc3A8(bool on) = 0; /* 0x3A8 */ /* hand: alch19 */
     virtual bool vfunc3AC() = 0; /* 0x3AC */ /* hand: alch5 */
@@ -278,7 +278,7 @@ public:
     virtual float vfunc3E4() = 0; /* 0x3E4 */ /* hand: alch5 */
     virtual igResult vfunc3E8(const struct igPsx2VideoMode* mode) = 0; /* 0x3E8 pure (0 in the vtable) */ /* hand: igref1; alch114 signature from igPsx2VisualContext */
     virtual void vfunc3EC(struct igPsx2VideoMode* out) = 0; /* 0x3EC */ /* hand: alch19 */
-    virtual void vfunc3F0() = 0; /* 0x3F0 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual bool vfunc3F0(int state, bool enable) = 0; /* 0x3F0 pure (0 in the vtable) */ /* hand: igref1, rename15 */
     virtual bool vfunc3F4(int format) = 0; /* 0x3F4 pure (0 in the vtable) */ /* hand: igref1; alch114 */
     virtual bool vfunc3F8(int format) = 0; /* 0x3F8 pure (0 in the vtable) */ /* hand: igref1; alch114 */
     virtual void vfunc3FC() = 0; /* 0x3FC placeholder, pure (0 in the vtable) */ /* hand: igref1 */

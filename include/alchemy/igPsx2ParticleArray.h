@@ -22,7 +22,7 @@ public:
     virtual void vfunc5C(void* data, unsigned int count); /* 5C: func_001BE9D0 (vtab2) */
     virtual float* vfunc60(unsigned int index); /* 60: func_001BE790 (vtab2) */
     virtual void vfunc64(const igParticle& particle); /* 64: func_001BE890 (vtab2) */ /* hand: vecops1 */
-    virtual void vfunc68(); /* 68: func_001BE570 (vtab2) */
+    virtual int vfunc68(unsigned int num, unsigned int offset, int* status, float time); /* 68: func_001BE570 (vtab2), igParticleArray::vfunc68 when 0x50 is clear */ /* hand: rename15 */
     virtual void vfunc6C(); /* 6C: func_001BE690 (vtab2) */
     bool _hardwareSupport; /* 0x50 igBoolMetaField */
     unsigned int _currentEditIndex; /* 0x54 igUnsignedIntMetaField */
