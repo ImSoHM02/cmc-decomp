@@ -11376,6 +11376,10 @@ struct UnkTransformNode {
     igAttr* _attrC0; /* 0xC0 */
     igAttr* _attrC4; /* 0xC4 */
     UnkTransformSource* _source; /* 0xC8 */
+    unsigned char _unknownCC[0x18];
+    igAttr* _attrE4; /* 0xE4 (sorted by func_00224700) */
+    igAttr* _attrE8; /* 0xE8 (sorted by func_00224700) */
+    bool _sortExtra; /* 0xEC */
 };
 
 extern "C" void func_0022AB20(igSorter* sorter, int a, int b);
@@ -11419,7 +11423,7 @@ extern "C" igAttr* func_00224380(UnkTransformNode* node, igCommonTraversal* trav
     return node->_attrA4;
 }
 
-extern "C" void func_00224700(char* object, char* other);
+extern "C" void func_00224700(UnkTransformNode* node, igCommonTraversal* traversal);
 extern "C" void func_00224760(igGroup* group, igTraversal* traversal);
 extern igAttr* D_00473DF0;
 extern igAttr* D_00473E08;
@@ -11459,16 +11463,17 @@ extern "C" void func_00224540(UnkTransformNode* node, igObject* t) {
     func_00201E30(stack, attr);
     func_00201E30(stack, D_00473DF0);
     func_00201E30(stack, traversal->_matrixOptimization);
-    func_00224700((char*)node, (char*)traversal);
+    func_00224700(node, traversal);
     func_0022AC30(traversal->_sorter);
 }
 
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager);
 
-extern "C" void func_00224700(char* object, char* other) {
-    if (*(bool*)(object + 0xEC)) {
-        func_002280E0(*(igSorter**)(other + 0x44), *(igAttr**)(object + 0xE4), *(igAttrStackManager**)(other + 0x34));
-        func_002280E0(*(igSorter**)(other + 0x44), *(igAttr**)(object + 0xE8), *(igAttrStackManager**)(other + 0x34));
+/* When the node's flag at 0xEC is set, sorts its two attributes at 0xE4 and 0xE8. */
+extern "C" void func_00224700(UnkTransformNode* node, igCommonTraversal* traversal) {
+    if (node->_sortExtra) {
+        func_002280E0(traversal->_sorter, node->_attrE4, traversal->_attrStack);
+        func_002280E0(traversal->_sorter, node->_attrE8, traversal->_attrStack);
     }
 }
 
