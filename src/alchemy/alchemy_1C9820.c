@@ -318,7 +318,42 @@ extern "C" float* func_001CA230(UnkMorphVertex* vertex) {
     return vertex->_64;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA240);
+extern "C" void func_001CA4D0(igVec2f* out, const igVec2f* a, const igVec2f* b, const igVec2f* c,
+                              float t, float u);
+
+/* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
+   and its 0x54 pair plus 0x5C times t plus 0x64 times t * t, through sink (slot 0x88 and
+   func_001A6FA0, holding a reference to target meanwhile), or target's slots 0x6C and 0xD4. */
+extern "C" void func_001CA240(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    float t2 = t * t;
+    igVec3f value;
+    igVec2f pair;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001C9F40(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex), t);
+            func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
+                          (igVec2f*)func_001CA230(vertex), t, t2);
+            sink->vfunc88(i, &value);
+            igVec2f size = pair;
+            func_001A6FA0(sink, i, &size);
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001C9F40(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex), t);
+            func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
+                          (igVec2f*)func_001CA230(vertex), t, t2);
+            target->vfunc6C(i, &value);
+            igVec2f copy = pair;
+            target->vfuncD4(i, &copy);
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 /* FP registers only (row in hard-functions.md) */
@@ -331,7 +366,39 @@ extern "C" void func_001CA4D0(igVec2f* out, const igVec2f* a, const igVec2f* b, 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA4D0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA510);
+extern "C" void func_001CA770(igVec4f* out, const igVec4f* a, const igVec4f* b, float t);
+extern "C" float* func_001CA7D0(UnkMorphVertex* vertex);
+extern "C" float* func_001CA7E0(UnkMorphVertex* vertex);
+extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
+
+/* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
+   and its 0x24 colour plus its 0x34 colour times t packed by func_001DC8D0, through sink
+   (slots 0x88 and 0x90, holding a reference to target meanwhile), or target's 0x6C and 0x9C. */
+extern "C" void func_001CA510(unsigned int count, unsigned int first, char* base, int stride,
+                              igVertexArray* target, igPointSpriteExt* sink, float t) {
+    igVec3f value;
+    igVec4f color;
+    unsigned int i;
+    if (sink) {
+        sink->_vertexArray = target;
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001C9F40(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex), t);
+            func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
+            sink->vfunc88(i, &value);
+            sink->vfunc90(i, func_001DC8D0(&color, 1));
+        }
+        sink->_vertexArray = NULL;
+    } else {
+        for (i = first; i < first + count; i++) {
+            UnkMorphVertex* vertex = (UnkMorphVertex*)(base + i * stride);
+            func_001C9F40(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex), t);
+            func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
+            target->vfunc6C(i, &value);
+            target->vfunc9C(i, func_001DC8D0(&color, 1));
+        }
+    }
+}
 
 /* Weighted add of four floats, out = a + b * t (as func_001C9F40). */
 extern "C" void func_001CA770(igVec4f* out, const igVec4f* a, const igVec4f* b, float t) {
