@@ -513,7 +513,7 @@ extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* 
 
 /* hand: alch9. Unnamed non-virtual routines of this unit, called on the object they take. */
 extern "C" {
-void func_001FECE0(igAnimationCombiner* combiner);
+bool func_001FECE0(igAnimationCombiner* combiner);
 void func_00200290(igAttrStack* stack);
 void func_002017F0(igAttrStackManager* manager);
 void func_00222830(igNode* node, int flags);
@@ -8664,7 +8664,49 @@ extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animat
     return func_001FE720(combiner, animation, combineMode, transitionMode, status, priorities, nextPriority, binding);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FECE0);
+extern "C" void func_0022B060(igObjectPool* pool, igObject* object);
+extern "C" void func_001FEFB0(igRef<igAnimationState>* ref, igAnimationState* state);
+extern "C" void func_001FEF30(igRef<igTransformSource>* ref, igTransformSource* source);
+extern "C" void func_001FEF10(igQuaternionf* q, float x, float y, float z, float w);
+extern "C" void func_001FEF00(igVec3f* v, float x, float y, float z);
+
+/* Clears the combiner: every animation state goes back to its pool, and every bone's bone
+   infos are reset and go back to theirs. False when no animation state is playing. */
+extern "C" bool func_001FECE0(igAnimationCombiner* combiner) {
+    igAnimationStateList* states = combiner->_animationStateList;
+    int count = states->_count;
+    int boneCount = combiner->_animHierarchy->vfunc58();
+    if (count == 0) {
+        return false;
+    }
+    combiner->_cacheValid = false;
+    count = states->_count;
+    for (int i = 0; i < count; i++) {
+        func_0022B060(D_00473BD8, ((igAnimationState**)states->_data)[0]);
+        states->removeAt(0);
+    }
+    for (int bone = 0; bone < boneCount; bone++) {
+        igAnimationCombinerBoneInfoList* list =
+            ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
+        int infoCount = list->_count;
+        igAnimationCombinerBoneInfo* info;
+        int j;
+        for (j = 0; j < infoCount; j++) {
+            info = ((igAnimationCombinerBoneInfo**)list->_data)[0];
+            func_001FEFB0(&info->_animationState, NULL);
+            func_001FEF30(&info->_transformSource, NULL);
+            func_001FEF10((igQuaternionf*)&info->_constantQuaternion, 0.0f, 0.0f, 0.0f, 0.0f);
+            func_001FEF00(&info->_constantTranslation, 0.0f, 0.0f, 0.0f);
+            info->_priority = 0;
+            info->_useAnimationTranslation = false;
+            info->_lastKeyframe = 1;
+            info->_reflect = -1;
+            func_0022B060(D_00473BC0, info);
+            list->removeAt(0);
+        }
+    }
+    return true;
+}
 
 extern "C" void func_001FEF00(igVec3f* v, float x, float y, float z) {
     v->x = x;
