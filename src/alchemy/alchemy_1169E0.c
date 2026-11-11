@@ -22173,7 +22173,61 @@ void igElfFile::vfunc54() {
     _symbols = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__9igElfFileFPCc);
+extern "C" char D_0042DAE0[];
+extern "C" char D_0042DB00[];
+extern "C" char D_0042DB20[];
+extern "C" char D_0046E798;
+extern "C" unsigned char* func_0017FB50(igElfFile* file, int index);
+
+/* Opens the file and reads the ELF header (byte-swapped when the file's byte order is not the
+   platform's), the section headers and the section-name string table. */
+igResult igElfFile::vfunc58(const char* fileName) {
+    if (igProgramFile::vfunc58(fileName) == D_0042B278) {
+        return D_0042B278;
+    }
+    if (_file->vfunc64(&_header, sizeof(igElfHeader), 1) != 1) {
+        func_00164010(D_0042DAE0, _fileName._string);
+        func_00164260();
+        vfunc5C();
+        return D_0042B278;
+    }
+    if (_header.e_ident[5] != (D_0046E798 == 0x12 ? 2 : 1)) {
+        func_0017F650(&_header);
+    }
+    if (_header.e_ident[0] != 0x7F || _header.e_ident[1] != 'E' || _header.e_ident[2] != 'L' ||
+        _header.e_ident[3] != 'F') {
+        func_00164010(D_0042DB00, _fileName._string);
+        func_00164260();
+        vfunc5C();
+        return D_0042B278;
+    }
+    if (_header.e_shoff == 0) {
+        func_00164010(D_0042DB20, _fileName._string);
+        func_00164260();
+        vfunc5C();
+        return D_0042B278;
+    }
+    if (vfunc60(_header.e_shoff, _header.e_shnum * _header.e_shentsize, (void**)&_sectionHeaders) ==
+        D_0042B278) {
+        return D_0042B278;
+    }
+    if (_header.e_ident[5] != (D_0046E798 == 0x12 ? 2 : 1)) {
+        func_0017F6D0((igElfSectionHeader*)_sectionHeaders, _header.e_shnum);
+    }
+    _sectionHeaderCount = _header.e_shnum;
+    int nameIndex = _header.e_shstrndx;
+    if (nameIndex) {
+        igElfSectionHeader* section = (igElfSectionHeader*)func_0017FB50(this, nameIndex);
+        if (section && section->sh_type == 3) {
+            _sectionHeaderStringTableSize = section->sh_size;
+            if (vfunc60(section->sh_offset, section->sh_size, (void**)&_sectionHeaderStringTable) ==
+                D_0042B278) {
+                return D_0042B278;
+            }
+        }
+    }
+    return D_0042B270;
+}
 
 igResult igElfFile::vfunc5C() {
     if (_sectionHeaders) {
@@ -22221,7 +22275,54 @@ extern "C" unsigned char* func_0017FC20(igElfFile* file, int index) {
     return symbol;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__9igElfFileFPvii);
+extern "C" char D_0042DB40[];
+extern "C" char D_0042DB60[];
+extern "C" int func_0017FB90(igElfFile* file, unsigned int type, int n);
+
+/* Reads the symbol table and its string table (the string-table section next to it, after or
+   before, whose size differs from the section-name table's), byte-swapped when needed. */
+igResult igElfFile::vfunc64(void* buffer, int size, int count) {
+    int index = func_0017FB90(this, 2, 0);
+    if (index == -1) {
+        func_00164010(D_0042DB40, _fileName._string);
+        func_00164260();
+        vfunc5C();
+        return D_0042B278;
+    }
+    igElfSectionHeader* symbols = (igElfSectionHeader*)func_0017FB50(this, index);
+    igElfSectionHeader* before = (igElfSectionHeader*)func_0017FB50(this, index - 1);
+    igElfSectionHeader* after = (igElfSectionHeader*)func_0017FB50(this, index + 1);
+    igElfSectionHeader* next = (igElfSectionHeader*)func_0017FB50(this, index + 2);
+    if (after && after->sh_type == 3 && after->sh_size != _sectionHeaderStringTableSize) {
+        _symbolStringTableSize = after->sh_size;
+        if (vfunc60(after->sh_offset, after->sh_size, (void**)&_symbolStringTable) == D_0042B278) {
+            return D_0042B278;
+        }
+    } else if (before && before->sh_type == 3 && before->sh_size != _sectionHeaderStringTableSize) {
+        _symbolStringTableSize = before->sh_size;
+        if (vfunc60(before->sh_offset, before->sh_size, (void**)&_symbolStringTable) == D_0042B278) {
+            return D_0042B278;
+        }
+    } else if (next && next->sh_type == 3 && next->sh_size != _sectionHeaderStringTableSize) {
+        _symbolStringTableSize = next->sh_size;
+        if (vfunc60(next->sh_offset, next->sh_size, (void**)&_symbolStringTable) == D_0042B278) {
+            return D_0042B278;
+        }
+    } else {
+        func_00164010(D_0042DB60, _fileName._string);
+        func_00164260();
+        vfunc5C();
+        return D_0042B278;
+    }
+    _symbolCount = symbols->sh_size / sizeof(igElfSymbol);
+    if (vfunc60(symbols->sh_offset, symbols->sh_size, (void**)&_symbols) == D_0042B278) {
+        return D_0042B278;
+    }
+    if (_header.e_ident[5] != (D_0046E798 == 0x12 ? 2 : 1)) {
+        func_0017F750((igElfSymbol*)_symbols, _symbolCount);
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igElfFileFv);
 
