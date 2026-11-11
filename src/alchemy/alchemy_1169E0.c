@@ -12116,7 +12116,25 @@ igResult igIGBFile::vfunc70() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__9igIGBFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__9igIGBFileFv);
+int igIGBFile::vfunc80() {
+    _chunkSize = _forceChunkSize;
+    if (_chunkSize < 0) {
+        _chunkSize = _file->_optimalWriteChunkSize;
+    }
+    if (_memoryRefBufferSize < _chunkSize) {
+        _chunkSize = _memoryRefBufferSize;
+    }
+    _chunk = (char*)_temporaryMemoryPool->alloc(_chunkSize, _file->_pageSize);
+    _memoryBufferPlace = 0;
+    _memoryBytesCopied = 0;
+    _bytesRemainingInChunk = _chunkSize;
+    for (int i = 0; i < _count; i++) {
+        func_0013B450(this, i)->vfunc94(this);
+    }
+    _temporaryMemoryPool->vfuncF4(_chunk);
+    _chunk = NULL;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014C620);
 
@@ -12821,7 +12839,17 @@ int igMediaFile::vfunc80(int c) {
     return c;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", putc__11igMediaFileFi);
+int igMediaFile::putc(int c) {
+    if (_isBinary) {
+        return -1;
+    }
+    if (_bufPos + 1 >= _fileSize) {
+        func_0014E750(this, _bufPos + 1);
+    }
+    _fBuf[_bufPos] = c;
+    _bufPos++;
+    return (unsigned char)c;
+}
 
 /* Reads a line: up to size - 1 bytes, stopping after a newline; NULL in binary mode or at the end. */
 char* igMediaFile::gets(char* buffer, int size) {
@@ -12851,7 +12879,21 @@ char* igMediaFile::gets(char* buffer, int size) {
     return buffer;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", puts__11igMediaFileFPCc);
+int igMediaFile::puts(const char* s) {
+    if (s == NULL) {
+        return -1;
+    }
+    if (_isBinary) {
+        return -1;
+    }
+    int length = strlen(s);
+    if (_bufPos + length >= _fileSize) {
+        func_0014E750(this, _bufPos + length);
+    }
+    memcpy(_fBuf + _bufPos, s, length);
+    _bufPos += length;
+    return length;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__11igMediaFileFii);
 
@@ -16491,7 +16533,21 @@ extern "C" int func_00164A40(igQueueThreadArgs* args) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164AE0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__8igThreadFUi);
+igResult igThread::vfunc94(unsigned int stackSize) {
+    if (!vfunc78()) {
+        if (stackSize & 0xF) {
+            return D_0042B278;
+        }
+        _stackSize = stackSize;
+        if (!_userStack && _stack) {
+            func_00160D80(this, _stack);
+        }
+        _userStack = false;
+        _stack = func_00160BE0(this, _stackSize, vfuncA0());
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164CA0);
 
@@ -20437,7 +20493,17 @@ int igPsx2File::vfunc80(int c) {
     return c;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", putc__10igPsx2FileFi);
+int igPsx2File::putc(int c) {
+    if (_isBinary) {
+        return -1;
+    }
+    if (_bufPos + 1 >= _fileSize) {
+        func_001873A0(this, _bufPos + 1);
+    }
+    _fBuf[_bufPos] = c;
+    _bufPos++;
+    return (unsigned char)c;
+}
 
 /* Reads a line, as igMediaFile's. */
 char* igPsx2File::gets(char* buffer, int size) {
@@ -20467,7 +20533,21 @@ char* igPsx2File::gets(char* buffer, int size) {
     return buffer;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", puts__10igPsx2FileFPCc);
+int igPsx2File::puts(const char* s) {
+    if (s == NULL) {
+        return -1;
+    }
+    if (_isBinary) {
+        return -1;
+    }
+    int length = strlen(s);
+    if (_bufPos + length >= _fileSize) {
+        func_001873A0(this, _bufPos + length);
+    }
+    memcpy(_fBuf + _bufPos, s, length);
+    _bufPos += length;
+    return length;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__10igPsx2FileFii);
 
