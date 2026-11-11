@@ -5448,3 +5448,8 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 - Not exact: `func_00228D00` (hard-functions row: an inline igTDataList swap gets to 17 diffs, needs a ruling).
 - Scripts in `build/alch283/`: rename14's apply.py, guard.py, sh.py, cands2.py (paths set), docs283.py; blocks ok1.txt, ok2.txt, d1.txt (exact), c1.txt (func_00228D00 test).
 - GATES alch283: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 8429 -> 8434
+
+## alch284
+
+- igLocationTable::vfunc6C (0x14D8A0) and igSymbolTable::vfunc6C (0x16D490) exact: the grow test written `getCount() + n > getCapacity()` (not `getCapacity() < getCount() + n`) loads the count first and fills the delay slot with `sll a1`; igSymbolTable's index declared after the two -1 locals. Blocks `build/alch284/u1.txt`, `v1.txt`.
+- func_00228D00 (igSorter): 13 diffs best (`s5.txt`); func_00228840 holds six swaps of the same shape (second site for the swap-inline ruling); the outer `d[0]` CSE is the open puzzle (row).
