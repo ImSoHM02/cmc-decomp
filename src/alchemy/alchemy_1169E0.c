@@ -22196,7 +22196,87 @@ extern "C" char* func_00180900(int flags, igElfName* names, char* buffer) {
     return buffer;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__9igElfFileFv);
+extern "C" char D_0042DDD0[];
+extern "C" char D_0042DDF0[];
+extern "C" char D_0042DE10[];
+extern "C" char D_0042DE30[];
+extern "C" char D_0042DE50[];
+extern "C" char D_0042DE70[];
+extern "C" char D_0042DE90[];
+extern "C" char D_0042DEB0[];
+extern "C" char D_0042DED0[];
+extern "C" char D_0042DEF0[];
+extern "C" char D_0042DF10[];
+extern "C" char D_0042DF30[];
+extern "C" char D_0042DF50[];
+extern "C" char D_0042DF70[];
+extern "C" char D_0042DF90[];
+extern "C" char D_0042DFB0[];
+extern "C" char D_0042DFD0[];
+extern "C" char D_0042DFF0[];
+extern "C" char D_0042E010[];
+extern "C" char D_0042E030[];
+extern "C" char D_0042E050[];
+extern "C" char D_0042E070[];
+extern "C" char D_0042E090[];
+extern "C" igElfName D_003F04A0[];
+extern "C" igElfName D_003F04C0[];
+extern "C" igElfName D_003F04E0[];
+extern "C" igElfName D_003F0520[];
+
+/* Prints the ELF file header, one line per field: the identification bytes, the class, data
+   encoding, type and machine by name (func_001808C0 over the name tables), then the remaining
+   fields as numbers. */
+void igElfFile::vfunc70() {
+    func_00164010(D_0042DDD0);
+    func_00164260();
+    func_00164010(D_0042DDF0);
+    func_00164260();
+    func_00164010(D_0042DE10, _header.e_ident[0]);
+    func_00164260();
+    func_00164010(D_0042DE30, _header.e_ident[1]);
+    func_00164260();
+    func_00164010(D_0042DE50, _header.e_ident[2]);
+    func_00164260();
+    func_00164010(D_0042DE70, _header.e_ident[3]);
+    func_00164260();
+    func_00164010(D_0042DE90, func_001808C0(_header.e_ident[4], D_003F04A0));
+    func_00164260();
+    func_00164010(D_0042DEB0, func_001808C0(_header.e_ident[5], D_003F04C0));
+    func_00164260();
+    func_00164010(D_0042DED0, _header.e_ident[6]);
+    func_00164260();
+    func_00164010(D_0042DEF0);
+    func_00164260();
+    func_00164010(D_0042DF10, func_001808C0(_header.e_type, D_003F04E0));
+    func_00164260();
+    func_00164010(D_0042DF30, func_001808C0(_header.e_machine, D_003F0520));
+    func_00164260();
+    func_00164010(D_0042DF50, _header.e_version);
+    func_00164260();
+    func_00164010(D_0042DF70, _header.e_entry);
+    func_00164260();
+    func_00164010(D_0042DF90, _header.e_phoff);
+    func_00164260();
+    func_00164010(D_0042DFB0, _header.e_shoff);
+    func_00164260();
+    func_00164010(D_0042DFD0, _header.e_flags);
+    func_00164260();
+    func_00164010(D_0042DFF0, _header.e_ehsize);
+    func_00164260();
+    func_00164010(D_0042E010, _header.e_phentsize);
+    func_00164260();
+    func_00164010(D_0042E030, _header.e_phnum);
+    func_00164260();
+    func_00164010(D_0042E050, _header.e_shentsize);
+    func_00164260();
+    func_00164010(D_0042E070, _header.e_shnum);
+    func_00164260();
+    func_00164010(D_0042E090, _header.e_shstrndx);
+    func_00164260();
+    func_00164010(D_00429A10);
+    func_00164260();
+}
 
 void igElfFile::vfunc74() {
     func_00164010(D_0042E0B0, _sectionHeaderCount, _sectionHeaderCount);
