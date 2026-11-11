@@ -14377,7 +14377,33 @@ void igNamedPoolTable::vfunc0C() {
     memset(_records, 0, sizeof(_records));
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155C00);
+extern "C" igResult func_00159400(igNamedPoolTable* table);
+extern "C" void func_00153C90(igMemoryPool* pool);
+extern "C" const char* D_00470928; /* the main pool's kind name (NULL for the default) */
+extern "C" char D_00428F20[];
+extern "C" char D_004291B0[];
+
+/* Pushes table, makes the ark core's main pool (an igArenaMemoryPool unless the kind names
+   igMallocMemoryPool's), which also becomes the meta object pool, and enters it in table as
+   pools 0 and 3. */
+extern "C" void func_00155C00(igNamedPoolTable* table) {
+    func_00159400(table);
+    if (D_00470928) {
+        if (strcmp(D_00470928, D_00428F20) == 0) {
+            D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
+        } else if (strcmp(D_00470928, D_004291B0) == 0) {
+            D_00470908->_unknown30 = new (0, D_00470AA0) igMallocMemoryPool;
+        } else {
+            D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
+        }
+    } else {
+        D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
+    }
+    func_00153C90(D_00470908->_unknown30);
+    D_00470908->_metaObjectPool = D_00470908->_unknown30;
+    table->vfunc5C(0, D_00470908->_unknown30);
+    table->vfunc5C(3, D_00470908->_metaObjectPool);
+}
 
 extern "C" void func_00155DF0() {
 }
