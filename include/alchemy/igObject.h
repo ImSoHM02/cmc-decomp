@@ -108,7 +108,9 @@ public:
          temporary in that call's delay slot (alch2, alchfix1; 25 instantiateFromPool calls,
          init__23igPsx2ControllerManagerFP8igWindow); 2.3 emits nothing for it (func_003D5E40).
        The tag is written out at each take-over site: no counted initialisation in the original
-       has the zero byte, and no zero-byte one is counted. */
+       has the zero byte, and no zero-byte one is counted. Not every 3.0b52 take-over site
+       stores the byte: func_0016DAA0's instantiateFromPool take-over stores none (ruling
+       alch283). */ /* hand: rename18 */
     igRef(T* object) : _ptr(object) {
         if (_ptr) {
             addRef(_ptr);
