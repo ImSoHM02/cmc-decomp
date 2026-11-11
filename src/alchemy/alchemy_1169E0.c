@@ -12145,7 +12145,38 @@ extern "C" igResult func_00146E10(igIGBFile* file) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146EA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001473B0);
+/* Builds the IGB file's meta-field buffer from the registered internal objects: a header of
+   (name length + 1, major version, minor version) per object, then the names. */
+extern "C" igResult func_001473B0(igIGBFile* file) {
+    int i;
+    int j;
+    int* header;
+    int k;
+    char* names;
+    file->_metaFieldCount = D_00470AE8->_count;
+    file->_metaFieldBufferSize = file->_metaFieldCount * 12;
+    for (i = 0; i < file->_metaFieldCount; i++) {
+        file->_metaFieldBufferSize += strlen(D_00470AE8->_data[i]->getMeta()->_name._string) + 1;
+    }
+    file->_mfBuf = (char*)file->_temporaryMemoryPool->alloc(file->_metaFieldBufferSize, 16);
+    header = (int*)file->_mfBuf;
+    j = 0;
+    for (i = 0; i < file->_metaFieldCount; i++) {
+        igObject* object = D_00470AE8->_data[i];
+        header[j++] = strlen(object->getMeta()->_name._string) + 1;
+        header[j++] = object->getMeta()->_majorVersion;
+        header[j++] = object->getMeta()->_minorVersion;
+    }
+    names = file->_mfBuf + file->_metaFieldCount * 12;
+    for (k = 0; k < file->_metaFieldCount; k++) {
+        strcpy(names, D_00470AE8->_data[k]->getMeta()->_name._string);
+        names += ((int*)file->_mfBuf)[k * 3];
+    }
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(file->_mfBuf, file->_metaFieldCount * 3);
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001475F0);
 
