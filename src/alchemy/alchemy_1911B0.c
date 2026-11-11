@@ -9149,7 +9149,75 @@ igIndexArray* igPsx2VisualContext::vfuncF0() {
     return _pIndexArray;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc110__19igPsx2VisualContextFiUiUi);
+extern "C" void func_00247040(int count);
+extern "C" void func_002473E0(int count);
+extern "C" void func_00247790(int count);
+extern "C" void func_00247B40(int count);
+extern "C" void func_002490C0(int count, unsigned short* indices);
+extern "C" void func_00247F20(int count);
+extern "C" void func_00248CF0(int count, unsigned short* indices);
+extern "C" void func_002482E0(int count);
+extern "C" void func_002494B0(int count, unsigned short* indices);
+extern "C" void func_00249860(int count);
+extern "C" void func_00249C60(int count, unsigned short* indices);
+extern "C" void func_001B6630(igPsx2VisualContext* context, int count, int first, char* positions, char* normals,
+                              void (*draw)(int), void (*drawIndexed)(int, unsigned short*));
+extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count, int offset, int lengthIndex);
+extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence);
+/* Draws count primitives of type prim from offset: points, lines, line strips, triangles,
+   strips and fans through the PS2 layer's draw functions, 0x1000 (sprites) with the second
+   texture-coordinate set and component 15 in place of the normals. */
+void igPsx2VisualContext::vfunc110(int prim, unsigned int count, unsigned int offset) {
+    if (_pVertexArray) {
+        char* positions = NULL;
+        char* normals = NULL;
+        int result = func_001BF7D0(this, &positions, &normals, (short*)-1, -1);
+        func_001B59A0(this);
+        switch (prim) {
+        case 0:
+            func_001B6630(this, count, offset, positions, normals, func_00247040, NULL);
+            break;
+        case 1:
+            func_001B6630(this, count * 2, offset, positions, normals, func_002473E0, NULL);
+            break;
+        case 2:
+            func_001B6630(this, count + 1, offset, positions, normals, func_00247790, NULL);
+            break;
+        case 3:
+            func_001B6630(this, count * 3, offset, positions, normals, func_00247B40, func_002490C0);
+            break;
+        case 4:
+            func_001B6630(this, count + 2, offset, positions, normals, func_00247F20, func_00248CF0);
+            break;
+        case 5:
+            func_001B6630(this, count + 2, offset, positions, normals, func_002482E0, func_002494B0);
+            break;
+        default:
+            if (prim == 0x1000) {
+                char* p = (char*)_pVertexArray->_vdata[15];
+                char* sizes = p ? p : NULL;
+                unsigned int start = _pIndexArray ? 0 : offset;
+                p = (char*)_pVertexArray->_vdata[12];
+                char* texCoords = NULL;
+                if (p) {
+                    texCoords = p + start * 8;
+                }
+                func_00246FF0(1, texCoords);
+                func_001B6630(this, count, offset, positions, sizes, func_00249860, func_00249C60);
+            }
+            break;
+        }
+        if (result == 1) {
+            func_001B6E70(_pVertexArray, func_00246520());
+        }
+        func_001B5A50(this);
+        if (_pVertexArray->_usageFlags & 4) {
+            _pVertexArray->_lSequence = func_00246520();
+        }
+    } else {
+        func_001C7750(this, prim, count, offset, 0);
+    }
+}
 
 extern "C" void func_001B6630(igPsx2VisualContext* context, int count, int first, char* positions, char* normals,
                               void (*draw)(int), void (*drawIndexed)(int, unsigned short*));
