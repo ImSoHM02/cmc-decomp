@@ -11020,7 +11020,22 @@ extern "C" igErrorHandler* func_0013FBE0() {
 extern "C" void func_0013FC40() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FC50);
+/* Creates the tracker's lock semaphore (enable) or takes it down. */
+extern "C" void func_0013FC50(igEventTracker* tracker, int enable) {
+    if (enable) {
+        if (!tracker->_lock) {
+            igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(tracker)), igTakeOver);
+            lock->vfunc54();
+            tracker->_lock = lock;
+        }
+    } else if (tracker->_lock) {
+        igRef<igSemaphore> lock = tracker->_lock;
+        tracker->_lock = NULL;
+        if (lock) {
+            lock->vfunc58();
+        }
+    }
+}
 
 extern "C" void func_0013FDF0(igEventTracker* tracker, int capacity) {
     tracker->_capacity = capacity;
@@ -12186,7 +12201,24 @@ extern "C" void func_0014B490(igIGBFile* file) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B4C0);
+/* Drops the file's load-time tables and buffers (the meta-field list is released twice). */
+extern "C" void func_0014B4C0(igIGBFile* file) {
+    if (file->_metaFieldListInFile._ptr) {
+        igRef<igMetaFieldList>::release(file->_metaFieldListInFile._ptr);
+    }
+    file->_metaFieldListInFile = NULL;
+    file->_metaObjectListInFile = NULL;
+    file->_metaFieldPerObjectIndices = NULL;
+    file->_metaObjectBuffer = NULL;
+    file->_dirBuf = NULL;
+    file->_mfBuf = NULL;
+    file->_objBuf = NULL;
+    file->_entryPool = NULL;
+    file->_indexBuffer = NULL;
+    file->_uniqueEntryList = NULL;
+    file->_temporaryMemoryPool->vfuncF4(file->_chunk);
+    file->_chunk = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc0C__9igIGBFileFv);
 
@@ -14316,23 +14348,254 @@ extern "C" int func_00158180(const char** a, const char** b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158190);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001585E0);
+extern "C" char D_0042A9F8[];
+/* Hands each pool's event tracker (once per tracker) its file name: the core's names for pools 0 and 3,
+   else D_0042A9F8 with the pool's name, through slot 0xA8 when func_0013FE00 allows. */
+extern "C" void func_001585E0(igNamedPoolTable* table) {
+    for (int i = 0; i < 40; i++) {
+        igMemoryPool* pool = table->_records[i]._key;
+        if (pool) {
+            int j;
+            int seen;
+            igEventTracker* tracker;
+            tracker = pool->vfunc14C();
+            if (tracker) {
+                seen = 0;
+                for (j = 0; j < i; j++) {
+                    igMemoryPool* other = table->_records[j]._key;
+                    if (other && other->vfunc14C() == tracker) {
+                        seen = 1;
+                        break;
+                    }
+                }
+                if (!seen && tracker) {
+                    char name[0x100];
+                    name[0xFF] = 0;
+                    if (i == 0) {
+                        strncpy(name, D_00470908->_eventTrackerFileName, 0xFF);
+                    } else if (i == 3) {
+                        strncpy(name, D_00470908->_systemPoolEventTrackerFileName, 0xFF);
+                    } else {
+                        name[0] = 0;
+                    }
+                    if (!name[0]) {
+                        sprintf(name, D_0042A9F8, table->vfunc60(i));
+                    }
+                    if (func_0013FE00(tracker)) {
+                        tracker->vfuncA8(name);
+                    }
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158780);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001588D0);
+/* Sets the event tag of each pool's event tracker (once per tracker). */
+extern "C" void func_001588D0(igNamedPoolTable* table, const char* name) {
+    for (int i = 0; i < 40; i++) {
+        igMemoryPool* pool = table->_records[i]._key;
+        if (pool) {
+            int j;
+            int seen;
+            igEventTracker* tracker;
+            tracker = pool->vfunc14C();
+            if (tracker) {
+                seen = 0;
+                for (j = 0; j < i; j++) {
+                    igMemoryPool* other = table->_records[j]._key;
+                    if (other && other->vfunc14C() == tracker) {
+                        seen = 1;
+                        break;
+                    }
+                }
+                if (!seen && tracker) {
+                    func_0013FE10(tracker, name);
+                }
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001589D0);
+/* func_001588D0 for at most count trackers, each one's old event tag buffer stored first. */
+extern "C" void func_001589D0(igNamedPoolTable* table, const char* name, const char** previous, int count) {
+    for (int i = 0; i < 40; i++) {
+        igMemoryPool* pool = table->_records[i]._key;
+        if (pool) {
+            int j;
+            int seen;
+            igEventTracker* tracker;
+            tracker = pool->vfunc14C();
+            if (tracker) {
+                seen = 0;
+                for (j = 0; j < i; j++) {
+                    igMemoryPool* other = table->_records[j]._key;
+                    if (other && other->vfunc14C() == tracker) {
+                        seen = 1;
+                        break;
+                    }
+                }
+                if (!seen && tracker) {
+                    if (count <= 0) {
+                        break;
+                    }
+                    *previous++ = tracker->_eventTag;
+                    count--;
+                    func_0013FE10(tracker, name);
+                }
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158B10);
+/* Gives the first count unique event trackers the event tags from names, in order. */
+extern "C" void func_00158B10(igNamedPoolTable* table, const char** names, int count) {
+    for (int i = 0; i < 40; i++) {
+        igMemoryPool* pool = table->_records[i]._key;
+        if (pool) {
+            int j;
+            int seen;
+            igEventTracker* tracker;
+            tracker = pool->vfunc14C();
+            if (tracker) {
+                seen = 0;
+                for (j = 0; j < i; j++) {
+                    igMemoryPool* other = table->_records[j]._key;
+                    if (other && other->vfunc14C() == tracker) {
+                        seen = 1;
+                        break;
+                    }
+                }
+                if (!seen && tracker) {
+                    if (count <= 0) {
+                        break;
+                    }
+                    func_0013FE10(tracker, *names);
+                    names++;
+                    count--;
+                }
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158C30);
+extern "C" void func_0013FF20(igEventTracker* tracker, const char* name);
+/* Sets the event class name of each pool's event tracker (once per tracker). */
+extern "C" void func_00158C30(igNamedPoolTable* table, const char* name) {
+    for (int i = 0; i < 40; i++) {
+        igMemoryPool* pool = table->_records[i]._key;
+        if (pool) {
+            int j;
+            int seen;
+            igEventTracker* tracker;
+            tracker = pool->vfunc14C();
+            if (tracker) {
+                seen = 0;
+                for (j = 0; j < i; j++) {
+                    igMemoryPool* other = table->_records[j]._key;
+                    if (other && other->vfunc14C() == tracker) {
+                        seen = 1;
+                        break;
+                    }
+                }
+                if (!seen && tracker) {
+                    func_0013FF20(tracker, name);
+                }
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158D30);
+/* func_001588D0 for at most count trackers, each one's old event class name buffer stored first. */
+extern "C" void func_00158D30(igNamedPoolTable* table, const char* name, const char** previous, int count) {
+    for (int i = 0; i < 40; i++) {
+        igMemoryPool* pool = table->_records[i]._key;
+        if (pool) {
+            int j;
+            int seen;
+            igEventTracker* tracker;
+            tracker = pool->vfunc14C();
+            if (tracker) {
+                seen = 0;
+                for (j = 0; j < i; j++) {
+                    igMemoryPool* other = table->_records[j]._key;
+                    if (other && other->vfunc14C() == tracker) {
+                        seen = 1;
+                        break;
+                    }
+                }
+                if (!seen && tracker) {
+                    if (count <= 0) {
+                        break;
+                    }
+                    *previous++ = tracker->_eventClassName;
+                    count--;
+                    func_0013FF20(tracker, name);
+                }
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158E70);
+/* Gives the first count unique event trackers the event class names from names, in order. */
+extern "C" void func_00158E70(igNamedPoolTable* table, const char** names, int count) {
+    for (int i = 0; i < 40; i++) {
+        igMemoryPool* pool = table->_records[i]._key;
+        if (pool) {
+            int j;
+            int seen;
+            igEventTracker* tracker;
+            tracker = pool->vfunc14C();
+            if (tracker) {
+                seen = 0;
+                for (j = 0; j < i; j++) {
+                    igMemoryPool* other = table->_records[j]._key;
+                    if (other && other->vfunc14C() == tracker) {
+                        seen = 1;
+                        break;
+                    }
+                }
+                if (!seen && tracker) {
+                    if (count <= 0) {
+                        break;
+                    }
+                    func_0013FF20(tracker, *names);
+                    names++;
+                    count--;
+                }
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158F90);
+/* Records a marker (type 13 event) in each pool's event tracker, once per tracker, where the
+   tracker's filters take markers and this id. */
+extern "C" void func_00158F90(igNamedPoolTable* table, int id, int x18, int x1C) {
+    for (int i = 0; i < 40; i++) {
+        igMemoryPool* pool = table->_records[i]._key;
+        if (pool) {
+            int j;
+            int seen;
+            igEventTracker* tracker;
+            tracker = pool->vfunc14C();
+            if (tracker) {
+                seen = 0;
+                for (j = 0; j < i; j++) {
+                    igMemoryPool* other = table->_records[j]._key;
+                    if (other && other->vfunc14C() == tracker) {
+                        seen = 1;
+                        break;
+                    }
+                }
+                if (!seen && tracker && tracker->isEventTypeOn(13) && tracker->isMarkerTypeOn(id)) {
+                    igEventRecord record(id, x18, x1C, 0, NULL, 0, 0, 0, 0);
+                    tracker->vfunc60(&record, -1);
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159130);
 
@@ -18312,12 +18575,11 @@ bool igSymbolTable::vfunc74(unsigned int address, unsigned int size, int index) 
     return true;
 }
 
-#ifdef NON_MATCHING
 extern "C" int D_003F0418; /* the empty slot igSymbolTable::vfunc78 fills _hashIndex with */
 struct igSymbol {
     int name;
     unsigned int address;
-    unsigned int size;
+    int size; /* passed to vfunc74's unsigned size: the target evaluates it before the index */
     int file;
 };
 void igSymbolTable::vfunc78(int capacity) {
@@ -18346,9 +18608,6 @@ void igSymbolTable::vfunc78(int capacity) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__13igSymbolTableFi);
-#endif
 
 igResult igThread::vfuncC0(Priority priority) {
     _priority = priority;
