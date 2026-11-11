@@ -13,7 +13,7 @@ Bodies exact: igImage + igPsx2Image::vfuncA8, igPsx2VisualContext::vfunc128, igL
 
 Open targets, in order
 1. Rows (rename24): igVertexArray2Helper::vfuncB0 (80 diffs, colour-array addresses), igPsx2VisualContext::vfunc15C (137 diffs; `build/rename24/light70.py` retypes light record 0x70 to igVec3f first). One try each.
-2. Fresh func_ candidates (no rows): func_001C3C50, func_001C2CC0 (inline "handle in use" loop +
+2. Fresh func_ candidates (no rows): func_001C3C50, func_001C2CC0 (func_001B9200's twin over the list at 0x144: isUsed loop +
    slot 0x200), func_001CC450 (morph loop; 5th/6th args unknown classes), then the 1C9820 morph
    loops (func_001C9A30, C9C90, C9FA0, CA240, CA510 ...).
 3. igVisualContext::vfunc41C (398 lines): `_customStates->setObject(i, obj)` after `find(NULL)`
