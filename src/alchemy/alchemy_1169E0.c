@@ -10166,7 +10166,29 @@ void igDirEntry::vfunc5C(igObject* object) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AFD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc2C__11igDirectoryFv);
+extern "C" void func_00168E40(igResource* resource, const char* name);
+extern "C" int func_0013C590(igDirectory* directory);
+extern "C" igInfo* func_0013B940(igDirectory* directory, int index);
+
+/* Releases the external directories from the managing resource and clears every info's
+   back pointer to this directory. */
+void igDirectory::vfunc2C() {
+    int i;
+    int count;
+    if (_managingResource) {
+        for (i = 0; i < _externalDirectoryList->_count; i++) {
+            func_00168E40(_managingResource, ((igDirectory**)_externalDirectoryList->_data)[i]->_name._string);
+        }
+    }
+    count = func_0013C590(this);
+    for (i = 0; i < count; i++) {
+        igInfo* info = func_0013B940(this, i);
+        if (info->_directory == this) {
+            info->_directory = NULL;
+        }
+    }
+    igObject::vfunc2C();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B210);
 
@@ -16151,7 +16173,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165FC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166020);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166100);
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, const char* section, const char* name, int create);
+extern "C" bool func_0016AF10(igStringObj* string, int* value);
+extern "C" int func_001670B0(igRegistry* registry, const char* section, const char* name, int value);
+
+/* Reads an int value from the registry, storing (and optionally creating) the default when absent. */
+extern "C" bool func_00166100(igRegistry* registry, const char* section, const char* name, int* value,
+                             int defaultValue, int create) {
+    bool found = false;
+    igRegistryValue* entry = func_00167610(registry, section, name, 0);
+    if (entry && func_0016AF10(entry->_value, value)) {
+        found = true;
+    }
+    if (!found) {
+        *value = defaultValue;
+        if (create) {
+            func_001670B0(registry, section, name, defaultValue);
+        }
+    }
+    return found;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001661C0);
 
@@ -16690,7 +16731,25 @@ extern "C" int func_0016B5B0(const char* a, const char* b) {
     return strcasecmp(a, b);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B5C0);
+
+/* Strips leading and trailing white space from the string. */
+extern "C" void func_0016B5C0(igStringObj* string) {
+    if (string->_buffer) {
+        char* copy = func_00160DD0(string, string->_buffer);
+        int i;
+        char* p;
+        int c;
+        for (i = strlen(copy) - 1; i >= 0 && isspace(copy[i]); i--) {
+            copy[i] = 0;
+        }
+        p = copy;
+        while ((c = *p) != 0 && isspace(c)) {
+            p++;
+        }
+        func_0016ACE0(string, p);
+        func_0014F610(copy);
+    }
+}
 
 /* The table's constructor written out. */
 extern "C" UnkStringPoolTable* func_0016B680(UnkStringPoolTable* table, UnkStringPool* owner, int size) {
@@ -18367,7 +18426,37 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__17igArenaMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__17igArenaMemoryPoolFP12igMemoryPool);
 
+#ifdef NON_MATCHING
+/* The pool index of a block from its chunk header (index bits times 2), -1 for none; an
+   aligned block (0xAAAAAAAF marker) first steps back by the offset stored before it. */
+int igArenaMemoryPool::vfunc164(void* block) {
+    igArenaChunk* chunk;
+    if (block == NULL) {
+        return -1;
+    }
+    if (((unsigned int*)block)[-1] == 0xAAAAAAAF) {
+        unsigned int offset = ((unsigned int*)block)[-2];
+        if (offset < 0x100011) {
+            block = (char*)block - offset;
+        } else {
+            return -1;
+        }
+    }
+    chunk = (igArenaChunk*)((char*)block - 4);
+    if (chunk->_isLarge == 1) {
+        chunk = (igArenaChunk*)((char*)block - 12);
+    }
+    if (chunk == NULL) {
+        return -1;
+    }
+    if (!chunk->_isLarge) {
+        return chunk->_poolIndex << 1;
+    }
+    return (chunk->_poolIndex + (chunk->_poolIndexHigh << 5)) << 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__17igArenaMemoryPoolFPv);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__17igArenaMemoryPoolFi);
 
