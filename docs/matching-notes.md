@@ -196,7 +196,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 | vfunc5C__16igMemoryPoolInfoFP10igRegistryPCc | alchemy_1169E0 | `b .L0015A294` | `beqz $a3, .L0015A30C` |
 | vfunc60__23igMemoryPoolContextInfoFP10igRegistryi | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `lui $t0, %hi(D_00427ED0)` |
 | init__23igPsx2ControllerManagerFP8igWindow | alchemy_18D5C0 | `lw $s2, %lo(D_003F0408)($at)` | `lui $a1, %hi(D_0042F520)` |
-| func_00200050 | alchemy_1DDC30 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_002082C0` |
+| func_00200050 | alchemy_1DDC30 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_002082C0` (done, nulldef5) |
 | func_00214EE0 | alchemy_1DDC30 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_0016B5B0` |
 | func_00215EA0 | alchemy_1DDC30 | `lw $s4, %lo(D_003F0408)($at)` | `bnez $s4, .L00216EB0` |
 | func_002196D0 | alchemy_1DDC30 | `lw $s0, %lo(D_003F0408)($at)` | `daddu $a0, $s2, $zero` |

@@ -8840,7 +8840,37 @@ extern "C" void func_001FFF80(igAnimationState* state, long time) {
     state->_localTime = localTime;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200050);
+extern "C" void func_00208140(igTraversal* traversal, const char* name, int arg);
+extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
+extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal);
+
+/* Traverses the appearance: each segment override graph pushed under its name, the skin, the
+   attached skins and graphs, then the overrides popped; returns the skin's result. */
+extern "C" int func_00200050(igAppearance* appearance, igTraversal* traversal) {
+
+    int i;
+    int result = 0;
+    int count = appearance->_segmentOverrideNameList->_count;
+    for (i = 0; i < count; i++) {
+        int graph = ((int*)appearance->_segmentOverrideGraphList->_data)[i];
+        const char* text = ((igStringObj**)appearance->_segmentOverrideNameList->_data)[i]->_buffer;
+        func_00208140(traversal, text == NULL ? D_003F0408 : text, graph);
+    }
+    if (appearance->_skin) {
+        result = func_00227E60(appearance->_skin, traversal);
+    }
+    for (i = 0; i < appearance->_attachedSkins->_count; i++) {
+        func_00227E60(((igSkin**)appearance->_attachedSkins->_data)[i], traversal);
+    }
+    for (i = 0; i < appearance->_attachedGraphs->_count; i++) {
+        func_0022EA60(traversal, ((igNode**)appearance->_attachedGraphs->_data)[i]);
+    }
+    for (i = 0; i < count; i++) {
+        const char* text = ((igStringObj**)appearance->_segmentOverrideNameList->_data)[i]->_buffer;
+        func_002082C0(traversal, text == NULL ? D_003F0408 : text);
+    }
+    return result;
+}
 
 /* Adds a skeleton to the database's skeleton list. */
 extern "C" void func_002001D0(igAnimationDatabase* database, igSkeleton* skeleton) {
