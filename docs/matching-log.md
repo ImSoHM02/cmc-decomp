@@ -6189,3 +6189,11 @@ Lane on the null-default delay slot (from `3ca24513`).
 - Type lever found for the template family: a plain struct copy of a 16-byte aligned global into a stack local gives 3.0.3's `lq`/`sq` (the SemaParam template in `func_0025B000` gives `lq` + `ld`); a struct of `u64` bitfields (`u64 _0 : 60; u64 _7hi : 4; s64 _8;`) gives the `ld`/`sd` pair copy into the packet and the `lbu`/`sb` NREG write. No `__int128` union needed.
 - `u64` constants: 3.0.3 builds `(u64)-1` the long way (`li 0xffff; dsll; ori; dsll32; or`) and an `int -0x12` stored into a `u64` field as `0xFFFFFFEE`; `-1LL`/`0xELL` give `li`.
 - Guarded (rows): `func_0024D8E0` (78), `func_0024DB90` (49), `func_00256EB0` (107), `func_0025B000` (32). `D_0047D578` is `s64`; 246400's `Ps2Sched` gained `_28`, `Ps2DrawCtx` starts with `s64 _000[0x24]` (the GS register mirror indexed by register number).
+
+## nulldef5
+- igDriverDatabaseSection `_unk18` retyped `igStringObj*`; the cast in func_0013E300 dropped (byte-identical).
+- Exact (bare): func_0021B450 and func_00200050 (alchemy_1DDC30), func_0013E5B0 (alchemy_1169E0). All `lui` join heads.
+- func_0013E5B0 takes four parameters (registry and current section); func_0013E300's call passes them through.
+- An argument the target loads before the select's join (in the `bnez` delay slot) was read into a local
+  before the `text` line; a call result the target masks with `andi 0xff` was a `bool` local.
+- Loop counters and locals declared at the top fixed s-register order (func_0021B450, func_00200050).
