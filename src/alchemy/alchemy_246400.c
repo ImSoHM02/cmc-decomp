@@ -312,7 +312,54 @@ extern "C" void func_0024A0A0(int** cursor)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024A0A0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024A0E0);
+extern int D_003F8FA0;
+extern int D_003F8FA4;
+extern int D_003F8FA8;
+extern int D_003F8FAC;
+extern "C" void func_0024A0A0(int** cursor);
+
+extern "C" void func_0024A0E0(unsigned int count, short* index, char* data, int addr, char** cursor,
+                              unsigned int size, Ps2VifCode code, signed char usn, int qword)
+{
+    int* start = (int*)*cursor;
+    char* src = data;
+    unsigned int i;
+    unsigned int j;
+    Ps2VifCode* vif;
+    int n;
+
+    if (qword) {
+        *cursor = (char*)(start + 4);
+        start[0] = D_003F8FA0;
+        start[1] = D_003F8FA4;
+        start[2] = D_003F8FA8;
+        start[3] = D_003F8FAC;
+    }
+    code._0 = addr | 0x8000 | (usn ? 0x4000 : 0);
+    code._2 = count;
+    vif = (Ps2VifCode*)*cursor;
+    *cursor = (char*)(vif + 1);
+    *vif = code;
+    for (i = 0; i < count; i++) {
+        if (index != 0) {
+            src = data + index[i] * size;
+        }
+        for (j = 0; j < size; j++) {
+            *(*cursor)++ = *src++;
+        }
+    }
+    while (((int)*cursor & 3) != 0) {
+        *(*cursor)++ = 0;
+    }
+    if (qword) {
+        func_0024A0A0((int**)cursor);
+        n = (*cursor - (char*)start) / 16;
+        *(unsigned short*)start = n - 1;
+        if (*(unsigned short*)start == 0) {
+            *cursor -= 16;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024A260);
 
