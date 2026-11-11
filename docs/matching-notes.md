@@ -169,6 +169,41 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - **Static callees (static1).** When the target keeps `a0`..`a3` (or a copy of an argument) live across a `jal` with no saved register, the callee was a `static` function defined earlier in the same file: MWCC tracks the register use of such a callee only. Write it `static` above its callers; `tools/cc.py` (`export_static_functions`) gives its symbol the original global name. `func_0017F650`, `func_0017F6D0`, `func_0017F750` (the igElfFile byte swaps). The export idea is from the Monster Hunter 2 decomp (`tools/mwcc_cc.py`, CC0).
 - **Delay slots left `nop` where the original has the next block's first instruction (dslot2).** This is a whole-function switch, not a local one. If the post-allocation branch optimiser changes anything in the function (a branch to a block that is only `b L` retargeted to `L`, a `b` to the next block removed, or a single-successor block merged with its single-predecessor successor), the filler loses its predecessor lists and pulls from no fall-through or join block anywhere in the function. Look for the source shape that makes such a block, usually a `c ? p : NULL` ternary or `&&` value, and spell it like its neighbours (if/return). `tools/fillprobe.py SRC FUNC LOG` prints `CHANGE` lines and `pred-edges=0` when this happens. igTextureInfo 0x54 went from 231 to 37 diffs. A switch with a non-empty default: written first is one such shape: it removes a jump to the next block (pred-edges=0), and the slot then gets a copy of the target's first instruction with the original left behind. (refs1; MH2 mwcc-matching.md "Delay slots", CC0; MH2's empty slots are at -O3,p only)
 
+- **Null-default delay slot (3.0b52, nulldef1; open).** 30 unmatched functions (survey below, nulldef1's `joins.py`) have `bnez s, join` with the fall-through's `lui at, %hi(D_003F0408)` in the slot. The filler (dslot2) only tries the fall-through when step 1 *refuses* the join head (flags `0x48000106`: `jal`, loads, branches, `jr`; or the head's register live out of the branch block). A head it merely cannot copy (`lui %hi` with a two-predecessor join) gives a `nop` instead. So at fill time the original's join head was refused even where the target shows a plain `lui a3`/`lui t0`/`daddu a0` there (12 of 30). Where the target join head is a `jal`/`lw`/`b`/`bnez`/`jr` (18 of 30), ours has an argument move or `lui` scheduled ahead of it (func_00165E70: target `jal; daddu a0,s3` in the slot, ours `daddu a0,s3` first). fillprobe on func_00166EC0 (no optimiser `CHANGE`, 13 edges, blocks filled in list order B0..B9): join B4 `lui r7` fl `02000000`, `live -> 0`, `ftcheck -> 1`, moved into the slot. Shapes probed, none changes the decision: the if-form, `getString()` (alch323), a module inline taking all four arguments (`enumOf(s, v, m, f)`: identical), the format in a local declared first (the `lui a3`/`addiu` go into the branch block and fill the slot from there), the ternary at the call, an if/else with a field re-read and an inline returning a ternary (all three: `beq` to the default with an empty `b` fall-through, the 31-diff shape). Next: read `0x4C7320`'s two bit sets (which pass writes `[0x5B67A4 + class*12]` +8/+0xC) to learn what makes an argument register count as live out of the test block; that names the source shape.
+
+| function | unit | target fall-through | target join head |
+|---|---|---|---|
+| func_00135790 | alchemy_1169E0 | `b .L00135E6C` | `daddu $v1, $a0, $zero` |
+| func_0013E110 | alchemy_1169E0 | `lw $a0, %lo(D_003F0408)($at)` | `lui $a1, %hi(D_00429B00)` |
+| func_0013E300 | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `lw $a1, 0x8($s0)` |
+| func_0013E490 | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `lui $t0, %hi(D_00427ED0)` |
+| func_0013E5B0 | alchemy_1169E0 | `lw $t0, %lo(D_003F0408)($at)` | `lw $a1, 0x18($s2)` |
+| func_001475F0 | alchemy_1169E0 | `lw $a0, %lo(D_003F0408)($at)` | `jal strlen` |
+| func_0014AD20 | alchemy_1169E0 | `lw $a0, %lo(D_003F0408)($at)` | `jal strcmp` |
+| func_00165CD0 | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `daddu $a0, $s4, $zero` |
+| func_00165E70 | alchemy_1169E0 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_0016B5B0` |
+| func_00166360 | alchemy_1169E0 | `lw $s1, %lo(D_003F0408)($at)` | `lui $at, %hi(D_00470A60)` |
+| func_00166EC0 | alchemy_1169E0 | `lw $a0, %lo(D_003F0408)($at)` | `lui $a3, %hi(D_004299E8)` |
+| func_00166FA0 | alchemy_1169E0 | `lw $a0, %lo(D_003F0408)($at)` | `lui $a3, %hi(D_004299E8)` |
+| func_00167610 | alchemy_1169E0 | `lw $a0, %lo(D_003F0408)($at)` | `jal strcmp` |
+| func_00167980 | alchemy_1169E0 | `b .L001679C8` | `jr $ra` |
+| func_00167F50 | alchemy_1169E0 | `lw $s0, %lo(D_003F0408)($at)` | `lui $a1, %hi(D_0042B1D8)` |
+| func_0016AF50 | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `lb $a0, 0x0($a2)` |
+| func_0016B2D0 | alchemy_1169E0 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_0016ACE0` |
+| func_00188020 | alchemy_1169E0 | `lw $s0, %lo(D_003F0408)($at)` | `bnez $s0, .L001881CC` |
+| func_00188930 | alchemy_1169E0 | `lw $s1, %lo(D_003F0408)($at)` | `jal strlen` |
+| func_00189B90 | alchemy_1169E0 | `lw $s0, %lo(D_003F0408)($at)` | `b .L00189E7C` |
+| vfunc5C__16igMemoryPoolInfoFP10igRegistryPCc | alchemy_1169E0 | `b .L0015A294` | `beqz $a3, .L0015A30C` |
+| vfunc60__23igMemoryPoolContextInfoFP10igRegistryi | alchemy_1169E0 | `lw $a2, %lo(D_003F0408)($at)` | `lui $t0, %hi(D_00427ED0)` |
+| init__23igPsx2ControllerManagerFP8igWindow | alchemy_18D5C0 | `lw $s2, %lo(D_003F0408)($at)` | `lui $a1, %hi(D_0042F520)` |
+| func_00200050 | alchemy_1DDC30 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_002082C0` |
+| func_00214EE0 | alchemy_1DDC30 | `lw $a1, %lo(D_003F0408)($at)` | `jal func_0016B5B0` |
+| func_00215EA0 | alchemy_1DDC30 | `lw $s4, %lo(D_003F0408)($at)` | `bnez $s4, .L00216EB0` |
+| func_002196D0 | alchemy_1DDC30 | `lw $s0, %lo(D_003F0408)($at)` | `daddu $a0, $s2, $zero` |
+| func_00219A80 | alchemy_1DDC30 | `lw $s1, %lo(D_003F0408)($at)` | `bnez $s1, .L0021A080` |
+| func_0021B450 | alchemy_1DDC30 | `lw $a2, %lo(D_003F0408)($at)` | `addiu $a0, $sp, 0x7C` |
+| vfunc64__18igIniShaderFactoryFv | alchemy_1DDC30 | `lw $a2, %lo(D_003F0408)($at)` | `addiu $a0, $sp, 0x40` |
+
 ### Reading a dump
 
 `tools/mwdump_read.py` shows the colouring order, first coloured first; `--sim` reproduces it (`compiler-id.md`; wording: log). In one sweep the higher virtual register gets the lower register; **one neighbour more or less can swap two registers** (`func_0032E6F0`). `k` is 25 for 3.0b52 and, it seems, the game, 26 in 2.3: `--sim --k 25`. Numbers: arguments, named locals by declaration, inner blocks, temporaries; a plain `T *p = arg;` is propagated: no lever.

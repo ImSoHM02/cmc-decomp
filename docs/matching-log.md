@@ -6097,3 +6097,10 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - func_002018D0 (light-state enabled lookup, 111 instructions, 444 bytes) guarded: 8 lines, the `_Meta` CSE temp against the unit's list loads (row).
 - func_001FDFB0 (igAnimationCombiner hierarchy set-up, 135 instructions, 540 bytes) exact on the second build: `_animHierarchy = hierarchy` (igRef assignment), the bone and blend counts from slots 0x58/0x5C of the parameter, one `igAnimationCombinerBoneInfoList::instantiateFromPool(NULL)` per bone appended and released (`igObjectRef::release`), the inline `setCount(boneCount, sizeof(int))` on `_boneInfoListBase`, `func_0015B640` for the memory-ref fields (cast `(igMemoryRefMetaField*)igAnimationCombiner_k_...`, pool D_00470AA0), then the cache matrices' last column cleared through a walking pointer (`m->m[i][3] = ...; m++;`; an index `[i]` kept a `sll`/`addu` per pass, 6 diff), the bone and blend arrays freed with `func_00160D80` and allocated again (blend only when its count is not 0).
 - igShaderData::vfunc5C (empties the push, pop and child lists, then drops the data pumps; 136 instructions, 544 bytes) exact on the first build: igCompileTraversal::vfunc74's object-list clear three times, each in its own block with fresh locals (precedent alch312/alch328), then `_dataPumps = NULL;` through igRef's `operator=`.
+
+## nulldef1
+Lane on the null-default delay slot (from `9d0814b1`); no source change.
+- Survey and filler evidence: `docs/matching-notes.md` 3.0b52, "Null-default delay slot".
+- fillprobe on func_00166EC0 with variants a (inline with four parameters), b (format local first), c (ternary at the call), e (if/else with re-read), g (inline returning a ternary): a gives the same decision as main (`lui r7` moved), b fills the slot from the branch block, c/e/g give `beq` + empty `b`.
+- Scripts in `build/nulldef1/`: `slotfind.py`, `joins.py` (survey with join heads), `variant.py` + `probe.sh V` (fillprobe on a variant of func_00166EC0 via `--src-override`), probe logs `p*.log`.
+- Constructs for a ruling: none.
