@@ -5433,3 +5433,9 @@ Volume lane on alchemy_1169E0, 1DDC30, 1911B0, 1C9820, 18D5C0 (from `e36d6cdb`).
 ## alch282
 - Exact: `igTextureInfo::vfunc58` (one `return NULL` after an if/else of the two loops), `func_001C5980` (igRef `instantiate` for the three blend lists), `func_001A19B0` (the switch's case labels written 34, 13, 14, 15, 16: MWCC tests them in reverse order, so the target's 16-first chain needs them last-first), `func_001B3F80` (CLUT upload; slot word 0x4 retyped `igRef<igClut>`, `result` declared before `slot` for s1/s0, an `igClut*` local for the dirty store and the data read), `func_001C5AC0` (frees the blend lists). Gates: build OK, 4/4, 5 better, 0 worse.
 - Not exact: igPsx2ImageConvert 0x64/0x68 (three more spellings, same diffs), igPsx2VisualContext 0x100 (the literal belongs to another pool: hard-functions row).
+
+## alch283
+- Exact: igThreadManager::vfunc5C and igPsx2ThreadManager::vfunc5C (`_threadList->find(thread)` with no list local: the item is stored before the list is read; Psx2 declares `priority`, `id`, `index` in that order for the s0/s1 split); igMediaFile::vfunc88 and igPsx2File::vfunc88 (`int i = 0;` before the clamp `if`: the loop then has no preheader and the `li 10` stays in the body); `func_0016DAA0` (`igRef<igThread> thread(igThread::instantiateFromPool(func_001523F0()), igTakeOver)`, `_isMaster = true`, slot 0xD4, `D_00470B30->vfunc58(thread)`; no zero tag byte here). `func_0016DB50` unguarded.
+- Not exact: `func_00228D00` (hard-functions row: an inline igTDataList swap gets to 17 diffs, needs a ruling).
+- Scripts in `build/alch283/`: rename14's apply.py, guard.py, sh.py, cands2.py (paths set), docs283.py; blocks ok1.txt, ok2.txt, d1.txt (exact), c1.txt (func_00228D00 test).
+- GATES alch283: build OK, gates 4/4 passed, 0 WARN/HIT, 5 better (5 now 100%), 0 worse, 0 new; matched functions 8429 -> 8434

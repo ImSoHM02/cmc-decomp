@@ -12492,7 +12492,33 @@ int igMediaFile::vfunc80(int c) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc84__11igMediaFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__11igMediaFileFPci);
+/* Reads a line: up to size - 1 bytes, stopping after a newline; NULL in binary mode or at the end. */
+char* igMediaFile::vfunc88(char* buffer, int size) {
+    if (buffer == NULL) {
+        return NULL;
+    }
+    if (_isBinary) {
+        return NULL;
+    }
+    if (_bufPos >= _fileSize) {
+        return NULL;
+    }
+    size--;
+    int i = 0;
+    if (size + _bufPos >= _fileSize) {
+        size = _fileSize - _bufPos;
+    }
+    while (i < size) {
+        unsigned char c = _fBuf[_bufPos];
+        buffer[i++] = c;
+        _bufPos++;
+        if (c == '\n') {
+            break;
+        }
+    }
+    buffer[i] = 0;
+    return buffer;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__11igMediaFileFv);
 
@@ -17313,15 +17339,29 @@ void igThreadManager::vfunc58(igThread* thread) {
     _sema->vfunc74();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__15igThreadManagerFP8igThread);
+/* Removes a thread from the manager's list, under the semaphore. */
+void igThreadManager::vfunc5C(igThread* thread) {
+    _sema->vfunc84();
+    int index = _threadList->find(thread);
+    if (index >= 0) {
+        func_0013AA20(_threadList, index);
+    }
+    _sema->vfunc74();
+}
 
 void igThreadManager::vfunc28() {
     _sema->vfunc54();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016DAA0);
+/* Starts the thread manager: creates it, then registers the calling thread as the master one. */
+extern "C" void func_0016DAA0() {
+    D_00470B30 = igThreadManager::instantiateFromPool(func_001523F0());
+    igRef<igThread> thread(igThread::instantiateFromPool(func_001523F0()), igTakeOver);
+    thread->_isMaster = true;
+    thread->vfuncD4();
+    D_00470B30->vfunc58(thread);
+}
 
-#ifdef NON_MATCHING
 /* Shuts the thread manager down: drops the calling thread from it, then releases both. */
 extern "C" void func_0016DB50() {
     igThread* thread = D_00470B30->vfunc54();
@@ -17330,9 +17370,6 @@ extern "C" void func_0016DB50() {
     igObjectRef::release(D_00470B30);
     D_00470B30 = NULL;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016DB50);
-#endif
 
 void igUnsignedCharArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
@@ -19579,7 +19616,33 @@ int igPsx2File::vfunc80(int c) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc84__10igPsx2FileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__10igPsx2FileFPci);
+/* Reads a line, as igMediaFile's. */
+char* igPsx2File::vfunc88(char* buffer, int size) {
+    if (buffer == NULL) {
+        return NULL;
+    }
+    if (_isBinary) {
+        return NULL;
+    }
+    if (_bufPos >= _fileSize) {
+        return NULL;
+    }
+    size--;
+    int i = 0;
+    if (size + _bufPos >= _fileSize) {
+        size = _fileSize - _bufPos;
+    }
+    while (i < size) {
+        unsigned char c = _fBuf[_bufPos];
+        buffer[i++] = c;
+        _bufPos++;
+        if (c == '\n') {
+            break;
+        }
+    }
+    buffer[i] = 0;
+    return buffer;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__10igPsx2FileFv);
 
@@ -20333,7 +20396,19 @@ void igPsx2ThreadManager::vfunc58(igThread* thread) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__19igPsx2ThreadManagerFP8igThread);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__19igPsx2ThreadManagerFP8igThread);
+/* Removes a thread from the manager's list, at raised thread priority. */
+void igPsx2ThreadManager::vfunc5C(igThread* thread) {
+    int priority;
+    int id;
+    int index;
+    id = GetThreadId();
+    priority = ChangeThreadPriority(id, 1);
+    index = _threadList->find(thread);
+    if (index >= 0) {
+        func_0013AA20(_threadList, index);
+    }
+    ChangeThreadPriority(id, priority);
+}
 
 extern "C" igMemoryPool* func_0018BD60(int tag) {
     igMemoryPool* pool = func_00159600(tag);
