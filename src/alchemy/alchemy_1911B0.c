@@ -130,7 +130,7 @@ extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
 extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; Ps2VramBlock* _28; int _2C; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1 (alch124); _28/_2C go to func_0025EA10 for kind 2 (rename16) */
-struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ igPsx2BufEntry* at(int index) { return &_data[index]; } };
+struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2BufEntry* at(int index) { return &_data[index]; } };
 struct igPsx2LightEntry { int _00; bool _enabled; int _08; igVec3f _0C; float _18; igVec4f _1C; igVec4f _2C; igVec4f _3C; igVec3f _4C; float _58; float _5C; igVec3f _60; int _6C; int _70; int _74; int _78; igVec3f _7C; int _88; char _pad8C[4]; }; /* 0x90 bytes; _88 flags: 2 attenuated, 4 spot cone on, 8 changed (alch111); _7C eye-space position (alch114) */
 struct igPsx2LightList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2LightEntry* _data; /* _active: ids of deleted (free) light slots; vfunc12C pushes on it (alch122, alch281) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2LightEntry* at(int index) { return &_data[index]; } };
 struct igPsx2TexEntry { int _00; int _04; int _08; int _0C; int _10; int _14; int _18; int _1C; unsigned int _20; unsigned int _24; int _28; int _2C; igRef<igImage> _30; igRef<igImage> _34; igRef<igObject>* _38; unsigned int _3C; char _pad40[8]; Ps2VramBlock** _48; Ps2VramBlock* _4C; bool _50; bool _51; char _pad52[2]; int _54; int _58; int _5C; int _60; int _64; int _68; int _6C; int _70; int _74; int _78; int _7C; int _80; int _84; }; /* 0x88 bytes; func_001C2820 resets one, func_001C2930 frees its references (alch281) */
@@ -7382,7 +7382,38 @@ extern "C" void func_001B2120(igPsx2VisualContext* context) {
     context->_currentBuf = -1;
 }
 
+#ifdef NON_MATCHING
+/* Puts every used render buffer id back on the free list, highest first; unless keep is set, then frees the list itself. No buffer is current afterwards (alch285; 66 diffs: the target re-reads _count for the free-list range check, hard-functions row). */
+extern "C" void func_001B2270(igPsx2VisualContext* context, int keep) {
+    int id = ((igPsx2BufList*)context->_pBufList)->_count - 1;
+    for (; id >= 0; id--) {
+        igPsx2BufList* list = (igPsx2BufList*)context->_pBufList;
+        if (list->isUsed(id)) {
+            if (id < list->_count && id >= 0) {
+                if (list->_activeCount >= list->_activeCapacity) {
+                    igMemoryPool* pool = func_0014F6B0(list);
+                    list->_activeCapacity += 8;
+                    list->_active = (unsigned short*)pool->vfuncD4(list->_active, list->_activeCapacity * 2);
+                }
+                list->_active[list->_activeCount] = id;
+                list->_activeCount++;
+            }
+        }
+    }
+    if (!keep) {
+        igPsx2BufList* list = (igPsx2BufList*)context->_pBufList;
+        if (list) {
+            func_0014F610(list->_data);
+            func_0014F610(list->_active);
+            func_0014F780(list);
+        }
+        context->_pBufList = NULL;
+    }
+    context->_currentBuf = -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2270);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", createRenderDestination__19igPsx2VisualContextFP25igRenderDestinationFormat);
 
