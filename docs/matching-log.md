@@ -5594,3 +5594,19 @@ exact, all bare in place (`apply.py`):
 - Row: `func_0015FAE0` (write-proxy meta register). Skipped for a signature: `func_0016C7D0` calls
   `igStringTable::vfunc58` with `(char* string, int offset)` (placeholder `Fv`).
 - Gates: build OK, 4/4, 0 WARN/HIT, 9 better, 0 worse; 8490 -> 8499.
+
+## alch291
+
+- `igPsx2VertexArray2::vfunc54` exact: the stream made through a named take-over local then
+  `_vertexStream = created;` (a temporary gives a re-read of the temp in its release); the
+  vertex data list passed by value to `func_001A8A10`, whose parameter is now
+  `igRef<igVertexDataList>` (the caller copies and releases it; the callee is unchanged);
+  `(IG_GFX_DRAW)flags` into `_primitive`; slot 0x60's bool kept as `int result` (andi in the
+  call's delay slot), `(igPrimLengthArray*)access` (ruling rename21).
+- `igVisualContext::vfunc424` exact with the counted `igObjectList::setObject` inline (ruling
+  rename21's counted set; name for a ruling) and `index == field->_stateCollectionHandle`
+  (operand order of the `bne`).
+- Guarded, not exact: igGeometryAttr1_5 vfuncA0, vfunc8C, vfunc90; igPsx2VisualContext::vfunc2B8
+  (see their rows).
+- cands2.py skips only functions whose mangled name is in hard-functions.md; rows name the
+  demangled form, so its "fresh" list included four functions with rows.
