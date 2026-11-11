@@ -1,27 +1,32 @@
-# alch252 chain hand-off (after alch356; unit alchemy_1169E0 from 0x160000 up)
-Scripts: `build/alch356/` (apply.py, unguard_blk.py with R set; split.py SRC OUT NAME...;
-chkdiff.py CHK FUNC prints the differing lines of build/try/alchemy_1169E0.chk; mvrows.py
-DONEFILE NAME...; appendto.py DOC FILE). Set `R` with Edit when you copy apply/unguard_blk.
-One try of this unit takes ~60-90 s; about 2 minutes when a block is exact (full build too).
+# alch252 chain hand-off (after alch359; unit alchemy_1169E0 from 0x160000 up)
+Scripts: `build/alch359/` (apply.py with R set; combine.py OUT IN...; chkdiff.py CHK FUNC prints
+the differing lines of build/try/alchemy_1169E0.chk; ren58.py was the slot-rename edit; docs59.py).
+Set `R` with Edit when you copy apply/unguard_blk. One try of this unit takes ~60-90 s; about
+2-3 minutes when a block is exact (the full build runs too). Score several blocks per try.
 
-Done in alch356 (matching-log "## alch356")
-- func_00168720 exact (720 bytes): inline igIGBFile pool setters (as igResource's, sig31) and
-  a new inline `igDirectory::setName(const char*)`. With the pool setters alone the `_name`
-  store still put `&file->_name` in a register (61 diffs): every igRef/igStringRef field set in
-  such a function needs the member-setter form.
-- func_00169890 exact (632 bytes): the four cast selects through `igDynamicCast<T>`.
-- vfunc70__9igElfFileFv exact (656 bytes, first build): straight printf/newline pairs.
-- func_00163C10: 2 more tries, both worse; stays guarded (row; only an mwdump is left).
+Done in alch359 (matching-log "## alch359")
+- Slot rename: igProgramFile/igElfFile 0x58 is `igResult vfunc58(const char* fileName)`
+  (`vfunc58__13igProgramFileFPCc`, `vfunc58__9igElfFileFPCc`); slot 0x60 already had its args.
+- vfunc58__9igElfFileFPCc exact (692 bytes): a halfword passed to an `int` parameter after a
+  null test re-masks it (`andi 0xFFFF`); an `int` local assigned from the field, tested, passed.
+- vfunc64__9igElfFileFPvii exact (768 bytes, first try).
+- igResult pattern in this class: `if (vfunc60(...) == D_0042B278) return D_0042B278;` and the
+  error arms `func_00164010(fmt, _fileName._string); func_00164260(); vfunc5C(); return D_0042B278;`.
 
 Open targets, in order
-1. vfunc58__9igElfFileFv: blocked on slot signatures (0x58 returns igResult, 0x60 takes
-   five arguments; docs/proposed-names.md alch356). Write it after the rename batch.
-2. cands_range.py from 0x160000: func_00160060 (spilled locals), func_001801E0 (recursive name
-   formatter), vfunc1A0__17igArenaMemoryPoolFv, vfunc64__9igElfFileFPvii, func_00188930,
-   vfunc54__10igPsx2FileFQ26igFile8OpenMode, func_001689F0, func_00167610,
-   vfunc60__16igObjectDirEntryFP9igIGBFile. Harder: func_001865A0, vfunc168 (20 field names),
-   func_00170FC0 (arena chunk bitfields), vfuncF4__18igMallocMemoryPoolFPv (block-header bits).
+1. func_001801E0 (recursive demangler, 588 bytes): two tries (see matching-log alch359); the
+   parameters land in the wrong s-registers (target: name s3, out s5, size s4; locals count s2,
+   parts s1, length s0, pointers s6) and the target tests 'P' then 'Q' with an if chain (a
+   `switch` gave beq order). Next: a third try only after the parameter registers move.
+2. func_001689F0 (844 bytes): guarded at 23 diffs (two tries), written from func_00168720's C;
+   only the async tail's igRef release differs (target copies s0 to a0). Row in hard-functions
+   has the next step; one try left.
+3. vfunc68__9igElfFileFv: blocked on slot 0x68 `(table, int)` and 0x64 taking no arguments
+   (proposed-names alch359). Rename batch first.
+4. cands_range.py from 0x160000: func_00160060 (spilled locals, fp register), vfunc1A0 of
+   igArenaMemoryPool, vfunc54__10igPsx2FileFQ26igFile8OpenMode, func_00167610,
+   vfunc60__16igObjectDirEntryFP9igIGBFile.
 
-Skip: as alch350's list (git show 7ae8e51b:handoff/alch252.md), func_00163C10, func_00164420,
+Skip: as alch356's list (git show 7ae8e51b:handoff/alch252.md), func_00163C10, func_00164420,
 and the brief's owner-question functions (vfunc80 pools, igAliasMemoryPool vfunc180).
-Read: matching-log "## alch356"; hard-functions row func_00163C10.
+Read: matching-log "## alch359"; proposed-names alch359.
