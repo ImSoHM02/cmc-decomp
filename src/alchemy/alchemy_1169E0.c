@@ -10941,7 +10941,7 @@ public:
     igStringObj* _name;
     igDataList* _values;
     int _unk14;
-    int _unk18;
+    igStringObj* _unk18;
     igDriverDatabaseSection(int section); /* 0x13F700 */
     virtual ~igDriverDatabaseSection();
 };
@@ -10974,7 +10974,7 @@ extern "C" void func_0013E300(igDriverDatabase* database, igDriverDatabaseEntry*
         }
     } else {
         igDriverDatabaseSection* section = (igDriverDatabaseSection*)entry;
-        igStringObj* key = (igStringObj*)section->_unk18;
+        igStringObj* key = section->_unk18;
         const char* value;
         if (key && key->_length) {
             const char* text = key->_buffer;
