@@ -9326,7 +9326,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002082C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002084F0);
 
-#ifdef NON_MATCHING
 /* A view of the group class with meta D_00472980 (traversal-table index 28; its only other
    user is game func_003147C0); the class name is unknown. */
 struct UnkMaskGroup : public igGroup {
@@ -9340,7 +9339,11 @@ extern "C" int func_00208650(igTraversal* traversal, igObject* object) {
     int count;
     igBitMask* mask;
     mask = group->_childMask;
-    count = group->_childList ? group->_childList->_count : 0;
+    if (group->_childList) {
+        count = group->_childList->_count;
+    } else {
+        count = 0;
+    }
     for (i = 0; i < count; i++) {
         if (((unsigned int*)mask->_data)[(unsigned int)i >> 5] & (1 << (i & 0x1F))) {
             int result = func_0022EA60(traversal, ((igNode**)group->_childList->_data)[i]);
@@ -9354,9 +9357,6 @@ extern "C" int func_00208650(igTraversal* traversal, igObject* object) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208650);
-#endif
 
 extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) {
     if (instance->_flags & 0x20) {
