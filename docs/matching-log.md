@@ -5497,7 +5497,8 @@ Lane alch286 (chain alch252), units alchemy_1169E0 and alchemy_1DDC30, 3.0b52.
   materialises the `&&` with `sltu`/`xori`), `vfunc2C__11igDirectoryFv` (first try), `vfunc58__11igMediaFileFv` (close; first try,
   `_media = NULL` gives the release), `func_00201E30` (attr-stack pop; `int last = stack->_count - 1;` as in func_00209080, without
   it the -1 folds into the load offset; its prototype now takes `igAttr*`), `func_0020AA80` (igAttrSet traversal; `int i;`
-  declared before `count` puts count in s0; `while (--count >= 0)` for the reverse pop).
+  declared before `count` puts count in s0; `while (--count >= 0)` for the reverse pop), `func_0020A9C0` (igAttrSet
+  compile step, first try: `igSorter* sorter = traversal->_sorter;` local, `if (r == 4 || r == 1) return 0;`).
 - Guarded: `vfunc164__17igArenaMemoryPoolFPv` (row; the igMallocMemoryPool twin's block-order puzzle).
 - Not written: `vfunc54__8igFolderFv` (uses a1/a2; a0 is stored through like a returned igRef), `vfunc68__11igMediaFileFPviPFiPv_iPv`
   (calls the callback as `(arg, int)`, so its type is `int (*)(void*, int)`): both for a rename batch.

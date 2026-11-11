@@ -9315,7 +9315,29 @@ extern "C" void func_0020A800(igObject* a, igObject* b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A850);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A9C0);
+extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
+extern "C" int func_0020EF40(igAttrSet* set, igCommonTraversal* traversal);
+extern "C" void func_0013A8E0(igDataList* list, int count, const int* items);
+
+/* igAttrSet compile step: when func_0020EF40 says 0 the set's attributes go straight into the
+   sorter's display list; 4 and 1 stop; otherwise the children are traversed. */
+extern "C" int func_0020A9C0(igCommonTraversal* traversal, igAttrSet* set) {
+    igSorter* sorter = traversal->_sorter;
+    int result;
+    func_002281D0(sorter, traversal->_attrStack);
+    result = func_0020EF40(set, traversal);
+    if (result == 0) {
+        func_0013A8E0(sorter->_dlist->_contents, set->_attributes->_count, (const int*)set->_attributes->_data);
+        return 0;
+    }
+    if (result == 4 || result == 1) {
+        return 0;
+    }
+    if (func_0022ED40(traversal, set) == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 extern "C" void func_00201120(igAttrStackManager* manager, igAttr* attr, int flag);
 extern "C" void func_002014D0(igAttrStackManager* manager, igAttr* attr, int flag);
