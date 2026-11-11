@@ -17128,7 +17128,38 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165840);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165CD0);
 
+#ifdef NON_MATCHING
+extern "C" int func_0016B5B0(const char* a, const char* b);
+extern "C" const char* D_0042AFC0[];
+
+/* Returns the index of the named registry section: the ten standard sections first, then the
+   additional section names (from 10); appends a new name when create is set, else -1. */
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int create) {
+    int i;
+    int count;
+    for (i = 0; i < 10; i++) {
+        if (!func_0016B5B0(name, D_0042AFC0[i])) {
+            return i;
+        }
+    }
+    count = registry->_additionalSectionNames->_count;
+    for (i = 0; i < count; i++) {
+        const char* section = ((igStringObj**)registry->_additionalSectionNames->_data)[i]->getString();
+        if (!func_0016B5B0(name, section)) {
+            return i + 10;
+        }
+    }
+    if (create) {
+        igRef<igStringObj> string(func_0011A840(func_00160E30(registry)), igTakeOver);
+        func_0016ACE0(string, name);
+        func_00161B00(registry->_additionalSectionNames, string);
+        return count + 10;
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165E70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165FC0);
 
@@ -17201,7 +17232,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166360);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001664F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001668A0);
+extern "C" bool func_0016AF50(igStringObj* string, bool* value);
+extern "C" int func_00167150(igRegistry* registry, int section, const char* name, bool value);
+
+/* Reads a bool value from the registry, storing (and optionally creating) the default when absent. */
+extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value,
+                             bool defaultValue, int create) {
+    bool found = false;
+    igRegistryValue* entry = func_00167610(registry, section, name, 0);
+    if (entry && func_0016AF50(entry->_value, value)) {
+        found = true;
+    }
+    if (!found) {
+        *value = defaultValue;
+        if (create) {
+            func_00167150(registry, section, name, defaultValue);
+        }
+    }
+    return found;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166960);
 
@@ -17242,10 +17291,10 @@ extern "C" int func_00167100(igRegistry* registry, int section, const char* name
     return 1;
 }
 
-extern "C" void func_0016B050(igStringObj* string, int value, int flag);
+extern "C" void func_0016B050(igStringObj* string, bool value, int flag);
 
 /* Stores a bool value in the registry. */
-extern "C" int func_00167150(igRegistry* registry, int section, const char* name, int value) {
+extern "C" int func_00167150(igRegistry* registry, int section, const char* name, bool value) {
     igRegistryValue* entry = func_00167610(registry, section, name, 1);
     if (!entry) {
         return 0;
@@ -17392,7 +17441,55 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167610);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167980);
 
+#ifdef NON_MATCHING
+extern "C" char D_0042B0E0[];
+extern "C" int D_00470B20;
+extern "C" bool func_00165840(igRegistry* registry, const char* path, const char* directory);
+extern "C" void func_00165CD0(igRegistry* registry, igRegistry* source, int overwrite);
+extern "C" void func_0016B180(igStringObj* string);
+
+/* Handles a '#include "file"' or '#include <file>' registry line: reads the file (next to the
+   current one first, then from the default place) into a new registry and merges it, at most
+   12 levels deep. */
+extern "C" void func_001679D0(igRegistry* registry, igFile* file, const char* line, int lineNumber, int overwrite) {
+    char path[0x1000];
+    char open;
+    char close;
+    if (sscanf(line, D_0042B0E0, &open, path, &close) != 3) {
+        return;
+    }
+    switch (open) {
+    case '<':
+    case '"':
+        break;
+    default:
+        return;
+    }
+    if (open == '"' && close != '"') {
+        return;
+    }
+    if (open == '<' && close != '>') {
+        return;
+    }
+    if (D_00470B20 < 12) {
+        D_00470B20++;
+        igRef<igRegistry> include(igRegistry::instantiateFromPool(func_00160E30(registry)), igTakeOver);
+        bool found = false;
+        igRef<igStringObj> directory(func_0011A840(func_00160E30(registry)), igTakeOver);
+        func_0016ACE0(directory, file->_fileName._string);
+        func_0016B180(directory);
+        if (directory->_length) {
+            found = func_00165840(include, path, directory->getString());
+        }
+        if (found || func_00165840(include, path, D_00427ED0)) {
+            func_00165CD0(registry, include, overwrite);
+        }
+        D_00470B20--;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001679D0);
+#endif
 
 extern "C" int func_00167ED0(int level, const char* format, va_list args);
 
@@ -17845,7 +17942,7 @@ extern "C" char D_0042B290[];
 extern "C" char D_0042B298[];
 
 /* Sets string to a bool's word: D_0042B290/D_0042B298 when flag is set, else the true/false words. */
-extern "C" void func_0016B050(igStringObj* string, int value, int flag) {
+extern "C" void func_0016B050(igStringObj* string, bool value, int flag) {
     if (flag) {
         func_0016ACE0(string, value ? D_0042B290 : D_0042B298);
     } else {
