@@ -5779,3 +5779,16 @@ Investigation of the `$gp` float pool at 0x46E6D0 (alch282, alch292 open questio
   See the hard-functions row.
 - igMemoryDirEntry `vfunc94` (0x1510D0) looked at, not tried: 0x120 frame with many locals spilled
   to the stack (store-then-reload of `0xF0($sp)`, `0xB0($sp)` as the inner index); ~190 words.
+
+## alch305
+- `func_00204AB0` (1DDC30, 148 bytes) exact, bare: refuses through `func_00204BF0` (then
+  `func_0022ED40(traversal, node); return;`), else `func_00204CE0`, `func_00204D80`, slot 0x7C on
+  the objects at 0xB0/0xB4 with the ints at 0x30/0x34, then `func_00204750`. Parameter kept as
+  `igNode* node` (its caller `func_0020AC60` passes one) with a `char* object = (char*)node;` local.
+  The 0xB0/0xB4 objects are typed `igTextureCoordSourceAttr*` (the only attr with a one-int virtual
+  at 0x7C after `setMode` at 0x78; `func_00204750` pushes both on the attr stack). Needs a ruling.
+  New prototypes for `func_00204BF0`, `func_00204CE0`, `func_00204D80`, `func_00204750` in the block.
+- `func_00208650` guarded draft from 12 to 5 diffs (mwdump: s-registers coloured in descending
+  virtual-register order). Callback signature `(igTraversal*, igObject* object)`, C89 `int i;`
+  first, `UnkMaskGroup* group = (UnkMaskGroup*)object;`, then `int count; igBitMask* mask;` with
+  mask assigned first. Only mask/count left swapped; see the row.
