@@ -6131,3 +6131,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - fillprobe variants of func_00166EC0: i (`if (!t) s = D; else s = t;`) gives `beq` to the default with the empty copy block first (31-diff shape); j (`if (t == NULL) s = D; else s = t;`) and k (`t == NULL ? D : t` at the call) give an empty target block (head `-`), so step 2 moves the fall-through `lui at`; the `b` over the empty block is gone in the object. k applied: func_00166EC0, func_00166FA0 exact (53 instructions each), func_00166360 (98) with `*value = text == NULL ? D_003F0408 : text;`, full build OK.
 - Other 3.0 builds on the old form (`build/nulldef2/vercmp.py`): 3.0b50 same as 3.0b52; 3.0.1b44, b51, b74 lay it out with `beqz`.
 - Constructs for a ruling: `text == NULL ? D_003F0408 : text` with the text in a local (a plain ternary, the default arm first).
+
+## nulldef3
+
+- Lever (`const char* text = obj->_buffer;` then `text == NULL ? D_003F0408 : text`) made exact: func_00167F50 (97 words), func_00165E70 (84, `jal` join head), igMemoryPoolInfo vfunc5C (190, `beqz` head), igMemoryPoolContextInfo vfunc60 (243, two sites; `text` assigned again for the second), func_0013D250 (105, bare before; target slot `nop`).
+- Same lever in two guarded drafts: func_0014AD20 107 -> 12 diffs (left: the list store), igPsx2ControllerManager init 12 -> 8 (left: igRef tag-byte stack slot, multitap registers).
+- Not reached: the 21 bare survey functions (no drafts).
