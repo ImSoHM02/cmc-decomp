@@ -14,7 +14,7 @@ Exact and bare: igPsx2VisualContext `vfunc400` (2744 bytes).
 
 Open targets, in order:
 1. `func_002006C0` (guarded, rows): needs igAttrDefaultManager slot 0x54's second parameter `short unitID` -> `int` (rename batch; `vfunc54__20igAttrDefaultManagerFP12igMetaObjects` and overrides; check every caller of slot 0x54 first). The rest of the body already lines up.
-2. igImage `vfunc5C` body (not tried; analysis in docs/game-engine.md rename33 line and matching-log rename33).
+2. igImage `vfunc5C` body (not tried; analysis in docs/game-engine.md rename33 line and matching-log rename33). It calls the igImageConvert slot 0x54 converters with four arguments `(dst, src, count, 0)`; `igImageConvertFunc` (igImageConvert.h) is declared with three, so the typedef needs a fourth parameter first (check igImage `vfunc80`'s callers stay exact).
 3. igVertexArray2Helper `vfuncE4`/`vfuncE8` (guarded, 31 diff each): only the chain arms' float registers differ.
 
 Avoid: a named float temp in the chain arms (no change); the clamp ternary in func_002006C0 (temp register; the `if` form matches).
