@@ -62,6 +62,7 @@
 #include "alchemy/igClearAttr.h"
 #include "alchemy/igClippingStateAttr.h"
 #include "alchemy/igColorAttr.h"
+#include "alchemy/igColorMaskAttr.h" /* hand: alch352 */
 #include "alchemy/igCommonTraversal.h"
 #include "alchemy/igCompileTraversal.h"
 #include "alchemy/igCompiledGraph.h"
@@ -140,6 +141,7 @@
 #include "alchemy/igObjectPool.h"
 #include "alchemy/igObjectStringMap.h"
 #include "alchemy/igOverrideAttrSet.h"
+#include "alchemy/igPixelPipelineModeAttr.h" /* hand: alch352 */
 #include "alchemy/igPlanarShadowShader.h"
 #include "alchemy/igPrimLengthArray.h"
 #include "alchemy/igProbe.h"
@@ -185,6 +187,7 @@
 #include "alchemy/igTextureFunctionAttr.h"
 #include "alchemy/igTextureMatrixAttr.h"
 #include "alchemy/igTextureMatrixAttrPool.h"
+#include "alchemy/igTextureMatrixStateAttr.h" /* hand: alch352 */
 #include "alchemy/igTimeAttr.h"
 #include "alchemy/igTimeAttrPool.h"
 #include "alchemy/igTimeTransform.h"
@@ -14081,7 +14084,33 @@ igMetaObject* igPsx2EnvironmentMapShader::getMeta() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncBC__26igPsx2EnvironmentMapShaderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__26igPsx2EnvironmentMapShaderFv);
+/* The shared attributes igPsx2EnvironmentMapShader::vfuncBC creates. */
+extern igRef<igMatrixOptStateAttr> D_00474040;
+extern igRef<igTextureMatrixStateAttr> D_00474058;
+extern igRef<igTextureStateAttr> D_00474070;
+extern igRef<igTextureStateAttr> D_00474088;
+extern igRef<igTextureStateAttr> D_004740A0;
+extern igRef<igTextureStateAttr> D_004740B8;
+extern igRef<igBlendFunctionAttr> D_004740D0;
+extern igRef<igBlendFunctionAttr> D_004740E8;
+extern igRef<igColorMaskAttr> D_00474100;
+extern igRef<igPixelPipelineModeAttr> D_00474118;
+extern igRef<igBlendFunctionAttr> D_00474130;
+/* Releases and clears the shared attributes, then runs igEnvironmentMapShader2's slot. */
+void igPsx2EnvironmentMapShader::vfuncC0() {
+    D_00474040 = NULL;
+    D_00474058 = NULL;
+    D_00474070 = NULL;
+    D_00474088 = NULL;
+    D_004740A0 = NULL;
+    D_004740B8 = NULL;
+    D_004740D0 = NULL;
+    D_004740E8 = NULL;
+    D_00474100 = NULL;
+    D_00474118 = NULL;
+    D_00474130 = NULL;
+    igEnvironmentMapShader2::vfuncC0();
+}
 
 extern "C" void func_00114410(igTextureCubeAttr* attr, int mode);
 /* The PS2 set-up: a sphere-mapped environment texture, a gloss image in format 1, then fresh
