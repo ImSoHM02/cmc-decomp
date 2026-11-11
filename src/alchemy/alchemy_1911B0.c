@@ -201,7 +201,7 @@ extern int D_003F31C0[];
 extern "C" void func_0023EC80(int func, int ref, int arg);
 extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int function, bool colorComponent); /* alch65; bool from the body (alch167) */
 extern int D_004356C0[]; /* alch65: stage type to texture function */
-extern int D_00471F30[]; /* alch65: 126 redundant-set counters */
+extern unsigned int D_00471F30[]; /* alch65: 126 redundant-set counters; unsigned (vfunc400 converts them, alch369) */
 extern igMetaObject* D_00471DC0[]; /* alch65 */
 extern const char D_0042B1F0[]; /* alch65 */
 extern "C" void func_001454D0(igExternalDirEntry* entry, const char* name); /* alch65 */
@@ -4804,7 +4804,7 @@ extern "C" void func_001A0350(igImage* image, igClut* clut) {
     image->_pClut = clut;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__7igImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__7igImageFiiP7igImage);
 
 extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igImageConvert** converter) {
     bool ok = false;
@@ -7535,9 +7535,9 @@ extern "C" int func_001AC0D0(void* entry) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE4__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE4__20igVertexArray2HelperFiPfi);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE8__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE8__20igVertexArray2HelperFiPfi);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2HelperFv);
 
@@ -13093,7 +13093,7 @@ void igPsx2VisualContext::vfunc3FC() {
     func_0024CC30(&D_00472380);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc400__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc400__19igPsx2VisualContextFi);
 
 extern "C" void func_001C1050(igPsx2VisualContext* context) {
     context->_unknown610 = 0;

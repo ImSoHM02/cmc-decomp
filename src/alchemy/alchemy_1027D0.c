@@ -5,6 +5,7 @@
 #include "alchemy/igAlphaFunctionAttr.h"
 #include "alchemy/igAlphaStateAttr.h"
 #include "alchemy/igAttr.h"
+#include "alchemy/igCapabilityManager.h" /* hand: rename33 */
 #include "alchemy/igAttrDefaultManager.h"
 #include "alchemy/igAttrList.h"
 #include "alchemy/igAttrListList.h"
@@ -4139,8 +4140,8 @@ void igBlendFunctionAttr::blendConstantFloatInvariance(igBlendFunctionAttr* attr
     attr->_blendConstant = 128.0f * attr->_blendConstantFloat;
 }
 
-bool igBlendFunctionAttr::vfunc74(igVisualContext* context) {
-    return context->vfunc54(0x16);
+int igBlendFunctionAttr::vfunc74(igCapabilityManager* manager) {
+    return manager->vfunc54(0x16);
 }
 
 void igBlendMatricesAttr::vfunc58(igVisualContext* context) {
@@ -5265,8 +5266,8 @@ void igTextureAttr::vfunc68() {
     _vc = NULL;
 }
 
-bool igTextureBindAttr::vfunc74(igVisualContext* context) {
-    return context->vfunc54(0x16);
+int igTextureBindAttr::vfunc74(igCapabilityManager* manager) {
+    return manager->vfunc54(0x16);
 }
 
 void igTextureBindAttr::vfunc60(igVisualContext* context) {
@@ -5328,8 +5329,8 @@ void igTextureCoordSourceAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc24C(_unitID, _mode, _texCoordIndex);
 }
 
-bool igTextureCoordSourceAttr::vfunc74(igVisualContext* context) {
-    return context->vfunc54(0x16);
+int igTextureCoordSourceAttr::vfunc74(igCapabilityManager* manager) {
+    return manager->vfunc54(0x16);
 }
 
 void igTextureCoordSourceAttr::unitIDInvariance(igTextureCoordSourceAttr* attr) {
@@ -5452,8 +5453,8 @@ void igTextureFunctionAttr::vfunc60(igVisualContext* context) {
     }
 }
 
-bool igTextureFunctionAttr::vfunc74(igVisualContext* context) {
-    return context->vfunc54(0x16);
+int igTextureFunctionAttr::vfunc74(igCapabilityManager* manager) {
+    return manager->vfunc54(0x16);
 }
 
 void igTextureFunctionAttr::setType(TEXTURE_STAGE_TYPE type) {
@@ -5575,8 +5576,8 @@ void igTextureMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
-bool igTextureMatrixAttr::vfunc74(igVisualContext* context) {
-    return context->vfunc54(0x16);
+int igTextureMatrixAttr::vfunc74(igCapabilityManager* manager) {
+    return manager->vfunc54(0x16);
 }
 
 void igTextureMatrixStateAttr::unitIDInvariance(igTextureMatrixStateAttr* attr) {
@@ -5605,8 +5606,8 @@ void igTextureMatrixStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
-bool igTextureMatrixStateAttr::vfunc74(igVisualContext* context) {
-    return context->vfunc54(0x16);
+int igTextureMatrixStateAttr::vfunc74(igCapabilityManager* manager) {
+    return manager->vfunc54(0x16);
 }
 
 void igTextureStateAttr::unitIDInvariance(igTextureStateAttr* attr) {
@@ -5635,8 +5636,8 @@ void igTextureStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
-bool igTextureStateAttr::vfunc74(igVisualContext* context) {
-    return context->vfunc54(0x16);
+int igTextureStateAttr::vfunc74(igCapabilityManager* manager) {
+    return manager->vfunc54(0x16);
 }
 
 void igTextureUnloadAttr::vfunc58(igVisualContext* context) {
@@ -5662,8 +5663,8 @@ void igTextureUnloadAttr::vfunc5C(short unitID) {
 void igTextureUnloadAttr::vfunc60(igVisualContext* context) {
 }
 
-bool igTextureUnloadAttr::vfunc74(igVisualContext* context) {
-    return context->vfunc54(0x16);
+int igTextureUnloadAttr::vfunc74(igCapabilityManager* manager) {
+    return manager->vfunc54(0x16);
 }
 
 void igTimeAttr::vfunc58(igVisualContext* context) {
@@ -5702,8 +5703,8 @@ void igVertexBlendMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
-bool igVertexBlendMatrixAttr::vfunc74(igVisualContext* context) {
-    return context->vfunc54(0xD);
+int igVertexBlendMatrixAttr::vfunc74(igCapabilityManager* manager) {
+    return manager->vfunc54(0xD);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115310);
@@ -5804,8 +5805,8 @@ void igAttr::vfunc68() {
 void igAttr::vfunc70() {
 }
 
-bool igAttr::vfunc74(igVisualContext* context) {
-    return true;
+int igAttr::vfunc74(igCapabilityManager* manager) {
+    return 1;
 }
 
 igMetaObject* igVertexBlendStateAttr::getMeta() {

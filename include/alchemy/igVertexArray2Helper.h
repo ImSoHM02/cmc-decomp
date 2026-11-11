@@ -61,8 +61,8 @@ public:
     virtual void vfuncD8(int dstIndex, igVertexArray* source, int srcIndex, unsigned int* format); /* 0xD8 copies the format's components of source's vertex srcIndex into vertex dstIndex */ /* hand: rename30 */
     virtual int vfuncDC(); /* 0xDC */ /* hand: alch19 */
     virtual void vfuncE0(unsigned int* format); /* 0xE0 fills the vertex format word from the data sets */ /* hand: alch322 */
-    virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
-    virtual void vfuncE8(); /* 0xE8 placeholder, signature unknown */
+    virtual void vfuncE4(int kind, float* result, int index); /* 0xE4 smallest component of vertex data kind (func_001A8930) */ /* hand: rename33 */
+    virtual void vfuncE8(int kind, float* result, int index); /* 0xE8 largest component, as 0xE4 */ /* hand: rename33 */
     virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
     igRef<igVertexArray2> _vertexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
 };

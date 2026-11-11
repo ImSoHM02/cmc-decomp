@@ -5,6 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igVisualAttribute.h"
 
+class igCapabilityManager; /* hand: rename33 */
 class igTextureAttr;
 
 /* igTextureUnloadAttr: meta 0x0046EBD8, size 0x14, registered by func_00103DE0.
@@ -17,7 +18,7 @@ class igTextureUnloadAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureUnloadAttr)
     static void unitIDInvariance(igTextureUnloadAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
-    virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
+    virtual int vfunc74(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */

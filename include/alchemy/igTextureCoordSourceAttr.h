@@ -11,11 +11,12 @@
      0x40: func_00114260  0x50: func_00115DB0  0x58: func_00114210  0x5C: func_00114290
      0x60: func_001142A0  0x74: func_00114230  0x78: func_00115DC0  0x7C: func_00115DD0
 */
+class igCapabilityManager; /* hand: rename33 */
 class igTextureCoordSourceAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureCoordSourceAttr)
     static void unitIDInvariance(igTextureCoordSourceAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
-    virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
+    virtual int vfunc74(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */

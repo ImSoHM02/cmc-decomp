@@ -12,6 +12,7 @@
      0x58: func_00114690  0x5C: func_001144E0  0x60: func_001145E0  0x74: func_00114660
      0x78: func_00114680  0x7C: func_00115CB0  0x80: func_00115CC0  0x84: func_00115CD0
 */
+class igCapabilityManager; /* hand: rename33 */
 class igTextureFunctionAttr : public igVisualAttribute {
 public:
     enum TEXTURE_ARGUMENT { /* getMetaEnum func_00195660 */
@@ -32,7 +33,7 @@ public:
     };
     IG_DECLARE_META(igTextureFunctionAttr)
     static void unitIDInvariance(igTextureFunctionAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
-    virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
+    virtual int vfunc74(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */

@@ -11,11 +11,12 @@
      0x40: func_00114F70  0x50: func_00115C80  0x58: func_00114F50  0x5C: func_00114FA0
      0x60: func_00114FB0  0x74: func_00115010  0x78: func_00115000
 */
+class igCapabilityManager; /* hand: rename33 */
 class igTextureMatrixStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igTextureMatrixStateAttr)
     static void unitIDInvariance(igTextureMatrixStateAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
-    virtual bool vfunc74(igVisualContext* context); /* 0x74 */ /* hand: alch7 */
+    virtual int vfunc74(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
