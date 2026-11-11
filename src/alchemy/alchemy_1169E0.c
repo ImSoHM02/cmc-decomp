@@ -13899,7 +13899,18 @@ extern "C" void func_00159760(igMemoryPoolContextInfo* info, igMemoryPoolInfo* i
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159790);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159850);
+/* The pool info with the given name, or NULL (an unnamed info compares as D_0042F108). */
+extern "C" igMemoryPoolInfo* func_00159850(igMemoryPoolContextInfo* info, const char* name) {
+    int i;
+    int count = info->_memoryPoolInfos->_count;
+    for (i = 0; i < count; i++) {
+        igMemoryPoolInfo* item = ((igMemoryPoolInfo**)info->_memoryPoolInfos->_data)[i];
+        if (item && strcmp(item->_name._string ? item->_name._string : D_0042F108, name) == 0) {
+            return item;
+        }
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159910);
 
