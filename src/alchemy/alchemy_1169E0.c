@@ -17276,7 +17276,66 @@ extern "C" void func_001671A0(igRegistry* registry) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167270);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167450);
+/* Reads one logical line of a registry file into buffer (at most 0xFFF characters): leading
+   blanks skipped, '\r' dropped, ';' and "//" start a comment, a '\\' before the newline joins the
+   next line; counts the lines read in *line. Returns whether a line was read. */
+extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, int* line) {
+    int c = file->vfunc7C();
+    int prev = 0;
+    bool comment = false;
+    int length = 0;
+    bool result = false;
+    bool leading = true;
+    while (c != -1 && c != 0) {
+        while (leading) {
+            if (c == ' ' || c == '\t') {
+                prev = c;
+                c = file->vfunc7C();
+            } else {
+                leading = false;
+            }
+        }
+        if (c == '\r') {
+            c = file->vfunc7C();
+            continue;
+        }
+        if (c != '\n') {
+            if (!comment) {
+                if (c == ';') {
+                    comment = true;
+                } else if (c == '/' && prev == '/') {
+                    length--;
+                    comment = true;
+                } else {
+                    if (length < 0xFFF) {
+                        buffer[length] = c;
+                    }
+                    length++;
+                }
+            }
+        } else {
+            if (prev != '\\') {
+                break;
+            }
+            leading = true;
+            (*line)++;
+            if (!comment) {
+                length--;
+            }
+        }
+        prev = c;
+        c = file->vfunc7C();
+    }
+    if (length > 0 || c != -1) {
+        result = true;
+        (*line)++;
+    }
+    if (!(length < 0x1000)) {
+        length = 0xFFF;
+    }
+    buffer[length] = 0;
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167610);
 
