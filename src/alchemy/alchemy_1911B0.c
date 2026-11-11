@@ -6407,7 +6407,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A8930);
 #endif
 
 /* Collects the vertex data of an array that func_001ADF00 accepts into list (alch129). */
-extern "C" void func_001A8A10(igVertexArray2* array, igRef<igObjectList>& list) {
+extern "C" void func_001A8A10(igVertexArray2* array, igRef<igVertexDataList> list) {
     func_00161BB0(list, 0);
     for (int i = 0; i < array->_objList->_count; i++) {
         igObject* item = ((igObject**)array->_objList->_data)[i];
@@ -11700,7 +11700,22 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__18igPsx2VertexArray2FUiiiP15igVisualContext);
+int igPsx2VertexArray2::vfunc54(unsigned int flags, int count, int access, igVisualContext* context) {
+    if (_vertexStream == NULL) {
+        igRef<igVertexStream> created(igVertexStream::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        _vertexStream = created;
+    }
+    igVertexStream* stream = _vertexStream;
+    if (stream->_isConfigured) {
+        return 1;
+    }
+    igRef<igVertexDataList> list(igVertexDataList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    func_001A8A10(this, list);
+    stream->_primitive = (IG_GFX_DRAW)flags;
+    context->vfunc408(this, 0);
+    int result = stream->vfunc60(list, count, (igPrimLengthArray*)access, context);
+    return result;
+}
 
 void igPsx2VertexArray2::vfunc2C() {
     vfunc58();
