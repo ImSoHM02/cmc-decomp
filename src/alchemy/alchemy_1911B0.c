@@ -4927,10 +4927,61 @@ int igImage::vfuncA8(igFile* file) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A2180);
+/* Load an image from an open file: the image's own slot 0x98 first; otherwise the raw header
+   (size, width, height, depth, 1, packed channel bits, two skipped words) and the pixels, closing
+   the file; then the derived sizes and bit counts, order 100. */
+extern "C" int func_001A2180(igImage* image, igFile* file) {
+    int skipped;
+    unsigned int bits;
+    int imageSize;
+    unsigned int depth;
+    int bytesPerRow;
+    unsigned int bitsInt;
+    unsigned int bitsIdx;
+    unsigned int bitsRed;
+    unsigned int bitsGrn;
+    unsigned int bitsBlu;
+    unsigned int bitsAlpha;
+    unsigned int bitsDepth;
+    if (image->vfunc98(file) == false) {
+        file->vfunc64(&image->_imageSize, 4, 1);
+        file->vfunc64(&image->_px, 4, 1);
+        file->vfunc64(&image->_py, 4, 1);
+        file->vfunc64(&image->_pz, 4, 1);
+        file->vfunc64(&image->_ps, 4, 1);
+        file->vfunc64(&bits, 4, 1);
+        image->_bitsRed = bits >> 24 & 0xFF;
+        image->_bitsGrn = bits >> 16 & 0xFF;
+        image->_bitsBlu = bits >> 8 & 0xFF;
+        image->_bitsAlpha = bits & 0xFF;
+        image->_bitsDepth = 0;
+        image->_bitsIdx = 0;
+        image->_bitsInt = 0;
+        file->vfunc64(&skipped, 4, 1);
+        file->vfunc64(&skipped, 4, 1);
+        image->_pImage = (unsigned char*)func_00160BE0(image, image->_imageSize, 0x80);
+        image->_localImage = true;
+        file->vfunc64(image->_pImage, 1, image->_imageSize);
+        file->vfunc60();
+        image->_pfmt = func_001A3380(image->_pz);
+    }
+    IG_GFX_TEXTURE_FORMAT format = image->_pfmt;
+    func_001A27B0(image, format, image->_px, image->_py, &imageSize, &depth, &bytesPerRow);
+    image->_bytesPerRow = bytesPerRow;
+    func_001A2F10(format, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+    image->_bitsInt = bitsInt;
+    image->_bitsIdx = bitsIdx;
+    image->_bitsRed = bitsRed;
+    image->_bitsGrn = bitsGrn;
+    image->_bitsBlu = bitsBlu;
+    image->_bitsAlpha = bitsAlpha;
+    image->_bitsDepth = bitsDepth;
+    image->_order = 100;
+    return 1;
+}
 
-int igImage::vfunc98(igFile* file) {
-    return 0;
+bool igImage::vfunc98(igFile* file) {
+    return false;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__7igImageFPCc);
@@ -8872,7 +8923,7 @@ bool igPsx2Image::vfunc94(const char* name) {
     return result;
 }
 
-int igPsx2Image::vfunc98(igFile* file) {
+bool igPsx2Image::vfunc98(igFile* file) {
     int skipped;
     unsigned int bits;
     file->vfunc64(&_imageSize, 4, 1);
@@ -8897,7 +8948,7 @@ int igPsx2Image::vfunc98(igFile* file) {
     _pfmt = func_001A3380(_pz);
     _order = 0x66;
     func_001A3B40(this);
-    return 1;
+    return true;
 }
 
 int igPsx2Image::vfunc9C(igFile* file) {
