@@ -10159,20 +10159,20 @@ extern "C" int func_002094C0(int* value);
 extern "C" int func_002094D0(int* value);
 extern "C" void func_00209470(int unused, igCommonTraversal* traversal);
 
-/* The hierarchy update of igActor::vfunc8C, skipped when the actor cache is off and the
+/* hand: alch360. The hierarchy update of igActor::vfunc8C (an inline member, ruling alch357), skipped when the actor cache is off and the
    animation system reports the hierarchy up to date. */
-static inline void igActor_updateHierarchy(igActor* actor, igCommonTraversal* traversal, int result) {
-    if (!actor->_actorCacheUsed) {
-        if (actor->_animationSystem._ptr->vfunc5C()) {
+inline void igActor::updateHierarchy(igCommonTraversal* traversal, int result) {
+    if (!_actorCacheUsed) {
+        if (_animationSystem->vfunc5C()) {
             return;
         }
-        actor->_animationSystem._ptr->setHierarchyUpdated(true);
+        _animationSystem->setHierarchyUpdated(true);
     }
-    igAnimationHierarchy* hierarchy = actor->_animationSystem._ptr->_animHierarchy._ptr;
-    igAnimationModifierList* modifiers = actor->_modifierList._ptr;
-    igMatrix44f* bones = actor->_actorCacheUsed ? actor->_boneMatrixCacheArray : actor->_animationSystem._ptr->vfunc64();
-    igMatrix44f* blends = actor->_actorCacheUsed ? actor->_blendMatrixCacheArray : actor->_animationSystem._ptr->vfunc6C();
-    hierarchy->vfunc54(traversal, actor, result, bones, blends, modifiers);
+    igAnimationHierarchy* hierarchy = _animationSystem->_animHierarchy;
+    igAnimationModifierList* modifiers = _modifierList;
+    igMatrix44f* bones = _actorCacheUsed ? _boneMatrixCacheArray : _animationSystem->vfunc64();
+    igMatrix44f* blends = _actorCacheUsed ? _blendMatrixCacheArray : _animationSystem->vfunc6C();
+    hierarchy->vfunc54(traversal, this, result, bones, blends, modifiers);
 }
 
 int igActor::vfunc8C(igCommonTraversal* traversal) {
@@ -10197,7 +10197,7 @@ int igActor::vfunc8C(igCommonTraversal* traversal) {
         igMatrix44f* transform = (igMatrix44f*)((char*)this + igActor_k_transform->_offset);
         igMatrix44f* cache = _actorCacheUsed ? _boneMatrixCacheArray : _animationSystem->vfunc64();
         func_001D9B90(cache, transform, mvm);
-        igActor_updateHierarchy(this, traversal, _animationSystem->vfunc58(traversal, this));
+        updateHierarchy(traversal, _animationSystem->vfunc58(traversal, this));
     }
     if (_render) {
         func_002094E0(this, traversal);
