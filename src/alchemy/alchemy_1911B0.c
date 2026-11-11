@@ -6446,62 +6446,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1
 void igVertexArray1_1::vfuncE4() {
 }
 
-#ifdef NON_MATCHING
-/* Allocates a vertex array's component buffers from its format (positions, normals with their
-   extra blocks, colours, blend weights and indices, texture coordinates, then vfuncF0/vfuncF4);
-   returns the bytes allocated. */
-extern "C" int func_001A7940(igVertexArray1_1* array) {
-    int size = 0;
-    unsigned int* format = array->vfunc5C();
-    if (!array->_memPool) {
-        array->_memPool = func_00160E30(array);
-    }
-    if (*format & 1) {
-        int bytes = array->_numVerts * 12;
-        array->_vdata[0] = array->_memPool->vfuncC4(bytes);
-        size += bytes;
-    }
-    if (*format & 2) {
-        int bytes = array->_numVerts * 12;
-        if ((*format & 0x400000) || (*format & 0x800000)) {
-            bytes += array->_numVerts * 24;
-        }
-        array->_vdata[1] = array->_memPool->vfuncC4(bytes);
-        size += bytes;
-    }
-    if (*format & 4) {
-        int bytes = array->_numVerts * 4;
-        array->_vdata[2] = array->_memPool->vfuncC4(bytes);
-        size += bytes;
-    }
-    unsigned char units = (*format & 0xF0) >> 4;
-    if (units != 0) {
-        int bytes = array->_numVerts * units * 4;
-        size += bytes;
-        if (!array->_blendWeights) {
-            array->_blendWeights = (float*)array->_memPool->alloc(bytes, 0x10);
-        }
-    }
-    unsigned char indices = (*format & 0xF00) >> 8;
-    if (indices != 0) {
-        int bytes = array->_numVerts * indices;
-        size += bytes;
-        if (!array->_blendIndices) {
-            array->_blendIndices = (unsigned char*)array->_memPool->alloc(bytes, 0x10);
-        }
-    }
-    for (unsigned int i = 0; i < (unsigned char)((*format & 0xF0000) >> 16); i++) {
-        int bytes = array->_numVerts * 8;
-        array->_vdata[11 + i] = array->_memPool->vfuncC4(bytes);
-        size += bytes;
-    }
-    size += array->vfuncF0();
-    size += array->vfuncF4();
-    return size;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7940);
-#endif
 
 unsigned int* igVertexArray1_1::vfunc5C() {
     return &_vertexFormat;
