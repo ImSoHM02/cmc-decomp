@@ -4,6 +4,7 @@
 
 #include "alchemy/igTypes.h"
 #include "alchemy/igNode.h"
+#include "alchemy/igNodeList.h"
 
 class igNodeList;
 
@@ -24,6 +25,9 @@ public:
     virtual int vfunc88(); /* 0x88 */ /* hand: alch14 */
     virtual void vfunc40(); /* 40: func_002140C0 (vtab2) */
     igRef<igNodeList> _childList; /* 0x1C igObjectRefMetaField (hand: twins1, counted reference) */
+    /* hand: alch336. The child count, 0 without a child list (inlined in func_002143F0, which
+       loads _childList again after taking the count). */
+    int getChildCount() const { return _childList ? _childList->_count : 0; }
 };
 
 #endif

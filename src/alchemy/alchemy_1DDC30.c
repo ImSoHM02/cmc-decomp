@@ -8921,7 +8921,17 @@ extern "C" void func_002017F0(igAttrStackManager* manager) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002018D0);
 
+#ifdef NON_MATCHING
+extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
+extern "C" void func_00201A90(igAttrStackManager* manager, igAttr* attr) {
+    int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+    stack->push(attr);
+    func_00201EF0(manager, stack, index);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201A90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201B60);
 
@@ -9490,7 +9500,42 @@ extern "C" void func_00207D50(igCommonTraversal* traversal) {
     func_00201C10(traversal->_attrStack, igModelViewMatrixAttr::_Meta);
 }
 
+#ifdef NON_MATCHING
+/* Starts a traversal: with a visual context, applies the clear and projection-matrix
+   attributes' defaults to it; pushes the view matrix, the user time when one is set, and the
+   default time attribute stamped with the current time. */
+void igCommonTraversal::vfunc54(igNode* node) {
+    if (_vc) {
+        if (!igClearAttr::_Meta || !igClearAttr::_Meta->isRegistered()) {
+            igClearAttr::registerClass();
+        }
+        igAttrStackManager* manager = _attrStack;
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igClearAttr::_Meta->_id]];
+        stack->_default->vfunc60(_vc);
+        if (!igProjectionMatrixAttr::_Meta || !igProjectionMatrixAttr::_Meta->isRegistered()) {
+            igProjectionMatrixAttr::registerClass();
+        }
+        manager = _attrStack;
+        stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igProjectionMatrixAttr::_Meta->_id]];
+        stack->_default->vfunc60(_vc);
+    }
+    func_00207CB0(this, _viewMat);
+    if (_userTimeState) {
+        vfunc78(_timeLong);
+    }
+    long time = vfunc60();
+    _defaultTimeAttr->_time = time;
+    igAttr* attr = _defaultTimeAttr;
+    igAttrStackManager* manager = _attrStack;
+    int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+    stack->push(attr);
+    func_00201EF0(manager, stack, index);
+    igTraversal::vfunc54(node);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__17igCommonTraversalFP6igNode);
+#endif
 
 void igCommonTraversal::vfunc78(long time) {
     int index = _timeStack->getCount();
@@ -10733,11 +10778,66 @@ void igGroup::vfunc24() {
     igNode::vfunc24();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002143F0);
+extern "C" void func_00214650(igGroup* group, int flags);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214590);
+/* Removes child index from the group: the child drops the group as its parent, leaves the
+   child list and its flags are taken off the group (func_00214650); returns the child, or
+   NULL when index is past the last child. */
+extern "C" igRef<igNode> func_002143F0(igGroup* group, int index) {
+    if (index < group->getChildCount()) {
+        igRef<igNode> child = ((igNode**)group->_childList->_data)[index];
+        child->vfunc80(group);
+        group->_childList->removeAt(index);
+        func_00214650(group, child->_flags);
+        return child;
+    }
+    return NULL;
+}
 
+/* Removes child from the group through func_002143F0; returns its former index, or -1 when
+   the group does not hold it. */
+extern "C" int func_00214590(igGroup* group, igNode* child) {
+    unsigned int count = group->getChildCount();
+    bool found = false;
+    unsigned int i;
+    for (i = 0; i < count; i++) {
+        if (((igNode**)group->_childList->_data)[i] == child) {
+            found = true;
+            break;
+        }
+    }
+    if (found) {
+        func_002143F0(group, i);
+        return i;
+    }
+    return -1;
+}
+
+#ifdef NON_MATCHING
+extern "C" int D_003F68B8;
+/* After a child with these flags leaves: the flags (within D_003F68B8 and not the group's own,
+   vfunc70) that no remaining child still has are cleared from the group (vfunc68), and the
+   same goes up to each of its parents (slots 0x54/0x58). */
+extern "C" void func_00214650(igGroup* group, int flags) {
+    int own = group->vfunc70();
+    flags = ~own & (flags & D_003F68B8);
+    if (flags) {
+        int kept = 0;
+        for (int i = 0; i < group->getChildCount(); i++) {
+            kept |= ((igNode**)group->_childList->_data)[i]->_flags;
+        }
+        int lost = ~own & (D_003F68B8 & (flags & ~kept));
+        if (lost) {
+            group->vfunc68(lost, false);
+            for (int j = 0; j < group->vfunc54(); j++) {
+                func_00214650((igGroup*)group->vfunc58(j), lost);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214650);
+#endif
 
 void igNode::vfunc68(int flags, bool on) {
     if (on) {
