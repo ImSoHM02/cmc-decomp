@@ -200,7 +200,7 @@ public:
     virtual void vfunc2AC() = 0; /* 0x2AC pure (0 in the vtable); void, no arguments (rename16) */ /* hand: igref1 */
     virtual void vfunc2B0() = 0; /* 0x2B0 */ /* hand: alch19 */
     virtual void vfunc2B4(int mask) = 0; /* 0x2B4 */ /* hand: alch19 */
-    virtual void vfunc2B8() = 0; /* 0x2B8 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
+    virtual void vfunc2B8(const igVec4f* colour) = 0; /* 0x2B8 pure (0 in the vtable); the PS2 override sets the clear colour */ /* hand: igref1, rename19 */
     virtual void vfunc2BC(unsigned int rgba) = 0; /* 0x2BC */ /* hand: igref1 */
     virtual void vfunc2C0(igVec4f* colour) = 0; /* 0x2C0 */ /* hand: alch19, rename15 */
     virtual unsigned int vfunc2C4() = 0; /* 0x2C4 */ /* hand: alch5 */
@@ -291,9 +291,9 @@ public:
     virtual int vfunc418(); /* 0x418 */ /* hand: alch8 */
     virtual void vfunc41C(); /* 0x41C placeholder, signature unknown (func_0019EEB0) */ /* hand: igref1 */
     virtual igCustomState* vfunc420(int collectionIndex, unsigned int stateIndex); /* 0x420 custom state by collection and index (func_0019F450, alch212) */
-    virtual void vfunc424(); /* 0x424 placeholder, signature unknown (func_0019F4C0) */ /* hand: igref1 */
+    virtual igResult vfunc424(int index); /* 0x424 drops custom state collection index and the custom fields bound to it (func_0019F4C0); returned through a0 */ /* hand: igref1, rename19 */
     virtual void vfunc428(); /* 0x428 placeholder, signature unknown (func_0019F670) */ /* hand: igref1 */
-    virtual void vfunc42C(); /* 0x42C placeholder, signature unknown (func_0019F7D0) */ /* hand: igref1 */
+    virtual int vfunc42C(const char* name); /* 0x42C index of the custom state collection whose key is func_0019ED80(name), -1 if none (func_0019F7D0) */ /* hand: igref1, rename19 */
     virtual void vfunc430(); /* 0x430 placeholder, signature unknown (func_0019F970) */ /* hand: igref1 */
     virtual int vfunc434(int field); /* 0x434 */ /* hand: alch19 */
     virtual void vfunc438(); /* 0x438 placeholder, signature unknown (func_001AEF00) */ /* hand: igref1 */

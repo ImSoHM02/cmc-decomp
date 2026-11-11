@@ -4520,7 +4520,7 @@ igCustomState* igVisualContext::vfunc420(int collectionIndex, unsigned int state
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc420__15igVisualContextFiUi);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc424__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc424__15igVisualContextFi);
 
 /* Empties the custom field and custom state lists, releasing their entries (alch285). */
 void igVisualContext::vfunc428() {
@@ -4553,7 +4553,7 @@ void igVisualContext::vfunc428() {
     list->_count = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc42C__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc42C__15igVisualContextFPCc);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc430__15igVisualContextFv);
 
@@ -6637,7 +6637,7 @@ void igVertexArray2Helper::vfuncA4(int index, igVec4f* colour) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__20igVertexArray2HelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFv);
 
@@ -7605,7 +7605,7 @@ void igPsx2VisualContext::vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ,
     *farZ = _viewportFar;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2B8__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2B8__19igPsx2VisualContextFPC7igVec4f);
 
 void igPsx2VisualContext::vfunc2BC(unsigned int rgba) {
     _uiClearColor = (rgba & 0xFFFFFF) | (((rgba >> 1) & 0x7F000000) + (rgba & 0x1000000));
@@ -8278,8 +8278,6 @@ bool igPsx2VisualContext::vfunc2A8() {
 }
 
 extern "C" void func_001C1120(igPsx2VisualContext* context, igPsx2ContextNode* node);
-extern "C" void func_0025B1F0();
-extern "C" void func_0025B2E0();
 
 void igPsx2VisualContext::vfunc2AC() {
     float time = 0.0f;

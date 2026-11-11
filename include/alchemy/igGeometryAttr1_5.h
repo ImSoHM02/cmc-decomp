@@ -25,7 +25,7 @@ public:
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual int vfunc78(unsigned int* format, int count, int access, igVisualContext* context); /* 0x78 */ /* hand: sig8 */
     virtual void vfunc7C(const igMatrix44f* matrix); /* 0x7C */ /* hand: alch199 */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void vfunc80(igVec3f* min, igVec3f* max); /* 0x80 bounding box of the positions (vertex array slots 0x64/0x68 lock and unlock) */ /* hand: rename19 */
     virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e); /* 0x88 */ /* hand: alch54 */
     virtual igResult vfunc8C(igVec3fList* list); /* 0x8C sets the vertex format bit 0x800000 if unset, then each element through the vertex array's slot 0x90 */ /* hand: rename10 */
     virtual igResult vfunc90(igVec3fList* list); /* 0x90 as 0x8C with bit 0x400000 and slot 0x84 */ /* hand: rename10 */

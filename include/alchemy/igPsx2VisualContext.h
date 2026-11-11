@@ -227,7 +227,7 @@ public:
     virtual void vfunc2AC(); /* 0x2AC per-frame timer step (_timer 0x5C as a float), then flushes the finished buffer nodes from 0x610 */ /* hand: rename16 */
     virtual void vfunc2B0(); /* 0x2B0 */ /* hand: alch19 */
     virtual void vfunc2B4(int mask); /* 0x2B4 */ /* hand: alch19 */
-    virtual void vfunc2B8(); /* 0x2B8 placeholder, signature unknown */
+    virtual void vfunc2B8(const igVec4f* colour); /* 0x2B8 copies colour to _clearColor and packs it into _uiClearColor (alpha scaled by 128/255) */ /* hand: rename19 */
     virtual void vfunc2BC(unsigned int rgba); /* 0x2BC */ /* hand: igref1 */
     virtual void vfunc2C0(igVec4f* colour); /* 0x2C0 the clear colour unpacked by func_001DCC60 */ /* hand: alch19, rename15 */
     virtual unsigned int vfunc2C4(); /* 0x2C4 */ /* hand: alch5 */
