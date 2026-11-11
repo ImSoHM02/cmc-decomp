@@ -11904,7 +11904,6 @@ igRef<igStringObj> igIniShaderFactory::vfunc58(const char* name) {
     return value;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField* source, char* data);
 extern "C" const char D_00437958[]; /* hand: alch368, the source field's name looked up on the value's meta */
 /* hand: alch368. Sets object's field from value (a reference field directly, after a type check,
@@ -11937,15 +11936,12 @@ extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igM
         pump->setDestination(object, field->_fieldName._string);
         if (!factory->_data->_dataPumps) {
             igRef<igDataPumpInfo> info(igDataPumpInfo::instantiateFromPool(func_00160E30(factory)), igTakeOver);
-            factory->_data->_dataPumps = info;
+            factory->_data->setDataPumps(info);
         }
         factory->_data->_dataPumps->addDataPump(pump);
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215A90);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215E20);
 
