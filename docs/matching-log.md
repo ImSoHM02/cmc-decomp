@@ -6131,3 +6131,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - fillprobe variants of func_00166EC0: i (`if (!t) s = D; else s = t;`) gives `beq` to the default with the empty copy block first (31-diff shape); j (`if (t == NULL) s = D; else s = t;`) and k (`t == NULL ? D : t` at the call) give an empty target block (head `-`), so step 2 moves the fall-through `lui at`; the `b` over the empty block is gone in the object. k applied: func_00166EC0, func_00166FA0 exact (53 instructions each), func_00166360 (98) with `*value = text == NULL ? D_003F0408 : text;`, full build OK.
 - Other 3.0 builds on the old form (`build/nulldef2/vercmp.py`): 3.0b50 same as 3.0b52; 3.0.1b44, b51, b74 lay it out with `beqz`.
 - Constructs for a ruling: `text == NULL ? D_003F0408 : text` with the text in a local (a plain ternary, the default arm first).
+
+## ps2l3
+
+- Exact in place: `func_0024A0E0` (alchemy_246400, 380 bytes; lever: `int addr` parameter, the game does not re-sign-extend it; the prototype of the guarded `func_0024A0A0` added above it), `func_00251BA0` (alchemy_251940, 496 bytes; levers: the sixteen matrix elements as locals loaded in the game's order and declared column by column in reverse (`float m33, m23, m13, m03;` ...), since 3.0.3 gives f20 and the lowest spill slot to the first declared; the scale loop as `do`/`while`).
+- Guarded: `func_002466E0` (row). Row only: `func_0024E050`.
+- Not started (16-byte templates copied with `lq`/`sq` into the stack: needs a 16-byte aligned template type first): `func_0024D8E0`, `func_0024DB90`, `func_0025B000` (24-byte SemaParam template, `lq` + `ld`).
