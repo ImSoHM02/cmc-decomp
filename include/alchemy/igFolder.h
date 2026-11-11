@@ -21,6 +21,7 @@ public:
     virtual igRef<igStringRefList> vfunc58(); /* 0x58 */ /* hand: alch192, igPsx2Folder fills an igStringRefList from fioDopen */
     virtual igRef<igStringRefList> vfunc5C(); /* 0x5C */ /* hand: alch192, as 0x58 */
     virtual igRef<igStringRefList> vfunc60(); /* 0x60 */ /* hand: alch192, as 0x58 */
+    void setFolderName(const char* name) { _folderName = name; } /* hand: alch371 */
     igStringRef _folderName; /* 0x08 igStringMetaField (hand: twins1, counted string) */
 };
 

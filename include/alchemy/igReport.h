@@ -7,6 +7,8 @@
 extern "C" int func_00167BD0(const char* format, ...); /* level 4: warning */
 extern "C" int func_00167D20(const char* format, ...); /* level 2: failure, e.g. an external entry that failed to load */
 
+extern "C" int func_00167CB0(const char* format, ...); /* level 1 (game-engine.md, alch226), e.g. the arena pool state allocation failing */ /* hand: alch371 */
+
 /* Answers of the warning report. */
 #define IG_REPORT_BREAK 1  /* stop in the debugger */
 #define IG_REPORT_IGNORE 2 /* ignore this warning from now on */
@@ -30,6 +32,17 @@ extern "C" int func_00167D20(const char* format, ...); /* level 2: failure, e.g.
 #define IG_REPORT_FAILURE(ignore, ...)                     \
     if (!(ignore)) {                                       \
         int answer_ = func_00167D20(__VA_ARGS__);          \
+        if (answer_ == IG_REPORT_BREAK) {                  \
+            IG_DEBUG_BREAK();                              \
+        } else if (answer_ == IG_REPORT_IGNORE) {          \
+            ignore = true;                                 \
+        }                                                  \
+    }
+
+/* The same for func_00167CB0's report (hand: alch371; igArenaMemoryPool::vfunc168). */
+#define IG_REPORT_ERROR(ignore, ...)                       \
+    if (!(ignore)) {                                       \
+        int answer_ = func_00167CB0(__VA_ARGS__);          \
         if (answer_ == IG_REPORT_BREAK) {                  \
             IG_DEBUG_BREAK();                              \
         } else if (answer_ == IG_REPORT_IGNORE) {          \
