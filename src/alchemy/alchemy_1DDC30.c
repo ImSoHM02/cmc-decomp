@@ -85,6 +85,11 @@
 #include "alchemy/igInfo.h"
 #include "alchemy/igIniShaderFactory.h"
 #include "alchemy/igIntList.h"
+#include "alchemy/igLightingStateAttr.h" /* hand: alch318 */
+#include "alchemy/igTextureStateAttr.h" /* hand: alch318 */
+#include "alchemy/igAlphaStateAttr.h" /* hand: alch318 */
+#include "alchemy/igGeometryMaskAttr.h" /* hand: alch318 */
+#include "alchemy/igStencilFunctionAttr.h" /* hand: alch318 */
 #include "alchemy/igMath.h" /* hand: alch318 (igFabs) */
 #include "alchemy/igIntListList.h"
 #include "alchemy/igInterpretedShader.h"
@@ -11196,7 +11201,51 @@ void igNode::vfunc40() {
     _handle = getMeta()->_id;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__20igPlanarShadowShaderFi);
+/* The shared shadow-pass attrs, made by the first instance (alch318). */
+extern igBlendFunctionAttr* D_00473DA8;
+extern igBlendFunctionAttr* D_00473DB0;
+extern igBlendStateAttr* D_00473DB8;
+extern igLightingStateAttr* D_00473DC0;
+extern igTextureStateAttr* D_00473DC8;
+extern igGeometryMaskAttr* D_00473DD0;
+extern igAlphaStateAttr* D_00473DD8;
+extern igStencilFunctionAttr* D_00473DE0;
+extern igCullFaceAttr* D_00473DE8;
+
+void igPlanarShadowShader::vfunc20(int arg) {
+    igNode::vfunc20(arg);
+    if (!func_0015D920(getMeta(), true)) {
+        D_00473DA8 = igBlendFunctionAttr::instantiateFromPool(NULL);
+        igBlendFunctionAttr* blend = igBlendFunctionAttr::instantiateFromPool(NULL);
+        D_00473DB0 = blend;
+        blend->setSrc(IG_GFX_BLENDING_FUNCTION_ZERO);
+        D_00473DB0->setDst(IG_GFX_BLENDING_FUNCTION_ZERO);
+        igBlendStateAttr* blendState = igBlendStateAttr::instantiateFromPool(NULL);
+        D_00473DB8 = blendState;
+        blendState->setEnabled(true);
+        igLightingStateAttr* lighting = igLightingStateAttr::instantiateFromPool(NULL);
+        D_00473DC0 = lighting;
+        lighting->setEnabled(false);
+        igTextureStateAttr* texture = igTextureStateAttr::instantiateFromPool(NULL);
+        D_00473DC8 = texture;
+        texture->setEnabled(false);
+        igAlphaStateAttr* alpha = igAlphaStateAttr::instantiateFromPool(NULL);
+        D_00473DD8 = alpha;
+        alpha->setEnabled(false);
+        igGeometryMaskAttr* mask = igGeometryMaskAttr::instantiateFromPool(NULL);
+        D_00473DD0 = mask;
+        mask->_mask = 1;
+        igStencilFunctionAttr* stencil = igStencilFunctionAttr::instantiateFromPool(NULL);
+        D_00473DE0 = stencil;
+        stencil->setRefVal(1);
+        D_00473DE0->setFunc(IG_GFX_STENCIL_FUNCTION_EQUAL);
+        D_00473DE0->vfunc84(IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_INCR,
+                            IG_GFX_STENCIL_OPERATION_INCR);
+        igCullFaceAttr* cull = igCullFaceAttr::instantiateFromPool(NULL);
+        D_00473DE8 = cull;
+        cull->setEnabled(false);
+    }
+}
 
 igMetaObject* igPlanarShadowShader::getMeta() {
     return _Meta;

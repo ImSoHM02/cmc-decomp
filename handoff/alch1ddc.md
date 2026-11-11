@@ -1,31 +1,29 @@
-# alchemy_1DDC30 hand-off (after alch315)
-Scripts: `build/alch315/` (apply.py, guard.py, rowcheck.py with R set; cands2.py; twinfind.py
-LO HI lists near-identical mnemonic sequences among the unit's candidates and matched asm).
+# alchemy_1DDC30 hand-off (after alch318)
+Scripts: `build/alch318/` (apply.py, guard.py, rowcheck.py with R set; cands2.py; twinfind.py;
+head1.py puts a blocks file's `//== @head` lines after the includes, which apply.py does not do).
 
-Done in alch315 (all exact, unguarded, first or third try):
-- func_002099E0 (448 bytes): igBillboard's common-traversal callback.
-- func_0021E1A0 (272), func_0021E2B0 (464): igIntersectTraversal group and transform callbacks.
-- func_00224380 (448), func_00224540 (448): the D_00472D58 node's draw passes.
-UnkListNode is merged into UnkTransformNode (one view of the D_00472D58 node class, now with
-0x3C list, 0x44 alpha, 0x58/0x5C/0x90/0x98/0x9C/0xA4/0xC0/0xC4 attrs, 0x74 igColorAttr, 0x94
-bool). func_00201D50 now takes igAttr*.
+Done in alch318 (exact, unguarded):
+- func_002209F0 (448 bytes): the morph node's active-coefficient list (igFabs, inline append).
+- igPlanarShadowShader::vfunc20 (444 bytes): the shared shadow-pass attrs (D_00473DA8..DE8).
+Guarded: func_00222F90 (row in hard-functions.md, 103 diff lines, registers only).
 
 Levers that worked
-- Matrix locals with no identity call: `float m[4][4];` (as igTransformSource); declaration
-  order sets their frame slots (the first declared got the higher slot, 0x80).
-- A stack-top select laid out with the empty case first: `if (count == 0) top = NULL; else ...`;
-  a pointer computed in the branch's delay slot is declared before the if.
-- Registered callback signature `(igTraversal* t, igNode* node)` plus cast locals matched both
-  igIntersectTraversal callbacks; igTObjectList::removeAt and igTDataStack::pop are inline.
+- An inline list append whose index is read before the list local
+  (`int index = node->_active->getCount(); igIntList* list = node->_active;`) gave list s1 and
+  index s2; declaring `int index;` first did not.
+- Global made then set: a local for the first setter call (the target uses $v0), the global
+  re-read for the later ones.
+- `igVec4f::dot` (new) reads its operand afresh: separate loads and fused mula/madd.
+- `((igVec4f*)m[r])->set(...)` on `float m[4][4]` gives row pointers `addiu aN, sp, 0x40..`.
 
 Open targets, in order
-1. func_00222F90, func_002209F0 (fabs through a sign bitfield on a stack float),
-   igPlanarShadowShader::vfunc20 (112 each); func_0021C130 (by-value igRef return with
-   igDriverDatabase, 112).
-2. func_002018D0, func_002143F0 (as alch312's hand-off: binary search; inline child count).
-3. igGroup::vfunc40 and func_0020B8F0: their rows.
-4. rowcheck output 116-256, smallest first (func_002194F0, func_00203220, ...).
+1. func_0021C130 (by-value igRef return around igDriverDatabase, 112).
+2. func_00222F90 row: register naming only; try an mwdump of build/alch318/a10.txt.
+3. rowcheck output 116-256, smallest first (func_002194F0, func_00203220, ...); twins first.
+4. func_002018D0 (binary search), func_002143F0 (inline child count; drafts m1/m2.txt).
+5. igGroup::vfunc40 and func_0020B8F0: their rows.
 
-Skip: as alch252's hand-off, plus func_00219930, func_0022D670, func_0021E480 (327 lines).
-Constructs for a ruling: `(igGroup*)node` and `(char*)` casts in func_00224540 (the callees'
-prototypes func_00224760/func_00224700 are typed that way).
+Skip: as alch252's hand-off, plus func_00219930, func_0022D670, func_0021E480.
+Constructs for a ruling: the local-then-global setter calls in igPlanarShadowShader::vfunc20;
+the `int index = node->_active->getCount();` read ahead of the list local (func_002209F0);
+`((igVec4f*)m[r])` row casts in the guarded func_00222F90.
