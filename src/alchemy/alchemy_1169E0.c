@@ -9353,7 +9353,99 @@ extern "C" void func_00135F90(igArkCore* core) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135FF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136720);
+/* (alch125) The object behind vtable 0x460A00 (slot 0x98 makes the ark core's arena pool) keeps
+   40 named records of 0x90 bytes at 0x14: a key word, then a name. */
+struct igNamedPoolRecord {
+    igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
+    char _name[0x80];
+    igNamedObject* _object84; /* (alch128) passed to func_0015EC00 with the new name */
+    unsigned char _unknown88[0x04];
+    unsigned int _flags8C; /* bit 26: made on first lookup (func_00154050 calls slot 0xC4) */
+};
+
+
+/* (alch128) An igObject subclass with no meta of its own (slot 0x50 is its getMeta); its
+   slots past igObject's are declared from the vtable at 0x460A00. */
+class igNamedPoolTable : public igObject {
+public:
+    virtual igMetaObject* getMeta(); /* 0x50 returns D_0046FAE8 (alch242) */
+    virtual void vfunc0C();
+    virtual void vfunc30(bool reset);
+    virtual void vfunc44();
+    virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */
+    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
+    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual const char* vfunc60(int index); /* 0x60 */
+    virtual const char* vfunc64(igMemoryPool* key); /* 0x64 */
+    virtual void vfunc68(int index, const char* name); /* 0x68 (alch128) */
+    virtual int vfunc6C(const char* name); /* 0x6C (alch128) */
+    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual int vfunc74(igMemoryPool* key); /* 0x74 */
+    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
+    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
+    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual void vfunc90(int flags); /* 0x90 (alch128) */
+    virtual void vfunc94(); /* 0x94 (alch128) */
+    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual void vfunc9C(); /* 0x9C (alch128) */
+    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
+    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
+    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
+    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
+    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
+    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
+    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
+    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
+    virtual igResult vfuncC4(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */
+    virtual void vfuncC8(int index); /* 0xC8: called for each record */
+    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
+    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
+    virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
+    virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
+    virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
+    virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
+    virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
+    virtual void vfuncE8(); /* 0xE8 placeholder, signature unknown */
+    virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
+    virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */
+    virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
+    virtual void vfuncF8(int level, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */
+    virtual void vfuncFC(int level); /* 0xFC: func_00159590 without one (alch257) */
+
+    int _unknown08;
+    int _flags; /* 0x0C (alch128): slot 0x90 sets it, slot 0x94 sets bit 3 */
+    int _unknown10;
+    igNamedPoolRecord _records[40];
+};
+
+extern "C" const char D_004299A0[];
+extern "C" const char D_004299B0[];
+extern "C" void func_001671A0(igRegistry* registry);
+
+extern "C" void func_00136720(igArkCore* core) {
+    if (core->_eventTracker) {
+        core->_eventTracker->vfuncB4();
+        func_0013FE10(core->_eventTracker, D_004299A0);
+    }
+    if (core->_unknown71) {
+        igRegistry* registry = D_00470908->_registry;
+        igMemoryPool* pool = registry ? func_00160E30(registry) : NULL;
+        if (pool) {
+            igEventTracker* tracker = pool->vfunc14C();
+            if (tracker) {
+                tracker->vfuncA8(D_004299B0);
+            }
+        }
+        func_001671A0(registry);
+        if (D_00470AC8) {
+            D_00470AC8->vfuncD4();
+        }
+    }
+}
 
 extern "C" void func_0014F3E0(void* block);
 /* Frees a meta object with its child, instance and field lists (func_0015D9B0 clears its name). */
@@ -13896,75 +13988,6 @@ igResult igMemoryPool::vfunc80(bool enable) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153EF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153F90);
-
-/* (alch125) The object behind vtable 0x460A00 (slot 0x98 makes the ark core's arena pool) keeps
-   40 named records of 0x90 bytes at 0x14: a key word, then a name. */
-struct igNamedPoolRecord {
-    igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
-    char _name[0x80];
-    igNamedObject* _object84; /* (alch128) passed to func_0015EC00 with the new name */
-    unsigned char _unknown88[0x04];
-    unsigned int _flags8C; /* bit 26: made on first lookup (func_00154050 calls slot 0xC4) */
-};
-
-
-/* (alch128) An igObject subclass with no meta of its own (slot 0x50 is its getMeta); its
-   slots past igObject's are declared from the vtable at 0x460A00. */
-class igNamedPoolTable : public igObject {
-public:
-    virtual igMetaObject* getMeta(); /* 0x50 returns D_0046FAE8 (alch242) */
-    virtual void vfunc0C();
-    virtual void vfunc30(bool reset);
-    virtual void vfunc44();
-    virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual const char* vfunc60(int index); /* 0x60 */
-    virtual const char* vfunc64(igMemoryPool* key); /* 0x64 */
-    virtual void vfunc68(int index, const char* name); /* 0x68 (alch128) */
-    virtual int vfunc6C(const char* name); /* 0x6C (alch128) */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
-    virtual int vfunc74(igMemoryPool* key); /* 0x74 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
-    virtual void vfunc90(int flags); /* 0x90 (alch128) */
-    virtual void vfunc94(); /* 0x94 (alch128) */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(); /* 0x9C (alch128) */
-    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
-    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
-    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual igResult vfuncC4(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */
-    virtual void vfuncC8(int index); /* 0xC8: called for each record */
-    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
-    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
-    virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
-    virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
-    virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
-    virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
-    virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
-    virtual void vfuncE8(); /* 0xE8 placeholder, signature unknown */
-    virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
-    virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */
-    virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
-    virtual void vfuncF8(int level, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */
-    virtual void vfuncFC(int level); /* 0xFC: func_00159590 without one (alch257) */
-
-    int _unknown08;
-    int _flags; /* 0x0C (alch128): slot 0x90 sets it, slot 0x94 sets bit 3 */
-    int _unknown10;
-    igNamedPoolRecord _records[40];
-};
 
 /* The pool of record index, made through slot 0xC4 when the record asks for it (bit 26); NULL
    past the 40 records. */
