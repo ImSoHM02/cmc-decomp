@@ -10603,7 +10603,25 @@ extern "C" igStringRef func_0021B260(igStringRefList* list) {
     return ((igStringRef*)list->_data)[0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__18igIniShaderFactoryFP14igSimpleShaderP12igShaderDataPv);
+extern "C" bool func_00219A80(igIniShaderFactory* factory, igSimpleShader* shader, void* arg);
+
+/* Builds the shader from the reloaded implementation with the data and the shader's pool held
+   for the call; falls back to igShaderFactory's build when there is no implementation or the
+   build fails. */
+bool igIniShaderFactory::vfunc54(igSimpleShader* shader, igShaderData* data, void* arg) {
+    bool fallback = true;
+    if (func_00214D40(this, true)) {
+        _data = (igInterpretedShaderData*)data;
+        _mp = func_00160E30(shader);
+        fallback = !func_00219A80(this, shader, arg);
+    }
+    if (fallback) {
+        igShaderFactory::vfunc54(shader, data, arg);
+    }
+    _data = NULL;
+    _mp = NULL;
+    return !fallback;
+}
 
 void igIniShaderFactory::vfunc60() {
     func_00163AB0(_fileCache);
