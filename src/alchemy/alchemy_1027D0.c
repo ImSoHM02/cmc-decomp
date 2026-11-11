@@ -5793,7 +5793,18 @@ void igViewportAttr::vfunc60(igVisualContext* context) {
     _farZ = farZ;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__33igVisualContextAttrDefaultManagerFP12igMetaObjecti);
+igRef<igAttr> igVisualContextAttrDefaultManager::vfunc58(igMetaObject* meta, int unitID) {
+    if (!meta || !_visualContext) {
+        return NULL;
+    }
+    igObjectRef object = func_0015D390(meta, func_00160E30(this));
+    igRef<igAttr> attr(igDynamicCast<igAttr>(object));
+    if (attr) {
+        attr->vfunc5C(unitID);
+        attr->vfunc60(_visualContext);
+    }
+    return attr;
+}
 
 void igAttr::vfunc60(igVisualContext* context) {
 }
