@@ -11123,7 +11123,6 @@ extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list) {
 void igContext::vfunc64(igDriverDatabase* database) {
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0013DD90(igDriverDatabase* database, igFile* file);
 extern "C" char D_00429AD8[];
 extern "C" char D_00429AE8[];
@@ -11143,18 +11142,14 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
         }
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
-            folder->_folderName = path;
-            igRef<igStringObj> full = folder->vfunc54(name._string);
-            const char* text = full->_buffer;
-            file = database->_databaseFile->vfunc5C(text == NULL ? D_003F0408 : text, D_00429AE8);
+            folder->setFolderName(path);
+            file = database->_databaseFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
         }
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
-        folder->_folderName = (const char*)func_00135580(D_00470908);
-        igRef<igStringObj> full = folder->vfunc54(name._string);
-        const char* text = full->_buffer;
-        file = database->_databaseFile->vfunc5C(text == NULL ? D_003F0408 : text, D_00429AE8);
+        folder->setFolderName((const char*)func_00135580(D_00470908));
+        file = database->_databaseFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
         database->_databaseFile = NULL;
@@ -11166,9 +11161,6 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
     database->_databaseFile = NULL;
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D410);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D960);
 
@@ -19373,7 +19365,6 @@ void igRegistry::vfunc28() {
     func_00161BB0(_valueTable, 0x100);
 }
 
-#ifdef NON_MATCHING
 extern "C" char D_004298A8[];
 extern "C" char D_00429AE8[];
 extern "C" void func_001671A0(igRegistry* registry);
@@ -19392,18 +19383,14 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
         }
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
-            folder->_folderName = path;
-            igRef<igStringObj> full = folder->vfunc54(name._string);
-            const char* text = full->_buffer;
-            file = registry->_registryFile->vfunc5C(text == NULL ? D_003F0408 : text, D_00429AE8);
+            folder->setFolderName(path);
+            file = registry->_registryFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
         }
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
-        folder->_folderName = (const char*)func_00135580(D_00470908);
-        igRef<igStringObj> full = folder->vfunc54(name._string);
-        const char* text = full->_buffer;
-        file = registry->_registryFile->vfunc5C(text == NULL ? D_003F0408 : text, D_00429AE8);
+        folder->setFolderName((const char*)func_00135580(D_00470908));
+        file = registry->_registryFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
         return false;
@@ -19413,9 +19400,6 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
     registry->_registryFile->vfunc60();
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165840);
-#endif
 
 extern "C" const char* func_00167980(igRegistry* registry, int section);
 extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
