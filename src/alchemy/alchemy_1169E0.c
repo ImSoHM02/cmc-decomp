@@ -9245,7 +9245,54 @@ extern "C" void func_00134EF0(igArkCore* core, int version) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134F50);
+/* Initialises the ark core's fields (called from func_00134CD0); returns core. */
+extern "C" igArkCore* func_00134F50(igArkCore* core) {
+    core->_unknown394 = NULL;
+    core->_unknown398 = NULL;
+    core->_unknown14 = false;
+    core->_unknown15 = false;
+    core->_unknown16 = false;
+    core->_poolsReady = false;
+    core->_metaObjectList = NULL;
+    core->_unknown30 = NULL;
+    core->_unknown20 = NULL;
+    core->_unknown24 = NULL;
+    core->_unknown28 = NULL;
+    core->_unknown2C = NULL;
+    core->_registry = NULL;
+    core->_unknown44 = NULL;
+    core->_unknown48 = NULL;
+    core->_unknown70 = false;
+    core->_unknown71 = false;
+    core->_unknown72 = false;
+    core->_unknown73 = false;
+    core->_unknown74 = false;
+    core->_failOnDllVersionMismatch = false;
+    core->_unknown76 = false;
+    core->_unknown78 = 0x80000;
+    core->_unknown7C = -1;
+    core->_unknown80 = -1;
+    core->_unknown84 = -1;
+    core->_unknown88 = -1;
+    core->_unknown8C[0] = 0;
+    core->_unknown10C[0] = 0;
+    core->_unknown18C[0] = 0;
+    core->_eventTrackerFileName[0] = 0;
+    core->_symbolsFileName[0] = 0;
+    core->_symbolTable = NULL;
+    core->_eventTracker = NULL;
+    core->_metaObjectPool = NULL;
+    core->_unknown5C = false;
+    core->_unknown60 = NULL;
+    core->_unknown58 = NULL;
+    core->_unknown64 = NULL;
+    core->_unknown68 = NULL;
+    core->_driverDatabase = NULL;
+    core->_vTablePointerOffset = 0;
+    core->_unknown4C = NULL;
+    core->_unknown6C = NULL;
+    return core;
+}
 
 extern "C" void func_00135010(igMetaObject** meta, const char* name) {
     *meta = func_00120590(NULL);
@@ -15406,7 +15453,34 @@ extern "C" igObject* func_001620C0(igObjectList* list, igMetaField* field, int v
     return object;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162150);
+/* Binary search of a list sorted on an unsigned field: the index of an object whose field
+   equals value, else where value would go; -1 without a field. */
+extern "C" int func_00162150(igObjectList* list, igMetaField* field, int value) {
+    if (!field) {
+        return -1;
+    }
+    int count = list->_count;
+    if (count <= 0) {
+        return 0;
+    }
+    int low = 0;
+    int high = count - 1;
+    while (low < high) {
+        int mid = (low + high) >> 1;
+        unsigned int key = *(unsigned int*)((char*)((igObject**)list->_data)[mid] + field->_offset);
+        if (key < value) {
+            low = mid + 1;
+        } else if (value < key) {
+            high = mid - 1;
+        } else {
+            return mid;
+        }
+    }
+    if (*(unsigned int*)((char*)((igObject**)list->_data)[low] + field->_offset) < value) {
+        return low + 1;
+    }
+    return low;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162210);
 

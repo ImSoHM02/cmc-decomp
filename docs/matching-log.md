@@ -5473,3 +5473,10 @@ Lane alch286 (chain alch252), units alchemy_1169E0 and alchemy_1DDC30, 3.0b52.
 - Open with rows: `func_0013DD90` (char re-extension), `func_00162150` (final delay slot).
 - Not tried: igArkCore's initialiser `func_00134F50` needs many header fields (one batched
   header edit); func_00154050/func_00154220 need the pool-manager class with 40 0x90 records.
+
+## rename18
+- Batch (one re-split, one full build): igFile 0x88 `vfunc88` -> `gets` on igFile, igMediaFile, igPsx2File, igMemoryFile (symbols `gets__...FPci`); `igObject.h` igref1 comment qualified (func_0016DAA0's take-over stores no tag byte, ruling alch283); igArkCore fields 0x14, 0x16, 0x20, 0x44..0x4C, 0x58..0x6C, 0x70..0x74, 0x76, 0x78..0x88 as func_00134F50 writes them.
+- Dropped: the igSorter swap. An `igTDataList<T>::swap(int, int)` member with the first read through `T get(int) const`: func_00228D00 23 diffs (46 vs 44 words, `_data` re-read); through `T& get(int)`: 13 (the test-only swap's count); neither exact, so not committed (ruling alch284). The pool manager (vtable D_00460A00): not reached.
+- Exact: `func_00134F50` (igArkCore initialiser; the stores in the target's order, `return core`).
+- Exact: `func_00162150` (binary search; the ending as the twin func_00116490's: `return low + 1;` then `return low;`).
+- Not exact: `func_0013DD90` 4 diffs with `int c` for the scan (raw/length registers swapped; two declaration placements no help).
