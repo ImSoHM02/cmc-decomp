@@ -6437,3 +6437,10 @@ Lane on the null-default delay slot (from `3ca24513`).
 ## alch376
 - `func_0020AD20`: still guarded at 26 diff; now written with the inline members `igAttrStackManager::push(igAttr*)`/`pop(igAttr*)` (ruling alch372) for every push and pop. The pass loops match without C89 declarations; the two `_matrixOptimization` blocks keep a register order (row).
 - `func_0020E680`: two more tries (C89 `n`, an inline matrix-list getter), both 120 diff; row extended. Nothing else started: the next candidates (`func_002132F0`, `func_002211F0`, `func_0020FF70`, `func_00231CC0`) are 240-280 instructions each, too big for the clock left.
+
+## alch375
+- igImage `vfunc5C` (1204 bytes): exact and bare. Levers: scalars declared first (C89 style) in the order srcBytesPerRow, srcDepth, srcImage, toFunc, fromFunc, image, y, dstLine, srcWidth, srcHeight, srcRow, which gives the target's spill slots and s0/s1/s2; the row counter declared before the row pointer keeps y in fp and the pointer on the stack. The converters are called `(dst, src, count, NULL)` (rename34).
+- igImage `vfunc58` (1004 bytes): guarded; exact with `int width, int height` (cmpfn). Levers: `bool ok = func_001A0950(...); if (!ok) return;` for the `andi 0xFF`; `igImage* src = source; if (temp) src = temp;` for the delay-slot select; `x * (bits >> 3)` and `y * bytesPerRow` operand order. Row; rename in proposed-names.
+- `func_00115310` (1048 bytes): exact and bare, first try: two static inlines `isNearOne`/`isNearZero` (`v >= lo && v <= hi`, used 4 and 12 times) give the materialised bool per element; 0.999999f, 1.000001f, -1e-6f, 1e-6f have the target's bits.
+- `func_001D5100` (1176 bytes): guarded, 152 diff after three tries. Row.
+- igVisualContextAttrDefaultManager `vfunc58` (416 bytes): exact and bare, first try: early `return NULL;` when the meta or `_visualContext` is null, `igObjectRef object = func_0015D390(meta, func_00160E30(this));`, `igRef<igAttr> attr(igDynamicCast<igAttr>(object));`, then slots 0x5C (unit) and 0x60 (context) when set.

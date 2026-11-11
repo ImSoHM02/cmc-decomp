@@ -5707,7 +5707,29 @@ int igVertexBlendMatrixAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0xD);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00115310);
+static inline bool isNearOne(float v) {
+    return v >= 0.999999f && v <= 1.000001f;
+}
+
+static inline bool isNearZero(float v) {
+    return v >= -1e-6f && v <= 1e-6f;
+}
+
+/* Stores the skeleton transform and its inverse and notes whether the transform is the
+   identity to within 1e-6 per element (alch375). */
+extern "C" void func_00115310(igVertexBlendMatrixListAttr* attr, igMatrix44f* transform, igMatrix44f* inverse) {
+    if (isNearOne(transform->m[0][0]) && isNearZero(transform->m[0][1]) && isNearZero(transform->m[0][2]) && isNearZero(transform->m[0][3]) &&
+        isNearZero(transform->m[1][0]) && isNearOne(transform->m[1][1]) && isNearZero(transform->m[1][2]) && isNearZero(transform->m[1][3]) &&
+        isNearZero(transform->m[2][0]) && isNearZero(transform->m[2][1]) && isNearOne(transform->m[2][2]) && isNearZero(transform->m[2][3]) &&
+        isNearZero(transform->m[3][0]) && isNearZero(transform->m[3][1]) && isNearZero(transform->m[3][2]) && isNearOne(transform->m[3][3])) {
+        attr->_isSkeletonTransformIdentity = true;
+    } else {
+        attr->_isSkeletonTransformIdentity = false;
+    }
+    attr->_skeletonTransform = *transform;
+    attr->_skeletonInverseTransform = *inverse;
+    attr->_isSkeletonTransformSet = true;
+}
 
 extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
 extern "C" void func_00115310(igVertexBlendMatrixListAttr* attr, igMatrix44f* transform, igMatrix44f* inverse);
@@ -5771,7 +5793,18 @@ void igViewportAttr::vfunc60(igVisualContext* context) {
     _farZ = farZ;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__33igVisualContextAttrDefaultManagerFP12igMetaObjecti);
+igRef<igAttr> igVisualContextAttrDefaultManager::vfunc58(igMetaObject* meta, int unitID) {
+    if (!meta || !_visualContext) {
+        return NULL;
+    }
+    igObjectRef object = func_0015D390(meta, func_00160E30(this));
+    igRef<igAttr> attr(igDynamicCast<igAttr>(object));
+    if (attr) {
+        attr->vfunc5C(unitID);
+        attr->vfunc60(_visualContext);
+    }
+    return attr;
+}
 
 void igAttr::vfunc60(igVisualContext* context) {
 }

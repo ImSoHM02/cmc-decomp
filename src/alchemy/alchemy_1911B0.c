@@ -4845,7 +4845,61 @@ void igImage::vfunc54(igImage* other, bool flag) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_001A0950(igImage* image, int format, igImage* source);
+extern "C" int func_001A4150(int format);
+
+/* alch375: exact (1004 bytes, cmpfn) once the signature is (igImage*, int, int, int, int): the
+   target never zero-extends width or height (rename batch, docs/proposed-names.md). */
+void igImage::vfunc58(igImage* source, int x, int y, unsigned short width, unsigned short height) {
+    igRef<igImage> temp;
+    igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    int bits = source->_bitsRed + source->_bitsGrn + source->_bitsBlu + source->_bitsAlpha + source->_bitsIdx + source->_bitsInt + source->_bitsDepth;
+    if (bits & 7) {
+        temp.instantiate(func_00160E30(this));
+        bool ok = func_001A0950(temp, func_001A4150(source->_pfmt), source);
+        if (!ok) {
+            return;
+        }
+        vfunc54(temp, false);
+    } else {
+        vfunc54(source, false);
+    }
+    igImage* src = source;
+    if (temp) {
+        src = temp;
+    }
+    _px = width;
+    _py = height;
+    int imageSize;
+    int bytesPerRow;
+    unsigned int depth;
+    func_001A27B0(this, _pfmt, _px, _py, &imageSize, &depth, &bytesPerRow);
+    _imageSize = imageSize;
+    _pz = depth;
+    _bytesPerRow = bytesPerRow;
+    _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+    _localImage = true;
+    int srcBits = src->_bitsRed + src->_bitsGrn + src->_bitsBlu + src->_bitsAlpha + src->_bitsIdx + src->_bitsInt + src->_bitsDepth;
+    unsigned char* dst = _pImage;
+    unsigned char* row = src->_pImage + y * src->_bytesPerRow + x * (srcBits >> 3);
+    for (int i = 0; i < height; i++) {
+        memcpy(dst, row, _bytesPerRow);
+        row += src->_bytesPerRow;
+        dst += _bytesPerRow;
+    }
+    if (source->_pClut) {
+        _pClut.instantiate(func_00160E30(this));
+        func_0019E5A0(_pClut, source->_pClut, true);
+    }
+    int sourceBits = source->_bitsRed + source->_bitsGrn + source->_bitsBlu + source->_bitsAlpha + source->_bitsIdx + source->_bitsInt + source->_bitsDepth;
+    if (sourceBits & 7) {
+        func_001A0950(this, source->_pfmt, this);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__7igImageFP7igImageiiUsUs);
+#endif
 
 int func_001A0310(int value, int limit, float scale) {
     int result = (int)(0.5f + value * scale);
@@ -4859,7 +4913,97 @@ extern "C" void func_001A0350(igImage* image, igClut* clut) {
     image->_pClut = clut;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc5C__7igImageFiiP7igImage);
+extern "C" bool func_001A3400(int format);
+extern "C" int func_001A4150(int format);
+
+void igImage::vfunc5C(int width, int height, igImage* source) {
+    int srcBytesPerRow;
+    unsigned int srcDepth;
+    unsigned char* srcImage;
+    igImageConvertFunc toFunc;
+    igImageConvertFunc fromFunc;
+    unsigned char* image;
+    int y;
+    unsigned char* dstLine;
+    unsigned int srcWidth;
+    unsigned int srcHeight;
+    unsigned char* srcRow;
+    igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    if (!source) {
+        source = this;
+    } else {
+        vfunc54(source, false);
+    }
+    IG_GFX_TEXTURE_FORMAT format = source->_pfmt;
+    srcRow = NULL;
+    toFunc = NULL;
+    srcBytesPerRow = source->_bytesPerRow;
+    fromFunc = NULL;
+    srcWidth = source->_px;
+    srcHeight = source->_py;
+    srcDepth = source->_pz;
+    unsigned int order = source->_order;
+    srcImage = source->_pImage;
+    int imageSize = source->_imageSize;
+    unsigned int depth = srcDepth;
+    int bytesPerRow = srcBytesPerRow;
+    unsigned char* dstRow = NULL;
+    if (func_001A3400(source->_pfmt)) {
+        int rowFormat = func_001A4150(format);
+        int dstBytesPerRow;
+        int dstImageSize;
+        func_001A27B0(this, (IG_GFX_TEXTURE_FORMAT)rowFormat, srcWidth, srcHeight, &imageSize, &depth, &bytesPerRow);
+        srcRow = (unsigned char*)func_00160BE0(this, bytesPerRow, 0x80);
+        toFunc = convert->vfunc54(order, format, true);
+        fromFunc = convert->vfunc54(order, format, false);
+        func_001A27B0(this, (IG_GFX_TEXTURE_FORMAT)rowFormat, width, height, &dstImageSize, &depth, &dstBytesPerRow);
+        dstRow = (unsigned char*)func_00160BE0(this, dstBytesPerRow, 0x80);
+    }
+    float scaleX = (float)srcWidth / (float)width;
+    float scaleY = (float)srcHeight / (float)height;
+    _px = width;
+    _py = height;
+    int newImageSize;
+    int newBytesPerRow;
+    unsigned int newDepth;
+    func_001A27B0(this, format, _px, _py, &newImageSize, &newDepth, &newBytesPerRow);
+    _imageSize = newImageSize;
+    _pz = newDepth;
+    _bytesPerRow = newBytesPerRow;
+    image = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+    dstLine = image;
+    for (y = 0; y < height; y++) {
+        int sy = func_001A0310(y, srcHeight, scaleY);
+        if (toFunc) {
+            toFunc(srcRow, srcImage + sy * srcBytesPerRow, srcWidth, NULL);
+        } else {
+            dstRow = dstLine;
+            srcRow = srcImage + sy * srcBytesPerRow;
+        }
+        for (int x = 0; x < width; x++) {
+            int sx = func_001A0310(x, srcWidth, scaleX);
+            memcpy(dstRow + x * srcDepth, srcRow + sx * srcDepth, srcDepth);
+        }
+        if (fromFunc) {
+            fromFunc(dstLine, dstRow, width, NULL);
+        }
+        dstLine += _bytesPerRow;
+    }
+    if (func_001A3400(source->_pfmt)) {
+        func_00160D80(this, dstRow);
+        func_00160D80(this, srcRow);
+    }
+    if (_pImage && _localImage) {
+        func_0014F610(_pImage);
+    }
+    _pImage = image;
+    _localImage = true;
+    if (func_001A33F0(source->_pfmt) && source != this && source->_pClut) {
+        igRef<igClut> clut(igClut::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        func_0019E5A0(clut, source->_pClut, true);
+        func_001A0350(this, clut);
+    }
+}
 
 extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igImageConvert** converter) {
     bool ok = false;
