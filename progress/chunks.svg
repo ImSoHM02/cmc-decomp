@@ -10,7 +10,7 @@
 <clipPath id="block"><rect width="12" height="12" rx="2"/></clipPath>
 <rect class="bg" width="840" height="504"/>
 <text class="ink" x="16" y="32" font-size="20" font-weight="700">33.01% of all code is linked from C</text>
-<text class="sub" x="16" y="53" font-size="12.5">33.36% matched one by one, 42.43% written in C. Each block is 8 KB of code, in address order.</text>
+<text class="sub" x="16" y="53" font-size="12.5">33.36% matched one by one, 42.45% written in C. Each block is 8 KB of code, in address order.</text>
 <rect class="linked" x="16" y="67" width="12" height="12" rx="2"/>
 <text class="sub" x="34" y="78" font-size="12.5">Linked (in C, in the build)</text>
 <rect class="matched" x="230" y="67" width="12" height="12" rx="2"/>
@@ -262,7 +262,7 @@
 <g transform="translate(500 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="10.04" width="12" height="1.96"/><rect class="written" y="9.77" width="12" height="0.27"/></g>
 <g transform="translate(514 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="9.49" width="12" height="2.51"/><rect class="written" y="9.17" width="12" height="0.32"/></g>
 <g transform="translate(528 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="10.46" width="12" height="1.54"/></g>
-<g transform="translate(542 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.40" width="12" height="5.60"/><rect class="written" y="6.05" width="12" height="0.35"/></g>
+<g transform="translate(542 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.40" width="12" height="5.60"/><rect class="written" y="5.46" width="12" height="0.94"/></g>
 <g transform="translate(556 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.09" width="12" height="3.91"/></g>
 <g transform="translate(570 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.07" width="12" height="3.93"/></g>
 <g transform="translate(584 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="4.63" width="12" height="7.37"/><rect class="written" y="3.98" width="12" height="0.64"/></g>
