@@ -17134,12 +17134,12 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165FC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166020);
 
-extern "C" igRegistryValue* func_00167610(igRegistry* registry, const char* section, const char* name, int create);
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
 extern "C" bool func_0016AF10(igStringObj* string, int* value);
-extern "C" int func_001670B0(igRegistry* registry, const char* section, const char* name, int value);
+extern "C" int func_001670B0(igRegistry* registry, int section, const char* name, int value);
 
 /* Reads an int value from the registry, storing (and optionally creating) the default when absent. */
-extern "C" bool func_00166100(igRegistry* registry, const char* section, const char* name, int* value,
+extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value,
                              int defaultValue, int create) {
     bool found = false;
     igRegistryValue* entry = func_00167610(registry, section, name, 0);
@@ -17155,13 +17155,30 @@ extern "C" bool func_00166100(igRegistry* registry, const char* section, const c
     return found;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001661C0);
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
+
+/* Reads a string object from the registry, storing (and optionally creating) the default when absent. */
+extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name,
+                              igRef<igStringObj>* value, const char* defaultValue, int a) {
+    igRegistryValue* entry = func_00167610(registry, section, name, 0);
+    if (entry) {
+        *value = entry->_value;
+    } else {
+        igRef<igStringObj> string(func_0011A840(func_00160E30(registry)), igTakeOver);
+        func_0016ACE0(string, defaultValue);
+        *value = string;
+        if (a) {
+            func_00167100(registry, section, name, defaultValue);
+        }
+    }
+    return entry != NULL;
+}
 
 #ifdef NON_MATCHING
-extern "C" int func_00167100(igRegistry* registry, const char* section, const char* name, const char* value);
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
 
 /* Reads a string value from the registry, storing (and optionally creating) the default when absent. */
-extern "C" bool func_00166360(igRegistry* registry, const char* section, const char* name, igStringRef* value,
+extern "C" bool func_00166360(igRegistry* registry, int section, const char* name, igStringRef* value,
                              const char* defaultValue, int create) {
     igRegistryValue* entry = func_00167610(registry, section, name, 0);
     if (entry) {
@@ -17202,11 +17219,11 @@ extern "C" int func_001670A0(igRegistry* registry) {
     return registry->_valueTable->getCount();
 }
 
-extern "C" igRegistryValue* func_00167610(igRegistry* registry, const char* section, const char* name, int create);
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
 extern "C" void func_0016B000(igStringObj* string, int value, const char* format);
 
 /* Stores an int value in the registry. */
-extern "C" int func_001670B0(igRegistry* registry, const char* section, const char* name, int value) {
+extern "C" int func_001670B0(igRegistry* registry, int section, const char* name, int value) {
     igRegistryValue* entry = func_00167610(registry, section, name, 1);
     if (!entry) {
         return 0;
@@ -17216,7 +17233,7 @@ extern "C" int func_001670B0(igRegistry* registry, const char* section, const ch
 }
 
 /* Stores a string value in the registry. */
-extern "C" int func_00167100(igRegistry* registry, const char* section, const char* name, const char* value) {
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value) {
     igRegistryValue* entry = func_00167610(registry, section, name, 1);
     if (!entry) {
         return 0;
@@ -17228,7 +17245,7 @@ extern "C" int func_00167100(igRegistry* registry, const char* section, const ch
 extern "C" void func_0016B050(igStringObj* string, int value, int flag);
 
 /* Stores a bool value in the registry. */
-extern "C" int func_00167150(igRegistry* registry, const char* section, const char* name, int value) {
+extern "C" int func_00167150(igRegistry* registry, int section, const char* name, int value) {
     igRegistryValue* entry = func_00167610(registry, section, name, 1);
     if (!entry) {
         return 0;
@@ -17257,9 +17274,115 @@ extern "C" void func_001671A0(igRegistry* registry) {
     func_00161A50(registry->_valueTable);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167270);
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int a);
+extern "C" void func_001679D0(igRegistry* registry, igFile* file, const char* line, int lineNumber, int overwrite);
+extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, int* line);
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
+extern "C" char D_0042B000[];
+extern "C" char D_0042B010[];
+extern "C" char D_0042B060[];
+extern "C" char D_0042B0C0[];
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167450);
+/* Reads a registry file: '#' lines go to func_001679D0, "[section]" selects the section,
+   "name = value" stores the value (unless present and not overwriting); then reads
+   "showRegistryQueries". */
+extern "C" void func_00167270(igRegistry* registry, igFile* file, int overwrite) {
+    char line[0x1000];
+    char name[0x1000];
+    char value[0x1000];
+    int lineNumber = 0;
+    int section = -1;
+    char sep;
+    bool show;
+    while (func_00167450(registry, file, line, &lineNumber)) {
+        if (sscanf(line, D_0042B000, value) > 0) {
+            if (value[0] == '#') {
+                func_001679D0(registry, file, line, lineNumber, overwrite);
+            } else if (sscanf(line, D_0042B010, value) == 1) {
+                section = func_00165E70(registry, value, 1);
+            } else {
+                int n = sscanf(line, D_0042B060, name, &sep, value);
+                if (n > 0 && n != 1 && (n <= 1 || sep == '=')) {
+                    if (n == 2) {
+                        value[0] = 0;
+                    }
+                    if (overwrite || !func_00167610(registry, section, name, 0)) {
+                        func_00167100(registry, section, name, value);
+                    }
+                }
+            }
+        }
+    }
+    igRegistry* global = D_00470908->_registry;
+    show = registry->_showQueries;
+    func_001668A0(global, 2, D_0042B0C0, &show, show, 0);
+    registry->_showQueries = show;
+    if (registry->_showQueries && global == registry) {
+        func_001668A0(global, 2, D_0042B0C0, &show, show, 0);
+    }
+}
+
+/* Reads one logical line of a registry file into buffer (at most 0xFFF characters): leading
+   blanks skipped, '\r' dropped, ';' and "//" start a comment, a '\\' before the newline joins the
+   next line; counts the lines read in *line. Returns whether a line was read. */
+extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, int* line) {
+    int c = file->vfunc7C();
+    int prev = 0;
+    bool comment = false;
+    int length = 0;
+    bool result = false;
+    bool leading = true;
+    while (c != -1 && c != 0) {
+        while (leading) {
+            if (c == ' ' || c == '\t') {
+                prev = c;
+                c = file->vfunc7C();
+            } else {
+                leading = false;
+            }
+        }
+        if (c == '\r') {
+            c = file->vfunc7C();
+            continue;
+        }
+        if (c != '\n') {
+            if (!comment) {
+                if (c == ';') {
+                    comment = true;
+                } else if (c == '/' && prev == '/') {
+                    length--;
+                    comment = true;
+                } else {
+                    if (length < 0xFFF) {
+                        buffer[length] = c;
+                    }
+                    length++;
+                }
+            }
+        } else {
+            if (prev != '\\') {
+                break;
+            }
+            leading = true;
+            (*line)++;
+            if (!comment) {
+                length--;
+            }
+        }
+        prev = c;
+        c = file->vfunc7C();
+    }
+    if (length > 0 || c != -1) {
+        result = true;
+        (*line)++;
+    }
+    if (!(length < 0x1000)) {
+        length = 0xFFF;
+    }
+    buffer[length] = 0;
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167610);
 
