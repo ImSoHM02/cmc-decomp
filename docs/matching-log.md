@@ -6274,3 +6274,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - func_00168720 guarded (row): exact in the objdiff base, 140 diffs in the full build. The base-register shape (`&obj->field` in an s-register instead of the object) appears only in the full build here; in func_00164420 a direct `_location =` gives it in the base build too.
 - func_00188EF0 (registry flag D_0042F060: two igPsx2File as the default files, 145 instructions, 580 bytes) exact in the full build, bare: `first->setPrefix(D_00470CA0)` through a new inline `igPsx2File::setPrefix` (as igPluginRepository::setLocation) keeps the object as the base register; the direct `first->_prefix = ...` put the field's address there (113 diffs). The same lever is the next step for func_00168720's pool sets.
 - func_00169890: `found` typed `void*` gives the same 22 diffs (row).
+
+## nulldef7
+
+- func_00188930 (alchemy_1169E0, 772 bytes) exact on the third try: the lever on the registry folder; the loop's `if (fd < 0) free; else { fioClose; break; }` (the fail arm first; the other order put fioClose first, 77 diffs); `strlen(found) > 0xFB` gives the target's `sltiu at` + `bnez at`, `>= 0xFC` gives `sltiu v0` (the same as func_0016E4E0's clamp in report6).
+- func_00188020 (alchemy_1169E0, 648 bytes) guarded at 16 diffs: `igTakeReference()` gives the zero byte at 0x54 (`igTakeOver` gives none: 153 diffs); the select into `igStringRef path(...)` then `return path;` gives the temp at 0x58 and the copy into the sret slot. Left: every inlined `appendText` has the string in s1 and the length in s3, the target the other way; a copy inline with swapped parameters, `unsigned int end`, and the loop locals declared at the block top all stay at 16; the call written out is 131.
+- `toupper` is not in the project's `ctype.h`; declared above func_00188020 (`extern "C" int toupper(int c);`, as game_3D6B00 does).
