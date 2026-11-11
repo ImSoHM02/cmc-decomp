@@ -29,9 +29,9 @@ public:
     virtual int vfunc78(); /* 0x78 */ /* hand: alch20 */
     virtual int vfunc7C(); /* 0x7C getc */ /* (alch120) */
     virtual int vfunc80(int c); /* 0x80 override; ungetc(c) (alch123) */
-    virtual int vfunc84(); /* 0x84 override; signature from igFile */ /* hand: toolsfix6 */
+    virtual int putc(int c); /* 0x84 override */ /* hand: rename27 */
     virtual char* gets(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: rename14, name rename18 */
-    virtual int vfunc8C(); /* 0x8C override; signature from igFile */ /* hand: toolsfix6 */
+    virtual int puts(const char* s); /* 0x8C override */ /* hand: rename27 */
     virtual int vfunc90(int offset, int whence); /* 0x90 seek */ /* hand: rename5 */
     virtual int vfunc94(); /* 0x94 override; signature from igFile */ /* hand: toolsfix6 */
     virtual const char* vfunc9C(const char* name); /* 0x9C sets _completeFilename from name and returns it */ /* hand: sig11 */
