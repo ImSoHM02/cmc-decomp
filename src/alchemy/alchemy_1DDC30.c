@@ -13777,7 +13777,33 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc98__19igVertexArrayH
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002338A0);
 
+#ifdef NON_MATCHING
+extern "C" void func_002338A0(igVec3f* tangent, igVec3f* binormal, const igVec3f* p0, const igVec3f* p1,
+                              const igVec3f* p2, const igVec2f* t0, const igVec2f* t1, const igVec2f* t2);
+
+/* igVertexArrayHelper's per-triangle tangent space: the tangent and binormal of the triangle
+   (i0, i1, i2) from the locked positions and texture coordinates, added to each of its three
+   vertices' entries in the two lists. */
+extern "C" void func_00233B80(int i0, int i1, int i2, igVertexArrayLock positions, igVertexArrayLock texCoords,
+                              igRef<igVec3fList> tangents, igRef<igVec3fList> binormals) {
+    igVec3f tangent;
+    igVec3f binormal;
+    func_002338A0(&tangent, &binormal, (const igVec3f*)(positions._data + i0 * positions._stride),
+                  (const igVec3f*)(positions._data + i1 * positions._stride),
+                  (const igVec3f*)(positions._data + i2 * positions._stride),
+                  (const igVec2f*)(texCoords._data + i0 * texCoords._stride),
+                  (const igVec2f*)(texCoords._data + i1 * texCoords._stride),
+                  (const igVec2f*)(texCoords._data + i2 * texCoords._stride));
+    ((igVec3f*)tangents->_data)[i0] += tangent;
+    ((igVec3f*)tangents->_data)[i1] += tangent;
+    ((igVec3f*)tangents->_data)[i2] += tangent;
+    ((igVec3f*)binormals->_data)[i0] += binormal;
+    ((igVec3f*)binormals->_data)[i1] += binormal;
+    ((igVec3f*)binormals->_data)[i2] += binormal;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFv);
 
