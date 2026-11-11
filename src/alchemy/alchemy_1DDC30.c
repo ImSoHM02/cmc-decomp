@@ -9494,7 +9494,56 @@ extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) 
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002087A0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208830);
+/* View of the geometry class whose common-traversal callback is func_00208830 (name unknown):
+   a fade by the distance of its centre from the eye. Invented names (alch324). */
+struct UnkFadeGeometry : public igGeometry {
+    unsigned char _unknown2C[0x1C];
+    int _fadeMode; /* 0x48: 0 linear, 1 squared, 2 square root, 3 always opaque */
+    igVec3f _center; /* 0x4C */
+    float _near; /* 0x58: fully opaque at or below this distance */
+    float _far; /* 0x5C: fully transparent at or beyond this distance */
+};
+extern "C" void func_002211F0(UnkFadeGeometry* geometry, float alpha);
+/* Fades the geometry by the eye-space distance of its centre (through the current model-view
+   matrix), then draws it as a geometry. */
+extern "C" int func_00208830(igCommonTraversal* traversal, UnkFadeGeometry* geometry) {
+    igVec3f eye;
+    igVec3f center = geometry->_center;
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_cachedOverride >= 0) {
+        top = ((igModelViewMatrixAttr**)stack->_data)[stack->_cachedOverride];
+    } else if (stack->_count != 0) {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    } else {
+        top = (igModelViewMatrixAttr*)(igAttr*)stack->_default;
+    }
+    const igMatrix44f* matrix = &top->_m;
+    if (geometry->_flags & 0x20) {
+        return 0;
+    }
+    func_001DC690(&eye, &center, matrix);
+    float distance = sqrtf(eye.x * eye.x + eye.y * eye.y + eye.z * eye.z);
+    float nearD = geometry->_near;
+    float farD = geometry->_far;
+    if (distance <= nearD || geometry->_fadeMode == 3) {
+        func_002211F0(geometry, 1.0f);
+    } else if (distance >= farD) {
+        func_002211F0(geometry, 0.0f);
+    } else {
+        float t = (farD - distance) / (farD - nearD);
+        if (geometry->_fadeMode == 0) {
+            func_002211F0(geometry, t);
+        } else if (geometry->_fadeMode == 1) {
+            func_002211F0(geometry, t * t);
+        } else if (geometry->_fadeMode == 2) {
+            func_002211F0(geometry, sqrtf(t));
+        }
+    }
+    return func_00209FF0(traversal, geometry);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208A10);
 
