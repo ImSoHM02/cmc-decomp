@@ -12353,7 +12353,51 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6610);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6C60);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7050);
+extern "C" void func_00241A10(int i, int lo, int mant, int exp);
+extern "C" void func_00246FF0(int i, void* value);
+
+/* Multi-pass texturing: for each pass after the first, hands the PS2 layer the texture
+   coordinates of the pass's unit (from `first` unless an index array is bound), with the
+   fixed-point format of integer coordinate lists. */
+extern "C" void func_001C7050(igPsx2VisualContext* context, igVertexDataList* list, int first) {
+    if (context->_bMultiPassNum > 1 && context->_pixelPipelineMode == 3) {
+        for (int i = 1; i < context->_bMultiPassNum; i++) {
+            igVertexData* vdata = func_001A8850(list, IG_VERTEX_COMPONENT_TEXCOORD, context->_texCoordIndex[i]);
+            char* coords = NULL;
+            if (vdata) {
+                igDataList* data = vdata->_data;
+                igVec2fList* floats;
+                if (data && func_00160B00(data, igVec2fList::_Meta)) {
+                    floats = (igVec2fList*)data;
+                } else {
+                    floats = NULL;
+                }
+                if (floats) {
+                    coords = (char*)floats->_data;
+                } else {
+                    data = vdata->_data;
+                    if (igCharList::_Meta == data->getMeta()) {
+                        func_00241A10(2, 1, 7 - vdata->_componentFraction, vdata->_componentFraction);
+                        coords = (char*)data->_data;
+                    } else if (igUnsignedCharList::_Meta == data->getMeta()) {
+                        func_00241A10(2, 0, 8 - vdata->_componentFraction, vdata->_componentFraction);
+                        coords = (char*)data->_data;
+                    } else if (igShortList::_Meta == data->getMeta()) {
+                        func_00241A10(2, 1, 15 - vdata->_componentFraction, vdata->_componentFraction);
+                        coords = (char*)data->_data;
+                    } else if (igUnsignedShortList::_Meta == data->getMeta()) {
+                        func_00241A10(2, 0, 16 - vdata->_componentFraction, vdata->_componentFraction);
+                        coords = (char*)data->_data;
+                    }
+                }
+                if (!context->_pIndexArray) {
+                    coords += first * 8;
+                }
+            }
+            func_00246FF0(i, coords);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
