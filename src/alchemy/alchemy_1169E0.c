@@ -18386,7 +18386,40 @@ void igObjectDirEntry::vfunc2C() {
     igObject::vfunc2C();
 }
 
+#ifdef NON_MATCHING
+/* Shares object entries through the file's entry pool, as igMemoryDirEntry::vfunc60: an entry
+   of the same type meta and name is returned in place of this one, else this one is added. */
+igDirEntry* igObjectDirEntry::vfunc60(igIGBFile* file) {
+    igRef<igObjectList> pool = file->_entryPool;
+    if (!pool) {
+        return this;
+    }
+    int i;
+    int index = getMeta()->_index;
+    if (pool->_count <= index) {
+        func_00161BB0(pool, index + 1);
+        pool->setObject(index, NULL);
+    }
+    igRef<igObjectList> list = igDynamicCast<igObjectList>(((igObject**)pool->_data)[index]);
+    if (!list) {
+        list.instantiate(file->_temporaryMemoryPool);
+        pool->setObject(index, list);
+    }
+    int count = list->_count;
+    _index = -1;
+    igObjectList* entries = list;
+    for (i = 0; i < count; i++) {
+        igObjectDirEntry* entry = ((igObjectDirEntry**)entries->_data)[i];
+        if (entry->_typeMeta._ptr == _typeMeta._ptr && entry->getName() == getName()) {
+            return ((igObjectDirEntry**)entries->_data)[i];
+        }
+    }
+    func_00161B00(entries, this);
+    return this;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igObjectDirEntryFP9igIGBFile);
+#endif
 
 igMetaObject* igObjectDirEntry::getMeta() {
     return _Meta;
@@ -23119,7 +23152,78 @@ igResult igElfFile::vfunc64() {
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_0042DB90[];
+
+/* Fills a symbol table from the ELF symbols (with flag set, only local, global and weak
+   functions): sizes it from the count and the address range, then adds each symbol. */
+igResult igElfFile::vfunc68(igSymbolTable* table, int flag) {
+    igElfSymbol* symbol;
+    unsigned int low;
+    unsigned int high;
+    int i;
+    int count;
+    high = 0;
+    low = 0xFFFFFFFF;
+    count = 0;
+    if (_symbolCount == 0) {
+        if (vfunc64() == D_0042B278) {
+            return D_0042B278;
+        }
+    }
+    if (_symbolCount == 0) {
+        func_00164010(D_0042DB90, _fileName._string);
+        func_00164260();
+        return D_0042B278;
+    }
+    if (!flag) {
+        count = _symbolCount;
+    }
+    for (i = 0; i < _symbolCount; i++) {
+        symbol = (igElfSymbol*)func_0017FC20(this, i);
+        unsigned int value = symbol->st_value;
+        if (value != 0 && value != 0xFFFFFFFF) {
+            if (flag) {
+                unsigned char info = symbol->st_info;
+                if (!((info >> 4 == 1 || info >> 4 == 2 || info >> 4 == 0) && (info & 0xF) == 2)) {
+                    continue;
+                }
+                count++;
+            }
+            if (value < low) {
+                low = value;
+            }
+            if (value > high) {
+                high = value;
+            }
+        }
+    }
+    high = (high & ~0x3FF) + 0x400;
+    func_0016CE90(table, count);
+    func_0016CEA0(table, count * 4);
+    func_0016CEB0(table, low & ~0x3FF, high);
+    func_0016CF30(table);
+    for (i = 0; i < _symbolCount; i++) {
+        symbol = (igElfSymbol*)func_0017FC20(this, i);
+        if (flag) {
+            unsigned char info = symbol->st_info;
+            int bind = info >> 4;
+            if (bind != 1 && bind != 2 && bind != 0) {
+                continue;
+            }
+            if ((info & 0xF) != 2) {
+                continue;
+            }
+        }
+        char name[256];
+        vfunc6C((const char*)(_symbolStringTable + symbol->st_name), name, 0xFF);
+        table->vfunc6C(name, symbol->st_value, symbol->st_size, NULL);
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igElfFileFP13igSymbolTablei);
+#endif
 
 /* Demangles a type name: each 'P' adds a '*' after the next qualified name, "Q<n>" joins n
    length-prefixed parts with "::", a part's template arguments after '<' demangled in turn. */
