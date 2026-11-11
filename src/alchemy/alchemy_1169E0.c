@@ -19804,11 +19804,39 @@ extern "C" void func_00185AB0(void* self, void* block) {
     free(block);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185AC0);
+/* Grows (size > 0, through slot 0x28, retrying at address 0 when the top fails) or shrinks
+   (size < 0, through slot 0x2C) the region ending at slot 0x30's top; returns the new block or top. */
+extern "C" void* func_00185AC0(igOsServices* services, int size) {
+    if (size > 0) {
+        void* result = services->vfunc28((void*)services->vfunc30(), size);
+        if (result == (void*)-1) {
+            result = services->vfunc28(NULL, size);
+        }
+        return result;
+    } else if (size < 0) {
+        services->vfunc2C((char*)services->vfunc30() + size, -size);
+        return (void*)services->vfunc30();
+    }
+    return (void*)services->vfunc30();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185BA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185D60);
+/* Releases address..address + size: when the range ends at slot 0x30's top, slot 0x78 with -size
+   then slot 0x50 mode 0 over what it returns; otherwise slot 0x7C. */
+extern "C" igResult func_00185D60(igOsServices* services, void* address, int size) {
+    int top = services->vfunc30();
+    if (top == (int)address + size) {
+        int result = services->vfunc78(-size);
+        if (result != -1) {
+            services->vfunc50(0, (void*)result, size);
+            return D_0042B270;
+        }
+    } else {
+        return services->vfunc7C(address, size);
+    }
+    return D_0042B278;
+}
 
 /* igOsServices slot 0x30: slot 0x78 with 0, and -1 when that gives 0. */
 int igOsServices::vfunc30() {
