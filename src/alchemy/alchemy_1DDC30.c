@@ -9970,7 +9970,58 @@ void igCompileTraversal::vfunc20(int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__18igCompileTraversalFv);
+/* Resets the compile state: releases and empties the model-view, compiled-transform and
+   blend-palette lists, empties the transform list and clears _containsShader and _isSkin. */
+void igCompileTraversal::vfunc74() {
+    {
+        igObjectList* list = (igObjectList*)_mvmList._ptr;
+        int count = list->_count;
+        for (int i = 0; i < count; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                igObjectRef::release(object);
+            }
+        }
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            ((igObject**)list->_data)[j] = NULL;
+        }
+        list->_count = 0;
+    }
+    {
+        igObjectList* list = (igObjectList*)_xformInfoList._ptr;
+        int count = list->_count;
+        for (int i = 0; i < count; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                igObjectRef::release(object);
+            }
+        }
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            ((igObject**)list->_data)[j] = NULL;
+        }
+        list->_count = 0;
+    }
+    _transformList->_count = 0;
+    {
+        igObjectList* list = (igObjectList*)_bmpaList._ptr;
+        int count = list->_count;
+        for (int i = 0; i < count; i++) {
+            igObject* object = ((igObject**)list->_data)[i];
+            if (object) {
+                igObjectRef::release(object);
+            }
+        }
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            ((igObject**)list->_data)[j] = NULL;
+        }
+        list->_count = 0;
+    }
+    _containsShader = false;
+    _isSkin = false;
+}
 
 void igCompileTraversal::vfunc24() {
     igCommonTraversal::vfunc24();
