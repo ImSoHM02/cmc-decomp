@@ -10778,7 +10778,21 @@ void igGroup::vfunc24() {
     igNode::vfunc24();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002143F0);
+extern "C" void func_00214650(igGroup* group, int flags);
+
+/* Removes child index from the group: the child drops the group as its parent, leaves the
+   child list and its flags are taken off the group (func_00214650); returns the child, or
+   NULL when index is past the last child. */
+extern "C" igRef<igNode> func_002143F0(igGroup* group, int index) {
+    if (index < group->getChildCount()) {
+        igRef<igNode> child = ((igNode**)group->_childList->_data)[index];
+        child->vfunc80(group);
+        group->_childList->removeAt(index);
+        func_00214650(group, child->_flags);
+        return child;
+    }
+    return NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214590);
 
