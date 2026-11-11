@@ -1,28 +1,29 @@
-# alch252 chain hand-off (after alch314; unit alchemy_1169E0 only)
-Scripts: `build/alch314/` (apply.py, guard.py, cands2.py, rowcheck.py from alch311, R set there;
-copy them and set `R` with Edit). `cands.txt` = `cands2.py 256` output; `rowcheck.py cands.txt 100 256`
-lists 100..256-instruction candidates (sizes count instructions). One try of this unit takes ~50-80 s.
+# alch252 chain hand-off (after alch317; unit alchemy_1169E0 only)
+Scripts: `build/alch317/` (apply.py, guard.py, rowcheck.py, cands2.py, combine.py; R set there;
+copy them and set `R` with Edit). `rowcheck.py cands.txt 100 256` lists 100..256-instruction
+candidates. One try of this unit takes ~60 s; put several functions in one blocks file (combine.py).
 
-Done in alch314
-- igStackMemoryPool::vfuncE8 (0x184AD0): guarded draft at 3 diffs, row in hard-functions.md,
-  block `build/alch314/e8_v7.txt` (body in the source under NON_MATCHING). Fast loop exact; the
-  checked loop's `padding` lands in s0 (align's register) where the target uses t9 (the mask's).
-- igStackMemoryPool::vfuncE4: still the alch311 2-diff draft; E8's spelling did not carry over.
+Done in alch317
+- igPsx2Folder::vfunc60 and func_00180EF0 exact and bare (igTakeOver take-over, no tag byte).
+- Guarded with rows: igSymbolTable::vfunc78 (8 diffs), func_00166360 (1), func_00167F50 (4),
+  igPsx2Folder::vfunc58/vfunc5C (99 each, one extra instruction).
 
-What worked (E8)
-- `padSum -= count; total += padSum + count * 4;` (the target's `subu; sll; addu; addu`).
-- C89 `unsigned int nextInt; unsigned int stackPtr;` then `stackPtr = _stackPtr; nextInt = _nextInt;`
-  put stackPtr in a2 and nextInt in t2 (in-place declarations swap them).
-- The mask written inline as `(align - 1)` twice, no mask local: fast loop exact.
-What did not move (E8 checked loop, 3 each): a C89 `padding` at loop or function scope,
-`(...) & (align - 1)` operand order. A mask local in the checked loop only: 8 (moves the fast loop too).
-What did not move (E4, 5 each): C89 nextInt/stackPtr with `nextInt + 4 - stackPtr`; loads before `total +=`.
+What worked
+- The take-over form `igRef<T> x(create(...), igTakeOver);` where the target stores no zero byte.
+- vfunc78: `for (igSymbol* p = start; p < end; p++)` declared after `end` fixed its s-registers.
+
+Open question (four functions): after `const char* s = obj->_buffer; if (!s) s = D_003F0408;`
+the target fills the `bnez` delay slot with the fall-through's `lui at` (func_00166360, func_00167F50)
+or leaves a nop (vfunc58/5C), and ours does the opposite. func_001461B0 (exact) fills it. A ternary
+is worse. Find the statement form that decides this; it would link four functions.
 
 Open targets, in order
-1. Candidates of 100..256 instructions (`build/alch311/cands.txt` copied to build/alch314/), smallest
-   first: igSymbolTable::vfunc78, igPsx2Folder::vfunc60 and up. Skip func_0013E300/func_0013E5B0.
-2. func_00169540 (~200 instructions, `obj = (obj && isOf) ? obj : 0` shape), then func_00169420.
-3. vfuncE8 / vfuncE4 only with a coloring/scheduler dump (see their rows' next steps).
+1. func_001661C0 (igRef twin of func_00166360: `*value = entry->_value;` / a new igStringObj
+   from func_0011A840 set by func_0016ACE0, then func_00167100 when `create`). Draft
+   `build/alch317/h1.txt`, untried: the registry's section is an int (callers pass 2), but
+   func_00167610/func_00167100 are declared `const char* section` in the unit; retype them first.
+2. The rows above (delay slot), then rowcheck candidates of 100..256 instructions, smallest first.
+3. func_00169540, func_00169420.
 Skip: as before (git show 48438e7c:handoff/alch252.md), func_00219930, func_0015D390,
-update__10igDataPumpFl, and every function with a hard-functions row.
-Read: the vfuncE4 and vfuncE8 rows in hard-functions.md; matching-log "## alch314".
+update__10igDataPumpFl, func_0013E300/func_0013E5B0, and every function with a hard-functions row.
+Read: the alch317 rows in hard-functions.md; matching-log "## alch317".

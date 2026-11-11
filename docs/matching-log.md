@@ -5932,3 +5932,8 @@ Continues refit1's list (`closed.tsv` regenerated from the lane's baseline repor
 - igImage::vfunc54 (image copy, 684 bytes) exact on the second build: fields in the target's order, `func_0019FC00(this, igStringRef(other->_pNameString._string))`, `if (_pClut._ptr) { _pClut = NULL; }` (the `_ptr` test shares the load with the release's test; `if (_pClut)` loads twice), `_pClut.instantiate(func_00160E30(this))`.
 - func_001C7750 (draw from `_vertexArray2[0]`) guarded, 108 diff: the switch's compare chain leaves its delay slots empty in the target. Row.
 - func_001A7940 (igVertexArray1_1 buffer allocation) guarded, 34 diff: the texture-coordinate loop's `(i + 11) << 2` is folded into the store offset in ours. `unsigned char units ... if (units != 0)` keeps the single `andi`. Row.
+
+## alch317
+- igPsx2Folder::vfunc60 (0x188710, 392 bytes) exact: `fioDopen` on `_folderName`, `return NULL;` on failure, `igRef<igStringRefList> list(igStringRefList::instantiateFromPool(func_00160E30(this)), igTakeOver);` (no zero tag byte at this take-over; `igTakeReference()` adds an `sb zero`), `while (fioDread(fd, &entry)) { igStringRef name(entry.name); func_0013ADA0(list, &name); }`, `fioDclose`, `return list;`. The fio declarations (fio_stat_t, fio_dirent_t, fioDopen/fioDread/fioDclose/fioGetstat) sit next to `fioClose`.
+- func_00180EF0 (igElfFile symbol print, 388 bytes) exact first try: plain C over the existing `igElfSymbol`, func_001808C0 with the `igElfName` tables D_003F0630/D_003F0660.
+- Guarded with rows: igSymbolTable::vfunc78 (8), func_00166360 (1 real diff), func_00167F50 (4), igPsx2Folder::vfunc58/vfunc5C (99 each, one extra instruction). The last four share one question: where MWCC fills the `bnez` delay slot after `if (!s) s = D_003F0408;`.
