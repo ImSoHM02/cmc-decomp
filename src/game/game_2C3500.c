@@ -20,7 +20,7 @@ s32 func_0032F510(UnkEntryTrack *track);
 typedef struct UnkLink2C {
     /* 0x0 */ s32 flags;
     /* 0x4 */ char pad4[4];
-    /* 0x8 */ void *target;
+    /* 0x8 */ UnkStageEntry *target; /* the next entry (the member at 0x128) */
 } UnkLink2C;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -181,7 +181,7 @@ extern "C" s32 func_002C4400(UnkLink2C *link) {
     return link->flags;
 }
 
-extern "C" void *func_002C4410(UnkLink2C *link) {
+extern "C" UnkStageEntry *func_002C4410(UnkLink2C *link) {
     return link->target;
 }
 
@@ -285,9 +285,59 @@ extern "C" s32 func_002C46E0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C46E0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4800);
+extern "C" void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+/* Script opcode: func_002B03F0 (a move of the pose) towards (op[2..3], op[4..5], op[6..7], 1) over
+ * op[8..9] with op[10..11], on every stage entry with the id func_002AF9B0(op[0..1]). */
+extern "C" s32 func_002C4800(void) {
+    s32 i;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 raw = op[0] | op[1] << 8;
+    f32 x = (s16)(u16)(op[2] | (op[3] << 8));
+    f32 y = (s16)(u16)(op[4] | (op[5] << 8));
+    f32 z = (s16)(u16)(op[6] | (op[7] << 8));
+    s32 time = (u16)(op[8] | op[9] << 8);
+    s32 flags = (u16)(op[10] | op[11] << 8);
+    u16 id = func_002AF9B0(raw);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C49A0);
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        UnkActorVec4 target;
+        target.x = x;
+        target.y = y;
+        target.z = z;
+        target.w = 1.0f;
+        func_002B03F0(&entry->pose, &target, time, flags);
+    }
+    D_0048FD40.pos += 12;
+    return 1;
+}
+
+extern "C" void func_002AFF50(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+/* Script opcode: func_002AFF50 on the pose towards (op[2..3], op[4..5], op[6..7]) / 256 (w 1) over
+ * op[8..9] with op[10..11], on every stage entry with the id func_002AF9B0(op[0..1]). */
+extern "C" s32 func_002C49A0(void) {
+    s32 i;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 raw = op[0] | op[1] << 8;
+    f32 x = (s16)(u16)(op[2] | (op[3] << 8)) / 256.0f;
+    f32 y = (s16)(u16)(op[4] | (op[5] << 8)) / 256.0f;
+    f32 z = (s16)(u16)(op[6] | (op[7] << 8)) / 256.0f;
+    s32 time = (u16)(op[8] | op[9] << 8);
+    s32 flags = (u16)(op[10] | op[11] << 8);
+    u16 id = func_002AF9B0(raw);
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        UnkActorVec4 target;
+        target.x = x;
+        target.y = y;
+        target.z = z;
+        target.w = 1.0f;
+        func_002AFF50(&entry->pose, &target, time, flags);
+    }
+    D_0048FD40.pos += 12;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4B70);
 
@@ -295,17 +345,138 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4FC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C50E0);
 
+/* The track at a stage entry's 0xCC as these opcodes see it (UnkTrack in game/track.h:
+ * vtable at 0xA4, setSpeed in slot 0x18, pause 0x28, resume 0x2C). */
+class UnkEntryTrack {
+public:
+    /* 0x00 */ char pad00[0xA4];
+    /* 0xA4 vtable */
+    virtual void reset();
+    virtual f32 getTime();
+    virtual void setFrame(f32 frame);
+    virtual s32 setMode(u32 mode);
+    virtual f32 setSpeed(f32 speed);
+    virtual void unk1C();
+    virtual void unk20(f32 a, f32 b);
+    virtual void unk24(f32 arg);
+    virtual void pause();
+    virtual void resume();
+};
+extern "C" void func_002C53C0(UnkStageEntry *entry, f32 speed);
+#ifdef NON_MATCHING
+/* Script opcode: sets the speed (op[2..3] / 256) of every stage entry with the id
+ * func_002AF9B0(op[0..1]), and of the entry linked after one when its link flags have bit 1. */
+extern "C" s32 func_002C5230(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 raw = op[0] | op[1] << 8;
+    f32 speed = (u16)(op[2] | op[3] << 8) / 256.0f;
+    u16 id = func_002AF9B0(raw);
+    s32 i;
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
+            (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
+            func_002C53C0(func_002C4410((UnkLink2C *)entry->unk120), speed);
+        }
+        entry->track->setSpeed(speed);
+    }
+    D_0048FD40.pos += 4;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5230);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C53C0);
 
+extern "C" {
+void func_00338610(UnkStageEntry *entry, u32 mask, s32 arg2);
+void func_002C5730(UnkStageEntry *entry, u32 mode);
+void func_002C58A0(UnkStageEntry *entry);
+}
+#ifdef NON_MATCHING
+/* Script opcode: on every stage entry with the id func_002AF9B0(op[0..1]): resumes its track
+ * and the linked entries' (func_002C58A0), sets the track mode op[2] & 0xF (func_002C5730 on the
+ * linked ones), then func_00338610 with the flags op[2] >> 4 picks (0: 0x60000 off, 1: 0x20000,
+ * 2: 0x40000). */
+extern "C" s32 func_002C5530(void) {
+    s32 i;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 raw = op[0] | op[1] << 8;
+    u8 kind = (op[2] & 0xF0) >> 4;
+    u8 mode = op[2] & 0xF;
+    u16 id = func_002AF9B0(raw);
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
+            (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
+            func_002C58A0(func_002C4410((UnkLink2C *)entry->unk120));
+        }
+        entry->track->resume();
+        if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
+            (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
+            func_002C5730(func_002C4410((UnkLink2C *)entry->unk120), mode);
+        }
+        entry->track->setMode(mode);
+        switch (kind) {
+        case 0:
+            func_00338610(entry, 0x60000, 0);
+            break;
+        case 1:
+            func_00338610(entry, 0x20000, 1);
+            break;
+        case 2:
+            func_00338610(entry, 0x40000, 1);
+            break;
+        }
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5530);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5730);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C58A0);
 
+extern "C" void func_002C58A0(UnkStageEntry *entry);
+extern "C" void func_002C5BD0(UnkStageEntry *entry);
+#ifdef NON_MATCHING
+/* Script opcode: resumes (op[2] != 0) or pauses the track of every stage entry with the id
+ * func_002AF9B0(op[0..1]), and the entries linked after it (func_002C58A0, func_002C5BD0). */
+extern "C" s32 func_002C5A30(void) {
+    s32 i;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 raw = op[0] | op[1] << 8;
+    u8 on = op[2] ? 1 : 0;
+    u16 id = func_002AF9B0(raw);
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        if (on) {
+            if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
+                (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
+                func_002C58A0(func_002C4410((UnkLink2C *)entry->unk120));
+            }
+            entry->track->resume();
+        } else {
+            if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
+                (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
+                func_002C5BD0(func_002C4410((UnkLink2C *)entry->unk120));
+            }
+            entry->track->pause();
+        }
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5A30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5BD0);
 
@@ -323,7 +494,52 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C65B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6720);
 
+extern "C" {
+extern void *D_00486520;
+void func_00324890(void *a, s32 slot);
+void func_00324DA0(void *a, s32 slot, s32 c);
+void func_00324E50(void *a, s32 slot, s32 c);
+void func_00324F70(void *a, s32 slot, f32 c);
+}
+#ifdef NON_MATCHING
+/* Script opcode: on every stage entry slot with the id func_002AF9B0(op[1]), the D_00486520 call
+ * op[0] picks (func_002DC920's set, by stage slot): 1 and 2 with op[2], 3 with op[2] as a float. */
+extern "C" s32 func_002C6A70(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 id = func_002AF9B0(op[1]);
+    s32 i;
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        switch (op[0]) {
+        case 1:
+            func_00324DA0(D_00486520, i, op[2]);
+            break;
+        case 0:
+            func_00324890(D_00486520, i);
+            break;
+        case 2:
+            func_00324E50(D_00486520, i, op[2]);
+            break;
+        case 3:
+            func_00324F70(D_00486520, i, (u32)op[2]);
+            break;
+        }
+    }
+    switch (op[0]) {
+    case 0:
+        D_0048FD40.pos += 2;
+        break;
+    case 1:
+    case 2:
+    case 3:
+        D_0048FD40.pos += 3;
+        break;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6A70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6C30);
 
