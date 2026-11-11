@@ -8713,7 +8713,24 @@ bool igAnimationDatabase::vfunc54(igIGBFile* file, igObject* object) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FFF80);
+extern "C" long D_003F6730; /* hand: alch292, the time of the last conversion */
+extern "C" float D_003F6738; /* hand: alch292, the time scale of the last conversion */
+extern "C" long D_00473BF0; /* hand: alch292, the last converted time */
+
+/* Sets the state's local time from a global time: the time scaled by _timeScale (in units of
+   2^18), cached for the last time and scale, plus _timeBias. */
+extern "C" void func_001FFF80(igAnimationState* state, long time) {
+    if (D_003F6730 != time || D_003F6738 != state->_timeScale) {
+        float scaled = (unsigned int)(time >> 18);
+        scaled *= state->_timeScale;
+        D_00473BF0 = scaled;
+        D_003F6730 = time;
+        D_003F6738 = state->_timeScale;
+    }
+    long localTime = D_00473BF0 << 18;
+    localTime += state->_timeBias;
+    state->_localTime = localTime;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200050);
 
