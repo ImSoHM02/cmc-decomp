@@ -4498,7 +4498,7 @@ extern "C" igStringRef func_0019ED80(const char* name) {
     return igStringRef(string);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc41C__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc41C__15igVisualContextFPP8igObjectUiPCc);
 
 #ifdef NON_MATCHING
 igCustomState* igVisualContext::vfunc420(int collectionIndex, unsigned int stateIndex) {
@@ -4555,7 +4555,7 @@ void igVisualContext::vfunc428() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc42C__15igVisualContextFPCc);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc430__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc430__15igVisualContextFPCc);
 
 int igVisualContext::vfunc414() {
     return -1;
@@ -11701,7 +11701,7 @@ void igPsx2VertexStream::vfunc40() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc60__18igPsx2VertexStreamFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7DE0);
 
 IG_GFX_PIXEL_PIPELINE_MODE igPsx2VisualContext::vfunc240() {
     return _pixelPipelineMode;
@@ -12101,8 +12101,8 @@ igMetaObject* igVertexStream::getMeta() {
 void igVertexStream::vfunc58(igVertexStreamAccess* access) {
 }
 
-int igVertexStream::vfunc60() {
-    return 0;
+bool igVertexStream::vfunc60(igRef<igVertexDataList> list, int count, igPrimLengthArray* primLengths, igVisualContext* context) {
+    return false;
 }
 
 igMetaObject* igVertexArray2::getMeta() {
