@@ -258,7 +258,7 @@ extern "C" float D_003F6878; /* hand: alch47, 1 / igFrustCullTraversal::_outerFr
 extern "C" float D_003F6880; /* hand: alch47, 1 / igFrustCullTraversal::_outerScissorWindowScale */
 extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on);
 extern "C" void func_00201D50(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
-extern "C" void func_00201E30(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
+extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
 extern "C" void func_00201A90(igAttrStackManager* stack, igAttr* attr); /* hand: alch278, pushes any attribute (func_00207CB0 passes a model-view matrix) */
 extern "C" void func_00201B60(igAttrStackManager* stack, igMatrixOptStateAttr* attr);
 extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal);
@@ -8880,7 +8880,22 @@ extern "C" void func_00201CB0(igAttrStackManager* manager, igMetaObject* meta, i
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201D50);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201E30);
+/* Pops attr's stack (calling its pop callback when attr is on top) and refreshes the stack's
+   current attribute. */
+extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr) {
+    int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+    int last = stack->_count - 1;
+    igAttr* top = ((igAttr**)stack->_data)[last];
+    if (stack->_popProc && top == attr) {
+        ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+    }
+    stack->_count--;
+    if (stack->_count == stack->_cachedOverride) {
+        stack->_cachedOverride = -1;
+    }
+    func_00201EF0(manager, stack, index);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201EF0);
 

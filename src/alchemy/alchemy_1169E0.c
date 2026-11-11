@@ -12483,7 +12483,21 @@ extern "C" void func_0014DFB0(void* value) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__11igMediaFileFQ26igFile8OpenMode);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__11igMediaFileFv);
+/* Close: flushes (slot 0x78), closes and frees the media handle, then drops the buffer. */
+void igMediaFile::vfunc58() {
+    if (_isOpen) {
+        vfunc78();
+        _media->vfunc60(_fileHandle);
+        _media->vfunc58((int)_fileHandle);
+        _media = NULL;
+        _fileHandle = (void*)-1;
+        func_00160D80(this, _fBuf);
+        _fBuf = NULL;
+        _bufSize = 0;
+        _bufPos = 0;
+        _isOpen = false;
+    }
+}
 
 extern "C" char D_00429AE8[];
 extern "C" char D_0042A038[];
