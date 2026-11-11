@@ -12243,7 +12243,60 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B060);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B160);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B1E0);
+/* View of the group class whose children are picked by time (func_0020BB60's node; name
+   unknown): the children's start times at 0x20 (ascending, the last one the cycle length),
+   the time of the first query at 0x28 (negative until then) and a playback mode at 0x30.
+   Invented names (alch328). */
+struct UnkTimedSwitch : public igGroup {
+    igDoubleList* _times; /* 0x20 */
+    unsigned char _unknown24[0x4];
+    double _startTime; /* 0x28 */
+    int _mode; /* 0x30: 0 loop, 1 one ping-pong, 2 ping-pong */
+};
+extern "C" int func_0022B3D0(igDoubleList* list, double value);
+
+/* The child shown at time: the time since the first query, wrapped by the mode into one
+   cycle of _times, picks the child whose start time is the first one not below it. */
+extern "C" igNode* func_0022B1E0(UnkTimedSwitch* node, double time) {
+    if (node->_startTime < 0.0) {
+        node->_startTime = time;
+    }
+    int count = node->_childList->_count;
+    if (count == 0) {
+        return NULL;
+    }
+    double elapsed = time - node->_startTime;
+    if (elapsed < 0.0) {
+        elapsed = 0.0;
+    }
+    int last = count - 1;
+    double length = ((double*)node->_times->_data)[last];
+    double cycles = elapsed / length;
+    int n = (int)floor(cycles);
+    double local;
+    switch (node->_mode) {
+    case 0:
+        local = length * (cycles - n);
+        break;
+    case 1:
+        cycles = elapsed;
+        if (n > 1) {
+            cycles = length;
+        }
+    case 2:
+        if (n % 2) {
+            local = length - length * (cycles - n);
+        } else {
+            local = length * (cycles - n);
+        }
+        break;
+    default:
+        local = length * (cycles - n);
+        break;
+    }
+    int index = func_0022B3D0(node->_times, local);
+    return ((igNode**)node->_childList->_data)[index];
+}
 
 /* Binary search of an ascending double list (the key-frame times): the index of the first
    element not below value, found from the last element not above it. */
