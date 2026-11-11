@@ -487,7 +487,6 @@ s32 func_002CD180(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Makes a new reference for the board from an actor's attack, and registers it (kind 9). */
 s32 func_002CD190(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
@@ -506,21 +505,22 @@ s32 func_002CD190(void) {
         D_005033A0->flags |= 0x2000;
     }
     if (D_005033A0->refB8 != NULL) {
-        func_00321EE0(D_00486518, 9, D_005033A0->refB8);
-        {
-            UnkBoard *board = D_005033A0;
+        igRef<igObject> *ref;
+        igObject *object;
 
-            board->refB8 = NULL;
+        func_00321EE0(D_00486518, 9, D_005033A0->refB8);
+        ref = &D_005033A0->refB8;
+        object = ref->_ptr;
+        if (object != NULL) {
+            igRef<igObject>::release(object);
         }
+        ref->_ptr = NULL;
     }
     D_005033A0->refB8 = func_003687C0(D_005033A0, 0x10, 0, -1, 0x20000000, 0.1f);
     func_00321EC0(D_00486518, 9, D_005033A0->refB8);
     D_005033A0->flags |= 8;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CD190);
-#endif
 
 s32 func_002CD3B0(void) {
     func_0035EFE0(D_005033A0);
