@@ -19,7 +19,10 @@ Open targets, in order
 1. func_00167270 (registry file parser, 120 instructions): sscanf (func_0029E670) loop over
    func_00167450 lines; `#` lines to func_001679D0, `[section]` to func_00165E70, `name = value`
    to func_00167100 unless present and not overwriting; then "showRegistryQueries" via
-   func_001668A0. m2c draft in tools-shared m2c/alchemy/alchemy_161510.
+   func_001668A0. m2c draft in tools-shared m2c/alchemy/alchemy_161510. The count tests are
+   `blez n; beq n,1; slti at,n,2 / bnez` then `sep == '='`: probably compiled-out error reports
+   (`n == 1`, `n >= 2 && sep != '='`); try `n > 0 && n != 1 && (n < 2 || sep == '=')` first.
+   The end re-reads igRegistry's byte 0x14 (show-queries flag) after storing it.
 2. rowcheck candidates 100..256 (`build/alch323/rc.txt`, smallest first; recheck INCLUDE_ASM).
 3. func_00169540, func_00169420.
 Not the tracker family: func_00158190 is a pool report (qsort + vfunc78 with 15 stack args) and
