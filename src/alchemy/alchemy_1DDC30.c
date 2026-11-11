@@ -9130,7 +9130,23 @@ extern "C" int func_00204BE0(char* object) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204BF0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204CE0);
+extern "C" int func_002018D0(igAttrStackManager* manager, igObject* object);
+/* Sets the object's flag bits (0x40, at most 8) from the attr stack, one per object of its
+   list at 0x90. */
+extern "C" void func_00204CE0(char* object, igCommonTraversal* traversal) {
+    igObjectList* list = *(igObjectList**)(object + 0x90);
+    igAttrStackManager* manager = traversal->_attrStack;
+    int count = 0;
+    if (list) {
+        count = list->_count;
+    }
+    if (count > 8) {
+        count = 8;
+    }
+    for (int i = 0; i < count; i++) {
+        func_00204B50(object, i, func_002018D0(manager, ((igObject**)(*(igObjectList**)(object + 0x90))->_data)[i]));
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204D80);
 
@@ -9293,7 +9309,33 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002082C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002084F0);
 
+#ifdef NON_MATCHING
+/* A view of the group class with meta D_00472980 (traversal-table index 28; its only other
+   user is game func_003147C0); the class name is unknown. */
+struct UnkMaskGroup : public igGroup {
+    igBitMask* _childMask; /* 0x20 */
+};
+
+/* Traverses each child whose bit is set in the group's mask; stops on 1, returns 2 on 2. */
+extern "C" int func_00208650(igTraversal* traversal, UnkMaskGroup* group) {
+    igBitMask* mask = group->_childMask;
+    int count = group->_childList ? group->_childList->_count : 0;
+    for (int i = 0; i < count; i++) {
+        if (((unsigned int*)mask->_data)[(unsigned int)i >> 5] & (1 << (i & 0x1F))) {
+            int result = func_0022EA60(traversal, ((igNode**)group->_childList->_data)[i]);
+            if (result == 1) {
+                break;
+            }
+            if (result == 2) {
+                return 2;
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208650);
+#endif
 
 extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) {
     if (instance->_flags & 0x20) {
