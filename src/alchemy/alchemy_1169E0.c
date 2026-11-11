@@ -14941,7 +14941,25 @@ extern "C" void func_0015F060(igObject* object, igMetaObject* meta) {
     func_0015F6C0(object);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F110);
+/* Finishes a read object: hands it its type meta (slot 0x4C) when that meta has an abstract
+   proxy, runs its slots 0x08, 0x30 and 0x20, then counts it in its class meta and adds it to
+   the meta's instance list when there is one. */
+extern "C" void func_0015F110(void* ref, igMetaObject* meta) {
+    igObject* object = (igObject*)ref;
+    if (meta && meta->_abstractProxy) {
+        object->vfunc4C(meta);
+    }
+    object->vfunc08(0);
+    object->vfunc30(false);
+    object->vfunc20(1);
+    igMetaObject* objectMeta = object->getMeta();
+    if (objectMeta) {
+        objectMeta->_instanceCount++;
+        if (objectMeta->_instances) {
+            func_0014CFB0(objectMeta->_instances, object);
+        }
+    }
+}
 
 extern "C" igObject* func_0015F540(igMemoryPool* pool);
 
