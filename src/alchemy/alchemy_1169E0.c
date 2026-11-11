@@ -17274,7 +17274,54 @@ extern "C" void func_001671A0(igRegistry* registry) {
     func_00161A50(registry->_valueTable);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167270);
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int a);
+extern "C" void func_001679D0(igRegistry* registry, igFile* file, const char* line, int lineNumber, int overwrite);
+extern "C" bool func_00167450(igRegistry* registry, igFile* file, char* buffer, int* line);
+extern "C" igRegistryValue* func_00167610(igRegistry* registry, int section, const char* name, int create);
+extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
+extern "C" char D_0042B000[];
+extern "C" char D_0042B010[];
+extern "C" char D_0042B060[];
+extern "C" char D_0042B0C0[];
+
+/* Reads a registry file: '#' lines go to func_001679D0, "[section]" selects the section,
+   "name = value" stores the value (unless present and not overwriting); then reads
+   "showRegistryQueries". */
+extern "C" void func_00167270(igRegistry* registry, igFile* file, int overwrite) {
+    char line[0x1000];
+    char name[0x1000];
+    char value[0x1000];
+    int lineNumber = 0;
+    int section = -1;
+    char sep;
+    bool show;
+    while (func_00167450(registry, file, line, &lineNumber)) {
+        if (sscanf(line, D_0042B000, value) > 0) {
+            if (value[0] == '#') {
+                func_001679D0(registry, file, line, lineNumber, overwrite);
+            } else if (sscanf(line, D_0042B010, value) == 1) {
+                section = func_00165E70(registry, value, 1);
+            } else {
+                int n = sscanf(line, D_0042B060, name, &sep, value);
+                if (n > 0 && n != 1 && (n <= 1 || sep == '=')) {
+                    if (n == 2) {
+                        value[0] = 0;
+                    }
+                    if (overwrite || !func_00167610(registry, section, name, 0)) {
+                        func_00167100(registry, section, name, value);
+                    }
+                }
+            }
+        }
+    }
+    igRegistry* global = D_00470908->_registry;
+    show = registry->_showQueries;
+    func_001668A0(global, 2, D_0042B0C0, &show, show, 0);
+    registry->_showQueries = show;
+    if (registry->_showQueries && global == registry) {
+        func_001668A0(global, 2, D_0042B0C0, &show, show, 0);
+    }
+}
 
 /* Reads one logical line of a registry file into buffer (at most 0xFFF characters): leading
    blanks skipped, '\r' dropped, ';' and "//" start a comment, a '\\' before the newline joins the
