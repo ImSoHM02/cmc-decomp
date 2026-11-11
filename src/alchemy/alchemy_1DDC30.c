@@ -316,6 +316,9 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igVertexBlendStateAttr.h" /* hand: alch84 */
 #include "alchemy/igStringRefList.h" /* hand: alch126 (func_0021B260) */
 #include <stdio.h> /* dcast2 */
+#include <string.h> /* hand: alch368 */
+#include "alchemy/igDataPump.h" /* hand: alch368 */
+#include "alchemy/igDataPumpInterface.h" /* hand: alch368 */
 #include "alchemy/igAnimation.h" /* dcast2 */
 #include "alchemy/igAnimationList.h" /* dcast2 */
 #include "alchemy/igAnimationTrack.h" /* dcast2 */
@@ -8839,7 +8842,53 @@ extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animat
     return func_001FEC30(combiner, animation, combineMode, transitionMode, status, &priority, false);
 }
 
+#ifdef NON_MATCHING
+extern "C" int sscanf(const char* string, const char* format, ...);
+extern "C" igMetaField* D_00473BE0; /* hand: alch368, igAnimation's track-list field, looked up once (vfunc58) */
+extern "C" const char D_0043A760[]; /* hand: alch368, the sscanf format after the track prefix */
+
+igObject* igAnimationDatabase::vfunc58(const char* name) {
+    if (strcmp(name, _name._string ? _name._string : D_0042F108) == 0) {
+        return this;
+    }
+    igObject* found = func_00161F90(_skeletonList, igNamedObject_k_name, name);
+    if (!found) {
+        found = func_00161F90(_skinList, igNamedObject_k_name, name);
+    }
+    if (!found) {
+        found = func_00161F90(_animationList, igNamedObject_k_name, name);
+    }
+    if (!found) {
+        found = func_00161F90(_appearanceList, igNamedObject_k_name, name);
+    }
+    if (!found) {
+        found = func_00161F90(_combinerList, igNamedObject_k_name, name);
+    }
+    if (strncmp(name, D_0043A758, strlen(D_0043A758)) == 0) {
+        if (D_00473BE0 == NULL) {
+            igMetaField* field = func_0015DB50(igAnimation::_Meta, D_0043A3B0);
+            D_00473BE0 = igDynamicCast<igObjectRefMetaField>(field);
+        }
+        char animationName[0x1000];
+        int index;
+        sscanf(name + strlen(D_0043A758), D_0043A760, animationName, &index);
+        igRef<igObject> animation(func_00161F90(_animationList, igNamedObject_k_name, animationName));
+        if (animation) {
+            igObject* list = *(igObject**)((char*)(igObject*)animation + D_00473BE0->_offset);
+            igRef<igAnimationTrackList> tracks(igDynamicCast<igAnimationTrackList>(list));
+            if (tracks) {
+                igRef<igAnimationTrack> track(((igAnimationTrack**)tracks->_data)[index]);
+                if (track) {
+                    found = track->_source;
+                }
+            }
+        }
+    }
+    return igObjectRef(found);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDatabaseFPCc);
+#endif
 
 /* When the list holds object and it is a named object, saves it to the file under its name
    ("" for none) as the database's entry; false otherwise. */
@@ -10496,7 +10545,97 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209DE0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209FF0);
 
+#ifdef NON_MATCHING
+extern "C" igMatrix44f* func_002265C0(igShader* shader, int pass);
+extern "C" igModelViewMatrixAttr* func_002265E0(igShader* shader, int pass);
+extern "C" bool func_00226600(igShader* shader, unsigned int pass);
+/* hand: alch368. Draws a multi-pass shader: for each enabled pass pushes the pass's model-view
+   matrix (set from the pass transform times the current model-view top) and its attributes,
+   traverses the children by the child mode (all of them, or the one for the pass) and pops
+   them again, or after the last pass when the passes inherit. */
+extern "C" int func_0020A490(igCommonTraversal* traversal, igShader* shader) {
+    int count = shader->_childList ? shader->_childList->_count : 0;
+    if (count == 0) {
+        return 0;
+    }
+    igAttrStack* mvmStack = ((igAttrStack**)traversal->_attrStack->_attrStacks->_data)
+        [traversal->_attrStack->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (mvmStack->_cachedOverride >= 0) {
+        top = ((igModelViewMatrixAttr**)mvmStack->_data)[mvmStack->_cachedOverride];
+    } else if (mvmStack->_count != 0) {
+        int last = mvmStack->_count - 1;
+        top = ((igModelViewMatrixAttr**)mvmStack->_data)[last];
+    } else {
+        top = (igModelViewMatrixAttr*)(igAttr*)mvmStack->_default;
+    }
+    igMatrix44f* current = &top->_m;
+    func_00201A90(traversal->_attrStack, traversal->_matrixOptimization);
+    int passCount = shader->_attrLists->_count;
+    int i;
+    for (i = 0; i < passCount; i++) {
+        if (func_00226600(shader, i)) {
+            igModelViewMatrixAttr* mvm = func_002265E0(shader, i);
+            if (mvm) {
+                igMatrix44f* transform = func_002265C0(shader, i);
+                if (current) {
+                    igMatrix44f m;
+                    func_001D9B90(&m, transform, current);
+                    mvm->setM(m);
+                } else {
+                    mvm->setM(*transform);
+                }
+                func_00201A90(traversal->_attrStack, mvm);
+            }
+            igAttrList* list = ((igAttrList**)shader->_attrLists->_data)[i];
+            int n = list->_count;
+            int j;
+            for (j = 0; j < n; j++) {
+                func_00201A90(traversal->_attrStack, ((igAttr**)list->_data)[j]);
+            }
+            switch (shader->_childMode) {
+            case 0:
+                func_0022EA60(traversal, ((igNode**)shader->_childList->_data)[i % count]);
+                break;
+            case 1:
+                for (j = 0; j < count; j++) {
+                    func_0022EA60(traversal, ((igNode**)shader->_childList->_data)[j]);
+                }
+                break;
+            }
+            if (!shader->_passInherit) {
+                for (j = n - 1; j >= 0; j--) {
+                    func_00201B60(traversal->_attrStack, ((igAttr**)list->_data)[j]);
+                }
+                if (mvm) {
+                    func_00201B60(traversal->_attrStack, mvm);
+                }
+            }
+        }
+    }
+    if (shader->_passInherit) {
+        igAttrList* list;
+        int k;
+        int j;
+        for (k = passCount - 1; k >= 0; k--) {
+            if (func_00226600(shader, k)) {
+                list = ((igAttrList**)shader->_attrLists->_data)[k];
+                for (j = list->_count - 1; j >= 0; j--) {
+                    func_00201B60(traversal->_attrStack, ((igAttr**)list->_data)[j]);
+                }
+                igModelViewMatrixAttr* mvm = func_002265E0(shader, k);
+                if (mvm) {
+                    func_00201B60(traversal->_attrStack, mvm);
+                }
+            }
+        }
+    }
+    func_00201B60(traversal->_attrStack, traversal->_matrixOptimization);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A490);
+#endif
 
 extern "C" void func_0020A800(igObject* a, igObject* b) {
     func_00209080(func_00208A10(b, a), (igTransform*)b, (igCommonTraversal*)a);
@@ -11729,7 +11868,48 @@ igRef<igStringObj> igIniShaderFactory::vfunc58(const char* name) {
     return value;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0015D1E0(igMetaField* field, igObject* object, igMetaField* source, char* data);
+extern "C" const char D_00437958[]; /* hand: alch368, the source field's name looked up on the value's meta */
+/* hand: alch368. Sets object's field from value (a reference field directly, after a type check,
+   else through the value's field named D_00437958), then, given an interface, adds a data pump
+   driving that field to the factory's shader data (creating its pump info on first use). */
+extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igMetaField* field, igObject* value,
+                              igDataPumpInterface* dpi) {
+    if (func_00160B00(field, igObjectRefMetaField::_Meta)) {
+        if (value && !func_00160B00(value, ((igObjectRefMetaField*)field)->_metaObject)) {
+            return false;
+        }
+        func_00163050((igObjectRefMetaField*)field, object, value);
+    } else {
+        igMetaField* source = func_0015DB50(value->getMeta(), D_00437958);
+        if (!source) {
+            return false;
+        }
+        if (func_00160B00(source, field->getMeta()) == false) {
+            return false;
+        }
+        func_0015D1E0(field, object, source, (char*)value);
+    }
+    if (dpi) {
+        igMetaField* computed = dpi->vfunc54();
+        igRef<igDataPump> pump(igDataPump::instantiateFromPool(func_00160E30(factory)), igTakeOver);
+        if (func_0015DE80(computed->getMeta(), field->getMeta()) == false) {
+            return false;
+        }
+        pump->setInterface(dpi);
+        pump->setDestination(object, field->_fieldName._string);
+        if (!factory->_data->_dataPumps) {
+            igRef<igDataPumpInfo> info(igDataPumpInfo::instantiateFromPool(func_00160E30(factory)), igTakeOver);
+            factory->_data->_dataPumps = info;
+        }
+        factory->_data->_dataPumps->addDataPump(pump);
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215A90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215E20);
 

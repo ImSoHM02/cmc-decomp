@@ -1,32 +1,32 @@
-# alchemy_1DDC30 hand-off (after alch365)
-Scripts: `build/alch365/` (apply.py, guard.py, regionput.py with R set to alch365's worktree;
-mkord.py/runord.sh write and try declaration-order variants; docs*.py append the docs rows).
+# alchemy_1DDC30 hand-off (after alch368)
+Scripts: `build/alch368/` (apply.py, guard.py with R set to alch368's worktree; mk.py SRC DST OLD NEW
+copies a blocks file with one replacement, `~` for a newline; Git Bash rewrites an argument that
+starts with `//`, so edit block headers with the Edit tool; docs1.py/docs2.py append the rows).
 
-alch365
-- func_00204750 (864 bytes) and func_00223150 (852 bytes, igPlanarShadowShader draw) exact, bare.
-  What worked: plain C straight from the asm; the stack local declared before the first call
-  that reads another traversal field; typed first parameters (`igPlanarShadowShader*`) with the
-  matched caller's cast local retyped; func_002018D0's three-way top pick and func_002099E0's
-  pool allocation as templates.
-- func_00201120 (940 bytes) guarded at 43 diff (registers and frame slots only). Row in
-  docs/hard-functions.md. The twin's `int count = manager->_updateLightAttrs->getCount();`
-  before the list local fixed the first append. Avoid: an `insertSorted` inline on
-  igTNonRefCountedObjectList (stores the key before the list load; not the original form).
-  The push colouring is the same open puzzle as func_00201A90 (wants a mwdump).
-- Slot-signature gaps logged in proposed-names (igCommonTraversal vfunc68 and
-  igTransformSequence1_5 vfunc8C take an argument; igVertexArrayHelper vfunc6C's int is a list).
-  func_00116490's first parameter should be `igTDataList<igObject*>*` (now cast at one site).
+alch368 (nothing linked; three drafts guarded with rows, all functionally the same C)
+- igAnimationDatabase vfunc58 (872 bytes) at 4 diff: only the tail's counted temporary
+  (`return igObjectRef(found);`); the target returns the plain pointer s0 and re-reads the
+  temporary into v1. `#include <string.h>` is now in the unit (strlen/strncmp).
+- func_0020A490 (880 bytes, igShader multi-pass draw) one instruction short: the target re-loads
+  `traversal->_attrStack` for the `_matrixOptimization` push after the model-view top pick; ours
+  CSEs it. C89 `list`/`k`/`j` at the top of the inherit block fixed that loop's colouring.
+- func_00215A90 (904 bytes, igIniShaderFactory data pump) one instruction short: the nested
+  `if (dpi) { ... } return true;` fixed all parameter registers; both meta tests want the
+  isof1/alch347 negated inlines (`sltu; xori 1`). Retry with `igObject::isNotOfType` and
+  `igMetaObject::isNotSubclassOf` defined inline next to the unit's `func_00160B00` /
+  `func_0015DE80` declarations (a try with them inside the block printed `not found (base)`).
+- func_002006C0 not written: igAttr slot 0x74 is called with `_capabilityManager` and returns an int
+  count; header says `bool vfunc74(igVisualContext*)`. Logged in proposed-names; waits for that.
 
-Skip (not C-ready): func_00207370 and func_0022A750 (data placement), func_00212EC0 (VU0
-`.word` ops), func_00202500 and func_0022D270 (log only); igVertexArrayHelper vfunc54/5C/60/6C,
-igCommonTraversal vfunc68, igTransformSequence1_5 vfunc8C (slot signatures pending).
+Skip (not C-ready): as before (func_00207370, func_0022A750, func_00212EC0, func_00202500,
+func_0022D270, igVertexArrayHelper vfunc54/5C/60/6C, igCommonTraversal vfunc68,
+igTransformSequence1_5 vfunc8C), plus func_002006C0 until the slot 0x74 signature lands.
 
 Open targets, in order
-1. igAnimationDatabase vfunc58 (220 instr), func_002006C0 (220; an igRef return through slot
-   0x54 into 0x9C(sp), then slot 0x74; func_002264F0 first), func_0020A490 (220).
-2. Then the 228+ list: `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py
-   alchemy/alchemy_1DDC30 1DDC30 23DC20 100 500`, smallest first, twins first.
-3. func_00201120 (row: a mwdump of slot and colouring order, or try count/key as top C89 locals).
-4. igSkeleton vfunc54, igShaderProcessor vfunc60, igActor vfunc8C (dumps / colouring).
+1. func_00215A90 (isNotOfType retry above; likely exact), then func_0020A490, vfunc58 (rows).
+2. The 228+ list from `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20 100 500`, smallest
+   first: igVertexArrayHelper vfunc90 (228), vfunc68 (236), func_002363E0 (236), func_0021F110 (240),
+   func_00231CC0 (240), func_0020E680 (244), func_0020AD20 (252).
+3. func_00201120, igSkeleton vfunc54, igShaderProcessor vfunc60, igActor vfunc8C (rows).
 
-Rows to read: func_00201120, func_00201A90, igSkeleton vfunc54.
+Rows to read: func_00215A90, func_0020A490, vfunc58__19igAnimationDatabaseFPCc.
