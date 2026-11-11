@@ -19041,7 +19041,21 @@ extern "C" bool func_0016AF10(igStringObj* string, int* value) {
     return sscanf(buffer, D_00429B70, value) == 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AF50);
+/* Parses a boolean from the string's first letter: 't'/'T' true, 'f'/'F' false; returns
+   whether it was one of them. */
+extern "C" bool func_0016AF50(igStringObj* string, bool* value) {
+    const char* text = string->_buffer;
+    bool result = false;
+    if ((text == NULL ? D_003F0408 : text)[0] == 't' || (text == NULL ? D_003F0408 : text)[0] == 'T') {
+        *value = true;
+        result = true;
+    } else if ((text == NULL ? D_003F0408 : text)[0] == 'f' ||
+               (text == NULL ? D_003F0408 : text)[0] == 'F') {
+        *value = false;
+        result = true;
+    }
+    return result;
+}
 
 extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...);
 
