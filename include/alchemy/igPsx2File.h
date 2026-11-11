@@ -44,6 +44,8 @@ public:
     int _isOpen; /* 0x40 igIntMetaField */
     void* _stringFile; /* 0x44 igRawRefMetaField */
     igStringRef _prefix; /* 0x48 igStringMetaField (hand: twins1, counted string) */
+    /* hand: alch353. The prefix store in func_00188EF0 (as igPluginRepository::setLocation). */
+    void setPrefix(const char* prefix) { _prefix = prefix; }
 };
 
 #endif
