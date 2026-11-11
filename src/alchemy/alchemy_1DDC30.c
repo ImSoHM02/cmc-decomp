@@ -2,6 +2,7 @@
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igDriverDatabase.h" /* hand: alch321 */
+#include "alchemy/igObjectList.h" /* hand: alch321 */
 #include "alchemy/igResource.h" /* hand: sig31 */
 #include "alchemy/igIntMetaField.h" /* hand: alch17 */
 #include "alchemy/igAABox.h"
@@ -387,6 +388,10 @@ extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
 extern "C" igMemoryPool* func_00160E30(igObject* object);
 extern "C" void func_001604D0(igObject* object, igObject* source); /* hand: alch321 */
 extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char* name); /* hand: alch321 */
+extern "C" int func_0013AE30(igStringRefList* list, igStringRef value, int start); /* hand: alch321 (an igStringRefList find, by value) */
+extern "C" igStringRef func_0013D210(igStringRefList* list, int index); /* hand: alch321 */
+extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name); /* hand: alch321 */
+extern "C" void func_00163050(igObjectRefMetaField* field, igObject* object, igObject* value); /* hand: alch321 */
 extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va);
 extern igMetaField* D_00473030;
 extern "C" int func_00209FF0(igTraversal* traversal, igGeometry* geometry);
@@ -10621,7 +10626,30 @@ extern "C" igObjectStringMap* func_00218DC0(igIniShaderFactory* factory, const c
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00218DD0);
 
+#ifdef NON_MATCHING
+/* Sets the object's reference fields from a list of values: value i's name is looked up in the
+   keys, and the field named at the key's index in the field names takes the value when it is an
+   instance of the field's class. */
+extern "C" void func_002194F0(igObject* owner, igObject* object, igObjectList* values, igStringRefList* names,
+                              igStringRefList* keys, igStringRefList* fieldNames) {
+    igObject* value;
+    for (int i = 0; i < values->_count; i++) {
+        value = ((igObject**)values->_data)[i];
+        igStringRef name = func_0013D210(names, i);
+        int index = func_0013AE30(keys, name, 0);
+        if (index != -1) {
+            igStringRef fieldName = func_0013D210(fieldNames, index);
+            igObjectRefMetaField* field =
+                igDynamicCast<igObjectRefMetaField>(func_0015DB50(object->getMeta(), fieldName._string));
+            if (field && func_00160B00(value, field->_metaObject)) {
+                func_00163050(field, object, value);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002194F0);
+#endif
 
 igMetaObject* igShaderProcessor::getMeta() {
     return _Meta;
