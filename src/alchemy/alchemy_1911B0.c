@@ -335,7 +335,7 @@ struct Ps2DListEntry {
     int _04;
 }; /* 8 bytes, made zeroed from the context pool (vfunc2F4) */
 /* Same header as igPsx2ClutList: a handle is free when it is on the free list (alch287, vfunc2F4). */
-struct Ps2DListTable { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; Ps2DListEntry** _entries; };
+struct Ps2DListTable { unsigned short _count; unsigned short _freeCapacity; unsigned short _freeCount; unsigned short* _free; Ps2DListEntry** _entries; /* isUsed as igPsx2ClutList's (alch299, vfunc2F8) */ bool isUsed(int handle) { if (handle < _count && handle >= 0) { for (int i = 0; i < _freeCount; i++) { if (handle == _free[i]) { return false; } } return true; } return false; } };
 extern "C" char D_00436A20[]; /* ">> internal list [%s] extpanded %d" (a second copy) */
 extern "C" char D_00435450[]; /* "IG_GFX_VC_RENDERLIST_ARRAY_SIZE" */
 extern "C" bool D_0046EA14;
@@ -8354,7 +8354,37 @@ int igPsx2VisualContext::vfunc2F4() {
     return handle;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00244D00(int handle);
+
+/* 1 instruction short: the target truncates isUsed's result (`andi v1, 0xFF` at the join and in the
+   found path's delay slot); ours has none (row in hard-functions.md) */
+/* Deletes display list handle: frees its packets, releases the list, frees the entry and puts
+   the handle on the free list (growing it by 8). */
+void igPsx2VisualContext::vfunc2F8(int handle) {
+    Ps2DListTable* table = (Ps2DListTable*)_pDLists;
+    if (table->isUsed(handle)) {
+        Ps2DList* list = table->_entries[handle]->_list;
+        for (int i = 0; i < list->_count; i++) {
+            func_00244D00((int)list->packets()[i]);
+        }
+        igObjectRef::release(list);
+        func_0014F780(((Ps2DListTable*)_pDLists)->_entries[handle]);
+        table = (Ps2DListTable*)_pDLists;
+        if (handle < table->_count && handle >= 0) {
+            if (table->_freeCount >= table->_freeCapacity) {
+                igMemoryPool* pool = func_0014F6B0(table);
+                table->_freeCapacity += 8;
+                table->_free = (unsigned short*)pool->vfuncD4(table->_free, table->_freeCapacity * 2);
+            }
+            table->_free[table->_freeCount] = handle;
+            table->_freeCount++;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2F8__19igPsx2VisualContextFi);
+#endif
 
 void igPsx2VisualContext::vfunc2FC(int list) {
     _currentDListHandle = list;
