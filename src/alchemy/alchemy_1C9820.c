@@ -4943,7 +4943,66 @@ extern "C" void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float
     func_001DAAB0(matrix, left, -left, bottom, -bottom, nearZ, farZ);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
+
+/* 4 extra instructions: the side vector s caches &s.y/&s.z in s0/s1 and keeps y across the
+   normalization (row in hard-functions.md) */
+/* Look-at view matrix: forward is eye minus center, side is up cross forward, both normalized
+   when longer than the smallest normal float; the last row moves eye to the origin. */
+extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f* center,
+                              const igVec3f* up) {
+    igVec3f f;
+    igVec3f u;
+    igVec3f s;
+    igVec3f v;
+    f.x = eye->x - center->x;
+    f.y = eye->y - center->y;
+    f.z = eye->z - center->z;
+    float len = f.x * f.x + f.y * f.y + f.z * f.z;
+    if (1.17549435e-38f < len) {
+        float inv = 1.0f / sqrtf(len);
+        f.x = f.x * inv;
+        f.y = f.y * inv;
+        f.z = f.z * inv;
+    }
+    u.x = up->x;
+    u.y = up->y;
+    u.z = up->z;
+    len = u.x * u.x + u.y * u.y + u.z * u.z;
+    if (1.17549435e-38f < len) {
+        float inv = 1.0f / sqrtf(len);
+        u.x = u.x * inv;
+        u.y = u.y * inv;
+        u.z = u.z * inv;
+    }
+    func_001DC4E0(&s, &u, &f);
+    len = s.x * s.x + s.y * s.y + s.z * s.z;
+    if (1.17549435e-38f < len) {
+        float inv = 1.0f / sqrtf(len);
+        s.set(s.x * inv, s.y * inv, s.z * inv);
+    }
+    func_001DC4E0(&v, &f, &s);
+    m->m[0][0] = s.x;
+    m->m[0][1] = v.x;
+    m->m[0][2] = f.x;
+    m->m[0][3] = 0.0f;
+    m->m[1][0] = s.y;
+    m->m[1][1] = v.y;
+    m->m[1][2] = f.y;
+    m->m[1][3] = 0.0f;
+    m->m[2][0] = s.z;
+    m->m[2][1] = v.z;
+    m->m[2][2] = f.z;
+    m->m[2][3] = 0.0f;
+    m->m[3][0] = -(m->m[0][0] * eye->x + m->m[1][0] * eye->y + m->m[2][0] * eye->z);
+    m->m[3][1] = -(m->m[0][1] * eye->x + m->m[1][1] * eye->y + m->m[2][1] * eye->z);
+    m->m[3][2] = -(m->m[0][2] * eye->x + m->m[1][2] * eye->y + m->m[2][2] * eye->z);
+    m->m[3][3] = 1.0f - (m->m[0][3] * eye->x + m->m[1][3] * eye->y + m->m[2][3] * eye->z);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DACB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DAFD0);
 
