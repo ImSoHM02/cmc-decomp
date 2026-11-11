@@ -43,7 +43,7 @@ public:
     virtual bool vfunc94(const char* name); /* 0x94 load from a file name (igPsx2Image: TGA or PNG by extension) */ /* hand: sig14 */
     virtual bool vfunc98(igFile* file); /* 0x98 read from an open file (bool: alch313, func_001A2180 tests it with andi 0xFF) (igPsx2Image: the words vfunc9C writes, through the file's slot 0x64, then closes it) */ /* hand: sig14 */
     virtual int vfunc9C(igFile* file); /* 0x9C write to an open file (igPsx2Image: header words through the file's slot 0x6C) */ /* hand: sig14 */
-    virtual int vfuncA0(); /* 0xA0 */ /* hand: alch19 */
+    virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* 0xA0 converts source to format; false here */ /* hand: alch322 */
     virtual void vfuncA4(int* bytesPerRow); /* 0xA4 hand: alch105, called by func_001A27B0 to adjust the row size; empty in igImage */
     virtual int vfuncA8(igFile* file); /* 0xA8 reads the image header words (px/py/format/order through the file's slot 0x64, the pixels into a func_00160BE0 buffer), closes it through 0x60, fills the derived sizes; returns 1 (igPsx2Image also releases the file) */ /* hand: rename24 */
     virtual bool vfuncAC() = 0; /* 0xAC */ /* hand: alch8; bool: alch65, daddiu for the 1 */

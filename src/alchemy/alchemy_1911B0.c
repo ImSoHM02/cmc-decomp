@@ -4825,8 +4825,8 @@ extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igIm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A0950);
 
-int igImage::vfuncA0() {
-    return 0;
+bool igImage::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
+    return false;
 }
 
 void igImage::vfunc70(IG_GFX_TEXTURE_FORMAT format) {
@@ -6777,7 +6777,7 @@ int igVertexArray2::vfunc5C(int index) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2FUiiiP15igVisualContext);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext);
 
 void igVertexStream::vfunc64() {
     _isConfigured = false;
@@ -7020,7 +7020,7 @@ void igVertexArray2Helper::vfuncA4(int index, igVec4f* colour) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA8__20igVertexArray2HelperFiif);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFii);
 
@@ -7158,7 +7158,7 @@ int igVertexArray2Helper::vfuncDC() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__20igVertexArray2HelperFPUi);
 
 /* The component count of a position or normal data set (alch285). */
 extern "C" int func_001ABF80(void* entry) {
@@ -7468,7 +7468,7 @@ int igVisualContext::vfunc30C() {
     return _blendMatricesCount;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__15igVisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__15igVisualContextFP13igVertexArray);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc354__15igVisualContextFi);
 
@@ -8057,7 +8057,7 @@ void igPsx2VisualContext::vfuncB8(int id) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncBC__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncBC__19igPsx2VisualContextFiPi);
 
 void igPsx2VisualContext::getRenderDestinationSize(int handle, int* width, int* height) {
     *width = ((igPsx2BufList*)_pBufList)->at(handle)->_00;
@@ -8962,7 +8962,7 @@ void igPsx2VisualContext::vfunc2B0() {
     func_0025B2A0();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__19igPsx2VisualContextFP13igVertexArray);
 
 extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence) {
     long value = sequence;
@@ -9032,7 +9032,7 @@ void igPsx2Image::vfunc54(igImage* other, bool flag) {
     other->getMeta();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__11igPsx2ImageFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncA0__11igPsx2ImageF21IG_GFX_TEXTURE_FORMATP7igImage);
 
 extern const char D_00435698[];
 extern const char D_004356A0[];
@@ -12236,7 +12236,7 @@ int igPsx2VisualContext::vfunc1E4() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1E0__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc1E0__19igPsx2VisualContextFiiiii);
 
 void igPsx2VisualContext::vfunc1EC() {
 }
@@ -12952,7 +12952,7 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
 extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count, int offset, int lengthIndex) {
     igRef<igVertexArray2> array = context->_vertexArray2[0];
     if (!array->_vertexStream || !array->_vertexStream->_isConfigured) {
-        array->vfunc54(prim, (int)(igIndexArray*)context->_pIndexArray, (int)(igPrimLengthArray*)context->_pStripLengthArray, context);
+        array->vfunc54(prim, context->_pIndexArray, context->_pStripLengthArray, context);
     }
     igPsx2VertexStream* stream = (igPsx2VertexStream*)(igVertexStream*)array->_vertexStream;
     bool cached = stream->_renderListHandle != 0;
@@ -13004,7 +13004,7 @@ extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count,
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
 #endif
 
-int igPsx2VertexArray2::vfunc54(unsigned int flags, int count, int access, igVisualContext* context) {
+int igPsx2VertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
     if (_vertexStream == NULL) {
         igRef<igVertexStream> created(igVertexStream::instantiateFromPool(func_00160E30(this)), igTakeOver);
         _vertexStream = created;
@@ -13015,9 +13015,9 @@ int igPsx2VertexArray2::vfunc54(unsigned int flags, int count, int access, igVis
     }
     igRef<igVertexDataList> list(igVertexDataList::instantiateFromPool(func_00160E30(this)), igTakeOver);
     func_001A8A10(this, list);
-    stream->_primitive = (IG_GFX_DRAW)flags;
+    stream->_primitive = (IG_GFX_DRAW)prim;
     context->vfunc408(this, 0);
-    int result = stream->vfunc60(list, count, (igPrimLengthArray*)access, context);
+    int result = stream->vfunc60(list, indices, primLengths, context);
     return result;
 }
 
@@ -13463,7 +13463,7 @@ igMetaObject* igVertexStream::getMeta() {
 void igVertexStream::vfunc58(igVertexStreamAccess* access) {
 }
 
-bool igVertexStream::vfunc60(igRef<igVertexDataList> list, int count, igPrimLengthArray* primLengths, igVisualContext* context) {
+bool igVertexStream::vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
     return false;
 }
 

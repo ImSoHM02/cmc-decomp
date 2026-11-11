@@ -15,7 +15,7 @@ public:
     IG_DECLARE_META(igPsx2VertexArray2)
     virtual void vfunc58(); /* 0x58 */ /* hand: alch19 */
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch19 */
-    virtual int vfunc54(unsigned int flags, int count, int access, igVisualContext* context); /* 54: func_001C79D0 (vtab1) */ /* hand: rename17 */
+    virtual int vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand: alch322 */ /* 54: func_001C79D0 (vtab1) */ /* hand: rename17 */
 };
 
 #endif
