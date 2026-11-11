@@ -6132,3 +6132,4 @@ Lane on the null-default delay slot (from `9d0814b1`); no source change.
   `igTraversalFunction saved[32]` on the frame, registers `func_00204560` for each, stores the node
   in D_00473C60, empties its object lists at 0x28 and 0x2C (each clear in its own block, as
   igEnvironmentMapShader2::vfunc24), traverses through `func_0022ED40` and puts the callbacks back.
+- func_00209BA0 (igAttrSet traversal, 144 instructions, 576 bytes) guarded, 29 diff (row): the structure is exact with pointer loops and the inline `stack->push(attr)`; only the s-register colouring of the loop locals differs.

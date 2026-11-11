@@ -11,14 +11,8 @@ Done in alch344
   loop with `getCount()`/`getCapacity()` in the three inline appends.
 
 Open targets, in order
-1. func_00209BA0 (144 instr): attr-set style push/pop over the node's list at 0x20 with the
-   traversal's attr stack manager at 0x34 (0x44 index table, 0x10 stacks), func_00201EF0 after
-   each push and pop, pointer-walking loops (`sltu` on an end pointer in fp), bool at 0x24,
-   func_00200E70/func_0013A8E0 then func_0022ED40; returns 0 unless the traversal result is 2.
-   Read so far (not built): `(igCommonTraversal* t, igAttrSet* set)`; per attr the stack index
-   as func_00201A90, `_cachedOverride` (0x18) set to `_count` when negative, then the inline
-   `stack->push(attr)` (attr spilled to 0xAC: the `push(&item)` form); then pops in reverse
-   (as func_00201E30, override reset to -1) behind a `beqz` on the end pointer.
+1. func_00209BA0 (576 bytes) guarded at 29 diff, s-registers only (row): block
+   `build/alch344/v1.txt`; next C89 declarations of stack/index/begin in reverse order.
 2. func_00200A30, func_00202500, then cands_range 100-256 on (smallest first; twinfind first:
    the only 1.00 twins in range are the weak dtor copies `__dt__10igGeometryFv` /
    `__dt__10igUserInfoFv`, which are not C targets yet, see ivt2 ruling).

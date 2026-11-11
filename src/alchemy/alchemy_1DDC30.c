@@ -9999,7 +9999,58 @@ extern "C" int func_002099E0(igCommonTraversal* traversal, igBillboard* billboar
     return 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0013A8E0(igDataList* list, int count, const int* items);
+
+/* igAttrSet traversal: pushes the set's attributes (each stack's override mark set on its first
+   push), hands the flushed attributes to the sorter's display list when the set is a trigger,
+   traverses the children, then pops the attributes in reverse order. */
+extern "C" int func_00209BA0(igCommonTraversal* traversal, igAttrSet* set) {
+    igAttrList* list = set->_attributes;
+    igAttrStackManager* manager = traversal->_attrStack;
+    igAttr** it = (igAttr**)list->_data;
+    igAttr** end = it + list->_count;
+    for (; it < end; it++) {
+        igAttr* attr = *it;
+        int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+        if (stack->_cachedOverride < 0) {
+            stack->_cachedOverride = stack->_count;
+        }
+        stack->push(attr);
+        func_00201EF0(manager, stack, index);
+    }
+    if (set->_trigger) {
+        func_00200E70(traversal->_attrStack, traversal->_flushedAttrs);
+        func_0013A8E0(traversal->_sorter->_dlist->_contents, traversal->_flushedAttrs->_count, (const int*)traversal->_flushedAttrs->_data);
+    }
+    int result = func_0022ED40(traversal, set);
+    if (it) {
+        igAttr** begin = (igAttr**)list->_data;
+        for (it--; it >= begin; it--) {
+            igAttr* attr = *it;
+            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+            igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+            int last = stack->_count - 1;
+            igAttr* top = ((igAttr**)stack->_data)[last];
+            if (stack->_popProc && top == attr) {
+                ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+            }
+            stack->_count--;
+            if (stack->_count == stack->_cachedOverride) {
+                stack->_cachedOverride = -1;
+            }
+            func_00201EF0(manager, stack, index);
+        }
+    }
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209BA0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209DE0);
 
