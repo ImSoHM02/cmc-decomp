@@ -65,6 +65,8 @@ public:
     virtual void vfuncE8(int kind, float* result, int index); /* 0xE8 largest component, as 0xE4 */ /* hand: rename33 */
     virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
     igRef<igVertexArray2> _vertexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
+    /* hand: alch384. Setter for _vertexArray: igVertexArray2 vfunc54 keeps the helper as the base. */
+    void setVertexArray(igVertexArray2* vertexArray) { _vertexArray = vertexArray; }
 };
 
 #endif

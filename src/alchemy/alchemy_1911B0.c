@@ -4999,12 +4999,12 @@ void igImage::vfunc5C(int width, int height, igImage* source) {
     }
 }
 
-extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igImageConvert** converter) {
+extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igRef<igImageConvert> converter) {
     bool ok = false;
     if (format == image->_pfmt) {
         return true;
     }
-    if ((*converter)->vfunc58(image->_order, image->_pfmt, format, image->_px, image->_py)) {
+    if (converter->vfunc58(image->_order, image->_pfmt, format, image->_px, image->_py)) {
         ok = true;
         if (image->_pfmt == IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8 && format == IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4) {
             if (!image->_pClut) {
@@ -5017,7 +5017,114 @@ extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igIm
     return ok;
 }
 
+#ifdef NON_MATCHING
+extern "C" igStringRef func_0015BE60(igMetaEnum* metaEnum, int value);
+extern "C" void func_001A3C90(igImage* image, unsigned char* dst);
+
+/* Converts source (image itself when NULL) to format into image: the converter's per-row or
+   whole-image function, a copied CLUT for paletted formats, then a swizzle for the PS2 formats.
+   57 diffs, s-register colouring only (row). */
+extern "C" bool func_001A0950(igImage* image, int format, igImage* source) {
+    igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(image)), igTakeOver);
+    if (!source) {
+        source = image;
+    }
+    IG_GFX_TEXTURE_FORMAT oldFormat = source->_pfmt;
+    if (oldFormat == format) {
+        image->vfunc54(source, true);
+        return true;
+    }
+    igMetaEnum* formats = func_00191750();
+    igStringRef fromName = func_0015BE60(formats, source->_pfmt);
+    igStringRef toName = func_0015BE60(formats, format);
+    if (!func_001A0890(source, (IG_GFX_TEXTURE_FORMAT)format, convert)) {
+        return false;
+    }
+    bool done = image->vfuncA0((IG_GFX_TEXTURE_FORMAT)format, source);
+    if (done) {
+        return done;
+    }
+    igImageConvertFunc func = convert->vfunc58(source->_order, source->_pfmt, (IG_GFX_TEXTURE_FORMAT)format, image->_px, image->_py);
+    if (source != image) {
+        if (image->_pImage && image->_localImage) {
+            func_0014F610(image->_pImage);
+        }
+        image->_pImage = NULL;
+        if (image->_pClut._ptr) {
+            image->_pClut = NULL;
+        }
+    }
+    int srcBytesPerRow = source->_bytesPerRow;
+    image->_px = source->_px;
+    image->_py = source->_py;
+    image->_order = source->_order;
+    image->_pfmt = (IG_GFX_TEXTURE_FORMAT)format;
+    int imageSize;
+    int bytesPerRow;
+    unsigned int depth;
+    func_001A27B0(image, (IG_GFX_TEXTURE_FORMAT)format, image->_px, image->_py, &imageSize, &depth, &bytesPerRow);
+    image->_imageSize = imageSize;
+    image->_pz = depth;
+    image->_bytesPerRow = bytesPerRow;
+    unsigned int bitsInt, bitsIdx, bitsRed, bitsGrn, bitsBlu, bitsAlpha, bitsDepth;
+    func_001A2F10((IG_GFX_TEXTURE_FORMAT)format, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+    image->_bitsInt = bitsInt;
+    image->_bitsIdx = bitsIdx;
+    image->_bitsRed = bitsRed;
+    image->_bitsGrn = bitsGrn;
+    image->_bitsBlu = bitsBlu;
+    image->_bitsAlpha = bitsAlpha;
+    image->_bitsDepth = bitsDepth;
+    igClut* clut = NULL;
+    unsigned char* data = (unsigned char*)func_00160BE0(image, image->_imageSize, 0x80);
+    if (source == image) {
+        if (func_001A33F0(source->_pfmt) && func_001A33F0((IG_GFX_TEXTURE_FORMAT)format)) {
+            clut = image->_pClut;
+        }
+    } else if (func_001A33F0(source->_pfmt) && func_001A33F0((IG_GFX_TEXTURE_FORMAT)format) && source->_pClut) {
+        clut = igClut::instantiateFromPool(NULL);
+        func_0019E5A0(clut, source->_pClut, true);
+    }
+    igClut* srcClut = source->_pClut;
+    if ((unsigned int)(format - 0xD) <= 3 || format == 0x22 || oldFormat == 0x22 || (unsigned int)(oldFormat - 0xD) <= 2 || oldFormat == 0x10) {
+        func(data, source->_pImage, (unsigned short)image->_px | ((unsigned short)image->_py << 16), srcClut);
+        image->_compressed = true;
+    } else {
+        unsigned char* src = source->_pImage;
+        unsigned char* dst = data;
+        for (unsigned int row = 0; row < image->_py; row++) {
+            func(dst, src, image->_px, srcClut);
+            dst += image->_bytesPerRow;
+            src += srcBytesPerRow;
+        }
+    }
+    if (image->_pImage && image->_localImage) {
+        func_0014F610(image->_pImage);
+    }
+    image->_pImage = data;
+    image->_localImage = true;
+    if (format == 0x15 || format == 0x22 || (unsigned int)(format - 0x17) <= 2 || format == 0x16) {
+        int swizzledSize;
+        int swizzledBytesPerRow;
+        unsigned int swizzledDepth;
+        func_001A27B0(image, (IG_GFX_TEXTURE_FORMAT)format, image->_px, image->_py, &swizzledSize, &swizzledDepth, &swizzledBytesPerRow);
+        unsigned char* swizzled = (unsigned char*)func_00160BE0(image, swizzledSize, 0x80);
+        func_001A3C90(image, swizzled);
+        func_0014F610(image->_pImage);
+        image->_pImage = swizzled;
+    }
+    if (image->_pClut != clut) {
+        image->_pClut = clut;
+        if (image->_pClut) {
+            igRef<igClut>::release(image->_pClut);
+        }
+    }
+    func_001A19B0(image);
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A0950);
+#endif
 
 bool igImage::vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source) {
     return false;
@@ -7190,7 +7297,92 @@ int igVertexArray2::vfunc5C(int index) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+/* Builds an internal igVertexArray in this array's format through an igVertexArray2Helper and
+   copies every data set into it, element by element; 0 when either object can't be made.
+   31 diffs: i/j colouring in two nested loops and one format reload (row). */
+int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
+    igRef<igVertexArray> array(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    if (!array) {
+        return 0;
+    }
+    igRef<igVertexArray2Helper> helper(igVertexArray2Helper::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    if (!helper) {
+        return 0;
+    }
+    helper->setVertexArray(this);
+    unsigned int format = 0;
+    helper->vfuncE0(&format);
+    unsigned int count = vfunc5C(0);
+    array->vfunc58(&format, count, helper->vfunc64(), context);
+    unsigned int i;
+    unsigned int j;
+    if (format & 1) {
+        for (i = 0; i < count; i++) {
+            array->vfunc6C(i, helper->vfunc70(i));
+        }
+    }
+    if (format & 2) {
+        for (i = 0; i < count; i++) {
+            array->vfunc78(i, helper->vfunc7C(i));
+        }
+    }
+    if (format & 4) {
+        for (i = 0; i < count; i++) {
+            array->vfunc9C(i, helper->vfuncA0(i));
+        }
+    }
+    if ((unsigned char)((format & 0xF0) >> 4)) {
+        for (i = 0; i < count; i++) {
+            for (j = 0; j < (unsigned char)((format & 0xF0) >> 4); j++) {
+                array->vfuncAC(j, i, helper->vfuncAC(j, i));
+            }
+        }
+    }
+    if ((unsigned char)((format & 0xF00) >> 8)) {
+        for (i = 0; i < count; i++) {
+            for (j = 0; j < (unsigned char)((format & 0xF00) >> 8); j++) {
+                array->vfuncB8(j, i, helper->vfuncB4(j, i));
+            }
+        }
+    }
+    if (format & 0x800000) {
+        for (i = 0; i < count; i++) {
+            array->vfunc90(i, helper->vfunc94(i));
+        }
+    }
+    if (format & 0x400000) {
+        for (i = 0; i < count; i++) {
+            array->vfunc84(i, helper->vfunc88(i));
+        }
+    }
+    unsigned char pointSize = (unsigned char)((format & 0x300000) >> 20);
+    if (pointSize) {
+        if (pointSize == 1) {
+            for (i = 0; i < count; i++) {
+                array->vfuncCC(i, helper->vfuncC8(i));
+            }
+        } else if (pointSize == 2) {
+            for (i = 0; i < count; i++) {
+                igVec2f value;
+                helper->vfuncD0(i, &value);
+                array->vfuncD4(i, value);
+            }
+        }
+    }
+    if ((unsigned char)((format & 0xF0000) >> 16)) {
+        for (i = 0; i < count; i++) {
+            for (j = 0; j < (unsigned char)((format & 0xF0000) >> 16); j++) {
+                array->vfuncC0(j, i, helper->vfuncC0(j, i));
+            }
+        }
+    }
+    _internalBuffer = array;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext);
+#endif
 
 void igVertexStream::vfunc64() {
     _isConfigured = false;
