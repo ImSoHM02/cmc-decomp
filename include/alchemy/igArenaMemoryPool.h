@@ -85,6 +85,31 @@ struct igArenaChunk {
     /* a free chunk's last word holds its size, so the word before a chunk sizes a free neighbour */
     igArenaChunk* prev() { return (igArenaChunk*)((char*)this - ((unsigned int*)this)[-1]); }
     int isFree() { return _isLarge == 1 ? _isFree : 0; }
+
+    /* hand: alch396. The header of a block taken straight from the system (igArenaMemoryPool
+       vfuncF0): always the 12-byte form, _bit25 set. */
+    void initSystem(unsigned int size, int poolIndex, unsigned int used) {
+        int index = poolIndex >> 1;
+        unsigned int aligned;
+        unsigned int total;
+        _poolIndex = index;
+        _bit30 = used;
+        _bit29 = used;
+        _prevInUse = used;
+        _sizeHigh = size >> 19;
+        _poolIndexHigh = index >> 5;
+        _isLarge = 1;
+        _bit31 = 1;
+        _isFree = used;
+        _bit25 = 1;
+        _bits26 = used;
+        aligned = (size + 3) & ~3;
+        total = aligned + 12;
+        _extraWords = ((total - aligned) >> 2) - 1;
+        _size = size;
+    }
+    /* hand: alch396. The user data after the header. */
+    void* data() { return (char*)this + (_isLarge == 0 ? 4 : 12); }
 };
 
 /* A free-list bin: a chunk header and its two links. */ /* hand: report5 */
