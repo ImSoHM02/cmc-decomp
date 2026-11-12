@@ -7110,3 +7110,14 @@ igMallocMemoryPool `vfuncE4` (0x182830, group allocation, 498 instructions) writ
 - The order this gives at a file's tail: `igTNonRefCountedObjectList`, `igTDataList` `vfunc54`, `igTObjectList`, `igTDataStack`, then every `igTDataList` `vfunc44`. The originals agree: 1027D0 (0x116460-0x1165C0), 1169E0 (0x18D160-0x18D510: 2 TNOL, 11 `vfunc54`, 19 TOL, 10 `vfunc44`; `vfunc44<igStringRef>` sits mid-unit at 0x18C8E0 after a user), 1DDC30 (0x238360-0x238560: 4 TNOL, 1 `vfunc54`, 28 TOL, 1 `vfunc44`), 18D5C0 and 238790 (TOL before TDS).
 - For 1169E0 and 1DDC30 (not edited here): the same lever as 1C9820, an include block before the twins block giving each template's instances in the reverse of the original's emitted order (1169E0: `igTDataList` instantiated StringRef?, c, i, l, Ui, Us, s, Uc, f, d, Pv, read from the `vfunc44` run; `igTObjectList` ShortList first ... ContextExt last; TNOL Thread then Context. 1DDC30: TNOL Node, Transform, AttrStackManager, RenderPackage; TOL Node first ... Actor last). Check with the object listing before a full build. What blocks parts of them is link2's: the units span several original files, so copies at the inner file ends can't land from one tail.
 - Proposed for a ruling: a template forward declaration in a header placed for its codegen effect (like an include order, it is part of the source and chosen from codegen evidence).
+
+## alch430
+- `func_0020EF40` (igCompiledGraph instantiation, 3716 bytes) written whole from the m2c draft and the
+  asm, guarded (911 vs 929 instructions; equiv_check NOTE only). Row in `hard-functions.md`.
+- The two VU0 products are the inline body of `func_001D9B90` (same `or` of the three pointers,
+  same `lqc2` and `mtsab`/`qfsrv` paths, operand registers chosen by the compiler): written as a
+  unit-local `static inline` with C `if`s around inline asm blocks under the owner's 2026-11-11
+  VU0 exception. The unaligned store block keeps its `sw` lines inside the asm (as alch275's
+  func_001DB710 block): construct for a ruling.
+- Materialised bools (`blez`/`b`/`daddiu 1`, and `xor`/`sltiu`/`beqz`) did not come from a ternary,
+  an if/else flag or two-return static inlines: all fold to one branch.
