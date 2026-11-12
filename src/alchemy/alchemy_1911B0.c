@@ -6736,7 +6736,6 @@ extern "C" void func_001DD4B0(igVec4f* out, const igVec3f* v, const igMatrix44f*
 /* Draws count point sprites from vertex offset: each point's position (in screen space when
    _spriteSizeSpace is 1, else through the modelview) is expanded to the six corners of two
    triangles, by half the sprite size or by the point's texture-coordinate size. */
-#pragma explicit_zero_data off
 void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     igVertexArrayLock lock;
     func_001A6FF0(&lock);
@@ -6746,8 +6745,20 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     _vertexArray->vfunc68(&lock, 2);
     if ((unsigned char)((*_vertexArray->vfunc5C() & 0x300000) >> 20) == 0) {
         float half = 0.5f * _spriteSize;
-        float corners[6][2] = {
-            {-half, half}, {-half, -half}, {half, half}, {half, -half}, {half, half}, {-half, -half}};
+        float corners[6][2];
+        new (corners) float[6][2]();
+        corners[0][0] = -half;
+        corners[0][1] = half;
+        corners[1][0] = -half;
+        corners[1][1] = -half;
+        corners[2][0] = half;
+        corners[2][1] = half;
+        corners[3][0] = half;
+        corners[3][1] = -half;
+        corners[4][0] = half;
+        corners[4][1] = half;
+        corners[5][0] = -half;
+        corners[5][1] = -half;
         for (int i = 0; i < (int)count; i++) {
             igVec3f pos;
             int index;
@@ -6866,7 +6877,6 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     }
     _context->vfunc110(3, count * 2, offset * 6);
 }
-#pragma explicit_zero_data reset
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUiUi);
 #endif
