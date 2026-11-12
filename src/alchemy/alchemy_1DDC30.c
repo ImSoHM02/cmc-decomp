@@ -12400,7 +12400,88 @@ extern "C" int func_0020E680(igCompiledGraph* graph, igCompileTraversal* travers
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E680);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" void func_0020DF70(igCompiledGraph* graph, igDisplayListAttr* list);
+extern "C" int func_00214250(igGroup* group, igNode* child);
+/* Compiles the graph's children: an igCompileTraversal for context runs over a temporary group
+   holding them, its display list is flattened into the graph (func_0020DF70), and the graph takes
+   the traversal's model-view attributes, transforms, matrix count, bound (with the
+   generateCompileGraphBounds flag) and environment shaders. Returns the result it also stores. */
+extern "C" igCompiledGraph::igCompileError func_0020EA50(igCompiledGraph* graph, igVisualContext* context) {
+    if (graph->_compiledList->_count > 0) {
+        graph->vfunc74();
+    }
+    igCompileTraversal* traversal = igCompileTraversal::instantiateFromPool(NULL);
+    traversal->vfunc68(context);
+    graph->_matOptStateAttr = (igMatrixOptStateAttr*)func_00160A90(traversal->_matrixOptimization, 0);
+    igObjectRef::release(graph->_matOptStateAttr);
+    igMatrix44f m;
+    func_001D9A20(&m);
+    igGroup* group = igGroup::instantiateFromPool(NULL);
+    int count = 0;
+    if (graph->_childList) {
+        count = graph->_childList->_count;
+    }
+    if (count == 0) {
+        igObjectRef::release(group);
+        igObjectRef::release(traversal);
+        graph->_lastCompileResult = igCompiledGraph::kNothingToCompile;
+        return igCompiledGraph::kNothingToCompile;
+    }
+    for (int i = 0; i < count; i++) {
+        func_00214250(group, ((igNode**)graph->_childList->_data)[i]);
+    }
+    func_00207860(traversal, &m);
+    traversal->apply(group);
+    igDisplayListAttr* list = traversal->vfunc70();
+    igObjectRef::release(group);
+    if (traversal->_containsShader) {
+        igObjectRef::release(traversal);
+        graph->_lastCompileResult = igCompiledGraph::kShaderEncountered;
+        return igCompiledGraph::kShaderEncountered;
+    }
+    func_0020DF70(graph, list);
+    if (graph->_compiledList->_count == 0) {
+        igObjectRef::release(traversal);
+        graph->_lastCompileResult = igCompiledGraph::kNoOutputGenerated;
+        return igCompiledGraph::kNoOutputGenerated;
+    }
+    int n = traversal->_mvmList->_count;
+    for (int i = 0; i < n; i++) {
+        func_00161B00(graph->_mvmList, ((igObject**)traversal->_mvmList->_data)[i]);
+    }
+    n = traversal->_xformInfoList->_count;
+    for (int i = 0; i < n; i++) {
+        func_00161B00(graph->_xformInfoList, ((igObject**)traversal->_xformInfoList->_data)[i]);
+    }
+    graph->_moCount = traversal->_moList->_count;
+    if (D_0046E7A0 && traversal->_bound && !graph->_bound) {
+        igAABox* box = igAABox::instantiateFromPool(NULL);
+        box->_min = traversal->_bound->_min;
+        box->_max = traversal->_bound->_max;
+        graph->_bound = box;
+        igObjectRef::release(box);
+    }
+    n = traversal->_environmentShader2List->_count;
+    for (int i = 0; i < n; i++) {
+        func_00161B00(graph->_environmentShader2List, ((igObject**)traversal->_environmentShader2List->_data)[i]);
+    }
+    func_0020E070(graph, traversal);
+    func_0020E4A0(graph, traversal);
+    igCompiledGraph::igCompileError result = (igCompiledGraph::igCompileError)func_0020E680(graph, traversal);
+    graph->_lastCompileResult = result;
+    if (result != igCompiledGraph::kNone) {
+        graph->vfunc74();
+        graph->_lastCompileResult = result;
+        igObjectRef::release(traversal);
+        return result;
+    }
+    igObjectRef::release(traversal);
+    return igCompiledGraph::kNone;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EA50);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
 
@@ -17999,7 +18080,53 @@ void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
     vfunc6C(attr, source, 0);
 }
 
+#ifdef NON_MATCHING
+/* Splits the triangle at vertex index of attr's non-indexed triangles into four: every other
+   triangle is copied through slot 0x6C, four triangles are added (slot 0xA8), the new edge
+   vertices are interpolated at t0, t1 and t2 (slot 0x9C) and the four triangles filled in. */
+void igVertexArrayHelper::vfunc98(igGeometryAttr* attr, unsigned int index, float t0, float t1, float t2) {
+    if (!attr->_indexArray) {
+        unsigned int numVerts = attr->_vertexArray->_numVerts;
+        unsigned int total = numVerts + 9;
+        unsigned int format = *attr->_vertexArray->vfunc5C();
+        igRef<igGeometryAttr> newAttr(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        newAttr->vfunc94(IG_GFX_DRAW_TRIANGLES, 0, 0);
+        newAttr->vfunc78(&format, 0, 0, 0);
+        igRef<igUnsignedIntList> list(igUnsignedIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        unsigned int numTris = numVerts / 3;
+        list->setCount(numTris, 4);
+        for (unsigned int i = 0; i < numTris; i++) {
+            list->set(i, i);
+        }
+        func_0013AA20(list, index / 3);
+        vfunc6C(attr, newAttr, list);
+        vfuncA8(newAttr, 4);
+        igVertexArray* src = attr->_vertexArray;
+        igVertexArray* dst = newAttr->_vertexArray;
+        int first = numVerts - 3;
+        int second = numVerts - 2;
+        int third = numVerts - 1;
+        int d = first;
+        vfunc9C(src, dst, index, index + 1, d++, &format, t0);
+        vfunc9C(src, dst, index + 1, index + 2, d++, &format, t1);
+        vfunc9C(src, dst, index + 2, index, d++, &format, t2);
+        vfunc64(dst, dst, first, d++, &format);
+        vfunc64(src, dst, index + 1, d++, &format);
+        vfunc64(dst, dst, second, d++, &format);
+        vfunc64(dst, dst, second, d++, &format);
+        vfunc64(src, dst, index + 2, d++, &format);
+        vfunc64(dst, dst, third, d++, &format);
+        vfunc64(dst, dst, third, d++, &format);
+        vfunc64(src, dst, index, d++, &format);
+        vfunc64(dst, dst, first, d, &format);
+        attr->_vertexArray = dst;
+        attr->vfunc94(IG_GFX_DRAW_TRIANGLES, total / 3, 0);
+        dst->vfuncB4();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc98__19igVertexArrayHelperFP14igGeometryAttrUifff);
+#endif
 
 extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
 extern "C" float fabsf(float x);
