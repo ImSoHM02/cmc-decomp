@@ -8491,7 +8491,79 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AE030);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AE0F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc08__15igVisualContextFi);
+extern igMemoryPool* D_00471DD0; /* driver data pool override */
+extern igMemoryPool* D_00471DD8; /* vertex pool override */
+extern igMemoryPool* D_00471DE0; /* internal pool override */
+extern igMemoryPool* D_00471DE8; /* temporary pool override */
+extern igMemoryPool* D_00471DF0; /* image pool override */
+extern igMemoryPool* D_00471DF8; /* texture pool override */
+extern igMemoryPool* D_00471E00; /* statistics pool override */
+extern igMemoryPool* D_00471E08; /* list pool override */
+extern "C" igMemoryPool* func_001AEDC0(igVisualContext* context);
+extern "C" igMemoryPool* func_001AEDF0(igVisualContext* context);
+
+/* Sets up the context's memory pools: each takes its global override when set, else the
+   numbered system pool when it differs from pool 0, else this object's pool; then makes the
+   timer and the custom state lists. */
+void igVisualContext::vfunc08(int arg) {
+    igObject::vfunc08(arg);
+    if (D_00471DD0) {
+        _driverDataMemoryPool = D_00471DD0;
+    } else if (func_00159600(0x11) != func_00159600(0)) {
+        _driverDataMemoryPool = func_00159600(0x11);
+    } else {
+        _driverDataMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DD8) {
+        _vertexMemoryPool = D_00471DD8;
+    } else if (func_00159600(8) != func_00159600(0)) {
+        _vertexMemoryPool = func_00159600(8);
+    } else {
+        _vertexMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DE0) {
+        _internalMemoryPool = D_00471DE0;
+    } else {
+        _internalMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DE8) {
+        _temporaryMemoryPool = D_00471DE8;
+    } else if (func_00159600(7) != func_00159600(0)) {
+        _temporaryMemoryPool = func_00159600(7);
+    } else {
+        _temporaryMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DF0) {
+        _imageMemoryPool = D_00471DF0;
+    } else if (func_00159600(0x17) != func_00159600(0)) {
+        _imageMemoryPool = func_00159600(0x17);
+    } else {
+        _imageMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DF8) {
+        _textureMemoryPool = D_00471DF8;
+    } else if (func_00159600(10) != func_00159600(0)) {
+        _textureMemoryPool = func_00159600(10);
+    } else {
+        _textureMemoryPool = func_00160E30(this);
+    }
+    if (D_00471E00) {
+        _statisticsMemoryPool = D_00471E00;
+    } else {
+        _statisticsMemoryPool = func_00160E30(this);
+    }
+    if (D_00471E08) {
+        _listMemoryPool = D_00471E08;
+    } else if (func_00159600(6) != func_00159600(0)) {
+        _listMemoryPool = func_00159600(6);
+    } else {
+        _listMemoryPool = func_00160E30(this);
+    }
+    _timer = igTimer::instantiateFromPool(func_001AEDC0(this));
+    _timer->vfunc74();
+    _customStates.instantiate(func_001AEDF0(this));
+    _customFields.instantiate(func_001AEDF0(this));
+}
 
 void igVisualContext::vfunc20(int arg) {
     igObject::vfunc20(arg);
