@@ -18555,6 +18555,7 @@ static inline short nextStoredField(igShortList* stored, int read, int& next, in
 }
 extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaObjectList* metaList,
                              bool endianSwap) {
+    short limit;
     igMetaObject* meta = ((igObject*)object)->getMeta();
     if (!meta->_persistent) {
         return 0;
@@ -18572,7 +18573,7 @@ extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaO
     int count = func_0015E070(meta);
     int read = 0;
     int next = 0;
-    short limit = nextStoredField(stored, read, next, count);
+    limit = nextStoredField(stored, read, next, count);
     for (; i < count; i++) {
         igMetaField* field = func_0015DB30(meta, i);
         if (i < limit) {
