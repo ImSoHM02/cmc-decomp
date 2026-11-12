@@ -1,32 +1,35 @@
-# alchemy_1DDC30 hand-off (after alch394)
-Scripts: `build/alch394/` (R set in apply.py, guard.py, regard.py, app.py, mkblk.py, gen68.py).
-chkdiff.py CHK prints the differing lines of try.sh's `build/try/alchemy_1DDC30.chk`.
-In the `.chk` ours is on the LEFT (function-relative addresses), the target on the RIGHT.
-mkblk.py NAME FIRST LAST OUT turns source lines into a `//== NAME` block (for a guarded body).
-Run try.sh, cp and git as separate plain commands (a chained sed/cat/try.sh line was refused).
+# alchemy_1DDC30 hand-off (after alch395)
+Scripts: `build/alch395/` (R set in apply.py, guard.py, mkblk.py, docs1.py; ed3.py/ed4.py make the
+C89-declaration variants of func_00209FF0). chkdiff.py CHK prints the differing lines of try.sh's
+`build/try/alchemy_1DDC30.chk` (ours on the LEFT, the target on the RIGHT).
+Run try.sh, cp, py and git as separate plain commands (a `cd; py; try.sh` chain and a heredoc were
+refused); write scripts with the Write tool.
 
-alch394 (nothing linked; three guarded bodies improved or added, rows updated)
-- igVertexArrayHelper `vfunc68` (0x22FB20): 21 -> 16 (block `build/alch394/h68d.txt`): one `dst`
-  variable (`dst = newAttr->_numPrims; ... dst *= 3;`) and `k + first`. Left: `i = 0`/`dst *= 3`
-  schedule around the `b`, and the five spilled locals' frame slots reversed. Past its cap: a
-  mwdump of the spill-slot order first.
-- igTransformSequence1_5 `vfunc54`, `vfunc60` (0x22E2D0), `vfunc68` (0x22DDF0): 12 diff each, all
-  the same `list`/`last` s1/s5 swap at the uniform branch's `_animationDuration` load. vfunc60/68
-  guarded from vfunc54's body (blocks s60a, s68a; gen68.py derives 68 from 60). Tried and failed:
-  `last = first + _animationDuration` in both branches (12), once after the if/else (246), `list`
-  before `last` (12), `last` before `end` (304). Next: a mwdump of the global CSE temp.
-  The ping-pong `(int)cycles & 1` still waits for its ruling.
+alch395 (nothing linked; one guarded body with a row)
+- `func_00209FF0` (0x209FF0): 193 -> 183 (block `build/alch395/f9ff0f.txt`). Every s-register and
+  frame slot as the target: `int index = ...[meta->_id];` as a statement, `bool skinned;` before
+  `pushed`, C89 `stack, pool, top, objects` at the skinned branch's top, `int count;` at function
+  level before `mvm`. Left: the first stack lookup loads `meta->_id` before the index table and
+  keeps table/data in a1/v1 (ours a0/v0), shifting all later code by one slot. Tried and worse:
+  `meta` before `manager` (274), no `manager` local (274); `int id` no change. Next: an inline
+  `igAttrStackManager::getStack(igMetaObject*)`. The trim after `func_00161BB0` is written as
+  `attr->_matrixList->igTDataList<igObject*>::vfunc44();` and waits for a ruling.
 
 Open targets, in order
-1. `func_00209FF0` (296 instructions; attr-stack top inline, data-stack pushes through
-   func_0022AF20, func_00201A90; m2c draft in m2c/alchemy/alchemy_2078B0).
-2. igMorphInstance `vfunc64` (0x220500, 300 instructions: positions then normals (flag bits 1/2)
-   of `_privateBase` transformed through func_001DB7E0/func_001DB710, vertex-array locks by
-   value; makes `_privateBase` from `_base` first). Read, not written.
-3. `func_002239D0` (300), then the rest of `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20
+1. igMorphInstance `vfunc64` (0x220500, 300 instructions). Read twice, not written. Shape: if
+   `_privateBase` (0x48) is null, `igRef` it from `igMorphBase::instantiateFromPool(func_00160E30(this))`
+   (a by-value igRef temp at 0x10C), `func_001604D0(_privateBase, _base)`, clear `_base` (0x2C);
+   `flags = _privateBase->_0x8->vfunc5C()` read through `*v0`; bit 1: lock positions
+   (`func_001A6FF0` builds a 16-byte lock struct at sp+0xE0, slot 0x64 locks, 0x68 unlocks),
+   vertex count from `_privateBase` 0xC or a prim-type switch on 0x28 (4: sum of 0x38's slot 0x64
+   over 0x2C prims; 2/5: same loop; 0: n; 1: 2n; 3: 3n), stride 12 -> one `func_001DB7E0(m, p, p, n)`
+   else per-vertex; then the 0x18 list of vec3 arrays through `func_001DB710`. Bit 2: normals the
+   same with an inverse-transpose matrix (`func_001D9A20` identity at sp+0xA0, `func_001DB2E0`,
+   `func_001D9A70`) and the 0x20 list.
+2. `func_002239D0` (300), then the rest of `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20
    100 500`, smallest first.
-4. `func_0021E480` (row, 87).
+3. `func_0021E480` (row, 87).
 
-Skip: the brief's Skip list; igTransformSequence1_5 `vfuncE0` (slot signature, proposed-names
-alch394 entry); every function with a hard-functions row.
-Rows to read: igVertexArrayHelper vfunc68; igTransformSequence1_5 vfunc54 and its vfunc60/68 row.
+Skip: the brief's Skip list; igTransformSequence1_5 `vfuncE0` (slot signature); every function
+with a hard-functions row.
+Rows to read: func_00209FF0; igVertexArrayHelper vfunc68; igTransformSequence1_5 vfunc54.
