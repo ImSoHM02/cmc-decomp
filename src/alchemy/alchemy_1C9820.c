@@ -5833,7 +5833,54 @@ extern "C" unsigned int func_001DC8D0(const igVec4f* color, int format) {
     return packed;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DCC60);
+/* One packed colour channel as a float in 0..1. */
+static inline float colorFloat(unsigned int byte) {
+    return byte / 255.0f;
+}
+
+/* Unpacks a 32-bit colour in one of func_001DC8D0's channel orders into a float colour. */
+extern "C" void func_001DCC60(igVec4f* color, int format, unsigned int packed) {
+    switch (format) {
+    case 2:
+        color->z = colorFloat((packed & 0xFF000000) >> 24);
+        color->y = colorFloat((packed & 0xFF0000) >> 16);
+        color->x = colorFloat((packed & 0xFF00) >> 8);
+        color->w = colorFloat(packed & 0xFF);
+        break;
+    case 0:
+        color->x = colorFloat((packed & 0xFF000000) >> 24);
+        color->y = colorFloat((packed & 0xFF0000) >> 16);
+        color->z = colorFloat((packed & 0xFF00) >> 8);
+        color->w = colorFloat(packed & 0xFF);
+        break;
+    case 3:
+        color->w = 0.0f;
+        color->x = colorFloat((packed & 0xFF0000) >> 16);
+        color->y = colorFloat((packed & 0xFF00) >> 8);
+        color->z = colorFloat(packed & 0xFF);
+        break;
+    case 4:
+        color->w = 0.0f;
+        color->z = colorFloat((packed & 0xFF0000) >> 16);
+        color->y = colorFloat((packed & 0xFF00) >> 8);
+        color->x = colorFloat(packed & 0xFF);
+        break;
+    case 1:
+        color->w = colorFloat((packed & 0xFF000000) >> 24);
+        color->z = colorFloat((packed & 0xFF0000) >> 16);
+        color->y = colorFloat((packed & 0xFF00) >> 8);
+        color->x = colorFloat(packed & 0xFF);
+        break;
+    case 5:
+        break;
+    case 6:
+        color->w = colorFloat((packed & 0xFF000000) >> 24);
+        color->x = colorFloat((packed & 0xFF0000) >> 16);
+        color->y = colorFloat((packed & 0xFF00) >> 8);
+        color->z = colorFloat(packed & 0xFF);
+        break;
+    }
+}
 
 /* igVec4f's xyz times the upper 3x3, w copied. */
 extern "C" void func_001DD370(igVec4f* out, const igVec4f* v, const igMatrix44f* matrix) {
