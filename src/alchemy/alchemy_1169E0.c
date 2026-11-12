@@ -11229,7 +11229,29 @@ extern "C" const char* func_0013C910(igDriverDatabase* database, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013C940);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013CEF0);
+extern "C" igStringRef func_0013D210(igStringRefList* list, int index);
+
+/* The value of name in the sub-property section, from its counted names list and the value at the
+   same index; null when the section has no names or the name is absent. */
+extern "C" const char* func_0013CEF0(igDriverDatabase* database, int section, const char* name) {
+    igRef<igStringRefList> names;
+    igRef<igStringRefList> values;
+    igStringRefList* list = ((igStringRefList**)database->_subPropertyNames->_data)[section];
+    if (!list) {
+        return NULL;
+    }
+    names = list;
+    values = ((igStringRefList**)database->_subPropertyValues->_data)[section];
+    int index;
+    {
+        igStringRef key(name);
+        index = func_0013AE30((igIntList*)(igStringRefList*)names, (const int*)&key, 0);
+    }
+    if (index >= 0) {
+        return func_0013D210(values, index)._string;
+    }
+    return NULL;
+}
 
 extern "C" igStringRef func_0013D210(igStringRefList* list, int index) {
     return ((igStringRef*)list->_data)[index];
@@ -18660,7 +18682,37 @@ igDirEntry* igObjectDirEntry::vfunc60(igIGBFile* file) {
     return this;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igObjectDirEntryFP9igIGBFile);
+/* Shares object entries through the file's entry pool, as igMemoryDirEntry::vfunc60: an entry
+   of the same type meta and name is returned in place of this one, else this one is added. */
+igDirEntry* igObjectDirEntry::vfunc60(igIGBFile* file) {
+    igRef<igObjectList> pool = file->_entryPool;
+    if (!pool) {
+        return this;
+    }
+    int i;
+    igObjectDirEntry* entry;
+    int index = getMeta()->_index;
+    if (pool->_count <= index) {
+        func_00161BB0(pool, index + 1);
+        pool->setObject(index, NULL);
+    }
+    igRef<igObjectList> list = igDynamicCast<igObjectList>(((igObject**)pool->_data)[index]);
+    if (!list) {
+        list.instantiate(file->_temporaryMemoryPool);
+        pool->setObject(index, list);
+    }
+    int count = list->_count;
+    _index = -1;
+    igObjectList* entries = list;
+    for (i = 0; i < count; i++) {
+        entry = ((igObjectDirEntry**)entries->_data)[i];
+        if (entry->_typeMeta._ptr == _typeMeta._ptr && entry->getName() == getName()) {
+            return ((igObjectDirEntry**)list->_data)[i];
+        }
+    }
+    func_00161B00(entries, this);
+    return this;
+}
 #endif
 
 igMetaObject* igObjectDirEntry::getMeta() {
