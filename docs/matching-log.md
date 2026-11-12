@@ -7118,3 +7118,4 @@ igMallocMemoryPool `vfuncE4` (0x182830, group allocation, 498 instructions) writ
 - `func_00387B50` guarded (123 diff): a shared `s32 on = 0` stored to two bitfields gives the game's `andi a1, zero, 1` (a literal folds; a chain assignment re-reads). `UnkBattleItem` 0x2 and `UnkBattlePart` bits 1-11 split in battle.h; full build OK.
 - `func_00389E30` guarded (9 diff, colouring only; equiv_check OK).
 - Scripts in `build/gamefresh4/`: `t.sh UNIT TAG` (try.sh on `TAG.txt`, prints the diff), `put.py`, `blockscan.py` (now reads `build/gamefresh4/cands.txt`), `insline.py FILE N TEXTFILE`. equiv_check needs the venv Python (`build/tools-shared/venv/Scripts/python.exe`).
+- `func_00393150` (game_38C400) left bare: the 17-diff draft drew an equiv_check WARN (folded `+0xA` record address); its prototype now takes `UnkActor *actor` (row). `bool ok` gives the game's `daddiu v0, zero, 1`.
