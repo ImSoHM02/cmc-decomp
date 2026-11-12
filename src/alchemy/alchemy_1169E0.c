@@ -580,7 +580,7 @@ extern "C" bool D_0046E988;
 extern "C" char D_0042D590[];
 extern "C" char D_0042D5D0[];
 extern "C" void func_00159590(int level, igMemoryPool* pool);
-extern "C" void func_0016F880(igArenaMemoryPool* pool, void* chunk);
+extern "C" void func_0016F880(igArenaMemoryPool* pool, igArenaChunk* chunk, unsigned int request);
 extern "C" char D_0042B410[];
 extern "C" char D_0042B8D0[];
 extern "C" char D_0042D510[];
@@ -22210,10 +22210,107 @@ extern "C" void func_0016F400(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" bool D_0046E89C;
+extern "C" bool D_0046E8A0;
+extern "C" bool D_0046E8A4;
+extern "C" bool D_0046E8A8;
+extern "C" bool D_0046E8AC;
+extern "C" bool D_0046E8B0;
+extern "C" bool D_0046E8B4;
+extern "C" bool D_0046E8B8;
+extern "C" bool D_0046E8BC;
+extern "C" char D_0042B760[];
+extern "C" char D_0042B780[];
+extern "C" char D_0042B7A0[];
+extern "C" char D_0042B7C0[];
+extern "C" char D_0042B7E0[];
+extern "C" char D_0042B800[];
+extern "C" char D_0042B840[];
+extern "C" char D_0042B870[];
+extern "C" char D_0042B8A0[];
+extern "C" void func_0016F880(igArenaMemoryPool* pool, igArenaChunk* chunk, unsigned int request) {
+    igArenaState* state = pool->_arenaState;
+    igArenaChunk* end;
+    igArenaChunk* start;
+    unsigned int total;
+    unsigned int size = chunk->_size;
+    if (chunk->_isLarge == 1) {
+        size += chunk->_sizeHigh << 19;
+    }
+    size = (size + 3) & ~3;
+    total = size + (chunk->_extraWords + 1) * 4;
+    end = (igArenaChunk*)pool->vfunc19C();
+    start = (igArenaChunk*)pool->vfunc198();
+    if (!(chunk->_isLarge == 1 ? chunk->_isFree : 0)) {
+        if (chunk != state->_top2C) {
+            if (state->_flags7E0 & 1) {
+                if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && chunk < start) {
+                    if (pool->_messageLevel > 0) {
+                        func_00159590(0, pool);
+                        IG_REPORT_WARNING(D_0046E89C, D_0042B360, chunk, D_0042B760, start);
+                    }
+                }
+                if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && end < (igArenaChunk*)((char*)chunk + total)) {
+                    if (pool->_messageLevel > 0) {
+                        func_00159590(0, pool);
+                        IG_REPORT_WARNING(D_0046E8A0, D_0042B360, chunk, D_0042B780, end);
+                    }
+                }
+            }
+        } else {
+            if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && total < ((pool->_smallestChunkSize + 7) & ~7)) {
+                if (pool->_messageLevel > 0) {
+                    func_00159590(0, pool);
+                    IG_REPORT_WARNING(D_0046E8A4, D_0042B360, chunk, D_0042B7A0, (pool->_smallestChunkSize + 7) & ~7);
+                }
+            }
+            if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && !chunk->_prevInUse) {
+                if (pool->_messageLevel > 0) {
+                    func_00159590(0, pool);
+                    IG_REPORT_WARNING(D_0046E8A8, D_0042B410, chunk, D_0042B7C0);
+                }
+            }
+        }
+    } else {
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (chunk->_isLarge == 1 ? chunk->_isFree : 0)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E8AC, D_0042B410, chunk, D_0042B7E0);
+            }
+        }
+    }
+    if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && total < ((pool->_smallestChunkSize + 7) & ~7)) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E8B0, D_0042B360, chunk, D_0042B800, total);
+        }
+    }
+    if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && ((unsigned int)chunk->links() & 7) != 0) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E8B4, D_0042B410, chunk, D_0042B840);
+        }
+    }
+    if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (int)total - (int)request < 0) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E8B8, D_0042B360, chunk, D_0042B870, total);
+        }
+    }
+    if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (int)total - (int)(request + ((pool->_smallestChunkSize + 7) & ~7)) >= 0) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E8BC, D_0042B360, chunk, D_0042B8A0, total);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016F880);
+#endif
 
-extern "C" void func_0016FE20(igArenaMemoryPool* pool, unsigned char* chunk) {
-    func_0016F880(pool, chunk);
+extern "C" void func_0016FE20(igArenaMemoryPool* pool, unsigned char* chunk, unsigned int request) {
+    func_0016F880(pool, (igArenaChunk*)chunk, request);
     if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && !(chunk[0] & 1)) {
         if (pool->_messageLevel > 0) {
             func_00159590(0, pool);
