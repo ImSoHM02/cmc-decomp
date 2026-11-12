@@ -7010,3 +7010,6 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
     - 0x238540 `vfunc58__27igTObjectList<10igNodeList>Fv`: tail: copies after it blocked
     - 0x238550 `vfunc58__22igTObjectList<6igNode>Fv`: tail: copies after it blocked
     - 0x238560 `vfunc44__39igTDataList<PFP11igTraversalP6igNode_i>Fv`: tail: igTDataList split; func_00238590-func_00238710 after it
+
+## alch423
+- igEnvironmentMapShader2 `vfuncB8` (alchemy_1DDC30, 320 bytes, the base configure step): EXACT first build (block `build/alch423/b8a.txt`). Plain C from the asm: C8, BC, C4 with the manager, `_configured = true`, then with `_envMapTexture` one `igAttrList*` from instantiateFromPool appended to both lists and released at once with `igObjectRef::release` (the target keeps appending through the same register after the release), the sphere-map apply type, the `bool hasImage = ...getImage(0) != NULL; if (!hasImage)` test of the setter with the discard test nested inside it, and four appends.
