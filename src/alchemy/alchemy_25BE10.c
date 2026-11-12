@@ -38,7 +38,7 @@ extern "C" unsigned int strlen(const char* s);
 struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
 union Ps2GsReg { s64 _v; int _w[2]; short _h[4]; };
 struct Ps2Clamp { u64 WMS : 2; u64 WMT : 2; u64 MINU : 10; u64 MAXU : 10; u64 MINV : 10; u64 MAXV : 10; u64 pad : 20; };
-struct Ps2DrawMode { char _00[0x34]; unsigned char _34lo : 2; unsigned char _34b2 : 1; unsigned char _34b3 : 2; char _35[7]; unsigned char _3Clo : 2; unsigned char _3Cb2 : 1; unsigned char _3Cb3 : 2; char _3D[3]; Ps2Clamp _40; Ps2Clamp _48; char _50[0x18]; unsigned short _68b0 : 1; unsigned short _68b1 : 1; unsigned short _68b2 : 3; unsigned short _68b5 : 1; unsigned short _68b6 : 3; unsigned short _68b9 : 7; unsigned char _6Alo : 3; unsigned char _6Ab3 : 2; char _6B; unsigned short _6Clo : 12; char _6E[2]; unsigned short _70b0 : 1; unsigned short _70b1 : 1; unsigned short _70b2 : 3; unsigned short _70b5 : 1; unsigned short _70b6 : 3; unsigned short _70b9 : 7; unsigned char _72lo : 3; unsigned char _72b3 : 2; char _73; unsigned short _74lo : 12; char _76[0x12]; Ps2GsReg _088; Ps2GsReg _090; char _098[0x18]; s64 _0B0; char _0B8[0x20]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; char _DD[0x83]; Ps2GsReg _160; Ps2GsReg _168; Ps2GsReg _170; Ps2GsReg _178; };
+struct Ps2DrawMode { char _00[0x30]; Ps2Tex0 _30; Ps2Tex0 _38; Ps2Clamp _40; Ps2Clamp _48; char _50[0x18]; unsigned short _68b0 : 1; unsigned short _68b1 : 1; unsigned short _68b2 : 3; unsigned short _68b5 : 1; unsigned short _68b6 : 3; unsigned short _68b9 : 7; unsigned char _6Alo : 3; unsigned char _6Ab3 : 2; char _6B; unsigned short _6Clo : 12; char _6E[2]; unsigned short _70b0 : 1; unsigned short _70b1 : 1; unsigned short _70b2 : 3; unsigned short _70b5 : 1; unsigned short _70b6 : 3; unsigned short _70b9 : 7; unsigned char _72lo : 3; unsigned char _72b3 : 2; char _73; unsigned short _74lo : 12; char _76[0x12]; Ps2GsReg _088; Ps2GsReg _090; char _098[0x18]; s64 _0B0; char _0B8[0x20]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; char _DD[0x83]; Ps2GsReg _160; Ps2GsReg _168; Ps2GsReg _170; Ps2GsReg _178; };
 extern Ps2DrawMode* D_0047C420;
 extern int D_003F94D8;
 extern s64 D_0047C4E8;
@@ -223,12 +223,12 @@ extern "C" void func_0025CD00(int mode)
     func_0025CCB0(mode);
     if (D_0047A9D0 == 0) {
         D_0047D670[D_0047A9D0] = mode;
-        D_0047C420->_34b3 = mode;
+        D_0047C420->_30.TFX = mode;
         D_003F94D8 |= 0x40;
         D_0047C4E8 |= 0x40;
     } else {
         D_0047D670[D_0047A9D0] = mode;
-        D_0047C420->_3Cb3 = mode;
+        D_0047C420->_38.TFX = mode;
         D_003F94D8 |= 0x40;
         D_0047C4E8 |= 0x80;
         if (D_0047A9D0 == 1) {
@@ -243,14 +243,14 @@ extern "C" void func_0025CE20(int mode, int flag)
     func_0025CCB0(mode);
     if (D_0047A9D0 == 0) {
         D_0047D670[D_0047A9D0] = mode;
-        D_0047C420->_34b3 = mode;
-        D_0047C420->_34b2 = flag;
+        D_0047C420->_30.TFX = mode;
+        D_0047C420->_30.TCC = flag;
         D_003F94D8 |= 0x40;
         D_0047C4E8 |= 0x40;
     } else {
         D_0047D670[D_0047A9D0] = mode;
-        D_0047C420->_3Cb3 = mode;
-        D_0047C420->_3Cb2 = flag;
+        D_0047C420->_38.TFX = mode;
+        D_0047C420->_38.TCC = flag;
         D_003F94D8 |= 0x40;
         D_0047C4E8 |= 0x80;
         if (D_0047A9D0 == 1) {
@@ -264,7 +264,7 @@ extern "C" void func_0025CE20(int mode, int flag)
 extern "C" void func_0025CFA0(int wms, int wmt, int minu, int maxu, int minv, int maxv, int flag)
 {
     if (D_0047A9D0 == 0) {
-        D_0047C420->_34b2 = flag;
+        D_0047C420->_30.TCC = flag;
         D_0047C420->_40.WMS = wms;
         D_0047C420->_40.WMT = wmt;
         D_0047C420->_40.MINU = minu;
@@ -274,7 +274,7 @@ extern "C" void func_0025CFA0(int wms, int wmt, int minu, int maxu, int minv, in
         D_003F94D8 |= 0x40;
         D_0047C4E8 |= 0x140;
     } else {
-        D_0047C420->_3Cb2 = flag;
+        D_0047C420->_38.TCC = flag;
         D_0047C420->_48.WMS = wms;
         D_0047C420->_48.WMT = wmt;
         D_0047C420->_48.MINU = minu;
