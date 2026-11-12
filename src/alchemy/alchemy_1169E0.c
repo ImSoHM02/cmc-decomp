@@ -23195,7 +23195,84 @@ void igArenaMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     vfuncF4((void*)((int)raw - 4));
 }
 
+#ifdef NON_MATCHING
+extern "C" bool D_0046E968;
+extern "C" bool D_0046E96C;
+extern "C" bool D_0046E970;
+extern "C" char D_0042D2F0[];
+extern "C" char D_0042D340[];
+extern "C" char D_0042D3B0[];
+
+/* Allocates a block straight from the system (D_00470B60) with a 12-byte header, retrying through
+   vfunc54 while the pool is over its maximum; with option 1 the block gets 8 bytes of
+   0xAAAAAAAF-marked padding in front and a 0xBBBBBBBF word at its end. */
+void* igArenaMemoryPool::vfuncF0(unsigned int size) {
+    void* result;
+    int extra;
+    igArenaChunk* raw;
+    unsigned int blockSize;
+    func_0017C3A0(this);
+    extra = 0;
+    result = NULL;
+    if (isPoolOptionSet(1)) {
+        extra = 12;
+    }
+    for (;;) {
+        if (_allocedBytes + size <= _maxSize) {
+            blockSize = size + extra;
+            raw = (igArenaChunk*)D_00470B60->vfunc10(extra + (size + 12));
+            if (raw != NULL) {
+                raw->initSystem(blockSize, vfunc154(), 0);
+                if (_size == 0) {
+                    _allocedBytes += size;
+                    _allocedBytesWithOverhead += raw->total();
+                    if (_allocedBytes > _allocedBytesHigh) {
+                        _allocedBytesHigh = _allocedBytes;
+                    }
+                    if (_allocedBytesWithOverhead > _allocedBytesHighWithOverhead) {
+                        _allocedBytesHighWithOverhead = _allocedBytesWithOverhead;
+                    }
+                    _nAllocs++;
+                    if (_nAllocs - _nFrees > _netAllocsHigh) {
+                        _netAllocsHigh = _nAllocs - _nFrees;
+                    }
+                }
+                result = raw->data();
+                if (isPoolOptionSet(2)) {
+                    memset(result, 0xCD, raw->total() - (raw->_isLarge == 0 ? 4 : 12) - extra);
+                } else if (isPoolOptionSet(4)) {
+                    memset(result, 0, raw->total() - (raw->_isLarge == 0 ? 4 : 12) - extra);
+                }
+                if (extra != 0) {
+                    ((unsigned int*)result)[1] = 0xAAAAAAAF;
+                    ((unsigned int*)result)[0] = 8;
+                    result = (char*)result + 8;
+                    *(unsigned int*)((char*)raw + raw->total() - 4) = 0xBBBBBBBF;
+                }
+            } else if (_messageLevel >= 3) {
+                IG_REPORT_WARNING(D_0046E968, D_0042D2F0, _poolIndex, size);
+            }
+            break;
+        }
+        if (!vfunc54(size, 1)) {
+            if (isPoolOptionSet(0x20)) {
+                if (_heapIntegrityCheckLevel > 0 && _messageLevel > 0 && _allocedBytes + size > _maxSize) {
+                    if (_messageLevel > 0) {
+                        func_00159590(0, this);
+                        IG_REPORT_WARNING(D_0046E96C, D_0042D340, (unsigned int)_maxSize, (unsigned int)_allocedBytes);
+                    }
+                }
+            } else if (_messageLevel >= 3) {
+                IG_REPORT_WARNING(D_0046E970, D_0042D3B0, _poolIndex, size, (unsigned int)_allocedBytes, (unsigned int)_maxSize);
+            }
+            break;
+        }
+    }
+    return func_0017C410(this, result);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF0__17igArenaMemoryPoolFUi);
+#endif
 
 extern "C" bool D_0046E974;
 extern "C" bool D_0046E978;
