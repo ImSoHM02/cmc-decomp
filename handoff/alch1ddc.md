@@ -20,6 +20,9 @@ alch417
 Open targets, in order
 1. `func_00203AC0`, `func_0020CCA0`, `func_002218E0`, `func_0020EF40`, `func_002239D0`;
    then cands_range 500-1200 (igVertexArrayHelper `vfunc94`/`vfuncAC` are in it).
+   `func_00203AC0` (680 instr., called as `(char* object, igCommonTraversal*)` near line 9883):
+   matrix code (3 `igMatrix44f` ctors `func_001D9A20`, `func_001DC690` x3, `func_001DC8D0` x2),
+   18 virtual calls, 7 `func_001A6FF0`, one igGeometryAttr type test, floats `D_004373F0`-`FC`.
 2. igSorter `vfunc54`: mwdump of the opaque setCount (why the target keeps the copy).
 3. `func_001FCE90`: fix the behav_check HIT (state+0x40 subtracts from 0 at the dnegu site)
    first, then mwdump the call blocks; run behav_check before committing.
