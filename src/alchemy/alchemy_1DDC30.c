@@ -12027,7 +12027,54 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__23igEnvironmentM
 void igEnvironmentMapShader2::vfuncB0(int mode) {
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0014F610(void* block);
+extern "C" void func_0019FC00(igImage* image, const igStringRef& name);
+extern "C" void func_001A3A70(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y);
+extern "C" void func_00113D50(igTextureCubeAttr* attr, igImage* image, int index);
+extern "C" void func_00212190(unsigned int width, unsigned int height, int bytesPerPixel, igImage* face1, igImage* face0, igImage* face3, igImage* face2, igImage* face5, igImage* face4, unsigned char* pixels);
+extern "C" char D_0043A880[]; /* "SphereImage" */
+
+/* Joins the six faces of a cube texture into one image (the faces first converted to format 7
+   when the first one has a palette), then gives the texture that image (lane alch399). */
+extern "C" void func_00211920(igTextureCubeAttr* texture) {
+    igRef<igImage> faces[6];
+    for (int i = 0; i < 6; i++) {
+        faces[i] = texture->_cubeImage[i];
+        if (!faces[i]) {
+            return;
+        }
+    }
+    if (faces[0]->_pClut) {
+        for (int i = 0; i < 6; i++) {
+            igRef<igImage> converted(igImage::instantiateFromPool(func_00160E30(texture)), igTakeOver);
+            if (!func_001A0950(converted, 7, faces[i])) {
+                if (i > 0) {
+                    return;
+                }
+                break;
+            }
+            faces[i] = converted;
+        }
+    }
+    igImage* first = faces[0];
+    unsigned int width = first->_px;
+    unsigned int height = first->_py;
+    int bytesPerPixel = (int)(first->_bitsRed + first->_bitsGrn + first->_bitsBlu + first->_bitsAlpha + first->_bitsIdx + first->_bitsInt + first->_bitsDepth) / 8;
+    int size = width * height * bytesPerPixel;
+    unsigned char* pixels = (unsigned char*)func_0014F420(size);
+    memset(pixels, 0, size);
+    func_00212190(width, height, bytesPerPixel, faces[1], faces[0], faces[3], faces[2], faces[5], faces[4], pixels);
+    igRef<igImage> image(igImage::instantiateFromPool(func_00160E30(texture)), igTakeOver);
+    func_0019FC00(image, igStringRef(D_0043A880));
+    func_001A3A70(image, pixels, faces[0]->_pfmt, width, height);
+    func_0014F610(pixels);
+    func_00113D50(texture, image, 0);
+    texture->_source = IG_GFX_TEXTURE_SOURCE_IMAGE;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00211920);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212190);
 
@@ -12582,9 +12629,86 @@ extern "C" bool func_00214D40(igIniShaderFactory* factory, bool reload) {
     return factory->_implementation != NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214EE0);
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
+extern "C" bool func_00166360(igRegistry* registry, int section, const char* name, igStringRef* value,
+                             const char* defaultValue, int create);
+extern "C" int func_0016B5B0(const char* a, const char* b);
+extern "C" igRef<igStringObj> func_0021CA90(const char* name);
+extern "C" char D_0043A8C8[]; /* "Interface" */
+extern "C" char D_0043A8D8[]; /* "fileName" */
+extern "C" char D_0043A8E8[]; /* "section" */
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002157C0);
+/* Loads the interface registry unless one is loaded and reload is false: the implementation's
+   "Interface" section names the file ("fileName", the implementation's own file when absent)
+   and the section ("section") to use; the implementation itself when the file is the same
+   (lane alch399). Returns whether an interface is held. */
+extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload) {
+    if (!reload && factory->_interface) {
+        return true;
+    }
+    if (!func_00214D40(factory, reload)) {
+        return false;
+    }
+    factory->_interface = NULL;
+    factory->_interfaceFileName = (const char*)NULL;
+    factory->_interfaceSection = -1;
+    int section = func_00165E70(factory->_implementation, D_0043A8C8, 0);
+    if (section < 0) {
+        return false;
+    }
+    igStringRef fileName;
+    igStringRef sectionName;
+    bool hasFileName = func_00166360(factory->_implementation, section, D_0043A8D8, &fileName, D_0043A8C0, 0);
+    igRef<igStringObj> filePath(NULL);
+    igRef<igStringObj> implementationPath(NULL);
+    if (!hasFileName) {
+        fileName = factory->_implementationName;
+    }
+    bool hasSection = func_00166360(factory->_implementation, section, D_0043A8E8, &sectionName, D_0043A8C0, 0);
+    if (!hasSection) {
+        return false;
+    }
+    implementationPath = func_0021CA90(factory->_implementationName._string);
+    filePath = func_0021CA90(fileName._string);
+    if (!filePath) {
+        return false;
+    }
+    if (!func_0016B5B0(filePath->getString(), implementationPath->getString())) {
+        factory->_interface = factory->_implementation;
+    } else {
+        factory->_interface = func_0021B890(factory, fileName._string);
+        if (!factory->_interface) {
+            return false;
+        }
+    }
+    factory->_interfaceSection = func_00165E70(factory->_interface, sectionName._string, 0);
+    if (factory->_interfaceSection == -1) {
+        factory->_interface = NULL;
+        return false;
+    }
+    factory->_interfaceFileName = fileName;
+    return true;
+}
+
+extern "C" char D_0043A8F0[]; /* "configuration" */
+
+/* The "fileName" value of the implementation's "configuration" section, or a null string
+   (lane alch399). */
+extern "C" igStringRef func_002157C0(igIniShaderFactory* factory) {
+    if (!func_00214D40(factory, false)) {
+        return igStringRef();
+    }
+    int section = func_00165E70(factory->_implementation, D_0043A8F0, 0);
+    if (section == -1) {
+        return igStringRef();
+    }
+    igStringRef fileName;
+    bool found = func_00166360(factory->_implementation, section, D_0043A8D8, &fileName, D_0043A8C0, 0);
+    if (!found) {
+        return igStringRef();
+    }
+    return fileName;
+}
 
 igRef<igStringObj> igIniShaderFactory::vfunc58(const char* name) {
     igRef<igStringObj> value = NULL;
@@ -12861,7 +12985,65 @@ void igIniShaderFactory::vfunc44() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021B890);
+extern "C" igInfo* func_001691F0(igResource* resource, const char* name, const char* typeName, int index);
+extern "C" igObject* func_00163950(igObjectStringMap* map, const char* name);
+extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const char* path);
+extern "C" bool func_00165CD0(igRegistry* registry, igRegistry* source, bool overwrite);
+extern "C" void func_001638B0(igObjectStringMap* map, const char* name, igObject* object);
+extern "C" igRef<igStringObj> func_0021CA90(const char* name);
+extern "C" char D_00437EE8[];
+
+/* The registry loaded from the file name, through the factory's file cache (the global cache
+   being the cache of the igShaderInfo factory with the same implementation name); a global or
+   persistent cache hands out a copy (lane alch399). */
+extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const char* name) {
+    igRef<igRegistry> registry(NULL);
+    igRef<igRegistry> loaded(NULL);
+    igRef<igObjectStringMap> cache(NULL);
+    if (!name) {
+        return NULL;
+    }
+    if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
+        if (factory->_fileCachingMode == igShaderFactory::GLOBAL_CACHE) {
+            igShaderInfo* info = (igShaderInfo*)func_001691F0(D_00470910, D_0042B208, D_00437EE8, 0);
+            if (!info || !func_00160B00(info, igShaderInfo::_Meta)) {
+                return registry;
+            }
+            igIniShaderFactory* shared = (igIniShaderFactory*)func_00161F90(info->_factoryList, igIniShaderFactory_k_implementationName, name);
+            if (shared) {
+                cache = shared->_fileCache;
+            } else {
+                cache = factory->_fileCache;
+            }
+        } else {
+            cache = factory->_fileCache;
+        }
+        igRef<igRegistry> cached((igRegistry*)func_00163950(cache, name));
+        if (cached && func_00160B00(cached, igRegistry::_Meta)) {
+            loaded = cached;
+        }
+    }
+    if (!loaded) {
+        igRef<igStringObj> path = func_0021CA90(name);
+        if (!path) {
+            return NULL;
+        }
+        loaded.instantiate(func_00160E30(factory));
+        if (!func_00165840(loaded, path->getString(), D_0043A8C0)) {
+            return NULL;
+        }
+        if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
+            func_001638B0(cache, name, loaded);
+        }
+    }
+    if (factory->_fileCachingMode == igShaderFactory::NO_CACHING) {
+        registry = loaded;
+    } else {
+        registry.instantiate(func_00160E30(factory));
+        func_00165CD0(registry, loaded, true);
+    }
+    return registry;
+}
 
 extern "C" igRef<igStringObj> func_0021C2F0(igObject* object, const char* name);
 
