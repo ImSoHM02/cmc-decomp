@@ -10,6 +10,8 @@ Rules:
 | Old | Proposed | Kind | Evidence | Lane |
 |---|---|---|---|---|
 | `vfunc80__12igMemoryPoolFv`, `vfunc80__17igArenaMemoryPoolFv`, `vfunc80__17igAliasMemoryPoolFv`, `vfunc80__18igMallocMemoryPoolFv` | the same with `Fb` (`igResult vfunc80(bool enable)` in igMemoryPool.h and the three pool headers) | signature | igArenaMemoryPool's override reads `a2` (a bool: sets or clears `_poolOptionFlags` bit 8); `igArenaMemoryPool::vfunc70` passes the 1 it also stores in `_isActive` and is EXACT with the bool signature (`build/alch276/c4.txt`) | alch276; applied (rename8) |
+| `vfunc54__20igVertexArray2HelperFv` (0x1A92C0) | a signature with two parameters (`int* format`, `int count`) | signature | the body reads `a1` (`*a1 & 1`, `& 2` ... format bits) and `a2` (a count tested `>= 0` and passed to `func_0013A480`); the `Fv` name cannot reach them in C | alch411 |
+| `vfuncEC__20igVertexArray2HelperFv` (0x1ACBA0) | a signature with four parameters after an unused `a1` (the body reads `a2`..`a5`) | signature | the body reads argument registers the `Fv` name does not have | alch411 |
 | `D_0048FD40` | `g_script_data` | data | Script bytecode pointer: every opcode reads `D_0048FD40[D_0048FD9C]` (`func_0038B460`, `func_003A7320`) | game1 |
 | `D_0048FD9C` | `g_script_pos` | data | Script read offset, advanced by every opcode handler | game1 |
 | `D_0048FDA1` | `g_script_step` | data | Indexes the per-step handler tables (`func_002C7CA0`, `func_002E8AE0`, `func_0038C100`) | game1 |
