@@ -326,9 +326,185 @@ extern "C" void func_00247010(void* positions, void* normals, void* colors, void
     D_0047A9A0 = colors;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247040);
+#ifdef NON_MATCHING
+extern unsigned int D_004742F0[];
+extern int D_0047A8C8;
+extern int D_003F94E0;
+extern s64 D_0047A940;
+extern s64 D_0047A938;
+extern int D_0047A8E0;
+extern int D_0047A8D0;
+extern void (*D_0047A8D8)(int, int);
+extern s64 D_0047A8F0;
+extern s64 D_0047A910;
+extern s64 D_0047A918;
+extern s64 D_0047A920;
+extern s64 D_0047A928;
+extern s64 D_0047A930;
+extern int D_0047D0A8;
+extern short D_003F9506;
+extern "C" void func_0024A060(int a, int b);
+extern "C" void func_00241C40();
+extern "C" void func_002543B0(int mask);
+extern "C" void func_002546F0(int mask);
+extern "C" void func_00254F60();
+extern "C" void func_002558F0();
+extern "C" void func_00256930();
 
+static inline void flushState(int mask)
+{
+    if (D_003F94D8) {
+        func_002543B0(mask);
+        func_002546F0(mask);
+    }
+}
+
+static inline void setPrim(int prim)
+{
+    if (D_003F94E0 != prim) {
+        D_003F94E0 = prim;
+        D_003F94D8 |= 9;
+        D_0047A940++;
+    }
+}
+
+static inline void countPrims(unsigned int count)
+{
+    int mask;
+
+    D_0047A8F0 += count;
+    mask = D_0047D0A8;
+    if (mask & 1) {
+        D_0047A910 += count;
+    }
+    if (mask & 2) {
+        D_0047A920 += count;
+    }
+    if (mask & 4) {
+        D_0047A918 += count;
+    }
+    if (mask & 8) {
+        D_0047A928 += count;
+    }
+    if (mask & 0x10) {
+        D_0047A930 += count;
+    }
+}
+
+extern "C" void func_00247040(unsigned int count)
+{
+    void* colors;
+    int noColors;
+    int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
+    int start;
+    unsigned int n;
+    unsigned int max;
+
+    setPrim(0);
+    colors = D_0047A9A0;
+    noColors = colors == 0;
+    if (D_0047A8E0 ^ noColors) {
+        D_0047A8E0 = noColors;
+        D_003F94D8 |= 0x11;
+        D_0047A938++;
+    }
+    if (D_0047A8C8 & 0x20) {
+        D_0047A8C8 &= ~7;
+        D_0047A8C8 |= colors ? 2 : 0;
+        D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        D_0047A8C8 |= D_0047A950 ? 1 : 0;
+        func_00254F60();
+        func_002558F0();
+        func_00256930();
+        D_0047A8D8 = func_0024A060;
+    } else {
+        if ((D_004742F0[D_0047A9D0] >> 22) & 1) {
+            D_0047A8C8 &= ~7;
+            D_0047A8C8 |= colors ? 2 : 0;
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+            D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        }
+        D_0047A8D0 = 0;
+        D_0047A8D8 = (void (*)(int, int))func_0024A720;
+        flushState(0x1FF);
+    }
+    if (flush) {
+        func_00241C40();
+    }
+    countPrims(count);
+    max = D_003F9506;
+    start = 0;
+    while (count) {
+        n = count;
+        if (max < count) {
+            n = max;
+        }
+        D_0047A8D8(n, start);
+        start += n;
+        count -= n;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247040);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void func_002473E0(unsigned int count)
+{
+    void* colors;
+    int noColors;
+    int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
+    int start;
+    unsigned int n;
+    unsigned int max;
+
+    setPrim(1);
+    colors = D_0047A9A0;
+    noColors = colors == 0;
+    if (D_0047A8E0 ^ noColors) {
+        D_0047A8E0 = noColors;
+        D_003F94D8 |= 0x11;
+        D_0047A938++;
+    }
+    if (D_0047A8C8 & 0x20) {
+        D_0047A8C8 &= ~7;
+        D_0047A8C8 |= colors ? 2 : 0;
+        D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        D_0047A8C8 |= D_0047A950 ? 1 : 0;
+        func_00254F60();
+        func_002558F0();
+        func_00256930();
+        D_0047A8D8 = func_0024A060;
+    } else {
+        if ((D_004742F0[D_0047A9D0] >> 22) & 1) {
+            D_0047A8C8 &= ~7;
+            D_0047A8C8 |= colors ? 2 : 0;
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+            D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        }
+        D_0047A8D0 = 0;
+        D_0047A8D8 = (void (*)(int, int))func_0024A720;
+        flushState(0x1FF);
+    }
+    if (flush) {
+        func_00241C40();
+    }
+    countPrims(count);
+    max = D_003F9506 & ~1;
+    start = 0;
+    while (count) {
+        n = count;
+        if (max < count) {
+            n = max;
+        }
+        D_0047A8D8(n, start);
+        start += n;
+        count -= n;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002473E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247790);
 
