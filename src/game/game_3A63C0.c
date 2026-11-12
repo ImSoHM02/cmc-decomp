@@ -434,29 +434,25 @@ s32 func_003A9BC0(void) {
 }
 
 extern "C" s32 func_003A9CC0(void);
-#ifdef NON_MATCHING
 /* Script opcode: a jump when the low nibble (op[0] 0) or the next byte (else) of the card
  * record of actor op[1] equals op[2]; id 0x115 is mapped to its level tier first. */
 s32 func_003A9CC0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *actor = &D_004FEA30[func_0032E310(op[1], 0)];
-    u8 value;
+    s32 value;
 
     if (op[0] == 0) {
         value = D_0041AB90[Actor_cardRecordId(actor)].attr;
     } else {
-        value = D_0041AB90[Actor_cardRecordId(actor)].value;
+        value = (u8)D_0041AB90[Actor_cardRecordId(actor)].value;
     }
-    if (value == op[2]) {
+    if ((u8)value == op[2]) {
         D_0048FD40.pos += (s16)(op[4] << 8 | 3 + op[3]);
         return 1;
     }
     D_0048FD40.pos += 5;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9CC0);
-#endif
 
 /* Script opcode: when func_00328830 holds, jumps by the operand's first offset if the target
  * actor (D_004FE966) belongs to another owner than the current one, is not card 0x115 and stands
