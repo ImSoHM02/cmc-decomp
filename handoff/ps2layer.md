@@ -1,10 +1,21 @@
-# PS2 layer hand-off (colour14; units `alchemy_23DC20` to `alchemy_261EF0`)
+# PS2 layer hand-off (ps2l7; units `alchemy_23DC20` to `alchemy_261EF0`)
 
 Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (alch245-ps2l5 lines).
 Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l6". Candidates (sizes are instruction counts):
 `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py alchemy/UNIT 0 FFFFFFFF 100 300 --root .`
 
-## colour14 (read first)
+## ps2l7 (read first)
+- Linked `func_00252230` (251940): `*(*pp)++ = x` writer; first/last word as `q = *pp; *pp = q + 1; *q = X;`
+  (ruling asked). `Ps2DrawFrame` (251940) now has `_030/_038/_068/_070/_110/_118` and size 0x1C0.
+- Guarded with "(ps2l7)" rows: `func_002543B0` (9 diff: `D_0047CA60`/`has10` a0/a1 swapped; dump it first),
+  `func_00251940` (159: adjoint, minor fusion order; dump the locals version).
+- `func_002566B0` (131, not kept): game keeps `lw` for `D_0047C6F8 + 3` into an `sh` (same no-narrowing puzzle as
+  244350) and does not fold `p += 2`; `func_00257BB0` gets a second argument (unused-parameter ruling covers it).
+- Untried in 251940 (cands_range 100..900): 254CC0 (u64 GS bitfields), 25B2E0, 252B70, 25B670, 2526D0, 258890, ...
+  then 25BE10 (10) and 23DC20 (7), then ps2l6's fresh list (2400B0, 24E190, 250B40).
+- Scripts `build/ps2l7/`: `gen940.py`/`gen940b.py` (adjoint blocks), `guard.py UNIT BLOCK`, `apply_blk.py SRC BLOCK`.
+
+## colour14
 - Rows: `func_00249860`/`func_00249C60`, `func_0024DB90` (colour14 text in each) and the new `func_00248680` row.
 - 3.0.3 numbering (dumps): args, inline params/locals, front-end shared temps, `?:` results (reverse source),
   named locals (reverse declaration). Different trees for one value are not merged across blocks by the backend.
@@ -14,9 +25,6 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l6". Candidates (sizes are inst
 - Scripts `build/colour14/`: `mkd.py MODE OUT` (DB90 variants), `s1-s3.txt` (248680 blocks), `gput.py UNIT BLOCK`
   (block in guarded), `ins13.py UNIT BLOCK OUT` (guarded block into a scratch unit for mwdump --src-override).
 - Open, in order: 248680 (registers), 25B000 (not started), then 249860/249C60 and DB90 (no C cause found).
-
-## colour11
-- Linked 2482E0 (ternary min: copy-mode slot filler), 248CF0/2490C0/2494B0 (`extern u64 D_0047A8E8`).
 
 ## ps2l6
 - Nothing linked. Guarded with rows "(ps2l6)" in `docs/hard-functions.md`: `func_00244350` (241750, two
@@ -39,7 +47,3 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l6". Candidates (sizes are inst
 5. ps2l3/ps2l2 lists: `func_002466E0`, `func_0024E050`, `func_00251940`, `func_0024D270`,
    `func_00261A50`/`func_00245BB0`, `func_00245550`/`func_002456F0`, `func_002557A0`, `func_0024D6B0`.
 6. Waiting: `func_0025DA80`, the data-split ones, VU0 bodies, `func_0023E8F0`.
-
-## Tooling
-- `build/ps2l6/` (gitignored): `guard.py UNIT BLOCK NAME [bare]` (puts a block in guarded, or bare),
-  `cols.py CHK OUT` (writes both columns of a try.sh .chk for `diff`), `apply_blk.py`, `cands2.py`.
