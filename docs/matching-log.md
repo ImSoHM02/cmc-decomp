@@ -6748,3 +6748,6 @@ temp v36, below the ternary results v38-v43 and the named locals v45-v48; no spe
 (96 diffs); `n << 2`, `4 * n`, `&regs[n]`, byte-pointer steps and `regs += n` before the flush test: 49-107.
 `func_00248680` written whole and guarded at 75 diffs (block `build/colour14/s3.txt`): a `Ps2GifTag*` cursor with `*p++ =`,
 a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: count/lengths and first/used swap s-registers.
+
+## alch402
+- `func_0021F4D0` (0x21F4D0, 557 instr, igMorphInstance's morph apply): written whole from the asm; 355 -> 326 -> 321 -> 318 -> 202 -> 140 -> 81 -> 74 diffs, guarded with a row (inner-loop t-register colouring). What moved it: a `last` local for the inner loop bound; the bit test and the bit set reached through different trees (local mask vs `instance->_dirty`), so the target's `_data` reload appears; the unsigned `v >> 5` in the test and an `int word` in the set (recomputed `sll`); `nrm->dot(*nrm)` for the re-read x; one function-level counter for the three coefficient loops.

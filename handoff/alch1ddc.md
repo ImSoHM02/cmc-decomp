@@ -1,29 +1,23 @@
-# alchemy_1DDC30 hand-off (after alch399)
-Scripts: `build/alch399/` (R set in apply.py, guard.py, mkblk.py, docs*.py, row1920.py).
-`compact.py ASM` folds inline igRef releases to one `RELEASE` line and tags `%hi` loads; it does
-not drop `nop`s, so a `grep -v "^    nop"` view can hide a delay-slot argument (see below).
-chkdiff.py CHK prints the differing lines of `build/try/alchemy_1DDC30.chk` (ours LEFT).
-Run try.sh, cp, py and git as separate plain commands; write scripts with the Write tool.
+# alchemy_1DDC30 hand-off (after alch402)
+Scripts: `build/alch402/` (R set in apply.py, guard.py, mkblk.py, fam.py, docs1.py; v2..v13.py
+generate the func_0021F4D0 variants from `b4d0.txt`). `chkdiff.py CHK` prints differing lines of
+`build/try/alchemy_1DDC30.chk` (ours LEFT). Run try.sh, cp, py and git as separate plain commands.
 
-alch399 (three exact, 4764 bytes, all bare; one guarded)
-- `func_0021B890` (2200, igIniShaderFactory registry loader): three `igRef<T> x(NULL);` locals
-  declared in frame order (first declared = highest slot), `return NULL;` / `return registry;`,
-  `x.instantiate(func_00160E30(factory))`. Check the pool argument in the full asm: a
-  `move a0, s1` in a branch delay slot was the only diff of the first build.
-- `func_00214EE0` (2268, interface loader): igStringRef locals before the first registry call,
-  igRef locals after it; every `func_00166360` result through a `bool` local (in a condition the
-  target's `andi 0xFF` is missing).
-- `func_002157C0` (296): `return igStringRef();` on failure, `return fileName;`.
-- `func_00211920` (540 instr.): guarded at 275 diff with a row (colouring of the igRef array's
-  element-pointer temporaries against the parameter and counter).
+alch402 (none exact; one guarded)
+- `func_0021F4D0` (557 instr, igMorphInstance morph apply): guarded at 74 diff, same length; only
+  the inner vertex loops' t-registers differ. Row in hard-functions.md has the levers that worked
+  (a `last` local, test via local mask / set via `instance->_dirty`, unsigned `v >> 5` in the test
+  and `int word` in the set, `sqrtf(nrm->dot(*nrm))`, one function-level `i`). Next: one mwdump.
+- CSE lesson: MWCC 3.0b52 merges `p->f` loads across if/else joins when the base is the same tree;
+  a field reached through a local in one place and through `obj->field` in another is not merged.
+  `getData()` did not stop the merge here.
 
 Open targets, in order
-1. `func_0021F4D0`, `func_0021D7D0`, `func_001FCE90`, igSorter `vfunc54`; then the rest of
-   `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20 500 900`.
-2. `func_002239D0` (300).
-3. Other igIniShaderFactory helpers near 0x2158F0..0x21CA90 (the class is well typed now:
-   `_fileCachingMode`, `_fileCache`, the registry calls `func_00165E70`/`func_00166360`).
-4. igRef builder families: `build/alch399/fam.py`.
+1. `func_0021D7D0`, `func_001FCE90`, igSorter `vfunc54`; then the rest of
+   `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20 500 1200`.
+2. `func_002239D0` (300); other igIniShaderFactory helpers near 0x2158F0..0x21CA90.
+3. igRef builder families: `build/alch402/fam.py`.
+4. `func_0021F4D0` and `func_00211920`: mwdump colouring (rows).
 
 Skip: the brief's Skip list; every function with a hard-functions row.
-Rows to read: func_00211920 (alch399); func_00202F60; func_00209FF0.
+Rows to read: func_0021F4D0 (alch402); func_00211920 (alch399).
