@@ -79,10 +79,12 @@ extern "C" void func_00261FD0()
     int j;
     int k;
     int t;
+    char* name;
 
     printf(D_0043B800, D_0047CFE8);
     for (i = 0; i < D_0047CFE8; i++, handle++) {
-        printf(D_0043B820, handle, D_0047CEB0[handle], func_002417C0(D_0047CEB0[handle]), func_00241820(D_0047CEB0[handle]));
+        name = func_002417C0(D_0047CEB0[handle]);
+        printf(D_0043B820, handle, D_0047CEB0[handle], name, func_00241820(D_0047CEB0[handle]));
     }
     printf(D_0043B840, D_0047CFEC);
     for (j = 0; j < D_0047CFEC; j++, handle++) {

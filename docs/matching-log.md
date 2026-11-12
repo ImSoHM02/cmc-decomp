@@ -6611,3 +6611,11 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 | alchemy_238790 | 3.0b52 | no: 1 (igDataPumpSource `timeModeDefault`) | 1: `arkRegisterFields__16igDataPumpSourceFv` | 0 |
 - bytes_check: 0 differ on every report. The lost/gained columns come from a rerun whose objdiff step uses `ninja -k 0`: without it a unit whose link stops also stops ninja before its own base object is rebuilt, and the first pass showed 0 lost for five units from stale objects. 1C9820's run built and linked every object.
 - Result: the original Alchemy files kept zero field defaults in `.data`, so they were built with the flag on, and only 1C9820, which has no such static, drops it (committed under ruling clear1, though the result is neutral). igPsx2Semaphore `vfunc54` and `func_001C3BE0` stay guarded: their units keep the flag. The loop in flagged units needs another source: a per-file setting inside a unit that joins several original files, or a construct not yet tried.
+
+## colour8
+
+- Lane colour8 (3.0.3-020716 PS2 layer, dump-driven). `tools/mwdump.py` refuses the PS2 layer's compiler: no profile for 3.0.3-020716 (SHA-256 c894c769...). No dumps were made; spellings only, two or three per target. Blocks and generators in `build/colour8/` (`mkq.py`, `mkr*.py`, `mks*.py`).
+- `func_00247040`: q1/q2 (chunk loop as `static inline drawChunks(count, max)`, locals in either order): 7, unchanged. The diff is an n/start swap only.
+- `func_00261FD0`: r2 (name local in loop 1 only) 2 diffs, committed guarded; r1 (function-level name in all loops plus `for (int t...)`) 23; r3 (`while (++t < 10)`) 2; r4 (block-scoped name in each loop) 12.
+- `func_00243C20`: s1 (mask local) 123, s2 (r/g terms swapped) 124, s3 (inverted ternaries) 123. Cause: `g`'s ternary takes t1, the PSM register, so its zero cannot fill the dispatch slots.
+- Nothing linked.
