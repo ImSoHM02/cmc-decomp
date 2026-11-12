@@ -11850,7 +11850,6 @@ extern "C" int func_0020C5B0(igTraversal* traversal, igNode* node) {
 #ifdef NON_MATCHING
 extern igMetaField* igVertexBlendMatrixAttr_k_m;
 extern igMetaField* D_00473008; /* a field of the joint-chain node class (meta D_00473000) */
-extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 /* Unit-local view of the joint-chain node class (meta D_00473000): an igTransform with a matrix
    object at 0xAC. */
 class UnkJointNode : public igTransform {
@@ -11884,10 +11883,7 @@ extern "C" igObject* func_0020C600(igObject* a, igObject* b) {
         mvm = igModelViewMatrixAttr::instantiateFromPool(NULL);
         igCompiledTransform* xform = igCompiledTransform::instantiateFromPool(NULL);
         traversal->_transformList->append(transform);
-        const char* name = transform->getName();
-        if (name) {
-            func_0016ACE0(xform->_name, name);
-        }
+        xform->setName(transform->getName());
         xform->_source = transform->_transformInput;
         if (!xform->_source) {
             mvm->setM(transform->_m);
@@ -11988,7 +11984,186 @@ extern "C" int func_0020CBA0(igTraversal* t, igNode* node) {
     return result;
 }
 
+#ifdef NON_MATCHING
+extern igMetaObject* D_0046EFE8;
+extern "C" float* func_0020D810(float* values, int index);
+extern "C" float func_0020D820(float* values, int index);
+extern "C" igModelViewMatrixAttr* func_00113160();
+extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
+/* igCompileTraversal's igGeometry function: widens the traversal's bound by the vertex bounds of
+   the geometry's geometry attrs (the two kinds); then, unless the geometry is flagged 0x20, draws
+   it through the sorter. Under a skinned blend matrix list it records a compiled transform
+   (parent -2) with a pooled model-view matrix and pushes both that and the list's top; with
+   vertex blending on and a bone palette it records one (parent 0) with an identity model-view
+   matrix. The pushes are popped after the draw. */
+extern "C" int func_0020CCA0(igTraversal* t, igNode* node) {
+    bool found;
+    igCompileTraversal* traversal = (igCompileTraversal*)t;
+    igGeometry* geometry = (igGeometry*)node;
+    if (!geometry->_trigger) {
+        return 0;
+    }
+    found = false;
+    int count = geometry->_attributes->_count;
+    igVec3f min;
+    igVec3f max;
+    igVec3f amin;
+    igVec3f amax;
+    min.x = min.y = min.z = 1e20f;
+    max.x = max.y = max.z = -1e20f;
+    igAttrList* list = geometry->_attributes;
+    for (int i = 0; i < count; i++) {
+        igAttr* attr = ((igAttr**)list->_data)[i];
+        if (func_00160B00(attr, igGeometryAttr::_Meta)) {
+            func_00202AD0((igGeometryAttr*)attr, &amin, &amax);
+            if (func_0020D820(&amin.x, 0) < *func_0020D810(&min.x, 0)) {
+                *func_0020D810(&min.x, 0) = func_0020D820(&amin.x, 0);
+            }
+            if (func_0020D820(&amax.x, 0) > *func_0020D810(&max.x, 0)) {
+                *func_0020D810(&max.x, 0) = func_0020D820(&amax.x, 0);
+            }
+            if (func_0020D820(&amin.x, 1) < *func_0020D810(&min.x, 1)) {
+                *func_0020D810(&min.x, 1) = func_0020D820(&amin.x, 1);
+            }
+            if (func_0020D820(&amax.x, 1) > *func_0020D810(&max.x, 1)) {
+                *func_0020D810(&max.x, 1) = func_0020D820(&amax.x, 1);
+            }
+            if (func_0020D820(&amin.x, 2) < *func_0020D810(&min.x, 2)) {
+                *func_0020D810(&min.x, 2) = func_0020D820(&amin.x, 2);
+            }
+            if (func_0020D820(&amax.x, 2) > *func_0020D810(&max.x, 2)) {
+                *func_0020D810(&max.x, 2) = func_0020D820(&amax.x, 2);
+            }
+            found = true;
+        } else if (D_0046EFE8 == attr->getMeta()) {
+            func_00202C60((UnkGeometryAttr2*)attr, &amin, &amax);
+            if (func_0020D820(&amin.x, 0) < *func_0020D810(&min.x, 0)) {
+                *func_0020D810(&min.x, 0) = func_0020D820(&amin.x, 0);
+            }
+            if (func_0020D820(&amax.x, 0) > *func_0020D810(&max.x, 0)) {
+                *func_0020D810(&max.x, 0) = func_0020D820(&amax.x, 0);
+            }
+            if (func_0020D820(&amin.x, 1) < *func_0020D810(&min.x, 1)) {
+                *func_0020D810(&min.x, 1) = func_0020D820(&amin.x, 1);
+            }
+            if (func_0020D820(&amax.x, 1) > *func_0020D810(&max.x, 1)) {
+                *func_0020D810(&max.x, 1) = func_0020D820(&amax.x, 1);
+            }
+            if (func_0020D820(&amin.x, 2) < *func_0020D810(&min.x, 2)) {
+                *func_0020D810(&min.x, 2) = func_0020D820(&amin.x, 2);
+            }
+            if (func_0020D820(&amax.x, 2) > *func_0020D810(&max.x, 2)) {
+                *func_0020D810(&max.x, 2) = func_0020D820(&amax.x, 2);
+            }
+            found = true;
+        }
+    }
+    if (found) {
+        if (!traversal->_bound) {
+            igAABox* box = igAABox::instantiateFromPool(NULL);
+            traversal->_bound = box;
+            traversal->_bound->_min = min;
+            traversal->_bound->_max = max;
+            igObjectRef::release(box);
+        } else {
+            igVec3f bmin = traversal->_bound->_min;
+            igVec3f bmax = traversal->_bound->_max;
+            if (func_0020D820(&min.x, 0) < *func_0020D810(&bmin.x, 0)) {
+                *func_0020D810(&bmin.x, 0) = func_0020D820(&min.x, 0);
+            }
+            if (func_0020D820(&max.x, 0) > *func_0020D810(&bmax.x, 0)) {
+                *func_0020D810(&bmax.x, 0) = func_0020D820(&max.x, 0);
+            }
+            if (func_0020D820(&min.x, 1) < *func_0020D810(&bmin.x, 1)) {
+                *func_0020D810(&bmin.x, 1) = func_0020D820(&min.x, 1);
+            }
+            if (func_0020D820(&max.x, 1) > *func_0020D810(&bmax.x, 1)) {
+                *func_0020D810(&bmax.x, 1) = func_0020D820(&max.x, 1);
+            }
+            if (func_0020D820(&min.x, 2) < *func_0020D810(&bmin.x, 2)) {
+                *func_0020D810(&bmin.x, 2) = func_0020D820(&min.x, 2);
+            }
+            if (func_0020D820(&max.x, 2) > *func_0020D810(&bmax.x, 2)) {
+                *func_0020D810(&bmax.x, 2) = func_0020D820(&max.x, 2);
+            }
+            traversal->_bound->_min = bmin;
+            traversal->_bound->_max = bmax;
+        }
+    }
+    if (geometry->_flags & 0x20) {
+        return 0;
+    }
+    igAttrStackManager* manager = traversal->_attrStack;
+    igMetaObject* meta = igVertexBlendMatrixListAttr::_Meta;
+    igVertexBlendMatrixListAttr* top = NULL;
+    bool skinned = !(((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[meta->_id]]->_count == 0);
+    bool pushed = false;
+    if (skinned) {
+        igRef<igCompiledTransform> xform(igCompiledTransform::instantiateFromPool(NULL), igTakeReference());
+        xform->_source = NULL;
+        xform->_parentIdx = -2;
+        xform->_boneIndex = -1;
+        xform->_isNode = false;
+        igModelViewMatrixAttr* mvm = func_00113160();
+        func_00161B00(traversal->_mvmList, mvm);
+        func_00161B00(traversal->_xformInfoList, xform);
+        func_00201A90(traversal->_attrStack, mvm);
+        igAttrStackManager* m = traversal->_attrStack;
+        igAttrStack* stack = ((igAttrStack**)m->_attrStacks->_data)[m->_attrStackIndexTable[meta->_id]];
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igVertexBlendMatrixListAttr**)stack->_data)[last];
+        }
+        func_00201A90(m, top);
+    } else {
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igVertexBlendStateAttr::_Meta->_id]];
+        igVertexBlendStateAttr* state;
+        if (stack->_cachedOverride >= 0) {
+            state = ((igVertexBlendStateAttr**)stack->_data)[stack->_cachedOverride];
+        } else if (stack->_count != 0) {
+            int last = stack->_count - 1;
+            state = ((igVertexBlendStateAttr**)stack->_data)[last];
+        } else {
+            state = (igVertexBlendStateAttr*)(igAttr*)stack->_default;
+        }
+        if (state->_enabled) {
+            igNonRefCountedTransformList* list = traversal->_boneMatrixPaletteList;
+            igMatrix44f* palette;
+            if (list->_count > 0) {
+                int last = list->_count - 1;
+                palette = ((igMatrix44f**)list->_data)[last];
+            } else {
+                palette = NULL;
+            }
+            if (palette) {
+                igRef<igModelViewMatrixAttr> mvm(igModelViewMatrixAttr::instantiateFromPool(NULL), igTakeReference());
+                igRef<igCompiledTransform> xform(igCompiledTransform::instantiateFromPool(NULL), igTakeReference());
+                xform->_source = NULL;
+                xform->_parentIdx = 0;
+                xform->_boneIndex = -1;
+                xform->_isNode = false;
+                mvm->setM(D_00437160);
+                func_00161B00(traversal->_mvmList, mvm);
+                func_00161B00(traversal->_xformInfoList, xform);
+                func_00201A90(traversal->_attrStack, mvm);
+                pushed = true;
+            }
+        }
+    }
+    func_00229CC0(traversal->_sorter, geometry, traversal->_attrStack);
+    if (skinned) {
+        func_00201B60(traversal->_attrStack, top);
+        func_00201C10(traversal->_attrStack, igModelViewMatrixAttr::_Meta);
+    } else if (pushed) {
+        func_00201C10(traversal->_attrStack, igModelViewMatrixAttr::_Meta);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020CCA0);
+#endif
 
 extern "C" float* func_0020D810(float* values, int index) {
     return &values[index];
