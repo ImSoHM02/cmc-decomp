@@ -6665,3 +6665,6 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - Correction: try.sh's `.chk` has ours on the left and the target on the right; the igVertexArrayHelper `vfunc68` row now says which side is which.
 - igTransformSequence1_5 `vfunc54`: `last = first + _animationDuration;` in the uniform branch too (s54o) 12; one assignment after the if/else (s54p) 246. Row updated.
 - igTransformSequence1_5 `vfunc60` (0x22E2D0) and `vfunc68` (0x22DDF0) written from vfunc54's body (`*q = *vfuncAC(i);`, `*v = *vfuncA0(i);`, `*lastTime` for `_lastTime`; vfunc68 ends with `func_0022D180` then `func_0022D5C0`): 12 diff each, the same s1/s5 swap; guarded with one row. `list` declared before `last` on vfunc60: 12.
+
+## alch395
+- `func_00209FF0` (0x209FF0, igCommonTraversal geometry draw): written from the asm, 193 -> 183 diff, guarded with a row (block `build/alch395/f9ff0f.txt`). Every s-register and frame slot now as the target (C89 declarations; `int count;` at function level before `mvm`); left: the first stack lookup's id-before-table order and its temporaries' registers. Needs a ruling: the list trim after `func_00161BB0` written as `attr->_matrixList->igTDataList<igObject*>::vfunc44();` (the target inlines igTDataList's slot 0x44 body).

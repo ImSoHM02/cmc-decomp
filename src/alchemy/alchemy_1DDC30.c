@@ -10636,7 +10636,116 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209BA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209DE0);
 
+#ifdef NON_MATCHING
+extern "C" igModelViewMatrixAttr* func_00113160();
+extern "C" void func_00115310(igVertexBlendMatrixListAttr* attr, igMatrix44f* transform, igMatrix44f* inverse);
+extern "C" void* func_0014F570(void* block, size_t size, unsigned short alignment);
+extern igMetaField* igVertexBlendMatrixListAttr_k_skeletonTransform;
+extern igMetaField* igVertexBlendMatrixListAttr_k_skeletonInverseTransform;
+extern igMetaField* igMatrixObject_k_m;
+extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
+/* Draws a geometry through the sorter: under a skinned matrix list (a non-empty blend matrix
+   list stack) it pushes the identity model-view and a copy of the top list's matrices; with
+   vertex blending enabled it pushes the bone palette's last matrix as the model-view. */
+extern "C" int func_00209FF0(igTraversal* t, igGeometry* geometry) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    if (!geometry->_trigger) {
+        return 0;
+    }
+    if (geometry->_flags & 0x20) {
+        return 0;
+    }
+    igAttrStackManager* manager = traversal->_attrStack;
+    igMetaObject* meta = igVertexBlendMatrixListAttr::_Meta;
+    igVertexBlendMatrixListAttr* attr = NULL;
+    bool skinned;
+    bool pushed = false;
+    int index = manager->_attrStackIndexTable[meta->_id];
+    skinned = !(((igAttrStack**)manager->_attrStacks->_data)[index]->_count == 0);
+    int count;
+    igModelViewMatrixAttr* mvm = NULL;
+    if (skinned) {
+        igAttrStack* stack;
+        igVertexBlendMatrixListAttrPool* pool;
+        igVertexBlendMatrixListAttr* top;
+        igMatrixObjectPool* objects;
+        mvm = func_00113160();
+        func_00201A90(traversal->_attrStack, mvm);
+        manager = traversal->_attrStack;
+        index = manager->_attrStackIndexTable[meta->_id];
+        stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+        pool = traversal->_vertexBlendMatListPool;
+        objects = traversal->_matrixObjectPool;
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igVertexBlendMatrixListAttr**)stack->_data)[last];
+        }
+        if (pool->_freeIndex >= pool->_count) {
+            func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igVertexBlendMatrixListAttr::instantiateFromPool);
+        }
+        attr = ((igVertexBlendMatrixListAttr**)pool->_data)[pool->_freeIndex++];
+        count = top->_matrixList->_count;
+        func_00161BB0(attr->_matrixList, count);
+        attr->_matrixList->igTDataList<igObject*>::vfunc44();
+        if (attr->_currentMatrixCount < count) {
+            attr->_matrixCache = func_0014F570(attr->_matrixCache, count * sizeof(igMatrix44f), 16);
+            attr->_currentMatrixCount = count;
+        }
+        func_00115310(attr, (igMatrix44f*)((char*)top + igVertexBlendMatrixListAttr_k_skeletonTransform->_offset),
+                      (igMatrix44f*)((char*)top + igVertexBlendMatrixListAttr_k_skeletonInverseTransform->_offset));
+        for (int i = 0; i < count; i++) {
+            if (objects->_freeIndex >= objects->_count) {
+                func_0022AF20(objects, (igObject* (*)(igMemoryPool*))igMatrixObject::instantiateFromPool);
+            }
+            igMatrixObject* object = ((igMatrixObject**)objects->_data)[objects->_freeIndex++];
+            func_001D9F90(&object->_m, (igMatrix44f*)((char*)((igMatrixObject**)top->_matrixList->_data)[i] + igMatrixObject_k_m->_offset));
+            attr->_matrixList->setObject(i, object);
+        }
+        func_00201A90(traversal->_attrStack, attr);
+    } else {
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igVertexBlendStateAttr::_Meta->_id]];
+        igVertexBlendStateAttr* state;
+        if (stack->_cachedOverride >= 0) {
+            state = ((igVertexBlendStateAttr**)stack->_data)[stack->_cachedOverride];
+        } else if (stack->_count != 0) {
+            int last = stack->_count - 1;
+            state = ((igVertexBlendStateAttr**)stack->_data)[last];
+        } else {
+            state = (igVertexBlendStateAttr*)(igAttr*)stack->_default;
+        }
+        if (state->_enabled) {
+            igNonRefCountedTransformList* list = traversal->_boneMatrixPaletteList;
+            igMatrix44f* palette = NULL;
+            if (list->_count > 0) {
+                int last = list->_count - 1;
+                palette = ((igMatrix44f**)list->_data)[last];
+            }
+            if (palette) {
+                igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
+                if (pool->_freeIndex >= pool->_count) {
+                    func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+                }
+                mvm = ((igModelViewMatrixAttr**)pool->_data)[pool->_freeIndex++];
+                mvm->setM(*palette);
+                func_00201A90(traversal->_attrStack, mvm);
+                pushed = true;
+            }
+        }
+    }
+    func_00229CC0(traversal->_sorter, geometry, traversal->_attrStack);
+    if (skinned) {
+        func_00201B60(traversal->_attrStack, attr);
+        func_00201B60(traversal->_attrStack, mvm);
+    } else if (pushed) {
+        func_00201B60(traversal->_attrStack, mvm);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209FF0);
+#endif
 
 /* hand: alch376. igAttrStackManager's one-attribute push and pop (ruling alch372): the bodies
    of func_00201A90 and func_00201B60, which the compiler also emits out of line. */
