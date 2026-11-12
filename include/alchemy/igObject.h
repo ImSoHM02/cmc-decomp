@@ -146,6 +146,15 @@ public:
         }
         _ptr = T::instantiateFromPool(pool);
     }
+    /* hand: alch385 (ruling alch384). instantiate with the take-over tag: the sites that store
+       the 3.0b52 zero byte before the release and the creating call (func_001C8C30,
+       igPsx2VisualContext vfunc208). */
+    void instantiate(igMemoryPool* pool, igTakeReference) {
+        if (_ptr) {
+            release(_ptr);
+        }
+        _ptr = T::instantiateFromPool(pool);
+    }
     /* hand: alch370 (ruling rename32). As instantiate, but holds a new instance of the subclass U
        in a base-typed field (igCommonTraversal vfunc68's generic managers). */
     template <class U> void instantiateAs(igMemoryPool* pool) {

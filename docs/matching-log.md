@@ -6533,3 +6533,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - `func_001C3E40` (alchemy_1911B0): psm as the fourth argument again: 57, a0 still first. Ruled out.
 - `func_0020A490` (alchemy_1DDC30): dump: the push's `_attrStack` is the pick's CSE temp at code selection. `._ptr` on the push and a static inline pick: 183 each.
 - igVertexArrayHelper `vfunc90`: a lead from vfunc58 written into its row; not tried. igVertexArray2Helper `vfuncAC`, `func_00188020`, `func_00189B90`, igPsx2VisualContext `vfunc20`: not reached.
+
+## alch385
+- `igRef<T>::instantiate(igMemoryPool*, igTakeReference)` added (ruling alch384): release, then store `T::instantiateFromPool(pool)` uncounted; the tag temporary gives the 3.0b52 zero byte in the delay slot of the old-object test. Whole build stays byte-identical.
+- igPsx2VisualContext `vfunc208` (alchemy_1911B0, 1608 bytes): exact, bare. Besides the tag, the old draft's last diff was a branch target: the `_20`/`_24`/`_28` size defaults sit outside `if (level == 0)`, which only sets `_34`.
+- `func_001C8C30` (alchemy_1911B0, 1296 bytes): exact, bare. 261 -> 65 with the tagged instantiate at both sites plus `igVertexData::setData` (the list is read before the vertex data); 18 with `int indexCount = func_001AC0D0(indices);` (the call runs before the `igRef` argument loads); exact with `igVertexData* normals = NULL;` declared first.
+- igPointSpriteExt `vfunc78` (alchemy_1911B0): first draft, guarded at 432 (478 vs 477). The target clears the 48-byte corner array with a null-tested byte loop; every initialiser form tried gives a rodata template copy. Row written.
