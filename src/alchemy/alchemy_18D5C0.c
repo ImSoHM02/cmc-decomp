@@ -1600,12 +1600,6 @@ igMetaObject* igEventProducer::getMeta() {
     return _Meta;
 }
 
-/* igTObjectList<igController>::vfunc58, <igEventProducer>::vfunc58 (include/alchemy/igObjectList.h)
-   and 0x191180 (a stack template's vfunc44): the C emits the first two at the end of the file, but
-   in the original order only with 0x191180 from C as well, which needs igNonRefCountedObjectStack's
-   vtable (its getMeta is behind NON_MATCHING): asm until the unit's data moves. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191160);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191170);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", func_00191180);
+/* 0x191160 igTObjectList<igController>::vfunc58, 0x191170 <igEventProducer>::vfunc58
+   (include/alchemy/igObjectList.h) and 0x191180 igTDataStack<igObject*>::vfunc44: MWCC emits
+   these template members after the file's functions, in this order (lane link1). */
