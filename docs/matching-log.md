@@ -7089,3 +7089,14 @@ igMallocMemoryPool `vfuncE4` (0x182830, group allocation, 498 instructions) writ
 - Levers: the per-size header test as a `bool fits = ((unsigned int)_poolIndex >> 1) < 0x20;` statement in the loop body (MWCC hoists it, with the `_poolIndex` load, into the loop preheader as the target does; inside the `||` it is not hoisted); `if (size >= 0x80000 || !fits) { extra = 12; } else { extra = 4; }` gives the target's arm order and `li 12` delay slot (a ternary hoists `!fits` with `xori`; `int fits` adds `sltu`/`xori`; `extra = 12; if (... && fits) extra = 4;` lays the 4 arm in the fall-through).
 - Header: `igMallocBlockHeader` gains word 2's high bits (`_bit24`, `_bit25`, `_bits26`, `_bit31`) and inline `init(size, index, used)`, `block()`, `span()` (the header writer and walker inlined twice in vfuncE4).
 - Not moved: C89 declaration order of `total`, `i`, `raw` (the count parameter and `total` stay swapped between s0 and s1).
+
+## alch428
+- `func_002218E0` (igMultiTextureShader optimiser, 3312 bytes) written whole from the m2c draft and the
+  asm, guarded at 794 (best spelling 585 without the search guard, but that one draws an equiv_check
+  WARN for the missing `passes < 2` compare). Row in `hard-functions.md`.
+- What moved it: `data[next++]` reads (the target computes each index then adds 4 once), an `int`
+  flag for the optional fifth attribute (`sw`), and one counter shared by three loops for s3.
+- `(int)image->_pz >= 4`: the target compares the image's component count signed (`slti`); the
+  field is an igUnsignedIntMetaField. Construct for a ruling.
+- igVertexArrayHelper `vfunc98`: two more spellings for the early `index + 2` (index2 from index1,
+  index2 after third), 25 and 15; row updated. Still guarded at 15.

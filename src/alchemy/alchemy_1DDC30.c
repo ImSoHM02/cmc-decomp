@@ -15087,7 +15087,188 @@ void igMultiTextureShader::vfunc74() {
     igShader::vfunc74();
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00161B60(void* list, void* other);
+extern "C" int func_00221680(igMultiTextureShader* shader, igAttr* texture, igTextureFunctionAttr* function,
+                             igBlendFunctionAttr* blend, bool query);
+extern igMetaObject* D_0046EE78;
+/* hand: alch428. igMultiTextureShader optimiser: gathers the attributes of every pass from the
+   last pass without a texture on into one list, makes one platform attribute list per pass, and
+   packs the texture units (four attributes each, plus an optional fifth of meta D_0046EE78) into
+   the platform lists: as many units as the shader has texture stages into the first, then one
+   more list per group of units that func_00221680 says can share a combine mode. */
+void func_002218E0(igMultiTextureShader* shader) {
+    int next = 0;
+    int first = 0;
+    igRef<igAttrList> all(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    bool blended = false;
+    int i = 0;
+    shader->_numTotalPasses = shader->_attrLists->_count;
+    for (; i < shader->_numTotalPasses; i++) {
+        igTextureAttr* texture = ((igTextureBindAttr*)func_00226590(shader, i, 2))->_texture;
+        if (texture) {
+            igImage* image = texture->getImage(0);
+            if (image && (int)image->_pz >= 4) {
+                blended = true;
+                break;
+            }
+        }
+    }
+    int passes = shader->_numTotalPasses;
+    if (passes >= 2) {
+        for (i = 1; i < passes; i++) {
+            igAttrList* list = ((igAttrList**)shader->_attrLists->_data)[i];
+            if (!((igTextureBindAttr**)list->_data)[0]->_texture) {
+                first = i;
+            }
+        }
+    }
+    int start = first;
+    for (; first < shader->_numTotalPasses; first++) {
+        func_00161B60(all, ((igAttrList**)shader->_attrLists->_data)[first]);
+    }
+    func_00161BB0(shader->_platformAttrLists, shader->_numTotalPasses - start);
+    int j;
+    for (j = 0; j < shader->_numTotalPasses - start; j++) {
+        igRef<igAttrList> list(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+        shader->_platformAttrLists->setObject(j, list);
+        list = NULL;
+    }
+    int total = (shader->_numTotalPasses - start) * 4;
+    igRef<igBlendFunctionAttr> blendFunction(igBlendFunctionAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igBlendStateAttr> blendState(igBlendStateAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    if (blended == true) {
+        blendFunction->setSrc((IG_GFX_BLENDING_FUNCTION)4);
+        blendFunction->setDst((IG_GFX_BLENDING_FUNCTION)5);
+    }
+    igAttr* extra = NULL;
+    if (shader->_numTextureStages >= 2) {
+        igRef<igPixelPipelineModeAttr> mode(igPixelPipelineModeAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+        mode->_pipelineMode = (IG_GFX_PIXEL_PIPELINE_MODE)3;
+        igRef<igMultiPassStateAttr> multiPass(igMultiPassStateAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+        multiPass->setNumPasses(shader->_numTotalPasses - start);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], mode);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], multiPass);
+        blendState->setEnabled(true);
+        if (!blended) {
+            blendFunction->setSrc((IG_GFX_BLENDING_FUNCTION)1);
+            blendFunction->setDst((IG_GFX_BLENDING_FUNCTION)0);
+            blendFunction->vfunc5C(0);
+            blended = true;
+        }
+    }
+    blendState->setEnabled(blended);
+    func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], blendState);
+    if (blended == true) {
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], blendFunction);
+    }
+    igRef<igAlphaStateAttr> alphaState(igAlphaStateAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    alphaState->setEnabled(false);
+    func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], alphaState);
+    for (j = 0; j < shader->_numTextureStages; j++) {
+        if (next >= total) {
+            break;
+        }
+        int more = 0;
+        igAttr** data = (igAttr**)all->_data;
+        igAttr* a0 = data[next++];
+        igAttr* a1 = data[next++];
+        igAttr* a2 = data[next++];
+        igAttr* a3 = data[next++];
+        if (next < all->_count && func_00160B00(data[next], D_0046EE78)) {
+            more = 1;
+            total++;
+            extra = ((igAttr**)all->_data)[next++];
+        }
+        a0->vfunc5C((short)j);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], a0);
+        a1->vfunc5C((short)j);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], a1);
+        a2->vfunc5C((short)j);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], a2);
+        a3->vfunc5C((short)j);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], a3);
+        if (more) {
+            func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], extra);
+        }
+    }
+    int pass = 1;
+    igRef<igBlendStateAttr> passBlendState(igBlendStateAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    passBlendState->setEnabled(true);
+    if (next < total) {
+        igRef<igPixelPipelineModeAttr> mode(igPixelPipelineModeAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+        mode->_pipelineMode = (IG_GFX_PIXEL_PIPELINE_MODE)0;
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[1], mode);
+    }
+    while (next < total) {
+        int more = 0;
+        igAttr** data = (igAttr**)all->_data;
+        igAttr* a0 = data[next++];
+        igAttr* a1 = data[next++];
+        igAttr* a2 = data[next++];
+        igAttr* a3 = data[next++];
+        if (next < all->_count && func_00160B00(data[next], D_0046EE78)) {
+            more = 1;
+            total++;
+            extra = ((igAttr**)all->_data)[next++];
+        }
+        igRef<igBlendFunctionAttr> passBlend(igBlendFunctionAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+        igRef<igTextureFunctionAttr> function(igTextureFunctionAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+        int kind = func_00221680(shader, a0, function, passBlend, false);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], passBlendState);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], passBlend);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], alphaState);
+        function->vfunc5C(0);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], function);
+        a1->vfunc5C(0);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], a1);
+        a2->vfunc5C(0);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], a2);
+        a3->vfunc5C(0);
+        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], a3);
+        if (more == 1) {
+            func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], extra);
+        }
+        if (next < total && kind != 9) {
+            igAttr* texture = ((igAttr**)all->_data)[next];
+            for (j = 1; j < shader->_numTextureStages && next < total &&
+                           kind == func_00221680(shader, texture, NULL, NULL, true);
+                 j++) {
+                more = 0;
+                igAttr** units = (igAttr**)all->_data;
+                texture = units[next++];
+                igAttr* b1 = units[next++];
+                igAttr* b2 = units[next++];
+                igAttr* b3 = units[next++];
+                if (next < all->_count && func_00160B00(units[next], D_0046EE78)) {
+                    more = 1;
+                    total++;
+                    extra = ((igAttr**)all->_data)[next++];
+                }
+                texture->vfunc5C((short)j);
+                func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], texture);
+                b1->vfunc5C((short)j);
+                func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], b1);
+                b2->vfunc5C((short)j);
+                func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], b2);
+                b3->vfunc5C((short)j);
+                func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], b3);
+                if (more == 1) {
+                    func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], extra);
+                }
+                if (next < total) {
+                    texture = ((igAttr**)all->_data)[next];
+                }
+            }
+        }
+        pass++;
+    }
+    func_00161BB0(shader->_platformAttrLists, pass);
+    shader->_isOptimized = true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002218E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002225D0);
 
