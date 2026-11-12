@@ -12119,7 +12119,175 @@ void igEventTracker::vfunc5C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__14igEventTrackerFP13igEventRecordi);
 
+#ifdef NON_MATCHING
+extern "C" int func_001451D0(igEventRecord* record, int i);
+extern "C" void func_00145220(igEventRecord* record, int i, int value);
+extern "C" void func_00145290(igEventRecord* record, int i, int value);
+extern "C" void func_00145300(igEventRecord* record, int i, const char* value);
+
+igResult igEventTracker::vfunc64(int offset, igEventRecord* record) {
+    const signed char* p;
+    int i;
+    int flags;
+    igSemaphoreLock lock(_lock);
+    if (offset < 0 || offset >= _eventRecords->_count) {
+        return D_0042B278;
+    }
+    i = 0;
+    p = (const signed char*)_eventRecords->_data + offset;
+    func_00145170(record);
+#define READ_UNSIGNED(dst)                         \
+    {                                              \
+        int bits = 0;                             \
+        int shift = 0;                             \
+        for (;;) {                                 \
+            signed char c = *p;                    \
+            bits |= (c & 0x7F) << shift;          \
+            p++;                                   \
+            if ((c & 0x80) == 0) {                 \
+                break;                             \
+            }                                      \
+            shift += 7;                            \
+        }                                          \
+        dst = bits;                               \
+    }
+#define READ_SIGNED(dst)                           \
+    {                                              \
+        int bits = 0;                             \
+        int shift = 0;                             \
+        for (;;) {                                 \
+            signed char c = *p;                    \
+            bits |= (c & 0x7F) << shift;          \
+            if ((c & 0x80) == 0) {                 \
+                if (c & 0x40) {                    \
+                    int mask = 0x80000000;         \
+                    while ((bits & mask) == 0) {  \
+                        mask >>= 1;                \
+                    }                              \
+                    bits |= mask;                 \
+                }                                  \
+                break;                             \
+            }                                      \
+            p++;                                   \
+            shift += 7;                            \
+        }                                          \
+        p++;                                       \
+        dst = bits;                               \
+    }
+    READ_UNSIGNED(flags);
+    record->_type = flags;
+    if (record->_type >= 32) {
+        return D_0042B278;
+    }
+    if (*p > D_003F0008) {
+        return D_0042B278;
+    }
+    p++;
+    READ_UNSIGNED(flags);
+    if (flags & 1) {
+        const unsigned char* bytes = (const unsigned char*)p;
+        record->_memory = (void*)((bytes[3] << 24) | (bytes[2] << 16) | (bytes[1] << 8) | bytes[0]);
+        p += 4;
+        READ_SIGNED(record->_size);
+        READ_SIGNED(record->_x10);
+    }
+    if (flags & 0x200) {
+        READ_UNSIGNED(record->_x14);
+    }
+    if (flags & 0x400) {
+        READ_SIGNED(record->_x18);
+    }
+    if (flags & 0x800) {
+        int value;
+        READ_SIGNED(value);
+        record->_x1C = (int)func_0016C770(_annotations, value);
+    }
+    if (flags & 0x1000) {
+        READ_UNSIGNED(record->_x20);
+    }
+    if (flags & 0x2000) {
+        READ_SIGNED(record->_x24);
+    }
+    if (flags & 0x4000) {
+        int value;
+        READ_SIGNED(value);
+        record->_x28 = func_0016C770(_annotations, value);
+    }
+    READ_SIGNED(record->_x04);
+    if (flags & 0x2) {
+        int value;
+        READ_SIGNED(value);
+        record->_x2C = (int)func_0016C770(_groups, value);
+    }
+    if (flags & 0x40) {
+        int value;
+        READ_SIGNED(value);
+        record->_name = func_0016C770(_classNames, value);
+    }
+    if (flags & 0x80) {
+        int value;
+        READ_SIGNED(value);
+        record->_x34 = (int)func_0016C770(_memberNames, value);
+    }
+    if (flags & 0x4) {
+        int value;
+        READ_SIGNED(value);
+        record->_x38 = (int)func_0016C770(_annotations, value);
+    }
+    if (flags & 0x100) {
+        int value;
+        READ_SIGNED(value);
+        record->_x3C = func_0016C770(_groups, value);
+    }
+    if (flags & 0x8) {
+        int value;
+        READ_SIGNED(value);
+        record->_x40 = (int)func_0016C770(_sourceFileNames, value);
+    }
+    if (flags & 0x10) {
+        READ_UNSIGNED(record->_x44);
+    }
+    if (flags & 0x20) {
+        int value;
+        READ_SIGNED(value);
+        record->_callStack = _callStacks->vfunc5C(value);
+    }
+    if (flags & 0x8000) {
+        READ_UNSIGNED(record->_argTypes);
+        do {
+            flags = func_001451D0(record, i);
+            switch (flags) {
+            case 3: {
+                int value;
+                READ_SIGNED(value);
+                func_00145300(record, i, func_0016C770(_annotations, value));
+                break;
+            }
+            case 2: {
+                int value;
+                READ_UNSIGNED(value);
+                func_00145290(record, i, value);
+                break;
+            }
+            case 1: {
+                int value;
+                READ_SIGNED(value);
+                func_00145220(record, i, value);
+                break;
+            }
+            case 0:
+                break;
+            }
+            i++;
+        } while (flags != 0);
+    }
+#undef READ_UNSIGNED
+#undef READ_SIGNED
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__14igEventTrackerFiP13igEventRecord);
+#endif
 
 igResult igEventTracker::vfunc68(int offset, int* value) {
     const signed char* p = (const signed char*)_eventRecords->_data + offset;
