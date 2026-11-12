@@ -1,20 +1,19 @@
-# PS2 layer hand-off (colour13; units `alchemy_23DC20` to `alchemy_261EF0`)
+# PS2 layer hand-off (colour14; units `alchemy_23DC20` to `alchemy_261EF0`)
 
 Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (alch245-ps2l5 lines).
 Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l6". Candidates (sizes are instruction counts):
 `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py alchemy/UNIT 0 FFFFFFFF 100 300 --root .`
 
-## colour13 (read first)
-- Linked `func_00243C20` (576 bytes): each case's FBMSK terms in block-scoped locals declared `bm, rm, gm, am`
-  and assigned g, r, b, a. Function-level locals split into webs at the 2nd-4th sites, numbered in assignment
-  order (first assigned highest); block-scoped locals give each site its own numbers (reverse of declaration).
-- Guarded `func_00249860` (prim 6) and `func_00249C60` (indexed twin), one row: the `D_0047A950` CSE temp is
-  numbered below the `D_0047A960[0] ? 4 : 0` select and loses v1; locals/inline/`&&` spellings do not move it.
-- `func_0024DB90` row: the `n * 4` CSE temp is numbered just above the arguments and takes s1; the game's
-  value is a late temp (sim). Three spellings in the row.
-- Not started: `func_00248680` (408 instructions, strip batching with a 16-entry stack array), `func_0025B000`.
-- Scripts `build/colour13/`: `mk11.py` (243C20 variants), `mka.py`/`mk5.py`/`mk6.py` (249860/249C60),
-  `mke.py` (DB90), `ins11.py`/`ins13.py BLOCK OUT` (bare/guarded block into a scratch unit for mwdump).
+## colour14 (read first)
+- Rows: `func_00249860`/`func_00249C60`, `func_0024DB90` (colour14 text in each) and the new `func_00248680` row.
+- 3.0.3 numbering (dumps): args, inline params/locals, front-end shared temps, `?:` results (reverse source),
+  named locals (reverse declaration). Different trees for one value are not merged across blocks by the backend.
+- `func_00248680` guarded at 75 diffs (first 200 instructions exact). Left: count/lengths take s0/s1 where the game has
+  s3/s2, used/first s2/s3 where the game has s0/s1; one `sll` the game hoists into a `bnez` slot. Dump it next.
+- DB90: `n * 4u` in the shift fixes count/regs/flush but splits the shared `n << 2` (96); the base stays at 49.
+- Scripts `build/colour14/`: `mkd.py MODE OUT` (DB90 variants), `s1-s3.txt` (248680 blocks), `gput.py UNIT BLOCK`
+  (block in guarded), `ins13.py UNIT BLOCK OUT` (guarded block into a scratch unit for mwdump --src-override).
+- Open, in order: 248680 (registers), 25B000 (not started), then 249860/249C60 and DB90 (no C cause found).
 
 ## colour11
 - Linked 2482E0 (ternary min: copy-mode slot filler), 248CF0/2490C0/2494B0 (`extern u64 D_0047A8E8`).
