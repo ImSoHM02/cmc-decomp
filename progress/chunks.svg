@@ -9,8 +9,8 @@
 </style>
 <clipPath id="block"><rect width="12" height="12" rx="2"/></clipPath>
 <rect class="bg" width="840" height="504"/>
-<text class="ink" x="16" y="32" font-size="20" font-weight="700">37.13% of all code is linked from C</text>
-<text class="sub" x="16" y="53" font-size="12.5">37.35% matched one by one, 48.34% written in C. Each block is 8 KB of code, in address order.</text>
+<text class="ink" x="16" y="32" font-size="20" font-weight="700">37.19% of all code is linked from C</text>
+<text class="sub" x="16" y="53" font-size="12.5">37.42% matched one by one, 48.53% written in C. Each block is 8 KB of code, in address order.</text>
 <rect class="linked" x="16" y="67" width="12" height="12" rx="2"/>
 <text class="sub" x="34" y="78" font-size="12.5">Linked (in C, in the build)</text>
 <rect class="matched" x="230" y="67" width="12" height="12" rx="2"/>
@@ -199,7 +199,7 @@
 <g transform="translate(402 292)"><rect class="asm" width="4" height="12"/><rect class="linked" y="2.60" width="4" height="9.40"/></g>
 <text class="ink" x="16" y="368" font-size="14" font-weight="600">Alchemy</text>
 <text class="sub" x="16" y="385" font-size="12">1,362 KB, 7,570 functions</text>
-<text class="sub" x="16" y="401" font-size="12">57.79% linked, 58.27% matched</text>
+<text class="sub" x="16" y="401" font-size="12">57.92% linked, 58.40% matched</text>
 <g transform="translate(248 356)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="0.55" width="12" height="11.45"/><rect class="matched" y="0.19" width="12" height="0.36"/></g>
 <rect class="linked" x="262" y="356" width="12" height="12" rx="2"/>
 <g transform="translate(276 356)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="0.75" width="12" height="11.25"/><rect class="matched" y="0.56" width="12" height="0.19"/></g>
@@ -275,12 +275,12 @@
 <g transform="translate(682 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="4.85" width="12" height="7.15"/></g>
 <g transform="translate(696 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="1.22" width="12" height="10.78"/></g>
 <g transform="translate(710 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="0.41" width="12" height="11.59"/></g>
-<g transform="translate(724 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="3.06" width="12" height="8.94"/><rect class="written" y="0.79" width="12" height="2.27"/></g>
-<g transform="translate(738 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="4.64" width="12" height="7.36"/></g>
+<g transform="translate(724 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="3.06" width="12" height="8.94"/><rect class="written" y="0.00" width="12" height="3.06"/></g>
+<g transform="translate(738 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="4.64" width="12" height="7.36"/><rect class="written" y="2.79" width="12" height="1.85"/></g>
 <g transform="translate(752 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="5.06" width="12" height="6.94"/><rect class="matched" y="4.92" width="12" height="0.14"/><rect class="written" y="0.29" width="12" height="4.63"/></g>
 <g transform="translate(766 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="7.79" width="12" height="4.21"/><rect class="written" y="6.50" width="12" height="1.29"/></g>
-<g transform="translate(780 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.22" width="12" height="5.78"/><rect class="written" y="4.45" width="12" height="1.77"/></g>
-<g transform="translate(794 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.56" width="12" height="5.44"/></g>
+<g transform="translate(780 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.22" width="12" height="5.78"/><rect class="written" y="3.14" width="12" height="3.08"/></g>
+<g transform="translate(794 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.56" width="12" height="5.44"/><rect class="written" y="5.29" width="12" height="1.27"/></g>
 <g transform="translate(808 370)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="5.26" width="12" height="6.74"/><rect class="written" y="3.60" width="12" height="1.66"/></g>
 <g transform="translate(248 384)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.53" width="12" height="3.47"/></g>
 <g transform="translate(262 384)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="4.27" width="12" height="7.73"/><rect class="written" y="3.16" width="12" height="1.11"/></g>
@@ -328,8 +328,8 @@
 <g transform="translate(276 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="9.34" width="12" height="2.66"/><rect class="written" y="8.77" width="12" height="0.57"/></g>
 <g transform="translate(290 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.74" width="12" height="3.26"/><rect class="written" y="5.96" width="12" height="2.78"/></g>
 <g transform="translate(304 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="9.01" width="12" height="2.99"/><rect class="written" y="5.68" width="12" height="3.33"/></g>
-<g transform="translate(318 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="7.95" width="12" height="4.05"/></g>
-<g transform="translate(332 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="11.23" width="12" height="0.77"/><rect class="written" y="9.80" width="12" height="1.43"/></g>
+<g transform="translate(318 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="7.79" width="12" height="4.21"/></g>
+<g transform="translate(332 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="9.82" width="12" height="2.18"/><rect class="written" y="8.39" width="12" height="1.43"/></g>
 <g transform="translate(346 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="9.46" width="12" height="2.54"/></g>
 <g transform="translate(360 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.67" width="12" height="3.33"/><rect class="written" y="8.09" width="12" height="0.58"/></g>
 <g transform="translate(374 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.46" width="12" height="5.54"/><rect class="matched" y="6.28" width="12" height="0.19"/><rect class="written" y="5.94" width="12" height="0.34"/></g>
@@ -338,10 +338,10 @@
 <g transform="translate(416 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="9.09" width="12" height="2.91"/></g>
 <g transform="translate(430 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="9.52" width="12" height="2.48"/><rect class="written" y="8.37" width="12" height="1.15"/></g>
 <g transform="translate(444 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.41" width="12" height="3.59"/><rect class="written" y="7.39" width="12" height="1.02"/></g>
-<g transform="translate(458 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="10.10" width="12" height="1.90"/><rect class="written" y="8.96" width="12" height="1.13"/></g>
+<g transform="translate(458 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="10.10" width="12" height="1.90"/><rect class="written" y="7.46" width="12" height="2.64"/></g>
 <g transform="translate(472 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="7.69" width="12" height="4.31"/></g>
 <g transform="translate(486 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.52" width="12" height="3.48"/></g>
-<g transform="translate(500 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="5.19" width="12" height="6.81"/><rect class="written" y="2.55" width="12" height="2.63"/></g>
+<g transform="translate(500 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="4.10" width="12" height="7.90"/><rect class="written" y="2.55" width="12" height="1.54"/></g>
 <g transform="translate(514 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="11.70" width="12" height="0.30"/></g>
 <g transform="translate(528 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.21" width="12" height="5.79"/><rect class="written" y="5.46" width="12" height="0.76"/></g>
 <g transform="translate(542 398)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="11.22" width="12" height="0.78"/></g>
