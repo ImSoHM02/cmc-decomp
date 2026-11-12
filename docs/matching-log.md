@@ -7042,3 +7042,5 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
 ## alch425
 
 - `func_0020C600` (guarded, 10 diff): the name now goes through the inline `igCompiledTransform::setName(const char*)` (tests its argument, ruling alch424). No change to the score; the left diff is the second append's list/count registers (row).
+- `func_0020CCA0` (igCompileTraversal's igGeometry function, 2916 bytes) written whole and guarded at 124 (registers and one delay slot; equiv NOTE). Levers: cast locals from the registered signature, no inner block, if/else palette pick, `bool found;` declared first. Row in hard-functions.
+- Process note: `tools/lane/try.py put` with a block that lacks `#nm` puts the body in bare, even over a guarded region; the first commit of this lane did that to `func_0020C600` and the full build caught it (fixed in the next commit). Put guarded bodies through a `#nm` block or `guard.py`.
