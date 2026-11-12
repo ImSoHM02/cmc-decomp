@@ -9433,7 +9433,7 @@ extern "C" void func_00135010(igMetaObject** meta, const char* name) {
 struct igNamedPoolRecord {
     igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
     char _name[0x80];
-    igNamedObject* _object84; /* (alch128) passed to func_0015EC00 with the new name */
+    igMemoryPoolInfo* _object84; /* (alch128) passed to func_0015EC00 with the new name; the pool's info (alch387: func_00154A70 copies its fields) */
     unsigned char _unknown88[0x04];
     unsigned int _flags8C; /* bit 26: made on first lookup (func_00154050 calls slot 0xC4) */
 };
@@ -10192,7 +10192,149 @@ igResult igCallStackTracer::vfunc64(unsigned int key, char* symbol, int symbolSi
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__17igCallStackTracerFUiPciPiPciPi);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__17igCallStackTracerFUiPciPciPcPci);
+extern "C" char* D_00470930;
+extern "C" char D_004299F8[];
+extern "C" char D_004299E8[]; /* "%s" */
+extern "C" char D_00429A28[]; /* "%c" */
+extern "C" const char D_004299F0[];
+extern "C" char D_00429A18[];
+extern "C" char D_00429A20[];
+extern "C" char* strrchr(const char* s, int c);
+extern "C" char* strncat(char* dst, const char* src, size_t n);
+
+igResult igCallStackTracer::vfunc68(unsigned int key, char* symbol, int offset, char* file, int line, char* name, char* buffer, int size) {
+    igResult result = D_0042B270;
+    char format[0x100];
+    char text[0x100];
+    char c;
+
+    if (name == NULL || *name == 0) {
+        name = D_00470930;
+    }
+    if (name == NULL || *name == 0) {
+        name = D_004299F8;
+    }
+    if (size != 0) {
+        *buffer = 0;
+    }
+    while ((c = *name) != 0) {
+        format[0] = 0;
+        name++;
+        if (c != '"' && *name == '\'') {
+            int n = 0;
+            name++;
+            while (*name && *name != '\'' && n < 0xFF) {
+                if (*name == '\\') {
+                    name++;
+                    switch (*name) {
+                    case 'n':
+                        format[n++] = '\n';
+                        break;
+                    case 'r':
+                        format[n++] = '\r';
+                        break;
+                    case 't':
+                        format[n++] = '\t';
+                        break;
+                    }
+                } else {
+                    format[n++] = *name;
+                }
+                name++;
+            }
+            format[n] = 0;
+            if (*name == '\'') {
+                name++;
+            }
+        }
+        text[0] = 0;
+        switch (c) {
+        case 'a':
+            sprintf(text, format[0] ? format : D_004299F0, key);
+            break;
+        case 'f': {
+            char* back = strrchr(file, '\\');
+            char* slash = strrchr(file, '/');
+            char* base;
+            if (back && slash) {
+                base = slash < back ? back : slash;
+            } else if (back) {
+                base = back;
+            } else {
+                base = slash;
+            }
+            if (base) {
+                base++;
+            } else {
+                base = file;
+            }
+            if (base && *base) {
+                sprintf(text, format[0] ? format : D_004299E8, base);
+            }
+            break;
+        }
+        case 'l':
+            sprintf(text, format[0] ? format : D_00429A08, line);
+            break;
+        case 'o':
+            sprintf(text, format[0] ? format : D_00429A08, offset);
+            break;
+        case 'p':
+            if (file && *file) {
+                sprintf(text, format[0] ? format : D_004299E8, file);
+            }
+            break;
+        case 's':
+            sprintf(text, format[0] ? format : D_004299E8, symbol);
+            break;
+        case '\\':
+            switch (*name++) {
+            case 'n':
+                strcpy(text, "\n");
+                break;
+            case 'r':
+                strcpy(text, "\r");
+                break;
+            case 't':
+                strcpy(text, "\t");
+                break;
+            }
+            break;
+        case '"':
+            while (*name && *name != '"') {
+                if (*name == '\\') {
+                    name++;
+                    switch (*name) {
+                    case 'n':
+                        strcat(text, D_00429A10);
+                        break;
+                    case 'r':
+                        strcat(text, D_00429A18);
+                        break;
+                    case 't':
+                        strcat(text, D_00429A20);
+                        break;
+                    }
+                } else {
+                    sprintf(text + strlen(text), D_00429A28, *name);
+                }
+                name++;
+            }
+            if (*name == '"') {
+                name++;
+            }
+            break;
+        default:
+            sprintf(text, D_00429A28, c);
+            break;
+        }
+        strncat(buffer, text, size);
+    }
+    if (size > 1) {
+        buffer[size - 1] = 0;
+    }
+    return result;
+}
 
 void igCallStackTracer::vfunc6C() {
 }
@@ -15877,7 +16019,51 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154800);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154920);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154A70);
+extern "C" char D_0042A370[]; /* "kIGMemoryPoolHandle%s" */
+extern "C" const char* D_003F02C0[];
+
+/* Copies record index's pool info (name, aliasing, sizes, options) into info; the size comes
+   from the live arena pool when it is larger. */
+extern "C" igResult func_00154A70(igNamedPoolTable* table, int index, igMemoryPoolInfo* info) {
+    igResult result = D_0042B270;
+    if (index >= 0 && index < 40) {
+        igNamedPoolRecord* record = &table->_records[index];
+        func_0015EC00(info, record->_name);
+        if (record->_object84 != NULL) {
+            info->_aliasedTo = record->_object84->_aliasedTo._string;
+            igMemoryPool* pool = table->_records[index]._key;
+            if (pool != NULL) {
+                if (func_00160B00(pool, igArenaMemoryPool::_Meta) && pool->vfuncA8()) {
+                    if (((igArenaMemoryPool*)pool)->vfunc174() > pool->vfuncA8()) {
+                        record->_object84->_size = ((igArenaMemoryPool*)pool)->vfunc174();
+                    }
+                }
+                if (pool->vfunc88()) {
+                    record->_object84->_size = pool->vfunc88();
+                }
+            }
+            info->_size = record->_object84->_size;
+            info->_maxSize = record->_object84->_maxSize;
+            info->_address = record->_object84->_address;
+            info->_class = record->_object84->_class._string;
+            info->_arenaType = record->_object84->_arenaType._string;
+            info->_source = record->_object84->_source._string;
+            info->_scope = record->_object84->_scope._string;
+            info->_debugOptions = record->_object84->_debugOptions._string;
+            info->_releaseOptions = record->_object84->_releaseOptions._string;
+            info->_debugChecking = record->_object84->_debugChecking._string;
+            info->_releaseChecking = record->_object84->_releaseChecking._string;
+            info->_debugMessages = record->_object84->_debugMessages._string;
+            info->_releaseMessages = record->_object84->_releaseMessages._string;
+        }
+        char buffer[0x80];
+        sprintf(buffer, D_0042A370, D_003F02C0[index]);
+        info->_handleName = buffer;
+    } else {
+        result = D_0042B278;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155180);
 
