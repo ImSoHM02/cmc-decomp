@@ -6527,3 +6527,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - igAnimationDatabase `vfunc58` (alchemy_1DDC30): d re-run (21): the named ref's destructor reads `_ptr` once, the target re-reads it after the decrement; c's temporary does, but its return is read from the slot (dump of c: one slot read in B62 serves the return and the test).
 - `func_001C3E40` (alchemy_1911B0): scheduler dump: the three argument loads tie exactly (earliest, deadline, height); code selection emits arg 0 first. Locals for px/py (6) and a static inline for the data (6) change nothing.
 - `func_00188020`, `func_00189B90`, igPsx2VisualContext `vfunc20`: not reached.
+
+## alch385
+- `igRef<T>::instantiate(igMemoryPool*, igTakeReference)` added (ruling alch384): release, then store `T::instantiateFromPool(pool)` uncounted; the tag temporary gives the 3.0b52 zero byte in the delay slot of the old-object test. Whole build stays byte-identical.
+- igPsx2VisualContext `vfunc208` (alchemy_1911B0, 1608 bytes): exact, bare. Besides the tag, the old draft's last diff was a branch target: the `_20`/`_24`/`_28` size defaults sit outside `if (level == 0)`, which only sets `_34`.
+- `func_001C8C30` (alchemy_1911B0, 1296 bytes): exact, bare. 261 -> 65 with the tagged instantiate at both sites plus `igVertexData::setData` (the list is read before the vertex data); 18 with `int indexCount = func_001AC0D0(indices);` (the call runs before the `igRef` argument loads); exact with `igVertexData* normals = NULL;` declared first.
+- igPointSpriteExt `vfunc78` (alchemy_1911B0): first draft, guarded at 432 (478 vs 477). The target clears the 48-byte corner array with a null-tested byte loop; every initialiser form tried gives a rodata template copy. Row written.
