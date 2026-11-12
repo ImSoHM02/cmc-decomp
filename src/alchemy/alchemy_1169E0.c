@@ -2,6 +2,44 @@
 #include <ctype.h>
 #include <stdarg.h>
 #include "alchemy/ps2layer.h"
+/* First, in this order, so that the typed lists' template instances are instantiated in the
+   order the original's tail shows (tmpl1: each template's members come out in reverse order
+   of instantiation, the igTDataList vfunc44 run in instantiation order). The original runs
+   from igTNonRefCountedObjectList<igContext>, <igThread> (0x18D160) through the igTDataList
+   vfunc54 run (0x18D180-0x18D220) and the igTObjectList run (0x18D230-0x18D350) to
+   igTDataList<void*>::vfunc44 (0x18D510). */
+#include "alchemy/igStringRefList.h"
+#include "alchemy/igCharList.h"
+#include "alchemy/igIntList.h"
+#include "alchemy/igLongList.h"
+#include "alchemy/igUnsignedIntList.h"
+#include "alchemy/igUnsignedShortList.h"
+#include "alchemy/igShortList.h"
+#include "alchemy/igUnsignedCharList.h"
+#include "alchemy/igFloatList.h"
+#include "alchemy/igDoubleList.h"
+#include "alchemy/igPointerList.h"
+#include "alchemy/igNonRefCountedThreadList.h"
+#include "alchemy/igContextList.h"
+#include "alchemy/igShortListList.h"
+#include "alchemy/igMetaObjectList.h"
+#include "alchemy/igMetaFieldList.h"
+#include "alchemy/igIntListList.h"
+#include "alchemy/igStringRefListList.h"
+#include "alchemy/igLibraryList.h"
+#include "alchemy/igNamedObjectList.h"
+#include "alchemy/igThreadList.h"
+#include "alchemy/igStringObjList.h"
+#include "alchemy/igDirectory.h"
+#include "alchemy/igDirectoryList.h"
+#include "alchemy/igRegistryValueList.h"
+#include "alchemy/igPluginRepositoryList.h"
+#include "alchemy/igInfoList.h"
+#include "alchemy/igMemoryPoolInfoList.h"
+#include "alchemy/igMemoryFileEntryList.h"
+#include "alchemy/igMediaList.h"
+#include "alchemy/igContextExtInfoList.h"
+#include "alchemy/igContextExtList.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/__internalObjectList.h"
