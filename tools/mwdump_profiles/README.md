@@ -8,8 +8,11 @@ Each JSON file tells `tools/mwdump.py` where one exact compiler keeps its PCode,
 | `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc.json`, `-pcrel`, `-pc`, `-fa`, `-pl` | earlier patched builds | older checkouts |
 | `mwcps2-2.3-991202-ra_sd.json` | `2.3-991202-ra_sd` | the first patched build |
 | `mwcps2-3.0b52-030722.json` | `3.0b52-030722` | Alchemy |
+| `mwcps2-3.0.3-020716.json` | `3.0.3-020716` | Alchemy's PS2 layer |
 
 A patched build's profile is a copy of the previous one with the new SHA-256, once every address it names has been checked against the new binary (cpatch9's `load_hoist` rewrites `0x4a3a08` and `0x4a3a5b`-`0x4a3a9d` in place and moved none). `tools/mwcc_patch/README.md` asks for it in the lane that changes the compiler.
+
+The 3.0.3 profile was mapped from the 3.0b52 one (dump303): the code generator's calls line up one for one between the trace strings, and the allocator and scheduler routines and their tables have the same code at new addresses. It was checked by dumping `func_00246520` (exact) and `func_00247040` from `src/alchemy/alchemy_246400.c`: both objects identical with and without GDB, the final stage's registers equal to the object's, immediates (inline ones too) and labels read as in the C, and `--sim` reproducing the colouring of all 108 GPR nodes.
 
 `3.0b38-030307` (zlib, libpng) has no profile. Its layout should be close to `3.0b52`'s.
 
@@ -28,15 +31,15 @@ The addresses come from comparing each compiler's code with the upstream profile
 
 ## What differs between the builds
 
-| Field | 2.3 | 2.4 | 3.0b52 |
-|---|---|---|---|
-| Instruction header | 52 bytes, opcode at 0x20 | the same | 60 bytes, opcode at 0x28 |
-| Operand size | 14 | 22 | 22 |
-| Immediate, memory value | +2 | +4 per upstream | +2 |
-| Inline immediate value | +6 | +4 per upstream | +14 |
-| Label record pointer | +2 | +4 per upstream | +2 |
-| Opcode table | 1103 entries of 42 | 1120 of 42 | 1122 of 44 |
-| Register classes | 6 | 7 | 7 |
-| Reserved GPRs | `zero at k0 k1 gp sp` | the same | also `ra` |
+| Field | 2.3 | 2.4 | 3.0.3 | 3.0b52 |
+|---|---|---|---|---|
+| Instruction header | 52 bytes, opcode at 0x20 | the same | 52 bytes, opcode at 0x20 | 60 bytes, opcode at 0x28 |
+| Operand size | 14 | 22 | 22 | 22 |
+| Immediate, memory value | +2 | +4 per upstream | +2 | +2 |
+| Inline immediate value | +6 | +4 per upstream | +14 | +14 |
+| Label record pointer | +2 | +4 per upstream | +2 | +2 |
+| Opcode table | 1103 entries of 42 | 1120 of 42 | 1122 of 44 | 1122 of 44 |
+| Register classes | 6 | 7 | 7 | 7 |
+| Reserved GPRs | `zero at k0 k1 gp sp` | the same | also `ra` | also `ra` |
 
-The allocator's node (30 bytes) and edge records, and the scheduler's node (28 bytes), are the same in all three. The names of register classes above FPR are carried over from 2.4 and are unverified.
+The allocator's node (30 bytes) and edge records, and the scheduler's node (28 bytes), are the same in all four. The names of register classes above FPR are carried over from 2.4 and are unverified.
