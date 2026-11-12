@@ -45,7 +45,7 @@ struct Ps2VramBlock {
     signed char _flag : 1;
     signed char _count;
     signed char _48;
-    unsigned char _49;
+    signed char _49;
 };
 
 /* Set while the GS is being reset (241750 saves, sets and restores it); the watchdog thread

@@ -1081,7 +1081,191 @@ extern "C" void func_00259550(int which)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259550);
 #endif
 
+#ifdef NON_MATCHING
+struct Ps2PoolLink { void* _00; Ps2PoolLink* _04; };
+struct Ps2PoolObj { void* _00; Ps2PoolObj* _04; signed char _08; char _09[0x277]; void* _280; };
+struct Ps2PoolC { int _00; int _04; void* _08; int _0C; int _10; Ps2PoolC* _14; };
+struct Ps2PoolD { int _00; int _04; void* _08; Ps2PoolD* _0C; };
+extern int D_0047D018;
+extern int D_0047D020;
+extern int D_0047D028;
+extern int D_0047D030;
+extern int D_0047D038;
+extern int D_0047D040;
+extern int D_0047D050;
+extern Ps2PoolLink* D_00474408;
+extern Ps2PoolC* D_0047A4D8;
+extern Ps2PoolD* D_0047A858;
+extern Ps2PoolLink* D_0047A860;
+extern Ps2VramBlock* D_0047D6B8;
+extern int D_003F8DF0[];
+extern int D_003F8DA0;
+
+extern "C" void func_00259590(unsigned int kind)
+{
+    int i;
+    int n;
+    void** buf;
+
+    switch (kind) {
+    case 11: {
+        Ps2PoolObj* p;
+        Ps2PoolLink* l;
+        buf = (void**)func_0018BD90(D_0047D040 * 4, 7);
+        n = 0;
+        if (buf != NULL) {
+            i = 0;
+            do {
+                p = (Ps2PoolObj*)D_0047D0B0[i];
+                while (p != NULL) {
+                    if (p->_00 != NULL) {
+                        buf[n++] = p->_00;
+                    }
+                    if (p->_280 != NULL && p->_08 != 0) {
+                        func_0018BDD0(p->_280, 0x16);
+                        p->_280 = NULL;
+                    }
+                    p = p->_04;
+                }
+                i++;
+            } while (i < 0x100);
+            l = (Ps2PoolLink*)D_0047D4B8;
+            while (l != NULL) {
+                if (l->_00 != NULL) {
+                    buf[n++] = l->_00;
+                }
+                l = l->_04;
+            }
+        }
+        for (i = 0; i < n; i++) {
+            func_0018BDD0(buf[i], 0x16);
+        }
+        func_0018BDD0(buf, 7);
+        break;
+    }
+    case 13: {
+        Ps2PoolC* p = D_0047A4D8;
+        buf = (void**)func_0018BD90(D_0047D050 * 4, 7);
+        n = 0;
+        if (buf != NULL) {
+            while (p != NULL) {
+                if (p->_08 != NULL) {
+                    buf[n++] = p->_08;
+                }
+                p = p->_14;
+            }
+        }
+        for (i = 0; i < n; i++) {
+            func_0018BDD0(buf[i], 0x16);
+        }
+        func_0018BDD0(buf, 7);
+        break;
+    }
+    case 3: {
+        Ps2PoolLink* p = D_00474408;
+        buf = (void**)func_0018BD90(D_0047D018 * 4, 7);
+        n = 0;
+        if (buf != NULL) {
+            while (p != NULL) {
+                if (p->_00 != NULL) {
+                    buf[n++] = p->_00;
+                }
+                p = p->_04;
+            }
+        }
+        for (i = 0; i < n; i++) {
+            func_0018BDD0(buf[i], 0x16);
+        }
+        func_0018BDD0(buf, 7);
+        break;
+    }
+    case 10: {
+        Ps2VramBlock* p = D_0047D6B8;
+        buf = (void**)func_0018BD90(D_0047D020 * 4, 7);
+        n = 0;
+        if (buf != NULL) {
+            while (p != NULL) {
+                if (p->_28 != 0) {
+                    buf[n++] = (void*)p->_28;
+                }
+                p = p->_18;
+            }
+        }
+        for (i = 0; i < n; i++) {
+            func_0018BDD0(buf[i], 0x16);
+        }
+        func_0018BDD0(buf, 7);
+        break;
+    }
+    case 9: {
+        Ps2Alarm* p = D_0047D520;
+        buf = (void**)func_0018BD90(D_0047D028 * 4, 7);
+        n = 0;
+        if (buf != NULL) {
+            while (p != NULL) {
+                if (p->_00 != 0) {
+                    buf[n++] = (void*)p->_00;
+                }
+                p = p->_04;
+            }
+        }
+        for (i = 0; i < n; i++) {
+            func_0018BDD0(buf[i], 0x16);
+        }
+        func_0018BDD0(buf, 7);
+        break;
+    }
+    case 7: {
+        Ps2PoolD* p = D_0047A858;
+        buf = (void**)func_0018BD90(D_0047D030 * 4, 7);
+        n = 0;
+        if (buf != NULL) {
+            while (p != NULL) {
+                if (p->_08 != NULL) {
+                    buf[n++] = p->_08;
+                }
+                p = p->_0C;
+            }
+        }
+        for (i = 0; i < n; i++) {
+            func_0018BDD0(buf[i], 0x16);
+        }
+        func_0018BDD0(buf, 7);
+        break;
+    }
+    case 8: {
+        Ps2PoolLink* p = D_0047A860;
+        buf = (void**)func_0018BD90(D_0047D038 * 4, 7);
+        n = 0;
+        if (buf != NULL) {
+            while (p != NULL) {
+                if (p->_00 != NULL) {
+                    buf[n++] = p->_00;
+                }
+                p = p->_04;
+            }
+        }
+        for (i = 0; i < n; i++) {
+            func_0018BDD0(buf[i], 0x16);
+        }
+        func_0018BDD0(buf, 7);
+        break;
+    }
+    case 0:
+    case 1:
+    case 2:
+        D_003F8DF0[kind] = -1;
+        break;
+    case 4:
+    case 5:
+    case 6:
+        D_003F8DA0 = -1;
+        break;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259590);
+#endif
 
 extern "C" void func_00259A70()
 {
