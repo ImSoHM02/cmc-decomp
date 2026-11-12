@@ -389,7 +389,124 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252510);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002525C0);
 
+#ifdef NON_MATCHING
+extern int D_003F94E0;
+extern int D_0047A8C8;
+extern int D_0047A4D0;
+extern short D_003F9506;
+extern short D_003F94F0;
+extern short D_003F94F2;
+extern short D_003F94F4;
+extern short D_003F94F6;
+extern "C" void func_00256930();
+
+extern "C" int func_002526D0(Ps2Attr* a)
+{
+    int saved;
+    int mode;
+    mode = D_003F94E0;
+    saved = D_0047A8C8;
+    short n;
+    D_0047A8C8 = 0x20;
+    D_0047A8C8 |= a->_09 ? 2 : 0;
+    D_0047A8C8 |= a->_0C ? 4 : 0;
+    D_003F94E0 = a->_04;
+    if (a->_0B || a->_0A) {
+        if (a->_0B) {
+            D_0047A8C8 |= 0x80;
+            a->_18 = 2;
+        } else {
+            D_0047A8C8 |= 0x40;
+            a->_18 = 1;
+        }
+    } else {
+        a->_18 = 0;
+    }
+    D_0047A4D0 = 1;
+    func_00256930();
+    D_0047A4D0 = 0;
+    a->_19 = 2;
+    if (a->_08 == 3 || a->_09 == 3 || a->_0A == 3 || a->_0B == 3) {
+        a->_19 = 3;
+    }
+    a->_38 = 0x20;
+    a->_24 = D_003F9506 / a->_19;
+    switch (a->_04) {
+    case 0:
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+        break;
+    case 1: {
+        short r = a->_24 % 2;
+        if (r != 0) {
+            a->_24 -= r;
+        }
+        break;
+    }
+    case 3: {
+        short r = a->_24 % 3;
+        if (r != 0) {
+            a->_24 -= r;
+        }
+        break;
+    }
+    }
+    a->_1A = 12;
+    a->_1B = 4;
+    a->_1C = 20;
+    a->_20 = 0;
+    if (a->_08) {
+        a->_20 += a->_1B;
+        a->_26 = a->_20;
+        n = a->_24 * (a->_08 * sizeof(float[3]));
+        a->_20 += n;
+    }
+    if (a->_09) {
+        a->_20 += a->_1B;
+        a->_28 = a->_20;
+        n = a->_24 * (a->_09 * sizeof(float[4]));
+        a->_20 += n;
+        a->_38 |= 2;
+    }
+    if (a->_18 == 1) {
+        a->_20 += a->_1B;
+        a->_2A = a->_20;
+        n = a->_24 * (a->_0A * sizeof(float));
+        a->_20 += n;
+        a->_38 |= 0x40;
+    } else if (a->_18 == 2) {
+        a->_20 += a->_1B;
+        a->_2A = a->_20;
+        n = a->_24 * (a->_0B * sizeof(float[2]));
+        a->_20 += n;
+        a->_38 |= 0x80;
+    }
+    if (a->_0C) {
+        a->_20 += a->_1B;
+        a->_2C = a->_20;
+        n = a->_24 * sizeof(float[2]);
+        a->_20 += n;
+        a->_38 |= 4;
+    }
+    a->_2E = a->_20;
+    a->_20 += a->_1C;
+    a->_22 = (a->_00 + (a->_24 - 1)) / a->_24;
+    a->_30 = D_003F94F0;
+    a->_32 = D_003F94F4;
+    a->_34 = D_003F94F2;
+    a->_36 = D_003F94F6;
+    a->_14 = a->_1A + a->_22 * a->_20;
+    a->_14 = (a->_14 + 15) & ~15;
+    D_0047A8C8 = saved;
+    D_003F94E0 = mode;
+    D_003F94D8 |= 0x80;
+    return a->_14;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002526D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252B70);
 
@@ -718,7 +835,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002543B0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002546F0);
 
 #ifdef NON_MATCHING
-struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; unsigned int _28; char _2C[4]; int _30; };
+struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; unsigned int _28; char _2C[4]; int _30; int _34; int _38; int _3C; unsigned char _40lo : 5; unsigned char _40async : 1; };
 extern Ps2Sched* D_0047A5A4;
 struct Ps2Bits47 { u64 _lo : 47; u64 _f : 11; u64 _hi : 6; };
 union Ps2RegQ { Ps2Bits47 b; int w[4]; };
@@ -1042,7 +1159,165 @@ extern "C" void func_00258290(void)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258310);
 
+#ifdef NON_MATCHING
+struct Ps2GifNloop { unsigned short nloop : 15; unsigned short eop : 1; };
+union Ps2RegN { int _w; Ps2GifNloop _n; };
+struct Ps2GsReg { int lo; int hi; u64 addr; };
+struct Ps2Upload { char _00[0x38]; int _38; unsigned short _3C; char _3E[4]; unsigned short _42; };
+extern "C" int printf(const char* fmt, ...);
+extern char D_0043B490[];
+extern Ps2RegH D_003F9650;
+extern int D_003F9654;
+extern int D_003F9658;
+extern int D_003F965C;
+extern Ps2RegN D_003F9660;
+extern int D_003F9664;
+extern int D_003F9668;
+extern int D_003F966C;
+extern Ps2RegH D_003F9670;
+extern int D_003F9678;
+extern Ps2RegH D_003F9680;
+extern int D_0047D010;
+extern "C" int func_0025BC90(int flag);
+extern "C" void func_0025BD00(unsigned int target);
+extern "C" void func_0025B2A0();
+extern "C" int func_00246910(int a);
+extern "C" void func_00245F70(int a, int (*fn)(int), int c);
+
+extern "C" int func_00258890(int x, int y, int w, int h, Ps2Upload* tex, int buf, int* out)
+{
+    int saved = 0;
+    short psm = 0;
+    int async = out != 0;
+    int n;
+    int* p;
+    Ps2GsReg* r;
+    int bitblt;
+    int pos;
+    if (buf != 0 && (buf & 0xF)) {
+        printf(D_0043B490);
+        return -1;
+    }
+    n = w * h;
+    switch (tex->_42) {
+    case 0:
+        psm = 0;
+        n = n * 32 >> 7;
+        break;
+    case 1:
+        psm = 1;
+        n = n * 24 >> 7;
+        break;
+    case 2:
+        psm = 2;
+        n = n * 16 >> 7;
+        break;
+    case 4:
+        n = n >> 7;
+        psm = 0x13;
+        break;
+    case 6:
+        n = n >> 7;
+        psm = 0x1B;
+        break;
+    case 5:
+        psm = 0x14;
+        n = n * 4 >> 7;
+        break;
+    case 8:
+        psm = 0x2C;
+        n = n * 4 >> 7;
+        break;
+    case 7:
+        psm = 0x24;
+        n = n * 4 >> 7;
+        break;
+    }
+    if (!async) {
+        func_0025BD00(func_0025BC90(1));
+        func_0025B2A0();
+        D_003F9650._imm = 7;
+        D_003F9670._imm = 6;
+        D_003F9660._n.nloop = 5;
+    } else {
+        D_003F9650._imm = 6;
+        D_003F9670._imm = 5;
+        D_003F9660._n.nloop = 4;
+    }
+    pos = (y << 16) | x;
+    p = (int*)D_0047A5A4->_30;
+    p[0] = D_003F9650._w;
+    p[1] = D_003F9654;
+    p[2] = D_003F9658;
+    p[3] = D_003F965C;
+    p[4] = D_0047D010;
+    D_003F9680._imm = 0x8000;
+    p[5] = D_003F9680._w;
+    p[6] = D_003F9678;
+    p[7] = D_003F9670._w;
+    p += 8;
+    r = (Ps2GsReg*)(p + 4);
+    p[0] = D_003F9660._w;
+    p[1] = D_003F9664;
+    p[2] = D_003F9668;
+    p[3] = D_003F966C;
+    bitblt = tex->_38 | (psm << 24) | ((tex->_3C >> 6) << 16);
+    r[0].lo = bitblt;
+    r[0].hi = 0;
+    r[0].addr = 0x50;
+    r[1].lo = pos;
+    r[1].hi = 0;
+    r[1].addr = 0x51;
+    r += 2;
+    r->lo = w;
+    r->hi = h;
+    r->addr = 0x52;
+    r++;
+    if (!async) {
+        saved = func_0025BC90(0);
+        r->lo = saved;
+        r->hi = D_0047C420->_1AC;
+        r->addr = 0x60;
+        r++;
+    }
+    *(u64*)r = 1;
+    r->addr = 0x53;
+    r++;
+    D_0047A5A4->_30 = (int)r;
+    if (!async) {
+        func_0025BD00(saved);
+        D_0047A5A4->_38 = buf;
+        D_0047A5A4->_3C = n;
+        D_0047A5A4->_40async = 0;
+        func_00246910((int)D_0047A5A4);
+    } else {
+        D_0047A5A4->_38 = buf;
+        D_0047A5A4->_3C = n;
+        D_0047A5A4->_40async = 1;
+        func_00245F70(1, func_00246910, (int)D_0047A5A4);
+        func_0025BE80();
+    }
+    p = (int*)D_0047A5A4->_30;
+    D_003F9650._imm = 1;
+    p[0] = D_003F9650._w;
+    p[1] = D_003F9654;
+    p[2] = D_003F9658;
+    p[3] = D_003F965C;
+    D_003F9680._imm = 0;
+    p[4] = D_003F9680._w;
+    p[5] = D_0047D010;
+    p[6] = D_0047D010;
+    p[7] = D_0047D010;
+    D_0047A5A4->_30 = (int)(p + 8);
+    if (async) {
+        *out = func_0025BC90(1);
+    }
+    func_0025BE80();
+    return n << 4;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258890);
+#endif
 
 extern "C" void func_00258D40(int which)
 {
