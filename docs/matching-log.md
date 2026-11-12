@@ -6766,3 +6766,7 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 - `func_00251940` (251940): guarded, 159 diff (adjoint; minor fusion order, row).
 - `func_002543B0` (251940): guarded, 9 diff (two registers swapped, row).
 - `func_002566B0` (251940): 131 diff after two tries, not kept: the game does not narrow the `D_0047C6F8 + 3` load for the `sh` (as ps2l6's 244350) and does not fold the `p += 2` steps; `func_00257BB0` is called with a second argument (`a1 = k`).
+
+## alch406
+- `func_0021D7D0` (0x21D7D0, 611 instr, igIntersectTraversal's ray test of one geometry attr; twin of igGeometryAttr1_5::vfunc88 in alchemy_1027D0): written whole; 573 -> 407 -> 402 -> 401 diffs, guarded with a row. The D_0046EFE8 view `UnkGeometryAttr2` gained `_indexArray` (0x10), `_primType` (0x18) and `_numPrims` (0x1C). The second branch calls slot 0xA4 on the NULL igGeometryAttr1_5 pointer (an original bug, kept). `void* cull` moved the parameter's spill slot; the index ternaries need per-vertex locals with `offset +` inside.
+- `func_0020B4D0` (0x20B4D0, 280 bytes, igCommonTraversal's igTimeTransform callback): exact in four builds, bare. Written from `func_00207CB0`'s pool pattern; levers: `stack` declared before `pool` (s1/s0), and `int result; long time; igTimeAttr* attr;` as C89 declarations at the top in that order (declared at first use, attr and time swapped s0/s4 and result took s0 instead of s2).
