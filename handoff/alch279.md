@@ -1,34 +1,36 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. PS2 layer 23DC20..261EF0
-is out. Tools: copy the .py files of worker_tools/alch389 (or build/alch398 in this branch) and set
+is out. Tools: copy the .py files of worker_tools/alch398 (or build/alch401 in this branch) and set
 R in apply.py, guard.py, getnm.py, dumpasm.py, unguard.py with the Edit tool. Run them with `py -3`.
 
-alch398 (log "## alch398"): two large functions linked, both written whole from the asm.
-- igFileImagePng `vfunc7C` (2400 bytes), igVisualContext `vfunc08` (2496 bytes).
-- `cands_range.py` at 500..900 instructions: alchemy_1C9820 and alchemy_1027D0 list nothing;
-  alchemy_1911B0 has four left (below).
+alch401 (log "## alch401"): nothing linked. igTgaLoader `vfunc54` (0x1B1760, 2496 bytes) is
+guarded at 75 diff, 622 vs 622 (from 586 on the first build). Its row in hard-functions.md lists
+what is right and the places left (clut/colour-map start s0/s1 swap, header byte schedule,
+case 5 registers, case 9's alpha select) and the `if (opaque) opaque = 0;` ruling question.
+The block is the guarded body in src (getnm.py pulls it back out as a //== block).
 
-What worked
-- Plain C from the asm with the m2c draft for control flow; the libpng prototypes as `void*`.
-- A separate counter where the target keeps its own induction (`i++, j += 4`).
-- C89 declaration of the late loop counter first to rotate the s-register numbering.
-- A plain local for a call result that the target keeps in a register, copied into the
-  address-taken local just before it is passed.
+What worked on this function
+- 2-byte header words as `unsigned short` locals filled through `((unsigned char*)&w)[i]`: a
+  union local pads to 4 and grows the frame by 48.
+- Address-taken scalars and spilled scalars both took slots in reverse of declaration order;
+  the header struct and the three shorts did not (check each group against the target).
+- `int kind` for the table byte (an unsigned char adds `andi 0xFF`); header fields copied to
+  locals right after the read so they load with the other header bytes.
+- C89 `int i;` first in a switch-case block set the counter to the target's register.
+What did not move the s0/s1 swap: declaration order of clut/mapStart, init order, a late
+`igClut* clut = NULL;`. Writing height[1] before topDown made it worse (98).
 
 Open targets, in order (instruction counts)
-1. igTgaLoader `vfunc54` (624, 0x1B1760): TGA header read into an 18-byte stack record,
-   palette conversion switch, row switch over the image types, vertical flip with
-   func_0029BA08. Helpers func_001B1360..func_001B15F0 are already exact. The header record
-   wants an `Unk` struct at the top of the function; D_003F313F/D_003F3170/D_003F3180 tables.
+1. igTgaLoader `vfunc54`: next is an mwdump of the colouring for s0/s1 (clut vs map start);
+   `kind > 6` already gives `slti at`.
 2. igParticleArray `vfunc68` (636, 0x1A4D80): not looked at.
-3. igPsx2VisualContext `vfunc78` (688, 0x1B4840): render-destination pick, registry reads
-   (func_0023DA10/func_0023DA20 with rodata strings as D_ externs), returns an igResult by
-   pointer (a0). Long but flat.
+3. igPsx2VisualContext `vfunc78` (688, 0x1B4840): registry reads with string externs, returns
+   an igResult through a0. Long but flat.
 4. igVertexArray2Helper `vfunc54` (872, 0x1A92C0): not looked at.
-5. Older open targets from alch389: igGeometryAttr1_5 `vfunc88` (ruling on the strip exit),
-   igVertexArray2 `vfunc54`, `func_001A0950`, `func_001D5100`, igPointSpriteExt `vfunc78`.
+5. `cands_range.py alchemy/alchemy_1911B0 1911B0 1C9820 500 1200`, smallest first.
+6. Older: igGeometryAttr1_5 `vfunc88`, igVertexArray2 `vfunc54`, `func_001A0950`,
+   `func_001D5100`, igPointSpriteExt `vfunc78`.
 
-Skip: the brief's skip list and every function with a hard-functions row.
-Avoid: heredocs, `python -`, shell chains and `for` loops, `sed -i` with a variable (the
-harness refused a `for f in ...; sed -i` loop).
-Rows to read: `vfunc88__17igGeometryAttr1_5...`, `vfunc54__14igVertexArray2...`, `func_001A0950`.
+Skip: the brief's skip list and every function with a hard-functions row (except item 1).
+Avoid: heredocs, `python -`, shell chains and `for` loops, `sed -i` with a variable.
+Rows to read: `vfunc54__11igTgaLoaderFP11igStringObjP7igImage`, `vfunc88__17igGeometryAttr1_5...`.

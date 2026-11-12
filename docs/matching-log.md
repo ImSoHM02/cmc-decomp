@@ -6729,3 +6729,9 @@ order). `func_00249860`/`func_00249C60` guarded (155/157 diffs, all a v1/a0 swap
 
 ## alch400
 - `func_00135790` (0x135790, 508 instr, the ark core's second init stage): written whole from the asm and the m2c draft; 474 -> 88 -> 8 diffs in three builds, guarded with a row (stack slots of the tag bytes and the discarded results swapped as groups). Levers: inline setters with the object as base (`setPrefix`, `setName`, `setTemporaryMemoryPool`, a new `igRegistry::setRegistryFile` defined in the unit, since igFile is incomplete in igRegistry.h); `igTakeReference()` for the zero tag bytes; a nulldef2 ternary followed by `getString()` for the two-pass null default in the CLASSES_TO_VTABLE_CACHE loop. Header: igArkCore 0x0C/0x10 ints, 0x40 igResource*, 0x44 igStackMemoryPool*, 0x48 unsigned int (lwu), 0x4C igPluginHelper*, 0x64 int, 0x68 igStringTable*, 0x38C int; igNamedPoolTable `vfuncB0` returns igResult.
+
+## alch401
+- igTgaLoader `vfunc54` (0x1B1760, 2496 bytes): guarded at 75 diff (622 vs 622, block `build/alch401/v54.txt`), from 586 on
+  the first build. Levers that moved it: unsigned short header words filled through byte pointers (union locals pad to 4
+  and grow the frame by 48); spilled scalars declared in reverse of their slot order; `int kind`; header fields copied to
+  locals early; C89 counters in the row cases; `kind > 6` for `slti at`. Row in hard-functions.md.
