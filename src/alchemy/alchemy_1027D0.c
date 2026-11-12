@@ -172,6 +172,7 @@ extern igRef<igModelViewMatrixAttr> D_0046F308;
 #include <string.h>
 #include "alchemy/igMemoryPool.h" /* alch175 */
 #include <stdio.h> /* alch175 */
+#include "alchemy/placement.h" /* clear3 */
 extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object); /* alch175 (alch165) */
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name); /* alch175 */
 extern "C" igObject* func_00162050(igDataList* list, igMetaField* field, igObject* value); /* alch175: the list's first object whose field holds value */
@@ -4116,7 +4117,35 @@ extern "C" void func_0010FC50(igAttrPool* pool, igMetaObject* meta) {
     func_00161F10(pool->_nonSharableMetaList, meta);
 }
 
+#ifdef NON_MATCHING
+/* Puts the four attribute classes that are never shared in the pool's non-sharable list. */
+void igAttrPool::vfunc30(bool reset) {
+    igObject::vfunc30(reset);
+    igMetaObject* metas[4];
+    new (metas) igMetaObject*[4]();
+    if (!igTextureBindAttr::_Meta || !igTextureBindAttr::_Meta->isRegistered()) {
+        igTextureBindAttr::registerClass();
+    }
+    metas[0] = igTextureBindAttr::_Meta;
+    if (!igTextureAttr::_Meta || !igTextureAttr::_Meta->isRegistered()) {
+        igTextureAttr::registerClass();
+    }
+    metas[1] = igTextureAttr::_Meta;
+    if (!igLightAttr::_Meta || !igLightAttr::_Meta->isRegistered()) {
+        igLightAttr::registerClass();
+    }
+    metas[2] = igLightAttr::_Meta;
+    if (!igLightStateAttr::_Meta || !igLightStateAttr::_Meta->isRegistered()) {
+        igLightStateAttr::registerClass();
+    }
+    metas[3] = igLightStateAttr::_Meta;
+    for (int i = 0; i < 4; i++) {
+        func_0010FC50(this, metas[i]);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc30__10igAttrPoolFb);
+#endif
 
 /* The context's blend-equation extension, looked up on the first read-back (0x46F2C0). */
 static igBlendEquationExt* sBlendEquationExt;

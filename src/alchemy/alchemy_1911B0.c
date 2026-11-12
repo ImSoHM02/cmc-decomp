@@ -6759,6 +6759,7 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
         corners[4][1] = half;
         corners[5][0] = -half;
         corners[5][1] = -half;
+        int j;
         for (int i = 0; i < (int)count; i++) {
             igVec3f pos;
             int index;
@@ -6776,10 +6777,10 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
                 vfunc8C(index, &pos);
                 func_001DC690(&pos, &pos, &_modelviewMatrix);
             }
-            for (int j = 0; j < 6; j++) {
+            for (j = 0; j < 6; j++) {
                 igVec3f v;
-                v.x = pos.x + corners[j][0];
-                v.y = pos.y + corners[j][1];
+                v.x = corners[j][0] + pos.x;
+                v.y = corners[j][1] + pos.y;
                 v.z = pos.z;
                 _vertexArray->vfunc6C(index * 6 + j, &v);
             }
@@ -6804,23 +6805,23 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
             int first = index * 6;
             igVec3f v;
             v[0] = pos[0] - size;
-            v[1] = size + pos[1];
+            v[1] = pos[1] + size;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first, &v);
             v[0] = pos[0] - size;
             v[1] = pos[1] - size;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first + 1, &v);
-            v[0] = size + pos[0];
-            v[1] = size + pos[1];
+            v[0] = pos[0] + size;
+            v[1] = pos[1] + size;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first + 2, &v);
-            v[0] = size + pos[0];
+            v[0] = pos[0] + size;
             v[1] = pos[1] - size;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first + 3, &v);
-            v[0] = size + pos[0];
-            v[1] = size + pos[1];
+            v[0] = pos[0] + size;
+            v[1] = pos[1] + size;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first + 4, &v);
             v[0] = pos[0] - size;
@@ -6850,23 +6851,23 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
             int first = index * 6;
             igVec3f v;
             v[0] = pos[0] - width;
-            v[1] = height + pos[1];
+            v[1] = pos[1] + height;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first, &v);
             v[0] = pos[0] - width;
             v[1] = pos[1] - height;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first + 1, &v);
-            v[0] = width + pos[0];
-            v[1] = height + pos[1];
+            v[0] = pos[0] + width;
+            v[1] = pos[1] + height;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first + 2, &v);
-            v[0] = width + pos[0];
+            v[0] = pos[0] + width;
             v[1] = pos[1] - height;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first + 3, &v);
-            v[0] = width + pos[0];
-            v[1] = height + pos[1];
+            v[0] = pos[0] + width;
+            v[1] = pos[1] + height;
             v[2] = pos[2];
             _vertexArray->vfunc6C(first + 4, &v);
             v[0] = pos[0] - width;
