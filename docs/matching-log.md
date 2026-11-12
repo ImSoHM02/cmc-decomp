@@ -6779,3 +6779,9 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 
 ## alch408
 - igPsx2VisualContext `vfunc78` (0x1B4840, 686 instr): written whole from the asm and the m2c draft; 553 -> 16 diffs, guarded with a row. Levers that worked: C89 declarations in reverse of the s-register order (`buf, registry, color, stencil, depth` for s4..s0) and a C89 `int i;` for the search loop's a3; an `||` for a two-sided range test (`slti at` plus a shared delay-slot store); `x < 16 ? x : 16` / `x > 1 ? x : 1` clamps; two nested ifs inside `videoMode != 2 && videoMode != 3` where a four-case switch compares in the wrong form; a bool local for a registry read whose result the target masks with `andi 0xFF`; a file-local static inline for the display-mode call repeated in both arms. Left: one hoisted load per arm (row).
+
+## alch411
+
+- igTgaLoader `vfunc54`: guarded draft 72 -> 10 diff (row). Levers: a C89 local declared first to swap two s-registers (`kind` before `line`); init order `clut = NULL; opaque = 1;`; `bool` for a flag set with `daddiu`; a derived-flag line moved after the byte copies to fix the load schedule; a value read once into a `unsigned short` and updated with `&=`/`|=` in both arms for the select; the pointer advance in the for increment (`row++, line += bytesPerRow`) where the target stores the counter first.
+- igPsx2VisualContext `vfunc78`: one mwdump; the sym pointer is bound at code selection, not by the scheduler. Two variants (pointer helper 16, local name 191); left at 16.
+- igVertexArray2Helper `vfunc54` and `vfuncEC`: `Fv` names, but the bodies read argument registers; listed in proposed-names for a signature batch, not written.
