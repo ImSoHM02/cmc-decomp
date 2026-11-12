@@ -7680,7 +7680,6 @@ extern "C" int func_001AC0D0(void* entry) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
     igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, kind, index);
     *result = 1e23f;
@@ -7707,6 +7706,9 @@ void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
     }
     list = data->_data;
     igVec4fList* vec4s;
+    float x;
+    float y;
+    float z;
     if (list && func_00160B00(list, igVec4fList::_Meta)) {
         vec4s = (igVec4fList*)list;
     } else {
@@ -7720,9 +7722,9 @@ void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
         if (vec3s) {
             int i;
             int count = data->_data->_count;
-            float x = 1e23f;
-            float y = x;
-            float z = x;
+            x = 1e23f;
+            y = x;
+            z = x;
             for (i = 0; i < count; i++) {
                 igVec3f* v = &((igVec3f*)vec3s->_data)[i];
                 if (x > v->x) x = v->x;
@@ -7758,8 +7760,8 @@ void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
             *result = m;
         } else if (vec2s) {
             int count = data->_data->_count;
-            float x = 1e23f;
-            float y = x;
+            x = 1e23f;
+            y = x;
             for (int i = 0; i < count; i++) {
                 igVec2f* v = &((igVec2f*)vec2s->_data)[i];
                 if (x > v->x) x = v->x;
@@ -7768,9 +7770,9 @@ void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
             *result = x < y ? x : y;
         } else if (vec3s) {
             int count = data->_data->_count;
-            float x = 1e23f;
-            float y = x;
-            float z = x;
+            x = 1e23f;
+            y = x;
+            z = x;
             for (int i = 0; i < count; i++) {
                 igVec3f* v = &((igVec3f*)vec3s->_data)[i];
                 if (x > v->x) x = v->x;
@@ -7799,11 +7801,7 @@ void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE4__20igVertexArray2HelperFiPfi);
-#endif
 
-#ifdef NON_MATCHING
 void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
     igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, kind, index);
     *result = -1e23f;
@@ -7830,6 +7828,9 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
     }
     list = data->_data;
     igVec4fList* vec4s;
+    float x;
+    float y;
+    float z;
     if (list && func_00160B00(list, igVec4fList::_Meta)) {
         vec4s = (igVec4fList*)list;
     } else {
@@ -7843,9 +7844,9 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
         if (vec3s) {
             int i;
             int count = data->_data->_count;
-            float x = -1e23f;
-            float y = x;
-            float z = x;
+            x = -1e23f;
+            y = x;
+            z = x;
             for (i = 0; i < count; i++) {
                 igVec3f* v = &((igVec3f*)vec3s->_data)[i];
                 if (x < v->x) x = v->x;
@@ -7881,8 +7882,8 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
             *result = m;
         } else if (vec2s) {
             int count = data->_data->_count;
-            float x = -1e23f;
-            float y = x;
+            x = -1e23f;
+            y = x;
             for (int i = 0; i < count; i++) {
                 igVec2f* v = &((igVec2f*)vec2s->_data)[i];
                 if (x < v->x) x = v->x;
@@ -7891,9 +7892,9 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
             *result = x > y ? x : y;
         } else if (vec3s) {
             int count = data->_data->_count;
-            float x = -1e23f;
-            float y = x;
-            float z = x;
+            x = -1e23f;
+            y = x;
+            z = x;
             for (int i = 0; i < count; i++) {
                 igVec3f* v = &((igVec3f*)vec3s->_data)[i];
                 if (x < v->x) x = v->x;
@@ -7922,9 +7923,6 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE8__20igVertexArray2HelperFiPfi);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2HelperFv);
 
