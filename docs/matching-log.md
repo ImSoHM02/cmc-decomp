@@ -6665,3 +6665,8 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - Correction: try.sh's `.chk` has ours on the left and the target on the right; the igVertexArrayHelper `vfunc68` row now says which side is which.
 - igTransformSequence1_5 `vfunc54`: `last = first + _animationDuration;` in the uniform branch too (s54o) 12; one assignment after the if/else (s54p) 246. Row updated.
 - igTransformSequence1_5 `vfunc60` (0x22E2D0) and `vfunc68` (0x22DDF0) written from vfunc54's body (`*q = *vfuncAC(i);`, `*v = *vfuncA0(i);`, `*lastTime` for `_lastTime`; vfunc68 ends with `func_0022D180` then `func_0022D5C0`): 12 diff each, the same s1/s5 swap; guarded with one row. `list` declared before `last` on vfunc60: 12.
+
+## colour9
+- `func_00247040`, `func_002473E0`, `func_00247790` linked (dump first): `int start` with `unsigned n` made `start += n` convert n into a temp numbered v33, which n coalesced into, so no declaration order moved n. One type per compound assignment and the C89 declarations in the target's colouring order (first declared = highest number = coloured first) fixed all three. `start = start + n` also removes the temp (dumped, not scored).
+- `func_00261FD0` linked: `} while (t <= 9);` gives the `slti at`/`bnez at`/`nop` bottom test (`t < 10` selects `slti` into a vreg). Its loop-1-only `char* name` local (colour8) still wants a ruling.
+- `func_00247F20` written, 70 diffs, guarded (row): unsigned `n - 2` puts -2 in a CSE temp (`li`/`addu`); int n gives low-numbered conversion copies of n. `func_002482E0` (smaller frame) and `func_00248CF0` (two arguments) differ in shape from the written siblings; not started.
