@@ -14991,7 +14991,55 @@ extern "C" void func_0022C600() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncDC__22igTransformSequence1_5Fii);
+/* Sets a driven channel's interpolation mode: channel is one bit of _drivenChannels (nothing
+   happens when it is clear); mode 2 makes the channel's igVec3fList (twice the key count),
+   other modes drop it. Channel 2 takes modes 0, 1 and 3 and never keeps a list; channels 2
+   and 4 both write _interpolationMethod[1] and the list at 0x40. */
+void igTransformSequence1_5::vfuncDC(int channel, int mode) {
+    if (_drivenChannels & channel) {
+        switch (channel) {
+        case 1:
+            if (mode < 3U) {
+                _interpolationMethod[0] = mode;
+                if (mode == 2) {
+                    _interpolationDataTranslation = igRef<igVec3fList>(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+                    _interpolationDataTranslation->setCount(_timeListLong->_count * 2, sizeof(igVec3f));
+                } else {
+                    _interpolationDataTranslation = NULL;
+                }
+            }
+            break;
+        case 2:
+            if (mode <= 1U || mode == 3) {
+                _interpolationMethod[1] = mode;
+                _interpolationDataRotation = NULL;
+            }
+            break;
+        case 4:
+            if (mode < 3U) {
+                _interpolationMethod[1] = mode;
+                if (mode == 2) {
+                    _interpolationDataRotation = igRef<igVec3fList>(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+                    _interpolationDataRotation->setCount(_timeListLong->_count * 2, sizeof(igVec3f));
+                } else {
+                    _interpolationDataRotation = NULL;
+                }
+            }
+            break;
+        case 8:
+            if (mode < 3U) {
+                _interpolationMethod[2] = mode;
+                if (mode == 2) {
+                    _interpolationDataScale = igRef<igVec3fList>(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+                    _interpolationDataScale->setCount(_timeListLong->_count * 2, sizeof(igVec3f));
+                } else {
+                    _interpolationDataScale = NULL;
+                }
+            }
+            break;
+        }
+    }
+}
 
 int igTransformSequence1_5::vfuncE4(int channel) {
     if (!(_drivenChannels & channel)) {
