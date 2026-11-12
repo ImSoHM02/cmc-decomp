@@ -1,30 +1,33 @@
-# Hand-off: colour (after colour5)
+# Hand-off: colour (after colour6)
 
-Done in colour5 (bare, full build OK): `func_0010F4F0` (alchemy_1027D0, 1448 bytes) with typed
-`findSorted(T*)`/`insertSorted(T*)` on `igTObjectList<T>` (include/alchemy/igObjectList.h).
-Row moved to docs/hard-functions-done.md. New note in docs/matching-notes.md 3.0b52: stack slots of
-inline parameter copies are fixed at code selection in inline-depth order (depth 1 first).
+Done in colour6 (bare, full build OK): igSkeleton `vfunc54` (alchemy_1DDC30, 752 bytes). Lever from
+the dump: the inline `modifiers->get(j)` result temp is numbered after every named local, so it
+outranked the inner block's `tm`; `igAnimationModifier* modifier = ((igAnimationModifier**)modifiers->_data)[j];`
+(a block local, the unit's usual direct read) numbers it among the named locals. Row moved to
+docs/hard-functions-done.md; new bullet in docs/matching-notes.md 3.0b52 (colour6).
 
 Open targets, in order:
-1. igSkeleton `vfunc54` (alchemy_1DDC30, 13 diff): not reached. Dump first.
-2. `func_00189B90`, `func_00188020` (alchemy_1169E0, 4 each), igPsx2VisualContext `vfunc20`
+1. igAnimationDatabase `vfunc58` (alchemy_1DDC30, 4): dump of `return igObjectRef(found);` shows
+   one slot read after the addRef block serving both the return and the destructor's test; the
+   target returns `found` (s0). A named `result` + `return found;` returns s0 but its destructor
+   reads `_ptr` once (no re-read after the decrement store): 21. Next: dump d too and compare why
+   the named local's second read is CSE'd across the store.
+2. `func_001C3E40` (alchemy_1911B0, 6): pre-allocation scheduler dump: the three argument loads
+   tie exactly (earliest, deadline, height), code selection emits arg 0 first. Locals for px/py
+   and a static inline for the data change nothing (both 6). Next: psm back as an argument (an
+   inline call among the args) to see how code selection orders the remaining args.
+3. `func_00189B90`, `func_00188020` (alchemy_1169E0, 4 each), igPsx2VisualContext `vfunc20`
    (alchemy_1911B0, 10): not reached; only a real C-level cause counts (ruling colour2).
-3. igVertexArray2Helper `vfuncAC` (alchemy_1911B0, 4): the size and list loads tie in the
-   pre-allocation scheduler (height 19); the tie goes to the load code selection emitted first
-   (size, because the offset is the deeper operand and `floats` is copy-propagated). Needs the list
-   pointer emitted before the offset. An earlier offset statement makes it worse (6).
-4. `func_0020AD20` (alchemy_1DDC30, 26): pop block fixable by numbering the manager among the named
-   locals (`--sim --what renum:v61:v54`); push block needs stack/count swapped (no single
-   renumbering). Helpers with a named manager local are copy-propagated (30). See its row.
+4. igVertexArray2Helper `vfuncAC`, `func_0020AD20`: see colour5's notes in their rows.
 
 What worked
-- `tools/mwdump.py SRC FUNC --out F:/dcw/work/<lane>/dN`, then `tools/mwdump_read.py DIR --class GPR`,
-  `--sim --target vA=sX,...` (lists single renumberings), `--sim --what swap:vA:vB`, `--sched`.
-- Stack slot order puzzles: read the after-code-selection stage (`-0xN(0x...)` offsets per var);
-  a wrapper level moves a copy later in the frame. Module-local helpers prove it cheaply; then put
-  the wrapper where it is natural (an inline member of the template).
+- `python tools/mwdump.py SRC FUNC --out F:/dcw/work/<lane>/dN`; with same-named functions pick
+  the number by the largest `capture/*-after-register-allocation.txt` and pass `--function N`.
+- `tools/mwdump_read.py DIR --function N --class GPR`, `--sim --target vA=sX,vB=sY` (lists the
+  single renumberings that give it), `--sched` (ties: same earliest/deadline/height go to
+  code-selection order).
 
-Scripts (build/colour5/): mkb.py UNIT NAME OUT [OLD NEW].. (guarded region to #nm block with text
-edits), mk1.py (the same for func_0010F4F0), putbare.py, mvrow.py (R set to this worktree).
-Rows: docs/hard-functions.md func_0020AD20, vfuncAC__20igVertexArray2HelperFii, vfunc54 (igSkeleton),
-func_00188020, func_00189B90, vfunc20__19igPsx2VisualContextFi.
+Scripts (build/colour6/): mkb.py UNIT NAME OUT (guarded region to a #nm block), putbare.py,
+mvrow.py, rownotes.py, notes.py (R set to this worktree).
+Rows: docs/hard-functions.md vfunc58__19igAnimationDatabaseFPCc, func_001C3E40, func_00188020,
+func_00189B90, vfunc20__19igPsx2VisualContextFi.

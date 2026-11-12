@@ -6508,6 +6508,6 @@ Lane on the null-default delay slot (from `3ca24513`).
 
 ## colour6
 - igSkeleton `vfunc54` (alchemy_1DDC30, 752 bytes): exact, bare, full build OK. Dump (function 1246): modifier v47 (inline `get` result temp) above `tm` v44; `--sim --target v47=s2,v44=s1` lists v47 just after v40..v43. A block-local `modifier` from `modifiers->get(j)`: 13 (same); `tm` removed for `&modifier->_transform->_m` at each use: 179; the direct `_data[j]` read into the block local: exact.
-- igAnimationDatabase `vfunc58` (alchemy_1DDC30): d re-run (21): the named ref's destructor reads `_ptr` once, the target re-reads it after the decrement; c's temporary does, but its return is read from the slot. No dump (time).
+- igAnimationDatabase `vfunc58` (alchemy_1DDC30): d re-run (21): the named ref's destructor reads `_ptr` once, the target re-reads it after the decrement; c's temporary does, but its return is read from the slot (dump of c: one slot read in B62 serves the return and the test).
 - `func_001C3E40` (alchemy_1911B0): scheduler dump: the three argument loads tie exactly (earliest, deadline, height); code selection emits arg 0 first. Locals for px/py (6) and a static inline for the data (6) change nothing.
 - `func_00188020`, `func_00189B90`, igPsx2VisualContext `vfunc20`: not reached.
