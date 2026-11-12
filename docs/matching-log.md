@@ -6770,3 +6770,6 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 ## alch406
 - `func_0021D7D0` (0x21D7D0, 611 instr, igIntersectTraversal's ray test of one geometry attr; twin of igGeometryAttr1_5::vfunc88 in alchemy_1027D0): written whole; 573 -> 407 -> 402 -> 401 diffs, guarded with a row. The D_0046EFE8 view `UnkGeometryAttr2` gained `_indexArray` (0x10), `_primType` (0x18) and `_numPrims` (0x1C). The second branch calls slot 0xA4 on the NULL igGeometryAttr1_5 pointer (an original bug, kept). `void* cull` moved the parameter's spill slot; the index ternaries need per-vertex locals with `offset +` inside.
 - `func_0020B4D0` (0x20B4D0, 280 bytes, igCommonTraversal's igTimeTransform callback): exact in four builds, bare. Written from `func_00207CB0`'s pool pattern; levers: `stack` declared before `pool` (s1/s0), and `int result; long time; igTimeAttr* attr;` as C89 declarations at the top in that order (declared at first use, attr and time swapped s0/s4 and result took s0 instead of s2).
+
+## ps2l8
+- `func_002543B0` (251940): dumped; 6 variants at 9 (row). `func_00254CC0` 54 -> 2 (guarded), `func_0025B2E0` 173 -> 145 (guarded), `func_0025B670` 151 (guarded); `Ps2DrawFrame` gained `_0A0`, `_0B0lo : 2` and the `_160f` FBP view (anonymous union with `_160`); `D_0047D560` is `volatile`.

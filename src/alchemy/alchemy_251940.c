@@ -1185,7 +1185,70 @@ extern "C" void func_0025B2E0()
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025B2E0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" s64 func_0024DD50(int reg);
+extern "C" void func_002462E0(int ch);
+extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* info);
+extern "C" int iSignalSema(int sema);
+
+static inline void Ps2FlipDone()
+{
+    if (D_0047D530 && (D_0047D5E8 >= 2 || D_0047D5E0 == 0)) {
+        D_0047D5E8 = 0;
+        D_0047D540++;
+        D_0047D528 = 1;
+        D_0047D530 = 0;
+        func_00260E50(&D_0047D5B0);
+    }
+}
+
+extern "C" void func_0025B670()
+{
+    Ps2SemaParam info;
+    s64 v;
+    D_0047D578++;
+    D_0047D5E8++;
+    D_0047D5B8++;
+    if (D_0047D5A0) {
+        v = func_0024DD50(0x40);
+        if (D_0047A4A2) {
+            Ps2FlipDone();
+        } else if (D_0047A49C == 1) {
+            if (D_0047A49A) {
+                D_0047A4A0 = v & 0x2000;
+                D_0047C450.fbp = 0;
+                D_0047C448.fbp = 0;
+                Ps2FlipDone();
+            }
+        } else if (D_0047A49A || D_0047A498 == 0) {
+            if (D_0047D530 && (D_0047D5E8 >= 2 || D_0047D5E0 == 0)) {
+                D_0047D5E8 = 0;
+                D_0047D540++;
+                D_0047A4A0 ^= 1;
+                D_0047C450.fbp = D_0047A4A0 ? D_0047A4A8 : 0;
+                D_0047C448.fbp = D_0047A4A0 ? D_0047A4A8 : 0;
+                D_0047D528 = 1;
+                D_0047D530 = 0;
+                func_00260E50(&D_0047D5B0);
+            }
+        } else if ((D_0047A4A0 == 1 && (v & 0x2000)) || (D_0047A4A0 == 0 && !(v & 0x2000))) {
+            D_0047A4A0 ^= 1;
+            D_0047C450.fbp = D_0047A4A0 ? D_0047A4A8 : 0;
+            D_0047C448.fbp = D_0047A4A0 ? D_0047A4A8 : 0;
+            Ps2FlipDone();
+        }
+        iReferSemaStatus(D_0047D560, &info);
+        if (info.count != info.max_count) {
+            iSignalSema(D_0047D560);
+        }
+        func_0024DE90(9);
+        func_0024DE90(7);
+        func_002462E0(1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025B670);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BAB0);
 
