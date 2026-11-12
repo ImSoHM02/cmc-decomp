@@ -22,6 +22,47 @@ struct igMallocBlockHeader {
     unsigned int _word1;
     unsigned int _sizeHigh : 12; /* size bits 19-30 */
     unsigned int _poolIndexHigh : 12; /* pool-index bits 5-16 */
+    unsigned int _bit24 : 1; /* hand: alch427, the rest of word 2 as igArenaChunk's; vfuncE4 writes them 0, 0, 0, 1 */
+    unsigned int _bit25 : 1;
+    unsigned int _bits26 : 5;
+    unsigned int _bit31 : 1;
+
+    /* hand: alch427, the header writer inlined in igMallocMemoryPool vfuncE4 (index is the pool index / 2) */
+    void init(unsigned int size, int index, unsigned int used) {
+        unsigned int aligned;
+        unsigned int total;
+        _poolIndex = index;
+        _recordShifted = used;
+        _bit29 = 1;
+        _bit0 = used;
+        if (size >= 0x80000 || index >= 0x20) {
+            _sizeHigh = size >> 19;
+            _poolIndexHigh = index >> 5;
+            aligned = (size + 3) & ~3;
+            total = aligned + 12;
+            _isLarge = 1;
+            _bit31 = 1;
+            _bit24 = used;
+            _bit25 = used;
+            _bits26 = 0;
+        } else {
+            aligned = (size + 3) & ~3;
+            total = aligned + 4;
+            _isLarge = used;
+        }
+        _padWords = ((total - aligned) >> 2) - 1;
+        _size = size;
+    }
+    /* the block that follows the header */
+    void* block() { return (char*)this + (_isLarge == 0 ? 4 : 12); }
+    /* bytes from this header to the next block's record */
+    unsigned int span() {
+        unsigned int size = _size;
+        if (_isLarge == 1) {
+            size += _sizeHigh << 19;
+        }
+        return ((size + 3) & ~3) + (_padWords + 1) * 4;
+    }
 };
 
 /* igMallocMemoryPool: meta 0x004706F8, size 0x70, registered by func_00131BE0.
