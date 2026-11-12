@@ -4637,7 +4637,50 @@ int igGeometryAttr1_5::vfuncA0() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfuncA0__17igGeometryAttr1_5Fv);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc80__17igGeometryAttr1_5FP7igVec3fP7igVec3f);
+/* Bounding box of the positions: locks component 0 from the attr's offset and widens the box
+   (starting at +-1e20) by each vertex, then stores it to min and max (func_00202AD0's loop). */
+void igGeometryAttr1_5::vfunc80(igVec3f* min, igVec3f* max) {
+    float minZ, minY, minX;
+    float maxZ, maxY, maxX;
+    minX = minY = minZ = 1e20f;
+    maxX = maxY = maxZ = -1e20f;
+    igVertexArrayLock lock;
+    func_001A6FF0(&lock);
+    lock._component = 0;
+    lock._access = 0;
+    lock._first = _offset;
+    lock._count = 0;
+    _vertexArray->vfunc64(&lock, 0);
+    for (unsigned int i = 0; i < lock._count; i++) {
+        igVec3f* v = (igVec3f*)(lock._data + i * lock._stride);
+        if (minX > v->x) {
+            minX = v->x;
+        }
+        if (minY > v->y) {
+            minY = v->y;
+        }
+        if (minZ > v->z) {
+            minZ = v->z;
+        }
+        v = (igVec3f*)(lock._data + i * lock._stride);
+        if (maxX < v->x) {
+            maxX = v->x;
+        }
+        if (maxY < v->y) {
+            maxY = v->y;
+        }
+        if (maxZ < v->z) {
+            maxZ = v->z;
+        }
+    }
+    min->x = minX;
+    min->y = minY;
+    min->z = minZ;
+    max->x = maxX;
+    max->y = maxY;
+    max->z = maxZ;
+    _vertexArray->vfunc68(&lock, 0);
+}
 
 void igGeometryAttr1_5::vfunc40() {
     igAttr::vfunc40();
