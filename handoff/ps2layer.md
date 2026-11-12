@@ -8,8 +8,7 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l5". Candidates (sizes are inst
 - Linked: `func_00247040`, `func_002473E0`, `func_00247790` (loop locals one type per compound assignment,
   declared C89 in colouring order), `func_00261FD0` (`} while (t <= 9);`). Notes: matching-notes, the two
   colour9 bullets above "The inlined push's `this`". `mwdump.py` works here (3.0.3 profile).
-- `func_00247F20` guarded, 70 diffs, row "(colour9)": unsigned `n - 2` puts -2 in a CSE temp; int n makes
-  low-numbered conversion copies of n. Dump each try, look for `addiu rX, r0, -0x2` (`build/mwdump/`).
+- `func_00247F20` linked too: unsigned locals and `n - 2u` (a plain int literal makes conversion temps).
 - Next: `func_002482E0` (smaller frame, s0/s1 only), `func_00248CF0`/`func_002490C0` (two arguments: a
   different body, not 2473E0's), then `func_00243C20`. Scripts: `build/colour9/` (`dv.py` dumps a variant
   of 247040's body, `mkblk2.py UNIT FUNC OUT VARIANT..`, `mksib.py`, `unguard.py`, `asmdiff.py`).
