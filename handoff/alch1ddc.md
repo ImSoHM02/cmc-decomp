@@ -13,7 +13,11 @@ alch397 (four exact, 4256 bytes, all bare)
   `if (p) { igObjectRef::release(p); p = NULL; }`), `D_00473D68` an igRef (`instantiate`, `= NULL`).
 - igPsx2EnvironmentMapShader `vfuncBC` (1616 bytes): base slot then `if (!D) { D.instantiate(...);
   setters }` blocks; exact on the first build.
+- `func_00202E70` (240 bytes): `igRef<igAABox> box(..., igTakeReference());` (igTakeOver lacks
+  the 3.0b52 tag byte), `return kind <= 0;` (asks a ruling).
+- `func_00202F60` (twin): guarded at 5 diff (two frame slots swapped), row written.
 Lesson: the igRef builder families go exact when written straight from the compacted asm.
+`build/alch397/fam.py` lists the unit's bare functions that call instantiateFromPool, by size.
 
 Open targets, in order
 1. `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20 500 900`, smallest first:
@@ -26,4 +30,4 @@ Open targets, in order
 Skip: the brief's Skip list; igPsx2EnvironmentMapShader `vfuncB8` (slot signature, see
 proposed-names alch397) and `vfuncAC` (function-local static matrix: data placement); every
 function with a hard-functions row.
-Rows to read: func_00209FF0; igMorphInstance vfunc64; igVertexArrayHelper vfunc68.
+Rows to read: func_00202F60; func_00209FF0; igMorphInstance vfunc64; igVertexArrayHelper vfunc68.

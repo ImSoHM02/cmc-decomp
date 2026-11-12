@@ -9680,7 +9680,23 @@ extern "C" bool func_00202E70(igVolume* volume, igGeometryAttr* attr) {
     return kind <= 0;
 }
 
+#ifdef NON_MATCHING
+/* hand: alch397. func_00202E70's twin for an igVertexArray2 attr: extends the volume by its
+   vertex bounds; true when the array has no kind-5 data. */
+extern "C" bool func_00202F60(igVolume* volume, UnkGeometryAttr2* attr) {
+    igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference());
+    igVec3f min;
+    igVec3f max;
+    func_00202C60(attr, &min, &max);
+    box->_min = min;
+    box->_max = max;
+    func_001D97D0(volume, box);
+    void* data = func_001A8930(func_00202E40(attr), 5, 0);
+    return !data;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202F60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203090);
 
