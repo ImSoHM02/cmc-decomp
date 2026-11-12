@@ -20,7 +20,12 @@ Open targets, in order:
    build/tools-shared/m2c/alchemy/alchemy_1AA060/func_001ACBA0.c): four igRef list locals
    (igCharList/igUnsignedCharList/igShortList/igUnsignedShortList by size and isSigned, each
    `instantiate(NULL)`-style with the 3.0b52 zero tag byte), then per source list type
-   (igFloatList, igVec2f/3f/4fList via func_00160B00 casts) a convert-and-append loop.
+   (igFloatList, igVec2f/3f/4fList via func_00160B00 casts) a convert-and-append loop:
+   `q = (int)((1 << shift) * (v + (1 << (bits - isSigned - shift))))`, append q to the one
+   non-null list, then the error `v - (*(float*)&(q + ((150 - shift) << 23)) - (float)bias)`
+   (an unsigned-to-float of the bias) kept in f21 when its magnitude is larger; the returned
+   float is that largest error. Then `_componentSize`-style fields (0x18 = 1..4, 0x20 = shift)
+   on the vertex data. Likely an inline or macro per append (16 copies).
 2. igEventTracker `vfunc60` (1096; m2c `alchemy_13C170/func_00140370.c`; a function-local
    signed-varint macro, as alch405's READ_SIGNED) and `vfunc90` (1176, the formatter). Both can
    now copy-construct their local record: `igEventRecord copy(*record);`.
