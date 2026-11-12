@@ -6462,3 +6462,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - igVertexArrayHelper `vfunc84` (`func_00231CC0`, 0x231CC0, 956 bytes): exact on the first build, bare. Plain C from the asm: two `igRef<igIntList>` locals taken over from `instantiateFromPool` (no tag byte), `setCount`/`setCapacity` and the bounds-checked `igIntList::set` inlines, `igRef::instantiate(pool)` for both out-parameters, `unsigned int format = *source->vfunc5C();` as a frame local, and a qualified `igVertexArrayHelper::vfunc64(...)` call (the target calls slot 0x64's body directly with `jal`).
 - igVertexArrayHelper `vfunc90` (0x234B40, 912 bytes): guarded at 195 diff (one instruction short; row). C89 `igVec3f* p0;` before `int i0` fixed the loop's registers; the target re-reads `format` from the frame for `|= 2` after the bit test.
 - `func_002132F0` (0x2132F0, 1040 bytes): guarded at 171 diff (row). MWCC emits a small switch's compare chain in the reverse of the source's case order: cases written 2, 5/1, 3, 4 give the target's 4, 3, 1, 5, 2.
+
+## alch379
+- igGeometryAttr1_5 `vfunc80` (400 bytes): exact and bare. func_00202AD0's loop with six float locals; `minX = minY = minZ = 1e20f;` chained, declared `float minZ, minY, minX;` (Z first, which gives f25..f23), and the twin's second `v = ...` before the max tests (the target reloads each component).
+- `func_001DCC60` (1796 bytes): exact and bare, second try. A static inline `colorFloat(byte) { return byte / 255.0f; }` used 22 times, cases in layout order 2, 0, 3, 4, 1, 5, 6, and `color->w = 0.0f;` first in cases 3 and 4.
+- `func_0010F4F0` (1448 bytes): guarded at 19 diff (only the four inline stack temporaries' order). igObjectList::insertSorted now returns its index (bytes unchanged in the full build). Row.
+- `func_001D55A0` (1340 bytes): guarded at 243 diff; the hoisted closer int and the stack index are right, the shared in-loop failure block and s6/s7/fp are not. Row.

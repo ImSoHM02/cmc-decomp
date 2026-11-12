@@ -1,5 +1,7 @@
 #include "common.h"
+#include <ctype.h>
 #include <math.h>
+#include <string.h>
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igAABox.h"
@@ -3210,7 +3212,159 @@ extern "C" float func_001D5100(igRay* ray, igVec3f* v0, igVec3f* v1, igVec3f* v2
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D5100);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" const char D_00436FB0[]; /* "%lg" */
+extern "C" const char D_00436FB8[]; /* "%d" */
+extern "C" int sscanf(const char* string, const char* format, ...);
+
+/* Parses count components of elementSize bytes (doubles/floats or integers) from a string, with
+   an optional bracket pair ( < [ { around them and an optional comma between them. Returns the
+   number of characters read, or 0 on an error. */
+extern "C" int func_001D55A0(const char* string, void* values, int count, int elementSize,
+                             bool isFloat) {
+    char buffer[0x200];
+    double floatValue;
+    int intValue;
+    const char* start;
+    int length;
+    char separator = 0;
+    const char* p = string;
+    char close = 0;
+    int index = 0;
+
+    if (!string || !values || !count || !elementSize) {
+        return 0;
+    }
+    while (*p && isspace(*p)) {
+        p++;
+    }
+    switch (*p) {
+    case '(':
+        close = ')';
+        p++;
+        break;
+    case '<':
+        close = '>';
+        p++;
+        break;
+    case '[':
+        close = ']';
+        p++;
+        break;
+    case '{':
+        close = '}';
+        p++;
+        break;
+    }
+    while (count) {
+        while (*p && isspace(*p)) {
+            p++;
+        }
+        if (!isdigit(*p) && *p != '-' && !(isFloat && *p == '.')) {
+            return 0;
+        }
+        start = p;
+        if (*p == '-') {
+            p++;
+        }
+        if (!isdigit(*p) && (!isFloat || *p != '.')) {
+            return 0;
+        }
+        while (*p && isdigit(*p)) {
+            p++;
+        }
+        length = p - start;
+        if (isFloat) {
+            if (*p == '.') {
+                p++;
+            }
+            while (*p && isdigit(*p)) {
+                p++;
+            }
+            if (*p == 'e' || *p == 'E') {
+                p++;
+                if (*p == '+' || *p == '-') {
+                    p++;
+                }
+                if (!isdigit(*p)) {
+                    return 0;
+                }
+                while (*p && isdigit(*p)) {
+                    p++;
+                }
+            }
+            length = p - start;
+        }
+        if (length >= 0x200) {
+            return 0;
+        }
+        memcpy(buffer, start, length);
+        buffer[length] = 0;
+        if (isFloat) {
+            if (!sscanf(buffer, D_00436FB0, &floatValue)) {
+                return 0;
+            }
+            switch (elementSize) {
+            case 4:
+                *(float*)values = floatValue;
+                break;
+            case 8:
+                *(double*)values = floatValue;
+                break;
+            default:
+                return 0;
+            }
+        } else {
+            if (!sscanf(buffer, D_00436FB8, &intValue)) {
+                return 0;
+            }
+            switch (elementSize) {
+            case 1:
+                *(char*)values = intValue;
+                break;
+            case 2:
+                *(short*)values = intValue;
+                break;
+            case 4:
+                *(int*)values = intValue;
+                break;
+            case 8:
+                *(long long*)values = intValue;
+                break;
+            default:
+                return 0;
+            }
+        }
+        values = (char*)values + elementSize;
+        count--;
+        while (*p && isspace(*p)) {
+            p++;
+        }
+        if (count == 0) {
+            if (close) {
+                if (*p != close) {
+                    return 0;
+                }
+                p++;
+            }
+        } else if (index == 0) {
+            if (*p == ',') {
+                separator = *p;
+                p++;
+            }
+        } else if (separator) {
+            if (*p != separator) {
+                return 0;
+            }
+            p++;
+        }
+        index++;
+    }
+    return p - string;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D55A0);
+#endif
 
 /* Each element is _size / 4 floats, handed to igFloatMetaField's instance. */
 void igMatrix44fMetaField::vfuncC8(void* data, int count) {
@@ -5679,7 +5833,54 @@ extern "C" unsigned int func_001DC8D0(const igVec4f* color, int format) {
     return packed;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DCC60);
+/* One packed colour channel as a float in 0..1. */
+static inline float colorFloat(unsigned int byte) {
+    return byte / 255.0f;
+}
+
+/* Unpacks a 32-bit colour in one of func_001DC8D0's channel orders into a float colour. */
+extern "C" void func_001DCC60(igVec4f* color, int format, unsigned int packed) {
+    switch (format) {
+    case 2:
+        color->z = colorFloat((packed & 0xFF000000) >> 24);
+        color->y = colorFloat((packed & 0xFF0000) >> 16);
+        color->x = colorFloat((packed & 0xFF00) >> 8);
+        color->w = colorFloat(packed & 0xFF);
+        break;
+    case 0:
+        color->x = colorFloat((packed & 0xFF000000) >> 24);
+        color->y = colorFloat((packed & 0xFF0000) >> 16);
+        color->z = colorFloat((packed & 0xFF00) >> 8);
+        color->w = colorFloat(packed & 0xFF);
+        break;
+    case 3:
+        color->w = 0.0f;
+        color->x = colorFloat((packed & 0xFF0000) >> 16);
+        color->y = colorFloat((packed & 0xFF00) >> 8);
+        color->z = colorFloat(packed & 0xFF);
+        break;
+    case 4:
+        color->w = 0.0f;
+        color->z = colorFloat((packed & 0xFF0000) >> 16);
+        color->y = colorFloat((packed & 0xFF00) >> 8);
+        color->x = colorFloat(packed & 0xFF);
+        break;
+    case 1:
+        color->w = colorFloat((packed & 0xFF000000) >> 24);
+        color->z = colorFloat((packed & 0xFF0000) >> 16);
+        color->y = colorFloat((packed & 0xFF00) >> 8);
+        color->x = colorFloat(packed & 0xFF);
+        break;
+    case 5:
+        break;
+    case 6:
+        color->w = colorFloat((packed & 0xFF000000) >> 24);
+        color->x = colorFloat((packed & 0xFF0000) >> 16);
+        color->y = colorFloat((packed & 0xFF00) >> 8);
+        color->z = colorFloat(packed & 0xFF);
+        break;
+    }
+}
 
 /* igVec4f's xyz times the upper 3x3, w copied. */
 extern "C" void func_001DD370(igVec4f* out, const igVec4f* v, const igMatrix44f* matrix) {

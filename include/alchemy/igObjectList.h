@@ -43,12 +43,15 @@ public:
     }
     /* hand: alch358 (ruling alch355). Counts object and inserts it at its place in a list kept
        sorted by address (func_00147CC0 and func_0014A4A0 build an IGB file's unique-entry
-       list): the search and the insert take the parameter's stack slot. */
-    void insertSorted(igObject* object) {
+       list): the search and the insert take the parameter's stack slot. alch379: returns the
+       index (func_0010F4F0 inserts the attribute pool's new list at the same index). */
+    int insertSorted(igObject* object) {
         if (object) {
             igObjectRef::addRef(object);
         }
-        func_0013A800(this, func_00116490(this, object), 1, &object);
+        int index = func_00116490(this, object);
+        func_0013A800(this, index, 1, &object);
+        return index;
     }
     /* hand: alch291 (ruling rename21). Stores object at index, counting the new element and
        releasing the old one (igVisualContext::vfunc41C and vfunc424). */
