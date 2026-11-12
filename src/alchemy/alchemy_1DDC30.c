@@ -15588,7 +15588,65 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayH
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFv);
 
+#ifdef NON_MATCHING
+/* Appends the strips in list of attr's non-indexed triangle strips to newAttr's triangles: each
+   strip of n vertices gives n - 2 triangles, every other one with its winding reversed. */
+void igVertexArrayHelper::vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr, igUnsignedIntList* list) {
+    if (attr == NULL || newAttr == NULL || list == NULL) {
+        return;
+    }
+    if (attr->_primType == IG_GFX_DRAW_TRIANGLE_STRIP && newAttr->_primType == IG_GFX_DRAW_TRIANGLES) {
+        unsigned int triangles = 0;
+        unsigned int format = 0;
+        unsigned int count = list->_count;
+        unsigned int i;
+        for (i = 0; i < count; i++) {
+            triangles += attr->getPrimLength(((unsigned int*)list->_data)[i]) - 2;
+        }
+        unsigned int old = newAttr->_numPrims;
+        triangles += old;
+        format = *attr->_vertexArray->vfunc5C();
+        igRef<igVertexArray> vertices(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        vertices->vfunc58(&format, triangles * 3, 0, 0);
+        igVertexArray* previous = newAttr->_vertexArray;
+        unsigned int dst = old * 3;
+        for (i = 0; i < dst; i++) {
+            vfunc64(previous, vertices, i, i, &format);
+        }
+        unsigned int base = attr->_offset;
+        unsigned int strip = 0;
+        igVertexArray* source = attr->_vertexArray;
+        for (unsigned int s = 0; s < count; s++) {
+            unsigned int index = ((unsigned int*)list->_data)[s];
+            for (; strip < index; strip++) {
+                base += attr->getPrimLength(strip);
+            }
+            strip = index;
+            unsigned int n = attr->getPrimLength(index) - 2;
+            for (unsigned int t = 0; t < n; t++) {
+                if ((t & 1) == 0) {
+                    unsigned int first = base + t;
+                    for (int k = 0; k < 3; k++) {
+                        vfunc64(source, vertices, first + k, dst, &format);
+                        dst++;
+                    }
+                } else {
+                    unsigned int first = base + t;
+                    for (int k = 2; k >= 0; k--) {
+                        vfunc64(source, vertices, first + k, dst, &format);
+                        dst++;
+                    }
+                }
+            }
+        }
+        newAttr->_vertexArray = vertices;
+        newAttr->vfunc94(IG_GFX_DRAW_TRIANGLES, triangles, 0);
+        vertices->vfuncB4();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttri);
 
