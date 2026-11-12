@@ -7,6 +7,7 @@
 
 class igAttrListList;
 class igBlendStateAttr;
+class igCapabilityManager; /* hand: rename41 */
 class igTextureAttr;
 class igTextureBindAttr;
 class igTextureCoordSourceAttr;
@@ -41,11 +42,11 @@ public:
     virtual void vfuncAC(igTraversal* traversal); /* 0xAC */ /* hand: sig12, vfuncA8 passes its traversal; the Psx2 override reads a matrix at its 0xA4 */
     virtual void vfuncB0(int mode); /* 0xB0 */ /* hand: alch14 */
     virtual int vfuncB4(); /* 0xB4 */ /* hand: alch14 */
-    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
+    virtual void vfuncB8(igCapabilityManager* manager); /* 0xB8 configures the shader: 0xC8, 0xBC and 0xC4 with manager (the Psx2 override queries capability 0x16 through its slot 0x54) */ /* hand: rename41 */
+    virtual void vfuncBC(igCapabilityManager* manager); /* 0xBC creates the shared attributes; 0xB8 passes its manager */ /* hand: rename41 */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual void vfuncC4(); /* 0xC4 placeholder, signature unknown */
-    virtual void vfuncC8(); /* 0xC8 placeholder, signature unknown */
+    virtual void vfuncC4(igCapabilityManager* manager); /* 0xC4 builds the shader's attributes; 0xB8 passes its manager */ /* hand: rename41 */
+    virtual void vfuncC8(igCapabilityManager* manager); /* 0xC8 releases the configured attributes; 0xB8 passes its manager */ /* hand: rename41 */
     igRef<igTextureCubeAttr> _envMapTexture; /* 0x20 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
     igRef<igTextureBindAttr> _diffuseTextureBind; /* 0x24 igObjectRefMetaField (hand: alch9, counted reference: the destructor 0x1FBCC0 releases them, the setters count) */
     int _diffuseTextureCoordIndex; /* 0x28 igIntMetaField */

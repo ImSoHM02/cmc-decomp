@@ -47,7 +47,7 @@ public:
     virtual void vfuncD4(int index, long time) = 0; /* 0xD4 */ /* hand: alch14 */
     virtual long vfuncD8(int index) = 0; /* 0xD8 */ /* hand: alch9 */
     virtual void vfuncDC(int channel, int mode) = 0; /* 0xDC pure (0 in the vtable): a driven channel's interpolation mode (igTransformSequence1_5) */ /* hand: toolsfix4, rename38 */
-    virtual void vfuncE0() = 0; /* 0xE0 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncE0(unsigned char drivenChannels) = 0; /* 0xE0 pure (0 in the vtable): sets the driven-channel mask (igTransformSequence1_5) */ /* hand: toolsfix4, rename41 */
     virtual int vfuncE4(int channel) = 0; /* 0xE4 */ /* hand: alch14 */
     virtual unsigned char vfuncE8() = 0; /* 0xE8 */ /* hand: alch9 */
     virtual void vfuncEC() = 0; /* 0xEC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */

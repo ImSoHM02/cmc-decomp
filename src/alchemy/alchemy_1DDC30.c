@@ -12224,7 +12224,7 @@ extern igBlendStateAttr* D_00473D50; /* blending disabled: an opaque shader's bl
 extern igRef<igAlphaStateAttr> D_00473D68; /* alpha test disabled */
 
 /* hand: alch397. Creates the shared attributes on first use. */
-void igEnvironmentMapShader2::vfuncBC() {
+void igEnvironmentMapShader2::vfuncBC(igCapabilityManager* manager) {
     if (!D_00473D40) {
         D_00473D40 = igTextureStateAttr::instantiateFromPool(func_00160E30(this));
         D_00473D40->setEnabled(true);
@@ -12268,7 +12268,7 @@ extern "C" char D_0043A860[]; /* the registry key of the discard-unused-images o
    function (mode 2) on unit 0; with a diffuse texture bind, the diffuse coordinate source (mode 0)
    and function (mode 1) and the shared blend state chosen by _isTransparent; with a gloss map,
    its bind, a coordinate source (the diffuse one when they share an index) and a function. */
-void igEnvironmentMapShader2::vfuncC4() {
+void igEnvironmentMapShader2::vfuncC4(igCapabilityManager* manager) {
     igRegistry* registry = D_00470908->_registry;
     bool value = true;
     func_0023DA30(registry, 7, D_0043A860, &value, value, 1);
@@ -12316,7 +12316,7 @@ void igEnvironmentMapShader2::vfuncC4() {
 }
 
 /* Empties the push and pop attribute lists and releases the configured attributes. */
-void igEnvironmentMapShader2::vfuncC8() {
+void igEnvironmentMapShader2::vfuncC8(igCapabilityManager* manager) {
     {
         igObjectList* list = _attrPushLists;
         int n = list->_count;
@@ -12401,7 +12401,7 @@ void igEnvironmentMapShader2::setIsTransparent(bool isTransparent) {
     _configured = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__23igEnvironmentMapShader2Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__23igEnvironmentMapShader2FP19igCapabilityManager);
 
 void igEnvironmentMapShader2::vfuncB0(int mode) {
 }
@@ -16433,7 +16433,7 @@ int igTransformSequence1_5::vfuncE4(int channel) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncE0__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncE0__22igTransformSequence1_5FUc);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncEC__22igTransformSequence1_5Fv);
 
@@ -17736,8 +17736,8 @@ extern igRef<igBlendFunctionAttr> D_00474130;
 
 /* hand: alch397. Creates the base shader's shared attributes, then the PS2 passes' own shared
    attributes on first use. */
-void igPsx2EnvironmentMapShader::vfuncBC() {
-    igEnvironmentMapShader2::vfuncBC();
+void igPsx2EnvironmentMapShader::vfuncBC(igCapabilityManager* manager) {
+    igEnvironmentMapShader2::vfuncBC(manager);
     if (!D_00474040) {
         D_00474040.instantiate(func_00160E30(this));
         D_00474040->setEnabled(false);
@@ -17811,8 +17811,8 @@ void igPsx2EnvironmentMapShader::vfuncC0() {
 extern "C" void func_00114410(igTextureCubeAttr* attr, int mode);
 /* The PS2 set-up: a sphere-mapped environment texture, a gloss image in format 1, then fresh
    tex-gen matrix, blend-function and multi-pass attrs. */
-void igPsx2EnvironmentMapShader::vfuncC4() {
-    igEnvironmentMapShader2::vfuncC4();
+void igPsx2EnvironmentMapShader::vfuncC4(igCapabilityManager* manager) {
+    igEnvironmentMapShader2::vfuncC4(manager);
     _envMapTexture->_applyType = igTextureCubeAttr::SPHERE_MAP;
     bool hasImage = _envMapTexture->getImage(0) != NULL;
     if (!hasImage) {
@@ -17833,8 +17833,8 @@ void igPsx2EnvironmentMapShader::vfuncC4() {
 }
 
 /* Releases the shader's PS2 attributes after the base class's step. */
-void igPsx2EnvironmentMapShader::vfuncC8() {
-    igEnvironmentMapShader2::vfuncC8();
+void igPsx2EnvironmentMapShader::vfuncC8(igCapabilityManager* manager) {
+    igEnvironmentMapShader2::vfuncC8(manager);
     _envMapBlendFunc = NULL;
     _envMapTexGenMatrix = NULL;
     _multiPassEnable = NULL;
@@ -17842,7 +17842,7 @@ void igPsx2EnvironmentMapShader::vfuncC8() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2EnvironmentMapShaderFP11igTraversal);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2EnvironmentMapShaderFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2EnvironmentMapShaderFP19igCapabilityManager);
 
 /* Builds the PS2 environment-map shader's multi-pass set-up: one push and one pop attribute list
    holding a two-pass multi-pass attribute, the shared and the shader's own environment-map
