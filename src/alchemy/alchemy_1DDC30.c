@@ -15461,10 +15461,72 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2Environm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2EnvironmentMapShaderFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00235FC0);
-
 extern igRef<igAttr> D_00473D40; /* hand: alch370, a shared attribute (type not yet known) */
 extern igRef<igAttr> D_00473D48; /* hand: alch370, a shared attribute (type not yet known) */
+/* Builds the PS2 environment-map shader's multi-pass set-up: one push and one pop attribute list
+   holding a two-pass multi-pass attribute, the shared and the shader's own environment-map
+   attributes, the reflection blend (mode 11 with a constant of 128 * amount when the amount is
+   not 1, clamped to 0..1) and, with a diffuse texture bind, a fresh bind of the same texture on
+   unit 1 with the diffuse function and coordinate source moved to unit 1. */
+extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader) {
+    igRef<igAttrList> push(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igAttrList> pop(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    func_00161B00(shader->_attrPushLists, push);
+    func_00161B00(shader->_attrPopLists, pop);
+    shader->_multiPassEnable->setNumPasses(2);
+    func_00161B00(push, shader->_multiPassEnable);
+    func_00161B00(pop, shader->_multiPassEnable);
+    func_00161B00(push, D_00474118);
+    func_00161B00(pop, D_00474118);
+    func_00161B00(push, shader->_envMapTexGenMatrix);
+    func_00161B00(pop, shader->_envMapTexGenMatrix);
+    func_00161B00(push, D_00473D48);
+    func_00161B00(pop, D_00473D48);
+    func_00161B00(push, shader->_envMapCoordSource);
+    func_00161B00(pop, shader->_envMapCoordSource);
+    func_00161B00(push, D_00474058);
+    func_00161B00(pop, D_00474058);
+    func_00161B00(push, shader->_envMapTextureBind);
+    func_00161B00(pop, shader->_envMapTextureBind);
+    shader->_envMapTextureFunc->_mode = 0;
+    func_00161B00(push, shader->_envMapTextureFunc);
+    func_00161B00(pop, shader->_envMapTextureFunc);
+    if (shader->_reflectionAmount != 1.0f) {
+        if (shader->_reflectionAmount > 1.0f || shader->_reflectionAmount < 0.0f) {
+            shader->_reflectionAmount = 1.0f;
+        }
+        shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)11);
+        shader->_envMapBlendFunc->_blendConstant = 128.0f * shader->_reflectionAmount;
+    } else {
+        shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)1);
+    }
+    shader->_envMapBlendFunc->setDst((IG_GFX_BLENDING_FUNCTION)0);
+    func_00161B00(push, shader->_envMapBlendFunc);
+    func_00161B00(pop, shader->_envMapBlendFunc);
+    func_00161B00(push, D_004740D0);
+    func_00161B00(pop, D_004740D0);
+    func_00161B00(push, D_00473D40);
+    func_00161B00(pop, D_00473D40);
+    if (shader->_diffuseTextureBind) {
+        func_00161B00(push, D_00474070);
+        func_00161B00(pop, D_00474070);
+        igRef<igTextureBindAttr> bind(igTextureBindAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+        bind->vfunc5C(1);
+        bind->vfunc7C(shader->_diffuseTextureBind->_texture);
+        func_00161B00(push, bind);
+        func_00161B00(pop, bind);
+        shader->_diffuseTextureFunc->vfunc5C(1);
+        shader->_diffuseCoordSource->vfunc5C(1);
+        func_00161B00(push, shader->_diffuseTextureFunc);
+        func_00161B00(pop, shader->_diffuseTextureFunc);
+        func_00161B00(push, shader->_diffuseCoordSource);
+        func_00161B00(pop, shader->_diffuseCoordSource);
+    } else {
+        func_00161B00(push, D_004740A0);
+        func_00161B00(pop, D_004740A0);
+    }
+}
+
 /* hand: alch370. Builds the PS2 environment-map shader's two passes: a push and a pop attribute
    list for each, appended to _attrPushLists/_attrPopLists, filled with the shared and the shader's
    own attributes (the diffuse ones only with a diffuse texture bind); a reflection amount other
