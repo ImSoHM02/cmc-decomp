@@ -11042,7 +11042,33 @@ void igTransformRecorder::setM(const igMatrix44f& m) {
     _m = m;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B4D0);
+/* igCommonTraversal's igTimeTransform callback: takes a pooled igTimeAttr, maps the traversal's
+   time through the node (slot 0x9C), sets it as the traversal's time and the attr's, traverses
+   the children with the attr pushed, then restores the time; returns 2 when the children did. */
+extern "C" int func_0020B4D0(igTraversal* t, igObject* o) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igTimeTransform* node = (igTimeTransform*)o;
+    int result;
+    long time;
+    igTimeAttr* attr;
+    igAttrStackManager* stack = traversal->_attrStack;
+    igTimeAttrPool* pool = traversal->_timePool;
+    if (pool->_freeIndex >= pool->_count) {
+        func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igTimeAttr::instantiateFromPool);
+    }
+    attr = ((igTimeAttr**)pool->_data)[pool->_freeIndex++];
+    time = node->vfunc9C(traversal->vfunc60());
+    traversal->vfunc78(time);
+    attr->_time = time;
+    func_00201A90(stack, attr);
+    result = func_0022ED40(traversal, node);
+    func_00201B60(stack, attr);
+    traversal->vfunc7C();
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B5F0);
 
