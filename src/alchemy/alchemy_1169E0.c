@@ -21729,7 +21729,7 @@ igResult igSymbolTable::vfunc64(unsigned int address, char* name, int nameSize, 
     return result;
 }
 
-int igSymbolTable::vfunc68(const char* name, unsigned int address, unsigned int size, const char* file) {
+int igSymbolTable::vfunc68(const char* name, unsigned int address, int size, const char* file) {
     int index = vfunc60(address);
     if (index != -1) {
         return index;
@@ -21737,7 +21737,7 @@ int igSymbolTable::vfunc68(const char* name, unsigned int address, unsigned int 
     return vfunc6C(name, address, size, file);
 }
 
-int igSymbolTable::vfunc6C(const char* name, unsigned int address, unsigned int size, const char* file) {
+int igSymbolTable::vfunc6C(const char* name, unsigned int address, int size, const char* file) {
     int nameIndex = -1;
     int fileIndex = -1;
     int index = _symbols->_count / 4;
