@@ -15031,7 +15031,7 @@ extern "C" unsigned long D_00473FE0; /* the last divisor */
 extern "C" int D_00473FE8; /* the last quotient */
 extern "C" unsigned long D_00473FF0; /* the last remainder */
 /* Quotient and remainder of an unsigned 64-bit division, cached for a repeat of the last one. */
-extern "C" int func_0022BAE0(unsigned long dividend, unsigned long divisor, unsigned long* remainder) {
+extern "C" unsigned int func_0022BAE0(unsigned long dividend, unsigned long divisor, unsigned long* remainder) {
     if (D_00473FD8 == dividend && divisor == D_00473FE0) {
         *remainder = D_00473FF0;
         return D_00473FE8;
@@ -15588,17 +15588,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayH
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttri);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc5C__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc5C__19igVertexArrayHelperFP14igGeometryAttrP17igUnsignedIntList);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igVertexArrayHelperFii);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igVertexArrayHelperFP10igGeometryi);
 
 #ifdef NON_MATCHING
 extern "C" int func_00231080(const int* a, const int* b)
@@ -15872,8 +15872,8 @@ void igVertexArrayHelper::vfunc84(igVertexArray* source, igRef<igVertexArray>* v
     func_00231980();
 }
 
-void igVertexArrayHelper::vfunc58(int arg) {
-    vfunc54(arg, 0x7FFFFFFF);
+void igVertexArrayHelper::vfunc58(igGeometry* geometry) {
+    vfunc54(geometry, 0x7FFFFFFF);
 }
 
 #ifdef NON_MATCHING

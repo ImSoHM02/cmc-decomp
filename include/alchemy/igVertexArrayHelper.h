@@ -9,6 +9,7 @@ class igVertexArray;
 class igGeometryAttr; /* hand: alch126 */
 class igIndexArray; /* hand: alch126 */
 class igGeometry; /* hand: sig12 */
+class igUnsignedIntList; /* hand: rename39 */
 
 /* igVertexArrayHelper: meta 0x004727B8, size 0x8, registered by func_001DDD10.
    vtable 0x00468DB0 (43 slots; from factory + getMeta slot).
@@ -24,12 +25,12 @@ class igGeometry; /* hand: sig12 */
 class igVertexArrayHelper : public igObject {
 public:
     IG_DECLARE_META(igVertexArrayHelper)
-    virtual void vfunc54(int arg, int limit); /* 0x54 */ /* hand: alch14 */
-    virtual void vfunc58(int arg); /* 0x58 */ /* hand: alch14 */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc54(igGeometry* geometry, int limit); /* 0x54 splits geometry's non-indexed triangle-strip attributes into triangle attributes through slots 0x68 and 0x5C (alch391) */ /* hand: alch14, rename39 */
+    virtual void vfunc58(igGeometry* geometry); /* 0x58 slot 0x54 with no limit */ /* hand: alch14, rename39 */
+    virtual void vfunc5C(igGeometryAttr* attr, igUnsignedIntList* list); /* 0x5C rebuilds attr's vertex array without the strips in list (alch391) */ /* hand: rename39 */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format); /* 0x64 hand: alch79, forwards to func_001A7020 */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual void vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr, igUnsignedIntList* list); /* 0x68 copies attr's strips in list into newAttr as triangles (alch391) */ /* hand: rename39 */
     virtual void vfunc6C(igGeometryAttr* dst, igGeometryAttr* src, int arg); /* 0x6C */ /* hand: sig10, from the vfuncA8 call; the body reads a1-a3 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(igGeometryAttr* attr); /* 0x74 */ /* hand: sig12, provisional (body only): reads attr->_vertexArray and _indexArray */
