@@ -1,4 +1,8 @@
 #include "common.h"
+/* First, so that igTObjectList<igVertexData> is instantiated before the custom state lists:
+   MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation
+   (link1), and the original has igTObjectList<igVertexData>::vfunc58 last (0x1C9810). */
+#include "alchemy/igVertexDataList.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igBlendEquationExt.h"
@@ -17424,12 +17428,7 @@ igMetaObject* igVisualContextList::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C97D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C97E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C97F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C9800);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C9810);
