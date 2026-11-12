@@ -146,7 +146,7 @@ u8 func_0039B4A0(s32 id, s32 level, u8 arg2, s32 arg3);
 s32 func_0038C590(void); void func_0038D180(UnkActor *actor, s32 id, s32 mode);
 void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
  s32 func_00390F30(void); void func_003916E0(UnkActor *actor, s32 arg1);
-s32 func_003919D0(void); s32 func_00393150(void); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
+s32 func_003919D0(void); s32 func_00393150(UnkActor *actor); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
 s32 func_00393A40(void); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
 s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 func_00396770(void);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
