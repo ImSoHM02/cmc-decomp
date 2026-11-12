@@ -13342,7 +13342,6 @@ extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igM
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215E20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215EA0);
 
