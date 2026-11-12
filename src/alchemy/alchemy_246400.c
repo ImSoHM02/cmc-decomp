@@ -390,15 +390,14 @@ static inline void countPrims(unsigned int count)
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00247040(unsigned int count)
 {
     void* colors;
     int noColors;
     int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
-    int start;
     unsigned int n;
     unsigned int max;
+    unsigned int start;
 
     setPrim(0);
     colors = D_0047A9A0;
@@ -444,19 +443,15 @@ extern "C" void func_00247040(unsigned int count)
         count -= n;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247040);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_002473E0(unsigned int count)
 {
     void* colors;
     int noColors;
     int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
-    int start;
-    unsigned int n;
     unsigned int max;
+    unsigned int n;
+    unsigned int start;
 
     setPrim(1);
     colors = D_0047A9A0;
@@ -502,19 +497,15 @@ extern "C" void func_002473E0(unsigned int count)
         count -= n;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002473E0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_00247790(unsigned int count)
 {
     void* colors;
     int noColors;
     int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
-    int start;
-    int n;
     unsigned int max;
+    int n;
+    int start;
 
     setPrim(2);
     colors = D_0047A9A0;
@@ -560,9 +551,6 @@ extern "C" void func_00247790(unsigned int count)
         count -= n - 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247790);
-#endif
 
 extern s64 D_0047A8F8;
 
