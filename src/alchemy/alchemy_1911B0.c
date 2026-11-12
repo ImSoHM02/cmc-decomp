@@ -6730,7 +6730,145 @@ void igPointSpriteExt::vfunc74() {
     _vertexArray = NULL;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001DD4B0(igVec4f* out, const igVec3f* v, const igMatrix44f* matrix);
+/* Draws count point sprites from vertex offset: each point's position (in screen space when
+   _spriteSizeSpace is 1, else through the modelview) is expanded to the six corners of two
+   triangles, by half the sprite size or by the point's texture-coordinate size. */
+#pragma explicit_zero_data off
+void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
+    igVertexArrayLock lock;
+    func_001A6FF0(&lock);
+    lock._component = 0;
+    lock._access = 0;
+    _vertexArray->vfunc64(&lock, 1);
+    _vertexArray->vfunc68(&lock, 2);
+    if ((unsigned char)((*_vertexArray->vfunc5C() & 0x300000) >> 20) == 0) {
+        float half = 0.5f * _spriteSize;
+        float corners[6][2] = {
+            {-half, half}, {-half, -half}, {half, half}, {half, -half}, {half, half}, {-half, -half}};
+        for (int i = 0; i < (int)count; i++) {
+            igVec3f pos;
+            int index;
+            if (_spriteSizeSpace == 1) {
+                index = offset + i;
+                vfunc8C(index, &pos);
+                igVec4f clip;
+                func_001DD4B0(&clip, &pos, &_modelviewMatrix);
+                float w = 1.0f / clip.w;
+                pos.x = w * clip.x;
+                pos.y = w * clip.y;
+                pos.z = -clip.w;
+            } else {
+                index = offset + i;
+                vfunc8C(index, &pos);
+                func_001DC690(&pos, &pos, &_modelviewMatrix);
+            }
+            for (int j = 0; j < 6; j++) {
+                igVec3f v;
+                v.x = pos.x + corners[j][0];
+                v.y = pos.y + corners[j][1];
+                v.z = pos.z;
+                _vertexArray->vfunc6C(index * 6 + j, &v);
+            }
+        }
+    } else if ((unsigned char)((*_vertexArray->vfunc5C() & 0x300000) >> 20) == 1) {
+        for (int i = 0; i < (int)count; i++) {
+            int index = offset + i;
+            float size = ((float*)_vertexArray->_vdata[15])[index];
+            igVec3f pos;
+            if (_spriteSizeSpace == 1) {
+                vfunc8C(index, &pos);
+                igVec4f clip;
+                func_001DD4B0(&clip, &pos, &_modelviewMatrix);
+                float w = 1.0f / clip.w;
+                pos.x = w * clip.x;
+                pos.y = w * clip.y;
+                pos.z = -clip.w;
+            } else {
+                vfunc8C(index, &pos);
+                func_001DC690(&pos, &pos, &_modelviewMatrix);
+            }
+            int first = index * 6;
+            igVec3f v;
+            v[0] = pos[0] - size;
+            v[1] = size + pos[1];
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first, &v);
+            v[0] = pos[0] - size;
+            v[1] = pos[1] - size;
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 1, &v);
+            v[0] = size + pos[0];
+            v[1] = size + pos[1];
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 2, &v);
+            v[0] = size + pos[0];
+            v[1] = pos[1] - size;
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 3, &v);
+            v[0] = size + pos[0];
+            v[1] = size + pos[1];
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 4, &v);
+            v[0] = pos[0] - size;
+            v[1] = pos[1] - size;
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 5, &v);
+        }
+    } else if ((unsigned char)((*_vertexArray->vfunc5C() & 0x300000) >> 20) == 2) {
+        for (int i = 0; i < (int)count; i++) {
+            int index = offset + i;
+            igVec2f* size = &((igVec2f*)_vertexArray->_vdata[15])[index];
+            float width = size->x;
+            float height = size->y;
+            igVec3f pos;
+            if (_spriteSizeSpace == 1) {
+                vfunc8C(index, &pos);
+                igVec4f clip;
+                func_001DD4B0(&clip, &pos, &_modelviewMatrix);
+                float w = 1.0f / clip.w;
+                pos.x = w * clip.x;
+                pos.y = w * clip.y;
+                pos.z = -clip.w;
+            } else {
+                vfunc8C(index, &pos);
+                func_001DC690(&pos, &pos, &_modelviewMatrix);
+            }
+            int first = index * 6;
+            igVec3f v;
+            v[0] = pos[0] - width;
+            v[1] = height + pos[1];
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first, &v);
+            v[0] = pos[0] - width;
+            v[1] = pos[1] - height;
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 1, &v);
+            v[0] = width + pos[0];
+            v[1] = height + pos[1];
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 2, &v);
+            v[0] = width + pos[0];
+            v[1] = pos[1] - height;
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 3, &v);
+            v[0] = width + pos[0];
+            v[1] = height + pos[1];
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 4, &v);
+            v[0] = pos[0] - width;
+            v[1] = pos[1] - height;
+            v[2] = pos[2];
+            _vertexArray->vfunc6C(first + 5, &v);
+        }
+    }
+    _context->vfunc110(3, count * 2, offset * 6);
+}
+#pragma explicit_zero_data reset
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUiUi);
+#endif
 
 extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, float* bottom, float* top,
                               float* nearPlane, float* farPlane);
@@ -14418,7 +14556,19 @@ bool igPsx2VisualContext::vfunc1F0(int texture, int unitID) {
     return result;
 }
 
+/* Binds frame buffer texture index to texture unit `unit` through func_0025F770 (an 8-byte
+   local of which only the first word is set) and forgets the current texture. */
+#ifdef NON_MATCHING
+#pragma explicit_zero_data off
+extern "C" bool func_001C3BE0(igPsx2VisualContext* context, int index, int unit) {
+    Ps2VramBlock* blocks[2] = {context->_frameBufferTexture[index]};
+    context->_currentTex = -1;
+    return func_0025F770(blocks, unit, 1) != 0;
+}
+#pragma explicit_zero_data reset
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3BE0);
+#endif
 
 extern int D_003F3980[];
 extern int D_003F3990[];
