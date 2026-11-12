@@ -1,27 +1,29 @@
-# alch1169lo chain hand-off (alchemy_1169E0, both halves; after alch388)
-Scripts: `build/alch388/` (apply.py, addrow.py with R set; chkdiff.py reads build/try/*.chk;
-mkc.py, mkp54b.py, mkp54d.py make the variants). One try of the unit takes about 60 s.
-Blocks: b80c.txt (func_00155180, exact), p54a-p54d.txt (igPsx2File vfunc54 drafts; d is best, 23 diff).
+# alch1169lo chain hand-off (alchemy_1169E0, both halves; after alch390)
+Scripts: `build/alch390/` (apply.py, guard.py with R set; mke.py made the exact variant from
+e6c_c.txt; docs390.py wrote the docs). One try of the unit takes about 40-60 s.
+Blocks: e6c_e.txt (igElfFile vfunc6C, exact, applied).
 
-Done in alch388 (matching-log "## alch388")
-- func_00155180 (igNamedPoolTable slot 0x8C, 1856 bytes): exact, bare, build OK.
-- igMemoryPoolInfo gained hand inline setters (setAliasedTo, setClass, ... setReleaseMessages).
+Done in alch390 (matching-log "## alch390")
+- igElfFile vfunc6C (0x180430, 1160 bytes, the symbol demangler): exact, bare, build OK.
+  Asks a ruling: `parts = *(p += 3) - '0';` (a separate `p += 3;` gives 243 diff).
 
 What worked
-- Inline field setters where the target keeps the object pointer in an s-register and stores at
-  the field offset (`record->_object84->setClass(info->_class._string)`); a direct
-  `obj->_class = s` keeps `&obj->_class` instead.
-- `else if (index >= count)` for `slt` into a register; `count <= index` fuses `slt at`.
-- Null default with the copy arm first (`s ? s : D_0042F108`) where the target lays it out first.
-- `bool ok = true;` before a call puts the `daddiu 1` in the call's delay slot.
+- The found arm first: `if (p) { length = p - name; } else { ...; return }`.
+- Swapping which variable plays which role (p reused as the end scanner, a new `first` for the
+  start scanner) fixed an s1/s2 swap that declaration order did not.
+- `D_003F0430[i].name` on a unit-local `{code, name}` struct array relocates as the target's
+  `D_003F0434`; no second symbol needed.
 
 Open targets, in order
-1. igPsx2File vfunc54: row written (23 diff). Needs rulings first: a `void*` inline clear helper
-   with `if (p)` (keeps the target's null test) and fioOpen declared `(const char*, int, ...)`.
-   The fioOpen prototype at the later igPsx2File site must change too (overloading error).
-2. igArenaMemoryPool vfuncF0, igMallocMemoryPool vfuncD4/vfuncE4, func_00173680 (dlmalloc trim).
-3. func_00173C80 after its twin func_00170FC0 (160 diff; drafts in worker_tools/alch377/fc0*.txt).
-4. Then `cands_range.py alchemy/alchemy_1169E0 116A00 18D5C0 100 500`, smallest first.
+1. igArenaMemoryPool vfuncF0, igMallocMemoryPool vfuncD4/vfuncE4, func_00173680: not started.
+   All write the igMallocBlockHeader bitfields (byte-wise and/or on 0x0, 0x3, 0x8, 0xB); no
+   matched function writes that header yet, so expect the bitfield store order to be the work.
+2. func_00170FC0 (160 diff, drafts fc0.txt/fc0b.txt from alch377): left after two tries. Seen
+   in alch390's re-run: low/high in s6 (ours s4) and used/count s5/s4 (ours s6/s5); the target
+   recomputes `sltu v1,end,low` after the first report arm (branch-target copy). Then
+   func_00173C80 as its twin.
+3. cands_range 116A00-18D5C0 100-500: func_0013CEF0 (200), func_0015E830 (214 diff, alch355
+   blocks), igMediaFile vfunc54 (284, two jump tables), func_00136910 (408), func_00135FF0.
+4. igIGBFile vfunc68 waits for the slot rename in proposed-names (alch390 line).
 5. Rows: func_0016F880 (187), igObjectDirEntry vfunc60 (77), func_00160060 (35), func_0016ED50.
-Read: hard-functions row for igPsx2File vfunc54; rows for func_0016F880, igObjectDirEntry vfunc60.
 Avoid: `_isLarge == 1 && _isFree` in func_0016F880; more prologue spellings for func_0016ED50.
