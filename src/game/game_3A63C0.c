@@ -325,7 +325,59 @@ s32 func_003A8F70(void) {
     return 1;
 }
 
+extern "C" u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
+extern "C" void func_003187D0(u16 flag);
+extern "C" void func_00318810(u16 flag);
+extern "C" void func_003188D0(u16 flag, s32 bits, s32 value);
+extern "C" s32 func_003A9030(void);
+#ifdef NON_MATCHING
+/* Script opcode: sets the flags of the player's card (actor 0xFE) from byte 2 * id of message
+ * 2 of group 11: 0x49E from bit 7, 0x4A2 unless the low 3 bits are 1, 3 or 4, and the low bits
+ * into 0x49F; then the target and flags 0x4A3 and 0x4CA from the card record's kind. */
+s32 func_003A9030(void) {
+    UnkActor *actor = &D_004FEA30[func_0032E310(0xFE, 0)];
+    u16 id = actor->info->id;
+    u16 kind = D_0041AB90[Actor_cardRecordId(actor)].kind;
+    u8 entry = func_0030BEF0(D_004FDFD0->msgs, 0xB, 2, NULL)[id * 2];
+    u8 mode = entry & 7;
+
+    if (entry & 0x80) {
+        func_00318810(0x49E);
+    } else {
+        func_003187D0(0x49E);
+    }
+    switch (mode) {
+    case 4:
+    case 3:
+    case 1:
+        func_003187D0(0x4A2);
+        break;
+    default:
+        func_00318810(0x4A2);
+        break;
+    }
+    func_003188D0(0x49F, 3, mode);
+    if (kind == 0) {
+        D_004FE0E0.target = &D_004FEA30[func_0032E310(0xF8, 0)];
+        func_003187D0(0x4A3);
+    } else {
+        D_004FE0E0.target = &D_004FEA30[D_004933B0[0]];
+        func_00318810(0x4A3);
+    }
+    switch (kind) {
+    case 0:
+    case 3:
+        func_00318810(0x4CA);
+        break;
+    default:
+        func_003187D0(0x4CA);
+        break;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9030);
+#endif
 
 extern "C" s32 func_003A9250(void) {
     return 1;
