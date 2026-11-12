@@ -13986,14 +13986,12 @@ void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002277B0);
 
-#ifdef NON_MATCHING
 extern "C" void func_001D9B10(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
 void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) {
     int i;
     igMatrix44f* inv;
     int j;
     igSkeletonBoneInfo* bone;
-    igAnimationModifier* modifier;
     igMatrix44f* world;
     int count = vfunc58();
     inv = _invJointArray;
@@ -14018,7 +14016,7 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix4
             bone = _boneInfoList->get(i);
             igMatrix44f m(localPose[i]);
             for (j = 0; j < modifierCount; j++) {
-                modifier = modifiers->get(j);
+                igAnimationModifier* modifier = ((igAnimationModifier**)modifiers->_data)[j];
                 if (i == modifier->_boneIndex) {
                     modifier->_transform->vfunc94(traversal->vfunc60());
                     igMatrix44f* tm = &modifier->_transform->_m;
@@ -14051,9 +14049,6 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix4
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__10igSkeletonFP17igCommonTraversalP7igActorP11igMatrix44fP11igMatrix44fP11igMatrix44fP23igAnimationModifierList);
-#endif
 
 int igSkeleton::vfunc58() {
     return _boneInfoList->_count;
