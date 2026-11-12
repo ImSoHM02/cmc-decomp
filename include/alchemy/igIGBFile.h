@@ -29,7 +29,7 @@ public:
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */
     virtual void vfunc60(char* place); /* 0x60: sets the read place (alch125) */
     virtual char* vfunc64(); /* 0x64: the current read place */ /* hand: alch64 */
-    virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
+    virtual int vfunc68(const char* fileName); /* 0x68 write the named file: _count on success, 0 on a failure (alch390) */ /* hand: rename39 */
     virtual int vfunc6C(const char* fileName); /* 0x6C read the named file: _count on success, func_0014BC00's -1 on each failure */ /* hand: rename34 */
     virtual igResult vfunc70(); /* 0x70: post-processes the read file */ /* hand: alch93 */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
