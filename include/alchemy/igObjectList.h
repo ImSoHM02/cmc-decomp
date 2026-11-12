@@ -53,6 +53,19 @@ public:
         func_0013A800(this, index, 1, &object);
         return index;
     }
+    /* hand: alch412. The same insert at the place a compare function gives (func_0013AB90),
+       for igCommonTraversal's segment override names (func_00208140). */
+    int sortedFind(igObject* object, void* compare) {
+        return func_0013AAA0(this, &object, compare);
+    }
+    int insertSorted(igObject* object, void* compare) {
+        if (object) {
+            igObjectRef::addRef(object);
+        }
+        int index = func_0013AB90(this, &object, compare);
+        func_0013A800(this, index, 1, &object);
+        return index;
+    }
     /* hand: alch291 (ruling rename21). Stores object at index, counting the new element and
        releasing the old one (igVisualContext::vfunc41C and vfunc424). */
     void setObject(int index, igObject* object) {
@@ -92,11 +105,16 @@ public:
     int insertSorted(T* item) {
         return igObjectList::insertSorted(item);
     }
+    int insertSorted(T* item, int (*compare)(T**, T**)) {
+        return igObjectList::insertSorted(item, (void*)compare);
+    }
     /* hand: sig12, provisional (igHashedUserInfo 0x8C/0x90/0x94): sorted search and unique
        insert. The item is a by-value parameter: the original stores it to the stack just before
-       the search, not at entry, and the insert's copy is taken from that slot. */
+       the search, not at entry, and the insert's copy is taken from that slot. alch412: the
+       search forwards to igObjectList's, one inline level deeper (func_00208140's frame puts
+       its copy below the one-level insert's). */
     int sortedFind(T* item, int (*compare)(T**, T**)) {
-        return func_0013AAA0(this, &item, (void*)compare);
+        return igObjectList::sortedFind(item, (void*)compare);
     }
     void sortedInsert(T* item, int (*compare)(T**, T**)) {
         int index = func_0013AB90(this, &item, (void*)compare);
