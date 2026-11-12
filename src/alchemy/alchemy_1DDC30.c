@@ -11808,13 +11808,53 @@ igMetaObject* igEnvironmentMapShader2::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncBC__23igEnvironmentMapShader2Fv);
+/* hand: alch397. The attributes all environment-map shaders share, created by slot 0xBC and
+   released by slot 0xC0. The first three are plain pointers (stored without a count, released
+   by hand), the alpha state a counted igRef. */
+extern igTextureStateAttr* D_00473D40; /* texturing enabled, unit 0 (hand: alch370, alch397) */
+extern igBlendStateAttr* D_00473D48; /* blending enabled: a transparent shader's blend state */
+extern igBlendStateAttr* D_00473D50; /* blending disabled: an opaque shader's blend state */
+extern igRef<igAlphaStateAttr> D_00473D68; /* alpha test disabled */
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__23igEnvironmentMapShader2Fv);
+/* hand: alch397. Creates the shared attributes on first use. */
+void igEnvironmentMapShader2::vfuncBC() {
+    if (!D_00473D40) {
+        D_00473D40 = igTextureStateAttr::instantiateFromPool(func_00160E30(this));
+        D_00473D40->setEnabled(true);
+        D_00473D40->vfunc5C(0);
+    }
+    if (!D_00473D48) {
+        D_00473D48 = igBlendStateAttr::instantiateFromPool(func_00160E30(this));
+        D_00473D48->setEnabled(true);
+    }
+    if (!D_00473D50) {
+        D_00473D50 = igBlendStateAttr::instantiateFromPool(func_00160E30(this));
+        D_00473D50->setEnabled(false);
+    }
+    if (!D_00473D68) {
+        D_00473D68.instantiate(func_00160E30(this));
+        D_00473D68->setEnabled(false);
+    }
+}
+
+/* hand: alch397. Releases the shared attributes. */
+void igEnvironmentMapShader2::vfuncC0() {
+    if (D_00473D40) {
+        igObjectRef::release(D_00473D40);
+        D_00473D40 = NULL;
+    }
+    if (D_00473D48) {
+        igObjectRef::release(D_00473D48);
+        D_00473D48 = NULL;
+    }
+    if (D_00473D50) {
+        igObjectRef::release(D_00473D50);
+        D_00473D50 = NULL;
+    }
+    D_00473D68 = NULL;
+}
 
 extern "C" char D_0043A860[]; /* the registry key of the discard-unused-images option (hand: alch397) */
-extern igRef<igBlendStateAttr> D_00473D48; /* hand: alch370, alch397: the shared blend state of a transparent environment-map shader */
-extern igRef<igBlendStateAttr> D_00473D50; /* hand: alch397: the shared blend state of an opaque environment-map shader (also pushed in the gloss pass) */
 
 /* hand: alch397. Configures the shader: reads the discard-unused-images option (default true)
    and creates its own attributes: the environment-map bind, coordinate source (mode 2) and
@@ -16724,7 +16764,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2Environm
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2EnvironmentMapShaderFv);
 
-extern igRef<igAttr> D_00473D40; /* hand: alch370, a shared attribute (type not yet known) */
 /* Builds the PS2 environment-map shader's multi-pass set-up: one push and one pop attribute list
    holding a two-pass multi-pass attribute, the shared and the shader's own environment-map
    attributes, the reflection blend (mode 11 with a constant of 128 * amount when the amount is
@@ -16843,7 +16882,6 @@ extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader) {
     func_00161B00(pop2, shader->_envMapTextureFunc);
 }
 
-extern igRef<igAttr> D_00473D68; /* a shared attribute of the gloss pass (type not yet known) */
 /* Builds the PS2 environment-map shader's three passes when it has a gloss map: pass 1 the diffuse
    texture (with a diffuse bind), pass 2 the gloss map, pass 3 the environment map with the blend
    function's source set to 8. D_00474040 and D_00473D40 are popped after the last pass. */
