@@ -298,7 +298,7 @@ extern "C" igMetaField* D_0046FF28;
 extern "C" igMetaField* D_004701E0;
 extern "C" igMetaField* D_00470450;
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
-extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
+extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 extern "C" void func_00128E20();
 extern "C" void func_0016A420(igMetaField* field, const char* value);
@@ -12506,7 +12506,7 @@ bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
         ((void (*)(igExternalDirEntry*))userLoadFunction)(this);
     }
     if (_ref) {
-        igRef<igExternalDirEntry> entry = (igExternalDirEntry*)func_00160A90((igMetaField*)this, 1);
+        igRef<igExternalDirEntry> entry = (igExternalDirEntry*)func_00160A90(this, 1);
         igRef<igObject>::release(entry);
         func_0015EC00(entry, _entryName._string);
         entry->_refType = kObjectRef;
@@ -16851,12 +16851,12 @@ void igMemoryRefMetaField::vfunc88(igObject* object, void* source) {
     *(void**)((char*)object + _offset) = copy;
     if (_memType) {
         if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
-            igMetaField** objects = *(igMetaField***)((char*)source + _offset);
-            igMetaField** copies = *(igMetaField***)((char*)object + _offset);
+            igObject** objects = *(igObject***)((char*)source + _offset);
+            igObject** copies = *(igObject***)((char*)object + _offset);
             if (objects && copies) {
                 int count = func_0014F670(objects) / sizeof(igObject*);
                 for (int i = 0; i < count; i++) {
-                    igMetaField* item = NULL;
+                    igObject* item = NULL;
                     if (objects[i]) {
                         item = func_00160A90(objects[i], 1);
                     }
@@ -18320,9 +18320,9 @@ extern "C" void func_00160A30(igObject* object, igObject* source, int mode) {
     }
 }
 
-extern "C" igMetaField* func_00160A90(igMetaField* field, int mode) {
-    igMetaField* copy = (igMetaField*)func_0015D620(field->getMeta(), func_00160E30(field));
-    func_00160A30(copy, field, mode);
+extern "C" igObject* func_00160A90(igObject* object, int mode) {
+    igObject* copy = (igObject*)func_0015D620(object->getMeta(), func_00160E30(object));
+    func_00160A30(copy, object, mode);
     return copy;
 }
 

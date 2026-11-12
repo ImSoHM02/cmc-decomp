@@ -129,7 +129,7 @@ extern "C" igMetaField* func_001173B0(igMemoryPool* pool);
 extern igMetaField* D_0046FC30;
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
-extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
+extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 struct igPsx2BufEntry { int _00; int _04; int _08; int _0C; int _10; int _14; float _18; int _1C; int _20; int _24; Ps2VramBlock* _28; int _2C; }; /* 0x30 bytes, read from the accessors; _24 a texture id or -1 (alch124); _28/_2C go to func_0025EA10 for kind 2 (rename16) */
 struct igPsx2BufList { unsigned short _count; unsigned short _activeCapacity; unsigned short _activeCount; unsigned short* _active; igPsx2BufEntry* _data; /* header as igPsx2LightList (alch124) */ bool isUsed(int id) { if (id < _count && id >= 0) { for (int i = 0; i < _activeCount; i++) { if (id == _active[i]) { return false; } } return true; } return false; } igPsx2BufEntry* at(int index) { return &_data[index]; } };
@@ -6379,15 +6379,15 @@ unsigned int igIndexArray::vfunc80(unsigned int index) {
     return 0;
 }
 
-unsigned short* igIndexArray::vfunc5C(int mode, unsigned int index) {
+unsigned short* igIndexArray::vfunc5C(int mode, unsigned int index, int count) {
     return (unsigned short*)_indexData + index;
 }
 
-unsigned int* igIndexArray::vfunc60(int mode, unsigned int index) {
+unsigned int* igIndexArray::vfunc60(int mode, unsigned int index, int count) {
     return (unsigned int*)_indexData + index;
 }
 
-void igIndexArray::vfunc64() {
+void igIndexArray::vfunc64(void* data, int mode, unsigned int index, int count) {
 }
 
 void igIndexArray::vfunc68() {

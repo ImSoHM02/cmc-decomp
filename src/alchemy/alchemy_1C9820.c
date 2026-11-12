@@ -85,7 +85,7 @@ extern "C" void (*D_00472740)(float*, unsigned int, float*, unsigned char*, int,
 extern "C" void (*D_00472748)(float*, float**, float*, unsigned int, unsigned int, float*, int);
 extern "C" void (*D_00472750)();
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
-extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
+extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 extern "C" void func_001DB3E0(igMatrix44f* self, const igMatrix44f* src, float adjoint[4][4]);
 extern "C" float func_001DB640(const igMatrix44f* m);

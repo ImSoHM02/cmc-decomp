@@ -519,7 +519,7 @@ extern igMetaField* D_004725C8;
 extern "C" igMetaEnum* func_001F7210();
 extern igMetaObject* D_0046F1D8;
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
-extern "C" igObject* func_00160A90(igObject* object, int mode); /* hand: alch383, clones an object (game-engine.md) */
+extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_00118480(igMemoryPool* pool);
@@ -10311,9 +10311,26 @@ extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002087A0);
 
 /* View of the geometry class whose common-traversal callback is func_00208830 (name unknown):
-   a fade by the distance of its centre from the eye. Invented names (alch324). */
+   a fade by the distance of its centre from the eye. Invented names (alch324, rename37). */
+/* Its progressive-mesh data at 0x2C, as func_002211F0 reads it (invented names, rename37). */
+struct UnkLodData {
+    unsigned char _unknown00[0xC];
+    igIndexArray* _indices; /* 0x0C: the full-detail triangle list */
+    igUnsignedShortList* _collapseTo; /* 0x10: per vertex, the vertex it collapses into */
+    igUnsignedShortList* _vertexCounts; /* 0x14: per triangle count, the vertex count it keeps */
+    unsigned int _minCount; /* 0x18: triangle counts at alpha 0 and 1 */
+    unsigned int _maxCount; /* 0x1C */
+    unsigned short _vertexCount; /* 0x20 */
+};
 struct UnkFadeGeometry : public igGeometry {
-    unsigned char _unknown2C[0x1C];
+    UnkLodData* _lod; /* 0x2C */
+    igIndexArray* _indices; /* 0x30: the drawn triangle list */
+    unsigned char _unknown34[4];
+    igBitMask* _collapsed; /* 0x38: the vertices the ones restored this step had collapsed into */
+    unsigned int _lastCount; /* 0x3C: triangle count drawn last */
+    unsigned int _count; /* 0x40 */
+    unsigned short _lastVertex; /* 0x44: highest vertex kept last */
+    unsigned short _vertex; /* 0x46 */
     int _fadeMode; /* 0x48: 0 linear, 1 squared, 2 square root, 3 always opaque */
     igVec3f _center; /* 0x4C */
     float _near; /* 0x58: fully opaque at or below this distance */
@@ -13073,7 +13090,78 @@ extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220EE0);
 #endif
 
+#ifdef NON_MATCHING
+/* Progressive-mesh LOD step of the fade geometry: alpha picks a triangle count between the data's
+   minimum and maximum; the drawn index list is collapsed (count falling) or rebuilt from the
+   full-detail list (count rising) and the primitive count set on attribute 0 (rename37). */
+extern "C" void func_002211F0(UnkFadeGeometry* geometry, float alpha) {
+    igGeometryAttr* attr = ((igGeometryAttr**)geometry->_attributes->_data)[0];
+    unsigned int minCount = geometry->_lod->_minCount;
+    unsigned int maxCount = geometry->_lod->_maxCount;
+    igUnsignedShortList* vertexCounts = geometry->_lod->_vertexCounts;
+    geometry->_count = minCount + alpha * (maxCount - minCount);
+    if (geometry->_count != minCount) {
+        geometry->_vertex = vertexCounts->get(geometry->_count - 1);
+        if (geometry->_count < maxCount && geometry->_vertex == vertexCounts->get(geometry->_count)) {
+            geometry->_count = geometry->_count + 1;
+        }
+    } else {
+        geometry->_vertex = geometry->_lod->_vertexCount - 1;
+    }
+    if (geometry->_lastCount == geometry->_count) {
+        return;
+    }
+    igIndexArray* full = geometry->_lod->_indices;
+    unsigned short* indices = geometry->_indices->vfunc5C(0, 0, -1);
+    unsigned short* collapseTo = (unsigned short*)geometry->_lod->_collapseTo->_data;
+    if (geometry->_lastVertex > geometry->_vertex) {
+        unsigned int count = geometry->_count * 3;
+        for (unsigned int i = 0; i < count; i++, indices++) {
+            while (*indices > geometry->_vertex) {
+                *indices = collapseTo[*indices];
+            }
+        }
+        geometry->_lastVertex = geometry->_vertex;
+    } else if (geometry->_lastVertex < geometry->_vertex) {
+        unsigned int added = geometry->_vertex - geometry->_lastVertex;
+        unsigned short* index = indices;
+        unsigned short* vertex = &collapseTo[geometry->_lastVertex];
+        for (unsigned short j = 0; j <= added; j++, vertex++) {
+            unsigned int v = *vertex;
+            geometry->_collapsed->set(v >> 5, geometry->_collapsed->get(v >> 5) | (1 << (v & 31)));
+        }
+        unsigned short* source = (unsigned short*)full->_indexData;
+        unsigned int start = geometry->_lastCount * 3;
+        unsigned int i;
+        for (i = 0; i < start; i++, index++, source++) {
+            unsigned int v = *index;
+            if (geometry->_collapsed->get(v >> 5) & (1 << (v & 31))) {
+                unsigned short to = *source;
+                while (to > geometry->_vertex) {
+                    to = collapseTo[to];
+                }
+                *index = to;
+            }
+        }
+        unsigned int end = geometry->_count * 3;
+        memcpy(index, source, (end - start) * sizeof(unsigned short));
+        for (i = start; i < end; i++, index++) {
+            unsigned short to = *index;
+            while (to > geometry->_vertex) {
+                to = collapseTo[to];
+            }
+            *index = to;
+        }
+        func_00202820(geometry->_collapsed);
+        geometry->_lastVertex = geometry->_vertex;
+    }
+    geometry->_indices->vfunc64(indices, 0, 0, -1);
+    geometry->_lastCount = geometry->_count;
+    attr->vfunc94((IG_GFX_DRAW)3, geometry->_count, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002211F0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00221600);
 

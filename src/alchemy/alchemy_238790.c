@@ -69,7 +69,7 @@ extern "C" void func_0013F9F0(igMetaField* field, int* value);
 /* A class's meta-field by name (0x15DB50), a copy of a meta-field (0x160A90, the flag is 1 at
    every call) and the replacement of a class's field index by another (0x15DAA0). */
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
-extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
+extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 /* The prototype fields of igLongMetaField, igObjectRefMetaField and igMatrix44fMetaField, set up
    by their registerClass (the word after each class's _Meta). */
