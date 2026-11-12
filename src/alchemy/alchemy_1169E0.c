@@ -24943,7 +24943,95 @@ void* igMallocMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short
     return newBlock;
 }
 
+#ifdef NON_MATCHING
+/* The record in front of each block of a vfuncE4 group: the offset back to the first record and,
+   in the first one only, the block count. */
+struct UnkMallocGroupRecord {
+    unsigned short _offset;
+    unsigned short _count;
+};
+
+igResult igMallocMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
+    unsigned int i;
+    char* raw;
+    unsigned int total;
+    func_001814F0(this);
+    total = 0;
+    if (_alignment > 8) {
+        unsigned short* alignments = (unsigned short*)vfuncC4(count * 2);
+        for (unsigned int j = 0; j < count; j++) {
+            alignments[j] = _alignment;
+        }
+        func_00181570(this);
+        igResult result = vfuncE8(count, sizes, blocks, alignments);
+        vfuncF4(alignments);
+        return result;
+    }
+    for (i = 0; i < count; i++) {
+        unsigned int size = sizes[i];
+        bool fits = ((unsigned int)_poolIndex >> 1) < 0x20;
+        unsigned int extra;
+        if (size >= 0x80000 || !fits) {
+            extra = 12;
+        } else {
+            extra = 4;
+        }
+        unsigned int n = (size + extra + 3) & ~3;
+        if (n < 4) {
+            n = 4;
+        }
+        total += n + 12;
+    }
+    raw = NULL;
+    if (_allocedBytes + total <= _maxSize) {
+        raw = (char*)D_00470B60->vfunc10(total);
+        if (raw != NULL) {
+            _nAllocs += count;
+            _allocedBytes += total;
+            _allocedBytesWithOverhead += total + D_00470B60->vfunc4C(raw);
+            if (_allocedBytesHigh < _allocedBytes) {
+                _allocedBytesHigh = _allocedBytes;
+            }
+            if (_allocedBytesHighWithOverhead < _allocedBytesWithOverhead) {
+                _allocedBytesHighWithOverhead = _allocedBytesWithOverhead;
+            }
+            if (_netAllocsHigh < _nAllocs - _nFrees) {
+                _netAllocsHigh = _nAllocs - _nFrees;
+            }
+            *(unsigned int*)raw = total;
+            UnkMallocGroupRecord* first = (UnkMallocGroupRecord*)(raw + 4);
+            first->_offset = 0;
+            first->_count = count;
+            unsigned int size = sizes[0];
+            igMallocBlockHeader* header = (igMallocBlockHeader*)(raw + 12);
+            header->init(size, vfunc154() >> 1, 0);
+            blocks[0] = header->block();
+            char* p = (char*)header + header->span();
+            for (i = 1; i < count; i++) {
+                UnkMallocGroupRecord* record = (UnkMallocGroupRecord*)p;
+                record->_offset = p - (char*)first;
+                record->_count = 0;
+                size = sizes[i];
+                header = (igMallocBlockHeader*)(p + 8);
+                header->init(size, vfunc154() >> 1, 0);
+                blocks[i] = header->block();
+                p = (char*)header + header->span();
+            }
+        }
+    }
+    if (raw == NULL) {
+        for (i = 0; i < count; i++) {
+            blocks[i] = NULL;
+        }
+        func_00181570(this);
+        return D_0042B278;
+    }
+    func_00181570(this);
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__18igMallocMemoryPoolFUsPUiPPv);
+#endif
 
 igResult igMallocMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks,
                                      unsigned short* alignments) {
