@@ -25050,10 +25050,11 @@ igResult igMallocMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, 
                 record->_offset = p - (char*)first;
                 record->_count = 0;
                 size = sizes[i];
-                header = (igMallocBlockHeader*)(p + 8);
+                p += 8;
+                header = (igMallocBlockHeader*)p;
                 header->init(size, vfunc154() >> 1, 0);
                 blocks[i] = header->block();
-                p = (char*)header + header->span();
+                p += header->span();
             }
         }
     }

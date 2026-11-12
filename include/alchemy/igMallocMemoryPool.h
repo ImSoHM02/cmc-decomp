@@ -38,17 +38,17 @@ struct igMallocBlockHeader {
         if (size >= 0x80000 || index >= 0x20) {
             _sizeHigh = size >> 19;
             _poolIndexHigh = index >> 5;
-            aligned = (size + 3) & ~3;
-            total = aligned + 12;
             _isLarge = 1;
             _bit31 = 1;
             _bit24 = used;
             _bit25 = used;
             _bits26 = 0;
+            aligned = (size + 3) & ~3;
+            total = aligned + 12;
         } else {
+            _isLarge = used;
             aligned = (size + 3) & ~3;
             total = aligned + 4;
-            _isLarge = used;
         }
         _padWords = ((total - aligned) >> 2) - 1;
         _size = size;
