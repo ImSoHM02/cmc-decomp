@@ -725,7 +725,53 @@ s32 func_0037CA60(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037CAA0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037CDC0);
+extern "C" s32 func_0037CDC0(void);
+/* Script opcode: puts the operand side's cursor on the stage's entry (unk149) when its flag is
+ * set (0x341 + entry, or 0x321 + entry and flag 0x500 while game flags 0x445.. are set), else on
+ * the stage's first entry; cursor = entry % 5. */
+s32 func_0037CDC0(void) {
+    s32 flag;
+    s32 i;
+    s32 cur;
+    UnkBattleSide *side = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]];
+    s8 page;
+
+    i = 0;
+    cur = D_0048FDE0.vars.unk149;
+    flag = D_0048FDE0.vars.stage * 5 - 4;
+
+    for (; i < 5; i++, flag++) {
+        if ((func_003189D0(0x445, 2) & 0xFFFF) == 0) {
+            if (func_00318890(flag + 0x340) != 0 && cur == flag - 1) {
+                D_0048FDE0.vars.unk149 = flag - 1;
+                side->unk0A = D_0048FDE0.vars.unk149 % 5;
+                side->base = D_0048FDE0.vars.unk149 % 5;
+                side->unk02 = 5;
+                side->unk04 = 5;
+                D_0048FD40.pos += 1;
+                return 1;
+            }
+        } else {
+            if (((u16)func_00318890(flag + 0x320) | (u16)func_00318890(0x500)) != 0 && cur == flag - 1) {
+                D_0048FDE0.vars.unk149 = flag - 1;
+                side->unk0A = D_0048FDE0.vars.unk149 % 5;
+                side->base = D_0048FDE0.vars.unk149 % 5;
+                side->unk02 = 5;
+                side->unk04 = 5;
+                D_0048FD40.pos += 1;
+                return 1;
+            }
+        }
+    }
+    page = D_0048FDE0.vars.stage;
+    D_0048FDE0.vars.unk149 = page * 5 - 5;
+    side->unk0A = D_0048FDE0.vars.unk149 % 5;
+    side->base = D_0048FDE0.vars.unk149 % 5;
+    side->unk02 = 5;
+    side->unk04 = 5;
+    D_0048FD40.pos += 1;
+    return 1;
+}
 
 #ifdef NON_MATCHING
 s32 func_0037CFF0(void) {
