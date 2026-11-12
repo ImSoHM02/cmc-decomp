@@ -56,7 +56,55 @@ extern "C" void func_00261F30(void)
     StartThread(D_003FCC38, 0);
 }
 
+#ifdef NON_MATCHING
+extern char D_0043B800[];
+extern char D_0043B820[];
+extern char D_0043B840[];
+extern char D_0043B860[];
+extern char D_0043B878[];
+extern char D_0043B888[];
+extern char D_0043B020[];
+extern int D_0047CEB0[];
+extern int D_0047CFE8;
+extern int D_0047CFEC;
+extern int D_0047CFF0;
+extern char* D_003FCC80[];
+extern "C" char* func_002417C0(int i);
+extern "C" int func_00241820(int i);
+
+extern "C" void func_00261FD0()
+{
+    int handle = 0;
+    int i;
+    int j;
+    int k;
+    int t;
+
+    printf(D_0043B800, D_0047CFE8);
+    for (i = 0; i < D_0047CFE8; i++, handle++) {
+        printf(D_0043B820, handle, D_0047CEB0[handle], func_002417C0(D_0047CEB0[handle]), func_00241820(D_0047CEB0[handle]));
+    }
+    printf(D_0043B840, D_0047CFEC);
+    for (j = 0; j < D_0047CFEC; j++, handle++) {
+        printf(D_0043B820, handle, D_0047CEB0[handle], func_002417C0(D_0047CEB0[handle]), func_00241820(D_0047CEB0[handle]));
+    }
+    printf(D_0043B860, D_0047CFF0);
+    for (k = 0; k < D_0047CFF0; k++, handle++) {
+        printf(D_0043B820, handle, D_0047CEB0[handle], func_002417C0(D_0047CEB0[handle]), func_00241820(D_0047CEB0[handle]));
+    }
+    printf(D_0043B878);
+    t = 0;
+    do {
+        if (D_0047EC48 & (1 << t)) {
+            printf(D_0043B888, D_003FCC80[t]);
+        }
+        t++;
+    } while (t < 10);
+    printf(D_0043B020);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_261EF0", func_00261FD0);
+#endif
 
 extern "C" void func_002621D0(void)
 {
