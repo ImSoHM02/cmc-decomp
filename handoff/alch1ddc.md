@@ -1,33 +1,32 @@
-# alchemy_1DDC30 hand-off (after alch417)
-Scripts: `build/alch417/` (R set in apply.py, guard.py, mkblk.py). `opdiff.py CHK` prints only
-the opcode runs that differ in a try.sh `.chk`. `ed*.py` show the pattern: a python edit of a
-block file into a new block, then try.sh. There are no m2c drafts for this unit in tools-shared;
-read the asm (`cut -c30-140` of the .s file reads well).
+# alchemy_1DDC30 hand-off (after alch420)
+Scripts: `build/alch420/` (R set in apply.py, guard.py, mkblk.py, fixrow.py). `opdiff.py CHK`
+prints only the opcode runs that differ in a try.sh `.chk` (`build/try/alchemy_1DDC30.chk`).
+m2c drafts exist under `build/tools-shared/m2c/alchemy/<split>/` (func_00203AC0 is in
+`alchemy_200290`, func_0020CCA0/func_0020EF40 in `alchemy_20C350`, func_002218E0 in `alchemy_21CA90`).
 
-alch417
-- igSorter `vfunc54` (2688 bytes) guarded at 636 diff, equiv_check NOTE only (row). It returns
-  `_dlist`: igSorter.h now says `igDisplayListAttr* vfunc54(...)`. New inline
-  `igTNonRefCountedObjectList<T>::append(T*)` (igNonRefCountedObjectList.h).
-- Worked: early `if (_outputCreated) return _dlist;`; `igAttr* attr = tmp[i]; set(i, attr);`
-  (value read before the inline's checks); switch cases written 0, 1, 2 (target compares 2, 1, 0).
-- Left: (1) opaque/first `setCount(count, 4)` keeps its parameter copy in a1/a2 in the target
-  (transparent one does not); (2) the geometry `A || B` test with meta registration between the
-  calls: a `bool` flag gives `andi 0xff` and an equiv_check WARN, so the draft uses nested
-  `if (!...) { ...; continue; }` (layout differs, no WARN).
-- Avoid: separate count locals, field re-read as the setCount argument, a one-argument
-  `igIntList::setCount(int)` forwarder: all no change.
+alch420
+- `func_00203AC0` (2720 bytes, vertex light/bump shading) guarded at 35 diff, equiv NOTE only;
+  the in-source body is `build/alch420/b8.txt` (b1..b10 are the steps). Row in hard-functions.
+- Worked (156 -> 35): C89 declarations at the top in the target's order for both FP colouring
+  (first declared = highest FPR) and spill slots (first declared = highest frame slot); a
+  chained `a._count = b._count = ... = count;` where the target stores the last lock first;
+  moving a read (`node`, `viewMatInv`) to where the target loads it.
+- Avoid: `c.x = c.x + r * amount` vs `+=` (same code); a second local for the light's
+  position read (same); `uv1._component` before `_access` (worse).
+- Left in func_00203AC0: one 0x310/0x314 store swap; the light-count clamp's `nop` delay slot;
+  a0/a1 swap in the light branch; `n.x` re-read after the `d < 0` branch; the colour adds'
+  load-before-product order. Next: mwdump vreg numbering (see the row).
 
 Open targets, in order
-1. `func_00203AC0`, `func_0020CCA0`, `func_002218E0`, `func_0020EF40`, `func_002239D0`;
-   then cands_range 500-1200 (igVertexArrayHelper `vfunc94`/`vfuncAC` are in it).
-   `func_00203AC0` (680 instr., called as `(char* object, igCommonTraversal*)` near line 9883):
-   matrix code (3 `igMatrix44f` ctors `func_001D9A20`, `func_001DC690` x3, `func_001DC8D0` x2),
-   18 virtual calls, 7 `func_001A6FF0`, one igGeometryAttr type test, floats `D_004373F0`-`FC`.
-2. igSorter `vfunc54`: mwdump of the opaque setCount (why the target keeps the copy).
-3. `func_001FCE90`: fix the behav_check HIT (state+0x40 subtracts from 0 at the dnegu site)
-   first, then mwdump the call blocks; run behav_check before committing.
-4. `func_00208140` and `func_002082C0`: both want an mwdump of the vreg numbering.
+1. `func_0020CCA0` (732 instr., bounding box over attrs of metas D_0046F000/D_0046EFE8 via
+   func_00202AD0/func_00202C60, igVec3f `operator[]` calls func_0020D810/0020D820),
+   `func_002218E0`, `func_0020EF40`; then cands_range 500-1200 (igVertexArrayHelper
+   `vfunc94`/`vfuncAC`).
+2. `func_00203AC0`: the five items above (35 diff).
+3. igSorter `vfunc54`: mwdump of the opaque setCount (row alch417).
+4. `func_001FCE90`: behav_check HIT first (row alch414).
+5. `func_00208140` and `func_002082C0`: mwdump of the vreg numbering.
 
 Skip: the brief's Skip list; every function with a hard-functions row.
-Rows to read: igSorter `vfunc54` (alch417); func_001FCE90 (alch414); func_00208140 (alch412);
-func_002082C0 (alch342, alch412).
+Rows to read: func_00203AC0 (alch420); igSorter `vfunc54` (alch417); func_001FCE90 (alch414);
+func_00208140 (alch412); func_002082C0 (alch342, alch412).
