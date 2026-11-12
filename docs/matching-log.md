@@ -7087,3 +7087,5 @@ Nothing linked. igEventTracker `vfunc90` (the formatter, 1175 instructions) writ
   flag for the optional fifth attribute (`sw`), and one counter shared by three loops for s3.
 - `(int)image->_pz >= 4`: the target compares the image's component count signed (`slti`); the
   field is an igUnsignedIntMetaField. Construct for a ruling.
+- igVertexArrayHelper `vfunc98`: two more spellings for the early `index + 2` (index2 from index1,
+  index2 after third), 25 and 15; row updated. Still guarded at 15.
