@@ -4088,7 +4088,6 @@ extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr) {
     return copy;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FAA0);
 
 extern "C" igMemoryPool* func_001523F0();
 
