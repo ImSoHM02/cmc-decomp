@@ -13217,7 +13217,94 @@ extern "C" igResult func_00148600(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igIGBFileFPCc);
+extern "C" igResult func_00146B20(igIGBFile* file, const char* fileName);
+extern "C" igResult func_00146C40(igIGBFile* file);
+extern "C" igResult func_00147A10(igIGBFile* file);
+extern "C" igResult func_00147B10(igIGBFile* file);
+extern "C" igResult func_00147FA0(igIGBFile* file);
+extern "C" igResult func_00148140(igIGBFile* file);
+extern "C" igResult func_00148500(igIGBFile* file);
+extern "C" igResult func_00146EA0(igIGBFile* file);
+extern "C" igResult func_001473B0(igIGBFile* file);
+extern "C" igResult func_001475F0(igIGBFile* file);
+extern "C" igResult func_00147840(igIGBFile* file);
+extern "C" igResult func_00147CC0(igIGBFile* file);
+extern "C" void func_00162210(igObjectList* list, igMetaField* field);
+
+/* Writes the named file: opens it, lays out the info list, the meta fields and objects, the
+   entries and the objects, writes the buffers and closes it; returns _count, 0 on a failure. */
+int igIGBFile::vfunc68(const char* fileName) {
+    if (func_00146B20(this, fileName) == D_0042B278) {
+        return 0;
+    }
+    if (func_00148600(this) == D_0042B278) {
+        return 0;
+    }
+    func_00162210(this, igDirEntry_k_ref);
+    if (!D_0046FCC8) {
+        igIntMetaField::registerClass();
+    }
+    imf = D_0046FCC8;
+    if (!D_0046F5C8) {
+        igShortMetaField::registerClass();
+    }
+    smf = D_0046F5C8;
+    if (func_00146C40(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_00146D80(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_00146E10(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_00146EA0(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_001473B0(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_001475F0(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_00147840(this) == D_0042B278) {
+        return 0;
+    }
+    if (!_sharingState) {
+        if (func_00147FA0(this) == D_0042B278) {
+            return 0;
+        }
+    } else {
+        if (func_00147CC0(this) == D_0042B278) {
+            return 0;
+        }
+        if (func_00147A10(this) == D_0042B278) {
+            return 0;
+        }
+        if (func_00147B10(this) == D_0042B278) {
+            return 0;
+        }
+    }
+    if (func_00148090(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_00148140(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_00148290(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_001484C0(this) == D_0042B278) {
+        return 0;
+    }
+    if (func_00148500(this) == D_0042B278) {
+        return 0;
+    }
+    if (_autoWriteFilePostProcessState == true) {
+        vfunc78();
+    }
+    return _count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148A90);
 
