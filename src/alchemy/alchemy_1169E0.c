@@ -18650,38 +18650,6 @@ void igObjectDirEntry::vfunc2C() {
     igObject::vfunc2C();
 }
 
-#ifdef NON_MATCHING
-/* Shares object entries through the file's entry pool, as igMemoryDirEntry::vfunc60: an entry
-   of the same type meta and name is returned in place of this one, else this one is added. */
-igDirEntry* igObjectDirEntry::vfunc60(igIGBFile* file) {
-    igRef<igObjectList> pool = file->_entryPool;
-    if (!pool) {
-        return this;
-    }
-    int i;
-    int index = getMeta()->_index;
-    if (pool->_count <= index) {
-        func_00161BB0(pool, index + 1);
-        pool->setObject(index, NULL);
-    }
-    igRef<igObjectList> list = igDynamicCast<igObjectList>(((igObject**)pool->_data)[index]);
-    if (!list) {
-        list.instantiate(file->_temporaryMemoryPool);
-        pool->setObject(index, list);
-    }
-    int count = list->_count;
-    _index = -1;
-    igObjectList* entries = list;
-    for (i = 0; i < count; i++) {
-        igObjectDirEntry* entry = ((igObjectDirEntry**)entries->_data)[i];
-        if (entry->_typeMeta._ptr == _typeMeta._ptr && entry->getName() == getName()) {
-            return ((igObjectDirEntry**)entries->_data)[i];
-        }
-    }
-    func_00161B00(entries, this);
-    return this;
-}
-#else
 /* Shares object entries through the file's entry pool, as igMemoryDirEntry::vfunc60: an entry
    of the same type meta and name is returned in place of this one, else this one is added. */
 igDirEntry* igObjectDirEntry::vfunc60(igIGBFile* file) {
@@ -18713,7 +18681,6 @@ igDirEntry* igObjectDirEntry::vfunc60(igIGBFile* file) {
     func_00161B00(entries, this);
     return this;
 }
-#endif
 
 igMetaObject* igObjectDirEntry::getMeta() {
     return _Meta;
