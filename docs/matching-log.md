@@ -6625,6 +6625,13 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - igPointSpriteExt `vfunc78`: pragma replaced by the construct, clear matches, same 25 diff (arm 1 registers, `add.s` order); guarded.
 - Not reached: igPsx2File `vfunc54`, igAttrPool `vfunc30` (row updated with the construct).
 
+## clear3
+- Scan (`build/clear3/scanloop.py`, bare INCLUDE_ASM in alchemy_1027D0/1169E0/18D5C0/1911B0/1C9820/1DDC30 with `addiu vN,sp,K`, `beqz vN`, `sb zero,0(vN)`): only igAttrPool `vfunc30` (336 bytes), igPsx2File `vfunc54` (800), igMediaFile `vfunc54` (1136). igPointSpriteExt `vfunc78` (guarded) has it too.
+- igAttrPool `vfunc30`: `igMetaObject* metas[4]; new (metas) igMetaObject*[4]();` and the getters spelled out: 15 diff (v0/v1 only), guarded; inline template getter also 15.
+- igPsx2File `vfunc54`: alch388's p54d with the placement clear 16, `ok &&` 13, function-level `name` 7; guarded. The unit's later fioOpen prototype now has `...`.
+- igPointSpriteExt `vfunc78`: `int j;` before arm 1's loop 20 (was 25); guarded.
+- igMediaFile `vfunc54`: not started (time; no m2c draft, 21 calls).
+
 ## alch392
 - func_0013CEF0 (igDriverDatabase sub-property lookup by name, 0x13CEF0, 200 instructions, 800 bytes): exact on the first try, bare. Two `igRef<igStringRefList>` locals (names at 0x5C declared first, values at 0x58), the early `return NULL` before the names assignment, the key as `igStringRef key(name);` inside its own block so it is released right after the `func_0013AE30` call (the unit's matched find takes `igIntList*`/`const int*`, so the call casts), and `return func_0013D210(values, index)._string;` (the temporary is released after the pointer is read). Asks a ruling: the bare block scope for the key's lifetime, and the two casts to the unit's int-list find.
 - func_0015E830: third try (an inline `isRegistering()` getter for the bit-8 test, block `build/alch392/e830c.txt`) left the 214 diff unchanged; row written (the target reloads `_validity` for `|= 8`, calls `func_0015E660` with a hidden result slot at 0x1A4, and re-tests `list` in the refill).
