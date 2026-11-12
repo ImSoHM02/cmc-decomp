@@ -11539,11 +11539,123 @@ igVec3fList* igTransformSequence::vfuncC4() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020FE20);
 
-extern "C" int func_0020FF60() {
-    return 0;
+/* Takes the node and the traversal's capability manager (func_0020FF70); always false here. */
+extern "C" bool func_0020FF60(igObject* node, igCapabilityManager* caps) {
+    return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020FF70);
+extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
+extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
+extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
+extern "C" void func_0020FE20(igObject* node);
+extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
+struct UnkClearGroup : public igGroup {
+    bool _enabled; /* 0x20 */
+    float _scale; /* 0x24 */
+    unsigned char _unknown28[0x18];
+    bool _dirty; /* 0x40 */
+};
+extern unsigned char D_0046E7A4;
+extern unsigned char D_0046EA68;
+extern igClearAttr* D_00473CC0;
+extern igAttr* D_00473CC8;
+extern igAttr* D_00473CD0;
+extern igGeometry* D_00473CD8;
+extern igAttr* D_00473CE0;
+extern igAttr* D_00473CE8;
+extern igAttr* D_00473CF0;
+extern igAttr* D_00473CF8;
+extern igAttr* D_00473D00;
+extern igAttr* D_00473D08;
+extern igAttr* D_00473D10;
+extern igAttr* D_00473D18;
+extern igAttr* D_00473D20;
+extern igAttr* D_00473D28;
+extern igAttr* D_00473D30;
+extern igAttr* D_00473D38;
+extern "C" void func_0020FF70(igObject* a, igObject* b) {
+    UnkClearGroup* node = (UnkClearGroup*)a;
+    igCommonTraversal* traversal = (igCommonTraversal*)b;
+    if (node->getChildCount() == 0) {
+        return;
+    }
+    if (node->_enabled && !(node->_scale <= 1.0f)) {
+        igVisualContext* vc = traversal->_vc;
+        if (D_0046E7A4) {
+            if (func_0020FF60(node, traversal->_capabilityManager) == true) {
+                D_0046EA68 = 1;
+            } else {
+                D_0046EA68 = 0;
+            }
+            D_0046E7A4 = 0;
+        }
+        if (D_0046EA68) {
+            igAttrStackManager* stack = traversal->_attrStack;
+            if (node->_dirty) {
+                func_0020FE20(node);
+                node->_dirty = false;
+            }
+            igVec4f colour;
+            vc->vfunc2C0(&colour);
+            float depth = vc->vfunc2CC();
+            igClearAttr* clear = D_00473CC0;
+            clear->_color = colour;
+            clear->_colorPacked = func_001DC8D0(&colour, 1);
+            D_00473CC0->_depth = depth;
+            D_00473CC0->_depthF = depth;
+            func_0022AB20(traversal->_sorter, 0, 0);
+            func_00201D50(stack, D_00473CC8);
+            func_00201D50(stack, D_00473CD0);
+            func_002281D0(traversal->_sorter, stack);
+            func_00201D50(stack, D_00473CC0);
+            func_00201D50(stack, D_00473D18);
+            func_0022ED40(traversal, node);
+            func_00201E30(stack, D_00473D18);
+            func_00201E30(stack, D_00473CC0);
+            func_00201E30(stack, D_00473CD0);
+            func_00201E30(stack, D_00473CC8);
+            func_002281D0(traversal->_sorter, stack);
+            func_00201D50(stack, D_00473D28);
+            func_00201D50(stack, D_00473D08);
+            func_00201D50(stack, D_00473D30);
+            func_002281D0(traversal->_sorter, stack);
+            func_00201D50(stack, D_00473CE0);
+            func_00201D50(stack, D_00473CE8);
+            if (vc->vfunc8C(0x10)) {
+                func_00201D50(stack, D_00473D00);
+            } else {
+                func_00201D50(stack, D_00473CF8);
+            }
+            func_00201D50(stack, D_00473CF0);
+            func_00201D50(stack, D_00473D20);
+            func_00201D50(stack, D_00473D38);
+            func_00229CC0(traversal->_sorter, D_00473CD8, stack);
+            func_00201E30(stack, D_00473D38);
+            func_00201E30(stack, D_00473D20);
+            func_00201E30(stack, D_00473CF0);
+            if (vc->vfunc8C(0x10)) {
+                func_00201E30(stack, D_00473D00);
+            } else {
+                func_00201E30(stack, D_00473CF8);
+            }
+            func_00201E30(stack, D_00473CE8);
+            func_00201E30(stack, D_00473CE0);
+            func_00201E30(stack, D_00473D30);
+            func_00201E30(stack, D_00473D08);
+            func_00201E30(stack, D_00473D28);
+            func_002281D0(traversal->_sorter, stack);
+            func_00201D50(stack, D_00473D10);
+            func_0022ED40(traversal, node);
+            func_00201E30(stack, D_00473D10);
+            func_002281D0(traversal->_sorter, stack);
+            func_0022AC30(traversal->_sorter);
+            return;
+        }
+    }
+    func_0022AB20(traversal->_sorter, 0, 0);
+    func_0022ED40(traversal, node);
+    func_0022AC30(traversal->_sorter);
+}
 
 void igEnvironmentMapShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
@@ -11689,7 +11801,96 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212190);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212650);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002127C0);
+extern float D_003F6860;
+extern float D_003F6868;
+extern float D_003F6870;
+/* The scale is read through the reference after each store (three loads), as the target shows;
+   a by-value scale is read once. */
+static inline void scaleVec3(float* v, const float& s) {
+    v[0] *= s;
+    v[1] *= s;
+    v[2] *= s;
+}
+/* Reads the texel of one cube-map face image that a direction points at: the direction is
+   projected onto the face (divided by minus its major component), mapped from -1..1 to 0..1
+   (in place) and scaled by the image's size; _pz bytes are copied to out. */
+extern "C" void func_002127C0(float* dir, igImage* image, int* face, unsigned char* out) {
+    int bpp;
+    int x;
+    unsigned char* pixels;
+    int width;
+    int y;
+    int height;
+    pixels = image->_pImage;
+    x = 0;
+    width = image->_px;
+    height = image->_py;
+    bpp = image->_pz;
+    y = 0;
+    if (*face == 0 || *face == 1) {
+        if (dir[0] != 0.0f) {
+            float scale = -1.0f / dir[0];
+            dir[0] *= scale;
+            dir[1] *= scale;
+            dir[2] *= scale;
+        }
+        dir[1] *= -1.0f;
+        dir[1] += 1.0f;
+        dir[2] += 1.0f;
+        scaleVec3(dir, D_003F6860);
+        if (*face == 1) {
+            y = (1.0f - dir[1]) * height;
+        } else {
+            y = dir[1] * height;
+        }
+        x = dir[2] * width;
+    } else if (*face == 4 || *face == 5) {
+        if (dir[2] != 0.0f) {
+            float scale = -1.0f / dir[2];
+            dir[0] *= scale;
+            dir[1] *= scale;
+            dir[2] *= scale;
+        }
+        dir[1] *= -1.0f;
+        dir[1] += 1.0f;
+        if (*face == 5) {
+            dir[0] *= -1.0f;
+        }
+        dir[0] += 1.0f;
+        scaleVec3(dir, D_003F6868);
+        if (*face == 4) {
+            x = (1.0f - dir[0]) * width;
+        } else {
+            x = dir[0] * width;
+        }
+        if (*face == 5) {
+            y = (1.0f - dir[1]) * height;
+        } else {
+            y = dir[1] * height;
+        }
+    } else if (*face == 2 || *face == 3) {
+        if (dir[1] != 0.0f) {
+            float scale = -1.0f / dir[1];
+            dir[0] *= scale;
+            dir[1] *= scale;
+            dir[2] *= scale;
+        }
+        dir[2] *= -1.0f;
+        dir[2] += 1.0f;
+        dir[0] += 1.0f;
+        scaleVec3(dir, D_003F6870);
+        if (*face == 3) {
+            x = (1.0f - dir[0]) * width;
+        } else {
+            x = dir[0] * width;
+        }
+        y = dir[2] * height;
+    }
+    unsigned char* texel = pixels + bpp * (x + y * width);
+    for (int i = 0; i < bpp; i++) {
+        out[i] = texel[i];
+    }
+}
 
 void func_00212C10(igMetaObject* meta) {
     func_00212D80(D_00473D70, meta);
