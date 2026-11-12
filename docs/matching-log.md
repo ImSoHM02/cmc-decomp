@@ -7010,3 +7010,6 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
     - 0x238540 `vfunc58__27igTObjectList<10igNodeList>Fv`: tail: copies after it blocked
     - 0x238550 `vfunc58__22igTObjectList<6igNode>Fv`: tail: copies after it blocked
     - 0x238560 `vfunc44__39igTDataList<PFP11igTraversalP6igNode_i>Fv`: tail: igTDataList split; func_00238590-func_00238710 after it
+
+## alch424
+- `func_0020C600` (igCompileTraversal's igTransform push, 1284 bytes): written from the asm with `func_00208A10` as twin; 6 builds, best 10 diff (registers, the second inline append's list/count), guarded with a row (equiv OK). `manager = traversal->_attrStack._ptr;` moved xform to s1; `igModelViewMatrixAttr* mvm;` at function level before `manager` gave manager s2 and mvm s3.
