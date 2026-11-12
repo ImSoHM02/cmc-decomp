@@ -622,11 +622,86 @@ s32 func_0037B1D0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B2B0);
+extern "C" s32 D_00504110;
+extern "C" s32 D_00504118;
+extern "C" u16 D_00486652;
+extern "C" void func_002A9A00(u8 arg0, u16 arg1);
+extern "C" bool func_002A9B80(void);
+extern "C" s32 func_0037B2B0(void);
+/* Script opcode (steps in D_0048FD40.step): a three-way choice with a 900-frame timeout
+ * (D_00504118; the choice D_00504110 starts at 3 when it runs out). Up (0x10) and down (0x40)
+ * move it, 0x4000 confirms and stores it in option bits 1-2 of byte 1; then a jump through the
+ * table of 16-bit offsets after the opcode, indexed by the choice. */
+s32 func_0037B2B0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        D_0048FD40.step++;
+        D_00504110 = 0;
+        D_00504118 = 900;
+        break;
+    case 1:
+        func_002B75F0(3);
+        if (--D_00504118 == 0) {
+            D_00504110 = 3;
+            D_0048FD40.step++;
+        } else if (D_00486652 & 8) {
+            func_002FF330(1, 0x40, 0, 120.0f);
+            D_0048FD40.step++;
+        }
+        break;
+    case 2:
+        D_0048FD40.pos += (s16)(op[D_00504110 * 2 + 1] << 8 | op[D_00504110 * 2]);
+        D_0048FD40.pos += D_00504110 * 2;
+        return 0x81;
+    case 3:
+        if (D_00486652 & 0x4000) {
+            func_002FF330(1, 0x40, 0, 120.0f);
+            func_002A9A00(0, 0x1E);
+            if (D_00504110 > 3) {
+                if (D_00504110 == 1) {
+                    s32 none = 0;
+                    D_00493370.unk1_1 = none;
+                } else {
+                    D_00493370.unk1_1 = 3;
+                }
+            } else {
+                D_00493370.unk1_1 = D_00504110;
+            }
+            D_0048FD40.step++;
+        } else {
+            if (D_00486652 & 0x10) {
+                func_002FF330(0, 0x40, 0, 120.0f);
+                if (D_00504110 > 0) {
+                    D_00504110--;
+                } else {
+                    D_00504110 = 1;
+                }
+            }
+            if (D_00486652 & 0x40) {
+                func_002FF330(0, 0x40, 0, 120.0f);
+                if (D_00504110 <= 0) {
+                    D_00504110++;
+                } else {
+                    D_00504110 = 0;
+                }
+            }
+        }
+        break;
+    case 4:
+        if (func_002A9B80()) {
+            D_0048FD40.pos += (s16)(op[D_00504110 * 2 + 1] << 8 | op[D_00504110 * 2]);
+            D_0048FD40.pos += D_00504110 * 2;
+            return 0x81;
+        }
+        break;
+    }
+    return 0x80;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B5F0);
 
-extern "C" u16 D_00486652;
 extern "C" s32 func_0037B9E0(void);
 #ifdef NON_MATCHING
 /* Script opcode (steps in D_0048FD40.step): a five-way choice on the second side's cursor

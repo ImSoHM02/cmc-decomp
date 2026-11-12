@@ -7147,3 +7147,5 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 ## gamefresh5
 
 - `func_00393150` (game_38C400) exact, 532 bytes: `if (form->unk0A != 0) { if (unk15 > 0) return 1; } else { return 1; }` gives the game's two return-1 blocks and `beqzl`; an `UnkCardForm *form` local for the third lookup keeps `lbu 10(base)` (the direct `D_0041AB90[...].unk0A` folds `+0xA` into the `addiu`).
+- `func_0037B2B0` (game_378090) exact, 824 bytes: a step switch with `break` and `return 0x80` after it; the confirm stores the choice as `if (choice > 3) { if (choice == 1) { s32 none = 0; bits = none; } else { bits = 3; } } else { bits = choice; }` (`> 3` gives `slti at`, `>= 4` gives `slti v0`; the `none` local gives the game's `andi v0, zero, 3`; ruling asked). `UnkOptions.unk1_0` split into `unk1_0 : 1` and `unk1_1 : 2`.
+- `func_00389E30`: two more declaration orders (`op` assigned after the declarations; `kind` from `D_0048FD40.code[D_0048FD40.pos]` and `op` after `target`, which CSE merges), the same 9 diff.
