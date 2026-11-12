@@ -1,10 +1,19 @@
-# PS2 layer hand-off (ps2l8; units `alchemy_23DC20` to `alchemy_261EF0`)
+# PS2 layer hand-off (ps2l9; units `alchemy_23DC20` to `alchemy_261EF0`)
 
 Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (alch245-ps2l5 lines).
-Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l6". Candidates (sizes are instruction counts):
+Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l9". Candidates (sizes are instruction counts):
 `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py alchemy/UNIT 0 FFFFFFFF 100 300 --root .`
 
-## ps2l8 (read first)
+## ps2l9 (read first)
+- Linked `func_00257D90` (251940, 317): C89 declarations, `n = 0;` assigned before the slot address (keeps the
+  scaled index in `a0` as the game does; dump `build/ps2l9/d2`). `Ps2Attr` (251940) now 0x3C bytes.
+- Left: `func_002526D0` (157, row: the game sign-extends short products/remainders ours drops), `func_00252B70`
+  (132: the game never folds `q++` into offsets and does not narrow `_24 * _08`; log ps2l9).
+- `func_00254CC0` dumped: the nop-fill copies B17's `li t1,5`; row says what to look for.
+- Scripts `build/ps2l9/`: `putcopy.py UNIT BLOCK OUT` (unit copy with a block in place, for mwdump
+  --src-override), `d0.py`/`b70.py`/`d90.py`/`cc9.py` (variants), `docs9.py`, `ho9.py`.
+
+## ps2l8
 - Nothing linked. Guarded with "(ps2l8)" rows: `func_00254CC0` (2: one delay slot on the `mode == 7` test),
   `func_0025B2E0` (145: two extra `nop`s after `lh D_0047A4A8` shift it; loop load order), `func_0025B670`
   (151: same nops, `D_0047D540++` scheduled late). `func_002543B0` row extended with the dump (9, no lever).
@@ -15,17 +24,6 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l6". Candidates (sizes are inst
   union with `_160` (ruling asked). `D_0047C448`/`D_0047C450` are `Ps2Fbp` in 251940's guarded block.
 - Scripts `build/ps2l8/`: `gen43.py V OUT` (2543B0 variants), `edcc0.py`/`edcc1.py`/`edcc2.py` (254CC0),
   `edb2.py` (25B2E0), `ed670.py` (25B670 without the helper), `guard.py UNIT BLOCK`.
-
-## ps2l7
-- Linked `func_00252230` (251940): `*(*pp)++ = x` writer; first/last word as `q = *pp; *pp = q + 1; *q = X;`
-  (ruling asked). `Ps2DrawFrame` (251940) now has `_030/_038/_068/_070/_110/_118` and size 0x1C0.
-- Guarded with "(ps2l7)" rows: `func_002543B0` (9 diff: `D_0047CA60`/`has10` a0/a1 swapped; dump it first),
-  `func_00251940` (159: adjoint, minor fusion order; dump the locals version).
-- `func_002566B0` (131, not kept): game keeps `lw` for `D_0047C6F8 + 3` into an `sh` (same no-narrowing puzzle as
-  244350) and does not fold `p += 2`; `func_00257BB0` gets a second argument (unused-parameter ruling covers it).
-- Untried in 251940 (cands_range 100..900): 254CC0 (u64 GS bitfields), 25B2E0, 252B70, 25B670, 2526D0, 258890, ...
-  then 25BE10 (10) and 23DC20 (7), then ps2l6's fresh list (2400B0, 24E190, 250B40).
-- Scripts `build/ps2l7/`: `gen940.py`/`gen940b.py` (adjoint blocks), `guard.py UNIT BLOCK`, `apply_blk.py SRC BLOCK`.
 
 ## colour14
 - Rows: `func_00249860`/`func_00249C60`, `func_0024DB90` (colour14 text in each) and the new `func_00248680` row.
@@ -39,8 +37,8 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l6". Candidates (sizes are inst
 - Open, in order: 248680 (registers), 25B000 (not started), then 249860/249C60 and DB90 (no C cause found).
 
 ## Open targets, in order
-1. The nop puzzle shared by 25B2E0/25B670 (mwdump 25B2E0's nop fill), then 254CC0's last delay slot.
-2. Untried in 251940 (cands_range 100..900): 252B70 (VIF unpack setup, 244), 2526D0, 258890, 259590,
-   257D90, 258310, 2546F0, 258E80; then 25BE10 (10) and 23DC20 (7); `func_00251940` (adjoint, ps2l7 row).
-3. Older rows: 2543B0, 248680, 25CFA0, 260900, 260590, 244350, 249860/249C60, DB90.
+1. 2526D0 (row: sign extensions), then 252B70 (pointer folding/narrowing; same Ps2Attr).
+2. Untried in 251940: 258310/258890 (GS packet siblings), 259590, 258E80, 2546F0 (irreducible).
+   In 23DC20: 240350/2405C0 (`Ps2DrawFrame` bitfields); in 25BE10: 261710, 261BB0, 25C270 (cands_range 1..900).
+3. Rows: 254CC0, 25B2E0/25B670 nops, 2543B0, 248680, 25CFA0, 260900, 260590, 244350, 249860/249C60, DB90.
 4. Waiting: `func_0025DA80`, the data-split ones, VU0 bodies, `func_0023E8F0`.

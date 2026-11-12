@@ -6777,6 +6777,13 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 ## ps2l8
 - `func_002543B0` (251940): dumped; 6 variants at 9 (row). `func_00254CC0` 54 -> 2 (guarded), `func_0025B2E0` 173 -> 145 (guarded), `func_0025B670` 151 (guarded); `Ps2DrawFrame` gained `_0A0`, `_0B0lo : 2` and the `_160f` FBP view (anonymous union with `_160`); `D_0047D560` is `volatile`.
 
+## ps2l9
+- `func_00257D90` (251940, 317 instr): linked. 17 -> 9 -> exact: `size`/`prev` declared in the game's colouring order, then C89 declarations with `n = 0;` assigned before `slot = &D_00474420[index]` (the dump showed the scaled index took `v1` because `n`'s `dmove` came after it; live across the `sll`, `n` pushes it to `a0` as in the game). `Ps2Attr` (251940) filled in to 0x3C bytes (`_00`, `_04`, `_14`, `_19`-`_1C`, `_2E`-`_38`).
+- `func_00254CC0`: dumped (`build/ps2l9/d1`). Our nop-fill copies `sel = 5` (B17) into the `mode == 7` `bne` slot; `sel = 5` in each arm (136) or before the chain (132) is worse; row updated.
+- `func_00252B70` (251940, 241): 155 -> 132 (bitfield VIF code, destination pointer first); left. The game keeps every `q++`/`q += 2` as its own `addiu` (no offset folding) and multiplies `lh _24` by `lbu _08 & 0xFF` without narrowing to bytes; ours folds and narrows. Block `build/ps2l9/b70b.txt`.
+- `func_002526D0` (251940, 294): 159 -> 157 (C89 order fixes `s0`/`s1`); left with a row. Block `build/ps2l9/d0b.txt`.
+- Not started: 258890/258310 (GS packet siblings, `D_0047A5A4` bitfield at 0x40), 259590/258E80 (one record type per list), 2546F0 (irreducible flow), 240350 (`Ps2DrawFrame` bitfields).
+
 ## alch408
 - igPsx2VisualContext `vfunc78` (0x1B4840, 686 instr): written whole from the asm and the m2c draft; 553 -> 16 diffs, guarded with a row. Levers that worked: C89 declarations in reverse of the s-register order (`buf, registry, color, stencil, depth` for s4..s0) and a C89 `int i;` for the search loop's a3; an `||` for a two-sided range test (`slti at` plus a shared delay-slot store); `x < 16 ? x : 16` / `x > 1 ? x : 1` clamps; two nested ifs inside `videoMode != 2 && videoMode != 3` where a four-case switch compares in the wrong form; a bool local for a registry read whose result the target masks with `andi 0xFF`; a file-local static inline for the display-mode call repeated in both arms. Left: one hoisted load per arm (row).
 
