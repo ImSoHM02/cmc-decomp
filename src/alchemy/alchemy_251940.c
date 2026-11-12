@@ -1,5 +1,6 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
+#include "math.h"
 #include "alchemy/igMemoryPool.h"
 extern int D_0047A550;
 extern unsigned int D_0047D754;
@@ -48,7 +49,7 @@ extern s64 D_003F96E0;
 struct Ps2Obj18 { char _00[0x14]; Ps2Obj18* _14; };
 extern Ps2Obj18* D_0047CA40[];
 
-struct Ps2Attr { char _00[8]; unsigned char _08; unsigned char _09; unsigned char _0A; unsigned char _0B; unsigned char _0C; char _0D[3]; char* _10; char _14[4]; unsigned char _18; char _19[7]; short _20; short _22; short _24; short _26; short _28; short _2A; short _2C; };
+struct Ps2Attr { int _00; unsigned int _04; unsigned char _08; unsigned char _09; unsigned char _0A; unsigned char _0B; unsigned char _0C; char _0D[3]; char* _10; int _14; unsigned char _18; unsigned char _19; unsigned char _1A; unsigned char _1B; unsigned char _1C; char _1D[3]; short _20; short _22; short _24; short _26; short _28; short _2A; short _2C; short _2E; short _30; short _32; short _34; short _36; int _38; };
 
 struct Ps2RegPair { int _00; int _04; };
 struct Ps2RegShort4 { short _00; short _02; short _04; short _06; };
@@ -892,7 +893,132 @@ extern "C" s64 func_00257D30(unsigned int x)
     return (int)~r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257D90);
+struct Ps2Table { s64 _00; s64 _08; int _10; int _14; int _18; int _1C; int _20[1]; };
+extern "C" void* func_0018BD90(int size, int tag);
+
+extern "C" Ps2Table* func_00257D90(int index)
+{
+    int dims[32];
+    Ps2Slot64q* slot;
+    s64 f;
+    int n;
+    int prev;
+    int size;
+    int i;
+    Ps2Table* t;
+    n = 0;
+    slot = &D_00474420[index];
+    f = slot->_00;
+    if (f & 1) {
+        dims[n++] = 1;
+    }
+    if (f & 2) {
+        dims[n++] = 1;
+    }
+    if (f & 4) {
+        dims[n++] = 8;
+    }
+    if (f & 8) {
+        dims[n++] = 1;
+    }
+    if (f & 0x40) {
+        dims[n++] = 1;
+    }
+    if (f & 0x20) {
+        dims[n++] = 16;
+    }
+    if (f & 0x80) {
+        dims[n++] = 11;
+    }
+    if (f & 0x200) {
+        dims[n++] = 1;
+    }
+    if (f & 0x800) {
+        dims[n++] = 2;
+    }
+    if (f & 0x1000) {
+        dims[n++] = 4;
+    }
+    if (f & 0x2000) {
+        dims[n++] = 2;
+    }
+    if (f & 0x100) {
+        dims[n++] = 6;
+    }
+    if (f & 0x4000) {
+        dims[n++] = 8;
+    }
+    if (f & 0x8000) {
+        dims[n++] = 13;
+    }
+    if (f & 0x40000) {
+        dims[n++] = 1;
+    }
+    if (f & 0x20000) {
+        dims[n++] = 2;
+    }
+    if (f & 0x100000) {
+        dims[n++] = 1;
+    }
+    if (f & 0x1000000) {
+        dims[n++] = 3;
+    }
+    if (f & 0x80000) {
+        dims[n++] = 6;
+    }
+    if (f & 0x800000) {
+        dims[n++] = 8;
+    }
+    if (f & 0x2000000) {
+        dims[n++] = 16;
+    }
+    if (f & 0x4000000) {
+        dims[n++] = 2;
+    }
+    if (f & 0x10000000) {
+        dims[n++] = 2;
+    }
+    if (f & 0x8000000) {
+        dims[n++] = 8;
+    }
+    if (f & 0x20000000) {
+        dims[n++] = 5;
+    }
+    if (f & 0x40000000) {
+        dims[n++] = 8;
+    }
+    if (f & 0x400) {
+        dims[n++] = 8;
+    }
+    if (f & 0x10000) {
+        dims[n++] = 8;
+    }
+    if (f & 0x200000) {
+        dims[n++] = 4;
+    }
+    if (f & 0x80000000u) {
+        dims[n++] = 3;
+    }
+    size = 1;
+    prev = 0;
+    for (i = 0; i < n; i++) {
+        prev = size;
+        size *= dims[i];
+    }
+    t = (Ps2Table*)func_0018BD90(size * 4 + 0x28, 0x11);
+    if (t) {
+        t->_14 = 0;
+        t->_00 = slot->_00;
+        t->_08 = 0;
+        t->_10 = index;
+        t->_18 = (int)sqrt((double)prev);
+        t->_1C = size;
+        for (i = 0; i < size; i++) {
+            t->_20[i] = -1;
+        }
+    }
+    return t;
+}
 
 extern "C" void func_00258290(void)
 {
