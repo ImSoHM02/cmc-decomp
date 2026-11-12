@@ -24,7 +24,11 @@ Open targets, in order
    (colour out), 0x2CC (float), 0x8C(0x10); D_00473CC0 is an igClearAttr (`_color` 0x10,
    `_colorPacked = func_001DC8D0(&_color, 1)`, `_depth = f` (double, func_002A64A8 is the
    float-to-double helper), `_depthF = f`); then push/pop runs through func_00201D50/func_00201E30
-   and func_002281D0 like func_00204750 (line ~9846) as the template. Identify the classes first.
+   and func_002281D0 like func_00204750 (line ~9846) as the template. The node is an igGroup
+   subclass (`_childList` 0x1C, bool 0x20, float 0x24, bool 0x40 cleared after func_0020FE20);
+   traversal fields are igCommonTraversal's (0x20 caps, 0x34 stack, 0x3C vc, 0x44 sorter).
+   func_0020FF60 is defined `int ()` returning 0 but the caller masks `& 0xFF`: give it
+   `bool (node, igCapabilityManager*)` (check its bytes); the flags are gp-relative bytes.
 2. igTransformSequence1_5 vfunc54 (0x22D8E0, 268 instr, 64-bit time math).
 3. func_00209FF0 / func_0021E480 (296 each, data-stack pushes and many callees).
 4. vfunc9C/vfunc7C after a rename batch; vfuncDC (slot 0xDC) likewise.
