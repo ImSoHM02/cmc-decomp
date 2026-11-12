@@ -8632,7 +8632,26 @@ float igVertexArray2Helper::vfuncEC(int kind, int size, bool isSigned, int shift
     unsigned int bias = (1 << (23 - shift)) + (isSigned ? 1 << intBits : 0);
     if (floats) {
         for (int i = 0; i < floats->_count; i++) {
-            QUANTIZE(((float*)floats->_data)[i]);
+            float value = ((float*)floats->_data)[i];
+            int q = (int)((float)(1 << shift) * (value + (float)(1 << intBits)));
+            if (chars) {
+                chars->append(q);
+            } else if (uchars) {
+                uchars->append(q);
+                q = (unsigned char)q;
+            } else if (shorts) {
+                shorts->igTDataList<short>::append(q);
+            } else if (ushorts) {
+                ushorts->append(q);
+                q = (unsigned short)q;
+            }
+            int b = q + exponent;
+            float error = value - (*(float*)&b - (float)bias);
+            float m = maxError < 0.0f ? -maxError : maxError;
+            float a = error < 0.0f ? -error : error;
+            if (a > m) {
+                maxError = error;
+            }
         }
     } else if (vec2s) {
         int k;
