@@ -6592,3 +6592,8 @@ twice (`D_004742F0[D_0047A9D0] >> 27`, later `>> 22`) in place of a local, so th
 a later load (a1/a2 swap fixed). `func_00261FD0` (about 7) and `func_00243C20` (about 120, one schedule
 difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColors)` (the game's `xor`/`beqz`;
 `!=` gives `beq`).
+
+## alch391
+- igVertexArrayHelper `vfunc54` (0x230D40): not written. Its first parameter is a pointer (it reads `0x20(a1)`, a list of igGeometryAttr) behind `(int, int)`, and it calls slot 0x68 `(attr, newAttr, igUnsignedIntList*)` and 0x5C `(attr, igUnsignedIntList*)`, both still `Fv` placeholders: slot-signature gaps (docs/proposed-names.md).
+- `func_0021E480` (igIntersectTraversal geometry callback, 1184 bytes): 137 -> 87 diff in six builds; guarded with a row. `hasMeta(igNode::_Meta)`, reversed float declarations and a function-level `unsigned int i;` fixed most registers; left: i/attr swap s0/s5 and one missing release copy.
+- igTransformSequence1_5 `vfunc54` (1064 bytes): 193 -> 12 diff in eight builds; guarded with a row (block `build/alch391/s54b.txt`). The ping-pong test as `unsigned long cycles = (unsigned int)func_0022BAE0(...); if ((int)cycles & 1)` gave the target's `dsll32/dsrl32/dsll32/dsra32` (183 -> 12; asked for a ruling); the mode-3 branch written first with the other modes' early return in the else; locals `frac, index1, index0` for the frame slots. Left: `list`/`last` swap s1/s5. `last` computed once after the if/else: 246.

@@ -1,31 +1,28 @@
-# alchemy_1DDC30 hand-off (after alch386)
-Scripts: `build/alch386/` (R set in apply.py, guard.py, log1.py, mkloop.py, mkmul.py, ins.py;
-the other copies from alch383 still point at older worktrees). mkloop.py SRC DST FORM [HEAD]
-rewrites the three `dir[i] *= D` triples of func_002127C0's draft; ins.py PATH LINE TEXT inserts
-a text file after a line. try.sh writes its diff to `build/try/alchemy_1DDC30.chk`.
+# alchemy_1DDC30 hand-off (after alch391)
+Scripts: `build/alch391/` (R set in apply.py, guard.py, ins.py, app.py). ins.py PATH LINE TEXT
+inserts a text file after a line; app.py DOC TEXT appends a text file to a doc. try.sh writes
+its diff to `build/try/alchemy_1DDC30.chk`. Run try.sh, cp and git as separate plain commands
+(a chained `cp; sed; try.sh` and a printf with backticks were refused by the harness).
 
-alch386
-- func_002127C0 (cube-map texel read, 1096 bytes) exact and bare. Levers: C89 declarations
-  `bpp, x, pixels, width, y, height` assigned in load order (integer registers), and a
-  module-local `static inline void scaleVec3(float* v, const float& s)` for the three 0.5
-  scales: the reference reloads the scale after each store and stops store-to-load forwarding,
-  as the target. By value: 222 diff; written out: 157; a 3-pass loop is not unrolled (237).
-  The `const float&` parameter is asked for a ruling (codegen evidence; three repeats).
-- igVertexArrayHelper vfunc9C (0x22EF10) and vfunc7C (0x2320A0) take three arguments (a1, a2,
-  a3) behind `Fv` placeholders: slot-signature gaps (vfunc9C in docs/proposed-names.md). Not
-  written.
-- igVertexArrayHelper vfunc54 (0x230D40, `(int, int)`) calls this->vfunc68 and this->vfunc5C
-  (both wait for argument types) and igGeometryAttr slot 0x9C: blocked on those signatures.
-
-- func_0020FF70 (group clear-and-draw callback, 1072 bytes) exact and bare, second build:
-  plain C from m2c, view `UnkClearGroup`, `D_00473CC0` an igClearAttr, and func_0020FF60
-  redefined `bool (igObject*, igCapabilityManager*)` (bytes unchanged). Its unknown class
-  (an igGroup subclass) is still to be named.
+alch391 (no exact matches; two guarded near-matches with rows)
+- igTransformSequence1_5 `vfunc54` (0x22D8E0): 12 diff, block `build/alch391/s54b.txt`.
+  Left: `list`/`last` swap s1/s5. The ping-pong `(unsigned int)` / `(int)cycles & 1` spelling
+  waits for a ruling. vfunc60 (0x22E2D0) and vfunc68 (0x22DDD0) have the same time code: write
+  them from this body once it is settled.
+- `func_0021E480` (igIntersectTraversal geometry callback): 87 diff, block
+  `build/alch391/e480f.txt`. Left: i/attr swap s0/s5 and one missing release copy (`move a0,s2`).
+  `hasMeta(igNode::_Meta)`, reversed float declarations and a function-level `unsigned int i;`
+  were the levers.
+- igVertexArrayHelper `vfunc54`: not written; its first argument is an `igGeometry*` and it
+  calls slots 0x68/0x5C with arguments (docs/proposed-names.md, alch391 entry). Waits for a
+  rename batch.
 
 Open targets, in order
-1. igTransformSequence1_5 vfunc54 (0x22D8E0, 268 instr, 64-bit time math).
-2. func_00209FF0 / func_0021E480 (296 each, data-stack pushes and many callees).
-3. vfunc9C/vfunc7C after a rename batch; vfuncDC (slot 0xDC) likewise.
+1. igTransformSequence1_5 vfunc54's last swap (row), then vfunc60/vfunc68 from it.
+2. `func_00209FF0` (296 instructions, alchemy_1DDC30; data-stack pushes through
+   func_0022AF20, func_00201A90/func_00201B60; m2c draft in alchemy_2078B0).
+3. The rest of `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20 100 500`, smallest first.
+4. igVertexArrayHelper vfunc7C/vfunc90 rows (colour7 lead).
 
-Skip: as the alch386 brief's Skip list, plus every function with a hard-functions row.
-Rows to read: igVertexArrayHelper vfunc90, func_002132F0, func_0020AD20.
+Skip: as the alch391 brief's Skip list, plus every function with a hard-functions row.
+Rows to read: igTransformSequence1_5 vfunc54, func_0021E480 (both alch391).
