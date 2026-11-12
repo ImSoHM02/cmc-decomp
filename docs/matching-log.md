@@ -6832,3 +6832,8 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
 - `func_00225DF0` (0x225DF0, 1648 bytes): guarded at 107 diff (row), registers only. New `UnkProjectorNode` fields from its use: `_childList` 0x1C, `_initialized` 0x20, `_casterList` 0x54, `_drawCasters` 0x8C, `_attr94`, `_attr9C`, `_attrB0`, `_attrE4`.
 - igTransformSequence1_5 `vfuncE0` skipped: its slot takes an `unsigned char` channel mask (the asm masks `a1` with 0xFF and stores it at 0x48), but the header declares `vfuncE0()`; the mangled name `vfuncE0__22igTransformSequence1_5Fv` has to change first (rename batch).
 - `func_0020B1A0` (0x20B1A0, 364 bytes): guarded at 33 diff (row), registers only in the inline push/pop; typed parameters took it from 38 to 33.
+
+## alch416
+- igVertexArray2Helper `vfuncEC` (0x1ACBA0, 986 instructions): written whole from the m2c draft, guarded at 812 (151 in an aligned op diff; row). Levers: `igDynamicCast<T>` for the four source-list casts; a function-local `QUANTIZE` macro for the 16 quantize steps; a new `igTDataList<T>::append(const T&)` (the reference parameter makes the converted value its own register, as the target); C89 loop counters for the vec2/vec3 loops and in-loop ones for vec4. equiv_check NOTE only.
+- igEventTracker `vfunc60` not written: it calls `_callStackTracer->vfunc58(D_003F0010, value + 1)` and passes the result to `_callStacks->vfunc64`, but igCallStackTracer slot 0x58 is declared `unsigned int* vfunc58()` (`vfunc58__17igCallStackTracerFv`, matched; the base ignores its arguments). Listed in proposed-names; vfunc60 waits for that rename.
+- Scripts in `build/alch416/`: `hdr416b.py` (the append member), `ed1.py`..`ed3.py` (block edits), `opdiff.py` (now normalises 1911B0's names).

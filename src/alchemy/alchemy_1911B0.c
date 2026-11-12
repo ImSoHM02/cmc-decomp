@@ -8578,7 +8578,105 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
     }
 }
 
+#ifdef NON_MATCHING
+/* hand: alch416. One quantize step of vfuncEC: value scaled to a fixed-point int, appended to the
+   one list made for the size and sign, then the rounding error kept when larger. */
+#define QUANTIZE(value) \
+    { \
+        float v_ = (value); \
+        int q_ = (int)((float)(1 << shift) * (v_ + (float)(1 << intBits))); \
+        if (chars) { \
+            chars->append(q_); \
+        } else if (uchars) { \
+            uchars->append(q_); \
+        } else if (shorts) { \
+            shorts->igTDataList<short>::append(q_); \
+        } else if (ushorts) { \
+            ushorts->append(q_); \
+        } \
+        int b_ = q_ + exponent; \
+        float e_ = v_ - (*(float*)&b_ - (float)bias); \
+        float m_ = maxError < 0.0f ? -maxError : maxError; \
+        float a_ = e_ < 0.0f ? -e_ : e_; \
+        if (a_ > m_) { \
+            maxError = e_; \
+        } \
+    }
+
+float igVertexArray2Helper::vfuncEC(int kind, int size, bool isSigned, int shift, int index) {
+    igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, kind, index);
+    igFloatList* floats = igDynamicCast<igFloatList>(data->_data);
+    igVec2fList* vec2s = igDynamicCast<igVec2fList>(data->_data);
+    igVec3fList* vec3s = igDynamicCast<igVec3fList>(data->_data);
+    igVec4fList* vec4s = igDynamicCast<igVec4fList>(data->_data);
+    float maxError = 0.0f;
+    igRef<igCharList> chars((igCharList*)NULL);
+    igRef<igUnsignedCharList> uchars((igUnsignedCharList*)NULL);
+    igRef<igShortList> shorts((igShortList*)NULL);
+    igRef<igUnsignedShortList> ushorts((igUnsignedShortList*)NULL);
+    if (size == 1 && isSigned) {
+        chars.instantiate(NULL, igTakeReference());
+    } else if (size == 1 && !isSigned) {
+        uchars.instantiate(NULL, igTakeReference());
+    } else if (size == 2 && isSigned) {
+        shorts.instantiate(NULL, igTakeReference());
+    } else if (size == 2 && !isSigned) {
+        ushorts.instantiate(NULL, igTakeReference());
+    }
+    int bits = size * 8;
+    if (bits < shift + isSigned) {
+        shift = 2;
+    }
+    int intBits = bits - isSigned - shift;
+    int exponent = (150 - shift) << 23;
+    unsigned int bias = (1 << (23 - shift)) + (isSigned ? 1 << intBits : 0);
+    if (floats) {
+        for (int i = 0; i < floats->_count; i++) {
+            QUANTIZE(((float*)floats->_data)[i]);
+        }
+    } else if (vec2s) {
+        int k;
+        int i;
+        for (i = 0; i < vec2s->_count; i++) {
+            for (k = 0; k < 2; k++) {
+                QUANTIZE(vec2s->get(i)[k]);
+            }
+        }
+        data->_componentSize = 2;
+    } else if (vec3s) {
+        int k;
+        int i;
+        for (i = 0; i < vec3s->_count; i++) {
+            for (k = 0; k < 3; k++) {
+                QUANTIZE(vec3s->get(i)[k]);
+            }
+        }
+        data->_componentSize = 3;
+    } else if (vec4s) {
+        for (int i = 0; i < vec4s->_count; i++) {
+            for (int k = 0; k < 4; k++) {
+                QUANTIZE(vec4s->get(i)[k]);
+            }
+        }
+        data->_componentSize = 4;
+    }
+    if (chars) {
+        data->_data = chars;
+    } else if (uchars) {
+        data->_data = uchars;
+    } else if (shorts) {
+        data->_data = shorts;
+    } else if (ushorts) {
+        data->_data = ushorts;
+    }
+    data->_componentFraction = shift;
+    return maxError;
+}
+
+#undef QUANTIZE
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2HelperFiibii);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB10);
 

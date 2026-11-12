@@ -83,6 +83,18 @@ public:
             ((T*)_data)[index] = value;
         }
     }
+    /* hand: alch416. Appends value, growing the list by one, the count read through the
+       accessors (reread1); the const T& parameter puts the converted value in its own
+       register before the count is read (igVertexArray2Helper vfuncEC). */
+    void append(const T& value) {
+        int n = getCount();
+        if (n < getCapacity()) {
+            _count++;
+        } else {
+            func_0013A480(this, n + 1, sizeof(T));
+        }
+        ((T*)_data)[n] = value;
+    }
     /* hand: alch267 (refs1 ruling). Index of the first element equal to v at or after start,
        -1 when absent. Inlined in func_0013AE30. */
     int find(const T& v, int start) {
