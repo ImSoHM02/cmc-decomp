@@ -30,6 +30,8 @@ public:
     /* hand: alch233. 0x145070, type 13 (marker) records, from func_00158F90. */
     igEventRecord(int markerId, int x18, int x1C, int x2C, const char* name, int x34, int x38, int x40,
                   int x44);
+    /* hand: rename40. 0x144F90, a 0x90-byte copy; igEventTracker 0x60 and 0x90 copy-construct a local record (alch410). */
+    igEventRecord(const igEventRecord& other);
     ~igEventRecord();
     static void operator delete(void* object) { func_0014F780(object); }
     /* hand: alch230. The type tests of slots 0x84, 0x88 and 0xA4 load _type twice; read once
@@ -83,11 +85,11 @@ public:
     virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(igEventRecord* record, int value); /* 0x60: 0x8C passes a record it marked type 3 and -1 */ /* hand: alch231; return type unknown */
+    virtual int vfunc60(igEventRecord* record, int value); /* 0x60: encodes record into _eventRecords and returns its offset; 0x8C passes a record it marked type 3 and -1 */ /* hand: alch231, rename40 */
     virtual igResult vfunc64(int offset, igEventRecord* record); /* 0x64 decodes the record at offset in _eventRecords */ /* hand: alch227, from 0x9C and 0xA4 */
     virtual igResult vfunc68(int offset, int* value); /* 0x68: reads a 7-bit packed value from _eventRecords */ /* hand: alch80 */
     virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: sig1, a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual igResult vfunc70(int offset, int* size); /* 0x70 recovers the size of the record at offset (0x60 calls it for type 3/8 records) */ /* hand: rename40 */
     virtual int vfunc74(int value); /* 0x74 hash probe: the record offset whose vfunc6C value is value, -1 if none */ /* hand: alch220 */
     virtual void vfunc78(int first, int last, int* count, int* typeCounts, int* otherCount, unsigned int* allocated, unsigned int* freed, unsigned int* current, unsigned int* peak, unsigned int* largest, unsigned int* mark1Current, int mark1, int mark1Hit, unsigned int* mark2Current, int mark2, int mark2Hit); /* 0x78: memory statistics over records first..last (-1: _count - 1): record count, per-type counts (typeCounts may be null, 32 entries), allocated (type 1) and freed (type 3) totals, current and peak use, largest allocation, current use at the mark1Hit-th and mark2Hit-th marker (type 13) with ids mark1 and mark2 (-1: the last one); then otherCount counts the hashed records in range that are not of type 2, 3, 7 or 8 */ /* hand: alch232 */
     virtual void vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8); /* 0x7C: from record index first to last (-1: _count - 1), counts the records of type 6 and 8 whose _name is name and sums their _size */ /* hand: alch231 */
@@ -95,7 +97,7 @@ public:
     virtual int vfunc84(); /* 0x84: the number of live records (not of type 3, 8, 2 or 7) */ /* hand: alch228 */
     virtual int vfunc88(int* index); /* 0x88: from *index on, the offset of the next live record (not of type 3, 8, 2 or 7), *index moved past it; -1 at the end */ /* hand: alch229 */
     virtual void vfunc8C(const char* name); /* 0x8C: marks type 3 every live record whose call stack has a symbol containing name (not D_00429D10) */ /* hand: alch231; return type unknown */
-    virtual void vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) */ /* hand: alch227; return type unknown */
+    virtual int vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) and returns the length written */ /* hand: alch227, rename40 */
     virtual igResult vfunc94(unsigned int key, char* name, char* buffer, int size); /* 0x94 looks key up (vfunc98, 0xFF-byte symbol and file buffers) and formats it through _callStackTracer's 0x68; returns vfunc98's result */ /* hand: rename23 */
     virtual igResult vfunc98(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x98: _locations->vfunc64 with the same arguments, falling back on _callStackTracer */ /* hand: alch231 */
     virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (vfunc64, vfunc90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand: alch80, alch229 */
