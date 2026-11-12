@@ -762,7 +762,158 @@ extern "C" void func_002482E0(unsigned int count)
     }
 }
 
+#ifdef NON_MATCHING
+extern signed char D_0046E7B0;
+extern int D_003F8F80;
+extern int D_003F8F90;
+extern int D_003F8F94;
+extern int D_003F8F98;
+extern Ps2GifTag D_003F8F70;
+extern int D_003F8E70;
+extern Ps2GifTag D_0047A9B0;
+extern "C" void func_00244560();
+extern "C" void func_00244ED0(int a);
+
+static inline void checkSpace()
+{
+    if (!((unsigned int)(D_0047A5A4->_30 + 0x110) < D_0047A5A4->_28)) {
+        if (D_0047A4D0) {
+            func_00244560();
+        } else {
+            func_00244ED0(1);
+        }
+    }
+}
+
+extern "C" void func_00248680(int count, int* lengths)
+{
+    int sizes[16];
+    int used = 0;
+    int first = 0;
+    int flush;
+    void* colors;
+    int noColors;
+    int max;
+    int total;
+    int k;
+    int i;
+    Ps2GifTag* p;
+    int len;
+    int mask;
+
+    if (D_0046E7B0) {
+        D_0046E7B0 = 0;
+        *(int*)&D_0047A9B0 = D_003F8F80;
+        D_0047A9B0._4 = D_003F8F90;
+        D_0047A9B0._8 = D_003F8F94;
+        D_0047A9B0._C = D_003F8F98;
+    }
+    flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
+    setPrim(7);
+    colors = D_0047A9A0;
+    noColors = colors == 0;
+    if (D_0047A8E0 ^ noColors) {
+        D_0047A8E0 = noColors;
+        D_003F94D8 |= 0x11;
+        D_0047A938++;
+    }
+    if (D_0047A8C8 & 0x20) {
+        D_0047A8C8 &= ~7;
+        D_0047A8C8 |= colors ? 2 : 0;
+        D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        D_0047A8C8 |= D_0047A950 ? 1 : 0;
+        func_00254F60();
+        func_002558F0();
+        func_00256930();
+        D_0047A8D8 = func_0024A060;
+    } else {
+        if ((D_004742F0[D_0047A9D0] >> 22) & 1) {
+            D_0047A8C8 &= ~7;
+            D_0047A8C8 |= colors ? 2 : 0;
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+            D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        }
+        D_0047A8D0 = 0;
+        D_0047A8D8 = (void (*)(int, int))func_0024A720;
+        flushState(0x1FF);
+    }
+    if (flush) {
+        func_00241C40();
+    }
+    max = D_003F9506;
+    checkSpace();
+    total = 0;
+    k = 0;
+    while (count != 0) {
+        len = *lengths - used;
+        if (total + len <= max) {
+            total += len;
+            sizes[k++] = len;
+            lengths++;
+            count--;
+            used = 0;
+        } else {
+            sizes[k] = max - total;
+            total = max;
+            if (sizes[k] & 1) {
+                sizes[k] = sizes[k] - 1;
+                total = max - 1;
+                if (sizes[k] > 2) {
+                    used += sizes[k++] - 2;
+                } else {
+                    used = 0;
+                    total = max - 3;
+                }
+            } else {
+                used += sizes[k++] - 2;
+            }
+        }
+        if (total >= max - 3 || k >= 16 || count == 0) {
+            p = (Ps2GifTag*)D_0047A5A4->_30;
+            D_003F8F70._0 = k;
+            D_003F8E70 = k;
+            *p++ = D_003F8F70;
+            *(int*)&D_0047A9B0 = D_003F8F80;
+            for (i = 0; i < k; i++) {
+                len = sizes[i];
+                D_0047A9B0._4 = len;
+                *p++ = D_0047A9B0;
+                D_0047A9B0._0++;
+                D_0047A8F8 += len - 2;
+            }
+            D_0047A5A4->_30 = (int)p;
+            D_0047A8D8(total, first);
+            D_0047A8F0 += total;
+            mask = D_0047D0A8;
+            if (mask & 1) {
+                D_0047A910 += total;
+            }
+            if (mask & 2) {
+                D_0047A920 += total;
+            }
+            if (mask & 4) {
+                D_0047A918 += total;
+            }
+            if (mask & 8) {
+                D_0047A928 += total;
+            }
+            if (mask & 0x10) {
+                D_0047A930 += total;
+            }
+            first += total;
+            checkSpace();
+            total = 0;
+            k = 0;
+            if (used) {
+                first -= 2;
+            }
+        }
+    }
+    D_003F8E70 = 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00248680);
+#endif
 
 extern "C" void func_00248CF0(unsigned int count, unsigned short* indices)
 {
