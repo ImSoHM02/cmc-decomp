@@ -10780,7 +10780,281 @@ void igPsx2VisualContext::vfunc24() {
     igVisualContext::vfunc24();
 }
 
+#ifdef NON_MATCHING
+extern const char D_004354A8[]; /* "ucodeConfig" */
+extern const char D_004354B8[]; /* "ucodeSym" */
+extern const char D_00433030[];
+extern const char D_00433060[];
+extern const char D_00433090[];
+extern const char D_004330C0[];
+extern const char D_004330F0[];
+extern const char D_00433120[];
+extern const char D_00433150[];
+extern const char D_00433180[];
+extern const char D_004331B0[];
+extern const char D_004331E0[];
+extern const char D_00433210[];
+extern const char D_00433240[];
+extern const char D_00433270[];
+extern const char D_004332A0[];
+extern const char D_004313C0[]; /* "IG_GFX_CAPABILITY_MAX_TEXTURE_STAGES" */
+extern const char D_004354D0[]; /* "IG_GFX_TEXTURE_SYNC_MODE_PSX2" */
+extern const char D_004354F0[]; /* "useWatchdog" */
+extern const char D_00435500[]; /* "useSlowSpotLight" */
+extern const char D_00435520[]; /* "useEyeLocalLight" */
+extern const char D_00435538[]; /* "lockDMAVif1" */
+extern const char D_00435548[]; /* "lockDMAGif" */
+extern const char D_00435558[]; /* "showGuardBand" */
+extern "C" bool func_0023DA20(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a);
+extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a);
+extern "C" void func_00258D90(int buffer, int size);
+extern "C" void func_00241FE0(int mode);
+extern "C" void func_00242000(int mode);
+extern "C" void func_0025B2C0(int enable);
+extern "C" void func_00260580(int mode);
+extern "C" void func_00243E70(bool enable);
+extern "C" void func_00242060(int mode, int colorBits, int depthBits, const char* config, const char* sym);
+extern "C" void func_00259550(int channel);
+extern "C" void func_00240090(int enable);
+extern "C" void func_001BCB80(igPsx2VisualContext* context);
+extern "C" void func_001C25B0(igPsx2VisualContext* context);
+extern "C" void func_001C2EC0(igPsx2VisualContext* context);
+/* Sets the display mode with the microcode names (invented). */
+static inline void setDisplayMode(int mode, int colorBits, int depthBits, const igRef<igStringObj>& config,
+                                  const igRef<igStringObj>& sym) {
+    func_00242060(mode, colorBits, depthBits, config->getString(), sym->getString());
+}
+igResult igPsx2VisualContext::vfunc78() {
+    bool watchdog;
+    bool slowSpotLight;
+    bool eyeLocalLight;
+    bool lockDma;
+    bool guardBand;
+    int width;
+    int height;
+    igPsx2BufEntry* buf;
+    igRegistry* registry;
+    int color;
+    int stencil;
+    int depth;
+    vfunc74();
+    igRef<igStringObj> config(igStringObj::instantiateFromPool(func_001AEDC0(this)), igTakeOver);
+    igRef<igStringObj> sym(igStringObj::instantiateFromPool(func_001AEDC0(this)), igTakeOver);
+    int size;
+    int syncMode;
+    int i;
+    igPsx2BufList* list = (igPsx2BufList*)_pBufList;
+    buf = &list->_data[_currentBuf];
+    if (buf->_1C != 0 && buf->_1C != 1 && buf->_1C != 2) {
+        buf = NULL;
+        for (i = 0; i < list->_count - list->_activeCount; i++) {
+            buf = &list->_data[i];
+            if (buf->_1C == 0 || buf->_1C == 1 || buf->_1C == 2) {
+                _currentBuf = i;
+                break;
+            }
+        }
+    }
+    if (buf == NULL) {
+        return D_0042B278;
+    }
+    if (_videoMode._01 == 1) {
+        if (_videoMode._08 == 0) {
+            func_00241FE0(0);
+        } else if (_videoMode._08 == 1) {
+            func_00241FE0(1);
+        }
+        func_00242000(_videoMode._04);
+    } else {
+        func_00241FE0(0);
+        func_00242000(2);
+    }
+    if (_videoMode._0C < 40.0f) {
+        func_0025B2C0(1);
+    }
+    int colorBits = vfuncD0(_currentBuf);
+    int stencilBits = vfuncD4(_currentBuf);
+    int depthBits = vfuncD8(_currentBuf);
+    if (colorBits >= 32 || colorBits <= 0) {
+        color = 32;
+    } else if (colorBits >= 24) {
+        color = 24;
+    } else {
+        color = 16;
+    }
+    if (stencilBits >= 8) {
+        stencil = 8;
+    } else if (stencilBits >= 6) {
+        stencil = 6;
+    } else if (stencilBits >= 4) {
+        stencil = 4;
+    } else {
+        stencil = 0;
+    }
+    if (depthBits >= 32) {
+        depth = 32;
+    } else if (depthBits >= 24) {
+        depth = 24;
+    } else {
+        depth = 16;
+    }
+    buf->_08 = color;
+    buf->_10 = stencil;
+    buf->_0C = depth;
+    buf->_14 = 0;
+    registry = D_00470908->_registry;
+    func_0023DA20(registry, 4, D_004354A8, &config, D_004328D0, 0);
+    func_0023DA20(registry, 4, D_004354B8, &sym, D_004328D0, 0);
+    func_0023DA10(registry, 4, D_00433030, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(3, size);
+    }
+    func_0023DA10(registry, 4, D_00433060, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(7, size);
+    }
+    func_0023DA10(registry, 4, D_00433090, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(8, size);
+    }
+    func_0023DA10(registry, 4, D_004330C0, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(9, size);
+    }
+    func_0023DA10(registry, 4, D_004330F0, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(10, size);
+    }
+    func_0023DA10(registry, 4, D_004331B0, &size, -1, 0);
+    if (size >= 0) {
+        func_00258D90(4, size);
+    }
+    func_0023DA10(registry, 4, D_004331E0, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(5, size);
+    }
+    func_0023DA10(registry, 4, D_00433210, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(6, size);
+    }
+    func_0023DA10(registry, 4, D_00433120, &size, -1, 0);
+    if (size >= 0) {
+        func_00258D90(0, size);
+    }
+    func_0023DA10(registry, 4, D_00433150, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(1, size);
+    }
+    func_0023DA10(registry, 4, D_00433180, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(2, size);
+    }
+    func_0023DA10(registry, 4, D_00433240, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(11, size);
+    }
+    func_0023DA10(registry, 4, D_00433270, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(12, size);
+    }
+    func_0023DA10(registry, 4, D_004332A0, &size, -1, 0);
+    if (size > 0) {
+        func_00258D90(13, size);
+    }
+    func_00166100(registry, 4, D_004313C0, &_maxStageNum, 1, 0);
+    _maxStageNum = _maxStageNum < 16 ? _maxStageNum : 16;
+    _maxStageNum = _maxStageNum > 1 ? _maxStageNum : 1;
+    syncMode = 0;
+    func_00166100(registry, 4, D_004354D0, &syncMode, 1, 0);
+    func_00260580(syncMode);
+    watchdog = true;
+    func_001668A0(registry, 4, D_004354F0, &watchdog, true, 0);
+    func_00243E70(watchdog);
+    func_001C25B0(this);
+    int bits = color + stencil;
+    bits = bits < 32 ? bits : 32;
+    int mode;
+    int videoMode = _videoMode._14;
+    if (videoMode != 2 && videoMode != 3) {
+        if (videoMode == 0) {
+            switch (buf->_00) {
+            case 0x100:
+                mode = 0;
+                break;
+            case 0x140:
+                mode = 1;
+                break;
+            case 0x180:
+                mode = 2;
+                break;
+            case 0x200:
+                mode = 3;
+                break;
+            default:
+                mode = 4;
+                buf->_00 = 0x280;
+                buf->_04 = 0x1C0;
+                break;
+            }
+            setDisplayMode(mode, bits, depth, config, sym);
+        } else if (videoMode == 1) {
+            switch (buf->_00) {
+            case 0x100:
+                mode = 5;
+                break;
+            case 0x140:
+                mode = 6;
+                break;
+            case 0x180:
+                mode = 7;
+                break;
+            case 0x200:
+                mode = 8;
+                break;
+            default:
+                mode = 9;
+                buf->_00 = 0x280;
+                buf->_04 = 0x240;
+                break;
+            }
+            setDisplayMode(mode, bits, depth, config, sym);
+        }
+    }
+    func_00243B90(&width, &height, 0, 0);
+    _iDisplayWidth = width;
+    _iDisplayHeight = height;
+    bool found = func_0023DA30(registry, 4, D_00435500, &slowSpotLight, false, 0);
+    if (found && slowSpotLight) {
+        func_0023DC70(0x18);
+    } else {
+        func_0023DC20(0x18);
+    }
+    func_0023DA30(registry, 4, D_00435520, &eyeLocalLight, false, 0);
+    if (eyeLocalLight) {
+        func_0023DC20(0x14);
+    } else {
+        func_0023DC70(0x14);
+    }
+    func_0023DA30(registry, 4, D_00435538, &lockDma, false, 0);
+    if (lockDma) {
+        func_00259550(1);
+    }
+    func_0023DA30(registry, 4, D_00435548, &lockDma, false, 0);
+    if (lockDma) {
+        func_00259550(2);
+    }
+    func_0023DA30(registry, 4, D_00435558, &guardBand, false, 0);
+    if (guardBand) {
+        func_00240090(1);
+    }
+    func_001BCB80(this);
+    _iContextOpen = true;
+    func_001C2EC0(this);
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__19igPsx2VisualContextFv);
+#endif
 
 void igPsx2VisualContext::vfunc84() {
     igVisualContext::vfunc84();
