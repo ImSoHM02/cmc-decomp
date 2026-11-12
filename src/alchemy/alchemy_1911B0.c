@@ -8491,7 +8491,79 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AE030);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AE0F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc08__15igVisualContextFi);
+extern igMemoryPool* D_00471DD0; /* driver data pool override */
+extern igMemoryPool* D_00471DD8; /* vertex pool override */
+extern igMemoryPool* D_00471DE0; /* internal pool override */
+extern igMemoryPool* D_00471DE8; /* temporary pool override */
+extern igMemoryPool* D_00471DF0; /* image pool override */
+extern igMemoryPool* D_00471DF8; /* texture pool override */
+extern igMemoryPool* D_00471E00; /* statistics pool override */
+extern igMemoryPool* D_00471E08; /* list pool override */
+extern "C" igMemoryPool* func_001AEDC0(igVisualContext* context);
+extern "C" igMemoryPool* func_001AEDF0(igVisualContext* context);
+
+/* Sets up the context's memory pools: each takes its global override when set, else the
+   numbered system pool when it differs from pool 0, else this object's pool; then makes the
+   timer and the custom state lists. */
+void igVisualContext::vfunc08(int arg) {
+    igObject::vfunc08(arg);
+    if (D_00471DD0) {
+        _driverDataMemoryPool = D_00471DD0;
+    } else if (func_00159600(0x11) != func_00159600(0)) {
+        _driverDataMemoryPool = func_00159600(0x11);
+    } else {
+        _driverDataMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DD8) {
+        _vertexMemoryPool = D_00471DD8;
+    } else if (func_00159600(8) != func_00159600(0)) {
+        _vertexMemoryPool = func_00159600(8);
+    } else {
+        _vertexMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DE0) {
+        _internalMemoryPool = D_00471DE0;
+    } else {
+        _internalMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DE8) {
+        _temporaryMemoryPool = D_00471DE8;
+    } else if (func_00159600(7) != func_00159600(0)) {
+        _temporaryMemoryPool = func_00159600(7);
+    } else {
+        _temporaryMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DF0) {
+        _imageMemoryPool = D_00471DF0;
+    } else if (func_00159600(0x17) != func_00159600(0)) {
+        _imageMemoryPool = func_00159600(0x17);
+    } else {
+        _imageMemoryPool = func_00160E30(this);
+    }
+    if (D_00471DF8) {
+        _textureMemoryPool = D_00471DF8;
+    } else if (func_00159600(10) != func_00159600(0)) {
+        _textureMemoryPool = func_00159600(10);
+    } else {
+        _textureMemoryPool = func_00160E30(this);
+    }
+    if (D_00471E00) {
+        _statisticsMemoryPool = D_00471E00;
+    } else {
+        _statisticsMemoryPool = func_00160E30(this);
+    }
+    if (D_00471E08) {
+        _listMemoryPool = D_00471E08;
+    } else if (func_00159600(6) != func_00159600(0)) {
+        _listMemoryPool = func_00159600(6);
+    } else {
+        _listMemoryPool = func_00160E30(this);
+    }
+    _timer = igTimer::instantiateFromPool(func_001AEDC0(this));
+    _timer->vfunc74();
+    _customStates.instantiate(func_001AEDF0(this));
+    _customFields.instantiate(func_001AEDF0(this));
+}
 
 void igVisualContext::vfunc20(int arg) {
     igObject::vfunc20(arg);
@@ -9035,8 +9107,8 @@ extern "C" void png_destroy_write_struct(void** png, void** info);
 
 /* Cleans up after a PNG read or write: frees the two pool blocks, destroys the libpng structs,
    closes and drops the file, and passes result through. */
-extern "C" int func_001B0490(igFileImagePng* image, void* png, void* info, void* endInfo, void* block1,
-                             void* block2, int result, bool reading) {
+extern "C" bool func_001B0490(igFileImagePng* image, void* png, void* info, void* endInfo, void* block1,
+                              void* block2, bool result, bool reading) {
     if (block1) {
         func_00160D80(image, block1);
     }
@@ -9150,7 +9222,209 @@ extern "C" int func_001B05C0(igFileImagePng* image, int bitDepth, int colorType,
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc7C__14igFileImagePngFPCc);
+struct UnkPngColor { unsigned char red; unsigned char green; unsigned char blue; }; /* libpng's png_color (a PLTE entry) */
+extern "C" char D_00435310[]; /* "1.0.8" */
+extern "C" int png_sig_cmp(unsigned char* sig, unsigned int start, unsigned int num);
+extern "C" void* png_create_read_struct_2(const char* version, void* errorPtr, void (*errorFn)(), void (*warnFn)(),
+                                          void* memPtr, void* (*mallocFn)(void*, unsigned int),
+                                          void (*freeFn)(void*, void*));
+extern "C" void png_set_sig_bytes(void* png, int count);
+extern "C" void png_set_mem_fn(void* png, void* memPtr, void* (*mallocFn)(void*, unsigned int),
+                               void (*freeFn)(void*, void*));
+extern "C" void* png_create_info_struct(void* png);
+extern "C" void png_set_read_fn(void* png, void* ioPtr, void (*readFn)(void*, unsigned char*, unsigned int));
+extern "C" void png_read_info(void* png, void* info);
+extern "C" void png_read_update_info(void* png, void* info);
+extern "C" unsigned int png_get_IHDR(void* png, void* info, unsigned int* width, unsigned int* height, int* bitDepth, int* colorType, int* interlaceType, int* compressionType, int* filterType);
+extern "C" unsigned int png_get_valid(void* png, void* info, unsigned int flag);
+extern "C" unsigned int png_get_sBIT(void* png, void* info, igPngSigBits** sigBits);
+extern "C" unsigned int png_get_PLTE(void* png, void* info, UnkPngColor** palette, int* numPalette);
+extern "C" unsigned int png_get_tRNS(void* png, void* info, unsigned char** trans, int* numTrans, void** transValues);
+extern "C" unsigned int png_get_rowbytes(void* png, void* info);
+extern "C" void png_read_row(void* png, unsigned char* row, unsigned char* displayRow);
+extern "C" void png_read_end(void* png, void* info);
+extern "C" bool func_001B0490(igFileImagePng* image, void* png, void* info, void* endInfo, void* block1,
+                              void* block2, bool result, bool reading);
+extern "C" int func_001B05C0(igFileImagePng* image, int bitDepth, int colorType, igPngSigBits* sigBits, int* format);
+extern "C" bool func_001B1240(igFileImagePng* image, void* png, void* info);
+
+/* Reads a PNG file: checks the signature, sets up libpng with the pool allocator, takes the
+   palette (at most 16 entries for a low-depth palette image) into the CLUT, picks the texture
+   format, then reads the rows bottom up, through an igImageConvert row converter for the
+   formats that need one. */
+bool igFileImagePng::vfunc7C(const char* name) {
+    unsigned int y;
+    bool lowDepth = false;
+    void* png;
+    void* info;
+    void* endInfo;
+    unsigned char sig[4];
+    unsigned int width;
+    unsigned int height;
+    int bitDepth;
+    int colorType;
+    int interlaceType;
+    int compressionType;
+    int filterType;
+    unsigned int outWidth;
+    unsigned int outHeight;
+    int outBitDepth;
+    int outColorType;
+    int outInterlaceType;
+    int outCompressionType;
+    int outFilterType;
+    igPngSigBits* sigBits;
+    int numPalette;
+    UnkPngColor* palette;
+    unsigned char* trans;
+    int numTrans;
+    void* transValues;
+    int srcFormat;
+    int imageSize;
+    int bytesPerRow;
+    unsigned int depth;
+    unsigned int bitsInt;
+    unsigned int bitsIdx;
+    unsigned int bitsRed;
+    unsigned int bitsGrn;
+    unsigned int bitsBlu;
+    unsigned int bitsAlpha;
+    unsigned int bitsDepth;
+    int rowImageSize;
+    unsigned int rowDepth;
+    int rowBufferSize;
+    igImageConvertFunc conv;
+    if (_pImage && _localImage) {
+        func_0014F610(_pImage);
+    }
+    _pImage = NULL;
+    _file = igFile::instantiateFromPool(func_00160E30(this));
+    if (!_file->vfunc5C(name, D_00434710)) {
+        return func_001B0490(this, NULL, NULL, NULL, NULL, NULL, false, true);
+    }
+    _file->vfunc64(sig, 1, 4);
+    bool isPng = !png_sig_cmp(sig, 0, 4);
+    if (!isPng) {
+        return func_001B0490(this, NULL, NULL, NULL, NULL, NULL, false, true);
+    }
+    D_00471EB0 = this;
+    png = png_create_read_struct_2(D_00435310, NULL, func_001B0400, func_001B0410, NULL, func_001B0390, func_001B03A0);
+    if (!png) {
+        return func_001B0490(this, NULL, NULL, NULL, NULL, NULL, false, true);
+    }
+    png_set_sig_bytes(png, 4);
+    D_00471EB0 = this;
+    png_set_mem_fn(png, NULL, func_001B0390, func_001B03A0);
+    info = png_create_info_struct(png);
+    if (!info) {
+        return func_001B0490(this, png, NULL, NULL, NULL, NULL, false, true);
+    }
+    endInfo = png_create_info_struct(png);
+    if (!endInfo) {
+        return func_001B0490(this, png, info, NULL, NULL, NULL, false, true);
+    }
+    png_set_read_fn(png, _file, func_001B03B0);
+    png_read_info(png, info);
+    png_get_IHDR(png, info, &width, &height, &bitDepth, &colorType, &interlaceType, &compressionType, &filterType);
+    if (colorType & 1) {
+        if (bitDepth < 5) {
+            lowDepth = true;
+        }
+    }
+    bool ok = func_001B1240(this, png, info);
+    if (!ok) {
+        return func_001B0490(this, png, info, endInfo, NULL, NULL, ok, true);
+    }
+    png_read_update_info(png, info);
+    png_get_IHDR(png, info, &outWidth, &outHeight, &outBitDepth, &outColorType, &outInterlaceType, &outCompressionType, &outFilterType);
+    sigBits = NULL;
+    if (png_get_valid(png, info, 2)) {
+        png_get_sBIT(png, info, &sigBits);
+    }
+    if (outInterlaceType) {
+        return func_001B0490(this, png, info, endInfo, NULL, NULL, false, true);
+    }
+    numPalette = 0;
+    palette = NULL;
+    png_get_PLTE(png, info, &palette, &numPalette);
+    png_get_tRNS(png, info, &trans, &numTrans, &transValues);
+    if (numPalette > 0 && outColorType == 3) {
+        bool hasAlpha = png_get_valid(png, info, 0x10) != 0;
+        if (lowDepth && numPalette > 16) {
+            numPalette = 16;
+        }
+        unsigned char* clut = (unsigned char*)func_00160BE0(this, numPalette * 4, 0x80);
+        for (int i = 0, j = 0; i < numPalette; i++, j += 4) {
+            clut[j + 0] = palette[i].red;
+            clut[j + 1] = palette[i].green;
+            clut[j + 2] = palette[i].blue;
+            clut[j + 3] = 0xFF;
+            if (i < numTrans && hasAlpha) {
+                clut[j + 3] = trans[i];
+            }
+        }
+        _pClut.instantiate(func_00160E30(this));
+        _pClut->vfunc58(7, numPalette, clut);
+        func_00160D80(this, clut);
+    }
+    _pfmt = (IG_GFX_TEXTURE_FORMAT)func_001B05C0(this, outBitDepth, outColorType, sigBits, &srcFormat);
+    if (_pfmt == -1) {
+        return func_001B0490(this, png, info, endInfo, NULL, NULL, false, true);
+    }
+    if (lowDepth && func_001A33F0(_pfmt)) {
+        _pfmt = (IG_GFX_TEXTURE_FORMAT)0x10001;
+    }
+    _px = outWidth;
+    _py = outHeight;
+    unsigned int rowBytes = png_get_rowbytes(png, info);
+    func_001A27B0(this, _pfmt, outWidth, outHeight, &imageSize, &depth, &bytesPerRow);
+    _imageSize = imageSize;
+    _pz = depth;
+    _bytesPerRow = bytesPerRow;
+    _pImage = (unsigned char*)func_00160BE0(this, _imageSize, 0x80);
+    _localImage = true;
+    func_001A19A0(this);
+    func_001A2F10(_pfmt, &bitsInt, &bitsIdx, &bitsRed, &bitsGrn, &bitsBlu, &bitsAlpha, &bitsDepth);
+    conv = NULL;
+    _bitsInt = bitsInt;
+    _bitsIdx = bitsIdx;
+    _bitsRed = bitsRed;
+    _bitsGrn = bitsGrn;
+    _bitsBlu = bitsBlu;
+    _bitsAlpha = bitsAlpha;
+    _bitsDepth = bitsDepth;
+    rowBufferSize = rowBytes;
+    unsigned char* rowBuffer = NULL;
+    if (func_001A3400(_pfmt) || lowDepth) {
+        igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        func_001A27B0(this, (IG_GFX_TEXTURE_FORMAT)srcFormat, outWidth, outHeight, &rowImageSize, &rowDepth, &rowBufferSize);
+        rowBuffer = (unsigned char*)func_00160BE0(this, rowBufferSize, 0x80);
+        conv = convert->vfunc54(_order, _pfmt, false);
+    }
+    unsigned char** rows = (unsigned char**)func_00160BE0(this, outHeight * 4, 0x80);
+    unsigned char* row = _pImage + _imageSize - _bytesPerRow;
+    for (unsigned int y = 0; y < outHeight; y++) {
+        rows[y] = row;
+        row -= _bytesPerRow;
+    }
+    for (y = 0; y < _py; y++) {
+        if (func_001A3400(_pfmt)) {
+            png_read_row(png, rowBuffer, NULL);
+            if (outColorType & 4) {
+                func_001A36D0(rowBuffer, outWidth, (IG_GFX_TEXTURE_FORMAT)srcFormat);
+            }
+            conv(rows[y], rowBuffer, _px, NULL);
+        } else {
+            png_read_row(png, rows[y], NULL);
+            if (outColorType & 4) {
+                func_001A36D0(rows[y], outWidth, _pfmt);
+            }
+        }
+    }
+    png_read_end(png, endInfo);
+    func_0019FC00(this, igStringRef(name));
+    return func_001B0490(this, png, info, endInfo, rows, rowBuffer, true, true);
+}
 
 extern "C" unsigned int png_get_IHDR(void* png, void* info, unsigned int* width, unsigned int* height, int* bitDepth, int* colorType, int* interlaceType, int* compressionType, int* filterType);
 extern "C" void png_set_strip_16(void* png);
