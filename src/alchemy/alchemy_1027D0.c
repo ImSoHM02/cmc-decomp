@@ -4051,7 +4051,45 @@ igRef<igAttr> igAttrDefaultManager::vfunc54(igMetaObject* meta, int unitID) {
     return result;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_00160750(igObject* object1, igObject* object2);
+extern "C" igObjectRef func_00160E40(igObject* object, int arg);
+extern "C" void func_00161B00(igObjectList* list, igObject* object);
+
+/* The pool's shared copy of an attribute: the attribute itself when its class is not sharable,
+   else an equal attribute from the class's list, else a new copy added to that list. */
+extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr) {
+    if (!attr) {
+        return NULL;
+    }
+    if (pool->_nonSharableMetaList->findSorted(attr->getMeta())) {
+        return attr;
+    }
+    igMetaObject* meta = attr->getMeta();
+    int index = pool->_metaList->findSorted(meta);
+    igRef<igAttrList> list = NULL;
+    if (index == -1) {
+        list.instantiate(func_00160E30(pool));
+        int at = pool->_metaList->insertSorted(meta);
+        pool->_attributeList->insert(at, list);
+    } else {
+        list = pool->_attributeList->get(index);
+    }
+    unsigned int count = list->_count;
+    for (unsigned int i = 0; i < count; i++) {
+        igRef<igAttr> other = list->get(i);
+        if (func_00160750(other, attr)) {
+            return other;
+        }
+    }
+    igObjectRef clone = func_00160E40(attr, 0);
+    igRef<igAttr> copy = (igAttr*)(igObject*)clone;
+    func_00161B00(list, copy);
+    return copy;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F4F0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FAA0);
 
