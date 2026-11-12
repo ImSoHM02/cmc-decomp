@@ -7711,7 +7711,99 @@ void igVertexStream::vfunc64() {
     _vertexDataList = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__20igVertexArray2HelperFv);
+int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
+    if (_vertexArray) {
+        return 0;
+    }
+    igRef<igVertexArray2> array(igVertexArray2::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    _vertexArray = array;
+    igRef<igVertexData> data(NULL, igTakeOver);
+    if (*format & 1) {
+        igRef<igVec3fList> list(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        list->setCount(count, sizeof(igVec3f));
+        data.instantiate(func_00160E30(this));
+        data->setData(list);
+        data->_componentType = (IG_VERTEX_COMPONENT_TYPE)1;
+        func_00161B00(array->_objList, data);
+    }
+    if (*format & 2) {
+        igRef<igVec3fList> list(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        list->setCount(count, sizeof(igVec3f));
+        data.instantiate(func_00160E30(this));
+        data->setData(list);
+        data->_componentType = (IG_VERTEX_COMPONENT_TYPE)3;
+        func_00161B00(array->_objList, data);
+    }
+    if (*format & 4) {
+        igRef<igVec4ucList> list(igVec4ucList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        list->setCount(count, sizeof(igVec4uc));
+        data.instantiate(func_00160E30(this));
+        data->setData(list);
+        data->_componentType = (IG_VERTEX_COMPONENT_TYPE)2;
+        func_00161B00(array->_objList, data);
+    }
+    if ((unsigned char)((*format & 0xF0000) >> 16)) {
+        for (unsigned int i = 0; i < (unsigned char)((*format & 0xF0000) >> 16); i++) {
+            igRef<igVec2fList> list(igVec2fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            list->setCount(count, sizeof(igVec2f));
+            data.instantiate(func_00160E30(this));
+            data->setData(list);
+            data->_componentType = (IG_VERTEX_COMPONENT_TYPE)4;
+            data->_componentIndex = i;
+            func_00161B00(array->_objList, data);
+        }
+    }
+    if ((unsigned char)((*format & 0xF0) >> 4)) {
+        igRef<igFloatList> list(igFloatList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        list->setCount(count * (unsigned char)((*format & 0xF0) >> 4), sizeof(float));
+        data.instantiate(func_00160E30(this));
+        data->setData(list);
+        data->_componentType = (IG_VERTEX_COMPONENT_TYPE)5;
+        data->_componentSize = (unsigned char)((*format & 0xF0) >> 4);
+        func_00161B00(array->_objList, data);
+    }
+    if ((unsigned char)((*format & 0xF00) >> 8)) {
+        igRef<igUnsignedCharList> list(igUnsignedCharList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        list->setCount(count * (unsigned char)((*format & 0xF00) >> 8), sizeof(unsigned char));
+        data.instantiate(func_00160E30(this));
+        data->setData(list);
+        data->_componentType = (IG_VERTEX_COMPONENT_TYPE)6;
+        data->_componentSize = (unsigned char)((*format & 0xF00) >> 8);
+        func_00161B00(array->_objList, data);
+    }
+    if ((unsigned char)((*format & 0x300000) >> 20)) {
+        int kind = (unsigned char)((*format & 0x300000) >> 20);
+        data.instantiate(func_00160E30(this));
+        data->_componentType = (IG_VERTEX_COMPONENT_TYPE)9;
+        if (kind == 1) {
+            igRef<igFloatList> list(igFloatList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            list->setCount(count, sizeof(float));
+            data->setData(list);
+        } else if (kind == 2) {
+            igRef<igVec2fList> list(igVec2fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            list->setCount(count, sizeof(igVec2f));
+            data->setData(list);
+        }
+        func_00161B00(array->_objList, data);
+    }
+    if (*format & 0x400000) {
+        igRef<igVec3fList> list(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        list->setCount(count, sizeof(igVec3f));
+        data.instantiate(func_00160E30(this));
+        data->setData(list);
+        data->_componentType = (IG_VERTEX_COMPONENT_TYPE)7;
+        func_00161B00(array->_objList, data);
+    }
+    if (*format & 0x800000) {
+        igRef<igVec3fList> list(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        list->setCount(count, sizeof(igVec3f));
+        data.instantiate(func_00160E30(this));
+        data->setData(list);
+        data->_componentType = (IG_VERTEX_COMPONENT_TYPE)8;
+        func_00161B00(array->_objList, data);
+    }
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AA060);
 
@@ -8486,7 +8578,7 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2HelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2HelperFiibii);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB10);
 
