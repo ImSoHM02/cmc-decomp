@@ -1870,7 +1870,6 @@ extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool) {
 igStringMetaField::igStringMetaField() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__14igRefMetaFieldFv);
 
 /* A igStringMetaField before its meta object is registered: placed, then given its vtable by the two-argument constructor. */
 extern "C" igObject* func_0011AC30(igMemoryPool* pool) {
@@ -3597,7 +3596,6 @@ extern "C" igMetaField* func_00121250(igMemoryPool* pool) {
 igMemoryRefMetaField::igMemoryRefMetaField() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001212F0);
 
 /* A igMemoryRefMetaField before its meta object is registered: placed, then given its vtable by the two-argument constructor. */
 extern "C" igObject* func_00121370(igMemoryPool* pool) {
