@@ -140,6 +140,22 @@ def load(path):
     return out
 
 
+def load_baseline(path, current):
+    """load(path), or `current` (all_asm()) without the file. An older file lists only the
+    guarded functions; the current source's bare INCLUDE_ASM functions are added to it, so a
+    lane started before count2 counts its baseline the same way as its current report."""
+    if not Path(path).is_file():
+        return current
+    out = load(path)
+    if all(v is None for labels in out.values() for v in labels.values()):
+        for unit, labels in current.items():
+            merged = out.setdefault(unit, {})
+            for name, vram in labels.items():
+                if merged.get(name) is None:
+                    merged[name] = vram
+    return out
+
+
 def not_matched(report, asm=None):
     """{(unit, name): reason} for the functions of `report` (parsed JSON) the build links from
     assembly; `asm` is all_asm()'s map (default: the current source)."""
