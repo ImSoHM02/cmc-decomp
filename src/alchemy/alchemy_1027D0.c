@@ -4051,7 +4051,6 @@ igRef<igAttr> igAttrDefaultManager::vfunc54(igMetaObject* meta, int unitID) {
     return result;
 }
 
-#ifdef NON_MATCHING
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
 extern "C" igObjectRef func_00160E40(igObject* object, int arg);
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
@@ -4087,9 +4086,6 @@ extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr) {
     func_00161B00(list, copy);
     return copy;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010F4F0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010FAA0);
 
