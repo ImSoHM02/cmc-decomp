@@ -83,6 +83,15 @@ public:
 template <class T> class igTObjectList : public igObjectList {
 public:
     virtual igMetaObject* vfunc58() { return T::_Meta; }
+    /* hand: colour5. Typed sorted search and sorted insert over igObjectList's (igAttrPool's
+       meta lists in func_0010F4F0): one inline level deeper than a direct insert, so their
+       stack copies come after the insert's in the frame. */
+    int findSorted(T* item) {
+        return igObjectList::findSorted(item);
+    }
+    int insertSorted(T* item) {
+        return igObjectList::insertSorted(item);
+    }
     /* hand: sig12, provisional (igHashedUserInfo 0x8C/0x90/0x94): sorted search and unique
        insert. The item is a by-value parameter: the original stores it to the stack just before
        the search, not at entry, and the insert's copy is taken from that slot. */
