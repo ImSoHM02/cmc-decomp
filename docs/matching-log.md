@@ -7077,3 +7077,13 @@ Nothing linked. igEventTracker `vfunc90` (the formatter, 1175 instructions) writ
 - Reading: in the originals, `vfunc54` was used from a body that inlines it (the `vfunc44` run reversed against the `vfunc54` run, t16), and the `vfunc54` run was moved ahead of the `igTObjectList` group, as the tail-front block does (t8, t11, t15). Which construct does both is still open. The next things to try are t16's use in a scratch copy of 1C9820 with the typed-list headers included in reverse, and what moves the `igTObjectList` group after the `vfunc54` run.
 - Pattern 2 (1027D0, 0x10A3D0-0x10A4D0): the map shows `__dt__26igRef<17igPrimLengthArray>`, `__dt__21igRef<12igIndexArray>`, `__dt__23igRef<14igVertexArray2>`, then `instantiateVtable__17igGeometryAttr1_5Fv` (0x10A550), `__dt__20igRef<11igVec3fList>` (0x10A620) and `__dt__14igGeometryAttrFv` (0x10A6A0). By the body-use rule (t6, t12), a copy follows the first written function that uses it, even an inlined use, which explains why 0x10A450 and 0x10A4D0 exist with no caller. A copy before its first visible user needs a written user before it in the original that the image doesn't have, for example a weak function whose copy the linker took from an earlier object. Not reproduced in scratch.
 - Not done: Q2 on a scratch copy of alchemy_238790 or alchemy_1911B0. Their tails can't show the split, because their `igTDataList` instances (`<l>`, `<igObject*>`) are kept from 1169E0 and 1027D0, so the copies in these units are duplicates.
+
+## alch428
+
+- `func_002218E0` (igMultiTextureShader optimiser, 3312 bytes) written whole from the m2c draft and the
+  asm, guarded at 794 (best spelling 585 without the search guard, but that one draws an equiv_check
+  WARN for the missing `passes < 2` compare). Row in `hard-functions.md`.
+- What moved it: `data[next++]` reads (the target computes each index then adds 4 once), an `int`
+  flag for the optional fifth attribute (`sw`), and one counter shared by three loops for s3.
+- `(int)image->_pz >= 4`: the target compares the image's component count signed (`slti`); the
+  field is an igUnsignedIntMetaField. Construct for a ruling.

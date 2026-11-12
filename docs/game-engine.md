@@ -774,3 +774,14 @@ The 0x18 bytes right after the 32 actors, cleared with them by `func_0032D1A0`, 
 - (alch418) igTransform's `_target` picks the matrix stack its common-traversal push (`0x208A10`) and pop (`0x209080`) use: 0 the model-view matrix, 9..16 the texture matrix of unit `_target - 9`, anything else the vertex blend matrix `_target - 1`. The push first updates the transform for the traversal's time (slot 0x94 with slot 0x60's time), multiplies `_m` by the current top of that stack (or takes `_m` alone on an empty stack), pushes a pooled attribute (`_matrixPool`, `_texMatPool`, `_blendMatrixPool`) and keeps it counted in `_mvm`; a texture matrix attribute is reset to `_outputElementCount` -1, not projective, before its unit is set.
 - (alch417) igSorter `vfunc54` builds the frame's display list once (`_outputCreated`): the opaque packages (sorted by `_mode` bits 0x10/0x20/0x40), the transparent packages (bits 0x4/0x8; `_transparencyDrawMode` 0 plain, 1 with depth-write off then the stack's default depth-write attribute, 2 wraps every geometry attribute in front-face and back-face culling passes), the empty package's closing attributes plus the default igClearAttr, then the first packages into `_firstAttrs`. It returns `_dlist`.
 - (alch424) igCompileTraversal's igTransform push (`func_0020C600`): for a model-view transform (target 0) it creates an igCompiledTransform per transform with the node's name, its `_transformInput` as `_source`, the index of the current model-view top in `_mvmList` as `_parentIdx` and the next `_currentBoneIndex`, and appends the transform to `_transformList`. A joint-chain node (meta `D_00473000`) also gets `_invJoint` (a field of the node found through the field meta `D_00473008`), `_moIdx` (its index in `_moList`, where its matrix object at 0xAC is appended) and `_isJointChainStart` when `_jointChainCount` is 1. Other targets push a pooled igVertexBlendMatrixAttr (target - 1) as the common traversal does.
+- igMultiTextureShader optimiser (alch428, `0x2218E0`): `_numTotalPasses` is set from `_attrLists`;
+  the shader blends when any pass's texture image has 4 or more components (`_pz`). The attributes of
+  every pass from the last pass whose first attribute (a texture bind) has no texture on are gathered
+  into one igAttrList, four per texture unit plus an optional fifth whose meta is `D_0046EE78`. One
+  platform attribute list is made per pass: the first takes a pixel pipeline mode 3 and a multipass
+  state (with two or more texture stages), blend state, blend function (src 4/dst 5, or 1/0) and an
+  alpha state off, then as many units as `_numTextureStages` (unit IDs 0..n-1); each further list
+  takes a fresh blend function and texture function set by `0x221680(shader, texture, function,
+  blend, false)` and adds following units while `0x221680(..., NULL, NULL, true)` returns the same
+  combine kind (9 ends a list). `_platformAttrLists` is then cut to the lists used and
+  `_isOptimized` set.
