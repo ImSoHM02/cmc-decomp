@@ -10300,7 +10300,25 @@ extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002082C0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002084F0);
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+extern "C" void func_0016AEE0(igStringObj* string);
+/* Returns the top node of the named segment override stack without popping it; NULL for an
+   empty name or a name not in the list. */
+extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name) {
+    igRef<igStringObj> key(igStringObj::instantiateFromPool(func_00160E30(traversal)), igTakeOver);
+    func_0016ACE0(key, name);
+    func_0016AEE0(key);
+    if (key->_length == 0) {
+        return NULL;
+    }
+    igStringObjList* names = ((igCommonTraversal*)traversal)->_segmentOverrideNames;
+    int index = names->sortedFind(key, func_00208110);
+    if (index < 0) {
+        return NULL;
+    }
+    igNodeList* stack = ((igNodeList**)((igCommonTraversal*)traversal)->_segmentOverrideStacks->_data)[index];
+    return stack->get(stack->getCount() - 1);
+}
 
 /* A view of the group class with meta D_00472980 (traversal-table index 28; its only other
    user is game func_003147C0); the class name is unknown. */
