@@ -7147,3 +7147,11 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 ## alch431
 - igArenaMemoryPool `vfuncE4` (0x17C5F0) guarded at 618 vs 620, 435 lines differ (was INCLUDE_ASM, 565, equiv WARN): `int chunk = n + 12; total += (chunk + 7) & ~7;` keeps `addiu 12` / `addiu 7` apart (the `int` intermediate stops the fold to `+ 19`); C89 `char* raw; char* p;` for p s0 / raw s1. equiv_check NOTE, no WARN. Left: the sentinel `-4`, guard s2 (row).
 - igEventTracker `vfunc64` (0x141490): left INCLUDE_ASM, 252 -> 181 diffs in 3 builds (row): casts dropped for the `const char*` fields, `READ_SIGNED(q, dst)` with its own walker and `q = p + 4` in the flag-0x1 block (the target's v0/a3 walk), switch cases in source order 0, 1, 2, 3 (MWCC tests them in reverse: the target tests 3, 2, 1, 0). equiv WARN left: `original load ?+0x5:bs` only (the calls-order half is gone).
+
+## alch432
+- Nothing linked; three guarded drafts studied, rows updated (`func_0020CCA0`, `func_002218E0`, `func_0020EA50`).
+- `func_0020CCA0`: `int found` no change (124). The target's flag sets are `daddiu s3,zero,1`; in this unit only a bool declared with an initialiser (`bool found = false;`) gives `daddiu`, `bool found; found = false;` and `int` give `addiu`, but the initialised declaration hoists the clear into the prologue (135/161/168).
+- `func_002218E0`: dump of the frame: same 11 local slots, the 0x10 is in the spill area (two `more` flag spills where the target has one, plus the target's `next*4` spill). The search loop as `while`, with a hoisted `lists` local, or with a fresh counter: 585 and an equiv WARN (the target's out-of-line loop entry re-reads the pass count and tests `slti 2`).
+- `func_0020EA50`: dump and `--sim`: no single renumbering gives graph s1 / traversal s0 / group s2; `group` declared C89: no change.
+- `func_0020C600`: a named `index` for `_moIdx` before the second append: no change (10).
+- Scripts: `build/alch432/mk18.py`, `mk18b.py`, `mk18c.py` (block edits), `docs1.py`.
