@@ -23207,8 +23207,7 @@ igResult igElfFile::vfunc68(igSymbolTable* table, int flag) {
         symbol = (igElfSymbol*)func_0017FC20(this, i);
         if (flag) {
             unsigned char info = symbol->st_info;
-            int bind = info >> 4;
-            if (bind != 1 && bind != 2 && bind != 0) {
+            if (info >> 4 != 1 && info >> 4 != 2 && info >> 4 != 0) {
                 continue;
             }
             if ((info & 0xF) != 2) {
