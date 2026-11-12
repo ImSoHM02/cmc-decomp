@@ -9905,7 +9905,7 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
     unsigned char* data = (unsigned char*)func_00160BE0(this, imageSize, 0x80);
     line = data;
     memset(pixel, 0, 4);
-    for (row = 0; row < height; row++) {
+    for (row = 0; row < height; row++, line += bytesPerRow) {
         switch (kind) {
         case 1:
         case 6:
@@ -10022,7 +10022,6 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
             break;
         }
         }
-        line += bytesPerRow;
     }
     if (!bottomUp) {
         unsigned char* tmp = (unsigned char*)func_0014F420(bytesPerRow);
