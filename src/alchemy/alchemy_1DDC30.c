@@ -8891,7 +8891,8 @@ igObject* igAnimationDatabase::vfunc58(const char* name) {
             }
         }
     }
-    return igObjectRef(found);
+    (void)igObjectRef(found);
+    return found;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDatabaseFPCc);
