@@ -6682,3 +6682,10 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 ## alch395
 - `func_00209FF0` (0x209FF0, igCommonTraversal geometry draw): written from the asm, 193 -> 183 diff, guarded with a row (block `build/alch395/f9ff0f.txt`). Every s-register and frame slot now as the target (C89 declarations; `int count;` at function level before `mvm`); left: the first stack lookup's id-before-table order and its temporaries' registers. Needs a ruling: the list trim after `func_00161BB0` written as `attr->_matrixList->igTDataList<igObject*>::vfunc44();` (the target inlines igTDataList's slot 0x44 body).
 - igMorphInstance `vfunc64` (0x220500): written from the asm, 219 -> 174 diff, guarded with a row (block `build/alch395/m64c.txt`). The vertex count is an if chain (`4 || 2 || 5` first), not a switch (a switch gives a jump table).
+
+## colour12
+
+- Dump-first lane on four near-exact drafts; nothing linked. igPointSpriteExt `vfunc78` (6): arm 3's sizes are named locals below every load temp, so the target's `pos + width` needs a non-local form; function-level `width`/`height` shared with arm 2 gave 14 (blocks `build/colour12/v78a.txt`, `v78b.txt`).
+- igTransformSequence1_5 `vfunc54` (12): `--sim --target v36=s1,v37=s5` finds no renumbering; the cause is the `_animationDuration` CSE copy direction in the uniform branch. Moving `last = _animationDuration;` before the multiply: 266.
+- `func_00209FF0` (183): an inline `igAttrStackManager::getStack(igMetaObject*)` for the first two lookups gave 184; the dump shows the table and stacks reads are CSE temps shared with the else branch. Header member not committed.
+- igAttrPool `vfunc30`, igPsx2File `vfunc54`: not reached.
