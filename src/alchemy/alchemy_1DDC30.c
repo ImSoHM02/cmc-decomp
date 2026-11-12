@@ -10570,7 +10570,49 @@ extern "C" void func_00209740(igObject* a, igObject* b) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002097B0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002098A0);
+extern igMetaField* D_00473020;
+extern "C" int func_002097B0(igCommonTraversal* traversal, igObject* object);
+struct UnkSelectNode;
+extern "C" igObject* func_0021CE00(UnkSelectNode* node, int index);
+/* The node class of meta D_00473010 (name unknown): an igNode with an object list at 0x1C whose
+   entries are UnkSelectNode records, and a slot 0x84 that the callback below calls first.
+   Invented name (nulldef4). */
+struct UnkMatrixSelectNode : public igNode {
+    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    igObjectList* _list; /* 0x1C */
+};
+
+/* igCommonTraversal's callback for meta D_00473010: calls the node's slot 0x84, then for each
+   entry takes its first object, pushes a pooled model-view matrix attribute set to the matrix
+   at that object's D_00473020 field, runs func_002097B0 on the object and pops the attribute. */
+extern "C" int func_002098A0(igTraversal* t, igObject* o) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    UnkMatrixSelectNode* node = (UnkMatrixSelectNode*)o;
+    igAttrStackManager* stack;
+    int count;
+    int i;
+    igObject* child;
+    igMatrix44f* matrix;
+    igModelViewMatrixAttrPool* pool;
+    igModelViewMatrixAttr* attr;
+    node->vfunc84();
+    count = node->_list->_count;
+    stack = traversal->_attrStack;
+    for (i = 0; i < count; i++) {
+        child = func_0021CE00(((UnkSelectNode**)node->_list->_data)[i], 0);
+        pool = traversal->_matrixPool;
+        matrix = (igMatrix44f*)((char*)child + D_00473020->_offset);
+        if (pool->_freeIndex >= pool->_count) {
+            func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+        }
+        attr = ((igModelViewMatrixAttr**)pool->_data)[pool->_freeIndex++];
+        attr->setM(*matrix);
+        func_00201A90(stack, attr);
+        func_002097B0(traversal, child);
+        func_00201B60(stack, attr);
+    }
+    return 0;
+}
 
 extern "C" void func_00202500(igBillboard* billboard, igMatrix44f* out, const igMatrix44f* modelView,
                               const igMatrix44f* viewInverse);
