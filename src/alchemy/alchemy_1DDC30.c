@@ -519,7 +519,7 @@ extern igMetaField* D_004725C8;
 extern "C" igMetaEnum* func_001F7210();
 extern igMetaObject* D_0046F1D8;
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
-extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
+extern "C" igObject* func_00160A90(igObject* object, int mode); /* hand: alch383, clones an object (game-engine.md) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_00118480(igMemoryPool* pool);
@@ -11326,7 +11326,86 @@ void igCompiledGraph::vfunc24() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DF70);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020E070);
+extern "C" bool func_00160750(igObject* object1, igObject* object2);
+/* Applies the graph's prior-state usage to its compiled list against the traversal's default
+   attributes. kNotUsed drops every default attribute from the list. Otherwise kUsed first drops
+   the trailing run of defaults; then each default left in the list gets its slot's address
+   recorded in _destRestoreAttrPtr and is replaced by an equal duplicate from _dupDefaultAttrs
+   (a light state attr never shares one), or by a new copy added there; the duplicate goes to
+   _restoreAttrs. */
+extern "C" void func_0020E070(igCompiledGraph* graph, igCompileTraversal* traversal) {
+    igAttrList* defaults = traversal->_attrStack->_attrDefaults;
+    int i;
+    if (graph->_priorStateUsage == igCompiledGraph::kNotUsed) {
+        for (i = 0; i < graph->_compiledList->_count;) {
+            if (defaults->find(((igAttr**)graph->_compiledList->_data)[i]) != -1) {
+                func_0013AA20(graph->_compiledList, i);
+            } else {
+                i++;
+            }
+        }
+        return;
+    }
+    i = graph->_compiledList->_count;
+    if (graph->_priorStateUsage == igCompiledGraph::kUsed) {
+        while (i != 0) {
+            i--;
+            if (defaults->find(((igAttr**)graph->_compiledList->_data)[i]) == -1) {
+                break;
+            }
+            func_0013AA20(graph->_compiledList, graph->_compiledList->_count - 1);
+        }
+    }
+    int count = graph->_compiledList->_count;
+    for (i = 0; i < count; i++) {
+        igAttr* attr = ((igAttr**)graph->_compiledList->_data)[i];
+        if (defaults->find(attr) != -1) {
+            igAttr** slot = &((igAttr**)graph->_compiledList->_data)[i];
+            int n = graph->_destRestoreAttrPtr->getCount();
+            igNonRefCountedAttrList* slots = graph->_destRestoreAttrPtr;
+            if (n < slots->getCapacity()) {
+                slots->_count++;
+            } else {
+                func_0013A480(slots, n + 1, sizeof(igAttr*));
+            }
+            ((igAttr***)slots->_data)[n] = slot;
+            int dupCount = graph->_dupDefaultAttrs->_count;
+            bool create = true;
+            if (igLightStateAttr::_Meta != attr->getMeta()) {
+                for (int j = 0; j < dupCount; j++) {
+                    igAttr* dup = graph->_dupDefaultAttrs->get(j);
+                    if (func_00160750(dup, attr)) {
+                        graph->_compiledList->set(i, dup);
+                        int m = graph->_restoreAttrs->getCount();
+                        igNonRefCountedAttrList* restore = graph->_restoreAttrs;
+                        if (m < restore->getCapacity()) {
+                            restore->_count++;
+                        } else {
+                            func_0013A480(restore, m + 1, sizeof(igAttr*));
+                        }
+                        ((igAttr**)restore->_data)[m] = dup;
+                        create = false;
+                        break;
+                    }
+                }
+            }
+            if (create) {
+                igAttr* copy = (igAttr*)func_00160A90(attr, 0);
+                graph->_compiledList->set(i, copy);
+                int m = graph->_restoreAttrs->getCount();
+                igNonRefCountedAttrList* restore = graph->_restoreAttrs;
+                if (m < restore->getCapacity()) {
+                    restore->_count++;
+                } else {
+                    func_0013A480(restore, m + 1, sizeof(igAttr*));
+                }
+                ((igAttr**)restore->_data)[m] = copy;
+                func_00161B00(graph->_dupDefaultAttrs, copy);
+                igObjectRef::release(copy);
+            }
+        }
+    }
+}
 
 /* Records, for each model-view attr of the traversal's list, every place it takes in the
    graph's compiled list: the attr's index in _srcMvmAttrIdx and the slot's address in
