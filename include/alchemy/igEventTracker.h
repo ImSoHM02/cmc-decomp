@@ -147,6 +147,10 @@ public:
     /* hand: alch320. Filter tests, bools (andi/and, sltu) in func_00158F90. */
     bool isEventTypeOn(int type) const { return (_eventTypeFilterFlags & (1 << type)) ? true : false; }
     bool isMarkerTypeOn(int id) const { return (_markerTypeFilterFlags & (1 << id)) ? true : false; }
+    /* hand: alch421. Notification filter test, a bool (and, sltu) in slot 0x60. */
+    bool isNotificationTypeOn(int type) const { return (_notificationTypeFilterFlags & (1 << type)) ? true : false; }
+    /* hand: alch421. Counter test, a bool (sltu) in slot 0x60 before it re-encodes a type 1/6 record as 2/7. */
+    bool isDetachingAllocations() const { return _detachAllocationsCounter ? true : false; }
 };
 
 #endif

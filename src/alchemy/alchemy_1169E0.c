@@ -12117,7 +12117,366 @@ void igEventTracker::vfunc5C() {
     vfuncC0(_hashIndex->_capacity);
 }
 
+#ifdef NON_MATCHING
+extern "C" const int D_003F0010;
+extern "C" int func_0016C8A0(igStringTable* table, const char* string);
+extern "C" int func_001451D0(igEventRecord* record, int i);
+extern "C" int func_00145200(igEventRecord* record, int i);
+extern "C" int func_00145270(igEventRecord* record, int i);
+extern "C" const char* func_001452E0(igEventRecord* record, int i);
+
+/* hand: alch421. The encoder's 7-bit groups, written low group first with bit 7 set on every
+   byte but the last: unsigned values stop at zero, signed ones (PUT_SIGNED) at 0 or -1 and add a
+   byte when the last one's bit 6 does not carry the sign. The decoder is slot 0x64. */
+#define PUT_UNSIGNED(v) \
+    do { \
+        *p = (v) & 0x7F; \
+        (v) >>= 7; \
+        if (v) { \
+            *p |= 0x80; \
+        } \
+        p++; \
+    } while (v)
+#define PUT_SIGNED(v) \
+    { \
+        int end; \
+        char sign; \
+        if ((v) < 0) { \
+            end = -1; \
+            sign = 0x40; \
+        } else { \
+            end = 0; \
+            sign = 0; \
+        } \
+        for (;;) { \
+            *p = (v) & 0x7F; \
+            (v) >>= 7; \
+            if ((v) == end) { \
+                if ((*p & 0x40) != sign) { \
+                    *p |= 0x80; \
+                    p++; \
+                    *p = end & 0x7F; \
+                } \
+                break; \
+            } \
+            *p |= 0x80; \
+            p++; \
+        } \
+        p++; \
+    }
+
+int igEventTracker::vfunc60(igEventRecord* record, int value) {
+    unsigned int type = record->_type;
+    if (!isEventTypeOn(type)) {
+        return -1;
+    }
+    switch (type) {
+    case 13:
+        if (!isMarkerTypeOn(record->_x14)) {
+            return -1;
+        }
+        break;
+    case 14:
+        if (!isNotificationTypeOn(record->_x20)) {
+            return -1;
+        }
+        if (!isNotificationTypeOn(record->_x24)) {
+            return -1;
+        }
+        break;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 15:
+        break;
+    }
+    int offset;
+    {
+    igSemaphoreLock lock(_lock);
+    if (isFlagSet(2)) {
+        return -1;
+    }
+    unsigned int flags = 0;
+    int group = -1;
+    int className;
+    int member = -1;
+    int annotation = -1;
+    int stack = -1;
+    char buf[32];
+    char* p = buf;
+    _flags |= 2;
+    int arg = 0;
+    int file = -1;
+    unsigned int t = record->_type;
+    offset = _eventRecords->_count;
+    PUT_UNSIGNED(t);
+    const char* s = (const char*)record->_x2C;
+    if (s && *s) {
+        group = func_0016C8A0(_groups, s);
+    }
+    s = record->_name;
+    if (s && *s) {
+        className = func_0016C8A0(_classNames, s);
+    } else {
+        className = _eventClassNameOffset;
+    }
+    s = (const char*)record->_x34;
+    if (s && *s) {
+        member = func_0016C8A0(_memberNames, s);
+    }
+    s = (const char*)record->_x38;
+    if (s && *s) {
+        annotation = func_0016C8A0(_annotations, s);
+    }
+    s = (const char*)record->_x40;
+    if (s && *s) {
+        file = func_0016C8A0(_sourceFileNames, s);
+    }
+    if (value != -1) {
+        unsigned int* trace = _callStackTracer->vfunc58(D_003F0010, value + 1);
+        stack = _callStacks->vfunc64(trace);
+        if (stack != -1) {
+            flags |= 0x20;
+        }
+    }
+    if (group != -1) {
+        flags |= 2;
+    }
+    if (className != -1) {
+        flags |= 0x40;
+    }
+    if (member != -1) {
+        flags |= 0x80;
+    }
+    if (annotation != -1) {
+        flags |= 4;
+    }
+    if (_eventTagOffset != -1) {
+        flags |= 0x100;
+    }
+    if (file != -1) {
+        flags |= 8;
+    }
+    if (record->_x44) {
+        flags |= 0x10;
+    }
+    if (stack != -1) {
+        flags |= 0x20;
+    }
+    if (record->_argTypes) {
+        flags |= 0x8000;
+    }
+    switch (record->_type) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12: {
+        flags |= 1;
+        if (isFlagSet(5) && record->_type == 3) {
+            int found = vfunc74((int)record->_memory);
+            if (found != -1) {
+                int kind;
+                if (vfunc68(found, &kind) == D_0042B270 && kind == 3) {
+                    annotation = func_0016C8A0(_annotations, "Double-deletion");
+                    flags |= 4;
+                }
+            }
+        }
+        p++;
+        PUT_UNSIGNED(flags);
+        unsigned int address = (unsigned int)record->_memory;
+        *p++ = address;
+        *p++ = address >> 8;
+        *p++ = address >> 16;
+        *p++ = address >> 24;
+        int size;
+        if ((size = record->_size) == 0 && (record->_type == 3 || record->_type == 8)) {
+            int found = vfunc74((int)record->_memory);
+            if (found != -1) {
+                vfunc70(found, &size);
+            }
+        }
+        int sized = size;
+        PUT_SIGNED(sized);
+        int alignment = record->_x10;
+        PUT_SIGNED(alignment);
+        vfuncBC((int)record->_memory, offset);
+        break;
+    }
+    case 13: {
+        int text = -1;
+        if (record->_x14) {
+            flags |= 0x200;
+        }
+        if (record->_x18) {
+            flags |= 0x400;
+        }
+        s = (const char*)record->_x1C;
+        if (s && *s) {
+            text = func_0016C8A0(_annotations, s);
+            if (text != -1) {
+                flags |= 0x800;
+            }
+        }
+        p++;
+        PUT_UNSIGNED(flags);
+        unsigned int marker = record->_x14;
+        if (marker) {
+            PUT_UNSIGNED(marker);
+        }
+        int x18 = record->_x18;
+        if (x18) {
+            PUT_SIGNED(x18);
+        }
+        if (text != -1) {
+            PUT_SIGNED(text);
+        }
+        break;
+    }
+    case 14: {
+        int text = -1;
+        if (record->_x20) {
+            flags |= 0x1000;
+        }
+        if (record->_x24) {
+            flags |= 0x2000;
+        }
+        s = record->_x28;
+        if (s && *s) {
+            text = func_0016C8A0(_annotations, s);
+            if (text != -1) {
+                flags |= 0x4000;
+            }
+        }
+        p++;
+        PUT_UNSIGNED(flags);
+        unsigned int code = record->_x20;
+        if (code) {
+            PUT_UNSIGNED(code);
+        }
+        int x24 = record->_x24;
+        if (x24) {
+            PUT_SIGNED(x24);
+        }
+        if (text != -1) {
+            PUT_SIGNED(text);
+        }
+        break;
+    }
+    case 15:
+        p++;
+        PUT_UNSIGNED(flags);
+        break;
+    default:
+        p++;
+        PUT_UNSIGNED(flags);
+        break;
+    }
+    int count = _count;
+    PUT_SIGNED(count);
+    if (group != -1) {
+        PUT_SIGNED(group);
+    }
+    if (className != -1) {
+        PUT_SIGNED(className);
+    }
+    if (member != -1) {
+        PUT_SIGNED(member);
+    }
+    if (annotation != -1) {
+        PUT_SIGNED(annotation);
+    }
+    int tag = _eventTagOffset;
+    if (tag != -1) {
+        PUT_SIGNED(tag);
+    }
+    if (file != -1) {
+        PUT_SIGNED(file);
+    }
+    unsigned int line = record->_x44;
+    if (line) {
+        PUT_UNSIGNED(line);
+    }
+    if (stack != -1) {
+        PUT_SIGNED(stack);
+    }
+    unsigned int argTypes = record->_argTypes;
+    if (argTypes) {
+        PUT_UNSIGNED(argTypes);
+        int argType;
+        do {
+            argType = func_001451D0(record, arg);
+            switch (argType) {
+            case 0:
+                break;
+            case 1: {
+                int n = func_00145200(record, arg);
+                PUT_SIGNED(n);
+                break;
+            }
+            case 2: {
+                unsigned int u = func_00145270(record, arg);
+                PUT_UNSIGNED(u);
+                break;
+            }
+            case 3: {
+                const char* string = func_001452E0(record, arg);
+                if (string && *string) {
+                    int index = func_0016C8A0(_annotations, string);
+                    if (index != -1) {
+                        PUT_SIGNED(index);
+                    }
+                }
+                break;
+            }
+            }
+            arg++;
+        } while (argType != 0);
+    }
+    int length = p - buf;
+    buf[1] = (char)length - 2;
+    if (_eventRecords->_capacity < length + _eventRecords->_count) {
+        _eventRecords->setCapacity(_eventRecords->_capacity * 2, sizeof(char));
+    }
+    func_0013A5F0(_eventRecords, length, buf, sizeof(char));
+    _count++;
+    _flags &= ~2;
+    }
+    if (isDetachingAllocations() && (record->_type == 1 || record->_type == 6)) {
+        igEventRecord copy(*record);
+        if (record->_type == 1) {
+            copy._type = 2;
+        } else {
+            copy._type = 7;
+        }
+        vfunc60(&copy, value + 1);
+    }
+    return offset;
+}
+#undef PUT_UNSIGNED
+#undef PUT_SIGNED
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__14igEventTrackerFP13igEventRecordi);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__14igEventTrackerFiP13igEventRecord);
 
