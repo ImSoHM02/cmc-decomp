@@ -7038,3 +7038,7 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
 - Settings: 3.0.3 has no processor option (`-mips`, `-mcpu` are refused; the `processor` pragma is a new pragma kind). `-O4,p`, `-O3,s` and `-O2` all keep the padding (`build/hazard1/probe.sh`: 8+15, 8+15, 1+17 padded sites). Nothing to change in `config/cflags.txt`.
 - Other builds (`build/hazard1/builds.sh SRC`, a 12-line list walk at `-O4,s`): 2.3-991202 to 3.0.3-020716 pad; 3.0b38-030307, 3.0b50, 3.0b52, 3.0.1b44, b51, b74, b75, b87, b95 and b103 do not. The PS2 layer under 3.0b38 (six cflags lines changed, then restored): SHA-1 `f68d68f1...`, 975 bytes differ, 33 exact functions change (`build/hazard1/fcmp.py OLD NEW`), so no build we have fits; the game's PS2 build is likely between 3.0.3 (2002-07) and 3.0b38 (2003-03), or 3.0.3 with this rule fixed.
 - A patch (owner's decision): in 3.0.3's `0x4B0F00`, make the block-end load case behave as the in-block one, for example skip the `0x4B0D30(1, insn)` call for a flag-2 instruction when `0x57DB4F` is set, and keep the opcode-flag `0x5000` case. Untested: it needs its own lane, a new mwdump profile SHA and a full PS2 rebuild (every exact function must stay exact; the guarded drafts to rescore are `func_00259590`, `func_0025C270` and the rest of the 23 sites).
+
+## alch425
+
+- `func_0020C600` (guarded, 10 diff): the name now goes through the inline `igCompiledTransform::setName(const char*)` (tests its argument, ruling alch424). No change to the score; the left diff is the second append's list/count registers (row).

@@ -7,6 +7,7 @@
 
 class igStringObj;
 class igTransformSource;
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 
 /* igCompiledTransform: meta 0x004733F8, size 0x24, registered by func_001F23D0.
    vtable 0x0046B7E0 (19 slots; from factory + getMeta slot).
@@ -24,6 +25,12 @@ public:
     bool _isNode; /* 0x1C igBoolMetaField */
     bool _isJointChainStart; /* 0x1D igBoolMetaField */
     int _boneIndex; /* 0x20 igIntMetaField */
+    /* hand: alch425. Sets the name's string when one is given (func_0020C600). */
+    void setName(const char* name) {
+        if (name) {
+            func_0016ACE0(_name, name);
+        }
+    }
 };
 
 #endif

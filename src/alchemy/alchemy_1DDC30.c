@@ -11847,10 +11847,8 @@ extern "C" int func_0020C5B0(igTraversal* traversal, igNode* node) {
     return func_0020CB10(func_0020C600(node, traversal), (igTransform*)node, (igCommonTraversal*)traversal);
 }
 
-#ifdef NON_MATCHING
 extern igMetaField* igVertexBlendMatrixAttr_k_m;
 extern igMetaField* D_00473008; /* a field of the joint-chain node class (meta D_00473000) */
-extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 /* Unit-local view of the joint-chain node class (meta D_00473000): an igTransform with a matrix
    object at 0xAC. */
 class UnkJointNode : public igTransform {
@@ -11884,10 +11882,7 @@ extern "C" igObject* func_0020C600(igObject* a, igObject* b) {
         mvm = igModelViewMatrixAttr::instantiateFromPool(NULL);
         igCompiledTransform* xform = igCompiledTransform::instantiateFromPool(NULL);
         traversal->_transformList->append(transform);
-        const char* name = transform->getName();
-        if (name) {
-            func_0016ACE0(xform->_name, name);
-        }
+        xform->setName(transform->getName());
         xform->_source = transform->_transformInput;
         if (!xform->_source) {
             mvm->setM(transform->_m);
@@ -11941,9 +11936,6 @@ extern "C" igObject* func_0020C600(igObject* a, igObject* b) {
         return (igObject*)((char*)attr + igVertexBlendMatrixAttr_k_m->_offset);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020C600);
-#endif
 
 extern "C" int func_0020CB10(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
     int result;
