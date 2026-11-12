@@ -9813,7 +9813,257 @@ long igCommonTraversal::vfunc60() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__17igCommonTraversalFv);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src);
+extern "C" void func_001D9A70(igMatrix44f* matrix);
+extern "C" void func_001DCC60(igVec4f* colour, int arg, unsigned int packed);
+extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
+extern "C" unsigned char func_00204BB0(char* object, int index);
+extern const float D_004373F0[4];
+/* hand: alch420. A view of the object at 0x0C4 of func_00203AC0's node (class unknown): slot
+   0x54 fills a matrix from the traversal's slot 0x60 value. */
+struct UnkLightSpace : public igObject {
+    virtual void vfunc54(igMatrix44f* matrix, long arg); /* 0x54 */
+};
+/* Lights the vertices of every geometry attr under the node's list at 0x2C: copies texture
+   coordinate set 0x30 to set 0x34, fills the colours with the grey level at 0x48, then for
+   each enabled light (at most 8; the lights at 0x90 or the positions at 0x38) offsets the
+   coordinates along components 8 and 7 and adds the light's colour (0x94, scaled by 0x3C)
+   to each vertex colour, clamped to D_004373F0. */
+extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
+    float scale;
+    float intensity;
+    float d;
+    float r;
+    float g;
+    float b;
+    float a;
+    float dx;
+    float dy;
+    float dz;
+    int j;
+    int type;
+    int nodeCount;
+    const igMatrix44f* viewMatInv;
+    char* node;
+    int attrCount;
+    igVertexArrayLock uv0;
+    igVertexArrayLock uv1;
+    igVertexArrayLock positions;
+    igVertexArrayLock normals;
+    igVertexArrayLock colours;
+    igVertexArrayLock axisV;
+    igVertexArrayLock axisU;
+    func_001A6FF0(&uv0);
+    func_001A6FF0(&uv1);
+    func_001A6FF0(&positions);
+    func_001A6FF0(&normals);
+    func_001A6FF0(&colours);
+    func_001A6FF0(&axisV);
+    func_001A6FF0(&axisU);
+    uv0._access = *(int*)(object + 0x30);
+    uv0._component = 3;
+    uv0._first = 0;
+    uv1._access = *(int*)(object + 0x34);
+    uv1._component = 3;
+    uv1._first = 0;
+    positions._component = 0;
+    positions._access = 0;
+    positions._first = 0;
+    normals._access = 0;
+    normals._component = 1;
+    normals._first = 0;
+    colours._access = 0;
+    colours._component = 2;
+    colours._first = 0;
+    axisV._access = 0;
+    axisV._component = 7;
+    axisV._first = 0;
+    axisU._access = 0;
+    axisU._component = 8;
+    axisU._first = 0;
+    viewMatInv = &traversal->_viewMatInv;
+    nodeCount = (*(igDataList**)(object + 0x2C))->_count;
+    for (int i = 0; i < nodeCount; i++) {
+        node = ((char**)(*(igDataList**)(object + 0x2C))->_data)[i];
+        r = D_004373F0[0];
+        g = D_004373F0[1];
+        b = D_004373F0[2];
+        a = D_004373F0[3];
+        attrCount = (*(igDataList**)(node + 0x20))->_count;
+        if (!(((unsigned int*)(*(igDataList**)(object + 0xB8))->_data)[(unsigned int)i >> 5] & (1 << (i & 31)))) {
+            r = *(float*)(object + 0x94);
+            g = *(float*)(object + 0x98);
+            b = *(float*)(object + 0x9C);
+            a = 1.0f;
+        }
+        igMatrix44f model;
+        igMatrix44f normalMatrix;
+        func_001D9B90(&model, (igMatrix44f*)(((char**)(*(igDataList**)(object + 0x28))->_data)[i] + 0xC), viewMatInv);
+        func_001DB2E0(&normalMatrix, &model);
+        func_001D9A70(&normalMatrix);
+        for (j = 0; j < attrCount; j++) {
+            igObject* attr = ((igObject**)(*(igDataList**)(node + 0x20))->_data)[j];
+            if (!func_00160B00(attr, igGeometryAttr::_Meta)) {
+                continue;
+            }
+            igVertexArray* array = ((igGeometryAttr*)attr)->_vertexArray;
+            int count = *(int*)((char*)array + 0xC);
+            uv0._count = uv1._count = colours._count = positions._count = normals._count = axisV._count = axisU._count = count;
+            array->vfunc64(&uv0, 0);
+            array->vfunc64(&uv1, 1);
+            array->vfunc64(&colours, 1);
+            array->vfunc64(&positions, 0);
+            array->vfunc64(&normals, 0);
+            if (!(*array->vfunc5C() & 0x400000) || !(*array->vfunc5C() & 0x800000)) {
+                return;
+            }
+            array->vfunc64(&axisV, 0);
+            array->vfunc64(&axisU, 0);
+            float level = (float)(unsigned int)*(unsigned char*)(object + 0x48) / 255.0f;
+            igVec4f grey;
+            grey.w = 1.0f;
+            grey.x = level;
+            grey.y = level;
+            grey.z = level;
+            unsigned int packed = func_001DC8D0(&grey, 1);
+            for (int k = 0; k < count; k++) {
+                float* src = (float*)(uv0._data + k * uv0._stride);
+                float* dst = (float*)(uv1._data + k * uv1._stride);
+                unsigned int* colour = (unsigned int*)(colours._data + k * colours._stride);
+                dst[0] = src[0];
+                dst[1] = src[1];
+                *colour = packed;
+            }
+            int lightCount = (*(igDataList**)(object + 0x90))->_count;
+            if (lightCount == 0) {
+                lightCount = (*(igDataList**)(object + 0x38))->_count;
+            }
+            if (lightCount > 8) {
+                lightCount = 8;
+            }
+            scale = *(float*)(object + 0x44) / (float)*(int*)(*(char**)(object + 0xA0) + 0x8);
+            igMatrix44f lightSpace;
+            if (*(UnkLightSpace**)(object + 0xC4)) {
+                (*(UnkLightSpace**)(object + 0xC4))->vfunc54(&lightSpace, traversal->vfunc60());
+            }
+            for (int l = 0; l < lightCount; l++) {
+                if (!func_00204BB0(object, l)) {
+                    continue;
+                }
+
+                igVec3f position;
+
+                igDataList* lights = *(igDataList**)(object + 0x90);
+                if (lights->_count == 0) {
+                    type = 1;
+                    float* p = (float*)((*(igDataList**)(object + 0x38))->_data + l * 0xC);
+                    position.x = p[0];
+                    position.y = p[1];
+                    position.z = p[2];
+                } else {
+                    char* light = ((char**)lights->_data)[l];
+                    type = *(int*)(light + 0xC);
+                    if (type != 1) {
+                        dx = *(float*)(light + 0x80);
+                        dy = *(float*)(light + 0x84);
+                        dz = *(float*)(light + 0x88);
+                        dx = -dx;
+                        dy = -dy;
+                        dz = -dz;
+                        float inv = 1.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+                        dx *= inv;
+                        dy *= inv;
+                        dz *= inv;
+                    }
+                    light = ((char**)(*(igDataList**)(object + 0x90))->_data)[l];
+                    position.x = *(float*)(light + 0x74);
+                    position.y = *(float*)(light + 0x78);
+                    position.z = *(float*)(light + 0x7C);
+                }
+                intensity = ((float*)(*(igDataList**)(object + 0x3C))->_data)[l];
+                if (*(UnkLightSpace**)(object + 0xC4)) {
+                    func_001DC690(&position, &position, &lightSpace);
+                } else {
+                    func_001DC690(&position, &position, (igMatrix44f*)(object + 0x50));
+                }
+                for (int v = 0; v < count; v++) {
+                    float* uv = (float*)(uv1._data + v * uv1._stride);
+                    igVec3f* normalIn = (igVec3f*)(normals._data + v * normals._stride);
+                    unsigned int* colour = (unsigned int*)(colours._data + v * colours._stride);
+                    float* u = (float*)(axisU._data + v * axisU._stride);
+                    float* w = (float*)(axisV._data + v * axisV._stride);
+                    igVec3f p;
+                    igVec3f n;
+                    func_001DC690(&p, (igVec3f*)(positions._data + v * positions._stride), &model);
+                    func_001DC620(&n, normalIn, &normalMatrix);
+                    float inv = 1.0f / sqrtf(n.x * n.x + n.y * n.y + n.z * n.z);
+                    n.x *= inv;
+                    n.y *= inv;
+                    n.z *= inv;
+                    if (type == 1) {
+                        dx = position.x - p.x;
+                        dy = position.y - p.y;
+                        dz = position.z - p.z;
+                        float len = 1.0f / sqrtf(dx * dx + dy * dy + dz * dz);
+                        dx *= len;
+                        dy *= len;
+                        dz *= len;
+                    }
+                    d = dx * n.x + dy * n.y + dz * n.z;
+                    if (d < 0.0f) {
+                        continue;
+                    }
+                    float rx = dx - d * n.x;
+                    float ry = dy - d * n.y;
+                    float rz = dz - d * n.z;
+                    float du;
+                    float dv;
+                    if (d < 0.5f) {
+                        float s = 2.0f * d * scale;
+                        du = s * (rx * u[0] + ry * u[1] + rz * u[2]);
+                        dv = s * (rx * w[0] + ry * w[1] + rz * w[2]);
+                    } else {
+                        du = scale * (rx * u[0] + ry * u[1] + rz * u[2]);
+                        dv = scale * (rx * w[0] + ry * w[1] + rz * w[2]);
+                    }
+                    uv[0] = uv[0] + du;
+                    uv[1] = uv[1] + dv;
+                    igVec4f c;
+                    func_001DCC60(&c, 1, *colour);
+                    float amount = d * intensity;
+                    c.x = c.x + r * amount;
+                    c.y = c.y + g * amount;
+                    c.z = c.z + b * amount;
+                    c.w = c.w + a * amount;
+                    if (c.x > D_004373F0[0]) {
+                        c.x = D_004373F0[0];
+                    }
+                    if (c.y > D_004373F0[1]) {
+                        c.y = D_004373F0[1];
+                    }
+                    if (c.z > D_004373F0[2]) {
+                        c.z = D_004373F0[2];
+                    }
+                    if (c.w > D_004373F0[3]) {
+                        c.w = D_004373F0[3];
+                    }
+                    *colour = func_001DC8D0(&c, 1);
+                }
+            }
+            array->vfunc68(&uv0, 1);
+            array->vfunc68(&uv1, 0);
+            array->vfunc68(&positions, 1);
+            array->vfunc68(&normals, 1);
+            array->vfunc68(&colours, 0);
+            array->vfunc68(&axisV, 1);
+            array->vfunc68(&axisU, 1);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203AC0);
+#endif
 
 /* View of the node class whose common-traversal callbacks are func_00204AB0..func_00204D80
    (name unknown): func_00204D80 stores the node being drawn in D_00473C60 and registers
