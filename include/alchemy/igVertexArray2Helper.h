@@ -63,7 +63,7 @@ public:
     virtual void vfuncE0(unsigned int* format); /* 0xE0 fills the vertex format word from the data sets */ /* hand: alch322 */
     virtual void vfuncE4(int kind, float* result, int index); /* 0xE4 smallest component of vertex data kind (func_001A8930) */ /* hand: rename33 */
     virtual void vfuncE8(int kind, float* result, int index); /* 0xE8 largest component, as 0xE4 */ /* hand: rename33 */
-    virtual void vfuncEC(int kind, int size, bool isSigned, int shift, int index); /* 0xEC quantizes vertex data kind (func_001A8930) into a char/short list of size bytes, signed or not, shift fraction bits */ /* hand: rename40 */
+    virtual float vfuncEC(int kind, int size, bool isSigned, int shift, int index); /* 0xEC quantizes vertex data kind (func_001A8930) into a char/short list of size bytes, signed or not, shift fraction bits; returns a float (f21) */ /* hand: rename40 */
     igRef<igVertexArray2> _vertexArray; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     /* hand: alch384. Setter for _vertexArray: igVertexArray2 vfunc54 keeps the helper as the base. */
     void setVertexArray(igVertexArray2* vertexArray) { _vertexArray = vertexArray; }
