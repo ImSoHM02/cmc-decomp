@@ -6840,3 +6840,6 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
 
 ## alch418
 - `func_00208A10` (0x208A10, 1616 bytes, igTransform's push for igCommonTraversal): guarded at 21 diff (row), registers only. Written per target case (0 model-view, 9..16 texture unit `target - 9`, else vertex blend `target - 1`): the top of that stack's matrix (`&top->_m` for model-view and texture, `top + igVertexBlendMatrixAttr_k_m->_offset` for blend) times the transform's `_m` into a pooled attribute, or `setM` on an empty stack; the texture attribute gets `_outputElementCount = -1`, `_isProjective = false` and `vfunc5C(unit)`; pushed, stored in `_mvm`, its matrix returned. `manager = traversal->_attrStack;` (operator T*()) took it from 116 to 21 against `._ptr`.
+
+## alch417
+- igSorter `vfunc54` (0x229020, 2688 bytes): guarded at 636 diff (row). It returns `_dlist` (the header now declares `igDisplayListAttr* vfunc54(igAttrStackManager*)`; return type only, same mangled name). New inline `igTNonRefCountedObjectList<T>::append(T*)` (the display-list appends; count read through `getCount()`, as igShortList::append). The transparent-mode switch compares 2, 1, 0: written as cases 0, 1, 2 (alch378). equiv_check NOTE only (one `_tmpAttrs` load count, from the `continue` layout).

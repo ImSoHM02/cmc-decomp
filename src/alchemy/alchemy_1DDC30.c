@@ -15793,7 +15793,135 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228DB0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__8igSorterFi);
 
+#ifdef NON_MATCHING
+extern "C" void qsort(void* base, unsigned int count, unsigned int size, int (*compare)(const void*, const void*));
+extern "C" void func_00228D00(igSorter* sorter);
+extern "C" void func_00228DB0(igSorter* sorter);
+extern "C" void func_002281E0(igSorter* sorter, igRenderPackageList* packages, igIntList* indices,
+                              igDisplayListAttr* attrs, igAttrStackManager* manager);
+igDisplayListAttr* igSorter::vfunc54(igAttrStackManager* attrStack) {
+    if (_outputCreated) {
+        return _dlist;
+    }
+    _outputCreated = true;
+    func_002281D0(this, attrStack);
+    int opaqueCount = _opaquePackages->_count;
+    if ((_mode & 0x70) || opaqueCount != 0) {
+        bool same = true;
+        if (opaqueCount != _opaquePackageIndices->_count) {
+            same = false;
+            _opaquePackageIndices->setCount(opaqueCount, 4);
+            for (int i = 0; i < opaqueCount; i++) {
+                _opaquePackageIndices->set(i, i);
+            }
+        }
+        D_00473FB8 = _opaquePackages;
+        int mode = _mode;
+        if (mode & 0x20) {
+            if (!same) {
+                func_00228D00(this);
+            } else {
+                func_00228DB0(this);
+            }
+        } else if (mode & 0x10) {
+            qsort(_opaquePackageIndices->_data, _opaquePackageIndices->_count, 4, func_00227F90);
+        } else if (mode & 0x40) {
+            qsort(_opaquePackageIndices->_data, _opaquePackageIndices->_count, 4, func_00228050);
+        }
+        func_002281E0(this, _opaquePackages, _opaquePackageIndices, _opaqueAttrs, attrStack);
+        _dlist->_contents->append(_opaqueAttrs);
+    }
+    int transpCount = _transpPackages->_count;
+    if ((_mode & 0x5) || transpCount != 0) {
+        _transpPackageIndices->setCount(transpCount, 4);
+        for (int i = 0; i < transpCount; i++) {
+            _transpPackageIndices->set(i, i);
+        }
+        D_00473FB8 = _transpPackages;
+        int mode = _mode;
+        if (mode & 0x4) {
+            qsort(_transpPackageIndices->_data, _transpPackageIndices->_count, 4, func_00227F90);
+        } else if (mode & 0x8) {
+            qsort(_transpPackageIndices->_data, _transpPackageIndices->_count, 4, func_00227FF0);
+        }
+        switch (_transparencyDrawMode) {
+        case 0:
+            func_002281E0(this, _transpPackages, _transpPackageIndices, _transpAttrs, attrStack);
+            break;
+        case 1:
+            _transpAttrs->_contents->append(_depthWriteDisable);
+            func_002281E0(this, _transpPackages, _transpPackageIndices, _transpAttrs, attrStack);
+            _transpAttrs->_contents->append(((igAttrStack**)attrStack->_attrStacks->_data)
+                [attrStack->_attrStackIndexTable[igDepthWriteStateAttr::_Meta->_id]]->_default);
+            break;
+        case 2: {
+            func_002281E0(this, _transpPackages, _transpPackageIndices, _transpAttrs, attrStack);
+            if (!igCullFaceAttr::_Meta || !igCullFaceAttr::_Meta->isRegistered()) {
+                igCullFaceAttr::registerClass();
+            }
+            igMetaObject* cullMeta = igCullFaceAttr::_Meta;
+            igAttr* cull = NULL;
+            int i;
+            _tmpAttrs->_count = 0;
+            for (i = 0; i < _transpAttrs->_contents->_count; i++) {
+                igAttr* attr = ((igAttr**)_transpAttrs->_contents->_data)[i];
+                if (attr->getMeta() == cullMeta) {
+                    cull = attr;
+                    _tmpAttrs->append(attr);
+                } else {
+                    if (!igGeometrySetAttr::_Meta || !igGeometrySetAttr::_Meta->isRegistered()) {
+                        igGeometrySetAttr::registerClass();
+                    }
+                    if (!func_00160B00(attr, igGeometrySetAttr::_Meta)) {
+                        if (!igGeometryAttr::_Meta || !igGeometryAttr::_Meta->isRegistered()) {
+                            igGeometryAttr::registerClass();
+                        }
+                        if (!func_00160B00(attr, igGeometryAttr::_Meta)) {
+                            _tmpAttrs->append(attr);
+                            continue;
+                        }
+                    }
+                    _tmpAttrs->append(_cullFaceFront);
+                    _tmpAttrs->append(attr);
+                    _tmpAttrs->append(_cullFaceBack);
+                    _tmpAttrs->append(attr);
+                    if (cull) {
+                        _tmpAttrs->append(cull);
+                    } else {
+                        _tmpAttrs->append(((igAttrStack**)attrStack->_attrStacks->_data)
+                            [attrStack->_attrStackIndexTable[cullMeta->_id]]->_default);
+                    }
+                }
+            }
+            _transpAttrs->_contents->setCount(_tmpAttrs->_count, 4);
+            for (i = 0; i < _tmpAttrs->_count; i++) {
+                igAttr* attr = ((igAttr**)_tmpAttrs->_data)[i];
+                _transpAttrs->_contents->set(i, attr);
+            }
+            break;
+        }
+        }
+        _dlist->_contents->append(_transpAttrs);
+    }
+    func_002281E0(this, _emptyRenderPackageList, _emptyRenderPackageIndices, _lastEmptyRenderPackageAttrs,
+                  attrStack);
+    _dlist->_contents->append(_lastEmptyRenderPackageAttrs);
+    _dlist->_contents->append(((igAttrStack**)attrStack->_attrStacks->_data)
+        [attrStack->_attrStackIndexTable[igClearAttr::_Meta->_id]]->_default);
+    int firstCount = _firstPackages->_count;
+    _firstPackageIndices->setCount(firstCount, 4);
+    for (int i = 0; i < firstCount; i++) {
+        _firstPackageIndices->set(i, i);
+    }
+    func_002281E0(this, _firstPackages, _firstPackageIndices, _firstAttrs, attrStack);
+    func_002281E0(this, _emptyRenderPackageList, _emptyRenderPackageIndices, _firstEmptyRenderPackageAttrs,
+                  attrStack);
+    _firstAttrs->_contents->append(_firstEmptyRenderPackageAttrs);
+    return _dlist;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__8igSorterFP18igAttrStackManager);
+#endif
 
 extern "C" void func_00229AA0(igSorter* sorter) {
     igAttr* attr = sorter->_lightAttrs;
