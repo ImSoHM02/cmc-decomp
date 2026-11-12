@@ -17842,14 +17842,39 @@ void igPsx2EnvironmentMapShader::vfuncC8(igCapabilityManager* manager) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2EnvironmentMapShaderFP11igTraversal);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2EnvironmentMapShaderFP19igCapabilityManager);
+extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager);
+extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager);
+extern "C" void func_00236790(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager);
+extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager);
+
+/* hand: rename41. Releases and rebuilds the shader's attributes, then picks the PS2 pass builder
+   by transparency, the gloss map and the manager's capability 0x16 level. */
+void igPsx2EnvironmentMapShader::vfuncB8(igCapabilityManager* manager) {
+    vfuncC8(manager);
+    _configured = true;
+    if (_envMapTexture) {
+        vfuncBC(manager);
+        vfuncC4(manager);
+        _useRenderPackage = true;
+        int level = manager->vfunc54(0x16);
+        if (!_isTransparent && level > 2 && _glossMapTexture) {
+            func_00236BE0(this, manager);
+        } else if (_glossMapTexture) {
+            func_00236790(this, manager);
+        } else if (!_isTransparent && level > 1) {
+            func_00235FC0(this, manager);
+        } else {
+            func_002363E0(this, manager);
+        }
+    }
+}
 
 /* Builds the PS2 environment-map shader's multi-pass set-up: one push and one pop attribute list
    holding a two-pass multi-pass attribute, the shared and the shader's own environment-map
    attributes, the reflection blend (mode 11 with a constant of 128 * amount when the amount is
    not 1, clamped to 0..1) and, with a diffuse texture bind, a fresh bind of the same texture on
    unit 1 with the diffuse function and coordinate source moved to unit 1. */
-extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader) {
+extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager) {
     igRef<igAttrList> push(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     func_00161B00(shader->_attrPushLists, push);
@@ -17912,7 +17937,7 @@ extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader) {
    list for each, appended to _attrPushLists/_attrPopLists, filled with the shared and the shader's
    own attributes (the diffuse ones only with a diffuse texture bind); a reflection amount other
    than 1 (clamped to 0..1) sets the blend function to mode 11 with a constant of 128 * amount. */
-extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader) {
+extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager) {
     igRef<igAttrList> push1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     func_00161B00(shader->_attrPushLists, push1);
@@ -17965,7 +17990,7 @@ extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader) {
 /* Builds the PS2 environment-map shader's three passes when it has a gloss map: pass 1 the diffuse
    texture (with a diffuse bind), pass 2 the gloss map, pass 3 the environment map with the blend
    function's source set to 8. D_00474040 and D_00473D40 are popped after the last pass. */
-extern "C" void func_00236790(igPsx2EnvironmentMapShader* shader) {
+extern "C" void func_00236790(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager) {
     igRef<igAttrList> push1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     func_00161B00(shader->_attrPushLists, push1);
@@ -18027,7 +18052,7 @@ extern "C" void func_00236790(igPsx2EnvironmentMapShader* shader) {
    attribute set to 3): the environment map, the gloss map on texture unit 1 (a gloss coordinate
    source shared with the diffuse one is replaced by a new one first) and, with a diffuse bind, a
    new bind of the diffuse texture with its function and coordinate source on unit 2. */
-extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader) {
+extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager) {
     if (shader->_glossMapCoordSource == shader->_diffuseCoordSource) {
         shader->_glossMapCoordSource = igRef<igTextureCoordSourceAttr>(igTextureCoordSourceAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
         shader->_glossMapCoordSource->setMode((IG_GFX_TEXTURE_COORD_SOURCE)0);
