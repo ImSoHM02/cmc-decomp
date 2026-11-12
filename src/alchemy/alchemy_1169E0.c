@@ -12218,7 +12218,7 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
     unsigned int t = record->_type;
     offset = _eventRecords->_count;
     PUT_UNSIGNED(t);
-    const char* s = (const char*)record->_x2C;
+    const char* s = record->_x2C;
     if (s && *s) {
         group = func_0016C8A0(_groups, s);
     }
@@ -12228,15 +12228,15 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
     } else {
         className = _eventClassNameOffset;
     }
-    s = (const char*)record->_x34;
+    s = record->_x34;
     if (s && *s) {
         member = func_0016C8A0(_memberNames, s);
     }
-    s = (const char*)record->_x38;
+    s = record->_x38;
     if (s && *s) {
         annotation = func_0016C8A0(_annotations, s);
     }
-    s = (const char*)record->_x40;
+    s = record->_x40;
     if (s && *s) {
         file = func_0016C8A0(_sourceFileNames, s);
     }
@@ -12328,7 +12328,7 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
         if (record->_x18) {
             flags |= 0x400;
         }
-        s = (const char*)record->_x1C;
+        s = record->_x1C;
         if (s && *s) {
             text = func_0016C8A0(_annotations, s);
             if (text != -1) {
@@ -13021,8 +13021,9 @@ igEventRecord::igEventRecord(const igEventRecord& other) {
     memcpy(this, &other, sizeof(igEventRecord));
 }
 
-igEventRecord::igEventRecord(int type, void* memory, int size, int alignment, int x2C,
-                             const char* name, int x34, int x38, int x40, int x44) {
+igEventRecord::igEventRecord(int type, void* memory, int size, int alignment, const char* x2C,
+                             const char* name, const char* x34, const char* x38, const char* x40,
+                             int x44) {
     func_00145170(this);
     _type = type;
     _memory = memory;
@@ -13036,8 +13037,9 @@ igEventRecord::igEventRecord(int type, void* memory, int size, int alignment, in
     _x44 = x44;
 }
 
-igEventRecord::igEventRecord(int markerId, int x18, int x1C, int x2C, const char* name, int x34,
-                             int x38, int x40, int x44) {
+igEventRecord::igEventRecord(int markerId, int x18, const char* x1C, const char* x2C,
+                             const char* name, const char* x34, const char* x38, const char* x40,
+                             int x44) {
     func_00145170(this);
     _type = 13;
     _x14 = markerId;
@@ -16417,105 +16419,105 @@ void igMemoryPool::vfuncF8(igEventRecord* record, unsigned int mask, int depth) 
     }
 }
 
-void* igMemoryPool::vfuncFC(unsigned int mask, int x2C, int x38, int x40, int x44, int depth) {
+void* igMemoryPool::vfuncFC(unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth) {
     void* block = vfuncC0();
     if (block != NULL) {
-        igEventRecord record(1, block, func_0014F670(block), vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, block, func_0014F670(block), vfunc90(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
 }
 
-void* igMemoryPool::vfunc100(unsigned int size, unsigned int mask, int x2C, int x38, int x40, int x44,
+void* igMemoryPool::vfunc100(unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
                              int depth) {
     void* block = vfuncC4(size);
     if (block != NULL) {
-        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
 }
 
-void* igMemoryPool::vfunc104(unsigned int size, unsigned short alignment, unsigned int mask, int x2C,
-                             int x38, int x40, int x44, int depth) {
+void* igMemoryPool::vfunc104(unsigned int size, unsigned short alignment, unsigned int mask, const char* x2C,
+                             const char* x38, const char* x40, int x44, int depth) {
     void* block = alloc(size, alignment);
     if (block != NULL) {
-        igEventRecord record(1, block, size, alignment, x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, block, size, alignment, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
 }
 
-void* igMemoryPool::vfunc108(unsigned int count, unsigned int size, unsigned int mask, int x2C, int x38,
-                             int x40, int x44, int depth) {
+void* igMemoryPool::vfunc108(unsigned int count, unsigned int size, unsigned int mask, const char* x2C, const char* x38,
+                             const char* x40, int x44, int depth) {
     void* block = vfuncCC(count, size);
     if (block != NULL) {
-        igEventRecord record(1, block, count * size, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, block, count * size, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
 }
 
 void* igMemoryPool::vfunc10C(unsigned int count, unsigned int size, unsigned short alignment,
-                             unsigned int mask, int x2C, int x38, int x40, int x44, int depth) {
+                             unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth) {
     void* block = vfuncD0(count, size, alignment);
     if (block != NULL) {
-        igEventRecord record(1, block, count * size, alignment, x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, block, count * size, alignment, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
 }
 
-void* igMemoryPool::vfunc110(void* block, unsigned int size, unsigned int mask, int x2C, int x38,
-                             int x40, int x44, int depth) {
+void* igMemoryPool::vfunc110(void* block, unsigned int size, unsigned int mask, const char* x2C, const char* x38,
+                             const char* x40, int x44, int depth) {
     if (block != NULL) {
-        igEventRecord record(3, block, func_0014F670(block), vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(3, block, func_0014F670(block), vfunc90(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     block = vfuncD4(block, size);
     if (block != NULL) {
-        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
 }
 
 void* igMemoryPool::vfunc114(void* block, unsigned int size, unsigned short alignment, unsigned int mask,
-                             int x2C, int x38, int x40, int x44, int depth) {
+                             const char* x2C, const char* x38, const char* x40, int x44, int depth) {
     if (block != NULL) {
-        igEventRecord record(3, block, func_0014F670(block), 0, x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(3, block, func_0014F670(block), 0, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     block = vfuncD8(block, size, alignment);
     if (block != NULL) {
-        igEventRecord record(1, block, size, alignment, x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, block, size, alignment, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
 }
 
-char* igMemoryPool::vfunc118(const char* string, unsigned int mask, int x2C, int x38, int x40, int x44,
+char* igMemoryPool::vfunc118(const char* string, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
                              int depth) {
     char* copy = vfuncDC(string);
     if (copy != NULL) {
-        igEventRecord record(1, copy, strlen(string) + 1, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, copy, strlen(string) + 1, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return copy;
 }
 
-char* igMemoryPool::vfunc11C(const char* string, unsigned short alignment, unsigned int mask, int x2C,
-                             int x38, int x40, int x44, int depth) {
+char* igMemoryPool::vfunc11C(const char* string, unsigned short alignment, unsigned int mask, const char* x2C,
+                             const char* x38, const char* x40, int x44, int depth) {
     char* copy = vfuncE0(string, alignment);
     if (copy != NULL) {
-        igEventRecord record(1, copy, strlen(string) + 1, alignment, x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, copy, strlen(string) + 1, alignment, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return copy;
 }
 
 igResult igMemoryPool::vfunc120(unsigned short count, unsigned int* sizes, void** blocks,
-                                unsigned int mask, int x2C, int x38, int x40, int x44, int depth) {
+                                unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth) {
     igResult result = vfuncE4(count, sizes, blocks);
     if (count && sizes && blocks && result == D_0042B270) {
         void* first = blocks[0];
@@ -16523,14 +16525,14 @@ igResult igMemoryPool::vfunc120(unsigned short count, unsigned int* sizes, void*
         for (unsigned int i = 0; i < count; i++) {
             total += sizes[i];
         }
-        igEventRecord record(1, first, total, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, first, total, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return result;
 }
 
 igResult igMemoryPool::vfunc124(unsigned short count, unsigned int* sizes, void** blocks,
-                                unsigned short* alignments, unsigned int mask, int x2C, int x38, int x40,
+                                unsigned short* alignments, unsigned int mask, const char* x2C, const char* x38, const char* x40,
                                 int x44, int depth) {
     igResult result = vfuncE8(count, sizes, blocks, alignments);
     if (count && sizes && blocks && result == D_0042B270) {
@@ -16539,14 +16541,14 @@ igResult igMemoryPool::vfunc124(unsigned short count, unsigned int* sizes, void*
         for (unsigned int i = 0; i < count; i++) {
             total += sizes[i];
         }
-        igEventRecord record(1, first, total, 0, x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, first, total, 0, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return result;
 }
 
-void igMemoryPool::vfunc128(unsigned int count, void** blocks, unsigned int mask, int x2C, int x38,
-                            int x40, int x44, int depth) {
+void igMemoryPool::vfunc128(unsigned int count, void** blocks, unsigned int mask, const char* x2C, const char* x38,
+                            const char* x40, int x44, int depth) {
     vfuncEC(count, blocks);
     if (count != 0 && blocks != NULL) {
         void* first = blocks[0];
@@ -16556,34 +16558,34 @@ void igMemoryPool::vfunc128(unsigned int count, void** blocks, unsigned int mask
                 total += func_0014F670(blocks[i]);
             }
         }
-        igEventRecord record(3, first, total, 0, x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(3, first, total, 0, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
 }
 
-void* igMemoryPool::vfunc12C(unsigned int size, unsigned int mask, int x2C, int x38, int x40, int x44,
+void* igMemoryPool::vfunc12C(unsigned int size, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
                              int depth) {
     void* block = vfuncF0(size);
     if (block != NULL) {
-        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
 }
 
-void igMemoryPool::vfunc130(void* block, unsigned int mask, int x2C, int x38, int x40, int x44,
+void igMemoryPool::vfunc130(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
                             int depth) {
     if (block != NULL) {
-        igEventRecord record(3, block, 0, 0, x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(3, block, 0, 0, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     vfuncF4(block);
 }
 
-void igMemoryPool::vfunc134(void* block, unsigned int mask, int x2C, int x38, int x40, int x44,
+void igMemoryPool::vfunc134(void* block, unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44,
                             int depth) {
     if (block != NULL) {
-        igEventRecord record(3, block, 0, 0, x2C, NULL, 0, x38, x40, x44);
+        igEventRecord record(3, block, 0, 0, x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     vfuncF4(block);
@@ -17231,7 +17233,7 @@ extern "C" void func_00158E70(igNamedPoolTable* table, const char** names, int c
 
 /* Records a marker (type 13 event) in each pool's event tracker, once per tracker, where the
    tracker's filters take markers and this id. */
-extern "C" void func_00158F90(igNamedPoolTable* table, int id, int x18, int x1C) {
+extern "C" void func_00158F90(igNamedPoolTable* table, int id, int x18, const char* x1C) {
     for (int i = 0; i < 40; i++) {
         igMemoryPool* pool = table->_records[i]._key;
         if (pool) {
@@ -17249,7 +17251,7 @@ extern "C" void func_00158F90(igNamedPoolTable* table, int id, int x18, int x1C)
                     }
                 }
                 if (!seen && tracker && tracker->isEventTypeOn(13) && tracker->isMarkerTypeOn(id)) {
-                    igEventRecord record(id, x18, x1C, 0, NULL, 0, 0, 0, 0);
+                    igEventRecord record(id, x18, x1C, NULL, NULL, NULL, NULL, NULL, 0);
                     tracker->vfunc60(&record, -1);
                 }
             }

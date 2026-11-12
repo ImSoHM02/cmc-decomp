@@ -25,11 +25,11 @@ public:
     igEventRecord();
     /* hand: alch233. 0x144FC0, from the memory pools' event slots (0xFC-0x134): type 1/3,
        the block, its size (func_0014F670), the pool's alignment (vfunc90), then the caller's arguments. */
-    igEventRecord(int type, void* memory, int size, int alignment, int x2C, const char* name,
-                  int x34, int x38, int x40, int x44);
+    igEventRecord(int type, void* memory, int size, int alignment, const char* x2C, const char* name,
+                  const char* x34, const char* x38, const char* x40, int x44); /* hand: rename43 (strings) */
     /* hand: alch233. 0x145070, type 13 (marker) records, from func_00158F90. */
-    igEventRecord(int markerId, int x18, int x1C, int x2C, const char* name, int x34, int x38, int x40,
-                  int x44);
+    igEventRecord(int markerId, int x18, const char* x1C, const char* x2C, const char* name,
+                  const char* x34, const char* x38, const char* x40, int x44); /* hand: rename43 (strings) */
     /* hand: rename40. 0x144F90, a 0x90-byte copy; igEventTracker 0x60 and 0x90 copy-construct a local record (alch410). */
     igEventRecord(const igEventRecord& other);
     ~igEventRecord();
@@ -45,16 +45,16 @@ public:
     int _x10; /* 0x10 the pool's alignment (vfunc90) */ /* hand: alch233 */
     int _x14; /* 0x14 marker id of a type 13 record (0x78) */ /* hand: alch232 */
     int _x18; /* 0x18 set by 0x145070 */ /* hand: alch233 */
-    int _x1C; /* 0x1C set by 0x145070 */ /* hand: alch233 */
+    const char* _x1C; /* 0x1C set by 0x145070; a string (0x60 writes it through the string table) */ /* hand: alch233, rename43 */
     int _x20; /* 0x20 decoded by 0x64 (flag 0x1000) */ /* hand: alch405 */
     int _x24; /* 0x24 decoded by 0x64 (flag 0x2000) */ /* hand: alch405 */
     const char* _x28; /* 0x28 an _annotations string, decoded by 0x64 (flag 0x4000) */ /* hand: alch405 */
-    int _x2C; /* 0x2C set by both constructors */ /* hand: alch233 */
+    const char* _x2C; /* 0x2C set by both constructors; a string (0x60) */ /* hand: alch233, rename43 */
     const char* _name; /* 0x30 compared by 0x7C */ /* hand: alch231 */
-    int _x34; /* 0x34 set by both constructors */ /* hand: alch233 */
-    int _x38; /* 0x38 set by both constructors */ /* hand: alch233 */
+    const char* _x34; /* 0x34 set by both constructors; a string (0x60) */ /* hand: alch233, rename43 */
+    const char* _x38; /* 0x38 set by both constructors; a string (0x60) */ /* hand: alch233, rename43 */
     const char* _x3C; /* 0x3C a _groups string, decoded by 0x64 (flag 0x100) */ /* hand: alch405 */
-    int _x40; /* 0x40 cleared by 0x8C */ /* hand: alch231 */
+    const char* _x40; /* 0x40 cleared by 0x8C; a string (0x60) */ /* hand: alch231, rename43 */
     int _x44; /* 0x44 cleared by 0x8C */ /* hand: alch231 */
     unsigned int* _callStack; /* 0x48 null-ended code addresses (0x8C passes each to vfunc98) */ /* hand: alch231 */
     /* hand: alch239. 16 argument slots; two bits each in _argTypes say what a slot holds
