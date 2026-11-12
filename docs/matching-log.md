@@ -6132,6 +6132,11 @@ Lane on the null-default delay slot (from `3ca24513`).
 - Other 3.0 builds on the old form (`build/nulldef2/vercmp.py`): 3.0b50 same as 3.0b52; 3.0.1b44, b51, b74 lay it out with `beqz`.
 - Constructs for a ruling: `text == NULL ? D_003F0408 : text` with the text in a local (a plain ternary, the default arm first).
 
+## rename36
+- Rename batch, one split and full build, byte-identical: igSymbolTable slots 0x68 and 0x6C take `int size` (`vfunc68__13igSymbolTableFPCcUiiPCc`, `vfunc6C__13igSymbolTableFPCcUiiPCc`; slot.py finds no override; both bodies stay exact). No other slot-signature entry from alch360 on is open in proposed-names.md (alch360 and alch372 are role names).
+- Exact and bare: igElfFile `vfunc68` (alchemy_1169E0, 640 bytes; rename35's e68e block, no cast), igArenaMemoryPool `vfunc1A0` (alchemy_1169E0, 164 instructions, 656 bytes).
+- vfunc1A0 behaviour fix: the rename35 draft's `continue` skipped the size test; the target runs `if (size > 0) break;` after every range, in range or not, so a positive size only ever looks at the last range. Levers: no `range` local (the indexed re-reads give the separate `&ranges[i + 1]` store address), `start <= ranges[i + 1]` operand order (13 -> 0 diff).
+
 ## rename35
 - Rename batch, one split and full build, byte-identical: igImage slot 0x58 `(igImage* source, int x, int y, int width, int height)` (`vfunc58__7igImageFP7igImageiiii`; the body never zero-extends t0/t1; the game caller func_0033CD70 passes `lhu` fields and stays exact, cmpfn 0 diff); igProgramFile/igElfFile slot 0x6C fourth `int` (`vfunc6C__9igElfFileFPCcPcii`, `vfunc6C__13igProgramFileFPCcPcii`; igElfFile vfunc68 passes 0 in t1, the override never reads it); igArenaMemoryPool slot 0x1A0 `void (void* address, int size)` (`vfunc1A0__17igArenaMemoryPoolFPvi`; slot.py finds no other vtable with the entry).
 - Exact and bare: `igImage::vfunc58` (alchemy_1911B0, 251 instructions, 1004 bytes; alch375's `t58b.txt` unchanged, EXACT in try.sh with the full-build check).
