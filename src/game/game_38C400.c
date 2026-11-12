@@ -389,7 +389,31 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003916E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003919D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393150);
+/* Whether the actor can evolve now: bit 3 of its card data clear, its level reaching the
+ * card's minimum (or game flag 0x464 set), a type-4 card and either no unk0A or unk15 above 0. */
+s32 func_00393150(UnkActor *actor) {
+    bool ok;
+
+    if (actor->info->bits10.bit3 == 0) {
+        if (func_00318890(0x464)) {
+            ok = true;
+        } else {
+            ok = actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
+        }
+        if (ok && D_0041AB90[Actor_cardId(actor)].type == 4) {
+            UnkCardForm *form = &D_0041AB90[Actor_cardId(actor)];
+
+            if (form->unk0A != 0) {
+                if (actor->info->unk15 > 0) {
+                    return 1;
+                }
+            } else {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 #ifdef NON_MATCHING
 s32 func_00393370(UnkActor *actor) {
