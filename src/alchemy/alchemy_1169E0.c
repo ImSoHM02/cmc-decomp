@@ -23696,7 +23696,6 @@ void igMallocMemoryPool::vfunc168() {
     _messageLevel = kErrorMessages;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00183590(igMallocMemoryPool* pool, void* block);
 extern "C" void func_00183430(igMallocMemoryPool* pool, void* block);
 /* Frees a block: blocks of another pool (when the pools are ready) are left alone; the two
@@ -23742,15 +23741,13 @@ void igMallocMemoryPool::vfuncF4(void* block) {
     if (header->_isLarge == 1) {
         bytes += header->_sizeHigh << 19;
     }
-    _allocedBytesWithOverhead -= ((bytes + 3) & ~3) + (header->_padWords + 1) * 4 + D_00470B60->vfunc4C(header);
+    bytes = (bytes + 3) & ~3;
+    _allocedBytesWithOverhead -= bytes + (header->_padWords + 1) * 4 + D_00470B60->vfunc4C(header);
     _allocedBytesWithOverhead -= 4;
     D_00470B60->vfunc20((char*)header - 4);
     _nFrees++;
     func_00181570(this);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncF4__18igMallocMemoryPoolFPv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00183430);
 
