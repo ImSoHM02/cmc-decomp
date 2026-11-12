@@ -4,6 +4,19 @@ Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (
 Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l5". Candidates (sizes are instruction counts):
 `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py alchemy/UNIT 0 FFFFFFFF 100 300 --root .`
 
+## colour8 (read first)
+- `tools/mwdump.py` has no profile for 3.0.3-020716 (refuses this layer). Log "## colour8"; rows updated.
+- `func_00261FD0` now 2 diffs (guarded): a `char* name` local in loop 1 only (all loops: worse). Left:
+  the timeout loop's `slti at` with no entry branch. Needs a ruling (name local in one loop only).
+- `func_00243C20`: cause is colouring: `g`'s ternary takes t1 (the PSM register), so its zero can't
+  fill the dispatch slots. Operand order, inverted ternaries, a mask local: no change.
+- `func_00247040`: only an n/start swap; the loop as an inline helper changes nothing.
+- `func_00247790` written, 6 diffs guarded (`int n`; `unsigned` n is 65): same start-first swap. The
+  family's externs and helpers are now above 247040's guard: write the other siblings from it.
+- `func_00247B40` linked (triangles; stat block written out with `D_0047A8F8 += count / 3`). Next:
+  `func_00247F20`, `func_002482E0`, `func_00248CF0`, `func_002490C0` the same way (asmdiff.py A B).
+- Scripts: `build/colour8/` (`mk*.py`, `asmdiff.py`, `bareput.py`, `guardput.py`, `applyr.py`).
+
 ## ps2l5
 - Nothing linked. Guarded, rows "(ps2l5)" in `docs/hard-functions.md`: `func_00247040` (7 diffs, loop
   registers only), `func_002473E0` (9, same), `func_00261FD0` (about 7), `func_00243C20` (one schedule
