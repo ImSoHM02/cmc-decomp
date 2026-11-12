@@ -10192,7 +10192,149 @@ igResult igCallStackTracer::vfunc64(unsigned int key, char* symbol, int symbolSi
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__17igCallStackTracerFUiPciPiPciPi);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__17igCallStackTracerFUiPciPciPcPci);
+extern "C" char* D_00470930;
+extern "C" char D_004299F8[];
+extern "C" char D_004299E8[]; /* "%s" */
+extern "C" char D_00429A28[]; /* "%c" */
+extern "C" const char D_004299F0[];
+extern "C" char D_00429A18[];
+extern "C" char D_00429A20[];
+extern "C" char* strrchr(const char* s, int c);
+extern "C" char* strncat(char* dst, const char* src, size_t n);
+
+igResult igCallStackTracer::vfunc68(unsigned int key, char* symbol, int offset, char* file, int line, char* name, char* buffer, int size) {
+    igResult result = D_0042B270;
+    char format[0x100];
+    char text[0x100];
+    char c;
+
+    if (name == NULL || *name == 0) {
+        name = D_00470930;
+    }
+    if (name == NULL || *name == 0) {
+        name = D_004299F8;
+    }
+    if (size != 0) {
+        *buffer = 0;
+    }
+    while ((c = *name) != 0) {
+        format[0] = 0;
+        name++;
+        if (c != '"' && *name == '\'') {
+            int n = 0;
+            name++;
+            while (*name && *name != '\'' && n < 0xFF) {
+                if (*name == '\\') {
+                    name++;
+                    switch (*name) {
+                    case 'n':
+                        format[n++] = '\n';
+                        break;
+                    case 'r':
+                        format[n++] = '\r';
+                        break;
+                    case 't':
+                        format[n++] = '\t';
+                        break;
+                    }
+                } else {
+                    format[n++] = *name;
+                }
+                name++;
+            }
+            format[n] = 0;
+            if (*name == '\'') {
+                name++;
+            }
+        }
+        text[0] = 0;
+        switch (c) {
+        case 'a':
+            sprintf(text, format[0] ? format : D_004299F0, key);
+            break;
+        case 'f': {
+            char* back = strrchr(file, '\\');
+            char* slash = strrchr(file, '/');
+            char* base;
+            if (back && slash) {
+                base = slash < back ? back : slash;
+            } else if (back) {
+                base = back;
+            } else {
+                base = slash;
+            }
+            if (base) {
+                base++;
+            } else {
+                base = file;
+            }
+            if (base && *base) {
+                sprintf(text, format[0] ? format : D_004299E8, base);
+            }
+            break;
+        }
+        case 'l':
+            sprintf(text, format[0] ? format : D_00429A08, line);
+            break;
+        case 'o':
+            sprintf(text, format[0] ? format : D_00429A08, offset);
+            break;
+        case 'p':
+            if (file && *file) {
+                sprintf(text, format[0] ? format : D_004299E8, file);
+            }
+            break;
+        case 's':
+            sprintf(text, format[0] ? format : D_004299E8, symbol);
+            break;
+        case '\\':
+            switch (*name++) {
+            case 'n':
+                strcpy(text, "\n");
+                break;
+            case 'r':
+                strcpy(text, "\r");
+                break;
+            case 't':
+                strcpy(text, "\t");
+                break;
+            }
+            break;
+        case '"':
+            while (*name && *name != '"') {
+                if (*name == '\\') {
+                    name++;
+                    switch (*name) {
+                    case 'n':
+                        strcat(text, D_00429A10);
+                        break;
+                    case 'r':
+                        strcat(text, D_00429A18);
+                        break;
+                    case 't':
+                        strcat(text, D_00429A20);
+                        break;
+                    }
+                } else {
+                    sprintf(text + strlen(text), D_00429A28, *name);
+                }
+                name++;
+            }
+            if (*name == '"') {
+                name++;
+            }
+            break;
+        default:
+            sprintf(text, D_00429A28, c);
+            break;
+        }
+        strncat(buffer, text, size);
+    }
+    if (size > 1) {
+        buffer[size - 1] = 0;
+    }
+    return result;
+}
 
 void igCallStackTracer::vfunc6C() {
 }
