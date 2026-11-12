@@ -386,7 +386,32 @@ s32 func_00387A70(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_00387B50(void) {
+    s32 id = D_004934B8[D_004934C8.menu.index];
+    UnkBattleItem *item = &D_0048FDE0.items[D_004934C8.menu.values[2] + D_004934C8.menu.values[1] * 10];
+    s32 on = 0;
+
+    if (item->present) {
+        D_0048FDE0.parts[item->sub + item->id * 5].flag12 = on;
+        item->present = on;
+    }
+    if (id != 0xFFFF) {
+        func_002FF330(1, 0x40, 0, 120.0f);
+        item->present = 1;
+        item->id = id / 5;
+        item->level = D_0048FDE0.parts[id].unk0_8;
+        item->unk2_4 = D_0048FDE0.parts[id].unk0_1;
+        item->sub = id % 5;
+        D_0048FDE0.parts[id].flag12 = 1;
+    } else {
+        func_002FF330(2, 0x40, 0, 120.0f);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00387B50);
+#endif
 
 s32 func_00387D60(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
