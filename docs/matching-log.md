@@ -6776,3 +6776,6 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 
 ## ps2l8
 - `func_002543B0` (251940): dumped; 6 variants at 9 (row). `func_00254CC0` 54 -> 2 (guarded), `func_0025B2E0` 173 -> 145 (guarded), `func_0025B670` 151 (guarded); `Ps2DrawFrame` gained `_0A0`, `_0B0lo : 2` and the `_160f` FBP view (anonymous union with `_160`); `D_0047D560` is `volatile`.
+
+## alch408
+- igPsx2VisualContext `vfunc78` (0x1B4840, 686 instr): written whole from the asm and the m2c draft; 553 -> 16 diffs, guarded with a row. Levers that worked: C89 declarations in reverse of the s-register order (`buf, registry, color, stencil, depth` for s4..s0) and a C89 `int i;` for the search loop's a3; an `||` for a two-sided range test (`slti at` plus a shared delay-slot store); `x < 16 ? x : 16` / `x > 1 ? x : 1` clamps; two nested ifs inside `videoMode != 2 && videoMode != 3` where a four-case switch compares in the wrong form; a bool local for a registry read whose result the target masks with `andi 0xFF`; a file-local static inline for the display-mode call repeated in both arms. Left: one hoisted load per arm (row).
