@@ -386,7 +386,32 @@ s32 func_00387A70(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_00387B50(void) {
+    s32 id = D_004934B8[D_004934C8.menu.index];
+    UnkBattleItem *item = &D_0048FDE0.items[D_004934C8.menu.values[2] + D_004934C8.menu.values[1] * 10];
+    s32 on = 0;
+
+    if (item->present) {
+        D_0048FDE0.parts[item->sub + item->id * 5].flag12 = on;
+        item->present = on;
+    }
+    if (id != 0xFFFF) {
+        func_002FF330(1, 0x40, 0, 120.0f);
+        item->present = 1;
+        item->id = id / 5;
+        item->level = D_0048FDE0.parts[id].unk0_8;
+        item->unk2_4 = D_0048FDE0.parts[id].unk0_1;
+        item->sub = id % 5;
+        D_0048FDE0.parts[id].flag12 = 1;
+    } else {
+        func_002FF330(2, 0x40, 0, 120.0f);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00387B50);
+#endif
 
 s32 func_00387D60(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
@@ -645,7 +670,54 @@ s32 func_00389CB0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389CB0);
 #endif
 
+#ifdef NON_MATCHING
+/* Script opcode: jumps when the attacker's state has unk15 set, the target is not card 0x115 and
+ * exactly one actor of the side's range is on the board (operand 0: side 0, actors 17-26;
+ * operand 0x81: side 1 with game flags 0x445.. at 2, actors 1-10). */
+s32 func_00389E30(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    s32 kind = op[0];
+    UnkActor *target;
+    UnkSlotState *state;
+    s32 i;
+    s32 count;
+
+    target = D_004FE0E0.target;
+    state = &D_004FE0E0.attackerState;
+
+    if (kind == 0 && D_0048FDE0.vars.side == 0 && state->unk15 != 0 && target->info->id != 0x115) {
+        count = 0;
+        for (i = 0x11; i < 0x1B; i++) {
+            if (D_004FEA30[i].flags & 1) {
+                count++;
+            }
+        }
+        if (count == 1) {
+            D_0048FD40.pos += 1;
+            D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
+            return 1;
+        }
+    }
+    if (kind == 0x81 && (func_003189D0(0x445, 2) & 0xFFFF) == 2 && D_0048FDE0.vars.side == 1 &&
+        state->unk15 != 0 && target->info->id != 0x115) {
+        count = 0;
+        for (i = 1; i < 0xB; i++) {
+            if (D_004FEA30[i].flags & 1) {
+                count++;
+            }
+        }
+        if (count == 1) {
+            D_0048FD40.pos += 1;
+            D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
+            return 1;
+        }
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389E30);
+#endif
 
 s32 func_0038A040(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];

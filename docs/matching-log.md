@@ -7135,3 +7135,11 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - Materialised bools (`blez`/`b`/`daddiu 1`, and `xor`/`sltiu`/`beqz`) did not come from a ternary,
   an if/else flag or two-return static inlines: all fold to one branch.
 - `func_0020EA50`: the traversal declared C89 first changes nothing (121); a clone local makes it 132.
+
+## gamefresh4
+- `func_0037CDC0` (game_378090, 0x230 bytes) exact. Levers: `s32 cur` for the `u8` entry compared without a mask (refit1); the loop's flag declared first and the item locals (`i`, `cur`) declared before the side pointer but assigned after it (`flag = ...` after the declarations) gives the game's `s0`-`s3`; `s8 page = stage;` then `page * 5 - 5` gives the game's `lb` (a `(s8)` cast on the `u8` field folds to `lbu` when the result is stored to a `u8`).
+- `func_0037B9E0`: four more spellings of the right-move wrap, all `movz` or the compare after the add (row).
+- `func_00387B50` guarded (123 diff): a shared `s32 on = 0` stored to two bitfields gives the game's `andi a1, zero, 1` (a literal folds; a chain assignment re-reads). `UnkBattleItem` 0x2 and `UnkBattlePart` bits 1-11 split in battle.h; full build OK.
+- `func_00389E30` guarded (9 diff, colouring only; equiv_check OK).
+- Scripts in `build/gamefresh4/`: `t.sh UNIT TAG` (try.sh on `TAG.txt`, prints the diff), `put.py`, `blockscan.py` (now reads `build/gamefresh4/cands.txt`), `insline.py FILE N TEXTFILE`. equiv_check needs the venv Python (`build/tools-shared/venv/Scripts/python.exe`).
+- `func_00393150` (game_38C400) left bare: the 17-diff draft drew an equiv_check WARN (folded `+0xA` record address); its prototype now takes `UnkActor *actor` (row). `bool ok` gives the game's `daddiu v0, zero, 1`.
