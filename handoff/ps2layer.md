@@ -1,22 +1,22 @@
-# PS2 layer hand-off (ps2l11; units `alchemy_23DC20` to `alchemy_261EF0`)
+# PS2 layer hand-off (ps2l12; units `alchemy_23DC20` to `alchemy_261EF0`)
 
 Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (alch245-ps2l5 lines).
-Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l10". Candidates (sizes are instruction counts):
+Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l12". Candidates (sizes are instruction counts):
 `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py alchemy/UNIT 0 FFFFFFFF 100 300 --root .`
 
-## ps2l10
-- **`sizeof` is 64-bit in this compiler.** The game's `dsll32`/`dsra32 16` around short products came from
-  `a->_24 * (a->_08 * sizeof(float[3]))`: `func_002526D0` 157 -> 21, guarded (`build/ps2l10/v1.txt`). Left: its
-  `% 2`/`% 3` remainders (the game tests the int and narrows after the branch; row lists 6 tried forms).
-- `func_00258890` (GS image upload) written whole, guarded at 203 (`build/ps2l10/g890a.txt`). The game keeps every
-  packet-pointer increment as its own `addiu`; ours folds them into store offsets whatever the C shape (`++` chain,
-  quadword union, inline helper). `func_00252B70` shows the same (the ps2l9 log line describes the game's side).
-  Find that cause first: it likely unlocks 252B70, 258890, 258310 and the 25BE10 packet writers (261710/261BB0).
-- `Ps2Sched` (251940) now runs to 0x41: `_34`, `_38` (buffer), `_3C` (qword count), `_40async : 1` at bit 5.
-- Scripts `build/ps2l10/`: `mkv2.py`/`mkv4.py` (2526D0 remainder variants), `mkb70.py` (252B70), `mk890.py`,
-  `mk890c.py`, `mk890d.py` (258890 pointer shapes), `docs10.py`, `ho10.py`; ps2l9's copied.
+## ps2l12 (read first)
+- **Block-end hazard `nop`s.** Ours pads a `nop` after a load that ends a block when the fall-through block starts by
+  using it (mwdump after-nop-fill, `build/ps2l12/d270`, `d590`); the game never does (30+ sites in 251940/25BE10,
+  `build/ps2l12/ldscan.py DIR`). It is the last real difference in `func_00259590` (guarded, 8 sites) and the mode 1/2
+  `nop`s of `func_0025C270`. Find it first: a matched 3.0.3 function whose target has load/label/use, then its dump.
+- 252B70: the game's `*q++` is unfolded everywhere (tail `move t1,s0; addiu s0,4; sw 0(t1)`): no front-end propagation
+  on `q` at all. Five `int q` shapes (row) give 133-251; possibly the same cause as the hazard `nop`s.
+- `Ps2VramBlock::_49` is `signed char` (header; 25C270 reads it with `lb`). 25C270 mode 1/2 as `int v` if/else: `c2.txt`.
+- Scripts `build/ps2l12/`: `mkh.py MODE OUT` (252B70 head shapes), `mkc.py MODE OUT` (25C270), `mk590.py IN OUT wd`
+  (259590 loops), `ovr.py UNIT BLOCK OUT` (bare block into a unit copy for `mwdump --src-override`), `ldscan.py`,
+  `docs12.py`, `ho12.py`; ps2l11's copied (paths set to `build/ps2l12/`).
 
-## ps2l11 (read first)
+## ps2l11
 - The `q++` folding (252B70, 258890) is front-end: mwdump `build/ps2l11/d70` shows the stores already at offsets at code
   selection. 252B70's end compare is `slt`: `q` is an `int` address in the game (`int q`, `*(int*)q = X; q += 4;` fixes the
   compare, 133, folding stays). Probes only: `opt_propagation off` unfolds all stores but loses the `q0+8` chain (192).
@@ -39,8 +39,8 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l10". Candidates (sizes are ins
 - Open, in order: 248680 (registers), 25B000 (not started), then 249860/249C60 and DB90 (no C cause found).
 
 ## Open targets, in order
-1. The folding cause (rows 252B70, 258890): try a 16-byte record copy per `*q++` (261BB0's m2c), then 252B70 with `int q`.
-2. 25C270 nop-fill (dump `after-nop-fill` stage); 2526D0 remainders (row). Untried: 258310, 259590, 258E80 (pool refill,
-   410 lines), 261710/261BB0 (need 1.), 240350/2405C0 (need `Ps2DrawCtx` 0x00-0x174 laid out).
-3. Rows: 254CC0, 25B2E0/25B670 nops, 2543B0, 248680, 25CFA0, 260900, 260590, 244350, 249860/249C60, DB90.
+1. The block-end hazard `nop` (rows 259590, 25C270): it likely unlocks 259590 and 25C270, maybe the 252B70/258890 chain.
+2. Untried: 258310 (GS upload sibling of 258890, 370 instructions), 258E80 (pool refill, 410 lines), 261710/261BB0
+   (32-byte packet records from the `D_003FCBC0` tag template, folded in the game too), 240350/2405C0.
+3. Rows: 2526D0 remainders, 254CC0, 25B2E0/25B670 nops, 2543B0, 248680, 25CFA0, 260900, 260590, 244350, 249860/249C60, DB90.
 4. Waiting: `func_0025DA80`, the data-split ones, VU0 bodies, `func_0023E8F0`.
