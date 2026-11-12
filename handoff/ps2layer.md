@@ -7,12 +7,11 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l5". Candidates (sizes are inst
 ## colour11 (read first)
 - Linked `func_002482E0`: `n = max < count ? max : count;` (the select block turns the slot filler into copy
   mode; matching-notes bullet under colour9's compound-assignment one).
-- Guarded, 22 each, rows "(colour11)": `func_00248CF0`, `func_002490C0` (s-registers right; left: zext of the
-  count v35 coloured before `mask` v34, `mwdump_read --sim --what renum:v34:v35` fixes all). Find what puts
-  the game's mask above the zext; eight spellings ruled out in the rows.
+- Linked `func_00248CF0`, `func_002490C0` (indexed draws): `extern u64 D_0047A8E8;` (as `s64` the shared zext
+  took mask's register). Rest of the family still asm: `func_00248680`, `func_002494B0`, `func_00249860`, `func_00249C60`.
 - `func_00243C20` dumped (row): g's ternary temp must be coloured after r's and b's. Next try per the row.
 - Scripts `build/colour11/`: `ins11.py BLOCK OUT` (bare block into a scratch unit for `mwdump --src-override`),
-  `guard11.py BLOCK`, `compact.py FILE.s [FROM TO]`, `mk_c*.py`/`mk_g*.py` (variants), blocks `c7.txt`, `g2.txt`.
+  `guard11.py BLOCK`, `compact.py FILE.s [FROM TO]`, `mk_c*.py`/`mk_g*.py` (variants), blocks `c7.txt`, `g2.txt` (exact with the u64 extern).
 - colour9 before: 247040/2473E0/247790/247F20/261FD0 linked (C89 locals in colouring order, `2u`, `t <= 9`);
   ruling pending on 261FD0's loop-1-only `char* name`.
 
