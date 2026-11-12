@@ -6,7 +6,8 @@ prints only the opcode runs that differ in `build/try/alchemy_1DDC30.chk`. m2c d
 func_002218E0 in `alchemy_21CA90`, func_00203AC0 in `alchemy_200290`, the igVertexArrayHelper ones
 in `alchemy_225B90`). Run try.sh, cp, py and git as separate plain commands.
 
-alch422 (nothing linked)
+alch422
+- `func_0020CBA0` EXACT (244 bytes): a list local before the inline `find(T*)` sets its store order.
 - Push numbering (`func_00201A90`, row): named locals, the inline push's `count` included, are
   numbered in source order before any temp; a local with two definitions takes temp numbers. The
   target needs manager < count < stack < index: the index reuse gives index s0 (11 diff, block
