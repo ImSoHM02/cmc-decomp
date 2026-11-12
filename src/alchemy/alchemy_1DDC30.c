@@ -15236,7 +15236,102 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D670);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D800);
 
+#ifdef NON_MATCHING
+extern "C" float fmodf(float x, float y);
+extern "C" void func_0022D270(igTransformSequence1_5* sequence, igMatrix44f* m, int index0, int index1, float t);
+extern "C" void func_0022D670(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t, int* lastTime);
+extern "C" void func_0022D800(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t);
+/* The matrix at time: the time is taken relative to _keyframeTimeOffset and wrapped by the play
+   mode (0 and 3 loop, 2 ping-pongs, 1 holds the last key, others the first) when past the
+   animation's end; mode 3 past the last key blends the last key into the first. */
+bool igTransformSequence1_5::vfunc54(igMatrix44f& m, long time) {
+    long first;
+    long last;
+    igLongList* list;
+    long t;
+    long end;
+    t = time - _keyframeTimeOffset;
+    if (!_uniformTimeEnabled) {
+        list = _timeListLong;
+        first = list->get(0);
+        end = list->get(list->_count - 1);
+        last = first + _animationDuration;
+    } else {
+        list = _timeListLong;
+        first = 0;
+        end = list->get(0) * (long)(_quatList->_count - 1);
+        last = _animationDuration;
+    }
+    if (_animationDuration == 0) {
+        vfunc84(0, &m);
+        return true;
+    }
+    if (t > last) {
+        unsigned long rem;
+        switch (_playMode) {
+        case 1:
+            vfunc84(list->_count - 1, &m);
+            return true;
+        case 3:
+        case 0:
+            func_0022BAE0(t - first, _animationDuration, &rem);
+            t = first + rem;
+            if (_lastTime != 1 && t < _timeListLong->get(_lastTime - 1)) {
+                _lastTime = 1;
+            }
+            break;
+        case 2:
+            unsigned long cycles = (unsigned int)func_0022BAE0(t - first, _animationDuration, &rem);
+            if ((int)cycles & 1) {
+                t = last - rem;
+            } else {
+                t = first + rem;
+            }
+            break;
+        default:
+            vfunc84(0, &m);
+            return true;
+        }
+    } else if (t < first) {
+        vfunc84(0, &m);
+        return true;
+    }
+    float frac;
+    int index1;
+    int index0;
+    if (t > end) {
+        if (_playMode == 3) {
+            index0 = _timeListLong->_count - 1;
+            index1 = 0;
+            float span;
+            float pos;
+            if (!_uniformTimeEnabled) {
+                pos = (float)(unsigned int)((t - end) >> 18);
+                span = (float)(unsigned int)((last - end) >> 18);
+            } else {
+                span = (float)(unsigned int)(_timeListLong->get(0) >> 18);
+                pos = fmodf((float)(unsigned int)(t >> 18), span);
+            }
+            if (span < 1e-6f) {
+                frac = 0.0f;
+            } else {
+                frac = pos / span;
+            }
+        } else {
+            vfunc84(vfunc94() - 1, &m);
+            return true;
+        }
+    } else if (!_uniformTimeEnabled) {
+        func_0022D670(this, t, &index0, &index1, &frac, &_lastTime);
+    } else {
+        func_0022D800(this, t, &index0, &index1, &frac);
+    }
+    func_0022D270(this, &m, index0, index1, frac);
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__22igTransformSequence1_5FR11igMatrix44fl);
+#endif
 
 long igTransformSequence1_5::vfunc74() {
     int count = vfunc94();
