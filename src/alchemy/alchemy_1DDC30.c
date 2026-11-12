@@ -15635,7 +15635,57 @@ void igVertexArrayHelper::vfunc58(int arg) {
     vfunc54(arg, 0x7FFFFFFF);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001AE0F0(unsigned int* out, const unsigned int* format, const unsigned int* other);
+extern "C" void func_001AE030(unsigned int* out, const unsigned int* format, const unsigned int* other);
+
+/* Min/max macros: the target evaluates the inner minimum twice, as a macro expansion does (alch210). */
+#define IG_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define IG_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+/* Rebuilds attr's vertex array in a merged format: func_001AE030 of format and the part of the
+   current format that other shares, with each count field (bits 4-7, 8-11, 16-19) at least
+   format's and at most what the current format and other both have; the vertices are copied
+   through slot 0x64. Nothing changes when the merged format is the current one.
+   NON_MATCHING: 49 diff, registers in the count-field merge (the target reloads current; row). */
+void igVertexArrayHelper::vfunc7C(igGeometryAttr* attr, unsigned int* format, unsigned int* other) {
+    if (attr) {
+        unsigned int current = *attr->_vertexArray->vfunc5C();
+        unsigned char count16 = IG_MAX(IG_MIN((unsigned char)((current & 0xF0000) >> 16), (unsigned char)((*other & 0xF0000) >> 16)),
+                                       (unsigned char)((*format & 0xF0000) >> 16));
+        unsigned char count4 = IG_MAX(IG_MIN((unsigned char)((current & 0xF0) >> 4), (unsigned char)((*other & 0xF0) >> 4)),
+                                       (unsigned char)((*format & 0xF0) >> 4));
+        unsigned char count8 = IG_MAX(IG_MIN((unsigned char)((current & 0xF00) >> 8), (unsigned char)((*other & 0xF00) >> 8)),
+                                       (unsigned char)((*format & 0xF00) >> 8));
+        unsigned int merged;
+        unsigned int common;
+        func_001AE0F0(&common, &current, other);
+        func_001AE030(&merged, &common, format);
+        merged &= ~0xF0000;
+        merged |= count16 << 16;
+        merged &= ~0xF0;
+        merged |= count4 << 4;
+        merged &= ~0xF00;
+        merged |= count8 << 8;
+        if (merged != current) {
+            igVertexArray* source = attr->_vertexArray;
+            unsigned int count = source->_numVerts;
+            unsigned int usage = source->_usageFlags;
+            igRef<igVertexArray> array(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            array->vfunc58(&merged, count, usage, NULL);
+            unsigned int shared;
+            func_001AE0F0(&shared, &current, other);
+            for (unsigned int i = 0; i < count; i++) {
+                vfunc64(source, array, i, i, &shared);
+            }
+            array->vfuncB4();
+            attr->_vertexArray = array;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFP14igGeometryAttrPUiPUi);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0013A970(igDataList* list, int index, int count);
