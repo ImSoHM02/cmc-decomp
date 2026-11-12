@@ -6754,3 +6754,9 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 
 ## alch405
 - igEventTracker `vfunc64` (0x141490, 725 instr): written whole from the asm (no m2c draft) with function-local macros for the unsigned and sign-extended varint reads; 716 -> 252 diffs (same length), guarded with a row: saved-register order of p/i/flags and a pointer copy in the flag-0x1 block (inline helper suspected). The `igEventRecord` padding at 0x20 and 0x3C split into `_x20`, `_x24`, `_x28`, `_x3C` (the build stays byte-identical).
+
+## alch404
+- igParticleArray `vfunc68` (0x1A4D80, 2544 bytes) written whole and guarded at 326 diff (575 vs 633; block `build/alch404/v68_best.txt`, row). `if (_context) { if (!_configured) vfunc54(...); } else { *status = 1; return 0; }` took it from 531 to 326. The target keeps the rate vectors (v*t, colour delta, size delta) in stack slots with pointers to their later components in registers; `operator[]` stores, a reference static inline, a by-value file-local `operator*` and a `for (k < 3)` loop all left them in registers (327).
+- igTgaLoader `vfunc54`: one mwdump of the s0/s1 colouring, findings in its row (the s0 winner is the moving row pointer r55, a copy of a call result, not the colour-map start).
+- igPsx2VisualContext `vfunc78` and igVertexArray2Helper `vfunc54` not started (no time for 688/872 instructions).
+- igTgaLoader `vfunc54`: `unsigned char* line;` declared first (C89) took it from 75 to 72 (s0/s1 fixed; an s1/s2 swap and the header byte schedule left). Still guarded.
