@@ -616,7 +616,88 @@ extern "C" void func_00260580(int value)
     D_0047D720 = value;
 }
 
+#ifdef NON_MATCHING
+struct Ps2Clock { s64 _00; s64 _08; };
+extern Ps2Clock* D_0047A5A8;
+extern int D_0047D648;
+extern Ps2VramBlock* D_0047D6C0;
+extern Ps2VramBlock* D_0047D6C8;
+extern "C" int func_00246460(s64 value);
+extern "C" void func_00245DA0(int a, int (*fn)(s64), s64 c);
+extern "C" int DIntr(void);
+extern "C" int EIntr(void);
+
+extern "C" void func_00260590(Ps2VramBlock* t)
+{
+    Ps2VramBlock* b;
+    Ps2VramBlock* n;
+    Ps2VramBlock* p;
+    D_0047D648++;
+    t->_48 = 0;
+    t->_24 = NULL;
+    t->_next = NULL;
+    b = t;
+    p = D_0047D6D0[0];
+    if (p == t) {
+        while (p != NULL) {
+            p = NULL;
+        }
+        D_0047D6D0[0] = p;
+    }
+    if (t->_30 == 0 && t->_34 == 0) {
+        s64 when = t->_08;
+        if (when == 0) {
+            when = D_0047A5A4->_00;
+        }
+        func_00245DA0(2, func_00246460, when);
+        if (D_0047A5A8->_08 < when) {
+            D_0047A5A8->_08 = when;
+        }
+    }
+    DIntr();
+    t->_state = 0;
+    EIntr();
+    n = (Ps2VramBlock*)t->_1C;
+    if (n != NULL && n->_state == 0) {
+        n->_40 += t->_40;
+        b = (Ps2VramBlock*)t->_1C;
+        b->_18 = t->_18;
+        if (t->_18 != NULL) {
+            t->_18->_1C = (int)b;
+        }
+        if (D_0047D6C8 != NULL && D_0047D6C8 == t) {
+            D_0047D6C8 = D_0047D6C8->_18;
+        }
+        func_0025C020(t);
+    }
+    n = b->_18;
+    if (n != NULL && n->_state == 0) {
+        n->_40 += b->_40;
+        b->_18->_38 = b->_38;
+        b->_18->_1C = b->_1C;
+        if (b->_1C != 0) {
+            ((Ps2VramBlock*)b->_1C)->_18 = b->_18;
+        }
+        if (b == D_0047D6C0) {
+            D_0047D6C0 = b->_18;
+        }
+        if (D_0047D6C8 != NULL && D_0047D6C8 == b) {
+            D_0047D6C8 = D_0047D6C8->_18;
+        }
+        func_0025C020(b);
+        b = NULL;
+    }
+    if (b == t) {
+        if (t->_38 >= 0) {
+            t->_state = 0;
+        } else {
+            func_0025C020(t);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00260590);
+#endif
 
 extern "C" void func_00260800()
 {

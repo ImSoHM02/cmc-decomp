@@ -468,10 +468,78 @@ extern "C" void func_002441B0()
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_002441D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244350);
+union Ps2DmaTagHi { unsigned int _w; struct { unsigned int addr : 31; unsigned int spr : 1; } _b; };
 
 #ifdef NON_MATCHING
-union Ps2DmaTagHi { unsigned int _w; struct { unsigned int addr : 31; unsigned int spr : 1; } _b; };
+struct Ps2Batch { char _00[0x1C]; unsigned char _1Cb0 : 1; unsigned char _1Cb1 : 1; unsigned char _1Cb2 : 1; char _1D[3]; unsigned int _20; int _24; int _28; int _2C; short _30; short _32; };
+extern Ps2Batch* D_0047A540;
+extern unsigned int D_004742F0[];
+extern s64 D_0047A8F0;
+extern s64 D_0047A8F8;
+extern Ps2Sched* D_0047A4E0;
+extern int D_003F94E0;
+extern int D_004743C8;
+extern int D_0047A8E0;
+extern int D_0047A8D0;
+extern unsigned int D_003F8D40;
+extern unsigned int D_003F8D44;
+extern unsigned int D_003F8D48;
+extern unsigned int D_003F8D4C;
+extern Ps2Node18* D_0047A538;
+extern unsigned int D_0047A520;
+extern "C" void* func_0018BE10(void* block, unsigned int size, int tag);
+
+extern "C" void func_00244350()
+{
+    unsigned int bit = (D_004742F0[D_0047A9D0] >> 27) & 1;
+    if (D_0047A4D0) {
+        unsigned int size;
+        Ps2Node18* node;
+        unsigned int* pkt;
+        unsigned int p;
+        Ps2Batch* b = D_0047A540;
+        b->_2C = D_003F94E0;
+        b->_1Cb0 = D_0047A8E0;
+        b->_24 = D_0047A8F0 - b->_24;
+        b->_28 = D_0047A8F8 - b->_28;
+        if (D_0047A8C8 & 0x10) {
+            b->_30 = D_003F6CE0;
+            b->_32 = D_004743C8;
+        } else {
+            b->_30 = 0;
+            b->_32 = 0;
+        }
+        b->_1Cb2 = bit;
+        b->_20 = D_0047A8C8;
+        D_0047A8D0 = 0;
+        D_0047A8C8 &= ~0x20;
+        D_003F94D8 |= 0x90;
+        pkt = (unsigned int*)D_0047A520;
+        pkt[0] = D_003F8D40;
+        pkt[1] = D_003F8D44;
+        pkt[2] = D_003F8D48;
+        pkt[3] = D_003F8D4C;
+        node = D_0047A538;
+        node->_10 = (int)(pkt + 4);
+        D_0047A4D0 = 0;
+        D_0047A5A4 = D_0047A4E0;
+        size = node->_10 - node->_0C;
+        p = (unsigned int)func_0018BE10((void*)node->_0C, size, 9);
+        if (p != node->_0C) {
+            Ps2Node18* prev = (Ps2Node18*)node->_18;
+            if (prev) {
+                ((Ps2DmaTagHi*)(prev->_10 - 12))->_b.addr = p;
+            }
+        }
+        node->_0C = p;
+        node->_10 = p + size;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00244350);
+#endif
+
+#ifdef NON_MATCHING
 extern Ps2Node18* D_0047A538;
 extern unsigned int D_0047A520;
 extern unsigned int D_0047A510;
