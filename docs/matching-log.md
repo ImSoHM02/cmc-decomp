@@ -7143,3 +7143,7 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - `func_00389E30` guarded (9 diff, colouring only; equiv_check OK).
 - Scripts in `build/gamefresh4/`: `t.sh UNIT TAG` (try.sh on `TAG.txt`, prints the diff), `put.py`, `blockscan.py` (now reads `build/gamefresh4/cands.txt`), `insline.py FILE N TEXTFILE`. equiv_check needs the venv Python (`build/tools-shared/venv/Scripts/python.exe`).
 - `func_00393150` (game_38C400) left bare: the 17-diff draft drew an equiv_check WARN (folded `+0xA` record address); its prototype now takes `UnkActor *actor` (row). `bool ok` gives the game's `daddiu v0, zero, 1`.
+
+## gamefresh5
+
+- `func_00393150` (game_38C400) exact, 532 bytes: `if (form->unk0A != 0) { if (unk15 > 0) return 1; } else { return 1; }` gives the game's two return-1 blocks and `beqzl`; an `UnkCardForm *form` local for the third lookup keeps `lbu 10(base)` (the direct `D_0041AB90[...].unk0A` folds `+0xA` into the `addiu`).
