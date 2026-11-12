@@ -1,28 +1,25 @@
-# alchemy_1DDC30, functions under 500 instructions (after alch415)
-Scripts: `build/alch415/` (R set in apply.py, guard.py, mkblk.py, fam.py; mkv2-4.py made the
-225DF0 variants; docs1.py wrote this lane's docs). Run try.sh, cp, py and git as separate
-plain commands.
+# alchemy_1DDC30, functions under 500 instructions (after alch418)
+Scripts: `build/alch418/` (R set in apply.py, guard.py, mkblk.py, fam.py; mkv*.py, proto.py and
+mvinl.py made the 208A10 variants; docs1.py/docs2.py wrote the docs). Run try.sh, cp, py and git
+as separate plain commands. cands_range counts instructions (bytes = 4x).
 
-alch415
-- `func_0021C2F0` (1952 bytes) exact, bare: written from its sibling `func_0021B890` (the
-  registry loader through the file cache). First parameter typed `igIniShaderFactory*`, and
-  `func_0021C130` retyped the same way (callers pass the factory).
-- `func_00225DF0` guarded at 107 diff (row): registers only (`saved` takes s0, target s4).
-  `UnkProjectorNode` gained the fields it reads (0x1C, 0x20, 0x54, 0x8C, 0x94, 0x9C, 0xB0, 0xE4).
-- Lever: look for a sibling in the same class first (cache, file and meta-check code repeats
-  across igIniShaderFactory's loaders).
+alch418
+- `func_00208A10` (1616 bytes, igTransform's common-traversal push) guarded at 21 diff (row),
+  registers only. `manager = traversal->_attrStack;` (operator T*()) took it from 116 to 21
+  against `._ptr`. The 21: the push's `index` and the inline push's `count` swap s2/s5 in each of
+  the three cases. Same with the inline `manager->push(attr)`; worse with `index` declared
+  early (49/135) or `stack` reused (42). Same reversal as `func_0020B1A0`: both want an mwdump.
+- `func_0020C600` shares only the opening (vfunc94 with the traversal's time, `_target`,
+  manager): its case 0 builds an igCompiledTransform record (traversal 0x1D8/0x1EC/0x204), not a
+  pooled push; not started.
 
-Open targets, in order (cands_range 100-499, largest first)
-1. `func_00218DD0` (456 instr; calls `func_00215EA0`, untyped), `func_00224CF0` (428; needs
-   the class of each D_00473EB0..FB0 attribute global for its slot calls), `func_00208A10`
-   (412; attribute pool pushes, same opening as `func_0020C600`, also open), `func_002281E0`, igVertexArrayHelper
-   `vfunc8C`, `func_00205030`, `vfunc58` igAnimationCombiner, `func_00203400`, `vfunc70`,
-   `func_002234B0`, `func_002253A0`, `func_0020C600`, `func_00201FF0` (VU0 float), `vfunc98`,
-   `func_00223E80`, `func_0020EA50`.
-2. `func_00225DF0`: mwdump of the vreg numbering (row). `func_0020B1A0` (guarded, 33 diff,
-   row): the inline push/pop's locals number in reverse of the target.
+Open targets, in order
+1. `func_002281E0` (0x150 frame, fp, many spills: long), igVertexArrayHelper `vfunc8C`,
+   `func_00205030`, igAnimationCombiner `vfunc58`, `func_00203400`, `vfunc70`, `func_002234B0`,
+   `func_002253A0`, `func_0020C600`, `vfunc98`, `func_0020EA50` (identity built twice into one
+   frame matrix, then an igGroup), `func_00218DD0`, `func_00224CF0`.
+2. `func_00223E80` waits for `func_002239D0` (skipped, data placement): its args are untyped.
+3. mwdump for `func_00208A10`/`func_0020B1A0`/`func_00225DF0` (inline push numbering).
 
-Skip: the brief's Skip list; igTransformSequence1_5 `vfuncE0` (slot signature: takes an
-unsigned char, queued in proposed-names); `func_002239D0` (float table and a struct copy from
-D_003F68C0: data placement); every function with a hard-functions row.
-Rows to read: func_00225DF0, func_0020B1A0 (alch415).
+Skip: the brief's Skip list; every function with a hard-functions row.
+Rows to read: func_00208A10 (alch418), func_0020B1A0, func_00225DF0 (alch415).
