@@ -6547,3 +6547,15 @@ Lane on the null-default delay slot (from `3ca24513`).
 ## alch386
 - `func_002127C0` (0x2127C0, 1096 bytes, cube-map face texel read for `func_00212190`): exact and bare, full build OK. From alch383's draft (155 diff). Levers: C89 declarations `bpp, x, pixels, width, y, height` assigned in the target's load order (puts `_pz` in `$a1` and the constants in `$t2`: 155 -> 157 with the float part still off, the integer part exact), and the three 0.5 scales through a module-local `static inline void scaleVec3(float* v, const float& s)` (three repeats): the target reloads the scale after each store and never forwards a just-stored `dir[i]` into the multiply, which a reference parameter gives (by-value `float s`: 222 diff, one load; written out `dir[i] *= D`: 157; a 3-pass loop is not unrolled: 237). `D_003F6860`/`68`/`70` stay `extern float` (ruling alch383).
 - `func_0020FF70` (0x20FF70, 1072 bytes, a group node's draw callback called by `func_0020B310` as `(node, traversal)`): exact and bare, full build OK, second build. Plain C from the m2c draft with igGroup's `getChildCount()`, a unit-local view `UnkClearGroup` (bool 0x20, float 0x24, bool 0x40), `D_00473CC0` typed `igClearAttr*` and the other `D_00473CC8`..`D_00473D38` as `igAttr*` (`D_00473CD8` is the `igGeometry*` passed to `func_00229CC0`). Lever: `func_0020FF60` redefined as `bool (igObject* node, igCapabilityManager* caps)` returning `false` (was `int ()` returning 0; its bytes are unchanged): the caller passes both and masks the result to a byte, compared `== true` (first build without the arguments: 242 diff, all from the missing argument loads).
+
+## alch389
+
+Chain alch279 (units alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0). Nothing linked.
+
+- igGeometryAttr1_5 `vfunc88` (0x111030, 388 instructions): new guarded draft, 263 diffs (block
+  `build/alch389/v88f2.txt`). The same body with a `goto` out of the two strip loops scores 73
+  (`build/alch389/v88g2.txt`, measurement only: goto is refused); the flag exit (`break` then
+  `if (hit) break;`) moves `hit` from the target's stack byte into a register. Row.
+- `cands_range.py` over the four units, 100 to 500 instructions: only skip-listed functions remain.
+- igVertexArray2 `vfunc54`: i/j swapped by name, format-field inlines by value and by reference: 31 at best. Row updated.
+- `func_001A0950`: the nulldef2 select and a reordered copy loop: 57 at best. Row updated.
