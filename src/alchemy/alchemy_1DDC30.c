@@ -12908,7 +12908,65 @@ void igIniShaderFactory::vfunc44() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021B890);
+extern "C" igInfo* func_001691F0(igResource* resource, const char* name, const char* typeName, int index);
+extern "C" igObject* func_00163950(igObjectStringMap* map, const char* name);
+extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const char* path);
+extern "C" bool func_00165CD0(igRegistry* registry, igRegistry* source, bool overwrite);
+extern "C" void func_001638B0(igObjectStringMap* map, const char* name, igObject* object);
+extern "C" igRef<igStringObj> func_0021CA90(const char* name);
+extern "C" char D_00437EE8[];
+
+/* The registry loaded from the file name, through the factory's file cache (the global cache
+   being the cache of the igShaderInfo factory with the same implementation name); a global or
+   persistent cache hands out a copy (lane alch399). */
+extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const char* name) {
+    igRef<igRegistry> registry(NULL);
+    igRef<igRegistry> loaded(NULL);
+    igRef<igObjectStringMap> cache(NULL);
+    if (!name) {
+        return NULL;
+    }
+    if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
+        if (factory->_fileCachingMode == igShaderFactory::GLOBAL_CACHE) {
+            igShaderInfo* info = (igShaderInfo*)func_001691F0(D_00470910, D_0042B208, D_00437EE8, 0);
+            if (!info || !func_00160B00(info, igShaderInfo::_Meta)) {
+                return registry;
+            }
+            igIniShaderFactory* shared = (igIniShaderFactory*)func_00161F90(info->_factoryList, igIniShaderFactory_k_implementationName, name);
+            if (shared) {
+                cache = shared->_fileCache;
+            } else {
+                cache = factory->_fileCache;
+            }
+        } else {
+            cache = factory->_fileCache;
+        }
+        igRef<igRegistry> cached((igRegistry*)func_00163950(cache, name));
+        if (cached && func_00160B00(cached, igRegistry::_Meta)) {
+            loaded = cached;
+        }
+    }
+    if (!loaded) {
+        igRef<igStringObj> path = func_0021CA90(name);
+        if (!path) {
+            return NULL;
+        }
+        loaded.instantiate(func_00160E30(factory));
+        if (!func_00165840(loaded, path->getString(), D_0043A8C0)) {
+            return NULL;
+        }
+        if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
+            func_001638B0(cache, name, loaded);
+        }
+    }
+    if (factory->_fileCachingMode == igShaderFactory::NO_CACHING) {
+        registry = loaded;
+    } else {
+        registry.instantiate(func_00160E30(factory));
+        func_00165CD0(registry, loaded, true);
+    }
+    return registry;
+}
 
 extern "C" igRef<igStringObj> func_0021C2F0(igObject* object, const char* name);
 
