@@ -4,9 +4,9 @@ is out. Tools: copy the .py files of worker_tools/alch398 (or build/alch401 in t
 R in apply.py, guard.py, getnm.py, dumpasm.py, unguard.py with the Edit tool. Run them with `py -3`.
 
 alch401 (log "## alch401"): nothing linked. igTgaLoader `vfunc54` (0x1B1760, 2496 bytes) is
-guarded at 94 diff, 622 vs 622 (from 586 on the first build). Its row in hard-functions.md lists
-what is right and the four places left (clut/colour-map start s0/s1 swap, header byte schedule,
-`slti at` for `kind >= 7`, case 5 registers) and the `if (opaque) opaque = 0;` ruling question.
+guarded at 75 diff, 622 vs 622 (from 586 on the first build). Its row in hard-functions.md lists
+what is right and the places left (clut/colour-map start s0/s1 swap, header byte schedule,
+case 5 registers, case 9's alpha select) and the `if (opaque) opaque = 0;` ruling question.
 The block is the guarded body in src (getnm.py pulls it back out as a //== block).
 
 What worked on this function
@@ -21,8 +21,8 @@ What did not move the s0/s1 swap: declaration order of clut/mapStart, init order
 `igClut* clut = NULL;`. Writing height[1] before topDown made it worse (98).
 
 Open targets, in order (instruction counts)
-1. igTgaLoader `vfunc54`: next is an mwdump of the colouring for s0/s1 (clut vs map start),
-   then `kind > 6` or the compare folded near the flags load.
+1. igTgaLoader `vfunc54`: next is an mwdump of the colouring for s0/s1 (clut vs map start);
+   `kind > 6` already gives `slti at`.
 2. igParticleArray `vfunc68` (636, 0x1A4D80): not looked at.
 3. igPsx2VisualContext `vfunc78` (688, 0x1B4840): registry reads with string externs, returns
    an igResult through a0. Long but flat.

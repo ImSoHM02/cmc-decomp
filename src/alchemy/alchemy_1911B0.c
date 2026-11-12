@@ -9667,7 +9667,7 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
         return func_001B1360(this, false);
     }
     flags = D_003F3170[kind];
-    if (kind >= 7) {
+    if (kind > 6) {
         _bCount = 0;
         _bType = 0;
     }
@@ -9788,11 +9788,13 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
             break;
         }
         case 5: {
+            unsigned int* p;
+            unsigned int v;
             int i;
             _file->vfunc64(line, 1, _sbpr);
-            unsigned int* p = (unsigned int*)line;
+            p = (unsigned int*)line;
             for (i = 0; i < width; i++) {
-                unsigned int v = *p;
+                v = *p;
                 *p = (v & 0xFF000000) | ((v & 0xFF) << 16) | (v & 0xFF00) | ((v & 0xFF0000) >> 16);
                 p++;
             }
@@ -9809,8 +9811,9 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
             break;
         }
         case 9: {
+            int i;
             unsigned short* p = (unsigned short*)line;
-            for (int i = 0; i < width; i++) {
+            for (i = 0; i < width; i++) {
                 func_001B1500(this, pixel);
                 unsigned short v;
                 if (*(unsigned short*)pixel & 0x8000) {

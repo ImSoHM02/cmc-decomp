@@ -6713,7 +6713,7 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - igVisualContext `vfunc08` (0x1AE1B0, 2496 bytes): exact on the first build (block `build/alch398/v08.txt`): eight `if (global) ... else if (func_00159600(n) != func_00159600(0)) ... else ...` chains, each arm an igRef assignment; then `_timer = igTimer::instantiateFromPool(...)`, `_timer->vfunc74()`, `_customStates.instantiate(...)`, `_customFields.instantiate(...)`.
 
 ## alch401
-- igTgaLoader `vfunc54` (0x1B1760, 2496 bytes): guarded at 94 diff (622 vs 622, block `build/alch401/v54.txt`), from 586 on
+- igTgaLoader `vfunc54` (0x1B1760, 2496 bytes): guarded at 75 diff (622 vs 622, block `build/alch401/v54.txt`), from 586 on
   the first build. Levers that moved it: unsigned short header words filled through byte pointers (union locals pad to 4
   and grow the frame by 48); spilled scalars declared in reverse of their slot order; `int kind`; header fields copied to
-  locals early; C89 counters first in the row cases. Row in hard-functions.md.
+  locals early; C89 counters in the row cases; `kind > 6` for `slti at`. Row in hard-functions.md.
