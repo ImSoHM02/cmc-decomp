@@ -185,7 +185,7 @@ public:
     virtual void vfunc1FC(int texId); /* 0x1FC signature from 1027D0's calls */ /* hand: vtab8 (func_001C4250) */
     virtual void freeTexture(int texture); /* 0x200 */ /* hand: igref1 */
     virtual void loadTexture(int texture, igImage* image); /* 0x204 */ /* hand: igref1 */
-    virtual void vfunc208(int texture, igImage* image, int arg); /* 0x208 */ /* hand: alch19 */
+    virtual bool vfunc208(int texture, igImage* image, int level); /* 0x208 */ /* hand: alch19 */
     virtual int vfunc20C(); /* 0x20C */ /* hand: alch19 */
     virtual igImage* vfunc210(int texture); /* 0x210 */ /* hand: alch19; alch281: the texture record's image reference at 0x30 */
     virtual void vfunc214(int texture, int arg1, int arg2); /* 0x214 */ /* hand: igref1 */
