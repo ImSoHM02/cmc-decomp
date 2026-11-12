@@ -11087,7 +11087,47 @@ extern "C" int func_0020B760(igCompileTraversal* traversal, igEnvironmentMapShad
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B7C0);
+/* igCommonTraversal's bone-select callback: with a current bone-matrix palette (the last entry of
+   the traversal's palette list) and a non-negative matrix index, pushes a pooled model-view
+   matrix attribute set to that palette matrix times the palette's first, traverses the children
+   and pops it; returns 2 when the children did, else 0. */
+extern "C" int func_0020B7C0(igTraversal* t, igObject* o) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igModelViewMatrixBoneSelect* node = (igModelViewMatrixBoneSelect*)o;
+    int result;
+    float m[4][4];
+    igModelViewMatrixAttr* attr;
+    igAttrStackManager* stack = traversal->_attrStack;
+    igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
+    if (pool->_freeIndex >= pool->_count) {
+        func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+    }
+    attr = ((igModelViewMatrixAttr**)pool->_data)[pool->_freeIndex++];
+    igNonRefCountedTransformList* list = traversal->_boneMatrixPaletteList;
+    int index = node->_matrixIndex;
+    igMatrix44f* palette;
+    if (list->_count > 0) {
+        int last = list->_count - 1;
+        palette = ((igMatrix44f**)list->_data)[last];
+    } else {
+        palette = NULL;
+    }
+    if (palette == NULL) {
+        return 0;
+    }
+    if (index < 0) {
+        return 0;
+    }
+    func_001D9B90((igMatrix44f*)m, &palette[index], palette);
+    attr->setM(*(igMatrix44f*)m);
+    func_00201A90(stack, attr);
+    result = func_0022ED40(traversal, node);
+    func_00201C10(stack, igModelViewMatrixAttr::_Meta);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 #ifdef NON_MATCHING
 extern "C" int func_00209DE0(igCommonTraversal* traversal, igNode* node);
