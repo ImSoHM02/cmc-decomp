@@ -1,31 +1,32 @@
 # Hand-off: chain alch279 (Alchemy volume in the smaller units)
 Units: alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_1027D0. Size list: `remain.py`
-(copy the .py/.txt tools from build/alch385 or worker_tools/alch385; set R in apply.py, guard.py,
+(copy the .py/.txt tools from worker_tools/alch389 or alch385; set R in apply.py, guard.py,
 getnm.py, dumpasm.py, unguard.py). PS2 layer 23DC20..261EF0 is out. Run the tools with `py -3`,
-but cmpfn.py and rng.py with `build/tools-shared/venv/Scripts/python.exe`.
+but rng.py with `build/tools-shared/venv/Scripts/python.exe` and the unit as `alchemy/UNIT`.
 
-alch385 (log "## alch385"): two exact, one new guarded draft.
-- New `igRef<T>::instantiate(pool, igTakeReference)` (ruling alch384) in igObject.h.
-- igPsx2VisualContext `vfunc208`: exact (tag + the `level == 0` block holds only `_34`).
-- `func_001C8C30`: exact (tag at both creates, `igVertexData::setData`, an `indexCount` local
-  before the final call, `normals` declared before the `igRef` locals).
-- igPointSpriteExt `vfunc78`: guarded at 432 (one-word shift): the target clears the corner array
-  with a null-tested byte loop; every initialiser form gives a rodata template copy.
+alch389 (log "## alch389"): nothing linked; one new guarded draft, three rows updated.
+- igGeometryAttr1_5 `vfunc88`: guarded at 263 (`build/alch389/v88f2.txt`). The same body with
+  `goto done` out of the strip loops is at 73 (`v88g2.txt`, measurement only, goto refused):
+  the target keeps `hit` in a stack byte; `break` plus `if (hit) break;` puts it in a register.
+  An orchestrator ruling on that exit decides whether the 73 form can go on.
+- `cands_range.py` over the four units at 100 to 500 instructions lists only skip-listed bodies.
 
-Tools: `rng.py UNIT NAME LO HI` prints ours | target for an instruction range from the objdiff
-object; `unguard.py UNIT NAME BLOCK` replaces a guarded region with an exact block.
+What worked in vfunc88's goto form
+- `for (j = 0, i = 0; ...)` in both triangle loops (the target zeroes j in each arm).
+- Declarations `i`, `j`, `indices`, `hit` for s2, s1, s0; the void* parameter cast at each
+  call (a `ray` local took s8).
 
-What worked
-- An inline setter where the target reads the argument before the object (`setData`).
-- A local for a nested call's result where the target calls it before loading the other args.
-- Declaration order of a plain pointer local against `igRef` locals fixes prologue scheduling.
+Avoid (no change): swapping loop counter names (colouring follows live ranges); format-field
+inlines by value in igVertexArray2 `vfunc54` (by reference: 233); dx/dy/dz locals in
+`func_001D5100`; the nulldef2 select or a reordered copy loop in `func_001A0950`.
 
 Open targets, in order
-1. igGeometryAttr1_5 `vfunc88` (388, many stack locals; not started).
-2. `cands_range.py` over the four units, 100 to 500 instructions, smallest first.
-3. igPointSpriteExt `vfunc78`: only with a construct for the null-tested byte clear (row).
-4. Rows: igVertexArray2 `vfunc54`, `func_001A0950`, `func_001D5100`.
+1. igGeometryAttr1_5 `vfunc88`: a ruling on the strip-search exit, then the indexed strip
+   branch's spill slots and `mult` operand order (row).
+2. igVertexArray2 `vfunc54` (31): a `format` spelling that is not CSE'd across the loop exit.
+3. `func_001A0950` (57), `func_001D5100` (152): colouring; rows.
+4. igPointSpriteExt `vfunc78`: only with a construct for the null-tested byte clear (row).
 
 Skip: the brief's skip list.
 Avoid: heredocs, `python -`, shell chains, `sed` with a variable.
-Rows to read: `vfunc78__16igPointSpriteExtFUiUi`, `func_001A0950`, `vfunc54__14igVertexArray2...`.
+Rows to read: `vfunc88__17igGeometryAttr1_5...`, `vfunc54__14igVertexArray2...`, `func_001A0950`.
