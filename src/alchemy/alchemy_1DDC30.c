@@ -11538,11 +11538,123 @@ igVec3fList* igTransformSequence::vfuncC4() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020FE20);
 
-extern "C" int func_0020FF60() {
-    return 0;
+/* Takes the node and the traversal's capability manager (func_0020FF70); always false here. */
+extern "C" bool func_0020FF60(igObject* node, igCapabilityManager* caps) {
+    return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020FF70);
+extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
+extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
+extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
+extern "C" void func_0020FE20(igObject* node);
+extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
+struct UnkClearGroup : public igGroup {
+    bool _enabled; /* 0x20 */
+    float _scale; /* 0x24 */
+    unsigned char _unknown28[0x18];
+    bool _dirty; /* 0x40 */
+};
+extern unsigned char D_0046E7A4;
+extern unsigned char D_0046EA68;
+extern igClearAttr* D_00473CC0;
+extern igAttr* D_00473CC8;
+extern igAttr* D_00473CD0;
+extern igGeometry* D_00473CD8;
+extern igAttr* D_00473CE0;
+extern igAttr* D_00473CE8;
+extern igAttr* D_00473CF0;
+extern igAttr* D_00473CF8;
+extern igAttr* D_00473D00;
+extern igAttr* D_00473D08;
+extern igAttr* D_00473D10;
+extern igAttr* D_00473D18;
+extern igAttr* D_00473D20;
+extern igAttr* D_00473D28;
+extern igAttr* D_00473D30;
+extern igAttr* D_00473D38;
+extern "C" void func_0020FF70(igObject* a, igObject* b) {
+    UnkClearGroup* node = (UnkClearGroup*)a;
+    igCommonTraversal* traversal = (igCommonTraversal*)b;
+    if (node->getChildCount() == 0) {
+        return;
+    }
+    if (node->_enabled && !(node->_scale <= 1.0f)) {
+        igVisualContext* vc = traversal->_vc;
+        if (D_0046E7A4) {
+            if (func_0020FF60(node, traversal->_capabilityManager) == true) {
+                D_0046EA68 = 1;
+            } else {
+                D_0046EA68 = 0;
+            }
+            D_0046E7A4 = 0;
+        }
+        if (D_0046EA68) {
+            igAttrStackManager* stack = traversal->_attrStack;
+            if (node->_dirty) {
+                func_0020FE20(node);
+                node->_dirty = false;
+            }
+            igVec4f colour;
+            vc->vfunc2C0(&colour);
+            float depth = vc->vfunc2CC();
+            igClearAttr* clear = D_00473CC0;
+            clear->_color = colour;
+            clear->_colorPacked = func_001DC8D0(&colour, 1);
+            D_00473CC0->_depth = depth;
+            D_00473CC0->_depthF = depth;
+            func_0022AB20(traversal->_sorter, 0, 0);
+            func_00201D50(stack, D_00473CC8);
+            func_00201D50(stack, D_00473CD0);
+            func_002281D0(traversal->_sorter, stack);
+            func_00201D50(stack, D_00473CC0);
+            func_00201D50(stack, D_00473D18);
+            func_0022ED40(traversal, node);
+            func_00201E30(stack, D_00473D18);
+            func_00201E30(stack, D_00473CC0);
+            func_00201E30(stack, D_00473CD0);
+            func_00201E30(stack, D_00473CC8);
+            func_002281D0(traversal->_sorter, stack);
+            func_00201D50(stack, D_00473D28);
+            func_00201D50(stack, D_00473D08);
+            func_00201D50(stack, D_00473D30);
+            func_002281D0(traversal->_sorter, stack);
+            func_00201D50(stack, D_00473CE0);
+            func_00201D50(stack, D_00473CE8);
+            if (vc->vfunc8C(0x10)) {
+                func_00201D50(stack, D_00473D00);
+            } else {
+                func_00201D50(stack, D_00473CF8);
+            }
+            func_00201D50(stack, D_00473CF0);
+            func_00201D50(stack, D_00473D20);
+            func_00201D50(stack, D_00473D38);
+            func_00229CC0(traversal->_sorter, D_00473CD8, stack);
+            func_00201E30(stack, D_00473D38);
+            func_00201E30(stack, D_00473D20);
+            func_00201E30(stack, D_00473CF0);
+            if (vc->vfunc8C(0x10)) {
+                func_00201E30(stack, D_00473D00);
+            } else {
+                func_00201E30(stack, D_00473CF8);
+            }
+            func_00201E30(stack, D_00473CE8);
+            func_00201E30(stack, D_00473CE0);
+            func_00201E30(stack, D_00473D30);
+            func_00201E30(stack, D_00473D08);
+            func_00201E30(stack, D_00473D28);
+            func_002281D0(traversal->_sorter, stack);
+            func_00201D50(stack, D_00473D10);
+            func_0022ED40(traversal, node);
+            func_00201E30(stack, D_00473D10);
+            func_002281D0(traversal->_sorter, stack);
+            func_0022AC30(traversal->_sorter);
+            return;
+        }
+    }
+    func_0022AB20(traversal->_sorter, 0, 0);
+    func_0022ED40(traversal, node);
+    func_0022AC30(traversal->_sorter);
+}
 
 void igEnvironmentMapShader2::vfunc20(int arg) {
     igGroup::vfunc20(arg);
