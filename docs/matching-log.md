@@ -6578,3 +6578,13 @@ Chain alch279 (units alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_102
 - `func_00225B90`: with the pragma the metas clear matches; 11 diffs left, the pairs loop's pointer/count/j in s1/s3/s2 where the target has s3/s2/s1 (the first loop matches); guarded.
 - `func_00246090` (alchemy_241750) has no byte clear: the brief's list had it by mistake.
 - Orchestrator ruling (mid-lane): a shared byte-clear inline `(void* buffer, int size) { char* p = (char*)buffer; if (p) ... }` instead of the pragma. Tried on igPsx2Semaphore `vfunc54` (`SemaParam param; clear(&param, sizeof(param)); param.max_count = ...; param.init_count = ...;`): `while (size--)` 36 diff (top-tested loop, 49 words); `for (; size != 0; size--) *p++ = 0;` 7 diff, 46 words, only the loop registers swapped (pointer v0 / count v1, target v1 / v0). Not committed; the pragma form stays in the tree until the orchestrator picks one. Next: the alch388 helper text, or the count as a local copied before the pointer.
+
+## ps2l5
+
+Lane ps2l5 (2026-11-12, chain ps2layer): nothing linked; four guarded drafts. `func_00247040` (7 diffs) and
+`func_002473E0` (9) are the first two of the draw-arrays family in 246400, with `static inline` helpers
+`flushState`, `setPrim`, `countPrims` meant for the other members. Lever found: a global table read written
+twice (`D_004742F0[D_0047A9D0] >> 27`, later `>> 22`) in place of a local, so the CSE temp is coloured after
+a later load (a1/a2 swap fixed). `func_00261FD0` (about 7) and `func_00243C20` (about 120, one schedule
+difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColors)` (the game's `xor`/`beqz`;
+`!=` gives `beq`).
