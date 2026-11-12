@@ -6132,6 +6132,11 @@ Lane on the null-default delay slot (from `3ca24513`).
 - Other 3.0 builds on the old form (`build/nulldef2/vercmp.py`): 3.0b50 same as 3.0b52; 3.0.1b44, b51, b74 lay it out with `beqz`.
 - Constructs for a ruling: `text == NULL ? D_003F0408 : text` with the text in a local (a plain ternary, the default arm first).
 
+## rename37
+- Rename batch, one split and full build, byte-identical: igIndexArray slots 0x5C/0x60 take a third `int count` (`vfunc5C__12igIndexArrayFiUii`, `vfunc60__12igIndexArrayFiUii`) and slot 0x64 `void (void* data, int mode, unsigned int index, int count)` (`vfunc64__12igIndexArrayFPviUii`); func_002211F0 passes `(0, 0, -1)` and `(data, 0, 0, -1)` in a1..a3/t0; slot.py finds only the base vtable (igPsx2IndexArray inherits). `func_00160A90` takes and returns `igObject*` (clones any object into its own pool: `func_0015D620(object->getMeta(), func_00160E30(object))` then `func_00160A30`); the declarations in alchemy_1169E0, 1911B0, 1C9820, 1DDC30 and 238790 follow, igExternalDirEntry's caller drops its `(igMetaField*)` cast and igMemoryRefMetaField `vfunc88`'s object-ref copy uses `igObject**` lists.
+- Not in the batch: igVertexArrayHelper 0x68/0x6C list element type (no new body or caller shows int or unsigned).
+- func_002211F0 (alchemy_1DDC30, 1028 bytes) guarded at 180 diff after 4 builds (row); `UnkFadeGeometry` gains the LOD fields 0x2C..0x46 and a `UnkLodData` view.
+
 ## rename36
 - Rename batch, one split and full build, byte-identical: igSymbolTable slots 0x68 and 0x6C take `int size` (`vfunc68__13igSymbolTableFPCcUiiPCc`, `vfunc6C__13igSymbolTableFPCcUiiPCc`; slot.py finds no override; both bodies stay exact). No other slot-signature entry from alch360 on is open in proposed-names.md (alch360 and alch372 are role names).
 - Exact and bare: igElfFile `vfunc68` (alchemy_1169E0, 640 bytes; rename35's e68e block, no cast), igArenaMemoryPool `vfunc1A0` (alchemy_1169E0, 164 instructions, 656 bytes).
