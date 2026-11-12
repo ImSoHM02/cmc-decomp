@@ -519,7 +519,7 @@ extern igMetaField* D_004725C8;
 extern "C" igMetaEnum* func_001F7210();
 extern igMetaObject* D_0046F1D8;
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
-extern "C" igMetaField* func_00160A90(igMetaField* field, int mode);
+extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* func_00118480(igMemoryPool* pool);
