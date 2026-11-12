@@ -11346,7 +11346,21 @@ extern "C" int func_0020B170(igObject* a, igObject* b) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+struct UnkProjectorNode;
+extern "C" void func_00225DF0(UnkProjectorNode* node, igCommonTraversal* traversal);
+
+/* The projector node's traversal callback: draws it (func_00225DF0) with the traversal's
+   matrix-optimisation attribute pushed. */
+extern "C" int func_0020B1A0(igCommonTraversal* traversal, UnkProjectorNode* node) {
+    traversal->_attrStack->push(traversal->_matrixOptimization);
+    func_00225DF0(node, traversal);
+    traversal->_attrStack->pop(traversal->_matrixOptimization);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B1A0);
+#endif
 
 extern "C" int func_0020B310(igObject* a, igObject* b) {
     func_0020FF70(b, a);
@@ -13320,7 +13334,7 @@ struct UnkDriverDatabaseValue {
 
 extern "C" char D_0043A940[];
 extern "C" bool func_0016B220(igStringObj* string, const char* suffix);
-extern "C" igRef<igStringObj> func_0021C2F0(igObject* object, const char* name);
+extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const char* name);
 
 /* Loads every file a ".file" setting names, through the sections of the database's entries. */
 extern "C" void func_0021B450(igIniShaderFactory* factory, igDataList* entries) {
@@ -13350,7 +13364,7 @@ extern "C" void func_0021B450(igIniShaderFactory* factory, igDataList* entries) 
 }
 
 extern "C" igStringRef func_002157C0(igIniShaderFactory* factory);
-extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* name);
+extern "C" igRef<igDriverDatabase> func_0021C130(igIniShaderFactory* object, const char* name);
 extern "C" igDataList* func_0013DA50(igDriverDatabase* database);
 extern "C" void func_0013DB20(igDriverDatabase* database, igDataList* entries);
 extern "C" igObject* func_00167080(igRegistry* registry, int index);
@@ -13455,11 +13469,11 @@ extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const ch
     return registry;
 }
 
-extern "C" igRef<igStringObj> func_0021C2F0(igObject* object, const char* name);
+extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const char* name);
 
 /* Makes a driver database from the named file's text: a copy of the ark core's database that
    then reads the text; NULL when there is no text or it fails to parse. */
-extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* name) {
+extern "C" igRef<igDriverDatabase> func_0021C130(igIniShaderFactory* object, const char* name) {
     igRef<igDriverDatabase> database(NULL);
     igRef<igStringObj> text = func_0021C2F0(object, name);
     if (text) {
@@ -13472,7 +13486,64 @@ extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* n
     return database;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021C2F0);
+#include "alchemy/igFile.h"
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+extern "C" char D_0043AA08[]; /* "rb" */
+
+/* The text of the named file, through the factory's file cache (the global cache being the
+   cache of the igShaderInfo factory with the same implementation name), as func_0021B890 does
+   for registries; NULL when there is no name, no file or the open fails. */
+extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const char* name) {
+    igRef<igStringObj> text(NULL);
+    igRef<igObjectStringMap> cache(NULL);
+    if (!name) {
+        return NULL;
+    }
+    if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
+        if (factory->_fileCachingMode == igShaderFactory::GLOBAL_CACHE) {
+            igShaderInfo* info = (igShaderInfo*)func_001691F0(D_00470910, D_0042B208, D_00437EE8, 0);
+            if (!info || !func_00160B00(info, igShaderInfo::_Meta)) {
+                return NULL;
+            }
+            igIniShaderFactory* shared = (igIniShaderFactory*)func_00161F90(info->_factoryList, igIniShaderFactory_k_implementationName, name);
+            if (shared) {
+                cache = shared->_fileCache;
+            } else {
+                cache = factory->_fileCache;
+            }
+        } else {
+            cache = factory->_fileCache;
+        }
+        igObject* cached = func_00163950(cache, name);
+        if (cached && func_00160B00(cached, igStringObj::_Meta)) {
+            text = (igStringObj*)cached;
+        }
+    }
+    if (!text) {
+        igRef<igStringObj> path = func_0021CA90(name);
+        if (!path) {
+            return NULL;
+        }
+        text.instantiate(func_00160E30(factory));
+        igRef<igFile> file(igFile::instantiateFromPool(func_00160E30(factory)), igTakeOver);
+        if (!file->vfunc5C(path->getString(), D_0043AA08)) {
+            return NULL;
+        }
+        file->vfunc90(0, 2);
+        int size = file->vfunc94();
+        file->vfunc90(0, 0);
+        char* buffer = (char*)func_00160BA0(factory, size + 1);
+        file->vfunc64(buffer, size, 1);
+        file->vfunc60();
+        buffer[size] = 0;
+        func_0016ACE0(text, buffer);
+        func_00160D80(factory, buffer);
+        if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
+            func_001638B0(cache, name, text);
+        }
+    }
+    return text;
+}
 
 #ifdef NON_MATCHING
 #include "alchemy/igFile.h"
@@ -14918,21 +14989,33 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002253A0);
 /* A local view of the projector node class whose meta is D_00472CD8 (traversal callback
    func_0020B1A0, which calls func_00225DF0 on it). */
 struct UnkProjectorNode {
-    unsigned char _unknown00[0x24];
+    unsigned char _unknown00[0x1C];
+    igNodeList* _childList; /* 0x1C (traversed by func_00225DF0) */
+    bool _initialized; /* 0x20 (func_00225DF0 builds the shared attributes once) */
+    unsigned char _unknown21[0x3];
     igVec3f _position; /* 0x24 */
     igVec3f _direction; /* 0x30 */
     float _fov; /* 0x3C (degrees, halved) */
     float _near; /* 0x40 */
     float _far; /* 0x44 */
     igVec3f _up; /* 0x48 */
-    unsigned char _unknown54[0x8];
+    igNodeList* _casterList; /* 0x54 (drawn into the shadow pass by func_00225DF0) */
+    unsigned char _unknown58[0x4];
     igModelViewMatrixAttr* _viewAttr; /* 0x5C */
     igProjectionMatrixAttr* _projectionAttr; /* 0x60 */
     igTextureMatrixAttr* _textureMatrix; /* 0x64 */
     unsigned char _unknown68[0x4];
     float _depthOffset; /* 0x6C */
     igVec4f _unknown70; /* 0x70 */
-    unsigned char _unknown80[0x40];
+    unsigned char _unknown80[0xC];
+    bool _drawCasters; /* 0x8C */
+    unsigned char _unknown8D[0x7];
+    igAttr* _attr94; /* 0x94 */
+    unsigned char _unknown98[0x4];
+    igAttr* _attr9C; /* 0x9C */
+    unsigned char _unknownA0[0x10];
+    igAttr* _attrB0; /* 0xB0 */
+    unsigned char _unknownB4[0xC];
     UnkTransformSource* _source; /* 0xC0 */
     igTexGenMatrixAttr* _texGen0; /* 0xC4 */
     igTexGenMatrixAttr* _texGen1; /* 0xC8 */
@@ -14942,6 +15025,7 @@ struct UnkProjectorNode {
     float _left; /* 0xD8 */
     float _top; /* 0xDC */
     float _bottom; /* 0xE0 */
+    igAttr* _attrE4; /* 0xE4 */
 };
 
 extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f* center, const igVec3f* up);
@@ -15060,7 +15144,157 @@ extern "C" void func_00225D90(UnkProjectorNode* node, const igVec4f* v) {
     node->_colorAttr->setColor(color);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00224CF0();
+extern "C" void func_002253A0(UnkProjectorNode* node);
+extern igAttr* D_00473EB8;
+extern igAttr* D_00473EC8;
+extern igAttr* D_00473ED0;
+extern igAttr* D_00473EF8;
+extern igAttr* D_00473F00;
+extern igAttr* D_00473F08;
+extern igAttr* D_00473F28;
+extern igAttr* D_00473F48;
+extern igAttr* D_00473F50;
+extern igAttr* D_00473F58;
+extern igGeometry* D_00473F60;
+extern igAttr* D_00473F68;
+extern igAttr* D_00473F70;
+extern igAttr* D_00473F78;
+extern igAttr* D_00473F80;
+extern igAttr* D_00473F88;
+extern igAttr* D_00473F90;
+extern igAttr* D_00473F98;
+extern igAttr* D_00473FA0;
+extern igAttr* D_00473FA8;
+extern igAttr* D_00473FB0;
+
+/* Draws a projector node: builds the module's shared attributes on first use, updates the
+   projection (func_002258B0), draws the caster list into the shadow pass when enabled, then the
+   children and the shared geometry D_00473F60 twice with the module's attributes pushed, under
+   the D_00473EA0/D_00473EA8 function tables. */
+extern "C" void func_00225DF0(UnkProjectorNode* node, igCommonTraversal* traversal) {
+    if (!node->_initialized) {
+        func_00224CF0();
+        func_002253A0(node);
+        func_00225B90();
+        node->_initialized = true;
+    }
+    func_002258B0(node, &traversal->_viewMatInv);
+    igTraversalFunctionList* saved = D_00473CB0;
+    D_00473CB0 = D_00473EA0;
+    if (node->_drawCasters) {
+        igAttrStackManager* stack = traversal->_attrStack;
+        func_0022AB20(traversal->_sorter, 0, 1);
+        func_00201D50(stack, node->_attr94);
+        func_00201D50(stack, node->_attrB0);
+        func_002280E0(traversal->_sorter, D_00473F00, stack);
+        func_00201E30(stack, node->_attrB0);
+        func_00201D50(stack, D_00473F90);
+        func_00201D50(stack, D_00473EB8);
+        func_00201D50(stack, D_00473ED0);
+        func_00201D50(stack, D_00473F08);
+        func_00201D50(stack, node->_texGen0);
+        func_00201D50(stack, D_00473F58);
+        func_00201A90(stack, node->_viewAttr);
+        func_00201A90(stack, node->_projectionAttr);
+        func_00201A90(stack, node->_attrE4);
+        int count = node->_casterList->_count;
+        for (int i = 0; i < count; i++) {
+            func_0022EA60(traversal, ((igNode**)node->_casterList->_data)[i]);
+        }
+        func_00201B60(stack, node->_attrE4);
+        func_00201B60(stack, node->_projectionAttr);
+        func_00201B60(stack, node->_viewAttr);
+        func_00201E30(stack, D_00473F58);
+        func_00201E30(stack, node->_texGen0);
+        func_00201E30(stack, D_00473F08);
+        func_00201E30(stack, D_00473ED0);
+        func_00201E30(stack, D_00473EB8);
+        func_00201E30(stack, D_00473F90);
+        func_00201E30(stack, node->_attr94);
+        func_0022AC30(traversal->_sorter);
+    }
+    D_00473CB0 = D_00473EA8;
+    igAttrStackManager* stack = traversal->_attrStack;
+    func_0022AB20(traversal->_sorter, 0, 0);
+    int count = node->_childList ? node->_childList->_count : 0;
+    for (int i = 0; i < count; i++) {
+        func_0022EA60(traversal, ((igNode**)node->_childList->_data)[i]);
+    }
+    func_00201D50(stack, D_00473F58);
+    func_00201D50(stack, D_00473F80);
+    func_00201D50(stack, D_00473EB8);
+    func_00201D50(stack, D_00473F48);
+    func_00201D50(stack, D_00473F88);
+    {
+        igAttrStackManager* manager = traversal->_attrStack;
+        func_00201D50(manager, D_00473F68);
+        func_00201D50(manager, D_00473F70);
+        func_00201D50(manager, D_00473F78);
+        func_00201D50(manager, D_00473ED0);
+        func_00229CC0(traversal->_sorter, D_00473F60, manager);
+        func_00201E30(manager, D_00473ED0);
+        func_00201E30(manager, D_00473F78);
+        func_00201E30(manager, D_00473F70);
+        func_00201E30(manager, D_00473F68);
+    }
+    func_00201E30(stack, D_00473F88);
+    igTraversalFunctionList* previous = D_00473CB0;
+    D_00473CB0 = D_00473EA0;
+    func_00201D50(stack, D_00473EC8);
+    func_00201D50(stack, D_00473EF8);
+    func_00201D50(stack, node->_attr9C);
+    func_00201D50(stack, D_00473F08);
+    func_00201D50(stack, node->_textureMatrix);
+    func_00201D50(stack, D_00473F28);
+    func_00201D50(stack, node->_texGen1);
+    int children = node->_childList ? node->_childList->_count : 0;
+    for (int j = 0; j < children; j++) {
+        func_0022EA60(traversal, ((igNode**)node->_childList->_data)[j]);
+    }
+    func_00201E30(stack, node->_texGen1);
+    func_00201E30(stack, D_00473F28);
+    func_00201E30(stack, node->_textureMatrix);
+    func_00201E30(stack, D_00473F08);
+    func_00201E30(stack, node->_attr9C);
+    func_00201E30(stack, D_00473EF8);
+    func_00201E30(stack, D_00473EC8);
+    func_00201E30(stack, D_00473F48);
+    func_00201D50(stack, D_00473F50);
+    func_00201D50(stack, D_00473FA0);
+    func_00201D50(stack, D_00473F98);
+    func_00201D50(stack, node->_colorAttr);
+    func_00201D50(stack, D_00473FA8);
+    func_00201D50(stack, D_00473FB0);
+    {
+        igAttrStackManager* manager = traversal->_attrStack;
+        func_00201D50(manager, D_00473F68);
+        func_00201D50(manager, D_00473F70);
+        func_00201D50(manager, D_00473F78);
+        func_00201D50(manager, D_00473ED0);
+        func_00229CC0(traversal->_sorter, D_00473F60, manager);
+        func_00201E30(manager, D_00473ED0);
+        func_00201E30(manager, D_00473F78);
+        func_00201E30(manager, D_00473F70);
+        func_00201E30(manager, D_00473F68);
+    }
+    func_00201E30(stack, D_00473FB0);
+    func_00201E30(stack, D_00473FA8);
+    func_00201E30(stack, node->_colorAttr);
+    func_00201E30(stack, D_00473F98);
+    func_00201E30(stack, D_00473FA0);
+    func_00201E30(stack, D_00473F50);
+    func_00201E30(stack, D_00473EB8);
+    func_00201E30(stack, D_00473F58);
+    func_00201E30(stack, D_00473F80);
+    D_00473CB0 = previous;
+    func_0022AC30(traversal->_sorter);
+    D_00473CB0 = saved;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225DF0);
+#endif
 
 extern const char D_0043AA90[]; /* "maxLightStateCount" */
 extern const char D_0043AAB0[]; /* "disableBumpDotProduct" */
