@@ -21,9 +21,9 @@ Open targets, in order
 1. func_0020FF70 (268 instr; called by func_0020B310 as `(b, a)`): a node callback. Shape
    from the m2c draft: list count at node 0x1C, `_x20 != 0 && !(f24 <= 1.0f)`, a once-only
    flag pair D_0046E7A4/D_0046EA68 set from func_0020FF60, visual context slots 0x2C0
-   (colour out), 0x2CC (float), 0x8C(0x10); D_00473CC0 is an attr with an igVec4f colour at
-   0x10 and `_colorPacked = func_001DC8D0(&colour, 1)` at 0x3C (fog-like: 0x30 from
-   func_002A64A8(f), 0x40 the float); then push/pop runs through func_00201D50/func_00201E30
+   (colour out), 0x2CC (float), 0x8C(0x10); D_00473CC0 is an igClearAttr (`_color` 0x10,
+   `_colorPacked = func_001DC8D0(&_color, 1)`, `_depth = f` (double, func_002A64A8 is the
+   float-to-double helper), `_depthF = f`); then push/pop runs through func_00201D50/func_00201E30
    and func_002281D0 like func_00204750 (line ~9846) as the template. Identify the classes first.
 2. igTransformSequence1_5 vfunc54 (0x22D8E0, 268 instr, 64-bit time math).
 3. func_00209FF0 / func_0021E480 (296 each, data-stack pushes and many callees).
