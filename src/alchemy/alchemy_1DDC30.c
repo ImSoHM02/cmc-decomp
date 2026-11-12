@@ -10330,7 +10330,8 @@ extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name) {
     igStringObj* key = igStringObj::instantiateFromPool(NULL);
     func_0016ACE0(key, name);
     func_0016AEE0(key);
-    int index = common->_segmentOverrideNames->sortedFind(key, func_00208110);
+    igStringObjList* names = common->_segmentOverrideNames;
+    int index = names->sortedFind(key, func_00208110);
     if (index < 0) {
         return NULL;
     }

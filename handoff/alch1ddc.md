@@ -1,25 +1,26 @@
-# alchemy_1DDC30 hand-off (after alch409)
-Scripts: `build/alch409/` (R set in apply.py, guard.py, mkblk.py, fam.py; log2.py appends a
-text file to matching-log.md). Run try.sh, cp, py and git as separate plain commands.
+# alchemy_1DDC30 hand-off (after alch412)
+Scripts: `build/alch412/` (R set in apply.py, guard.py, mkblk.py, reguard.py, row.py, row2.py;
+reguard.py NAME BLOCK swaps a guarded body for a block's). Run try.sh, cp, py and git as
+separate plain commands.
 
-alch409 (all exact, bare)
-- `func_0020D8F0` (280 bytes), `func_0020DA10` (352), `func_0020B7C0` (304), `func_002098A0`
-  (316), `func_002084F0` (352).
-- Levers that worked: `stack = traversal->_attrStack._ptr;` where the `operator T*()` read put
-  `stack` in s0 regardless of declaration order; C89 declarations in use order; plain pointers
-  from `instantiateFromPool(NULL)` released by hand with `igObjectRef::release` after an append;
-  if/else with `palette = NULL;` in the else when the target clears in the else block; the
-  parameter cast at each use instead of a cast local (s0/s1 swap); a list local before
-  `sortedFind` so the list is read before the key copy is stored.
-- Callees declared only under NON_MATCHING need prototypes in the block (func_00209DE0,
-  func_0016ACE0, func_0016AEE0 got them).
+alch412
+- `func_00200570` (328 bytes) exact, bare: igAttr's getClassMeta written out inline, the
+  `D_00473BF8` list (now `igMetaObjectList*`) read into a local before the inline `find(meta)`.
+- `func_00208140` guarded at 21 diff (row): only key vs list/stack s1/s2 left. New header
+  members in igObjectList.h: `igObjectList::insertSorted(igObject*, void*)`,
+  `igObjectList::sortedFind(igObject*, void*)` and typed igTObjectList forwarders (sortedFind
+  is now two levels deep; full build still identical). First parameter typed
+  `igCommonTraversal*`, both callers cast.
+- `func_002082C0` guarded at 49 diff (row): registers only.
+- Lever: per-use casts make the compiler keep `traversal + 0x104` in s0 when an igRef list
+  field is used twice through `->`; a cast local or a typed parameter avoids it.
+- Avoid: an `igRef<igStringObj>` key or an `igRef<igNodeList>` stack local in 8140 (worse).
 
 Open targets, in order
-1. `func_00200570` (84 instr), the last small one from fam.py; not started.
-2. `func_00208140`: row (alch409). Needs a sorted-insert-with-compare inline (ruling).
-3. `func_001FCE90`, igSorter `vfunc54`, `func_00203AC0`, `func_0020CCA0`, `func_002218E0`,
+1. `func_001FCE90`, igSorter `vfunc54`, `func_00203AC0`, `func_0020CCA0`, `func_002218E0`,
    `func_0020EF40`, `func_002239D0`; then cands_range 500-1200.
-4. `func_002082C0` row: try alch409's `func_002084F0` levers (list local, per-use casts).
+2. `func_00208140` and `func_002082C0`: both want an mwdump of the vreg numbering (key wants a
+   number above the list/stack temps).
 
 Skip: the brief's Skip list; every function with a hard-functions row.
-Rows to read: func_00208140 (alch409); func_002082C0 (alch342); func_0021D7D0 (alch406).
+Rows to read: func_00208140 (alch412); func_002082C0 (alch342, alch412).
