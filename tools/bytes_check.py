@@ -20,7 +20,10 @@ this checks the bare bodies as the linked image has them. --obj/--target compare
 function two objects share (or --function), for experiments. --guarded lists the functions at
 100% whose body is still under #ifdef NON_MATCHING (the summary counts them): the base object's
 code for those is not what the full build makes of them once bare (fprcheck1), so try them with
-tools/lane/try.sh, which scores bare blocks in both objects. -v prints the differing words
+tools/lane/try.sh, which scores bare blocks in both objects. It also lists, as ASM lines, the
+bare INCLUDE_ASM functions the base object holds a compiled copy of (count2: a template member
+other C instantiates); the build links their assembly, so the summary's "matched" leaves out
+both kinds (tools/guarded.py). -v prints the differing words
 of each mismatch. The last line is the summary; the exit code is 1 if any function differs.
 """
 import argparse
@@ -30,7 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mipsfn  # noqa: E402
-from guarded import guarded  # noqa: E402
+from guarded import asm_linked, excluded, guarded  # noqa: E402
 
 ROOT = mipsfn.ROOT
 
@@ -133,7 +136,7 @@ def run(args):
         return 2
     rep = json.loads(report.read_text())
     units = {u["name"]: u for u in json.loads((ROOT / "objdiff.json").read_text())["units"]}
-    checked = bad = missing = nguard = 0
+    checked = bad = missing = nguard = nbare = 0
     for ru in sorted(rep.get("units", []), key=lambda u: u["name"]):
         uname = ru["name"]
         if args.unit and args.unit not in (uname, uname.split("/")[-1]):
@@ -153,7 +156,9 @@ def run(args):
             continue
         ours_f = mipsfn.load_functions(bp, "ours")
         orig_f = mipsfn.load_functions(tp, "orig")
-        guards = guarded(uname)
+        src = u.get("metadata", {}).get("source_path")
+        guards = guarded(uname, src)
+        from_asm = excluded(ru.get("functions", []), asm_linked(uname, src))
         for name in exact:
             mine, orig = find_ours(ours_f, name), orig_f.get(name)
             if mine is None or orig is None:
@@ -164,6 +169,11 @@ def run(args):
                 if args.guarded:
                     print(f"GUARDED {uname} {name} {len(orig.words) * 4}: 100% in objdiff, "
                           "body under #ifdef NON_MATCHING")
+            elif name in from_asm:
+                nbare += 1
+                if args.guarded:
+                    print(f"ASM {uname} {name} {len(orig.words) * 4}: 100% in objdiff, "
+                          f"the build links {from_asm[name]}")
             checked += 1
             line = report_line(f"{uname} {name}", mine, orig, args.v)
             if line:
@@ -171,7 +181,9 @@ def run(args):
                 print(line)
     kind = "full build" if args.full else "objdiff base"
     print(f"bytes_check: {checked} functions at 100% checked ({kind} objects), {checked - bad} same bytes, "
-          f"{bad} differ, {missing} not found; {nguard} of them guarded (report {report.relative_to(ROOT).as_posix() if report.is_relative_to(ROOT) else report})")
+          f"{bad} differ, {missing} not found; {nguard} of them guarded, {nbare} bare INCLUDE_ASM, "
+          f"{checked - nguard - nbare} matched "
+          f"(report {report.relative_to(ROOT).as_posix() if report.is_relative_to(ROOT) else report})")
     return 1 if bad else 0
 
 
