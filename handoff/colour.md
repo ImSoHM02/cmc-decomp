@@ -20,8 +20,9 @@ Open targets, in order:
    numbered below every load temp, so arm 3's `width`/`height` can't be the second operand as
    named locals. Shared function-level `width`/`height` (later webs) gave 14: webs split too late.
    Try a form where the sizes are not named locals (a reference or accessor the IR CSEs).
-4. igAttrPool `vfunc30` (alchemy_1027D0, 15) and igPsx2File `vfunc54` (alchemy_1169E0, 7):
-   not reached; see their rows and the colour10 hand-off notes in those rows.
+4. igPsx2File `vfunc54` (alchemy_1169E0): `if (handle > -1) break;` (block p54i) gives 2 diff,
+   `slti at,v0,0` vs `slt at,v0,zero`: compare with a zero held in a register (row). igAttrPool `vfunc30` (15):
+   not reached (its row has the colour10 analysis).
 
 What worked
 - Dump first: `python tools/mwdump.py src/UNIT.c FUNC --src-override FILE --out DIR`, with
