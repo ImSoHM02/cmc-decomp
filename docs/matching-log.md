@@ -7121,3 +7121,4 @@ igMallocMemoryPool `vfuncE4` (0x182830, group allocation, 498 instructions) writ
   func_001DB710 block): construct for a ruling.
 - Materialised bools (`blez`/`b`/`daddiu 1`, and `xor`/`sltiu`/`beqz`) did not come from a ternary,
   an if/else flag or two-return static inlines: all fold to one branch.
+- `func_0020EA50`: the traversal declared C89 first changes nothing (121); a clone local makes it 132.
