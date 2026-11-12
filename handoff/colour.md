@@ -14,8 +14,8 @@ Open targets, in order:
 2. `func_00209FF0` (alchemy_1DDC30, 183; block f9ff0f): dump function 1015 shows the first
    lookup's table and stacks reads are global CSE temps shared with the else branch, defined
    before the id load. An inline `getStack(igMetaObject*)` on igAttrStackManager (head block,
-   first two lookups) gave 184. Next: break the CSE with the else branch (mkf9.py variant c,
-   getStack there too, not run). The header member was not committed.
+   first two lookups) gave 184. Next: break the CSE with the else branch (getStack in the else branch too,
+   mkf9.py variant c, gave 184; next a re-read of the manager there). Header member not committed.
 3. igPointSpriteExt `vfunc78` (alchemy_1911B0, 6; block colour10 v78h): named locals are
    numbered below every load temp, so arm 3's `width`/`height` can't be the second operand as
    named locals. Shared function-level `width`/`height` (later webs) gave 14: webs split too late.
