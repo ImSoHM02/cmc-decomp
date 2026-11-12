@@ -11812,7 +11812,61 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncBC__23igEnvironmentM
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC0__23igEnvironmentMapShader2Fv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncC4__23igEnvironmentMapShader2Fv);
+extern "C" char D_0043A860[]; /* the registry key of the discard-unused-images option (hand: alch397) */
+extern igRef<igBlendStateAttr> D_00473D48; /* hand: alch370, alch397: the shared blend state of a transparent environment-map shader */
+extern igRef<igBlendStateAttr> D_00473D50; /* hand: alch397: the shared blend state of an opaque environment-map shader (also pushed in the gloss pass) */
+
+/* hand: alch397. Configures the shader: reads the discard-unused-images option (default true)
+   and creates its own attributes: the environment-map bind, coordinate source (mode 2) and
+   function (mode 2) on unit 0; with a diffuse texture bind, the diffuse coordinate source (mode 0)
+   and function (mode 1) and the shared blend state chosen by _isTransparent; with a gloss map,
+   its bind, a coordinate source (the diffuse one when they share an index) and a function. */
+void igEnvironmentMapShader2::vfuncC4() {
+    igRegistry* registry = D_00470908->_registry;
+    bool value = true;
+    func_0023DA30(registry, 7, D_0043A860, &value, value, 1);
+    _discardUnusedImages = value;
+    _envMapTextureBind = igRef<igTextureBindAttr>(igTextureBindAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    _envMapTextureBind->vfunc7C(_envMapTexture);
+    _envMapTextureBind->vfunc5C(0);
+    _envMapCoordSource = igRef<igTextureCoordSourceAttr>(igTextureCoordSourceAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    _envMapCoordSource->setMode((IG_GFX_TEXTURE_COORD_SOURCE)2);
+    _envMapCoordSource->vfunc5C(0);
+    _envMapTextureFunc = igRef<igTextureFunctionAttr>(igTextureFunctionAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    _envMapTextureFunc->_mode = 2;
+    _envMapTextureFunc->vfunc5C(0);
+    if (_diffuseTextureBind) {
+        _diffuseTextureBind->vfunc5C(0);
+        _diffuseCoordSource = igRef<igTextureCoordSourceAttr>(igTextureCoordSourceAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        _diffuseCoordSource->setMode((IG_GFX_TEXTURE_COORD_SOURCE)0);
+        _diffuseCoordSource->vfunc5C(0);
+        _diffuseCoordSource->vfunc7C(_diffuseTextureCoordIndex);
+        _diffuseTextureFunc = igRef<igTextureFunctionAttr>(igTextureFunctionAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        _diffuseTextureFunc->_mode = 1;
+        _diffuseTextureFunc->vfunc5C(0);
+        if (_isTransparent) {
+            _diffuseBlendState = D_00473D48;
+        } else {
+            _diffuseBlendState = D_00473D50;
+        }
+    }
+    if (_glossMapTexture) {
+        _glossMapTextureBind = igRef<igTextureBindAttr>(igTextureBindAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        _glossMapTextureBind->vfunc7C(_glossMapTexture);
+        _glossMapTextureBind->vfunc5C(0);
+        if (_diffuseCoordSource && _glossTextureCoordIndex == _diffuseTextureCoordIndex) {
+            _glossMapCoordSource = _diffuseCoordSource;
+        } else {
+            _glossMapCoordSource = igRef<igTextureCoordSourceAttr>(igTextureCoordSourceAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            _glossMapCoordSource->setMode((IG_GFX_TEXTURE_COORD_SOURCE)0);
+            _glossMapCoordSource->vfunc5C(0);
+            _glossMapCoordSource->vfunc7C(_glossTextureCoordIndex);
+        }
+        _glossMapTextureFunc = igRef<igTextureFunctionAttr>(igTextureFunctionAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        _glossMapTextureFunc->_mode = 0;
+        _glossMapTextureFunc->vfunc5C(0);
+    }
+}
 
 /* Empties the push and pop attribute lists and releases the configured attributes. */
 void igEnvironmentMapShader2::vfuncC8() {
@@ -16671,7 +16725,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__26igPsx2Environm
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__26igPsx2EnvironmentMapShaderFv);
 
 extern igRef<igAttr> D_00473D40; /* hand: alch370, a shared attribute (type not yet known) */
-extern igRef<igAttr> D_00473D48; /* hand: alch370, a shared attribute (type not yet known) */
 /* Builds the PS2 environment-map shader's multi-pass set-up: one push and one pop attribute list
    holding a two-pass multi-pass attribute, the shared and the shader's own environment-map
    attributes, the reflection blend (mode 11 with a constant of 128 * amount when the amount is
@@ -16790,7 +16843,6 @@ extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader) {
     func_00161B00(pop2, shader->_envMapTextureFunc);
 }
 
-extern igRef<igAttr> D_00473D50; /* a shared attribute of the gloss pass (type not yet known) */
 extern igRef<igAttr> D_00473D68; /* a shared attribute of the gloss pass (type not yet known) */
 /* Builds the PS2 environment-map shader's three passes when it has a gloss map: pass 1 the diffuse
    texture (with a diffuse bind), pass 2 the gloss map, pass 3 the environment map with the blend
