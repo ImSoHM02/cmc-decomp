@@ -16065,7 +16065,62 @@ extern "C" igResult func_00154A70(igNamedPoolTable* table, int index, igMemoryPo
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155180);
+extern "C" igMemoryPoolInfo* func_00159850(igMemoryPoolContextInfo* info, const char* name);
+extern "C" igMemoryPoolInfo* func_00159910(igMemoryPoolContextInfo* info, const char* handleName);
+extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item);
+
+/* The reverse of func_00154A70: stores info into record index (-1 appends a record at the
+   count, named after its default handle), finding or making the record's pool info in the
+   context info and copying info's fields into it; create makes the record's pool (slot 0xC4). */
+extern "C" igResult func_00155180(igNamedPoolTable* table, int index, igMemoryPoolInfo* info, int create) {
+    igResult result = D_0042B270;
+    if (index == -1) {
+        index = table->_unknown08;
+        if (index < 40) {
+            info->_handleName = D_003F02C0[index];
+            table->_unknown08++;
+        }
+    } else if (index >= table->_unknown08) {
+        table->_unknown08 = index + 1;
+    }
+    if (index >= 0 && index < 40) {
+        igNamedPoolRecord* record = &table->_records[index];
+        strncpy(record->_name, info->_name._string ? info->_name._string : D_0042F108, 0x7F);
+        record->_name[0x7F] = 0;
+        record->_object84 = func_00159850(table->_contextInfo, info->_name._string ? info->_name._string : D_0042F108);
+        if (record->_object84 == NULL) {
+            record->_object84 = func_00159910(table->_contextInfo, info->_handleName._string);
+        }
+        if (record->_object84 == NULL) {
+            record->_object84 = igMemoryPoolInfo::instantiateFromPool(func_00159600(3));
+            func_001596F0(table->_contextInfo, record->_object84);
+        }
+        if (record->_object84 != info) {
+            record->_object84->setAliasedTo(info->_aliasedTo._string);
+            record->_object84->_size = info->_size;
+            record->_object84->_maxSize = info->_maxSize;
+            record->_object84->_address = info->_address;
+            record->_object84->setClass(info->_class._string);
+            record->_object84->setArenaType(info->_arenaType._string);
+            record->_object84->setSource(info->_source._string);
+            record->_object84->setScope(info->_scope._string);
+            record->_object84->setDebugOptions(info->_debugOptions._string);
+            record->_object84->setReleaseOptions(info->_releaseOptions._string);
+            record->_object84->setDebugChecking(info->_debugChecking._string);
+            record->_object84->setReleaseChecking(info->_releaseChecking._string);
+            record->_object84->setDebugMessages(info->_debugMessages._string);
+            record->_object84->setReleaseMessages(info->_releaseMessages._string);
+        }
+        if (create) {
+            if (table->vfuncC4(index, 0) == D_0042B278) {
+                result = D_0042B278;
+            }
+        }
+    } else {
+        result = D_0042B278;
+    }
+    return result;
+}
 
 void igNamedPoolTable::vfunc90(int flags) {
     _flags = flags;

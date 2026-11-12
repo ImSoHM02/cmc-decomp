@@ -33,6 +33,18 @@ public:
     igStringRef _releaseChecking; /* 0x44 igStringMetaField (hand: twins1, counted string) */
     igStringRef _debugMessages; /* 0x48 igStringMetaField (hand: twins1, counted string) */
     igStringRef _releaseMessages; /* 0x4C igStringMetaField (hand: twins1, counted string) */
+    /* Field setters (alch388: func_00155180 keeps the info pointer and stores at the field's offset). */ /* hand: alch388 */
+    void setAliasedTo(const char* value) { _aliasedTo = value; } /* hand: alch388 */
+    void setClass(const char* value) { _class = value; } /* hand: alch388 */
+    void setArenaType(const char* value) { _arenaType = value; } /* hand: alch388 */
+    void setSource(const char* value) { _source = value; } /* hand: alch388 */
+    void setScope(const char* value) { _scope = value; } /* hand: alch388 */
+    void setDebugOptions(const char* value) { _debugOptions = value; } /* hand: alch388 */
+    void setReleaseOptions(const char* value) { _releaseOptions = value; } /* hand: alch388 */
+    void setDebugChecking(const char* value) { _debugChecking = value; } /* hand: alch388 */
+    void setReleaseChecking(const char* value) { _releaseChecking = value; } /* hand: alch388 */
+    void setDebugMessages(const char* value) { _debugMessages = value; } /* hand: alch388 */
+    void setReleaseMessages(const char* value) { _releaseMessages = value; } /* hand: alch388 */
 };
 
 #endif
