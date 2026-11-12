@@ -6711,3 +6711,12 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 ## alch398
 - igFileImagePng `vfunc7C` (0x1B08E0, 2400 bytes): exact on the fourth build (block `build/alch398/v7c.txt`). Levers: the palette copy with two counters (`for (int i = 0, j = 0; ...; i++, j += 4)`, the target keeps j as its own induction and recomputes i*3 for the png_color struct `UnkPngColor`); `png_get_rowbytes` in a plain local and the address-taken row size (`rowBufferSize = rowBytes;`) set after the bit fields; `unsigned int y;` declared first (C89) so the lowDepth/y register is s4 and png/info/endInfo take s3/s2/s1. `bool isPng = !png_sig_cmp(...)` gives the sltu/xori/andi. `func_001B0490` now returns `bool` and takes `bool result` (same bytes; the caller returns its result with no mask). `bool ok = func_001B1240(...); if (!ok) return func_001B0490(..., ok, true);` passes the tested byte as the result, as the target does.
 - igVisualContext `vfunc08` (0x1AE1B0, 2496 bytes): exact on the first build (block `build/alch398/v08.txt`): eight `if (global) ... else if (func_00159600(n) != func_00159600(0)) ... else ...` chains, each arm an igRef assignment; then `_timer = igTimer::instantiateFromPool(...)`, `_timer->vfunc74()`, `_customStates.instantiate(...)`, `_customFields.instantiate(...)`.
+
+## colour13
+PS2 layer, 3.0.3-020716, dump first. `func_00243C20` linked (576 bytes): block-scoped term locals per case,
+declared `bm, rm, gm, am`, assigned g, r, b, a (function-level locals: 85-88 diffs, the webs at sites 2-4 numbered
+in assignment order; `r, g, b` declarations: 123-124; `(a ? 0 : K)` inline instead of `am`: 4, the last `or`'s operand
+order). `func_00249860`/`func_00249C60` guarded (155/157 diffs, all a v1/a0 swap that moves two instructions): the
+`D_0047A950` CSE temp v36 is below the `? 4 : 0` select v42; sim wants v36 above v42 or v42 just above the arguments;
+`&&` with a constant, function-level and block-scoped locals and `static inline` flag helpers changed nothing.
+`func_0024DB90` dumped: `n * 4` is a low CSE temp (s1) where the game's is late; three spellings, no change.

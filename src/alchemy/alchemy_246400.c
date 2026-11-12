@@ -970,9 +970,158 @@ extern "C" void func_002494B0(unsigned int count, unsigned short* indices)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00249860);
+#ifdef NON_MATCHING
+extern "C" void func_00249860(unsigned int count)
+{
+    void* colors;
+    int noColors;
+    int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
+    unsigned int n;
+    unsigned int max;
+    unsigned int first;
 
+    setPrim(6);
+    colors = D_0047A9A0;
+    noColors = colors == 0;
+    if (D_0047A8E0 ^ noColors) {
+        D_0047A8E0 = noColors;
+        D_003F94D8 |= 0x11;
+        D_0047A938++;
+    }
+    if (D_0047A8C8 & 0x20) {
+        D_0047A8C8 &= ~7;
+        D_0047A8C8 |= colors ? 2 : 0;
+        D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        if (D_0047A950) {
+            switch (D_0047A8C0) {
+            case 0:
+                D_0047A8C8 |= 0x40;
+                break;
+            case 1:
+                D_0047A8C8 |= 0x80;
+                break;
+            }
+        } else {
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+        }
+        func_00254F60();
+        func_002558F0();
+        func_00256930();
+        D_0047A8D8 = func_0024A060;
+    } else {
+        if ((D_004742F0[D_0047A9D0] >> 22) & 1) {
+            D_0047A8C8 &= ~7;
+            D_0047A8C8 |= colors ? 2 : 0;
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+            D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        }
+        D_0047A8D0 = 0;
+        D_0047A8D8 = (void (*)(int, int))func_0024A720;
+        flushState(0x1FF);
+    }
+    if (flush) {
+        func_00241C40();
+    }
+    countPrims(count);
+    max = D_003F9506;
+    first = 0;
+    while (count != 0) {
+        n = count;
+        if (max < count) {
+            n = max;
+        }
+        D_0047A8D8(n, first);
+        first += n;
+        count -= n;
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00249860);
+#endif
+
+#ifdef NON_MATCHING
+extern "C" void func_00249C60(unsigned int count, unsigned short* indices)
+{
+    void* colors;
+    int noColors;
+    int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
+    unsigned int n;
+    unsigned int max;
+    int mask;
+
+    setPrim(6);
+    colors = D_0047A9A0;
+    noColors = colors == 0;
+    if (D_0047A8E0 ^ noColors) {
+        D_0047A8E0 = noColors;
+        D_003F94D8 |= 0x11;
+        D_0047A938++;
+    }
+    if (D_0047A8C8 & 0x20) {
+        D_0047A8C8 &= ~7;
+        D_0047A8C8 |= colors ? 2 : 0;
+        D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        if (D_0047A950) {
+            switch (D_0047A8C0) {
+            case 0:
+                D_0047A8C8 |= 0x40;
+                break;
+            case 1:
+                D_0047A8C8 |= 0x80;
+                break;
+            }
+        } else {
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+        }
+        func_00254F60();
+        func_002558F0();
+        func_00256930();
+        D_0047A8D8 = func_0024A060;
+    } else {
+        if ((D_004742F0[D_0047A9D0] >> 22) & 1) {
+            D_0047A8C8 &= ~7;
+            D_0047A8C8 |= colors ? 2 : 0;
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+            D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        }
+        D_0047A8D0 = 0;
+        D_0047A8D8 = (void (*)(int, int))func_0024A720;
+        flushState(0x1FF);
+    }
+    if (flush) {
+        func_00241C40();
+    }
+    D_0047A8F0 += count;
+    D_0047A8E8 += count;
+    mask = D_0047D0A8;
+    if (mask & 1) {
+        D_0047A910 += count;
+    }
+    if (mask & 2) {
+        D_0047A920 += count;
+    }
+    if (mask & 4) {
+        D_0047A918 += count;
+    }
+    if (mask & 8) {
+        D_0047A928 += count;
+    }
+    if (mask & 0x10) {
+        D_0047A930 += count;
+    }
+    max = D_003F9506;
+    while (count != 0) {
+        n = count;
+        if (max < count) {
+            n = max;
+        }
+        func_0024C220(n, 0, indices);
+        count -= n;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00249C60);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0024A060(int a, int b)
