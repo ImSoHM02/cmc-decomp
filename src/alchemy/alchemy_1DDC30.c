@@ -15240,7 +15240,69 @@ void igVertexArrayHelper::vfunc64(igVertexArray* src, igVertexArray* dst, int sr
     func_001A7020(dst, dstIndex, src, srcIndex, format);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc9C__19igVertexArrayHelperFP13igVertexArrayP13igVertexArrayiiiPUif);
+extern "C" void func_001DC4A0(igVec2f* out, float t, const igVec2f* a, const igVec2f* b);
+extern "C" void func_001DC5D0(igVec3f* out, float t, const igVec3f* a, const igVec3f* b);
+
+/* Interpolates src's vertices index0 and index1 by t into dst's vertex dstIndex, for each
+   component format has: position, normal (renormalized; a zero one becomes the fallback),
+   colour, the texture coordinate sets, then the weight or the weight pair. */
+void igVertexArrayHelper::vfunc9C(igVertexArray* src, igVertexArray* dst, int index0, int index1, int dstIndex, unsigned int* format, float t) {
+    if (*format & 1) {
+        igVec3f a;
+        igVec3f b;
+        igVec3f v;
+        src->vfunc70(index0, &a);
+        src->vfunc70(index1, &b);
+        func_001DC5D0(&v, t, &a, &b);
+        dst->vfunc6C(dstIndex, &v);
+    }
+    if (*format & 2) {
+        igVec3f a;
+        igVec3f b;
+        igVec3f n;
+        src->vfunc7C(index0, &a);
+        src->vfunc7C(index1, &b);
+        func_001DC5D0(&n, t, &a, &b);
+        float scale = 1.0f / sqrtf(n.x * n.x + n.y * n.y + n.z * n.z);
+        n.x *= scale;
+        n.y *= scale;
+        n.z *= scale;
+        if (sqrtf(n.x * n.x + n.y * n.y + n.z * n.z) < 1.17549435e-38f) {
+            n.x = 0.0f;
+            n.y = 0.0f;
+            n.z = 0.1f;
+        }
+        dst->vfunc78(dstIndex, &n);
+    }
+    if (*format & 4) {
+        unsigned int c0 = src->vfuncA4(index0);
+        dst->vfunc9C(dstIndex, c0 + t * (src->vfuncA4(index1) - c0));
+    }
+    unsigned int count = (unsigned char)((*format & 0xF0000) >> 16);
+    for (unsigned int i = 0; i < count; i++) {
+        igVec2f a;
+        igVec2f b;
+        igVec2f v;
+        src->vfuncC4(i, index0, &a);
+        src->vfuncC4(i, index1, &b);
+        func_001DC4A0(&v, t, &a, &b);
+        dst->vfuncC0(i, dstIndex, &v);
+    }
+    unsigned char weights = (*format & 0x300000) >> 20;
+    if (weights == 1) {
+        float w0 = src->vfuncD0(index0);
+        dst->vfuncCC(dstIndex, w0 + t * (src->vfuncD0(index1) - w0));
+    } else if (weights == 2) {
+        igVec2f a;
+        igVec2f b;
+        igVec2f v;
+        src->vfuncD8(index0, &a);
+        src->vfuncD8(index1, &b);
+        v[0] = a[0] + t * (b[0] - a[0]);
+        v[1] = a[1] + t * (b[1] - a[1]);
+        dst->vfuncD4(dstIndex, v);
+    }
+}
 
 void igVertexArrayHelper::vfunc78(igGeometry* geometry) {
     unsigned int count = geometry->_attributes->getCount();
