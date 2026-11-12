@@ -698,7 +698,6 @@ extern "C" void func_00247F20(unsigned int count)
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_002482E0(unsigned int count)
 {
     void* colors;
@@ -740,10 +739,7 @@ extern "C" void func_002482E0(unsigned int count)
         func_00241C40();
     }
     max = D_003F9506;
-    n = count;
-    if (max < count) {
-        n = max;
-    }
+    n = max < count ? max : count;
     D_0047A8D8(n, 0);
     D_0047A8F0 += n;
     D_0047A8F8 += n - 2u;
@@ -764,9 +760,6 @@ extern "C" void func_002482E0(unsigned int count)
         D_0047A930 += n;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002482E0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00248680);
 
