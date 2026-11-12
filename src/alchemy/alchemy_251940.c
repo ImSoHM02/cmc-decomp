@@ -633,7 +633,117 @@ extern "C" void func_002536A0(Ps2Attr* a, int i, float* v)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00253710);
 
+#ifdef NON_MATCHING
+extern s64 D_0047CB78;
+extern s64 D_0047CB80;
+extern s64 D_0047CB88;
+extern s64 D_0047CB90;
+extern s64 D_0047CB98;
+extern s64 D_0047CBA0;
+extern s64 D_0047CBA8;
+extern s64 D_0047CBB0;
+extern s64 D_0047CBB8;
+extern s64 D_0047CBC0;
+extern int D_0047CBC8;
+extern int D_0047CBD8;
+extern int D_0047A4D0;
+extern unsigned int D_0047CA60;
+extern int D_0047C9A0;
+extern int D_0047C9A4;
+extern int D_0047C9A8;
+extern int D_0047C9B0;
+extern int D_0047CA28;
+extern int D_0047CFD0[];
+extern int D_0047CFF0;
+extern "C" void func_0024E7F0();
+extern "C" int func_00259AE0();
+extern "C" void func_00254F60();
+extern "C" void func_002558F0();
+extern "C" void func_00256930();
+
+extern "C" void func_002543B0(int mask)
+{
+    int flags = D_003F94D8 & mask;
+    if (flags) {
+        D_0047CB78++;
+    }
+    if (D_0047A4D0 == 0) {
+        if (flags & 4) {
+            D_0047CB90++;
+            func_0024E7F0();
+            flags = D_003F94D8 & mask;
+        }
+        if (flags & 0x193) {
+            D_0047CBD8 = func_00259AE0();
+            flags = D_003F94D8 & mask;
+            if (D_0047CBD8 == 0 || (D_0047CBD8 == 1 && (flags & 0x100))) {
+                if (flags & 0x10) {
+                    func_00254F60();
+                    flags |= 0x80;
+                    D_003F94D8 |= 0x80;
+                }
+                if (flags & 1) {
+                    func_002558F0();
+                    flags = D_003F94D8 & mask;
+                }
+                if (flags & 2) {
+                    if (D_0047A4D0 == 0) {
+                        unsigned int f = D_0047CA60;
+                        unsigned int has10 = f & 0x10;
+                        int n = 0;
+                        if (has10 && (f & 0x20)) {
+                            D_0047CFD0[n++] = D_0047C9A8;
+                        } else if (f & 0x20) {
+                            D_0047CFD0[n++] = D_0047C9A4;
+                        } else if (has10) {
+                            D_0047CFD0[n++] = D_0047C9A0;
+                        }
+                        if (f & 0x40) {
+                            D_0047CFD0[n++] = D_0047C9B0;
+                        }
+                        D_0047CFD0[n] = D_0047CA28;
+                        D_0047CFF0 = n + 1;
+                        if (D_0047CFF0 > 1) {
+                            D_0047CBC8 = 1;
+                        } else {
+                            D_0047CBC8 = 0;
+                        }
+                    }
+                }
+                if (flags & 0x80) {
+                    func_00256930();
+                }
+            }
+        }
+        if (flags & 1) {
+            D_0047CB80++;
+        }
+        if (flags & 2) {
+            D_0047CB88++;
+        }
+        if (flags & 0x10) {
+            D_0047CBA0++;
+        }
+        if (flags & 0x80) {
+            D_0047CBB8++;
+        }
+        if (flags & 8) {
+            D_0047CB98++;
+        }
+        if (flags & 0x100) {
+            D_0047CBC0++;
+        }
+        if (flags & 0x40) {
+            D_0047CBB0++;
+        }
+        if (flags & 0x20) {
+            D_0047CBA8++;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002543B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002546F0);
 

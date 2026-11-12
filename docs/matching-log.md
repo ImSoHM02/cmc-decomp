@@ -6751,3 +6751,9 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 
 ## alch402
 - `func_0021F4D0` (0x21F4D0, 557 instr, igMorphInstance's morph apply): written whole from the asm; 355 -> 326 -> 321 -> 318 -> 202 -> 140 -> 81 -> 74 diffs, guarded with a row (inner-loop t-register colouring). What moved it: a `last` local for the inner loop bound; the bit test and the bit set reached through different trees (local mask vs `instance->_dirty`), so the target's `_data` reload appears; the unsigned `v >> 5` in the test and an `int word` in the set (recomputed `sll`); `nrm->dot(*nrm)` for the re-read x; one function-level counter for the three coefficient loops.
+
+## ps2l7
+- `func_00252230` (251940): exact and linked. `int** pp` packet writer (`*(*pp)++ = x`); the first and last word are written as `q = *pp; *pp = q + 1; *q = X;` (the game loads the value after the pointer store there, ruling asked); `Ps2DrawFrame` gains `_030`/`_038`/`_068`/`_070`/`_110`/`_118` and its 0x1C0 size (`D_0047A9E0[]`).
+- `func_00251940` (251940): guarded, 159 diff (adjoint; minor fusion order, row).
+- `func_002543B0` (251940): guarded, 9 diff (two registers swapped, row).
+- `func_002566B0` (251940): 131 diff after two tries, not kept: the game does not narrow the `D_0047C6F8 + 3` load for the `sh` (as ps2l6's 244350) and does not fold the `p += 2` steps; `func_00257BB0` is called with a second argument (`a1 = k`).
