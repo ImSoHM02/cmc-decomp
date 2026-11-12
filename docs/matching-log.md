@@ -7013,3 +7013,4 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
 
 ## alch424
 - `func_0020C600` (igCompileTraversal's igTransform push, 1284 bytes): written from the asm with `func_00208A10` as twin; 6 builds, best 10 diff (registers, the second inline append's list/count), guarded with a row (equiv OK). `manager = traversal->_attrStack._ptr;` moved xform to s1; `igModelViewMatrixAttr* mvm;` at function level before `manager` gave manager s2 and mvm s3.
+- `func_0020EA50` (igCompiledGraph compile, 0x20EA50): read, not written; it waits for the igCommonTraversal `vfunc70` return type and the slot 0x5C signature (proposed-names, alch424).
