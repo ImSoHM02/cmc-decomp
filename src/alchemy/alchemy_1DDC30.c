@@ -1,4 +1,41 @@
 #include "common.h"
+/* First, in this order, so that the typed lists' template instances are instantiated in the
+   order the original's tail shows (tmpl1: each template's members come out in reverse order
+   of instantiation). The original runs from igTNonRefCountedObjectList<igRenderPackage>
+   (0x238360) through <igNode>, igTDataList<igTraversalFunction>::vfunc54 (0x2383A0) and the
+   igTObjectList run (0x2383B0-0x238550) to its vfunc44 (0x238560). */
+#include "alchemy/igNonRefCountedNodeList.h"
+#include "alchemy/igNonRefCountedTransformList.h"
+#include "alchemy/igNonRefCountedAttrStackManagerList.h"
+#include "alchemy/igRenderPackageList.h"
+#include "alchemy/igTraversalFunctionList.h"
+#include "alchemy/igNodeList.h"
+#include "alchemy/igNodeListList.h"
+#include "alchemy/igAttrStackList.h"
+#include "alchemy/igGeometryList.h"
+#include "alchemy/igCompiledTransformList.h"
+#include "alchemy/igSkinList.h"
+#include "alchemy/igAnimationModifierList.h"
+#include "alchemy/igSkeletonBoneInfoList.h"
+#include "alchemy/igSkeletonList.h"
+#include "alchemy/igShaderFactoryList.h"
+#include "alchemy/igPropertyList.h"
+#include "alchemy/igMorphSequenceDataList.h"
+#include "alchemy/igModelViewMatrixBoneSelectList.h"
+#include "alchemy/igAnimationBindingList.h"
+#include "alchemy/igAnimationTrackList.h"
+#include "alchemy/igAnimationTransitionPointList.h"
+#include "alchemy/igAnimationTransitionDefinitionList.h"
+#include "alchemy/igAnimationList.h"
+#include "alchemy/igGraphPathList.h"
+#include "alchemy/igEnvironmentMapShader2List.h"
+#include "alchemy/igBlendListRecordList.h"
+#include "alchemy/igAppearanceList.h"
+#include "alchemy/igAnimationCombinerBoneInfoList.h"
+#include "alchemy/igAnimationCombinerBoneInfoListList.h"
+#include "alchemy/igAnimationStateList.h"
+#include "alchemy/igAnimationCombinerList.h"
+#include "alchemy/igActorList.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igDriverDatabase.h" /* hand: alch321 */
