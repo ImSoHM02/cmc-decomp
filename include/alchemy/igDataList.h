@@ -6,6 +6,12 @@
 #include "alchemy/igObject.h"
 
 class igDataList;
+/* hand: tmpl1. Declared first, in this order: MWCC 3.0b52 emits a file's template members by
+   class template in reverse order of first declaration, and the originals' tails have
+   igTNonRefCountedObjectList, then igTDataList's vfunc54, then igTObjectList, then
+   igTDataStack (1027D0, 1C9820, 18D5C0, 238790; docs/matching-log.md "## tmpl1"). */
+template <class T> class igTDataStack;
+template <class T> class igTObjectList;
 /* hand: alch3. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
    name unknown). */
 extern "C" void func_0013A370(igDataList* list, int capacity, int elementSize);
@@ -68,9 +74,13 @@ template <class T> class igTDataList : public igDataList {
 public:
     /* hand: alch352. Element index, no bounds test (func_00220EE0's Bezier control values). */
     T& get(int index) { return ((T*)_data)[index]; }
+    /* hand: tmpl1. The element size comes through an inlined qualified vfunc54 (same code as
+       sizeof(T)); MWCC then emits every vfunc54 copy at a file's tail ahead of every vfunc44
+       copy, in the reverse order, the originals' tail order (docs/matching-log.md "## order1",
+       "## tmpl1"). */
     virtual void vfunc44() { /* 0x44 */
         if (_count < _capacity) {
-            func_0013A370(this, _count, sizeof(T));
+            func_0013A370(this, _count, igTDataList<T>::vfunc54());
         }
     }
     virtual int vfunc54() { return sizeof(T); } /* 0x54 */
