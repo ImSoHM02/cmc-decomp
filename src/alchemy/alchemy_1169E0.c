@@ -9471,7 +9471,7 @@ public:
     virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
     virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
     virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
+    virtual igResult vfuncB0(); /* 0xB0 returns a result (func_00135790 passes a result slot; alch400) */
     virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
     virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
     virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
@@ -9649,7 +9649,154 @@ extern "C" void* func_00135580(igArkCore* core) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135590);
 
+/* hand: alch400. The registry file setter as func_00135790 inlines it (the registry is the base of
+   every access, as igResource's pool setters); here because igFile is incomplete in igRegistry.h. */
+inline void igRegistry::setRegistryFile(igFile* file) {
+    if (file) {
+        igObjectRef::addRef(file);
+    }
+    if (_registryFile._ptr) {
+        igObjectRef::release(_registryFile._ptr);
+    }
+    _registryFile._ptr = file;
+}
+#ifdef NON_MATCHING
+extern "C" void func_00135590(igArkCore* core);
+extern "C" int func_00165800();
+extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const char* path);
+extern "C" void func_00151B50(const char* name, const char* data, int size);
+extern "C" void func_0014DF40(igMedia* media);
+extern "C" void func_0014DFB0(void* value);
+extern "C" void func_00188EF0();
+extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list);
+extern "C" void func_001646F0(igPluginHelper* helper);
+extern "C" void func_00164300(igPluginHelper* helper, const char* name, const char* location, igPluginRepository::LOCATION_TYPE type);
+extern "C" void func_00167F50();
+extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value,
+                             int defaultValue, int create);
+extern "C" igMemoryPool* func_00152170();
+extern "C" void func_0013FDF0(igEventTracker* tracker, int capacity);
+extern "C" void func_001461B0();
+extern "C" int func_001670A0(igRegistry* registry);
+extern "C" igObject* func_00167080(igRegistry* registry, int index);
+extern "C" int func_0016C7D0(igStringTable* table, const char* string);
+extern "C" igResult func_0015E660(igMetaObject* meta, void* value);
+extern "C" void func_0016B740(int create);
+extern "C" bool D_0046E790;
+extern "C" const char* D_00470C98;
+extern "C" const char* D_00470920;
+extern "C" const char* D_003EFFF0;
+extern "C" const char D_0042B208[];
+extern "C" const char* D_00470CA0;
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
+extern "C" void func_0016C4C0(igStringTable* table, int capacity);
+extern "C" void func_0016C4D0(igStringTable* table, int capacity);
+extern "C" void func_0016C4E0(igStringTable* table);
+extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name);
+extern "C" void func_001681C0(igResource* resource, igDirectory* directory);
+extern "C" void func_00135790(igArkCore* core) {
+    func_00135590(core);
+    core->_registry = igRegistry::instantiateFromPool(NULL);
+    if (D_0046E790 && func_00165800()) {
+        if (D_00470C98) {
+            igRef<igPsx2File> file(igPsx2File::instantiateFromPool(NULL), igTakeReference());
+            file->setPrefix(NULL);
+            core->_registry->setRegistryFile(file);
+            func_00165840(core->_registry, D_00470C98, D_00427ED0);
+        } else {
+            if (D_00470920) {
+                igRef<igMemoryFile> file(igMemoryFile::instantiateFromPool(NULL), igTakeReference());
+                func_00151B50("alchemy.ini", D_00470920, strlen(D_00470920));
+                core->_registry->setRegistryFile(file);
+            }
+            func_00165840(core->_registry, D_00427ED0, D_00427ED0);
+        }
+    }
+    igRef<igPsx2Media> media(igPsx2Media::instantiateFromPool(NULL), igTakeReference());
+    if (media->_initialized == true) {
+        func_0014DF40(media);
+        func_0014DFB0(media);
+        igMediaFile::registerClass();
+        igFile::_Meta->_abstractProxy = (void*)igMediaFile::getStaticMeta;
+    }
+    if (D_00470CA0) {
+        func_00188EF0();
+    }
+    core->_driverDatabase = igDriverDatabase::instantiateFromPool(NULL);
+    func_0013D250(core->_driverDatabase, NULL);
+    igIGBFile::registerClass();
+    core->_unknown4C = igPluginHelper::instantiateFromPool(NULL);
+    func_001646F0(core->_unknown4C);
+    func_00164300(core->_unknown4C, "Alchemy", "plugins", (igPluginRepository::LOCATION_TYPE)1);
+    core->_unknown0C = core->_metaObjectList->_count;
+    core->_unknown10 = D_00470AE8->_count;
+    func_00167F50();
+    core->_unknown40 = igResource::instantiateFromPool(NULL);
+    D_00470910 = core->_unknown40;
+    igRef<igDirectory> directory(igDirectory::instantiateFromPool(NULL), igTakeReference());
+    directory->setName(D_0042B208);
+    func_001681C0(core->_unknown40, directory);
+    directory->_loadedRefCount++;
+    func_001668A0(core->_registry, 2, "failOnDllVersionMismatch", &core->_failOnDllVersionMismatch, true, 0);
+    func_001668A0(core->_registry, 2, "warnOnDllDateMismatch", &core->_unknown76, true, 0);
+    func_00166100(core->_registry, 2, "resourceTempMemoryPoolSize", (int*)&core->_unknown48, 0, 0);
+    func_00166100(core->_registry, 2, "moveVTablesToScratchPad", &core->_unknown64, 0, 0);
+    if (D_00470AC8) {
+        D_00470AC8->vfuncB0();
+    }
+    if (core->_unknown48) {
+        core->_unknown44 = igStackMemoryPool::instantiateFromPool(NULL);
+        void* block = func_0014F420(core->_unknown48);
+        memset(block, 0, core->_unknown48);
+        core->_unknown44->init(block, core->_unknown48, true);
+        core->_unknown44->vfunc84(core->_unknown44->vfuncA0());
+        if (core->_unknown70 && core->_unknown71) {
+            igEventTracker* tracker = igEventTracker::instantiateFromPool(func_00152170());
+            func_0013FDF0(tracker, 0x4000);
+            tracker->vfunc54();
+            core->_unknown44->vfunc150(tracker);
+        }
+        core->_unknown44->vfunc70();
+        core->_unknown40->setTemporaryMemoryPool(core->_unknown44);
+    }
+    func_00166100(core->_registry, 2, "stringPoolStatisticsLevel", &core->_unknown38C, 0, 0);
+    func_001461B0();
+    D_00470B38 = igTimer::instantiateFromPool(core->_metaObjectPool);
+    D_00470B38->vfunc64();
+    func_00164010("\n%s\n\n", D_003EFFF0);
+    func_00164260();
+    if (core->_unknown64) {
+        int section = func_00165E70(core->_registry, "CLASSES_TO_VTABLE_CACHE", 1);
+        if (section != -1) {
+            int count = func_001670A0(core->_registry);
+            core->_unknown68 = igStringTable::instantiateFromPool(NULL);
+            func_0016C4C0(core->_unknown68, 0x200);
+            func_0016C4D0(core->_unknown68, 0x10);
+            func_0016C4E0(core->_unknown68);
+            for (int i = 0; i < count; i++) {
+                igRegistryValue* value = (igRegistryValue*)func_00167080(core->_registry, i);
+                if (value && value->_section == section) {
+                    igStringObj* text = value->_value;
+                    if (text == NULL || (text->_buffer == NULL ? D_003F0408 : text->_buffer) == NULL ||
+                        *text->getString() != '0') {
+                        char* name = value->_valueName->getString();
+                        func_0016C7D0(core->_unknown68, name);
+                        if (core->_unknown60) {
+                            igMetaObject* meta = func_00136F80(core, name);
+                            if (meta) {
+                                func_0015E660(meta, core->_unknown60);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    func_0016B740(1);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135790);
+#endif
 
 igMetaObject* igMediaFile::getStaticMeta() {
     return _Meta;
