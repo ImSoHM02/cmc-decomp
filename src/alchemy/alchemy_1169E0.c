@@ -22801,7 +22801,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__17igArenaMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__17igArenaMemoryPoolFP12igMemoryPool);
 
-#ifdef NON_MATCHING
 /* The pool index of a block from its chunk header (index bits times 2), -1 for none; an
    aligned block (0xAAAAAAAF marker) first steps back by the offset stored before it. */
 int igArenaMemoryPool::vfunc164(void* block) {
@@ -22824,14 +22823,11 @@ int igArenaMemoryPool::vfunc164(void* block) {
     if (chunk == NULL) {
         return -1;
     }
-    if (!chunk->_isLarge) {
+    if (chunk->_isLarge == 0) {
         return chunk->_poolIndex << 1;
     }
     return (chunk->_poolIndex + (chunk->_poolIndexHigh << 5)) << 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc164__17igArenaMemoryPoolFPv);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__17igArenaMemoryPoolFi);
 
