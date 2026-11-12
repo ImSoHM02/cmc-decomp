@@ -9783,6 +9783,7 @@ extern "C" const unsigned char D_003F3180[];    /* 5-bit to 8-bit channel expans
 extern "C" void* func_0014F420(size_t size);
 
 bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
+    unsigned char* line;
     int mapBytes;
     int mapLength;
     int kind;
@@ -9902,7 +9903,7 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
     _tempRow = (unsigned char*)func_00160BE0(this, _sbpr, 0x80);
     func_001A4270(this, image, texFormat, width, height, &imageSize, &depth, &bytesPerRow);
     unsigned char* data = (unsigned char*)func_00160BE0(this, imageSize, 0x80);
-    unsigned char* line = data;
+    line = data;
     memset(pixel, 0, 4);
     for (row = 0; row < height; row++) {
         switch (kind) {

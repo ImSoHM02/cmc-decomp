@@ -13,8 +13,9 @@ alch404 (log "## alch404"): nothing linked.
   a file-local by-value `operator*`, a `for (k < 3)` loop (not unrolled). Next: a member method
   on the vector writing through `this` (Alchemy-style `scale`), then the stack slots.
 - igTgaLoader `vfunc54`: one mwdump done (row updated). Our s0 is the row data pointer r55, a
-  `dmove` copy of a call result, coloured first; the clut r39 gets s1. Next: drop the separate
-  row-pointer copy (loop on the call result itself) or try `mwdump_read.py --sim` first.
+  `dmove` copy of a call result, coloured first; the clut r39 gets s1. Declaring
+  `unsigned char* line;` first (C89) fixed s0/s1: 75 to 72, now guarded so. Left: `kind` and
+  the header short at 0x178 swap s1/s2, and the header byte schedule. Next: dump that pair.
 
 Open targets, in order (instruction counts)
 1. igPsx2VisualContext `vfunc78` (688, 0x1B4840): not started. Registry reads through
