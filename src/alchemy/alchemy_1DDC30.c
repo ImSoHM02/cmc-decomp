@@ -11654,7 +11654,49 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212EC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213190);
 
+#ifdef NON_MATCHING
+/* hand: alch378. igFrustCullTraversal runs the D_00473CB0 list's function for node with its
+   clipping attr pushed (modes 1, 4 and 5; 1 and 5 also make D_00473CB0 the traversal's list for
+   the call) or not (mode 3); 2 when the function returned 2, else 0. */
+extern "C" int func_002132F0(igFrustCullTraversal* traversal, igNode* node, int mode) {
+    switch (mode) {
+    case 2:
+        return 0;
+    case 5:
+    case 1: {
+        traversal->_attrStack->push(traversal->_cd);
+        igTraversalFunctionList* saved = traversal->_travProcs;
+        traversal->_travProcs = D_00473CB0;
+        int result = ((igTraversalFunction*)D_00473CB0->_data)[node->_handle](traversal, node);
+        traversal->_travProcs = saved;
+        traversal->_attrStack->pop(traversal->_cd);
+        if (result == 2) {
+            return 2;
+        }
+        return 0;
+    }
+    case 3: {
+        int result = ((igTraversalFunction*)D_00473CB0->_data)[node->_handle](traversal, node);
+        if (result == 2) {
+            return 2;
+        }
+        return 0;
+    }
+    case 4: {
+        traversal->_attrStack->push(traversal->_cd);
+        int result = ((igTraversalFunction*)D_00473CB0->_data)[node->_handle](traversal, node);
+        traversal->_attrStack->pop(traversal->_cd);
+        if (result == 2) {
+            return 2;
+        }
+        return 0;
+    }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
@@ -15117,7 +15159,45 @@ void igVertexArrayHelper::vfunc88(igGeometry* geometry) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00231CC0);
+extern "C" int func_00231A20(int value, igIntList* list, igVertexArray* arg);
+
+/* hand: alch378. Builds an indexed copy of source: func_00231A20 maps each vertex to the first
+   equal one (the unique list), the new vertex array holds the unique vertices and the index
+   array 16-bit indices when fewer than 0x10000 remain, 32-bit ones otherwise. */
+void igVertexArrayHelper::vfunc84(igVertexArray* source, igRef<igVertexArray>* vertices, igRef<igIndexArray>* indices) {
+    int count = source->_numVerts;
+    igRef<igIntList> remap(igIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    remap->setCount(count, sizeof(int));
+    igRef<igIntList> unique(igIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    unique->setCapacity(count, sizeof(int));
+    D_0047401C = source;
+    D_00474018 = source;
+    D_00474020 = unique;
+    for (int i = 0; i < count; i++) {
+        remap->set(i, func_00231A20(i, unique, source));
+    }
+    unsigned int format = *source->vfunc5C();
+    unsigned int usage = source->_usageFlags;
+    vertices->instantiate(func_00160E30(this));
+    (*vertices)->vfunc58(&format, unique->_count, usage, NULL);
+    indices->instantiate(func_00160E30(this));
+    if (unique->_count < 0x10000) {
+        (*indices)->vfunc54(count, usage, IG_GFX_INDEX_SIZE_16_BIT, NULL);
+        for (int i = 0; i < count; i++) {
+            (*indices)->vfunc6C(i, remap->get(i));
+        }
+    } else {
+        (*indices)->vfunc54(count, usage, IG_GFX_INDEX_SIZE_32_BIT, NULL);
+        for (int i = 0; i < count; i++) {
+            (*indices)->vfunc70(i, remap->get(i));
+        }
+    }
+    for (int i = 0; i < unique->_count; i++) {
+        igVertexArrayHelper::vfunc64(source, *vertices, unique->get(i), i, &format);
+    }
+    (*vertices)->vfuncB4();
+    func_00231980();
+}
 
 void igVertexArrayHelper::vfunc58(int arg) {
     vfunc54(arg, 0x7FFFFFFF);
@@ -15261,7 +15341,61 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFv);
 
+#ifdef NON_MATCHING
+/* hand: alch378. Non-indexed triangles only (slot 0x74 drops the index array first): a copy of
+   the vertex array with normals added (format bit 2), each triangle's three vertices given the
+   unit normal of its face (cross product of the two edges from the first position). An array
+   that already has normals is left alone. */
+void igVertexArrayHelper::vfunc90(igGeometryAttr* attr) {
+    if (attr->_primType != IG_GFX_DRAW_TRIANGLES) {
+        return;
+    }
+    if (attr->_indexArray) {
+        vfunc74(attr);
+    }
+    igVertexArray* source = attr->_vertexArray;
+    unsigned int count = source->_numVerts;
+    unsigned int format = *source->vfunc5C();
+    if (format & 2) {
+        return;
+    }
+    format |= 2;
+    igRef<igVertexArray> result(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    result->vfunc58(&format, count, 0, NULL);
+    format &= ~2;
+    for (unsigned int i = 0; i < count; i++) {
+        vfunc64(source, result, i, i, &format);
+    }
+    int numPrims = attr->_numPrims;
+    for (int t = 0; t < numPrims; t++) {
+        igVec3f* p0;
+        int i0 = t * 3;
+        p0 = source->vfunc74(i0);
+        int i1 = i0 + 1;
+        igVec3f n;
+        igVec3f e1(*source->vfunc74(i1));
+        int i2 = i0 + 2;
+        igVec3f e2(*source->vfunc74(i2));
+        e2.x -= p0->x;
+        e2.y -= p0->y;
+        e2.z -= p0->z;
+        e1.x -= p0->x;
+        e1.y -= p0->y;
+        e1.z -= p0->z;
+        func_001DC4E0(&n, &e1, &e2);
+        float scale = 1.0f / sqrtf(n.x * n.x + n.y * n.y + n.z * n.z);
+        n.x *= scale;
+        n.y *= scale;
+        n.z *= scale;
+        result->vfunc78(i0, &n);
+        result->vfunc78(i1, &n);
+        result->vfunc78(i2, &n);
+    }
+    attr->_vertexArray = result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayHelperFP14igGeometryAttr);
+#endif
 
 void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
     if (attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_offset == 0 && attr->_indexArray) {

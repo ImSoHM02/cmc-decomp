@@ -6457,3 +6457,8 @@ Lane on the null-default delay slot (from `3ca24513`).
 - `func_00160060`: the select helper returning `int` (with `short limit`) scores 106 diff, worse than the guarded `short` helper (35); source unchanged.
 - igArenaMemoryPool `vfunc1A0`: not tried, its mangled name is `Fv` while the body reads a1/a2 (slot signature proposed).
 - igObjectDirEntry `vfunc60`, third try (`build/alch377/d60b.txt`): the loop without an `entry` local (each use through `entries->_data[i]`) still scores 77 diff; the compiler merges the reads the same way. Next: the element read through an igTObjectList accessor, or a compiler dump of the CSE.
+
+## alch378
+- igVertexArrayHelper `vfunc84` (`func_00231CC0`, 0x231CC0, 956 bytes): exact on the first build, bare. Plain C from the asm: two `igRef<igIntList>` locals taken over from `instantiateFromPool` (no tag byte), `setCount`/`setCapacity` and the bounds-checked `igIntList::set` inlines, `igRef::instantiate(pool)` for both out-parameters, `unsigned int format = *source->vfunc5C();` as a frame local, and a qualified `igVertexArrayHelper::vfunc64(...)` call (the target calls slot 0x64's body directly with `jal`).
+- igVertexArrayHelper `vfunc90` (0x234B40, 912 bytes): guarded at 195 diff (one instruction short; row). C89 `igVec3f* p0;` before `int i0` fixed the loop's registers; the target re-reads `format` from the frame for `|= 2` after the bit test.
+- `func_002132F0` (0x2132F0, 1040 bytes): guarded at 171 diff (row). MWCC emits a small switch's compare chain in the reverse of the source's case order: cases written 2, 5/1, 3, 4 give the target's 4, 3, 1, 5, 2.
