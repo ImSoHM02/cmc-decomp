@@ -264,7 +264,7 @@ extern "C" int func_00161DD0(void* list, igObject* item, int start);
 extern "C" void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list);
 extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta);
 extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long time);
-extern igObjectList* D_00473BF8;
+extern igMetaObjectList* D_00473BF8; /* the registered attribute metas */
 extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
@@ -8982,7 +8982,7 @@ extern "C" void func_001FFF80(igAnimationState* state, long time) {
     state->_localTime = localTime;
 }
 
-extern "C" void func_00208140(igTraversal* traversal, const char* name, igNode* graph);
+extern "C" void func_00208140(igCommonTraversal* traversal, const char* name, igNode* graph);
 extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal);
 
@@ -8996,7 +8996,7 @@ extern "C" int func_00200050(igAppearance* appearance, igTraversal* traversal) {
     for (i = 0; i < count; i++) {
         igNode* graph = ((igNode**)appearance->_segmentOverrideGraphList->_data)[i];
         const char* text = ((igStringObj**)appearance->_segmentOverrideNameList->_data)[i]->_buffer;
-        func_00208140(traversal, text == NULL ? D_003F0408 : text, graph);
+        func_00208140((igCommonTraversal*)traversal, text == NULL ? D_003F0408 : text, graph);
     }
     if (appearance->_skin) {
         result = func_00227E60(appearance->_skin, traversal);
@@ -9083,7 +9083,30 @@ extern "C" void func_00200510() {
     D_00473BF8 = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200570);
+extern "C" void func_002006C0(igAttrStackManager* stack, igMetaObject* meta);
+
+/* Registers an attribute type: a concrete igAttr subclass not yet in the list is appended and
+   every live attribute stack manager gets its stacks. */
+extern "C" void func_00200570(igMetaObject* meta) {
+    if (!igAttr::_Meta || !igAttr::_Meta->isRegistered()) {
+        igAttr::registerClass();
+    }
+    if (func_0015DE80(meta, igAttr::_Meta) && !meta->_abstractState) {
+        if (!D_00473BF8) {
+            D_00473BF8 = igMetaObjectList::instantiateFromPool(func_001523F0());
+        }
+        igMetaObjectList* list = D_00473BF8;
+        if (list->find(meta) < 0) {
+            func_00161B00(list, meta);
+            if (D_00473C00) {
+                int count = D_00473C00->_count;
+                for (int i = 0; i < count; i++) {
+                    func_002006C0(((igAttrStackManager**)D_00473C00->_data)[i], meta);
+                }
+            }
+        }
+    }
+}
 
 extern "C" void* func_00160C80(igObject* object, void* block, int size);
 extern "C" int func_002264F0(igMetaObject* meta);
@@ -10269,7 +10292,32 @@ extern "C" int func_00208110(igStringObj** a, igStringObj** b) {
     return strcmp(nameA, nameB);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+extern "C" void func_0016AEE0(igStringObj* string);
+/* Pushes a node on the named segment override stack; a name not in the list is inserted at its
+   sorted place with a new empty stack at the same index. */
+extern "C" void func_00208140(igCommonTraversal* traversal, const char* name, igNode* graph) {
+    igNodeList* stack;
+    igStringObj* key = igStringObj::instantiateFromPool(NULL);
+    func_0016ACE0(key, name);
+    func_0016AEE0(key);
+    igStringObjList* names = traversal->_segmentOverrideNames;
+    int index = names->sortedFind(key, func_00208110);
+    if (index < 0) {
+        int pos = traversal->_segmentOverrideNames->insertSorted(key, func_00208110);
+        stack = func_001E8A50(NULL);
+        traversal->_segmentOverrideStacks->insert(pos, stack);
+        igObjectRef::release(stack);
+    } else {
+        stack = ((igNodeList**)traversal->_segmentOverrideStacks->_data)[index];
+    }
+    func_00161B00(stack, graph);
+    igObjectRef::release(key);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208140);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
@@ -10282,7 +10330,8 @@ extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name) {
     igStringObj* key = igStringObj::instantiateFromPool(NULL);
     func_0016ACE0(key, name);
     func_0016AEE0(key);
-    int index = common->_segmentOverrideNames->sortedFind(key, func_00208110);
+    igStringObjList* names = common->_segmentOverrideNames;
+    int index = names->sortedFind(key, func_00208110);
     if (index < 0) {
         return NULL;
     }
@@ -11236,14 +11285,14 @@ extern "C" int func_0020B8F0(igTraversal* t, igObject* o) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
 #endif
 
-extern "C" void func_00208140(igTraversal* traversal, const char* name, igNode* graph);
+extern "C" void func_00208140(igCommonTraversal* traversal, const char* name, igNode* graph);
 extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name);
 extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
     int result;
     igNode* found = func_002084F0(traversal, node->_name._string ? node->_name._string : D_0042F108);
     if (found) {
-        func_00208140(traversal, node->_name._string ? node->_name._string : D_0042F108, 0);
+        func_00208140((igCommonTraversal*)traversal, node->_name._string ? node->_name._string : D_0042F108, 0);
         result = func_0022EA60(traversal, found);
         func_002082C0(traversal, node->_name._string ? node->_name._string : D_0042F108);
     } else {
