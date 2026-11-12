@@ -9783,13 +9783,13 @@ extern "C" const unsigned char D_003F3180[];    /* 5-bit to 8-bit channel expans
 extern "C" void* func_0014F420(size_t size);
 
 bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
+    int kind;
     unsigned char* line;
     int mapBytes;
     int mapLength;
-    int kind;
     int mapStart;
     igClut* clut;
-    int opaque;
+    bool opaque;
     bool bottomUp;
     int flags;
     int row;
@@ -9808,17 +9808,17 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
     bool rle;
     _file = igFile::instantiateFromPool(NULL);
     igRef<igFile>::release(_file);
-    opaque = 1;
     clut = NULL;
+    opaque = 1;
     if (!_file->vfunc5C(path->getString(), D_00434710)) {
         return func_001B1360(this, false);
     }
     _file->vfunc64(&header, 1, sizeof(UnkTgaHeader));
-    bottomUp = (header.descriptor & 0x20) == 0;
     ((unsigned char*)&width)[0] = header.width[0];
     ((unsigned char*)&width)[1] = header.width[1];
     ((unsigned char*)&height)[0] = header.height[0];
     ((unsigned char*)&height)[1] = header.height[1];
+    bottomUp = (header.descriptor & 0x20) == 0;
     int idLength = header.idLength;
     int mapType = header.colorMapType;
     ((unsigned char*)&conv)[0] = header.colorMapStart[0];
@@ -9960,10 +9960,9 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
         case 5: {
             unsigned int* p;
             unsigned int v;
-            int i;
             _file->vfunc64(line, 1, _sbpr);
             p = (unsigned int*)line;
-            for (i = 0; i < width; i++) {
+            for (int i = 0; i < width; i++) {
                 v = *p;
                 *p = (v & 0xFF000000) | ((v & 0xFF) << 16) | (v & 0xFF00) | ((v & 0xFF0000) >> 16);
                 p++;
@@ -9985,14 +9984,14 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
             unsigned short* p = (unsigned short*)line;
             for (i = 0; i < width; i++) {
                 func_001B1500(this, pixel);
-                unsigned short v;
-                if (*(unsigned short*)pixel & 0x8000) {
+                unsigned short v = *(unsigned short*)pixel;
+                if (v & 0x8000) {
                     if (opaque) {
                         opaque = 0;
                     }
-                    v = *(unsigned short*)pixel & 0x7FFF;
+                    v &= 0x7FFF;
                 } else {
-                    v = *(unsigned short*)pixel | 0x8000;
+                    v |= 0x8000;
                 }
                 *p = (v & 0x8000) | ((v & 0x1F) << 10) | ((v & 0x7C00) >> 10) | (v & 0x3E0);
                 p++;
