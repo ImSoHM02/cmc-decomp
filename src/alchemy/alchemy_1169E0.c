@@ -9433,7 +9433,7 @@ extern "C" void func_00135010(igMetaObject** meta, const char* name) {
 struct igNamedPoolRecord {
     igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
     char _name[0x80];
-    igNamedObject* _object84; /* (alch128) passed to func_0015EC00 with the new name */
+    igMemoryPoolInfo* _object84; /* (alch128) passed to func_0015EC00 with the new name; the pool's info (alch387: func_00154A70 copies its fields) */
     unsigned char _unknown88[0x04];
     unsigned int _flags8C; /* bit 26: made on first lookup (func_00154050 calls slot 0xC4) */
 };
@@ -16019,7 +16019,51 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154800);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154920);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154A70);
+extern "C" char D_0042A370[]; /* "kIGMemoryPoolHandle%s" */
+extern "C" const char* D_003F02C0[];
+
+/* Copies record index's pool info (name, aliasing, sizes, options) into info; the size comes
+   from the live arena pool when it is larger. */
+extern "C" igResult func_00154A70(igNamedPoolTable* table, int index, igMemoryPoolInfo* info) {
+    igResult result = D_0042B270;
+    if (index >= 0 && index < 40) {
+        igNamedPoolRecord* record = &table->_records[index];
+        func_0015EC00(info, record->_name);
+        if (record->_object84 != NULL) {
+            info->_aliasedTo = record->_object84->_aliasedTo._string;
+            igMemoryPool* pool = table->_records[index]._key;
+            if (pool != NULL) {
+                if (func_00160B00(pool, igArenaMemoryPool::_Meta) && pool->vfuncA8()) {
+                    if (((igArenaMemoryPool*)pool)->vfunc174() > pool->vfuncA8()) {
+                        record->_object84->_size = ((igArenaMemoryPool*)pool)->vfunc174();
+                    }
+                }
+                if (pool->vfunc88()) {
+                    record->_object84->_size = pool->vfunc88();
+                }
+            }
+            info->_size = record->_object84->_size;
+            info->_maxSize = record->_object84->_maxSize;
+            info->_address = record->_object84->_address;
+            info->_class = record->_object84->_class._string;
+            info->_arenaType = record->_object84->_arenaType._string;
+            info->_source = record->_object84->_source._string;
+            info->_scope = record->_object84->_scope._string;
+            info->_debugOptions = record->_object84->_debugOptions._string;
+            info->_releaseOptions = record->_object84->_releaseOptions._string;
+            info->_debugChecking = record->_object84->_debugChecking._string;
+            info->_releaseChecking = record->_object84->_releaseChecking._string;
+            info->_debugMessages = record->_object84->_debugMessages._string;
+            info->_releaseMessages = record->_object84->_releaseMessages._string;
+        }
+        char buffer[0x80];
+        sprintf(buffer, D_0042A370, D_003F02C0[index]);
+        info->_handleName = buffer;
+    } else {
+        result = D_0042B278;
+    }
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155180);
 
