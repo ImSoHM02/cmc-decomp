@@ -11396,9 +11396,75 @@ extern "C" int func_0020D8A0(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020D8F0);
+/* igCompileTraversal's igModelViewMatrixBoneSelect callback: marks the graph as skinned, appends a
+   fresh model-view matrix and a compiled-transform record (parent index = the node's matrix
+   index) to the traversal's lists, traverses the children with the matrix pushed and returns 2
+   when the children did. */
+extern "C" int func_0020D8F0(igTraversal* t, igNode* n) {
+    igModelViewMatrixBoneSelect* node = (igModelViewMatrixBoneSelect*)n;
+    igCompileTraversal* traversal = (igCompileTraversal*)t;
+    igAttrStackManager* stack;
+    igModelViewMatrixAttr* mvm;
+    igCompiledTransform* xform;
+    int result;
+    stack = traversal->_attrStack._ptr;
+    traversal->_isSkin = true;
+    mvm = igModelViewMatrixAttr::instantiateFromPool(NULL);
+    xform = igCompiledTransform::instantiateFromPool(NULL);
+    xform->_parentIdx = node->_matrixIndex;
+    func_00161B00(traversal->_mvmList, mvm);
+    func_00161B00(traversal->_xformInfoList, xform);
+    igObjectRef::release(mvm);
+    igObjectRef::release(xform);
+    func_00201A90(stack, mvm);
+    result = func_0022ED40(traversal, node);
+    func_00201B60(stack, mvm);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020DA10);
+extern "C" int func_00209DE0(igCommonTraversal* traversal, igNode* node);
+/* igCompileTraversal's igBlendMatrixSelect callback: marks the graph as skinned, appends a fresh
+   blend-matrix palette attribute to the traversal's list, copies the node's matrix indices into
+   it (growing the index array when the capacity is short), traverses the children with it pushed
+   and returns 2 when the children did. */
+extern "C" int func_0020DA10(igTraversal* t, igNode* n) {
+    igCompileTraversal* traversal = (igCompileTraversal*)t;
+    igBlendMatrixSelect* node = (igBlendMatrixSelect*)n;
+    igBlendMatrixPaletteAttr* attr;
+    igAttrStackManager* stack;
+    unsigned int count;
+    int result;
+    stack = traversal->_attrStack._ptr;
+    traversal->_isSkin = true;
+    attr = igBlendMatrixPaletteAttr::instantiateFromPool(NULL);
+    func_00161B00(traversal->_bmpaList, attr);
+    igObjectRef::release(attr);
+    count = node->_blendMatrixIndices->_count;
+    if (attr->_capacity < count) {
+        if (attr->_matrixCache) {
+            func_00160D80(attr, attr->_matrixCache);
+        }
+        if (attr->_matrixIndices) {
+            func_00160D80(attr, attr->_matrixIndices);
+        }
+        attr->_matrixIndices = (unsigned int*)func_00160BA0(attr, count * 4);
+        attr->_capacity = count;
+    }
+    attr->_currentMatrixCount = count;
+    for (int i = 0; i < node->_blendMatrixIndices->_count; i++) {
+        attr->_matrixIndices[i] = ((int*)node->_blendMatrixIndices->_data)[i];
+    }
+    func_00201A90(stack, attr);
+    result = func_00209DE0(traversal, node);
+    func_00201B60(stack, attr);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 /* igCompileTraversal's function for igCompiledGraph (registered by func_0020C020). */
 extern "C" int func_0022ED40(igTraversal* traversal, igNode* node);
