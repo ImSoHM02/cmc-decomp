@@ -12218,7 +12218,7 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
     unsigned int t = record->_type;
     offset = _eventRecords->_count;
     PUT_UNSIGNED(t);
-    const char* s = (const char*)record->_x2C;
+    const char* s = record->_x2C;
     if (s && *s) {
         group = func_0016C8A0(_groups, s);
     }
@@ -12228,15 +12228,15 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
     } else {
         className = _eventClassNameOffset;
     }
-    s = (const char*)record->_x34;
+    s = record->_x34;
     if (s && *s) {
         member = func_0016C8A0(_memberNames, s);
     }
-    s = (const char*)record->_x38;
+    s = record->_x38;
     if (s && *s) {
         annotation = func_0016C8A0(_annotations, s);
     }
-    s = (const char*)record->_x40;
+    s = record->_x40;
     if (s && *s) {
         file = func_0016C8A0(_sourceFileNames, s);
     }
@@ -12328,7 +12328,7 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
         if (record->_x18) {
             flags |= 0x400;
         }
-        s = (const char*)record->_x1C;
+        s = record->_x1C;
         if (s && *s) {
             text = func_0016C8A0(_annotations, s);
             if (text != -1) {

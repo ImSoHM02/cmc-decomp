@@ -17804,7 +17804,85 @@ void igVertexArrayHelper::vfunc5C(igGeometryAttr* attr, igUnsignedIntList* list)
     }
 }
 
+#ifdef NON_MATCHING
+/* Joins a non-indexed triangle-strip attr's strips into one strip (the even-length strips first,
+   then the odd ones; strips joined by two repeated vertices, odd strips after the first one walked
+   backwards to keep the winding) in a new attr set in result; result is attr itself when it has
+   fewer than two strips. */
+void igVertexArrayHelper::vfunc8C(igGeometryAttr* attr, igRef<igGeometryAttr>* result) {
+    if (attr == NULL || attr->_primType != IG_GFX_DRAW_TRIANGLE_STRIP || attr->_indexArray) {
+        return;
+    }
+    int numPrims = attr->_numPrims;
+    if (numPrims < 2) {
+        *result = attr;
+        return;
+    }
+    igRef<igIntList> starts(igIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    int start = 0;
+    for (int i = 0; i < numPrims; i++) {
+        starts->append(start);
+        start += attr->getPrimLength(i);
+    }
+    igRef<igIntList> order(igIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    int k;
+    for (k = 0; k < numPrims; k++) {
+        int length = attr->getPrimLength(k);
+        if (length % 2 == 0) {
+            func_0013A800(order, 0, 1, &k);
+        } else {
+            order->append(k);
+        }
+    }
+    int total = attr->_vertexArray->_numVerts + (numPrims - 1) * 2;
+    igRef<igVertexArray> source(attr->_vertexArray);
+    unsigned int format = *attr->_vertexArray->vfunc5C();
+    igRef<igVertexArray> vertices(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    vertices->vfunc58(&format, total, 0, NULL);
+    result->instantiate(func_00160E30(this));
+    (*result)->_vertexArray = vertices;
+    (*result)->vfunc94(IG_GFX_DRAW_TRIANGLE_STRIP, 1, 0);
+    (*result)->vfunc98(0, total);
+    bool first = true;
+    int dst = 0;
+    bool forward = true;
+    for (int i = 0; i < numPrims; i++) {
+        int index = order->get(i);
+        int length = attr->getPrimLength(index);
+        int odd = length % 2;
+        int begin = starts->get(index);
+        int end = begin + length - 1;
+        if (odd == 0 || forward) {
+            if (!first) {
+                vfunc64(vertices, vertices, dst - 1, dst, &format);
+                vfunc64(source, vertices, begin, dst + 1, &format);
+                dst += 2;
+            }
+            while (begin <= end) {
+                vfunc64(source, vertices, begin, dst, &format);
+                dst++;
+                begin++;
+            }
+            forward = odd == 0;
+        } else {
+            if (!first) {
+                vfunc64(vertices, vertices, dst - 1, dst, &format);
+                vfunc64(source, vertices, end, dst + 1, &format);
+                dst += 2;
+            }
+            while (begin <= end) {
+                vfunc64(source, vertices, end, dst, &format);
+                dst++;
+                end--;
+            }
+            forward = true;
+        }
+        first = false;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00230700);
+#endif
 
 extern "C" void func_00161B60(void* list, void* other);
 /* Splits the non-indexed triangle-strip attributes of geometry: the strips of each one whose
