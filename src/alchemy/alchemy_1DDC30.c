@@ -15281,7 +15281,7 @@ bool igTransformSequence1_5::vfunc54(igMatrix44f& m, long time) {
             }
             break;
         case 2:
-            unsigned long cycles = (unsigned int)func_0022BAE0(t - first, _animationDuration, &rem);
+            unsigned long cycles = func_0022BAE0(t - first, _animationDuration, &rem);
             if ((int)cycles & 1) {
                 t = last - rem;
             } else {
@@ -15594,11 +15594,98 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__19igVertexArrayH
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc5C__19igVertexArrayHelperFP14igGeometryAttrP17igUnsignedIntList);
+/* Removes the strips in list (ascending strip indices) from attr's non-indexed triangle strips:
+   the vertex array is rebuilt without their vertices and the strip lengths move down. */
+void igVertexArrayHelper::vfunc5C(igGeometryAttr* attr, igUnsignedIntList* list) {
+    if (attr == NULL || list == NULL) {
+        return;
+    }
+    if (attr->_primType == IG_GFX_DRAW_TRIANGLE_STRIP && !attr->_indexArray) {
+        unsigned int removed = list->_count;
+        unsigned int format = *attr->_vertexArray->vfunc5C();
+        unsigned int numVerts = attr->_vertexArray->_numVerts;
+        for (unsigned int i = 0; i < removed; i++) {
+            numVerts -= attr->getPrimLength(((unsigned int*)list->_data)[i]);
+        }
+        unsigned int numPrims = attr->_numPrims - removed;
+        igRef<igVertexArray> vertices(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        vertices->vfunc58(&format, numVerts, 0, 0);
+        unsigned int src = attr->_offset;
+        unsigned int dst = 0;
+        igVertexArray* source = attr->_vertexArray;
+        unsigned int j = 0;
+        for (unsigned int i = 0; i < attr->_numPrims; i++) {
+            unsigned int length = attr->getPrimLength(i);
+            if (j < list->_count && i == ((unsigned int*)list->_data)[j]) {
+                src += length;
+                j++;
+            } else {
+                attr->vfunc98(i - j, length);
+                for (unsigned int k = 0; k < length; k++) {
+                    vfunc64(source, vertices, src, dst, &format);
+                    dst++;
+                    src++;
+                }
+            }
+        }
+        attr->_vertexArray = vertices;
+        attr->vfunc94(IG_GFX_DRAW_TRIANGLE_STRIP, numPrims, 0);
+        vertices->vfuncB4();
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__19igVertexArrayHelperFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igVertexArrayHelperFP10igGeometryi);
+extern "C" void func_00161B60(void* list, void* other);
+/* Splits the non-indexed triangle-strip attributes of geometry: the strips of each one whose
+   length (slot 0x9C less 2 triangles) is under limit move to a new triangle attribute (slot 0x68)
+   and leave the source (slot 0x5C); a source left with no strips is removed. The new attributes
+   are added to the geometry at the end. */
+void igVertexArrayHelper::vfunc54(igGeometry* geometry, int limit) {
+    igAttrList* attributes = geometry->_attributes;
+    igRef<igAttrList> created(igAttrList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    int count = attributes->_count;
+    igRef<igUnsignedIntList> list(igUnsignedIntList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    for (int i = 0; i < count; i++) {
+        igAttr* object = ((igAttr**)attributes->_data)[i];
+        igGeometryAttr* attr;
+        if (object && func_00160B00(object, igGeometryAttr::_Meta)) {
+            attr = (igGeometryAttr*)object;
+        } else {
+            attr = NULL;
+        }
+        if (attr && !attr->_indexArray && attr->_primType == IG_GFX_DRAW_TRIANGLE_STRIP) {
+            list->_count = 0;
+            int numPrims = attr->_numPrims;
+            for (int j = 0; j < numPrims; j++) {
+                int length = attr->getPrimLength(j);
+                if (length - 2 < limit) {
+                    igUnsignedIntList* l = list;
+                    int n = l->getCount();
+                    if (n < l->getCapacity()) {
+                        l->_count++;
+                    } else {
+                        func_0013A480(l, n + 1, 4);
+                    }
+                    ((unsigned int*)l->_data)[n] = j;
+                }
+            }
+            if (list->_count > 0) {
+                igRef<igGeometryAttr> split(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
+                split->vfunc94(IG_GFX_DRAW_TRIANGLES, 0, 0);
+                vfunc68(attr, split, list);
+                vfunc5C(attr, list);
+                if (attr->_numPrims == 0) {
+                    attributes->removeAt(i);
+                    i--;
+                    count--;
+                }
+                func_00161B00(created, split);
+            }
+        }
+    }
+    func_00161B60(attributes, created);
+}
 
 #ifdef NON_MATCHING
 extern "C" int func_00231080(const int* a, const int* b)
