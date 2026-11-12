@@ -6890,3 +6890,108 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
   - `unlink.py UNIT LIST [--dry] [--skip STEMS]` removes a unit's listed bare `INCLUDE_ASM` lines.
   - `where.py UNIT LIST` gives the map address against the original for each.
   - `textorder.py OBJ [--all]` lists an object's functions in section order.
+
+## link2
+- Units `alchemy_1169E0` and `alchemy_1DDC30`, link1's method (delete the bare `INCLUDE_ASM`, one full build per batch, `where.py` for the map address). Bare count 155 -> 152, every kept batch byte-identical.
+  - 1169E0: `__dt__14igRefMetaFieldFv` (0x11AB90) and `__dt__20igRef<11igMetaField>Fv` (0x1212F0), both right after their first user.
+  - 1DDC30: `__dt__28igRef<19igDataPumpInterface>Fv` (0x215E20), after `func_00215A90`.
+- The other inline copies of both units sit at an original file's end in the target (after a class's `arkRegisterFields` or `getClassMeta`, several in a row and often in reverse order of use), while one compile emits each right after its first user somewhere else in the unit. Comparing each copy's predecessor in the object with and without its `INCLUDE_ASM` (`build/link2/pred.py`) showed this for 1DDC30's 13 left; 1169E0's 5 left landed elsewhere in a full build. They need the units cut at those file boundaries (a split decision, like 1027D0).
+- Both tails have the order of 1C9820's: `igTNonRefCountedObjectList` `vfunc58`, then every `igTDataList` `vfunc54`, then every `igTObjectList` `vfunc58`, then every `igTDataList` `vfunc44` in the reverse of the `vfunc54` order. One template can't give that: by link1's rule `vfunc54` belongs to a template declared after `igTObjectList` and `vfunc44` to one declared before it. That is the `igDataList.h` split queued in 1C9820's row; until then no tail copy can move, since every copy after it in the tail would also have to be C. Asm functions also follow both tails (1169E0 `func_0018D540`; 1DDC30 `func_00238590`-`func_00238710`, 0x30-frame functions calling `__dl__FPv`: deleting destructors?), and they have to come out after the template members.
+- 1169E0's `vfunc44__26igTDataList<11igStringRef>Fv` (0x18C8E0) sits in the middle of the unit after igStringRefList `vfunc34`, at an original file's end, not in the tail.
+- Copies left, with cause ("several files": the unit spans several original files; "tail": the template order above):
+  - alchemy_1169E0 (48):
+    - 0x11BD20 `__dt__26igRef<17igCallStackTracer>Fv`: several files: original file end after igPsx2Semaphore::getClassMeta
+    - 0x11BDA0 `__dt__24igRef<15igLocationTable>Fv`: several files: original file end after igPsx2Semaphore::getClassMeta
+    - 0x11BE20 `__dt__25igRef<16igCallStackTable>Fv`: several files: original file end after igPsx2Semaphore::getClassMeta
+    - 0x11BEA0 `__dt__20igRef<11igSemaphore>Fv`: several files: original file end after igPsx2Semaphore::getClassMeta
+    - 0x11BF20 `__dt__20igRef<11igStringObj>Fv`: several files: original file end after igPsx2Semaphore::getClassMeta
+    - 0x18C8E0 `vfunc44__26igTDataList<11igStringRef>Fv`: several files: original file end after igStringRefList vfunc34
+    - 0x18D160 `vfunc58__38igTNonRefCountedObjectList<9igContext>Fv`: tail: copies after it blocked
+    - 0x18D170 `vfunc58__37igTNonRefCountedObjectList<8igThread>Fv`: tail: copies after it blocked
+    - 0x18D180 `vfunc54__15igTDataList<Pv>Fv`: tail: igTDataList split
+    - 0x18D190 `vfunc54__14igTDataList<d>Fv`: tail: igTDataList split
+    - 0x18D1A0 `vfunc54__14igTDataList<f>Fv`: tail: igTDataList split
+    - 0x18D1B0 `vfunc54__15igTDataList<Uc>Fv`: tail: igTDataList split
+    - 0x18D1C0 `vfunc54__14igTDataList<s>Fv`: tail: igTDataList split
+    - 0x18D1D0 `vfunc54__15igTDataList<Us>Fv`: tail: igTDataList split
+    - 0x18D1E0 `vfunc54__15igTDataList<Ui>Fv`: tail: igTDataList split
+    - 0x18D1F0 `vfunc54__14igTDataList<l>Fv`: tail: igTDataList split
+    - 0x18D200 `vfunc54__14igTDataList<i>Fv`: tail: igTDataList split
+    - 0x18D210 `vfunc54__14igTDataList<c>Fv`: tail: igTDataList split
+    - 0x18D220 `vfunc54__26igTDataList<11igStringRef>Fv`: tail: igTDataList split
+    - 0x18D230 `vfunc58__29igTObjectList<12igContextExt>Fv`: tail: copies after it blocked
+    - 0x18D240 `vfunc58__33igTObjectList<16igContextExtInfo>Fv`: tail: copies after it blocked
+    - 0x18D250 `vfunc58__23igTObjectList<7igMedia>Fv`: tail: copies after it blocked
+    - 0x18D260 `vfunc58__34igTObjectList<17igMemoryFileEntry>Fv`: tail: copies after it blocked
+    - 0x18D270 `vfunc58__33igTObjectList<16igMemoryPoolInfo>Fv`: tail: copies after it blocked
+    - 0x18D280 `vfunc58__22igTObjectList<6igInfo>Fv`: tail: copies after it blocked
+    - 0x18D290 `vfunc58__35igTObjectList<18igPluginRepository>Fv`: tail: copies after it blocked
+    - 0x18D2A0 `vfunc58__32igTObjectList<15igRegistryValue>Fv`: tail: copies after it blocked
+    - 0x18D2B0 `vfunc58__28igTObjectList<11igDirectory>Fv`: tail: copies after it blocked
+    - 0x18D2C0 `vfunc58__27igTObjectList<10igDirEntry>Fv`: tail: copies after it blocked
+    - 0x18D2D0 `vfunc58__28igTObjectList<11igStringObj>Fv`: tail: copies after it blocked
+    - 0x18D2E0 `vfunc58__24igTObjectList<8igThread>Fv`: tail: copies after it blocked
+    - 0x18D2F0 `vfunc58__30igTObjectList<13igNamedObject>Fv`: tail: copies after it blocked
+    - 0x18D300 `vfunc58__25igTObjectList<9igLibrary>Fv`: tail: copies after it blocked
+    - 0x18D310 `vfunc58__32igTObjectList<15igStringRefList>Fv`: tail: copies after it blocked
+    - 0x18D320 `vfunc58__25igTObjectList<9igIntList>Fv`: tail: copies after it blocked
+    - 0x18D330 `vfunc58__28igTObjectList<11igMetaField>Fv`: tail: copies after it blocked
+    - 0x18D340 `vfunc58__29igTObjectList<12igMetaObject>Fv`: tail: copies after it blocked
+    - 0x18D350 `vfunc58__28igTObjectList<11igShortList>Fv`: tail: copies after it blocked
+    - 0x18D360 `vfunc44__14igTDataList<c>Fv`: tail: igTDataList split; func_0018D540 after it
+    - 0x18D390 `vfunc44__14igTDataList<i>Fv`: tail: igTDataList split; func_0018D540 after it
+    - 0x18D3C0 `vfunc44__14igTDataList<l>Fv`: tail: igTDataList split; func_0018D540 after it
+    - 0x18D3F0 `vfunc44__15igTDataList<Ui>Fv`: tail: igTDataList split; func_0018D540 after it
+    - 0x18D420 `vfunc44__15igTDataList<Us>Fv`: tail: igTDataList split; func_0018D540 after it
+    - 0x18D450 `vfunc44__14igTDataList<s>Fv`: tail: igTDataList split; func_0018D540 after it
+    - 0x18D480 `vfunc44__15igTDataList<Uc>Fv`: tail: igTDataList split; func_0018D540 after it
+    - 0x18D4B0 `vfunc44__14igTDataList<f>Fv`: tail: igTDataList split; func_0018D540 after it
+    - 0x18D4E0 `vfunc44__14igTDataList<d>Fv`: tail: igTDataList split; func_0018D540 after it
+    - 0x18D510 `vfunc44__15igTDataList<Pv>Fv`: tail: igTDataList split; func_0018D540 after it
+  - alchemy_1DDC30 (46):
+    - 0x1E0E00 `__dt__17igRef<9igBitMask>Fv`: several files: original file end after igObjectPool::arkRegisterFields
+    - 0x1E3C80 `__dt__10igUserInfoFv`: several files: original file end after igSkeletonBoneInfo::arkRegisterFields
+    - 0x1E6D40 `__dt__27igRef<18igTexGenMatrixAttr>Fv`: several files: original file end after igTraversalFunctionList::getClassMeta (run 0x1E6D40-0x1E6E60)
+    - 0x1E6DC0 `__dt__20igRef<11igColorAttr>Fv`: several files: same run after igTraversalFunctionList::getClassMeta
+    - 0x1E6E40 `__ct__20igRef<11igColorAttr>Fv`: several files: same run after igTraversalFunctionList::getClassMeta
+    - 0x1E6E50 `__ct__27igRef<18igTexGenMatrixAttr>Fv`: several files: original file end after igTraversalFunctionList::getClassMeta (run 0x1E6D40-0x1E6E60)
+    - 0x1E6E60 `__ct__7igGroupFv`: several files: same run after igTraversalFunctionList::getClassMeta
+    - 0x1E9530 `__dt__25igRef<16igRenderListAttr>Fv`: several files: original file end after igMultiTextureShader::arkRegisterFields
+    - 0x1E95B0 `__dt__10igGeometryFv`: several files: after the igRenderListAttr copy above
+    - 0x1EA100 `__dt__24igRef<15igMorphSequence>Fv`: several files: original file end after igMorphSequenceData::arkRegisterFields
+    - 0x1EB9A0 `__dt__44igRef<35igAnimationTransitionDefinitionList>Fv`: several files: original file end after igLightSet::arkRegisterFields (reverse order)
+    - 0x1EBA20 `__dt__29igRef<20igAnimationTrackList>Fv`: several files: original file end after igLightSet::arkRegisterFields (reverse order)
+    - 0x1EBAA0 `__dt__31igRef<22igAnimationBindingList>Fv`: several files: original file end after igLightSet::arkRegisterFields (reverse order)
+    - 0x238360 `vfunc58__45igTNonRefCountedObjectList<15igRenderPackage>Fv`: tail: copies after it blocked
+    - 0x238370 `vfunc58__48igTNonRefCountedObjectList<18igAttrStackManager>Fv`: tail: copies after it blocked
+    - 0x238380 `vfunc58__41igTNonRefCountedObjectList<11igTransform>Fv`: tail: copies after it blocked
+    - 0x238390 `vfunc58__35igTNonRefCountedObjectList<6igNode>Fv`: tail: copies after it blocked
+    - 0x2383A0 `vfunc54__39igTDataList<PFP11igTraversalP6igNode_i>Fv`: tail: igTDataList split
+    - 0x2383B0 `vfunc58__23igTObjectList<7igActor>Fv`: tail: copies after it blocked
+    - 0x2383C0 `vfunc58__36igTObjectList<19igAnimationCombiner>Fv`: tail: copies after it blocked
+    - 0x2383D0 `vfunc58__33igTObjectList<16igAnimationState>Fv`: tail: copies after it blocked
+    - 0x2383E0 `vfunc58__48igTObjectList<31igAnimationCombinerBoneInfoList>Fv`: several files: original file end after igLightSet::arkRegisterFields (reverse order)
+    - 0x2383F0 `vfunc58__44igTObjectList<27igAnimationCombinerBoneInfo>Fv`: tail: copies after it blocked
+    - 0x238400 `vfunc58__29igTObjectList<12igAppearance>Fv`: tail: copies after it blocked
+    - 0x238410 `vfunc58__34igTObjectList<17igBlendListRecord>Fv`: tail: copies after it blocked
+    - 0x238420 `vfunc58__40igTObjectList<23igEnvironmentMapShader2>Fv`: tail: copies after it blocked
+    - 0x238430 `vfunc58__28igTObjectList<11igGraphPath>Fv`: tail: copies after it blocked
+    - 0x238440 `vfunc58__28igTObjectList<11igAnimation>Fv`: tail: copies after it blocked
+    - 0x238450 `vfunc58__48igTObjectList<31igAnimationTransitionDefinition>Fv`: tail: copies after it blocked
+    - 0x238460 `vfunc58__43igTObjectList<26igAnimationTransitionPoint>Fv`: tail: copies after it blocked
+    - 0x238470 `vfunc58__33igTObjectList<16igAnimationTrack>Fv`: tail: copies after it blocked
+    - 0x238480 `vfunc58__35igTObjectList<18igAnimationBinding>Fv`: tail: copies after it blocked
+    - 0x238490 `vfunc58__44igTObjectList<27igModelViewMatrixBoneSelect>Fv`: tail: copies after it blocked
+    - 0x2384A0 `vfunc58__36igTObjectList<19igMorphSequenceData>Fv`: tail: copies after it blocked
+    - 0x2384B0 `vfunc58__27igTObjectList<10igProperty>Fv`: tail: copies after it blocked
+    - 0x2384C0 `vfunc58__32igTObjectList<15igShaderFactory>Fv`: tail: copies after it blocked
+    - 0x2384D0 `vfunc58__27igTObjectList<10igSkeleton>Fv`: tail: copies after it blocked
+    - 0x2384E0 `vfunc58__35igTObjectList<18igSkeletonBoneInfo>Fv`: tail: copies after it blocked
+    - 0x2384F0 `vfunc58__36igTObjectList<19igAnimationModifier>Fv`: tail: copies after it blocked
+    - 0x238500 `vfunc58__22igTObjectList<6igSkin>Fv`: tail: copies after it blocked
+    - 0x238510 `vfunc58__36igTObjectList<19igCompiledTransform>Fv`: tail: copies after it blocked
+    - 0x238520 `vfunc58__27igTObjectList<10igGeometry>Fv`: tail: copies after it blocked
+    - 0x238530 `vfunc58__28igTObjectList<11igAttrStack>Fv`: tail: copies after it blocked
+    - 0x238540 `vfunc58__27igTObjectList<10igNodeList>Fv`: tail: copies after it blocked
+    - 0x238550 `vfunc58__22igTObjectList<6igNode>Fv`: tail: copies after it blocked
+    - 0x238560 `vfunc44__39igTDataList<PFP11igTraversalP6igNode_i>Fv`: tail: igTDataList split; func_00238590-func_00238710 after it
