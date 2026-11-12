@@ -10382,8 +10382,8 @@ void igCommonTraversal::vfunc24() {
     igTraversal::vfunc24();
 }
 
-void igCommonTraversal::vfunc70() {
-    _sorter->vfunc54(_attrStack);
+igDisplayListAttr* igCommonTraversal::vfunc70() {
+    return _sorter->vfunc54(_attrStack);
 }
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
@@ -17442,7 +17442,7 @@ void igVertexArrayHelper::vfunc74(igGeometryAttr* attr) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc74__19igVertexArrayHelperFP14igGeometryAttr);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc70__19igVertexArrayHelperFP10igGeometry);
 
 #ifdef NON_MATCHING
 /* Appends the strips in list of attr's non-indexed triangle strips to newAttr's triangles: each
@@ -17504,7 +17504,7 @@ void igVertexArrayHelper::vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr,
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttri);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__19igVertexArrayHelperFv);
 
@@ -17989,7 +17989,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00232410);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00232640);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayHelperFP14igGeometryAttrff);
 
 void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
     igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -17999,7 +17999,7 @@ void igVertexArrayHelper::vfuncA8(igGeometryAttr* source, int count) {
     vfunc6C(attr, source, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc98__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc98__19igVertexArrayHelperFP14igGeometryAttrUifff);
 
 extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
 extern "C" float fabsf(float x);
@@ -18063,7 +18063,7 @@ extern "C" void func_00233B80(int i0, int i1, int i2, igVertexArrayLock position
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFP14igGeometryAttri);
 
 #ifdef NON_MATCHING
 /* hand: alch378. Non-indexed triangles only (slot 0x74 drops the index array first): a copy of
