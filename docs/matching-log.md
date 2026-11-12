@@ -6811,3 +6811,5 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
 
 ## alch415
 - `func_0021C2F0` (0x21C2F0, 1952 bytes, igIniShaderFactory file-text loader through the file cache): exact on the first build, bare. Written from its sibling `func_0021B890` (the registry loader): same cache pick, a raw `igObject* cached` (no frame slot) for the cache lookup, `text.instantiate(pool)` then `igRef<igFile> file(igFile::instantiateFromPool(pool), igTakeOver)`; locals text/cache/path/file in frame-slot order. First parameter typed `igIniShaderFactory*` (both callers pass the factory), and `func_0021C130` retyped the same way.
+- `func_00225DF0` (0x225DF0, 1648 bytes): guarded at 107 diff (row), registers only. New `UnkProjectorNode` fields from its use: `_childList` 0x1C, `_initialized` 0x20, `_casterList` 0x54, `_drawCasters` 0x8C, `_attr94`, `_attr9C`, `_attrB0`, `_attrE4`.
+- igTransformSequence1_5 `vfuncE0` skipped: its slot takes an `unsigned char` channel mask (the asm masks `a1` with 0xFF and stores it at 0x48), but the header declares `vfuncE0()`; the mangled name `vfuncE0__22igTransformSequence1_5Fv` has to change first (rename batch).
