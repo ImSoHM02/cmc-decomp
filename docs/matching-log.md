@@ -6674,6 +6674,11 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - `func_00261FD0` linked: `} while (t <= 9);` gives the `slti at`/`bnez at`/`nop` bottom test (`t < 10` selects `slti` into a vreg). Its loop-1-only `char* name` local (colour8) still wants a ruling.
 - `func_00247F20` linked at the end: 70 diffs with `n - 2` (the int 2 converted into temps r33/r36, `li`/`addu`); `n - 2u` exact (typed literal). `func_002482E0` (smaller frame) and `func_00248CF0` (two arguments) differ in shape from the written siblings; not started.
 
+## colour11
+- `func_002482E0` linked (79 -> exact): the chunk size written `n = max < count ? max : count;`. Dump `func_002482E0-1/-2`: both forms end as one `movz`, but the ternary leaves a select block that the post-allocation branch optimiser removes (52 -> 50 blocks), which clears every predecessor list (dslot2), so the nop-fill stage copies the else block's `srl` into the dispatch `beqz` slot and keeps the original, as the game does.
+- `func_00248CF0` and `func_002490C0` written (two arguments, indexed draws through `func_0024C220(n, 0, indices)`, an extra `D_0047A8E8` stat), guarded at 22 diffs each: every s-register right (C89 `n; max` in 248CF0, `max; n` in 2490C0, `if` form for the loop's min). Left in both: the CSE'd zero-extension of the count (v35) is coloured before `mask` (v34); `--sim --what renum:v34:v35` gives the game's registers. Eight spellings ruled out (rows).
+- `func_00243C20` dumped: no hoist; the case ternaries are coloured last, g first, and g takes t1 because its constant took t0. Two term orders worse (row).
+
 ## colour10
 - igPointSpriteExt `vfunc78` (alchemy_1911B0): 20 -> 6, guarded (block `build/colour10/v78h.txt`): `float* corner = corners[j];`, `int first = index * 6;` and `int i; int j;` in that order in arm 1. Left: arm 3's six `add.s` operand orders; `size->x`/`size->y` direct: 366; a local `igVec2f size` copy: 6.
 - igAttrPool `vfunc30` (alchemy_1027D0): dumped; stays 15 (function-level `meta`: 15; `_validity & 4` written out: 62; template getter in an initialiser: 77).

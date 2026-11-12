@@ -4,15 +4,17 @@ Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (
 Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l5". Candidates (sizes are instruction counts):
 `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py alchemy/UNIT 0 FFFFFFFF 100 300 --root .`
 
-## colour9 (read first; colour8's notes are in the log)
-- Linked: `func_00247040`, `func_002473E0`, `func_00247790` (loop locals one type per compound assignment,
-  declared C89 in colouring order), `func_00261FD0` (`} while (t <= 9);`). Notes: matching-notes, the two
-  colour9 bullets above "The inlined push's `this`". `mwdump.py` works here (3.0.3 profile).
-- `func_00247F20` linked too: unsigned locals and `n - 2u` (a plain int literal makes conversion temps).
-- Next: `func_002482E0` (guarded, 79: prologue `srl` scheduling, row "(colour9)"), `func_00248CF0`/`func_002490C0` (two arguments: a
-  different body, not 2473E0's), then `func_00243C20`. Scripts: `build/colour9/` (`dv.py` dumps a variant
-  of 247040's body, `mkblk2.py UNIT FUNC OUT VARIANT..`, `mksib.py`, `unguard.py`, `asmdiff.py`).
-- Ruling pending: 261FD0's `char* name` local in loop 1 only.
+## colour11 (read first)
+- Linked `func_002482E0`: `n = max < count ? max : count;` (the select block turns the slot filler into copy
+  mode; matching-notes bullet under colour9's compound-assignment one).
+- Guarded, 22 each, rows "(colour11)": `func_00248CF0`, `func_002490C0` (s-registers right; left: zext of the
+  count v35 coloured before `mask` v34, `mwdump_read --sim --what renum:v34:v35` fixes all). Find what puts
+  the game's mask above the zext; eight spellings ruled out in the rows.
+- `func_00243C20` dumped (row): g's ternary temp must be coloured after r's and b's. Next try per the row.
+- Scripts `build/colour11/`: `ins11.py BLOCK OUT` (bare block into a scratch unit for `mwdump --src-override`),
+  `guard11.py BLOCK`, `compact.py FILE.s [FROM TO]`, `mk_c*.py`/`mk_g*.py` (variants), blocks `c7.txt`, `g2.txt`.
+- colour9 before: 247040/2473E0/247790/247F20/261FD0 linked (C89 locals in colouring order, `2u`, `t <= 9`);
+  ruling pending on 261FD0's loop-1-only `char* name`.
 
 ## ps2l5
 - Nothing linked. Guarded, rows "(ps2l5)" in `docs/hard-functions.md`: `func_00247040` (7 diffs, loop
