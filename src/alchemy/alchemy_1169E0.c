@@ -11228,7 +11228,29 @@ extern "C" const char* func_0013C910(igDriverDatabase* database, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013C940);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013CEF0);
+extern "C" igStringRef func_0013D210(igStringRefList* list, int index);
+
+/* The value of name in the sub-property section, from its counted names list and the value at the
+   same index; null when the section has no names or the name is absent. */
+extern "C" const char* func_0013CEF0(igDriverDatabase* database, int section, const char* name) {
+    igRef<igStringRefList> names;
+    igRef<igStringRefList> values;
+    igStringRefList* list = ((igStringRefList**)database->_subPropertyNames->_data)[section];
+    if (!list) {
+        return NULL;
+    }
+    names = list;
+    values = ((igStringRefList**)database->_subPropertyValues->_data)[section];
+    int index;
+    {
+        igStringRef key(name);
+        index = func_0013AE30((igIntList*)(igStringRefList*)names, (const int*)&key, 0);
+    }
+    if (index >= 0) {
+        return func_0013D210(values, index)._string;
+    }
+    return NULL;
+}
 
 extern "C" igStringRef func_0013D210(igStringRefList* list, int index) {
     return ((igStringRef*)list->_data)[index];
