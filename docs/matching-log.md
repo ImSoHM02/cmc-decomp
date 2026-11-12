@@ -6828,3 +6828,6 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
 - `func_00225DF0` (0x225DF0, 1648 bytes): guarded at 107 diff (row), registers only. New `UnkProjectorNode` fields from its use: `_childList` 0x1C, `_initialized` 0x20, `_casterList` 0x54, `_drawCasters` 0x8C, `_attr94`, `_attr9C`, `_attrB0`, `_attrE4`.
 - igTransformSequence1_5 `vfuncE0` skipped: its slot takes an `unsigned char` channel mask (the asm masks `a1` with 0xFF and stores it at 0x48), but the header declares `vfuncE0()`; the mangled name `vfuncE0__22igTransformSequence1_5Fv` has to change first (rename batch).
 - `func_0020B1A0` (0x20B1A0, 364 bytes): guarded at 33 diff (row), registers only in the inline push/pop; typed parameters took it from 38 to 33.
+
+## alch417
+- igSorter `vfunc54` (0x229020, 2688 bytes): guarded at 636 diff (row). It returns `_dlist` (the header now declares `igDisplayListAttr* vfunc54(igAttrStackManager*)`; return type only, same mangled name). New inline `igTNonRefCountedObjectList<T>::append(T*)` (the display-list appends; count read through `getCount()`, as igShortList::append). The transparent-mode switch compares 2, 1, 0: written as cases 0, 1, 2 (alch378). equiv_check NOTE only (one `_tmpAttrs` load count, from the `continue` layout).

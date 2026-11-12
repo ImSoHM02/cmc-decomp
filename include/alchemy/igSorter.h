@@ -24,7 +24,7 @@ class igRenderPackagePool;
 class igSorter : public igObject {
 public:
     IG_DECLARE_META(igSorter)
-    virtual void vfunc54(igAttrStackManager* attrStack); /* 0x54 */ /* hand: alch9 */
+    virtual igDisplayListAttr* vfunc54(igAttrStackManager* attrStack); /* 0x54 */ /* hand: alch9; alch417: builds _dlist once and returns it */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc20(int arg); /* 20: func_00228ED0 (vtab1) */
     igRef<igDisplayListAttr> _dlist; /* 0x08 igObjectRefMetaField (hand: alch47, from igSorter::arkRegisterFields; ctor6, counted reference) */
