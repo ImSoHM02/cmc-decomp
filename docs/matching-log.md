@@ -7123,3 +7123,15 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - igArenaMemoryPool `vfuncE4` (0x17C5F0, 620 instructions): written from igMallocMemoryPool `vfuncE4`'s draft, 617 vs 620 with 565 lines differing, but equiv_check WARNs (constant 0x13: the size loop's `(n + 12 + 7) & ~7` folds to `+ 19`), so it stays INCLUDE_ASM with its row. New: `igArenaChunk::initBlock(size, index, used)` (the same writer as `igMallocBlockHeader::init`; additive inline, unused in the full build until the draft links). The arena twin has no lock, takes its memory from its own `vfuncC4`, retries through `vfunc54(total, 1)` and adds 12 guard bytes per block with pool option 1 (0xAAAAAAAF marker and offset 8 in front, 0xBBBBBBBF in the last word).
 - What moved the init: the large path's bit-field stores before `aligned`/`total`, and `_isLarge = used;` first in the small path. The same order in `igMallocBlockHeader::init` took igMallocMemoryPool `vfuncE4` from 194 to 126 lines, and `p += 8; header = (igMallocBlockHeader*)p; ... p += header->span();` in its loop to 99 (registers only: count and total swapped, and one spill moved). Committed as its guarded draft (equiv OK).
 - Tried and no better for the fold: `n += 12;` as its own statement, `7 + (n + 12)`, a local `align = 8` with `(n + align - 1) & ~(align - 1)`. For `guard`: an if/else adds a `b`, a ternary gives `movz`; `guard = 0; if (...) guard = 12;` is closest.
+
+## alch430
+- `func_0020EF40` (igCompiledGraph instantiation, 3716 bytes) written whole from the m2c draft and the
+  asm, guarded (911 vs 929 instructions; equiv_check NOTE only). Row in `hard-functions.md`.
+- The two VU0 products are the inline body of `func_001D9B90` (same `or` of the three pointers,
+  same `lqc2` and `mtsab`/`qfsrv` paths, operand registers chosen by the compiler): written as a
+  unit-local `static inline` with C `if`s around inline asm blocks under the owner's 2026-11-11
+  VU0 exception. The unaligned store block keeps its `sw` lines inside the asm (as alch275's
+  func_001DB710 block): construct for a ruling.
+- Materialised bools (`blez`/`b`/`daddiu 1`, and `xor`/`sltiu`/`beqz`) did not come from a ternary,
+  an if/else flag or two-return static inlines: all fold to one branch.
+- `func_0020EA50`: the traversal declared C89 first changes nothing (121); a clone local makes it 132.

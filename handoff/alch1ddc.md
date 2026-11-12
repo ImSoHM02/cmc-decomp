@@ -1,32 +1,31 @@
-# alchemy_1DDC30 hand-off (after alch428)
-Scripts: `build/alch428/` (R set in apply.py, guard.py; copy dumpvar.sh from alch425 and set its R).
-`opdiff.py CHK` prints only differing opcode runs; `ed*.py` are one-off block edits (examples).
-m2c drafts: `build/tools-shared/m2c/alchemy/<split>/` (func_0020CCA0/C600/EA50/EF40 in
-`alchemy_20C350`; func_002218E0, func_002253A0, func_002234B0 in `alchemy_21CA90`; func_00201FF0,
-func_00203400 in `alchemy_200290`). Run try.sh, cp, py and git as separate plain commands.
-Careful: `tools/lane/try.py put` with a block without a `#nm` line puts the body in bare; use
-guard.py for guarded drafts, and `git checkout` the unit before a new try if a draft is still put in.
+# alchemy_1DDC30 hand-off (after alch430)
+Scripts: `build/alch430/` (R set in apply.py, guard.py, mkblk.py, dumpvar.sh; dumpvar writes to
+build/alch430). `opdiff.py build/try/alchemy_1DDC30.chk` prints only differing opcode runs; `ed*.py`
+and `mkea.py` are one-off block edits (examples). m2c drafts: `build/tools-shared/m2c/alchemy/<split>/`
+(func_0020CCA0/C600/EA50/EF40 in `alchemy_20C350`; func_002218E0, func_002253A0, func_002234B0 in
+`alchemy_21CA90`; func_00201FF0, func_00203400 in `alchemy_200290`). Run try.sh, cp, py and git as
+separate plain commands. A block for a guarded function needs `#nm` as its second line.
 Rebuild the objdiff base object before equiv_check (`ninja build/objdiff/src/alchemy/alchemy_1DDC30.c.o`).
 
-alch428
-- `func_002218E0` (igMultiTextureShader optimiser, 3312 bytes) written whole, guarded at 794
-  (equiv NOTE only). Best score 585 is block `f18e0c.txt` without the `if (passes >= 2)` search
-  guard, but that draws a WARN. Levers that worked: `data[next++]` x4, an `int` flag, one counter
-  `j` shared by three loops. Left: frame 0x160 vs 0x150 (one slot too many), the search's entry
-  block at the function end, inner-loop spills. `(int)image->_pz >= 4` needs a ruling.
-- igVertexArrayHelper `vfunc98`: two more tries, still 15 (row).
+alch430
+- `func_0020EF40` (igCompiledGraph instantiation, 3716 bytes) written whole, guarded (block
+  `build/alch430/ef40e.txt`, 911 vs 929 instructions, equiv NOTE only). The VU0 products are a
+  unit-local `static inline UnkVu0Multiply` (C ifs around inline asm, the `sw` lines of the
+  unaligned store inside the asm: ruling asked). Left: s8 (one register more in the transform
+  loop), two materialised bools that every spelling folds, and the light-state re-test.
+- `func_0020EA50`: traversal declared C89 first: no change (121); a clone local: 132.
+- `func_0020CCA0`: one dumpvar dump (`build/alch430/dcca0.col.txt`): `found` is v34 -> s2, `attr` v40 -> s3 (row).
 
 Open targets, in order
-1. `func_002218E0`: dump the frame slots (row), then the `setObject` temporary spelling.
-2. `func_0020EF40` (1013 lines, two inline VU0 matrix multiplies: owner exception 2026-11-11
-   allows the VU0 asm blocks; nothing written yet).
-3. `func_0020CCA0` (guarded 124, block `build/alch425/cca0e.txt`): one dumpvar dump of found/attr.
-4. `func_0020EA50` (121, registers), igVertexArrayHelper `vfunc70` (row, `build/rename42/v70.txt`).
-5. `func_0020C600` (10): a spelling that numbers the second append's count below its list.
+1. `func_0020EF40`: mwdump the transform loop for the s8 register; try the bool tests as inline
+   members in `igCompiledGraph.h` / the attr-stack header (header includes needed).
+2. `func_0020CCA0` (guarded 124): read the dump for found/attr numbering.
+3. `func_002218E0` (guarded 794): one frame-slot dump (0x160 against 0x150), then the search as a `while`.
+4. `func_0020EA50` (121): mwdump of the numbering first (4 builds tried in all).
+5. `func_0020C600` (10); igVertexArrayHelper `vfunc70` (row, `build/rename42/v70.txt`).
 6. alch418's list: `func_002281E0`, `func_00205030`, igAnimationCombiner `vfunc58`,
    `func_00203400`, `func_002234B0`, `func_002253A0`, `func_00218DD0`, `func_00224CF0`, `func_00201FF0`.
 7. The push numbering (row func_00201A90), then `func_0020B1A0`, `func_00208A10`, `func_00225DF0`.
-8. `func_00203AC0` (row alch420); igSorter `vfunc54` (row alch417); `func_0020DF70` (row).
 
-Skip: the brief's Skip list; every function with a hard-functions row.
-Rows to read: func_002218E0 (alch428), func_0020CCA0 (alch425), vfunc98 (rename42/alch428).
+Skip: the brief's Skip list; every function with a hard-functions row except the ones above.
+Rows to read: func_0020EF40 and func_0020EA50 (alch430), func_002218E0 (alch428), func_0020CCA0 (alch425).

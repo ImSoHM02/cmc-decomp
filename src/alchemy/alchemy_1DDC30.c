@@ -12695,7 +12695,256 @@ extern "C" igCompiledGraph::igCompileError func_0020EA50(igCompiledGraph* graph,
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EA50);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" igCompiledGraph::igCompileError func_0020EA50(igCompiledGraph* graph, igVisualContext* context);
+extern igMetaField* igMatrixObject_k_m;
+/* out = a * b on VU0 (the inline body of func_001D9B90): the lqc2 path when all three are
+   16-byte aligned, else the operands read through mtsab/qfsrv and the result stored by quad
+   or word by word. */
+static inline void UnkVu0Multiply(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b) {
+    if ((((unsigned int)out | ((unsigned int)a | (unsigned int)b)) & 0xF) == 0) {
+        asm("lqc2 $vf1, 0x0(%0)\n\tlqc2 $vf2, 0x10(%0)\n\tlqc2 $vf3, 0x20(%0)\n\tlqc2 $vf4, 0x30(%0)\n\t"
+            "lqc2 $vf5, 0x0(%1)\n\tlqc2 $vf6, 0x10(%1)\n\tlqc2 $vf7, 0x20(%1)\n\tlqc2 $vf8, 0x30(%1)\n\t"
+            "vmulax.xyzw ACC, $vf5, $vf1x\n\tvmadday.xyzw ACC, $vf6, $vf1y\n\tvmaddaz.xyzw ACC, $vf7, $vf1z\n\tvmaddw.xyzw $vf9, $vf8, $vf1w\n\t"
+            "vmulax.xyzw ACC, $vf5, $vf2x\n\tvmadday.xyzw ACC, $vf6, $vf2y\n\tvmaddaz.xyzw ACC, $vf7, $vf2z\n\tvmaddw.xyzw $vf10, $vf8, $vf2w\n\t"
+            "vmulax.xyzw ACC, $vf5, $vf3x\n\tvmadday.xyzw ACC, $vf6, $vf3y\n\tvmaddaz.xyzw ACC, $vf7, $vf3z\n\tvmaddw.xyzw $vf11, $vf8, $vf3w\n\t"
+            "vmulax.xyzw ACC, $vf5, $vf4x\n\tvmadday.xyzw ACC, $vf6, $vf4y\n\tvmaddaz.xyzw ACC, $vf7, $vf4z\n\tvmaddw.xyzw $vf12, $vf8, $vf4w\n\t"
+            "sqc2 $vf9, 0x0(%2)\n\tsqc2 $vf10, 0x10(%2)\n\tsqc2 $vf11, 0x20(%2)\n\tsqc2 $vf12, 0x30(%2)"
+            : : "r"(a), "r"(b), "r"(out) : "memory");
+    } else {
+        asm("mtsab %0, 0\n\tlq $6, 0x0(%0)\n\tlq $7, 0x10(%0)\n\tqfsrv $6, $7, $6\n\tqmtc2.ni $6, $vf1\n\t"
+            "lq $6, 0x20(%0)\n\tqfsrv $7, $6, $7\n\tqmtc2.ni $7, $vf2\n\t"
+            "lq $7, 0x30(%0)\n\tqfsrv $6, $7, $6\n\tqmtc2.ni $6, $vf3\n\t"
+            "lq $6, 0x40(%0)\n\tqfsrv $7, $6, $7\n\tqmtc2.ni $7, $vf4\n\t"
+            "mtsab %1, 0\n\tlq $6, 0x0(%1)\n\tlq $7, 0x10(%1)\n\tqfsrv $6, $7, $6\n\tqmtc2.ni $6, $vf5\n\t"
+            "lq $6, 0x20(%1)\n\tqfsrv $7, $6, $7\n\tqmtc2.ni $7, $vf6\n\t"
+            "lq $7, 0x30(%1)\n\tqfsrv $6, $7, $6\n\tqmtc2.ni $6, $vf7\n\t"
+            "lq $6, 0x40(%1)\n\tqfsrv $7, $6, $7\n\tqmtc2.ni $7, $vf8\n\t"
+            "vmulax.xyzw ACC, $vf5, $vf1x\n\tvmadday.xyzw ACC, $vf6, $vf1y\n\tvmaddaz.xyzw ACC, $vf7, $vf1z\n\tvmaddw.xyzw $vf9, $vf8, $vf1w\n\t"
+            "vmulax.xyzw ACC, $vf5, $vf2x\n\tvmadday.xyzw ACC, $vf6, $vf2y\n\tvmaddaz.xyzw ACC, $vf7, $vf2z\n\tvmaddw.xyzw $vf10, $vf8, $vf2w\n\t"
+            "vmulax.xyzw ACC, $vf5, $vf3x\n\tvmadday.xyzw ACC, $vf6, $vf3y\n\tvmaddaz.xyzw ACC, $vf7, $vf3z\n\tvmaddw.xyzw $vf11, $vf8, $vf3w\n\t"
+            "vmulax.xyzw ACC, $vf5, $vf4x\n\tvmadday.xyzw ACC, $vf6, $vf4y\n\tvmaddaz.xyzw ACC, $vf7, $vf4z\n\tvmaddw.xyzw $vf12, $vf8, $vf4w"
+            : : "r"(a), "r"(b) : "$6", "$7");
+        if (((unsigned int)out & 0xF) == 0) {
+            asm("sqc2 $vf9, 0x0(%0)\n\tsqc2 $vf10, 0x10(%0)\n\tsqc2 $vf11, 0x20(%0)\n\tsqc2 $vf12, 0x30(%0)"
+                : : "r"(out) : "memory");
+        } else {
+            asm("qmfc2.ni $6, $vf9\n\tsw $6, 0x0(%0)\n\tprot3w $7, $6\n\tsw $7, 0x4(%0)\n\tpcpyud $6, $6, $6\n\tsw $6, 0x8(%0)\n\tprot3w $6, $6\n\tsw $6, 0xC(%0)\n\t"
+                "qmfc2.ni $6, $vf10\n\tsw $6, 0x10(%0)\n\tprot3w $7, $6\n\tsw $7, 0x14(%0)\n\tpcpyud $6, $6, $6\n\tsw $6, 0x18(%0)\n\tprot3w $6, $6\n\tsw $6, 0x1C(%0)\n\t"
+                "qmfc2.ni $6, $vf11\n\tsw $6, 0x20(%0)\n\tprot3w $7, $6\n\tsw $7, 0x24(%0)\n\tpcpyud $6, $6, $6\n\tsw $6, 0x28(%0)\n\tprot3w $6, $6\n\tsw $6, 0x2C(%0)\n\t"
+                "qmfc2.ni $6, $vf12\n\tsw $6, 0x30(%0)\n\tprot3w $7, $6\n\tsw $7, 0x34(%0)\n\tpcpyud $6, $6, $6\n\tsw $6, 0x38(%0)\n\tprot3w $6, $6\n\tsw $6, 0x3C(%0)"
+                : : "r"(out) : "$6", "$7", "memory");
+        }
+    }
+}
+
+/* igCompiledGraph instantiation for a traversal: returns the last compile error if any; compiles
+   (func_0020EA50) when the compiled list is empty; points every restore slot at the current
+   attribute of its stack (light states through the light's own unit), lets the environment
+   shaders refresh, then builds one model-view matrix attribute per transform: without a blend
+   palette, matrix objects for the transforms, the root at the current model-view matrix, each
+   transform at its source's matrix times its parent's, the matrix object at the inverse joint
+   times it, and each blend record's attribute gathered from the matrix objects; with a palette,
+   each transform at its palette matrix (times the one at _boneIndex) and each blend record from
+   the blend palette. */
+extern "C" int func_0020EF40(igAttrSet* set, igCommonTraversal* traversal) {
+    igCompiledGraph* graph = (igCompiledGraph*)set;
+    if (graph->_lastCompileResult != igCompiledGraph::kNone) {
+        return graph->_lastCompileResult;
+    }
+    bool compiled;
+    if (graph->_compiledList->_count > 0) {
+        compiled = true;
+    } else {
+        compiled = false;
+    }
+    if (!compiled) {
+        int error = func_0020EA50(graph, traversal->_vc);
+        if (error != 0) {
+            return error;
+        }
+    }
+    igAttrStackManager* manager = traversal->_attrStack;
+    igAttrStack* mvmStack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (mvmStack->_count == 0) {
+        top = NULL;
+    } else {
+        int last = mvmStack->_count - 1;
+        top = ((igModelViewMatrixAttr**)mvmStack->_data)[last];
+    }
+    igMatrix44f* current = &top->_m;
+    long time = traversal->vfunc60();
+    graph->_instMvmAttrPtr->_count = 0;
+    int n = graph->_destRestoreAttrPtr->_count;
+    int i;
+    for (i = 0; i < n; i++) {
+        igAttr* attr = ((igAttr**)graph->_restoreAttrs->_data)[i];
+        if (igLightStateAttr::_Meta != attr->getMeta()) {
+            igAttrStackManager* stacks = traversal->_attrStack;
+            int index;
+            if (igLightStateAttr::_Meta == attr->getMeta()) {
+                int found = stacks->_lightAttrAddrs->findSorted(((igLightStateAttr*)attr)->_light);
+                index = ((int*)stacks->_lightAttrStackAddrs->_data)[found] + stacks->_attrStackIndexTable[attr->_cachedAttrIndex];
+            } else {
+                index = attr->_cachedUnitID + stacks->_attrStackIndexTable[attr->_cachedAttrIndex];
+            }
+            igAttr** dest = ((igAttr***)graph->_destRestoreAttrPtr->_data)[i];
+            igAttrStack* stack = ((igAttrStack**)traversal->_attrStack->_attrStacks->_data)[index];
+            igAttr* current2;
+            if (stack->_cachedOverride >= 0) {
+                current2 = ((igAttr**)stack->_data)[stack->_cachedOverride];
+            } else if (stack->_count != 0) {
+                int last = stack->_count - 1;
+                current2 = ((igAttr**)stack->_data)[last];
+            } else {
+                current2 = stack->_default;
+            }
+            *dest = current2;
+        }
+    }
+    int count = graph->_environmentShader2List->_count;
+    for (i = 0; i < count; i++) {
+        ((igEnvironmentMapShader2**)graph->_environmentShader2List->_data)[i]->vfuncAC(traversal);
+    }
+    igNonRefCountedTransformList* palettes = traversal->_boneMatrixPaletteList;
+    igMatrix44f* palette = NULL;
+    if (palettes->_count > 0) {
+        int last = palettes->_count - 1;
+        palette = ((igMatrix44f**)palettes->_data)[last];
+    }
+    int k = 0;
+    int srcCount = graph->_srcMvmAttrIdx->_count;
+    int mvmCount = graph->_mvmList->_count;
+    if (palette == NULL) {
+        igNonRefCountedMatrixObjectList* objects = traversal->_matrixObjectList;
+        objects->_count = 0;
+        igMatrixObjectPool* objectPool = traversal->_matrixObjectPool;
+        int moCount = graph->_moCount;
+        for (i = 0; i < moCount; i++) {
+            if (objectPool->_freeIndex >= objectPool->_count) {
+                func_0022AF20(objectPool, (igObject* (*)(igMemoryPool*))igMatrixObject::instantiateFromPool);
+            }
+            igMatrixObject* object = ((igMatrixObject**)objectPool->_data)[objectPool->_freeIndex++];
+            objects->append(object);
+        }
+        igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
+        if (pool->_freeIndex >= pool->_count) {
+            func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+        }
+        igModelViewMatrixAttr* root = ((igModelViewMatrixAttr**)pool->_data)[pool->_freeIndex++];
+        graph->_instMvmAttrPtr->append(root);
+        func_001D9F90(&root->_m, current);
+        while (k < srcCount && ((int*)graph->_srcMvmAttrIdx->_data)[k] == 0) {
+            *((igAttr***)graph->_destMvmAttrPtr->_data)[k++] = root;
+        }
+        for (i = 1; i < mvmCount; i++) {
+            igModelViewMatrixAttr* mvm = ((igModelViewMatrixAttr**)graph->_mvmList->_data)[i];
+            igCompiledTransform* xform = ((igCompiledTransform**)graph->_xformInfoList->_data)[i];
+            igModelViewMatrixAttrPool* attrs = traversal->_matrixPool;
+            if (attrs->_freeIndex >= attrs->_count) {
+                func_0022AF20(attrs, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+            }
+            igModelViewMatrixAttr* attr = ((igModelViewMatrixAttr**)attrs->_data)[attrs->_freeIndex++];
+            graph->_instMvmAttrPtr->append(attr);
+            if (xform->_source) {
+                xform->_source->vfunc54(mvm->_m, time);
+            }
+            if (xform->_parentIdx >= 0) {
+                UnkVu0Multiply(&attr->_m, &mvm->_m, &((igModelViewMatrixAttr**)graph->_instMvmAttrPtr->_data)[xform->_parentIdx]->_m);
+            } else {
+                func_001D9F90(&attr->_m, &mvm->_m);
+            }
+            while (k < srcCount && i == ((int*)graph->_srcMvmAttrIdx->_data)[k]) {
+                *((igAttr***)graph->_destMvmAttrPtr->_data)[k++] = attr;
+            }
+            if (xform->_invJoint) {
+                UnkVu0Multiply((igMatrix44f*)((char*)((igMatrixObject**)objects->_data)[xform->_moIdx] + igMatrixObject_k_m->_offset),
+                               (igMatrix44f*)xform->_invJoint, &attr->_m);
+            }
+        }
+        int records = graph->_bRecList->_count;
+        for (i = 0; i < records; i++) {
+            igBlendListRecord* record = ((igBlendListRecord**)graph->_bRecList->_data)[i];
+            igBlendMatrixPaletteAttr* source = record->_attr;
+            igBlendMatricesAttrPool* blendPool = traversal->_blendMatricesAttrPool;
+            if (blendPool->_freeIndex >= blendPool->_count) {
+                func_0022AF20(blendPool, (igObject* (*)(igMemoryPool*))igBlendMatricesAttr::instantiateFromPool);
+            }
+            igBlendMatricesAttr* blend = ((igBlendMatricesAttr**)blendPool->_data)[blendPool->_freeIndex++];
+            unsigned int matrices = source->_currentMatrixCount;
+            if (blend->_matrixCacheCapacity < matrices) {
+                if (blend->_matrixCache) {
+                    func_00160D80(blend, blend->_matrixCache);
+                }
+                blend->_matrixCache = (igMatrix44f*)func_00160BE0(blend, matrices * sizeof(igMatrix44f), 16);
+                blend->_matrixCacheCapacity = matrices;
+            }
+            blend->_currentMatrixCount = matrices;
+            unsigned int* indices = source->_matrixIndices;
+            igMatrix44f* dst = blend->_matrixCache;
+            for (unsigned int j = 0; j < source->_currentMatrixCount; j++) {
+                func_001D9F90(dst, (igMatrix44f*)((char*)((igMatrixObject**)objects->_data)[*indices++] + igMatrixObject_k_m->_offset));
+                dst++;
+            }
+            *record->_fwdPtr = blend;
+        }
+    } else {
+        for (i = 0; i < mvmCount; i++) {
+            igModelViewMatrixAttrPool* attrs = traversal->_matrixPool;
+            igCompiledTransform* xform = ((igCompiledTransform**)graph->_xformInfoList->_data)[i];
+            if (attrs->_freeIndex >= attrs->_count) {
+                func_0022AF20(attrs, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+            }
+            igModelViewMatrixAttr* attr = ((igModelViewMatrixAttr**)attrs->_data)[attrs->_freeIndex++];
+            graph->_instMvmAttrPtr->append(attr);
+            if (xform->_boneIndex <= 0) {
+                func_001D9F90(&attr->_m, palette);
+            } else {
+                func_001D9B90(&attr->_m, &palette[xform->_boneIndex], palette);
+            }
+            while (k < srcCount && i == ((int*)graph->_srcMvmAttrIdx->_data)[k]) {
+                *((igAttr***)graph->_destMvmAttrPtr->_data)[k++] = attr;
+            }
+        }
+        int records = graph->_bRecList->_count;
+        igNonRefCountedTransformList* blendPalettes = traversal->_blendMatrixPaletteList;
+        igMatrix44f* blendPalette = NULL;
+        if (blendPalettes->_count > 0) {
+            int last = blendPalettes->_count - 1;
+            blendPalette = ((igMatrix44f**)blendPalettes->_data)[last];
+        }
+        for (i = 0; i < records; i++) {
+            igBlendListRecord* record = ((igBlendListRecord**)graph->_bRecList->_data)[i];
+            igBlendMatrixPaletteAttr* source = record->_attr;
+            igBlendMatricesAttrPool* blendPool = traversal->_blendMatricesAttrPool;
+            if (blendPool->_freeIndex >= blendPool->_count) {
+                func_0022AF20(blendPool, (igObject* (*)(igMemoryPool*))igBlendMatricesAttr::instantiateFromPool);
+            }
+            igBlendMatricesAttr* blend = ((igBlendMatricesAttr**)blendPool->_data)[blendPool->_freeIndex++];
+            unsigned int matrices = source->_currentMatrixCount;
+            if (blend->_matrixCacheCapacity < matrices) {
+                if (blend->_matrixCache) {
+                    func_00160D80(blend, blend->_matrixCache);
+                }
+                blend->_matrixCache = (igMatrix44f*)func_00160BE0(blend, matrices * sizeof(igMatrix44f), 16);
+                blend->_matrixCacheCapacity = matrices;
+            }
+            blend->_currentMatrixCount = matrices;
+            unsigned int* indices = source->_matrixIndices;
+            igMatrix44f* dst = blend->_matrixCache;
+            for (unsigned int j = 0; j < source->_currentMatrixCount; j++) {
+                func_001D9F90(dst, &blendPalette[*indices++]);
+                dst++;
+            }
+            *record->_fwdPtr = blend;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
+#endif
 
 void igEnvironmentMapShader2::vfuncAC(igTraversal* traversal) {
 }
