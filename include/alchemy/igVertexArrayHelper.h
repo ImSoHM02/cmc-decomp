@@ -39,7 +39,7 @@ public:
     virtual bool vfunc80(unsigned int* format, unsigned int* other); /* 0x80 */ /* hand: alch161, provisional (body only, no caller found): true when other has every component of format (flag bits 1/2/4, counts not smaller) */
     virtual void vfunc84(igVertexArray* source, igRef<igVertexArray>* vertices, igRef<igIndexArray>* indices); /* 0x84 */ /* hand: alch161, from the vfunc88 call: builds an indexed copy of source */
     virtual void vfunc88(igGeometry* geometry); /* 0x88 */ /* hand: alch161, provisional (body only, no caller found): slot 0x84 on each non-indexed igGeometryAttr of geometry->_attributes */
-    virtual void vfunc8C(); /* 0x8C placeholder; the body shows (igGeometryAttr* attr, igRef<igGeometryAttr>* result) (rename42: a template name in the mangled symbol has no asm file to include, so the rename waits for an exact body) */
+    virtual void vfunc8C(igGeometryAttr* attr, igRef<igGeometryAttr>* result); /* 0x8C sets result to attr, or to a rebuilt attr when attr has more than one primitive */ /* hand: rename43 (INCLUDE_ASM on func_00230700: the mangled name holds '<') */
     virtual void vfunc90(igGeometryAttr* attr); /* 0x90: rebuilds attr's triangle vertex array with per-triangle normals */ /* hand: rename34 */
     virtual igGeometryAttr* vfunc94(igGeometryAttr* attr, float length, float angle); /* 0x94 returns a new line attr built from attr's normals (length scales them; angle in degrees, unused when negative) or NULL */ /* hand: rename42 */
     virtual void vfunc98(igGeometryAttr* attr, unsigned int index, float t0, float t1, float t2); /* 0x98 splits triangle index / 3 at t0, t1, t2 along its edges through slots 0x6C, 0xA8 and 0x9C */ /* hand: rename42 */

@@ -17804,7 +17804,7 @@ void igVertexArrayHelper::vfunc5C(igGeometryAttr* attr, igUnsignedIntList* list)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00230700);
 
 extern "C" void func_00161B60(void* list, void* other);
 /* Splits the non-indexed triangle-strip attributes of geometry: the strips of each one whose
