@@ -23707,7 +23707,152 @@ extern "C" void func_001801E0(const char* mangled, char* out, int size) {
     *out = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igElfFileFPCcPcii);
+extern "C" const char D_0042DCC0[];
+extern "C" const char D_0042DBA8[];
+extern "C" const char D_0042DBB0[];
+
+/* The operator codes the demangler knows ("__ct", "__dt", ...) and their names; a null code ends it. */
+struct UnkElfOperatorName {
+    const char* code;
+    const char* name;
+};
+extern "C" UnkElfOperatorName D_003F0430[];
+
+/* Demangles a CodeWarrior symbol name into buffer: the plain name before "__", the "Q<n>" qualified
+   parts joined with "::" (template arguments through func_001801E0), constructor and destructor
+   names from the class name, operator names from D_003F0430. */
+igResult igElfFile::vfunc6C(const char* name, char* buffer, int bufferSize, int arg3) {
+    const char* p;
+    int length;
+    char* start;
+    int parts;
+    p = strstr(*name ? name + 1 : name, D_0042DCC0);
+    start = buffer;
+    if (p) {
+        length = p - name;
+    } else {
+        length = strlen(name);
+        if (length > bufferSize - 1) {
+            length = bufferSize - 1;
+        }
+        strncpy(buffer, name, length);
+        buffer[length] = 0;
+        return D_0042B270;
+    }
+    if (p[2] == 'Q') {
+        parts = *(p += 3) - '0';
+        if (parts > 0 && parts <= 9) {
+            p++;
+            while (parts--) {
+                int n = 0;
+                while (*p >= '0' && *p <= '9') {
+                    n = n * 10 + (*p - '0');
+                    p++;
+                }
+                int copy = n;
+                if (n > bufferSize - 1) {
+                    copy = bufferSize - 1;
+                }
+                strncpy(buffer, p, copy);
+                buffer[copy] = 0;
+                char* open = strchr(buffer, '<');
+                if (open) {
+                    char inner[256];
+                    int at = open - buffer;
+                    memcpy(inner, open + 1, copy + 1 - at);
+                    int skip = at + 1;
+                    if (skip > 0xFE) {
+                        skip = 0xFE;
+                    }
+                    if (skip > bufferSize) {
+                        skip = bufferSize;
+                    }
+                    buffer += skip;
+                    bufferSize -= skip;
+                    *buffer = 0;
+                    func_001801E0(inner, buffer, bufferSize);
+                    int used = strlen(buffer);
+                    bufferSize -= used;
+                    buffer += used;
+                    if (bufferSize > 1) {
+                        *buffer++ = '>';
+                        bufferSize--;
+                    }
+                    if (bufferSize > 1) {
+                        *buffer++ = 0;
+                        bufferSize--;
+                    }
+                } else {
+                    p += n;
+                    buffer += copy;
+                    bufferSize -= copy;
+                }
+                if (bufferSize > 2) {
+                    buffer[0] = ':';
+                    buffer[1] = ':';
+                    bufferSize -= 2;
+                    buffer += 2;
+                }
+            }
+        }
+    }
+    *buffer = 0;
+    p = buffer - 1;
+    if (strncmp(name, D_0042DCC0, 2) == 0) {
+        while (start < p && *p == ':') {
+            p--;
+        }
+        const char* first = p;
+        if (*p) {
+            p++;
+        }
+        while (start < first && *first != ':') {
+            first--;
+        }
+        if (*first == ':') {
+            first++;
+        }
+        if (strncmp(name, D_0042DBA8, length) == 0) {
+            length = p - first;
+            if (length > bufferSize - 1) {
+                length = bufferSize - 1;
+            }
+            strncpy(buffer, first, length);
+            buffer[length] = 0;
+            return D_0042B270;
+        }
+        if (strncmp(name, D_0042DBB0, length) == 0) {
+            length = p - first;
+            if (bufferSize > 0) {
+                *buffer++ = '~';
+                bufferSize--;
+            }
+            if (length > bufferSize - 1) {
+                length = bufferSize - 1;
+            }
+            strncpy(buffer, first, length);
+            buffer[length] = 0;
+            return D_0042B270;
+        }
+        for (int i = 0; D_003F0430[i].code; i++) {
+            if (strncmp(D_003F0430[i].code, name, length) == 0 && D_003F0430[i].name) {
+                length = strlen(D_003F0430[i].name);
+                if (length > bufferSize - 1) {
+                    length = bufferSize - 1;
+                }
+                strncpy(buffer, D_003F0430[i].name, length);
+                buffer[length] = 0;
+                return D_0042B270;
+            }
+        }
+    }
+    if (length > bufferSize - 1) {
+        length = bufferSize - 1;
+    }
+    strncpy(buffer, name, length);
+    buffer[length] = 0;
+    return D_0042B270;
+}
 
 struct igElfName {
     int value;
