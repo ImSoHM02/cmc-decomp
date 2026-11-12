@@ -12,6 +12,8 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l5". Candidates (sizes are inst
 - `func_00243C20`: cause is colouring: `g`'s ternary takes t1 (the PSM register), so its zero can't
   fill the dispatch slots. Operand order, inverted ternaries, a mask local: no change.
 - `func_00247040`: only an n/start swap; the loop as an inline helper changes nothing.
+- `func_00247790` written, 6 diffs guarded (`int n`; `unsigned` n is 65): same start-first swap. The
+  family's externs and helpers are now above 247040's guard: write the other siblings from it.
 - Scripts: `build/colour8/` (`mkq.py`, `mkr*.py`, `mks*.py`, `applyr.py`, `docs8.py`).
 
 ## ps2l5

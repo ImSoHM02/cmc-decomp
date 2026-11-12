@@ -6618,4 +6618,6 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - `func_00247040`: q1/q2 (chunk loop as `static inline drawChunks(count, max)`, locals in either order): 7, unchanged. The diff is an n/start swap only.
 - `func_00261FD0`: r2 (name local in loop 1 only) 2 diffs, committed guarded; r1 (function-level name in all loops plus `for (int t...)`) 23; r3 (`while (++t < 10)`) 2; r4 (block-scoped name in each loop) 12.
 - `func_00243C20`: s1 (mask local) 123, s2 (r/g terms swapped) 124, s3 (inverted ternaries) 123. Cause: `g`'s ternary takes t1, the PSM register, so its zero cannot fill the dispatch slots.
+- `func_00247790` written (line strip: `while (count >= 2)`, `start += n - 1; countPrims(n); count -= n - 1;`): t1 `unsigned int n` 65 (the -1 hoisted as a register constant), t2 `int n` 6 (committed guarded), t3 `int start = 0` 163, t4 start declared first 6, t6 `start = 0` before `max` 6. The family's extern block and the `setPrim`/`countPrims`/`flushState` helpers now sit above `func_00247040`'s guard so later siblings can use them.
+- Family pattern: in 247040, 2473E0 and 247790 ours colours `start` first (s0, the register `flush` held); the game gives s0 to n (247040) or max (247790) and start the last s-register.
 - Nothing linked.
