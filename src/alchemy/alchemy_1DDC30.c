@@ -10479,7 +10479,127 @@ extern "C" int func_00208830(igCommonTraversal* traversal, UnkFadeGeometry* geom
     return func_00209FF0(traversal, geometry);
 }
 
+#ifdef NON_MATCHING
+extern igMetaField* igTextureMatrixAttr_k_m;
+extern igMetaField* igVertexBlendMatrixAttr_k_m;
+/* igTransform's common-traversal push: updates the transform for the traversal's time, then
+   pushes a pooled matrix attribute for its target (0: model-view, 9..16: texture matrix unit
+   target - 9, else vertex blend matrix target - 1) holding the transform's matrix times the
+   current top of that stack (or the matrix alone on an empty stack); the transform keeps the
+   attribute in _mvm. Returns the pushed matrix. */
+extern "C" igObject* func_00208A10(igObject* a, igObject* b) {
+    igTransform* transform = (igTransform*)a;
+    igCommonTraversal* traversal = (igCommonTraversal*)b;
+    transform->vfunc94(traversal->vfunc60());
+    int target = transform->_target;
+    igAttrStackManager* manager = traversal->_attrStack;
+    igMatrix44f* prev = NULL;
+    switch (target) {
+    case 0: {
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+        igModelViewMatrixAttr* top;
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igModelViewMatrixAttr**)stack->_data)[last];
+        }
+        if (top) {
+            prev = &top->_m;
+        }
+        igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
+        if (pool->_freeIndex >= pool->_count) {
+            func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igModelViewMatrixAttr::instantiateFromPool);
+        }
+        igModelViewMatrixAttr* attr = ((igModelViewMatrixAttr**)pool->_data)[pool->_freeIndex++];
+        if (prev) {
+            func_001D9B90(&attr->_m, &transform->_m, prev);
+        } else {
+            attr->setM(transform->_m);
+        }
+        int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+        igAttrStack* push = ((igAttrStack**)manager->_attrStacks->_data)[index];
+        push->push(attr);
+        func_00201EF0(manager, push, index);
+        transform->_mvm = attr;
+        return (igObject*)&attr->_m;
+    }
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16: {
+        int unit = target - 9;
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[unit + manager->_attrStackIndexTable[igTextureMatrixAttr::_Meta->_id]];
+        igTextureMatrixAttr* top;
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igTextureMatrixAttr**)stack->_data)[last];
+        }
+        if (top) {
+            prev = &top->_m;
+        }
+        igTextureMatrixAttrPool* pool = traversal->_texMatPool;
+        if (pool->_freeIndex >= pool->_count) {
+            func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igTextureMatrixAttr::instantiateFromPool);
+        }
+        igTextureMatrixAttr* attr = ((igTextureMatrixAttr**)pool->_data)[pool->_freeIndex++];
+        attr->_outputElementCount = -1;
+        attr->_isProjective = false;
+        attr->vfunc5C(unit);
+        if (prev) {
+            func_001D9B90((igMatrix44f*)((char*)attr + igTextureMatrixAttr_k_m->_offset), &transform->_m, prev);
+        } else {
+            attr->setM(transform->_m);
+        }
+        int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+        igAttrStack* push = ((igAttrStack**)manager->_attrStacks->_data)[index];
+        push->push(attr);
+        func_00201EF0(manager, push, index);
+        transform->_mvm = attr;
+        return (igObject*)((char*)attr + igTextureMatrixAttr_k_m->_offset);
+    }
+    default: {
+        int unit = target - 1;
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[unit + manager->_attrStackIndexTable[igVertexBlendMatrixAttr::_Meta->_id]];
+        igVertexBlendMatrixAttr* top;
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igVertexBlendMatrixAttr**)stack->_data)[last];
+        }
+        if (top) {
+            prev = (igMatrix44f*)((char*)top + igVertexBlendMatrixAttr_k_m->_offset);
+        }
+        igVertexBlendMatrixAttrPool* pool = traversal->_blendMatrixPool;
+        if (pool->_freeIndex >= pool->_count) {
+            func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igVertexBlendMatrixAttr::instantiateFromPool);
+        }
+        igVertexBlendMatrixAttr* attr = ((igVertexBlendMatrixAttr**)pool->_data)[pool->_freeIndex++];
+        attr->vfunc5C(unit);
+        if (prev) {
+            func_001D9B90((igMatrix44f*)((char*)attr + igVertexBlendMatrixAttr_k_m->_offset), &transform->_m, prev);
+        } else {
+            attr->setM(transform->_m);
+        }
+        int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+        igAttrStack* push = ((igAttrStack**)manager->_attrStacks->_data)[index];
+        push->push(attr);
+        func_00201EF0(manager, push, index);
+        transform->_mvm = attr;
+        return (igObject*)((char*)attr + igVertexBlendMatrixAttr_k_m->_offset);
+    }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208A10);
+#endif
 
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
 
