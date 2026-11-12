@@ -10283,7 +10283,7 @@ void igCallStackTable::vfunc74(int hashCapacity) {
     }
 }
 
-unsigned int* igCallStackTracer::vfunc58() {
+unsigned int* igCallStackTracer::vfunc58(int x, int depth) {
     setCount(1, sizeof(unsigned int));
     set(0, D_003F0000);
     return (unsigned int*)_data;
@@ -25710,7 +25710,7 @@ extern "C" void func_00186C90() {
     }
 }
 
-unsigned int* igPsx2CallStackTracer::vfunc58() {
+unsigned int* igPsx2CallStackTracer::vfunc58(int x, int depth) {
     int index = getCount();
     if (index < getCapacity()) {
         _count++;

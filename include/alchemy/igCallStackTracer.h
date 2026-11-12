@@ -14,7 +14,7 @@
 class igCallStackTracer : public igUnsignedIntListNoClean {
 public:
     IG_DECLARE_META(igCallStackTracer)
-    virtual unsigned int* vfunc58(); /* 0x58 returns _data (alch131) */
+    virtual unsigned int* vfunc58(int x, int depth); /* 0x58 returns _data (alch131); igEventTracker 0x60 passes D_003F0010 and value + 1, both ignored here */ /* hand: rename41 */
     virtual bool vfunc5C(); /* 5C: func_001380A0 (vtab5; returns 0/1) */
     virtual igResult vfunc60(unsigned int key, char* name, char* buffer, int size); /* 0x60 looks key up through 0x64 (0xFF-byte symbol and file buffers) and formats it through 0x68; returns 0x64's result */ /* hand: rename25 */
     virtual igResult vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x64 symbol, line and file of key */ /* hand: rename25 */

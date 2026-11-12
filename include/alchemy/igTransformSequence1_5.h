@@ -60,7 +60,7 @@ public:
     virtual void vfuncD4(int index, long time); /* 0xD4 */ /* hand: alch14 */
     virtual long vfuncD8(int index); /* 0xD8 */ /* hand: alch9 */
     virtual void vfuncDC(int channel, int mode); /* 0xDC channel bit 8/4/2/1 tested against the 0x48 mask; mode 2/3 stored and the channel's igVec3fList made or dropped (alch383) */ /* hand: rename38 */
-    virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
+    virtual void vfuncE0(unsigned char drivenChannels); /* 0xE0 stores _drivenChannels and makes or drops the channel lists (alch394) */ /* hand: rename41 */
     virtual int vfuncE4(int channel); /* 0xE4 */ /* hand: alch14 */
     virtual unsigned char vfuncE8(); /* 0xE8 */ /* hand: alch9 */
     virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
