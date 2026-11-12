@@ -6751,3 +6751,6 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 
 ## alch402
 - `func_0021F4D0` (0x21F4D0, 557 instr, igMorphInstance's morph apply): written whole from the asm; 355 -> 326 -> 321 -> 318 -> 202 -> 140 -> 81 -> 74 diffs, guarded with a row (inner-loop t-register colouring). What moved it: a `last` local for the inner loop bound; the bit test and the bit set reached through different trees (local mask vs `instance->_dirty`), so the target's `_data` reload appears; the unsigned `v >> 5` in the test and an `int word` in the set (recomputed `sll`); `nrm->dot(*nrm)` for the re-read x; one function-level counter for the three coefficient loops.
+
+## alch406
+- `func_0021D7D0` (0x21D7D0, 611 instr, igIntersectTraversal's ray test of one geometry attr; twin of igGeometryAttr1_5::vfunc88 in alchemy_1027D0): written whole; 573 -> 407 -> 402 -> 401 diffs, guarded with a row. The D_0046EFE8 view `UnkGeometryAttr2` gained `_indexArray` (0x10), `_primType` (0x18) and `_numPrims` (0x1C). The second branch calls slot 0xA4 on the NULL igGeometryAttr1_5 pointer (an original bug, kept). `void* cull` moved the parameter's spill slot; the index ternaries need per-vertex locals with `offset +` inside.

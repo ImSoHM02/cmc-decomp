@@ -501,3 +501,5 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00135790` | `arkCoreInitSystem` (role name) | function | The ark core's second init stage: registry, media, driver database, plugin helper, system resource, CORE keys, system timer | alch400 |
 | `vfuncB0` of igNamedPoolTable (0x460A00 slot 0xB0) | returns `igResult` (typed by alch400) | function | func_00135790 passes a result slot | alch400 |
 | `func_0014F7D0` | `dumpMemory` (role name) | function | Hex dump of a memory range to a file or the report stream (`width, perLine, digits, memory, size, fileName`); igStackMemoryPool slot 0x144 calls it | alch403 |
+| `D_0046EFE8` | `_Meta__<class>` of the geometry attr with an igVertexArray2 (0x0C), an index array (0x10), primType (0x18), numPrims (0x1C) and offset (0x20); likely igGeometryAttr2 (unconfirmed) | data | func_0021D7D0 needs `igDynamicCast<T>` on it (row) | alch406 |
+| `func_0021D7D0` | `intersectGeometryAttr` (role name) | function | igIntersectTraversal's ray test of one geometry attr (args: traversal, attr, ray, point, normal, first, count, cull, keep) | alch406 |

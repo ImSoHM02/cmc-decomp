@@ -243,6 +243,7 @@ extern "C" void func_001F36F0();
 extern "C" void func_001F5080();
 /* tools/alchemy_twins.py: end */
 #include "alchemy/igGeometryAttr.h" /* hand: alch121 (igGeometry::vfunc94) */
+#include "alchemy/igGeometryAttr1_5.h" /* hand: alch406 (func_0021D7D0) */
 #include "alchemy/igGroup.h" /* hand: alch19 */
 /* hand: alch22. Module functions of this unit named by address; signatures read from the code. */
 struct UnkTransformNode;
@@ -9619,7 +9620,10 @@ struct UnkGeometryAttr2 : public igVisualAttribute {
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual unsigned int vfunc88(); /* 0x88 vertex count */
     igRef<igVertexArray2> _vertexArray; /* 0x0C */
-    unsigned char _unknown10[0x10];
+    igRef<igIndexArray> _indexArray; /* 0x10 (func_0021E160 reads it; hand: alch406) */
+    unsigned char _unknown14[4];
+    IG_GFX_DRAW _primType; /* 0x18 (func_0021D7D0; hand: alch406) */
+    unsigned int _numPrims; /* 0x1C (func_0021D7D0; hand: alch406) */
     unsigned int _offset; /* 0x20 */
     unsigned int getOffset() { return _offset; }
 };
@@ -13168,7 +13172,139 @@ void igIntersectTraversal::vfunc58(igNode* node) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D310);
 
+#ifdef NON_MATCHING
+class igRay;
+extern "C" float func_001D5100(igRay* ray, igVec3f* v0, igVec3f* v1, igVec3f* v2, igVec3f* hit, igVec3f* normal, int cull);
+extern "C" igRef<igIndexArray> func_0021E160(igGeometryAttr* attr);
+extern igMetaObject* D_0046EFE8;
+
+/* igIntersectTraversal's ray test of one geometry attr (an igGeometryAttr1_5 through its vertex
+   lock, or a D_0046EFE8 attr through its igVec3fList positions): triangles (3) or strips (4),
+   through the index array when there is one; the first triangle past (*first, *count) that
+   func_001D5100 hits stops the search and is returned in *first (prim) and *count (index).
+   The second branch asks the (NULL) igGeometryAttr1_5 for its lengths, as the original does. */
+extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, igRay* ray, igVec3f* point,
+                              igVec3f* normal, int* first, int* count, void* cull, bool keep) {
+    igGeometryAttr1_5* geom = igDynamicCast<igGeometryAttr1_5>(attr);
+    UnkGeometryAttr2* attr2;
+    if (geom) {
+        attr2 = NULL;
+    } else if (attr && func_00160B00(attr, D_0046EFE8)) {
+        attr2 = (UnkGeometryAttr2*)attr;
+    } else {
+        attr2 = NULL;
+    }
+    unsigned short* indices = NULL;
+    bool hit = false;
+    igRef<igIndexArray> indexArray(NULL);
+    igRef<igPrimLengthArray> lengths(NULL);
+    igVertexArrayLock lock;
+    unsigned int numPrims;
+    unsigned int offset;
+    IG_GFX_DRAW primType;
+    unsigned char* data;
+    int stride;
+    func_001A6FF0(&lock);
+    if (geom) {
+        unsigned int format = *geom->_vertexArray->vfunc5C();
+        if ((unsigned char)((format & 0xF00) >> 8) || (unsigned char)((format & 0xF0) >> 4)) {
+            return false;
+        }
+        offset = geom->_offset;
+        numPrims = geom->_numPrims;
+        primType = geom->_primType;
+        lock._component = 0;
+        lock._access = 0;
+        lock._first = 0;
+        lock._count = 0;
+        geom->_vertexArray->vfunc64(&lock, 0);
+        data = lock._data;
+        stride = lock._stride;
+        if (geom->_indexArray) {
+            indices = geom->_indexArray->vfunc5C(0, 0, -1);
+            indexArray = geom->_indexArray;
+        }
+        lengths = geom->vfuncA4();
+    } else if (attr2) {
+        igRef<igVertexArray2> array = func_00202E40(attr2);
+        if (func_001A8930(array, 6, 0) || func_001A8930(array, 5, 0)) {
+            return false;
+        }
+        offset = attr2->_offset;
+        numPrims = attr2->_numPrims;
+        primType = attr2->_primType;
+        attr2->_vertexArray->vfunc5C(0);
+        igVec3fList* list = igDynamicCast<igVec3fList>(((igVertexData*)func_001A8930(array, 1, 0))->_data);
+        data = (unsigned char*)list->_data;
+        stride = sizeof(igVec3f);
+        if (func_0021E160((igGeometryAttr*)attr2)) {
+            indices = func_0021E160((igGeometryAttr*)attr2)->vfunc5C(0, 0, -1);
+            indexArray = func_0021E160((igGeometryAttr*)attr2);
+        }
+        lengths = geom->vfuncA4();
+    } else {
+        return false;
+    }
+    if (!keep || *first == -1 || *count == -1) {
+        *first = -1;
+        *count = -1;
+    }
+    int step = 0;
+    bool valid = true;
+    switch (primType) {
+    case IG_GFX_DRAW_TRIANGLES:
+        step = 3;
+        break;
+    case IG_GFX_DRAW_TRIANGLE_STRIP:
+        step = 1;
+        break;
+    case IG_GFX_DRAW_POINTS:
+    case IG_GFX_DRAW_LINES:
+    case IG_GFX_DRAW_LINE_STRIP:
+    case IG_GFX_DRAW_TRIANGLE_FAN:
+    default:
+        valid = false;
+        break;
+    }
+    if (valid) {
+        unsigned int i;
+        int k;
+        for (i = 0, k = 0; i < numPrims; i++) {
+            int left = lengths ? (int)lengths->vfunc64(i) - 2 : 0;
+            do {
+                int a = offset + (indices ? indices[k] : k);
+                int b = offset + (indices ? indices[k + 1] : k + 1);
+                int c = offset + (indices ? indices[k + 2] : k + 2);
+                if (func_001D5100(ray, (igVec3f*)(data + a * stride), (igVec3f*)(data + b * stride),
+                                  (igVec3f*)(data + c * stride), point, normal, (int)cull) >= 0.0f &&
+                    (*first < (int)i || (i == *first && *count < k))) {
+                    *first = i;
+                    hit = true;
+                    *count = k;
+                    break;
+                }
+                left -= step;
+                k += step;
+            } while (left > 0);
+            if (hit) {
+                break;
+            }
+            if (lengths) {
+                k += 2;
+            }
+        }
+    }
+    if (geom) {
+        geom->_vertexArray->vfunc68(&lock, 1);
+    }
+    if (indices) {
+        indexArray->vfunc64(indices, 1, 0, -1);
+    }
+    return hit;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D7D0);
+#endif
 
 /* igGeometryAttr's index array as a counted reference. */
 extern "C" igRef<igIndexArray> func_0021E160(igGeometryAttr* attr) {
