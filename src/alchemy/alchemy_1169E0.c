@@ -23809,7 +23809,131 @@ void* igArenaMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short 
     return vfunc184(block, size, alignment);
 }
 
+#ifdef NON_MATCHING
+extern "C" bool D_0046E960;
+extern "C" bool D_0046E964;
+extern "C" char D_0042D200[];
+extern "C" char D_0042D270[];
+/* The record in front of each block of a vfuncE4 group: the offset back to the first record and,
+   in the first one only, the block count (as igMallocMemoryPool's). */
+struct UnkArenaGroupRecord {
+    unsigned short _offset;
+    unsigned short _count;
+};
+/* Allocates count blocks as one arena block: a word with the total, then for each block a group
+   record (the offset back to the first record and, in the first, the count) and a block header.
+   With pool option 1 each block carries a 12-byte guard (an offset word and a 0xAAAAAAAF marker
+   in front, a 0xBBBBBBBF word at the end). */
+igResult igArenaMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
+    char* raw;
+    char* p;
+    unsigned int guard;
+    igArenaChunk* header;
+    unsigned int total;
+    unsigned int i;
+    guard = 0;
+    if (isPoolOptionSet(1)) {
+        guard = 12;
+    }
+    total = guard + 4;
+    if (_alignment > 8) {
+        unsigned short* alignments = (unsigned short*)vfuncC4(count * 2);
+        for (unsigned int j = 0; j < count; j++) {
+            alignments[j] = _alignment;
+        }
+        igResult result = vfuncE8(count, sizes, blocks, alignments);
+        vfuncF4(alignments);
+        return result;
+    }
+    for (i = 0; i < count; i++) {
+        unsigned int size = guard + sizes[i];
+        bool fits = ((unsigned int)_poolIndex >> 1) < 0x20;
+        unsigned int extra;
+        if (size >= 0x80000 || !fits) {
+            extra = 12;
+        } else {
+            extra = 4;
+        }
+        unsigned int n = (size + extra + 3) & ~3;
+        if (n < 4) {
+            n = 4;
+        }
+        int chunk = n + 12;
+        total += (chunk + 7) & ~7;
+    }
+    raw = NULL;
+    while (true) {
+        if (_allocedBytes + total <= _maxSize) {
+            raw = (char*)vfuncC4(total);
+            if (raw != NULL) {
+                _nAllocs += count;
+                raw += 4;
+                UnkArenaGroupRecord* first = (UnkArenaGroupRecord*)(raw + 4);
+                p = raw + 12;
+                header = (igArenaChunk*)p;
+                *(unsigned int*)raw = total;
+                first->_offset = 0;
+                first->_count = count;
+                unsigned int size = sizes[0] + guard;
+                header->initBlock(size, vfunc154() >> 1, 0);
+                blocks[0] = header->data();
+                p += header->total();
+                if (guard != 0) {
+                    ((unsigned int*)blocks[0])[1] = 0xAAAAAAAF;
+                    ((unsigned int*)blocks[0])[0] = 8;
+                    blocks[0] = (char*)blocks[0] + 8;
+                    ((unsigned int*)((char*)header + header->total()))[-1] = 0xBBBBBBBF;
+                    p += guard;
+                }
+                for (i = 1; i < count; i++) {
+                    if ((unsigned int)p & 7) {
+                        p += 4;
+                    }
+                    UnkArenaGroupRecord* record = (UnkArenaGroupRecord*)p;
+                    record->_offset = p - (char*)first;
+                    record->_count = 0;
+                    size = guard + sizes[i];
+                    p += 8;
+                    header = (igArenaChunk*)p;
+                    header->initBlock(size, vfunc154() >> 1, 0);
+                    blocks[i] = header->data();
+                    p += header->total();
+                    if (guard != 0) {
+                        ((unsigned int*)blocks[i])[1] = 0xAAAAAAAF;
+                        ((unsigned int*)blocks[i])[0] = 8;
+                        blocks[i] = (char*)blocks[i] + 8;
+                        ((unsigned int*)((char*)header + header->total()))[-1] = 0xBBBBBBBF;
+                        p += guard;
+                    }
+                }
+            }
+            break;
+        }
+        if (!vfunc54(total, 1)) {
+            if (isPoolOptionSet(0x20)) {
+                if (_heapIntegrityCheckLevel > 0 && _messageLevel > 0 && _allocedBytes + total > _maxSize) {
+                    if (_messageLevel > 0) {
+                        func_00159590(0, this);
+                        IG_REPORT_WARNING(D_0046E960, D_0042D200, (int)_maxSize, (int)_allocedBytes);
+                    }
+                }
+            } else if (_messageLevel >= 3) {
+                IG_REPORT_WARNING(D_0046E964, D_0042D270, _poolIndex, sizes, (int)_allocedBytes, (int)_maxSize);
+            }
+            break;
+        }
+    }
+    if (raw == NULL) {
+        for (i = 0; i < count; i++) {
+            blocks[i] = NULL;
+        }
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igArenaMemoryPoolFUsPUiPPv);
+#endif
 
 igResult igArenaMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks,
                                      unsigned short* alignments) {
