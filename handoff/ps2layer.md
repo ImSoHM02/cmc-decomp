@@ -14,6 +14,8 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l5". Candidates (sizes are inst
 - `func_00247040`: only an n/start swap; the loop as an inline helper changes nothing.
 - `func_00247790` written, 6 diffs guarded (`int n`; `unsigned` n is 65): same start-first swap. The
   family's externs and helpers are now above 247040's guard: write the other siblings from it.
+- `func_00247B40` linked (triangles; stat block written out with `D_0047A8F8 += count / 3`). Next:
+  `func_00247F20`, `func_002482E0`, `func_00248CF0`, `func_002490C0` the same way (asmdiff.py A B).
 - Scripts: `build/colour8/` (`mkq.py`, `mkr*.py`, `mks*.py`, `applyr.py`, `docs8.py`).
 
 ## ps2l5

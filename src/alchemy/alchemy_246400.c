@@ -564,7 +564,79 @@ extern "C" void func_00247790(unsigned int count)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247790);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247B40);
+extern s64 D_0047A8F8;
+
+extern "C" void func_00247B40(unsigned int count)
+{
+    void* colors;
+    int noColors;
+    int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
+    int start;
+    unsigned int n;
+    unsigned int max;
+    int mask;
+
+    setPrim(3);
+    colors = D_0047A9A0;
+    noColors = colors == 0;
+    if (D_0047A8E0 ^ noColors) {
+        D_0047A8E0 = noColors;
+        D_003F94D8 |= 0x11;
+        D_0047A938++;
+    }
+    if (D_0047A8C8 & 0x20) {
+        D_0047A8C8 &= ~7;
+        D_0047A8C8 |= colors ? 2 : 0;
+        D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        D_0047A8C8 |= D_0047A950 ? 1 : 0;
+        func_00254F60();
+        func_002558F0();
+        func_00256930();
+        D_0047A8D8 = func_0024A060;
+    } else {
+        if ((D_004742F0[D_0047A9D0] >> 22) & 1) {
+            D_0047A8C8 &= ~7;
+            D_0047A8C8 |= colors ? 2 : 0;
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+            D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        }
+        D_0047A8D0 = 0;
+        D_0047A8D8 = (void (*)(int, int))func_0024A720;
+        flushState(0x1FF);
+    }
+    if (flush) {
+        func_00241C40();
+    }
+    D_0047A8F0 += count;
+    D_0047A8F8 += count / 3;
+    mask = D_0047D0A8;
+    if (mask & 1) {
+        D_0047A910 += count;
+    }
+    if (mask & 2) {
+        D_0047A920 += count;
+    }
+    if (mask & 4) {
+        D_0047A918 += count;
+    }
+    if (mask & 8) {
+        D_0047A928 += count;
+    }
+    if (mask & 0x10) {
+        D_0047A930 += count;
+    }
+    max = (unsigned int)D_003F9506 / 3 * 3;
+    start = 0;
+    while (count) {
+        n = count;
+        if (max < count) {
+            n = max;
+        }
+        D_0047A8D8(n, start);
+        start += n;
+        count -= n;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247F20);
 
