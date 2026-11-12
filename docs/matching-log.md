@@ -6468,3 +6468,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - `func_001DCC60` (1796 bytes): exact and bare, second try. A static inline `colorFloat(byte) { return byte / 255.0f; }` used 22 times, cases in layout order 2, 0, 3, 4, 1, 5, 6, and `color->w = 0.0f;` first in cases 3 and 4.
 - `func_0010F4F0` (1448 bytes): guarded at 19 diff (only the four inline stack temporaries' order). igObjectList::insertSorted now returns its index (bytes unchanged in the full build). Row.
 - `func_001D55A0` (1340 bytes): guarded at 243 diff; the hoisted closer int and the stack index are right, the shared in-loop failure block and s6/s7/fp are not. Row.
+
+## colour4
+- igArenaMemoryPool `vfunc164` (180 bytes): exact, bare, with colour3's `if (chunk->_isLarge == 0)` lever.
+- igMallocMemoryPool `vfuncF4` (560 bytes): exact, bare: `bytes = (bytes + 3) & ~3;` before the overhead sum (dump: code selection emits the pad term first).
+- igVertexArray2Helper `vfuncE4`, `vfuncE8` (1292 bytes each): exact, bare: function-level `float x, y, z;` shared by the case 1 arm and the chain's vec2/vec3 arms (split webs). Inline helpers per list kind: 37 diff.
+- `func_00188020`, `func_00189B90`, igPsx2VisualContext `vfunc20`: not tried (clock). In func_00188020 the NULL-prefix branch calls only func_0016ACE0, so no real earlier `length` web is visible there.
