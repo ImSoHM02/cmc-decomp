@@ -252,6 +252,7 @@ extern "C" bool func_001A3B40(igImage* image); /* returns true, or func_0019E650
 #include "alchemy/igStringObj.h"
 #include "alchemy/ps2layer.h"
 #include "alchemy/igReport.h"
+#include "alchemy/placement.h"
 extern "C" void* func_0014F440(size_t size, igMemoryPool* pool);
 extern "C" bool func_0023DA10(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a);
 extern "C" bool D_0046EA00;
@@ -14558,17 +14559,13 @@ bool igPsx2VisualContext::vfunc1F0(int texture, int unitID) {
 
 /* Binds frame buffer texture index to texture unit `unit` through func_0025F770 (an 8-byte
    local of which only the first word is set) and forgets the current texture. */
-#ifdef NON_MATCHING
-#pragma explicit_zero_data off
 extern "C" bool func_001C3BE0(igPsx2VisualContext* context, int index, int unit) {
-    Ps2VramBlock* blocks[2] = {context->_frameBufferTexture[index]};
+    Ps2VramBlock* blocks[2];
+    new (blocks) Ps2VramBlock*[2]();
+    blocks[0] = context->_frameBufferTexture[index];
     context->_currentTex = -1;
     return func_0025F770(blocks, unit, 1) != 0;
 }
-#pragma explicit_zero_data reset
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3BE0);
-#endif
 
 extern int D_003F3980[];
 extern int D_003F3990[];

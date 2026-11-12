@@ -460,6 +460,7 @@ extern "C" igMemoryPool* func_001523F0();
 extern "C" void func_0015C6B0(igMetaField* field);
 #include "alchemy/igMemoryFile.h" /* hand: alch10 (its slots are here) */
 #include "alchemy/igReport.h"
+#include "alchemy/placement.h"
 extern "C" void func_0014D150(UnkStringPool* pool);
 extern "C" UnkStringPoolTable* func_0016B6E0(UnkStringPoolTable* table, short flags);
 extern "C" void func_0014D250(void* block);
@@ -26366,13 +26367,14 @@ unsigned int igPsx2Semaphore::vfunc70() {
 }
 
 /* Creates the kernel semaphore from _maxCount and _initCount (fails when one already exists). */
-#ifdef NON_MATCHING
-#pragma explicit_zero_data off
 igResult igPsx2Semaphore::vfunc54() {
     if (_semaID != -1) {
         return D_0042B278;
     }
-    SemaParam param = {0, _maxCount, _initCount};
+    SemaParam param;
+    new (&param) SemaParam[1]();
+    param.max_count = _maxCount;
+    param.init_count = _initCount;
     _semaID = CreateSema(&param);
     if (_semaID < 0) {
         _semaID = -1;
@@ -26380,10 +26382,6 @@ igResult igPsx2Semaphore::vfunc54() {
     }
     return D_0042B270;
 }
-#pragma explicit_zero_data reset
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__15igPsx2SemaphoreFv);
-#endif
 
 igResult igPsx2Semaphore::vfunc58() {
     if (_semaID == -1) {
