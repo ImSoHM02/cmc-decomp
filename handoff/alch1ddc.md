@@ -8,6 +8,7 @@ in `alchemy_225B90`). Run try.sh, cp, py and git as separate plain commands.
 
 alch422
 - `func_0020CBA0` EXACT (244 bytes): a list local before the inline `find(T*)` sets its store order.
+- `func_0020DF70` 14 diff, INCLUDE_ASM, row (best block `build/alch422/v2/df70c.txt`).
 - Push numbering (`func_00201A90`, row): named locals, the inline push's `count` included, are
   numbered in source order before any temp; a local with two definitions takes temp numbers. The
   target needs manager < count < stack < index: the index reuse gives index s0 (11 diff, block

@@ -6866,3 +6866,4 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
 - igVertexArrayHelper `vfunc70`/`vfunc8C`/`vfunc94`/`vfunc98`/`vfuncAC` are `Fv` placeholders: their bodies take arguments, so a C body needs a slot signature and a renamed symbol first (proposed-names).
 - `func_0020CCA0`, `func_0020C600` and `func_0020EA50` belong to igCompileTraversal (handbook); not started for lack of clock.
 - `func_0020CBA0` (0x20CBA0, 244 bytes, igCompileTraversal's function for the `D_00473000` class): EXACT, 2 builds. Plain C from the asm; the model-view stack's top read as an if/else, then `igModelViewMatrixAttrList* list = traversal->_mvmList;` before `list->find(top)` (the inline `find(T*)` passing `&item`): without the local the item's frame store came before the list load (4 diff lines).
+- `func_0020DF70` (244 bytes, igCompiledGraph display-list flattening): 3 builds, best 14 diff (registers only), left INCLUDE_ASM with a row.
