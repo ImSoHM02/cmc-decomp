@@ -9460,8 +9460,8 @@ public:
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual igResult vfunc88(int index, igMemoryPoolInfo* info); /* 0x88 copies record index's pool info into info (alch387) */
+    virtual igResult vfunc8C(int index, igMemoryPoolInfo* info, int apply); /* 0x8C sets record index (-1 appends) from info; apply makes its pool through slot 0xC4 (alch387) */
     virtual void vfunc90(int flags); /* 0x90 (alch128) */
     virtual void vfunc94(); /* 0x94 (alch128) */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
@@ -16024,14 +16024,14 @@ extern "C" const char* D_003F02C0[];
 
 /* Copies record index's pool info (name, aliasing, sizes, options) into info; the size comes
    from the live arena pool when it is larger. */
-extern "C" igResult func_00154A70(igNamedPoolTable* table, int index, igMemoryPoolInfo* info) {
+igResult igNamedPoolTable::vfunc88(int index, igMemoryPoolInfo* info) {
     igResult result = D_0042B270;
     if (index >= 0 && index < 40) {
-        igNamedPoolRecord* record = &table->_records[index];
+        igNamedPoolRecord* record = &_records[index];
         func_0015EC00(info, record->_name);
         if (record->_object84 != NULL) {
             info->_aliasedTo = record->_object84->_aliasedTo._string;
-            igMemoryPool* pool = table->_records[index]._key;
+            igMemoryPool* pool = _records[index]._key;
             if (pool != NULL) {
                 if (func_00160B00(pool, igArenaMemoryPool::_Meta) && pool->vfuncA8()) {
                     if (((igArenaMemoryPool*)pool)->vfunc174() > pool->vfuncA8()) {
@@ -16069,31 +16069,31 @@ extern "C" igMemoryPoolInfo* func_00159850(igMemoryPoolContextInfo* info, const 
 extern "C" igMemoryPoolInfo* func_00159910(igMemoryPoolContextInfo* info, const char* handleName);
 extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item);
 
-/* The reverse of func_00154A70: stores info into record index (-1 appends a record at the
+/* Slot 0x8C, the reverse of vfunc88 (slot 0x88): stores info into record index (-1 appends a record at the
    count, named after its default handle), finding or making the record's pool info in the
    context info and copying info's fields into it; create makes the record's pool (slot 0xC4). */
-extern "C" igResult func_00155180(igNamedPoolTable* table, int index, igMemoryPoolInfo* info, int create) {
+igResult igNamedPoolTable::vfunc8C(int index, igMemoryPoolInfo* info, int create) {
     igResult result = D_0042B270;
     if (index == -1) {
-        index = table->_unknown08;
+        index = this->_unknown08;
         if (index < 40) {
             info->_handleName = D_003F02C0[index];
-            table->_unknown08++;
+            this->_unknown08++;
         }
-    } else if (index >= table->_unknown08) {
-        table->_unknown08 = index + 1;
+    } else if (index >= this->_unknown08) {
+        this->_unknown08 = index + 1;
     }
     if (index >= 0 && index < 40) {
-        igNamedPoolRecord* record = &table->_records[index];
+        igNamedPoolRecord* record = &this->_records[index];
         strncpy(record->_name, info->_name._string ? info->_name._string : D_0042F108, 0x7F);
         record->_name[0x7F] = 0;
-        record->_object84 = func_00159850(table->_contextInfo, info->_name._string ? info->_name._string : D_0042F108);
+        record->_object84 = func_00159850(this->_contextInfo, info->_name._string ? info->_name._string : D_0042F108);
         if (record->_object84 == NULL) {
-            record->_object84 = func_00159910(table->_contextInfo, info->_handleName._string);
+            record->_object84 = func_00159910(this->_contextInfo, info->_handleName._string);
         }
         if (record->_object84 == NULL) {
             record->_object84 = igMemoryPoolInfo::instantiateFromPool(func_00159600(3));
-            func_001596F0(table->_contextInfo, record->_object84);
+            func_001596F0(this->_contextInfo, record->_object84);
         }
         if (record->_object84 != info) {
             record->_object84->setAliasedTo(info->_aliasedTo._string);
@@ -16112,7 +16112,7 @@ extern "C" igResult func_00155180(igNamedPoolTable* table, int index, igMemoryPo
             record->_object84->setReleaseMessages(info->_releaseMessages._string);
         }
         if (create) {
-            if (table->vfuncC4(index, 0) == D_0042B278) {
+            if (this->vfuncC4(index, 0) == D_0042B278) {
                 result = D_0042B278;
             }
         }

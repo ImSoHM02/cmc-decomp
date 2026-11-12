@@ -59,7 +59,7 @@ public:
     virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand: alch62 */
     virtual void vfuncD4(int index, long time); /* 0xD4 */ /* hand: alch14 */
     virtual long vfuncD8(int index); /* 0xD8 */ /* hand: alch9 */
-    virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
+    virtual void vfuncDC(int channel, int mode); /* 0xDC channel bit 8/4/2/1 tested against the 0x48 mask; mode 2/3 stored and the channel's igVec3fList made or dropped (alch383) */ /* hand: rename38 */
     virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
     virtual int vfuncE4(int channel); /* 0xE4 */ /* hand: alch14 */
     virtual unsigned char vfuncE8(); /* 0xE8 */ /* hand: alch9 */

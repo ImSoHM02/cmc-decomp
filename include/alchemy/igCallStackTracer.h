@@ -18,7 +18,7 @@ public:
     virtual bool vfunc5C(); /* 5C: func_001380A0 (vtab5; returns 0/1) */
     virtual igResult vfunc60(unsigned int key, char* name, char* buffer, int size); /* 0x60 looks key up through 0x64 (0xFF-byte symbol and file buffers) and formats it through 0x68; returns 0x64's result */ /* hand: rename25 */
     virtual igResult vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x64 symbol, line and file of key */ /* hand: rename25 */
-    virtual igResult vfunc68(unsigned int key, char* symbol, int line, char* file, int x, char* name, char* buffer, int size); /* 0x68 formats a looked-up code address into buffer; name defaults to D_00470930 or D_004299F8 when empty */ /* hand: rename23 */
+    virtual igResult vfunc68(unsigned int key, char* symbol, int offset, char* file, int line, char* name, char* buffer, int size); /* 0x68 formats a looked-up code address into buffer; name defaults to D_00470930 or D_004299F8 when empty */ /* hand: rename23, rename38 */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
 };

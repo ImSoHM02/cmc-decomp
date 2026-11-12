@@ -34,7 +34,7 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(igGeometryAttr* attr); /* 0x74 */ /* hand: sig12, provisional (body only): reads attr->_vertexArray and _indexArray */
     virtual void vfunc78(igGeometry* geometry); /* 0x78 */ /* hand: sig12, provisional (body only, no caller found): slot 0x74 on each igGeometryAttr in geometry->_attributes */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
+    virtual void vfunc7C(igGeometryAttr* attr, unsigned int* format, unsigned int* other); /* 0x7C rebuilds attr's vertex array in a format merged from its own, other and format (func_001AE0F0, func_001AE030), copying each vertex through slot 0x64 */ /* hand: rename38 */
     virtual bool vfunc80(unsigned int* format, unsigned int* other); /* 0x80 */ /* hand: alch161, provisional (body only, no caller found): true when other has every component of format (flag bits 1/2/4, counts not smaller) */
     virtual void vfunc84(igVertexArray* source, igRef<igVertexArray>* vertices, igRef<igIndexArray>* indices); /* 0x84 */ /* hand: alch161, from the vfunc88 call: builds an indexed copy of source */
     virtual void vfunc88(igGeometry* geometry); /* 0x88 */ /* hand: alch161, provisional (body only, no caller found): slot 0x84 on each non-indexed igGeometryAttr of geometry->_attributes */
@@ -42,7 +42,7 @@ public:
     virtual void vfunc90(igGeometryAttr* attr); /* 0x90: rebuilds attr's triangle vertex array with per-triangle normals */ /* hand: rename34 */
     virtual void vfunc94(); /* 0x94 placeholder, signature unknown */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
-    virtual void vfunc9C(); /* 0x9C placeholder, signature unknown */
+    virtual void vfunc9C(igVertexArray* src, igVertexArray* dst, int index0, int index1, int dstIndex, unsigned int* format, float t); /* 0x9C interpolates src vertices index0 and index1 by t into dst's dstIndex, per format component */ /* hand: rename38 */
     virtual void vfuncA0(igGeometry* geometry); /* 0xA0 */ /* hand: alch163, provisional (body only, no caller found): slot 0xA4 on each indexed triangle igGeometryAttr of geometry->_attributes */
     virtual void vfuncA4(igGeometryAttr* attr); /* 0xA4: indexed triangles at offset 0: vfuncB0 on the indices, then attr->vfunc94 */ /* hand: alch126 */
     virtual void vfuncA8(igGeometryAttr* source, int count); /* 0xA8 */ /* hand: sig10, creates a triangle igGeometryAttr of count triangles in the format of source and hands both to slot 0x6C */

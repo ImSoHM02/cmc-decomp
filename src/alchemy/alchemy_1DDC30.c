@@ -15032,7 +15032,55 @@ extern "C" void func_0022C600() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncDC__22igTransformSequence1_5Fv);
+/* Sets a driven channel's interpolation mode: channel is one bit of _drivenChannels (nothing
+   happens when it is clear); mode 2 makes the channel's igVec3fList (twice the key count),
+   other modes drop it. Channel 2 takes modes 0, 1 and 3 and never keeps a list; channels 2
+   and 4 both write _interpolationMethod[1] and the list at 0x40. */
+void igTransformSequence1_5::vfuncDC(int channel, int mode) {
+    if (_drivenChannels & channel) {
+        switch (channel) {
+        case 1:
+            if (mode < 3U) {
+                _interpolationMethod[0] = mode;
+                if (mode == 2) {
+                    _interpolationDataTranslation = igRef<igVec3fList>(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+                    _interpolationDataTranslation->setCount(_timeListLong->_count * 2, sizeof(igVec3f));
+                } else {
+                    _interpolationDataTranslation = NULL;
+                }
+            }
+            break;
+        case 2:
+            if (mode <= 1U || mode == 3) {
+                _interpolationMethod[1] = mode;
+                _interpolationDataRotation = NULL;
+            }
+            break;
+        case 4:
+            if (mode < 3U) {
+                _interpolationMethod[1] = mode;
+                if (mode == 2) {
+                    _interpolationDataRotation = igRef<igVec3fList>(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+                    _interpolationDataRotation->setCount(_timeListLong->_count * 2, sizeof(igVec3f));
+                } else {
+                    _interpolationDataRotation = NULL;
+                }
+            }
+            break;
+        case 8:
+            if (mode < 3U) {
+                _interpolationMethod[2] = mode;
+                if (mode == 2) {
+                    _interpolationDataScale = igRef<igVec3fList>(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+                    _interpolationDataScale->setCount(_timeListLong->_count * 2, sizeof(igVec3f));
+                } else {
+                    _interpolationDataScale = NULL;
+                }
+            }
+            break;
+        }
+    }
+}
 
 int igTransformSequence1_5::vfuncE4(int channel) {
     if (!(_drivenChannels & channel)) {
@@ -15233,7 +15281,69 @@ void igVertexArrayHelper::vfunc64(igVertexArray* src, igVertexArray* dst, int sr
     func_001A7020(dst, dstIndex, src, srcIndex, format);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc9C__19igVertexArrayHelperFv);
+extern "C" void func_001DC4A0(igVec2f* out, float t, const igVec2f* a, const igVec2f* b);
+extern "C" void func_001DC5D0(igVec3f* out, float t, const igVec3f* a, const igVec3f* b);
+
+/* Interpolates src's vertices index0 and index1 by t into dst's vertex dstIndex, for each
+   component format has: position, normal (renormalized; a zero one becomes the fallback),
+   colour, the texture coordinate sets, then the weight or the weight pair. */
+void igVertexArrayHelper::vfunc9C(igVertexArray* src, igVertexArray* dst, int index0, int index1, int dstIndex, unsigned int* format, float t) {
+    if (*format & 1) {
+        igVec3f a;
+        igVec3f b;
+        igVec3f v;
+        src->vfunc70(index0, &a);
+        src->vfunc70(index1, &b);
+        func_001DC5D0(&v, t, &a, &b);
+        dst->vfunc6C(dstIndex, &v);
+    }
+    if (*format & 2) {
+        igVec3f a;
+        igVec3f b;
+        igVec3f n;
+        src->vfunc7C(index0, &a);
+        src->vfunc7C(index1, &b);
+        func_001DC5D0(&n, t, &a, &b);
+        float scale = 1.0f / sqrtf(n.x * n.x + n.y * n.y + n.z * n.z);
+        n.x *= scale;
+        n.y *= scale;
+        n.z *= scale;
+        if (sqrtf(n.x * n.x + n.y * n.y + n.z * n.z) < 1.17549435e-38f) {
+            n.x = 0.0f;
+            n.y = 0.0f;
+            n.z = 0.1f;
+        }
+        dst->vfunc78(dstIndex, &n);
+    }
+    if (*format & 4) {
+        unsigned int c0 = src->vfuncA4(index0);
+        dst->vfunc9C(dstIndex, c0 + t * (src->vfuncA4(index1) - c0));
+    }
+    unsigned int count = (unsigned char)((*format & 0xF0000) >> 16);
+    for (unsigned int i = 0; i < count; i++) {
+        igVec2f a;
+        igVec2f b;
+        igVec2f v;
+        src->vfuncC4(i, index0, &a);
+        src->vfuncC4(i, index1, &b);
+        func_001DC4A0(&v, t, &a, &b);
+        dst->vfuncC0(i, dstIndex, &v);
+    }
+    unsigned char weights = (*format & 0x300000) >> 20;
+    if (weights == 1) {
+        float w0 = src->vfuncD0(index0);
+        dst->vfuncCC(dstIndex, w0 + t * (src->vfuncD0(index1) - w0));
+    } else if (weights == 2) {
+        igVec2f a;
+        igVec2f b;
+        igVec2f v;
+        src->vfuncD8(index0, &a);
+        src->vfuncD8(index1, &b);
+        v[0] = a[0] + t * (b[0] - a[0]);
+        v[1] = a[1] + t * (b[1] - a[1]);
+        dst->vfuncD4(dstIndex, v);
+    }
+}
 
 void igVertexArrayHelper::vfunc78(igGeometry* geometry) {
     unsigned int count = geometry->_attributes->getCount();
@@ -15566,7 +15676,57 @@ void igVertexArrayHelper::vfunc58(int arg) {
     vfunc54(arg, 0x7FFFFFFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFv);
+#ifdef NON_MATCHING
+extern "C" void func_001AE0F0(unsigned int* out, const unsigned int* format, const unsigned int* other);
+extern "C" void func_001AE030(unsigned int* out, const unsigned int* format, const unsigned int* other);
+
+/* Min/max macros: the target evaluates the inner minimum twice, as a macro expansion does (alch210). */
+#define IG_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define IG_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+/* Rebuilds attr's vertex array in a merged format: func_001AE030 of format and the part of the
+   current format that other shares, with each count field (bits 4-7, 8-11, 16-19) at least
+   format's and at most what the current format and other both have; the vertices are copied
+   through slot 0x64. Nothing changes when the merged format is the current one.
+   NON_MATCHING: 49 diff, registers in the count-field merge (the target reloads current; row). */
+void igVertexArrayHelper::vfunc7C(igGeometryAttr* attr, unsigned int* format, unsigned int* other) {
+    if (attr) {
+        unsigned int current = *attr->_vertexArray->vfunc5C();
+        unsigned char count16 = IG_MAX(IG_MIN((unsigned char)((current & 0xF0000) >> 16), (unsigned char)((*other & 0xF0000) >> 16)),
+                                       (unsigned char)((*format & 0xF0000) >> 16));
+        unsigned char count4 = IG_MAX(IG_MIN((unsigned char)((current & 0xF0) >> 4), (unsigned char)((*other & 0xF0) >> 4)),
+                                       (unsigned char)((*format & 0xF0) >> 4));
+        unsigned char count8 = IG_MAX(IG_MIN((unsigned char)((current & 0xF00) >> 8), (unsigned char)((*other & 0xF00) >> 8)),
+                                       (unsigned char)((*format & 0xF00) >> 8));
+        unsigned int merged;
+        unsigned int common;
+        func_001AE0F0(&common, &current, other);
+        func_001AE030(&merged, &common, format);
+        merged &= ~0xF0000;
+        merged |= count16 << 16;
+        merged &= ~0xF0;
+        merged |= count4 << 4;
+        merged &= ~0xF00;
+        merged |= count8 << 8;
+        if (merged != current) {
+            igVertexArray* source = attr->_vertexArray;
+            unsigned int count = source->_numVerts;
+            unsigned int usage = source->_usageFlags;
+            igRef<igVertexArray> array(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            array->vfunc58(&merged, count, usage, NULL);
+            unsigned int shared;
+            func_001AE0F0(&shared, &current, other);
+            for (unsigned int i = 0; i < count; i++) {
+                vfunc64(source, array, i, i, &shared);
+            }
+            array->vfuncB4();
+            attr->_vertexArray = array;
+        }
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFP14igGeometryAttrPUiPUi);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" void func_0013A970(igDataList* list, int index, int count);
