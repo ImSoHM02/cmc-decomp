@@ -22224,7 +22224,7 @@ extern "C" void func_0016FE20(igArenaMemoryPool* pool, unsigned char* chunk) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016FEC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc1A0__17igArenaMemoryPoolFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc1A0__17igArenaMemoryPoolFPvi);
 
 extern "C" void func_00170FC0(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
 extern "C" void func_00170EE0(igArenaMemoryPool* pool) {
@@ -23216,7 +23216,7 @@ igResult igElfFile::vfunc68(igSymbolTable* table, int flag) {
             }
         }
         char name[256];
-        vfunc6C((const char*)(_symbolStringTable + symbol->st_name), name, 0xFF);
+        vfunc6C((const char*)(_symbolStringTable + symbol->st_name), name, 0xFF, 0);
         table->vfunc6C(name, symbol->st_value, symbol->st_size, NULL);
     }
     return D_0042B270;
@@ -23311,7 +23311,7 @@ extern "C" void func_001801E0(const char* mangled, char* out, int size) {
     *out = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igElfFileFPCcPci);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__9igElfFileFPCcPcii);
 
 struct igElfName {
     int value;
@@ -23887,7 +23887,7 @@ igResult igProgramFile::vfunc68(igSymbolTable* table, int flag) {
     return D_0042B278;
 }
 
-igResult igProgramFile::vfunc6C(const char* name, char* buffer, int bufferSize) {
+igResult igProgramFile::vfunc6C(const char* name, char* buffer, int bufferSize, int arg3) {
     return D_0042B278;
 }
 

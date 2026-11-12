@@ -223,7 +223,7 @@ public:
     virtual void vfunc194(); /* 0x194 placeholder, signature unknown */
     virtual void* vfunc198(); /* 0x198 */ /* hand: alch63 */
     virtual void* vfunc19C(); /* 0x19C */ /* hand: alch63 */
-    virtual void vfunc1A0(); /* 0x1A0 placeholder, signature unknown */
+    virtual void vfunc1A0(void* address, int size); /* 0x1A0 adds [address, address + size] to the arena ranges, a negative size removes it */ /* hand: rename35 */
     virtual void vfunc08(int arg); /* 08: func_0017E200 (vtab2) */ /* hand: rename11 */
     virtual void vfunc0C(); /* 0C: func_0017E320 (vtab2) */
     void* _highestAddress; /* 0x08 igRawRefMetaField */

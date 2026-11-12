@@ -4845,7 +4845,7 @@ void igImage::vfunc54(igImage* other, bool flag) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__7igImageFP7igImageiiUsUs);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__7igImageFP7igImageiiii);
 
 int func_001A0310(int value, int limit, float scale) {
     int result = (int)(0.5f + value * scale);
