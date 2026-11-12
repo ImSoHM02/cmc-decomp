@@ -15355,14 +15355,200 @@ bool igTransformSequence1_5::vfunc64(igQuaternionf* q, igVec3f* t, long time) {
     return vfunc68(q, t, time, &_lastTime, 0);
 }
 
+#ifdef NON_MATCHING
+extern "C" float fmodf(float x, float y);
+extern "C" void func_0022D670(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t, int* lastTime);
+extern "C" void func_0022D800(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t);
+extern "C" void func_0022D180(igTransformSequence1_5* sequence, igVec3f* out, int from, int to, float t);
+/* The rotation and translation at time, as vfunc60; the early returns set only the translation. */
+bool igTransformSequence1_5::vfunc68(igQuaternionf* q, igVec3f* v, long time, int* lastTime, int extra2) {
+    long first;
+    long last;
+    igLongList* list;
+    long t;
+    long end;
+    t = time - _keyframeTimeOffset;
+    if (!_uniformTimeEnabled) {
+        list = _timeListLong;
+        first = list->get(0);
+        end = list->get(list->_count - 1);
+        last = first + _animationDuration;
+    } else {
+        list = _timeListLong;
+        first = 0;
+        end = list->get(0) * (long)(_quatList->_count - 1);
+        last = _animationDuration;
+    }
+    if (_animationDuration == 0) {
+        *v = *vfuncA0(0);
+        return true;
+    }
+    if (t > last) {
+        unsigned long rem;
+        switch (_playMode) {
+        case 1:
+            *v = *vfuncA0(list->_count - 1);
+            return true;
+        case 3:
+        case 0:
+            func_0022BAE0(t - first, _animationDuration, &rem);
+            t = first + rem;
+            if (*lastTime != 1 && t < _timeListLong->get(*lastTime - 1)) {
+                *lastTime = 1;
+            }
+            break;
+        case 2:
+            unsigned long cycles = func_0022BAE0(t - first, _animationDuration, &rem);
+            if ((int)cycles & 1) {
+                t = last - rem;
+            } else {
+                t = first + rem;
+            }
+            break;
+        default:
+            *v = *vfuncA0(0);
+            return true;
+        }
+    } else if (t < first) {
+        *v = *vfuncA0(0);
+        return true;
+    }
+    float frac;
+    int index1;
+    int index0;
+    if (t > end) {
+        if (_playMode == 3) {
+            index0 = _timeListLong->_count - 1;
+            index1 = 0;
+            float span;
+            float pos;
+            if (!_uniformTimeEnabled) {
+                pos = (float)(unsigned int)((t - end) >> 18);
+                span = (float)(unsigned int)((last - end) >> 18);
+            } else {
+                span = (float)(unsigned int)(_timeListLong->get(0) >> 18);
+                pos = fmodf((float)(unsigned int)(t >> 18), span);
+            }
+            if (span < 1e-6f) {
+                frac = 0.0f;
+            } else {
+                frac = pos / span;
+            }
+        } else {
+            *v = *vfuncA0(vfunc94() - 1);
+            return true;
+        }
+    } else if (!_uniformTimeEnabled) {
+        func_0022D670(this, t, &index0, &index1, &frac, lastTime);
+    } else {
+        func_0022D800(this, t, &index0, &index1, &frac);
+    }
+    func_0022D180(this, v, index0, index1, frac);
+    func_0022D5C0(this, q, index0, index1, frac);
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__22igTransformSequence1_5FP13igQuaternionfP7igVec3flPii);
+#endif
 
 
 bool igTransformSequence1_5::vfunc5C(igQuaternionf* q, long time) {
     return vfunc60(q, time, &_lastTime, 0);
 }
 
+#ifdef NON_MATCHING
+extern "C" float fmodf(float x, float y);
+extern "C" void func_0022D670(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t, int* lastTime);
+extern "C" void func_0022D800(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t);
+/* The rotation at time, as vfunc54 with the last-key cache in *lastTime instead of _lastTime. */
+bool igTransformSequence1_5::vfunc60(igQuaternionf* q, long time, int* lastTime, int extra2) {
+    long first;
+    long last;
+    igLongList* list;
+    long t;
+    long end;
+    t = time - _keyframeTimeOffset;
+    if (!_uniformTimeEnabled) {
+        list = _timeListLong;
+        first = list->get(0);
+        end = list->get(list->_count - 1);
+        last = first + _animationDuration;
+    } else {
+        list = _timeListLong;
+        first = 0;
+        end = list->get(0) * (long)(_quatList->_count - 1);
+        last = _animationDuration;
+    }
+    if (_animationDuration == 0) {
+        *q = *vfuncAC(0);
+        return true;
+    }
+    if (t > last) {
+        unsigned long rem;
+        switch (_playMode) {
+        case 1:
+            *q = *vfuncAC(list->_count - 1);
+            return true;
+        case 3:
+        case 0:
+            func_0022BAE0(t - first, _animationDuration, &rem);
+            t = first + rem;
+            if (*lastTime != 1 && t < _timeListLong->get(*lastTime - 1)) {
+                *lastTime = 1;
+            }
+            break;
+        case 2:
+            unsigned long cycles = func_0022BAE0(t - first, _animationDuration, &rem);
+            if ((int)cycles & 1) {
+                t = last - rem;
+            } else {
+                t = first + rem;
+            }
+            break;
+        default:
+            *q = *vfuncAC(0);
+            return true;
+        }
+    } else if (t < first) {
+        *q = *vfuncAC(0);
+        return true;
+    }
+    float frac;
+    int index1;
+    int index0;
+    if (t > end) {
+        if (_playMode == 3) {
+            index0 = _timeListLong->_count - 1;
+            index1 = 0;
+            float span;
+            float pos;
+            if (!_uniformTimeEnabled) {
+                pos = (float)(unsigned int)((t - end) >> 18);
+                span = (float)(unsigned int)((last - end) >> 18);
+            } else {
+                span = (float)(unsigned int)(_timeListLong->get(0) >> 18);
+                pos = fmodf((float)(unsigned int)(t >> 18), span);
+            }
+            if (span < 1e-6f) {
+                frac = 0.0f;
+            } else {
+                frac = pos / span;
+            }
+        } else {
+            *q = *vfuncAC(vfunc94() - 1);
+            return true;
+        }
+    } else if (!_uniformTimeEnabled) {
+        func_0022D670(this, t, &index0, &index1, &frac, lastTime);
+    } else {
+        func_0022D800(this, t, &index0, &index1, &frac);
+    }
+    func_0022D5C0(this, q, index0, index1, frac);
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__22igTransformSequence1_5FP13igQuaternionflPii);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__22igTransformSequence1_5Fv);
 
@@ -15607,13 +15793,13 @@ void igVertexArrayHelper::vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr,
         for (i = 0; i < count; i++) {
             triangles += attr->getPrimLength(((unsigned int*)list->_data)[i]) - 2;
         }
-        unsigned int old = newAttr->_numPrims;
-        triangles += old;
+        unsigned int dst = newAttr->_numPrims;
+        triangles += dst;
         format = *attr->_vertexArray->vfunc5C();
         igRef<igVertexArray> vertices(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
         vertices->vfunc58(&format, triangles * 3, 0, 0);
         igVertexArray* previous = newAttr->_vertexArray;
-        unsigned int dst = old * 3;
+        dst *= 3;
         for (i = 0; i < dst; i++) {
             vfunc64(previous, vertices, i, i, &format);
         }
@@ -15631,13 +15817,13 @@ void igVertexArrayHelper::vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr,
                 if ((t & 1) == 0) {
                     unsigned int first = base + t;
                     for (int k = 0; k < 3; k++) {
-                        vfunc64(source, vertices, first + k, dst, &format);
+                        vfunc64(source, vertices, k + first, dst, &format);
                         dst++;
                     }
                 } else {
                     unsigned int first = base + t;
                     for (int k = 2; k >= 0; k--) {
-                        vfunc64(source, vertices, first + k, dst, &format);
+                        vfunc64(source, vertices, k + first, dst, &format);
                         dst++;
                     }
                 }

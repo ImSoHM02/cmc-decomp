@@ -6659,3 +6659,9 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - `func_00173680` (arena trim) committed guarded with a row: t1 202 diffs, t2 (no `top` local) 222. Its header writes are `igArenaChunk::init` (the four top-byte fields already exist in `igArenaChunk`; `igMallocBlockHeader` was not needed here), so it shares `func_0016E4E0`'s `init` register puzzle. Prototype now returns `int`.
 - `func_00160060` (row): a `short& limit` out-parameter helper 92 diffs; `const int& count` 35 (no change); `short limit;` declared first C89-style 31 (151 vs 151), now the guarded body.
 - `func_00136910` not started: it is 408 instructions (the brief's 408 is the instruction count), too long for the lane's last minutes.
+
+## alch394
+- igVertexArrayHelper `vfunc68` (0x22FB20): 21 -> 16 diff, still guarded (block `build/alch394/h68d.txt`). One variable for `old` and the copy index (`dst = newAttr->_numPrims; triangles += dst; ... dst *= 3;`) 18; `k + first` in both copy loops 16 (kept). `dst *= 3;` above the `previous` read: no change. C89 `n, odd, even, s, source` at the block top: 140 (the spill choice changes). Left: the `dst *= 3` / `i = 0` schedule around the `b`, and the five spilled locals' frame slots in the reverse order (row).
+- Correction: try.sh's `.chk` has ours on the left and the target on the right; the igVertexArrayHelper `vfunc68` row now says which side is which.
+- igTransformSequence1_5 `vfunc54`: `last = first + _animationDuration;` in the uniform branch too (s54o) 12; one assignment after the if/else (s54p) 246. Row updated.
+- igTransformSequence1_5 `vfunc60` (0x22E2D0) and `vfunc68` (0x22DDF0) written from vfunc54's body (`*q = *vfuncAC(i);`, `*v = *vfuncA0(i);`, `*lastTime` for `_lastTime`; vfunc68 ends with `func_0022D180` then `func_0022D5C0`): 12 diff each, the same s1/s5 swap; guarded with one row. `list` declared before `last` on vfunc60: 12.
