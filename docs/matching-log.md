@@ -6682,3 +6682,10 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 ## alch395
 - `func_00209FF0` (0x209FF0, igCommonTraversal geometry draw): written from the asm, 193 -> 183 diff, guarded with a row (block `build/alch395/f9ff0f.txt`). Every s-register and frame slot now as the target (C89 declarations; `int count;` at function level before `mvm`); left: the first stack lookup's id-before-table order and its temporaries' registers. Needs a ruling: the list trim after `func_00161BB0` written as `attr->_matrixList->igTDataList<igObject*>::vfunc44();` (the target inlines igTDataList's slot 0x44 body).
 - igMorphInstance `vfunc64` (0x220500): written from the asm, 219 -> 174 diff, guarded with a row (block `build/alch395/m64c.txt`). The vertex count is an if chain (`4 || 2 || 5` first), not a switch (a switch gives a jump table).
+
+## ps2l6
+- `func_00244350` (241750): guarded, 100 diff; the game does not narrow the s64 delta or the int-to-short loads (row).
+- `func_00260590` (25BE10): guarded, 101 diff; the slot loop in a local matches the game's padded loop; a two-parameter `func_0025C020` gives a1 (row, ruling).
+- `func_00260900` (25BE10): guarded, 102 diff; `do`/`while` loop matches; mode-field constants left (row).
+- `func_0025CFA0` (25BE10): guarded, 112 diff; `Ps2Clamp` (u64 bitfields) at 0x40/0x48 of `Ps2DrawMode`; pointer reload after the 64-bit store left (row).
+- Not started: `func_00240350`/`func_002405C0` (need `Ps2DrawCtx` fields 0x00-0xE0 and 0x100-0x174 in 23DC20), `func_002400B0`, `func_0024E190`, `func_00250B40`.
