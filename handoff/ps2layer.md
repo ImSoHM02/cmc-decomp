@@ -4,18 +4,15 @@ Compiler: 3.0.3-020716, `-O4,s -sdatathreshold 1`, `-lang c++`. Handbook §2.9 (
 Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l5". Candidates (sizes are instruction counts):
 `py -3 F:/Projects/DC/decomp/build/tools-shared/worker_tools/orchestrator/cands_range.py alchemy/UNIT 0 FFFFFFFF 100 300 --root .`
 
-## colour8 (read first)
-- `tools/mwdump.py` has no profile for 3.0.3-020716 (refuses this layer). Log "## colour8"; rows updated.
-- `func_00261FD0` now 2 diffs (guarded): a `char* name` local in loop 1 only (all loops: worse). Left:
-  the timeout loop's `slti at` with no entry branch. Needs a ruling (name local in one loop only).
-- `func_00243C20`: cause is colouring: `g`'s ternary takes t1 (the PSM register), so its zero can't
-  fill the dispatch slots. Operand order, inverted ternaries, a mask local: no change.
-- `func_00247040`: only an n/start swap; the loop as an inline helper changes nothing.
-- `func_00247790` written, 6 diffs guarded (`int n`; `unsigned` n is 65): same start-first swap. The
-  family's externs and helpers are now above 247040's guard: write the other siblings from it.
-- `func_00247B40` linked (triangles; stat block written out with `D_0047A8F8 += count / 3`). Next:
-  `func_00247F20`, `func_002482E0`, `func_00248CF0`, `func_002490C0` the same way (asmdiff.py A B).
-- Scripts: `build/colour8/` (`mk*.py`, `asmdiff.py`, `bareput.py`, `guardput.py`, `applyr.py`).
+## colour9 (read first; colour8's notes are in the log)
+- Linked: `func_00247040`, `func_002473E0`, `func_00247790` (loop locals one type per compound assignment,
+  declared C89 in colouring order), `func_00261FD0` (`} while (t <= 9);`). Notes: matching-notes, the two
+  colour9 bullets above "The inlined push's `this`". `mwdump.py` works here (3.0.3 profile).
+- `func_00247F20` linked too: unsigned locals and `n - 2u` (a plain int literal makes conversion temps).
+- Next: `func_002482E0` (guarded, 79: prologue `srl` scheduling, row "(colour9)"), `func_00248CF0`/`func_002490C0` (two arguments: a
+  different body, not 2473E0's), then `func_00243C20`. Scripts: `build/colour9/` (`dv.py` dumps a variant
+  of 247040's body, `mkblk2.py UNIT FUNC OUT VARIANT..`, `mksib.py`, `unguard.py`, `asmdiff.py`).
+- Ruling pending: 261FD0's `char* name` local in loop 1 only.
 
 ## ps2l5
 - Nothing linked. Guarded, rows "(ps2l5)" in `docs/hard-functions.md`: `func_00247040` (7 diffs, loop
@@ -29,11 +26,10 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l5". Candidates (sizes are inst
 - Avoid: one big `beginDraw` inline helper for the whole 247040 prologue (drops 46 instructions).
 
 ## Open targets, in order
-1. The draw-arrays family in 246400: solve 247040's chunk loop (game n/max/start in s0/s2/s3; ours start
-   first in s0). Then 2473E0 and the siblings (`func_00247790`, `func_00247B40`, `func_00247F20`,
+1. The draw-arrays family in 246400: the siblings (`func_00247790`, `func_00247B40`, `func_00247F20`,
    `func_002482E0`, `func_00248CF0`, `func_002490C0`...), which should reuse `setPrim`/`countPrims`/
    `flushState` and the p9 body (`build/ps2l5/p9.txt` in the lane dir; the guarded body in the source).
-2. `func_00261FD0` (loop 1 counter/name swap; timeout loop `slti at` with no entry branch).
+2. (done) `func_00261FD0`.
 3. `func_00243C20` (delay-slot hoisting into the PSM dispatch).
 4. ps2l4's rows: `func_0024DB90` (registers only), `func_0025B000`, `func_0024D8E0`/`func_00256EB0`.
 5. Fresh, not yet tried: `func_00244350` (132), `func_00240350`/`func_002405C0` (156), `func_002400B0`,

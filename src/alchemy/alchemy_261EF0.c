@@ -56,7 +56,6 @@ extern "C" void func_00261F30(void)
     StartThread(D_003FCC38, 0);
 }
 
-#ifdef NON_MATCHING
 extern char D_0043B800[];
 extern char D_0043B820[];
 extern char D_0043B840[];
@@ -101,12 +100,9 @@ extern "C" void func_00261FD0()
             printf(D_0043B888, D_003FCC80[t]);
         }
         t++;
-    } while (t < 10);
+    } while (t <= 9);
     printf(D_0043B020);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_261EF0", func_00261FD0);
-#endif
 
 extern "C" void func_002621D0(void)
 {

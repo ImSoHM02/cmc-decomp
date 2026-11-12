@@ -6668,3 +6668,8 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 
 ## alch396
 - igArenaMemoryPool `vfuncF0` (0x17D010, 392 instructions, no m2c draft): written from the asm, guarded, 383 diffs (379 vs 389 words). New inline members `igArenaChunk::initSystem(size, poolIndex, used)` (the always-12-byte header with `_bit25` set) and `igArenaChunk::data()` (`this + (_isLarge == 0 ? 4 : 12)`). Control flow, block order, the stats and the three reports (`IG_REPORT_WARNING`, the 0x20 option's `func_00159590` level check as `func_0016E4E0`'s) line up with the target; what is left is the header block's unfolded `_extraWords` arithmetic and the register colouring (row). Helper script `build/alch396/opdiff.py CHK` aligns a try.sh `.chk` by instruction text and prints only the differing runs.
+
+## colour9
+- `func_00247040`, `func_002473E0`, `func_00247790` linked (dump first): `int start` with `unsigned n` made `start += n` convert n into a temp numbered v33, which n coalesced into, so no declaration order moved n. One type per compound assignment and the C89 declarations in the target's colouring order (first declared = highest number = coloured first) fixed all three. `start = start + n` also removes the temp (dumped, not scored).
+- `func_00261FD0` linked: `} while (t <= 9);` gives the `slti at`/`bnez at`/`nop` bottom test (`t < 10` selects `slti` into a vreg). Its loop-1-only `char* name` local (colour8) still wants a ruling.
+- `func_00247F20` linked at the end: 70 diffs with `n - 2` (the int 2 converted into temps r33/r36, `li`/`addu`); `n - 2u` exact (typed literal). `func_002482E0` (smaller frame) and `func_00248CF0` (two arguments) differ in shape from the written siblings; not started.

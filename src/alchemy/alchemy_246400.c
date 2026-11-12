@@ -390,15 +390,14 @@ static inline void countPrims(unsigned int count)
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00247040(unsigned int count)
 {
     void* colors;
     int noColors;
     int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
-    int start;
     unsigned int n;
     unsigned int max;
+    unsigned int start;
 
     setPrim(0);
     colors = D_0047A9A0;
@@ -444,19 +443,15 @@ extern "C" void func_00247040(unsigned int count)
         count -= n;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247040);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_002473E0(unsigned int count)
 {
     void* colors;
     int noColors;
     int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
-    int start;
-    unsigned int n;
     unsigned int max;
+    unsigned int n;
+    unsigned int start;
 
     setPrim(1);
     colors = D_0047A9A0;
@@ -502,19 +497,15 @@ extern "C" void func_002473E0(unsigned int count)
         count -= n;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002473E0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_00247790(unsigned int count)
 {
     void* colors;
     int noColors;
     int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
-    int start;
-    int n;
     unsigned int max;
+    int n;
+    int start;
 
     setPrim(2);
     colors = D_0047A9A0;
@@ -560,9 +551,6 @@ extern "C" void func_00247790(unsigned int count)
         count -= n - 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247790);
-#endif
 
 extern s64 D_0047A8F8;
 
@@ -638,9 +626,147 @@ extern "C" void func_00247B40(unsigned int count)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00247F20);
+extern "C" void func_00247F20(unsigned int count)
+{
+    void* colors;
+    int noColors;
+    int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
+    unsigned int n;
+    unsigned int max;
+    unsigned int start;
+    int mask;
 
+    setPrim(4);
+    colors = D_0047A9A0;
+    noColors = colors == 0;
+    if (D_0047A8E0 ^ noColors) {
+        D_0047A8E0 = noColors;
+        D_003F94D8 |= 0x11;
+        D_0047A938++;
+    }
+    if (D_0047A8C8 & 0x20) {
+        D_0047A8C8 &= ~7;
+        D_0047A8C8 |= colors ? 2 : 0;
+        D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        D_0047A8C8 |= D_0047A950 ? 1 : 0;
+        func_00254F60();
+        func_002558F0();
+        func_00256930();
+        D_0047A8D8 = func_0024A060;
+    } else {
+        if ((D_004742F0[D_0047A9D0] >> 22) & 1) {
+            D_0047A8C8 &= ~7;
+            D_0047A8C8 |= colors ? 2 : 0;
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+            D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        }
+        D_0047A8D0 = 0;
+        D_0047A8D8 = (void (*)(int, int))func_0024A720;
+        flushState(0x1FF);
+    }
+    if (flush) {
+        func_00241C40();
+    }
+    max = D_003F9506;
+    start = 0;
+    while (count >= 3) {
+        n = count;
+        if (max < count) {
+            n = max;
+        }
+        D_0047A8D8(n, start);
+        start += n - 2u;
+        D_0047A8F0 += n;
+        D_0047A8F8 += n - 2u;
+        mask = D_0047D0A8;
+        if (mask & 1) {
+            D_0047A910 += n;
+        }
+        if (mask & 2) {
+            D_0047A920 += n;
+        }
+        if (mask & 4) {
+            D_0047A918 += n;
+        }
+        if (mask & 8) {
+            D_0047A928 += n;
+        }
+        if (mask & 0x10) {
+            D_0047A930 += n;
+        }
+        count -= n - 2u;
+    }
+}
+
+#ifdef NON_MATCHING
+extern "C" void func_002482E0(unsigned int count)
+{
+    void* colors;
+    int noColors;
+    int flush = (D_004742F0[D_0047A9D0] >> 27) & 1;
+    unsigned int n;
+    unsigned int max;
+    int mask;
+
+    setPrim(5);
+    colors = D_0047A9A0;
+    noColors = colors == 0;
+    if (D_0047A8E0 ^ noColors) {
+        D_0047A8E0 = noColors;
+        D_003F94D8 |= 0x11;
+        D_0047A938++;
+    }
+    if (D_0047A8C8 & 0x20) {
+        D_0047A8C8 &= ~7;
+        D_0047A8C8 |= colors ? 2 : 0;
+        D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        D_0047A8C8 |= D_0047A950 ? 1 : 0;
+        func_00254F60();
+        func_002558F0();
+        func_00256930();
+        D_0047A8D8 = func_0024A060;
+    } else {
+        if ((D_004742F0[D_0047A9D0] >> 22) & 1) {
+            D_0047A8C8 &= ~7;
+            D_0047A8C8 |= colors ? 2 : 0;
+            D_0047A8C8 |= D_0047A950 ? 1 : 0;
+            D_0047A8C8 |= D_0047A960[0] ? 4 : 0;
+        }
+        D_0047A8D0 = 0;
+        D_0047A8D8 = (void (*)(int, int))func_0024A720;
+        flushState(0x1FF);
+    }
+    if (flush) {
+        func_00241C40();
+    }
+    max = D_003F9506;
+    n = count;
+    if (max < count) {
+        n = max;
+    }
+    D_0047A8D8(n, 0);
+    D_0047A8F0 += n;
+    D_0047A8F8 += n - 2u;
+    mask = D_0047D0A8;
+    if (mask & 1) {
+        D_0047A910 += n;
+    }
+    if (mask & 2) {
+        D_0047A920 += n;
+    }
+    if (mask & 4) {
+        D_0047A918 += n;
+    }
+    if (mask & 8) {
+        D_0047A928 += n;
+    }
+    if (mask & 0x10) {
+        D_0047A930 += n;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002482E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00248680);
 
