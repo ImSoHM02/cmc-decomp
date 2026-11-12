@@ -12452,7 +12452,7 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
     }
     int length = p - buf;
     buf[1] = (char)length - 2;
-    if (_eventRecords->_capacity < length + _eventRecords->_count) {
+    if (_eventRecords->_capacity < length + _eventRecords->getCount()) {
         _eventRecords->setCapacity(_eventRecords->_capacity * 2, sizeof(char));
     }
     func_0013A5F0(_eventRecords, length, buf, sizeof(char));

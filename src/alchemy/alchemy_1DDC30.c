@@ -12770,7 +12770,36 @@ void igEnvironmentMapShader2::setIsTransparent(bool isTransparent) {
     _configured = false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__23igEnvironmentMapShader2FP19igCapabilityManager);
+extern "C" void func_00114410(igTextureCubeAttr* attr, int mode);
+
+/* hand: alch423. Releases and rebuilds the shader's attributes; with an environment map, builds
+   one attribute list (appended to both the push and pop lists) holding the coordinate source,
+   the shared texturing state, the bind and the function, after setting the map's apply type to
+   the sphere map (with no image: the map's default image, discarded when unused). */
+void igEnvironmentMapShader2::vfuncB8(igCapabilityManager* manager) {
+    vfuncC8(manager);
+    vfuncBC(manager);
+    vfuncC4(manager);
+    _configured = true;
+    if (_envMapTexture) {
+        igAttrList* list = igAttrList::instantiateFromPool(func_00160E30(this));
+        func_00161B00(_attrPushLists, list);
+        func_00161B00(_attrPopLists, list);
+        igObjectRef::release(list);
+        _envMapTexture->_applyType = igTextureCubeAttr::SPHERE_MAP;
+        bool hasImage = _envMapTexture->getImage(0) != NULL;
+        if (!hasImage) {
+            func_00211920(_envMapTexture);
+            if (_discardUnusedImages) {
+                func_00114410(_envMapTexture, 1);
+            }
+        }
+        func_00161B00(list, _envMapCoordSource);
+        func_00161B00(list, D_00473D40);
+        func_00161B00(list, _envMapTextureBind);
+        func_00161B00(list, _envMapTextureFunc);
+    }
+}
 
 void igEnvironmentMapShader2::vfuncB0(int mode) {
 }
