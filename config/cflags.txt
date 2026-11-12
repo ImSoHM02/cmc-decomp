@@ -83,7 +83,12 @@ src/alchemy/alchemy_18D5C0.c 3.0b52-030722     -O4,s -inline level=8,bottomup -p
 src/alchemy/alchemy_1027D0.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/alchemy/alchemy_1169E0.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/alchemy/alchemy_1911B0.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_1C9820.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+# alchemy_1C9820 without -flag explicit_zero_data (lane zdata1, by ruling clear1): with it off the image
+# stays byte-identical and none of the unit's 472 exact functions changes. The test says nothing about
+# the original's setting here: the unit's C has no zero-initialised static and no local aggregate clear.
+# Every other 3.0b52 unit keeps the flag, because its arkRegisterFields zero defaults sit in .data in
+# the original and go to .bss without it (docs/matching-log.md "zdata1").
+src/alchemy/alchemy_1C9820.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/alchemy/alchemy_1DDC30.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 # Alchemy's PS2 layer (0x23DC20-0x262280, plain C): 3.0.3-020716 with the region's flags (ruled after
