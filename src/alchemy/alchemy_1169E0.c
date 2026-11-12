@@ -22836,7 +22836,50 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00171970);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00171D80);
 
+#ifdef NON_MATCHING
+extern "C" void func_0016FEC0(igArenaMemoryPool* pool);
+
+/* Trims the top chunk: gives back the whole pages above pad bytes (keeping _preSize bytes of the
+   system allocation) through slot 0x18C, rewrites the top's header and removes the range. */
+extern "C" int func_00173680(igArenaMemoryPool* pool, int pad) {
+    igArenaState* state = pool->_arenaState;
+    igArenaChunk* top = state->_top2C;
+    int pageSize = state->_pageSize7DC;
+    if (top != (igArenaChunk*)&state->_bins[1]) {
+        if (pool->_size == 0) {
+            unsigned int total;
+            unsigned int size = top->_size;
+            int extra;
+            if (top->_isLarge == 1) {
+                size += top->_sizeHigh << 19;
+            }
+            size = (size + 3) & ~3;
+            total = size + (top->_extraWords + 1) * 4;
+            extra = pageSize * ((pageSize - 1 + (total - pad - ((pool->_smallestChunkSize + 7) & ~7))) / pageSize - 1);
+            if (pool->_preSize != 0) {
+                if (pool->_systemAllocated - extra < pool->_preSize) {
+                    extra = pageSize * (((int)pool->_systemAllocated - pool->_preSize + (pageSize - 1)) / pageSize - 1);
+                }
+            }
+            if (extra > 0) {
+                char* address = (char*)top + total - extra;
+                pool->vfunc18C(address, extra);
+                state->_size7FC -= extra;
+                state->_top2C->init(total - extra, pool->_poolIndex, 0);
+                state->_top2C->_prevInUse = 1;
+                pool->vfunc1A0(address, -extra);
+                if (pool->_heapIntegrityCheckLevel >= 2) {
+                    func_0016FEC0(pool);
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173680);
+#endif
 
 bool igArenaMemoryPool::vfunc64() {
     igArenaState* state = _arenaState;
@@ -22881,7 +22924,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00178860);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0017A600);
 
 extern "C" void func_00177EE0(igArenaMemoryPool* pool);
-extern "C" void func_00173680(igArenaMemoryPool* pool, int arg);
+extern "C" int func_00173680(igArenaMemoryPool* pool, int pad);
 extern "C" void func_0017BA70(igArenaMemoryPool* pool, int arg) {
     func_00177EE0(pool);
     func_00173680(pool, arg);

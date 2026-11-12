@@ -6645,3 +6645,4 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 ## alch393
 
 - igIGBFile `vfunc68` (265 instructions, 1060 bytes; full build OK): exact second try (the first lacked prototypes for the guarded `func_00146EA0`/`func_001473B0`, so only the full build failed). Written as vfunc6C's twin: each step `if (func_X(this) == D_0042B278) return 0;`, the meta fields set as in `func_00148BB0` (`imf = D_0046FCC8;` after the register test), `if (!_sharingState) { func_00147FA0 } else { func_00147CC0, func_00147A10, func_00147B10 }`, then `if (_autoWriteFilePostProcessState == true) vfunc78();` and `return _count;`.
+- `func_00173680` (arena trim) committed guarded with a row: t1 202 diffs, t2 (no `top` local) 222. Its header writes are `igArenaChunk::init` (the four top-byte fields already exist in `igArenaChunk`; `igMallocBlockHeader` was not needed here), so it shares `func_0016E4E0`'s `init` register puzzle. Prototype now returns `int`.
