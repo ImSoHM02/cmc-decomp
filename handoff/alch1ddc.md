@@ -1,28 +1,35 @@
-# alchemy_1DDC30 hand-off (after alch378)
-Scripts: `build/alch378/` (from alch376; set `R` in each): apply.py, guard.py, unguard.py,
-regard.py UNIT BLOCKS; mkb.py SRC DST OLD NEW [OLD NEW ...] (`~` newline, several pairs per run);
-nest.py SRC DST COND (nests a body under `if (COND)`, for vfunc90's format test).
+# alchemy_1DDC30 hand-off (after alch381)
+Scripts: `build/alch381/` (from alch378; set `R` in each): apply.py, guard.py, unguard.py,
+regard.py UNIT BLOCKS; mkb.py, nest.py as before; log1.py PATH TEXT (appends a text file to a doc);
+seq.py ASM (lists each func_00161B00 call as `list <- item`, with branches and slot calls between:
+the fastest way to read the attribute-list builders); gen790.py/genbe0.py (block generators).
 try.sh writes its side-by-side diff (ours | target) to `build/try/alchemy_1DDC30.chk`.
-A block containing `Class::member(` text makes try.py look for a member symbol: put helper
-inline member definitions in the source, not in the block.
 
-alch378
-- igVertexArrayHelper vfunc84 (`func_00231CC0`, 956 bytes) exact on the first build: plain C,
-  `igRef<igIntList> x(create, igTakeOver)`, setCount/setCapacity/set inlines,
-  `igRef::instantiate(pool)` on the out-parameters, a qualified `igVertexArrayHelper::vfunc64`.
-- vfunc90 (912 bytes) guarded, one load short (row): the target re-reads `format` from the frame
-  for `format |= 2` after `format & 2`. C89 `igVec3f* p0;` before `int i0` fixed the loop.
-- func_002132F0 (1040 bytes) guarded at 171 (row). MWCC emits a small switch's compare chain in
-  the reverse of the source's case order (cases 2, 5/1, 3, 4 give the target's 4,3,1,5,2).
-  Left: case 2's own `move v0,zero` return, case 3's hoisted `lui`, the push's colouring.
+alch381
+- func_00235FC0, func_00236790, func_00236BE0 (igPsx2EnvironmentMapShader pass builders, 1052,
+  1096, 1332 bytes) exact on the first build each from func_002363E0's template. The append
+  order, not a pattern, decides each; `field = igRef<T>(create, igTakeOver);` and a block-scoped
+  `igRef<igTextureBindAttr> bind(..., igTakeOver)` matched as written.
+- func_002211F0 (fade geometry LOD step) not written: igIndexArray slot 0x5C is called with
+  (0, 0, -1) and slot 0x64 with (data, 0, 0, -1); the header's signatures are shorter and the
+  mangled names fixed (docs/proposed-names.md, alch381). Waits for the rename batch.
 
 Open targets, in order
-1. cands_range 100..500 smallest first: func_002211F0 (FP index fade, memcpy), func_00235FC0
-   (two igAttrList refs at 0x2C/0x28 filled with 34 func_00161B00 appends of this->_40.._78
-   and globals D_00474118, D_00473D48, D_00474058, ...; then FP tests of this->_2C against 1.0:
-   identify the class from the caller first), func_0020E070, func_0020FF70.
-2. vfunc90 row (a test form not CSE'd with the `|=`), func_002132F0 row (case 2's body).
-3. func_0020AD20, func_0020E680 (rows: colouring).
+1. func_0020E070 / func_0020FF70 (twins, 268 instructions each; read, not written). Shape of
+   0x20E070 (self in s5, a1 other): set = other->_34->_14 (an object list, searched by an
+   inline find with a frame copy of the key, -1 when absent). self->_34 mode 0: walk self->_20,
+   removeAt(i) (func_0013AA20) each item found in set, else i++; mode 1: from the end, remove
+   the last while it is found, stop at the first not found. Then for i < count (saved before
+   the loop): item = _20[i]; skip unless found in set; append &_20->_data[i] to self->_38 (inline
+   append, func_0013A480 grows); if item->getMeta() != igLightStateAttr::_Meta, look in self->_40
+   for an entry with func_00160750(entry, item) true: set _20[i] = entry (inline bounds-checked
+   set), append entry to self->_3C, done. Not found (or a light state attr): copy =
+   func_00160A90(item, 0); _20[i] = copy; append copy to _3C; func_00161B00(self->_40, copy);
+   release copy (igRef with igTakeOver). Find the class from func_0020EA50, its caller.
+2. cands_range 100..500 smallest first after these: vfuncDC/vfunc54 of igTransformSequence1_5,
+   func_002127C0, vfunc9C of igVertexArrayHelper, func_00209FF0, func_0021E480.
+3. vfunc90 row, func_002132F0 row (as alch378's hand-off).
 
-Skip: as the alch378 brief's Skip list (colouring rows, FP rows, data placement, argument types).
+Skip: as the alch381 brief's Skip list (colouring rows, FP rows, data placement, argument types),
+plus func_002211F0 until igIndexArray 0x5C/0x64 get their argument lists.
 Rows to read: igVertexArrayHelper vfunc90, func_002132F0, func_0020AD20.
