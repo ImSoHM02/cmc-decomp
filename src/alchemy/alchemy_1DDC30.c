@@ -330,6 +330,7 @@ extern "C" bool func_001668A0(igRegistry* registry, int section, const char* nam
 #include "alchemy/igAnimationTrackList.h" /* dcast2 */
 #include "alchemy/igDirectory.h" /* dcast2 */
 #include "alchemy/igGeometrySetAttr.h"
+#include "alchemy/placement.h"
 extern "C" void func_0013B7C0(igDirectory* directory, const char* name);
 extern "C" bool func_00213EF0(igGraphPath* path);
 extern igIntList** D_00474028; /* hand: alch208. 9991 buckets of vertex indices, hashed by position (func_002317C0) */
@@ -14050,7 +14051,6 @@ extern "C" void func_002258B0(UnkProjectorNode* node, const igMatrix44f* base) {
     func_001D9F90(gen0, &depth);
 }
 
-#ifdef NON_MATCHING
 extern igTraversalFunctionList* D_00473EA0;
 extern igTraversalFunctionList* D_00473EA8;
 extern "C" void func_00160A30(igObject* object, igObject* source, int mode);
@@ -14065,15 +14065,23 @@ struct UnkMetaFunction {
    traversal's table: the first runs the group traversal (func_0022ED40) on the light state
    set and every shader class, the second on the multi-texture shader and two other shader
    classes, with func_0020B760 for the environment-map shader. */
-#pragma explicit_zero_data off
 extern "C" void func_00225B90() {
     func_00160A30(D_00473EA0, D_00473CB0, 1);
     func_00160A30(D_00473EA8, D_00473CB0, 1);
-    igMetaObject* const metas[7] = {igLightStateSet::_Meta, igEnvironmentMapShader2::_Meta, igMultiTextureShader::_Meta,
-                              D_00473560, D_004735B0, igShader::_Meta, igShader2::_Meta};
+    int count;
+    int j;
+    igMetaObject* metas[7];
+    new (metas) igMetaObject*[7]();
+    metas[0] = igLightStateSet::_Meta;
+    metas[1] = igEnvironmentMapShader2::_Meta;
+    metas[2] = igMultiTextureShader::_Meta;
+    metas[3] = D_00473560;
+    metas[4] = D_004735B0;
+    metas[5] = igShader::_Meta;
+    metas[6] = igShader2::_Meta;
     for (int i = 0; i < 7; i++) {
-        int count = func_0015DFD0(metas[i]);
-        for (int j = 0; j < count; j++) {
+        count = func_0015DFD0(metas[i]);
+        for (j = 0; j < count; j++) {
             func_0022EC60(D_00473EA0, func_0015DF00(metas[i], j), func_0022ED40);
         }
     }
@@ -14082,16 +14090,12 @@ extern "C" void func_00225B90() {
                                 {D_004735B0, func_0022ED40},
                                 {igEnvironmentMapShader2::_Meta, (igTraversalFunction)func_0020B760}};
     for (int k = 0; k < 4; k++) {
-        int count = func_0015DFD0(pairs[k].meta);
-        for (int j = 0; j < count; j++) {
+        count = func_0015DFD0(pairs[k].meta);
+        for (j = 0; j < count; j++) {
             func_0022EC60(D_00473EA8, func_0015DF00(pairs[k].meta, j), pairs[k].function);
         }
     }
 }
-#pragma explicit_zero_data reset
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225B90);
-#endif
 
 
 /* Stores v at 0x70 and sets the colour attribute to black with v's fourth component as alpha. */
