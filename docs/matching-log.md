@@ -6773,3 +6773,6 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 
 ## alch407
 - `func_00148F10` (0x148F10, 740 instr, igIGBFile's meta-object buffer reader): written whole from the m2c draft and the asm; 710 -> 691 -> 696 diffs over three builds, guarded with a row (block `build/alch407/b3.txt`). Layout levers that moved it: the found arm nested with the version-mismatch return after it, and `else if (hasFields && D_0046E820)` for the placeholder arm. The record walk (`while (index < r[5]) { k = r[4]; r = (int*)buffer + k * words; }`) and both appends follow the asm's load order (the list count read before the value).
+
+## ps2l8
+- `func_002543B0` (251940): dumped; 6 variants at 9 (row). `func_00254CC0` 54 -> 2 (guarded), `func_0025B2E0` 173 -> 145 (guarded), `func_0025B670` 151 (guarded); `Ps2DrawFrame` gained `_0A0`, `_0B0lo : 2` and the `_160f` FBP view (anonymous union with `_160`); `D_0047D560` is `volatile`.
