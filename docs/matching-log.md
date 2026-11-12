@@ -6789,6 +6789,12 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 - `func_002526D0` (251940, 294): 159 -> 157 (C89 order fixes `s0`/`s1`); left with a row. Block `build/ps2l9/d0b.txt`.
 - Not started: 258890/258310 (GS packet siblings, `D_0047A5A4` bitfield at 0x40), 259590/258E80 (one record type per list), 2546F0 (irreducible flow), 240350 (`Ps2DrawFrame` bitfields).
 
+## ps2l10
+- `func_002526D0` (251940, 294): 157 -> 21, guarded. The products of the layout sizes are `sizeof` expressions: MWCC PS2's `sizeof` is 64-bit, so `a->_24 * (a->_08 * sizeof(float[3]))` narrows back to `short` with `dsll32`/`dsra32 16` as the game does. Left: the `% 2`/`% 3` remainders (row).
+- `func_00258890` (251940, 299): written whole, 203, guarded; the game keeps each packet-pointer increment unfolded (row). `Ps2Sched` grew `_34`.. `_3C` and the bit-5 `_40async` flag.
+- `func_00252B70`: the ps2l9 log line is the game's side: the game keeps `q++` as separate `addiu`s, ours folds. Indexed stores make it worse (226).
+- Not started: 258310, 259590, 258E80, 240350/2405C0 (need `Ps2DrawCtx` 0x00-0x174 laid out first), 261710/261BB0 (packet writers like 258890).
+
 ## alch408
 - igPsx2VisualContext `vfunc78` (0x1B4840, 686 instr): written whole from the asm and the m2c draft; 553 -> 16 diffs, guarded with a row. Levers that worked: C89 declarations in reverse of the s-register order (`buf, registry, color, stencil, depth` for s4..s0) and a C89 `int i;` for the search loop's a3; an `||` for a two-sided range test (`slti at` plus a shared delay-slot store); `x < 16 ? x : 16` / `x > 1 ? x : 1` clamps; two nested ifs inside `videoMode != 2 && videoMode != 3` where a four-case switch compares in the wrong form; a bool local for a registry read whose result the target masks with `andi 0xFF`; a file-local static inline for the display-mode call repeated in both arms. Left: one hoisted load per arm (row).
 
