@@ -15155,7 +15155,102 @@ extern "C" void func_0014F790(void* block) {
     func_0014F6B0(block)->vfuncF4(block);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014F7D0);
+/* hand: alch403. Hex dump of memory..memory+size: `width` bytes per value (1..8), `perLine` values
+   per line, each line led by its address in `digits` hex digits (none for 0); to the file
+   `fileName` when given, else to the report stream. One loop per width (a macro). */
+#define DUMP_WIDTH(format, value, step)                                          \
+    mask = (1 << (digits * 4)) - 1;                                              \
+    while (more) {                                                               \
+        if (showAddress) {                                                       \
+            if (digits < 8) {                                                    \
+                if (file) {                                                      \
+                    file->vfunc74("0x%0*x: ", digits,                            \
+                                  (unsigned int)memory & mask);  \
+                } else {                                                         \
+                    func_00164010("0x%0*x: ", digits,                            \
+                                  (unsigned int)memory & mask);  \
+                    func_00164260();                                             \
+                }                                                                \
+            } else {                                                             \
+                if (file) {                                                      \
+                    file->vfunc74("0x%08x: ", memory);                              \
+                } else {                                                         \
+                    func_00164010("0x%08x: ", memory);                              \
+                    func_00164260();                                             \
+                }                                                                \
+            }                                                                    \
+        }                                                                        \
+        for (i = 0; i < perLine; i++) {                                          \
+            if (file) {                                                          \
+                file->vfunc74(format, value);                                    \
+            } else {                                                             \
+                func_00164010(format, value);                                    \
+                func_00164260();                                                 \
+            }                                                                    \
+            memory = (unsigned char*)memory + step;                                                       \
+            if ((unsigned int)memory >= end) {                                        \
+                more = false;                                                    \
+                break;                                                           \
+            }                                                                    \
+        }                                                                        \
+        if (file) {                                                              \
+            file->vfunc74(D_00429A10);                                           \
+        } else {                                                                 \
+            func_00164010(D_00429A10);                                           \
+            func_00164260();                                                     \
+        }                                                                        \
+    }
+extern "C" void func_0014F7D0(unsigned int width, unsigned int perLine, unsigned int digits, void* memory,
+                              unsigned long long size, const char* fileName) {
+    bool showAddress = digits != 0;
+    bool more = true;
+    igFile* file = NULL;
+    unsigned int i;
+    unsigned long long end;
+    unsigned int mask;
+    if (width == 0) {
+        width = 1;
+    } else if (width > 8) {
+        width = 8;
+    }
+    if (fileName) {
+        if (!(file = igFile::instantiateFromPool(NULL))->vfunc5C(fileName, "w")) {
+            return;
+        }
+    }
+    end = (unsigned int)memory + size;
+    switch (width) {
+    case 1:
+        DUMP_WIDTH("%02x ", *(unsigned char*)memory, 1);
+        break;
+    case 2:
+        DUMP_WIDTH("%04x ", *(unsigned short*)memory, 2);
+        break;
+    case 3:
+        DUMP_WIDTH("%06x ", *(unsigned int*)memory & 0xFFFFFFull, 3);
+        break;
+    case 4:
+        DUMP_WIDTH("%08x ", *(unsigned int*)memory, 4);
+        break;
+    case 5:
+        DUMP_WIDTH("%010lx", *(unsigned long long*)memory & 0xFFFFFFFFFFull, 5);
+        break;
+    case 6:
+        DUMP_WIDTH("%012lx", *(unsigned long long*)memory & 0xFFFFFFFFFFFFull, 6);
+        break;
+    case 7:
+        DUMP_WIDTH("%014lx", *(unsigned long long*)memory & 0xFFFFFFFFFFFFFFull, 7);
+        break;
+    default:
+        DUMP_WIDTH("%016lx", *(unsigned long long*)memory, 8);
+        break;
+    }
+    if (file) {
+        file->vfunc60();
+        igObjectRef::release(file);
+    }
+}
+#undef DUMP_WIDTH
 
 extern "C" void func_0018ACA0();
 
@@ -25165,7 +25260,8 @@ void igStackMemoryPool::vfunc150(igEventTracker* tracker) {
     _eventTracker = tracker;
 }
 
-extern "C" void func_0014F7D0(unsigned int a, int b, int c, void* memory, unsigned long long size, const char* fileName);
+extern "C" void func_0014F7D0(unsigned int width, unsigned int perLine, unsigned int digits, void* memory,
+                              unsigned long long size, const char* fileName);
 
 void igStackMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
     func_0014F7D0(a, b, c, _rawMemory, _stackPtr - (unsigned int)_rawMemory, fileName);
