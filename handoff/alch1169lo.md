@@ -18,7 +18,7 @@ Done in alch421 (matching-log "## alch421")
   target re-reads `_count` inside setCapacity (draft keeps the first read).
 
 Open targets, in order
-1. vfunc60 left items (row): try the grow test with a `records` local / operand order first.
+1. vfunc60 left items (row): grow test with a `records` local next (operand order tried: no change).
 2. igEnvironmentMapShader2 `vfuncB8` (alchemy_1DDC30, 84 instr; base version): C8, BC, C4 with
    manager; `_configured = true`; with `_envMapTexture` an igAttrList from instantiateFromPool,
    func_00161B00 appends, `_applyType` = 2, func_00211920 / func_00114410 as in the Psx2
