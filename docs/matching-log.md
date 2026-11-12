@@ -6457,3 +6457,10 @@ Lane on the null-default delay slot (from `3ca24513`).
 - `func_00160060`: the select helper returning `int` (with `short limit`) scores 106 diff, worse than the guarded `short` helper (35); source unchanged.
 - igArenaMemoryPool `vfunc1A0`: not tried, its mangled name is `Fv` while the body reads a1/a2 (slot signature proposed).
 - igObjectDirEntry `vfunc60`, third try (`build/alch377/d60b.txt`): the loop without an `entry` local (each use through `entries->_data[i]`) still scores 77 diff; the compiler merges the reads the same way. Next: the element read through an igTObjectList accessor, or a compiler dump of the CSE.
+
+## colour4
+
+- igArenaMemoryPool `vfunc164` (180 bytes): exact, bare, with colour3's `if (chunk->_isLarge == 0)` lever.
+- igMallocMemoryPool `vfuncF4` (560 bytes): exact, bare: `bytes = (bytes + 3) & ~3;` before the overhead sum (dump: code selection emits the pad term first).
+- igVertexArray2Helper `vfuncE4`, `vfuncE8` (1292 bytes each): exact, bare: function-level `float x, y, z;` shared by the case 1 arm and the chain's vec2/vec3 arms (split webs). Inline helpers per list kind: 37 diff.
+- `func_00188020`, `func_00189B90`, igPsx2VisualContext `vfunc20`: not tried (clock). In func_00188020 the NULL-prefix branch calls only func_0016ACE0, so no real earlier `length` web is visible there.
