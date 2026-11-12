@@ -501,3 +501,5 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00135790` | `arkCoreInitSystem` (role name) | function | The ark core's second init stage: registry, media, driver database, plugin helper, system resource, CORE keys, system timer | alch400 |
 | `vfuncB0` of igNamedPoolTable (0x460A00 slot 0xB0) | returns `igResult` (typed by alch400) | function | func_00135790 passes a result slot | alch400 |
 | `func_0014F7D0` | `dumpMemory` (role name) | function | Hex dump of a memory range to a file or the report stream (`width, perLine, digits, memory, size, fileName`); igStackMemoryPool slot 0x144 calls it | alch403 |
+| `func_001451D0` / `func_00145220` / `func_00145290` / `func_00145300` | `igEventRecord::getArgType`, `setIntArg`, `setUnsignedArg`, `setStringArg` (role names) | function | The argument-slot accessors igEventTracker 0x64 calls per decoded argument (type 1 int, 2 unsigned, 3 string) | alch405 |
+| igEventTracker `vfunc64` | `decodeRecord(int offset, igEventRecord* record)` (role name) | function | Decodes the stored record at an offset of `_eventRecords` | alch405 |

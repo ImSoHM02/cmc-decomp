@@ -44,12 +44,14 @@ public:
     int _x14; /* 0x14 marker id of a type 13 record (0x78) */ /* hand: alch232 */
     int _x18; /* 0x18 set by 0x145070 */ /* hand: alch233 */
     int _x1C; /* 0x1C set by 0x145070 */ /* hand: alch233 */
-    char _data1[0xC];
+    int _x20; /* 0x20 decoded by 0x64 (flag 0x1000) */ /* hand: alch405 */
+    int _x24; /* 0x24 decoded by 0x64 (flag 0x2000) */ /* hand: alch405 */
+    const char* _x28; /* 0x28 an _annotations string, decoded by 0x64 (flag 0x4000) */ /* hand: alch405 */
     int _x2C; /* 0x2C set by both constructors */ /* hand: alch233 */
     const char* _name; /* 0x30 compared by 0x7C */ /* hand: alch231 */
     int _x34; /* 0x34 set by both constructors */ /* hand: alch233 */
     int _x38; /* 0x38 set by both constructors */ /* hand: alch233 */
-    char _data3[0x4];
+    const char* _x3C; /* 0x3C a _groups string, decoded by 0x64 (flag 0x100) */ /* hand: alch405 */
     int _x40; /* 0x40 cleared by 0x8C */ /* hand: alch231 */
     int _x44; /* 0x44 cleared by 0x8C */ /* hand: alch231 */
     unsigned int* _callStack; /* 0x48 null-ended code addresses (0x8C passes each to vfunc98) */ /* hand: alch231 */
