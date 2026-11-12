@@ -6760,3 +6760,9 @@ a `checkSpace` inline for the two `_30 + 0x110` tests, `sizes[k] > 2`; left: cou
 - igTgaLoader `vfunc54`: one mwdump of the s0/s1 colouring, findings in its row (the s0 winner is the moving row pointer r55, a copy of a call result, not the colour-map start).
 - igPsx2VisualContext `vfunc78` and igVertexArray2Helper `vfunc54` not started (no time for 688/872 instructions).
 - igTgaLoader `vfunc54`: `unsigned char* line;` declared first (C89) took it from 75 to 72 (s0/s1 fixed; an s1/s2 swap and the header byte schedule left). Still guarded.
+
+## ps2l7
+- `func_00252230` (251940): exact and linked. `int** pp` packet writer (`*(*pp)++ = x`); the first and last word are written as `q = *pp; *pp = q + 1; *q = X;` (the game loads the value after the pointer store there, ruling asked); `Ps2DrawFrame` gains `_030`/`_038`/`_068`/`_070`/`_110`/`_118` and its 0x1C0 size (`D_0047A9E0[]`).
+- `func_00251940` (251940): guarded, 159 diff (adjoint; minor fusion order, row).
+- `func_002543B0` (251940): guarded, 9 diff (two registers swapped, row).
+- `func_002566B0` (251940): 131 diff after two tries, not kept: the game does not narrow the `D_0047C6F8 + 3` load for the `sh` (as ps2l6's 244350) and does not fold the `p += 2` steps; `func_00257BB0` is called with a second argument (`a1 = k`).

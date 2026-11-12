@@ -53,13 +53,21 @@ struct Ps2Attr { char _00[8]; unsigned char _08; unsigned char _09; unsigned cha
 struct Ps2RegPair { int _00; int _04; };
 struct Ps2RegShort4 { short _00; short _02; short _04; short _06; };
 struct Ps2DrawFrame {
-    char _000[0x88];
+    char _000[0x30];
+    Ps2RegPair _030;
+    Ps2RegPair _038;
+    char _040[0x68 - 0x40];
+    Ps2RegPair _068;
+    Ps2RegPair _070;
+    char _078[0x88 - 0x78];
     Ps2RegShort4 _088;
     Ps2RegShort4 _090;
     char _098[0x100 - 0x98];
     Ps2RegPair _100;
     Ps2RegPair _108;
-    char _110[0x138 - 0x110];
+    Ps2RegPair _110;
+    Ps2RegPair _118;
+    char _120[0x138 - 0x120];
     Ps2RegPair _138;
     Ps2RegPair _140;
     char _148[0x150 - 0x148];
@@ -72,6 +80,7 @@ struct Ps2DrawFrame {
     char _180[0x1A8 - 0x180];
     int _1A8;
     int _1AC;
+    char _1B0[0x1C0 - 0x1B0];
 };
 extern Ps2DrawFrame* D_0047C420;
 extern int D_0047D588;
@@ -101,7 +110,46 @@ extern int D_0047D5A0;
 extern int D_0047D5E0;
 extern int D_0047D5E8;
 
+#ifdef NON_MATCHING
+extern "C" void func_00251940(float* m, float* adj)
+{
+    float m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33;
+    m00 = m[0];
+    m01 = m[1];
+    m02 = m[2];
+    m03 = m[3];
+    m10 = m[4];
+    m11 = m[5];
+    m12 = m[6];
+    m13 = m[7];
+    m20 = m[8];
+    m21 = m[9];
+    m22 = m[10];
+    m23 = m[11];
+    m30 = m[12];
+    m31 = m[13];
+    m32 = m[14];
+    m33 = m[15];
+    adj[0] = m11 * (m22 * m33 - m32 * m23) - m12 * (m21 * m33 - m31 * m23) + m13 * (m21 * m32 - m31 * m22);
+    adj[4] = -(m10 * (m22 * m33 - m32 * m23) - m12 * (m20 * m33 - m30 * m23) + m13 * (m20 * m32 - m30 * m22));
+    adj[8] = m10 * (m21 * m33 - m31 * m23) - m11 * (m20 * m33 - m30 * m23) + m13 * (m20 * m31 - m30 * m21);
+    adj[12] = -(m10 * (m21 * m32 - m31 * m22) - m11 * (m20 * m32 - m30 * m22) + m12 * (m20 * m31 - m30 * m21));
+    adj[1] = -(m01 * (m22 * m33 - m32 * m23) - m02 * (m21 * m33 - m31 * m23) + m03 * (m21 * m32 - m31 * m22));
+    adj[5] = m00 * (m22 * m33 - m32 * m23) - m02 * (m20 * m33 - m30 * m23) + m03 * (m20 * m32 - m30 * m22);
+    adj[9] = -(m00 * (m21 * m33 - m31 * m23) - m01 * (m20 * m33 - m30 * m23) + m03 * (m20 * m31 - m30 * m21));
+    adj[13] = m00 * (m21 * m32 - m31 * m22) - m01 * (m20 * m32 - m30 * m22) + m02 * (m20 * m31 - m30 * m21);
+    adj[2] = m01 * (m12 * m33 - m32 * m13) - m02 * (m11 * m33 - m31 * m13) + m03 * (m11 * m32 - m31 * m12);
+    adj[6] = -(m00 * (m12 * m33 - m32 * m13) - m02 * (m10 * m33 - m30 * m13) + m03 * (m10 * m32 - m30 * m12));
+    adj[10] = m00 * (m11 * m33 - m31 * m13) - m01 * (m10 * m33 - m30 * m13) + m03 * (m10 * m31 - m30 * m11);
+    adj[14] = -(m00 * (m11 * m32 - m31 * m12) - m01 * (m10 * m32 - m30 * m12) + m02 * (m10 * m31 - m30 * m11));
+    adj[3] = -(m01 * (m12 * m23 - m22 * m13) - m02 * (m11 * m23 - m21 * m13) + m03 * (m11 * m22 - m21 * m12));
+    adj[7] = m00 * (m12 * m23 - m22 * m13) - m02 * (m10 * m23 - m20 * m13) + m03 * (m10 * m22 - m20 * m12);
+    adj[11] = -(m00 * (m11 * m23 - m21 * m13) - m01 * (m10 * m23 - m20 * m13) + m03 * (m10 * m21 - m20 * m11));
+    adj[15] = m00 * (m11 * m22 - m21 * m12) - m01 * (m10 * m22 - m20 * m12) + m02 * (m10 * m21 - m20 * m11);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251940);
+#endif
 
 extern "C" void func_00251940(float* m, float* adj);
 extern "C" float func_00251D90(float a, float b, float c, float d, float e, float f, float g, float h, float i);
@@ -283,7 +331,71 @@ extern "C" int func_00252140(void)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252140);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252230);
+extern int D_003F93A0;
+extern int D_003F93A4;
+extern int D_003F93A8;
+extern int D_003F93AC;
+extern int D_003F93B0;
+extern int D_003F93B4;
+extern int D_003F93B8;
+extern int D_003F93C0;
+extern int D_003F93C8;
+extern Ps2DrawFrame D_0047A9E0[];
+
+extern "C" void func_00252230(int** pp, int n, int head)
+{
+    Ps2DrawFrame* f;
+    int* q;
+    if (head) {
+        q = *pp;
+        *pp = q + 4;
+        q[0] = D_003F93A0;
+        q[1] = D_003F93A4;
+        q[2] = D_003F93A8;
+        q[3] = D_003F93AC;
+    }
+    q = *pp;
+    *pp = q + 1;
+    *q = D_003F93C0;
+    *(*pp)++ = n;
+    if (n > 0) {
+        *(*pp)++ = n;
+    } else {
+        *(*pp)++ = 0x1234;
+    }
+    *(*pp)++ = n;
+    f = &D_0047A9E0[n > 1 ? n - 1 : 0];
+    *(*pp)++ = D_003F93B0;
+    *(*pp)++ = D_003F93B4;
+    *(*pp)++ = D_003F93B8;
+    if (n > 0) {
+        *(*pp)++ = f->_118._00;
+        *(*pp)++ = f->_118._04;
+        *(*pp)++ = 0x43;
+        *(*pp)++ = f->_038._00;
+        *(*pp)++ = f->_038._04;
+        *(*pp)++ = 7;
+        *(*pp)++ = f->_070._00;
+        *(*pp)++ = f->_070._04;
+        *(*pp)++ = 0x15;
+    } else {
+        *(*pp)++ = f->_110._00;
+        *(*pp)++ = f->_110._04;
+        *(*pp)++ = 0x42;
+        *(*pp)++ = f->_030._00;
+        *(*pp)++ = f->_030._04;
+        *(*pp)++ = 6;
+        *(*pp)++ = f->_068._00;
+        *(*pp)++ = f->_068._04;
+        *(*pp)++ = 0x14;
+    }
+    *(*pp)++ = 0;
+    *(*pp)++ = 0;
+    *(*pp)++ = 0x3F;
+    q = *pp;
+    *pp = q + 1;
+    *q = D_003F93C8;
+}
 
 #ifdef NON_MATCHING
 extern "C" void func_00252510(int i, unsigned int* a, unsigned int* b)
@@ -521,7 +633,117 @@ extern "C" void func_002536A0(Ps2Attr* a, int i, float* v)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00253710);
 
+#ifdef NON_MATCHING
+extern s64 D_0047CB78;
+extern s64 D_0047CB80;
+extern s64 D_0047CB88;
+extern s64 D_0047CB90;
+extern s64 D_0047CB98;
+extern s64 D_0047CBA0;
+extern s64 D_0047CBA8;
+extern s64 D_0047CBB0;
+extern s64 D_0047CBB8;
+extern s64 D_0047CBC0;
+extern int D_0047CBC8;
+extern int D_0047CBD8;
+extern int D_0047A4D0;
+extern unsigned int D_0047CA60;
+extern int D_0047C9A0;
+extern int D_0047C9A4;
+extern int D_0047C9A8;
+extern int D_0047C9B0;
+extern int D_0047CA28;
+extern int D_0047CFD0[];
+extern int D_0047CFF0;
+extern "C" void func_0024E7F0();
+extern "C" int func_00259AE0();
+extern "C" void func_00254F60();
+extern "C" void func_002558F0();
+extern "C" void func_00256930();
+
+extern "C" void func_002543B0(int mask)
+{
+    int flags = D_003F94D8 & mask;
+    if (flags) {
+        D_0047CB78++;
+    }
+    if (D_0047A4D0 == 0) {
+        if (flags & 4) {
+            D_0047CB90++;
+            func_0024E7F0();
+            flags = D_003F94D8 & mask;
+        }
+        if (flags & 0x193) {
+            D_0047CBD8 = func_00259AE0();
+            flags = D_003F94D8 & mask;
+            if (D_0047CBD8 == 0 || (D_0047CBD8 == 1 && (flags & 0x100))) {
+                if (flags & 0x10) {
+                    func_00254F60();
+                    flags |= 0x80;
+                    D_003F94D8 |= 0x80;
+                }
+                if (flags & 1) {
+                    func_002558F0();
+                    flags = D_003F94D8 & mask;
+                }
+                if (flags & 2) {
+                    if (D_0047A4D0 == 0) {
+                        unsigned int f = D_0047CA60;
+                        unsigned int has10 = f & 0x10;
+                        int n = 0;
+                        if (has10 && (f & 0x20)) {
+                            D_0047CFD0[n++] = D_0047C9A8;
+                        } else if (f & 0x20) {
+                            D_0047CFD0[n++] = D_0047C9A4;
+                        } else if (has10) {
+                            D_0047CFD0[n++] = D_0047C9A0;
+                        }
+                        if (f & 0x40) {
+                            D_0047CFD0[n++] = D_0047C9B0;
+                        }
+                        D_0047CFD0[n] = D_0047CA28;
+                        D_0047CFF0 = n + 1;
+                        if (D_0047CFF0 > 1) {
+                            D_0047CBC8 = 1;
+                        } else {
+                            D_0047CBC8 = 0;
+                        }
+                    }
+                }
+                if (flags & 0x80) {
+                    func_00256930();
+                }
+            }
+        }
+        if (flags & 1) {
+            D_0047CB80++;
+        }
+        if (flags & 2) {
+            D_0047CB88++;
+        }
+        if (flags & 0x10) {
+            D_0047CBA0++;
+        }
+        if (flags & 0x80) {
+            D_0047CBB8++;
+        }
+        if (flags & 8) {
+            D_0047CB98++;
+        }
+        if (flags & 0x100) {
+            D_0047CBC0++;
+        }
+        if (flags & 0x40) {
+            D_0047CBB0++;
+        }
+        if (flags & 0x20) {
+            D_0047CBA8++;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002543B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002546F0);
 
