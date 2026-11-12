@@ -15607,13 +15607,13 @@ void igVertexArrayHelper::vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr,
         for (i = 0; i < count; i++) {
             triangles += attr->getPrimLength(((unsigned int*)list->_data)[i]) - 2;
         }
-        unsigned int old = newAttr->_numPrims;
-        triangles += old;
+        unsigned int dst = newAttr->_numPrims;
+        triangles += dst;
         format = *attr->_vertexArray->vfunc5C();
         igRef<igVertexArray> vertices(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
         vertices->vfunc58(&format, triangles * 3, 0, 0);
         igVertexArray* previous = newAttr->_vertexArray;
-        unsigned int dst = old * 3;
+        dst *= 3;
         for (i = 0; i < dst; i++) {
             vfunc64(previous, vertices, i, i, &format);
         }
@@ -15631,13 +15631,13 @@ void igVertexArrayHelper::vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr,
                 if ((t & 1) == 0) {
                     unsigned int first = base + t;
                     for (int k = 0; k < 3; k++) {
-                        vfunc64(source, vertices, first + k, dst, &format);
+                        vfunc64(source, vertices, k + first, dst, &format);
                         dst++;
                     }
                 } else {
                     unsigned int first = base + t;
                     for (int k = 2; k >= 0; k--) {
-                        vfunc64(source, vertices, first + k, dst, &format);
+                        vfunc64(source, vertices, k + first, dst, &format);
                         dst++;
                     }
                 }
