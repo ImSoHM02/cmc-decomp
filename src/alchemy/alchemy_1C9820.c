@@ -3,11 +3,13 @@
 #include <math.h>
 #include <string.h>
 /* First, in this order, so that the typed lists' template instances are instantiated in the
-   order the original's tail shows: MWCC 3.0b52 emits the igTObjectList members in reverse
-   order of instantiation, then every igTDataList vfunc54 in reverse order of instantiation,
-   then every vfunc44 in that order (tmpl1). The original has igTObjectList<igVec3fList>,
-   <igRay>, <igVolume> (0x1DD8D0-0x1DD8F0), and runs from igTDataList<igMatrix44f>::vfunc54
-   (0x1DD7C0) to igTDataList<igMatrix44f>::vfunc44 (0x1DDC00). */
+   order the original's tail shows: MWCC 3.0b52 emits every igTDataList vfunc54 in reverse
+   order of instantiation, then the igTObjectList members in reverse order of instantiation,
+   then every vfunc44 in the vfunc54s' reverse (tmpl1). The original runs from
+   igTDataList<igMatrix44f>::vfunc54 (0x1DD7C0) through igTObjectList<igVec3fList>, <igRay>,
+   <igVolume> (0x1DD8D0-0x1DD8F0) to igTDataList<igMatrix44f>::vfunc44 (0x1DDC00). The
+   static lists' addresses (0x472758-0x4727B0) are in the same order as the function lists'
+   includes. */
 #include "alchemy/igIntersectionFunctionList.h"
 #include "alchemy/igExtendByFunctionList.h"
 #include "alchemy/igContainsFunctionList.h"
@@ -5932,37 +5934,3 @@ igMetaObject* igVectorMorphing::getMeta() {
 igMetaObject* igVolumeList::getMeta() {
     return _Meta;
 }
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD7C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD7D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD7E0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD7F0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD800);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD810);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD820);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD830);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD840);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD850);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD860);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD870);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD880);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD890);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD8A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD8B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DD8C0);

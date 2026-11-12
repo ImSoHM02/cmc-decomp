@@ -6,6 +6,12 @@
 #include "alchemy/igObject.h"
 
 class igDataList;
+/* hand: tmpl1. Declared first, in this order: MWCC 3.0b52 emits a file's template members by
+   class template in reverse order of first declaration, and the originals' tails have
+   igTNonRefCountedObjectList, then igTDataList's vfunc54, then igTObjectList, then
+   igTDataStack (1027D0, 1C9820, 18D5C0, 238790; docs/matching-log.md "## tmpl1"). */
+template <class T> class igTDataStack;
+template <class T> class igTObjectList;
 /* hand: alch3. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
    name unknown). */
 extern "C" void func_0013A370(igDataList* list, int capacity, int elementSize);
