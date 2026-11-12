@@ -1,28 +1,32 @@
-# alchemy_1DDC30 hand-off (after alch391)
-Scripts: `build/alch391/` (R set in apply.py, guard.py, ins.py, app.py). ins.py PATH LINE TEXT
-inserts a text file after a line; app.py DOC TEXT appends a text file to a doc. try.sh writes
-its diff to `build/try/alchemy_1DDC30.chk`. Run try.sh, cp and git as separate plain commands
-(a chained `cp; sed; try.sh` and a printf with backticks were refused by the harness).
+# alchemy_1DDC30 hand-off (after alch394)
+Scripts: `build/alch394/` (R set in apply.py, guard.py, regard.py, app.py, mkblk.py, gen68.py).
+chkdiff.py CHK prints the differing lines of try.sh's `build/try/alchemy_1DDC30.chk`.
+In the `.chk` ours is on the LEFT (function-relative addresses), the target on the RIGHT.
+mkblk.py NAME FIRST LAST OUT turns source lines into a `//== NAME` block (for a guarded body).
+Run try.sh, cp and git as separate plain commands (a chained sed/cat/try.sh line was refused).
 
-alch391 (no exact matches; two guarded near-matches with rows)
-- igTransformSequence1_5 `vfunc54` (0x22D8E0): 12 diff, block `build/alch391/s54b.txt`.
-  Left: `list`/`last` swap s1/s5. The ping-pong `(unsigned int)` / `(int)cycles & 1` spelling
-  waits for a ruling. vfunc60 (0x22E2D0) and vfunc68 (0x22DDD0) have the same time code: write
-  them from this body once it is settled.
-- `func_0021E480` (igIntersectTraversal geometry callback): 87 diff, block
-  `build/alch391/e480f.txt`. Left: i/attr swap s0/s5 and one missing release copy (`move a0,s2`).
-  `hasMeta(igNode::_Meta)`, reversed float declarations and a function-level `unsigned int i;`
-  were the levers.
-- igVertexArrayHelper `vfunc54`: not written; its first argument is an `igGeometry*` and it
-  calls slots 0x68/0x5C with arguments (docs/proposed-names.md, alch391 entry). Waits for a
-  rename batch.
+alch394 (nothing linked; three guarded bodies improved or added, rows updated)
+- igVertexArrayHelper `vfunc68` (0x22FB20): 21 -> 16 (block `build/alch394/h68d.txt`): one `dst`
+  variable (`dst = newAttr->_numPrims; ... dst *= 3;`) and `k + first`. Left: `i = 0`/`dst *= 3`
+  schedule around the `b`, and the five spilled locals' frame slots reversed. Past its cap: a
+  mwdump of the spill-slot order first.
+- igTransformSequence1_5 `vfunc54`, `vfunc60` (0x22E2D0), `vfunc68` (0x22DDF0): 12 diff each, all
+  the same `list`/`last` s1/s5 swap at the uniform branch's `_animationDuration` load. vfunc60/68
+  guarded from vfunc54's body (blocks s60a, s68a; gen68.py derives 68 from 60). Tried and failed:
+  `last = first + _animationDuration` in both branches (12), once after the if/else (246), `list`
+  before `last` (12), `last` before `end` (304). Next: a mwdump of the global CSE temp.
+  The ping-pong `(int)cycles & 1` still waits for its ruling.
 
 Open targets, in order
-1. igTransformSequence1_5 vfunc54's last swap (row), then vfunc60/vfunc68 from it.
-2. `func_00209FF0` (296 instructions, alchemy_1DDC30; data-stack pushes through
-   func_0022AF20, func_00201A90/func_00201B60; m2c draft in alchemy_2078B0).
-3. The rest of `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20 100 500`, smallest first.
-4. igVertexArrayHelper vfunc7C/vfunc90 rows (colour7 lead).
+1. `func_00209FF0` (296 instructions; attr-stack top inline, data-stack pushes through
+   func_0022AF20, func_00201A90; m2c draft in m2c/alchemy/alchemy_2078B0).
+2. igMorphInstance `vfunc64` (0x220500, 300 instructions: positions then normals (flag bits 1/2)
+   of `_privateBase` transformed through func_001DB7E0/func_001DB710, vertex-array locks by
+   value; makes `_privateBase` from `_base` first). Read, not written.
+3. `func_002239D0` (300), then the rest of `cands_range.py alchemy/alchemy_1DDC30 1DDC30 23DC20
+   100 500`, smallest first.
+4. `func_0021E480` (row, 87).
 
-Skip: as the alch391 brief's Skip list, plus every function with a hard-functions row.
-Rows to read: igTransformSequence1_5 vfunc54, func_0021E480 (both alch391).
+Skip: the brief's Skip list; igTransformSequence1_5 `vfuncE0` (slot signature, proposed-names
+alch394 entry); every function with a hard-functions row.
+Rows to read: igVertexArrayHelper vfunc68; igTransformSequence1_5 vfunc54 and its vfunc60/68 row.
