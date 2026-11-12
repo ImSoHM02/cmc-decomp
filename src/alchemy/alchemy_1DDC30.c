@@ -12690,7 +12690,25 @@ extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002157C0);
+extern "C" char D_0043A8F0[]; /* "configuration" */
+
+/* The "fileName" value of the implementation's "configuration" section, or a null string
+   (lane alch399). */
+extern "C" igStringRef func_002157C0(igIniShaderFactory* factory) {
+    if (!func_00214D40(factory, false)) {
+        return igStringRef();
+    }
+    int section = func_00165E70(factory->_implementation, D_0043A8F0, 0);
+    if (section == -1) {
+        return igStringRef();
+    }
+    igStringRef fileName;
+    bool found = func_00166360(factory->_implementation, section, D_0043A8D8, &fileName, D_0043A8C0, 0);
+    if (!found) {
+        return igStringRef();
+    }
+    return fileName;
+}
 
 igRef<igStringObj> igIniShaderFactory::vfunc58(const char* name) {
     igRef<igStringObj> value = NULL;
