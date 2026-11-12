@@ -9824,7 +9824,7 @@ extern "C" int func_00204560(igCommonTraversal* traversal, igGeometry* geometry)
 }
 
 extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal);
-extern "C" int func_001A0950(igImage* image, int format, igImage* source);
+extern "C" bool func_001A0950(igImage* image, int format, igImage* source);
 extern "C" void func_0022AB20(igSorter* sorter, int a, int b);
 extern "C" void func_0022AC30(igSorter* sorter);
 extern igAttr* D_00473C08;
@@ -15581,9 +15581,144 @@ extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader) {
     func_00161B00(pop2, shader->_envMapTextureFunc);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00236790);
+extern igRef<igAttr> D_00473D50; /* a shared attribute of the gloss pass (type not yet known) */
+extern igRef<igAttr> D_00473D68; /* a shared attribute of the gloss pass (type not yet known) */
+/* Builds the PS2 environment-map shader's three passes when it has a gloss map: pass 1 the diffuse
+   texture (with a diffuse bind), pass 2 the gloss map, pass 3 the environment map with the blend
+   function's source set to 8. D_00474040 and D_00473D40 are popped after the last pass. */
+extern "C" void func_00236790(igPsx2EnvironmentMapShader* shader) {
+    igRef<igAttrList> push1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igAttrList> pop1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    func_00161B00(shader->_attrPushLists, push1);
+    func_00161B00(shader->_attrPopLists, pop1);
+    igRef<igAttrList> push2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igAttrList> pop2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    func_00161B00(shader->_attrPushLists, push2);
+    func_00161B00(shader->_attrPopLists, pop2);
+    igRef<igAttrList> push3(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igAttrList> pop3(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    func_00161B00(shader->_attrPushLists, push3);
+    func_00161B00(shader->_attrPopLists, pop3);
+    func_00161B00(push1, D_00474040);
+    func_00161B00(pop3, D_00474040);
+    if (shader->_diffuseTextureBind) {
+        func_00161B00(push1, D_00473D40);
+        func_00161B00(pop3, D_00473D40);
+        func_00161B00(push1, shader->_diffuseTextureBind);
+        func_00161B00(pop1, shader->_diffuseTextureBind);
+        func_00161B00(push1, shader->_diffuseTextureFunc);
+        func_00161B00(pop1, shader->_diffuseTextureFunc);
+        func_00161B00(push1, shader->_diffuseBlendState);
+        func_00161B00(pop1, shader->_diffuseBlendState);
+        func_00161B00(push1, shader->_diffuseCoordSource);
+        func_00161B00(pop1, shader->_diffuseCoordSource);
+    } else {
+        func_00161B00(push2, D_00473D40);
+        func_00161B00(pop3, D_00473D40);
+    }
+    shader->_envMapTextureFunc->_mode = 0;
+    func_00161B00(push2, shader->_envMapTextureFunc);
+    func_00161B00(pop3, shader->_envMapTextureFunc);
+    func_00161B00(push2, D_00473D50);
+    func_00161B00(pop2, D_00473D50);
+    func_00161B00(push2, shader->_glossMapCoordSource);
+    func_00161B00(pop2, shader->_glossMapCoordSource);
+    func_00161B00(push2, shader->_glossMapTextureBind);
+    func_00161B00(pop2, shader->_glossMapTextureBind);
+    func_00161B00(push2, D_00474100);
+    func_00161B00(pop2, D_00474100);
+    func_00161B00(push2, D_00473D68);
+    func_00161B00(pop2, D_00473D68);
+    func_00161B00(push3, shader->_envMapTexGenMatrix);
+    func_00161B00(pop3, shader->_envMapTexGenMatrix);
+    func_00161B00(push3, D_00473D48);
+    func_00161B00(pop3, D_00473D48);
+    shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)8);
+    func_00161B00(push3, shader->_envMapBlendFunc);
+    func_00161B00(pop3, shader->_envMapBlendFunc);
+    func_00161B00(push3, shader->_envMapCoordSource);
+    func_00161B00(pop3, shader->_envMapCoordSource);
+    func_00161B00(push3, D_00474058);
+    func_00161B00(pop3, D_00474058);
+    func_00161B00(push3, shader->_envMapTextureBind);
+    func_00161B00(pop3, shader->_envMapTextureBind);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00236BE0);
+/* Builds the PS2 environment-map shader's single three-pass set-up with a gloss map (the multi-pass
+   attribute set to 3): the environment map, the gloss map on texture unit 1 (a gloss coordinate
+   source shared with the diffuse one is replaced by a new one first) and, with a diffuse bind, a
+   new bind of the diffuse texture with its function and coordinate source on unit 2. */
+extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader) {
+    if (shader->_glossMapCoordSource == shader->_diffuseCoordSource) {
+        shader->_glossMapCoordSource = igRef<igTextureCoordSourceAttr>(igTextureCoordSourceAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+        shader->_glossMapCoordSource->setMode((IG_GFX_TEXTURE_COORD_SOURCE)0);
+        shader->_glossMapCoordSource->vfunc7C(shader->_glossTextureCoordIndex);
+    }
+    igRef<igAttrList> push(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    igRef<igAttrList> pop(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+    func_00161B00(shader->_attrPushLists, push);
+    func_00161B00(shader->_attrPopLists, pop);
+    shader->_multiPassEnable->setNumPasses(3);
+    func_00161B00(push, shader->_multiPassEnable);
+    func_00161B00(pop, shader->_multiPassEnable);
+    func_00161B00(push, D_00474118);
+    func_00161B00(pop, D_00474118);
+    func_00161B00(push, D_00473D48);
+    func_00161B00(pop, D_00473D48);
+    func_00161B00(push, shader->_envMapTexGenMatrix);
+    func_00161B00(pop, shader->_envMapTexGenMatrix);
+    func_00161B00(push, D_00473D40);
+    func_00161B00(pop, D_00473D40);
+    func_00161B00(push, shader->_envMapCoordSource);
+    func_00161B00(pop, shader->_envMapCoordSource);
+    func_00161B00(push, D_00474058);
+    func_00161B00(pop, D_00474058);
+    func_00161B00(push, shader->_envMapTextureBind);
+    func_00161B00(pop, shader->_envMapTextureBind);
+    shader->_envMapTextureFunc->_mode = 0;
+    func_00161B00(push, shader->_envMapTextureFunc);
+    func_00161B00(pop, shader->_envMapTextureFunc);
+    shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)1);
+    shader->_envMapBlendFunc->setDst((IG_GFX_BLENDING_FUNCTION)0);
+    func_00161B00(push, shader->_envMapBlendFunc);
+    func_00161B00(pop, shader->_envMapBlendFunc);
+    func_00161B00(push, D_00473D68);
+    func_00161B00(pop, D_00473D68);
+    shader->_glossMapCoordSource->vfunc5C(1);
+    func_00161B00(push, shader->_glossMapCoordSource);
+    func_00161B00(pop, shader->_glossMapCoordSource);
+    shader->_glossMapTextureBind->vfunc5C(1);
+    func_00161B00(push, shader->_glossMapTextureBind);
+    func_00161B00(pop, shader->_glossMapTextureBind);
+    func_00161B00(push, D_00474070);
+    func_00161B00(pop, D_00474070);
+    shader->_glossMapTextureFunc->vfunc5C(1);
+    shader->_glossMapTextureFunc->_mode = 0;
+    func_00161B00(push, shader->_glossMapTextureFunc);
+    func_00161B00(pop, shader->_glossMapTextureFunc);
+    func_00161B00(push, D_00474130);
+    func_00161B00(pop, D_00474130);
+    func_00161B00(push, D_004740E8);
+    func_00161B00(pop, D_004740E8);
+    if (shader->_diffuseTextureBind) {
+        func_00161B00(push, D_00474088);
+        func_00161B00(pop, D_00474088);
+        igRef<igTextureBindAttr> bind(igTextureBindAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
+        bind->vfunc5C(2);
+        bind->vfunc7C(shader->_diffuseTextureBind->_texture);
+        func_00161B00(push, bind);
+        func_00161B00(pop, bind);
+        shader->_diffuseTextureFunc->vfunc5C(2);
+        shader->_diffuseCoordSource->vfunc5C(2);
+        func_00161B00(push, shader->_diffuseTextureFunc);
+        func_00161B00(pop, shader->_diffuseTextureFunc);
+        func_00161B00(push, shader->_diffuseCoordSource);
+        func_00161B00(pop, shader->_diffuseCoordSource);
+    } else {
+        func_00161B00(push, D_004740B8);
+        func_00161B00(pop, D_004740B8);
+    }
+}
 
 void igPsx2EnvironmentMapShader::vfuncB0(int mode) {
 }
