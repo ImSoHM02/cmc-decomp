@@ -6707,3 +6707,13 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - igEnvironmentMapShader2 `vfuncBC` (0x210590, 364 bytes) and `vfuncC0` (0x2106D0, 276 bytes): exact on the second build (block `build/alch397/bcb.txt`). The first build with all four as igRefs (`instantiate`, `= NULL`) was 134 and 3 diff: slot 0xBC stores the first three with no release and slot 0xC0 releases them by hand inside `if (p) { igObjectRef::release(p); p = NULL; }` (its branch skips the store), while the alpha state has `instantiate`'s release and an unconditional `= NULL`. So the first three are plain pointers.
 - igPsx2EnvironmentMapShader `vfuncBC` (0x235200, 1616 bytes): exact on the first build (`build/alch397/p2bca.txt`, placed below the shared-attribute externs by `build/alch397/putp2.py`). The base slot first (`igEnvironmentMapShader2::vfuncBC()`), then eleven `if (!D) { D.instantiate(func_00160E30(this)); D->setters; }` blocks in the target's order; the matrix-opt and texture-matrix states share one test.
 - `func_00202E70` (0x202E70, 240 bytes): exact on the second build (`build/alch397/e70a.txt`): an igAABox from the NULL pool set to the attr's vertex bounds (`func_00202AD0`) extends the volume, then `unsigned char kind = (*attr->_vertexArray->vfunc5C() & 0xF0) >> 4; return kind <= 0;` (the target's `slt zero, kind` then `xori 1`; `<= 0` on the promoted byte, open for a ruling). The first build with `igTakeOver` lacked the take-over tag's zero byte: `igTakeReference()` stores it.
+
+## colour13
+
+PS2 layer, 3.0.3-020716, dump first. `func_00243C20` linked (576 bytes): block-scoped term locals per case,
+declared `bm, rm, gm, am`, assigned g, r, b, a (function-level locals: 85-88 diffs, the webs at sites 2-4 numbered
+in assignment order; `r, g, b` declarations: 123-124; `(a ? 0 : K)` inline instead of `am`: 4, the last `or`'s operand
+order). `func_00249860`/`func_00249C60` guarded (155/157 diffs, all a v1/a0 swap that moves two instructions): the
+`D_0047A950` CSE temp v36 is below the `? 4 : 0` select v42; sim wants v36 above v42 or v42 just above the arguments;
+`&&` with a constant, function-level and block-scoped locals and `static inline` flag helpers changed nothing.
+`func_0024DB90` dumped: `n * 4` is a low CSE temp (s1) where the game's is late; three spellings, no change.
