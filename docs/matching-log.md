@@ -6457,3 +6457,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - `func_00160060`: the select helper returning `int` (with `short limit`) scores 106 diff, worse than the guarded `short` helper (35); source unchanged.
 - igArenaMemoryPool `vfunc1A0`: not tried, its mangled name is `Fv` while the body reads a1/a2 (slot signature proposed).
 - igObjectDirEntry `vfunc60`, third try (`build/alch377/d60b.txt`): the loop without an `entry` local (each use through `entries->_data[i]`) still scores 77 diff; the compiler merges the reads the same way. Next: the element read through an igTObjectList accessor, or a compiler dump of the CSE.
+
+## alch379
+- igGeometryAttr1_5 `vfunc80` (400 bytes): exact and bare. func_00202AD0's loop with six float locals; `minX = minY = minZ = 1e20f;` chained, declared `float minZ, minY, minX;` (Z first, which gives f25..f23), and the twin's second `v = ...` before the max tests (the target reloads each component).
+- `func_001DCC60` (1796 bytes): exact and bare, second try. A static inline `colorFloat(byte) { return byte / 255.0f; }` used 22 times, cases in layout order 2, 0, 3, 4, 1, 5, 6, and `color->w = 0.0f;` first in cases 3 and 4.
+- `func_0010F4F0` (1448 bytes): guarded at 19 diff (only the four inline stack temporaries' order). igObjectList::insertSorted now returns its index (bytes unchanged in the full build). Row.
+- `func_001D55A0` (1340 bytes): guarded at 243 diff; the hoisted closer int and the stack index are right, the shared in-loop failure block and s6/s7/fp are not. Row.
