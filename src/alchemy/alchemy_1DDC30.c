@@ -12027,54 +12027,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB8__23igEnvironmentM
 void igEnvironmentMapShader2::vfuncB0(int mode) {
 }
 
-#ifdef NON_MATCHING
-extern "C" void func_0014F610(void* block);
-extern "C" void func_0019FC00(igImage* image, const igStringRef& name);
-extern "C" void func_001A3A70(igImage* image, unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned short x, unsigned short y);
-extern "C" void func_00113D50(igTextureCubeAttr* attr, igImage* image, int index);
-extern "C" void func_00212190(unsigned int width, unsigned int height, int bytesPerPixel, igImage* face1, igImage* face0, igImage* face3, igImage* face2, igImage* face5, igImage* face4, unsigned char* pixels);
-extern "C" char D_0043A880[]; /* "SphereImage" */
-
-/* Joins the six faces of a cube texture into one image (the faces first converted to format 7
-   when the first one has a palette), then gives the texture that image (lane alch399). */
-extern "C" void func_00211920(igTextureCubeAttr* texture) {
-    igRef<igImage> faces[6];
-    for (int i = 0; i < 6; i++) {
-        faces[i] = texture->_cubeImage[i];
-        if (!faces[i]) {
-            return;
-        }
-    }
-    if (faces[0]->_pClut) {
-        for (int i = 0; i < 6; i++) {
-            igRef<igImage> converted(igImage::instantiateFromPool(func_00160E30(texture)), igTakeOver);
-            if (!func_001A0950(converted, 7, faces[i])) {
-                if (i > 0) {
-                    return;
-                }
-                break;
-            }
-            faces[i] = converted;
-        }
-    }
-    igImage* first = faces[0];
-    unsigned int width = first->_px;
-    unsigned int height = first->_py;
-    int bytesPerPixel = (int)(first->_bitsRed + first->_bitsGrn + first->_bitsBlu + first->_bitsAlpha + first->_bitsIdx + first->_bitsInt + first->_bitsDepth) / 8;
-    int size = width * height * bytesPerPixel;
-    unsigned char* pixels = (unsigned char*)func_0014F420(size);
-    memset(pixels, 0, size);
-    func_00212190(width, height, bytesPerPixel, faces[1], faces[0], faces[3], faces[2], faces[5], faces[4], pixels);
-    igRef<igImage> image(igImage::instantiateFromPool(func_00160E30(texture)), igTakeOver);
-    func_0019FC00(image, igStringRef(D_0043A880));
-    func_001A3A70(image, pixels, faces[0]->_pfmt, width, height);
-    func_0014F610(pixels);
-    func_00113D50(texture, image, 0);
-    texture->_source = IG_GFX_TEXTURE_SOURCE_IMAGE;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00211920);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212190);
 
