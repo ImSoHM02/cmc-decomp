@@ -6665,3 +6665,9 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - Correction: try.sh's `.chk` has ours on the left and the target on the right; the igVertexArrayHelper `vfunc68` row now says which side is which.
 - igTransformSequence1_5 `vfunc54`: `last = first + _animationDuration;` in the uniform branch too (s54o) 12; one assignment after the if/else (s54p) 246. Row updated.
 - igTransformSequence1_5 `vfunc60` (0x22E2D0) and `vfunc68` (0x22DDF0) written from vfunc54's body (`*q = *vfuncAC(i);`, `*v = *vfuncA0(i);`, `*lastTime` for `_lastTime`; vfunc68 ends with `func_0022D180` then `func_0022D5C0`): 12 diff each, the same s1/s5 swap; guarded with one row. `list` declared before `last` on vfunc60: 12.
+
+## colour10
+
+- igPointSpriteExt `vfunc78` (alchemy_1911B0): 20 -> 6, guarded (block `build/colour10/v78h.txt`): `float* corner = corners[j];`, `int first = index * 6;` and `int i; int j;` in that order in arm 1. Left: arm 3's six `add.s` operand orders; `size->x`/`size->y` direct: 366; a local `igVec2f size` copy: 6.
+- igAttrPool `vfunc30` (alchemy_1027D0): dumped; stays 15 (function-level `meta`: 15; `_validity & 4` written out: 62; template getter in an initialiser: 77).
+- igPsx2File `vfunc54` (alchemy_1169E0): dumped; the tail is `bgez` at code selection, the target's `slt at` needs a compare against a register zero (see the row).
