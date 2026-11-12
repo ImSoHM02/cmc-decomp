@@ -9666,7 +9666,19 @@ extern "C" igRef<igVertexArray2> func_00202E40(UnkGeometryAttr2* attr) {
     return attr->_vertexArray;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202E70);
+/* hand: alch397. Extends the volume by the attr's vertex bounds; true when the vertex format's
+   bits 4..7 are zero (the kind igGeometry::vfunc64 tests). */
+extern "C" bool func_00202E70(igVolume* volume, igGeometryAttr* attr) {
+    igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference());
+    igVec3f min;
+    igVec3f max;
+    func_00202AD0(attr, &min, &max);
+    box->_min = min;
+    box->_max = max;
+    func_001D97D0(volume, box);
+    unsigned char kind = (*attr->_vertexArray->vfunc5C() & 0xF0) >> 4;
+    return kind <= 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202F60);
 
