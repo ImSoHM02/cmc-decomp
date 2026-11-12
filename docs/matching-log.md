@@ -7143,3 +7143,6 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - `func_00389E30` guarded (9 diff, colouring only; equiv_check OK).
 - Scripts in `build/gamefresh4/`: `t.sh UNIT TAG` (try.sh on `TAG.txt`, prints the diff), `put.py`, `blockscan.py` (now reads `build/gamefresh4/cands.txt`), `insline.py FILE N TEXTFILE`. equiv_check needs the venv Python (`build/tools-shared/venv/Scripts/python.exe`).
 - `func_00393150` (game_38C400) left bare: the 17-diff draft drew an equiv_check WARN (folded `+0xA` record address); its prototype now takes `UnkActor *actor` (row). `bool ok` gives the game's `daddiu v0, zero, 1`.
+
+## alch431
+- igArenaMemoryPool `vfuncE4` (0x17C5F0) guarded at 618 vs 620, 435 lines differ (was INCLUDE_ASM, 565, equiv WARN): `int chunk = n + 12; total += (chunk + 7) & ~7;` keeps `addiu 12` / `addiu 7` apart (the `int` intermediate stops the fold to `+ 19`); C89 `char* raw; char* p;` for p s0 / raw s1. equiv_check NOTE, no WARN. Left: the sentinel `-4`, guard s2 (row).
