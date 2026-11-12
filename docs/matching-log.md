@@ -6851,18 +6851,23 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
 - `score.py`, `progress.py` (matched) and `bytes_check.py` (summary: "N guarded, N bare INCLUDE_ASM, N matched"; `--guarded` also prints `ASM` lines) use it. Corrected count on `5a1ef8f3`, fresh build: `matched functions 8686 -> 8686`. In `progress.py` matched and linked are now the same for every unit with a C file, so the README's two columns show the same numbers until one of them is dropped.
 
 ## link1
-- Units `alchemy_18D5C0`, `alchemy_238790`, `alchemy_1911B0`, `alchemy_1027D0`, `alchemy_1C9820`. Removing a bare `INCLUDE_ASM` of a template or inline copy is enough when MWCC 3.0b52's weak copy lands at the original address. `tools/cc.py` `dead_strip()` keeps a weak copy whose name is one of the unit's function files (`unit_functions()`), and that file still exists in `asm/nonmatchings/`. Nothing else changed: no `symbol_addrs.txt` entry, no source move. Each removal batch got one full build, and each build printed the OK line.
-- 11 functions are now linked from C (bare count 175 -> 164, `guarded.py --list`: 181 at 100% linked from assembly, 8697 matched):
+- Units `alchemy_18D5C0`, `alchemy_238790`, `alchemy_1911B0`, `alchemy_1027D0`, `alchemy_1C9820`. Removing a bare `INCLUDE_ASM` of a template or inline copy is enough when MWCC 3.0b52's weak copy lands at the original address. `tools/cc.py` `dead_strip()` keeps a weak copy whose name is one of the unit's function files (`unit_functions()`), and that file still exists in `asm/nonmatchings/`. No `symbol_addrs.txt` entry or tool change was needed. Each removal batch got one full build, and each build printed the OK line.
+- Template member order, measured on 238790 and 1911B0 and confirmed by moving includes:
+  - MWCC 3.0b52 emits the members of class templates after the file's functions.
+  - It goes template by template in reverse order of the templates' declaration: `igTNonRefCountedObjectList`, `igTObjectList`, `igTDataStack`, `igTDataList`.
+  - Within one template, it emits the instances in reverse order of instantiation, which is when the first derived class's header is read.
+  - To get the original order, the source includes the header of the instance that should come last first, before the `alchemy_twins.py` block so a regeneration keeps it.
+- 20 functions are now linked from C (bare count 175 -> 155):
   - 18D5C0: all 3 at the unit's end (0x191160, 0x191170, 0x191180). The old comment about igNonRefCountedObjectStack's vtable no longer applies.
-  - 238790: 0x23DBF0 `igTDataStack<igMatrix44f>::vfunc44`.
-  - 1911B0: 0x1A4CD0/0x1A4CF0/0x1A4D20 `igVec2f`/`igVec4f`/`igVec3f::operator=` and 0x1AA060 `igRef<igUnsignedCharList>` destructor.
+  - 238790: all 5 (0x23DB90-0x23DBF0). `igMatrixObjectList.h` and `igMatrixStack.h` are included first.
+  - 1911B0: 9.
+    - 0x1A4CD0/0x1A4CF0/0x1A4D20 `igVec2f`/`igVec4f`/`igVec3f::operator=`.
+    - 0x1AA060 `igRef<igUnsignedCharList>` destructor.
+    - The five tail `vfunc58` (0x1C97D0-0x1C9810), with `igVertexDataList.h` included first.
   - 1027D0: 0x10FAA0 `igRef<igAttrList>` destructor.
   - 1C9820: 0x1D90E0/0x1D9160 `igRef<igVolume>`/`igRef<igVolumeList>` destructors.
 - Left as assembly, by cause:
-  - The original order differs from what the compiler emits.
-    - 238790: the original has NRC<igMatrixObject>, OL<igDataPump>, OL<igMatrixObject>, DS<long>, DS<igMatrix44f>. The C emits NRC, OL<igMatrixObject>, OL<igDataPump>, DS<igMatrix44f>, DS<long>. The C also instantiates `igTDataStack<igObject*>`/`igTDataList<igObject*>` through igNonRefCountedObjectStack, and the original unit does not.
-    - 1911B0 tail (0x1C97D0-0x1C9810): the C puts `igTObjectList<igVertexData>::vfunc58` second, and the original has it last.
-    - 1C9820 tail (37 functions): see its hard-functions row. The original emits per member (all `vfunc54`, then `vfunc58`, then `vfunc44` in reverse), and MWCC emits per class.
+  - 1C9820 tail (37 functions): see its hard-functions row. The original order is all `vfunc54`, then the three `vfunc58`, then the `vfunc44` in reverse. The include rule can't produce that while `vfunc44` and `vfunc54` are members of one template (`igTDataList<T>`, include/alchemy/igDataList.h). Next: try `vfunc54` and `vfunc44` in two templates (a base and a derived one) in that header. That is a header change for every unit using `igTDataList`.
   - The first user is still assembly.
     - 1911B0 0x1928D0 `igRef<igVertexStream>` destructor: it follows `instantiateVtable__14igVertexArray2Fv`, which is still an `INCLUDE_ASM`. Without that function the copy lands at 0x19AFB0.
     - 1911B0 0x1ADB10 `igRef<igUnsignedShortList>` destructor: only the guarded `vfuncEC` instantiates it, so the real build has no copy. Removing it fails the link through alchemy_1DDC30's reference.
@@ -6870,7 +6875,7 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
     - 1027D0: its copies sit after each original file's last function (`arkRegisterFields` of igViewportAttr, then 0x103040/0x1030C0; of igGeometryMaskAttr, then 0x10A3D0-0x10A4D0; 0x10FC20 after `func_0010FC10`; 0x116460-0x1165C0 between other functions).
     - One compile emits each copy once, after its first user in the whole unit, so these 18 only fit once the unit is cut at those file boundaries.
     - `func_00106D50` keeps its file name for game C (ivt4) and also failed the link.
-- Scripts in `build/link1/`:
+- Scripts in `build/link1/`, not committed:
   - `unlink.py UNIT LIST [--dry] [--skip STEMS]` removes a unit's listed bare `INCLUDE_ASM` lines.
   - `where.py UNIT LIST` gives the map address against the original for each.
-  - `textorder.py OBJ` lists an object's kept functions in section order: after which function MWCC put each weak copy.
+  - `textorder.py OBJ [--all]` lists an object's functions in section order.
