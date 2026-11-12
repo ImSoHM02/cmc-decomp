@@ -9592,7 +9592,293 @@ extern "C" int func_001B15F0(igTgaLoader* loader, int imageType, int width, int*
     return *format;
 }
 
+#ifdef NON_MATCHING
+/* The 18-byte TGA file header, read as one block. */
+struct UnkTgaHeader {
+    unsigned char idLength;
+    unsigned char colorMapType;
+    unsigned char imageType;
+    unsigned char colorMapStart[2];
+    unsigned char colorMapLength[2];
+    unsigned char colorMapDepth;
+    unsigned char xOrigin[2];
+    unsigned char yOrigin[2];
+    unsigned char width[2];
+    unsigned char height[2];
+    unsigned char pixelDepth;
+    unsigned char descriptor;
+};
+extern "C" const unsigned char D_003F313F[][4]; /* image kind by TGA type and pixel bytes (from 1) */
+extern "C" const unsigned char D_003F3170[];    /* flags by image kind: 1 has a colour map */
+extern "C" const unsigned char D_003F3180[];    /* 5-bit to 8-bit channel expansion */
+extern "C" void* func_0014F420(size_t size);
+
+bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
+    int mapBytes;
+    int mapLength;
+    int kind;
+    int mapStart;
+    igClut* clut;
+    int opaque;
+    bool bottomUp;
+    int flags;
+    int row;
+    IG_GFX_TEXTURE_FORMAT texFormat;
+    UnkTgaHeader header;
+    unsigned char pixel[4];
+    int imageSize;
+    int bytesPerRow;
+    unsigned int depth;
+    int format;
+    int quality;
+    int sbpr;
+    unsigned short width;
+    unsigned short height;
+    unsigned short conv;
+    bool rle;
+    _file = igFile::instantiateFromPool(NULL);
+    igRef<igFile>::release(_file);
+    opaque = 1;
+    clut = NULL;
+    if (!_file->vfunc5C(path->getString(), D_00434710)) {
+        return func_001B1360(this, false);
+    }
+    _file->vfunc64(&header, 1, sizeof(UnkTgaHeader));
+    bottomUp = (header.descriptor & 0x20) == 0;
+    ((unsigned char*)&width)[0] = header.width[0];
+    ((unsigned char*)&width)[1] = header.width[1];
+    ((unsigned char*)&height)[0] = header.height[0];
+    ((unsigned char*)&height)[1] = header.height[1];
+    int idLength = header.idLength;
+    int mapType = header.colorMapType;
+    ((unsigned char*)&conv)[0] = header.colorMapStart[0];
+    ((unsigned char*)&conv)[1] = header.colorMapStart[1];
+    mapStart = conv;
+    ((unsigned char*)&conv)[0] = header.colorMapLength[0];
+    ((unsigned char*)&conv)[1] = header.colorMapLength[1];
+    mapLength = conv;
+    mapBytes = header.colorMapDepth >> 3;
+    if (header.pixelDepth == 15) {
+        header.pixelDepth++;
+    }
+    _psize = header.pixelDepth >> 3;
+    kind = D_003F313F[header.imageType][_psize];
+    if (!kind) {
+        return func_001B1360(this, false);
+    }
+    flags = D_003F3170[kind];
+    if (kind >= 7) {
+        _bCount = 0;
+        _bType = 0;
+    }
+    _file->vfunc90(idLength + 18, 0);
+    if (mapType && mapLength > 0) {
+        _palette = (unsigned char*)func_00160BE0(this, mapLength * 4, 0x80);
+        int mapSize = mapLength * mapBytes;
+        _tempMap = (unsigned char*)func_00160BE0(this, mapSize, 0x80);
+        if (mapStart > 0) {
+            _file->vfunc90(mapStart, 1);
+        }
+        _file->vfunc64(_tempMap, 1, mapSize);
+        unsigned char* src = _tempMap;
+        unsigned char* dst = _palette;
+        if (flags & 1) {
+            switch (mapBytes) {
+            case 2:
+                for (int i = 0; i < mapLength; i++) {
+                    int c = *(unsigned short*)src;
+                    src += 2;
+                    dst[0] = D_003F3180[(c & 0x7C00) >> 10];
+                    dst[1] = D_003F3180[(c & 0x3E0) >> 5];
+                    dst[2] = D_003F3180[c & 0x1F];
+                    dst[3] = 0xFF;
+                    dst += 4;
+                }
+                break;
+            case 3:
+                for (int i = 0; i < mapLength; i++) {
+                    dst[2] = *src++;
+                    dst[1] = *src++;
+                    dst[0] = *src++;
+                    dst[3] = 0xFF;
+                    dst += 4;
+                }
+                break;
+            case 4:
+                for (int i = 0; i < mapLength; i++) {
+                    dst[2] = *src++;
+                    dst[1] = *src++;
+                    dst[0] = *src++;
+                    dst[3] = *src++;
+                    dst += 4;
+                }
+                break;
+            default:
+                return func_001B1360(this, false);
+            }
+        }
+        func_00160D80(this, _tempMap);
+        _tempMap = NULL;
+        if (dst != _palette) {
+            clut = igClut::instantiateFromPool(NULL);
+            clut->vfunc5C(7, mapLength, _palette);
+        }
+    }
+    format = func_001B15F0(this, kind, width, &format, &sbpr, &quality, &rle);
+    _sbpr = sbpr;
+    texFormat = (IG_GFX_TEXTURE_FORMAT)format;
+    if (texFormat < 0) {
+        return func_001B1360(this, false);
+    }
+    _tempRow = (unsigned char*)func_00160BE0(this, _sbpr, 0x80);
+    func_001A4270(this, image, texFormat, width, height, &imageSize, &depth, &bytesPerRow);
+    unsigned char* data = (unsigned char*)func_00160BE0(this, imageSize, 0x80);
+    unsigned char* line = data;
+    memset(pixel, 0, 4);
+    for (row = 0; row < height; row++) {
+        switch (kind) {
+        case 1:
+        case 6:
+            _file->vfunc64(line, 1, width);
+            break;
+        case 2: {
+            int i;
+            unsigned char* dst;
+            unsigned char* src;
+            _file->vfunc64(_tempRow, 1, _sbpr);
+            src = _tempRow;
+            dst = line;
+            for (i = 0; i < width; i++) {
+                *dst = *src;
+                src += 2;
+                dst++;
+            }
+            break;
+        }
+        case 3: {
+            unsigned short* p;
+            unsigned int v;
+            int i;
+            _file->vfunc64(line, 1, _sbpr);
+            p = (unsigned short*)line;
+            for (i = 0; i < width; i++) {
+                v = *p;
+                if (v & 0x8000) {
+                    if (opaque) {
+                        opaque = 0;
+                    }
+                    v &= 0x7FFF;
+                } else {
+                    v |= 0x8000;
+                }
+                *p = (v & 0x8000) | ((v & 0x1F) << 10) | ((v & 0x7C00) >> 10) | (v & 0x3E0);
+                p++;
+            }
+            break;
+        }
+        case 4: {
+            _file->vfunc64(line, 1, _sbpr);
+            unsigned char* p = line;
+            for (int i = 0; i < width; i++) {
+                unsigned char t = p[0];
+                p[0] = p[2];
+                p[2] = t;
+                p += 3;
+            }
+            break;
+        }
+        case 5: {
+            int i;
+            _file->vfunc64(line, 1, _sbpr);
+            unsigned int* p = (unsigned int*)line;
+            for (i = 0; i < width; i++) {
+                unsigned int v = *p;
+                *p = (v & 0xFF000000) | ((v & 0xFF) << 16) | (v & 0xFF00) | ((v & 0xFF0000) >> 16);
+                p++;
+            }
+            break;
+        }
+        case 7:
+        case 8:
+        case 12: {
+            unsigned char* p = line;
+            for (int i = 0; i < width; i++) {
+                func_001B1500(this, pixel);
+                *p++ = pixel[0];
+            }
+            break;
+        }
+        case 9: {
+            unsigned short* p = (unsigned short*)line;
+            for (int i = 0; i < width; i++) {
+                func_001B1500(this, pixel);
+                unsigned short v;
+                if (*(unsigned short*)pixel & 0x8000) {
+                    if (opaque) {
+                        opaque = 0;
+                    }
+                    v = *(unsigned short*)pixel & 0x7FFF;
+                } else {
+                    v = *(unsigned short*)pixel | 0x8000;
+                }
+                *p = (v & 0x8000) | ((v & 0x1F) << 10) | ((v & 0x7C00) >> 10) | (v & 0x3E0);
+                p++;
+            }
+            break;
+        }
+        case 10: {
+            unsigned char* p = line;
+            for (int i = 0; i < width; i++) {
+                func_001B1500(this, pixel);
+                p[2] = pixel[0];
+                p[1] = pixel[1];
+                p[0] = pixel[2];
+                p += 3;
+            }
+            break;
+        }
+        case 11: {
+            unsigned char* p = line;
+            for (int i = 0; i < width; i++) {
+                func_001B1500(this, pixel);
+                p[2] = pixel[0];
+                p[1] = pixel[1];
+                p[0] = pixel[2];
+                p[3] = pixel[3];
+                p += 4;
+            }
+            break;
+        }
+        }
+        line += bytesPerRow;
+    }
+    if (!bottomUp) {
+        unsigned char* tmp = (unsigned char*)func_0014F420(bytesPerRow);
+        unsigned char* top = data;
+        unsigned char* bottom = data + (height - 1) * bytesPerRow;
+        for (int i = 0; i < height >> 1; i++) {
+            memcpy(tmp, top, bytesPerRow);
+            memcpy(top, bottom, bytesPerRow);
+            memcpy(bottom, tmp, bytesPerRow);
+            top += bytesPerRow;
+            bottom -= bytesPerRow;
+        }
+        func_0014F610(tmp);
+    }
+    func_001A4260(this, image, data);
+    func_001A3A70(image, data, texFormat, width, height);
+    if (clut) {
+        if (func_001A33F0(texFormat)) {
+            func_001A0350(image, clut);
+        }
+        igRef<igClut>::release(clut);
+    }
+    func_001A3B40(image);
+    return func_001B1360(this, true);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__11igTgaLoaderFP11igStringObjP7igImage);
+#endif
 
 extern "C" void func_001B2120(igPsx2VisualContext* context) {
     int count = 4;
