@@ -7143,3 +7143,10 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - `func_00389E30` guarded (9 diff, colouring only; equiv_check OK).
 - Scripts in `build/gamefresh4/`: `t.sh UNIT TAG` (try.sh on `TAG.txt`, prints the diff), `put.py`, `blockscan.py` (now reads `build/gamefresh4/cands.txt`), `insline.py FILE N TEXTFILE`. equiv_check needs the venv Python (`build/tools-shared/venv/Scripts/python.exe`).
 - `func_00393150` (game_38C400) left bare: the 17-diff draft drew an equiv_check WARN (folded `+0xA` record address); its prototype now takes `UnkActor *actor` (row). `bool ok` gives the game's `daddiu v0, zero, 1`.
+
+## alch432
+- Nothing linked; three guarded drafts studied, rows updated (`func_0020CCA0`, `func_002218E0`, `func_0020EA50`).
+- `func_0020CCA0`: `int found` no change (124). The target's flag sets are `daddiu s3,zero,1`; in this unit only a bool declared with an initialiser (`bool found = false;`) gives `daddiu`, `bool found; found = false;` and `int` give `addiu`, but the initialised declaration hoists the clear into the prologue (135/161/168).
+- `func_002218E0`: dump of the frame: same 11 local slots, the 0x10 is in the spill area (two `more` flag spills where the target has one, plus the target's `next*4` spill). The search loop as `while`, with a hoisted `lists` local, or with a fresh counter: 585 and an equiv WARN (the target's out-of-line loop entry re-reads the pass count and tests `slti 2`).
+- `func_0020EA50`: dump and `--sim`: no single renumbering gives graph s1 / traversal s0 / group s2; `group` declared C89: no change.
+- Scripts: `build/alch432/mk18.py`, `mk18b.py`, `mk18c.py` (block edits), `docs1.py`.
