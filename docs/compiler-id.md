@@ -55,6 +55,8 @@ The unit layout also matches. Within each unit, functions follow the object's se
 
 libpng: `png_struct` has no `jmp_buf` at the start (`png_warning` reads `warning_fn` at offset 4), so the build defined `PNG_SETJMP_NOT_SUPPORTED`. With that define, 4 of the 20 confidently located functions are exact (`png_sig_cmp`, `png_error`, `png_check_chunk_name`, `png_set_sRGB_gAMA_and_cHRM`). The rest differ in field offsets and code that depends on configuration, so fitting the libpng configuration is a matching task, not a compiler question.
 
+PS2 layer, block-end load `nop` (hazard1, 2026-11-12): with `-O4,s` and a list walk (`p = p->next;` ending a fall-through block before the `while (p)` test), 2.3-991202, 2.3.3, 2.4, 3.0-011126, 3.0.1-020123 and 3.0.3-020716 put a `nop` between the load and the test, and 3.0b38-030307, 3.0b50, 3.0b52 and 3.0.1b44 to 3.0.1b103 do not. The game's PS2 layer has no such `nop` (89 sites), so its build has the newer rule and is not exactly 3.0.3; built with 3.0b38 instead, 33 of the layer's exact functions change. In 3.0.3 the `nop` comes from the block-end case of the nop-fill pass (`0x4B11A9`-`0x4B11FE`): the last instruction's load flag (`[insn+0xC] & 2`) is enough, where the in-block case also tests the next instruction and the interlock flag `0x57DB4F`.
+
 ### String literals and data layout
 
 Both libraries were built with `-str readonly`: their string literals sit in the read-only part
