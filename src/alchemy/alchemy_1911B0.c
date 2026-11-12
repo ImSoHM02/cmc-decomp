@@ -6759,8 +6759,9 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
         corners[4][1] = half;
         corners[5][0] = -half;
         corners[5][1] = -half;
+        int i;
         int j;
-        for (int i = 0; i < (int)count; i++) {
+        for (i = 0; i < (int)count; i++) {
             igVec3f pos;
             int index;
             if (_spriteSizeSpace == 1) {
@@ -6777,12 +6778,14 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
                 vfunc8C(index, &pos);
                 func_001DC690(&pos, &pos, &_modelviewMatrix);
             }
+            int first = index * 6;
             for (j = 0; j < 6; j++) {
                 igVec3f v;
-                v.x = corners[j][0] + pos.x;
-                v.y = corners[j][1] + pos.y;
+                float* corner = corners[j];
+                v.x = corner[0] + pos.x;
+                v.y = corner[1] + pos.y;
                 v.z = pos.z;
-                _vertexArray->vfunc6C(index * 6 + j, &v);
+                _vertexArray->vfunc6C(first + j, &v);
             }
         }
     } else if ((unsigned char)((*_vertexArray->vfunc5C() & 0x300000) >> 20) == 1) {

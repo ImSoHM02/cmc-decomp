@@ -1,34 +1,34 @@
-# Hand-off: colour (after colour7)
+# Hand-off: colour (after colour10)
 
-Done in colour7: igAnimationDatabase `vfunc58` (alchemy_1DDC30, 872 bytes) is exact in the base
-object and in try.sh's full-build check with `(void)igObjectRef(found); return found;` (a
-full-expression temporary). It is committed GUARDED until the orchestrator rules on the construct;
-if accepted, unguard it and move its row to docs/hard-functions-done.md.
-
-Lesson (docs/matching-notes.md 3.0b52, colour7 bullet): two reads of a named local's frame slot
-are CSE'd by the optimiser; reads of a compiler temporary's slot are not (the temporary's
-destructor re-reads `_ptr` after the decrement store).
+colour10 linked nothing. igPointSpriteExt `vfunc78` (alchemy_1911B0) went 20 -> 6, still guarded
+(block `build/colour10/v78h.txt` in the colour10 worktree, not committed).
 
 Open targets, in order:
-1. igVertexArrayHelper `vfunc90` (alchemy_1DDC30, one load short) and igGeometryAttr1_5
-   `vfunc8C`/`vfunc90` (alchemy_1027D0): the format slot is read twice (`sw; lw; andi; lw; ori`),
-   the temporary pattern above. Look for a form where slot 0x5C's format is held in a compiler
-   temporary or reached through an inline member's `this`, not a plain named local.
-2. `func_0020A490` (alchemy_1DDC30): the dump shows the push's `_attrStack` is the pick's CSE
-   temp already at code selection (function 1015, `dmove r4, r51`): the cause is before the
-   backend. `._ptr` on the push and a static inline pick: 183 each. Needs two loads in the IR.
-3. `func_001C3E40` (alchemy_1911B0, 6): psm as an argument again is worse (57). Arg 0 must load
-   after args 1 and 2 in the loop calls; find a matched caller with that order.
-4. igVertexArray2Helper `vfuncAC` (4): `component + data->_componentSize * index` unchanged.
-5. `func_00188020`, `func_00189B90` (alchemy_1169E0), igPsx2VisualContext `vfunc20`: not reached.
+1. igPointSpriteExt `vfunc78`: only arm 3's six `add.s` are left (target `pos + width`, ours
+   `width + pos`). The dump shows code selection orders commutative operands with the lower
+   virtual register first, whatever the C order (matching-notes, colour10 bullet). Arm 3's
+   `width`/`height` (f36/f37) are numbered below the pos loads; the target needs them above.
+   Tried: `size->x`/`size->y` read directly (366), a local `igVec2f size` copy (6).
+2. igPsx2File `vfunc54` (alchemy_1169E0, 7, bare; draft `worker_tools/clear3/p54h.txt`): the
+   tail is `bgez` at code selection. The target's `slt at, v0, zero` / `beqz at` comes from a
+   compare against a register holding zero at code selection (as the inlined `setCount(0, ...)`
+   in func_0016C540). Look for the original's compare (an inline helper with a zero argument).
+3. igAttrPool `vfunc30` (alchemy_1027D0, 15, guarded): the stored meta reload is a code-selection
+   temp numbered above the next test's CSE/inline variable, so it takes v0. A function-level
+   `meta` changes nothing (15). Needs a test value with no variable between load and isRegistered.
+4. igTransformSequence1_5 `vfunc54`/`60`/`68` (alchemy_1DDC30, 12 each): the colouring order is
+   not by number (list degree 39 before last degree 54). Next: `--sim --what renum` on a dump.
+5. igVertexArrayHelper `vfunc90` and `vfunc7C` (alchemy_1DDC30): not reached.
 
 What worked
-- `python tools/mwdump.py SRC FUNC --src-override VARIANT.c --out F:/dcw/work/<lane>/dN` dumps a
-  variant without touching src; with same-named functions pick the largest
-  `capture/*-after-code-selection.txt`.
-- build/colour7/vsrc.py UNIT OUT OLD NEW (variant source), mkb.py UNIT NAME OUT OLD NEW (blocks
-  file), rowapp.py KEY TEXTFILE (append to a row's last cell). R is set to the colour7 worktree.
-- A blocks file without the `#nm` line makes try.sh check the body bare, full build included.
+- `float* corner = corners[j];` and `int first = index * 6;` put an operand first in a sum.
+- `int i; int j;` declared in that order fixed vfunc78's arm 1 counters.
+- build/colour10/blk2src.py UNIT BLOCKS OUT (variant source for mwdump from a blocks file),
+  putg.py UNIT BLOCKS (put a block in guarded), rowpre.py KEY N TEXTFILE (prefix a row's cell N),
+  edit78*.py (the vfunc78 variants). Pick the dump function with `--function N`: the largest
+  `capture/*after-code-selection.txt` that is really the target.
 
-Rows: docs/hard-functions.md vfunc58__19igAnimationDatabaseFPCc, func_0020A490,
-igVertexArrayHelper `vfunc90`, func_001C3E40, vfuncAC__20igVertexArray2HelperFii.
+Avoid: words like `fc` as script arguments (the harness reads them as commands).
+
+Rows: docs/hard-functions.md vfunc78__16igPointSpriteExtFUiUi, vfunc54__10igPsx2File,
+vfunc30__10igAttrPoolFb, vfunc54__22igTransformSequence1_5.

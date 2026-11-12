@@ -6673,3 +6673,8 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - `func_00247040`, `func_002473E0`, `func_00247790` linked (dump first): `int start` with `unsigned n` made `start += n` convert n into a temp numbered v33, which n coalesced into, so no declaration order moved n. One type per compound assignment and the C89 declarations in the target's colouring order (first declared = highest number = coloured first) fixed all three. `start = start + n` also removes the temp (dumped, not scored).
 - `func_00261FD0` linked: `} while (t <= 9);` gives the `slti at`/`bnez at`/`nop` bottom test (`t < 10` selects `slti` into a vreg). Its loop-1-only `char* name` local (colour8) still wants a ruling.
 - `func_00247F20` linked at the end: 70 diffs with `n - 2` (the int 2 converted into temps r33/r36, `li`/`addu`); `n - 2u` exact (typed literal). `func_002482E0` (smaller frame) and `func_00248CF0` (two arguments) differ in shape from the written siblings; not started.
+
+## colour10
+- igPointSpriteExt `vfunc78` (alchemy_1911B0): 20 -> 6, guarded (block `build/colour10/v78h.txt`): `float* corner = corners[j];`, `int first = index * 6;` and `int i; int j;` in that order in arm 1. Left: arm 3's six `add.s` operand orders; `size->x`/`size->y` direct: 366; a local `igVec2f size` copy: 6.
+- igAttrPool `vfunc30` (alchemy_1027D0): dumped; stays 15 (function-level `meta`: 15; `_validity & 4` written out: 62; template getter in an initialiser: 77).
+- igPsx2File `vfunc54` (alchemy_1169E0): dumped; the tail is `bgez` at code selection, the target's `slt at` needs a compare against a register zero (see the row).
