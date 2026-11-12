@@ -6583,3 +6583,12 @@ Chain alch279 (units alchemy_1911B0, alchemy_1C9820, alchemy_18D5C0, alchemy_102
 
 - vfunc6C__9igElfFileFPCcPcii (igElfFile::vfunc6C, 0x180430, the symbol-name demangler: the plain name before "__", "Q<n>" parts joined with "::" with template arguments through `func_001801E0`, `__ct`/`__dt` from the class name, operator names from the table `D_003F0430`; 290 instructions, 1160 bytes): exact and bare on the fifth build. Levers: the found arm first (`if (p) { length = p - name; } else { ...strlen copy; return }`); `parts = *(p += 3) - '0';` (with `p += 3;` as its own statement the compiler folds the 3 into the load and the later `p++`, 243 diff; ruling asked); the tail's end scanner reuses `p` (`p = buffer - 1;`, trims ':' and steps past the last character) and a new `const char* first = p;` walks back to the ':' (the other naming swaps s1/s2, 16 diff); `int copy = n; if (n > bufferSize - 1) copy = bufferSize - 1;` for the clamp. The table is a unit-local `UnkElfOperatorName { const char* code; const char* name; }` array; `D_003F0430[i].name` relocates as `D_003F0434` like the target. `this` is unused.
 - Skipped: igIGBFile `vfunc68` (0x148660) reads a1 as an argument passed to `func_00146B20`, so its slot signature is `Fv` against a real parameter (proposed-names); the igArenaMemoryPool/igMallocMemoryPool bitfield-header functions not started (no matched function writes the same header yet).
+
+## ps2l5
+Lane ps2l5 (2026-11-12, chain ps2layer): nothing linked; four guarded drafts. `func_00247040` (7 diffs) and
+`func_002473E0` (9) are the first two of the draw-arrays family in 246400, with `static inline` helpers
+`flushState`, `setPrim`, `countPrims` meant for the other members. Lever found: a global table read written
+twice (`D_004742F0[D_0047A9D0] >> 27`, later `>> 22`) in place of a local, so the CSE temp is coloured after
+a later load (a1/a2 swap fixed). `func_00261FD0` (about 7) and `func_00243C20` (about 120, one schedule
+difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColors)` (the game's `xor`/`beqz`;
+`!=` gives `beq`).
