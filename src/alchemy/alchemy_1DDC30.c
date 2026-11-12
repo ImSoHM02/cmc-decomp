@@ -13108,7 +13108,7 @@ struct UnkDriverDatabaseValue {
 
 extern "C" char D_0043A940[];
 extern "C" bool func_0016B220(igStringObj* string, const char* suffix);
-extern "C" igRef<igStringObj> func_0021C2F0(igObject* object, const char* name);
+extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const char* name);
 
 /* Loads every file a ".file" setting names, through the sections of the database's entries. */
 extern "C" void func_0021B450(igIniShaderFactory* factory, igDataList* entries) {
@@ -13138,7 +13138,7 @@ extern "C" void func_0021B450(igIniShaderFactory* factory, igDataList* entries) 
 }
 
 extern "C" igStringRef func_002157C0(igIniShaderFactory* factory);
-extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* name);
+extern "C" igRef<igDriverDatabase> func_0021C130(igIniShaderFactory* object, const char* name);
 extern "C" igDataList* func_0013DA50(igDriverDatabase* database);
 extern "C" void func_0013DB20(igDriverDatabase* database, igDataList* entries);
 extern "C" igObject* func_00167080(igRegistry* registry, int index);
@@ -13243,11 +13243,11 @@ extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const ch
     return registry;
 }
 
-extern "C" igRef<igStringObj> func_0021C2F0(igObject* object, const char* name);
+extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const char* name);
 
 /* Makes a driver database from the named file's text: a copy of the ark core's database that
    then reads the text; NULL when there is no text or it fails to parse. */
-extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* name) {
+extern "C" igRef<igDriverDatabase> func_0021C130(igIniShaderFactory* object, const char* name) {
     igRef<igDriverDatabase> database(NULL);
     igRef<igStringObj> text = func_0021C2F0(object, name);
     if (text) {
@@ -13260,7 +13260,64 @@ extern "C" igRef<igDriverDatabase> func_0021C130(igObject* object, const char* n
     return database;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021C2F0);
+#include "alchemy/igFile.h"
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+extern "C" char D_0043AA08[]; /* "rb" */
+
+/* The text of the named file, through the factory's file cache (the global cache being the
+   cache of the igShaderInfo factory with the same implementation name), as func_0021B890 does
+   for registries; NULL when there is no name, no file or the open fails. */
+extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const char* name) {
+    igRef<igStringObj> text(NULL);
+    igRef<igObjectStringMap> cache(NULL);
+    if (!name) {
+        return NULL;
+    }
+    if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
+        if (factory->_fileCachingMode == igShaderFactory::GLOBAL_CACHE) {
+            igShaderInfo* info = (igShaderInfo*)func_001691F0(D_00470910, D_0042B208, D_00437EE8, 0);
+            if (!info || !func_00160B00(info, igShaderInfo::_Meta)) {
+                return NULL;
+            }
+            igIniShaderFactory* shared = (igIniShaderFactory*)func_00161F90(info->_factoryList, igIniShaderFactory_k_implementationName, name);
+            if (shared) {
+                cache = shared->_fileCache;
+            } else {
+                cache = factory->_fileCache;
+            }
+        } else {
+            cache = factory->_fileCache;
+        }
+        igObject* cached = func_00163950(cache, name);
+        if (cached && func_00160B00(cached, igStringObj::_Meta)) {
+            text = (igStringObj*)cached;
+        }
+    }
+    if (!text) {
+        igRef<igStringObj> path = func_0021CA90(name);
+        if (!path) {
+            return NULL;
+        }
+        text.instantiate(func_00160E30(factory));
+        igRef<igFile> file(igFile::instantiateFromPool(func_00160E30(factory)), igTakeOver);
+        if (!file->vfunc5C(path->getString(), D_0043AA08)) {
+            return NULL;
+        }
+        file->vfunc90(0, 2);
+        int size = file->vfunc94();
+        file->vfunc90(0, 0);
+        char* buffer = (char*)func_00160BA0(factory, size + 1);
+        file->vfunc64(buffer, size, 1);
+        file->vfunc60();
+        buffer[size] = 0;
+        func_0016ACE0(text, buffer);
+        func_00160D80(factory, buffer);
+        if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
+            func_001638B0(cache, name, text);
+        }
+    }
+    return text;
+}
 
 #ifdef NON_MATCHING
 #include "alchemy/igFile.h"
