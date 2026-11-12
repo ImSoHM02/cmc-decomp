@@ -6509,7 +6509,176 @@ void igParticleArray::vfunc64(const igParticle& particle) {
     _setConstant = false;
 }
 
+#ifdef NON_MATCHING
+extern long D_00471CD8;
+extern "C" void func_001A6F80(igPointSpriteExt* ext, int index, float size);
+extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, igVec2f size);
+typedef void (*UnkParticleUpdate)(unsigned int num, unsigned int offset, float* array, unsigned int size,
+                                  igVertexArray* vertices, igPointSpriteExt* sprites, float time);
+
+/* (alch404; 326 diff, 575 vs 633: the rate terms stay in registers where the target keeps them
+   in stack slots, hard-functions row.)
+   Updates particles offset..offset+num at time: *status 1 or 2 when time is outside the life span,
+   0 when the vertices were written (through the update function when one is set). */
+int igParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status, float time) {
+    igVec3f pos;
+    igVec4f colour;
+    _currentTime = time;
+    if (time > _particleLifeEnd) {
+        *status = 1;
+        return 1;
+    }
+    if (time < _particleLifeStart) {
+        *status = 2;
+        return 1;
+    }
+    D_00471CD8++;
+    if (!_context) {
+        if (!_context) {
+            _context = func_001AFDC0();
+            if (_configured && _particleFormat->_spriteType && !_pointSpriteInterface) {
+                _pointSpriteInterface = (igPointSpriteExt*)_context->vfunc60("igPointSpriteExt");
+            }
+        }
+        if (_context) {
+            if (!_configured) {
+                vfunc54(_particleFormat, _maxNum, _context, _particleLifeStart, _particleLifeEnd);
+            }
+        } else {
+            *status = 1;
+            return 0;
+        }
+    }
+    _particleNum = num;
+    _particleOffset = offset;
+    igVertexArrayLock lock;
+    func_001A6FF0(&lock);
+    lock._component = 0;
+    lock._access = 0;
+    _internalVertexArray->vfunc64(&lock, 1);
+    _internalVertexArray->vfunc68(&lock, 2);
+    if (!_setConstant) {
+        if (_pointSpriteInterface) {
+            igPointSpriteExt* ext = _pointSpriteInterface;
+            ext->_vertexArray = _internalVertexArray;
+            _pointSpriteInterface->vfunc80(_particleFormat->_spriteSpace);
+        }
+        for (unsigned int i = offset; i < offset + num; i++) {
+            igParticle* p = (igParticle*)((char*)_particleArray + i * _particleDataSize);
+            if (_particleFormat->_color == 1) {
+                igVec4f c(p->_24);
+                if (_pointSpriteInterface) {
+                    _pointSpriteInterface->vfunc90(i, func_001DC8D0(&c, 1));
+                } else {
+                    _internalVertexArray->vfunc9C(i, func_001DC8D0(&c, 1));
+                }
+            }
+            if (_particleFormat->_textureCoord == 1) {
+                if (_pointSpriteInterface) {
+                    _pointSpriteInterface->vfuncA0(0, i, &p->_6C);
+                    _pointSpriteInterface->vfuncA0(1, i, &p->_74);
+                } else {
+                    _internalVertexArray->vfuncC0(0, i, &p->_6C);
+                }
+            }
+            igParticleFormat* format = _particleFormat;
+            if (format->_spriteType) {
+                if (format->_width < 2 && format->_height == 1) {
+                    func_001A6FA0(_pointSpriteInterface, i, p->_54);
+                } else if (format->_width == 1 && format->_height == 0) {
+                    func_001A6F80(_pointSpriteInterface, i, p->_54.x);
+                }
+            }
+        }
+        if (_pointSpriteInterface) {
+            _pointSpriteInterface->_vertexArray = NULL;
+        }
+    }
+    if (_updateFunction) {
+        if (_pointSpriteInterface) {
+            _pointSpriteInterface->vfunc80(_particleFormat->_spriteSpace);
+        }
+        ((UnkParticleUpdate)_updateFunction)(num, offset, _particleArray, _particleDataSize,
+                                             _internalVertexArray, _pointSpriteInterface, time);
+    } else {
+        float t2 = time * time;
+        if (_pointSpriteInterface) {
+            igPointSpriteExt* ext = _pointSpriteInterface;
+            ext->_vertexArray = _internalVertexArray;
+            _pointSpriteInterface->vfunc80(_particleFormat->_spriteSpace);
+            unsigned int end = offset + num;
+            for (; offset < end; offset++) {
+                igParticle* p = (igParticle*)((char*)_particleArray + offset * _particleDataSize);
+                igVec3f vel;
+                vel.x = p->_0C.x * time;
+                vel.y = p->_0C.y * time;
+                vel.z = p->_0C.z * time;
+                pos.x = p->_00.x + vel.x + p->_18.x * t2;
+                pos.y = p->_00.y + vel.y + p->_18.y * t2;
+                pos.z = p->_00.z + vel.z + p->_18.z * t2;
+                _pointSpriteInterface->vfunc88(offset, &pos);
+                if (_particleFormat->_color >= 2) {
+                    igVec4f d;
+                    d.x = p->_34.x * time;
+                    d.y = p->_34.y * time;
+                    d.z = p->_34.z * time;
+                    d.w = p->_34.w * time;
+                    colour.x = p->_24.x + d.x + p->_44.x * t2;
+                    colour.y = p->_24.y + d.y + p->_44.y * t2;
+                    colour.z = p->_24.z + d.z + p->_44.z * t2;
+                    colour.w = p->_24.w + d.w + p->_44.w * t2;
+                    _pointSpriteInterface->vfunc90(offset, func_001DC8D0(&colour, 1));
+                }
+                igParticleFormat* format = _particleFormat;
+                if (format->_height == 0) {
+                    if (format->_width >= 2) {
+                        func_001A6F80(_pointSpriteInterface, offset, p->_54.x + p->_5C.x * time + p->_64.x * t2);
+                    }
+                } else if (format->_height >= 2) {
+                    igVec2f d;
+                    d.x = p->_5C.x * time;
+                    d.y = p->_5C.y * time;
+                    igVec2f size;
+                    size.x = p->_54.x + d.x + p->_64.x * t2;
+                    size.y = p->_54.y + d.y + p->_64.y * t2;
+                    func_001A6FA0(_pointSpriteInterface, offset, size);
+                }
+            }
+            _pointSpriteInterface->_vertexArray = NULL;
+        } else {
+            unsigned int end = offset + num;
+            for (; offset < end; offset++) {
+                igParticle* p = (igParticle*)((char*)_particleArray + offset * _particleDataSize);
+                igVec3f vel;
+                vel.x = p->_0C.x * time;
+                vel.y = p->_0C.y * time;
+                vel.z = p->_0C.z * time;
+                pos.x = p->_00.x + vel.x + p->_18.x * t2;
+                pos.y = p->_00.y + vel.y + p->_18.y * t2;
+                pos.z = p->_00.z + vel.z + p->_18.z * t2;
+                _internalVertexArray->vfunc6C(offset, &pos);
+                if (_particleFormat->_color >= 2) {
+                    igVec4f d;
+                    d.x = p->_34.x * time;
+                    d.y = p->_34.y * time;
+                    d.z = p->_34.z * time;
+                    d.w = p->_34.w * time;
+                    colour.x = p->_24.x + d.x + p->_44.x * t2;
+                    colour.y = p->_24.y + d.y + p->_44.y * t2;
+                    colour.z = p->_24.z + d.z + p->_44.z * t2;
+                    colour.w = p->_24.w + d.w + p->_44.w * t2;
+                    _internalVertexArray->vfunc9C(offset, func_001DC8D0(&colour, 1));
+                }
+            }
+        }
+    }
+    _setConstant = true;
+    *status = 0;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igParticleArrayFUiUiPif);
+#endif
 
 void igParticleArray::vfunc6C() {
     if (_currentTime > _particleLifeEnd || _currentTime < _particleLifeStart) {
