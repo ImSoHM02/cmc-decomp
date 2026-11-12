@@ -11688,7 +11688,96 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212190);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212650);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002127C0);
+extern float D_003F6860;
+extern float D_003F6868;
+extern float D_003F6870;
+/* The scale is read through the reference after each store (three loads), as the target shows;
+   a by-value scale is read once. */
+static inline void scaleVec3(float* v, const float& s) {
+    v[0] *= s;
+    v[1] *= s;
+    v[2] *= s;
+}
+/* Reads the texel of one cube-map face image that a direction points at: the direction is
+   projected onto the face (divided by minus its major component), mapped from -1..1 to 0..1
+   (in place) and scaled by the image's size; _pz bytes are copied to out. */
+extern "C" void func_002127C0(float* dir, igImage* image, int* face, unsigned char* out) {
+    int bpp;
+    int x;
+    unsigned char* pixels;
+    int width;
+    int y;
+    int height;
+    pixels = image->_pImage;
+    x = 0;
+    width = image->_px;
+    height = image->_py;
+    bpp = image->_pz;
+    y = 0;
+    if (*face == 0 || *face == 1) {
+        if (dir[0] != 0.0f) {
+            float scale = -1.0f / dir[0];
+            dir[0] *= scale;
+            dir[1] *= scale;
+            dir[2] *= scale;
+        }
+        dir[1] *= -1.0f;
+        dir[1] += 1.0f;
+        dir[2] += 1.0f;
+        scaleVec3(dir, D_003F6860);
+        if (*face == 1) {
+            y = (1.0f - dir[1]) * height;
+        } else {
+            y = dir[1] * height;
+        }
+        x = dir[2] * width;
+    } else if (*face == 4 || *face == 5) {
+        if (dir[2] != 0.0f) {
+            float scale = -1.0f / dir[2];
+            dir[0] *= scale;
+            dir[1] *= scale;
+            dir[2] *= scale;
+        }
+        dir[1] *= -1.0f;
+        dir[1] += 1.0f;
+        if (*face == 5) {
+            dir[0] *= -1.0f;
+        }
+        dir[0] += 1.0f;
+        scaleVec3(dir, D_003F6868);
+        if (*face == 4) {
+            x = (1.0f - dir[0]) * width;
+        } else {
+            x = dir[0] * width;
+        }
+        if (*face == 5) {
+            y = (1.0f - dir[1]) * height;
+        } else {
+            y = dir[1] * height;
+        }
+    } else if (*face == 2 || *face == 3) {
+        if (dir[1] != 0.0f) {
+            float scale = -1.0f / dir[1];
+            dir[0] *= scale;
+            dir[1] *= scale;
+            dir[2] *= scale;
+        }
+        dir[2] *= -1.0f;
+        dir[2] += 1.0f;
+        dir[0] += 1.0f;
+        scaleVec3(dir, D_003F6870);
+        if (*face == 3) {
+            x = (1.0f - dir[0]) * width;
+        } else {
+            x = dir[0] * width;
+        }
+        y = dir[2] * height;
+    }
+    unsigned char* texel = pixels + bpp * (x + y * width);
+    for (int i = 0; i < bpp; i++) {
+        out[i] = texel[i];
+    }
+}
 
 void func_00212C10(igMetaObject* meta) {
     func_00212D80(D_00473D70, meta);
