@@ -13945,7 +13945,48 @@ extern "C" void func_002258B0(UnkProjectorNode* node, const igMatrix44f* base) {
     func_001D9F90(gen0, &depth);
 }
 
+#ifdef NON_MATCHING
+extern igTraversalFunctionList* D_00473EA0;
+extern igTraversalFunctionList* D_00473EA8;
+extern "C" void func_00160A30(igObject* object, igObject* source, int mode);
+
+/* A class and the traversal function registered for it and its subclasses (alch332). */
+struct UnkMetaFunction {
+    igMetaObject* meta;
+    igTraversalFunction function;
+};
+
+/* Builds the two function tables in D_00473EA0 and D_00473EA8 from copies of the compile
+   traversal's table: the first runs the group traversal (func_0022ED40) on the light state
+   set and every shader class, the second on the multi-texture shader and two other shader
+   classes, with func_0020B760 for the environment-map shader. */
+#pragma explicit_zero_data off
+extern "C" void func_00225B90() {
+    func_00160A30(D_00473EA0, D_00473CB0, 1);
+    func_00160A30(D_00473EA8, D_00473CB0, 1);
+    igMetaObject* const metas[7] = {igLightStateSet::_Meta, igEnvironmentMapShader2::_Meta, igMultiTextureShader::_Meta,
+                              D_00473560, D_004735B0, igShader::_Meta, igShader2::_Meta};
+    for (int i = 0; i < 7; i++) {
+        int count = func_0015DFD0(metas[i]);
+        for (int j = 0; j < count; j++) {
+            func_0022EC60(D_00473EA0, func_0015DF00(metas[i], j), func_0022ED40);
+        }
+    }
+    UnkMetaFunction pairs[4] = {{igMultiTextureShader::_Meta, func_0022ED40},
+                                {D_00473560, func_0022ED40},
+                                {D_004735B0, func_0022ED40},
+                                {igEnvironmentMapShader2::_Meta, (igTraversalFunction)func_0020B760}};
+    for (int k = 0; k < 4; k++) {
+        int count = func_0015DFD0(pairs[k].meta);
+        for (int j = 0; j < count; j++) {
+            func_0022EC60(D_00473EA8, func_0015DF00(pairs[k].meta, j), pairs[k].function);
+        }
+    }
+}
+#pragma explicit_zero_data reset
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00225B90);
+#endif
 
 
 /* Stores v at 0x70 and sets the colour attribute to black with v's fourth component as alpha. */

@@ -14556,7 +14556,15 @@ bool igPsx2VisualContext::vfunc1F0(int texture, int unitID) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3BE0);
+/* Binds frame buffer texture index to texture unit `unit` through func_0025F770 (an 8-byte
+   local of which only the first word is set) and forgets the current texture. */
+#pragma explicit_zero_data off
+extern "C" bool func_001C3BE0(igPsx2VisualContext* context, int index, int unit) {
+    Ps2VramBlock* blocks[2] = {context->_frameBufferTexture[index]};
+    context->_currentTex = -1;
+    return func_0025F770(blocks, unit, 1) != 0;
+}
+#pragma explicit_zero_data reset
 
 extern int D_003F3980[];
 extern int D_003F3990[];
