@@ -335,7 +335,7 @@ extern int D_0047A8E0;
 extern int D_0047A8D0;
 extern void (*D_0047A8D8)(int, int);
 extern s64 D_0047A8F0;
-extern s64 D_0047A8E8;
+extern u64 D_0047A8E8;
 extern s64 D_0047A910;
 extern s64 D_0047A918;
 extern s64 D_0047A920;
@@ -764,7 +764,6 @@ extern "C" void func_002482E0(unsigned int count)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00248680);
 
-#ifdef NON_MATCHING
 extern "C" void func_00248CF0(unsigned int count, unsigned short* indices)
 {
     void* colors;
@@ -835,11 +834,7 @@ extern "C" void func_00248CF0(unsigned int count, unsigned short* indices)
         count -= n - 2u;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00248CF0);
-#endif
 
-#ifdef NON_MATCHING
 extern "C" void func_002490C0(unsigned int count, unsigned short* indices)
 {
     void* colors;
@@ -910,9 +905,6 @@ extern "C" void func_002490C0(unsigned int count, unsigned short* indices)
         indices += n;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002490C0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002494B0);
 
