@@ -12879,7 +12879,112 @@ igMetaObject* igTransform::getMeta() {
     return _Meta;
 }
 
+#ifdef NON_MATCHING
+extern igMetaObject* D_0046EFE8;
+/* igIntersectTraversal's geometry callback: the node-select procedure first (1 skips the node,
+   2 traverses a non-igNode's children only); a geometry with no bound gets an igAABox over its
+   igGeometryAttr and D_0046EFE8 attrs (attrs with blend weights or indices left out); a bounded
+   geometry goes on the node stack and is tested (func_0021D310); returns 2 on 2. */
+extern "C" int func_0021E480(igTraversal* t, igNode* node) {
+    unsigned int i;
+    igIntersectTraversal* traversal = (igIntersectTraversal*)t;
+    igGeometry* geometry = (igGeometry*)node;
+    if (traversal->_nodeSelectProcEnabled) {
+        int select = ((igTraversalFunction)traversal->_nodeSelectProc)(traversal, geometry);
+        if (select == 1) {
+            return 0;
+        }
+        if (select == 2 && !geometry->hasMeta(igNode::_Meta)) {
+            if (func_0022ED40(traversal, geometry) == 2) {
+                return 2;
+            }
+            return 0;
+        }
+    }
+    igVolume* bound = geometry->_bound;
+    if (!bound) {
+        float minZ, minY, minX;
+        float maxZ, maxY, maxX;
+        bool found = false;
+        minX = minY = minZ = 1e20f;
+        maxX = maxY = maxZ = -1e20f;
+        unsigned int count = geometry->_attributes->_count;
+        for (i = 0; i < count; i++) {
+            igObject* attr = geometry->_attributes->get(i);
+            igVec3f amin;
+            igVec3f amax;
+            if (func_00160B00(attr, igGeometryAttr::_Meta)) {
+                unsigned int format = *((igGeometryAttr*)attr)->_vertexArray->vfunc5C();
+                if (!(unsigned char)((format & 0xF00) >> 8) && !(unsigned char)((format & 0xF0) >> 4)) {
+                    found = true;
+                    func_00202AD0((igGeometryAttr*)attr, &amin, &amax);
+                    if (amin.x < minX) {
+                        minX = amin.x;
+                    }
+                    if (amax.x > maxX) {
+                        maxX = amax.x;
+                    }
+                    if (amin.y < minY) {
+                        minY = amin.y;
+                    }
+                    if (amax.y > maxY) {
+                        maxY = amax.y;
+                    }
+                    if (amin.z < minZ) {
+                        minZ = amin.z;
+                    }
+                    if (amax.z > maxZ) {
+                        maxZ = amax.z;
+                    }
+                }
+            } else if (func_00160B00(attr, D_0046EFE8)) {
+                if (func_001A8930(func_00202E40((UnkGeometryAttr2*)attr), 5, 0)) {
+                    found = true;
+                    func_00202C60((UnkGeometryAttr2*)attr, &amin, &amax);
+                    if (amin.x < minX) {
+                        minX = amin.x;
+                    }
+                    if (amax.x > maxX) {
+                        maxX = amax.x;
+                    }
+                    if (amin.y < minY) {
+                        minY = amin.y;
+                    }
+                    if (amax.y > maxY) {
+                        maxY = amax.y;
+                    }
+                    if (amin.z < minZ) {
+                        minZ = amin.z;
+                    }
+                    if (amax.z > maxZ) {
+                        maxZ = amax.z;
+                    }
+                }
+            }
+        }
+        if (found) {
+            igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference());
+            box->_min.set(minX, minY, minZ);
+            box->_max.set(maxX, maxY, maxZ);
+            geometry->_bound = box;
+            bound = box;
+        }
+    }
+    int result = 0;
+    if (bound) {
+        func_00161B00(traversal->_nodeStack, geometry);
+        result = func_0021D310(traversal, geometry);
+        igNodeList* list = traversal->_nodeStack;
+        list->removeAt(list->_count - 1);
+    }
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021E480);
+#endif
 
 igMetaObject* igGeometry::getMeta() {
     return _Meta;
