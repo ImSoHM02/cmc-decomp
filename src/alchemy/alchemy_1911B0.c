@@ -14419,7 +14419,103 @@ int igPsx2VisualContext::vfunc404(int texture, unsigned char* image) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Loads image into texture slot texture at mip level (0 the base image, 1..6 the levels):
+   converts a copy to the slot's format, resamples it to the slot's size (false for a size
+   that is not a power of two), keeps the references, and gets a CLUT handle for a paletted
+   image. 1 diff: the target's take-over tag byte before the 0x66 branch's release (row). */
+bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
+    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
+    igRef<igImage> temp((igImage*)NULL);
+    if ((unsigned int)level > 6) {
+        return false;
+    }
+    if (entry->_48[0]) {
+        vfunc1FC(texture);
+    }
+    if (level == 0) {
+        entry->_34 = image;
+        if ((int)entry->_20 < 0) {
+            entry->_20 = image->_px;
+        }
+        if ((int)entry->_24 < 0) {
+            entry->_24 = image->_py;
+        }
+        if (entry->_28 < 0) {
+            entry->_28 = image->_pz;
+        }
+    }
+    if (image->_order != 0x66) {
+        temp.instantiate(NULL);
+        temp->vfunc54(image, true);
+        temp->vfunc80();
+    }
+    bool resize;
+    if (entry->_00 != image->_pfmt) {
+        if (temp == NULL) {
+            temp.instantiate(func_001AEDD0(this));
+            temp->vfunc54(image, true);
+        }
+        if (image->_pfmt == 10) {
+            func_001A0950(temp, 5, temp);
+        }
+        func_001A0950(temp, entry->_00, temp);
+    }
+    resize = false;
+    if (level == 0) {
+        if (entry->_20 != image->_px || entry->_24 != image->_py) {
+            resize = true;
+        }
+    }
+    if ((entry->_20 & (entry->_20 - 1)) || (entry->_24 & (entry->_24 - 1))) {
+        return false;
+    }
+    if (resize) {
+        if (temp == NULL) {
+            temp.instantiate(func_001AEDD0(this));
+            temp->vfunc54(image, true);
+        }
+        temp->vfunc5C(entry->_20, entry->_24, temp);
+    }
+    if (level != 0) {
+        if (temp) {
+            entry->_38[level - 1] = temp;
+        } else {
+            entry->_38[level - 1] = image;
+        }
+    } else {
+        if (temp) {
+            entry->_34 = temp;
+        }
+        entry->_30 = image;
+    }
+    entry->_84 = 0;
+    igClut* clut = entry->_34->_pClut;
+    if (clut) {
+        igPsx2Clut* psx2Clut = (igPsx2Clut*)clut;
+        if (psx2Clut->_id == -1) {
+            unsigned int size = clut->_numEntries;
+            int swizzle = 1;
+            if (entry->_00 == 0x10001) {
+                swizzle = 0;
+            }
+            entry->_68 = func_001B3BE0(this, size, swizzle);
+            psx2Clut->_id = entry->_68;
+        } else if (entry->_68 == -1) {
+            entry->_68 = psx2Clut->_id;
+        }
+        if (entry->_68 == -1) {
+            return false;
+        }
+        func_001B3E20(this, entry->_68, clut);
+    } else if (entry->_64 == -1) {
+        entry->_68 = -1;
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc208__19igPsx2VisualContextFiP7igImagei);
+#endif
 
 igImage* igPsx2VisualContext::vfunc210(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_30;
@@ -14859,7 +14955,141 @@ void igPsx2VisualContext::vfunc408(igVertexArray2* array, int index) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C6610);
+extern "C" void func_00241A10(int i, int lo, int mant, int exp);
+/* True when object is exactly of class meta (the meta first, as the target loads it). */
+static inline bool isMeta(igObject* object, igMetaObject* meta) {
+    return meta == object->getMeta();
+}
+/* The position, normal, colour and first-unit texture coordinate arrays of a vertex list for the
+   PS2 layer, with the fixed-point format of integer lists (moved to vertex `first` unless an
+   index array is bound); true when an integer list was found. */
+extern "C" bool func_001C6610(igPsx2VisualContext* context, igVertexDataList* list, int first, char** positions, char** normals, char** colors, char** coords) {
+    bool result = false;
+    igVertexData* vdata;
+    vdata = func_001A8850(list, IG_VERTEX_COMPONENT_POSITION, 0);
+    igDataList* data = vdata->_data;
+    igVec3fList* vectors;
+    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+        vectors = (igVec3fList*)data;
+    } else {
+        vectors = NULL;
+    }
+    if (vectors) {
+        *positions = (char*)vectors->_data;
+        func_00241A10(0, 0, 0, 0);
+    } else {
+        data = vdata->_data;
+        if (isMeta(data, igCharList::_Meta)) {
+            func_00241A10(0, 1, 7 - vdata->_componentFraction, vdata->_componentFraction);
+            result = true;
+            *positions = (char*)data->_data;
+        } else if (isMeta(data, igUnsignedCharList::_Meta)) {
+            func_00241A10(0, 0, 8 - vdata->_componentFraction, vdata->_componentFraction);
+            result = true;
+            *positions = (char*)data->_data;
+        } else if (isMeta(data, igShortList::_Meta)) {
+            func_00241A10(0, 1, 15 - vdata->_componentFraction, vdata->_componentFraction);
+            result = true;
+            *positions = (char*)data->_data;
+        } else if (isMeta(data, igUnsignedShortList::_Meta)) {
+            func_00241A10(0, 0, 16 - vdata->_componentFraction, vdata->_componentFraction);
+            result = true;
+            *positions = (char*)data->_data;
+        }
+    }
+    vdata = func_001A8850(list, IG_VERTEX_COMPONENT_NORMAL, 0);
+    if (vdata) {
+        data = vdata->_data;
+        if (data && func_00160B00(data, igVec3fList::_Meta)) {
+            vectors = (igVec3fList*)data;
+        } else {
+            vectors = NULL;
+        }
+        if (vectors) {
+            *normals = (char*)vectors->_data;
+            func_00241A10(1, 0, 0, 0);
+        } else {
+            data = vdata->_data;
+            if (isMeta(data, igCharList::_Meta)) {
+                func_00241A10(1, 1, 7 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *normals = (char*)data->_data;
+            } else if (isMeta(data, igUnsignedCharList::_Meta)) {
+                func_00241A10(1, 0, 8 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *normals = (char*)data->_data;
+            } else if (isMeta(data, igShortList::_Meta)) {
+                func_00241A10(1, 1, 15 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *normals = (char*)data->_data;
+            } else if (isMeta(data, igUnsignedShortList::_Meta)) {
+                func_00241A10(1, 0, 16 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *normals = (char*)data->_data;
+            }
+        }
+    } else {
+        *normals = NULL;
+    }
+    vdata = func_001A8850(list, IG_VERTEX_COMPONENT_COLOR, 0);
+    if (vdata) {
+        if (isMeta(vdata->_data, igUnsignedIntList::_Meta)) {
+            *colors = (char*)vdata->_data->_data;
+        } else if (isMeta(vdata->_data, igVec4ucList::_Meta)) {
+            *colors = (char*)vdata->_data->_data;
+        }
+    } else {
+        *colors = NULL;
+    }
+    vdata = func_001A8850(list, IG_VERTEX_COMPONENT_TEXCOORD, context->_texCoordIndex[0]);
+    if (vdata) {
+        data = vdata->_data;
+        igVec2fList* floats;
+        if (data && func_00160B00(data, igVec2fList::_Meta)) {
+            floats = (igVec2fList*)data;
+        } else {
+            floats = NULL;
+        }
+        if (floats) {
+            *coords = (char*)floats->_data;
+            func_00241A10(2, 0, 0, 0);
+        } else {
+            data = vdata->_data;
+            if (isMeta(data, igCharList::_Meta)) {
+                func_00241A10(2, 1, 7 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *coords = (char*)data->_data;
+            } else if (isMeta(data, igUnsignedCharList::_Meta)) {
+                func_00241A10(2, 0, 8 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *coords = (char*)data->_data;
+            } else if (isMeta(data, igShortList::_Meta)) {
+                func_00241A10(2, 1, 15 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *coords = (char*)data->_data;
+            } else if (isMeta(data, igUnsignedShortList::_Meta)) {
+                func_00241A10(2, 0, 16 - vdata->_componentFraction, vdata->_componentFraction);
+                result = true;
+                *coords = (char*)data->_data;
+            }
+        }
+    } else {
+        *coords = NULL;
+    }
+    if (!context->_pIndexArray) {
+        *positions += first * 12;
+        if (*normals) {
+            *normals += first * 12;
+        }
+        if (*colors) {
+            *colors += first * 4;
+        }
+        if (*coords) {
+            *coords += first * 8;
+        }
+    }
+    return result;
+}
 
 extern "C" void func_00241A10(int i, int lo, int mant, int exp);
 
