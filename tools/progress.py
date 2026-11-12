@@ -10,13 +10,15 @@ progress/*.svg from that report alone, so the output depends on nothing else.
 Three counts per category:
   linked   functions written in C that the byte-identical build links: matched
            functions whose name has no INCLUDE_ASM line left in the unit's C file.
-  matched  functions objdiff matches one by one (100%), linked or not; those not
-           linked are written in C but still kept as assembly in the build. A body
-           under #ifdef NON_MATCHING is never matched, whatever objdiff scores it
-           (tools/guarded.py; fprcheck1: objdiff scores the base object, not what
-           the build links).
+  matched  functions objdiff matches one by one (100%) that the build does not take
+           from an INCLUDE_ASM. A body under #ifdef NON_MATCHING is never matched,
+           whatever objdiff scores it, nor is a bare INCLUDE_ASM function the base
+           object holds a compiled copy of (a template member other C instantiates),
+           by name or by address (tools/guarded.py; fprcheck1 and count2: objdiff
+           scores the base object, not what the build links). Linked and matched
+           differ only for a unit without a C file.
   written  functions with C that objdiff does not match yet (0 < fuzzy < 100), and
-           guarded bodies at 100%.
+           the INCLUDE_ASM functions at 100%.
 
 progress/chunks.svg, the README's chart, lays each part's code over equal blocks in
 address order; each block fills from the bottom with the share of its bytes per state.
@@ -28,7 +30,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from guarded import guarded  # noqa: E402
+from guarded import asm_linked, excluded  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "build" / "report.json"
@@ -76,7 +78,7 @@ def measure(report, config):
         cfg = units_cfg.get(unit["name"], {})
         meta = cfg.get("metadata", {})
         asm = asm_names(meta["source_path"]) if "source_path" in meta else None
-        guards = guarded(unit["name"], meta.get("source_path"))
+        guards = excluded(unit.get("functions", []), asm_linked(unit["name"], meta.get("source_path")))
         addr = UNIT_ADDR.search(unit["name"])
         base = int(addr.group(1), 16) if addr else 0
         for cid in meta.get("progress_categories", []):

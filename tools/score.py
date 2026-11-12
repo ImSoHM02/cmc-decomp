@@ -13,10 +13,11 @@ Prints one line per changed function ('+' better, '-' worse), then one summary l
 Exit status 1 if any function got worse, 0 otherwise. --no-detail prints only the
 regressions and the summary.
 
-"Matched functions" counts those at 100% whose body is not under #ifdef NON_MATCHING
-(tools/guarded.py; fprcheck1: objdiff scores the base object, not what the build links). The
-baseline's guarded functions are read from guarded_start.txt next to START (written with it by
-tools/lane/gates.sh --baseline); without that file the current source's are used for both.
+"Matched functions" counts those at 100% the build links from C: not an INCLUDE_ASM of the
+unit, bare or guarded under #ifdef NON_MATCHING, by name or by address (tools/guarded.py;
+fprcheck1 and count2: objdiff scores the base object, not what the build links). The
+baseline's INCLUDE_ASM functions are read from guarded_start.txt next to START (written with it
+by tools/lane/gates.sh --baseline); without that file the current source's are used for both.
 """
 import argparse
 import json
@@ -27,14 +28,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import guarded  # noqa: E402
 
 
-def functions(path):
+def functions(path, asm):
+    """({(unit, address): (name, size, percent)}, the keys the build links from assembly);
+    `asm` is guarded.all_asm()'s map."""
     report = json.loads(Path(path).read_text())
-    out = {}
+    skip = guarded.not_matched(report, asm)
+    out, linked_asm = {}, set()
     for unit in report.get("units", []):
         for f in unit.get("functions", []):
             key = (unit["name"], f.get("address", f["name"]))
             out[key] = (f["name"], int(f.get("size", 0)), float(f.get("fuzzy_match_percent", 0.0)))
-    return out
+            if (unit["name"], f["name"]) in skip:
+                linked_asm.add(key)
+    return out, linked_asm
 
 
 def main():
@@ -44,7 +50,10 @@ def main():
     ap.add_argument("--no-detail", action="store_true", help="print only regressions and the summary")
     args = ap.parse_args()
 
-    start, now = functions(args.start), functions(args.report)
+    asm_now = guarded.all_asm()
+    asm_start = guarded.load_baseline(Path(args.start).with_name("guarded_start.txt"), asm_now)
+    start, asm_before = functions(args.start, asm_start)
+    now, asm_after = functions(args.report, asm_now)
     # Functions a re-cut moved to another unit: pair the leftovers by name.
     moved = {}
     left_now = {v[0]: k for k, v in now.items() if k not in start}
@@ -78,11 +87,8 @@ def main():
     for kind, line in lines:
         if kind == "-" or not args.no_detail:
             print(line)
-    guards_now = guarded.all_guarded()
-    start_file = Path(args.start).with_name("guarded_start.txt")
-    guards_start = guarded.load(start_file) if start_file.is_file() else guards_now
-    matched_before = sum(1 for (u, _), (n, _, p) in start.items() if p == 100.0 and (u, n) not in guards_start)
-    matched_now = sum(1 for (u, _), (n, _, p) in now.items() if p == 100.0 and (u, n) not in guards_now)
+    matched_before = sum(1 for k, (_, _, p) in start.items() if p == 100.0 and k not in asm_before)
+    matched_now = sum(1 for k, (_, _, p) in now.items() if p == 100.0 and k not in asm_after)
     print(f"score: {len(better)} better ({sum(1 for _, p in better if p == 100.0)} now 100%), "
           f"{len(worse)} worse, {len(added)} new; matched functions {matched_before} -> {matched_now}")
     return 1 if worse else 0
