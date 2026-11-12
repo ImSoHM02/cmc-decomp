@@ -11847,7 +11847,103 @@ extern "C" int func_0020C5B0(igTraversal* traversal, igNode* node) {
     return func_0020CB10(func_0020C600(node, traversal), (igTransform*)node, (igCommonTraversal*)traversal);
 }
 
+#ifdef NON_MATCHING
+extern igMetaField* igVertexBlendMatrixAttr_k_m;
+extern igMetaField* D_00473008; /* a field of the joint-chain node class (meta D_00473000) */
+extern "C" void func_0016ACE0(igStringObj* string, const char* value);
+/* Unit-local view of the joint-chain node class (meta D_00473000): an igTransform with a matrix
+   object at 0xAC. */
+class UnkJointNode : public igTransform {
+public:
+    char _pad6C[0xAC - 0x6C];
+    igMatrixObject* _matrixObject; /* 0xAC */
+};
+/* igCompileTraversal's igTransform push: updates the transform for the traversal's time; for
+   target 0 records a new compiled-transform (name, source, parent model-view index, bone index;
+   a joint-chain node also gets its matrix object and, at the chain start, the start flag) and
+   pushes a new model-view matrix holding the transform's matrix; any other target pushes a
+   pooled vertex blend matrix (target - 1) of the transform's matrix times the current top. The
+   transform keeps the pushed attribute in _mvm. Returns the pushed matrix. */
+extern "C" igObject* func_0020C600(igObject* a, igObject* b) {
+    igTransform* transform = (igTransform*)a;
+    igCompileTraversal* traversal = (igCompileTraversal*)b;
+    transform->vfunc94(traversal->vfunc60());
+    igModelViewMatrixAttr* mvm;
+    int target = transform->_target;
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    igMatrix44f* prev = NULL;
+    if (target == 0) {
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+        igModelViewMatrixAttr* top;
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igModelViewMatrixAttr**)stack->_data)[last];
+        }
+        mvm = igModelViewMatrixAttr::instantiateFromPool(NULL);
+        igCompiledTransform* xform = igCompiledTransform::instantiateFromPool(NULL);
+        traversal->_transformList->append(transform);
+        const char* name = transform->getName();
+        if (name) {
+            func_0016ACE0(xform->_name, name);
+        }
+        xform->_source = transform->_transformInput;
+        if (!xform->_source) {
+            mvm->setM(transform->_m);
+        }
+        igModelViewMatrixAttrList* list = traversal->_mvmList;
+        xform->_parentIdx = list->find(top);
+        xform->_boneIndex = traversal->_currentBoneIndex;
+        traversal->_currentBoneIndex++;
+        if (func_00160B00(transform, D_00473000)) {
+            if (traversal->_jointChainCount == 1) {
+                xform->_isJointChainStart = true;
+            }
+            xform->_invJoint = (char*)transform + D_00473008->_offset;
+            xform->_moIdx = traversal->_moList->_count;
+            traversal->_moList->append(((UnkJointNode*)transform)->_matrixObject);
+        }
+        func_00161B00(traversal->_mvmList, mvm);
+        func_00161B00(traversal->_xformInfoList, xform);
+        igObjectRef::release(mvm);
+        igObjectRef::release(xform);
+        func_00201A90(manager, mvm);
+        transform->_mvm = mvm;
+        return (igObject*)&mvm->_m;
+    }
+    int unit = target - 1;
+    {
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[unit + manager->_attrStackIndexTable[igVertexBlendMatrixAttr::_Meta->_id]];
+        igVertexBlendMatrixAttr* top;
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igVertexBlendMatrixAttr**)stack->_data)[last];
+        }
+        if (top) {
+            prev = (igMatrix44f*)((char*)top + igVertexBlendMatrixAttr_k_m->_offset);
+        }
+        igVertexBlendMatrixAttrPool* pool = traversal->_blendMatrixPool;
+        if (pool->_freeIndex >= pool->_count) {
+            func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igVertexBlendMatrixAttr::instantiateFromPool);
+        }
+        igVertexBlendMatrixAttr* attr = ((igVertexBlendMatrixAttr**)pool->_data)[pool->_freeIndex++];
+        attr->vfunc5C(unit);
+        if (prev) {
+            func_001D9B90((igMatrix44f*)((char*)attr + igVertexBlendMatrixAttr_k_m->_offset), &transform->_m, prev);
+        } else {
+            attr->setM(transform->_m);
+        }
+        func_00201A90(manager, attr);
+        transform->_mvm = attr;
+        return (igObject*)((char*)attr + igVertexBlendMatrixAttr_k_m->_offset);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020C600);
+#endif
 
 extern "C" int func_0020CB10(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
     int result;

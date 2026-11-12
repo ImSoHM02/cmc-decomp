@@ -7021,3 +7021,7 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
   - `__dt__11igStringRefFv` (0x103040) has no caller in the unit; other units call it (0x11C0C0 on). In our object its first user is igTextureInfo (0x104C10). With its `INCLUDE_ASM` removed it lands there, after `__dt__13igNamedObjectFv`.
   - Next step: find what made the original compile emit them early. It may be a dead-stripped original function at those points, or the original's order of inline definitions. A compiler dump of the deferred-function queue would show which.
 - The bare count is unchanged. `build/split3/textorder.py OBJ` (gitignored; a plain ELF reader, no readelf needed) lists an object's `.text` functions in section order.
+
+## alch424
+- `func_0020C600` (igCompileTraversal's igTransform push, 1284 bytes): written from the asm with `func_00208A10` as twin; 6 builds, best 10 diff (registers, the second inline append's list/count), guarded with a row (equiv OK). `manager = traversal->_attrStack._ptr;` moved xform to s1; `igModelViewMatrixAttr* mvm;` at function level before `manager` gave manager s2 and mvm s3.
+- `func_0020EA50` (igCompiledGraph compile, 0x20EA50): read, not written; it waits for the igCommonTraversal `vfunc70` return type and the slot 0x5C signature (proposed-names, alch424).
