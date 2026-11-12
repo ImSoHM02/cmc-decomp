@@ -9,7 +9,7 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l6". Candidates (sizes are inst
 - 3.0.3 numbering (dumps): args, inline params/locals, front-end shared temps, `?:` results (reverse source),
   named locals (reverse declaration). Different trees for one value are not merged across blocks by the backend.
 - `func_00248680` guarded at 75 diffs (first 200 instructions exact). Left: count/lengths take s0/s1 where the game has
-  s3/s2, used/first s2/s3 where the game has s0/s1; one `sll` the game hoists into a `bnez` slot. Dump it next.
+  s3/s2, used/first s2/s3 where the game has s0/s1 (dumped: no single renumbering gives it); one hoisted `sll`.
 - DB90: `n * 4u` in the shift fixes count/regs/flush but splits the shared `n << 2` (96); the base stays at 49.
 - Scripts `build/colour14/`: `mkd.py MODE OUT` (DB90 variants), `s1-s3.txt` (248680 blocks), `gput.py UNIT BLOCK`
   (block in guarded), `ins13.py UNIT BLOCK OUT` (guarded block into a scratch unit for mwdump --src-override).
