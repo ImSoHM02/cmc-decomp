@@ -7010,3 +7010,14 @@ Nothing linked. igEventTracker `vfunc60` (the record encoder) and `vfunc90` (the
     - 0x238540 `vfunc58__27igTObjectList<10igNodeList>Fv`: tail: copies after it blocked
     - 0x238550 `vfunc58__22igTObjectList<6igNode>Fv`: tail: copies after it blocked
     - 0x238560 `vfunc44__39igTDataList<PFP11igTraversalP6igNode_i>Fv`: tail: igTDataList split; func_00238590-func_00238710 after it
+
+## split3
+- alchemy_1027D0 (0x1027D0-0x1169E0) is one original object, so it was not cut, and no source or yaml changed. The evidence:
+  - String pool: its .rodata (ROM 0x325490-0x3263E0) holds every class's name and field-name strings once. `_enabled` sits only at 0x4254D8, and the field-name tables of 15 classes across the whole .data piece (ROM 0x2EC7A0, offsets 0xB8 to 0xFD8) all point to it. `_mode`, `_unitID`, `_type`, `_image` and `_capacity` also occur once each. Between units the same strings repeat (`_type` at ROM 0x3257A8, 0x326610, 0x32F780), so the original linker did not merge literals across objects: one pool means one compile.
+  - One static initialiser: the unit's .ctor piece is one word (0x0045A300, the 0x140-byte .init function at 0x45A300).
+  - One inline tail: the out-of-line inline virtuals of every class (`getMeta` and small setters, 0x115B80-0x116450, in class order) form one run. The template members follow (0x116460-0x1165C0), then the igRef destructor bodies (0x1165F0-0x1167F0): link2's single-unit tail shape. Separate objects would put each class's `getMeta` at its own end.
+- So the 18 copies left are not at file ends. Cutting the unit would also make the data impossible to match, since a C unit per piece would carry its own `_enabled`. The copies sit before the classes that use them, not after:
+  - `__dt__26igRef<17igPrimLengthArray>Fv` (0x10A3D0) is first called at 0x10A5EC by `instantiateVtable__17igGeometryAttr1_5Fv`, the next class. Nothing in the image calls 0x10A450 or 0x10A4D0.
+  - `__dt__11igStringRefFv` (0x103040) has no caller in the unit; other units call it (0x11C0C0 on). In our object its first user is igTextureInfo (0x104C10). With its `INCLUDE_ASM` removed it lands there, after `__dt__13igNamedObjectFv`.
+  - Next step: find what made the original compile emit them early. It may be a dead-stripped original function at those points, or the original's order of inline definitions. A compiler dump of the deferred-function queue would show which.
+- The bare count is unchanged. `build/split3/textorder.py OBJ` (gitignored; a plain ELF reader, no readelf needed) lists an object's `.text` functions in section order.
