@@ -22321,7 +22321,74 @@ extern "C" void func_0016FE20(igArenaMemoryPool* pool, unsigned char* chunk, uns
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016FEC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc1A0__17igArenaMemoryPoolFPvi);
+extern "C" bool D_0046E8F4;
+extern "C" bool D_0046E8F8;
+extern "C" char D_0042BC90[];
+extern "C" char D_0042BCC0[];
+
+/* Adds the range [address, address + size] to the arena's range list, merging it into a
+   range that holds address; a negative size cuts a range back to address (or removes it). */
+void igArenaMemoryPool::vfunc1A0(void* address, int size) {
+    igArenaState* state = _arenaState;
+    bool found = false;
+    igArenaChunk* start = (igArenaChunk*)address;
+    igArenaChunk* end = size < 0 ? start : (igArenaChunk*)((char*)address + size);
+    for (int i = state->_count7EC - 2; i >= 0; i -= 2) {
+        if (start >= state->_ranges7E4[i] && start <= state->_ranges7E4[i + 1]) {
+            if (found) {
+                if (_messageLevel >= 2) {
+                    IG_REPORT_WARNING(D_0046E8F4, D_0042BC90);
+                }
+                return;
+            }
+            if (size < 0 && state->_ranges7E4[i] == end) {
+                if (i + 2 < state->_count7EC) {
+                    memcpy(&state->_ranges7E4[i], &state->_ranges7E4[i + 2], (state->_count7EC - (i + 2)) * 4);
+                }
+                state->_count7EC -= 2;
+            } else if (size < 0 || state->_ranges7E4[i + 1] < end) {
+                state->_ranges7E4[i + 1] = end;
+            }
+            found = true;
+            if (_heapIntegrityCheckLevel < 2) {
+                break;
+            }
+        }
+        if (size > 0) {
+            break;
+        }
+    }
+    if (found) {
+        return;
+    }
+    if (size < 0) {
+        return;
+    }
+    if (state->_count7EC >= state->_capacity7E8) {
+        int capacity = state->_capacity7E8 + 2;
+        if (capacity == 0) {
+            capacity = 0x200;
+        }
+        void* ranges = D_00470B60->vfunc18(state->_ranges7E4, capacity * 4);
+        if (ranges) {
+            state->_ranges7E4 = (igArenaChunk**)ranges;
+            state->_capacity7E8 = capacity;
+        } else {
+            if (_messageLevel > 0) {
+                func_00159590(0, this);
+                IG_REPORT_WARNING(D_0046E8F8, D_0042BCC0);
+            }
+            return;
+        }
+    }
+    state->_ranges7E4[state->_count7EC] = start;
+    state->_ranges7E4[state->_count7EC + 1] = (igArenaChunk*)((char*)address + size);
+    state->_count7EC += 2;
+    int half = state->_count7EC / 2;
+    if (state->_value7F0 < half) {
+        state->_value7F0 = half;
+    }
+}
 
 extern "C" void func_00170FC0(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
 extern "C" void func_00170EE0(igArenaMemoryPool* pool) {
