@@ -23245,7 +23245,6 @@ igResult igElfFile::vfunc64() {
     return D_0042B270;
 }
 
-#ifdef NON_MATCHING
 extern "C" char D_0042DB90[];
 
 /* Fills a symbol table from the ELF symbols (with flag set, only local, global and weak
@@ -23313,9 +23312,6 @@ igResult igElfFile::vfunc68(igSymbolTable* table, int flag) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__9igElfFileFP13igSymbolTablei);
-#endif
 
 /* Demangles a type name: each 'P' adds a '*' after the next qualified name, "Q<n>" joins n
    length-prefixed parts with "::", a part's template arguments after '<' demangled in turn. */
