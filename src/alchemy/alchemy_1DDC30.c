@@ -11867,7 +11867,30 @@ extern "C" int func_0020CB10(igObject* unused, igTransform* transform, igCommonT
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020CBA0);
+/* igCompileTraversal's function for the joint-chain node class (meta D_00473000): on entering the
+   outermost chain, records the index in _mvmList of the current model-view matrix as the chain's
+   base, then runs the transform function. */
+extern "C" int func_0020CBA0(igTraversal* t, igNode* node) {
+    igCompileTraversal* traversal = (igCompileTraversal*)t;
+    traversal->_jointChainCount++;
+    if (traversal->_jointChainCount == 1) {
+        igAttrStackManager* manager = traversal->_attrStack;
+        igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)
+            [manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+        igModelViewMatrixAttr* top;
+        if (stack->_count == 0) {
+            top = NULL;
+        } else {
+            int last = stack->_count - 1;
+            top = ((igModelViewMatrixAttr**)stack->_data)[last];
+        }
+        igModelViewMatrixAttrList* list = traversal->_mvmList;
+        traversal->_jointBaseMvmIndex = list->find(top);
+    }
+    int result = func_0020C5B0(t, node);
+    traversal->_jointChainCount--;
+    return result;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020CCA0);
 
