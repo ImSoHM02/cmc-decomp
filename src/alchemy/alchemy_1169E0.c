@@ -26165,7 +26165,21 @@ unsigned int igPsx2Semaphore::vfunc70() {
     return status.count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__15igPsx2SemaphoreFv);
+/* Creates the kernel semaphore from _maxCount and _initCount (fails when one already exists). */
+#pragma explicit_zero_data off
+igResult igPsx2Semaphore::vfunc54() {
+    if (_semaID != -1) {
+        return D_0042B278;
+    }
+    SemaParam param = {0, _maxCount, _initCount};
+    _semaID = CreateSema(&param);
+    if (_semaID < 0) {
+        _semaID = -1;
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
+#pragma explicit_zero_data reset
 
 igResult igPsx2Semaphore::vfunc58() {
     if (_semaID == -1) {
