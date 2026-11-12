@@ -386,7 +386,6 @@ extern "C" void func_00243C10(int* out)
     *out = D_0047A4AC;
 }
 
-#ifdef NON_MATCHING
 extern int D_003F94D8;
 extern int D_0047A9D0;
 extern s64 D_0047C4E8;
@@ -397,13 +396,33 @@ extern "C" void func_00243C20(int r, int g, int b, int a)
     if (D_0047A9D0 == 0) {
         switch (D_0047C420->_163 & 0x3F) {
         case 0:
-        case 1:
-            D_0047C420->_164 = (r ? 0 : 0xFF) | (g ? 0 : 0xFF00) | (b ? 0 : 0xFF0000) | (a ? 0 : 0xFF000000);
+        case 1: {
+            unsigned int bm;
+            unsigned int rm;
+            unsigned int gm;
+            unsigned int am;
+
+            gm = g ? 0 : 0xFF00;
+            rm = r ? 0 : 0xFF;
+            bm = b ? 0 : 0xFF0000;
+            am = a ? 0 : 0xFF000000;
+            D_0047C420->_164 = rm | gm | bm | am;
             break;
+        }
         case 10:
-        case 2:
-            D_0047C420->_164 = (r ? 0 : 0xF8) | (g ? 0 : 0xF800) | (b ? 0 : 0xF80000) | (a ? 0 : 0x80000000);
+        case 2: {
+            unsigned int bm;
+            unsigned int rm;
+            unsigned int gm;
+            unsigned int am;
+
+            gm = g ? 0 : 0xF800;
+            rm = r ? 0 : 0xF8;
+            bm = b ? 0 : 0xF80000;
+            am = a ? 0 : 0x80000000;
+            D_0047C420->_164 = rm | gm | bm | am;
             break;
+        }
         }
         D_003F94D8 |= 0x40;
         D_0047C4E8 |= 0x100000000000LL;
@@ -415,21 +434,39 @@ extern "C" void func_00243C20(int r, int g, int b, int a)
     } else {
         switch (D_0047C420->_16B & 0x3F) {
         case 0:
-        case 1:
-            D_0047C420->_16C = (r ? 0 : 0xFF) | (g ? 0 : 0xFF00) | (b ? 0 : 0xFF0000) | (a ? 0 : 0xFF000000);
+        case 1: {
+            unsigned int bm;
+            unsigned int rm;
+            unsigned int gm;
+            unsigned int am;
+
+            gm = g ? 0 : 0xFF00;
+            rm = r ? 0 : 0xFF;
+            bm = b ? 0 : 0xFF0000;
+            am = a ? 0 : 0xFF000000;
+            D_0047C420->_16C = rm | gm | bm | am;
             break;
+        }
         case 2:
-        case 10:
-            D_0047C420->_16C = (r ? 0 : 0x1F) | (g ? 0 : 0xF800) | (b ? 0 : 0xF80000) | (a ? 0 : 0x80000000);
+        case 10: {
+            unsigned int bm;
+            unsigned int rm;
+            unsigned int gm;
+            unsigned int am;
+
+            gm = g ? 0 : 0xF800;
+            rm = r ? 0 : 0x1F;
+            bm = b ? 0 : 0xF80000;
+            am = a ? 0 : 0x80000000;
+            D_0047C420->_16C = rm | gm | bm | am;
             break;
+        }
         }
         D_003F94D8 |= 0x40;
         D_0047C4E8 |= 0x200000000000LL;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00243C20);
-#endif
+
 
 extern "C" void func_00243E70(int value)
 {
