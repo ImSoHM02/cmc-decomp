@@ -264,7 +264,7 @@ extern "C" int func_00161DD0(void* list, igObject* item, int start);
 extern "C" void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list);
 extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta);
 extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long time);
-extern igObjectList* D_00473BF8;
+extern igMetaObjectList* D_00473BF8; /* the registered attribute metas */
 extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
 extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
@@ -9083,7 +9083,30 @@ extern "C" void func_00200510() {
     D_00473BF8 = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00200570);
+extern "C" void func_002006C0(igAttrStackManager* stack, igMetaObject* meta);
+
+/* Registers an attribute type: a concrete igAttr subclass not yet in the list is appended and
+   every live attribute stack manager gets its stacks. */
+extern "C" void func_00200570(igMetaObject* meta) {
+    if (!igAttr::_Meta || !igAttr::_Meta->isRegistered()) {
+        igAttr::registerClass();
+    }
+    if (func_0015DE80(meta, igAttr::_Meta) && !meta->_abstractState) {
+        if (!D_00473BF8) {
+            D_00473BF8 = igMetaObjectList::instantiateFromPool(func_001523F0());
+        }
+        igMetaObjectList* list = D_00473BF8;
+        if (list->find(meta) < 0) {
+            func_00161B00(list, meta);
+            if (D_00473C00) {
+                int count = D_00473C00->_count;
+                for (int i = 0; i < count; i++) {
+                    func_002006C0(((igAttrStackManager**)D_00473C00->_data)[i], meta);
+                }
+            }
+        }
+    }
+}
 
 extern "C" void* func_00160C80(igObject* object, void* block, int size);
 extern "C" int func_002264F0(igMetaObject* meta);
