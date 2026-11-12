@@ -6527,3 +6527,9 @@ Lane on the null-default delay slot (from `3ca24513`).
 - igAnimationDatabase `vfunc58` (alchemy_1DDC30): d re-run (21): the named ref's destructor reads `_ptr` once, the target re-reads it after the decrement; c's temporary does, but its return is read from the slot (dump of c: one slot read in B62 serves the return and the test).
 - `func_001C3E40` (alchemy_1911B0): scheduler dump: the three argument loads tie exactly (earliest, deadline, height); code selection emits arg 0 first. Locals for px/py (6) and a static inline for the data (6) change nothing.
 - `func_00188020`, `func_00189B90`, igPsx2VisualContext `vfunc20`: not reached.
+
+## colour7
+- igAnimationDatabase `vfunc58` (alchemy_1DDC30, 872 bytes): exact in the base object and try.sh's full-build check with `(void)igObjectRef(found); return found;`; kept guarded for a ruling. Dump of d: the named local's two slot reads are CSE'd, a temporary's are not. `{ igObjectRef result(found); } return found;`: 21.
+- `func_001C3E40` (alchemy_1911B0): psm as the fourth argument again: 57, a0 still first. Ruled out.
+- `func_0020A490` (alchemy_1DDC30): dump: the push's `_attrStack` is the pick's CSE temp at code selection. `._ptr` on the push and a static inline pick: 183 each.
+- igVertexArrayHelper `vfunc90`: a lead from vfunc58 written into its row; not tried. igVertexArray2Helper `vfuncAC`, `func_00188020`, `func_00189B90`, igPsx2VisualContext `vfunc20`: not reached.
