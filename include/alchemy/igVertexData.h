@@ -21,6 +21,8 @@ public:
     unsigned int _componentSize; /* 0x18 igUnsignedIntMetaField */
     int _userID; /* 0x1C igIntMetaField */
     unsigned int _componentFraction; /* 0x20 igUnsignedIntMetaField */
+    /* hand: alch385. Setter for _data: func_001C8C30 reads the list before the vertex data. */
+    void setData(igDataList* data) { _data = data; }
 };
 
 #endif

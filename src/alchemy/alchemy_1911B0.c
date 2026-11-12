@@ -14611,11 +14611,10 @@ int igPsx2VisualContext::vfunc404(int texture, unsigned char* image) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Loads image into texture slot texture at mip level (0 the base image, 1..6 the levels):
    converts a copy to the slot's format, resamples it to the slot's size (false for a size
    that is not a power of two), keeps the references, and gets a CLUT handle for a paletted
-   image. 1 diff: the target's take-over tag byte before the 0x66 branch's release (row). */
+   image. */
 bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
     igRef<igImage> temp((igImage*)NULL);
@@ -14627,18 +14626,18 @@ bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
     }
     if (level == 0) {
         entry->_34 = image;
-        if ((int)entry->_20 < 0) {
-            entry->_20 = image->_px;
-        }
-        if ((int)entry->_24 < 0) {
-            entry->_24 = image->_py;
-        }
-        if (entry->_28 < 0) {
-            entry->_28 = image->_pz;
-        }
+    }
+    if ((int)entry->_20 < 0) {
+        entry->_20 = image->_px;
+    }
+    if ((int)entry->_24 < 0) {
+        entry->_24 = image->_py;
+    }
+    if (entry->_28 < 0) {
+        entry->_28 = image->_pz;
     }
     if (image->_order != 0x66) {
-        temp.instantiate(NULL);
+        temp.instantiate(NULL, igTakeReference());
         temp->vfunc54(image, true);
         temp->vfunc80();
     }
@@ -14705,9 +14704,6 @@ bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
     }
     return true;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc208__19igPsx2VisualContextFiP7igImagei);
-#endif
 
 igImage* igPsx2VisualContext::vfunc210(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_30;
@@ -15701,11 +15697,10 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8800);
 #endif
 
-#ifdef NON_MATCHING
 extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* stream, int count) {
     igVertexDataList* list = stream->_vertexDataList;
-    igRef<igVertexData> texCoordData = NULL;
     igVertexData* normals = NULL;
+    igRef<igVertexData> texCoordData = NULL;
     igRef<igVertexData> normalData = NULL;
     igVertexData* weights = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)5, 0);
     igVertexData* indices = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)6, 0);
@@ -15717,8 +15712,8 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
         if (!normalData) {
             igRef<igVec3fList> data(igVec3fList::instantiateFromPool(NULL), igTakeReference());
             data->setCount(count, sizeof(igVec3f));
-            normalData.instantiate(NULL);
-            normalData->_data = data;
+            normalData.instantiate(NULL, igTakeReference());
+            normalData->setData(data);
             normalData->_componentType = (IG_VERTEX_COMPONENT_TYPE)3;
             normalData->_userID = 0x7734;
             func_00161B00(list, normalData);
@@ -15733,8 +15728,8 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
     if (!texCoordData) {
         igRef<igVec3fList> data(igVec3fList::instantiateFromPool(NULL), igTakeReference());
         data->setCount(count, sizeof(igVec3f));
-        texCoordData.instantiate(NULL);
-        texCoordData->_data = data;
+        texCoordData.instantiate(NULL, igTakeReference());
+        texCoordData->setData(data);
         texCoordData->_componentType = (IG_VERTEX_COMPONENT_TYPE)1;
         texCoordData->_userID = 0x7734;
         func_00161B00(list, texCoordData);
@@ -15744,11 +15739,9 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
         texCoords = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)1, 0x7734);
     }
     func_001C86C0(stream);
-    func_001C9140(context, texCoords, texCoordData, normals, normalData, weights, indices, func_001AC0D0(indices));
+    int indexCount = func_001AC0D0(indices);
+    func_001C9140(context, texCoords, texCoordData, normals, normalData, weights, indices, indexCount);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8C30);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C9140);
 
