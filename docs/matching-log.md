@@ -6678,3 +6678,7 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - igPointSpriteExt `vfunc78` (alchemy_1911B0): 20 -> 6, guarded (block `build/colour10/v78h.txt`): `float* corner = corners[j];`, `int first = index * 6;` and `int i; int j;` in that order in arm 1. Left: arm 3's six `add.s` operand orders; `size->x`/`size->y` direct: 366; a local `igVec2f size` copy: 6.
 - igAttrPool `vfunc30` (alchemy_1027D0): dumped; stays 15 (function-level `meta`: 15; `_validity & 4` written out: 62; template getter in an initialiser: 77).
 - igPsx2File `vfunc54` (alchemy_1169E0): dumped; the tail is `bgez` at code selection, the target's `slt at` needs a compare against a register zero (see the row).
+
+## alch395
+- `func_00209FF0` (0x209FF0, igCommonTraversal geometry draw): written from the asm, 193 -> 183 diff, guarded with a row (block `build/alch395/f9ff0f.txt`). Every s-register and frame slot now as the target (C89 declarations; `int count;` at function level before `mvm`); left: the first stack lookup's id-before-table order and its temporaries' registers. Needs a ruling: the list trim after `func_00161BB0` written as `attr->_matrixList->igTDataList<igObject*>::vfunc44();` (the target inlines igTDataList's slot 0x44 body).
+- igMorphInstance `vfunc64` (0x220500): written from the asm, 219 -> 174 diff, guarded with a row (block `build/alch395/m64c.txt`). The vertex count is an if chain (`4 || 2 || 5` first), not a switch (a switch gives a jump table).
