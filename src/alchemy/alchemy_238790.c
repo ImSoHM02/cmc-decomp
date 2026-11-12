@@ -1,4 +1,10 @@
 #include "common.h"
+/* First, so that their template bases are instantiated before igDataPumpList's and igLongStack's:
+   MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation
+   (link1), and the original has igTObjectList<igDataPump> before igTObjectList<igMatrixObject>,
+   igTDataStack<long> before igTDataStack<igMatrix44f> (0x23DBA0-0x23DBF0). */
+#include "alchemy/igMatrixObjectList.h"
+#include "alchemy/igMatrixStack.h"
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
 #include "alchemy/igBoolObject.h"
@@ -23,8 +29,6 @@
 #include "alchemy/igLongList.h"
 #include "alchemy/igLongStack.h"
 #include "alchemy/igMatrixObject.h"
-#include "alchemy/igMatrixObjectList.h"
-#include "alchemy/igMatrixStack.h"
 #include "alchemy/igNonRefCountedMatrixObjectList.h"
 #include "alchemy/igNonRefCountedObjectList.h"
 #include "alchemy/igNonRefCountedObjectStack.h"
@@ -1661,11 +1665,7 @@ igMetaObject* igLongStack::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DB90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DBA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DBB0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", func_0023DBC0);
 
