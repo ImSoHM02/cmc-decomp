@@ -39,7 +39,7 @@ extern short D_0047A498;
 
 struct Ps2NameSlot { char* _00; int _pad[15]; };
 struct Ps2RegPair { int reg[2]; };
-struct Ps2DrawRegs { char _00[0x88]; short _88; char _8A[2]; short _8C; char _8E[2]; short _90; char _92[2]; short _94; char _96[0xCD]; unsigned char _163; char _164[0xF]; unsigned char _173; };
+struct Ps2DrawRegs { char _00[0x88]; short _88; char _8A[2]; short _8C; char _8E[2]; short _90; char _92[2]; short _94; char _96[0xCD]; unsigned char _163; unsigned int _164; char _168[3]; unsigned char _16B; unsigned int _16C; char _170[3]; unsigned char _173; };
 struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; unsigned int _28; char _2C[4]; int _30; char _34[0xC]; unsigned char _40b0 : 1; unsigned char _40b1 : 1; };
 extern Ps2Sched* D_0047A5A4;
 extern Ps2DrawRegs* D_0047C420;
@@ -386,7 +386,50 @@ extern "C" void func_00243C10(int* out)
     *out = D_0047A4AC;
 }
 
+#ifdef NON_MATCHING
+extern int D_003F94D8;
+extern int D_0047A9D0;
+extern s64 D_0047C4E8;
+extern int D_0047C6F8;
+
+extern "C" void func_00243C20(int r, int g, int b, int a)
+{
+    if (D_0047A9D0 == 0) {
+        switch (D_0047C420->_163 & 0x3F) {
+        case 0:
+        case 1:
+            D_0047C420->_164 = (r ? 0 : 0xFF) | (g ? 0 : 0xFF00) | (b ? 0 : 0xFF0000) | (a ? 0 : 0xFF000000);
+            break;
+        case 10:
+        case 2:
+            D_0047C420->_164 = (r ? 0 : 0xF8) | (g ? 0 : 0xF800) | (b ? 0 : 0xF80000) | (a ? 0 : 0x80000000);
+            break;
+        }
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x100000000000LL;
+        if (D_0047C6F8) {
+            D_0047C420->_16C = D_0047C420->_164;
+            D_003F94D8 |= 0x40;
+            D_0047C4E8 |= 0x200000000000LL;
+        }
+    } else {
+        switch (D_0047C420->_16B & 0x3F) {
+        case 0:
+        case 1:
+            D_0047C420->_16C = (r ? 0 : 0xFF) | (g ? 0 : 0xFF00) | (b ? 0 : 0xFF0000) | (a ? 0 : 0xFF000000);
+            break;
+        case 2:
+        case 10:
+            D_0047C420->_16C = (r ? 0 : 0x1F) | (g ? 0 : 0xF800) | (b ? 0 : 0xF80000) | (a ? 0 : 0x80000000);
+            break;
+        }
+        D_003F94D8 |= 0x40;
+        D_0047C4E8 |= 0x200000000000LL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00243C20);
+#endif
 
 extern "C" void func_00243E70(int value)
 {
