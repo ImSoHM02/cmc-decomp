@@ -16433,7 +16433,51 @@ int igTransformSequence1_5::vfuncE4(int channel) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncE0__22igTransformSequence1_5FUc);
+/* hand: rename41. Sets the driven-channel mask (bit 2 and bit 4 together are refused): a newly
+   driven channel gets its key list sized from _timeListLong, an undriven one drops it, and the
+   interpolation data lists are always dropped. */
+void igTransformSequence1_5::vfuncE0(unsigned char drivenChannels) {
+    if ((drivenChannels & 2) && (drivenChannels & 4)) {
+        return;
+    }
+    unsigned char old = _drivenChannels;
+    _drivenChannels = drivenChannels;
+    if (drivenChannels & 1) {
+        _interpolationMethod[0] = 1;
+        if (!(old & 1)) {
+            _xlateList = igRef<igVec3fList>(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            _xlateList->setCount(_timeListLong->_count, sizeof(igVec3f));
+            _interpolationDataTranslation = NULL;
+        }
+    } else {
+        _xlateList = NULL;
+    }
+    _interpolationDataTranslation = NULL;
+    if ((drivenChannels & 2) || (drivenChannels & 4)) {
+        if (!(old & 2) && !(old & 4)) {
+            _quatList = igRef<igQuaternionfList>(igQuaternionfList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            _quatList->setCount(_timeListLong->_count, sizeof(igQuaternionf));
+        }
+        if (drivenChannels & 2) {
+            _interpolationMethod[1] = 3;
+        } else {
+            _interpolationMethod[1] = 1;
+        }
+    } else {
+        _quatList = NULL;
+    }
+    _interpolationDataRotation = NULL;
+    if (drivenChannels & 8) {
+        if (!(old & 8)) {
+            _scaleList = igRef<igVec3fList>(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
+            _scaleList->setCount(_timeListLong->_count, sizeof(igVec3f));
+        }
+        _interpolationMethod[2] = 1;
+    } else {
+        _scaleList = NULL;
+    }
+    _interpolationDataScale = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncEC__22igTransformSequence1_5Fv);
 
