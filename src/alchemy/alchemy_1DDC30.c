@@ -15299,7 +15299,61 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00233B80);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncAC__19igVertexArrayHelperFv);
 
+#ifdef NON_MATCHING
+/* hand: alch378. Non-indexed triangles only (slot 0x74 drops the index array first): a copy of
+   the vertex array with normals added (format bit 2), each triangle's three vertices given the
+   unit normal of its face (cross product of the two edges from the first position). An array
+   that already has normals is left alone. */
+void igVertexArrayHelper::vfunc90(igGeometryAttr* attr) {
+    if (attr->_primType != IG_GFX_DRAW_TRIANGLES) {
+        return;
+    }
+    if (attr->_indexArray) {
+        vfunc74(attr);
+    }
+    igVertexArray* source = attr->_vertexArray;
+    unsigned int count = source->_numVerts;
+    unsigned int format = *source->vfunc5C();
+    if (format & 2) {
+        return;
+    }
+    format |= 2;
+    igRef<igVertexArray> result(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    result->vfunc58(&format, count, 0, NULL);
+    format &= ~2;
+    for (unsigned int i = 0; i < count; i++) {
+        vfunc64(source, result, i, i, &format);
+    }
+    int numPrims = attr->_numPrims;
+    for (int t = 0; t < numPrims; t++) {
+        igVec3f* p0;
+        int i0 = t * 3;
+        p0 = source->vfunc74(i0);
+        int i1 = i0 + 1;
+        igVec3f n;
+        igVec3f e1(*source->vfunc74(i1));
+        int i2 = i0 + 2;
+        igVec3f e2(*source->vfunc74(i2));
+        e2.x -= p0->x;
+        e2.y -= p0->y;
+        e2.z -= p0->z;
+        e1.x -= p0->x;
+        e1.y -= p0->y;
+        e1.z -= p0->z;
+        func_001DC4E0(&n, &e1, &e2);
+        float scale = 1.0f / sqrtf(n.x * n.x + n.y * n.y + n.z * n.z);
+        n.x *= scale;
+        n.y *= scale;
+        n.z *= scale;
+        result->vfunc78(i0, &n);
+        result->vfunc78(i1, &n);
+        result->vfunc78(i2, &n);
+    }
+    attr->_vertexArray = result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayHelperFP14igGeometryAttr);
+#endif
 
 void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
     if (attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_offset == 0 && attr->_indexArray) {

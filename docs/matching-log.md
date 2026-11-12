@@ -6440,3 +6440,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 
 ## alch378
 - igVertexArrayHelper `vfunc84` (`func_00231CC0`, 0x231CC0, 956 bytes): exact on the first build, bare. Plain C from the asm: two `igRef<igIntList>` locals taken over from `instantiateFromPool` (no tag byte), `setCount`/`setCapacity` and the bounds-checked `igIntList::set` inlines, `igRef::instantiate(pool)` for both out-parameters, `unsigned int format = *source->vfunc5C();` as a frame local, and a qualified `igVertexArrayHelper::vfunc64(...)` call (the target calls slot 0x64's body directly with `jal`).
+- igVertexArrayHelper `vfunc90` (0x234B40, 912 bytes): guarded at 195 diff (one instruction short; row). C89 `igVec3f* p0;` before `int i0` fixed the loop's registers; the target re-reads `format` from the frame for `|= 2` after the bit test.
