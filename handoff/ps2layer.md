@@ -8,7 +8,8 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l5". Candidates (sizes are inst
 - Linked `func_002482E0`: `n = max < count ? max : count;` (the select block turns the slot filler into copy
   mode; matching-notes bullet under colour9's compound-assignment one).
 - Linked `func_00248CF0`, `func_002490C0` (indexed draws): `extern u64 D_0047A8E8;` (as `s64` the shared zext
-  took mask's register). Rest of the family still asm: `func_00248680`, `func_002494B0`, `func_00249860`, `func_00249C60`.
+  took mask's register). `func_002494B0` too (2482E0's body, indexed).
+  Still asm: `func_00248680`, `func_00249860` (prim 6, 256), `func_00249C60`.
 - `func_00243C20` dumped (row): g's ternary temp must be coloured after r's and b's. Next try per the row.
 - Scripts `build/colour11/`: `ins11.py BLOCK OUT` (bare block into a scratch unit for `mwdump --src-override`),
   `guard11.py BLOCK`, `compact.py FILE.s [FROM TO]`, `mk_c*.py`/`mk_g*.py` (variants), blocks `c7.txt`, `g2.txt` (exact with the u64 extern).
