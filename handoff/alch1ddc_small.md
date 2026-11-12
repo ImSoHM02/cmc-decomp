@@ -19,9 +19,10 @@ Open targets, in order (cands_range 100-499, largest first)
    `vfunc8C`, `func_00205030`, `vfunc58` igAnimationCombiner, `func_00203400`, `vfunc70`,
    `func_002234B0`, `func_002253A0`, `func_0020C600`, `func_00201FF0` (VU0 float), `vfunc98`,
    `func_00223E80`, `func_0020EA50`.
-2. `func_00225DF0`: mwdump of the vreg numbering (row).
+2. `func_00225DF0`: mwdump of the vreg numbering (row). `func_0020B1A0` (guarded, 33 diff,
+   row): the inline push/pop's locals number in reverse of the target.
 
 Skip: the brief's Skip list; igTransformSequence1_5 `vfuncE0` (slot signature: takes an
 unsigned char, queued in proposed-names); `func_002239D0` (float table and a struct copy from
 D_003F68C0: data placement); every function with a hard-functions row.
-Rows to read: func_00225DF0 (alch415).
+Rows to read: func_00225DF0, func_0020B1A0 (alch415).

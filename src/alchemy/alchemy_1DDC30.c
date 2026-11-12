@@ -11134,7 +11134,21 @@ extern "C" int func_0020B170(igObject* a, igObject* b) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+struct UnkProjectorNode;
+extern "C" void func_00225DF0(UnkProjectorNode* node, igCommonTraversal* traversal);
+
+/* The projector node's traversal callback: draws it (func_00225DF0) with the traversal's
+   matrix-optimisation attribute pushed. */
+extern "C" int func_0020B1A0(igCommonTraversal* traversal, UnkProjectorNode* node) {
+    traversal->_attrStack->push(traversal->_matrixOptimization);
+    func_00225DF0(node, traversal);
+    traversal->_attrStack->pop(traversal->_matrixOptimization);
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B1A0);
+#endif
 
 extern "C" int func_0020B310(igObject* a, igObject* b) {
     func_0020FF70(b, a);
