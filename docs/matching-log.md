@@ -6510,3 +6510,4 @@ Lane on the null-default delay slot (from `3ca24513`).
 
 - igPsx2VisualContext `vfunc208`: the alch382 ruling's tagged-temporary assignment is 326 diffs (422 vs 402); operator=(const igRef&) adds an addRef plus the temporary's release, and the creating call runs before the release. Stays guarded at 1 diff. `func_001C8C30` not tried with it (same operator=, same extra code).
 - `func_001A0950`: draft at 70, then 57 diffs (the `<= 3` range spelling gives `sltiu at`; `(unsigned short)` for `lhu`; slot order). Left: s-register colouring. Guarded with a row. `func_001A0890` now takes `igRef<igImageConvert>` by value (bytes unchanged).
+- igVertexArray2 `vfunc54`: draft 34 diffs; an inline `setVertexArray` setter on the helper fixes the field base (31); scoped counters 85. Left: i/j colouring in two nested loops and a format reload. Guarded with a row.

@@ -7297,7 +7297,92 @@ int igVertexArray2::vfunc5C(int index) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+/* Builds an internal igVertexArray in this array's format through an igVertexArray2Helper and
+   copies every data set into it, element by element; 0 when either object can't be made.
+   31 diffs: i/j colouring in two nested loops and one format reload (row). */
+int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
+    igRef<igVertexArray> array(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    if (!array) {
+        return 0;
+    }
+    igRef<igVertexArray2Helper> helper(igVertexArray2Helper::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    if (!helper) {
+        return 0;
+    }
+    helper->setVertexArray(this);
+    unsigned int format = 0;
+    helper->vfuncE0(&format);
+    unsigned int count = vfunc5C(0);
+    array->vfunc58(&format, count, helper->vfunc64(), context);
+    unsigned int i;
+    unsigned int j;
+    if (format & 1) {
+        for (i = 0; i < count; i++) {
+            array->vfunc6C(i, helper->vfunc70(i));
+        }
+    }
+    if (format & 2) {
+        for (i = 0; i < count; i++) {
+            array->vfunc78(i, helper->vfunc7C(i));
+        }
+    }
+    if (format & 4) {
+        for (i = 0; i < count; i++) {
+            array->vfunc9C(i, helper->vfuncA0(i));
+        }
+    }
+    if ((unsigned char)((format & 0xF0) >> 4)) {
+        for (i = 0; i < count; i++) {
+            for (j = 0; j < (unsigned char)((format & 0xF0) >> 4); j++) {
+                array->vfuncAC(j, i, helper->vfuncAC(j, i));
+            }
+        }
+    }
+    if ((unsigned char)((format & 0xF00) >> 8)) {
+        for (i = 0; i < count; i++) {
+            for (j = 0; j < (unsigned char)((format & 0xF00) >> 8); j++) {
+                array->vfuncB8(j, i, helper->vfuncB4(j, i));
+            }
+        }
+    }
+    if (format & 0x800000) {
+        for (i = 0; i < count; i++) {
+            array->vfunc90(i, helper->vfunc94(i));
+        }
+    }
+    if (format & 0x400000) {
+        for (i = 0; i < count; i++) {
+            array->vfunc84(i, helper->vfunc88(i));
+        }
+    }
+    unsigned char pointSize = (unsigned char)((format & 0x300000) >> 20);
+    if (pointSize) {
+        if (pointSize == 1) {
+            for (i = 0; i < count; i++) {
+                array->vfuncCC(i, helper->vfuncC8(i));
+            }
+        } else if (pointSize == 2) {
+            for (i = 0; i < count; i++) {
+                igVec2f value;
+                helper->vfuncD0(i, &value);
+                array->vfuncD4(i, value);
+            }
+        }
+    }
+    if ((unsigned char)((format & 0xF0000) >> 16)) {
+        for (i = 0; i < count; i++) {
+            for (j = 0; j < (unsigned char)((format & 0xF0000) >> 16); j++) {
+                array->vfuncC0(j, i, helper->vfuncC0(j, i));
+            }
+        }
+    }
+    _internalBuffer = array;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext);
+#endif
 
 void igVertexStream::vfunc64() {
     _isConfigured = false;
