@@ -6492,11 +6492,8 @@ void igParticleArray::vfunc5C(void* data, unsigned int count) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __as__7igVec2fFRC7igVec2f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __as__7igVec4fFRC7igVec4f);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", __as__7igVec3fFRC7igVec3f);
 
 float* igParticleArray::vfunc60(unsigned int index) {
     if (index >= _arrayIndex) {
@@ -7805,7 +7802,6 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
     return count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001AA060);
 
 void igVertexArray2Helper::vfunc60(unsigned int flags) {
     IG_VERTEX_ACCESS_MODE mode = IG_VERTEX_ACCESS_READ_WRITE;
