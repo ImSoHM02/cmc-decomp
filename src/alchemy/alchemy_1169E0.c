@@ -9460,8 +9460,8 @@ public:
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
-    virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
-    virtual void vfunc8C(); /* 0x8C placeholder, signature unknown */
+    virtual igResult vfunc88(int index, igMemoryPoolInfo* info); /* 0x88 copies record index's pool info into info (alch387) */
+    virtual igResult vfunc8C(int index, igMemoryPoolInfo* info, int apply); /* 0x8C sets record index (-1 appends) from info; apply makes its pool through slot 0xC4 (alch387) */
     virtual void vfunc90(int flags); /* 0x90 (alch128) */
     virtual void vfunc94(); /* 0x94 (alch128) */
     virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
@@ -16024,14 +16024,14 @@ extern "C" const char* D_003F02C0[];
 
 /* Copies record index's pool info (name, aliasing, sizes, options) into info; the size comes
    from the live arena pool when it is larger. */
-extern "C" igResult func_00154A70(igNamedPoolTable* table, int index, igMemoryPoolInfo* info) {
+igResult igNamedPoolTable::vfunc88(int index, igMemoryPoolInfo* info) {
     igResult result = D_0042B270;
     if (index >= 0 && index < 40) {
-        igNamedPoolRecord* record = &table->_records[index];
+        igNamedPoolRecord* record = &_records[index];
         func_0015EC00(info, record->_name);
         if (record->_object84 != NULL) {
             info->_aliasedTo = record->_object84->_aliasedTo._string;
-            igMemoryPool* pool = table->_records[index]._key;
+            igMemoryPool* pool = _records[index]._key;
             if (pool != NULL) {
                 if (func_00160B00(pool, igArenaMemoryPool::_Meta) && pool->vfuncA8()) {
                     if (((igArenaMemoryPool*)pool)->vfunc174() > pool->vfuncA8()) {
@@ -16065,7 +16065,7 @@ extern "C" igResult func_00154A70(igNamedPoolTable* table, int index, igMemoryPo
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155180);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc8C__16igNamedPoolTableFiP16igMemoryPoolInfoi);
 
 void igNamedPoolTable::vfunc90(int flags) {
     _flags = flags;

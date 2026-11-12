@@ -14991,7 +14991,7 @@ extern "C" void func_0022C600() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncDC__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncDC__22igTransformSequence1_5Fii);
 
 int igTransformSequence1_5::vfuncE4(int channel) {
     if (!(_drivenChannels & channel)) {
@@ -15192,7 +15192,7 @@ void igVertexArrayHelper::vfunc64(igVertexArray* src, igVertexArray* dst, int sr
     func_001A7020(dst, dstIndex, src, srcIndex, format);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc9C__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc9C__19igVertexArrayHelperFP13igVertexArrayP13igVertexArrayiiiPUif);
 
 void igVertexArrayHelper::vfunc78(igGeometry* geometry) {
     unsigned int count = geometry->_attributes->getCount();
@@ -15525,7 +15525,7 @@ void igVertexArrayHelper::vfunc58(int arg) {
     vfunc54(arg, 0x7FFFFFFF);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc7C__19igVertexArrayHelperFP14igGeometryAttrPUiPUi);
 
 #ifdef NON_MATCHING
 extern "C" void func_0013A970(igDataList* list, int index, int count);
