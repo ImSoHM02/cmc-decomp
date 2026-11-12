@@ -4511,7 +4511,130 @@ bool igGeometryAttr1_5::vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, uns
     return true;
 }
 
+#ifdef NON_MATCHING
+class igRay;
+extern "C" float func_001D5100(igRay* ray, igVec3f* v0, igVec3f* v1, igVec3f* v2, igVec3f* hit, igVec3f* normal, int cull);
+
+/* Ray test over the triangles (primType 3) or triangle strips (4), through the index array when
+   there is one: the first triangle past (*first, *count) that func_001D5100 hits stops the
+   search and is returned in *first (triangle or strip) and *count (index in the strip). */
+bool igGeometryAttr1_5::vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e) {
+    int i = 0;
+    int j = 0;
+    unsigned short* indices;
+    bool hit;
+    igVertexArrayLock lock;
+    func_001A6FF0(&lock);
+    indices = NULL;
+    hit = false;
+    if (!e || *first == -1 || *count == -1) {
+        *first = -1;
+        *count = -1;
+    }
+    lock._component = 0;
+    lock._access = 0;
+    lock._first = _offset;
+    lock._count = 0;
+    _vertexArray->vfunc64(&lock, 0);
+    if (_primType == 3) {
+        if (_indexArray) {
+            indices = _indexArray->vfunc5C(0, 0, -1);
+            for (j = 0, i = 0; i < lock._count; i++, j += 3) {
+                unsigned short* tri = indices + j;
+                if (func_001D5100((igRay*)a, (igVec3f*)(lock._data + tri[0] * lock._stride),
+                                  (igVec3f*)(lock._data + tri[1] * lock._stride),
+                                  (igVec3f*)(lock._data + tri[2] * lock._stride), b, c, (int)d) >= 0.0f &&
+                    *first < i) {
+                    hit = true;
+                    break;
+                }
+            }
+        } else {
+            for (j = 0, i = 0; i < lock._count; i++, j += 3) {
+                if (func_001D5100((igRay*)a, (igVec3f*)(lock._data + j * lock._stride),
+                                  (igVec3f*)(lock._data + (j + 1) * lock._stride),
+                                  (igVec3f*)(lock._data + (j + 2) * lock._stride), b, c, (int)d) >= 0.0f &&
+                    *first < i) {
+                    hit = true;
+                    break;
+                }
+            }
+        }
+    } else if (_primType == 4) {
+        if (_indexArray) {
+            indices = _indexArray->vfunc5C(0, 0, -1);
+            int base = 0;
+            for (i = 0; i < lock._count; i++) {
+                unsigned int length = _stripLengths->vfunc64(i);
+                int v0 = base;
+                int v1 = base + 1;
+                for (j = 2; j < length; j++) {
+                    int v2 = base + j;
+                    float t;
+                    if (j & 1) {
+                        t = func_001D5100((igRay*)a, (igVec3f*)(lock._data + indices[v0] * lock._stride),
+                                          (igVec3f*)(lock._data + indices[v2] * lock._stride),
+                                          (igVec3f*)(lock._data + indices[v1] * lock._stride), b, c, (int)d);
+                    } else {
+                        t = func_001D5100((igRay*)a, (igVec3f*)(lock._data + indices[v0] * lock._stride),
+                                          (igVec3f*)(lock._data + indices[v1] * lock._stride),
+                                          (igVec3f*)(lock._data + indices[v2] * lock._stride), b, c, (int)d);
+                    }
+                    if (t >= 0.0f && (*first < i || (i == *first && *count < j))) {
+                        hit = true;
+                        break;
+                    }
+                    v0 = v1;
+                    v1 = v2;
+                }
+                if (hit) {
+                    break;
+                }
+                base += length;
+            }
+        } else {
+            int base = 0;
+            for (i = 0; i < lock._count; i++) {
+                unsigned int length = _stripLengths->vfunc64(i);
+                int v0 = base;
+                int v1 = base + 1;
+                for (j = 2; j < length; j++) {
+                    int v2 = base + j;
+                    float t;
+                    if (j & 1) {
+                        t = func_001D5100((igRay*)a, (igVec3f*)(lock._data + v0 * lock._stride),
+                                          (igVec3f*)(lock._data + v2 * lock._stride),
+                                          (igVec3f*)(lock._data + v1 * lock._stride), b, c, (int)d);
+                    } else {
+                        t = func_001D5100((igRay*)a, (igVec3f*)(lock._data + v0 * lock._stride),
+                                          (igVec3f*)(lock._data + v1 * lock._stride),
+                                          (igVec3f*)(lock._data + v2 * lock._stride), b, c, (int)d);
+                    }
+                    if (t >= 0.0f && (*first < i || (i == *first && *count < j))) {
+                        hit = true;
+                        break;
+                    }
+                    v0 = v1;
+                    v1 = v2;
+                }
+                if (hit) {
+                    break;
+                }
+                base += length;
+            }
+        }
+    }
+    *first = i;
+    *count = j;
+    _vertexArray->vfunc68(&lock, 1);
+    if (indices) {
+        _indexArray->vfunc64(indices, 1, 0, -1);
+    }
+    return hit;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb);
+#endif
 
 #ifdef NON_MATCHING
 /* Transforms one vec3 component of a vertex array (1 normals) by a matrix and normalizes each.
