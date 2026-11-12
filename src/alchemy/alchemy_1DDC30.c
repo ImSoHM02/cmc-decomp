@@ -11654,49 +11654,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212EC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213190);
 
-#ifdef NON_MATCHING
-/* hand: alch378. igFrustCullTraversal runs the D_00473CB0 list's function for node with its
-   clipping attr pushed (modes 1, 4 and 5; 1 and 5 also make D_00473CB0 the traversal's list for
-   the call) or not (mode 3); 2 when the function returned 2, else 0. */
-extern "C" int func_002132F0(igFrustCullTraversal* traversal, igNode* node, int mode) {
-    switch (mode) {
-    case 2:
-        return 0;
-    case 5:
-    case 1: {
-        traversal->_attrStack->push(traversal->_cd);
-        igTraversalFunctionList* saved = traversal->_travProcs;
-        traversal->_travProcs = D_00473CB0;
-        int result = ((igTraversalFunction*)D_00473CB0->_data)[node->_handle](traversal, node);
-        traversal->_travProcs = saved;
-        traversal->_attrStack->pop(traversal->_cd);
-        if (result == 2) {
-            return 2;
-        }
-        return 0;
-    }
-    case 3: {
-        int result = ((igTraversalFunction*)D_00473CB0->_data)[node->_handle](traversal, node);
-        if (result == 2) {
-            return 2;
-        }
-        return 0;
-    }
-    case 4: {
-        traversal->_attrStack->push(traversal->_cd);
-        int result = ((igTraversalFunction*)D_00473CB0->_data)[node->_handle](traversal, node);
-        traversal->_attrStack->pop(traversal->_cd);
-        if (result == 2) {
-            return 2;
-        }
-        return 0;
-    }
-    }
-    return 0;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
 
