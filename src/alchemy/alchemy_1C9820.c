@@ -4239,9 +4239,7 @@ extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool) {
     return list;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D90E0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D9160);
 
 /* The Intersection function of a pair of volume classes. */
 extern "C" igIntersectionFunction func_001D91E0(igMetaObject* a, igMetaObject* b) {
