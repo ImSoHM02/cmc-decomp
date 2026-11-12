@@ -6695,3 +6695,9 @@ difference) guarded with rows. Construct for a ruling: `if (D_0047A8E0 ^ noColor
 - `func_00260900` (25BE10): guarded, 102 diff; `do`/`while` loop matches; mode-field constants left (row).
 - `func_0025CFA0` (25BE10): guarded, 112 diff; `Ps2Clamp` (u64 bitfields) at 0x40/0x48 of `Ps2DrawMode`; pointer reload after the 64-bit store left (row).
 - Not started: `func_00240350`/`func_002405C0` (need `Ps2DrawCtx` fields 0x00-0xE0 and 0x100-0x174 in 23DC20), `func_002400B0`, `func_0024E190`, `func_00250B40`.
+
+## colour12
+- Dump-first lane on four near-exact drafts; nothing linked. igPointSpriteExt `vfunc78` (6): arm 3's sizes are named locals below every load temp, so the target's `pos + width` needs a non-local form; function-level `width`/`height` shared with arm 2 gave 14 (blocks `build/colour12/v78a.txt`, `v78b.txt`).
+- igTransformSequence1_5 `vfunc54` (12): `--sim --target v36=s1,v37=s5` finds no renumbering; the cause is the `_animationDuration` CSE copy direction in the uniform branch. Moving `last = _animationDuration;` before the multiply: 266.
+- `func_00209FF0` (183): an inline `igAttrStackManager::getStack(igMetaObject*)` for the first two lookups gave 184; the dump shows the table and stacks reads are CSE temps shared with the else branch. Header member not committed.
+- igPsx2File `vfunc54` (7 -> 2, not linked): `if (handle > -1) break;` keeps the compare-with-constant branch (block `build/colour12/p54i.txt`); left `slti at,v0,0` where the target has `slt at,v0,zero`. igAttrPool `vfunc30`: not reached.
