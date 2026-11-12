@@ -24,6 +24,9 @@ public:
     bool _showQueries; /* 0x14 igBoolMetaField */
     bool _valueNameCaseSensitive; /* 0x15 igBoolMetaField */
     unsigned char _pad16[0x2]; /* 0x16 not in the metadata */
+    /* hand: alch400. The registry file setter as func_00135790 inlines it (the registry is the
+       base of every access, as igResource's pool setters). */
+    inline void setRegistryFile(igFile* file); /* defined in alchemy_1169E0.c, where igFile is complete */
 };
 
 #endif
