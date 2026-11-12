@@ -12629,7 +12629,66 @@ extern "C" bool func_00214D40(igIniShaderFactory* factory, bool reload) {
     return factory->_implementation != NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00214EE0);
+extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
+extern "C" bool func_00166360(igRegistry* registry, int section, const char* name, igStringRef* value,
+                             const char* defaultValue, int create);
+extern "C" int func_0016B5B0(const char* a, const char* b);
+extern "C" igRef<igStringObj> func_0021CA90(const char* name);
+extern "C" char D_0043A8C8[]; /* "Interface" */
+extern "C" char D_0043A8D8[]; /* "fileName" */
+extern "C" char D_0043A8E8[]; /* "section" */
+
+/* Loads the interface registry unless one is loaded and reload is false: the implementation's
+   "Interface" section names the file ("fileName", the implementation's own file when absent)
+   and the section ("section") to use; the implementation itself when the file is the same
+   (lane alch399). Returns whether an interface is held. */
+extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload) {
+    if (!reload && factory->_interface) {
+        return true;
+    }
+    if (!func_00214D40(factory, reload)) {
+        return false;
+    }
+    factory->_interface = NULL;
+    factory->_interfaceFileName = (const char*)NULL;
+    factory->_interfaceSection = -1;
+    int section = func_00165E70(factory->_implementation, D_0043A8C8, 0);
+    if (section < 0) {
+        return false;
+    }
+    igStringRef fileName;
+    igStringRef sectionName;
+    bool hasFileName = func_00166360(factory->_implementation, section, D_0043A8D8, &fileName, D_0043A8C0, 0);
+    igRef<igStringObj> filePath(NULL);
+    igRef<igStringObj> implementationPath(NULL);
+    if (!hasFileName) {
+        fileName = factory->_implementationName;
+    }
+    bool hasSection = func_00166360(factory->_implementation, section, D_0043A8E8, &sectionName, D_0043A8C0, 0);
+    if (!hasSection) {
+        return false;
+    }
+    implementationPath = func_0021CA90(factory->_implementationName._string);
+    filePath = func_0021CA90(fileName._string);
+    if (!filePath) {
+        return false;
+    }
+    if (!func_0016B5B0(filePath->getString(), implementationPath->getString())) {
+        factory->_interface = factory->_implementation;
+    } else {
+        factory->_interface = func_0021B890(factory, fileName._string);
+        if (!factory->_interface) {
+            return false;
+        }
+    }
+    factory->_interfaceSection = func_00165E70(factory->_interface, sectionName._string, 0);
+    if (factory->_interfaceSection == -1) {
+        factory->_interface = NULL;
+        return false;
+    }
+    factory->_interfaceFileName = fileName;
+    return true;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002157C0);
 
