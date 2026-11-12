@@ -9841,6 +9841,12 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
     float dx;
     float dy;
     float dz;
+    int j;
+    int type;
+    int nodeCount;
+    const igMatrix44f* viewMatInv;
+    char* node;
+    int attrCount;
     igVertexArrayLock uv0;
     igVertexArrayLock uv1;
     igVertexArrayLock positions;
@@ -9855,15 +9861,14 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
     func_001A6FF0(&colours);
     func_001A6FF0(&axisV);
     func_001A6FF0(&axisU);
-    const igMatrix44f* viewMatInv = &traversal->_viewMatInv;
     uv0._access = *(int*)(object + 0x30);
     uv0._component = 3;
     uv0._first = 0;
     uv1._access = *(int*)(object + 0x34);
     uv1._component = 3;
     uv1._first = 0;
-    positions._access = 0;
     positions._component = 0;
+    positions._access = 0;
     positions._first = 0;
     normals._access = 0;
     normals._component = 1;
@@ -9877,14 +9882,15 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
     axisU._access = 0;
     axisU._component = 8;
     axisU._first = 0;
-    int nodeCount = (*(igDataList**)(object + 0x2C))->_count;
+    viewMatInv = &traversal->_viewMatInv;
+    nodeCount = (*(igDataList**)(object + 0x2C))->_count;
     for (int i = 0; i < nodeCount; i++) {
+        node = ((char**)(*(igDataList**)(object + 0x2C))->_data)[i];
         r = D_004373F0[0];
         g = D_004373F0[1];
         b = D_004373F0[2];
         a = D_004373F0[3];
-        char* node = ((char**)(*(igDataList**)(object + 0x2C))->_data)[i];
-        int attrCount = (*(igDataList**)(node + 0x20))->_count;
+        attrCount = (*(igDataList**)(node + 0x20))->_count;
         if (!(((unsigned int*)(*(igDataList**)(object + 0xB8))->_data)[(unsigned int)i >> 5] & (1 << (i & 31)))) {
             r = *(float*)(object + 0x94);
             g = *(float*)(object + 0x98);
@@ -9896,20 +9902,14 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
         func_001D9B90(&model, (igMatrix44f*)(((char**)(*(igDataList**)(object + 0x28))->_data)[i] + 0xC), viewMatInv);
         func_001DB2E0(&normalMatrix, &model);
         func_001D9A70(&normalMatrix);
-        for (int j = 0; j < attrCount; j++) {
+        for (j = 0; j < attrCount; j++) {
             igObject* attr = ((igObject**)(*(igDataList**)(node + 0x20))->_data)[j];
             if (!func_00160B00(attr, igGeometryAttr::_Meta)) {
                 continue;
             }
             igVertexArray* array = ((igGeometryAttr*)attr)->_vertexArray;
             int count = *(int*)((char*)array + 0xC);
-            uv0._count = count;
-            uv1._count = count;
-            positions._count = count;
-            normals._count = count;
-            colours._count = count;
-            axisV._count = count;
-            axisU._count = count;
+            uv0._count = uv1._count = colours._count = positions._count = normals._count = axisV._count = axisU._count = count;
             array->vfunc64(&uv0, 0);
             array->vfunc64(&uv1, 1);
             array->vfunc64(&colours, 1);
@@ -9951,7 +9951,7 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
                 if (!func_00204BB0(object, l)) {
                     continue;
                 }
-                int type;
+
                 igVec3f position;
 
                 igDataList* lights = *(igDataList**)(object + 0x90);
