@@ -16698,7 +16698,6 @@ igMetaObject* igPsx2EnvironmentMapShader::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncBC__26igPsx2EnvironmentMapShaderFv);
 
 /* The shared attributes igPsx2EnvironmentMapShader::vfuncBC creates. */
 extern igRef<igMatrixOptStateAttr> D_00474040;
@@ -16712,6 +16711,65 @@ extern igRef<igBlendFunctionAttr> D_004740E8;
 extern igRef<igColorMaskAttr> D_00474100;
 extern igRef<igPixelPipelineModeAttr> D_00474118;
 extern igRef<igBlendFunctionAttr> D_00474130;
+
+/* hand: alch397. Creates the base shader's shared attributes, then the PS2 passes' own shared
+   attributes on first use. */
+void igPsx2EnvironmentMapShader::vfuncBC() {
+    igEnvironmentMapShader2::vfuncBC();
+    if (!D_00474040) {
+        D_00474040.instantiate(func_00160E30(this));
+        D_00474040->setEnabled(false);
+        D_00474058.instantiate(func_00160E30(this));
+        D_00474058->setEnabled(false);
+        D_00474058->vfunc5C(0);
+    }
+    if (!D_00474130) {
+        D_00474130.instantiate(func_00160E30(this));
+        D_00474130->vfunc5C(1);
+        D_00474130->setSrc((IG_GFX_BLENDING_FUNCTION)0);
+        D_00474130->setDst((IG_GFX_BLENDING_FUNCTION)4);
+    }
+    if (!D_00474118) {
+        D_00474118.instantiate(func_00160E30(this));
+        D_00474118->_pipelineMode = (IG_GFX_PIXEL_PIPELINE_MODE)3;
+    }
+    if (!D_00474070) {
+        D_00474070.instantiate(func_00160E30(this));
+        D_00474070->setEnabled(true);
+        D_00474070->vfunc5C(1);
+    }
+    if (!D_00474088) {
+        D_00474088.instantiate(func_00160E30(this));
+        D_00474088->setEnabled(true);
+        D_00474088->vfunc5C(2);
+    }
+    if (!D_004740A0) {
+        D_004740A0.instantiate(func_00160E30(this));
+        D_004740A0->setEnabled(false);
+        D_004740A0->vfunc5C(1);
+    }
+    if (!D_004740B8) {
+        D_004740B8.instantiate(func_00160E30(this));
+        D_004740B8->setEnabled(false);
+        D_004740B8->vfunc5C(2);
+    }
+    if (!D_004740D0) {
+        D_004740D0.instantiate(func_00160E30(this));
+        D_004740D0->vfunc5C(1);
+        D_004740D0->setSrc((IG_GFX_BLENDING_FUNCTION)1);
+        D_004740D0->setDst((IG_GFX_BLENDING_FUNCTION)1);
+    }
+    if (!D_004740E8) {
+        D_004740E8.instantiate(func_00160E30(this));
+        D_004740E8->vfunc5C(2);
+        D_004740E8->setSrc((IG_GFX_BLENDING_FUNCTION)1);
+        D_004740E8->setDst((IG_GFX_BLENDING_FUNCTION)1);
+    }
+    if (!D_00474100) {
+        D_00474100.instantiate(func_00160E30(this));
+        D_00474100->vfunc78(false, false, false, true);
+    }
+}
 /* Releases and clears the shared attributes, then runs igEnvironmentMapShader2's slot. */
 void igPsx2EnvironmentMapShader::vfuncC0() {
     D_00474040 = NULL;
