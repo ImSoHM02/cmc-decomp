@@ -7444,3 +7444,11 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - **Linked** `func_0025B670` (1080 bytes, 270 instructions plus 2 pad words, alchemy_251940): `D_0047D528`/`D_0047D530` `extern volatile int` (ruling sig2-sig4, as `D_0047D540`); the struct `Ps2SemaParam` and the `D_0047D5B8`/`D_0047D528` externs moved above the 25B0xx guard so the full build sees them. Full build byte-identical.
 - `func_00251FD0`, `func_00260FB0`: dumped (`build/ps2l14/d1fd0`, `d0fb0`); findings and three 260FB0 tries in their rows.
 - **Linked** `func_00257CF0` (56 bytes, alchemy_251940): the search loop as `while` with `break` to the one `return node;` (a `return` inside the loop inverted the test, `bne` plus `b`). Full build byte-identical.
+
+## gamefresh24
+- Lever: `func_002B4E30`'s three pointer parameters (value, base, target) declared `u32`, with `(u32)` casts at the call, as game_2B2C00's exact `func_002B3E70` and game_300F70's `func_00309C80` have it. With `void *` parameters 2.3 moves `a1 = 0` before `a2 = a0` (and the target's address after a0-a2); with the casts the order is the game's. Applied in game_2AFC10, game_37E970 and game_317E20.
+- Exact and linked: `func_002B0AE0` (game_2AFC10, 268 bytes), `func_002B0600` (game_2AFC10, 304 bytes), `func_0031D0B0` (game_317E20, 212 bytes).
+- `func_003823D0` 12 to 5 diff (only the `2.0f` arm's order left); `func_002B0BF0` 33 to 30 (only the mode-mask CSE left; `s32 mode` with `(u16)mode` in the test and the call still CSEs).
+- `func_00331060` (game_32E630) with the same prototype gets the argument order but stays off for its home-slot difference (row): not applied.
+- New rows: `func_002B0DA0` (94 diff, probably known difference 33's loop nops), `func_00303F90` (131 diff: 2.3 propagates the stack copies away).
+- Scripts: `build/gamefresh24/` (`t.sh`, `getblk.py`, `bare.py`, `apply2.py`, `addrow.py`, `moverow.py` (row to the done file), `replrow.py`).
