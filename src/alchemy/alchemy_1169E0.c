@@ -17390,7 +17390,137 @@ extern "C" int func_00158180(const char** a, const char** b) {
     return strcmp(*a, *b);
 }
 
+#ifdef NON_MATCHING
+/* (alch440) 3 diff lines: the type-count loop keeps its entry test in the target, and the
+   null-tracker branch jumps past the second test (docs/hard-functions.md). */
+extern "C" void qsort(void* base, size_t count, size_t size, int (*compare)(const void*, const void*));
+extern "C" int func_0016C620(igStringTable* table);
+extern "C" int func_0016CA40(igStringTable* table, int offset);
+extern "C" char D_0042A820[];
+extern "C" char D_0042A878[];
+extern "C" char D_0042A880[];
+extern "C" char D_0042A8A0[];
+extern "C" char D_0042A8C0[];
+extern "C" char D_004299E8[];
+
+/* igNamedPoolTable slot 0xD0: reports the event tracker (per class name with _unknown74, memory
+   statistics with _unknown73), then shuts down every pool's tracker and clears the core's. */
+extern "C" void func_00158190(igNamedPoolTable* table) {
+    int count6;
+    int count8;
+    int size6;
+    int size8;
+    int count;
+    int otherCount;
+    unsigned int allocated;
+    unsigned int freed;
+    unsigned int current;
+    unsigned int peak;
+    unsigned int largest;
+    unsigned int mark1Current;
+    unsigned int mark2Current;
+    char line[0x80];
+    int typeCounts[32];
+    char typeName[0x50];
+    int total;
+    igEventTracker* tracker;
+    igStringTable* classNames;
+    int i;
+    int offset;
+    const char** names;
+    const char* name;
+    igMemoryPool* pool;
+    int index;
+    int j;
+    int found;
+    igEventTracker* poolTracker;
+
+    tracker = D_00470908->_eventTracker;
+    if (tracker != NULL) {
+        if (D_00470908->_unknown74) {
+            classNames = tracker->_classNames;
+            if (classNames != NULL) {
+                total = func_0016C620(classNames);
+                offset = 0;
+                names = (const char**)func_001505C0(total * sizeof(const char*));
+                memset(names, 0, total * sizeof(const char*));
+                func_00164010(D_0042A820);
+                func_00164260();
+                for (i = 0; i < total; i++) {
+                    if (offset == -1) {
+                        break;
+                    }
+                    names[i] = func_0016C770(classNames, offset);
+                    offset = func_0016CA40(classNames, offset);
+                }
+                qsort(names, total, sizeof(const char*), (int (*)(const void*, const void*))func_00158180);
+                for (i = 0; i < total; i++) {
+                    name = names[i];
+                    tracker->vfunc7C(0, -1, name, &count6, &count8, &size6, &size8);
+                    sprintf(line, D_0042A878, name);
+                    func_00164010(D_0042A880, line, count6, count8, size6, size8);
+                    func_00164260();
+                }
+            }
+        }
+        if (D_00470908->_unknown73) {
+            count = 0;
+            otherCount = 0;
+            allocated = 0;
+            freed = 0;
+            current = 0;
+            peak = 0;
+            largest = 0;
+            mark1Current = 0;
+            mark2Current = 0;
+            tracker->vfunc78(0, -1, &count, typeCounts, &otherCount, &allocated, &freed, &current, &peak,
+                             &largest, &mark1Current, 1, 1, &mark2Current, 2, -1);
+            for (i = 0; i < 32; i++) {
+                if (typeCounts[i] != 0) {
+                    sprintf(typeName, D_004299E8, func_00144450(tracker, i));
+                    func_00164010(D_0042A8A0, typeName, typeCounts[i]);
+                    func_00164260();
+                }
+            }
+            func_00164010(D_0042A8C0, count, otherCount, allocated, freed, current, mark1Current, mark2Current,
+                          peak, largest);
+            func_00164260();
+        }
+    }
+    for (index = 0; index < 40; index++) {
+        if (table->_records[index]._key != NULL) {
+            poolTracker = table->_records[index]._key->vfunc14C();
+            found = 0;
+            if (poolTracker != NULL) {
+                for (j = 0; j < index; j++) {
+                    pool = table->_records[j]._key;
+                    if (pool != NULL && pool->vfunc14C() == poolTracker) {
+                        found = 1;
+                        break;
+                    }
+                }
+            }
+            if (poolTracker != NULL && !found) {
+                if (D_00470908->_unknown72) {
+                    if (poolTracker->vfunc84() > 0) {
+                        poolTracker->vfuncA4();
+                    }
+                }
+                poolTracker->vfunc58();
+            }
+        }
+    }
+    for (i = 0; i < 40; i++) {
+        pool = table->_records[i]._key;
+        if (pool != NULL && pool->vfunc14C() != NULL) {
+            pool->vfunc150(NULL);
+        }
+    }
+    D_00470908->_eventTracker = NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158190);
+#endif
 
 extern "C" char D_0042A9F8[];
 /* Hands each pool's event tracker (once per tracker) its file name: the core's names for pools 0 and 3,
