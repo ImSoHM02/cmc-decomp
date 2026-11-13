@@ -7547,3 +7547,15 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - `func_002277B0` left INCLUDE_ASM with a row (loop preheader; equiv_check WARN on the best try).
 - `func_00213190` left INCLUDE_ASM with a row (79 diff lines: the second top lookup's field
   reloads and the value-built pointer compares).
+
+## alch441
+- alchemy_1DDC30 fresh functions, 3.0b52, from `c54d4fec`, `nice -n 19`, `-j2`. Blocks in `build/alch441/`.
+- `func_002138D0` (360 bytes) exact on the first try: igGeometry's static igGeometrySetAttr field
+  (slot D_00473D78), registered once. `igRef<igObjectRefMetaField> field(func_0011EDB0(func_001523F0()),
+  igTakeOver)` (the target keeps the field in a stack slot and releases it at the end), `D_00473D78 =
+  field`, `func_0015C570(field, D_0043A890)` (the igStringRef temporary at 0x18), `_construct = true`,
+  `_persistent = false`, igGeometrySetAttr's registered check written out, then `func_0015E2B0(igGeometry::_Meta,
+  field)`.
+- `func_001FCC20` (368 bytes) guarded at 15 diff lines (row; equiv_check OK): the shape matches once
+  `other->_animation` is an `animation` local set before `matched = false` (40 to 15); the rest is five
+  values' colouring, and declaration order moves none of `transitions`.
