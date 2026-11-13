@@ -16150,7 +16150,26 @@ long igTransformSource::vfunc74() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224B80);
+/* hand: alch439. A new position-only geometry attr holding two triangles that cover the unit
+   square from (-1, -1) to (1, 1) in the z = 0 plane. */
+extern "C" igRef<igGeometryAttr> func_00224B80() {
+    igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(NULL), igTakeReference());
+    unsigned int format = 0;
+    format |= 1;
+    attr->vfunc78(&format, 6, 0, NULL);
+    attr->vfunc94(IG_GFX_DRAW_TRIANGLES, 2, 0);
+    igVec3f verts[6];
+    verts[0].set(-1.0f, -1.0f, 0.0f);
+    verts[1].set(1.0f, -1.0f, 0.0f);
+    verts[2].set(-1.0f, 1.0f, 0.0f);
+    verts[3].set(1.0f, 1.0f, 0.0f);
+    verts[4].set(-1.0f, 1.0f, 0.0f);
+    verts[5].set(1.0f, -1.0f, 0.0f);
+    for (int i = 0; i < 6; i++) {
+        attr->_vertexArray->vfunc6C(i, &verts[i]);
+    }
+    return attr;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224CF0);
 
