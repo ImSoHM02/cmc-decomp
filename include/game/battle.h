@@ -53,7 +53,8 @@ typedef struct UnkPlayer {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;
     /* 0x04 */ u16 unk04;
-    /* 0x06 */ char pad06[6];
+    /* 0x06 */ u16 unk06; /* the upper bound of unk04 (func_003823D0) */
+    /* 0x08 */ char pad08[4];
     /* 0x0C */ u16 unk0C;
     /* 0x0E */ u8 unk0E;
     /* 0x0F */ u8 unk0F;

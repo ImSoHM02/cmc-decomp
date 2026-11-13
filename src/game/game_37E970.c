@@ -604,7 +604,92 @@ s32 func_00382260(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382270);
 
+/* The pad state D_00486820 points to: the buttons pressed this frame at 0x102. */
+typedef struct UnkPadState {
+    char pad000[0x102];
+    u16 pressed;
+} UnkPadState;
+extern "C" {
+extern UnkPadState *D_00486820;
+extern u8 D_0050323B;
+extern u16 D_00504138;
+void func_002B6000(void *start, void *end);
+void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, s32 mode, f32 time);
+s32 func_002B6100(void *start, void *end, s32 arg2, f32 time);
+void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
+void func_003060A0(UnkBattleObj *obj, s32 arg1);
+void func_003061A0(UnkBattleObj *obj, s32 x, s32 y, s32 arg3, s32 arg4);
+void func_00306210(UnkBattleObj *obj);
+void func_00306350(UnkBattleObj *obj);
+void func_00349500(UnkTextBuf *text, UnkTextBuf *text2, s32 arg2);
+}
+
+static inline void UnkPanel_close(UnkBattleObj *obj) {
+    func_00306210(obj);
+    func_00349500(D_004FDFD0->texts[1], D_004FDFD0->texts2[1], 0);
+    func_00306350(obj);
+    obj->flags |= 2;
+}
+#ifdef NON_MATCHING
+s32 func_003823D0(void) {
+    UnkActor *actor = &D_004FEA30[D_0050323B];
+    u8 owner = actor->info->owner;
+    UnkBattleObj *panel = D_004FDFD0->objs[1];
+    UnkBattleObj *icon = D_004FDFD0->objs[14];
+    s32 diff;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        if (D_0048FDE0.players[owner].unk04 + (u16)actor->unk15A < D_0048FDE0.players[owner].unk06) {
+            D_00504138 = D_0048FDE0.players[owner].unk04 + (u16)actor->unk15A;
+        } else {
+            D_00504138 = D_0048FDE0.players[owner].unk06;
+        }
+        if (icon != NULL) {
+            if (owner) {
+                func_003061A0(icon, 0x242, 0x48, 0, 0);
+            } else {
+                func_003061A0(icon, 0x14A, 0x48, 0, 0);
+            }
+            func_003060A0(icon, 1);
+        }
+        func_002FF330(5, 0x40, 0, 120.0f);
+        func_002B4E30(&D_0048FDE0.players[owner].unk04, 0, &D_0048FDE0.players[owner].unk04, &D_00504138, 4, 5, 0, 40.0f);
+        D_0048FD40.step++;
+        break;
+    default:
+        if (D_00486820->pressed & 0x6800) {
+            func_002B6000(&D_0048FDE0.players[owner].unk04, &D_0048FDE0.players[owner].unk06);
+            diff = D_00504138 - D_0048FDE0.players[owner].unk04;
+            if (diff > 20) {
+                func_002B4E30(&D_0048FDE0.players[owner].unk04, 0, &D_0048FDE0.players[owner].unk04, &D_00504138, 4, 5, 0, 10.0f);
+            } else if (diff > 4) {
+                func_002B4E30(&D_0048FDE0.players[owner].unk04, 0, &D_0048FDE0.players[owner].unk04, &D_00504138, 4, 5, 0, 2.0f);
+            } else {
+                D_0048FDE0.players[owner].unk04 = D_00504138;
+                if (panel != NULL) {
+                    UnkPanel_close(panel);
+                }
+                return 0x81;
+            }
+        }
+        if (func_002B6100(&D_0048FDE0.players[owner].unk04, &D_0048FDE0.players[owner].unk06, 0, 0.0f) != 0) {
+            if (panel != NULL) {
+                UnkPanel_close(panel);
+            }
+            break;
+        }
+        D_0048FDE0.players[owner].unk04 = D_00504138;
+        if (panel != NULL) {
+            UnkPanel_close(panel);
+        }
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003823D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382760);
 
