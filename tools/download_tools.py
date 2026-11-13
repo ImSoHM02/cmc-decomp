@@ -48,6 +48,9 @@ Installs:
   mwcps2/2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh/ and -df-pl-ff-fa-pcrel-lc-bh/  the same plus
                  load_hoist: as in 3.0-011126, the back end's loop-invariant pass also hoists
                  a load through a pointer out of a loop with no store (cpatch9).
+  mwcps2/3.0.3-020716-bn/  3.0.3-020716 plus blockend_nop (patch.py): a block that ends
+                 in a load gets no nop when the processor interlocks, as inside a block;
+                 the compiler of Alchemy's PS2 layer since hazard2.
 
   gdb-16.3.90/   ssbssa/gdb 16.3.90.20250511, x86_64 with Python (tools/mwdump.py); needs a 7z
                  program on PATH to unpack
@@ -131,6 +134,8 @@ PATCHED = {
     "2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops",
                                                               "promote_cmp_rel", "loopinv_reset", "load_hoist"],
                                                "118f4c5c2064feba2e4fffa7c4a0985137ee8bd7cd0cdf13c3bce2ad45337e49"),
+    "3.0.3-020716-bn": ("3.0.3-020716", ["blockend_nop"],
+                        "4e3d1f1dc07912c3144409d6964a884b7f425cb1896fae322cfcc73a4e5eb66c"),
 }
 # Builds made by tools/mwcc_patch/port_passes.py, which copies passes from the user's own 2.3.3
 # build into a patched one: folder -> (patched input, 2.3.3 input, passes, SHA-256 of the result).

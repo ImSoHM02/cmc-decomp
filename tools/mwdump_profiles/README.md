@@ -8,9 +8,10 @@ Each JSON file tells `tools/mwdump.py` where one exact compiler keeps its PCode,
 | `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc.json`, `-pcrel`, `-pc`, `-fa`, `-pl` | earlier patched builds | older checkouts |
 | `mwcps2-2.3-991202-ra_sd.json` | `2.3-991202-ra_sd` | the first patched build |
 | `mwcps2-3.0b52-030722.json` | `3.0b52-030722` | Alchemy |
-| `mwcps2-3.0.3-020716.json` | `3.0.3-020716` | Alchemy's PS2 layer |
+| `mwcps2-3.0.3-020716-bn.json` | `3.0.3-020716-bn` | Alchemy's PS2 layer (hazard2) |
+| `mwcps2-3.0.3-020716.json` | `3.0.3-020716` | Alchemy's PS2 layer before hazard2 |
 
-A patched build's profile is a copy of the previous one with the new SHA-256, once every address it names has been checked against the new binary (cpatch9's `load_hoist` rewrites `0x4a3a08` and `0x4a3a5b`-`0x4a3a9d` in place and moved none). `tools/mwcc_patch/README.md` asks for it in the lane that changes the compiler.
+A patched build's profile is a copy of the previous one with the new SHA-256, once every address it names has been checked against the new binary (cpatch9's `load_hoist` rewrites `0x4a3a08` and `0x4a3a5b`-`0x4a3a9d` in place and moved none; hazard2's `blockend_nop` rewrites `0x4b11d5`-`0x4b11f5` and two `.reloc` entries, 64 bytes or more from every address the 3.0.3 profile names). `tools/mwcc_patch/README.md` asks for it in the lane that changes the compiler.
 
 The 3.0.3 profile was mapped from the 3.0b52 one (dump303): the code generator's calls line up one for one between the trace strings, and the allocator and scheduler routines and their tables have the same code at new addresses. It was checked by dumping `func_00246520` (exact) and `func_00247040` from `src/alchemy/alchemy_246400.c`: both objects identical with and without GDB, the final stage's registers equal to the object's, immediates (inline ones too) and labels read as in the C, and `--sim` reproducing the colouring of all 108 GPR nodes.
 
