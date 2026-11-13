@@ -1606,7 +1606,104 @@ s32 func_002D9120(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D9120);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D9240);
+/* A 0x1C-byte card record of D_00417800 (view): 0x00 nonzero for a real card, 0x02's low five
+ * bits its kind. */
+typedef struct UnkCardRec2D9 {
+    /* 0x00 */ u8 unk00;
+    /* 0x01 */ u8 unk01;
+    /* 0x02 */ u8 kind;
+    /* 0x03 */ char pad03[0x19];
+} UnkCardRec2D9;
+
+extern "C" {
+extern UnkCardRec2D9 D_00417800[];
+extern u16 D_004937C0;
+extern s32 D_004937C8;
+s32 func_002AD190(UnkStage *stage, s32 slot, s32 owner, u32 flags);
+s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src);
+void func_003396E0(UnkStageEntry *entry);
+void func_00341B00(void *node, s32 flags);
+void func_00341CB0(void *list, s32 value);
+}
+
+/* Script opcode: puts the card's model (clip 0x160-0x166 by the card's kind, +0x200 for side
+ * 1) on the stage, chains it after the actor's entry and makes it follow, then sets the
+ * actor's id list to the two entries. */
+s32 func_002D9240(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[func_0032E310(op[0], 0)];
+    UnkCardRec2D9 *rec = &D_00417800[D_0048FDE0.cards[func_0032E310(op[0], 0)].id];
+    UnkStageEntry *leader;
+    UnkStageEntry *entry;
+
+    if (rec->unk00 == 0) {
+        D_0048FD40.pos++;
+        return 1;
+    }
+    switch (D_0048FD40.step) {
+    case 0:
+        switch (rec->kind & 0x1F) {
+        case 0:
+        case 1:
+        case 4:
+            D_004937C0 = 0x163;
+            break;
+        case 2:
+            D_004937C0 = 0x164;
+            break;
+        case 3:
+            D_004937C0 = 0x165;
+            break;
+        case 5:
+        case 6:
+        case 9:
+            D_004937C0 = 0x160;
+            break;
+        case 7:
+            D_004937C0 = 0x161;
+            break;
+        case 8:
+            D_004937C0 = 0x162;
+            break;
+        case 10:
+        case 11:
+        case 12:
+        default:
+            D_004937C0 = 0x166;
+            break;
+        }
+        if (actor->info->owner == 1) {
+            D_004937C0 += 0x200;
+        }
+        D_004937C8 = func_002AD190(D_004869B0, -1, (D_004937C0 | 0x10000) & 0x7FFFFFFF, 0);
+        D_0048FD40.step++;
+    case 1:
+        if (func_003362F0(D_004869B0->entries[D_004937C8]) != 0) {
+            leader = D_004869B0->entryAt(actor->entry);
+            entry = D_004869B0->entryAt(D_004937C8);
+            if (leader->next != NULL) {
+                leader->next->prev = entry;
+                entry->next = leader->next;
+            }
+            entry->prev = leader;
+            leader->next = entry;
+            func_003396E0(D_004869B0->entries[D_004937C8]);
+            entry = D_004869B0->entries[D_004937C8];
+            entry->follow = func_002AE5A0;
+            entry->leader = leader;
+            entry->pose.t.flags |= 3;
+            func_00341B00(actor->unk210, 1);
+            actor->unk210 = NULL;
+            actor->unk214 = 0;
+            func_00341CB0(&actor->unk210, func_0033A760(leader));
+            func_00341CB0(&actor->unk210, func_0033A760(D_004869B0->entries[D_004937C8]));
+            D_0048FD40.pos++;
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
 
 #ifdef NON_MATCHING
 s32 func_002D9580(void) {

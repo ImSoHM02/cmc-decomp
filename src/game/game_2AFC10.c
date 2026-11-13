@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/anim.h"
+#include "math.h"
 #include "alchemy/igPsx2Media.h"
 extern "C" u8 D_0040C810;
 extern "C" u8 D_0040C811;
@@ -426,7 +427,59 @@ extern "C" void func_002B0AE0(UnkObj2B09D0 *obj, UnkVec4 *target, s32 time, s32 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0AE0);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_00312240(UnkVec4 *out, const UnkVec4 *q);
+void func_002B0870(UnkObj2B0730 *obj, UnkVec4 *angles, s32 time, s32 mode);
+}
+
+/* func_002B0730's body, inlined in func_002B0BF0. */
+static inline UnkVec4 *UnkObj2B0730_vec(UnkObj2B0730 *obj) {
+    f32 x, y, z;
+
+    if (obj->flags & 4) {
+        return &obj->vec;
+    }
+    func_001DBF80(&obj->vec, &x, &y, &z);
+    obj->vec.x = x;
+    obj->vec.y = y;
+    obj->vec.z = z;
+    obj->vec.w = 1.0f;
+    obj->flags |= 4;
+    return &obj->vec;
+}
+
+/* Sets the rotation to the normalised quaternion `q` at once (time 0) or turns it there over
+ * `time` in (flags & 0xFF) + 1 steps, mode flags >> 8 (move type 13); a zero quaternion does
+ * nothing. */
+extern "C" void func_002B0BF0(UnkObj2B0730 *obj, UnkVec4 *q, s32 time, s32 flags) {
+    s32 steps = (u16)((u8)flags + 1);
+    u16 mode = flags >> 8;
+    UnkVec4 n;
+
+    if (sqrtf(q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w) > 0.0f) {
+        func_00312240(&n, q);
+        if (!(mode & 0x1028)) {
+            func_002B6000(&obj->vec, obj->pad20);
+        }
+        if (time == 0) {
+            obj->vec.x = n.x;
+            obj->vec.y = n.y;
+            obj->vec.z = n.z;
+            obj->flags |= 4;
+        } else {
+            if (!(obj->flags & 4)) {
+                func_002B0870(obj, UnkObj2B0730_vec(obj), 0, 0);
+            }
+            func_002B4E30(&obj->vec, 0, &obj->vec, &n, 13, steps, mode, time);
+            func_002B6360(&obj->vec, func_002B0150, (UnkAnimObj *)obj);
+        }
+        obj->flags |= 3;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0BF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0DA0);
 
