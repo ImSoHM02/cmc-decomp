@@ -1,6 +1,18 @@
 #include "common.h"
 #include "alchemy/ps2layer.h"
 #include <stdio.h>
+extern int D_004743F0;
+extern short D_0047A4A4;
+extern float D_003FCB50;
+extern float D_0047D8D0;
+extern float D_0047D8D4;
+extern float D_0047D8D8;
+extern int D_0047D8DC;
+extern float D_0047D8E0;
+extern float D_0047D8E4;
+extern float D_0047D8E8;
+extern int D_0047D8EC;
+extern "C" void func_00261580();
 extern int D_003F8D34;
 extern int D_003F8D38;
 extern int D_0047D888;
@@ -104,7 +116,7 @@ extern "C" void func_0025BED0(int v)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025BED0);
 #endif
 
-extern "C" unsigned short func_0025BF60(unsigned short* p)
+extern "C" int func_0025BF60(unsigned short* p)
 {
     return p[0x1F];
 }
@@ -913,7 +925,67 @@ extern "C" void func_00261580()
 
 extern int D_0047D8F8;
 
+#ifdef NON_MATCHING
+extern "C" void func_00261710(int x, int y, int w, int h, float zmin, float zmax)
+{
+    int bits;
+    float scale;
+    float half;
+    int n;
+    int top;
+    if (D_004743F0 != 0) {
+        x = 0x11E;
+        y = 0xC6;
+        w = 0x35;
+        h = 0x25;
+    }
+    if (D_0047A49A == 0 && D_0047A498 > 0 && D_0047A4B0 == -1) {
+        y = y / 2;
+        h = h / 2;
+    }
+    n = D_0047A4A4;
+    bits = (int)((1LL << (n == 0x20 ? 0x18 : n)) - 1);
+    bits &= ~0xF;
+    scale = (float)bits;
+    if (D_0047A4B0 < 0) {
+        top = D_0047A492;
+    } else {
+        if (D_0047A4B8 > -1) {
+            switch (((unsigned short*)D_0047A4B8)[0x21]) {
+            case 11:
+            case 12:
+                scale = 0xFFFF;
+                break;
+            case 9:
+            case 10:
+            default:
+                scale = 0xFFFFFF;
+                break;
+            }
+        }
+        top = func_0025BF60((unsigned short*)D_0047A4B0);
+    }
+    D_0047D8C0 = zmin;
+    D_0047D8C4 = zmax;
+    D_0047D8DC = 0;
+    D_0047D8B8 = (float)w;
+    D_0047D8B0 = (float)x;
+    half = (float)w / 2.0f;
+    D_0047D8D4 = (float)-h / 2.0f * D_003FCB50;
+    bits += D_0047D8C8 * 2;
+    D_0047D8D0 = half * D_003FCB50;
+    D_0047D8B4 = (float)y;
+    D_0047D8BC = (float)h;
+    D_0047D8D8 = scale * ((zmax - zmin) / 2.0f);
+    D_0047D8E0 = (float)(D_0047C420->_088._h[0] / 16) + ((float)x + half);
+    D_0047D8E4 = (float)(D_0047C420->_088._h[2] / 16) + ((float)top - ((float)y + (float)h / 2.0f));
+    D_0047D8EC = 0;
+    D_0047D8E8 = (float)bits * ((zmax + zmin) / 2.0f);
+    func_00261580();
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_00261710);
+#endif
 
 extern "C" int func_00261A40()
 {
