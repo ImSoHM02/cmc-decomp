@@ -326,7 +326,77 @@ s32 func_003B4550(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* A 0x10-byte entry of D_005041A0 (func_003B4570): a 64-bit mask of actors and two halves. */
+typedef struct UnkActorSet {
+    /* 0x00 */ u64 mask;
+    /* 0x08 */ u16 unk08;
+    /* 0x0A */ u16 unk0A;
+    /* 0x0C */ char pad0C[4];
+} UnkActorSet;
+
+/* D_005041A0: the actor sets and the set chosen from them (func_003B4570). */
+typedef struct UnkActorSets {
+    /* 0x0000 */ UnkActorSet sets[0x100];
+    /* 0x1000 */ u8 count;
+    /* 0x1001 */ u8 chosen;
+    /* 0x1002 */ u8 hits;
+    /* 0x1003 */ u8 actors[5];
+    /* 0x1008 */ u16 unk1008;
+    /* 0x100A */ u8 actorCount;
+    /* 0x100B */ u8 current;
+    /* 0x100C */ u16 unk100C;
+} UnkActorSets;
+
+extern "C" UnkActorSets D_005041A0;
+extern "C" s32 func_003B4570(void);
+/* Finds the first set of D_005041A0 holding the current actor (D_004FE966): lists the set's
+ * actors (actorCount of them, the current one at index current) and counts in hits the sets
+ * from there on that hold the current actor. */
+s32 func_003B4570(void) {
+    s32 i;
+    s32 j;
+    s32 n;
+    u64 bit;
+
+    D_005041A0.actorCount = 0;
+    D_005041A0.hits = 0;
+    bit = 1 << D_004FE966;
+    for (i = 0; i < D_005041A0.count; i++) {
+        if (bit & D_005041A0.sets[i].mask) {
+            n = 0;
+            for (j = 0; j < 32; j++) {
+                if ((1 << j) & D_005041A0.sets[i].mask) {
+                    if (D_004FE966 == j) {
+                        D_005041A0.current = n;
+                    }
+                    D_005041A0.actors[n] = j;
+                    n++;
+                }
+            }
+            D_005041A0.unk100C = D_005041A0.sets[i].unk0A;
+            D_005041A0.chosen = i;
+            D_005041A0.hits++;
+            D_005041A0.unk1008 = D_005041A0.sets[i].unk08;
+            D_005041A0.actorCount = n;
+            break;
+        }
+    }
+    for (; i < D_005041A0.count; i++) {
+        if (bit & D_005041A0.sets[i].mask) {
+            for (j = 0; j < 32; j++) {
+                if ((1 << j) & D_005041A0.sets[i].mask) {
+                    D_005041A0.hits++;
+                    break;
+                }
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B4570);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_003B4720(void) {

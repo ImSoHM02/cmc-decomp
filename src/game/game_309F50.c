@@ -1157,7 +1157,43 @@ void func_00311E40(UnkGlyphSet *set, u8 on) {
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00311E40);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_002B04E0(void *anim, s32 arg1, s32 arg2, f32 target);
+void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
+void func_002B13A0(void *anim, s32 arg1);
+s32 func_002B75F0(s32 range);
+}
+/* Sets the unit's glyph grid animation: x from x + 12 less a tenth of the set's width over
+ * columns steps, y the same with rows; with arg4 set, steps func_002B13A0 a random count. */
+void func_00311EB0(UnkUnit *unit, UnkGlyphSet *set, s32 x, s32 y, s32 arg4) {
+    u16 steps;
+    f32 pos;
+
+    steps = (f32)set->columns;
+    pos = set->width / 10.0f;
+    pos = x + 12 - pos;
+    func_002B04E0(unit, 0, 0, pos);
+    pos += 2.0f * set->width / 10.0f;
+    func_002B04E0(unit, steps, 0x1005, pos);
+    steps = (f32)set->rows;
+    pos = set->height / 10.0f;
+    pos = y + 13 - pos;
+    func_002B0540(unit, 0, 0, pos);
+    pos += 2.0f * set->height / 10.0f;
+    func_002B0540(unit, steps, 0x1005, pos);
+    if (arg4) {
+        u16 count = func_002B75F0(steps);
+        s32 i;
+
+        for (i = 0; i < count; i++) {
+            func_002B13A0(unit, count);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00311EB0);
+#endif
 
 #ifdef NON_MATCHING
 void func_003120B0(UnkTextWindow *win) {

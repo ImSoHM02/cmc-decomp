@@ -42,7 +42,11 @@ typedef struct UnkGlyphSet {
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
     /* 0x24 */ s32 unk24;
-    /* 0x28 */ char pad28[0x24];
+    /* 0x28 */ char pad28[0x18];
+    /* 0x40 */ f32 width;  /* func_00311EB0 */
+    /* 0x44 */ f32 height;
+    /* 0x48 */ u16 columns;
+    /* 0x4A */ u16 rows;
 } UnkGlyphSet;
 
 /* A text window (0x1A64 bytes, func_0030C410 constructs, func_0030C4F0 is the deleting

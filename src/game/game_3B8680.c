@@ -120,7 +120,7 @@ s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(Un
  s32 func_003B9450(void); s32 func_003B9880(void); s32 func_003B99D0(void);
  s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
 s32 func_003BA1B0(void); s32 func_003BA2D0(void);  
-  s32 func_003BA610(void); s32 func_003BA8C0(void);
+  s32 func_003BA610(void); s32 func_003BA8C0(UnkKeyItem *owner, u32 msg, s32 value, f32 t);
 s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value); s32 func_003BABE0(void);  
  s32 func_003BAEC0(void); s32 func_003BB040(void); 
  s32 func_003BBA50(void);  
@@ -423,7 +423,84 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA5A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA610);
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_002FE590(u32 command);
+s32 func_002FDD20(u8 group, u8 song);
+void func_003187D0(u16 flag);
+extern u8 D_0049BD87;
+}
+/* A sound-effect message handler: the high byte of msg's upper half picks the action. 0 and 1
+ * play note (msg bits 8-15) at velocity (bits 0-7) and volume (bits 16-23, 0xFF: 0x3F below
+ * note 0x80, else 0x46) when value is 0, as func_002FE590 commands; with value > 0 they stop
+ * it. 0x10 sets the pitch from t (0xF..0xEF1) when value <= 0. Type 1 returns 0 while
+ * D_0049BD87 is set. */
+extern "C" s32 func_003BA8C0(UnkKeyItem *owner, u32 msg, s32 value, f32 t) {
+    s32 on = value <= 0;
+    s32 first = value == 0;
+    u16 kind = (msg >> 16) & 0xFFFF;
+    s32 type = (u8)(kind >> 8);
+
+    switch (type) {
+    case 0:
+    case 1: {
+        u8 note = (u16)msg >> 8;
+        u8 volume = kind;
+        u8 velocity = msg;
+
+        if (volume == 0xFF) {
+            volume = 0x46;
+            if (note < 0x80) {
+                volume = 0x3F;
+            }
+        }
+        if (on) {
+            if (first) {
+                u8 key = note;
+
+                func_003187D0((key & 0x7F) + 0x980);
+                if (func_002FDD20(note, velocity) == 0) {
+                    func_002FE590(0x06003C00);
+                    if (key < 0x80) {
+                        func_002FE590((key << 8) + 0x02000000 + velocity);
+                        func_002FE590((key << 8) + 0x03000000 + velocity);
+                    } else {
+                        func_002FE590((key << 8) + velocity);
+                        func_002FE590(velocity + 0x01000000);
+                    }
+                    func_002FE590(volume + 0x04000000);
+                }
+            }
+            if ((type & 1) && D_0049BD87 != 0) {
+                return 0;
+            }
+        } else {
+            func_002FE590(0x06003C00);
+        }
+        break;
+    }
+    case 0x10: {
+        s8 velocity = (u16)msg;
+
+        if (on) {
+            u16 pitch = (s32)t;
+
+            if (pitch > 0xEF1) {
+                pitch = 0xEF1;
+            }
+            if (pitch < 0xF) {
+                pitch = 0xF;
+            }
+            func_002FE590((pitch << 8) + 0x06000000 + (u8)velocity);
+        }
+        break;
+    }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA8C0);
+#endif
 
 extern "C" {
 void func_002FE590(u32 command);
