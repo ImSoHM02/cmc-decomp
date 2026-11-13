@@ -7780,3 +7780,12 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch451.
 - Guarded with a row: `func_00186160` (range all free, 11 lines, s0/s1/s2 colouring only).
   `table = startTable;` before `if (size == 0) return 0;` and a `break` on `state != 1` gave the
   target's branch layout.
+
+## ps2l19
+- `func_00258E80` (alchemy_251940): written whole, guarded at 104 of 383 (equiv_check NOTE only: a different count of
+  `&D_003F8DF0` references). Its switch table `jtbl_0043B520` links from C as ps2l14 found. Supporting source edits,
+  byte-identical: the pool records moved above it and completed to their sizes (0x290, 0x38, 0x18), `D_003F8DA0` and
+  `D_0047D060` declared as arrays, `Ps2Sched` bit 4 of byte 0x40 named `_40first`. Row.
+- `func_00258310` (alchemy_251940): 305 of 350 at best, not committed (equiv_check WARN on the folded packet offsets and
+  the missing `andi 0xff`). Row. Levers found: reversed `case` order for the compare chain, `u64` GS register
+  bitfields, an inline with a value parameter for an unfolded bitfield constant.
