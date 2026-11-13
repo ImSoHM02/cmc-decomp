@@ -7557,3 +7557,31 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - The same copy in `func_002B3540` (`u16 m = mode;` after the range test) does not give its two masks: ours still masks once at entry, straight into `s1`, and re-masks for `m | 0x8000` (row note).
 - `func_00312240` (game_312140) guarded at 71 diff lines, 170 vs 171 words (equiv_check NOTE only; row). What worked on the way: `igVec4f angles(D_004373E0); *out = angles;` for the game's y, z, w, x load order (member-wise `operator=` interleaves, `set()` loads in reverse); `igVec4f axis(*direction); axis.w = 0.0f;` with `axis.dot(axis)` for the game's `add.s` of a zero (2.3 folds `0 * 0` but keeps the add); `igVec4f` pointer parameters for `func_001DC880` (argument order). Left: one reload of `flat[0]` and one operand order.
 - `func_00320530` with the set as an else-block local reloads the global (54); `func_003AD6D0` read only (row: the game calls `func_0038D180` with three arguments, the unit prototype has four).
+
+## alch441
+- alchemy_1DDC30 fresh functions, 3.0b52, from `c54d4fec`, `nice -n 19`, `-j2`. Blocks in `build/alch441/`.
+- `func_002138D0` (360 bytes) exact on the first try: igGeometry's static igGeometrySetAttr field
+  (slot D_00473D78), registered once. `igRef<igObjectRefMetaField> field(func_0011EDB0(func_001523F0()),
+  igTakeOver)` (the target keeps the field in a stack slot and releases it at the end), `D_00473D78 =
+  field`, `func_0015C570(field, D_0043A890)` (the igStringRef temporary at 0x18), `_construct = true`,
+  `_persistent = false`, igGeometrySetAttr's registered check written out, then `func_0015E2B0(igGeometry::_Meta,
+  field)`.
+- `func_001FCC20` (368 bytes) guarded at 15 diff lines (row; equiv_check OK): the shape matches once
+  `other->_animation` is an `animation` local set before `matched = false` (40 to 15); the rest is five
+  values' colouring, and declaration order moves none of `transitions`.
+- `func_0020BB60` (344 bytes) exact on the first try: the timed group's traversal callback.
+  `long ticks = traversal->vfunc60();` and igLongTimer::vfunc54's seconds expression
+  `(double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000` as the argument of
+  `func_0022B1E0` (prototype with a `struct UnkTimedSwitch;` forward declaration above the
+  function), the child held in a counted `igRef<igNode> child(...)`, `if (!child) return 0;`, then
+  `return func_0022EA60(traversal, child);`.
+- Skipped: igTransformSequence1_5 `vfuncEC` (an `Fv` placeholder; its real arguments, a channel bit,
+  a key index and two igVec3f pointers, would change the mangled name: a rename first);
+  `func_002028B0` (igBitMask's bit-count setter: its clear loop passes `D_003F6740`, a .rodata zero
+  read from memory, so a data-placement question first).
+- igSorter `vfunc58` (336 bytes) exact on the first try: the per-frame reset. `if
+  (_isCompoundPackageOpen) _isCompoundPackageOpen = false;` (the target tests the byte before
+  clearing it), the package lists' `_count = 0`, each pooled package's `_theMass->setCount(0,
+  sizeof(igRenderPackage*))` (igDataList's inline; the `_count` bound re-read through the pool),
+  `_renderPackagePool->_freeIndex = 0`, seven attr lists' `vfunc68()`, `func_00229AA0(this)`, the
+  index lists and `_cachedPackage = NULL`.

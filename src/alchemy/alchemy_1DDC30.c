@@ -8441,7 +8441,73 @@ extern "C" void func_001FCB80() {
     D_00473BD8 = NULL;
 }
 
+#ifdef NON_MATCHING
+/* hand: alch441. For each bone, walks the bone's infos from the top down to its base entry; past
+   state's own info, the first info (above the best priority found so far) whose animation is
+   the base animation of one of state's animation's transitions becomes the best. Returns that
+   info's animation state and stores the transition in *transition. */
+extern "C" igAnimationState* func_001FCC20(igAnimationCombiner* combiner, igAnimationState* state,
+                                           igAnimationTransitionDefinition** transition) {
+    int bone;
+    int j;
+    bool seen;
+    igAnimationState* best;
+    int bestPriority;
+    bool found;
+    bool matched;
+    int k;
+    igAnimationTransitionDefinitionList* transitions;
+    igAnimationCombinerBoneInfoList* list;
+    int base;
+    igAnimationState* other;
+    int priority;
+    igAnimation* animation;
+    int boneCount;
+
+    boneCount = combiner->_animHierarchy->vfunc58();
+    best = NULL;
+    bestPriority = 0;
+    found = false;
+    transitions = state->_animation->_transitionList;
+    for (bone = 0; bone < boneCount; bone++) {
+        list = ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
+        if (list->_count > 0) {
+            base = ((int*)combiner->_boneInfoListBase->_data)[bone];
+            seen = false;
+            for (j = list->_count - 1; j >= base; j--) {
+                other = ((igAnimationCombinerBoneInfo**)list->_data)[j]->_animationState;
+                if (other == state) {
+                    seen = true;
+                } else if (seen) {
+                    priority = ((igAnimationCombinerBoneInfo**)list->_data)[j]->_priority;
+                    if (found && bestPriority >= priority) {
+                        break;
+                    }
+                    animation = other->_animation;
+                    matched = false;
+                    for (k = 0; k < transitions->_count; k++) {
+                        if (animation ==
+                            ((igAnimationTransitionDefinition**)transitions->_data)[k]->_baseAnimation) {
+                            matched = true;
+                            *transition = ((igAnimationTransitionDefinition**)transitions->_data)[k];
+                            bestPriority = priority;
+                            best = other;
+                            found = matched;
+                            break;
+                        }
+                    }
+                    if (matched) {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return best;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCC20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCD90);
 
@@ -11829,7 +11895,19 @@ extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020BB60);
+struct UnkTimedSwitch;
+extern "C" igNode* func_0022B1E0(UnkTimedSwitch* node, double time);
+
+/* hand: alch441. The timed group's callback: traverses the child shown at the traversal's time in
+   seconds (func_0022B1E0), or returns 0 when there is none. */
+extern "C" int func_0020BB60(igTraversal* traversal, UnkTimedSwitch* node) {
+    long ticks = traversal->vfunc60();
+    igRef<igNode> child(func_0022B1E0(node, (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000));
+    if (!child) {
+        return 0;
+    }
+    return func_0022EA60(traversal, child);
+}
 
 void func_0020BCC0(igMetaObject* meta) {
     func_0020C020(D_00473CB8, meta);
@@ -13681,7 +13759,26 @@ extern "C" bool func_00213880(igFrustCullTraversal* traversal, float scale) {
     return false;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002138D0);
+extern "C" void func_0015C570(igMetaField* field, igStringRef name);
+extern "C" void func_0015E2B0(igMetaObject* meta, igMetaField* field);
+extern "C" char D_0043A890[];
+
+/* hand: alch441. Adds igGeometry's static igGeometrySetAttr reference field (slot D_00473D78,
+   constructed with the object, not persistent), once. */
+extern "C" void func_002138D0() {
+    if (!D_00473D78) {
+        igRef<igObjectRefMetaField> field((igObjectRefMetaField*)func_0011EDB0(func_001523F0()), igTakeOver);
+        D_00473D78 = field;
+        func_0015C570(field, D_0043A890);
+        field->_construct = true;
+        field->_persistent = false;
+        if (!igGeometrySetAttr::_Meta || !igGeometrySetAttr::_Meta->isRegistered()) {
+            igGeometrySetAttr::registerClass();
+        }
+        field->_metaObject = igGeometrySetAttr::_Meta;
+        func_0015E2B0(igGeometry::_Meta, field);
+    }
+}
 
 void igGeometry::vfunc40() {
     igGroup::vfunc40();
@@ -17278,7 +17375,35 @@ extern "C" void func_00229AA0(igSorter* sorter) {
     ((igAttr**)list2->_data)[index2] = attr2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__8igSorterFv);
+/* hand: alch441. Resets the sorter for a new frame: closes the compound package, empties the
+   package lists and each pooled package's _theMass, returns the pool's packages, empties the
+   attr lists (vfunc68), then func_00229AA0 and the index lists. */
+void igSorter::vfunc58() {
+    int i;
+
+    if (_isCompoundPackageOpen) {
+        _isCompoundPackageOpen = false;
+    }
+    _outputCreated = false;
+    _firstPackages->_count = 0;
+    _transpPackages->_count = 0;
+    _opaquePackages->_count = 0;
+    for (i = 0; i < _renderPackagePool->_count; i++) {
+        ((igRenderPackage**)_renderPackagePool->_data)[i]->_theMass->setCount(0, sizeof(igRenderPackage*));
+    }
+    _renderPackagePool->_freeIndex = 0;
+    _firstAttrs->vfunc68();
+    _transpAttrs->vfunc68();
+    _opaqueAttrs->vfunc68();
+    _lastEmptyRenderPackageAttrs->vfunc68();
+    _firstEmptyRenderPackageAttrs->vfunc68();
+    _lightAttrs->vfunc68();
+    _dlist->vfunc68();
+    func_00229AA0(this);
+    _curList->_count = 0;
+    _prevList->_count = 0;
+    _cachedPackage = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00229CC0);
 
