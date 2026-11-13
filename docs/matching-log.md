@@ -7763,3 +7763,24 @@ on the first or second try; the full build prints OK.
   (needs `class igDriverDatabaseEntry;` forward-declared above it).
 Left as INCLUDE_ASM: `func_0013BA30` after three tries (row). Not started: `func_0013A370`
 (igDataList's capacity worker: unknown `func_0015DB30`/`func_0015B640` signatures).
+
+## alch454
+alchemy_1169E0, lower half (below 0x150000), 40-80 instruction band. Seven exact and bare
+(1,768 bytes); the full build prints OK.
+- `func_0013AC80` (280 bytes): igDataList's insertion sort of 4-byte items (scratch item from
+  `func_00160BA0`, three memmoves per swap, each pass restarting one before its first swap).
+  Fourth try: declarations `start, i, count, temp, item, prev` give s3/s2/s1/s0/s6, the pass's
+  `prev` computed before `i = start`, and `start = i > 1 ? i - 1 : 1;` (`i < 2 ? 1 : i - 1`
+  flips the branch, `i >= 2 ?` takes v0 instead of at, if/else drops a branch).
+- `func_0013BC80` (248 bytes): the directory's binary search on an entry field (sltu compares,
+  `(low + high) >> 1`). Second try: `int low; int high;` in that order.
+- `func_00147A10` (244 bytes) and `func_00147FA0` (240 bytes): the IGB entry-buffer builders
+  (unique entries and the file's own entries), size sum, alloc 16, `func_0015FBB0` per entry.
+  First try.
+- `func_00148500` (252 bytes): frees the write buffers, prints `_count` to stderr. First try.
+- `func_0014C620` (256 bytes): grows the read chunk (forced size, else the file's optimal read
+  size, at least `size`, rounded to 4, page-aligned alloc). First try.
+- igIGBFile `vfunc0C` (248 bytes): hands each entry its `_refList` object (`vfunc68`), then
+  `_refList = NULL;` inside the `if` and again after it (the target releases twice), then
+  `igDirectory::vfunc0C()`. First try.
+Guarded: `func_0014CC20` (3 diff lines, memset destination registers; row).
