@@ -206,6 +206,37 @@ _LH_OLD = h("8b410c89c281e202000200742b252000000074065d31c05e5bc38b41108b5424145
             "5959740a5d31c05e5bc38d442000b8010000005d5e5bc30000000000")
 assert len(_LH_CODE) <= len(_LH_OLD)
 
+# sr_callskip (cpatch10): the game's compiler strength-reduces `base + i * size` in loops without a
+# call and leaves it alone in loops with one (kdsurvey1), the same condition the back end's invariant
+# pass tests (0x4a3cc0, instruction flag 8). 2.3's IR does the reduction in the per-loop routine
+# 0x4ca200 ("Found reduction in strength", 0x4ca8e8): a first scan of the loop's expressions
+# (0x4ca787) marks candidates (0x4c84b0, node flag 0x800), a second (0x4ca845) rewrites them. Both
+# run when 0x50d14d is clear and 0x50d153 (opt_strength_reduction) is set. The patch diverts the
+# second flag test's `je` (0x4ca781) to a cave that, after the same `je`, walks the blocks in the
+# loop's bit set (0x50c620; block list 0x50c380, index word +0, next +0x32) and their IR nodes
+# (first +0xe, last +0x12, next +0x2a); a node of type 0xb (a call: the kill-set builder 0x4b6080
+# kills every variable for it) sends it past both scans to 0x4ca9ba. The cave sits in the zero
+# slack of .rdata (VirtualSize 0x22d, raw size 0x400), which gets execute permission; it finds the
+# globals from its own address, so it needs no relocation.
+_SR = 0x519230
+_SR_HERE = _SR + 0xC                       # address the call/pop puts in edx
+_SR_CAVE = (h("0f84") + rel32(_SR + 6, 0x4CA82B)           # je 0x4ca82b (the replaced je)
+            + h("53 e800000000 5a")                       # push ebx; call +0; pop edx
+            + h("8b9a") + struct.pack("<i", 0x50C620 - _SR_HERE)   # mov ebx,[loop block set]
+            + h("8b82") + struct.pack("<i", 0x50C380 - _SR_HERE)   # mov eax,[block list head]
+            + h("85c0 7431")                              # L1: test eax,eax; je none
+            + h("0fb708 89ca c1ea05 3b13 731a")           # movzx ecx,word [eax]; index >= set size: next
+            + h("0fa34b04 7314")                          # bt [ebx+4],ecx; jnc next (not in the loop)
+            + h("8b480e")                                 # mov ecx,[eax+0xe] (first node)
+            + h("e30f")                                   # L2: jecxz next
+            + h("80390b 740f")                            # cmp byte [ecx],0xb (call); je found
+            + h("3b4812 7405")                            # cmp ecx,[eax+0x12] (last node); je next
+            + h("8b492a ebef")                            # mov ecx,[ecx+0x2a]; jmp L2
+            + h("8b4032 ebd1")                            # next: mov eax,[eax+0x32]; jmp L1
+            + h("5b e9") + rel32(_SR + 0x4E, 0x4CA9BA)    # found: pop ebx; jmp past both scans
+            + h("5b e9") + rel32(_SR + 0x54, 0x4CA787))   # none: pop ebx; jmp to the first scan
+assert len(_SR_CAVE) == 0x54
+
 # ---------------------------------------------------------------------------------------
 # 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
 _C233 = 0x4ED920
@@ -325,6 +356,12 @@ BASES = {
             "load_hoist": ("as 3.0-011126, the back end hoists a pointer load out of a loop with no store", [
                 (_LH, _LH_OLD, _LH_CODE + bytes(len(_LH_OLD) - len(_LH_CODE))),
                 (_LH_NEXT, bytes(4), _LH_NEXT_CODE),
+            ]),
+            "sr_callskip": ("no IR strength reduction in a loop that contains a call, as the game's compiler", [
+                ("hdr", 0x1D0, h("2d020000"), h("00040000")),  # .rdata VirtualSize to cover the cave
+                ("hdr", 0x1EC, h("40000040"), h("40000060")),  # .rdata characteristics: + execute
+                (0x4CA781, h("0f84a4000000"), jmp(0x4CA781, _SR) + h("90")),
+                (_SR, bytes(len(_SR_CAVE)), _SR_CAVE),
             ]),
             # The pass's eligibility test (2.3 0x4a3cc0, 3.0 0x4ac970) skips loops of more than 100
             # instructions in 2.3 and more than 200 in 3.0 (`cmp ecx,0xc8; jg`). eax is 0 here.

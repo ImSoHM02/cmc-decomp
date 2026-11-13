@@ -48,6 +48,9 @@ Installs:
   mwcps2/2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh/ and -df-pl-ff-fa-pcrel-lc-bh/  the same plus
                  load_hoist: as in 3.0-011126, the back end's loop-invariant pass also hoists
                  a load through a pointer out of a loop with no store (cpatch9).
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh-sc/ and -df-pl-ff-fa-pcrel-lc-bh-sc/  the same
+                 plus sr_callskip: the IR does no strength reduction in a loop that contains
+                 a call, as the game's compiler (cpatch10).
 
   gdb-16.3.90/   ssbssa/gdb 16.3.90.20250511, x86_64 with Python (tools/mwdump.py); needs a 7z
                  program on PATH to unpack
@@ -131,6 +134,10 @@ PATCHED = {
     "2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops",
                                                               "promote_cmp_rel", "loopinv_reset", "load_hoist"],
                                                "118f4c5c2064feba2e4fffa7c4a0985137ee8bd7cd0cdf13c3bce2ad45337e49"),
+    "2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh-sc": ("2.3-991202", ["ra_sd", "ra_reserved", "ge_vreg", "hilo_nops",
+                                                                 "promote_cmp_rel", "loopinv_reset", "load_hoist",
+                                                                 "sr_callskip"],
+                                                  "d5732270310acab47532b34765f04bcf2cd4750b4d716be15b779b0c40e4ae59"),
 }
 # Builds made by tools/mwcc_patch/port_passes.py, which copies passes from the user's own 2.3.3
 # build into a patched one: folder -> (patched input, 2.3.3 input, passes, SHA-256 of the result).
@@ -159,6 +166,9 @@ PORTED = {
     "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh": ("2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh", "2.3.3-000906",
                                                         ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
                                                         "24aea228b766e64a13b3cd24327cd928378449633b68302054498f2c02297302"),
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-sc": ("2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh-sc", "2.3.3-000906",
+                                                           ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
+                                                           "4090e1f44fe3500e4460b66686ca1e146a86be7a9b524877a338847a251e9a29"),
 }
 MWCPS2_233_SHA256 = "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df"
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",

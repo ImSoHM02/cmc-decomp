@@ -1,0 +1,273 @@
+{
+  "schema_version": 2,
+  "name": "mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-sc",
+  "display_name": "patched 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-sc (cpatch10 copy of the pcrel-lc-bh profile)",
+  "binary": {
+    "filename": "mwccps2.exe",
+    "sha256": "4090e1f44fe3500e4460b66686ca1e146a86be7a9b524877a338847a251e9a29",
+    "size": 1178112,
+    "pe_timestamp": "0x38467ccb",
+    "image_base": "0x00400000"
+  },
+  "functions": {
+    "CodeGen_Generator": {
+      "address": "0x00433b20",
+      "return_address": "0x004342cc"
+    },
+    "scheduler_ready_selector": {
+      "address": "0x004a5600"
+    },
+    "schedule_current_block": {
+      "address": "0x004a5790"
+    },
+    "register_allocation_driver": {
+      "address": "0x004a5f20"
+    },
+    "colorgraph": {
+      "address": "0x004a5c70",
+      "return_from_driver_call": "0x004a5fcf"
+    }
+  },
+  "globals": {
+    "pcbasicblocks": {
+      "address": "0x0050c1b8",
+      "kind": "pointer"
+    },
+    "interferencegraph": {
+      "address": "0x0050c374",
+      "kind": "pointer"
+    },
+    "coloring_class": {
+      "address": "0x00518752",
+      "kind": "signed byte"
+    }
+  },
+  "function_name": {
+    "codegen_argument_stack_offset": 4,
+    "name_record_pointer_offset": 8,
+    "inline_name_offset": 10,
+    "max_bytes": 256
+  },
+  "frontend_ir": {
+    "driver": null,
+    "breakpoints": {},
+    "globals": {},
+    "capture": {
+      "root_preview_bytes": 0,
+      "evidence": "Not mapped for this build: the raw IRO preview is of little use for register work."
+    }
+  },
+  "pcode_layout": {
+    "basic_block": {
+      "byte_size": 48,
+      "fields": {
+        "next": 0,
+        "previous": 4,
+        "label_head": 8,
+        "predecessors": 12,
+        "successors": 16,
+        "pcode_head": 20,
+        "pcode_tail": 24,
+        "index_i32": 28,
+        "line_i32": 32,
+        "loop_weight_i32": 40,
+        "pcode_count_i16": 44,
+        "flags_u16": 46
+      }
+    },
+    "instruction": {
+      "header_size": 52,
+      "operand_stride": 14,
+      "fields": {
+        "next": 0,
+        "previous": 4,
+        "owner": 8,
+        "property_flags": 12,
+        "opcode_u16": 32,
+        "operand_count_i16": 34,
+        "encoded_word_u32": 40
+      }
+    },
+    "operand": {
+      "fields": {
+        "tag_u8": 0,
+        "register_class_u8": 1,
+        "attributes_u16": 2,
+        "payload_u32": 4,
+        "secondary_u32": 8,
+        "label_u32": 2,
+        "immediate_value_u32": 2,
+        "immediate_object_u32": 6,
+        "inline_immediate_value_u32": 6,
+        "inline_immediate_object_u32": 2,
+        "memory_value_u32": 2,
+        "memory_object_u32": 6
+      },
+      "register_classes": [
+        "GPR",
+        "FPR",
+        "SPECIAL",
+        "COPROC2_i",
+        "COPROC2_ii",
+        "COPROC2_f"
+      ],
+      "tags": {
+        "0": "register",
+        "1": "system_register",
+        "2": "immediate",
+        "3": "inline_immediate",
+        "4": "memory",
+        "6": "label",
+        "7": "placeholder"
+      }
+    },
+    "label_record": {
+      "block_pointer_offset": 4,
+      "bound_u16_offset": 8,
+      "index_u16_offset": 10
+    }
+  },
+  "pcode_opcode_table": {
+    "address": "0x0050d22c",
+    "entry_count": 1103,
+    "entry_stride": 42,
+    "string_max_bytes": 128,
+    "fields": {
+      "mnemonic": 0,
+      "alternate_mnemonic": 4,
+      "operand_format": 8,
+      "operand_slot_count": 12,
+      "opaque_format_class": 13,
+      "encoding_template": 14,
+      "property_flags": 22,
+      "format_derived_flags": 26,
+      "aux_internal_name": 30,
+      "aux_ordinal": 34,
+      "aux_class": 38,
+      "opaque_28": 40
+    }
+  },
+  "pcode_breakpoints": [
+    {
+      "name": "after-code-selection",
+      "address": "0x00433d00"
+    },
+    {
+      "name": "after-macro-expansion-b",
+      "address": "0x00433d64"
+    },
+    {
+      "name": "before-preallocation-scheduling",
+      "address": "0x00433e4d"
+    },
+    {
+      "name": "after-preallocation-scheduling",
+      "address": "0x00433e52"
+    },
+    {
+      "name": "before-register-allocation",
+      "address": "0x00433e84"
+    },
+    {
+      "name": "after-register-allocation",
+      "address": "0x00433e89"
+    },
+    {
+      "name": "after-prologue-epilogue",
+      "address": "0x00434126"
+    },
+    {
+      "name": "before-postallocation-scheduling",
+      "address": "0x0043414a"
+    },
+    {
+      "name": "after-postallocation-scheduling",
+      "address": "0x0043414f"
+    },
+    {
+      "name": "after-nop-fill",
+      "address": "0x0043418a"
+    },
+    {
+      "name": "final",
+      "address": "0x004341b9"
+    }
+  ],
+  "scheduler": {
+    "driver": "0x004a5790",
+    "ready_selector": "0x004a5600",
+    "ready_selector_return": "0x004a5859",
+    "node_stride": 28,
+    "edge_stride": 12,
+    "globals": {
+      "ready_head": "0x005020c0",
+      "pressure_mode": "0x0050b1e4",
+      "callback_table": "0x0050211e"
+    },
+    "node_fields": {
+      "next": 0,
+      "previous": 4,
+      "outgoing_edges": 8,
+      "pcode": 12,
+      "actual_latency": 16,
+      "heuristic_latency": 18,
+      "earliest_issue_cycle": 20,
+      "critical_deadline_cycle": 22,
+      "critical_path_length": 24,
+      "pending_predecessors": 26
+    },
+    "edge_fields": {
+      "next": 0,
+      "target": 4,
+      "latency": 8
+    }
+  },
+  "register_allocation": {
+    "driver": "0x004a5f20",
+    "colorgraph": "0x004a5c70",
+    "colorgraph_return": "0x004a5fcf",
+    "class_labels": [
+      "GPR",
+      "FPR",
+      "SPECIAL",
+      "COPROC2_i",
+      "COPROC2_ii",
+      "COPROC2_f"
+    ],
+    "globals": {
+      "coloring_class": "0x00518752",
+      "interferencegraph": "0x0050c374",
+      "physical_slots": "0x005081f8",
+      "register_end": "0x0050a2d0",
+      "reserved_table": "0x00508798",
+      "volatile_table": "0x00506e08",
+      "volatile_count": "0x00507160",
+      "saved_table": "0x00507188",
+      "saved_count": "0x00508210",
+      "saved_used_start": "0x00502170"
+    },
+    "node_stride": 30,
+    "node_fields": {
+      "next": 0,
+      "virtual_register_i16": 16,
+      "physical_register_i16": 18,
+      "flags_u16": 20,
+      "interference_tree": 26
+    },
+    "edge_stride": 16,
+    "edge_fields": {
+      "left": 4,
+      "right": 8,
+      "range_low_i16": 12,
+      "range_high_i16": 14
+    },
+    "flag_bits": {
+      "1": "spill-required",
+      "2": "simplified-or-removed",
+      "4": "coalesced-alias",
+      "8": "coalesced-root",
+      "512": "paired-register"
+    }
+  },
+  "evidence": "cpatch9 (load_hoist) changes only 0x4a3a08 (4 bytes) and 0x4a3a5b-0x4a3a9d in place, with no size or section change; every address below has the same bytes as in the pcrel-lc build. Addresses found by comparing the same routines with the 2.4 profile (CodeGen trace strings, opcode registrar, colorgraph, ready selector). Operands are 14 bytes in this build (add esi,0xe at 0x433f77)."
+}
