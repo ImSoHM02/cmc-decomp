@@ -43,6 +43,7 @@ typedef struct UnkShopEntry {
     /* 0x0 */ char pad0[2];
     /* 0x2 */ u8 bit0 : 1;
     /* 0x2 */ u8 bit1 : 1;
+    /* 0x2 */ u8 bit2 : 1;
     /* 0x3 */ char pad3[3];
 } UnkShopEntry;
 
