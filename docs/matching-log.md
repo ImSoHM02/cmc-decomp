@@ -7569,3 +7569,9 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
   a key index and two igVec3f pointers, would change the mangled name: a rename first);
   `func_002028B0` (igBitMask's bit-count setter: its clear loop passes `D_003F6740`, a .rodata zero
   read from memory, so a data-placement question first).
+- igSorter `vfunc58` (336 bytes) exact on the first try: the per-frame reset. `if
+  (_isCompoundPackageOpen) _isCompoundPackageOpen = false;` (the target tests the byte before
+  clearing it), the package lists' `_count = 0`, each pooled package's `_theMass->setCount(0,
+  sizeof(igRenderPackage*))` (igDataList's inline; the `_count` bound re-read through the pool),
+  `_renderPackagePool->_freeIndex = 0`, seven attr lists' `vfunc68()`, `func_00229AA0(this)`, the
+  index lists and `_cachedPackage = NULL`.

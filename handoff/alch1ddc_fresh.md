@@ -2,8 +2,8 @@
 
 alch437, alch439 and alch441 took the bare functions of `cands_range.py alchemy/alchemy_1DDC30
 0x1DDC30 0x238790 40 600` largest first. Scripts and blocks: `build/alch441/` (`fam.py`,
-`cands_range.py`, `docs3.py`/`docs4.py` for the doc edits, blocks `a1` (func_002138D0), `b1`-`b7`
-(func_001FCC20), `c1` (func_0020BB60)). Run try.sh, py and git as separate plain commands;
+`cands_range.py`, `docs3.py`-`docs5.py` for the doc edits, blocks `a1` (func_002138D0), `b1`-`b7`
+(func_001FCC20), `c1` (func_0020BB60), `d1` (igSorter vfunc58)). Run try.sh, py and git as separate plain commands;
 `tools/lane/try.py put UNIT BLOCKS` needs the venv python (rabbitizer).
 
 What worked (alch441)
@@ -20,7 +20,7 @@ Avoid
   func_0022AA20).
 
 Open targets, in order
-1. igSorter `vfunc58`, igVertexArrayHelper `vfuncB0` (84); `func_0020FE20`, igNode `vfunc78` (80);
+1. igVertexArrayHelper `vfuncB0` (84); `func_0020FE20`, igNode `vfunc78` (80);
    then the 40-80 group of alch441's brief (`func_001FE5F0`, `func_00224930`, ...).
 2. Skipped, need a decision first: igTransformSequence1_5 `vfuncEC` (Fv placeholder: rename),
    `func_002028B0` (a .rodata zero `D_003F6740` read in its loop: data placement).

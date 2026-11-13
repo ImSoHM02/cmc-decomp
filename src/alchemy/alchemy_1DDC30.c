@@ -17375,7 +17375,35 @@ extern "C" void func_00229AA0(igSorter* sorter) {
     ((igAttr**)list2->_data)[index2] = attr2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__8igSorterFv);
+/* hand: alch441. Resets the sorter for a new frame: closes the compound package, empties the
+   package lists and each pooled package's _theMass, returns the pool's packages, empties the
+   attr lists (vfunc68), then func_00229AA0 and the index lists. */
+void igSorter::vfunc58() {
+    int i;
+
+    if (_isCompoundPackageOpen) {
+        _isCompoundPackageOpen = false;
+    }
+    _outputCreated = false;
+    _firstPackages->_count = 0;
+    _transpPackages->_count = 0;
+    _opaquePackages->_count = 0;
+    for (i = 0; i < _renderPackagePool->_count; i++) {
+        ((igRenderPackage**)_renderPackagePool->_data)[i]->_theMass->setCount(0, sizeof(igRenderPackage*));
+    }
+    _renderPackagePool->_freeIndex = 0;
+    _firstAttrs->vfunc68();
+    _transpAttrs->vfunc68();
+    _opaqueAttrs->vfunc68();
+    _lastEmptyRenderPackageAttrs->vfunc68();
+    _firstEmptyRenderPackageAttrs->vfunc68();
+    _lightAttrs->vfunc68();
+    _dlist->vfunc68();
+    func_00229AA0(this);
+    _curList->_count = 0;
+    _prevList->_count = 0;
+    _cachedPackage = NULL;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00229CC0);
 
