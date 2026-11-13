@@ -43,7 +43,9 @@ typedef struct UnkBoardView {
     /* 0x024 */ s32 size;
     /* 0x028 */ u8 unk28[8];
     /* 0x030 */ UnkBoardCell *cells;
-    /* 0x034 */ char pad34[0x24];
+    /* 0x034 */ char pad34[0x11];
+    /* 0x045 */ u8 unk45; /* a board mode (11, 12, 13: game_2BB7A0) */
+    /* 0x046 */ char pad46[0x12];
     /* 0x058 */ igRef<igObject> ref58;
     /* 0x05C */ igRef<igObject> ref5C;
     /* 0x060 */ igRef<igObject> ref60;

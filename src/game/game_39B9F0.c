@@ -61,6 +61,30 @@ typedef struct UnkBits05221 {
     u8 bits : 4;
 } UnkBits05221;
 
+/* A flag byte with a three-bit step (view of D_00505222, as game_378090's). */
+typedef struct UnkMenuFlags {
+    u8 bit0 : 1;
+    u8 count : 3;
+    u8 bit4 : 1;
+    u8 bit5 : 1;
+    u8 bit6 : 1;
+    u8 bit7 : 1;
+} UnkMenuFlags;
+
+/* A byte whose top three bits pick a sound (D_00493372). */
+typedef struct UnkBits5Top {
+    u8 low : 5;
+    u8 top : 3;
+} UnkBits5Top;
+
+extern "C" {
+extern UnkBits8 D_00492640;
+extern UnkBits5Top D_00493372;
+void func_00318810(u16 flag);
+void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
+void func_003061A0(UnkBattleObj *obj, s32 x, s32 y, s32 w, s32 h);
+}
+
 /* An item of the panel list D_005055B8 (view; game_3AC190 has more). */
 typedef struct UnkPanelItem39 {
     /* 0x00 */ u8 unk00;
@@ -112,10 +136,16 @@ extern UnkActor D_005002F0;
 extern UnkActor D_00500530;
 extern f32 D_004FE944;
 extern u16 D_004FE922;
-extern UnkBits8 D_00505222;
+
 extern UnkActorInfo *D_00502EE0;
 extern UnkActor D_00502DB0;
-extern UnkBits05221 D_00505221;
+/* D_00505221 and D_00505222 are one object (a load after a store into it is repeated: func_0039FAE0);
+ * D_00505220 before them may belong to it too. */
+typedef struct UnkFlags21 {
+    UnkBits05221 b21;
+    UnkMenuFlags b22;
+} UnkFlags21;
+extern UnkFlags21 D_00505221;
 extern void *D_004FE910;
 extern void *D_004FE914;
 
@@ -166,7 +196,7 @@ s32 func_003A60C0(void);
 s32 func_0039BAF0(void); s32 func_0039BBB0(void); s32 func_0039BF80(void); s32 func_0039C170(void);
 s32 func_0039C280(void); s32 func_0039C610(void); s32 func_0039C6A0(void); s32 func_0039C910(void);
 s32 func_0039D3D0(void); s32 func_0039D580(void);  
-s32 func_0039DB60(void); void func_0039F910(void); s32 func_0039FAE0(void);
+s32 func_0039DB60(void); void func_0039F910(void); void func_0039FAE0(void);
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
 UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
@@ -356,7 +386,98 @@ s32 func_0039D3B0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D3D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D580);
+extern "C" {
+extern u16 D_00486650;
+extern u16 D_00486652;
+void func_00306350(UnkBattleObj *obj, UnkBattleSide *side);
+}
+s32 func_0039D580(void) {
+    UnkBattleObj *obj = D_004FDFD0->objs[0];
+    UnkBattleSide *side = D_004FDFD0->sides[0];
+    s32 step = 1;
+
+    if (D_00486650 & 0x800) {
+        step = 10;
+    } else if (D_00486650 & 0x400) {
+        step = 100;
+    }
+    if (D_00486652 & 0x4000) {
+        return 1;
+    }
+    if (D_00486652 & 0x40) {
+        if (side->unk0A < 2) {
+            side->unk0A = side->unk0A + 1;
+        } else {
+            side->unk0A = 0;
+        }
+        side->base = side->unk0A;
+        obj->flags |= 4;
+    } else if (D_00486652 & 0x10) {
+        if (side->unk0A > 0) {
+            side->unk0A = side->unk0A - 1;
+        } else {
+            side->unk0A = 2;
+        }
+        side->base = side->unk0A;
+        obj->flags |= 4;
+    } else if (D_00486652 & 0x20) {
+        switch (side->unk0A) {
+        case 0:
+            D_0048FDE0.players[0].unk0E += (step & 0xFF);
+            if (D_0048FDE0.players[0].unk0E > 15) {
+                D_0048FDE0.players[0].unk0E = 15;
+            }
+            D_0048FDE0.players[1].unk0E = D_0048FDE0.players[0].unk0E;
+            break;
+        case 1:
+            D_0048FDE0.players[0].unk02 += (step & 0xFFFF);
+            if (D_0048FDE0.players[0].unk02 > 999) {
+                D_0048FDE0.players[0].unk02 = 999;
+            }
+            D_0048FDE0.players[1].unk02 = D_0048FDE0.players[0].unk02;
+            break;
+        case 2:
+            D_0048FDE0.players[0].unk0C += (step & 0xFFFF);
+            if (D_0048FDE0.players[0].unk0C > 999) {
+                D_0048FDE0.players[0].unk0C = 15;
+            }
+            D_0048FDE0.players[1].unk0C = D_0048FDE0.players[0].unk0C;
+            break;
+        }
+        func_00306350(obj, side);
+        obj->flags |= 2;
+    } else if (D_00486652 & 0x80) {
+        switch (side->unk0A) {
+        case 0:
+            if (D_0048FDE0.players[0].unk0E >= step) {
+                D_0048FDE0.players[0].unk0E -= (step & 0xFF);
+            } else {
+                D_0048FDE0.players[0].unk0E = 0;
+            }
+            D_0048FDE0.players[1].unk0E = D_0048FDE0.players[0].unk0E;
+            break;
+        case 1:
+            if (D_0048FDE0.players[0].unk02 >= step) {
+                D_0048FDE0.players[0].unk02 -= (step & 0xFFFF);
+            } else {
+                D_0048FDE0.players[0].unk02 = 0;
+            }
+            D_0048FDE0.players[1].unk02 = D_0048FDE0.players[0].unk02;
+            break;
+        case 2:
+            if (D_0048FDE0.players[0].unk0C >= step) {
+                D_0048FDE0.players[0].unk0C -= (step & 0xFFFF);
+            } else {
+                D_0048FDE0.players[0].unk0C = 0;
+            }
+            D_0048FDE0.players[1].unk0C = D_0048FDE0.players[0].unk0C;
+            break;
+        }
+        func_00306350(obj, side);
+        obj->flags |= 2;
+    }
+    return 0x80;
+}
 
 s32 func_0039D8A0(void) {
     D_0048FDE0.vars.unk146 = D_0048FD40.code[D_0048FD40.pos];
@@ -496,11 +617,72 @@ void func_0039F910(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039F910);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FAE0);
+void func_0039FAE0(void) {
+    UnkBattleObj *obj = D_004FDFD0->objs[1];
+
+    if (D_00492640.bit1 == 0 && func_00318890(0x4B4) != 0) {
+        if (func_00318890(0x4B6) != 0) {
+            func_00318810(0x4B6);
+        } else {
+            func_003187D0(0x4B6);
+            switch (D_00493372.top) {
+            case 1:
+                func_002FF330(0x27, 0x40, 0, 120.0f);
+                break;
+            case 2:
+                func_002FF330(0x28, 0x40, 0, 120.0f);
+                break;
+            case 3:
+                func_002FF330(0x29, 0x40, 0, 120.0f);
+                break;
+            case 0:
+            default:
+                func_002FF330(0x26, 0x40, 0, 120.0f);
+                break;
+            }
+        }
+    }
+    if (D_005033A0->unk45 == 13) {
+        D_00505221.b22.bit4 = 0;
+        D_00505221.b21.bit3 = 0;
+        func_003187D0(0x483);
+    }
+    switch (D_00505221.b22.count) {
+    case 0:
+        if (D_00505221.b22.bit4) {
+            if (obj != NULL) {
+                if (D_0048FDE0.vars.side != 0) {
+                    func_003061A0(obj, 0x100, 0x10, 0x10, 0);
+                } else {
+                    func_003061A0(obj, 0, 0x10, 0x10, 0);
+                }
+            }
+            D_00505221.b22.count = D_00505221.b22.count + 1;
+        }
+        break;
+    case 1:
+        if (!D_00505221.b22.bit4) {
+            if (obj != NULL) {
+                if (D_0048FDE0.vars.side != 0) {
+                    func_003061A0(obj, 0x100, -0x80, 0x10, 0);
+                } else {
+                    func_003061A0(obj, 0, -0x80, 0x10, 0);
+                }
+            }
+            D_00505221.b22.count = 0;
+        }
+        break;
+    default:
+        D_00505221.b22.count = 0;
+        break;
+    }
+    func_0039FDD0();
+    func_0039F910();
+}
 
 void func_0039FDD0(void) {
     func_00318890(0x457);
-    D_00505221.low = 0;
+    D_00505221.b21.low = 0;
 }
 
 #ifdef NON_MATCHING
@@ -518,8 +700,8 @@ s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2) {
     sub->unk0C = 0xFFFF;
     if (func_0039DE40(sub->unk07, sub, &sub->unk08, &sub->unk0A, &sub->unk0C)) {
         if (func_00318890(0x474)) {
-            D_00505221.bit3 = 0;
-            D_00505222.bit4 = 0;
+            D_00505221.b21.bit3 = 0;
+            D_00505221.b22.bit4 = 0;
             func_00305D00(D_004FDFD0, side);
             sub->active = 0;
             return 0;
