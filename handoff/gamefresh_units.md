@@ -1,25 +1,28 @@
-# gamefresh units hand-off (gamefresh19, 2026-11-13)
+# gamefresh units hand-off (gamefresh21, 2026-11-13)
 
 Units: game_37E970, game_39B9F0, game_33D360, game_2AFC10, game_2D9980, game_3239B0, game_337FF0,
-game_34A070 (`cands.txt`, 100-256 instructions). Read `docs/matching-log.md` "## gamefresh19" and
-"## gamefresh17", and the rows `func_0032B020`, `func_002B1080`, `func_0033F8A0`, `func_003823D0`.
-Scripts in `build/gamefresh19/` (copy them, fix the lane name): `t.sh UNIT TAG` (try.sh on
-`TAG.txt`), `bare.py UNIT TAG FUNC`, `apply2.py` (guarded), `addrow.py ROWFILE`, `getblk.py`.
-Write variant files with the Write tool: a `sed` with an `r` command was refused by the harness.
+game_34A070 (`cands.txt`, 100-256 instructions). Read `docs/matching-log.md` "## gamefresh21" and
+"## gamefresh19", and the rows `func_0033F5D0`, `func_0033E6D0`, `func_0033F8A0`, `func_002B1080`,
+`func_003823D0`.
+Scripts in `build/gamefresh21/` (copy them, fix the lane name): `t.sh game/UNIT TAG` (try.sh on
+`TAG.txt`; the unit needs its `game/` prefix), `bare.py UNIT TAG FUNC`, `apply2.py` (guarded),
+`addrow.py ROWFILE`. Try.sh puts `//== @head` right after the includes: put helpers and
+prototypes that need the unit's own types in the function block instead.
+The harness refuses `sed` with an `r` command: insert text with the Edit tool.
 
-Done (gamefresh19): `func_0034DD40` exact (game_34A070). `func_0032B020` (game_3239B0) and
-`func_002B1080` (game_2AFC10) guarded with rows. `actor.h` has `unk1D0`.
+Done (gamefresh21): `func_0033D8E0` exact (game_33D360). `func_0033F5D0` (known difference 3)
+and `func_0033E6D0` (one `nop`) guarded with rows.
 
-What worked: stack actor as a unit-local view, `copy` pointer set right after the constructors,
-`copy->info` stored only after the card records; a written-out card record with `s32 id`
-for an `andi` in both arms; an `s8` local for an `lb` (a cast folds back to `lbu`);
-declaration order for the s-register pairs; `return 1` in each arm for a duplicated `li v0,1`.
+What worked: module-local inline helpers for repeated blocks (a vec4 `set(v, x, y, z, w)` gives
+the game's load order for the corners; declaration order inside the helper picks s0/s1); a
+`bool set = a != 0; if (!set) set = b != 0;` local for the game's `sltu; bnezl; andi` (awaiting
+a ruling); `u32` returns where the caller doesn't re-mask (a `u8` return adds `andi 0xFF`).
 
 Open targets, in order:
-1. game_33D360: `func_0033F5D0` (calls the seven-level inlined `func_0033F8A0`; read its row),
-   then `func_0033D8E0`, `func_0033E6D0`, `func_0033FC60`.
-2. `func_002B1080`: one colouring dump of the first loop (only the x loops differ).
-3. game_337FF0 `func_00339770` (u8 colour scaling with divides, recursive on 0x128),
-   `func_0033B9D0` (igObject virtuals), game_2D9980 `func_002DD020` (bitfields at 0x19E/0x2DA).
-4. `func_002B0BF0` has R5900 FPU accumulator ops (`mula.s`/`madd.s`): a dot-product length.
-5. `func_003823D0` (12, guarded): one `--sched` dump of the case-0 call.
+1. game_33D360 `func_0033FC60` (0x2E0 bytes): a light script interpreter, a `switch` on the
+   opcode byte (0x80-0x83, 0xE0, 0xE1, 0xFD-0xFF) compiled as a `beq` chain; looped while
+   `unkA0 <= 0`. Untried.
+2. game_337FF0 `func_00339770`, `func_0033B9D0`; game_2D9980 `func_002DD020` (untried).
+3. `func_002B0BF0` (FPU accumulator ops), then `func_002B1080` (one colouring dump) and
+   `func_003823D0` (one `--sched` dump of the case-0 call).
+4. `func_0033E6D0`: a `--sched` or fillprobe look at its block-end `nop`.
