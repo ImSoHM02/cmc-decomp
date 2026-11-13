@@ -61,30 +61,6 @@ typedef struct UnkBattleCardBits {
     /* 0x8 */ u16 unk8;
 } UnkBattleCardBits;
 
-/* The card record of an actor: its card id, or for card 0x115 the record
- * 0x136 + 4 * actor[0x136] + rank, the rank from its level (the block game_35A5E0 and
- * game_341B00 have too; here in func_00391510, func_00396F00, func_003916E0 and others). */
-static inline u16 Actor_cardId(UnkActor *actor) {
-    u16 id = actor->info->id;
-    s32 level;
-    u8 rank;
-
-    if (id == 0x115) {
-        level = actor->info->level;
-        if (level < 3) {
-            rank = 0;
-        } else if (level < 6) {
-            rank = 1;
-        } else if (level < 8) {
-            rank = 2;
-        } else {
-            rank = 3;
-        }
-        return rank + (actor->unk136 * 4 + 0x136);
-    }
-    return id;
-}
-
 extern "C" {
 extern UnkCardRec31 D_00417640[31];
 extern UnkCardBase D_00417800[313];
