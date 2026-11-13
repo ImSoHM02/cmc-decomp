@@ -7527,3 +7527,18 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
   &D_00470B00` (then `&D_00470B08`), `func_0016DF50(field, 0)`, `func_0015C570(field, name)`
   (the igStringRef temporary at 0x2C, then 0x28), `_persistent = false`, `_resetMethod = 3`,
   `func_0015DA60(igObject::_Meta, field)`; one `field` local for both.
+
+## alch439
+
+- `func_00212650` (360 bytes) exact on the second try: the dominant axis of a vector (0..5, -1 for
+  none), a `float a[3]` copy made positive by `*= -1.0f`, then three `a[k] > a[j] && a[k] > a[l]`
+  tests. The sign tests read the vector through `(*v)[k]` (igVec3f::operator[]); `v->x` there was
+  CSE'd with the copy's loads (60 diff lines).
+- `func_00224B80` (364 bytes) exact on the second try: a by-value `igRef<igGeometryAttr>` built
+  with `igTakeReference()` (the target stores the tag's zero byte at 0x84; `igTakeOver` doesn't),
+  `unsigned int format = 0; format |= 1;`, and `igVec3f verts[6]` filled with `set` (a braced
+  `float[6][3]` becomes a copy loop from .rodata).
+- `func_00221680` (368 bytes) exact on the third try: igMultiTextureShader's combine-mode switch
+  (cases 1, 2, 3, 4, 11, default). `result` is set first in each case, then `if (!query)` around
+  the attr changes; in cases 3, 4 and default it sits right after `function->_mode = 0`.
+- `func_002277B0` left INCLUDE_ASM with a row (loop preheader; equiv_check WARN on the best try).
