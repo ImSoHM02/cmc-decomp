@@ -18,7 +18,9 @@ typedef struct UnkCardDef {
     /* 0x00 */ u16 attr : 4;
     /* 0x00 */ u16 value : 8;
     /* 0x00 */ u16 kind : 3;
-    /* 0x02 */ char pad02[0xC];
+    /* 0x02 */ char pad02[5];
+    /* 0x07 */ u8 unk07; /* an index into D_00423AC2 (func_003AA330) */
+    /* 0x08 */ char pad08[6];
 } UnkCardDef;
 
 extern "C" {
@@ -563,7 +565,61 @@ s32 func_003AA0C0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA1D0);
 
+/* A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. */
+typedef struct UnkCardRange {
+    /* 0x00 */ s16 value;
+    /* 0x02 */ char pad02[2];
+} UnkCardRange;
+
+extern "C" {
+extern UnkCardRange D_00423AC2[];
+extern UnkActor D_00500E30[];
+}
+
+#ifdef NON_MATCHING
+/* Script opcode: makes the actor of operand op[0] the attacker; when its card record's value is
+ * 6, the target is the first actor of the other side (D_00500E30 for owner 1, else D_004FEA30),
+ * bit 0 of D_004FE120 is set and D_004FE112 gets the record's D_00423AC2 entry, negated, or the
+ * target's info 0x08 less its 0x138 when the sum reaches it. */
+extern "C" s32 func_003AA330(void) {
+    extern UnkBits8 D_004FE120;
+    extern s16 D_004FE112;
+    extern s16 D_004FE116;
+    UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
+
+    D_004FE0E0.attacker = actor;
+    if (D_0041AB90[Actor_cardRecordId(actor)].value == 6) {
+        UnkActor *target;
+        UnkCardDef *def;
+        s16 range;
+        u16 hp;
+        u16 max;
+
+        if (actor->info->owner == 1) {
+            target = D_00500E30;
+        } else {
+            target = D_004FEA30;
+        }
+        D_004FE0E0.target = target;
+        def = &D_0041AB90[Actor_cardRecordId(actor)];
+        range = D_00423AC2[def->unk07].value;
+        D_004FE120.bit0 = 1;
+        hp = target->info->unk08;
+        max = target->unk138;
+        if (range + hp < max) {
+            D_004FE112 = -range;
+            D_004FE116 = 0;
+        } else {
+            D_004FE112 = hp - max;
+            D_004FE116 = 0;
+        }
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA330);
+#endif
 
 extern "C" s32 func_0036A610(UnkBoardView *board, s32 x, s32 y);
 
