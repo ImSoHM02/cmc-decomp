@@ -7179,3 +7179,9 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 ## alch433
 - igMediaFile `vfunc54` (0x14DFC0, 1136 bytes) written from the asm (no m2c draft): guarded, 155 diffs, equiv NOTE; everything but the folded null test of the `igStringRef(path)` temporary matches (row).
 - The two mode switches are `case` lists in the jump tables' order (binary: 0-3 and 8 false, 4-7 true; access: write, append, read-write, then read with `kDefaultOpenMode` last); the level-6 report is the `IG_REPORT_WARNING` shape around `func_00167C40` with its own ignore flag `D_0046E828`.
+
+## gamefresh6
+- `func_0039C6A0` (game_39B9F0) exact, 604 bytes: text buffer 0 of `D_004FDFD0` deleted (`func_0030A250(buf, 1)`) and rebuilt in both arms; a module-local `static inline UnkTextBuf *UnkTextBuf_create(void)` (the written-out `new`) with `text = UnkTextBuf_create(); D_004FDFD0->texts[0] = text;` in each arm gives the game's `v0` result copied to `s0` (the open-coded `new` keeps the buffer in `s0`, 139 diff). Two `switch`es on `func_003189D0` with `case 1`, `case 2`, `default` come out exact (compare order 2, 1).
+- `func_0037F900` (game_37E970) guarded, 51 diff: block-scoped locals per branch fix the first loop; the second loop has a `nop` after `count++` that ours lacks (also twice in `func_0039D3D0`; `build/gamefresh6/midnop.py` counts such `nop`s per candidate).
+- `func_003845A0` (game_37E970) guarded, 4 diff: `UnkActor *actor = &D_00502FF0;` first gives the game's `s0`; a `u8 slot` local before `entries[slot]`. Left: the `memcpy` argument loads (destination first in the game). `func_00383C10` and `func_00381500` have the same `memcpy` block (`func_003813A0`'s row: the same order puzzle), so they wait on it.
+- Scripts in `build/gamefresh6/`: gamefresh4/5's (`t.sh`, `put.py`, `addrow.py`, `blockscan.py`, `cands.txt`), plus `midnop.py [UNIT...]` and `docs6.py`.

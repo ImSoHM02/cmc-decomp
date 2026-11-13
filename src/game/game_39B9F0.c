@@ -266,7 +266,82 @@ s32 func_0039C610(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C610);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C6A0);
+extern "C" {
+void *func_0014F420(u32 size);
+void func_0030A2E0(UnkTextBuf *buf, u16 value);
+u16 func_003189D0(u16 first, u16 count);
+}
+/* A new text buffer (`new` written out, game1 ruling). */
+static inline UnkTextBuf *UnkTextBuf_create(void) {
+    UnkTextBuf *buf = (UnkTextBuf *)func_0014F420(0x1210);
+
+    if (buf != NULL) {
+        buf = func_0030A220(buf);
+    }
+    return buf;
+}
+
+s32 func_0039C6A0(void) {
+    UnkTextBuf *text;
+
+    if (D_004FDFD0->texts[0] != NULL) {
+        func_0030A250(D_004FDFD0->texts[0], 1);
+        text = UnkTextBuf_create();
+        D_004FDFD0->texts[0] = text;
+    } else {
+        text = UnkTextBuf_create();
+        D_004FDFD0->texts[0] = text;
+    }
+    if (func_00318890(0x404) != 0) {
+        func_0030A2E0(text, 0x40);
+        func_0030A2E0(text, 8);
+    } else {
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 0x40);
+    }
+    if (func_00318890(0x402) != 0) {
+        func_0030A2E0(text, 0x40);
+        func_0030A2E0(text, 8);
+    } else {
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 0x40);
+    }
+    switch (func_003189D0(0x427, 2)) {
+    case 1:
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 0x40);
+        func_0030A2E0(text, 8);
+        break;
+    case 2:
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 0x40);
+        break;
+    default:
+        func_0030A2E0(text, 0x40);
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 8);
+        break;
+    }
+    switch (func_003189D0(0x429, 2)) {
+    case 1:
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 0x40);
+        func_0030A2E0(text, 8);
+        break;
+    case 2:
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 0x40);
+        break;
+    default:
+        func_0030A2E0(text, 0x40);
+        func_0030A2E0(text, 8);
+        func_0030A2E0(text, 8);
+        break;
+    }
+    return 1;
+}
 
 s32 func_0039C900(void) {
     return 1;
