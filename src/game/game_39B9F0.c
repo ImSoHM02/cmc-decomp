@@ -80,7 +80,6 @@ typedef struct UnkBits5Top {
 extern "C" {
 extern UnkBits8 D_00492640;
 extern UnkBits5Top D_00493372;
-extern u8 D_0048FF30;
 void func_00318810(u16 flag);
 void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 void func_003061A0(UnkBattleObj *obj, s32 x, s32 y, s32 w, s32 h);
@@ -387,7 +386,98 @@ s32 func_0039D3B0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D3D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D580);
+extern "C" {
+extern u16 D_00486650;
+extern u16 D_00486652;
+void func_00306350(UnkBattleObj *obj, UnkBattleSide *side);
+}
+s32 func_0039D580(void) {
+    UnkBattleObj *obj = D_004FDFD0->objs[0];
+    UnkBattleSide *side = D_004FDFD0->sides[0];
+    s32 step = 1;
+
+    if (D_00486650 & 0x800) {
+        step = 10;
+    } else if (D_00486650 & 0x400) {
+        step = 100;
+    }
+    if (D_00486652 & 0x4000) {
+        return 1;
+    }
+    if (D_00486652 & 0x40) {
+        if (side->unk0A < 2) {
+            side->unk0A = side->unk0A + 1;
+        } else {
+            side->unk0A = 0;
+        }
+        side->base = side->unk0A;
+        obj->flags |= 4;
+    } else if (D_00486652 & 0x10) {
+        if (side->unk0A > 0) {
+            side->unk0A = side->unk0A - 1;
+        } else {
+            side->unk0A = 2;
+        }
+        side->base = side->unk0A;
+        obj->flags |= 4;
+    } else if (D_00486652 & 0x20) {
+        switch (side->unk0A) {
+        case 0:
+            D_0048FDE0.players[0].unk0E += (step & 0xFF);
+            if (D_0048FDE0.players[0].unk0E > 15) {
+                D_0048FDE0.players[0].unk0E = 15;
+            }
+            D_0048FDE0.players[1].unk0E = D_0048FDE0.players[0].unk0E;
+            break;
+        case 1:
+            D_0048FDE0.players[0].unk02 += (step & 0xFFFF);
+            if (D_0048FDE0.players[0].unk02 > 999) {
+                D_0048FDE0.players[0].unk02 = 999;
+            }
+            D_0048FDE0.players[1].unk02 = D_0048FDE0.players[0].unk02;
+            break;
+        case 2:
+            D_0048FDE0.players[0].unk0C += (step & 0xFFFF);
+            if (D_0048FDE0.players[0].unk0C > 999) {
+                D_0048FDE0.players[0].unk0C = 15;
+            }
+            D_0048FDE0.players[1].unk0C = D_0048FDE0.players[0].unk0C;
+            break;
+        }
+        func_00306350(obj, side);
+        obj->flags |= 2;
+    } else if (D_00486652 & 0x80) {
+        switch (side->unk0A) {
+        case 0:
+            if (D_0048FDE0.players[0].unk0E >= step) {
+                D_0048FDE0.players[0].unk0E -= (step & 0xFF);
+            } else {
+                D_0048FDE0.players[0].unk0E = 0;
+            }
+            D_0048FDE0.players[1].unk0E = D_0048FDE0.players[0].unk0E;
+            break;
+        case 1:
+            if (D_0048FDE0.players[0].unk02 >= step) {
+                D_0048FDE0.players[0].unk02 -= (step & 0xFFFF);
+            } else {
+                D_0048FDE0.players[0].unk02 = 0;
+            }
+            D_0048FDE0.players[1].unk02 = D_0048FDE0.players[0].unk02;
+            break;
+        case 2:
+            if (D_0048FDE0.players[0].unk0C >= step) {
+                D_0048FDE0.players[0].unk0C -= (step & 0xFFFF);
+            } else {
+                D_0048FDE0.players[0].unk0C = 0;
+            }
+            D_0048FDE0.players[1].unk0C = D_0048FDE0.players[0].unk0C;
+            break;
+        }
+        func_00306350(obj, side);
+        obj->flags |= 2;
+    }
+    return 0x80;
+}
 
 s32 func_0039D8A0(void) {
     D_0048FDE0.vars.unk146 = D_0048FD40.code[D_0048FD40.pos];
@@ -561,7 +651,7 @@ void func_0039FAE0(void) {
     case 0:
         if (D_00505221.b22.bit4) {
             if (obj != NULL) {
-                if (D_0048FF30 != 0) {
+                if (D_0048FDE0.vars.side != 0) {
                     func_003061A0(obj, 0x100, 0x10, 0x10, 0);
                 } else {
                     func_003061A0(obj, 0, 0x10, 0x10, 0);
@@ -573,7 +663,7 @@ void func_0039FAE0(void) {
     case 1:
         if (!D_00505221.b22.bit4) {
             if (obj != NULL) {
-                if (D_0048FF30 != 0) {
+                if (D_0048FDE0.vars.side != 0) {
                     func_003061A0(obj, 0x100, -0x80, 0x10, 0);
                 } else {
                     func_003061A0(obj, 0, -0x80, 0x10, 0);
