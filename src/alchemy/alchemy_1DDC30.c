@@ -17177,7 +17177,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00229CC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022A750);
 
+#ifdef NON_MATCHING
+/* hand: alch437. Adds the current model-view attribute (NULL on an empty stack), then the
+   set's lights, to the sorter's light attribute list (igLightSet's traversal, 0x20A850).
+   10 diffs: the append's list and count colours swapped (hard-functions row). */
+extern "C" void func_0022AA20(igSorter* sorter, igLightSet* set, igAttrStackManager* manager) {
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_count == 0) {
+        top = NULL;
+    } else {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    }
+    sorter->_lightAttrs->_contents->append(top);
+    func_0013A8E0(sorter->_lightAttrs->_contents, set->_lights->_count, (const int*)set->_lights->_data);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AA20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AB20);
 
