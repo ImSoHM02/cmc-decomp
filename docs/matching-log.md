@@ -7660,3 +7660,11 @@ Open: the rest of the 80-300 band (handoff/alch1169lower.md).
 - `func_003BA8C0` (game_3B8680, sound message handler): guarded; `ori 0xFFFF; and` on `msg >> 16` is difference 15.
 - `func_00311EB0` (game_309F50): guarded; `UnkGlyphSet` gains `width`, `height`, `columns`, `rows` (0x40-0x4A). `(f32)` of a `u16` field converts as unsigned (`bltz`, `srl`/`or`, `add.s`), the game's form.
 - `func_003B2EC0` (game_3B1960) not tried: the game unrolls both loops by 8 (difference 16).
+
+## gamefresh30
+
+No exact functions; three guarded drafts with rows, each `equiv_check` OK.
+- `func_0038B810` (game_38B320, actor sort opcode): guarded, one `nop` off: the game's `nop` after the loop's last body instruction before the loop-test join label. `func_00364420` (game_35A5E0) and `func_00344CB0` (game_341B00) show the same form (`addiu t3, 0x10; nop` / `addiu s3, 1; nop` before a join label), so it looks like difference 33 outside delay slots. Levers: `s32 id = info->id;`, a `u8 start` copied into the loop index for the in-place `andi`.
+- `func_00349960` (game_341B00, framed box packet): guarded, colouring only (174 vs 174 words).
+- `func_002FA910` (game_2F9AF0, pad wait step): guarded, 8 lines in the opening block. `s32 pressed` and unit-local prototypes with the parameter types the game masks for (u8 for `func_00378390`/`func_00378830`/`func_00378C20`, s32 for `func_00378330`) took it from 158 to 16; a late `code = D_0048FD40.code;` read fixed s3/s4.
+- Not tried: `func_0036DA40`, `func_00369D30` (game_3654B0: Alchemy matrices and smart pointers), `func_0038BA40` (local actor with a member object at 0x210 that has a constructor and destructor), `func_00362940` (long odd loop, `div.s` `nop`s of difference 5), `func_00345060` and `func_00344CB0` (join `nop`s of difference 33), `func_00364420` (difference 33 and 4 `nop`s).
