@@ -7635,3 +7635,8 @@ alchemy_1169E0 below 0x150000 (chain alch1169lower), after alch444.
   bytes): exact on the first try from `func_0013BD80`: the later caller's prototype kept
   (`void* object, void* name, int arg3`, converted at the calls), `igRef<igDirEntry>` local,
   `_refType = igDirEntry::kRawRef`, `directory->insert(index, entry)`, `return entry->_index;`.
+- `func_0013AFD0` (registers igDirEntry, igObjectDirEntry, igMemoryDirEntry,
+  igExternalDirEntry, igExternalIndexedEntry, igExternalInfoEntry, igInfo and igResource; 93
+  instructions as scored): exact on the first try with eight
+  `if (!X::_Meta || !X::_Meta->isRegistered()) X::registerClass();` blocks.
+Open: the rest of the 80-300 band (handoff/alch1169lower.md).

@@ -11340,7 +11340,33 @@ void igDirEntry::vfunc58() {
 void igDirEntry::vfunc5C(igObject* object) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AFD0);
+/* Registers the directory entry classes and igInfo/igResource where they aren't yet. */
+extern "C" void func_0013AFD0() {
+    if (!igDirEntry::_Meta || !igDirEntry::_Meta->isRegistered()) {
+        igDirEntry::registerClass();
+    }
+    if (!igObjectDirEntry::_Meta || !igObjectDirEntry::_Meta->isRegistered()) {
+        igObjectDirEntry::registerClass();
+    }
+    if (!igMemoryDirEntry::_Meta || !igMemoryDirEntry::_Meta->isRegistered()) {
+        igMemoryDirEntry::registerClass();
+    }
+    if (!igExternalDirEntry::_Meta || !igExternalDirEntry::_Meta->isRegistered()) {
+        igExternalDirEntry::registerClass();
+    }
+    if (!igExternalIndexedEntry::_Meta || !igExternalIndexedEntry::_Meta->isRegistered()) {
+        igExternalIndexedEntry::registerClass();
+    }
+    if (!igExternalInfoEntry::_Meta || !igExternalInfoEntry::_Meta->isRegistered()) {
+        igExternalInfoEntry::registerClass();
+    }
+    if (!igInfo::_Meta || !igInfo::_Meta->isRegistered()) {
+        igInfo::registerClass();
+    }
+    if (!igResource::_Meta || !igResource::_Meta->isRegistered()) {
+        igResource::registerClass();
+    }
+}
 
 extern "C" void func_00168E40(igResource* resource, const char* name);
 extern "C" int func_0013C590(igDirectory* directory);
