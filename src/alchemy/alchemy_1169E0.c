@@ -19622,7 +19622,38 @@ extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaO
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160060);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001602C0);
+extern "C" const char D_0042ADD0[];
+extern "C" const char D_0042ADE8[];
+extern "C" const char D_0042ADF0[];
+extern "C" const char D_0042ADF8[];
+
+/* Prints an object: a header line with its class name, then (when recurse is set) each field
+   past igObject's own through the field's slot 0x9C, one level deeper and indented further. */
+extern "C" void func_001602C0(igObject* object, int recurse, const char* indent) {
+    __internalObjectList* fields;
+    char* buffer;
+    unsigned int count;
+    unsigned int i;
+
+    fields = object->getMeta()->_metaFields;
+    func_00164010(D_0042ADD0, indent, object, object->getMeta()->_name._string);
+    func_00164260();
+    if (recurse) {
+        buffer = (char*)func_00160BA0(object, (strlen(indent) + 2) * 4);
+        sprintf(buffer, D_0042ADE8, indent);
+        object->vfunc44();
+        count = fields->_count;
+        i = igObject::_Meta->_metaFields->_count;
+        func_00164010(D_0042ADF0, indent);
+        func_00164260();
+        for (; i < count; i++) {
+            ((igMetaField*)fields->_data[i])->vfunc9C(object, recurse - 1, buffer);
+        }
+        func_00164010(D_0042ADF8, indent);
+        func_00164260();
+        func_00160D80(object, buffer);
+    }
+}
 
 /* Runs func_0015CA50 with source on each field the object's class adds to igObject's. */
 extern "C" void func_00160430(igObject* object, igObject* source) {
