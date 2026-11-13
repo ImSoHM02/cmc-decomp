@@ -660,7 +660,9 @@ extern "C" void func_0015B000(igMemoryRefMetaField* field, igObject* object);
 extern "C" void func_0012B170(igObjectList* owner);
 extern "C" void func_001321B0(igObjectList* owner);
 extern "C" void func_00160930(igObject* object, igMetaFieldVisitFunction function, void* userData);
-extern "C" igRef<igMediaList> D_00470A80; /* the media list func_0014DED0 makes and func_0014DF50 drops */
+igRef<igMediaList> D_00470A80; /* the media list func_0014DED0 makes and func_0014DF50 drops */
+const igResult D_0042B270(0);
+const igResult D_0042B278(1);
 extern "C" void* D_00470A68;
 extern "C" char D_00429EF0[]; /* the registry key func_00149B60 reads */
 extern "C" bool D_0046E820; /* the flag func_00149B60 reads from the registry */
@@ -27561,11 +27563,19 @@ igResult igPsx2Semaphore::vfunc80() {
     return iPollSema(_semaID) >= 0 ? D_0042B270 : D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AC00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__17UnkPsx2OsServicesFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AC40);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__17UnkPsx2OsServicesFv);
 
-extern "C" igOsServices D_00470CC8;
+/* The static OS services object (vtable 0x45E430): constructor 0x18AC00 runs igOsServices's
+   (0x185920, vtable 0x45E850), destructor 0x18AC40 runs 0x185940. The name is invented. */
+class UnkPsx2OsServices : public igOsServices {
+public:
+    UnkPsx2OsServices();
+    ~UnkPsx2OsServices();
+};
+
+UnkPsx2OsServices D_00470CC8;
 
 /* Points D_00470B60 at the static OS services object the first time. */
 extern "C" void func_0018ACA0() {
@@ -28870,5 +28880,3 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018D4B0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018D4E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018D510);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018D540);

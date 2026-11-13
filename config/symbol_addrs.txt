@@ -8786,3 +8786,6 @@ __dt__33igRef<24igTextureMatrixStateAttr>Fv = 0x00238610; // type:func
 __dt__29igRef<20igAnimationStatePool>Fv = 0x00238690; // type:func
 __dt__40igRef<31igAnimationCombinerBoneInfoPool>Fv = 0x00238710; // type:func
 __dt__24igRef<15UnkPathResolver>Fv = 0x0013D960; // type:func
+__dt__20igRef<11igMediaList>Fv = 0x0018D540; // type:func
+__ct__17UnkPsx2OsServicesFv = 0x0018AC00; // type:func
+__dt__17UnkPsx2OsServicesFv = 0x0018AC40; // type:func

@@ -217,12 +217,13 @@ class igResult {
 public:
     igResult() {} /* hand: sig13 (a result local assigned in each branch, igMediaFile::vfunc5C) */
     igResult(const igResult& other) : _code(other._code) {}
+    igResult(int code) : _code(code) {}
     bool operator==(const igResult& other) const { return _code == other._code; } /* hand: alch2 */
     bool operator!=(const igResult& other) const { return _code != other._code; } /* hand: alch227 */
     int _code;
 };
-extern "C" igResult D_0042B270; /* hand: rename23 */
-extern "C" igResult D_0042B278; /* the ark initialiser func_00134CD0 stores 0 and 1 into both */ /* hand: rename23 */
+extern "C" const igResult D_0042B270; /* hand: rename23 */
+extern "C" const igResult D_0042B278; /* the ark initialiser func_00134CD0 stores 0 and 1 into both */ /* hand: rename23 */
 
 /* Frees a counted string's block: (owner, block), the owner being the header's first word
    (0x16BEE0, probably a member function of the owner). */

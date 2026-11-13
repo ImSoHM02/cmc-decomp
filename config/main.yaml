@@ -246,7 +246,6 @@ segments:
       - [0x35A380, data, alchemy/alchemy_1027D0_init]
       - [0x35A4C0, data, init_45A440]
       - { start: 0x35A500, type: .data, name: alchemy/alchemy_1169E0, linker_section: .init }
-      - [0x35A500, data, alchemy/alchemy_1169E0_init]
       - { start: 0x35A580, type: .data, name: alchemy/alchemy_1911B0, linker_section: .init }
       - [0x35A580, data, alchemy/alchemy_1911B0_init]
       - { start: 0x35AFF0, type: .data, name: alchemy/alchemy_1C9820, linker_section: .init }
@@ -257,7 +256,6 @@ segments:
       - [0x35BC50, data, alchemy/alchemy_1027D0_ctor]
       - [0x35BC54, data, ctor_45BBD4]
       - { start: 0x35BC58, type: .data, name: alchemy/alchemy_1169E0, linker_section: .ctor }
-      - [0x35BC58, data, alchemy/alchemy_1169E0_ctor]
       - { start: 0x35BC5C, type: .data, name: alchemy/alchemy_1911B0, linker_section: .ctor }
       - [0x35BC5C, data, alchemy/alchemy_1911B0_ctor]
       - { start: 0x35BC60, type: .data, name: alchemy/alchemy_1C9820, linker_section: .ctor }
