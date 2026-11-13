@@ -113,7 +113,76 @@ void func_00340030(UnkBitset *set, s32 arg1, u16 count);
 
 }
 
+#include "alchemy/igPsx2VisualContext.h"
+
+/* A CLUT set: handles held by the visual context, freed with it (func_0033D360). */
+typedef struct UnkClutSet33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ char pad04[4];
+    /* 0x08 */ u16 count;
+    /* 0x0A */ char pad0A[0xE];
+    /* 0x18 */ igObject *ref18;
+    /* 0x1C */ igObject *ref1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 *handles;
+} UnkClutSet33D;
+
+/* The game's renderer (D_00486518); only its visual context is known (as game_2B2C00's). */
+typedef struct UnkRenderer33D {
+    /* 0x00 */ char pad00[0x94];
+    /* 0x94 */ igVisualContext *context;
+} UnkRenderer33D;
+
+extern "C" {
+extern UnkRenderer33D *D_00486518;
+s32 func_00160B00(igObject *object, igMetaObject *meta);
+void func_001B3A40(igPsx2VisualContext *context, int handle);
+void func_0014F610(void *p);
+void func_0033D360(UnkClutSet33D *set);
+}
+#ifdef NON_MATCHING
+void func_0033D360(UnkClutSet33D *set) {
+    igPsx2VisualContext *cast;
+    igVisualContext *current;
+    igObject *object;
+    s32 i;
+
+    if ((set->flags & 1) && (set->flags & 2)) {
+        current = D_00486518->context;
+        if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+            cast = (igPsx2VisualContext *)current;
+        } else {
+            cast = NULL;
+        }
+        igRef<igPsx2VisualContext> context = cast;
+
+        if (set->handles != NULL) {
+            for (i = 0; i < set->count; i++) {
+                func_001B3A40(context, set->handles[i]);
+            }
+            if (set->handles != NULL) {
+                func_0014F610(set->handles);
+            }
+        }
+        set->count = 0;
+        object = set->ref18;
+        if (object != NULL) {
+            igRef<igObject>::release(object);
+        }
+        set->ref18 = NULL;
+        object = set->ref1C;
+        if (object != NULL) {
+            igRef<igObject>::release(object);
+        }
+        set->ref1C = NULL;
+        set->unk20 = -1;
+        set->handles = NULL;
+        set->flags &= ~2;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D360);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D510);
 
@@ -517,7 +586,40 @@ extern "C" void func_00340690(ssExBlendFunctionAttr *self, bool reset) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003406A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340760);
+extern "C" {
+void func_001B8B80(void *attr, s32 arg);
+void func_001B8B90(void *attr, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context);
+}
+/* ssExBlendFunctionAttr's 0x58 slot: sets the blend on the context, using the shared attr
+   (D_005032E8) with the colour's alpha for the modes it handles itself. */
+void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context) {
+    if (!self->_haveVertexColor) {
+        if (self->_src == 0 && self->_dst == 3) {
+            func_001B8B80(D_005032E8, 1);
+            func_001B8B90(D_005032E8, 2, 0, 0, 1, 0x80, 0);
+        } else {
+            func_001BD000(context, self->_src, self->_dst, self->_blendConstant, self->_blendStage);
+        }
+    } else {
+        igVec4f color;
+        context->vfunc190(color);
+        s32 alpha = (u8)(128.0f * color.w);
+        if (self->_src == 4 && self->_dst == 5) {
+            func_001B8B80(D_005032E8, 1);
+            func_001B8B90(D_005032E8, 0, 1, 2, 1, alpha, 0);
+        } else if (self->_src == 4 && self->_dst == 1) {
+            func_001B8B80(D_005032E8, 1);
+            func_001B8B90(D_005032E8, 0, 2, 2, 1, alpha, 0);
+        } else if (self->_src == 0 && self->_dst == 3) {
+            func_001B8B80(D_005032E8, 1);
+            func_001B8B90(D_005032E8, 2, 0, 2, 1, alpha, 0);
+        } else {
+            func_001B8B80(D_005032E8, 0);
+            ((igPsx2VisualContext *)context)->igPsx2VisualContext::vfunc26C(self->_src, self->_dst);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340950);
 
