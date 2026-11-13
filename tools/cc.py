@@ -1375,9 +1375,12 @@ def pad_text_sections(path, src=None, end=None):
                   if s.type == 2 and s.st_shndx and s.name in unit_funcs and addr(s.name) is not None]
         if placed:
             last_addr, last = max(placed)
+    # A static initialiser from C (lane sinit2) is padded the same way: each unit's __sinit
+    # starts 16-aligned in the original's .init (1DDC30's 0x368 bytes take 0x370).
+    sinit = src is not None and bool(static_init_vrams(Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]))
     changed = False
     for i, section in enumerate(elf.sections):
-        if isinstance(section, TextSection):
+        if isinstance(section, TextSection) or (sinit and section.name == ".init" and section.sh_type == 1):
             extra = -len(section.data) % FUNC_ALIGN
             if i == last:  # pad no further than the unit's end
                 extra = min(extra, max(0, end - last_addr - len(section.data)))
