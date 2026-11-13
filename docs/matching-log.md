@@ -7491,3 +7491,22 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - `func_00261710` (alchemy_25BE10) written, 150 diffs, not committed (equiv_check WARN on the 64-bit shift narrowing); row in hard-functions with what each lever did.
 - `func_00261A50`: `b` in an inner block gets the higher stack slot (still 3 diffs); row extended.
 - `func_00261BB0` looked at only: a packet of 32-byte GS templates (`D_003FCBC0`-`D_003FCC30`) written by halfword fields and copied by words, with a call taking two stack addresses (`func_00261EF0`); a long one.
+
+## alch438
+
+- igArkCore 0x394/0x398 typed `igStringRef` (the alch436 ruling's queued retype): `func_00134F50`
+  clears `_string`, the getters `func_00135570`/`func_00135580` return `getString()` as
+  `const char*` (the two callers' casts go), and `func_00135FF0` empties both with
+  `core->_unknown394 = NULL;` (overload resolution picks `operator=(const char*)`; no cast).
+  Full build byte-identical on the first try.
+- `igProgramFile::vfunc58` (360 bytes) exact on the first try: `vfunc54()`, `_fileName = fileName`,
+  `_file.instantiate(func_00160E30(this))` (the pool call before the release), then
+  `_file->vfunc54(igFile::kReadBinary) == D_0042B278` for the failure report.
+- `func_00188D50` (368 bytes, the IOP reset) exact on the second try. The retry loops are the
+  Sony sample idiom `while (!SifIopReboot(image));` (int return; the target's `sltu`/`xori`/`bnez`
+  comes out of that) and `while (SifLoadModule(...) < 0);`. The device-mode test is an `if` chain
+  `mode == 1 || mode == 0` then `mode == 2`; a `switch` with `case 0: case 1:` sorts its compares
+  (2, then 1, then 0) and misses.
+- Build note: one full build showed 18 bytes off in `game_37E970.c.o` (0x382508), which ninja had
+  recompiled; deleting the object and rebuilding gave the OK line (a non-repeatable compile, as the
+  names2 ruling notes).

@@ -25843,7 +25843,22 @@ void igProgramFile::vfunc54() {
     _file = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igProgramFileFPCc);
+extern "C" char D_0042EA70[];
+
+/* Opens fileName: closes what was open, keeps the name, opens a new file from this object's pool
+   for binary reading; on failure reports it and fails. */
+igResult igProgramFile::vfunc58(const char* fileName) {
+    vfunc54();
+    _fileName = fileName;
+    _file.instantiate(func_00160E30(this));
+    func_00145E90(_file, _fileName._string);
+    if (_file->vfunc54(igFile::kReadBinary) == D_0042B278) {
+        func_00164010(D_0042EA70, _fileName._string);
+        func_00164260();
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
 
 igResult igProgramFile::vfunc5C() {
     _file->vfunc58();
@@ -27302,7 +27317,59 @@ extern "C" char* func_00188930(const char* name, int kind) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188C40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188D50);
+extern "C" void func_00279F08(int flag);
+extern "C" void sceSifInitRpc(unsigned int mode);
+extern "C" int sceCdInit(int mode);
+extern "C" int sceCdMmode(int media);
+extern "C" int SifLoadModule(const char* path, int argLength, const char* args);
+extern "C" int SifIopReboot(const char* image);
+extern "C" int SifIopSync();
+extern "C" void SifLoadFileExit();
+extern "C" void fioExit();
+extern "C" void sceSifInitCmd();
+extern "C" void func_00285090(void* buffer, int count);
+extern "C" const char* D_00470C88;
+extern "C" const char* D_00470C90;
+extern "C" bool D_0046E79C;
+extern "C" int D_003F06B8;
+
+/* Resets the IOP: when an IOP image is set, reboots the IOP with it (loading the module
+   D_00470C90 first, retrying until each step succeeds); after a reboot, restarts the RPC,
+   file and CD services for the device mode and gives the command layer a new buffer. */
+extern "C" void func_00188D50() {
+    int count;
+
+    func_00279F08(1);
+    if (D_00470C88) {
+        sceSifInitRpc(0);
+        if (D_00470C80) {
+            sceCdInit(0);
+        }
+        if (D_00470C90) {
+            while (SifLoadModule(D_00470C90, 0, NULL) < 0);
+        }
+        while (!SifIopReboot(D_00470C88));
+        while (!SifIopSync());
+        D_0046E79C = true;
+    }
+    if (D_0046E79C) {
+        sceSifInitRpc(0);
+        if (D_00470C90) {
+            SifLoadFileExit();
+        }
+        fioExit();
+        if (D_00470C80 == 1 || D_00470C80 == 0) {
+            sceCdInit(0);
+            sceCdMmode(1);
+        } else if (D_00470C80 == 2) {
+            sceCdInit(0);
+            sceCdMmode(2);
+        }
+        sceSifInitCmd();
+        count = D_003F06B8;
+        func_00285090(func_001505C0(count * 12), count);
+    }
+}
 
 extern "C" void func_002B27F0();
 extern "C" void func_00188D50();
