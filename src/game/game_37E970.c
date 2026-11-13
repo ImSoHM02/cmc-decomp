@@ -31,6 +31,7 @@ typedef struct UnkSavedState {
     /* 0x00 */ u8 *cur[2];
     /* 0x08 */ u8 *saved[2];
     /* 0x10 */ u16 ids[2];
+    /* 0x14 */ u16 unk14; /* the lowest item value func_0037FAB0 finds */
 } UnkSavedState;
 
 
@@ -302,7 +303,95 @@ s32 func_0037F900(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F900);
 #endif
 
+/* The battle limits table D_00424166 (6 bytes per stage, indexed by D_0048FDE0.vars.unk149). */
+typedef struct UnkStageLimits {
+    u16 unk0;
+    u16 unk2;
+    u8 unk4;
+    u8 pad5;
+} UnkStageLimits;
+extern "C" {
+extern UnkStageLimits D_00424166[];
+extern UnkStageLimits D_00424168[];
+extern UnkStageLimits D_0042416A[];
+extern s8 D_004934E5;
+extern s8 D_004934E6;
+extern s8 D_004934E7;
+extern s8 D_004934E8;
+extern s8 D_004934E9;
+extern s8 D_004934EA;
+extern s8 D_004934EB;
+extern s8 D_004934EC;
+void *func_002D77C0(u8 *object);
+void func_00341C30(void *list);
+void func_00341C40(void *list, s32 flags);
+void func_00393A00(UnkActor *actor, s32 level);
+void func_0038D180(UnkActor *actor, s32 id, s32 arg2);
+}
+#ifdef NON_MATCHING
+/* func_0037FAB0's stack actor: the actor (func_002D77C0 sets it up) and its info record. */
+typedef struct UnkActorTemp {
+    /* 0x000 */ char pad000[0x130];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134[0xDC];
+    /* 0x210 */ u8 list[0x30];
+    /* 0x240 */ UnkActorInfo infoData;
+} UnkActorTemp;
+s32 func_0037FAB0(void) {
+    UnkActorTemp tmp;
+    s32 i;
+    s32 side;
+    s32 min;
+    UnkActor *actor;
+
+    func_002D77C0((u8 *)&tmp);
+    func_00341C30(tmp.list);
+    D_004934E5 = 0;
+    D_004934E6 = 0;
+    D_004934E7 = 0;
+    D_004934E8 = 0;
+    D_004934E9 = 0;
+    D_004934EA = 0;
+    D_004934EB = 0;
+    D_004934EC = 0;
+    tmp.info = &tmp.infoData;
+    D_0048FDE0.players[0].unk0C = D_00424166[D_0048FDE0.vars.unk149].unk0;
+    D_0048FDE0.players[0].unk02 = D_00424168[D_0048FDE0.vars.unk149].unk0;
+    D_0048FDE0.players[0].unk0E = D_0042416A[D_0048FDE0.vars.unk149].unk0;
+    actor = (UnkActor *)&tmp;
+    if (D_0048FDE0.players[0].unk0C > 1000) {
+        D_0048FDE0.players[0].unk0C = 1000;
+    }
+    D_00493350.ids[0] = 0xFFFF;
+    D_00493350.ids[1] = 0xFFFF;
+    D_00493350.unk14 = 0;
+    for (side = 0; side < 2; side++) {
+        min = 999;
+        for (i = 0; i < 50; i++) {
+            if (((UnkBattleState *)D_00493350.cur[side])->items[i].present && !((UnkBattleState *)D_00493350.cur[side])->items[i].unk0_14) {
+                actor->info->owner = side;
+                func_00393A00(actor, ((UnkBattleState *)D_00493350.cur[side])->items[i].level);
+                actor->info->exp = ((UnkBattleState *)D_00493350.cur[side])->items[i].unk2_4;
+                actor->info->bits10.bit3 = 0;
+                func_0038D180(actor, ((UnkBattleState *)D_00493350.cur[side])->items[i].id, 1);
+                if (actor->unk158 < min) {
+                    min = actor->unk158;
+                }
+            }
+        }
+        if (D_00493350.unk14 < min) {
+            D_00493350.unk14 = min;
+        }
+    }
+    if (D_00493350.unk14 > D_0048FDE0.players[0].unk0C) {
+        D_0048FDE0.players[0].unk0C = D_00493350.unk14;
+    }
+    func_00341C40(tmp.list, -1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037FAB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037FD70);
 

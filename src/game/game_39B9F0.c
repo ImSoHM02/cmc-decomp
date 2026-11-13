@@ -238,7 +238,88 @@ s32 func_0039BAE0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BAF0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BBB0);
+extern "C" {
+extern u16 D_00486650;
+extern u16 D_00486652;
+extern u8 D_00505200;
+void func_00306350(UnkBattleObj *obj);
+}
+
+s32 func_0039BBB0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 side = op[2];
+    u8 changed = 0;
+
+    if (op[3] != 0) {
+        D_0048FD40.pos += 4;
+        D_00505200 = D_0048FDE0.vars.side;
+        return 1;
+    }
+    D_0048FDE0.vars.side = side;
+    if (D_00486652 & 0x6000) {
+        D_0048FDE0.vars.side = D_00505200;
+        D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+        return 0x81;
+    }
+    if (D_00486652 & 0x10) {
+        if (D_00486650 & 0x800) {
+            D_0048FDE0.players[side].unk02++;
+        } else {
+            D_0048FDE0.players[side].unk00++;
+        }
+        changed = 1;
+    }
+    if (D_00486652 & 0x20) {
+        if (D_00486650 & 0x800) {
+            D_0048FDE0.players[side].unk02 += 10;
+        } else {
+            D_0048FDE0.players[side].unk00 += 10;
+        }
+        changed = 1;
+    }
+    if (D_00486652 & 0x40) {
+        if (D_00486650 & 0x800) {
+            if (D_0048FDE0.players[side].unk02 > 0) {
+                D_0048FDE0.players[side].unk02--;
+            }
+        } else {
+            if (D_0048FDE0.players[side].unk00 > 0) {
+                D_0048FDE0.players[side].unk00--;
+            }
+        }
+        changed = 1;
+    }
+    if (D_00486652 & 0x80) {
+        if (D_00486650 & 0x800) {
+            if (D_0048FDE0.players[side].unk02 > 10) {
+                D_0048FDE0.players[side].unk02 -= 10;
+            } else {
+                D_0048FDE0.players[side].unk02 = 0;
+            }
+        } else {
+            if (D_0048FDE0.players[side].unk00 > 10) {
+                D_0048FDE0.players[side].unk00 -= 10;
+            } else {
+                D_0048FDE0.players[side].unk00 = 0;
+            }
+        }
+        changed = 1;
+    }
+    if (D_0048FDE0.players[side].unk00 > D_0048FDE0.players[side].unk02) {
+        D_0048FDE0.players[side].unk00 = D_0048FDE0.players[side].unk02;
+    }
+    if (D_0048FDE0.players[side].unk02 < D_0048FDE0.players[side].unk00) {
+        D_0048FDE0.players[side].unk02 = D_0048FDE0.players[side].unk00;
+    }
+    if (changed) {
+        UnkBattleObj *obj = D_004FDFD0->objs[15];
+        func_00306350(obj);
+        obj->flags |= 2;
+        D_0048FD40.pos += 4;
+        return 0x81;
+    }
+    return 0x80;
+}
 
 s32 func_0039BF50(void) {
     return 1;
@@ -386,19 +467,10 @@ s32 func_0039D3B0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D3D0);
 
-extern "C" {
-extern u16 D_00486650;
-extern u16 D_00486652;
-}
-#ifdef NON_MATCHING
-/* Byte-exact only with this two-parameter prototype; game_300F70 defines func_00306350 with one
-   parameter, so this stays guarded until the C keeps `side` in a1 with the real prototype
-   (ruling gamefresh9). */
-extern "C" void func_00306350(UnkBattleObj *obj, UnkBattleSide *side);
 s32 func_0039D580(void) {
+    s32 step = 1;
     UnkBattleObj *obj = D_004FDFD0->objs[0];
     UnkBattleSide *side = D_004FDFD0->sides[0];
-    s32 step = 1;
 
     if (D_00486650 & 0x800) {
         step = 10;
@@ -448,7 +520,7 @@ s32 func_0039D580(void) {
             D_0048FDE0.players[1].unk0C = D_0048FDE0.players[0].unk0C;
             break;
         }
-        func_00306350(obj, side);
+        func_00306350(obj);
         obj->flags |= 2;
     } else if (D_00486652 & 0x80) {
         switch (side->unk0A) {
@@ -477,14 +549,11 @@ s32 func_0039D580(void) {
             D_0048FDE0.players[1].unk0C = D_0048FDE0.players[0].unk0C;
             break;
         }
-        func_00306350(obj, side);
+        func_00306350(obj);
         obj->flags |= 2;
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D580);
-#endif
 
 s32 func_0039D8A0(void) {
     D_0048FDE0.vars.unk146 = D_0048FD40.code[D_0048FD40.pos];
