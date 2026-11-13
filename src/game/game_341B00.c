@@ -98,6 +98,7 @@ void func_003431A0(UnkTextBuf *pkt);
 s32 func_00349090(UnkTextBuf *pkt);
 void func_00347920(UnkTextBuf *pkt, s32 arg1, UnkActor *rec);
 s32 func_00349300(UnkTextBuf *pkt, s32 arg1);
+s32 func_00349960(UnkTextBuf *pkt, s32 arg1, u8 *ops);
 s32 func_00349C20(UnkTextBuf *pkt, s32 arg1, u8 *ops);
 s32 func_00343AF0(UnkTextBuf *pkt, UnkTextBuf *text);
 s32 func_00343F60(UnkTextBuf *pkt, UnkTextBuf *text);
@@ -901,7 +902,55 @@ s32 func_00349300(UnkTextBuf *pkt, s32 arg1) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349500);
 
+#ifdef NON_MATCHING
+/* Script opcode: a framed box of the operands' size (rounded up to 8) centred on the screen,
+ * with a 16-pixel border, then the operands' kind byte and text number. */
+s32 func_00349960(UnkTextBuf *pkt, s32 arg1, u8 *ops) {
+    u8 kind = ops[0];
+    u16 text = ops[2] << 8 | ops[1];
+    s32 width = ((ops[4] << 8 | ops[3]) + 7) / 8 * 8;
+    s32 height = ((ops[6] << 8 | ops[5]) + 7) / 8 * 8;
+    s32 x = 0x140 - (width + 0x20) / 2;
+    s32 columns;
+    s32 rows;
+
+    func_0030A2E0(pkt, x);
+    func_0030A2E0(pkt, 0);
+    func_0030A2E0(pkt, x + 0x10);
+    func_0030A2E0(pkt, 0);
+    columns = width / 8;
+    func_0030A2E0(pkt, columns << 8);
+    width = x + 0x10 + width;
+    func_0030A2E0(pkt, width);
+    func_0030A2E0(pkt, 0);
+    func_0030A2E0(pkt, x);
+    func_0030A2E0(pkt, 0x10);
+    rows = height / 8;
+    func_0030A2E0(pkt, rows << 8);
+    func_0030A2E0(pkt, width);
+    func_0030A2E0(pkt, 0x10);
+    func_0030A2E0(pkt, rows << 8);
+    func_0030A2E0(pkt, x);
+    func_0030A2E0(pkt, height + 0x10);
+    func_0030A2E0(pkt, x + 0x10);
+    func_0030A2E0(pkt, height + 0x10);
+    func_0030A2E0(pkt, columns << 8);
+    func_0030A2E0(pkt, width);
+    func_0030A2E0(pkt, height + 0x10);
+    func_0030A2E0(pkt, x + 8);
+    func_0030A2E0(pkt, 8);
+    func_0030A2E0(pkt, (columns + 2) << 8);
+    func_0030A2E0(pkt, (rows + 2) << 8);
+    func_0030A2E0(pkt, x + 0x10);
+    func_0030A2E0(pkt, 8);
+    pkt->data[pkt->writePos++] = kind;
+    func_0030A2E0(pkt, text);
+    D_0048FD40.pos += 7;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349960);
+#endif
 
 /* Script opcode: a box of the operands' size (rounded up to 8) centred on the screen. */
 #ifdef NON_MATCHING

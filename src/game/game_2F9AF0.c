@@ -482,7 +482,104 @@ s32 func_002FA870(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FA870);
 #endif
 
+#ifdef NON_MATCHING
+typedef struct UnkPadState {
+    /* 0x000 */ char pad000[0x100];
+    /* 0x100 */ u16 held;
+    /* 0x102 */ u16 pressed;
+} UnkPadState;
+typedef struct UnkFlagsObj UnkFlagsObj;
+extern "C" UnkFlagsObj D_00486550;
+extern "C" UnkPadState *D_00486810;
+extern "C" void func_002AB330(UnkFlagsObj *obj, s32 value);
+extern "C" void func_00378330(s32 side, s32 i);
+extern "C" void func_00378390(u8 side);
+extern "C" void func_00378830(u8 side);
+extern "C" void func_00378C20(u8 side);
+/* Multi-step opcode: marks object op[0] (bit 2 of its flags) on the first step, then follows
+ * the pad: op[2..1] says which buttons count. Returns 1 past the operands when the side's
+ * value changed or a counted button is held, 0x81 after a jump by op[4..3] or op[6..5]. */
+s32 func_002FA910(void) {
+    UnkBattleSide *rec;
+    u8 *code;
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 side = op[0];
+    UnkBattleObj *obj;
+    u16 value;
+    u16 mask;
+    s32 pressed;
+
+    obj = D_004FDFD0->objs[side];
+    rec = D_004FDFD0->sides[side];
+    value = rec->unk0A;
+    code = D_0048FD40.code;
+    mask = op[2] << 8 | op[1];
+
+    if (D_0048FD40.step == 0) {
+        obj->flags |= 4;
+        D_0048FD40.step++;
+    }
+    func_002AB330(&D_00486550, mask & 0x1F);
+    if (D_00493370.skipWait) {
+        D_0048FD40.pos = (s16)(op[6] << 8 | op[5]);
+        D_0048FD40.pos += 5;
+        return 1;
+    }
+    pressed = D_00486810->pressed;
+    if (pressed & 0xF0) {
+        if (mask & 0x20) {
+            func_00378830(side);
+            if (value != rec->unk0A) {
+                D_0048FD40.pos += 7;
+                return 1;
+            }
+        } else {
+            if (mask & 0x800) {
+                func_00378C20(side);
+            } else {
+                func_00378390(side);
+            }
+            if ((mask & 0x8000) && value != rec->unk0A) {
+                D_0048FD40.pos += 7;
+                return 1;
+            }
+        }
+    } else if (pressed & 0x4000) {
+        D_0048FD40.pos += (s16)(op[4] << 8 | op[3]);
+        D_0048FD40.pos += 3;
+        func_00378330(side, 0);
+        return 0x81;
+    } else if (pressed & 0x2000) {
+        D_0048FD40.pos += (s16)(op[6] << 8 | op[5]);
+        D_0048FD40.pos += 5;
+        if (code != &D_0048FD40.code[D_0048FD40.pos]) {
+            func_00378330(side, 1);
+        }
+        return 0x81;
+    } else if ((mask & 0x40) && (pressed & 8)) {
+        D_0048FD40.pos += 7;
+        return 1;
+    } else if ((mask & 0x80) && (pressed & 1)) {
+        D_0048FD40.pos += 7;
+        return 1;
+    }
+    if ((mask & 0x100) && (D_00486810->held & 0xC00)) {
+        D_0048FD40.pos += 7;
+        return 1;
+    }
+    if ((mask & 0x200) && (D_00486810->held & 0x300)) {
+        D_0048FD40.pos += 7;
+        return 1;
+    }
+    if ((mask & 0x400) && (D_00486810->held & 0x9000)) {
+        D_0048FD40.pos += 7;
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FA910);
+#endif
 
 /* Moves the script pointer (not the offset) to the entry of a table of 16-bit offsets picked by
  * the low byte of side op[0]'s u16 at 0x0C (the game loads it with lbu; game_341B00 reads the
