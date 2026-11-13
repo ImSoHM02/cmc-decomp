@@ -7491,3 +7491,7 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - `func_00261710` (alchemy_25BE10) written, 150 diffs, not committed (equiv_check WARN on the 64-bit shift narrowing); row in hard-functions with what each lever did.
 - `func_00261A50`: `b` in an inner block gets the higher stack slot (still 3 diffs); row extended.
 - `func_00261BB0` looked at only: a packet of 32-byte GS templates (`D_003FCBC0`-`D_003FCC30`) written by halfword fields and copied by words, with a call taking two stack addresses (`func_00261EF0`); a long one.
+
+## gamefresh26
+- Exact and linked: `func_002B0BF0` (game_2AFC10, 420 bytes, 105 instructions). Lever: the unit-local `func_002B4E30` prototype's mode parameter is `u32`. With `s32` the `u16` mode's two conversions (the `0x1028` test and the call argument) were the same `u16`-to-`int` expression and the optimiser merged them into one saved register; with `u32` the call converts `u16`-to-`u32`, a different expression, so the game's two `andi 0xFFFF` re-masks return. A `(u32)mode` cast at the call gave the same bytes; the prototype is the form kept. Its sibling callers in the unit stay exact (full build byte-identical).
+- `func_00320530` (game_31DE60) dump: the set (v35, the named local coalesced with the optimiser's copy for the else block, lower number kept) and the light (v36); the light is coloured first and takes s0. Four more spellings left it at 7 diff (hard-functions row).
