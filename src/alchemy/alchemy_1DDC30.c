@@ -8537,7 +8537,35 @@ extern "C" void func_001FDFB0(igAnimationCombiner* combiner, igAnimationHierarch
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__19igAnimationCombinerFv);
+/* hand: alch437. After the base slot: every bone info with a transform source that does
+   not use the animation's translation takes the hierarchy's bone translation as its
+   constant one; then the bone and blend matrix arrays are allocated when missing. */
+void igAnimationCombiner::vfunc40() {
+    igObject::vfunc40();
+    int boneCount = _animHierarchy->vfunc58();
+    for (int i = 0; i < boneCount; i++) {
+        igAnimationCombinerBoneInfoList* list = ((igAnimationCombinerBoneInfoList**)_boneInfoListList->_data)[i];
+        for (int j = 0; j < list->_count; j++) {
+            igAnimationCombinerBoneInfo* info = ((igAnimationCombinerBoneInfo**)list->_data)[j];
+            if (info->_transformSource && !info->_useAnimationTranslation) {
+                igVec3f* translation = &_animHierarchy->_boneTranslationArray[i];
+                info->_constantTranslation.set(translation->x, translation->y, translation->z);
+            }
+        }
+    }
+    if (_animHierarchy) {
+        int bones = _animHierarchy->vfunc58();
+        int blends = _animHierarchy->vfunc5C();
+        if (bones) {
+            if (!_boneMatrixArray) {
+                func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_boneMatrixArray, this, bones, D_00470AA0);
+            }
+            if (blends && !_blendMatrixArray) {
+                func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_blendMatrixArray, this, blends, D_00470AA0);
+            }
+        }
+    }
+}
 
 void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone) {
     igAnimationCombinerBoneInfoList* list =
@@ -10994,7 +11022,33 @@ extern "C" int func_002094D0(int* value) {
     return *value;
 }
 
+#ifdef NON_MATCHING
+/* hand: alch437. Pushes the actor's bone and blend matrix palettes and the blend palette
+   length onto the traversal's palette lists (func_00209470 pops them; the lists are typed
+   as transform lists but hold the matrix arrays). 32 diffs, registers only: in each append
+   the target colours the count above the list (hard-functions row). */
+extern "C" void func_002094E0(igActor* actor, igCommonTraversal* traversal) {
+    igMatrix44f* blends;
+    igMatrix44f* bones;
+    int length;
+    if (actor->_actorCacheUsed) {
+        bones = actor->_boneMatrixCacheArray;
+    } else {
+        bones = actor->_animationSystem->vfunc64();
+    }
+    traversal->_boneMatrixPaletteList->append((igTransform*)bones);
+    length = actor->_animationSystem->_animHierarchy->vfunc5C();
+    if (actor->_actorCacheUsed) {
+        blends = actor->_blendMatrixCacheArray;
+    } else {
+        blends = actor->_animationSystem->vfunc6C();
+    }
+    traversal->_blendMatrixPaletteList->append((igTransform*)blends);
+    traversal->_blendMatrixPaletteLengths->append(length);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002094E0);
+#endif
 
 /* hand: alch312. A view of the igTransform subclass with meta D_00473000 (name unknown;
    func_0020CBA0 is its common-traversal callback): a world matrix at 0x6C and an
@@ -11397,7 +11451,39 @@ extern "C" void func_0020A800(igObject* a, igObject* b) {
     func_00209080(func_00208A10(b, a), (igTransform*)b, (igCommonTraversal*)a);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A850);
+extern "C" void func_0022AA20(igSorter* sorter, igLightSet* set, igAttrStackManager* manager);
+
+/* hand: alch437. igLightSet's common-traversal callback: hands the set to func_0022AA20
+   with the sorter, then caches every light's position (and the direction of directional
+   and spot lights) in eye space, through the model-view top times the inverse view. */
+extern "C" int func_0020A850(igCommonTraversal* traversal, igLightSet* set) {
+    func_0022AA20(traversal->_sorter, set, traversal->_attrStack);
+    igAttrStackManager* manager = traversal->_attrStack;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_cachedOverride >= 0) {
+        top = ((igModelViewMatrixAttr**)stack->_data)[stack->_cachedOverride];
+    } else if (stack->_count != 0) {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    } else {
+        top = (igModelViewMatrixAttr*)(igAttr*)stack->_default;
+    }
+    float m[4][4];
+    func_001D9B90((igMatrix44f*)m, &top->_m, &traversal->_viewMatInv);
+    for (int i = 0; i < set->_lights->_count; i++) {
+        igLightAttr* light = ((igLightAttr**)set->_lights->_data)[i];
+        igVec3f position;
+        func_001DC690(&position, (igVec3f*)((char*)light + igLightAttr_k_position->_offset), (igMatrix44f*)m);
+        light->_cachedPosition = position;
+        if (light->_lightType == IG_GFX_LIGHT_TYPE_DIRECTIONAL || light->_lightType == IG_GFX_LIGHT_TYPE_SPOT) {
+            igVec3f direction;
+            func_001DC620(&direction, (igVec3f*)((char*)light + igLightAttr_k_direction->_offset), (igMatrix44f*)m);
+            light->_cachedDirection = direction;
+        }
+    }
+    return 0;
+}
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 extern "C" int func_0020EF40(igAttrSet* set, igCommonTraversal* traversal);
@@ -11548,7 +11634,42 @@ extern "C" int func_0020B310(igObject* a, igObject* b) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B340);
+/* hand: alch437. igTransformRecorder's common-traversal callback: records the model-view
+   top times the inverse view (slot 0x8C) and the model-view top itself (slot 0x90), then
+   traverses the node; 2 from the traversal passes through, anything else gives 0. */
+extern "C" int func_0020B340(igCommonTraversal* traversal, igTransformRecorder* recorder) {
+    igAttrStackManager* manager = traversal->_attrStack;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_cachedOverride >= 0) {
+        top = ((igModelViewMatrixAttr**)stack->_data)[stack->_cachedOverride];
+    } else if (stack->_count != 0) {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    } else {
+        top = (igModelViewMatrixAttr*)(igAttr*)stack->_default;
+    }
+    float m[4][4];
+    func_001D9B90((igMatrix44f*)m, &top->_m, &traversal->_viewMatInv);
+    recorder->setM(*(igMatrix44f*)m);
+    igAttrStackManager* mvmManager = traversal->_attrStack;
+    igAttrStack* mvmStack = ((igAttrStack**)mvmManager->_attrStacks->_data)[mvmManager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* mvm;
+    if (mvmStack->_cachedOverride >= 0) {
+        mvm = ((igModelViewMatrixAttr**)mvmStack->_data)[mvmStack->_cachedOverride];
+    } else if (mvmStack->_count != 0) {
+        int mvmLast = mvmStack->_count - 1;
+        mvm = ((igModelViewMatrixAttr**)mvmStack->_data)[mvmLast];
+    } else {
+        mvm = (igModelViewMatrixAttr*)(igAttr*)mvmStack->_default;
+    }
+    recorder->setMvm(mvm->_m);
+    int result = func_0022ED40(traversal, recorder);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 void igTransformRecorder::setMvm(const igMatrix44f& mvm) {
     _mvm = mvm;
@@ -17056,7 +17177,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00229CC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022A750);
 
+#ifdef NON_MATCHING
+/* hand: alch437. Adds the current model-view attribute (NULL on an empty stack), then the
+   set's lights, to the sorter's light attribute list (igLightSet's traversal, 0x20A850).
+   10 diffs: the append's list and count colours swapped (hard-functions row). */
+extern "C" void func_0022AA20(igSorter* sorter, igLightSet* set, igAttrStackManager* manager) {
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_count == 0) {
+        top = NULL;
+    } else {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    }
+    sorter->_lightAttrs->_contents->append(top);
+    func_0013A8E0(sorter->_lightAttrs->_contents, set->_lights->_count, (const int*)set->_lights->_data);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AA20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AB20);
 
