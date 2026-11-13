@@ -70,8 +70,8 @@ public:
     char _symbolsFileName[0x80]; /* 0x30C registry "symbolsFileName", set by func_001372D0 */ /* hand: alch244 */
     int _unknown38C; /* 0x38C registry "stringPoolStatisticsLevel" (func_00135790) */ /* hand: alch244, alch400 */
     int _vTablePointerOffset; /* 0x390 where an instance keeps its vtable pointer */
-    void* _unknown394; /* 0x394 read by func_00135570, set lazily by func_00135590, cleared by func_00134F50 */ /* hand: alch72 */
-    void* _unknown398; /* 0x398 read by func_00135580, set lazily by func_00135590, cleared by func_00134F50 */ /* hand: alch72 */
+    igStringRef _unknown394; /* 0x394 a counted string: read by func_00135570, set lazily by func_00135590, cleared by func_00134F50, emptied by func_00135FF0 */ /* hand: alch72, alch438 */
+    igStringRef _unknown398; /* 0x398 a counted string: read by func_00135580, set lazily by func_00135590, cleared by func_00134F50, emptied by func_00135FF0 */ /* hand: alch72, alch438 */
 };
 
 /* The ark core (0x470908, in alchemy_1169E0's .bss). */

@@ -9407,8 +9407,8 @@ extern "C" void func_00134EF0(igArkCore* core, int version) {
 
 /* Initialises the ark core's fields (called from func_00134CD0); returns core. */
 extern "C" igArkCore* func_00134F50(igArkCore* core) {
-    core->_unknown394 = NULL;
-    core->_unknown398 = NULL;
+    core->_unknown394._string = NULL;
+    core->_unknown398._string = NULL;
     core->_unknown14 = false;
     core->_unknown15 = false;
     core->_unknown16 = false;
@@ -9670,12 +9670,12 @@ igMetaField* igIntMetaField::vfunc54() {
     return D_0046FCC8;
 }
 
-extern "C" void* func_00135570(igArkCore* core) {
-    return core->_unknown394;
+extern "C" const char* func_00135570(igArkCore* core) {
+    return core->_unknown394.getString();
 }
 
-extern "C" void* func_00135580(igArkCore* core) {
-    return core->_unknown398;
+extern "C" const char* func_00135580(igArkCore* core) {
+    return core->_unknown398.getString();
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135590);
@@ -9948,9 +9948,9 @@ extern "C" void func_00135FF0(igArkCore* core) {
     func_001680E0();
     func_00163F30(NULL);
     func_00163FA0(NULL);
-    /* the two strings are counted strings (igStringRef) emptied through its assignment */
-    *(igStringRef*)&core->_unknown394 = (const char*)NULL;
-    *(igStringRef*)&core->_unknown398 = (const char*)NULL;
+    /* the two counted strings are emptied through igStringRef's assignment */
+    core->_unknown394 = NULL;
+    core->_unknown398 = NULL;
 }
 
 extern "C" const char D_004299A0[];
@@ -11707,7 +11707,7 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
     igFile* file = database->_databaseFile->vfunc5C(name._string, D_00429AE8);
     if (!file) {
         if (!path || !strlen(path)) {
-            path = (const char*)func_00135570(D_00470908);
+            path = func_00135570(D_00470908);
         }
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
@@ -11717,7 +11717,7 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
-        folder->setFolderName((const char*)func_00135580(D_00470908));
+        folder->setFolderName(func_00135580(D_00470908));
         file = database->_databaseFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
@@ -20988,7 +20988,7 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
     igFile* file = registry->_registryFile->vfunc5C(name._string, D_00429AE8);
     if (!file) {
         if (!path || !strlen(path)) {
-            path = (const char*)func_00135570(D_00470908);
+            path = func_00135570(D_00470908);
         }
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
@@ -20998,7 +20998,7 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
-        folder->setFolderName((const char*)func_00135580(D_00470908));
+        folder->setFolderName(func_00135580(D_00470908));
         file = registry->_registryFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
