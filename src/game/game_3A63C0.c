@@ -18,7 +18,9 @@ typedef struct UnkCardDef {
     /* 0x00 */ u16 attr : 4;
     /* 0x00 */ u16 value : 8;
     /* 0x00 */ u16 kind : 3;
-    /* 0x02 */ char pad02[0xC];
+    /* 0x02 */ char pad02[5];
+    /* 0x07 */ u8 unk07; /* an index into D_00423AC2 (func_003AA330) */
+    /* 0x08 */ char pad08[6];
 } UnkCardDef;
 
 extern "C" {
@@ -124,7 +126,56 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6600);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6720);
 
+extern "C" s32 func_00366360(UnkBoardCell *cell);
+
+#ifdef NON_MATCHING
+/* Script opcode: raises the board cells of the rectangle x op[0]..op[2], z op[1]..op[3] (clamped
+ * to the grid) that are lower than op[4] to that height and id op[5..6], setting flag 0x20 when
+ * func_00366360 holds for the cell and func_003663B0 does not. */
+extern "C" s32 func_003A6870(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 x0 = (s8)op[0];
+    s32 z = (s8)op[1];
+    s32 x1 = (s8)op[2];
+    s32 z1 = (s8)op[3];
+    s8 height = op[4];
+    u16 id = op[6] << 8 | op[5];
+    UnkBoardSize *size;
+
+    if (x0 < 0) {
+        x0 = 0;
+    }
+    size = D_005033A0->sizes[D_005033A0->size];
+    if (x1 > size->w || x1 < 0) {
+        x1 = size->w;
+    }
+    if (z < 0) {
+        z = 0;
+    }
+    if (z1 > size->h || z1 < 0) {
+        z1 = size->h;
+    }
+    for (; z < z1; z++) {
+        s32 x = x0;
+        UnkBoardCell *cell = &D_005033A0->cells[x0 + z * D_005033A0->sizes[D_005033A0->size]->w];
+
+        for (; x < x1; x++, cell++) {
+            if (cell->height < height) {
+                cell->height = height;
+                cell->id = id;
+                cell->flags &= ~0x20;
+                if (func_00366360(cell) && !func_003663B0(cell)) {
+                    cell->flags |= 0x20;
+                }
+            }
+        }
+    }
+    D_0048FD40.pos += 7;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6870);
+#endif
 
 /* Sets bits 4-5 of each shown cell's byte 0xE from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md */
 #ifdef NON_MATCHING
@@ -301,7 +352,42 @@ s32 func_003A7EF0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8010);
 
+extern "C" {
+s32 func_002B75F0(s32 range);
+void func_003187D0(u16 flag);
+void func_00318810(u16 flag);
+void func_00398200(UnkActor *actor, u8 *list, u16 *count);
+}
+
+#ifdef NON_MATCHING
+/* Script opcode: for the current actor, flag 0x456 is set or cleared at random (func_002B75F0(2)),
+ * and so is 0x45C when its card record has attribute 1 and value 5; then func_00398200 fills
+ * the list D_004933B0 for it from an empty one. */
+extern "C" s32 func_003A8B30(void) {
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
+
+    if (func_002B75F0(2) == 0) {
+        func_00318810(0x456);
+    } else {
+        func_003187D0(0x456);
+    }
+    if (D_0041AB90[Actor_cardRecordId(actor)].attr == 1) {
+        if (D_0041AB90[Actor_cardRecordId(actor)].value == 5) {
+            if (func_002B75F0(2) == 0) {
+                func_00318810(0x45C);
+            } else {
+                func_003187D0(0x45C);
+            }
+        }
+    }
+    D_004934C8.menu.index = 0;
+    D_004934C8.menu.count = 0;
+    func_00398200(actor, D_004933B0, &D_004934C8.menu.count);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8B30);
+#endif
 
 s32 func_003A8D10(void) {
     D_004934C8.menu.index++;
@@ -563,7 +649,61 @@ s32 func_003AA0C0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA1D0);
 
+/* A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. */
+typedef struct UnkCardRange {
+    /* 0x00 */ s16 value;
+    /* 0x02 */ char pad02[2];
+} UnkCardRange;
+
+extern "C" {
+extern UnkCardRange D_00423AC2[];
+extern UnkActor D_00500E30[];
+}
+
+#ifdef NON_MATCHING
+/* Script opcode: makes the actor of operand op[0] the attacker; when its card record's value is
+ * 6, the target is the first actor of the other side (D_00500E30 for owner 1, else D_004FEA30),
+ * bit 0 of D_004FE120 is set and D_004FE112 gets the record's D_00423AC2 entry, negated, or the
+ * target's info 0x08 less its 0x138 when the sum reaches it. */
+extern "C" s32 func_003AA330(void) {
+    extern UnkBits8 D_004FE120;
+    extern s16 D_004FE112;
+    extern s16 D_004FE116;
+    UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
+
+    D_004FE0E0.attacker = actor;
+    if (D_0041AB90[Actor_cardRecordId(actor)].value == 6) {
+        UnkActor *target;
+        UnkCardDef *def;
+        s16 range;
+        u16 hp;
+        u16 max;
+
+        if (actor->info->owner == 1) {
+            target = D_00500E30;
+        } else {
+            target = D_004FEA30;
+        }
+        D_004FE0E0.target = target;
+        def = &D_0041AB90[Actor_cardRecordId(actor)];
+        range = D_00423AC2[def->unk07].value;
+        D_004FE120.bit0 = 1;
+        hp = target->info->unk08;
+        max = target->unk138;
+        if (range + hp < max) {
+            D_004FE112 = -range;
+            D_004FE116 = 0;
+        } else {
+            D_004FE112 = hp - max;
+            D_004FE116 = 0;
+        }
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA330);
+#endif
 
 extern "C" s32 func_0036A610(UnkBoardView *board, s32 x, s32 y);
 
