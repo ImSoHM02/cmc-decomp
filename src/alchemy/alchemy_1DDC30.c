@@ -11895,7 +11895,19 @@ extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020BB60);
+struct UnkTimedSwitch;
+extern "C" igNode* func_0022B1E0(UnkTimedSwitch* node, double time);
+
+/* hand: alch441. The timed group's callback: traverses the child shown at the traversal's time in
+   seconds (func_0022B1E0), or returns 0 when there is none. */
+extern "C" int func_0020BB60(igTraversal* traversal, UnkTimedSwitch* node) {
+    long ticks = traversal->vfunc60();
+    igRef<igNode> child(func_0022B1E0(node, (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000));
+    if (!child) {
+        return 0;
+    }
+    return func_0022EA60(traversal, child);
+}
 
 void func_0020BCC0(igMetaObject* meta) {
     func_0020C020(D_00473CB8, meta);

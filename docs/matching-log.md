@@ -7559,3 +7559,13 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - `func_001FCC20` (368 bytes) guarded at 15 diff lines (row; equiv_check OK): the shape matches once
   `other->_animation` is an `animation` local set before `matched = false` (40 to 15); the rest is five
   values' colouring, and declaration order moves none of `transitions`.
+- `func_0020BB60` (344 bytes) exact on the first try: the timed group's traversal callback.
+  `long ticks = traversal->vfunc60();` and igLongTimer::vfunc54's seconds expression
+  `(double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000` as the argument of
+  `func_0022B1E0` (prototype with a `struct UnkTimedSwitch;` forward declaration above the
+  function), the child held in a counted `igRef<igNode> child(...)`, `if (!child) return 0;`, then
+  `return func_0022EA60(traversal, child);`.
+- Skipped: igTransformSequence1_5 `vfuncEC` (an `Fv` placeholder; its real arguments, a channel bit,
+  a key index and two igVec3f pointers, would change the mangled name: a rename first);
+  `func_002028B0` (igBitMask's bit-count setter: its clear loop passes `D_003F6740`, a .rodata zero
+  read from memory, so a data-placement question first).
