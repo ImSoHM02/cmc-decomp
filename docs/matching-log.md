@@ -7436,3 +7436,10 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - **3.0-011126's padloop** (R3.03 "Case 2"): `0x4b0930` behind flag `0x57db5e` (id 0x35), after a loop-tree rebuild `0x4b06c0`; per loop `0x4b0820`: skips header-block flag `0x4000`, limit 7 (pads to eight; the game and 2.3.3 pad to seven), marks a padded loop `0x40000000`. Not a source of the join `nop`, and its limit would undo cpatch4's gains.
 - **Not done:** the pass that makes the join `nop` in 3.0-011126 (needs a 3.0-011126 mwdump profile for an instruction dump of `k0` around scheduling); no rescore (no new build).
 - Config and ids unchanged; final build byte-identical. Scripts in `build/cpatch11/`: `dis.sh` (full disassembly, `nop`s kept, `objdump -z`), `find.py` (byte search with wildcards), `adj.py`, `ptab.py` (pragma table), `cn.py`, `cn2.py`..`cn6.py` (join-`nop` scans of the game's assembly), probes `q1.c`..`q7.c`, and cpatch10's `xd.py`, `pr.sh`, `cmp.sh`, `secs.py`, `rep.sh`, `final.sh` with paths set to this worktree.
+
+## alch434
+- igAttrPool `vfunc30`: a function-level `meta` for each stored value, declared first or after `metas`: 15 both (copy-propagated). Row updated.
+- `func_00111640`: 14 -> 8 diffs, guarded (`const igVec3f& n = *v;`, the sum accumulated in three statements: no fusion, `x` reloaded after the divide). One expression through `n` is the target instruction for instruction except the fused last add (40); no fused float op anywhere in 1027D0's target. `#pragma fp_contract off` changes nothing (diagnostic). equiv_check: NOTE only.
+- igTextureAttr `vfunc8C`: `int _bColor` and an inline getter: 5, unchanged.
+- igVec3fList's first vtable use: a dead-stripped function of the original file whose weak igRef destructors 0x107DB0-0x107EB0 (igVec3fListList, igPointerList, igFloatList) and `func_00107F30` survive between igMultiPassStateAttr and igModelViewMatrixAttrList.
+- Stale rows: igVisualContextAttrDefaultManager `vfunc58` and igGeometryAttr1_5 `vfunc80` are already bare and exact.
