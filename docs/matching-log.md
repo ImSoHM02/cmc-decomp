@@ -7603,3 +7603,20 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
   `j` declared before `found`; igRef's `= NULL` reloads the field the compare already loaded. Its caller's
   prototype now returns `bool` (the target returns 1).
 - Skipped: igNode `vfunc78` (an `Fv` placeholder that takes an argument in a1: a rename first).
+
+## alch444
+alchemy_1169E0, lower half (0x116000-0x150000), chain alch1169lo. Three functions exact and bare,
+each on the first or second try:
+- `func_00135590` (504 bytes, igArkCore): `igStringRef value; value = getenv(D_00429890);
+  core->_unknown394 = value;` then `core->_unknown398 = D_00429898;` and `= D_004298A0;`. The
+  zero store to the local before `getenv` is the default constructor; the header's two
+  `operator=`s inline as the target has them. First try.
+- `vfunc144__17igAliasMemoryPoolFUiiiPCc` (312 bytes): igArenaMemoryPool `vfunc144` as the
+  template without its warning report (lock func_001342A0, unlock func_001342E0). First try.
+- `func_00146C40` (308 bytes, igIGBFile): `_metaObjectListInFile = igRef<igMetaObjectList>(...,
+  igTakeOver)`, `func_0015E3E0(list, igDirEntry::_Meta)`, then a loop appending every
+  `func_0015DF00(meta, i)` through `func_00161F10`. With the call nested in the argument list the
+  field was loaded first into an extra saved register (`s5`, frame 0x80); a loop-body local
+  `igMetaObject* derived = func_0015DF00(meta, i);` gives the target's order (frame 0x70).
+Open: igEventTracker `vfunc70` (vfunc6C's twin; its 4-byte value goes to a stack slot never
+read, which looks like a local array or struct, then `*size` is decoded through the pointer).

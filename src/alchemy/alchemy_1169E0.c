@@ -9282,7 +9282,27 @@ void igAliasMemoryPool::vfunc150(igEventTracker* tracker) {
     _eventTracker = tracker;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__17igAliasMemoryPoolFUiiiPCc);
+extern "C" char D_004296D0[];
+extern "C" char D_00429710[];
+
+/* Dumps the pool: prints D_004296D0 to the named file (opened with D_00429710), or with printf
+   when there is no name; under the pool's lock (func_001342A0/func_001342E0). */
+void igAliasMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
+    func_001342A0(this);
+    const char* text = D_004296D0;
+    if (fileName) {
+        igRef<igFile> file = igRef<igFile>(igFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        if (!file->vfunc5C(fileName, D_00429710)) {
+            func_001342E0(this);
+            return;
+        }
+        file->vfunc74(text);
+        file->vfunc60();
+    } else {
+        printf(text);
+    }
+    func_001342E0(this);
+}
 
 int igAliasMemoryPool::vfunc154() {
     return _poolIndex;
@@ -9678,7 +9698,20 @@ extern "C" const char* func_00135580(igArkCore* core) {
     return core->_unknown398.getString();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135590);
+extern "C" char* getenv(const char* name);
+extern "C" const char D_00429890[];
+extern "C" const char D_00429898[];
+extern "C" const char D_004298A0[];
+
+/* Sets the core's two counted strings: 0x394 from an environment variable, 0x398 to a fixed
+   string (set twice, the first value replaced at once). */
+extern "C" void func_00135590(igArkCore* core) {
+    igStringRef value;
+    value = getenv(D_00429890);
+    core->_unknown394 = value;
+    core->_unknown398 = D_00429898;
+    core->_unknown398 = D_004298A0;
+}
 
 /* hand: alch400. The registry file setter as func_00135790 inlines it (the registry is the base of
    every access, as igResource's pool setters); here because igFile is incomplete in igRegistry.h. */
@@ -13653,7 +13686,23 @@ extern "C" void func_00146A20(igIGBFile* file) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146B20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146C40);
+extern "C" int func_00161F10(igObjectList* list, igObject* object);
+
+/* Builds the file's meta-object list: igDirEntry's meta first, then every meta derived from it. */
+extern "C" igResult func_00146C40(igIGBFile* file) {
+    igMetaObject* meta;
+    unsigned int count;
+    unsigned int i;
+    file->_metaObjectListInFile = igRef<igMetaObjectList>(igMetaObjectList::instantiateFromPool(file->_temporaryMemoryPool), igTakeOver);
+    func_0015E3E0(file->_metaObjectListInFile, igDirEntry::_Meta);
+    meta = igDirEntry::_Meta;
+    count = func_0015DFD0(meta);
+    for (i = 0; i < count; i++) {
+        igMetaObject* derived = func_0015DF00(meta, i);
+        func_00161F10(file->_metaObjectListInFile, derived);
+    }
+    return D_0042B270;
+}
 
 extern "C" igResult func_00146D80(igIGBFile* file) {
     int i;
