@@ -459,7 +459,75 @@ extern "C" void func_00312150(igVec4f *out, igVec3f *angles) {
     out->w *= inv;
 }
 
+/* Misses on one reload and the D_004FE090 dot's operand order (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+extern "C" f32 asinf(f32 x);
+extern "C" f32 acosf(f32 x);
+extern "C" void func_001DC880(igVec4f *out, const igVec4f *a, const igVec4f *b);
+extern "C" const igVec4f D_004373E0;
+
+/* Look angles of a direction: pitch from the asin of y over the length; yaw from the acos of
+   the direction's xz part (normalised, projected on the unit direction) against D_004FE090,
+   its sign from the cross product's y; z 0, w 1. */
+void func_00312240(igVec4f *out, const igVec4f *direction) {
+    f32 len = sqrtf(direction->x * direction->x + direction->y * direction->y +
+                    direction->z * direction->z + direction->w * direction->w);
+
+    if (len <= 0.0f) {
+        igVec4f angles(D_004373E0);
+
+        *out = angles;
+        return;
+    }
+    f32 pitch = asinf(direction->y / len);
+    igVec4f axis(*direction);
+    axis.w = 0.0f;
+    f32 inv = 1.0f / sqrtf(axis.dot(axis));
+    axis.x *= inv;
+    axis.y *= inv;
+    axis.z *= inv;
+
+    igVec4f flat;
+    flat[0] = direction->x;
+    flat[1] = direction->y;
+    flat[2] = direction->z;
+    flat[3] = direction->w;
+    flat[1] = 0.0f;
+    flat[3] = 0.0f;
+    f32 scale = 1.0f / sqrtf(flat[0] * flat[0] + flat[1] * flat[1] + flat[2] * flat[2] + flat[3] * flat[3]);
+    flat[0] *= scale;
+    flat[1] *= scale;
+    flat[2] *= scale;
+    flat[3] *= scale;
+
+    igVec4f side;
+    func_001DC880(&side, &flat, &D_004FE090);
+    f32 d = axis.x * flat[0] + axis.y * flat[1] + axis.z * flat[2];
+    flat[0] *= d;
+    flat[1] *= d;
+    flat[2] *= d;
+    flat[3] *= d;
+    f32 c = (D_004FE090.x * flat[0] + D_004FE090.y * flat[1] + D_004FE090.z * flat[2]) / d;
+    if (c < -1.0f) {
+        c = -1.0f;
+    }
+    if (c > 1.0f) {
+        c = 1.0f;
+    }
+    f32 yaw;
+    if (side.y < 0.0f) {
+        yaw = acosf(c);
+    } else {
+        yaw = -acosf(c);
+    }
+    out->x = pitch;
+    out->y = yaw;
+    out->z = 0.0f;
+    out->w = 1.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312240);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312540);
 
