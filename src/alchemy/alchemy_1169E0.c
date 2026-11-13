@@ -9485,7 +9485,7 @@ public:
     virtual const char* vfunc64(igMemoryPool* key); /* 0x64 */
     virtual void vfunc68(int index, const char* name); /* 0x68 (alch128) */
     virtual int vfunc6C(const char* name); /* 0x6C (alch128) */
-    virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
+    virtual int vfunc70(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920; alch442) */
     virtual int vfunc74(igMemoryPool* key); /* 0x74 */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
@@ -17109,7 +17109,31 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001546F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154800);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154920);
+extern "C" int func_001596C0(igMemoryPoolContextInfo* info);
+extern "C" igMemoryPoolInfo* func_001596D0(igMemoryPoolContextInfo* info, int index);
+/* igNamedPoolTable slot 0x84: stores every pool info of info into the record its handle name
+   finds (slot 0x70), through slot 0x8C; fails when one of them fails. Makes the table's context
+   info first when it has none. */
+extern "C" igResult func_00154920(igNamedPoolTable* table, igMemoryPoolContextInfo* info, int apply) {
+    int count;
+    int i;
+    igMemoryPoolInfo* item;
+    igResult result;
+
+    count = func_001596C0(info);
+    result = D_0042B270;
+    if (table->_contextInfo == NULL) {
+        table->_contextInfo.instantiate(func_00160E30(table));
+    }
+    for (i = 0; i < count; i++) {
+        if ((item = func_001596D0(info, i)) != NULL) {
+            if (table->vfunc8C(table->vfunc70(item->_handleName._string), item, apply) == D_0042B278) {
+                result = D_0042B278;
+            }
+        }
+    }
+    return result;
+}
 
 extern "C" char D_0042A370[]; /* "kIGMemoryPoolHandle%s" */
 extern "C" const char* D_003F02C0[];
@@ -18518,7 +18542,23 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__20igMemoryRefMet
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B640);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B730);
+/* Sets the field's alignment type to the index of name in the resource's alignment names
+   (D_00470910->_alignmentStrings); no name gives -1, an unknown one leaves it. */
+extern "C" void func_0015B730(igMemoryRefMetaField* field, const char* name) {
+    if (name == NULL) {
+        field->_alignmentType = -1;
+        return;
+    }
+    igRef<igStringObjList> typeNames(D_00470910->_alignmentStrings);
+    int count = typeNames ? typeNames->_count : 0;
+    for (int i = 0; i < count; i++) {
+        const char* text = ((igStringObj**)typeNames->_data)[i]->_buffer;
+        if (strcmp(text == NULL ? D_003F0408 : text, name) == 0) {
+            field->_alignmentType = i;
+            return;
+        }
+    }
+}
 
 /* hand: alch56, adds a memory block to a directory as an igMemoryDirEntry; returns its index or -1 */
 extern "C" int func_0013BF90(igDirectory* directory, void* memory, igMetaField* type, int alignment, int arg4, int arg5, bool refCounted);
@@ -20762,7 +20802,40 @@ extern "C" const char* func_00163A60(igObjectStringMap* map, int index) {
     return object->_name._string ? object->_name._string : D_0042F108;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00163AB0);
+/* igObjectStringMap: releases and clears its names and its values (called from alchemy_1DDC30
+   on its file cache). */
+extern "C" void func_00163AB0(igObjectStringMap* map) {
+    igObjectList* list;
+    int count;
+    int i;
+
+    list = map->_names;
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        ((igObject**)list->_data)[i] = NULL;
+    }
+    list->_count = 0;
+    list = map->_data;
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        ((igObject**)list->_data)[i] = NULL;
+    }
+    list->_count = 0;
+}
 
 #ifdef NON_MATCHING
 /* Removes the map's entry at index: the last value and name move into its place and the last
@@ -24084,7 +24157,99 @@ extern "C" void func_00170EE0(igArenaMemoryPool* pool) {
     func_00164260();
 }
 
+#ifdef NON_MATCHING
+extern "C" char D_0042BD00[];
+extern "C" char D_0042BD80[];
+extern "C" char D_0042BE00[];
+extern "C" char D_0042BE80[];
+extern "C" char D_0042BF10[];
+extern "C" char D_0042BF40[];
+
+/* igArenaMemoryPool::displayOutstandingAllocationsBlock (from its messages): walks the chunks
+   of the range [chunk, end) at range index, printing each chunk in use. */
+extern "C" void func_00170FC0(igArenaMemoryPool* pool, int index, igArenaChunk* chunk, igArenaChunk* end) {
+    int done;
+    unsigned int total;
+    igArenaChunk* high;
+    int count;
+    igArenaChunk* low;
+    high = (igArenaChunk*)pool->vfunc19C();
+    low = (igArenaChunk*)pool->vfunc198();
+    total = 0;
+    count = 0;
+    done = 0;
+    if (chunk < low || high < chunk) {
+        func_00164010(D_0042BD00, index, chunk, low, high);
+        func_00164260();
+        return;
+    }
+    if (end < low || high < end) {
+        func_00164010(D_0042BD80, index, end, low, high);
+        func_00164260();
+        return;
+    }
+    if (end < chunk) {
+        func_00164010(D_0042BE00, index, end, chunk);
+        func_00164260();
+        return;
+    }
+    if (!chunk->_prevInUse) {
+        func_00164010(D_0042BE80);
+        func_00164260();
+        return;
+    }
+    while (chunk < end) {
+        unsigned int large = chunk->_isLarge;
+        unsigned int size = chunk->_size;
+        unsigned int full = size;
+        unsigned int aligned;
+        int smallest;
+        if (large == 1) {
+            full += chunk->_sizeHigh << 19;
+        }
+        aligned = (full + 3) & ~3;
+        total = aligned + (chunk->_extraWords + 1) * 4;
+        smallest = pool->_smallestChunkSize;
+        high = (igArenaChunk*)((char*)chunk + total);
+        if (total < smallest) {
+            unsigned int nextSize;
+            if ((char*)end - (char*)chunk <= smallest) {
+                done = 1;
+                break;
+            }
+            if (high->_isLarge == 0) {
+                nextSize = high->_size;
+            } else {
+                nextSize = high->_size + (high->_sizeHigh << 19);
+            }
+            if (nextSize < smallest && (char*)end - (char*)high <= smallest * 2) {
+                done = 1;
+                break;
+            }
+            break;
+        }
+        if (end < high || high < chunk) {
+            break;
+        }
+        if (high != end && high->_prevInUse) {
+            void* data = chunk->data();
+            if (large) {
+                size += chunk->_sizeHigh << 19;
+            }
+            func_00164010(D_0042BF10, data, size, aligned);
+            func_00164260();
+        }
+        chunk = high;
+        count++;
+    }
+    if (chunk != end && !done) {
+        func_00164010(D_0042BF40, chunk, index, count, total);
+        func_00164260();
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00170FC0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001712D0);
 
