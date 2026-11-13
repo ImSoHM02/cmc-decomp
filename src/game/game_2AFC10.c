@@ -262,7 +262,7 @@ extern "C" void func_002B0360(UnkObj2AFD20 *obj, s32 flip) {
 
 extern "C" {
 void func_002B6000(void *value, void *anim);
-void *func_002B4E30(void *value, s32 arg1, void *base, const void *target, s32 type, u16 count, s32 mode, f32 time);
+void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void func_002B6340(void *anim, void (*callback)(void *, UnkAnimObj *), void *arg);
 }
 
@@ -284,7 +284,7 @@ extern "C" void *func_002B03F0(UnkObj2AFD20 *obj, UnkVec4 *target, s32 time, s32
         obj->a.z = target->z;
         obj->a.w = target->w;
     } else {
-        anim = func_002B4E30(obj, 0, obj, target, 10, steps, mode | 0x8000, time);
+        anim = func_002B4E30((u32)obj, 0, (u32)obj, (u32)target, 10, steps, mode | 0x8000, time);
         func_002B6340(anim, func_002B0150, obj);
     }
     obj->flags |= 3;
@@ -309,7 +309,6 @@ void func_002B05A0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
     obj->flags |= 3;
 }
 
-#ifdef NON_MATCHING
 /* Moves the position by `by` at once (time 0) or over `time` in (flags & 0xFF) + 1 steps, mode
  * flags >> 8; stops the running move first unless the mode has 0x1028. */
 extern "C" void func_002B0600(UnkObj2AFD20 *obj, UnkVec4 *by, s32 time, s32 flags) {
@@ -325,14 +324,11 @@ extern "C" void func_002B0600(UnkObj2AFD20 *obj, UnkVec4 *by, s32 time, s32 flag
         obj->a.z += by->z;
     } else {
         igVec4f target(obj->a.x + by->x, obj->a.y + by->y, obj->a.z + by->z, obj->a.w + by->w);
-        func_002B4E30(obj, 0, obj, &target, 10, steps, mode | 0x8000, time);
+        func_002B4E30((u32)obj, 0, (u32)obj, (u32)&target, 10, steps, mode | 0x8000, time);
         func_002B6360(obj, func_002B0150, (UnkAnimObj *)obj);
     }
     obj->flags |= 3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0600);
-#endif
 
 UnkVec4 *func_002B0730(UnkObj2B0730 *obj) {
     f32 x, y, z;
@@ -397,7 +393,6 @@ void func_002B0A10(UnkObj2B09D0 *obj, UnkVec4 *angles) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0A10);
 #endif
 
-#ifdef NON_MATCHING
 /* Sets the rotation at once (time 0, angles to rebuild) or turns it to `target` over `time` in
  * (flags & 0xFF) + 1 steps, mode flags >> 8; stops the running turn first unless the mode has
  * 0x1028. As func_002B03F0 for obj->rot, with move type 12. */
@@ -418,14 +413,11 @@ extern "C" void func_002B0AE0(UnkObj2B09D0 *obj, UnkVec4 *target, s32 time, s32 
         if (obj->flags & 4) {
             func_002B0A10(obj, &obj->rot);
         }
-        func_002B4E30(&obj->rot, 0, &obj->rot, target, 12, steps, (u16)mode, time);
+        func_002B4E30((u32)&obj->rot, 0, (u32)&obj->rot, (u32)target, 12, steps, (u16)mode, time);
         func_002B6360(&obj->rot, func_002B0150, (UnkAnimObj *)obj);
     }
     obj->flags |= 3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0AE0);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" {
@@ -471,7 +463,7 @@ extern "C" void func_002B0BF0(UnkObj2B0730 *obj, UnkVec4 *q, s32 time, s32 flags
             if (!(obj->flags & 4)) {
                 func_002B0870(obj, UnkObj2B0730_vec(obj), 0, 0);
             }
-            func_002B4E30(&obj->vec, 0, &obj->vec, &n, 13, steps, mode, time);
+            func_002B4E30((u32)&obj->vec, 0, (u32)&obj->vec, (u32)&n, 13, steps, mode, time);
             func_002B6360(&obj->vec, func_002B0150, (UnkAnimObj *)obj);
         }
         obj->flags |= 3;

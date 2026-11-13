@@ -614,7 +614,7 @@ extern UnkPadState *D_00486820;
 extern u8 D_0050323B;
 extern u16 D_00504138;
 void func_002B6000(void *start, void *end);
-void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, s32 mode, f32 time);
+void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
 s32 func_002B6100(void *start, void *end, s32 arg2, f32 time);
 void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 void func_003060A0(UnkBattleObj *obj, s32 arg1);
@@ -654,7 +654,7 @@ s32 func_003823D0(void) {
             func_003060A0(icon, 1);
         }
         func_002FF330(5, 0x40, 0, 120.0f);
-        func_002B4E30(&D_0048FDE0.players[owner].unk04, 0, &D_0048FDE0.players[owner].unk04, &D_00504138, 4, 5, 0, 40.0f);
+        func_002B4E30((u32)&D_0048FDE0.players[owner].unk04, 0, (u32)&D_0048FDE0.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, 40.0f);
         D_0048FD40.step++;
         break;
     default:
@@ -662,9 +662,9 @@ s32 func_003823D0(void) {
             func_002B6000(&D_0048FDE0.players[owner].unk04, &D_0048FDE0.players[owner].unk06);
             diff = D_00504138 - D_0048FDE0.players[owner].unk04;
             if (diff > 20) {
-                func_002B4E30(&D_0048FDE0.players[owner].unk04, 0, &D_0048FDE0.players[owner].unk04, &D_00504138, 4, 5, 0, 10.0f);
+                func_002B4E30((u32)&D_0048FDE0.players[owner].unk04, 0, (u32)&D_0048FDE0.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, 10.0f);
             } else if (diff > 4) {
-                func_002B4E30(&D_0048FDE0.players[owner].unk04, 0, &D_0048FDE0.players[owner].unk04, &D_00504138, 4, 5, 0, 2.0f);
+                func_002B4E30((u32)&D_0048FDE0.players[owner].unk04, 0, (u32)&D_0048FDE0.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, 2.0f);
             } else {
                 D_0048FDE0.players[owner].unk04 = D_00504138;
                 if (panel != NULL) {
