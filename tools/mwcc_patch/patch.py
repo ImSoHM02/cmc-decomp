@@ -241,6 +241,36 @@ _CAVE24R = (h("50 e800000000 58")            # push eax; call next; next: pop ea
             + jmp(_C24R + 0x11, 0x4AF488))   # the replaced jmp short
 
 BASES = {
+    "3.0.3-020716": {
+        "sha256": "c894c769efbce7938f7c334ee408e6e3c1fae2da033e02cbdecfe9f88210f236",
+        "patches": {
+            # blockend_nop (hazard2): the nop-fill pass's per-block routine (0x4b0f00) pads a block
+            # whose last instruction is a load (flag 2 at [insn+0xc]) with one nop (0x4b0d30(1, insn)),
+            # with no interlock test, while inside a block a load gets one only when the processor
+            # flag 0x57db4f is clear. The block-end test (0x4b11d5-0x4b11f5) is rewritten in place to
+            # skip the nop for a load when 0x57db4f is set, and to keep the opcode-flag 0x5000 case
+            # (same table word, read as its second byte & 0x50; index * 44 by imul instead of lea/add).
+            "blockend_nop": ("a block ending in a load gets no nop when the processor interlocks (as inside a block)", [
+                (0x4B11D5,
+                 h("8b460c 83e002 7519 0fb74e20 8d1489 01d2 01ca 8b049572e95600 2500500000 740a"),
+                 h("f6460c02"           # test byte [esi+0xc],2      load flag?
+                   "740b"               # je   opc                   no: opcode-flag case
+                   "803d4fdb570000"     # cmp  byte [0x57db4f],0     interlocks?
+                   "7412"               # je   0x4b11f6              no: pad, as before
+                   "eb1a"               # jmp  0x4b1200              yes: no nop
+                   "0fb74e20"           # opc: movzx ecx,word [esi+0x20]
+                   "6bc92c"             # imul ecx,ecx,0x2c
+                   "f68173e9560050"     # test byte [ecx+0x56e973],0x50   (word & 0x5000)
+                   "740a")),            # je   0x4b1200; else fall into the nop at 0x4b11f6
+                # The exe has base relocations and Windows may load it elsewhere, so both absolute
+                # operands need an entry in the .reloc block of page 0x4b1000: the table's entry
+                # moves from 0x4b11eb to the new disp32 at 0x4b11ef, and the block's type-0 padding
+                # entry becomes the flag's (disp32 at 0x4b11dd). The block keeps its size.
+                (0x589130, h("eb31"), h("ef31")),
+                (0x58917A, h("0000"), h("dd31")),
+            ]),
+        },
+    },
     "3.0-011126": {
         "sha256": "0e16a5d6205101f840f85c02664f21cd63b39a0dec2dff417b3a61b4477f0e00",
         "patches": {
@@ -410,9 +440,11 @@ def main():
             for n, (why, es) in info["patches"].items():
                 print("  %-12s %s" % (n, why))
                 for e in es:
-                    # all three builds map .text at va 0x401000 from file offset 0x400
+                    # every base maps .text at va 0x401000 from file offset 0x400 (other sections:
+                    # the va only; the patch run prints the file offset)
                     where = ("header off %#x" % e[1] if e[0] == "hdr"
-                             else "off %#x va %#x" % (e[0] - 0x400C00, e[0]))
+                             else "off %#x va %#x" % (e[0] - 0x400C00, e[0]) if e[0] < 0x50D000
+                             else "va %#x" % e[0])
                     old, new = (e[2], e[3]) if e[0] == "hdr" else (e[1], e[2])
                     print("      %-24s old %s" % (where, old.hex()))
                     print("      %-24s new %s" % ("", new.hex()))

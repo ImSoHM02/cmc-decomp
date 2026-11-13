@@ -21,8 +21,9 @@ The script checks the SHA-256 of the input against the named base, checks the ol
 | `2.3.3-000906` | decomp.me `mwcps2-2.3.3-000906` | `6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df` |
 | `2.4-001213` | decomp.me `mwcps2-2.4-001213` ("Version 2.4 (Engineering Build 0017)") | `98d3fb6fc362c6b28208e1cc05ff25e32b7c78ffca0c3114cde5392a67c06294` |
 | `3.0-011126` | decomp.me `mwcps2-3.0-011126` | `0e16a5d6205101f840f85c02664f21cd63b39a0dec2dff417b3a61b4477f0e00` |
+| `3.0.3-020716` | decomp.me `mwcps2-3.0.3-020716` | `c894c769efbce7938f7c334ee408e6e3c1fae2da033e02cbdecfe9f88210f236` |
 
-In all four, `.text` starts at virtual address `0x401000` and file offset `0x400`, so a file offset is the address minus `0x400c00`.
+In all five, `.text` starts at virtual address `0x401000` and file offset `0x400`, so a file offset is the address minus `0x400c00`.
 
 ## Patches
 
@@ -88,6 +89,10 @@ Lets the back end's loop-invariant pass move a load through a pointer out of a l
 ### `move_qmove` (3.0-011126)
 
 The processor setup routine's R5900 case stores the general register move opcode in a word variable (`0x57dc3a`). 3.0 stores `dmove` (0xab, emitted as `daddu rd,rs,$zero`), and 2.x stores `qmove` (0x1a3, `paddub`). The patch changes the immediate of that store, at file offset `0x35d36`, from `ab00` to `a301`. Output hash: `bcdc0a85f7cadb7bd5e3f0af99e089f2219e30d526c5aac82ef93c900d1949ca`.
+
+### `blockend_nop` (3.0.3-020716)
+
+The nop-fill pass's per-block routine (`0x4b0f00`) pads a block whose last instruction is a load with one `nop`, with no interlock test; inside a block a load gets one only when the processor flag `0x57db4f` is clear (hazard1). The patch rewrites the block-end test (`0x4b11d5`-`0x4b11f5`, in place) so a load gets no `nop` when `0x57db4f` is set, and keeps the opcode-flag `0x5000` case. The exe carries base relocations and may be loaded at another address, so the table operand's `.reloc` entry moves to its new place and the page block's padding entry becomes the flag operand's (two 2-byte edits, block size unchanged). Output hash: `4e3d1f1dc07912c3144409d6964a884b7f425cb1896fae322cfcc73a4e5eb66c` (`3.0.3-020716-bn`, the PS2 layer's compiler since hazard2).
 
 ## Testing a patched build
 

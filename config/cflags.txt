@@ -86,7 +86,8 @@ src/alchemy/alchemy_1911B0.c 3.0b52-030722     -O4,s -inline level=8,bottomup -p
 src/alchemy/alchemy_1C9820.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/alchemy/alchemy_1DDC30.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-# Alchemy's PS2 layer (0x23DC20-0x262280, plain C): 3.0.3-020716 with the region's flags (ruled after
+# Alchemy's PS2 layer (0x23DC20-0x262280, plain C): 3.0.3-020716 plus blockend_nop (hazard2: a block
+# that ends in a load gets no nop, as in the game) with the region's flags (ruled after
 # alch27). On the same 116 written bodies it matches 100 against 90 for 3.0b52; every gain is a
 # scheduling nop or a filled delay slot (docs/matching-log.md "alch27", "alch28"). -O4,s, as the rest
 # of Alchemy: the counted loops index with an sll in the bottom test's delay slot (func_002418C0's
@@ -95,12 +96,12 @@ src/alchemy/alchemy_238790.c 3.0b52-030722     -O4,s -inline level=8,bottomup -p
 # 0x46E7B0, 0x46E7B4, 0x46EA8C-0x46EA98) plus float/doubleword literals (lwc1/ld loads only), while
 # its 2-byte shorts at 0x47A490-0x47A4A0 and every int/pointer/float variable go through lui/%lo.
 # 2 shrinks the text by 0x20 (the shorts), 8 puts the ints in $gp; 1 is byte-identical.
-src/alchemy/alchemy_23DC20.c 3.0.3-020716      -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_241750.c 3.0.3-020716      -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_246400.c 3.0.3-020716      -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_251940.c 3.0.3-020716      -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_25BE10.c 3.0.3-020716      -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
-src/alchemy/alchemy_261EF0.c 3.0.3-020716      -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_23DC20.c 3.0.3-020716-bn   -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_241750.c 3.0.3-020716-bn   -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_246400.c 3.0.3-020716-bn   -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_251940.c 3.0.3-020716-bn   -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_25BE10.c 3.0.3-020716-bn   -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
+src/alchemy/alchemy_261EF0.c 3.0.3-020716-bn   -O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off
 src/game/game_317E20.c       2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh -O4,p -inline level=5 -sdatathreshold 0 -lang c++ -Cpp_exceptions off
 
 # game66: -inline auto, the "inline after use" pattern. These units inline a helper defined just
