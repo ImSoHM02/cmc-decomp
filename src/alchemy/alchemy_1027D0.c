@@ -2,6 +2,17 @@
 #include <math.h>
 /* tools/alchemy_twins.py: begin */
 #include "alchemy/igArkCore.h"
+/* tmpl4: the igTObjectList instances in the original's order (they are emitted in reverse:
+   BlendMatrixPalette ... Attr, 0x116530-0x1165B0). */
+#include "alchemy/igAttrList.h"
+#include "alchemy/igAttrListList.h"
+#include "alchemy/igImageMipMapList.h"
+#include "alchemy/igGeometryAttrList.h"
+#include "alchemy/igTextureList.h"
+#include "alchemy/igModelViewMatrixAttrList.h"
+#include "alchemy/igLightList.h"
+#include "alchemy/igLightStateAttrList.h"
+#include "alchemy/igBlendMatrixPaletteAttrList.h"
 #include "alchemy/igAlphaFunctionAttr.h"
 #include "alchemy/igAlphaStateAttr.h"
 #include "alchemy/igAttr.h"
