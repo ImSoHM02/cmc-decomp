@@ -22518,7 +22518,30 @@ extern "C" void func_00169B10(igResource* resource, const char* name) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169BB0);
+/* The object held in field fieldName of the first info of class typeName (or a subclass) in a
+   resource's directory, NULL when the directory or the class is unknown or no info is of it. */
+extern "C" igObject* func_00169BB0(igResource* resource, const char* name, const char* typeName, const char* fieldName) {
+    int count;
+    igMetaObject* meta;
+    int i;
+    igDirectory* directory;
+    igMetaField* field;
+    directory = func_00168110(resource, name);
+    if (!directory) {
+        return NULL;
+    }
+    count = func_0013C590(directory);
+    meta = func_0015E060(typeName);
+    if (meta) {
+        for (i = 0; i < count; i++) {
+            if (func_00160B00(func_0013B940(directory, i), meta)) {
+                field = func_0015DB50(func_0013B940(directory, i)->getMeta(), fieldName);
+                return func_00169420(resource, directory, func_0013B940(directory, i), field);
+            }
+        }
+    }
+    return NULL;
+}
 
 void igShortArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
@@ -23432,7 +23455,40 @@ extern "C" int func_0016C8A0(igStringTable* table, const char* string) {
     return func_0016C7D0(table, string);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C8F0);
+/* Offset of string in the table's _strings, -1 if absent: a probe of _hashIndex from the bucket
+   of vfunc54 when the hash has buckets, else a walk over every string. */
+extern "C" int func_0016C8F0(igStringTable* table, const char* string) {
+    if (table->_hashIndex && table->_hashIndex->_count) {
+        int index;
+        int entry;
+        int count;
+        int i;
+        index = table->vfunc54(string);
+        i = 0;
+        count = table->_hashIndex->_count;
+        do {
+            entry = ((int*)table->_hashIndex->_data)[index];
+            if (entry == -1) {
+                return -1;
+            }
+            if (strcmp((char*)table->_strings->_data + entry, string) == 0) {
+                return entry;
+            }
+            if (++index >= count) {
+                index = 0;
+            }
+        } while (++i < count);
+        return -1;
+    }
+    char* data = (char*)table->_strings->_data;
+    char* end = data + table->_strings->_count;
+    for (; data < end; data += strlen(data) + 1) {
+        if (strcmp(string, data) == 0) {
+            return data - (char*)table->_strings->_data;
+        }
+    }
+    return -1;
+}
 
 /* The offset of the string after the one at offset (past its NUL), -1 when out of range. */
 extern "C" int func_0016CA40(igStringTable* table, int offset) {
@@ -26300,7 +26356,33 @@ void igMallocMemoryPool::vfuncF4(void* block) {
     func_00181570(this);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00183430);
+/* Frees a block whose header has _recordShifted set (from vfuncF4): as vfuncF4's own path, but
+   the system block starts the halfword below the header's bytes lower and no record word is
+   counted. */
+extern "C" void func_00183430(igMallocMemoryPool* pool, void* block) {
+    func_001814F0(pool);
+    igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
+    if (header->_isLarge == 1) {
+        header = (igMallocBlockHeader*)((char*)block - 12);
+    }
+    char* raw = (char*)header - ((unsigned short*)header)[-1];
+    unsigned int size;
+    if (header->_isLarge == 0) {
+        size = header->_size;
+    } else {
+        size = header->_size + (header->_sizeHigh << 19);
+    }
+    pool->_allocedBytes -= size;
+    unsigned int bytes = header->_size;
+    if (header->_isLarge == 1) {
+        bytes += header->_sizeHigh << 19;
+    }
+    bytes = (bytes + 3) & ~3;
+    pool->_allocedBytesWithOverhead -= bytes + (header->_padWords + 1) * 4 + D_00470B60->vfunc4C(header);
+    pool->_nFrees++;
+    D_00470B60->vfunc20(raw);
+    func_00181570(pool);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00183590);
 
@@ -27130,7 +27212,43 @@ int igOsServices::vfunc68(int arg, int* first, int* second) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186460);
+extern "C" char D_0042EAF0[];
+extern "C" char D_0042EAF8[];
+extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index);
+/* Prints the two-bit page states of all memory: one line of 64 pages per 0x40000 bytes for
+   each 64 MB table in D_00470B70, or a note for a table that is missing; then slot 0x74. */
+extern "C" void func_00186460(igOsServices* self) {
+    unsigned int table;
+    unsigned int entry;
+    int length;
+    unsigned int* bits;
+    unsigned int column;
+    char line[256];
+    for (table = 0; table < 0x40; table++) {
+        bits = (unsigned int*)D_00470B70[table];
+        if (bits) {
+            length = 0;
+            for (entry = 0; entry < 0x4000; entry++) {
+                column = entry & 0x3F;
+                if (column == 0) {
+                    sprintf(line, D_0042EAF0, (table << 26) + (entry << 12));
+                    length = 11;
+                }
+                line[length++] = func_00186A60(bits, entry) + '0';
+                if (column == 0x3F) {
+                    strcpy(line + length, D_00429A10);
+                    func_00164010(line);
+                    func_00164260();
+                    length = 0;
+                }
+            }
+        } else {
+            func_00164010(D_0042EAF8, table << 26);
+            func_00164260();
+        }
+    }
+    self->vfunc74();
+}
 
 extern "C" char D_0042EAF0[];
 extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index);
@@ -27998,7 +28116,36 @@ extern "C" igResult func_001891E0(igPsx2IopRpcConnection* connection, int rpcId)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00189270);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001893F0);
+extern "C" int sceSifCallRpc(sceSifClientData* client, unsigned int fno, unsigned int mode, void* send, int sendSize, void* receive, int receiveSize, void (*end)(void*), void* param);
+extern "C" void func_00189550(int semaId);
+extern "C" void SyncDCache(void* start, void* end);
+/* Sends one word (value) to the IOP server's function command under the connection's
+   semaphore. With receive, waits and reads the reply word back; else a waiting call (wait set)
+   or a no-wait call whose end function func_00189550 signals the semaphore. */
+extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int command, int value, int* receive, int wait) {
+    int result;
+    WaitSema(connection->_sema);
+    *(int*)connection->_dataMemory = value;
+    if (!receive) {
+        SyncDCache(connection->_dataMemory, (char*)connection->_dataMemory + 0xF);
+        if (wait) {
+            result = sceSifCallRpc((sceSifClientData*)connection->_sifData, command, 2, connection->_dataMemory, 0x10,
+                                   NULL, 0, NULL, NULL);
+            SignalSema(connection->_sema);
+        } else {
+            result = sceSifCallRpc((sceSifClientData*)connection->_sifData, command, 3, connection->_dataMemory, 0x10,
+                                   NULL, 0, (void (*)(void*))func_00189550, (void*)connection->_sema);
+        }
+    } else {
+        void* data = connection->_dataMemory;
+        int* reply = (int*)data + 4;
+        result = sceSifCallRpc((sceSifClientData*)connection->_sifData, command, 0, data, 0x10, reply, 0x10, NULL,
+                               NULL);
+        *receive = *reply;
+        SignalSema(connection->_sema);
+    }
+    return result >= 0 ? D_0042B270 : D_0042B278;
+}
 
 extern "C" void func_00189550(int semaId) {
     iSignalSema(semaId);
