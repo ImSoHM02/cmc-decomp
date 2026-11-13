@@ -7631,3 +7631,7 @@ alchemy_1169E0 below 0x150000 (chain alch1169lower), after alch444.
 - igEventTracker `vfunc70`: three forms of the dead 4-byte local (array, one-field struct,
   address-taken int) are all dropped by the optimizer; left INCLUDE_ASM with a
   hard-functions row (a guarded body without the value draws an equiv_check WARN).
+- `func_0013C170` (igDirectory, adds a raw-ref entry for igRawRefMetaField's write path; 344
+  bytes): exact on the first try from `func_0013BD80`: the later caller's prototype kept
+  (`void* object, void* name, int arg3`, converted at the calls), `igRef<igDirEntry>` local,
+  `_refType = igDirEntry::kRawRef`, `directory->insert(index, entry)`, `return entry->_index;`.

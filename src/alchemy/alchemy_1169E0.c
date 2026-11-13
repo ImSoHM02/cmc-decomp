@@ -11534,7 +11534,26 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BF90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013C170);
+/* Adds a raw-memory entry for memory to the directory (igRawRefMetaField's write path): -1 for
+   NULL or memory already entered at its place, else the new entry's index. */
+extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int arg3) {
+    int index;
+    if (!object) {
+        return -1;
+    }
+    index = func_0013BC80(directory, igDirEntry_k_ref, (igObject*)object);
+    if (directory->_count > 0 && index < directory->_count && func_0013B320(directory, index) == object) {
+        return -1;
+    }
+    igRef<igDirEntry> entry(igDirEntry::instantiateFromPool(func_00160E30(directory)), igTakeOver);
+    func_0015EC00(entry, (const char*)name);
+    entry->_resolveMethod = (igDirEntry::ResolveMethod)arg3;
+    entry->_refType = igDirEntry::kRawRef;
+    entry->vfunc54(object);
+    entry->_index = index;
+    directory->insert(index, entry);
+    return entry->_index;
+}
 
 igMetaObject* igDirEntry::getMeta() {
     return _Meta;
