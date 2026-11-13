@@ -1395,7 +1395,85 @@ extern "C" s32 func_002F4CD0(void) {
     return 0x81;
 }
 
+#ifdef NON_MATCHING
+/* game_2F9AF0's message key, passed by value. */
+typedef union UnkMsgKey {
+    u32 value;
+} UnkMsgKey;
+extern "C" s32 func_002B16C0(u16 table, u16 index);
+extern "C" void func_0030BE00(UnkMsgTable *msgs, s32 page, void *data, s32 size, UnkMsgKey key);
+extern "C" s32 D_0049BB40;
+extern "C" s32 D_0049BB48;
+extern "C" s8 D_0049BB50;
+extern "C" u16 D_0048FF4E[];
+extern "C" u16 D_0048FF24;
+
+/* Multi-step opcode (D_0048FD40.step): loads message file D_0048FF24 of group 4 from the
+ * script's buffer, then file D_0048FF24 + 0x10 of group 0xE as message page 0x10, then the files
+ * D_0048FF4E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10. */
+extern "C" s32 func_002F4CF0(void) {
+    void *data;
+    s32 size;
+
+    if (!D_0049BB50) {
+        D_0049BB48 = 0;
+        D_0049BB50 = 1;
+    }
+    switch (D_0048FD40.step) {
+    case 0:
+        D_0049BB40 = func_002B17D0((s32)D_0048FD40.buf0, 4, D_0048FF24);
+        if (D_0049BB40 != -1) {
+            D_0048FD40.step++;
+        }
+        break;
+    case 1:
+        if (func_002B1F30(D_0049BB40)) {
+            D_0048FD40.step++;
+        }
+        break;
+    case 2:
+        D_0049BB48 = 0x10;
+        D_0049BB40 = func_002B17D0(0, 0xE, (u16)(D_0048FF24 + 0x10));
+        D_0048FD40.step++;
+        break;
+    case 3:
+        if (func_002B1F30(D_0049BB40)) {
+            data = func_002B1EA0(D_0049BB40);
+            size = func_002B16C0(0xE, D_0048FF24 + 0x10);
+            UnkMsgKey key;
+            key.value = (0xE << 16) | (D_0048FF24 + 0x10);
+            func_0030BE00(D_004FDFD0->msgs, D_0049BB48, data, size, key);
+            D_0048FD40.step++;
+        }
+        break;
+    case 4:
+        if (D_0049BB48 >= 10) {
+            return 0x81;
+        }
+        if (D_0048FF4E[D_0049BB48] != 0xFFFF) {
+            D_0049BB40 = func_002B17D0(0, 0xE, D_0048FF4E[D_0049BB48]);
+            D_0048FD40.step++;
+            break;
+        }
+        D_0049BB48++;
+        return 0;
+    case 5:
+        if (func_002B1F30(D_0049BB40)) {
+            data = func_002B1EA0(D_0049BB40);
+            size = func_002B16C0(0xE, D_0048FF4E[D_0049BB48]);
+            UnkMsgKey key;
+            key.value = (0xE << 16) | D_0048FF4E[D_0049BB48];
+            func_0030BE00(D_004FDFD0->msgs, D_0049BB48, data, size, key);
+            D_0049BB48++;
+            D_0048FD40.step--;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CF0);
+#endif
 
 extern "C" s32 func_002F4FD0(void) {
     extern UnkScriptSave D_00492460;
