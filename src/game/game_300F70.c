@@ -42,7 +42,7 @@ typedef struct UnkKeyNode {
     /* 0x8 */ struct UnkKeyNode *next;
 } UnkKeyNode;
 
-/* An object's 0xC8-byte list of unit keys (destroyed by func_00341C40). */
+/* An object's 0xC8-byte list of unit keys (destroyed by __dt__10UnkIntListFv). */
 typedef struct UnkKeyList {
     /* 0x00 */ UnkKeyNode *head;
     /* 0x04 */ char pad04[0xC4];
@@ -59,7 +59,7 @@ typedef struct UnkMgrObj {
     /* 0x40 */ char pad40[0x154];
     /* 0x194 */ UnkList300 list; /* destroyed by func_00305FD0 */
     /* 0x13A4 */ char pad13A4[4];
-    /* 0x13A8 */ UnkKeyList keys; /* destroyed by func_00341C40 */
+    /* 0x13A8 */ UnkKeyList keys; /* destroyed by __dt__10UnkIntListFv */
     /* 0x1470 */ char anim[4]; /* the tracked value's animation (func_002B6000) */
 } UnkMgrObj;
 
@@ -149,7 +149,7 @@ UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags);
 void func_00309B60(UnkMgrObj *owner, s32 layer);
 UnkMsgWindow300 *func_0030BD40(UnkMsgTable300 *table, s32 index, s32 x, s32 y);
 void func_00306430(UnkMgrObj *obj);
-void func_00341C40(void *p, s32 flags);
+void __dt__10UnkIntListFv(void *p, s32 flags);
 void func_003060A0(UnkMgrObj *obj, u8 a);
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
 void func_00306490(UnkMgrObj *obj);
@@ -628,7 +628,7 @@ UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags) {
         func_002B6000(obj, obj->anim);
         func_0030BDC0(D_004FDFD0->msgs, i);
         func_00306430(obj);
-        func_00341C40(&obj->keys, -1);
+        __dt__10UnkIntListFv(&obj->keys, -1);
         func_0030A250(&obj->list, -1);
         if (flags > 0) {
             func_0014F780(obj);

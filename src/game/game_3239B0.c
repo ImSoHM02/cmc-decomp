@@ -186,8 +186,8 @@ void func_002B03F0(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
 igVec4f *func_002B0730(UnkTransform *pose);
 void func_003777F0(UnkActor *actor);
 s32 func_0032E310(s32 code, s32 start);
-void func_00341C30(void *p);
-void func_00341C40(void *p, s32 flags);
+void __ct__10UnkIntListFv(void *p);
+void __dt__10UnkIntListFv(void *p, s32 flags);
 igObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 void func_003250C0(UnkLight *light);
 UnkLight *func_00325230(UnkLight *light, f32 r, f32 g, f32 b);
@@ -417,8 +417,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324F70);
 
 #ifdef NON_MATCHING
 void *func_00324FF0(void *p) {
-    func_00341C30(p);
-    func_00341C30((char *)p + 8);
+    __ct__10UnkIntListFv(p);
+    __ct__10UnkIntListFv((char *)p + 8);
     return p;
 }
 #else
@@ -427,8 +427,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324FF0);
 
 void *func_00325020(void *p, s32 flags) {
     if (p) {
-        func_00341C40((char *)p + 8, -1);
-        func_00341C40(p, -1);
+        __dt__10UnkIntListFv((char *)p + 8, -1);
+        __dt__10UnkIntListFv(p, -1);
         if ((s16)flags > 0) {
             func_0014F780(p);
         }

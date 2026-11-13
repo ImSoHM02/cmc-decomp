@@ -598,7 +598,7 @@ typedef struct UnkOwned33B {
     /* 0x140 */ igRef<igObject> ref140;
     /* 0x144 */ void *unk144; /* func_002AF2D0 */
     /* 0x148 */ char pad148[0x24];
-    /* 0x16C */ void *unk16C; /* func_00341C40 */
+    /* 0x16C */ void *unk16C; /* __dt__10UnkIntListFv */
 } UnkOwned33B;
 
 /* A request that owns an object (flag 0x800). */
@@ -610,7 +610,7 @@ typedef struct UnkOwnerReq {
 
 extern "C" {
 void func_002AF2D0(void *p, s32 flags);
-void func_00341C40(void *p, s32 flags);
+void __dt__10UnkIntListFv(void *p, s32 flags);
 void *func_00335A00(void *p, s32 flags);
 s32 func_0033BD50(UnkOwnerReq *req);
 }
@@ -625,7 +625,7 @@ s32 func_0033BD50(UnkOwnerReq *req) {
             func_002AF2D0(obj->unk144, 1);
         }
         if (obj->unk16C != NULL) {
-            func_00341C40(obj->unk16C, 1);
+            __dt__10UnkIntListFv(obj->unk16C, 1);
         }
         if (obj != NULL) {
             obj->ref140.~igRef();

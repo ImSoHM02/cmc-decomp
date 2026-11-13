@@ -14,7 +14,7 @@ typedef struct UnkLayerKey {
     /* 0x00 */ s32 value;
 } UnkLayerKey;
 
-/* The list of a glyph set's layer units (8 bytes, func_00341C30 constructs it, func_00341C40
+/* The list of a glyph set's layer units (8 bytes, __ct__10UnkIntListFv constructs it, __dt__10UnkIntListFv
  * deletes it, func_00341CB0 appends a unit index). */
 typedef struct UnkGlyphNode {
     /* 0x00 */ s32 index;
@@ -73,8 +73,8 @@ int rand(void);
 void srand(unsigned int seed);
 void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
-UnkGlyphList *func_00341C30(UnkGlyphList *list);
-void func_00341C40(void *list, s32 flags);
+UnkGlyphList *__ct__10UnkIntListFv(UnkGlyphList *list);
+void __dt__10UnkIntListFv(void *list, s32 flags);
 void func_00341CB0(UnkGlyphList *list, s32 index);
 
 }
@@ -1073,11 +1073,11 @@ UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags) {
     if (set != NULL) {
         func_00311D40(set);
         if (set->list != NULL) {
-            func_00341C40(set->list, 1);
+            __dt__10UnkIntListFv(set->list, 1);
             set->list = NULL;
         }
         if (set->unk04 != NULL) {
-            func_00341C40(set->unk04, 1);
+            __dt__10UnkIntListFv(set->unk04, 1);
             set->unk04 = NULL;
         }
         Mem_free(set->image);
@@ -1131,10 +1131,10 @@ void func_00311D40(UnkGlyphSet *set) {
             layer->models[unit->model]->key = key.value;
             func_0031D990(D_004FE0D0, node->index);
         }
-        func_00341C40(set->list, 1);
+        __dt__10UnkIntListFv(set->list, 1);
         list = (UnkGlyphList *)func_0014F420(sizeof(UnkGlyphList));
         if (list != NULL) {
-            list = func_00341C30(list);
+            list = __ct__10UnkIntListFv(list);
         }
         set->list = list;
     }

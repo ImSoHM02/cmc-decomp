@@ -21,11 +21,7 @@ typedef struct UnkIntNode {
     /* 0x08 */ struct UnkIntNode *next;
 } UnkIntNode;
 
-/* The int list: the first node and the node count. */
-typedef struct UnkIntList {
-    /* 0x00 */ UnkIntNode *head;
-    /* 0x04 */ s32 count;
-} UnkIntList;
+/* The int list (UnkIntList) is in game/actor.h. */
 
 /* What func_0038C420 returns for a card number. */
 typedef struct UnkCardData {
@@ -65,8 +61,8 @@ s32 func_0036A5B0(void *arg0, u16 arg1, u16 arg2);
 UnkIntNode *func_00341B00(UnkIntNode *node, s32 flags);
 void func_00341B60(UnkIntNode *node);
 void func_00341C20(void *p);
-UnkIntList *func_00341C30(UnkIntList *list);
-UnkIntList *func_00341C40(UnkIntList *list, s32 flags);
+UnkIntList *__ct__10UnkIntListFv(UnkIntList *list);
+UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags);
 void func_00341CB0(UnkIntList *list, s32 value);
 s32 func_00341D70(UnkIntList *list, s32 index);
 void func_00341DC0(UnkTextBuf *pkt, u8 *arg1);
@@ -140,14 +136,14 @@ void func_00341C20(void *p) {
     func_0014F780(p);
 }
 
-UnkIntList *func_00341C30(UnkIntList *list) {
+UnkIntList *__ct__10UnkIntListFv(UnkIntList *list) {
     list->head = 0;
     list->count = 0;
     return list;
 }
 
 /* The list's deleting destructor. */
-UnkIntList *func_00341C40(UnkIntList *list, s32 flags) {
+UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags) {
     if (list != NULL) {
         if (list->head != NULL) {
             func_00341B00(list->head, 1);

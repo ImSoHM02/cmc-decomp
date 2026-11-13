@@ -83,7 +83,7 @@ void func_002AE340(UnkStage *stage, u16 entry);
 void func_00377DB0(UnkActor *actor, s32 index);
 void func_002ADCC0(UnkStage *stage, s32 id);
 void func_00341B00(void *object, s32 arg1);
-void func_00341C30(void *ref);
+void __ct__10UnkIntListFv(void *ref);
 void func_00378090(UnkActor *actor);
 void func_003777F0(UnkActor *actor);
 void func_00396B30(void);
@@ -900,7 +900,7 @@ UnkActor *func_0032E5B0(UnkActor *actor) {
     __ct__11igMatrix44fFv(actor->unk178);
     actor->unk1C0 = -1;
     actor->unk1B8 = 0;
-    func_00341C30(&actor->unk210);
+    __ct__10UnkIntListFv(&actor->unk210);
     return actor;
 }
 

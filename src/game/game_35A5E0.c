@@ -68,12 +68,8 @@ typedef struct UnkView {
     /* 0x08 */ UnkCamera *camera;
 } UnkView;
 
-/* The int list of game_341B00 (func_00341C30 constructs, func_00341C40 destroys). */
+/* The int list of game_341B00 (UnkIntList, game/actor.h). */
 typedef struct UnkIntNode UnkIntNode;
-typedef struct UnkIntList {
-    /* 0x00 */ UnkIntNode *head;
-    /* 0x04 */ s32 count;
-} UnkIntList;
 
 /* An RGBA colour, copied byte by byte. */
 typedef struct UnkColor {
@@ -275,8 +271,8 @@ void func_003A4780(UnkObj3A4780 *obj, s32 flags);
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
 UnkIntNode *func_00341B00(UnkIntNode *node, s32 flags);
-UnkIntList *func_00341C30(UnkIntList *list);
-UnkIntList *func_00341C40(UnkIntList *list, s32 flags);
+UnkIntList *__ct__10UnkIntListFv(UnkIntList *list);
+UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags);
 void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 void func_003A5010(void *p, s32 flags);
 
@@ -420,12 +416,12 @@ UnkBoard *func_0035A690(UnkBoard *board) {
     board->ref78._ptr = NULL;
     board->ref80._ptr = NULL;
     board->ref84._ptr = NULL;
-    func_00341C30(&board->listAC);
+    __ct__10UnkIntListFv(&board->listAC);
     board->refB8._ptr = NULL;
     board->refBC._ptr = NULL;
     board->refC0._ptr = NULL;
     board->refC4._ptr = NULL;
-    func_00341C30(&board->listCC);
+    __ct__10UnkIntListFv(&board->listCC);
     board->refE4._ptr = NULL;
     board->refE8._ptr = NULL;
     board->refEC._ptr = NULL;
@@ -505,12 +501,12 @@ UnkBoard *func_0035AB40(UnkBoard *board, s32 flags) {
         board->refEC.~igRef();
         board->refE8.~igRef();
         board->refE4.~igRef();
-        func_00341C40(&board->listCC, -1);
+        __dt__10UnkIntListFv(&board->listCC, -1);
         board->refC4.~igRef();
         board->refC0.~igRef();
         board->refBC.~igRef();
         board->refB8.~igRef();
-        func_00341C40(&board->listAC, -1);
+        __dt__10UnkIntListFv(&board->listAC, -1);
         board->ref84.~igRef();
         board->ref80.~igRef();
         board->ref78.~igRef();
@@ -558,7 +554,7 @@ void func_0035CB90(UnkBoard *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *d
                 mem = func_0014F420(sizeof(UnkIntList));
                 list = (UnkIntList *)mem;
                 if (mem != NULL) {
-                    list = func_00341C30((UnkIntList *)mem);
+                    list = __ct__10UnkIntListFv((UnkIntList *)mem);
                 }
                 D_005033A0->lists[i * 16 + j] = list;
                 while (*p != 0xFF) {
@@ -601,7 +597,7 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
     if (D_005033A0->lists != NULL) {
         for (i = 0; i < D_005033A0->sizes[0]->w * D_005033A0->sizes[0]->h; i++) {
             for (j = 0; j < 16; j++) {
-                func_00341C40(D_005033A0->lists[i * 16 + j], 1);
+                __dt__10UnkIntListFv(D_005033A0->lists[i * 16 + j], 1);
             }
         }
         Board_free(D_005033A0->lists);
@@ -631,7 +627,7 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
         if (Board_isValid(board, i)) {
             entry = Stage_entry(board->ids[i]);
             if (entry->unk170 != NULL) {
-                func_00341C40(entry->unk170, 1);
+                __dt__10UnkIntListFv(entry->unk170, 1);
                 entry->unk170 = NULL;
             }
             func_002ADCC0(D_004869B0, board->ids[i]);
