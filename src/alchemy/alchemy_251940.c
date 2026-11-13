@@ -186,13 +186,13 @@ void func_00251E10(void)
 }
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_00251EF0(int r, int on, int test)
 {
     int b;
     unsigned int f;
-    int n = ((D_004742F0[D_0047A9D0] >> 23) & 1) ? D_0047C6F8 : 0;
+    int n;
     int i;
+    if ((D_004742F0[D_0047A9D0] >> 23) & 1) n = D_0047C6F8; else n = 0;
     for (i = 0; i <= n; i++) {
         f = D_004742F0[i];
         b = (f >> 1) & 1;
@@ -207,9 +207,6 @@ extern "C" int func_00251EF0(int r, int on, int test)
     }
     return r;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251EF0);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" int func_00251FD0(int r)
@@ -1103,12 +1100,11 @@ extern int D_003F8DA0;
 
 extern "C" void func_00259590(unsigned int kind)
 {
-    int i;
-    int n;
-    void** buf;
-
     switch (kind) {
     case 11: {
+        int i;
+        int n;
+        void** buf;
         Ps2PoolObj* p;
         Ps2PoolLink* l;
         buf = (void**)func_0018BD90(D_0047D040 * 4, 7);
@@ -1144,7 +1140,10 @@ extern "C" void func_00259590(unsigned int kind)
         break;
     }
     case 13: {
+        int n;
+        void** buf;
         Ps2PoolC* p = D_0047A4D8;
+        int i;
         buf = (void**)func_0018BD90(D_0047D050 * 4, 7);
         n = 0;
         if (buf != NULL) {
@@ -1162,7 +1161,10 @@ extern "C" void func_00259590(unsigned int kind)
         break;
     }
     case 3: {
+        int n;
+        void** buf;
         Ps2PoolLink* p = D_00474408;
+        int i;
         buf = (void**)func_0018BD90(D_0047D018 * 4, 7);
         n = 0;
         if (buf != NULL) {
@@ -1180,7 +1182,10 @@ extern "C" void func_00259590(unsigned int kind)
         break;
     }
     case 10: {
+        int n;
+        void** buf;
         Ps2VramBlock* p = D_0047D6B8;
+        int i;
         buf = (void**)func_0018BD90(D_0047D020 * 4, 7);
         n = 0;
         if (buf != NULL) {
@@ -1198,7 +1203,10 @@ extern "C" void func_00259590(unsigned int kind)
         break;
     }
     case 9: {
+        int n;
+        void** buf;
         Ps2Alarm* p = D_0047D520;
+        int i;
         buf = (void**)func_0018BD90(D_0047D028 * 4, 7);
         n = 0;
         if (buf != NULL) {
@@ -1216,7 +1224,10 @@ extern "C" void func_00259590(unsigned int kind)
         break;
     }
     case 7: {
+        int n;
+        void** buf;
         Ps2PoolD* p = D_0047A858;
+        int i;
         buf = (void**)func_0018BD90(D_0047D030 * 4, 7);
         n = 0;
         if (buf != NULL) {
@@ -1234,7 +1245,10 @@ extern "C" void func_00259590(unsigned int kind)
         break;
     }
     case 8: {
+        int n;
+        void** buf;
         Ps2PoolLink* p = D_0047A860;
+        int i;
         buf = (void**)func_0018BD90(D_0047D038 * 4, 7);
         n = 0;
         if (buf != NULL) {
