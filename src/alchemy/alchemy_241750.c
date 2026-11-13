@@ -144,11 +144,11 @@ extern "C" int func_002418C0(s64 id, int* out)
     return n;
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_00241930(int count, int i)
 {
     int found = 0;
-    for (; i <= D_0047A420; i++) {
+    int last = D_0047A420;
+    for (; i <= last; i++) {
         unsigned int j;
         s64 bits;
         int n;
@@ -169,9 +169,6 @@ extern "C" int func_00241930(int count, int i)
     }
     return found;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00241930);
-#endif
 
 extern "C" void func_002419A0()
 {
