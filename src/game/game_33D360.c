@@ -79,10 +79,38 @@ typedef struct UnkBankList33D {
 } UnkBankList33D;
 
 /* An object func_0033D810 resets while flags bit 0 is clear (view). */
+/* A texture cut from an image (game_337FF0's UnkTexSlot, 0x28 bytes; the fields used here). */
+typedef struct UnkTexSlot33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s32 refs;
+    /* 0x08 */ char pad08[0xC];
+    /* 0x14 */ s32 texture;
+} UnkTexSlot33D;
+
+/* A rectangle of floats (game_337FF0's UnkRectF). */
+typedef struct UnkRectF33D {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ f32 unk8;
+    /* 0xC */ f32 unkC;
+} UnkRectF33D;
+
+typedef struct UnkVec4f33D {
+    f32 x, y, z, w;
+} UnkVec4f33D;
+
+/* An object func_0033D810 resets while flags bit 0 is clear (view): a textured rectangle,
+ * its bounds and four corners (func_0033D8E0). */
 typedef struct UnkSlot33D {
     /* 0x00 */ u32 flags;
-    /* 0x04 */ char pad04[0x64];
-    /* 0x68 */ void *unk68;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ char pad14[4];
+    /* 0x18 */ UnkVec4f33D corners[4];
+    /* 0x58 */ char pad58[0x10];
+    /* 0x68 */ UnkTexSlot33D *unk68;
 } UnkSlot33D;
 
 extern "C" {
@@ -252,7 +280,58 @@ extern "C" UnkSlot33D *func_0033D7B0(UnkSlot33D *obj, s32 flags) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D810);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D8E0);
+class igImage;
+extern "C" UnkTexSlot33D *func_0033CB00(void *mem);
+extern "C" void func_0033CD70(UnkTexSlot33D *slot, igImage *source, UnkRectF33D *rect);
+
+static inline void func_0033D8E0_set(UnkVec4f33D *v, f32 x, f32 y, f32 z, f32 w) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
+    v->w = w;
+}
+
+/* Sets a texture's two visual-context modes (0x21C, 0x224) on or off. */
+static inline void func_0033D8E0_mode(UnkSlot33D *slot, int on) {
+    igVisualContext *context = D_00486518->context;
+    UnkTexSlot33D *tex = slot->unk68;
+
+    context->vfunc21C(tex->texture, on);
+    context->vfunc224(tex->texture, on);
+}
+
+/* Sets a rectangle up once (flags bit 0): its bounds, four corners and a texture cut from the
+ * image; flags bit 1 selects the texture's two visual-context modes. */
+extern "C" void func_0033D8E0(UnkSlot33D *slot, igImage *image, UnkRectF33D *rect, s32 flags) {
+    void *mem;
+
+    UnkTexSlot33D *tex;
+
+    if (!(slot->flags & 1)) {
+        slot->flags = 1;
+        slot->unk4 = rect->unk0;
+        slot->unk8 = rect->unk4;
+        slot->unkC = rect->unk8;
+        slot->unk10 = rect->unkC;
+        func_0033D8E0_set(&slot->corners[0], rect->unkC, rect->unk4, 0.0f, 1.0f);
+        func_0033D8E0_set(&slot->corners[1], rect->unk8, rect->unk4, 0.0f, 1.0f);
+        func_0033D8E0_set(&slot->corners[2], rect->unkC, rect->unk0, 0.0f, 1.0f);
+        func_0033D8E0_set(&slot->corners[3], rect->unk8, rect->unk0, 0.0f, 1.0f);
+        mem = func_0014F420(0x28);
+        tex = (UnkTexSlot33D *)mem;
+        if (mem) {
+            tex = func_0033CB00(mem);
+        }
+        slot->unk68 = tex;
+        func_0033CD70(slot->unk68, image, rect);
+        slot->unk68->refs++;
+        if (flags & 2) {
+            func_0033D8E0_mode(slot, 1);
+        } else {
+            func_0033D8E0_mode(slot, 0);
+        }
+    }
+}
 
 typedef struct UnkQuad33D {
     f32 x, y, z, w;
