@@ -680,58 +680,7 @@ extern u8 *D_00504158;
 extern void *D_004FE900;
 extern u16 D_00504090;
 }
-#ifdef NON_MATCHING
-extern "C" s32 func_003845A0(void) {
-    UnkActor *actor = &D_00502FF0;
-
-    switch (D_0048FD40.step) {
-    case 0:
-        if (func_002B1F30(D_004FE87C, 2) == 0) {
-            break;
-        }
-        D_0048FD40.step++;
-    case 1: {
-        s32 start;
-        s32 end;
-        u8 *entry;
-        u8 *data;
-        u8 *dataEnd;
-
-        D_00504158 = func_002B1EA0(D_004FE87C);
-        start = ((s32 *)D_00504158)[0];
-        end = ((s32 *)D_00504158)[1] + 4;
-        if (D_004FE900 == NULL) {
-            D_004FE900 = func_0014F490(0x1000, 1);
-        }
-        memcpy(D_004FE900, start + D_00504158, end - start);
-        entry = D_00504158 + (((s32 *)D_00504158)[1] + 4);
-        entry += *(s32 *)entry;
-        entry += 4;
-        data = entry + (entry[0] | (entry[1] << 8) | (entry[2] << 16) | (entry[3] << 24));
-        dataEnd = entry + (entry[4] | (entry[5] << 8) | (entry[6] << 16) | (entry[7] << 24)) + 4;
-        if (func_00318890(0x43A) != 0) {
-            u8 slot = func_002ADF00(D_004869B0, -1, (D_00504090 | 0xFF160000) & 0x7FFFFFFF, 0x20000000, data,
-                                    dataEnd - data);
-            func_0032A880(actor, 2)[1] = slot;
-        } else {
-            u8 slot = func_002ADF00(D_004869B0, -1, (actor->info->id | 0xFF160000) & 0x7FFFFFFF, 0x20000000,
-                                    data, dataEnd - data);
-            func_0032A880(actor, 2)[1] = slot;
-        }
-        D_0048FD40.step++;
-    } break;
-    case 2: {
-        u8 slot = func_0032A880(actor, 2)[1];
-        if (func_003362F0(D_004869B0->entries[slot]) != 0) {
-            return 1;
-        }
-    } break;
-    }
-    return 0x80;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003845A0);
-#endif
 
 s32 func_003847F0(void) {
     func_00364420(D_00503230.current);
