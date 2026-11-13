@@ -240,9 +240,217 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002ED600);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EE6A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EEC30);
+extern "C" {
+extern u16 D_004FE920;
+extern u16 D_004FE922;
+extern u16 D_00486652;
+extern u8 D_0041BE60[][8];
+void func_00306210(UnkBattleObj *obj);
+s32 func_0036A5B0(void *board, u16 x, u16 y);
+void func_00306350(UnkBattleObj *obj);
+void func_0030B290(UnkTextBuf *buf, s32 tag, s32 value);
+void func_00345060(UnkTextBuf *a, UnkTextBuf *b, s32 arg2);
+void *func_0014F420(u32 size);
+}
+/* A new text buffer (`new` written out, game1 ruling; as game_39B9F0's). */
+static inline UnkTextBuf *UnkTextBuf_create(void) {
+    UnkTextBuf *buf = (UnkTextBuf *)func_0014F420(0x1210);
 
+    if (buf != NULL) {
+        buf = func_0030A220(buf);
+    }
+    return buf;
+}
+
+extern "C" {
+extern s32 D_0049BAF8;
+extern u8 D_004206D0[][8];
+void func_00344CB0(UnkTextBuf *a, UnkTextBuf *b, s32 arg2);
+}
+#ifdef NON_MATCHING
+/* Battle opcode (step D_0048FD40.step): func_002EEFF0's twin for the tile values. Step 0 shows
+ * tile D_0048FDE0.vars.unk14E in window 0; step 1 steps the tile (pad 0x800/0x400, wrapping at
+ * 64), moves side 0's cursor (0x20/0x80), changes the tile's value under it by one (0x10 up to
+ * 100, 0x40 down to 0) and redraws, and leaves on 0x2000. */
+extern "C" s32 func_002EEC30(void) {
+    UnkBattleObj *obj = D_004FDFD0->objs[0];
+    UnkBattleSide *side = D_004FDFD0->sides[0];
+    UnkTextWindow *win = D_004FDFD0->msgs->windows[0];
+    bool changed = false;
+    UnkTextBuf *text;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        D_0049BAF8 = D_0048FDE0.vars.unk14E;
+        text = UnkTextBuf_create();
+        func_0030C580(win);
+        func_0030A2A0(text);
+        func_0030A2A0(&win->buf);
+        func_0030B290(text, 0x4102, D_0048FDE0.vars.unk14E);
+        func_0030BB00(text);
+        if (!(win->flags & 0x800000)) {
+            win->speed = 0.0f;
+        }
+        func_0030C5D0(win, text->data);
+        obj->flags |= 4;
+        func_0030A250(text, 1);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (D_00486652 & 0x2000) {
+            return 1;
+        }
+        if (D_00486652 & 0x800) {
+            changed = true;
+            D_0049BAF8--;
+        } else if (D_00486652 & 0x400) {
+            changed = true;
+            D_0049BAF8++;
+        }
+        if (D_0049BAF8 < 0) {
+            D_0049BAF8 += 64;
+        } else if (D_0049BAF8 >= 64) {
+            D_0049BAF8 -= 64;
+        }
+        if (D_00486652 & 0x20) {
+            side->base++;
+            if (side->base >= side->unk06) {
+                side->base -= side->unk06;
+            }
+            changed = true;
+        } else if (D_00486652 & 0x80) {
+            if (side->base == 0) {
+                side->base = side->unk06 - 1;
+            } else {
+                side->base--;
+            }
+            changed = true;
+        }
+        if (D_00486652 & 0x10) {
+            D_004206D0[D_0048FDE0.vars.unk14E][side->base]++;
+            if (D_004206D0[D_0048FDE0.vars.unk14E][side->base] > 100) {
+                D_004206D0[D_0048FDE0.vars.unk14E][side->base] = 100;
+            }
+            changed = true;
+        } else if (D_00486652 & 0x40) {
+            if (D_004206D0[D_0048FDE0.vars.unk14E][side->base] > 0) {
+                D_004206D0[D_0048FDE0.vars.unk14E][side->base]--;
+            }
+            changed = true;
+        }
+        if (changed) {
+            D_0048FDE0.vars.unk14E = D_0049BAF8;
+            text = UnkTextBuf_create();
+            func_0030C580(win);
+            func_0030A2A0(text);
+            func_0030A2A0(&win->buf);
+            func_0030B290(text, 0x4102, D_0048FDE0.vars.unk14E);
+            func_0030BB00(text);
+            if (!(win->flags & 0x800000)) {
+                win->speed = 0.0f;
+            }
+            func_0030C5D0(win, text->data);
+            func_00306350(obj);
+            obj->flags |= 2;
+            func_0030A250(text, 1);
+            func_00306210(D_004FDFD0->objs[9]);
+            func_00344CB0(D_004FDFD0->texts[9], D_004FDFD0->texts2[9], 0);
+            func_00306350(D_004FDFD0->objs[9]);
+            D_004FDFD0->objs[9]->flags |= 2;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EEC30);
+#endif
+
+#ifdef NON_MATCHING
+/* Battle opcode (step D_0048FD40.step): the level editor of the board cell under the cursor.
+ * Step 0 shows the value of entry side 0's cursor in window 0; step 1 moves the cursor (pad
+ * 0x20/0x80, wrapping at the side's count), changes the value by one (0x10 up to 100, 0x40 down
+ * to 0) and redraws, and leaves on 0x2000. */
+extern "C" s32 func_002EEFF0(void) {
+    UnkBattleObj *obj = D_004FDFD0->objs[0];
+    UnkBattleSide *side = D_004FDFD0->sides[0];
+    UnkTextWindow *win = D_004FDFD0->msgs->windows[0];
+    s32 row = func_0036A5B0(D_005033A0, D_004FE920, D_004FE922);
+    bool changed = false;
+    UnkTextBuf *text;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        text = UnkTextBuf_create();
+        func_0030C580(win);
+        func_0030A2A0(text);
+        func_0030A2A0(&win->buf);
+        func_0030B290(text, 0x4102, D_0048FDE0.vars.unk14E);
+        func_0030BB00(text);
+        if (!(win->flags & 0x800000)) {
+            win->speed = 0.0f;
+        }
+        func_0030C5D0(win, text->data);
+        obj->flags |= 4;
+        func_0030A250(text, 1);
+        D_0048FD40.step++;
+        break;
+    case 1:
+        if (D_00486652 & 0x2000) {
+            return 1;
+        }
+        if (D_00486652 & 0x20) {
+            side->base++;
+            if (side->base >= side->unk06) {
+                side->base -= side->unk06;
+            }
+            changed = true;
+        } else if (D_00486652 & 0x80) {
+            if (side->base == 0) {
+                side->base = side->unk06 - 1;
+            } else {
+                side->base--;
+            }
+            changed = true;
+        }
+        if (D_00486652 & 0x10) {
+            D_0041BE60[row][side->base]++;
+            if (D_0041BE60[row][side->base] > 100) {
+                D_0041BE60[row][side->base] = 100;
+            }
+            changed = true;
+        } else if (D_00486652 & 0x40) {
+            if (D_0041BE60[row][side->base] > 0) {
+                D_0041BE60[row][side->base]--;
+            }
+            changed = true;
+        }
+        if (changed) {
+            text = UnkTextBuf_create();
+            func_0030C580(win);
+            func_0030A2A0(text);
+            func_0030A2A0(&win->buf);
+            func_0030B290(text, 0x4102, D_0048FDE0.vars.unk14E);
+            func_0030BB00(text);
+            if (!(win->flags & 0x800000)) {
+                win->speed = 0.0f;
+            }
+            func_0030C5D0(win, text->data);
+            func_00306350(obj);
+            obj->flags |= 2;
+            func_0030A250(text, 1);
+            func_00306210(D_004FDFD0->objs[8]);
+            func_00345060(D_004FDFD0->texts[8], D_004FDFD0->texts2[8], 0);
+            func_00306350(D_004FDFD0->objs[8]);
+            D_004FDFD0->objs[8]->flags |= 2;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EEFF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EF320);
 

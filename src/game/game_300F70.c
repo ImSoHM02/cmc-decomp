@@ -266,7 +266,64 @@ extern "C" s32 func_00302BD0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302BD0);
 #endif
 
+/* The song record D_0049BF34 points to (view; game_2F5850's UnkSong reads 0x0E). */
+typedef struct UnkSong300 {
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ s16 volume;
+    /* 0x06 */ char pad06[0x11];
+    /* 0x17 */ u8 voiceL;
+    /* 0x18 */ u8 voiceR;
+    /* 0x19 */ u8 core;
+} UnkSong300;
+
+extern "C" {
+s32 sceSdRemote(s32 arg, s32 command, ...);
+}
+#ifdef NON_MATCHING
+/* Queue command: sets the song's volume to D_0049BE90 (at most 0x7F) on its two voices, both
+ * sides each at full scale when bit 0 of D_00492640 is set (left voice left only, right voice
+ * right only), else half on all four, then drops the command at the ring's read pointer. */
+extern "C" s32 func_00302C70(void) {
+    extern UnkSong300 *D_0049BF34;
+    extern u8 D_00492640;
+    extern s32 D_0049BE94;
+    extern u8 D_0049BD87;
+    extern s32 *D_0049BD8C;
+    extern s32 D_0049BD90[];
+    extern u8 D_0049BE90;
+    UnkSong300 *song;
+
+    D_0049BF34->volume = D_0049BE90;
+    if (D_0049BF34->volume > 0x7F) {
+        D_0049BF34->volume = 0x7F;
+    }
+    sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceL << 1) | 0x200, 0xEB3);
+    sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceR << 1) | 0x200, 0xEB3);
+    song = D_0049BF34;
+    if (D_00492640 & 1) {
+        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1), song->volume * 0x3FFF / 127);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1) | 0x100, 0);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1), 0);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1) | 0x100, song->volume * 0x3FFF / 127);
+    } else {
+        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1), song->volume * 0x3FFF / 127 >> 1);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1) | 0x100, song->volume * 0x3FFF / 127 >> 1);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1), song->volume * 0x3FFF / 127 >> 1);
+        sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1) | 0x100, song->volume * 0x3FFF / 127 >> 1);
+    }
+    D_0049BE94 = 0;
+    if (D_0049BD87 != 0) {
+        D_0049BD8C++;
+        if (D_0049BD8C == (s32 *)&D_0049BE90) {
+            D_0049BD8C = D_0049BD90;
+        }
+        D_0049BD87--;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302C70);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302FC0);
 
