@@ -212,7 +212,7 @@ s32 func_00326210(void);
 s32 func_003270B0(void); s32 func_00327370(void); s32 func_00328830(void);
 s32 func_00328AE0(void); UnkGridCell *func_00328E70(UnkGridBoard *board, igVec3f *pos); s32 func_00328FD0(void);
 s32 func_00329340(void);   
-s32 func_0032A8F0(void); s32 func_0032ACF0(void); s32 func_0032B020(void);
+s32 func_0032A8F0(void); s32 func_0032ACF0(void); void func_0032B020(UnkActor *actor, s32 slot);
 void *func_00324FF0(void *p);
 void *func_00325020(void *p, s32 flags);
 void func_00325090(void);
@@ -1092,4 +1092,62 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032A8F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032ACF0);
 
+extern "C" {
+void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
+void func_00377DB0(UnkActor *actor, s32 slot);
+void func_0032B350(UnkActor *actor, s32 slot, s32 index);
+s32 func_002AE340(UnkStage *stage, s32 slot);
+}
+#ifdef NON_MATCHING
+void func_0032B020(UnkActor *actor, s32 slot) {
+    s32 i;
+    u8 *ids;
+
+    switch (slot) {
+    case 0:
+        ids = actor->ids0;
+        break;
+    case 1:
+        ids = actor->ids1;
+        break;
+    case 2:
+        ids = actor->ids2;
+        break;
+    case 3:
+        ids = actor->ids3;
+        break;
+    case 4:
+        ids = actor->ids4;
+        break;
+    default:
+        ids = NULL;
+        break;
+    }
+    if (actor->unk11C == slot) {
+        if (actor->unk124 >= 0 && actor->unk128 >= 0) {
+            func_00377E30(actor, actor->unk124, actor->unk128, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
+        } else {
+            func_00377E30(actor, 0, 0, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
+        }
+        actor->unk1D0 = 0;
+    }
+    for (i = 0; i < 8; i++) {
+        func_0032B350(actor, slot, i);
+        if (slot == 0) {
+            break;
+        }
+    }
+    func_00377DB0(actor, slot);
+    for (i = 0; i < 8; i++) {
+        if (ids[i] != 0xFF) {
+            func_002AE340(D_004869B0, ids[i]);
+            ids[i] = 0xFF;
+        }
+        if (slot == 0) {
+            break;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032B020);
+#endif
