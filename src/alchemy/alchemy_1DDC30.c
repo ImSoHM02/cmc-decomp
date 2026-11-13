@@ -11451,7 +11451,39 @@ extern "C" void func_0020A800(igObject* a, igObject* b) {
     func_00209080(func_00208A10(b, a), (igTransform*)b, (igCommonTraversal*)a);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A850);
+extern "C" void func_0022AA20(igSorter* sorter, igLightSet* set, igAttrStackManager* manager);
+
+/* hand: alch437. igLightSet's common-traversal callback: hands the set to func_0022AA20
+   with the sorter, then caches every light's position (and the direction of directional
+   and spot lights) in eye space, through the model-view top times the inverse view. */
+extern "C" int func_0020A850(igCommonTraversal* traversal, igLightSet* set) {
+    func_0022AA20(traversal->_sorter, set, traversal->_attrStack);
+    igAttrStackManager* manager = traversal->_attrStack;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_cachedOverride >= 0) {
+        top = ((igModelViewMatrixAttr**)stack->_data)[stack->_cachedOverride];
+    } else if (stack->_count != 0) {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    } else {
+        top = (igModelViewMatrixAttr*)(igAttr*)stack->_default;
+    }
+    float m[4][4];
+    func_001D9B90((igMatrix44f*)m, &top->_m, &traversal->_viewMatInv);
+    for (int i = 0; i < set->_lights->_count; i++) {
+        igLightAttr* light = ((igLightAttr**)set->_lights->_data)[i];
+        igVec3f position;
+        func_001DC690(&position, (igVec3f*)((char*)light + igLightAttr_k_position->_offset), (igMatrix44f*)m);
+        light->_cachedPosition = position;
+        if (light->_lightType == IG_GFX_LIGHT_TYPE_DIRECTIONAL || light->_lightType == IG_GFX_LIGHT_TYPE_SPOT) {
+            igVec3f direction;
+            func_001DC620(&direction, (igVec3f*)((char*)light + igLightAttr_k_direction->_offset), (igMatrix44f*)m);
+            light->_cachedDirection = direction;
+        }
+    }
+    return 0;
+}
 
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 extern "C" int func_0020EF40(igAttrSet* set, igCommonTraversal* traversal);
