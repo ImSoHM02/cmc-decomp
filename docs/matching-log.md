@@ -7780,3 +7780,15 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch451.
 - Guarded with a row: `func_00186160` (range all free, 11 lines, s0/s1/s2 colouring only).
   `table = startTable;` before `if (size == 0) return 0;` and a `break` on `state != 1` gave the
   target's branch layout.
+
+## alch455
+alchemy_1169E0 upper half (chain alch1169lo), after alch453.
+- Exact and bare (full build OK), each on its first try from the asm: `func_00183590` (igMallocMemoryPool
+  free path for `_bit29` blocks, shared record user count, 232 bytes), `func_001855F0` (igStandardQueue
+  ring-buffer resize, 236), igStandardQueue `vfunc64` (remove, vfunc60's twin, 276), igPsx2File `vfunc64`
+  (read, 280) and `vfunc6C` (write, 264). A byte-count local (`bytes`) used both as a memmove size and as
+  the second copy's offset kept one register as the target does.
+- Guarded with rows: `func_00152580` (second loop's s1/s2 colouring only), igStackMemoryPool `vfuncC0`
+  (vfuncC4's body inlined; a `static inline` helper gives the layout, 9 lines of a2/a3 colouring left).
+- Not possible without a signature change: igStandardQueue `vfunc70` and `vfunc78` take an
+  `unsigned int` (a1 after the igResult return slot) and return igResult, but their symbols are `...Fv`.
