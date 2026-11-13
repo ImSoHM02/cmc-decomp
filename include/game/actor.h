@@ -163,7 +163,8 @@ typedef struct UnkActor {
     /* 0x1C5 */ u8 unk1C5;
     /* 0x1C6 */ char pad1C6[2];
     /* 0x1C8 */ s32 unk1C8;
-    /* 0x1CC */ char pad1CC[8];
+    /* 0x1CC */ char pad1CC[4];
+    /* 0x1D0 */ s32 unk1D0;
     /* 0x1D4 */ u8 ids0[1];
     /* 0x1D5 */ u8 ids1[8];
     /* 0x1DD */ u8 ids2[8];

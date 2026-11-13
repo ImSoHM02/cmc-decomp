@@ -7311,3 +7311,8 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - `func_003161F0` (game_312140): row only, parked as difference 17 (recursion inlined three levels, deeper levels call the out-of-line Alchemy accessors).
 - `func_00302C70`: the `s16 *` clamp pointer gives the same 2 diff. `func_003ACF90`: an `s32` local for 0x11 is propagated, `u32 sub` worse (123). Rows updated.
 - blockscan: `func_003066B0` (short padded loop, difference 4), `func_00374520` (`jal; nop; nop`, 33) skipped.
+
+## gamefresh19
+- `func_0034DD40` (game_34A070, 139 instructions, 556 bytes) exact: the card-evolution check on a stack copy of the current actor. Levers: a unit-local `UnkActorTemp34A` view (actor, list at 0x210, info at 0x240); `copy = (UnkActor *)&tmp` set right after the two constructors and `copy->info = &tmp.infoData` only after both card records (an earlier store makes 2.3 reload `actor->info`); the first card record written out with `s32 id = info->id` (the game's `andi` in both arms), the second through `Actor_cardRecordId`; `s32 type` declared before `u16 record` (s2/s3); `s8 oldLevel = actor->info->level` for the game's `lb` (an `(s8)` cast is folded back to `lbu`); `return 1` in each arm.
+- `func_0032B020` (game_3239B0) guarded, 99 vs 101: the -1.0f arguments' register (f12 copied in the game, f15 in 2.3) and two loop-slot differences like known difference 19 (row). New `actor.h` field `unk1D0`.
+- `func_002B1080` (game_2AFC10) guarded, equiv_check OK: 16 diffs, FP colouring of the first two loops only (row).

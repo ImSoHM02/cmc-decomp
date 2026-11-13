@@ -71,6 +71,7 @@ s32 func_0034C5D0(UnkTextBuf *pkt);
 s32 func_0034D4D0(UnkTextBuf *pkt);
 s32 func_0034D600(UnkTextBuf *pkt);
 s32 func_0034DB50(UnkTextBuf *pkt);
+s32 func_0034DD40(UnkTextBuf *pkt);
 s32 func_0034DC10(UnkTextBuf *pkt);
 s32 func_0034DCB0(UnkTextBuf *pkt);
 s32 func_0034DF70(UnkTextBuf *pkt);
@@ -97,7 +98,7 @@ s32 func_00353100(UnkTextBuf *pkt);
 s32 func_00353B10(UnkTextBuf *pkt);
 s32 func_0034A710(void); s32 func_0034B050(void); s32 func_0034B490(void); s32 func_0034BAF0(void);
 s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 func_0034D630(void);
-s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DD40(void); s32 func_0034DFD0(void);
+s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(void);
 s32 func_0034E800(void); s32 func_0034F100(void); s32 func_0034F160(void); s32 func_0034F7A0(void);
 s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(void); s32 func_00350380(void);
 s32 func_003506F0(void); s32 func_00350A90(void); s32 func_00351630(void); s32 func_00351EA0(void);
@@ -410,7 +411,81 @@ s32 func_0034DD30(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034DD40);
+#include "string.h"
+/* func_0034DD40's stack actor: the actor (func_002D77C0 sets it up), its list and its info record. */
+typedef struct UnkActorTemp34A {
+    /* 0x000 */ char pad000[0x130];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ u8 state[0x3C];
+    /* 0x170 */ char pad170[0xA0];
+    /* 0x210 */ u8 list[0x30];
+    /* 0x240 */ UnkActorInfo infoData;
+} UnkActorTemp34A;
+
+/* A 14-byte record of the card table at D_0041AB90 (view). */
+typedef struct UnkCardRow34A {
+    /* 0x0 */ u8 unk0;
+    /* 0x1 */ char pad1[13];
+} UnkCardRow34A;
+
+extern "C" {
+extern UnkCardRow34A D_0041AB90[];
+void *func_002D77C0(u8 *object);
+void func_00341C30(void *list);
+void func_00341C40(void *list, s32 flags);
+void func_0038C590(UnkActor *actor, s32 arg1);
+s32 func_00391510(UnkActor *actor);
+}
+s32 func_0034DD40(UnkTextBuf *pkt) {
+    UnkActorTemp34A tmp;
+    UnkActor *actor = &D_004FEA30[D_004FE966];
+    UnkActor *copy;
+    UnkActorInfo *info;
+    s32 id;
+    s32 type;
+    u16 record;
+    s8 oldLevel;
+
+    func_002D77C0((u8 *)&tmp);
+    func_00341C30(tmp.list);
+    copy = (UnkActor *)&tmp;
+    info = actor->info;
+    id = info->id;
+    if (id == 0x115) {
+        s32 level = info->level;
+        u8 tier;
+
+        if (level < 3) {
+            tier = 0;
+        } else if (level < 6) {
+            tier = 1;
+        } else if (level < 8) {
+            tier = 2;
+        } else {
+            tier = 3;
+        }
+        record = tier + (actor->unk136 * 4 + 0x136);
+    } else {
+        record = id;
+    }
+    type = D_0041AB90[Actor_cardRecordId(actor)].unk0 & 0xF;
+    copy->info = &tmp.infoData;
+    memcpy((u8 *)copy + 0x134, (u8 *)actor + 0x134, 0x3C);
+    memcpy(copy->info, actor->info, 0x24);
+    oldLevel = actor->info->level;
+    copy->info->level = oldLevel + 1;
+    func_0038C590(copy, 0);
+    if (type != 0 && func_00391510(actor) == 0 && func_00391510(copy) != 0) {
+        pkt->data[pkt->writePos++] = 0;
+        func_0030A2E0(pkt, record);
+        func_00341C40(tmp.list, -1);
+        return 1;
+    } else {
+        pkt->data[pkt->writePos++] = 1;
+        func_00341C40(tmp.list, -1);
+        return 1;
+    }
+}
 
 s32 func_0034DF70(UnkTextBuf *pkt) {
     UnkActor *actor = &D_004FEA30[D_004FE966];
