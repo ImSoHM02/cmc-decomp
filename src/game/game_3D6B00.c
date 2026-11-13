@@ -155,6 +155,7 @@ void func_003D7770(UnkSoundStream *stream);
 void func_003D7810(UnkSoundStream *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
 void func_003D78D0(UnkSoundStream *stream, s32 n);
 s32 func_003D7960(UnkSoundStream *stream);
+s32 func_003D7980(UnkSoundStream *stream);
 void func_003D7B40(u32 *p1, s32 *n1, u32 *p2, s32 *n2, UnkSoundStream *stream, s32 pos);
 s32 func_003D7C20(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2, s32 m2);
 s32 func_003D7D70(u32 dst, void *src, s32 size);
@@ -338,7 +339,54 @@ s32 func_003D7960(UnkSoundStream *stream) {
     return stream->spuSent >= stream->spuSize;
 }
 
+#ifdef NON_MATCHING
+/* Sends what the ring holds to the SPU2 ring buffer, in 1 KB blocks: from the start while
+ * filling it (state 1), behind the play position while playing (state 2). Returns the bytes
+ * sent. */
+s32 func_003D7980(UnkSoundStream *stream) {
+    u32 p1;
+    u32 p2;
+    s32 n1;
+    s32 n2;
+    s32 sent = 0;
+
+    switch (stream->state) {
+    case 0:
+        return 0;
+    case 1:
+        p1 = stream->spuAddr + stream->spuSent % stream->spuSize;
+        n1 = stream->spuSize - stream->spuSent;
+        p2 = 0;
+        n2 = 0;
+        break;
+    case 2:
+        func_003D7B40(&p1, &n1, &p2, &n2, stream,
+                      (sceSdRemote(1, 0x8100, 0) & 0xFFFFFF) - stream->spuAddr);
+        break;
+    case 3:
+        return 0;
+    }
+    {
+        u8 *src = stream->ring +
+                  (stream->ringSize + (stream->writePos - stream->filled)) % stream->ringSize;
+        s32 size = stream->filled / 1024 * 1024;
+        s32 m1 = stream->ring + stream->ringSize - src;
+        s32 m2;
+
+        m1 = m1 < size ? m1 : size;
+        m2 = size - m1;
+        if (n1 + n2 >= 0x400 && m1 + m2 >= 0x400) {
+            sent = func_003D7C20(p1, n1, p2, n2, src, m1, stream->ring, m2);
+        }
+    }
+    stream->filled -= sent;
+    stream->spuSent += sent;
+    stream->spuPos = (stream->spuPos + sent) % stream->spuSize;
+    return sent;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7980);
+#endif
 
 /* The free space in the SPU ring buffer behind the play position `pos`, in whole 1 KB
  * blocks and up to two pieces; none while the play position is less than 1 KB ahead. */
