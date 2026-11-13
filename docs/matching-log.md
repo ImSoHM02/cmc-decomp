@@ -7203,3 +7203,11 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - `func_00387B50`: `s32 n` with `level`/`unk2_4` through `D_0048FDE0.items[n]` keeps `n` in a saved register (113 diff, 137 words). The colouring rows (`func_0037CAA0`, `func_00389E30`, `func_003A9030`): one try each on their next steps, no gain.
 - Skipped: `func_003882E0`, `func_003884D0`, `func_003886C0` (game_385700): the same mode switch as `func_00388150`, blocked by known differences 9 and 24.
 - Scripts in `build/gamefresh7/` (from gamefresh5's): `t.sh`, `put.py`, `getblk.py`, `addrow.py`, `unguard.py`, `blockscan.py`, `app.py`, `movrow.py`, `cands.txt`.
+
+## gamefresh8
+
+- `func_002E9000` (game_2E7D50, 428 bytes) exact: the card-record bitfields of `UnkBattleCard` written in source order through a `card` pointer, the `else` arm's `func_0038D180` argument read as `D_0048FDE0.cards[slot].id` (the game reads it off the base, not the pointer), `actor` assigned just before the `if` and declared before `slot` (declared after it, `slot` and `actor` swap `s0`/`s1`).
+- `func_00317B10` (5 diff, guarded): `igMatrix44f local = *matrix;` declared right before its use gives the game's copy-constructor call without the identity constructor. Left: the spill of `node` scheduled up into the prologue.
+- `func_003747E0` (guarded): blocked by known difference 10 (`nop` in the case compares' slots). An inline with early returns is not inlined when called as another inline's argument; called into a local, it is.
+- Not tried, split problem: `func_002F2710`, `func_002F4CF0` (game_2E7D50) and `func_002D9240` (game_2D2310) jump through tables in the shared `data_43DB24` piece (`jtbl_00441340`, `jtbl_00441410`, `jtbl_00441090`).
+- blockscan flags (skipped): see the hand-off; the unflagged rest is listed there.
