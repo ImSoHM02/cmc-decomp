@@ -622,7 +622,87 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2500);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2640);
 
+#ifdef NON_MATCHING
+extern "C" void func_0035A640(void);
+extern "C" void func_0036EB50(void);
+extern "C" void func_00305A90(void);
+extern "C" void func_0033C3D0(void);
+extern "C" void func_0031EBB0(void);
+extern "C" s32 func_002AE340(UnkStage *stage, s32 slot);
+extern "C" void func_00321BA0(void *arg);
+extern "C" s32 func_002A97E0(void);
+extern "C" void func_002AA810(void *slot);
+extern "C" void func_002A9900(void);
+extern "C" void func_0031EB70(void);
+extern "C" void func_0033C380(void);
+extern "C" void func_00305A30(void);
+extern "C" void func_0036EB00(void);
+extern "C" void func_0035A5E0(void);
+extern "C" void *D_00486518;
+extern "C" u8 D_00486550;
+extern "C" s64 D_00493380;
+
+/* Multi-step opcode (D_0048FD40.step): step 0 calls five subsystem routines and func_002AE340
+ * on the 256 stage slots, step 1 waits until no clip has flags bit 0, step 7 calls the seven
+ * matching routines in reverse order; returns 0x81 at step 8. */
+extern "C" s32 func_002F2710(void) {
+    s32 i;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        func_0035A640();
+        func_0036EB50();
+        func_00305A90();
+        func_0033C3D0();
+        func_0031EBB0();
+        for (i = 0; i < 256; i++) {
+            func_002AE340(D_004869B0, i);
+        }
+        D_0048FD40.step++;
+    case 1:
+        for (i = 0; i < 320; i++) {
+            UnkClip *clip = &D_004869B0->clips[(u32)i];
+            if (clip && (clip->flags & 1) == 1) {
+                break;
+            }
+        }
+        if (i == 320) {
+            func_00321BA0(D_00486518);
+            D_0048FD40.step++;
+        }
+        break;
+    case 2:
+        if (func_002A97E0() == 0) {
+            D_0048FD40.step++;
+        }
+        break;
+    case 3:
+    case 4:
+    case 5:
+        D_0048FD40.step++;
+        break;
+    case 6:
+        D_0048FD40.step++;
+        break;
+    case 7:
+        D_00493380 = 0;
+        func_002AA810(&D_00486550);
+        func_002A9900();
+        func_0031EB70();
+        func_0033C380();
+        func_00305A30();
+        func_0036EB00();
+        func_0035A5E0();
+        D_0048FD40.step++;
+        break;
+    case 8:
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2710);
+#endif
 
 extern "C" {
 s32 func_002B75F0(s32 range);
