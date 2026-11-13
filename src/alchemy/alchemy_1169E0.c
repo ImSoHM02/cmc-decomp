@@ -11340,7 +11340,33 @@ void igDirEntry::vfunc58() {
 void igDirEntry::vfunc5C(igObject* object) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AFD0);
+/* Registers the directory entry classes and igInfo/igResource where they aren't yet. */
+extern "C" void func_0013AFD0() {
+    if (!igDirEntry::_Meta || !igDirEntry::_Meta->isRegistered()) {
+        igDirEntry::registerClass();
+    }
+    if (!igObjectDirEntry::_Meta || !igObjectDirEntry::_Meta->isRegistered()) {
+        igObjectDirEntry::registerClass();
+    }
+    if (!igMemoryDirEntry::_Meta || !igMemoryDirEntry::_Meta->isRegistered()) {
+        igMemoryDirEntry::registerClass();
+    }
+    if (!igExternalDirEntry::_Meta || !igExternalDirEntry::_Meta->isRegistered()) {
+        igExternalDirEntry::registerClass();
+    }
+    if (!igExternalIndexedEntry::_Meta || !igExternalIndexedEntry::_Meta->isRegistered()) {
+        igExternalIndexedEntry::registerClass();
+    }
+    if (!igExternalInfoEntry::_Meta || !igExternalInfoEntry::_Meta->isRegistered()) {
+        igExternalInfoEntry::registerClass();
+    }
+    if (!igInfo::_Meta || !igInfo::_Meta->isRegistered()) {
+        igInfo::registerClass();
+    }
+    if (!igResource::_Meta || !igResource::_Meta->isRegistered()) {
+        igResource::registerClass();
+    }
+}
 
 extern "C" void func_00168E40(igResource* resource, const char* name);
 extern "C" int func_0013C590(igDirectory* directory);
@@ -11534,7 +11560,26 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BF90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013C170);
+/* Adds a raw-memory entry for memory to the directory (igRawRefMetaField's write path): -1 for
+   NULL or memory already entered at its place, else the new entry's index. */
+extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int arg3) {
+    int index;
+    if (!object) {
+        return -1;
+    }
+    index = func_0013BC80(directory, igDirEntry_k_ref, (igObject*)object);
+    if (directory->_count > 0 && index < directory->_count && func_0013B320(directory, index) == object) {
+        return -1;
+    }
+    igRef<igDirEntry> entry(igDirEntry::instantiateFromPool(func_00160E30(directory)), igTakeOver);
+    func_0015EC00(entry, (const char*)name);
+    entry->_resolveMethod = (igDirEntry::ResolveMethod)arg3;
+    entry->_refType = igDirEntry::kRawRef;
+    entry->vfunc54(object);
+    entry->_index = index;
+    directory->insert(index, entry);
+    return entry->_index;
+}
 
 igMetaObject* igDirEntry::getMeta() {
     return _Meta;
@@ -13978,7 +14023,42 @@ extern "C" igResult func_00148090(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148140);
+/* Writes the IGB file's 0x30-byte header: the buffer sizes and counts, the magic cookie and
+   the version word with the info, external and sharing flags in its top three bits. */
+extern "C" igResult func_00148140(igIGBFile* file) {
+    int* header;
+    int version;
+    header = (int*)file->_temporaryMemoryPool->alloc(0x30, 16);
+    memset(header, 0, 0x30);
+    header[0] = file->_entryBufferSize;
+    header[1] = file->_entryCount;
+    header[2] = file->_metaObjectBufferSize;
+    header[3] = file->_metaObjectCount;
+    header[4] = file->_objectBufferSize;
+    header[5] = file->_objectCount;
+    header[6] = file->_memoryRefBufferSize;
+    header[7] = file->_memoryRefCount;
+    header[8] = file->_metaFieldBufferSize;
+    header[9] = file->_metaFieldCount;
+    header[10] = file->_magicCookie;
+    version = file->_magicVersion;
+    if (file->_hasInfo) {
+        version |= 0x80000000;
+    }
+    if (file->_hasExternal) {
+        version |= 0x40000000;
+    }
+    if (file->_sharingState) {
+        version |= 0x20000000;
+    }
+    header[11] = version;
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(header, 12);
+    }
+    file->_file->vfunc6C(header, 4, 12);
+    file->_temporaryMemoryPool->vfuncF4(header);
+    return D_0042B270;
+}
 
 /* Writes the IGB file's buffers to _file in file order (meta fields, alignments, meta objects,
    the external directory, entries, the index, the info list place, objects), then slot 0x80;

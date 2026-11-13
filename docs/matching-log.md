@@ -7630,3 +7630,22 @@ read, which looks like a local array or struct, then `*size` is decoded through 
 - `func_00312240` (game_312140): both dots through one module-local inline `dot3(const igVec4f &, const igVec4f &)` give the second `flat[0]` load and the `flat * D` operand order; now same length, only the `-1.0f` constant's FP register (`$f0` for `$f7`) shifts the rest. Guarded, row updated.
 - `func_002B7FB0` (game_2B7750, block-heap compaction): guarded, 100 vs 102 words; `__int128` pointers give the `lq`/`sq` copy. The search loop's join `nop` may be known difference 33.
 - `func_002A73B0` (game_2A7270, pointer move): guarded, colouring only (`0.5f`/`2.0f` in swapped FP registers).
+
+## alch446
+alchemy_1169E0 below 0x150000 (chain alch1169lower), after alch444.
+- `func_00148140` (igIGBFile, writes the 0x30-byte header; 336 bytes): exact on the first try,
+  written from the asm in `func_00148090`'s style: `header` from `_temporaryMemoryPool->alloc`,
+  `memset`, twelve stores, a `version` local or-ed with the three flag bits, `imf->vfuncC8`
+  under `_endianSwap`, `_file->vfunc6C(header, 4, 12)`, `vfuncF4(header)`.
+- igEventTracker `vfunc70`: three forms of the dead 4-byte local (array, one-field struct,
+  address-taken int) are all dropped by the optimizer; left INCLUDE_ASM with a
+  hard-functions row (a guarded body without the value draws an equiv_check WARN).
+- `func_0013C170` (igDirectory, adds a raw-ref entry for igRawRefMetaField's write path; 344
+  bytes): exact on the first try from `func_0013BD80`: the later caller's prototype kept
+  (`void* object, void* name, int arg3`, converted at the calls), `igRef<igDirEntry>` local,
+  `_refType = igDirEntry::kRawRef`, `directory->insert(index, entry)`, `return entry->_index;`.
+- `func_0013AFD0` (registers igDirEntry, igObjectDirEntry, igMemoryDirEntry,
+  igExternalDirEntry, igExternalIndexedEntry, igExternalInfoEntry, igInfo and igResource; 93
+  instructions as scored): exact on the first try with eight
+  `if (!X::_Meta || !X::_Meta->isRegistered()) X::registerClass();` blocks.
+Open: the rest of the 80-300 band (handoff/alch1169lower.md).
