@@ -9521,6 +9521,7 @@ public:
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
     virtual void vfuncF8(int level, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */
     virtual void vfuncFC(int level); /* 0xFC: func_00159590 without one (alch257) */
+    virtual void vfunc100(int flag); /* 0x100 placeholder: func_00136910 passes 1 after slot 0xA8 */
 
     int _unknown08;
     int _flags; /* 0x0C (alch128): slot 0x90 sets it, slot 0x94 sets bit 3 */
@@ -9897,7 +9898,129 @@ extern "C" void func_00136880(igMetaObject* meta, int start, int end) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00136910);
+extern "C" igMemoryPool* D_00470A98;
+extern "C" void func_00146060(const char* path);
+extern "C" __internalObjectList* func_0015DED0(igMetaObject* meta);
+extern "C" UnkStringPool* func_0014D0F0(UnkStringPool* pool, short flags);
+extern "C" void func_00186C90();
+
+/* Shuts the meta system down: releases the enum metas, the field types and the system classes'
+   children, frees the metas past the first three (the list and object-ref field metas and the
+   first three go last, field by field). */
+extern "C" void func_00136910(igArkCore* core) {
+    int count;
+    int i;
+    int j;
+    igMetaObject* meta;
+    igObject** data;
+    igMetaObject* listMeta;
+    igMetaObject* refFieldMeta;
+    igObject** metas;
+    igMetaObject* baseMeta;
+    igMetaObject* fieldMeta;
+    igMetaObject* objectMeta;
+
+    D_00470A98 = core->_unknown30;
+    D_00470AA0 = core->_unknown30;
+    count = core->_unknown24->_count;
+    for (i = 0; i < count; i++) {
+        igRef<igObject>::release(core->_unknown24->_data[i]);
+    }
+    igRef<igObject>::release(core->_unknown24);
+    func_00146060(NULL);
+    igRef<igObject>::release(core->_unknown2C);
+    for (i = core->_metaFieldCount; i < core->_unknown10; i++) {
+        igRef<igObject>::release(D_00470AE8->_data[i]);
+    }
+    for (i = core->_unknown0C - 1; i >= 0; i--) {
+        igMetaObject* meta = (igMetaObject*)core->_metaObjectList->_data[i];
+        __internalObjectList* children = func_0015DED0(meta);
+        if (children) {
+            children->vfunc44();
+            children->vfunc24();
+            igRef<igObject>::release(meta->_children);
+            meta->_children = NULL;
+        }
+    }
+    if (D_00470AC8) {
+        D_00470AC8->vfuncB4();
+    }
+    for (i = core->_unknown0C - 1; i >= core->_metaObjectCount; i--) {
+        igRef<igObject>::release(core->_metaObjectList->_data[i]);
+    }
+    core->_poolsReady = false;
+    {
+        __internalObjectList* list = core->_metaObjectList;
+        int n = core->_metaObjectCount;
+        if (n >= (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*)))) {
+            func_0014CC20(list, n);
+        }
+        list->_count = n;
+    }
+    ((igMemoryRefMetaField*)igMetaField_k_default)->_memType = NULL;
+    for (i = 0; i < core->_metaFieldCount; i++) {
+        igRef<igObject>::release(D_00470AE8->_data[i]);
+    }
+    igRef<igObject>::release(D_00470AE8);
+    listMeta = NULL;
+    refFieldMeta = NULL;
+    {
+        data = core->_metaObjectList->_data;
+        int total = core->_metaObjectList->_count;
+        unsigned int size = func_0014F670(data);
+        metas = (igObject**)func_0014F420(size);
+        memcpy(metas, data, size);
+        igRef<igObject>::release(core->_metaObjectList);
+        for (j = 0; j < total; j++) {
+            igMetaObject* meta = (igMetaObject*)metas[j];
+            for (i = 0; i < func_0015E070(meta); i++) {
+                func_0015C570(func_0015DB30(meta, i), igStringRef());
+            }
+        }
+        for (i = total - 1; i >= 3; i--) {
+            meta = (igMetaObject*)metas[i];
+            if (strcmp(meta->_name._string, D_00427600) != 0 && strcmp(meta->_name._string, D_00426C90) != 0) {
+                func_0015D9B0(meta, NULL);
+                igRef<igObject>::release(meta);
+            } else if (strcmp(meta->_name._string, D_00427600) == 0) {
+                listMeta = meta;
+            } else {
+                refFieldMeta = meta;
+            }
+        }
+    }
+    objectMeta = (igMetaObject*)metas[2];
+    fieldMeta = (igMetaObject*)metas[1];
+    baseMeta = (igMetaObject*)metas[0];
+    func_00136880(listMeta, func_0015E070(listMeta->_parent), func_0015E070(listMeta));
+    func_00136880(refFieldMeta, 22, 25);
+    func_00136880(objectMeta, func_0015E070(objectMeta->_parent), func_0015E070(objectMeta));
+    func_00136880(fieldMeta, func_0015E070(fieldMeta->_parent), func_0015E070(fieldMeta));
+    func_00136880(baseMeta, 0, func_0015E070(baseMeta));
+    func_00136800(objectMeta);
+    func_00136800(fieldMeta);
+    func_00136800(baseMeta);
+    func_00136800(listMeta);
+    func_00136800(refFieldMeta);
+    if (!D_00470A60) {
+        void* pool = func_0014D240(0x10);
+        if (pool) {
+            pool = func_0014D040(pool);
+        }
+        D_00470A60 = pool;
+    }
+    func_0014D0F0((UnkStringPool*)D_00470A60, 1);
+    func_0014F610(metas);
+    core->_unknown14 = false;
+    if (D_00470AC8) {
+        D_00470AC8->vfuncA8();
+        if (D_00470AC8) {
+            D_00470AC8->vfunc100(1);
+        }
+        D_00470AC8 = NULL;
+    }
+    func_00186C90();
+}
 
 extern "C" void func_00136F70(igArkCore* core, igObject* object) {
     func_0014CFB0(core->_metaObjectList, object);
@@ -21389,7 +21512,17 @@ extern "C" void func_001681D0(igResource* resource, const char* name, int alignm
     ((int*)list->_data)[index] = alignment;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168400);
+/* The resource's image directory, made, named and added to its directory list on first use. */
+extern "C" igDirectory* func_00168400(igResource* resource) {
+    if (!resource->_imageDirectory) {
+        resource->_imageDirectory = igRef<igDirectory>(igDirectory::instantiateFromPool(func_00160E30(resource)), igTakeOver);
+        igDirectory* directory = resource->_imageDirectory;
+        directory->_name = D_0042B1F0;
+        func_001681C0(resource, resource->_imageDirectory);
+    }
+    fflush(stdout);
+    return resource->_imageDirectory;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168570);
 
