@@ -812,7 +812,6 @@ extern "C" void func_00245E80(int i)
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" int func_00245ED0(int ch)
 {
     int ok = 1;
@@ -825,9 +824,6 @@ extern "C" int func_00245ED0(int ch)
     }
     return ok;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245ED0);
-#endif
 
 extern "C" void func_00245F50()
 {

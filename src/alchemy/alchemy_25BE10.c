@@ -444,7 +444,6 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F2C0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F460);
 
-#ifdef NON_MATCHING
 extern "C" int DIntr(void);
 extern "C" int EIntr(void);
 extern "C" void func_00245F70(int list, void (*fn)(Ps2VramBlock*), Ps2VramBlock* arg);
@@ -473,9 +472,6 @@ extern "C" void func_0025F640(Ps2VramBlock* block)
         EIntr();
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F640);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", func_0025F770);
 
