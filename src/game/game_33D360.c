@@ -113,7 +113,104 @@ void func_00340030(UnkBitset *set, s32 arg1, u16 count);
 
 }
 
+#include "alchemy/igPsx2VisualContext.h"
+#include "alchemy/igObjectList.h"
+
+/* A CLUT set: handles held by the visual context, freed with it (func_0033D360); the current
+   CLUT and its handle are picked from the list by index (func_0033E320). */
+typedef struct UnkClutSet33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ char pad04[4];
+    /* 0x08 */ u16 count;
+    /* 0x0A */ char pad0A[0xA];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ igObject *ref18; /* the current CLUT */
+    /* 0x1C */ igObjectList *ref1C; /* the CLUTs */
+    /* 0x20 */ s32 unk20; /* the current CLUT's handle */
+    /* 0x24 */ s32 *handles;
+} UnkClutSet33D;
+
+/* A draw command (0x30 bytes; game_31DE60's UnkDrawState). */
+typedef struct UnkDrawState33D {
+    /* 0x00 */ s32 index;
+    /* 0x04 */ struct UnkDrawState33D *next;
+    /* 0x08 */ s32 type;
+    /* 0x0C */ void *user;
+    /* 0x10 */ s32 prim;
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ u16 unk16;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ u32 flags;
+    /* 0x20 */ s32 texture;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ void *callback;
+    /* 0x2C */ u8 unk2C;
+    /* 0x2D */ char pad2D[3];
+} UnkDrawState33D;
+
+/* The game's renderer (D_00486518; game_31DE60's UnkScene, the fields used here). */
+typedef struct UnkRenderer33D {
+    /* 0x00000 */ char pad00[0x94];
+    /* 0x00094 */ igVisualContext *context;
+    /* 0x00098 */ char pad98[0x3A4];
+    /* 0x0043C */ UnkDrawState33D cmds[0x800];
+    /* 0x1843C */ u16 cmdCount;
+    /* 0x1843E */ char pad1843E[0x1A];
+    /* 0x18458 */ void *vertices;
+    /* 0x1845C */ u16 buffer;
+    /* 0x1845E */ u16 vertexCount;
+} UnkRenderer33D;
+
+extern "C" {
+extern UnkRenderer33D *D_00486518;
+s32 func_00160B00(igObject *object, igMetaObject *meta);
+void func_001B3A40(igPsx2VisualContext *context, int handle);
+void func_0014F610(void *p);
+void func_0033D360(UnkClutSet33D *set);
+}
+#ifdef NON_MATCHING
+void func_0033D360(UnkClutSet33D *set) {
+    igPsx2VisualContext *cast;
+    igVisualContext *current;
+    igObject *object;
+    s32 i;
+
+    if ((set->flags & 1) && (set->flags & 2)) {
+        current = D_00486518->context;
+        if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+            cast = (igPsx2VisualContext *)current;
+        } else {
+            cast = NULL;
+        }
+        igRef<igPsx2VisualContext> context = cast;
+
+        if (set->handles != NULL) {
+            for (i = 0; i < set->count; i++) {
+                func_001B3A40(context, set->handles[i]);
+            }
+            if (set->handles != NULL) {
+                func_0014F610(set->handles);
+            }
+        }
+        set->count = 0;
+        object = set->ref18;
+        if (object != NULL) {
+            igRef<igObject>::release(object);
+        }
+        set->ref18 = NULL;
+        object = set->ref1C;
+        if (object != NULL) {
+            igRef<igObject>::release(object);
+        }
+        set->ref1C = NULL;
+        set->unk20 = -1;
+        set->handles = NULL;
+        set->flags &= ~2;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D360);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D510);
 
@@ -273,7 +370,93 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DC70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E320);
+#include "alchemy/igClut.h"
+
+/* A textured quad: four corners, a 0x10-byte block passed to func_00316A20, its CLUT set. */
+typedef struct UnkClutQuad33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ char pad04[0x14];
+    /* 0x18 */ UnkQuad33D corners[4];
+    /* 0x58 */ char unk58[0x10];
+    /* 0x68 */ UnkClutSet33D *cluts;
+} UnkClutQuad33D;
+
+extern "C" {
+void func_00316A20(void *vertices, u16 start, f32 *uv, f32 *pos, void *arg4, s32 count, s32 arg6, f32 z);
+void func_0031FDB0(s32 *slot, s32 value);
+void func_00322500(UnkRenderer33D *scene, s32 list, UnkDrawState33D *cmd);
+UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags);
+}
+UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags) {
+    u16 start;
+    f32 uv[8];
+    f32 pos[8];
+    UnkClutSet33D *set;
+    UnkDrawState33D *cmd;
+    UnkRenderer33D *scene;
+    void *vertices;
+
+    if (!(quad->flags & 1)) {
+        return NULL;
+    }
+    scene = D_00486518;
+    vertices = scene->vertices;
+    start = scene->vertexCount;
+    scene->vertexCount += 4;
+    uv[0] = 0.0f;
+    uv[1] = 0.0f;
+    pos[0] = quad->corners[0].x;
+    pos[1] = quad->corners[0].y;
+    uv[2] = 1.0f;
+    uv[3] = 0.0f;
+    pos[2] = quad->corners[1].x;
+    pos[3] = quad->corners[1].y;
+    uv[4] = 0.0f;
+    uv[5] = 1.0f;
+    pos[4] = quad->corners[2].x;
+    pos[5] = quad->corners[2].y;
+    uv[6] = 1.0f;
+    uv[7] = 1.0f;
+    pos[6] = quad->corners[3].x;
+    pos[7] = quad->corners[3].y;
+    func_00316A20(vertices, start, uv, pos, quad->unk58, 4, 1, quad->corners[0].z);
+    set = quad->cluts;
+    if ((set->flags & 6) && clut >= 0 && clut < set->count) {
+        igObject *object = ((igObject **)set->ref1C->_data)[clut];
+        igClut *cast;
+        igObject *old;
+
+        if (object != NULL && func_00160B00(object, igClut::_Meta)) {
+            cast = (igClut *)object;
+        } else {
+            cast = NULL;
+        }
+        if (cast != NULL) {
+            igRef<igObject>::addRef(cast);
+        }
+        old = set->ref18;
+        if (old != NULL) {
+            igRef<igObject>::release(old);
+        }
+        set->ref18 = cast;
+        set->unk20 = set->handles[clut];
+    }
+    scene = D_00486518;
+    cmd = &scene->cmds[scene->cmdCount++];
+    cmd->type = 3;
+    cmd->user = NULL;
+    cmd->index = -1;
+    cmd->callback = NULL;
+    cmd->prim = 4;
+    func_0031FDB0(&cmd->index, index);
+    cmd->unk14 = start;
+    cmd->unk16 = 2;
+    cmd->flags = flags & 0x60000000;
+    cmd->texture = quad->cluts->unk14;
+    cmd->unk24 = quad->cluts->unk20;
+    func_00322500(D_00486518, list, cmd);
+    return cmd;
+}
 
 extern "C" UnkLight *func_0033E5C0(UnkLight *light) {
     UnkLightColor *c = light->slots;
@@ -517,11 +700,81 @@ extern "C" void func_00340690(ssExBlendFunctionAttr *self, bool reset) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003406A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340760);
+extern "C" {
+void func_001B8B80(void *attr, s32 arg);
+void func_001B8B90(void *attr, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context);
+}
+/* ssExBlendFunctionAttr's 0x58 slot: sets the blend on the context, using the shared attr
+   (D_005032E8) with the colour's alpha for the modes it handles itself. */
+void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context) {
+    if (!self->_haveVertexColor) {
+        if (self->_src == 0 && self->_dst == 3) {
+            func_001B8B80(D_005032E8, 1);
+            func_001B8B90(D_005032E8, 2, 0, 0, 1, 0x80, 0);
+        } else {
+            func_001BD000(context, self->_src, self->_dst, self->_blendConstant, self->_blendStage);
+        }
+    } else {
+        igVec4f color;
+        context->vfunc190(color);
+        s32 alpha = (u8)(128.0f * color.w);
+        if (self->_src == 4 && self->_dst == 5) {
+            func_001B8B80(D_005032E8, 1);
+            func_001B8B90(D_005032E8, 0, 1, 2, 1, alpha, 0);
+        } else if (self->_src == 4 && self->_dst == 1) {
+            func_001B8B80(D_005032E8, 1);
+            func_001B8B90(D_005032E8, 0, 2, 2, 1, alpha, 0);
+        } else if (self->_src == 0 && self->_dst == 3) {
+            func_001B8B80(D_005032E8, 1);
+            func_001B8B90(D_005032E8, 2, 0, 2, 1, alpha, 0);
+        } else {
+            func_001B8B80(D_005032E8, 0);
+            ((igPsx2VisualContext *)context)->igPsx2VisualContext::vfunc26C(self->_src, self->_dst);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340950);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340A10);
+#include "alchemy/ssBlendFunctionAttr.h"
+#include "alchemy/igMetaField.h"
+extern igMetaField *igMaterialAttr_k_diffuse;
+extern "C" {
+extern void *D_005032F8;
+void func_00340A10(ssBlendFunctionAttr *self, igVisualContext *context);
+}
+/* ssBlendFunctionAttr's 0x58 slot: as ssExBlendFunctionAttr's, its alpha taken from the linked
+   material's diffuse colour when there is one. */
+void func_00340A10(ssBlendFunctionAttr *self, igVisualContext *context) {
+    if (!self->_haveVertexColor) {
+        if (self->_src == 0 && self->_dst == 3) {
+            func_001B8B80(D_005032F8, 1);
+            func_001B8B90(D_005032F8, 2, 0, 0, 1, 0x80, 0);
+        } else {
+            func_001BD000(context, self->_src, self->_dst, self->_blendConstant, self->_blendStage);
+        }
+    } else {
+        if (self->_linkMaterial != NULL) {
+            self->_alpha =
+                ((igVec4f *)((char *)self->_linkMaterial + igMaterialAttr_k_diffuse->_offset))->w;
+        }
+        s32 alpha = (u8)(128.0f * self->_alpha);
+        if (self->_src == 4 && self->_dst == 5) {
+            func_001B8B80(D_005032F8, 1);
+            func_001B8B90(D_005032F8, 0, 1, 2, 1, alpha, 0);
+        } else if (self->_src == 4 && self->_dst == 1) {
+            func_001B8B80(D_005032F8, 1);
+            func_001B8B90(D_005032F8, 0, 2, 2, 1, alpha, 0);
+        } else if (self->_src == 0 && self->_dst == 3) {
+            func_001B8B80(D_005032F8, 1);
+            func_001B8B90(D_005032F8, 2, 0, 2, 1, alpha, 0);
+        } else {
+            func_001B8B80(D_005032F8, 0);
+            ((igPsx2VisualContext *)context)->igPsx2VisualContext::vfunc26C(self->_src, self->_dst);
+        }
+    }
+}
 
 extern "C" void *func_00340C10(void) {
     return D_00503338;
