@@ -7305,3 +7305,9 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - `func_003B1110` (game_3AC190, 252 instructions, 1008 bytes) exact: the experience award opcode. Levers: `op` declared before the `UnkSlotState *state` local (the head's `a2`/`v1`), unit-local `s32 func_0038C510(s8, u16)` and `void func_0039AFA0(UnkActor *, u16)` (the `andi 0xFFFF` after the call; a `u16` return gives a move), and in the operand-1 branch the owner test as `other->info->owner == actor->info->owner` with no info locals (with locals, either operand order left the `a3`/`t0` or `a0`/`v1` pair swapped). The operand-3 branch tests `which == 2` a second time, as the game does.
 - `func_003130B0` (game_312140) guarded, equiv_check OK: 43 of 122, only `s3`/`s4` swapped (row).
 - `func_002D8DA0` (game_2D2310) parked: the game unrolls its two 16-card clearing loops by 8 (difference 16); draft in `build/gamefresh18/b1.txt` (not committed).
+
+## gamefresh20
+- `func_00306490` (game_300F70) guarded, equiv_check OK: 52 diff (136 vs 135), the 1.0f/2.0f float registers swapped and a `nop` before `div.s` (row). Lever found: the actor position copied member by member through a `src` pointer (a struct copy was 131 diff).
+- `func_003161F0` (game_312140): row only, parked as difference 17 (recursion inlined three levels, deeper levels call the out-of-line Alchemy accessors).
+- `func_00302C70`: the `s16 *` clamp pointer gives the same 2 diff. `func_003ACF90`: an `s32` local for 0x11 is propagated, `u32 sub` worse (123). Rows updated.
+- blockscan: `func_003066B0` (short padded loop, difference 4), `func_00374520` (`jal; nop; nop`, 33) skipped.
