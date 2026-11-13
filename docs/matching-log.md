@@ -7585,3 +7585,16 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
   sizeof(igRenderPackage*))` (igDataList's inline; the `_count` bound re-read through the pool),
   `_renderPackagePool->_freeIndex = 0`, seven attr lists' `vfunc68()`, `func_00229AA0(this)`, the
   index lists and `_cachedPackage = NULL`.
+
+## alch443
+- alchemy_1DDC30 fresh functions, 3.0b52, from `9d63018f`, `nice -n 19`, `-j2`. Blocks in `build/alch443/`.
+- igVertexArrayHelper `vfuncB0` (332 bytes) guarded at 2 diff lines (row; equiv_check OK): the resize call's
+  `_usageFlags`/`_dataSize` loads come out swapped; locals for either are folded.
+- `func_0020FE20` (324 bytes) guarded at 41 (row; equiv_check NOTE only): UnkClearGroup's fields 0x28-0x3C
+  named (`_far`, `_fovX`, `_fovY`, `_near`, `_far2`, `_aspect`), the struct and the projection attr externs
+  moved above it. The float literals 0.017453292f and 0.01f link to the target's `$gp` words; the target
+  reloads each field per call argument.
+- `func_001FE5F0` (304 bytes) guarded at one extra load (row; equiv_check NOTE only): `count > 0` guard,
+  `j` declared before `found`; igRef's `= NULL` reloads the field the compare already loaded. Its caller's
+  prototype now returns `bool` (the target returns 1).
+- Skipped: igNode `vfunc78` (an `Fv` placeholder that takes an argument in a1: a rename first).
