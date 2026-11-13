@@ -207,3 +207,4 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | alchemy/alchemy_241750 | `func_00245ED0` | The draft as written; its only difference was the block-end load `nop` that 3.0.3-020716 adds, gone with 3.0.3-020716-bn (hazard2, 2026-11-13). |
 | alchemy/alchemy_25BE10 | `func_0025F640` | The draft as written; its only difference was the loop's block-end load `nop` that 3.0.3-020716 adds, gone with 3.0.3-020716-bn (hazard2, 2026-11-13). |
 | alchemy/alchemy_241750 | `func_00241930` | ps2l13: the loop limit as a local (`int last = D_0047A420;`) gives the game's a2/a3/v1; linked. |
+| alchemy/alchemy_251940 | `func_0025B2E0` | ps2l13: `extern volatile s64 D_0047D540;` (the flip counter the vblank handler `func_0025B670` bumps, polled here): volatile keeps the game's load order (`ld D_0047D540` before `lw D_0047D598`) and the `daddu` operands; two externs moved out of the guard. |

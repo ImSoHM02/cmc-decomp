@@ -13,7 +13,8 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l13" and "## hazard2". Candidat
   and 25F2C0's `n` test. Folded by: `!(x != 0)`, a `bool` inline helper, `bool : 1`. Find the C that keeps it.
 - Register-only leftovers where every declaration order fails (rows): 251FD0 (`i*4` temp always last), 260FB0
   (`cur` always last). Next: mwdump (`tools/mwdump.py`, profile 3.0.3-020716-bn) of each to see the numbering.
-- 25B2E0: `D_0047D598 + D_0047D540` fixes the `daddu`, but the sign-extended `int` is still loaded first (4 diff).
+- 25B2E0 linked: `extern volatile s64 D_0047D540` (vblank flip counter shared with the handler 25B670; ruling
+  sig2-sig4). 25B670 stays 39 diff with it: next, which of D_0047D528/D_0047D530 are volatile too.
 - 25C270 `c2.txt` on -bn: 132 diff (215 vs 211); not close.
 - Scripts `build/ps2l13/`: `putrange.py SRC A B BLOCK`, `reguard.py SRC FUNC FIRSTLINE UNIT`, `mk590s.py IN OUT a`
   (259590 per-case locals), `docs13.py`, `ho13.py`; blocks `a*.txt` (251FD0), `b*.txt` (260FB0), `c2a.txt` (259590),
@@ -31,7 +32,7 @@ Log: `docs/matching-log.md` "## ps2l1" .. "## ps2l13" and "## hazard2". Candidat
 - Open, in order: 248680 (registers), 25B000 (not started), then 249860/249C60 and DB90 (no C cause found).
 
 ## Open targets, in order
-1. The `sltu/xori/bnez` boolean (2466E0, 25F2C0); then mwdumps for 251FD0 and 260FB0; 25B2E0's load order.
-2. 25B670 (64-bit counter `ld/daddiu/sd` vs two `sw`), 257CF0 (loop test sense), 23FE30 (branch layout), 248680.
+1. The `sltu/xori/bnez` boolean (2466E0, 25F2C0); then mwdumps for 251FD0 and 260FB0.
+2. 25B670 (volatile flags, see above), 257CF0 (loop test sense), 23FE30 (branch layout), 248680.
 3. Untried: 258310, 258E80, 261710/261BB0, 240350/2405C0. Rows: 2526D0, 254CC0, 2543B0, 25CFA0, 260900, 260590.
 4. Waiting: 259590 (data split), `func_0025DA80`, the other data-split ones, VU0 bodies, `func_0023E8F0`.
