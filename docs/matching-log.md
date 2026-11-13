@@ -7542,3 +7542,5 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
   (cases 1, 2, 3, 4, 11, default). `result` is set first in each case, then `if (!query)` around
   the attr changes; in cases 3, 4 and default it sits right after `function->_mode = 0`.
 - `func_002277B0` left INCLUDE_ASM with a row (loop preheader; equiv_check WARN on the best try).
+- `func_00213190` left INCLUDE_ASM with a row (79 diff lines: the second top lookup's field
+  reloads and the value-built pointer compares).
