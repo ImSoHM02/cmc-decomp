@@ -816,7 +816,15 @@ ASM_KIND = {"hi": R_MIPS_HI16, "lo": R_MIPS_LO16, "gp_rel": R_MIPS_GPREL16}
 R_MIPS_LITERAL = 8
 LIT_KINDS = (".lit4", ".lit8")  # MWCC's $gp float literals, one section per literal (lane place2)
 SHARED_DATA_UNITS = ("game/",)  # data in shared pieces asm/data/data_XXXXXX (place_data)
+# Alchemy's PS2 layer (units alchemy_23DC20 .. alchemy_261EF0): its .rodata (switch tables) is
+# in the shared piece data_43AF20, so a C function's table is placed there too (lane ps2l14).
+SHARED_DATA_RANGE = ("alchemy/alchemy_23DC20", "alchemy/alchemy_261EF0")
 SHARED_KINDS = (".data", ".rodata", ".bss", ".sdata", ".sbss")
+
+
+def shares_data(unit):
+    """Whether a unit with no data pieces of its own has its data in the shared pieces."""
+    return unit.startswith(SHARED_DATA_UNITS) or SHARED_DATA_RANGE[0] <= unit <= SHARED_DATA_RANGE[1]
 
 
 def asm_kind(rel):
@@ -1133,7 +1141,7 @@ def place_data(path, src):
     # all units (asm/data/data_46E620...): placed there too, whatever the unit. A game unit
     # with no data pieces of its own has its data in the shared pieces (asm/data/data_XXXXXX,
     # bss_XXXXXX): every kept data section of it is placed (lane place2).
-    shared = not asm_kinds and unit.startswith(SHARED_DATA_UNITS)
+    shared = not asm_kinds and shares_data(unit)
     wanted = [i for i, s in enumerate(elf.sections) if s.sh_flags & 2 and not s.sh_flags & 4
               and (s.name in asm_kinds or s.name in LIT_KINDS or (shared and s.name in SHARED_KINDS))
               and s.sh_size]
