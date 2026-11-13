@@ -9844,7 +9844,114 @@ extern "C" void func_00135F90(igArkCore* core) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135FF0);
+extern "C" void func_00169100(igResource* resource);
+extern "C" void func_00169000(igResource* resource);
+extern "C" void func_001680E0();
+extern "C" void func_00163F30(igFile* file);
+extern "C" void func_00163FA0(igFile* file);
+extern "C" void func_00136720(igArkCore* core);
+extern "C" void func_0016B740(int create);
+
+/* Tears the ark core down: stops the pools' event tracking, runs the 0x28 list's functions
+   backwards, releases the system classes' metas and field types, the memory pools and the
+   registry, then empties the two counted strings at 0x394 and 0x398. */
+extern "C" void func_00135FF0(igArkCore* core) {
+    igMemoryPool* pool;
+    int count;
+    int i;
+
+    func_00169100(core->_unknown40);
+    if (core->_unknown40->_asyncLoadState) {
+        func_00168570(core->_unknown40);
+    }
+    core->_unknown40->setTemporaryMemoryPool(NULL);
+    core->_unknown40->setObjectMemoryPool(NULL);
+    core->_unknown40->setDataMemoryPool(NULL);
+    func_0016B740(0);
+    count = D_00470AB8->_count;
+    for (i = 0; i < count; i++) {
+        pool = D_00470AB8->_data[i];
+        if (pool) {
+            pool->vfunc80(false);
+            igEventTracker* tracker = pool->vfunc14C();
+            if (tracker) {
+                func_0013FC50(tracker, 0);
+            }
+        }
+    }
+    count = D_00470AB0->_count;
+    for (i = 0; i < count; i++) {
+        pool = D_00470AB0->_data[i];
+        if (pool) {
+            pool->vfunc80(false);
+            igEventTracker* tracker = pool->vfunc14C();
+            if (tracker) {
+                func_0013FC50(tracker, 0);
+            }
+        }
+    }
+    if (D_00470AC8) {
+        D_00470AC8->vfuncBC();
+    }
+    func_00136720(core);
+    core->_unknown16 = true;
+    i = core->_unknown28->_count;
+    while (--i >= 0) {
+        ((void (*)())core->_unknown28->_data[i])();
+    }
+    igRef<igObject>::release(core->_unknown28);
+    core->_unknown28 = NULL;
+    func_00169000(core->_unknown40);
+    igRef<igObject>::release(core->_driverDatabase);
+    igRef<igObject>::release(D_00470B38);
+    for (i = core->_unknown10; i < D_00470AE8->_count; i++) {
+        igRef<igObject>::release(D_00470AE8->_data[i]);
+    }
+    for (i = core->_metaObjectList->_count - 1; i >= core->_unknown0C; i--) {
+        igRef<igObject>::release(core->_metaObjectList->_data[i]);
+    }
+    igRef<igObject>::release(core->_unknown4C);
+    core->_unknown4C = NULL;
+    if (core->_unknown44) {
+        core->_unknown44->vfunc78();
+        void* block = core->_unknown44->vfunc60();
+        if (block) {
+            core->_unknown44->init(NULL, 0, false);
+            func_0014F610(block);
+        }
+        core->_unknown40->setTemporaryMemoryPool(NULL);
+        igRef<igObject>::release(core->_unknown44);
+        core->_unknown44 = NULL;
+    }
+    if (core->_unknown60) {
+        core->_unknown60->vfunc74();
+        core->_unknown60->vfunc78();
+        igRef<igObject>::release(core->_unknown60);
+        core->_unknown60 = NULL;
+    }
+    if (core->_unknown58) {
+        core->_unknown58->vfunc74();
+        core->_unknown58->vfunc78();
+        igRef<igObject>::release(core->_unknown58);
+        core->_unknown58 = NULL;
+    }
+    if (core->_unknown68) {
+        igRef<igObject>::release(core->_unknown68);
+        core->_unknown68 = NULL;
+    }
+    if (core->_symbolTable) {
+        igRef<igObject>::release(core->_symbolTable);
+        core->_symbolTable = NULL;
+    }
+    igRef<igObject>::release(core->_registry);
+    igRef<igObject>::release(core->_unknown40);
+    func_001680E0();
+    func_00163F30(NULL);
+    func_00163FA0(NULL);
+    /* the two strings are counted strings (igStringRef) emptied through its assignment */
+    *(igStringRef*)&core->_unknown394 = (const char*)NULL;
+    *(igStringRef*)&core->_unknown398 = (const char*)NULL;
+}
 
 extern "C" const char D_004299A0[];
 extern "C" const char D_004299B0[];

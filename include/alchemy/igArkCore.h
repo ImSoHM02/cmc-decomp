@@ -42,10 +42,10 @@ public:
     igPluginHelper* _unknown4C; /* 0x4C cleared by func_00134F50; func_00135790 makes it ("Alchemy", "plugins") */ /* hand: rename18, alch400 */
     igSymbolTable* _symbolTable; /* 0x50 func_00157810 builds it from the executable's ELF file (igElfFile slot 0x68); igCallStackTracer::vfunc5C tests it */ /* hand: alch195 */
     igEventTracker* _eventTracker; /* 0x54 func_00135F90 calls its slot 0xB0, then func_0013FE10(tracker, "exitPre") */ /* hand: alch252 */
-    void* _unknown58; /* 0x58 cleared by func_00134F50 */ /* hand: rename18 */
+    igMemoryPool* _unknown58; /* 0x58 cleared by func_00134F50; func_00135FF0 calls its pool slots 0x74 and 0x78, then releases it */ /* hand: rename18, alch436 */
     bool _unknown5C; /* 0x5C cleared by func_00134F50 */ /* hand: rename18 */
     unsigned char _unknown5D[0x60 - 0x5D]; /* hand: rename18 */
-    void* _unknown60; /* 0x60 cleared by func_00134F50 */ /* hand: rename18 */
+    igMemoryPool* _unknown60; /* 0x60 cleared by func_00134F50; func_00135FF0 calls its pool slots 0x74 and 0x78, then releases it */ /* hand: rename18, alch436 */
     int _unknown64; /* 0x64 cleared by func_00134F50; registry "moveVTablesToScratchPad" (func_00135790) */ /* hand: rename18, alch400 */
     igStringTable* _unknown68; /* 0x68 cleared by func_00134F50; func_00135790 fills it with the CLASSES_TO_VTABLE_CACHE class names */ /* hand: rename18, alch400 */
     void* _unknown6C; /* 0x6C cleared by func_00134F50 */ /* hand: rename18 */
