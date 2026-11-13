@@ -727,58 +727,7 @@ extern "C" u32 func_0033F8A0(UnkLightColor *c);
 extern "C" void func_0033DD40(UnkSlot33D *slot, u32 *colors, u16 arg2, u16 arg3);
 extern "C" void func_0031F830(UnkLightColor *c, u32 *out);
 
-/* Whether a colour or any after it in its list changed: func_0033F8A0's body, written out. */
-static inline u32 func_0033F5D0_anySet(UnkLightColor *c) {
-    if (c->next != NULL) {
-        bool set = func_0033FA90(c) != 0;
-        if (!set) {
-            set = func_0033F8A0(c->next) != 0;
-        }
-        return set;
-    }
-    return func_0033FA90(c);
-}
-
-#ifdef NON_MATCHING
-/* Updates a light marked dirty (flags bit 0): its pose, its entries when any colour changed. */
-extern "C" void func_0033F5D0(UnkLight *light) {
-    u32 colorBuf[4];
-    u32 *colors;
-    s32 i;
-
-    if (light->flags & 1) {
-        func_0033FC60();
-        func_0033FAA0(light);
-        light->poseFlags = (light->poseFlags & 3) ? light->poseFlags | 8 : light->poseFlags & ~8;
-        light->poseFlags &= ~3;
-        if ((light->flags & 0x100) || func_0033F5D0_anySet(&light->slots[0]) ||
-            func_0033F5D0_anySet(&light->slots[1]) || func_0033F5D0_anySet(&light->slots[2]) ||
-            func_0033F5D0_anySet(&light->slots[3])) {
-            colors = NULL;
-            if (light->flags & 0x40000) {
-                for (i = 0; i < 4; i++) {
-                    func_0031F830(&light->slots[i], &colorBuf[i]);
-                    if (!(light->flags & 0x60000000)) {
-                        light->slots[i].a = 0x80;
-                    }
-                }
-                colors = colorBuf;
-            }
-            for (i = 0; i < light->unk3E; i++) {
-                func_0033DD40(&light->entries[i], colors, light->unk40, light->unk42);
-            }
-            for (i = 0; i < 4; i++) {
-                light->slots[i].unk4 = (light->slots[i].unk4 & 1) ? light->slots[i].unk4 | 2
-                                                                  : light->slots[i].unk4 & 2;
-                light->slots[i].unk4 &= ~1;
-            }
-            light->flags &= ~0x100;
-        }
-    }
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F5D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F8A0);
 
