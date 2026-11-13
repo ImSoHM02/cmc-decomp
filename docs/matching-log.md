@@ -7531,3 +7531,19 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 ## gamefresh26
 - Exact and linked: `func_002B0BF0` (game_2AFC10, 420 bytes, 105 instructions). Lever: the unit-local `func_002B4E30` prototype's mode parameter is `u32`. With `s32` the `u16` mode's two conversions (the `0x1028` test and the call argument) were the same `u16`-to-`int` expression and the optimiser merged them into one saved register; with `u32` the call converts `u16`-to-`u32`, a different expression, so the game's two `andi 0xFFFF` re-masks return. A `(u32)mode` cast at the call gave the same bytes; the prototype is the form kept. Its sibling callers in the unit stay exact (full build byte-identical).
 - `func_00320530` (game_31DE60) dump: the set (v35, the named local coalesced with the optimiser's copy for the else block, lower number kept) and the light (v36); the light is coloured first and takes s0. Four more spellings left it at 7 diff (hard-functions row).
+
+## alch439
+- `func_00212650` (360 bytes) exact on the second try: the dominant axis of a vector (0..5, -1 for
+  none), a `float a[3]` copy made positive by `*= -1.0f`, then three `a[k] > a[j] && a[k] > a[l]`
+  tests. The sign tests read the vector through `(*v)[k]` (igVec3f::operator[]); `v->x` there was
+  CSE'd with the copy's loads (60 diff lines).
+- `func_00224B80` (364 bytes) exact on the second try: a by-value `igRef<igGeometryAttr>` built
+  with `igTakeReference()` (the target stores the tag's zero byte at 0x84; `igTakeOver` doesn't),
+  `unsigned int format = 0; format |= 1;`, and `igVec3f verts[6]` filled with `set` (a braced
+  `float[6][3]` becomes a copy loop from .rodata).
+- `func_00221680` (368 bytes) exact on the third try: igMultiTextureShader's combine-mode switch
+  (cases 1, 2, 3, 4, 11, default). `result` is set first in each case, then `if (!query)` around
+  the attr changes; in cases 3, 4 and default it sits right after `function->_mode = 0`.
+- `func_002277B0` left INCLUDE_ASM with a row (loop preheader; equiv_check WARN on the best try).
+- `func_00213190` left INCLUDE_ASM with a row (79 diff lines: the second top lookup's field
+  reloads and the value-built pointer compares).

@@ -13457,7 +13457,42 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00211920);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212190);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212650);
+/* hand: alch439. The dominant axis of v and its sign: 0/1 for -x/+x, 2/3 for -y/+y, 4/5 for
+   -z/+z; -1 when no component is strictly largest or the largest one is zero. */
+extern "C" int func_00212650(const igVec3f* v) {
+    float a[3];
+    int result = -1;
+    int i;
+
+    a[0] = v->x;
+    a[1] = v->y;
+    a[2] = v->z;
+    for (i = 0; i < 3; i++) {
+        if (a[i] < 0.0f) {
+            a[i] *= -1.0f;
+        }
+    }
+    if (a[0] > a[1] && a[0] > a[2]) {
+        if ((*v)[0] < 0.0f) {
+            result = 0;
+        } else if ((*v)[0] > 0.0f) {
+            result = 1;
+        }
+    } else if (a[1] > a[0] && a[1] > a[2]) {
+        if ((*v)[1] < 0.0f) {
+            result = 2;
+        } else if ((*v)[1] > 0.0f) {
+            result = 3;
+        }
+    } else if (a[2] > a[0] && a[2] > a[1]) {
+        if ((*v)[2] < 0.0f) {
+            result = 4;
+        } else if ((*v)[2] > 0.0f) {
+            result = 5;
+        }
+    }
+    return result;
+}
 
 extern float D_003F6860;
 extern float D_003F6868;
@@ -15453,7 +15488,60 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002211F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00221600);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00221680);
+/* hand: alch439. igMultiTextureShader's combine-mode test for one texture unit: copies the
+   unit's mode into function, then turns the modes the platform can't combine in one pass into
+   blending (function back to mode 0, blend's factors or equation set). Returns the pass kind
+   (9 for a pass of its own); with query set, the kind is returned without touching anything
+   for modes 1, 2 and 11. */
+extern "C" int func_00221680(igMultiTextureShader* shader, igAttr* texture, igTextureFunctionAttr* function,
+                             igBlendFunctionAttr* blend, bool query) {
+    int result;
+
+    function->_mode = ((igTextureFunctionAttr*)texture)->_mode;
+    switch (((igTextureFunctionAttr*)texture)->_mode) {
+    case 1:
+        result = 2;
+        if (!query) {
+            function->_mode = 0;
+            blend->setSrc(IG_GFX_BLENDING_FUNCTION_DESTINATION_COLOR);
+            blend->setDst(IG_GFX_BLENDING_FUNCTION_ZERO);
+        }
+        break;
+    case 2:
+        result = 1;
+        if (!query) {
+            function->_mode = 0;
+            blend->setSrc(IG_GFX_BLENDING_FUNCTION_ONE);
+            blend->setDst(IG_GFX_BLENDING_FUNCTION_ONE);
+        }
+        break;
+    case 3:
+        function->_mode = 0;
+        result = 9;
+        blend->_eq = 1;
+        break;
+    case 4:
+        function->_mode = 0;
+        result = 9;
+        blend->_eq = 2;
+        break;
+    case 11:
+        result = 9;
+        if (!query) {
+            function->_mode = 0;
+            blend->setSrc(IG_GFX_BLENDING_FUNCTION_SOURCE_ALPHA);
+            blend->setDst(IG_GFX_BLENDING_FUNCTION_ONE_MINUS_SOURCE_ALPHA);
+        }
+        break;
+    default:
+        function->_mode = 0;
+        result = 9;
+        blend->setSrc(IG_GFX_BLENDING_FUNCTION_SOURCE_ALPHA);
+        blend->setDst(IG_GFX_BLENDING_FUNCTION_ONE_MINUS_SOURCE_ALPHA);
+        break;
+    }
+    return result;
+}
 
 void igMultiTextureShader::vfunc3C() {
     _numTextureStages = 1;
@@ -16115,7 +16203,26 @@ long igTransformSource::vfunc74() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224B80);
+/* hand: alch439. A new position-only geometry attr holding two triangles that cover the unit
+   square from (-1, -1) to (1, 1) in the z = 0 plane. */
+extern "C" igRef<igGeometryAttr> func_00224B80() {
+    igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(NULL), igTakeReference());
+    unsigned int format = 0;
+    format |= 1;
+    attr->vfunc78(&format, 6, 0, NULL);
+    attr->vfunc94(IG_GFX_DRAW_TRIANGLES, 2, 0);
+    igVec3f verts[6];
+    verts[0].set(-1.0f, -1.0f, 0.0f);
+    verts[1].set(1.0f, -1.0f, 0.0f);
+    verts[2].set(-1.0f, 1.0f, 0.0f);
+    verts[3].set(1.0f, 1.0f, 0.0f);
+    verts[4].set(-1.0f, 1.0f, 0.0f);
+    verts[5].set(1.0f, -1.0f, 0.0f);
+    for (int i = 0; i < 6; i++) {
+        attr->_vertexArray->vfunc6C(i, &verts[i]);
+    }
+    return attr;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224CF0);
 
