@@ -3,6 +3,22 @@
 #include "game/stage.h"
 #include "game/orient.h"
 #include "string.h"
+#include "game/layer2d.h"
+/* A voice of a key item's list (view): bit 0 of flags in use, bit 1 linked; the object it plays
+ * on is `kind` (0: a 2D-layer unit, 1: an entry of D_005032D0, 2: a key item) number `index`. */
+typedef struct UnkVoice373 {
+    /* 0x0 */ u32 flags;
+    /* 0x4 */ u8 kind;
+    /* 0x5 */ char pad5[2];
+    /* 0x7 */ u8 priority;
+    /* 0x8 */ char pad8[2];
+    /* 0xA */ u16 index;
+} UnkVoice373;
+/* The parent pointer at 0x34 the three kinds of object share (view). */
+typedef struct UnkParented {
+    /* 0x00 */ char pad00[0x34];
+    /* 0x34 */ void *parent;
+} UnkParented;
 extern "C" u32 func_00371840(void ***voices, u32 *count, u32 newCount);
 typedef struct UnkKeyRec {
     /* 0x0 */ char padRec[7];
@@ -302,7 +318,75 @@ extern "C" s32 func_00374750(UnkKeyItem *item) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+extern "C" UnkEntryList *D_005032D0;
+extern "C" void *func_00376EA0(UnkVoiceBank *bank, s32 priority);
+static inline void *UnkVoice373_object(UnkVoice373 *voice) {
+    if (!(voice->flags & 1)) {
+        return NULL;
+    }
+    s32 index = voice->index;
+    if (index == 0xFFFF) {
+        return NULL;
+    }
+    switch (voice->kind) {
+    case 0:
+        return D_004FE0D0->units[index];
+    case 1:
+        return &D_005032D0->entries[index];
+    case 2:
+        return D_00503A40->items[index];
+    default:
+        return NULL;
+    }
+}
+
+static inline void UnkVoice373_setParent(UnkVoice373 *voice, void *parent) {
+    if (!(voice->flags & 1)) {
+        return;
+    }
+    s32 index = voice->index;
+    if (index == 0xFFFF) {
+        return;
+    }
+    switch (voice->kind) {
+    case 0:
+        ((UnkParented *)D_004FE0D0->units[index])->parent = parent;
+        break;
+    case 1:
+        ((UnkParented *)&D_005032D0->entries[index])->parent = parent;
+        break;
+    case 2:
+        ((UnkParented *)D_00503A40->items[index])->parent = parent;
+        break;
+    }
+}
+
+/* Links each linked voice of `item` to the object of the voice it follows (func_00376EA0 by
+ * priority), or to `item` itself when there is none. */
+void func_003747E0(UnkKeyItem *item) {
+    u32 i;
+
+    for (i = 0; i < item->voiceCount; i++) {
+        UnkVoice373 *voice = (UnkVoice373 *)item->voices[i];
+
+        if ((voice->flags & 1) && (voice->flags & 2)) {
+            UnkVoice373 *lead =
+                (UnkVoice373 *)func_00376EA0((UnkVoiceBank *)item, voice->priority);
+
+            if (lead != NULL) {
+                void *object = UnkVoice373_object(lead);
+
+                UnkVoice373_setParent(voice, object);
+            } else {
+                UnkVoice373_setParent(voice, item);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003747E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374A90);
 

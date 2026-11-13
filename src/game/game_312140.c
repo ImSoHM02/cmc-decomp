@@ -1033,7 +1033,43 @@ void *func_00317880(void **p) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317890);
 
+#ifdef NON_MATCHING
+/* Walks the scene graph under `node` depth first: `visit` is called with each child of type
+ * `meta` (any child when it is NULL) and the world matrix `matrix` (the transforms on the way
+ * multiplied in). Returns NULL as soon as `visit` returns 0, else `node`. */
+extern "C" UnkRefObject *func_00317B10(UnkRefObject *node, void *meta,
+                                       s32 (*visit)(UnkRefObject *, igMatrix44f *, s32),
+                                       igMatrix44f *matrix, s32 arg) {
+    UnkGroupView *group = (UnkGroupView *)UnkGroup_cast(node);
+
+    if (group != NULL) {
+        UnkTransformView *transform = (UnkTransformView *)UnkTransform_cast(node);
+        s32 count;
+        s32 i;
+
+        if (transform != NULL) {
+            func_001D9B90(matrix, &transform->matrix, matrix);
+        }
+        count = UnkGroup_count(group);
+        for (i = 0; i < count; i++) {
+            UnkRefObject *child = ((UnkRefObject **)group->children->data)[i];
+
+            if (meta == NULL || func_00160B00(child, meta)) {
+                if (visit(child, matrix, arg) == 0) {
+                    return NULL;
+                }
+            }
+            igMatrix44f local = *matrix;
+            if (func_00317B10(child, meta, visit, &local, arg) == NULL) {
+                return NULL;
+            }
+        }
+    }
+    return node;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317B10);
+#endif
 
 #ifdef NON_MATCHING
 void func_00317CB0(igMatrix44f *out, UnkRefObject *node, s64 frame) {
