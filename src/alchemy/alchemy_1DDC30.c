@@ -13457,7 +13457,42 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00211920);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212190);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00212650);
+/* hand: alch439. The dominant axis of v and its sign: 0/1 for -x/+x, 2/3 for -y/+y, 4/5 for
+   -z/+z; -1 when no component is strictly largest or the largest one is zero. */
+extern "C" int func_00212650(const igVec3f* v) {
+    float a[3];
+    int result = -1;
+    int i;
+
+    a[0] = v->x;
+    a[1] = v->y;
+    a[2] = v->z;
+    for (i = 0; i < 3; i++) {
+        if (a[i] < 0.0f) {
+            a[i] *= -1.0f;
+        }
+    }
+    if (a[0] > a[1] && a[0] > a[2]) {
+        if ((*v)[0] < 0.0f) {
+            result = 0;
+        } else if ((*v)[0] > 0.0f) {
+            result = 1;
+        }
+    } else if (a[1] > a[0] && a[1] > a[2]) {
+        if ((*v)[1] < 0.0f) {
+            result = 2;
+        } else if ((*v)[1] > 0.0f) {
+            result = 3;
+        }
+    } else if (a[2] > a[0] && a[2] > a[1]) {
+        if ((*v)[2] < 0.0f) {
+            result = 4;
+        } else if ((*v)[2] > 0.0f) {
+            result = 5;
+        }
+    }
+    return result;
+}
 
 extern float D_003F6860;
 extern float D_003F6868;
