@@ -32,7 +32,7 @@ public:
     virtual int vfunc68(const char* fileName); /* 0x68 write the named file: _count on success, 0 on a failure (alch390) */ /* hand: rename39 */
     virtual int vfunc6C(const char* fileName); /* 0x6C read the named file: _count on success, func_0014BC00's -1 on each failure */ /* hand: rename34 */
     virtual igResult vfunc70(); /* 0x70: post-processes the read file */ /* hand: alch93 */
-    virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
+    virtual igResult vfunc74(); /* 0x74: post-processes the external IGB files, then this one (alch448) */
     virtual igResult vfunc78(); /* 0x78: makes the directory concrete */ /* hand: alch80 */
     virtual igResult vfunc7C(); /* 0x7C */ /* hand: alch93 */
     virtual int vfunc80(); /* 0x80 returns 1 (calls each igDirEntry's 0x94 with the file) */ /* hand: rename25 */
