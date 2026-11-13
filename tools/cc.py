@@ -860,6 +860,24 @@ def asm_refs(unit, func):
     return refs
 
 
+C_SECTION_ENTRY = re.compile(r"\{\s*start:\s*(0x[0-9A-Fa-f]+),\s*type:\s*\.data,\s*name:\s*(\S+),"
+                             r"\s*linker_section:\s*(\.init|\.ctor)\s*\}")
+
+
+def static_init_vrams(unit):
+    """{'.init': vram, '.ctor': vram} of a unit whose static initialiser comes from C (lane
+    sinit2): the vram of its `.init` and `.ctor` subsegments in config/main.yaml, once the
+    unit has no `_init` assembly piece (asm/data/UNIT_init.data.s). Empty otherwise, so a unit
+    whose `__sinit` is still assembly is handled as before."""
+    if list((ROOT / "asm" / "data").glob(unit + "_init.*s")):
+        return {}
+    out = {}
+    for m in C_SECTION_ENTRY.finditer((ROOT / "config" / "main.yaml").read_text()):
+        if m.group(2) == unit:
+            out[m.group(3)] = int(m.group(1), 16) + 0x100000 - 0x80
+    return out if ".init" in out else {}
+
+
 def name_data_refs(path, src, placement=None):
     """Give the data a decompiled function uses the original's names, where the contents match.
 
@@ -896,6 +914,10 @@ def name_data_refs(path, src, placement=None):
             rels.setdefault(r.sh_info, []).extend(r.relocations)
     image = IMAGE.read_bytes()
     addrs = symbol_addresses()
+    # A static initialiser from C (`__sinit_FILE.c`, in .init) is at the unit's .init address.
+    sinit_at = static_init_vrams(unit)
+    if sinit_at:
+        addrs.setdefault(f"__sinit_{Path(src).name}", sinit_at[".init"])
 
     def addr_of(name):
         if name in addrs:
@@ -1058,6 +1080,34 @@ def name_data_refs(path, src, placement=None):
         for s in syms:  # a named object is at its own address, whatever the code around it says
             if s.st_shndx and is_data(s.st_shndx) and s.bind != 0 and addr_of(s.name) is not None:
                 section_matches(s.st_shndx, addr_of(s.name) - s.st_value)
+        # A static initialiser from C (lane sinit2). The original's is data with no relocations
+        # (the unit's .init words in the image), so its %hi/%lo pairs are read from the words at
+        # the places of ours: each `lui`/`addiu` (or `sw`) pair our .init relocates to its own
+        # data (the anonymous 12-byte registration blocks __register_global_object takes) gives
+        # that data's address. A pair whose instructions differ from the original's proves
+        # nothing. The .ctor entry is at the unit's .ctor address.
+        word = lambda buf, o: int.from_bytes(buf[o:o + 4], "little")
+        signed = lambda w: (w & 0xFFFF) - ((w & 0x8000) << 1)
+        for i, sec in enumerate(secs):
+            if sec.name == ".ctor" and ".ctor" in sinit_at:
+                section_matches(i, sinit_at[".ctor"])
+            if sec.name != ".init" or not sinit_at or i not in rels:
+                continue
+            code = sec.data
+            orig = image[sinit_at[".init"] - 0x100000 + 0x80:][:len(code)]
+            mine = sorted(rels[i], key=lambda r: r.r_offset)
+            for rel in mine:
+                sym = syms[rel.symbol_index]
+                if rel.reloc_type != R_MIPS_HI16 or not is_data(sym.st_shndx):
+                    continue
+                lo = next((r for r in mine if r.r_offset > rel.r_offset and r.reloc_type == R_MIPS_LO16
+                           and r.symbol_index == rel.symbol_index), None)
+                if lo is None or any(word(code, r.r_offset) >> 16 != word(orig, r.r_offset) >> 16
+                                     for r in (rel, lo)):
+                    continue
+                add = ((word(code, rel.r_offset) & 0xFFFF) << 16) + signed(word(code, lo.r_offset))
+                want = ((word(orig, rel.r_offset) & 0xFFFF) << 16) + signed(word(orig, lo.r_offset))
+                target_matches(sym, add, want)
         placement.update(placed)
         return
     if changed:
@@ -1325,9 +1375,12 @@ def pad_text_sections(path, src=None, end=None):
                   if s.type == 2 and s.st_shndx and s.name in unit_funcs and addr(s.name) is not None]
         if placed:
             last_addr, last = max(placed)
+    # A static initialiser from C (lane sinit2) is padded the same way: each unit's __sinit
+    # starts 16-aligned in the original's .init (1DDC30's 0x368 bytes take 0x370).
+    sinit = src is not None and bool(static_init_vrams(Path(src).as_posix()[len("src/"):].rsplit(".", 1)[0]))
     changed = False
     for i, section in enumerate(elf.sections):
-        if isinstance(section, TextSection):
+        if isinstance(section, TextSection) or (sinit and section.name == ".init" and section.sh_type == 1):
             extra = -len(section.data) % FUNC_ALIGN
             if i == last:  # pad no further than the unit's end
                 extra = min(extra, max(0, end - last_addr - len(section.data)))
