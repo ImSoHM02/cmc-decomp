@@ -7727,3 +7727,28 @@ left as INCLUDE_ASM: `func_0013BA30` (an `igRef<igObject>` over `func_0013B210`'
 true when set: 35 lines; the target loads the ref into a0 once and puts `li v0,1` in the
 second test's delay slot). Skipped `vfuncDC` of igBoolMetaField and igFloatMetaField: the
 same kept null test on the buffer address as igIntMetaField's `vfuncDC` row.
+
+## alch452
+
+alchemy_1169E0, lower half (below 0x150000), 40-80 instruction band. Eight exact, bare, all
+on the first or second try; the full build prints OK.
+- `func_00146B20` (276 bytes) and `func_00148A90` (276 bytes): twins that open the IGB file
+  for a binary write (kWriteBinary) or read (kReadBinary) through `func_00146750`; on a failed
+  open with a name the `_file` ref is cleared (`file->_file = NULL;`), on success
+  `_autoOpened = 1`; then `func_00146A20` and `func_00145F90(file->_file, mode)`. First try.
+- igIGBFile `vfunc30` (288 bytes): the three pool refs set to `D_00470AA0` by igRef
+  assignment. First try.
+- `func_0013BAF0` (252 bytes): func_00160930's field callback; `field->vfuncA4(object, file)
+  == -1` gives the target's `not`/`sltiu`. Second try: `int i; int count;` in that order (the
+  count gets s0).
+- `func_0013FE10` and `func_0013FF20` (264 bytes each): igEventTracker's tag and class-name
+  setters under `igSemaphoreLock`, flag 2 as a re-entry guard (`isFlagSet(2)` then `|= 2`
+  and `&= ~2`), if/else stores of the offset. First try.
+- `func_0014B760` (272 bytes): reads `_infoListPlace` when `_hasInfo`, swaps it with
+  `imf->vfuncC8(..., 1)` (the count reuses the compare's 1) and holds the entry's `_ref` as
+  `_infoList`. First try.
+- `func_0013DC60` (280 bytes): parses the driver database into a new registry
+  (`igTakeOver`), merges it with `func_00165CD0` and returns `*_dbIndex == 0`. First try
+  (needs `class igDriverDatabaseEntry;` forward-declared above it).
+Left as INCLUDE_ASM: `func_0013BA30` after three tries (row). Not started: `func_0013A370`
+(igDataList's capacity worker: unknown `func_0015DB30`/`func_0015B640` signatures).
