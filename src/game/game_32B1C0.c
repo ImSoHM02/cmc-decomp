@@ -64,7 +64,7 @@ void func_0033AEB0(UnkStageEntry *entry, igObject *effect);
 s32 func_00318890(u16 flag);
 u16 func_003189D0(u16 flag, s32 arg1);
 void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-void func_003916E0(UnkActor *actor, s32 arg1);
+s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 int rand(void);
 void *memset(void *dst, int c, u32 n);
 float sinf(float x);
