@@ -17759,7 +17759,46 @@ extern "C" igMemoryPoolInfo* func_00159850(igMemoryPoolContextInfo* info, const 
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159910);
+extern "C" const char D_0042A358[]; /* "kIGMemoryPool" */
+extern "C" const char D_0042AA80[]; /* "Handle" */
+
+/* The pool info whose handle name matches handleName, or NULL. Both names drop a leading
+   "kIGMemoryPool" and then a leading "Handle" (the info's only when handleName itself is not
+   6 characters long: the target measures handleName there). */
+extern "C" igMemoryPoolInfo* func_00159910(igMemoryPoolContextInfo* info, const char* handleName) {
+    int i;
+    const char* name;
+    int count;
+    igMemoryPoolInfo* item;
+    count = info->_memoryPoolInfos->_count;
+    if (!handleName || !*handleName) {
+        return NULL;
+    }
+    if (strncmp(handleName, D_0042A358, 13) == 0) {
+        handleName += 13;
+    }
+    if (strncmp(handleName, D_0042AA80, 6) == 0 && strlen(handleName) != 6) {
+        handleName += 6;
+    }
+    for (i = 0; i < count; i++) {
+        item = ((igMemoryPoolInfo**)info->_memoryPoolInfos->_data)[i];
+        if (item) {
+            name = item->_handleName._string;
+            if (name && *name) {
+                if (strncmp(name, D_0042A358, 13) == 0) {
+                    name += 13;
+                }
+                if (strncmp(name, D_0042AA80, 6) == 0 && strlen(handleName) != 6) {
+                    name += 6;
+                }
+                if (strcmp(name, handleName) == 0) {
+                    return item;
+                }
+            }
+        }
+    }
+    return NULL;
+}
 
 extern "C" const char* D_003F0360; /* the registry's default section name */
 extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
