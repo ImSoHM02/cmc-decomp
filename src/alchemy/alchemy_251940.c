@@ -96,7 +96,7 @@ extern int D_0047D588;
 extern int D_0047D5A8;
 extern "C" void func_0024D400(int value);
 
-extern int D_0047D060;
+extern int D_0047D060[];
 extern int D_0047D064;
 extern int D_0047D068;
 
@@ -715,7 +715,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002543B0);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_002546F0);
 
 #ifdef NON_MATCHING
-struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; unsigned int _28; char _2C[4]; int _30; int _34; int _38; int _3C; unsigned char _40lo : 5; unsigned char _40async : 1; };
+struct Ps2Sched { s64 _00; char _08[0x18]; int _20; char _24[4]; unsigned int _28; char _2C[4]; int _30; int _34; int _38; int _3C; unsigned char _40lo : 4; unsigned char _40first : 1; unsigned char _40async : 1; };
 extern Ps2Sched* D_0047A5A4;
 struct Ps2Bits47 { u64 _lo : 47; u64 _f : 11; u64 _hi : 6; };
 union Ps2RegQ { Ps2Bits47 b; int w[4]; };
@@ -1042,7 +1042,7 @@ extern "C" void func_00258D40(int which)
 {
     switch (which) {
     case 0:
-        D_0047D060 = 0;
+        D_0047D060[0] = 0;
         break;
     case 1:
         D_0047D064 = 0;
@@ -1055,7 +1055,226 @@ extern "C" void func_00258D40(int which)
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258D90);
 
+struct Ps2PoolLink { void* _00; Ps2PoolLink* _04; };
+struct Ps2PoolObj { void* _00; Ps2PoolObj* _04; signed char _08; char _09[0x277]; void* _280; char _284[0xC]; };
+struct Ps2PoolC { int _00; int _04; void* _08; int _0C; int _10; Ps2PoolC* _14; char _18[0x20]; };
+struct Ps2PoolD { int _00; int _04; void* _08; Ps2PoolD* _0C; char _10[8]; };
+struct Ps2ChanCfg { int _00; int _04; };
+
+#ifdef NON_MATCHING
+struct Ps2Pool14 { void* _00; Ps2Pool14* _04; char _08[0xC]; };
+struct Ps2Pool10 { void* _00; Ps2Pool10* _04; char _08[8]; };
+struct Ps2Pool18 { void* _00; Ps2Pool18* _04; char _08[0x10]; };
+struct Ps2Pool50 { s64 _00; s64 _08; char _10[8]; Ps2Pool50* _18; int _1C; char _20[8]; void* _28; char _2C[0x1A]; signed char _46 : 7; char _47[9]; };
+extern int D_003F9688;
+extern int D_003F9690;
+extern int D_003F9698;
+extern int D_003F96A0;
+extern int D_003F96A8;
+extern int D_003F96B0;
+extern int D_003F96B8;
+extern int D_003F96C0;
+extern int D_0047D018;
+extern int D_0047D020;
+extern int D_0047D028;
+extern int D_0047D030;
+extern int D_0047D038;
+extern int D_0047D040;
+extern int D_0047D048;
+extern int D_0047D050;
+extern int D_0047D098;
+extern int D_0047D0A0;
+extern int D_003F8DF0[];
+extern int D_0047A7C0[];
+extern Ps2ChanCfg D_003F8DA0[];
+extern "C" void func_00245890(Ps2Sched* c, int a, int b, int d);
+
+extern "C" void func_00258E80(int id, void* arg)
+{
+    switch (id) {
+    case 12:
+        *(void**)arg = func_0018BD90(D_003F96B8 * 16, 0x16);
+        D_0047D048 += D_003F96B8;
+        break;
+    case 13: {
+        Ps2PoolC* buf = (Ps2PoolC*)func_0018BD90(D_003F96C0 * 0x38, 0x16);
+        Ps2PoolC* head = *(Ps2PoolC**)arg;
+        Ps2PoolC* p = buf;
+        int i;
+        for (i = 0; i < D_003F96C0; i++) {
+            p->_08 = 0;
+            p->_14 = head;
+            head = p;
+            p++;
+        }
+        buf->_08 = buf;
+        *(Ps2PoolC**)arg = head;
+        D_0047D050 += D_003F96C0;
+        break;
+    }
+    case 11: {
+        int i;
+        Ps2PoolObj* buf = (Ps2PoolObj*)func_0018BD90(D_003F96B0 * 0x290, 0x16);
+        Ps2PoolObj* head = *(Ps2PoolObj**)arg;
+        Ps2PoolObj* p = buf;
+        for (i = 0; i < D_003F96B0; i++) {
+            p->_00 = 0;
+            p->_280 = 0;
+            p->_04 = head;
+            head = p;
+            p++;
+        }
+        buf->_00 = buf;
+        *(Ps2PoolObj**)arg = head;
+        D_0047D040 += D_003F96B0;
+        break;
+    }
+    case 3: {
+        int i;
+        Ps2Pool14* buf = (Ps2Pool14*)func_0018BD90(D_003F9688 * 0x14, 0x16);
+        Ps2Pool14* head = *(Ps2Pool14**)arg;
+        Ps2Pool14* p = buf;
+        for (i = 0; i < D_003F9688; i++) {
+            p->_00 = 0;
+            p->_04 = head;
+            head = p;
+            p++;
+        }
+        buf->_00 = buf;
+        *(Ps2Pool14**)arg = head;
+        D_0047D018 += D_003F9688;
+        break;
+    }
+    case 10: {
+        int i;
+        Ps2Pool50* buf = (Ps2Pool50*)func_0018BD90(D_003F9690 * 0x50, 0x16);
+        Ps2Pool50* head = *(Ps2Pool50**)arg;
+        Ps2Pool50* p = buf;
+        for (i = 0; i < D_003F9690; i++) {
+            p->_28 = 0;
+            p->_46 = 0;
+            p->_08 = 0;
+            p->_00 = 0;
+            p->_18 = head;
+            p->_1C = 0;
+            head = p;
+            p++;
+        }
+        buf->_28 = buf;
+        *(Ps2Pool50**)arg = head;
+        D_0047D020 += D_003F9690;
+        break;
+    }
+    case 7: {
+        Ps2PoolD* buf = (Ps2PoolD*)func_0018BD90(D_003F96A0 * 0x18, 0x16);
+        Ps2PoolD* p = buf;
+        Ps2PoolD* head = 0;
+        int i;
+        for (i = 0; i < D_003F96A0; i++) {
+            p->_08 = 0;
+            p->_0C = head;
+            head = p;
+            p++;
+        }
+        buf->_08 = buf;
+        DIntr();
+        buf->_0C = *(Ps2PoolD**)arg;
+        *(Ps2PoolD**)arg = head;
+        EIntr();
+        D_0047D030 += D_003F96A0;
+        break;
+    }
+    case 8: {
+        Ps2Pool10* buf = (Ps2Pool10*)func_0018BD90(D_003F96A8 * 16, 0x16);
+        Ps2Pool10* p = buf;
+        Ps2Pool10* head = 0;
+        int i;
+        for (i = 0; i < D_003F96A8; i++) {
+            p->_00 = 0;
+            p->_04 = head;
+            head = p;
+            p++;
+        }
+        buf->_00 = buf;
+        DIntr();
+        buf->_04 = *(Ps2Pool10**)arg;
+        *(Ps2Pool10**)arg = head;
+        EIntr();
+        D_0047D038 += D_003F96A8;
+        break;
+    }
+    case 9: {
+        Ps2Pool18* buf = (Ps2Pool18*)func_0018BD90(D_003F9698 * 0x18, 0x16);
+        Ps2Pool18* p = buf;
+        Ps2Pool18* head = 0;
+        int i;
+        for (i = 0; i < D_003F9698; i++) {
+            p->_00 = 0;
+            p->_04 = head;
+            head = p;
+            p++;
+        }
+        buf->_00 = buf;
+        DIntr();
+        buf->_04 = *(Ps2Pool18**)arg;
+        *(Ps2Pool18**)arg = head;
+        EIntr();
+        D_0047D028 += D_003F9698;
+        break;
+    }
+    case 0:
+    case 1:
+    case 2: {
+        int i;
+        Ps2Sched* buf;
+        Ps2ChanCfg* cfg;
+        Ps2Sched* c;
+        Ps2Sched* last;
+        if (id == 1) {
+            if (D_0047D098 && D_0047D088) {
+                break;
+            }
+            D_0047D098 = 1;
+        }
+        if (id == 2) {
+            if (D_0047D0A0 && D_0047D090) {
+                break;
+            }
+            D_0047D0A0 = 1;
+        }
+        buf = (Ps2Sched*)func_0018BD90(D_003F8DF0[id] * 0x48, 0x13);
+        if (buf == 0) {
+            break;
+        }
+        c = buf;
+        cfg = &D_003F8DA0[id];
+        for (i = 0; i < D_003F8DF0[id]; i++) {
+            func_00245890(c, cfg->_00, cfg->_04, 0x600);
+            if (i == 0) {
+                c->_40first = 1;
+            }
+            c->_34 = (int)(c + 1);
+            c++;
+        }
+        DIntr();
+        last = *(Ps2Sched**)arg;
+        if (last == 0) {
+            c[-1]._34 = (int)buf;
+            *(Ps2Sched**)arg = buf;
+        } else {
+            c[-1]._34 = last->_34;
+            last->_34 = (int)buf;
+        }
+        D_0047A7C0[id] += D_003F8DF0[id];
+        EIntr();
+        D_0047D060[id] += D_003F8DF0[id];
+        break;
+    }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258E80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259480);
 
@@ -1075,10 +1294,6 @@ extern "C" void func_00259550(int which)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259550);
 #endif
 
-struct Ps2PoolLink { void* _00; Ps2PoolLink* _04; };
-struct Ps2PoolObj { void* _00; Ps2PoolObj* _04; signed char _08; char _09[0x277]; void* _280; };
-struct Ps2PoolC { int _00; int _04; void* _08; int _0C; int _10; Ps2PoolC* _14; };
-struct Ps2PoolD { int _00; int _04; void* _08; Ps2PoolD* _0C; };
 extern int D_0047D018;
 extern int D_0047D020;
 extern int D_0047D028;
@@ -1092,7 +1307,7 @@ extern Ps2PoolD* D_0047A858;
 extern Ps2PoolLink* D_0047A860;
 extern Ps2VramBlock* D_0047D6B8;
 extern int D_003F8DF0[];
-extern int D_003F8DA0;
+extern Ps2ChanCfg D_003F8DA0[];
 
 extern "C" void func_00259590(unsigned int kind)
 {
@@ -1269,7 +1484,7 @@ extern "C" void func_00259590(unsigned int kind)
     case 4:
     case 5:
     case 6:
-        D_003F8DA0 = -1;
+        D_003F8DA0[0]._00 = -1;
         break;
     }
 }

@@ -7739,3 +7739,12 @@ same kept null test on the buffer address as igIntMetaField's `vfuncDC` row.
   was hoisted by the scheduler until `D_0047D578`/`D_0047D580` were made `volatile` (timer state shared with
   the alarm handlers; `func_0025B1F0` reloads `D_0047D580` after storing it, which the volatile now explains).
 - `func_00261BB0` (alchemy_25BE10): 167 of 206, not committed (equiv_check WARN on the folded end offset). Row.
+
+## ps2l19
+- `func_00258E80` (alchemy_251940): written whole, guarded at 104 of 383 (equiv_check NOTE only: a different count of
+  `&D_003F8DF0` references). Its switch table `jtbl_0043B520` links from C as ps2l14 found. Supporting source edits,
+  byte-identical: the pool records moved above it and completed to their sizes (0x290, 0x38, 0x18), `D_003F8DA0` and
+  `D_0047D060` declared as arrays, `Ps2Sched` bit 4 of byte 0x40 named `_40first`. Row.
+- `func_00258310` (alchemy_251940): 305 of 350 at best, not committed (equiv_check WARN on the folded packet offsets and
+  the missing `andi 0xff`). Row. Levers found: reversed `case` order for the compare chain, `u64` GS register
+  bitfields, an inline with a value parameter for an unfolded bitfield constant.
