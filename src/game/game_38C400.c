@@ -627,70 +627,7 @@ s32 func_00393B60(u16 id, u8 side) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393C50);
 
-#ifdef NON_MATCHING
-/* The first player's share in percent of both sides' strength: per side the members' info
- * unk08 summed onto the leader's (actors 0 and 16), scaled by the leader's unk08 / unk138, plus
- * the members' unk144, less the other side's unk142 sum by its unk04 cap percentage. */
-s32 func_00395040(void) {
-    s32 power[2] = {0, 0};
-    s32 rate[2] = {0, 0};
-    s32 score[2] = {0, 0};
-    s32 hit[2] = {0, 0};
-    s32 guard[2] = {0, 0};
-    s32 i;
-
-    i = 0;
-    do {
-        s32 first = 0;
-        s32 end = 0x10;
-        s32 j;
-        s32 cap;
-        s32 sum;
-        UnkActor *actor;
-
-        if (i != 0) {
-            first += 0x10;
-            end += 0x10;
-        }
-        actor = &D_004FEA30[first + 1];
-        for (j = first + 1; j < end; j++, actor++) {
-            if (actor->flags & 1) {
-                power[i] += actor->info->unk08;
-            }
-        }
-        actor = &D_004FEA30[first];
-        power[i] *= actor->info->unk08;
-        power[i] /= actor->unk138;
-        cap = D_0048FDE0.players[i].unk04;
-        sum = 0;
-        actor = &D_004FEA30[first + 1];
-        for (j = first + 1; j < end; j++, actor++) {
-            if (actor->flags & 1) {
-                hit[i] += (u16)actor->unk142;
-                sum += (u16)actor->unk140;
-                guard[i] += actor->unk144;
-            }
-        }
-        if (sum < cap) {
-            rate[i] = 100;
-        } else {
-            rate[i] = cap * 100 / sum;
-        }
-        i++;
-    } while (i < 2);
-    score[0] = power[0] + guard[0] - hit[1] * rate[1] / 100;
-    score[1] = power[1] + guard[1] - hit[0] * rate[0] / 100;
-    if (score[0] <= 0) {
-        score[0] = 1;
-    }
-    if (score[1] <= 0) {
-        score[1] = 1;
-    }
-    return score[0] * 100 / (score[0] + score[1]);
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395310);
 
