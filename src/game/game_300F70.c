@@ -748,7 +748,86 @@ extern "C" void func_003063C0(UnkObj306310 *obj, u16 n) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306430);
 
+#ifdef NON_MATCHING
+/* A message object as func_00306490 sees it (view of UnkMgrObj): its message number, data, the
+ * actor it follows and the screen offset from that actor. */
+typedef struct UnkObj306490 {
+    /* 0x0000 */ char pad0000[0x38];
+    /* 0x0038 */ s32 flags;
+    /* 0x003C */ u16 msg; /* message number in group 0xF */
+    /* 0x003E */ char pad003E[0x166];
+    /* 0x01A4 */ u8 data[0x120C];
+    /* 0x13B0 */ u8 actor; /* index into D_004FEA30 */
+    /* 0x13B1 */ char pad13B1[3];
+    /* 0x13B4 */ f32 dx;
+    /* 0x13B8 */ f32 dy;
+} UnkObj306490;
+
+/* An actor record of D_004FEA30 (0x240 bytes): its position first. */
+typedef struct UnkActor300 {
+    /* 0x000 */ UnkVec4f300 pos;
+    /* 0x010 */ char pad010[0x230];
+} UnkActor300;
+
+/* The camera at D_004877F8: its view matrix at 0x108. */
+typedef struct UnkCam300 {
+    /* 0x000 */ char pad000[0x108];
+    /* 0x108 */ char view[0x40];
+} UnkCam300;
+
+extern "C" {
+extern UnkActor300 D_004FEA30[];
+extern UnkCam300 *D_004877F8;
+void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, void *matrix);
+void *func_002B3060(UnkCam300 *cam);
+void func_003066B0(UnkMgrObj *obj);
+void func_00306850(UnkMgrObj *obj);
+}
+
+/* Per-frame update of a message object: flag 8 reloads its message (flags 4 and 2 set), flag 16
+ * moves it to the screen position of its actor (projected with the camera, plus its offset),
+ * then flag 1 or 2 runs func_003066B0 and, with flag 4 or 2 after it, func_00306850. */
+extern "C" void func_00306490(UnkMgrObj *obj) {
+    UnkObj306490 *o = (UnkObj306490 *)obj;
+
+    if (o->flags & 8) {
+        s32 size;
+        u8 *msg = func_0030BEF0(D_004FDFD0->msgs, 0xF, o->msg, &size);
+
+        memcpy(o->data, msg, size);
+        o->flags |= 4;
+        o->flags |= 2;
+    }
+    if (o->flags & 0x10) {
+        UnkVec4f300 *src = &D_004FEA30[o->actor].pos;
+        UnkVec4f300 pos;
+        UnkVec4f300 target;
+
+        pos.x = src->x;
+        pos.y = src->y;
+        pos.z = src->z;
+        pos.w = src->w;
+        pos.w = 1.0f;
+        func_001DD3F0(&pos, &pos, D_004877F8->view);
+        func_001DD3F0(&pos, &pos, func_002B3060(D_004877F8));
+        pos.x = 640.0f * (1.0f + 1.2f * pos.x / pos.z) / 2.0f + o->dx;
+        pos.y = 448.0f * (1.0f + 1.1f * pos.y / pos.z) / 2.0f + o->dy;
+        target.x = pos.x;
+        target.y = pos.y;
+        target.z = 318.0f;
+        target.w = 1.0f;
+        func_002B03F0(obj, &target, 0, 0);
+    }
+    if (o->flags & 1 || o->flags & 2) {
+        func_003066B0(obj);
+        if (o->flags & 4 || o->flags & 2) {
+            func_00306850(obj);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306490);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
 
