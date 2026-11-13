@@ -9465,7 +9465,7 @@ struct igNamedPoolRecord {
     igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
     char _name[0x80];
     igMemoryPoolInfo* _object84; /* (alch128) passed to func_0015EC00 with the new name; the pool's info (alch387: func_00154A70 copies its fields) */
-    unsigned char _unknown88[0x04];
+    unsigned int _flags88; /* (alch440) slot 0xC8 (func_001575E0) tests and clears bit 0 (frees the pool's block) and bit 1 (unmaps it through D_00470B60 slot 0x2C) */
     unsigned int _flags8C; /* bit 26: made on first lookup (func_00154050 calls slot 0xC4) */
 };
 
@@ -17382,7 +17382,54 @@ extern "C" igResult func_00156F00() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00156F10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001575E0);
+/* igNamedPoolTable slot 0xC8: takes record index's pool out of the table; when the table held its
+   last reference, the pool is shut down and its block freed (bit 0 of _flags88) or unmapped (bit 1). */
+extern "C" void func_001575E0(igNamedPoolTable* table, int index) {
+    igNamedPoolRecord* record;
+    igMemoryPool* pool;
+    igMemoryPool* owner;
+    void* block;
+    void* address;
+    int size;
+
+    if (index >= 0 && index < 40) {
+        record = &table->_records[index];
+        pool = record->_key;
+        if (pool != NULL) {
+            record->_key = NULL;
+            if ((pool->_refCount & 0x7FFFFF) == 1) {
+                if (pool->vfuncB4()) {
+                    pool->vfunc148(NULL);
+                }
+                pool->vfunc78();
+                if (record->_flags88 & 1) {
+                    record->_flags88 &= ~1;
+                    block = pool->vfunc60();
+                    if (block != NULL) {
+                        pool->init(NULL, 0, false);
+                        owner = func_00152580(block);
+                        if (owner != NULL) {
+                            igRef<igObject>::release(owner);
+                            func_0014F610(block);
+                        }
+                    }
+                } else if (record->_flags88 & 2) {
+                    record->_flags88 &= ~2;
+                    address = pool->vfunc60();
+                    if (address != NULL) {
+                        size = pool->vfunc88();
+                        pool->init(NULL, 0, false);
+                        D_00470B60->vfunc2C(address, size);
+                    }
+                }
+            }
+            igRef<igObject>::release(pool);
+            if (index == table->_unknown08 + 1) {
+                table->_unknown08 = index;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00157810);
 
@@ -17564,7 +17611,35 @@ extern "C" void func_001585E0(igNamedPoolTable* table) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158780);
+/* igNamedPoolTable slot 0xD8: for each record of the group (_flags8C's low 24 bits) with flags
+   besides bit 26, either makes its pool (bit 24, slot 0xC4) or, with release set, shuts the pool
+   down (slot 0x74 when bit 25) and drops it (slot 0xC8 when bit 24). */
+extern "C" igResult func_00158780(igNamedPoolTable* table, unsigned int group, int release) {
+    int i;
+    igNamedPoolRecord* record;
+    igResult result = D_0042B270;
+
+    record = table->_records;
+    for (i = 0; i < 40; i++, record++) {
+        if ((record->_flags8C & ~0x4000000) != 0 && (record->_flags8C & 0xFFFFFF) == group) {
+            if (release) {
+                if (record->_key != NULL) {
+                    if (record->_flags8C & 0x2000000) {
+                        record->_key->vfunc74();
+                    }
+                    if (record->_flags8C & 0x1000000) {
+                        table->vfuncC8(i);
+                    }
+                }
+            } else if (record->_flags8C & 0x1000000) {
+                if (table->vfuncC4(i, 1) == D_0042B278) {
+                    result = D_0042B278;
+                }
+            }
+        }
+    }
+    return result;
+}
 
 /* Sets the event tag of each pool's event tracker (once per tracker). */
 extern "C" void func_001588D0(igNamedPoolTable* table, const char* name) {
@@ -17771,7 +17846,43 @@ extern "C" void func_00158F90(igNamedPoolTable* table, int id, int x18, const ch
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159130);
+extern "C" char D_0042AA00[];
+extern "C" char D_0042AA10[];
+extern "C" char D_0042AA20[];
+
+/* igNamedPoolTable slot 0xF8: prints each record that holds pool under title (default
+   D_0042AA00), the title alone when none does, then the pool's statistics and the first
+   record's default name. */
+extern "C" void func_00159130(igNamedPoolTable* table, const char* title, igMemoryPool* pool) {
+    igMetaObject* meta;
+    int i;
+    int found = 0;
+    int first = -1;
+
+    if (title == NULL) {
+        title = D_0042AA00;
+    }
+    for (i = 0; i < 40; i++) {
+        if (pool == table->_records[i]._key) {
+            meta = pool->getMeta();
+            func_00164010(D_0042AA10, title, table->vfunc60(i), meta->_name._string);
+            func_00164260();
+            found++;
+            if (found == 1) {
+                first = i;
+            }
+        }
+    }
+    if (!found) {
+        func_00164010(D_004294F0, title);
+        func_00164260();
+    }
+    pool->vfunc148(NULL);
+    if (first != -1) {
+        func_00164010(D_0042AA20, D_003F02C0[first], first);
+        func_00164260();
+    }
+}
 
 igMetaObject* igMemoryPool::getMeta() {
     return _Meta;
