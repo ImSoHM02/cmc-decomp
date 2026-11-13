@@ -1506,7 +1506,77 @@ s32 func_002D8660(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D8660);
 #endif
 
+extern "C" s32 func_00393A40(u8 side);
+#ifdef NON_MATCHING
+s32 func_002D89C0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 side = D_0048FDE0.vars.side;
+    u8 buffer[0x268];
+    void *list;
+    UnkActor *actor;
+    UnkBattleItem *item;
+    s32 count;
+    s32 total;
+    s32 i;
+
+    func_002D77C0(buffer);
+    list = buffer + 0x210;
+    func_00341C30(list);
+    ((UnkActor *)buffer)->info = (UnkActorInfo *)(buffer + 0x240);
+    item = &D_0048FDE0.items[D_004933B0[D_004934D0.index]];
+    actor = (UnkActor *)buffer;
+    if (item->flag1) {
+        item->flag1 = 0;
+        D_0048FD40.pos += 10;
+        func_00341C40(list, -1);
+        return 1;
+    }
+    if (func_00318890(0x476) == 0) {
+        D_0048FD40.pos += (s16)((op[9] << 8) | op[8]);
+        D_0048FD40.pos += 8;
+        func_00341C40(list, -1);
+        return 1;
+    }
+    count = 0;
+    total = func_00393A40(side);
+    actor->info->level = item->level;
+    actor->info->owner = side;
+    func_0038D180(actor, item->id, 1);
+    total += actor->unk158;
+    for (i = 0; i < 50; i++) {
+        if (D_0048FDE0.items[i].present && D_0048FDE0.items[i].flag1) {
+            count++;
+        }
+    }
+    if (count < D_0048FDE0.players[side].unk0E) {
+        if (D_0048FDE0.players[side].unk0C < total) {
+            D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+            func_00341C40(list, -1);
+        } else if (item->unk0_14) {
+            D_0048FD40.pos += (s16)((op[7] << 8) | op[6]);
+            D_0048FD40.pos += 6;
+            func_00341C40(list, -1);
+        } else {
+            item->flag1 = 1;
+            if (count + 1 == D_0048FDE0.players[side].unk0E) {
+                D_0048FD40.pos += (s16)((op[5] << 8) | op[4]);
+                D_0048FD40.pos += 4;
+                func_00341C40(list, -1);
+            } else {
+                D_0048FD40.pos += 10;
+                func_00341C40(list, -1);
+            }
+        }
+    } else {
+        D_0048FD40.pos += (s16)((op[3] << 8) | op[2]);
+        D_0048FD40.pos += 2;
+        func_00341C40(list, -1);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D89C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D8DA0);
 
