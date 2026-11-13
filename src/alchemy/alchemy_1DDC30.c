@@ -11634,7 +11634,42 @@ extern "C" int func_0020B310(igObject* a, igObject* b) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B340);
+/* hand: alch437. igTransformRecorder's common-traversal callback: records the model-view
+   top times the inverse view (slot 0x8C) and the model-view top itself (slot 0x90), then
+   traverses the node; 2 from the traversal passes through, anything else gives 0. */
+extern "C" int func_0020B340(igCommonTraversal* traversal, igTransformRecorder* recorder) {
+    igAttrStackManager* manager = traversal->_attrStack;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_cachedOverride >= 0) {
+        top = ((igModelViewMatrixAttr**)stack->_data)[stack->_cachedOverride];
+    } else if (stack->_count != 0) {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    } else {
+        top = (igModelViewMatrixAttr*)(igAttr*)stack->_default;
+    }
+    float m[4][4];
+    func_001D9B90((igMatrix44f*)m, &top->_m, &traversal->_viewMatInv);
+    recorder->setM(*(igMatrix44f*)m);
+    igAttrStackManager* mvmManager = traversal->_attrStack;
+    igAttrStack* mvmStack = ((igAttrStack**)mvmManager->_attrStacks->_data)[mvmManager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* mvm;
+    if (mvmStack->_cachedOverride >= 0) {
+        mvm = ((igModelViewMatrixAttr**)mvmStack->_data)[mvmStack->_cachedOverride];
+    } else if (mvmStack->_count != 0) {
+        int mvmLast = mvmStack->_count - 1;
+        mvm = ((igModelViewMatrixAttr**)mvmStack->_data)[mvmLast];
+    } else {
+        mvm = (igModelViewMatrixAttr*)(igAttr*)mvmStack->_default;
+    }
+    recorder->setMvm(mvm->_m);
+    int result = func_0022ED40(traversal, recorder);
+    if (result == 2) {
+        return 2;
+    }
+    return 0;
+}
 
 void igTransformRecorder::setMvm(const igMatrix44f& mvm) {
     _mvm = mvm;
