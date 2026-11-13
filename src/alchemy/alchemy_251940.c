@@ -39,7 +39,7 @@ extern unsigned int D_004742F0[];
 extern unsigned int D_0047CD38;
 extern unsigned int D_0047CD48;
 
-extern int D_0047D530;
+extern volatile int D_0047D530;
 extern unsigned int D_0047D5B0;
 extern s64 D_0047D5C0;
 extern s64 D_0047D5C8;
@@ -1323,16 +1323,16 @@ extern "C" void func_0025AF60(Ps2Alarm* alarm, int arg)
     }
 }
 
-#ifdef NON_MATCHING
 struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
+extern s64 D_0047D5B8;
+extern volatile int D_0047D528;
+#ifdef NON_MATCHING
 extern Ps2SemaParam D_003F96F0;
 extern int D_003F8C80;
 extern int D_0047D558;
 extern volatile int D_0047D560;
 extern short D_0047A4A2;
-extern s64 D_0047D5B8;
 extern int D_0047D508;
-extern int D_0047D528;
 extern s64 D_0047D548;
 extern int D_0047D568;
 extern char D_0043B5E0[];
@@ -1503,7 +1503,6 @@ extern "C" void func_0025B2E0()
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" s64 func_0024DD50(int reg);
 extern "C" void func_002462E0(int ch);
 extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* info);
@@ -1564,9 +1563,6 @@ extern "C" void func_0025B670()
         func_002462E0(1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025B670);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BAB0);
 
