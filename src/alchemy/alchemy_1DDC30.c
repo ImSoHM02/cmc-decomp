@@ -8674,7 +8674,35 @@ void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* i
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE500);
 
+#ifdef NON_MATCHING
+/* hand: alch443. Walks each bone's info list from the back; once the info of the given state has
+   been passed, every earlier info's state that cycle-matches to it drops that target. */
+extern "C" bool func_001FE5F0(igAnimationCombiner* combiner, igAnimationState* state) {
+    int boneCount = combiner->_animHierarchy->vfunc58();
+    for (int i = 0; i < boneCount; i++) {
+        igAnimationCombinerBoneInfoList* list = ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[i];
+        int count = list->_count;
+        if (count > 0) {
+            int j = count - 1;
+            bool found = false;
+            for (; j >= 0; j--) {
+                igAnimationState* other = ((igAnimationCombinerBoneInfo**)list->_data)[j]->_animationState;
+                if (other == state) {
+                    found = true;
+                } else if (found) {
+                    igAnimationState* target = other->_cycleMatchTargetState;
+                    if (target == state) {
+                        other->_cycleMatchTargetState = NULL;
+                    }
+                }
+            }
+        }
+    }
+    return true;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE5F0);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding) {
@@ -8864,7 +8892,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEF30);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FEFB0);
 
 #ifdef NON_MATCHING
-extern "C" void func_001FE5F0(igAnimationCombiner* combiner, igAnimationState* state);
+extern "C" bool func_001FE5F0(igAnimationCombiner* combiner, igAnimationState* state);
 
 /* Removes one animation state from the combiner: every bone info playing it is reset and goes
    back to its pool, the bone's base index moving to the nearest earlier override (or 0); then
@@ -13150,7 +13178,45 @@ igVec3fList* igTransformSequence::vfuncC4() {
     return _scaleList;
 }
 
+struct UnkClearGroup : public igGroup {
+    bool _enabled; /* 0x20 */
+    float _scale; /* 0x24 */
+    float _far; /* 0x28 */
+    float _fovX; /* 0x2C, -1 when derived from _fovY */
+    float _fovY; /* 0x30, -1 when derived from _fovX */
+    float _near; /* 0x34 */
+    float _far2; /* 0x38 */
+    float _aspect; /* 0x3C */
+    bool _dirty; /* 0x40 */
+};
+extern igProjectionMatrixAttr* D_00473D10;
+extern igProjectionMatrixAttr* D_00473D18;
+extern "C" void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ,
+                              float farZ);
+extern "C" void func_0020FE20(igObject* object);
+#ifdef NON_MATCHING
+/* hand: alch443. Fills the missing one of the two field-of-view angles from the other and the
+   aspect, then builds the two perspective projections into D_00473D10 (far plane pushed out by the
+   scale) and D_00473D18. */
+extern "C" void func_0020FE20(igObject* object) {
+    UnkClearGroup* node = (UnkClearGroup*)object;
+    if (node->_fovX == -1.0f) {
+        node->_fovX = node->_fovY * node->_aspect;
+    } else if (node->_fovY == -1.0f) {
+        node->_fovY = node->_fovX / node->_aspect;
+    }
+    igMatrix44f m;
+    func_001DAB70(&m, 0.017453292f * node->_fovX, 0.017453292f * node->_fovY, node->_fovX / node->_fovY,
+                  node->_near, node->_far + node->_scale * (0.01f * (node->_far - node->_near)));
+    D_00473D10->setM(m);
+    igMatrix44f m2;
+    func_001DAB70(&m2, 0.017453292f * node->_fovX, 0.017453292f * node->_fovY, node->_fovX / node->_fovY,
+                  node->_far, node->_far2);
+    D_00473D18->setM(m2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020FE20);
+#endif
 
 /* Takes the node and the traversal's capability manager (func_0020FF70); always false here. */
 extern "C" bool func_0020FF60(igObject* node, igCapabilityManager* caps) {
@@ -13160,14 +13226,7 @@ extern "C" bool func_0020FF60(igObject* node, igCapabilityManager* caps) {
 extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
-extern "C" void func_0020FE20(igObject* node);
 extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
-struct UnkClearGroup : public igGroup {
-    bool _enabled; /* 0x20 */
-    float _scale; /* 0x24 */
-    unsigned char _unknown28[0x18];
-    bool _dirty; /* 0x40 */
-};
 extern unsigned char D_0046E7A4;
 extern unsigned char D_0046EA68;
 extern igClearAttr* D_00473CC0;
@@ -13180,8 +13239,6 @@ extern igAttr* D_00473CF0;
 extern igAttr* D_00473CF8;
 extern igAttr* D_00473D00;
 extern igAttr* D_00473D08;
-extern igAttr* D_00473D10;
-extern igAttr* D_00473D18;
 extern igAttr* D_00473D20;
 extern igAttr* D_00473D28;
 extern igAttr* D_00473D30;
@@ -19332,7 +19389,33 @@ void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
     }
 }
 
+#ifdef NON_MATCHING
+/* hand: alch443. Drops the degenerate triangles of an index list: each triangle with two equal
+   indices is skipped, the rest are packed to the front, then the list is resized. */
+void igVertexArrayHelper::vfuncB0(igIndexArray* indices) {
+    int count = indices->_numIndices;
+    int remaining = count;
+    int out = 0;
+    int i = 0;
+    while (i < count) {
+        unsigned int a = indices->vfunc80(i);
+        unsigned int b = indices->vfunc80(i + 1);
+        unsigned int c = indices->vfunc80(i + 2);
+        if (a == b || b == c || a == c) {
+            remaining -= 3;
+        } else {
+            indices->vfunc74(out, a);
+            indices->vfunc74(out + 1, b);
+            indices->vfunc74(out + 2, c);
+            out += 3;
+        }
+        i += 3;
+    }
+    indices->vfunc58(remaining, indices->_usageFlags, indices->_dataSize, NULL);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncB0__19igVertexArrayHelperFP12igIndexArray);
+#endif
 
 /* hand: alch163. Splits each indexed triangle attribute of the geometry with slot 0xA4. */
 void igVertexArrayHelper::vfuncA0(igGeometry* geometry) {

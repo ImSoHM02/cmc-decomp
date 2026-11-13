@@ -7590,3 +7590,16 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - Exact and bare (full build OK): `func_00154920` (igNamedPoolTable slot 0x84, 332 bytes, first try: makes `_contextInfo` with `instantiate(func_00160E30(table))` when NULL, then for each pool info of the given context info calls `vfunc8C(vfunc70(item->_handleName._string), item, apply)` and keeps `D_0042B278` when one fails; C89 `count`, `i`, `item`, `result`; slot 0x70 declared `int vfunc70(const char* name)`); `func_0015B730` (igMemoryRefMetaField alignment-type setter, 336 bytes, first try, the twin of the IGB alignment-name writer: `igRef<igStringObjList> typeNames(D_00470910->_alignmentStrings)`, `count = typeNames ? typeNames->_count : 0`, `strcmp(text == NULL ? D_003F0408 : text, name)`); `func_00163AB0` (igObjectStringMap clear, 344 bytes, first try: igInterfaceManager::removeAllDevices' release-then-zero loop twice, for `_names` and `_data`, with `list`, `count`, `i` reused).
 - `func_00170FC0` (igArenaMemoryPool displayOutstandingAllocationsBlock, 784 bytes) guarded at 174 diff lines after three tries (row): its bad-chunk exits need a `goto` into the shared print.
 - `func_00161DD0` (igObjectList remove-all of one object, 320 bytes) untried: its first inline search starts from an index register that is never set (a2), so the source probably passes an uninitialised index to an inline `find(object, start)`; read it before writing C.
+
+## alch443
+- alchemy_1DDC30 fresh functions, 3.0b52, from `9d63018f`, `nice -n 19`, `-j2`. Blocks in `build/alch443/`.
+- igVertexArrayHelper `vfuncB0` (332 bytes) guarded at 2 diff lines (row; equiv_check OK): the resize call's
+  `_usageFlags`/`_dataSize` loads come out swapped; locals for either are folded.
+- `func_0020FE20` (324 bytes) guarded at 41 (row; equiv_check NOTE only): UnkClearGroup's fields 0x28-0x3C
+  named (`_far`, `_fovX`, `_fovY`, `_near`, `_far2`, `_aspect`), the struct and the projection attr externs
+  moved above it. The float literals 0.017453292f and 0.01f link to the target's `$gp` words; the target
+  reloads each field per call argument.
+- `func_001FE5F0` (304 bytes) guarded at one extra load (row; equiv_check NOTE only): `count > 0` guard,
+  `j` declared before `found`; igRef's `= NULL` reloads the field the compare already loaded. Its caller's
+  prototype now returns `bool` (the target returns 1).
+- Skipped: igNode `vfunc78` (an `Fv` placeholder that takes an argument in a1: a rename first).
