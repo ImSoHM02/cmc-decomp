@@ -74,13 +74,15 @@ template <class T> class igTDataList : public igDataList {
 public:
     /* hand: alch352. Element index, no bounds test (func_00220EE0's Bezier control values). */
     T& get(int index) { return ((T*)_data)[index]; }
-    /* hand: tmpl1. The element size comes through an inlined qualified vfunc54 (same code as
-       sizeof(T)); MWCC then emits every vfunc54 copy at a file's tail ahead of every vfunc44
-       copy, in the reverse order, the originals' tail order (docs/matching-log.md "## order1",
-       "## tmpl1"). */
+    /* hand: tmpl1, order3. vfunc44 takes the element size from this inlined accessor (same
+       code as sizeof(T)); MWCC then emits every vfunc54 copy at a file's tail ahead of every
+       vfunc44 copy, in the reverse order, the originals' tail order. Unlike an inlined
+       qualified vfunc54(), a vfunc44 copy emitted mid-unit (igStringRefList::vfunc34) leaves
+       its vfunc54 in its group (docs/matching-log.md "## order1", "## tmpl1", "## order3"). */
+    int elementSize() { return sizeof(T); }
     virtual void vfunc44() { /* 0x44 */
         if (_count < _capacity) {
-            func_0013A370(this, _count, igTDataList<T>::vfunc54());
+            func_0013A370(this, _count, elementSize());
         }
     }
     virtual int vfunc54() { return sizeof(T); } /* 0x54 */
