@@ -205,27 +205,6 @@ extern UnkCardPair D_00423AC0[];
 s32 func_0032E310(s32 arg0, s32 arg1);
 }
 
-/* The card id of an actor, card 0x115 by its level rank (game_38C400's Actor_cardId). */
-static inline u16 Actor_cardId(UnkActor *actor) {
-    u16 id = actor->info->id;
-    s32 level;
-    u8 rank;
-
-    if (id == 0x115) {
-        level = actor->info->level;
-        if (level < 3) {
-            rank = 0;
-        } else if (level < 6) {
-            rank = 1;
-        } else if (level < 8) {
-            rank = 2;
-        } else {
-            rank = 3;
-        }
-        return rank + (actor->unk136 * 4 + 0x136);
-    }
-    return id;
-}
 #ifdef NON_MATCHING
 s32 func_003ACF90(void) {
     UnkActor *actor = &D_004FEA30[func_0032E310(0xFE, 0)];

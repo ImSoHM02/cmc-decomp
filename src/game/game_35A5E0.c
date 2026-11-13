@@ -370,30 +370,6 @@ static inline bool Board_isValid(UnkBoard *board, s32 i) {
     return i >= 0 && i < board->idCount && board->ids[i] >= 0;
 }
 
-/* The card record of an actor: its card id, or for card 0x115 the record
- * 0x136 + 4 * actor[0x136] + rank, the rank from its level (func_00364D60 and twice in
- * func_00364ED0; func_00349300 in game_341B00 has the same block). */
-static inline u16 Actor_cardId(UnkActor *actor) {
-    u16 id = actor->info->id;
-    s32 level;
-    u8 rank;
-
-    if (id == 0x115) {
-        level = actor->info->level;
-        if (level < 3) {
-            rank = 0;
-        } else if (level < 6) {
-            rank = 1;
-        } else if (level < 8) {
-            rank = 2;
-        } else {
-            rank = 3;
-        }
-        id = rank + (actor->unk136 * 4 + 0x136);
-    }
-    return id;
-}
-
 /* The board's buffer free: the null test is part of it (func_0035CD70, func_003618A0). */
 static inline void Board_free(void *p) {
     if (p != NULL) {

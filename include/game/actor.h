@@ -205,8 +205,8 @@ inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
 }
 
 /* An actor's card record: its card id, or for card 0x115 the record 0x136 + 4 * unk136 plus a
- * tier from its level (func_003A7EF0, func_00349300; game_35A5E0 and game_38C400 keep their own
- * copy, which reads `actor->info` twice). */
+ * tier from its level (func_003A7EF0, func_00349300; Actor_cardId below reads `actor->info`
+ * twice). */
 inline u16 Actor_cardRecordId(UnkActor *actor) {
     UnkActorInfo *info = actor->info;
     u16 id = info->id;
@@ -225,6 +225,30 @@ inline u16 Actor_cardRecordId(UnkActor *actor) {
             tier = 3;
         }
         return tier + (actor->unk136 * 4 + 0x136);
+    }
+    return id;
+}
+
+/* The same card record, reading `actor->info` again for the level (func_00391510,
+ * func_00396F00 and func_003916E0 in game_38C400; func_00364D60 and func_00364ED0 in
+ * game_35A5E0; game_3AC190). */
+static inline u16 Actor_cardId(UnkActor *actor) {
+    u16 id = actor->info->id;
+    s32 level;
+    u8 rank;
+
+    if (id == 0x115) {
+        level = actor->info->level;
+        if (level < 3) {
+            rank = 0;
+        } else if (level < 6) {
+            rank = 1;
+        } else if (level < 8) {
+            rank = 2;
+        } else {
+            rank = 3;
+        }
+        return rank + (actor->unk136 * 4 + 0x136);
     }
     return id;
 }
