@@ -7212,6 +7212,13 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - Not tried, split problem: `func_002F2710`, `func_002F4CF0` (game_2E7D50) and `func_002D9240` (game_2D2310) jump through tables in the shared `data_43DB24` piece (`jtbl_00441340`, `jtbl_00441410`, `jtbl_00441090`).
 - blockscan flags (skipped): see the hand-off; the unflagged rest is listed there.
 
+## gamefresh12
+- Guarded with a row: `func_00395040` (game_38C400, 168 diff). Its five zero-initialised local `s32 x[2]` arrays copy 8-byte `.bss` templates (D_005051D8-D_005051F8), which 2.3 emits for `= {0, 0}` with `ld`/`sd`; pointer loops (`actor = &D_004FEA30[first + 1]`) gave the game's loop shape; the build still hoists the global addresses and the constant 100 out of the side loop, the game does not.
+- Scripts in `build/gamefresh12/` (from gamefresh10's): `t.sh`, `put.py`, `addrow.py`, `ins.py`, `app.py`, `getblk.py`, `movrow.py`, `unguard.py`, `blockscan.py`, `cands.txt`.
+- Exact: `func_003916E0` (game_38C400, 740 bytes; three `Actor_cardId` uses in the pattern of `func_00393150`, `return actor->info->bits11.bit0 = on;` for the shared fall-through store and return, return type `s32`: the other units' `void` prototypes are C linkage) and `func_00396470` (game_38C400, 768 bytes; the counter `D_00493374` read once into a `u32` local, `u8` colour locals with `a = 0x80` assigned in each outer arm: the game's `li`/`andi` of 0x80 at the join is not folded, while one `u8 a = 0x80` at the top folds it, 95 diff). Ruling asked: the per-arm `a = 0x80` and the assignment as a return value.
+- Unit changes: `UnkNodeColor` (RGBA word at 0x3C) and `extern u32 D_00493374`; `func_00396470`/`func_00396770` prototypes take the node.
+- Not started: `func_0039A4C0` and the game_378090, game_385700 and game_3A63C0 targets.
+
 ## gamefresh10
 - Exact: `func_0039B770` (game_38C400, 640 bytes). Levers: the counter declared first (`s32 i = 0;` before `u8 player`, gives `i` its `s0`), the card `s32 id = (u16)card` local, a second index `j = id * 5` stepped with `i` (the game keeps both, `id * 5 + i` recomputes it), the three part setters written out, and an `s32` return with `return (u8)i;` (a `u8` return type gives a plain move, the game masks).
 - Guarded with rows: `func_00385730` (game_385700, 4 diff: case 2's scheduling around the stack argument's `sw`), `func_0039B4A0` (game_38C400, 120 diff with the `u8` parameter its exact caller `func_0039B390` needs; 32 diff with `s32`).

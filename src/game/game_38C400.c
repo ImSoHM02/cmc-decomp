@@ -43,6 +43,12 @@ typedef struct UnkCardForm {
     /* 0xC */ char padC[2];
 } UnkCardForm;
 
+/* The object func_00396770 finds under a node: an RGBA word at 0x3C (func_00396470). */
+typedef struct UnkNodeColor {
+    /* 0x00 */ char pad00[0x3C];
+    /* 0x3C */ u32 rgba;
+} UnkNodeColor;
+
 /* UnkBattleCard with the low bits of its word at 0x6 split (func_0039B390). */
 typedef struct UnkBattleCardBits {
     /* 0x0 */ u16 flags;
@@ -84,6 +90,7 @@ extern UnkCardRec31 D_00417640[31];
 extern UnkCardBase D_00417800[313];
 extern UnkCardRec277 D_00419A40[277];
 extern UnkCardForm D_0041AB90[];
+extern u32 D_00493374; /* a frame counter (func_00396470) */
 
 /* 19 rules for a card on a board cell: the card id, the result id and the level it needs,
  * and two minimums per side for the cell's counts (func_00393370, func_00393540). */
@@ -145,10 +152,10 @@ s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3);
 u8 func_0039B4A0(s32 id, s32 level, u8 value, s32 flag);
 s32 func_0038C590(void); void func_0038D180(UnkActor *actor, s32 id, s32 mode);
 void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
- s32 func_00390F30(void); void func_003916E0(UnkActor *actor, s32 arg1);
+ s32 func_00390F30(void); s32 func_003916E0(UnkActor *actor, s32 on);
 s32 func_003919D0(void); s32 func_00393150(UnkActor *actor); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
 s32 func_00393A40(void); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
-s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 func_00396770(void);
+s32 func_00395310(void); s32 func_00395A00(void); void *func_00396470(void *node, UnkActor *actor); UnkNodeColor *func_00396770(void *node);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
 s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(void); s32 func_0039A810(void);
@@ -385,7 +392,31 @@ s32 func_00391660(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00391660);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003916E0);
+/* Sets the actor's info bit 0 of 0x11 to `on` and returns it; turning it on for a type-10 card
+ * of form 1 that can evolve (bit 3 of 0x10 clear, level reached or game flag 0x464) and has
+ * bit 7 of 0x10 clear sets that bit 7 instead, clears bit 1 of 0x11 and returns the old bit 0. */
+s32 func_003916E0(UnkActor *actor, s32 on) {
+    if (on) {
+        if (!actor->info->bits10.bit3 && D_0041AB90[Actor_cardId(actor)].type == 10) {
+            bool ok;
+
+            if (func_00318890(0x464)) {
+                ok = true;
+            } else {
+                ok = actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
+            }
+            if (ok && D_0041AB90[Actor_cardId(actor)].sub == 1 && !actor->info->bits10.bit7) {
+                actor->info->bits11.bit1 = 0;
+                actor->info->bits10.bit7 = on;
+                return actor->info->bits11.bit0;
+            }
+        }
+        return actor->info->bits11.bit0 = on;
+    }
+    actor->info->bits10.bit7 = on;
+    actor->info->bits11.bit0 = on;
+    return actor->info->bits11.bit0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003919D0);
 
@@ -596,13 +627,120 @@ s32 func_00393B60(u16 id, u8 side) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393C50);
 
+#ifdef NON_MATCHING
+/* The first player's share in percent of both sides' strength: per side the members' info
+ * unk08 summed onto the leader's (actors 0 and 16), scaled by the leader's unk08 / unk138, plus
+ * the members' unk144, less the other side's unk142 sum by its unk04 cap percentage. */
+s32 func_00395040(void) {
+    s32 power[2] = {0, 0};
+    s32 rate[2] = {0, 0};
+    s32 score[2] = {0, 0};
+    s32 hit[2] = {0, 0};
+    s32 guard[2] = {0, 0};
+    s32 i;
+
+    i = 0;
+    do {
+        s32 first = 0;
+        s32 end = 0x10;
+        s32 j;
+        s32 cap;
+        s32 sum;
+        UnkActor *actor;
+
+        if (i != 0) {
+            first += 0x10;
+            end += 0x10;
+        }
+        actor = &D_004FEA30[first + 1];
+        for (j = first + 1; j < end; j++, actor++) {
+            if (actor->flags & 1) {
+                power[i] += actor->info->unk08;
+            }
+        }
+        actor = &D_004FEA30[first];
+        power[i] *= actor->info->unk08;
+        power[i] /= actor->unk138;
+        cap = D_0048FDE0.players[i].unk04;
+        sum = 0;
+        actor = &D_004FEA30[first + 1];
+        for (j = first + 1; j < end; j++, actor++) {
+            if (actor->flags & 1) {
+                hit[i] += (u16)actor->unk142;
+                sum += (u16)actor->unk140;
+                guard[i] += actor->unk144;
+            }
+        }
+        if (sum < cap) {
+            rate[i] = 100;
+        } else {
+            rate[i] = cap * 100 / sum;
+        }
+        i++;
+    } while (i < 2);
+    score[0] = power[0] + guard[0] - hit[1] * rate[1] / 100;
+    score[1] = power[1] + guard[1] - hit[0] * rate[0] / 100;
+    if (score[0] <= 0) {
+        score[0] = 1;
+    }
+    if (score[1] <= 0) {
+        score[1] = 1;
+    }
+    return score[0] * 100 / (score[0] + score[1]);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395310);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395A00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396470);
+/* Pulses the colour of the object under `node` with the frame counter D_00493374 (dark for 32
+ * frames, up over 32 and down over 16): from (0x23, 0x1E, 2) towards a colour set by the
+ * actor's info state 1 and its side (bit 3 of 0x10 or owner 1); alpha 0x80. */
+void *func_00396470(void *node, UnkActor *actor) {
+    UnkNodeColor *color = func_00396770(node);
+    u32 time = D_00493374;
+    u8 t;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+
+    if (time < 0x20) {
+        t = 0;
+    } else if (time < 0x40) {
+        t = time - 0x20;
+    } else {
+        t = (0x50 - time) * 2;
+    }
+    if (actor->info->fields11.state == 1) {
+        if (actor->info->bits10.bit3 || actor->info->owner == 1) {
+            r = t * 0xDC / 32 + 0x23;
+            g = t * 0xA1 / 32 + 0x1E;
+            b = t * 0x7E / 32 + 2;
+        } else {
+            r = t * 0xDC / 32 + 0x23;
+            g = t * 0xE1 / 32 + 0x1E;
+            b = t * 0xFD / 32 + 2;
+        }
+        a = 0x80;
+    } else {
+        if (actor->info->bits10.bit3 || actor->info->owner == 1) {
+            r = t * 0xDC / 32 + 0x23;
+            g = t * 0x7B / 32 + 0x1E;
+            b = t * 0x31 / 32 + 2;
+        } else {
+            r = t * 0xDC / 32 + 0x23;
+            g = t * 0xE1 / 32 + 0x1E;
+            b = t * 0xFD / 32 + 2;
+        }
+        a = 0x80;
+    }
+    color->rgba = a << 24 | b << 16 | g << 8 | r;
+    return node;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396770);
 
