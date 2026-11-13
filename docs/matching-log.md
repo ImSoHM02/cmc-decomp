@@ -7233,6 +7233,8 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 
 ## gamefresh11
 - Nothing exact. Guarded with rows (game_2E7D50): `func_002EEFF0` (1 word short: the prologue copy of the manager pointer, `addu v0, v1, zero` before `lw s0, 0(v0)`) and its twin `func_002EEC30` (the same copy, plus the 0x800/0x400 arms where the game converts the `1` kept in `v0` since the case compare with `andi a2, v0, 0xFF`). Both equiv_check NOTE only.
+- Guarded with a row (game_300F70): `func_00302C70` (2 diff: `a0`/`a1` constants swapped in the first `sceSdRemote` call). `> 0x7F` for the fused `slti at` (alch323's compare rule) took it from 4 to 2; equiv_check OK.
+- `func_002D8DA0` (game_2D2310) looked at, not started: 8-way unrolled clears of 10-byte records at `D_0048FDE0` + 0x198 and 4-byte bitfields from 0x2D8 want a struct view first.
 - Levers that worked on both: `bool changed` for the game's `daddiu 1` (an `s32` gives `li`); `changed = true;` after each arm's inner `if`, which gives the game's shared `b` at the join; `if (side->base == 0) ... else side->base--;` for its `bnezl`; side declared before win for the s0/s1/s2 colouring; game_39B9F0's `UnkTextBuf_create` inline (`new` written out, game1 ruling) tests the allocation in `v0` before the copy to `s1`, as the game does, where the open-coded `if` tests `s1`.
 - No change for the prologue copy: `*D_004FDFD0->objs`, a `mgr` local, an inline `objs[i]` with `i = 0`, an inline taking the manager pointer.
 - The `UnkTextBuf_create` inline and the opcodes' prototypes sit unguarded before `func_002EEC30` (declarations only; the build is byte-identical).
