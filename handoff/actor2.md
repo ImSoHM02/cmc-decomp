@@ -9,7 +9,7 @@
 - So `UnkTempActor` (game_3AC190, game_385700) and `UnkActorTemp` (game_37E970) remain, now calling the mangled names.
 
 ## Open, in order
-1. Try the class with the list as `UnkActor`'s member (`UnkActor() {}`/`~UnkActor() {}` inline, temp `: UnkActor` with `infoData`): another inlining depth may propagate `this`. Needs `unk210`/`unk214` users (game_32B1C0 725-727/903, game_385700 764-765, game_2D2310 drafts) moved to `list.head`/`list.count`.
+1. Tried and failed too: the list as `UnkActor`'s member (`UnkActor() {}`/`~UnkActor() {}` inline, temp `: UnkActor` with `infoData`) gives the same s0 code (`build/actor2/varb.py`, not committed). Next to try: a mwdump of `func_003ADD90` with the class local, to see whether the inliner's `this` copy can be propagated by any declaration form.
 2. If no class form gives s2, ask for a ruling: explicit calls on `temp.list` with the mangled names (today's form) as the accepted spelling.
 3. Guarded drafts unchanged: `func_0037FAB0`, `func_00386D40`, `func_002D89C0`, `func_002D7320`, `func_002D8660`. `build/actor2/eddrafts.py` (not committed) converts them to a class local.
 
