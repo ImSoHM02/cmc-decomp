@@ -19347,7 +19347,36 @@ extern "C" igObjectRef func_0015F280() {
     return igObjectRef(func_00124F30(D_00470908->_metaObjectPool), igTakeOver);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F2C0);
+extern "C" igMetaField* D_00470B00;
+extern "C" igMetaField* D_00470B08;
+extern "C" char D_0042ADB0[];
+extern "C" char D_0042ADC0[];
+
+/* Adds two static fields to igObject's meta object (slots D_00470B00 and D_00470B08, offset 4,
+   reset method 3, not persistent). */
+extern "C" void func_0015F2C0() {
+    igMetaField* field;
+
+    field = func_00117A90(NULL);
+    func_0015C490(field);
+    field->_offset = 4;
+    field->_externalEnumStorage = &D_00470B00;
+    func_0016DF50(field, 0);
+    func_0015C570(field, D_0042ADB0);
+    field->_persistent = false;
+    field->_resetMethod = 3;
+    func_0015DA60(igObject::_Meta, field);
+
+    field = func_00117A90(NULL);
+    func_0015C490(field);
+    field->_offset = 4;
+    field->_externalEnumStorage = &D_00470B08;
+    func_0016DF50(field, 0);
+    func_0015C570(field, D_0042ADC0);
+    field->_persistent = false;
+    field->_resetMethod = 3;
+    func_0015DA60(igObject::_Meta, field);
+}
 
 void* igObject::operator new(size_t size, int extra, igMemoryPool* pool) {
     if (pool == NULL) {

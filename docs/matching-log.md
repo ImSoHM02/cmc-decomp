@@ -7510,3 +7510,8 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - Build note: one full build showed 18 bytes off in `game_37E970.c.o` (0x382508), which ninja had
   recompiled; deleting the object and rebuilding gave the OK line (a non-repeatable compile, as the
   names2 ruling notes).
+- `func_0015F2C0` (476 bytes) exact on the first try: two static fields added to igObject's meta
+  object, each `func_00117A90(NULL)`, `func_0015C490`, `_offset = 4`, `_externalEnumStorage =
+  &D_00470B00` (then `&D_00470B08`), `func_0016DF50(field, 0)`, `func_0015C570(field, name)`
+  (the igStringRef temporary at 0x2C, then 0x28), `_persistent = false`, `_resetMethod = 3`,
+  `func_0015DA60(igObject::_Meta, field)`; one `field` local for both.
