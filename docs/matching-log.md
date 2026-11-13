@@ -7698,3 +7698,12 @@ No exact functions; three guarded drafts with rows, each `equiv_check` OK.
 - `func_00349960` (game_341B00, framed box packet): guarded, colouring only (174 vs 174 words).
 - `func_002FA910` (game_2F9AF0, pad wait step): guarded, 8 lines in the opening block. `s32 pressed` and unit-local prototypes with the parameter types the game masks for (u8 for `func_00378390`/`func_00378830`/`func_00378C20`, s32 for `func_00378330`) took it from 158 to 16; a late `code = D_0048FD40.code;` read fixed s3/s4.
 - Not tried: `func_0036DA40`, `func_00369D30` (game_3654B0: Alchemy matrices and smart pointers), `func_0038BA40` (local actor with a member object at 0x210 that has a constructor and destructor), `func_00362940` (long odd loop, `div.s` `nop`s of difference 5), `func_00345060` and `func_00344CB0` (join `nop`s of difference 33), `func_00364420` (difference 33 and 4 `nop`s).
+
+## ps2l18
+
+- `func_0025B000` (alchemy_251940): exact and bare. Dump: the two field addresses are CSE temps numbered against
+  their order of appearance (max took s0). Block-scoped `int* init; int* max = &param.max_count;` with `init`
+  assigned after the first store gives s1/s0 and the game's delay-slot order. The tail store of `D_0047D580`
+  was hoisted by the scheduler until `D_0047D578`/`D_0047D580` were made `volatile` (timer state shared with
+  the alarm handlers; `func_0025B1F0` reloads `D_0047D580` after storing it, which the volatile now explains).
+- `func_00261BB0` (alchemy_25BE10): 167 of 206, not committed (equiv_check WARN on the folded end offset). Row.
