@@ -4677,8 +4677,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc88__17igGeometryAttr
 
 #ifdef NON_MATCHING
 /* Transforms one vec3 component of a vertex array (1 normals) by a matrix and normalizes each.
-   alch104: only the length's sum differs (MWCC fuses it into adda.s/madd.s, the target has
-   separate mul.s/add.s, y*y first); see hard-functions.md. */
+   alch434: 8 diffs, the sum's order only (the target is one unfused tree; written as one
+   expression MWCC fuses it into adda.s/madd.s); see hard-functions.md. */
 extern "C" void func_001DB710(igMatrix44f* matrix, igVec3f* dst, igVec3f* src, int count);
 
 extern "C" void func_00111640(int component, igVertexArray* vertexArray, igMatrix44f* matrix) {
@@ -4690,7 +4690,11 @@ extern "C" void func_00111640(int component, igVertexArray* vertexArray, igMatri
     igVec3f* v = (igVec3f*)lock._data;
     for (unsigned int i = 0; i < lock._count; i++) {
         func_001DB710(matrix, v, v, 1);
-        float length = sqrtf(v->dot(*v));
+        const igVec3f& n = *v;
+        float length = n.x * n.x;
+        length += n.y * n.y;
+        length += n.z * n.z;
+        length = sqrtf(length);
         if (length > 5e-07f) {
             float scale = 1.0f / length;
             v->x *= scale;

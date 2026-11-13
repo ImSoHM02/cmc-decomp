@@ -7452,3 +7452,10 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - `func_00331060` (game_32E630) with the same prototype gets the argument order but stays off for its home-slot difference (row): not applied.
 - New rows: `func_002B0DA0` (94 diff, probably known difference 33's loop nops), `func_00303F90` (131 diff: 2.3 propagates the stack copies away).
 - Scripts: `build/gamefresh24/` (`t.sh`, `getblk.py`, `bare.py`, `apply2.py`, `addrow.py`, `moverow.py` (row to the done file), `replrow.py`).
+
+## alch434
+- igAttrPool `vfunc30`: a function-level `meta` for each stored value, declared first or after `metas`: 15 both (copy-propagated). Row updated.
+- `func_00111640`: 14 -> 8 diffs, guarded (`const igVec3f& n = *v;`, the sum accumulated in three statements: no fusion, `x` reloaded after the divide). One expression through `n` is the target instruction for instruction except the fused last add (40); no fused float op anywhere in 1027D0's target. `#pragma fp_contract off` changes nothing (diagnostic). equiv_check: NOTE only.
+- igTextureAttr `vfunc8C`: `int _bColor` and an inline getter: 5, unchanged.
+- igVec3fList's first vtable use: a dead-stripped function of the original file whose weak igRef destructors 0x107DB0-0x107EB0 (igVec3fListList, igPointerList, igFloatList) and `func_00107F30` survive between igMultiPassStateAttr and igModelViewMatrixAttrList.
+- Stale rows: igVisualContextAttrDefaultManager `vfunc58` and igGeometryAttr1_5 `vfunc80` are already bare and exact.
