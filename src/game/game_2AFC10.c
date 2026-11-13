@@ -430,7 +430,52 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0BF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0DA0);
 
+/* func_002B1080's views: an object whose 0x04 points to three Euler angles, and the object
+ * whose flags at 0x30 it marks. */
+typedef struct UnkAngles2B1 {
+    /* 0x00 */ f32 x;
+    /* 0x04 */ f32 y;
+    /* 0x08 */ f32 z;
+} UnkAngles2B1;
+
+typedef struct UnkAngleSrc2B1 {
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ UnkAngles2B1 *angles;
+} UnkAngleSrc2B1;
+
+typedef struct UnkFlagObj2B1 {
+    /* 0x00 */ char pad00[0x30];
+    /* 0x30 */ s32 flags;
+} UnkFlagObj2B1;
+
+#ifdef NON_MATCHING
+/* Wraps the three angles into -pi..pi and marks the object (flags bits 0 and 1). */
+extern "C" void func_002B1080(UnkAngleSrc2B1 *src, UnkFlagObj2B1 *obj) {
+    UnkAngles2B1 *angles = src->angles;
+
+    while (angles->x < -3.141592f) {
+        angles->x += 6.283184f;
+    }
+    while (angles->x > 3.141592f) {
+        angles->x -= 6.283184f;
+    }
+    while (angles->y < -3.141592f) {
+        angles->y += 6.283184f;
+    }
+    while (angles->y > 3.141592f) {
+        angles->y -= 6.283184f;
+    }
+    while (angles->z < -3.141592f) {
+        angles->z += 6.283184f;
+    }
+    while (angles->z > 3.141592f) {
+        angles->z -= 6.283184f;
+    }
+    obj->flags |= 3;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B1080);
+#endif
 
 /* Puts obj at from at once, then moves it to to over time (func_002B03F0, w = 1). */
 extern "C" void func_002B1220(UnkObj2AFD20 *obj, UnkVec3f *from, UnkVec3f *to, s32 time, s32 mode) {
