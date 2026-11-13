@@ -262,7 +262,7 @@ extern "C" void func_002B0360(UnkObj2AFD20 *obj, s32 flip) {
 
 extern "C" {
 void func_002B6000(void *value, void *anim);
-void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, u32 mode, f32 time);
 void func_002B6340(void *anim, void (*callback)(void *, UnkAnimObj *), void *arg);
 }
 
@@ -419,7 +419,6 @@ extern "C" void func_002B0AE0(UnkObj2B09D0 *obj, UnkVec4 *target, s32 time, s32 
     obj->flags |= 3;
 }
 
-#ifdef NON_MATCHING
 extern "C" {
 void func_00312240(UnkVec4 *out, const UnkVec4 *q);
 void func_002B0870(UnkObj2B0730 *obj, UnkVec4 *angles, s32 time, s32 mode);
@@ -469,9 +468,6 @@ extern "C" void func_002B0BF0(UnkObj2B0730 *obj, UnkVec4 *q, s32 time, s32 flags
         obj->flags |= 3;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0BF0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0DA0);
 

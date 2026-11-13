@@ -7527,3 +7527,7 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
   &D_00470B00` (then `&D_00470B08`), `func_0016DF50(field, 0)`, `func_0015C570(field, name)`
   (the igStringRef temporary at 0x2C, then 0x28), `_persistent = false`, `_resetMethod = 3`,
   `func_0015DA60(igObject::_Meta, field)`; one `field` local for both.
+
+## gamefresh26
+- Exact and linked: `func_002B0BF0` (game_2AFC10, 420 bytes, 105 instructions). Lever: the unit-local `func_002B4E30` prototype's mode parameter is `u32`. With `s32` the `u16` mode's two conversions (the `0x1028` test and the call argument) were the same `u16`-to-`int` expression and the optimiser merged them into one saved register; with `u32` the call converts `u16`-to-`u32`, a different expression, so the game's two `andi 0xFFFF` re-masks return. A `(u32)mode` cast at the call gave the same bytes; the prototype is the form kept. Its sibling callers in the unit stay exact (full build byte-identical).
+- `func_00320530` (game_31DE60) dump: the set (v35, the named local coalesced with the optimiser's copy for the else block, lower number kept) and the light (v36); the light is coloured first and takes s0. Four more spellings left it at 7 diff (hard-functions row).
