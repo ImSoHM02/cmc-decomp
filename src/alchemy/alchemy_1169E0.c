@@ -26104,7 +26104,50 @@ void igElfFile::vfunc74() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00180CF0);
+extern "C" char D_0042E210[];
+extern "C" char D_0042E230[];
+extern "C" char D_0042E260[];
+extern "C" char D_0042E280[];
+extern "C" char D_0042E2B0[];
+extern "C" char D_0042E2E0[];
+extern "C" char D_0042E310[];
+extern "C" char D_0042E340[];
+extern "C" char D_0042E370[];
+extern "C" char D_0042E3A0[];
+extern "C" char D_0042E3D0[];
+extern "C" igElfName D_003F0570[];
+extern "C" igElfName D_003F0600[];
+/* Prints one section header, one line per field: the name from the section-name string table,
+   the type and the flags by name (func_001808C0, func_00180900 over the name tables), then the
+   remaining fields as numbers. */
+extern "C" void func_00180CF0(igElfFile* file, int index, unsigned char* data) {
+    igElfSectionHeader* section = (igElfSectionHeader*)data;
+    char flags[128];
+    func_00164010(D_0042E210, index);
+    func_00164260();
+    func_00164010(D_0042E230, section->sh_name, file->_sectionHeaderStringTable + section->sh_name);
+    func_00164260();
+    func_00164010(D_0042E260, func_001808C0(section->sh_type, D_003F0570));
+    func_00164260();
+    func_00164010(D_0042E280, section->sh_flags, func_00180900(section->sh_flags, D_003F0600, flags));
+    func_00164260();
+    func_00164010(D_0042E2B0, section->sh_addr);
+    func_00164260();
+    func_00164010(D_0042E2E0, section->sh_offset);
+    func_00164260();
+    func_00164010(D_0042E310, section->sh_size);
+    func_00164260();
+    func_00164010(D_0042E340, section->sh_link);
+    func_00164260();
+    func_00164010(D_0042E370, section->sh_info);
+    func_00164260();
+    func_00164010(D_0042E3A0, section->sh_addralign);
+    func_00164260();
+    func_00164010(D_0042E3D0, section->sh_entsize);
+    func_00164260();
+    func_00164010(D_00429A10);
+    func_00164260();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__9igElfFileFv);
 
@@ -26634,9 +26677,41 @@ void igMallocMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__18igMallocMemoryPoolFPvP12igMemoryPool);
+/* Whether pool may take blocks from pool other: unless pool's own index is 0x40 or more,
+   other's must be below 0x40 (igArenaMemoryPool's UnkArenaCanShare for the malloc pool). */
+static inline int UnkMallocCanShare(igMallocMemoryPool* pool, igMemoryPool* other) {
+    int index = other->vfunc154();
+    if (pool->_poolIndex < 0x40 && index >= 0x40) {
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__18igMallocMemoryPoolFP12igMemoryPool);
+/* Hands a block over to pool: writes pool's index (halved) into the block's header. Refused
+   when this pool's index is below 0x40 and pool's is not. */
+igResult igMallocMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
+    if (UnkMallocCanShare(this, pool)) {
+        igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
+        if (header->_isLarge == 1) {
+            header = (igMallocBlockHeader*)((char*)block - 12);
+        }
+        int half = pool->vfunc154() >> 1;
+        header->_poolIndex = half;
+        if (header->_isLarge == 1) {
+            header->_poolIndexHigh = half >> 5;
+        }
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
+
+/* Whether this pool can take blocks from other. */
+bool igMallocMemoryPool::vfunc160(igMemoryPool* other) {
+    if (UnkMallocCanShare(this, other)) {
+        return true;
+    }
+    return false;
+}
 
 /* The pool index of a block from its header (index bits times 2), -1 for none. */
 int igMallocMemoryPool::vfunc164(void* block) {
@@ -27381,11 +27456,102 @@ extern "C" int func_00185FD0() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185FE0);
+extern "C" void func_00186AD0(unsigned int* bits, unsigned int index, unsigned int count, unsigned int value);
+/* Sets the two-bit page state of every 4 KB page of [address, address + size) to value,
+   allocating (zeroed, through slot 0x80) the 64 MB table a page falls in when it is missing;
+   then widens the low and high bounds D_003F06A0 and D_00470C70 to the range. */
+extern "C" igResult func_00185FE0(igOsServices* self, unsigned int value, unsigned int address, unsigned int size) {
+    unsigned int end;
+    unsigned int startLo;
+    unsigned int endLo;
+    unsigned int startTable;
+    unsigned int endTable;
+    unsigned int table;
+    unsigned int* bits;
+    unsigned int first;
+    unsigned int last;
+    end = address + size;
+    startTable = address >> 26;
+    endTable = end >> 26;
+    startLo = (address & 0x3FFFFFF) >> 12;
+    endLo = (end & 0x3FFFFFF) >> 12;
+    for (table = startTable; table <= endTable; table++) {
+        bits = (unsigned int*)D_00470B70[table];
+        if (!bits) {
+            bits = (unsigned int*)self->vfunc80(0x1000);
+            memset(bits, 0, 0x1000);
+            D_00470B70[table] = bits;
+        }
+        first = table > startTable ? 0 : startLo;
+        last = table < endTable ? 0x4000 : endLo;
+        func_00186AD0(bits, first, last - first, value);
+    }
+    if (address < (unsigned int)D_003F06A0) {
+        D_003F06A0 = address;
+    }
+    if (D_00470C70 < end) {
+        D_00470C70 = end;
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186160);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186280);
+extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index);
+extern "C" unsigned int func_00186B40(unsigned int* bits, unsigned int index, unsigned int count, unsigned int value, unsigned int mask);
+/* Finds size bytes of consecutive free pages (state 1) between the bounds D_003F06A0 and
+   D_00470C70: returns the address of the first page of the run, -1 when there is none. */
+extern "C" unsigned int func_00186280(igOsServices* self, unsigned int size) {
+    unsigned int result;
+    unsigned int pages;
+    unsigned int firstTable;
+    unsigned int lastTable;
+    unsigned int last;
+    unsigned int table;
+    unsigned int entry;
+    unsigned int run;
+    unsigned int* bits;
+    unsigned int base;
+    unsigned int state;
+    unsigned int count;
+    pages = (size + 0xFFF) >> 12;
+    run = 0;
+    result = D_003F06A0;
+    firstTable = result >> 26;
+    lastTable = D_00470C70 >> 26;
+    for (table = firstTable; table <= lastTable; table++) {
+        entry = 0;
+        if (table == firstTable) {
+            entry = ((unsigned int)D_003F06A0 & 0x3FFFFFF) >> 12;
+        }
+        base = table << 26;
+        if (table == lastTable) {
+            last = (D_00470C70 & 0x3FFFFFF) >> 12;
+        } else {
+            last = 0x4000;
+        }
+        bits = (unsigned int*)D_00470B70[table];
+        if (bits) {
+            for (; entry < last; entry += count) {
+                state = func_00186A60(bits, entry);
+                if (state == 1) {
+                    count = func_00186B40(bits, entry, pages, state, 3);
+                    if (run == 0) {
+                        result = base + (entry << 12);
+                    }
+                    run += count;
+                    if (run >= pages) {
+                        return result;
+                    }
+                } else {
+                    count = func_00186B40(bits, entry, 0x4000, state, 3);
+                    run = 0;
+                }
+            }
+        }
+    }
+    return -1;
+}
 
 extern "C" int func_00186400() {
     return -1;
