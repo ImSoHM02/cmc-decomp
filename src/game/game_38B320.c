@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/shop.h"
+#include "game/battle.h"
 extern "C" s32 func_0032E310(s32 code, s32 start);
 
 /* The board D_005033A0 as this unit sees it (game/board.h has the full view). */
@@ -94,6 +95,14 @@ s32 func_0038C3D0(void);
 s32 func_0038C3E0(void);
 s32 func_0038C3F0(void);
 void func_003D6FC0(void *obj, s32 value, s32 arg2);
+s32 func_0038B810(void);
+extern u8 D_004933B0[];
+/* The actor sort of game_3D6B00 (func_003D7090 opens it for count entries). */
+void func_003D7090(u16 count);
+void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2);
+void func_003D71A0(s32 a, s32 b, s32 c);
+void func_003D7310(u8 *out);
+void func_003D73D0(void);
 
 }
 
@@ -230,7 +239,72 @@ s32 func_0038B800(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: sorts the placed actors of the side whose turn it is (16 slots each) by the
+ * board mode's key, writes the order to D_004933B0 and stores the count. */
+s32 func_0038B810(void) {
+    u8 *p = &D_0048FD40.code[D_0048FD40.pos];
+    u8 i;
+    u8 start;
+    u8 end;
+    u8 count;
+    UnkActor *actor;
+
+    if (*p == 0) {
+        D_004934C8.menu.index = 0;
+        D_004934C8.menu.unk04 = 0;
+        D_004934ED.value = 0;
+    }
+    start = 0;
+    end = 16;
+    if (D_0048FDE0.vars.side) {
+        start = end;
+        end += 16;
+    }
+    func_003D7090(32);
+    count = 0;
+    actor = &D_004FEA30[start];
+    for (i = start; i < end; i++, actor++) {
+        if (actor->flags & 1) {
+            UnkActorInfo *info = actor->info;
+            s32 id = info->id;
+            s32 special;
+
+            count++;
+            special = 0;
+            if (id == 0x115) {
+                special = 1;
+            }
+            switch (D_004934ED.value) {
+            case 0:
+                func_003D70F0(i, special, info->level, id);
+                break;
+            case 1:
+                func_003D70F0(i, special, 8 - actor->unk136, id);
+                break;
+            case 2:
+                func_003D70F0(i, special, actor->unk138, id);
+                break;
+            case 3:
+            default:
+                func_003D70F0(i, special, (u16)actor->unk140, id);
+                break;
+            }
+        }
+    }
+    func_003D71A0(1, 1, 0);
+    func_003D7310(D_004933B0);
+    func_003D73D0();
+    if (*p == 0) {
+        D_00503230.current = D_004933B0[D_004934C8.menu.index];
+    }
+    D_004934C8.menu.count = count;
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B810);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038BA40);
 
