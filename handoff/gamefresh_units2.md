@@ -1,30 +1,32 @@
-# gamefresh units hand-off 2 (gamefresh11, 2026-11-13)
+# gamefresh units hand-off 2 (gamefresh16, 2026-11-13)
 
 Units: game_2D2310, game_300F70, game_312140, game_373860, game_3AC190, game_2E7D50.
-Read `docs/matching-log.md` "## gamefresh11" and the rows marked `open (gamefresh11)`
-(`func_002EEFF0`, `func_002EEC30`, `func_00302C70` at 2 diff) and `open (gamefresh8)` (`func_00317B10`, `func_003747E0`).
+Read the rows marked `open (gamefresh16)` (`func_002D89C0`, `func_003ACF90`) and
+`open (gamefresh11)` (`func_002EEFF0`, `func_002EEC30`, `func_00302C70`).
 
-Scripts (gamefresh8's, in `build/gamefresh11/`; fix the lane name in `t.sh`):
-`t.sh UNIT TAG`, `put.py UNIT FUNC BLOCKS [guard]`, `getblk.py`, `replblk.py`, `bare.py`, `cands.txt`.
+Scripts (in `build/gamefresh16/`; fix the lane name in `t.sh`): `t.sh UNIT TAG` (try.sh on
+`TAG.txt`, diff in `out.txt`), `put.py UNIT FUNC BLOCKS [guard]`, `getblk.py`, `replblk.py`,
+`bare.py`, `cands.txt`. Equivalence: rebuild `build/objdiff/src/game/UNIT.c.o`, then
+`tools/equiv_check.py --unit game/UNIT --function NAME`.
+
+Done: `UnkTextBuf_create` is one inline in `include/game/message.h` (both units use it).
 
 What worked:
-- game_2E7D50's two table-editor opcodes: `bool changed` (game `daddiu 1`), the flag set after
-  each arm's inner `if` (shared `b` at the join), `if (x == 0) ... else x--;` for `bnezl`, locals
-  declared in the game's s-register order, the `UnkTextBuf_create` inline for `new`.
-- Both stop at a prologue copy of `D_004FDFD0` (`addu v0, v1, zero; lw s0, 0(v0)`): whatever
-  expression reads `objs[0]` that way would fix both (and likely other opcodes of the unit).
+- game_3AC190 `func_003ACF90`: an `&&` chain of `!=` tests gives the game's compare order
+  where `switch` orders the cases the other way; a byte read through a `form` pointer keeps
+  the offset in the load (a direct global member folds it into `%lo`, which equiv_check WARNs).
+- game_2D2310's stack actor (`u8 buffer[0x268]`, `func_002D77C0`, list `func_00341C30`,
+  `func_00341C40(list, -1)` at every exit) is a C++ local with an inline constructor and
+  destructor in the original (the game's frame and saved registers); a struct with them
+  gets the shape but merges the destructor calls (equiv_check WARN). Needs a ruling.
 
-Avoid (blocked):
-- Split problem, report to the orchestrator: `func_002F2710`, `func_002F4CF0` (game_2E7D50),
-  `func_002D9240` (game_2D2310) jump through tables in the shared `data_43DB24` piece.
-- `func_003747E0`: known difference 10. blockscan flags on most of game_300F70, game_3AC190,
-  game_373860.
-- `func_002D8DA0` (game_2D2310): bitfield records of `D_0048FDE0` in 8-way unrolled loops; needs
-  a struct view of 0x198.. (10-byte records) and 0x2D8.. (4-byte bitfields) first.
+Avoid: `func_002F2710`, `func_002F4CF0`, `func_002D9240` (jump tables in `data_43DB24`);
+`func_003747E0` (known difference 10); `func_003764C0` (game_373860) inlines a sibling's loop
+in its case 2 (looks like known difference 13), so leave it for last.
 
 Open targets, in order:
-1. `func_002D89C0` (248) in game_2D2310; `func_003764C0` (236) in game_373860; `func_003ACF90` (204), `func_003B1110` (252) in
-   game_3AC190; then `func_002D8DA0` with the view above.
-2. game_312140 `jalr` ones: `func_003130B0` (reflection fields through `func_0015DB50`),
-   `func_003161F0`.
-3. `func_00317B10`: its row's next step.
+1. `func_003B1110` (252, game_3AC190): untried; `Actor_cardId` is in that unit now only as
+   part of the guarded `func_003ACF90` head, move it out if you need it bare.
+2. `func_002D8DA0` (game_2D2310): `UnkBattleItem`/`UnkBattleCard` views exist in `battle.h`.
+3. game_312140 `func_003130B0`, `func_003161F0`; then `func_00317B10`, `func_00302C70`.
+4. `func_002D89C0` and `func_003ACF90` per their rows.

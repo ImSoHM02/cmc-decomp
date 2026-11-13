@@ -7270,3 +7270,8 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - The body-end `nop` of `func_0037FAB0`, `func_0037F900` and `func_0039D3D0` is known difference 33: every site is the block that falls through into a join whose head a `beql` copies into its slot (the shape of `func_002ADD50`). The nop-fill dump of `func_0037FAB0` (`after-nop-fill`) has the same `beql` copy and no `nop`. `func_0037F900`'s first loop has the same shape without the `nop`, so the rule is not fully named. Rows updated; `func_0039D3D0` has a row now.
 - `func_003823D0` (game_37E970) guarded at 12 diff (227 vs 227): only the order of `a3 = &D_00504138` against `a2` in the three `func_002B4E30` calls is left. Levers: a step switch with `break` on the path that shares `return 0x80`; `u8 owner` tested as `if (owner)`; declaration order `owner`, `panel`, `icon`. Header: `UnkPlayer.unk06` at 0x06. Ruling wanted on `(u16)actor->unk15A`.
 - `func_0033F8A0` (game_33D360): a recursive list test the game inlines seven levels deep; 2.3 inlines `func_0033FA90` only when it is defined earlier as `inline`, and never the recursion in a plain function. Not placed; row added.
+
+## gamefresh16
+- `UnkTextBuf_create` moved into `include/game/message.h` as one inline (ruling gamefresh11); game_39B9F0 and game_2E7D50 stay byte-identical.
+- `func_002D89C0` (game_2D2310) guarded, 242 diff: the stack actor wants a C++ local with inline constructor and destructor; a struct with them gets 234 of 248 words but merges the destructor calls (equiv_check WARN). Row.
+- `func_003ACF90` (game_3AC190) guarded, 76 diff: `&&` chain of `!=` for the compare order, the byte-7 read through a pointer (a direct member read folds +7 into `%lo`, equiv_check WARN). Row.

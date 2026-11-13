@@ -250,16 +250,6 @@ s32 func_0036A5B0(void *board, u16 x, u16 y);
 void func_00306350(UnkBattleObj *obj);
 void func_0030B290(UnkTextBuf *buf, s32 tag, s32 value);
 void func_00345060(UnkTextBuf *a, UnkTextBuf *b, s32 arg2);
-void *func_0014F420(u32 size);
-}
-/* A new text buffer (`new` written out, game1 ruling; as game_39B9F0's). */
-static inline UnkTextBuf *UnkTextBuf_create(void) {
-    UnkTextBuf *buf = (UnkTextBuf *)func_0014F420(0x1210);
-
-    if (buf != NULL) {
-        buf = func_0030A220(buf);
-    }
-    return buf;
 }
 
 extern "C" {

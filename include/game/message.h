@@ -174,6 +174,19 @@ void func_00311D40(UnkGlyphSet *set);
 void func_00311E40(UnkGlyphSet *set, u8 on);
 void func_003120B0(UnkTextWindow *win);
 
+void *func_0014F420(u32 size);
+
+}
+
+/* A new byte stream: `new UnkTextBuf` written out (game1 ruling; shared by game_39B9F0 and
+ * game_2E7D50, ruling gamefresh11). */
+static inline UnkTextBuf *UnkTextBuf_create(void) {
+    UnkTextBuf *buf = (UnkTextBuf *)func_0014F420(0x1210);
+
+    if (buf != NULL) {
+        buf = func_0030A220(buf);
+    }
+    return buf;
 }
 
 #endif

@@ -182,7 +182,116 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AC870);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003ACB10);
 
+/* The 14-byte card records of D_0041AB90 (game_38C400's UnkCardForm). */
+typedef struct UnkCardForm3AC {
+    /* 0x0 */ u16 type : 4;
+    /* 0x0 */ u16 sub : 8;
+    /* 0x0 */ u16 kind : 3;
+    /* 0x0 */ u16 unk0_15 : 1;
+    /* 0x2 */ char pad2[5];
+    /* 0x7 */ u8 unk07;
+    /* 0x8 */ char pad8[6];
+} UnkCardForm3AC;
+
+/* Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. */
+typedef struct UnkCardPair {
+    /* 0x0 */ s16 a;
+    /* 0x2 */ s16 b;
+} UnkCardPair;
+
+extern "C" {
+extern UnkCardForm3AC D_0041AB90[];
+extern UnkCardPair D_00423AC0[];
+s32 func_0032E310(s32 arg0, s32 arg1);
+}
+
+/* The card id of an actor, card 0x115 by its level rank (game_38C400's Actor_cardId). */
+static inline u16 Actor_cardId(UnkActor *actor) {
+    u16 id = actor->info->id;
+    s32 level;
+    u8 rank;
+
+    if (id == 0x115) {
+        level = actor->info->level;
+        if (level < 3) {
+            rank = 0;
+        } else if (level < 6) {
+            rank = 1;
+        } else if (level < 8) {
+            rank = 2;
+        } else {
+            rank = 3;
+        }
+        return rank + (actor->unk136 * 4 + 0x136);
+    }
+    return id;
+}
+#ifdef NON_MATCHING
+s32 func_003ACF90(void) {
+    UnkActor *actor = &D_004FEA30[func_0032E310(0xFE, 0)];
+    u8 type;
+    u16 sub;
+    u16 pair;
+    UnkCardForm3AC *form;
+
+    func_0032E310(0xFB, 0);
+    type = D_0041AB90[Actor_cardId(actor)].type;
+    sub = D_0041AB90[Actor_cardId(actor)].sub;
+    form = &D_0041AB90[Actor_cardId(actor)];
+    pair = form->unk07;
+    D_0048FD40.regs[0].w = 0x83;
+    D_0048FD40.regs[2].w = 0;
+    if (type != 1 && type != 2 && type != 3) {
+        if (type == 7) {
+            D_0048FD40.regs[1].w = 0x11;
+            switch (sub) {
+            case 1:
+            case 3:
+            case 9:
+                D_0048FD40.regs[1].w = 0x11;
+                break;
+            case 2:
+            case 4:
+            case 8:
+                D_0048FD40.regs[1].w = 0x12;
+                break;
+            case 5:
+                if (D_00423AC0[pair].a > 0 || D_00423AC0[pair].b > 0) {
+                    D_0048FD40.regs[1].w = 0x11;
+                } else {
+                    D_0048FD40.regs[1].w = 0x12;
+                }
+                break;
+            }
+            if (sub & 0x40) {
+                D_0048FD40.regs[1].w = 0x11;
+            }
+            if (sub & 0x20) {
+                D_0048FD40.regs[1].w = 0x11;
+            }
+        } else if (type == 6) {
+            switch (sub) {
+            case 1:
+            case 4:
+            case 5:
+            case 8:
+            case 9:
+                D_0048FD40.regs[1].w = 0x11;
+                break;
+            case 2:
+            case 3:
+            case 6:
+            case 7:
+                D_0048FD40.regs[1].w = 0x12;
+                break;
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003ACF90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD2C0);
 

@@ -378,18 +378,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039C610);
 #endif
 
 extern "C" {
-void *func_0014F420(u32 size);
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 u16 func_003189D0(u16 first, u16 count);
-}
-/* A new text buffer (`new` written out, game1 ruling). */
-static inline UnkTextBuf *UnkTextBuf_create(void) {
-    UnkTextBuf *buf = (UnkTextBuf *)func_0014F420(0x1210);
-
-    if (buf != NULL) {
-        buf = func_0030A220(buf);
-    }
-    return buf;
 }
 
 s32 func_0039C6A0(void) {
