@@ -275,23 +275,32 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00386CA0);
 #endif
 
 #ifdef NON_MATCHING
+/* func_00386D40's stack actor (func_002D77C0 constructs it) with its list and its own card
+ * data behind it, as func_003ADD90's. */
+typedef struct UnkTempActor {
+    /* 0x000 */ char pad000[0x130];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134[0xDC];
+    /* 0x210 */ u8 list[0x30];
+    /* 0x240 */ UnkActorInfo infoData;
+} UnkTempActor;
 s32 func_00386D40(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u8 buffer[0x268];
+    UnkTempActor temp;
     s32 id;
     void *list;
     u32 price;
     s32 on = 0;
     UnkShopEntry *entry;
 
-    func_002D77C0(buffer);
-    list = buffer + 0x210;
+    func_002D77C0((u8 *)&temp);
+    list = temp.list;
     func_00341C30(list);
     id = D_004934B8[D_004934C8.menu.index];
-    *(UnkActorInfo **)(buffer + 0x130) = (UnkActorInfo *)(buffer + 0x240);
-    (*(UnkActorInfo **)(buffer + 0x130))->level = D_0048FDE0.parts[id].unk0_8;
-    func_0038D180((UnkActor *)buffer, id / 5, 1);
-    price = func_0039B000((UnkActor *)buffer);
+    temp.info = &temp.infoData;
+    temp.info->level = D_0048FDE0.parts[id].unk0_8;
+    func_0038D180((UnkActor *)&temp, id / 5, 1);
+    price = func_0039B000((UnkActor *)&temp);
     entry = &D_004934BC[id];
     if (!entry->bit1) {
         if (D_004934B4->unk1A + D_004934B4->unk18 - D_004934B4->unk1C < 11) {
