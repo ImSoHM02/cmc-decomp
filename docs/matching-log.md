@@ -7649,3 +7649,31 @@ alchemy_1169E0 below 0x150000 (chain alch1169lower), after alch444.
   instructions as scored): exact on the first try with eight
   `if (!X::_Meta || !X::_Meta->isRegistered()) X::registerClass();` blocks.
 Open: the rest of the 80-300 band (handoff/alch1169lower.md).
+
+## alch448
+alchemy_1169E0 below 0x150000 (chain alch1169lower), after alch446. All exact on the first try
+from the asm, bare:
+- igIGBFile `vfunc74` (368 bytes): post-processes each external directory that is an IGB file
+  (`igRef<igIGBFile> file(igDynamicCast<igIGBFile>(...))`, the recursive `file->vfunc74()`),
+  then `vfunc70()`; a result local starting at D_0042B270, set to D_0042B278 on any failure.
+  Header: the placeholder `void vfunc74()` became `igResult vfunc74()`.
+- `func_00147B10` (igIGBFile index buffer, 424 bytes): `_indexBufferSize = count * 2 + 8`,
+  alloc, size and count words, then per entry the short `_uniqueEntryList->findSorted(entry)`
+  (igTObjectList's inline sorted search), `imf`/`smf` `vfuncC8` under `_endianSwap`.
+- igDriverDatabase `vfunc28` (372 bytes): `igObject::vfunc28()`, the registry bool through
+  `func_001668A0(..., D_00429AC0, &verbose, _verbose, 1)`, `func_00161BB0(list, 13)` on the
+  three lists, then 13 `igRef<igStringObj>` (igTakeOver) stored with igObjectList's inline
+  `setObject`.
+- igMediaFile `vfunc90` (seek, 368 bytes): two `switch (whence)`; the binary path returns
+  `now == offset ? 0 : -1` and `offset == now - start ? 0 : -1` (MWCC's xor/sltu/negu); the
+  clamp `if (_bufPos > _fileSize)` (operand order sets the load order: `_fileSize < _bufPos`
+  loaded `_bufPos` first, 2 diffs).
+- igEventTracker `vfunc54` (384 bytes): the string, call-stack and location table sizing calls,
+  `_eventRecords->setCapacity(_capacity * 20, 1)`, `vfuncC0(_capacity * 2)`,
+  `_codeReferenceAddress = (unsigned int)func_0013FC40`, `func_0013FC50(this, 1)`. The
+  func_0016C4C0 family needs its prototypes above the function (the earlier ones sit under
+  NON_MATCHING; the first try failed only in the full build).
+- igEventTracker `vfuncBC`: 94 vs 96 after two tries, left INCLUDE_ASM with a row (the target's
+  empty test is a materialised bool).
+- `__dt__24igDriverDatabaseSettingsFv`: not tried: defining it writes the vtable and needs the
+  base destructor inline (it is inlined here, out of line at 0x13DC10); see alch259's skip note.
