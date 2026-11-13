@@ -11685,7 +11685,24 @@ int igDoubleMetaField::vfunc64() {
     return 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc28__16igDriverDatabaseFv);
+extern "C" char D_00429AC0[];
+
+/* Reads the verbose flag from the registry and fills _currentProperties with 13 empty strings
+   (one per database section) after sizing the three property lists. */
+void igDriverDatabase::vfunc28() {
+    int i;
+    bool verbose;
+    igObject::vfunc28();
+    func_001668A0(D_00470908->_registry, 2, D_00429AC0, &verbose, _verbose, 1);
+    _verbose = verbose;
+    func_00161BB0(_currentProperties, 13);
+    func_00161BB0(_subPropertyNames, 13);
+    func_00161BB0(_subPropertyValues, 13);
+    for (i = 0; i < 13; i++) {
+        igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        _currentProperties->setObject(i, string);
+    }
+}
 
 extern "C" void func_0013DA40(igDriverDatabase* database);
 void igDriverDatabase::vfunc2C() {
@@ -12416,7 +12433,45 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FE10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FF20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__14igEventTrackerFv);
+extern "C" void func_0016C4C0(igStringTable* table, int capacity);
+extern "C" void func_0016C4D0(igStringTable* table, int capacity);
+extern "C" void func_0016C4E0(igStringTable* table);
+extern "C" void func_0014D260(igLocationTable* table, int capacity);
+extern "C" void func_0014D270(igLocationTable* table, int hashCapacity);
+extern "C" void func_0014D280(igLocationTable* table);
+
+/* Sizes the string, call stack and location tables and the record list, rebuilds the hash
+   index, records the code reference address and creates the lock. */
+void igEventTracker::vfunc54() {
+    func_0016C4C0(_groups, 0x100);
+    func_0016C4D0(_groups, 0x20);
+    func_0016C4E0(_groups);
+    func_0016C4C0(_classNames, 0x1000);
+    func_0016C4D0(_classNames, 0x100);
+    func_0016C4E0(_classNames);
+    func_0016C4C0(_sourceFileNames, 0x200);
+    func_0016C4D0(_sourceFileNames, 0x20);
+    func_0016C4E0(_sourceFileNames);
+    func_0016C4C0(_annotations, 0x10000);
+    func_0016C4D0(_annotations, 0x1000);
+    func_0016C4E0(_annotations);
+    func_0016C4C0(_sourceFileNames, 0x2000);
+    func_0016C4D0(_sourceFileNames, 0x100);
+    func_0016C4E0(_sourceFileNames);
+    func_00137620(_callStacks, 0x10000);
+    func_00137630(_callStacks, 0x1000);
+    func_00137640(_callStacks);
+    if (_callStackTracer->vfunc5C()) {
+        func_0014D260(_locations, 0x4000);
+        func_0014D270(_locations, 0x4000);
+        func_0014D280(_locations);
+    }
+    _eventRecords->setCapacity(_capacity * 20, 1);
+    vfuncC0(_capacity * 2);
+    func_0013FC40();
+    _codeReferenceAddress = (unsigned int)func_0013FC40;
+    func_0013FC50(this, 1);
+}
 
 void igEventTracker::vfunc58() {
     if (!isFlagSet(2)) {
@@ -13976,7 +14031,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147840);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147A10);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147B10);
+/* Builds the index buffer: a header (size, count), then for each entry its index in the sorted
+   unique entry list as a short (-1 when absent). */
+extern "C" igResult func_00147B10(igIGBFile* file) {
+    int count;
+    int i;
+    count = file->_count;
+    file->_indexBufferSize = count * 2 + 8;
+    file->_indexBuffer = (char*)file->_temporaryMemoryPool->alloc(file->_indexBufferSize, 16);
+    ((int*)file->_indexBuffer)[0] = file->_indexBufferSize;
+    ((int*)file->_indexBuffer)[1] = count;
+    for (i = 0; i < count; i++) {
+        ((short*)(file->_indexBuffer + 8))[i] = file->_uniqueEntryList->findSorted(((igDirEntry**)file->_data)[i]);
+    }
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(file->_indexBuffer, 2);
+        file->smf->vfuncC8(file->_indexBuffer + 8, count);
+    }
+    return D_0042B270;
+}
 
 #ifdef NON_MATCHING
 /* Builds the file's reference list, entry pool and unique-entry list from its entries (once;
@@ -14949,7 +15022,25 @@ igResult igIGBFile::vfunc70() {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc74__9igIGBFileFv);
+/* 0x74: post-processes each external directory that is an IGB file, then this file; failure
+   when any of them fails. */
+igResult igIGBFile::vfunc74() {
+    int i;
+    igResult result;
+    result = D_0042B270;
+    for (i = 0; i < _externalDirectoryList->_count; i++) {
+        igRef<igIGBFile> file(igDynamicCast<igIGBFile>(((igObject**)_externalDirectoryList->_data)[i]));
+        if (file) {
+            if (file->vfunc74() == D_0042B278) {
+                result = D_0042B278;
+            }
+        }
+    }
+    if (vfunc70() == D_0042B278) {
+        result = D_0042B278;
+    }
+    return result;
+}
 
 int igIGBFile::vfunc80() {
     _chunkSize = _forceChunkSize;
@@ -15920,7 +16011,46 @@ int igMediaFile::puts(const char* s) {
     return length;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__11igMediaFileFii);
+/* Seek: offset from the start (0), the current place (1) or the end (2); 0, or -1 on a bad
+   origin or a media seek that lands elsewhere. Binary files seek through the media. */
+int igMediaFile::vfunc90(int offset, int whence) {
+    if (_isBinary) {
+        int start = vfunc94();
+        if (_media->vfunc70(_fileHandle, offset, whence)) {
+            return 0;
+        }
+        int now = vfunc94();
+        switch (whence) {
+        case 0:
+            return now == offset ? 0 : -1;
+        case 1:
+            return offset == now - start ? 0 : -1;
+        case 2:
+            return 0;
+        default:
+            return -1;
+        }
+    }
+    switch (whence) {
+    case 0:
+        _bufPos = offset;
+        break;
+    case 1:
+        _bufPos = _bufPos + offset;
+        break;
+    case 2:
+        _bufPos = _fileSize + offset;
+        break;
+    default:
+        return -1;
+    }
+    if (_bufPos > _fileSize) {
+        _bufPos = _fileSize;
+    } else if (_bufPos < 0) {
+        _bufPos = 0;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__11igMediaFileFv);
 
