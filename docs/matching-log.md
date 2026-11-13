@@ -7504,3 +7504,26 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - `func_00261710` (alchemy_25BE10) guarded at 29 diffs (150 before; equiv_check OK). MWCC 3.0.3 narrows `(int)((1LL << n) - 1)` to 32-bit `sllv`/`addiu` whatever the spelling (inline `s64` helper, implicit conversion, `+ -1LL`, `unsigned` cast); a `?:` in the shift count, `1LL << (n == 0x20 ? 0x18 : n)`, keeps the 64-bit `dsllv`/`daddiu` and the `dsll32`/`dsra32` narrowing, and also gives the game's unfilled `bne` delay slot. `bits &= ~0xF;` as its own statement puts the narrowing straight into s0. An `& ~0xFLL` keeps 64 bits too but narrows twice. `func_0025BF60` returns `int` (no `andi`). Statement order sets the GPRs (a0 = -h, a1 = 2.0, v1 = D_0047D8C8). Left: the first float block's FPRs; the dump (`build/ps2l17/d1710b`) shows 2.0 and the scale constant as low-numbered shared temps.
 - `func_0025F2C0`: a one-use `static inline int` helper returning `n == NULL`, tested as `!helper(n)`, gives the inner loop's value test and 83 -> 49 diffs; not committed (invented-wrapper rule), asked for a ruling.
 - `func_00261A50`: one declaration for both templates, same 3 diffs.
+
+## alch438
+- igArkCore 0x394/0x398 typed `igStringRef` (the alch436 ruling's queued retype): `func_00134F50`
+  clears `_string`, the getters `func_00135570`/`func_00135580` return `getString()` as
+  `const char*` (the two callers' casts go), and `func_00135FF0` empties both with
+  `core->_unknown394 = NULL;` (overload resolution picks `operator=(const char*)`; no cast).
+  Full build byte-identical on the first try.
+- `igProgramFile::vfunc58` (360 bytes) exact on the first try: `vfunc54()`, `_fileName = fileName`,
+  `_file.instantiate(func_00160E30(this))` (the pool call before the release), then
+  `_file->vfunc54(igFile::kReadBinary) == D_0042B278` for the failure report.
+- `func_00188D50` (368 bytes, the IOP reset) exact on the second try. The retry loops are the
+  Sony sample idiom `while (!SifIopReboot(image));` (int return; the target's `sltu`/`xori`/`bnez`
+  comes out of that) and `while (SifLoadModule(...) < 0);`. The device-mode test is an `if` chain
+  `mode == 1 || mode == 0` then `mode == 2`; a `switch` with `case 0: case 1:` sorts its compares
+  (2, then 1, then 0) and misses.
+- Build note: one full build showed 18 bytes off in `game_37E970.c.o` (0x382508), which ninja had
+  recompiled; deleting the object and rebuilding gave the OK line (a non-repeatable compile, as the
+  names2 ruling notes).
+- `func_0015F2C0` (476 bytes) exact on the first try: two static fields added to igObject's meta
+  object, each `func_00117A90(NULL)`, `func_0015C490`, `_offset = 4`, `_externalEnumStorage =
+  &D_00470B00` (then `&D_00470B08`), `func_0016DF50(field, 0)`, `func_0015C570(field, name)`
+  (the igStringRef temporary at 0x2C, then 0x28), `_persistent = false`, `_resetMethod = 3`,
+  `func_0015DA60(igObject::_Meta, field)`; one `field` local for both.

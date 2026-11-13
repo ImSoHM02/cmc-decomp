@@ -1,27 +1,29 @@
-# alch1169lo chain hand-off (alchemy_1169E0; after alch436)
-Scripts: `build/alch436/` (alch435's .py; ap1.py puts a //== block in place of its INCLUDE_ASM
-line; addlog436.py appends a text file to the matching log). One try ~40 s; run tries and
-builds under `nice -n 19`, `ninja -j2`. Write log text to a file and append it with a script:
-a `printf` with a long argument followed by `git` was refused by the harness.
+# alch1169lo chain hand-off (alchemy_1169E0; after alch438)
+Scripts: `build/alch438/` (alch436's .py; ap1.py puts a //== block in place of its INCLUDE_ASM
+line; addlog436.py appends a text file to the matching log; retype.py and sw.py are one-off
+edit scripts). One try ~40-60 s; run tries and builds under `nice -n 19`, `ninja -j2`. Write log
+text to a file and append it with a script.
 
-Done in alch436 (matching-log "## alch436")
-- `func_00135FF0` (igArkCore teardown, 1840 bytes) exact: igResource's inline pool setters
-  (`setTemporaryMemoryPool(NULL)`, not an igRef assignment: the target keeps the resource as
-  the base), `i = count; while (--i >= 0)` for the 0x28 function list, the 0x394/0x398
-  strings emptied as `*(igStringRef*)&core->_unknown394 = (const char*)NULL;` (awaiting a
-  ruling), igArkCore `_unknown58`/`_unknown60` now `igMemoryPool*`.
-- `func_00159910` (368 bytes) and `func_001602C0` (364 bytes) exact: C89 declarations in the
-  target's register order (first declared = higher `$s`).
-- `func_0016B740` is declared only inside `func_00135790`'s guard: the teardown declares it.
+Done in alch438 (matching-log "## alch438")
+- igArkCore 0x394/0x398 are `igStringRef` now: the teardown's cast is gone (`= NULL` picks
+  `operator=(const char*)`), the getters return `const char*`.
+- `igProgramFile::vfunc58` (360 bytes), `func_00188D50` (368, IOP reset) and `func_0015F2C0`
+  (476, igObject's two static fields) exact, first or second try.
+- `func_00188D50` uses the Sony sample idiom `while (!SifIopReboot(image));` (empty loop body):
+  awaiting a ruling. A `switch` over the device mode sorts its compares; the `if` chain
+  `mode == 1 || mode == 0` matches.
+- A full build once showed 18 bytes off in `game_37E970.c.o` that ninja had rebuilt; deleting
+  the object and rebuilding gave OK (non-repeatable compile).
 
 Open targets, in order
-1. igProgramFile `vfunc58`, `func_00188D50`, then the rest of
-   `cands_range.py alchemy/alchemy_1169E0 0x150000 0x190000 80 300` (largest first:
-   func_00158190 276, func_00170FC0 196, func_001575E0 140, func_0015F2C0 120).
+1. `cands_range.py alchemy/alchemy_1169E0 0x150000 0x190000 80 300`, largest first:
+   func_00158190 (276), func_00170FC0 (196), func_001575E0 (140); then the 80-96 group.
+   Field setups like func_0015F2C0: `func_001321B0` and `func_0015C3A0` are templates
+   (`func_0015C570(field, name)` takes an `igStringRef` by value).
 2. igMediaFile `vfunc54` row's next step (natural pointer source for the path).
 3. alch431's list: igEventTracker `vfunc64` WARN, igArenaMemoryPool `vfuncE4` sentinel,
    igMallocMemoryPool `vfuncE4` swap, igArenaMemoryPool `vfunc184`.
 Skip: `__dt__23igDriverDatabaseSectionFv`; allocator family (func_00177EE0, func_00177130,
-and igMallocMemoryPool `vfuncD4`: the malloc pool's realloc with block-header bitfields);
-func_00155FA0, func_00157810; every function with a hard-functions row.
-Avoid: awk, `$(...)` in commands; use scripts.
+igMallocMemoryPool `vfuncD4`); func_00155FA0, func_00157810; every function with a
+hard-functions row.
+Avoid: awk, `$(...)` in commands, `for` loops; use scripts.

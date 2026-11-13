@@ -9407,8 +9407,8 @@ extern "C" void func_00134EF0(igArkCore* core, int version) {
 
 /* Initialises the ark core's fields (called from func_00134CD0); returns core. */
 extern "C" igArkCore* func_00134F50(igArkCore* core) {
-    core->_unknown394 = NULL;
-    core->_unknown398 = NULL;
+    core->_unknown394._string = NULL;
+    core->_unknown398._string = NULL;
     core->_unknown14 = false;
     core->_unknown15 = false;
     core->_unknown16 = false;
@@ -9670,12 +9670,12 @@ igMetaField* igIntMetaField::vfunc54() {
     return D_0046FCC8;
 }
 
-extern "C" void* func_00135570(igArkCore* core) {
-    return core->_unknown394;
+extern "C" const char* func_00135570(igArkCore* core) {
+    return core->_unknown394.getString();
 }
 
-extern "C" void* func_00135580(igArkCore* core) {
-    return core->_unknown398;
+extern "C" const char* func_00135580(igArkCore* core) {
+    return core->_unknown398.getString();
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135590);
@@ -9948,9 +9948,9 @@ extern "C" void func_00135FF0(igArkCore* core) {
     func_001680E0();
     func_00163F30(NULL);
     func_00163FA0(NULL);
-    /* the two strings are counted strings (igStringRef) emptied through its assignment */
-    *(igStringRef*)&core->_unknown394 = (const char*)NULL;
-    *(igStringRef*)&core->_unknown398 = (const char*)NULL;
+    /* the two counted strings are emptied through igStringRef's assignment */
+    core->_unknown394 = NULL;
+    core->_unknown398 = NULL;
 }
 
 extern "C" const char D_004299A0[];
@@ -11707,7 +11707,7 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
     igFile* file = database->_databaseFile->vfunc5C(name._string, D_00429AE8);
     if (!file) {
         if (!path || !strlen(path)) {
-            path = (const char*)func_00135570(D_00470908);
+            path = func_00135570(D_00470908);
         }
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
@@ -11717,7 +11717,7 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(database)), igTakeOver);
-        folder->setFolderName((const char*)func_00135580(D_00470908));
+        folder->setFolderName(func_00135580(D_00470908));
         file = database->_databaseFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
@@ -19347,7 +19347,36 @@ extern "C" igObjectRef func_0015F280() {
     return igObjectRef(func_00124F30(D_00470908->_metaObjectPool), igTakeOver);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F2C0);
+extern "C" igMetaField* D_00470B00;
+extern "C" igMetaField* D_00470B08;
+extern "C" char D_0042ADB0[];
+extern "C" char D_0042ADC0[];
+
+/* Adds two static fields to igObject's meta object (slots D_00470B00 and D_00470B08, offset 4,
+   reset method 3, not persistent). */
+extern "C" void func_0015F2C0() {
+    igMetaField* field;
+
+    field = func_00117A90(NULL);
+    func_0015C490(field);
+    field->_offset = 4;
+    field->_externalEnumStorage = &D_00470B00;
+    func_0016DF50(field, 0);
+    func_0015C570(field, D_0042ADB0);
+    field->_persistent = false;
+    field->_resetMethod = 3;
+    func_0015DA60(igObject::_Meta, field);
+
+    field = func_00117A90(NULL);
+    func_0015C490(field);
+    field->_offset = 4;
+    field->_externalEnumStorage = &D_00470B08;
+    func_0016DF50(field, 0);
+    func_0015C570(field, D_0042ADC0);
+    field->_persistent = false;
+    field->_resetMethod = 3;
+    func_0015DA60(igObject::_Meta, field);
+}
 
 void* igObject::operator new(size_t size, int extra, igMemoryPool* pool) {
     if (pool == NULL) {
@@ -20988,7 +21017,7 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
     igFile* file = registry->_registryFile->vfunc5C(name._string, D_00429AE8);
     if (!file) {
         if (!path || !strlen(path)) {
-            path = (const char*)func_00135570(D_00470908);
+            path = func_00135570(D_00470908);
         }
         if (path && strlen(path)) {
             igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
@@ -20998,7 +21027,7 @@ extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const 
     }
     if (!file) {
         igRef<igFolder> folder(igFolder::instantiateFromPool(func_00160E30(registry)), igTakeOver);
-        folder->setFolderName((const char*)func_00135580(D_00470908));
+        folder->setFolderName(func_00135580(D_00470908));
         file = registry->_registryFile->vfunc5C(folder->vfunc54(name._string)->getString(), D_00429AE8);
     }
     if (!file) {
@@ -25843,7 +25872,22 @@ void igProgramFile::vfunc54() {
     _file = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igProgramFileFPCc);
+extern "C" char D_0042EA70[];
+
+/* Opens fileName: closes what was open, keeps the name, opens a new file from this object's pool
+   for binary reading; on failure reports it and fails. */
+igResult igProgramFile::vfunc58(const char* fileName) {
+    vfunc54();
+    _fileName = fileName;
+    _file.instantiate(func_00160E30(this));
+    func_00145E90(_file, _fileName._string);
+    if (_file->vfunc54(igFile::kReadBinary) == D_0042B278) {
+        func_00164010(D_0042EA70, _fileName._string);
+        func_00164260();
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
 
 igResult igProgramFile::vfunc5C() {
     _file->vfunc58();
@@ -27302,7 +27346,59 @@ extern "C" char* func_00188930(const char* name, int kind) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188C40);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188D50);
+extern "C" void func_00279F08(int flag);
+extern "C" void sceSifInitRpc(unsigned int mode);
+extern "C" int sceCdInit(int mode);
+extern "C" int sceCdMmode(int media);
+extern "C" int SifLoadModule(const char* path, int argLength, const char* args);
+extern "C" int SifIopReboot(const char* image);
+extern "C" int SifIopSync();
+extern "C" void SifLoadFileExit();
+extern "C" void fioExit();
+extern "C" void sceSifInitCmd();
+extern "C" void func_00285090(void* buffer, int count);
+extern "C" const char* D_00470C88;
+extern "C" const char* D_00470C90;
+extern "C" bool D_0046E79C;
+extern "C" int D_003F06B8;
+
+/* Resets the IOP: when an IOP image is set, reboots the IOP with it (loading the module
+   D_00470C90 first, retrying until each step succeeds); after a reboot, restarts the RPC,
+   file and CD services for the device mode and gives the command layer a new buffer. */
+extern "C" void func_00188D50() {
+    int count;
+
+    func_00279F08(1);
+    if (D_00470C88) {
+        sceSifInitRpc(0);
+        if (D_00470C80) {
+            sceCdInit(0);
+        }
+        if (D_00470C90) {
+            while (SifLoadModule(D_00470C90, 0, NULL) < 0);
+        }
+        while (!SifIopReboot(D_00470C88));
+        while (!SifIopSync());
+        D_0046E79C = true;
+    }
+    if (D_0046E79C) {
+        sceSifInitRpc(0);
+        if (D_00470C90) {
+            SifLoadFileExit();
+        }
+        fioExit();
+        if (D_00470C80 == 1 || D_00470C80 == 0) {
+            sceCdInit(0);
+            sceCdMmode(1);
+        } else if (D_00470C80 == 2) {
+            sceCdInit(0);
+            sceCdMmode(2);
+        }
+        sceSifInitCmd();
+        count = D_003F06B8;
+        func_00285090(func_001505C0(count * 12), count);
+    }
+}
 
 extern "C" void func_002B27F0();
 extern "C" void func_00188D50();
