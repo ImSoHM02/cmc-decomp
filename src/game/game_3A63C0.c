@@ -126,7 +126,56 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6600);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6720);
 
+extern "C" s32 func_00366360(UnkBoardCell *cell);
+
+#ifdef NON_MATCHING
+/* Script opcode: raises the board cells of the rectangle x op[0]..op[2], z op[1]..op[3] (clamped
+ * to the grid) that are lower than op[4] to that height and id op[5..6], setting flag 0x20 when
+ * func_00366360 holds for the cell and func_003663B0 does not. */
+extern "C" s32 func_003A6870(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 x0 = (s8)op[0];
+    s32 z = (s8)op[1];
+    s32 x1 = (s8)op[2];
+    s32 z1 = (s8)op[3];
+    s8 height = op[4];
+    u16 id = op[6] << 8 | op[5];
+    UnkBoardSize *size;
+
+    if (x0 < 0) {
+        x0 = 0;
+    }
+    size = D_005033A0->sizes[D_005033A0->size];
+    if (x1 > size->w || x1 < 0) {
+        x1 = size->w;
+    }
+    if (z < 0) {
+        z = 0;
+    }
+    if (z1 > size->h || z1 < 0) {
+        z1 = size->h;
+    }
+    for (; z < z1; z++) {
+        s32 x = x0;
+        UnkBoardCell *cell = &D_005033A0->cells[x0 + z * D_005033A0->sizes[D_005033A0->size]->w];
+
+        for (; x < x1; x++, cell++) {
+            if (cell->height < height) {
+                cell->height = height;
+                cell->id = id;
+                cell->flags &= ~0x20;
+                if (func_00366360(cell) && !func_003663B0(cell)) {
+                    cell->flags |= 0x20;
+                }
+            }
+        }
+    }
+    D_0048FD40.pos += 7;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6870);
+#endif
 
 /* Sets bits 4-5 of each shown cell's byte 0xE from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md */
 #ifdef NON_MATCHING
