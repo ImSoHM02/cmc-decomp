@@ -38,7 +38,7 @@ public:
     virtual int vfuncA0(); /* 0xA0 override; signature from igThread */ /* hand: toolsfix6 */
     virtual int vfuncA4(); /* 0xA4 override; signature from igThread */ /* hand: toolsfix6 */
     virtual igResult vfuncA8(); /* 0xA8 */ /* hand: alch64 igResult */
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
+    virtual igResult vfuncAC(); /* 0xAC */ /* hand: alch445 igResult; same body as 0xA8 */
     virtual igResult vfuncB0(); /* 0xB0 placeholder, signature unknown */ /* hand: alch63 igResult */
     virtual igResult vfuncB4(); /* 0xB4 placeholder, signature unknown */ /* hand: alch63 igResult */
     virtual igResult vfuncB8(); /* 0xB8 placeholder, signature unknown */ /* hand: alch63 igResult */

@@ -20319,7 +20319,16 @@ extern "C" void func_00161BB0(igObjectList* list, int count) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161CD0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161DD0);
+/* Removes every occurrence of item at or after start, releasing each; returns the count. */
+extern "C" int func_00161DD0(igObjectList* list, igObject* item, int start) {
+    int count = 0;
+    int index;
+    for (index = list->find(item, start); index >= 0; index = list->find(item, index)) {
+        list->removeAt(index);
+        count++;
+    }
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161F10);
 
@@ -21945,7 +21954,66 @@ extern "C" int func_00167D20(const char* format, ...) {
     return func_00167ED0(2, format, args);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167D90);
+extern "C" bool D_0046E794;
+extern "C" char D_0042B100[];
+extern "C" char D_0042B108[];
+extern "C" char D_0042B118[];
+extern "C" char D_0042B120[];
+extern "C" char D_0042B128[];
+extern "C" char D_0042B138[];
+extern "C" char D_0042B140[];
+extern "C" char D_0042B148[];
+extern "C" char D_0042B150[];
+extern "C" char D_0042B160[];
+extern "C" void func_00164130(const char* format, ...);
+extern "C" void func_001642B0();
+
+/* The default message handler: prints "LEVEL: message" for levels up to the current verbosity;
+   errors (levels 0-3) go to the error output with a stack-trace note. */
+extern "C" int func_00167D90(int level, const char* message) {
+    const char* name;
+    if (level > D_003F03F8) {
+        return 0;
+    }
+    name = D_0042B100;
+    switch (level) {
+    case 0:
+        name = D_0042B108;
+        break;
+    case 1:
+        name = D_0042B118;
+        break;
+    case 2:
+        name = D_0042B120;
+        break;
+    case 3:
+        name = D_0042B128;
+        break;
+    case 4:
+        name = D_0042B138;
+        break;
+    case 5:
+        name = D_0042B140;
+        break;
+    case 6:
+        name = D_0042B148;
+        break;
+    }
+    if (level < 4) {
+        func_00164130(D_0042B150, name, message);
+        func_001642B0();
+    } else {
+        func_00164010(D_0042B150, name, message);
+        func_00164260();
+        return 0;
+    }
+    func_00164130(D_0042B160);
+    func_001642B0();
+    if (D_0046E794 && (level == 0 || level == 1)) {
+        return 1;
+    }
+    return 0;
+}
 
 extern "C" int vsnprintf(char* buffer, size_t size, const char* format, va_list args);
 extern "C" int func_00167ED0(int level, const char* format, va_list args) {
