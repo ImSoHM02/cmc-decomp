@@ -854,19 +854,16 @@ extern "C" int func_00257BB0(int i)
     return result;
 }
 
-#ifdef NON_MATCHING
 extern "C" Ps2Buffer* func_00257CF0(Ps2Buffer* node, s64 key)
 {
-    for (; node != 0; node = node->_next) {
+    while (node != 0) {
         if (key == D_00474420[node->_10]._00) {
-            return node;
+            break;
         }
+        node = node->_next;
     }
     return node;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00257CF0);
-#endif
 
 extern "C" s64 func_00257D30(unsigned int x)
 {
