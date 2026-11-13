@@ -112,7 +112,7 @@ extern s64 D_0047D4C0;
 extern s64 D_0047D4C8;
 extern s64 D_0047D4D0;
 extern s64 D_0047D4D8;
-extern s64 D_0047D540;
+extern volatile s64 D_0047D540;
 extern short D_0047A4A0;
 extern int D_0047D598;
 extern int D_0047D5A0;
@@ -1434,7 +1434,8 @@ extern "C" void func_0025B2C0(int value)
     D_0047D5E8 = 0;
 }
 
-#ifdef NON_MATCHING
+extern s64 D_0047D548;
+extern volatile int D_0047D560;
 extern short D_0047A498;
 extern short D_0047A49A;
 extern short D_0047A49C;
@@ -1505,9 +1506,6 @@ extern "C" void func_0025B2E0()
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025B2E0);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" s64 func_0024DD50(int reg);
