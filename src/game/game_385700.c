@@ -41,6 +41,11 @@ extern u8 D_005051AA;
 extern u8 D_00417800[][0x1C];
 void func_003187D0(u16 flag);
 s32 func_00341D70(void *list, s32 i);
+void *func_002D77C0(void *object);
+void *func_00341C30(void *list);
+void func_00341C40(void *list, s32 flags);
+void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
+u16 func_0039B000(UnkActor *actor);
 extern u16 D_004FE966;
 void func_002AB330(UnkFlagsObj *obj, u8 value);
 void func_002FF330(s32 a, s32 b, s32 c, f32 d);
@@ -269,7 +274,53 @@ s32 func_00386CA0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00386CA0);
 #endif
 
+#ifdef NON_MATCHING
+s32 func_00386D40(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 buffer[0x268];
+    s32 id;
+    void *list;
+    u32 price;
+    s32 on = 0;
+    UnkShopEntry *entry;
+
+    func_002D77C0(buffer);
+    list = buffer + 0x210;
+    func_00341C30(list);
+    id = D_004934B8[D_004934C8.menu.index];
+    *(UnkActorInfo **)(buffer + 0x130) = (UnkActorInfo *)(buffer + 0x240);
+    (*(UnkActorInfo **)(buffer + 0x130))->level = D_0048FDE0.parts[id].unk0_8;
+    func_0038D180((UnkActor *)buffer, id / 5, 1);
+    price = func_0039B000((UnkActor *)buffer);
+    entry = &D_004934BC[id];
+    if (!entry->bit1) {
+        if (D_004934B4->unk1A + D_004934B4->unk18 - D_004934B4->unk1C < 11) {
+            func_002FF330(3, 0x40, 0, 120.0f);
+            D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
+            func_00341C40(list, -1);
+            return 1;
+        }
+        entry->bit1 = 1;
+        D_004934BC[id].bit2 = 1;
+        D_004934B4->unk1C++;
+        D_004934C8.menu.amount += price;
+        func_002FF330(1, 0x40, 0, 120.0f);
+        D_0048FD40.pos += 2;
+        func_00341C40(list, -1);
+    } else {
+        entry->bit1 = on;
+        D_004934BC[id].bit2 = 1;
+        D_004934B4->unk1C--;
+        D_004934C8.menu.amount -= price;
+        func_002FF330(2, 0x40, 0, 120.0f);
+        D_0048FD40.pos += 2;
+        func_00341C40(list, -1);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00386D40);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_00387010(void) {

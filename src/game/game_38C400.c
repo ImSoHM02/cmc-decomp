@@ -158,7 +158,7 @@ s32 func_00393A40(void); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(v
 s32 func_00395310(void); s32 func_00395A00(void); void *func_00396470(void *node, UnkActor *actor); UnkNodeColor *func_00396770(void *node);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
-s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(void); s32 func_0039A810(void);
+s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count); s32 func_0039A810(void);
 s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag);
 
 }
@@ -829,7 +829,49 @@ void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A3E0);
 #endif
 
+#ifdef NON_MATCHING
+s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count) {
+    s32 i;
+    s16 limit;
+    UnkSlotState state;
+    u8 owner = actor->info->owner;
+
+    if (D_0041AB90[Actor_cardId(actor)].type == 1) {
+        if (D_0041AB90[Actor_cardId(actor)].sub == 3) {
+            limit = (count + actor->unk168 - 1) / count;
+        } else {
+            limit = (s16)actor->unk168;
+        }
+        for (i = 0; i < count; i++) {
+            UnkActor *target = &D_004FEA30[list[i]];
+
+            if (owner != target->info->owner) {
+                state.damage = 0;
+                if (D_0041AB90[Actor_cardId(actor)].sub == 4) {
+                    func_0032C250(&state, actor, target, 0, 1);
+                } else {
+                    u16 hp;
+
+                    state.bit14_0 = 1;
+                    hp = target->info->unk08;
+                    if (hp - limit > 0) {
+                        state.damage = limit;
+                    } else {
+                        state.damage = hp;
+                    }
+                }
+                state.unk0A = 0;
+                if (state.damage >= target->info->unk08) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A4C0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A810);
 
