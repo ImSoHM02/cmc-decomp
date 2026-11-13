@@ -5,6 +5,11 @@
 #include "alchemy/igMatrixStack.h"
 #include "string.h"
 #include "game/stage.h"
+#include "game/shop.h"
+extern "C" u8 D_004933B0[];
+extern "C" void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
+extern "C" s32 func_003937C0(UnkActor *actor, s32 id);
+extern "C" s32 func_00393950(UnkActor *actor, u16 id);
 extern "C" UnkBattleState *D_00493350[2];
 extern "C" u8 D_00417800[][0x1C];
 extern "C" u64 func_003D4B70(void);
@@ -157,7 +162,37 @@ extern "C" s32 func_002E8B10(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E8B70);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9000);
+/* Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current
+ * actor: slots 0 and 16 take the fixed id 0x115. regs[1]: the load result; regs[2]: the side. */
+extern "C" s32 func_002E9000(void) {
+    UnkActor *actor;
+    s32 slot = D_0048FD40.regs[4].b;
+    UnkBattleCard *card = &D_0048FDE0.cards[slot];
+
+    card->flags = 1;
+    card->unk2 = 0;
+    card->unk4 = 0;
+    card->id = D_0048FD40.regs[5].w;
+    card->flag4 = 0;
+    card->unk6_5 = 1;
+    card->level = D_0048FD40.regs[6].w;
+    card->exp = 0;
+    D_004934D0.index = 0;
+    D_004933B0[D_004934D0.index] = slot;
+    D_0048FD40.regs[0].w = 1;
+    actor = &D_004FEA30[slot];
+    if (slot == 0 || slot == 16) {
+        card->id = 0x115;
+        D_0048FD40.regs[1].w = func_003937C0(actor, 0x115);
+    } else {
+        func_0038D180(actor, D_0048FDE0.cards[slot].id, 1);
+        D_0048FD40.regs[1].w = func_00393950(actor, actor->info->id);
+    }
+    D_0048FD40.regs[2].w = slot / 16;
+    D_0048FD40.regs[3].w = slot;
+    D_00503230.current = slot;
+    return 1;
+}
 
 extern "C" s32 func_002E91B0(void) {
     return 1;
