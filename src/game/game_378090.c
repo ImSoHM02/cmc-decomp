@@ -363,7 +363,6 @@ s32 func_003796D0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_00379760(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkBattleObj *obj = D_004FDFD0->objs[op[0]];
@@ -395,6 +394,7 @@ s32 func_00379760(void) {
             s->base = s->unk0A - s->unk0E;
         }
     } else if (mode == 3) {
+        /* nothing here: the game keeps the compare with 3 and branches to the end */
     } else if (mode == 4) {
         D_004934C8.menu.values[2] = s->unk0A;
     } else if (mode == 5) {
@@ -410,9 +410,6 @@ s32 func_00379760(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00379760);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_00379990(void) {
