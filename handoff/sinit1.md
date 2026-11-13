@@ -31,3 +31,7 @@ Avoid
 - Don't try to place the blocks by naming them: they are compiler locals. Moving the unit's whole
   `.bss` to C would need about 280 more definitions in exact order (788 asm labels, about 505
   defined by C).
+
+Also: with the three names, objdiff scores the C copies of the AlphaState and PixelPipelineMode
+destructors 100% (bare 115 -> 117). Deleting their INCLUDE_ASM lines (0x2225D0, 0x222650) is
+untested: check where the C emits them before a full build.
