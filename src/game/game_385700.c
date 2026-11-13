@@ -972,7 +972,49 @@ s32 func_0038ABF0(void) {
     return 1;
 }
 
+extern "C" UnkActor D_00500E30[16];
+
+/* Sets bit `first + n` of the script mask D_004934C8 for each of the 16 actors from `actor` whose
+ * flags have bit 0 (one side's actors: D_004FEA30 from 0, D_00500E30 from 16). */
+static inline void markSide(s32 first, UnkActor *actor) {
+    s32 i;
+
+    for (i = first; i < first + 16; i++, actor++) {
+        if (actor->flags & 1) {
+            D_004934C8.mask |= 1 << i;
+        }
+    }
+}
+
+#ifdef NON_MATCHING
+/* Script opcode: marks the actors in use in the script mask, by operand: 0 side 0, 1 side 1,
+ * 0xFF the side whose turn it is (D_0048FDE0.vars.side), 0xFE the other one. */
+s32 func_0038AC50(void) {
+    s32 who = D_0048FD40.code[D_0048FD40.pos];
+
+    if (who == 0) {
+        markSide(0, D_004FEA30);
+    } else if (who == 1) {
+        markSide(16, D_00500E30);
+    } else if (who == 0xFF) {
+        if (D_0048FDE0.vars.side) {
+            markSide(16, D_00500E30);
+        } else {
+            markSide(0, D_004FEA30);
+        }
+    } else if (who == 0xFE) {
+        if (D_0048FDE0.vars.side) {
+            markSide(0, D_004FEA30);
+        } else {
+            markSide(16, D_00500E30);
+        }
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_0038AC50);
+#endif
 
 s32 func_0038AE90(void) {
     s32 kind = D_0048FD40.code[D_0048FD40.pos];
