@@ -7630,3 +7630,11 @@ read, which looks like a local array or struct, then `*size` is decoded through 
 - `func_00312240` (game_312140): both dots through one module-local inline `dot3(const igVec4f &, const igVec4f &)` give the second `flat[0]` load and the `flat * D` operand order; now same length, only the `-1.0f` constant's FP register (`$f0` for `$f7`) shifts the rest. Guarded, row updated.
 - `func_002B7FB0` (game_2B7750, block-heap compaction): guarded, 100 vs 102 words; `__int128` pointers give the `lq`/`sq` copy. The search loop's join `nop` may be known difference 33.
 - `func_002A73B0` (game_2A7270, pointer move): guarded, colouring only (`0.5f`/`2.0f` in swapped FP registers).
+
+## gamefresh29
+- `func_0033BE70` (game_337FF0, the stage loader thread's job callback) exact, 118 instructions. `igResult` has no `operator=`, so `*status = D_0042B270` copies through `lwc1`/`swc1`; the game's `lw`/`sw` comes from `status->_code = D_0042B270._code`. Case 1's `s32 id = slot->unk00;` read before the entry store puts the `lw a0` before the store as the game has it.
+- `func_003B4570` (game_3B1960): guarded. The game stores the actor list at `0x1003(&D_005041A0 + n)`, so D_005041A0..D_005051AD is one object (`UnkActorSets` view). The first loop is exact but for join `nop`s; the second loop keeps no invariants.
+- `func_003D7980` (game_3D6B00, sound stream to SPU2): guarded, 2 words off: the game keeps two dead originals after filling a plain branch's slot from its target (difference 19's form).
+- `func_003BA8C0` (game_3B8680, sound message handler): guarded; `ori 0xFFFF; and` on `msg >> 16` is difference 15.
+- `func_00311EB0` (game_309F50): guarded; `UnkGlyphSet` gains `width`, `height`, `columns`, `rows` (0x40-0x4A). `(f32)` of a `u16` field converts as unsigned (`bltz`, `srl`/`or`, `add.s`), the game's form.
+- `func_003B2EC0` (game_3B1960) not tried: the game unrolls both loops by 8 (difference 16).
