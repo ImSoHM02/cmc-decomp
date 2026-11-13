@@ -562,7 +562,46 @@ extern "C" bool func_0033E690(UnkBankEntry33D *entry) {
     return func_002B5EE0((u32)entry, (u32)(entry + 1)) ? 1 : 0;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_0033FAA0(UnkLight *light);
+
+/* Copies the corner of each entry that sits at a corner of the light's area (0x40 by 0x42) to
+ * that corner's slot of out. */
+extern "C" void func_0033E6D0(UnkLight *light, UnkVec4f33D *out) {
+    UnkSlot33D *e;
+    s32 i;
+
+    if (light->flags & 1) {
+        e = light->entries;
+        func_0033FAA0(light);
+        for (i = 0; i < light->unk3E; i++, e++) {
+            if (e->unk10 == 0.0f && e->unk4 == 0.0f) {
+                out[0].x = e->corners[0].x;
+                out[0].y = e->corners[0].y;
+                out[0].z = e->corners[0].z;
+                out[0].w = e->corners[0].w;
+            } else if (e->unk10 == (f32)light->unk40 && e->unk4 == 0.0f) {
+                out[1].x = e->corners[1].x;
+                out[1].y = e->corners[1].y;
+                out[1].z = e->corners[1].z;
+                out[1].w = e->corners[1].w;
+            } else if (e->unk10 == 0.0f && e->unk4 == (f32)light->unk42) {
+                out[2].x = e->corners[2].x;
+                out[2].y = e->corners[2].y;
+                out[2].z = e->corners[2].z;
+                out[2].w = e->corners[2].w;
+            } else if (e->unk10 == (f32)light->unk40 && e->unk4 == (f32)light->unk42) {
+                out[3].x = e->corners[3].x;
+                out[3].y = e->corners[3].y;
+                out[3].z = e->corners[3].z;
+                out[3].w = e->corners[3].w;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E6D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E930);
 
