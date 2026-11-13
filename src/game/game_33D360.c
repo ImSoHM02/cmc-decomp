@@ -114,23 +114,51 @@ void func_00340030(UnkBitset *set, s32 arg1, u16 count);
 }
 
 #include "alchemy/igPsx2VisualContext.h"
+#include "alchemy/igObjectList.h"
 
-/* A CLUT set: handles held by the visual context, freed with it (func_0033D360). */
+/* A CLUT set: handles held by the visual context, freed with it (func_0033D360); the current
+   CLUT and its handle are picked from the list by index (func_0033E320). */
 typedef struct UnkClutSet33D {
     /* 0x00 */ u32 flags;
     /* 0x04 */ char pad04[4];
     /* 0x08 */ u16 count;
-    /* 0x0A */ char pad0A[0xE];
-    /* 0x18 */ igObject *ref18;
-    /* 0x1C */ igObject *ref1C;
-    /* 0x20 */ s32 unk20;
+    /* 0x0A */ char pad0A[0xA];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ igObject *ref18; /* the current CLUT */
+    /* 0x1C */ igObjectList *ref1C; /* the CLUTs */
+    /* 0x20 */ s32 unk20; /* the current CLUT's handle */
     /* 0x24 */ s32 *handles;
 } UnkClutSet33D;
 
-/* The game's renderer (D_00486518); only its visual context is known (as game_2B2C00's). */
+/* A draw command (0x30 bytes; game_31DE60's UnkDrawState). */
+typedef struct UnkDrawState33D {
+    /* 0x00 */ s32 index;
+    /* 0x04 */ struct UnkDrawState33D *next;
+    /* 0x08 */ s32 type;
+    /* 0x0C */ void *user;
+    /* 0x10 */ s32 prim;
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ u16 unk16;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ u32 flags;
+    /* 0x20 */ s32 texture;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ void *callback;
+    /* 0x2C */ u8 unk2C;
+    /* 0x2D */ char pad2D[3];
+} UnkDrawState33D;
+
+/* The game's renderer (D_00486518; game_31DE60's UnkScene, the fields used here). */
 typedef struct UnkRenderer33D {
-    /* 0x00 */ char pad00[0x94];
-    /* 0x94 */ igVisualContext *context;
+    /* 0x00000 */ char pad00[0x94];
+    /* 0x00094 */ igVisualContext *context;
+    /* 0x00098 */ char pad98[0x3A4];
+    /* 0x0043C */ UnkDrawState33D cmds[0x800];
+    /* 0x1843C */ u16 cmdCount;
+    /* 0x1843E */ char pad1843E[0x1A];
+    /* 0x18458 */ void *vertices;
+    /* 0x1845C */ u16 buffer;
+    /* 0x1845E */ u16 vertexCount;
 } UnkRenderer33D;
 
 extern "C" {
@@ -342,7 +370,93 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DC70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E320);
+#include "alchemy/igClut.h"
+
+/* A textured quad: four corners, a 0x10-byte block passed to func_00316A20, its CLUT set. */
+typedef struct UnkClutQuad33D {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ char pad04[0x14];
+    /* 0x18 */ UnkQuad33D corners[4];
+    /* 0x58 */ char unk58[0x10];
+    /* 0x68 */ UnkClutSet33D *cluts;
+} UnkClutQuad33D;
+
+extern "C" {
+void func_00316A20(void *vertices, u16 start, f32 *uv, f32 *pos, void *arg4, s32 count, s32 arg6, f32 z);
+void func_0031FDB0(s32 *slot, s32 value);
+void func_00322500(UnkRenderer33D *scene, s32 list, UnkDrawState33D *cmd);
+UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags);
+}
+UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags) {
+    u16 start;
+    f32 uv[8];
+    f32 pos[8];
+    UnkClutSet33D *set;
+    UnkDrawState33D *cmd;
+    UnkRenderer33D *scene;
+    void *vertices;
+
+    if (!(quad->flags & 1)) {
+        return NULL;
+    }
+    scene = D_00486518;
+    vertices = scene->vertices;
+    start = scene->vertexCount;
+    scene->vertexCount += 4;
+    uv[0] = 0.0f;
+    uv[1] = 0.0f;
+    pos[0] = quad->corners[0].x;
+    pos[1] = quad->corners[0].y;
+    uv[2] = 1.0f;
+    uv[3] = 0.0f;
+    pos[2] = quad->corners[1].x;
+    pos[3] = quad->corners[1].y;
+    uv[4] = 0.0f;
+    uv[5] = 1.0f;
+    pos[4] = quad->corners[2].x;
+    pos[5] = quad->corners[2].y;
+    uv[6] = 1.0f;
+    uv[7] = 1.0f;
+    pos[6] = quad->corners[3].x;
+    pos[7] = quad->corners[3].y;
+    func_00316A20(vertices, start, uv, pos, quad->unk58, 4, 1, quad->corners[0].z);
+    set = quad->cluts;
+    if ((set->flags & 6) && clut >= 0 && clut < set->count) {
+        igObject *object = ((igObject **)set->ref1C->_data)[clut];
+        igClut *cast;
+        igObject *old;
+
+        if (object != NULL && func_00160B00(object, igClut::_Meta)) {
+            cast = (igClut *)object;
+        } else {
+            cast = NULL;
+        }
+        if (cast != NULL) {
+            igRef<igObject>::addRef(cast);
+        }
+        old = set->ref18;
+        if (old != NULL) {
+            igRef<igObject>::release(old);
+        }
+        set->ref18 = cast;
+        set->unk20 = set->handles[clut];
+    }
+    scene = D_00486518;
+    cmd = &scene->cmds[scene->cmdCount++];
+    cmd->type = 3;
+    cmd->user = NULL;
+    cmd->index = -1;
+    cmd->callback = NULL;
+    cmd->prim = 4;
+    func_0031FDB0(&cmd->index, index);
+    cmd->unk14 = start;
+    cmd->unk16 = 2;
+    cmd->flags = flags & 0x60000000;
+    cmd->texture = quad->cluts->unk14;
+    cmd->unk24 = quad->cluts->unk20;
+    func_00322500(D_00486518, list, cmd);
+    return cmd;
+}
 
 extern "C" UnkLight *func_0033E5C0(UnkLight *light) {
     UnkLightColor *c = light->slots;
