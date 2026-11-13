@@ -152,7 +152,7 @@ s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 f
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
 s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(void); s32 func_0039A810(void);
-s32 func_0039B770(void);
+s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag);
 
 }
 
@@ -890,5 +890,55 @@ s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B4A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B770);
+/* Takes the first free one of card `id`'s five part records (the active player's in the second
+ * battle mode, flag 0x445) and returns its number, 5 when all are taken; card 0x115 always
+ * takes its first. */
+s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag) {
+    s32 i = 0;
+    u8 player = D_0048FDE0.vars.side;
+    s32 id = (u16)card;
+    s32 j;
+
+    if (id == 0x115) {
+        UnkBattlePart *part = &D_0048FDE0.parts[id * 5];
+
+        part->present = 1;
+        part->flag12 = flag;
+        part->unk0_8 = kind;
+        part->unk0_1 = value;
+    } else if ((u16)func_003189D0(0x445, 2) == 2) {
+        UnkBattleState *state = D_00493350[player];
+
+        j = id * 5;
+        do {
+            if (!state->parts[j].present) {
+                UnkBattlePart *part = &state->parts[j];
+
+                part->present = 1;
+                part->flag12 = flag;
+                part->unk0_8 = kind;
+                part->unk0_1 = value;
+                break;
+            }
+            i++;
+            j++;
+        } while (i < 5);
+    } else {
+        j = id * 5;
+        do {
+            if (!D_0048FDE0.parts[j].present) {
+                UnkBattlePart *part = &D_0048FDE0.parts[j];
+
+                part->present = 1;
+                part->flag12 = flag;
+                part->unk0_8 = kind;
+                part->unk0_1 = value;
+                break;
+            }
+            i++;
+            j++;
+        } while (i < 5);
+    }
+    return (u8)i;
+}
 
