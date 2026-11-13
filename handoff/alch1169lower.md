@@ -1,26 +1,28 @@
-# alch1169lower hand-off (alchemy_1169E0 below 0x150000; after alch448)
-Scripts: `build/alch448/` (ap2.py applies one `//== NAME` block bare, stopping at the next
-`//== ` line; guard.py guards one block; addlog436.py appends to the log; row440.py inserts a
-hard-functions row after an anchor). One try ~1-2 min under `nice`; batch 3-4 bodies per try.
+# alch1169lower hand-off (alchemy_1169E0 below 0x150000; after alch450)
+Scripts: `build/alch450/` (ap2.py applies one `//== NAME` block bare; guard.py guards one
+block; addlog436.py appends to the log; row440.py inserts a hard-functions row after an
+anchor; cands_range.py lists candidates). One try takes about 3 min under `nice` on two
+cores: batch 3-4 bodies per try. Don't put a `//== end` line in a blocks file.
 
-Done (matching-log "## alch444", "## alch446", "## alch448"), all exact and bare.
-alch448: igIGBFile `vfunc74` (368 B), `func_00147B10` (424 B), igDriverDatabase `vfunc28`
-(372 B), igMediaFile `vfunc90` (368 B), igEventTracker `vfunc54` (384 B), all first try.
-What worked: write straight from the asm; header inlines carry most of it (igDynamicCast,
-igObjectList::setObject, igTObjectList::findSorted, igDataList::setCapacity, igIntList::set);
-compare operand order sets load order (`_bufPos > _fileSize`); `x == y ? 0 : -1` gives
-xor/sltu/negu. A callee whose only earlier prototype is under NON_MATCHING needs one above
-your function or the full build fails (try.sh prints "full build failed ... base exact").
+Done (matching-log "## alch444" .. "## alch450"), exact and bare. alch450: `func_0012B170`
+(496 B), igMediaFile `vfunc6C` (296 B), igExternalDirEntry `vfuncA0` (376 B), igEventTracker
+`vfuncA8` (276 B) and `vfuncAC` (288 B).
+What worked: twins as templates (`func_001321B0` for meta-field lists); flag save/restore
+in igEventTracker is one store, `_flags = locked ? _flags | 2 : _flags & ~2;`; a block
+local holding a field read early (`const char* name = _directoryName._string;`) when the
+target loads it into an s-register before an earlier call (awaiting a ruling).
 
 Open targets, in order
-1. igExternalDirEntry `vfuncA0` (0x1455xx, untried: instantiates an igIGBFile, `vfunc6C` on
-   the name at 0x1C, on failure retries with dir 0x28 + D_00429E88 + name built with
-   func_00160BA0/strcpy/strcat, frees with func_00160D80, then func_0013C2E0 lookups).
-2. `func_0012B170` (untried).
-3. `cands_range.py alchemy/alchemy_1169E0 0x116000 0x150000 40 80`, largest first.
-4. igEventTracker `vfuncBC`: row alch448 (94 vs 96, only the bool-shaped empty test left).
-5. igEventTracker `vfunc70`: row alch446.
-Skip: `__dt__24igDriverDatabaseSettingsFv` and `__dt__23igDriverDatabaseSectionFv` (defining
-them writes the vtables and needs the base destructor inline; needs an orchestrator plan),
+1. `func_0013BA30` (one try, 35 lines): `igRef<igObject> entry((igObject*)func_0013B210(dir,
+   obj)); if (entry) return true; return false;`. Target loads the ref into a0 once and
+   puts `li v0,1` in the second null test's delay slot; try `bool found = entry != NULL;`
+   or `return entry != NULL;` with the ref in a block.
+2. igMediaFile `vfunc64`: guarded, 1 diff line, row alch450 (binary call's `count * size`
+   is CSE'd with bytes in ours).
+3. `cands_range.py alchemy/alchemy_1169E0 0x116000 0x150000 40 80`, largest first; skip the
+   `vfuncDC` of igBoolMetaField/igFloatMetaField (same kept buffer null test as the
+   igIntMetaField row).
+4. igEventTracker `vfuncBC` (row alch448) and `vfunc70` (row alch446).
+Skip: `__dt__24igDriverDatabaseSettingsFv`, `__dt__23igDriverDatabaseSectionFv`,
 func_00177EE0, func_00177130, func_00155FA0, func_00157810; every function with a row.
 Avoid: awk, `$(...)` in commands, `for` loops, `python -`; use script files.
