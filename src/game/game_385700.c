@@ -77,7 +77,81 @@ s32 func_00385700(void) {
     return 1;
 }
 
+extern "C" {
+s32 func_002B1F30(s32 handle);
+u8 *func_002B1EA0(s32 handle);
+void *func_0014F490(u32 size, s32 arg1);
+s32 func_0032ACF0(UnkActor *actor, s32 kind, s32 *arg, u8 *data, s32 state, u8 *file);
+extern UnkActor D_00502FF0;
+extern u8 *D_00504160;
+extern void *D_004FE900;
+}
+
+/* The 0x1000-byte buffer a loaded script is copied to, allocated on first use. */
+static inline void *scriptBuffer(void) {
+    if (D_004FE900 == NULL) {
+        D_004FE900 = func_0014F490(0x1000, 1);
+    }
+    return D_004FE900;
+}
+#ifdef NON_MATCHING
+/* Loads a script file (handle D_004FE87C) in steps and runs it on D_00502FF0 (op[0] 0), or calls the
+ * script copied to buf1, pushing the return address (op[0] not 0). */
+s32 func_00385730(void) {
+    UnkActor *actor = &D_00502FF0;
+
+    if (D_0048FD40.code[D_0048FD40.pos] == 0) {
+        switch (D_0048FD40.step) {
+        case 0:
+            if (func_002B1F30(D_004FE87C) == 0) {
+                break;
+            }
+            D_0048FD40.step++;
+        case 1: {
+            s32 start;
+            s32 end;
+
+            D_00504160 = func_002B1EA0(D_004FE87C);
+            start = ((s32 *)D_00504160)[0];
+            end = ((s32 *)D_00504160)[1] + 4;
+            memcpy(scriptBuffer(), start + D_00504160, end - start);
+            D_0048FD40.step++;
+            D_0048FD40.regs[1].w = 0;
+            break;
+        }
+        case 2: {
+            s32 arg;
+            u8 *data = D_00504160 + (((s32 *)D_00504160)[1] + 4);
+
+            data += *(s32 *)data;
+            arg = actor->info->id | 0x160000;
+            D_0048FD40.regs[1].w = func_0032ACF0(actor, 3, &arg, data,
+                                                D_0048FD40.regs[1].w, D_00504160);
+            if (D_0048FD40.regs[1].w == -1) {
+                release(D_00504160);
+                D_0048FD40.pos += 1;
+                return 1;
+            }
+            break;
+        }
+        }
+        return 0x80;
+    } else {
+        u8 *buf;
+
+        memcpy(D_0048FD40.buf1, D_004FE900, 0x1000);
+        release(D_004FE900);
+        D_004FE900 = NULL;
+        buf = (u8 *)D_0048FD40.buf1;
+        D_0048FD40.stack[D_0048FD40.depth++] = D_0048FD40.code + D_0048FD40.pos + 1;
+        D_0048FD40.code = buf + (buf[0] | buf[1] << 8 | buf[2] << 16 | buf[3] << 24);
+        D_0048FD40.pos = 0;
+        return 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00385730);
+#endif
 
 #ifdef NON_MATCHING
 /* Takes op[1] percent off the target's value at 8 (op[0] 0), or sets the amount to op[1..2] (op[0]
