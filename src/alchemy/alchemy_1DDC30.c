@@ -457,8 +457,8 @@ extern "C" int func_00209FF0(igTraversal* traversal, igGeometry* geometry);
 extern "C" void func_0021FD90(igMorphInstance* instance, long time);
 extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority, igAnimationBinding* binding);
 extern "C" bool func_001FEC30(igAnimationCombiner* combiner, igAnimation* animation, int combineMode, int transitionMode, int status, int* priorities, bool nextPriority);
-extern igObjectPool* D_00473BD8;
-extern igObjectPool* D_00473BC0;
+igRef<igAnimationCombinerBoneInfoPool> D_00473BC0;
+igRef<igAnimationStatePool> D_00473BD8;
 extern "C" void func_0022AF20(igObjectPool* pool, igObject* (*instantiate)(igMemoryPool* memoryPool));
 extern "C" int func_001FCA40(igAnimationBinding* binding, int bone);
 extern "C" void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone);
@@ -8430,26 +8430,14 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCA40);
    D_00473BD8 in the module pool, releasing the previous ones. */
 extern "C" void func_001FCAC0() {
     igMemoryPool* pool = func_001523F0();
-    if (D_00473BC0) {
-        igObjectRef::release(D_00473BC0);
-    }
-    D_00473BC0 = igAnimationCombinerBoneInfoPool::instantiateFromPool(pool);
+    D_00473BC0.instantiate(pool);
     D_00473BC0->_resetMode = false;
     pool = func_001523F0();
-    if (D_00473BD8) {
-        igObjectRef::release(D_00473BD8);
-    }
-    D_00473BD8 = igAnimationStatePool::instantiateFromPool(pool);
+    D_00473BD8.instantiate(pool);
 }
 
 extern "C" void func_001FCB80() {
-    if (D_00473BC0) {
-        igObjectRef::release(D_00473BC0);
-    }
     D_00473BC0 = NULL;
-    if (D_00473BD8) {
-        igObjectRef::release(D_00473BD8);
-    }
     D_00473BD8 = NULL;
 }
 
@@ -13132,7 +13120,7 @@ igMetaObject* igEnvironmentMapShader2::getMeta() {
 extern igTextureStateAttr* D_00473D40; /* texturing enabled, unit 0 (hand: alch370, alch397) */
 extern igBlendStateAttr* D_00473D48; /* blending enabled: a transparent shader's blend state */
 extern igBlendStateAttr* D_00473D50; /* blending disabled: an opaque shader's blend state */
-extern igRef<igAlphaStateAttr> D_00473D68; /* alpha test disabled */
+igRef<igAlphaStateAttr> D_00473D68(NULL); /* alpha test disabled */
 
 /* hand: alch397. Creates the shared attributes on first use. */
 void igEnvironmentMapShader2::vfuncBC(igCapabilityManager* manager) {
@@ -14392,15 +14380,15 @@ extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const c
     return text;
 }
 
-#ifdef NON_MATCHING
-#include "alchemy/igFile.h"
 /* (rename30) The object at D_00473D98 (read only by func_0021CA90): slot 0x54 resolves a file
    name to the path to open. */
 class UnkPathResolver : public igObject {
 public:
     virtual igRef<igStringObj> vfunc54(const char* name);
 };
-extern "C" UnkPathResolver* D_00473D98;
+igRef<UnkPathResolver> D_00473D98(NULL);
+#ifdef NON_MATCHING
+#include "alchemy/igFile.h"
 extern "C" char D_0043AA10[];
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 /* The opened name of a file: the resolver's path for name, opened with "r"; NULL when there is
@@ -19010,17 +18998,17 @@ igMetaObject* igPsx2EnvironmentMapShader::getMeta() {
 
 
 /* The shared attributes igPsx2EnvironmentMapShader::vfuncBC creates. */
-extern igRef<igMatrixOptStateAttr> D_00474040;
-extern igRef<igTextureMatrixStateAttr> D_00474058;
-extern igRef<igTextureStateAttr> D_00474070;
-extern igRef<igTextureStateAttr> D_00474088;
-extern igRef<igTextureStateAttr> D_004740A0;
-extern igRef<igTextureStateAttr> D_004740B8;
-extern igRef<igBlendFunctionAttr> D_004740D0;
-extern igRef<igBlendFunctionAttr> D_004740E8;
-extern igRef<igColorMaskAttr> D_00474100;
-extern igRef<igPixelPipelineModeAttr> D_00474118;
-extern igRef<igBlendFunctionAttr> D_00474130;
+igRef<igMatrixOptStateAttr> D_00474040(NULL);
+igRef<igTextureMatrixStateAttr> D_00474058(NULL);
+igRef<igTextureStateAttr> D_00474070(NULL);
+igRef<igTextureStateAttr> D_00474088(NULL);
+igRef<igTextureStateAttr> D_004740A0(NULL);
+igRef<igTextureStateAttr> D_004740B8(NULL);
+igRef<igBlendFunctionAttr> D_004740D0(NULL);
+igRef<igBlendFunctionAttr> D_004740E8(NULL);
+igRef<igColorMaskAttr> D_00474100(NULL);
+igRef<igPixelPipelineModeAttr> D_00474118(NULL);
+igRef<igBlendFunctionAttr> D_00474130(NULL);
 
 /* hand: alch397. Creates the base shader's shared attributes, then the PS2 passes' own shared
    attributes on first use. */
@@ -20217,76 +20205,3 @@ igMetaObject* igTransientShaderData::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238360);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238370);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238380);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238390);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002383A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002383B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002383C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002383D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002383E0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002383F0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238400);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238410);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238420);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238430);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238440);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238450);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238460);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238470);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238480);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238490);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002384A0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002384B0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002384C0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002384D0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002384E0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002384F0);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238500);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238510);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238520);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238530);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238540);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238550);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238560);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238590);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238610);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238690);
-
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00238710);

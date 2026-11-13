@@ -312,7 +312,7 @@ extern "C" void func_00100A40(void) {
     }
 }
 
-extern "C" void* func_00100A90(void* object, void (*destructor)(void*, int), GlobalDestructorEntry* entry) {
+extern "C" void* __register_global_object(void* object, void (*destructor)(void*, int), GlobalDestructorEntry* entry) {
     entry->next = D_0046EB00;
     entry->destructor = destructor;
     entry->object = object;
