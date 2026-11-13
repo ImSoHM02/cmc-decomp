@@ -192,7 +192,83 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7E00);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7ED0);
 
+#ifdef NON_MATCHING
+/* A block of the heap: its data and size (a multiple of 16; 0 data is free). */
+typedef struct UnkHeapSlot {
+    /* 0x0 */ u8 *data;
+    /* 0x4 */ u32 size;
+} UnkHeapSlot;
+
+/* The block heap func_002B78D0 sets up (view). */
+typedef struct UnkBlockHeap {
+    /* 0x00 */ UnkHeapSlot *slots;
+    /* 0x04 */ char pad04[8];
+    /* 0x0C */ u8 *base;
+    /* 0x10 */ u8 *end;
+    /* 0x14 */ char pad14[8];
+    /* 0x1C */ s32 last; /* the last used slot */
+    /* 0x20 */ u8 *top;  /* the end of the last block */
+} UnkBlockHeap;
+
+extern "C" s32 func_002B8150(UnkBlockHeap *heap, void *data);
+
+/* Moves the block holding `data` down to the end of the used block below it; returns where it
+ * now is, or 0 (D_0048FD30 = 5) when the heap overflows. */
+extern "C" u8 *func_002B7FB0(UnkBlockHeap *heap, void *data) {
+    s32 index = func_002B8150(heap, data);
+    UnkHeapSlot *slots = heap->slots;
+    s32 i = index - 1;
+    u8 *dst;
+
+    while (i >= 0 && slots[i].data == NULL) {
+        i--;
+    }
+    dst = heap->base;
+    if (i >= 0 && slots[i].data != NULL) {
+        dst = slots[i].data + slots[i].size;
+    } else {
+        i = 0;
+    }
+    UnkHeapSlot *slot = &slots[index];
+    if (dst != slot->data) {
+        __int128 *from = (__int128 *)slot->data;
+        __int128 *to = (__int128 *)dst;
+        u32 n;
+        s32 next;
+
+        for (n = slot->size >> 4; n != 0; n--) {
+            *to++ = *from++;
+        }
+        if (heap->top == slot->data + slot->size) {
+            heap->top = dst + slot->size;
+            if (heap->end < heap->top) {
+                D_0048FD30 = 5;
+                return NULL;
+            }
+        }
+        next = i + 1;
+        if (next == index) {
+            slot->data = dst;
+        } else if (i != index) {
+            slots[i + 1].data = dst;
+            slots[i + 1].size = slot->size;
+            slot->data = NULL;
+            if (index == heap->last) {
+                heap->last = next;
+                heap->top = slots[i + 1].data + slots[i + 1].size;
+                if (heap->end < heap->top) {
+                    D_0048FD30 = 5;
+                    return NULL;
+                }
+            }
+            index = next;
+        }
+    }
+    return slots[index].data;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7FB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B8150);
 
