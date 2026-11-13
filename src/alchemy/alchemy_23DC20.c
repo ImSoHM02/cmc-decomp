@@ -59,6 +59,12 @@ extern short D_0047A490;
 extern short D_0047A492;
 extern int D_003F6D30[];
 extern "C" void func_0024DB90(int count, int* regs, int flush);
+extern float D_0047D8B0;
+extern float D_0047D8B4;
+extern float D_0047D8B8;
+extern float D_0047D8BC;
+extern int D_004743F8;
+extern int D_003F6D58[];
 extern s64 D_0047C4E8;
 extern unsigned char D_00474360[];
 extern unsigned char D_00474370[];
@@ -558,7 +564,65 @@ extern "C" void func_00240350(int addr, int width)
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_002405C0(int w, int y, int width)
+{
+    int y0;
+    int wd;
+    int h;
+    int x0;
+    x0 = (int)D_0047D8B0;
+    y0 = (int)D_0047D8B4;
+    h = (int)D_0047D8BC;
+    wd = (int)D_0047D8B8;
+    if (D_004743F0 != 0) {
+        if (D_004743F8 == 0) {
+            x0 = 0;
+            y0 = 0;
+            wd = 0x280;
+            h = 0x1C0;
+        } else if (D_004743F8 == 1) {
+            x0 = 0xA0;
+            y0 = 0x70;
+            wd = 0x140;
+            h = 0xE0;
+        } else {
+            x0 = 0x11E;
+            y0 = 0xC6;
+            wd = 0x35;
+            h = 0x25;
+        }
+    }
+    if (w < wd && x0 == 0 && y0 == 0 && wd % w == 0) {
+        int bot;
+        int top;
+        int n;
+        n = wd / w;
+        top = (y - y0) << 4;
+        bot = (y - y0 - h) << 4;
+        int i;
+        for (i = 0; i < n; i++) {
+            D_0047C420->_060 = D_0047C420->_088 + ((w * i) << 4);
+            D_0047C420->_062 = D_0047C420->_08C + top;
+            D_0047C420->_064 = width;
+            D_0047C420->_028 = D_0047C420->_088 + ((w + w * i) << 4);
+            D_0047C420->_02A = D_0047C420->_08C + bot;
+            D_0047C420->_02C = width;
+            func_0024D4D0(2, D_003F6D58);
+        }
+    } else {
+        D_0047C420->_060 = D_0047C420->_088 + (x0 << 4);
+        D_0047C420->_062 = D_0047C420->_08C + ((y - y0) << 4);
+        D_0047C420->_064 = width;
+        D_0047C420->_028 = D_0047C420->_088 + ((x0 + wd) << 4);
+        D_0047C420->_02A = D_0047C420->_08C + ((y - y0 - h) << 4);
+        D_0047C420->_02C = width;
+        func_0024D4D0(2, D_003F6D58);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_002405C0);
+#endif
 
 extern "C" void func_00240830()
 {
