@@ -322,14 +322,14 @@ extern s8 D_004934E9;
 extern s8 D_004934EA;
 extern s8 D_004934EB;
 extern s8 D_004934EC;
-void *func_002D77C0(u8 *object);
-void func_00341C30(void *list);
-void func_00341C40(void *list, s32 flags);
+void *__ct__12UnkActorBaseFv(u8 *object);
+void __ct__10UnkIntListFv(void *list);
+void __dt__10UnkIntListFv(void *list, s32 flags);
 void func_00393A00(UnkActor *actor, s32 level);
 void func_0038D180(UnkActor *actor, s32 id, s32 arg2);
 }
 #ifdef NON_MATCHING
-/* func_0037FAB0's stack actor: the actor (func_002D77C0 sets it up) and its info record. */
+/* func_0037FAB0's stack actor: the actor (__ct__12UnkActorBaseFv sets it up) and its info record. */
 typedef struct UnkActorTemp {
     /* 0x000 */ char pad000[0x130];
     /* 0x130 */ UnkActorInfo *info;
@@ -344,8 +344,8 @@ s32 func_0037FAB0(void) {
     s32 min;
     UnkActor *actor;
 
-    func_002D77C0((u8 *)&tmp);
-    func_00341C30(tmp.list);
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
     D_004934E5 = 0;
     D_004934E6 = 0;
     D_004934E7 = 0;
@@ -386,7 +386,7 @@ s32 func_0037FAB0(void) {
     if (D_00493350.unk14 > D_0048FDE0.players[0].unk0C) {
         D_0048FDE0.players[0].unk0C = D_00493350.unk14;
     }
-    func_00341C40(tmp.list, -1);
+    __dt__10UnkIntListFv(tmp.list, -1);
     return 1;
 }
 #else

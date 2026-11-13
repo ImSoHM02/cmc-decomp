@@ -41,9 +41,9 @@ extern u8 D_005051AA;
 extern u8 D_00417800[][0x1C];
 void func_003187D0(u16 flag);
 s32 func_00341D70(void *list, s32 i);
-void *func_002D77C0(void *object);
-void *func_00341C30(void *list);
-void func_00341C40(void *list, s32 flags);
+void *__ct__12UnkActorBaseFv(void *object);
+void *__ct__10UnkIntListFv(void *list);
+void __dt__10UnkIntListFv(void *list, s32 flags);
 void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
 u16 func_0039B000(UnkActor *actor);
 extern u16 D_004FE966;
@@ -275,7 +275,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00386CA0);
 #endif
 
 #ifdef NON_MATCHING
-/* func_00386D40's stack actor (func_002D77C0 constructs it) with its list and its own card
+/* func_00386D40's stack actor (__ct__12UnkActorBaseFv constructs it) with its list and its own card
  * data behind it, as func_003ADD90's. */
 typedef struct UnkTempActor {
     /* 0x000 */ char pad000[0x130];
@@ -293,9 +293,9 @@ s32 func_00386D40(void) {
     s32 on = 0;
     UnkShopEntry *entry;
 
-    func_002D77C0((u8 *)&temp);
+    __ct__12UnkActorBaseFv((u8 *)&temp);
     list = temp.list;
-    func_00341C30(list);
+    __ct__10UnkIntListFv(list);
     id = D_004934B8[D_004934C8.menu.index];
     temp.info = &temp.infoData;
     temp.info->level = D_0048FDE0.parts[id].unk0_8;
@@ -306,7 +306,7 @@ s32 func_00386D40(void) {
         if (D_004934B4->unk1A + D_004934B4->unk18 - D_004934B4->unk1C < 11) {
             func_002FF330(3, 0x40, 0, 120.0f);
             D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
-            func_00341C40(list, -1);
+            __dt__10UnkIntListFv(list, -1);
             return 1;
         }
         entry->bit1 = 1;
@@ -315,7 +315,7 @@ s32 func_00386D40(void) {
         D_004934C8.menu.amount += price;
         func_002FF330(1, 0x40, 0, 120.0f);
         D_0048FD40.pos += 2;
-        func_00341C40(list, -1);
+        __dt__10UnkIntListFv(list, -1);
     } else {
         entry->bit1 = on;
         D_004934BC[id].bit2 = 1;
@@ -323,7 +323,7 @@ s32 func_00386D40(void) {
         D_004934C8.menu.amount -= price;
         func_002FF330(2, 0x40, 0, 120.0f);
         D_0048FD40.pos += 2;
-        func_00341C40(list, -1);
+        __dt__10UnkIntListFv(list, -1);
     }
     return 1;
 }

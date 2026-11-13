@@ -56,7 +56,7 @@ void func_002DE720(s32 step);
 void func_003187D0(u16 flag);
 void func_00364420(u8 slot);
 void func_0014F780(void *p);
-void func_00341C40(void *list, s32 flags);
+void __dt__10UnkIntListFv(void *list, s32 flags);
 
 void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
@@ -87,7 +87,7 @@ extern u16 D_004FE922;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
 UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
-void *func_00341C30(void *list);
+void *__ct__10UnkIntListFv(void *list);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FC80(UnkActor *actor, s32 arg1, u8 x, u8 z, s32 arg4);
 void func_003D7090(u16 count);
@@ -166,7 +166,7 @@ s32 func_002D6190(void);
 s32 func_002D61E0(void);
 s32 func_002D6200(void);
 void *func_002D7760(void *object, s32 flags);
-void *func_002D77C0(u8 *object);
+void *__ct__12UnkActorBaseFv(u8 *object);
 void *func_002D7820(void *object);
 void *func_002D7830(void *object);
 u8 *func_002D7840(u8 *object);
@@ -1223,8 +1223,8 @@ s32 func_002D7320(void) {
     u8 *op;
     u8 i;
 
-    func_002D77C0(buffer);
-    func_00341C30(&actor->unk210);
+    __ct__12UnkActorBaseFv(buffer);
+    __ct__10UnkIntListFv(&actor->unk210);
     actor->info = (UnkActorInfo *)(buffer + 0x240);
     op = D_0048FD40.code + D_0048FD40.pos;
     if (*op < 0x80) {
@@ -1306,7 +1306,7 @@ s32 func_002D7320(void) {
     func_003D7310(D_004933B0 + 1);
     func_003D73D0();
     D_0048FD40.pos += 1;
-    func_00341C40(&actor->unk210, -1);
+    __dt__10UnkIntListFv(&actor->unk210, -1);
     return 1;
 }
 #else
@@ -1315,7 +1315,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D7320);
 
 void *func_002D7760(void *object, s32 flags) {
     if (object != NULL) {
-        func_00341C40((u8 *)object + 0x210, -1);
+        __dt__10UnkIntListFv((u8 *)object + 0x210, -1);
         if ((s16)flags > 0) {
             func_0014F780(object);
         }
@@ -1323,7 +1323,7 @@ void *func_002D7760(void *object, s32 flags) {
     return object;
 }
 
-void *func_002D77C0(u8 *object) {
+void *__ct__12UnkActorBaseFv(u8 *object) {
     func_002D7840(object);
     func_002D7830(object + 0x80);
     func_002D7830(object + 0xB4);
@@ -1435,8 +1435,8 @@ s32 func_002D8660(void) {
     UnkActor *actor = (UnkActor *)buffer;
     s32 i;
 
-    func_002D77C0(buffer);
-    func_00341C30(&actor->unk210);
+    __ct__12UnkActorBaseFv(buffer);
+    __ct__10UnkIntListFv(&actor->unk210);
     actor->info = (UnkActorInfo *)(buffer + 0x240);
     if (D_0048FD40.code[D_0048FD40.pos] < 0x80) {
         s32 count = 0;
@@ -1499,7 +1499,7 @@ s32 func_002D8660(void) {
     func_003D7310(D_004933B0);
     func_003D73D0();
     D_0048FD40.pos += 1;
-    func_00341C40(&actor->unk210, -1);
+    __dt__10UnkIntListFv(&actor->unk210, -1);
     return 1;
 }
 #else
@@ -1519,22 +1519,22 @@ s32 func_002D89C0(void) {
     s32 total;
     s32 i;
 
-    func_002D77C0(buffer);
+    __ct__12UnkActorBaseFv(buffer);
     list = buffer + 0x210;
-    func_00341C30(list);
+    __ct__10UnkIntListFv(list);
     ((UnkActor *)buffer)->info = (UnkActorInfo *)(buffer + 0x240);
     item = &D_0048FDE0.items[D_004933B0[D_004934D0.index]];
     actor = (UnkActor *)buffer;
     if (item->flag1) {
         item->flag1 = 0;
         D_0048FD40.pos += 10;
-        func_00341C40(list, -1);
+        __dt__10UnkIntListFv(list, -1);
         return 1;
     }
     if (func_00318890(0x476) == 0) {
         D_0048FD40.pos += (s16)((op[9] << 8) | op[8]);
         D_0048FD40.pos += 8;
-        func_00341C40(list, -1);
+        __dt__10UnkIntListFv(list, -1);
         return 1;
     }
     count = 0;
@@ -1551,26 +1551,26 @@ s32 func_002D89C0(void) {
     if (count < D_0048FDE0.players[side].unk0E) {
         if (D_0048FDE0.players[side].unk0C < total) {
             D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
-            func_00341C40(list, -1);
+            __dt__10UnkIntListFv(list, -1);
         } else if (item->unk0_14) {
             D_0048FD40.pos += (s16)((op[7] << 8) | op[6]);
             D_0048FD40.pos += 6;
-            func_00341C40(list, -1);
+            __dt__10UnkIntListFv(list, -1);
         } else {
             item->flag1 = 1;
             if (count + 1 == D_0048FDE0.players[side].unk0E) {
                 D_0048FD40.pos += (s16)((op[5] << 8) | op[4]);
                 D_0048FD40.pos += 4;
-                func_00341C40(list, -1);
+                __dt__10UnkIntListFv(list, -1);
             } else {
                 D_0048FD40.pos += 10;
-                func_00341C40(list, -1);
+                __dt__10UnkIntListFv(list, -1);
             }
         }
     } else {
         D_0048FD40.pos += (s16)((op[3] << 8) | op[2]);
         D_0048FD40.pos += 2;
-        func_00341C40(list, -1);
+        __dt__10UnkIntListFv(list, -1);
     }
     return 1;
 }

@@ -210,8 +210,8 @@ void func_00339030(UnkStageEntry *entry, u8 part);
 void func_003391A0(UnkStageEntry *entry, u8 part);
 void func_0033A190(UnkStageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void func_00341B00(void *node, s32 flags);
-UnkIdList *func_00341C30(UnkIdList *list);
-void func_00341C40(UnkIdList *list, s32 flags);
+UnkIdList *__ct__10UnkIntListFv(UnkIdList *list);
+void __dt__10UnkIntListFv(UnkIdList *list, s32 flags);
 void func_00341CB0(UnkIdList *list, s32 value);
 s32 func_00366360(UnkCell *cell);
 s32 func_003663B0(UnkCell *cell);
@@ -388,7 +388,7 @@ s32 func_002CCC60(void) {
                 } else {
                     list = (UnkIdList *)func_0014F420(8);
                     if (list != NULL) {
-                        list = func_00341C30(list);
+                        list = __ct__10UnkIntListFv(list);
                     }
                     entry->unk16C = (s32)list;
                 }
@@ -924,12 +924,12 @@ s32 func_002CE3F0(void) {
         UnkIdList *list = (UnkIdList *)entry->unk170;
 
         if (list != NULL) {
-            func_00341C40(list, 1);
+            __dt__10UnkIntListFv(list, 1);
             entry->unk170 = NULL;
         }
         list = (UnkIdList *)func_0014F420(8);
         if (list != NULL) {
-            list = func_00341C30(list);
+            list = __ct__10UnkIntListFv(list);
         }
         entry->unk170 = (UnkIntList *)list;
         D_0048FD40.pos += 1;

@@ -91,7 +91,7 @@ extern UnkPanelFlags D_005055B2;
 extern UnkPanelList *D_005055B8;
 
 /* The stack actor func_003ADD90 builds for an attack that has no monster on the board: an
- * UnkActor (func_002D77C0 constructs it) with its list and its own card data behind it. */
+ * UnkActor (__ct__12UnkActorBaseFv constructs it) with its list and its own card data behind it. */
 typedef struct UnkTempActor {
     /* 0x000 */ igVec4f pos;
     /* 0x010 */ char pad010[0x120];
@@ -110,11 +110,11 @@ extern const UnkAngleTable D_004245F0;
 
 void *__nw__FUi(u32 size);
 void func_002B3100(UnkPose *saved, UnkCamNode *cam);
-void func_002D77C0(UnkTempActor *actor);
+void __ct__12UnkActorBaseFv(UnkTempActor *actor);
 void func_002FF330(s32 a, s32 b, s32 c, f32 d);
 s32 func_003189D0(s32 a, s32 b);
-void *func_00341C30(void *list);
-void func_00341C40(void *list, s32 flags);
+void *__ct__10UnkIntListFv(void *list);
+void __dt__10UnkIntListFv(void *list, s32 flags);
 void func_0038D180(UnkTempActor *actor, s32 id, s32 arg, s32 index);
 void *func_002B0730(UnkPose *pose);
 void func_002B0870(UnkCamNode *cam, void *angles, s32 time, s32 mode);
@@ -383,8 +383,8 @@ s32 func_003ADD90(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkTempActor temp;
     UnkActor *target;
-    func_002D77C0(&temp);
-    func_00341C30(temp.list);
+    __ct__12UnkActorBaseFv(&temp);
+    __ct__10UnkIntListFv(temp.list);
     temp.info = &temp.infoData;
     target = &D_004FEA30[D_00503230.selected];
     func_0038D180(&temp, *op + 0x12D, 1, D_00503230.selected);
@@ -400,7 +400,7 @@ s32 func_003ADD90(void) {
         D_004FE966 = D_00503230.selected;
     }
     D_0048FD40.pos += 1;
-    func_00341C40(temp.list, -1);
+    __dt__10UnkIntListFv(temp.list, -1);
     return 1;
 }
 
