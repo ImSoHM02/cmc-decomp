@@ -647,8 +647,9 @@ extern "C" s64 D_00493380;
  * matching routines in reverse order; returns 0x81 at step 8. */
 extern "C" s32 func_002F2710(void) {
     s32 i;
+    u16 step = D_0048FD40.step;
 
-    switch (D_0048FD40.step) {
+    switch (step) {
     case 0:
         func_0035A640();
         func_0036EB50();
@@ -679,10 +680,10 @@ extern "C" s32 func_002F2710(void) {
     case 3:
     case 4:
     case 5:
-        D_0048FD40.step++;
+        D_0048FD40.step = step + 1;
         break;
     case 6:
-        D_0048FD40.step++;
+        D_0048FD40.step = step + 1;
         break;
     case 7:
         D_00493380 = 0;
