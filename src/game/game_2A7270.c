@@ -107,14 +107,56 @@ typedef struct UnkMgr {
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ char pad54[4];
-    /* 0x58 */ s8 unk58;
-    /* 0x59 */ s8 unk59;
+    /* 0x58 */ u8 unk58;
+    /* 0x59 */ u8 unk59;
+    /* 0x5A */ char pad5A[2];
+    /* 0x5C */ f32 unk5C;
+    /* 0x60 */ char pad60[0xC];
+    /* 0x6C */ f32 unk6C;
 } UnkMgr;
+
+/* The window an event comes from: its virtual at 0x78 gives its width and height. */
+class UnkEventWindow {
+public:
+    virtual void unk08();
+    virtual void unk0C();
+    virtual void unk10();
+    virtual void unk14();
+    virtual void unk18();
+    virtual void unk1C();
+    virtual void unk20();
+    virtual void unk24();
+    virtual void unk28();
+    virtual void unk2C();
+    virtual void unk30();
+    virtual void unk34();
+    virtual void unk38();
+    virtual void unk3C();
+    virtual void unk40();
+    virtual void unk44();
+    virtual void unk48();
+    virtual void unk4C();
+    virtual void unk50();
+    virtual void unk54();
+    virtual void unk58();
+    virtual void unk5C();
+    virtual void unk60();
+    virtual void unk64();
+    virtual void unk68();
+    virtual void unk6C();
+    virtual void unk70();
+    virtual void unk74();
+    virtual void getSize(s32 *width, s32 *height);
+};
 
 typedef struct UnkEvent {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ s16 x;
     /* 0x0E */ s16 y;
+    /* 0x10 */ UnkEventWindow *window;
+    /* 0x14 */ u8 scaled; /* nx and ny are set */
+    /* 0x18 */ f32 nx;    /* x across the window, -1 to 1 */
+    /* 0x1C */ f32 ny;
 } UnkEvent;
 
 /* The object passed to the bit callbacks func_002AABC0 and func_002AAC30 (func_002A76D0 stores
@@ -286,7 +328,43 @@ void func_002A7340(s32 arg0, UnkEvent *event, s32 mode) {
 
 }
 
+#ifdef NON_MATCHING
+/* Sets the event's position across its window (-1 to 1) once. */
+static inline void scaleEvent(UnkEvent *event) {
+    if (!event->scaled) {
+        s32 width;
+        s32 height;
+
+        event->window->getSize(&width, &height);
+        event->nx = 2.0f * ((f32)event->x / (f32)width - 0.5f);
+        event->ny = 2.0f * ((f32)event->y / (f32)height - 0.5f);
+        event->scaled = 1;
+    }
+}
+
+/* Pointer moved: drags the cursor (mode 0 press) or turns D_004864D0's value at 0x5C by the
+ * vertical movement (mode 1). */
+extern "C" void func_002A73B0(s32 arg0, UnkEvent *event) {
+    s32 x = event->x;
+    s32 y = event->y;
+    UnkMgr *mgr;
+
+    scaleEvent(event);
+    scaleEvent(event);
+    mgr = D_004864D0;
+    if (mgr->unk58) {
+        func_002A8EF0(mgr->cursor, x, y);
+    }
+    if (mgr->unk59) {
+        f32 d = y - mgr->unk4C;
+
+        mgr->unk4C = y;
+        mgr->unk5C -= 0.01f * (d * mgr->unk6C);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A73B0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A7560);
 
