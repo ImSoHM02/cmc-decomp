@@ -564,7 +564,6 @@ extern "C" void func_00240350(int addr, int width)
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_002405C0(int w, int y, int width)
 {
     int y0;
@@ -611,7 +610,7 @@ extern "C" void func_002405C0(int w, int y, int width)
             func_0024D4D0(2, D_003F6D58);
         }
     } else {
-        D_0047C420->_060 = D_0047C420->_088 + (x0 << 4);
+        D_0047C420->_060 = (x0 << 4) + D_0047C420->_088;
         D_0047C420->_062 = D_0047C420->_08C + ((y - y0) << 4);
         D_0047C420->_064 = width;
         D_0047C420->_028 = D_0047C420->_088 + ((x0 + wd) << 4);
@@ -620,9 +619,6 @@ extern "C" void func_002405C0(int w, int y, int width)
         func_0024D4D0(2, D_003F6D58);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_23DC20", func_002405C0);
-#endif
 
 extern "C" void func_00240830()
 {

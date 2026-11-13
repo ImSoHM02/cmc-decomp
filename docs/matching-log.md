@@ -7484,3 +7484,10 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - `func_00159910` (igMemoryPoolContextInfo handle-name lookup, 92 instructions, 368 bytes) exact and unguarded on the second try (15 register diffs, then exact). Lever: C89 declarations in the target's register order (`i`, `name`, `count`, `item`). The target strips "kIGMemoryPool" then "Handle" from both names but measures the argument's length (`strlen(handleName)`) for the info's name too (kept as the target has it).
 - `func_001602C0` (the object printer, 91 instructions, 364 bytes) exact and unguarded on the first try: C89 declarations in register order (`fields`, `buffer`, `count`, `i`), unsigned count and index (`sltu`), the field loop starting at igObject's own field count.
 - Not started: igMallocMemoryPool `vfuncD4` (444, the malloc pool's realloc: block-header bitfields, slots 0xC4/0xD8 fallbacks; it belongs with the allocator family, leave it to an allocator lane). Next in the 80-96 group: igProgramFile `vfunc58`, `func_00188D50`.
+
+## ps2l16
+- PS2 layer on 3.0.3-020716-bn, from main `9715a344`, `nice -n 19`, `-j2`. Scripts in `build/ps2l16/` (ps2l15's copied; `mk61.py`, `mk7.py` (261710 variants), `docs16.py`; blocks `b1710.txt`, `e1.txt`-`e3.txt` (261A50)).
+- **Linked** `func_002405C0` (620 bytes, alchemy_23DC20). The mwdump (`build/ps2l16/d5c0.txt`) showed h (v52) losing a3 to the else branch's `x0 << 4` temporary (v105 = a3). The game's first sum in that branch reads `addu a3, t0, a3`: the shifted value first. `(x0 << 4) + D_0047C420->_088` there gave the exact body; the operand order of a sum can decide which local takes the register its temporary reuses.
+- `func_00261710` (alchemy_25BE10) written, 150 diffs, not committed (equiv_check WARN on the 64-bit shift narrowing); row in hard-functions with what each lever did.
+- `func_00261A50`: `b` in an inner block gets the higher stack slot (still 3 diffs); row extended.
+- `func_00261BB0` looked at only: a packet of 32-byte GS templates (`D_003FCBC0`-`D_003FCC30`) written by halfword fields and copied by words, with a call taking two stack addresses (`func_00261EF0`); a long one.
