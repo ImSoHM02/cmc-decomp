@@ -49,8 +49,8 @@ typedef struct UnkLight {
     /* 0x94 */ s32 unk94;
     /* 0x98 */ s32 unk98;
     /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ s32 unkA4;
+    /* 0xA0 */ f32 wait; /* script wait in frames (func_0033FC60) */
+    /* 0xA4 */ u8 *script; /* light script, run by func_0033FC60 */
     /* 0xA8 */ char anim[4]; /* tracked by func_002B6000 */
 
     ~UnkLight();
@@ -702,8 +702,8 @@ void func_0033EC40(UnkLight *light) {
         light->self = light;
         light->unk78 = -1;
         light->unk9C = 0;
-        light->unkA0 = 0;
-        light->unkA4 = 0;
+        light->wait = 0;
+        light->script = 0;
         func_002AFD20(light);
         light->z = 318.0f;
         light->unk34 = 0;
@@ -720,7 +720,7 @@ extern "C" void func_0033F5C0(void *p) {
     func_0014F780(p);
 }
 
-extern "C" void func_0033FC60(void);
+extern "C" void func_0033FC60(UnkLight *light);
 extern "C" void func_0033FAA0(UnkLight *light);
 extern "C" u32 func_0033FA90(UnkLightColor *obj);
 extern "C" u32 func_0033F8A0(UnkLightColor *c);
@@ -739,7 +739,76 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FAA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FBD0);
 
+#ifdef NON_MATCHING
+extern f32 D_0049339C;
+extern "C" void func_002B04E0(UnkLight *light, s32 arg1, s32 arg2, f32 target);
+extern "C" void func_002B0540(UnkLight *light, s32 arg1, s32 arg2, f32 target);
+
+extern "C" void func_0033FC60(UnkLight *light) {
+    u8 *op;
+
+    if ((light->flags & 1) && !(light->flags & 0x08000000)) {
+        if (light->script == NULL) {
+            return;
+        }
+        while ((op = light->script) != NULL) {
+            switch (op[0]) {
+            case 0x80:
+                func_002B04E0(light, 0, 0, (s16)(op[1] | (op[2] << 8)));
+                op += 3;
+                break;
+            case 0x81:
+                func_002B0540(light, 0, 0, (s16)(op[1] | (op[2] << 8)));
+                op += 3;
+                break;
+            case 0x82:
+                func_002B04E0(light, 0, 0, (s8)op[1] + light->x);
+                op += 2;
+                break;
+            case 0x83:
+                func_002B0540(light, 0, 0, (s8)op[1] + light->y);
+                op += 2;
+                break;
+            case 0xE0:
+                op += (s8)op[1] + 1;
+                break;
+            case 0xE1:
+                op += (s16)(op[1] | (op[2] << 8)) + 1;
+                break;
+            case 0xFD:
+                if (light->unk9C <= 0) {
+                    light->unk9C = op[1];
+                }
+                if (--light->unk9C > 0) {
+                    op += (s16)(op[2] | (op[3] << 8)) + 2;
+                } else {
+                    op += 4;
+                }
+                break;
+            case 0xFE:
+                if (light->wait <= 0.0f) {
+                    light->wait = (u16)(op[1] | (op[2] << 8));
+                } else {
+                    light->wait -= D_0049339C;
+                }
+                if (light->wait <= 0.0f) {
+                    op += 3;
+                }
+                break;
+            case 0xFF:
+                op = NULL;
+                break;
+            }
+            light->script = op;
+            if (!(light->wait <= 0.0f)) {
+                break;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FC60);
+#endif
 
 extern "C" UnkRec33D *func_0033FF40(UnkRec33D *rec) {
     rec->unk0 = 0;

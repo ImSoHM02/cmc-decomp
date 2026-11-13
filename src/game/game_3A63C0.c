@@ -90,7 +90,7 @@ extern u16 D_0049C030;
 void func_00377A30(UnkActorVec4 *out, UnkActorVec4 *pos);
 void func_003A5060(UnkHitAreaView *area, s32 x, s32 y);
 void func_002FE590(s32 command);
-void func_002FF330(s32 sound, s32 arg1, s32 arg2, f32 volume);
+void func_002FF330(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
 extern u16 D_004FE920;
 extern u16 D_004FE922;
@@ -771,7 +771,7 @@ extern "C" s32 func_003AA6C0(void) {
         }
         func_003A5060((UnkHitAreaView *)D_005055C0, (s16)x / 10, (s16)z / 10);
         if (((UnkHitAreaView *)D_005055C0)->hit != 0) {
-            func_002FF330(D_0049C030 << 8, 0x40, 0, 120.0f);
+            func_002FF330(D_0049C030 << 8, 120.0f, 0x40, 0);
         }
         return 1;
     }
@@ -854,7 +854,7 @@ extern "C" s32 func_003AB020(void) {
         }
     }
     if (played) {
-        func_002FF330(0xA601, 0x40, 0, 120.0f);
+        func_002FF330(0xA601, 120.0f, 0x40, 0);
     }
     D_0048FD40.pos++;
     return 1;

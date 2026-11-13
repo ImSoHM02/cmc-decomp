@@ -1,28 +1,27 @@
-# gamefresh units hand-off (gamefresh21, 2026-11-13)
+# gamefresh units hand-off (gamefresh22, 2026-11-13)
 
-Units: game_37E970, game_39B9F0, game_33D360, game_2AFC10, game_2D9980, game_3239B0, game_337FF0,
-game_34A070 (`cands.txt`, 100-256 instructions). Read `docs/matching-log.md` "## gamefresh21" and
-"## gamefresh19", and the rows `func_0033F5D0`, `func_0033E6D0`, `func_0033F8A0`, `func_002B1080`,
-`func_003823D0`.
-Scripts in `build/gamefresh21/` (copy them, fix the lane name): `t.sh game/UNIT TAG` (try.sh on
-`TAG.txt`; the unit needs its `game/` prefix), `bare.py UNIT TAG FUNC`, `apply2.py` (guarded),
-`addrow.py ROWFILE`. Try.sh puts `//== @head` right after the includes: put helpers and
-prototypes that need the unit's own types in the function block instead.
-The harness refuses `sed` with an `r` command: insert text with the Edit tool.
+Units: game_33D360, game_337FF0, game_2D9980, game_2D2310, game_2AFC10, game_3A63C0 (`cands.txt`,
+100-256 instructions). Read `docs/matching-log.md` "## gamefresh22" and the rows `func_0033FC60`,
+`func_003AA6C0`, `func_0033E6D0`, `func_002B1080`, `func_003823D0`.
+Scripts in `build/gamefresh22/` (copy them, fix the lane name): `t.sh game/UNIT TAG` (try.sh on
+`TAG.txt`), `bare.py UNIT TAG FUNC`, `apply2.py UNIT TAG FUNC` (guarded; the block file needs a
+`//== @head` line first, even an empty head), `addrow.py ROWFILE`, `getblk.py`, `cmprep.py A B`
+(score changes between two objdiff reports; make one with `objdiff-cli report generate`).
 
-Done (gamefresh21): `func_0033D8E0` exact (game_33D360). `func_0033F5D0` (known difference 3)
-and `func_0033E6D0` (one `nop`) guarded with rows.
+Done (gamefresh22): `func_003AA6C0` back to 89.31% (the sound call's prototype order);
+`func_0033FC60` guarded at 50 diff with a row.
 
-What worked: module-local inline helpers for repeated blocks (a vec4 `set(v, x, y, z, w)` gives
-the game's load order for the corners; declaration order inside the helper picks s0/s1); a
-`bool set = a != 0; if (!set) set = b != 0;` local for the game's `sltu; bnezl; andi` (awaiting
-a ruling); `u32` returns where the caller doesn't re-mask (a `u8` return adds `andi 0xFF`).
+What worked: declare a callee with the parameter order of its definition (grep the unit that
+defines it): MWCC evaluates the arguments in that order. `(s16)(a | b << 8)` without `(u16)`.
+Avoid: `func_00339770` (known difference 22, `div1`/`mult1`).
 
 Open targets, in order:
-1. game_33D360 `func_0033FC60` (0x2E0 bytes): a light script interpreter, a `switch` on the
-   opcode byte (0x80-0x83, 0xE0, 0xE1, 0xFD-0xFF) compiled as a `beq` chain; looped while
-   `unkA0 <= 0`. Untried.
-2. game_337FF0 `func_00339770`, `func_0033B9D0`; game_2D9980 `func_002DD020` (untried).
-3. `func_002B0BF0` (FPU accumulator ops), then `func_002B1080` (one colouring dump) and
-   `func_003823D0` (one `--sched` dump of the case-0 call).
-4. `func_0033E6D0`: a `--sched` or fillprobe look at its block-end `nop`.
+1. `func_0033FC60`: a colouring dump of case 0xFE's first compare (the game loads the wait into
+   `$f0`, reloads it in the `-=` arm); the dead block after it is known difference 19.
+2. `func_002B0BF0` (game_2AFC10, no m2c draft: FPU accumulator ops, a dead `beqz` after `bnez`
+   on flag 4, likely an inline helper); then `func_002B1080`, `func_003823D0`.
+3. `func_002D9240`: `jtbl_00441090` has no `config/symbol_addrs.txt` entry; the orchestrator
+   adds it with its `size:` first.
+4. `func_0033B9D0`, `func_002DD020`: loops that add byte offsets (`+= 4`, `+= 0xA`); check for
+   known difference 3 before writing C.
+5. gamefresh20's `func_00303F90`, `func_00312240`, `func_003AD6D0` (untried).
