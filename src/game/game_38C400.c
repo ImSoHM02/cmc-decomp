@@ -43,6 +43,12 @@ typedef struct UnkCardForm {
     /* 0xC */ char padC[2];
 } UnkCardForm;
 
+/* The object func_00396770 finds under a node: an RGBA word at 0x3C (func_00396470). */
+typedef struct UnkNodeColor {
+    /* 0x00 */ char pad00[0x3C];
+    /* 0x3C */ u32 rgba;
+} UnkNodeColor;
+
 /* UnkBattleCard with the low bits of its word at 0x6 split (func_0039B390). */
 typedef struct UnkBattleCardBits {
     /* 0x0 */ u16 flags;
@@ -84,6 +90,7 @@ extern UnkCardRec31 D_00417640[31];
 extern UnkCardBase D_00417800[313];
 extern UnkCardRec277 D_00419A40[277];
 extern UnkCardForm D_0041AB90[];
+extern u32 D_00493374; /* a frame counter (func_00396470) */
 
 /* 19 rules for a card on a board cell: the card id, the result id and the level it needs,
  * and two minimums per side for the cell's counts (func_00393370, func_00393540). */
@@ -148,7 +155,7 @@ void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
  s32 func_00390F30(void); s32 func_003916E0(UnkActor *actor, s32 on);
 s32 func_003919D0(void); s32 func_00393150(UnkActor *actor); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
 s32 func_00393A40(void); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
-s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 func_00396770(void);
+s32 func_00395310(void); s32 func_00395A00(void); void *func_00396470(void *node, UnkActor *actor); UnkNodeColor *func_00396770(void *node);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
 s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(void); s32 func_0039A810(void);
@@ -689,7 +696,51 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395310);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395A00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396470);
+/* Pulses the colour of the object under `node` with the frame counter D_00493374 (dark for 32
+ * frames, up over 32 and down over 16): from (0x23, 0x1E, 2) towards a colour set by the
+ * actor's info state 1 and its side (bit 3 of 0x10 or owner 1); alpha 0x80. */
+void *func_00396470(void *node, UnkActor *actor) {
+    UnkNodeColor *color = func_00396770(node);
+    u32 time = D_00493374;
+    u8 t;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+
+    if (time < 0x20) {
+        t = 0;
+    } else if (time < 0x40) {
+        t = time - 0x20;
+    } else {
+        t = (0x50 - time) * 2;
+    }
+    if (actor->info->fields11.state == 1) {
+        if (actor->info->bits10.bit3 || actor->info->owner == 1) {
+            r = t * 0xDC / 32 + 0x23;
+            g = t * 0xA1 / 32 + 0x1E;
+            b = t * 0x7E / 32 + 2;
+        } else {
+            r = t * 0xDC / 32 + 0x23;
+            g = t * 0xE1 / 32 + 0x1E;
+            b = t * 0xFD / 32 + 2;
+        }
+        a = 0x80;
+    } else {
+        if (actor->info->bits10.bit3 || actor->info->owner == 1) {
+            r = t * 0xDC / 32 + 0x23;
+            g = t * 0x7B / 32 + 0x1E;
+            b = t * 0x31 / 32 + 2;
+        } else {
+            r = t * 0xDC / 32 + 0x23;
+            g = t * 0xE1 / 32 + 0x1E;
+            b = t * 0xFD / 32 + 2;
+        }
+        a = 0x80;
+    }
+    color->rgba = a << 24 | b << 16 | g << 8 | r;
+    return node;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396770);
 
