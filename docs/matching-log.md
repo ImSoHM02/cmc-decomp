@@ -7620,3 +7620,7 @@ each on the first or second try:
   `igMetaObject* derived = func_0015DF00(meta, i);` gives the target's order (frame 0x70).
 Open: igEventTracker `vfunc70` (vfunc6C's twin; its 4-byte value goes to a stack slot never
 read, which looks like a local array or struct, then `*size` is decoded through the pointer).
+
+## alch445
+- Exact and bare (full build OK): `func_00161DD0` (igObjectList remove-all of one object from a start index, 320 bytes, second try). The never-set a2 is the third parameter `start` (both callers pass 0). The search is a by-value inline like igTNonRefCountedObjectList's (alch324): new igObjectList members `find(igObject* item, int start) { return find(&item, start); }` and the pointer form, so each search stores its own copy of the item (frame 0x60); the body is `for (index = list->find(item, start); index >= 0; index = list->find(item, index)) { list->removeAt(index); count++; }`. The plain igTDataList `find(const T&, int)` gave a 0x50 frame and no stores. `func_00167D90` (the default message handler, 312 bytes, second try): a seven-case `switch` on the level picks the name (its jump table `jtbl_0042B190` links from C), then `if (level < 4) { error print; flush } else { info print; flush; return 0; }` and the stack-trace note after the if; the first try with both error prints inside the `if` laid the else out last.
+- igPsx2Thread `vfuncA8`/`vfuncAC` (same 308-byte body: stop the thread) left as INCLUDE_ASM after three tries (row); slot 0xAC is now `igResult vfuncAC()` in igThread and igPsx2Thread.

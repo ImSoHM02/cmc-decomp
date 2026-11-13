@@ -64,7 +64,7 @@ public:
     virtual int vfuncA0() = 0; /* 0xA0 */ /* hand: alch10 */
     virtual int vfuncA4() = 0; /* 0xA4 */ /* hand: alch10 */
     virtual igResult vfuncA8() = 0; /* 0xA8 pure (0 in the vtable) */ /* hand: alch64 igResult */
-    virtual void vfuncAC() = 0; /* 0xAC placeholder, pure (0 in the vtable) */
+    virtual igResult vfuncAC() = 0; /* 0xAC pure (0 in the vtable) */ /* hand: alch445 igResult, as 0xA8 */
     virtual igResult vfuncB0() = 0; /* 0xB0 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual igResult vfuncB4() = 0; /* 0xB4 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */
     virtual igResult vfuncB8() = 0; /* 0xB8 placeholder, pure (0 in the vtable) */ /* hand: alch63 igResult */

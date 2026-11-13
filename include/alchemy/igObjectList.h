@@ -89,6 +89,20 @@ public:
         func_0013AA20(this, index);
         ((igObject**)_data)[_count] = NULL;
     }
+    /* hand: alch445. The search from start, as igTNonRefCountedObjectList's (alch324): the item
+       is a by-value parameter whose address goes to the search, so each search stores its own
+       copy to the stack (func_00161DD0). */
+    int find(igObject* item, int start) {
+        return find(&item, start);
+    }
+    int find(igObject* const* item, int start) {
+        for (int i = start; i < _count; i++) {
+            if (*item == ((igObject**)_data)[i]) {
+                return i;
+            }
+        }
+        return -1;
+    }
 };
 
 /* hand: alch3. Invented template between igObjectList and a typed list (twins1 and alch3
