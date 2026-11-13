@@ -532,3 +532,8 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00189270` | `call(int command, void* send, int sendSize, void* receive, int receiveSize, int wait)` (role name) | function | igPsx2IopRpcConnection RPC with 16-byte-aligned send and receive buffers; func_001893F0 is its one-word sibling | alch449 |
 | `func_00189550` | `rpcEndSignal(int sema)` (role name) | function | The no-wait RPC end function: iSignalSema on the connection's semaphore | alch449 |
 | igArenaMemoryPool `vfunc15C` / `vfunc160` | `adoptBlock(void* block, igMemoryPool* pool)` / `canShareWith(igMemoryPool* other)` (role names) | function | 15C rewrites a block's chunk pool index to pool's; 160 is the shared index test | alch449 |
+| igMallocMemoryPool `vfunc15C` / `vfunc160` | `adoptBlock` / `canShareWith` (role names, as igArenaMemoryPool's) | function | Same pair over the malloc block header | alch451 |
+| `func_00180CF0` | `printSectionHeader(igElfFile* file, int index, unsigned char* section)` (role name) | function | igElfFile section-header dump, called by vfunc74 | alch451 |
+| `func_00185FE0` | igOsServices `setPageState(value, address, size)` (role name) | function | Page-map range set, widens the mapped bounds | alch451 |
+| `func_00186280` | igOsServices `findFreePages(size)` (role name) | function | Page-map search for a run of free pages | alch451 |
+| `D_003F06A0` / `D_00470C70` | `gPageMapLow` / `gPageMapHigh` (role names) | data | Low and high bounds of the mapped page range | alch451 |

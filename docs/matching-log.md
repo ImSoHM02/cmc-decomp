@@ -7727,3 +7727,7 @@ left as INCLUDE_ASM: `func_0013BA30` (an `igRef<igObject>` over `func_0013B210`'
 true when set: 35 lines; the target loads the ref into a0 once and puts `li v0,1` in the
 second test's delay slot). Skipped `vfuncDC` of igBoolMetaField and igFloatMetaField: the
 same kept null test on the buffer address as igIntMetaField's `vfuncDC` row.
+
+## alch451
+- Exact and bare (full build OK): igMallocMemoryPool `vfunc15C` (284 bytes) and `vfunc160` (108 bytes), first try: igArenaMemoryPool's pair without the aligned-block (0xAAAAAAAF) step, over `igMallocBlockHeader`, with a twin static inline `int UnkMallocCanShare(pool, other)` (same shape as `UnkArenaCanShare`, ruling alch449 pending). `func_00180CF0` (igElfFile section-header dump, 372 bytes, first try): igElfFile `vfunc70`'s shape over `igElfSectionHeader`; `index` passes straight through a1; a `char flags[128]` buffer for func_00180900. `func_00185FE0` (igOsServices slot: set the page state of a range, 376 bytes, first try) and `func_00186280` (find a run of free pages, 384 bytes, third try): the third try was declaration order only: `result, pages, firstTable, lastTable, last, ...` gives s5, s4, s6, s7, fp; colouring is not positional (two other orders swapped s4/s6/s7).
+- Target 1 (canShareWith inline in the class) not tried: no time left for a header change plus a second full build.
