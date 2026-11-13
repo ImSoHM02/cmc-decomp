@@ -15,6 +15,9 @@ Open targets, in order
 1. `cands_range.py alchemy/alchemy_1169E0 0x150000 0x190000 40 80`, largest first. Close ones:
    `func_001855F0` (60), igStandardQueue `vfunc70` (64, calls func_001855F0 and vfunc74/7C on
    two members), igStackMemoryPool `vfuncC0` (40), `func_00183590` (60).
+   vfuncC0 is `_isActive` then vfuncC4's body on `_elementSize`, testing it for 0 twice (an
+   inlined vfuncC4: try `igStackMemoryPool::vfuncC4(_elementSize)` with vfuncC4 inline, or a
+   static inline helper shared with vfuncC4; either may need a ruling).
 2. `func_00186160`'s row (declaration orders), `func_00158190`, igMediaFile `vfunc54`,
    igPsx2Thread vfuncA8/AC (rows).
 Skip: `func_00185920`/`func_00185940` (ctor/dtor of an unnamed class with vtable D_0045E850:
