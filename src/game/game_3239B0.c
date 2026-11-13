@@ -178,8 +178,7 @@ void func_0014F780(void *p);
 void func_00214250(igObject *group, void *child);
 void func_00214590(igObject *group, void *child);
 void func_002B6000(void *start, void *end);
-void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, u32 mode,
-f32 time);
+void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void func_003240D0(UnkEffect *effect);
 void func_002B0870(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
 void func_002B03F0(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
@@ -598,7 +597,7 @@ void func_003256E0(UnkLight *light, igVec4f *color, s32 time, s32 arg3) {
         light->diffuse.z = color->z;
         light->diffuse.w = color->w;
     } else {
-        func_002B4E30(light, 0, light, color, 0xB, count, mode | 0x8000, (f32)time);
+        func_002B4E30((u32)light, 0, (u32)light, (u32)color, 0xB, count, mode | 0x8000, (f32)time);
     }
     light->flags |= 0x80000001;
 }

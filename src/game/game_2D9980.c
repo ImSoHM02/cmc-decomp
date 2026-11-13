@@ -122,7 +122,7 @@ void func_00324E50(void *a, u16 b, s32 c);
 void func_00324F70(void *a, u16 b, f32 c);
 void func_002B6000(UnkActor *actor, f32 *y);
 s32 func_002B6100(UnkActor *actor, f32 *y, s32 c, f32 d);
-void func_002B4E30(void *a, s32 b, void *c, f32 *d, s32 e, s32 f, s32 g, f32 h);
+void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void func_00377C20(UnkActor *actor, s32 b, s32 c, s32 d, s32 e);
 s32 func_00391660(UnkActor *actor);
 void func_00396850(UnkActor *actor, s32 b);
@@ -280,18 +280,18 @@ s32 func_002DA8E0(void) {
         for (i = 20; i < 28; i++) {
             actor = &D_004FEA30[i];
             func_002B6000(actor, &actor->cur.pos.y);
-            func_002B4E30(actor, 0, actor, &angle, 7, 0, 0, 40.0f);
+            func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
             if (D_0048FDE0.players[side].unk12 + 20 != i) {
                 func_00377C20(actor, 0x63, 0, 0x14, 0);
             }
         }
         actor = &D_004FEA30[28];
         func_002B6000(actor, &actor->cur.pos.y);
-        func_002B4E30(actor, 0, actor, &angle, 7, 0, 0, 40.0f);
+        func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
         func_00377C20(actor, 0x64, 0, 0x14, 0);
         actor = &D_004FEA30[29];
         func_002B6000(actor, &actor->cur.pos.y);
-        func_002B4E30(actor, 0, actor, &angle, 7, 0, 0, 40.0f);
+        func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
         D_0048FD40.step++;
         return 0x80;
     }
@@ -805,18 +805,18 @@ s32 func_002DD1C0(void) {
         for (i = 20; i < 28; i++) {
             actor = &D_004FEA30[i];
             func_002B6000(actor, &actor->cur.pos.y);
-            func_002B4E30(actor, 0, actor, &angle, 7, 0, 0, 40.0f);
+            func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
             if (D_0048FDE0.players[side].unk12 + 20 != i) {
                 func_00377C20(actor, 0x63, 0, 0x14, 0);
             }
         }
         actor = &D_004FEA30[28];
         func_002B6000(actor, &actor->cur.pos.y);
-        func_002B4E30(actor, 0, actor, &angle, 7, 0, 0, 40.0f);
+        func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
         func_00377C20(actor, 0x64, 0, 0x14, 0);
         actor = &D_004FEA30[29];
         func_002B6000(actor, &actor->cur.pos.y);
-        func_002B4E30(actor, 0, actor, &angle, 7, 0, 0, 40.0f);
+        func_002B4E30((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
         D_0048FD40.step++;
         return 0x80;
     }

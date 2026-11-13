@@ -250,7 +250,7 @@ void *func_0014F420(u32 size);
 void func_0014F780(void *p);
 void func_002B6000(u32 start, u32 end);
 /* base and target are addresses passed as integers (the game sets a2 and a3 before a1). */
-void func_002B4E30(void *value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void func_002B6360(void *value, void (*callback)(void *, UnkChannel *), void *arg);
 
 void func_0031DE60(UnkLayer2D *mgr);
@@ -472,7 +472,7 @@ void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 m
     if (frames == 0) {
         block->value = target;
     }
-    func_002B4E30(&block->value, 0, (u32)&start, (u32)&target, 7, 0, mode, frames);
+    func_002B4E30((u32)&block->value, 0, (u32)&start, (u32)&target, 7, 0, mode, frames);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F1A0);
@@ -492,7 +492,7 @@ void func_0031F700(UnkChannel *node, UnkRGBA *color, s32 frames, s32 packed) {
     if (frames == 0) {
         node->color = target;
     } else {
-        func_002B4E30(node, 0, (u32)node, (u32)&target, 2, count, mode | 0x8000, frames);
+        func_002B4E30((u32)node, 0, (u32)node, (u32)&target, 2, count, mode | 0x8000, frames);
         func_002B6360(node, func_0031F820, node);
     }
     node->bits |= 1;
@@ -566,7 +566,7 @@ void func_0031FA20(UnkChannel *nodes, UnkRGBA *color, s32 frames, s32 packed) {
         to[1] = *color;
         to[2] = *color;
         to[3] = *color;
-        func_002B4E30(nodes, 0, (u32)from, (u32)to, 14, count, mode | 0x8000, frames);
+        func_002B4E30((u32)nodes, 0, (u32)from, (u32)to, 14, count, mode | 0x8000, frames);
         func_002B6360(nodes, func_0031FD70, nodes);
     }
 }
@@ -591,7 +591,7 @@ void func_0031FC20(UnkChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed) {
         for (i = 0; i < 4; i++) {
             from[i] = nodes[i].color;
         }
-        func_002B4E30(nodes, 0, (u32)from, (u32)colors, 14, count, mode | 0x8000, frames);
+        func_002B4E30((u32)nodes, 0, (u32)from, (u32)colors, 14, count, mode | 0x8000, frames);
         func_002B6360(nodes, func_0031FD70, nodes);
     }
 }
@@ -654,7 +654,7 @@ void func_0031FF90(s32 index, s32 *value, s32 frames, s32 packed) {
         memcpy(light, value, 0x10);
         set->flags &= ~0x10000;
     } else {
-        func_002B4E30(light, 0, (u32)light, (u32)value, 9, count, mode | 0x8000, frames);
+        func_002B4E30((u32)light, 0, (u32)light, (u32)value, 9, count, mode | 0x8000, frames);
         set->flags |= 0x10000;
     }
 }
@@ -680,7 +680,7 @@ void func_003200A0(s32 index, UnkRGBA *color, s32 frames, s32 packed) {
         }
         set->flags &= ~0x10000;
     } else {
-        func_002B4E30(light->colors, 0, (u32)light->colors, (u32)color, 2, count, mode | 0x8000, frames);
+        func_002B4E30((u32)light->colors, 0, (u32)light->colors, (u32)color, 2, count, mode | 0x8000, frames);
         set->flags |= 0x10000;
         D_00486518->lights.flags |= 1 << index;
     }
@@ -712,7 +712,7 @@ void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed) {
             if (i == 3) {
                 mode |= 0x8000;
             }
-            func_002B4E30(&light->colors[i], 0, (u32)&light->colors[i], (u32)&colors[i], 2, count, mode,
+            func_002B4E30((u32)&light->colors[i], 0, (u32)&light->colors[i], (u32)&colors[i], 2, count, mode,
                           frames);
         }
         set->flags |= 0x10000;
@@ -756,7 +756,7 @@ void func_00320530(s32 index, u32 value, s32 frames, u16 count) {
     if (frames == 0) {
         light->unk24 = value;
     } else {
-        func_002B4E30(&light->unk24, 0, (u32)&light->unk24, (u32)&value, 6, count, 0, frames);
+        func_002B4E30((u32)&light->unk24, 0, (u32)&light->unk24, (u32)&value, 6, count, 0, frames);
         set->flags |= 0x10000;
     }
 }

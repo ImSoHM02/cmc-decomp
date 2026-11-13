@@ -630,7 +630,6 @@ static inline void UnkPanel_close(UnkBattleObj *obj) {
     func_00306350(obj);
     obj->flags |= 2;
 }
-#ifdef NON_MATCHING
 s32 func_003823D0(void) {
     UnkActor *actor = &D_004FEA30[D_0050323B];
     u8 owner = actor->info->owner;
@@ -664,7 +663,8 @@ s32 func_003823D0(void) {
             if (diff > 20) {
                 func_002B4E30((u32)&D_0048FDE0.players[owner].unk04, 0, (u32)&D_0048FDE0.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, 10.0f);
             } else if (diff > 4) {
-                func_002B4E30((u32)&D_0048FDE0.players[owner].unk04, 0, (u32)&D_0048FDE0.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, 2.0f);
+                f32 time = 2.0f;
+                func_002B4E30((u32)&D_0048FDE0.players[owner].unk04, 0, (u32)&D_0048FDE0.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, time);
             } else {
                 D_0048FDE0.players[owner].unk04 = D_00504138;
                 if (panel != NULL) {
@@ -687,9 +687,6 @@ s32 func_003823D0(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003823D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382760);
 
