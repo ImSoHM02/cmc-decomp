@@ -25154,9 +25154,53 @@ void igArenaMemoryPool::vfunc158(int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc15C__17igArenaMemoryPoolFPvP12igMemoryPool);
+/* Whether pool (whose index is index) may take blocks from pool other: unless pool's own
+   index is 0x40 or more, other's must be below 0x40. Inlined in vfunc15C and vfunc160: both
+   call vfunc154 before reading _poolIndex and turn the test into a 0/1 word (li 1, not daddiu)
+   before branching on it (alch449, ruling pending). */
+static inline int UnkArenaCanShare(igArenaMemoryPool* pool, igMemoryPool* other) {
+    int index = other->vfunc154();
+    if (pool->_poolIndex < 0x40 && index >= 0x40) {
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc160__17igArenaMemoryPoolFP12igMemoryPool);
+/* Hands a block over to pool: writes pool's index (halved) into the block's chunk header.
+   Refused when this pool's index is below 0x40 and pool's is not, or when an aligned block's
+   offset is too large. */
+igResult igArenaMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
+    if (UnkArenaCanShare(this, pool)) {
+        igArenaChunk* chunk;
+        if (((unsigned int*)block)[-1] == 0xAAAAAAAF) {
+            unsigned int offset = ((unsigned int*)block)[-2];
+            if (offset < 0x100011) {
+                block = (char*)block - offset;
+            } else {
+                return D_0042B278;
+            }
+        }
+        chunk = (igArenaChunk*)((char*)block - 4);
+        if (chunk->_isLarge == 1) {
+            chunk = (igArenaChunk*)((char*)block - 12);
+        }
+        int half = pool->vfunc154() >> 1;
+        chunk->_poolIndex = half;
+        if (chunk->_isLarge == 1) {
+            chunk->_poolIndexHigh = half >> 5;
+        }
+        return D_0042B270;
+    }
+    return D_0042B278;
+}
+
+/* Whether this pool can take blocks from other. */
+bool igArenaMemoryPool::vfunc160(igMemoryPool* other) {
+    if (UnkArenaCanShare(this, other)) {
+        return true;
+    }
+    return false;
+}
 
 /* The pool index of a block from its chunk header (index bits times 2), -1 for none; an
    aligned block (0xAAAAAAAF marker) first steps back by the offset stored before it. */
@@ -26428,7 +26472,29 @@ void igMallocMemoryPool::vfunc150(igEventTracker* tracker) {
     _eventTracker = tracker;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc144__18igMallocMemoryPoolFUiiiPCc);
+extern "C" char D_0042E9F0[];
+extern "C" char D_0042EA30[];
+/* Dumps the pool: prints D_0042E9F0 to the named file (opened with D_00429710), or with printf
+   when no name is given; a file that fails to open is reported from message level 2. */
+void igMallocMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
+    func_001814F0(this);
+    const char* text = D_0042E9F0;
+    if (fileName) {
+        igRef<igFile> file = igRef<igFile>(igFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        if (!file->vfunc5C(fileName, D_00429710)) {
+            if (_messageLevel >= 2) {
+                func_00167D20(D_0042EA30, fileName);
+            }
+            func_00181570(this);
+            return;
+        }
+        file->vfunc74(text);
+        file->vfunc60();
+    } else {
+        printf(text);
+    }
+    func_00181570(this);
+}
 
 int igMallocMemoryPool::vfunc154() {
     return _poolIndex;
@@ -27732,7 +27798,47 @@ int igPsx2File::puts(const char* s) {
     return length;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__10igPsx2FileFii);
+/* Seeks: whence 0 set, 1 current, 2 end. A binary file seeks through fioLseek (0, or -1 when
+   the position reached is not the one asked for; the end seek is not checked); a text file
+   moves its buffer position, clamped to 0..file size. -1 for another whence. */
+int igPsx2File::vfunc90(int offset, int whence) {
+    if (_isBinary) {
+        switch (whence) {
+        case 0: {
+            int position = fioLseek((int)_fileHandle, offset, 0);
+            return position == offset ? 0 : -1;
+        }
+        case 1: {
+            int position = vfunc94();
+            return fioLseek((int)_fileHandle, offset, 1) - position == offset ? 0 : -1;
+        }
+        case 2:
+            fioLseek((int)_fileHandle, offset, 2);
+            return 0;
+        default:
+            return -1;
+        }
+    }
+    switch (whence) {
+    case 0:
+        _bufPos = offset;
+        break;
+    case 1:
+        _bufPos += offset;
+        break;
+    case 2:
+        _bufPos = _fileSize + offset;
+        break;
+    default:
+        return -1;
+    }
+    if (_bufPos > _fileSize) {
+        _bufPos = _fileSize;
+    } else if (_bufPos < 0) {
+        _bufPos = 0;
+    }
+    return 0;
+}
 
 int igPsx2File::vfunc94() {
     if (_isBinary) {
@@ -28114,10 +28220,37 @@ extern "C" igResult func_001891E0(igPsx2IopRpcConnection* connection, int rpcId)
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00189270);
-
 extern "C" int sceSifCallRpc(sceSifClientData* client, unsigned int fno, unsigned int mode, void* send, int sendSize, void* receive, int receiveSize, void (*end)(void*), void* param);
 extern "C" void func_00189550(int semaId);
+/* Calls the IOP server's function command with a send and a receive buffer, all four of
+   address and size 16-byte aligned, under the connection's semaphore. Without a receive buffer
+   and without wait, a no-wait call whose end function func_00189550 signals the semaphore. */
+extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait) {
+    int result;
+    if ((unsigned int)send & 0xF) {
+        return D_0042B278;
+    }
+    if (sendSize & 0xF) {
+        return D_0042B278;
+    }
+    if ((unsigned int)receive & 0xF) {
+        return D_0042B278;
+    }
+    if (receiveSize & 0xF) {
+        return D_0042B278;
+    }
+    WaitSema(connection->_sema);
+    if (!receive && !wait) {
+        result = sceSifCallRpc((sceSifClientData*)connection->_sifData, command, 1, send, sendSize, NULL, 0,
+                               (void (*)(void*))func_00189550, (void*)connection->_sema);
+    } else {
+        result = sceSifCallRpc((sceSifClientData*)connection->_sifData, command, 0, send, sendSize, receive,
+                               receiveSize, NULL, NULL);
+        SignalSema(connection->_sema);
+    }
+    return result >= 0 ? D_0042B270 : D_0042B278;
+}
+
 extern "C" void SyncDCache(void* start, void* end);
 /* Sends one word (value) to the IOP server's function command under the connection's
    semaphore. With receive, waits and reads the reply word back; else a waiting call (wait set)
