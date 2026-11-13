@@ -213,3 +213,4 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | alchemy/alchemy_1169E0 | `func_0013BD80` | (rule1, ruling codekept1) Exact, bare, 528 bytes: alch338's body with the two re-tests of `object`, both branches in the target. |
 | alchemy/alchemy_1169E0 | `vfunc180__17igAliasMemoryPoolFPvUiUs` | (rule1, ruling codekept1) Exact, bare, 680 bytes: rename31's body with the realloc arm's second `if (block)`, a branch the target has. |
 | alchemy/alchemy_1169E0 | `vfunc80__17igArenaMemoryPoolFb` | (rule1, ruling codekept1) Exact, bare, 524 bytes, new C: igAliasMemoryPool `vfunc80`'s body after `func_0017DC50(this, enable ? _poolOptionFlags | 8 : _poolOptionFlags & ~8);`. |
+| alchemy/alchemy_1169E0 | `vfunc80__18igMallocMemoryPoolFb` | rule1: the alias pool's body with the reference cleared a second time after the lock's calls (the game keeps the second clear's load, release and store; accepted at the merge under codekept1) |
