@@ -7547,3 +7547,9 @@ Differences 4 (left-over) and 33, from main `8605b08d`. Nothing ported or patche
 - `func_002277B0` left INCLUDE_ASM with a row (loop preheader; equiv_check WARN on the best try).
 - `func_00213190` left INCLUDE_ASM with a row (79 diff lines: the second top lookup's field
   reloads and the value-built pointer compares).
+
+## gamefresh27
+- Exact and linked: `func_002B2CB0` (game_2B2C00, 224 bytes: 55 instructions and a padding word). Lever: `s32 steps = (u16)((u8)flags + 1)` with a block-local `u16 count = steps;` at the top of the else block, passed to both `func_002B4E30` calls. The narrowing copy is a new value whose register coalesces with `steps` (dead after it), which gives the game's in-place `andi s3,s3,0xffff` before the first call; gamefresh26's `u16 steps` form had everything but that word. `s32 mode = (u16)(flags >> 8)` with `(u16)mode` at the first call and `mode | 0x8000` at the second stays as gamefresh26 found it.
+- The same copy in `func_002B3540` (`u16 m = mode;` after the range test) does not give its two masks: ours still masks once at entry, straight into `s1`, and re-masks for `m | 0x8000` (row note).
+- `func_00312240` (game_312140) guarded at 71 diff lines, 170 vs 171 words (equiv_check NOTE only; row). What worked on the way: `igVec4f angles(D_004373E0); *out = angles;` for the game's y, z, w, x load order (member-wise `operator=` interleaves, `set()` loads in reverse); `igVec4f axis(*direction); axis.w = 0.0f;` with `axis.dot(axis)` for the game's `add.s` of a zero (2.3 folds `0 * 0` but keeps the add); `igVec4f` pointer parameters for `func_001DC880` (argument order). Left: one reload of `flat[0]` and one operand order.
+- `func_00320530` with the set as an else-block local reloads the global (54); `func_003AD6D0` read only (row: the game calls `func_0038D180` with three arguments, the unit prototype has four).
