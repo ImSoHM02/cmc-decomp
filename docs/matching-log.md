@@ -7698,3 +7698,32 @@ No exact functions; three guarded drafts with rows, each `equiv_check` OK.
 - `func_00349960` (game_341B00, framed box packet): guarded, colouring only (174 vs 174 words).
 - `func_002FA910` (game_2F9AF0, pad wait step): guarded, 8 lines in the opening block. `s32 pressed` and unit-local prototypes with the parameter types the game masks for (u8 for `func_00378390`/`func_00378830`/`func_00378C20`, s32 for `func_00378330`) took it from 158 to 16; a late `code = D_0048FD40.code;` read fixed s3/s4.
 - Not tried: `func_0036DA40`, `func_00369D30` (game_3654B0: Alchemy matrices and smart pointers), `func_0038BA40` (local actor with a member object at 0x210 that has a constructor and destructor), `func_00362940` (long odd loop, `div.s` `nop`s of difference 5), `func_00345060` and `func_00344CB0` (join `nop`s of difference 33), `func_00364420` (difference 33 and 4 `nop`s).
+
+## alch450
+alchemy_1169E0 below 0x150000 (chain alch1169lower), after alch448. Exact and bare:
+- `func_0012B170` (igDependencyMetaField's field list, 496 bytes): two
+  `func_0011D500` fields named through `func_0015C570(field, D_004288F8 / D_00428900)`,
+  `_offset` 0 and 4, written like its twin `func_001321B0`. First try.
+- igMediaFile `vfunc6C` (write, 296 bytes): -1 when closed, 0 for size 0; binary files go
+  to the media's 0x64 (after a seek to the end for kAppendBinary) and return bytes / size;
+  text files grow the buffer through `func_0014E750` and memcpy at `_bufPos`. First try.
+- igExternalDirEntry `vfuncA0` (376 bytes): an `igRef<igIGBFile>` reads `_directoryName`;
+  on a zero `_count` it retries with `_externalFilePath` + D_00429E88 + the name; then
+  `vfunc54(func_0013C2E0(file, _entryName))`, falling back on D_00429E90; returns
+  `_ref != NULL`. The target loads `_directoryName` into s1 before the first strlen: a
+  block-local `const char* name = _directoryName._string;` used only in the length sum
+  gave it (second try; construct for a ruling).
+- igEventTracker `vfuncA8` (276 bytes, returns igResult): saves flag 2, sets it, runs
+  `vfuncAC()` unless flag 4, writes the tracker through a block-scoped `igRef<igIGBFile>`
+  (`func_0013BBF0(file, this, D_003F0038, 0)`, `file->vfunc68(name)`), then restores flag 2
+  with one store: `_flags = locked ? _flags | 2 : _flags & ~2;` (an if/else stores twice).
+- igEventTracker `vfuncAC` (288 bytes): `_callStacks->vfunc54()` stacks, flag 2 saved and
+  set, then for each null-ended stack from `vfunc5C(0)` `vfunc98` on every address (0xFF-byte
+  symbol and file buffers, line and x locals zeroed first); flag 4 set and flag 2 restored
+  (the same ternary) only inside `if (stack)`: the target returns straight away on a null
+  table. Second try (the first had the flag stores after the `if`).
+Guarded: igMediaFile `vfunc64` (read, 1 diff line after three tries; row). Tried once and
+left as INCLUDE_ASM: `func_0013BA30` (an `igRef<igObject>` over `func_0013B210`'s entry,
+true when set: 35 lines; the target loads the ref into a0 once and puts `li v0,1` in the
+second test's delay slot). Skipped `vfuncDC` of igBoolMetaField and igFloatMetaField: the
+same kept null test on the buffer address as igIntMetaField's `vfuncDC` row.

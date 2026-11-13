@@ -6545,7 +6545,24 @@ void igDependencyMetaField::vfunc28() {
     func_0012B170(_fieldList);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0012B170);
+extern "C" void func_0015C570(igMetaField* field, igStringRef name);
+extern "C" void func_00161B00(igObjectList* list, igObject* object);
+extern "C" char D_004288F8[];
+extern "C" char D_00428900[];
+extern "C" void func_0012B170(igObjectList* owner) {
+    igMetaField* field = func_0011D500(func_001523F0());
+    func_0015C570(field, D_004288F8);
+    field->_offset = 0;
+    func_0015C6B0(field);
+    func_00161B00(owner, field);
+    igRef<igMetaField>::release(field);
+    field = func_0011D500(func_001523F0());
+    func_0015C570(field, D_00428900);
+    field->_offset = 4;
+    func_0015C6B0(field);
+    func_00161B00(owner, field);
+    igRef<igMetaField>::release(field);
+}
 
 igDataList* igDataList::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
@@ -13348,9 +13365,50 @@ void igEventTracker::vfuncA4() {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__14igEventTrackerFPCc);
+extern "C" const char* D_003F0038;
+igResult igEventTracker::vfuncA8(const char* name) {
+    bool locked = isFlagSet(2);
+    igResult result;
+    _flags |= 2;
+    if (!isFlagSet(4)) {
+        vfuncAC();
+    }
+    {
+        igRef<igIGBFile> file(igIGBFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        func_0013BBF0(file, this, D_003F0038, 0);
+        result = file->vfunc68(name);
+    }
+    _flags = locked ? _flags | 2 : _flags & ~2;
+    return result;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__14igEventTrackerFv);
+void igEventTracker::vfuncAC() {
+    int line;
+    int x;
+    char symbol[0x100];
+    char file[0x100];
+    int count;
+    int i;
+    unsigned int* stack;
+    bool locked;
+    count = _callStacks->vfunc54();
+    line = 0;
+    x = 0;
+    locked = isFlagSet(2);
+    _flags |= 2;
+    stack = _callStacks->vfunc5C(0);
+    if (stack) {
+        for (i = 0; i < count; i++) {
+            while (*stack) {
+                vfunc98(*stack, symbol, 0xFF, &line, file, 0xFF, &x);
+                stack++;
+            }
+            stack++;
+        }
+        _flags |= 4;
+        _flags = locked ? _flags | 2 : _flags & ~2;
+    }
+}
 
 void igEventTracker::vfuncB0() {
     _callStackTracer->vfunc6C();
@@ -13542,7 +13600,28 @@ void igExternalDirEntry::vfunc54(void* arg) {
     _ref = object;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__18igExternalDirEntryFPv);
+extern "C" void* func_0013C2E0(igObjectList* list, const char* name);
+extern "C" char D_00429E88[];
+extern "C" char D_00429E90[];
+bool igExternalDirEntry::vfuncA0(void* load) {
+    igRef<igIGBFile> file(igIGBFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    file->_userLoadFunction = load;
+    file->vfunc6C(_directoryName._string);
+    if (!file->_count) {
+        const char* name = _directoryName._string;
+        char* path = (char*)func_00160BA0(this, strlen(_externalFilePath._string) + strlen(name) + strlen(D_00429E88) + 1);
+        strcpy(path, _externalFilePath._string);
+        strcat(path, D_00429E88);
+        strcat(path, _directoryName._string);
+        file->vfunc6C(path);
+        func_00160D80(this, path);
+    }
+    vfunc54(func_0013C2E0(file, _entryName._string));
+    if (!_ref) {
+        vfunc54(func_0013C2E0(file, D_00429E90));
+    }
+    return _ref != NULL;
+}
 
 extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* name);
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory);
@@ -15827,7 +15906,34 @@ extern "C" void func_0014E750(igMediaFile* file, int size) {
     file->_fileSize = size;
 }
 
+#ifdef NON_MATCHING
+int igMediaFile::vfunc64(void* buffer, int size, int count) {
+    int bytes;
+    int items;
+    if (!_isOpen) {
+        return -1;
+    }
+    bytes = size * count;
+    if (_isBinary == true) {
+        int read = _media->vfunc68(_fileHandle, buffer, count * size);
+        int got = read / size;
+        if (read != got * size) {
+            _media->vfunc70(_fileHandle, got * size - read, 1);
+        }
+        return got;
+    }
+    items = count;
+    if (_fileSize < _bufPos + bytes) {
+        items = (_fileSize - _bufPos) / size;
+        bytes = items * size;
+    }
+    memcpy(buffer, _fBuf + _bufPos, bytes);
+    _bufPos += bytes;
+    return items;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__11igMediaFileFPvii);
+#endif
 
 /* Read with a completion callback: tells the callback about a closed file with -1, starts a
    media read for binary files, then reads through slot 0x64 and passes the count on. */
@@ -15841,7 +15947,29 @@ int igMediaFile::vfunc68(void* buffer, int count, int (*callback)(int, int), int
     return callback(arg, vfunc64(buffer, 1, count));
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__11igMediaFileFPCvii);
+int igMediaFile::vfunc6C(const void* buffer, int size, int count) {
+    int bytes;
+    if (!_isOpen) {
+        return -1;
+    }
+    if (!size) {
+        return 0;
+    }
+    if (_isBinary == true) {
+        if (_openMode == kAppendBinary) {
+            _media->vfunc70(_fileHandle, 0, 2);
+        }
+        return _media->vfunc64(_fileHandle, buffer, count * size) / size;
+    }
+    bytes = size * count;
+    if (_openMode == kAppend) {
+        _bufPos = _fileSize;
+    }
+    func_0014E750(this, _bufPos + bytes);
+    memcpy(_fBuf + _bufPos, buffer, bytes);
+    _bufPos += bytes;
+    return bytes / size;
+}
 
 int igMediaFile::vfunc78() {
     if (_isBinary) {
