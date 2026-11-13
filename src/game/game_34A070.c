@@ -412,7 +412,7 @@ s32 func_0034DD30(void) {
 }
 
 #include "string.h"
-/* func_0034DD40's stack actor: the actor (func_002D77C0 sets it up), its list and its info record. */
+/* func_0034DD40's stack actor: the actor (__ct__12UnkActorBaseFv sets it up), its list and its info record. */
 typedef struct UnkActorTemp34A {
     /* 0x000 */ char pad000[0x130];
     /* 0x130 */ UnkActorInfo *info;
@@ -430,9 +430,9 @@ typedef struct UnkCardRow34A {
 
 extern "C" {
 extern UnkCardRow34A D_0041AB90[];
-void *func_002D77C0(u8 *object);
-void func_00341C30(void *list);
-void func_00341C40(void *list, s32 flags);
+void *__ct__12UnkActorBaseFv(u8 *object);
+void __ct__10UnkIntListFv(void *list);
+void __dt__10UnkIntListFv(void *list, s32 flags);
 void func_0038C590(UnkActor *actor, s32 arg1);
 s32 func_00391510(UnkActor *actor);
 }
@@ -446,8 +446,8 @@ s32 func_0034DD40(UnkTextBuf *pkt) {
     u16 record;
     s8 oldLevel;
 
-    func_002D77C0((u8 *)&tmp);
-    func_00341C30(tmp.list);
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
     copy = (UnkActor *)&tmp;
     info = actor->info;
     id = info->id;
@@ -478,11 +478,11 @@ s32 func_0034DD40(UnkTextBuf *pkt) {
     if (type != 0 && func_00391510(actor) == 0 && func_00391510(copy) != 0) {
         pkt->data[pkt->writePos++] = 0;
         func_0030A2E0(pkt, record);
-        func_00341C40(tmp.list, -1);
+        __dt__10UnkIntListFv(tmp.list, -1);
         return 1;
     } else {
         pkt->data[pkt->writePos++] = 1;
-        func_00341C40(tmp.list, -1);
+        __dt__10UnkIntListFv(tmp.list, -1);
         return 1;
     }
 }
