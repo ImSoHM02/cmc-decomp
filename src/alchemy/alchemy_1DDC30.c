@@ -8537,7 +8537,35 @@ extern "C" void func_001FDFB0(igAnimationCombiner* combiner, igAnimationHierarch
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc40__19igAnimationCombinerFv);
+/* hand: alch437. After the base slot: every bone info with a transform source that does
+   not use the animation's translation takes the hierarchy's bone translation as its
+   constant one; then the bone and blend matrix arrays are allocated when missing. */
+void igAnimationCombiner::vfunc40() {
+    igObject::vfunc40();
+    int boneCount = _animHierarchy->vfunc58();
+    for (int i = 0; i < boneCount; i++) {
+        igAnimationCombinerBoneInfoList* list = ((igAnimationCombinerBoneInfoList**)_boneInfoListList->_data)[i];
+        for (int j = 0; j < list->_count; j++) {
+            igAnimationCombinerBoneInfo* info = ((igAnimationCombinerBoneInfo**)list->_data)[j];
+            if (info->_transformSource && !info->_useAnimationTranslation) {
+                igVec3f* translation = &_animHierarchy->_boneTranslationArray[i];
+                info->_constantTranslation.set(translation->x, translation->y, translation->z);
+            }
+        }
+    }
+    if (_animHierarchy) {
+        int bones = _animHierarchy->vfunc58();
+        int blends = _animHierarchy->vfunc5C();
+        if (bones) {
+            if (!_boneMatrixArray) {
+                func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_boneMatrixArray, this, bones, D_00470AA0);
+            }
+            if (blends && !_blendMatrixArray) {
+                func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_blendMatrixArray, this, blends, D_00470AA0);
+            }
+        }
+    }
+}
 
 void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone) {
     igAnimationCombinerBoneInfoList* list =
@@ -10994,7 +11022,33 @@ extern "C" int func_002094D0(int* value) {
     return *value;
 }
 
+#ifdef NON_MATCHING
+/* hand: alch437. Pushes the actor's bone and blend matrix palettes and the blend palette
+   length onto the traversal's palette lists (func_00209470 pops them; the lists are typed
+   as transform lists but hold the matrix arrays). 32 diffs, registers only: in each append
+   the target colours the count above the list (hard-functions row). */
+extern "C" void func_002094E0(igActor* actor, igCommonTraversal* traversal) {
+    igMatrix44f* blends;
+    igMatrix44f* bones;
+    int length;
+    if (actor->_actorCacheUsed) {
+        bones = actor->_boneMatrixCacheArray;
+    } else {
+        bones = actor->_animationSystem->vfunc64();
+    }
+    traversal->_boneMatrixPaletteList->append((igTransform*)bones);
+    length = actor->_animationSystem->_animHierarchy->vfunc5C();
+    if (actor->_actorCacheUsed) {
+        blends = actor->_blendMatrixCacheArray;
+    } else {
+        blends = actor->_animationSystem->vfunc6C();
+    }
+    traversal->_blendMatrixPaletteList->append((igTransform*)blends);
+    traversal->_blendMatrixPaletteLengths->append(length);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002094E0);
+#endif
 
 /* hand: alch312. A view of the igTransform subclass with meta D_00473000 (name unknown;
    func_0020CBA0 is its common-traversal callback): a world matrix at 0x6C and an
