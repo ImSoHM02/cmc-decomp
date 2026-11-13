@@ -7731,3 +7731,11 @@ same kept null test on the buffer address as igIntMetaField's `vfuncDC` row.
 ## alch451
 - Exact and bare (full build OK): igMallocMemoryPool `vfunc15C` (284 bytes) and `vfunc160` (108 bytes), first try: igArenaMemoryPool's pair without the aligned-block (0xAAAAAAAF) step, over `igMallocBlockHeader`, with a twin static inline `int UnkMallocCanShare(pool, other)` (same shape as `UnkArenaCanShare`, ruling alch449 pending). `func_00180CF0` (igElfFile section-header dump, 372 bytes, first try): igElfFile `vfunc70`'s shape over `igElfSectionHeader`; `index` passes straight through a1; a `char flags[128]` buffer for func_00180900. `func_00185FE0` (igOsServices slot: set the page state of a range, 376 bytes, first try) and `func_00186280` (find a run of free pages, 384 bytes, third try): the third try was declaration order only: `result, pages, firstTable, lastTable, last, ...` gives s5, s4, s6, s7, fp; colouring is not positional (two other orders swapped s4/s6/s7).
 - Target 1 (canShareWith inline in the class) not tried: no time left for a header change plus a second full build.
+
+## ps2l18
+- `func_0025B000` (alchemy_251940): exact and bare. Dump: the two field addresses are CSE temps numbered against
+  their order of appearance (max took s0). Block-scoped `int* init; int* max = &param.max_count;` with `init`
+  assigned after the first store gives s1/s0 and the game's delay-slot order. The tail store of `D_0047D580`
+  was hoisted by the scheduler until `D_0047D578`/`D_0047D580` were made `volatile` (timer state shared with
+  the alarm handlers; `func_0025B1F0` reloads `D_0047D580` after storing it, which the volatile now explains).
+- `func_00261BB0` (alchemy_25BE10): 167 of 206, not committed (equiv_check WARN on the folded end offset). Row.

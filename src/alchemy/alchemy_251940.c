@@ -18,8 +18,8 @@ extern int D_0047D0B0[];
 extern int D_0047D4B0;
 extern int D_0047D4F8;
 extern int D_0047D4B8;
-extern s64 D_0047D578;
-extern int D_0047D580;
+extern volatile s64 D_0047D578;
+extern volatile int D_0047D580;
 extern int D_0047D538;
 extern s64 D_0047D5D8;
 extern short D_0047A49E;
@@ -1323,7 +1323,6 @@ extern "C" void func_0025AF60(Ps2Alarm* alarm, int arg)
 struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
 extern s64 D_0047D5B8;
 extern volatile int D_0047D528;
-#ifdef NON_MATCHING
 extern Ps2SemaParam D_003F96F0;
 extern int D_003F8C80;
 extern int D_0047D558;
@@ -1343,14 +1342,17 @@ extern "C" void func_0025B000()
 {
     Ps2SemaParam param = D_003F96F0;
     if (D_003F8C80 != 0) {
-        param.max_count = 5;
-        param.init_count = 0;
+        int* init;
+        int* max = &param.max_count;
+        *max = 5;
+        init = &param.init_count;
+        *init = 0;
         D_0047D550 = CreateSema(&param);
-        param.max_count = 5;
-        param.init_count = 1;
+        *max = 5;
+        *init = 1;
         D_0047D560 = CreateSema(&param);
-        param.init_count = 1;
-        param.max_count = 1;
+        *max = 1;
+        *init = 1;
         D_0047D558 = CreateSema(&param);
         func_00246400(func_0025B260, D_0043B5E0);
         func_00246400((int (*)(s64))func_0025B280, D_0043B600);
@@ -1388,9 +1390,6 @@ extern "C" void func_0025B000()
     D_0047D590 = 0;
     func_0025BC90(1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025B000);
-#endif
 
 extern "C" void func_0025B1F0()
 {
