@@ -649,7 +649,7 @@ A count of what still blocks guarded functions, and small probes of the loop pat
 | Difference | Cited (bytes) | Only | Asm signature | Builds with the game's behaviour |
 |---|---|---|---|---|
 | 3, loop induction (now: strength reduction in loops with a call) | 158 (48,028) | 40 | 27 (12,048 B): `i * size` recomputed in a loop with a `jal` | none of the seven; `#pragma opt_strength_reduction off` gives it on `-pcrel-lc` |
-| 4, `nop`s at loop ends (padloop is in; what is left) | 139 (48,940) | 16 | 22 with a `nop` after the loop branch's empty slot; 19 with `jal`, `nop`, `nop` in a loop (33) | 33: 3.0b38, 3.0b52, 3.0-011126 (not 2.3.3, 2.4) |
+| 4, `nop`s at loop ends (padloop is in; what is left) | 139 (48,940) | 16 | 22 with a `nop` after the loop branch's empty slot; 19 with `jal`, `nop`, `nop` in a loop (33) | 33: 3.0b38, 3.0b52, 3.0-011126 (not 2.3.3, 2.4); cpatch11: 33 and the slot `nop` are one pattern, loops only, and no build places it as the game does |
 | 1, narrow compares (remainder) | 130 (42,204) | 42 | | not probed; most rows predate cpatch6/7 |
 | 9, compare register (closed by cpatch2; rows not rechecked) | 83 (26,724) | 21 | | |
 | invariants (31 closed; 32 open) | 70 (23,004) | 12 | | 32: 3.0-011126's back end (exact registers); `-pcrel` hoists with two registers swapped |
@@ -698,7 +698,7 @@ Main `38c22907`, the lane's baseline objdiff report. 716 guarded game functions 
 
 | Difference | Cited (bytes) | Only (bytes) |
 |---|---|---|
-| 4, `nop`s at loop ends | 153 (51,256) | 31 (10,300) |
+| 4, `nop`s at loop ends (left-over: join `nop`, cpatch11) | 153 (51,256) | 31 (10,300) |
 | 3, loop induction | 158 (50,204) | 43 (11,484) |
 | 1, narrow compares | 72 (24,340) | 26 (8,548) |
 | 9, compare register (closed) | 45 (12,084) | 17 (3,432) |
@@ -706,7 +706,7 @@ Main `38c22907`, the lane's baseline objdiff report. 716 guarded game functions 
 | 20, byte zero-extended to 64 bits | 29 (8,012) | 26 (7,220) |
 | 21, `nop` after `mtc1` | 23 (6,940) | 20 (5,572) |
 | 7 (closed) | 22 (6,052) | 10 (2,636) |
-| 33, `nop` after a call block | 10 (1,948) | 8 (1,568) |
+| 33, `nop` after a call block (join `nop`, cpatch11) | 10 (1,948) | 8 (1,568) |
 | 16, unrolling | 9 (4,216) | 8 (3,752) |
 | 2 (closed) | 6 (2,116) | 6 (2,116) |
 | 32, load hoist (closed by cpatch9) | 2 (376) | 1 (200) |
@@ -726,6 +726,30 @@ Two patches, both in `tools/mwcc_patch/patch.py`, neither in a build: `sr_callsk
 | `sr_callskip` | 14 (`func_002AC200`, `func_0030C3B0`, `func_0031D610`, `func_00324920`, `func_00338C80`, `func_0035E650`, `func_0035E730`, `func_0035E810`, `func_0035EA20`, `func_00360DF0`, `func_00361A70`, `func_00377260`, `func_003776C0`, `func_003AAF40`) | 103 | 6 |
 | `sr_callshl` | 12 | 83 | 4 (none exact) |
 The game does reduce in loops that contain a call: `func_002AC200` (`i * 0x30` over a global array, `strncmp` in the loop) and `func_0030C3B0` (`table->items[i]`, `i * 4` from a pointer parameter, one conditional call), both exact. `func_0030C3B0` and `func_002ADD50` have the same loop shape (pointer parameter, `i * 4`, a call under a test); `func_002ADD50` has more tests before the call. So the call is not what decides it, and the remaining difference-3 rows are more likely source shapes (how `i` or the index is written) than a compiler rule. Next step: compare `func_0030C3B0` and `func_002ADD50` with the IR dump (`mwdump.py`) to see what stops the candidate test in the game's version, before any further patch.
+
+## Join `nop`s in loops (cpatch11, 2026-11-13)
+
+Difference 33 (`jal`, slot, `nop` in a loop) and the left-over of difference 4 (a `nop` after a loop branch's slot, `func_00377180`) are one pattern: a `nop` between a delay slot and the label of a block the code falls into. Neither is padloop. Nothing was patched; no id changed.
+
+**In the game** (`build/cpatch11/cn.py`, `cn2.py`..`cn6.py` over `asm/matchings/game` and `asm/nonmatchings/game`; a site is a branch or `jal`, its slot, then a branch-target label):
+
+| Site | In a loop, with the `nop` | In a loop, without | Outside loops, with | Outside loops, without |
+|---|---|---|---|---|
+| `jal` | 199 | 164 | 0 | 1,626 |
+| loop branch | 323 | 522 | | |
+| other branch | 102 | 1,449 | 0 | 5,533 |
+
+The `nop` belongs to the block before the label: branches to the join target the instruction after it (5 of about 10,000 sites have the label on the `nop`). It never appears outside a loop. Inside loops no local feature separates the sites with it from those without: the distance from the label to the loop branch, whether the `jal` starts its block, what fills the `jal`'s slot, the join's first opcode and the callee (same unit or not) were each tried. 42 functions have both kinds.
+
+**In the builds we have** (probes `build/cpatch11/q1.c`..`q7.c`, game flags, `#pragma opt_strength_reduction off`; `dis.sh` keeps the `nop`s):
+
+- **3.0-011126** adds the `nop` only in loops (none after `if (a) use(a);` outside a loop), but as the first instruction of the join block, so branches to the join land on it (`c1`, `k0`, `b1`: `beqz` targets the `nop`). The game's branch offsets differ by 4 from that. With `#pragma padloop off` it stays, so padloop is not its source; with `#pragma peephole off` or `scheduling off` a second one appears at the start of `b1`'s loop test block, so the `nop`s seem to be put at block starts early and mostly removed later. The pass was not found. The one new `nop`-making call sites (`push 0xba`) in 3.0 compared with 2.3 are the inline-asm parser (`0x437f2c`, `0x43805b`), the opcode table (`0x48f91d`), dividefix and padloop.
+- **3.0b38-030307 and 3.0b52-030722** place it as the game does (end of the falling block), but outside loops too (`n1`, `n2`, `n3`) and before `jr ra`, which the game never has.
+- **2.3.3, 2.4 and the game compiler** never emit it.
+
+**3.0-011126's padloop** (the R3.03 "Case 2" question): the pass sequence (`0x4361bb`-`0x436265`) runs it as `0x4b0930`, behind the padloop flag `0x57db5e` (pragma id 0x35) and the same byte-argument guard (`[esp+0x38]`) as 2.3.3's (`0x4a8fc0`). Under the same flag it first rebuilds a loop tree (`0x4b06c0`, list at `0x57c7b8`), which the per-loop routine (`0x4b0820`) then walks. That routine differs from 2.3.3's `0x4a8ec0` in three ways: it skips a loop whose header block has flag `0x4000`, its limit is 7 instead of 6 (loops of up to seven instructions are padded to eight; `c4` gets two `nop`s on 3.0, one on the game compiler), and it marks the padded loop's instruction with `0x40000000` so a loop is padded once. It inserts before the loop branch, like 2.3.3. None of this gives a `nop` after a loop branch's slot. The game's padded loops match 2.3.3's limit (cpatch4's four exact functions), so porting 3.0's would lose them.
+
+Next step: an IR or instruction dump of 3.0-011126 on `k0` before and after scheduling, to find the stage that puts the join `nop` in. That needs a 3.0-011126 mwdump profile, which does not exist yet. Then test whether a variant of that rule (in loops, end of the falling block) separates the game's 199 from 164. Until something separates them, a patch would add `nop`s to about as many sites as it fixes.
 
 ## Vendor evidence and the archive.org installers (deep1, cwinv1, 2026-11-10)
 
