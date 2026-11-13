@@ -26,7 +26,10 @@ extern "C" {
 /* The 32 entries of D_005053B0 (bit 0 used, bit 1 done), followed by the u16 D_005055B0. */
 typedef struct UnkWaitEntry {
     /* 0x0 */ u16 flags;
-    /* 0x2 */ char pad2[6];
+    /* 0x2 */ u8 id;   /* func_003AD6D0: the attack's id less 0x12D */
+    /* 0x3 */ u8 cellX; /* the field cell it waits on */
+    /* 0x4 */ u8 cellZ;
+    /* 0x5 */ char pad5[3];
     /* 0x8 */ u8 *code; /* where the script waits */
     /* 0xC */ s32 unkC;
 } UnkWaitEntry;
@@ -115,7 +118,7 @@ void func_002FF330(s32 a, s32 b, s32 c, f32 d);
 s32 func_003189D0(s32 a, s32 b);
 void *__ct__10UnkIntListFv(void *list);
 void __dt__10UnkIntListFv(void *list, s32 flags);
-void func_0038D180(UnkTempActor *actor, s32 id, s32 arg, s32 index);
+void func_0038D180(UnkTempActor *actor, s32 id, s32 arg);
 void *func_002B0730(UnkPose *pose);
 void func_002B0870(UnkCamNode *cam, void *angles, s32 time, s32 mode);
 void func_002B2860(UnkCamNode *cam, s32 time, s32 mode, f32 value);
@@ -332,7 +335,66 @@ s32 func_003AD670(void) {
     return 0x81;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD6D0);
+/* Script opcode: the scripted hit for the wait entries. Each used entry not yet handled (bit 3,
+ * set here) looks for the active actor standing on its field cell and runs the attack with the
+ * stack actor of id `entry id + 0x12D`; the first hit becomes the current actor. The cells are
+ * compared as u8 on both sides (the game masks each operand at the compare). */
+s32 func_003AD6D0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkWaitEntry *e = D_005053B0;
+    UnkTempActor temp;
+    s32 i;
+
+    __ct__12UnkActorBaseFv(&temp);
+    __ct__10UnkIntListFv(temp.list);
+    temp.info = &temp.infoData;
+    for (i = 0; i < 32; i++, e++) {
+        if ((e->flags & 1) && !(e->flags & 8)) {
+            s32 j;
+            UnkActor *actor;
+            u16 id;
+            s32 cellX;
+            s32 cellZ;
+
+            e->flags |= 8;
+            cellX = e->cellX;
+            cellZ = e->cellZ;
+            id = e->id;
+            actor = D_004FEA30;
+            for (j = 0; j < 32; j++, actor++) {
+                if (actor->flags & 1) {
+                    s32 z = (u8)(actor->cur.pos.z / 10.0f);
+                    if ((u8)cellX == (u8)(u32)(actor->cur.pos.x / 10.0f) && (u8)cellZ == (u8)z) {
+                        func_0038D180(&temp, id + 0x12D, 1);
+                        temp.pos.x = actor->cur.pos.x;
+                        temp.pos.y = actor->cur.pos.y;
+                        temp.pos.z = actor->cur.pos.z;
+                        temp.pos.w = actor->cur.pos.w;
+                        temp.info->level = 1;
+                        func_0032C250(&D_004FE0E0.attackerState, (UnkActor *)&temp, actor, 0, 0);
+                        if (D_004FE0E0.attackerState.damage > 0) {
+                            D_004FE0E0.target = actor;
+                            D_00503230.current = j;
+                            D_00503230.selected = j;
+                            D_004FE966 = j;
+                            if (actor->info->owner == 0) {
+                                D_005055B2.bit0 = 1;
+                            } else {
+                                D_005055B2.bit1 = 1;
+                            }
+                            D_0048FD40.pos += 2;
+                            __dt__10UnkIntListFv(temp.list, -1);
+                            return 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+    __dt__10UnkIntListFv(temp.list, -1);
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD980);
 
@@ -387,7 +449,7 @@ s32 func_003ADD90(void) {
     __ct__10UnkIntListFv(temp.list);
     temp.info = &temp.infoData;
     target = &D_004FEA30[D_00503230.selected];
-    func_0038D180(&temp, *op + 0x12D, 1, D_00503230.selected);
+    func_0038D180(&temp, *op + 0x12D, 1);
     temp.pos.x = target->cur.pos.x;
     temp.pos.y = target->cur.pos.y;
     temp.pos.z = target->cur.pos.z;
