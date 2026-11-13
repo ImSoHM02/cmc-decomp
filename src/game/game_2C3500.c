@@ -809,7 +809,44 @@ extern "C" s32 func_002C8150(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C81E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CAE90);
+extern "C" s32 func_00328830(void);
+
+/* Script opcode: a seven-way jump. The operand after the opcode holds one 16-bit offset per
+ * value of func_00328830; pos takes the chosen one plus 2 * (value + 1). */
+extern "C" s32 func_002CAE90(void) {
+    u8 *op = D_0048FD40.code + 2;
+    switch (func_00328830()) {
+    case 0:
+        D_0048FD40.pos = (s16)((op[1] << 8) | op[0]);
+        D_0048FD40.pos += 2;
+        break;
+    case 1:
+        D_0048FD40.pos = (s16)((op[3] << 8) | op[2]);
+        D_0048FD40.pos += 4;
+        break;
+    case 2:
+        D_0048FD40.pos = (s16)((op[5] << 8) | op[4]);
+        D_0048FD40.pos += 6;
+        break;
+    case 3:
+        D_0048FD40.pos = (s16)((op[7] << 8) | op[6]);
+        D_0048FD40.pos += 8;
+        break;
+    case 4:
+        D_0048FD40.pos = (s16)((op[9] << 8) | op[8]);
+        D_0048FD40.pos += 10;
+        break;
+    case 5:
+        D_0048FD40.pos = (s16)((op[11] << 8) | op[10]);
+        D_0048FD40.pos += 12;
+        break;
+    case 6:
+        D_0048FD40.pos = (s16)((op[13] << 8) | op[12]);
+        D_0048FD40.pos += 14;
+        break;
+    }
+    return 1;
+}
 
 extern "C" s32 func_002CB070(void) {
     return 1;
