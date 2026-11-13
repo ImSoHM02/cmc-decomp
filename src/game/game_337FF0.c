@@ -639,7 +639,117 @@ s32 func_0033BD50(UnkOwnerReq *req) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BE70);
+/* A job the loader thread runs for the stage (func_0033BE70; view). */
+typedef struct UnkStageJob {
+    /* 0x00 */ u8 type;
+    /* 0x01 */ char pad01[3];
+    /* 0x04 */ void *data;
+} UnkStageJob;
+
+/* Job 1's data: an entry slot to drop (view). */
+typedef struct UnkSlotJob {
+    /* 0x00 */ s32 unk00;
+    /* 0x04 */ s32 slot;
+    /* 0x08 */ char pad08[0xC];
+    /* 0x14 */ u32 flags;
+} UnkSlotJob;
+
+/* Jobs 2 and 4's data: a file opened by name, and two references (view). */
+typedef struct UnkFileJob {
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ igObject *ref4;
+    /* 0x08 */ igObject *ref8;
+    /* 0x0C */ char pad0C[0x14];
+    /* 0x20 */ u32 flags;
+    /* 0x24 */ char pad24[8];
+    /* 0x2C */ void *file;
+    /* 0x30 */ char pad30[8];
+    /* 0x38 */ char name[1];
+} UnkFileJob;
+
+extern "C" {
+extern void *D_00470910;
+extern void *D_00486520;
+void *func_001689F0(void *core, const char *name);
+void func_00324890(void *p, s32 slot);
+void func_003339E0(s32 *out, void *data);
+void func_00335D50(s32 value);
+void func_00336380(UnkStageEntry *entry);
+void func_0033C050(void);
+void func_0033BE70(igResult *status, UnkStageJob *job);
+}
+
+/* The stage's loader-thread job callback (func_002AB7A0 installs it): runs one job with the
+ * stage marked busy (unk7618), then sets *status to D_0042B270 (D_0042B278 with no job). */
+void func_0033BE70(igResult *status, UnkStageJob *job) {
+    if (job == NULL) {
+        func_0033C050();
+        status->_code = D_0042B278._code;
+        return;
+    }
+    D_004869B0->unk7618 = 1;
+    switch (job->type) {
+    case 0: {
+        UnkStageEntry *entry = (UnkStageEntry *)job->data;
+
+        func_00336380(entry);
+        entry->flags |= 2;
+        entry->flags |= 0x10;
+        break;
+    }
+    case 1: {
+        UnkSlotJob *slot = (UnkSlotJob *)job->data;
+        s32 id = slot->unk00;
+
+        D_004869B0->entries[slot->slot] = NULL;
+        func_00335D50(id);
+        if (D_00486520 != NULL) {
+            func_00324890(D_00486520, slot->slot);
+        }
+        slot->flags |= 0x800;
+        break;
+    }
+    case 2: {
+        UnkFileJob *file = (UnkFileJob *)job->data;
+
+        file->file = func_001689F0(D_00470910, file->name);
+        file->flags |= 8;
+        break;
+    }
+    case 3: {
+        s32 result;
+
+        func_003339E0(&result, job->data);
+        break;
+    }
+    case 4: {
+        UnkFileJob *file = (UnkFileJob *)job->data;
+        igObject *old;
+
+        old = file->ref8;
+        if (old != NULL) {
+            old->_refCount--;
+            if ((old->_refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0(old);
+            }
+        }
+        file->ref8 = NULL;
+        old = file->ref4;
+        if (old != NULL) {
+            old->_refCount--;
+            if ((old->_refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0(old);
+            }
+        }
+        file->ref4 = NULL;
+        file->flags |= 0x40;
+        break;
+    }
+    }
+    D_004869B0->unk7618 = 0;
+    func_0033C050();
+    status->_code = D_0042B270._code;
+}
 
 /* Calls slot 0xDC of the calling thread's igThread. */
 extern "C" void func_0033C050(void) {
