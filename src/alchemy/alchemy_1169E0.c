@@ -11518,7 +11518,32 @@ extern "C" bool func_0013B980(igDirectory* directory, igIGBFile* file, igObject*
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BA30);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BAF0);
+extern "C" bool func_0013BA30(igDirectory* directory, igObject* object);
+extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* name, igDirEntry::ResolveMethod method);
+
+/* func_00160930's callback over an object's fields: adds the field's data to the file. */
+extern "C" int func_0013BAF0(igObject* object, igMetaField* field, void* userData) {
+    igIGBFile* file = (igIGBFile*)userData;
+    int i;
+    int count;
+    if (!object) {
+        return true;
+    }
+    if (field) {
+        return field->vfuncA4(object, file) == -1;
+    }
+    if (func_0013BA30(file, object) == true) {
+        return true;
+    }
+    count = file->_externalDirectoryList->_count;
+    for (i = 0; i < count; i++) {
+        if (func_0013B980(((igDirectory**)file->_externalDirectoryList->_data)[i], file, object) == true) {
+            return true;
+        }
+    }
+    func_0013BD80(file, object, NULL, igDirEntry::kLocal);
+    return false;
+}
 
 extern "C" int func_0013BAF0(igObject* object, igMetaField* field, void* userData);
 extern "C" int func_0013BC80(igDirectory* dir, igMetaField* field, igObject* object);
@@ -11888,7 +11913,27 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DB20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__21igDriverDatabaseEntryFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DC60);
+class igDriverDatabaseEntry;
+extern "C" void func_0013E300(igDriverDatabase* database, igDriverDatabaseEntry* entry, igRegistry* a, int b);
+extern "C" bool func_00165CD0(igRegistry* registry, igRegistry* source, bool overwrite);
+extern "C" void func_0013DB20(igDriverDatabase* database, igDataList* entries);
+
+/* Parses the raw database into a new registry, merges it into registry and frees the parsed
+   entries; true when the parse reached the end of the text. */
+extern "C" bool func_0013DC60(igDriverDatabase* database, igRegistry* registry, int b, bool overwrite) {
+    igRef<igRegistry> parsed(igRegistry::instantiateFromPool(func_00160E30(database)), igTakeOver);
+    igDataList* entries = func_0013DA50(database);
+    int i;
+    bool done;
+    for (i = 0; i < entries->_count; i++) {
+        func_0013E300(database, ((igDriverDatabaseEntry**)entries->_data)[i], parsed, b);
+    }
+    func_00165CD0(registry, parsed, overwrite);
+    done = *database->_dbIndex == 0;
+    func_0013DB20(database, entries);
+    func_0013DA40(database);
+    return done;
+}
 
 extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, int section, int a) {
     return 1;
@@ -12446,9 +12491,48 @@ extern "C" int func_0013FE00(igEventTracker* tracker) {
     return tracker->_count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FE10);
+extern "C" int func_0016C8A0(igStringTable* table, const char* string);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013FF20);
+/* Sets the event tag (empty for NULL) and its offset in the group table, -1 when empty;
+   flag 2 guards against re-entry. */
+extern "C" void func_0013FE10(igEventTracker* tracker, const char* name) {
+    igSemaphoreLock lock(tracker->_lock);
+    if (tracker->isFlagSet(2)) {
+        return;
+    }
+    tracker->_flags |= 2;
+    if (name) {
+        strncpy(tracker->_eventTag, name, 0xFF);
+    } else {
+        tracker->_eventTag[0] = 0;
+    }
+    if (tracker->_eventTag[0]) {
+        tracker->_eventTagOffset = func_0016C8A0(tracker->_groups, tracker->_eventTag);
+    } else {
+        tracker->_eventTagOffset = -1;
+    }
+    tracker->_flags &= ~2;
+}
+
+/* As func_0013FE10 for the event class name and the class-name table. */
+extern "C" void func_0013FF20(igEventTracker* tracker, const char* name) {
+    igSemaphoreLock lock(tracker->_lock);
+    if (tracker->isFlagSet(2)) {
+        return;
+    }
+    tracker->_flags |= 2;
+    if (name) {
+        strncpy(tracker->_eventClassName, name, 0xFF);
+    } else {
+        tracker->_eventClassName[0] = 0;
+    }
+    if (tracker->_eventClassName[0]) {
+        tracker->_eventClassNameOffset = func_0016C8A0(tracker->_classNames, tracker->_eventClassName);
+    } else {
+        tracker->_eventClassNameOffset = -1;
+    }
+    tracker->_flags &= ~2;
+}
 
 extern "C" void func_0016C4C0(igStringTable* table, int capacity);
 extern "C" void func_0016C4D0(igStringTable* table, int capacity);
@@ -13863,7 +13947,27 @@ extern "C" void func_00146A20(igIGBFile* file) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00146B20);
+/* Opens the named file for a binary write; marks it auto-opened when this call opened it. */
+extern "C" igResult func_00146B20(igIGBFile* file, const char* name) {
+    if (file->_file == NULL && name == NULL) {
+        return D_0042B278;
+    }
+    if (file->_file == NULL) {
+        if (func_00146750(file, name, igFile::kWriteBinary) == D_0042B278) {
+            if (name) {
+                file->_file = NULL;
+            }
+            return D_0042B278;
+        }
+        file->_autoOpened = 1;
+    }
+    if (file->_file == NULL) {
+        return D_0042B278;
+    }
+    func_00146A20(file);
+    func_00145F90(file->_file, igFile::kWriteBinary);
+    return D_0042B270;
+}
 
 extern "C" int func_00161F10(igObjectList* list, igObject* object);
 
@@ -14351,7 +14455,27 @@ int igIGBFile::vfunc68(const char* fileName) {
     return _count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148A90);
+/* Opens the named file for a binary read; marks it auto-opened when this call opened it. */
+extern "C" igResult func_00148A90(igIGBFile* file, const char* name) {
+    if (file->_file == NULL && name == NULL) {
+        return D_0042B278;
+    }
+    if (file->_file == NULL) {
+        if (func_00146750(file, name, igFile::kReadBinary) == D_0042B278) {
+            if (name) {
+                file->_file = NULL;
+            }
+            return D_0042B278;
+        }
+        file->_autoOpened = 1;
+    }
+    if (file->_file == NULL) {
+        return D_0042B278;
+    }
+    func_00146A20(file);
+    func_00145F90(file->_file, igFile::kReadBinary);
+    return D_0042B270;
+}
 
 extern "C" igResult func_0014C620(igIGBFile* file, int size);
 
@@ -14722,7 +14846,12 @@ extern "C" igResult func_0014A9B0(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc30__9igIGBFileFb);
+/* Puts every pool back to the default pool. */
+void igIGBFile::vfunc30(bool reset) {
+    _temporaryMemoryPool = D_00470AA0;
+    _dataMemoryPool = D_00470AA0;
+    _objectMemoryPool = D_00470AA0;
+}
 
 #ifdef NON_MATCHING
 extern "C" igResult func_0014AD20(igIGBFile* file) {
@@ -14873,7 +15002,19 @@ extern "C" void func_0014B4C0(igIGBFile* file) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc0C__9igIGBFileFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B760);
+/* Reads the info list's directory index when the file has one and holds that entry's list. */
+extern "C" igResult func_0014B760(igIGBFile* file) {
+    if (file->_hasInfo) {
+        if (file->_file->vfunc64((char*)file + igIGBFile_k_infoListPlace->_offset, 4, 1) != 1) {
+            return D_0042B278;
+        }
+        if (file->_endianSwap) {
+            file->imf->vfuncC8((char*)file + igIGBFile_k_infoListPlace->_offset, 1);
+        }
+        file->_infoList = (igInfoList*)func_0013B450(file, file->_infoListPlace)->_ref;
+    }
+    return D_0042B270;
+}
 
 #ifdef NON_MATCHING
 extern "C" void* func_001691E0();
