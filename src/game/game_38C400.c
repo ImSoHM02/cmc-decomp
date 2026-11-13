@@ -145,7 +145,7 @@ s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3);
 u8 func_0039B4A0(s32 id, s32 level, u8 value, s32 flag);
 s32 func_0038C590(void); void func_0038D180(UnkActor *actor, s32 id, s32 mode);
 void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
- s32 func_00390F30(void); void func_003916E0(UnkActor *actor, s32 arg1);
+ s32 func_00390F30(void); s32 func_003916E0(UnkActor *actor, s32 on);
 s32 func_003919D0(void); s32 func_00393150(UnkActor *actor); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
 s32 func_00393A40(void); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
 s32 func_00395310(void); s32 func_00395A00(void); s32 func_00396470(void); s32 func_00396770(void);
@@ -385,7 +385,31 @@ s32 func_00391660(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00391660);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003916E0);
+/* Sets the actor's info bit 0 of 0x11 to `on` and returns it; turning it on for a type-10 card
+ * of form 1 that can evolve (bit 3 of 0x10 clear, level reached or game flag 0x464) and has
+ * bit 7 of 0x10 clear sets that bit 7 instead, clears bit 1 of 0x11 and returns the old bit 0. */
+s32 func_003916E0(UnkActor *actor, s32 on) {
+    if (on) {
+        if (!actor->info->bits10.bit3 && D_0041AB90[Actor_cardId(actor)].type == 10) {
+            bool ok;
+
+            if (func_00318890(0x464)) {
+                ok = true;
+            } else {
+                ok = actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
+            }
+            if (ok && D_0041AB90[Actor_cardId(actor)].sub == 1 && !actor->info->bits10.bit7) {
+                actor->info->bits11.bit1 = 0;
+                actor->info->bits10.bit7 = on;
+                return actor->info->bits11.bit0;
+            }
+        }
+        return actor->info->bits11.bit0 = on;
+    }
+    actor->info->bits10.bit7 = on;
+    actor->info->bits11.bit0 = on;
+    return actor->info->bits11.bit0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003919D0);
 
