@@ -309,7 +309,6 @@ void func_002B05A0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
     obj->flags |= 3;
 }
 
-#ifdef NON_MATCHING
 /* Moves the position by `by` at once (time 0) or over `time` in (flags & 0xFF) + 1 steps, mode
  * flags >> 8; stops the running move first unless the mode has 0x1028. */
 extern "C" void func_002B0600(UnkObj2AFD20 *obj, UnkVec4 *by, s32 time, s32 flags) {
@@ -330,9 +329,6 @@ extern "C" void func_002B0600(UnkObj2AFD20 *obj, UnkVec4 *by, s32 time, s32 flag
     }
     obj->flags |= 3;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B0600);
-#endif
 
 UnkVec4 *func_002B0730(UnkObj2B0730 *obj) {
     f32 x, y, z;
