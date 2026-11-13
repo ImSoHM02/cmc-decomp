@@ -139,7 +139,35 @@ void func_002B2C90(UnkCamNode *node, f32 value) {
     node->flags |= 8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2CB0);
+extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+
+/* An object with an animated 2D position at 0x160 (view). */
+typedef struct UnkPos2B2 {
+    /* 0x000 */ char pad000[0x160];
+    /* 0x160 */ f32 pos[2];
+    /* 0x168 */ char anim[4];
+} UnkPos2B2;
+
+/* Sets the position at once (time 0) or moves it to `pos` over `time` in (flags & 0xFF) + 1
+ * steps, mode flags >> 8 (y with 0x8000); stops the running move first unless the mode has
+ * 0x1028. */
+extern "C" void func_002B2CB0(UnkPos2B2 *obj, f32 *pos, s32 time, s32 flags) {
+    s32 steps = (u16)((u8)flags + 1);
+    s32 mode = (u16)(flags >> 8);
+
+    if (!(mode & 0x1028)) {
+        func_002B6000(obj->pos, obj->anim);
+    }
+    if (time == 0) {
+        obj->pos[0] = pos[0];
+        obj->pos[1] = pos[1];
+    } else {
+        u16 count = steps;
+
+        func_002B4E30((u32)&obj->pos[0], 0, (u32)&obj->pos[0], (u32)&pos[0], 7, count, (u16)mode, time);
+        func_002B4E30((u32)&obj->pos[1], 0, (u32)&obj->pos[1], (u32)&pos[1], 7, count, mode | 0x8000, time);
+    }
+}
 
 void func_002B2D90(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
     func_002B61D0(&node->unk160, &target, arg1, 7, arg2);
