@@ -389,8 +389,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D3D0);
 extern "C" {
 extern u16 D_00486650;
 extern u16 D_00486652;
-void func_00306350(UnkBattleObj *obj, UnkBattleSide *side);
 }
+#ifdef NON_MATCHING
+/* Byte-exact only with this two-parameter prototype; game_300F70 defines func_00306350 with one
+   parameter, so this stays guarded until the C keeps `side` in a1 with the real prototype
+   (ruling gamefresh9). */
+extern "C" void func_00306350(UnkBattleObj *obj, UnkBattleSide *side);
 s32 func_0039D580(void) {
     UnkBattleObj *obj = D_004FDFD0->objs[0];
     UnkBattleSide *side = D_004FDFD0->sides[0];
@@ -478,6 +482,9 @@ s32 func_0039D580(void) {
     }
     return 0x80;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039D580);
+#endif
 
 s32 func_0039D8A0(void) {
     D_0048FDE0.vars.unk146 = D_0048FD40.code[D_0048FD40.pos];
