@@ -15488,7 +15488,60 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002211F0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00221600);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00221680);
+/* hand: alch439. igMultiTextureShader's combine-mode test for one texture unit: copies the
+   unit's mode into function, then turns the modes the platform can't combine in one pass into
+   blending (function back to mode 0, blend's factors or equation set). Returns the pass kind
+   (9 for a pass of its own); with query set, the kind is returned without touching anything
+   for modes 1, 2 and 11. */
+extern "C" int func_00221680(igMultiTextureShader* shader, igAttr* texture, igTextureFunctionAttr* function,
+                             igBlendFunctionAttr* blend, bool query) {
+    int result;
+
+    function->_mode = ((igTextureFunctionAttr*)texture)->_mode;
+    switch (((igTextureFunctionAttr*)texture)->_mode) {
+    case 1:
+        result = 2;
+        if (!query) {
+            function->_mode = 0;
+            blend->setSrc(IG_GFX_BLENDING_FUNCTION_DESTINATION_COLOR);
+            blend->setDst(IG_GFX_BLENDING_FUNCTION_ZERO);
+        }
+        break;
+    case 2:
+        result = 1;
+        if (!query) {
+            function->_mode = 0;
+            blend->setSrc(IG_GFX_BLENDING_FUNCTION_ONE);
+            blend->setDst(IG_GFX_BLENDING_FUNCTION_ONE);
+        }
+        break;
+    case 3:
+        function->_mode = 0;
+        result = 9;
+        blend->_eq = 1;
+        break;
+    case 4:
+        function->_mode = 0;
+        result = 9;
+        blend->_eq = 2;
+        break;
+    case 11:
+        result = 9;
+        if (!query) {
+            function->_mode = 0;
+            blend->setSrc(IG_GFX_BLENDING_FUNCTION_SOURCE_ALPHA);
+            blend->setDst(IG_GFX_BLENDING_FUNCTION_ONE_MINUS_SOURCE_ALPHA);
+        }
+        break;
+    default:
+        function->_mode = 0;
+        result = 9;
+        blend->setSrc(IG_GFX_BLENDING_FUNCTION_SOURCE_ALPHA);
+        blend->setDst(IG_GFX_BLENDING_FUNCTION_ONE_MINUS_SOURCE_ALPHA);
+        break;
+    }
+    return result;
+}
 
 void igMultiTextureShader::vfunc3C() {
     _numTextureStages = 1;
