@@ -1,5 +1,4 @@
 # gamefresh hand-off (gamefresh12, 2026-11-13)
-
 Fresh game functions: bare INCLUDE_ASM, 100-256 instructions, no hard-functions row.
 Read `docs/matching-log.md` "## gamefresh12" and "## gamefresh10", and the rows of
 `func_00395040` and `func_0039B4A0` (game_38C400) and `func_00385730` (game_385700).
