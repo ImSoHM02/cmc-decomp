@@ -68,12 +68,8 @@ typedef struct UnkView {
     /* 0x08 */ UnkCamera *camera;
 } UnkView;
 
-/* The int list of game_341B00 (__ct__10UnkIntListFv constructs, __dt__10UnkIntListFv destroys). */
+/* The int list of game_341B00 (UnkIntList, game/actor.h). */
 typedef struct UnkIntNode UnkIntNode;
-typedef struct UnkIntList {
-    /* 0x00 */ UnkIntNode *head;
-    /* 0x04 */ s32 count;
-} UnkIntList;
 
 /* An RGBA colour, copied byte by byte. */
 typedef struct UnkColor {

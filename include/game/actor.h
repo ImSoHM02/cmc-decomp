@@ -93,8 +93,25 @@ typedef struct UnkActorSkill {
     /* 0x7 */ char pad7;
 } UnkActorSkill;
 
-/* One of the 32 battle actors at D_004FEA30. */
-typedef struct UnkActor {
+struct UnkIntNode;
+
+/* The int list of game_341B00: the first node and the node count. Constructed by
+ * __ct__10UnkIntListFv (0x341C30) and destroyed by __dt__10UnkIntListFv (0x341C40); the
+ * game's own callers show both, and a local's destructor gets the flag -1. */
+struct UnkIntList {
+    UnkIntList();
+    ~UnkIntList();
+
+    /* 0x00 */ UnkIntNode *head;
+    /* 0x04 */ s32 count;
+};
+
+/* The part of an actor before its list (0x000-0x210). Its constructor is out of line
+ * (__ct__12UnkActorBaseFv, 0x2D77C0, game_2D2310): it calls the members' constructors,
+ * including igMatrix44f's for 0x34 and 0x178 (docs/game-engine.md 3.11). */
+struct UnkActorBase {
+    UnkActorBase();
+
     /* 0x000 */ UnkTransform cur;
     /* 0x034 */ igMatrix44f matrix;
     /* 0x074 */ u16 entry;
@@ -179,12 +196,17 @@ typedef struct UnkActor {
     /* 0x200 */ f32 unk200;
     /* 0x204 */ s32 unk204;
     /* 0x208 */ char pad208[8];
+    /* 0x210 */
+};
+
+/* One of the 32 battle actors at D_004FEA30. */
+struct UnkActor : UnkActorBase {
     /* 0x210 */ void *unk210;
     /* 0x214 */ s32 unk214;
     /* 0x218 */ igObject *effects[8];
     /* 0x238 */ u8 effectIds[8];
     /* 0x240 */
-} UnkActor;
+};
 
 /* Copies an actor's transform and matrix to another actor (game_2E1850, game_2CF6A0). */
 inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
