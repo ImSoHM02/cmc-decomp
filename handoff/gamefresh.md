@@ -29,5 +29,12 @@ Open targets, in order:
    id list calling `func_0032C250(&state, actor, target, 0, 1)` with a stack `UnkSlotState`),
    then `func_0037BC20`, `func_00378830`, `func_0037B5F0` (game_378090), `func_00386D40`,
    `func_003875F0` (game_385700), `func_003ABCB0` (game_3A63C0).
+   `func_0039A4C0` draft (114 diff, 204 vs 212 words; not committed, `build/gamefresh12/d2.txt`
+   in gamefresh12's worktree): `(UnkActor *actor, u8 *list, u16 count)`, a new `u16 unk168` at
+   actor 0x168 (read `lhu` and `(s16)` `lh`), locals `s32 i; s16 limit; UnkSlotState state;
+   u8 owner` in that order (gives the game's saved registers). Left: the card-id block inside
+   the loop is a different spelling (the rank chain repeats `slti 6` and ends `li 3; nop`, 8 more
+   words: try a ternary chain or a second inline), the owner compare masks `andi s7,0xFF`, and
+   the `== 1` constant kept in `a1` and reused as rank 1.
 2. `func_0039B4A0` per its row (`u8` parameter, `s32` local copy at entry).
 3. `func_00395040` per its row; `func_00385730` (4 diff); `func_003A8B30` (5 diff).
