@@ -11282,7 +11282,40 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AAA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AB90);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AC80);
+/* Sorts a list of 4-byte items in place: an insertion sort that swaps out-of-order neighbours
+   through a scratch item (memmove) and restarts each pass one before the first swap. */
+extern "C" void func_0013AC80(igDataList* list, int (*compare)(const void*, const void*)) {
+    int start;
+    int i;
+    int count;
+    void* temp;
+    int* item;
+    int* prev;
+    count = list->_count;
+    start = 1;
+    if (count < 2) {
+        return;
+    }
+    temp = func_00160BA0(list, 4);
+    while (start > 0) {
+        prev = (int*)list->_data + (start - 1);
+        i = start;
+        start = 0;
+        for (; i < count; i++) {
+            item = (int*)list->_data + i;
+            if (compare(prev, item) > 0) {
+                memmove(temp, item, 4);
+                memmove(item, item - 1, 4);
+                memmove(item - 1, temp, 4);
+                if (start == 0) {
+                    start = i > 1 ? i - 1 : 1;
+                }
+            }
+            prev = item;
+        }
+    }
+    func_00160D80(list, temp);
+}
 
 extern "C" void func_0013ADA0(igStringRefList* list, const igStringRef* value) {
     int count = list->_count;
@@ -11558,7 +11591,37 @@ extern "C" int func_0013BBF0(igDirectory* dir, igObject* object, const char* nam
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BC80);
+/* Binary search of the directory for object by the entry field's value: the index of the
+   match, else the place to insert it; -1 without a field. */
+extern "C" int func_0013BC80(igDirectory* dir, igMetaField* field, igObject* object) {
+    int low;
+    int high;
+    int mid;
+    igObject* value;
+    if (!field) {
+        return -1;
+    }
+    if (dir->_count <= 0) {
+        return 0;
+    }
+    high = dir->_count - 1;
+    low = 0;
+    while (low < high) {
+        mid = (low + high) >> 1;
+        value = *(igObject**)((char*)func_0013B450(dir, mid) + field->_offset);
+        if (value < object) {
+            low = mid + 1;
+        } else if (object < value) {
+            high = mid - 1;
+        } else {
+            return mid;
+        }
+    }
+    if (*(igObject**)((char*)func_0013B450(dir, low) + field->_offset) < object) {
+        low++;
+    }
+    return low;
+}
 
 extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* name, igDirEntry::ResolveMethod method) {
     int index = 0;
@@ -14212,7 +14275,24 @@ extern "C" igResult func_00147840(igIGBFile* file) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147840);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147A10);
+extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap);
+
+/* Builds the entry buffer: sums the unique entries' sizes, allocates it and writes each entry. */
+extern "C" igResult func_00147A10(igIGBFile* file) {
+    int i;
+    char* place;
+    file->_entryBufferSize = 0;
+    file->_entryCount = file->_uniqueEntryList->_count;
+    for (i = 0; i < file->_entryCount; i++) {
+        file->_entryBufferSize += func_0015FAE0((igObject*)func_0013B310(file->_uniqueEntryList, i));
+    }
+    file->_dirBuf = (char*)file->_temporaryMemoryPool->alloc(file->_entryBufferSize, 16);
+    place = file->_dirBuf;
+    for (i = 0; i < file->_entryCount; i++) {
+        place += func_0015FBB0((igObject*)func_0013B310(file->_uniqueEntryList, i), place, NULL, file->_metaObjectListInFile, file->_endianSwap);
+    }
+    return D_0042B270;
+}
 
 /* Builds the index buffer: a header (size, count), then for each entry its index in the sorted
    unique entry list as a short (-1 when absent). */
@@ -14265,7 +14345,23 @@ extern "C" igResult func_00147CC0(igIGBFile* file) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147CC0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00147FA0);
+/* Builds the entry buffer from the file's own entries: sums their sizes, allocates it and
+   writes each entry (func_00147A10 over the unique entries). */
+extern "C" igResult func_00147FA0(igIGBFile* file) {
+    int i;
+    char* place;
+    file->_entryBufferSize = 0;
+    file->_entryCount = file->_count;
+    for (i = 0; i < file->_entryCount; i++) {
+        file->_entryBufferSize += func_0015FAE0((igObject*)((igDirEntry**)file->_data)[i]);
+    }
+    file->_dirBuf = (char*)file->_temporaryMemoryPool->alloc(file->_entryBufferSize, 16);
+    place = file->_dirBuf;
+    for (i = 0; i < file->_entryCount; i++) {
+        place += func_0015FBB0((igObject*)((igDirEntry**)file->_data)[i], place, NULL, file->_metaObjectListInFile, file->_endianSwap);
+    }
+    return D_0042B270;
+}
 
 extern "C" igResult func_00148090(igIGBFile* file) {
     int i;
@@ -14356,7 +14452,27 @@ extern "C" igResult func_001484C0(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148500);
+extern const char D_00429EC0[];
+
+/* Frees the write buffers and prints the entry count to stderr. */
+extern "C" igResult func_00148500(igIGBFile* file) {
+    file->_temporaryMemoryPool->vfuncF4(file->_metaObjectBuffer);
+    file->_metaObjectBuffer = NULL;
+    file->_temporaryMemoryPool->vfuncF4(file->_dirBuf);
+    file->_dirBuf = NULL;
+    file->_temporaryMemoryPool->vfuncF4(file->_objBuf);
+    file->_objBuf = NULL;
+    file->_temporaryMemoryPool->vfuncF4(file->_mfBuf);
+    file->_mfBuf = NULL;
+    file->_temporaryMemoryPool->vfuncF4(file->_alignmentBuffer);
+    file->_alignmentBuffer = NULL;
+    if (file->_indexBuffer) {
+        file->_temporaryMemoryPool->vfuncF4(file->_indexBuffer);
+    }
+    fprintf(stderr, D_00429EC0, file->_count);
+    fflush(stderr);
+    return D_0042B270;
+}
 
 extern "C" igResult func_00148600(igIGBFile* file) {
     if (file->_infoList->_count > 0) {
@@ -15000,7 +15116,20 @@ extern "C" void func_0014B4C0(igIGBFile* file) {
     file->_chunk = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc0C__9igIGBFileFv);
+/* Hands each entry its object from the reference list, drops the list and releases the base. */
+void igIGBFile::vfunc0C() {
+    if (_refList) {
+        int i;
+        int count;
+        count = _refList->_count;
+        for (i = 0; i < count; i++) {
+            ((igDirEntry**)_data)[i]->vfunc68((igObject*)((void**)_refList->_data)[i]);
+        }
+        _refList = NULL;
+    }
+    _refList = NULL;
+    igDirectory::vfunc0C();
+}
 
 /* Reads the info list's directory index when the file has one and holds that entry's list. */
 extern "C" igResult func_0014B760(igIGBFile* file) {
@@ -15282,7 +15411,29 @@ int igIGBFile::vfunc80() {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014C620);
+/* Grows the read chunk to at least size bytes: the forced chunk size, else the file's optimal
+   read size, rounded up to 4 and allocated at the file's page alignment. */
+extern "C" igResult func_0014C620(igIGBFile* file, int size) {
+    if (file->_chunkSize >= size) {
+        return D_0042B270;
+    }
+    if (file->_chunk) {
+        file->_temporaryMemoryPool->vfuncF4(file->_chunk);
+    }
+    file->_chunkSize = file->_forceChunkSize;
+    if (file->_chunkSize < 0) {
+        file->_chunkSize = file->_file->_optimalReadChunkSize;
+    }
+    if (file->_chunkSize < size) {
+        file->_chunkSize = size;
+    }
+    file->_chunkSize = (file->_chunkSize + 3) & ~3;
+    file->_chunk = (char*)file->_temporaryMemoryPool->alloc(file->_chunkSize, file->_file->_pageSize);
+    if (!file->_chunk) {
+        return D_0042B278;
+    }
+    return D_0042B270;
+}
 
 igResult igIGBFile::vfunc7C() {
     int count;
@@ -15392,7 +15543,35 @@ void __internalObjectList::vfunc24() {
     _data = NULL;
 }
 
+#ifdef NON_MATCHING
+extern "C" void* func_00160C80(igObject* object, void* block, unsigned int size);
+
+/* Grows the list's pointer block past capacity: doubling from 4 up to 0x200 slots, then 0x200
+   at a time; the new slots are zeroed. */
+extern "C" void func_0014CC20(__internalObjectList* list, int capacity) {
+    int oldCapacity;
+    int newCapacity;
+    if (capacity < (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*)))) {
+        return;
+    }
+    oldCapacity = list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*));
+    newCapacity = oldCapacity;
+    if (newCapacity == 0) {
+        newCapacity = 4;
+    }
+    while (newCapacity <= capacity) {
+        if (newCapacity < 0x200) {
+            newCapacity *= 2;
+        } else {
+            newCapacity += 0x200;
+        }
+    }
+    list->_data = (igObject**)func_00160C80(list, list->_data, newCapacity * sizeof(igObject*));
+    memset(oldCapacity + list->_data, 0, (newCapacity - oldCapacity) * sizeof(igObject*));
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014CC20);
+#endif
 
 /* The first object in the list whose string field (at field's offset) equals value, or NULL. */
 extern "C" igObject* func_0014CD10(__internalObjectList* list, igMetaField* field, const char* value) {
