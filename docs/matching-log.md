@@ -7731,3 +7731,20 @@ same kept null test on the buffer address as igIntMetaField's `vfuncDC` row.
 ## alch451
 - Exact and bare (full build OK): igMallocMemoryPool `vfunc15C` (284 bytes) and `vfunc160` (108 bytes), first try: igArenaMemoryPool's pair without the aligned-block (0xAAAAAAAF) step, over `igMallocBlockHeader`, with a twin static inline `int UnkMallocCanShare(pool, other)` (same shape as `UnkArenaCanShare`, ruling alch449 pending). `func_00180CF0` (igElfFile section-header dump, 372 bytes, first try): igElfFile `vfunc70`'s shape over `igElfSectionHeader`; `index` passes straight through a1; a `char flags[128]` buffer for func_00180900. `func_00185FE0` (igOsServices slot: set the page state of a range, 376 bytes, first try) and `func_00186280` (find a run of free pages, 384 bytes, third try): the third try was declaration order only: `result, pages, firstTable, lastTable, last, ...` gives s5, s4, s6, s7, fp; colouring is not positional (two other orders swapped s4/s6/s7).
 - Target 1 (canShareWith inline in the class) not tried: no time left for a header change plus a second full build.
+
+## alch453
+alchemy_1169E0 upper half (chain alch1169lo), after alch451.
+- Ruling alch449's queued test, tried once, not adopted: each pool's `vfunc160` defined inline in
+  its class (`int index = other->vfunc154(); if (_poolIndex < 0x40 && index >= 0x40) return false;
+  return true;`) and called as `igArenaMemoryPool::vfunc160(pool)` / `igMallocMemoryPool::vfunc160(pool)`
+  from `vfunc15C`. Both `vfunc15C` kept their sizes (348 and 284 bytes), but the class-inline
+  `vfunc160` copies are emitted weak (`W`) and 88 bytes, not the target's 108 in place, and the link
+  overflowed small data. The helpers `UnkArenaCanShare`/`UnkMallocCanShare` stay.
+- Exact and bare (full build OK): `func_00185ED0` (igOsServices slot, memory summary, 244 bytes,
+  second try: C89 order `i, top, counts[4]`; `top, i` swapped s0/s1). igMallocMemoryPool
+  `vfunc140` (block belongs to this pool, 148 bytes, first try): `vfuncF4`'s header walk plus
+  `func_00152790(header->_isLarge == 0 ? small : large) == this` after `if (!header) return false;`
+  (the arena twin's row has the opposite layout; the malloc one took the ternary as written).
+- Guarded with a row: `func_00186160` (range all free, 11 lines, s0/s1/s2 colouring only).
+  `table = startTable;` before `if (size == 0) return 0;` and a `break` on `state != 1` gave the
+  target's branch layout.
