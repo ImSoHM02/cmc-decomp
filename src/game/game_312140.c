@@ -10,6 +10,8 @@
 #include "alchemy/igGeometryAttr.h"
 #include "alchemy/igTransform.h"
 #include "alchemy/igMatrixStack.h"
+#include "alchemy/igDataPumpInfo.h"
+#include "alchemy/igDataPumpList.h"
 #include "game/orient.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -490,7 +492,83 @@ void func_00312F30(UnkRefObject *node) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312F30);
 #endif
 
+#ifdef NON_MATCHING
+/* A meta field (igMetaField view): its object's member at `offset`. */
+class UnkMetaFieldView : public UnkRefObject {
+public:
+    /* 0x08 */ s32 offset;
+};
+
+extern "C" {
+extern void *_Meta__20igObjectRefMetaField;
+extern void *_Meta__15igLongMetaField;
+extern void *_Meta__30igDataPumpVec4fLinearInterface;
+extern void *_Meta__16igDataPumpSource;
+extern char D_004418A0[]; /* "_dpi" */
+extern char D_004418A8[]; /* "_source" */
+extern char D_004418B0[]; /* "_timeDuration" */
+/* The meta object's field of that name (0x15DB50). */
+UnkMetaFieldView *func_0015DB50(void *meta, const char *name);
+}
+
+static inline UnkMetaFieldView *UnkObjectRefField_cast(UnkMetaFieldView *field) {
+    if (field != NULL && func_00160B00(field, _Meta__20igObjectRefMetaField)) {
+        return field;
+    }
+    return NULL;
+}
+
+static inline UnkMetaFieldView *UnkLongField_cast(UnkMetaFieldView *field) {
+    if (field != NULL && func_00160B00(field, _Meta__15igLongMetaField)) {
+        return field;
+    }
+    return NULL;
+}
+
+/* An object's member through its meta field of that name. */
+static inline UnkRefObject *UnkObject_refField(UnkRefObject *object, char *name) {
+    UnkMetaFieldView *field = UnkObjectRefField_cast(func_0015DB50(object->getMeta(), name));
+    return *(UnkRefObject **)((u8 *)object + field->offset);
+}
+
+static inline s64 UnkObject_longField(UnkRefObject *object, char *name) {
+    UnkMetaFieldView *field = UnkLongField_cast(func_0015DB50(object->getMeta(), name));
+    return *(s64 *)((u8 *)object + field->offset);
+}
+
+static inline UnkRefObject *UnkPumpInterface_cast(UnkRefObject *object) {
+    if (object != NULL && func_00160B00(object, _Meta__30igDataPumpVec4fLinearInterface)) {
+        return object;
+    }
+    return NULL;
+}
+
+static inline UnkRefObject *UnkPumpSource_cast(UnkRefObject *object) {
+    if (object != NULL && func_00160B00(object, _Meta__16igDataPumpSource)) {
+        return object;
+    }
+    return NULL;
+}
+
+/* The time duration of the last data pump's source: each pump's "_dpi" interface, its
+   "_source" and that source's "_timeDuration", found through the meta fields. */
+extern "C" s64 func_003130B0(igDataPumpInfo *info) {
+    s64 duration = 0;
+    igDataPumpList *list = info->getDataPumpList();
+    s32 i;
+
+    for (i = 0; i < list->getCount(); i++) {
+        UnkRefObject *pump = (UnkRefObject *)list->get(i);
+        UnkRefObject *dpi = UnkPumpInterface_cast(UnkObject_refField(pump, D_004418A0));
+        UnkRefObject *source = UnkPumpSource_cast(UnkObject_refField(dpi, D_004418A8));
+
+        duration = UnkObject_longField(source, D_004418B0);
+    }
+    return duration;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003130B0);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_003132A0(UnkRefObject *node, s32 depth) {

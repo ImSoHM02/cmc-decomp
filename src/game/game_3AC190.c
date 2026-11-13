@@ -833,7 +833,99 @@ s32 func_003B1070(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B1110);
+/* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
+typedef struct UnkCardExp {
+    /* 0x00 */ char pad00[0x15];
+    /* 0x15 */ u8 exp; /* the experience a defeated card gives */
+    /* 0x16 */ char pad16[6];
+} UnkCardExp;
+extern "C" UnkCardExp D_00417800[];
+extern "C" s32 func_0038C510(s8 diff, u16 value);
+extern "C" void func_0039AFA0(UnkActor *actor, u16 amount);
+
+s32 func_003B1110(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkSlotState *state = &D_004FE0E0.attackerState;
+    s32 which;
+    if ((u16)func_003189D0(0x445, 2)) {
+        D_0048FD40.pos += 1;
+        return 1;
+    }
+    which = op[0];
+    if (which == 0) {
+        UnkActor *actor = D_004FE0E0.attacker;
+        UnkActor *other;
+        UnkActorInfo *otherInfo;
+        UnkActorInfo *info;
+        UnkCardExp *card;
+        if (actor == NULL) {
+            D_0048FD40.pos += 1;
+            return 1;
+        }
+        other = D_004FE0E0.target;
+        if (other == NULL) {
+            D_0048FD40.pos += 1;
+            return 1;
+        }
+        otherInfo = other->info;
+        info = actor->info;
+        if (info->owner == otherInfo->owner) {
+            D_0048FD40.pos += 1;
+            return 1;
+        }
+        card = &D_00417800[otherInfo->id];
+        if (state->damage != 0 && state->bit14_0) {
+            if (state->unk15 != 0) {
+                func_0039AFA0(actor, func_0038C510(otherInfo->level - info->level, card->exp));
+            } else {
+                func_0039AFA0(actor, func_0038C510(otherInfo->level - info->level, card->exp / 10));
+            }
+        }
+        D_004FE966 = actor - D_004FEA30;
+    } else if (which == 1) {
+        UnkActor *other = D_004FE0E0.attacker;
+        UnkActor *actor;
+        UnkCardExp *card;
+        if (other == NULL) {
+            D_0048FD40.pos += 1;
+            return 1;
+        }
+        actor = D_004FE0E0.target;
+        if (actor == NULL) {
+            D_0048FD40.pos += 1;
+            return 1;
+        }
+        if (other->info->owner == actor->info->owner) {
+            D_0048FD40.pos += 1;
+            return 1;
+        }
+        card = &D_00417800[other->info->id];
+        if (state->damage != 0 && state->unk0A != 0 && state->bit14_0) {
+            if (state->bit14_3) {
+                func_0039AFA0(actor, func_0038C510(other->info->level - actor->info->level, card->exp));
+            } else {
+                func_0039AFA0(actor, func_0038C510(other->info->level - actor->info->level, card->exp / 10));
+            }
+        }
+        D_004FE966 = actor - D_004FEA30;
+    } else if (which == 2) {
+        UnkActor *actor = D_004FE0E0.attacker;
+        if (actor == NULL) {
+            D_0048FD40.pos += 1;
+            return 1;
+        }
+        actor->unk15C = 0;
+    } else if (which == 2) {
+        UnkActor *actor = D_004FE0E0.target;
+        if (actor == NULL) {
+            D_0048FD40.pos += 1;
+            return 1;
+        }
+        actor->unk15C = 0;
+    }
+    D_0048FD40.pos += 1;
+    return 1;
+}
 
 s32 func_003B1500(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
