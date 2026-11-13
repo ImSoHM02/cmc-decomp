@@ -206,6 +206,83 @@ _LH_OLD = h("8b410c89c281e202000200742b252000000074065d31c05e5bc38b41108b5424145
             "5959740a5d31c05e5bc38d442000b8010000005d5e5bc30000000000")
 assert len(_LH_CODE) <= len(_LH_OLD)
 
+# sr_callskip (cpatch10): the game's compiler strength-reduces `base + i * size` in loops without a
+# call and leaves it alone in loops with one (kdsurvey1), the same condition the back end's invariant
+# pass tests (0x4a3cc0, instruction flag 8). 2.3's IR does the reduction in the per-loop routine
+# 0x4ca200 ("Found reduction in strength", 0x4ca8e8): a first scan of the loop's expressions
+# (0x4ca787) marks candidates (0x4c84b0, node flag 0x800), a second (0x4ca845) rewrites them. Both
+# run when 0x50d14d is clear and 0x50d153 (opt_strength_reduction) is set. The patch diverts the
+# second flag test's `je` (0x4ca781) to a cave that, after the same `je`, walks the blocks in the
+# loop's bit set (0x50c620; block list 0x50c380, index word +0, next +0x32) and their IR nodes
+# (first +0xe, last +0x12, next +0x2a); a node of type 0xb (a call: the kill-set builder 0x4b6080
+# kills every variable for it) sends it past both scans to 0x4ca9ba. The cave sits in the zero
+# slack of .rdata (VirtualSize 0x22d, raw size 0x400), which gets execute permission; it finds the
+# globals from its own address, so it needs no relocation.
+# Not in any build: scored on the whole game (cpatch10) it lost 14 exact functions (func_002AC200 and
+# func_0030C3B0 are loops with a call that the game does reduce), 103 worse, 6 closer.
+_SR = 0x519230
+_SR_HERE = _SR + 0xC                       # address the call/pop puts in edx
+_SR_CAVE = (h("0f84") + rel32(_SR + 6, 0x4CA82B)           # je 0x4ca82b (the replaced je)
+            + h("53 e800000000 5a")                       # push ebx; call +0; pop edx
+            + h("8b9a") + struct.pack("<i", 0x50C620 - _SR_HERE)   # mov ebx,[loop block set]
+            + h("8b82") + struct.pack("<i", 0x50C380 - _SR_HERE)   # mov eax,[block list head]
+            + h("85c0 7431")                              # L1: test eax,eax; je none
+            + h("0fb708 89ca c1ea05 3b13 731a")           # movzx ecx,word [eax]; index >= set size: next
+            + h("0fa34b04 7314")                          # bt [ebx+4],ecx; jnc next (not in the loop)
+            + h("8b480e")                                 # mov ecx,[eax+0xe] (first node)
+            + h("e30f")                                   # L2: jecxz next
+            + h("80390b 740f")                            # cmp byte [ecx],0xb (call); je found
+            + h("3b4812 7405")                            # cmp ecx,[eax+0x12] (last node); je next
+            + h("8b492a ebef")                            # mov ecx,[ecx+0x2a]; jmp L2
+            + h("8b4032 ebd1")                            # next: mov eax,[eax+0x32]; jmp L1
+            + h("5b e9") + rel32(_SR + 0x4E, 0x4CA9BA)    # found: pop ebx; jmp past both scans
+            + h("5b e9") + rel32(_SR + 0x54, 0x4CA787))   # none: pop ebx; jmp to the first scan
+assert len(_SR_CAVE) == 0x54
+
+# sr_callshl (cpatch10): sr_callskip is too broad. The game reduces `i * 0x30` in func_002AC200's loop,
+# which calls strncmp, but not `i * 4` in func_002ADD50's. The IR holds `i * 2^k` as a shift (node type
+# 3, operator 0x11, which the rewrite at 0x4ca8f3 turns into a multiply) and other sizes as a multiply,
+# so the rule that fits both is: in a loop that contains a call, a shift is not a candidate. The patch
+# wraps the candidate test 0x4c84b0 (called at 0x4ca7e0 with the expression's node first): when it
+# accepts a shift node, the wrapper walks the loop's blocks as sr_callskip does and answers 0 if one of
+# their nodes is a call (type 0xb). Same .rdata cave place as sr_callskip (the two are alternatives).
+# Not in any build either: 12 exact functions lost, 83 worse, 4 closer (func_0030C3B0 reduces `i * 4`
+# with a call in the loop, so the shift rule is wrong too).
+def _sr2_code():
+    c, lab, fix = bytearray(), {}, []
+
+    def put(hx, j=None):
+        if j:
+            fix.append((len(c) + len(bytes.fromhex(hx)) - 1, j))
+        c.extend(bytes.fromhex(hx))
+    put("ff742410" * 4)                              # re-push the four arguments
+    c.extend(call(_SR + len(c), 0x4C84B0))           # call the candidate test
+    put("83c410 85c0"); put("74 00", "out")          # add esp,16; test eax,eax; je out
+    put("8b4c2404 803903"); put("75 00", "out")      # mov ecx,[esp+4] (node); cmp byte [ecx],3; jne out
+    put("80790111"); put("75 00", "out")             # cmp byte [ecx+1],0x11 (shift); jne out
+    put("50 53 e800000000 5a")                       # push eax; push ebx; call +0; pop edx
+    here = _SR + len(c) - 1
+    put("8b9a" + struct.pack("<i", 0x50C620 - here).hex())   # mov ebx,[loop block set]
+    put("8b82" + struct.pack("<i", 0x50C380 - here).hex())   # mov eax,[block list head]
+    lab["L1"] = len(c); put("85c0"); put("74 00", "none")
+    put("0fb708 89ca c1ea05 3b13"); put("73 00", "next")     # index >= set size: next
+    put("0fa34b04"); put("73 00", "next")                    # bt; jnc next (not in the loop)
+    put("8b480e")                                            # first node
+    lab["L2"] = len(c); put("e3 00", "next")
+    put("80390b"); put("74 00", "found")                     # a call
+    put("3b4812"); put("74 00", "next")                      # last node
+    put("8b492a"); put("eb 00", "L2")
+    lab["next"] = len(c); put("8b4032"); put("eb 00", "L1")
+    lab["found"] = len(c); put("5b 58 31c0 c3")              # pop ebx; pop eax; xor eax,eax; ret
+    lab["none"] = len(c); put("5b 58")                       # pop ebx; pop eax (the test's answer)
+    lab["out"] = len(c); put("c3")
+    for at, j in fix:
+        c[at] = (lab[j] - (at + 1)) & 0xFF
+    return bytes(c)
+
+
+_SR2_CAVE = _sr2_code()
+
 # ---------------------------------------------------------------------------------------
 # 2.3.3-000906: the routine of 2.3-991202 at 0x4a1bxx, opcode in [esp+4]: 0x1a9 (sq) / 0x1a8 (lq).
 _C233 = 0x4ED920
@@ -355,6 +432,18 @@ BASES = {
             "load_hoist": ("as 3.0-011126, the back end hoists a pointer load out of a loop with no store", [
                 (_LH, _LH_OLD, _LH_CODE + bytes(len(_LH_OLD) - len(_LH_CODE))),
                 (_LH_NEXT, bytes(4), _LH_NEXT_CODE),
+            ]),
+            "sr_callskip": ("no IR strength reduction in a loop that contains a call, as the game's compiler", [
+                ("hdr", 0x1D0, h("2d020000"), h("00040000")),  # .rdata VirtualSize to cover the cave
+                ("hdr", 0x1EC, h("40000040"), h("40000060")),  # .rdata characteristics: + execute
+                (0x4CA781, h("0f84a4000000"), jmp(0x4CA781, _SR) + h("90")),
+                (_SR, bytes(len(_SR_CAVE)), _SR_CAVE),
+            ]),
+            "sr_callshl": ("no IR strength reduction of a shift in a loop that contains a call, as the game's compiler", [
+                ("hdr", 0x1D0, h("2d020000"), h("00040000")),  # as sr_callskip
+                ("hdr", 0x1EC, h("40000040"), h("40000060")),
+                (0x4CA7E0, call(0x4CA7E0, 0x4C84B0), call(0x4CA7E0, _SR)),
+                (_SR, bytes(len(_SR2_CAVE)), _SR2_CAVE),
             ]),
             # The pass's eligibility test (2.3 0x4a3cc0, 3.0 0x4ac970) skips loops of more than 100
             # instructions in 2.3 and more than 200 in 3.0 (`cmp ecx,0xc8; jg`). eax is 0 here.
