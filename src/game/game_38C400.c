@@ -142,7 +142,7 @@ void func_0039B130(s32 index);
 void func_0039B190(s32 index);
 void func_0039B2B0(s32 index);
 s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3);
-u8 func_0039B4A0(s32 id, s32 level, u8 arg2, s32 arg3);
+u8 func_0039B4A0(s32 id, s32 level, u8 value, s32 flag);
 s32 func_0038C590(void); void func_0038D180(UnkActor *actor, s32 id, s32 mode);
 void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
  s32 func_00390F30(void); void func_003916E0(UnkActor *actor, s32 arg1);
@@ -888,7 +888,60 @@ s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3) {
     return index;
 }
 
+#ifdef NON_MATCHING
+/* Takes the first free one of the 50 item records (the active player's in the second battle mode,
+ * flag 0x445) for card `id` and its first free part record (func_0039B770), and returns its
+ * number, 50 when all are taken; card 0x115 takes only a part record and returns 50. */
+u8 func_0039B4A0(s32 id, s32 level, u8 value, s32 flag) {
+    u8 player = D_0048FDE0.vars.side;
+    s32 i;
+
+    if ((u16)id == 0x115) {
+        func_0039B770(id, level, value, 1);
+        return 0x32;
+    }
+    if ((u16)func_003189D0(0x445, 2) == 2) {
+        UnkBattleState *state = D_00493350[player];
+
+        i = 0;
+        do {
+            if (!state->items[i].present) {
+                UnkBattleItem *item = &state->items[i];
+
+                item->present = 1;
+                item->flag1 = flag;
+                item->id = id;
+                item->unk0_14 = 0;
+                item->level = level;
+                item->unk2_4 = value;
+                item->sub = func_0039B770(id, level, value, 1);
+                break;
+            }
+            i++;
+        } while (i < 0x32);
+    } else {
+        i = 0;
+        do {
+            if (!D_0048FDE0.items[i].present) {
+                UnkBattleItem *item = &D_0048FDE0.items[i];
+
+                item->present = 1;
+                item->flag1 = flag;
+                item->id = id;
+                item->unk0_14 = 0;
+                item->level = level;
+                item->unk2_4 = value;
+                item->sub = func_0039B770(id, level, value, 1);
+                break;
+            }
+            i++;
+        } while (i < 0x32);
+    }
+    return i;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B4A0);
+#endif
 
 /* Takes the first free one of card `id`'s five part records (the active player's in the second
  * battle mode, flag 0x445) and returns its number, 5 when all are taken; card 0x115 always

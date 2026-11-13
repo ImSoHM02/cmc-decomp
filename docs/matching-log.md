@@ -7203,3 +7203,10 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - `func_00387B50`: `s32 n` with `level`/`unk2_4` through `D_0048FDE0.items[n]` keeps `n` in a saved register (113 diff, 137 words). The colouring rows (`func_0037CAA0`, `func_00389E30`, `func_003A9030`): one try each on their next steps, no gain.
 - Skipped: `func_003882E0`, `func_003884D0`, `func_003886C0` (game_385700): the same mode switch as `func_00388150`, blocked by known differences 9 and 24.
 - Scripts in `build/gamefresh7/` (from gamefresh5's): `t.sh`, `put.py`, `getblk.py`, `addrow.py`, `unguard.py`, `blockscan.py`, `app.py`, `movrow.py`, `cands.txt`.
+
+## gamefresh10
+- Exact: `func_0039B770` (game_38C400, 640 bytes). Levers: the counter declared first (`s32 i = 0;` before `u8 player`, gives `i` its `s0`), the card `s32 id = (u16)card` local, a second index `j = id * 5` stepped with `i` (the game keeps both, `id * 5 + i` recomputes it), the three part setters written out, and an `s32` return with `return (u8)i;` (a `u8` return type gives a plain move, the game masks).
+- Guarded with rows: `func_00385730` (game_385700, 4 diff: case 2's scheduling around the stack argument's `sw`), `func_0039B4A0` (game_38C400, 120 diff with the `u8` parameter its exact caller `func_0039B390` needs; 32 diff with `s32`).
+- `func_00385730`: a module-local get-or-create inline (`scriptBuffer()`) as memcpy's first argument gives the game's load order (call arguments are evaluated first). Ruling asked: `return (u8)i` in a function returning `s32` (`func_0039B770`) and the get-or-create inline.
+- blockscan flags in the four units are unchanged from gamefresh7's list.
+- Scripts in `build/gamefresh10/` (from gamefresh7's): `t.sh`, `put.py`, `getblk.py`, `addrow.py`, `app.py`, `movrow.py`, `unguard.py`, `blockscan.py`, `cands.txt`.

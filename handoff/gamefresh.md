@@ -1,36 +1,34 @@
-# gamefresh hand-off (gamefresh7, 2026-11-13)
+# gamefresh hand-off (gamefresh10, 2026-11-13)
 
 Fresh game functions: bare INCLUDE_ASM, 100-256 instructions, no hard-functions row.
-Read `docs/matching-log.md` "## gamefresh7" and the hard-functions rows marked `open (gamefresh7)`:
-`func_003AA330`, `func_003A8B30`, `func_003A6870` (game_3A63C0), `func_0038AC50` (game_385700).
+Read `docs/matching-log.md` "## gamefresh10" and the rows of `func_00385730` (game_385700)
+and `func_0039B4A0` (game_38C400).
 
-Scripts (copy from gamefresh7's `build/gamefresh7/`, fix the lane name in `t.sh` and
-`blockscan.py`): `t.sh UNIT TAG` (try.sh on `TAG.txt`), `put.py UNIT FUNC BLOCKS [guard]`,
-`getblk.py game/UNIT FUNC OUT`, `addrow.py ROWFILE`, `app.py DST SRC`, `movrow.py`,
-`unguard.py`, `blockscan.py`, `cands.txt`. equiv_check runs with
-`build/tools-shared/venv/Scripts/python.exe`; rebuild `build/objdiff/src/game/UNIT.c.o` first.
+Scripts (copy from gamefresh7's or gamefresh10's `build/<lane>/`, fix the lane name in `t.sh`
+and `blockscan.py`): `t.sh UNIT TAG` (try.sh on `TAG.txt`), `put.py UNIT FUNC BLOCKS [guard]`,
+`addrow.py ROWFILE`, `app.py DST SRC`, `ins.py FILE LINE SRC`, `blockscan.py`, `cands.txt`.
 
-What worked (gamefresh7):
-- A store after an `if`/`else` that the game duplicates into both arms: write it in each arm.
-- `D_0041AB90[..].unk07` folds +7 into `%lo` (equiv_check WARN); a `UnkCardDef *def` local
-  gives the game's `lbu 7(base)`.
-- `x1 > size->w` gives `slt at`, `size->w < x1` gives `slt v0` (variables too).
-- An if/else-if chain where the game compares 0, 1, 0xFF, 0xFE in order (a switch reverses it).
-- `s32 who` for a byte operand compared several times (a `u8` adds `andi`).
+What worked (gamefresh10, `func_0039B770` exact):
+- Saved-register order: the loop counter declared before `u8 player` takes `s0`; a card id the
+  game masks once at entry is an `s32 id = (u16)card;` local, not a `u16` parameter.
+- A loop the game runs with both an index and its byte offset: a second index `j = id * 5`
+  stepped next to `i` (`parts[j]`), not `parts[id * 5 + i]`.
+- `andi v0, s0, 0xFF` at the return: `s32` return type with `return (u8)i;` (a `u8` return type
+  gives a plain move). Asked for a ruling.
+- A get-or-create global as a call argument whose load comes first: a module-local inline
+  (`scriptBuffer()`), since call arguments are evaluated first. Asked for a ruling.
 
 Avoid:
-- The mode-switch family of `func_00388150` (`func_003882E0`, `func_003884D0`, `func_003886C0`):
-  known differences 9 and 24.
-- More declaration-order tries on the colouring rows (`func_0037CAA0`, `func_00389E30`,
-  `func_003A9030`, `func_003AA330`): five lanes found nothing.
+- `func_00385730`'s case 2: arg declared first or at function scope, a `file` local, a code
+  pointer inline and a `const s32 &` parameter were all the same or worse.
+- The mode-switch family of `func_00388150` (known differences 9 and 24) and more
+  declaration-order tries on the colouring rows (`func_0037CAA0`, `func_00389E30`, `func_003A9030`,
+  `func_003AA330`).
 
 Open targets, in order:
-1. `func_003A6870` and `func_0038AC50`: first check whether their extra `nop`s (loop top; after the
-   mask `sd`) are a known difference; if so cite it in the rows and move on.
-2. `func_003A8B30` (5 diff): the rows' next step (an attr test through a byte view `& 0xF`).
-3. `func_00387B50`: the untried 2-D `items[5][10]` view.
-4. The rest of `cands.txt` in game_378090, game_38C400 after `blockscan.py`: untried are
-   `func_0037BC20`, `func_00378830`, `func_0037B5F0` (game_378090), `func_0039B770`,
-   `func_00395040`, `func_0039B4A0`, `func_003916E0`, `func_00396470`, `func_0039A4C0`
-   (game_38C400; check each for a row first), then game_385700's `func_00385730`,
-   `func_00386D40`, `func_003875F0`, and game_3A63C0's `func_003ABCB0`.
+1. `func_0039B4A0` (120 diff; 32 with an `s32 value`, which breaks its caller): see its row.
+2. Untried in cands.txt: `func_00395040`, `func_003916E0`, `func_00396470`, `func_0039A4C0`
+   (game_38C400), `func_0037BC20`, `func_00378830`, `func_0037B5F0` (game_378090),
+   `func_00386D40`, `func_003875F0` (game_385700), `func_003ABCB0` (game_3A63C0).
+3. `func_003A6870` and `func_0038AC50`: whether their extra `nop`s are a known difference
+   (4 or 33); `func_003A8B30` (5 diff): an attr test through a byte view `& 0xF`.
