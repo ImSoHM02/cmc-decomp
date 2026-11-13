@@ -303,7 +303,42 @@ s32 func_003A7EF0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8010);
 
+extern "C" {
+s32 func_002B75F0(s32 range);
+void func_003187D0(u16 flag);
+void func_00318810(u16 flag);
+void func_00398200(UnkActor *actor, u8 *list, u16 *count);
+}
+
+#ifdef NON_MATCHING
+/* Script opcode: for the current actor, flag 0x456 is set or cleared at random (func_002B75F0(2)),
+ * and so is 0x45C when its card record has attribute 1 and value 5; then func_00398200 fills
+ * the list D_004933B0 for it from an empty one. */
+extern "C" s32 func_003A8B30(void) {
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
+
+    if (func_002B75F0(2) == 0) {
+        func_00318810(0x456);
+    } else {
+        func_003187D0(0x456);
+    }
+    if (D_0041AB90[Actor_cardRecordId(actor)].attr == 1) {
+        if (D_0041AB90[Actor_cardRecordId(actor)].value == 5) {
+            if (func_002B75F0(2) == 0) {
+                func_00318810(0x45C);
+            } else {
+                func_003187D0(0x45C);
+            }
+        }
+    }
+    D_004934C8.menu.index = 0;
+    D_004934C8.menu.count = 0;
+    func_00398200(actor, D_004933B0, &D_004934C8.menu.count);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8B30);
+#endif
 
 s32 func_003A8D10(void) {
     D_004934C8.menu.index++;
