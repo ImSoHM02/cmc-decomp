@@ -7,7 +7,7 @@ applied alone (the try block may have declared it).
 
 Done (matching-log "## alch444" .. "## alch452"), exact and bare. alch452: func_00146B20,
 func_00148A90, igIGBFile `vfunc30`, func_0013BAF0, func_0013FE10, func_0013FF20,
-func_0014B760, func_0013DC60 (8, 2,180 B).
+func_0014B760, func_0013DC60 (8, 2,172 B).
 What worked: plain C straight from the asm; twins written together; `igSemaphoreLock` for
 igEventTracker's stack-copied `_lock`; `x == -1` for `not`/`sltiu`; forward declarations
 (`class igDriverDatabaseEntry;`) for classes defined later in the file.
