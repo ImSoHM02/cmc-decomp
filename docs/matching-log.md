@@ -7620,3 +7620,14 @@ each on the first or second try:
   `igMetaObject* derived = func_0015DF00(meta, i);` gives the target's order (frame 0x70).
 Open: igEventTracker `vfunc70` (vfunc6C's twin; its 4-byte value goes to a stack slot never
 read, which looks like a local array or struct, then `*size` is decoded through the pointer).
+
+## alch446
+
+alchemy_1169E0 below 0x150000 (chain alch1169lower), after alch444.
+- `func_00148140` (igIGBFile, writes the 0x30-byte header; 336 bytes): exact on the first try,
+  written from the asm in `func_00148090`'s style: `header` from `_temporaryMemoryPool->alloc`,
+  `memset`, twelve stores, a `version` local or-ed with the three flag bits, `imf->vfuncC8`
+  under `_endianSwap`, `_file->vfunc6C(header, 4, 12)`, `vfuncF4(header)`.
+- igEventTracker `vfunc70`: three forms of the dead 4-byte local (array, one-field struct,
+  address-taken int) are all dropped by the optimizer; left INCLUDE_ASM with a
+  hard-functions row (a guarded body without the value draws an equiv_check WARN).

@@ -13978,7 +13978,42 @@ extern "C" igResult func_00148090(igIGBFile* file) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00148140);
+/* Writes the IGB file's 0x30-byte header: the buffer sizes and counts, the magic cookie and
+   the version word with the info, external and sharing flags in its top three bits. */
+extern "C" igResult func_00148140(igIGBFile* file) {
+    int* header;
+    int version;
+    header = (int*)file->_temporaryMemoryPool->alloc(0x30, 16);
+    memset(header, 0, 0x30);
+    header[0] = file->_entryBufferSize;
+    header[1] = file->_entryCount;
+    header[2] = file->_metaObjectBufferSize;
+    header[3] = file->_metaObjectCount;
+    header[4] = file->_objectBufferSize;
+    header[5] = file->_objectCount;
+    header[6] = file->_memoryRefBufferSize;
+    header[7] = file->_memoryRefCount;
+    header[8] = file->_metaFieldBufferSize;
+    header[9] = file->_metaFieldCount;
+    header[10] = file->_magicCookie;
+    version = file->_magicVersion;
+    if (file->_hasInfo) {
+        version |= 0x80000000;
+    }
+    if (file->_hasExternal) {
+        version |= 0x40000000;
+    }
+    if (file->_sharingState) {
+        version |= 0x20000000;
+    }
+    header[11] = version;
+    if (file->_endianSwap) {
+        file->imf->vfuncC8(header, 12);
+    }
+    file->_file->vfunc6C(header, 4, 12);
+    file->_temporaryMemoryPool->vfuncF4(header);
+    return D_0042B270;
+}
 
 /* Writes the IGB file's buffers to _file in file order (meta fields, alignments, meta objects,
    the external directory, entries, the index, the info list place, objects), then slot 0x80;
