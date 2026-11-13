@@ -26872,7 +26872,18 @@ extern "C" void func_00183430(igMallocMemoryPool* pool, void* block) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00183590);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc140__18igMallocMemoryPoolFPv);
+/* Whether block belongs to this pool: the pool index from its header (vfunc164's walk). */
+bool igMallocMemoryPool::vfunc140(void* block) {
+    igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
+    if (header->_isLarge == 1) {
+        header = (igMallocBlockHeader*)((char*)block - 12);
+    }
+    if (!header) {
+        return false;
+    }
+    return func_00152790(header->_isLarge == 0 ? header->_poolIndex << 1
+                                               : (header->_poolIndex + (header->_poolIndexHigh << 5)) << 1) == this;
+}
 
 unsigned int igMallocMemoryPool::vfunc13C(void* block) {
     igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
@@ -27719,7 +27730,32 @@ extern "C" unsigned int func_00185EC0() {
     return D_00470C70;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185ED0);
+extern "C" void func_00186BF0(unsigned int* bits, int* counts);
+/* Fills a 0x50-byte memory summary (every word -1 first): the span from the low bound
+   D_003F06A0 to slot 0x30's top (the high bound D_00470C70 when it gives -1), the whole span,
+   and the state-3 and state-1 (free) page counts times 4 KB over every table. */
+extern "C" void func_00185ED0(igOsServices* self, int* info) {
+    unsigned int i;
+    int top;
+    int counts[4];
+    top = self->vfunc30();
+    if (top == -1) {
+        top = D_00470C70;
+    }
+    memset(counts, 0, sizeof(counts));
+    for (i = 0; i < 64; i++) {
+        if (D_00470B70[i]) {
+            func_00186BF0((unsigned int*)D_00470B70[i], counts);
+        }
+    }
+    memset(info, 0xFF, 0x50);
+    info[0] = -1;
+    info[1] = top - D_003F06A0;
+    info[2] = D_00470C70 - D_003F06A0;
+    info[3] = counts[3] << 12;
+    info[4] = counts[1] << 12;
+    info[5] = -1;
+}
 
 extern "C" int func_00185FD0() {
     return 0;
@@ -27764,7 +27800,53 @@ extern "C" igResult func_00185FE0(igOsServices* self, unsigned int value, unsign
     return D_0042B270;
 }
 
+#ifdef NON_MATCHING
+extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index);
+extern "C" unsigned int func_00186B40(unsigned int* bits, unsigned int index, unsigned int count, unsigned int value, unsigned int mask);
+/* Whether all of [address, address + size) is in free (state 1) pages, table by table (missing
+   tables are skipped): 1 when the run from address covers size, 0 otherwise. */
+extern "C" int func_00186160(igOsServices* self, unsigned int address, unsigned int size) {
+    unsigned int end;
+    unsigned int first;
+    unsigned int last;
+    unsigned int startLo;
+    unsigned int endLo;
+    unsigned int startTable;
+    unsigned int endTable;
+    unsigned int table;
+    unsigned int state;
+    unsigned int count;
+    unsigned int* bits;
+    end = address + size;
+    startTable = address >> 26;
+    endTable = end >> 26;
+    startLo = (address & 0x3FFFFFF) >> 12;
+    endLo = (end & 0x3FFFFFF) >> 12;
+    table = startTable;
+    if (size == 0) {
+        return 0;
+    }
+    for (; table <= endTable; table++) {
+        bits = (unsigned int*)D_00470B70[table];
+        if (bits) {
+            first = table > startTable ? 0 : startLo;
+            last = table < endTable ? 0x4000 : endLo;
+            state = func_00186A60(bits, first);
+            if (state != 1) {
+                break;
+            }
+            count = func_00186B40(bits, first, size, last - first, state);
+            if (count >= size) {
+                return 1;
+            }
+            size -= count;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00186160);
+#endif
 
 extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index);
 extern "C" unsigned int func_00186B40(unsigned int* bits, unsigned int index, unsigned int count, unsigned int value, unsigned int mask);
