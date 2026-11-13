@@ -7175,3 +7175,14 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - `func_003A9CC0` (game_3A63C0) exact, 464 bytes: `s32 value`, `value = (u8)D_0041AB90[...].value;` and `(u8)value == op[2]` (ruling asked on the `(u8)` of the 8-bit bitfield). A `static inline u8` getter does not inline: it calls the inline `Actor_cardRecordId`, which then stays a call (94 words).
 - `func_003A9030` (game_3A63C0) guarded, 73 diff: switch cases written `4, 3, 1` give the game's compare order 1, 3, 4 (2.3 emits the compare chain in reverse source order); the rest is colouring and `mode`'s mask (row). equiv_check NOTE only.
 - Scripts in `build/gamefresh5/`: `t.sh`, `put.py`, `getblk.py`, `addrow.py`, `movrow.py FUNC LEVERFILE` (moves a row to hard-functions-done), `app.py DST SRC` (appends a file), `unguard.py FILE A B C` (drops an `#ifdef NON_MATCHING` copy left by `put.py` on a guarded function).
+
+## gamefresh7
+
+- No function made exact. Five guarded with rows (all equiv_check OK): `func_003AA330`, `func_003A8B30`, `func_003A6870` (game_3A63C0), `func_0038AC50` (game_385700), and `func_00387B50` re-tried.
+- `func_003AA330` (62 diff, colouring only): `D_004FE116 = 0` written in both arms of the final `if` gives the game's duplicated tail (2 words short after the `if`). Indexing `D_0041AB90[..].unk07` folds the +7 into the `%lo` and equiv_check reads that as a WARN; a `UnkCardDef *def` local gives the game's `lbu 7(base)`. `UnkCardDef` (unit-local) gained `unk07`, the index into `D_00423AC2` (4-byte entries, an `s16` first).
+- `func_003A8B30` (5 diff): the game's second inlined `Actor_cardRecordId` makes its tier 1 from the register holding the compare's 1 (`andi v0, v1, 0xFF`); `&&`, nested `if`, `1 == attr` and an `s32 attr` local do not give it. `func_002B75F0(2)` is one-argument (the `a1` before the first call is the index load).
+- `func_003A6870` (68 diff): `x1 > size->w` gives the game's `slt at` where `size->w < x1` gives `slt v0`; `op[6] << 8 | op[5]` for the load order. Left: a `nop` at the inner loop's top and the saved-register permutation.
+- `func_0038AC50` (115 diff): an `if`/`else if` chain with `s32 who` (a `switch` compares in reverse); a module-local inline for the six loop copies. Left: `nop`s after the mask `sd` in later copies, pointer/counter colours.
+- `func_00387B50`: `s32 n` with `level`/`unk2_4` through `D_0048FDE0.items[n]` keeps `n` in a saved register (113 diff, 137 words). The colouring rows (`func_0037CAA0`, `func_00389E30`, `func_003A9030`): one try each on their next steps, no gain.
+- Skipped: `func_003882E0`, `func_003884D0`, `func_003886C0` (game_385700): the same mode switch as `func_00388150`, blocked by known differences 9 and 24.
+- Scripts in `build/gamefresh7/` (from gamefresh5's): `t.sh`, `put.py`, `getblk.py`, `addrow.py`, `unguard.py`, `blockscan.py`, `app.py`, `movrow.py`, `cands.txt`.
