@@ -138,7 +138,7 @@ s32 func_0031D990(UnkLayer2D *set, s32 index);
 s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, u8 *data, u32 flags);
 /* An animation of the value at `value` from `base` to `*target` (header view: game_32E630
  * declares count and mode u16; the callers here pass them unmasked). */
-void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, s32 count, u32 mode,
+void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode,
                    f32 time);
 void *func_0014F420(u32 size);
 UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags);
@@ -1584,7 +1584,6 @@ void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
     }
 }
 
-#ifdef NON_MATCHING
 /* Moves the unit's offset to `offset` now, or animates it there over `frames` frames; the low
  * byte of `packed` is a count less one, the high bits a mode (as func_00331060). */
 void func_0031D0B0(UnkUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed) {
@@ -1601,13 +1600,10 @@ void func_0031D0B0(UnkUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed) {
         unit->offset.x = offset.x;
         unit->offset.y = offset.y;
     } else {
-        func_002B4E30(&unit->offset.x, 0, &unit->offset.x, &offset.x, 7, count, mode, frames);
-        func_002B4E30(&unit->offset.y, 0, &unit->offset.y, &offset.y, 7, count, mode | 0x8000, frames);
+        func_002B4E30((u32)&unit->offset.x, 0, (u32)&unit->offset.x, (u32)&offset.x, 7, count, mode, frames);
+        func_002B4E30((u32)&unit->offset.y, 0, (u32)&unit->offset.y, (u32)&offset.y, 7, count, mode | 0x8000, frames);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D0B0);
-#endif
 
 /* Animates the unit's x offset towards `target`. */
 void func_0031D190(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {

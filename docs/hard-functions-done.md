@@ -220,3 +220,4 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | alchemy/alchemy_251940 | `func_0025B2E0` | ps2l13: `extern volatile s64 D_0047D540;` (the flip counter the vblank handler `func_0025B670` bumps, polled here): volatile keeps the game's load order (`ld D_0047D540` before `lw D_0047D598`) and the `daddu` operands; two externs moved out of the guard. |
 | game/game_2AFC10 | `func_002B0AE0` | gamefresh24: the unit's func_002B4E30 prototype with the three pointer parameters as u32 and (u32) casts at the call, as game_2B2C00's exact func_002B3E70 has it, gives the game's a2 = a0 before a1 = 0; linked. |
 | game/game_2AFC10 | `func_002B0600` | gamefresh24: the same u32 prototype (func_002B0AE0) puts the target's address before a0-a2; linked. |
+| game/game_317E20 | `func_0031D0B0` | gamefresh24: the unit's func_002B4E30 prototype with u32 value, base and target and (u32) casts at both calls (as func_002B0AE0); linked. |
