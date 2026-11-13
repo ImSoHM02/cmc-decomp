@@ -1,22 +1,29 @@
-# alch1169lo chain hand-off (alchemy_1169E0, both halves; after alch433)
-Scripts: `build/alch433/` (alch431's .py plus fam.py; R set in guard.py, docs54.py, eng54.py).
-One try ~40 s. equiv_check reads the objdiff base object: rebuild it first with
-`ninja -j4 build/objdiff/src/alchemy/alchemy_1169E0.c.o`, then
-`build/tools-shared/venv/Scripts/python.exe tools/equiv_check.py --unit ... --function ...`.
+# alch1169lo chain hand-off (alchemy_1169E0; after alch435)
+Scripts: `build/alch435/` (alch433's .py plus cands_range.py; ap1.py puts a try block in place of
+its INCLUDE_ASM line, mk2-4.py are func_00136910's declaration variants). One try ~40 s;
+run tries and builds under `nice -n 19`, `ninja -j2`.
 
-Done in alch433 (matching-log "## alch433")
-- igMediaFile `vfunc54` (0x14DFC0) guarded, 155 diffs, equiv NOTE. Only miss: the inline
-  `igStringRef(const char*)` null test on the path array is folded in ours, kept in the target
-  (row lists five spellings tried). Block in `build/alch433/m54.txt` (variants m54b-f).
+Done in alch435 (matching-log "## alch435")
+- `func_00136910` (meta-system shutdown, 1628 bytes) exact: one function-level `int i` for all
+  loops, a second `int j` for the outer loop over the copied meta array, a function-level
+  `meta` for the last loop, declarations in the target's register order (first declared =
+  higher `$s`), `igStringRef()` for a null string argument (not `NULL`).
+- `func_00168400` (image directory getter, 356 bytes) exact: `igTakeOver` temporary, then a
+  pointer local re-read from the field before the `_name` store.
+- igNamedPoolTable has a placeholder `vfunc100(int)`.
 
-Open targets, in order (cands_range 100-400 and 400-700, after the skip lists)
-1. `func_00136910` (408 instructions, not started, no row).
-2. `func_00135FF0` (460), igMallocMemoryPool `vfuncD4` (444, realloc-like; check it is not
-   in the allocator family first).
-3. igMediaFile `vfunc54` row's next step: a path pointer that reaches the call through an
-   opaque value (the placement new's result is not folded), used only at the call.
+Open targets, in order
+1. `func_00135FF0` (460, igArkCore teardown; the shutdown's sibling, use func_00136910's
+   levers). Needs igResource slots 0x58 (sret, three args), 0x60, 0x78, 0x74, the pool tables
+   `D_00470AB8`/`D_00470AB0` (count +4, data +0; slot 0x80 by sret with 0, slot 0x14C),
+   `D_00470B38`. m2c draft in `m2c/alchemy/*/func_00135FF0.c`.
+2. igMallocMemoryPool `vfuncD4` (444; check it is not in the allocator family first).
+3. igMediaFile `vfunc54` row's next step (natural pointer source for the path).
 4. alch431's list: igEventTracker `vfunc64` WARN, igArenaMemoryPool `vfuncE4` sentinel,
    igMallocMemoryPool `vfuncE4` swap, igArenaMemoryPool `vfunc184`.
-Skip: `__dt__23igDriverDatabaseSectionFv` (igDriverDatabaseEntry family); the alch433 brief's
-skip list; allocator family (func_00177EE0, func_00177130); func_00155FA0, func_00157810.
-Avoid: awk, printf with backticks, `$(...)` in commands; use scripts.
+5. `cands_range.py alchemy/alchemy_1169E0 0x150000 0x190000 80 300`: func_00158190 (276),
+   func_00170FC0 (196), func_001575E0 (140), func_0015F2C0 (120), then the 80-96 ones
+   (func_00159910, func_001602C0, igProgramFile vfunc58, func_00188D50, ...).
+Skip: `__dt__23igDriverDatabaseSectionFv`; allocator family (func_00177EE0, func_00177130);
+func_00155FA0, func_00157810; every function with a hard-functions row.
+Avoid: awk, `$(...)` in commands; use scripts.

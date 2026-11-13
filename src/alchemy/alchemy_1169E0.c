@@ -21512,7 +21512,17 @@ extern "C" void func_001681D0(igResource* resource, const char* name, int alignm
     ((int*)list->_data)[index] = alignment;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168400);
+/* The resource's image directory, made, named and added to its directory list on first use. */
+extern "C" igDirectory* func_00168400(igResource* resource) {
+    if (!resource->_imageDirectory) {
+        resource->_imageDirectory = igRef<igDirectory>(igDirectory::instantiateFromPool(func_00160E30(resource)), igTakeOver);
+        igDirectory* directory = resource->_imageDirectory;
+        directory->_name = D_0042B1F0;
+        func_001681C0(resource, resource->_imageDirectory);
+    }
+    fflush(stdout);
+    return resource->_imageDirectory;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168570);
 
