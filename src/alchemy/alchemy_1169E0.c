@@ -15184,7 +15184,130 @@ extern "C" void func_0014DFB0(void* value) {
     D_00470A68 = value;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool func_001462A0(const char** search, char* buffer, int size);
+extern "C" int func_00167C40(const char* format, ...);
+extern "C" bool D_0046E828;
+extern "C" char D_00429FC0[];
+extern "C" void func_0014E750(igMediaFile* file, int size);
+
+/* Open: sets the binary and access flags from the mode, then tries the file name under each
+   search directory (func_001462A0; once for an absolute name) on the media its device prefix
+   picks, until the media's open (slot 0x5C) succeeds. Reports a failure at level 6 once, else
+   reads the whole of a text file into the buffer. */
+igResult igMediaFile::vfunc54(OpenMode mode) {
+    if (_isOpen == true) {
+        return D_0042B278;
+    }
+    _openMode = mode;
+    switch (_openMode) {
+    case kRead:
+    case kWrite:
+    case kAppend:
+    case kReadWrite:
+    case kDefaultOpenMode:
+        _isBinary = false;
+        break;
+    case kReadBinary:
+    case kWriteBinary:
+    case kAppendBinary:
+    case kReadWriteBinary:
+        _isBinary = true;
+        break;
+    }
+    switch (_openMode) {
+    case kWrite:
+    case kWriteBinary:
+        _write = true;
+        _read = false;
+        break;
+    case kAppend:
+    case kAppendBinary:
+        _write = true;
+        _read = false;
+        break;
+    case kReadWrite:
+    case kReadWriteBinary:
+        _write = true;
+        _read = true;
+        break;
+    case kRead:
+    case kReadBinary:
+    case kDefaultOpenMode:
+        _write = false;
+        _read = true;
+        break;
+    }
+    _bufSize = 0;
+    _bufPos = 0;
+    char path[0x200];
+    new (path) char[0x200]();
+    bool absolute = func_00145FA0(_fileName._string);
+    const char* search = func_00146270();
+    igResult result = D_0042B278;
+    while (search) {
+        if (absolute) {
+            path[0] = '\0';
+            search = NULL;
+        } else if (!func_001462A0(&search, path, 0x200)) {
+            continue;
+        }
+        strcat(path, _fileName._string);
+        igMedia* previous = _media;
+        _media = (igMedia*)func_0014DE20(path);
+        if (!_media) {
+            break;
+        }
+        if (_media != previous) {
+            if (previous) {
+                previous->vfunc58((int)_fileHandle);
+            }
+            _fileHandle = (void*)_media->vfunc54();
+        }
+        result = _media->vfunc5C((int)_fileHandle, igStringRef(path), _openMode);
+        if (result == D_0042B270) {
+            break;
+        }
+    }
+    if (result == D_0042B278) {
+        if (!D_0046E828) {
+            int answer = func_00167C40(D_00429FC0, _fileName._string);
+            if (answer == IG_REPORT_BREAK) {
+                IG_DEBUG_BREAK();
+            } else if (answer == IG_REPORT_IGNORE) {
+                D_0046E828 = true;
+            }
+        }
+        if (_media) {
+            _media->vfunc58((int)_fileHandle);
+            _media = NULL;
+        }
+        return D_0042B278;
+    }
+    _media->vfunc70(_fileHandle, 0, 2);
+    _fileSize = _media->vfunc74(_fileHandle);
+    _media->vfunc70(_fileHandle, 0, 0);
+    if (!_isBinary) {
+        func_0014E750(this, _fileSize);
+        if (_fileSize > 0) {
+            int read = _media->vfunc68(_fileHandle, _fBuf, _fileSize);
+            if (read != _fileSize) {
+                _fileSize = read;
+                func_0014E750(this, read);
+            }
+        }
+    }
+    if (_openMode == kAppend) {
+        _bufPos = _fileSize;
+    } else {
+        _bufPos = 0;
+    }
+    _isOpen = true;
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__11igMediaFileFQ26igFile8OpenMode);
+#endif
 
 /* Close: flushes (slot 0x78), closes and frees the media handle, then drops the buffer. */
 void igMediaFile::vfunc58() {

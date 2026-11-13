@@ -7175,3 +7175,7 @@ Unit `alchemy_1169E0` (both halves). Nothing linked; one guarded draft improved;
 - `func_003A9CC0` (game_3A63C0) exact, 464 bytes: `s32 value`, `value = (u8)D_0041AB90[...].value;` and `(u8)value == op[2]` (ruling asked on the `(u8)` of the 8-bit bitfield). A `static inline u8` getter does not inline: it calls the inline `Actor_cardRecordId`, which then stays a call (94 words).
 - `func_003A9030` (game_3A63C0) guarded, 73 diff: switch cases written `4, 3, 1` give the game's compare order 1, 3, 4 (2.3 emits the compare chain in reverse source order); the rest is colouring and `mode`'s mask (row). equiv_check NOTE only.
 - Scripts in `build/gamefresh5/`: `t.sh`, `put.py`, `getblk.py`, `addrow.py`, `movrow.py FUNC LEVERFILE` (moves a row to hard-functions-done), `app.py DST SRC` (appends a file), `unguard.py FILE A B C` (drops an `#ifdef NON_MATCHING` copy left by `put.py` on a guarded function).
+
+## alch433
+- igMediaFile `vfunc54` (0x14DFC0, 1136 bytes) written from the asm (no m2c draft): guarded, 155 diffs, equiv NOTE; everything but the folded null test of the `igStringRef(path)` temporary matches (row).
+- The two mode switches are `case` lists in the jump tables' order (binary: 0-3 and 8 false, 4-7 true; access: write, append, read-write, then read with `kDefaultOpenMode` last); the level-6 report is the `IG_REPORT_WARNING` shape around `func_00167C40` with its own ignore flag `D_0046E828`.
