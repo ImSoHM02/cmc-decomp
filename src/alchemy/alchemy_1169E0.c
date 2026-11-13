@@ -9076,7 +9076,6 @@ int igAliasMemoryPool::vfunc6C() {
     return 0;
 }
 
-#ifdef NON_MATCHING
 igResult igAliasMemoryPool::vfunc80(bool enable) {
     if (enable == false) {
         igRef<igSemaphore> lock = _allocationLock;
@@ -9085,7 +9084,7 @@ igResult igAliasMemoryPool::vfunc80(bool enable) {
             lock->vfunc7C(true);
             lock->vfunc58();
         }
-    } else if (enable == true) {
+    } else if (enable == true) { /* the game tests the masked flag a second time */
         if (_allocationLock) {
             return D_0042B270;
         }
@@ -9095,9 +9094,6 @@ igResult igAliasMemoryPool::vfunc80(bool enable) {
     }
     return D_0042B270;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igAliasMemoryPoolFb);
-#endif
 
 igResult igAliasMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
@@ -9296,7 +9292,6 @@ void igAliasMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
 }
 
-#ifdef NON_MATCHING
 /* Exact in the try (rename31); guarded: the inner `if (block)` repeats the outer test. */
 extern "C" igResult func_00152320(void* block, igMemoryPool* pool);
 extern "C" igResult func_001523A0(void* block, igMemoryPool* pool);
@@ -9334,7 +9329,7 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
         }
         if (block) {
             if (_aliasedMemoryPool) {
-                if (block) {
+                if (block) { /* the game tests block again here */
                     int blockSize = vfunc13C(block);
                     _allocedBytes -= blockSize;
                     _nFrees++;
@@ -9363,9 +9358,6 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
     }
     return func_00134310(this, result);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc180__17igAliasMemoryPoolFPvUiUs);
-#endif
 
 extern "C" void func_00134C70() {
     func_001027A0();
@@ -11237,7 +11229,6 @@ extern "C" int func_0013BBF0(igDirectory* dir, igObject* object, const char* nam
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BC80);
 
-#ifdef NON_MATCHING
 extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* name, igDirEntry::ResolveMethod method) {
     int index = 0;
     if (!object) {
@@ -11249,6 +11240,7 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
             return -1;
         }
     }
+    /* the game tests object again here and before func_001613B0 */
     if (object) {
         object->vfunc44();
         if (func_00160B00(dir, igIGBFile::_Meta)) {
@@ -11276,9 +11268,6 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
     }
     return index;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BD80);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013BF90);
 
@@ -21137,7 +21126,6 @@ extern "C" char D_0042B0C0[];
 /* Reads a registry file: '#' lines go to func_001679D0, "[section]" selects the section,
    "name = value" stores the value (unless present and not overwriting); then reads
    "showRegistryQueries". */
-#ifdef NON_MATCHING
 extern "C" void func_00167270(igRegistry* registry, igFile* file, int overwrite) {
     char line[0x1000];
     char name[0x1000];
@@ -21154,6 +21142,7 @@ extern "C" void func_00167270(igRegistry* registry, igFile* file, int overwrite)
                 section = func_00165E70(registry, value, 1);
             } else {
                 int n = sscanf(line, D_0042B060, name, &sep, value);
+                /* the game keeps all three count compares, n <= 1 included */
                 if (n > 0 && n != 1 && (n <= 1 || sep == '=')) {
                     if (n == 2) {
                         value[0] = 0;
@@ -21173,9 +21162,6 @@ extern "C" void func_00167270(igRegistry* registry, igFile* file, int overwrite)
         func_001668A0(global, 2, D_0042B0C0, &show, show, 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167270);
-#endif
 
 /* Reads one logical line of a registry file into buffer (at most 0xFFF characters): leading
    blanks skipped, '\r' dropped, ';' and "//" start a comment, a '\\' before the newline joins the
@@ -23780,7 +23766,29 @@ int igArenaMemoryPool::vfunc6C() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igArenaMemoryPoolFb);
+extern "C" void func_0017DC50(igArenaMemoryPool* pool, int flags);
+
+/* Enables or disables the allocation lock, as igAliasMemoryPool::vfunc80, after setting or
+   clearing pool option 8 through func_0017DC50. */
+igResult igArenaMemoryPool::vfunc80(bool enable) {
+    func_0017DC50(this, enable ? _poolOptionFlags | 8 : _poolOptionFlags & ~8);
+    if (enable == false) {
+        igRef<igSemaphore> lock = _allocationLock;
+        _allocationLock = NULL;
+        if (lock) {
+            lock->vfunc7C(true);
+            lock->vfunc58();
+        }
+    } else if (enable == true) { /* the game tests the masked flag a second time */
+        if (_allocationLock) {
+            return D_0042B270;
+        }
+        igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        lock->vfunc54();
+        _allocationLock = lock;
+    }
+    return D_0042B270;
+}
 
 igResult igArenaMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
@@ -25099,7 +25107,28 @@ void igMallocMemoryPool::vfunc70() {
     _isActive = true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__18igMallocMemoryPoolFb);
+/* Enables or disables the allocation lock, as igAliasMemoryPool::vfunc80; the disable path
+   clears the reference a second time after the lock's calls (its load, release and store are in
+   the game's code; ruling codekept1). */
+igResult igMallocMemoryPool::vfunc80(bool enable) {
+    if (enable == false) {
+        igRef<igSemaphore> lock = _allocationLock;
+        _allocationLock = NULL;
+        if (lock) {
+            lock->vfunc7C(true);
+            lock->vfunc58();
+        }
+        _allocationLock = NULL; /* the game clears the reference a second time */
+    } else if (enable == true) { /* the game tests the masked flag a second time */
+        if (_allocationLock) {
+            return D_0042B270;
+        }
+        igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        lock->vfunc54();
+        _allocationLock = lock;
+    }
+    return D_0042B270;
+}
 
 igResult igMallocMemoryPool::vfunc84(unsigned long size) {
     _size = size;

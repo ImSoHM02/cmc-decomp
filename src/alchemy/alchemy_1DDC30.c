@@ -8876,7 +8876,6 @@ extern "C" bool func_001FF4A0(igAnimationCombiner* combiner, igAnimation* animat
     return func_001FEC30(combiner, animation, combineMode, transitionMode, status, &priority, false);
 }
 
-#ifdef NON_MATCHING
 extern "C" int sscanf(const char* string, const char* format, ...);
 extern "C" igMetaField* D_00473BE0; /* hand: alch368, igAnimation's track-list field, looked up once (vfunc58) */
 extern "C" const char D_0043A760[]; /* hand: alch368, the sscanf format after the track prefix */
@@ -8918,12 +8917,11 @@ igObject* igAnimationDatabase::vfunc58(const char* name) {
             }
         }
     }
+    /* the game counts the result in a temporary reference (an addRef and a release) before
+       returning the plain pointer */
     (void)igObjectRef(found);
     return found;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationDatabaseFPCc);
-#endif
 
 /* When the list holds object and it is a named object, saves it to the file under its name
    ("" for none) as the database's entry; false otherwise. */

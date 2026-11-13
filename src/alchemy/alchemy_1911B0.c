@@ -8238,7 +8238,6 @@ int igVertexArray2Helper::vfuncDC() {
    normals (bit 1), colours (bit 2), the counts from slots 0x58 and 0x5C (bits 4..7 and 8..11),
    sets 8 and 7 (bits 23 and 22), set 9's kind (bits 20..21: 1 for an igFloatList, else 2) and
    the number of texture coordinate sets (bits 16..19). */
-#ifdef NON_MATCHING
 void igVertexArray2Helper::vfuncE0(unsigned int* format) {
     igVertexData* positions = (igVertexData*)func_001A8930(_vertexArray, 1, 0);
     igVertexData* normals = (igVertexData*)func_001A8930(_vertexArray, 3, 0);
@@ -8281,6 +8280,7 @@ void igVertexArray2Helper::vfuncE0(unsigned int* format) {
         } else {
             list = NULL;
         }
+        /* the game computes the kind twice, for this test and for the store */
         if ((unsigned char)(list ? 1 : 2)) {
             *format &= ~0x300000;
             *format |= (unsigned char)(list ? 1 : 2) << 20;
@@ -8295,9 +8295,6 @@ void igVertexArray2Helper::vfuncE0(unsigned int* format) {
     *format &= ~0xF0000;
     *format |= (unsigned char)sets << 16;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncE0__20igVertexArray2HelperFPUi);
-#endif
 
 /* The component count of a position or normal data set (alch285). */
 extern "C" int func_001ABF80(void* entry) {
@@ -11624,7 +11621,6 @@ extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence);
 /* Draws count primitives of type prim from offset: points, lines, line strips, triangles,
    strips and fans through the PS2 layer's draw functions, 0x1000 (sprites) with the second
    texture-coordinate set and component 15 in place of the normals. */
-#ifdef NON_MATCHING
 void igPsx2VisualContext::vfunc110(int prim, unsigned int count, unsigned int offset) {
     if (_pVertexArray) {
         char* positions = NULL;
@@ -11653,7 +11649,7 @@ void igPsx2VisualContext::vfunc110(int prim, unsigned int count, unsigned int of
         default:
             if (prim == 0x1000) {
                 char* p = (char*)_pVertexArray->_vdata[15];
-                char* sizes = p ? p : NULL;
+                char* sizes = p ? p : NULL; /* the game tests p and selects it or NULL */
                 unsigned int start = _pIndexArray ? 0 : offset;
                 p = (char*)_pVertexArray->_vdata[12];
                 char* texCoords = NULL;
@@ -11676,9 +11672,6 @@ void igPsx2VisualContext::vfunc110(int prim, unsigned int count, unsigned int of
         func_001C7750(this, prim, count, offset, 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc110__19igPsx2VisualContextFiUiUi);
-#endif
 
 extern "C" void func_001B6630(igPsx2VisualContext* context, int count, int first, char* positions, char* normals,
                               void (*draw)(int), void (*drawIndexed)(int, unsigned short*));
