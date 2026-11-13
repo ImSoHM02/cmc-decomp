@@ -1078,7 +1078,6 @@ extern "C" void func_00259550(int which)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259550);
 #endif
 
-#ifdef NON_MATCHING
 struct Ps2PoolLink { void* _00; Ps2PoolLink* _04; };
 struct Ps2PoolObj { void* _00; Ps2PoolObj* _04; signed char _08; char _09[0x277]; void* _280; };
 struct Ps2PoolC { int _00; int _04; void* _08; int _0C; int _10; Ps2PoolC* _14; };
@@ -1277,9 +1276,6 @@ extern "C" void func_00259590(unsigned int kind)
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00259590);
-#endif
 
 extern "C" void func_00259A70()
 {
