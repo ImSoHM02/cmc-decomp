@@ -226,3 +226,4 @@ Rows moved here from `docs/hard-functions.md` when their function became exact, 
 | game/game_317E20 | `func_0031D0B0` | gamefresh24: the unit's func_002B4E30 prototype with u32 value, base and target and (u32) casts at both calls (as func_002B0AE0); linked. |
 | alchemy/alchemy_1027D0 | `igGeometryAttr1_5::vfunc80` | Exact and linked by alch379 (400 bytes); the row stayed open by mistake and was moved at alch434's merge. |
 | alchemy/alchemy_1027D0 | `igVisualContextAttrDefaultManager::vfunc58` | Exact and linked in an earlier lane (bare C, 100% in the report); the row stayed open by mistake and was moved at alch434's merge. |
+| alchemy/alchemy_23DC20 | `func_002405C0` | ps2l16: the mwdump showed the else branch's `x0 << 4` temporary (a3) interfering with h; written `(x0 << 4) + D_0047C420->_088` (shifted value first, as the game's `addu` operands read) it matched; linked (620 bytes). |
