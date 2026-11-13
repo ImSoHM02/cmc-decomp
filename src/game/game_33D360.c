@@ -623,7 +623,44 @@ void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340950);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340A10);
+#include "alchemy/ssBlendFunctionAttr.h"
+#include "alchemy/igMetaField.h"
+extern igMetaField *igMaterialAttr_k_diffuse;
+extern "C" {
+extern void *D_005032F8;
+void func_00340A10(ssBlendFunctionAttr *self, igVisualContext *context);
+}
+/* ssBlendFunctionAttr's 0x58 slot: as ssExBlendFunctionAttr's, its alpha taken from the linked
+   material's diffuse colour when there is one. */
+void func_00340A10(ssBlendFunctionAttr *self, igVisualContext *context) {
+    if (!self->_haveVertexColor) {
+        if (self->_src == 0 && self->_dst == 3) {
+            func_001B8B80(D_005032F8, 1);
+            func_001B8B90(D_005032F8, 2, 0, 0, 1, 0x80, 0);
+        } else {
+            func_001BD000(context, self->_src, self->_dst, self->_blendConstant, self->_blendStage);
+        }
+    } else {
+        if (self->_linkMaterial != NULL) {
+            self->_alpha =
+                ((igVec4f *)((char *)self->_linkMaterial + igMaterialAttr_k_diffuse->_offset))->w;
+        }
+        s32 alpha = (u8)(128.0f * self->_alpha);
+        if (self->_src == 4 && self->_dst == 5) {
+            func_001B8B80(D_005032F8, 1);
+            func_001B8B90(D_005032F8, 0, 1, 2, 1, alpha, 0);
+        } else if (self->_src == 4 && self->_dst == 1) {
+            func_001B8B80(D_005032F8, 1);
+            func_001B8B90(D_005032F8, 0, 2, 2, 1, alpha, 0);
+        } else if (self->_src == 0 && self->_dst == 3) {
+            func_001B8B80(D_005032F8, 1);
+            func_001B8B90(D_005032F8, 2, 0, 2, 1, alpha, 0);
+        } else {
+            func_001B8B80(D_005032F8, 0);
+            ((igPsx2VisualContext *)context)->igPsx2VisualContext::vfunc26C(self->_src, self->_dst);
+        }
+    }
+}
 
 extern "C" void *func_00340C10(void) {
     return D_00503338;
