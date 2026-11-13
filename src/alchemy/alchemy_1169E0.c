@@ -23766,7 +23766,29 @@ int igArenaMemoryPool::vfunc6C() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__17igArenaMemoryPoolFb);
+extern "C" void func_0017DC50(igArenaMemoryPool* pool, int flags);
+
+/* Enables or disables the allocation lock, as igAliasMemoryPool::vfunc80, after setting or
+   clearing pool option 8 through func_0017DC50. */
+igResult igArenaMemoryPool::vfunc80(bool enable) {
+    func_0017DC50(this, enable ? _poolOptionFlags | 8 : _poolOptionFlags & ~8);
+    if (enable == false) {
+        igRef<igSemaphore> lock = _allocationLock;
+        _allocationLock = NULL;
+        if (lock) {
+            lock->vfunc7C(true);
+            lock->vfunc58();
+        }
+    } else if (enable == true) { /* the game tests the masked flag a second time */
+        if (_allocationLock) {
+            return D_0042B270;
+        }
+        igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        lock->vfunc54();
+        _allocationLock = lock;
+    }
+    return D_0042B270;
+}
 
 igResult igArenaMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
@@ -25085,7 +25107,32 @@ void igMallocMemoryPool::vfunc70() {
     _isActive = true;
 }
 
+/* Enables or disables the allocation lock, as igAliasMemoryPool::vfunc80; the disable path
+   clears the reference a second time after the lock's calls. Exact; guarded until the second
+   clear is ruled on (rule1). */
+#ifdef NON_MATCHING
+igResult igMallocMemoryPool::vfunc80(bool enable) {
+    if (enable == false) {
+        igRef<igSemaphore> lock = _allocationLock;
+        _allocationLock = NULL;
+        if (lock) {
+            lock->vfunc7C(true);
+            lock->vfunc58();
+        }
+        _allocationLock = NULL; /* the game clears the reference a second time */
+    } else if (enable == true) { /* the game tests the masked flag a second time */
+        if (_allocationLock) {
+            return D_0042B270;
+        }
+        igRef<igSemaphore> lock(igSemaphore::instantiateFromPool(func_00160E30(this)), igTakeOver);
+        lock->vfunc54();
+        _allocationLock = lock;
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc80__18igMallocMemoryPoolFb);
+#endif
 
 igResult igMallocMemoryPool::vfunc84(unsigned long size) {
     _size = size;
