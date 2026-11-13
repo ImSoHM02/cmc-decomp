@@ -8777,3 +8777,6 @@ jtbl_004597E0 = 0x004597E0; // size:0x24
 D_00490CE8 = 0x00490CE8; // size:0xAF0
 D_00492858 = 0x00492858; // size:0xAF0
 D_004917D8 = 0x004917D8; // size:0xC80
+__dt__27igRef<18igTextureStateAttr>Fv = 0x00221600; // type:func
+__dt__25igRef<16igAlphaStateAttr>Fv = 0x002225D0; // type:func
+__dt__32igRef<23igPixelPipelineModeAttr>Fv = 0x00222650; // type:func
