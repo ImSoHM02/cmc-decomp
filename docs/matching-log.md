@@ -8295,3 +8295,8 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   `func_00353810` (game_34A070, registers only: 6 lines).
 - Not started: `func_002DE910` (game_2D9980, the thread-to-state member copy: two copy loops by 2,
   the 0x74 block copied twice; needs wrapped array members, look at func_002DEE10 too).
+
+## gamemid4
+
+- Screened the ten listed units with `nopscan.py`: every 100-256-instruction function but two is flagged (difference 33); `func_0036DA40` is on gamefresh_units' skip list. Left: `func_002CC570` (game_2CB350).
+- `func_002CC570` guarded at 5 diff lines (row): the script state through `D_0048FD40` (regs[0..3], step, pos) gives the game's relocations; a new `UnkIdList listCC` at board 0xCC. Levers that moved it: `s32` group and id for the `andi 0xFFFF` at the `u16` call, `return 0x80` after the if/else for the block order, `if (0 < count) do ... while` for the `slt at` loop guard (a `for` gives a `b` to the bottom test: needs a ruling), `regs[1].w` re-read instead of an `i` local (colouring), a `size` local.
