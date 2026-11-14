@@ -1117,7 +1117,62 @@ s32 func_002CE980(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE980);
 #endif
 
+#ifdef NON_MATCHING
+/* NonMatching: only the stack slots of the three vector temporaries differ (11 lines); see docs/hard-functions.md */
+extern "C" {
+igVec4f func_00377A30(UnkActor *actor);
+s8 func_002C25C0(UnkBoard *board, igVec4f *pos);
+igVec4f *func_002C26B0(igVec4f *dst, igVec4f *src);
+}
+
+/* Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not
+ * flagged 0x8000 to where func_00377A30 puts them, at 1.25 times the height of the cell there
+ * (func_002B03F0, time op[1..2], flags op[3..6]). */
+s32 func_002CEAA0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 time = op[2] << 8 | op[1];
+    s32 flags = op[6] << 24 | op[5] << 16 | op[4] << 8 | op[3];
+    s32 i;
+    s32 code = op[0];
+
+    if (code == 0xFF) {
+        i = 0;
+    } else {
+        i = func_0032E310(code, 0);
+    }
+    while (i >= 0) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+            igVec4f target;
+            target = func_00377A30(actor);
+            UnkBoard *board = D_005033A0;
+            igVec4f copy(target);
+            igVec4f out;
+            target.y = 1.25f * func_002C25C0(board, func_002C26B0(&out, &copy));
+            func_002B03F0((UnkStageEntry *)actor, &target, time, flags);
+        }
+        i++;
+        if (code == 0xFF) {
+            if (i >= 32) {
+                break;
+            }
+        } else if (code >= 0x40) {
+            if (code < 0x80) {
+                i = func_0032E090(code - 0x40, i);
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+    D_0048FD40.pos += 7;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CEAA0);
+#endif
 
 #ifdef NON_MATCHING
 /* Changes an actor's state and pose from an operand mask; the fades depend on the state and flag
