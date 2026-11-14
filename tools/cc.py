@@ -16,7 +16,8 @@ writes both objects into a temporary folder and only the unit's object is kept; 
 two compiles each get the warm-up (compile_copy). Every later step is the same.
 mwccgap's temporary copies go under build/cctmp/ (CCTMP), and file steps that a virus scan
 can block retry for RETRY_SECONDS (retry, retry_tool).
-mwccps2 is not quite repeatable, so each compile runs until two runs give the same object
+mwccps2 is not quite repeatable: a unit listed in config/stable_units.txt (every unit with
+CC_STABLE=all in the environment) has each compile run until two runs give the same object
 (stable_compile).
 """
 import copy
@@ -119,8 +120,14 @@ WARM_FILES = ROOT / "config" / "warm_files.txt"
 def warm_listed(src):
     """Whether the source path `src` (relative to ROOT, as configure.py writes it) is listed
     in WARM_FILES."""
+    return listed_in(WARM_FILES, src)
+
+
+def listed_in(list_file, src):
+    """Whether the source path `src` (relative to ROOT, as configure.py writes it) is listed
+    in list_file (one path per line, `#` comments)."""
     listed = set()
-    for line in WARM_FILES.read_text(encoding="utf-8").splitlines():
+    for line in list_file.read_text(encoding="utf-8").splitlines():
         line = line.split("#", 1)[0].strip()
         if line:
             listed.add(line)
@@ -154,9 +161,19 @@ def warm_compile(cmd_head, c_file, o_file, **run_kw):
 # mwccps2 2.3 is not repeatable: about one compile in a hundred of game_37E970 gives
 # func_003823D0 a second schedule (two ready nodes swapped, 18 bytes at 0x382508), from the
 # same input, folder, flags and environment (lane pathdep1; det1 saw the same kind of drift in
-# game_2CB350). So every compile runs at least twice, and an object is kept only once two runs
+# game_2CB350). So a unit listed in STABLE_UNITS (every unit when the environment has
+# CC_STABLE=all) has each compile run at least twice, and an object is kept only once two runs
 # have written the same bytes (stable_compile).
 STABLE_RUNS = 9  # most runs before giving up
+STABLE_UNITS = ROOT / "config" / "stable_units.txt"
+
+
+def stable_wanted(src):
+    """Whether `src`'s compiles go through stable_compile: CC_STABLE=all, or listed in
+    STABLE_UNITS."""
+    if os.environ.get("CC_STABLE") == "all":
+        return True
+    return STABLE_UNITS.is_file() and listed_in(STABLE_UNITS, src)
 
 
 def stable_compile(run, o_file, what):
@@ -250,6 +267,7 @@ def main():
     env = dict(os.environ, MWCIncludes=str(ROOT / "include"))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     warm = warm_listed(src)
+    stable = stable_wanted(src)
     if base:
         def compile_base():
             Path(out).unlink(missing_ok=True)
@@ -258,7 +276,7 @@ def main():
                                     env=env, stdin=subprocess.DEVNULL)
             return subprocess.run([mwcc, *flags, "-DNON_MATCHING", "-o", out, src], cwd=ROOT,
                                   env=env, stdin=subprocess.DEVNULL)
-        r = stable_compile(compile_base, out, src)
+        r = stable_compile(compile_base, out, src) if stable else compile_base()
         if r.returncode == 0:
             sys.path.insert(0, str(MWCCGAP.parent))
             count_weak_functions()
@@ -319,10 +337,11 @@ def main():
                              stdin=subprocess.DEVNULL, capture_output=True)
             return r.stdout, r.stderr
         gap.Compiler._compile_file = warm_compile_file
-    # Each of mwccgap's compiles is repeated until two runs agree (stable_compile).
-    one_compile = gap.Compiler._compile_file
-    gap.Compiler._compile_file = lambda self, c_file, o_file: stable_compile(
-        lambda: one_compile(self, c_file, o_file), o_file, src)
+    if stable:
+        # Each of mwccgap's compiles is repeated until two runs agree (stable_compile).
+        one_compile = gap.Compiler._compile_file
+        gap.Compiler._compile_file = lambda self, c_file, o_file: stable_compile(
+            lambda: one_compile(self, c_file, o_file), o_file, src)
     assemble_file = gap.Assembler.assemble_file
     gap.Assembler.assemble_file = lambda self, path: retry_tool(lambda: assemble_file(self, path))
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
