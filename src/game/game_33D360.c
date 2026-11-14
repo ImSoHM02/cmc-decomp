@@ -90,7 +90,11 @@ typedef struct UnkBankList33D {
 typedef struct UnkTexSlot33D {
     /* 0x00 */ u32 flags;
     /* 0x04 */ s32 refs;
-    /* 0x08 */ char pad08[0xC];
+    /* 0x08 */ char pad08[2];
+    /* 0x0A */ u16 unkA; /* three sizes; func_0033E930 sums unkA * unkC * unkE / 8 */
+    /* 0x0C */ u16 unkC;
+    /* 0x0E */ u16 unkE;
+    /* 0x10 */ char pad10[4];
     /* 0x14 */ s32 texture;
 } UnkTexSlot33D;
 
@@ -922,7 +926,27 @@ void func_00340030(UnkBitset *set, s32 arg1, u16 count) {
     memset(set->bits, 0, size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340090);
+extern "C" void func_0033F3A0(UnkLight *light, UnkLight *from);
+extern "C" void func_0033ED40(UnkLight *light, s32 arg1, u32 *id, u32 flags);
+
+/* Finds a live light whose id is *id: copies it into the light at handle (func_0033F3A0),
+ * else sets that light up from id (func_0033ED40). */
+extern "C" void func_00340090(UnkRec33D *rec, s32 handle, u32 *id, s32 arg3, u32 flags) {
+    s32 i;
+    UnkLight *light;
+
+    for (i = 0; i < rec->count; i++) {
+        light = (UnkLight *)rec->unk0[i];
+        if ((light->flags & 1) && light->unk88 == *id) {
+            break;
+        }
+    }
+    if (i < rec->count) {
+        func_0033F3A0((UnkLight *)rec->unk0[handle], (UnkLight *)rec->unk0[i]);
+    } else {
+        func_0033ED40((UnkLight *)rec->unk0[handle], arg3, id, flags);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340150);
 
