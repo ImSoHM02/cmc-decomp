@@ -7851,3 +7851,15 @@ alchemy_1169E0 lower half (chain alch1169lower) and three large upper-half funct
 - `func_00134CD0` (the ark initialiser, 52 instructions) guarded with a row, EXACT in try.sh's full build: ruling alch457's `const` drop fails (the result words move to .bss with an `__sinit` store; the target keeps them in .rodata), so the stores are written `const_cast<igResult&>(D_0042B270)._code = 0;`, which needs a ruling. `func_00134CC0` takes the pointer its caller passes (`void** table = D_00462520;`, the address of a two-slot table: func_00134C90, func_00134CC0).
 - `func_0016ED50` (igArenaMemoryPool free-chunk check, dlmalloc do_check_free_chunk, 428 instructions) guarded with a row after two tries at 403 diff lines: the colouring and one hoisted load group in E11.
 - `func_00173C80` (igArenaMemoryPool trimArenaBlock, 320 instructions) guarded with a row: 286 diff lines with an `error` flag for the walk's failure exits (the target jumps into one shared report); equiv NOTE only.
+
+## alch460
+alchemy_1DDC30 40-80-instruction band (chain alch1ddc), after alch459. All exact and bare, full build OK.
+- `func_00220BF0` (igMorphSequence held at its first or last key, 240 bytes): one `int i;` declared at the top and shared by both loops; block-scoped `i`/`j` swapped the a3/t1 colouring.
+- `func_0022B060` (igObjectPool give-back, 244, first try): `pool->find(object, 0)`, then the swap written out with set's bounds test for both indices; `extern "C"` prototype for func_0015F840.
+- `func_0020B5F0` (igShader2 traversal callback, 252, first try): needed `int vfunc98` on igShader2 and igSimpleShader (the callback returns it; igSimpleShader's override now returns the processor's slot 0x60 result, same bytes).
+- `func_001FE500` (igAnimationCombiner base-index rebuild, 228): `bool found` (daddiu 1) and `int j; bool found;` declared in that order for the t2/t1 colouring.
+- `func_00203090` (igVolume extended by a geometry's attrs, 240): C89 `list, count, result, i` for s3/s2/s1/s0; `extern "C"` prototype for func_00202F60 (guarded, so no prototype in the full build).
+- `func_002097B0` (transform callback copying the model-view top, 232): `igMatrix44f* matrix = NULL;` before the stack lookup and `if (top) matrix = &top->_m;` (a ternary put the NULL after the branch).
+- `func_00232640` (triangle face normal, 240, first try): `p0, p1, p2, edge1, edge2` in frame-slot order, as func_001D5100.
+- Skipped: `func_00204BF0` (its family takes `char* object`; the body would be mostly casts until the class has a view).
+- `func_0022D800` (igTransformSequence1_5 even-key lookup, 224, first try): `(float)(unsigned int)(x >> 18)` for both times, as its caller; `extern "C"` prototype for fmodf (the caller's is under `NON_MATCHING`).

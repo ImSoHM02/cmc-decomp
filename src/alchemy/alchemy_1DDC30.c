@@ -8703,7 +8703,31 @@ void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* i
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FE500);
+/* Rebuilds each bone's base index: the highest bone info above the first whose animation state
+   overrides (combine mode kOverride), or 0 when none does; the cache is marked stale. */
+extern "C" void func_001FE500(igAnimationCombiner* combiner) {
+    int count = combiner->_boneInfoListList->_count;
+    for (int i = 0; i < count; i++) {
+        igAnimationCombinerBoneInfoList* list =
+            ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[i];
+        int j;
+        bool found;
+        found = false;
+        for (j = list->_count - 1; j > 0; j--) {
+            if (((igAnimationCombinerBoneInfo**)list->_data)[j]->_animationState->_combineMode ==
+                igAnimationState::kOverride) {
+                combiner->_boneInfoListBase->set(i, j);
+                combiner->_cacheValid = false;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            combiner->_boneInfoListBase->set(i, 0);
+            combiner->_cacheValid = false;
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 /* hand: alch443. Walks each bone's info list from the back; once the info of the given state has
@@ -9901,7 +9925,35 @@ extern "C" bool func_00202F60(igVolume* volume, UnkGeometryAttr2* attr) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202F60);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203090);
+extern igMetaObject* D_0046EFE8;
+extern "C" bool func_00202F60(igVolume* volume, UnkGeometryAttr2* attr);
+
+/* Extends volume by the bounds of every geometry attr of geometry (both kinds); false when one
+   of them fails or an attr is of neither kind. */
+extern "C" bool func_00203090(igVolume* volume, igGeometry* geometry) {
+    igAttrList* list;
+    int count;
+    bool result;
+    int i;
+    result = true;
+    list = geometry->_attributes;
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        igAttr* attr = ((igAttr**)list->_data)[i];
+        if (func_00160B00(attr, igGeometryAttr::_Meta)) {
+            if (!func_00202E70(volume, (igGeometryAttr*)attr)) {
+                result = false;
+            }
+        } else if (D_0046EFE8 == attr->getMeta()) {
+            if (!func_00202F60(volume, (UnkGeometryAttr2*)attr)) {
+                result = false;
+            }
+        } else {
+            result = false;
+        }
+    }
+    return result;
+}
 
 extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix);
 
@@ -11207,7 +11259,35 @@ extern "C" void func_00209740(igObject* a, igObject* b) {
     func_00209080(result, (igTransform*)b, traversal);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002097B0);
+extern igMetaField* D_00473020;
+
+/* Updates the transform for the traversal's time (slot 0x94), copies the model-view stack's top
+   matrix (or the identity when the stack is empty) to the object's D_00473020 field, then
+   runs func_00209660 on it. */
+extern "C" int func_002097B0(igCommonTraversal* traversal, igObject* object) {
+    igTransform* transform = (igTransform*)object;
+    transform->vfunc94(traversal->vfunc60());
+    igAttrStackManager* manager = traversal->_attrStack;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igMatrix44f* matrix = NULL;
+    igModelViewMatrixAttr* top;
+    if (stack->_count == 0) {
+        top = NULL;
+    } else {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    }
+    if (top) {
+        matrix = &top->_m;
+    }
+    igMatrix44f* dst = (igMatrix44f*)((char*)transform + D_00473020->_offset);
+    if (matrix) {
+        func_001D9F90(dst, matrix);
+    } else {
+        func_001D9A20(dst);
+    }
+    return func_00209660(traversal, transform);
+}
 
 extern igMetaField* D_00473020;
 extern "C" int func_002097B0(igCommonTraversal* traversal, igObject* object);
@@ -11872,7 +11952,29 @@ extern "C" int func_0020B4D0(igTraversal* t, igObject* o) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B5F0);
+/* Traversal callback of igShader2: a shader that is configured (slot 0x8C) but can't run on the
+   traversal's capability manager (slot 0x90) is passed through as a plain group; otherwise it
+   is set up (slot 0x94) and drawn (slot 0x98), inside a sorter section (transparent from slot
+   0x9C) when slot 0xA4 asks for one. */
+extern "C" int func_0020B5F0(igTraversal* t, igObject* o) {
+    igShader2* shader = (igShader2*)o;
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    bool sorted;
+    int result;
+    if (shader->vfunc8C() && !shader->vfunc90(traversal->_capabilityManager)) {
+        return func_0022ED40(traversal, shader);
+    }
+    shader->vfunc94(traversal);
+    sorted = shader->vfuncA4();
+    if (sorted) {
+        func_0022AB20(traversal->_sorter, shader->vfunc9C(), false);
+    }
+    result = shader->vfunc98(traversal);
+    if (sorted) {
+        func_0022AC30(traversal->_sorter);
+    }
+    return result;
+}
 
 void igShader2::vfunc94(igTraversal* traversal) {
 }
@@ -15507,7 +15609,24 @@ extern "C" void func_00220BB0(UnkMorphNode* node, long time) {
     func_002209F0(node);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00220BF0);
+/* Holds every channel of the sequence at one end: with last zero each channel's first value
+   (channels with no values are left alone), otherwise each channel's last value. */
+extern "C" void func_00220BF0(igMorphSequence* sequence, igFloatList* coef, int last) {
+    int i;
+    if (!last) {
+        for (i = 0; i < sequence->_coefCount; i++) {
+            igFloatList* data = ((igMorphSequenceData**)sequence->_coefList->_data)[i]->_dataList;
+            if (data->_count > 0) {
+                coef->set(i, ((float*)data->_data)[0]);
+            }
+        }
+    } else {
+        for (i = 0; i < sequence->_coefCount; i++) {
+            igFloatList* data = ((igMorphSequenceData**)sequence->_coefList->_data)[i]->_dataList;
+            coef->set(i, ((float*)data->_data)[data->_count - 1]);
+        }
+    }
+}
 
 /* Finds the key frames around time in a sorted time list: *hi is the first key at or after
    time, *lo the one before it, *t the fraction of the way from *lo to *hi. Past the last key a
@@ -17167,8 +17286,8 @@ void igSimpleShader::vfunc94(igTraversal* traversal) {
 void igShaderProcessor::vfunc5C(igSimpleShader* shader, igTraversal* traversal) {
 }
 
-void igSimpleShader::vfunc98(igTraversal* traversal) {
-    _processor->vfunc60(this, traversal);
+int igSimpleShader::vfunc98(igTraversal* traversal) {
+    return _processor->vfunc60(this, traversal);
 }
 
 void igSimpleShader::vfuncA8(igShaderData* shaderData) {
@@ -17722,7 +17841,29 @@ int igStringKey::vfunc58(igPropertyKey* other) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AF20);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B060);
+extern "C" void func_0015F840(igObject* object);
+
+/* Gives object back to pool: resets it when the pool's _resetMode is set, then swaps it with
+   the last object in use so the used ones stay below _freeIndex. */
+extern "C" void func_0022B060(igObjectPool* pool, igObject* object) {
+    int index = pool->find(object, 0);
+    if (index >= 0) {
+        if (pool->_resetMode) {
+            func_0015F840(object);
+        }
+        pool->_freeIndex--;
+        int last = pool->_freeIndex;
+        if (last != index) {
+            int count = pool->_count;
+            if (count != 0 && last >= 0 && last < count && index >= 0 && index < count) {
+                igObject** data = (igObject**)pool->_data;
+                igObject* t = data[last];
+                data[last] = data[index];
+                data[index] = t;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B160);
 
@@ -18210,7 +18351,17 @@ extern "C" void func_0022D5C0(igTransformSequence1_5* sequence, igQuaternionf* o
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D670);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D800);
+extern "C" float fmodf(float x, float y);
+
+/* Key pair and fraction for time on a sequence whose keys are spaced evenly by the first
+   key's time (in units of 2^18): index0 is the whole number of spacings, index1 the next key. */
+extern "C" void func_0022D800(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t) {
+    float current = (float)(unsigned int)(time >> 18);
+    float spacing = (float)(unsigned int)(((long*)sequence->_timeListLong->_data)[0] >> 18);
+    *index0 = (int)(current / spacing);
+    *index1 = *index0 + 1;
+    *t = fmodf(current, spacing) / spacing;
+}
 
 #ifdef NON_MATCHING
 extern "C" float fmodf(float x, float y);
@@ -19371,7 +19522,27 @@ extern "C" void func_00232410(igIntList* edges, igVec3fList* normals, int a, int
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00232410);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00232640);
+extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
+
+/* Face normal (not normalised) of the triangle i0 i1 i2 of array's positions: the cross product
+   of the edges from i0 to i1 and from i0 to i2. */
+extern "C" void func_00232640(igVec3f* normal, igVertexArray* array, int i0, int i1, int i2) {
+    igVec3f p0;
+    igVec3f p1;
+    igVec3f p2;
+    igVec3f edge1;
+    igVec3f edge2;
+    array->vfunc70(i0, &p0);
+    array->vfunc70(i1, &p1);
+    array->vfunc70(i2, &p2);
+    edge1.x = p1.x - p0.x;
+    edge1.y = p1.y - p0.y;
+    edge1.z = p1.z - p0.z;
+    edge2.x = p2.x - p0.x;
+    edge2.y = p2.y - p0.y;
+    edge2.z = p2.z - p0.z;
+    func_001DC4E0(normal, &edge1, &edge2);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__19igVertexArrayHelperFP14igGeometryAttrff);
 
