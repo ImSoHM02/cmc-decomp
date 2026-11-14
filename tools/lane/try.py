@@ -22,7 +22,8 @@ function instruction by instruction (branch targets relative, relocations by sym
 offsets and @N numbers dropped). A block named func_ADDR that defines Class::method is looked up
 by its mangled prefix; the symbol line for config/symbol_addrs.txt goes to --syms. It prints
 "NAME CNAME: EXACT (n vs m)" or "N diff", "exact N" last, and with -v each differing function
-side by side. A bare block exact in the base object is compared again in the unit's full-build
+side by side. A differing function of 1 KB or more gets a second line, "NAME regions: R0 ok,
+R1 21 diff, ..." (0x100-byte regions by offset in the function, tools3). A bare block exact in the base object is compared again in the unit's full-build
 object (build/src/UNIT.c.o, the one that links); if that differs the line is "N diff (n vs m), in
 the full build (objdiff base exact)". A "#nm" block is not in the full build's code ("EXACT ...,
 guarded: full build not checked"); when the full build does not compile (its output is in
@@ -52,6 +53,7 @@ OBJDUMP = str(TOOLS / "binutils" / f"mips-ps2-decompals-objdump{EXE}")
 NM = str(TOOLS / "binutils" / f"mips-ps2-decompals-nm{EXE}")
 NINJA = str(VBIN / f"ninja{EXE}")
 HEAD = "@head"
+REGION, REGION_MIN = 64, 0x400  # region summary: 0x100-byte regions, functions of 1 KB or more
 
 
 def blocks(path):
@@ -184,6 +186,19 @@ def ndiff(bb, ee):
     return sum(1 for x, y in zip(nb, ne) if x != y) + abs(len(nb) - len(ne)), nb, ne
 
 
+def regions(nb, ne):
+    """"regions: R0 ok, R1 3 diff, ..." for a function of REGION_MIN bytes or more: the
+    normalised instructions compared by offset in the function, 0x100 bytes (64 words) a region
+    (after a word inserted or lost every later region differs)."""
+    out, n_ok, n = [], 0, max(len(nb), len(ne))
+    for r in range(0, n, REGION):
+        d = sum(1 for i in range(r, min(r + REGION, n))
+                if i >= len(nb) or i >= len(ne) or nb[i] != ne[i])
+        n_ok += d == 0
+        out.append(f"R{r // REGION} {'ok' if d == 0 else f'{d} diff'}")
+    return f"regions: {', '.join(out)} ({n_ok} of {len(out)} exact, 0x100 bytes each)"
+
+
 def expected_name(unit, fn, e):
     """The expected object's name for INCLUDE_ASM name fn: the .s file's label when they differ
     (a template member whose file is named by its address)."""
@@ -286,6 +301,8 @@ def score(args):
                     continue
         nex += nd == 0
         print(f"{fn} {mn}: {'EXACT' if nd == 0 else f'{nd} diff'} ({len(bb)} vs {len(ee)}){where}")
+        if nd and len(ee) * 4 >= REGION_MIN:
+            print(f"{fn} {regions(nb, ne)}")
         if args.v and nd:
             for i in range(max(len(bb), len(ee))):
                 x = (bb[i][1] + bb[i][2]) if i < len(bb) else ""

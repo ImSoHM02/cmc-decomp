@@ -20,7 +20,8 @@
 # #ifdef NON_MATCHING / #else INCLUDE_ASM / #endif (with the @head lines), ready for
 # tools/unguard_loop.sh. -v writes each differing function side by side to build/try/UNIT.chk
 # (it is always written; -v also prints it). Symbol lines for config/symbol_addrs.txt (Class::
-# methods in func_ADDR blocks) go to build/try/syms_BLOCKS.txt. The last line is "TRY END".
+# methods in func_ADDR blocks) go to build/try/syms_BLOCKS.txt. A differing function of 1 KB or
+# more also gets "NAME regions: R0 ok, R1 21 diff, ..." (0x100 bytes each). The last line is "TRY END".
 # The score is a quick look; the gates' objdiff report is the one that counts.
 set -u
 cd "$(dirname "$0")/../.."
