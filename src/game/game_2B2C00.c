@@ -224,7 +224,8 @@ extern "C" void func_002B2F40(void) {
 }
 
 extern "C" {
-void func_002B3100(UnkCamNode *node, UnkCamNode *other);
+UnkCamNode *func_002B3100(UnkCamNode *node, UnkCamNode *other);
+void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 }
 
 extern "C" void func_002B3000(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
@@ -248,7 +249,29 @@ void func_002B30C0(UnkCamNode *node, s32 index) {
     func_002B3100(node, func_002B4AB0(D_004877F0, index));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3100);
+/* Copies another node's pose, position and zoom (0x88 bytes, func_002BFC30's fields). */
+UnkCamNode *func_002B3100(UnkCamNode *node, UnkCamNode *other) {
+    node->pose.t.pos.x = other->pose.t.pos.x;
+    node->pose.t.pos.y = other->pose.t.pos.y;
+    node->pose.t.pos.z = other->pose.t.pos.z;
+    node->pose.t.pos.w = other->pose.t.pos.w;
+    node->pose.t.rot.x = other->pose.t.rot.x;
+    node->pose.t.rot.y = other->pose.t.rot.y;
+    node->pose.t.rot.z = other->pose.t.rot.z;
+    node->pose.t.rot.w = other->pose.t.rot.w;
+    node->pose.t.scale.x = other->pose.t.scale.x;
+    node->pose.t.scale.y = other->pose.t.scale.y;
+    node->pose.t.scale.z = other->pose.t.scale.z;
+    node->pose.t.scale.w = other->pose.t.scale.w;
+    node->pose.t.flags = other->pose.t.flags;
+    func_001D9F90(&node->pose.m, &other->pose.m);
+    node->pos.x = other->pos.x;
+    node->pos.y = other->pos.y;
+    node->pos.z = other->pos.z;
+    node->unk80 = other->unk80;
+    node->unk84 = other->unk84;
+    return node;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B31D0);
 

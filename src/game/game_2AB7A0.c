@@ -1950,7 +1950,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AFAA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AFB60);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AFB80);
+/* A memory file slot's deleting destructor (func_002AC200's release of the slot). */
+extern "C" UnkMemFile *func_002AFB80(UnkMemFile *file, s32 flags) {
+    if (file != NULL) {
+        if (file->name[0] != 0) {
+            file->name[0] = 0;
+            if (file->data) {
+                if (file->data) {
+                    func_0014F610(file->data);
+                }
+            }
+            file->name[0] = 0;
+        }
+        if ((s16)flags > 0) {
+            func_0014F780(file);
+        }
+    }
+    return file;
+}
 
 u8 *func_002AFC00(u8 *obj) {
     *obj = 0;

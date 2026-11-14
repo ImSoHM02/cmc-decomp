@@ -105,6 +105,12 @@ typedef struct UnkLight {
     UnkLight();
 } UnkLight;
 
+/* The two lights at 0x58 of a stage entry's object at 0x10C (func_00335730, game_2AB7A0). */
+typedef struct UnkLightSet {
+    /* 0x00 */ char pad00[0x58];
+    /* 0x58 */ UnkLight *lights[2];
+} UnkLightSet;
+
 /* A scene graph node: virtual 0x58 returns a child. */
 class UnkSceneNode : public igObject {
 public:
@@ -252,6 +258,7 @@ s32 func_00337120(UnkScene *scene);
 s32 func_00337140(UnkScene *scene);
 
 UnkLight *func_00334D60(UnkLight *light, s32 flags);
+void func_00335730(UnkLightSet *set);
 UnkScene *func_00335A00(UnkScene *scene, s32 flags);
 void func_003324D0(UnkAnimTrack *track);
 void func_00332530(UnkAnimTrack *track);
@@ -800,7 +807,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335300);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335580);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335730);
+/* Clears the animations of the set's two lights (func_00334D60's first step). */
+void func_00335730(UnkLightSet *set) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (set->lights[i] != NULL) {
+            func_002B6000((u32)set->lights[i], (u32)set->lights[i]->unk3C);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335790);
 

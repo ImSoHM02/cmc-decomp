@@ -110,7 +110,10 @@ typedef struct UnkFlagsObj {
     /* 0x2B0 */ u16 unk2B0;
     /* 0x2B2 */ char pad2B2[2];
     /* 0x2B4 */ u32 flags;
+    /* 0x2B8 */ igRef<igObject> ref; /* released by func_002AB710 */
 } UnkFlagsObj;
+
+extern "C" void func_0014F780(void *block);
 
 typedef struct UnkMgr {
     /* 0x00 */ s32 unk0;
@@ -938,4 +941,13 @@ u32 func_002AB2F0(UnkFlagsObj *obj, u32 mask, s32 mode) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AB330);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AB710);
+/* The deleting destructor: the reference at 0x2B8's inline destructor, then the block. */
+extern "C" UnkFlagsObj *func_002AB710(UnkFlagsObj *obj, s32 flags) {
+    if (obj != NULL) {
+        obj->ref.~igRef();
+        if ((s16)flags > 0) {
+            func_0014F780(obj);
+        }
+    }
+    return obj;
+}
