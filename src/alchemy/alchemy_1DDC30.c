@@ -8509,7 +8509,38 @@ extern "C" igAnimationState* func_001FCC20(igAnimationCombiner* combiner, igAnim
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCC20);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCD90);
+extern "C" void func_001FE500(igAnimationCombiner* combiner);
+
+/* hand: alch459. For each bone of an igAnimationCombiner, marks finished every animation state
+   below state's own info (walking the infos from the top down); then resets state's combine mode,
+   drops its base state and calls func_001FE500. */
+extern "C" void func_001FCD90(igAnimationCombiner* combiner, igAnimationState* state) {
+    int boneCount;
+    int bone;
+    igAnimationCombinerBoneInfoList* list;
+    int j;
+    bool seen;
+    igAnimationState* other;
+
+    boneCount = combiner->_animHierarchy->vfunc58();
+    for (bone = 0; bone < boneCount; bone++) {
+        list = ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
+        if (list->_count > 0) {
+            seen = false;
+            for (j = list->_count - 1; j >= 0; j--) {
+                other = ((igAnimationCombinerBoneInfo**)list->_data)[j]->_animationState;
+                if (other == state) {
+                    seen = true;
+                } else if (seen) {
+                    other->_status = igAnimationState::kFinished;
+                }
+            }
+        }
+    }
+    state->_combineMode = igAnimationState::kOverride;
+    state->_baseState = NULL;
+    func_001FE500(combiner);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCE90);
 
