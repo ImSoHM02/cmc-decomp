@@ -259,6 +259,7 @@
 #include "alchemy/igVertexBlendMatrixAttrPool.h"
 #include "alchemy/igVertexBlendMatrixListAttr.h"
 #include "alchemy/igVertexBlendMatrixListAttrPool.h"
+#include "alchemy/igViewportAttr.h" /* hand: type3 */
 #include "alchemy/igVisualAttribute.h"
 #include "alchemy/igVolume.h"
 #include "alchemy/igVolumeList.h"
@@ -16755,7 +16756,40 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002239D0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00223E80);
+/* type3. A view of an attr class not in the headers: the transform node's objects at 0x98 and
+   0xA8 and D_00473EB0 (func_00224CF0) take the same set-up (words 0x0C, 0x10, 0x14, bool 0x18,
+   word 0x24), a counted texture at 0x20 and the size at 0x28/0x2C; 0x98 is pushed like an attr
+   (func_00224380). Probably a render-to-texture target. */
+struct UnkProjectorSetup : public igAttr {
+    void setSize(int width, int height) {
+        _width = width;
+        _height = height;
+    }
+    void setTexture(igTextureAttr* texture) { _texture = texture; }
+    int _unknown0C; /* 0x0C (2; 1 in func_00223E80) */
+    int _unknown10; /* 0x10 (0) */
+    int _unknown14; /* 0x14 (-1) */
+    bool _unknown18; /* 0x18 (true) */
+    unsigned char _unknown19[0x7];
+    igRef<igTextureAttr> _texture; /* 0x20 */
+    int _unknown24; /* 0x24 (1; 2 in func_00223E80) */
+    int _width; /* 0x28 */
+    int _height; /* 0x2C */
+    unsigned char _unknown30[0x8];
+    int _unknown38; /* 0x38 (0) */
+    int _unknown3C; /* 0x3C (0) */
+};
+/* type3. A view of the attrs at the transform node's 0x9C and 0xAC: a counted UnkProjectorSetup
+   at 0x0C; pushed around the first (func_00224380). */
+struct UnkProjectorSetupAttr : public igAttr {
+    void setSetup(UnkProjectorSetup* setup) { _setup = setup; }
+    igRef<UnkProjectorSetup> _setup; /* 0x0C */
+};
+/* type3. A view of the attrs at the transform node's 0xE4 and 0xE8 (sorted by func_00224700):
+   slot 0x78 takes the texture drawn into. */
+struct UnkTextureTargetAttr : public igAttr {
+    virtual void vfunc78(igTextureAttr* texture); /* 0x78 */
+};
 
 /* hand: alch254, alch286, alch315. A view of the node class with meta D_00472D58 (its
    traversal callback is func_0020B170) and of the object at its 0xC8 (both classes unknown);
@@ -16775,38 +16809,119 @@ struct UnkTransformNode {
     igNodeList* _list; /* 0x3C */
     unsigned char _unknown40[0x4];
     float _alpha; /* 0x44 (the shadow colour's alpha is 1 - this) */
-    unsigned char _unknown48[0x10];
+    int _width; /* 0x48 (the render texture's, func_00223E80) */
+    int _height; /* 0x4C */
+    unsigned char _unknown50[0x8];
     igModelViewMatrixAttr* _attr58; /* 0x58 (the view matrix, func_00224930) */
     igProjectionMatrixAttr* _attr5C; /* 0x5C (the projection, func_00224930) */
-    unsigned char _unknown60[0x8];
+    igModelViewMatrixAttr* _attr60; /* 0x60 (a look-at, func_00223E80) */
+    igProjectionMatrixAttr* _attr64; /* 0x64 (ortho -1..1, -8..8, func_00223E80) */
     int _initialized; /* 0x68 */
-    unsigned char _unknown6C[0x8];
+    igGeometry* _geometry; /* 0x6C (func_002239D0's attr is appended to it) */
+    unsigned char _unknown70[0x4];
     igColorAttr* _color; /* 0x74 */
-    unsigned char _unknown78[0x4];
+    bool _nearestFilter; /* 0x78 (func_00223E80 sets 0xA0's filters to NEAREST) */
+    unsigned char _unknown79[0x3];
     float _near; /* 0x7C */
     float _far; /* 0x80 */
     igVec3f _up; /* 0x84 */
     igTextureMatrixAttr* _attr90; /* 0x90 (the texture projection, func_00224930) */
     bool _drawChildren; /* 0x94 */
-    igAttr* _attr98; /* 0x98 */
-    igAttr* _attr9C; /* 0x9C */
-    unsigned char _unknownA0[0x4];
-    igAttr* _attrA4; /* 0xA4 (func_00224380 returns it) */
-    unsigned char _unknownA8[0x18];
-    igAttr* _attrC0; /* 0xC0 */
-    igAttr* _attrC4; /* 0xC4 */
+    igRef<UnkProjectorSetup> _attr98; /* 0x98 */
+    igRef<UnkProjectorSetupAttr> _attr9C; /* 0x9C */
+    igRef<igTextureAttr> _textureA0; /* 0xA0 */
+    igTextureBindAttr* _attrA4; /* 0xA4 (func_00224380 returns it) */
+    igRef<UnkProjectorSetup> _attrA8; /* 0xA8 */
+    igRef<UnkProjectorSetupAttr> _attrAC; /* 0xAC */
+    igRef<igTextureAttr> _textureB0; /* 0xB0 */
+    igTextureBindAttr* _attrB4; /* 0xB4 */
+    unsigned char _unknownB8[0x8];
+    igViewportAttr* _attrC0; /* 0xC0 */
+    igViewportAttr* _attrC4; /* 0xC4 */
     UnkTransformSource* _source; /* 0xC8 */
-    unsigned char _unknownCC[0x4];
+    igAttr* _attrCC; /* 0xCC */
     bool _orthographic; /* 0xD0 */
     unsigned char _unknownD1[0x3];
     float _right; /* 0xD4 */
     float _left; /* 0xD8 */
     float _top; /* 0xDC */
     float _bottom; /* 0xE0 */
-    igAttr* _attrE4; /* 0xE4 (sorted by func_00224700) */
-    igAttr* _attrE8; /* 0xE8 (sorted by func_00224700) */
+    UnkTextureTargetAttr* _attrE4; /* 0xE4 (sorted by func_00224700) */
+    UnkTextureTargetAttr* _attrE8; /* 0xE8 (sorted by func_00224700) */
     bool _sortExtra; /* 0xEC */
 };
+
+/* type3. Builds the node's render-to-texture set-up: a geometry attr from func_002239D0 for the
+   node's size (with a border) on its geometry, the two viewports, the ortho and look-at, then the
+   two textures and their targets. */
+extern "C" igRef<igGeometryAttr> func_002239D0(int width, int height, int* border);
+extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f* center, const igVec3f* up);
+extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
+                              float nearZ, float farZ);
+extern "C" void func_00223E80(UnkTransformNode* node) {
+    int border = 1;
+    igRef<igGeometryAttr> attr = func_002239D0(node->_width, node->_height, &border);
+    func_00161B00(node->_geometry->_attributes, attr);
+    node->_geometry->vfunc68(4, true);
+    node->_attr98->setSize(node->_width, node->_height);
+    node->_attrA8->setSize(node->_width, node->_height);
+    node->_attrC0->vfunc78(0, 0, node->_width, node->_height, 0.0f, 1.0f);
+    node->_attrC4->vfunc78(border, border, node->_width - border * 2, node->_height - border * 2, 0.0f, 1.0f);
+    if (node->_nearestFilter) {
+        node->_textureA0->vfunc78(IG_GFX_TEXTURE_FILTER_NEAREST);
+        node->_textureA0->vfunc7C(IG_GFX_TEXTURE_FILTER_NEAREST);
+    }
+    func_001DAA00(&node->_attr64->_m, -1.0f, 1.0f, -1.0f, 1.0f, -8.0f, 8.0f);
+    igVec3f eye;
+    igVec3f center;
+    igVec3f up;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    center.x = 0.0f;
+    center.y = 0.0f;
+    center.z = 0.0f;
+    eye.x = 0.0f;
+    eye.y = 0.0f;
+    eye.z = 5.0f;
+    func_001DACB0(&node->_attr60->_m, &eye, &center, &up);
+    node->_attr90->_isProjective = true;
+    node->_textureA0->vfunc78(IG_GFX_TEXTURE_FILTER_LINEAR);
+    node->_textureA0->vfunc7C(IG_GFX_TEXTURE_FILTER_LINEAR);
+    node->_textureA0->vfunc80(IG_GFX_TEXTURE_WRAP_CLAMP);
+    node->_textureA0->vfunc84(IG_GFX_TEXTURE_WRAP_CLAMP);
+    node->_attrA4->vfunc5C(0);
+    node->_attrA4->vfunc7C(node->_textureA0);
+    node->_textureA0->_source = IG_GFX_TEXTURE_SOURCE_BUFFER;
+    node->_textureB0->_source = IG_GFX_TEXTURE_SOURCE_BUFFER;
+    node->_textureB0->vfunc78(IG_GFX_TEXTURE_FILTER_LINEAR);
+    node->_textureB0->vfunc7C(IG_GFX_TEXTURE_FILTER_LINEAR);
+    node->_textureB0->vfunc80(IG_GFX_TEXTURE_WRAP_CLAMP);
+    node->_textureB0->vfunc84(IG_GFX_TEXTURE_WRAP_CLAMP);
+    node->_attrB4->vfunc5C(0);
+    node->_attrB4->vfunc7C(node->_textureB0);
+    node->_attr98->_unknown18 = true;
+    node->_attr98->_unknown14 = -1;
+    node->_attr98->_unknown24 = 2;
+    node->_attr98->_unknown0C = 1;
+    node->_attr98->_unknown10 = 0;
+    node->_attr98->setTexture(node->_textureA0);
+    node->_attrE4->vfunc78(node->_textureA0);
+    node->_attr9C->setSetup(node->_attr98);
+    node->_attr98->_unknown38 = 0;
+    node->_attr98->_unknown3C = 0;
+    node->_attrA8->_unknown18 = true;
+    node->_attrA8->_unknown14 = -1;
+    node->_attrA8->_unknown24 = 2;
+    node->_attrA8->_unknown0C = 1;
+    node->_attrA8->_unknown10 = 0;
+    node->_attrA8->setTexture(node->_textureB0);
+    node->_attrE8->vfunc78(node->_textureB0);
+    node->_attrAC->setSetup(node->_attrA8);
+    node->_attrA8->_unknown38 = 0;
+    node->_attrA8->_unknown3C = 0;
+    node->_attrCC->vfunc5C(1);
+}
 
 extern "C" void func_0022AB20(igSorter* sorter, bool transparent, bool first);
 extern "C" void func_0022AC30(igSorter* sorter);
@@ -17019,17 +17134,7 @@ extern "C" igRef<igGeometryAttr> func_00224B80() {
    the transform node's set above func_002234B0, nothing in the split stores these globals by
    name, so each class is one whose vtable slots and fields fit the set-up below; "slots" marks a
    class picked only from the slots called. */
-/* A view of D_00473EB0: no attr class in the headers has a bool at 0x18 between words at 0x14
-   and 0x24 (it is never pushed in this unit). */
-struct UnkProjectorSetup {
-    unsigned char _unknown00[0xC];
-    int _unknown0C; /* 0x0C (2) */
-    unsigned char _unknown10[0x4];
-    int _unknown14; /* 0x14 (-1) */
-    bool _unknown18; /* 0x18 (true) */
-    unsigned char _unknown19[0xB];
-    int _unknown24; /* 0x24 (1) */
-};
+/* D_00473EB0 is an UnkProjectorSetup (above func_00223E80). */
 extern UnkProjectorSetup* D_00473EB0;
 extern igLightingStateAttr* D_00473EB8; /* slots: disabled */
 extern igClearAttr* D_00473EC0; /* depth 1, mode 2 */
