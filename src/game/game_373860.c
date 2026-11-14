@@ -89,28 +89,53 @@ typedef struct UnkEntryList {
 
 extern "C" void func_00374520(struct UnkKeyItem *item);
 
+/* A transform at the start of a key item and at 0x60 (view): func_002AFD20 resets it and
+ * func_00373C20 then sets z to 318 and clears the link. */
+typedef struct UnkKeyXform {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ f32 z;
+    /* 0x0C */ char pad0C[0x24];
+    /* 0x30 */ u32 flags;
+    /* 0x34 */ void *link;
+} UnkKeyXform;
+
+extern "C" void func_002AFD20(UnkKeyXform *xform);
+
 /* A key item of D_00503A40 (view, as game_36EB00's UnkKeyItem): flags at 0x38. Deleted with
  * func_00374520 as its destructor and func_0014F780 as its operator delete. */
 typedef struct UnkKeyItem {
     ~UnkKeyItem() { func_00374520(this); }
     static void operator delete(void *p) { func_0014F780(p); }
 
-    /* 0x00 */ char pad00[0x30];
-    /* 0x30 */ u32 unk30;
-    /* 0x34 */ char pad34[4];
+    /* 0x00 */ UnkKeyXform xform;
     /* 0x38 */ u32 flags;
     /* 0x3C */ void **voices; /* sorted with func_00371E20 while flags bit 11 is set */
-    /* 0x40 */ char pad40[4];
+    /* 0x40 */ s32 unk40;
     /* 0x44 */ u32 voiceCount;
-    /* 0x48 */ char pad48[0xC];
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ s32 unk50;
     /* 0x54 */ f32 unk54;
-    /* 0x58 */ char pad58[0x40];
+    /* 0x58 */ s32 unk58;
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ UnkKeyXform xform60;
     /* 0x98 */ s32 unk98; /* set by func_00373890 only while flags bit 0 is set */
-    /* 0x9C */ char pad9C[8];
+    /* 0x9C */ s32 unk9C;
+    /* 0xA0 */ f32 unkA0;
     /* 0xA4 */ u8 color[4]; /* 0xCD, 0xCD, 0xCD, 0x80 from func_00377430 */
     /* 0xA8 */ s32 unkA8;
     /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ char unkB0[0x2C];
+    /* 0xB0 */ s32 keyB0; /* set with func_0031FDB0 */
+    /* 0xB4 */ char padB4[4];
+    /* 0xB8 */ s32 unkB8;
+    /* 0xBC */ struct UnkKeyItem *ownerBC;
+    /* 0xC0 */ f32 unkC0;
+    /* 0xC4 */ f32 unkC4;
+    /* 0xC8 */ f32 unkC8;
+    /* 0xCC */ s32 unkCC;
+    /* 0xD0 */ s32 unkD0;
+    /* 0xD4 */ s32 unkD4;
+    /* 0xD8 */ s32 unkD8;
     /* 0xDC */ s32 keyDC;
     /* 0xE0 */ char padE0[4];
     /* 0xE4 */ u8 unkE4;
@@ -120,7 +145,7 @@ typedef struct UnkKeyItem {
     /* 0xEA */ char padEA[2];
     /* 0xEC */ u32 dataSize;
     /* 0xF0 */ void *data;
-    /* 0xF4 */ char padF4[4];
+    /* 0xF4 */ s32 unkF4;
     /* 0xF8 */ u8 *bytes;
     /* 0xFC */ s32 unkFC;
     /* 0x100 */ struct UnkKeyRec *recs;
@@ -128,7 +153,8 @@ typedef struct UnkKeyItem {
     /* 0x108 */ s32 unk108;
     /* 0x10C */ s32 unk10C;
     /* 0x110 */ s32 unk110;
-    /* 0x114 */ char pad114[4];
+    /* 0x114 */ char unk114[2];
+    /* 0x116 */ char pad116[2];
 } UnkKeyItem;
 
 typedef struct UnkShort3 {
@@ -240,7 +266,68 @@ extern "C" void func_00373B40(UnkKeyFlags373 *obj, u32 bits, s32 mode) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373C20);
+/* Resets a transform (func_002AFD20) at z 318 with no link. */
+static inline void UnkKeyXform_reset(UnkKeyXform *xform) {
+    func_002AFD20(xform);
+    xform->z = 318.0f;
+    xform->link = NULL;
+}
+
+/* Sets a key item up unless it is in use (flags bit 0): its fields cleared, the transform at
+ * 0x60 linked to the item, grey colour, the key at 0xB0 cleared and its own transform reset. */
+extern "C" void func_00373C20(UnkKeyItem *item) {
+    if (!(item->flags & 1)) {
+        item->flags = 0;
+        item->voices = NULL;
+        item->unk40 = 0;
+        item->voiceCount = 0;
+        item->unk48 = 0;
+        item->unk4C = 0;
+        item->unk50 = 0;
+        item->unk54 = 0.0f;
+        item->unk58 = 0;
+        item->unk5C = 0;
+        UnkKeyXform_reset(&item->xform60);
+        item->xform60.link = item;
+        item->unk98 = 0;
+        item->unk9C = -1;
+        item->unkA0 = 1.0f;
+        item->unkC0 = -1.0f;
+        item->unkC4 = -1.0f;
+        item->unkC8 = -1.0f;
+        item->unkCC = -1;
+        item->unkD0 = 0;
+        item->unkD4 = 0;
+        item->unkD8 = 0;
+        item->keyDC = 0;
+        item->unkE4 = 30;
+        item->byteCount = 0;
+        item->unkE6 = 0;
+        item->unkE8 = 0;
+        item->dataSize = 0;
+        item->data = NULL;
+        item->unkF4 = 0;
+        item->bytes = NULL;
+        item->unkFC = 0;
+        item->recs = NULL;
+        item->unk104 = 0;
+        item->unk108 = 0;
+        item->unk10C = 0;
+        item->unk110 = 0;
+        item->color[0] = 0xCD;
+        item->color[1] = 0xCD;
+        item->color[2] = 0xCD;
+        item->color[3] = 0x80;
+        item->unkA8 = 0;
+        item->unkAC = 0;
+        item->unkB8 = 5;
+        item->ownerBC = item;
+        item->keyB0 = -1;
+        func_0031FDB0(&item->keyB0, -1);
+        memset(item->unk114, 0, 2);
+        UnkKeyXform_reset(&item->xform);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373D60);
 
@@ -406,9 +493,9 @@ extern "C" void func_003760D0(UnkKeyItem *item) {
     u32 f;
 
     if (item->flags & 1) {
-        f = item->unk30;
-        item->unk30 = (f & 3) ? f | 8 : f & ~8;
-        item->unk30 &= ~3;
+        f = item->xform.flags;
+        item->xform.flags = (f & 3) ? f | 8 : f & ~8;
+        item->xform.flags &= ~3;
         func_00374A90(item);
         func_00375870(item);
         func_003758E0(item);
@@ -702,7 +789,7 @@ extern "C" void func_00377720(UnkKeyMgr *mgr) {
     for (i = 31; i >= 0; i--) {
         UnkKeyItem *item = mgr->items[i];
         if (item != NULL && !(item->flags & 0x800000)) {
-            func_00322590(D_00486518, item->unk98, item->unkB0);
+            func_00322590(D_00486518, item->unk98, &item->keyB0);
         }
     }
 }
