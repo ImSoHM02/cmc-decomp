@@ -350,3 +350,4 @@ outside a delay slot before the last `jr ra`: difference 33, skip) and a `hard` 
 function has a `hard-functions.md` row, so a bare INCLUDE_ASM can still have been tried).
 Above about 60 the best match is usually a real sibling (the known pairs score 55-73); under 40
 it rarely is. `tools/twins.py` stays the tool for identical bodies.
+`python tools/twins.py --free` lists every guarded or untried function with an exact or masked twin already matched in C, with the twin's source (it reads `asm/matchings` too since twins2; twins.tsv's last column is the status).

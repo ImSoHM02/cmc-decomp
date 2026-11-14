@@ -8451,3 +8451,32 @@ Guarded drafts that `tools/similar.py` pairs with a matched twin (2026-11-14).
 - Nearer: `func_0034A4F0` 7 diffs (u16 widths, `+=`, msg first), `func_00376870` 7 diffs (raw second flags word, masked at each test); both colouring only.
 - Unchanged: `func_00373130` (6 words, colouring), `func_00321D60` (8, colouring), `func_002E7CA0` (materialised bool), `func_00318810` (byte mask, its row's open miss). Skipped for an open known difference 1 in their rows: `func_002CE980`, `func_002D9120`.
 - Lever: declaration order moved whole webs here where the twin's shape was already right; try the declaration of the local that shares a register with the swapped one first.
+
+## twins2
+- `tools/twins.py` now reads `asm/matchings/<unit>/` as well as `asm/nonmatchings/` (it saw
+  only the functions still in assembly, so it never paired one with a matched twin), and adds
+  a `status` column to `twins.tsv` (matched, guarded, untried, as `tools/similar.py`; `asm` for
+  assembly units). `--free` prints each guarded or untried function with a matched twin, exact
+  before masked only, with the twin's source file. `functions()` still reads nonmatchings only
+  unless `matched=True`, so `tools/m2c_drafts.py` is unchanged; `tools/similar.py` uses only
+  `units()`, `_split()` and `INSN`; `tools/alchemy_twins.py` reads columns 2 and 5 (and does
+  not use them). Group ids are renumbered. 11,961 functions, 369 exact and 462 masked groups.
+- Of 4,961 rows with a masked twin only 30 are not matched, and only 10 of those have a matched
+  twin; none in the game, runtime or libraries:
+  - exact: `func_00116670`, `func_001166F0`, `func_00116770`, `func_00116960` (alchemy_1027D0)
+    and `func_00227E90` (alchemy_1DDC30), 128 B, 157 matched copies of the out-of-line igRef<T>
+    deleting destructor (`__dt__24igRef<15igVisualContext>Fv` first). Known: left as asm for
+    the template-copy order (matching-log "igRef copies", hard-functions 1027D0 template row).
+  - exact: `getMeta__12igMemoryFileFv` and `getMeta__6igFileFv` (alchemy_1169E0, 12 B,
+    guarded): 100% in objdiff, the full build fails with them bare (hard-functions row).
+  - masked: `__dt__10igUserInfoFv` (192 B, like `__dt__9igAttrSetFv`; a named-asm copy kept for
+    its first user), `__ct__17UnkPsx2OsServicesFv` (52 B, like `__ct__12igMemoryPoolFv` and 12
+    more), `func_00185920` (20 B, like `__ct__8igObjectFv`: a one-store constructor with vtable
+    `D_0045E850`), all alchemy_1169E0/1DDC30 untried.
+- The other 20 are pairs still both in assembly: cw/runtime `func_001005F0`/`func_00101370`
+  (masked, 96 B, guarded); game `func_002DA8E0`/`func_002DD1C0` (exact, 536 B, guarded),
+  `func_0034A070`/`func_0034A210` (masked, 408 B, guarded), `func_00359E30`/`func_00359F40`
+  (masked, 268 B, guarded); alchemy `vfunc58`/`vfunc64__16igObjectDirEntry` (exact, 28 B),
+  `vfuncA8`/`vfuncAC__12igPsx2Thread` (exact, 308 B), the six `vfuncDC__*MetaFieldFPvi`
+  (140 B, masked; one exact pair, `igLongMetaField` and `igUnsignedLongMetaField`), `func_001FEF30`/`func_001FEFB0` (exact, 120 B). Matching one of a
+  pair gives the other.
