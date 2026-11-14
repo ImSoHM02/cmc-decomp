@@ -476,7 +476,34 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5D70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6120);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6460);
+extern "C" s32 func_002AEBA0(UnkStageEntry *entry, s32 packed);
+
+/* Four signed bytes packed low byte first, as func_002AEBA0 reads them. */
+static inline s32 func_002C6460_pack(s8 x, s8 y, s8 z, s8 w) {
+    return (u8)x | (u8)y << 8 | (u8)z << 16 | (u8)w << 24;
+}
+
+/* Script opcode: every stage entry with the id func_002AF9B0(op[0..1]) follows the camera
+ * (func_002AEBA0) at the four signed bytes op[2..5]. */
+extern "C" s32 func_002C6460(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 raw = op[0] | op[1] << 8;
+    s32 x = (s8)op[2];
+    s32 y = (s8)op[3];
+    s32 z = (s8)op[4];
+    s32 w = (s8)op[5];
+    u16 id = func_002AF9B0(raw);
+    s32 i;
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        entry->follow = (s32 (*)(UnkPose *, UnkStageEntry *))func_002AEBA0;
+        entry->actor = func_002C6460_pack(x, y, z, w);
+        entry->pose.t.flags |= 3;
+    }
+    D_0048FD40.pos += 6;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C65B0);
 
