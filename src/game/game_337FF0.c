@@ -1009,7 +1009,21 @@ void func_0033C190(UnkShaderList337 *buffers, igObject *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C210);
 
+#ifdef NON_MATCHING
+/* NonMatching: the loop offset's start and one addu order; see docs/hard-functions.md */
+/* Puts back each collected shader's _isTransparent byte from the saved table. */
+extern "C" void func_0033C2C0(UnkShaderList337 *buffers) {
+    s32 i;
+
+    for (i = 0; i < buffers->count; i++) {
+        igMetaField *field = func_0015DB50(buffers->objects[i]->getMeta(), D_00459180);
+
+        *(u8 *)((u32)buffers->objects[i] + field->_offset) = buffers->transparent[i] != 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C2C0);
+#endif
 
 extern "C" void func_0033C370(void) {
 }
