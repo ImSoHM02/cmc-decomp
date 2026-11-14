@@ -21,6 +21,7 @@ extern u8 D_00416D00[];
 extern u8 D_00416D08[];
 extern u8 D_00416D10[];
 extern u8 D_00416D18[];
+extern u8 D_0048FF30;
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
 u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_309F50 defines it with an s32 value (protos1 ruling). */
@@ -50,7 +51,7 @@ typedef struct UnkCardStats {
     /* 0x12 */ char pad12[0xA];
 } UnkCardStats;
 extern UnkCardStats D_00417800[];
-void func_0038D180(UnkActor *actor, u16 id, s32 arg2);
+void func_0038D180(UnkActor *actor, s32 id, s32 arg2);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FBE0(UnkActor *actor, s32 arg1);
 void func_00390F30(UnkActor *actor);
@@ -96,7 +97,7 @@ s32 func_003597E0(UnkTextBuf *pkt);
 s32 func_00359E30(UnkTextBuf *pkt);
 s32 func_00359F40(UnkTextBuf *pkt);
  s32 func_00353ED0(void);  s32 func_003543B0(void);
-s32 func_00354A60(UnkTextBuf *pkt); s32 func_00355070(void); s32 func_003555E0(void); s32 func_00355970(void);
+s32 func_00354A60(UnkTextBuf *pkt); s32 func_00355070(UnkTextBuf *pkt); s32 func_003555E0(void); s32 func_00355970(void);
  s32 func_00355E80(UnkTextBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
 s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
 s32 func_00357A50(void);  s32 func_00357FC0(void); s32 func_00357FD0(void);
@@ -311,7 +312,105 @@ s32 func_00355020(UnkTextBuf *pkt) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00355070);
+extern "C" {
+extern UnkBattleState *D_00493350[2];
+extern u8 D_00424270[];
+extern u8 D_00424280[];
+extern s8 D_004215D0[];
+extern s8 D_004215F0[];
+void *__ct__12UnkActorBaseFv(u8 *object);
+void __ct__10UnkIntListFv(void *list);
+void __dt__10UnkIntListFv(void *list, s32 flags);
+}
+/* A stack copy of an actor with its own card data (game_34A070's UnkActorTemp34A). */
+typedef struct UnkActorTemp353 {
+    /* 0x000 */ char pad000[0x130];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134[0xDC];
+    /* 0x210 */ u8 list[0x30];
+    /* 0x240 */ UnkActorInfo infoData;
+} UnkActorTemp353;
+/* Message text: a stack actor made from item menu.values[1] * 10 + menu.values[2] of the battle
+ * state (its card part's level and exp, owner D_0048FF30), then its table letters, level, exp,
+ * elements, four stats and two more values; a row of blanks when the item is empty. */
+s32 func_00355070(UnkTextBuf *pkt) {
+    UnkActor *copy;
+    UnkActorTemp353 tmp;
+    UnkBattleItem *item;
+    UnkBattlePart *part;
+    u8 who;
+    s32 id;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
+    who = D_0048FF30;
+    item = &D_0048FDE0.items[D_004934C8.menu.values[1] * 10 + D_004934C8.menu.values[2]];
+    copy = (UnkActor *)&tmp;
+    if (!item->present) {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        __dt__10UnkIntListFv(tmp.list, -1);
+        return 1;
+    }
+    copy->info = &tmp.infoData;
+    id = item->id;
+    part = &D_0048FDE0.parts[id * 5 + item->sub];
+    copy->info->level = part->unk0_8;
+    copy->info->exp = part->unk0_1;
+    copy->info->owner = who;
+    copy->info->bits10.bit3 = 0;
+    func_0038D180(copy, id, 1);
+    func_0038D3B0(copy);
+    pkt->data[pkt->writePos++] = D_00424258[copy->unk136];
+    pkt->data[pkt->writePos++] = D_00424260[copy->unk136];
+    func_0030A800(pkt, copy->info->level, 1);
+    if (copy->info->level < 9) {
+        func_0030A800(pkt, copy->info->exp, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
+    func_0030A800(pkt, (u8)D_004215D0[copy->unk152], 2);
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
+    func_0030A800(pkt, (u8)D_004215F0[copy->unk153], 2);
+    func_0030A800(pkt, copy->unk13E, 4);
+    func_0030A800(pkt, copy->unk14A, 4);
+    func_0030A800(pkt, copy->unk14C, 4);
+    func_0030A800(pkt, copy->unk158, 3);
+    func_0030A800(pkt, (u16)copy->unk140, 3);
+    __dt__10UnkIntListFv(tmp.list, -1);
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003555E0);
 
@@ -757,24 +856,6 @@ s32 func_00358160(UnkTextBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003581B0);
 
-extern "C" {
-extern UnkBattleState *D_00493350[2];
-extern u8 D_00424270[];
-extern u8 D_00424280[];
-extern s8 D_004215D0[];
-extern s8 D_004215F0[];
-void *__ct__12UnkActorBaseFv(u8 *object);
-void __ct__10UnkIntListFv(void *list);
-void __dt__10UnkIntListFv(void *list, s32 flags);
-}
-/* A stack copy of an actor with its own card data (game_34A070's UnkActorTemp34A). */
-typedef struct UnkActorTemp353 {
-    /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ char pad134[0xDC];
-    /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ UnkActorInfo infoData;
-} UnkActorTemp353;
 #ifdef NON_MATCHING
 /* Message text: a stack actor made from the current player's card part D_004934B8[menu.index]
  * (level, exp, id / 5), then its side mark, level, exp and four stats, and its table letters. */
@@ -797,7 +878,7 @@ s32 func_00358790(UnkTextBuf *pkt) {
     tmp.info->owner = side;
     tmp.info->bits10.bit3 = 0;
     copy = (UnkActor *)&tmp;
-    func_0038D180(copy, id / 5, 0);
+    func_0038D180(copy, (u16)(id / 5), 0);
     if (side == 0) {
         pkt->data[pkt->writePos++] = 0x9D;
     } else {
