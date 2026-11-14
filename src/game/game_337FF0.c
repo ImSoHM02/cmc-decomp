@@ -19,9 +19,19 @@
 #include "alchemy/ssBlendFunctionAttr.h"
 
 /* The scene an actor draws into (view): the group its parts hang under. */
+class UnkMatrixSource337;
+
 typedef struct UnkActorScene {
-    /* 0x00 */ char pad00[0x2C];
+    /* 0x00 */ char pad00[0x20];
+    /* 0x20 */ UnkMatrixSource337 *source; /* the matrices when useMatrices is clear */
+    /* 0x24 */ igMatrix44f *matrices;
+    /* 0x28 */ char pad28[4];
     /* 0x2C */ void *group;
+    /* 0x30 */ char pad30[0x49];
+    /* 0x79 */ u8 useMatrices;
+    /* 0x7A */ char pad7A[2];
+    /* 0x7C */ igMatrix44f m7C;
+    /* 0xBC */ igMatrix44f mBC;
 } UnkActorScene;
 
 /* A part an actor attaches (view): the clip keys it holds. */
@@ -635,7 +645,47 @@ s32 func_0033A8F0(UnkActor2 *actor, s32 value) {
     return value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A910);
+/* What gives an actor scene's matrices when it keeps none itself (view). */
+class UnkMatrixSource337 : public igObject {
+public:
+    virtual void vfunc54();
+    virtual void vfunc58();
+    virtual void vfunc5C();
+    virtual void vfunc60();
+    virtual igMatrix44f *vfunc64();
+};
+
+extern "C" {
+void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
+}
+
+/* Matrix `index` of the actor's scene (mapped through the actor's remap table) times the
+ * scene's two matrices at 0x7C and 0xBC, into `out`; 0 when done, 1 when the actor has no
+ * remap table or the result's translation w is the 0xFFC00000 NaN. */
+extern "C" s32 func_0033A910(UnkActor2 *actor, igMatrix44f *out, s32 index) {
+    igMatrix44f m;
+    UnkActorScene *scene;
+    igMatrix44f *matrices;
+
+    if (actor->remap != NULL) {
+        index = actor->remap != NULL ? actor->remap[index] : index;
+        scene = actor->scene;
+        if (scene->useMatrices) {
+            matrices = scene->matrices;
+        } else {
+            matrices = scene->source->vfunc64();
+        }
+        func_001D9B90(&m, &matrices[index], &scene->m7C);
+        func_001D9B90(&m, &m, &scene->mBC);
+        igVec4f t(*(igVec4f *)m.m[3]);
+        if (*(s32 *)&t.w == 0xFFC00000) {
+            return 1;
+        }
+        *out = m;
+        return 0;
+    }
+    return 1;
+}
 
 #ifdef NON_MATCHING
 typedef struct UnkVec4f337 {
