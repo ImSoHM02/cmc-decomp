@@ -952,16 +952,12 @@ void func_003219C0(UnkScene *scene) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003219C0);
 #endif
 
-#ifdef NON_MATCHING
 void func_00321BA0(UnkScene *scene) {
     s32 i;
     for (i = 0; i < 11; i++) {
         scene->attrs[i] = NULL;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321BA0);
-#endif
 
 void func_00321C30(UnkScene *scene, s32 index) {
     UnkAttr *attr = scene->attrs[index];

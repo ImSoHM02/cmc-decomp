@@ -686,7 +686,6 @@ s32 func_0032DE20(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 void func_0032DE30(u8 slot) {
     UnkActor *actor = &D_004FEA30[slot];
     s32 i;
@@ -727,9 +726,6 @@ void func_0032DE30(u8 slot) {
         actor->unk214 = 0;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032DE30);
-#endif
 
 void func_0032DFD0(void) {
     D_00503230.current = D_004FE966;
