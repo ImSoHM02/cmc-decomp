@@ -34,10 +34,10 @@ public. Their functions are matched with the reconstructed compiler, the public
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 16.24% (1,887) | 16.24% (1,887) |
+| Game | 1,201 KB | 3,310 | 16.25% (1,888) | 16.25% (1,888) |
 | CodeWarrior runtime | 10 KB | 45 | 13.85% (25) | 13.85% (25) |
-| Total | 1,211 KB | 3,355 | 16.22% (1,912) | 16.22% (1,912) |
+| Total | 1,211 KB | 3,355 | 16.23% (1,913) | 16.23% (1,913) |
 
-All code: 2,847 KB in 11,962 functions, 41.93% linked (9,030) and 41.93% matched one by one (9,030).
+All code: 2,847 KB in 11,962 functions, 41.93% linked (9,031) and 41.93% matched one by one (9,031).
 
 <!-- progress:end -->
