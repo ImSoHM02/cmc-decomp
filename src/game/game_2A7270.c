@@ -694,7 +694,27 @@ extern "C" void func_002AA7D0(UnkTimedObj *obj, s32 index, s64 delay, s32 value)
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA810);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA850);
+extern UnkRefObject *D_004864E8;
+extern UnkRefObject *D_00486808;
+/* Holds D_004864E8 in D_00486808 (the inlined smart pointer assignment) and sets flag 6 of
+ * D_00486550 (func_002AB2F0). */
+extern "C" void func_002AA850(void) {
+    UnkRefObject *object = D_004864E8;
+    UnkRefObject *old;
+
+    if (object != NULL) {
+        object->refCount++;
+    }
+    old = D_00486808;
+    if (old != NULL) {
+        old->refCount--;
+        if ((old->refCount & 0x7FFFFF) == 0) {
+            func_0015F5D0(old);
+        }
+    }
+    D_00486808 = object;
+    func_002AB2F0((UnkFlagsObj *)&D_00486550, 6, 1);
+}
 
 #ifdef NON_MATCHING
 /* Sets the bit of every entry of D_00415130 equal to key in both masks of D_00486550. */
