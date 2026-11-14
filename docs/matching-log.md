@@ -8646,3 +8646,11 @@ Three tools from the owner's request: a declaration-order sweeper, kinds for har
 - Targets: `func_0037D5E0`, `func_00321D60` and `func_002E6000` have only initialised locals, so nothing to reorder. With `--split-init` (`T x;` moved, `x = e;` left in place; outside gamenear6's ruling): `func_0037D5E0` 4 (as now) or 5, `func_00321D60` 8 in all 6 orders, `func_002E6000` 26 in 21 tries. Nothing made exact; rows updated.
 - `tools/hardkind.py` sorts the 1,015 rows (Open, Fakematches, Stand-ins) into colour 152, sched 107, slot 89, stack 46, compiler 172, type 86, struct 359, depends 1, unknown 3, into `docs/hard-kinds.tsv`; a `kind: <kind>` Status tag and the file's override lines come first. Hand check of a fresh 20-row sample: 14 right (wrong: a `$gp` small-data row, two rows whose Left cell names no kind, a constructor `this` slot, now difference 11, a `nop`-and-hoist row called slot, a loops row called depends).
 - try.py prints `NAME regions: R0 ok, R1 21 diff, ...` under the score line of a differing function of 1 KB or more (64 words a region, by offset). `func_002F1650`: `R0 ok, R1 21 diff, R2 ok, R3 3 diff, R4 1 diff, R5 2 diff, R6 ok, R7 9 diff, R8 ok, R9 ok, R10 ok, R11 ok, R12 ok (8 of 13 exact)`.
+
+## gamefree6
+
+- `func_0032E640` (game_32E630) exact: the card-record search over `D_0048FDE0.cards` with `u8 i` and an `s32 n` parameter compared as `(u8)n`; the game masks the parameter once before the loop (the `andi` a `u8` parameter loses). The same spelling takes `func_003A4E30` to colour only (index and byte offset swap a3/t0).
+- `func_003770D0` is exact with refit33b's block-local pointer assigned in the test, like `func_00377020`; kept guarded for that ruling. A copy `i = start;` after the `ready` test puts the parameter move where the game has it.
+- `func_0039BAF0`: gamemid4's pre-tested `do`/`while` and `func_0036BE80(void *, s32)` (its definition's prototype; the `u16` one moves the `lhu` out of the call's slot) leave one `addu` operand order in the pre-test.
+- `func_003A4EF0` shows the game reloading `D_005033A0` and two item bytes in call-free, store-free nested loops where the build's compiler hoists them (load_hoist, cpatch9): a counter-example for the compiler lane.
+- `func_00377570`: a by-value 4-byte struct key gives the callee's `a1` spill exactly but costs the caller `func_00377390` a 16-byte frame temp.
