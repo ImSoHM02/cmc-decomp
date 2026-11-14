@@ -1024,7 +1024,55 @@ extern "C" s32 func_003AAC60(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AAC60);
 #endif
 
+#ifdef NON_MATCHING
+/* The object at a stage entry's 0xB0: a matrix at 0x20. */
+struct UnkEntryXform {
+    /* 0x00 */ char pad00[0x20];
+    /* 0x20 */ igMatrix44f m;
+};
+extern "C" s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src);
+
+/* Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops
+ * flag 0x400, moves the actor to the position of its entry's next entry and makes that chain
+ * follow the entry again (func_002AE5A0). */
+extern "C" s32 func_003AADE0(void) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && actor->unk1B8) {
+            UnkStageEntry *entry;
+
+            actor->unk1B8 = 0;
+            actor->unk1C0 = -1;
+            actor->flags &= ~0x400;
+            entry = D_004869B0->entries[actor->entry]->next;
+            {
+                igMatrix44f matrix(entry->unkB0->m);
+                igVec4f pos;
+
+                pos.x = matrix.m[3][0];
+                pos.y = matrix.m[3][1];
+                pos.z = matrix.m[3][2];
+                pos.w = 1.0f;
+                func_002B03F0(actor, &pos, 0, 0);
+            }
+            for (; entry; entry = entry->next) {
+                entry->follow = 0;
+                entry->leader = 0;
+                entry->pose.t.flags |= 3;
+                entry->follow = func_002AE5A0;
+                entry->leader = D_004869B0->entries[actor->entry];
+                entry->pose.t.flags |= 3;
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AADE0);
+#endif
 
 extern "C" {
 igVec4f *func_002C26B0(igVec4f *dst, igVec4f *src);

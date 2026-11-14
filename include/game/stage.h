@@ -136,7 +136,8 @@ typedef struct UnkIntList UnkIntList;
 typedef struct UnkStageEntry UnkStageEntry;
 struct UnkStageEntry {
     /* 0x000 */ UnkPose pose;
-    /* 0x074 */ char pad074[0x40];
+    /* 0x074 */ char pad074[0x3C];
+    /* 0x0B0 */ struct UnkEntryXform *unkB0; /* its matrix at 0x20 (func_003AADE0) */
     /* 0x0B4 */ UnkObjList *unkB4;
     /* 0x0B8 */ char pad0B8[8];
     /* 0x0C0 */ void *unkC0;
