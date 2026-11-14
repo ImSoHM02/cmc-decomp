@@ -21100,9 +21100,43 @@ extern "C" void func_001605A0(igObject* object, igObject* source) {
     object->vfunc14(source);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160650);
+/* As func_00160850 with the field test func_0015D000; when every field passes, object1's slot
+   0x18 has the last word. */
+extern "C" bool func_00160650(igObject* object1, igObject* object2) {
+    int i;
+    __internalObjectList* fields;
+    int count;
+    if (object2->getMeta() != object1->getMeta()) {
+        return false;
+    }
+    fields = object1->getMeta()->_metaFields;
+    count = fields->_count;
+    for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+        if (!func_0015D000((igMetaField*)fields->_data[i], object1, object2)) {
+            return false;
+        }
+    }
+    return object1->vfunc18(object2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160750);
+/* As func_00160850 with the field test func_0015D010; when every field passes, object1's slot
+   0x1C has the last word. */
+extern "C" bool func_00160750(igObject* object1, igObject* object2) {
+    int i;
+    __internalObjectList* fields;
+    int count;
+    if (object2->getMeta() != object1->getMeta()) {
+        return false;
+    }
+    fields = object1->getMeta()->_metaFields;
+    count = fields->_count;
+    for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+        if (!func_0015D010((igMetaField*)fields->_data[i], object1, object2)) {
+            return false;
+        }
+    }
+    return object1->vfunc1C(object2);
+}
 
 extern "C" bool func_00160850(igObject* object1, igObject* object2) {
     int i;
