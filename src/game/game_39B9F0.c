@@ -958,5 +958,71 @@ s32 func_003A60C0(void) {
     return 1;
 }
 
+/* The track at a stage entry's 0xCC (the part game_2C3500 declares, up to the call used here). */
+class UnkEntryTrack {
+public:
+    /* 0x00 */ char pad00[0xA4];
+    /* 0xA4 vtable */
+    virtual void reset();
+    virtual f32 getTime();
+    virtual void setFrame(f32 frame);
+    virtual s32 setMode(u32 mode);
+    virtual f32 setSpeed(f32 speed);
+    virtual void unk1C();
+    virtual void unk20(f32 a, f32 b);
+    virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+};
+extern "C" {
+extern s32 D_004FE970[];
+s32 func_002ACDF0(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+u32 func_003362F0(UnkStageEntry *entry);
+void func_00339460(UnkStageEntry *entry, s32 arg1);
+void func_00338EA0(UnkStageEntry *entry, s32 arg1);
+s32 func_002C4400(void *link);
+UnkStageEntry *func_002C4410(void *link);
+void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+s32 func_002AE8B0(UnkStageEntry *entry, s32 arg1);
+s32 func_002ADCC0(UnkStage *stage, s32 slot);
+}
+#ifdef NON_MATCHING
+/* Script opcode: with op[0] set, creates a stage entry for the clip of the entry D_004FE910 into
+ * slot D_004FE970[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track
+ * reset; with op[0] clear, hides and frees that entry and clears the slot. */
+s32 func_003A6150(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkClip *clip = &D_004869B0->clips[((UnkStageEntry *)D_004FE910)->clip];
+    UnkStageEntry *entry;
+
+    if (op[0]) {
+        switch (D_0048FD40.step) {
+        case 0:
+            D_004FE970[op[1]] = func_002ACDF0(D_004869B0, -1, clip->owner, -2, 0, 0, 0);
+            D_0048FD40.step++;
+        case 1:
+            entry = D_004869B0->entries[D_004FE970[op[1]]];
+            if (func_003362F0(entry)) {
+                func_00339460(entry, 2);
+                func_00338EA0(entry, 1);
+                if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
+                    func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+                }
+                if (entry->track != NULL) {
+                    entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+                }
+                func_002AE8B0(entry, 1);
+                D_0048FD40.pos += 2;
+                return 1;
+            }
+        }
+        return 0x80;
+    }
+    func_002AE8B0(D_004869B0->entries[D_004FE970[op[1]]], 0);
+    func_002ADCC0(D_004869B0, D_004FE970[op[1]]);
+    D_004FE970[op[1]] = -1;
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A6150);
+#endif
 

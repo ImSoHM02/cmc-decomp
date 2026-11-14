@@ -811,7 +811,86 @@ s32 func_00383BA0(void) {
     return 1;
 }
 
+extern "C" {
+void *func_0014F490(u32 size, s32 arg1);
+u8 *func_002B1EA0(s32 handle);
+s32 func_002B1F30(s32 handle);
+s32 func_0032A8F0(UnkActor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 arg5);
+extern UnkActor D_00502FF0;
+extern u8 *D_00504150;
+extern void *D_004FE900;
+extern u16 D_00504090;
+}
+#ifdef NON_MATCHING
+/* Script opcode: with op[0] clear, loads the file D_004FE87C (step 0-1), copies its first part into
+ * D_004FE900 and runs the rest through func_0032A8F0 for the actor D_00502FF0 until it returns -1
+ * (step 2); with op[0] set, copies D_004FE900 back to buf1 and calls the script there. */
+s32 func_00383C10(void) {
+    UnkActor *actor = &D_00502FF0;
+
+    if (D_0048FD40.code[D_0048FD40.pos] == 0) {
+        switch (D_0048FD40.step) {
+        case 0:
+            if (func_002B1F30(D_004FE87C) == 0) {
+                break;
+            }
+            D_0048FD40.step++;
+        case 1: {
+            s32 start;
+            s32 end;
+            void *dst;
+
+            D_00504150 = func_002B1EA0(D_004FE87C);
+            start = ((s32 *)D_00504150)[0];
+            end = ((s32 *)D_00504150)[1] + 4;
+            if (D_004FE900 == NULL) {
+                D_004FE900 = func_0014F490(0x1000, 1);
+            }
+            dst = D_004FE900;
+            memcpy(dst, D_00504150 + start, end - start);
+            D_0048FD40.step++;
+            D_0048FD40.regs[1].w = 0;
+        } break;
+        case 2: {
+            u8 *data = D_00504150 + (((s32 *)D_00504150)[1] + 4);
+            s32 off = *(s32 *)data;
+
+            if (func_00318890(0x43A) != 0) {
+                s32 key = D_00504090 | 0x160000;
+                D_0048FD40.regs[1].w = func_0032A8F0(actor, 3, &key, data + off, D_0048FD40.regs[1].w, 1);
+            } else {
+                s32 key = actor->info->id | 0x160000;
+                D_0048FD40.regs[1].w = func_0032A8F0(actor, 3, &key, data + off, D_0048FD40.regs[1].w, 1);
+            }
+            if (D_0048FD40.regs[1].w == -1) {
+                if (D_00504150 != NULL) {
+                    func_0014F610(D_00504150);
+                }
+                D_0048FD40.pos++;
+                return 1;
+            }
+        } break;
+        }
+        return 0x80;
+    }
+    {
+        u8 *buf;
+
+        memcpy(D_0048FD40.buf1, D_004FE900, 0x1000);
+        if (D_004FE900 != NULL) {
+            func_0014F610(D_004FE900);
+        }
+        D_004FE900 = NULL;
+        buf = (u8 *)D_0048FD40.buf1;
+        D_0048FD40.stack[D_0048FD40.depth++] = D_0048FD40.code + D_0048FD40.pos + 1;
+        D_0048FD40.code = buf + (buf[0] | buf[1] << 8 | buf[2] << 16 | buf[3] << 24);
+        D_0048FD40.pos = 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383C10);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383EE0);
 
@@ -912,7 +991,7 @@ extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
 s32 func_002ADF00(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
 u8 *func_002B1EA0(s32 handle);
-s32 func_002B1F30(s32 handle, s32 arg1);
+s32 func_002B1F30(s32 handle);
 u8 *func_0032A880(UnkActor *actor, s32 kind);
 u32 func_003362F0(UnkStageEntry *entry);
 extern UnkActor D_00502FF0;
