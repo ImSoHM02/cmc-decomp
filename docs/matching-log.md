@@ -7822,3 +7822,7 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch453.
   (vfuncC4's body inlined; a `static inline` helper gives the layout, 9 lines of a2/a3 colouring left).
 - Not possible without a signature change: igStandardQueue `vfunc70` and `vfunc78` take an
   `unsigned int` (a1 after the igResult return slot) and return igResult, but their symbols are `...Fv`.
+
+## alch458
+alchemy_1169E0 upper half (chain alch1169lo), after alch455.
+- Guarded with a row: `func_0015E3E0` (alch455's draft rewritten as a `while (index == -1 && meta)` loop; layout exact, the first search's count register and frame-slot order left).

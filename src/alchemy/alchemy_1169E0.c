@@ -20175,7 +20175,26 @@ void igMetaObject::vfunc40() {
     }
 }
 
+#ifdef NON_MATCHING
+/* Returns meta's index in list; a meta not in it is added with every parent up to the first
+   one already listed, all at the list's old end (so parents come first), and the index of
+   meta, now last, is returned. */
+extern "C" int func_0015E3E0(igMetaObjectList* list, igMetaObject* meta) {
+    int count = list->_count;
+    int index = list->find(meta);
+    if (index != -1) {
+        return index;
+    }
+    while (index == -1 && meta) {
+        list->insert(count, meta);
+        meta = meta->_parent;
+        index = list->find(meta);
+    }
+    return list->_count - 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E3E0);
+#endif
 
 extern "C" int func_0015E510(igMetaObject* meta) {
     int count = 0;
