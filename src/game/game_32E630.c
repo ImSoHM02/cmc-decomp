@@ -2,6 +2,7 @@
 #include "alchemy/igObject.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/track.h"
+#include "game/battle.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -294,7 +295,17 @@ s32 func_0032E630(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E640);
+/* The slot of the present card record whose byte 2 is n, or 0xFF. */
+extern "C" u8 func_0032E640(s32 n) {
+    u8 i;
+
+    for (i = 0; i < 32; i++) {
+        if ((D_0048FDE0.cards[i].flags & 1) && D_0048FDE0.cards[i].unk2 == (u8)n) {
+            return i;
+        }
+    }
+    return 0xFF;
+}
 
 s32 func_0032E6B0(void) {
     return 0;
