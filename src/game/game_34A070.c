@@ -130,7 +130,7 @@ s32 func_00353100(UnkTextBuf *pkt);
 s32 func_00353B10(UnkTextBuf *pkt);
 s32 func_0034A710(void); s32 func_0034B050(UnkTextBuf *pkt, UnkTextBuf *text); s32 func_0034B490(void); s32 func_0034BAF0(void);
 s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 func_0034D630(UnkTextBuf *pkt);
-s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(UnkTextBuf *pkt);
+s32 func_0034D8A0(UnkTextBuf *pkt); s32 func_0034DD30(void); s32 func_0034DFD0(UnkTextBuf *pkt);
 s32 func_0034E800(void); s32 func_0034F100(void); s32 func_0034F160(void); s32 func_0034F7A0(void);
 s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(UnkTextBuf *pkt); s32 func_00350380(UnkTextBuf *pkt);
 s32 func_003506F0(UnkTextBuf *pkt); s32 func_00350A90(void); s32 func_00351630(UnkTextBuf *pkt); s32 func_00351EA0(void);
@@ -499,7 +499,67 @@ s32 func_0034D630(UnkTextBuf *pkt) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: colouring (ours: count, i, end, stride, actor in s0-s4; the game: actor, count, i, end, stride) and the order of the two division constants; see docs/hard-functions.md */
+/* The list of player D_0048FF30's ten field actors (slots 1 to 10 of the side's 16): for each
+ * one on the board (flags bit 0), the same mark as func_0034D630, its card id as id % 56 and
+ * id / 56 + 20 and as text (id / 156, id % 156), its level and exp line and two blank
+ * positions; the rest of the ten rows are padded with 1, 1. */
+s32 func_0034D8A0(UnkTextBuf *pkt) {
+    UnkActor *actor;
+    s32 count;
+    s32 i = 1;
+    s32 end = 11;
+
+    if (D_0048FF30 != 0) {
+        i += 16;
+        end += 16;
+    }
+    count = 0;
+    if (i < end) {
+        do {
+            actor = &D_004FEA30[i];
+            if (actor->flags & 1) {
+                u16 card = actor->info->id;
+
+                if (actor->unk156 > 0) {
+                    pkt->data[pkt->writePos++] = 0;
+                } else {
+                    pkt->data[pkt->writePos++] = 1;
+                }
+                pkt->data[pkt->writePos++] = 0;
+                pkt->data[pkt->writePos++] = card % 56;
+                pkt->data[pkt->writePos++] = card / 56 + 20;
+                func_0030A2E0(pkt, (card / 156) << 8 | card % 156);
+                if (actor->info->level < 9) {
+                    func_0030A800(pkt, actor->info->exp + actor->unk15C, 3);
+                } else {
+                    pkt->data[pkt->writePos++] = 0xF0;
+                    pkt->data[pkt->writePos++] = 0x9B;
+                    pkt->data[pkt->writePos++] = 0xF0;
+                }
+                u16 offset = -0x10;
+                pkt->data[pkt->writePos++] = 0xF0;
+                func_0030A2E0(pkt, offset);
+                pkt->data[pkt->writePos++] = 0xF0;
+                func_0030A2E0(pkt, 0xFFF0);
+                count++;
+            }
+            i++;
+        } while (i < end);
+    }
+    if (count < 10) {
+        do {
+            count++;
+            pkt->data[pkt->writePos++] = 1;
+            pkt->data[pkt->writePos++] = 1;
+        } while (count < 10);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D8A0);
+#endif
 
 s32 func_0034DB50(UnkTextBuf *pkt) {
     UnkActor *actor = &D_004FEA30[D_004FE966];
