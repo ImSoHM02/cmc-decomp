@@ -363,7 +363,6 @@ public:
     virtual void resume();
 };
 extern "C" void func_002C53C0(UnkStageEntry *entry, f32 speed);
-#ifdef NON_MATCHING
 /* Script opcode: sets the speed (op[2..3] / 256) of every stage entry with the id
  * func_002AF9B0(op[0..1]), and of the entry linked after one when its link flags have bit 1. */
 extern "C" s32 func_002C5230(void) {
@@ -384,9 +383,6 @@ extern "C" s32 func_002C5230(void) {
     D_0048FD40.pos += 4;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5230);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C53C0);
 

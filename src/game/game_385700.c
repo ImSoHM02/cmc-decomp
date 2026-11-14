@@ -1014,7 +1014,6 @@ s32 func_0038A890(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_0038A8B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
@@ -1028,9 +1027,6 @@ s32 func_0038A8B0(void) {
     D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_0038A8B0);
-#endif
 
 s32 func_0038A970(void) {
     D_004934C8.menu.unk00 += 1;

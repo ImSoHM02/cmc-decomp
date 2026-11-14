@@ -619,7 +619,6 @@ extern "C" bool func_0033E690(UnkBankEntry33D *entry) {
     return func_002B5EE0((u32)entry, (u32)(entry + 1)) ? 1 : 0;
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_0033FAA0(UnkLight *light);
 
 /* Copies the corner of each entry that sits at a corner of the light's area (0x40 by 0x42) to
@@ -656,9 +655,6 @@ extern "C" void func_0033E6D0(UnkLight *light, UnkVec4f33D *out) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E6D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E930);
 

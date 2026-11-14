@@ -158,7 +158,6 @@ extern "C" s32 func_0038B4C0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Sets bit i of D_004934C8 for each placed actor i whose cell is not blocked. */
 extern "C" s32 func_0038B5C0(void) {
     UnkActor *actor = D_004FEA30;
@@ -176,9 +175,6 @@ extern "C" s32 func_0038B5C0(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B5C0);
-#endif
 
 /* Script opcode: jumps by the two-byte offset after its first byte when that byte is the
  * owner of the selected actor's card, else steps over the three bytes. */

@@ -1195,7 +1195,6 @@ void func_00311EB0(UnkUnit *unit, UnkGlyphSet *set, s32 x, s32 y, s32 arg4) {
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00311EB0);
 #endif
 
-#ifdef NON_MATCHING
 void func_003120B0(UnkTextWindow *win) {
     UnkGlyphSet *set = win->glyphs;
     UnkGlyphNode *node;
@@ -1206,6 +1205,3 @@ void func_003120B0(UnkTextWindow *win) {
         func_00311EB0(unit, set, (s32)unit->pos.x - 12, (s32)unit->pos.y - 13, 1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_003120B0);
-#endif

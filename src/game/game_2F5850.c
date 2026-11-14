@@ -341,7 +341,6 @@ s32 func_002F6060(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Sets variable DA2 to the number of bits set in an operand. */
 s32 func_002F6120(void) {
     s32 n = 0;
@@ -364,9 +363,6 @@ s32 func_002F6120(void) {
     D_0048FD40.pos = 6;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6120);
-#endif
 
 #ifdef NON_MATCHING
 /* A jump table on variable DA2 over a range, counting only the entries whose bit is set in a
