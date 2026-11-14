@@ -1,4 +1,4 @@
-"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi]: ports 2.3.3-000906's
+"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi] [alignlabel]: ports 2.3.3-000906's
 dividefix, padloop and usefloatacc passes and 2.4's fast_fptosi rule into 2.3-991202-ra_sd-k25-ge-hl
 (2.3-991202 + ra_sd, ra_reserved, ge_vreg, hilo_nops), or the same with promote_cmp
 (2.3-991202-ra_sd-k25-ge-hl-pc), in a new code section
@@ -24,6 +24,11 @@ The 2.3.3 code is read from the user's own binary at setup time; none of it is i
   2.3's four wrappers 0x4e5870, 0x4e5890, 0x4e58d0, 0x4e58f0 call it (docs/compiler-id.md "Differences 2 and 7").
 - fast_fptosi: 2.4's float-to-int check (0x49ebc0) written out for 2.3 (no 2.4 bytes): the seven jumps to 2.3's
   runtime-call path 0x4997e2 go to it first; a float to a 32-bit int becomes cvt.w.s + mfc1.
+- alignlabel: 2.3.3's label alignment in loops, written out for 2.3 (no 2.3.3 bytes; cpatch12): a nop before a label
+  that a block of loop weight >= 8 falls into when the label would be at 4 mod 8. Hooks: label handler 0x43318e,
+  layout 0x4a6f18 (its .reloc entry is cleared), block size 0x30 -> 0x34 (0x491611, 0x49161b). On
+  2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh with all five passes it makes the game's compiler since cpatch12,
+  2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al.
 """
 import struct
 import sys
@@ -233,12 +238,17 @@ if "alignlabel" in WANT:
     code += bytes.fromhex("e800000000 5a 52")                    # edx = LAY+5; push edx
     base = LAY + 5
     j = []
-    code += bytes.fromhex("397f30 7500"); j.append(len(code) - 1)          # marked?
-    glob(b"\x8b\x82", 0x502178, base)                            # mov eax,[address]
-    glob(b"\x2b\x82", 0x50A93C, base)                            # sub eax,[function start]
-    code += bytes.fromhex("a804 7400"); j.append(len(code) - 1)            # 4 mod 8?
-    code += bytes.fromhex("8b4704 85c0 7400"); j.append(len(code) - 1)     # previous block
-    code += bytes.fromhex("3938 7500"); j.append(len(code) - 1)            # whose next is this one
+    jn = []  # near jumps to the exit (the body is longer than a short jump reaches)
+    code += bytes.fromhex("397f30 0f8500000000"); jn.append(len(code) - 4)  # marked?
+    code += bytes.fromhex("8b4704 85c0 0f8400000000"); jn.append(len(code) - 4)  # previous block
+    code += bytes.fromhex("3938 0f8500000000"); jn.append(len(code) - 4)  # whose next is this one
+    glob(b"\x8b\x8a", 0x502178, base)                            # mov ecx,[address]
+    glob(b"\x2b\x8a", 0x50A93C, base)                            # sub ecx,[function start]
+    # A `nop` that ends the block (not a delay slot) is the nop fill's, after a block-end load: in 2.3.3 it
+    # comes after the directive, so the address is taken before it (func_0033AEB0's loop test).
+    code += bytes.fromhex("8b5018 85d2 7400"); j.append(len(code) - 1)     # mov edx,[eax+0x18] (last)
+    code += bytes.fromhex("66817a20b800 7509 f6420f40 7503 83e904")  # a nop, not flagged: ecx -= 4
+    code += bytes.fromhex("f6c104 7400"); j.append(len(code) - 1)          # 4 mod 8?
     # 2.3's layout and its encoder put a block's instruction flagged 0x40000000 (the delay slot) after all the
     # others, so the `nop` would land in the slot: that instruction is moved to the end of the list instead
     # and its flag cleared (its address is already given), and the `nop` follows it.
@@ -266,7 +276,10 @@ if "alignlabel" in WANT:
     code += bytes.fromhex("59 59")
     out = len(code)
     for k in j:
+        assert out - (k + 1) < 0x80
         code[k] = out - (k + 1)
+    for k in jn:
+        code[k:k + 4] = struct.pack("<i", out - (k + 4))
     code += bytes.fromhex("5a")                                  # pop edx
     glob(b"\x8b\x82", 0x502178, base)                            # mov eax,[address]
     code += bytes.fromhex("c3")
