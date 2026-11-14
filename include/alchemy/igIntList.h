@@ -23,6 +23,17 @@ public:
             ((int*)_data)[index] = value;
         }
     }
+    /* hand: alch459. Bounds-checked exchange of two elements, the same test as set's for both
+       (inlined in igSorter's opaque bubble sort, func_00228DB0). */
+    void swap(int a, int b) {
+        int count = getCount();
+        if (count != 0 && a >= 0 && a < count && b >= 0 && b < count) {
+            int* data = (int*)_data;
+            int t = data[a];
+            data[a] = data[b];
+            data[b] = t;
+        }
+    }
 };
 
 #endif

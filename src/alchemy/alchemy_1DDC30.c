@@ -8509,7 +8509,38 @@ extern "C" igAnimationState* func_001FCC20(igAnimationCombiner* combiner, igAnim
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCC20);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCD90);
+extern "C" void func_001FE500(igAnimationCombiner* combiner);
+
+/* hand: alch459. For each bone of an igAnimationCombiner, marks finished every animation state
+   below state's own info (walking the infos from the top down); then resets state's combine mode,
+   drops its base state and calls func_001FE500. */
+extern "C" void func_001FCD90(igAnimationCombiner* combiner, igAnimationState* state) {
+    int boneCount;
+    int bone;
+    igAnimationCombinerBoneInfoList* list;
+    int j;
+    bool seen;
+    igAnimationState* other;
+
+    boneCount = combiner->_animHierarchy->vfunc58();
+    for (bone = 0; bone < boneCount; bone++) {
+        list = ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
+        if (list->_count > 0) {
+            seen = false;
+            for (j = list->_count - 1; j >= 0; j--) {
+                other = ((igAnimationCombinerBoneInfo**)list->_data)[j]->_animationState;
+                if (other == state) {
+                    seen = true;
+                } else if (seen) {
+                    other->_status = igAnimationState::kFinished;
+                }
+            }
+        }
+    }
+    state->_combineMode = igAnimationState::kOverride;
+    state->_baseState = NULL;
+    func_001FE500(combiner);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCE90);
 
@@ -10277,7 +10308,7 @@ extern "C" int func_00204560(igCommonTraversal* traversal, igGeometry* geometry)
 
 extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal);
 extern "C" bool func_001A0950(igImage* image, int format, igImage* source);
-extern "C" void func_0022AB20(igSorter* sorter, int a, int b);
+extern "C" void func_0022AB20(igSorter* sorter, bool transparent, bool first);
 extern "C" void func_0022AC30(igSorter* sorter);
 extern igAttr* D_00473C08;
 extern igAttr* D_00473C10;
@@ -13822,7 +13853,36 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213190);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
 
+#ifdef NON_MATCHING
+extern "C" int func_00213190(igFrustCullTraversal* traversal, igAABox* box);
+extern "C" int func_002132F0(igFrustCullTraversal* traversal, igNode* node, int result);
+
+/* hand: alch459. igFrustCullTraversal's node function: with mode bit 0x200 and a bound, tests the
+   bound's box (a non-box bound is first turned into the traversal's _boundingBox) with
+   func_00213190 and hands the result to func_002132F0; otherwise runs the D_00473CB0 list's
+   function at the node's _handle. */
+extern "C" int func_00213700(igTraversal* traversal, igNode* node) {
+    igVolume* bound;
+    igAABox* box;
+
+    if (((igFrustCullTraversal*)traversal)->_modeMask & 0x200) {
+        bound = node->_bound;
+        if (bound) {
+            if (igAABox::_Meta == bound->getMeta()) {
+                box = (igAABox*)bound;
+            } else {
+                box = ((igFrustCullTraversal*)traversal)->_boundingBox;
+                box->makeEmpty();
+                func_001D97D0(box, bound);
+            }
+            return func_002132F0((igFrustCullTraversal*)traversal, node, func_00213190((igFrustCullTraversal*)traversal, box));
+        }
+    }
+    return ((igTraversalFunction*)D_00473CB0->_data)[node->_handle](traversal, node);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
+#endif
 
 
 /* hand: alch79. igFrustCullTraversal's function for igPlanarShadowShader (registered by
@@ -16220,7 +16280,7 @@ struct UnkTransformNode {
     bool _sortExtra; /* 0xEC */
 };
 
-extern "C" void func_0022AB20(igSorter* sorter, int a, int b);
+extern "C" void func_0022AB20(igSorter* sorter, bool transparent, bool first);
 extern "C" void func_0022AC30(igSorter* sorter);
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager);
 extern "C" void func_002247F0(UnkTransformNode* node, igTraversal* traversal);
@@ -17337,7 +17397,43 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228840);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228D00);
 
+#ifdef NON_MATCHING
+/* hand: alch459 (from alch456's draft). Sorts the opaque package indices by the packages' sorting
+   caches (ascending): a bubble sort whose next pass starts one before the first swap of the last. */
+extern "C" void func_00228DB0(igSorter* sorter) {
+    int start;
+    int i;
+    int count;
+    void* prev;
+    void* key;
+    igIntList* list;
+
+    count = sorter->_opaquePackageIndices->_count;
+    start = 1;
+    if (count < 2) {
+        return;
+    }
+    while (start > 0) {
+        i = start - 1;
+        prev = ((igRenderPackage**)D_00473FB8->_data)[((int*)sorter->_opaquePackageIndices->_data)[i]]->_sortingCache;
+        i = start;
+        start = 0;
+        for (; i < count; i++) {
+            list = sorter->_opaquePackageIndices;
+            key = ((igRenderPackage**)D_00473FB8->_data)[((int*)list->_data)[i]]->_sortingCache;
+            if (key < prev) {
+                list->swap(i, i - 1);
+                if (start == 0) {
+                    start = i >= 2 ? i - 1 : 1;
+                }
+            }
+            prev = key;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228DB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__8igSorterFi);
 
@@ -17546,7 +17642,28 @@ extern "C" void func_0022AA20(igSorter* sorter, igLightSet* set, igAttrStackMana
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AA20);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AB20);
+/* hand: alch459. Opens igSorter's compound package: counts the nesting and, on the first open,
+   records the transparent and first flags, takes a package from the render package pool as
+   _compoundPackage and empties its _theMass. */
+extern "C" void func_0022AB20(igSorter* sorter, bool transparent, bool first) {
+    igRenderPackagePool* pool;
+    igRenderPackage* package;
+
+    sorter->_compoundPackageNestCount++;
+    if (!sorter->_isCompoundPackageOpen) {
+        sorter->_isCompoundPackageOpen = true;
+        sorter->_isCompoundPackageTransparent = transparent;
+        sorter->_isCompoundPackageFirst = first;
+        pool = sorter->_renderPackagePool;
+        if (pool->_freeIndex >= pool->_count) {
+            func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igRenderPackage::instantiateFromPool);
+        }
+        package = ((igRenderPackage**)pool->_data)[pool->_freeIndex++];
+        package->_cachedStateAttrs = package->_stateAttrs;
+        sorter->_compoundPackage = package;
+        sorter->_compoundPackage->_theMass->setCount(0, sizeof(igRenderPackage*));
+    }
+}
 
 #ifdef NON_MATCHING
 /* Closes a compound render package: at the outermost level a non-empty package takes the sort
@@ -17867,7 +17984,28 @@ extern "C" unsigned int func_0022BAE0(unsigned long dividend, unsigned long divi
     return D_00473FE8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc100__22igTransformSequence1_5Fv);
+/* hand: alch459. When flag 2 of vfuncE8 is set, flips each key quaternion that points nearly
+   opposite to the one before it (dot product below -0.99999). */
+void igTransformSequence1_5::vfunc100() {
+    int count;
+    int i;
+    igQuaternionf* a;
+    igQuaternionf* b;
+
+    if (vfuncE8() & 2) {
+        count = vfunc94();
+        for (i = 0; i < count - 1; i++) {
+            a = vfuncAC(i);
+            b = vfuncAC(i + 1);
+            if (a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w < -0.99999f) {
+                b->x = -b->x;
+                b->y = -b->y;
+                b->z = -b->z;
+                b->w = -b->w;
+            }
+        }
+    }
+}
 
 igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
     if (_drivenChannels & 2) {
