@@ -126,47 +126,89 @@ typedef struct UnkBattlePart {
     /* 0x0 */ u16 unk0_14 : 2;
 } UnkBattlePart;
 
-/* The battle state block at D_0048FDE0 (view): game flags from 0x04 (func_003189D0), the
- * actors' card records from 0x3A0, the player records from 0x8C8 and 400 8-byte records from
- * 0x19F8 (func_002E0110 clears them). */
-typedef struct UnkBattleState {
+/* A duelist record of the battle state block (0x54 bytes from D_0048FDE0 + 0x8A0, split name
+ * D_00490680; func_002F1650 clears both with 0xA8 bytes and writes them field by field). From
+ * 0x28 on it is UnkPlayer: the code reads the points and the rest through the `players` view
+ * at 0x8C8 + side * 0x54, and the names through this one (game_341B00, game_34A070). */
+typedef struct UnkDuelist {
+    /* 0x00 */ u8 name[0x28]; /* ended by 0x1F */
+    /* 0x28 */ s16 unk28; /* UnkPlayer.unk00, the points */
+    /* 0x2A */ s16 unk2A; /* UnkPlayer.unk02 */
+    /* 0x2C */ char pad2C[0xA];
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ char pad37;
+    /* 0x38 */ u8 unk38;
+    /* 0x39 */ u8 unk39;
+    /* 0x3A */ u8 unk3A;
+    /* 0x3B */ u8 unk3B;
+    /* 0x3C */ u8 unk3C;
+    /* 0x3D */ u8 unk3D;
+    /* 0x3E */ char pad3E[2];
+    /* 0x40 */ s32 unk40; /* UnkPlayer.unk18 (stored 0) */
+    /* 0x44 */ u8 unk44_0 : 1;
+    /* 0x44 */ u8 unk44_1 : 1;
+    /* 0x44 */ u8 unk44_2 : 6;
+    /* 0x45 */ u8 unk45;
+    /* 0x46 */ s16 unk46;
+    /* 0x48 */ s16 unk48;
+    /* 0x4A */ s16 unk4A;
+    /* 0x4C */ u8 unk4C_0 : 4;
+    /* 0x4C */ u8 unk4C_4 : 4;
+    /* 0x4D */ u8 unk4D_0 : 4;
+    /* 0x4D */ u8 unk4D_4 : 2;
+    /* 0x4D */ u8 unk4D_6 : 2;
+    /* 0x4E */ char pad4E[2];
+    /* 0x50 */ s32 unk50; /* UnkPlayer.money */
+} UnkDuelist;
+
+/* The first 0x198 bytes of the battle state block: what func_002F4FD0 saves with the script
+ * context. Its own struct from 0x0 so the s64 at 0x158 sits 8-aligned (MWCC 2.3 C++ has
+ * anonymous unions but no anonymous structs, so the block can't overlay it in place). */
+typedef struct UnkBattleVars {
     /* 0x0000 */ s32 unk0; /* kept over a restored save (func_002F5050) */
-    /* 0x0004 */ union {
-        u8 flags[0x194]; /* the game flags, one bit each (D_0048FDE4; game_317E20) */
-        struct {
-            /* 0x0004 */ char pad0004[0x140];
-            /* 0x0144 */ s16 unk144;
-            /* 0x0146 */ u16 unk146;
-            /* 0x0148 */ u8 stage;
-            /* 0x0149 */ u8 unk149;
-            /* 0x014A */ u8 unk14A;
-            /* 0x014B */ u8 unk14B;
-            /* 0x014C */ u16 unk14C;
-            /* 0x014E */ u8 unk14E;
-            /* 0x014F */ u8 round; /* counted up when play is back at the first player */
-            /* 0x0150 */ u8 side; /* the player whose turn it is (D_0048FF30) */
-            /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (func_002F3180) */
-            /* 0x0152 */ char pad0152[0xE];
-            /* 0x0160 */ s16 unk160;
-            /* 0x0162 */ char pad0162[0x20];
-            /* 0x0182 */ u8 unk182;
-            /* 0x0183 */ u8 unk183;
-            /* 0x0184 */ u8 unk184;
-            /* 0x0185 */ u8 unk185;
-            /* 0x0186 */ u8 unk186;
-            /* 0x0187 */ u8 unk187;
-            /* 0x0188 */ char pad0188[2];
-            /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by func_003843A0 */
-            /* 0x018B */ u8 unk18B[2];
-            /* 0x018D */ u8 unk18D[3];
-            /* 0x0190 */ s16 unk190[2]; /* every read is lh */
-            /* 0x0194 */ char pad0194[4];
-        } vars;
-    };
+    /* 0x0004 */ u8 flags[0x140]; /* the game flags 0-0x9FF, one bit each (D_0048FDE4; game_317E20) */
+    /* 0x0144 */ u16 unk144; /* a message file base (split name D_0048FF24) */
+    /* 0x0146 */ u16 unk146;
+    /* 0x0148 */ u8 stage;
+    /* 0x0149 */ u8 unk149;
+    /* 0x014A */ u8 unk14A;
+    /* 0x014B */ u8 unk14B;
+    /* 0x014C */ u16 unk14C;
+    /* 0x014E */ u8 unk14E;
+    /* 0x014F */ u8 round; /* counted up when play is back at the first player */
+    /* 0x0150 */ u8 side; /* the player whose turn it is (D_0048FF30) */
+    /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (func_002F3180) */
+    /* 0x0152 */ char pad0152[6];
+    /* 0x0158 */ s64 unk158; /* split name D_0048FF38; compared with a saved copy's (func_002F5660) */
+    /* 0x0160 */ s16 unk160;
+    /* 0x0162 */ char pad0162[0x20];
+    /* 0x0182 */ u8 unk182;
+    /* 0x0183 */ u8 unk183;
+    /* 0x0184 */ u8 unk184;
+    /* 0x0185 */ u8 unk185;
+    /* 0x0186 */ u8 unk186;
+    /* 0x0187 */ u8 unk187;
+    /* 0x0188 */ char pad0188[2];
+    /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by func_003843A0 */
+    /* 0x018B */ u8 unk18B[2];
+    /* 0x018D */ u8 unk18D[3];
+    /* 0x0190 */ s16 unk190[2]; /* every read is lh */
+    /* 0x0194 */ char pad0194[4];
+} UnkBattleVars;
+
+/* The battle state block at D_0048FDE0 (0x2868 bytes): the head (`vars`, game flags from
+ * 0x04), the actors' card records from 0x3A0, the two duelist records (UnkDuelist) from 0x8A0
+ * and 400 8-byte records from 0x19F8 (func_002E0110 clears them). The code indexes the
+ * duelists two ways: their names from 0x8A0 (D_00490680) and everything else from 0x8C8 +
+ * side * 0x54, the `players` view, which starts 0x28 into each record. Only a named member
+ * could overlay `duelists` at 0x8A0 on `players` (anonymous structs don't compile), so the
+ * block keeps `players` and the head of the first record as `unk8A0`. */
+typedef struct UnkBattleState {
+    /* 0x0000 */ UnkBattleVars vars;
     /* 0x0198 */ UnkBattleCard cards[32];
     /* 0x02D8 */ UnkBattleItem items[50];
     /* 0x03A0 */ UnkActorInfo infos[32];
-    /* 0x08A0 */ u8 unk8A0[0x28];
+    /* 0x08A0 */ u8 unk8A0[0x28]; /* the first duelist's name (UnkDuelist.name) */
     /* 0x08C8 */ union {
         UnkPlayer players[2];
         UnkBattleAIParams ai;

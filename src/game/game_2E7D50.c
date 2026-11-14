@@ -888,39 +888,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0D70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0E00);
 
-/* A duelist record of the battle state block (0x54 bytes from D_0048FDE0 + 0x8A0; the two
- * records are cleared together with 0xA8 bytes by func_002F1650). */
-typedef struct UnkDuelist {
-    /* 0x00 */ u8 name[0x28];
-    /* 0x28 */ s16 unk28;
-    /* 0x2A */ s16 unk2A;
-    /* 0x2C */ char pad2C[0xA];
-    /* 0x36 */ u8 unk36;
-    /* 0x37 */ char pad37;
-    /* 0x38 */ u8 unk38;
-    /* 0x39 */ u8 unk39;
-    /* 0x3A */ u8 unk3A;
-    /* 0x3B */ u8 unk3B;
-    /* 0x3C */ u8 unk3C;
-    /* 0x3D */ u8 unk3D;
-    /* 0x3E */ char pad3E[2];
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ u8 unk44_0 : 1;
-    /* 0x44 */ u8 unk44_1 : 1;
-    /* 0x44 */ u8 unk44_2 : 6;
-    /* 0x45 */ u8 unk45;
-    /* 0x46 */ s16 unk46;
-    /* 0x48 */ s16 unk48;
-    /* 0x4A */ s16 unk4A;
-    /* 0x4C */ u8 unk4C_0 : 4;
-    /* 0x4C */ u8 unk4C_4 : 4;
-    /* 0x4D */ u8 unk4D_0 : 4;
-    /* 0x4D */ u8 unk4D_4 : 2;
-    /* 0x4D */ u8 unk4D_6 : 2;
-    /* 0x4E */ char pad4E[2];
-    /* 0x50 */ s32 unk50;
-} UnkDuelist;
-
 extern "C" {
 extern UnkDuelist D_00490680[2];
 extern u8 D_0048FF78[];
@@ -968,7 +935,7 @@ extern "C" s32 func_002F1650(void) {
     if (step == 0) {
         D_0048FDE0.vars.unk186 = 0;
         D_0048FDE0.vars.unk187 = 0x80;
-        D_0048FDE0.unk0 = 500;
+        D_0048FDE0.vars.unk0 = 500;
         D_0048FDE0.vars.unk14C = 1;
         D_0048FDE0.vars.unk14A = 0;
         D_00492640.bit0 = 1;
@@ -1068,7 +1035,7 @@ extern "C" s32 func_002F1650(void) {
         D_0048FDE0.vars.bits18A.bit1 = off;
         D_0048FF38 = 0;
     } else if (step == 1) {
-        memset(D_0048FDE0.flags, 0, 0x140);
+        memset(D_0048FDE0.vars.flags, 0, 0x140);
         memset(D_0048FF78, 0, 0x140);
         memset(D_004900B8, 0, 0xC8);
         memset(D_00490180, 0, 0x500);
@@ -1080,7 +1047,7 @@ extern "C" s32 func_002F1650(void) {
         memset(&D_00492460, 0, 0x1E0);
         D_0048FDE0.vars.unk186 = 0;
         D_0048FDE0.vars.unk187 = 0x80;
-        D_0048FDE0.unk0 = 500;
+        D_0048FDE0.vars.unk0 = 500;
         D_0048FDE0.vars.unk14C = 1;
         D_0048FDE0.vars.unk14A = 0;
         D_00492640.bit5 = 1;
@@ -1168,7 +1135,7 @@ extern "C" s32 func_002F1650(void) {
         D_0048FDE0.vars.bits18A.bit1 = off;
         D_0048FF38 = 0;
     } else if (step == 2) {
-        memset(D_0048FDE0.flags, 0, 0x140);
+        memset(D_0048FDE0.vars.flags, 0, 0x140);
         memset(D_0048FF78, 0, 0x140);
         memset(D_004900B8, 0, 0xC8);
         memset(D_00490180, 0, 0x500);
@@ -2148,8 +2115,8 @@ extern "C" s32 func_002F5050(void) {
         D_0048FD40.code = D_00492460.code;
         D_0048FD40.pos = 0;
     } else {
-        memcpy(&D_00492460.battle.flags, &D_0048FDE0.flags[0xB0], 0x90);
-        D_00492460.battle.unk0 = D_0048FDE0.unk0;
+        memcpy(&D_00492460.battle.flags, &D_0048FDE0.vars.flags[0xB0], 0x90);
+        D_00492460.battle.unk0 = D_0048FDE0.vars.unk0;
         D_00492460.battle.round = 0;
         D_00492460.battle.unk183 = D_0048FDE0.vars.unk183;
         D_00492460.battle.unk184 = D_0048FDE0.vars.unk184;
