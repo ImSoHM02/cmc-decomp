@@ -15,10 +15,8 @@ block-local copy of a global pointer for three stores with one load; `s32` (not 
 `lhu` value passed on (a `u16` local costs an `andi` and a saved register).
 
 Open targets, in order (nopscan-clean, no rows):
-1. game_2D2310 `func_002D7D00` (444): four cases of `D_0048FDE0.cards[i]` byte bitfields
-   (unk6_5, flag4, level) and info bits10.bit3/bit4, fields11b.kind from `D_00503120->+0x11`,
-   `fields155.mode = 3`; needs a `D_0041AB90` view (u16 at 0, bits 4-11 compared with 1) and a type
-   for `D_00503120`. Each case writes its stores in a different order: copy them from the asm.
+1. game_2D2310 `func_002D7D00` (444, guarded): its row in docs/hard-functions.md (case 2 card
+   pointer, then s0/s1 colouring).
 2. game_2D9980 `func_002D9B10` (424; gamebig1's levers in `handoff/gamebig1.md`).
 3. game_2E7D50 `func_002F0110` (368): a stack copy of `D_004FEA30[D_0050323B]` through the inline
    member copies (func_002EFEC0, func_002EFEA0, byte loops) and `func_00341C40(list, -1)`; wait for
