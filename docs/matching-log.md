@@ -8235,3 +8235,18 @@ game_2B2C00: difference 33, skipped).
   game's all-loads-then-stores groups (`UnkVec4` 0x108, `UnkFloat2` pairs, `s16[4]` struct at 0x170),
   a 15-word struct the copy loop; igVec4f's inline `operator=` interleaves instead.
 - Guarded: `func_002F5050` (game_2E7D50, 17 lines; the restore opcode, row in docs/hard-functions.md).
+
+## pair1
+Lane pair1 (2026-11-14), the two game pairs that had to go in together.
+- Exact (bare): `func_00382270` (game_37E970, 340 bytes) with `func_003823D0` kept exact. The new
+  body changed the code-selection order of func_003823D0's case-0 `func_002B4E30` arguments (the
+  `--sched` dumps with and without it: D_00504138's address `lui` made before 40.0f's, and the
+  scheduler takes the two ready `lui`s in that order). A block-local `f32 time = 40.0f;` alone
+  moved the float above the D_0048FDE0 address (26 bytes off); with the repeated argument also a
+  block-local `u32 points = (u32)&D_0048FDE0.players[owner].unk04;` the order is the game's. Full
+  build OK, no `different objects` warning.
+- `func_0033DC70` (game_33D360): not matched in this lane's tries, so `func_0033DBE0` stays guarded
+  (its order problem is unchanged). FPR `--sim`: the 0.5f web numbered below every other FP web gives
+  every register; a named `half` is propagated (no change).
+- `func_003392E0` (game_337FF0): `--sim` wants the slot web above the strength-reduced offset; three
+  spellings left the 8 diffs (row).

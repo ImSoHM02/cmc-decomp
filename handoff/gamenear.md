@@ -19,3 +19,11 @@ Avoid
 
 Scripts (build/gamenear1/): t.sh, getblk.py, bare.py (guarded region to bare body), mkover.py,
 docs1.py/docs2.py (this lane's doc edits).
+
+## pair1
+- Done: game_37E970 func_00382270 bare, func_003823D0 kept exact with block-local `points`/`time`
+  arguments for its case-0 call (a new body can reorder a neighbour's call arguments: dump `--sched`).
+- Open, in order: func_0033DC70 (0.5f must be the lowest-numbered FP web, `--sim renum:v50:v34`;
+  a named `half` is propagated), then func_0033DBE0 bare with it; func_003392E0 (slot web must sit
+  above the offset; only one slot copy surviving might do it). Rows have the tries.
+- Scripts: build/pair1/t.sh, getblk.py, mkover.py (R set to the pair1 worktree).
