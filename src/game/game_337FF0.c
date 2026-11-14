@@ -612,7 +612,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B490);
 
-#ifdef NON_MATCHING
 class UnkAnimTarget337 : public igObject {
 public:
     virtual void vfunc54();
@@ -645,7 +644,6 @@ void func_002B61D0(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
 s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }
 
-/* NonMatching: the setup vectors' store order; see docs/hard-functions.md */
 /* Starts the actor's counter (made on first use, from unkC4 and, with no clip set, the
  * objects at unkD4) towards `target` over `time`; with no time the target is applied at once. */
 s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
@@ -676,6 +674,7 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
         a.y = 0.0f;
         a.z = -1.0f;
         a.w = 1.0f;
+        UnkCounter *counter = actor->counter;
         b.x = 0.0f;
         c.x = 0.0f;
         b.y = 0.0f;
@@ -684,7 +683,7 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
         c.z = 0.0f;
         b.w = 1.0f;
         c.w = 1.0f;
-        func_00335300(actor->counter, 1, &a, &b, &c);
+        func_00335300(counter, 1, &a, &b, &c);
     }
     anim = (UnkAnim337 *)actor->counter->unk5C;
     func_002B61D0(anim->value, target, time, 10, mode);
@@ -693,9 +692,6 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B6F0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
 
