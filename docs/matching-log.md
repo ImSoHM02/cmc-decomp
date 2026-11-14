@@ -8117,15 +8117,15 @@ Lane gamesmall2 (2026-11-14), the game's 30-100-instruction functions, continued
 game_37E970's `func_003823D0` built 18 different bytes at 0x382508 in the type2/type3 worktrees.
 - Not the path. This worktree built main's object 12 times in 12 through `ninja`. `build/pathdep1/lenprobe.sh`
   compiled the objdiff-base form from copies of `include/` and the source in folders 23 to 62 characters
-  long, about 230 compiles: 2 gave the other schedule, both in the 50-character folder, and 130 more
-  compiles there gave main's. `envprobe.sh` (one folder, an extra variable of 0 to 80 bytes) gave it
+  long, about 290 compiles: 2 gave the other schedule, both in the 50-character folder (2 of its 107
+  compiles there). `envprobe.sh` (one folder, an extra variable of 0 to 80 bytes) gave it
   once, at 54 bytes, and 30 more compiles at 50 to 58 bytes did not. `fresh.sh` (a new copy of every
   file per compile) gave main's 25 times in 25.
 - So mwccps2 2.3 itself is not repeatable here, at about 1 compile in 100 for this unit, with the same
   input, folder, flags and environment. The odd object (`bad_c580f8b1_env54.o`, scratch) differs only in
   `func_003823D0` 0x138-0x14B: `lui v0,0x0; addiu a3,v0,0` (the `&D_` address) placed before
   `lui v0,0x4220; mtc1 v0,$f12; paddub a1,zero,zero` instead of after them. This is the tie that
-  game33's `--sched` note describes (two ready nodes taken in creation order). det1's game_2CB350
+  gamefresh25's `--sched` note describes (two ready nodes taken in creation order). det1's game_2CB350
   drift looks like the same thing. What breaks the tie is still unknown: the image has no ASLR, and det1
   found no dependence on time, load, memory or address reservations.
 - Fix: `tools/cc.py` `stable_compile` repeats each mwccps2 compile (the base compile, the warm-up
