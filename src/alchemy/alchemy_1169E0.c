@@ -17383,7 +17383,29 @@ extern "C" void func_001524F0(igMemoryPool* pool) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Finds the pool that owns block: the D_00470AB8 pools last to first, then the D_00470AB0
+   ones, asking each active pool's vfunc140. NULL when none does. */
+extern "C" igMemoryPool* func_00152580(void* block) {
+    int i;
+    igMemoryPool* pool;
+    for (i = D_00470AB8->_count - 1; i >= 0; i--) {
+        pool = D_00470AB8->_data[i];
+        if (pool && pool->vfunc7C() && pool->vfunc140(block)) {
+            return pool;
+        }
+    }
+    for (i = D_00470AB0->_count - 1; i >= 0; i--) {
+        pool = D_00470AB0->_data[i];
+        if (pool && pool->vfunc7C() && pool->vfunc140(block)) {
+            return pool;
+        }
+    }
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152580);
+#endif
 
 igResult igMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
     return D_0042B278;
@@ -27049,7 +27071,34 @@ extern "C" void func_00183430(igMallocMemoryPool* pool, void* block) {
     func_00181570(pool);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00183590);
+/* Frees a block whose header has _bit29 set (from vfuncF4): the shared record (8 bytes below the
+   header, 10 with _recordShifted, then back by its own offset halfword) loses one user; the last
+   one updates the statistics and gives the record's system block back. A record with no users
+   returns with the pool still locked (the target does). */
+extern "C" void func_00183590(igMallocMemoryPool* pool, void* block) {
+    func_001814F0(pool);
+    igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
+    if (header->_isLarge == 1) {
+        header = (igMallocBlockHeader*)((char*)block - 12);
+    }
+    unsigned short* record = (unsigned short*)((char*)header - 8);
+    if (header->_recordShifted) {
+        record = (unsigned short*)((char*)header - 10);
+    }
+    if (record[0]) {
+        record = (unsigned short*)((char*)record - record[0]);
+    }
+    if (record[1] == 0) {
+        return;
+    }
+    if (--record[1] == 0) {
+        pool->_allocedBytes -= ((unsigned int*)record)[-1];
+        pool->_allocedBytesWithOverhead -= ((unsigned int*)record)[-1];
+        pool->_nFrees++;
+        D_00470B60->vfunc20((char*)record - 4);
+    }
+    func_00181570(pool);
+}
 
 /* Whether block belongs to this pool: the pool index from its header (vfunc164's walk). */
 bool igMallocMemoryPool::vfunc140(void* block) {
@@ -27380,7 +27429,39 @@ unsigned long igStackMemoryPool::vfuncBC() {
     return 0;
 }
 
+#ifdef NON_MATCHING
+/* hand: alch455. vfuncC4's body, inlined in vfuncC0 (which pushes one _elementSize block). */
+static inline void* UnkStackPush(igStackMemoryPool* pool, unsigned int size) {
+    if (size == 0) {
+        return NULL;
+    }
+    unsigned int alignment = pool->_alignment;
+    unsigned int mask = alignment - 1;
+    unsigned int stackPtr = pool->_stackPtr;
+    unsigned int nextInt = pool->_nextInt;
+    unsigned int padding = (alignment - (stackPtr & mask)) & mask;
+    unsigned int total = size + padding;
+    if ((int)(nextInt - stackPtr) < (int)total) {
+        return NULL;
+    }
+    pool->_stackPtr = stackPtr + total;
+    *(unsigned int*)pool->_nextInt = total;
+    pool->_nextInt -= 4;
+    return (void*)(stackPtr + padding);
+}
+
+void* igStackMemoryPool::vfuncC0() {
+    if (!_isActive) {
+        return NULL;
+    }
+    if (_elementSize == 0) {
+        return NULL;
+    }
+    return UnkStackPush(this, _elementSize);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__17igStackMemoryPoolFv);
+#endif
 
 void* igStackMemoryPool::vfuncC4(unsigned int size) {
     if (size == 0) {
@@ -27776,13 +27857,47 @@ bool igStandardQueue::vfunc6C() {
     return _capacity == _queueSema->vfunc70();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__15igStandardQueueFPPvb);
+igResult igStandardQueue::vfunc64(void** item, bool wait) {
+    if (_queueSema->vfunc7C(wait) != D_0042B270) {
+        return D_0042B278;
+    }
+    if (_removeLock->vfunc7C(wait) != D_0042B270) {
+        return D_0042B278;
+    }
+    *item = _data[_removeElement];
+    _removeElement = (_removeElement + 1) % _capacity;
+    _removeLock->vfunc74();
+    return D_0042B270;
+}
 
 unsigned int igStandardQueue::vfunc68() {
     return _queueSema->vfunc70();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001855F0);
+/* Resizes the ring buffer to capacity slots: copies the queued items to the front of a new
+   buffer (in one piece, or the tail then the head when they wrap), frees the old one and
+   restarts the indices at 0 and the queued count. */
+extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity) {
+    void** data;
+    unsigned int bytes;
+    if (capacity == queue->_capacity) {
+        return;
+    }
+    data = (void**)func_00160BA0(queue, capacity * sizeof(void*));
+    if (queue->_removeElement < queue->_insertElement) {
+        memmove(data, queue->_data + queue->_removeElement,
+                (queue->_insertElement - queue->_removeElement) * sizeof(void*));
+    } else {
+        bytes = (queue->_capacity - queue->_removeElement) * sizeof(void*);
+        memmove(data, queue->_data + queue->_removeElement, bytes);
+        memmove((char*)data + bytes, queue->_data, queue->_insertElement * sizeof(void*));
+    }
+    func_00160D80(queue, queue->_data);
+    queue->_data = data;
+    queue->_insertElement = queue->vfunc68();
+    queue->_removeElement = 0;
+    queue->_capacity = capacity;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__15igStandardQueueFv);
 
@@ -28439,9 +28554,59 @@ extern "C" void func_001873A0(igPsx2File* file, int size) {
     file->_fileSize = size;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__10igPsx2FileFPvii);
+extern "C" int fioRead(int fd, void* buffer, int size);
+/* Reads count items of size bytes: a binary file reads from the handle (seeking back to just
+   after the last whole item on a short read), a text file copies from the buffer at _bufPos,
+   cut to the whole items left before _fileSize. Returns the items read, -1 if closed. */
+int igPsx2File::vfunc64(void* buffer, int size, int count) {
+    if ((int)_fileHandle < 0) {
+        return -1;
+    }
+    int position = vfunc94();
+    if (_isBinary == 1) {
+        int bytes = fioRead((int)_fileHandle, buffer, count * size);
+        count = bytes / size;
+        if (bytes != count * size) {
+            fioLseek((int)_fileHandle, position + count * size, 0);
+        }
+        return count;
+    }
+    int length = size * count;
+    if (_bufPos + length > _fileSize) {
+        count = (_fileSize - _bufPos) / size;
+        length = count * size;
+    }
+    memcpy(buffer, _fBuf + _bufPos, length);
+    _bufPos += length;
+    return count;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__10igPsx2FileFPCvii);
+extern "C" int fioWrite(int fd, const void* buffer, int size);
+/* Writes count items of size bytes: a binary file writes to the handle (from the end for
+   kAppendBinary), a text file copies into the buffer at _bufPos (from _fileSize for kAppend),
+   growing it first. Returns the items written, -1 if closed. */
+int igPsx2File::vfunc6C(const void* buffer, int size, int count) {
+    if ((int)_fileHandle < 0) {
+        return -1;
+    }
+    if (size == 0) {
+        return 0;
+    }
+    if (_isBinary == 1) {
+        if (_openMode == kAppendBinary) {
+            fioLseek((int)_fileHandle, 0, 2);
+        }
+        return fioWrite((int)_fileHandle, buffer, count * size) / size;
+    }
+    int length = size * count;
+    if (_openMode == kAppend) {
+        _bufPos = _fileSize;
+    }
+    func_001873A0(this, _bufPos + length);
+    memcpy(_fBuf + _bufPos, buffer, length);
+    _bufPos += length;
+    return length / size;
+}
 
 extern "C" int fioWrite(int fd, const void* buffer, int size);
 int igPsx2File::vfunc78() {

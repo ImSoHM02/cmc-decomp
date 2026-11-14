@@ -1,31 +1,30 @@
-# alch1169lo chain hand-off (alchemy_1169E0 upper half, 0x150000-0x190000; after alch453)
-Scripts: `build/alch453/` (alch451's set; `apall.py BLOCKFILE NAME...` applies named `//==`
-blocks, `apg.py NAME BLOCKFILE` puts a one-block file in guarded). try.sh takes several `//==`
-blocks per file: batch two or three functions (about 1 minute each try under `nice -n 19`; add
-`-v`, then grep `EXACT\|diff (\|!!`). The full build took about 1 minute without header changes.
-The lower half (below 0x150000) is the alch1169lower chain's.
+# alch1169lo chain hand-off (alchemy_1169E0 upper half, 0x150000-0x190000; after alch455)
+Scripts: `build/alch455/` (alch451's set; `apall.py BLOCKFILE NAME...` applies named `//==`
+blocks, `apg.py NAME BLOCKFILE` guards the block after `//== NAME` to the END of the file: give
+it a file whose last block is that one). try.sh takes several `//==` blocks per file: batch two or
+three functions (about 1 minute per try under `nice -n 19`); the diff is in `build/try/*.chk`.
+The full build took about 1.5 minutes without header changes. Below 0x150000: alch1169lower.
 
-Done in alch453 (matching-log "## alch453"), exact and bare, full build OK
-- `func_00185ED0` (igOsServices memory summary, 244 bytes), igMallocMemoryPool `vfunc140` (148).
-- Guarded: `func_00186160` (11 lines, colouring only; row).
-- Ruling alch449's test (class-inline `vfunc160`): not adopted; the inline copies are emitted
-  weak and 88 bytes. `UnkArenaCanShare`/`UnkMallocCanShare` stay; the ruling can be closed.
+Done in alch455 (matching-log "## alch455"), exact and bare, full build OK
+- `func_00183590` (232 B), `func_001855F0` (236), igStandardQueue `vfunc64` (276),
+  igPsx2File `vfunc64` (280) and `vfunc6C` (264). All first tries written straight from the asm.
+- Guarded with rows: `func_00152580` (11 lines, second loop colouring), igStackMemoryPool
+  `vfuncC0` (9 lines, a2/a3 colouring; static inline helper with vfuncC4's body).
 
 Open targets, in order
-1. `cands_range.py alchemy/alchemy_1169E0 0x150000 0x190000 40 80`, largest first. Close ones:
-   `func_001855F0` (60), igStandardQueue `vfunc70` (64, calls func_001855F0 and vfunc74/7C on
-   two members), igStackMemoryPool `vfuncC0` (40), `func_00183590` (60).
-   vfuncC0 is `_isActive` then vfuncC4's body on `_elementSize`, testing it for 0 twice (an
-   inlined vfuncC4: try `igStackMemoryPool::vfuncC4(_elementSize)` with vfuncC4 inline, or a
-   static inline helper shared with vfuncC4; either may need a ruling).
-2. `func_00186160`'s row (declaration orders), `func_00158190`, igMediaFile `vfunc54`,
-   igPsx2Thread vfuncA8/AC (rows).
-Skip: `func_00185920`/`func_00185940` (ctor/dtor of an unnamed class with vtable D_0045E850:
-needs the class named first); `__dt__23igDriverDatabaseSectionFv`; allocator family
-(func_00177EE0, func_00177130, igMallocMemoryPool `vfuncD4`); func_00155FA0, func_00157810,
-func_00156F10, func_00170FC0; every function with a hard-functions row unless named above.
-What works: a matched twin's shape (malloc vfunc140 from malloc vfuncF4's ternary); a loop's
-init written before an early `if (...) return` so the compiler threads the jump; `break` to
-reach a shared `return 0` after the loop. Colouring is not positional: change one declaration
-at a time.
+1. `cands_range.py alchemy/alchemy_1169E0 0x150000 0x190000 40 80`, largest first, skipping
+   rows: `func_0015E3E0` (76), igRefMetaField `vfuncE4` (76), then the 72s (`func_00153DC0`,
+   `func_00154800`, `func_00155E00`, `func_0015EF40`, igObjectRef(Array)MetaField `vfunc88`/`vfunc90`,
+   `func_001712D0`, `func_00174180`, igArenaMemoryPool `vfunc08`).
+2. Rows: `func_00152580`, igStackMemoryPool `vfuncC0` (next steps in their rows),
+   `func_00186160`, `func_00158190`, igMediaFile `vfunc54`, igPsx2Thread vfuncA8/AC.
+Skip: igStandardQueue `vfunc70`/`vfunc78` (take an unsigned int and return igResult, but their
+symbols are `...Fv`: need a signature change by the orchestrator, proposed-names.md);
+`func_00185920`/`func_00185940` (unnamed class at D_0045E850); `__dt__23igDriverDatabaseSectionFv`;
+allocator family (func_00177EE0, func_00177130, igMallocMemoryPool `vfuncD4`); func_00155FA0,
+func_00157810, func_00156F10, func_00170FC0.
+What works: plain C from the asm first try for small virtuals with sret igResult returns
+(`if (_lock->vfunc7C(wait) != D_0042B270) return D_0042B278;`); a byte-count local used as both
+a size and an offset; separate `if`s (not `||`) where each test has its own `b` to the exit.
+Prototypes for SDK calls declared later in the file (`fioRead`, `fioWrite`) go above the function.
 Avoid: awk, `$(...)` in commands, `for` loops, `python -`; use script files.

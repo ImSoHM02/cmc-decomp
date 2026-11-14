@@ -537,3 +537,6 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00185FE0` | igOsServices `setPageState(value, address, size)` (role name) | function | Page-map range set, widens the mapped bounds | alch451 |
 | `func_00186280` | igOsServices `findFreePages(size)` (role name) | function | Page-map search for a run of free pages | alch451 |
 | `D_003F06A0` / `D_00470C70` | `gPageMapLow` / `gPageMapHigh` (role names) | data | Low and high bounds of the mapped page range | alch451 |
+| igStandardQueue `vfunc70` / `vfunc78` | `setCapacity(unsigned int)` / `setMaxCapacity(unsigned int)` returning igResult (role names; symbols `vfunc70__15igStandardQueueFv` / `vfunc78__15igStandardQueueFv` need `FUi`) | function | 0x70 resizes the buffer under both locks (fails above _maxCapacity or below the queued count); 0x78 sets _maxCapacity (resizing under the locks when the queue holds a buffer) | alch455 |
+| `func_001855F0` | igStandardQueue `resize(unsigned int capacity)` (role name) | function | Ring-buffer resize, indices restart at 0 | alch455 |
+| `func_00183590` | igMallocMemoryPool `freeSharedRecord(void* block)` (role name) | function | Free path for headers with `_bit29` | alch455 |
