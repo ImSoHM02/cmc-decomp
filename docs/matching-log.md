@@ -8419,3 +8419,18 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
 - `game_3B8680` `func_003B9450` (268 words, 1072 bytes): exact. The key-message dispatcher; cases in ascending source order give the game's compare chain (2.3 emits it in reverse source order, ranges highest first); `(s32)t` at the `u16` parameter for `cvt.w.s; andi` (a plain `t` calls `fptoui`). The ranged handlers' prototypes now take `(s32 msg, u32 value, s32 time, f32 t)`; the guarded `func_003BA8C0`/`func_003BAAB0` take `s32 code` first (they never read it).
 - `game_378090` `func_0037BC20` (51 diff) and `func_0037B5F0` (80 diff): guarded; each is one word off, the wrap-to-zero `slt at; beql; move zero; addiu 1` that the reconstructed 2.3 build turns into `addiu; movz r, zero, at` in a post-allocation pass (mwdump stage 05 to 06). The game has no `movz` on `$at` anywhere, and `build/gamebig12/selscan.py` finds the kept shape only in these two and `func_0037B9E0`: proposed as a known compiler difference. New field `UnkBattleMgr.side184`.
 - Skipped: `func_003BA2D0` (known difference 15: `li 0xFFFF; and` for the high half of the colour; a draft is in the gamebig12 report), `func_003B21F0` (loop unrolled by 8, difference 16), `func_003B63A0` (`ori 0xFFFF`, difference 15), `func_00379030`/`func_003791A0` (a constructor with `this` at 0x1C(sp) and its destructor: need a rename to `__ct__`/`__dt__`).
+
+## similar1
+- New `tools/similar.py` (standard library): ranks the matched functions of a region by
+  similarity to a function linked from assembly (difflib ratio over normalised instructions,
+  80%, plus callee/global overlap, 20%; a trigram prefilter keeps the 60 best candidates).
+  `--index` over the game (1386 untried or guarded against 1924 matched) takes 30-70 s under
+  nice. Known pairs: `func_003835B0` finds `func_00382FD0` 2nd (1st is `func_003823D0`, the
+  function `func_00382FD0` was written from); `func_003543B0` -> `func_00355070` 1st;
+  `func_002EEC30` -> `func_002EEFF0` 1st; `func_00358790` -> game_34A070's `func_00352C20`,
+  `func_00350380`, `func_003506F0` 1st-3rd; `func_002DA450` -> `func_002D9240` 1st (game_2D2310,
+  the card-model opcode with the same link-and-refill block), game_2D9980's `func_002DAB00` 3rd.
+- The prefilter was checked against a 200-candidate run: at the default 60, 34 of 1386
+  functions get a lower best match, 3 of them with a best of 40 or more (`func_00333260`:
+  `func_00335A00` at 50.2 is missed, 41.5 shown; `func_002FFAC0`, `func_00314330`). Raise
+  `--pool` for a function whose list looks thin.
