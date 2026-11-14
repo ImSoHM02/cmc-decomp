@@ -4,6 +4,8 @@
 #include "game/stage.h"
 #include "alchemy/igPsx2VisualContext.h"
 #include "alchemy/igObjectList.h"
+#include "alchemy/igLongTimer.h"
+#include "game/options.h"
 typedef struct UnkVtxColor {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -699,7 +701,61 @@ extern "C" void func_002B6520(void *start, void *end, s32 value) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6590);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6B30);
+extern "C" void func_003D3290(void);
+extern "C" void func_002AA850(void *obj, void *object);
+extern "C" void func_002B4C50(void);
+extern "C" void func_002A96B0(void);
+extern "C" s32 func_002FDDB0(void);
+extern "C" void func_002DDF90(s32 which);
+extern "C" void func_002DE600(s32 mode);
+extern "C" void func_00326DF0(void);
+extern "C" void func_0032D1A0(void);
+extern "C" void func_0035A5E0(void);
+extern "C" void func_003B84C0(void);
+extern "C" void *func_0014F420(u32 size);
+extern "C" void *func_003B02E0(void *self);
+extern char D_00486550[];
+extern void *D_004864E8;
+extern void *D_00505628;
+extern igLongTimer *D_0048FC50;
+extern s64 D_00493380;
+extern s32 D_004933A0;
+extern s64 D_004933A8;
+extern s32 D_0049339C;
+
+/* Sets up the game's systems, its clock and the option bits. */
+extern "C" void func_002B6B30(void) {
+    void *p;
+    igLongTimer *timer;
+    func_003D3290();
+    func_002AA850(D_00486550, D_004864E8);
+    func_002B4C50();
+    func_002A96B0();
+    func_002FDDB0();
+    func_002DDF90(0);
+    func_002DE600(0);
+    func_00326DF0();
+    func_0032D1A0();
+    func_0035A5E0();
+    func_003B84C0();
+    p = func_0014F420(0xB0);
+    if (p != NULL) {
+        p = func_003B02E0(p);
+    }
+    D_00505628 = p;
+    timer = igLongTimer::instantiateFromPool(NULL);
+    D_0048FC50 = timer;
+    timer->vfunc6C();
+    D_00493380 = 0;
+    D_004933A0 = 0;
+    D_004933A8 = 0;
+    D_0049339C = 0;
+    D_00493370.unk0_5 = 0;
+    D_00493370.unk0_6 = 0;
+    D_00493370.unk0_7 = 0;
+    D_00493370.unk28 = 0.0f;
+    D_00493370.unk18 = 0x100;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6C80);
 
