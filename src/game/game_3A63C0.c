@@ -123,7 +123,48 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A64B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6600);
 
+#ifdef NON_MATCHING
+/* Script opcode: copies the grid's stored cells of the rectangle x op[0]..op[2], z op[1]..op[3]
+ * (clamped to the grid) into the board, each height raised by op[4]. */
+extern "C" s32 func_003A6720(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 x0 = (s8)op[0];
+    s32 z = (s8)op[1];
+    s32 x1 = (s8)op[2];
+    s32 z1 = (s8)op[3];
+    s8 delta = op[4];
+    UnkBoardSize *size;
+
+    if (x0 < 0) {
+        x0 = 0;
+    }
+    size = D_005033A0->sizes[D_005033A0->size];
+    if (x1 > size->w || x1 < 0) {
+        x1 = size->w;
+    }
+    if (z < 0) {
+        z = 0;
+    }
+    if (z1 > size->h || z1 < 0) {
+        z1 = size->h;
+    }
+    for (; z < z1; z++) {
+        s32 x = x0;
+        UnkBoardSize *grid = D_005033A0->sizes[D_005033A0->size];
+        UnkBoardCell *src = &grid->cells[x0 + z * grid->w];
+        UnkBoardCell *cell = &D_005033A0->cells[x0 + z * grid->w];
+
+        for (; x < x1; x++, cell++, src++) {
+            cell->height = src->height + delta;
+            cell->id = src->id;
+        }
+    }
+    D_0048FD40.pos += 5;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6720);
+#endif
 
 extern "C" s32 func_00366360(UnkBoardCell *cell);
 
