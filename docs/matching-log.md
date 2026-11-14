@@ -8186,3 +8186,19 @@ Lane gamesmall3 (2026-11-14), the game's 30-100-instruction functions, continued
 - Guarded: `func_002CB230` (game_2C3500, 42 lines: the `&D_004FEA30` address is loaded twice;
   equiv_check NOTE, behav_check OK; row in docs/hard-functions.md).
 - Full build: OK except the known path-dependent 0x382508-0x38251B (func_003823D0, pathdep1).
+
+## gamenear1
+
+- Exact: `func_0033B6F0` (game_337FF0, 324 bytes): `UnkCounter *counter = actor->counter;` read in the
+  setup block between the first vector's stores and the other two, then passed on; full build OK.
+- `func_0033DBE0` (game_33D360): the full-build difference is function order, not the body. Bare, the
+  full-build object holds the game's bytes but emits it after func_0033DC70's INCLUDE_ASM placeholder
+  (it is held back with the `__dt__16igRef<8igObject>Fv` its by-value parameter instantiates); the
+  objdiff base, with func_0033DC70 in C, keeps the game's order. Stays guarded until func_0033DC70
+  matches or a tools lane fixes the placement.
+- Dumps: func_0033C090 (`--sched`: both passes pick in code-selection order; the game needs the list
+  copy made before the callback's `lui`/`addiu`), func_003406A0 (colouring: the extension load has no
+  v0 neighbour, the game's v1 needs one), func_003392E0 (colouring order v44 i, v42 offset, v41/v35 the
+  two slot webs; the game needs a slot web numbered above the strength-reduced offset).
+- Tried without a change: `u32` argument types at func_0033C090's first call (3), the C++ for-declaration
+  in func_0033C2C0, a struct assignment and a fresh compare expression in func_003AAC60.
