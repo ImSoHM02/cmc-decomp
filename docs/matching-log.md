@@ -7922,3 +7922,12 @@ slot 0xFC; C89 `i, j, seen` at the top swapped the a0/v1 colouring), igMemoryRef
 (256; igInterfaceManager::removeAllDevices' loop). Left: `func_00168570`,
 `func_00161CD0` (rows); `func_00160650`/`func_00160750` need `igObject::vfunc18`/`vfunc1C` to take
 the other object (a1), a mangled-name change (`vfunc18__8igObjectFP8igObject`) for a rename batch.
+
+## alch468
+alchemy_1DDC30 large band (chain alch1ddc), after alch466. No exact function; one guarded.
+- `func_00201FF0` (orientation matrix from a direction and an up vector, 324 instructions): guarded at 25 diff
+  lines (registers and address-register reuse only); equiv_check NOTE, behav_check OK. Adds `igVec3f::normalize`
+  (igTypes.h) and a sign-bit abs inline (`UnkFloatBits`, `UnkAbs`) above the function: both need a ruling.
+- Skipped for now: `func_00223E80`, `func_002253A0` (render-target setup through about twenty untyped
+  fields of UnkTransformNode/UnkProjectorNode and their vtable slots: the body would be mostly casts until
+  those fields are typed).

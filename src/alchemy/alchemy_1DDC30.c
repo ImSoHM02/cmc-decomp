@@ -9717,7 +9717,70 @@ extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201EF0);
 
+#ifdef NON_MATCHING
+/* A float's bits, for an absolute value that clears the sign bit in memory (the target clears
+   bit 7 of the value's high byte on the stack). */
+union UnkFloatBits {
+    float f;
+    struct {
+        unsigned int rest : 31;
+        unsigned int sign : 1;
+    } bits;
+};
+static inline float UnkAbs(float x) {
+    ((UnkFloatBits*)&x)->bits.sign = 0;
+    return x;
+}
+extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
+/* An orientation matrix from a direction and an up vector: the rows are the side vector
+   (direction x up), the normalised direction and the corrected up (side x direction). When
+   the two are parallel the side starts from the x axis, or from z when the direction is
+   also along x. */
+extern "C" void func_00201FF0(igMatrix44f* out, const igVec3f* direction, const igVec3f* up) {
+    igVec3f side;
+    igVec3f newUp;
+    igVec3f dir(*direction);
+    dir.normalize();
+    igVec3f u(*up);
+    u.normalize();
+    if (UnkAbs(UnkAbs(dir.x * u.x + dir.y * u.y + dir.z * u.z) - 1.0f) < 1e-6) {
+        side.set(1.0f, 0.0f, 0.0f);
+        if (UnkAbs(UnkAbs(dir.x * side.x + dir.y * side.y + dir.z * side.z) - 1.0f) < 1e-6) {
+            newUp.set(0.0f, 0.0f, 1.0f);
+            func_001DC4E0(&side, &dir, &newUp);
+            side.normalize();
+            func_001DC4E0(&newUp, &side, &dir);
+            newUp.normalize();
+        } else {
+            func_001DC4E0(&newUp, &side, &dir);
+            newUp.normalize();
+            func_001DC4E0(&side, &dir, &newUp);
+            side.normalize();
+        }
+    } else {
+        func_001DC4E0(&side, &dir, &u);
+        side.normalize();
+        func_001DC4E0(&newUp, &side, direction);
+        newUp.normalize();
+    }
+    out->m[0][0] = side.x;
+    out->m[0][1] = side.y;
+    out->m[0][2] = side.z;
+    out->m[0][3] = 0.0f;
+    out->m[1][0] = dir.x;
+    out->m[1][1] = dir.y;
+    out->m[1][2] = dir.z;
+    out->m[1][3] = 0.0f;
+    out->m[2][0] = newUp.x;
+    out->m[2][1] = newUp.y;
+    out->m[2][2] = newUp.z;
+    out->m[2][3] = 0.0f;
+    out->m[3][0] = out->m[3][1] = out->m[3][2] = 0.0f;
+    out->m[3][3] = 1.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201FF0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202500);
 
