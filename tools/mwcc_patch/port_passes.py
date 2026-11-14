@@ -1,4 +1,4 @@
-"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi] [alignlabel [alignlabel_empty]]: ports 2.3.3-000906's
+"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi] [alignlabel [alignlabel_empty] [alignlabel_fill] [alignlabel_slot] [alignlabel_bslot]]: ports 2.3.3-000906's
 dividefix, padloop and usefloatacc passes and 2.4's fast_fptosi rule into 2.3-991202-ra_sd-k25-ge-hl
 (2.3-991202 + ra_sd, ra_reserved, ge_vreg, hilo_nops), or the same with promote_cmp
 (2.3-991202-ra_sd-k25-ge-hl-pc), in a new code section
@@ -32,7 +32,12 @@ The 2.3.3 code is read from the user's own binary at setup time; none of it is i
 - alignlabel_empty (with alignlabel; cpatch13): when the block falling into a marked label is empty (the block
   2.3 starts after a call, kept to the layout when a branch-likely copied the label's head), the `nop` is
   appended to that empty block (0x4917e0), where 2.3.3's directive is, instead of being skipped. With all six
-  passes it makes the game's compiler since cpatch13, 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al2.
+  passes it makes 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al2.
+- alignlabel_fill (cpatch13): no pad after a falling block that ends with the nop fill's `nop`.
+- alignlabel_slot (cpatch13): no slot fill from the head of a marked fall-through block (call at 0x4a7e87). With
+  alignlabel_empty and alignlabel_fill it makes the game's compiler since cpatch13, 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3.
+- alignlabel_bslot (cpatch13, in no build): a loop label after the empty block that follows b/j/jr gets the mark 1,
+  and the slot filler takes nothing from the head of a conditional branch's target with that mark (call at 0x4a7cef).
 """
 import struct
 import sys

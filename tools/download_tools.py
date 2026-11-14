@@ -51,9 +51,12 @@ Installs:
   mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al/  the game's compiler in cpatch12:
                  -lc-bh plus alignlabel (port_passes.py): 2.3.3's 8-byte label alignment
                  in loops (a nop before a label that a loop block falls into).
-  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al2/  the game's compiler since cpatch13:
-                 -al plus alignlabel_empty: the nop also goes into an empty falling block
-                 (the one after a call, kept when a branch-likely copied the label's head).
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al2/  -al plus alignlabel_empty: the nop
+                 also goes into an empty falling block (the one after a call, kept when a
+                 branch-likely copied the label's head) (cpatch13, intermediate).
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3/  the game's compiler since cpatch13:
+                 -al2 plus alignlabel_fill (no pad after the nop fill's block-end nop) and
+                 alignlabel_slot (no slot fill from the head of a marked fall-through block).
   mwcps2/3.0.3-020716-bn/  3.0.3-020716 plus blockend_nop (patch.py): a block that ends
                  in a load gets no nop when the processor interlocks, as inside a block;
                  the compiler of Alchemy's PS2 layer since hazard2.
@@ -178,6 +181,11 @@ PORTED = {
                                                             ["dividefix", "padloop", "usefloatacc", "fast_fptosi",
                                                              "alignlabel", "alignlabel_empty"],
                                                             "fb59e83ec8e6f74df4c5316846e2e2fd1223aa82f4f97dd9f519c4230dbf84f4"),
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3": ("2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh", "2.3.3-000906",
+                                                            ["dividefix", "padloop", "usefloatacc", "fast_fptosi",
+                                                             "alignlabel", "alignlabel_empty", "alignlabel_fill",
+                                                             "alignlabel_slot"],
+                                                            "65a80586488fbfff6e17afd1e8b183ebf7db664295b3ddbdc9c1785823c5261a"),
 }
 MWCPS2_233_SHA256 = "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df"
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",
