@@ -8711,3 +8711,12 @@ Three tools from the owner's request: a declaration-order sweeper, kinds for har
 - `func_0039BAF0`: gamemid4's pre-tested `do`/`while` and `func_0036BE80(void *, s32)` (its definition's prototype; the `u16` one moves the `lhu` out of the call's slot) leave one `addu` operand order in the pre-test.
 - `func_003A4EF0` shows the game reloading `D_005033A0` and two item bytes in call-free, store-free nested loops where the build's compiler hoists them (load_hoist, cpatch9): a counter-example for the compiler lane.
 - `func_00377570`: a by-value 4-byte struct key gives the callee's `a1` spill exactly but costs the caller `func_00377390` a 16-byte frame temp.
+
+## gamefree8
+
+- `func_00377020`, `func_003770D0` (game_373860) bare under ruling gamefree6. The two-statement form (`state = bank->states[i];` then the test) gives 13 diff lines each (the bank, index and offset colouring of the plain test); only the assignment inside the test is exact, so that form stays.
+- `func_00376D60` (game_373860, 320 bytes) exact: clears a ready voice bank (`func_00371980`, each state with `func_0014F780`, the array with `func_0014F610`) and switches its camera nodes back on through `func_002B2B40(func_002B4AB0(D_004877F0, n), n == 0)` and `func_002B31D0(node, 0, 0, 0, 0)` unless flag 0x80000000. `UnkVoiceBank` got `camCount` (0xE5), `unkF4`, `camUsed` (0xF8).
+- `func_003A64B0` (game_3A63C0, 328 bytes) exact: the operand bytes combined high byte first (`op[2] << 8 | op[1]`, `op[10] << 24 | op[9] << 16 | op[8] << 8 | op[7]`); the low-first spelling of the twin `func_002BBB10` gave 19 diff lines of load order.
+- `func_003B9880` (game_3B8680, 332 bytes) exact: the message window's flag bits, the window chosen by `D_004FDFD0->objs[2]`; the unit now includes `game/battle.h`.
+- Guarded: `func_003A4640` (only the slot), `func_003A6720` (67 lines), `func_00358010` (27 lines), `func_003AADE0` (51 lines). Two of them show the same shape: before a block the game pads to 8 bytes, its branch keeps a `nop` slot where the build's compiler copies the block's first instruction into the slot (so no pad is needed). This looks like 2.3.3's alignment directive at the head of the block stopping the slot filler; for cpatch13.
+- Skipped: `func_003B21F0` (game_3B1960), its first loop is unrolled by 8 (difference 16).
