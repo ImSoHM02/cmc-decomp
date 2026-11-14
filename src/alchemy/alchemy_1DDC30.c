@@ -10277,7 +10277,7 @@ extern "C" int func_00204560(igCommonTraversal* traversal, igGeometry* geometry)
 
 extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal);
 extern "C" bool func_001A0950(igImage* image, int format, igImage* source);
-extern "C" void func_0022AB20(igSorter* sorter, int a, int b);
+extern "C" void func_0022AB20(igSorter* sorter, bool transparent, bool first);
 extern "C" void func_0022AC30(igSorter* sorter);
 extern igAttr* D_00473C08;
 extern igAttr* D_00473C10;
@@ -16220,7 +16220,7 @@ struct UnkTransformNode {
     bool _sortExtra; /* 0xEC */
 };
 
-extern "C" void func_0022AB20(igSorter* sorter, int a, int b);
+extern "C" void func_0022AB20(igSorter* sorter, bool transparent, bool first);
 extern "C" void func_0022AC30(igSorter* sorter);
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager);
 extern "C" void func_002247F0(UnkTransformNode* node, igTraversal* traversal);
@@ -17582,7 +17582,28 @@ extern "C" void func_0022AA20(igSorter* sorter, igLightSet* set, igAttrStackMana
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AA20);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022AB20);
+/* hand: alch459. Opens igSorter's compound package: counts the nesting and, on the first open,
+   records the transparent and first flags, takes a package from the render package pool as
+   _compoundPackage and empties its _theMass. */
+extern "C" void func_0022AB20(igSorter* sorter, bool transparent, bool first) {
+    igRenderPackagePool* pool;
+    igRenderPackage* package;
+
+    sorter->_compoundPackageNestCount++;
+    if (!sorter->_isCompoundPackageOpen) {
+        sorter->_isCompoundPackageOpen = true;
+        sorter->_isCompoundPackageTransparent = transparent;
+        sorter->_isCompoundPackageFirst = first;
+        pool = sorter->_renderPackagePool;
+        if (pool->_freeIndex >= pool->_count) {
+            func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igRenderPackage::instantiateFromPool);
+        }
+        package = ((igRenderPackage**)pool->_data)[pool->_freeIndex++];
+        package->_cachedStateAttrs = package->_stateAttrs;
+        sorter->_compoundPackage = package;
+        sorter->_compoundPackage->_theMass->setCount(0, sizeof(igRenderPackage*));
+    }
+}
 
 #ifdef NON_MATCHING
 /* Closes a compound render package: at the outermost level a non-empty package takes the sort
