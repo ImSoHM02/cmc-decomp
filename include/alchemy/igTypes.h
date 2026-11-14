@@ -41,6 +41,14 @@ struct igVec3f {
     igVec3f& operator=(const igVec3f& o) { x = o.x; y = o.y; z = o.z; return *this; }
     /* hand: alch348. Member-wise add (the tangent-space sums, 0x233B80). */
     igVec3f& operator+=(const igVec3f& o) { x += o.x; y += o.y; z += o.z; return *this; }
+    /* hand: alch468. Scales to unit length (the orientation builder 0x201FF0 writes it out
+       six times: 1 / sqrt of the squared length, then each component). */
+    void normalize() {
+        float inv = 1.0f / sqrtf(dot(*this));
+        x *= inv;
+        y *= inv;
+        z *= inv;
+    }
 };
 struct igVec4f {
     float x, y, z, w;
