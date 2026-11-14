@@ -837,11 +837,11 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
 
-/* Misses on the loop entry (docs/hard-functions.md). */
-#ifdef NON_MATCHING
 /* A light of the game's light set at D_004869B8 (game_3239B0's UnkLight, view). */
 typedef struct UnkLight337 {
-    /* 0x00 */ char pad00[0x44];
+    /* 0x00 */ char pad00[0x28];
+    /* 0x28 */ u32 flags;
+    /* 0x2C */ char pad2C[0x18];
     /* 0x44 */ u16 unk44;
 } UnkLight337;
 
@@ -853,7 +853,11 @@ extern "C" {
 extern UnkLightSet337 *D_004869B8;
 s32 func_00325CF0(UnkLightSet337 *set);
 s32 func_003260A0(UnkLightSet337 *set, s32 index, igLightAttr *light, igLightStateAttr *state);
+s32 func_00326140(UnkLightSet337 *set, s32 index);
 }
+
+/* Misses on the loop entry (docs/hard-functions.md). */
+#ifdef NON_MATCHING
 
 /* Scene walk callback: for an igLightStateSet, adds each of its light enables to the game's light
  * set and tags the new light with `arg`. */
@@ -888,7 +892,23 @@ void func_0033BB80(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BB80);
 #endif
 
+#ifdef NON_MATCHING
+/* Removes from the game's light set every light of kind bit 2 tagged with the actor's unkF6. */
+extern "C" void func_0033BBF0(UnkActor2 *actor) {
+    s32 i;
+
+    if (!func_00318890(0x443)) {
+        for (i = 0; i < 64; i++) {
+            UnkLight337 *light = D_004869B8->lights[i];
+            if (light != NULL && (light->flags & 4) && light->unk44 == actor->unkF6) {
+                func_00326140(D_004869B8, i);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BBF0);
+#endif
 
 UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
     UnkStageEntry *entry = D_004869B0->entries[index];
