@@ -839,6 +839,26 @@ extern u8 D_0048FF30;
 extern UnkPlayer D_004906A8[];
 }
 
+/* A 14-byte record of the card table at D_0041AB90 (view): a signed cost at 0x8
+ * (func_003835B0). */
+typedef struct UnkCardRow37E {
+    /* 0x0 */ char pad0[8];
+    /* 0x8 */ s16 cost;
+    /* 0xA */ char padA[4];
+} UnkCardRow37E;
+
+extern "C" {
+extern UnkCardRow37E D_0041AB90[];
+extern u16 D_00504148;
+extern s16 D_005051AC;
+}
+
+/* The card record of id `id`: all 159 reads of D_0041AB90 in the game add the field offset at
+ * the load, never to the symbol (needs a ruling, gamebig10). */
+static inline UnkCardRow37E *Card_row(u16 id) {
+    return &D_0041AB90[id];
+}
+
 s32 func_00383440(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *actor = &D_004FEA30[D_0050323B];
@@ -864,7 +884,79 @@ s32 func_00383440(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script command: takes a cost from the current actor's owner's points (arg 3: D_005051AC,
+ * arg 2: the card record's cost, which also uses up one of the card's charges; otherwise the
+ * actor's 0x140), counted down on screen and skipped by a button. Arg 0 only for a card with
+ * bit 1 of its 0x11 flags; game flag 0x402 or any other arg skips it. */
+s32 func_003835B0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkBattleObj *panel;
+    UnkActor *actor = &D_004FEA30[D_0050323B];
+    u8 owner;
+    s32 diff;
+
+    panel = D_004FDFD0->objs[1];
+    owner = actor->info->owner;
+    if (func_00318890(0x402) != 0) {
+        D_0048FD40.pos++;
+        return 1;
+    }
+    if ((op[0] != 0 || actor->info->bits11.bit1 != 1) && op[0] - 1U >= 3) {
+        D_0048FD40.pos++;
+        return 1;
+    }
+    switch (D_0048FD40.step) {
+    case 0:
+        if (op[0] == 3) {
+            s16 left = D_004906A8[owner].unk00 - D_005051AC;
+
+            D_00504148 = left;
+        } else if (op[0] == 2) {
+            s16 cost = Card_row(Actor_cardRecordId(actor))->cost;
+            s16 left = D_004906A8[owner].unk00 - cost;
+
+            D_00504148 = left;
+            actor->info->unk15--;
+        } else {
+            s16 left = D_004906A8[owner].unk00 - actor->unk140;
+
+            D_00504148 = left;
+        }
+        func_002B4E30((u32)&D_0048FDE0.players[owner].unk00, 0, (u32)&D_0048FDE0.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 20.0f);
+        D_0048FD40.step++;
+        break;
+    default:
+        if (D_00486820->pressed & 0x6800) {
+            func_002B6000(&D_0048FDE0.players[owner].unk00, &D_0048FDE0.players[owner].unk02);
+            diff = D_004906A8[owner].unk00 - D_00504148;
+            if (diff > 20) {
+                func_002B4E30((u32)&D_0048FDE0.players[owner].unk00, 0, (u32)&D_0048FDE0.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 4.0f);
+            } else if (diff > 4) {
+                func_002B4E30((u32)&D_0048FDE0.players[owner].unk00, 0, (u32)&D_0048FDE0.players[owner].unk00, (u32)&D_00504148, 4, 5, 0, 2.0f);
+            } else {
+                D_004906A8[owner].unk00 = D_00504148;
+                if (panel != NULL) {
+                    UnkPanel_close(panel);
+                }
+                D_0048FD40.pos++;
+                return 0x81;
+            }
+        }
+        if (func_002B6100(&D_0048FDE0.players[owner].unk00, &D_0048FDE0.players[owner].unk02, 0, 0.0f) != 0) {
+            UnkPanel_close(panel);
+            break;
+        }
+        D_004906A8[owner].unk00 = D_00504148;
+        UnkPanel_close(panel);
+        D_0048FD40.pos++;
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003835B0);
+#endif
 
 /* NonMatching: the game keeps `found` in v0 and re-masks it after the loop (an inlined bool
  * helper?); see docs/hard-functions.md */

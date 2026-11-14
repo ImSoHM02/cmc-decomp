@@ -8399,3 +8399,14 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
 - The open lever is the object: the game keeps the duelist stores (0x8A0, two 0x54-byte records) and `D_0048FF38` in order among the `D_0048FDE0` stores, so they are fields of the state block. A test header with `UnkDuelist duelists[2]` at 0x8A0 gave 478 lines (812 vs 812); with an `s64` at 0x158 too, about 530 lines of mostly colouring. MWCC 2.3 does not see members two anonymous levels down ("undefined identifier vars"), so the views need a real restructure of `UnkBattleState` (row in `docs/hard-functions.md`).
 - `func_002EF320` read and left: it snapshots both actors with what is the inlined implicit copy constructor of the actor class (`func_002EFEC0` for 0x000-0x1C4, the u8[8] arrays as two-byte loops, `__ct`/`__dt__10UnkIntList` at 0x210, eight words through FPRs at 0x218), then shows the stat changes. Needs the actor class built so that `UnkActor before = *actor;` emits those copy constructors, with renames of func_002EFEA0/func_002EFEC0/func_002F0010/func_002F0080/func_002F00E0 to their mangled names.
 - `game_31DE60` `func_00320A10` read and left: it is UnkScene's constructor (`this` kept at 0x4C(sp), the exception-handling form), so it needs a real `UnkScene::UnkScene()` and a rename.
+
+## gamebig10
+- game_37E970 `func_003835B0` (312): guarded at 67 diff with a row. Structure, the arg range
+  test (`op[0] - 1U >= 3` after `op[0] != 0 || bit1 != 1`, giving the game's `addiu -1`/`sltiu`
+  branch), the `if` chain 3/2/else and block-local `s16 left` (the game's `lh` points) are right.
+  Without an inline for `&D_0041AB90[id]`, 2.3 folds the +8 cost offset into the symbol's
+  `addiu` (57 diff, but equiv_check WARNs); the game never folds for that table (159 reads, all
+  `%lo(D_0041AB90)`). The `Card_row` inline needs a ruling. Open: the cost read before the
+  points (the `--sched` dump shows the points chain created first and taller), actor/panel
+  colouring, and the game's reuse of the compare constants 3/2 for the tier.
+- `func_00384FC0` and `func_0037FD70`: not started (clock).
