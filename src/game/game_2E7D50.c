@@ -1237,7 +1237,6 @@ extern "C" s32 func_002F2500(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2640);
 
-#ifdef NON_MATCHING
 extern "C" void func_0035A640(void);
 extern "C" void func_0036EB50(void);
 extern "C" void func_00305A90(void);
@@ -1316,9 +1315,6 @@ extern "C" s32 func_002F2710(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2710);
-#endif
 
 extern "C" {
 s32 func_002B75F0(s32 range);

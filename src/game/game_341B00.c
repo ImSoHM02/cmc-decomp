@@ -236,7 +236,6 @@ void func_00341DC0(UnkTextBuf *pkt, u8 *arg1) {
     }
 }
 
-#ifdef NON_MATCHING
 void func_00341E40(UnkTextBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
     s32 base;
@@ -269,9 +268,6 @@ void func_00341E40(UnkTextBuf *pkt) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00341E40);
-#endif
 
 void func_00341FF0(UnkTextBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];

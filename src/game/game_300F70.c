@@ -944,7 +944,6 @@ extern "C" f32 func_00309DE0(UnkMgrObj *obj) {
     return obj->y;
 }
 
-#ifdef NON_MATCHING
 /* The object's right edge: its window's width plus its left edge (func_00309D50, inlined by
  * the unit's -inline auto; hard-functions.md: only the short-loop padding nop differs). */
 extern "C" f32 func_00309E70(UnkMgrObj *obj) {
@@ -955,6 +954,3 @@ extern "C" f32 func_00309E70(UnkMgrObj *obj) {
     f32 width = D_004FDFD0->msgs->windows[i]->width;
     return width + func_00309D50(obj);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309E70);
-#endif
