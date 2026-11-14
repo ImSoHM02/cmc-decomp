@@ -477,6 +477,9 @@ void func_002B4920(UnkNodeEx *node) {
     node->base.flags &= ~0x102;
 }
 
+extern "C" {
+void func_002B38F0(UnkCamNode *node);
+}
 UnkCamSlots *func_002B4960(UnkCamSlots *slots) {
     slots->current = 0xFFFF;
     slots->nodes[0] = NULL;
@@ -489,9 +492,40 @@ UnkCamSlots *func_002B4960(UnkCamSlots *slots) {
     return slots;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B49A0);
+/* Destroys every node of the slots (func_002B2A60), then frees the slots when `flag` is
+ * positive; returns them. */
+extern "C" UnkCamSlots *func_002B49A0(UnkCamSlots *slots, s16 flag) {
+    if (slots != NULL) {
+        s32 i;
+        for (i = 0; i < 6; i++) {
+            if (slots->nodes[i] != NULL) {
+                func_002B2A60(slots->nodes[i], 1);
+                slots->nodes[i] = NULL;
+            }
+        }
+        if (flag > 0) {
+            func_0014F780(slots);
+        }
+    }
+    return slots;
+}
 
+#ifdef NON_MATCHING
+/* NonMatching: the game pads the loop's join label after a branch-likely (difference 33's open case); see docs/hard-functions.md */
+/* Draws every node of the slots (func_002B38F0) unless the slots are hidden. */
+extern "C" void func_002B4A40(UnkCamSlots *slots) {
+    if (!slots->flag) {
+        s32 i;
+        for (i = 0; i < 6; i++) {
+            if (slots->nodes[i] != NULL) {
+                func_002B38F0(slots->nodes[i]);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4A40);
+#endif
 
 UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index) {
     if (index < 6) {
