@@ -491,7 +491,43 @@ extern "C" s32 func_003A9250(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9260);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9300);
+/* Script opcode: walks the actors from D_004934C8.menu.index (op[0] == 0: from 0, up to 0x20)
+ * and stops at the first live one whose card has unk18 0x10 or unk1C 1, keeping its index in
+ * D_004FE966 (operand size 3); each other live actor goes through func_00391620. With none left,
+ * jumps by the s16 offset in op[1..2] + 1. menu.unk12 (D_004934E2) is cleared for each actor. */
+extern "C" s32 func_003A9300(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+
+    if (op[0] == 0) {
+        D_004934C8.menu.index = 0;
+        D_004934C8.menu.count = 0x20;
+    }
+    while (D_004934C8.menu.index < D_004934C8.menu.count) {
+        UnkActor *actor;
+
+        D_004934C8.menu.unk12 = 0;
+        actor = &D_004FEA30[D_004934C8.menu.index];
+        if (actor->flags & 1) {
+            UnkActorInfo *info = actor->info;
+
+            if (info->unk18 == 0x10) {
+                D_004FE966 = D_004934C8.menu.index;
+                D_0048FD40.pos += 3;
+                return 1;
+            }
+            if (info->unk1C == 1) {
+                D_004FE966 = D_004934C8.menu.index;
+                D_0048FD40.pos += 3;
+                return 1;
+            }
+            func_00391620(actor);
+        }
+        D_004934C8.menu.index++;
+    }
+    D_0048FD40.pos += 1;
+    D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
+    return 1;
+}
 
 s32 func_003A9470(void) {
     func_00391620(&D_004FEA30[D_004934C8.menu.index]);
