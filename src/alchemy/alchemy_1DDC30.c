@@ -10206,7 +10206,101 @@ extern "C" bool func_00203220(igAABox* box, igObject* object) {
     return false;
 }
 
+#ifdef NON_MATCHING
+/* igBoundingBoxesMaker's walk: a node with a bound adds it to box (a planar shadow shader's stops
+   the walk); otherwise the node's own box and skinned box are built from its children, geometry,
+   transform (its whole animation when asked) or actor (its skinned graph moved by the actor's
+   transform), added to box and skinnedBox, and kept as the node's bound when every part was
+   static and setBoundingBoxes is on (flag 0x40 off). */
+extern "C" bool func_00203400(igAABox* box, igAABox* skinnedBox, igNode* node, igNode* parent, bool useWholeAnimation, bool setBoundingBoxes, long time) {
+    igVolume* existing = node->_bound;
+    if (existing) {
+        if (func_00160B00(node, igPlanarShadowShader::_Meta)) {
+            return false;
+        }
+        func_001D97D0(box, existing);
+        return true;
+    }
+    igRef<igAABox> bound(igAABox::instantiateFromPool(NULL), igTakeReference());
+    bound->makeEmpty();
+    igRef<igAABox> skinned(igAABox::instantiateFromPool(NULL), igTakeReference());
+    skinned->makeEmpty();
+    bool result = (node->_flags & 0x40) == 0x40 ? false : setBoundingBoxes;
+    if (func_00160B00(node, igGroup::_Meta)) {
+        igGroup* group = (igGroup*)node;
+        unsigned int count = 0;
+        if (group->_childList) {
+            count = group->_childList->_count;
+        }
+        for (unsigned int i = 0; i < count; i++) {
+            result = func_00203400(bound, skinnedBox, ((igNode**)group->_childList->_data)[i], node, useWholeAnimation, setBoundingBoxes, time) && result;
+        }
+    }
+    if (func_00160B00(node, igGeometry::_Meta)) {
+        if (!func_00203090(bound, (igGeometry*)node)) {
+            result = false;
+            func_00203090(skinned, (igGeometry*)node);
+        }
+    } else if (func_00160B00(node, igTransform::_Meta)) {
+        igTransform* transform = (igTransform*)node;
+        igTransformSource* input = transform->_transformInput;
+        if (!transform->_target) {
+            if (input) {
+                result = false;
+            }
+            if (useWholeAnimation) {
+                if (input) {
+                    bool whole = func_00203220(bound, input);
+                    if (func_00160B00(node, D_00473000)) {
+                        if (parent && func_00160B00(parent, D_00473000)) {
+                            whole = false;
+                        } else {
+                            whole = false;
+                        }
+                    }
+                    result = result && whole;
+                } else if (func_00160B00(node, D_00473000)) {
+                    result = false;
+                } else {
+                    func_00203180(bound, transform, 0);
+                }
+            } else if (func_00160B00(node, D_00473000)) {
+                result = false;
+            } else {
+                func_00203180(bound, transform, time);
+            }
+        }
+    } else if (func_00160B00(node, igPlanarShadowShader::_Meta)) {
+        if (bound->_min.x <= bound->_max.x && result) {
+            node->_bound = bound;
+        }
+        result = false;
+    } else if (func_00160B00(node, igActor::_Meta)) {
+        igActor* actor = (igActor*)node;
+        func_00203400(bound, skinnedBox, actor->_appearance->_skin->_skinnedGraph, node, useWholeAnimation, false, time);
+        if (bound->_min.x <= bound->_max.x) {
+            igMatrix44f* m = (igMatrix44f*)((char*)node + igActor_k_transform->_offset);
+            float w = m->m[3][3];
+            bool one = w >= 0.9999995f && w <= 1.0000005f;
+            if (one) {
+                func_001D43A0(bound, m);
+            } else if (w > 0.0f && w < 1.0f) {
+                result = false;
+            }
+        } else {
+            result = false;
+        }
+    }
+    func_001D97D0(skinnedBox, skinned);
+    func_001D97D0(box, bound);
+    if (result && bound->_min.x <= bound->_max.x) {
+        node->_bound = bound;
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203400);
+#endif
 
 extern "C" void func_002039C0(igBoundingBoxesMaker* maker, igObject* b, igAABox* box);
 
@@ -10217,7 +10311,7 @@ extern "C" igAABox* func_00203960(igBoundingBoxesMaker* maker, igObject* b) {
 }
 
 /* igBoundingBoxesMaker: empties box and _skinnedBox, then fills them (func_00203400). */
-extern "C" void func_00203400(igAABox* box, igAABox* skinnedBox, igObject* b, int depth, bool useWholeAnimation, bool setBoundingBoxes, long time);
+extern "C" bool func_00203400(igAABox* box, igAABox* skinnedBox, igNode* node, igNode* parent, bool useWholeAnimation, bool setBoundingBoxes, long time);
 
 extern "C" void func_002039C0(igBoundingBoxesMaker* maker, igObject* b, igAABox* box) {
     maker->_setBoundingBoxes = false;
@@ -10226,7 +10320,7 @@ extern "C" void func_002039C0(igBoundingBoxesMaker* maker, igObject* b, igAABox*
     igAABox* skinnedBox = maker->_skinnedBox;
     skinnedBox->_min.x = skinnedBox->_min.y = skinnedBox->_min.z = 3.4028235e+38f;
     skinnedBox->_max.x = skinnedBox->_max.y = skinnedBox->_max.z = -3.4028235e+38f;
-    func_00203400(box, maker->_skinnedBox, b, 0, maker->_useWholeAnimation, maker->_setBoundingBoxes, maker->_time);
+    func_00203400(box, maker->_skinnedBox, (igNode*)b, NULL, maker->_useWholeAnimation, maker->_setBoundingBoxes, maker->_time);
 }
 
 #ifdef NON_MATCHING

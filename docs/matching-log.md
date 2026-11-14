@@ -8075,6 +8075,19 @@ alchemy_1DDC30, the transform node's render-to-texture fields, then `func_00223E
   18 bytes at 0x382508 (`func_003823D0`, type2's open question), also after deleting and rebuilding
   that object once.
 
+## type5
+alchemy_1DDC30, `func_002253A0` from type4's b15, then `func_00203400`.
+- `func_002253A0`: 0xAC is igImage (`func_00113D50` keeps its second argument as the texture attr's
+  image). b15 is EXACT with igImage slots 0x68/0x6C declared `(unsigned int)`, but their bodies
+  in alchemy_1911B0 mask with `andi 0xFFFF` (an `unsigned short` parameter); unsigned width and
+  height fields still give `lhu`. Left in asm for a ruling (row).
+- `func_00203400` (1368 bytes) guarded at 3 lines: only the spilled `setBoundingBoxes` byte's
+  frame slot (0xA0 against 0xAF). Levers: a local for the node's existing bound, a local for the
+  transform input above the `_target` test, `w >= a` for a materialised `!(w < a)`. Its prototype
+  is now `bool (igAABox*, igAABox*, igNode* node, igNode* parent, bool, bool, long)` (the fourth
+  argument is the parent node, the result tells whether the subtree's boxes are static);
+  `func_002039C0` passes `(igNode*)b, NULL`. Full build byte-identical.
+
 ## type4
 alchemy_1DDC30, the projector node's views, then `func_002253A0`.
 - `UnkProjectorNode` typed in its gaps from `func_002253A0`: igTextureMatrixAttr 0x68, width/height
