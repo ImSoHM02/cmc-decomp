@@ -1271,7 +1271,21 @@ extern "C" void func_002B74C0(igObjectList *list, int index, igObject *object) {
     list->setObject(index, object);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B7580);
+extern "C" {
+int rand(void);
+extern u16 D_0048FC60[];
+extern s16 D_0048FD28;
+}
+
+/* Fills the 97-entry random table at D_0048FC60 with 15-bit values and sets its index to 96. */
+extern "C" void func_002B7580(void) {
+    s32 i;
+
+    for (i = 0; i < 0x61; i++) {
+        D_0048FC60[i] = rand() & 0x7FFF;
+    }
+    D_0048FD28 = 0x60;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B75F0);
 
