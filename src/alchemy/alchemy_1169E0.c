@@ -18270,7 +18270,29 @@ extern "C" void func_00155F20(igNamedPoolTable* table) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155FA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001567F0);
+/* igNamedPoolTable slot 0xB4: slots 0xBC and 0xD0 (the dictionary is reset first for the table
+   in D_00470AC8), slot 0xFC when the core's flag 0x73 is set, then slot 0xC8 on every record,
+   last first, whose pool is neither the core's arena pool nor its meta object pool. */
+extern "C" void func_001567F0(igNamedPoolTable* table) {
+    int i;
+    igMemoryPool* arena = D_00470908->_unknown30;
+    igMemoryPool* metaPool = D_00470908->_metaObjectPool;
+    table->vfuncBC();
+    if (table == D_00470AC8) {
+        func_001521F0(NULL);
+    }
+    table->vfuncD0();
+    if (D_00470908->_unknown73) {
+        table->vfuncFC(0);
+    }
+    func_00152180(NULL);
+    for (i = 39; i >= 0; i--) {
+        igMemoryPool* pool = table->_records[i]._key;
+        if (pool && pool != arena && pool != metaPool) {
+            table->vfuncC8(i);
+        }
+    }
+}
 
 extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item);
 extern "C" void func_00159790(igMemoryPoolContextInfo* info);
@@ -18851,7 +18873,38 @@ igMetaObject* igMemoryPool::getMeta() {
     return _Meta;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001592A0);
+extern "C" char D_0042AA60[];
+
+/* igNamedPoolTable slot 0xFC: prints title (default D_0042AA60), then each record's pool once
+   through slot 0xF8, then D_00429A10, and runs the OS services' slot 0x74. */
+extern "C" void func_001592A0(igNamedPoolTable* table, const char* title) {
+    int i;
+    int j;
+    int seen;
+    if (!title) {
+        title = D_0042AA60;
+    }
+    func_00164010(title);
+    func_00164260();
+    for (i = 0; i < 40; i++) {
+        igMemoryPool* pool = table->_records[i]._key;
+        seen = 0;
+        if (pool) {
+            for (j = 0; j < i; j++) {
+                if (table->_records[j]._key == pool) {
+                    seen = 1;
+                    break;
+                }
+            }
+            if (!seen) {
+                table->vfuncF8(0, pool);
+            }
+        }
+    }
+    func_00164010(D_00429A10);
+    func_00164260();
+    D_00470B60->vfunc74();
+}
 
 extern "C" igNamedPoolTable* func_001593A0() {
     int level = D_00470AE0;
@@ -19492,7 +19545,26 @@ void igMemoryRefMetaField::vfunc90(igObject* object, void* source) {
     func_0015B000(this, object);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__20igMemoryRefMetaFieldFP8igObjectiPCc);
+/* Prints the field's block pointer; with recurse, a block of object references prints each
+   object it holds. */
+void igMemoryRefMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
+    int count;
+    igObject** memory = *(igObject***)((char*)object + _offset);
+    int i;
+    func_00164010(D_0042AD80, indent, _fieldName._string, memory);
+    func_00164260();
+    if (recurse && memory) {
+        int size = _memType->vfunc60();
+        count = func_0014F670(memory) / size;
+        if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+            for (i = 0; i < count; i++) {
+                if (memory[i]) {
+                    func_001602C0(memory[i], recurse, indent);
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__20igMemoryRefMetaFieldFP8igObjectPFP8igObjectP11igMetaFieldPv_iPv);
 
@@ -20118,7 +20190,41 @@ extern "C" igObject* func_0015D610(igMetaObject* meta) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D620);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D750);
+extern "C" void func_0015F060(igObject* object, igMetaObject* meta);
+
+/* A new object of class meta from pool: none for an unregistered class (validity bit 4
+   clear) or an abstract one; an abstract proxy's class instead when there is one; without a pool,
+   the class's named pool, else the default pool. The block holds the class's leading size
+   before the object. */
+extern "C" igObject* func_0015D750(igMetaObject* meta, igMemoryPool* pool) {
+    int size;
+    igObject* object;
+    if (!meta->isRegistered()) {
+        return NULL;
+    }
+    if (meta->_abstractProxy) {
+        return func_0015D750(((igMetaObject* (*)())meta->_abstractProxy)(), pool);
+    }
+    if (meta->_abstractState == true) {
+        return NULL;
+    }
+    if (!pool) {
+        if (meta->_poolName._string && meta->_poolName._string[0]) {
+            pool = func_00159640(meta->_poolName._string);
+            if (!pool) {
+                pool = D_00470AA0;
+            }
+        } else {
+            pool = D_00470AA0;
+        }
+    }
+    size = meta->_runTimeSize;
+    object = (igObject*)((char*)pool->vfuncC4(size + meta->_sizeofSize) + size);
+    if (object) {
+        func_0015F060(object, meta);
+    }
+    return object;
+}
 
 extern "C" void func_0015DA50(igMetaObject* meta, igMetaField* field);
 extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index);
@@ -21021,7 +21127,26 @@ extern "C" bool func_00160850(igObject* object1, igObject* object2) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160930);
+/* Visits an object: the function with no field first; unless it returns 1, slot 0x44, then each
+   field the class adds to igObject's, and each field the function doesn't stop at visits its
+   own contents (field slot 0xA0). */
+extern "C" void func_00160930(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+    __internalObjectList* fields;
+    int count;
+    int i;
+    igMetaField* field;
+    if (function(object, NULL, userData) != 1) {
+        object->vfunc44();
+        fields = object->getMeta()->_metaFields;
+        count = fields->_count;
+        for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+            field = (igMetaField*)fields->_data[i];
+            if (function(object, field, userData) != 1) {
+                field->vfuncA0(object, function, userData);
+            }
+        }
+    }
+}
 
 extern "C" void func_00160A30(igObject* object, igObject* source, int mode) {
     switch (mode) {
@@ -23228,7 +23353,7 @@ void igResource::vfunc2C() {
     igObject::vfunc2C();
 }
 
-extern "C" igDirectory* func_00168D40(igResource* resource, igDirectory* directory);
+extern "C" igDirectory* func_00168D40(igResource* resource, igIGBFile* file);
 
 /* Loads the IGB file named name into the resource: a directory already loaded under that name
    only gains a loaded count; otherwise a new IGB file takes the resource's sharing state, chunk
@@ -23305,7 +23430,28 @@ extern "C" igDirectory* func_001689F0(igResource* resource, const char* name) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001689F0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168D40);
+/* Reads an IGB file: first under the resource's relative path, then under its absolute path,
+   then by its own name; returns the file (NULL for none). */
+extern "C" igDirectory* func_00168D40(igResource* resource, igIGBFile* file) {
+    char path[2048];
+    bool loaded;
+    if (!file) {
+        return NULL;
+    }
+    loaded = false;
+    if (resource->_relativeFilePath._string && strlen(resource->_relativeFilePath._string)) {
+        sprintf(path, D_00429EB8, resource->_relativeFilePath._string, file->_name._string);
+        loaded = file->vfunc6C(path) > 0;
+    }
+    if (!loaded && resource->_absoluteFilePath._string && strlen(resource->_absoluteFilePath._string)) {
+        sprintf(path, D_00429EB8, resource->_absoluteFilePath._string, file->_name._string);
+        loaded = file->vfunc6C(path) > 0;
+    }
+    if (!loaded) {
+        file->vfunc6C(file->_name._string);
+    }
+    return file;
+}
 
 #ifdef NON_MATCHING
 /* Unloads a resource's directory by name: when its loaded count drops to 0 it leaves the
@@ -23328,7 +23474,24 @@ extern "C" void func_00168E40(igResource* resource, const char* name) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168E40);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00169000);
+/* Releases and clears every directory in the resource's list, then its image directory. */
+extern "C" void func_00169000(igResource* resource) {
+    igDirectoryList* list = resource->_directoryList;
+    int count = list->_count;
+    int i;
+    for (i = 0; i < count; i++) {
+        igObject* object = ((igObject**)list->_data)[i];
+        if (object) {
+            igObjectRef::release(object);
+        }
+    }
+    count = list->_count;
+    for (i = 0; i < count; i++) {
+        ((igObject**)list->_data)[i] = NULL;
+    }
+    list->_count = 0;
+    resource->_imageDirectory = NULL;
+}
 
 /* Releases and removes every IGB file from the resource's directory list, last first. */
 extern "C" void func_00169100(igResource* resource) {
