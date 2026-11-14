@@ -8503,3 +8503,7 @@ Guarded drafts paired with a matched twin by `tools/similar.py`, third tier (202
 - `func_002C2420`: `--sched` and code-selection dumps; loads reach the pre-allocation scheduler in creation order and the sum takes its second operand's register. The game's shape (byte read after the shift, written first) appears only in the `(s16)` fourth argument. Row updated.
 - `func_002F6B20`: code selection evaluates the second call's arguments right to left (`lbu` created before the `lw` of `D_00493880`); the scheduler keeps the tie and the nop-fill stage moves the `lbu` into the slot. Row updated.
 - `func_00373130`, `func_00376870`: colouring only; `--sim` names the renumbering each needs and no spelling tried reaches it. Rows updated.
+
+## gametwin6
+
+Fourth twin tier (2026-11-14). Exact: `func_002B2C00` (0x68), `func_002B61D0` (0xD8), `func_002FA870` (0x94), `func_002F7A70` (0x88), `func_002F7E50` (0xAC). Levers: operand locals declared in the game's load order (`u8 side = op[0]` first in `func_002FA870`; `u16 id`, `u32 sound`, `u16 e`, `u8 d` in `func_002F7A70`, where only direct `code[pos + n]` indexing loads `pos` before `code`); `s32` locals holding a `(u16)` value where the game masks again only at a `u16` parameter; a `fade == 0 ? 0xFFFF : fade` ternary for the game's `bnez`+`nop` where the if-form gave `bnezl`. game_3B8680's four `func_002B2D90`-family wrappers went from 8 to 2 diffs each (node call in a local, a block-local `f32 goal`), left guarded. `func_003B02E0` is unoptimised code (new row).
