@@ -798,25 +798,21 @@ s32 func_002BA5A0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002BA5B0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s16 angle = op[1] | (op[2] << 8);
-    u8 index = op[0];
     UnkLayerVec4 rot;
-
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    f32 z = (s16)((op[2] << 8) | op[1]) / 1000.0f;
+    s32 time = (u16)((op[4] << 8) | op[3]);
+    s32 mode = (u16)((op[6] << 8) | op[5]);
+    UnkBankEntry *item = &D_005032D0->entries[op[0]];
     rot.x = 0.0f;
     rot.y = 0.0f;
-    rot.z = angle / 1000.0f;
+    rot.z = z;
     rot.w = 1.0f;
-    func_002B0870(&D_005032D0->entries[index], &rot, (op[4] << 8) | op[3],
-                  (u16)((op[6] << 8) | op[5]));
+    func_002B0870(item, &rot, time, mode);
     D_0048FD40.pos += 7;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002BA5B0);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002BA690(void) {
