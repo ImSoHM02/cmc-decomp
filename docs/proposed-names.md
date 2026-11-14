@@ -547,3 +547,4 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00153F90` | `__dt__16igNamedPoolTableFv` | function | igNamedPoolTable's vtable destructor slot: clears the records, slot 0xAC, releases `_contextInfo`, frees on a positive flag | alch469, applied (rename46) |
 | `func_00164AE0` | igQueue `startServiceThread(handler, stackSize)` (role name) | function | New igThread running func_00164A40 over the queue, added to `_serviceThreads` once started | alch469 |
 | `func_00152400` | `registerMemoryPool(igMemoryPool*)` (role name) | function | Inverse of func_001524F0; hands the pool its index handle through slot 0x158 | alch469 |
+| `func_00223E80` | `setUpRenderTargets(UnkTransformNode*)` (role name) | function | Sizes the render-target attrs, viewports, ortho/look-at and the two buffer textures once, after func_002234B0 | type3 |
