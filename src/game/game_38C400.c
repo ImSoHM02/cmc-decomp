@@ -36,7 +36,9 @@ typedef struct UnkCardForm {
     /* 0x0 */ u16 unk0_15 : 1;
     /* 0x2 */ u8 unk02;
     /* 0x3 */ u8 mask;
-    /* 0x4 */ char pad4[6];
+    /* 0x4 */ char pad4[3];
+    /* 0x7 */ u8 unk07; /* the index of D_00423AC0 (func_00390F30) */
+    /* 0x8 */ char pad8[2];
     /* 0xA */ u8 unk0A;
     /* 0xB */ u8 unk0B_0 : 4;
     /* 0xB */ u8 minLevel : 4;
@@ -128,7 +130,7 @@ s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3);
 u8 func_0039B4A0(s32 id, s32 level, u8 value, s32 flag);
 s32 func_0038C590(void); void func_0038D180(UnkActor *actor, s32 id, s32 mode);
 void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
- s32 func_00390F30(void); s32 func_003916E0(UnkActor *actor, s32 on);
+ void func_00390F30(UnkActor *actor); s32 func_003916E0(UnkActor *actor, s32 on);
 s32 func_003919D0(void); s32 func_00393150(UnkActor *actor); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
 s32 func_00393A40(void); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
 s32 func_00395310(void); s32 func_00395A00(void); void *func_00396470(void *node, UnkActor *actor); UnkNodeColor *func_00396770(void *node);
@@ -313,13 +315,150 @@ void func_0038DF20(UnkActor *actor, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038DF30);
 
+/* Two signed counts per entry, indexed by a card record's byte 7: D_00423AC0 holds the first of
+ * each pair and the split symbol D_00423AC2 the second (func_00390F30). */
+typedef struct UnkCardCount {
+    /* 0x0 */ s16 value;
+    /* 0x2 */ s16 other;
+} UnkCardCount;
+
+extern "C" {
+extern UnkCardCount D_00423AC0[];
+extern UnkCardCount D_00423AC2[];
+}
 void func_0038FBE0(UnkActor *actor, s32 arg1) {
     func_0038FC80(actor, arg1, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f, 0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FC80);
 
+#ifdef NON_MATCHING
+/* Applies an actor's card effect: kind info->unk18 adds or takes info->unk1A (clamped at 0) from
+ * one of its stat groups; kind 5 adds the two counts of D_00423AC0 picked by the card record's
+ * byte 7 and leaves the second in info->unk1A. Does nothing while info->unk1C is 0. */
+void func_00390F30(UnkActor *actor) {
+    UnkActorInfo *info = actor->info;
+    u8 kind = info->unk18;
+    UnkCardForm *form = &D_0041AB90[info->unk16];
+    s16 v = info->unk1A;
+    s32 count = info->unk1C;
+    u8 pair = form->unk07;
+
+    if (count > 0) {
+        switch (kind) {
+        case 1: {
+            u16 n = v;
+            actor->unk142 += n;
+            actor->unk14A += n;
+            if (D_0041AB90[Actor_cardRecordId(actor)].type == 1) {
+                if (D_0041AB90[Actor_cardRecordId(actor)].sub == 4 ||
+                    D_0041AB90[Actor_cardRecordId(actor)].sub == 1) {
+                    actor->unk168 += n;
+                }
+            }
+            break;
+        }
+        case 2: {
+            u16 n = v;
+            if ((u16)actor->unk142 - v > 0) {
+                actor->unk142 -= n;
+            } else {
+                actor->unk142 = 0;
+            }
+            if (actor->unk14A - v > 0) {
+                actor->unk14A -= n;
+            } else {
+                actor->unk14A = 0;
+            }
+            if (D_0041AB90[Actor_cardRecordId(actor)].type == 1) {
+                if (D_0041AB90[Actor_cardRecordId(actor)].sub == 4 ||
+                    D_0041AB90[Actor_cardRecordId(actor)].sub == 1) {
+                    if (actor->unk168 - v < 0) {
+                        actor->unk168 = 0;
+                    } else {
+                        actor->unk168 += n;
+                    }
+                }
+            }
+            break;
+        }
+        case 3: {
+            u16 n = v;
+            actor->unk144 += n;
+            actor->unk14C += n;
+            actor->unk148 += n;
+            break;
+        }
+        case 4: {
+            u16 n = v;
+            if (actor->unk144 - v > 0) {
+                actor->unk144 -= n;
+            } else {
+                actor->unk144 = 0;
+            }
+            if (actor->unk14C - v > 0) {
+                actor->unk14C -= n;
+            } else {
+                actor->unk14C = 0;
+            }
+            if (actor->unk148 - v > 0) {
+                actor->unk148 -= n;
+            } else {
+                actor->unk148 = 0;
+            }
+            break;
+        }
+        case 8: {
+            u16 n = v;
+            actor->unk140 += n;
+            break;
+        }
+        case 9: {
+            u16 n = v;
+            if ((u16)actor->unk140 - v > 0) {
+                actor->unk140 -= n;
+            } else {
+                actor->unk140 = 0;
+            }
+            break;
+        }
+        case 5: {
+            v = D_00423AC0[pair].value;
+            if (v + (u16)actor->unk142 > 0) {
+                actor->unk142 += v;
+            } else {
+                actor->unk142 = 0;
+            }
+            if (v + actor->unk14A > 0) {
+                actor->unk14A += v;
+            } else {
+                actor->unk14A = 0;
+            }
+            v = D_00423AC2[pair].value;
+            if (v + actor->unk144 > 0) {
+                actor->unk144 += v;
+            } else {
+                actor->unk144 = 0;
+            }
+            if (v + actor->unk14C > 0) {
+                actor->unk14C += v;
+            } else {
+                actor->unk14C = 0;
+            }
+            if (v + actor->unk148 > 0) {
+                actor->unk148 += v;
+            } else {
+                actor->unk148 = 0;
+            }
+            break;
+        }
+        }
+    }
+    actor->info->unk1A = v;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00390F30);
+#endif
 
 s32 func_00391510(UnkActor *actor) {
     if (func_00318890(0x464)) {
