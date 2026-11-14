@@ -7,6 +7,7 @@
 #include "game/battle.h"
 #include "game/message.h"
 #include "game/anim.h"
+#include "game/fogset.h"
 
 /* Event-script opcode handlers: lists on the battle manager's sides, the shop menus and the
  * script registers (docs/game-engine.md, "Event scripts"). Compiled as C++, so the
@@ -134,6 +135,7 @@ void func_00306210(UnkBattleObj *obj);
 void func_00306350(UnkBattleObj *obj);
 void func_00354A60(UnkTextBuf *a, UnkTextBuf *b, s32 arg);
 s32 func_0032F510(void *track);
+void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
 void func_00378090(UnkActor *actor);
 void func_00378140(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
@@ -260,9 +262,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378830);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378C20);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00379030);
+UnkFogSet::UnkFogSet() {
+    fog.instantiate(NULL);
+    fog->_mode = IG_GFX_FOG_MODE_LINEAR;
+    state.instantiate(NULL);
+    set.instantiate(NULL);
+    func_00161B00(set->_attributes, fog._ptr);
+    func_00161B00(set->_attributes, state._ptr);
+    state->setEnabled(false);
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_003791A0);
+extern "C" {
+void func_00161B00(igAttrList *list, igObject *item);
+}
+
+UnkFogSet::~UnkFogSet() {
+    state->setEnabled(false);
+    fog = NULL;
+    state = NULL;
+    set = NULL;
+}
+
+extern "C" {
+void func_00379360(UnkFade *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
+}
 
 void func_00379360(UnkFade *fade, const UnkFadeColor *color, s32 arg2, s32 arg3) {
     UnkFadeColor c = *color;
