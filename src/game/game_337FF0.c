@@ -695,8 +695,6 @@ s32 func_0033AFB0(UnkActor2 *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B490);
-
 class UnkAnimTarget337 : public igObject {
 public:
     virtual void vfunc54();
@@ -728,6 +726,65 @@ void func_00335300(UnkCounter *counter, s32 arg1, UnkVec4f337b *a, UnkVec4f337b 
 void func_002B61D0(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
 s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }
+
+#ifdef NON_MATCHING
+/* NonMatching: the red conversion takes f1 where the game converts in f0; see docs/hard-functions.md */
+/* func_0033B6F0's colour twin: starts the actor's counter (made on first use) towards the
+ * colour `rgba` (red, green and blue over 255, alpha over 128) over `time`. */
+extern "C" s32 func_0033B490(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
+    UnkAnim337 *anim;
+    void *mem;
+    UnkVec4f337b color;
+
+    if (actor->counter == NULL) {
+        if (actor->unkFA < 0) {
+            mem = func_0014F420(0x60);
+            if (mem != NULL) {
+                mem = func_00334EB0(mem, actor->unkC4, actor->unkD4);
+            }
+            actor->counter = (UnkCounter *)mem;
+        } else {
+            mem = func_0014F420(0x60);
+            if (mem != NULL) {
+                mem = func_00334EB0(mem, actor->unkC4, NULL);
+            }
+            actor->counter = (UnkCounter *)mem;
+        }
+    }
+    if (actor->counter->unk5C == 0) {
+        UnkVec4f337b a;
+        UnkVec4f337b c;
+        UnkVec4f337b b;
+
+        a.x = 0.0f;
+        a.y = 0.0f;
+        a.z = -1.0f;
+        a.w = 1.0f;
+        UnkCounter *counter = actor->counter;
+        b.x = 0.0f;
+        c.x = 0.0f;
+        b.y = 0.0f;
+        c.y = 0.0f;
+        b.z = 0.0f;
+        c.z = 0.0f;
+        b.w = 1.0f;
+        c.w = 1.0f;
+        func_00335300(counter, 1, &a, &b, &c);
+    }
+    color.x = (u32)rgba[0] / 255.0f;
+    color.y = (u32)rgba[1] / 255.0f;
+    color.z = (u32)rgba[2] / 255.0f;
+    color.w = (u32)rgba[3] / 128.0f;
+    anim = (UnkAnim337 *)actor->counter->unk5C;
+    func_002B61D0(anim->value, &color, time, 10, mode);
+    if (time == 0) {
+        anim->target->vfunc7C(anim->value);
+    }
+    return 0;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B490);
+#endif
 
 /* Starts the actor's counter (made on first use, from unkC4 and, with no clip set, the
  * objects at unkD4) towards `target` over `time`; with no time the target is applied at once. */
