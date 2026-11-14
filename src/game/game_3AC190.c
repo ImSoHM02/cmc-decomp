@@ -715,7 +715,34 @@ s32 func_003AE6C0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE6C0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE7C0);
+extern "C" {
+s32 func_002AC000(UnkStage *stage, s32 id, s32 start);
+u16 func_002AF9B0(u16 id);
+void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+}
+/* Script opcode: moves every stage entry with the id func_002AF9B0(op[0..1]) at once
+ * (func_002B03F0) to the centre of the current panel item's area (5 units a cell). */
+extern "C" s32 func_003AE7C0(void) {
+    s32 i;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 raw = op[0] | op[1] << 8;
+    UnkPanelItem *item = D_005055B8->items[D_005055B8->current];
+    f32 x = (item->unk10 + item->unk12) * 10 / 2;
+    f32 z = (item->unk11 + item->unk13) * 10 / 2;
+    u16 id = func_002AF9B0(raw);
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        UnkActorVec4 target;
+        target.x = x;
+        target.y = 0.0f;
+        target.z = z;
+        target.w = 1.0f;
+        func_002B03F0(&entry->pose, &target, 0, 0);
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE940);
 
