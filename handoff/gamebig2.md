@@ -14,8 +14,9 @@ where the game addresses a stack actor sp-relative or does not cache `actor + 0x
 module-local inline for repeated blocks with block-local `s32` values passed to it.
 
 Open targets, in order (all nopscan-clean, no rows):
-1. game_38C400 `func_00390F30` (376): leaf, 10-entry jump table (jtbl_00459910); info unk16/18/1A/1C,
-   `Actor_cardRecordId` per test, `UnkCardForm` needs a byte field at 0x7; D_00423AC0/2 pairs.
+1. game_38C400 `func_00390F30` (376): leaf, 10-entry jump table (jtbl_00459910); the game reads info
+   0x18 with `lbu` and 0x1A with `lh` (header: u16, u16: needs a unit view), `Actor_cardRecordId`
+   per test, `UnkCardForm` byte 0x7 (index of game_3AC190's `UnkCardPair D_00423AC0[]`).
 2. game_2A7270 `func_002A83A0` (384), game_341B00 `func_00342090` (412), `func_003471F0` (460).
 3. game_3B1960 `func_003B1B10` (352): input steps on D_00486652, UnkPlayer unk24 nibbles.
 4. game_2B2C00 `func_002B6590` (360), game_2C3500 `func_002C3740` (336, script step switch).
