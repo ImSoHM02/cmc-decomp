@@ -101,7 +101,7 @@ s32 func_00354A60(UnkTextBuf *pkt); s32 func_00355070(UnkTextBuf *pkt); s32 func
  s32 func_00355E80(UnkTextBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
 s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
 s32 func_00357A50(UnkTextBuf *pkt);  s32 func_00357FC0(void); s32 func_00357FD0(void);
-s32 func_00357FE0(void); s32 func_00357FF0(void); s32 func_00358000(void); s32 func_00358010(void);
+s32 func_00357FE0(void); s32 func_00357FF0(void); s32 func_00358000(void); s32 func_00358010(UnkTextBuf *pkt);
 s32 func_003581B0(void); s32 func_00358790(UnkTextBuf *pkt); s32 func_00358AF0(void); s32 func_00358D70(void);
 s32 func_00359380(UnkTextBuf *pkt, UnkTextBuf *text, u8 *flag); s32 func_003598C0(void); s32 func_003598D0(void); s32 func_003598E0(void);
 s32 func_003598F0(void); s32 func_00359900(void); s32 func_00359910(void); s32 func_00359920(void);
@@ -994,7 +994,38 @@ s32 func_00358000(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Text code: writes the four 2-byte names of the current page (side 2's unk0A / 4) from message
+ * group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number
+ * and a 0xD. */
+s32 func_00358010(UnkTextBuf *pkt) {
+    UnkBattleSide *side = D_004FDFD0->sides[2];
+    u8 *names = func_0030BEF0(D_004FDFD0->msgs, 0xB, 1, 0);
+    s32 pos = 0;
+    s32 page;
+    s32 n;
+    s32 i;
+
+    if (side != NULL) {
+        pos = side->unk0A;
+    }
+    page = pos / 4;
+    n = page * 4;
+    for (i = 0; i < 4 && n < 0x33; i++, n++) {
+        pkt->data[pkt->writePos++] = names[n * 3 + 1];
+        pkt->data[pkt->writePos++] = names[n * 3 + 2];
+    }
+    for (; i < 4; i++) {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x21;
+    }
+    func_0030A380(pkt, 2, page + 1, 2);
+    func_0030A380(pkt, 2, 0xD, 2);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358010);
+#endif
 
 s32 func_00358160(UnkTextBuf *pkt) {
     if (D_0048FDE0.vars.side == 0) {
