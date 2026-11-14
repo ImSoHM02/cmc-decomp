@@ -618,7 +618,7 @@ extern "C" char D_0042B470[];
 extern "C" bool D_0046E988;
 extern "C" char D_0042D590[];
 extern "C" char D_0042D5D0[];
-extern "C" void func_00159590(int level, igMemoryPool* pool);
+extern "C" void func_00159590(const char* title, igMemoryPool* pool); /* hand: rename47 */
 extern "C" void func_0016F880(igArenaMemoryPool* pool, igArenaChunk* chunk, unsigned int request);
 extern "C" char D_0042B410[];
 extern "C" char D_0042B8D0[];
@@ -9556,49 +9556,49 @@ public:
     virtual void vfunc0C();
     virtual void vfunc30(bool reset);
     virtual void vfunc44();
-    virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(int index, igMemoryPool* pool); /* 0x5C placeholder: func_00155C00 passes (0, pool) and (3, pool) */ /* hand: alch331 */
+    virtual igMemoryPool* vfunc54(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */ /* func_00154050 */ /* hand: rename47 */
+    virtual igMemoryPool* vfunc58(const char* name); /* 0x58 func_00154110 */ /* hand: rename47 */
+    virtual void vfunc5C(int index, igMemoryPool* pool); /* 0x5C func_00154220: func_00155C00 passes (0, pool) and (3, pool) (alch331) */ /* hand: rename47 */
     virtual const char* vfunc60(int index); /* 0x60 */
     virtual const char* vfunc64(igMemoryPool* key); /* 0x64 */
     virtual void vfunc68(int index, const char* name); /* 0x68 (alch128) */
     virtual int vfunc6C(const char* name); /* 0x6C (alch128) */
-    virtual int vfunc70(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920; alch442) */
+    virtual int vfunc70(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920; alch442) */ /* func_00154480 */ /* hand: rename47 */
     virtual int vfunc74(igMemoryPool* key); /* 0x74 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
-    virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual igResult vfunc84(igMemoryPoolContextInfo* info, int apply); /* 0x84 func_00154920 (func_001545E0 passes the table's context info and 1; alch462) */
+    virtual igResult vfunc78(igRegistry* registry, const char* section); /* 0x78 func_001545E0 */ /* hand: rename47 */
+    virtual igResult vfunc7C(igRegistry* registry, int section); /* 0x7C func_001546F0 */ /* hand: rename47 */
+    virtual igResult vfunc80(igMemoryPoolContextInfo* contextInfo); /* 0x80 func_00154800 */ /* hand: rename47 */
+    virtual igResult vfunc84(igMemoryPoolContextInfo* info, int apply); /* 0x84 func_00154920 (func_001545E0 passes the table's context info and 1; alch462) */ /* hand: rename47 */
     virtual igResult vfunc88(int index, igMemoryPoolInfo* info); /* 0x88 copies record index's pool info into info (alch387) */
     virtual igResult vfunc8C(int index, igMemoryPoolInfo* info, int apply); /* 0x8C sets record index (-1 appends) from info; apply makes its pool through slot 0xC4 (alch387) */
     virtual void vfunc90(int flags); /* 0x90 (alch128) */
     virtual void vfunc94(); /* 0x94 (alch128) */
-    virtual void vfunc98(); /* 0x98 placeholder, signature unknown */
+    virtual void vfunc98(); /* 0x98 func_00155950 */ /* hand: rename47 */
     virtual void vfunc9C(); /* 0x9C (alch128) */
-    virtual void vfuncA0(); /* 0xA0 placeholder, signature unknown */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
-    virtual void vfuncA8(); /* 0xA8 placeholder, signature unknown */
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual igResult vfuncB0(); /* 0xB0 returns a result (func_00135790 passes a result slot; alch400) */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
-    virtual void vfuncB8(); /* 0xB8 placeholder, signature unknown */
-    virtual void vfuncBC(); /* 0xBC placeholder, signature unknown */
-    virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
-    virtual igResult vfuncC4(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */
-    virtual void vfuncC8(int index); /* 0xC8: called for each record */
-    virtual void vfuncCC(); /* 0xCC placeholder, signature unknown */
-    virtual void vfuncD0(); /* 0xD0 placeholder, signature unknown */
-    virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
-    virtual void vfuncD8(); /* 0xD8 placeholder, signature unknown */
-    virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
-    virtual void vfuncE0(); /* 0xE0 placeholder, signature unknown */
-    virtual void vfuncE4(); /* 0xE4 placeholder, signature unknown */
-    virtual void vfuncE8(); /* 0xE8 placeholder, signature unknown */
-    virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
-    virtual void vfuncF0(); /* 0xF0 placeholder, signature unknown */
-    virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
-    virtual void vfuncF8(int level, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */
-    virtual void vfuncFC(int level); /* 0xFC: func_00159590 without one (alch257) */
+    virtual void vfuncA0(); /* 0xA0 func_00155C00 */ /* hand: rename47 */
+    virtual void vfuncA4(); /* 0xA4 func_00155DF0 */ /* hand: rename47 */
+    virtual void vfuncA8(); /* 0xA8 func_00155E00 */ /* hand: rename47 */
+    virtual void vfuncAC(); /* 0xAC func_00155F20 */ /* hand: rename47 */
+    virtual igResult vfuncB0(); /* 0xB0 returns a result (func_00135790 passes a result slot; alch400) */ /* func_00155FA0 */ /* hand: rename47 */
+    virtual void vfuncB4(); /* 0xB4 func_001567F0 */ /* hand: rename47 */
+    virtual igResult vfuncB8(igRegistry* registry, const char* section); /* 0xB8 func_001568F0 */ /* hand: rename47 */
+    virtual void vfuncBC(); /* 0xBC func_00156E70 */ /* hand: rename47 */
+    virtual igResult vfuncC0(); /* 0xC0 func_00156F00 */ /* hand: rename47 */
+    virtual igResult vfuncC4(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */ /* func_00156F10 */ /* hand: rename47 */
+    virtual void vfuncC8(int index); /* 0xC8: called for each record */ /* func_001575E0 */ /* hand: rename47 */
+    virtual void vfuncCC(); /* 0xCC func_00157810 */ /* hand: rename47 */
+    virtual void vfuncD0(); /* 0xD0 func_00158190 */ /* hand: rename47 */
+    virtual void vfuncD4(); /* 0xD4 func_001585E0 */ /* hand: rename47 */
+    virtual igResult vfuncD8(unsigned int group, int release); /* 0xD8 func_00158780 */ /* hand: rename47 */
+    virtual void vfuncDC(const char* name); /* 0xDC func_001588D0 */ /* hand: rename47 */
+    virtual void vfuncE0(const char* name, const char** previous, int count); /* 0xE0 func_001589D0 */ /* hand: rename47 */
+    virtual void vfuncE4(const char** names, int count); /* 0xE4 func_00158B10 */ /* hand: rename47 */
+    virtual void vfuncE8(const char* name); /* 0xE8 func_00158C30 */ /* hand: rename47 */
+    virtual void vfuncEC(const char* name, const char** previous, int count); /* 0xEC func_00158D30 */ /* hand: rename47 */
+    virtual void vfuncF0(const char** names, int count); /* 0xF0 func_00158E70 */ /* hand: rename47 */
+    virtual void vfuncF4(int id, int x18, const char* x1C); /* 0xF4 func_00158F90 */ /* hand: rename47 */
+    virtual void vfuncF8(const char* title, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */ /* func_00159130 */ /* hand: rename47 */
+    virtual void vfuncFC(const char* title); /* 0xFC: func_00159590 without one (alch257) */ /* func_001592A0 */ /* hand: rename47 */
     virtual ~igNamedPoolTable(); /* 0x100 0x153F90 (func_00136910 deletes the table after slot 0xA8) */ /* hand: rename46 */
     igNamedPoolTable(); /* 0x153EF0 */ /* hand: rename46 */
     static void* operator new(size_t size); /* 0x159510 igObject's operator new once the pools are ready, else malloc */ /* hand: rename46 */
@@ -17894,13 +17894,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__16igNamedPoolTableF
 
 /* The pool of record index, made through slot 0xC4 when the record asks for it (bit 26); NULL
    past the 40 records. */
-extern "C" igMemoryPool* func_00154050(igNamedPoolTable* table, int index) {
+igMemoryPool* igNamedPoolTable::vfunc54(int index) {
     igMemoryPool* pool = NULL;
     if (index >= 0 && index < 40) {
-        pool = table->_records[index]._key;
-        if (pool == NULL && (table->_records[index]._flags8C & 0x4000000)) {
-            table->vfuncC4(index, 1);
-            pool = table->_records[index]._key;
+        pool = this->_records[index]._key;
+        if (pool == NULL && (this->_records[index]._flags8C & 0x4000000)) {
+            this->vfuncC4(index, 1);
+            pool = this->_records[index]._key;
             if (pool != NULL && !pool->vfunc7C()) {
                 pool->vfunc70();
             }
@@ -17911,16 +17911,16 @@ extern "C" igMemoryPool* func_00154050(igNamedPoolTable* table, int index) {
 
 /* The pool of the record named name, made through slot 0xC4 when the record asks for it
    (bit 26); NULL for a null or empty name or when no record has that name. */
-extern "C" igMemoryPool* func_00154110(igNamedPoolTable* table, const char* name) {
+igMemoryPool* igNamedPoolTable::vfunc58(const char* name) {
     igMemoryPool* pool;
     int i;
     if (name != NULL && name[0] != 0) {
         for (i = 0; i < 40; i++) {
-            if (strcmp(table->_records[i]._name, name) == 0) {
-                pool = table->_records[i]._key;
-                if (pool == NULL && (table->_records[i]._flags8C & 0x4000000)) {
-                    table->vfuncC4(i, 1);
-                    pool = table->_records[i]._key;
+            if (strcmp(this->_records[i]._name, name) == 0) {
+                pool = this->_records[i]._key;
+                if (pool == NULL && (this->_records[i]._flags8C & 0x4000000)) {
+                    this->vfuncC4(i, 1);
+                    pool = this->_records[i]._key;
                     if (pool != NULL && !pool->vfunc7C()) {
                         pool->vfunc70();
                     }
@@ -17934,19 +17934,19 @@ extern "C" igMemoryPool* func_00154110(igNamedPoolTable* table, const char* name
 
 /* Sets record index's pool (counted), letting slot 0xC8 drop the old one first; the table's
    used count grows past index. */
-extern "C" void func_00154220(igNamedPoolTable* table, int index, igMemoryPool* pool) {
+void igNamedPoolTable::vfunc5C(int index, igMemoryPool* pool) {
     if (index >= 0 && index < 40) {
-        if (table->_records[index]._key != NULL && table->_records[index]._key == pool) {
+        if (this->_records[index]._key != NULL && this->_records[index]._key == pool) {
             return;
         }
-        if (table->_records[index]._key != NULL) {
-            table->vfuncC8(index);
+        if (this->_records[index]._key != NULL) {
+            this->vfuncC8(index);
         }
-        table->_records[index]._key = pool;
+        this->_records[index]._key = pool;
         if (pool != NULL) {
             igObjectRef::addRef(pool);
-            if (index >= table->_unknown08) {
-                table->_unknown08 = index + 1;
+            if (index >= this->_unknown08) {
+                this->_unknown08 = index + 1;
             }
         }
     }
@@ -17997,7 +17997,7 @@ extern "C" const char D_0042A358[]; /* "kIGMemoryPool" */
 extern "C" const char* D_003F02C0[];
 /* The record index for name, past a D_0042A340 (19 characters) or D_0042A358 (13) prefix:
    first by the records' names, then by the default handle names D_003F02C0; -1 if none. */
-extern "C" int func_00154480(igNamedPoolTable* table, const char* name) {
+int igNamedPoolTable::vfunc70(const char* name) {
     int i;
     if (name != NULL && name[0] != 0) {
         if (strncmp(name, D_0042A340, 0x13) == 0) {
@@ -18006,7 +18006,7 @@ extern "C" int func_00154480(igNamedPoolTable* table, const char* name) {
             name += 0xD;
         }
         for (i = 0; i < 40; i++) {
-            if (strcmp(table->_records[i]._name, name) == 0) {
+            if (strcmp(this->_records[i]._name, name) == 0) {
                 return i;
             }
         }
@@ -18032,31 +18032,31 @@ int igNamedPoolTable::vfunc74(igMemoryPool* key) {
 
 /* Reads the table's context info from a registry section found by name (the core's registry
    for NULL) and applies it through slot 0x84; makes the context info first when it has none. */
-extern "C" igResult func_001545E0(igNamedPoolTable* table, igRegistry* registry, const char* section) {
-    if (table->_contextInfo == NULL) {
-        table->_contextInfo.instantiate(func_00160E30(table));
+igResult igNamedPoolTable::vfunc78(igRegistry* registry, const char* section) {
+    if (this->_contextInfo == NULL) {
+        this->_contextInfo.instantiate(func_00160E30(this));
     }
     if (registry == NULL) {
         registry = D_00470908->_registry;
     }
-    igResult result = table->_contextInfo->vfunc5C(registry, section);
+    igResult result = this->_contextInfo->vfunc5C(registry, section);
     if (result == D_0042B270) {
-        result = table->vfunc84(table->_contextInfo, 1);
+        result = this->vfunc84(this->_contextInfo, 1);
     }
     return result;
 }
 
 /* func_001545E0 for a registry section given by index (slot 0x60). */
-extern "C" igResult func_001546F0(igNamedPoolTable* table, igRegistry* registry, int section) {
-    if (table->_contextInfo == NULL) {
-        table->_contextInfo.instantiate(func_00160E30(table));
+igResult igNamedPoolTable::vfunc7C(igRegistry* registry, int section) {
+    if (this->_contextInfo == NULL) {
+        this->_contextInfo.instantiate(func_00160E30(this));
     }
     if (registry == NULL) {
         registry = D_00470908->_registry;
     }
-    igResult result = table->_contextInfo->vfunc60(registry, section);
+    igResult result = this->_contextInfo->vfunc60(registry, section);
     if (result == D_0042B270) {
-        result = table->vfunc84(table->_contextInfo, 1);
+        result = this->vfunc84(this->_contextInfo, 1);
     }
     return result;
 }
@@ -18065,13 +18065,13 @@ extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* i
 extern "C" void func_00159790(igMemoryPoolContextInfo* info);
 /* Refills contextInfo with a copy of each record's pool info (slot 0x88) for the records that
    have one; a failed copy is dropped and makes the result a failure. */
-extern "C" igResult func_00154800(igNamedPoolTable* table, igMemoryPoolContextInfo* contextInfo) {
+igResult igNamedPoolTable::vfunc80(igMemoryPoolContextInfo* contextInfo) {
     igResult result = D_0042B270;
     func_00159790(contextInfo);
     for (int i = 0; i < 40; i++) {
-        if (table->_records[i]._object84) {
+        if (this->_records[i]._object84) {
             igMemoryPoolInfo* info = igMemoryPoolInfo::instantiateFromPool(func_00160E30(contextInfo));
-            if (table->vfunc88(i, info) == D_0042B278) {
+            if (this->vfunc88(i, info) == D_0042B278) {
                 result = D_0042B278;
                 igObjectRef::release(info);
             } else {
@@ -18087,7 +18087,7 @@ extern "C" igMemoryPoolInfo* func_001596D0(igMemoryPoolContextInfo* info, int in
 /* igNamedPoolTable slot 0x84: stores every pool info of info into the record its handle name
    finds (slot 0x70), through slot 0x8C; fails when one of them fails. Makes the table's context
    info first when it has none. */
-extern "C" igResult func_00154920(igNamedPoolTable* table, igMemoryPoolContextInfo* info, int apply) {
+igResult igNamedPoolTable::vfunc84(igMemoryPoolContextInfo* info, int apply) {
     int count;
     int i;
     igMemoryPoolInfo* item;
@@ -18095,12 +18095,12 @@ extern "C" igResult func_00154920(igNamedPoolTable* table, igMemoryPoolContextIn
 
     count = func_001596C0(info);
     result = D_0042B270;
-    if (table->_contextInfo == NULL) {
-        table->_contextInfo.instantiate(func_00160E30(table));
+    if (this->_contextInfo == NULL) {
+        this->_contextInfo.instantiate(func_00160E30(this));
     }
     for (i = 0; i < count; i++) {
         if ((item = func_001596D0(info, i)) != NULL) {
-            if (table->vfunc8C(table->vfunc70(item->_handleName._string), item, apply) == D_0042B278) {
+            if (this->vfunc8C(this->vfunc70(item->_handleName._string), item, apply) == D_0042B278) {
                 result = D_0042B278;
             }
         }
@@ -18230,11 +18230,11 @@ extern "C" void func_00170EE0(igArenaMemoryPool* pool);
 /* igNamedPoolTable slot 0x98: each record pool held only by the table, when its slot 0xB4 says
    so, prints its statistics (slot 0x148) and, for an arena pool, func_00170EE0's report; then
    slot 0x78 on it. Then sets the table's flags without bit 3. */
-extern "C" void func_00155950(igNamedPoolTable* table) {
+void igNamedPoolTable::vfunc98() {
     igNamedPoolRecord* record;
     int i;
 
-    record = table->_records;
+    record = this->_records;
     for (i = 0; i < 40; i++, record++) {
         if (record->_key != NULL && (record->_key->_refCount & 0x7FFFFF) == 1) {
             if (record->_key->vfuncB4()) {
@@ -18246,7 +18246,7 @@ extern "C" void func_00155950(igNamedPoolTable* table) {
             record->_key->vfunc78();
         }
     }
-    table->vfunc90(table->_flags & ~8);
+    this->vfunc90(this->_flags & ~8);
 }
 
 void igNamedPoolTable::vfunc9C() {
@@ -18292,8 +18292,8 @@ extern "C" char D_004291B0[];
 /* Pushes table, makes the ark core's main pool (an igArenaMemoryPool unless the kind names
    igMallocMemoryPool's), which also becomes the meta object pool, and enters it in table as
    pools 0 and 3. */
-extern "C" void func_00155C00(igNamedPoolTable* table) {
-    func_00159400(table);
+void igNamedPoolTable::vfuncA0() {
+    func_00159400(this);
     if (D_00470928) {
         if (strcmp(D_00470928, D_00428F20) == 0) {
             D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
@@ -18307,45 +18307,45 @@ extern "C" void func_00155C00(igNamedPoolTable* table) {
     }
     func_00153C90(D_00470908->_unknown30);
     D_00470908->_metaObjectPool = D_00470908->_unknown30;
-    table->vfunc5C(0, D_00470908->_unknown30);
-    table->vfunc5C(3, D_00470908->_metaObjectPool);
+    this->vfunc5C(0, D_00470908->_unknown30);
+    this->vfunc5C(3, D_00470908->_metaObjectPool);
 }
 
-extern "C" void func_00155DF0() {
+void igNamedPoolTable::vfuncA4() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155E00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__16igNamedPoolTableFv);
 
 extern "C" const char* D_003F02C0[];
-extern "C" void func_00155F20(igNamedPoolTable* table) {
+void igNamedPoolTable::vfuncAC() {
     for (int i = 0; i < 40; i++) {
-        strncpy(table->_records[i]._name, D_003F02C0[i], 0x7F);
-        table->_records[i]._name[0x7F] = 0;
+        strncpy(this->_records[i]._name, D_003F02C0[i], 0x7F);
+        this->_records[i]._name[0x7F] = 0;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155FA0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB0__16igNamedPoolTableFv);
 
 /* igNamedPoolTable slot 0xB4: slots 0xBC and 0xD0 (the dictionary is reset first for the table
    in D_00470AC8), slot 0xFC when the core's flag 0x73 is set, then slot 0xC8 on every record,
    last first, whose pool is neither the core's arena pool nor its meta object pool. */
-extern "C" void func_001567F0(igNamedPoolTable* table) {
+void igNamedPoolTable::vfuncB4() {
     int i;
     igMemoryPool* arena = D_00470908->_unknown30;
     igMemoryPool* metaPool = D_00470908->_metaObjectPool;
-    table->vfuncBC();
-    if (table == D_00470AC8) {
+    this->vfuncBC();
+    if (this == D_00470AC8) {
         func_001521F0(NULL);
     }
-    table->vfuncD0();
+    this->vfuncD0();
     if (D_00470908->_unknown73) {
-        table->vfuncFC(0);
+        this->vfuncFC(0);
     }
     func_00152180(NULL);
     for (i = 39; i >= 0; i--) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         if (pool && pool != arena && pool != metaPool) {
-            table->vfuncC8(i);
+            this->vfuncC8(i);
         }
     }
 }
@@ -18362,18 +18362,18 @@ extern "C" const char D_0042A500[];
 extern "C" const char D_0042A510[];
 /* Rebuilds the pool table's context info: an igMemoryPoolInfo per named pool (the first 24),
    then the registry's section over them when one is given. */
-extern "C" igResult func_001568F0(igNamedPoolTable* table, igRegistry* registry, const char* section) {
+igResult igNamedPoolTable::vfuncB8(igRegistry* registry, const char* section) {
     int i;
     igMemoryPoolInfo* info;
-    igNamedPoolRecord* record = table->_records;
-    if (table->_contextInfo) {
-        func_00159790(table->_contextInfo);
-        table->_contextInfo = NULL;
+    igNamedPoolRecord* record = this->_records;
+    if (this->_contextInfo) {
+        func_00159790(this->_contextInfo);
+        this->_contextInfo = NULL;
     }
-    table->_contextInfo.instantiate(func_00159600(3));
+    this->_contextInfo.instantiate(func_00159600(3));
     for (i = 0; i < 24; i++) {
         info = igMemoryPoolInfo::instantiateFromPool(func_00159600(3));
-        func_0015EC00(info, table->vfunc60(i));
+        func_0015EC00(info, this->vfunc60(i));
         info->_handleName = D_003F02C0[i];
         switch (i) {
         case 5: {
@@ -18405,27 +18405,27 @@ extern "C" igResult func_001568F0(igNamedPoolTable* table, igRegistry* registry,
         if (!info->_scope._string || !info->_scope._string[0]) {
             info->_scope = D_0042A510;
         }
-        func_001596F0(table->_contextInfo, info);
+        func_001596F0(this->_contextInfo, info);
         record->_object84 = info;
         record++;
     }
     if (registry && section && *section) {
-        table->_contextInfo->vfunc5C(registry, section);
+        this->_contextInfo->vfunc5C(registry, section);
     }
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00156E70);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__16igNamedPoolTableFv);
 
-extern "C" igResult func_00156F00() {
+igResult igNamedPoolTable::vfuncC0() {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00156F10);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__16igNamedPoolTableFii);
 
 /* igNamedPoolTable slot 0xC8: takes record index's pool out of the table; when the table held its
    last reference, the pool is shut down and its block freed (bit 0 of _flags88) or unmapped (bit 1). */
-extern "C" void func_001575E0(igNamedPoolTable* table, int index) {
+void igNamedPoolTable::vfuncC8(int index) {
     igNamedPoolRecord* record;
     igMemoryPool* pool;
     igMemoryPool* owner;
@@ -18434,7 +18434,7 @@ extern "C" void func_001575E0(igNamedPoolTable* table, int index) {
     int size;
 
     if (index >= 0 && index < 40) {
-        record = &table->_records[index];
+        record = &this->_records[index];
         pool = record->_key;
         if (pool != NULL) {
             record->_key = NULL;
@@ -18465,14 +18465,14 @@ extern "C" void func_001575E0(igNamedPoolTable* table, int index) {
                 }
             }
             igRef<igObject>::release(pool);
-            if (index == table->_unknown08 + 1) {
-                table->_unknown08 = index;
+            if (index == this->_unknown08 + 1) {
+                this->_unknown08 = index;
             }
         }
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00157810);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__16igNamedPoolTableFv);
 
 extern "C" int func_00158180(const char** a, const char** b) {
     return strcmp(*a, *b);
@@ -18493,7 +18493,7 @@ extern "C" char D_004299E8[];
 
 /* igNamedPoolTable slot 0xD0: reports the event tracker (per class name with _unknown74, memory
    statistics with _unknown73), then shuts down every pool's tracker and clears the core's. */
-extern "C" void func_00158190(igNamedPoolTable* table) {
+void igNamedPoolTable::vfuncD0() {
     int count6;
     int count8;
     int size6;
@@ -18576,12 +18576,12 @@ extern "C" void func_00158190(igNamedPoolTable* table) {
         }
     }
     for (index = 0; index < 40; index++) {
-        if (table->_records[index]._key != NULL) {
-            poolTracker = table->_records[index]._key->vfunc14C();
+        if (this->_records[index]._key != NULL) {
+            poolTracker = this->_records[index]._key->vfunc14C();
             found = 0;
             if (poolTracker != NULL) {
                 for (j = 0; j < index; j++) {
-                    pool = table->_records[j]._key;
+                    pool = this->_records[j]._key;
                     if (pool != NULL && pool->vfunc14C() == poolTracker) {
                         found = 1;
                         break;
@@ -18599,7 +18599,7 @@ extern "C" void func_00158190(igNamedPoolTable* table) {
         }
     }
     for (i = 0; i < 40; i++) {
-        pool = table->_records[i]._key;
+        pool = this->_records[i]._key;
         if (pool != NULL && pool->vfunc14C() != NULL) {
             pool->vfunc150(NULL);
         }
@@ -18607,15 +18607,15 @@ extern "C" void func_00158190(igNamedPoolTable* table) {
     D_00470908->_eventTracker = NULL;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00158190);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD0__16igNamedPoolTableFv);
 #endif
 
 extern "C" char D_0042A9F8[];
 /* Hands each pool's event tracker (once per tracker) its file name: the core's names for pools 0 and 3,
    else D_0042A9F8 with the pool's name, through slot 0xA8 when func_0013FE00 allows. */
-extern "C" void func_001585E0(igNamedPoolTable* table) {
+void igNamedPoolTable::vfuncD4() {
     for (int i = 0; i < 40; i++) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         if (pool) {
             int j;
             int seen;
@@ -18624,7 +18624,7 @@ extern "C" void func_001585E0(igNamedPoolTable* table) {
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
-                    igMemoryPool* other = table->_records[j]._key;
+                    igMemoryPool* other = this->_records[j]._key;
                     if (other && other->vfunc14C() == tracker) {
                         seen = 1;
                         break;
@@ -18641,7 +18641,7 @@ extern "C" void func_001585E0(igNamedPoolTable* table) {
                         name[0] = 0;
                     }
                     if (!name[0]) {
-                        sprintf(name, D_0042A9F8, table->vfunc60(i));
+                        sprintf(name, D_0042A9F8, this->vfunc60(i));
                     }
                     if (func_0013FE00(tracker)) {
                         tracker->vfuncA8(name);
@@ -18655,12 +18655,12 @@ extern "C" void func_001585E0(igNamedPoolTable* table) {
 /* igNamedPoolTable slot 0xD8: for each record of the group (_flags8C's low 24 bits) with flags
    besides bit 26, either makes its pool (bit 24, slot 0xC4) or, with release set, shuts the pool
    down (slot 0x74 when bit 25) and drops it (slot 0xC8 when bit 24). */
-extern "C" igResult func_00158780(igNamedPoolTable* table, unsigned int group, int release) {
+igResult igNamedPoolTable::vfuncD8(unsigned int group, int release) {
     int i;
     igNamedPoolRecord* record;
     igResult result = D_0042B270;
 
-    record = table->_records;
+    record = this->_records;
     for (i = 0; i < 40; i++, record++) {
         if ((record->_flags8C & ~0x4000000) != 0 && (record->_flags8C & 0xFFFFFF) == group) {
             if (release) {
@@ -18669,11 +18669,11 @@ extern "C" igResult func_00158780(igNamedPoolTable* table, unsigned int group, i
                         record->_key->vfunc74();
                     }
                     if (record->_flags8C & 0x1000000) {
-                        table->vfuncC8(i);
+                        this->vfuncC8(i);
                     }
                 }
             } else if (record->_flags8C & 0x1000000) {
-                if (table->vfuncC4(i, 1) == D_0042B278) {
+                if (this->vfuncC4(i, 1) == D_0042B278) {
                     result = D_0042B278;
                 }
             }
@@ -18683,9 +18683,9 @@ extern "C" igResult func_00158780(igNamedPoolTable* table, unsigned int group, i
 }
 
 /* Sets the event tag of each pool's event tracker (once per tracker). */
-extern "C" void func_001588D0(igNamedPoolTable* table, const char* name) {
+void igNamedPoolTable::vfuncDC(const char* name) {
     for (int i = 0; i < 40; i++) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         if (pool) {
             int j;
             int seen;
@@ -18694,7 +18694,7 @@ extern "C" void func_001588D0(igNamedPoolTable* table, const char* name) {
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
-                    igMemoryPool* other = table->_records[j]._key;
+                    igMemoryPool* other = this->_records[j]._key;
                     if (other && other->vfunc14C() == tracker) {
                         seen = 1;
                         break;
@@ -18709,9 +18709,9 @@ extern "C" void func_001588D0(igNamedPoolTable* table, const char* name) {
 }
 
 /* func_001588D0 for at most count trackers, each one's old event tag buffer stored first. */
-extern "C" void func_001589D0(igNamedPoolTable* table, const char* name, const char** previous, int count) {
+void igNamedPoolTable::vfuncE0(const char* name, const char** previous, int count) {
     for (int i = 0; i < 40; i++) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         if (pool) {
             int j;
             int seen;
@@ -18720,7 +18720,7 @@ extern "C" void func_001589D0(igNamedPoolTable* table, const char* name, const c
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
-                    igMemoryPool* other = table->_records[j]._key;
+                    igMemoryPool* other = this->_records[j]._key;
                     if (other && other->vfunc14C() == tracker) {
                         seen = 1;
                         break;
@@ -18740,9 +18740,9 @@ extern "C" void func_001589D0(igNamedPoolTable* table, const char* name, const c
 }
 
 /* Gives the first count unique event trackers the event tags from names, in order. */
-extern "C" void func_00158B10(igNamedPoolTable* table, const char** names, int count) {
+void igNamedPoolTable::vfuncE4(const char** names, int count) {
     for (int i = 0; i < 40; i++) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         if (pool) {
             int j;
             int seen;
@@ -18751,7 +18751,7 @@ extern "C" void func_00158B10(igNamedPoolTable* table, const char** names, int c
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
-                    igMemoryPool* other = table->_records[j]._key;
+                    igMemoryPool* other = this->_records[j]._key;
                     if (other && other->vfunc14C() == tracker) {
                         seen = 1;
                         break;
@@ -18772,9 +18772,9 @@ extern "C" void func_00158B10(igNamedPoolTable* table, const char** names, int c
 
 extern "C" void func_0013FF20(igEventTracker* tracker, const char* name);
 /* Sets the event class name of each pool's event tracker (once per tracker). */
-extern "C" void func_00158C30(igNamedPoolTable* table, const char* name) {
+void igNamedPoolTable::vfuncE8(const char* name) {
     for (int i = 0; i < 40; i++) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         if (pool) {
             int j;
             int seen;
@@ -18783,7 +18783,7 @@ extern "C" void func_00158C30(igNamedPoolTable* table, const char* name) {
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
-                    igMemoryPool* other = table->_records[j]._key;
+                    igMemoryPool* other = this->_records[j]._key;
                     if (other && other->vfunc14C() == tracker) {
                         seen = 1;
                         break;
@@ -18798,9 +18798,9 @@ extern "C" void func_00158C30(igNamedPoolTable* table, const char* name) {
 }
 
 /* func_001588D0 for at most count trackers, each one's old event class name buffer stored first. */
-extern "C" void func_00158D30(igNamedPoolTable* table, const char* name, const char** previous, int count) {
+void igNamedPoolTable::vfuncEC(const char* name, const char** previous, int count) {
     for (int i = 0; i < 40; i++) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         if (pool) {
             int j;
             int seen;
@@ -18809,7 +18809,7 @@ extern "C" void func_00158D30(igNamedPoolTable* table, const char* name, const c
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
-                    igMemoryPool* other = table->_records[j]._key;
+                    igMemoryPool* other = this->_records[j]._key;
                     if (other && other->vfunc14C() == tracker) {
                         seen = 1;
                         break;
@@ -18829,9 +18829,9 @@ extern "C" void func_00158D30(igNamedPoolTable* table, const char* name, const c
 }
 
 /* Gives the first count unique event trackers the event class names from names, in order. */
-extern "C" void func_00158E70(igNamedPoolTable* table, const char** names, int count) {
+void igNamedPoolTable::vfuncF0(const char** names, int count) {
     for (int i = 0; i < 40; i++) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         if (pool) {
             int j;
             int seen;
@@ -18840,7 +18840,7 @@ extern "C" void func_00158E70(igNamedPoolTable* table, const char** names, int c
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
-                    igMemoryPool* other = table->_records[j]._key;
+                    igMemoryPool* other = this->_records[j]._key;
                     if (other && other->vfunc14C() == tracker) {
                         seen = 1;
                         break;
@@ -18861,9 +18861,9 @@ extern "C" void func_00158E70(igNamedPoolTable* table, const char** names, int c
 
 /* Records a marker (type 13 event) in each pool's event tracker, once per tracker, where the
    tracker's filters take markers and this id. */
-extern "C" void func_00158F90(igNamedPoolTable* table, int id, int x18, const char* x1C) {
+void igNamedPoolTable::vfuncF4(int id, int x18, const char* x1C) {
     for (int i = 0; i < 40; i++) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         if (pool) {
             int j;
             int seen;
@@ -18872,7 +18872,7 @@ extern "C" void func_00158F90(igNamedPoolTable* table, int id, int x18, const ch
             if (tracker) {
                 seen = 0;
                 for (j = 0; j < i; j++) {
-                    igMemoryPool* other = table->_records[j]._key;
+                    igMemoryPool* other = this->_records[j]._key;
                     if (other && other->vfunc14C() == tracker) {
                         seen = 1;
                         break;
@@ -18894,7 +18894,7 @@ extern "C" char D_0042AA20[];
 /* igNamedPoolTable slot 0xF8: prints each record that holds pool under title (default
    D_0042AA00), the title alone when none does, then the pool's statistics and the first
    record's default name. */
-extern "C" void func_00159130(igNamedPoolTable* table, const char* title, igMemoryPool* pool) {
+void igNamedPoolTable::vfuncF8(const char* title, igMemoryPool* pool) {
     igMetaObject* meta;
     int i;
     int found = 0;
@@ -18904,9 +18904,9 @@ extern "C" void func_00159130(igNamedPoolTable* table, const char* title, igMemo
         title = D_0042AA00;
     }
     for (i = 0; i < 40; i++) {
-        if (pool == table->_records[i]._key) {
+        if (pool == this->_records[i]._key) {
             meta = pool->getMeta();
-            func_00164010(D_0042AA10, title, table->vfunc60(i), meta->_name._string);
+            func_00164010(D_0042AA10, title, this->vfunc60(i), meta->_name._string);
             func_00164260();
             found++;
             if (found == 1) {
@@ -18933,7 +18933,7 @@ extern "C" char D_0042AA60[];
 
 /* igNamedPoolTable slot 0xFC: prints title (default D_0042AA60), then each record's pool once
    through slot 0xF8, then D_00429A10, and runs the OS services' slot 0x74. */
-extern "C" void func_001592A0(igNamedPoolTable* table, const char* title) {
+void igNamedPoolTable::vfuncFC(const char* title) {
     int i;
     int j;
     int seen;
@@ -18943,17 +18943,17 @@ extern "C" void func_001592A0(igNamedPoolTable* table, const char* title) {
     func_00164010(title);
     func_00164260();
     for (i = 0; i < 40; i++) {
-        igMemoryPool* pool = table->_records[i]._key;
+        igMemoryPool* pool = this->_records[i]._key;
         seen = 0;
         if (pool) {
             for (j = 0; j < i; j++) {
-                if (table->_records[j]._key == pool) {
+                if (this->_records[j]._key == pool) {
                     seen = 1;
                     break;
                 }
             }
             if (!seen) {
-                table->vfuncF8(0, pool);
+                this->vfuncF8(0, pool);
             }
         }
     }
@@ -19010,11 +19010,11 @@ void igNamedPoolTable::operator delete(void* block) {
     }
 }
 
-extern "C" void func_00159590(int level, igMemoryPool* pool) {
+extern "C" void func_00159590(const char* title, igMemoryPool* pool) {
     if (pool) {
-        D_00470AC8->vfuncF8(level, pool);
+        D_00470AC8->vfuncF8(title, pool);
     } else {
-        D_00470AC8->vfuncFC(level);
+        D_00470AC8->vfuncFC(title);
     }
 }
 
