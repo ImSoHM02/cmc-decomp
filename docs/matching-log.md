@@ -7822,3 +7822,10 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch453.
   (vfuncC4's body inlined; a `static inline` helper gives the layout, 9 lines of a2/a3 colouring left).
 - Not possible without a signature change: igStandardQueue `vfunc70` and `vfunc78` take an
   `unsigned int` (a1 after the igResult return slot) and return igResult, but their symbols are `...Fv`.
+
+## alch457
+
+- Exact and bare: `func_0013AB90` (igDataList binary search for igObjectList::insertSorted, 60 instr, 240 B; first try: `int low; int high;`, `>> 1`, the compare cast from the header's `void*`), `func_0013A370` (igDataList capacity worker, 66 instr, 264 B). Levers for 0x13A370: `elementSize` is `unsigned int` (the target's `divu`; prototype in `igDataList.h` changed, callers unchanged), the count written in the `func_0015B640` call with `field->_memType->vfunc5C()` inline (a `count` local gets sunk past `func_00160E30`), and `int n = ... ? ... : ...;` before the `memcpy` for the `mult` operand order.
+- Guarded: `func_0013DB20` (row: the loop's kept entry test). `delete entry;` with no `if` gives the target's single null test. igDriverDatabaseEntry's class moved above 0x13DB20.
+- `func_0014CC20`: three more tries, same 3 lines (row updated).
+- Not started: `func_00134CD0` stores into the `const igResult` D_0042B270/D_0042B278 and calls `func_00134CC0` with an argument (needs the externs non-const and 0x134CC0 given a parameter: ruling); `func_00134DA0` is `delete D_00470908` through an igArkCore operator delete at 0x137320 and new at 0x137310 (rename first); `func_0013F490` is the deleting destructor of a third driver-database class (vtable 0x00461C28, refs at 0 and 4, vtable at 8; needs a class). The 0x11BD20-0x11BF20 and 0x13D960 candidates are out-of-line `igRef<T>` destructors.
