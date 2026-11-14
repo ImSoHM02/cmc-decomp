@@ -8651,3 +8651,56 @@ Three tools from the owner's request: a declaration-order sweeper, kinds for har
 - **Exact:** `func_00340090` (game_33D360, 188 B; plain `for` with `break` and `if (i < rec->count)` after), `func_00340390` (192 B; an inline `bool` helper `(flags & 1) && (flags & 8)` taken into a `u8` local gives `sltu/beqzl/andi`, and `for (i = rec->count; --i >= 0;)` gives the game's s0/s1 where `for (i = count - 1; i >= 0; i--)` swaps them), `func_0033F4F0` (200 B; twin `func_0033FBD0`'s separate byte offset `off`; the entry array goes to the runtime's array delete `func_00100110(entries, func_0033D7B0, func_0033F5C0, 0)` called by name), `func_0033D810` (208 B; module-local inline helpers per corner and per colour, the corner's `z = x` written as a field re-read `v->z = v->x;` after `x = 0; y = 0;`), `func_0033EB40` (248 B; clamp ternaries `(slot < 0 || slot >= 4) ? 0 : slot` and `? 3 : slot`; the `&&` form gives `slti v1; bnez`).
 - **Guarded with rows:** `func_0033E930` (game_33D360; 25 diff, 2.3 hoists the loop bound), `func_003396E0` (game_337FF0; 16 diff, slot filler copy mode), `func_0033B840` (game_337FF0; 4 diff, colouring of a `li 1; movz`).
 - **Skipped:** `func_00340270`, `func_003401E0` (known difference 3: hoisted base plus byte offset), `func_00340150` (the `li`/`and` 0xE000 test of `func_003402E0`'s row), `func_0033D730` (game71's row: empty member-array constructor loops), `func_0033A910` (not started).
+
+## colsweep1, 2026-11-15
+- `tools/declsweep.py game/UNIT FUNC BLOCKS --split-init --max 24` over the guarded colour-kind drafts of game_2A7270 .. game_309F50 (the brief's list), one after another; a second pass with up to 60 tries on the closest (`func_002B0210`, `func_002F9210`, `func_002BC8F0`, `func_002FA4E0`, `func_002F28F0`, `func_002CE320`, `func_002CB6B0`), the pass-1 best as start where it improved.
+- 45 swept, 0 exact, 5 with nothing to move (one try). No guarded draft (INCLUDE_ASM only or already bare): `func_002B5E80`, `func_002B4710`, `func_002DADA0`, `func_002E63E0`, `func_002F5BE0`, `func_002F71B0`, `func_00311C20`.
+- Improved without reaching exact, all only through `--split-init` (not put in the drafts; needs a ruling): `func_002D57F0` 63 to 35, `func_002F9210` 25 to 7 (its row also has a `div1` difference), `func_002CECB0` 63 to 53, `func_002FA4E0` 20 to 18, `func_002F28F0` 19 to 17. Orders in the rows.
+- Several rows hardkind calls colour have instruction counts that differ (`func_002B8350`, `func_002D2730`, `func_002E7280`, `func_002E7400`, `func_002F6E00`, `func_002F82B0`, `func_002BB860`, `func_002BB8F0`, `func_002B9300`, `func_002F3010`, `func_002F7D60`, `func_002B3840`) or a known compiler difference (`func_002F9210` div1, `func_002DFF50` zero store): the colour label is too generous for them.
+| Unit | Function | Movable | Tries | Draft diff | Best diff |
+|---|---|---|---|---|---|
+| game_2A7270 | `func_002A9BB0` | 2 | 6 | 6 | 6 |
+| game_2A7270 | `func_002A73B0` | 2 | 6 | 12 | 12 |
+| game_2AFC10 | `func_002B0160` | 3 | 6 | 3 | 3 |
+| game_2AFC10 | `func_002B0210` | 4 | 49 | 5 | 5 |
+| game_2AFC10 | `func_002B1080` | 1 | 2 | 16 | 16 |
+| game_2B2C00 | `func_002B3840` | 3 | 6 | 15 | 15 |
+| game_2B7750 | `func_002B8B50` | 2 | 3 | 12 | 12 |
+| game_2B7750 | `func_002B9210` | 2 | 3 | 13 | 13 |
+| game_2B7750 | `func_002B9280` | 2 | 3 | 16 | 16 |
+| game_2B7750 | `func_002B9300` | 2 | 3 | 23 | 23 |
+| game_2B7750 | `func_002B9580` | 1 | 2 | 11 | 11 |
+| game_2B7750 | `func_002BB730` | 2 | 3 | 10 | 10 |
+| game_2B7750 | `func_002B8350` | 9 | 24 | 155 | 154 |
+| game_2B7750 | `func_002B8930` | 2 | 3 | 6 | 6 |
+| game_2BB7A0 | `func_002BB7A0` | 1 | 2 | 8 | 8 |
+| game_2BB7A0 | `func_002BB860` | 2 | 3 | 27 | 27 |
+| game_2BB7A0 | `func_002BB8F0` | 3 | 7 | 25 | 25 |
+| game_2BB7A0 | `func_002BC8F0` | 4 | 49 | 9 | 9 |
+| game_2BB7A0 | `func_002BD3E0` | 1 | 2 | 11 | 11 |
+| game_2CB350 | `func_002CB6B0` | 4 | 49 | 17 | 17 |
+| game_2CB350 | `func_002CD400` | 2 | 3 | 14 | 14 |
+| game_2CB350 | `func_002CE320` | 4 | 49 | 14 | 14 |
+| game_2CB350 | `func_002CECB0` | 15 | 24 | 63 | 53 |
+| game_2D2310 | `func_002D57F0` | 12 | 24 | 63 | 35 |
+| game_2D2310 | `func_002D2730` | 9 | 24 | 150 | 150 |
+| game_2DF9B0 | `func_002DFF50` | 0 | 1 | 1 | 1 |
+| game_2DF9B0 | `func_002E09D0` | 1 | 2 | 2 | 2 |
+| game_2DF9B0 | `func_002E0A80` | 1 | 2 | 2 | 2 |
+| game_2DF9B0 | `func_002E0DA0` | 3 | 7 | 16 | 16 |
+| game_2DF9B0 | `func_002E1590` | 2 | 3 | 12 | 12 |
+| game_2E1850 | `func_002E2440` | 2 | 3 | 2 | 2 |
+| game_2E2C60 | `func_002E7280` | 14 | 24 | 84 | 84 |
+| game_2E2C60 | `func_002E7400` | 9 | 24 | 74 | 73 |
+| game_2E7D50 | `func_002F28F0` | 7 | 61 | 19 | 17 |
+| game_2E7D50 | `func_002F3010` | 0 | 1 | 46 | 46 |
+| game_2E7D50 | `func_002F3DA0` | 5 | 15 | 21 | 21 |
+| game_2F5850 | `func_002F6E00` | 4 | 24 | 103 | 102 |
+| game_2F5850 | `func_002F82B0` | 4 | 24 | 99 | 99 |
+| game_2F5850 | `func_002F7D60` | 6 | 24 | 41 | 41 |
+| game_2F8650 | `func_002F9210` | 7 | 76 | 25 | 7 |
+| game_2F9AF0 | `func_002FA4E0` | 4 | 48 | 20 | 18 |
+| game_2F9AF0 | `func_002FBB50` | 0 | 1 | 6 | 6 |
+| game_2FC0B0 | `func_002FF9E0` | 0 | 1 | 5 | 5 |
+| game_300F70 | `func_003060A0` | 4 | 10 | 8 | 8 |
+| game_300F70 | `func_00302C70` | 0 | 1 | 2 | 2 |
