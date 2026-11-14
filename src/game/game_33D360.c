@@ -795,7 +795,21 @@ extern "C" u32 func_0033FA90(UnkLightColor *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FAA0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FBD0);
+extern "C" void func_0033FBD0(UnkLight *light) {
+    u32 flags = light->flags;
+    s32 i;
+    s32 off;
+
+    if (flags & 1) {
+        i = 0;
+        if (flags & 8) {
+            for (off = 0; i < light->unk3E; i++) {
+                func_0033E320((UnkClutQuad33D *)((u8 *)light->entries + off), light->level, light->unk78, light->unk3D, light->flags);
+                off += sizeof(UnkSlot33D);
+            }
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 extern f32 D_0049339C;
@@ -916,7 +930,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003401E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340270);
 
+/* NonMatching: the game makes 0xE000 with `li` and an `and` for the first test (ours `andi`); see docs/hard-functions.md */
+#ifdef NON_MATCHING
+extern "C" void func_0033F5D0(UnkLight *light);
+
+extern "C" void func_003402E0(UnkRec33D *rec) {
+    s32 i;
+
+    for (i = 0; i < rec->count; i++) {
+        UnkLight *light = (UnkLight *)rec->unk0[i];
+        if ((light->flags & 0xE000) > 0x4000) {
+            func_00340150(rec, i);
+        } else if ((light->flags & 0xE000) == 0) {
+            func_0033F5D0(light);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003402E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340390);
 

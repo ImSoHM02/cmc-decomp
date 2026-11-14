@@ -68,12 +68,23 @@ typedef struct UnkPanelList {
     /* 0x104 */ s32 current;
 } UnkPanelList;
 
+/* A board cell (0x10 bytes; view): flag 0x40 marks the cells func_003AC870 picks from. */
+typedef struct UnkBoardCell3AC {
+    /* 0x00 */ char pad00[2];
+    /* 0x02 */ u16 flags;
+    /* 0x04 */ char pad04[8];
+    /* 0x0C */ s8 height;
+    /* 0x0D */ char pad0D[3];
+} UnkBoardCell3AC;
+
 /* The board D_005033A0 (view; game_35A5E0 has the full one). */
 typedef struct UnkBoardView {
     /* 0x000 */ u32 flags;
     /* 0x004 */ u8 *sizes[8]; /* width and height first */
     /* 0x024 */ s32 size;
-    /* 0x028 */ char pad28[0x1D];
+    /* 0x028 */ char pad28[8];
+    /* 0x030 */ struct UnkBoardCell3AC *cells; /* width * height of them, row by row */
+    /* 0x034 */ char pad34[0x11];
     /* 0x045 */ u8 unk45;
     /* 0x046 */ u8 unk46;
     /* 0x047 */ u8 unk47;
@@ -181,7 +192,69 @@ s32 func_003AC240(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AC280);
 
+#ifdef NON_MATCHING
+/* NonMatching: the cell height index (the game divides z by 10 before x, mult z by the width) and one loop scheduling swap; see docs/hard-functions.md */
+extern "C" {
+extern u8 D_0050323B;
+void func_00364820(u8 index, s32 arg1);
+s32 func_002B75F0(s32 range);
+s32 func_002AC000(UnkStage *stage, s32 id, s32 start);
+u16 func_002AF9B0(u16 id);
+void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+}
+
+/* Script opcode: picks one of the first 50 board cells with flag 0x40 (func_002B75F0) and moves
+ * every stage entry with the id func_002AF9B0(op[0..1]) at once (func_002B03F0) to its centre,
+ * at 1.25 times its height. */
+extern "C" s32 func_003AC870(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 raw = op[0] | op[1] << 8;
+    s32 count = 0;
+    s32 xs[50];
+    s32 ys[50];
+    s8 x;
+    s8 y;
+    UnkBoardCell3AC *cell;
+    s32 pick;
+    f32 fx;
+    f32 fz;
+    f32 fy;
+    u16 id;
+    s32 i;
+
+    func_00364820(D_0050323B, 1);
+    cell = D_005033A0->cells;
+    for (y = 0; y < D_005033A0->sizes[D_005033A0->size][1] && count < 50; y++) {
+        for (x = 0; x < D_005033A0->sizes[D_005033A0->size][0] && count < 50; x++) {
+            if (cell->flags & 0x40) {
+                xs[count] = x;
+                ys[count] = y;
+                count++;
+            }
+            cell++;
+        }
+    }
+    pick = func_002B75F0(count);
+    fx = xs[pick] * 10 + 5;
+    fz = ys[pick] * 10 + 5;
+    fy = 1.25f * D_005033A0->cells[(s32)(fz / 10.0f) * D_005033A0->sizes[D_005033A0->size][0] + (s32)(fx / 10.0f)].height;
+    id = func_002AF9B0(raw);
+
+    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+        UnkStageEntry *entry = D_004869B0->entries[i];
+        UnkActorVec4 target;
+        target.x = fx;
+        target.y = fy;
+        target.z = fz;
+        target.w = 1.0f;
+        func_002B03F0(&entry->pose, &target, 0, 0);
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AC870);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003ACB10);
 
