@@ -261,7 +261,6 @@ s32 func_002CB410(void) {
     }
 }
 
-#ifdef NON_MATCHING
 /* Releases the four stage entries the script holds. */
 s32 func_002CB520(void) {
     s32 i;
@@ -275,9 +274,6 @@ s32 func_002CB520(void) {
     D_004FE96A = 0;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CB520);
-#endif
 
 s32 func_002CB5B0(void) {
     D_004FE966 = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);

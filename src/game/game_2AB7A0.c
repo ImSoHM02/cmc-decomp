@@ -852,7 +852,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ACC40);
 
 /* Loads the first queued clip: step 0 starts the load of its owner's data, step 1 waits
  * for it, hands it to the clip and drops the clip from the queue. */
-#ifdef NON_MATCHING
 void func_002ACCB0(UnkStage *stage) {
     UnkClip *clip;
     void *data;
@@ -888,9 +887,6 @@ void func_002ACCB0(UnkStage *stage) {
         break;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ACCB0);
-#endif
 
 /* Creates a stage entry in `slot` (or the first free slot from 16 when negative) with a
  * clip for `owner`; returns the slot, or -1. */
@@ -1688,7 +1684,6 @@ UnkFader *func_002AF270(UnkFader *fader) {
 }
 
 /* UnkFader's deleting destructor: stops every live copy. */
-#ifdef NON_MATCHING
 UnkFader *func_002AF2D0(UnkFader *fader, s32 flags) {
     s32 i;
 
@@ -1706,9 +1701,6 @@ UnkFader *func_002AF2D0(UnkFader *fader, s32 flags) {
     }
     return fader;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF2D0);
-#endif
 
 void func_002AF3E0(UnkFader *fader, s32 target) {
     fader->target = target;

@@ -634,7 +634,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B5F50);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6000);
 
-#ifdef NON_MATCHING
 extern "C" void func_002B52D0(UnkTrackNode *node, s32 arg1, f32 time);
 
 /* Calls func_002B52D0 for every tracked node whose value address lies in [start, end) and
@@ -651,9 +650,6 @@ extern "C" s32 func_002B6100(void *start, void *end, s32 arg2, f32 time) {
     }
     return count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6100);
-#endif
 
 /* Starts tracking a value toward target over arg2 frames (type indexes D_00440CD8; arg4's low
  * byte is the step count minus one, its high bits the mode); with no frames it copies at once. */

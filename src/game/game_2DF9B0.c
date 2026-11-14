@@ -220,7 +220,6 @@ s32 func_002E00E0(void) {
     return jtbl_004410D0[D_0048FD40.args[0]]();
 }
 
-#ifdef NON_MATCHING
 s32 func_002E0110(void) {
     u16 i;
 
@@ -254,9 +253,6 @@ s32 func_002E0110(void) {
     D_0049245F = 0;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002E0110);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002E0230(void) {
@@ -528,7 +524,6 @@ s32 func_002E0C70(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002E0C80(void) {
     u8 i;
 
@@ -537,9 +532,6 @@ s32 func_002E0C80(void) {
     }
     return 0x81;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002E0C80);
-#endif
 
 s32 func_002E0CD0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;

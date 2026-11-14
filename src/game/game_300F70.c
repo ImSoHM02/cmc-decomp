@@ -916,7 +916,6 @@ extern "C" void func_00309C80(UnkObj306310 *obj, u8 value, s32 time, u32 flags) 
     }
 }
 
-#ifdef NON_MATCHING
 /* The object's left edge: x less half its window's width when it is centred
  * (hard-functions.md: only the game's short-loop padding nop differs). */
 extern "C" f32 func_00309D50(UnkMgrObj *obj) {
@@ -930,11 +929,7 @@ extern "C" f32 func_00309D50(UnkMgrObj *obj) {
     }
     return obj->x;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309D50);
-#endif
 
-#ifdef NON_MATCHING
 /* The object's top edge: y less half its window's height when it is centred
  * (hard-functions.md: only the game's short-loop padding nop differs). */
 extern "C" f32 func_00309DE0(UnkMgrObj *obj) {
@@ -948,9 +943,6 @@ extern "C" f32 func_00309DE0(UnkMgrObj *obj) {
     }
     return obj->y;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309DE0);
-#endif
 
 #ifdef NON_MATCHING
 /* The object's right edge: its window's width plus its left edge (func_00309D50, inlined by

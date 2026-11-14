@@ -4,7 +4,8 @@ Each JSON file tells `tools/mwdump.py` where one exact compiler keeps its PCode,
 
 | Profile | Compiler | Used for |
 |---|---|---|
-| `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh` | game code, CodeWarrior runtime (current build, cpatch9) |
+| `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al` | game code, CodeWarrior runtime (current build, cpatch12) |
+| `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh.json` | `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh` | the build from cpatch9 to cpatch12 |
 | `mwcps2-2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc.json`, `-pcrel`, `-pc`, `-fa`, `-pl` | earlier patched builds | older checkouts |
 | `mwcps2-2.3-991202-ra_sd.json` | `2.3-991202-ra_sd` | the first patched build |
 | `mwcps2-3.0b52-030722.json` | `3.0b52-030722` | Alchemy |

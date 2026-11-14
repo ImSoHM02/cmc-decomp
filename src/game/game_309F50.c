@@ -513,7 +513,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030BB20);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030BBE0);
 
-#ifdef NON_MATCHING
 UnkMsgTable *func_0030BC60(UnkMsgTable *table, s32 flags) {
     s32 i;
 
@@ -534,9 +533,6 @@ UnkMsgTable *func_0030BC60(UnkMsgTable *table, s32 flags) {
     }
     return table;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030BC60);
-#endif
 
 UnkTextWindow *func_0030BD40(UnkMsgTable *table, s32 index, s32 x, s32 y) {
     void *mem;
@@ -789,7 +785,6 @@ s32 func_0030EB80(UnkTextWindow *win) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030EBA0);
 
-#ifdef NON_MATCHING
 s32 func_0030EFB0(UnkTextWindow *win, u8 *p) {
     s32 max = 0;
     u8 *cur = p - 1;
@@ -803,9 +798,6 @@ s32 func_0030EFB0(UnkTextWindow *win, u8 *p) {
     } while (*cur != 0 && *cur != 0x1E && *cur != 0x1F);
     return max;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030EFB0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030F040);
 
@@ -1143,7 +1135,6 @@ void func_00311D40(UnkGlyphSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00311D40);
 #endif
 
-#ifdef NON_MATCHING
 void func_00311E40(UnkGlyphSet *set, u8 on) {
     UnkGlyphNode *node;
 
@@ -1153,9 +1144,6 @@ void func_00311E40(UnkGlyphSet *set, u8 on) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00311E40);
-#endif
 
 #ifdef NON_MATCHING
 extern "C" {
@@ -1195,7 +1183,6 @@ void func_00311EB0(UnkUnit *unit, UnkGlyphSet *set, s32 x, s32 y, s32 arg4) {
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00311EB0);
 #endif
 
-#ifdef NON_MATCHING
 void func_003120B0(UnkTextWindow *win) {
     UnkGlyphSet *set = win->glyphs;
     UnkGlyphNode *node;
@@ -1206,6 +1193,3 @@ void func_003120B0(UnkTextWindow *win) {
         func_00311EB0(unit, set, (s32)unit->pos.x - 12, (s32)unit->pos.y - 13, 1);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_003120B0);
-#endif

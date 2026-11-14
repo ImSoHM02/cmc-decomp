@@ -701,7 +701,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035CD70);
 #endif
 
 /* The number after the first '_' of a name, or -1 when nothing follows it. */
-#ifdef NON_MATCHING
 s32 func_0035D580(const char *name) {
     s32 i;
     s32 n;
@@ -722,9 +721,6 @@ s32 func_0035D580(const char *name) {
     }
     return n;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D580);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D610);
 

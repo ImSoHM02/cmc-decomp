@@ -48,6 +48,9 @@ Installs:
   mwcps2/2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh/ and -df-pl-ff-fa-pcrel-lc-bh/  the same plus
                  load_hoist: as in 3.0-011126, the back end's loop-invariant pass also hoists
                  a load through a pointer out of a loop with no store (cpatch9).
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al/  the game's compiler since cpatch12:
+                 -lc-bh plus alignlabel (port_passes.py): 2.3.3's 8-byte label alignment
+                 in loops (a nop before a label that a loop block falls into).
   mwcps2/3.0.3-020716-bn/  3.0.3-020716 plus blockend_nop (patch.py): a block that ends
                  in a load gets no nop when the processor interlocks, as inside a block;
                  the compiler of Alchemy's PS2 layer since hazard2.
@@ -164,6 +167,10 @@ PORTED = {
     "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh": ("2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh", "2.3.3-000906",
                                                         ["dividefix", "padloop", "usefloatacc", "fast_fptosi"],
                                                         "24aea228b766e64a13b3cd24327cd928378449633b68302054498f2c02297302"),
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al": ("2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh", "2.3.3-000906",
+                                                           ["dividefix", "padloop", "usefloatacc", "fast_fptosi",
+                                                            "alignlabel"],
+                                                           "ca2da00b64c43ae1184e32d04a0b695dccd0d5c3d06571e09781f3988d6dc389"),
 }
 MWCPS2_233_SHA256 = "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df"
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",

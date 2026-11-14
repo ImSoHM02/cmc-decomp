@@ -328,7 +328,6 @@ void __dt__10UnkIntListFv(void *list, s32 flags);
 void func_00393A00(UnkActor *actor, s32 level);
 void func_0038D180(UnkActor *actor, s32 id, s32 arg2);
 }
-#ifdef NON_MATCHING
 /* func_0037FAB0's stack actor: the actor (__ct__12UnkActorBaseFv sets it up) and its info record. */
 typedef struct UnkActorTemp {
     /* 0x000 */ char pad000[0x130];
@@ -389,9 +388,6 @@ s32 func_0037FAB0(void) {
     __dt__10UnkIntListFv(tmp.list, -1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037FAB0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037FD70);
 
