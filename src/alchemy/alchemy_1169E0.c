@@ -9599,7 +9599,10 @@ public:
     virtual void vfuncF4(); /* 0xF4 placeholder, signature unknown */
     virtual void vfuncF8(int level, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */
     virtual void vfuncFC(int level); /* 0xFC: func_00159590 without one (alch257) */
-    virtual void vfunc100(int flag); /* 0x100 placeholder: func_00136910 passes 1 after slot 0xA8 */
+    virtual ~igNamedPoolTable(); /* 0x100 0x153F90 (func_00136910 deletes the table after slot 0xA8) */ /* hand: rename46 */
+    igNamedPoolTable(); /* 0x153EF0 */ /* hand: rename46 */
+    static void* operator new(size_t size); /* 0x159510 igObject's operator new once the pools are ready, else malloc */ /* hand: rename46 */
+    static void operator delete(void* block); /* 0x159550 */ /* hand: rename46 */
 
     int _unknown08;
     int _flags; /* 0x0C (alch128): slot 0x90 sets it, slot 0x94 sets bit 3 */
@@ -9608,8 +9611,6 @@ public:
 };
 
 extern "C" void func_00186C60(void);
-extern "C" igNamedPoolTable* func_00153EF0(void* block);
-extern "C" void* func_00159510(size_t size);
 extern "C" void func_0015F1D0();
 extern "C" void func_0015F2C0();
 extern "C" const char D_00426DD0[];
@@ -9640,11 +9641,7 @@ extern "C" void func_00135060(igArkCore* core) {
     func_00186C60();
     core->_vTablePointerOffset = 0;
     if (!D_00470AC8) {
-        igNamedPoolTable* table = (igNamedPoolTable*)func_00159510(0x1694);
-        if (table) {
-            table = func_00153EF0(table);
-        }
-        D_00470AC8 = table;
+        D_00470AC8 = new igNamedPoolTable;
     }
     D_00470AC8->vfuncA0();
     meta = func_00120590(NULL);
@@ -9839,7 +9836,7 @@ extern "C" void func_00135790(igArkCore* core) {
         func_0014DF40(media);
         func_0014DFB0(media);
         igMediaFile::registerClass();
-        igFile::_Meta->_abstractProxy = (void*)igMediaFile::getStaticMeta;
+        igFile::_Meta->_abstractProxy = igMediaFile::getStaticMeta;
     }
     if (D_00470CA0) {
         func_00188EF0();
@@ -10212,9 +10209,7 @@ extern "C" void func_00136910(igArkCore* core) {
     core->_unknown14 = false;
     if (D_00470AC8) {
         D_00470AC8->vfuncA8();
-        if (D_00470AC8) {
-            D_00470AC8->vfunc100(1);
-        }
+        delete D_00470AC8;
         D_00470AC8 = NULL;
     }
     func_00186C90();
@@ -17893,9 +17888,9 @@ igResult igMemoryPool::vfunc80(bool enable) {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153EF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__16igNamedPoolTableFv);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153F90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__16igNamedPoolTableFv);
 
 /* The pool of record index, made through slot 0xC4 when the record asks for it (bit 26); NULL
    past the 40 records. */
@@ -19000,14 +18995,14 @@ extern "C" igNamedPoolTable* func_00159480() {
     return NULL;
 }
 
-extern "C" void* func_00159510(size_t size) {
+void* igNamedPoolTable::operator new(size_t size) {
     if (D_00470908->_poolsReady) {
         return igObject::operator new(size, 0);
     }
     return malloc(size);
 }
 
-extern "C" void func_00159550(void* block) {
+void igNamedPoolTable::operator delete(void* block) {
     if (D_00470908->_poolsReady) {
         igObject::operator delete(block);
     } else {
@@ -20288,7 +20283,7 @@ extern "C" igObject* func_0015D750(igMetaObject* meta, igMemoryPool* pool) {
         return NULL;
     }
     if (meta->_abstractProxy) {
-        return func_0015D750(((igMetaObject* (*)())meta->_abstractProxy)(), pool);
+        return func_0015D750(meta->_abstractProxy(), pool);
     }
     if (meta->_abstractState == true) {
         return NULL;
@@ -30786,6 +30781,7 @@ extern "C" int func_0018AD10() {
     return 6;
 }
 
+extern "C" char _stack_size[]; /* crt0's link-time stack size (0x30000) */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AD20);
 
 extern "C" void* _sbrk(int size);

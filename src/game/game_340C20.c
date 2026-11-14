@@ -268,7 +268,7 @@ void func_00341920(void) {
     field->_metaObject = _Meta__14igMaterialAttr;
     func_0015DBF0(meta, names, indices, offsets, base);
     /* An igBlendFunctionAttr the game creates is made as an ssBlendFunctionAttr. */
-    _Meta__19igBlendFunctionAttr->_abstractProxy = (void *)func_003418D0;
+    _Meta__19igBlendFunctionAttr->_abstractProxy = func_003418D0;
 }
 
 /* ssCustomAnimationCombiner::getMeta, its inline virtual (vtable 0x46E400). */

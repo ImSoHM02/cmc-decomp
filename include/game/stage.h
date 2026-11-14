@@ -241,7 +241,7 @@ typedef struct UnkMemFile {
     /* 0x00 */ char name[0x20];
     /* 0x20 */ void *data;
     /* 0x24 */ void *file;
-    /* 0x28 */ void *proxy;
+    /* 0x28 */ igMetaObject *(*proxy)(); /* igFile's saved abstract proxy */ /* hand: rename46 */
     /* 0x2C */ u8 loaded : 1;
 } UnkMemFile;
 
