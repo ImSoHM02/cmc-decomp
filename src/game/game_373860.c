@@ -597,7 +597,6 @@ extern "C" s32 func_00376F60(UnkVoiceBank *bank) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Returns the first voice whose bit 0 is clear, growing the array by 0x40 voices while none
  * is free; 0 if the bank is not ready. */
 extern "C" void *func_00377020(UnkVoiceBank *bank) {
@@ -617,11 +616,7 @@ extern "C" void *func_00377020(UnkVoiceBank *bank) {
         func_00371840(&bank->voices, &bank->voiceCount, bank->voiceCount + 0x40);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377020);
-#endif
 
-#ifdef NON_MATCHING
 /* Returns the first state from index i on whose bit 0 is clear, growing the array by 0x100
  * states while none is free; 0 if the bank is not ready. */
 extern "C" u32 *func_003770D0(UnkVoiceBank *bank, u32 start) {
@@ -641,9 +636,6 @@ extern "C" u32 *func_003770D0(UnkVoiceBank *bank, u32 start) {
         func_00373530(&bank->states, &bank->stateCount, bank->stateCount + 0x100);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003770D0);
-#endif
 
 extern "C" u32 func_00377180(UnkVoiceBank *bank) {
     u32 i;
