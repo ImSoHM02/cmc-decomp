@@ -80,6 +80,7 @@ extern u8 D_005051A3[];
 extern s32 (*jtbl_00424B70[])(void);
 
 s32 func_0032E310(s32 code, s32 start);
+s32 func_0032E090(s32 owner, s32 start);
 void func_003187D0(u16 flag);
 void func_00318810(u16 flag);
 s32 func_00318890(u16 flag);
@@ -882,7 +883,64 @@ s32 func_003B7950(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B79E0);
+/* Script opcode: on every live actor op[1] selects (0xFF: all 32; 0x40..0x7F: the matches of
+ * func_0032E090; else the one func_0032E310 finds), clears (op[0] 0), raises (1, up to 0xFF) or
+ * lowers (2, down to 0) its info byte 7. */
+extern "C" s32 func_003B79E0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 i;
+
+    if (op[1] == 0xFF) {
+        i = 0;
+    } else {
+        i = func_0032E310(op[1], 0);
+    }
+    while (i >= 0) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
+            switch (op[0]) {
+            case 0:
+                actor->info->unk07 = 0;
+                break;
+            case 1: {
+                u8 *count = &actor->info->unk07;
+                s32 n = *count;
+
+                if (n < 0xFF) {
+                    *count = n + 1;
+                }
+                break;
+            }
+            case 2: {
+                u8 *count = &actor->info->unk07;
+                s32 n = *count;
+
+                if (n > 0) {
+                    *count = n - 1;
+                }
+                break;
+            }
+            }
+        }
+        i++;
+        if (op[1] == 0xFF) {
+            if (i >= 32) {
+                break;
+            }
+        } else if (op[1] >= 0x40) {
+            if (op[1] < 0x80) {
+                i = func_0032E090(op[1] - 0x40, i);
+            } else {
+                break;
+            }
+        } else {
+            break;
+        }
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
 
 #ifdef NON_MATCHING
 /* Script opcode: selects the live actor with the highest info byte 7 (none: 0xFF); jumps by the
