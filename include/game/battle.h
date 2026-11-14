@@ -312,6 +312,12 @@ typedef struct UnkAttack {
     /* 0x68 */ UnkAttackFlags flags;
     /* 0x69 */ UnkBits8 flags2;
     /* 0x6A */ u8 unk6A;
+    /* 0x6B */ u8 count; /* the actors in order (func_002E4680) */
+    /* 0x6C */ char pad6C[4];
+    /* 0x70 */ u8 order[0x20]; /* D_004FEA30 indices */
+    /* 0x90 */ UnkSlotState saved[32]; /* attackerState per entry of order (func_002E4680) */
+    /* 0x410 */ UnkSlotState saved2[32]; /* targetState per entry */
+    /* 0x790 */ u8 index; /* the next entry of order */
 } UnkAttack;
 
 extern UnkAttack D_004FE0E0;
