@@ -7856,3 +7856,4 @@ alchemy_1DDC30 40-80-instruction band (chain alch1ddc), after alch459. All exact
 - `func_002097B0` (transform callback copying the model-view top, 232): `igMatrix44f* matrix = NULL;` before the stack lookup and `if (top) matrix = &top->_m;` (a ternary put the NULL after the branch).
 - `func_00232640` (triangle face normal, 240, first try): `p0, p1, p2, edge1, edge2` in frame-slot order, as func_001D5100.
 - Skipped: `func_00204BF0` (its family takes `char* object`; the body would be mostly casts until the class has a view).
+- `func_0022D800` (igTransformSequence1_5 even-key lookup, 224, first try): `(float)(unsigned int)(x >> 18)` for both times, as its caller; `extern "C"` prototype for fmodf (the caller's is under `NON_MATCHING`).

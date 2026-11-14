@@ -18351,7 +18351,17 @@ extern "C" void func_0022D5C0(igTransformSequence1_5* sequence, igQuaternionf* o
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D670);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D800);
+extern "C" float fmodf(float x, float y);
+
+/* Key pair and fraction for time on a sequence whose keys are spaced evenly by the first
+   key's time (in units of 2^18): index0 is the whole number of spacings, index1 the next key. */
+extern "C" void func_0022D800(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t) {
+    float current = (float)(unsigned int)(time >> 18);
+    float spacing = (float)(unsigned int)(((long*)sequence->_timeListLong->_data)[0] >> 18);
+    *index0 = (int)(current / spacing);
+    *index1 = *index0 + 1;
+    *t = fmodf(current, spacing) / spacing;
+}
 
 #ifdef NON_MATCHING
 extern "C" float fmodf(float x, float y);
