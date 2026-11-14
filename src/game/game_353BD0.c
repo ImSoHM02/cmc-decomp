@@ -97,7 +97,7 @@ s32 func_00359E30(UnkTextBuf *pkt);
 s32 func_00359F40(UnkTextBuf *pkt);
  s32 func_00353ED0(void);  s32 func_003543B0(void);
 s32 func_00354A60(UnkTextBuf *pkt); s32 func_00355070(void); s32 func_003555E0(void); s32 func_00355970(void);
- s32 func_00355E80(void); s32 func_003563C0(void); s32 func_003569E0(void);
+ s32 func_00355E80(UnkTextBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
 s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
 s32 func_00357A50(void);  s32 func_00357FC0(void); s32 func_00357FD0(void);
 s32 func_00357FE0(void); s32 func_00357FF0(void); s32 func_00358000(void); s32 func_00358010(void);
@@ -342,7 +342,101 @@ s32 func_00355D00(UnkTextBuf *pkt) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00355E80);
+/* Message text: func_00354A60's ring with two entries after the base, each letter followed by
+ * its own text id (0x328-0x32F, 0x331 for the base's middle letter). */
+s32 func_00355E80(UnkTextBuf *pkt) {
+    UnkBattleSide *side = D_004FDFD0->sides[0];
+    u8 count;
+    u8 *mid;
+    u8 *prevA;
+    u8 *prevB;
+    u8 *curA;
+    u8 *curB;
+
+    if (func_00318890(0x4DC)) {
+        mid = D_00416CF8;
+        prevA = D_00416D00;
+        prevB = D_00416D08;
+        curA = D_00416D10;
+        curB = D_00416D18;
+        count = 6;
+    } else {
+        mid = D_00416CD0;
+        prevA = D_00416CD8;
+        prevB = D_00416CE0;
+        curA = D_00416CE8;
+        curB = D_00416CF0;
+        count = 5;
+    }
+    if (side != NULL) {
+        s32 pos = side->base;
+
+        if (pos == 0) {
+            pkt->data[pkt->writePos++] = prevA[count - 1];
+            func_0030A2E0(pkt, 0x328);
+            pkt->data[pkt->writePos++] = prevB[count - 1];
+            func_0030A2E0(pkt, 0x329);
+            pkt->data[pkt->writePos++] = curA[0];
+            func_0030A2E0(pkt, 0x32A);
+            pkt->data[pkt->writePos++] = curB[0];
+            func_0030A2E0(pkt, 0x32B);
+            pkt->data[pkt->writePos++] = mid[0];
+            func_0030A2E0(pkt, 0x331);
+            pkt->data[pkt->writePos++] = prevA[1];
+            func_0030A2E0(pkt, 0x32C);
+            pkt->data[pkt->writePos++] = prevB[1];
+            func_0030A2E0(pkt, 0x32D);
+            pkt->data[pkt->writePos++] = prevA[2];
+            func_0030A2E0(pkt, 0x32E);
+            pkt->data[pkt->writePos++] = prevB[2];
+            func_0030A2E0(pkt, 0x32F);
+        } else {
+            u8 i = (pos + count - 1) % count;
+
+            pkt->data[pkt->writePos++] = prevA[i];
+            func_0030A2E0(pkt, 0x328);
+            pkt->data[pkt->writePos++] = prevB[i];
+            func_0030A2E0(pkt, 0x329);
+            i = pos;
+            pkt->data[pkt->writePos++] = curA[i];
+            func_0030A2E0(pkt, 0x32A);
+            pkt->data[pkt->writePos++] = curB[i];
+            func_0030A2E0(pkt, 0x32B);
+            pkt->data[pkt->writePos++] = mid[i];
+            func_0030A2E0(pkt, 0x331);
+            i = (pos + 1) % count;
+            pkt->data[pkt->writePos++] = prevA[i];
+            func_0030A2E0(pkt, 0x32C);
+            pkt->data[pkt->writePos++] = prevB[i];
+            func_0030A2E0(pkt, 0x32D);
+            i = (pos + 2) % count;
+            pkt->data[pkt->writePos++] = prevA[i];
+            func_0030A2E0(pkt, 0x32E);
+            pkt->data[pkt->writePos++] = prevB[i];
+            func_0030A2E0(pkt, 0x32F);
+        }
+    } else {
+        pkt->data[pkt->writePos++] = prevA[count - 1];
+        func_0030A2E0(pkt, 0x328);
+        pkt->data[pkt->writePos++] = prevB[count - 1];
+        func_0030A2E0(pkt, 0x329);
+        pkt->data[pkt->writePos++] = curA[0];
+        func_0030A2E0(pkt, 0x32A);
+        pkt->data[pkt->writePos++] = curB[0];
+        func_0030A2E0(pkt, 0x32B);
+        pkt->data[pkt->writePos++] = mid[0];
+        func_0030A2E0(pkt, 0x331);
+        pkt->data[pkt->writePos++] = prevA[1];
+        func_0030A2E0(pkt, 0x32C);
+        pkt->data[pkt->writePos++] = prevB[1];
+        func_0030A2E0(pkt, 0x32D);
+        pkt->data[pkt->writePos++] = prevA[2];
+        func_0030A2E0(pkt, 0x32E);
+        pkt->data[pkt->writePos++] = prevB[2];
+        func_0030A2E0(pkt, 0x32F);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003563C0);
 
