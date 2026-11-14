@@ -12,6 +12,8 @@ extern "C" UnkActor D_004FEC70[];
  * func_XXXXXXXX names are declared extern "C" below. */
 
 /* The 0x30-byte object at D_005056F0 (func_003B84C0, func_003B8540). */
+extern "C" u16 D_00486652;
+extern "C" void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 typedef struct UnkLoader {
     /* 0x00 */ s32 flags;
     /* 0x04 */ s32 unk04;
@@ -29,16 +31,16 @@ typedef struct UnkLoader {
 
 /* The state of the shop opcodes (D_00504170; view). */
 typedef struct UnkShopState {
-    /* 0x00 */ s16 unk00;
-    /* 0x02 */ s16 unk02;
+    /* 0x00 */ u16 unk00;
+    /* 0x02 */ u16 unk02;
     /* 0x04 */ u16 unk04;
     /* 0x06 */ char pad06[2];
     /* 0x08 */ s16 unk08;
     /* 0x0A */ s16 unk0A;
-    /* 0x0C */ s16 unk0C;
+    /* 0x0C */ u16 unk0C;
     /* 0x0E */ u8 unk0E;
     /* 0x0F */ char pad0F;
-    /* 0x10 */ s16 unk10;
+    /* 0x10 */ u16 unk10;
     /* 0x12 */ char pad12;
     /* 0x13 */ u8 unk13;
 } UnkShopState;
@@ -174,7 +176,119 @@ s32 func_003B1AD0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+extern "C" s32 func_003B1B10(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkBattleCursor *cursor = D_004FDFD0->cursor;
+    u8 idx = D_004FE966 / 2;
+    u8 changed = 0;
+
+    if (D_00486652 & 0x10) {
+        changed = 1;
+        if (cursor->value > 0) {
+            cursor->value--;
+        } else {
+            cursor->value = 2;
+        }
+        cursor->unk0C = cursor->value;
+        func_002FF330(0, 0x40, 0, 120.0f);
+    } else if (D_00486652 & 0x40) {
+        changed = 1;
+        if (cursor->value < 2) {
+            cursor->value++;
+        } else {
+            cursor->value = 0;
+        }
+        cursor->unk0C = cursor->value;
+        func_002FF330(0, 0x40, 0, 120.0f);
+    } else if (D_00486652 & 0x20) {
+        if (D_00504170.unk10 > 0) {
+            switch (cursor->value) {
+            case 0:
+                if (D_00504170.unk02 + D_0048FDE0.players[idx].unk24_4 < 10) {
+                    D_00504170.unk02++;
+                    changed = 1;
+                    D_00504170.unk10--;
+                    func_002FF330(0, 0x40, 0, 120.0f);
+                } else {
+                    func_002FF330(3, 0x40, 0, 120.0f);
+                }
+                break;
+            case 1:
+                if (D_00504170.unk00 + D_0048FDE0.players[idx].unk25_0 < 10) {
+                    D_00504170.unk00++;
+                    changed = 1;
+                    D_00504170.unk10--;
+                    func_002FF330(0, 0x40, 0, 120.0f);
+                } else {
+                    func_002FF330(3, 0x40, 0, 120.0f);
+                }
+                break;
+            case 2:
+                if (D_00504170.unk0C + D_0048FDE0.players[idx].unk24_0 < 10) {
+                    D_00504170.unk0C++;
+                    D_00504170.unk10--;
+                    changed = 1;
+                    func_002FF330(0, 0x40, 0, 120.0f);
+                } else {
+                    func_002FF330(3, 0x40, 0, 120.0f);
+                }
+                break;
+            }
+        } else {
+            func_002FF330(3, 0x40, 0, 120.0f);
+        }
+    } else if (D_00486652 & 0x80) {
+        switch (cursor->value) {
+        case 0:
+            if (D_00504170.unk02 > 0) {
+                D_00504170.unk02--;
+                changed = 1;
+                D_00504170.unk10++;
+                func_002FF330(0, 0x40, 0, 120.0f);
+            } else {
+                func_002FF330(3, 0x40, 0, 120.0f);
+            }
+            break;
+        case 1:
+            if (D_00504170.unk00 > 0) {
+                D_00504170.unk00--;
+                changed = 1;
+                D_00504170.unk10++;
+                func_002FF330(0, 0x40, 0, 120.0f);
+            } else {
+                func_002FF330(3, 0x40, 0, 120.0f);
+            }
+            break;
+        case 2:
+            if (D_00504170.unk0C > 0) {
+                D_00504170.unk0C--;
+                D_00504170.unk10++;
+                changed = 1;
+                func_002FF330(0, 0x40, 0, 120.0f);
+            } else {
+                func_002FF330(3, 0x40, 0, 120.0f);
+            }
+            break;
+        }
+    } else if (D_00486652 & 8) {
+        if (D_00504170.unk10 == 0) {
+            D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+        D_0048FD40.pos += (s16)((op[3] << 8) | op[2]);
+        D_0048FD40.pos += 2;
+        return 1;
+    }
+    if (changed) {
+        D_0048FD40.pos += 4;
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B1B10);
+#endif
 
 /* NonMatching (docs/hard-functions.md): the actor address is scheduled before the first
  * nibble's load. Script opcode: adds the shop state's counts to the current player's nibbles at
