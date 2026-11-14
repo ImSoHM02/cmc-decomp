@@ -8421,6 +8421,7 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   `func_002EEC30` -> `func_002EEFF0` 1st; `func_00358790` -> game_34A070's `func_00352C20`,
   `func_00350380`, `func_003506F0` 1st-3rd; `func_002DA450` -> `func_002D9240` 1st (game_2D2310,
   the card-model opcode with the same link-and-refill block), game_2D9980's `func_002DAB00` 3rd.
-- The prefilter was checked against a 200-candidate run: 4 functions with a best score of 40
-  or more get a slightly lower best match at the default (0.5-20 points), none above 50 lost
-  but `func_00333260` (50.2 vs 41.5 with the default).
+- The prefilter was checked against a 200-candidate run: at the default 60, 34 of 1386
+  functions get a lower best match, 3 of them with a best of 40 or more (`func_00333260`:
+  `func_00335A00` at 50.2 is missed, 41.5 shown; `func_002FFAC0`, `func_00314330`). Raise
+  `--pool` for a function whose list looks thin.
