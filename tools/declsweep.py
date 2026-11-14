@@ -415,7 +415,7 @@ def run_try(unit, path):
 
 def parse_score(out, fn):
     for line in out.splitlines():
-        if not line.startswith(fn + " ") and not line.startswith(fn + ":"):
+        if not line.startswith(fn + " ") or line.startswith(fn + " regions:"):
             continue
         if ": EXACT" in line:
             m = re.search(r"\((\d+) vs (\d+)\)", line)
