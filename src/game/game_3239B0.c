@@ -8,6 +8,7 @@
 #include "game/battle.h"
 #include "game/anim.h"
 #include "game/stage.h"
+#include "game/actorlists.h"
 extern "C" s32 func_003170D0(void *list, void *meta, s32 (*callback)(void), void *arg);
 
 /* The stage's lights and the effects list (docs/game-engine.md, "Lights"). Compiled as C++, so
@@ -212,7 +213,6 @@ s32 func_003270B0(void); s32 func_00327370(void); s32 func_00328830(void);
 s32 func_00328AE0(void); UnkGridCell *func_00328E70(UnkGridBoard *board, igVec3f *pos); s32 func_00328FD0(void);
 s32 func_00329340(void);   
 s32 func_0032A8F0(void); s32 func_0032ACF0(void); void func_0032B020(UnkActor *actor, s32 slot);
-void *func_00324FF0(void *p);
 void *func_00325020(void *p, s32 flags);
 void func_00325090(void);
 void func_003250A0(void);
@@ -415,7 +415,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324F70);
 #endif
 
 #ifdef NON_MATCHING
-void *func_00324FF0(void *p) {
+void *func_00324FF0(void *p, void *scene) {
     __ct__10UnkIntListFv(p);
     __ct__10UnkIntListFv((char *)p + 8);
     return p;

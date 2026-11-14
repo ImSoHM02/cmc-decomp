@@ -1,0 +1,12 @@
+#ifndef GAME_ACTORLISTS_H
+#define GAME_ACTORLISTS_H
+
+#include "common.h"
+
+extern "C" {
+/* Builds two int lists in `mem` (0x20 bytes, game_337FF0's func_0033B840) and returns it.
+ * The caller passes the actor's scene (or its unkC0) in a1; the body never reads it. */
+void *func_00324FF0(void *mem, void *scene);
+}
+
+#endif
