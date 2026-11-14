@@ -333,3 +333,19 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - **Workspace:** copy tool folders, never link them. Scripts in files (`python -` hangs), sources with `newline=""`, no stdlib-like script names.
 - **Refused shortcuts:** compiler forks, register pins, toolchain changes, junk statements. Output-neutral instrumentation is fine.
 - **stdarg (rename4):** `include/stdarg.h`: `va_list` is `char*`; `va_start(ap, last)` is `__builtin_next_arg(last) - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8)`; the `>= 8 ? 0 :` order gives the game's `slti v0`/`bnez` (the `< 8 ?` order gives `slti at`/`beqz`). `va_arg(ap, type)` is `(*(type*)(((ap) += 8) - 8))` (alch264, from igPsx2File::vfunc70: the game reads `lw a2,-8(s4)`, the slot start; the old `[-1]` form read `-4` for a 4-byte type, which was also wrong on little-endian).
+
+### Finding a twin: tools/similar.py
+Before writing a function from scratch, look for a matched sibling to start from (similar1):
+
+    python tools/similar.py FUNC [-n 5] [--window]     # closest matched functions of FUNC's region
+    python tools/similar.py --index                    # build/similar_index.txt, every untried or guarded game function
+
+The score (0-100) is 80% difflib's ratio over normalised instructions (register classes,
+masked `%hi`/`%lo`, `$sp` offsets and branch targets, callees kept by name) and 20% the overlap
+of callees and globals. Each match prints its `src/` file and line. `--window` lists the longest
+identical normalised stretches with both address ranges, so the C for that stretch can be copied
+and only the rest written. The index is sorted best first and has a `nop33` column (a `nop`
+outside a delay slot before the last `jr ra`: difference 33, skip) and a `hard` column (the
+function has a `hard-functions.md` row, so a bare INCLUDE_ASM can still have been tried).
+Above about 60 the best match is usually a real sibling (the known pairs score 55-73); under 40
+it rarely is. `tools/twins.py` stays the tool for identical bodies.

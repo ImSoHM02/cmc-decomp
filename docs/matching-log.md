@@ -8410,3 +8410,17 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   points (the `--sched` dump shows the points chain created first and taller), actor/panel
   colouring, and the game's reuse of the compare constants 3/2 for the tier.
 - `func_00384FC0` and `func_0037FD70`: not started (clock).
+
+## similar1
+- New `tools/similar.py` (standard library): ranks the matched functions of a region by
+  similarity to a function linked from assembly (difflib ratio over normalised instructions,
+  80%, plus callee/global overlap, 20%; a trigram prefilter keeps the 60 best candidates).
+  `--index` over the game (1386 untried or guarded against 1924 matched) takes 30-70 s under
+  nice. Known pairs: `func_003835B0` finds `func_00382FD0` 2nd (1st is `func_003823D0`, the
+  function `func_00382FD0` was written from); `func_003543B0` -> `func_00355070` 1st;
+  `func_002EEC30` -> `func_002EEFF0` 1st; `func_00358790` -> game_34A070's `func_00352C20`,
+  `func_00350380`, `func_003506F0` 1st-3rd; `func_002DA450` -> `func_002D9240` 1st (game_2D2310,
+  the card-model opcode with the same link-and-refill block), game_2D9980's `func_002DAB00` 3rd.
+- The prefilter was checked against a 200-candidate run: 4 functions with a best score of 40
+  or more get a slightly lower best match at the default (0.5-20 points), none above 50 lost
+  but `func_00333260` (50.2 vs 41.5 with the default).
