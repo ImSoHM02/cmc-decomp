@@ -8617,3 +8617,13 @@ Untried game functions after cpatch12 (2026-11-15).
 - **Guarded with rows:** `func_00382F00` (game_37E970; exact alone, but in the linked build it flips the matched `func_00382FD0`, 18 bytes), `func_00396770` (game_38C400; only the padding of cpatch12's open branch-likely case differs), `func_003D71A0` (game_3D6B00; colouring and one delay slot).
 - **Rows, no draft:** `func_003BE380` (a missing `andi 0xFFFF`, equiv WARN), `func_0037F780` (2.3 hoists the inline helper's constants), `func_002FEC40` (inlines `func_002FEB30`).
 - **Not started:** `func_002A9900` (a class derived from `UnkScene`; see `handoff/gamefree2.md`), `func_002CEAA0`.
+
+## refit33b
+Guarded drafts whose rows cited difference 33 (2026-11-15). Full build byte-identical.
+- **Exact, bare:** `func_002AC6D0` (28 words), `func_002AC7A0` (92), `func_002AC910` (92), `func_002ACA80` (112), all game_2AB7A0 through the shared clip search `UnkStage_findClip`; `func_00304800` (game_300F70, 47); `func_0037F900` (game_37E970, 106); `func_0038B810` (game_38B320, 139).
+- The lever in five of them is game105's: a loop's element pointer assigned in the test (`if ((clip = &stage->clips[i]) && ...)`, `if (((entry = &D_004FDBD0[i])->flags & 1) && ...)`) with the pointer declared after the counter. The copy form (`T *p = &a[i]; if (p->...)`) gave the pointer and the byte offset each other's registers; the named form puts the pointer in the lower register, as the game.
+- `func_0037F900`: the else branch's locals declared `id`, `i`, `count` as in the first branch. `func_0038B810`: `special = id == 0x115 ? 1 : 0;` for the `if` pair; the `if` form made a label the -al compiler padded with a `nop` the game lacks.
+- **Exact but guarded, ruling asked:** `func_00377020` (game_373860): a block-local `void *voice;` assigned in the test and read nowhere else (`return bank->voices[i];` re-indexes as the game does). equiv_check and behav_check OK.
+- **Skipped:** `func_002ADE70`, `func_002ADD50`, `func_002ACC40`, `func_003B8EC0`, `func_003A4B30` (the open cpatch12 case: a label after a branch-likely whose slot was copied from the label's head); `func_002AC070` (difference 3's `sll v0, zero, 1` offset start).
+- **Tried, open:** `func_002B8930` (6 lines, `i`/`last` swap), `func_002B9630` (41 lines, the game keeps `slot << 2` across the call); notes in the game_2B7750 row.
+- Scripts in `build/refit33b/`: `getblk.py` (guarded body to a blocks file), `t.sh` (try and show the differing lines), `unguard.py` (a blocks body in place of the whole guarded region), `reguard.py` (a blocks body inside the guard), `docs33b.py`, `log33b.py`.
