@@ -40,7 +40,12 @@ typedef struct UnkFileQueue {
 
 /* The movie player's buffers (func_003BABE0 allocates them, func_003BAD20 is the destructor). */
 typedef struct UnkAudioBufs {
-    /* 0x00 */ char pad00[0x18];
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ char pad02[0xA];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
     /* 0x18 */ void *unk18;
     /* 0x1C */ s32 unk18Size;
     /* 0x20 */ void *unk20;
@@ -65,6 +70,8 @@ typedef struct UnkAudioPacket {
 extern "C" {
 
 extern void *D_004FE0B8;
+extern char D_00459BC0[];
+extern char D_00459BD0[];
 
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
@@ -111,7 +118,7 @@ s32 func_003B9210(UnkFileQueue *q);
 s32 func_003B92B0(UnkFileQueue *q, u32 i);
 s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2);
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time);
-void *func_003BAE10(s32 size);
+void *func_003BAE10(s32 size, const char *name);
 void func_003BBC40(void);
 
  s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
@@ -121,7 +128,7 @@ s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(Un
  s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
 s32 func_003BA1B0(void); s32 func_003BA2D0(void);  
   s32 func_003BA610(void); s32 func_003BA8C0(UnkKeyItem *owner, u32 msg, s32 value, f32 t);
-s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value); s32 func_003BABE0(void);  
+s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value); UnkAudioBufs *func_003BABE0(UnkAudioBufs *self);  
  s32 func_003BAEC0(void); s32 func_003BB040(void); 
  s32 func_003BBA50(void);  
  s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
@@ -548,7 +555,29 @@ extern "C" s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAAB0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BABE0);
+UnkAudioBufs *func_003BABE0(UnkAudioBufs *self) {
+    s32 size;
+    self->unk14 = 0;
+    self->unk0 = 0;
+    self->unk1 = 0;
+    self->unkC = 0;
+    self->unk10 = 0;
+    size = 0x152F6C;
+    self->unk18 = func_00319640(D_004FE0B8, -2, size, 0x40);
+    self->unk18Size = size;
+    self->unk20 = func_00319640(D_004FE0B8, -2, 0x12C000, 0x40);
+    self->unk44 = func_00319640(D_004FE0B8, -2, 0x38600, 0x40);
+    self->unk24 = func_00319640(D_004FE0B8, -2, 0x30000, 0x40);
+    self->unk24Size = 0x30000;
+    size = 0xC000;
+    self->unk2C = func_00319640(D_004FE0B8, -2, size, 0x40);
+    self->unk2CSize = size;
+    self->audio = func_003BAE10(0x6000, D_00459BC0);
+    self->audioSize = 0x6000;
+    self->unk3C = func_00319640(D_004FE0B8, -2, 0x800, 0x40);
+    self->zero = func_003BAE10(0x800, D_00459BD0);
+    return self;
+}
 
 UnkAudioBufs *func_003BAD20(UnkAudioBufs *self, s32 flags) {
     if (self != NULL) {
@@ -587,7 +616,7 @@ UnkAudioBufs *func_003BAD20(UnkAudioBufs *self, s32 flags) {
     return self;
 }
 
-void *func_003BAE10(s32 size) {
+void *func_003BAE10(s32 size, const char *name) {
     void *p = SifAllocIopHeap(size);
     if (p == NULL) {
         while (1) {
