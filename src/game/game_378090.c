@@ -1088,18 +1088,13 @@ s32 func_0037CDC0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_0037CFF0(void) {
-    u8 op = D_0048FD40.code[D_0048FD40.pos];
-    s32 base = (s8)D_0048FDE0.vars.stage * 5;
-    s8 row = D_004FDFD0->sides[op]->unk0A;
+    s8 row = D_004FDFD0->sides[D_0048FD40.code[D_0048FD40.pos]]->unk0A;
+    s8 page = D_0048FDE0.vars.stage;
+    D_0048FDE0.vars.unk149 = row + page * 5 - 5;
     D_0048FD40.pos += 1;
-    D_0048FDE0.vars.unk149 = row + base - 5;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037CFF0);
-#endif
 
 s32 func_0037D060(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
