@@ -955,19 +955,16 @@ s32 func_002F7A50(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002F7A70(void) {
-    func_002FF750(((u16)((D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos]) << 8) |
-                      D_0048FD40.code[D_0048FD40.pos + 2],
-                  0x3C, D_0048FD40.code[D_0048FD40.pos + 3], D_0048FD40.code[D_0048FD40.pos + 4],
-                  D_0048FD40.code[D_0048FD40.pos + 5],
-                  (D_0048FD40.code[D_0048FD40.pos + 7] << 8) | D_0048FD40.code[D_0048FD40.pos + 6]);
+    u16 id = (D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos];
+    u32 sound = (id << 8) | D_0048FD40.code[D_0048FD40.pos + 2];
+    u16 e = (D_0048FD40.code[D_0048FD40.pos + 7] << 8) | D_0048FD40.code[D_0048FD40.pos + 6];
+    u8 d = D_0048FD40.code[D_0048FD40.pos + 5];
+
+    func_002FF750(sound, 0x3C, D_0048FD40.code[D_0048FD40.pos + 3], D_0048FD40.code[D_0048FD40.pos + 4], d, e);
     D_0048FD40.pos += 8;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7A70);
-#endif
 
 #ifdef NON_MATCHING
 /* Plays sound op[2..3] of bank op[4] at the position op[5..10] (signed), volume op[11]. */
