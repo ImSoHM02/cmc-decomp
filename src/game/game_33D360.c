@@ -236,7 +236,50 @@ void func_0033D360(UnkClutSet33D *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D360);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D510);
+#include "alchemy/igClut.h"
+extern "C" void func_0033D510(UnkClutSet33D *set, igObjectList **cluts, s32 *handles, s16 count);
+/* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
+ * (bit 2), takes the first CLUT as current and holds the list, and the handles if given. */
+extern "C" void func_0033D510(UnkClutSet33D *set, igObjectList **cluts, s32 *handles, s16 count) {
+    u32 flags = set->flags;
+
+    if ((flags & 1) && !(flags & 6)) {
+        igObject *object;
+        igClut *cast;
+        igObject *old;
+        igObjectList *list;
+
+        set->flags = flags | 4;
+        set->count = count;
+        object = ((igObject **)(*cluts)->_data)[0];
+        if (object != NULL && func_00160B00(object, igClut::_Meta)) {
+            cast = (igClut *)object;
+        } else {
+            cast = NULL;
+        }
+        if (cast != NULL) {
+            igRef<igObject>::addRef(cast);
+        }
+        old = set->ref18;
+        if (old != NULL) {
+            igRef<igObject>::release(old);
+        }
+        set->ref18 = cast;
+        list = *cluts;
+        if (list != NULL) {
+            igRef<igObject>::addRef(list);
+        }
+        old = set->ref1C;
+        if (old != NULL) {
+            igRef<igObject>::release(old);
+        }
+        set->ref1C = list;
+        if (handles != NULL) {
+            set->unk20 = *handles;
+            set->handles = handles;
+        }
+    }
+}
 
 /* An object whose two references func_0033D660 drops (view). */
 typedef struct UnkRefPair33D {
