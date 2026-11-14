@@ -773,8 +773,8 @@ s32 func_00344110(UnkTextBuf *pkt) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {
+    UnkCardData *data;
     UnkBattleCursor *cursor = D_004FDFD0->cursor2;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
@@ -792,9 +792,12 @@ s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {
         func_0030B790(text, D_0048FDE0.players[0].unk2C);
         text->data[text->writePos++] = 0x1F;
     } else {
-        UnkCardData *data = func_0038C420(card);
-        u8 id = card;
-        s32 width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 1, id, 0), 0);
+        u8 id;
+        s32 width;
+
+        data = func_0038C420(card);
+        id = card;
+        width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 1, id, 0), 0);
 
         pkt->data[pkt->writePos++] = D_00424258[data->unk06 & 0xF];
         pkt->data[pkt->writePos++] = D_00424260[data->unk06 & 0xF];
@@ -804,9 +807,6 @@ s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {
     func_0030C4F0(font, 1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344260);
-#endif
 
 s32 func_003444D0(UnkTextBuf *pkt) {
     func_0030A2E0(pkt, 0x30);
