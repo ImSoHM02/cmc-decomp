@@ -119,7 +119,40 @@ s32 func_003A63C0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A64B0);
+/* The scale func_003A64B0 passes to func_002B12F0: x and z, y fixed at 1. */
+typedef struct UnkScale3A6 {
+    /* 0x0 */ f32 x;
+    /* 0x4 */ f32 y;
+    /* 0x8 */ f32 z;
+    /* 0xC */ f32 w;
+} UnkScale3A6;
+extern "C" void func_002B12F0(void *obj, UnkScale3A6 *from, UnkScale3A6 *to, s32 time, s32 mode);
+
+/* Script opcode: scales stage entry op[0] (0xFF: the first of D_004FE910) from op[1..2] / 100 to
+ * op[3..4] / 100 in x and z over op[5..6] frames, mode op[7..10] (func_002B12F0). */
+extern "C" s32 func_003A64B0(void) {
+    UnkScale3A6 from;
+    UnkScale3A6 to;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 slot = op[0];
+    UnkStageEntry *entry;
+
+    if (slot == 0xFF) {
+        entry = D_004FE910;
+    } else {
+        entry = D_004869B0->entries[D_004FE970[slot]];
+    }
+    from.x = (s16)(op[2] << 8 | op[1]) / 100.0f;
+    from.y = 1.0f;
+    from.z = from.x;
+    to.x = (s16)(op[4] << 8 | op[3]) / 100.0f;
+    to.y = 1.0f;
+    to.z = to.x;
+    func_002B12F0(entry, &from, &to, (u16)(op[6] << 8 | op[5]),
+                  op[10] << 24 | op[9] << 16 | op[8] << 8 | op[7]);
+    D_0048FD40.pos += 11;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A6600);
 
