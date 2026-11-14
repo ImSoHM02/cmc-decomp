@@ -16,6 +16,8 @@ class igStringTable; /* hand: alch400 */
 
 class igArkCore {
 public:
+    static void* operator new(size_t size); /* 0x137310 malloc */ /* hand: rename44 */
+    static void operator delete(void* block); /* 0x137320 free */ /* hand: rename44 */
     bool _poolsReady; /* 0x00 set: func_00159510/func_00159550 go through igObject's operator new/delete, else malloc/free */ /* hand: alch39 */
     unsigned char _unknown01[0x04 - 0x01]; /* hand: alch39 */
     int _metaObjectCount; /* 0x04 func_00135060 stores _metaObjectList's count after the core registrations */ /* hand: alch364 */

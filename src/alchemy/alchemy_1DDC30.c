@@ -20343,7 +20343,7 @@ void igTransformSequence1_5::vfunc88(int index) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__22igTransformSequence1_5Fi);
 
 void igTransformSequence1_5::vfuncD4(int index, long time) {
     igLongList* list = _timeListLong;

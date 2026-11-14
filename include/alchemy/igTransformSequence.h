@@ -27,7 +27,7 @@ public:
     virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 key frame get, from vfunc70 */ /* hand: toolsfix4, rename20 */
     virtual void vfunc88(int index) = 0; /* 0x88 pure (0 in the vtable); index from igTransformSequence1_5 (alch147) */ /* hand: toolsfix4 */
     virtual void vfunc8C(int index) = 0; /* 0x8C pure (0 in the vtable): removes key index (igTransformSequence1_5) */ /* hand: toolsfix4, rename32 */
-    virtual void vfunc90() = 0; /* 0x90 placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfunc90(int count) = 0; /* 0x90 pure (0 in the vtable): sets the key lists' counts (igTransformSequence1_5) */ /* hand: toolsfix4, rename44 */
     virtual int vfunc94() = 0; /* 0x94 */ /* hand: alch9 */
     virtual void vfunc98(int index, const igVec3f& value) = 0; /* 0x98 */ /* hand: alch14 */
     virtual int vfunc9C() = 0; /* 0x9C */ /* hand: alch9 */

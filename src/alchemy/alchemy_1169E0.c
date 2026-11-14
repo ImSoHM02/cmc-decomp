@@ -9413,7 +9413,6 @@ extern "C" void func_00134CC0(void* table) {
 }
 
 extern "C" void func_00188EC0();
-extern "C" void* func_00137310(size_t size);
 extern "C" igArkCore* func_00134F50(igArkCore* core);
 extern "C" void func_00135060(igArkCore* core);
 extern "C" void func_00135790(igArkCore* core);
@@ -9428,7 +9427,7 @@ extern "C" void func_00134CD0(int version) {
         const_cast<igResult&>(D_0042B270)._code = 0;
         const_cast<igResult&>(D_0042B278)._code = 1;
         func_00188EC0();
-        igArkCore* core = (igArkCore*)func_00137310(0x39C);
+        igArkCore* core = (igArkCore*)igArkCore::operator new(0x39C);
         if (core) {
             core = func_00134F50(core);
         }
@@ -10317,11 +10316,11 @@ extern "C" void func_001372D0(igArkCore* core, const char* name) {
     }
 }
 
-extern "C" void* func_00137310(size_t size) {
+void* igArkCore::operator new(size_t size) {
     return malloc(size);
 }
 
-extern "C" void func_00137320(void* block) {
+void igArkCore::operator delete(void* block) {
     free(block);
 }
 
@@ -28419,13 +28418,13 @@ extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity) {
     queue->_capacity = capacity;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__15igStandardQueueFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__15igStandardQueueFUi);
 
 unsigned int igStandardQueue::vfunc74() {
     return _capacity;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__15igStandardQueueFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__15igStandardQueueFUi);
 
 unsigned int igStandardQueue::vfunc7C() {
     return _maxCapacity;
