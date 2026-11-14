@@ -8026,3 +8026,26 @@ Game code, the untried 30-100-instruction functions (game_337FF0, then game_33D3
   `func_0033B840`, `func_0033BBF0`, `func_0033C210` (join or loop-test `nop`s, difference 33),
   `func_0033E930`, `func_0033FBD0` (loop-test `nop`, difference 33), `func_00340150` (0xE000
   in a register, as func_00340450's row).
+
+## type2
+alchemy_1DDC30, types for the projector node's shared attributes, then `func_00224CF0`.
+- D_00473EB0..D_00473FB0 are typed above `func_00224CF0` from its set-up, the way type1 typed its
+  set: certain for igClearAttr (EC0: `_depth`/`_depthF` 1.0, mode 2; F00: white, mode 3),
+  igColorMaskAttr (F40/F48/F50, four bools), igProjectionMatrixAttr / igModelViewMatrixAttr (F68
+  ortho and F70 look-at write `_m` at 0x0C), igColorAttr (F88), igBlendFunctionAttr (FB0: SOURCE_ALPHA,
+  ONE_MINUS_SOURCE_ALPHA), igStencilFunctionAttr (F98: setFunc EQUAL, setRefVal 0), igCullFaceAttr
+  (F90: setMode FRONT, setEnabled at 0x7C); "slots" for the rest. F08 and F10/F18/F20 are
+  igTextureCoordSourceAttr (mode 5 = CAMERA_SPACE_POSITION_WITH_COLOR_PS2 and mode 1 by slot 0x78,
+  unit by 0x5C; pushed next to the node's texture matrix); F28/F30/F38 igTextureMatrixStateAttr.
+- D_00473EB0 fits no attr header (words at 0x0C and 0x14, a bool at 0x18, a word at 0x24; it is never
+  pushed here): the view `UnkProjectorSetup`. The untyped duplicates in the NON_MATCHING block
+  above `func_00225DF0` are gone (build/type2/dedup2.py); the igDepthStateAttr include is new.
+- `func_00224CF0` exact (1704 bytes) on the second try. Levers: one `igClearAttr* clear` local for
+  EC0's depth pair, reused for F00's colour (type1's); F60's attribute list emptied inline in
+  func_00200A30's spelling (release loop, then a zero loop on a fresh count, then `_count = 0`)
+  inside a block holding `igRef<igGeometryAttr> square = func_00224B80();` (released after the
+  look-at); the three look-at vectors declared eye, center, up (frame slots) and assigned up,
+  center, eye (the first try assigned eye first: 8 diff, store order only).
+- Full build: the alchemy unit links byte-identical, but `build/src/game/game_37E970.c.o`
+  (`func_003823D0`, 18 bytes, a scheduling swap) compiles differently in this worktree than in the
+  main checkout from identical sources, headers, tools and flags; open question for the orchestrator.

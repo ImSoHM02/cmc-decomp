@@ -115,6 +115,7 @@
 #include "alchemy/igDataPumpInfo.h"
 #include "alchemy/igDataPumpList.h"
 #include "alchemy/igDataPumpManager.h"
+#include "alchemy/igDepthStateAttr.h"
 #include "alchemy/igDepthWriteStateAttr.h"
 #include "alchemy/igDisplayListAttr.h"
 #include "alchemy/igDoubleList.h"
@@ -17014,7 +17015,148 @@ extern "C" igRef<igGeometryAttr> func_00224B80() {
     return attr;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224CF0);
+/* The shared attributes of the projector node's passes (func_00225DF0 pushes them). As with
+   the transform node's set above func_002234B0, nothing in the split stores these globals by
+   name, so each class is one whose vtable slots and fields fit the set-up below; "slots" marks a
+   class picked only from the slots called. */
+/* A view of D_00473EB0: no attr class in the headers has a bool at 0x18 between words at 0x14
+   and 0x24 (it is never pushed in this unit). */
+struct UnkProjectorSetup {
+    unsigned char _unknown00[0xC];
+    int _unknown0C; /* 0x0C (2) */
+    unsigned char _unknown10[0x4];
+    int _unknown14; /* 0x14 (-1) */
+    bool _unknown18; /* 0x18 (true) */
+    unsigned char _unknown19[0xB];
+    int _unknown24; /* 0x24 (1) */
+};
+extern UnkProjectorSetup* D_00473EB0;
+extern igLightingStateAttr* D_00473EB8; /* slots: disabled */
+extern igClearAttr* D_00473EC0; /* depth 1, mode 2 */
+extern igTextureStateAttr* D_00473EC8; /* slots: enabled, unit 0 */
+extern igTextureStateAttr* D_00473ED0; /* slots: disabled, unit 0 */
+extern igTextureStateAttr* D_00473ED8; /* slots: enabled, unit 1 */
+extern igTextureStateAttr* D_00473EE0; /* slots: enabled, unit 2 */
+extern igTextureStateAttr* D_00473EE8; /* slots: enabled, unit 3 */
+extern igTextureStateAttr* D_00473EF0; /* slots: enabled, unit 4 */
+extern igTextureFunctionAttr* D_00473EF8; /* slots: mode 2, unit 0 */
+extern igClearAttr* D_00473F00; /* white, mode 3 (sorted by func_00225DF0) */
+extern igTextureCoordSourceAttr* D_00473F08; /* slots: mode 5, unit 0 */
+extern igTextureCoordSourceAttr* D_00473F10; /* slots: mode 1, unit 0 */
+extern igTextureCoordSourceAttr* D_00473F18; /* slots: mode 1, unit 1 */
+extern igTextureCoordSourceAttr* D_00473F20; /* slots: mode 1, unit 2 */
+extern igTextureMatrixStateAttr* D_00473F28; /* slots: enabled, unit 0 */
+extern igTextureMatrixStateAttr* D_00473F30; /* slots: enabled, unit 1 */
+extern igTextureMatrixStateAttr* D_00473F38; /* slots: enabled, unit 2 */
+extern igColorMaskAttr* D_00473F40; /* (0, 0, 0, 0) */
+extern igColorMaskAttr* D_00473F48; /* (0, 0, 0, 1) */
+extern igColorMaskAttr* D_00473F50; /* (1, 1, 1, 0) */
+extern igDepthWriteStateAttr* D_00473F58; /* slots: disabled */
+extern igGeometry* D_00473F60; /* a unit square (func_00224B80) */
+extern igProjectionMatrixAttr* D_00473F68; /* orthographic -1..1, -5..5 */
+extern igModelViewMatrixAttr* D_00473F70; /* looking from (0, 0, 5) at the origin */
+extern igLightingStateAttr* D_00473F78; /* slots: disabled */
+extern igDepthStateAttr* D_00473F80; /* slots: disabled */
+extern igColorAttr* D_00473F88; /* black */
+extern igCullFaceAttr* D_00473F90; /* slots: front, enabled */
+extern igStencilFunctionAttr* D_00473F98; /* slots: EQUAL, reference 0 */
+extern igStencilStateAttr* D_00473FA0; /* slots: enabled */
+extern igBlendStateAttr* D_00473FA8; /* slots: enabled */
+extern igBlendFunctionAttr* D_00473FB0; /* (SOURCE_ALPHA, ONE_MINUS_SOURCE_ALPHA) */
+/* Sets the shared attributes up: the texture units, the clears, the texture coordinate sources
+   and matrix states, the colour masks and blending, a unit-square geometry seen through an
+   orthographic camera, and the stencil and cull states. */
+extern "C" void func_00224CF0() {
+    D_00473EB0->_unknown0C = 2;
+    D_00473EB0->_unknown18 = true;
+    D_00473EB0->_unknown14 = -1;
+    D_00473EB0->_unknown24 = 1;
+    D_00473EC8->vfunc5C(0);
+    D_00473EC8->setEnabled(true);
+    D_00473ED8->vfunc5C(1);
+    D_00473ED8->setEnabled(true);
+    D_00473EE0->vfunc5C(2);
+    D_00473EE0->setEnabled(true);
+    D_00473EE8->vfunc5C(3);
+    D_00473EE8->setEnabled(true);
+    D_00473EF0->vfunc5C(4);
+    D_00473EF0->setEnabled(true);
+    D_00473ED0->vfunc5C(0);
+    D_00473ED0->setEnabled(false);
+    D_00473EB8->setEnabled(false);
+    igClearAttr* clear = D_00473EC0;
+    clear->_depth = 1.0;
+    clear->_depthF = 1.0f;
+    D_00473EC0->_clearMode = 2;
+    igVec4f white(1.0f, 1.0f, 1.0f, 1.0f);
+    clear = D_00473F00;
+    clear->_color = white;
+    clear->_colorPacked = func_001DC8D0(&white, 1);
+    D_00473F00->_clearMode = 3;
+    D_00473F08->setMode(IG_GFX_TEXTURE_COORD_SOURCE_CAMERA_SPACE_POSITION_WITH_COLOR_PS2);
+    D_00473F08->vfunc5C(0);
+    D_00473F10->setMode(IG_GFX_TEXTURE_COORD_SOURCE_CAMERA_SPACE_POSITION);
+    D_00473F10->vfunc5C(0);
+    D_00473F18->setMode(IG_GFX_TEXTURE_COORD_SOURCE_CAMERA_SPACE_POSITION);
+    D_00473F18->vfunc5C(1);
+    D_00473F20->setMode(IG_GFX_TEXTURE_COORD_SOURCE_CAMERA_SPACE_POSITION);
+    D_00473F20->vfunc5C(2);
+    D_00473F28->setEnabled(true);
+    D_00473F28->vfunc5C(0);
+    D_00473F30->setEnabled(true);
+    D_00473F30->vfunc5C(1);
+    D_00473F38->setEnabled(true);
+    D_00473F38->vfunc5C(2);
+    D_00473F40->vfunc78(false, false, false, false);
+    D_00473F48->vfunc78(false, false, false, true);
+    D_00473F50->vfunc78(true, true, true, false);
+    D_00473F58->setEnabled(false);
+    D_00473FA8->setEnabled(true);
+    D_00473FB0->setSrc(IG_GFX_BLENDING_FUNCTION_SOURCE_ALPHA);
+    D_00473FB0->setDst(IG_GFX_BLENDING_FUNCTION_ONE_MINUS_SOURCE_ALPHA);
+    D_00473EF8->_mode = 2;
+    D_00473EF8->vfunc5C(0);
+    {
+        igRef<igGeometryAttr> square = func_00224B80();
+        igObjectList* list = D_00473F60->_attributes;
+        int n = list->_count;
+        for (int j = 0; j < n; j++) {
+            igObject* item = ((igObject**)list->_data)[j];
+            if (item) {
+                igObjectRef::release(item);
+            }
+        }
+        int m = list->_count;
+        for (int k = 0; k < m; k++) {
+            ((igObject**)list->_data)[k] = NULL;
+        }
+        list->_count = 0;
+        func_00161B00(D_00473F60->_attributes, square);
+        func_001DAA00(&D_00473F68->_m, -1.0f, 1.0f, -1.0f, 1.0f, -5.0f, 5.0f);
+        igVec3f eye;
+        igVec3f center;
+        igVec3f up;
+        up.x = 0.0f;
+        up.y = 1.0f;
+        up.z = 0.0f;
+        center.x = 0.0f;
+        center.y = 0.0f;
+        center.z = 0.0f;
+        eye.x = 0.0f;
+        eye.y = 0.0f;
+        eye.z = 5.0f;
+        func_001DACB0(&D_00473F70->_m, &eye, &center, &up);
+    }
+    D_00473F80->setEnabled(false);
+    D_00473F78->setEnabled(false);
+    igVec4f black(0.0f, 0.0f, 0.0f, 1.0f);
+    D_00473F88->setColor(black);
+    D_00473FA0->setEnabled(true);
+    D_00473F98->setFunc(IG_GFX_STENCIL_FUNCTION_EQUAL);
+    D_00473F98->setRefVal(0);
+    D_00473F90->setMode(IG_GFX_CULL_FACE_MODE_FRONT);
+    D_00473F90->setEnabled(true);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002253A0);
 
@@ -17179,27 +17321,6 @@ extern "C" void func_00225D90(UnkProjectorNode* node, const igVec4f* v) {
 #ifdef NON_MATCHING
 extern "C" void func_00224CF0();
 extern "C" void func_002253A0(UnkProjectorNode* node);
-extern igAttr* D_00473EB8;
-extern igAttr* D_00473EC8;
-extern igAttr* D_00473ED0;
-extern igAttr* D_00473EF8;
-extern igAttr* D_00473F00;
-extern igAttr* D_00473F08;
-extern igAttr* D_00473F28;
-extern igAttr* D_00473F48;
-extern igAttr* D_00473F50;
-extern igAttr* D_00473F58;
-extern igGeometry* D_00473F60;
-extern igAttr* D_00473F68;
-extern igAttr* D_00473F70;
-extern igAttr* D_00473F78;
-extern igAttr* D_00473F80;
-extern igAttr* D_00473F88;
-extern igAttr* D_00473F90;
-extern igAttr* D_00473F98;
-extern igAttr* D_00473FA0;
-extern igAttr* D_00473FA8;
-extern igAttr* D_00473FB0;
 
 /* Draws a projector node: builds the module's shared attributes on first use, updates the
    projection (func_002258B0), draws the caster list into the shadow pass when enabled, then the
