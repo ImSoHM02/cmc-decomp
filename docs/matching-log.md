@@ -8434,3 +8434,8 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   functions get a lower best match, 3 of them with a best of 40 or more (`func_00333260`:
   `func_00335A00` at 50.2 is missed, 41.5 shown; `func_002FFAC0`, `func_00314330`). Raise
   `--pool` for a function whose list looks thin.
+
+## gametwin2
+- Exact (5): `func_002AB710` (game_2A7270, 140 B; deleting destructor, twin `func_0032E6F0`: `obj->ref.~igRef()` on an `igRef<igObject>` added at 0x2B8 of `UnkFlagsObj`), `func_002B3100` (game_2B2C00, 204 B; the camera node's pose copy written field by field, `func_002BFC30`'s fields, prototype now returns the node), `func_002AFB80` (game_2AB7A0, 124 B; memory file slot deleting destructor written like `func_002AC200`'s release, the doubled `data` test), `func_002B2A60` (game_2AFC10, 212 B; camera node deleting destructor through a unit-local `UnkCamStrip` view with `igRef`s at 0x174/0x178, destroyed in reverse order; releasing block holds `func_002B3840`'s prototype), `func_00335730` (game_32E630, 96 B; a `for` over two `UnkLight *` at 0x58 of a unit-local `UnkLightSet`).
+- Not written: `func_002AFAA0`, `func_003330F0`, `func_002B0870` (parked rows: switch bias, inlining); `func_002C50E0` is difference 20 (new row); `func_003A9260` four more tries in its row (best 6 diff).
+- A matched deleting destructor is now the twin of the next one: `func_002B2A60` scored 73 against `func_002AB710` minutes after it matched.
