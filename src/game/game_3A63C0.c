@@ -1050,39 +1050,7 @@ extern "C" s32 func_003ABB80(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABB80);
 #endif
 
-extern "C" {
-void func_0038D180(UnkActor *actor, u16 id, s32 mode);
-void func_0035ECB0(UnkBoardView *board, s32 arg1);
-void func_00321EC0(void *scene, s32 kind, igObject *object);
-igRef<igObject> func_00367E90(UnkBoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
-igRef<igObject> func_003687C0(UnkBoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
-}
-/* Script opcode: the listed actor D_004933B0[menu.index] takes its card record's level and id
- * (owner = slot / 16; bit 3 of its info flags is clear only for card 0x115), then the board view
- * is reset (func_0035E500 mode 0x100000) and given new counted objects at 0xC0 and 0xB8, each
- * handed to func_00321EC0 (kind 9); func_003ABFA0 undoes the last part. */
-extern "C" s32 func_003ABCB0(void) {
-    s32 slot = D_004933B0[D_004934C8.menu.index];
-    UnkActor *actor = &D_004FEA30[slot];
-
-
-    actor->info->owner = slot / 16;
-
-    actor->info->level = D_0048FDE0.cards[(u8)slot].level;
-    func_0038D180(actor, D_0048FDE0.cards[(u8)slot].id, 1);
-    if (D_0048FDE0.cards[(u8)slot].id == 0x115) {
-        actor->info->bits10.bit3 = 0;
-    } else {
-        actor->info->bits10.bit3 = 1;
-    }
-    func_0035E500(D_005033A0, 0x100000, 1);
-    func_0035ECB0(D_005033A0, 0xFFEE);
-    D_005033A0->refC0 = func_00367E90(D_005033A0, 1, 0, -1, 0x20000000, 0.1f);
-    func_00321EC0(D_00486518, 9, D_005033A0->refC0);
-    D_005033A0->refB8 = func_003687C0(D_005033A0, 0x10, 0, -1, 0x20000000, 0.1f);
-    func_00321EC0(D_00486518, 9, D_005033A0->refB8);
-    return 1;
-}
+INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABCB0);
 
 #ifdef NON_MATCHING
 /* Script opcode: resets the board view (func_0035E500 mode 0x100000), then hands the board's
