@@ -10,6 +10,9 @@
 #include "alchemy/igIntList.h"
 #include "alchemy/igModelViewMatrixBoneSelect.h"
 #include "alchemy/igMetaField.h"
+#include "alchemy/igPsx2VisualContext.h"
+#include "alchemy/igClut.h"
+#include "alchemy/igObjectList.h"
 #include "alchemy/igOverrideAttrSet.h"
 #include "alchemy/igAttrList.h"
 #include "alchemy/igMaterialAttr.h"
@@ -118,7 +121,8 @@ typedef struct UnkActor2 {
     /* 0x0FC */ char pad0FC[2];
     /* 0x0FE */ u16 unkFE;
     /* 0x100 */ u16 *remap;
-    /* 0x104 */ char pad104[8];
+    /* 0x104 */ u16 remapCount; /* func_0033A790 */
+    /* 0x106 */ char pad106[6];
     /* 0x10C */ UnkCounter *counter;
     /* 0x110 */ char pad110[0x18];
     /* 0x128 */ struct UnkActor2 *next;
@@ -556,7 +560,44 @@ s32 func_0033A760(UnkActor2 *actor) {
     return clip->owner;
 }
 
+#ifdef NON_MATCHING
+/* The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. */
+class UnkClipObj337 : public igObject {
+public:
+    virtual void vfunc54();
+    virtual void vfunc58();
+    virtual void vfunc5C();
+    virtual void vfunc60();
+    virtual s32 indexOf(s32 id);
+};
+
+extern "C" {
+igRef<UnkClipObj337> func_00332D20(UnkClip *clip);
+}
+
+/* Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object
+ * gives for it (0xFFFF: none). Returns how many ids were found. */
+extern "C" s32 func_0033A790(UnkActor2 *actor, s32 *ids, s32 count) {
+    s32 found;
+    s32 i;
+
+    if (actor->remap != NULL) {
+        func_0014F610(actor->remap);
+    }
+    actor->remap = (u16 *)func_0014F420(count * 2);
+    found = 0;
+    for (i = 0; i < count; i++) {
+        actor->remap[i] = func_00332D20(&D_004869B0->clips[actor->record])->indexOf(ids[i]);
+        if (actor->remap[i] != 0xFFFF) {
+            found++;
+        }
+    }
+    actor->remapCount = count;
+    return found;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A790);
+#endif
 
 s32 func_0033A8F0(UnkActor2 *actor, s32 value) {
     if (actor->remap != NULL) {
@@ -837,11 +878,11 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
 
-/* Misses on the loop entry (docs/hard-functions.md). */
-#ifdef NON_MATCHING
 /* A light of the game's light set at D_004869B8 (game_3239B0's UnkLight, view). */
 typedef struct UnkLight337 {
-    /* 0x00 */ char pad00[0x44];
+    /* 0x00 */ char pad00[0x28];
+    /* 0x28 */ u32 flags;
+    /* 0x2C */ char pad2C[0x18];
     /* 0x44 */ u16 unk44;
 } UnkLight337;
 
@@ -853,7 +894,11 @@ extern "C" {
 extern UnkLightSet337 *D_004869B8;
 s32 func_00325CF0(UnkLightSet337 *set);
 s32 func_003260A0(UnkLightSet337 *set, s32 index, igLightAttr *light, igLightStateAttr *state);
+s32 func_00326140(UnkLightSet337 *set, s32 index);
 }
+
+/* Misses on the loop entry (docs/hard-functions.md). */
+#ifdef NON_MATCHING
 
 /* Scene walk callback: for an igLightStateSet, adds each of its light enables to the game's light
  * set and tags the new light with `arg`. */
@@ -888,7 +933,23 @@ void func_0033BB80(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BB80);
 #endif
 
+#ifdef NON_MATCHING
+/* Removes from the game's light set every light of kind bit 2 tagged with the actor's unkF6. */
+extern "C" void func_0033BBF0(UnkActor2 *actor) {
+    s32 i;
+
+    if (!func_00318890(0x443)) {
+        for (i = 0; i < 64; i++) {
+            UnkLight337 *light = D_004869B8->lights[i];
+            if (light != NULL && (light->flags & 4) && light->unk44 == actor->unkF6) {
+                func_00326140(D_004869B8, i);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BBF0);
+#endif
 
 UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
     UnkStageEntry *entry = D_004869B0->entries[index];
@@ -1396,7 +1457,94 @@ extern "C" s32 func_0033CFC0(UnkTexBinding *binding) {
 }
 
 extern "C" {
-void func_0033D0B0(void *obj, void **out, u16 index);
+void func_0033D0B0(struct UnkClutSet337 *set, igObjectList **cluts, u16 count);
 }
 
+#ifdef NON_MATCHING
+/* A CLUT set (game_33D360's UnkClutSet33D, with the bit depth at 0x0E). */
+typedef struct UnkClutSet337 {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ char pad04[4];
+    /* 0x08 */ u16 count;
+    /* 0x0A */ char pad0A[4];
+    /* 0x0E */ u16 bpp;
+    /* 0x10 */ char pad10[8];
+    /* 0x18 */ igObject *ref18; /* the current CLUT */
+    /* 0x1C */ igObjectList *ref1C; /* the CLUTs */
+    /* 0x20 */ s32 unk20; /* the current CLUT's handle */
+    /* 0x24 */ s32 *handles;
+} UnkClutSet337;
+
+extern "C" {
+igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 arg2);
+void func_001B3E20(igPsx2VisualContext *context, s32 handle, igClut *clut);
+}
+
+/* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
+ * (bit 1), holds the list and takes its first CLUT as current, then makes a context handle for
+ * each CLUT (16 or 256 entries by the bit depth) and loads the CLUT into it. */
+extern "C" void func_0033D0B0(UnkClutSet337 *set, igObjectList **cluts, u16 count) {
+    u32 flags = set->flags;
+
+    if ((flags & 1) && !(flags & 6)) {
+        igObject *object;
+        igClut *cast;
+        igObject *old;
+        igObjectList *list;
+        igPsx2VisualContext *psx2;
+        igVisualContext *current;
+        s32 i;
+
+        set->flags = flags | 2;
+        set->count = count;
+        list = *cluts;
+        if (list != NULL) {
+            igRef<igObject>::addRef(list);
+        }
+        old = set->ref1C;
+        if (old != NULL) {
+            igRef<igObject>::release(old);
+        }
+        set->ref1C = list;
+        object = ((igObject **)set->ref1C->_data)[0];
+        if (object != NULL && func_00160B00(object, igClut::_Meta)) {
+            cast = (igClut *)object;
+        } else {
+            cast = NULL;
+        }
+        if (cast != NULL) {
+            igRef<igObject>::addRef(cast);
+        }
+        old = set->ref18;
+        if (old != NULL) {
+            igRef<igObject>::release(old);
+        }
+        set->ref18 = cast;
+        set->handles = (s32 *)func_0014F490(set->count * 4, 1);
+        current = D_00486518->context;
+        if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+            psx2 = (igPsx2VisualContext *)current;
+        } else {
+            psx2 = NULL;
+        }
+        igRef<igPsx2VisualContext> context = psx2;
+        for (i = 0; i < set->count; i++) {
+            igObject *clut;
+
+            if (set->bpp == 4) {
+                set->handles[i] = (s32)func_001B3BE0(context, 0x10, 0);
+            } else {
+                set->handles[i] = (s32)func_001B3BE0(context, 0x100, 1);
+            }
+            clut = ((igObject **)set->ref1C->_data)[i];
+            if (clut == NULL || !func_00160B00(clut, igClut::_Meta)) {
+                clut = NULL;
+            }
+            func_001B3E20(context, set->handles[i], (igClut *)clut);
+        }
+        set->unk20 = set->handles[0];
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033D0B0);
+#endif

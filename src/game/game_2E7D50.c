@@ -1235,7 +1235,25 @@ extern "C" s32 func_002F2500(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2640);
+extern "C" s32 func_002B75F0(s32 range);
+
+/* Script opcode: counts the u16 entries after the operand up to the 0xFFFF end, picks one with
+ * func_002B75F0 and jumps by its s16 offset. */
+extern "C" s32 func_002F2640(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 count = 0;
+    s32 i = 0;
+    s32 n;
+
+    while (op[i + 1] != 0xFF || op[i] != 0xFF) {
+        i += 2;
+        count++;
+    }
+    n = (u16)func_002B75F0(count) * 2;
+    D_0048FD40.pos += (s16)((op[n + 1] << 8) | op[n]);
+    D_0048FD40.pos += n;
+    return 1;
+}
 
 extern "C" void func_0035A640(void);
 extern "C" void func_0036EB50(void);

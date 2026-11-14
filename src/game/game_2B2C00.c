@@ -454,7 +454,54 @@ extern "C" void func_002B3E70(UnkTint2B3 *obj, u8 *color, s32 time, s32 flags) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3F50);
+extern "C" {
+void func_003224B0(UnkRenderer *renderer);
+void func_00321F60(UnkRenderer *renderer, u32 bits);
+void func_00322940(UnkRenderer *renderer, u8 *colors, f32 z);
+void func_002B41A0(UnkCamNode *cam);
+}
+
+/* Draws the camera node's line strip (flag 4): offsets the screen by the node's 0x168/0x16C as
+ * func_002B2DF0 does, then draws `count - 2` strip primitives from its vertex array with the
+ * renderer's states around them. */
+extern "C" void func_002B3F50(UnkCamNode *cam) {
+    if (cam->flags & 4) {
+        igPsx2VisualContext *cast;
+        igVisualContext *current;
+        igVisualContext *context;
+        u8 color[4];
+
+        current = D_00486518->context;
+        if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+            cast = (igPsx2VisualContext *)current;
+        } else {
+            cast = NULL;
+        }
+        {
+            igRef<igPsx2VisualContext> ref = cast;
+            func_001B5B10(ref, 0x6C00 - (s16)(16.0f * cam->unk168), 0x7200 - (s16)(16.0f * cam->unk16C));
+        }
+        context = D_00486518->context;
+        func_003224B0(D_00486518);
+        func_00321F60(D_00486518, 0x20000000);
+        context->vfunc358(false);
+        context->vfunc3A0(7);
+        context->vfunc3A8(true);
+        context->vfunc1C8(0, false);
+        color[0] = 0;
+        color[1] = 0;
+        color[2] = 0x80;
+        color[3] = 0;
+        func_00322940(D_00486518, color, 320.0f);
+        context->vfuncE4((igVertexArray *)cam->device);
+        context->vfunc110(5, cam->count - 2, 0);
+        context->vfunc3A0(3);
+        context->vfunc358(true);
+        func_00321F60(D_00486518, 0);
+        func_00321F60(D_00486518, 0);
+        func_002B41A0(cam);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B41A0);
 
