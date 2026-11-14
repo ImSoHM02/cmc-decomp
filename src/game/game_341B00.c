@@ -74,7 +74,7 @@ s32 func_00318890(u16 flag);
 s32 func_003189D0(u16 start, u16 count);
 s32 func_0032E310(s32 arg0, s32 arg1);
 UnkCardData *func_0038C420(u8 card);
-s32 func_0036A5B0(void *arg0, u16 arg1, u16 arg2);
+s32 func_0036A5B0(void *board, s32 x, s32 y);
 
 UnkIntNode *func_00341B00(UnkIntNode *node, s32 flags);
 void func_00341B60(UnkIntNode *node);
@@ -450,7 +450,6 @@ void func_00342960(UnkTextBuf *pkt) {
     }
 }
 
-#ifdef NON_MATCHING
 void func_003429F0(UnkTextBuf *pkt) {
     s32 i;
 
@@ -459,9 +458,6 @@ void func_003429F0(UnkTextBuf *pkt) {
         func_0030A800(pkt, D_0041BE60[func_0036A5B0(D_005033A0, D_004FE920, D_004FE922)][i], 3);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003429F0);
-#endif
 
 void func_00342A90(UnkTextBuf *pkt) {
     func_0030A320(pkt, D_004FE920);

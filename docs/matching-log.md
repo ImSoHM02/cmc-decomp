@@ -8480,3 +8480,8 @@ Guarded drafts that `tools/similar.py` pairs with a matched twin (2026-11-14).
   `vfuncA8`/`vfuncAC__12igPsx2Thread` (exact, 308 B), the six `vfuncDC__*MetaFieldFPvi`
   (140 B, masked; one exact pair, `igLongMetaField` and `igUnsignedLongMetaField`), `func_001FEF30`/`func_001FEFB0` (exact, 120 B). Matching one of a
   pair gives the other.
+
+## gametwin3
+- Exact (5): `func_002D09A0` (game_2CF6A0, 196 B; the two `func_0032E310` results into `u8 to`/`u8 from` before the actor addresses), `func_002D1CF0` (game_2CF6A0, 388 B; twin `func_002CF360`'s loop shape, locals declared part, show, code for the colouring), `func_003429F0` (game_341B00, 160 B; the loop IV no longer differs; the unit's `func_0036A5B0` prototype brought to its definition's `s32 x, s32 y` gives the argument load order), `func_002F76B0` (game_2F5850, 284 B; `u16 id` read first, an `s32 cmd = id;` copy after the early returns for the second `andi`), `func_0037CFF0` (game_378090, 100 B; side read first, `s8 page` as `func_0037C9F0`, the offset store last).
+- Guarded: `func_002C2420` at 2 diff (`addu` operand order), equiv and behav OK. `func_002F6B20` two more tries in its row.
+- Skipped: `func_002CF6A0`, `func_002F8A50` (known difference 20), `func_00331060` (12); `func_002BB8F0`, `func_0035A3A0` (colouring rows), `func_00302BD0`/`func_003039A0` (delay slots, row), `func_00341B00` (looks like a real `UnkIntNode` destructor; rename first).

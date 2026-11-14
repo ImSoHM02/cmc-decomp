@@ -392,21 +392,19 @@ s32 func_002D0710(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D0720);
 
-#ifdef NON_MATCHING
 /* Copies actor op[1]'s state (0x134-0x16F) and card data (0x24 bytes) to actor op[0]. */
 s32 func_002D09A0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    UnkActor *dst = &D_004FEA30[(u8)func_0032E310(op[0], 0)];
-    UnkActor *src = &D_004FEA30[(u8)func_0032E310(op[1], 0)];
+    u8 to = func_0032E310(op[0], 0);
+    u8 from = func_0032E310(op[1], 0);
+    UnkActor *dst = &D_004FEA30[to];
+    UnkActor *src = &D_004FEA30[from];
 
     memcpy(&dst->pad134, &src->pad134, 0x3C);
     memcpy(dst->info, src->info, 0x24);
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D09A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D0A70);
 
@@ -823,16 +821,23 @@ s32 func_002D1C60(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Shows (op[2] != 0) or hides part op[1] of the models of the actors op[0] names. */
 s32 func_002D1CF0(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 code = op[0];
-    u8 part = op[1];
-    u8 show = op[2] ? 1 : 0;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i;
+    u8 part;
+    u8 show;
+    s32 code;
 
-    for (i = code == 0xFF ? 0 : func_0032E310(code, 0); i >= 0;) {
+    code = op[0];
+    part = op[1];
+    show = op[2] ? 1 : 0;
+    if (code == 0xFF) {
+        i = 0;
+    } else {
+        i = func_0032E310(code, 0);
+    }
+    while (i >= 0) {
         UnkActor *actor = &D_004FEA30[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000) && actor != NULL && (actor->flags & 1)) {
@@ -847,8 +852,12 @@ s32 func_002D1CF0(void) {
             if (i >= 32) {
                 break;
             }
-        } else if (code >= 0x40 && code < 0x80) {
-            i = func_0032E090(code - 0x40, i);
+        } else if (code >= 0x40) {
+            if (code < 0x80) {
+                i = func_0032E090(code - 0x40, i);
+            } else {
+                break;
+            }
         } else {
             break;
         }
@@ -856,9 +865,6 @@ s32 func_002D1CF0(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1CF0);
-#endif
 
 s32 func_002D1E80(void) {
     return 1;
