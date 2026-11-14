@@ -183,6 +183,124 @@ if "fast_fptosi" in WANT:
     for ad, sz, m, ops in cs.disasm_lite(bytes(code), FF):
         print("   %08x %-6s %s" % (ad, m, ops))
 
+if "alignlabel" in WANT:
+    # 2.3.3's label alignment in loops (kd33; docs/compiler-id.md "Label alignment port (cpatch12)"). 2.3.3's IR
+    # label handler 0x434cf0 emits `p2alignl 3` (0x4957d0) at the end of the block that falls into a new label
+    # when that block's loop weight (+0x28) is at least 8, and its layout 0x4a97a0 turns the directive into
+    # `nop` words until the address is 0 mod 8. 2.3 has neither the opcode nor the layout case, so no 2.3.3
+    # code is copied: the label handler's twin 0x433170 marks the label's new block (a word +0x30 holding the
+    # block's own address; 2.3's blocks, made only by 0x491610, grow from 0x30 to 0x34 bytes, zero-filled),
+    # and 2.3's layout 0x4a6ef0, before it gives a marked block its address, appends a `nop` (0xb8) to the
+    # previous block when the address is 4 mod 8. Not reproduced: 2.3.3's -O4,s guard ([0x557c4d]; every
+    # unit built with this compiler uses -O4,p) and the directive's own place in the falling block.
+    while len(sec) < 0x600:  # raw size stays a multiple of the file alignment (0x200)
+        sec.append(0)
+    AL = S + 0x400
+    code = bytearray()
+
+    def rel(op, tgt):
+        code.extend(op)
+        code.extend(struct.pack("<i", tgt - (AL + len(code) + 4)))
+
+    def glob(op, g, base):
+        code.extend(op)
+        code.extend(struct.pack("<i", g - base))
+
+    # LH: called by 0x433170 in place of its call to the block binder 0x4916f0 (argument: the label).
+    code += bytes.fromhex("e800000000 58")                       # call/pop: eax = AL+5
+    base = AL + 5
+    glob(b"\x8b\x88", 0x50C604, base)                            # mov ecx,[current block]
+    # edx = 1 when the falling block's weight is at least 8, except for an empty block after an unconditional
+    # jump (b 0x39, j 0x3a, jr 0x3b): 2.3.3's directive goes into that unreachable block, which is dropped.
+    lh = len(code)
+    code += bytes.fromhex("31d2 85c9 7400"); l1 = [len(code) - 1]
+    code += bytes.fromhex("6683792c00 7500"); w = [len(code) - 1]
+    code += bytes.fromhex("8b5104 85d2 7400"); w.append(len(code) - 1)
+    code += bytes.fromhex("8b5218 85d2 7400"); w.append(len(code) - 1)
+    code += bytes.fromhex("0fb75220 83ea39 83fa02 ba00000000 7600"); l1.append(len(code) - 1)
+    for k in w:
+        code[k] = len(code) - (k + 1)
+    code += bytes.fromhex("31d2 83792808 0f9dc2")
+    for k in l1:
+        code[k] = len(code) - (k + 1)
+    code += bytes.fromhex("52 50 ff74240c")                      # push edx; push eax; push label
+    rel(b"\xe8", 0x4916F0)                                       # bind the label (new block if needed)
+    code += bytes.fromhex("59 58 5a 85d2 7409")                  # pop; pop base; pop edx; je ret
+    glob(b"\x8b\x88", 0x50C604, base)                            # mov ecx,[current block] (the label's)
+    code += bytes.fromhex("894930 c3")                           # mov [ecx+0x30],ecx; ret
+    LAY = AL + len(code)
+    # LAY: called by 0x4a6ef0 at 0x4a6f18 in place of `mov eax,[0x502178]`; edi is the block to place.
+    code += bytes.fromhex("e800000000 5a 52")                    # edx = LAY+5; push edx
+    base = LAY + 5
+    j = []
+    code += bytes.fromhex("397f30 7500"); j.append(len(code) - 1)          # marked?
+    glob(b"\x8b\x82", 0x502178, base)                            # mov eax,[address]
+    glob(b"\x2b\x82", 0x50A93C, base)                            # sub eax,[function start]
+    code += bytes.fromhex("a804 7400"); j.append(len(code) - 1)            # 4 mod 8?
+    code += bytes.fromhex("8b4704 85c0 7400"); j.append(len(code) - 1)     # previous block
+    code += bytes.fromhex("3938 7500"); j.append(len(code) - 1)            # whose next is this one
+    # 2.3's layout and its encoder put a block's instruction flagged 0x40000000 (the delay slot) after all the
+    # others, so the `nop` would land in the slot: that instruction is moved to the end of the list instead
+    # and its flag cleared (its address is already given), and the `nop` follows it.
+    code += bytes.fromhex("8b4814")                              # mov ecx,[eax+0x14] (first)
+    find = len(code)
+    code += bytes.fromhex("85c9 7400"); nf = len(code) - 1      # none flagged: nothing to move
+    code += bytes.fromhex("f6410f40 7504 8b09")                  # test byte [ecx+0xf],0x40; jne found; next
+    code += bytes([0xEB, (find - (len(code) + 2)) & 0xFF])
+    code += bytes.fromhex("3b4818 7400"); cl = len(code) - 1    # found: already last?
+    code += bytes.fromhex("50 51 51")                            # push block; push ins; push ins
+    rel(b"\xe8", 0x491830)                                       # unlink it
+    code += bytes.fromhex("59 8b0c24 8b442404 51 ff7018")       # push ins; push block's last
+    rel(b"\xe8", 0x4918C0)                                       # insert it after the last
+    code += bytes.fromhex("83c408 59 58")
+    code[cl] = len(code) - (cl + 1)
+    code += bytes.fromhex("80610fbf")                            # and byte [ecx+0xf],0xbf
+    code[nf] = len(code) - (nf + 1)
+    code += bytes.fromhex("8b4018 85c0 7400"); j.append(len(code) - 1)     # its last instruction
+    code += bytes.fromhex("50 68b8000000")                       # push last; push nop
+    rel(b"\xe8", 0x4914C0)                                       # new instruction
+    code += bytes.fromhex("59 50 ff742404")                      # pop; push new; push last
+    rel(b"\xe8", 0x4918C0)                                       # insert after the last
+    code += bytes.fromhex("59")                                  # pop (new stays as the argument)
+    rel(b"\xe8", 0x4A6E80)                                       # give it its address
+    code += bytes.fromhex("59 59")
+    out = len(code)
+    for k in j:
+        code[k] = out - (k + 1)
+    code += bytes.fromhex("5a")                                  # pop edx
+    glob(b"\x8b\x82", 0x502178, base)                            # mov eax,[address]
+    code += bytes.fromhex("c3")
+    assert len(code) <= 0x200
+    sec[AL - S:AL - S + len(code)] = code
+    for ad, sz, m, ops in cs.disasm_lite(bytes(code), AL):
+        print("   %08x %-6s %s" % (ad, m, ops))
+    c = off(d, 0x43318E)  # label handler: call 0x4916f0 -> LH
+    assert d[c] == 0xE8 and struct.unpack_from("<i", d, c + 1)[0] == 0x4916F0 - 0x433193
+    d[c + 1:c + 5] = struct.pack("<i", AL - 0x433193)
+    c = off(d, 0x4A6F18)  # layout: mov eax,[0x502178] -> call LAY
+    assert d[c:c + 5] == bytes.fromhex("a178215000")
+    d[c:c + 5] = b"\xe8" + struct.pack("<i", LAY - 0x4A6F1D)
+    # The replaced instruction's address word (0x4a6f19) has a base relocation; the loader would add the image's
+    # displacement to the call's offset, so that entry becomes an IMAGE_REL_BASED_ABSOLUTE (skipped) one.
+    pe_, opt_, ss_ = secs(d)
+    rl = struct.unpack_from("<I", d, pe_ + 24 + 96 + 5 * 8)[0]  # data directory 5: base relocations (RVA)
+    rsz = struct.unpack_from("<I", d, pe_ + 24 + 96 + 5 * 8 + 4)[0]
+    p, hits = off(d, 0x400000 + rl), 0
+    end = p + rsz
+    while p < end:
+        page, bsz = struct.unpack_from("<II", d, p)
+        for e in range(p + 8, p + bsz, 2):
+            w = struct.unpack_from("<H", d, e)[0]
+            if w >> 12 == 3 and page + (w & 0xFFF) == 0x4A6F19 - 0x400000:
+                struct.pack_into("<H", d, e, 0)
+                hits += 1
+        p += bsz
+    assert hits == 1
+    for a in (0x491611, 0x49161B):  # block size 0x30 -> 0x34 (allocation and zero fill)
+        c = off(d, a)
+        assert d[c:c + 2] == b"\x6a\x30"
+        d[c + 1] = 0x34
+
 pe, opt, ss = secs(d)  # new section after .reloc
 n = len(ss)
 last = ss[-1]
