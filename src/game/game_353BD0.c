@@ -100,7 +100,7 @@ s32 func_00359F40(UnkTextBuf *pkt);
 s32 func_00354A60(UnkTextBuf *pkt); s32 func_00355070(UnkTextBuf *pkt); s32 func_003555E0(void); s32 func_00355970(void);
  s32 func_00355E80(UnkTextBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
 s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
-s32 func_00357A50(void);  s32 func_00357FC0(void); s32 func_00357FD0(void);
+s32 func_00357A50(UnkTextBuf *pkt);  s32 func_00357FC0(void); s32 func_00357FD0(void);
 s32 func_00357FE0(void); s32 func_00357FF0(void); s32 func_00358000(void); s32 func_00358010(void);
 s32 func_003581B0(void); s32 func_00358790(UnkTextBuf *pkt); s32 func_00358AF0(void); s32 func_00358D70(void);
 s32 func_00359380(UnkTextBuf *pkt, UnkTextBuf *text, u8 *flag); s32 func_003598C0(void); s32 func_003598D0(void); s32 func_003598E0(void);
@@ -189,8 +189,15 @@ s32 func_003542F0(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003542F0);
 #endif
 
+/* The two sides' battle states (game_37E970's UnkSavedState): current and saved, and an id each. */
+typedef struct UnkSavedState353 {
+    /* 0x00 */ UnkBattleState *cur[2];
+    /* 0x08 */ UnkBattleState *saved[2];
+    /* 0x10 */ u16 ids[2];
+} UnkSavedState353;
+
 extern "C" {
-extern UnkBattleState *D_00493350[2];
+extern UnkSavedState353 D_00493350;
 extern u8 D_00424270[];
 extern u8 D_00424280[];
 extern s8 D_004215D0[];
@@ -887,7 +894,41 @@ s32 func_00357A40(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: the game keeps the else head (lui) as a pad after its copy in the bne slot, and orders the 156 divisor first; see docs/hard-functions.md */
+/* Packet writer: each side's id (0xF0 when unset, else id / 5 as hundred-fifty-sixes and the
+ * rest), then 0 or 1 as func_00357950 writes it for option 3. */
+s32 func_00357A50(UnkTextBuf *pkt) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (D_00493350.ids[i] == 0xFFFF) {
+            func_0030A2E0(pkt, 0xF0);
+        } else {
+            u16 n = D_00493350.ids[i] / 5;
+            func_0030A2E0(pkt, (n / 156) << 8 | n % 156);
+        }
+    }
+    if (D_004934C8.menu.values[2] == 1) {
+        if (D_004934C8.menu.values[0] == 3) {
+            pkt->data[pkt->writePos++] = 0;
+        } else {
+            pkt->data[pkt->writePos++] = 1;
+        }
+    } else if (D_004934C8.menu.values[3] == 1) {
+        if (D_004934C8.menu.values[1] == 3) {
+            pkt->data[pkt->writePos++] = 0;
+        } else {
+            pkt->data[pkt->writePos++] = 1;
+        }
+    } else {
+        pkt->data[pkt->writePos++] = 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00357A50);
+#endif
 
 s32 func_00357BF0(UnkTextBuf *pkt) {
     if (D_004934C8.menu.values[2] == 1 || D_004934C8.menu.values[3] == 1) {
@@ -982,7 +1023,7 @@ s32 func_00358790(UnkTextBuf *pkt) {
     side = D_0048FDE0.vars.side;
     tmp.info = &tmp.infoData;
     id = D_004934B8[D_004934C8.menu.index];
-    part = &D_00493350[side]->parts[id];
+    part = &D_00493350.cur[side]->parts[id];
     tmp.info->level = part->unk0_8;
     tmp.info->exp = part->unk0_1;
     tmp.info->owner = side;
