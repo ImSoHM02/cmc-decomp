@@ -361,7 +361,42 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E9E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EB50);
 
+/* A track seen as plain data, for the destructor's store of the base vtable at 0xA4. */
+typedef struct UnkTrackVptr {
+    /* 0x00 */ char pad00[0xA4];
+    /* 0xA4 */ void *vtbl;
+} UnkTrackVptr;
+
+extern "C" {
+extern void *D_0046E2B0[];
+UnkTrack *func_0032EF00(UnkTrack *track, s32 flags);
+}
+
+#ifdef NON_MATCHING
+/* The base track's deleting destructor: the base vtable, reset(), the six references' and
+ * the two upper references' inline destructors, then the reference array's destructor. */
+UnkTrack *func_0032EF00(UnkTrack *track, s32 flags) {
+    if (track != NULL) {
+        ((UnkTrackVptr *)track)->vtbl = D_0046E2B0;
+        track->reset();
+        track->ref34.~igRef();
+        track->ref30.~igRef();
+        track->ref20.~igRef();
+        track->ref1C.~igRef();
+        track->ref18.~igRef();
+        track->ref14.~igRef();
+        track->ref10.~igRef();
+        track->ref0C.~igRef();
+        func_0032E6F0(track, 0);
+        if ((s16)flags > 0) {
+            func_0014F780(track);
+        }
+    }
+    return track;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EF00);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F180);
 
