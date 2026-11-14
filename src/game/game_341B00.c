@@ -4,6 +4,7 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/cardman.h"
+#include "game/layer2d.h"
 
 /* Battle-screen file: an int list (func_00341B00-func_00341D70), then the builders of the
  * command packets the battle screens send (func_00341DC0 on). A packet is a text buffer
@@ -14,6 +15,23 @@
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
+extern "C" {
+/* The battle menu's entries (bits) and their count, the selected actor and the side to play,
+ * under the split's names. */
+extern u16 D_00503378;
+extern u8 D_00503370;
+extern u8 D_0050323B;
+extern u8 D_0050323C;
+extern u8 D_0048FF30;
+extern UnkPlayer D_004906A8[];
+
+UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other);
+UnkUnit *func_0031C370(UnkUnit *unit, s32 flags);
+s32 func_003270B0(void);
+void func_00393C50(void);
+s32 func_003919D0(UnkActor *actor);
+s32 func_00393540(UnkActor *actor);
+}
 /* A node of the int list: the value, then the previous and next nodes. */
 typedef struct UnkIntNode {
     /* 0x00 */ s32 value;
@@ -265,7 +283,114 @@ void func_00341FF0(UnkTextBuf *pkt) {
     func_0030A2E0(pkt, (unit->height << 8) / 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342090);
+/* Builds the selected actor's command menu packet: the entries the actor allows (bits of
+ * D_00503378, counted in D_00503370), the window size from the count, one byte per entry
+ * (0x13-0x17, 0xA5, 0xA6, 0x61) and 0xF0 up to eight. */
+extern "C" void func_00342090(UnkTextBuf *pkt) {
+    UnkUnit unit;
+    UnkActor *actor;
+    UnkActorInfo *info;
+    u8 notMine;
+    u8 over;
+    s32 i;
+
+    func_0031C120(&unit, D_004FE0D0->units[0x2D]);
+    actor = &D_004FEA30[D_0050323B];
+    over = 0;
+    notMine = D_0048FF30 == actor->info->owner ? 0 : 1;
+    D_00503378 = 0;
+    D_00503370 = 0;
+    func_003270B0();
+    info = actor->info;
+    if ((u16)actor->unk140 > D_004906A8[info->owner].unk00) {
+        over = 1;
+    }
+    if (notMine != 0 || info->bits11.bit0) {
+        D_00503378 |= 0x100;
+        D_00503370++;
+    } else if (info->bits10.bit3 == 1) {
+        if (!info->bits11.bit1 && over == 0) {
+            D_0050323C = 0;
+            D_00503378 |= 4;
+            D_00503370++;
+        }
+        D_00503378 |= 0x100;
+        D_00503370++;
+    } else {
+        func_00393C50();
+        info = actor->info;
+        if (!info->bits11.bit1 && over == 0) {
+            D_0050323C = 0;
+            D_00503378 |= 8;
+            D_00503370++;
+        }
+        if (actor->bits155.bit0 && over == 0 && actor->info->fields11b.kind != 3 && D_0050323B != 0 &&
+            D_0050323B != 0x10) {
+            D_00503378 |= 0x10;
+            D_00503370++;
+        }
+        info = actor->info;
+        if (!info->bits11.bit1 && info->fields11b.kind != 3 && func_003919D0(actor)) {
+            D_00503378 |= 0x20;
+            D_00503370++;
+        }
+        info = actor->info;
+        if (!info->bits11.bit1 && info->fields11b.kind != 3 && over == 0 &&
+            func_00393540(actor)) {
+            D_00503378 |= 0x40;
+            D_00503370++;
+        }
+        info = actor->info;
+        if (!info->bits11.bit1 && info->fields11b.kind != 3 && actor->bits134.bit7) {
+            D_00503378 |= 0x80;
+            D_00503370++;
+        }
+        info = actor->info;
+        if (!info->bits11.bit1) {
+            D_00503378 |= 0x100;
+            D_00503370++;
+        }
+        info = actor->info;
+        if (info->bits11.bit1 == 1 || func_00318890(0x404)) {
+            D_00503378 |= 0x400;
+            D_00503370++;
+        }
+    }
+    func_0030A2E0(pkt, D_00503370 * 0x300 - 0x200);
+    func_0030A2E0(pkt, D_00503370 * 0x300 - 0x200);
+    func_0030A2E0(pkt, D_00503370 * 0x18);
+    func_0030A2E0(pkt, D_00503370 * 0x18);
+    func_0030A2E0(pkt, D_00503370 * 0x18);
+    func_0030A2E0(pkt, D_00503370 * 0x300);
+    if (D_00503378 & 4) {
+        pkt->data[pkt->writePos++] = 0x13;
+    }
+    if (D_00503378 & 8) {
+        pkt->data[pkt->writePos++] = 0x14;
+    }
+    if (D_00503378 & 0x10) {
+        pkt->data[pkt->writePos++] = 0x15;
+    }
+    if (D_00503378 & 0x20) {
+        pkt->data[pkt->writePos++] = 0x16;
+    }
+    if (D_00503378 & 0x40) {
+        pkt->data[pkt->writePos++] = 0xA6;
+    }
+    if (D_00503378 & 0x80) {
+        pkt->data[pkt->writePos++] = 0xA5;
+    }
+    if (D_00503378 & 0x100) {
+        pkt->data[pkt->writePos++] = 0x17;
+    }
+    if (D_00503378 & 0x400) {
+        pkt->data[pkt->writePos++] = 0x61;
+    }
+    for (i = D_00503370; i < 8; i++) {
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    func_0031C370(&unit, 0);
+}
 
 void func_00342700(UnkTextBuf *pkt) {
     if (D_0048FDE0.vars.side == 0) {
