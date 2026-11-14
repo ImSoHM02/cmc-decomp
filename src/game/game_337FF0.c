@@ -481,7 +481,46 @@ s32 func_0033A8F0(UnkActor2 *actor, s32 value) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A910);
 
+#ifdef NON_MATCHING
+typedef struct UnkVec4f337 {
+    f32 x, y, z, w;
+} UnkVec4f337;
+
+extern "C" {
+extern UnkCamSlots *D_004877F0;
+UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
+igMatrix44f *func_002B3060(UnkCamNode *cam);
+void func_001DD3F0(UnkVec4f337 *out, UnkVec4f337 *in, igMatrix44f *m);
+}
+
+/* NonMatching: 1.0f and 2.0f in each other's FPR; see docs/hard-functions.md */
+/* Projects the point `pos` + `offset` through camera node `index` (0 when negative) onto the
+ * 640x448 screen: out[0] and out[1] are its x and y. */
+extern "C" void func_0033AA10(UnkVec4f337 *pos, f32 *out, s32 index, UnkVec4f337 *offset) {
+    UnkVec4f337 v;
+    UnkCamNode *cam;
+
+    v.x = pos->x;
+    v.y = pos->y;
+    v.z = pos->z;
+    v.w = pos->w;
+    if (index < 0) {
+        index = 0;
+    }
+    cam = func_002B4AB0(D_004877F0, index);
+    v.x += offset->x;
+    v.y += offset->y;
+    v.z += offset->z;
+    v.w += offset->w;
+    v.w = 1.0f;
+    func_001DD3F0(&v, &v, &cam->matrix);
+    func_001DD3F0(&v, &v, func_002B3060(cam));
+    out[0] = 640.0f * (1.0f + v.x / v.z) / 2.0f;
+    out[1] = 448.0f * (1.0f - v.y / v.z) / 2.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
+#endif
 
 extern "C" {
 void func_0032E9E0(UnkRefArray *array, UnkRefArray *from);
