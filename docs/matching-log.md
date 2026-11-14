@@ -7872,3 +7872,12 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch458. All exact and bare,
 - Second try: `func_00154110` (pool by record name, 264): C89 `igMemoryPool* pool; int i;` at the top for the s1/s2 colouring (block-scoped gave them swapped).
 - Third try: `func_00174180` (unlinks the bins' chunks in a range, 276): the state word cleared is at 0x30, not `_top2C` (new field `_chunk30`); an `igArenaBin* bin` pointer stepped with `bin++` at the loop's end (an indexed `&state->_bins[i]` left the multiply in); `int i;` declared before `bin` for the t0/t1 colouring.
 - `func_00155E00` not tried: `D_00470AE0` (the pool-table stack depth) is written only by `func_001593A0`/`func_00159400`/`func_00159480`, plain matched C push/pop functions; no interrupt or thread writer, so ruling ps2l18's evidence for `volatile` is missing. The reload in the loop follows from the call; the extra `nop`s after its loads (`lw; slti; nop; beqz` and `lw; nop; nop; bgtz`) are unexplained.
+
+## alch465
+alchemy_1DDC30 40-80-instruction band (chain alch1ddc), after alch460. Full build OK.
+- `func_00219930` (212 bytes, first try): `igRef<igDriverDatabase> database = func_0021C130(factory, name);` built in place (no NULL init), the capability manager's slot 0x58 (`igCapabilityManager*` parameter, from the caller passing it through), `func_0013DC60(..., true)`.
+- `func_002087A0` (136, first try): func_00208730's twin with the out-of-line push/pop pair `func_00201A90`/`func_00201B60` of `_normalizeNormalsEnable` around func_00209FF0; `struct UnkMorphNode;` and a func_00220BB0 prototype above it.
+- `func_00205670` (136, first try): func_00204560's model-view top lookup as the template; `extern UnkGeometryDrawNode* D_00473CA8;` (view guess: only slot 0x9C seen).
+- igCommonTraversal `vfunc58` (236): guarded, 8 diff lines, registers only (the pop's manager/index swap); row.
+- igPsx2EnvironmentMapShader `vfuncAC` (168): instructions exact, but the function-local `static igVec4f origin(0, 0, 0, 1)` lands in our .bss where the target's D_0043AB00..0C are in the unit's .data; equiv_check WARN (data symbols), left in assembly; row.
+- Skipped: `__dt__10igGeometryFv`, `__dt__10igUserInfoFv` (need destructor declarations in the class headers); the 32-instruction band is mostly out-of-line `igRef<T>` deleting destructors (`func_002225D0` and its neighbours), compiler-generated.
