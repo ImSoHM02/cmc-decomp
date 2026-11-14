@@ -795,7 +795,21 @@ extern "C" u32 func_0033FA90(UnkLightColor *obj) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FAA0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FBD0);
+extern "C" void func_0033FBD0(UnkLight *light) {
+    u32 flags = light->flags;
+    s32 i;
+    s32 off;
+
+    if (flags & 1) {
+        i = 0;
+        if (flags & 8) {
+            for (off = 0; i < light->unk3E; i++) {
+                func_0033E320((UnkClutQuad33D *)((u8 *)light->entries + off), light->level, light->unk78, light->unk3D, light->flags);
+                off += sizeof(UnkSlot33D);
+            }
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 extern f32 D_0049339C;
