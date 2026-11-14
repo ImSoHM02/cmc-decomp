@@ -63,7 +63,7 @@ public:
     virtual void vfuncE0(unsigned char drivenChannels); /* 0xE0 stores _drivenChannels and makes or drops the channel lists (alch394) */ /* hand: rename41 */
     virtual int vfuncE4(int channel); /* 0xE4 */ /* hand: alch14 */
     virtual unsigned char vfuncE8(); /* 0xE8 */ /* hand: alch9 */
-    virtual void vfuncEC(); /* 0xEC placeholder, signature unknown */
+    virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out); /* 0xEC sets key index's in and out tangents in the list of the driven channel bit (8/4/2/1) */ /* hand: rename45 */
     virtual void vfuncF0(long offset); /* 0xF0 */ /* hand: alch9 */
     virtual long vfuncF4(); /* 0xF4 */ /* hand: alch9 */
     virtual void vfuncF8(long duration); /* 0xF8 */ /* hand: alch9 */

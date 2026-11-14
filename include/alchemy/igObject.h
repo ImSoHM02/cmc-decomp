@@ -25,8 +25,8 @@ public:
     virtual void vfunc0C(); /* 0x0C placeholder, signature unknown */
     virtual void vfunc10(igObject* source); /* 0x10 empty; func_001604D0 (deep copy) calls it with the source after the fields */ /* hand: rename12 */
     virtual void vfunc14(igObject* source); /* 0x14 empty; func_001605A0 (shallow copy) calls it with the source after the fields */ /* hand: rename12 */
-    virtual bool vfunc18(); /* 0x18 placeholder; returns true (hand: alchfix1) */
-    virtual bool vfunc1C(); /* 0x1C placeholder; returns true (hand: alchfix1) */
+    virtual bool vfunc18(igObject* other); /* 0x18 returns true; func_00160650 ends with it after comparing the fields (hand: alchfix1, rename45) */
+    virtual bool vfunc1C(igObject* other); /* 0x1C returns true; func_00160750 ends with it after comparing the fields (hand: alchfix1, rename45) */
     virtual void vfunc20(int arg); /* 0x20 */ /* hand: alch23, igNode's override passes a1 on and tests it */
     virtual void vfunc24(); /* 0x24 placeholder, signature unknown */
     virtual void vfunc28(); /* 0x28 placeholder, signature unknown */

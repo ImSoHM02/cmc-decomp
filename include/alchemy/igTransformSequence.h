@@ -50,7 +50,7 @@ public:
     virtual void vfuncE0(unsigned char drivenChannels) = 0; /* 0xE0 pure (0 in the vtable): sets the driven-channel mask (igTransformSequence1_5) */ /* hand: toolsfix4, rename41 */
     virtual int vfuncE4(int channel) = 0; /* 0xE4 */ /* hand: alch14 */
     virtual unsigned char vfuncE8() = 0; /* 0xE8 */ /* hand: alch9 */
-    virtual void vfuncEC() = 0; /* 0xEC placeholder, pure (0 in the vtable) */ /* hand: toolsfix4 */
+    virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) = 0; /* 0xEC pure (0 in the vtable): sets a key's in and out tangents (igTransformSequence1_5) */ /* hand: toolsfix4, rename45 */
     virtual void vfuncF0(long offset) = 0; /* 0xF0 */ /* hand: alch9 */
     virtual long vfuncF4() = 0; /* 0xF4 */ /* hand: alch9 */
     virtual void vfuncF8(long duration) = 0; /* 0xF8 */ /* hand: alch9 */

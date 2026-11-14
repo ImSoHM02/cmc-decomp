@@ -16330,7 +16330,19 @@ int igNode::vfunc70() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc78__6igNodeFv);
+/* Puts group between the node and each of its parents: the parent's slot for the node gets
+   group and the parent lets the node go, then the node becomes group's child. */
+void igNode::vfunc78(igGroup* group) {
+    igRef<igNode> self = this;
+    int i;
+    for (i = vfunc54() - 1; i >= 0; i--) {
+        igGroup* parent = (igGroup*)vfunc58(i);
+        igNodeList* children = parent->_childList;
+        parent->vfunc84(children->find(this), group);
+        func_00214590(parent, this);
+    }
+    func_00214250(group, this);
+}
 
 void igNode::vfunc30(bool reset) {
     igObject::vfunc30(reset);
@@ -18524,7 +18536,30 @@ void igTransformSequence1_5::vfuncE0(unsigned char drivenChannels) {
     _interpolationDataScale = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncEC__22igTransformSequence1_5Fv);
+#ifdef NON_MATCHING
+/* Sets key index's in and out tangents (2 * index and 2 * index + 1) in the interpolation list
+   of the driven channel bit (1 translation, 2 or 4 rotation, 8 scale), sizing an empty list to
+   two entries per key first. */
+void igTransformSequence1_5::vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) {
+    if (_drivenChannels & channel) {
+        igVec3fList* list = NULL;
+        if (channel & 1) {
+            list = _interpolationDataTranslation;
+        } else if (channel & 2 || channel & 4) {
+            list = _interpolationDataRotation;
+        } else if (channel & 8) {
+            list = _interpolationDataScale;
+        }
+        if (list->_count == 0) {
+            list->setCount(_timeListLong->getCount() * 2, sizeof(igVec3f));
+        }
+        list->set(index * 2, *in);
+        list->set(index * 2 + 1, *out);
+    }
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncEC__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f);
+#endif
 
 igQuaternionf* igTransformSequence1_5::vfuncB8(int index) {
     if (_drivenChannels & 4) {

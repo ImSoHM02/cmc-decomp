@@ -9413,7 +9413,6 @@ extern "C" void func_00134CC0(void* table) {
 }
 
 extern "C" void func_00188EC0();
-extern "C" igArkCore* func_00134F50(igArkCore* core);
 extern "C" void func_00135060(igArkCore* core);
 extern "C" void func_00135790(igArkCore* core);
 extern "C" void func_00134EF0(igArkCore* core, int version);
@@ -9427,10 +9426,7 @@ extern "C" void func_00134CD0(int version) {
         const_cast<igResult&>(D_0042B270)._code = 0;
         const_cast<igResult&>(D_0042B278)._code = 1;
         func_00188EC0();
-        igArkCore* core = (igArkCore*)igArkCore::operator new(0x39C);
-        if (core) {
-            core = func_00134F50(core);
-        }
+        igArkCore* core = new igArkCore;
         D_00470908 = core;
         func_00135060(core);
         igStringObj::registerClass();
@@ -9489,53 +9485,51 @@ extern "C" void func_00134EF0(igArkCore* core, int version) {
     }
 }
 
-/* Initialises the ark core's fields (called from func_00134CD0); returns core. */
-extern "C" igArkCore* func_00134F50(igArkCore* core) {
-    core->_unknown394._string = NULL;
-    core->_unknown398._string = NULL;
-    core->_unknown14 = false;
-    core->_unknown15 = false;
-    core->_unknown16 = false;
-    core->_poolsReady = false;
-    core->_metaObjectList = NULL;
-    core->_unknown30 = NULL;
-    core->_unknown20 = NULL;
-    core->_unknown24 = NULL;
-    core->_unknown28 = NULL;
-    core->_unknown2C = NULL;
-    core->_registry = NULL;
-    core->_unknown44 = NULL;
-    core->_unknown48 = NULL;
-    core->_unknown70 = false;
-    core->_unknown71 = false;
-    core->_unknown72 = false;
-    core->_unknown73 = false;
-    core->_unknown74 = false;
-    core->_failOnDllVersionMismatch = false;
-    core->_unknown76 = false;
-    core->_unknown78 = 0x80000;
-    core->_unknown7C = -1;
-    core->_unknown80 = -1;
-    core->_unknown84 = -1;
-    core->_unknown88 = -1;
-    core->_unknown8C[0] = 0;
-    core->_unknown10C[0] = 0;
-    core->_unknown18C[0] = 0;
-    core->_eventTrackerFileName[0] = 0;
-    core->_symbolsFileName[0] = 0;
-    core->_symbolTable = NULL;
-    core->_eventTracker = NULL;
-    core->_metaObjectPool = NULL;
-    core->_unknown5C = false;
-    core->_unknown60 = NULL;
-    core->_unknown58 = NULL;
-    core->_unknown64 = NULL;
-    core->_unknown68 = NULL;
-    core->_driverDatabase = NULL;
-    core->_vTablePointerOffset = 0;
-    core->_unknown4C = NULL;
-    core->_unknown6C = NULL;
-    return core;
+/* The ark core's constructor (func_00134CD0): the two counted strings start empty, the rest
+   of the fields are cleared. */
+igArkCore::igArkCore() {
+    _unknown14 = false;
+    _unknown15 = false;
+    _unknown16 = false;
+    _poolsReady = false;
+    _metaObjectList = NULL;
+    _unknown30 = NULL;
+    _unknown20 = NULL;
+    _unknown24 = NULL;
+    _unknown28 = NULL;
+    _unknown2C = NULL;
+    _registry = NULL;
+    _unknown44 = NULL;
+    _unknown48 = NULL;
+    _unknown70 = false;
+    _unknown71 = false;
+    _unknown72 = false;
+    _unknown73 = false;
+    _unknown74 = false;
+    _failOnDllVersionMismatch = false;
+    _unknown76 = false;
+    _unknown78 = 0x80000;
+    _unknown7C = -1;
+    _unknown80 = -1;
+    _unknown84 = -1;
+    _unknown88 = -1;
+    _unknown8C[0] = 0;
+    _unknown10C[0] = 0;
+    _unknown18C[0] = 0;
+    _eventTrackerFileName[0] = 0;
+    _symbolsFileName[0] = 0;
+    _symbolTable = NULL;
+    _eventTracker = NULL;
+    _metaObjectPool = NULL;
+    _unknown5C = false;
+    _unknown60 = NULL;
+    _unknown58 = NULL;
+    _unknown64 = NULL;
+    _unknown68 = NULL;
+    _driverDatabase = NULL;
+    _vTablePointerOffset = 0;
+    _unknown4C = NULL;
+    _unknown6C = NULL;
 }
 
 extern "C" void func_00135010(igMetaObject** meta, const char* name) {
@@ -20707,11 +20701,11 @@ void igObject::vfunc24() {
 void igObject::vfunc14(igObject* source) {
 }
 
-bool igObject::vfunc18() {
+bool igObject::vfunc18(igObject* other) {
     return true;
 }
 
-bool igObject::vfunc1C() {
+bool igObject::vfunc1C(igObject* other) {
     return true;
 }
 
@@ -21197,9 +21191,43 @@ extern "C" void func_001605A0(igObject* object, igObject* source) {
     object->vfunc14(source);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160650);
+/* As func_00160850 with the field test func_0015D000; when every field passes, object1's slot
+   0x18 has the last word. */
+extern "C" bool func_00160650(igObject* object1, igObject* object2) {
+    int i;
+    __internalObjectList* fields;
+    int count;
+    if (object2->getMeta() != object1->getMeta()) {
+        return false;
+    }
+    fields = object1->getMeta()->_metaFields;
+    count = fields->_count;
+    for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+        if (!func_0015D000((igMetaField*)fields->_data[i], object1, object2)) {
+            return false;
+        }
+    }
+    return object1->vfunc18(object2);
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160750);
+/* As func_00160850 with the field test func_0015D010; when every field passes, object1's slot
+   0x1C has the last word. */
+extern "C" bool func_00160750(igObject* object1, igObject* object2) {
+    int i;
+    __internalObjectList* fields;
+    int count;
+    if (object2->getMeta() != object1->getMeta()) {
+        return false;
+    }
+    fields = object1->getMeta()->_metaFields;
+    count = fields->_count;
+    for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+        if (!func_0015D010((igMetaField*)fields->_data[i], object1, object2)) {
+            return false;
+        }
+    }
+    return object1->vfunc1C(object2);
+}
 
 extern "C" bool func_00160850(igObject* object1, igObject* object2) {
     int i;
