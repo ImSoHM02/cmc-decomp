@@ -1,4 +1,4 @@
-"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi] [alignlabel]: ports 2.3.3-000906's
+"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi] [alignlabel [alignlabel_empty]]: ports 2.3.3-000906's
 dividefix, padloop and usefloatacc passes and 2.4's fast_fptosi rule into 2.3-991202-ra_sd-k25-ge-hl
 (2.3-991202 + ra_sd, ra_reserved, ge_vreg, hilo_nops), or the same with promote_cmp
 (2.3-991202-ra_sd-k25-ge-hl-pc), in a new code section
@@ -29,6 +29,10 @@ The 2.3.3 code is read from the user's own binary at setup time; none of it is i
   layout 0x4a6f18 (its .reloc entry is cleared), block size 0x30 -> 0x34 (0x491611, 0x49161b). On
   2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh with all five passes it makes the game's compiler since cpatch12,
   2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al.
+- alignlabel_empty (with alignlabel; cpatch13): when the block falling into a marked label is empty (the block
+  2.3 starts after a call, kept to the layout when a branch-likely copied the label's head), the `nop` is
+  appended to that empty block (0x4917e0), where 2.3.3's directive is, instead of being skipped. With all six
+  passes it makes the game's compiler since cpatch13, 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al2.
 """
 import struct
 import sys
