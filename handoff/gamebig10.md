@@ -15,7 +15,8 @@ What worked on `func_003835B0`: the step `switch` like `func_00382FD0`; the arg 
 a block-local `s16 left` per arm for the game's `lh` reads; `&D_0041AB90[id]` through an inline
 so the +8 stays at the load (every game read of D_0041AB90 does that).
 Avoid: `switch (op[0])` (compares 2 first), `!(a || b)` (gives `sltiu v0` not a branch),
-reordering the actor/panel declarations or assignments (no register change).
+reordering the actor/panel declarations or assignments (no register change), writing the
+cost operand first (`-cost + points`: same order, so the scheduler decides it, not the tree).
 
 Open targets, in order:
 1. `func_003835B0` (row): the `--sched` dump (`build/gamebig10/sched.txt`) shows the points
