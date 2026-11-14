@@ -904,33 +904,30 @@ s32 func_002F75E0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002F76B0(void) {
-    u16 id;
+    u16 id = (D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos];
+    s32 cmd;
 
     if (D_00493370.skipText) {
         D_0048FD40.pos += 2;
         return 1;
     }
-    id = (D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos];
     if (D_00486650 & 0x800) {
         D_0048FD40.pos += 2;
         return 1;
     }
-    if (id != 0xFFFF && D_00492640.bit1 == 1) {
+    cmd = id;
+    if (cmd != 0xFFFF && D_00492640.bit1 == 1) {
         if (func_002FE610() <= 0) {
             return 0x80;
         }
-        func_002FE590((u16)(((id << 1) & 0xFF00) + (id & 0x7F)) + 0x0C000000);
+        func_002FE590((u16)(((cmd << 1) & 0xFF00) + (cmd & 0x7F)) + 0x0C000000);
         D_0049D6A8.unk00 = 1;
         D_0049D6A8.unk04 = 0;
     }
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F76B0);
-#endif
 
 s32 func_002F77D0(void) {
     D_0049D6A8.unk00 = 1;
