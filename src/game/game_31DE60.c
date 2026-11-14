@@ -869,62 +869,7 @@ void func_00320930(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320930);
 #endif
 
-#ifdef NON_MATCHING
-UnkScene::UnkScene() {
-    s32 i;
-    s32 j;
-    ref90 = func_002A8E00();
-    renderer = (igVisualContext *)func_002A8E10();
-    obj98 = igLongTimer::instantiateFromPool(NULL);
-    obj98->vfunc6C();
-    igRef<igPsx2VisualContext> context = (igPsx2VisualContext *)UnkScene_psx2Context(renderer);
-    context->_clutOptimization = true;
-    unk130.instantiate(D_004FE0B8->pool);
-    unk130->setEnabled(true);
-    unk12C.instantiate(D_004FE0B8->pool);
-    unk12C->setRefValue(0.015625f);
-    unk134.instantiate(D_004FE0B8->pool);
-    unk134->setEnabled(true);
-    func_003219C0(this);
-    unkF4 = 0x7FF;
-    ref124 = NULL;
-    for (i = 0; i < 64; i++) {
-        others[i] = NULL;
-        heads[i] = NULL;
-    }
-    buffers.arrays0[0] = func_00322760(this, 0xB, 0x1000);
-    buffers.arrays0[1] = func_00322760(this, 0xB, 0x1000);
-    buffer = 0;
-    buffers.vertices = buffers.arrays0[0];
-    for (i = 0; i < 2; i++) {
-        buffers.arrays1[i].instantiate(D_004FE0B8->pool);
-        buffers.arrays1[i]->vfunc54(0x800, 0x20, (int)renderer._ptr);
-        for (j = 0; j < 0x800; j++) {
-            buffers.arrays1[i]->vfunc60(j, 4);
-        }
-    }
-    func_00322090(this, -1);
-    screenVertices = func_00322760(this, 0xB, 4);
-    func_001DAA00(&matrix00, 0.0f, 640.0f, 448.0f, 0.0f, 0.0f, 320.0f);
-    igVec3f offset;
-    offset.x = 0.0f;
-    offset.y = 0.0f;
-    offset.z = -320.0f;
-    func_001DA0B0(&matrix40, &offset);
-    clear.r = 0;
-    clear.g = 0;
-    clear.b = 0;
-    clear.a = 0x80;
-    flags18468 = 0x80000000;
-    unk80[0] = 0.5f;
-    unk80[1] = 0.5f;
-    unk80[2] = 0.5f;
-    unk80[3] = 1.0f;
-    unk18470 = 0;
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __ct__8UnkSceneFv);
-#endif
 
 UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags) {
     if (holder) {
@@ -948,18 +893,7 @@ UnkSlot4 *func_00321460(UnkSlot4 *slot) {
     return slot;
 }
 
-#ifdef NON_MATCHING
-UnkScene::~UnkScene() {
-    s32 i;
-    igObjectRef::release(obj98);
-    for (i = 0; i < 2; i++) {
-        buffers.arrays1[i] = NULL;
-        buffers.arrays0[i] = NULL;
-    }
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __dt__8UnkSceneFv);
-#endif
 
 void func_00321910(UnkScene *scene) {
     igVisualContext *renderer = scene->renderer;
