@@ -40,7 +40,7 @@ public:
     __internalObjectList* _instances; /* 0x30 igObjectRefMetaField */
     __internalObjectList* _children; /* 0x34 igObjectRefMetaField */
     igMetaObject* _parent; /* 0x38 igObjectRefMetaField */
-    void* _abstractProxy; /* 0x3C igRawRefMetaField */
+    igMetaObject* (*_abstractProxy)(); /* 0x3C igRawRefMetaField: the class meta abstract instances are made as (func_0015D750 calls it) */ /* hand: rename46 */
     igMetaObject* (*_writeProxy)(); /* 0x40 igRawRefMetaField (hand: alch96, the class meta to write instances as; called by igObjectDirEntry 0x88/0x8C) */
     igObject* _templateObject; /* 0x44 igObjectRefMetaField */
     int _sizeofSize; /* 0x48 igIntMetaField */

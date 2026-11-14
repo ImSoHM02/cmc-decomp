@@ -117,7 +117,7 @@ extern "C" {
 
 extern void *D_00503320;
 extern void *D_00503338;
-extern void *D_005032F0;
+extern igMetaObject *(*D_005032F0)();
 extern void *D_005032E8;
 int func_0015D920(igMetaObject *meta, bool recursive);
 extern igMetaObject *_Meta__19igBlendFunctionAttr;

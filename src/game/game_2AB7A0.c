@@ -533,7 +533,7 @@ s32 func_002AC070(UnkStage *stage, const char *name, void *data, s32 size) {
     D_004869D0[i].name[0x1F] = 0;
     D_004869D0[i].proxy = _Meta__6igFile->_abstractProxy;
     func_00151B50(file->name, data, size);
-    _Meta__6igFile->_abstractProxy = (void *)func_002AB8E0;
+    _Meta__6igFile->_abstractProxy = func_002AB8E0;
     D_004869D0[i].file = func_001689F0(D_00470910, file->name);
     file->loaded = 1;
     return i;
