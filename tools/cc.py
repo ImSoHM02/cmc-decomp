@@ -16,6 +16,8 @@ writes both objects into a temporary folder and only the unit's object is kept; 
 two compiles each get the warm-up (compile_copy). Every later step is the same.
 mwccgap's temporary copies go under build/cctmp/ (CCTMP), and file steps that a virus scan
 can block retry for RETRY_SECONDS (retry, retry_tool).
+mwccps2 is not quite repeatable, so each compile runs until two runs give the same object
+(stable_compile).
 """
 import copy
 import io
@@ -149,6 +151,36 @@ def warm_compile(cmd_head, c_file, o_file, **run_kw):
     return r
 
 
+# mwccps2 2.3 is not repeatable: about one compile in a hundred of game_37E970 gives
+# func_003823D0 a second schedule (two ready nodes swapped, 18 bytes at 0x382508), from the
+# same input, folder, flags and environment (lane pathdep1; det1 saw the same kind of drift in
+# game_2CB350). So every compile runs at least twice, and an object is kept only once two runs
+# have written the same bytes (stable_compile).
+STABLE_RUNS = 9  # most runs before giving up
+
+
+def stable_compile(run, o_file, what):
+    """run() compiles into o_file and returns its result; run it until two runs have written
+    the same object, keep that object and return the last result. A failed run (no o_file)
+    is returned at once. Disagreeing runs are reported on stderr; with no two alike after
+    STABLE_RUNS runs the build stops."""
+    o_file = Path(o_file)
+    seen = []
+    for _ in range(STABLE_RUNS):
+        result = run()
+        if not o_file.is_file():
+            return result
+        data = retry(o_file.read_bytes)
+        if data in seen:
+            if len(seen) > 1:
+                print(f"cc.py: {what}: mwccps2 gave {len(seen)} different objects in "
+                      f"{len(seen) + 1} runs; kept the one written twice", file=sys.stderr)
+            retry(o_file.write_bytes, data)
+            return result
+        seen.append(data)
+    sys.exit(f"cc.py: {what}: mwccps2 gave {len(seen)} different objects in {STABLE_RUNS} runs")
+
+
 def retry_tool(run):
     """run() (a compile or assemble step) again while its output says a file was held by
     another process, for RETRY_SECONDS; the step's output is passed on once, at the end."""
@@ -219,12 +251,14 @@ def main():
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     warm = warm_listed(src)
     if base:
-        if warm:
-            r = warm_compile([mwcc, *flags, "-DNON_MATCHING"], src, out, cwd=ROOT, env=env,
-                             stdin=subprocess.DEVNULL)
-        else:
-            r = subprocess.run([mwcc, *flags, "-DNON_MATCHING", "-o", out, src], cwd=ROOT,
-                               env=env, stdin=subprocess.DEVNULL)
+        def compile_base():
+            Path(out).unlink(missing_ok=True)
+            if warm:
+                return warm_compile([mwcc, *flags, "-DNON_MATCHING"], src, out, cwd=ROOT,
+                                    env=env, stdin=subprocess.DEVNULL)
+            return subprocess.run([mwcc, *flags, "-DNON_MATCHING", "-o", out, src], cwd=ROOT,
+                                  env=env, stdin=subprocess.DEVNULL)
+        r = stable_compile(compile_base, out, src)
         if r.returncode == 0:
             sys.path.insert(0, str(MWCCGAP.parent))
             count_weak_functions()
@@ -285,6 +319,10 @@ def main():
                              stdin=subprocess.DEVNULL, capture_output=True)
             return r.stdout, r.stderr
         gap.Compiler._compile_file = warm_compile_file
+    # Each of mwccgap's compiles is repeated until two runs agree (stable_compile).
+    one_compile = gap.Compiler._compile_file
+    gap.Compiler._compile_file = lambda self, c_file, o_file: stable_compile(
+        lambda: one_compile(self, c_file, o_file), o_file, src)
     assemble_file = gap.Assembler.assemble_file
     gap.Assembler.assemble_file = lambda self, path: retry_tool(lambda: assemble_file(self, path))
     sys.stdin = io.StringIO("")  # mwccgap reads C from stdin unless stdin is empty
