@@ -4,6 +4,9 @@
 #include "game/board.h"
 #include "game/script.h"
 #include "game/stage.h"
+extern "C" {
+s32 func_0036BE80(void *self, s32 id);
+}
 
 /* Script opcodes on the battle's cards and actors (docs/game-engine.md, "Event scripts"): the
  * step tables jtbl_00424320 and jtbl_004243C0 and their steps. Compiled as C++, so the
@@ -235,7 +238,28 @@ s32 func_0039BAE0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: sets every cell's byte 0x04 to 3 where func_0036BE80 finds its id, else 0. */
+extern "C" s32 func_0039BAF0(void) {
+    s32 i = 0;
+    UnkBoardCell *cell = D_005033A0->cells;
+
+    if (0 < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h) {
+        do {
+            if (func_0036BE80(D_005033A0, cell->id) > 0) {
+                cell->unk04 = 3;
+            } else {
+                cell->unk04 = 0;
+            }
+            i++;
+            cell++;
+        } while (i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BAF0);
+#endif
 
 extern "C" {
 extern u16 D_00486650;
