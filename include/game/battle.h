@@ -47,6 +47,13 @@ typedef struct UnkAttackFlags {
     u8 bit7 : 1;
 } UnkAttackFlags;
 
+/* The bits at UnkPlayer + 0x1C: func_002F1650 clears bits 2-7 as one field. */
+typedef struct UnkPlayerBits {
+    u8 bit0 : 1;
+    u8 bit1 : 1;
+    u8 bits2 : 6;
+} UnkPlayerBits;
+
 /* A player record of the battle state (0x54 bytes from 0x8C8, indexed by the player
  * D_0048FF30; the split names members D_004906A8-D_0049070D). */
 typedef struct UnkPlayer {
@@ -66,15 +73,16 @@ typedef struct UnkPlayer {
     /* 0x15 */ u8 unk15; /* a count func_0039F910 raises up to a limit of D_00417640 */
     /* 0x16 */ char pad16[2];
     /* 0x18 */ f32 unk18; /* a timer: func_0039F910 adds the frame time D_0049339C */
-    /* 0x1C */ UnkBits8 bits1C;
-    /* 0x1D */ s8 unk1D;
+    /* 0x1C */ UnkPlayerBits bits1C;
+    /* 0x1D */ u8 unk1D;
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
-    /* 0x22 */ char pad22[2];
+    /* 0x22 */ s16 unk22;
     /* 0x24 */ u8 unk24_0 : 4; /* raised by func_003B2090 from the shop state */
     /* 0x24 */ u8 unk24_4 : 4;
     /* 0x25 */ u8 unk25_0 : 4;
-    /* 0x25 */ u8 unk25_4 : 4;
+    /* 0x25 */ u8 unk25_4 : 2; /* cleared by func_002F1650 */
+    /* 0x25 */ u8 unk25_6 : 2;
     /* 0x26 */ char pad26[2];
     /* 0x28 */ u32 money;
     /* 0x2C */ u8 unk2C[0x28]; /* a string (game_341B00 measures and copies it) */
