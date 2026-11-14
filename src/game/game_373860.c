@@ -4,6 +4,9 @@
 #include "game/orient.h"
 #include "string.h"
 #include "game/layer2d.h"
+extern "C" {
+void func_00373530(u32 ***states, u32 *count, u32 newCount);
+}
 /* A voice of a key item's list (view): bit 0 of flags in use, bit 1 linked; the object it plays
  * on is `kind` (0: a 2D-layer unit, 1: an entry of D_005032D0, 2: a key item) number `index`. */
 typedef struct UnkVoice373 {
@@ -618,7 +621,29 @@ extern "C" void *func_00377020(UnkVoiceBank *bank) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377020);
 #endif
 
+#ifdef NON_MATCHING
+/* Returns the first state from index i on whose bit 0 is clear, growing the array by 0x100
+ * states while none is free; 0 if the bank is not ready. */
+extern "C" u32 *func_003770D0(UnkVoiceBank *bank, u32 start) {
+    u32 i;
+
+    if (!bank->ready) {
+        return 0;
+    }
+    i = start;
+    for (;;) {
+        for (; i < bank->stateCount; i++) {
+            u32 *state;
+            if (!(*(state = bank->states[i]) & 1)) {
+                return bank->states[i];
+            }
+        }
+        func_00373530(&bank->states, &bank->stateCount, bank->stateCount + 0x100);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003770D0);
+#endif
 
 extern "C" u32 func_00377180(UnkVoiceBank *bank) {
     u32 i;
@@ -736,7 +761,21 @@ extern "C" s32 func_00377530(UnkKeyMgr *mgr) {
     return -1;
 }
 
+#ifdef NON_MATCHING
+/* The index of the item holding key id, or -1. */
+extern "C" s32 func_00377570(UnkKeyMgr *mgr, u32 id) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        if (mgr->items[i] != NULL && mgr->items[i]->keyDC != -1 && mgr->items[i]->keyDC == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377570);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 func_003775E0(UnkKeyMgr *mgr, s32 key, u32 mask) {

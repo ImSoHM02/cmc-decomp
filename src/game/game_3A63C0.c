@@ -489,7 +489,22 @@ extern "C" s32 func_003A9250(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: counts down bit 6 of actor op[0]'s card flags (clears it). */
+extern "C" s32 func_003A9260(void) {
+    UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
+    UnkActorInfo *info = actor->info;
+    u8 n = info->bits10.bit6;
+
+    if (n > 0) {
+        info->bits10.bit6 = n - 1;
+    }
+    D_0048FD40.pos += 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A9260);
+#endif
 
 /* Script opcode: walks the actors from D_004934C8.menu.index (op[0] == 0: from 0, up to 0x20)
  * and stops at the first live one whose card has unk18 0x10 or unk1C 1, keeping its index in
