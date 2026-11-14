@@ -1028,7 +1028,44 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300310);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300430);
 
+#ifdef NON_MATCHING
+/* Sound command: sets channel D_0049BF34 to level 0x46 (status 0x81), both voices' 0x200 parameter
+ * to 0xEB3, applies the level as func_002FCF60 does, and drops the command at the queue head. */
+s32 func_00300B60(void) {
+    UnkVolume *volume;
+
+    D_0049BF34->status = 0x81;
+    D_0049BF34->cur = 0x46;
+    if (D_0049BF34->cur > 0x7F) {
+        D_0049BF34->cur = 0x7F;
+    }
+    sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceL << 1) | 0x200, 0xEB3);
+    sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceR << 1) | 0x200, 0xEB3);
+    volume = D_0049BF34;
+    if (D_00492640 & 1) {
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1), volume->cur * 0x3FFF / 127);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1) | 0x100, 0);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1), 0);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1) | 0x100, volume->cur * 0x3FFF / 127);
+    } else {
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1), (volume->cur * 0x3FFF / 127) >> 1);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1) | 0x100, (volume->cur * 0x3FFF / 127) >> 1);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1), (volume->cur * 0x3FFF / 127) >> 1);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1) | 0x100, (volume->cur * 0x3FFF / 127) >> 1);
+    }
+    D_0049BE90[1] = 0;
+    if (D_0049BD87 != 0) {
+        D_0049BD8C += 1;
+        if (D_0049BD8C == D_0049BE90) {
+            D_0049BD8C = D_0049BD90;
+        }
+        D_0049BD87 -= 1;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300B60);
+#endif
 
 void func_00300EB0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
