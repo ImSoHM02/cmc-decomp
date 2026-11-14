@@ -820,7 +820,6 @@ s32 func_002ACA80(UnkStage *stage, s32 owner, u32 flags, UnkObjList *list, igObj
     return j;
 }
 
-#ifdef NON_MATCHING
 void func_002ACC40(UnkStage *stage) {
     s32 i;
 
@@ -830,9 +829,6 @@ void func_002ACC40(UnkStage *stage) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ACC40);
-#endif
 
 /* Loads the first queued clip: step 0 starts the load of its owner's data, step 1 waits
  * for it, hands it to the clip and drops the clip from the queue. */
@@ -1103,7 +1099,6 @@ s32 func_002ADCC0(UnkStage *stage, s32 slot) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 void func_002ADD50(UnkStage *stage) {
     s32 i;
 
@@ -1114,9 +1109,6 @@ void func_002ADD50(UnkStage *stage) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ADD50);
-#endif
 
 void func_002ADDE0(UnkStage *stage) {
     s32 i;
@@ -1129,7 +1121,6 @@ void func_002ADDE0(UnkStage *stage) {
     }
 }
 
-#ifdef NON_MATCHING
 void func_002ADE70(UnkStage *stage, s32 arg1) {
     s32 i;
 
@@ -1140,9 +1131,6 @@ void func_002ADE70(UnkStage *stage, s32 arg1) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ADE70);
-#endif
 
 /* Creates one entry per part of a packed clip set: `data` holds pairs of little-endian
  * offsets (start and end of each part, relative to the pair), ended by a zero end; without

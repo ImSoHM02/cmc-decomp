@@ -1,4 +1,4 @@
-"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi] [alignlabel]: ports 2.3.3-000906's
+"""port_passes.py IN233 IN OUT [dividefix] [padloop] [usefloatacc] [fast_fptosi] [alignlabel [alignlabel_empty] [alignlabel_fill] [alignlabel_slot] [alignlabel_bslot]]: ports 2.3.3-000906's
 dividefix, padloop and usefloatacc passes and 2.4's fast_fptosi rule into 2.3-991202-ra_sd-k25-ge-hl
 (2.3-991202 + ra_sd, ra_reserved, ge_vreg, hilo_nops), or the same with promote_cmp
 (2.3-991202-ra_sd-k25-ge-hl-pc), in a new code section
@@ -29,6 +29,15 @@ The 2.3.3 code is read from the user's own binary at setup time; none of it is i
   layout 0x4a6f18 (its .reloc entry is cleared), block size 0x30 -> 0x34 (0x491611, 0x49161b). On
   2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh with all five passes it makes the game's compiler since cpatch12,
   2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al.
+- alignlabel_empty (with alignlabel; cpatch13): when the block falling into a marked label is empty (the block
+  2.3 starts after a call, kept to the layout when a branch-likely copied the label's head), the `nop` is
+  appended to that empty block (0x4917e0), where 2.3.3's directive is, instead of being skipped. With all six
+  passes it makes 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al2.
+- alignlabel_fill (cpatch13): no pad after a falling block that ends with the nop fill's `nop`.
+- alignlabel_slot (cpatch13): no slot fill from the head of a marked fall-through block (call at 0x4a7e87). With
+  alignlabel_empty and alignlabel_fill it makes the game's compiler since cpatch13, 2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3.
+- alignlabel_bslot (cpatch13, in no build): a loop label after the empty block that follows b/j/jr gets the mark 1,
+  and the slot filler takes nothing from the head of a conditional branch's target with that mark (call at 0x4a7cef).
 """
 import struct
 import sys
@@ -198,6 +207,10 @@ if "alignlabel" in WANT:
     # and 2.3's layout 0x4a6ef0, before it gives a marked block its address, appends a `nop` (0xb8) to the
     # previous block when the address is 4 mod 8. Not reproduced: 2.3.3's -O4,s guard ([0x557c4d]; every
     # unit built with this compiler uses -O4,p) and the directive's own place in the falling block.
+    EMPTY = "alignlabel_empty" in WANT
+    FILL = "alignlabel_fill" in WANT
+    SLOT = "alignlabel_slot" in WANT
+    BSLOT = "alignlabel_bslot" in WANT
     while len(sec) < 0x600:  # raw size stays a multiple of the file alignment (0x200)
         sec.append(0)
     AL = S + 0x400
@@ -222,17 +235,32 @@ if "alignlabel" in WANT:
     code += bytes.fromhex("6683792c00 7500"); w = [len(code) - 1]
     code += bytes.fromhex("8b5104 85d2 7400"); w.append(len(code) - 1)
     code += bytes.fromhex("8b5218 85d2 7400"); w.append(len(code) - 1)
-    code += bytes.fromhex("0fb75220 83ea39 83fa02 ba00000000 7600"); l1.append(len(code) - 1)
+    if BSLOT:
+        code += bytes.fromhex("0fb75220 83ea39 83fa02 ba00000000 7600"); ab = len(code) - 1
+    else:
+        code += bytes.fromhex("0fb75220 83ea39 83fa02 ba00000000 7600"); l1.append(len(code) - 1)
     for k in w:
         code[k] = len(code) - (k + 1)
     code += bytes.fromhex("31d2 83792808 0f9dc2")
+    if BSLOT:
+        # alignlabel_bslot (cpatch13, experiment): after an empty block that follows b/j/jr, edx = 2 when the
+        # weight is at least 8, and the label's block gets the mark 1 (no pad; the slot filler reads it).
+        code += bytes.fromhex("eb00"); l1.append(len(code) - 1)
+        code[ab] = len(code) - (ab + 1)
+        code += bytes.fromhex("31d2 83792808 0f9dc2 01d2")
     for k in l1:
         code[k] = len(code) - (k + 1)
     code += bytes.fromhex("52 50 ff74240c")                      # push edx; push eax; push label
     rel(b"\xe8", 0x4916F0)                                       # bind the label (new block if needed)
-    code += bytes.fromhex("59 58 5a 85d2 7409")                  # pop; pop base; pop edx; je ret
-    glob(b"\x8b\x88", 0x50C604, base)                            # mov ecx,[current block] (the label's)
-    code += bytes.fromhex("894930 c3")                           # mov [ecx+0x30],ecx; ret
+    if BSLOT:
+        code += bytes.fromhex("59 58 5a 85d2 7416")              # pop; pop base; pop edx; je ret
+        glob(b"\x8b\x88", 0x50C604, base)                        # mov ecx,[current block] (the label's)
+        code += bytes.fromhex("83fa02 7508 c7413001000000 c3")   # edx 2: mov dword [ecx+0x30],1; ret
+        code += bytes.fromhex("894930 c3")                       # mov [ecx+0x30],ecx; ret
+    else:
+        code += bytes.fromhex("59 58 5a 85d2 7409")              # pop; pop base; pop edx; je ret
+        glob(b"\x8b\x88", 0x50C604, base)                        # mov ecx,[current block] (the label's)
+        code += bytes.fromhex("894930 c3")                       # mov [ecx+0x30],ecx; ret
     LAY = AL + len(code)
     # LAY: called by 0x4a6ef0 at 0x4a6f18 in place of `mov eax,[0x502178]`; edi is the block to place.
     code += bytes.fromhex("e800000000 5a 52")                    # edx = LAY+5; push edx
@@ -246,8 +274,15 @@ if "alignlabel" in WANT:
     glob(b"\x2b\x8a", 0x50A93C, base)                            # sub ecx,[function start]
     # A `nop` that ends the block (not a delay slot) is the nop fill's, after a block-end load: in 2.3.3 it
     # comes after the directive, so the address is taken before it (func_0033AEB0's loop test).
-    code += bytes.fromhex("8b5018 85d2 7400"); j.append(len(code) - 1)     # mov edx,[eax+0x18] (last)
-    code += bytes.fromhex("66817a20b800 7509 f6420f40 7503 83e904")  # a nop, not flagged: ecx -= 4
+    code += bytes.fromhex("8b5018 85d2 7400")                    # mov edx,[eax+0x18] (last)
+    je_empty = len(code) - 1
+    if not EMPTY:
+        j.append(je_empty)
+    if FILL:
+        # alignlabel_fill (cpatch13, experiment): a falling block that ends with the nop fill's `nop` gets no pad.
+        code += bytes.fromhex("66817a20b800 750b f6420f40 7505 e900000000"); jn.append(len(code) - 4)
+    else:
+        code += bytes.fromhex("66817a20b800 7509 f6420f40 7503 83e904")  # a nop, not flagged: ecx -= 4
     code += bytes.fromhex("f6c104 7400"); j.append(len(code) - 1)          # 4 mod 8?
     # 2.3's layout and its encoder put a block's instruction flagged 0x40000000 (the delay slot) after all the
     # others, so the `nop` would land in the slot: that instruction is moved to the end of the list instead
@@ -274,6 +309,20 @@ if "alignlabel" in WANT:
     code += bytes.fromhex("59")                                  # pop (new stays as the argument)
     rel(b"\xe8", 0x4A6E80)                                       # give it its address
     code += bytes.fromhex("59 59")
+    if EMPTY:
+        # alignlabel_empty (cpatch13): the falling block is empty. The label handler sees the empty block that
+        # follows a call (a call ends 2.3's block) as the falling block; 2.3.3 puts its directive there, so the
+        # `nop` goes into that block, which has its address already (the label's, before the `nop`).
+        code += bytes.fromhex("eb00"); j.append(len(code) - 1)          # jmp out
+        code[je_empty] = len(code) - (je_empty + 1)
+        code += bytes.fromhex("f6c104 7400"); j.append(len(code) - 1)  # 4 mod 8?
+        code += bytes.fromhex("50 68b8000000")                       # push block; push nop
+        rel(b"\xe8", 0x4914C0)                                       # new instruction
+        code += bytes.fromhex("59 59 50 51")                         # pop; pop block; push new; push block
+        rel(b"\xe8", 0x4917E0)                                       # append it to the block
+        code += bytes.fromhex("59")                                  # pop (new stays as the argument)
+        rel(b"\xe8", 0x4A6E80)                                       # give it its address
+        code += bytes.fromhex("59")
     out = len(code)
     for k in j:
         assert out - (k + 1) < 0x80
@@ -283,6 +332,25 @@ if "alignlabel" in WANT:
     code += bytes.fromhex("5a")                                  # pop edx
     glob(b"\x8b\x82", 0x502178, base)                            # mov eax,[address]
     code += bytes.fromhex("c3")
+    if SLOT:
+        # alignlabel_slot (cpatch13, experiment): the slot filler 0x4a7b30 does not move the first instruction of
+        # a conditional branch's fall-through block into the slot when that block is marked (2.3.3's directive
+        # sits between them). At 0x4a7e87 `cmp dword [esp+4],0` (then `je 0x4a7f00`, the nop slot) becomes a
+        # call here; ebp is the fall-through block. Returns with ZF set to refuse.
+        SL = AL + len(code)
+        code += bytes.fromhex("396d30 7406 837c240800 c3 39c0 c3")
+        c = off(d, 0x4A7E87)
+        assert d[c:c + 7] == bytes.fromhex("837c240400 7472")
+        d[c:c + 5] = b"\xe8" + struct.pack("<i", SL - 0x4A7E8C)
+    if BSLOT:
+        # The slot filler 0x4a7b30 takes no instruction from the head of a conditional branch's target that has
+        # the mark 1: at 0x4a7cef `mov eax,[esp]; mov eax,[eax+0x14]` (the target's first instruction) becomes a
+        # call here that returns 0 for such a target, so the filler goes on to the fall-through or a nop.
+        BS = AL + len(code)
+        code += bytes.fromhex("8b442404 83783001 7503 31c0 c3 8b4014 c3")
+        c = off(d, 0x4A7CEF)
+        assert d[c:c + 6] == bytes.fromhex("8b0424 8b4014")
+        d[c:c + 6] = b"\xe8" + struct.pack("<i", BS - 0x4A7CF4) + b"\x90"
     assert len(code) <= 0x200
     sec[AL - S:AL - S + len(code)] = code
     for ad, sz, m, ops in cs.disasm_lite(bytes(code), AL):

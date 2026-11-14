@@ -873,7 +873,6 @@ void func_0035E500(UnkBoard *board, u32 mask, s32 mode) {
 }
 
 /* Shows or hides the board's stage entry and every entry it made. */
-#ifdef NON_MATCHING
 void func_0035E540(UnkBoard *board, s32 on) {
     s32 i;
 
@@ -891,9 +890,6 @@ void func_0035E540(UnkBoard *board, s32 on) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035E540);
-#endif
 
 void func_0035E650(UnkBoard *board, s32 arg1) {
     s32 i;
@@ -936,7 +932,6 @@ void func_0035E810(UnkBoard *board, UnkColor *color, s32 arg2, s32 arg3) {
 }
 
 /* Sets the alpha of the board's stage entry and of every entry it made. */
-#ifdef NON_MATCHING
 void func_0035E910(UnkBoard *board, s32 alpha, s32 arg2, s32 arg3) {
     s32 i;
 
@@ -949,9 +944,6 @@ void func_0035E910(UnkBoard *board, s32 alpha, s32 arg2, s32 arg3) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035E910);
-#endif
 
 void func_0035EA20(UnkBoard *board, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;

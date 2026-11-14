@@ -847,7 +847,6 @@ s32 func_002C26E0(void) {
     return jtbl_004153F0[D_0048FD40.args[0]]();
 }
 
-#ifdef NON_MATCHING
 s32 func_002C2710(void) {
     s32 i;
     s32 current = D_004877F0->current;
@@ -863,9 +862,6 @@ s32 func_002C2710(void) {
     func_002B4B90(D_004877F0, current);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2710);
-#endif
 
 s32 func_002C27E0(void) {
     func_002B2B40(D_004877F8, (u8)(D_0048FD40.code[D_0048FD40.pos] != 0 ? 1 : 0));
