@@ -17797,7 +17797,27 @@ void igMemoryPool::vfunc168() {
 void igMemoryPool::vfunc16C() {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00153DC0);
+/* Total of slot 0xB4 over every pool of D_00470AB0, then of D_00470AB8, skipping empty entries
+   and pools whose slot 0x5C is true. */
+extern "C" unsigned long func_00153DC0() {
+    unsigned long total = 0;
+    int i;
+    int count = D_00470AB0->_count;
+    for (i = 0; i < count; i++) {
+        igMemoryPool* pool = D_00470AB0->_data[i];
+        if (pool && !pool->vfunc5C()) {
+            total += pool->vfuncB4();
+        }
+    }
+    int count2 = D_00470AB8->_count;
+    for (int j = 0; j < count2; j++) {
+        igMemoryPool* pool = D_00470AB8->_data[j];
+        if (pool && !pool->vfunc5C()) {
+            total += pool->vfuncB4();
+        }
+    }
+    return total;
+}
 
 igResult igMemoryPool::vfunc80(bool enable) {
     return D_0042B278;
@@ -17903,7 +17923,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001545E0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001546F0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154800);
+extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item);
+extern "C" void func_00159790(igMemoryPoolContextInfo* info);
+/* Refills contextInfo with a copy of each record's pool info (slot 0x88) for the records that
+   have one; a failed copy is dropped and makes the result a failure. */
+extern "C" igResult func_00154800(igNamedPoolTable* table, igMemoryPoolContextInfo* contextInfo) {
+    igResult result = D_0042B270;
+    func_00159790(contextInfo);
+    for (int i = 0; i < 40; i++) {
+        if (table->_records[i]._object84) {
+            igMemoryPoolInfo* info = igMemoryPoolInfo::instantiateFromPool(func_00160E30(contextInfo));
+            if (table->vfunc88(i, info) == D_0042B278) {
+                result = D_0042B278;
+                igObjectRef::release(info);
+            } else {
+                func_001596F0(contextInfo, info);
+            }
+        }
+    }
+    return result;
+}
 
 extern "C" int func_001596C0(igMemoryPoolContextInfo* info);
 extern "C" igMemoryPoolInfo* func_001596D0(igMemoryPoolContextInfo* info, int index);
@@ -20242,7 +20281,26 @@ void igMetaObject::vfunc40() {
     }
 }
 
+#ifdef NON_MATCHING
+/* Returns meta's index in list; a meta not in it is added with every parent up to the first
+   one already listed, all at the list's old end (so parents come first), and the index of
+   meta, now last, is returned. */
+extern "C" int func_0015E3E0(igMetaObjectList* list, igMetaObject* meta) {
+    int count = list->_count;
+    int index = list->find(meta);
+    if (index != -1) {
+        return index;
+    }
+    while (index == -1 && meta) {
+        list->insert(count, meta);
+        meta = meta->_parent;
+        index = list->find(meta);
+    }
+    return list->_count - 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E3E0);
+#endif
 
 extern "C" int func_0015E510(igMetaObject* meta) {
     int count = 0;
@@ -20369,7 +20427,35 @@ void igObject::vfunc48(igMetaObject* meta) {
 void igObject::vfunc4C(igMetaObject* meta) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015EF40);
+extern "C" void func_0015F6C0(igObject* object);
+extern "C" void func_0015F790(igObject* object);
+extern "C" void func_0015F8E0(igObject* object);
+/* func_0015F060's set-up of a new object of class meta, then func_0015F790, func_0015F8E0 and
+   slots 0x28 and 0x20, and the count in its class meta and the meta's instance list. */
+extern "C" void func_0015EF40(igObject* object, igMetaObject* meta) {
+    *(void**)((char*)object + D_00470908->_vTablePointerOffset) = meta->_vTablePointer;
+    object->_refCount = 0;
+    object->_countBits._count = 1;
+    object->_countBits._flag = false;
+    igMemoryPool* pool = func_00152580(func_00160B60(object));
+    if (pool) {
+        object->_countBytes._poolIndex = pool->vfunc154();
+    } else {
+        object->_countBytes._poolIndex = 0;
+    }
+    func_0015F6C0(object);
+    func_0015F790(object);
+    func_0015F8E0(object);
+    object->vfunc28();
+    object->vfunc20(0);
+    igMetaObject* objectMeta = object->getMeta();
+    if (objectMeta) {
+        objectMeta->_instanceCount++;
+        if (objectMeta->_instances) {
+            func_0014CFB0(objectMeta->_instances, object);
+        }
+    }
+}
 
 extern "C" void func_0015F6C0(igObject* object);
 
@@ -21484,9 +21570,46 @@ void igObjectRefMetaField::vfunc8C(igObject* object, void* source) {
     func_00163050(this, object, *(igObject**)((char*)source + _offset));
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__20igObjectRefMetaFieldFP8igObjectPv);
+/* Copies the field from source: into the existing object when both are set (func_001604D0),
+   as a clone (func_00160A90 mode 1) when only the source is, cleared when only the target is. */
+void igObjectRefMetaField::vfunc88(igObject* object, void* source) {
+    igObject* dst = *(igObject**)((char*)object + _offset);
+    igObject* src = *(igObject**)((char*)source + _offset);
+    if (dst || src) {
+        if (dst && src) {
+            src->vfunc44();
+            func_001604D0(dst, src);
+        } else if (!dst) {
+            src->vfunc44();
+            igObject* copy = func_00160A90(src, 1);
+            func_00163050(this, object, copy);
+            if (!_destruct && copy) {
+                igObjectRef::release(copy);
+            }
+        } else if (!src) {
+            func_00163050(this, object, NULL);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__20igObjectRefMetaFieldFP8igObjectPv);
+/* vfunc88 with func_001605A0 for the existing object and a mode 0 clone. */
+void igObjectRefMetaField::vfunc90(igObject* object, void* source) {
+    igObject* dst = *(igObject**)((char*)object + _offset);
+    igObject* src = *(igObject**)((char*)source + _offset);
+    if (dst || src) {
+        if (dst && src) {
+            func_001605A0(dst, src);
+        } else if (!dst) {
+            igObject* copy = func_00160A90(src, 0);
+            func_00163050(this, object, copy);
+            if (!_destruct && copy) {
+                igObjectRef::release(copy);
+            }
+        } else if (!src) {
+            func_00163050(this, object, NULL);
+        }
+    }
+}
 
 void igObjectRefMetaField::vfunc94(igObject* object, void* source) {
     igObject* ref = *(igObject**)((char*)object + _offset);
@@ -22098,7 +22221,36 @@ igStringRef igRefMetaField::vfuncE0(void* value, int count, int arg, const char*
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__14igRefMetaFieldFPCcPvii);
+/* Reads count references written by vfuncE0: after each brace, "[ index ]" is looked up in the
+   directory passed as arg and the entry's object stored; a missing directory, a bad index or no
+   entry stores NULL. Returns the characters read. */
+int igRefMetaField::vfuncE4(const char* string, void* value, int count, int arg) {
+    char* place = (char*)string;
+    void** values = (void**)value;
+    for (int i = 0; i < count; i++) {
+        place = func_001653E0(place, '{');
+        if (arg) {
+            int index;
+            place = func_001653E0(place, '[');
+            if (sscanf(place, D_00429A08, &index) == 0) {
+                index = -1;
+            }
+            if (index >= 0 && index < ((igDirectory*)arg)->_count) {
+                igDirEntry* entry = func_0013B450((igDirectory*)arg, index);
+                if (entry) {
+                    values[i] = entry->_ref;
+                } else {
+                    values[i] = NULL;
+                }
+            } else {
+                values[i] = NULL;
+            }
+        } else {
+            values[i] = NULL;
+        }
+    }
+    return place - string;
+}
 
 int igRefMetaField::vfuncA8(igObject* object1, igObject* object2) {
     return *(int*)((char*)object1 + _offset) - *(int*)((char*)object2 + _offset);
