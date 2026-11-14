@@ -213,7 +213,6 @@ s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8D80);
 #endif
 
-#ifdef NON_MATCHING
 /* Finds the request for (table, index, unk18) among the first count8 (pending) or countC
  * requests; -1 if there is none. */
 s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending) {
@@ -233,9 +232,6 @@ s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8E30);
-#endif
 
 #ifdef NON_MATCHING
 /* Marks the waiting requests (state 1) done (3) and removes the others; returns how many are
@@ -881,7 +877,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC060);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC390);
 
-#ifdef NON_MATCHING
 /* Copies the next comma- or newline-separated field of p (leading spaces skipped) to out;
  * returns the text after the separator, or NULL at the end. */
 char *func_003BC7C0(char *p, char *out) {
@@ -900,9 +895,6 @@ char *func_003BC7C0(char *p, char *out) {
     }
     return p + 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC7C0);
-#endif
 
 /* Returns the start of the next line. */
 char *func_003BC850(char *p) {

@@ -153,7 +153,6 @@ extern "C" s32 func_002C3C80(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3C80);
 #endif
 
-#ifdef NON_MATCHING
 /* Script opcode: func_00338EA0(entry, the signed third operand) on every stage entry with the
  * id func_002AF9B0 maps the first (16-bit) operand to. */
 extern "C" s32 func_002C3D80(void) {
@@ -169,9 +168,6 @@ extern "C" s32 func_002C3D80(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3D80);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3E60);
 
@@ -212,7 +208,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4420);
 #endif
 
 /* the loop is solved (entryAt); left: the lone nop before the increment (difference 33/4) */
-#ifdef NON_MATCHING
 /* Script opcode: renames stage entries: with op[0] > 0 an entry with id op[3..4] gets the id
  * func_002AF9B0(op[1..2]); any other entry with that id gets op[3..4]. */
 extern "C" s32 func_002C4510(void) {
@@ -235,9 +230,6 @@ extern "C" s32 func_002C4510(void) {
     D_0048FD40.pos += 5;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4510);
-#endif
 
 extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
 
