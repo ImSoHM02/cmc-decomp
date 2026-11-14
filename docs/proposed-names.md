@@ -543,3 +543,7 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0016ED50` | igArenaMemoryPool `checkFreeChunk(igArenaChunk*)` (role name; dlmalloc's `do_check_free_chunk`) | function | Free-chunk checks E11-E20 after the in-use check func_0016E9D0 | alch461 |
 | `func_00173C80` | igArenaMemoryPool `trimArenaBlock(int index, igArenaChunk* start, igArenaChunk* end)` (its own messages name it) | function | Range checks E77-E80, chunk walk E81, then func_00174180 and the page unmap | alch461 |
 | `D_00470918` | `gArkInitCount` (role name) | data | 64-bit count of func_00134CD0 calls; the first builds the ark core | alch461 |
+| `func_00153EF0` | `__ct__16igNamedPoolTableFv` | function | Sets vtable D_00460A00, clears the records (0x1680 bytes), slot 0xAC; the ark core start-up calls it on a new block | alch469 |
+| `func_00153F90` | `__dt__16igNamedPoolTableFv` | function | igNamedPoolTable's vtable destructor slot: clears the records, slot 0xAC, releases `_contextInfo`, frees on a positive flag | alch469 |
+| `func_00164AE0` | igQueue `startServiceThread(handler, stackSize)` (role name) | function | New igThread running func_00164A40 over the queue, added to `_serviceThreads` once started | alch469 |
+| `func_00152400` | `registerMemoryPool(igMemoryPool*)` (role name) | function | Inverse of func_001524F0; hands the pool its index handle through slot 0x158 | alch469 |
