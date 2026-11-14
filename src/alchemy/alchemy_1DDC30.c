@@ -133,6 +133,7 @@
 #include "alchemy/igIntList.h"
 #include "alchemy/igLightingStateAttr.h" /* hand: alch318 */
 #include "alchemy/igTextureStateAttr.h" /* hand: alch318 */
+#include "alchemy/igAlphaFunctionAttr.h"
 #include "alchemy/igAlphaStateAttr.h" /* hand: alch318 */
 #include "alchemy/igGeometryMaskAttr.h" /* hand: alch318 */
 #include "alchemy/igStencilFunctionAttr.h" /* hand: alch318 */
@@ -16658,7 +16659,98 @@ extern "C" void func_00223150(igPlanarShadowShader* shader, igCommonTraversal* t
     func_00201E30(stack, D_00473DB8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002234B0);
+/* The shared attributes of the transform node's passes (func_00224380 and func_00224540 push
+   them). Nothing in the split stores these globals by name (their creator is not found yet), so
+   each class here is one whose vtable slots and fields fit the set-up below: certain for the
+   clear, alpha-function and texture-bind attributes; "slots" marks a class picked only from a
+   bool slot 0x78 (and slot 0x5C's unit). */
+extern igTextureStateAttr* D_00473DF0; /* slots: enabled, unit 0 */
+extern igTextureStateAttr* D_00473DF8; /* slots: enabled, unit 1 */
+extern igTextureStateAttr* D_00473E00; /* slots: disabled, unit 0 */
+extern igBlendFunctionAttr* D_00473E08; /* (ZERO, ONE_MINUS_SOURCE_ALPHA) */
+extern igBlendFunctionAttr* D_00473E10; /* (ONE, ONE) */
+extern igBlendStateAttr* D_00473E18; /* slots: enabled */
+extern igBlendStateAttr* D_00473E20; /* slots: disabled */
+extern igLightingStateAttr* D_00473E28; /* slots: disabled */
+extern igAlphaFunctionAttr* D_00473E30; /* GREATER 0.01 */
+extern igAlphaStateAttr* D_00473E38; /* slots: enabled */
+extern igClearAttr* D_00473E40; /* white */
+extern igClearAttr* D_00473E48; /* black (sorted by func_00224380) */
+extern igGeometryMaskAttr* D_00473E50; /* slots: word 1 at 0x0C */
+extern igDepthWriteStateAttr* D_00473E58; /* slots: disabled */
+extern igTextureMatrixStateAttr* D_00473E60; /* slots: enabled, unit 0 */
+extern igTextureMatrixStateAttr* D_00473E68; /* slots: enabled, unit 1 */
+extern igTextureFunctionAttr* D_00473E70; /* slots: mode 1, unit 0 */
+extern igTextureFunctionAttr* D_00473E78; /* slots: mode 1, unit 1 */
+extern igTextureStateAttr* D_00473E80; /* slots: enabled, unit 0 */
+extern igTextureStateAttr* D_00473E88; /* slots: enabled, unit 1 */
+extern igCullFaceAttr* D_00473E90; /* slots: mode 0 */
+extern igTextureBindAttr* D_00473E98; /* a 1x1 white texture, unit 0 */
+extern "C" void func_00113D50(igTextureAttr* texture, igImage* image, int level);
+/* Sets the shared attributes up: binds a new 1x1 white RGB texture (nearest, clamped) on unit 0,
+   then the units, enables, blend functions, clear colours and the alpha test of the others. */
+extern "C" void func_002234B0(UnkTransformNode* node) {
+    D_00473E98->vfunc5C(0);
+    {
+        igRef<igTextureAttr> texture(igTextureAttr::instantiateFromPool(NULL), igTakeReference());
+        D_00473E98->vfunc7C(texture);
+        igRef<igImage> image(igImage::instantiateFromPool(NULL), igTakeReference());
+        func_00113D50(texture, image, 0);
+        image->vfunc68(1);
+        image->vfunc6C(1);
+        image->vfunc70(IG_GFX_TEXTURE_FORMAT_RGB_888_24);
+        image->vfunc74();
+        unsigned char* pixels = image->_pImage;
+        pixels[0] = 0xFF;
+        pixels[1] = 0xFF;
+        pixels[2] = 0xFF;
+        texture->vfunc78(IG_GFX_TEXTURE_FILTER_NEAREST);
+        texture->vfunc7C(IG_GFX_TEXTURE_FILTER_NEAREST);
+        texture->vfunc80(IG_GFX_TEXTURE_WRAP_CLAMP);
+        texture->vfunc84(IG_GFX_TEXTURE_WRAP_CLAMP);
+    }
+    D_00473DF0->vfunc5C(0);
+    D_00473DF0->setEnabled(true);
+    D_00473DF8->vfunc5C(1);
+    D_00473DF8->setEnabled(true);
+    D_00473E00->vfunc5C(0);
+    D_00473E00->setEnabled(false);
+    D_00473E28->setEnabled(false);
+    D_00473E58->setEnabled(false);
+    D_00473E08->setSrc(IG_GFX_BLENDING_FUNCTION_ZERO);
+    D_00473E08->setDst(IG_GFX_BLENDING_FUNCTION_ONE_MINUS_SOURCE_ALPHA);
+    D_00473E10->setSrc(IG_GFX_BLENDING_FUNCTION_ONE);
+    D_00473E10->setDst(IG_GFX_BLENDING_FUNCTION_ONE);
+    D_00473E18->setEnabled(true);
+    D_00473E20->setEnabled(false);
+    igVec4f black(0.0f, 0.0f, 0.0f, 0.0f);
+    D_00473E40->_clearMode = 1;
+    D_00473E50->_mask = 1;
+    igVec4f white(1.0f, 1.0f, 1.0f, 1.0f);
+    igClearAttr* clear = D_00473E40;
+    clear->_color = white;
+    clear->_colorPacked = func_001DC8D0(&white, 1);
+    clear = D_00473E48;
+    clear->_color = black;
+    clear->_colorPacked = func_001DC8D0(&black, 1);
+    D_00473E48->_clearMode = 1;
+    D_00473E60->setEnabled(true);
+    D_00473E60->vfunc5C(0);
+    D_00473E68->setEnabled(true);
+    D_00473E68->vfunc5C(1);
+    D_00473E70->_mode = 1;
+    D_00473E70->vfunc5C(0);
+    D_00473E78->_mode = 1;
+    D_00473E78->vfunc5C(1);
+    D_00473E80->setEnabled(true);
+    D_00473E80->vfunc5C(0);
+    D_00473E88->setEnabled(true);
+    D_00473E88->vfunc5C(1);
+    D_00473E30->setFunc(IG_GFX_ALPHA_FUNCTION_GREATER);
+    D_00473E30->setRefValue(0.01f);
+    D_00473E38->setEnabled(true);
+    D_00473E90->setMode(IG_GFX_CULL_FACE_MODE_BACK);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002239D0);
 
@@ -16719,10 +16811,6 @@ extern "C" void func_0022AB20(igSorter* sorter, bool transparent, bool first);
 extern "C" void func_0022AC30(igSorter* sorter);
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager);
 extern "C" void func_002247F0(UnkTransformNode* node, igTraversal* traversal);
-extern igAttr* D_00473E00;
-extern igAttr* D_00473E28;
-extern igAttr* D_00473E48;
-extern igAttr* D_00473E58;
 /* Draws the node's list (func_002247F0) between pushes and pops of its attributes and the
    module's shared ones, with its colour set to (0, 0, 0, 1 - _alpha); returns the attribute at 0xA4. */
 extern "C" igAttr* func_00224380(UnkTransformNode* node, igCommonTraversal* traversal) {
@@ -16758,13 +16846,6 @@ extern "C" igAttr* func_00224380(UnkTransformNode* node, igCommonTraversal* trav
 
 extern "C" void func_00224700(UnkTransformNode* node, igCommonTraversal* traversal);
 extern "C" void func_00224760(igGroup* group, igTraversal* traversal);
-extern igAttr* D_00473DF0;
-extern igAttr* D_00473E08;
-extern igAttr* D_00473E18;
-extern igAttr* D_00473E60;
-extern igAttr* D_00473E70;
-extern igAttr* D_00473E80;
-extern igAttr* D_00473E90;
 /* Draws the node's list through func_00224380, then (optionally) its children and its children
    again under the attribute func_00224380 returned and the module's shared attributes. */
 extern "C" void func_00224540(UnkTransformNode* node, igObject* t) {

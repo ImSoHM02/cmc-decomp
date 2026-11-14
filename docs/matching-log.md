@@ -7967,3 +7967,21 @@ alchemy_1DDC30 large band (chain alch1ddc), after alch468. No exact function; on
   `func_002281E0` (igSorter's package draw, with an inlined binary search and setCount: a long one),
   `func_00218DD0` (igIniShaderFactory parsing through about fifteen untyped callees), `func_00205030`
   (char* object family, four func_001A6FF0 locals: not started).
+
+## type1
+
+alchemy_1DDC30, types for the transform node's shared attributes, then the bodies.
+
+- The globals D_00473DF0..D_00473E98 (8-byte bss slots) have no store by name anywhere in the split:
+  their creator is not found (not `func_002239D0`, not a `__sinit`; maybe code the splitter has not
+  seen). They are typed above `func_002234B0` from their set-up: certain for igClearAttr (E40/E48:
+  `_clearMode` at 0x0C, colour at 0x10, packed colour at 0x3C), igAlphaFunctionAttr (E30: GREATER,
+  0.01) and igTextureBindAttr (E98: slot 0x7C takes a texture); the others from their bool slot 0x78
+  and slot 0x5C's unit only (each marked "slots" in its comment). The untyped later duplicates are gone.
+- `func_002234B0` exact (1304 bytes): a 1x1 white RGB texture bound to E98 through two igRef locals
+  (igTakeReference) in a plain block, then the set-up calls in the target's order. Levers: one
+  `pixels` local for the three 0xFF stores; one `igClearAttr* clear` local reused for E40 then E48
+  (the target keeps it in s0 across func_001DC8D0); `igVec4f black` declared before the two
+  `_clearMode`/`_mask` stores and `white` after them (the zero stores come first).
+- `func_00224CF0` is not a twin: it sets up another set (D_00473EB0..D_00473FB0), with a
+  func_00224B80 geometry, a node-list clear loop, an ortho projection and a look-at.
