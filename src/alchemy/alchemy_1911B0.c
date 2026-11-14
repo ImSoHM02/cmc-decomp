@@ -12106,9 +12106,55 @@ void igPsx2ImageConvert::vfunc5C(unsigned char* data, int count, const int* orde
 void igPsx2ImageConvert::vfunc60(unsigned char* data, int count, const int* order) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__18igPsx2ImageConvertFPUciPCi);
+void igPsx2ImageConvert::vfunc64(unsigned char* data, int count, const int* format) {
+    if (*format == 100) {
+        for (int i = 0; i < count; i++) {
+            unsigned int pixel = data[0];
+            pixel |= data[1] << 8;
+            unsigned int swapped = ((pixel & 0xF800) >> 11) | ((pixel & 0x7C0) >> 1) | ((pixel & 0x3E) << 9) | ((pixel & 0x1) ? 0x8000 : 0);
+            data[0] = swapped;
+            data[1] = (swapped & 0xFF00) >> 8;
+            data += 2;
+        }
+    } else {
+        unsigned int pixel;
+        unsigned int swapped;
+        int i;
+        for (i = 0; i < count; i++) {
+            pixel = data[0];
+            pixel |= data[1] << 8;
+            swapped = ((pixel & 0x7C00) >> 9) | ((pixel & 0x3E0) << 1) | ((pixel & 0x1F) << 11) | ((pixel & 0x8000) ? 1 : 0);
+            data[0] = swapped;
+            data[1] = (swapped & 0xFF00) >> 8;
+            data += 2;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__18igPsx2ImageConvertFPUciPCi);
+void igPsx2ImageConvert::vfunc68(unsigned char* data, int count, const int* format) {
+    if (*format == 100) {
+        for (int i = 0; i < count; i++) {
+            unsigned int pixel = data[0];
+            pixel |= data[1] << 8;
+            unsigned int swapped = ((pixel & 0xF) << 12) | ((pixel & 0xF0) << 4) | ((pixel & 0xF00) >> 4) | ((pixel & 0xF000) >> 12);
+            data[0] = swapped;
+            data[1] = (swapped & 0xFF00) >> 8;
+            data += 2;
+        }
+    } else {
+        unsigned int pixel;
+        unsigned int swapped;
+        int i;
+        for (i = 0; i < count; i++) {
+            pixel = data[0];
+            pixel |= data[1] << 8;
+            swapped = ((pixel & 0xF000) >> 12) | ((pixel & 0xF00) >> 4) | ((pixel & 0xF0) << 4) | ((pixel & 0xF) << 12);
+            data[0] = swapped;
+            data[1] = (swapped & 0xFF00) >> 8;
+            data += 2;
+        }
+    }
+}
 
 void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count, const int* order) {
     for (int i = 0; i < count; i++) {
@@ -16916,9 +16962,24 @@ extern "C" void func_001C8420(igRef<igUnsignedIntList> src, igRef<igUnsignedIntL
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C8420);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__18igPsx2VertexStreamFP20igVertexStreamAccess);
-
 extern "C" void func_001C86C0(igPsx2VertexStream* stream);
+
+void igPsx2VertexStream::vfunc58(igVertexStreamAccess* access) {
+    if (_accessMode == IG_VERTEX_ACCESS_READ_WRITE) {
+        func_001C86C0(this);
+    }
+    if (!(_accessMode == IG_VERTEX_ACCESS_WRITE || _accessMode == IG_VERTEX_ACCESS_WRITE_ONCE)) {
+        igRef<igVertexData> vdata(func_001A8850(_vertexDataList, access->_componentType, access->_componentIndex));
+        int elementSize;
+        unsigned int size = vdata->_componentSize;
+        elementSize = vdata->_data->vfunc54();
+        int stride = elementSize * size;
+        access->_data = vdata->_data->_data + access->_first * stride;
+        access->_stride = stride;
+        access->_count = vdata->_data->_count - access->_first;
+    }
+    access->_ready = 1;
+}
 
 void igPsx2VertexStream::vfunc64() {
     if (_isConfigured && vfunc54()) {
@@ -17111,7 +17172,31 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
     func_001C9140(context, texCoords, texCoordData, normals, normalData, weights, indices, indexCount);
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_001C9140(igPsx2VisualContext* context, igVertexData* texCoords, igVertexData* texCoordData, igVertexData* normals, igVertexData* normalData, igVertexData* weights, igVertexData* indices, int indexCount) {
+    void* source = texCoords->_data->_data;
+    void* dest = texCoordData->_data->_data;
+    int count;
+    float* weightData;
+    unsigned char* indexData;
+    if (weights) {
+        weightData = (float*)weights->_data->_data;
+    } else {
+        weightData = NULL;
+    }
+    indexData = indices->_data->_data;
+    count = texCoords->_data->_count;
+    func_0023F750(source, context->_blendMatrices, weightData, indexData, indexCount);
+    func_0023FCC0(count, indexCount, dest, context->_blendMatricesCount);
+    if (normals) {
+        void* normalDest = normalData->_data->_data;
+        func_0023F750(normals->_data->_data, context->_inverseTranspose, weightData, indexData, indexCount);
+        func_0023FCC0(count, 1, normalDest, context->_blendMatricesCount);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C9140);
+#endif
 
 igMetaObject* igPsx2VertexStream::getMeta() {
     return _Meta;

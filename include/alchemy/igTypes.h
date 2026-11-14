@@ -84,6 +84,13 @@ struct igMatrix44f {
     float m[4][4];
     igMatrix44f() { func_001D9A20(this); }
     igMatrix44f(const igMatrix44f& other) { func_001D9F90(this, &other); }
+    /* hand: alch463. From four rows (func_00103A30 builds the meta fields' identity default with it). */
+    igMatrix44f(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3) {
+        m[0][0] = row0.x; m[0][1] = row0.y; m[0][2] = row0.z; m[0][3] = row0.w;
+        m[1][0] = row1.x; m[1][1] = row1.y; m[1][2] = row1.z; m[1][3] = row1.w;
+        m[2][0] = row2.x; m[2][1] = row2.y; m[2][2] = row2.z; m[2][3] = row2.w;
+        m[3][0] = row3.x; m[3][1] = row3.y; m[3][2] = row3.z; m[3][3] = row3.w;
+    }
     igMatrix44f& operator=(const igMatrix44f& other) {
         func_001D9F90(this, &other);
         return *this;
