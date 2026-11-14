@@ -8571,3 +8571,14 @@ Difference 33 (join `nop`s in loops), from main `15acfb54`. A study; nothing pat
   with by-value igRef arguments built after the null test (flag per argument); a placement new or
   a `?:` gives that order but calls the igRef copy constructor out of line. Needs the two
   constructor renames first. Row added.
+
+## rename50
+- game_32E630: applied `func_0032EF00` -> `__dt__8UnkTrackFv`, `D_0046E2B0` -> `__vt__8UnkTrack`,
+  `func_0032E6F0` -> `__dt__11UnkRefArrayFv`; `UnkRefArray` and `UnkTrack` declare real destructors,
+  `UnkRefArray` an inline `operator delete` (func_0014F780). The array's destructor is exact as
+  `UnkRefArray::~UnkRefArray() { func_0032E790(this); }` and its caller func_00332E60 stays exact as
+  `delete clip->refs;`. Split and full build byte-identical.
+- `UnkTrack::~UnkTrack() { reset(); }` guarded at 1 diff (the vtable load through s1, the game a0);
+  a local `track = this` copy: same. Row updated.
+- Constructor renames for func_00331C80/func_00331340 held back: igRef parameter types not
+  settled (row `func_00336380`).
