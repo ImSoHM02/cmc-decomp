@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Index functions with identical bodies ("twins") across the whole executable.
 
-    python tools/twins.py [--out FILE] [--min-size BYTES]
+    python tools/twins.py [--out FILE] [--min-size BYTES] [--free]
 
 Reads every function from the split (asm/<unit>.s for assembly units,
-asm/nonmatchings/<unit>/*.s for C units, in config/main.yaml's order) and groups
-them twice:
+asm/matchings/<unit>/*.s and asm/nonmatchings/<unit>/*.s for C units, in
+config/main.yaml's order) and groups them twice:
 
   exact   the same bytes;
   masked  the same bytes once the relocation fields are cleared: the 26-bit target
@@ -17,7 +17,14 @@ Writes build/tools-shared/twins.tsv (one row per function that has at least one
 masked twin) and prints counts per region. A function decompiled once gives its
 exact twins for free, and its masked twins up to the symbols they use.
 
-The function reader (units(), functions()) is shared with tools/m2c_drafts.py.
+The last column is the function's status, as tools/similar.py has it: matched (a C
+unit's function its C file does not link from assembly), guarded (INCLUDE_ASM under
+#else of #ifdef NON_MATCHING), untried (bare INCLUDE_ASM) or asm (an assembly unit).
+--free also prints every guarded or untried function with a matched twin (exact first,
+then masked only), with the twin and its source file: the cheapest matches there are.
+
+The function reader (units(), functions()) is shared with tools/m2c_drafts.py; by
+default functions() still reads asm/nonmatchings only, matched=True adds asm/matchings.
 """
 import argparse
 import re
@@ -38,6 +45,7 @@ class Func:
     unit: str                      # e.g. alchemy/alchemy_1027F0
     name: str
     lines: list = field(default_factory=list)   # glabel .. endlabel, inclusive
+    status: str = ""               # matched, guarded, untried, asm (statuses())
 
     @property
     def region(self):
@@ -70,17 +78,38 @@ def _split(unit, text):
     return funcs
 
 
-def functions(root=ROOT):
-    """Every function of the split, in address order."""
+def functions(root=ROOT, matched=False):
+    """Every function of the split, unit by unit in address order; matched=True adds the C
+    units' matched functions (asm/matchings), which tools/m2c_drafts.py does not want."""
+    dirs = ("matchings", "nonmatchings") if matched else ("nonmatchings",)
     for kind, unit in units(root):
         if kind == "asm":
             p = root / "asm" / f"{unit}.s"
             if p.exists():
                 yield from _split(unit, p.read_text(errors="replace"))
         else:
-            d = root / "asm" / "nonmatchings" / unit
-            for p in sorted(d.glob("*.s")):
-                yield from _split(unit, p.read_text(errors="replace"))
+            for d in dirs:
+                for p in sorted((root / "asm" / d / unit).glob("*.s")):
+                    yield from _split(unit, p.read_text(errors="replace"))
+
+
+def statuses(funcs):
+    """Set f.status on every function (tools/similar.py's rule, through tools/guarded.py) and
+    return {unit: C source file} from objdiff.json."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import guarded
+    asm, srcs = {}, {}
+    for name, src in guarded._units():
+        asm[name] = (guarded.asm_linked(name, src), guarded.guarded(name, src))
+        srcs[name] = src or f"src/{name}.c"
+    c_units = {u for k, u in units() if k == "c"}
+    for f in funcs:
+        if f.unit not in c_units:
+            f.status = "asm"
+            continue
+        linked, guards = asm.get(f.unit, ({}, set()))
+        f.status = "guarded" if f.name in guards else "untried" if f.name in linked else "matched"
+    return srcs
 
 
 def local_labels(f):
@@ -147,10 +176,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "tools-shared" / "twins.tsv")
     ap.add_argument("--min-size", type=int, default=0, help="leave out functions smaller than this (bytes)")
+    ap.add_argument("--free", action="store_true",
+                    help="print the guarded or untried functions that have a matched twin")
     args = ap.parse_args()
 
     funcs, ex_keys, mk_keys, info = [], [], [], {}
-    for f in functions():
+    for f in functions(matched=True):
         ex, mk, addr = words(f)
         if not ex or len(ex) * 4 < args.min_size:
             continue
@@ -160,10 +191,11 @@ def main():
         info[f.name] = (addr, len(ex) * 4)
     if not funcs:
         sys.exit("no functions found under asm/: run configure.py first")
+    srcs = statuses(funcs)
     exact = group(funcs, ex_keys, "E")
     masked = group(funcs, mk_keys, "M")
 
-    rows = ["function\tunit\taddress\tsize\texact_group\tmasked_group\texact_twins\tmasked_only_twins"]
+    rows = ["function\tunit\taddress\tsize\texact_group\tmasked_group\texact_twins\tmasked_only_twins\tstatus"]
     stats = defaultdict(lambda: defaultdict(int))
     for f in funcs:
         egid, emembers = exact[f.name]
@@ -183,7 +215,7 @@ def main():
         if any(g.region != f.region for g in mmembers):
             st["cross_region"] += 1
         addr, size = info[f.name]
-        rows.append(f"{f.name}\t{f.unit}\t{addr:08X}\t{size}\t{egid or '-'}\t{mgid}\t{fmt(e_others)}\t{fmt(m_others)}")
+        rows.append(f"{f.name}\t{f.unit}\t{addr:08X}\t{size}\t{egid or '-'}\t{mgid}\t{fmt(e_others)}\t{fmt(m_others)}\t{f.status}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("\n".join(rows) + "\n", newline="\n")
 
@@ -197,6 +229,31 @@ def main():
             tot[k] += v
     print(f"{'all':10} {tot['functions']:9} {tot['exact']:10} {tot['masked']:11} {tot['masked32']:13} {tot['cross_region']:12}")
     print(f"groups: {n_ex} exact, {n_mk} masked; wrote {args.out}")
+    if args.free:
+        free(funcs, exact, masked, info, srcs)
+
+
+def free(funcs, exact, masked, info, srcs):
+    """Every guarded or untried function with a matched twin, exact before masked only."""
+    out = []
+    for f in funcs:
+        if f.status not in ("guarded", "untried"):
+            continue
+        egid, emembers = exact[f.name]
+        mgid, mmembers = masked[f.name]
+        ex = [g for g in emembers if g.status == "matched"] if egid else []
+        mk = [g for g in mmembers if g.status == "matched" and g not in ex] if mgid else []
+        kind, found = ("exact", ex) if ex else ("masked", mk)
+        if found:
+            out.append((kind, f, found[0], len(found)))
+    print("\nfree matches: kind, region, unit, function, size, status, matched twin (+others), its unit, source")
+    for kind, f, t, n in sorted(out, key=lambda x: (x[0], x[1].region, -info[x[1].name][1])):
+        more = f" (+{n - 1})" if n > 1 else ""
+        print(f"{kind}\t{f.region}\t{f.unit}\t{f.name}\t{info[f.name][1]}\t{f.status}\t{t.name}{more}\t{t.unit}\t{srcs.get(t.unit, '-')}")
+    counts = defaultdict(int)
+    for kind, f, _, _ in out:
+        counts[(kind, f.region)] += 1
+    print(f"{len(out)} functions: " + ", ".join(f"{k} {r} {n}" for (k, r), n in sorted(counts.items())))
 
 
 if __name__ == "__main__":
