@@ -502,7 +502,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA2D0);
 s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     if (time <= 0) {
-        func_002B2D90(func_002B4AB0(D_004877F0, owner - 0xB0), (s32)t, 0, target);
+        void *node = func_002B4AB0(D_004877F0, owner - 0xB0);
+        f32 goal = target;
+        func_002B2D90(node, (s32)t, 0, goal);
     }
     return 1;
 }
@@ -514,7 +516,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA450);
 s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     if (time <= 0) {
-        func_002B2DC0(func_002B4AB0(D_004877F0, owner - 0xB8), (s32)t, 0, target);
+        void *node = func_002B4AB0(D_004877F0, owner - 0xB8);
+        f32 goal = target;
+        func_002B2DC0(node, (s32)t, 0, goal);
     }
     return 1;
 }
@@ -526,7 +530,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA4C0);
 s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     if (time <= 0) {
-        func_002B3000(func_002B4AB0(D_004877F0, owner - 0xC0), (s32)t, 0, target);
+        void *node = func_002B4AB0(D_004877F0, owner - 0xC0);
+        f32 goal = target;
+        func_002B3000(node, (s32)t, 0, goal);
     }
     return 1;
 }
@@ -538,7 +544,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA530);
 s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     if (time <= 0) {
-        func_002B3030(func_002B4AB0(D_004877F0, owner - 0xC8), (s32)t, 0, target);
+        void *node = func_002B4AB0(D_004877F0, owner - 0xC8);
+        f32 goal = target;
+        func_002B3030(node, (s32)t, 0, goal);
     }
     return 1;
 }

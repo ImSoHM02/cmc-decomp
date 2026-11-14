@@ -465,22 +465,21 @@ s32 func_002FA720(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FA720);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002FA870(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     UnkColor color;
+    u8 side = op[0];
+    u16 x = (op[2] << 8) | op[1];
+    u16 y = (op[4] << 8) | op[3];
 
     color.r = op[5];
     color.g = op[6];
     color.b = op[7];
     color.a = op[8];
-    func_003782D0(op[0], (op[2] << 8) | op[1], (op[4] << 8) | op[3], &color);
+    func_003782D0(side, x, y, &color);
     D_0048FD40.pos += 9;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FA870);
-#endif
 
 #ifdef NON_MATCHING
 typedef struct UnkPadState {
