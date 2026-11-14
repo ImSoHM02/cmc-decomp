@@ -366,71 +366,7 @@ extern "C" void func_002B3840(UnkStrip2B3 *strip) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3840);
 #endif
 
-#ifdef NON_MATCHING
-/* Closes the camera node's line strip and draws it, as func_002B3840. */
-static inline void drawStrip2B3(UnkCamNode *cam) {
-    UnkVtxColor color;
-    UnkVtxUv *points;
-    UnkVtxUv *end;
-
-    color.r = 0;
-    color.g = 0;
-    color.b = 0;
-    color.a = 0;
-    points = cam->points;
-    end = &points[cam->count];
-    end->u = points[0].u;
-    end->v = points[0].v;
-    if (cam->flags & 0x40000) {
-        color.r = cam->color[0];
-        color.g = cam->color[1];
-        color.b = cam->color[2];
-        color.a = cam->color[3];
-    }
-    func_00316710(cam->device, 0, cam->points, &color, cam->count + 1, 0, 0.0f);
-}
-
-/* The camera node's frame: draws its line strip (flag 0x20) until the strip's move ends,
- * clears flag 2 when its own move ends, runs its state handler, then aims (state 3) or moves
- * (state 5) it and builds its matrices. */
-extern "C" void func_002B38F0(UnkCamNode *cam) {
-    if (cam->flags & 0x20) {
-        if (cam->count != 0) {
-            drawStrip2B3(cam);
-        }
-        if (!func_002B5EE0((u32)cam->points, (u32)cam->points + (cam->count << 6))) {
-            cam->flags &= ~0x20;
-        }
-    }
-    if ((cam->flags & 2) && !func_002B5EE0((u32)cam, (u32)(cam + 1))) {
-        cam->flags &= ~2;
-    }
-    if (cam->handler) {
-        cam->mode = cam->handler(cam);
-    }
-    switch (cam->mode) {
-    case 0:
-    case 1:
-    case 2:
-    case 4:
-        break;
-    case 3:
-        func_002B3AD0(cam);
-        break;
-    case 5:
-        func_002B3B80(cam);
-        break;
-    }
-    func_001D9F90(&cam->view, &cam->matrix);
-    func_001DA850(&cam->view, &D_004372F8, 3.141592f);
-    func_001DB2E0(&cam->pose.m, &cam->view);
-    if (cam->flags & 0x100) {
-        func_002B4890(cam);
-    }
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B38F0);
-#endif
 
 extern "C" void func_001DC620(igVec3f *out, const igVec3f *v, const igMatrix44f *matrix);
 extern "C" void func_001DAFD0(igMatrix44f *m, igVec3f *eye, igVec3f *dir, igVec3f *up);
