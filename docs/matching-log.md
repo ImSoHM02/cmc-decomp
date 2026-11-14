@@ -7826,3 +7826,4 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch453.
 ## alch458
 alchemy_1169E0 upper half (chain alch1169lo), after alch455.
 - Guarded with a row: `func_0015E3E0` (alch455's draft rewritten as a `while (index == -1 && meta)` loop; layout exact, the first search's count register and frame-slot order left).
+- Exact and bare (full build OK): igRefMetaField `vfuncE4` (the reference reader, 292 bytes; a `void** values = (void**)value;` local after `place` gave the target's s1/s2 colouring), `func_00153DC0` (slot 0xB4 total over both pool arrays, 276; first loop `int i;` declared at the top, second loop block-scoped, for the per-loop s0/s1 swap), `func_00154800` (igNamedPoolTable context-info refill through slot 0x88, 288, first try) and `func_0015EF40` (func_0015F060's object set-up plus func_0015F790/func_0015F8E0/slots 0x28, 0x20 and the meta count, 276; needs `object->_refCount = 0;` before the count bitfield).
