@@ -8376,3 +8376,15 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
 - `func_002EEC30`: the same local closes its prologue (226 lines shifted -> 12 lines, 237 vs 237); what is left is difference 24 in the 0x800/0x400 arms and an `lb`/`lbu` of D_0049BAF8 (`(s8)` at the store does nothing). Guarded, equiv_check and behav_check OK.
 - `func_002E9A90`: the local gives the copy too but grows the body to 299 words (297 in the game; case 0's flag is difference 24), so the source keeps `objs[0]`.
 - `game_2D9980` `func_002D9B10`: first draft 406 vs 422 words (draft kept in the lane's `build/gamenear3/d1.txt`, not committed). The game leaves 22 branch delay slots empty (the if-chain on the code byte and the switch's case compares), where 2.3 fills them from the target: it looks like known difference 10. Registers: game code pointer s0, dir s1, actor s2.
+
+## gamebig7
+- game_37E970 `func_00382FD0` (282 instructions, 1128 bytes): exact, bare. Twin of `func_003823D0` (the
+  same panel close and counting calls). Levers: the split names `D_004906A8`/`D_004906AA`
+  (`UnkPlayer[]` views) and `D_004906AC` (a unit `s16` view) for the reads, the
+  `D_0048FDE0.players[side]` fields (+0x8C8 = `unk00`, not `unk04` as in the twin) for the call
+  arguments; `s32 arg` for the script byte (no re-mask at `arg >= 2`); `s32 sum` in the
+  at-once arm (`lhu` points reused, `lh` gain) but `s16 sum` in the counted arm (both `lh`);
+  the literal 40.0f passed directly (its `lui` after `a3`); `D_00504140 > bound` in the
+  counted arm (the bound in v0, so the branch keeps its `nop`).
+- game_38C400 `func_00390F30` (376): guarded at 270 diff with a row; the amount's `u16`
+  masks at the stores are open (row).

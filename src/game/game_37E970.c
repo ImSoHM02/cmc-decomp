@@ -731,9 +731,106 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382760);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382A80);
 
+/* D_0048FDE0's player records under the split names of their fields at 0x4, 0x6 and 0x8: the
+ * points, their upper bound and a signed gain (func_00382FD0). */
+typedef struct UnkPlayerGain {
+    /* 0x00 */ s16 gain;
+    /* 0x02 */ char pad02[0x52];
+} UnkPlayerGain;
+
+extern "C" {
+extern UnkPlayer D_004906A8[];
+extern UnkPlayer D_004906AA[];
+extern UnkPlayerGain D_004906AC[];
+extern u16 D_00504140;
+}
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382F00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382FD0);
+/* Script command: adds player (arg & 1)'s gain to its points, up to their bound. With arg 2 or
+ * more at once; otherwise counted up on screen with the icon and a sound, skipped by a button. */
+s32 func_00382FD0(void) {
+    s32 arg = D_0048FD40.code[D_0048FD40.pos];
+    u8 side = arg & 1;
+    UnkBattleObj *panel = D_004FDFD0->objs[1];
+    UnkBattleObj *icon = D_004FDFD0->objs[14];
+    s32 diff;
+
+    switch (D_0048FD40.step) {
+    case 0: {
+
+        if (D_004906A8[side].unk00 >= D_004906AA[side].unk00) {
+            D_0048FD40.pos++;
+            return 0x81;
+        }
+        if (arg >= 2) {
+            s32 sum = D_004906A8[side].unk00 + D_004906AC[side].gain;
+
+            D_00504140 = sum;
+            if (D_004906AA[side].unk00 < D_00504140) {
+                D_00504140 = D_004906AA[side].unk00;
+            }
+            D_004906A8[side].unk00 = D_00504140;
+            D_0048FD40.pos++;
+            return 0x81;
+        }
+        if (icon != NULL) {
+            if (side) {
+                func_003061A0(icon, 0x1FA, 0x48, 0, 0);
+            } else {
+                func_003061A0(icon, 0x102, 0x48, 0, 0);
+            }
+            func_003060A0(icon, 1);
+        }
+        func_002FF330(5, 0x40, 0, 120.0f);
+        s16 sum = D_004906A8[side].unk00 + D_004906AC[side].gain;
+
+        D_00504140 = sum;
+        if (D_00504140 > D_004906AA[side].unk00) {
+            D_00504140 = D_004906AA[side].unk00;
+        }
+        {
+            u32 points = (u32)&D_0048FDE0.players[side].unk00;
+            func_002B4E30(points, 0, points, (u32)&D_00504140, 4, 5, 0, 40.0f);
+        }
+        D_0048FD40.step++;
+        break;
+    }
+    case 1:
+        if (D_00486820->pressed & 0x6800) {
+            func_002B6000(&D_0048FDE0.players[side].unk00, &D_0048FDE0.players[side].unk02);
+            diff = D_00504140 - D_004906A8[side].unk00;
+            if (diff > 20) {
+                func_002B4E30((u32)&D_0048FDE0.players[side].unk00, 0, (u32)&D_0048FDE0.players[side].unk00, (u32)&D_00504140, 4, 5, 0, 10.0f);
+            } else if (diff > 4) {
+                f32 time = 2.0f;
+                func_002B4E30((u32)&D_0048FDE0.players[side].unk00, 0, (u32)&D_0048FDE0.players[side].unk00, (u32)&D_00504140, 4, 5, 0, time);
+            } else {
+                D_004906A8[side].unk00 = D_00504140;
+                if (panel != NULL) {
+                    UnkPanel_close(panel);
+                }
+                D_0048FD40.pos++;
+                return 0x81;
+            }
+        }
+        if (func_002B6100(&D_0048FDE0.players[side].unk00, &D_0048FDE0.players[side].unk02, 0, 0.0f) != 0) {
+            if (panel != NULL) {
+                UnkPanel_close(panel);
+            }
+            break;
+        }
+        D_004906A8[side].unk00 = D_00504140;
+        if (panel != NULL) {
+            UnkPanel_close(panel);
+        }
+        D_0048FD40.pos++;
+        return 0x81;
+    default:
+        D_0048FD40.step++;
+        break;
+    }
+    return 0x80;
+}
 
 /* The player whose turn it is and the player records, under the split's names (D_0048FDE0's
  * side and players, include/game/battle.h). */
