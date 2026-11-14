@@ -134,11 +134,11 @@ void func_003BBC40(void);
  s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
 s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending); s32 func_003B8F60(void);
    
- s32 func_003B9450(void); s32 func_003B9880(void); s32 func_003B99D0(void);
- s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
-s32 func_003BA1B0(void); s32 func_003BA2D0(void);  
-  s32 func_003BA610(void); s32 func_003BA8C0(UnkKeyItem *owner, u32 msg, s32 value, f32 t);
-s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value); UnkAudioBufs *func_003BABE0(UnkAudioBufs *self);  
+ s32 func_003B9450(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B9880(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B99D0(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t);
+ s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
+s32 func_003BA1B0(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA2D0(s32 msg, u32 value, s32 time, f32 t);  
+  s32 func_003BA610(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t);
+s32 func_003BAAB0(s32 code, u32 msg, s32 value); UnkAudioBufs *func_003BABE0(UnkAudioBufs *self);  
  void func_003BAEC0(igPsx2VideoMode *out); s32 func_003BB040(void); 
  s32 func_003BBA50(void);  
  s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
@@ -317,13 +317,121 @@ s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9350);
 #endif
 
+extern "C" {
+extern u8 D_0049BD87;
+void func_002A9A00(u8 arg0, u16 arg1);
+}
 void func_003B9430(void) {
 }
 
 void func_003B9440(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9450);
+s32 func_003B9450(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
+    switch (msg) {
+    case 0:
+        return func_003B9880(owner, msg, value, time, t);
+    case 1:
+        if (time == 0) {
+            func_00373B40(owner, 0x20000, 1);
+        }
+        break;
+    case 2:
+        return func_003B99D0(owner, msg, value, time, t);
+    case 3:
+        break;
+    case 4:
+        func_00373B40(owner, 0x80000, 0);
+        func_00373B40(owner, 0x20000, 1);
+        break;
+    case 5:
+        return func_003B9EB0(owner, msg, value, time);
+    case 6:
+        break;
+    case 7:
+        return func_003B9F20(owner, msg, value, time, t);
+    case 8:
+        if (time == 0) {
+            func_002A9A00(value, (s32)t);
+        }
+        break;
+    case 9:
+        return func_003B9FA0(msg, value, time, t);
+    case 10:
+        break;
+    case 11:
+        return func_003BA0B0(owner, msg, value, time, t);
+    case 0x80:
+    case 0x81:
+    case 0x82:
+    case 0x83:
+    case 0x84:
+    case 0x85:
+        return func_003BA1B0(msg, value, time, t);
+    case 0x88:
+    case 0x89:
+    case 0x8A:
+    case 0x8B:
+    case 0x8C:
+    case 0x8D:
+        return func_003BA2D0(msg, value, time, t);
+    case 0xB0:
+    case 0xB1:
+    case 0xB2:
+    case 0xB3:
+    case 0xB4:
+    case 0xB5:
+        return func_003BA450(msg, value, time, t);
+    case 0xB8:
+    case 0xB9:
+    case 0xBA:
+    case 0xBB:
+    case 0xBC:
+    case 0xBD:
+        return func_003BA4C0(msg, value, time, t);
+    case 0xC0:
+    case 0xC1:
+    case 0xC2:
+    case 0xC3:
+    case 0xC4:
+    case 0xC5:
+        return func_003BA530(msg, value, time, t);
+    case 0xC8:
+    case 0xC9:
+    case 0xCA:
+    case 0xCB:
+    case 0xCC:
+    case 0xCD:
+        return func_003BA5A0(msg, value, time, t);
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x18:
+    case 0x19:
+    case 0x1A:
+    case 0x1B:
+    case 0x1C:
+        return func_003BA610(msg, value, time, t);
+    case 0x1D:
+    case 0x1E:
+        return func_003BA8C0(msg, value, time, t);
+    case 0x1F:
+        return func_003BAAB0(msg, value, time);
+    case 0x20:
+        if (D_0049BD87) {
+            func_00373B40(owner, 0x20000, 1);
+        } else {
+            func_00373B40(owner, 0x20000, 0);
+        }
+        break;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9880);
 
@@ -445,14 +553,13 @@ extern "C" {
 void func_002FE590(u32 command);
 s32 func_002FDD20(u8 group, u8 song);
 void func_003187D0(u16 flag);
-extern u8 D_0049BD87;
 }
 /* A sound-effect message handler: the high byte of msg's upper half picks the action. 0 and 1
  * play note (msg bits 8-15) at velocity (bits 0-7) and volume (bits 16-23, 0xFF: 0x3F below
  * note 0x80, else 0x46) when value is 0, as func_002FE590 commands; with value > 0 they stop
  * it. 0x10 sets the pitch from t (0xF..0xEF1) when value <= 0. Type 1 returns 0 while
  * D_0049BD87 is set. */
-extern "C" s32 func_003BA8C0(UnkKeyItem *owner, u32 msg, s32 value, f32 t) {
+extern "C" s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t) {
     s32 on = value <= 0;
     s32 first = value == 0;
     u16 kind = (msg >> 16) & 0xFFFF;
@@ -530,7 +637,7 @@ void func_002FFAC0(void);
 /* A voice message handler: the high byte of msg's upper half picks the action (0 and 0x10 play
  * voice id, the low half, as the voice opcodes do; 0x20 stops it), only when value <= 0 and
  * the voice switch (D_00492640 bit 1) is on (hard-functions.md: the 0xFFFF register). */
-extern "C" s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value) {
+extern "C" s32 func_003BAAB0(s32 code, u32 msg, s32 value) {
     s32 on = value <= 0;
     u16 kind = (msg >> 16) & 0xFFFF;
     u16 id = msg;
