@@ -350,7 +350,6 @@ s32 func_003B4550(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* A 0x10-byte entry of D_005041A0 (func_003B4570): a 64-bit mask of actors and two halves. */
 typedef struct UnkActorSet {
     /* 0x00 */ u64 mask;
@@ -373,6 +372,8 @@ typedef struct UnkActorSets {
 } UnkActorSets;
 
 extern "C" UnkActorSets D_005041A0;
+
+#ifdef NON_MATCHING
 extern "C" s32 func_003B4570(void);
 /* Finds the first set of D_005041A0 holding the current actor (D_004FE966): lists the set's
  * actors (actorCount of them, the current one at index current) and counts in hits the sets
@@ -445,6 +446,29 @@ s32 func_003B4720(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B4720);
 #endif
 
+/* The item number of each card record (UnkBattleCard::unk4 from D_0048FDE0.cards[0]). */
+typedef struct UnkCardItem3B4 {
+    /* 0x0 */ u8 item;
+    /* 0x1 */ char pad1[9];
+} UnkCardItem3B4;
+
+extern "C" {
+extern u8 D_0050323B;
+extern u8 D_0048FF30;
+extern u8 D_0048FF2E;
+extern u16 D_005051A8;
+extern s32 D_0048FDB4;
+extern s32 D_0048FDB8;
+extern s32 D_0048FDBC;
+extern UnkCardItem3B4 D_0048FF7C[];
+extern UnkBattleState *D_00493350[2];
+void func_0038D180(UnkActor *actor, u32 id, s32 arg2);
+void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
+void func_0038FBE0(UnkActor *actor, s32 arg1);
+void func_0039B130(u8 actor);
+void func_0039B390(u8 actor, u16 id, u8 level, u8 exp);
+s32 func_003B48D0(void);
+}
 s32 func_003B47E0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     switch (D_005051AA) {
@@ -466,7 +490,57 @@ s32 func_003B47E0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_003B48D0(void) {
+    UnkActor *actor;
+    u16 id;
+    s32 i;
+    bool found;
+    u8 side;
+
+    actor = &D_004FEA30[D_0050323B];
+    found = false;
+    id = D_005051A8;
+    side = D_0048FF30;
+
+    actor->info->level = 1;
+    actor->info->exp = 0;
+    func_0038D180(actor, id, 1);
+    func_0038DF20(actor, D_0048FF2E, 0);
+    func_0038FBE0(actor, 1);
+    actor->info->unk08 = actor->unk138;
+    actor->info->unk0E = actor->unk13E;
+    actor->info->bits10.bit6 = 0;
+    actor->info->unk16 = 0;
+    actor->info->unk18 = 0;
+    actor->info->unk1A = 0;
+    actor->info->unk1C = 0;
+    for (i = 0; i < D_005041A0.actorCount; i++) {
+        if ((func_003189D0(0x445, 2) & 0xFFFF) == 2) {
+            UnkBattleState *state = D_00493350[side];
+            s32 k = D_0048FDE0.cards[D_005041A0.actors[i]].unk4;
+            if (state->items[k].present && state->parts[state->items[k].sub + state->items[k].id * 5].flag13) {
+                found = true;
+            }
+        }
+        func_0039B130(D_005041A0.actors[i]);
+    }
+    func_0039B390(D_0050323B, id, 1, 0);
+    if ((func_003189D0(0x445, 2) & 0xFFFF) == 2 && found) {
+        UnkBattleState *state = D_00493350[side];
+        s32 k = D_0048FF7C[D_0050323B].item;
+        if (state->items[k].present) {
+            state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;
+        }
+    }
+    D_0048FDB4 = 10;
+    D_0048FDB8 = id;
+    D_0048FDBC = actor->info->owner;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B48D0);
+#endif
 
 s32 func_003B4BC0(void) {
     return 1;
