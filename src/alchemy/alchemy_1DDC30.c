@@ -11621,7 +11621,47 @@ extern "C" int func_0020AA80(igCommonTraversal* traversal, igAttrSet* set) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AB40);
+/* View of the level-of-detail group func_0020AB40 traverses (name unknown): squared switch
+   distances at 0x20 (ascending), the child shown at 0x24 and its index at 0x28, the squared
+   distance band it is valid for at 0x2C/0x30, and per-level hysteresis distances at 0x40.
+   Invented names (alch357). */
+struct UnkLodGroup : public igGroup {
+    igFloatList* _ranges; /* 0x20 */
+    igRef<igNode> _current; /* 0x24 */
+    int _index; /* 0x28 */
+    float _min; /* 0x2C */
+    float _max; /* 0x30 */
+    igVec3f _center; /* 0x34 (its eye-space distance picks the level, func_0020AB40) */
+    igFloatList* _hysteresis; /* 0x40 */
+};
+
+extern "C" igNode* func_0021ED20(UnkLodGroup* lod, float distance);
+/* Level-of-detail traversal: the squared eye-space distance of the centre (through the current
+   model-view matrix) picks the child (func_0021ED20), which is traversed. */
+extern "C" int func_0020AB40(igCommonTraversal* traversal, UnkLodGroup* lod) {
+    igVec3f eye;
+    igVec3f center = lod->_center;
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_cachedOverride >= 0) {
+        top = ((igModelViewMatrixAttr**)stack->_data)[stack->_cachedOverride];
+    } else if (stack->_count != 0) {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    } else {
+        top = (igModelViewMatrixAttr*)(igAttr*)stack->_default;
+    }
+    func_001DC690(&eye, &center, &top->_m);
+    igNode* child = func_0021ED20(lod, eye.x * eye.x + eye.y * eye.y + eye.z * eye.z);
+    if (child) {
+        if (func_0022EA60(traversal, child) == 2) {
+            return 2;
+        }
+        return 0;
+    }
+    return 0;
+}
 
 extern "C" int func_0020AC60(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
@@ -15242,20 +15282,6 @@ void igLightStateSet::vfunc74() {
 }
 
 #ifdef NON_MATCHING
-/* View of the level-of-detail group func_0020AB40 traverses (name unknown): squared switch
-   distances at 0x20 (ascending), the child shown at 0x24 and its index at 0x28, the squared
-   distance band it is valid for at 0x2C/0x30, and per-level hysteresis distances at 0x40.
-   Invented names (alch357). */
-struct UnkLodGroup : public igGroup {
-    igFloatList* _ranges; /* 0x20 */
-    igRef<igNode> _current; /* 0x24 */
-    int _index; /* 0x28 */
-    float _min; /* 0x2C */
-    float _max; /* 0x30 */
-    unsigned char _unknown34[0xC];
-    igFloatList* _hysteresis; /* 0x40 */
-};
-
 /* The child for a squared distance: when it leaves the current band, the range index walks
    down or up to the band holding it, the child and band are updated, and the band is widened
    by the hysteresis distance of each level (in linear distance, so (sqrt(r) -+ h)^2). */
@@ -16162,14 +16188,17 @@ struct UnkTransformNode {
     unsigned char _unknown40[0x4];
     float _alpha; /* 0x44 (the shadow colour's alpha is 1 - this) */
     unsigned char _unknown48[0x10];
-    igAttr* _attr58; /* 0x58 */
-    igAttr* _attr5C; /* 0x5C */
+    igModelViewMatrixAttr* _attr58; /* 0x58 (the view matrix, func_00224930) */
+    igProjectionMatrixAttr* _attr5C; /* 0x5C (the projection, func_00224930) */
     unsigned char _unknown60[0x8];
     int _initialized; /* 0x68 */
     unsigned char _unknown6C[0x8];
     igColorAttr* _color; /* 0x74 */
-    unsigned char _unknown78[0x18];
-    igAttr* _attr90; /* 0x90 */
+    unsigned char _unknown78[0x4];
+    float _near; /* 0x7C */
+    float _far; /* 0x80 */
+    igVec3f _up; /* 0x84 */
+    igTextureMatrixAttr* _attr90; /* 0x90 (the texture projection, func_00224930) */
     bool _drawChildren; /* 0x94 */
     igAttr* _attr98; /* 0x98 */
     igAttr* _attr9C; /* 0x9C */
@@ -16179,7 +16208,13 @@ struct UnkTransformNode {
     igAttr* _attrC0; /* 0xC0 */
     igAttr* _attrC4; /* 0xC4 */
     UnkTransformSource* _source; /* 0xC8 */
-    unsigned char _unknownCC[0x18];
+    unsigned char _unknownCC[0x4];
+    bool _orthographic; /* 0xD0 */
+    unsigned char _unknownD1[0x3];
+    float _right; /* 0xD4 */
+    float _left; /* 0xD8 */
+    float _top; /* 0xDC */
+    float _bottom; /* 0xE0 */
     igAttr* _attrE4; /* 0xE4 (sorted by func_00224700) */
     igAttr* _attrE8; /* 0xE8 (sorted by func_00224700) */
     bool _sortExtra; /* 0xEC */
@@ -16318,7 +16353,32 @@ extern "C" void func_00224870(void* node, const igMatrix44f* base, const igMatri
     func_001D9B90(out, out, &bias);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00224930);
+extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f* center, const igVec3f* up);
+extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
+                              float nearZ, float farZ);
+/* Builds the view matrix (eye at the position, looking along the direction) and the
+   orthographic or perspective projection into the two attributes, then the texture projection
+   base * view * projection * bias (func_00224870) into the attribute at 0x90. */
+extern "C" void func_00224930(UnkTransformNode* node, char* data) {
+    igVec3f center;
+    center.x = node->_position.x + node->_direction.x;
+    center.y = node->_position.y + node->_direction.y;
+    center.z = node->_position.z + node->_direction.z;
+    float view[4][4];
+    func_001DACB0((igMatrix44f*)view, &node->_position, &center, &node->_up);
+    float projection[4][4];
+    if (node->_orthographic) {
+        func_001DAA00((igMatrix44f*)projection, node->_bottom, node->_top, node->_left, node->_right, node->_near, node->_far);
+    } else {
+        float fov = 0.017453292f * (2.0f * node->_scale);
+        func_001DAB70((igMatrix44f*)projection, fov, fov, 1.0f, node->_near, node->_far);
+    }
+    node->_attr58->setM(*(igMatrix44f*)view);
+    node->_attr5C->setM(*(igMatrix44f*)projection);
+    float texture[4][4];
+    func_00224870(node, (const igMatrix44f*)data, (igMatrix44f*)view, (igMatrix44f*)projection, (igMatrix44f*)texture);
+    node->_attr90->setM(*(igMatrix44f*)texture);
+}
 
 extern "C" void func_002234B0(UnkTransformNode* node);
 extern "C" void func_00223E80(UnkTransformNode* node);
