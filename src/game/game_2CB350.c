@@ -42,6 +42,12 @@ typedef struct UnkCell {
     /* 0x0D */ char pad0D[3];
 } UnkCell;
 
+/* The id list at UnkStageEntry 0x16C (game_341B00's UnkIntList). */
+typedef struct UnkIdList {
+    /* 0x00 */ void *head;
+    /* 0x04 */ s32 count;
+} UnkIdList;
+
 /* The board at D_005033A0 (view; game_35A5E0 has the full one). */
 typedef struct UnkBoard {
     /* 0x000 */ u32 flags;
@@ -55,7 +61,9 @@ typedef struct UnkBoard {
     /* 0x046 */ u8 unk46;
     /* 0x047 */ char pad047[0x71];
     /* 0x0B8 */ igRef<igObject> refB8;
-    /* 0x0BC */ char pad0BC[0x1C];
+    /* 0x0BC */ char pad0BC[0x10];
+    /* 0x0CC */ UnkIdList listCC; /* the entries func_002CC570 loads, dropped together */
+    /* 0x0D4 */ char pad0D4[4];
     /* 0x0D8 */ s32 unkD8;
     /* 0x0DC */ s32 idCount;
     /* 0x0E0 */ s32 *ids;
@@ -77,12 +85,6 @@ typedef struct UnkActorRecord {
     /* 0x00 */ u16 id;
     /* 0x02 */ char pad02[8];
 } UnkActorRecord;
-
-/* The id list at UnkStageEntry 0x16C (game_341B00's UnkIntList). */
-typedef struct UnkIdList {
-    /* 0x00 */ void *head;
-    /* 0x04 */ s32 count;
-} UnkIdList;
 
 /* The camera object of D_005040E8 (view): virtual 0x78 updates it (game_35A5E0). */
 class UnkCamera {
@@ -213,6 +215,12 @@ void func_00341B00(void *node, s32 flags);
 UnkIdList *__ct__10UnkIntListFv(UnkIdList *list);
 void __dt__10UnkIntListFv(UnkIdList *list, s32 flags);
 void func_00341CB0(UnkIdList *list, s32 value);
+s32 func_00341D70(UnkIdList *list, s32 i);
+s32 func_002B17D0(s32 arg0, u16 arg1, u16 arg2);
+s32 func_002B1F30(s32 handle);
+s32 func_002B1EA0(s32 handle);
+s32 func_002AD3D0(UnkStage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
+void func_0014F610(void *p);
 s32 func_00366360(UnkCell *cell);
 s32 func_003663B0(UnkCell *cell);
 void func_0036C1C0(f32 *pos, u8 arg);
@@ -355,7 +363,84 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CB780);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CBD40);
 
+#ifdef NON_MATCHING
+/* Loads a stage entry for each piece of a packed table (or, with op[0] zero, drops the board's
+ * list of them). */
+s32 func_002CC570(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 on = op[0] ? 1 : 0;
+    s32 group = op[1];
+    s32 id = (u16)(op[2] | (op[3] << 8));
+    s32 i;
+
+    if (on) {
+        switch (D_0048FD40.step) {
+        case 0:
+            D_0048FD40.regs[0].w = func_002B17D0(0, group, id);
+            D_0048FD40.step += 1;
+            break;
+        case 1:
+            if (func_002B1F30(D_0048FD40.regs[0].w) == 0) {
+                break;
+            }
+            D_0048FD40.regs[1].w = 0;
+            D_0048FD40.regs[3].w = func_002B1EA0(D_0048FD40.regs[0].w);
+            D_0048FD40.step += 1;
+        case 2: {
+            u8 *data = (u8 *)D_0048FD40.regs[3].w;
+            s32 start;
+            s32 end;
+
+            start = ((s32 *)data)[D_0048FD40.regs[1].w] + D_0048FD40.regs[1].w * 4;
+            end = ((s32 *)data)[D_0048FD40.regs[1].w + 1] + (D_0048FD40.regs[1].w + 1) * 4;
+            if (start == end) {
+                D_0048FD40.step = 4;
+            } else {
+                s32 size = end - start;
+
+                D_0048FD40.regs[2].w = func_002AD3D0(D_004869B0, -1,
+                    (id | ((u8)group << 16 | D_0048FD40.regs[1].w << 24)) & 0x7FFFFFFF, 0, data + start, size);
+                D_0048FD40.step += 1;
+            }
+            break;
+        }
+        case 3:
+            if (func_003362F0(D_004869B0->entries[D_0048FD40.regs[2].w])) {
+                func_00339460(D_004869B0->entries[D_0048FD40.regs[2].w], 9);
+                func_00341CB0(&D_005033A0->listCC, D_0048FD40.regs[2].w);
+                D_0048FD40.regs[1].w++;
+                D_0048FD40.step = 2;
+            }
+            break;
+        case 4:
+            if (D_0048FD40.regs[3].w != 0) {
+                func_0014F610((void *)D_0048FD40.regs[3].w);
+            }
+            D_0048FD40.pos += 4;
+            return 0x81;
+        }
+    } else {
+        UnkIdList *list;
+
+        i = 0;
+        if (0 < D_005033A0->listCC.count) {
+            do {
+                func_002ADCC0(D_004869B0, func_00341D70(&D_005033A0->listCC, i));
+                i++;
+            } while (i < D_005033A0->listCC.count);
+        }
+        list = &D_005033A0->listCC;
+        func_00341B00(list->head, 1);
+        list->head = NULL;
+        list->count = 0;
+        D_0048FD40.pos += 1;
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CC570);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CC870);
 
