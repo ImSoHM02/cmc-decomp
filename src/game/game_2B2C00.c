@@ -130,7 +130,13 @@ s32 func_002B76A0(s32 n);
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B2C00);
+extern "C" void func_002B2C00(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
+    func_002B61D0(&node->unk150, &target, arg1, 7, arg2);
+    if (arg1 == 0) {
+        node->flags |= 2;
+    }
+    node->flags |= 8;
+}
 
 void func_002B2C70(UnkCamNode *node, f32 value) {
     node->unk154 = value;
