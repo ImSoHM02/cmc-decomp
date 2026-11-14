@@ -118,9 +118,10 @@ typedef struct UnkSlot33D {
     /* 0x08 */ f32 unk8;
     /* 0x0C */ f32 unkC;
     /* 0x10 */ f32 unk10;
-    /* 0x14 */ char pad14[4];
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ char pad16[2];
     /* 0x18 */ UnkVec4f33D corners[4];
-    /* 0x58 */ char pad58[0x10];
+    /* 0x58 */ u8 colors[4][4]; /* one RGBA per corner, reset to grey 0xCD with alpha 0x80 */
     /* 0x68 */ UnkTexSlot33D *unk68;
 } UnkSlot33D;
 
@@ -332,7 +333,43 @@ extern "C" UnkSlot33D *func_0033D7B0(UnkSlot33D *obj, s32 flags) {
     return obj;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D810);
+/* A corner at the origin with w 1.0. */
+static inline void func_0033D810_corner(UnkVec4f33D *v) {
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = v->x;
+    v->w = 1.0f;
+}
+
+/* A grey corner colour, alpha 0x80. */
+static inline void func_0033D810_color(u8 *c) {
+    c[0] = 0xCD;
+    c[1] = 0xCD;
+    c[2] = 0xCD;
+    c[3] = 0x80;
+}
+
+/* Resets a rectangle that is not set up (flags bit 0): no texture, corners at the origin with
+ * w 1.0, grey corner colours and empty bounds. */
+extern "C" void func_0033D810(UnkSlot33D *slot) {
+    if (!(slot->flags & 1)) {
+        slot->flags = 0;
+        slot->unk14 = 0;
+        slot->unk68 = 0;
+        func_0033D810_corner(&slot->corners[0]);
+        func_0033D810_corner(&slot->corners[1]);
+        func_0033D810_corner(&slot->corners[2]);
+        func_0033D810_corner(&slot->corners[3]);
+        func_0033D810_color(slot->colors[0]);
+        func_0033D810_color(slot->colors[1]);
+        func_0033D810_color(slot->colors[2]);
+        func_0033D810_color(slot->colors[3]);
+        slot->unk10 = 0.0f;
+        slot->unk8 = 0.0f;
+        slot->unkC = 0.0f;
+        slot->unk4 = 0.0f;
+    }
+}
 
 class igImage;
 extern "C" UnkTexSlot33D *func_0033CB00(void *mem);
