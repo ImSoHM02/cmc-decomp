@@ -8466,5 +8466,5 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   `func_0034A070`/`func_0034A210` (masked, 408 B, guarded), `func_00359E30`/`func_00359F40`
   (masked, 268 B, guarded); alchemy `vfunc58`/`vfunc64__16igObjectDirEntry` (exact, 28 B),
   `vfuncA8`/`vfuncAC__12igPsx2Thread` (exact, 308 B), the six `vfuncDC__*MetaFieldFPvi`
-  (140 B, two exact pairs), `func_001FEF30`/`func_001FEFB0` (exact, 120 B). Matching one of a
+  (140 B, masked; one exact pair, `igLongMetaField` and `igUnsignedLongMetaField`), `func_001FEF30`/`func_001FEFB0` (exact, 120 B). Matching one of a
   pair gives the other.
