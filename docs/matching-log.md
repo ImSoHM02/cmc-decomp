@@ -8617,3 +8617,9 @@ Untried game functions after cpatch12 (2026-11-15).
 - **Guarded with rows:** `func_00382F00` (game_37E970; exact alone, but in the linked build it flips the matched `func_00382FD0`, 18 bytes), `func_00396770` (game_38C400; only the padding of cpatch12's open branch-likely case differs), `func_003D71A0` (game_3D6B00; colouring and one delay slot).
 - **Rows, no draft:** `func_003BE380` (a missing `andi 0xFFFF`, equiv WARN), `func_0037F780` (2.3 hoists the inline helper's constants), `func_002FEC40` (inlines `func_002FEB30`).
 - **Not started:** `func_002A9900` (a class derived from `UnkScene`; see `handoff/gamefree2.md`), `func_002CEAA0`.
+
+## gamefree4
+Untried game functions after cpatch12 (2026-11-15).
+- **Exact:** `func_0033FBD0` (game_33D360, 136 B; a separate byte offset `off += sizeof(UnkSlot33D)` beside `i`, construct for a ruling), `func_002C65B0` (game_2C3500, 356 B; `u8 mode = op[2]` read first, `s32 id = func_002AF9B0(raw)` gives the game's one `andi` into s0, a switch with a twin `for` loop in each case).
+- **Guarded with rows:** `func_002CEAA0` (game_2CB350; 11 diff, stack slots of the return temporary), `func_003402E0` (game_33D360; 33 diff from `li`/`and` for 0xE000), `func_0034D8A0` (game_34A070; 45 diff, colouring and the 156 constant), `func_003AC870` (game_3AC190; 76 diff, the height cell index; new unit view `UnkBoardCell3AC`, `UnkBoardView::cells`).
+- **Not committed:** `func_002C73D0` (66 diff; delay-slot filling in the case compares), `func_00323E30` (not started; a constructor that keeps `this` in its stack slot). `func_003BE380`'s row has the inline-helper try.
