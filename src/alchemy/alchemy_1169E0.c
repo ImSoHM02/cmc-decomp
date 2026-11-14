@@ -9445,7 +9445,23 @@ extern "C" void func_00134CD0(int version) {
     func_00134EF0(D_00470908, version);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134DA0);
+extern "C" void func_00135F90(igArkCore* core);
+extern "C" void func_00135FF0(igArkCore* core);
+extern "C" void func_00136910(igArkCore* core);
+
+/* The ark shutdown: runs the exit hooks once (func_00135F90), and on the last of the
+   func_00134CD0 calls tears the core down and deletes it. */
+extern "C" void func_00134DA0() {
+    if (!D_00470908->_unknown15) {
+        func_00135F90(D_00470908);
+    }
+    if (--D_00470918 == 0) {
+        func_00135FF0(D_00470908);
+        func_00136910(D_00470908);
+        delete D_00470908;
+        D_00470908 = 0;
+    }
+}
 
 extern "C" igMetaEnum* D_00470900;
 extern "C" char D_00427ED0[];
@@ -28418,13 +28434,47 @@ extern "C" void func_001855F0(igStandardQueue* queue, unsigned int capacity) {
     queue->_capacity = capacity;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__15igStandardQueueFUi);
+/* Sets the capacity: fails above the maximum or below the queued count; with a buffer, both
+   locks are held while func_001855F0 resizes it. */
+igResult igStandardQueue::vfunc70(unsigned int capacity) {
+    if (capacity > _maxCapacity || capacity < vfunc68()) {
+        return D_0042B278;
+    }
+    if (!_data) {
+        _capacity = capacity;
+    } else {
+        _removeLock->vfunc7C(true);
+        _insertLock->vfunc7C(true);
+        func_001855F0(this, capacity);
+        _insertLock->vfunc74();
+        _removeLock->vfunc74();
+    }
+    return D_0042B270;
+}
 
 unsigned int igStandardQueue::vfunc74() {
     return _capacity;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__15igStandardQueueFUi);
+/* Sets the maximum capacity; below the current capacity with a buffer, the buffer shrinks to it
+   (failure when more items are queued). */
+igResult igStandardQueue::vfunc78(unsigned int maxCapacity) {
+    if (maxCapacity >= _capacity || !_data) {
+        _maxCapacity = maxCapacity;
+        return D_0042B270;
+    }
+    _insertLock->vfunc7C(true);
+    if (maxCapacity < vfunc68()) {
+        _insertLock->vfunc74();
+        return D_0042B278;
+    }
+    _removeLock->vfunc7C(true);
+    func_001855F0(this, maxCapacity);
+    _maxCapacity = _capacity;
+    _insertLock->vfunc74();
+    _removeLock->vfunc74();
+    return D_0042B270;
+}
 
 unsigned int igStandardQueue::vfunc7C() {
     return _maxCapacity;
