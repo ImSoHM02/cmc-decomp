@@ -6,6 +6,7 @@
 #include "string.h"
 #include "game/stage.h"
 #include "game/shop.h"
+#include "game/options.h"
 extern "C" u8 D_004933B0[];
 extern "C" void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
 extern "C" s32 func_003937C0(UnkActor *actor, s32 id);
@@ -35,8 +36,21 @@ extern "C" s32 func_003D4DA0(void);
 
 /* A saved script context at D_00492460 (func_002F4FD0): the battle state block, the script's
  * call stack, its current position as a pointer and the stack depth. */
+/* The first 0x198 bytes of the battle state block (battle.h's UnkBattleState). */
+typedef struct UnkBattleHead {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ char pad004[0xB0];
+    /* 0x0B4 */ u8 flags[0x90]; /* game flags 0x580-0x9FF (the live ones are kept on a restore) */
+    /* 0x144 */ char pad144[0xB];
+    /* 0x14F */ u8 round;
+    /* 0x150 */ char pad150[0x33];
+    /* 0x183 */ u8 unk183;
+    /* 0x184 */ u8 unk184;
+    /* 0x185 */ u8 unk185;
+    /* 0x186 */ char pad186[0x12];
+} UnkBattleHead;
 typedef struct UnkScriptSave {
-    /* 0x000 */ u8 battle[0x198];
+    /* 0x000 */ UnkBattleHead battle;
     /* 0x198 */ u8 *stack[16];
     /* 0x1D8 */ u8 *code;
     /* 0x1DC */ u16 depth;
@@ -1506,14 +1520,46 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CF0);
 extern "C" s32 func_002F4FD0(void) {
     extern UnkScriptSave D_00492460;
 
-    memcpy(D_00492460.battle, &D_0048FDE0, 0x198);
+    memcpy(&D_00492460.battle, &D_0048FDE0, 0x198);
     memcpy(D_00492460.stack, D_0048FD40.stack, 0x40);
     D_00492460.depth = D_0048FD40.depth;
     D_00492460.code = D_0048FD40.code + D_0048FD40.pos;
     return 0x81;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: with a nonzero operand, goes back to the script context func_002F4FD0 saved;
+ * otherwise puts the saved battle state back over the live one, keeping the live flags from
+ * 0xB4, the first word and bytes 0x183-0x185 (round 0), plays sound 0x403 and goes on.
+ * Misses on the byte copies' order (docs/hard-functions.md). */
+extern "C" s32 func_002F5050(void) {
+    extern UnkScriptSave D_00492460;
+
+    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
+        memcpy(D_0048FD40.stack, D_00492460.stack, 0x40);
+        D_0048FD40.depth = D_00492460.depth;
+        D_0048FD40.code = D_00492460.code;
+        D_0048FD40.pos = 0;
+    } else {
+        memcpy(&D_00492460.battle.flags, &D_0048FDE0.flags[0xB0], 0x90);
+        D_00492460.battle.unk0 = D_0048FDE0.unk0;
+        D_00492460.battle.round = 0;
+        D_00492460.battle.unk183 = D_0048FDE0.vars.unk183;
+        D_00492460.battle.unk184 = D_0048FDE0.vars.unk184;
+        D_00492460.battle.unk185 = D_0048FDE0.vars.unk185;
+        memcpy(&D_0048FDE0, &D_00492460.battle, 0x198);
+        if (D_00492640.bit3) {
+            func_003187D0(0x403);
+        } else {
+            func_00318810(0x403);
+        }
+        D_0048FD40.pos++;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5050);
+#endif
 
 extern "C" void func_002F5190(void) {
     D_005033A0->unk44 = D_0048FDE0.vars.unk146;

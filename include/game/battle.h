@@ -125,7 +125,7 @@ typedef struct UnkBattlePart {
  * actors' card records from 0x3A0, the player records from 0x8C8 and 400 8-byte records from
  * 0x19F8 (func_002E0110 clears them). */
 typedef struct UnkBattleState {
-    /* 0x0000 */ char pad0000[4];
+    /* 0x0000 */ s32 unk0; /* kept over a restored save (func_002F5050) */
     /* 0x0004 */ union {
         u8 flags[0x194]; /* the game flags, one bit each (D_0048FDE4; game_317E20) */
         struct {
