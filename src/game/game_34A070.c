@@ -39,6 +39,9 @@ extern "C" {
 extern u8 D_004906D4[];
 extern u8 D_00424260[];
 }
+extern "C" {
+extern u8 D_005051C4;
+}
 /* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[4];
@@ -130,7 +133,7 @@ s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 f
 s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(void);
 s32 func_0034E800(void); s32 func_0034F100(void); s32 func_0034F160(void); s32 func_0034F7A0(void);
 s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(UnkTextBuf *pkt); s32 func_00350380(UnkTextBuf *pkt);
-s32 func_003506F0(UnkTextBuf *pkt); s32 func_00350A90(void); s32 func_00351630(void); s32 func_00351EA0(void);
+s32 func_003506F0(UnkTextBuf *pkt); s32 func_00350A90(void); s32 func_00351630(UnkTextBuf *pkt); s32 func_00351EA0(void);
 s32 func_00352650(void); s32 func_00352C20(UnkTextBuf *pkt); s32 func_00353190(void); s32 func_00353810(UnkTextBuf *pkt);
 
 }
@@ -884,7 +887,90 @@ s32 func_00350A70(UnkTextBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00350A90);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351630);
+/* The cursor frames of the menu at D_005051C0 by its page D_005051C4 (0, 1 or other) and side
+ * D_005051CC, at column D_005051CD; the second side's frame byte follows switch 0x445. */
+s32 func_00351630(UnkTextBuf *pkt) {
+    if (D_005051C4 == 0) {
+        func_0030A2E0(pkt, 0x244);
+        pkt->data[pkt->writePos++] = 2;
+        func_0030A2E0(pkt, 0x244);
+        func_0030A2E0(pkt, 0x24B);
+        pkt->data[pkt->writePos++] = 3;
+        func_0030A2E0(pkt, 0x24B);
+        if (D_005051CC == 0) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            func_0030A2E0(pkt, D_005051CD * 0x98 + 0xB8);
+            func_0030A2E0(pkt, 0x70);
+            u16 offset = -0x10;
+            func_0030A2E0(pkt, offset);
+            pkt->data[pkt->writePos++] = 0xF0;
+            func_0030A2E0(pkt, 0xFFF0);
+        } else {
+            pkt->data[pkt->writePos++] = 0xF0;
+            func_0030A2E0(pkt, D_005051CD * 0x98 + 0x128);
+            func_0030A2E0(pkt, 0x70);
+            u16 offset = -0x10;
+            func_0030A2E0(pkt, offset);
+            pkt->data[pkt->writePos++] = 0xF0;
+            func_0030A2E0(pkt, 0xFFF0);
+        }
+    } else if (D_005051C4 == 1) {
+        u16 offset = -0x10;
+
+        func_0030A2E0(pkt, offset);
+        pkt->data[pkt->writePos++] = 2;
+        func_0030A2E0(pkt, 0xFFF0);
+        func_0030A2E0(pkt, 0xFFF0);
+        pkt->data[pkt->writePos++] = 3;
+        func_0030A2E0(pkt, 0xFFF0);
+        if (D_005051CC == 0) {
+            pkt->data[pkt->writePos++] = 1;
+            func_0030A2E0(pkt, D_005051CD * 0x98 + 0xB8);
+            func_0030A2E0(pkt, 0x70);
+            func_0030A2E0(pkt, 0x24C);
+            pkt->data[pkt->writePos++] = 3;
+            func_0030A2E0(pkt, 0x24C);
+        } else {
+            pkt->data[pkt->writePos++] = 2;
+            func_0030A2E0(pkt, D_005051CD * 0x98 + 0x128);
+            func_0030A2E0(pkt, 0x70);
+            func_0030A2E0(pkt, 0x24D);
+            if ((u16)func_003189D0(0x445, 2) == 2) {
+                pkt->data[pkt->writePos++] = 4;
+            } else {
+                pkt->data[pkt->writePos++] = 5;
+            }
+            func_0030A2E0(pkt, 0x24D);
+        }
+    } else {
+        func_0030A2E0(pkt, 0x25C);
+        pkt->data[pkt->writePos++] = 2;
+        func_0030A2E0(pkt, 0x25C);
+        func_0030A2E0(pkt, 0x25D);
+        pkt->data[pkt->writePos++] = 3;
+        func_0030A2E0(pkt, 0x25D);
+        if (D_005051CC == 0) {
+            pkt->data[pkt->writePos++] = 1;
+            func_0030A2E0(pkt, D_005051CD * 0x98 + 0xB8);
+            func_0030A2E0(pkt, 0x70);
+            func_0030A2E0(pkt, 0x25C);
+            pkt->data[pkt->writePos++] = 3;
+            func_0030A2E0(pkt, 0x25C);
+        } else {
+            pkt->data[pkt->writePos++] = 2;
+            func_0030A2E0(pkt, D_005051CD * 0x98 + 0xC8);
+            func_0030A2E0(pkt, 0x128);
+            func_0030A2E0(pkt, 0x25D);
+            if ((u16)func_003189D0(0x445, 2) == 2) {
+                pkt->data[pkt->writePos++] = 4;
+            } else {
+                pkt->data[pkt->writePos++] = 5;
+            }
+            func_0030A2E0(pkt, 0x25D);
+        }
+    }
+    return 1;
+}
 
 s32 func_00351B60(UnkTextBuf *pkt) {
     func_0030A2E0(pkt, (D_005051C0[D_005051CC] & 3) * 0x78 + 0x8C);
