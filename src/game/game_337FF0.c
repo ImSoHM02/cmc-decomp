@@ -124,7 +124,9 @@ typedef struct UnkActor2 {
     /* 0x104 */ u16 remapCount; /* func_0033A790 */
     /* 0x106 */ char pad106[6];
     /* 0x10C */ UnkCounter *counter;
-    /* 0x110 */ char pad110[0x18];
+    /* 0x110 */ char pad110[0xC];
+    /* 0x11C */ struct UnkLists337 *lists; /* made by func_0033B840 */
+    /* 0x120 */ char pad120[8];
     /* 0x128 */ struct UnkActor2 *next;
 } UnkActor2;
 
@@ -463,7 +465,34 @@ s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
     return 0;
 }
 
+extern "C" {
+void func_00338610(UnkActor2 *actor, u32 mask, s32 arg2);
+void func_00339030(UnkActor2 *actor, s32 part);
+void func_003391A0(UnkActor2 *actor, s32 part);
+}
+
+#ifdef NON_MATCHING
+/* NonMatching: the game copies the else arm's `move a0` into the branch slot and keeps the
+ * original (slot filler in copy mode), and loads flagsF0 before saving the actor; see
+ * docs/hard-functions.md */
+/* Applies the actor's state again: its flags (func_00338610), its clip (func_00339460) and
+ * each of its six parts, shown (func_00339030) or hidden (func_003391A0) by unkFE's bits. */
+extern "C" void func_003396E0(UnkActor2 *actor) {
+    s32 i;
+
+    func_00338610(actor, actor->flagsF0, -1);
+    func_00339460(actor, actor->unkFA);
+    for (i = 0; i < 6; i++) {
+        if (actor->unkFE & (1 << i)) {
+            func_00339030(actor, i);
+        } else {
+            func_003391A0(actor, i);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003396E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
 
@@ -876,7 +905,40 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: colouring only, the game has `has` in v1 and the count in v0; see docs/hard-functions.md */
+/* Two int lists (game_3239B0's func_00324FF0 makes them); unk4 is the first one's count. */
+typedef struct UnkLists337 {
+    /* 0x0 */ void *unk0;
+    /* 0x4 */ s32 unk4;
+} UnkLists337;
+
+extern "C" {
+UnkLists337 *func_00324FF0(void *mem, void *scene);
+UnkLists337 *func_00325020(UnkLists337 *lists, s32 flags);
+}
+
+/* Makes the actor's lists from its scene (or unkC0 without one); if they hold anything the
+ * actor gets flag 0x40000000 (func_00339940), else they are freed again. */
+extern "C" void func_0033B840(UnkActor2 *actor) {
+    void *mem = func_0014F420(0x20);
+    UnkLists337 *lists = (UnkLists337 *)mem;
+
+    if (mem != NULL) {
+        lists = func_00324FF0(mem, actor->scene ? (void *)actor->scene : actor->unkC0);
+    }
+    actor->lists = lists;
+    bool has = actor->lists->unk4 ? 1 : 0;
+    if (has) {
+        func_00339940(actor, 0x40000000);
+    } else {
+        func_00325020(actor->lists, 1);
+        actor->lists = NULL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
+#endif
 
 /* A light of the game's light set at D_004869B8 (game_3239B0's UnkLight, view). */
 typedef struct UnkLight337 {

@@ -90,7 +90,11 @@ typedef struct UnkBankList33D {
 typedef struct UnkTexSlot33D {
     /* 0x00 */ u32 flags;
     /* 0x04 */ s32 refs;
-    /* 0x08 */ char pad08[0xC];
+    /* 0x08 */ char pad08[2];
+    /* 0x0A */ u16 unkA; /* three sizes; func_0033E930 sums unkA * unkC * unkE / 8 */
+    /* 0x0C */ u16 unkC;
+    /* 0x0E */ u16 unkE;
+    /* 0x10 */ char pad10[4];
     /* 0x14 */ s32 texture;
 } UnkTexSlot33D;
 
@@ -114,9 +118,10 @@ typedef struct UnkSlot33D {
     /* 0x08 */ f32 unk8;
     /* 0x0C */ f32 unkC;
     /* 0x10 */ f32 unk10;
-    /* 0x14 */ char pad14[4];
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ char pad16[2];
     /* 0x18 */ UnkVec4f33D corners[4];
-    /* 0x58 */ char pad58[0x10];
+    /* 0x58 */ u8 colors[4][4]; /* one RGBA per corner, reset to grey 0xCD with alpha 0x80 */
     /* 0x68 */ UnkTexSlot33D *unk68;
 } UnkSlot33D;
 
@@ -328,7 +333,43 @@ extern "C" UnkSlot33D *func_0033D7B0(UnkSlot33D *obj, s32 flags) {
     return obj;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D810);
+/* A corner at the origin with w 1.0. */
+static inline void func_0033D810_corner(UnkVec4f33D *v) {
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = v->x;
+    v->w = 1.0f;
+}
+
+/* A grey corner colour, alpha 0x80. */
+static inline void func_0033D810_color(u8 *c) {
+    c[0] = 0xCD;
+    c[1] = 0xCD;
+    c[2] = 0xCD;
+    c[3] = 0x80;
+}
+
+/* Resets a rectangle that is not set up (flags bit 0): no texture, corners at the origin with
+ * w 1.0, grey corner colours and empty bounds. */
+extern "C" void func_0033D810(UnkSlot33D *slot) {
+    if (!(slot->flags & 1)) {
+        slot->flags = 0;
+        slot->unk14 = 0;
+        slot->unk68 = 0;
+        func_0033D810_corner(&slot->corners[0]);
+        func_0033D810_corner(&slot->corners[1]);
+        func_0033D810_corner(&slot->corners[2]);
+        func_0033D810_corner(&slot->corners[3]);
+        func_0033D810_color(slot->colors[0]);
+        func_0033D810_color(slot->colors[1]);
+        func_0033D810_color(slot->colors[2]);
+        func_0033D810_color(slot->colors[3]);
+        slot->unk10 = 0.0f;
+        slot->unk8 = 0.0f;
+        slot->unkC = 0.0f;
+        slot->unk4 = 0.0f;
+    }
+}
 
 class igImage;
 extern "C" UnkTexSlot33D *func_0033CB00(void *mem);
@@ -661,7 +702,31 @@ extern "C" void func_0033E6D0(UnkLight *light, UnkVec4f33D *out) {
     }
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: 2.3 keeps unk3E in a register across the loop and lays the texture test out as
+ * one beqz; see docs/hard-functions.md */
+/* Sums the texture bytes (unkA * unkC * unkE / 8) of every entry whose texture is set. */
+extern "C" s32 func_0033E930(UnkLight *light) {
+    s32 sum;
+    s32 i;
+
+    if (!(light->flags & 1)) {
+        return 0;
+    }
+    sum = 0;
+    for (i = 0; i < light->unk3E; i++) {
+        UnkTexSlot33D *tex = light->entries[i].unk68;
+        s32 n = 0;
+        if (tex->flags & 1) {
+            n = (tex->unkA * tex->unkC * tex->unkE) >> 3;
+        }
+        sum += n;
+    }
+    return sum;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E930);
+#endif
 
 void func_0033E9C0(UnkLight *light, s32 on) {
     if (light->flags & 1) {
@@ -713,7 +778,23 @@ void func_0033EB10(UnkLight *light, s32 level) {
     light->level = level;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EB40);
+extern "C" void func_0031F700(UnkLightColor *slot, void *color, s32 frames, s32 packed);
+
+/* Sets one of a light's four colour slots (func_0031F700), or all four when `slot` is out of
+ * range, then marks the colours changed (flags 0x40000). */
+extern "C" void func_0033EB40(UnkLight *light, s32 slot, void *color, s32 frames, s32 packed) {
+    s32 i;
+    s32 last;
+
+    if (light->flags & 1) {
+        i = (slot < 0 || slot >= 4) ? 0 : slot;
+        last = (slot < 0 || slot >= 4) ? 3 : slot;
+        for (; i <= last; i++) {
+            func_0031F700(&light->slots[i], color, frames, packed);
+        }
+        light->flags |= 0x40000;
+    }
+}
 
 /* Resets an unused light (flags bit 0 clear): grey slots, its pose, depth 318. */
 void func_0033EC40(UnkLight *light) {
@@ -772,7 +853,34 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F3A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F4F0);
+extern "C" {
+void func_002B6000(UnkLight *light, char *anim);
+void func_00100110(UnkSlot33D *array, UnkSlot33D *(*destructor)(UnkSlot33D *, s32), void (*dealloc)(void *), s32 sized);
+extern s32 D_005032D8;
+}
+
+/* Turns a light off: stops its animation, releases each entry's texture (func_0033DB70) and
+ * the entry array (the runtime's array delete, func_00100110), counts it out of D_005032D8,
+ * then resets it (func_0033EC40). */
+extern "C" void func_0033F4F0(UnkLight *light) {
+    s32 i;
+    s32 off;
+
+    if (light->flags & 1) {
+        func_002B6000(light, light->anim);
+        if (light->entries != NULL) {
+            i = 0;
+            for (off = 0; i < light->unk3E; i++) {
+                func_0033DB70((UnkSlot33D *)((u8 *)light->entries + off));
+                off += sizeof(UnkSlot33D);
+            }
+            func_00100110(light->entries, func_0033D7B0, func_0033F5C0, 0);
+        }
+        light->flags &= ~1;
+        D_005032D8--;
+    }
+    func_0033EC40(light);
+}
 
 extern "C" void func_0033F5C0(void *p) {
     func_0014F780(p);
@@ -922,7 +1030,27 @@ void func_00340030(UnkBitset *set, s32 arg1, u16 count) {
     memset(set->bits, 0, size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340090);
+extern "C" void func_0033F3A0(UnkLight *light, UnkLight *from);
+extern "C" void func_0033ED40(UnkLight *light, s32 arg1, u32 *id, u32 flags);
+
+/* Finds a live light whose id is *id: copies it into the light at handle (func_0033F3A0),
+ * else sets that light up from id (func_0033ED40). */
+extern "C" void func_00340090(UnkRec33D *rec, s32 handle, u32 *id, s32 arg3, u32 flags) {
+    s32 i;
+    UnkLight *light;
+
+    for (i = 0; i < rec->count; i++) {
+        light = (UnkLight *)rec->unk0[i];
+        if ((light->flags & 1) && light->unk88 == *id) {
+            break;
+        }
+    }
+    if (i < rec->count) {
+        func_0033F3A0((UnkLight *)rec->unk0[handle], (UnkLight *)rec->unk0[i]);
+    } else {
+        func_0033ED40((UnkLight *)rec->unk0[handle], arg3, id, flags);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340150);
 
@@ -950,7 +1078,30 @@ extern "C" void func_003402E0(UnkRec33D *rec) {
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003402E0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340390);
+extern "C" void func_00322590(UnkRenderer33D *scene, s32 list, s32 *node);
+
+/* A light that is on (flags bit 0) and shown (bit 3). */
+static inline bool func_00340390_shown(UnkLight *light) {
+    return (light->flags & 1) && (light->flags & 8);
+}
+
+/* Hands every light that is on and shown, at stage 0 and without flags 0x100000 or
+ * 0x4000000, to the renderer's list at its level (func_00322590). */
+extern "C" void func_00340390(UnkRec33D *rec) {
+    UnkLight *light;
+    u8 shown;
+    s32 i;
+
+    for (i = rec->count; --i >= 0;) {
+        light = (UnkLight *)rec->unk0[i];
+        shown = func_00340390_shown(light);
+        if (shown) {
+            if (!(light->flags & 0xE000) && !(light->flags & 0x100000) && !(light->flags & 0x4000000)) {
+                func_00322590(D_00486518, light->level, &light->unk78);
+            }
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 /* Moves every entry at stage 1 or 2 (flags bits 13-15) on to the next stage. The game keeps
