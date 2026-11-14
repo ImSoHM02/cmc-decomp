@@ -92,7 +92,7 @@ s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
 s32 func_00357A50(void);  s32 func_00357FC0(void); s32 func_00357FD0(void);
 s32 func_00357FE0(void); s32 func_00357FF0(void); s32 func_00358000(void); s32 func_00358010(void);
 s32 func_003581B0(void); s32 func_00358790(UnkTextBuf *pkt); s32 func_00358AF0(void); s32 func_00358D70(void);
-s32 func_00359380(void); s32 func_003598C0(void); s32 func_003598D0(void); s32 func_003598E0(void);
+s32 func_00359380(UnkTextBuf *pkt, UnkTextBuf *text, u8 *flag); s32 func_003598C0(void); s32 func_003598D0(void); s32 func_003598E0(void);
 s32 func_003598F0(void); s32 func_00359900(void); s32 func_00359910(void); s32 func_00359920(void);
 s32 func_00359930(void);   
 s32 func_0035A240(void); s32 func_0035A250(void); s32 func_0035A260(void);
@@ -639,7 +639,80 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358AF0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358D70);
 
+#ifdef NON_MATCHING
+/* Message text: a row of glyphs in the colour of the menu's first value, its two table letters,
+ * the current card part's number (D_004934B8[menu.index] + 0x1E in one of three pages, or none
+ * past the list), then one of two endings by *flag. */
+s32 func_00359380(UnkTextBuf *pkt, UnkTextBuf *text, u8 *flag) {
+    u8 on = *flag;
+    u8 sel = D_004934C8.menu.values[0];
+    u8 lo = sel + 0x28;
+    u8 hi = sel + 0x30;
+    u16 id;
+    u16 n;
+
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = lo;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = hi;
+    pkt->data[pkt->writePos++] = D_00424258[sel];
+    pkt->data[pkt->writePos++] = D_00424260[sel];
+    id = D_004934B8[D_004934C8.menu.index];
+    n = id + 0x1E;
+    if (id != 0xFFFF && D_004934C8.menu.index < D_004934C8.menu.count) {
+        if (n > 0x100) {
+            pkt->data[pkt->writePos++] = 0xF2;
+            pkt->data[pkt->writePos++] = n - 0x100;
+        } else if (n > 0x80) {
+            pkt->data[pkt->writePos++] = 0xF1;
+            pkt->data[pkt->writePos++] = n - 0x80;
+        } else {
+            pkt->data[pkt->writePos++] = 0;
+            pkt->data[pkt->writePos++] = n;
+        }
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0;
+    }
+    if (on == 0) {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF;
+        pkt->data[pkt->writePos++] = 0x16;
+    } else {
+        pkt->data[pkt->writePos++] = 0xE;
+        pkt->data[pkt->writePos++] = 0x15;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359380);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_003597E0(UnkTextBuf *pkt) {
