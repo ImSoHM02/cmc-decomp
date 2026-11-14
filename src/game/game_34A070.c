@@ -14,6 +14,20 @@ extern "C" {
 extern u8 D_0048FF30;
 extern u8 D_004906B9[];
 }
+extern "C" {
+extern u8 D_0048FF2E;
+extern u8 D_00424220[];
+extern u8 D_00424240[];
+extern u8 D_00424270[];
+extern u8 D_00424280[];
+extern s8 D_004215D0[];
+extern s8 D_004215F0[];
+void func_0038D180(UnkActor *actor, u16 id, s32 arg2);
+void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
+void func_0038FBE0(UnkActor *actor, s32 arg1);
+void func_00390F30(UnkActor *actor);
+void func_0038D3B0(UnkActor *actor);
+}
 /* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[4];
@@ -104,7 +118,7 @@ s32 func_0034A710(void); s32 func_0034B050(void); s32 func_0034B490(void); s32 f
 s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 func_0034D630(UnkTextBuf *pkt);
 s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(void);
 s32 func_0034E800(void); s32 func_0034F100(void); s32 func_0034F160(void); s32 func_0034F7A0(void);
-s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(void); s32 func_00350380(void);
+s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(UnkTextBuf *pkt); s32 func_00350380(void);
 s32 func_003506F0(void); s32 func_00350A90(void); s32 func_00351630(void); s32 func_00351EA0(void);
 s32 func_00352650(void); s32 func_00352C20(void); s32 func_00353190(void); s32 func_00353810(void);
 
@@ -634,7 +648,44 @@ s32 func_0034FFD0(UnkTextBuf *pkt) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_003500B0);
+/* The status line of actor D_004FE966 after refreshing its stats: level, exp (or the
+ * maximum-level text from level 100), the four values at 0x140-0x144 and the card's word 8,
+ * then the glyphs of its bytes 0x135, 0x136, 0x152 and 0x153. */
+s32 func_003500B0(UnkTextBuf *pkt) {
+    UnkActor *actor = &D_004FEA30[D_004FE966];
+    s32 n;
+
+    func_0038D180(actor, actor->info->id, 0);
+    func_0038DF20(actor, D_0048FF2E, 0);
+    func_0038FBE0(actor, 1);
+    func_00390F30(actor);
+    func_0038D3B0(actor);
+    pkt->data[pkt->writePos++] = 0xA;
+    n = (s8)actor->info->level;
+    pkt->data[pkt->writePos++] = n + 0x56;
+    if (actor->info->level < 100) {
+        func_0030A800(pkt, actor->info->exp, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    func_0030A800(pkt, (u16)actor->unk140, 3);
+    func_0030A800(pkt, actor->info->unk08, 4);
+    func_0030A800(pkt, (u16)actor->unk142, 4);
+    func_0030A800(pkt, actor->unk144, 4);
+    pkt->data[pkt->writePos++] = D_00424220[actor->unk135];
+    pkt->data[pkt->writePos++] = D_00424240[actor->unk135];
+    pkt->data[pkt->writePos++] = D_00424258[actor->unk136];
+    pkt->data[pkt->writePos++] = D_00424270[actor->unk136];
+    pkt->data[pkt->writePos++] = D_00424280[actor->unk152];
+    n = D_004215D0[actor->unk152];
+    pkt->data[pkt->writePos++] = n + 1;
+    pkt->data[pkt->writePos++] = D_00424280[actor->unk153];
+    n = D_004215F0[actor->unk153];
+    pkt->data[pkt->writePos++] = n + 1;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00350380);
 
