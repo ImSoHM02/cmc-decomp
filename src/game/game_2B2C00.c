@@ -73,7 +73,9 @@ typedef struct UnkTrackNode {
     /* 0x00 */ s16 type; /* indexes D_00440CD8 */
     /* 0x02 */ char pad02[2];
     /* 0x04 */ void *value;
-    /* 0x08 */ char pad08[0x10];
+    /* 0x08 */ char pad08[8];
+    /* 0x10 */ u16 bit; /* its bit in the allocation map D_0048F840 */
+    /* 0x12 */ char pad12[6];
     /* 0x18 */ f32 unk18; /* set by func_002B6520 */
 } UnkTrackNode;
 
@@ -721,7 +723,28 @@ s32 func_002B5EE0(u32 start, u32 end) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B5F50);
+extern "C" {
+extern u16 D_0048F84C[];
+void func_002B7E00(UnkTrackHeap *heap, UnkTrackNode *node);
+}
+
+/* Stops tracking a value's address: frees its node's bit in the allocation map and removes the
+ * node from the heap (func_002B7E00); 1 if it was tracked, else 0. */
+extern "C" s32 func_002B5F50(void *value) {
+    UnkTrackSlot *slot = D_0048F810.slots;
+    s32 i;
+    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+        UnkTrackNode *node = slot->node;
+        if (node != NULL && node->value == value) {
+            s32 bit = node->bit;
+            s32 mask = (u16)~(1 << (bit & 0xF));
+            D_0048F84C[bit >> 4] &= mask;
+            func_002B7E00(&D_0048F810, node);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6000);
 
