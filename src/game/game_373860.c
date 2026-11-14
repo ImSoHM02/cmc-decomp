@@ -516,21 +516,20 @@ typedef struct UnkSortRec373 {
 } UnkSortRec373;
 
 /* qsort comparator for func_00376150: records with flags bit 0 set first, then by the byte at
- * 0x06. 15 diffs: the game masks the first record's bit once and the second's at each test
- * (docs/hard-functions.md). */
+ * 0x06. 7 diffs, colouring only (docs/hard-functions.md). */
 extern "C" s32 func_00376870(const void *a, const void *b) {
     UnkSortRec373 *ra = *(UnkSortRec373 **)a;
     UnkSortRec373 *rb = *(UnkSortRec373 **)b;
     u32 fa = ra->flags & 1;
-    u32 fb = rb->flags & 1;
+    u32 fb = rb->flags;
 
-    if (fa && !fb) {
+    if (fa && !(fb & 1)) {
         return -1;
     }
-    if (!fa && !fb) {
+    if (!fa && !(fb & 1)) {
         return 0;
     }
-    if (!fa && fb) {
+    if (!fa && (fb & 1)) {
         return 1;
     }
     if (ra->key < rb->key) {

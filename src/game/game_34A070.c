@@ -138,20 +138,16 @@ s32 func_00352650(void); s32 func_00352C20(UnkTextBuf *pkt); s32 func_00353190(v
 
 }
 
-#ifdef NON_MATCHING
 s32 func_0034A070(UnkTextBuf *pkt, UnkTextBuf *text) {
-    UnkTextWindow *mem;
-    UnkTextWindow *font;
-    UnkActor *actor;
+    s32 msg;
+    UnkActor *actor = D_004FE0E0.attacker;
+    UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
+    UnkTextWindow *font = mem;
     UnkActorInfo *info;
     u16 id;
-    s32 msg;
     s32 width;
     s32 box;
 
-    actor = D_004FE0E0.attacker;
-    mem = (UnkTextWindow *)func_0014F420(0x1A64);
-    font = mem;
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x20);
     }
@@ -182,24 +178,17 @@ s32 func_0034A070(UnkTextBuf *pkt, UnkTextBuf *text) {
     func_0030C4F0(font, 1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034A070);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_0034A210(UnkTextBuf *pkt, UnkTextBuf *text) {
-    UnkTextWindow *mem;
-    UnkTextWindow *font;
-    UnkActor *actor;
+    s32 msg;
+    UnkActor *actor = D_004FE0E0.target;
+    UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
+    UnkTextWindow *font = mem;
     UnkActorInfo *info;
     u16 id;
-    s32 msg;
     s32 width;
     s32 box;
 
-    actor = D_004FE0E0.target;
-    mem = (UnkTextWindow *)func_0014F420(0x1A64);
-    font = mem;
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x20);
     }
@@ -230,9 +219,6 @@ s32 func_0034A210(UnkTextBuf *pkt, UnkTextBuf *text) {
     func_0030C4F0(font, 1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034A210);
-#endif
 
 s32 func_0034A3B0(UnkTextBuf *pkt, UnkTextBuf *text) {
     UnkActor *actor = D_004FE0E0.target;
@@ -258,13 +244,13 @@ s32 func_0034A3B0(UnkTextBuf *pkt, UnkTextBuf *text) {
 
 #ifdef NON_MATCHING
 s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
+    s32 msg;
     UnkActor *actor = D_004FE0E0.target;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
-    u16 msg;
-    s32 width1;
-    s32 width2;
-    s32 width;
+    u16 width1;
+    u16 width2;
+    u16 width;
     s32 box;
 
     if (mem != NULL) {
@@ -273,7 +259,7 @@ s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
     msg = actor->info->unk16;
     width1 = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x402, 0), 0);
     width2 = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 2, msg, 0), 0);
-    width2 = (u16)(width2 + (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x404, 0), 0));
+    width2 += (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x404, 0), 0);
     width = width2 < width1 ? width1 : width2;
     box = (width + 0x47) / 8 * 8;
     func_00349E60(pkt, 0x140 - box / 2, 0, box, 0x50);

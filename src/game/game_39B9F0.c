@@ -603,22 +603,18 @@ s32 func_0039DAD0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_0039DAE0(void) {
     if (func_00318890(0x4DD)) {
         if (D_0048FD40.depth == 0) {
             func_002DDF90(2);
-            return 1;
+        } else {
+            D_0048FD40.pos = 0;
+            D_0048FD40.code = D_0048FD40.stack[--D_0048FD40.depth];
         }
-        D_0048FD40.pos = 0;
-        D_0048FD40.code = D_0048FD40.stack[--D_0048FD40.depth];
         return 1;
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DAE0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DB60);
 

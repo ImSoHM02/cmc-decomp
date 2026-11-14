@@ -8444,3 +8444,10 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
 - Exact (5): `func_002AB710` (game_2A7270, 140 B; deleting destructor, twin `func_0032E6F0`: `obj->ref.~igRef()` on an `igRef<igObject>` added at 0x2B8 of `UnkFlagsObj`), `func_002B3100` (game_2B2C00, 204 B; the camera node's pose copy written field by field, `func_002BFC30`'s fields, prototype now returns the node), `func_002AFB80` (game_2AB7A0, 124 B; memory file slot deleting destructor written like `func_002AC200`'s release, the doubled `data` test), `func_002B2A60` (game_2AFC10, 212 B; camera node deleting destructor through a unit-local `UnkCamStrip` view with `igRef`s at 0x174/0x178, destroyed in reverse order; releasing block holds `func_002B3840`'s prototype), `func_00335730` (game_32E630, 96 B; a `for` over two `UnkLight *` at 0x58 of a unit-local `UnkLightSet`).
 - Not written: `func_002AFAA0`, `func_003330F0`, `func_002B0870` (parked rows: switch bias, inlining); `func_002C50E0` is difference 20 (new row); `func_003A9260` four more tries in its row (best 6 diff).
 - A matched deleting destructor is now the twin of the next one: `func_002B2A60` scored 73 against `func_002AB710` minutes after it matched.
+
+## gametwin1
+Guarded drafts that `tools/similar.py` pairs with a matched twin (2026-11-14).
+- Exact: `func_0034A070`, `func_0034A210` (game_34A070; `s32 msg;` declared first, the rest in the twin `func_0034A3B0`'s form), `func_0039DAE0` (game_39B9F0; the twin's `if`/`else` with `return 1;` after the join), `func_002BABB0` (game_2B7750; the jump target local first).
+- Nearer: `func_0034A4F0` 7 diffs (u16 widths, `+=`, msg first), `func_00376870` 7 diffs (raw second flags word, masked at each test); both colouring only.
+- Unchanged: `func_00373130` (6 words, colouring), `func_00321D60` (8, colouring), `func_002E7CA0` (materialised bool), `func_00318810` (byte mask, its row's open miss). Skipped for an open known difference 1 in their rows: `func_002CE980`, `func_002D9120`.
+- Lever: declaration order moved whole webs here where the twin's shape was already right; try the declaration of the local that shares a register with the swapped one first.
