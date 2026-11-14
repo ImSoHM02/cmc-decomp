@@ -118,6 +118,7 @@ typedef struct UnkScene {
     /* 0x18470 */ char pad18470[4];
     /* 0x18474 */ s32 unk18474;
     /* 0x18478 */ UnkLightSet lights;
+    UnkScene(); /* 0x320A10, called by func_002A96B0 and func_002A9900 */ /* hand: rename48 */
 } UnkScene;
 
 /* A screen sprite (func_003229E0 constructs, func_00322A80 deletes): a quad of four vec4
@@ -856,7 +857,7 @@ void func_00320930(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320930);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320A10);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __ct__8UnkSceneFv);
 
 UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags) {
     if (holder) {

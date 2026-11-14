@@ -7,6 +7,7 @@
 #include "game/battle.h"
 #include "game/message.h"
 #include "game/anim.h"
+#include "game/fogset.h"
 
 /* Event-script opcode handlers: lists on the battle manager's sides, the shop menus and the
  * script registers (docs/game-engine.md, "Event scripts"). Compiled as C++, so the
@@ -260,9 +261,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378830);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378C20);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00379030);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", __ct__9UnkFogSetFv);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_003791A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", __dt__9UnkFogSetFv);
 
 void func_00379360(UnkFade *fade, const UnkFadeColor *color, s32 arg2, s32 arg3) {
     UnkFadeColor c = *color;
