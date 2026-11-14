@@ -70,7 +70,12 @@ typedef struct UnkPlayer {
     /* 0x1D */ s8 unk1D;
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
-    /* 0x22 */ char pad22[6];
+    /* 0x22 */ char pad22[2];
+    /* 0x24 */ u8 unk24_0 : 4; /* raised by func_003B2090 from the shop state */
+    /* 0x24 */ u8 unk24_4 : 4;
+    /* 0x25 */ u8 unk25_0 : 4;
+    /* 0x25 */ u8 unk25_4 : 4;
+    /* 0x26 */ char pad26[2];
     /* 0x28 */ u32 money;
     /* 0x2C */ u8 unk2C[0x28]; /* a string (game_341B00 measures and copies it) */
 } UnkPlayer;

@@ -176,7 +176,31 @@ s32 func_003B1AD0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B1B10);
 
+/* NonMatching (docs/hard-functions.md): the actor address is scheduled before the first
+ * nibble's load. Script opcode: adds the shop state's counts to the current player's nibbles at
+ * 0x24/0x25, then levels the current actor up while its experience is 100 or more (as
+ * func_003B1960). */
+#ifdef NON_MATCHING
+extern "C" s32 func_003B2090(void) {
+    UnkPlayer *player = &D_0048FDE0.players[(u8)(D_004FE966 / 2)];
+    UnkActor *actor = &D_004FEA30[D_004FE966];
+
+    player->unk24_4 += D_00504170.unk02;
+    player->unk25_0 += D_00504170.unk00;
+    player->unk24_0 += D_00504170.unk0C;
+    func_00318810(0x4C9);
+    while (actor->info->exp >= 100) {
+        actor->info->exp -= 100;
+        actor->info->level += 1;
+        if (actor->info->level >= 9) {
+            func_003187D0(0x4C9);
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2090);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B21F0);
 
