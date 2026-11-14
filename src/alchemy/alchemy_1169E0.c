@@ -25008,7 +25008,102 @@ extern "C" void func_0016E9D0(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" bool D_0046E864;
+extern "C" bool D_0046E868;
+extern "C" bool D_0046E86C;
+extern "C" bool D_0046E870;
+extern "C" bool D_0046E874;
+extern "C" bool D_0046E878;
+extern "C" bool D_0046E87C;
+extern "C" bool D_0046E880;
+extern "C" bool D_0046E884;
+extern "C" bool D_0046E888;
+extern "C" char D_0042B490[];
+extern "C" char D_0042B4D0[];
+extern "C" char D_0042B4F0[];
+extern "C" char D_0042B510[];
+extern "C" char D_0042B540[];
+extern "C" char D_0042B580[];
+extern "C" char D_0042B5C0[];
+extern "C" char D_0042B600[];
+extern "C" char D_0042B630[];
+extern "C" char D_0042B660[];
+
+/* The free-chunk check (E11-E20): runs the in-use check func_0016E9D0, then checks that a free
+   chunk is marked free, aligned, sized by its footer, consolidated and linked both ways. */
+extern "C" void func_0016ED50(igArenaMemoryPool* pool, igArenaChunk* chunk) {
+    igArenaState* state = pool->_arenaState;
+    unsigned int total = chunk->total();
+    igArenaChunk* next = (igArenaChunk*)((char*)chunk + total);
+    func_0016E9D0(pool, chunk);
+    if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && chunk->next()->_prevInUse) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E864, D_0042B410, chunk, D_0042B490);
+        }
+    }
+    if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && chunk->isFree()) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E868, D_0042B410, chunk, D_0042B4D0);
+        }
+    }
+    if (total >= ((pool->_smallestChunkSize + 7) & ~7)) {
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (total & 7)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E86C, D_0042B360, chunk, D_0042B4F0, total);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && ((unsigned int)chunk->links() & 7)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E870, D_0042B410, chunk, D_0042B510);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && total != ((unsigned int*)next)[-1]) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E874, D_0042B360, chunk, D_0042B540, total);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && !chunk->_prevInUse) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E878, D_0042B410, chunk, D_0042B580);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && next != state->_top2C && !next->next()->_prevInUse) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E87C, D_0042B410, chunk, D_0042B5C0);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (chunk->links()[0] == NULL || chunk->links()[0]->links()[1] != chunk)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E880, D_0042B410, chunk, D_0042B600);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (chunk->links()[1] == NULL || chunk->links()[1]->links()[0] != chunk)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E884, D_0042B410, chunk, D_0042B630);
+            }
+        }
+    } else {
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && total != 4) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E888, D_0042B360, chunk, D_0042B660, total);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016ED50);
+#endif
 
 extern "C" void func_0016F400(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     igArenaState* state = pool->_arenaState;

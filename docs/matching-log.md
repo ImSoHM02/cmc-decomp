@@ -7849,3 +7849,4 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch455.
 ## alch461
 alchemy_1169E0 lower half (chain alch1169lower) and three large upper-half functions, after alch457.
 - `func_00134CD0` (the ark initialiser, 52 instructions) guarded with a row, EXACT in try.sh's full build: ruling alch457's `const` drop fails (the result words move to .bss with an `__sinit` store; the target keeps them in .rodata), so the stores are written `const_cast<igResult&>(D_0042B270)._code = 0;`, which needs a ruling. `func_00134CC0` takes the pointer its caller passes (`void** table = D_00462520;`, the address of a two-slot table: func_00134C90, func_00134CC0).
+- `func_0016ED50` (igArenaMemoryPool free-chunk check, dlmalloc do_check_free_chunk, 428 instructions) guarded with a row after two tries at 403 diff lines: the colouring and one hoisted load group in E11.
