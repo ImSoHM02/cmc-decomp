@@ -19304,7 +19304,24 @@ unsigned short igMemoryRefArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__25igMemoryRefArrayMetaFieldFP8igObjectPFP8igObjectP11igMetaFieldPv_iPv);
+/* Visits the fields of every object in each of the field's memory blocks (object references
+   only). */
+void igMemoryRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+    if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+        for (int i = 0; i < _num; i++) {
+            igObject** memory = ((igObject***)((char*)object + _offset))[i];
+            if (memory) {
+                int count = func_0014F670(memory) / sizeof(igObject*);
+                for (int j = 0; j < count; j++) {
+                    if (memory[j]) {
+                        memory[j]->vfunc44();
+                        func_00160930(memory[j], function, userData);
+                    }
+                }
+            }
+        }
+    }
+}
 
 unsigned short igMemoryRefMetaField::vfunc5C() {
     return 4;
@@ -29800,7 +29817,64 @@ extern "C" void func_001895A0() {
     func_00189590();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001895B0);
+/* The IOP's command packets for func_001895B0: sceSifCmdHdr (its opt word the packet type),
+   then the type's words. */
+struct UnkPsx2MediaPacket {
+    unsigned int _header[3]; /* 0x00 sceSifCmdHdr psize/dsize, dest, cid */
+    int _type; /* 0x0C sceSifCmdHdr opt: 1 head and tail bytes of a read, 2 a finished request */
+};
+struct UnkPsx2MediaCopyPacket {
+    unsigned int _header[3]; /* 0x00 */
+    int _type; /* 0x0C 1 */
+    int _headSize; /* 0x10 */
+    int _tailSize; /* 0x14 */
+    char* _dest; /* 0x18 */
+    char* _tail; /* 0x1C */
+};
+struct UnkPsx2MediaDonePacket {
+    unsigned int _header[3]; /* 0x00 */
+    int _type; /* 0x0C 2 */
+    void (*_callback)(int, int); /* 0x10 NULL: store the value and wake the thread */
+    int _thread; /* 0x14 */
+    int _value; /* 0x18 */
+    int* _result; /* 0x1C */
+};
+extern "C" igPsx2Media* D_00470CA8;
+extern "C" void iSyncDCache(void* start, void* end);
+/* igPsx2Media's SIF command handler: copies a read's unaligned head and tail bytes from the
+   media's buffer, or finishes a request (its callback, or the result and a thread wake-up). */
+extern "C" void func_001895B0(void* packet, void* data) {
+    switch (((UnkPsx2MediaPacket*)packet)->_type) {
+    case 1: {
+        UnkPsx2MediaCopyPacket* copy = (UnkPsx2MediaCopyPacket*)packet;
+        int headSize = copy->_headSize;
+        int tailSize = copy->_tailSize;
+        char* dest = copy->_dest;
+        char* tail = copy->_tail;
+        int shift;
+        memcpy(dest, D_00470CA8->_headAndTailBuffer, headSize);
+        shift = (4 - (int)dest) & 3;
+        if (shift) {
+            memmove(dest + headSize, dest + headSize + shift, tail - (dest + headSize));
+        }
+        memcpy(tail, D_00470CA8->_headAndTailBuffer + headSize, tailSize);
+        iSyncDCache(D_00470CA8->_headAndTailBuffer, D_00470CA8->_headAndTailBuffer + 0x80);
+        break;
+    }
+    case 2: {
+        UnkPsx2MediaDonePacket* done = (UnkPsx2MediaDonePacket*)packet;
+        void (*callback)(int, int) = done->_callback;
+        int thread = done->_thread;
+        if (callback == NULL) {
+            *done->_result = done->_value;
+            iWakeupThread(thread);
+        } else {
+            callback(thread, done->_value);
+        }
+        break;
+    }
+    }
+}
 
 /* Handle pool of igPsx2Media (_handlePool): u16 capacity, u16 free-list capacity, u16 free count,
    the free-index list and the 12-byte entries; word 0x8 of an entry is the IOP-side file
@@ -29857,7 +29931,7 @@ void igPsx2Media::vfunc20(int arg) {
     func_0014DFB0(this);
 }
 
-extern "C" igResult func_00188C40(const char* name, int a, int b, int c);
+extern "C" igResult func_00188C40(const char* name, int kind, int argLength, const char* args);
 extern "C" igResult func_001891E0(igPsx2IopRpcConnection* connection, int rpcId);
 extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int command, int value, int* receive, int wait);
 extern "C" int DIntr(void);
