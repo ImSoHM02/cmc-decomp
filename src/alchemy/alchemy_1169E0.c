@@ -21503,9 +21503,46 @@ void igObjectRefMetaField::vfunc8C(igObject* object, void* source) {
     func_00163050(this, object, *(igObject**)((char*)source + _offset));
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__20igObjectRefMetaFieldFP8igObjectPv);
+/* Copies the field from source: into the existing object when both are set (func_001604D0),
+   as a clone (func_00160A90 mode 1) when only the source is, cleared when only the target is. */
+void igObjectRefMetaField::vfunc88(igObject* object, void* source) {
+    igObject* dst = *(igObject**)((char*)object + _offset);
+    igObject* src = *(igObject**)((char*)source + _offset);
+    if (dst || src) {
+        if (dst && src) {
+            src->vfunc44();
+            func_001604D0(dst, src);
+        } else if (!dst) {
+            src->vfunc44();
+            igObject* copy = func_00160A90(src, 1);
+            func_00163050(this, object, copy);
+            if (!_destruct && copy) {
+                igObjectRef::release(copy);
+            }
+        } else if (!src) {
+            func_00163050(this, object, NULL);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__20igObjectRefMetaFieldFP8igObjectPv);
+/* vfunc88 with func_001605A0 for the existing object and a mode 0 clone. */
+void igObjectRefMetaField::vfunc90(igObject* object, void* source) {
+    igObject* dst = *(igObject**)((char*)object + _offset);
+    igObject* src = *(igObject**)((char*)source + _offset);
+    if (dst || src) {
+        if (dst && src) {
+            func_001605A0(dst, src);
+        } else if (!dst) {
+            igObject* copy = func_00160A90(src, 0);
+            func_00163050(this, object, copy);
+            if (!_destruct && copy) {
+                igObjectRef::release(copy);
+            }
+        } else if (!src) {
+            func_00163050(this, object, NULL);
+        }
+    }
+}
 
 void igObjectRefMetaField::vfunc94(igObject* object, void* source) {
     igObject* ref = *(igObject**)((char*)object + _offset);
