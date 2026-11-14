@@ -39,6 +39,7 @@ NOT_TYPE = {"return", "goto", "break", "continue", "case", "default", "else", "d
             "for", "switch", "sizeof", "static"}
 DECL = re.compile(r"^(" + QUALS + r"[A-Za-z_]\w*)\b(\s*\*[\s*]*|\s+)([A-Za-z_]\w*)\b(.*);$", re.S)
 STATIC = re.compile(r"^static\s+")
+SPLIT = False
 
 
 def blocks(path):
@@ -119,6 +120,7 @@ def split_top(s, sep=","):
 class Decl:
     def __init__(self, text, name, fixed):
         self.text, self.name, self.fixed = text, name, fixed
+        self.split = None
         self.homes = []
         self.id = None
 
@@ -142,7 +144,12 @@ def parse_decl(text):
         names.append((q.group(1).replace(" ", ""), q.group(2), q.group(3).strip(), q.group(4)))
     if static or any(n[3] for n in names):
         # Fixed in place: one piece, whatever its declarators.
-        return [Decl(text.strip(), names[0][1], True)]
+        d = Decl(text.strip(), names[0][1], True)
+        st, nm, arr, init = names[0]
+        if (not static and len(names) == 1 and not arr and not re.search(r"\bconst\b", typ)
+                and not init[1:].strip().startswith("{")):
+            d.split = (f"{typ} {st}{nm};", f"{nm} {init.strip()};")
+        return [d]
     return [Decl(f"{typ} {st}{nm}{arr};", nm, False) for st, nm, arr, _ in names]
 
 
@@ -152,6 +159,7 @@ class Block:
         self.children, self.decls = [], []
         self.close = None
         self.run = None        # (start, end) of the declaration run, whole lines
+        self.assigns = []      # --split-init: the initialisers, as statements after the run
         self.indent = ""
         self.blank = False     # a blank line between the run and the first statement
         self.ok = True         # may receive declarations
@@ -192,6 +200,13 @@ def scan_block(s, i, parent, head):
             b.blank = bool(b.decls) and s[rs:re_].rstrip(" \t").endswith("\n\n")
             if not b.indent:
                 b.indent = s[line_start(s, first):first] if s[line_start(s, first):first].strip() == "" else "    "
+    if SPLIT and b.ok and any(d.fixed for d in b.decls) and all(d.split for d in b.decls if d.fixed):
+        # --split-init: `T x = e;` becomes a movable `T x;` and the statement `x = e;`, kept
+        # in place after the run's declarations (in their order, C89).
+        for d in b.decls:
+            if d.fixed:
+                b.assigns.append(d.split[1])
+                d.text, d.fixed = d.split[0], False
     if b.decls and not b.ok:
         for d in b.decls:
             d.fixed = True
@@ -277,26 +292,32 @@ class Func:
         return False
 
     def render(self, state):
-        """state: block id -> list of decl ids."""
+        """state: block id -> list of decl ids; None: the block as given."""
+        if state is None:
+            return self.src
         s = self.src
         edits = []
         for b in self.blocks:
             if b.run is None:
                 continue
             ds = state.get(b.id, [])
-            if [d for d in ds] == self.orig[b.id] and b.decls:
+            if ds == self.orig[b.id] and b.decls and not b.assigns:
                 continue
             if not ds and not b.decls:
                 continue
             txt = "".join(b.indent + self.decls[i].text + "\n" for i in ds)
             if ds:
-                txt += "\n" if (b.blank or not b.decls) else ""
+                txt += "\n" if (b.blank or not b.decls or b.assigns) else ""
+            if b.assigns:
+                txt += "".join(b.indent + x + "\n" for x in b.assigns) + ("\n" if b.blank else "")
             edits.append((b.run[0], b.run[1], txt))
         for a, e, t in sorted(edits, reverse=True):
             s = s[:a] + t + s[e:]
         return s
 
     def label(self, state):
+        if state is None:
+            return "as given"
         out = []
         for b in self.blocks:
             ds = state.get(b.id, [])
@@ -417,7 +438,12 @@ def main():
     ap.add_argument("--max", type=int, default=40)
     ap.add_argument("--out")
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--split-init", action="store_true",
+                    help="also split `T x = e;` into a movable `T x;` and `x = e;` in place "
+                         "(outside gamenear6's ruling: keeping one needs an orchestrator ruling)")
     a = ap.parse_args()
+    global SPLIT
+    SPLIT = a.split_init
     pre, blks = blocks(a.blocks)
     idx = next((n for n, (h, _) in enumerate(blks) if h.split()[1] == a.func), None)
     if idx is None:
@@ -503,15 +529,15 @@ def main():
     if a.dry:
         print(f"dry: {len(rows)} candidates listed")
         return 0
-    if best[0] is not None:
+    if best[1] < 10 ** 6:
         write(out, best[0])
         print(f"best: {'EXACT' if best[1] == 0 else best[1]} ({func.label(best[0])}), written to {out}")
     return 0
 
 
 def search(a, func, attempt, budget, mode, orig, tried, best):
-    if attempt(orig) == 10 ** 6:
-        print("declsweep: the block as given does not score; stopping (run try.sh on it)")
+    if SPLIT and attempt(None) == 10 ** 6 or attempt(orig) == 10 ** 6:
+        print("declsweep: the block does not score; stopping (run try.sh on it)")
         return
     if mode == "all":
         states = sorted(all_states(func), key=lambda t: distance(func, t))
