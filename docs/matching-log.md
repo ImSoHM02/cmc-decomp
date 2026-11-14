@@ -8388,3 +8388,8 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   counted arm (the bound in v0, so the branch keeps its `nop`).
 - game_38C400 `func_00390F30` (376): guarded at 270 diff with a row; the amount's `u16`
   masks at the stores are open (row).
+
+## gamebig8
+- game_2B2C00 `func_002B6590` exact (1,440 bytes, bare): `main` calls it once to register 177 Alchemy classes, one `registerClass` call each; written as the calls in the asm's order with a braced `extern "C" { void registerClass__NNClassFv(void); ... }` block of prototypes (game_340C20's spelling for `registerClass__14igMaterialAttrFv`).
+- game_3B1960 `func_003B1B10` guarded, 77 lines, known difference 24 (row): everything outside the two `switch (cursor->value)` blocks is exact; in arms 0 and 1 the game writes `changed = 1` from the case compare's constant-1 register (`andi s0, vN, 0xFF`). The unit's `UnkShopState` fields 0x00/0x02/0x0C/0x10 are now `u16` (`lhu` reads, `blez`/`slti` tests); `UnkBattleCursor` gained `u16 unk0C`.
+- Looked at, not started: game_2C3500 `func_002C3740` (two fall-through step switches, `func_002AF9B0`/`func_002AD190`/`func_002ADF00`, many unknown prototypes); game_341B00 `func_003471F0` (no m2c draft; the record-id compares run in descending order of ids per arm, which reads like `if (id == a || id == b ...)` chains rather than a `switch`); game_2BB7A0 `func_002BE740` (the 8-byte `D_005033B8` entries, rows of 0x118 bytes indexed by `D_004877F0->current`, are written whole as `((u64)(u32)result << 32) | 0xFFFFFFFF` after a redundant zero-extend mask, and read as `(s32)(entry >> 32)` / `(s32)entry`).

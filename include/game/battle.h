@@ -263,6 +263,7 @@ typedef struct UnkBattleCursor {
         s8 sindex;
         u16 value;
     };
+    /* 0x0C */ u16 unk0C; /* func_003B1B10 copies value here after each move */
 } UnkBattleCursor;
 
 /* The 0x3A88-byte battle manager at D_004FDFD0 (game_300F70). */
