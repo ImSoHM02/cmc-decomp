@@ -369,7 +369,9 @@ s32 func_0034D600(UnkTextBuf *pkt) {
     return 1;
 }
 
-#ifdef NON_MATCHING
+/* The level line of player D_0048FF30's first actor (16 actors a side): its level and exp, or
+ * the maximum-level text at level 9, then the two positions by the actor's word 0x156 (1 is
+ * set to 2 here). */
 s32 func_0034D630(UnkTextBuf *pkt) {
     u8 who = D_0048FF30;
     UnkActor *actor = &D_004FEA30[who * 16];
@@ -392,8 +394,10 @@ s32 func_0034D630(UnkTextBuf *pkt) {
         pkt->data[pkt->writePos++] = 0xF0;
     }
     if (actor->unk156 == 0) {
+        u16 offset = -0x10;
+
         pkt->data[pkt->writePos++] = 0xF0;
-        func_0030A2E0(pkt, -0x10);
+        func_0030A2E0(pkt, offset);
         pkt->data[pkt->writePos++] = 0xF0;
         func_0030A2E0(pkt, 0xFFF0);
     } else if (actor->unk156 == 1) {
@@ -403,16 +407,15 @@ s32 func_0034D630(UnkTextBuf *pkt) {
         pkt->data[pkt->writePos++] = 4;
         func_0030A2E0(pkt, 0x214);
     } else {
+        u16 offset = -0x10;
+
         pkt->data[pkt->writePos++] = 3;
-        func_0030A2E0(pkt, -0x10);
+        func_0030A2E0(pkt, offset);
         pkt->data[pkt->writePos++] = 4;
         func_0030A2E0(pkt, 0xFFF0);
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D630);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D8A0);
 
