@@ -661,7 +661,28 @@ s32 func_003AA0C0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA1D0);
+extern "C" UnkActor D_00500E30[];
+/* Script opcode: saves the actor of operand op[0] as D_00503230's attacker, and the first actor of
+ * a side as its target: the actor's own side's opposite (D_00500E30 for owner 1, else
+ * D_004FEA30), or for a card record of value 5 the reverse (D_00500E30 for owner 0). */
+extern "C" s32 func_003AA1D0(void) {
+    UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
+
+    D_00503230.savedAttacker = actor;
+    if (D_0041AB90[Actor_cardRecordId(actor)].value == 5) {
+        if (actor->info->owner == 0) {
+            D_00503230.savedTarget = D_00500E30;
+        } else {
+            D_00503230.savedTarget = D_004FEA30;
+        }
+    } else if (actor->info->owner == 1) {
+        D_00503230.savedTarget = D_00500E30;
+    } else {
+        D_00503230.savedTarget = D_004FEA30;
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
 
 /* A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. */
 typedef struct UnkCardRange {
