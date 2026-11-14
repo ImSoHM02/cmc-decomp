@@ -8554,3 +8554,9 @@ Difference 33 (join `nop`s in loops), from main `15acfb54`. A study; nothing pat
 - **Correction:** cpatch11's "2.3.3 never emits it" holds only when its schedule leaves the label aligned; on `q1.c`'s `c3` 2.3.3 gives the game's `jal`, slot, `nop`.
 - **Not done:** the port (opcode entry, emitter, label-handler call and 2.3.3's layout handling: 2.3.3 `0x4a97a0`; 2.3's `0x4a6ef0` has no directive case); no rescore. A rule simulation on `game_2AB7A0`'s compiled code (`al4.py ... sim`) gets 3 functions right and over-predicts 6, since the labels the compiler aligns are not all visible in the final code.
 - Scripts in `build/kd33/`: `al.py` (sites by alignment), `al2.py` (labels by predecessor), `al3.py` (call/branch fall-throughs without a label), `al4.py` (per function, compiled against the game, and `sim`), `callers.py` (x86 `call`/`jmp` to an address), `strref.py` (string and its `push` sites), `dis.sh` (cpatch11's, `OPT=` overrides `-O4,p`), probe `k1.c`; cpatch11's `find.py`, `xd.py`, `cn*.py`, `q*.c` copied.
+
+## gamenear6
+- Exact: `func_0035A3A0` (game_35A270, 0x1D4): the twin `func_0034A4F0`'s body with `s32 id`, `u16 width1` declared first; `func_00344260` (game_341B00, 0x268): `UnkCardData *data;` declared at the top.
+- Dump fact (func_00344260): virtual registers go parameters (lowest), inner-block locals, outer locals (first-declared highest), temporaries; a local that must be coloured before an outer one moves out of its block.
+- Rows updated: `func_0037D5E0`, `func_00373130`, `func_00376870`, `func_002C2420`, `func_002F1650` (the `sh 0xFFFF` heads the `D_0048FDE0` store chain in the scheduler).
+- Not done: game_2D9980 `u8 i` (making both declarations agree needs `D_00493880` typed in game_2F5850).
