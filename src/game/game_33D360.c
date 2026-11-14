@@ -974,7 +974,30 @@ extern "C" void func_003402E0(UnkRec33D *rec) {
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003402E0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340390);
+extern "C" void func_00322590(UnkRenderer33D *scene, s32 list, s32 *node);
+
+/* A light that is on (flags bit 0) and shown (bit 3). */
+static inline bool func_00340390_shown(UnkLight *light) {
+    return (light->flags & 1) && (light->flags & 8);
+}
+
+/* Hands every light that is on and shown, at stage 0 and without flags 0x100000 or
+ * 0x4000000, to the renderer's list at its level (func_00322590). */
+extern "C" void func_00340390(UnkRec33D *rec) {
+    UnkLight *light;
+    u8 shown;
+    s32 i;
+
+    for (i = rec->count; --i >= 0;) {
+        light = (UnkLight *)rec->unk0[i];
+        shown = func_00340390_shown(light);
+        if (shown) {
+            if (!(light->flags & 0xE000) && !(light->flags & 0x100000) && !(light->flags & 0x4000000)) {
+                func_00322590(D_00486518, light->level, &light->unk78);
+            }
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 /* Moves every entry at stage 1 or 2 (flags bits 13-15) on to the next stage. The game keeps
