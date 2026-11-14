@@ -505,7 +505,39 @@ extern "C" s32 func_002C6460(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C65B0);
+extern "C" s32 func_002AEF30(UnkStageEntry *entry);
+extern "C" s32 func_002AEFE0(UnkStageEntry *entry);
+
+/* Script opcode: every stage entry with the id func_002AF9B0(op[0..1]) gets the follow routine
+ * op[2] picks (0: func_002AEF30, 1: func_002AEFE0) and no leader. */
+extern "C" s32 func_002C65B0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 mode = op[2];
+    s32 raw = op[0] | op[1] << 8;
+    s32 id = func_002AF9B0(raw);
+    s32 i;
+
+    switch (mode) {
+    case 0:
+        for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+            UnkStageEntry *entry = D_004869B0->entries[i];
+            entry->follow = (s32 (*)(UnkPose *, UnkStageEntry *))func_002AEF30;
+            entry->actor = 0;
+            entry->pose.t.flags |= 3;
+        }
+        break;
+    case 1:
+        for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
+            UnkStageEntry *entry = D_004869B0->entries[i];
+            entry->follow = (s32 (*)(UnkPose *, UnkStageEntry *))func_002AEFE0;
+            entry->actor = 0;
+            entry->pose.t.flags |= 3;
+        }
+        break;
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C6720);
 
