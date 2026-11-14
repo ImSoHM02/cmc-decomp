@@ -760,7 +760,95 @@ s32 func_0037B9E0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B9E0);
 #endif
 
+/* The pad state D_00486810 points to (view of game_2DF9B0's): pressed buttons at 0x102. */
+typedef struct UnkPadView {
+    /* 0x000 */ char pad000[0x102];
+    /* 0x102 */ u16 pressed;
+} UnkPadView;
+
+extern "C" {
+void func_002FE590(u32 command);
+void func_00355D00(UnkTextBuf *a, UnkTextBuf *b, s32 arg);
+s32 func_0037BC20(void);
+}
+extern "C" UnkPadView *D_00486810;
+extern "C" u8 D_00486550;
+extern "C" void func_002AB330(u8 *obj, u8 value);
+
+#ifdef NON_MATCHING
+s32 func_0037BC20(void) {
+    s32 index = D_004FDFD0->side184->unk0A;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        D_0048FD40.step++;
+        break;
+    case 1:
+        D_0048FD40.step++;
+        break;
+    case 2:
+        func_002B75F0(3);
+        func_002AB330(&D_00486550, 0x10);
+        if (D_00486810->pressed & 0x2000) {
+            D_0048FD40.step++;
+        } else if (D_00486810->pressed & 0x40A0) {
+            func_002FF330(1, 0x40, 0, 120.0f);
+            switch (index) {
+            case 0:
+                D_00492640.bit0 = (D_00492640.bit0 + 1) & 1;
+                func_002FE590((D_00492640.bit0 << 8) + 0x15000000);
+                break;
+            case 1:
+                D_00492640.bit1 = (D_00492640.bit1 + 1) & 1;
+                break;
+            case 2:
+                D_00492640.bit2 = (D_00492640.bit2 + 1) & 1;
+                break;
+            }
+            func_00306210(D_004FDFD0->objs[13]);
+            func_00355D00(D_004FDFD0->texts[13], D_004FDFD0->texts2[13], 0);
+            func_00306350(D_004FDFD0->objs[13]);
+            D_004FDFD0->objs[13]->flags |= 2;
+            D_0048FD40.step = 1;
+        } else if (D_00486810->pressed & 0x10) {
+            func_002FF330(0, 0x40, 0, 120.0f);
+            if (index > 0) {
+                index--;
+            } else {
+                index = 2;
+            }
+            D_004FDFD0->side184->unk0A = index;
+            D_004FDFD0->side184->base = index;
+            func_00306210(D_004FDFD0->objs[13]);
+            func_00355D00(D_004FDFD0->texts[13], D_004FDFD0->texts2[13], 0);
+            func_00306350(D_004FDFD0->objs[13]);
+            D_004FDFD0->objs[13]->flags |= 2;
+            D_0048FD40.step = 1;
+        } else if (D_00486810->pressed & 0x40) {
+            func_002FF330(0, 0x40, 0, 120.0f);
+            if (index < 2) {
+                index++;
+            } else {
+                index = 0;
+            }
+            D_004FDFD0->side184->unk0A = index;
+            D_004FDFD0->side184->base = index;
+            func_00306210(D_004FDFD0->objs[13]);
+            func_00355D00(D_004FDFD0->texts[13], D_004FDFD0->texts2[13], 0);
+            func_00306350(D_004FDFD0->objs[13]);
+            D_004FDFD0->objs[13]->flags |= 2;
+            D_0048FD40.step = 1;
+        }
+        break;
+    default:
+    case 3:
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037BC20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037BFB0);
 
@@ -795,24 +883,15 @@ s32 func_0037CA60(void) {
     return 1;
 }
 
-/* The pad state D_00486810 points to (view of game_2DF9B0's): pressed buttons at 0x102. */
-typedef struct UnkPadView {
-    /* 0x000 */ char pad000[0x102];
-    /* 0x102 */ u16 pressed;
-} UnkPadView;
-
 /* The 0x118-byte camera entries of D_005033B0 seen from their time field at 0xA8. */
 typedef struct UnkCamTime {
     /* 0x00 */ s64 time;
     /* 0x08 */ char pad08[0x110];
 } UnkCamTime;
 
-extern "C" UnkPadView *D_00486810;
 extern "C" UnkCamTime D_00503458[];
-extern "C" u8 D_00486550;
 extern "C" u8 D_00504128;
 extern "C" u8 D_00504130;
-extern "C" void func_002AB330(u8 *obj, u8 value);
 extern "C" s32 func_0037CAA0(void);
 #ifdef NON_MATCHING
 /* Script opcode: steps the operand side's cursor through six entries (0x40 back, 0x10 forward)

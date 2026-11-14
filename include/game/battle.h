@@ -274,7 +274,9 @@ typedef struct UnkBattleMgr {
     /* 0x0160 */ UnkBattleSide *side160; /* func_002F5660 sets unk0A and base */
     /* 0x0164 */ char pad0164[8];
     /* 0x016C */ UnkBattleCursor *cursor2;
-    /* 0x0170 */ char pad0170[0x3714];
+    /* 0x0170 */ char pad0170[0x14];
+    /* 0x0184 */ UnkBattleSide *side184; /* func_0037BC20's three-way settings cursor */
+    /* 0x0188 */ char pad0188[0x36FC];
     /* 0x3884 */ UnkMsgTable *msgs;
     /* 0x3888 */ UnkTextBuf *texts[64];
     /* 0x3988 */ UnkTextBuf *texts2[64];
