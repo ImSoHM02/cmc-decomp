@@ -8135,4 +8135,6 @@ Lane gamesmall3 (2026-11-14), the game's 30-100-instruction functions, continued
   as func_003BA0B0's row); difference 33 (`nopscan.py`): func_003B9880, func_003B8AF0,
   func_003BBA50, func_00382F00, func_0037F220, func_0037F780, func_003768F0, func_00376D60,
   func_00374520. `func_00373C20` (UnkKeyItem init, ~40 fields, inline constructors) not started.
+- Guarded: `func_002CB230` (game_2C3500, 42 lines: the `&D_004FEA30` address is loaded twice;
+  equiv_check NOTE, behav_check OK; row in docs/hard-functions.md).
 - Full build: OK except the known path-dependent 0x382508-0x38251B (func_003823D0, pathdep1).

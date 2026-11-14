@@ -17,7 +17,7 @@ Full build: only 0x382508-0x38251B differs (func_003823D0, path-dependent, pathd
 Open targets, in order:
 1. game_373860 func_00373C20 (UnkKeyItem init, ~40 stores; the double store at 0x94 and the
    0xB0 block look like inline constructors: find them first).
-2. game_2C3500 (5), game_2FC0B0 (4), game_2E7D50 (4), game_39B9F0 (4), game_2B2C00 (5): untried.
+2. game_2C3500 func_002CB230 (guarded, row), then func_002C50E0, func_002C7200; game_2FC0B0 (4), game_2E7D50 (4), game_39B9F0 (4), game_2B2C00 (5): untried.
 3. game_2A7270 func_002A9A00: the first `&= ~0xFF` goes through `ori 0x8474` into a register
    (two tries folded it); func_002AA4B0 (not looked at).
 4. gamesmall2's list: func_002A9CD0, func_002A97E0, game_33D360 func_0033F3A0 (renames).
