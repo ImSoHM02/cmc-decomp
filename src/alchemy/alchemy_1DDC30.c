@@ -13748,7 +13748,61 @@ void igEnvironmentMapShader2::vfuncC8(igCapabilityManager* manager) {
     _glossMapTextureFunc = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncA8__23igEnvironmentMapShader2FP11igTraversal);
+/* Draws the shader: configures it first when needed (slot 0xB8) and sets it up (slot 0xAC);
+   with no passes the children are traversed plainly, otherwise each pass pushes its attributes
+   (a stack with no override takes the new top as its override), traverses the children and pops
+   that pass's pop list in reverse order, inside a sorter section when _useRenderPackage is set. */
+void igEnvironmentMapShader2::vfuncA8(igTraversal* t) {
+    igCommonTraversal* traversal = (igCommonTraversal*)t;
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    if (!_configured) {
+        vfuncB8(traversal->_capabilityManager);
+    }
+    vfuncAC(traversal);
+    int passes = _attrPushLists->_count;
+    if (passes == 0) {
+        func_0022ED40(traversal, this);
+        return;
+    }
+    if (_useRenderPackage) {
+        func_0022AB20(traversal->_sorter, _isTransparent, false);
+    }
+    for (int i = 0; i < passes; i++) {
+        int j;
+        igAttrList* list = ((igAttrList**)_attrPushLists->_data)[i];
+        int count = list->_count;
+        for (j = 0; j < count; j++) {
+            igAttr* attr = ((igAttr**)list->_data)[j];
+            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+            igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+            if (stack->_cachedOverride < 0) {
+                stack->_cachedOverride = stack->_count;
+            }
+            stack->push(attr);
+            func_00201EF0(manager, stack, index);
+        }
+        func_0022ED40(traversal, this);
+        igAttrList* popList = ((igAttrList**)_attrPopLists->_data)[i];
+        for (j = popList->_count - 1; j >= 0; j--) {
+            igAttr* attr = ((igAttr**)popList->_data)[j];
+            int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+            igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+            int last = stack->_count - 1;
+            igAttr* top = ((igAttr**)stack->_data)[last];
+            if (stack->_popProc && top == attr) {
+                ((void (*)(igAttr*, void*))stack->_popProc)(top, manager->_popProcData);
+            }
+            stack->_count--;
+            if (stack->_count == stack->_cachedOverride) {
+                stack->_cachedOverride = -1;
+            }
+            func_00201EF0(manager, stack, index);
+        }
+    }
+    if (_useRenderPackage) {
+        func_0022AC30(traversal->_sorter);
+    }
+}
 
 void igEnvironmentMapShader2::setEnvMapTexture(igTextureCubeAttr* envMapTexture) {
     _envMapTexture = envMapTexture;
@@ -18433,7 +18487,31 @@ extern "C" void func_0022D5C0(igTransformSequence1_5* sequence, igQuaternionf* o
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022D670);
+/* Key pair and fraction for time on a sequence with free key times: steps lastTime forward or
+   back from where the previous lookup ended until the keys around time are found; a span under
+   1e-06 gives fraction 0. */
+extern "C" void func_0022D670(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t, int* lastTime) {
+    float pos;
+    float span;
+    if (sequence->_timeListLong->get(*lastTime) < time) {
+        do {
+            (*lastTime)++;
+        } while (time > sequence->_timeListLong->get(*lastTime));
+    } else if (time < sequence->_timeListLong->get(*lastTime - 1)) {
+        do {
+            (*lastTime)--;
+        } while (time < sequence->_timeListLong->get(*lastTime - 1));
+    }
+    *index1 = *lastTime;
+    *index0 = *lastTime - 1;
+    pos = (float)(unsigned int)((time - sequence->_timeListLong->get(*index0)) >> 18);
+    span = (float)(unsigned int)((sequence->_timeListLong->get(*index1) - sequence->_timeListLong->get(*index0)) >> 18);
+    if (span < 1e-06f) {
+        *t = 0.0f;
+    } else {
+        *t = pos / span;
+    }
+}
 
 extern "C" float fmodf(float x, float y);
 
@@ -19045,7 +19123,56 @@ void igVertexArrayHelper::vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr,
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList);
+/* Appends src's triangles to dst (both non-indexed triangle lists): all of them, or with list
+   only the triangles it names (ascending triangle indices); dst gets a new vertex array in src's
+   format holding its own vertices followed by the appended ones. */
+void igVertexArrayHelper::vfunc6C(igGeometryAttr* src, igGeometryAttr* dst, igUnsignedIntList* list) {
+    if (src == NULL || dst == NULL) {
+        return;
+    }
+    if (src->_primType != IG_GFX_DRAW_TRIANGLES || dst->_primType != IG_GFX_DRAW_TRIANGLES) {
+        return;
+    }
+    if (src->_indexArray || dst->_indexArray) {
+        return;
+    }
+    unsigned int added = list ? list->_count * 3 : src->_vertexArray->_numVerts;
+    unsigned int numVerts = dst->_vertexArray->_numVerts;
+    unsigned int total = numVerts + added;
+    unsigned int format = *src->_vertexArray->vfunc5C();
+    igRef<igVertexArray> vertices(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
+    vertices->vfunc58(&format, total, 0, 0);
+    igVertexArray* source = dst->_vertexArray;
+    unsigned int i;
+    for (i = 0; i < numVerts; i++) {
+        vfunc64(source, vertices, i, i, &format);
+    }
+    source = src->_vertexArray;
+    i = 0;
+    unsigned int j = 0;
+    while (numVerts < total) {
+        if (list) {
+            unsigned int first = ((unsigned int*)list->_data)[j] * 3;
+            while (i != first) {
+                i += 3;
+            }
+        }
+        vfunc64(source, vertices, i, numVerts, &format);
+        vfunc64(source, vertices, i + 1, numVerts + 1, &format);
+        vfunc64(source, vertices, i + 2, numVerts + 2, &format);
+        i += 3;
+        numVerts += 3;
+        if (list) {
+            j++;
+            if (j == list->_count) {
+                break;
+            }
+        }
+    }
+    dst->_vertexArray = vertices;
+    dst->vfunc94(IG_GFX_DRAW_TRIANGLES, total / 3, 0);
+    vertices->vfuncB4();
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__19igVertexArrayHelperFv);
 

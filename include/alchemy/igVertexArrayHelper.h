@@ -31,7 +31,7 @@ public:
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(igVertexArray* src, igVertexArray* dst, int srcIndex, int dstIndex, unsigned int* format); /* 0x64 hand: alch79, forwards to func_001A7020 */
     virtual void vfunc68(igGeometryAttr* attr, igGeometryAttr* newAttr, igUnsignedIntList* list); /* 0x68 copies attr's strips in list into newAttr as triangles (alch391) */ /* hand: rename39 */
-    virtual void vfunc6C(igGeometryAttr* dst, igGeometryAttr* src, igUnsignedIntList* list); /* 0x6C */ /* hand: sig10, from the vfuncA8 call; the body reads a1-a3; list: rename42 (0x98 passes an igUnsignedIntList, 0xA8 and 0x70 pass 0) */
+    virtual void vfunc6C(igGeometryAttr* src, igGeometryAttr* dst, igUnsignedIntList* list); /* 0x6C appends src's triangles (those list names, or all) to dst (alch466) */ /* hand: sig10, from the vfuncA8 call; the body reads a1-a3; list: rename42 (0x98 passes an igUnsignedIntList, 0xA8 and 0x70 pass 0) */
     virtual void vfunc70(igGeometry* geometry); /* 0x70 merges geometry's non-indexed triangle attributes of one vertex format through slot 0x6C (tests igGeometry's meta) */ /* hand: rename42 */
     virtual void vfunc74(igGeometryAttr* attr); /* 0x74 */ /* hand: sig12, provisional (body only): reads attr->_vertexArray and _indexArray */
     virtual void vfunc78(igGeometry* geometry); /* 0x78 */ /* hand: sig12, provisional (body only, no caller found): slot 0x74 on each igGeometryAttr in geometry->_attributes */
