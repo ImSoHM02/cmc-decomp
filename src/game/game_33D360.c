@@ -902,7 +902,26 @@ extern "C" void func_00340690(ssExBlendFunctionAttr *self, bool reset) {
     self->igObject::vfunc30(reset);
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+extern char D_00459190[];
+void func_001B8B80(void *attr, s32 arg);
+void func_003406A0(ssExBlendFunctionAttr *self, igVisualContext *context);
+}
+/* ssExBlendFunctionAttr's 0x60 slot: takes the context's blend source and destination, and
+   finds the context's "igMultiTextureExt" extension (D_005032E8) on first use, then passes it
+   to func_001B8B80 with 0. NonMatching: one argument-move pair and v0/v1; see docs/hard-functions.md */
+void func_003406A0(ssExBlendFunctionAttr *self, igVisualContext *context) {
+    self->setSrc(context->vfunc260());
+    self->setDst(context->vfunc268());
+    if (D_005032E8 == NULL) {
+        D_005032E8 = context->vfunc60(D_00459190);
+    }
+    func_001B8B80(D_005032E8, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003406A0);
+#endif
 
 extern "C" {
 void func_001B8B80(void *attr, s32 arg);
@@ -939,7 +958,27 @@ void func_00340760(ssExBlendFunctionAttr *self, igVisualContext *context) {
     }
 }
 
+#ifdef NON_MATCHING
+#include "alchemy/ssBlendFunctionAttr.h"
+extern "C" {
+extern char D_004591B0[];
+extern void *D_005032F8;
+void func_00340950(ssBlendFunctionAttr *self, igVisualContext *context);
+}
+/* ssBlendFunctionAttr's 0x60 slot: as ssExBlendFunctionAttr's, with the alpha reset to 1.0
+   and its own extension pointer (D_005032F8). NonMatching: as func_003406A0. */
+void func_00340950(ssBlendFunctionAttr *self, igVisualContext *context) {
+    self->setSrc(context->vfunc260());
+    self->setDst(context->vfunc268());
+    self->_alpha = 1.0f;
+    if (D_005032F8 == NULL) {
+        D_005032F8 = context->vfunc60(D_004591B0);
+    }
+    func_001B8B80(D_005032F8, 0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340950);
+#endif
 
 #include "alchemy/ssBlendFunctionAttr.h"
 #include "alchemy/igMetaField.h"
