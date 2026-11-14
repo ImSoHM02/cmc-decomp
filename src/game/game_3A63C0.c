@@ -393,7 +393,28 @@ s32 func_003A8D10(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A8D30);
+/* Script opcode: a call through a jump table. The card record of actor op[1] gives the index:
+ * its low nibble (op[0] 0) or its next byte (else); the return address is the byte after the
+ * table's 0xFFFF end, the jump the index's 16-bit offset. */
+extern "C" s32 func_003A8D30(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[func_0032E310(op[1], 0)];
+    u8 value;
+    s32 i;
+
+    if (op[0] == 0) {
+        value = D_0041AB90[Actor_cardRecordId(actor)].attr;
+    } else {
+        value = D_0041AB90[Actor_cardRecordId(actor)].value;
+    }
+    i = 0;
+    while (op[i * 2 + 3] != 0xFF || op[i * 2 + 2] != 0xFF) {
+        i++;
+    }
+    D_0048FD40.stack[D_0048FD40.depth++] = D_0048FD40.code + D_0048FD40.pos + i * 2 + 4;
+    D_0048FD40.pos += value * 2 + (s16)(op[value * 2 + 3] << 8 | op[value * 2 + 2]) + 2;
+    return 1;
+}
 
 /* Script opcode: when func_00393150 holds for the actor, relative jump by a signed 16-bit
  * operand; else skip it. */
