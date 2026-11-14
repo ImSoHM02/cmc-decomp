@@ -743,6 +743,7 @@ extern UnkActor D_00502FF0;
 }
 /* Script opcode: counts the used slots of D_00502FF0's ids3 (0xFF is free); with fewer than
  * five, goes to the signed offset op[0..1] plus 2, else to op[2..3] plus 4. */
+#ifdef NON_MATCHING
 s32 func_00382F00(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     UnkActor *actor = &D_00502FF0;
@@ -763,6 +764,9 @@ s32 func_00382F00(void) {
     }
     return 1;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382F00);
+#endif
 
 /* Script command: adds player (arg & 1)'s gain to its points, up to their bound. With arg 2 or
  * more at once; otherwise counted up on screen with the icon and a sound, skipped by a button. */
