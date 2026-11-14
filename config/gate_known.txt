@@ -28,7 +28,7 @@ equiv  game/game_3D3290:func_003D49B0  47d7e24eb2af  2026-11-06  same, D_0050A9A
 equiv  game/game_3D3290:func_003D4B80  e42c18a0ae31  2026-11-06  the game unrolls the halfword sum by 8; ours is a plain loop over the same halfwords (game7) (cpatch8b)
 equiv  game/game_3D3290:func_003D4E10  5f7c1579011e  2026-11-06  same unrolling (game7) (cpatch8b)
 behav  game/game_3D3290:func_003D49B0  c95819c7bc5f  2026-11-08  template D_0050A9A0 at sprintf a4: our zero template @396 in .data holds the same 0x40 zero bytes (game7; refingerprinted by gates3a)
-equiv  game/game_2AB7A0:func_002ADF00  7fb26f9f317d  2026-11-06  srl 24 against sra before & 0xFF (same value); the chain walk stores through last+0x128 instead of a pointer (game8) (cpatch8b)
+equiv  game/game_2AB7A0:func_002ADF00  cc749bd76662  2026-11-06  srl 24 against sra before & 0xFF (same value); the chain walk stores through last+0x128 instead of a pointer (game8) (cpatch8b)
 equiv  game/game_2AB7A0:func_002AEA30  dc19873e2c6b  2026-11-06  the same entries indexed with andi against the original ori/and low-half mask (same value) (game8)
 equiv  game/game_35A5E0:func_0035ED20  b9b9239ff97f  2026-11-06  the original's dead if (0) addRef on a null reference copied into the return slot (game9)
 equiv  game/game_35A5E0:func_0035F770  c96657e3fda5  2026-11-06  D_x+6 against the base plus lhu 6: the same address (game9)
