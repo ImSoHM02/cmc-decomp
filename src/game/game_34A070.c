@@ -31,6 +31,10 @@ void func_0038D3B0(UnkActor *actor);
 extern "C" {
 s32 func_00393370(UnkActor *actor);
 }
+extern "C" {
+extern u16 D_005051A8;
+void func_002B03F0(UnkActor *actor, UnkActor *target, s32 c, s32 d);
+}
 /* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[4];
@@ -122,7 +126,7 @@ s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 f
 s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(void);
 s32 func_0034E800(void); s32 func_0034F100(void); s32 func_0034F160(void); s32 func_0034F7A0(void);
 s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(UnkTextBuf *pkt); s32 func_00350380(UnkTextBuf *pkt);
-s32 func_003506F0(void); s32 func_00350A90(void); s32 func_00351630(void); s32 func_00351EA0(void);
+s32 func_003506F0(UnkTextBuf *pkt); s32 func_00350A90(void); s32 func_00351630(void); s32 func_00351EA0(void);
 s32 func_00352650(void); s32 func_00352C20(UnkTextBuf *pkt); s32 func_00353190(void); s32 func_00353810(UnkTextBuf *pkt);
 
 }
@@ -745,7 +749,57 @@ s32 func_00350380(UnkTextBuf *pkt) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_003506F0);
+/* func_003500B0's status line for a level-1 copy of actor D_004FE966 (its state and card record
+ * copied as func_0034DD40 does) as card D_005051A8, aimed at the current actor. */
+s32 func_003506F0(UnkTextBuf *pkt) {
+    UnkActorTemp34A tmp;
+    UnkActor *actor = &D_004FEA30[D_004FE966];
+    UnkActor *copy;
+    s32 id;
+    s32 n;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
+    id = D_005051A8;
+    copy = (UnkActor *)&tmp;
+    tmp.info = &tmp.infoData;
+    memcpy(tmp.state, (u8 *)actor + 0x134, 0x3C);
+    memcpy(tmp.info, actor->info, 0x24);
+    tmp.info->level = 1;
+    tmp.info->exp = 0;
+    func_0038D180(copy, id, 0);
+    func_0038DF20(copy, D_0048FF2E, 0);
+    func_002B03F0(copy, &D_004FEA30[D_00503230.current], 0, 0);
+    func_0038FBE0(copy, 1);
+    func_00390F30(copy);
+    func_0038D3B0(copy);
+    pkt->data[pkt->writePos++] = 0xB;
+    n = (s8)tmp.info->level;
+    pkt->data[pkt->writePos++] = n + 0x56;
+    if (tmp.info->level < 9) {
+        func_0030A800(pkt, copy->info->exp, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    func_0030A800(pkt, (u16)copy->unk140, 3);
+    func_0030A800(pkt, copy->unk13E, 4);
+    func_0030A800(pkt, (u16)copy->unk142, 4);
+    func_0030A800(pkt, copy->unk144, 4);
+    pkt->data[pkt->writePos++] = D_00424220[copy->unk135];
+    pkt->data[pkt->writePos++] = D_00424240[copy->unk135];
+    pkt->data[pkt->writePos++] = D_00424258[copy->unk136];
+    pkt->data[pkt->writePos++] = D_00424270[copy->unk136];
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
+    n = D_004215D0[copy->unk152];
+    pkt->data[pkt->writePos++] = n + 1;
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
+    n = D_004215F0[copy->unk153];
+    pkt->data[pkt->writePos++] = n + 1;
+    __dt__10UnkIntListFv(tmp.list, -1);
+    return 1;
+}
 
 s32 func_00350A70(UnkTextBuf *pkt) {
     pkt->data[pkt->writePos++] = 0;
