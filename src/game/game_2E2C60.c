@@ -800,13 +800,17 @@ s32 func_002E71B0(void) {
 }
 
 #ifdef NON_MATCHING
-/* The same on the cell op[5], op[6] clamped to the board. */
 s32 func_002E7280(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkBoard *board = D_005033A0;
-    s8 x = op[5];
-    s8 z = op[6];
+    s8 left = op[5];
+    s8 top = op[6];
+    s32 a = op[0];
+    s32 b = op[1];
+    s32 c = op[2];
     UnkSize *size = board->sizes[board->size];
+    s8 x = left;
+    s8 z = top;
     s8 w = size->x;
     s8 h = size->z;
     s8 x2 = x + 1;
@@ -830,7 +834,7 @@ s32 func_002E7280(void) {
     if (z2 > h) {
         z2 = h;
     }
-    if (func_003BEF40(D_005097B0, op[0], op[1], op[2], x, z, x2, z2)) {
+    if (func_003BEF40(D_005097B0, a, b, c, x, z, x2, z2)) {
         D_0048FD40.pos = (s16)((op[4] << 8) | op[3]);
         D_0048FD40.pos += 5;
         return 1;
