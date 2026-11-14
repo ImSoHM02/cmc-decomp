@@ -497,7 +497,21 @@ extern "C" s32 func_003A94C0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A95A0);
+/* Script opcode: when op[2] is the card value (info unk1C) of the actor at the menu index, pushes
+ * the address after the operands and jumps by the signed offset op[0..1] (low byte first);
+ * otherwise skips the three operand bytes. */
+extern "C" s32 func_003A95A0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[D_004934C8.menu.index];
+
+    if (op[2] == actor->info->unk1C) {
+        D_0048FD40.stack[D_0048FD40.depth++] = op + 3;
+        D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
 
 /* Script opcode: sets bit 0 of the attacker's flags at D_004FE120 and stores the smaller of the
  * current actor's info 0x1A and 0x08 at D_004FE112 (members of the attack state D_004FE10C). */
@@ -647,7 +661,28 @@ s32 func_003AA0C0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA1D0);
+extern "C" UnkActor D_00500E30[];
+/* Script opcode: saves the actor of operand op[0] as D_00503230's attacker, and the first actor of
+ * a side as its target: the actor's own side's opposite (D_00500E30 for owner 1, else
+ * D_004FEA30), or for a card record of value 5 the reverse (D_00500E30 for owner 0). */
+extern "C" s32 func_003AA1D0(void) {
+    UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
+
+    D_00503230.savedAttacker = actor;
+    if (D_0041AB90[Actor_cardRecordId(actor)].value == 5) {
+        if (actor->info->owner == 0) {
+            D_00503230.savedTarget = D_00500E30;
+        } else {
+            D_00503230.savedTarget = D_004FEA30;
+        }
+    } else if (actor->info->owner == 1) {
+        D_00503230.savedTarget = D_00500E30;
+    } else {
+        D_00503230.savedTarget = D_004FEA30;
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
 
 /* A card's 4-byte entry at D_00423AC2, picked by the card record's byte 7. */
 typedef struct UnkCardRange {
@@ -793,7 +828,56 @@ extern "C" s32 func_003AA800(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA860);
 
+#ifdef NON_MATCHING
+extern "C" {
+UnkBoardSize *func_00360E80(void *mem, u8 *data);
+void func_00361920(UnkBoardSize *size, s32 w, s32 h);
+}
+/* Script opcode: builds the board's second grid size (func_00360E80, func_00361920) as large as
+ * the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy
+ * reuses the compared id where the game reads it again; see docs/hard-functions.md */
+extern "C" s32 func_003AAC60(void) {
+    UnkBoardSize *from = D_005033A0->sizes[0];
+    s32 w = from->w;
+    s32 h = from->h;
+    void *mem = func_0014F420(0x58);
+    UnkBoardSize *size = (UnkBoardSize *)mem;
+    UnkBoardSize *to;
+    s32 z;
+    s32 x;
+
+    if (mem != NULL) {
+        size = func_00360E80(mem, 0);
+    }
+    D_005033A0->sizes[1] = size;
+    to = D_005033A0->sizes[1];
+    func_00361920(to, w, h);
+    for (z = 0; z < h; z++) {
+        for (x = 0; x < w; x++) {
+            UnkBoardCell *cell = &from->cells[x + z * from->w];
+
+            if (cell->id == 0x604) {
+                UnkBoardCell *copy = &to->cells[x + z * to->w];
+
+                copy->id = cell->id;
+                copy->flags = cell->flags;
+                copy->unk04 = cell->unk04;
+                copy->unk05 = cell->unk05;
+                copy->unk06 = cell->unk06;
+                copy->unk08 = cell->unk08;
+                copy->unk0A = cell->unk0A;
+                copy->height = cell->height;
+                copy->unk0D = cell->unk0D;
+                copy->unk0E = cell->unk0E;
+                to->cells[x + z * to->w].id = 0xA14;
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AAC60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AADE0);
 

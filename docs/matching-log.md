@@ -8091,3 +8091,24 @@ igNamedPoolTable's remaining slots and the upper half's rows (alchemy_1169E0, ba
   gave 23 lines.
 - Not started: 0xA8 is `func_00155E00` (skip list: its `nop`s), 0xB0/0xC4/0xCC are
   `func_00155FA0`/`func_00156F10`/`func_00157810` (skip list), so target 1 left only 0xBC.
+
+## gamesmall2
+Lane gamesmall2 (2026-11-14), the game's 30-100-instruction functions, continued from gamesmall1.
+- Exact (bare): `func_0033D510` (game_33D360, CLUT set setup, 324 bytes) with the unit's
+  `UnkClutSet33D` and the written-out reference counting of func_0033D360 (a `cast` local for the
+  func_00160B00 test); `func_002AA850` (game_2A7270, 136 bytes) with the unit's `UnkRefObject`
+  and `(UnkFlagsObj *)&D_00486550` for func_002AB2F0 (game_2DF9B0 declares that address as
+  UnkFlagsObj); `func_003A95A0` (game_3A63C0, 184 bytes): `UnkActor *actor = &D_004FEA30[i];`
+  as a local, where the indexed expression inline folded the 0x130 field offset into the
+  symbol's `addiu`; `func_003AA1D0` (game_3A63C0, 352 bytes) with `Actor_cardRecordId`.
+- Guarded: `func_003406A0`/`func_00340950` (game_33D360, 4 and 6 lines: one argument-move pair
+  and v0/v1), `func_003AAC60` (game_3A63C0, a re-read the compiler CSEs). Rows in
+  docs/hard-functions.md.
+- Skipped for the difference 33 `nop` (a `nop` not in a delay slot, `build/gamesmall2/nopscan.py`):
+  func_003401E0, func_003402E0, func_00340090, func_00340390, func_003404D0,
+  `__dt__9UnkRec33DFv`, func_002A9900, func_002A96B0, func_002A7560, func_002A9560,
+  func_003A64B0, func_003A6720, func_003AADE0, func_003A9300.
+- Left: func_0033F3A0 (copies an UnkLight; needs `new UnkSlot33D[n]` with func_0033D730 and
+  func_0033D7B0 as the class's constructor and destructor, so a rename, and f32 fields at
+  0x94/0x98); func_002A97E0 (igVisualContext calls through D_00486518->context; game_2A7270's
+  func_0015F5D0 prototype clashes with igObject.h); func_002A9CD0 (Alchemy list append inline).
