@@ -8546,3 +8546,15 @@ No new exact bodies; four guarded drafts moved closer (rows in `hard-functions.m
   (ruling needed). Left: the game loads the vtable through `a0`, ours through `s1`.
 - func_002F8760: the y, c, x, d order gives 25 diffs (the row's best is 21); func_002D64C0 with
   the twin func_002D1CF0's shape: 63 (the twin colours `i` in s0 too).
+
+## gamebig13
+
+- func_0032EF00 (game_32E630): a real non-virtual destructor (scratch compiles in
+  `build/gamebig13/`) gives the game's body, its `blez` flags test included; the vtable is still
+  read through `s1` where the game uses `a0`, also with an inline member wrapper or an in-class
+  inline destructor. Exact would also need `__dt__8UnkTrackFv`, `__vt__8UnkTrack` and
+  `__dt__11UnkRefArrayFv`. Row updated.
+- func_00336380 (game_32E630): read whole, not written. Its two allocations are new-expressions
+  with by-value igRef arguments built after the null test (flag per argument); a placement new or
+  a `?:` gives that order but calls the igRef copy constructor out of line. Needs the two
+  constructor renames first. Row added.
