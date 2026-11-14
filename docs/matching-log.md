@@ -7828,3 +7828,4 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch453.
 alchemy_1DDC30, 40-80-instruction band (chain alch1ddc).
 
 - `func_00228DB0` (igSorter opaque bubble sort, 276 bytes): guarded, 38 diff lines, one load short (row in hard-functions). New inline `igIntList::swap(int a, int b)` (the bounds test of `set` for both indices). `start = i >= 2 ? i - 1 : 1` gives the target's branch-to-next `b`; the if form falls through. `i = start - 1` reused for the first element's index keeps the target's `addiu`/`sll` pair instead of a -4 offset.
+- igTransformSequence1_5 `vfunc100` (284 bytes): exact first try, written whole from the asm. The four-term quaternion dot `a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w` gives the target's `mula`/`madd`/`adda`/`madd` order; the `$gp` literal -0.99999f written plain.

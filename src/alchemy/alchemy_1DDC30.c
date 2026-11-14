@@ -17903,7 +17903,28 @@ extern "C" unsigned int func_0022BAE0(unsigned long dividend, unsigned long divi
     return D_00473FE8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc100__22igTransformSequence1_5Fv);
+/* hand: alch459. When flag 2 of vfuncE8 is set, flips each key quaternion that points nearly
+   opposite to the one before it (dot product below -0.99999). */
+void igTransformSequence1_5::vfunc100() {
+    int count;
+    int i;
+    igQuaternionf* a;
+    igQuaternionf* b;
+
+    if (vfuncE8() & 2) {
+        count = vfunc94();
+        for (i = 0; i < count - 1; i++) {
+            a = vfuncAC(i);
+            b = vfuncAC(i + 1);
+            if (a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w < -0.99999f) {
+                b->x = -b->x;
+                b->y = -b->y;
+                b->z = -b->z;
+                b->w = -b->w;
+            }
+        }
+    }
+}
 
 igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
     if (_drivenChannels & 2) {
