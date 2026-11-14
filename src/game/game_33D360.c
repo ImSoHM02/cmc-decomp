@@ -3,11 +3,18 @@
 #include "alchemy/igMetaObject.h"
 #include "alchemy/ssExBlendFunctionAttr.h"
 extern "C" void func_002AFD20(void *pose);
+extern "C" void func_0014F780(void *p);
+extern "C" void func_0014F610(void *p);
+
+/* A list of `count` items at unk0 (func_00340150 releases one) and a block at unk4. */
 typedef struct UnkRec33D {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ s32 unk4;
-    /* 0x8 */ s16 unk8;
+    /* 0x0 */ void **unk0;
+    /* 0x4 */ void *unk4;
+    /* 0x8 */ u16 count;
     /* 0xA */ s16 unkA;
+
+    ~UnkRec33D();
+    static void operator delete(void *p) { func_0014F780(p); }
 } UnkRec33D;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -864,12 +871,32 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FC60);
 extern "C" UnkRec33D *func_0033FF40(UnkRec33D *rec) {
     rec->unk0 = 0;
     rec->unk4 = 0;
-    rec->unk8 = 0;
+    rec->count = 0;
     rec->unkA = 0;
     return rec;
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: the game pads the loop's join label after a branch-likely (difference 33's open case); see docs/hard-functions.md */
+extern "C" void func_00340150(UnkRec33D *rec, s32 index);
+
+/* Releases each item that is set (func_00340150), then frees the block at unk4. */
+UnkRec33D::~UnkRec33D() {
+    if (unk0 != NULL) {
+        s32 i;
+        for (i = 0; i < count; i++) {
+            if (unk0[i] != NULL) {
+                func_00340150(this, i);
+            }
+        }
+        if (unk4 != NULL) {
+            func_0014F610(unk4);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", __dt__9UnkRec33DFv);
+#endif
 
 void func_00340030(UnkBitset *set, s32 arg1, u16 count) {
     s32 size;
