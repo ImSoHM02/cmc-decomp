@@ -96,7 +96,7 @@ typedef struct UnkActor2 {
     /* 0x0B4 */ struct UnkActorScene *scene;
     /* 0x0B8 */ char pad0B8[8];
     /* 0x0C0 */ void *unkC0;
-    /* 0x0C4 */ char pad0C4[4];
+    /* 0x0C4 */ void *unkC4;
     /* 0x0C8 */ igObject *unkC8;
     /* 0x0CC */ UnkTrack *unkCC;
     /* 0x0D0 */ char pad0D0[4];
@@ -611,7 +611,90 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B490);
 
+#ifdef NON_MATCHING
+class UnkAnimTarget337 : public igObject {
+public:
+    virtual void vfunc54();
+    virtual void vfunc58();
+    virtual void vfunc5C();
+    virtual void vfunc60();
+    virtual void vfunc64();
+    virtual void vfunc68();
+    virtual void vfunc6C();
+    virtual void vfunc70();
+    virtual void vfunc74();
+    virtual void vfunc78();
+    virtual void vfunc7C(void *value);
+};
+
+typedef struct UnkAnim337 {
+    /* 0x00 */ char pad00[0x20];
+    /* 0x20 */ f32 value[4];
+    /* 0x30 */ UnkAnimTarget337 *target;
+} UnkAnim337;
+
+typedef struct UnkVec4f337b {
+    f32 x, y, z, w;
+} UnkVec4f337b;
+
+extern "C" {
+UnkCounter *func_00334EB0(void *mem, void *arg1, igObject **objects);
+void func_00335300(UnkCounter *counter, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
+void func_002B61D0(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
+s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode);
+}
+
+/* NonMatching: the setup vectors' store order; see docs/hard-functions.md */
+/* Starts the actor's counter (made on first use, from unkC4 and, with no clip set, the
+ * objects at unkD4) towards `target` over `time`; with no time the target is applied at once. */
+s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
+    UnkAnim337 *anim;
+    void *mem;
+
+    if (actor->counter == NULL) {
+        if (actor->unkFA < 0) {
+            mem = func_0014F420(0x60);
+            if (mem != NULL) {
+                mem = func_00334EB0(mem, actor->unkC4, actor->unkD4);
+            }
+            actor->counter = (UnkCounter *)mem;
+        } else {
+            mem = func_0014F420(0x60);
+            if (mem != NULL) {
+                mem = func_00334EB0(mem, actor->unkC4, NULL);
+            }
+            actor->counter = (UnkCounter *)mem;
+        }
+    }
+    if (actor->counter->unk5C == 0) {
+        UnkVec4f337b a;
+        UnkVec4f337b c;
+        UnkVec4f337b b;
+
+        a.x = 0.0f;
+        a.y = 0.0f;
+        a.z = -1.0f;
+        a.w = 1.0f;
+        b.x = 0.0f;
+        c.x = 0.0f;
+        b.y = 0.0f;
+        c.y = 0.0f;
+        b.z = 0.0f;
+        c.z = 0.0f;
+        b.w = 1.0f;
+        c.w = 1.0f;
+        func_00335300(actor->counter, 1, &a, &b, &c);
+    }
+    anim = (UnkAnim337 *)actor->counter->unk5C;
+    func_002B61D0(anim->value, target, time, 10, mode);
+    if (time == 0) {
+        anim->target->vfunc7C(anim->value);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B6F0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
 
