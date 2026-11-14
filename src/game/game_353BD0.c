@@ -96,7 +96,7 @@ s32 func_00358AD0(UnkTextBuf *pkt);
 s32 func_003597E0(UnkTextBuf *pkt);
 s32 func_00359E30(UnkTextBuf *pkt);
 s32 func_00359F40(UnkTextBuf *pkt);
- s32 func_00353ED0(void);  s32 func_003543B0(void);
+ s32 func_00353ED0(void);  s32 func_003543B0(UnkTextBuf *pkt);
 s32 func_00354A60(UnkTextBuf *pkt); s32 func_00355070(UnkTextBuf *pkt); s32 func_003555E0(void); s32 func_00355970(void);
  s32 func_00355E80(UnkTextBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
 s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
@@ -189,7 +189,135 @@ s32 func_003542F0(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003542F0);
 #endif
 
+extern "C" {
+extern UnkBattleState *D_00493350[2];
+extern u8 D_00424270[];
+extern u8 D_00424280[];
+extern s8 D_004215D0[];
+extern s8 D_004215F0[];
+void *__ct__12UnkActorBaseFv(u8 *object);
+void __ct__10UnkIntListFv(void *list);
+void __dt__10UnkIntListFv(void *list, s32 flags);
+}
+/* A stack copy of an actor with its own card data (game_34A070's UnkActorTemp34A). */
+typedef struct UnkActorTemp353 {
+    /* 0x000 */ char pad000[0x130];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134[0xDC];
+    /* 0x210 */ u8 list[0x30];
+    /* 0x240 */ UnkActorInfo infoData;
+} UnkActorTemp353;
+
+#ifdef NON_MATCHING
+/* Message text: the side mark (0x9D/0x9E by D_0048FF30), then a stack actor made from the shop's
+ * part D_004934B8[menu.index] (its level and exp, owner D_0048FF30): its number (id / 5 + 30,
+ * escaped with 0xF1/0xF2 above 0x80/0x100), table letters, level, exp, four stats and its two
+ * elements; a 0xFF0 text and a row of blanks when the slot is 0xFFFF. */
+s32 func_003543B0(UnkTextBuf *pkt) {
+    UnkActor *copy;
+    UnkActorTemp353 tmp;
+    UnkBattlePart *part;
+    u8 who;
+    s32 id;
+    u16 num;
+    s32 code;
+    s8 n;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
+    who = D_0048FF30;
+    copy = (UnkActor *)&tmp;
+    if (who == 0) {
+        pkt->data[pkt->writePos++] = 0x9D;
+    } else {
+        pkt->data[pkt->writePos++] = 0x9E;
+    }
+    id = D_004934B8[D_004934C8.menu.index];
+    if (id == 0xFFFF) {
+        pkt->data[pkt->writePos++] = 0xF0;
+        func_0030A2E0(pkt, 0xFF0);
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+        __dt__10UnkIntListFv(tmp.list, -1);
+        return 1;
+    }
+    copy->info = &tmp.infoData;
+    part = &D_0048FDE0.parts[id];
+    copy->info->level = part->unk0_8;
+    copy->info->exp = part->unk0_1;
+    copy->info->owner = who;
+    copy->info->bits10.bit3 = 0;
+    num = id / 5;
+    func_0038D180(copy, num, 1);
+    func_0038D3B0(copy);
+    code = (u16)(num + 30);
+    pkt->data[pkt->writePos++] = 0xF0;
+    if (code > 0x100) {
+        pkt->data[pkt->writePos++] = 0xF2;
+        pkt->data[pkt->writePos++] = code - 0x100;
+    } else if (code > 0x80) {
+        pkt->data[pkt->writePos++] = 0xF1;
+        pkt->data[pkt->writePos++] = code - 0x80;
+    } else {
+        pkt->data[pkt->writePos++] = 0;
+        pkt->data[pkt->writePos++] = code;
+    }
+    pkt->data[pkt->writePos++] = D_00424258[copy->unk136];
+    pkt->data[pkt->writePos++] = D_00424268[copy->unk136];
+    n = copy->info->level;
+    pkt->data[pkt->writePos++] = n + 0x56;
+    pkt->data[pkt->writePos++] = 0xF0;
+    if (copy->info->level < 9) {
+        func_0030A800(pkt, copy->info->exp, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    func_0030A800(pkt, copy->unk13E, 4);
+    func_0030A800(pkt, copy->unk14A, 4);
+    func_0030A800(pkt, copy->unk14C, 4);
+    func_0030A800(pkt, copy->unk158, 3);
+    func_0030A800(pkt, (u16)copy->unk140, 3);
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
+    func_0030A800(pkt, (u8)D_004215D0[copy->unk152], 2);
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
+    func_0030A800(pkt, (u8)D_004215F0[copy->unk153], 2);
+    __dt__10UnkIntListFv(tmp.list, -1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003543B0);
+#endif
 
 /* Message text: a ring of five entries (six once flag 0x4DC is set) from five letter tables,
  * centred on the first side's base: the one before it, it, and the one after it. */
@@ -312,24 +440,6 @@ s32 func_00355020(UnkTextBuf *pkt) {
     return 1;
 }
 
-extern "C" {
-extern UnkBattleState *D_00493350[2];
-extern u8 D_00424270[];
-extern u8 D_00424280[];
-extern s8 D_004215D0[];
-extern s8 D_004215F0[];
-void *__ct__12UnkActorBaseFv(u8 *object);
-void __ct__10UnkIntListFv(void *list);
-void __dt__10UnkIntListFv(void *list, s32 flags);
-}
-/* A stack copy of an actor with its own card data (game_34A070's UnkActorTemp34A). */
-typedef struct UnkActorTemp353 {
-    /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ char pad134[0xDC];
-    /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ UnkActorInfo infoData;
-} UnkActorTemp353;
 /* Message text: a stack actor made from item menu.values[1] * 10 + menu.values[2] of the battle
  * state (its card part's level and exp, owner D_0048FF30), then its table letters, level, exp,
  * elements, four stats and two more values; a row of blanks when the item is empty. */
