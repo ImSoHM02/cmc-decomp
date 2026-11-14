@@ -9,6 +9,7 @@
 #include "alchemy/igLightStateAttr.h"
 #include "alchemy/igIntList.h"
 #include "alchemy/igModelViewMatrixBoneSelect.h"
+#include "alchemy/igMetaField.h"
 
 /* The scene an actor draws into (view): the group its parts hang under. */
 typedef struct UnkActorScene {
@@ -96,12 +97,13 @@ typedef struct UnkActor2 {
     /* 0x0B4 */ struct UnkActorScene *scene;
     /* 0x0B8 */ char pad0B8[8];
     /* 0x0C0 */ void *unkC0;
-    /* 0x0C4 */ char pad0C4[4];
+    /* 0x0C4 */ void *unkC4;
     /* 0x0C8 */ igObject *unkC8;
     /* 0x0CC */ UnkTrack *unkCC;
     /* 0x0D0 */ char pad0D0[4];
-    /* 0x0D4 */ void **unkD4; /* 11 objects (func_00338C80) */
-    /* 0x0D8 */ char pad0D8[0x18];
+    /* 0x0D4 */ igObject **unkD4; /* 11 objects (func_00338C80) */
+    /* 0x0D8 */ igObject **unkD8; /* 11 objects (func_003392E0) */
+    /* 0x0DC */ char pad0DC[0x14];
     /* 0x0F0 */ u32 flagsF0;
     /* 0x0F4 */ char pad0F4[2];
     /* 0x0F6 */ u16 unkF6;
@@ -274,12 +276,75 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339030);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003391A0);
 
+#ifdef NON_MATCHING
+extern "C" {
+s32 func_003387F0(UnkActor2 *actor);
+void func_00338EA0(UnkActor2 *actor, s32 arg1);
+s32 func_003392E0(UnkActor2 *actor, s32 value);
+}
+
+/* NonMatching: s1/s2 swapped in the release loop; see docs/hard-functions.md */
+/* Switches the actor's clip to `value`: -1 asks func_003387F0 to load one (1 when it cannot);
+ * any other value releases the 11 objects of each set at unkD4 and unkD8 and frees both
+ * tables. A running animation is stopped and restarted round the change. */
+s32 func_003392E0(UnkActor2 *actor, s32 value) {
+    igObject **slot;
+    s32 i;
+    igObject *old;
+
+    if (value != actor->unkFA) {
+    if (value == -1) {
+        if (actor->unkD4 == NULL && func_003387F0(actor) == 0) {
+            return 1;
+        }
+    } else if (actor->unkD4 != NULL) {
+        for (i = 0; i < 11; i++) {
+            slot = &actor->unkD4[i];
+            old = *slot;
+            if (old != NULL) {
+                old->_refCount--;
+                if ((old->_refCount & 0x7FFFFF) == 0) {
+                    func_0015F5D0(old);
+                }
+            }
+            *slot = NULL;
+            slot = &actor->unkD8[i];
+            old = *slot;
+            if (old != NULL) {
+                old->_refCount--;
+                if ((old->_refCount & 0x7FFFFF) == 0) {
+                    func_0015F5D0(old);
+                }
+            }
+            *slot = NULL;
+        }
+        if (actor->unkD4 != NULL) {
+            func_0014F610(actor->unkD4);
+        }
+        if (actor->unkD8 != NULL) {
+            func_0014F610(actor->unkD8);
+        }
+        actor->unkD4 = NULL;
+        actor->unkD8 = NULL;
+    }
+    if (actor->unkFE != 0) {
+        func_00338EA0(actor, 0);
+        actor->unkFA = value;
+        func_00338EA0(actor, 1);
+    } else {
+        actor->unkFA = value;
+    }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003392E0);
+#endif
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
-void func_003392E0(UnkActor2 *actor, s32 value);
+s32 func_003392E0(UnkActor2 *actor, s32 value);
 void func_0033C090(UnkBuffers *buffers, void *arg1);
 }
 
@@ -417,7 +482,46 @@ s32 func_0033A8F0(UnkActor2 *actor, s32 value) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A910);
 
+#ifdef NON_MATCHING
+typedef struct UnkVec4f337 {
+    f32 x, y, z, w;
+} UnkVec4f337;
+
+extern "C" {
+extern UnkCamSlots *D_004877F0;
+UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
+igMatrix44f *func_002B3060(UnkCamNode *cam);
+void func_001DD3F0(UnkVec4f337 *out, UnkVec4f337 *in, igMatrix44f *m);
+}
+
+/* NonMatching: 1.0f and 2.0f in each other's FPR; see docs/hard-functions.md */
+/* Projects the point `pos` + `offset` through camera node `index` (0 when negative) onto the
+ * 640x448 screen: out[0] and out[1] are its x and y. */
+extern "C" void func_0033AA10(UnkVec4f337 *pos, f32 *out, s32 index, UnkVec4f337 *offset) {
+    UnkVec4f337 v;
+    UnkCamNode *cam;
+
+    v.x = pos->x;
+    v.y = pos->y;
+    v.z = pos->z;
+    v.w = pos->w;
+    if (index < 0) {
+        index = 0;
+    }
+    cam = func_002B4AB0(D_004877F0, index);
+    v.x += offset->x;
+    v.y += offset->y;
+    v.z += offset->z;
+    v.w += offset->w;
+    v.w = 1.0f;
+    func_001DD3F0(&v, &v, &cam->matrix);
+    func_001DD3F0(&v, &v, func_002B3060(cam));
+    out[0] = 640.0f * (1.0f + v.x / v.z) / 2.0f;
+    out[1] = 448.0f * (1.0f - v.y / v.z) / 2.0f;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
+#endif
 
 extern "C" {
 void func_0032E9E0(UnkRefArray *array, UnkRefArray *from);
@@ -508,7 +612,90 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B490);
 
+#ifdef NON_MATCHING
+class UnkAnimTarget337 : public igObject {
+public:
+    virtual void vfunc54();
+    virtual void vfunc58();
+    virtual void vfunc5C();
+    virtual void vfunc60();
+    virtual void vfunc64();
+    virtual void vfunc68();
+    virtual void vfunc6C();
+    virtual void vfunc70();
+    virtual void vfunc74();
+    virtual void vfunc78();
+    virtual void vfunc7C(void *value);
+};
+
+typedef struct UnkAnim337 {
+    /* 0x00 */ char pad00[0x20];
+    /* 0x20 */ f32 value[4];
+    /* 0x30 */ UnkAnimTarget337 *target;
+} UnkAnim337;
+
+typedef struct UnkVec4f337b {
+    f32 x, y, z, w;
+} UnkVec4f337b;
+
+extern "C" {
+UnkCounter *func_00334EB0(void *mem, void *arg1, igObject **objects);
+void func_00335300(UnkCounter *counter, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
+void func_002B61D0(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
+s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode);
+}
+
+/* NonMatching: the setup vectors' store order; see docs/hard-functions.md */
+/* Starts the actor's counter (made on first use, from unkC4 and, with no clip set, the
+ * objects at unkD4) towards `target` over `time`; with no time the target is applied at once. */
+s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
+    UnkAnim337 *anim;
+    void *mem;
+
+    if (actor->counter == NULL) {
+        if (actor->unkFA < 0) {
+            mem = func_0014F420(0x60);
+            if (mem != NULL) {
+                mem = func_00334EB0(mem, actor->unkC4, actor->unkD4);
+            }
+            actor->counter = (UnkCounter *)mem;
+        } else {
+            mem = func_0014F420(0x60);
+            if (mem != NULL) {
+                mem = func_00334EB0(mem, actor->unkC4, NULL);
+            }
+            actor->counter = (UnkCounter *)mem;
+        }
+    }
+    if (actor->counter->unk5C == 0) {
+        UnkVec4f337b a;
+        UnkVec4f337b c;
+        UnkVec4f337b b;
+
+        a.x = 0.0f;
+        a.y = 0.0f;
+        a.z = -1.0f;
+        a.w = 1.0f;
+        b.x = 0.0f;
+        c.x = 0.0f;
+        b.y = 0.0f;
+        c.y = 0.0f;
+        b.z = 0.0f;
+        c.z = 0.0f;
+        b.w = 1.0f;
+        c.w = 1.0f;
+        func_00335300(actor->counter, 1, &a, &b, &c);
+    }
+    anim = (UnkAnim337 *)actor->counter->unk5C;
+    func_002B61D0(anim->value, target, time, 10, mode);
+    if (time == 0) {
+        anim->target->vfunc7C(anim->value);
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B6F0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
 
@@ -756,7 +943,33 @@ extern "C" void func_0033C050(void) {
     D_00470B30->vfunc54()->vfuncDC();
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+extern void *_Meta__14igSimpleShader;
+void *func_0014F490(u32 size, s32 arg1);
+s32 func_003170D0(void *list, void *meta, void *callback, void *arg);
+void *func_00318740(void *arg0, s32 *count);
+igObject *func_00318760(igObject *object, UnkBuffers *buffers);
+}
+
+/* NonMatching: two argument moves swap at the first call; see docs/hard-functions.md */
+/* Fills the shader buffers from the igSimpleShaders under `list`: counts them
+ * (func_00318740), then allocates the two tables and collects them (func_00318760). */
+void func_0033C090(UnkBuffers *buffers, void *list) {
+    buffers->unkC = 0;
+    buffers->count = 0;
+    buffers->data0 = NULL;
+    buffers->data4 = NULL;
+    func_003170D0(list, _Meta__14igSimpleShader, (void *)func_00318740, &buffers->count);
+    if (buffers->count > 0) {
+        buffers->data0 = func_0014F490(buffers->count * 4, 1);
+        buffers->data4 = func_0014F490(buffers->count * 4, 1);
+        func_003170D0(list, _Meta__14igSimpleShader, (void *)func_00318760, buffers);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C090);
+#endif
 
 void func_0033C130(UnkBuffers *buffers) {
     if (buffers->count > 0) {
@@ -773,11 +986,44 @@ void func_0033C130(UnkBuffers *buffers) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C190);
+typedef struct UnkShaderList337 {
+    /* 0x00 */ s32 *transparent;
+    /* 0x04 */ igObject **objects;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 used;
+} UnkShaderList337;
+
+extern "C" {
+extern char D_00459180[];
+igMetaField *func_0015DB50(igMetaObject *meta, const char *name);
+void func_0033C190(UnkShaderList337 *buffers, igObject *obj);
+}
+
+/* Adds `obj` to the shader buffers at slot unkC, with its _isTransparent byte beside it. */
+void func_0033C190(UnkShaderList337 *buffers, igObject *obj) {
+    igMetaField *field = func_0015DB50(obj->getMeta(), D_00459180);
+
+    buffers->objects[buffers->used] = obj;
+    buffers->transparent[buffers->used] = *(u8 *)((u32)obj + field->_offset);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C210);
 
+#ifdef NON_MATCHING
+/* NonMatching: the loop offset's start and one addu order; see docs/hard-functions.md */
+/* Puts back each collected shader's _isTransparent byte from the saved table. */
+extern "C" void func_0033C2C0(UnkShaderList337 *buffers) {
+    s32 i;
+
+    for (i = 0; i < buffers->count; i++) {
+        igMetaField *field = func_0015DB50(buffers->objects[i]->getMeta(), D_00459180);
+
+        *(u8 *)((u32)buffers->objects[i] + field->_offset) = buffers->transparent[i] != 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C2C0);
+#endif
 
 extern "C" void func_0033C370(void) {
 }
@@ -810,7 +1056,46 @@ void *func_0033C5C0(void *obj) {
     return obj;
 }
 
+#ifdef NON_MATCHING
+typedef struct UnkRectI337 {
+    /* 0x00 */ s32 bottom;
+    /* 0x04 */ s32 top;
+    /* 0x08 */ s32 right;
+    /* 0x0C */ s32 left;
+} UnkRectI337;
+
+/* NonMatching: known difference 22 (mult1); see docs/hard-functions.md */
+/* 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a
+ * row) is zero, or the rectangle is empty; 0 at the first set byte. */
+extern "C" s32 func_0033C5F0(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 *rect) {
+    s32 x0 = (rect->left * bits) >> 3;
+    s32 x1 = (rect->right * bits) >> 3;
+    s32 skip = pitch - (x1 - x0);
+    s32 x;
+    s32 y;
+    u8 *p;
+
+    if (rect->right - rect->left <= 0) {
+        return 1;
+    }
+    if (rect->bottom - rect->top <= 0) {
+        return 1;
+    }
+    p = pixels + pitch * rect->top + x0;
+    for (y = rect->top; y <= rect->bottom; y++) {
+        for (x = x0; x < x1; x++) {
+            if (*p != 0) {
+                return 0;
+            }
+            p++;
+        }
+        p += skip;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C5F0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 

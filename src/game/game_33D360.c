@@ -390,7 +390,21 @@ void func_0033DB70(UnkSlot33D *slot) {
     func_0033D810(slot);
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_0033D0B0(UnkTexSlot33D *tex, igRef<igObject> value);
+}
+
+/* NonMatching: exact in the objdiff base, differs in the full build; see docs/hard-functions.md */
+/* Hands `value` on to the slot's texture (func_0033D0B0) while the slot is in use. */
+extern "C" void func_0033DBE0(UnkSlot33D *slot, igRef<igObject> value) {
+    if (slot->flags & 1) {
+        func_0033D0B0(slot->unk68, value);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DBE0);
+#endif
 
 #ifdef NON_MATCHING
 typedef struct UnkCorner33D {
