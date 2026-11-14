@@ -11,8 +11,9 @@ with the unit's 2.3 flags (MWCIncludes set) and prints SYMBOL's disassembly. `dt
 Open targets, in order:
 1. `func_0032EF00`: a real non-virtual `~UnkTrack()` (body `reset();`, `UnkRefArray` with a
    real destructor) gives the whole body including the `blez` test. Left: the game reads the
-   vtable through `a0`, 2.3 through `s1` (same as func_0032F510's row). Next: an `--sched` or
-   colouring dump of the scratch destructor to see why the argument register is not reused.
+   vtable through `a0`, 2.3 through `s1` (same as func_0032F510's row). Next: a
+   spelling that evaluates the object into the argument register first (a mwdump shows the
+   `this` copy as the load base already before allocation), or a compiler difference.
    Exact also needs three symbol names at once (orchestrator): `__dt__8UnkTrackFv`
    (func_0032EF00), `__vt__8UnkTrack` (D_0046E2B0), `__dt__11UnkRefArrayFv` (func_0032E6F0).
 2. `func_00336380` (860 instructions): blocked on the constructor renames of func_00331C80 and
