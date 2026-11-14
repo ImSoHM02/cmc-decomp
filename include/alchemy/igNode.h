@@ -7,6 +7,7 @@
 
 class igNonRefCountedNodeList;
 class igVolume;
+class igGroup; /* hand: rename45 */
 
 /* igNode: meta 0x00472DF0, size 0x1C, registered by func_001E8DE0.
    vtable 0x00469800 (31 slots; from factory + getMeta slot).
@@ -33,7 +34,7 @@ public:
     virtual void vfunc6C(int arg); /* 0x6C */ /* hand: alch14 */
     virtual int vfunc70(); /* 0x70 */ /* hand: alch14 */
     virtual void vfunc74(); /* 0x74 */ /* hand: alch9 */
-    virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
+    virtual void vfunc78(igGroup* group); /* 0x78 puts group between the node and each parent (the parent's child slot gets group, then the node becomes group's child) */ /* hand: rename45 */
     virtual bool vfunc7C(igNode* parent); /* 0x7C */ /* hand: alch9 */
     virtual bool vfunc80(igNode* parent); /* 0x80 */ /* hand: alch9 */
     igRef<igVolume> _bound; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */

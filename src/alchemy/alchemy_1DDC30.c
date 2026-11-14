@@ -16267,7 +16267,7 @@ int igNode::vfunc70() {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc78__6igNodeFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc78__6igNodeFP7igGroup);
 
 void igNode::vfunc30(bool reset) {
     igObject::vfunc30(reset);
@@ -18461,7 +18461,7 @@ void igTransformSequence1_5::vfuncE0(unsigned char drivenChannels) {
     _interpolationDataScale = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncEC__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncEC__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f);
 
 igQuaternionf* igTransformSequence1_5::vfuncB8(int index) {
     if (_drivenChannels & 4) {

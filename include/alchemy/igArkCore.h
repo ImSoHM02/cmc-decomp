@@ -16,6 +16,7 @@ class igStringTable; /* hand: alch400 */
 
 class igArkCore {
 public:
+    igArkCore(); /* 0x134F50 clears the fields */ /* hand: rename45 */
     static void* operator new(size_t size); /* 0x137310 malloc */ /* hand: rename44 */
     static void operator delete(void* block); /* 0x137320 free */ /* hand: rename44 */
     bool _poolsReady; /* 0x00 set: func_00159510/func_00159550 go through igObject's operator new/delete, else malloc/free */ /* hand: alch39 */
