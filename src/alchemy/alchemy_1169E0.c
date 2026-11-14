@@ -11199,7 +11199,28 @@ int igDataList::vfunc54() {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A370);
+extern "C" igResult func_0015B640(igMemoryRefMetaField* field, igObject* object, unsigned int count,
+                                  igMemoryPool* pool);
+
+/* Reallocates the list's _data for capacity elements of elementSize bytes through the _data
+   meta-field (frees it for 0), copying the elements that still fit and freeing the old block. */
+extern "C" void func_0013A370(igDataList* list, int capacity, unsigned int elementSize) {
+    if (capacity == 0) {
+        func_00160D80(list, list->_data);
+        list->_data = NULL;
+    } else {
+        void* oldData = list->_data;
+        igMemoryRefMetaField* field =
+            (igMemoryRefMetaField*)func_0015DB30(list->getMeta(), igDataList_k_data->_internalIndex);
+        func_0015B640(field, list, capacity * elementSize / field->_memType->vfunc5C(), func_00160E30(list));
+        if (oldData) {
+            int n = list->_capacity < capacity ? list->_capacity : capacity;
+            memcpy(list->_data, oldData, n * elementSize);
+            func_00160D80(list, oldData);
+        }
+    }
+    list->_capacity = capacity;
+}
 
 extern "C" void func_0013A480(igDataList* list, int count, int elementSize) {
     int capacity = list->_capacity;
@@ -11280,7 +11301,34 @@ extern "C" void func_0013AA20(igDataList* list, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AAA0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AB90);
+/* Binary search of a sorted list of 4-byte items for key: the index of a match, else the index
+   where key would be inserted (igObjectList::insertSorted). */
+extern "C" int func_0013AB90(igDataList* list, void* key, void* compare) {
+    int low;
+    int high;
+    int mid;
+    int result;
+    low = 0;
+    high = list->_count - 1;
+    while (low < high) {
+        mid = (low + high) >> 1;
+        result = ((int (*)(const void*, const void*))compare)((int*)list->_data + mid, key);
+        if (result < 0) {
+            low = mid + 1;
+        } else if (result > 0) {
+            high = mid - 1;
+        } else {
+            return mid;
+        }
+    }
+    if (list->_count == 0) {
+        return 0;
+    }
+    if (((int (*)(const void*, const void*))compare)((int*)list->_data + low, key) < 0) {
+        low++;
+    }
+    return low;
+}
 
 /* Sorts a list of 4-byte items in place: an insertion sort that swaps out-of-order neighbours
    through a scratch item (memmove) and restarts each pass one before the first swap. */
@@ -11972,7 +12020,32 @@ extern "C" igDataList* func_0013DA50(igDriverDatabase* database) {
     return list;
 }
 
+/* Entries of the driver database text file (invented names; docs/proposed-names.md). The
+   vtable sits after `_type` at 0x4; each vtable's one virtual is the deleting destructor
+   (base 0x00461C38 at 0x13DC10; the kinds are below func_0013F440). */
+class igDriverDatabaseEntry {
+public:
+    int _type; /* 1 settings, 0 section */
+    virtual ~igDriverDatabaseEntry();
+};
+
+#ifdef NON_MATCHING
+/* Deletes the parsed driver database entries, clearing each slot, then releases the list. */
+extern "C" void func_0013DB20(igDriverDatabase* database, igDataList* entries) {
+    int i;
+    for (i = 0; i < entries->_count; i++) {
+        int count;
+        delete ((igDriverDatabaseEntry**)entries->_data)[i];
+        count = entries->_count;
+        if (count != 0 && i >= 0 && i < count) {
+            ((igDriverDatabaseEntry**)entries->_data)[i] = NULL;
+        }
+    }
+    igObjectRef::release(entries);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DB20);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__21igDriverDatabaseEntryFv);
 
@@ -12047,15 +12120,9 @@ extern "C" int func_0013E070(void* unused, char** cursor, char* buf, int size) {
     return result;
 }
 
-/* Entries of the driver database text file (invented names; docs/proposed-names.md). The
-   vtable sits after `_type` at 0x4; each vtable's one virtual is the deleting destructor
-   (base 0x00461C38 at 0x13DC10, settings 0x00461C18 at 0x13F5B0, section 0x00461C08
-   at 0x13F770; a third, 0x00461C28 func_0013F490, is unused here). */
-class igDriverDatabaseEntry {
-public:
-    int _type; /* 1 settings, 0 section */
-    virtual ~igDriverDatabaseEntry();
-};
+/* The entry kinds (invented names; docs/proposed-names.md); igDriverDatabaseEntry is above
+   func_0013DB20. Settings 0x00461C18 at 0x13F5B0, section 0x00461C08 at 0x13F770; a third,
+   0x00461C28 func_0013F490, is unused here. */
 
 class igDriverDatabaseSettings : public igDriverDatabaseEntry {
 public:

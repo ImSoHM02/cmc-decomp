@@ -14,7 +14,7 @@ template <class T> class igTDataStack;
 template <class T> class igTObjectList;
 /* hand: alch3. Reallocates a list's _data for capacity elements of elementSize bytes (0x13A370,
    name unknown). */
-extern "C" void func_0013A370(igDataList* list, int capacity, int elementSize);
+extern "C" void func_0013A370(igDataList* list, int capacity, unsigned int elementSize);
 /* hand: alch131. Sets _count to count, growing _data (doubling from 4, then steps of 0x400
    elements) when count passes the capacity (0x13A480, name unknown). */
 extern "C" void func_0013A480(igDataList* list, int count, int elementSize);

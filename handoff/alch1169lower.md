@@ -1,28 +1,22 @@
-# alch1169lower hand-off (alchemy_1169E0 below 0x150000; after alch454)
-Scripts: `build/alch454/` (ap2.py applies one `//== NAME` block bare; guard.py guards one
-block; addlog436.py appends to the log; row440.py inserts a hard-functions row after an
-anchor; cands_range.py lists candidates, `--root WT`). One try takes about 1 min under
-`nice`: batch 3-5 bodies per try, then apply the exact ones while the next try is written.
+# alch1169lower hand-off (alchemy_1169E0 below 0x150000; after alch457)
+Scripts: `build/alch457/` (alch454's set: ap2.py applies one `//== NAME` block bare;
+guard.py guards one; row440.py inserts a hard-functions row after an anchor; addlog436.py;
+cands_range.py `--root WT`). A try takes 1-4 min under `nice` (an EXACT one runs the full build).
 
-Done (matching-log "## alch444" .. "## alch454"), exact and bare. alch454: func_0013AC80,
-func_0013BC80, func_00147A10, func_00147FA0, func_00148500, func_0014C620, igIGBFile
-`vfunc0C` (7, 1,768 B). Guarded: func_0014CC20 (row; 3 lines at the memset).
-What worked: plain C from the asm; C89 declarations reordered until the s-registers match
-(the sort needed `start, i, count, temp, item`); `i > 1 ? i - 1 : 1` where the target puts
-the false-side constant in the first delay slot with `slti at`; twins from one body.
+Done (matching-log "## alch457"): func_0013AB90, func_0013A370 exact and bare.
+Guarded: func_0013DB20 (row: loop entry test), func_0014CC20 (row: memset registers).
+What worked: a call's argument written inline where a local got sunk past a later call;
+`unsigned int` parameter where the target divides with `divu`; a min local before memcpy.
 
 Open targets, in order
-1. func_0014CC20 (row: a `data` local or a size local before the memset).
-2. `cands_range.py alchemy/alchemy_1169E0 0x116000 0x150000 40 80`: func_0013AB90 (60),
-   func_0013DB20 (60: an object with its vtable at +4, release loop over the entries; read
-   the labels in the .s, the stripped view hides the loop order), func_00134DA0 (64: global
-   shutdown under D_00470908, 64-bit counter D_00470918, two inline string releases through
-   func_0016BEE0), func_00134CD0 (52), func_0013F490 (48).
-3. `func_0013A370` (igDataList capacity worker: find `func_0015DB30`/`func_0015B640`
-   signatures first).
-4. `func_0013BA30` (row alch452), igMediaFile `vfunc64` (guarded, row alch450),
+1. func_00134CD0 (52): needs a ruling: it stores 0/1 into the `const igResult` D_0042B270 /
+   D_0042B278 and passes `&local` (= &D_00462520) to the empty func_00134CC0.
+2. func_00134DA0 (64) and the ark core's creation: `delete D_00470908` / `new igArkCore`
+   once 0x137310/0x137320 are renamed igArkCore's operator new/delete (proposed).
+3. func_0013F490 (48): deleting destructor of a third driver-database class (vtable
+   0x00461C28 at +8, igObject refs at 0 and 4): needs the class and a name.
+4. func_0013DB20 / func_0014CC20 rows; func_0013BA30 (row), igMediaFile `vfunc64`,
    igEventTracker `vfuncBC`, `vfunc70`.
-Skip: `__dt__24igDriverDatabaseSettingsFv`, `__dt__23igDriverDatabaseSectionFv`,
-func_00177EE0, func_00177130, func_00155FA0, func_00157810, igBool/igFloatMetaField
-`vfuncDC`; every function with a row.
-Avoid: awk, `$(...)` in commands, `for` loops, `python -`; use script files.
+Skip: out-of-line `igRef<T>` destructors (0x11BD20-0x11BF20, 0x13D960), every primitive
+`vfuncDC` (shared row with igIntMetaField's), the allocator family, the hand-off skip list.
+Avoid: awk, `$(...)`, `for` loops, `python -`; use script files.
