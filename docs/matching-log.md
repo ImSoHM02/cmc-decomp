@@ -7845,3 +7845,14 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch455.
 - Guarded with a row: `func_0015E3E0` (alch455's draft rewritten as a `while (index == -1 && meta)` loop; layout exact, the first search's count register and frame-slot order left).
 - Exact and bare (full build OK): igRefMetaField `vfuncE4` (the reference reader, 292 bytes; a `void** values = (void**)value;` local after `place` gave the target's s1/s2 colouring), `func_00153DC0` (slot 0xB4 total over both pool arrays, 276; first loop `int i;` declared at the top, second loop block-scoped, for the per-loop s0/s1 swap), `func_00154800` (igNamedPoolTable context-info refill through slot 0x88, 288, first try) and `func_0015EF40` (func_0015F060's object set-up plus func_0015F790/func_0015F8E0/slots 0x28, 0x20 and the meta count, 276; needs `object->_refCount = 0;` before the count bitfield).
 - Exact and bare (full build OK), first try: igObjectRefMetaField `vfunc88` (copy from source: func_001604D0 into an existing object, a mode 1 clone when only the source is set, released unless `_destruct`, 288 bytes) and `vfunc90` (the same with func_001605A0 and a mode 0 clone, 236), each as `if (dst || src) { if (dst && src) ... else if (!dst) ... else if (!src) ... }`.
+
+## alch460
+alchemy_1DDC30 40-80-instruction band (chain alch1ddc), after alch459. All exact and bare, full build OK.
+- `func_00220BF0` (igMorphSequence held at its first or last key, 240 bytes): one `int i;` declared at the top and shared by both loops; block-scoped `i`/`j` swapped the a3/t1 colouring.
+- `func_0022B060` (igObjectPool give-back, 244, first try): `pool->find(object, 0)`, then the swap written out with set's bounds test for both indices; `extern "C"` prototype for func_0015F840.
+- `func_0020B5F0` (igShader2 traversal callback, 252, first try): needed `int vfunc98` on igShader2 and igSimpleShader (the callback returns it; igSimpleShader's override now returns the processor's slot 0x60 result, same bytes).
+- `func_001FE500` (igAnimationCombiner base-index rebuild, 228): `bool found` (daddiu 1) and `int j; bool found;` declared in that order for the t2/t1 colouring.
+- `func_00203090` (igVolume extended by a geometry's attrs, 240): C89 `list, count, result, i` for s3/s2/s1/s0; `extern "C"` prototype for func_00202F60 (guarded, so no prototype in the full build).
+- `func_002097B0` (transform callback copying the model-view top, 232): `igMatrix44f* matrix = NULL;` before the stack lookup and `if (top) matrix = &top->_m;` (a ternary put the NULL after the branch).
+- `func_00232640` (triangle face normal, 240, first try): `p0, p1, p2, edge1, edge2` in frame-slot order, as func_001D5100.
+- Skipped: `func_00204BF0` (its family takes `char* object`; the body would be mostly casts until the class has a view).
