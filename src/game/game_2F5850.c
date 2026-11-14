@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/script.h"
+#include "game/scriptthreads.h"
 #include "game/battle.h"
 #include "game/options.h"
 
@@ -37,22 +38,19 @@ extern s32 (*jtbl_004160F0[])(void);
 extern s32 (*jtbl_00416100[])(void);
 extern s32 (*jtbl_00441450[])(void);
 
-/* The event windows' object: a word per window id (0x5D, 0x5E: the two side windows). */
-extern s32 *D_00493880;
 extern s32 D_00503068;
 
 void func_002DE600(u8 arg0);
 void func_002DE720(s32 step);
 s32 func_002DE5B0(s32 arg0, s32 arg1);
-void func_002DEC90(s32 *obj, s32 id, u8 *text);
-void func_002DEDC0(s32 *obj, s32 id);
-void func_002DF200(s32 *obj, u8 a, u8 b);
-s32 func_002DF250(s32 *obj, u8 a, u8 b);
-void func_002DF2B0(s32 *obj, s32 id, s32 b);
-s32 func_002DF2F0(s32 *obj, u8 id);
-s32 func_002DF330(s32 *obj, s32 id);
-s32 func_002DF3A0(s32 *obj, s32 id);
-s32 func_002DF430(s32 *obj, s32 a, s32 b);
+void func_002DEC90(UnkScriptThreads *obj, s32 id, u8 *text);
+void func_002DEDC0(UnkScriptThreads *obj, s32 id);
+void func_002DF200(UnkScriptThreads *obj, u8 a, u8 b);
+s32 func_002DF250(UnkScriptThreads *obj, u8 a, u8 b);
+void func_002DF2B0(UnkScriptThreads *obj, s32 id, s32 b);
+s32 func_002DF330(UnkScriptThreads *obj, s32 id);
+s32 func_002DF3A0(UnkScriptThreads *obj, s32 id);
+s32 func_002DF430(UnkScriptThreads *obj, s32 a, s32 b);
 s32 func_002B75F0(s32 range);
 u16 func_003189D0(u16 first, u16 count);
 void func_00318DD0(void);
@@ -570,7 +568,7 @@ s32 func_002F69B0(void) {
 
     func_0032E310(op[0], 0);
     text = op + (s16)((op[2] << 8) | op[1]) + 1;
-    if (D_00493880[0x5D] == 0 && !(D_00503068 & 1)) {
+    if (D_00493880->items[0x5D] == NULL && !(D_00503068 & 1)) {
         func_002DEC90(D_00493880, 0x5D, text);
         func_002DF2B0(D_00493880, 0x5D, 0x1F);
     }
@@ -584,7 +582,7 @@ s32 func_002F6A70(void) {
 
     func_0032E310(op[0], 0);
     text = op + (s16)((op[2] << 8) | op[1]) + 1;
-    if (D_00493880[0x5E] == 0) {
+    if (D_00493880->items[0x5E] == NULL) {
         func_002DEC90(D_00493880, 0x5E, text);
         func_002DF2B0(D_00493880, 0x5E, 0x1F);
     }
@@ -629,7 +627,7 @@ s32 func_002F6C90(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 jump = 0;
 
-    if (D_00493880[op[1]] != 0) {
+    if (D_00493880->items[op[1]] != NULL) {
         if (op[0] != 0) {
             jump = 1;
         }

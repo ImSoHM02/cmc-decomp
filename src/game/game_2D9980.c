@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/shop.h"
 #include "game/scriptstate.h"
+#include "game/scriptthreads.h"
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/stage.h"
@@ -41,40 +42,6 @@ public:
     virtual void unk20(f32 a, f32 b);
     virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 };
-
-/* A saved interpreter state, its variables and flags. */
-typedef struct UnkScriptThread {
-    /* 0x000 */ u8 *code;
-    /* 0x004 */ char pad004[0x48];
-    /* 0x04C */ u16 depth;
-    /* 0x04E */ u16 unk4E;
-    /* 0x050 */ char pad050[4];
-    /* 0x054 */ f32 timer2;
-    /* 0x058 */ char pad058[4];
-    /* 0x05C */ s32 pos;
-    /* 0x060 */ u8 op;
-    /* 0x061 */ char pad061[0xF];
-    /* 0x070 */ u8 unk70;
-    /* 0x071 */ u8 unk71;
-    /* 0x072 */ char pad072[0x22];
-    /* 0x094 */ s32 unk94;
-    /* 0x098 */ u8 owner;
-    /* 0x099 */ char pad099[3];
-    /* 0x09C */ u8 *start;
-    /* 0x0A0 */ s32 vars[44];
-    /* 0x150 */ s32 *curVars;
-    /* 0x154 */ char pad154[4];
-    /* 0x158 */ u32 flags;
-} UnkScriptThread;
-
-/* The script threads (D_00493880, 0x40C bytes): the current one at 0x3FC, the last created at
- * 0x404. Window numbers 0xFE and 0xFF stand for those two. */
-typedef struct UnkScriptThreads {
-    /* 0x000 */ UnkScriptThread *items[255];
-    /* 0x3FC */ s32 cur;
-    /* 0x400 */ char pad400[4];
-    /* 0x404 */ s32 last;
-} UnkScriptThreads;
 
 /* The object at D_005033A0 (view): a table of stage records and the current index. */
 typedef struct UnkStageTable {
@@ -120,7 +87,6 @@ extern s32 (*jtbl_004158D8[])(void);
 /* The scripts' file: a table of offsets from its own start. */
 extern s32 D_0044D070[];
 extern s32 *D_00415178;
-extern UnkScriptThreads *D_00493880;
 extern char D_00493890[];
 extern char D_0049A890[];
 
@@ -187,7 +153,6 @@ void func_002DEDC0(UnkScriptThreads *threads, s32 i);
 void func_002DF200(UnkScriptThreads *threads, s32 i, s32 value);
 s32 func_002DF250(UnkScriptThreads *threads, s32 i, s32 value);
 void func_002DF2B0(UnkScriptThreads *threads, s32 i, u8 owner);
-u8 func_002DF2F0(UnkScriptThreads *threads, s32 i);
 s32 func_002DF430(UnkScriptThreads *threads, s32 i, s32 end);
 s32 func_002D9980(void); s32 func_002D9B10(void); s32 func_002DA1B0(void); s32 func_002DA2D0(void);
 s32 func_002DA3C0(void); s32 func_002DA450(void); s32 func_002DA8E0(void); s32 func_002DAB00(void);
@@ -1396,13 +1361,13 @@ void func_002DF2B0(UnkScriptThreads *threads, s32 i, u8 owner) {
     threads->items[(u8)i]->owner = owner;
 }
 
-u8 func_002DF2F0(UnkScriptThreads *threads, s32 i) {
-    if ((u8)i == 0xFE) {
-        i = (u8)threads->last;
-    } else if ((u8)i == 0xFF) {
-        i = (u8)threads->cur;
+s32 func_002DF2F0(UnkScriptThreads *threads, u8 i) {
+    if (i == 0xFE) {
+        i = threads->last;
+    } else if (i == 0xFF) {
+        i = threads->cur;
     }
-    return threads->items[(u8)i]->owner;
+    return threads->items[i]->owner;
 }
 
 #ifdef NON_MATCHING
