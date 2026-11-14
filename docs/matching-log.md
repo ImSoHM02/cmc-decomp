@@ -8250,3 +8250,28 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   every register; a named `half` is propagated (no change).
 - `func_003392E0` (game_337FF0): `--sim` wants the slot web above the strength-reduced offset; three
   spellings left the 8 diffs (row).
+
+## gamesmall5
+- Exact: `func_002C7200` (game_2C3500, 340 bytes): a two-step stage-entry opcode; the operands
+  written `op[1] << 8 | op[0]` (the game's `or` operand order) and `u8 kind;` declared before the
+  16-bit operand and assigned after it (declaration order gives s1/s2).
+  `func_002AA4B0` (game_2A7270, 376 bytes): the scene's light redraw; `UnkBig` (the scene) gains
+  `context` (0x94, `igVisualContext *`) and `lightMask` (0x18464), the six slots by their header
+  names, and an `igMatrix44f` local whose constructor is the game's call. Including
+  `igVisualContext.h` needs the header's `func_0015F5D0(igObject *)`, so the two matched callers pass
+  `(igObject *)old`.
+  `func_003AE7C0` (game_3AC190, 372 bytes): func_002C4800's twin (stage-entry move to the panel
+  item's centre, `(a + b) * 10 / 2` gives the game's `dsll32`/`dsra32 1` halving); the operand
+  local declared before the item local.
+  `func_00373C20` (game_373860, 316 bytes): the key item set-up. The double store at 0x94 is an
+  inline reset of the transform at 0x60 (func_002AFD20, z = 318.0f, link = NULL) followed by
+  `link = item`; the same reset ends the function on the item's own transform (`UnkKeyXform` view,
+  ruling gamefresh21's module-local helper). The 0xB0 block is plain stores then
+  `func_0031FDB0(&item->keyB0, -1)`.
+- Guarded: `func_003B2090` (game_3B1960, 32 lines, scheduling; row). `UnkPlayer` gains the nibbles at
+  0x24/0x25; 2.3 narrows the shop state's `s16` reads to `lbu` itself for a 4-bit `+=`.
+- Skipped: `func_002C50E0` (known difference 20, `dsll32`/`dsrl32 0` on op[5]); `func_003B21F0`
+  (difference 16, the loop by 8); `func_003B02E0`, `func_002B28F0` (difference 11, `this` kept in a
+  stack slot); nopscan (difference 33): `func_003D6FC0`, `func_003D71A0`, `func_002B7E00`,
+  `func_002B7CB0`, `func_00396770`, `func_003B79E0`, `func_00323E30`, `func_00325B90`,
+  `func_00343490`, `func_00302530`, `func_00358010`.
