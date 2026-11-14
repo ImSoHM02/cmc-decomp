@@ -13853,7 +13853,36 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213190);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002132F0);
 
+#ifdef NON_MATCHING
+extern "C" int func_00213190(igFrustCullTraversal* traversal, igAABox* box);
+extern "C" int func_002132F0(igFrustCullTraversal* traversal, igNode* node, int result);
+
+/* hand: alch459. igFrustCullTraversal's node function: with mode bit 0x200 and a bound, tests the
+   bound's box (a non-box bound is first turned into the traversal's _boundingBox) with
+   func_00213190 and hands the result to func_002132F0; otherwise runs the D_00473CB0 list's
+   function at the node's _handle. */
+extern "C" int func_00213700(igTraversal* traversal, igNode* node) {
+    igVolume* bound;
+    igAABox* box;
+
+    if (((igFrustCullTraversal*)traversal)->_modeMask & 0x200) {
+        bound = node->_bound;
+        if (bound) {
+            if (igAABox::_Meta == bound->getMeta()) {
+                box = (igAABox*)bound;
+            } else {
+                box = ((igFrustCullTraversal*)traversal)->_boundingBox;
+                box->makeEmpty();
+                func_001D97D0(box, bound);
+            }
+            return func_002132F0((igFrustCullTraversal*)traversal, node, func_00213190((igFrustCullTraversal*)traversal, box));
+        }
+    }
+    return ((igTraversalFunction*)D_00473CB0->_data)[node->_handle](traversal, node);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00213700);
+#endif
 
 
 /* hand: alch79. igFrustCullTraversal's function for igPlanarShadowShader (registered by
