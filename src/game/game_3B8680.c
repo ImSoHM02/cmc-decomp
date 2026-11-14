@@ -125,13 +125,14 @@ s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t);
 s32 func_003B8680(UnkFileQueue *q);
 s32 func_003B8EC0(UnkFileQueue *q);
 s32 func_003B9210(UnkFileQueue *q);
+s32 func_002B16C0(u16 table, u16 index);
 s32 func_003B92B0(UnkFileQueue *q, u32 i);
 s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2);
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time);
 void *func_003BAE10(s32 size, const char *name);
 void func_003BBC40(void);
 
- s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
+ s32 func_003B8750(void); s32 func_003B8AF0(UnkFileQueue *q, UnkFileReq *req); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
 s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending); s32 func_003B8F60(void);
    
  s32 func_003B9450(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B9880(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B99D0(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t);
@@ -177,7 +178,46 @@ s32 func_003B8680(UnkFileQueue *q) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8750);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8AF0);
+/* Queues a copy of `req` (state 0, its size rounded up to 0x40) after the pending requests and
+ * before the first waiting one of lower priority, growing the queue as needed; marks the queue
+ * busy (1) unless it is in state 2. Returns the slot, or -1 when the queue is not set up. */
+s32 func_003B8AF0(UnkFileQueue *q, UnkFileReq *req) {
+    u32 i;
+    UnkFileReq *item;
+
+    if (q->unk1C == 0) {
+        return -1;
+    }
+    while (q->countC >= q->capacity) {
+        func_003B9210(q);
+    }
+    for (i = q->count8; i < q->countC; i++) {
+        if (q->items[i].state <= 0 && req->priority < q->items[i].priority) {
+            break;
+        }
+    }
+    item = &q->items[i];
+    memmove(item + 1, item, (q->capacity - i - 1) << 5);
+    item = &q->items[i];
+    item->flags = req->flags;
+    item->state = req->state;
+    item->priority = req->priority;
+    item->table = req->table;
+    item->index = req->index;
+    item->unk0C = req->unk0C;
+    item->size = req->size;
+    item->unk14 = req->unk14;
+    item->unk18 = req->unk18;
+    item->unk1C = req->unk1C;
+    item->state = 0;
+    item->size = func_002B16C0(item->table, item->index);
+    item->size = (item->size + 0x3F) & ~0x3F;
+    q->countC++;
+    if (q->state != 2) {
+        q->state = 1;
+    }
+    return i;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8C70);
 

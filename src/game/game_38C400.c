@@ -51,6 +51,23 @@ typedef struct UnkNodeColor {
     /* 0x3C */ u32 rgba;
 } UnkNodeColor;
 
+#include "alchemy/igAttrList.h"
+#include "alchemy/igTextureBindAttr.h"
+#include "alchemy/igTextureAttr.h"
+#include "alchemy/igImage.h"
+#include "alchemy/igClut.h"
+
+/* The node func_00396770 looks under: 0x24 holds an object whose list at 0x8 starts with the
+ * node's attribute list. */
+typedef struct UnkNodeAttrHolder {
+    /* 0x00 */ char pad00[0x8];
+    /* 0x08 */ igDataList *lists;
+} UnkNodeAttrHolder;
+
+typedef struct UnkAttrNode {
+    /* 0x00 */ char pad00[0x24];
+    /* 0x24 */ UnkNodeAttrHolder *holder;
+} UnkAttrNode;
 /* UnkBattleCard with the low bits of its word at 0x6 split (func_0039B390). */
 typedef struct UnkBattleCardBits {
     /* 0x0 */ u16 flags;
@@ -794,7 +811,33 @@ void *func_00396470(void *node, UnkActor *actor) {
     return node;
 }
 
+#ifdef NON_MATCHING
+/* Marks the palette of every texture bound in `node`'s first attribute list dirty and returns
+ * the last one's colour data (func_00396470 writes its first entry). */
+UnkNodeColor *func_00396770(void *node) {
+    s32 i;
+    UnkNodeColor *color;
+    igAttrList *attrs = ((igAttrList **)((UnkAttrNode *)node)->holder->lists->_data)[0];
+
+    for (i = 0; i < attrs->_count; i++) {
+        igObject *attr = ((igObject **)attrs->_data)[i];
+        igMetaObject *meta = igTextureBindAttr::_Meta;
+
+        if (meta == attr->getMeta()) {
+            igClut *clut = ((igTextureBindAttr *)attr)->_texture->getImage(0)->_pClut;
+
+            clut->_clutDirty = true;
+            color = (UnkNodeColor *)clut->_pData;
+        }
+    }
+    return color;
+}
+extern "C" {
+void func_00396840(void);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396770);
+#endif
 
 void func_00396840(void) {
 }

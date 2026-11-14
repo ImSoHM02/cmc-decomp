@@ -8610,3 +8610,10 @@ Game functions that difference 33 used to block, from matched twins (2026-11-15)
 - `func_003A8D30`: func_003A9CC0's card-record start, a `while` that counts the table's entries to the 0xFFFF end, `D_0048FD40.stack[D_0048FD40.depth++] = ...` (views2) and a `u8 value`.
 - Guarded with rows: `func_002B4A40` and `__dt__9UnkRec33DFv` (the open case of difference 33: a label after a branch-likely whose slot was copied from the label's head), `func_0032E9E0`, `func_00357A50`, `func_0033B490` (one FP register), `func_0033C210` (as func_0033C2C0).
 - `func_002C65B0` (game_2C3500) 53 diff after two tries (`u8`/`s32` mode in a switch): the game keeps the mode in s1 across the id copy; ours sinks the id's `andi` into the branch slots. Not committed.
+
+## gamefree2
+Untried game functions after cpatch12 (2026-11-15).
+- **Exact:** `func_003D6FC0` (game_3D6B00, 200 B; first try, `u64 *mask`, `u8 sides`), `func_002A7560` (game_2A7270, 316 B; the stick handler, `UnkMgr` fields 0x60-0x68, the `u16` parameter before the floats for the prologue's move order), `func_003B79E0` (game_3B1960, 360 B; twin `func_002CF360`, a block-local `u8 *count` and `s32 n` per arm so the byte is not read again), `func_003B8AF0` (game_3B8680, 380 B; `state <= 0` for the game's `bgtzl`, `item = &q->items[i]` before the `memmove` and again after it).
+- **Guarded with rows:** `func_00382F00` (game_37E970; exact alone, but in the linked build it flips the matched `func_00382FD0`, 18 bytes), `func_00396770` (game_38C400; only the padding of cpatch12's open branch-likely case differs), `func_003D71A0` (game_3D6B00; colouring and one delay slot).
+- **Rows, no draft:** `func_003BE380` (a missing `andi 0xFFFF`, equiv WARN), `func_0037F780` (2.3 hoists the inline helper's constants), `func_002FEC40` (inlines `func_002FEB30`).
+- **Not started:** `func_002A9900` (a class derived from `UnkScene`; see `handoff/gamefree2.md`), `func_002CEAA0`.

@@ -127,7 +127,9 @@ typedef struct UnkMgr {
     /* 0x59 */ u8 unk59;
     /* 0x5A */ char pad5A[2];
     /* 0x5C */ f32 unk5C;
-    /* 0x60 */ char pad60[0xC];
+    /* 0x60 */ f32 unk60;
+    /* 0x64 */ f32 unk64;
+    /* 0x68 */ f32 unk68;
     /* 0x6C */ f32 unk6C;
 } UnkMgr;
 
@@ -163,6 +165,40 @@ public:
     virtual void unk70();
     virtual void unk74();
     virtual void getSize(s32 *width, s32 *height);
+};
+
+/* The device a stick event comes from: func_002A7560 calls its virtual at 0x78 first. */
+class UnkStickDevice {
+public:
+    virtual void unk08();
+    virtual void unk0C();
+    virtual void unk10();
+    virtual void unk14();
+    virtual void unk18();
+    virtual void unk1C();
+    virtual void unk20();
+    virtual void unk24();
+    virtual void unk28();
+    virtual void unk2C();
+    virtual void unk30();
+    virtual void unk34();
+    virtual void unk38();
+    virtual void unk3C();
+    virtual void unk40();
+    virtual void unk44();
+    virtual void unk48();
+    virtual void unk4C();
+    virtual void unk50();
+    virtual void unk54();
+    virtual void unk58();
+    virtual void unk5C();
+    virtual void unk60();
+    virtual void unk64();
+    virtual void unk68();
+    virtual void unk6C();
+    virtual void unk70();
+    virtual void unk74();
+    virtual void unk78();
 };
 
 typedef struct UnkEvent {
@@ -381,7 +417,33 @@ extern "C" void func_002A73B0(s32 arg0, UnkEvent *event) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A73B0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A7560);
+/* Stick moved: stick 0 sets D_004864D0's x and y values (0x64, 0x68) outside a 0.25 dead
+ * zone, stick 1 its turn speed (0x60) from y scaled by 0x6C; inside the dead zone they are 0. */
+extern "C" void func_002A7560(s32 arg0, UnkStickDevice *device, u16 stick, f32 x, f32 y) {
+    UnkMgr *mgr;
+
+    device->unk78();
+    mgr = D_004864D0;
+    if (stick == 0) {
+        if (x > 0.25f || x < -0.25f) {
+            mgr->unk64 = x;
+        } else {
+            mgr->unk64 = 0.0f;
+        }
+        if (y > 0.25f || y < -0.25f) {
+            mgr->unk68 = y;
+        } else {
+            mgr->unk68 = 0.0f;
+        }
+    }
+    if (stick == 1) {
+        if (y > 0.25f || y < -0.25f) {
+            mgr->unk60 = 0.05f * (y * mgr->unk6C);
+        } else {
+            mgr->unk60 = 0.0f;
+        }
+    }
+}
 
 extern "C" void func_002A76A0(void) {
     func_00340C20();

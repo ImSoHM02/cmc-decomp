@@ -3,6 +3,15 @@ typedef struct UnkVec3f3D7 {
     f32 x, y, z;
 } UnkVec3f3D7;
 
+#include "game/actor.h"
+
+extern "C" {
+void func_003D6FC0(u64 *mask, u8 sides, s32 set);
+}
+
+extern "C" {
+void func_003D71A0(s32 desc0, s32 desc1, s32 desc2);
+}
 /* The particle module file's tail (from 0x3D6B00): stage-area bit tests, a sorted entry
  * table, the sound stream (an SPU2 ring buffer fed over SIF DMA from the disc stream or a
  * file) and GS transfer packet builders. Compiled as C++; the functions keep their
@@ -182,7 +191,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6B00);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6D90);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6FC0);
+/* Sets (`set`) or clears in `*mask` the bit of each of the 32 actors whose side bit is in
+ * `sides`; setting takes only the actors with flag bit 0. */
+void func_003D6FC0(u64 *mask, u8 sides, s32 set) {
+    UnkActor *actor = D_004FEA30;
+    s32 i;
+
+    if (set) {
+        for (i = 0; i < 32; i++, actor++) {
+            if ((actor->flags & 1) && (sides & (1 << actor->unk136))) {
+                *mask |= 1 << i;
+            }
+        }
+    } else {
+        for (i = 0; i < 32; i++, actor++) {
+            s32 bit = 1 << i;
+
+            if ((*mask & bit) && (sides & (1 << actor->unk136))) {
+                *mask &= ~bit;
+            }
+        }
+    }
+}
 
 /* Allocates the entry table and its order table for `count` entries. */
 #ifdef NON_MATCHING
@@ -205,7 +235,63 @@ void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2) {
     D_0050AAD0.count++;
 }
 
+#ifdef NON_MATCHING
+/* Sorts the order table by the entries' three keys, each descending when its flag is set
+ * (an exchange sort: every later slot is compared with slot i and swapped into it). */
+void func_003D71A0(s32 desc0, s32 desc1, s32 desc2) {
+    u16 *order = D_0050AAD0.order;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < D_0050AAD0.count - 1; i++) {
+        for (j = i + 1; j < D_0050AAD0.count; j++) {
+            UnkSortEntry *a = &D_0050AAD0.entries[order[i]];
+            UnkSortEntry *b = &D_0050AAD0.entries[order[j]];
+            u16 tmp;
+
+            if (a->key0 < b->key0) {
+                if (desc0) {
+                    tmp = order[i];
+                    order[i] = order[j];
+                    order[j] = tmp;
+                }
+            } else if (a->key0 == b->key0) {
+                if (a->key1 < b->key1) {
+                    if (desc1) {
+                        tmp = order[i];
+                        order[i] = order[j];
+                        order[j] = tmp;
+                    }
+                } else if (a->key1 == b->key1) {
+                    if (a->key2 < b->key2) {
+                        if (desc2) {
+                            tmp = order[i];
+                            order[i] = order[j];
+                            order[j] = tmp;
+                        }
+                    } else if (a->key2 != b->key2) {
+                        if (!desc2) {
+                            tmp = order[i];
+                            order[i] = order[j];
+                            order[j] = tmp;
+                        }
+                    }
+                } else if (!desc1) {
+                    tmp = order[i];
+                    order[i] = order[j];
+                    order[j] = tmp;
+                }
+            } else if (!desc0) {
+                tmp = order[i];
+                order[i] = order[j];
+                order[j] = tmp;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D71A0);
+#endif
 
 void func_003D7310(u8 *out) {
     s32 i;
