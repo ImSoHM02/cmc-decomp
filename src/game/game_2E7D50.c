@@ -618,7 +618,35 @@ extern "C" s32 func_002F2450(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2500);
+/* Script opcode: compares the game value in the second operand (its low 14 bits) with the
+ * third, the top two bits picking the test (bits 14-15: 0 equal, 1 different, 2 below,
+ * 3 above), and jumps to the s16 operand when it holds. */
+extern "C" s32 func_002F2500(void) {
+    s32 value = (u16)((D_0048FD40.args[4] << 8) + D_0048FD40.args[3]);
+    s32 id = (u16)((D_0048FD40.args[2] << 8) + D_0048FD40.args[1]);
+    s32 result = (u16)func_003189D0(id & 0x3FFF, D_0048FD40.args[0]);
+
+    if (id < 0x4000) {
+        if ((u16)result != (u16)value) {
+            return 1;
+        }
+    } else if (id < 0x8000) {
+        if ((u16)result == (u16)value) {
+            return 1;
+        }
+    } else if (id < 0xC000) {
+        if ((u16)result <= (u16)value) {
+            return 1;
+        }
+    } else {
+        if ((u16)result >= (u16)value) {
+            return 1;
+        }
+    }
+    D_0048FD40.pos = (s16)(D_0048FD40.args[6] << 8 | D_0048FD40.args[5]);
+    D_0048FD40.pos += 6;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2640);
 
