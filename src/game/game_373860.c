@@ -606,7 +606,8 @@ extern "C" void *func_00377020(UnkVoiceBank *bank) {
     i = 0;
     for (;;) {
         for (; i < bank->voiceCount; i++) {
-            if (!(*(u32 *)bank->voices[i] & 1)) {
+            void *voice;
+            if (!(*(u32 *)(voice = bank->voices[i]) & 1)) {
                 return bank->voices[i];
             }
         }

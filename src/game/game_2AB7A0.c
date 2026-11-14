@@ -340,13 +340,13 @@ static inline void UnkStage_initEntry(UnkStage *stage, UnkStageEntry *entry, u32
  * inlined at the start of func_002AC7A0, func_002AC910 and func_002ACA80. */
 static inline u32 UnkStage_findClip(UnkStage *stage, s32 owner) {
     u32 i;
+    UnkClip *clip;
 
     if (owner == -1) {
         return 320;
     }
     for (i = 0; i < 320; i++) {
-        UnkClip *clip = &stage->clips[i];
-        if (clip && (clip->flags & 1) && owner == clip->owner && !(clip->flags & 0xC60) &&
+        if ((clip = &stage->clips[i]) && (clip->flags & 1) && owner == clip->owner && !(clip->flags & 0xC60) &&
             !(clip->flags & 0x8000000)) {
             return i;
         }
@@ -710,13 +710,9 @@ static inline void UnkStage_stopEntry(UnkStage *stage, s32 slot) {
 }
 
 /* The clip owned by `owner` that is in use and free to play, or 320. */
-#ifdef NON_MATCHING
 u32 func_002AC6D0(UnkStage *stage, s32 owner) {
     return UnkStage_findClip(stage, owner);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC6D0);
-#endif
 
 /* The first clip in use whose word at 0x04 is `value`, or 320. */
 #ifdef NON_MATCHING
@@ -737,7 +733,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC750);
 
 /* Starts a clip for `owner`: its own clip if it has a free one, else the first unused clip;
  * queues it (up to 4). Returns the clip number, or -1. */
-#ifdef NON_MATCHING
 s32 func_002AC7A0(UnkStage *stage, s32 owner, u32 flags) {
     u32 i = UnkStage_findClip(stage, owner);
     u32 j;
@@ -764,11 +759,7 @@ s32 func_002AC7A0(UnkStage *stage, s32 owner, u32 flags) {
     }
     return j;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC7A0);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_002AC910(UnkStage *stage, s32 owner, u32 flags, void *arg3, s32 arg4) {
     u32 i = UnkStage_findClip(stage, owner);
     u32 j;
@@ -795,11 +786,7 @@ s32 func_002AC910(UnkStage *stage, s32 owner, u32 flags, void *arg3, s32 arg4) {
     func_003336F0(clip, arg3, arg4);
     return j;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC910);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_002ACA80(UnkStage *stage, s32 owner, u32 flags, UnkObjList *list, igObject *arg4) {
     u32 i = UnkStage_findClip(stage, owner);
     u32 j;
@@ -832,9 +819,6 @@ s32 func_002ACA80(UnkStage *stage, s32 owner, u32 flags, UnkObjList *list, igObj
     }
     return j;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ACA80);
-#endif
 
 #ifdef NON_MATCHING
 void func_002ACC40(UnkStage *stage) {
