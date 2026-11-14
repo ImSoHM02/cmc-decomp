@@ -3,6 +3,12 @@ typedef struct UnkVec3f3D7 {
     f32 x, y, z;
 } UnkVec3f3D7;
 
+#include "game/actor.h"
+
+extern "C" {
+void func_003D6FC0(u64 *mask, u8 sides, s32 set);
+}
+
 /* The particle module file's tail (from 0x3D6B00): stage-area bit tests, a sorted entry
  * table, the sound stream (an SPU2 ring buffer fed over SIF DMA from the disc stream or a
  * file) and GS transfer packet builders. Compiled as C++; the functions keep their
@@ -182,7 +188,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6B00);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6D90);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6FC0);
+/* Sets (`set`) or clears in `*mask` the bit of each of the 32 actors whose side bit is in
+ * `sides`; setting takes only the actors with flag bit 0. */
+void func_003D6FC0(u64 *mask, u8 sides, s32 set) {
+    UnkActor *actor = D_004FEA30;
+    s32 i;
+
+    if (set) {
+        for (i = 0; i < 32; i++, actor++) {
+            if ((actor->flags & 1) && (sides & (1 << actor->unk136))) {
+                *mask |= 1 << i;
+            }
+        }
+    } else {
+        for (i = 0; i < 32; i++, actor++) {
+            s32 bit = 1 << i;
+
+            if ((*mask & bit) && (sides & (1 << actor->unk136))) {
+                *mask &= ~bit;
+            }
+        }
+    }
+}
 
 /* Allocates the entry table and its order table for `count` entries. */
 #ifdef NON_MATCHING
