@@ -1043,28 +1043,22 @@ s32 func_002F7D60(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7D60);
 #endif
 
-#ifdef NON_MATCHING
 /* Stops the sound on channel op[1] (bank op[0]; op[2]: the fade time, 0 none). */
 s32 func_002F7E50(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 bank = op[0];
-    u16 slot = D_0049C02A[op[1]];
-    s32 time = op[2];
+    u8 fade = op[2];
+    s32 slot = D_0049C02A[op[1]];
 
     if (slot < 0x8000) {
         func_002FF0F0((slot << 8) | bank);
     } else {
-        if (time == 0) {
-            time = 0xFFFF;
-        }
+        s32 time = fade == 0 ? 0xFFFF : fade;
         func_002FF500(((slot & 0x7FFF) << 8) | bank, time);
     }
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7E50);
-#endif
 
 #ifdef NON_MATCHING
 /* Waits until the song D_0049BF46 is one of a 0xFF-terminated list. */
