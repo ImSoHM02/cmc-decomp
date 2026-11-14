@@ -9412,7 +9412,6 @@ extern "C" void func_00134C90() {
 extern "C" void func_00134CC0(void* table) {
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00188EC0();
 extern "C" void* func_00137310(size_t size);
 extern "C" igArkCore* func_00134F50(igArkCore* core);
@@ -9446,9 +9445,6 @@ extern "C" void func_00134CD0(int version) {
     }
     func_00134EF0(D_00470908, version);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134CD0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134DA0);
 
