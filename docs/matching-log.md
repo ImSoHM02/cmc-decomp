@@ -8485,3 +8485,10 @@ Guarded drafts that `tools/similar.py` pairs with a matched twin (2026-11-14).
 - Exact (5): `func_002D09A0` (game_2CF6A0, 196 B; the two `func_0032E310` results into `u8 to`/`u8 from` before the actor addresses), `func_002D1CF0` (game_2CF6A0, 388 B; twin `func_002CF360`'s loop shape, locals declared part, show, code for the colouring), `func_003429F0` (game_341B00, 160 B; the loop IV no longer differs; the unit's `func_0036A5B0` prototype brought to its definition's `s32 x, s32 y` gives the argument load order), `func_002F76B0` (game_2F5850, 284 B; `u16 id` read first, an `s32 cmd = id;` copy after the early returns for the second `andi`), `func_0037CFF0` (game_378090, 100 B; side read first, `s8 page` as `func_0037C9F0`, the offset store last).
 - Guarded: `func_002C2420` at 2 diff (`addu` operand order), equiv and behav OK. `func_002F6B20` two more tries in its row.
 - Skipped: `func_002CF6A0`, `func_002F8A50` (known difference 20), `func_00331060` (12); `func_002BB8F0`, `func_0035A3A0` (colouring rows), `func_00302BD0`/`func_003039A0` (delay slots, row), `func_00341B00` (looks like a real `UnkIntNode` destructor; rename first).
+
+## gamenear4
+
+- `func_0034A4F0` (game_34A070) exact: a colouring dump showed the s-registers taken in descending virtual-register number with named locals numbered first-declared highest; declaring `width1` first and `msg` after `font` gives the game's s0/s1/s2.
+- `func_002C2420`: `--sched` and code-selection dumps; loads reach the pre-allocation scheduler in creation order and the sum takes its second operand's register. The game's shape (byte read after the shift, written first) appears only in the `(s16)` fourth argument. Row updated.
+- `func_002F6B20`: code selection evaluates the second call's arguments right to left (`lbu` created before the `lw` of `D_00493880`); the scheduler keeps the tie and the nop-fill stage moves the `lbu` into the slot. Row updated.
+- `func_00373130`, `func_00376870`: colouring only; `--sim` names the renumbering each needs and no spelling tried reaches it. Rows updated.
