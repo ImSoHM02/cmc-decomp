@@ -7822,3 +7822,9 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch453.
   (vfuncC4's body inlined; a `static inline` helper gives the layout, 9 lines of a2/a3 colouring left).
 - Not possible without a signature change: igStandardQueue `vfunc70` and `vfunc78` take an
   `unsigned int` (a1 after the igResult return slot) and return igResult, but their symbols are `...Fv`.
+
+## alch459
+
+alchemy_1DDC30, 40-80-instruction band (chain alch1ddc).
+
+- `func_00228DB0` (igSorter opaque bubble sort, 276 bytes): guarded, 38 diff lines, one load short (row in hard-functions). New inline `igIntList::swap(int a, int b)` (the bounds test of `set` for both indices). `start = i >= 2 ? i - 1 : 1` gives the target's branch-to-next `b`; the if form falls through. `i = start - 1` reused for the first element's index keeps the target's `addiu`/`sll` pair instead of a -4 offset.

@@ -17337,7 +17337,43 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228840);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228D00);
 
+#ifdef NON_MATCHING
+/* hand: alch459 (from alch456's draft). Sorts the opaque package indices by the packages' sorting
+   caches (ascending): a bubble sort whose next pass starts one before the first swap of the last. */
+extern "C" void func_00228DB0(igSorter* sorter) {
+    int start;
+    int i;
+    int count;
+    void* prev;
+    void* key;
+    igIntList* list;
+
+    count = sorter->_opaquePackageIndices->_count;
+    start = 1;
+    if (count < 2) {
+        return;
+    }
+    while (start > 0) {
+        i = start - 1;
+        prev = ((igRenderPackage**)D_00473FB8->_data)[((int*)sorter->_opaquePackageIndices->_data)[i]]->_sortingCache;
+        i = start;
+        start = 0;
+        for (; i < count; i++) {
+            list = sorter->_opaquePackageIndices;
+            key = ((igRenderPackage**)D_00473FB8->_data)[((int*)list->_data)[i]]->_sortingCache;
+            if (key < prev) {
+                list->swap(i, i - 1);
+                if (start == 0) {
+                    start = i >= 2 ? i - 1 : 1;
+                }
+            }
+            prev = key;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228DB0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc20__8igSorterFi);
 
