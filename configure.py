@@ -196,10 +196,10 @@ def write_ninja():
             unit = src[len("src/"):-len(".c")]
             cc, flags = compiler_for(src, unit_vram.get(unit))
             mw = [f"  mwcc = {p(TOOLS / 'mwcps2' / cc / 'mwccps2.exe')}", f"  mwccflags = {COMMON_FLAGS} {flags}"]
-            w(f"build {o}: cc {src} | build/split.stamp tools/cc.py config/cflags.txt config/warm_files.txt tools/warm_up.c include/mwccgap.inc include/common.h")
+            w(f"build {o}: cc {src} | build/split.stamp tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/mwccgap.inc include/common.h")
             lines.extend(mw)
             w(f"  unit_end = {unit_end[unit]:#x}")
-            w(f"build build/objdiff/{src}.o: cc_base {src} | build/split.stamp tools/cc.py config/cflags.txt config/warm_files.txt tools/warm_up.c include/common.h")
+            w(f"build build/objdiff/{src}.o: cc_base {src} | build/split.stamp tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/common.h")
             lines.extend(mw)
             w(f"build build/expected/{unit}.o: expected | build/split.stamp tools/expected.py")
             w(f"  unit = {unit}")
