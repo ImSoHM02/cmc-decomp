@@ -9,6 +9,7 @@
 #include "alchemy/igLightStateAttr.h"
 #include "alchemy/igIntList.h"
 #include "alchemy/igModelViewMatrixBoneSelect.h"
+#include "alchemy/igMetaField.h"
 
 /* The scene an actor draws into (view): the group its parts hang under. */
 typedef struct UnkActorScene {
@@ -942,7 +943,33 @@ extern "C" void func_0033C050(void) {
     D_00470B30->vfunc54()->vfuncDC();
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+extern void *_Meta__14igSimpleShader;
+void *func_0014F490(u32 size, s32 arg1);
+s32 func_003170D0(void *list, void *meta, void *callback, void *arg);
+void *func_00318740(void *arg0, s32 *count);
+igObject *func_00318760(igObject *object, UnkBuffers *buffers);
+}
+
+/* NonMatching: two argument moves swap at the first call; see docs/hard-functions.md */
+/* Fills the shader buffers from the igSimpleShaders under `list`: counts them
+ * (func_00318740), then allocates the two tables and collects them (func_00318760). */
+void func_0033C090(UnkBuffers *buffers, void *list) {
+    buffers->unkC = 0;
+    buffers->count = 0;
+    buffers->data0 = NULL;
+    buffers->data4 = NULL;
+    func_003170D0(list, _Meta__14igSimpleShader, (void *)func_00318740, &buffers->count);
+    if (buffers->count > 0) {
+        buffers->data0 = func_0014F490(buffers->count * 4, 1);
+        buffers->data4 = func_0014F490(buffers->count * 4, 1);
+        func_003170D0(list, _Meta__14igSimpleShader, (void *)func_00318760, buffers);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C090);
+#endif
 
 void func_0033C130(UnkBuffers *buffers) {
     if (buffers->count > 0) {
@@ -959,7 +986,26 @@ void func_0033C130(UnkBuffers *buffers) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C190);
+typedef struct UnkShaderList337 {
+    /* 0x00 */ s32 *transparent;
+    /* 0x04 */ igObject **objects;
+    /* 0x08 */ s32 count;
+    /* 0x0C */ s32 used;
+} UnkShaderList337;
+
+extern "C" {
+extern char D_00459180[];
+igMetaField *func_0015DB50(igMetaObject *meta, const char *name);
+void func_0033C190(UnkShaderList337 *buffers, igObject *obj);
+}
+
+/* Adds `obj` to the shader buffers at slot unkC, with its _isTransparent byte beside it. */
+void func_0033C190(UnkShaderList337 *buffers, igObject *obj) {
+    igMetaField *field = func_0015DB50(obj->getMeta(), D_00459180);
+
+    buffers->objects[buffers->used] = obj;
+    buffers->transparent[buffers->used] = *(u8 *)((u32)obj + field->_offset);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C210);
 
