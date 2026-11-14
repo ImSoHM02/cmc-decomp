@@ -731,7 +731,37 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382F00);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382FD0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383440);
+/* The player whose turn it is and the player records, under the split's names (D_0048FDE0's
+ * side and players, include/game/battle.h). */
+extern "C" {
+extern u8 D_0048FF30;
+extern UnkPlayer D_004906A8[];
+}
+
+s32 func_00383440(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[D_0050323B];
+    UnkActorInfo *info = actor->info;
+    s32 owner = info->owner;
+
+    if ((actor->flags & 1) && (u8)owner == D_0048FF30 && !info->bits11.bit0 &&
+        D_004906A8[(u8)owner].unk00 < (u16)actor->unk140) {
+        if (op[0] == 0) {
+            D_0048FD40.pos += 1;
+            D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
+            return 1;
+        }
+        D_0048FD40.pos += 3;
+        return 1;
+    }
+    if (op[0] == 0) {
+        D_0048FD40.pos += 3;
+        return 1;
+    }
+    D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
+    D_0048FD40.pos += 1;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003835B0);
 
