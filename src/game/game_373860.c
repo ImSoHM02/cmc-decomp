@@ -761,7 +761,21 @@ extern "C" s32 func_00377530(UnkKeyMgr *mgr) {
     return -1;
 }
 
+#ifdef NON_MATCHING
+/* The index of the item holding key id, or -1. */
+extern "C" s32 func_00377570(UnkKeyMgr *mgr, u32 id) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        if (mgr->items[i] != NULL && mgr->items[i]->keyDC != -1 && mgr->items[i]->keyDC == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377570);
+#endif
 
 #ifdef NON_MATCHING
 extern "C" s32 func_003775E0(UnkKeyMgr *mgr, s32 key, u32 mask) {
