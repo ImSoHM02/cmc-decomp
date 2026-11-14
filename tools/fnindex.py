@@ -238,6 +238,7 @@ def handbook():
             continue
         for m in _TOKEN.finditer(line):
             tok = m.group(0)
+            # An address that bounds a range (0x100-0x200) names a region, not a function.
             if tok.startswith("0x") and re.match(r'[`]?\s*(-|–|\.\.)', line[m.end():m.end() + 3]):
                 continue
             if tok.startswith("0x") and re.search(r'(-|–|\.\.)[`]?$', line[max(0, m.start() - 3):m.start()]):
