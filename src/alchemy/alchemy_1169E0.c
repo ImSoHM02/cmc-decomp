@@ -30782,7 +30782,35 @@ extern "C" int func_0018AD10() {
 }
 
 extern "C" char _stack_size[]; /* crt0's link-time stack size (0x30000) */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018AD20);
+extern "C" char D_50AB80[];
+/* The Psx2 memory summary: the base summary (func_00185ED0), then the stack (a local's address
+   as its top, crt0's _stack_size below it), the free span between slot 0x30's top and the
+   stack's bottom, the heap start D_50AB80, the scratchpad 0x70000000 and its 16 KB. */
+extern "C" void func_0018AD20(igOsServices* self, int* info) {
+    char* stack;
+    int size;
+    int bottom;
+    int top;
+    char* heap;
+    heap = D_50AB80;
+    stack = (char*)&heap;
+    size = (int)_stack_size;
+    bottom = (int)stack - size;
+    top = self->vfunc30();
+    if (top == -1) {
+        top = D_00470C70;
+    }
+    func_00185ED0(self, info);
+    info[0] = (int)stack;
+    info[5] = bottom - top;
+    info[6] = 0;
+    info[7] = (int)heap;
+    info[14] = (int)stack;
+    info[15] = size;
+    info[16] = 0x70000000;
+    info[17] = 0x4000;
+    info[19] = 0;
+}
 
 extern "C" void* _sbrk(int size);
 /* Grows the heap by size, then pads the break up to the next 0x1000 boundary; -1 on failure. */
