@@ -776,7 +776,34 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F3A0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F4F0);
+extern "C" {
+void func_002B6000(UnkLight *light, char *anim);
+void func_00100110(UnkSlot33D *array, UnkSlot33D *(*destructor)(UnkSlot33D *, s32), void (*dealloc)(void *), s32 sized);
+extern s32 D_005032D8;
+}
+
+/* Turns a light off: stops its animation, releases each entry's texture (func_0033DB70) and
+ * the entry array (the runtime's array delete, func_00100110), counts it out of D_005032D8,
+ * then resets it (func_0033EC40). */
+extern "C" void func_0033F4F0(UnkLight *light) {
+    s32 i;
+    s32 off;
+
+    if (light->flags & 1) {
+        func_002B6000(light, light->anim);
+        if (light->entries != NULL) {
+            i = 0;
+            for (off = 0; i < light->unk3E; i++) {
+                func_0033DB70((UnkSlot33D *)((u8 *)light->entries + off));
+                off += sizeof(UnkSlot33D);
+            }
+            func_00100110(light->entries, func_0033D7B0, func_0033F5C0, 0);
+        }
+        light->flags &= ~1;
+        D_005032D8--;
+    }
+    func_0033EC40(light);
+}
 
 extern "C" void func_0033F5C0(void *p) {
     func_0014F780(p);
