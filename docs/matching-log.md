@@ -8054,3 +8054,23 @@ alchemy_1DDC30, types for the projector node's shared attributes, then `func_002
 - Full build: the alchemy unit links byte-identical, but `build/src/game/game_37E970.c.o`
   (`func_003823D0`, 18 bytes, a scheduling swap) compiles differently in this worktree than in the
   main checkout from identical sources, headers, tools and flags; open question for the orchestrator.
+
+## type3
+alchemy_1DDC30, the transform node's render-to-texture fields, then `func_00223E80`.
+- `UnkTransformNode` typed in its gaps from `func_00223E80` (its only caller `func_00224A60` passes
+  the same node, so the type stands): width/height 0x48/0x4C, a look-at igModelViewMatrixAttr 0x60,
+  an ortho igProjectionMatrixAttr 0x64, igGeometry 0x6C, a bool 0x78 (NEAREST filters), igTextureAttr
+  0xA0/0xB0, igTextureBindAttr 0xA4/0xB4, igViewportAttr 0xC0/0xC4 (include added), igAttr 0xCC
+  (slot 0x5C(1)). 0x90's byte at 0x52 is igTextureMatrixAttr `_isProjective`, so 0x90 fits.
+- 0x98/0xA8 and D_00473EB0 are one view, `UnkProjectorSetup`, now an igAttr (0x98 is pushed): words
+  0x0C/0x10/0x14, bool 0x18, `igRef<igTextureAttr> _texture` 0x20, word 0x24, size 0x28/0x2C, words
+  0x38/0x3C; moved above `func_00223E80`. 0x9C/0xAC are `UnkProjectorSetupAttr` (an igAttr with an
+  `igRef<UnkProjectorSetup>` at 0x0C); 0xE4/0xE8 `UnkTextureTargetAttr` (slot 0x78 takes a texture).
+- `func_00223E80` exact (1272 bytes) on the fourth build. Levers: the node's 0x98/0xA8/0x9C/0xAC/0xA0/
+  0xB0 fields as `igRef<T>` (the access through `operator->` gave the target's colouring: 141 diff
+  as raw pointers); inline setters `setSize(w, h)`, `setTexture(t)`, `setSetup(s)` on the views (the
+  target loads the argument before the object and stores through it once: 290 diff with plain field
+  stores); type2's look-at spelling. Ruling asked for the setters (see the report).
+- Full build: the alchemy unit links byte-identical; the build still fails only on game_37E970's
+  18 bytes at 0x382508 (`func_003823D0`, type2's open question), also after deleting and rebuilding
+  that object once.
