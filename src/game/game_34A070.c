@@ -35,6 +35,10 @@ extern "C" {
 extern u16 D_005051A8;
 void func_002B03F0(UnkActor *actor, UnkActor *target, s32 c, s32 d);
 }
+extern "C" {
+extern u8 D_004906D4[];
+extern u8 D_00424260[];
+}
 /* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[4];
@@ -121,7 +125,7 @@ void func_00352EF0(UnkTextBuf *pkt, s32 value);
 s32 func_00353000(UnkTextBuf *pkt);
 s32 func_00353100(UnkTextBuf *pkt);
 s32 func_00353B10(UnkTextBuf *pkt);
-s32 func_0034A710(void); s32 func_0034B050(void); s32 func_0034B490(void); s32 func_0034BAF0(void);
+s32 func_0034A710(void); s32 func_0034B050(UnkTextBuf *pkt, UnkTextBuf *text); s32 func_0034B490(void); s32 func_0034BAF0(void);
 s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 func_0034D630(UnkTextBuf *pkt);
 s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(void);
 s32 func_0034E800(void); s32 func_0034F100(void); s32 func_0034F160(void); s32 func_0034F7A0(void);
@@ -291,7 +295,79 @@ s32 func_0034A6D0(UnkTextBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034A710);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034B050);
+/* The name line of player D_0048FF30: a window as wide as the player's name (or its message
+ * when switch 0x445 is not 2), the side's colour bytes and the player's two counters. */
+s32 func_0034B050(UnkTextBuf *pkt, UnkTextBuf *text) {
+    s32 who = D_0048FF30;
+    s32 width;
+    u8 msg0 = D_0048FDE0.players[0].unk10;
+    u8 msg1 = D_0048FDE0.players[1].unk10;
+    UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
+    UnkTextWindow *font = mem;
+    s32 height;
+
+    if (mem != NULL) {
+        font = func_0030C410(mem, 0x140, 0x40);
+    }
+    if (who == 0) {
+        if ((u16)func_003189D0(0x445, 2) == 2) {
+            width = func_0030EBA0(font, D_00490680, 0);
+        } else {
+            width = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 1, msg0, 0), 0);
+        }
+        func_0030C4F0(font, 1);
+        pkt->data[pkt->writePos++] = 0x9D;
+        pkt->data[pkt->writePos++] = 0x9D;
+    } else {
+        if ((u16)func_003189D0(0x445, 2) == 2) {
+            width = func_0030EBA0(font, D_004906D4, 0);
+        } else {
+            width = func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 1, msg1, 0), 0);
+        }
+        func_0030C4F0(font, 1);
+        pkt->data[pkt->writePos++] = 0x9E;
+        pkt->data[pkt->writePos++] = 0x9E;
+    }
+    func_0030A2E0(pkt, (width + 0x30) * 256 / 8);
+    height = (width + 0x28) * 256 / 8;
+    func_0030A2E0(pkt, height);
+    func_0030A2E0(pkt, height);
+    if (who == 0) {
+        pkt->data[pkt->writePos++] = 0x17;
+    } else {
+        pkt->data[pkt->writePos++] = 0x18;
+    }
+    func_0030A2E0(pkt, width + 0x30);
+    func_0030A2E0(pkt, width + 0x28);
+    func_0030A2E0(pkt, width + 0x28);
+    pkt->data[pkt->writePos++] = D_00424258[D_004906B9[who * 0x54]];
+    pkt->data[pkt->writePos++] = D_00424260[D_004906B9[who * 0x54]];
+    func_0030A800(pkt, D_0048FDE0.players[who].unk04, 3);
+    if (who == 0) {
+        if ((u16)func_003189D0(0x445, 2) == 2) {
+            func_0030A2E0(pkt, 0x3F);
+            func_0030B790(text, D_00490680);
+            text->data[text->writePos++] = 0x1F;
+        } else {
+            func_0030A2E0(pkt, msg0);
+        }
+    } else {
+        if ((u16)func_003189D0(0x445, 2) == 2) {
+            func_0030A2E0(pkt, 0x3F);
+            func_0030B790(text, D_004906D4);
+            text->data[text->writePos++] = 0x1F;
+        } else {
+            func_0030A2E0(pkt, msg1);
+        }
+    }
+    if (who == 0) {
+        pkt->data[pkt->writePos++] = 0x86;
+    } else {
+        pkt->data[pkt->writePos++] = 0x87;
+    }
+    func_0030A800(pkt, D_0048FDE0.players[who].unk02, 3);
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034B490);
 
