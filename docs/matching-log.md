@@ -8128,14 +8128,20 @@ game_37E970's `func_003823D0` built 18 different bytes at 0x382508 in the type2/
   gamefresh25's `--sched` note describes (two ready nodes taken in creation order). det1's game_2CB350
   drift looks like the same thing. What breaks the tie is still unknown: the image has no ASLR, and det1
   found no dependence on time, load, memory or address reservations.
-- Fix: `tools/cc.py` `stable_compile` repeats each mwccps2 compile (the base compile, the warm-up
-  compile, and both of mwccgap's) until two runs write the same object, keeps that object, and prints
+- Fix: for a unit listed in `config/stable_units.txt`, or for every unit when the environment has
+  `CC_STABLE=all`, `tools/cc.py` `stable_compile` repeats each mwccps2 compile (the base compile, the
+  warm-up compile, and both of mwccgap's) until two runs write the same object, keeps that object, and prints
   `mwccps2 gave N different objects in M runs` when runs disagreed. It stops the build after 9
-  runs with no two alike. A failed compile is not repeated. Cost: one extra compile per compile (this
-  unit 1.7 s to 2.0 s; a full `-j2` rebuild 3 min 19 s). `build/pathdep1/stable_test.py` checks the
-  picking with fake compiles.
-- Full rebuild in this worktree after the change: `OK: build/SLUS_209.40 is byte-identical`. No run
-  disagreed in that build.
+  runs with no two alike. A failed compile is not repeated. The list starts with game_37E970
+  (`func_003823D0`), game_2B7750 (`func_002B9370`'s base object, 79.03% -> 78.90% at merges) and
+  game_2CB350 (det1's `func_002CE5B0`); other units compile once, as before. Cost for a listed unit:
+  one extra compile per compile (game_37E970 1.7 s to 2.0 s). `build/pathdep1/stable_test.py`
+  checks the picking with fake compiles.
+- Full rebuilds in this worktree, `nice -n 19 ninja -j2 build/SLUS_209.40.ok`: with every unit
+  stable, 170 steps in 3 min 19 s; with the list, 92 steps in 2 min 11 s. Both printed
+  `OK: build/SLUS_209.40 is byte-identical`, and no run disagreed in either.
+- `configure.py` doesn't list `config/stable_units.txt` among the cc rules' inputs (as it does
+  `warm_files.txt`), so editing the list rebuilds nothing by itself.
 - Not explained: why type2 and type3 got the odd schedule again after deleting and rebuilding. At
   1 in 100 that is unlikely, so something in their sessions may have raised the rate. With two
   runs that must agree, a raised rate would show up as the warning (or a stop) and would not slip
