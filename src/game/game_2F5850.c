@@ -49,7 +49,7 @@ void func_002DEDC0(s32 *obj, s32 id);
 void func_002DF200(s32 *obj, u8 a, u8 b);
 s32 func_002DF250(s32 *obj, u8 a, u8 b);
 void func_002DF2B0(s32 *obj, s32 id, s32 b);
-s32 func_002DF2F0(s32 *obj, s32 id);
+s32 func_002DF2F0(s32 *obj, u8 id);
 s32 func_002DF330(s32 *obj, s32 id);
 s32 func_002DF3A0(s32 *obj, s32 id);
 s32 func_002DF430(s32 *obj, s32 a, s32 b);
@@ -596,7 +596,6 @@ s32 func_002F6A70(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Sets the offset to op[1..2] (absolute) plus 3 when window op[0] exists and is open. */
 s32 func_002F6B20(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
@@ -613,9 +612,6 @@ s32 func_002F6B20(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6B20);
-#endif
 
 s32 func_002F6BF0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
