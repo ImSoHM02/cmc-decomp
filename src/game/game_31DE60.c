@@ -5,6 +5,10 @@
 #include "alchemy/igPrimLengthArray.h"
 #include "alchemy/igAttrSet.h"
 #include "alchemy/igFrustCullTraversal.h"
+#include "alchemy/igLongTimer.h"
+#include "alchemy/igAlphaStateAttr.h"
+#include "alchemy/igAlphaFunctionAttr.h"
+#include "alchemy/igTextureStateAttr.h"
 #include "game/anim.h"
 #include "game/layer2d.h"
 
@@ -80,22 +84,24 @@ public:
 };
 
 /* The scene object D_00486518 (size unknown; offsets above 0x18000). */
+extern "C" void func_0014F780(void *p);
+
 typedef struct UnkScene {
     /* 0x00000 */ igMatrix44f matrix00;
     /* 0x00040 */ igMatrix44f matrix40;
-    /* 0x00080 */ char unk80[0x10];
+    /* 0x00080 */ f32 unk80[4];
     /* 0x00090 */ igObjectRef ref90;
     /* 0x00094 */ igRef<igVisualContext> renderer;
-    /* 0x00098 */ igObject *obj98;
+    /* 0x00098 */ igLongTimer *obj98;
     /* 0x0009C */ igRef<igAttrSet> attrSets[11];
     /* 0x000C8 */ igRef<UnkAttr> attrs[11];
-    /* 0x000F4 */ char pad000F4[4];
+    /* 0x000F4 */ s32 unkF4;
     /* 0x000F8 */ s32 unkF8[11];
     /* 0x00124 */ igObjectRef ref124;
     /* 0x00128 */ igObjectRef ref128;
-    /* 0x0012C */ igObjectRef unk12C;
-    /* 0x00130 */ igObjectRef unk130;
-    /* 0x00134 */ igObjectRef unk134;
+    /* 0x0012C */ igRef<igAlphaFunctionAttr> unk12C;
+    /* 0x00130 */ igRef<igAlphaStateAttr> unk130;
+    /* 0x00134 */ igRef<igTextureStateAttr> unk134;
     /* 0x00138 */ u8 unk138;
     /* 0x00139 */ char pad00139[3];
     /* 0x0013C */ UnkDrawState *others[64];
@@ -115,10 +121,12 @@ typedef struct UnkScene {
     /* 0x18466 */ char pad18466[2];
     /* 0x18468 */ u32 flags18468; /* bit 31: the clear colour is animating */
     /* 0x1846C */ UnkRGBA clear;
-    /* 0x18470 */ char pad18470[4];
+    /* 0x18470 */ s32 unk18470;
     /* 0x18474 */ s32 unk18474;
     /* 0x18478 */ UnkLightSet lights;
     UnkScene(); /* 0x320A10, called by func_002A96B0 and func_002A9900 */ /* hand: rename48 */
+    ~UnkScene(); /* 0x321470 */
+    static void operator delete(void *object) { func_0014F780(object); }
 } UnkScene;
 
 /* A screen sprite (func_003229E0 constructs, func_00322A80 deletes): a quad of four vec4
@@ -163,6 +171,10 @@ typedef struct UnkSlot4 {
 extern "C" {
 
 extern UnkScene *D_00486518;
+igObject *func_002A8E00(void);
+igObject *func_002A8E10(void);
+void func_001DAA00(igMatrix44f *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 nearVal, f32 farVal);
+void func_001DA0B0(igMatrix44f *matrix, const igVec3f *translation);
 void func_0031E0E0(UnkLayer2D *mgr, UnkUnit **units, u16 base, u16 first, s32 count);
 }
 
@@ -306,7 +318,6 @@ UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg);
 u16 func_00322090(UnkScene *scene, s32 light);
 void func_0031DED0(UnkLayer2D *mgr, UnkUnit **units, s32 count, s32 sort);
 void func_00322340(UnkScene *scene);
-UnkScene *__dt__8UnkSceneFv(UnkScene *scene, s32 flags);
 /* unit prototypes end */
 
 }
@@ -858,7 +869,62 @@ void func_00320930(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320930);
 #endif
 
+#ifdef NON_MATCHING
+UnkScene::UnkScene() {
+    s32 i;
+    s32 j;
+    ref90 = func_002A8E00();
+    renderer = (igVisualContext *)func_002A8E10();
+    obj98 = igLongTimer::instantiateFromPool(NULL);
+    obj98->vfunc6C();
+    igRef<igPsx2VisualContext> context = (igPsx2VisualContext *)UnkScene_psx2Context(renderer);
+    context->_clutOptimization = true;
+    unk130.instantiate(D_004FE0B8->pool);
+    unk130->setEnabled(true);
+    unk12C.instantiate(D_004FE0B8->pool);
+    unk12C->setRefValue(0.015625f);
+    unk134.instantiate(D_004FE0B8->pool);
+    unk134->setEnabled(true);
+    func_003219C0(this);
+    unkF4 = 0x7FF;
+    ref124 = NULL;
+    for (i = 0; i < 64; i++) {
+        others[i] = NULL;
+        heads[i] = NULL;
+    }
+    buffers.arrays0[0] = func_00322760(this, 0xB, 0x1000);
+    buffers.arrays0[1] = func_00322760(this, 0xB, 0x1000);
+    buffer = 0;
+    buffers.vertices = buffers.arrays0[0];
+    for (i = 0; i < 2; i++) {
+        buffers.arrays1[i].instantiate(D_004FE0B8->pool);
+        buffers.arrays1[i]->vfunc54(0x800, 0x20, (int)renderer._ptr);
+        for (j = 0; j < 0x800; j++) {
+            buffers.arrays1[i]->vfunc60(j, 4);
+        }
+    }
+    func_00322090(this, -1);
+    screenVertices = func_00322760(this, 0xB, 4);
+    func_001DAA00(&matrix00, 0.0f, 640.0f, 448.0f, 0.0f, 0.0f, 320.0f);
+    igVec3f offset;
+    offset.x = 0.0f;
+    offset.y = 0.0f;
+    offset.z = -320.0f;
+    func_001DA0B0(&matrix40, &offset);
+    clear.r = 0;
+    clear.g = 0;
+    clear.b = 0;
+    clear.a = 0x80;
+    flags18468 = 0x80000000;
+    unk80[0] = 0.5f;
+    unk80[1] = 0.5f;
+    unk80[2] = 0.5f;
+    unk80[3] = 1.0f;
+    unk18470 = 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __ct__8UnkSceneFv);
+#endif
 
 UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags) {
     if (holder) {
@@ -883,33 +949,13 @@ UnkSlot4 *func_00321460(UnkSlot4 *slot) {
 }
 
 #ifdef NON_MATCHING
-UnkScene *__dt__8UnkSceneFv(UnkScene *scene, s32 flags) {
+UnkScene::~UnkScene() {
     s32 i;
-    if (scene) {
-        igObjectRef::release(scene->obj98);
-        for (i = 0; i < 2; i++) {
-            scene->buffers.arrays1[i] = NULL;
-            scene->buffers.arrays0[i] = NULL;
-        }
-        scene->screenVertices.~igRef();
-        scene->buffers.vertices.~igRef();
-        __destroy_arr(scene->buffers.arrays0, func_00106D50, 4, 2);
-        __destroy_arr(scene->buffers.arrays1, func_0010A3D0, 4, 2);
-        scene->vertices1.~igRef();
-        scene->unk134.~igRef();
-        scene->unk130.~igRef();
-        scene->unk12C.~igRef();
-        scene->ref128.~igRef();
-        scene->ref124.~igRef();
-        __destroy_arr(scene->attrs, (void (*)(void))func_003213D0, 4, 11);
-        __destroy_arr(scene->attrSets, func_00227E90, 4, 11);
-        scene->renderer.~igRef();
-        scene->ref90.~igRef();
-        if ((s16)flags > 0) {
-            func_0014F780(scene);
-        }
+    igObjectRef::release(obj98);
+    for (i = 0; i < 2; i++) {
+        buffers.arrays1[i] = NULL;
+        buffers.arrays0[i] = NULL;
     }
-    return scene;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __dt__8UnkSceneFv);
