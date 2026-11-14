@@ -248,7 +248,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F3A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F780);
 
-#ifdef NON_MATCHING
 s32 func_0037F900(void) {
     func_00318810(0x47D);
     if ((u16)func_003189D0(0x445, 2) == 0) {
@@ -270,9 +269,9 @@ s32 func_0037F900(void) {
     } else if (func_00318890(0x500) != 0) {
         func_00318810(0x47D);
     } else {
+        s32 id = D_0048FDE0.vars.stage * 5 - 4;
         s32 i = 0;
         s32 count = 0;
-        s32 id = D_0048FDE0.vars.stage * 5 - 4;
         do {
             if (func_00318890(id + 0x320) != 0) {
                 count++;
@@ -299,9 +298,6 @@ s32 func_0037F900(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_0037F900);
-#endif
 
 /* The battle limits table D_00424166 (6 bytes per stage, indexed by D_0048FDE0.vars.unk149). */
 typedef struct UnkStageLimits {
