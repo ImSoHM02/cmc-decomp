@@ -1,0 +1,9 @@
+# Units whose every mwccps2 compile runs until two runs give the same object (tools/cc.py,
+# stable_compile; CC_STABLE=all in the environment does it for every unit).
+# One source path per line; '#' starts a comment.
+#
+# mwccps2 2.3 sometimes breaks a scheduling tie the other way from the same input, folder,
+# flags and environment (docs/matching-log.md, "## pathdep1").
+src/game/game_37E970.c  # func_003823D0: 18 bytes at 0x382508 swapped, about 1 compile in 100 (pathdep1)
+src/game/game_2B7750.c  # func_002B9370: base object drifts 79.03% -> 78.90% at merges
+src/game/game_2CB350.c  # func_002CE5B0: base object drifted 93.68% -> 92.57% (det1)
