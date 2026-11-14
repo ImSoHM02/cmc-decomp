@@ -8075,6 +8075,19 @@ alchemy_1DDC30, the transform node's render-to-texture fields, then `func_00223E
   18 bytes at 0x382508 (`func_003823D0`, type2's open question), also after deleting and rebuilding
   that object once.
 
+## type4
+alchemy_1DDC30, the projector node's views, then `func_002253A0`.
+- `UnkProjectorNode` typed in its gaps from `func_002253A0`: igTextureMatrixAttr 0x68, width/height
+  0x80/0x84, `_format` 0x88 (indexes the IG_GFX_TEXTURE_FORMAT table D_0043AA80), `igRef<UnkProjectorSetup>`
+  0x90, `igRef<UnkProjectorSetupAttr>` 0x94, `igRef<igTextureAttr>` 0x98, igTextureBindAttr 0x9C/0xA0/0xA4/0xB8
+  (units 0/1/2/1), `igRef<UnkProjectorImageSetup>` 0xA8, `igRef<igImage>` 0xAC, igViewportAttr 0xB0/0xE4.
+  The struct moved above `func_002253A0`. UnkProjectorSetup's 0x30/0x34 are words (0x18, 8).
+- New view `UnkProjectorImageSetup : igObject` (0xA8; class unknown): word 0x0C, counted refs 0x10 (setup),
+  0x14 (image), 0x18 (texture) with one-line setters (type3's form), words 0x1C..0x28, size 0x2C/0x30.
+- `func_002253A0` not matched (11 tries): the body is exact but for two spots (row in hard-functions):
+  the opening `sltu/xori/andi` bool test of 0x88 and `lhu` against `lw` for igImage slots 0x68/0x6C.
+  Kept as INCLUDE_ASM (equiv WARN, behav HIT). Full build byte-identical with the new types.
+
 ## alch472
 igNamedPoolTable's remaining slots and the upper half's rows (alchemy_1169E0, base 01c74bf2).
 - igNamedPoolTable `vfuncBC` (0x156E70, 132 bytes): exact and bare. The target computes

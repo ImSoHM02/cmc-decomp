@@ -16775,7 +16775,8 @@ struct UnkProjectorSetup : public igAttr {
     int _unknown24; /* 0x24 (1; 2 in func_00223E80) */
     int _width; /* 0x28 */
     int _height; /* 0x2C */
-    unsigned char _unknown30[0x8];
+    int _unknown30; /* 0x30 (0x18 in func_002253A0) */
+    int _unknown34; /* 0x34 (8 in func_002253A0) */
     int _unknown38; /* 0x38 (0) */
     int _unknown3C; /* 0x3C (0) */
 };
@@ -17263,7 +17264,25 @@ extern "C" void func_00224CF0() {
     D_00473F90->setEnabled(true);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002253A0);
+/* type4. A view of the counted object at the projector node's 0xA8 (class unknown): a word at
+   0x0C (3), counted refs to the shared UnkProjectorSetup (0x10), the node's image (0x14) and
+   texture (0x18), words 0x1C..0x28 (0) and a size at 0x2C/0x30 (func_002253A0). */
+struct UnkProjectorImageSetup : public igObject {
+    void setSetup(UnkProjectorSetup* setup) { _setup = setup; }
+    void setImage(igImage* image) { _image = image; }
+    void setTexture(igTextureAttr* texture) { _texture = texture; }
+    unsigned char _unknown08[0x4];
+    int _unknown0C; /* 0x0C (3) */
+    igRef<UnkProjectorSetup> _setup; /* 0x10 (D_00473EB0) */
+    igRef<igImage> _image; /* 0x14 */
+    igRef<igTextureAttr> _texture; /* 0x18 */
+    int _unknown1C; /* 0x1C (0) */
+    int _unknown20; /* 0x20 (0) */
+    int _unknown24; /* 0x24 (0) */
+    int _unknown28; /* 0x28 (0) */
+    int _width; /* 0x2C */
+    int _height; /* 0x30 */
+};
 
 /* A local view of the projector node class whose meta is D_00472CD8 (traversal callback
    func_0020B1A0, which calls func_00225DF0 on it). */
@@ -17283,18 +17302,26 @@ struct UnkProjectorNode {
     igModelViewMatrixAttr* _viewAttr; /* 0x5C */
     igProjectionMatrixAttr* _projectionAttr; /* 0x60 */
     igTextureMatrixAttr* _textureMatrix; /* 0x64 */
-    unsigned char _unknown68[0x4];
+    igTextureMatrixAttr* _textureMatrix68; /* 0x68 (projective, unit 0, func_002253A0) */
     float _depthOffset; /* 0x6C */
     igVec4f _unknown70; /* 0x70 */
-    unsigned char _unknown80[0xC];
+    int _width; /* 0x80 (the render texture's, func_002253A0) */
+    int _height; /* 0x84 */
+    int _format; /* 0x88 (indexes the image formats at D_0043AA80) */
     bool _drawCasters; /* 0x8C */
-    unsigned char _unknown8D[0x7];
-    igAttr* _attr94; /* 0x94 */
-    unsigned char _unknown98[0x4];
-    igAttr* _attr9C; /* 0x9C */
-    unsigned char _unknownA0[0x10];
-    igAttr* _attrB0; /* 0xB0 */
-    unsigned char _unknownB4[0xC];
+    unsigned char _unknown8D[0x3];
+    igRef<UnkProjectorSetup> _setup; /* 0x90 */
+    igRef<UnkProjectorSetupAttr> _attr94; /* 0x94 */
+    igRef<igTextureAttr> _texture; /* 0x98 */
+    igTextureBindAttr* _attr9C; /* 0x9C (unit 0) */
+    igTextureBindAttr* _bindA0; /* 0xA0 (unit 1) */
+    igTextureBindAttr* _bindA4; /* 0xA4 (unit 2) */
+    igRef<UnkProjectorImageSetup> _imageSetup; /* 0xA8 */
+    igRef<igImage> _image; /* 0xAC */
+    igViewportAttr* _attrB0; /* 0xB0 (the whole texture) */
+    unsigned char _unknownB4[0x4];
+    igTextureBindAttr* _bindB8; /* 0xB8 (unit 1, no texture) */
+    unsigned char _unknownBC[0x4];
     UnkTransformSource* _source; /* 0xC0 */
     igTexGenMatrixAttr* _texGen0; /* 0xC4 */
     igTexGenMatrixAttr* _texGen1; /* 0xC8 */
@@ -17304,8 +17331,10 @@ struct UnkProjectorNode {
     float _left; /* 0xD8 */
     float _top; /* 0xDC */
     float _bottom; /* 0xE0 */
-    igAttr* _attrE4; /* 0xE4 */
+    igViewportAttr* _attrE4; /* 0xE4 (inside a one-pixel border, func_002253A0) */
 };
+
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002253A0);
 
 extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f* center, const igVec3f* up);
 extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
