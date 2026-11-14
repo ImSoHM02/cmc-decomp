@@ -7982,3 +7982,19 @@ alchemy_1169E0, upper half (chain alch1169lo). Three exact and bare, full build 
   into `$at`); together they gave the target's s0-s4.
 Not reached: `func_0016B220` (2 lines, row updated), igArenaMemoryPool `vfunc13C` (3, row updated),
 `func_00161CD0`, `func_00168570` (rows).
+
+## type1
+alchemy_1DDC30, types for the transform node's shared attributes, then the bodies.
+- The globals D_00473DF0..D_00473E98 (8-byte bss slots) have no store by name anywhere in the split:
+  their creator is not found (not `func_002239D0`, not a `__sinit`; maybe code the splitter has not
+  seen). They are typed above `func_002234B0` from their set-up: certain for igClearAttr (E40/E48:
+  `_clearMode` at 0x0C, colour at 0x10, packed colour at 0x3C), igAlphaFunctionAttr (E30: GREATER,
+  0.01) and igTextureBindAttr (E98: slot 0x7C takes a texture); the others from their bool slot 0x78
+  and slot 0x5C's unit only (each marked "slots" in its comment). The untyped later duplicates are gone.
+- `func_002234B0` exact (1304 bytes): a 1x1 white RGB texture bound to E98 through two igRef locals
+  (igTakeReference) in a plain block, then the set-up calls in the target's order. Levers: one
+  `pixels` local for the three 0xFF stores; one `igClearAttr* clear` local reused for E40 then E48
+  (the target keeps it in s0 across func_001DC8D0); `igVec4f black` declared before the two
+  `_clearMode`/`_mask` stores and `white` after them (the zero stores come first).
+- `func_00224CF0` is not a twin: it sets up another set (D_00473EB0..D_00473FB0), with a
+  func_00224B80 geometry, a node-list clear loop, an ortho projection and a look-at.
