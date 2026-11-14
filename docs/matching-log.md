@@ -8560,3 +8560,14 @@ Difference 33 (join `nop`s in loops), from main `15acfb54`. A study; nothing pat
 - Dump fact (func_00344260): virtual registers go parameters (lowest), inner-block locals, outer locals (first-declared highest), temporaries; a local that must be coloured before an outer one moves out of its block.
 - Rows updated: `func_0037D5E0`, `func_00373130`, `func_00376870`, `func_002C2420`, `func_002F1650` (the `sh 0xFFFF` heads the `D_0048FDE0` store chain in the scheduler).
 - Not done: game_2D9980 `u8 i` (making both declarations agree needs `D_00493880` typed in game_2F5850).
+
+## gamebig13
+- func_0032EF00 (game_32E630): a real non-virtual destructor (scratch compiles in
+  `build/gamebig13/`) gives the game's body, its `blez` flags test included; the vtable is still
+  read through `s1` where the game uses `a0`, also with an inline member wrapper or an in-class
+  inline destructor. Exact would also need `__dt__8UnkTrackFv`, `__vt__8UnkTrack` and
+  `__dt__11UnkRefArrayFv`. Row updated.
+- func_00336380 (game_32E630): read whole, not written. Its two allocations are new-expressions
+  with by-value igRef arguments built after the null test (flag per argument); a placement new or
+  a `?:` gives that order but calls the igRef copy constructor out of line. Needs the two
+  constructor renames first. Row added.
