@@ -8084,9 +8084,10 @@ alchemy_1DDC30, the projector node's views, then `func_002253A0`.
   The struct moved above `func_002253A0`. UnkProjectorSetup's 0x30/0x34 are words (0x18, 8).
 - New view `UnkProjectorImageSetup : igObject` (0xA8; class unknown): word 0x0C, counted refs 0x10 (setup),
   0x14 (image), 0x18 (texture) with one-line setters (type3's form), words 0x1C..0x28, size 0x2C/0x30.
-- `func_002253A0` not matched (11 tries): the body is exact but for two spots (row in hard-functions):
-  the opening `sltu/xori/andi` bool test of 0x88 and `lhu` against `lw` for igImage slots 0x68/0x6C.
-  Kept as INCLUDE_ASM (equiv WARN, behav HIT). Full build byte-identical with the new types.
+- `func_002253A0` not matched (16 tries, best 2 diff lines): the opening test of 0x88 is exact as
+  `bool unset = !node->_format; if (unset != false)` (asks for a ruling); igImage slots 0x68/0x6C
+  (`unsigned short`) get `lhu` where the target passes `lw` (0xAC's class or the slot's parameter type
+  is open). Kept as INCLUDE_ASM (behav HIT on the `lhu`). Full build byte-identical with the new types.
 
 ## alch472
 igNamedPoolTable's remaining slots and the upper half's rows (alchemy_1169E0, base 01c74bf2).
