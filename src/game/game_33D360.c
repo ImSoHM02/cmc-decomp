@@ -754,7 +754,23 @@ void func_0033EB10(UnkLight *light, s32 level) {
     light->level = level;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033EB40);
+extern "C" void func_0031F700(UnkLightColor *slot, void *color, s32 frames, s32 packed);
+
+/* Sets one of a light's four colour slots (func_0031F700), or all four when `slot` is out of
+ * range, then marks the colours changed (flags 0x40000). */
+extern "C" void func_0033EB40(UnkLight *light, s32 slot, void *color, s32 frames, s32 packed) {
+    s32 i;
+    s32 last;
+
+    if (light->flags & 1) {
+        i = (slot < 0 || slot >= 4) ? 0 : slot;
+        last = (slot < 0 || slot >= 4) ? 3 : slot;
+        for (; i <= last; i++) {
+            func_0031F700(&light->slots[i], color, frames, packed);
+        }
+        light->flags |= 0x40000;
+    }
+}
 
 /* Resets an unused light (flags bit 0 clear): grey slots, its pose, depth 318. */
 void func_0033EC40(UnkLight *light) {
