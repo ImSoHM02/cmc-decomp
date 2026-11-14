@@ -6,6 +6,7 @@
 #include "string.h"
 #include "game/stage.h"
 #include "game/shop.h"
+#include "game/options.h"
 extern "C" u8 D_004933B0[];
 extern "C" void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
 extern "C" s32 func_003937C0(UnkActor *actor, s32 id);
@@ -35,8 +36,21 @@ extern "C" s32 func_003D4DA0(void);
 
 /* A saved script context at D_00492460 (func_002F4FD0): the battle state block, the script's
  * call stack, its current position as a pointer and the stack depth. */
+/* The first 0x198 bytes of the battle state block (battle.h's UnkBattleState). */
+typedef struct UnkBattleHead {
+    /* 0x000 */ s32 unk0;
+    /* 0x004 */ char pad004[0xB0];
+    /* 0x0B4 */ u8 flags[0x90]; /* game flags 0x580-0x9FF (the live ones are kept on a restore) */
+    /* 0x144 */ char pad144[0xB];
+    /* 0x14F */ u8 round;
+    /* 0x150 */ char pad150[0x33];
+    /* 0x183 */ u8 unk183;
+    /* 0x184 */ u8 unk184;
+    /* 0x185 */ u8 unk185;
+    /* 0x186 */ char pad186[0x12];
+} UnkBattleHead;
 typedef struct UnkScriptSave {
-    /* 0x000 */ u8 battle[0x198];
+    /* 0x000 */ UnkBattleHead battle;
     /* 0x198 */ u8 *stack[16];
     /* 0x1D8 */ u8 *code;
     /* 0x1DC */ u16 depth;
@@ -84,6 +98,17 @@ typedef struct UnkPair {
 typedef struct UnkVec4 {
     f32 x, y, z, w;
 } UnkVec4;
+
+/* Three vectors, a word and a matrix, copied member by member by func_002F0080. */
+typedef struct UnkPlacement {
+    /* 0x00 */ UnkVec4 a;
+    /* 0x10 */ UnkVec4 b;
+    /* 0x20 */ UnkVec4 c;
+    /* 0x30 */ s32 flags;
+    /* 0x34 */ igMatrix44f m;
+} UnkPlacement;
+
+extern "C" UnkVec4 *func_002C26B0(UnkVec4 *dst, const UnkVec4 *src);
 
 extern "C" {
 
@@ -450,7 +475,71 @@ UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src) {
     return dst;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EFEC0);
+typedef struct UnkFloat2 {
+    f32 x, y;
+} UnkFloat2;
+
+typedef struct UnkShorts4 {
+    s16 v[4];
+} UnkShorts4;
+
+typedef struct UnkWords15 {
+    s32 w[15];
+} UnkWords15;
+
+/* A placement with two float blocks, two vectors, a word block and a matrix (0x1C4 bytes),
+ * copied member by member by func_002EFEC0. */
+typedef struct UnkPlacementEx {
+    /* 0x000 */ UnkPlacement place;
+    /* 0x074 */ u16 unk74;
+    /* 0x076 */ u16 unk76;
+    /* 0x078 */ s32 unk78;
+    /* 0x07C */ s32 unk7C;
+    /* 0x080 */ UnkFloat12 f0;
+    /* 0x0B4 */ UnkFloat12 f1;
+    /* 0x0E8 */ UnkVec4 v0;
+    /* 0x0F8 */ UnkVec4 v1;
+    /* 0x108 */ UnkVec4 unk108;
+    /* 0x118 */ f32 unk118;
+    /* 0x11C */ UnkFloat2 unk11C;
+    /* 0x124 */ UnkFloat2 unk124;
+    /* 0x12C */ u8 unk12C;
+    /* 0x130 */ s32 unk130;
+    /* 0x134 */ UnkWords15 words;
+    /* 0x170 */ UnkShorts4 unk170;
+    /* 0x178 */ igMatrix44f m;
+    /* 0x1B8 */ s32 unk1B8;
+    /* 0x1BC */ s32 unk1BC;
+    /* 0x1C0 */ s32 unk1C0;
+} UnkPlacementEx;
+
+extern "C" UnkPlacement *func_002F0080(UnkPlacement *dst, const UnkPlacement *src);
+extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src);
+
+extern "C" UnkPlacementEx *func_002EFEC0(UnkPlacementEx *dst, const UnkPlacementEx *src) {
+    func_002F0080(&dst->place, &src->place);
+    dst->unk74 = src->unk74;
+    dst->unk76 = src->unk76;
+    dst->unk78 = src->unk78;
+    dst->unk7C = src->unk7C;
+    func_002F0010(&dst->f0, &src->f0);
+    func_002F0010(&dst->f1, &src->f1);
+    func_002C26B0(&dst->v0, &src->v0);
+    func_002C26B0(&dst->v1, &src->v1);
+    dst->unk108 = src->unk108;
+    dst->unk118 = src->unk118;
+    dst->unk11C = src->unk11C;
+    dst->unk124 = src->unk124;
+    dst->unk12C = src->unk12C;
+    dst->unk130 = src->unk130;
+    dst->words = src->words;
+    dst->unk170 = src->unk170;
+    func_001D9F90(&dst->m, &src->m);
+    dst->unk1B8 = src->unk1B8;
+    dst->unk1BC = src->unk1BC;
+    dst->unk1C0 = src->unk1C0;
+    return dst;
+}
 
 extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
     dst->m[0] = src->m[0];
@@ -468,17 +557,6 @@ extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
     dst->w = src->w;
     return dst;
 }
-
-/* Three vectors, a word and a matrix, copied member by member by func_002F0080. */
-typedef struct UnkPlacement {
-    /* 0x00 */ UnkVec4 a;
-    /* 0x10 */ UnkVec4 b;
-    /* 0x20 */ UnkVec4 c;
-    /* 0x30 */ s32 flags;
-    /* 0x34 */ igMatrix44f m;
-} UnkPlacement;
-
-extern "C" UnkVec4 *func_002C26B0(UnkVec4 *dst, const UnkVec4 *src);
 
 extern "C" UnkPlacement *func_002F0080(UnkPlacement *dst, const UnkPlacement *src) {
     func_002C26B0(&dst->a, &src->a);
@@ -618,7 +696,35 @@ extern "C" s32 func_002F2450(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2500);
+/* Script opcode: compares the game value in the second operand (its low 14 bits) with the
+ * third, the top two bits picking the test (bits 14-15: 0 equal, 1 different, 2 above,
+ * 3 below; the game value against the third), and jumps to the s16 operand when it holds. */
+extern "C" s32 func_002F2500(void) {
+    s32 value = (u16)((D_0048FD40.args[4] << 8) + D_0048FD40.args[3]);
+    s32 id = (u16)((D_0048FD40.args[2] << 8) + D_0048FD40.args[1]);
+    s32 result = (u16)func_003189D0(id & 0x3FFF, D_0048FD40.args[0]);
+
+    if (id < 0x4000) {
+        if ((u16)result != (u16)value) {
+            return 1;
+        }
+    } else if (id < 0x8000) {
+        if ((u16)result == (u16)value) {
+            return 1;
+        }
+    } else if (id < 0xC000) {
+        if ((u16)result <= (u16)value) {
+            return 1;
+        }
+    } else {
+        if ((u16)result >= (u16)value) {
+            return 1;
+        }
+    }
+    D_0048FD40.pos = (s16)(D_0048FD40.args[6] << 8 | D_0048FD40.args[5]);
+    D_0048FD40.pos += 6;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2640);
 
@@ -1478,14 +1584,46 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CF0);
 extern "C" s32 func_002F4FD0(void) {
     extern UnkScriptSave D_00492460;
 
-    memcpy(D_00492460.battle, &D_0048FDE0, 0x198);
+    memcpy(&D_00492460.battle, &D_0048FDE0, 0x198);
     memcpy(D_00492460.stack, D_0048FD40.stack, 0x40);
     D_00492460.depth = D_0048FD40.depth;
     D_00492460.code = D_0048FD40.code + D_0048FD40.pos;
     return 0x81;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: with a nonzero operand, goes back to the script context func_002F4FD0 saved;
+ * otherwise puts the saved battle state back over the live one, keeping the live flags from
+ * 0xB4, the first word and bytes 0x183-0x185 (round 0), plays sound 0x403 and goes on.
+ * Misses on the byte copies' order (docs/hard-functions.md). */
+extern "C" s32 func_002F5050(void) {
+    extern UnkScriptSave D_00492460;
+
+    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
+        memcpy(D_0048FD40.stack, D_00492460.stack, 0x40);
+        D_0048FD40.depth = D_00492460.depth;
+        D_0048FD40.code = D_00492460.code;
+        D_0048FD40.pos = 0;
+    } else {
+        memcpy(&D_00492460.battle.flags, &D_0048FDE0.flags[0xB0], 0x90);
+        D_00492460.battle.unk0 = D_0048FDE0.unk0;
+        D_00492460.battle.round = 0;
+        D_00492460.battle.unk183 = D_0048FDE0.vars.unk183;
+        D_00492460.battle.unk184 = D_0048FDE0.vars.unk184;
+        D_00492460.battle.unk185 = D_0048FDE0.vars.unk185;
+        memcpy(&D_0048FDE0, &D_00492460.battle, 0x198);
+        if (D_00492640.bit3) {
+            func_003187D0(0x403);
+        } else {
+            func_00318810(0x403);
+        }
+        D_0048FD40.pos++;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5050);
+#endif
 
 extern "C" void func_002F5190(void) {
     D_005033A0->unk44 = D_0048FDE0.vars.unk146;

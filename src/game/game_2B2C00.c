@@ -3,6 +3,9 @@
 #include "game/anim.h"
 #include "game/stage.h"
 #include "alchemy/igPsx2VisualContext.h"
+#include "alchemy/igObjectList.h"
+#include "alchemy/igLongTimer.h"
+#include "game/options.h"
 typedef struct UnkVtxColor {
     /* 0x00 */ u8 r;
     /* 0x01 */ u8 g;
@@ -356,7 +359,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3840);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B38F0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3AD0);
+extern "C" void func_001DC620(igVec3f *out, const igVec3f *v, const igMatrix44f *matrix);
+extern "C" void func_001DAFD0(igMatrix44f *m, igVec3f *eye, igVec3f *dir, igVec3f *up);
+extern "C" void func_001DBE00(const igQuaternionf *q, igMatrix44f *m);
+extern igVec3f D_00487800;
+extern igVec3f D_004372F8;
+
+/* Aims the camera node's view matrix from its position along its rotated forward axis. */
+extern "C" void func_002B3AD0(UnkCamNode *cam) {
+    igMatrix44f m;
+    igVec3f dir;
+    igVec3f eye;
+    func_001DBE00((igQuaternionf *)&cam->pose.t.rot, &m);
+    D_00487800.x = 0.0f;
+    D_00487800.y = 0.0f;
+    D_00487800.z = 1.0f;
+    func_001DC620(&dir, &D_00487800, &m);
+    eye.x = cam->pose.t.pos.x;
+    eye.y = cam->pose.t.pos.y;
+    eye.z = cam->pose.t.pos.z;
+    func_001DAFD0(&cam->matrix, &eye, &dir, &D_004372F8);
+    cam->flags &= ~0x10;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3B80);
 
@@ -677,7 +701,61 @@ extern "C" void func_002B6520(void *start, void *end, s32 value) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6590);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6B30);
+extern "C" void func_003D3290(void);
+extern "C" void func_002AA850(void *obj, void *object);
+extern "C" void func_002B4C50(void);
+extern "C" void func_002A96B0(void);
+extern "C" s32 func_002FDDB0(void);
+extern "C" void func_002DDF90(s32 which);
+extern "C" void func_002DE600(s32 mode);
+extern "C" void func_00326DF0(void);
+extern "C" void func_0032D1A0(void);
+extern "C" void func_0035A5E0(void);
+extern "C" void func_003B84C0(void);
+extern "C" void *func_0014F420(u32 size);
+extern "C" void *func_003B02E0(void *self);
+extern char D_00486550[];
+extern void *D_004864E8;
+extern void *D_00505628;
+extern igLongTimer *D_0048FC50;
+extern s64 D_00493380;
+extern s32 D_004933A0;
+extern s64 D_004933A8;
+extern s32 D_0049339C;
+
+/* Sets up the game's systems, its clock and the option bits. */
+extern "C" void func_002B6B30(void) {
+    void *p;
+    igLongTimer *timer;
+    func_003D3290();
+    func_002AA850(D_00486550, D_004864E8);
+    func_002B4C50();
+    func_002A96B0();
+    func_002FDDB0();
+    func_002DDF90(0);
+    func_002DE600(0);
+    func_00326DF0();
+    func_0032D1A0();
+    func_0035A5E0();
+    func_003B84C0();
+    p = func_0014F420(0xB0);
+    if (p != NULL) {
+        p = func_003B02E0(p);
+    }
+    D_00505628 = p;
+    timer = igLongTimer::instantiateFromPool(NULL);
+    D_0048FC50 = timer;
+    timer->vfunc6C();
+    D_00493380 = 0;
+    D_004933A0 = 0;
+    D_004933A8 = 0;
+    D_0049339C = 0;
+    D_00493370.unk0_5 = 0;
+    D_00493370.unk0_6 = 0;
+    D_00493370.unk0_7 = 0;
+    D_00493370.unk28 = 0.0f;
+    D_00493370.unk18 = 0x100;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6C80);
 
@@ -691,7 +769,10 @@ void func_002B7480(igObject *object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B74C0);
+/* Stores object at index in list, counting it and releasing the old element. */
+extern "C" void func_002B74C0(igObjectList *list, int index, igObject *object) {
+    list->setObject(index, object);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B7580);
 
