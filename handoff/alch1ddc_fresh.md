@@ -4,12 +4,12 @@ Band: `cands_range.py alchemy/alchemy_1DDC30 0x1DDC30 0x238790 30 80 --root WT`,
 Scripts: `build/alch465/` (cands_range.py, fam.py, unguard_out.py, docs_add.py; blocks a1-e1).
 Run try.sh, py and git as separate plain commands; `tools/lane/try.py put` needs the venv python.
 
-Done: alch460 eight (1900 bytes); alch465 `func_00219930`, `func_002087A0`, `func_00205670`
-(exact, 484 bytes), igCommonTraversal `vfunc58` guarded (8 diff, row).
+Done: alch460 eight (1900 bytes); alch465 `func_00219930`, `func_002087A0`, `func_00205670`,
+`func_0022B160` (exact, 604 bytes), igCommonTraversal `vfunc58` guarded (8 diff, row).
 
 What worked
 - A matched twin as the template, written whole: func_00204560 for the model-view top lookup,
-  func_00208730 for the morph callback. Three of three first tries this lane.
+  func_00208730 for the morph callback. Four of four first tries this lane.
 - A by-value igRef result built in place: `igRef<T> x = f(...);` where the target passes the
   local's address straight to the call (no NULL init).
 - Callee defined later in the unit: `extern "C"` prototype (and `struct X;`) above the caller.

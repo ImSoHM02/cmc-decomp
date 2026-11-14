@@ -17940,8 +17940,6 @@ extern "C" void func_0022B060(igObjectPool* pool, igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B160);
-
 /* View of the group class whose children are picked by time (func_0020BB60's node; name
    unknown): the children's start times at 0x20 (ascending, the last one the cycle length),
    the time of the first query at 0x28 (negative until then) and a playback mode at 0x30.
@@ -17953,6 +17951,17 @@ struct UnkTimedSwitch : public igGroup {
     int _mode; /* 0x30: 0 loop, 1 one ping-pong, 2 ping-pong */
 };
 extern "C" int func_0022B3D0(igDoubleList* list, double value);
+
+extern "C" void func_0013A500(igDataList* list, int index, int count, void* items, int size);
+
+/* Adds a child that starts at time: when the group's slot 0x84 inserts the child at the time's
+   sorted place, the time goes into _times at the same index. */
+extern "C" void func_0022B160(UnkTimedSwitch* node, igNode* child, double time) {
+    int index = func_0022B3D0(node->_times, time);
+    if (node->vfunc84(index, child)) {
+        func_0013A500(node->_times, index, 1, &time, sizeof(double));
+    }
+}
 
 /* The child shown at time: the time since the first query, wrapped by the mode into one
    cycle of _times, picks the child whose start time is the first one not below it. */
