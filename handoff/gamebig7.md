@@ -16,7 +16,10 @@ Avoid on `func_00390F30`: `u16 v` (the load narrows to `lhu`), `x = x - v` (no c
 
 Open targets, in order:
 1. game_37E970 `func_003835B0` (312) and `func_00384FC0` (396): nopscan clean, not read. This
-   unit is in `config/stable_units.txt`: run the full build after each bare body.
+   unit is in `config/stable_units.txt`: run the full build after each bare body (it took
+   about 3.5 minutes here). `func_003835B0` is a sibling of `func_00382FD0` and `func_003823D0`
+   (display value `D_00504148`, the `D_004906A8` points, actor `D_0050323B`, the same panel
+   close and `func_002B4E30`/`func_002B6100` counting): start from `func_00382FD0`'s body.
 2. `func_00390F30` (row): a module-local inline helper per clamp so each store converts the
    amount itself, with the `u16` view of 0x140/0x142.
 3. `func_00359380` (game_353BD0, row) and handoff/gamebig2.md items 2-6.
