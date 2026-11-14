@@ -79,6 +79,9 @@ typedef struct UnkFloat12 {
 typedef struct UnkFlags122 {
     /* 0x000 */ char padF122[0x122];
     /* 0x122 */ u16 flags;
+    /* 0x124 */ u16 unk124;
+    /* 0x126 */ u16 unk126;
+    /* 0x128 */ u16 unk128;
 } UnkFlags122;
 extern "C" UnkFlags122 *D_00486818;
 extern "C" s32 (*jtbl_00415F10[])(void);
@@ -164,9 +167,159 @@ s32 func_002E7DE0(void) {
     return 1;
 }
 
+extern "C" {
+extern u16 D_00486652;
+extern u16 D_0048FF24;
+extern u8 D_0048FF2A;
+u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
+UnkBattleObj *func_00305BF0(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
+void func_00305D00(UnkBattleMgr *mgr, u8 side);
+UnkTextWindow *func_00305E80(UnkBattleMgr *mgr, UnkBattleObj *obj);
+void func_003060A0(UnkBattleObj *obj, u8 a);
+void func_003061A0(UnkBattleObj *obj, s16 x, s16 y, u16 c, s32 d);
+void func_00306310(UnkBattleObj *obj, const void *src, u32 size);
+void func_0030B290(UnkTextBuf *buf, s32 tag, s32 value);
+void func_002A9A00(u8 arg0, u16 arg1);
+bool func_002A9B80(void);
+void func_002DDF90(s32 which);
+s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
+s32 func_002B1F30(s32 handle);
+}
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DF0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E85E0);
+/* Script opcode (step D_0048FD40.step, state in regs[0..2]): picks a message file and a script
+ * from a window (pad 0x10/0x40 the file in 0..op[1], 0x1000/0x8000 the script in 0..op[2]).
+ * 0x4000 loads file regs[1] of group 4 into the script's buffer and, with op[0] set, jumps to
+ * script regs[2] & 0x7F of it, else stores the choice in variable 8; 0x2000 jumps by op[4..3]
+ * (a jump to 0 keeps the window). The window closes at step 9. */
+extern "C" s32 func_002E85E0(void) {
+    s32 handle = D_0048FD40.regs[0].w;
+    s32 file = D_0048FD40.regs[1].w;
+    s32 script = D_0048FD40.regs[2].w;
+    s32 old1 = -1;
+    s32 old2 = -1;
+    u8 *op = D_0048FD40.code + 1;
+    u8 jump = op[0];
+    u8 files = op[1];
+    u8 scripts = op[2];
+    s32 size;
+
+    D_0048FD40.pos = 6;
+    switch (D_0048FD40.step) {
+    case 0: {
+        UnkBattleObj *obj = func_00305BF0(D_004FDFD0, 0, 0xCC, 0x2C, 0x3FA);
+
+        func_00306310(obj, func_0030BEF0(D_004FDFD0->msgs, 0xF, 0x3FA, &size), size);
+        obj->flags |= 2;
+        func_003061A0(obj, 0x1A4, 0x10, 0, 0);
+        func_003060A0(obj, 1);
+        file = 0;
+        script = 0;
+        D_00486818->flags |= 0x50;
+        D_00486818->unk126 = 10;
+        D_00486818->unk128 = 4;
+    }
+    case 1:
+        if (D_0048FD40.step != 0) {
+            old1 = file;
+            old2 = script;
+        } else {
+            D_0048FD40.step++;
+        }
+        if (D_00486652 & 0x10) {
+            file++;
+        }
+        if (D_00486652 & 0x40) {
+            file--;
+        }
+        if (file < 0) {
+            file = files;
+        }
+        if (file > files) {
+            file = 0;
+        }
+        if (D_00486652 & 0x1000) {
+            script++;
+        }
+        if (D_00486652 & 0x8000) {
+            script--;
+        }
+        if (script < 0) {
+            script = scripts;
+        }
+        if (script > scripts) {
+            script = 0;
+        }
+        if (D_00486652 & 0x4000) {
+            D_0048FF24 = file;
+            D_0048FF2A = file - 1;
+            func_002A9A00(0, 10);
+            D_0048FD40.step++;
+            break;
+        }
+        if (D_00486652 & 0x2000) {
+            D_0048FD40.pos = (s16)((op[4] << 8) | op[3]);
+            D_0048FD40.pos += 4;
+            if (D_0048FD40.pos != 0) {
+                D_0048FD40.step = 9;
+                break;
+            }
+        }
+        if (old1 != file || old2 != script) {
+            UnkBattleObj *obj = D_004FDFD0->objs[0];
+            UnkTextBuf *text = UnkTextBuf_create();
+            UnkTextWindow *win;
+
+            func_0030B8F0(text, 8, 8);
+            func_0030B790(text, func_0030BEF0(D_004FDFD0->msgs, 4, script + 0xF0, &size));
+            func_0030B8F0(text, 0xA0, 8);
+            func_0030B290(text, 0x502, file);
+            func_0030BB00(text);
+            win = func_00305E80(D_004FDFD0, obj);
+            win->x = 0;
+            win->y = 0;
+            win = func_00305E80(D_004FDFD0, obj);
+            if (!(win->flags & 0x800000)) {
+                win->speed = 0.0f;
+            }
+            func_0030C5D0(func_00305E80(D_004FDFD0, obj), text->data);
+            func_0030A250(text, 1);
+        }
+        break;
+    case 2:
+        if (func_002A9B80()) {
+            handle = func_002B17D0((s32)D_0048FD40.buf0, 4, (u16)file);
+            if (handle != -1) {
+                D_0048FD40.step++;
+            }
+        }
+        break;
+    case 3:
+        if (func_002B1F30(handle)) {
+            if (jump) {
+                if (D_0048FD40.depth == 16) {
+                    func_002DDF90(2);
+                }
+                D_0048FD40.code = (u8 *)D_0048FD40.buf0 + (script & 0x7F) * 4;
+                D_0048FD40.code += (D_0048FD40.code[3] << 24) | (D_0048FD40.code[2] << 16) |
+                                   (D_0048FD40.code[1] << 8) | D_0048FD40.code[0];
+                D_0048FD40.pos = 0;
+            } else {
+                D_004935B0[8] = script;
+            }
+            D_0048FD40.step = 9;
+        }
+        break;
+    }
+    if (D_0048FD40.step == 9) {
+        func_00305D00(D_004FDFD0, 0);
+        return 1;
+    }
+    D_0048FD40.regs[0].w = handle;
+    D_0048FD40.regs[1].w = file;
+    D_0048FD40.regs[2].w = script;
+    return 0x80;
+}
 
 s32 func_002E8AE0(void) {
     return jtbl_00415F00[D_0048FD40.args[0]]();
@@ -249,9 +402,123 @@ extern "C" s32 func_002E96F0(void) {
     return 1;
 }
 
+extern "C" {
+extern u16 D_00486650;
+extern u16 D_00486652;
+void func_0030B290(UnkTextBuf *buf, s32 tag, s32 value);
+extern s32 D_0049B948;
+extern s32 D_0049B950;
+u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
+void func_00361920(u8 *size, s32 width, s32 height);
+void func_0035E3E0(struct UnkBoard2E7 *board, s32 size);
+}
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9700);
 
+#ifdef NON_MATCHING
+/* Battle opcode (step D_0048FD40.step): the board size editor. Step 0 takes the width and height
+ * of the board's current size into D_0049B948/D_0049B950; step 1 toggles which one the pad
+ * changes (0xA0), changes it by one (0x10 up, 0x40 down; ten with 0x800 held, kept in 1..99)
+ * and redraws window 0 with both, sets the size on 0x4000 and leaves on 0x2000. */
+extern "C" s32 func_002E9A90(void) {
+    UnkBattleObj *obj = D_004FDFD0->objs[0];
+    UnkBattleSide *side = D_004FDFD0->sides[0];
+    UnkTextWindow *win = D_004FDFD0->msgs->windows[0];
+    u8 *size = D_005033A0->sizes[D_005033A0->size];
+    u8 changed = 0;
+    s32 step;
+    UnkTextBuf *text;
+
+    switch (D_0048FD40.step) {
+    case 0: {
+        UnkFlags122 *flags = D_00486818;
+
+        changed = 1;
+        flags->flags = 0x50;
+        flags->unk126 = 10;
+        flags->unk128 = 4;
+        D_0049B948 = D_005033A0->sizes[D_005033A0->size][0];
+        D_0049B950 = D_005033A0->sizes[D_005033A0->size][1];
+        D_0048FD40.step++;
+    }
+    case 1:
+        if (D_00486652 & 0x4000) {
+            func_00361920(size, D_0049B948, D_0049B950);
+            func_0035E3E0(D_005033A0, D_005033A0->size);
+            D_0048FD40.step++;
+            break;
+        }
+        if (D_00486652 & 0x2000) {
+            D_0048FD40.step++;
+            break;
+        }
+        if (D_00486652 & 0xA0) {
+            obj->flags |= 4;
+            side->base ^= 1;
+        }
+        step = 0;
+        if (D_00486652 & 0x10) {
+            step = 1;
+        } else if (D_00486652 & 0x40) {
+            step = -1;
+        }
+        if (D_00486650 & 0x800) {
+            step *= 10;
+        }
+        if (step != 0 || changed) {
+            if (step != 0) {
+                if (side->base != 0) {
+                    D_0049B950 += step;
+                    if (D_0049B950 <= 0) {
+                        D_0049B950 = 1;
+                    } else if (D_0049B950 >= 100) {
+                        D_0049B950 = 99;
+                    }
+                } else {
+                    D_0049B948 += step;
+                    if (D_0049B948 <= 0) {
+                        D_0049B948 = 1;
+                    } else if (D_0049B948 >= 100) {
+                        D_0049B948 = 99;
+                    }
+                }
+                obj->flags |= 4;
+            }
+            text = UnkTextBuf_create();
+            func_0030C580(win);
+            func_0030A2A0(text);
+            func_0030A2A0(&win->buf);
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0x28;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            func_0030B790(text, func_0030BEF0(D_004FDFD0->msgs, 4, 0xEB, NULL));
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0x40;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            func_0030B290(text, 0x4102, D_0049B948);
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0xA0;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            func_0030B790(text, func_0030BEF0(D_004FDFD0->msgs, 4, 0xEC, NULL));
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0xC0;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            func_0030B290(text, 0x4102, D_0049B950);
+            func_0030BB00(text);
+            if (!(win->flags & 0x800000)) {
+                win->speed = 0.0f;
+            }
+            func_0030C5D0(win, text->data);
+            func_0030A250(text, 1);
+        }
+        break;
+    case 2:
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9A90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9F40);
 

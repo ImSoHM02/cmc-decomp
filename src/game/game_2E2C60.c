@@ -330,6 +330,11 @@ s32 func_002E3480(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E34A0);
 
+extern "C" {
+bool func_0032E3D0(UnkActor *actor);
+void *memcpy(void *dst, const void *src, u32 size);
+void *memset(void *p, s32 value, u32 size);
+}
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E3E10);
 
 s32 func_002E43B0(void) {
@@ -414,7 +419,83 @@ s32 func_002E4670(void) {
     return 0x80;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: runs the attack on each actor of D_004FE0E0.order in turn, by sub-op op[0]:
+ * 0 starts at the first; 1 takes the next one as the target (op[2..1] jumps when none is left,
+ * skips 2 more bytes when func_0032E3D0 accepts it, returns 0 to stop otherwise); 2 computes
+ * the attack of the attacker on it (mode 1 or 2 by which of the two works better); 3 saves the
+ * two states for the entry, 4 restores them. */
+s32 func_002E4680(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+
+    switch (op[0]) {
+    case 0:
+        D_0048FD40.pos += 1;
+        D_004FE0E0.index = 0;
+        break;
+    case 1:
+        if (D_004FE0E0.index == D_004FE0E0.count) {
+            D_0048FD40.pos += ((s16)op[2] << 8) | op[1];
+            D_0048FD40.pos += 1;
+            break;
+        }
+        D_004FE0E0.target = &D_004FEA30[D_004FE0E0.order[D_004FE0E0.index]];
+        D_004FE0E0.index++;
+        if (func_0032E3D0(D_004FE0E0.target)) {
+            D_0048FD40.pos += 3;
+            break;
+        }
+        return 0;
+    case 2: {
+        UnkActor *attacker = D_004FE0E0.attacker;
+        UnkActor *target = D_004FE0E0.target;
+        UnkSlotState first;
+        UnkSlotState second;
+        s32 attack;
+
+        memset(&D_004FE0E0.attackerState, 0, 0x1C);
+        memset(&D_004FE0E0.targetState, 0, 0x1C);
+        D_004FE0E0.flags.bit1 = 0;
+        D_004FE0E0.flags.side = func_0032D150(attacker, target);
+        attack = attacker->skills[attacker->unk1C4].id;
+        if (D_004FE0E0.flags.side == 2) {
+            D_004FE0E0.flags.mode = 1;
+        } else {
+            D_004FE0E0.flags.mode = 1;
+            func_0032C250(&first, attacker, target, attack, 0);
+            D_004FE0E0.flags.mode = 2;
+            func_0032C250(&second, attacker, target, attack, 0);
+            if (first.unk0E >= 100) {
+                D_004FE0E0.flags.mode = 2;
+            } else if (second.damage >= target->info->unk08) {
+                D_004FE0E0.flags.mode = 1;
+            } else if (second.damage * second.unk0E > first.damage * first.unk0E) {
+                D_004FE0E0.flags.mode = 1;
+            } else {
+                D_004FE0E0.flags.mode = 2;
+            }
+        }
+        func_0032C250(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
+        func_0032C290(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
+        D_0048FD40.pos += 1;
+        break;
+    }
+    case 3:
+        memcpy(&D_004FE0E0.saved[D_004FE0E0.index - 1], &D_004FE0E0.attackerState, 0x1C);
+        memcpy(&D_004FE0E0.saved2[D_004FE0E0.index - 1], &D_004FE0E0.targetState, 0x1C);
+        D_0048FD40.pos += 1;
+        break;
+    case 4:
+        memcpy(&D_004FE0E0.attackerState, &D_004FE0E0.saved[D_004FE0E0.index - 1], 0x1C);
+        memcpy(&D_004FE0E0.targetState, &D_004FE0E0.saved2[D_004FE0E0.index - 1], 0x1C);
+        D_0048FD40.pos += 1;
+        break;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4680);
+#endif
 
 s32 func_002E4B40(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;

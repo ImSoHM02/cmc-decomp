@@ -1374,9 +1374,118 @@ s32 func_002D7870(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D7870);
 #endif
 
+extern "C" {
+extern UnkActorInfo *D_00503120;
+typedef struct UnkCardForm2D2 {
+    /* 0x0 */ u16 : 4;
+    /* 0x0 */ u16 kind : 8;
+    /* 0x0 */ u16 : 4;
+    /* 0x2 */ char pad2[0xC];
+} UnkCardForm2D2;
+extern UnkCardForm2D2 D_0041AB90[];
+}
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D7990);
 
+#ifdef NON_MATCHING
+s32 func_002D7D00(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 index = (u8)func_0032E310(op[1], 0);
+    UnkActor *actor = &D_004FEA30[index];
+
+    if (op[0] == 0) {
+        if (index == 0 || index == 0x10) {
+            D_0048FDE0.cards[(u8)index].unk6_5 = 0;
+            D_0048FDE0.cards[(u8)index].flag4 = 0;
+            actor->info->level = D_0048FDE0.cards[(u8)index].level;
+            actor->info->exp = D_0048FDE0.cards[(u8)index].exp;
+            actor->info->bits10.bit4 = 0;
+            actor->info->bits10.bit3 = 0;
+            actor->info->fields11b.kind = 0;
+        } else {
+            D_0048FDE0.cards[index].unk6_5 = 1;
+            D_0048FDE0.cards[index].flag4 = 0;
+            actor->info->level = D_0048FDE0.cards[index].level;
+            actor->info->exp = D_0048FDE0.cards[index].exp;
+            actor->info->bits10.bit4 = 0;
+            actor->info->bits10.bit3 = 1;
+            actor->info->fields11b.kind = 0;
+        }
+        func_0038D180(actor, D_0048FDE0.cards[(u8)index].id, 1);
+    } else if (op[0] == 1) {
+        UnkBattleCard *card = &D_0048FDE0.cards[index];
+
+        card->unk6_5 = 0;
+        card->flag4 = 0;
+        actor->info->level = card->level;
+        actor->info->exp = D_0048FDE0.cards[index].exp;
+        actor->info->bits10.bit4 = 0;
+        actor->fields155.mode = 3;
+        actor->info->bits10.bit3 = 0;
+        actor->info->fields11b.kind = D_00503120->fields11b.kind;
+        func_0038D180(actor, card->id, 3);
+    } else if (op[0] == 2) {
+        UnkBattleCard *card = &D_0048FDE0.cards[index];
+        s8 count = actor->info->unk15;
+        u16 id;
+
+        card->unk6_5 = 1;
+        card->flag4 = 0;
+        actor->info->bits10.bit4 = 0;
+        actor->info->level = card->level;
+        actor->info->exp = D_0048FDE0.cards[index].exp;
+        actor->info->bits10.bit3 = 1;
+        func_0038D180(actor, card->id, 1);
+        id = actor->info->id;
+        if (id == 0x115) {
+            u8 level = actor->info->level;
+            u8 step;
+
+            if (level < 3) {
+                step = 0;
+            } else if (level < 6) {
+                step = 1;
+            } else if (level < 8) {
+                step = 2;
+            } else {
+                step = 3;
+            }
+            id = step + actor->unk136 * 4 + 0x136;
+        }
+        if (D_0041AB90[id].kind == 1) {
+            card->unk6_5 = 0;
+            card->flag4 = 0;
+            actor->info->bits10.bit4 = 0;
+            actor->fields155.mode = 3;
+            actor->info->bits10.bit3 = 0;
+            func_0038D180(actor, card->id, 3);
+        }
+        count = count - 1;
+        if (count < 0) {
+            count = 0;
+        }
+        actor->info->unk15 = count;
+        actor->info->fields11b.kind = D_00503120->fields11b.kind;
+    } else if (op[0] == 3) {
+        UnkBattleCard *card = &D_0048FDE0.cards[index];
+        s8 count = actor->info->unk15;
+
+        card->unk6_5 = 1;
+        card->flag4 = 0;
+        actor->info->bits10.bit4 = 0;
+        actor->info->level = card->level;
+        actor->info->exp = D_0048FDE0.cards[index].exp;
+        actor->info->bits10.bit3 = 1;
+        func_0038D180(actor, card->id, 1);
+        actor->info->bits10.bit3 = 1;
+        actor->info->unk15 = count;
+        actor->info->fields11b.kind = D_00503120->fields11b.kind;
+    }
+    D_0048FD40.pos += 2;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D7D00);
+#endif
 
 s32 func_002D83F0(void) {
     func_0032D660(D_004933B0[D_004934D0.index], 1);
