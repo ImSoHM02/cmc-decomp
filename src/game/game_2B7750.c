@@ -186,13 +186,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B78D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B79E0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7CB0);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7E00);
-
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7ED0);
-
-#ifdef NON_MATCHING
 /* A block of the heap: its data and size (a multiple of 16; 0 data is free). */
 typedef struct UnkHeapSlot {
     /* 0x0 */ u8 *data;
@@ -212,6 +205,44 @@ typedef struct UnkBlockHeap {
 
 extern "C" s32 func_002B8150(UnkBlockHeap *heap, void *data);
 
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7CB0);
+
+/* Frees the block holding `data`; when it was the last used one, the last used slot and the top
+ * move down to the used block below it (D_0048FD30 = 5 when that overflows the heap). */
+extern "C" void func_002B7E00(UnkBlockHeap *heap, void *data) {
+    s32 index = func_002B8150(heap, data);
+    s32 i;
+
+    if (index < 0) {
+        return;
+    }
+    heap->slots[index].data = NULL;
+    if (index != heap->last) {
+        return;
+    }
+    i = index - 1;
+    if (i >= 0) {
+        do {
+            if (heap->slots[i].data != NULL) {
+                break;
+            }
+            i--;
+        } while (i >= 0);
+    }
+    heap->last = i;
+    if (i >= 0) {
+        heap->top = heap->slots[i].data + heap->slots[i].size;
+        if (heap->top > heap->end) {
+            D_0048FD30 = 5;
+        }
+    } else {
+        heap->top = heap->base;
+    }
+}
+
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7ED0);
+
+#ifdef NON_MATCHING
 /* Moves the block holding `data` down to the end of the used block below it; returns where it
  * now is, or 0 (D_0048FD30 = 5) when the heap overflows. */
 extern "C" u8 *func_002B7FB0(UnkBlockHeap *heap, void *data) {
