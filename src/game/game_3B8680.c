@@ -5,6 +5,7 @@
 #include "game/layer2d.h"
 #include "game/script.h"
 #include "game/options.h"
+#include "alchemy/igPsx2VisualContext.h"
 
 /* A queue of file requests (func_003B8680-func_003B9350), then the callbacks of the event
  * track players (arguments: owner, value, mask, time left, a float time) and the audio buffers.
@@ -67,7 +68,16 @@ typedef struct UnkAudioPacket {
     /* 0x0C */ u32 size;
 } UnkAudioPacket;
 
+/* The game's renderer (D_00486518); only its visual context is known (as game_2B2C00's). */
+typedef struct UnkRenderer3B8 {
+    /* 0x00 */ char pad00[0x94];
+    /* 0x94 */ igVisualContext *context;
+} UnkRenderer3B8;
+
 extern "C" {
+extern UnkRenderer3B8 *D_00486518;
+s32 func_00160B00(igObject *object, igMetaObject *meta);
+void func_001DAB70(igMatrix44f *m, f32 fovX, f32 fovY, f32 aspect, f32 nearZ, f32 farZ);
 
 extern void *D_004FE0B8;
 extern char D_00459BC0[];
@@ -129,7 +139,7 @@ s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(Un
 s32 func_003BA1B0(void); s32 func_003BA2D0(void);  
   s32 func_003BA610(void); s32 func_003BA8C0(UnkKeyItem *owner, u32 msg, s32 value, f32 t);
 s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value); UnkAudioBufs *func_003BABE0(UnkAudioBufs *self);  
- s32 func_003BAEC0(void); s32 func_003BB040(void); 
+ void func_003BAEC0(igPsx2VideoMode *out); s32 func_003BB040(void); 
  s32 func_003BBA50(void);  
  s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
 char *func_003BC7C0(char *p, char *out); char *func_003BC850(char *p);
@@ -640,7 +650,34 @@ s32 func_003BAE40(UnkAudioBufs *self) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAE40);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAEC0);
+void func_003BAEC0(igPsx2VideoMode *out) {
+    igPsx2VisualContext *cast;
+    igVisualContext *current;
+
+    current = D_00486518->context;
+    if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+        cast = (igPsx2VisualContext *)current;
+    } else {
+        cast = NULL;
+    }
+    igRef<igPsx2VisualContext> context = cast;
+    context->vfunc3EC(out);
+    igPsx2VideoMode mode;
+    mode._00 = 1;
+    mode._01 = 1;
+    mode._04 = 2;
+    mode._08 = 1;
+    mode._10 = 0;
+    mode._0C = 59.94f;
+    context->vfunc3E8(&mode);
+    igMatrix44f projection;
+    f32 fovX = 0.7853982f;
+    f32 fovY = -0.017453292f;
+    f32 nearZ = 1.0f;
+    func_001DAB70(&projection, fovX, fovY, 1.25f, nearZ, 100.0f);
+    context->vfunc320(0, &projection);
+    *(volatile s64 *)0x12000000 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BB040);
 
