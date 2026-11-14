@@ -971,21 +971,22 @@ s32 func_002E77A0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E77A0);
 #endif
 
-#ifdef NON_MATCHING
 /* Adds (op[1], op[2]) to an actor's first order list, or to its second with bit 7 of op[0]. */
 s32 func_002E7950(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s32 code = op[0];
     u8 order = op[1];
     u8 value = op[2];
+    s32 code = op[0];
     s32 i = code & 0x7F;
 
     if (i < 0x20) {
         UnkActor *actor = &D_004FEA30[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
+            s32 n;
+
             if (code < 0x80) {
-                s32 n = D_0048FDE0.ai.params[i].byte9 & 0xF;
+                n = D_0048FDE0.ai.params[i].byte9 & 0xF;
 
                 if (n < 8) {
                     D_0048FDE0.ai.params[i].orders[0][n] = order;
@@ -993,7 +994,7 @@ s32 func_002E7950(void) {
                     D_0048FDE0.ai.params[i].byte9++;
                 }
             } else {
-                s32 n = D_0048FDE0.ai.params[i].byte9 >> 4;
+                n = D_0048FDE0.ai.params[i].byte9 >> 4;
 
                 if (n < 8) {
                     D_0048FDE0.ai.params[i].orders[1][n] = order;
@@ -1006,9 +1007,6 @@ s32 func_002E7950(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7950);
-#endif
 
 /* Sets the end values of an actor's first order list, or of its second when op[1] has bit 7. */
 s32 func_002E7AC0(void) {
