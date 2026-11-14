@@ -8508,3 +8508,12 @@ Guarded drafts paired with a matched twin by `tools/similar.py`, third tier (202
 - `func_002C2420`: `--sched` and code-selection dumps; loads reach the pre-allocation scheduler in creation order and the sum takes its second operand's register. The game's shape (byte read after the shift, written first) appears only in the `(s16)` fourth argument. Row updated.
 - `func_002F6B20`: code selection evaluates the second call's arguments right to left (`lbu` created before the `lw` of `D_00493880`); the scheduler keeps the tie and the nop-fill stage moves the `lbu` into the slot. Row updated.
 - `func_00373130`, `func_00376870`: colouring only; `--sim` names the renumbering each needs and no spelling tried reaches it. Rows updated.
+
+## gametwin5
+Guarded drafts paired with a matched twin by `tools/similar.py`, game_2B7750 and game_2E2C60 families (2026-11-14).
+- Exact: none.
+- Closer guarded drafts (in the source, equiv_check and behav_check clean): `func_002B94D0` (39 to 25 diff, registers only), `func_002B9630` (50 to 40), `func_002B89D0` (90 to 79, 94 vs 94), `func_002B9580` (12 to 11), `func_002E7280` (85 to 84, loads in place).
+- Skipped: `func_002B8930` (difference 33, `nopscan.py`).
+- Tried and not kept: `func_002E7400` (the `func_002E7280` locals, worse), `func_002E4C00` (a C++ reference, a `D_004FE10C` extern, an inline test helper: the first read still folds).
+- Lever: a value the game masks to `u16` and then sign-extends (`andi`, then `dsll32`/`dsra32` at the use) is `u16 raw = ...; s16 index = raw;`, with `s16 index` assigned where the game extends it; a slot index the game masks once and passes on without a re-mask is `s32 slot = (u16)(...)`, not `u16 slot`.
+- Dump fact (`func_002B9580`): the `? true : false` flag is the block's last virtual register, so 2.3 colours it first (`v0`); the game's flag was created before the slot chain (`s32 found = true;` first gives the game's registers but a branch for the `movz`).
