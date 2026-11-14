@@ -6,7 +6,7 @@
 #include "game/cardman.h"
 #include "game/layer2d.h"
 
-/* Battle-screen file: an int list (func_00341B00-func_00341D70), then the builders of the
+/* Battle-screen file: an int list (0x341B00-func_00341D70), then the builders of the
  * command packets the battle screens send (func_00341DC0 on). A packet is a text buffer
  * (UnkTextBuf, game/message.h): a byte stream with a read position at 0x00 and a write
  * position at 0x04; func_0030A2E0 (a u16),
@@ -32,12 +32,16 @@ void func_00393C50(void);
 s32 func_003919D0(UnkActor *actor);
 s32 func_00393540(UnkActor *actor);
 }
+extern "C" void func_0014F780(void *p);
+
 /* A node of the int list: the value, then the previous and next nodes. */
-typedef struct UnkIntNode {
+struct UnkIntNode {
     /* 0x00 */ s32 value;
-    /* 0x04 */ struct UnkIntNode *prev;
-    /* 0x08 */ struct UnkIntNode *next;
-} UnkIntNode;
+    /* 0x04 */ UnkIntNode *prev;
+    /* 0x08 */ UnkIntNode *next;
+    ~UnkIntNode(); /* 0x341B00, deleting (short flag) */ /* hand: rename49 */
+    void operator delete(void *p) { func_0014F780(p); }
+};
 
 /* The int list (UnkIntList) is in game/actor.h. */
 
@@ -76,7 +80,7 @@ s32 func_0032E310(s32 arg0, s32 arg1);
 UnkCardData *func_0038C420(u8 card);
 s32 func_0036A5B0(void *board, s32 x, s32 y);
 
-UnkIntNode *func_00341B00(UnkIntNode *node, s32 flags);
+UnkIntNode *__dt__10UnkIntNodeFv(UnkIntNode *node, s32 flags);
 void func_00341B60(UnkIntNode *node);
 void func_00341C20(void *p);
 UnkIntList *__ct__10UnkIntListFv(UnkIntList *list);
@@ -130,22 +134,16 @@ void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 }
 
-/* The node's deleting destructor. */
+/* The node's (deleting) destructor. */
 #ifdef NON_MATCHING
-UnkIntNode *func_00341B00(UnkIntNode *node, s32 flags) {
-    if (node != NULL) {
-        func_00341B60(node);
-        node->value = 0;
-        node->prev = 0;
-        node->next = 0;
-        if ((s16)flags > 0) {
-            func_0014F780(node);
-        }
-    }
-    return node;
+UnkIntNode::~UnkIntNode() {
+    func_00341B60(this);
+    value = 0;
+    prev = 0;
+    next = 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00341B00);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", __dt__10UnkIntNodeFv);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00341B60);
@@ -165,7 +163,7 @@ UnkIntList *__ct__10UnkIntListFv(UnkIntList *list) {
 UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags) {
     if (list != NULL) {
         if (list->head != NULL) {
-            func_00341B00(list->head, 1);
+            __dt__10UnkIntNodeFv(list->head, 1);
             list->head = 0;
         }
         list->count = 0;

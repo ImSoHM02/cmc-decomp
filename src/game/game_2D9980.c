@@ -11,7 +11,7 @@ extern s32 D_00493868;
 extern u8 D_0050323B;
 extern u8 D_004906B9[];
 s32 func_002AD190(UnkStage *stage, s32 slot, s32 owner, u32 flags);
-void func_00341B00(void *node, s32 flags);
+void __dt__10UnkIntNodeFv(void *node, s32 flags);
 void func_00341CB0(UnkIdList *list, s32 value);
 }
 
@@ -361,7 +361,7 @@ s32 func_002DA450(void) {
                 second->follow = func_002AE5A0;
                 second->leader = first;
                 second->pose.t.flags |= 3;
-                func_00341B00(actor->unk210, 1);
+                __dt__10UnkIntNodeFv(actor->unk210, 1);
                 actor->unk210 = NULL;
                 actor->unk214 = 0;
                 func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(first));
@@ -394,7 +394,7 @@ s32 func_002DA450(void) {
                 entry->pose.t.flags |= 3;
                 UnkStageEntry_fade(entry, -1.0f);
                 func_00339460(entry, 9);
-                func_00341B00(actor->unk210, 1);
+                __dt__10UnkIntNodeFv(actor->unk210, 1);
                 actor->unk210 = NULL;
                 actor->unk214 = 0;
                 func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(lead));

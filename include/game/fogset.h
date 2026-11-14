@@ -10,9 +10,9 @@
 
 /* hand: rename48. The scene's fog (0x28 bytes, D_005040E8; made by func_002A96B0 and
  * func_002A9900, deleted by func_002A97E0): an attribute set holding a fog attribute and a fog
- * state, created disabled. game_378090's UnkFade (func_00379360-func_003794F0) and game_2CB350's
- * UnkView are views of the same object: the colour and position at 0x0C-0x20 are copied into
- * the fog's colour and near/far values, bit 0 of 0x24 marks a pending copy. */
+ * state, created disabled. func_00379360-func_003794F0 (game_378090) animate it: the colour and
+ * position at 0x0C-0x20 are copied into the fog's colour and near/far values once the state is
+ * enabled, bit 0 of 0x24 marks a pending copy (hand: rename49, was UnkFade and UnkView). */
 class UnkFogSet {
 public:
     /* 0x00 */ igRef<igAttrSet> set;

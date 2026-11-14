@@ -29,7 +29,7 @@ typedef struct UnkLightSet {
     };
 } UnkLightSet;
 
-/* The scene's double-buffered vertex arrays (UnkScene 0x18448; func_00321470 destroys the
+/* The scene's double-buffered vertex arrays (UnkScene 0x18448; its destructor destroys the
  * members in reverse order, the two arrays with their element types' destructors). */
 typedef struct UnkVertexBuffers {
     /* 0x00 */ igRef<igPrimLengthArray> arrays1[2]; /* the strip lengths (visual context slot 0xF4) */
@@ -209,6 +209,7 @@ void func_00213830(UnkAttr *attr, f32 value);
 void func_00213880(UnkAttr *attr, f32 value);
 void func_001EA350(void);
 void func_0010A3D0(void);
+/* __dt__17igRef<9igAttrSet>Fv (0x227E90, alchemy_1DDC30's copy); C can't spell the name. */
 void func_00227E90(void);
 void __construct_array(void *array, void (*ctor)(void), void (*dtor)(void), u32 size, u32 count);
 void func_002AFC10(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
@@ -305,7 +306,7 @@ UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg);
 u16 func_00322090(UnkScene *scene, s32 light);
 void func_0031DED0(UnkLayer2D *mgr, UnkUnit **units, s32 count, s32 sort);
 void func_00322340(UnkScene *scene);
-UnkScene *func_00321470(UnkScene *scene, s32 flags);
+UnkScene *__dt__8UnkSceneFv(UnkScene *scene, s32 flags);
 /* unit prototypes end */
 
 }
@@ -881,9 +882,8 @@ UnkSlot4 *func_00321460(UnkSlot4 *slot) {
     return slot;
 }
 
-/* @func_00321470 */
 #ifdef NON_MATCHING
-UnkScene *func_00321470(UnkScene *scene, s32 flags) {
+UnkScene *__dt__8UnkSceneFv(UnkScene *scene, s32 flags) {
     s32 i;
     if (scene) {
         igObjectRef::release(scene->obj98);
@@ -912,7 +912,7 @@ UnkScene *func_00321470(UnkScene *scene, s32 flags) {
     return scene;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321470);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __dt__8UnkSceneFv);
 #endif
 
 void func_00321910(UnkScene *scene) {

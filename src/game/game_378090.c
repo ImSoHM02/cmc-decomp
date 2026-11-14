@@ -36,48 +36,6 @@ typedef struct UnkChance {
     u8 failed : 1;
 } UnkChance;
 
-/* The object func_003794E0-func_003794F0 animate: a colour and a position, copied to the node at
- * 0x04 once the state at 0x08 is ready. */
-typedef struct UnkFadeNode {
-    /* 0x00 */ char pad00[0x10];
-    /* 0x10 */ f32 x;
-    /* 0x14 */ f32 y;
-    /* 0x18 */ char pad18[4];
-    /* 0x1C */ f32 r;
-    /* 0x20 */ f32 g;
-    /* 0x24 */ f32 b;
-    /* 0x28 */ f32 a;
-
-    void setPos(f32 nx, f32 ny) {
-        x = nx;
-        y = ny;
-    }
-    void setColor(f32 nr, f32 ng, f32 nb) {
-        r = nr;
-        g = ng;
-        b = nb;
-        a = 1.0f;
-    }
-} UnkFadeNode;
-
-typedef struct UnkFadeState {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ u8 ready;
-} UnkFadeState;
-
-typedef struct UnkFade {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ UnkFadeNode *node;
-    /* 0x08 */ UnkFadeState *state;
-    /* 0x0C */ f32 r;
-    /* 0x10 */ f32 g;
-    /* 0x14 */ f32 b;
-    /* 0x18 */ f32 a;
-    /* 0x1C */ f32 x;
-    /* 0x20 */ f32 y;
-    /* 0x24 */ s32 flags;
-} UnkFade;
-
 typedef struct UnkFadeColor {
     f32 r;
     f32 g;
@@ -120,7 +78,7 @@ extern s32 (*jtbl_004174A0[])(void);
 
 void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
-void func_002B6360(void *value, void (*callback)(void *, UnkFade *), UnkFade *arg);
+void func_002B6360(void *value, void (*callback)(void *, UnkFogSet *), UnkFogSet *arg);
 void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 s32 func_00318890(u16 flag);
 s32 func_003189D0(u16 first, u16 count);
@@ -151,10 +109,10 @@ void func_00378280(u8 side);
 void func_003782D0(u8 side, s16 a, s16 b, const UnkBytes4 *arg3);
 void func_00378300(u8 side, s32 i, s16 v);
 void func_00378330(u8 side, s32 i);
-void func_00379360(UnkFade *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
-void func_00379400(UnkFade *fade, s32 arg1, s32 arg2, f32 x, f32 y);
-void func_003794E0(void *value, UnkFade *fade);
-void func_003794F0(UnkFade *fade);
+void func_00379360(UnkFogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
+void func_00379400(UnkFogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y);
+void func_003794E0(void *value, UnkFogSet *fade);
+void func_003794F0(UnkFogSet *fade);
 s32 func_00379550(s32 *ref, s32 arg);
 s32 func_00379590(s32 *ref);
 s32 func_003795D0(void);
@@ -284,28 +242,28 @@ UnkFogSet::~UnkFogSet() {
 }
 
 extern "C" {
-void func_00379360(UnkFade *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
+void func_00379360(UnkFogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
 }
 
-void func_00379360(UnkFade *fade, const UnkFadeColor *color, s32 arg2, s32 arg3) {
+void func_00379360(UnkFogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3) {
     UnkFadeColor c = *color;
     if (arg2 == 0) {
         fade->r = c.r;
         fade->g = c.g;
         fade->b = c.b;
         fade->a = c.a;
-        fade->node->setColor(c.r, c.g, c.b);
+        fade->fog->_color.set(c.r, c.g, c.b, 1.0f);
     } else {
         func_002B61D0(&fade->r, &c, arg2, 10, arg3);
     }
 }
 
-void func_00379400(UnkFade *fade, s32 arg1, s32 arg2, f32 x, f32 y) {
+void func_00379400(UnkFogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y) {
     f32 *anim;
     if (arg1 == 0) {
         fade->x = x;
         fade->y = y;
-        fade->node->setPos(x, y);
+        fade->fog->setRange(x, y);
     } else {
         anim = 0;
         if (func_002B61D0(&fade->x, &x, arg1, 7, arg2) != 0) {
@@ -320,14 +278,14 @@ void func_00379400(UnkFade *fade, s32 arg1, s32 arg2, f32 x, f32 y) {
     }
 }
 
-void func_003794E0(void *value, UnkFade *fade) {
+void func_003794E0(void *value, UnkFogSet *fade) {
     fade->flags |= 1;
 }
 
-void func_003794F0(UnkFade *fade) {
-    if (fade->state->ready != 0) {
-        fade->node->setPos(fade->x, fade->y);
-        fade->node->setColor(fade->r, fade->g, fade->b);
+void func_003794F0(UnkFogSet *fade) {
+    if (fade->state->_enabled) {
+        fade->fog->setRange(fade->x, fade->y);
+        fade->fog->_color.set(fade->r, fade->g, fade->b, 1.0f);
         fade->flags &= ~1;
     }
 }
