@@ -32,7 +32,7 @@ struct UnkCamNode {
     /* 0x084 */ f32 unk84;
     /* 0x088 */ igMatrix44f projection; /* func_002B3060 */
     /* 0x0C8 */ igMatrix44f matrix; /* game_32B1C0 */
-    /* 0x108 */ char pad108[0x40];
+    /* 0x108 */ igMatrix44f view; /* func_002B38F0: matrix turned half a circle about D_004372F8 */
     /* 0x148 */ s32 mode;
     /* 0x14C */ u32 flags;
     /* 0x150 */ f32 unk150;
@@ -44,7 +44,11 @@ struct UnkCamNode {
     /* 0x168 */ f32 unk168;
     /* 0x16C */ f32 unk16C;
     /* 0x170 */ UnkCamHandler handler;
-    /* 0x174 */ char pad174[0x14];
+    /* 0x174 */ void *device; /* the line strip func_002B38F0 draws (flag 0x20) */
+    /* 0x178 */ void *unk178;
+    /* 0x17C */ struct UnkVtxUv *points;
+    /* 0x180 */ s32 count;
+    /* 0x184 */ u8 color[4];
     /* 0x188 */ s32 unk188;
     /* 0x18C */ s32 unk18C;
     /* 0x190 */ igVec3f unk190; /* func_002B4710: the offset swings between these two */

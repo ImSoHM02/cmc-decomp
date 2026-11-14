@@ -330,6 +330,15 @@ void func_00316710(void *device, s32 start, UnkVtxUv *points, UnkVtxColor *color
 }
 
 #ifdef NON_MATCHING
+extern "C" {
+void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
+void func_001DA850(igMatrix44f *m, const igVec3f *axis, f32 angle);
+igResult func_001DB2E0(igMatrix44f *dst, igMatrix44f *src);
+void func_002B3AD0(UnkCamNode *cam);
+void func_002B3B80(UnkCamNode *cam);
+void func_002B4890(UnkCamNode *cam);
+}
+extern igVec3f D_004372F8;
 /* Closes the strip (the point after the last is the first) and draws it, in its colour when
  * flag 0x40000 is set, else black. */
 extern "C" void func_002B3840(UnkStrip2B3 *strip) {

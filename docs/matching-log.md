@@ -8295,3 +8295,20 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   `func_00353810` (game_34A070, registers only: 6 lines).
 - Not started: `func_002DE910` (game_2D9980, the thread-to-state member copy: two copy loops by 2,
   the 0x74 block copied twice; needs wrapped array members, look at func_002DEE10 too).
+
+## gamemid3
+
+- Screened game_3B1960, game_2AFC10, game_337FF0, game_309F50, game_2B2C00, game_300F70 and
+  game_3AC190 with `nopscan.py`: 26 of 29 band functions show difference 33. No exact bodies.
+- `func_002B38F0` (game_2B2C00, guarded, 2 lines): the camera node's frame. The strip draw is
+  `func_002B3840` inlined by the game (`-inline auto`); a module-local inline helper with its body
+  put the colour local above the `igResult` temporary (12 to 5). Typing 0x108 as
+  `igMatrix44f view` (was `char pad108[0x40]`, one cast use in game_2BB7A0 updated) fixed the
+  hidden-result call's argument order: the cast argument was evaluated first (5 to 2).
+  Left: a scheduler tie on `t1 = 0` / `t0 = count + 1` before `jal func_00316710`.
+- `func_003B48D0`, `func_003B40A0` (game_3B1960, guarded twins): `bool found` for the game's
+  `daddiu`, declaration order for s0..s4, `u32 id` in `func_0038D180`'s unit prototype, `u16
+  D_005051AC` for an `lhu` of an s16 field; `D_0048FF7C` split-name view. Left: the item's `id`
+  read through its own `addiu`; see the rows.
+- Construct for a ruling: the module-local inline helper `drawStrip2B3` duplicating the guarded
+  `func_002B3840`'s body (the game inlines that function into its caller).
