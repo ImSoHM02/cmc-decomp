@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/actor.h"
+#include "alchemy/igVisualContext.h"
 #include <math.h>
 
 /* The first functions of the game region. Compiled as C++ (configure.py), so functions that
@@ -73,8 +74,13 @@ typedef struct UnkBigSub {
     /* 0x168 */ void *unk168;
 } UnkBigSub;
 
+/* The scene (game_31DE60's UnkScene, D_00486518). */
 typedef struct UnkBig {
-    /* 0x00000 */ char pad00000[0x18474];
+    /* 0x00000 */ char pad00000[0x94];
+    /* 0x00094 */ igVisualContext *context;
+    /* 0x00098 */ char pad00098[0x183CC];
+    /* 0x18464 */ u16 lightMask;
+    /* 0x18466 */ char pad18466[0xE];
     /* 0x18474 */ u32 unk18474; /* low byte cleared by func_002A9BB0 */
     /* 0x18478 */ UnkBigSub sub;
 } UnkBig;
@@ -239,7 +245,6 @@ void func_001DA430(f32 radians);
 void func_001DA850(f32 radians);
 void func_001DAA00(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far);
 void func_001DBAC0(s32 arg0, s32 arg1);
-void func_0015F5D0(UnkRefObject *object);
 void func_00322A80(void *object, s32 flags);
 void func_002A8120(UnkView *view);
 UnkRefSlot *func_002A8AA0(UnkRefSlot *slot, UnkRefObject *object);
@@ -398,7 +403,7 @@ UnkRefSlot *func_002A8AA0(UnkRefSlot *slot, UnkRefObject *object) {
     if (old != NULL) {
         old->refCount--;
         if ((old->refCount & 0x7FFFFF) == 0) {
-            func_0015F5D0(old);
+            func_0015F5D0((igObject *)old);
         }
     }
     slot->object = object;
@@ -660,7 +665,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9CD0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9E20);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA4B0);
+extern "C" {
+void func_00321DB0(UnkBig *scene);
+void func_003224B0(UnkBig *scene);
+u16 func_00322090(UnkBig *scene, s32 light);
+void func_00321F60(UnkBig *scene, u32 bits);
+void func_0031DE60(void *mgr);
+extern void *D_004FE0D0;
+}
+/* Redraws the scene's commands for one light (every light for -1) when that light is on,
+ * then puts the visual context's states back. */
+extern "C" void func_002AA4B0(UnkBig *scene, s32 light) {
+    igMatrix44f matrix;
+
+    if (light == -1 || ((1 << light) & scene->lightMask)) {
+        func_00321DB0(scene);
+        if (light == -1) {
+            scene->context->vfunc2B4(2);
+        }
+        func_003224B0(scene);
+        D_00486518->context->vfunc370(false);
+        func_00322090(scene, light);
+        if (D_004FE0D0 != NULL) {
+            func_0031DE60(D_004FE0D0);
+        }
+        func_00321F60(D_00486518, 0);
+        D_00486518->context->vfunc1C8(0, false);
+        D_00486518->context->vfunc25C(4);
+        D_00486518->context->vfunc264(5);
+        D_00486518->context->vfunc398(true);
+        D_00486518->context->vfunc370(true);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA630);
 
@@ -709,7 +745,7 @@ extern "C" void func_002AA850(void) {
     if (old != NULL) {
         old->refCount--;
         if ((old->refCount & 0x7FFFFF) == 0) {
-            func_0015F5D0(old);
+            func_0015F5D0((igObject *)old);
         }
     }
     D_00486808 = object;
