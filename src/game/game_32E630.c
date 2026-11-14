@@ -349,7 +349,43 @@ s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value) {
     return 0;
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: count/size and value/offset colouring swapped, two loop nops missing; see docs/hard-functions.md */
+/* Grows the array's storage to hold `count` references, rounded up to 4 (func_0032E8A0,
+ * func_0032E9E0). */
+static inline void UnkRefArray_grow(UnkRefArray *array, s32 count) {
+    u32 size;
+
+    if (array->count < count) {
+        count = (count + 3) & ~3;
+        size = count * sizeof(UnkObjRef);
+        if (array->count == 0) {
+            if (array->data != NULL) {
+                UnkRefArray_free(array->data);
+            }
+            array->data = (UnkObjRef *)func_0014F490(size, 1);
+        } else {
+            array->data = (UnkObjRef *)func_0014F4F0(array->data, size);
+            memset(&array->data[array->count], 0, (count - array->count) * sizeof(UnkObjRef));
+        }
+        array->count = count;
+    }
+}
+
+/* Copies `from`'s references into `array`, growing it to `from`'s length first. */
+extern "C" void func_0032E9E0(UnkRefArray *array, UnkRefArray *from) {
+    s32 i;
+
+    if (array->count < from->count) {
+        UnkRefArray_grow(array, from->count);
+    }
+    for (i = 0; i < from->count; i++) {
+        array->data[i] = from->data[i];
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E9E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EB50);
 
