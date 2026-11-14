@@ -392,21 +392,19 @@ s32 func_002D0710(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D0720);
 
-#ifdef NON_MATCHING
 /* Copies actor op[1]'s state (0x134-0x16F) and card data (0x24 bytes) to actor op[0]. */
 s32 func_002D09A0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    UnkActor *dst = &D_004FEA30[(u8)func_0032E310(op[0], 0)];
-    UnkActor *src = &D_004FEA30[(u8)func_0032E310(op[1], 0)];
+    u8 to = func_0032E310(op[0], 0);
+    u8 from = func_0032E310(op[1], 0);
+    UnkActor *dst = &D_004FEA30[to];
+    UnkActor *src = &D_004FEA30[from];
 
     memcpy(&dst->pad134, &src->pad134, 0x3C);
     memcpy(dst->info, src->info, 0x24);
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D09A0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D0A70);
 
