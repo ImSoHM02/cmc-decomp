@@ -9577,16 +9577,16 @@ public:
     virtual void vfunc9C(); /* 0x9C (alch128) */
     virtual void vfuncA0(); /* 0xA0 func_00155C00 */ /* hand: rename47 */
     virtual void vfuncA4(); /* 0xA4 func_00155DF0 */ /* hand: rename47 */
-    virtual void vfuncA8(); /* 0xA8 func_00155E00 */ /* hand: rename47 */
+    virtual void vfuncA8(); /* 0xA8 func_00155E00; void() confirmed (alch472: no argument read, no result; callers pass only this) */ /* hand: rename47 */
     virtual void vfuncAC(); /* 0xAC func_00155F20 */ /* hand: rename47 */
     virtual igResult vfuncB0(); /* 0xB0 returns a result (func_00135790 passes a result slot; alch400) */ /* func_00155FA0 */ /* hand: rename47 */
     virtual void vfuncB4(); /* 0xB4 func_001567F0 */ /* hand: rename47 */
     virtual igResult vfuncB8(igRegistry* registry, const char* section); /* 0xB8 func_001568F0 */ /* hand: rename47 */
-    virtual void vfuncBC(); /* 0xBC func_00156E70 */ /* hand: rename47 */
+    virtual void vfuncBC(); /* 0xBC func_00156E70; void() confirmed by its matched body (alch472) */ /* hand: rename47 */
     virtual igResult vfuncC0(); /* 0xC0 func_00156F00 */ /* hand: rename47 */
     virtual igResult vfuncC4(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */ /* func_00156F10 */ /* hand: rename47 */
     virtual void vfuncC8(int index); /* 0xC8: called for each record */ /* func_001575E0 */ /* hand: rename47 */
-    virtual void vfuncCC(); /* 0xCC func_00157810 */ /* hand: rename47 */
+    virtual void vfuncCC(); /* 0xCC func_00157810; void() confirmed (alch472: a1-a3 written before read, no result on every path) */ /* hand: rename47 */
     virtual void vfuncD0(); /* 0xD0 func_00158190 */ /* hand: rename47 */
     virtual void vfuncD4(); /* 0xD4 func_001585E0 */ /* hand: rename47 */
     virtual igResult vfuncD8(unsigned int group, int release); /* 0xD8 func_00158780 */ /* hand: rename47 */
@@ -18426,7 +18426,20 @@ igResult igNamedPoolTable::vfuncB8(igRegistry* registry, const char* section) {
     return D_0042B270;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__16igNamedPoolTableFv);
+/* igNamedPoolTable slot 0xBC: clears the records' pool infos and releases the context info.
+   The loop never steps record, so only record 0's info is cleared; the target keeps the
+   single store and the loop's branch shape (alch472). */
+void igNamedPoolTable::vfuncBC() {
+    int i;
+    igNamedPoolRecord* record = this->_records;
+    for (i = 0; i < 24; i++) {
+        record->_object84 = NULL;
+    }
+    if (this->_contextInfo) {
+        func_00159790(this->_contextInfo);
+        this->_contextInfo = NULL;
+    }
+}
 
 igResult igNamedPoolTable::vfuncC0() {
     return D_0042B270;
@@ -24200,10 +24213,8 @@ extern "C" void func_0016B180(igStringObj* string) {
     }
 }
 
-#ifdef NON_MATCHING
 /* Whether the string ends in extension (with or without its leading dot) after a dot,
-   ignoring case. The second early return branches to the frame restore with a nop where the
-   original fills the slot from the epilogue (row in hard-functions.md). */
+   ignoring case. */
 extern "C" bool func_0016B220(igStringObj* string, const char* extension) {
     unsigned int length;
     const char* buffer;
@@ -24228,11 +24239,11 @@ extern "C" bool func_0016B220(igStringObj* string, const char* extension) {
     if (buffer[offset - dot] != '.') {
         return false;
     }
-    return strcasecmp(buffer + offset, extension) == 0;
+    if (strcasecmp(buffer + offset, extension) == 0) {
+        return true;
+    }
+    return false;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B220);
-#endif
 
 /* Removes length characters at position from the string; false when the range is outside it. */
 extern "C" bool func_0016B2D0(igStringObj* string, unsigned int position, int length) {

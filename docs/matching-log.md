@@ -8074,3 +8074,20 @@ alchemy_1DDC30, the transform node's render-to-texture fields, then `func_00223E
 - Full build: the alchemy unit links byte-identical; the build still fails only on game_37E970's
   18 bytes at 0x382508 (`func_003823D0`, type2's open question), also after deleting and rebuilding
   that object once.
+
+## alch472
+igNamedPoolTable's remaining slots and the upper half's rows (alchemy_1169E0, base 01c74bf2).
+- igNamedPoolTable `vfuncBC` (0x156E70, 132 bytes): exact and bare. The target computes
+  `this + 0x14` once, stores 0 at its +0x84 and keeps a loop's branch shape (`b` to a bottom block
+  holding the store, `b` back) with no counter: a 24-pass loop over `record->_object84 = NULL;`
+  that never steps `record` (a game bug; the compiler hoists the invariant store and drops the
+  empty loop). Then the context info's release as in `vfuncB8`. Tries: a one-pass loop with the
+  release and a `return` inside (30 lines, the loop folds away), a stepped pointer (30), a loop
+  with `break` (30).
+- Slots 0xA8, 0xBC, 0xCC: `void()` is their signature (no argument register read before being
+  written, no result on any path; callers pass only `this`); no symbol change.
+- `func_0016B220` (172 bytes): exact and bare with `if (strcasecmp(...) == 0) return true;
+  return false;` as the last test (alch469's draft otherwise); a `result` local set in an `if`
+  gave 23 lines.
+- Not started: 0xA8 is `func_00155E00` (skip list: its `nop`s), 0xB0/0xC4/0xCC are
+  `func_00155FA0`/`func_00156F10`/`func_00157810` (skip list), so target 1 left only 0xBC.
