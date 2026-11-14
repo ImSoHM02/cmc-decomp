@@ -888,6 +888,50 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0D70);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0E00);
 
+/* A duelist record of the battle state block (0x54 bytes from D_0048FDE0 + 0x8A0; the two
+ * records are cleared together with 0xA8 bytes by func_002F1650). */
+typedef struct UnkDuelist {
+    /* 0x00 */ u8 name[0x28];
+    /* 0x28 */ s16 unk28;
+    /* 0x2A */ s16 unk2A;
+    /* 0x2C */ char pad2C[0xA];
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ char pad37;
+    /* 0x38 */ u8 unk38;
+    /* 0x39 */ u8 unk39;
+    /* 0x3A */ u8 unk3A;
+    /* 0x3B */ u8 unk3B;
+    /* 0x3C */ u8 unk3C;
+    /* 0x3D */ u8 unk3D;
+    /* 0x3E */ char pad3E[2];
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ u8 unk44_0 : 1;
+    /* 0x44 */ u8 unk44_1 : 1;
+    /* 0x44 */ u8 unk44_2 : 6;
+    /* 0x45 */ u8 unk45;
+    /* 0x46 */ s16 unk46;
+    /* 0x48 */ s16 unk48;
+    /* 0x4A */ s16 unk4A;
+    /* 0x4C */ u8 unk4C_0 : 4;
+    /* 0x4C */ u8 unk4C_4 : 4;
+    /* 0x4D */ u8 unk4D_0 : 4;
+    /* 0x4D */ u8 unk4D_4 : 2;
+    /* 0x4D */ u8 unk4D_6 : 2;
+    /* 0x4E */ char pad4E[2];
+    /* 0x50 */ s32 unk50;
+} UnkDuelist;
+
+extern "C" {
+extern UnkDuelist D_00490680[2];
+extern u8 D_0048FF78[];
+extern u8 D_004900B8[];
+extern u8 D_00490180[];
+extern u8 D_00490728[];
+extern u8 D_00490CE8[];
+extern u8 D_004917D8[];
+extern u8 D_00492458[];
+
+}
 extern "C" s32 func_002F1610(void);
 extern "C" s32 func_002F1620(void);
 
@@ -911,7 +955,238 @@ s32 func_002F1630(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Battle opcode (sub-opcode D_0048FD40.args[0]): sets up the debug duel. 0 sets the duel
+ * defaults (two duelists named "MILLENARY SYMBOL", 500 points each) and the settings bits, 1
+ * clears the battle state block first, 2 only clears it; then sets flag 0x4DC and clears 0x4A7. */
+extern "C" s32 func_002F1650(void) {
+    extern UnkScriptSave D_00492460;
+    s32 off = 0;
+
+    s32 step = D_0048FD40.args[0];
+
+    if (step == 0) {
+        D_0048FDE0.vars.unk186 = 0;
+        D_0048FDE0.vars.unk187 = 0x80;
+        D_0048FDE0.unk0 = 500;
+        D_0048FDE0.vars.unk14C = 1;
+        D_0048FDE0.vars.unk14A = 0;
+        D_00492640.bit0 = 1;
+        D_00492640.bit1 = 1;
+        D_00492640.bit2 = off;
+        D_00492640.bit3 = off;
+        func_00318810(0x403);
+        D_00492640.bit4 = off;
+        D_00492640.bit5 = 1;
+        D_0048FF24 = 0xFFFF;
+        D_00493370.unk1_3 = off;
+        D_00493370.unk1_4 = off;
+        D_00493370.skipText = off;
+        D_00493370.unk1_6 = off;
+        D_00493370.unk1_7 = off;
+        D_00493370.unk2_5 = off;
+        D_00490680[0].name[0] = 'M';
+        D_00490680[0].name[1] = 'I';
+        D_00490680[0].name[2] = 'L';
+        D_00490680[0].name[3] = 'L';
+        D_00490680[0].name[4] = 'E';
+        D_00490680[0].name[5] = 'N';
+        D_00490680[0].name[6] = 'A';
+        D_00490680[0].name[7] = 'R';
+        D_00490680[0].name[8] = 'Y';
+        D_00490680[0].name[9] = ' ';
+        D_00490680[0].name[10] = 'S';
+        D_00490680[0].name[11] = 'Y';
+        D_00490680[0].name[12] = 'M';
+        D_00490680[0].name[13] = 'B';
+        D_00490680[0].name[14] = 'O';
+        D_00490680[0].name[15] = 'L';
+        D_00490680[0].name[16] = 0x1F;
+        D_00490680[1].name[0] = 'M';
+        D_00490680[1].name[1] = 'I';
+        D_00490680[1].name[2] = 'L';
+        D_00490680[1].name[3] = 'L';
+        D_00490680[1].name[4] = 'E';
+        D_00490680[1].name[5] = 'N';
+        D_00490680[1].name[6] = 'A';
+        D_00490680[1].name[7] = 'R';
+        D_00490680[1].name[8] = 'Y';
+        D_00490680[1].name[9] = ' ';
+        D_00490680[1].name[10] = 'S';
+        D_00490680[1].name[11] = 'Y';
+        D_00490680[1].name[12] = 'M';
+        D_00490680[1].name[13] = 'B';
+        D_00490680[1].name[14] = 'O';
+        D_00490680[1].name[15] = 'L';
+        D_00490680[1].name[16] = 0x1F;
+        D_00490680[0].unk28 = 0;
+        D_00490680[0].unk2A = 500;
+        D_00490680[0].unk39 = 1;
+        D_00490680[0].unk3B = 2;
+        D_00490680[0].unk3A = 2;
+        D_00490680[0].unk36 = 6;
+        D_00490680[0].unk38 = 1;
+        D_00490680[0].unk50 = 0;
+        D_00490680[0].unk3D = 0;
+        D_00490680[0].unk40 = 0;
+        D_00490680[0].unk44_0 = off;
+        D_00490680[0].unk44_1 = off;
+        D_00490680[0].unk44_2 = off;
+        D_00490680[0].unk4D_4 = off;
+        D_00490680[0].unk48 = 0xE6;
+        D_00490680[0].unk46 = 0x82;
+        D_00490680[0].unk4A = 0x1E;
+        D_00490680[0].unk45 = 0x14;
+        D_00490680[0].unk4C_0 = off;
+        D_00490680[0].unk4C_4 = off;
+        D_00490680[0].unk4D_0 = off;
+        D_00490680[0].unk3C = D_00490680[0].unk45;
+        D_00490680[1].unk28 = 0;
+        D_00490680[1].unk2A = 500;
+        D_00490680[1].unk39 = 0;
+        D_00490680[1].unk3B = 0;
+        D_00490680[1].unk3A = 0;
+        D_00490680[1].unk36 = 6;
+        D_00490680[1].unk38 = 0x12;
+        D_00490680[1].unk50 = 0;
+        D_00490680[1].unk3D = 0;
+        D_00490680[1].unk40 = 0;
+        D_00490680[1].unk44_0 = off;
+        D_00490680[1].unk44_1 = off;
+        D_00490680[1].unk44_2 = off;
+        D_00490680[1].unk4D_4 = off;
+        D_00490680[1].unk48 = 500;
+        D_00490680[1].unk46 = 100;
+        D_00490680[1].unk4A = 0x1E;
+        D_00490680[1].unk45 = 0x32;
+        D_00490680[1].unk4C_0 = off;
+        D_00490680[1].unk4C_4 = off;
+        D_00490680[1].unk4D_0 = off;
+        D_00490680[1].unk3C = D_00490680[1].unk45;
+        D_0048FDE0.vars.stage = 1;
+        D_0048FDE0.vars.bits18A.bit0 = off;
+        D_0048FDE0.vars.bits18A.bit1 = off;
+        D_0048FF38 = 0;
+    } else if (step == 1) {
+        memset(D_0048FDE0.flags, 0, 0x140);
+        memset(D_0048FF78, 0, 0x140);
+        memset(D_004900B8, 0, 0xC8);
+        memset(D_00490180, 0, 0x500);
+        memset(D_00490680, 0, 0xA8);
+        memset(D_00490728, 0, 0x5C0);
+        memset(D_00490CE8, 0, 0xAF0);
+        memset(D_004917D8, 0, 0xC80);
+        memset(D_00492458, 0, 8);
+        memset(&D_00492460, 0, 0x1E0);
+        D_0048FDE0.vars.unk186 = 0;
+        D_0048FDE0.vars.unk187 = 0x80;
+        D_0048FDE0.unk0 = 500;
+        D_0048FDE0.vars.unk14C = 1;
+        D_0048FDE0.vars.unk14A = 0;
+        D_00492640.bit5 = 1;
+        D_0048FF24 = 0xFFFF;
+        D_00490680[0].name[0] = 'M';
+        D_00490680[0].name[1] = 'I';
+        D_00490680[0].name[2] = 'L';
+        D_00490680[0].name[3] = 'L';
+        D_00490680[0].name[4] = 'E';
+        D_00490680[0].name[5] = 'N';
+        D_00490680[0].name[6] = 'A';
+        D_00490680[0].name[7] = 'R';
+        D_00490680[0].name[8] = 'Y';
+        D_00490680[0].name[9] = ' ';
+        D_00490680[0].name[10] = 'S';
+        D_00490680[0].name[11] = 'Y';
+        D_00490680[0].name[12] = 'M';
+        D_00490680[0].name[13] = 'B';
+        D_00490680[0].name[14] = 'O';
+        D_00490680[0].name[15] = 'L';
+        D_00490680[0].name[16] = 0x1F;
+        D_00490680[1].name[0] = 'M';
+        D_00490680[1].name[1] = 'I';
+        D_00490680[1].name[2] = 'L';
+        D_00490680[1].name[3] = 'L';
+        D_00490680[1].name[4] = 'E';
+        D_00490680[1].name[5] = 'N';
+        D_00490680[1].name[6] = 'A';
+        D_00490680[1].name[7] = 'R';
+        D_00490680[1].name[8] = 'Y';
+        D_00490680[1].name[9] = ' ';
+        D_00490680[1].name[10] = 'S';
+        D_00490680[1].name[11] = 'Y';
+        D_00490680[1].name[12] = 'M';
+        D_00490680[1].name[13] = 'B';
+        D_00490680[1].name[14] = 'O';
+        D_00490680[1].name[15] = 'L';
+        D_00490680[1].name[16] = 0x1F;
+        D_00490680[0].unk28 = 0;
+        D_00490680[0].unk2A = 500;
+        D_00490680[0].unk39 = 1;
+        D_00490680[0].unk3B = 2;
+        D_00490680[0].unk3A = 2;
+        D_00490680[0].unk36 = 6;
+        D_00490680[0].unk38 = 1;
+        D_00490680[0].unk50 = 0;
+        D_00490680[0].unk3D = 0;
+        D_00490680[0].unk40 = 0;
+        D_00490680[0].unk44_0 = off;
+        D_00490680[0].unk44_1 = off;
+        D_00490680[0].unk44_2 = off;
+        D_00490680[0].unk4D_4 = off;
+        D_00490680[0].unk48 = 0xE6;
+        D_00490680[0].unk46 = 0x82;
+        D_00490680[0].unk4A = 0x1E;
+        D_00490680[0].unk45 = 0x14;
+        D_00490680[0].unk4C_0 = off;
+        D_00490680[0].unk4C_4 = off;
+        D_00490680[0].unk4D_0 = off;
+        D_00490680[0].unk3C = D_00490680[0].unk45;
+        D_00490680[1].unk28 = 0;
+        D_00490680[1].unk2A = 500;
+        D_00490680[1].unk39 = 0;
+        D_00490680[1].unk3B = 0;
+        D_00490680[1].unk3A = 0;
+        D_00490680[1].unk36 = 6;
+        D_00490680[1].unk38 = 0x12;
+        D_00490680[1].unk50 = 0;
+        D_00490680[1].unk3D = 0;
+        D_00490680[1].unk40 = 0;
+        D_00490680[1].unk44_0 = off;
+        D_00490680[1].unk44_1 = off;
+        D_00490680[1].unk44_2 = off;
+        D_00490680[1].unk4D_4 = off;
+        D_00490680[1].unk48 = 500;
+        D_00490680[1].unk46 = 100;
+        D_00490680[1].unk4A = 0x1E;
+        D_00490680[1].unk45 = 0x32;
+        D_00490680[1].unk4C_0 = off;
+        D_00490680[1].unk4C_4 = off;
+        D_00490680[1].unk4D_0 = off;
+        D_00490680[1].unk3C = D_00490680[1].unk45;
+        D_0048FDE0.vars.stage = 1;
+        D_0048FDE0.vars.bits18A.bit0 = off;
+        D_0048FDE0.vars.bits18A.bit1 = off;
+        D_0048FF38 = 0;
+    } else if (step == 2) {
+        memset(D_0048FDE0.flags, 0, 0x140);
+        memset(D_0048FF78, 0, 0x140);
+        memset(D_004900B8, 0, 0xC8);
+        memset(D_00490180, 0, 0x500);
+        memset(D_00490680, 0, 0xA8);
+        memset(D_00490728, 0, 0x5C0);
+        memset(D_00490CE8, 0, 0xAF0);
+        memset(D_004917D8, 0, 0xC80);
+        memset(D_00492458, 0, 8);
+        memset(&D_00492460, 0, 0x1E0);
+        D_0048FF38 = 0;
+    }
+    func_003187D0(0x4DC);
+    func_00318810(0x4A7);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1650);
+#endif
 
 extern "C" s32 func_002F2300(void) {
     s32 flag = (u16)((D_0048FD40.args[1] << 8) + D_0048FD40.args[0]);
