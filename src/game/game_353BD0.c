@@ -11,6 +11,16 @@
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
 extern "C" {
+extern u8 D_00416CD0[];
+extern u8 D_00416CD8[];
+extern u8 D_00416CE0[];
+extern u8 D_00416CE8[];
+extern u8 D_00416CF0[];
+extern u8 D_00416CF8[];
+extern u8 D_00416D00[];
+extern u8 D_00416D08[];
+extern u8 D_00416D10[];
+extern u8 D_00416D18[];
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
 u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_309F50 defines it with an s32 value (protos1 ruling). */
@@ -86,7 +96,7 @@ s32 func_003597E0(UnkTextBuf *pkt);
 s32 func_00359E30(UnkTextBuf *pkt);
 s32 func_00359F40(UnkTextBuf *pkt);
  s32 func_00353ED0(void);  s32 func_003543B0(void);
-s32 func_00354A60(void); s32 func_00355070(void); s32 func_003555E0(void); s32 func_00355970(void);
+s32 func_00354A60(UnkTextBuf *pkt); s32 func_00355070(void); s32 func_003555E0(void); s32 func_00355970(void);
  s32 func_00355E80(void); s32 func_003563C0(void); s32 func_003569E0(void);
 s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
 s32 func_00357A50(void);  s32 func_00357FC0(void); s32 func_00357FD0(void);
@@ -180,7 +190,105 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003542F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003543B0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00354A60);
+/* Message text: a ring of five entries (six once flag 0x4DC is set) from five letter tables,
+ * centred on the first side's base: the one before it, it, and the one after it. */
+s32 func_00354A60(UnkTextBuf *pkt) {
+    UnkBattleSide *side = D_004FDFD0->sides[0];
+    u8 count;
+    u8 *mid;
+    u8 *prevA;
+    u8 *prevB;
+    u8 *curA;
+    u8 *curB;
+
+    if (func_00318890(0x4DC)) {
+        mid = D_00416CF8;
+        prevA = D_00416D00;
+        prevB = D_00416D08;
+        curA = D_00416D10;
+        curB = D_00416D18;
+        count = 6;
+    } else {
+        mid = D_00416CD0;
+        prevA = D_00416CD8;
+        prevB = D_00416CE0;
+        curA = D_00416CE8;
+        curB = D_00416CF0;
+        count = 5;
+    }
+    if (side != NULL) {
+        s32 pos = side->base;
+
+        if (pos == 0) {
+            u16 offset = -0x10;
+
+            pkt->data[pkt->writePos++] = 0xF0;
+            func_0030A2E0(pkt, offset);
+            pkt->data[pkt->writePos++] = 0xF0;
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = prevA[count - 1];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = prevB[count - 1];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = curA[0];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = curB[0];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = mid[0];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = prevA[1];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = prevB[1];
+            func_0030A2E0(pkt, 0xFFF0);
+        } else {
+            u8 prev = (pos + count - 1) % count;
+            u8 next;
+            u16 offset = -0x10;
+
+            pkt->data[pkt->writePos++] = 0xF0;
+            func_0030A2E0(pkt, offset);
+            pkt->data[pkt->writePos++] = 0xF0;
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = prevA[prev];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = prevB[prev];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = curA[pos];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = curB[pos];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = mid[pos];
+            func_0030A2E0(pkt, 0xFFF0);
+            next = (pos + 1) % count;
+            pkt->data[pkt->writePos++] = prevA[next];
+            func_0030A2E0(pkt, 0xFFF0);
+            pkt->data[pkt->writePos++] = prevB[next];
+            func_0030A2E0(pkt, 0xFFF0);
+        }
+    } else {
+        u16 offset = -0x10;
+
+        pkt->data[pkt->writePos++] = 0xF0;
+        func_0030A2E0(pkt, offset);
+        pkt->data[pkt->writePos++] = 0xF0;
+        func_0030A2E0(pkt, 0xFFF0);
+        pkt->data[pkt->writePos++] = prevA[count - 1];
+        func_0030A2E0(pkt, 0xFFF0);
+        pkt->data[pkt->writePos++] = prevB[count - 1];
+        func_0030A2E0(pkt, 0xFFF0);
+        pkt->data[pkt->writePos++] = curA[0];
+        func_0030A2E0(pkt, 0xFFF0);
+        pkt->data[pkt->writePos++] = curB[0];
+        func_0030A2E0(pkt, 0xFFF0);
+        pkt->data[pkt->writePos++] = mid[0];
+        func_0030A2E0(pkt, 0xFFF0);
+        pkt->data[pkt->writePos++] = prevA[1];
+        func_0030A2E0(pkt, 0xFFF0);
+        pkt->data[pkt->writePos++] = prevB[1];
+        func_0030A2E0(pkt, 0xFFF0);
+    }
+    return 1;
+}
 
 s32 func_00354F90(UnkTextBuf *pkt) {
     if (D_0048FDE0.vars.side == 0) {
