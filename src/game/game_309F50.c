@@ -722,58 +722,53 @@ s32 func_0030E880(UnkTextWindow *win) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 s32 func_0030E8B0(UnkTextWindow *win, s32 reset) {
+    s32 i = 0;
     UnkBattleMgr *mgr = D_004FDFD0;
     UnkMsgTable *msgs = mgr->msgs;
     UnkBattleObj *owner;
-    s32 i = 0;
 
     while (msgs->windows[i] != win) {
         i++;
     }
     owner = (UnkBattleObj *)mgr->objs[(u8)i];
-    if (!(win->flags & 0x400000) && win->line2.data[win->line2.start] != 0x1F) {
-        return 0;
-    }
-    func_002AB330(D_00486550, 0x12);
-    func_00318810(0x4B4);
-    if ((win->flags & 0x400000) || D_00493370.skipText || D_00493370.unk1_4 ||
-        ((D_00486810->held & 0x800) && win->timer >= 30.0f) ||
-        ((D_00486810->pressed & 0x4000) && win->timer >= D_0049339C)) {
-        win->bit0 = 0;
-        if (reset) {
-            win->unk1A28 = 0;
-            win->unk1A2A = 0;
-            win->unk1A38 = 1.0f;
-            win->unk1A34 = 1.0f;
-            win->unk1A44 = 0;
-            func_0030F770(&win->line);
-            func_0030F770(&win->line2);
-            func_00311D40(win->glyphs);
+    if ((win->flags & 0x400000) || win->line2.data[win->line2.start] == 0x1F) {
+        func_002AB330(D_00486550, 0x12);
+        func_00318810(0x4B4);
+        if ((win->flags & 0x400000) || D_00493370.skipText || D_00493370.unk1_4 ||
+            ((D_00486810->held & 0x800) && win->timer >= 30.0f) ||
+            ((D_00486810->pressed & 0x4000) && win->timer >= D_0049339C)) {
+            win->bit0 = 0;
+            if (reset) {
+                win->unk1A28 = 0;
+                win->unk1A2A = 0;
+                win->unk1A38 = 1.0f;
+                win->unk1A34 = 1.0f;
+                win->unk1A44 = 0;
+                func_0030F770(&win->line);
+                func_0030F770(&win->line2);
+                func_00311D40(win->glyphs);
+            }
+            if (func_0030EB60(win) && func_0030EB80(win)) {
+                win->bit7 = 0;
+                owner->flags |= 4;
+            }
+            func_002FFA10();
+            if (func_002FF960()) {
+                func_002FFAC0();
+            }
+            return 1;
         }
-        if (func_0030EB60(win) && func_0030EB80(win)) {
-            win->bit7 = 0;
+        if (win->timer < win->unk1A40 || win->timer < 30.0f) {
+            win->timer += D_0049339C;
+        }
+        if (func_0030EB60(win) && !func_0030EB80(win)) {
+            win->bit7 = 1;
             owner->flags |= 4;
         }
-        func_002FFA10();
-        if (func_002FF960()) {
-            func_002FFAC0();
-        }
-        return 1;
-    }
-    if (win->timer < win->unk1A40 || win->timer < 30.0f) {
-        win->timer += D_0049339C;
-    }
-    if (func_0030EB60(win) && !func_0030EB80(win)) {
-        win->bit7 = 1;
-        owner->flags |= 4;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030E8B0);
-#endif
 
 s32 func_0030EB60(UnkTextWindow *win) {
     return win->bit6 != 0;
