@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/actor.h"
 #include "alchemy/igVisualContext.h"
+#include "alchemy/igVertexArray.h"
 #include <math.h>
 
 /* The first functions of the game region. Compiled as C++ (configure.py), so functions that
@@ -85,8 +86,14 @@ typedef struct UnkBig {
     /* 0x18478 */ UnkBigSub sub;
 } UnkBig;
 
+extern "C" {
+unsigned int func_001DC8D0(const igVec4f &color, int arg);
+}
 typedef struct UnkView {
-    /* 0x0000 */ char pad0000[0x100C];
+    /* 0x0000 */ char pad0000[0x1000];
+    /* 0x1000 */ igVisualContext *context;
+    /* 0x1004 */ igRef<igVertexArray> quads; /* func_002A83A0 */
+    /* 0x1008 */ char pad1008[0x4];
     /* 0x100C */ char projection[0x40];
 } UnkView;
 
@@ -387,7 +394,96 @@ void func_002A8120(UnkView *view) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8160);
 
+#ifdef NON_MATCHING
+/* Element k of a locked vertex array component. */
+template <class T> static inline T &vertexAt(igVertexArrayLock &lock, s32 k) {
+    return *(T *)((u32)lock._data + k * lock._stride);
+}
+
+/* Builds the view's vertex array: 80 quads of two triangles each (480 vertices), 8 units wide
+ * and 16 high side by side along x, white, facing +z, texture coordinates zero. */
+extern "C" void func_002A83A0(UnkView *view) {
+    igVertexArrayLock positions;
+    igVertexArrayLock normals;
+    igVertexArrayLock colors;
+    igVertexArrayLock uvs;
+    unsigned int format;
+    s32 i;
+
+    view->quads.instantiate(NULL);
+    format = 0;
+    format |= 1;
+    format |= 2;
+    format |= 4;
+    format &= 0xFFF0FFFF;
+    format |= 0x10000;
+    view->quads->vfunc58(&format, 480, 4, view->context);
+    func_001A6FF0(&positions);
+    func_001A6FF0(&normals);
+    func_001A6FF0(&colors);
+    func_001A6FF0(&uvs);
+    positions._component = 0;
+    positions._access = 0;
+    positions._first = 0;
+    positions._count = 480;
+    view->quads->vfunc64(&positions, 1);
+    colors._component = 2;
+    colors._access = 0;
+    colors._first = 0;
+    colors._count = 480;
+    view->quads->vfunc64(&colors, 1);
+    normals._component = 1;
+    normals._access = 0;
+    normals._first = 0;
+    normals._count = 480;
+    view->quads->vfunc64(&normals, 1);
+    uvs._component = 3;
+    uvs._access = 0;
+    uvs._first = 0;
+    uvs._count = 480;
+    view->quads->vfunc64(&uvs, 1);
+    for (i = 0; i < 480; i += 6) {
+        f32 x = (8.0f * i) / 6.0f;
+        f32 x8 = x + 8.0f;
+        s32 i1 = i + 1;
+        s32 i2 = i + 2;
+        s32 i3 = i + 3;
+        s32 i4 = i + 4;
+        s32 i5 = i + 5;
+
+        ((igVec3f *)(positions._data + i * positions._stride))->set(x, 0.0f, 0.0f);
+        ((igVec3f *)(positions._data + i1 * positions._stride))->set(x8, 0.0f, 0.0f);
+        ((igVec3f *)(positions._data + i2 * positions._stride))->set(x, 16.0f, 0.0f);
+        ((igVec3f *)(positions._data + i3 * positions._stride))->set(x8, 0.0f, 0.0f);
+        ((igVec3f *)(positions._data + i4 * positions._stride))->set(x8, 16.0f, 0.0f);
+        ((igVec3f *)(positions._data + i5 * positions._stride))->set(x, 16.0f, 0.0f);
+        vertexAt<u32>(colors, i) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i1) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i2) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i3) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i4) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i5) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<igVec3f>(normals, i).set(0.0f, 0.0f, 1.0f);
+        vertexAt<igVec3f>(normals, i1).set(0.0f, 0.0f, 1.0f);
+        vertexAt<igVec3f>(normals, i2).set(0.0f, 0.0f, 1.0f);
+        vertexAt<igVec3f>(normals, i3).set(0.0f, 0.0f, 1.0f);
+        vertexAt<igVec3f>(normals, i4).set(0.0f, 0.0f, 1.0f);
+        vertexAt<igVec3f>(normals, i5).set(0.0f, 0.0f, 1.0f);
+        vertexAt<igVec2f>(uvs, i).set(0.0f, 0.0f);
+        vertexAt<igVec2f>(uvs, i1).set(0.0f, 0.0f);
+        vertexAt<igVec2f>(uvs, i2).set(0.0f, 0.0f);
+        vertexAt<igVec2f>(uvs, i3).set(0.0f, 0.0f);
+        vertexAt<igVec2f>(uvs, i4).set(0.0f, 0.0f);
+        vertexAt<igVec2f>(uvs, i5).set(0.0f, 0.0f);
+    }
+    view->quads->vfunc68(&positions, 2);
+    view->quads->vfunc68(&colors, 2);
+    view->quads->vfunc68(&normals, 2);
+    view->quads->vfunc68(&uvs, 2);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A83A0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A89A0);
 

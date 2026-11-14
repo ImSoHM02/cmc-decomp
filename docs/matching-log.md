@@ -8365,3 +8365,8 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   0x18, `lhu` 0x16, `lh` 0x1A, `lbu` 0x1C) and `D_0041AB90[info->unk16]` byte 0x7 before the
   `blez`; it reads `unk142` with `lhu` (the header has `s16`), so the body needs a unit view of
   the actor fields 0x140-0x14C as well as of the info.
+
+## gamebig5
+- game_341B00 `func_00342090` exact (1,648 bytes, bare; full build OK). Levers: `u8 notMine`/`over` tested as `notMine != 0` and `over == 0` (the game masks the `u8` again at each test; `!over` and `bool` do not); `(u16)actor->unk140 > D_004906A8[...].unk00` (the game loads 0x140 first); `notMine = ... == ... ? 0 : 1`; an `UnkActorInfo *info` local assigned right before each block that reads byte 0x11 twice (one `lbu` for bit 1 and the kind; through `actor->info->` 2.3 keeps the address, not the value), `actor->info->` where the block reads it once after another test; the `UnkUnit` copy at sp+0x50 written as `func_0031C120(&unit, D_004FE0D0->units[0x2D])` ... `func_0031C370(&unit, 0)`; `func_003270B0`/`func_00393C50` take no arguments.
+- game_2A7270 `func_002A83A0` guarded, 13 lines, scheduling only (row). `(u32)lock._data + k * lock._stride` in a `vertexAt<T>` accessor numbers data before stride (83 -> 34 lines); a `const igVec4f &` prototype for `func_001DC8D0` gives each colour temporary its own slot; named `i1`..`i5` keep `i + k` in s1..s5 across the calls.
+- Not started: game_341B00 `func_003471F0` (460): `Actor_cardRecordId` four times, then a long `beq` chain on the record id (about 150 ids into 7 arms calling `func_0030B290(text, 0x4284/0x4285, ...)`): a big `switch`; write the case lists in the asm's compare order.
