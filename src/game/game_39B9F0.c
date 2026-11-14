@@ -211,7 +211,7 @@ UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, 
                               u8 arg7, u16 arg8, u8 arg9);
 void *__nw__FUi(u32 size);
 void func_003A4780(UnkPanelItem39 *item, s32 flags); UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags); s32 func_003A4CC0(void);
-s32 func_003A4E30(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EA0(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EF0(UnkPanelList39 *list); void *func_003A5010(void *obj, s32 flags);
+s32 func_003A4E30(UnkPanelList39 *list, s32 id, s32 *out); s32 func_003A4EA0(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EF0(UnkPanelList39 *list); void *func_003A5010(void *obj, s32 flags);
 s32 func_003A5350(void); s32 func_003A55E0(void); s32 func_003A5B00(void); s32 func_003A6150(void);
 
 }
@@ -910,7 +910,23 @@ extern "C" void func_003A4BC0(UnkPanelList39 *list, u8 arg1, u8 arg2, s16 arg3, 
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4CC0);
 
+#ifdef NON_MATCHING
+/* Finds the next panel item after *out whose byte 0 is id: stores its index in *out and
+ * returns 1, else 0. */
+s32 func_003A4E30(UnkPanelList39 *list, s32 id, s32 *out) {
+    s32 i;
+
+    for (i = *out + 1; i < 64; i++) {
+        if (list->items[i] != NULL && list->items[i]->unk00 == (u8)id) {
+            *out = i;
+            return 1;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4E30);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EA0);
 
