@@ -8186,3 +8186,23 @@ Lane gamesmall3 (2026-11-14), the game's 30-100-instruction functions, continued
 - Guarded: `func_002CB230` (game_2C3500, 42 lines: the `&D_004FEA30` address is loaded twice;
   equiv_check NOTE, behav_check OK; row in docs/hard-functions.md).
 - Full build: OK except the known path-dependent 0x382508-0x38251B (func_003823D0, pathdep1).
+
+## gamesmall4
+Lane gamesmall4 (2026-11-14), the untried 30-100-instruction functions of game_2B2C00 and
+game_2E7D50 (nopscan.py flagged every candidate of game_2FC0B0 and game_39B9F0 and two of
+game_2B2C00: difference 33, skipped).
+- Exact (bare): `func_002B3AD0` (game_2B2C00, 176 bytes): a camera node's view matrix, with an
+  `igMatrix44f` local (its constructor is the 0x1D9A20 call) and `igVec3f` locals.
+  `func_002B74C0` (game_2B2C00, 184 bytes): `igObjectList::setObject` out of line, one line.
+  `func_002B6B30` (game_2B2C00, 336 bytes): the game's setup calls; `new` written as
+  func_0014F420 plus its constructor; an `igLongTimer *` local for the `instantiateFromPool`
+  result (the global re-read missed); the stores to D_00493388 and D_00493398 keep their order
+  after the option bits only as fields of the `D_00493370` struct (UnkOptions grew to 0x2C;
+  as separate globals the scheduler hoists them). Literal 0 stores to the bitfields give the
+  game's `andi a1,zero,1`.
+  `func_002F2500` (game_2E7D50, 312 bytes): the compare-and-jump opcode; `s32` locals of
+  `(u16)` expressions and `(u16)` at each compared operand give the re-masks (ruling gamefresh28's form).
+  `func_002EFEC0` (game_2E7D50, 324 bytes): a 0x1C4-byte struct copy; POD sub-structs give the
+  game's all-loads-then-stores groups (`UnkVec4` 0x108, `UnkFloat2` pairs, `s16[4]` struct at 0x170),
+  a 15-word struct the copy loop; igVec4f's inline `operator=` interleaves instead.
+- Guarded: `func_002F5050` (game_2E7D50, 17 lines; the restore opcode, row in docs/hard-functions.md).

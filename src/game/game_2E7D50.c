@@ -697,8 +697,8 @@ extern "C" s32 func_002F2450(void) {
 }
 
 /* Script opcode: compares the game value in the second operand (its low 14 bits) with the
- * third, the top two bits picking the test (bits 14-15: 0 equal, 1 different, 2 below,
- * 3 above), and jumps to the s16 operand when it holds. */
+ * third, the top two bits picking the test (bits 14-15: 0 equal, 1 different, 2 above,
+ * 3 below; the game value against the third), and jumps to the s16 operand when it holds. */
 extern "C" s32 func_002F2500(void) {
     s32 value = (u16)((D_0048FD40.args[4] << 8) + D_0048FD40.args[3]);
     s32 id = (u16)((D_0048FD40.args[2] << 8) + D_0048FD40.args[1]);
