@@ -1121,7 +1121,55 @@ extern "C" void func_00340450(UnkBankList33D *list) {
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340450);
 #endif
 
+#ifdef NON_MATCHING
+extern "C" {
+void func_003224B0(UnkRenderer33D *scene);
+}
+
+/* Draws the CLUT quads (func_0033E320, as func_0033FBD0) of every light that is on and shown,
+ * at stage 0 and with flag 0x100000, starting the renderer's frame (func_003224B0) before the
+ * first; whether any was drawn. */
+extern "C" s32 func_003404D0(UnkRec33D *rec) {
+    UnkLight *light;
+    u8 shown;
+    s32 i;
+    UnkLight *drawn;
+    s32 j;
+    igVisualContext *context;
+    s32 off;
+
+    context = NULL;
+
+    for (i = rec->count; --i >= 0;) {
+        light = (UnkLight *)rec->unk0[i];
+        shown = func_00340390_shown(light);
+        if (shown) {
+            if (!(light->flags & 0xE000) && (light->flags & 0x100000)) {
+                if (context == NULL) {
+                    context = D_00486518->context;
+                    func_003224B0(D_00486518);
+                }
+                drawn = (UnkLight *)rec->unk0[i];
+                u32 flags = drawn->flags;
+
+                if (flags & 1) {
+                    j = 0;
+                    if (flags & 8) {
+                        for (off = 0; j < drawn->unk3E; j++) {
+                            func_0033E320((UnkClutQuad33D *)((u8 *)drawn->entries + off), drawn->level,
+                                          drawn->unk78, drawn->unk3D, drawn->flags);
+                            off += sizeof(UnkSlot33D);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return context != NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003404D0);
+#endif
 
 extern "C" void func_00340610(void) {
     if (D_005032F0) {
