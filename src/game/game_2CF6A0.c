@@ -821,16 +821,23 @@ s32 func_002D1C60(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Shows (op[2] != 0) or hides part op[1] of the models of the actors op[0] names. */
 s32 func_002D1CF0(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 code = op[0];
-    u8 part = op[1];
-    u8 show = op[2] ? 1 : 0;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i;
+    u8 part;
+    u8 show;
+    s32 code;
 
-    for (i = code == 0xFF ? 0 : func_0032E310(code, 0); i >= 0;) {
+    code = op[0];
+    part = op[1];
+    show = op[2] ? 1 : 0;
+    if (code == 0xFF) {
+        i = 0;
+    } else {
+        i = func_0032E310(code, 0);
+    }
+    while (i >= 0) {
         UnkActor *actor = &D_004FEA30[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000) && actor != NULL && (actor->flags & 1)) {
@@ -845,8 +852,12 @@ s32 func_002D1CF0(void) {
             if (i >= 32) {
                 break;
             }
-        } else if (code >= 0x40 && code < 0x80) {
-            i = func_0032E090(code - 0x40, i);
+        } else if (code >= 0x40) {
+            if (code < 0x80) {
+                i = func_0032E090(code - 0x40, i);
+            } else {
+                break;
+            }
         } else {
             break;
         }
@@ -854,9 +865,6 @@ s32 func_002D1CF0(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1CF0);
-#endif
 
 s32 func_002D1E80(void) {
     return 1;
