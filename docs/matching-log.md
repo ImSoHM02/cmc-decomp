@@ -8592,3 +8592,14 @@ Difference 33 ported (owner's approval, 2026-11-15), from main `ead9dbe0`. Detai
 - **Left guarded:** `func_00309E70` (the unit doesn't compile with it out of the guard), `func_0032E310` (taking it out changes the image), and five in units other lanes hold: `func_002DF430`, `func_002F2710`, `func_00341E40`, `func_00377180`, `func_00377310`.
 - **Open:** labels after a branch-likely whose slot copies the label's head (cpatch11 `q1.c` `c3`): 2.3.3 pads, the port doesn't.
 - Scripts in `build/cpatch12/`: `probe.sh` (old, new and 2.3.3 on the probes), `alall.sh` (al4 over a folder of objects), `unguard_all.sh`/`unguard_all2.sh`, `hardrows.py`, `patchva.py`, `find.py`, `xd.py`.
+
+## gamefree1
+
+Game functions that difference 33 used to block, from matched twins (2026-11-15). Full build byte-identical.
+
+- Exact, bare: `func_0033DBE0` (game_33D360, 136 bytes; a braced `extern "C" { }` prototype after it releases the held-back igRef user), `func_002B5EE0` (game_2B2C00, 100), `func_002B49A0` (game_2B2C00, 156), `func_002C6460` (game_2C3500, 328), `func_00325B90` (game_3239B0, 348), `func_003A8D30` (game_3A63C0, 564).
+- `func_002C6460`: the game sign-extends each of the four `lb` bytes again (`dsll32`/`dsra32` 24) before masking; `s8` locals give neither, `s32` locals passed to a module-local inline `func_002C6460_pack(s8, s8, s8, s8)` give both (the conversion at the inline parameter). Ruling needed.
+- `func_00325B90`: the light set's deleting destructor written out like func_0033CB50 (explicit `~igRef()` on the three references, then `func_0014F780` when flags > 0), a braced prototype after it.
+- `func_003A8D30`: func_003A9CC0's card-record start, a `while` that counts the table's entries to the 0xFFFF end, `D_0048FD40.stack[D_0048FD40.depth++] = ...` (views2) and a `u8 value`.
+- Guarded with rows: `func_002B4A40` and `__dt__9UnkRec33DFv` (the open case of difference 33: a label after a branch-likely whose slot was copied from the label's head), `func_0032E9E0`, `func_00357A50`, `func_0033B490` (one FP register), `func_0033C210` (as func_0033C2C0).
+- `func_002C65B0` (game_2C3500) 53 diff after two tries (`u8`/`s32` mode in a switch): the game keeps the mode in s1 across the id copy; ours sinks the id's `andi` into the branch slots. Not committed.
