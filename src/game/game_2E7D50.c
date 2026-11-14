@@ -555,7 +555,8 @@ void func_00344CB0(UnkTextBuf *a, UnkTextBuf *b, s32 arg2);
  * 64), moves side 0's cursor (0x20/0x80), changes the tile's value under it by one (0x10 up to
  * 100, 0x40 down to 0) and redraws, and leaves on 0x2000. */
 extern "C" s32 func_002EEC30(void) {
-    UnkBattleObj *obj = D_004FDFD0->objs[0];
+    s32 i = 0;
+    UnkBattleObj *obj = D_004FDFD0->objs[i];
     UnkBattleSide *side = D_004FDFD0->sides[0];
     UnkTextWindow *win = D_004FDFD0->msgs->windows[0];
     bool changed = false;
@@ -648,16 +649,19 @@ extern "C" s32 func_002EEC30(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EEC30);
 #endif
 
-#ifdef NON_MATCHING
 /* Battle opcode (step D_0048FD40.step): the level editor of the board cell under the cursor.
  * Step 0 shows the value of entry side 0's cursor in window 0; step 1 moves the cursor (pad
  * 0x20/0x80, wrapping at the side's count), changes the value by one (0x10 up to 100, 0x40 down
- * to 0) and redraws, and leaves on 0x2000. */
+ * to 0) and redraws, and leaves on 0x2000. The object index is a local: the game copies the
+ * manager pointer (`addu v0, v1, zero`) before loading objs[0], as a zero index in a register. */
 extern "C" s32 func_002EEFF0(void) {
-    UnkBattleObj *obj = D_004FDFD0->objs[0];
+    s32 i = 0;
+    UnkBattleObj *obj = D_004FDFD0->objs[i];
     UnkBattleSide *side = D_004FDFD0->sides[0];
     UnkTextWindow *win = D_004FDFD0->msgs->windows[0];
-    s32 row = func_0036A5B0(D_005033A0, D_004FE920, D_004FE922);
+    u16 x = D_004FE920;
+    u16 y = D_004FE922;
+    s32 row = func_0036A5B0(D_005033A0, x, y);
     bool changed = false;
     UnkTextBuf *text;
 
@@ -730,9 +734,6 @@ extern "C" s32 func_002EEFF0(void) {
     }
     return 0x80;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EEFF0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EF320);
 
