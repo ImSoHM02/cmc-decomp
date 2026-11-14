@@ -82,7 +82,7 @@ s32 func_002ACDF0(UnkStage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32
 void func_002AE340(UnkStage *stage, u16 entry);
 void func_00377DB0(UnkActor *actor, s32 index);
 void func_002ADCC0(UnkStage *stage, s32 id);
-void func_00341B00(void *object, s32 arg1);
+void __dt__10UnkIntNodeFv(void *object, s32 arg1);
 void __ct__10UnkIntListFv(void *ref);
 void func_00378090(UnkActor *actor);
 void func_003777F0(UnkActor *actor);
@@ -722,7 +722,7 @@ void func_0032DE30(u8 slot) {
         if (actor->unk204 >= 0) {
             func_002ADCC0(D_004869B0, actor->unk204);
         }
-        func_00341B00(actor->unk210, 1);
+        __dt__10UnkIntNodeFv(actor->unk210, 1);
         actor->unk210 = NULL;
         actor->unk214 = 0;
     }

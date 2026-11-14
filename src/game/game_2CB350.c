@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/stage.h"
+#include "game/fogset.h"
 
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
@@ -86,47 +87,6 @@ typedef struct UnkActorRecord {
     /* 0x02 */ char pad02[8];
 } UnkActorRecord;
 
-/* The camera object of D_005040E8 (view): virtual 0x78 updates it (game_35A5E0). */
-class UnkCamera {
-public:
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5C();
-    virtual void v60();
-    virtual void v64();
-    virtual void v68();
-    virtual void v6C();
-    virtual void v70();
-    virtual void v74();
-    virtual void update(s32 arg);
-};
-
-typedef struct UnkView {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ UnkCamera *camera;
-    /* 0x0C */ char pad0C[0x18];
-    /* 0x24 */ u32 flags;
-} UnkView;
-
 extern "C" {
 
 extern s32 (*jtbl_00415540[])(void);
@@ -138,7 +98,7 @@ extern UnkStageEntry *D_004FE910[4];
 extern u16 D_004FE966;
 extern u8 D_004FE96A;
 extern UnkBoard *D_005033A0;
-extern UnkView *D_005040E8;
+extern UnkFogSet *D_005040E8;
 
 s32 func_002ABFC0(UnkStage *stage, UnkStageEntry *entry);
 s32 func_002ADCC0(UnkStage *stage, s32 slot);
@@ -167,8 +127,8 @@ void func_0035F250(UnkBoard *board, s32 on);
 void func_003654B0(s32 arg0);
 void func_003654C0(s32 arg0);
 void func_0036C770(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_00379360(UnkView *view, igVec4f *range, s32 arg2, s32 arg3);
-void func_00379400(UnkView *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
+void func_00379360(UnkFogSet *view, igVec4f *range, s32 arg2, s32 arg3);
+void func_00379400(UnkFogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
 extern u8 D_00486550;
 extern u8 D_004866A8;
@@ -211,7 +171,7 @@ s32 func_0032E090(s32 owner, s32 start);
 void func_00339030(UnkStageEntry *entry, u8 part);
 void func_003391A0(UnkStageEntry *entry, u8 part);
 void func_0033A190(UnkStageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
-void func_00341B00(void *node, s32 flags);
+void __dt__10UnkIntNodeFv(void *node, s32 flags);
 UnkIdList *__ct__10UnkIntListFv(UnkIdList *list);
 void __dt__10UnkIntListFv(UnkIdList *list, s32 flags);
 void func_00341CB0(UnkIdList *list, s32 value);
@@ -430,7 +390,7 @@ s32 func_002CC570(void) {
             } while (i < D_005033A0->listCC.count);
         }
         list = &D_005033A0->listCC;
-        func_00341B00(list->head, 1);
+        __dt__10UnkIntNodeFv(list->head, 1);
         list->head = NULL;
         list->count = 0;
         D_0048FD40.pos += 1;
@@ -467,7 +427,7 @@ s32 func_002CCC60(void) {
                 s32 j;
 
                 if (list != NULL) {
-                    func_00341B00(list->head, 1);
+                    __dt__10UnkIntNodeFv(list->head, 1);
                     list->head = NULL;
                     list->count = 0;
                 } else {
@@ -655,7 +615,7 @@ s32 func_002CD540(void) {
     func_00379360(D_005040E8, &range, 0, 0);
     func_00379400(D_005040E8, 0, 0, 10000.0f, 10000.0f);
     D_005040E8->flags &= ~1;
-    D_005040E8->camera->update(0);
+    D_005040E8->state->setEnabled(false);
     return 1;
 }
 #else
