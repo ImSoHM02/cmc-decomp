@@ -8546,3 +8546,9 @@ No new exact bodies; four guarded drafts moved closer (rows in `hard-functions.m
   (ruling needed). Left: the game loads the vtable through `a0`, ours through `s1`.
 - func_002F8760: the y, c, x, d order gives 25 diffs (the row's best is 21); func_002D64C0 with
   the twin func_002D1CF0's shape: 63 (the twin colours `i` in s0 too).
+
+## gamenear6
+- Exact: `func_0035A3A0` (game_35A270, 0x1D4): the twin `func_0034A4F0`'s body with `s32 id`, `u16 width1` declared first; `func_00344260` (game_341B00, 0x268): `UnkCardData *data;` declared at the top.
+- Dump fact (func_00344260): virtual registers go parameters (lowest), inner-block locals, outer locals (first-declared highest), temporaries; a local that must be coloured before an outer one moves out of its block.
+- Rows updated: `func_0037D5E0`, `func_00373130`, `func_00376870`, `func_002C2420`, `func_002F1650` (the `sh 0xFFFF` heads the `D_0048FDE0` store chain in the scheduler).
+- Not done: game_2D9980 `u8 i` (making both declarations agree needs `D_00493880` typed in game_2F5850).
