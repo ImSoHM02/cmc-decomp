@@ -259,7 +259,7 @@ s32 func_002BBEB0(void) {
     v.y = actor->cur.pos.y;
     v.z = actor->cur.pos.z;
     v.w = actor->cur.pos.w;
-    func_001DD3F0(&v, &v, (igMatrix44f *)D_004877F8->pad108);
+    func_001DD3F0(&v, &v, &D_004877F8->view);
     func_001DD3F0(&v, &v, func_002B3060(D_004877F8));
     v.x = (s16)ox + (640.0f * (1.0f + (1.2f * v.x) / v.z)) / 2.0f;
     v.y = oy + (448.0f * (1.0f + (1.1f * v.y) / v.z)) / 2.0f;
