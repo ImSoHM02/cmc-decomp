@@ -930,7 +930,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003401E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340270);
 
+/* NonMatching: the game makes 0xE000 with `li` and an `and` for the first test (ours `andi`); see docs/hard-functions.md */
+#ifdef NON_MATCHING
+extern "C" void func_0033F5D0(UnkLight *light);
+
+extern "C" void func_003402E0(UnkRec33D *rec) {
+    s32 i;
+
+    for (i = 0; i < rec->count; i++) {
+        UnkLight *light = (UnkLight *)rec->unk0[i];
+        if ((light->flags & 0xE000) > 0x4000) {
+            func_00340150(rec, i);
+        } else if ((light->flags & 0xE000) == 0) {
+            func_0033F5D0(light);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003402E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340390);
 
