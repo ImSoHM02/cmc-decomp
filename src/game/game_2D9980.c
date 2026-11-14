@@ -1444,7 +1444,6 @@ s32 func_002DF3A0(UnkScriptThreads *threads, s32 i) {
     return -1;
 }
 
-#ifdef NON_MATCHING
 /* The first free slot from `i` to `end`. */
 s32 func_002DF430(UnkScriptThreads *threads, s32 i, s32 end) {
     for (; i <= end; i++) {
@@ -1454,9 +1453,6 @@ s32 func_002DF430(UnkScriptThreads *threads, s32 i, s32 end) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DF430);
-#endif
 
 s32 func_002DF480(void) {
     return 0x80;

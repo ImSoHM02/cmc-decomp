@@ -746,7 +746,6 @@ void func_0039FDD0(void) {
     D_00505221.b21.low = 0;
 }
 
-#ifdef NON_MATCHING
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2) {
     if (sub->active != 0) {
         return 0;
@@ -782,9 +781,6 @@ s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2) {
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FE10);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FF70);
 

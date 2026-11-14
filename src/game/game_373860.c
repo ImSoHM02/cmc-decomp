@@ -619,7 +619,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377020);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003770D0);
 
-#ifdef NON_MATCHING
 extern "C" u32 func_00377180(UnkVoiceBank *bank) {
     u32 i;
 
@@ -633,9 +632,6 @@ extern "C" u32 func_00377180(UnkVoiceBank *bank) {
     }
     return i;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377180);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003771E0);
 
@@ -664,7 +660,6 @@ extern "C" void func_00322590(void *renderer, s32 layer, void *node);
 extern "C" void func_00332E20(UnkClip *clip, s32 arg1);
 extern "C" void *D_00486518;
 
-#ifdef NON_MATCHING
 extern "C" s32 func_00377310(UnkKeyMgr *mgr) {
     s32 total = 0;
     s32 i;
@@ -675,9 +670,6 @@ extern "C" s32 func_00377310(UnkKeyMgr *mgr) {
     }
     return total;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377310);
-#endif
 
 extern "C" void func_00374410(UnkKeyItem *item, UnkKeyItem *src);
 extern "C" void func_00373D60(UnkKeyItem *item, s32 arg, u32 *id);

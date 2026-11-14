@@ -827,7 +827,6 @@ s32 func_0032E100(s32 code) {
     return -1;
 }
 
-#ifdef NON_MATCHING
 s32 func_0032E310(s32 code, s32 start) {
     if (code < 0x40) {
         return code;
@@ -840,9 +839,6 @@ s32 func_0032E310(s32 code, s32 start) {
     }
     return func_0032E100(code);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E310);
-#endif
 
 bool func_0032E3D0(UnkActor *actor) {
     s32 busy;
