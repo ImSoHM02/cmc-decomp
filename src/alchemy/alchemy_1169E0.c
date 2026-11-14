@@ -9409,10 +9409,42 @@ extern "C" void func_00134C90() {
     func_00134C80();
 }
 
-extern "C" void func_00134CC0() {
+extern "C" void func_00134CC0(void* table) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134CD0);
+extern "C" void func_00188EC0();
+extern "C" void* func_00137310(size_t size);
+extern "C" igArkCore* func_00134F50(igArkCore* core);
+extern "C" void func_00135060(igArkCore* core);
+extern "C" void func_00135790(igArkCore* core);
+extern "C" void func_00134EF0(igArkCore* core, int version);
+extern "C" long long D_00470918; /* how many times func_00134CD0 has run; the first run builds the ark core */
+extern "C" void* D_00462520[]; /* a two-slot table (func_00134C90, func_00134CC0) */
+
+/* The ark initialiser: on its first call sets the result words, makes the ark core and registers the
+   core classes; every call then checks the caller's version (func_00134EF0). */
+extern "C" void func_00134CD0(int version) {
+    if (D_00470918++ == 0) {
+        const_cast<igResult&>(D_0042B270)._code = 0;
+        const_cast<igResult&>(D_0042B278)._code = 1;
+        func_00188EC0();
+        igArkCore* core = (igArkCore*)func_00137310(0x39C);
+        if (core) {
+            core = func_00134F50(core);
+        }
+        D_00470908 = core;
+        func_00135060(core);
+        igStringObj::registerClass();
+        igStringObjList::registerClass();
+        igFile::registerClass();
+        igRegistry::registerClass();
+        igResource::registerClass();
+        void** table = D_00462520;
+        func_00134CC0(&table);
+        func_00135790(D_00470908);
+    }
+    func_00134EF0(D_00470908, version);
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134DA0);
 
@@ -24972,7 +25004,102 @@ extern "C" void func_0016E9D0(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" bool D_0046E864;
+extern "C" bool D_0046E868;
+extern "C" bool D_0046E86C;
+extern "C" bool D_0046E870;
+extern "C" bool D_0046E874;
+extern "C" bool D_0046E878;
+extern "C" bool D_0046E87C;
+extern "C" bool D_0046E880;
+extern "C" bool D_0046E884;
+extern "C" bool D_0046E888;
+extern "C" char D_0042B490[];
+extern "C" char D_0042B4D0[];
+extern "C" char D_0042B4F0[];
+extern "C" char D_0042B510[];
+extern "C" char D_0042B540[];
+extern "C" char D_0042B580[];
+extern "C" char D_0042B5C0[];
+extern "C" char D_0042B600[];
+extern "C" char D_0042B630[];
+extern "C" char D_0042B660[];
+
+/* The free-chunk check (E11-E20): runs the in-use check func_0016E9D0, then checks that a free
+   chunk is marked free, aligned, sized by its footer, consolidated and linked both ways. */
+extern "C" void func_0016ED50(igArenaMemoryPool* pool, igArenaChunk* chunk) {
+    igArenaState* state = pool->_arenaState;
+    unsigned int total = chunk->total();
+    igArenaChunk* next = (igArenaChunk*)((char*)chunk + total);
+    func_0016E9D0(pool, chunk);
+    if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && chunk->next()->_prevInUse) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E864, D_0042B410, chunk, D_0042B490);
+        }
+    }
+    if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && chunk->isFree()) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E868, D_0042B410, chunk, D_0042B4D0);
+        }
+    }
+    if (total >= ((pool->_smallestChunkSize + 7) & ~7)) {
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (total & 7)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E86C, D_0042B360, chunk, D_0042B4F0, total);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && ((unsigned int)chunk->links() & 7)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E870, D_0042B410, chunk, D_0042B510);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && total != ((unsigned int*)next)[-1]) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E874, D_0042B360, chunk, D_0042B540, total);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && !chunk->_prevInUse) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E878, D_0042B410, chunk, D_0042B580);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && next != state->_top2C && !next->next()->_prevInUse) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E87C, D_0042B410, chunk, D_0042B5C0);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (chunk->links()[0] == NULL || chunk->links()[0]->links()[1] != chunk)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E880, D_0042B410, chunk, D_0042B600);
+            }
+        }
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && (chunk->links()[1] == NULL || chunk->links()[1]->links()[0] != chunk)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E884, D_0042B410, chunk, D_0042B630);
+            }
+        }
+    } else {
+        if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && total != 4) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E888, D_0042B360, chunk, D_0042B660, total);
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016ED50);
+#endif
 
 extern "C" void func_0016F400(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     igArenaState* state = pool->_arenaState;
@@ -25368,7 +25495,115 @@ bool igArenaMemoryPool::vfunc64() {
     return freed;
 }
 
+#ifdef NON_MATCHING
+extern "C" bool D_0046E930;
+extern "C" bool D_0046E934;
+extern "C" bool D_0046E938;
+extern "C" bool D_0046E93C;
+extern "C" bool D_0046E940;
+extern "C" char D_0042CAC0[];
+extern "C" char D_0042CB30[];
+extern "C" char D_0042CBA0[];
+extern "C" char D_0042CC10[];
+extern "C" char D_0042CC90[];
+extern "C" igResult func_00174180(igArenaMemoryPool* pool, igArenaChunk* start, igArenaChunk* end);
+
+/* trimArenaBlock (E77-E81): checks the arena block [start, end) of range index, walks its chunks
+   and, when none is in use, drops them (func_00174180) and unmaps the block's pages (vfunc18C). */
+extern "C" igResult func_00173C80(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end) {
+    igArenaChunk* top = pool->_arenaState->_top2C;
+    igArenaChunk* chunk = start;
+    igArenaChunk* high = (igArenaChunk*)pool->vfunc19C();
+    igArenaChunk* low = (igArenaChunk*)pool->vfunc198();
+    unsigned int size = 0;
+    int count = 0;
+    int used = 0;
+    int bad = 0;
+    int error = 0;
+    if (start < low || high < start) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E930, D_0042CAC0, index, start, low, high);
+        }
+        return D_0042B278;
+    }
+    if (end < low || high < end) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E934, D_0042CB30, index, end, low, high);
+        }
+        return D_0042B278;
+    }
+    if (end < start) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E938, D_0042CBA0, index, end, start);
+        }
+        return D_0042B278;
+    }
+    if (!start->_prevInUse) {
+        if (pool->_messageLevel > 0) {
+            func_00159590(0, pool);
+            IG_REPORT_WARNING(D_0046E93C, D_0042CC10, pool);
+        }
+        return D_0042B278;
+    }
+    if (start != top) {
+        while (chunk < end) {
+            igArenaChunk* next;
+            size = chunk->total();
+            next = (igArenaChunk*)((char*)chunk + size);
+            if (chunk == top) {
+                chunk = next;
+                break;
+            }
+            if (size < pool->_smallestChunkSize) {
+                bad = 1;
+                if ((int)pool->_smallestChunkSize >= (char*)end - (char*)chunk) {
+                    break;
+                }
+                if ((next->_isLarge == 0 ? next->_size : next->_size + (next->_sizeHigh << 19)) < pool->_smallestChunkSize &&
+                    !(pool->_smallestChunkSize * 2 < (unsigned int)((char*)end - (char*)next))) {
+                    break;
+                }
+                error = 1;
+                break;
+            }
+            if (next->_prevInUse) {
+                used++;
+            }
+            if (!(end >= next && next >= chunk)) {
+                error = 1;
+                break;
+            }
+            chunk = next;
+            count++;
+        }
+        if (error || (chunk != end && !bad)) {
+            if (pool->_messageLevel > 0) {
+                func_00159590(0, pool);
+                IG_REPORT_WARNING(D_0046E940, D_0042CC90, chunk, index, count, size, start, end);
+            }
+            return D_0042B278;
+        }
+        if (used) {
+            return D_0042B278;
+        }
+        func_00174180(pool, start, end);
+    }
+    if (top >= start && top < end) {
+        pool->_arenaState->_top2C = &pool->_arenaState->_bins[1]._chunk;
+    }
+    {
+        unsigned int mask = D_00470B60->vfunc38() - 1;
+        char* base = (char*)((unsigned int)start & ~mask);
+        pool->vfunc18C(base, (int)(((unsigned int)end + mask) & ~mask) - (int)base);
+    }
+    return D_0042B270;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173C80);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00174180);
 

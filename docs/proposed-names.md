@@ -540,3 +540,6 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | igStandardQueue `vfunc70` / `vfunc78` | `setCapacity(unsigned int)` / `setMaxCapacity(unsigned int)` returning igResult (role names; symbols `vfunc70__15igStandardQueueFv` / `vfunc78__15igStandardQueueFv` need `FUi`) | function | 0x70 resizes the buffer under both locks (fails above _maxCapacity or below the queued count); 0x78 sets _maxCapacity (resizing under the locks when the queue holds a buffer) | alch455 |
 | `func_001855F0` | igStandardQueue `resize(unsigned int capacity)` (role name) | function | Ring-buffer resize, indices restart at 0 | alch455 |
 | `func_00183590` | igMallocMemoryPool `freeSharedRecord(void* block)` (role name) | function | Free path for headers with `_bit29` | alch455 |
+| `func_0016ED50` | igArenaMemoryPool `checkFreeChunk(igArenaChunk*)` (role name; dlmalloc's `do_check_free_chunk`) | function | Free-chunk checks E11-E20 after the in-use check func_0016E9D0 | alch461 |
+| `func_00173C80` | igArenaMemoryPool `trimArenaBlock(int index, igArenaChunk* start, igArenaChunk* end)` (its own messages name it) | function | Range checks E77-E80, chunk walk E81, then func_00174180 and the page unmap | alch461 |
+| `D_00470918` | `gArkInitCount` (role name) | data | 64-bit count of func_00134CD0 calls; the first builds the ark core | alch461 |

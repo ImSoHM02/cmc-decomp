@@ -1,22 +1,24 @@
-# alch1169lower hand-off (alchemy_1169E0 below 0x150000; after alch457)
-Scripts: `build/alch457/` (alch454's set: ap2.py applies one `//== NAME` block bare;
-guard.py guards one; row440.py inserts a hard-functions row after an anchor; addlog436.py;
-cands_range.py `--root WT`). A try takes 1-4 min under `nice` (an EXACT one runs the full build).
+# alch1169lower hand-off (alchemy_1169E0 below 0x150000 and three upper-half arena functions; after alch461)
+Scripts: `build/alch461/` (alch454's set: ap2.py applies one `//== NAME` block bare, guard.py
+guards one, row440.py inserts a hard-functions row after an anchor, addlog436.py appends the log;
+fix3.py is alch461's one-off). try.sh blocks: no `//== END` line (it reads as a block). A try takes
+about 40-80 s; an EXACT one runs the full build.
 
-Done (matching-log "## alch457"): func_0013AB90, func_0013A370 exact and bare.
-Guarded: func_0013DB20 (row: loop entry test), func_0014CC20 (row: memset registers).
-What worked: a call's argument written inline where a local got sunk past a later call;
-`unsigned int` parameter where the target divides with `divu`; a min local before memcpy.
+Done by alch461 (matching-log "## alch461"; rows in hard-functions after func_0013DB20's):
+- func_00134CD0 guarded but EXACT in the full build: ruling alch457's `const` drop fails (the words
+  move to .bss with an __sinit store); the body writes `const_cast<igResult&>(D_0042B270)._code = 0;`.
+  Waits for a ruling; if accepted, unguard as is (func_00134CC0 already takes `void* table`).
+- func_0016ED50 guarded (403 lines, 427 vs 426): colouring and one hoisted size load in E11.
+- func_00173C80 guarded (286 lines, 322 vs 319): the target shares one E81 report for the walk's
+  two failure exits (m2c goto); our `error` flag adds a register. equiv NOTE only.
 
 Open targets, in order
-1. func_00134CD0 (52): needs a ruling: it stores 0/1 into the `const igResult` D_0042B270 /
-   D_0042B278 and passes `&local` (= &D_00462520) to the empty func_00134CC0.
-2. func_00134DA0 (64) and the ark core's creation: `delete D_00470908` / `new igArkCore`
-   once 0x137310/0x137320 are renamed igArkCore's operator new/delete (proposed).
-3. func_0013F490 (48): deleting destructor of a third driver-database class (vtable
-   0x00461C28 at +8, igObject refs at 0 and 4): needs the class and a name.
-4. func_0013DB20 / func_0014CC20 rows; func_0013BA30 (row), igMediaFile `vfunc64`,
-   igEventTracker `vfuncBC`, `vfunc70`.
-Skip: out-of-line `igRef<T>` destructors (0x11BD20-0x11BF20, 0x13D960), every primitive
-`vfuncDC` (shared row with igIntMetaField's), the allocator family, the hand-off skip list.
+1. func_00134CD0: the const_cast ruling.
+2. igArenaMemoryPool `vfuncF0` (392 instr, not tried; look for igMallocMemoryPool's matched siblings
+   and `initSystem` in igArenaMemoryPool.h, written by alch396 for it).
+3. func_00173C80 / func_0016ED50 rows (next steps written there).
+4. func_0013DB20 (row: the loop entry test), func_0014CC20 (row: memset temps).
+5. func_00134DA0 and func_0013F490 wait for renames (igArkCore new/delete, a third driver class).
+Skip: out-of-line `igRef<T>` destructors (0x11BD20-0x11BF20, 0x13D960), primitive `vfuncDC`,
+the allocator family, the brief's skip list.
 Avoid: awk, `$(...)`, `for` loops, `python -`; use script files.
