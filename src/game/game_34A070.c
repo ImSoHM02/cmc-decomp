@@ -10,6 +10,10 @@
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
+extern "C" {
+extern u8 D_0048FF30;
+extern u8 D_004906B9[];
+}
 /* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[4];
@@ -97,7 +101,7 @@ s32 func_00353000(UnkTextBuf *pkt);
 s32 func_00353100(UnkTextBuf *pkt);
 s32 func_00353B10(UnkTextBuf *pkt);
 s32 func_0034A710(void); s32 func_0034B050(void); s32 func_0034B490(void); s32 func_0034BAF0(void);
-s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 func_0034D630(void);
+s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 func_0034D630(UnkTextBuf *pkt);
 s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(void);
 s32 func_0034E800(void); s32 func_0034F100(void); s32 func_0034F160(void); s32 func_0034F7A0(void);
 s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(void); s32 func_00350380(void);
@@ -365,7 +369,50 @@ s32 func_0034D600(UnkTextBuf *pkt) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_0034D630(UnkTextBuf *pkt) {
+    u8 who = D_0048FF30;
+    UnkActor *actor = &D_004FEA30[who * 16];
+    u8 value;
+
+    if (actor->unk156 > 0) {
+        pkt->data[pkt->writePos++] = 0;
+    } else {
+        pkt->data[pkt->writePos++] = 1;
+    }
+    value = D_004906B9[who * 0x54];
+    pkt->data[pkt->writePos++] = value;
+    pkt->data[pkt->writePos++] = 0x19;
+    func_0030A2E0(pkt, 0x179);
+    if (actor->info->level < 9) {
+        func_0030A800(pkt, actor->info->exp + actor->unk15C, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    if (actor->unk156 == 0) {
+        pkt->data[pkt->writePos++] = 0xF0;
+        func_0030A2E0(pkt, -0x10);
+        pkt->data[pkt->writePos++] = 0xF0;
+        func_0030A2E0(pkt, 0xFFF0);
+    } else if (actor->unk156 == 1) {
+        actor->unk156 = 2;
+        pkt->data[pkt->writePos++] = 3;
+        func_0030A2E0(pkt, 0x215);
+        pkt->data[pkt->writePos++] = 4;
+        func_0030A2E0(pkt, 0x214);
+    } else {
+        pkt->data[pkt->writePos++] = 3;
+        func_0030A2E0(pkt, -0x10);
+        pkt->data[pkt->writePos++] = 4;
+        func_0030A2E0(pkt, 0xFFF0);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D630);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D8A0);
 
