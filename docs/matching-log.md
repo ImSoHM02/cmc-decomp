@@ -8497,3 +8497,9 @@ Guarded drafts paired with a matched twin by `tools/similar.py`, third tier (202
 - Tried, rows updated: `func_002B9280`, `func_002BB730` (flag colouring, row 495), `func_002BB350` (table-copy tail registers, a candidate compiler difference shared with `func_002F57F0`, `func_002C36D0`), `func_002E7280` (load order of the call arguments), `func_002E4C00` (unfolded base).
 - Skipped for open known differences in their rows: `func_002CD750` (20), `func_003B2B00`, `func_002DF330` (3), `func_003771E0` (unrolled stores), `func_002F3010` (game96-100 tries), `func_002FBB50` and `func_002E0DA0` (colouring and constant reuse with dump rows).
 - Lever: the `|` operand order follows the source; `(hi << 8) | lo` where the game's `or` has the shifted byte first. A twin's local order fixed the rest.
+
+## gamenear4
+- `func_0034A4F0` (game_34A070) exact: a colouring dump showed the s-registers taken in descending virtual-register number with named locals numbered first-declared highest; declaring `width1` first and `msg` after `font` gives the game's s0/s1/s2.
+- `func_002C2420`: `--sched` and code-selection dumps; loads reach the pre-allocation scheduler in creation order and the sum takes its second operand's register. The game's shape (byte read after the shift, written first) appears only in the `(s16)` fourth argument. Row updated.
+- `func_002F6B20`: code selection evaluates the second call's arguments right to left (`lbu` created before the `lw` of `D_00493880`); the scheduler keeps the tie and the nop-fill stage moves the `lbu` into the slot. Row updated.
+- `func_00373130`, `func_00376870`: colouring only; `--sim` names the renumbering each needs and no spelling tried reaches it. Rows updated.

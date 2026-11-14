@@ -242,13 +242,12 @@ s32 func_0034A3B0(UnkTextBuf *pkt, UnkTextBuf *text) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    s32 msg;
+    u16 width1;
     UnkActor *actor = D_004FE0E0.target;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
-    u16 width1;
+    s32 msg;
     u16 width2;
     u16 width;
     s32 box;
@@ -269,9 +268,6 @@ s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
     func_0030C4F0(font, 1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034A4F0);
-#endif
 
 s32 func_0034A6D0(UnkTextBuf *pkt) {
     if (D_0050A250.slot != 0) {
