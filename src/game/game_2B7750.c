@@ -205,7 +205,51 @@ typedef struct UnkBlockHeap {
 
 extern "C" s32 func_002B8150(UnkBlockHeap *heap, void *data);
 
+#ifdef NON_MATCHING
+/* Packs the used slots of the heap's slot table to its front, in order, and clears the rest;
+ * 0 when there was nothing to move, else 1. */
+extern "C" s32 func_002B7CB0(UnkBlockHeap *heap) {
+    UnkHeapSlot *to;
+    UnkHeapSlot *from;
+    s32 n;
+    s32 i;
+
+    if (heap->last < 0) {
+        return 1;
+    }
+    to = heap->slots;
+    while (to->data != NULL) {
+        to++;
+    }
+    n = to - heap->slots;
+    from = to + 1;
+    if (n >= heap->last) {
+        return 0;
+    }
+    n++;
+    while (n <= heap->last) {
+        while (from->data == NULL) {
+            from++;
+        }
+        while (from->data != NULL) {
+            UnkHeapSlot *src = from++;
+            UnkHeapSlot *dst = to++;
+            dst->data = src->data;
+            dst->size = src->size;
+        }
+        n = from - heap->slots;
+    }
+    i = to - heap->slots;
+    for (n = i; n <= heap->last; n++) {
+        to->data = NULL;
+        to++;
+    }
+    heap->last = i - 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7CB0);
+#endif
 
 /* Frees the block holding `data`; when it was the last used one, the last used slot and the top
  * move down to the used block below it (D_0048FD30 = 5 when that overflows the heap). */
