@@ -17888,9 +17888,20 @@ igResult igMemoryPool::vfunc80(bool enable) {
     return D_0042B278;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__16igNamedPoolTableFv);
+/* Clears the records with a count of one, then slot 0xAC. */
+igNamedPoolTable::igNamedPoolTable() : _unknown08(0x18), _flags(0), _contextInfo(NULL) {
+    _refCount = 0;
+    _countBits._count = 1;
+    memset(_records, 0, sizeof(_records));
+    vfuncAC();
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__16igNamedPoolTableFv);
+/* Clears the count and the records, then slot 0xAC; the members release the context info. */
+igNamedPoolTable::~igNamedPoolTable() {
+    _refCount = 0;
+    memset(_records, 0, sizeof(_records));
+    vfuncAC();
+}
 
 /* The pool of record index, made through slot 0xC4 when the record asks for it (bit 26); NULL
    past the 40 records. */
