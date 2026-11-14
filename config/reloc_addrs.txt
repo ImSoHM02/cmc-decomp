@@ -10,3 +10,10 @@ rom:0xC3F10 reloc:MIPS_LO16 symbol:D_003F3970 addend:-0x40000
 
 // Not needed when the fold lands on a real data label: objdiff pairs vfunc400's
 // D_00471F30 - 0xF0 with the split's D_00471E40 (lane rename33).
+
+// Plain numbers equal to _stack_size (0x30000): without these the split prints them as
+// `.word _stack_size` (rename46). MIPS_NONE keeps the raw value (lane rename47).
+rom:0x302838 reloc:MIPS_NONE symbol:none
+rom:0x307FC0 reloc:MIPS_NONE symbol:none
+rom:0x30B8FC reloc:MIPS_NONE symbol:none
+rom:0x31DF5C reloc:MIPS_NONE symbol:none
