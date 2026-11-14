@@ -7897,3 +7897,16 @@ alchemy_1DDC30 40-80-instruction band (chain alch1ddc), after alch460. Full buil
 - igCommonTraversal `vfunc58` (236): guarded, 8 diff lines, registers only (the pop's manager/index swap); row.
 - igPsx2EnvironmentMapShader `vfuncAC` (168): instructions exact, but the function-local `static igVec4f origin(0, 0, 0, 1)` lands in our .bss where the target's D_0043AB00..0C are in the unit's .data; equiv_check WARN (data symbols), left in assembly; row.
 - Skipped: `__dt__10igGeometryFv`, `__dt__10igUserInfoFv` (need destructor declarations in the class headers); the 32-instruction band is mostly out-of-line `igRef<T>` deleting destructors (`func_002225D0` and its neighbours), compiler-generated.
+
+## alch467
+
+alchemy_1169E0 upper half, the 64-instruction targets. Seven exact and bare, full build OK
+(1,768 bytes): `func_0015D750` (256, new object from a meta: `meta->isRegistered()` gives the
+target's `sltu`; the abstract proxy called through a cast of the `void*` field), `func_00160930`
+(256, field visitor), `func_001567F0` (256, igNamedPoolTable slot 0xB4), `func_001592A0` (244,
+slot 0xFC; C89 `i, j, seen` at the top swapped the a0/v1 colouring), igMemoryRefMetaField
+`vfunc9C` (244; `int count;` declared before `memory` and a separate `int size` for slot 0x60),
+`func_00168D40` (256; prototype now takes `igIGBFile* file`, slot 0x6C read), `func_00169000`
+(256; igInterfaceManager::removeAllDevices' loop). Left: `func_00168570`,
+`func_00161CD0` (rows); `func_00160650`/`func_00160750` need `igObject::vfunc18`/`vfunc1C` to take
+the other object (a1), a mangled-name change (`vfunc18__8igObjectFP8igObject`) for a rename batch.
