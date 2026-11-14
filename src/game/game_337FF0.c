@@ -465,7 +465,34 @@ s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
     return 0;
 }
 
+extern "C" {
+void func_00338610(UnkActor2 *actor, u32 mask, s32 arg2);
+void func_00339030(UnkActor2 *actor, s32 part);
+void func_003391A0(UnkActor2 *actor, s32 part);
+}
+
+#ifdef NON_MATCHING
+/* NonMatching: the game copies the else arm's `move a0` into the branch slot and keeps the
+ * original (slot filler in copy mode), and loads flagsF0 before saving the actor; see
+ * docs/hard-functions.md */
+/* Applies the actor's state again: its flags (func_00338610), its clip (func_00339460) and
+ * each of its six parts, shown (func_00339030) or hidden (func_003391A0) by unkFE's bits. */
+extern "C" void func_003396E0(UnkActor2 *actor) {
+    s32 i;
+
+    func_00338610(actor, actor->flagsF0, -1);
+    func_00339460(actor, actor->unkFA);
+    for (i = 0; i < 6; i++) {
+        if (actor->unkFE & (1 << i)) {
+            func_00339030(actor, i);
+        } else {
+            func_003391A0(actor, i);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003396E0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
 

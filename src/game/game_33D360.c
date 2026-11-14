@@ -702,7 +702,31 @@ extern "C" void func_0033E6D0(UnkLight *light, UnkVec4f33D *out) {
     }
 }
 
+#ifdef NON_MATCHING
+/* NonMatching: 2.3 keeps unk3E in a register across the loop and lays the texture test out as
+ * one beqz; see docs/hard-functions.md */
+/* Sums the texture bytes (unkA * unkC * unkE / 8) of every entry whose texture is set. */
+extern "C" s32 func_0033E930(UnkLight *light) {
+    s32 sum;
+    s32 i;
+
+    if (!(light->flags & 1)) {
+        return 0;
+    }
+    sum = 0;
+    for (i = 0; i < light->unk3E; i++) {
+        UnkTexSlot33D *tex = light->entries[i].unk68;
+        s32 n = 0;
+        if (tex->flags & 1) {
+            n = (tex->unkA * tex->unkC * tex->unkE) >> 3;
+        }
+        sum += n;
+    }
+    return sum;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E930);
+#endif
 
 void func_0033E9C0(UnkLight *light, s32 on) {
     if (light->flags & 1) {
