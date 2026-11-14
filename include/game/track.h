@@ -21,17 +21,19 @@ public:
     void *unk34;
 };
 
+extern "C" void *func_0014F420(u32 size); /* hand: rename6 */
+extern "C" void func_0014F780(void *block);
+
 /* A growable array of object references with the list that owns it (func_0032E790 clears it,
- * func_0032E8A0 sets an element, func_0032E6F0 is its deleting destructor). */
+ * func_0032E8A0 sets an element; its destructor clears it). */
 typedef struct UnkRefArray {
     /* 0x00 */ UnkObjRef *data;
     /* 0x04 */ s32 count;
     /* 0x08 */ igRef<UnkObjList> owner;
     UnkRefArray();
+    ~UnkRefArray();
+    static void operator delete(void *object) { func_0014F780(object); }
 } UnkRefArray;
-
-extern "C" void *func_0014F420(u32 size); /* hand: rename6 */
-extern "C" void func_0014F780(void *block);
 
 /* A clip (0x58 bytes): eight object references, flags (1 in use, 0x800 finished, bit 31
  * locked), its owner, a wait count, a reference array at 0x48 and the stage's data at 0x54.
@@ -70,7 +72,9 @@ typedef struct UnkBuffers {
 } UnkBuffers;
 
 /* A track: the reference array as its base, then the class's own members; the vtable
- * pointer sits at 0xA4 (base vtable D_0046E2B0, derived D_0046E270 and D_0046E230). */
+ * pointer sits at 0xA4 (base vtable __vt__8UnkTrack, derived D_0046E270 and D_0046E230; the
+ * base table has reset and setFrame at 0x8/0x10, 0x1C shared, the other slots 0). Its
+ * destructor is not virtual: func_00335D50 calls reset() and then the destructor directly. */
 class UnkTrack : public UnkRefArray {
 public:
     /* 0x0C */ UnkObjRef ref0C;
@@ -107,6 +111,7 @@ public:
     /* 0xA0 */ s32 unkA0;
     /* 0xA4 vtable */
     UnkTrack();
+    ~UnkTrack();
     virtual void reset();
     virtual f32 getTime();
     virtual void setFrame(f32 frame);

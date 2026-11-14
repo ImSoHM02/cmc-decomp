@@ -8774,6 +8774,9 @@ __ct__8UnkSceneFv = 0x00320A10; // type:func
 __ct__9UnkFogSetFv = 0x00379030; // type:func
 __dt__9UnkFogSetFv = 0x003791A0; // type:func
 __dt__8UnkSceneFv = 0x00321470; // type:func
+__dt__11UnkRefArrayFv = 0x0032E6F0; // type:func
+__dt__8UnkTrackFv = 0x0032EF00; // type:func
+__vt__8UnkTrack = 0x0046E2B0; // type:u32
 __dt__17igRef<9igAttrSet>Fv = 0x00227E90; // type:func
 __dt__10UnkIntNodeFv = 0x00341B00; // type:func
 // Data objects the split would otherwise cut at every referenced word (lane split1). A size:
