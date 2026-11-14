@@ -628,7 +628,17 @@ UnkTrackNode *func_002B5E80(void *value) {
     return NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B5EE0);
+/* The first tracked node whose value address lies in [start, end), or 0. */
+s32 func_002B5EE0(u32 start, u32 end) {
+    UnkTrackSlot *slot = D_0048F810.slots;
+    s32 i;
+    for (i = 0; i <= D_0048F810.last; i++, slot++) {
+        if (slot->node != NULL && (u32)slot->node->value >= start && (u32)slot->node->value < end) {
+            return (s32)slot->node;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B5F50);
 
