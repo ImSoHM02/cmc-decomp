@@ -8341,3 +8341,20 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
 - `func_00355070` (1380 bytes) exact: a stack actor (`UnkActorTemp353`, moved up before it) from `D_0048FDE0.items[menu.values[1] * 10 + menu.values[2]]`. Levers: `copy` declared first (the game's s0); `copy->info = &tmp.infoData` and `copy->info->...` (`tmp.info` addresses it sp-relative); `s32 id = item->id;` read once and passed to the call; the unit's `func_0038D180` prototype brought to the definition's `s32 id` (game_38C400) so no `andi` at the call, with a `(u16)` cast kept at guarded `func_00358790`'s call, where the game masks.
 - `func_00359380` guarded (88 diff, registers only): row in `hard-functions.md`.
 - equiv_check: `func_00359B50` (guarded, untouched) now draws WARN with a new fingerprint (1b821fa518db, gate_known lists a35369f77968): same finding text, and its objdiff-base disassembly with relocations is identical before and after this lane's edits.
+
+## gamebig6
+
+- game_353BD0 `func_003543B0` (428 instructions): written from `func_00355070`'s shape, guarded at
+  14 diff (425 vs 425; row). Levers that worked: `s32 code = (u16)(num + 30)` (a `u16 code`
+  re-masks at the second compare and adds an instruction), the code computed before the 0xF0
+  write (0xF0 in `a0`, the code in `a1`), `num = id / 5` after the `bit3` store (fixes the `s2`/`s3`
+  pair for the list pointer and `num`). What is left is the pre-allocation schedule of the exp
+  store: the game's scheduler puts the call's `qmove a0, s1` right after the division's `srl`
+  (`--sched` dump `build/gamebig6/md1`). Declaration order of `num`, `id`, `part` changes nothing.
+  The prototype is now `s32 func_003543B0(UnkTextBuf *pkt)`, and the unit's `extern "C"` block of
+  actor-temp declarations and `UnkActorTemp353` moved up to just before this function (no code
+  change; the full build stayed byte-identical).
+- game_38C400 `func_00390F30` (376): read, not written. The game hoists the info reads (`lbu`
+  0x18, `lhu` 0x16, `lh` 0x1A, `lbu` 0x1C) and `D_0041AB90[info->unk16]` byte 0x7 before the
+  `blez`; it reads `unk142` with `lhu` (the header has `s16`), so the body needs a unit view of
+  the actor fields 0x140-0x14C as well as of the info.
