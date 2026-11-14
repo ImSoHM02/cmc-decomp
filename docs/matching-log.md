@@ -8112,3 +8112,31 @@ Lane gamesmall2 (2026-11-14), the game's 30-100-instruction functions, continued
   func_0033D7B0 as the class's constructor and destructor, so a rename, and f32 fields at
   0x94/0x98); func_002A97E0 (igVisualContext calls through D_00486518->context; game_2A7270's
   func_0015F5D0 prototype clashes with igObject.h); func_002A9CD0 (Alchemy list append inline).
+
+## pathdep1
+game_37E970's `func_003823D0` built 18 different bytes at 0x382508 in the type2/type3 worktrees.
+- Not the path. This worktree built main's object 12 times in 12 through `ninja`. `build/pathdep1/lenprobe.sh`
+  compiled the objdiff-base form from copies of `include/` and the source in folders 23 to 62 characters
+  long, about 230 compiles: 2 gave the other schedule, both in the 50-character folder, and 130 more
+  compiles there gave main's. `envprobe.sh` (one folder, an extra variable of 0 to 80 bytes) gave it
+  once, at 54 bytes, and 30 more compiles at 50 to 58 bytes did not. `fresh.sh` (a new copy of every
+  file per compile) gave main's 25 times in 25.
+- So mwccps2 2.3 itself is not repeatable here, at about 1 compile in 100 for this unit, with the same
+  input, folder, flags and environment. The odd object (`bad_c580f8b1_env54.o`, scratch) differs only in
+  `func_003823D0` 0x138-0x14B: `lui v0,0x0; addiu a3,v0,0` (the `&D_` address) placed before
+  `lui v0,0x4220; mtc1 v0,$f12; paddub a1,zero,zero` instead of after them. This is the tie that
+  game33's `--sched` note describes (two ready nodes taken in creation order). det1's game_2CB350
+  drift looks like the same thing. What breaks the tie is still unknown: the image has no ASLR, and det1
+  found no dependence on time, load, memory or address reservations.
+- Fix: `tools/cc.py` `stable_compile` repeats each mwccps2 compile (the base compile, the warm-up
+  compile, and both of mwccgap's) until two runs write the same object, keeps that object, and prints
+  `mwccps2 gave N different objects in M runs` when runs disagreed. It stops the build after 9
+  runs with no two alike. A failed compile is not repeated. Cost: one extra compile per compile (this
+  unit 1.7 s to 2.0 s; a full `-j2` rebuild 3 min 19 s). `build/pathdep1/stable_test.py` checks the
+  picking with fake compiles.
+- Full rebuild in this worktree after the change: `OK: build/SLUS_209.40 is byte-identical`. No run
+  disagreed in that build.
+- Not explained: why type2 and type3 got the odd schedule again after deleting and rebuilding. At
+  1 in 100 that is unlikely, so something in their sessions may have raised the rate. With two
+  runs that must agree, a raised rate would show up as the warning (or a stop) and would not slip
+  through unnoticed, unless one schedule came out in nearly every run.
