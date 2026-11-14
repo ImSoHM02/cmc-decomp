@@ -100,8 +100,9 @@ typedef struct UnkActor2 {
     /* 0x0C8 */ igObject *unkC8;
     /* 0x0CC */ UnkTrack *unkCC;
     /* 0x0D0 */ char pad0D0[4];
-    /* 0x0D4 */ void **unkD4; /* 11 objects (func_00338C80) */
-    /* 0x0D8 */ char pad0D8[0x18];
+    /* 0x0D4 */ igObject **unkD4; /* 11 objects (func_00338C80) */
+    /* 0x0D8 */ igObject **unkD8; /* 11 objects (func_003392E0) */
+    /* 0x0DC */ char pad0DC[0x14];
     /* 0x0F0 */ u32 flagsF0;
     /* 0x0F4 */ char pad0F4[2];
     /* 0x0F6 */ u16 unkF6;
@@ -274,12 +275,75 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339030);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003391A0);
 
+#ifdef NON_MATCHING
+extern "C" {
+s32 func_003387F0(UnkActor2 *actor);
+void func_00338EA0(UnkActor2 *actor, s32 arg1);
+s32 func_003392E0(UnkActor2 *actor, s32 value);
+}
+
+/* NonMatching: s1/s2 swapped in the release loop; see docs/hard-functions.md */
+/* Switches the actor's clip to `value`: -1 asks func_003387F0 to load one (1 when it cannot);
+ * any other value releases the 11 objects of each set at unkD4 and unkD8 and frees both
+ * tables. A running animation is stopped and restarted round the change. */
+s32 func_003392E0(UnkActor2 *actor, s32 value) {
+    igObject **slot;
+    s32 i;
+    igObject *old;
+
+    if (value != actor->unkFA) {
+    if (value == -1) {
+        if (actor->unkD4 == NULL && func_003387F0(actor) == 0) {
+            return 1;
+        }
+    } else if (actor->unkD4 != NULL) {
+        for (i = 0; i < 11; i++) {
+            slot = &actor->unkD4[i];
+            old = *slot;
+            if (old != NULL) {
+                old->_refCount--;
+                if ((old->_refCount & 0x7FFFFF) == 0) {
+                    func_0015F5D0(old);
+                }
+            }
+            *slot = NULL;
+            slot = &actor->unkD8[i];
+            old = *slot;
+            if (old != NULL) {
+                old->_refCount--;
+                if ((old->_refCount & 0x7FFFFF) == 0) {
+                    func_0015F5D0(old);
+                }
+            }
+            *slot = NULL;
+        }
+        if (actor->unkD4 != NULL) {
+            func_0014F610(actor->unkD4);
+        }
+        if (actor->unkD8 != NULL) {
+            func_0014F610(actor->unkD8);
+        }
+        actor->unkD4 = NULL;
+        actor->unkD8 = NULL;
+    }
+    if (actor->unkFE != 0) {
+        func_00338EA0(actor, 0);
+        actor->unkFA = value;
+        func_00338EA0(actor, 1);
+    } else {
+        actor->unkFA = value;
+    }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003392E0);
+#endif
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
-void func_003392E0(UnkActor2 *actor, s32 value);
+s32 func_003392E0(UnkActor2 *actor, s32 value);
 void func_0033C090(UnkBuffers *buffers, void *arg1);
 }
 
