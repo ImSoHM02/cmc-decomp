@@ -589,7 +589,9 @@ void igVertexBlendMatrixAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00103A30);
+extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3) {
+    return igMatrix44f(row0, row1, row2, row3);
+}
 
 igTimeAttr* igTimeAttr::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
