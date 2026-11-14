@@ -9409,10 +9409,46 @@ extern "C" void func_00134C90() {
     func_00134C80();
 }
 
-extern "C" void func_00134CC0() {
+extern "C" void func_00134CC0(void* table) {
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00188EC0();
+extern "C" void* func_00137310(size_t size);
+extern "C" igArkCore* func_00134F50(igArkCore* core);
+extern "C" void func_00135060(igArkCore* core);
+extern "C" void func_00135790(igArkCore* core);
+extern "C" void func_00134EF0(igArkCore* core, int version);
+extern "C" long long D_00470918; /* how many times func_00134CD0 has run; the first run builds the ark core */
+extern "C" void* D_00462520[]; /* a two-slot table (func_00134C90, func_00134CC0) */
+
+/* The ark initialiser: on its first call sets the result words, makes the ark core and registers the
+   core classes; every call then checks the caller's version (func_00134EF0). */
+extern "C" void func_00134CD0(int version) {
+    if (D_00470918++ == 0) {
+        const_cast<igResult&>(D_0042B270)._code = 0;
+        const_cast<igResult&>(D_0042B278)._code = 1;
+        func_00188EC0();
+        igArkCore* core = (igArkCore*)func_00137310(0x39C);
+        if (core) {
+            core = func_00134F50(core);
+        }
+        D_00470908 = core;
+        func_00135060(core);
+        igStringObj::registerClass();
+        igStringObjList::registerClass();
+        igFile::registerClass();
+        igRegistry::registerClass();
+        igResource::registerClass();
+        void** table = D_00462520;
+        func_00134CC0(&table);
+        func_00135790(D_00470908);
+    }
+    func_00134EF0(D_00470908, version);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134CD0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00134DA0);
 
