@@ -148,7 +148,7 @@ void func_002B2C90(UnkCamNode *node, f32 value) {
     node->flags |= 8;
 }
 
-extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* An object with an animated 2D position at 0x160 (view). */
 typedef struct UnkPos2B2 {
@@ -283,7 +283,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B31D0);
 
 /* Misses on one mode mask (docs/hard-functions.md). */
 #ifdef NON_MATCHING
-extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* Sets point `index`'s u at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the
@@ -422,7 +422,7 @@ extern "C" void func_002B3AD0(UnkCamNode *cam) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B3B80);
 
-extern "C" void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void *func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 
 /* An object with an animated colour at 0x184 (view). */
 typedef struct UnkTint2B3 {
@@ -655,7 +655,21 @@ extern "C" s32 func_002B6100(void *start, void *end, s32 arg2, f32 time) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6100);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B61D0);
+/* Starts tracking a value toward target over arg2 frames (type indexes D_00440CD8; arg4's low
+ * byte is the step count minus one, its high bits the mode); with no frames it copies at once. */
+s32 func_002B61D0(void *value, const void *target, s32 arg2, s32 type, s32 arg4) {
+    s32 count = (u16)((arg4 & 0xFF) + 1);
+    s32 mode = (u16)(arg4 >> 8);
+
+    if (!(mode & 0x1028)) {
+        func_002B6000(value, (u8 *)value + D_00440CD8[type]);
+    }
+    if (arg2 == 0) {
+        memcpy(value, target, D_00440CD8[type]);
+        return 0;
+    }
+    return (s32)func_002B4E30((u32)value, 0, (u32)value, (u32)target, type, count, mode | 0x8000, arg2);
+}
 
 #ifdef NON_MATCHING
 /* Whether another tracked node's value address lies inside this node's value
