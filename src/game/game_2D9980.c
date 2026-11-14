@@ -20,6 +20,16 @@ class UnkEntryTrack {
 public:
     /* 0x00 */ char pad00[0x9C];
     /* 0x9C */ f32 unk9C;
+    /* 0xA0 */ char padA0[4];
+    /* 0xA4 vtable (game_2C3500 names the slots) */
+    virtual void reset();
+    virtual f32 getTime();
+    virtual void setFrame(f32 frame);
+    virtual s32 setMode(u32 mode);
+    virtual f32 setSpeed(f32 speed);
+    virtual void unk1C();
+    virtual void unk20(f32 a, f32 b);
+    virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 };
 
 /* A saved interpreter state, its variables and flags. */
@@ -187,6 +197,27 @@ s32 func_002DF600(void); s32 func_002DF670(void); s32 func_002DF6A0(void); s32 f
 
 }
 
+/* The pool set at D_004FE0B8 (view; game_317E20 has the full one). */
+typedef struct UnkSlotSet2D9 {
+    /* 0x00 */ char pad00[0x50];
+    /* 0x50 */ void *slots[4];
+} UnkSlotSet2D9;
+typedef struct UnkIdList UnkIdList;
+extern "C" {
+extern UnkSlotSet2D9 *D_004FE0B8;
+void func_00319760(void *slot);
+s32 func_002AE6C0(UnkStage *stage);
+s32 func_002ACDF0(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 func_00341D70(UnkIdList *list, s32 i);
+u32 func_003362F0(UnkStageEntry *entry);
+void func_003396E0(UnkStageEntry *entry);
+s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src);
+UnkStageEntry *func_002C4410(void *link);
+s32 func_002C4400(void *link);
+void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+u32 func_0033A760(UnkStageEntry *entry);
+void func_00339460(UnkStageEntry *entry, s32 anim);
+}
 s32 func_002D9980(void) {
     UnkBattleCursor *cursor = D_004FDFD0->cursor;
     s32 code = D_0048FD40.code[D_0048FD40.pos];
@@ -892,7 +923,85 @@ s32 func_002DD550(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* NonMatching (docs/hard-functions.md): known difference 15 (ori/and mask) and the case-4
+ * index registers. Opcode: creates two stage entries from op[1]'s actor's id list (items 0
+ * and 1; the first becomes op[0]'s actor's entry, the second is kept in regs[1]), then links
+ * the second after the first, makes it follow it, fades both (track unk24) and gives the
+ * second animation 9 when its owner id is 0x1A0-0x1A7. Returns 0x80 while waiting, 1 when
+ * done (pos += 3). */
+s32 func_002DD660(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    s32 i = func_0032E310(op[0], 0);
+    s32 n = func_0032E310(op[1], 0);
+    UnkActor *actor = &D_004FEA30[i];
+    UnkActor *src = &D_004FEA30[n];
+    UnkStageEntry *lead;
+    UnkStageEntry *entry;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        func_00319760(D_004FE0B8->slots[op[2]]);
+        D_0048FD40.step++;
+    case 1:
+        if (func_002AE6C0(D_004869B0) != 0) {
+            return 0x80;
+        }
+        actor->entry = func_002ACDF0(D_004869B0, -1, func_00341D70((UnkIdList *)&src->unk210, 0), -2, 0, 0, 0x08000000);
+        D_0048FD40.step++;
+    case 2:
+        if (func_003362F0(D_004869B0->entries[actor->entry]) == 0) {
+            break;
+        }
+        D_0048FD40.step++;
+    case 3:
+        if (func_002AE6C0(D_004869B0) != 0) {
+            return 0x80;
+        }
+        D_0048FD40.regs[1].w = func_002ACDF0(D_004869B0, -1, func_00341D70((UnkIdList *)&src->unk210, 1), -2, 0, 0, 0x08000000);
+        D_0048FD40.step++;
+    case 4:
+        if (func_003362F0(D_004869B0->entries[D_0048FD40.regs[1].w]) != 0) {
+            UnkStageEntry **entries = D_004869B0->entries;
+
+            entry = entries[D_0048FD40.regs[1].w];
+            if ((lead = entries[actor->entry])->next != NULL) {
+                lead->next->prev = entry;
+                entry->next = lead->next;
+            }
+            entry->prev = lead;
+            lead->next = entry;
+            func_003396E0(entry);
+            entry->follow = func_002AE5A0;
+            entry->leader = lead;
+            entry->pose.t.flags |= 3;
+            if (func_002C4410(lead->unk120) != NULL && (func_002C4400(func_002C4410(lead->unk120)->unk120) & 2)) {
+                func_002C4210(func_002C4410(lead->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+            }
+            if (lead->track != NULL) {
+                lead->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+            }
+            if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
+                func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+            }
+            if (entry->track != NULL) {
+                entry->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+            }
+            if ((func_0033A760(entry) & 0xFFFF) >= 0x1A0 && (func_0033A760(entry) & 0xFFFF) < 0x1A8) {
+                func_00339460(entry, 9);
+            }
+            func_0032D420((u8)i, actor->entry, src->info->owner);
+            func_00319760(D_004FE0B8->slots[0]);
+            D_0048FD40.pos += 3;
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DD660);
+#endif
 
 s32 func_002DDAA0(void) {
     return jtbl_004158D8[D_0048FD40.args[0]]();
