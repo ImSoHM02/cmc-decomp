@@ -611,7 +611,33 @@ extern s16 D_00490706;
 extern u16 D_00490708;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382270);
+s32 func_00382270(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    if ((u16)func_003189D0(0x445, 2) == 2) {
+        D_004906B0 = 0;
+        D_004906B2 = 0;
+        D_00490704 = 0;
+        D_00490706 = 0;
+        if (D_004906B4 > 999) {
+            D_004906B4 = 0x7FFF;
+        }
+        if (D_00490708 > 999) {
+            D_00490708 = 0x7FFF;
+        }
+    } else {
+        D_004906B0 = 0;
+        D_004906B2 = (op[1] << 8) | op[0];
+        D_004906B4 = (op[3] << 8) | op[2];
+        D_00490704 = 0;
+        D_00490706 = (op[1] << 8) | op[0];
+        D_00490708 = (op[3] << 8) | op[2];
+    }
+    if (func_00318890(0x472) != 0) {
+        D_004906B4 = 999;
+    }
+    D_0048FD40.pos += 4;
+    return 1;
+}
 
 /* The pad state D_00486820 points to: the buttons pressed this frame at 0x102. */
 typedef struct UnkPadState {
@@ -662,7 +688,11 @@ s32 func_003823D0(void) {
             func_003060A0(icon, 1);
         }
         func_002FF330(5, 0x40, 0, 120.0f);
-        func_002B4E30((u32)&D_0048FDE0.players[owner].unk04, 0, (u32)&D_0048FDE0.players[owner].unk04, (u32)&D_00504138, 4, 5, 0, 40.0f);
+        {
+            u32 points = (u32)&D_0048FDE0.players[owner].unk04;
+            f32 time = 40.0f;
+            func_002B4E30(points, 0, points, (u32)&D_00504138, 4, 5, 0, time);
+        }
         D_0048FD40.step++;
         break;
     default:
