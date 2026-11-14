@@ -8592,3 +8592,12 @@ Difference 33 ported (owner's approval, 2026-11-15), from main `ead9dbe0`. Detai
 - **Left guarded:** `func_00309E70` (the unit doesn't compile with it out of the guard), `func_0032E310` (taking it out changes the image), and five in units other lanes hold: `func_002DF430`, `func_002F2710`, `func_00341E40`, `func_00377180`, `func_00377310`.
 - **Open:** labels after a branch-likely whose slot copies the label's head (cpatch11 `q1.c` `c3`): 2.3.3 pads, the port doesn't.
 - Scripts in `build/cpatch12/`: `probe.sh` (old, new and 2.3.3 on the probes), `alall.sh` (al4 over a folder of objects), `unguard_all.sh`/`unguard_all2.sh`, `hardrows.py`, `patchva.py`, `find.py`, `xd.py`.
+
+## gamefree2
+
+Untried game functions after cpatch12 (2026-11-15).
+
+- **Exact:** `func_003D6FC0` (game_3D6B00, 200 B; first try, `u64 *mask`, `u8 sides`), `func_00382F00` (game_37E970, 208 B; `UnkActor *actor = &D_00502FF0;` and the declaration order of `i` and `used` for the colouring), `func_002A7560` (game_2A7270, 316 B; the stick handler, `UnkMgr` fields 0x60-0x68, the `u16` parameter before the floats for the prologue's move order), `func_003B79E0` (game_3B1960, 360 B; twin `func_002CF360`, a block-local `u8 *count` and `s32 n` per arm so the byte is not read again), `func_003B8AF0` (game_3B8680, 380 B; `state <= 0` for the game's `bgtzl`, `item = &q->items[i]` before the `memmove` and again after it).
+- **Guarded with rows:** `func_00396770` (game_38C400; only the padding of cpatch12's open branch-likely case differs), `func_003D71A0` (game_3D6B00; colouring and one delay slot).
+- **Rows, no draft:** `func_003BE380` (a missing `andi 0xFFFF`, equiv WARN), `func_0037F780` (2.3 hoists the inline helper's constants), `func_002FEC40` (inlines `func_002FEB30`).
+- **Not started:** `func_002A9900` (a class derived from `UnkScene`; see `handoff/gamefree2.md`), `func_002CEAA0`.
