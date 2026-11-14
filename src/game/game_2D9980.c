@@ -4,6 +4,16 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/stage.h"
+typedef struct UnkIdList UnkIdList;
+extern "C" {
+extern u16 D_00493860;
+extern s32 D_00493868;
+extern u8 D_0050323B;
+extern u8 D_004906B9[];
+s32 func_002AD190(UnkStage *stage, s32 slot, s32 owner, u32 flags);
+void func_00341B00(void *node, s32 flags);
+void func_00341CB0(UnkIdList *list, s32 value);
+}
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts") and the script threads:
  * D_00493880 holds up to 255 saved interpreter states, one per script window.
@@ -301,7 +311,106 @@ s32 func_002DA3C0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Calls unk24(0, 0, 0, 0, b, 0) on an entry's track, and func_002C4210 the same way on its
+ * linked entry when the link flags have bit 1. */
+inline void UnkStageEntry_fade(UnkStageEntry *entry, f32 b) {
+    if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
+        func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, b, 0.0f);
+    }
+    if (entry->track != NULL) {
+        entry->track->unk24(0, 0, 0.0f, 0.0f, b, 0.0f);
+    }
+}
+
+/* NonMatching (docs/hard-functions.md): the prologue's load order and temporaries, one mov.s
+ * group. Opcode: for actor op[0] other than 0 and 0x10 with op[1] == 0, creates the stage
+ * entry 0x150 + its card record's byte 0x11 (+0x200 for owner 1), links it after the actor's
+ * entry and refills the actor's id list with both; otherwise creates entry 0x1A0 + the owner
+ * record's byte (D_004906B9) into regs[0], links it, fades it (-1) and gives it animation 9.
+ * Returns 0x80 while waiting, 1 when done (pos += 2). */
+s32 func_002DA450(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 i = func_0032E310(op[0], 0);
+    UnkActor *actor;
+    UnkStageEntry **entries = D_004869B0->entries;
+    UnkStageEntry *lead = entries[(actor = &D_004FEA30[i])->entry];
+    u8 *record = D_00417800[D_0048FDE0.cards[D_0050323B].id];
+
+    if (i != 0 && i != 0x10 && op[1] == 0) {
+        switch (D_0048FD40.step) {
+        case 0:
+            D_00493860 = record[0x11] + 0x150;
+            if (actor->info->owner == 1) {
+                D_00493860 += 0x200;
+            }
+            D_00493868 = func_002AD190(D_004869B0, -1, (D_00493860 | 0x10000) & 0x7FFFFFFF, 0);
+            D_0048FD40.step++;
+        case 1:
+            if (func_003362F0(D_004869B0->entries[D_00493868]) != 0) {
+                UnkStageEntry *first = D_004869B0->entryAt(actor->entry);
+                UnkStageEntry *second = D_004869B0->entryAt(D_00493868);
+
+                if (first->next != NULL) {
+                    first->next->prev = second;
+                    second->next = first->next;
+                }
+                second->prev = first;
+                first->next = second;
+                func_003396E0(first);
+                second->follow = func_002AE5A0;
+                second->leader = first;
+                second->pose.t.flags |= 3;
+                func_00341B00(actor->unk210, 1);
+                actor->unk210 = NULL;
+                actor->unk214 = 0;
+                func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(first));
+                func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(second));
+                D_0048FD40.pos += 2;
+                return 1;
+            }
+        }
+        return 0x80;
+    } else {
+        switch (D_0048FD40.step) {
+        case 0:
+            D_00493860 = D_004906B9[actor->info->owner * 0x54] + 0x1A0;
+            D_0048FD40.regs[0].w = func_002ACDF0(D_004869B0, -1, (D_00493860 | 0x10000) & 0x7FFFFFFF, -2, 0, 0, 0);
+            D_0048FD40.step++;
+            break;
+        case 1:
+            if (func_003362F0(entries[D_0048FD40.regs[0].w]) != 0) {
+                UnkStageEntry *entry = D_004869B0->entries[D_0048FD40.regs[0].w];
+
+                if (lead->next != NULL) {
+                    lead->next->prev = entry;
+                    entry->next = lead->next;
+                }
+                entry->prev = lead;
+                lead->next = entry;
+                func_003396E0(lead);
+                entry->follow = func_002AE5A0;
+                entry->leader = lead;
+                entry->pose.t.flags |= 3;
+                UnkStageEntry_fade(entry, -1.0f);
+                func_00339460(entry, 9);
+                func_00341B00(actor->unk210, 1);
+                actor->unk210 = NULL;
+                actor->unk214 = 0;
+                func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(lead));
+                func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(entry));
+                D_0048FD40.pos += 2;
+                return 1;
+            }
+            break;
+        }
+        return 0x80;
+    }
+}
+
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DA450);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_002DA8E0(void) {
@@ -924,8 +1033,8 @@ s32 func_002DD550(void) {
 }
 
 #ifdef NON_MATCHING
-/* NonMatching (docs/hard-functions.md): known difference 15 (ori/and mask) and the case-4
- * index registers. Opcode: creates two stage entries from op[1]'s actor's id list (items 0
+/* NonMatching (docs/hard-functions.md): known difference 15 (ori/and mask), case 0's slot
+ * index and two mov.s. Opcode: creates two stage entries from op[1]'s actor's id list (items 0
  * and 1; the first becomes op[0]'s actor's entry, the second is kept in regs[1]), then links
  * the second after the first, makes it follow it, fades both (track unk24) and gives the
  * second animation 9 when its owner id is 0x1A0-0x1A7. Returns 0x80 while waiting, 1 when
@@ -962,10 +1071,11 @@ s32 func_002DD660(void) {
         D_0048FD40.step++;
     case 4:
         if (func_003362F0(D_004869B0->entries[D_0048FD40.regs[1].w]) != 0) {
-            UnkStageEntry **entries = D_004869B0->entries;
 
-            entry = entries[D_0048FD40.regs[1].w];
-            if ((lead = entries[actor->entry])->next != NULL) {
+            lead = D_004869B0->entryAt(actor->entry);
+            entry = D_004869B0->entryAt(D_0048FD40.regs[1].w);
+
+            if (lead->next != NULL) {
                 lead->next->prev = entry;
                 entry->next = lead->next;
             }
@@ -999,6 +1109,7 @@ s32 func_002DD660(void) {
     }
     return 0x80;
 }
+
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DD660);
 #endif
