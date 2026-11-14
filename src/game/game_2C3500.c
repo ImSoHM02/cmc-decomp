@@ -568,7 +568,38 @@ extern "C" s32 func_002C70E0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7200);
+extern "C" {
+u32 func_003362F0(UnkStageEntry *entry);
+s32 func_002ACDF0(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+}
+/* Script opcode: creates a stage entry for the owner (op[5] << 24 | op[2] << 16 | op[3..4]) in a
+ * free slot (step 0, kept in regs[7]), then once it is ready gives it the id func_002AF9B0(op[0..1])
+ * (step 1). Returns 0x80 while waiting. */
+extern "C" s32 func_002C7200(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 id = op[1] << 8 | op[0];
+    u8 kind;
+    u16 lo = op[4] << 8 | op[3];
+    kind = op[2];
+    u8 hi = op[5];
+    UnkStageEntry *entry;
+
+    switch (D_0048FD40.step) {
+    case 0:
+        id = func_002AF9B0(id);
+        D_0048FD40.regs[7].w = func_002ACDF0(D_004869B0, -1, (hi << 24 | kind << 16 | lo) & 0x7FFFFFFF, -2, 0, 0, 0);
+        D_0048FD40.step++;
+    case 1:
+        entry = D_004869B0->entries[D_0048FD40.regs[7].w];
+        if (func_003362F0(entry)) {
+            entry->id = id;
+            D_0048FD40.pos += 6;
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
 
 /* Script opcode: func_002AFAA0(func_002AF930(), u16 operand). */
 extern "C" u16 func_002AF930(void);
