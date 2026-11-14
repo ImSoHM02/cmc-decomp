@@ -12029,23 +12029,7 @@ public:
     virtual ~igDriverDatabaseEntry();
 };
 
-#ifdef NON_MATCHING
-/* Deletes the parsed driver database entries, clearing each slot, then releases the list. */
-extern "C" void func_0013DB20(igDriverDatabase* database, igDataList* entries) {
-    int i;
-    for (i = 0; i < entries->_count; i++) {
-        int count;
-        delete ((igDriverDatabaseEntry**)entries->_data)[i];
-        count = entries->_count;
-        if (count != 0 && i >= 0 && i < count) {
-            ((igDriverDatabaseEntry**)entries->_data)[i] = NULL;
-        }
-    }
-    igObjectRef::release(entries);
-}
-#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DB20);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__21igDriverDatabaseEntryFv);
 
