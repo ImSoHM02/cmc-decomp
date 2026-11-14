@@ -891,7 +891,31 @@ extern "C" s32 func_002CB1B0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* The battle's attacker and target (game_2BFB00's D_004FE0E0), under the split's names. */
+extern "C" {
+extern UnkActor *D_004FE0E0;
+extern UnkActor *D_004FE0E4;
+}
+
+/* Script opcode: selects the attacker (operand nonzero) or the target. */
+extern "C" s32 func_002CB230(void) {
+    u32 attacker = ((u8 *)D_004FE0E0 - (u8 *)D_004FEA30) / sizeof(UnkActor);
+    u32 target = ((u8 *)D_004FE0E4 - (u8 *)D_004FEA30) / sizeof(UnkActor);
+
+    D_004FE966 = 0xFFFF;
+    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
+        func_00328AE0(attacker);
+    } else {
+        func_00328AE0(target);
+    }
+    func_003270B0();
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB230);
+#endif
 
 extern "C" s32 func_002CB2F0(void) {
     D_0048FD40.pos += 1;

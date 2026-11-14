@@ -121,7 +121,7 @@ struct UnkActorBase {
     /* 0x080 */ UnkTransform prev;
     /* 0x0B4 */ UnkTransform saved; /* func_002E0B70 copies cur here */
     /* 0x0E8 */ igVec4f unkE8; /* D_00437420 turned by the actor's matrix (func_00377B90) */
-    /* 0x0F8 */ char pad0F8[0x10];
+    /* 0x0F8 */ igVec4f unkF8; /* turned by the matrix of func_002AFDA0 (func_003777F0) */
     /* 0x108 */ void *unk108[4];
     /* 0x118 */ s32 unk118;
     /* 0x11C */ s32 unk11C;

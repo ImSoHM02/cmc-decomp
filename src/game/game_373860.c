@@ -725,7 +725,41 @@ void func_003777B0(UnkActor *actor, u32 mask, s32 mode) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003777F0);
+extern "C" {
+void func_002AFDA0(UnkActor *actor, igMatrix44f *out);
+void func_002B03F0(UnkStageEntry *entry, igVec4f *pos, s32 time, s32 flags);
+void func_002AFF50(UnkStageEntry *entry, UnkActorVec4 *scale, s32 time, s32 flags);
+void func_002B0870(UnkStageEntry *entry, UnkVec4f373 *angles, s32 time, s32 mode);
+}
+
+/* Moves the actor's stage entry to the actor: position (offset by unkF8 turned by the actor's
+ * matrix when flags bit 16 is set), scale and angles, at once. */
+extern "C" void func_003777F0(UnkActor *actor) {
+    u32 flags = actor->flags;
+
+    if ((flags & 1) && actor->entry != 0xFFFF) {
+        igVec4f pos;
+        UnkStageEntry *entry;
+
+        if (flags & 0x10000) {
+            igMatrix44f m;
+
+            func_002AFDA0(actor, &m);
+            func_001DD370(&pos, &actor->unkF8, &m);
+            pos.set(pos.x + actor->cur.pos.x, pos.y + actor->cur.pos.y, pos.z + actor->cur.pos.z,
+                    pos.w + actor->cur.pos.w);
+        } else {
+            pos.x = actor->cur.pos.x;
+            pos.y = actor->cur.pos.y;
+            pos.z = actor->cur.pos.z;
+            pos.w = actor->cur.pos.w;
+        }
+        entry = D_004869B0->entries[actor->entry];
+        func_002B03F0(entry, &pos, 0, 0);
+        func_002AFF50(entry, &actor->cur.scale, 0, 0);
+        func_002B0870(entry, func_002B0730(&actor->cur), 0, 0);
+    }
+}
 
 /* The point 0.2 above cell (x, y) of the board, w = 1. The game stores the cell's height in z
  * as well (the z read is of pos.y, as compiled). */

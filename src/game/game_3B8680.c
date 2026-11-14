@@ -5,6 +5,7 @@
 #include "game/layer2d.h"
 #include "game/script.h"
 #include "game/options.h"
+#include "alchemy/igPsx2VisualContext.h"
 
 /* A queue of file requests (func_003B8680-func_003B9350), then the callbacks of the event
  * track players (arguments: owner, value, mask, time left, a float time) and the audio buffers.
@@ -40,7 +41,12 @@ typedef struct UnkFileQueue {
 
 /* The movie player's buffers (func_003BABE0 allocates them, func_003BAD20 is the destructor). */
 typedef struct UnkAudioBufs {
-    /* 0x00 */ char pad00[0x18];
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ char pad02[0xA];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
     /* 0x18 */ void *unk18;
     /* 0x1C */ s32 unk18Size;
     /* 0x20 */ void *unk20;
@@ -62,9 +68,20 @@ typedef struct UnkAudioPacket {
     /* 0x0C */ u32 size;
 } UnkAudioPacket;
 
+/* The game's renderer (D_00486518); only its visual context is known (as game_2B2C00's). */
+typedef struct UnkRenderer3B8 {
+    /* 0x00 */ char pad00[0x94];
+    /* 0x94 */ igVisualContext *context;
+} UnkRenderer3B8;
+
 extern "C" {
+extern UnkRenderer3B8 *D_00486518;
+s32 func_00160B00(igObject *object, igMetaObject *meta);
+void func_001DAB70(igMatrix44f *m, f32 fovX, f32 fovY, f32 aspect, f32 nearZ, f32 farZ);
 
 extern void *D_004FE0B8;
+extern char D_00459BC0[];
+extern char D_00459BD0[];
 
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
@@ -111,7 +128,7 @@ s32 func_003B9210(UnkFileQueue *q);
 s32 func_003B92B0(UnkFileQueue *q, u32 i);
 s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2);
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time);
-void *func_003BAE10(s32 size);
+void *func_003BAE10(s32 size, const char *name);
 void func_003BBC40(void);
 
  s32 func_003B8750(void); s32 func_003B8AF0(void); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
@@ -121,8 +138,8 @@ s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(Un
  s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(void); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
 s32 func_003BA1B0(void); s32 func_003BA2D0(void);  
   s32 func_003BA610(void); s32 func_003BA8C0(UnkKeyItem *owner, u32 msg, s32 value, f32 t);
-s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value); s32 func_003BABE0(void);  
- s32 func_003BAEC0(void); s32 func_003BB040(void); 
+s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value); UnkAudioBufs *func_003BABE0(UnkAudioBufs *self);  
+ void func_003BAEC0(igPsx2VideoMode *out); s32 func_003BB040(void); 
  s32 func_003BBA50(void);  
  s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
 char *func_003BC7C0(char *p, char *out); char *func_003BC850(char *p);
@@ -548,7 +565,29 @@ extern "C" s32 func_003BAAB0(UnkKeyItem *owner, u32 msg, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAAB0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BABE0);
+UnkAudioBufs *func_003BABE0(UnkAudioBufs *self) {
+    s32 size;
+    self->unk14 = 0;
+    self->unk0 = 0;
+    self->unk1 = 0;
+    self->unkC = 0;
+    self->unk10 = 0;
+    size = 0x152F6C;
+    self->unk18 = func_00319640(D_004FE0B8, -2, size, 0x40);
+    self->unk18Size = size;
+    self->unk20 = func_00319640(D_004FE0B8, -2, 0x12C000, 0x40);
+    self->unk44 = func_00319640(D_004FE0B8, -2, 0x38600, 0x40);
+    self->unk24 = func_00319640(D_004FE0B8, -2, 0x30000, 0x40);
+    self->unk24Size = 0x30000;
+    size = 0xC000;
+    self->unk2C = func_00319640(D_004FE0B8, -2, size, 0x40);
+    self->unk2CSize = size;
+    self->audio = func_003BAE10(0x6000, D_00459BC0);
+    self->audioSize = 0x6000;
+    self->unk3C = func_00319640(D_004FE0B8, -2, 0x800, 0x40);
+    self->zero = func_003BAE10(0x800, D_00459BD0);
+    return self;
+}
 
 UnkAudioBufs *func_003BAD20(UnkAudioBufs *self, s32 flags) {
     if (self != NULL) {
@@ -587,7 +626,7 @@ UnkAudioBufs *func_003BAD20(UnkAudioBufs *self, s32 flags) {
     return self;
 }
 
-void *func_003BAE10(s32 size) {
+void *func_003BAE10(s32 size, const char *name) {
     void *p = SifAllocIopHeap(size);
     if (p == NULL) {
         while (1) {
@@ -611,7 +650,34 @@ s32 func_003BAE40(UnkAudioBufs *self) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAE40);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAEC0);
+void func_003BAEC0(igPsx2VideoMode *out) {
+    igPsx2VisualContext *cast;
+    igVisualContext *current;
+
+    current = D_00486518->context;
+    if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+        cast = (igPsx2VisualContext *)current;
+    } else {
+        cast = NULL;
+    }
+    igRef<igPsx2VisualContext> context = cast;
+    context->vfunc3EC(out);
+    igPsx2VideoMode mode;
+    mode._00 = 1;
+    mode._01 = 1;
+    mode._04 = 2;
+    mode._08 = 1;
+    mode._10 = 0;
+    mode._0C = 59.94f;
+    context->vfunc3E8(&mode);
+    igMatrix44f projection;
+    f32 fovX = 0.7853982f;
+    f32 fovY = -0.017453292f;
+    f32 nearZ = 1.0f;
+    func_001DAB70(&projection, fovX, fovY, 1.25f, nearZ, 100.0f);
+    context->vfunc320(0, &projection);
+    *(volatile s64 *)0x12000000 = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BB040);
 

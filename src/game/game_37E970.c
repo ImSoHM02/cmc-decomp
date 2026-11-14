@@ -602,7 +602,42 @@ s32 func_00382260(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382270);
+extern "C" {
+extern s16 D_004906B0;
+extern s16 D_004906B2;
+extern u16 D_004906B4;
+extern s16 D_00490704;
+extern s16 D_00490706;
+extern u16 D_00490708;
+}
+
+s32 func_00382270(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    if ((u16)func_003189D0(0x445, 2) == 2) {
+        D_004906B0 = 0;
+        D_004906B2 = 0;
+        D_00490704 = 0;
+        D_00490706 = 0;
+        if (D_004906B4 > 999) {
+            D_004906B4 = 0x7FFF;
+        }
+        if (D_00490708 > 999) {
+            D_00490708 = 0x7FFF;
+        }
+    } else {
+        D_004906B0 = 0;
+        D_004906B2 = (op[1] << 8) | op[0];
+        D_004906B4 = (op[3] << 8) | op[2];
+        D_00490704 = 0;
+        D_00490706 = (op[1] << 8) | op[0];
+        D_00490708 = (op[3] << 8) | op[2];
+    }
+    if (func_00318890(0x472) != 0) {
+        D_004906B4 = 999;
+    }
+    D_0048FD40.pos += 4;
+    return 1;
+}
 
 /* The pad state D_00486820 points to: the buttons pressed this frame at 0x102. */
 typedef struct UnkPadState {
@@ -696,7 +731,37 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382F00);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00382FD0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383440);
+/* The player whose turn it is and the player records, under the split's names (D_0048FDE0's
+ * side and players, include/game/battle.h). */
+extern "C" {
+extern u8 D_0048FF30;
+extern UnkPlayer D_004906A8[];
+}
+
+s32 func_00383440(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[D_0050323B];
+    UnkActorInfo *info = actor->info;
+    s32 owner = info->owner;
+
+    if ((actor->flags & 1) && (u8)owner == D_0048FF30 && !info->bits11.bit0 &&
+        D_004906A8[(u8)owner].unk00 < (u16)actor->unk140) {
+        if (op[0] == 0) {
+            D_0048FD40.pos += 1;
+            D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
+            return 1;
+        }
+        D_0048FD40.pos += 3;
+        return 1;
+    }
+    if (op[0] == 0) {
+        D_0048FD40.pos += 3;
+        return 1;
+    }
+    D_0048FD40.pos += (s16)((op[2] << 8) | op[1]);
+    D_0048FD40.pos += 1;
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003835B0);
 

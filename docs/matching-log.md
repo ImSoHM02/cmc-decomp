@@ -8160,3 +8160,29 @@ game_37E970's `func_003823D0` built 18 different bytes at 0x382508 in the type2/
   1 in 100 that is unlikely, so something in their sessions may have raised the rate. With two
   runs that must agree, a raised rate would show up as the warning (or a stop) and would not slip
   through unnoticed, unless one schedule came out in nearly every run.
+
+## gamesmall3
+Lane gamesmall3 (2026-11-14), the game's 30-100-instruction functions, continued from gamesmall2.
+- Exact (bare): `func_003BABE0` (game_3B8680, 312 bytes): the movie buffers; one `size` local
+  reused for the two sizes whose `ori` the game schedules before the `-2` argument (0x152F6C,
+  0xC000), the others inline; func_003BAE10 takes the buffer name as an unused second argument.
+  `func_003BAEC0` (game_3B8680, 384 bytes): game_2B2C00's `igRef<igPsx2VisualContext>` cast
+  idiom, an `igPsx2VideoMode` local (its inline constructor gives the `addiu`/`sw 0(reg)` stores),
+  named `f32` locals `fovX`, `fovY`, `nearZ` for func_001DAB70 (the game loads 1.0 before 1.25:
+  creation order, as gamefresh25), `*(volatile s64 *)0x12000000 = 1` as alchemy_246400 writes it.
+  `func_00382270` (game_37E970, 340 bytes): `x > 999` for the game's `slti at` (notes, colour9).
+  `func_00383440` (game_37E970, 356 bytes): `extern UnkPlayer D_004906A8[]` and `u8 D_0048FF30`
+  under the split's names, early returns with the `op[0] == 0` arm first.
+  `func_003777F0` (game_373860, 324 bytes): `pos.set(pos.x + cur.x, ...)` (igVec4f::set) for the
+  game's all-loads-then-stores add through address registers; new actor field `unkF8` (igVec4f).
+- Not kept: `func_002A9A00` (game_2A7270, 92 lines off twice): the game computes
+  `D_00486518 + 0x18474` with `ori` into a register for the first `&= ~0xFF`; a `u32 *bits` local
+  and a `UnkBig *big` local both fold it into `lui 2; lw -0x7B8C`. A screen-fade struct at
+  0x185AC (colour at 0x10, alpha 0x185BF) fits the rest.
+- Skipped: `func_003BA2D0` (the `ori 0xFFFF; and; andi 0xFFFF` high half, known difference 15,
+  as func_003BA0B0's row); difference 33 (`nopscan.py`): func_003B9880, func_003B8AF0,
+  func_003BBA50, func_00382F00, func_0037F220, func_0037F780, func_003768F0, func_00376D60,
+  func_00374520. `func_00373C20` (UnkKeyItem init, ~40 fields, inline constructors) not started.
+- Guarded: `func_002CB230` (game_2C3500, 42 lines: the `&D_004FEA30` address is loaded twice;
+  equiv_check NOTE, behav_check OK; row in docs/hard-functions.md).
+- Full build: OK except the known path-dependent 0x382508-0x38251B (func_003823D0, pathdep1).
