@@ -778,9 +778,7 @@ s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {
     UnkBattleCursor *cursor = D_004FDFD0->cursor2;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
-    u8 card;
-    UnkCardData *data;
-    s32 width;
+    s32 card;
 
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x28);
@@ -794,12 +792,14 @@ s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {
         func_0030B790(text, D_0048FDE0.players[0].unk2C);
         text->data[text->writePos++] = 0x1F;
     } else {
-        data = func_0038C420(card);
-        width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 1, card, 0), 0);
+        UnkCardData *data = func_0038C420(card);
+        u8 id = card;
+        s32 width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 1, id, 0), 0);
+
         pkt->data[pkt->writePos++] = D_00424258[data->unk06 & 0xF];
         pkt->data[pkt->writePos++] = D_00424260[data->unk06 & 0xF];
         func_0030A2E0(pkt, 0x98 - width / 2);
-        func_0030A2E0(pkt, card);
+        func_0030A2E0(pkt, id);
     }
     func_0030C4F0(font, 1);
     return 1;
