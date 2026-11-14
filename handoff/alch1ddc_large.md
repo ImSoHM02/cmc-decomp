@@ -1,26 +1,26 @@
-# alchemy_1DDC30 large functions (after alch468)
+# alchemy_1DDC30 large functions (after alch470)
 
 Band: `cands_range.py alchemy/alchemy_1DDC30 0 FFFFFFFF 80 700 --root WT`, smallest first.
-Scripts: `build/alch468/` (cands_range.py, fam.py, put_bare.py NAME BODYFILE, docs_add.py).
-Run try.sh, py and git as separate plain commands; `try.sh ... -v` prints the side-by-side diff.
+Scripts: `build/alch470/` (cands_range.py, fam.py, put_bare.py NAME BODYFILE, docs_add2.py + rows.txt).
+Run try.sh, py and git as separate plain commands; `try.sh ... -v` prints the side-by-side diff
+(always written to build/try/alchemy_1DDC30.chk). Guard with `try.py put UNIT BLOCKS --guard` (venv python).
 
-Done: alch466 three exact (1892 bytes). alch468: `func_00201FF0` guarded at 25 diff (row in
-hard-functions.md), no new exact function.
+Done: alch466 three exact (1892 bytes). alch468 `func_00201FF0` guarded (25 diff). alch470
+igAnimationCombiner `vfunc58` guarded (300 diff), no new exact function.
 
-What alch468 learned (func_00201FF0, orientation matrix)
-- The target's inline fabs clears bit 7 of the float's high byte on the stack (`lbu/and -0x81/or/sb`):
-  `((UnkFloatBits*)&x)->bits.sign = 0` with `rest : 31; sign : 1`. A union local keeps other values
-  in f20-f22 across the fptodp/_dpflt calls. Needs a ruling (in the report).
-- `x < 1e-6` (float vs double) gives fptodp + _dpflt and links to the $gp double D_0046E690.
-- `igVec3f::normalize` added to igTypes.h (`1.0f / sqrtf(dot(*this))`, then `*=`).
-- Open puzzle: the target's normalize loads reuse an address register made by an earlier set/copy/dot,
-  but load sp-direct when none exists (newUp after a call). Ours does one or the other.
+What alch470 learned (igAnimationCombiner vfunc58)
+- Control flow and every call match from the first try; the diff is registers, spills and frame
+  (0xE0 against 0x110). Declaration order (C89 or block-scoped) in the blend path changes nothing.
+- The target keeps a `reflect` local for the quaternion negation (one `_reflect` load).
+- The target spills `&m[3][0..2]` before the blend loop and loads the source translation first:
+  looks like an inline taking the matrix component by `float&`. No such helper exists; needs a ruling.
+- Its first-list search tests a bool (`sltu`/`xori`); `while (count == 0)` and a flag give `beqz`.
 
 Open targets, in order
-1. `func_00201FF0` (25 diff): mwdump of the block `build/alch468/f5.txt`; see its row.
+1. `func_00201FF0` (25 diff) and igAnimationCombiner `vfunc58` (300 diff): read their rows.
 2. `func_0022D270`, `func_00202500` (alch466 rows/notes, drafts in worker_tools/alch466 e1.txt, b1.txt).
-3. `func_002234B0`, `func_00203400` (344: seven arguments, many untyped meta globals),
-   igAnimationCombiner `vfunc58`, then `func_00205030`, `func_002281E0`, `func_00224CF0`, `func_00218DD0`.
-4. `func_00223E80`, `func_002253A0`: render-target setup through about twenty untyped fields of
-   UnkTransformNode/UnkProjectorNode (0x48-0xE8) and their vtable slots; type those fields first.
+3. `func_00205030` (400, char* object family; not started), `func_002281E0` (igSorter package draw,
+   inlined binary search + setCount), `func_00218DD0` (ini shader factory, ~15 untyped callees).
+4. Type first: `func_002234B0`, `func_00224CF0` (shared attribute globals D_00473DF0..D_00473E98: find
+   their classes in the static initialiser), `func_00203400`, `func_00223E80`, `func_002253A0`.
 Skip: the brief's skip list; every function with a hard-functions row.

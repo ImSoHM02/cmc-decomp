@@ -7955,3 +7955,15 @@ D_00470C70, `func_00185ED0(self, info)`, then info[0], [5] = bottom - top, [6], 
 [15], [16] = 0x70000000, [17] = 0x4000, [19]). `func_00153EF0`/`func_00153F90` are igNamedPoolTable's
 constructor and deleting destructor under func_ names (rename first); `func_0015E780` needs a
 type for the function list it walks (data at +8, count at +0xC).
+
+## alch470
+alchemy_1DDC30 large band (chain alch1ddc), after alch468. No exact function; one guarded.
+- igAnimationCombiner `vfunc58` (the cached bone matrices, 345 instructions): guarded at 300 diff lines
+  (control flow and calls right; registers, the frame and the blend loop's spilled translation pointers
+  differ); equiv_check NOTE, behav_check SOFT. Row in hard-functions.md.
+- Skipped after a look: `func_002234B0` and its twin `func_00224CF0` (set up about twenty shared attribute
+  globals D_00473DF0..D_00473E98 through vtable slots 0x5C/0x78/0x7C; the globals' classes are unknown, so
+  the body would be mostly casts: type them first, from the static initialiser that creates them);
+  `func_002281E0` (igSorter's package draw, with an inlined binary search and setCount: a long one),
+  `func_00218DD0` (igIniShaderFactory parsing through about fifteen untyped callees), `func_00205030`
+  (char* object family, four func_001A6FF0 locals: not started).

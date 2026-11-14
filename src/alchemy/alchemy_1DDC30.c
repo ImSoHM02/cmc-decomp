@@ -8544,7 +8544,148 @@ extern "C" void func_001FCD90(igAnimationCombiner* combiner, igAnimationState* s
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCE90);
 
+#ifdef NON_MATCHING
+extern "C" bool func_001FCE90(igAnimationCombiner* combiner, long time);
+extern "C" void func_001DBED0(const igQuaternionf* q, igMatrix44f* m);
+extern "C" void func_001DC0A0(igQuaternionf* out, const igQuaternionf* a, const igQuaternionf* b, float t);
+/* The bone matrices at the traversal's time, cached: with one animation state, each bone's first
+   bone info is sampled (when the state is new or playing); otherwise each bone starts from its
+   base bone info and blends the later ones in by their states' blend ratios. */
+igMatrix44f* igAnimationCombiner::vfunc58(igCommonTraversal* traversal, igActor* actor) {
+    long time = traversal->vfunc60();
+    int boneCount = _animHierarchy->vfunc58();
+    if (_cacheValid && time == _cacheTime) {
+        return _animationCacheMatrixArray;
+    }
+    if (!func_001FCE90(this, time)) {
+        return _animationCacheMatrixArray;
+    }
+    if (_animationStateList->_count == 1) {
+        int i;
+        igMatrix44f* matrix;
+        igAnimationState* state;
+        igAnimationCombinerBoneInfo* info;
+        igAnimationCombinerBoneInfoList* list;
+        bool found;
+        i = 0;
+        do {
+            list = ((igAnimationCombinerBoneInfoList**)_boneInfoListList->_data)[i];
+            found = list->_count != 0;
+            i++;
+        } while (!found);
+        state = ((igAnimationCombinerBoneInfo**)list->_data)[0]->_animationState;
+        matrix = _animationCacheMatrixArray;
+        if (state->_new || state->_status == igAnimationState::kPlaying) {
+            for (i = 0; i < boneCount; i++, matrix++) {
+                list = ((igAnimationCombinerBoneInfoList**)_boneInfoListList->_data)[i];
+                if (list->_count > 0) {
+                    info = ((igAnimationCombinerBoneInfo**)list->_data)[0];
+                    if (info->_transformSource) {
+                        int reflect;
+                        if (!info->_useAnimationTranslation) {
+                            info->_transformSource->vfunc60((igQuaternionf*)&info->_constantQuaternion, state->_localTime, &info->_lastKeyframe, 0);
+                        } else {
+                            info->_transformSource->vfunc68((igQuaternionf*)&info->_constantQuaternion, &info->_constantTranslation, state->_localTime, &info->_lastKeyframe, 0);
+                        }
+                        reflect = info->_reflect;
+                        if (reflect != -1) {
+                            info->_constantQuaternion.x = -info->_constantQuaternion.x;
+                            info->_constantQuaternion.y = -info->_constantQuaternion.y;
+                            info->_constantQuaternion.z = -info->_constantQuaternion.z;
+                            info->_constantQuaternion[reflect] = -info->_constantQuaternion[reflect];
+                        }
+                    }
+                    func_001DBED0((igQuaternionf*)&info->_constantQuaternion, matrix);
+                    matrix->m[3][0] = info->_constantTranslation.x;
+                    matrix->m[3][1] = info->_constantTranslation.y;
+                    matrix->m[3][2] = info->_constantTranslation.z;
+                }
+            }
+        }
+        state->_new = false;
+    } else {
+        igAnimationCombinerBoneInfoList* list;
+        int status;
+        int j;
+        igMatrix44f* matrix;
+        igAnimationCombinerBoneInfo* other;
+        int i;
+        igAnimationCombinerBoneInfo* info;
+        igAnimationState* state;
+        int count;
+        for (i = 0; i < boneCount; i++) {
+            list = ((igAnimationCombinerBoneInfoList**)_boneInfoListList->_data)[i];
+            count = list->_count;
+            if (count > 0) {
+                int reflect;
+                j = ((int*)_boneInfoListBase->_data)[i];
+                info = ((igAnimationCombinerBoneInfo**)list->_data)[j];
+                state = info->_animationState;
+                status = state->_status;
+                state->_new = false;
+                if (info->_transformSource && status == igAnimationState::kPlaying) {
+                    if (!info->_useAnimationTranslation) {
+                        info->_transformSource->vfunc5C((igQuaternionf*)&info->_constantQuaternion, state->_localTime);
+                    } else {
+                        info->_transformSource->vfunc64((igQuaternionf*)&info->_constantQuaternion, &info->_constantTranslation, state->_localTime);
+                    }
+                    reflect = info->_reflect;
+                    if (reflect != -1) {
+                        info->_constantQuaternion.x = -info->_constantQuaternion.x;
+                        info->_constantQuaternion.y = -info->_constantQuaternion.y;
+                        info->_constantQuaternion.z = -info->_constantQuaternion.z;
+                        info->_constantQuaternion[reflect] = -info->_constantQuaternion[reflect];
+                    }
+                }
+                j++;
+                _resultQuaternionArray[i].set(info->_constantQuaternion.x, info->_constantQuaternion.y, info->_constantQuaternion.z, info->_constantQuaternion.w);
+                matrix = &_animationCacheMatrixArray[i];
+                matrix->m[3][0] = info->_constantTranslation.x;
+                matrix->m[3][1] = info->_constantTranslation.y;
+                matrix->m[3][2] = info->_constantTranslation.z;
+                for (; j < count; j++) {
+                    other = ((igAnimationCombinerBoneInfo**)list->_data)[j];
+                    state = other->_animationState;
+                    status = state->_status;
+                    if (other->_transformSource) {
+                        if (status == igAnimationState::kPlaying || (state->_new && status == igAnimationState::kPaused)) {
+                            if (!other->_useAnimationTranslation) {
+                                other->_transformSource->vfunc5C((igQuaternionf*)&other->_constantQuaternion, state->_localTime);
+                            } else {
+                                other->_transformSource->vfunc64((igQuaternionf*)&other->_constantQuaternion, &other->_constantTranslation, state->_localTime);
+                            }
+                            reflect = other->_reflect;
+                            if (reflect != -1) {
+                                other->_constantQuaternion.x = -other->_constantQuaternion.x;
+                                other->_constantQuaternion.y = -other->_constantQuaternion.y;
+                                other->_constantQuaternion.z = -other->_constantQuaternion.z;
+                                other->_constantQuaternion[reflect] = -other->_constantQuaternion[reflect];
+                            }
+                        }
+                    }
+                    if (status != igAnimationState::kAwaitingTransitionPoint) {
+                        float ratio = state->_currentBlendRatio;
+                        float inverse;
+                        func_001DC0A0((igQuaternionf*)&_resultQuaternionArray[i], (igQuaternionf*)&_resultQuaternionArray[i], (igQuaternionf*)&other->_constantQuaternion, ratio);
+                        inverse = 1.0f - ratio;
+                        matrix->m[3][0] = matrix->m[3][0] * inverse + ratio * other->_constantTranslation.x;
+                        matrix->m[3][1] = matrix->m[3][1] * inverse + ratio * other->_constantTranslation.y;
+                        matrix->m[3][2] = matrix->m[3][2] * inverse + ratio * other->_constantTranslation.z;
+                    }
+                    state->_new = false;
+                }
+                func_001DBED0((igQuaternionf*)&_resultQuaternionArray[i], matrix);
+            }
+        }
+    }
+    _cacheTime = time;
+    _cacheValid = true;
+    setHierarchyUpdated(false);
+    return _animationCacheMatrixArray;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__19igAnimationCombinerFP17igCommonTraversalP7igActor);
+#endif
 
 void igAnimationCombiner::setHierarchyUpdated(bool hierarchyUpdated) {
     _hierarchyUpdated = hierarchyUpdated;
