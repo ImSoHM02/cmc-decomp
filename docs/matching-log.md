@@ -7987,14 +7987,17 @@ Not reached: `func_0016B220` (2 lines, row updated), igArenaMemoryPool `vfunc13C
 
 Game code, the untried 30-100-instruction functions (game_337FF0, then game_33D360).
 
-- Exact: `func_0033C190` (game_337FF0, 128 bytes) and `func_0033DBE0` (game_33D360, 136 bytes).
+- Exact: `func_0033C190` (game_337FF0, 128 bytes). `func_0033DBE0` (game_33D360, 136 bytes)
+  was try.sh EXACT against the objdiff base but the linked build differed (274 bytes from
+  0x33DBE0): guarded with a row.
   - `func_0033C190`: the shader buffers typed in a unit-local struct (`s32 *transparent`,
     `igObject **objects`) put the slot index's load before the table's, which the `void *`
     fields of track.h's `UnkBuffers` with a cast at each use did not; the byte address
     written `*(u8 *)((u32)obj + field->_offset)` gives the game's object-first `addu`
     (`((u8 *)obj)[offset]` and `(u8 *)obj + offset` put the offset first).
   - `func_0033DBE0`: an `igRef<igObject>` parameter passed on by value to another call gives
-    the game's stored, re-read and counted copy and its release after the call.
+    the game's stored, re-read and counted copy and its release after the call in the objdiff
+    base object only; see its row.
 - Guarded with rows: `func_003392E0` (colouring only), `func_0033AA10` (1.0f/2.0f FPR swap),
   `func_0033B6F0` (store order of the setup vectors), `func_0033C090` (two argument moves),
   `func_0033C5F0` (known difference 22, `mult1`), `func_0033C2C0` (loop offset start, one

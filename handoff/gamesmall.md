@@ -7,8 +7,8 @@ Scripts in `build/gamesmall1/` (gamefresh30's set with the lane name fixed): `t.
 `guard.py`, `place.py`, `addrow.py`, `appendlog.py`.
 
 Worked: unit-local structs with typed table fields (index load order); `(u32)obj + offset`
-for an object-first `addu`; a by-value `igRef<igObject>` parameter passed on for the counted
-copy. Screen each asm for a `nop` before a join or loop-test label first (difference 33):
+for an object-first `addu`. try.sh EXACT is against the objdiff base: confirm with the full
+build before placing a body bare (func_0033DBE0 was not). Screen each asm for a `nop` before a join or loop-test label first (difference 33):
 half of game_337FF0's small functions have one.
 
 Open targets, in order:
@@ -20,5 +20,6 @@ Open targets, in order:
    (f32, f32) plus a1 = 0; check track.h's `unk20` signature first.
 4. Guarded rows: `func_0033C090` (argument-move tie, sched dump in the row) and
    `func_0033C2C0` (2 lines) are the closest.
+5. `func_0033DBE0` (game_33D360): exact in the objdiff base, not when linked; start from its row.
 Avoid: `func_00339030`/`func_003391A0` (self-inlined recursion), `func_0033C5F0`
 (difference 22).
