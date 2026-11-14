@@ -63,7 +63,6 @@ void func_00397640(UnkActor *actor, char *arg1);
 
 void func_0035E500(UnkBoardView *board, s32 arg1, s32 arg2);
 void func_0035EFE0(UnkBoardView *board);
-void func_00321EE0(void *scene, s32 kind, igObject *object);
 extern void *D_00486518;
 void func_00391620(UnkActor *record);
 s32 func_003A71E0(void);
@@ -1057,11 +1056,9 @@ void func_00321EC0(void *scene, s32 kind, igObject *object);
 igRef<igObject> func_00367E90(UnkBoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 igRef<igObject> func_003687C0(UnkBoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 }
-#ifdef NON_MATCHING
 extern "C" s32 func_003ABCB0(void) {
     s32 slot = D_004933B0[D_004934C8.menu.index];
     UnkActor *actor = &D_004FEA30[slot];
-
 
     actor->info->owner = slot / 16;
 
@@ -1080,9 +1077,9 @@ extern "C" s32 func_003ABCB0(void) {
     func_00321EC0(D_00486518, 9, D_005033A0->refB8);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABCB0);
-#endif
+extern "C" {
+void func_00321EE0(void *scene, s32 kind, igObject *object);
+}
 
 #ifdef NON_MATCHING
 /* Script opcode: resets the board view (func_0035E500 mode 0x100000), then hands the board's

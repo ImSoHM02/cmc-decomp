@@ -8331,3 +8331,6 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
 - game_2FC0B0 `func_002FCF60`/`func_00300B60`: `--sched` dump shows a full pre-allocation tie between `addiu r4,1` and `ori r5,0x8010`; 2.3 takes a0, the game a1. No spelling found.
 - game_2CB350 `func_002CC570`: colour dump; `end` takes v0 because only a3/a0/a2/s0/s1 are live across its range. Four spellings tried (row).
 - game_37E970 `func_00383C10`: colour dump; `off` v38 coloured before `data` v34, s1/s2 swapped; `data` at function scope no change.
+- `tools/emit_order.py` (new) and `tools/lane/try.py`: a base-exact bare block whose full-build bytes are exact is `OUT OF ORDER: func_X emitted after func_Y (...)` instead of EXACT when the full-build object (one `.text` section per function, linked in section order) has some function of the unit after one with a higher address in the expected object. Reproduced with gamemid2's `func_003ABCB0`: try.sh said EXACT while the full-build object had it in section 214 after `func_003ABFA0` (211).
+- `func_003ABCB0` linked: `func_00321EE0`'s prototype moved from the top `extern "C"` block into a braced `extern "C" { }` right after the body (game81's release); full build OK.
+- `emit_order.py --all` over the byte-identical build: 178 units, 19,380 functions with an expected address (weak and binding-13 copies included), no alarm.

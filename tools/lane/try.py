@@ -28,6 +28,9 @@ the full build (objdiff base exact)". A "#nm" block is not in the full build's c
 guarded: full build not checked"); when the full build does not compile (its output is in
 build/try/UNIT.full.log), a base-exact bare block is "full build failed (n vs m), objdiff base
 exact". The full-build object is compiled only when some bare block is exact in the base.
+A base-exact bare block whose full-build bytes are exact while some function of the unit comes
+out of address order there (tools/emit_order.py) is "NAME CNAME: OUT OF ORDER: func_X emitted
+after func_Y (...)", the tried function's line if it is one of them, not EXACT.
 This is a quick look: the objdiff report (gates) is the score that counts.
 """
 import argparse
@@ -38,6 +41,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import bytes_check  # noqa: E402
+import emit_order  # noqa: E402
 import mipsfn  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -220,7 +224,11 @@ def score(args):
             log.parent.mkdir(parents=True, exist_ok=True)
             log.write_text(fr.stdout + fr.stderr, encoding="utf-8")
             ok = fr.returncode == 0
+            # Function order in the full-build object (one .text section per function, laid
+            # out in section order): a held-back body compares exact by symbol but shifts the
+            # image (order1, gamemid2's func_003ABCB0 after func_003ABFA0's placeholder).
             full_state.update(ok=ok, f=funcs(str(ROOT / full)) if ok else {},
+                              order=emit_order.out_of_order(ROOT / full, ROOT / exp) if ok else [],
                               w=mipsfn.load_functions(ROOT / full, "ours") if ok else {},
                               e=mipsfn.load_functions(ROOT / exp, "orig"))
         return full_state
@@ -270,6 +278,12 @@ def score(args):
                     nb = [f"b{i}" if i in bad else "" for i in range(len(bb))]
                     ne = [f"e{i}" if i in bad else "" for i in range(len(ee))]
                     where = ", in the full build (objdiff base exact)"
+                elif fs["order"]:
+                    # Not EXACT while any function of the unit is out of order: the tried one
+                    # first, else the first one found.
+                    n, after = next((x for x in fs["order"] if x[0] == mn), fs["order"][0])
+                    print(f"{fn} {mn}: {emit_order.line(n, after)}")
+                    continue
         nex += nd == 0
         print(f"{fn} {mn}: {'EXACT' if nd == 0 else f'{nd} diff'} ({len(bb)} vs {len(ee)}){where}")
         if args.v and nd:
