@@ -261,11 +261,11 @@ s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
     UnkActor *actor = D_004FE0E0.target;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
-    u16 msg;
-    s32 width1;
-    s32 width2;
-    s32 width;
+    u16 width1;
+    u16 width2;
+    u16 width;
     s32 box;
+    s32 msg;
 
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x20);
@@ -273,7 +273,7 @@ s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
     msg = actor->info->unk16;
     width1 = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x402, 0), 0);
     width2 = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 2, msg, 0), 0);
-    width2 = (u16)(width2 + (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x404, 0), 0));
+    width2 += (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x404, 0), 0);
     width = width2 < width1 ? width1 : width2;
     box = (width + 0x47) / 8 * 8;
     func_00349E60(pkt, 0x140 - box / 2, 0, box, 0x50);
