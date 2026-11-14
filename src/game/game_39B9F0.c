@@ -216,17 +216,16 @@ s32 func_0039B9F0(s32 index, s32 arg1, s32 level, u8 arg3) {
     return index;
 }
 
-#ifdef NON_MATCHING
 s32 func_0039BA60(s32 index) {
+    s32 result;
     if (func_002B16C0(0x16, index) < 0x2801) {
+        result = 1;
         func_003187D0(0x478);
-        index = 1;
+    } else {
+        result = index;
     }
-    return index;
+    return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BA60);
-#endif
 
 s32 func_0039BAB0(void) {
     return jtbl_00424320[D_0048FD40.args[0]]();
