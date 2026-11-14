@@ -828,7 +828,56 @@ extern "C" s32 func_003AA800(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA860);
 
+#ifdef NON_MATCHING
+extern "C" {
+UnkBoardSize *func_00360E80(void *mem, u8 *data);
+void func_00361920(UnkBoardSize *size, s32 w, s32 h);
+}
+/* Script opcode: builds the board's second grid size (func_00360E80, func_00361920) as large as
+ * the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy
+ * reuses the compared id where the game reads it again; see docs/hard-functions.md */
+extern "C" s32 func_003AAC60(void) {
+    UnkBoardSize *from = D_005033A0->sizes[0];
+    s32 w = from->w;
+    s32 h = from->h;
+    void *mem = func_0014F420(0x58);
+    UnkBoardSize *size = (UnkBoardSize *)mem;
+    UnkBoardSize *to;
+    s32 z;
+    s32 x;
+
+    if (mem != NULL) {
+        size = func_00360E80(mem, 0);
+    }
+    D_005033A0->sizes[1] = size;
+    to = D_005033A0->sizes[1];
+    func_00361920(to, w, h);
+    for (z = 0; z < h; z++) {
+        for (x = 0; x < w; x++) {
+            UnkBoardCell *cell = &from->cells[x + z * from->w];
+
+            if (cell->id == 0x604) {
+                UnkBoardCell *copy = &to->cells[x + z * to->w];
+
+                copy->id = cell->id;
+                copy->flags = cell->flags;
+                copy->unk04 = cell->unk04;
+                copy->unk05 = cell->unk05;
+                copy->unk06 = cell->unk06;
+                copy->unk08 = cell->unk08;
+                copy->unk0A = cell->unk0A;
+                copy->height = cell->height;
+                copy->unk0D = cell->unk0D;
+                copy->unk0E = cell->unk0E;
+                to->cells[x + z * to->w].id = 0xA14;
+            }
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AAC60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AADE0);
 
