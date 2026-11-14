@@ -198,6 +198,7 @@ if "alignlabel" in WANT:
     # and 2.3's layout 0x4a6ef0, before it gives a marked block its address, appends a `nop` (0xb8) to the
     # previous block when the address is 4 mod 8. Not reproduced: 2.3.3's -O4,s guard ([0x557c4d]; every
     # unit built with this compiler uses -O4,p) and the directive's own place in the falling block.
+    EMPTY = "alignlabel_empty" in WANT
     while len(sec) < 0x600:  # raw size stays a multiple of the file alignment (0x200)
         sec.append(0)
     AL = S + 0x400
@@ -246,7 +247,10 @@ if "alignlabel" in WANT:
     glob(b"\x2b\x8a", 0x50A93C, base)                            # sub ecx,[function start]
     # A `nop` that ends the block (not a delay slot) is the nop fill's, after a block-end load: in 2.3.3 it
     # comes after the directive, so the address is taken before it (func_0033AEB0's loop test).
-    code += bytes.fromhex("8b5018 85d2 7400"); j.append(len(code) - 1)     # mov edx,[eax+0x18] (last)
+    code += bytes.fromhex("8b5018 85d2 7400")                    # mov edx,[eax+0x18] (last)
+    je_empty = len(code) - 1
+    if not EMPTY:
+        j.append(je_empty)
     code += bytes.fromhex("66817a20b800 7509 f6420f40 7503 83e904")  # a nop, not flagged: ecx -= 4
     code += bytes.fromhex("f6c104 7400"); j.append(len(code) - 1)          # 4 mod 8?
     # 2.3's layout and its encoder put a block's instruction flagged 0x40000000 (the delay slot) after all the
@@ -274,6 +278,20 @@ if "alignlabel" in WANT:
     code += bytes.fromhex("59")                                  # pop (new stays as the argument)
     rel(b"\xe8", 0x4A6E80)                                       # give it its address
     code += bytes.fromhex("59 59")
+    if EMPTY:
+        # alignlabel_empty (cpatch13): the falling block is empty. The label handler sees the empty block that
+        # follows a call (a call ends 2.3's block) as the falling block; 2.3.3 puts its directive there, so the
+        # `nop` goes into that block, which has its address already (the label's, before the `nop`).
+        code += bytes.fromhex("eb00"); j.append(len(code) - 1)          # jmp out
+        code[je_empty] = len(code) - (je_empty + 1)
+        code += bytes.fromhex("f6c104 7400"); j.append(len(code) - 1)  # 4 mod 8?
+        code += bytes.fromhex("50 68b8000000")                       # push block; push nop
+        rel(b"\xe8", 0x4914C0)                                       # new instruction
+        code += bytes.fromhex("59 59 50 51")                         # pop; pop block; push new; push block
+        rel(b"\xe8", 0x4917E0)                                       # append it to the block
+        code += bytes.fromhex("59")                                  # pop (new stays as the argument)
+        rel(b"\xe8", 0x4A6E80)                                       # give it its address
+        code += bytes.fromhex("59")
     out = len(code)
     for k in j:
         assert out - (k + 1) < 0x80
