@@ -1042,7 +1042,46 @@ void *func_0033C5C0(void *obj) {
     return obj;
 }
 
+#ifdef NON_MATCHING
+typedef struct UnkRectI337 {
+    /* 0x00 */ s32 bottom;
+    /* 0x04 */ s32 top;
+    /* 0x08 */ s32 right;
+    /* 0x0C */ s32 left;
+} UnkRectI337;
+
+/* NonMatching: known difference 22 (mult1); see docs/hard-functions.md */
+/* 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a
+ * row) is zero, or the rectangle is empty; 0 at the first set byte. */
+extern "C" s32 func_0033C5F0(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 *rect) {
+    s32 x0 = (rect->left * bits) >> 3;
+    s32 x1 = (rect->right * bits) >> 3;
+    s32 skip = pitch - (x1 - x0);
+    s32 x;
+    s32 y;
+    u8 *p;
+
+    if (rect->right - rect->left <= 0) {
+        return 1;
+    }
+    if (rect->bottom - rect->top <= 0) {
+        return 1;
+    }
+    p = pixels + pitch * rect->top + x0;
+    for (y = rect->top; y <= rect->bottom; y++) {
+        for (x = x0; x < x1; x++) {
+            if (*p != 0) {
+                return 0;
+            }
+            p++;
+        }
+        p += skip;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C5F0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
