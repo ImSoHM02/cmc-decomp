@@ -8480,3 +8480,10 @@ Guarded drafts that `tools/similar.py` pairs with a matched twin (2026-11-14).
   `vfuncA8`/`vfuncAC__12igPsx2Thread` (exact, 308 B), the six `vfuncDC__*MetaFieldFPvi`
   (140 B, masked; one exact pair, `igLongMetaField` and `igUnsignedLongMetaField`), `func_001FEF30`/`func_001FEFB0` (exact, 120 B). Matching one of a
   pair gives the other.
+
+## gametwin4
+Guarded drafts paired with a matched twin by `tools/similar.py`, third tier (2026-11-14).
+- Exact (4): `func_002BA5B0` (game_2B7750, 216 B), `func_002B8BC0` (game_2B7750, 220 B), `func_002E7950` (game_2E2C60, 356 B), `func_00373660` (game_36EB00, 228 B). Levers in `docs/hard-functions-done.md`.
+- Tried, rows updated: `func_002B9280`, `func_002BB730` (flag colouring, row 495), `func_002BB350` (table-copy tail registers, a candidate compiler difference shared with `func_002F57F0`, `func_002C36D0`), `func_002E7280` (load order of the call arguments), `func_002E4C00` (unfolded base).
+- Skipped for open known differences in their rows: `func_002CD750` (20), `func_003B2B00`, `func_002DF330` (3), `func_003771E0` (unrolled stores), `func_002F3010` (game96-100 tries), `func_002FBB50` and `func_002E0DA0` (colouring and constant reuse with dump rows).
+- Lever: the `|` operand order follows the source; `(hi << 8) | lo` where the game's `or` has the shifted byte first. A twin's local order fixed the rest.
