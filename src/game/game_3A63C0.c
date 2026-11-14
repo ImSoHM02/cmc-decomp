@@ -497,7 +497,21 @@ extern "C" s32 func_003A94C0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A95A0);
+/* Script opcode: when op[2] is the card value (info unk1C) of the actor at the menu index, pushes
+ * the address after the operands and jumps by the signed offset op[0..1] (low byte first);
+ * otherwise skips the three operand bytes. */
+extern "C" s32 func_003A95A0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[D_004934C8.menu.index];
+
+    if (op[2] == actor->info->unk1C) {
+        D_0048FD40.stack[D_0048FD40.depth++] = op + 3;
+        D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+        return 1;
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
 
 /* Script opcode: sets bit 0 of the attacker's flags at D_004FE120 and stores the smaller of the
  * current actor's info 0x1A and 0x08 at D_004FE112 (members of the attack state D_004FE10C). */
