@@ -8275,3 +8275,23 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   stack slot); nopscan (difference 33): `func_003D6FC0`, `func_003D71A0`, `func_002B7E00`,
   `func_002B7CB0`, `func_00396770`, `func_003B79E0`, `func_00323E30`, `func_00325B90`,
   `func_00343490`, `func_00302530`, `func_00358010`.
+
+## gamemid1
+- Band: the game's untried 100-256-instruction functions, screened with `nopscan.py`. Clean in the
+  five named units: game_34A070's seven but `func_0034D8A0`, game_2D9980's `func_002DF6A0` and
+  `func_002DE910`, game_385700's `func_003882E0` (skipped: known differences 9 and 24, log above).
+  game_3BC880 and game_2D2310: every candidate flagged (difference 33).
+- Exact (game_34A070): `func_0034D630` (624 bytes), `func_003500B0` (720), `func_00352C20` (720),
+  `func_00350380` (880), `func_003506F0` (896). Levers: `D_004FEA30[who * 16]` for the 0x2400 stride
+  (a side's first actor); `n = (s8)info->level; ... = n + 0x56;` and `n = D_004215D0[i]; ... = n + 1;`
+  (one reused `s32`) for the game's `lb`; the stack actor in func_0034DD40's `UnkActorTemp34A`, with
+  `tmp.info->` for the info stores and level reads and `copy->info->exp` / `actor->info->exp` where the
+  game reloads 0x130 from the actor; the actor pointer assigned after the id read (late assignment);
+  `tmp.pos[0..3] = actor->cur.pos.x..w` (new `f32 pos[4]` at 0 of `UnkActorTemp34A`) for the
+  load-store pairs into the stack frame; an `s32 id` where the game re-masks a `u16` global at the
+  call; a block-local `u16 offset = -0x10;` in each tail of func_0034D630 for the `ori 0xFFF0; andi`
+  re-mask of the first of two equal arguments (needs a ruling).
+- Guarded with rows: `func_002DF6A0` (game_2D9980, the id's `andi`+`dsll32`/`dsra32` prologue),
+  `func_00353810` (game_34A070, registers only: 6 lines).
+- Not started: `func_002DE910` (game_2D9980, the thread-to-state member copy: two copy loops by 2,
+  the 0x74 block copied twice; needs wrapped array members, look at func_002DEE10 too).

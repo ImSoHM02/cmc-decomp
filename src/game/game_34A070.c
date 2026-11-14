@@ -10,6 +10,31 @@
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
+extern "C" {
+extern u8 D_0048FF30;
+extern u8 D_004906B9[];
+}
+extern "C" {
+extern u8 D_0048FF2E;
+extern u8 D_00424220[];
+extern u8 D_00424240[];
+extern u8 D_00424270[];
+extern u8 D_00424280[];
+extern s8 D_004215D0[];
+extern s8 D_004215F0[];
+void func_0038D180(UnkActor *actor, u16 id, s32 arg2);
+void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
+void func_0038FBE0(UnkActor *actor, s32 arg1);
+void func_00390F30(UnkActor *actor);
+void func_0038D3B0(UnkActor *actor);
+}
+extern "C" {
+s32 func_00393370(UnkActor *actor);
+}
+extern "C" {
+extern u16 D_005051A8;
+void func_002B03F0(UnkActor *actor, UnkActor *target, s32 c, s32 d);
+}
 /* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[4];
@@ -97,12 +122,12 @@ s32 func_00353000(UnkTextBuf *pkt);
 s32 func_00353100(UnkTextBuf *pkt);
 s32 func_00353B10(UnkTextBuf *pkt);
 s32 func_0034A710(void); s32 func_0034B050(void); s32 func_0034B490(void); s32 func_0034BAF0(void);
-s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 func_0034D630(void);
+s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 func_0034D630(UnkTextBuf *pkt);
 s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(void);
 s32 func_0034E800(void); s32 func_0034F100(void); s32 func_0034F160(void); s32 func_0034F7A0(void);
-s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(void); s32 func_00350380(void);
-s32 func_003506F0(void); s32 func_00350A90(void); s32 func_00351630(void); s32 func_00351EA0(void);
-s32 func_00352650(void); s32 func_00352C20(void); s32 func_00353190(void); s32 func_00353810(void);
+s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(UnkTextBuf *pkt); s32 func_00350380(UnkTextBuf *pkt);
+s32 func_003506F0(UnkTextBuf *pkt); s32 func_00350A90(void); s32 func_00351630(void); s32 func_00351EA0(void);
+s32 func_00352650(void); s32 func_00352C20(UnkTextBuf *pkt); s32 func_00353190(void); s32 func_00353810(UnkTextBuf *pkt);
 
 }
 
@@ -365,7 +390,53 @@ s32 func_0034D600(UnkTextBuf *pkt) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D630);
+/* The level line of player D_0048FF30's first actor (16 actors a side): its level and exp, or
+ * the maximum-level text at level 9, then the two positions by the actor's word 0x156 (1 is
+ * set to 2 here). */
+s32 func_0034D630(UnkTextBuf *pkt) {
+    u8 who = D_0048FF30;
+    UnkActor *actor = &D_004FEA30[who * 16];
+    u8 value;
+
+    if (actor->unk156 > 0) {
+        pkt->data[pkt->writePos++] = 0;
+    } else {
+        pkt->data[pkt->writePos++] = 1;
+    }
+    value = D_004906B9[who * 0x54];
+    pkt->data[pkt->writePos++] = value;
+    pkt->data[pkt->writePos++] = 0x19;
+    func_0030A2E0(pkt, 0x179);
+    if (actor->info->level < 9) {
+        func_0030A800(pkt, actor->info->exp + actor->unk15C, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    if (actor->unk156 == 0) {
+        u16 offset = -0x10;
+
+        pkt->data[pkt->writePos++] = 0xF0;
+        func_0030A2E0(pkt, offset);
+        pkt->data[pkt->writePos++] = 0xF0;
+        func_0030A2E0(pkt, 0xFFF0);
+    } else if (actor->unk156 == 1) {
+        actor->unk156 = 2;
+        pkt->data[pkt->writePos++] = 3;
+        func_0030A2E0(pkt, 0x215);
+        pkt->data[pkt->writePos++] = 4;
+        func_0030A2E0(pkt, 0x214);
+    } else {
+        u16 offset = -0x10;
+
+        pkt->data[pkt->writePos++] = 3;
+        func_0030A2E0(pkt, offset);
+        pkt->data[pkt->writePos++] = 4;
+        func_0030A2E0(pkt, 0xFFF0);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D8A0);
 
@@ -414,7 +485,8 @@ s32 func_0034DD30(void) {
 #include "string.h"
 /* func_0034DD40's stack actor: the actor (__ct__12UnkActorBaseFv sets it up), its list and its info record. */
 typedef struct UnkActorTemp34A {
-    /* 0x000 */ char pad000[0x130];
+    /* 0x000 */ f32 pos[4]; /* the actor's position (func_00350380) */
+    /* 0x010 */ char pad010[0x120];
     /* 0x130 */ UnkActorInfo *info;
     /* 0x134 */ u8 state[0x3C];
     /* 0x170 */ char pad170[0xA0];
@@ -584,11 +656,150 @@ s32 func_0034FFD0(UnkTextBuf *pkt) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_003500B0);
+/* The status line of actor D_004FE966 after refreshing its stats: level, exp (or the
+ * maximum-level text from level 100), the four values at 0x140-0x144 and the card's word 8,
+ * then the glyphs of its bytes 0x135, 0x136, 0x152 and 0x153. */
+s32 func_003500B0(UnkTextBuf *pkt) {
+    UnkActor *actor = &D_004FEA30[D_004FE966];
+    s32 n;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00350380);
+    func_0038D180(actor, actor->info->id, 0);
+    func_0038DF20(actor, D_0048FF2E, 0);
+    func_0038FBE0(actor, 1);
+    func_00390F30(actor);
+    func_0038D3B0(actor);
+    pkt->data[pkt->writePos++] = 0xA;
+    n = (s8)actor->info->level;
+    pkt->data[pkt->writePos++] = n + 0x56;
+    if (actor->info->level < 100) {
+        func_0030A800(pkt, actor->info->exp, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    func_0030A800(pkt, (u16)actor->unk140, 3);
+    func_0030A800(pkt, actor->info->unk08, 4);
+    func_0030A800(pkt, (u16)actor->unk142, 4);
+    func_0030A800(pkt, actor->unk144, 4);
+    pkt->data[pkt->writePos++] = D_00424220[actor->unk135];
+    pkt->data[pkt->writePos++] = D_00424240[actor->unk135];
+    pkt->data[pkt->writePos++] = D_00424258[actor->unk136];
+    pkt->data[pkt->writePos++] = D_00424270[actor->unk136];
+    pkt->data[pkt->writePos++] = D_00424280[actor->unk152];
+    n = D_004215D0[actor->unk152];
+    pkt->data[pkt->writePos++] = n + 1;
+    pkt->data[pkt->writePos++] = D_00424280[actor->unk153];
+    n = D_004215F0[actor->unk153];
+    pkt->data[pkt->writePos++] = n + 1;
+    return 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_003506F0);
+/* func_003500B0's status line for a level-1 copy of actor D_004FE966 at its position, as the
+ * card func_00393370 picks for it (a stack actor). */
+s32 func_00350380(UnkTextBuf *pkt) {
+    UnkActorTemp34A tmp;
+    UnkActor *actor = &D_004FEA30[D_004FE966];
+    UnkActor *copy;
+    u16 id;
+    s32 n;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
+    copy = (UnkActor *)&tmp;
+    id = func_00393370(actor);
+    tmp.info = &tmp.infoData;
+    tmp.pos[0] = actor->cur.pos.x;
+    tmp.pos[1] = actor->cur.pos.y;
+    tmp.pos[2] = actor->cur.pos.z;
+    tmp.pos[3] = actor->cur.pos.w;
+    tmp.info->level = 1;
+    tmp.info->exp = 0;
+    tmp.info->owner = actor->info->owner;
+    tmp.info->bits10.bit3 = 0;
+    func_0038D180(copy, id, 1);
+    func_0038DF20(copy, D_0048FF2E, 0);
+    func_0038FBE0(copy, 1);
+    func_0038D3B0(copy);
+    pkt->data[pkt->writePos++] = 0xB;
+    n = (s8)tmp.info->level;
+    pkt->data[pkt->writePos++] = n + 0x56;
+    if (tmp.info->level < 9) {
+        func_0030A800(pkt, copy->info->exp, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    func_0030A800(pkt, (u16)copy->unk140, 3);
+    func_0030A800(pkt, copy->unk13E, 4);
+    func_0030A800(pkt, (u16)copy->unk142, 4);
+    func_0030A800(pkt, copy->unk144, 4);
+    pkt->data[pkt->writePos++] = D_00424220[copy->unk135];
+    pkt->data[pkt->writePos++] = D_00424240[copy->unk135];
+    pkt->data[pkt->writePos++] = D_00424258[copy->unk136];
+    pkt->data[pkt->writePos++] = D_00424270[copy->unk136];
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
+    n = D_004215D0[copy->unk152];
+    pkt->data[pkt->writePos++] = n + 1;
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
+    n = D_004215F0[copy->unk153];
+    pkt->data[pkt->writePos++] = n + 1;
+    __dt__10UnkIntListFv(tmp.list, -1);
+    return 1;
+}
+
+/* func_003500B0's status line for a level-1 copy of actor D_004FE966 (its state and card record
+ * copied as func_0034DD40 does) as card D_005051A8, aimed at the current actor. */
+s32 func_003506F0(UnkTextBuf *pkt) {
+    UnkActorTemp34A tmp;
+    UnkActor *actor = &D_004FEA30[D_004FE966];
+    UnkActor *copy;
+    s32 id;
+    s32 n;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
+    id = D_005051A8;
+    copy = (UnkActor *)&tmp;
+    tmp.info = &tmp.infoData;
+    memcpy(tmp.state, (u8 *)actor + 0x134, 0x3C);
+    memcpy(tmp.info, actor->info, 0x24);
+    tmp.info->level = 1;
+    tmp.info->exp = 0;
+    func_0038D180(copy, id, 0);
+    func_0038DF20(copy, D_0048FF2E, 0);
+    func_002B03F0(copy, &D_004FEA30[D_00503230.current], 0, 0);
+    func_0038FBE0(copy, 1);
+    func_00390F30(copy);
+    func_0038D3B0(copy);
+    pkt->data[pkt->writePos++] = 0xB;
+    n = (s8)tmp.info->level;
+    pkt->data[pkt->writePos++] = n + 0x56;
+    if (tmp.info->level < 9) {
+        func_0030A800(pkt, copy->info->exp, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    func_0030A800(pkt, (u16)copy->unk140, 3);
+    func_0030A800(pkt, copy->unk13E, 4);
+    func_0030A800(pkt, (u16)copy->unk142, 4);
+    func_0030A800(pkt, copy->unk144, 4);
+    pkt->data[pkt->writePos++] = D_00424220[copy->unk135];
+    pkt->data[pkt->writePos++] = D_00424240[copy->unk135];
+    pkt->data[pkt->writePos++] = D_00424258[copy->unk136];
+    pkt->data[pkt->writePos++] = D_00424270[copy->unk136];
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
+    n = D_004215D0[copy->unk152];
+    pkt->data[pkt->writePos++] = n + 1;
+    pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
+    n = D_004215F0[copy->unk153];
+    pkt->data[pkt->writePos++] = n + 1;
+    __dt__10UnkIntListFv(tmp.list, -1);
+    return 1;
+}
 
 s32 func_00350A70(UnkTextBuf *pkt) {
     pkt->data[pkt->writePos++] = 0;
@@ -688,7 +899,50 @@ s32 func_003525C0(UnkTextBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00352650);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00352C20);
+/* func_003500B0's status line for a level-1 copy of the selected list card, built in a stack
+ * actor (func_0034DD40's layout); the values here are 0x140, 0x13E, 0x14A and 0x14C. */
+s32 func_00352C20(UnkTextBuf *pkt) {
+    UnkActorTemp34A tmp;
+    UnkActor *actor;
+    u16 id;
+    s32 n;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
+    tmp.info = &tmp.infoData;
+    id = D_004934B0[D_004933B0[D_004934C8.menu.index]].id;
+    actor = (UnkActor *)&tmp;
+    tmp.info->level = 1;
+    tmp.info->exp = 0;
+    tmp.info->owner = 0;
+    tmp.info->bits10.bit3 = 0;
+    func_0038D180(actor, id, 1);
+    func_0038D3B0(actor);
+    pkt->data[pkt->writePos++] = 0xA;
+    n = (s8)tmp.info->level;
+    pkt->data[pkt->writePos++] = n + 0x56;
+    if (tmp.info->level < 9) {
+        func_0030A800(pkt, actor->info->exp, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    func_0030A800(pkt, (u16)actor->unk140, 3);
+    func_0030A800(pkt, actor->unk13E, 4);
+    func_0030A800(pkt, actor->unk14A, 4);
+    func_0030A800(pkt, actor->unk14C, 4);
+    pkt->data[pkt->writePos++] = D_00424258[actor->unk136];
+    pkt->data[pkt->writePos++] = D_00424270[actor->unk136];
+    pkt->data[pkt->writePos++] = D_00424280[actor->unk152];
+    n = D_004215D0[actor->unk152];
+    pkt->data[pkt->writePos++] = n + 1;
+    pkt->data[pkt->writePos++] = D_00424280[actor->unk153];
+    n = D_004215F0[actor->unk153];
+    pkt->data[pkt->writePos++] = n + 1;
+    __dt__10UnkIntListFv(tmp.list, -1);
+    return 1;
+}
 
 #ifdef NON_MATCHING
 void func_00352EF0(UnkTextBuf *pkt, s32 value) {
@@ -742,7 +996,52 @@ s32 func_00353100(UnkTextBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353190);
 
+#ifdef NON_MATCHING
+s32 func_00353810(UnkTextBuf *pkt) {
+    UnkActorTemp34A tmp;
+    UnkActor *actor;
+    s32 id;
+    s32 n;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
+    tmp.info = &tmp.infoData;
+    id = D_004934B8[D_004934C8.menu.index];
+    tmp.info->level = D_0048FDE0.parts[id].unk0_8;
+    tmp.info->exp = D_0048FDE0.parts[id].unk0_1;
+    tmp.info->owner = 0;
+    tmp.info->bits10.bit3 = 0;
+    actor = (UnkActor *)&tmp;
+    func_0038D180(actor, id / 5, 1);
+    func_0038D3B0(actor);
+    pkt->data[pkt->writePos++] = 0xA;
+    n = (s8)tmp.info->level;
+    pkt->data[pkt->writePos++] = n + 0x56;
+    if (tmp.info->level < 9) {
+        func_0030A800(pkt, actor->info->exp, 3);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0x9B;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    func_0030A800(pkt, (u16)actor->unk140, 3);
+    func_0030A800(pkt, actor->unk13E, 4);
+    func_0030A800(pkt, actor->unk14A, 4);
+    func_0030A800(pkt, actor->unk14C, 4);
+    pkt->data[pkt->writePos++] = D_00424258[actor->unk136];
+    pkt->data[pkt->writePos++] = D_00424270[actor->unk136];
+    pkt->data[pkt->writePos++] = D_00424280[actor->unk152];
+    n = D_004215D0[actor->unk152];
+    pkt->data[pkt->writePos++] = n + 1;
+    pkt->data[pkt->writePos++] = D_00424280[actor->unk153];
+    n = D_004215F0[actor->unk153];
+    pkt->data[pkt->writePos++] = n + 1;
+    __dt__10UnkIntListFv(tmp.list, -1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353810);
+#endif
 
 s32 func_00353B10(UnkTextBuf *pkt) {
     pkt->data[pkt->writePos++] = 1;
