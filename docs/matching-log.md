@@ -8410,3 +8410,7 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   points (the `--sched` dump shows the points chain created first and taller), actor/panel
   colouring, and the game's reuse of the compare constants 3/2 for the tier.
 - `func_00384FC0` and `func_0037FD70`: not started (clock).
+
+## gamebig11
+- game_337FF0 `func_00339940` exact (1,232 bytes, bare): makes the actor's `igOverrideAttrSet` (0xDC, an `igRef` field) on first use, finds or adds its `ssBlendFunctionAttr` and `igMaterialAttr`, then sets the blend from the `D_004419E0`/`D_004419E4` pair for flags bits 29-30 and links the material (`_linkMaterial`, counted written out), else removes the blend again. Levers: `actor->attrs._ptr` (not the `igRef` conversion) as the second argument of `func_00316EE0`/`func_00317000`/`func_00214590` puts the game's `a1`-first argument loads back; a block-local `igMetaObject *meta = D_00503338;` before each `func_00316140(igDynamicCast<igAttrSet>(...), meta)` loads the meta into `s0` before the cast as the game does; a unit `UnkBlend_cast` with `D_00503338` gives the game's relocation symbol (not `_Meta__19ssBlendFunctionAttr`); `if ((link = material._ptr) != NULL)` (game105's named-vreg lever) swaps `s0`/`s1` for the link (declaration order, `index` removal and a helper did not).
+- game_2BB7A0 `func_002BE740`: two drafts (`build/gamebig11/b1.txt`, 216 diff lines, 266 vs 267), not placed; see handoff/gamebig11.md.

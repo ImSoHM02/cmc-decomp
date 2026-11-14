@@ -10,6 +10,10 @@
 #include "alchemy/igIntList.h"
 #include "alchemy/igModelViewMatrixBoneSelect.h"
 #include "alchemy/igMetaField.h"
+#include "alchemy/igOverrideAttrSet.h"
+#include "alchemy/igAttrList.h"
+#include "alchemy/igMaterialAttr.h"
+#include "alchemy/ssBlendFunctionAttr.h"
 
 /* The scene an actor draws into (view): the group its parts hang under. */
 typedef struct UnkActorScene {
@@ -103,7 +107,9 @@ typedef struct UnkActor2 {
     /* 0x0D0 */ char pad0D0[4];
     /* 0x0D4 */ igObject **unkD4; /* 11 objects (func_00338C80) */
     /* 0x0D8 */ igObject **unkD8; /* 11 objects (func_003392E0) */
-    /* 0x0DC */ char pad0DC[0x14];
+    /* 0x0DC */ igRef<igOverrideAttrSet> attrs; /* func_00339940 */
+    /* 0x0E0 */ igRef<igMaterialAttr> material;
+    /* 0x0E4 */ char pad0E4[0xC];
     /* 0x0F0 */ u32 flagsF0;
     /* 0x0F4 */ char pad0F4[2];
     /* 0x0F6 */ u16 unkF6;
@@ -457,7 +463,86 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003396E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339940);
+extern "C" {
+s32 func_00160B00(igObject *object, igMetaObject *meta);
+void func_00161B00(igAttrList *list, igObject *object);
+igResult func_00161CD0(igAttrList *list, igObject *object, s32 arg);
+igObject *func_00316140(igAttrSet *set, igMetaObject *meta);
+void func_00316EE0(void *node, void *set);
+void func_00317000(void *node, igObject *set);
+extern igMetaObject *D_00503338;
+extern s32 D_004419E0[];
+extern s32 D_004419E4[];
+void func_00339940(UnkActor2 *actor, s32 flags);
+}
+
+/* The game's checked downcast to its blend function (meta D_00503338). */
+static inline ssBlendFunctionAttr *UnkBlend_cast(igObject *object) {
+    if (object != NULL && func_00160B00(object, D_00503338)) {
+        return (ssBlendFunctionAttr *)object;
+    }
+    return NULL;
+}
+
+/* Sets up the actor's attribute set (made on first use): finds or adds its blend function and
+ * its material (white diffuse and ambient), then with a blend mode in flags bits 29-30 sets the
+ * blend's source and destination from the mode's pair and links the material, else takes the
+ * blend function out of the set again (and the set off the node when that empties it). */
+void func_00339940(UnkActor2 *actor, s32 flags) {
+    if (actor->attrs == NULL) {
+        actor->attrs.instantiate(NULL);
+        func_00316EE0(actor->unkC4, actor->attrs._ptr);
+    }
+    igRef<ssBlendFunctionAttr> blend;
+    igMetaObject *meta = D_00503338;
+    igObject *found = func_00316140(igDynamicCast<igAttrSet>(actor->attrs), meta);
+    if (found == NULL) {
+        blend.instantiate(NULL);
+        func_00161B00(actor->attrs->_attributes, blend);
+    } else {
+        blend = UnkBlend_cast(found);
+    }
+    igRef<igMaterialAttr> material;
+    igMetaObject *materialMeta = igMaterialAttr::_Meta;
+    found = func_00316140(igDynamicCast<igAttrSet>(actor->attrs), materialMeta);
+    if (found == NULL) {
+        material.instantiate(NULL);
+        igVec4f diffuse(1.0f, 1.0f, 1.0f, 1.0f);
+        material->vfunc7C(diffuse);
+        igVec4f ambient(1.0f, 1.0f, 1.0f, 1.0f);
+        material->vfunc84(ambient);
+        func_00161B00(actor->attrs->_attributes, material);
+        actor->material = material;
+    } else {
+        material = igDynamicCast<igMaterialAttr>(found);
+    }
+    s32 mode = flags & 0x60000000;
+    if (mode != 0) {
+        s32 index = (mode >> 29) - 1;
+
+        blend->setSrc((IG_GFX_BLENDING_FUNCTION)D_004419E0[index * 2]);
+        blend->setDst((IG_GFX_BLENDING_FUNCTION)D_004419E4[index * 2]);
+        igMaterialAttr *link;
+        ssBlendFunctionAttr *function = blend._ptr;
+        if ((link = material._ptr) != NULL) {
+            link->_refCount++;
+        }
+        igMaterialAttr *old = function->_linkMaterial;
+        if (old != NULL) {
+            old->_refCount--;
+            if ((old->_refCount & 0x7FFFFF) == 0) {
+                func_0015F5D0(old);
+            }
+        }
+        function->_linkMaterial = link;
+    } else {
+        func_00161CD0(actor->attrs->_attributes, blend, 0);
+        if (actor->attrs->_attributes->_count == 0) {
+            func_00317000(actor->unkC4, actor->attrs._ptr);
+        }
+        func_00214590(actor->unkC4, actor->attrs._ptr);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339E10);
 
