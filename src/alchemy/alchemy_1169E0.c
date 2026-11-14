@@ -9527,7 +9527,7 @@ public:
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
     virtual void vfunc7C(); /* 0x7C placeholder, signature unknown */
     virtual void vfunc80(); /* 0x80 placeholder, signature unknown */
-    virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
+    virtual igResult vfunc84(igMemoryPoolContextInfo* info, int apply); /* 0x84 func_00154920 (func_001545E0 passes the table's context info and 1; alch462) */
     virtual igResult vfunc88(int index, igMemoryPoolInfo* info); /* 0x88 copies record index's pool info into info (alch387) */
     virtual igResult vfunc8C(int index, igMemoryPoolInfo* info, int apply); /* 0x8C sets record index (-1 appends) from info; apply makes its pool through slot 0xC4 (alch387) */
     virtual void vfunc90(int flags); /* 0x90 (alch128) */
@@ -17828,7 +17828,28 @@ extern "C" igMemoryPool* func_00154050(igNamedPoolTable* table, int index) {
     return pool;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154110);
+/* The pool of the record named name, made through slot 0xC4 when the record asks for it
+   (bit 26); NULL for a null or empty name or when no record has that name. */
+extern "C" igMemoryPool* func_00154110(igNamedPoolTable* table, const char* name) {
+    igMemoryPool* pool;
+    int i;
+    if (name != NULL && name[0] != 0) {
+        for (i = 0; i < 40; i++) {
+            if (strcmp(table->_records[i]._name, name) == 0) {
+                pool = table->_records[i]._key;
+                if (pool == NULL && (table->_records[i]._flags8C & 0x4000000)) {
+                    table->vfuncC4(i, 1);
+                    pool = table->_records[i]._key;
+                    if (pool != NULL && !pool->vfunc7C()) {
+                        pool->vfunc70();
+                    }
+                }
+                return pool;
+            }
+        }
+    }
+    return NULL;
+}
 
 /* Sets record index's pool (counted), letting slot 0xC8 drop the old one first; the table's
    used count grows past index. */
@@ -17890,7 +17911,32 @@ int igNamedPoolTable::vfunc6C(const char* name) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00154480);
+extern "C" const char D_0042A340[]; /* 19 characters, likely "kIGMemoryPoolHandle" (D_0042A370 without %s) */
+extern "C" const char D_0042A358[]; /* "kIGMemoryPool" */
+extern "C" const char* D_003F02C0[];
+/* The record index for name, past a D_0042A340 (19 characters) or D_0042A358 (13) prefix:
+   first by the records' names, then by the default handle names D_003F02C0; -1 if none. */
+extern "C" int func_00154480(igNamedPoolTable* table, const char* name) {
+    int i;
+    if (name != NULL && name[0] != 0) {
+        if (strncmp(name, D_0042A340, 0x13) == 0) {
+            name += 0x13;
+        } else if (strncmp(name, D_0042A358, 0xD) == 0) {
+            name += 0xD;
+        }
+        for (i = 0; i < 40; i++) {
+            if (strcmp(table->_records[i]._name, name) == 0) {
+                return i;
+            }
+        }
+        for (i = 0; i < 40; i++) {
+            if (strcmp(D_003F02C0[i], name) == 0) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
 
 int igNamedPoolTable::vfunc74(igMemoryPool* key) {
     if (key != NULL) {
@@ -17903,9 +17949,36 @@ int igNamedPoolTable::vfunc74(igMemoryPool* key) {
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001545E0);
+/* Reads the table's context info from a registry section found by name (the core's registry
+   for NULL) and applies it through slot 0x84; makes the context info first when it has none. */
+extern "C" igResult func_001545E0(igNamedPoolTable* table, igRegistry* registry, const char* section) {
+    if (table->_contextInfo == NULL) {
+        table->_contextInfo.instantiate(func_00160E30(table));
+    }
+    if (registry == NULL) {
+        registry = D_00470908->_registry;
+    }
+    igResult result = table->_contextInfo->vfunc5C(registry, section);
+    if (result == D_0042B270) {
+        result = table->vfunc84(table->_contextInfo, 1);
+    }
+    return result;
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001546F0);
+/* func_001545E0 for a registry section given by index (slot 0x60). */
+extern "C" igResult func_001546F0(igNamedPoolTable* table, igRegistry* registry, int section) {
+    if (table->_contextInfo == NULL) {
+        table->_contextInfo.instantiate(func_00160E30(table));
+    }
+    if (registry == NULL) {
+        registry = D_00470908->_registry;
+    }
+    igResult result = table->_contextInfo->vfunc60(registry, section);
+    if (result == D_0042B270) {
+        result = table->vfunc84(table->_contextInfo, 1);
+    }
+    return result;
+}
 
 extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item);
 extern "C" void func_00159790(igMemoryPoolContextInfo* info);
@@ -21368,9 +21441,45 @@ void igObjectRefArrayMetaField::vfunc8C(igObject* object, void* source) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc88__25igObjectRefArrayMetaFieldFP8igObjectPv);
+/* Copies each element from source as igObjectRefMetaField::vfunc88 does (func_001604D0 into
+   an existing object, a mode 1 clone into an empty slot, release and clear where the source
+   is empty); stops at the first element empty on both sides. */
+void igObjectRefArrayMetaField::vfunc88(igObject* object, void* source) {
+    for (int i = 0; i < _num; i++) {
+        igObject* dst = ((igObject**)((char*)object + _offset))[i];
+        igObject* src = ((igObject**)((char*)source + _offset))[i];
+        if (!dst && !src) {
+            return;
+        }
+        if (dst && src) {
+            func_001604D0(dst, src);
+        } else if (!dst) {
+            func_00162460(this, object, i, func_00160A90(src, 1));
+        } else if (!src) {
+            igObjectRef::release(dst);
+            func_00162460(this, object, i, NULL);
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__25igObjectRefArrayMetaFieldFP8igObjectPv);
+/* vfunc88 with func_001605A0 for an existing object. */
+void igObjectRefArrayMetaField::vfunc90(igObject* object, void* source) {
+    for (int i = 0; i < _num; i++) {
+        igObject* dst = ((igObject**)((char*)object + _offset))[i];
+        igObject* src = ((igObject**)((char*)source + _offset))[i];
+        if (!dst && !src) {
+            return;
+        }
+        if (dst && src) {
+            func_001605A0(dst, src);
+        } else if (!dst) {
+            func_00162460(this, object, i, func_00160A90(src, 1));
+        } else if (!src) {
+            igObjectRef::release(dst);
+            func_00162460(this, object, i, NULL);
+        }
+    }
+}
 
 void igObjectRefArrayMetaField::vfunc94(igObject* object, void* source) {
     for (int i = 0; i < _num; i++) {
@@ -25215,7 +25324,28 @@ extern "C" void func_00170EE0(igArenaMemoryPool* pool) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00170FC0);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001712D0);
+extern "C" char D_00429D90[];
+/* Writes the names of the enum entries whose value bits are set in value into buffer (at most
+   size - 1 characters), D_00429D90 between them; returns buffer. */
+extern "C" char* func_001712D0(char* buffer, int size, int value, igMetaEnum* meta) {
+    int count;
+    int i;
+    int written;
+    written = 0;
+    count = func_0015BEE0(meta);
+    buffer[0] = 0;
+    for (i = 0; i < count; i++) {
+        if (value & func_0015BF40(meta, i)) {
+            if (written) {
+                strncat(buffer, D_00429D90, size - 1);
+            }
+            strncat(buffer, func_0015BEF0(meta, i)._string, size - 1);
+            written++;
+        }
+    }
+    buffer[size - 1] = 0;
+    return buffer;
+}
 
 extern "C" char* func_001713F0(char* buffer, int size, int value, igMetaEnum* metaEnum) {
     igStringRef name = func_0015BE60(metaEnum, value);
@@ -25370,7 +25500,31 @@ bool igArenaMemoryPool::vfunc64() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173C80);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00174180);
+/* Unlinks from the free-list bins every chunk in [start, end) and drops the chunk at state 0x30
+   when it is in that range (func_00173C80 calls it before giving a range back). */
+extern "C" igResult func_00174180(igArenaMemoryPool* pool, igArenaChunk* start, igArenaChunk* end) {
+    igArenaState* state = pool->_arenaState;
+    int i;
+    igArenaBin* bin = &state->_bins[1];
+    for (i = 1; i < 0x60; i++) {
+        igArenaChunk* chunk = bin->_chunk.links()[1];
+        while (chunk != &bin->_chunk) {
+            if (chunk >= start && chunk < end) {
+                igArenaChunk* prev = chunk->links()[0];
+                chunk = chunk->links()[1];
+                prev->links()[1] = chunk;
+                chunk->links()[0] = prev;
+            } else {
+                chunk = chunk->links()[1];
+            }
+        }
+        bin++;
+    }
+    if (state->_chunk30 && state->_chunk30 >= start && state->_chunk30 < end) {
+        state->_chunk30 = NULL;
+    }
+    return D_0042B270;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001742A0);
 
@@ -26033,7 +26187,26 @@ int igArenaMemoryPool::vfunc164(void* block) {
     return (chunk->_poolIndex + (chunk->_poolIndexHigh << 5)) << 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc08__17igArenaMemoryPoolFi);
+extern "C" bool D_0046E98C;
+/* Gives the pool a cleared 0x814-byte arena state with its range table (0x200 entries), counts
+   the pool and passes arg on to igObject's slot. */
+void igArenaMemoryPool::vfunc08(int arg) {
+    _arenaState = (igArenaState*)D_00470B60->vfunc10(0x814);
+    memset(_arenaState, 0, 0x814);
+    if (!_arenaState->_ranges7E4) {
+        _arenaState->_ranges7E4 = (igArenaChunk**)D_00470B60->vfunc14(0x200, 4);
+        if (!_arenaState->_ranges7E4) {
+            IG_REPORT_ERROR(D_0046E98C, D_0042D430);
+        }
+        _arenaState->_capacity7E8 = 0x200;
+        _arenaState->_count7EC = 0;
+        _arenaState->_value7F0 = 0;
+        _arenaState->_start80C = (void*)-1;
+        _arenaState->_end810 = NULL;
+    }
+    D_00470B48++;
+    igMemoryPool::vfunc08(arg);
+}
 
 void igArenaMemoryPool::vfunc0C() {
     vfunc16C();

@@ -151,7 +151,7 @@ struct igArenaState {
     unsigned int _word000; /* hand: report5, func_0016E4E0 puts max(_smallestChunkSize, 0x48) over bits 2-31 */
     char _pad004[0x2C - 0x4];
     igArenaChunk* _top2C; /* hand: report4, func_0016E9D0 skips its range checks for this chunk */
-    char _pad030[0x34 - 0x30];
+    igArenaChunk* _chunk30; /* hand: alch462, func_00174180 clears it with the bins' chunks in a range given back (a last-split chunk, like dlmalloc's last_remainder after top) */
     igArenaBin _bins[0x60]; /* hand: report5, func_0016E4E0 links bins 1-0x5F to themselves */
     char _pad7B4[0x7C4 - 0x7B4];
     unsigned int _value7C4; /* hand: report5, func_0016E4E0: 0x40000 */
