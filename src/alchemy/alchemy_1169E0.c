@@ -390,7 +390,7 @@ extern "C" igDirEntry* func_0013B310(igDirectory* dir, int index);
 extern "C" igErrorHandler* func_0013FBE0();
 extern "C" igMemoryPool* func_00152580(void* block); /* finds the pool that owns block (orchestrator at the alch193 merge: callers pass the block) */
 extern "C" igMemoryPool* func_0014F6B0(void* block);
-extern "C" void func_00152400();
+extern "C" void func_00152400(igMemoryPool* pool);
 extern "C" void func_001524F0(igMemoryPool* pool);
 extern "C" int func_00152700(igMemoryPool* pool);
 class igNamedPoolTable;
@@ -17218,7 +17218,18 @@ extern "C" void func_00151B00() {
     D_00470A88 = NULL;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00151B50);
+/* Registers a memory file: an igMemoryFileEntry named name over size bytes at data, appended to
+   the memory-file list D_00470A88 (nothing without data). */
+extern "C" void func_00151B50(const char* name, const char* data, int size) {
+    igMemoryFile::registerClass();
+    if (data) {
+        igRef<igMemoryFileEntry> entry(igMemoryFileEntry::instantiateFromPool(func_00160E30(D_00470A88)), igTakeOver);
+        func_0015EC00(entry, name);
+        entry->_size = size;
+        entry->_buffer = (void*)data;
+        func_00161B00(D_00470A88, entry);
+    }
+}
 
 extern "C" void func_00151C10(const char* name, void** buffer, int* size) {
     *buffer = NULL;
@@ -17400,7 +17411,7 @@ bool igMemoryPool::vfunc54(unsigned int size, int reason) {
 }
 
 void igMemoryPool::vfunc28() {
-    func_00152400();
+    func_00152400(this);
 }
 
 void igMemoryPool::vfunc2C() {
@@ -17463,7 +17474,41 @@ extern "C" igMemoryPool* func_001523F0() {
     return func_00159600(3);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152400);
+extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool);
+extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool);
+
+/* Registers a pool in its array (D_00470AB8 for pools whose slot 0x6C says so, D_00470AB0 for
+   the rest): appended while the array holds fewer than 31, else into the first free entry
+   (appended when none is free). The pool learns its handle through slot 0x158: the index times
+   two plus the array bit (func_00152700's inverse). */
+extern "C" void func_00152400(igMemoryPool* pool) {
+    igMemoryPoolArray* array;
+    int index;
+    int type;
+
+    if (!pool->vfunc6C()) {
+        array = D_00470AB0;
+        index = array->_count;
+        type = 0;
+    } else {
+        type = 1;
+        array = D_00470AB8;
+        index = array->_count;
+    }
+    if (index < 31) {
+        func_0015AAC0(array, pool);
+    } else {
+        index = func_0015AA70(array, NULL);
+        if (index == -1) {
+            index = array->_count;
+            func_0015AAC0(array, pool);
+        } else {
+            array->_data[index] = pool;
+        }
+    }
+    type += index * 2;
+    pool->vfunc158(type);
+}
 
 extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool);
 
@@ -18191,7 +18236,29 @@ void igNamedPoolTable::vfunc94() {
     vfunc90(_flags | 8);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00155950);
+extern "C" void func_00170EE0(igArenaMemoryPool* pool);
+
+/* igNamedPoolTable slot 0x98: each record pool held only by the table, when its slot 0xB4 says
+   so, prints its statistics (slot 0x148) and, for an arena pool, func_00170EE0's report; then
+   slot 0x78 on it. Then sets the table's flags without bit 3. */
+extern "C" void func_00155950(igNamedPoolTable* table) {
+    igNamedPoolRecord* record;
+    int i;
+
+    record = table->_records;
+    for (i = 0; i < 40; i++, record++) {
+        if (record->_key != NULL && (record->_key->_refCount & 0x7FFFFF) == 1) {
+            if (record->_key->vfuncB4()) {
+                record->_key->vfunc148(NULL);
+                if (func_00160B00(record->_key, igArenaMemoryPool::_Meta)) {
+                    func_00170EE0((igArenaMemoryPool*)record->_key);
+                }
+            }
+            record->_key->vfunc78();
+        }
+    }
+    table->vfunc90(table->_flags & ~8);
+}
 
 void igNamedPoolTable::vfunc9C() {
     igNamedPoolRecord* record = _records;
@@ -19566,7 +19633,22 @@ void igMemoryRefMetaField::vfunc9C(igObject* object, int recurse, const char* in
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA0__20igMemoryRefMetaFieldFP8igObjectPFP8igObjectP11igMetaFieldPv_iPv);
+/* Visits each object of the field's block when its element type is an object reference: slot
+   0x44 on it, then func_00160930 with the visitor. */
+void igMemoryRefMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
+    if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+        igObject** memory = *(igObject***)((char*)object + _offset);
+        if (memory) {
+            int count = func_0014F670(memory) / sizeof(igObject*);
+            for (int i = 0; i < count; i++) {
+                if (memory[i]) {
+                    memory[i]->vfunc44();
+                    func_00160930(memory[i], function, userData);
+                }
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015B640);
 
@@ -20153,7 +20235,16 @@ extern "C" igObjectRef func_0015D2C0(igMetaObject* meta) {
     return object;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D390);
+extern "C" igObject* func_0015D620(igMetaObject* meta, igMemoryPool* pool);
+/* A new instance of meta's class from pool as a counted reference (func_0015D2C0 with a pool):
+   the creation's own reference is dropped once the local holds one. */
+extern "C" igObjectRef func_0015D390(igMetaObject* meta, igMemoryPool* pool) {
+    igObjectRef object(func_0015D620(meta, pool));
+    if (object) {
+        igObjectRef::release(object);
+    }
+    return object;
+}
 
 igMetaObject::igMetaObject(igMetaObject* meta, int flag) : igObject(meta, flag) {
     _metaFields = NULL;
@@ -21221,7 +21312,15 @@ extern "C" igMemoryPool* func_00160E30(igObject* object) {
     return func_00152790(object->_countBytes._poolIndex);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160E40);
+/* func_00160A90's clone of object as a counted reference: the clone's own reference is dropped
+   once the local holds one. */
+extern "C" igObjectRef func_00160E40(igObject* object, int mode) {
+    igObjectRef clone(func_00160A90(object, mode));
+    if (clone) {
+        igObjectRef::release(clone);
+    }
+    return clone;
+}
 
 void igObjectDirEntry::vfunc2C() {
     vfunc54(NULL);
@@ -22273,7 +22372,23 @@ extern "C" int func_00164A40(igQueueThreadArgs* args) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164AE0);
+extern "C" void func_00161B00(igObjectList* list, igObject* object);
+
+/* Starts a service thread for the queue: func_00164A40 runs handler on each item it takes;
+   the thread joins the queue's _serviceThreads once slot 0x70 starts it. */
+extern "C" igThread* func_00164AE0(igQueue* queue, igResult (*handler)(void* item), unsigned int stackSize) {
+    igQueueThreadArgs* args = (igQueueThreadArgs*)func_0014F420(sizeof(igQueueThreadArgs));
+    args->handler = handler;
+    args->queue = queue;
+    igThread* thread = igThread::instantiateFromPool(func_00160E30(queue));
+    thread->vfunc7C((void*)func_00164A40);
+    thread->vfunc84(args);
+    thread->vfunc94(stackSize);
+    if (thread->vfunc70() == D_0042B270) {
+        func_00161B00(queue->_serviceThreads, thread);
+    }
+    return thread;
+}
 
 igResult igThread::vfunc94(unsigned int stackSize) {
     if (!vfunc78()) {
@@ -24033,7 +24148,39 @@ extern "C" void func_0016B180(igStringObj* string) {
     }
 }
 
+#ifdef NON_MATCHING
+/* Whether the string ends in extension (with or without its leading dot) after a dot,
+   ignoring case. The second early return branches to the frame restore with a nop where the
+   original fills the slot from the epilogue (row in hard-functions.md). */
+extern "C" bool func_0016B220(igStringObj* string, const char* extension) {
+    unsigned int length;
+    const char* buffer;
+    int extensionLength;
+    int dot;
+    int offset;
+
+    buffer = string->_buffer;
+    length = string->_length;
+    if (!buffer) {
+        buffer = D_003F0408;
+    }
+    extensionLength = strlen(extension);
+    dot = 1;
+    if (*extension == '.') {
+        dot = 0;
+    }
+    if (length < extensionLength + dot) {
+        return false;
+    }
+    offset = length - extensionLength;
+    if (buffer[offset - dot] != '.') {
+        return false;
+    }
+    return strcasecmp(buffer + offset, extension) == 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016B220);
+#endif
 
 /* Removes length characters at position from the string; false when the range is outside it. */
 extern "C" bool func_0016B2D0(igStringObj* string, unsigned int position, int length) {
@@ -27317,7 +27464,17 @@ extern "C" void func_00180CF0(igElfFile* file, int index, unsigned char* data) {
     func_00164260();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc78__9igElfFileFv);
+extern "C" const char D_0042E400[];
+extern "C" void func_00180EF0(igElfFile* file, int index, igElfSymbol* symbol);
+/* Prints the symbol count, then each symbol (func_00180EF0). */
+void igElfFile::vfunc78() {
+    int i;
+    func_00164010(D_0042E400, _symbolCount, _symbolCount);
+    func_00164260();
+    for (i = 0; i < _symbolCount; i++) {
+        func_00180EF0(this, i, (igElfSymbol*)func_0017FC20(this, i));
+    }
+}
 
 extern "C" igElfName D_003F0630[];
 extern "C" igElfName D_003F0660[];
@@ -30638,7 +30795,20 @@ void igPsx2Thread::vfuncD4() {
     _stack = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__12igPsx2ThreadFP8igThread);
+extern "C" void func_00260F10(int usec);
+/* Joins other: takes and gives back its done semaphore, then waits (1 us steps) until its
+   kernel thread is dormant (status 0x10). */
+igResult igPsx2Thread::vfunc58(igThread* other) {
+    igPsx2Thread* thread = (igPsx2Thread*)other;
+    thread->_threadDoneSema->vfunc7C(true);
+    thread->_threadDoneSema->vfunc74();
+    if (thread->_threadID != -1) {
+        while (ReferThreadStatus(thread->_threadID, NULL) != 0x10) {
+            func_00260F10(1);
+        }
+    }
+    return D_0042B270;
+}
 
 extern "C" unsigned char D_0046E9C8; /* set once the kernel thread layer is up (hand: alch68) */
 extern "C" void func_00260F10(int usec);
