@@ -25,9 +25,9 @@ public:
     virtual igResult vfunc64(void** item, bool wait); /* 0x64 hand: twins1, rename9, the class's vtable fills this slot (func_001854B0) */
     virtual unsigned int vfunc68(); /* 0x68 hand: twins1, the class's vtable fills this slot (func_001855D0); the semaphore's count (rename31) */
     virtual bool vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00185470); bool (alch192) */
-    virtual void vfunc70(); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001856E0) */
+    virtual igResult vfunc70(unsigned int capacity); /* 0x70 hand: twins1, the class's vtable fills this slot (func_001856E0); sets _capacity (rename44) */
     virtual unsigned int vfunc74(); /* 0x74 override; signature from igQueue */ /* hand: alch10 */
-    virtual void vfunc78(); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001857F0) */
+    virtual igResult vfunc78(unsigned int maxCapacity); /* 0x78 hand: twins1, the class's vtable fills this slot (func_001857F0); sets _maxCapacity (rename44) */
     virtual unsigned int vfunc7C(); /* 0x7C override; signature from igQueue */ /* hand: alch10 */
     virtual void vfunc28(); /* 28: func_001850D0 (vtab2) */
     virtual void vfunc2C(); /* 2C: func_00185160 (vtab2) */

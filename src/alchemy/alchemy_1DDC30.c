@@ -20470,7 +20470,20 @@ void igTransformSequence1_5::vfunc88(int index) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__22igTransformSequence1_5Fv);
+/* Sets the key count: the time list always, each channel's list when its flag is driven
+   (1 translation, 2 or 4 rotation, 8 scale). */
+void igTransformSequence1_5::vfunc90(int count) {
+    _timeListLong->setCount(count, sizeof(long));
+    if (_drivenChannels & 1) {
+        _xlateList->setCount(count, sizeof(igVec3f));
+    }
+    if (_drivenChannels & 2 || _drivenChannels & 4) {
+        _quatList->setCount(count, sizeof(igQuaternionf));
+    }
+    if (_drivenChannels & 8) {
+        _scaleList->setCount(count, sizeof(igVec3f));
+    }
+}
 
 void igTransformSequence1_5::vfuncD4(int index, long time) {
     igLongList* list = _timeListLong;

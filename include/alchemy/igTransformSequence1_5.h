@@ -43,7 +43,7 @@ public:
     virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 (igTransformSequence) */ /* hand: rename20 */
     virtual void vfunc88(int index); /* 0x88: removes key frame index from the lists (alch147) */
     virtual void vfunc8C(int index); /* 0x8C removes key index from the lists at 0x38, 0x08 and 0x3C */ /* hand: rename32 */
-    virtual void vfunc90(); /* 0x90 placeholder, signature unknown */
+    virtual void vfunc90(int count); /* 0x90 sets the count of _timeListLong and of each driven channel's list (flag bits 1, 2|4, 8) */ /* hand: rename44 */
     virtual int vfunc94(); /* 0x94 */ /* hand: alch9 */
     virtual void vfunc98(int index, const igVec3f& value); /* 0x98 */ /* hand: alch14 */
     virtual int vfunc9C(); /* 0x9C */ /* hand: alch9 */
