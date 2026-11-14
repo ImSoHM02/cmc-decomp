@@ -60,8 +60,12 @@ typedef struct UnkVoiceBank {
     /* 0x4C */ char padBank4C[0x80];
     /* 0xCC */ s32 obj; /* an object of D_004FDFD0, -1 when none */
     /* 0xD0 */ void *unkD0; /* freed with func_0014F610 */
-    /* 0xD4 */ char padBankD4[0x1C];
+    /* 0xD4 */ char padBankD4[0x11];
+    /* 0xE5 */ u8 camCount; /* camera nodes of D_004877F0 */
+    /* 0xE6 */ char padBankE6[0xA];
     /* 0xF0 */ s32 ready;
+    /* 0xF4 */ s32 unkF4;
+    /* 0xF8 */ u8 *camUsed; /* one byte per camera node */
 } UnkVoiceBank;
 extern "C" void *func_00371B20(void **voices, u32 count, u8 priority);
 extern "C" void *func_00371CA0(void **voices, u32 count, u8 priority);
@@ -548,7 +552,46 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003768F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003769C0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376D60);
+extern "C" {
+void func_00371980(void ***voices, u32 *count);
+void func_0014F610(void *p);
+UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
+void func_002B2B40(UnkCamNode *node, s32 on);
+void func_002B31D0(UnkCamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
+}
+
+/* Clears a ready bank: releases its voices (func_00371980), frees each state and the state
+ * array, then switches the camera nodes it uses back on (node 0 with its flag set) unless
+ * flag 0x80000000 is set. */
+extern "C" void func_00376D60(UnkVoiceBank *bank) {
+    u32 i;
+    s32 n;
+
+    if (bank->flags & 1) {
+        func_00371980(&bank->voices, &bank->voiceCount);
+        if (bank->states) {
+            for (i = 0; i < bank->stateCount; i++) {
+                if (bank->states[i]) {
+                    func_0014F780(bank->states[i]);
+                }
+            }
+            if (bank->states) {
+                func_0014F610(bank->states);
+            }
+            bank->states = 0;
+            bank->stateCount = 0;
+        }
+        bank->unkF4 = 0;
+        if (!(bank->flags & 0x80000000)) {
+            for (n = 0; n < bank->camCount; n++) {
+                if (bank->camUsed[n]) {
+                    func_002B2B40(func_002B4AB0(D_004877F0, n), n == 0);
+                    func_002B31D0(func_002B4AB0(D_004877F0, n), 0, 0, 0, 0);
+                }
+            }
+        }
+    }
+}
 
 extern "C" void *func_00376EA0(UnkVoiceBank *bank, s32 priority) {
     if (!bank->ready) {
@@ -597,7 +640,6 @@ extern "C" s32 func_00376F60(UnkVoiceBank *bank) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Returns the first voice whose bit 0 is clear, growing the array by 0x40 voices while none
  * is free; 0 if the bank is not ready. */
 extern "C" void *func_00377020(UnkVoiceBank *bank) {
@@ -617,11 +659,7 @@ extern "C" void *func_00377020(UnkVoiceBank *bank) {
         func_00371840(&bank->voices, &bank->voiceCount, bank->voiceCount + 0x40);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377020);
-#endif
 
-#ifdef NON_MATCHING
 /* Returns the first state from index i on whose bit 0 is clear, growing the array by 0x100
  * states while none is free; 0 if the bank is not ready. */
 extern "C" u32 *func_003770D0(UnkVoiceBank *bank, u32 start) {
@@ -641,9 +679,6 @@ extern "C" u32 *func_003770D0(UnkVoiceBank *bank, u32 start) {
         func_00373530(&bank->states, &bank->stateCount, bank->stateCount + 0x100);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003770D0);
-#endif
 
 extern "C" u32 func_00377180(UnkVoiceBank *bank) {
     u32 i;

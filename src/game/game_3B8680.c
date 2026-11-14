@@ -5,6 +5,7 @@
 #include "game/layer2d.h"
 #include "game/script.h"
 #include "game/options.h"
+#include "game/battle.h"
 #include "alchemy/igPsx2VisualContext.h"
 
 /* A queue of file requests (func_003B8680-func_003B9350), then the callbacks of the event
@@ -469,7 +470,49 @@ s32 func_003B9450(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9880);
+/* Message handler: sets the bits 0x800000/0x200000 (value bit 0, taking the speed t when 0x800000
+ * was clear), 0x400000 (bit 1), 4 (bit 2) and 8 (bit 3) of the battle's message window (2 when
+ * the battle has object 2, else 3), unless the owner has flag 0x200000. */
+s32 func_003B9880(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
+    UnkTextWindow *win;
+
+    if (time > 0) {
+        return 1;
+    }
+    if (owner->flags & 0x200000) {
+        return 1;
+    }
+    if (D_004FDFD0->objs[2]) {
+        win = D_004FDFD0->msgs->windows[2];
+    } else {
+        win = D_004FDFD0->msgs->windows[3];
+    }
+    if (value & 1) {
+        win->flags &= ~0x800000;
+        if (!(win->flags & 0x800000)) {
+            win->speed = (s32)t;
+        }
+        win->flags |= 0xA00000;
+    } else {
+        win->flags &= ~0xA00000;
+    }
+    if (value & 2) {
+        win->flags |= 0x400000;
+    } else {
+        win->flags &= ~0x400000;
+    }
+    if (value & 4) {
+        win->flags |= 4;
+    } else {
+        win->flags &= ~4;
+    }
+    if (value & 8) {
+        win->flags |= 8;
+    } else {
+        win->flags &= ~8;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B99D0);
 

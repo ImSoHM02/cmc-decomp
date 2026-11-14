@@ -92,11 +92,18 @@ void func_003061A0(UnkBattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 typedef struct UnkPanelItem39 {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
-    /* 0x02 */ char pad02[0xE];
+    /* 0x02 */ u8 unk02;
+    /* 0x03 */ char pad03;
+    /* 0x04 */ s16 unk04;
+    /* 0x06 */ s16 unk06;
+    /* 0x08 */ char pad08[8];
     /* 0x10 */ u8 left; /* the cell rectangle, inclusive */
     /* 0x11 */ u8 top;
     /* 0x12 */ u8 right;
     /* 0x13 */ u8 bottom;
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ u8 unk16;
+    /* 0x17 */ char pad17;
 } UnkPanelItem39;
 
 /* The panel list D_005055B8 (view). */
@@ -823,7 +830,36 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3C30);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4260);
 
+#ifdef NON_MATCHING
+/* Builds a panel item: clears it, stores the arguments and sets flag 0x100 on every board cell
+ * of its rectangle. */
+UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
+                              u8 arg7, u16 arg8, u8 arg9) {
+    s32 x;
+    s32 y;
+
+    memset(item, 0, 0x18);
+    item->unk00 = arg1;
+    item->unk01 = arg2;
+    item->unk04 = arg3;
+    item->unk06 = arg3;
+    item->left = arg4;
+    item->top = arg5;
+    item->right = arg6;
+    item->bottom = arg7;
+    item->unk02 = 0xFF;
+    item->unk14 = arg8;
+    item->unk16 = arg9;
+    for (y = item->top; y <= item->bottom; y++) {
+        for (x = item->left; x <= item->right; x++) {
+            D_005033A0->cells[x + y * D_005033A0->sizes[D_005033A0->size]->w].flags |= 0x100;
+        }
+    }
+    return item;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4640);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4780);
 
