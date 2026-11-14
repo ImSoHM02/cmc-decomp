@@ -7967,3 +7967,18 @@ alchemy_1DDC30 large band (chain alch1ddc), after alch468. No exact function; on
   `func_002281E0` (igSorter's package draw, with an inlined binary search and setCount: a long one),
   `func_00218DD0` (igIniShaderFactory parsing through about fifteen untyped callees), `func_00205030`
   (char* object family, four func_001A6FF0 locals: not started).
+
+## alch471
+alchemy_1169E0, upper half (chain alch1169lo). Three exact and bare, full build OK (784 bytes):
+- `func_0015BD50` (igMetaEnum value by name, 260 bytes): C89 `int i; bool found; int count;` and
+  the strcmp test stored in `found` before the `if`. `i, count` gave count s0 and the flag s6;
+  `found, i, count` gave count s6 but i and the flag swapped.
+- igStringTable `vfunc58` (hash-index insert, 264 bytes): `for (;;)` with the found case
+  `set(bucket, offset); break;` and `if (++i >= half) { vfunc5C(capacity * 2); return false; }`
+  inside the loop, one `return true;` at the end (the target's found path and the empty-table path
+  share that block; alch464's `do { } while (++i < half)` with an early `return true` was 24 lines).
+- `func_00188C40` (IOP module load with cdrom0: retries, 260 bytes): C89 `char* path; int tries;
+  int result;` (reverse of alch464's order) and `if (argLength > 0xFB)` (the target compares
+  into `$at`); together they gave the target's s0-s4.
+Not reached: `func_0016B220` (2 lines, row updated), igArenaMemoryPool `vfunc13C` (3, row updated),
+`func_00161CD0`, `func_00168570` (rows).

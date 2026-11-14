@@ -19783,7 +19783,25 @@ igMemoryRefMetaField::igMemoryRefMetaField(igMetaObject* meta, int flag) : igRef
     _alignmentType = -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BD50);
+/* igMetaEnum's value for a name: walks the names (count read once) and stores the matching
+   entry's value. */
+extern "C" igResult func_0015BD50(igMetaEnum* metaEnum, const char* name, int* value) {
+    int i;
+    bool found;
+    int count;
+    igStringRefList* names = metaEnum->_names;
+    if (names) {
+        count = names->_count;
+        for (i = 0; i < count; i++) {
+            found = strcmp(func_0013D210(metaEnum->_names, i)._string, name) == 0;
+            if (found) {
+                *value = ((int*)metaEnum->_values->_data)[i];
+                return D_0042B270;
+            }
+        }
+    }
+    return D_0042B278;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BE60);
 
@@ -24841,7 +24859,29 @@ int igStringTable::vfunc54(const char* string) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableFPCc);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__13igStringTableFPci);
+bool igStringTable::vfunc58(char* string, int offset) {
+    int i = 0;
+    int capacity = _hashIndex->_count;
+    int half = capacity / 2;
+    int bucket;
+    if (capacity != 0) {
+        bucket = vfunc54(string);
+        for (;;) {
+            if (((int*)_hashIndex->_data)[bucket] == -1) {
+                _hashIndex->set(bucket, offset);
+                break;
+            }
+            if (++bucket >= capacity) {
+                bucket = 0;
+            }
+            if (++i >= half) {
+                vfunc5C(capacity * 2);
+                return false;
+            }
+        }
+    }
+    return true;
+}
 
 extern "C" const int D_003F0410;
 void igStringTable::vfunc5C(int hashCapacity) {
@@ -29987,7 +30027,38 @@ extern "C" char* func_00188930(const char* name, int kind) {
     return found;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188C40);
+extern "C" int SifLoadModule(const char* path, int argLength, const char* args);
+/* Loads an IOP module found by func_00188930 (name, kind); a cdrom0: path is tried up to ten
+   times. */
+extern "C" igResult func_00188C40(const char* name, int kind, int argLength, const char* args) {
+    char* path;
+    int tries;
+    int result;
+    if (argLength > 0xFB) {
+        return D_0042B278;
+    }
+    path = func_00188930(name, kind);
+    if (path == NULL) {
+        return D_0042B278;
+    }
+    if (*path == 'c') {
+        tries = 10;
+        do {
+            result = SifLoadModule(path, argLength, args);
+            if (result >= 0) {
+                break;
+            }
+        } while (--tries != 0);
+    } else {
+        result = SifLoadModule(path, argLength, args);
+    }
+    if (result < 0) {
+        func_0014F660(path);
+        return D_0042B278;
+    }
+    func_0014F660(path);
+    return D_0042B270;
+}
 
 extern "C" void func_00279F08(int flag);
 extern "C" void sceSifInitRpc(unsigned int mode);
