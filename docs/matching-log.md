@@ -8532,3 +8532,17 @@ Fourth twin tier (2026-11-14). Exact: `func_002B2C00` (0x68), `func_002B61D0` (0
 - `func_0039BA60`: exact with an if/else that assigns `result` in both arms (the empty copy arm is the nulldef lever: the filler skips an empty join and takes the fall-through head); the assignment before the call fills the `jal` slot.
 - `func_002F6B20`: exact with `u8 id` as func_002DF2F0's second parameter in the unit prototype (game_2D9980 defines it with `s32 i`; the game's callee may still take `u8`).
 - `func_003D7E60`: dump only (row): a post-allocation tie between `li a0` and `li a1` after `paddub s0,a0`; `u32 volume` does nothing.
+
+## gametwin7
+No new exact bodies; four guarded drafts moved closer (rows in `hard-functions.md`).
+- func_00344260 (game_341B00) 14 -> 13 diffs: `s32 card` with a block-local `u8 id = card;`
+  in the else arm gives the game's two `andi 0xFF` masks (`s32 card` alone masks with `0xFFFF`);
+  only the s0/s1 colouring of `text`/`font` is left.
+- func_0037D5E0 (game_378090) to 4 diffs, colouring only: `op[i + 1]`/`op[i]` without stepping `op`.
+- func_0032EF00 (game_32E630) new guarded draft, 1 diff: the base track's deleting destructor
+  stores the base vtable `D_0046E2B0` at 0xA4, calls `reset()` (vtable slot 0x8) first, then
+  releases ref34, ref30, ref20, ref1C, ref18, ref14, ref10, ref0C and runs the reference
+  array's destructor `func_0032E6F0(track, 0)`. The vtable store goes through a unit-local view
+  (ruling needed). Left: the game loads the vtable through `a0`, ours through `s1`.
+- func_002F8760: the y, c, x, d order gives 25 diffs (the row's best is 21); func_002D64C0 with
+  the twin func_002D1CF0's shape: 63 (the twin colours `i` in s0 too).

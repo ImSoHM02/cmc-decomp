@@ -1108,9 +1108,9 @@ s32 func_0037D5A0(void) {
 s32 func_0037D5E0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i = D_0048FDE0.vars.stage * 2;
+
     D_0048FD40.pos += i;
-    op += i;
-    D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+    D_0048FD40.pos += (s16)((op[i + 1] << 8) | op[i]);
     return 1;
 }
 #else
