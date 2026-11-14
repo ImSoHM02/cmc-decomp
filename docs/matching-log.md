@@ -8497,3 +8497,12 @@ Guarded drafts paired with a matched twin by `tools/similar.py`, third tier (202
 - Tried, rows updated: `func_002B9280`, `func_002BB730` (flag colouring, row 495), `func_002BB350` (table-copy tail registers, a candidate compiler difference shared with `func_002F57F0`, `func_002C36D0`), `func_002E7280` (load order of the call arguments), `func_002E4C00` (unfolded base).
 - Skipped for open known differences in their rows: `func_002CD750` (20), `func_003B2B00`, `func_002DF330` (3), `func_003771E0` (unrolled stores), `func_002F3010` (game96-100 tries), `func_002FBB50` and `func_002E0DA0` (colouring and constant reuse with dump rows).
 - Lever: the `|` operand order follows the source; `(hi << 8) | lo` where the game's `or` has the shifted byte first. A twin's local order fixed the rest.
+
+## gametwin5
+Guarded drafts paired with a matched twin by `tools/similar.py`, game_2B7750 and game_2E2C60 families (2026-11-14).
+- Exact: none.
+- Closer guarded drafts (in the source, equiv_check and behav_check clean): `func_002B94D0` (39 to 25 diff, registers only), `func_002B9630` (50 to 40), `func_002B89D0` (90 to 79, 94 vs 94), `func_002B9580` (12 to 11), `func_002E7280` (85 to 84, loads in place).
+- Skipped: `func_002B8930` (difference 33, `nopscan.py`).
+- Tried and not kept: `func_002E7400` (the `func_002E7280` locals, worse), `func_002E4C00` (a C++ reference, a `D_004FE10C` extern, an inline test helper: the first read still folds).
+- Lever: a value the game masks to `u16` and then sign-extends (`andi`, then `dsll32`/`dsra32` at the use) is `u16 raw = ...; s16 index = raw;`, with `s16 index` assigned where the game extends it; a slot index the game masks once and passes on without a re-mask is `s32 slot = (u16)(...)`, not `u16 slot`.
+- Dump fact (`func_002B9580`): the `? true : false` flag is the block's last virtual register, so 2.3 colours it first (`v0`); the game's flag was created before the slot chain (`s32 found = true;` first gives the game's registers but a branch for the `movz`).
