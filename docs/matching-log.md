@@ -7931,3 +7931,22 @@ alchemy_1DDC30 large band (chain alch1ddc), after alch466. No exact function; on
 - Skipped for now: `func_00223E80`, `func_002253A0` (render-target setup through about twenty untyped
   fields of UnkTransformNode/UnkProjectorNode and their vtable slots: the body would be mostly casts until
   those fields are typed).
+
+## alch469
+alchemy_1169E0 upper half, 30-80 instruction candidates (`cands_range.py ... 30 80`). Exact and
+bare, full build OK, 1,872 bytes: `func_00152400` (240; registers a pool in D_00470AB0/AB8 and
+gives it its handle through slot 0x158; prototype now `(igMemoryPool* pool)`, igMemoryPool
+`vfunc28` passes `this`; `type += index * 2;` before the call for the s1 sum), `func_00155950`
+(240; igNamedPoolTable slot 0x98, extern "C" with the table, record walk like `vfunc9C`),
+`func_00164AE0` (240; igQueue service-thread start, plain C on the first try), `func_0015D390`
+and `func_00160E40` (224 each; twins of `func_0015D2C0`'s by-value igObjectRef return),
+`func_00151B50` (192; memory-file registration, `igRef<igMemoryFileEntry> entry(..., igTakeOver)`),
+igElfFile `vfunc78` (128), igPsx2Thread `vfunc58` (160; join: semaphore take/give, then
+`while (ReferThreadStatus(id, NULL) != 0x10) func_00260F10(1);`), igMemoryRefMetaField `vfuncA0`
+(224; igMemoryRefArrayMetaField's inner loop on one block). Guarded: `func_0016B220` (2 lines,
+row). Left: `func_0018AD20` (needs a 0x30000 symbol, row; draft: `void* end = D_50AB80; int stack
+= (int)&end; bottom = stack - stackSize; top = self->vfunc30()` with the -1 fallback to
+D_00470C70, `func_00185ED0(self, info)`, then info[0], [5] = bottom - top, [6], [7] = end, [14],
+[15], [16] = 0x70000000, [17] = 0x4000, [19]). `func_00153EF0`/`func_00153F90` are igNamedPoolTable's
+constructor and deleting destructor under func_ names (rename first); `func_0015E780` needs a
+type for the function list it walks (data at +8, count at +0xC).
