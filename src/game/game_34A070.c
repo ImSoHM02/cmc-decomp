@@ -130,7 +130,7 @@ s32 func_00353100(UnkTextBuf *pkt);
 s32 func_00353B10(UnkTextBuf *pkt);
 s32 func_0034A710(void); s32 func_0034B050(UnkTextBuf *pkt, UnkTextBuf *text); s32 func_0034B490(void); s32 func_0034BAF0(void);
 s32 func_0034C640(void); s32 func_0034D5E0(void); s32 func_0034D5F0(void); s32 func_0034D630(UnkTextBuf *pkt);
-s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(void);
+s32 func_0034D8A0(void); s32 func_0034DD30(void); s32 func_0034DFD0(UnkTextBuf *pkt);
 s32 func_0034E800(void); s32 func_0034F100(void); s32 func_0034F160(void); s32 func_0034F7A0(void);
 s32 func_0034F840(void); s32 func_0034F8D0(void); s32 func_003500B0(UnkTextBuf *pkt); s32 func_00350380(UnkTextBuf *pkt);
 s32 func_003506F0(UnkTextBuf *pkt); s32 func_00350A90(void); s32 func_00351630(UnkTextBuf *pkt); s32 func_00351EA0(void);
@@ -567,7 +567,13 @@ typedef struct UnkActorTemp34A {
     /* 0x000 */ f32 pos[4]; /* the actor's position (func_00350380) */
     /* 0x010 */ char pad010[0x120];
     /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ u8 state[0x3C];
+    /* 0x134 */ union {
+        u8 state[0x3C];
+        struct {
+            char pad134[0xC];
+            /* 0x140 */ u16 unk140; /* UnkActor::unk140 */
+        } stats;
+    };
     /* 0x170 */ char pad170[0xA0];
     /* 0x210 */ u8 list[0x30];
     /* 0x240 */ UnkActorInfo infoData;
@@ -646,7 +652,110 @@ s32 func_0034DF70(UnkTextBuf *pkt) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034DFD0);
+/* func_0034DFD0's line for one stat: the value now and after the level-up, then an arrow by
+ * which is larger. */
+static inline void func_0034DFD0_line(UnkTextBuf *pkt, s32 now, s32 next, u16 digits) {
+    func_0030A800(pkt, now, digits);
+    func_0030A800(pkt, next, digits);
+    if (now < next) {
+        pkt->data[pkt->writePos++] = 0x10;
+        func_0030A2E0(pkt, 0x218);
+    } else if (next < now) {
+        pkt->data[pkt->writePos++] = 0x18;
+        func_0030A2E0(pkt, 0x219);
+    } else {
+        pkt->data[pkt->writePos++] = 0x20;
+        func_0030A2E0(pkt, 0x21A);
+    }
+}
+
+/* The level-up screen of actor D_004FE966: two stack copies of it recomputed at its level and
+ * the next (func_0038C590), then each stat of the two side by side. */
+s32 func_0034DFD0(UnkTextBuf *pkt) {
+    UnkActorTemp34A tmp;
+    UnkActorTemp34A tmpNext;
+    UnkActor *actor = &D_004FEA30[D_004FE966];
+    UnkActor *copy;
+    UnkActor *next;
+    s8 n;
+
+    __ct__12UnkActorBaseFv((u8 *)&tmp);
+    __ct__10UnkIntListFv(tmp.list);
+    copy = (UnkActor *)&tmp;
+    __ct__12UnkActorBaseFv((u8 *)&tmpNext);
+    __ct__10UnkIntListFv(tmpNext.list);
+    next = (UnkActor *)&tmpNext;
+    tmp.info = &tmp.infoData;
+    memcpy(tmp.state, &actor->bits134, 0x3C);
+    memcpy(tmp.info, actor->info, 0x24);
+    tmp.info->level = actor->info->level;
+    func_0038C590(copy, 0);
+    tmpNext.info = &tmpNext.infoData;
+    memcpy(tmpNext.state, &actor->bits134, 0x3C);
+    memcpy(tmpNext.info, actor->info, 0x24);
+    n = actor->info->level;
+    tmpNext.info->level = n + 1;
+    func_0038C590(next, 0);
+    n = actor->info->owner;
+    pkt->data[pkt->writePos++] = n + 10;
+    {
+        s32 now = tmp.stats.unk140;
+        s32 later = tmpNext.stats.unk140;
+
+        func_0034DFD0_line(pkt, now, later, 3);
+    }
+    {
+        s32 now = (u16)copy->unk15A;
+        s32 later = (u16)next->unk15A;
+
+        func_0034DFD0_line(pkt, now, later, 3);
+    }
+    {
+        s32 now = copy->unk158;
+        s32 later = next->unk158;
+
+        func_0034DFD0_line(pkt, now, later, 3);
+    }
+    {
+        s32 now = copy->unk160;
+        s32 later = next->unk160;
+
+        func_0034DFD0_line(pkt, now, later, 4);
+    }
+    {
+        s32 now = copy->unk162;
+        s32 later = next->unk162;
+
+        func_0034DFD0_line(pkt, now, later, 4);
+    }
+    {
+        s32 now = copy->unk164;
+        s32 later = next->unk164;
+
+        func_0034DFD0_line(pkt, now, later, 4);
+    }
+    {
+        s32 now = copy->unk15D;
+        s32 later = next->unk15D;
+
+        func_0034DFD0_line(pkt, now, later, 3);
+    }
+    {
+        s32 now = copy->unk15E;
+        s32 later = next->unk15E;
+
+        func_0034DFD0_line(pkt, now, later, 3);
+    }
+    {
+        s32 now = copy->unk15F;
+        s32 later = next->unk15F;
+
+        func_0034DFD0_line(pkt, now, later, 3);
+    }
+    __dt__10UnkIntListFv(tmpNext.list, -1);
+    __dt__10UnkIntListFv(tmp.list, -1);
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034E800);
 

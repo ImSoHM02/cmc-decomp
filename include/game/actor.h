@@ -165,7 +165,10 @@ struct UnkActorBase {
     /* 0x158 */ u16 unk158;
     /* 0x15A */ s16 unk15A;
     /* 0x15C */ u8 unk15C;
-    /* 0x15D */ char pad15D[5];
+    /* 0x15D */ u8 unk15D;
+    /* 0x15E */ u8 unk15E;
+    /* 0x15F */ u8 unk15F;
+    /* 0x160 */ u16 unk160;
     /* 0x162 */ u16 unk162;
     /* 0x164 */ u16 unk164;
     /* 0x166 */ char pad166[2];
