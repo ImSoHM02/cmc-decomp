@@ -8592,3 +8592,12 @@ Difference 33 ported (owner's approval, 2026-11-15), from main `ead9dbe0`. Detai
 - **Left guarded:** `func_00309E70` (the unit doesn't compile with it out of the guard), `func_0032E310` (taking it out changes the image), and five in units other lanes hold: `func_002DF430`, `func_002F2710`, `func_00341E40`, `func_00377180`, `func_00377310`.
 - **Open:** labels after a branch-likely whose slot copies the label's head (cpatch11 `q1.c` `c3`): 2.3.3 pads, the port doesn't.
 - Scripts in `build/cpatch12/`: `probe.sh` (old, new and 2.3.3 on the probes), `alall.sh` (al4 over a folder of objects), `unguard_all.sh`/`unguard_all2.sh`, `hardrows.py`, `patchva.py`, `find.py`, `xd.py`.
+
+## refit33, 2026-11-15
+
+- **Put in bare** (try.sh EXACT, full build byte-identical): the eight drafts at 100% under the `-al` compiler, as they were: `func_002DF430` (game_2D9980), `func_002F2710` (game_2E7D50), `func_00309E70` (game_300F70; it compiles bare now), `func_0032E310` (game_32B1C0; no neighbour flipped), `func_00341E40` (game_341B00), `func_00377180`, `func_00377310` (game_373860), `func_0039FE10` (game_39B9F0).
+- **Made exact:** `func_0037AEF0` (game_378090, 80 B): the operand read straight into the bitfield store, as its neighbour `func_0037AE80`; `func_0030E8B0` (game_309F50, 676 B): the early `return 0` folded into an `if` around the rest (the game branches to the one `return 0` at the end; 134 diff to 5), then `s32 i = 0;` declared first.
+- **Still guarded at 100% in the base:** `func_002C1500` (4 words in the full build, FP state from the `INCLUDE_ASM` placeholders; its guarded predecessors are 43-44 diff); `func_003722A0`, `func_00372D30` (both inline `func_00370A90`, which is `INCLUDE_ASM` in the full build, so they call it there).
+- **Skipped:** `func_002C2710`, `func_003219C0`, `func_00322DA0` (the open cpatch12 case: the game pads a label after a branch-likely, the compiler doesn't); `func_00311EB0` (difference 21's `nop` after `mtc1`); `func_0038A990` (differences 9, 24); `func_0037B9E0` (the post-allocation `movz`); `func_002F3DA0`, `func_002E6000` (colouring only, rows have dumps).
+- **Tried, open:** `func_00321D60` (8, colouring), `func_00385730` (4, schedule), `func_002F1650` (36, schedule); notes in their rows.
+- Scripts in `build/refit33/`: `ext.py` (guarded body to a blocks file, or `unguard`), `put.py` (blocks body in place of a guard), `mv.py` (move a line in a blocks file), `wrap.py`, `rows*.py`, `log.py`.
