@@ -8365,3 +8365,16 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   0x18, `lhu` 0x16, `lh` 0x1A, `lbu` 0x1C) and `D_0041AB90[info->unk16]` byte 0x7 before the
   `blez`; it reads `unk142` with `lhu` (the header has `s16`), so the body needs a unit view of
   the actor fields 0x140-0x14C as well as of the info.
+
+## gamebig7
+
+- game_37E970 `func_00382FD0` (282 instructions, 1128 bytes): exact, bare. Twin of `func_003823D0` (the
+  same panel close and counting calls). Levers: the split names `D_004906A8`/`D_004906AA`
+  (`UnkPlayer[]` views) and `D_004906AC` (a unit `s16` view) for the reads, the
+  `D_0048FDE0.players[side]` fields (+0x8C8 = `unk00`, not `unk04` as in the twin) for the call
+  arguments; `s32 arg` for the script byte (no re-mask at `arg >= 2`); `s32 sum` in the
+  at-once arm (`lhu` points reused, `lh` gain) but `s16 sum` in the counted arm (both `lh`);
+  the literal 40.0f passed directly (its `lui` after `a3`); `D_00504140 > bound` in the
+  counted arm (the bound in v0, so the branch keeps its `nop`).
+- game_38C400 `func_00390F30` (376): guarded at 270 diff with a row; the amount's `u16`
+  masks at the stores are open (row).
