@@ -926,19 +926,16 @@ s32 func_002BABA0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002BABB0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *script = op + (s16)(op[1] | (op[2] << 8)) + 1;
     UnkBankEntry *entry = &D_005032D0->entries[op[0]];
     entry->unk9C = 0;
     entry->unkA0 = 0;
-    entry->script = op + (s16)(op[1] | (op[2] << 8)) + 1;
+    entry->script = script;
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002BABB0);
-#endif
 
 s32 func_002BAC30(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
