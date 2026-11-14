@@ -8526,3 +8526,9 @@ Fourth twin tier (2026-11-14). Exact: `func_002B2C00` (0x68), `func_002B61D0` (0
 - Tried and put back: the batch renaming the three out-of-line copies (`func_003213D0`, `func_00321450`, `func_00321460`) with their C bodies dropped. Our constructor emits exactly those copies under the expected names and the first 0x110 bytes match, but the body is 576 against 624 instructions (8-way unrolled clear loop, materialised 0x184xx addresses), so the copies would have had no exact user to link after; the renames and the split were reverted.
 - Destructor: matches except the game's empty 8..11 loop after the `obj98` release (10 instructions).
 - Gates: equiv_check WARN and behav_check HIT on both, from the copies' names, the unroll and the dead loop only (fingerprints in the scene1 report); `config/gate_known.txt` needs them (outside this lane's files).
+
+## gamenear5
+- game_3B8680 twins `func_003BA450`/`4C0`/`530`/`5A0`: exact with the node index in a local before the test (`s32 index = owner - 0xB0;`). The game computes the argument in the branch block; the `bgtz` slot then takes it as the block's last instruction. fillprobe is 3.0b52-only and does not apply to game code.
+- `func_0039BA60`: exact with an if/else that assigns `result` in both arms (the empty copy arm is the nulldef lever: the filler skips an empty join and takes the fall-through head); the assignment before the call fills the `jal` slot.
+- `func_002F6B20`: exact with `u8 id` as func_002DF2F0's second parameter in the unit prototype (game_2D9980 defines it with `s32 i`; the game's callee may still take `u8`).
+- `func_003D7E60`: dump only (row): a post-allocation tie between `li a0` and `li a1` after `paddub s0,a0`; `u32 volume` does nothing.
