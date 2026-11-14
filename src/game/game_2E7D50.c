@@ -99,6 +99,17 @@ typedef struct UnkVec4 {
     f32 x, y, z, w;
 } UnkVec4;
 
+/* Three vectors, a word and a matrix, copied member by member by func_002F0080. */
+typedef struct UnkPlacement {
+    /* 0x00 */ UnkVec4 a;
+    /* 0x10 */ UnkVec4 b;
+    /* 0x20 */ UnkVec4 c;
+    /* 0x30 */ s32 flags;
+    /* 0x34 */ igMatrix44f m;
+} UnkPlacement;
+
+extern "C" UnkVec4 *func_002C26B0(UnkVec4 *dst, const UnkVec4 *src);
+
 extern "C" {
 
 /* Handlers of func_002E8AE0, one per state. */
@@ -464,7 +475,71 @@ UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src) {
     return dst;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EFEC0);
+typedef struct UnkFloat2 {
+    f32 x, y;
+} UnkFloat2;
+
+typedef struct UnkShorts4 {
+    s16 v[4];
+} UnkShorts4;
+
+typedef struct UnkWords15 {
+    s32 w[15];
+} UnkWords15;
+
+/* A placement with two float blocks, two vectors, a word block and a matrix (0x1C4 bytes),
+ * copied member by member by func_002EFEC0. */
+typedef struct UnkPlacementEx {
+    /* 0x000 */ UnkPlacement place;
+    /* 0x074 */ u16 unk74;
+    /* 0x076 */ u16 unk76;
+    /* 0x078 */ s32 unk78;
+    /* 0x07C */ s32 unk7C;
+    /* 0x080 */ UnkFloat12 f0;
+    /* 0x0B4 */ UnkFloat12 f1;
+    /* 0x0E8 */ UnkVec4 v0;
+    /* 0x0F8 */ UnkVec4 v1;
+    /* 0x108 */ UnkVec4 unk108;
+    /* 0x118 */ f32 unk118;
+    /* 0x11C */ UnkFloat2 unk11C;
+    /* 0x124 */ UnkFloat2 unk124;
+    /* 0x12C */ u8 unk12C;
+    /* 0x130 */ s32 unk130;
+    /* 0x134 */ UnkWords15 words;
+    /* 0x170 */ UnkShorts4 unk170;
+    /* 0x178 */ igMatrix44f m;
+    /* 0x1B8 */ s32 unk1B8;
+    /* 0x1BC */ s32 unk1BC;
+    /* 0x1C0 */ s32 unk1C0;
+} UnkPlacementEx;
+
+extern "C" UnkPlacement *func_002F0080(UnkPlacement *dst, const UnkPlacement *src);
+extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src);
+
+extern "C" UnkPlacementEx *func_002EFEC0(UnkPlacementEx *dst, const UnkPlacementEx *src) {
+    func_002F0080(&dst->place, &src->place);
+    dst->unk74 = src->unk74;
+    dst->unk76 = src->unk76;
+    dst->unk78 = src->unk78;
+    dst->unk7C = src->unk7C;
+    func_002F0010(&dst->f0, &src->f0);
+    func_002F0010(&dst->f1, &src->f1);
+    func_002C26B0(&dst->v0, &src->v0);
+    func_002C26B0(&dst->v1, &src->v1);
+    dst->unk108 = src->unk108;
+    dst->unk118 = src->unk118;
+    dst->unk11C = src->unk11C;
+    dst->unk124 = src->unk124;
+    dst->unk12C = src->unk12C;
+    dst->unk130 = src->unk130;
+    dst->words = src->words;
+    dst->unk170 = src->unk170;
+    func_001D9F90(&dst->m, &src->m);
+    dst->unk1B8 = src->unk1B8;
+    dst->unk1BC = src->unk1BC;
+    dst->unk1C0 = src->unk1C0;
+    return dst;
+}
 
 extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
     dst->m[0] = src->m[0];
@@ -482,17 +557,6 @@ extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
     dst->w = src->w;
     return dst;
 }
-
-/* Three vectors, a word and a matrix, copied member by member by func_002F0080. */
-typedef struct UnkPlacement {
-    /* 0x00 */ UnkVec4 a;
-    /* 0x10 */ UnkVec4 b;
-    /* 0x20 */ UnkVec4 c;
-    /* 0x30 */ s32 flags;
-    /* 0x34 */ igMatrix44f m;
-} UnkPlacement;
-
-extern "C" UnkVec4 *func_002C26B0(UnkVec4 *dst, const UnkVec4 *src);
 
 extern "C" UnkPlacement *func_002F0080(UnkPlacement *dst, const UnkPlacement *src) {
     func_002C26B0(&dst->a, &src->a);
