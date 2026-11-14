@@ -514,9 +514,9 @@ void func_003188D0(u16 first, u16 count, u16 value) {
         }
         for (i = 0; i < count; i++) {
             if (value & bit) {
-                D_0048FDE0.flags[first >> 3] |= D_00441978[first & 7];
+                D_0048FDE0.vars.flags[first >> 3] |= D_00441978[first & 7];
             } else {
-                D_0048FDE0.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
+                D_0048FDE0.vars.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
             }
             first++;
             bit <<= 1;
@@ -537,7 +537,7 @@ u16 func_003189D0(u16 first, u16 count) {
     if (first + count < 0xA00 && count <= 16) {
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0.flags[first >> 3] & D_00441978[first & 7]) {
+            if (D_0048FDE0.vars.flags[first >> 3] & D_00441978[first & 7]) {
                 value |= bit;
             }
             first++;
@@ -564,7 +564,7 @@ void func_00318A60(u16 first, u16 count) {
         flag = first;
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0.flags[flag >> 3] & D_00441978[flag & 7]) {
+            if (D_0048FDE0.vars.flags[flag >> 3] & D_00441978[flag & 7]) {
                 value |= bit;
             }
             flag++;
@@ -581,9 +581,9 @@ void func_00318A60(u16 first, u16 count) {
             }
             for (i = 0; i < count; i++) {
                 if (next & bit) {
-                    D_0048FDE0.flags[first >> 3] |= D_00441978[first & 7];
+                    D_0048FDE0.vars.flags[first >> 3] |= D_00441978[first & 7];
                 } else {
-                    D_0048FDE0.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
+                    D_0048FDE0.vars.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
                 }
                 first++;
                 bit <<= 1;
@@ -609,7 +609,7 @@ void func_00318C00(u16 first, u16 count) {
         flag = first;
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0.flags[flag >> 3] & D_00441978[flag & 7]) {
+            if (D_0048FDE0.vars.flags[flag >> 3] & D_00441978[flag & 7]) {
                 value |= bit;
             }
             flag++;
@@ -626,9 +626,9 @@ void func_00318C00(u16 first, u16 count) {
             }
             for (i = 0; i < count; i++) {
                 if (next & bit) {
-                    D_0048FDE0.flags[first >> 3] |= D_00441978[first & 7];
+                    D_0048FDE0.vars.flags[first >> 3] |= D_00441978[first & 7];
                 } else {
-                    D_0048FDE0.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
+                    D_0048FDE0.vars.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
                 }
                 first++;
                 bit <<= 1;

@@ -8434,3 +8434,8 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   functions get a lower best match, 3 of them with a best of 40 or more (`func_00333260`:
   `func_00335A00` at 50.2 is missed, 41.5 shown; `func_002FFAC0`, `func_00314330`). Raise
   `--pool` for a function whose list looks thin.
+
+## types6
+- `battle.h`: `UnkBattleState` is now a plain struct whose first member is `UnkBattleVars vars` (0x0-0x198, what func_002F4FD0 saves): `unk0` and `flags[0x140]` moved into it (`D_0048FDE0.vars.unk0`, `.vars.flags`, in game_2E7D50 and game_317E20), `u16 unk144` (was `s16`), `s64 unk158` (8-aligned now). MWCC 2.3 C++ has anonymous unions but no anonymous structs: a union of anonymous struct views fails on every member (tested). `UnkDuelist` (0x54 from 0x8A0) moved from game_2E7D50 to the header as the record's documented layout; the block keeps `players` (0x8C8, 0x28 into each record) because the split-name externs `D_004906A8` use that view. UnkPlayer: `UnkPlayerBits bits1C` (bit0, bit1, bits2:6), `u8 unk1D`, `s16 unk22`, `unk25_4 : 2` + `unk25_6 : 2`. Build byte-identical.
+- `func_002F1650` (game_2E7D50): through the players view and `vars` fields, 753 lines to 36 (row).
+- Split-name externs left as they are (they give the game's relocation symbols, gamesmall3): `D_0048FF38` (game_2E7D50 func at the `D_00493358[0]->unk158` compare), `D_0048FF24` (game_2D9980, game_2E7D50), `D_00490680` (game_341B00, game_34A070, game_3B1960), `D_004906A8`/`D_004906AA` (game_341B00, game_37E970).
