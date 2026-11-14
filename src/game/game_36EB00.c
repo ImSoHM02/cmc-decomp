@@ -2044,15 +2044,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373530);
 
 /* Sort order for keys: active keys (mode bit 0) first, then by (type != 0, format, byte 0x05,
  * type) as one unsigned number. */
-#ifdef NON_MATCHING
 s32 func_00373660(UnkKey **pa, UnkKey **pb) {
     UnkKey *a = *pa;
     UnkKey *b = *pb;
     u32 on = a->mode & 1;
     u32 ka;
     u32 kb;
-    u8 ha;
-    u8 hb;
 
     if (on && !(b->mode & 1)) {
         return -1;
@@ -2063,18 +2060,13 @@ s32 func_00373660(UnkKey **pa, UnkKey **pb) {
     if (!on && (b->mode & 1)) {
         return 1;
     }
-    ha = a->type ? 1 : 0;
-    hb = b->type ? 1 : 0;
-    ka = (ha << 24) | (a->type | (a->unk05 << 8) | (a->format << 16));
-    kb = (hb << 24) | (b->type | (b->unk05 << 8) | (b->format << 16));
+    ka = (a->type | (a->unk05 << 8) | (a->format << 16)) | ((u8)(a->type ? 1 : 0) << 24);
+    kb = (b->type | (b->unk05 << 8) | (b->format << 16)) | ((u8)(b->type ? 1 : 0) << 24);
     if (ka < kb) {
         return -1;
     }
     return kb < ka;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373660);
-#endif
 
 #ifdef NON_MATCHING
 /* Checks that every sound of the item, and every sub-item's sounds, can start (dry run of
