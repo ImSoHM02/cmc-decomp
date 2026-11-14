@@ -79,6 +79,9 @@ typedef struct UnkFloat12 {
 typedef struct UnkFlags122 {
     /* 0x000 */ char padF122[0x122];
     /* 0x122 */ u16 flags;
+    /* 0x124 */ u16 unk124;
+    /* 0x126 */ u16 unk126;
+    /* 0x128 */ u16 unk128;
 } UnkFlags122;
 extern "C" UnkFlags122 *D_00486818;
 extern "C" s32 (*jtbl_00415F10[])(void);
@@ -249,9 +252,123 @@ extern "C" s32 func_002E96F0(void) {
     return 1;
 }
 
+extern "C" {
+extern u16 D_00486650;
+extern u16 D_00486652;
+void func_0030B290(UnkTextBuf *buf, s32 tag, s32 value);
+extern s32 D_0049B948;
+extern s32 D_0049B950;
+u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
+void func_00361920(u8 *size, s32 width, s32 height);
+void func_0035E3E0(struct UnkBoard2E7 *board, s32 size);
+}
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9700);
 
+#ifdef NON_MATCHING
+/* Battle opcode (step D_0048FD40.step): the board size editor. Step 0 takes the width and height
+ * of the board's current size into D_0049B948/D_0049B950; step 1 toggles which one the pad
+ * changes (0xA0), changes it by one (0x10 up, 0x40 down; ten with 0x800 held, kept in 1..99)
+ * and redraws window 0 with both, sets the size on 0x4000 and leaves on 0x2000. */
+extern "C" s32 func_002E9A90(void) {
+    UnkBattleObj *obj = D_004FDFD0->objs[0];
+    UnkBattleSide *side = D_004FDFD0->sides[0];
+    UnkTextWindow *win = D_004FDFD0->msgs->windows[0];
+    u8 *size = D_005033A0->sizes[D_005033A0->size];
+    u8 changed = 0;
+    s32 step;
+    UnkTextBuf *text;
+
+    switch (D_0048FD40.step) {
+    case 0: {
+        UnkFlags122 *flags = D_00486818;
+
+        changed = 1;
+        flags->flags = 0x50;
+        flags->unk126 = 10;
+        flags->unk128 = 4;
+        D_0049B948 = D_005033A0->sizes[D_005033A0->size][0];
+        D_0049B950 = D_005033A0->sizes[D_005033A0->size][1];
+        D_0048FD40.step++;
+    }
+    case 1:
+        if (D_00486652 & 0x4000) {
+            func_00361920(size, D_0049B948, D_0049B950);
+            func_0035E3E0(D_005033A0, D_005033A0->size);
+            D_0048FD40.step++;
+            break;
+        }
+        if (D_00486652 & 0x2000) {
+            D_0048FD40.step++;
+            break;
+        }
+        if (D_00486652 & 0xA0) {
+            obj->flags |= 4;
+            side->base ^= 1;
+        }
+        step = 0;
+        if (D_00486652 & 0x10) {
+            step = 1;
+        } else if (D_00486652 & 0x40) {
+            step = -1;
+        }
+        if (D_00486650 & 0x800) {
+            step *= 10;
+        }
+        if (step != 0 || changed) {
+            if (step != 0) {
+                if (side->base != 0) {
+                    D_0049B950 += step;
+                    if (D_0049B950 <= 0) {
+                        D_0049B950 = 1;
+                    } else if (D_0049B950 >= 100) {
+                        D_0049B950 = 99;
+                    }
+                } else {
+                    D_0049B948 += step;
+                    if (D_0049B948 <= 0) {
+                        D_0049B948 = 1;
+                    } else if (D_0049B948 >= 100) {
+                        D_0049B948 = 99;
+                    }
+                }
+                obj->flags |= 4;
+            }
+            text = UnkTextBuf_create();
+            func_0030C580(win);
+            func_0030A2A0(text);
+            func_0030A2A0(&win->buf);
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0x28;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            func_0030B790(text, func_0030BEF0(D_004FDFD0->msgs, 4, 0xEB, NULL));
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0x40;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            func_0030B290(text, 0x4102, D_0049B948);
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0xA0;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            func_0030B790(text, func_0030BEF0(D_004FDFD0->msgs, 4, 0xEC, NULL));
+            text->data[text->writePos++] = 0x13;
+            win->buf.data[win->buf.writePos++] = 0xC0;
+            win->buf.data[win->buf.writePos++] = 0x18;
+            func_0030B290(text, 0x4102, D_0049B950);
+            func_0030BB00(text);
+            if (!(win->flags & 0x800000)) {
+                win->speed = 0.0f;
+            }
+            func_0030C5D0(win, text->data);
+            func_0030A250(text, 1);
+        }
+        break;
+    case 2:
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9A90);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9F40);
 
