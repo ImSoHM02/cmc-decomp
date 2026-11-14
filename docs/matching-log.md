@@ -8508,3 +8508,9 @@ Guarded drafts paired with a matched twin by `tools/similar.py`, third tier (202
 - `func_002C2420`: `--sched` and code-selection dumps; loads reach the pre-allocation scheduler in creation order and the sum takes its second operand's register. The game's shape (byte read after the shift, written first) appears only in the `(s16)` fourth argument. Row updated.
 - `func_002F6B20`: code selection evaluates the second call's arguments right to left (`lbu` created before the `lw` of `D_00493880`); the scheduler keeps the tie and the nop-fill stage moves the `lbu` into the slot. Row updated.
 - `func_00373130`, `func_00376870`: colouring only; `--sim` names the renumbering each needs and no spelling tried reaches it. Rows updated.
+
+## scene1
+- UnkScene's constructor and destructor written as real C++ (`UnkScene::UnkScene()`, `UnkScene::~UnkScene()` with a class `operator delete` through `func_0014F780`), both guarded; members typed from the constructor (`igLongTimer* obj98`, typed attribute refs at 0x12C-0x134, `f32 unk80[4]`, `unkF4`, `unk18470`). Full build byte-identical.
+- Tried and put back: the batch renaming the three out-of-line copies (`func_003213D0`, `func_00321450`, `func_00321460`) with their C bodies dropped. Our constructor emits exactly those copies under the expected names and the first 0x110 bytes match, but the body is 576 against 624 instructions (8-way unrolled clear loop, materialised 0x184xx addresses), so the copies would have had no exact user to link after; the renames and the split were reverted.
+- Destructor: matches except the game's empty 8..11 loop after the `obj98` release (10 instructions).
+- Gates: equiv_check WARN and behav_check HIT on both, from the copies' names, the unroll and the dead loop only (fingerprints in the scene1 report); `config/gate_known.txt` needs them (outside this lane's files).
