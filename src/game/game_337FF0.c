@@ -121,7 +121,8 @@ typedef struct UnkActor2 {
     /* 0x0FC */ char pad0FC[2];
     /* 0x0FE */ u16 unkFE;
     /* 0x100 */ u16 *remap;
-    /* 0x104 */ char pad104[8];
+    /* 0x104 */ u16 remapCount; /* func_0033A790 */
+    /* 0x106 */ char pad106[6];
     /* 0x10C */ UnkCounter *counter;
     /* 0x110 */ char pad110[0x18];
     /* 0x128 */ struct UnkActor2 *next;
@@ -559,7 +560,44 @@ s32 func_0033A760(UnkActor2 *actor) {
     return clip->owner;
 }
 
+#ifdef NON_MATCHING
+/* The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. */
+class UnkClipObj337 : public igObject {
+public:
+    virtual void vfunc54();
+    virtual void vfunc58();
+    virtual void vfunc5C();
+    virtual void vfunc60();
+    virtual s32 indexOf(s32 id);
+};
+
+extern "C" {
+igRef<UnkClipObj337> func_00332D20(UnkClip *clip);
+}
+
+/* Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object
+ * gives for it (0xFFFF: none). Returns how many ids were found. */
+extern "C" s32 func_0033A790(UnkActor2 *actor, s32 *ids, s32 count) {
+    s32 found;
+    s32 i;
+
+    if (actor->remap != NULL) {
+        func_0014F610(actor->remap);
+    }
+    actor->remap = (u16 *)func_0014F420(count * 2);
+    found = 0;
+    for (i = 0; i < count; i++) {
+        actor->remap[i] = func_00332D20(&D_004869B0->clips[actor->record])->indexOf(ids[i]);
+        if (actor->remap[i] != 0xFFFF) {
+            found++;
+        }
+    }
+    actor->remapCount = count;
+    return found;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A790);
+#endif
 
 s32 func_0033A8F0(UnkActor2 *actor, s32 value) {
     if (actor->remap != NULL) {
