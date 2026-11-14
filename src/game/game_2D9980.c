@@ -9,6 +9,12 @@
  * D_00493880 holds up to 255 saved interpreter states, one per script window.
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
+extern "C" {
+extern u16 D_0048FF24;
+extern s32 D_0049B890;
+s32 func_002B17D0(s32 arg0, s32 arg1, u16 arg2);
+s32 func_002B1F30(s32 handle);
+}
 /* The part of a stage entry's track these opcodes use. */
 class UnkEntryTrack {
 public:
@@ -1283,7 +1289,60 @@ s32 func_002DF670(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Runs script n & 0x7F of the loaded script file (n = 0xFF: none) after loading file id of
+ * group 4 (0xFFFF or the loaded one: no load; bit 15: relative to the loaded one); with the top
+ * bit of n clear as a call. */
+s32 func_002DF6A0(void) {
+    s16 hi = (u16)(D_0048FD40.args[2] << 8);
+    u16 id = hi | D_0048FD40.args[1];
+    u8 n = D_0048FD40.args[0];
+
+    if (D_0048FD40.step == 0) {
+        if (D_0048FD40.depth >= 16) {
+            func_002DDF90(2);
+        }
+        if (func_00318890(0x409) != 0) {
+            return 1;
+        }
+        if (id == 0xFFFF || D_0048FF24 == id) {
+            D_0048FD40.step = 2;
+        } else if (id & 0x8000) {
+            id = (id & 0x7FFF) + D_0048FF24;
+        }
+    }
+    switch (D_0048FD40.step) {
+    case 0:
+        D_0048FF24 = id;
+        D_0049B890 = func_002B17D0((s32)D_0048FD40.buf0, 4, id);
+        if (D_0049B890 != -1) {
+            D_0048FD40.step++;
+        }
+        break;
+    case 1:
+        if (func_002B1F30(D_0049B890) != 0) {
+            D_0048FD40.step++;
+        }
+        break;
+    case 2:
+        if (n == 0xFF) {
+            return 1;
+        }
+        if (n < 0x80) {
+            u8 *ret = D_0048FD40.code + D_0048FD40.pos;
+
+            D_0048FD40.stack[D_0048FD40.depth++] = ret;
+        }
+        D_0048FD40.code = (u8 *)D_0048FD40.buf0 + (n & 0x7F) * 4;
+        D_0048FD40.code += (D_0048FD40.code[3] << 24) | (D_0048FD40.code[2] << 16) | (D_0048FD40.code[1] << 8) | D_0048FD40.code[0];
+        D_0048FD40.pos = 0;
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DF6A0);
+#endif
 
 /* Runs script op[0] & 0x7F; with the top bit clear as a call, set as a jump that empties the
  * stack. */
