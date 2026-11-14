@@ -23,7 +23,7 @@ extern "C" s32 func_002ADCC0(UnkStage *stage, s32 slot);
 extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> func_00361BA0(void *size);
 /* A saved copy of the battle state block (0x2868 bytes; func_002F3180 and func_00381500 copy it
- * whole). The s64 at 0x158 can't sit in UnkBattleState, whose game-flag union starts at 0x04. */
+ * whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). */
 typedef struct UnkBattleSave {
     /* 0x000 */ char pad000[0x158];
     /* 0x158 */ s64 unk158;
