@@ -235,7 +235,6 @@ s32 func_0038B800(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Script opcode: sorts the placed actors of the side whose turn it is (16 slots each) by the
  * board mode's key, writes the order to D_004933B0 and stores the count. */
 s32 func_0038B810(void) {
@@ -267,10 +266,7 @@ s32 func_0038B810(void) {
             s32 special;
 
             count++;
-            special = 0;
-            if (id == 0x115) {
-                special = 1;
-            }
+            special = id == 0x115 ? 1 : 0;
             switch (D_004934ED.value) {
             case 0:
                 func_003D70F0(i, special, info->level, id);
@@ -298,9 +294,6 @@ s32 func_0038B810(void) {
     D_0048FD40.pos++;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038B810);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038BA40);
 
