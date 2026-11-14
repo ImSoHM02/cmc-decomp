@@ -7887,3 +7887,13 @@ alchemy_1169E0 upper half (chain alch1169lo), after alch462. Two exact and bare,
 - Third try: `func_001895B0` (igPsx2Media's SIF command handler, 260): `switch` on the packet's type (case 1 laid out first; MWCC compares 2 first), a typed local per case (`UnkPsx2MediaCopyPacket*`, `UnkPsx2MediaDonePacket*`; one shared pointer kept the packet in a1 for the whole function), case 1's four words in C89 order (head, tail size, dest, tail), case 2 `callback` then `thread` as locals before the NULL test (the thread word is loaded in the branch's delay slot).
 - `func_00188C40`'s prototype is now `(const char* name, int kind, int argLength, const char* args)` (the compare is `slti`, signed).
 - Near misses (no guarded draft committed; rows in `docs/hard-functions.md`): `func_0015BD50` (5 diff lines), igArenaMemoryPool `vfunc13C` (3), igStringTable `vfunc58` (24), `func_00188C40` (27, s-registers only).
+
+## alch465
+alchemy_1DDC30 40-80-instruction band (chain alch1ddc), after alch460. Full build OK.
+- `func_00219930` (212 bytes, first try): `igRef<igDriverDatabase> database = func_0021C130(factory, name);` built in place (no NULL init), the capability manager's slot 0x58 (`igCapabilityManager*` parameter, from the caller passing it through), `func_0013DC60(..., true)`.
+- `func_002087A0` (136, first try): func_00208730's twin with the out-of-line push/pop pair `func_00201A90`/`func_00201B60` of `_normalizeNormalsEnable` around func_00209FF0; `struct UnkMorphNode;` and a func_00220BB0 prototype above it.
+- `func_00205670` (136, first try): func_00204560's model-view top lookup as the template; `extern UnkGeometryDrawNode* D_00473CA8;` (view guess: only slot 0x9C seen).
+- `func_0022B160` (120, first try): UnkTimedSwitch adds a child at a time (`double time` in a GPR, `&time` passed to func_0013A500 with size 8); the UnkTimedSwitch view moved above it, `extern "C"` prototype for func_0013A500.
+- igCommonTraversal `vfunc58` (236): guarded, 8 diff lines, registers only (the pop's manager/index swap); row.
+- igPsx2EnvironmentMapShader `vfuncAC` (168): instructions exact, but the function-local `static igVec4f origin(0, 0, 0, 1)` lands in our .bss where the target's D_0043AB00..0C are in the unit's .data; equiv_check WARN (data symbols), left in assembly; row.
+- Skipped: `__dt__10igGeometryFv`, `__dt__10igUserInfoFv` (need destructor declarations in the class headers); the 32-instruction band is mostly out-of-line `igRef<T>` deleting destructors (`func_002225D0` and its neighbours), compiler-generated.

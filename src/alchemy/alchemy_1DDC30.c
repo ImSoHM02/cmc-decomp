@@ -10570,7 +10570,25 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00204FC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205030);
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205670);
+/* The node func_00205700 draws (seen only through slot 0x9C, which takes the same arguments as
+   UnkGeometryDrawNode's). */
+extern UnkGeometryDrawNode* D_00473CA8;
+
+/* Common-traversal callback for geometry under the node in D_00473CA8 (func_00204560's twin):
+   the node draws the geometry with the current model-view matrix (NULL on an empty stack). */
+extern "C" int func_00205670(igCommonTraversal* traversal, igGeometry* geometry) {
+    igAttrStackManager* manager = traversal->_attrStack._ptr;
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
+    igModelViewMatrixAttr* top;
+    if (stack->_count == 0) {
+        top = NULL;
+    } else {
+        int last = stack->_count - 1;
+        top = ((igModelViewMatrixAttr**)stack->_data)[last];
+    }
+    D_00473CA8->vfunc9C(geometry, top);
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205700);
 
@@ -10750,7 +10768,36 @@ void igCommonTraversal::vfunc78(long time) {
     ((long*)stack->_data)[index] = time;
 }
 
+#ifdef NON_MATCHING
+/* Ends a traversal: pops the model-view matrix, the user time when one is set, and the default
+   time attribute (the inline pop written out, as vfunc54 writes its push), then runs the base
+   traversal's end. */
+void igCommonTraversal::vfunc58(igNode* node) {
+    igAttrStackManager* manager;
+    int index;
+    igAttrStack* stack;
+    igAttr* attr;
+    int last;
+    func_00207D50(this);
+    if (_userTimeState) {
+        vfunc7C();
+    }
+    attr = _defaultTimeAttr;
+    manager = _attrStack;
+    index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+    stack = manager->_attrStacks->get(index);
+    last = stack->_count - 1;
+    attr = ((igAttr**)stack->_data)[last];
+    if (stack->_popProc) {
+        ((void (*)(igAttr*, void*))stack->_popProc)(attr, manager->_popProcData);
+    }
+    stack->_count--;
+    func_00201EF0(manager, stack, index);
+    igTraversal::vfunc58(node);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__17igCommonTraversalFP6igNode);
+#endif
 
 void igCommonTraversal::vfunc7C() {
     _timeStack->_count--;
@@ -10887,7 +10934,23 @@ extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) 
     return func_00209FF0(traversal, instance);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002087A0);
+struct UnkMorphNode;
+extern "C" void func_00220BB0(UnkMorphNode* node, long time);
+
+/* The morph node's traversal callback (func_00208730's twin): unless flag 0x20 is set, updates
+   the morph at the traversal's time and traverses the geometry with normal normalisation
+   pushed. */
+extern "C" int func_002087A0(igCommonTraversal* traversal, igGeometry* node) {
+    int result;
+    if (node->_flags & 0x20) {
+        return 0;
+    }
+    func_00220BB0((UnkMorphNode*)node, traversal->vfunc60());
+    func_00201A90(traversal->_attrStack, traversal->_normalizeNormalsEnable);
+    result = func_00209FF0(traversal, node);
+    func_00201B60(traversal->_attrStack, traversal->_normalizeNormalsEnable);
+    return result;
+}
 
 /* View of the geometry class whose common-traversal callback is func_00208830 (name unknown):
    a fade by the distance of its centre from the eye. Invented names (alch324, rename37). */
@@ -14586,7 +14649,19 @@ extern "C" void func_002196D0(igObject* owner, igDriverDatabase* database, igObj
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00219930);
+extern "C" igRef<igDriverDatabase> func_0021C130(igIniShaderFactory* object, const char* name);
+extern "C" bool func_0013DC60(igDriverDatabase* database, igRegistry* registry, int section, bool overwrite);
+
+/* Makes a driver database from the named file, has the capability manager write its values into
+   it, adds the map's int, float and bool objects, then merges it into the registry's section. */
+extern "C" void func_00219930(igIniShaderFactory* factory, const char* name, igRegistry* registry, int section, igCapabilityManager* manager, igObjectStringMap* map) {
+    igRef<igDriverDatabase> database = func_0021C130(factory, name);
+    if (database) {
+        manager->vfunc58(database);
+        func_002196D0(factory, database, map);
+        func_0013DC60(database, registry, section, true);
+    }
+}
 
 extern "C" int func_001639A0(igObjectStringMap* map, const char* name);
 extern "C" void func_00163C10(igObjectStringMap* map, int index);
@@ -17865,8 +17940,6 @@ extern "C" void func_0022B060(igObjectPool* pool, igObject* object) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0022B160);
-
 /* View of the group class whose children are picked by time (func_0020BB60's node; name
    unknown): the children's start times at 0x20 (ascending, the last one the cycle length),
    the time of the first query at 0x28 (negative until then) and a playback mode at 0x30.
@@ -17878,6 +17951,17 @@ struct UnkTimedSwitch : public igGroup {
     int _mode; /* 0x30: 0 loop, 1 one ping-pong, 2 ping-pong */
 };
 extern "C" int func_0022B3D0(igDoubleList* list, double value);
+
+extern "C" void func_0013A500(igDataList* list, int index, int count, void* items, int size);
+
+/* Adds a child that starts at time: when the group's slot 0x84 inserts the child at the time's
+   sorted place, the time goes into _times at the same index. */
+extern "C" void func_0022B160(UnkTimedSwitch* node, igNode* child, double time) {
+    int index = func_0022B3D0(node->_times, time);
+    if (node->vfunc84(index, child)) {
+        func_0013A500(node->_times, index, 1, &time, sizeof(double));
+    }
+}
 
 /* The child shown at time: the time since the first query, wrapped by the mode into one
    cycle of _times, picks the child whose start time is the first one not below it. */
