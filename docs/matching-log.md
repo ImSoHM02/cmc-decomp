@@ -8434,3 +8434,10 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   functions get a lower best match, 3 of them with a best of 40 or more (`func_00333260`:
   `func_00335A00` at 50.2 is missed, 41.5 shown; `func_002FFAC0`, `func_00314330`). Raise
   `--pool` for a function whose list looks thin.
+
+## gametwin1
+Guarded drafts that `tools/similar.py` pairs with a matched twin (2026-11-14).
+- Exact: `func_0034A070`, `func_0034A210` (game_34A070; `s32 msg;` declared first, the rest in the twin `func_0034A3B0`'s form), `func_0039DAE0` (game_39B9F0; the twin's `if`/`else` with `return 1;` after the join), `func_002BABB0` (game_2B7750; the jump target local first).
+- Nearer: `func_0034A4F0` 7 diffs (u16 widths, `+=`, msg first), `func_00376870` 7 diffs (raw second flags word, masked at each test); both colouring only.
+- Unchanged: `func_00373130` (6 words, colouring), `func_00321D60` (8, colouring), `func_002E7CA0` (materialised bool), `func_00318810` (byte mask, its row's open miss). Skipped for an open known difference 1 in their rows: `func_002CE980`, `func_002D9120`.
+- Lever: declaration order moved whole webs here where the twin's shape was already right; try the declaration of the local that shares a register with the swapped one first.
