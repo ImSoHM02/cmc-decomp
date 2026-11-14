@@ -8388,3 +8388,15 @@ Lane pair1 (2026-11-14), the two game pairs that had to go in together.
   counted arm (the bound in v0, so the branch keeps its `nop`).
 - game_38C400 `func_00390F30` (376): guarded at 270 diff with a row; the amount's `u16`
   masks at the stores are open (row).
+
+## gamebig10
+
+- game_37E970 `func_003835B0` (312): guarded at 67 diff with a row. Structure, the arg range
+  test (`op[0] - 1U >= 3` after `op[0] != 0 || bit1 != 1`, giving the game's `addiu -1`/`sltiu`
+  branch), the `if` chain 3/2/else and block-local `s16 left` (the game's `lh` points) are right.
+  Without an inline for `&D_0041AB90[id]`, 2.3 folds the +8 cost offset into the symbol's
+  `addiu` (57 diff, but equiv_check WARNs); the game never folds for that table (159 reads, all
+  `%lo(D_0041AB90)`). The `Card_row` inline needs a ruling. Open: the cost read before the
+  points (the `--sched` dump shows the points chain created first and taller), actor/panel
+  colouring, and the game's reuse of the compare constants 3/2 for the tier.
+- `func_00384FC0` and `func_0037FD70`: not started (clock).
