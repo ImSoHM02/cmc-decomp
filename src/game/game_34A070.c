@@ -138,20 +138,16 @@ s32 func_00352650(void); s32 func_00352C20(UnkTextBuf *pkt); s32 func_00353190(v
 
 }
 
-#ifdef NON_MATCHING
 s32 func_0034A070(UnkTextBuf *pkt, UnkTextBuf *text) {
-    UnkTextWindow *mem;
-    UnkTextWindow *font;
-    UnkActor *actor;
+    s32 msg;
+    UnkActor *actor = D_004FE0E0.attacker;
+    UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
+    UnkTextWindow *font = mem;
     UnkActorInfo *info;
     u16 id;
-    s32 msg;
     s32 width;
     s32 box;
 
-    actor = D_004FE0E0.attacker;
-    mem = (UnkTextWindow *)func_0014F420(0x1A64);
-    font = mem;
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x20);
     }
@@ -182,24 +178,17 @@ s32 func_0034A070(UnkTextBuf *pkt, UnkTextBuf *text) {
     func_0030C4F0(font, 1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034A070);
-#endif
 
-#ifdef NON_MATCHING
 s32 func_0034A210(UnkTextBuf *pkt, UnkTextBuf *text) {
-    UnkTextWindow *mem;
-    UnkTextWindow *font;
-    UnkActor *actor;
+    s32 msg;
+    UnkActor *actor = D_004FE0E0.target;
+    UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
+    UnkTextWindow *font = mem;
     UnkActorInfo *info;
     u16 id;
-    s32 msg;
     s32 width;
     s32 box;
 
-    actor = D_004FE0E0.target;
-    mem = (UnkTextWindow *)func_0014F420(0x1A64);
-    font = mem;
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x20);
     }
@@ -230,9 +219,6 @@ s32 func_0034A210(UnkTextBuf *pkt, UnkTextBuf *text) {
     func_0030C4F0(font, 1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034A210);
-#endif
 
 s32 func_0034A3B0(UnkTextBuf *pkt, UnkTextBuf *text) {
     UnkActor *actor = D_004FE0E0.target;
@@ -258,6 +244,7 @@ s32 func_0034A3B0(UnkTextBuf *pkt, UnkTextBuf *text) {
 
 #ifdef NON_MATCHING
 s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
+    s32 msg;
     UnkActor *actor = D_004FE0E0.target;
     UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
     UnkTextWindow *font = mem;
@@ -265,7 +252,6 @@ s32 func_0034A4F0(UnkTextBuf *pkt, UnkTextBuf *text) {
     u16 width2;
     u16 width;
     s32 box;
-    s32 msg;
 
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x20);
