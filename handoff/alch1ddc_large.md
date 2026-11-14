@@ -1,34 +1,39 @@
-# alchemy_1DDC30 large functions (after alch470)
+# alchemy_1DDC30 large functions (after type2)
 
 Band: `cands_range.py alchemy/alchemy_1DDC30 0 FFFFFFFF 80 700 --root WT`, smallest first.
 Scripts: `build/alch470/` (cands_range.py, fam.py, put_bare.py NAME BODYFILE, docs_add2.py + rows.txt).
 Run try.sh, py and git as separate plain commands; `try.sh ... -v` prints the side-by-side diff
-(always written to build/try/alchemy_1DDC30.chk). Guard with `try.py put UNIT BLOCKS --guard` (venv python).
+(always written to build/try/alchemy_1DDC30.chk). Put a blocks file in with
+`try.py put UNIT BLOCKS` (venv python; `--guard` for a guarded one).
 
-Done: alch466 three exact (1892 bytes). alch468 `func_00201FF0` guarded (25 diff). alch470
-igAnimationCombiner `vfunc58` guarded (300 diff), no new exact function.
+Done: alch466 three exact (1892 bytes); type1 `func_002234B0` exact (1304 bytes); type2
+`func_00224CF0` exact (1704 bytes). Guarded: `func_00201FF0` (25 diff), igAnimationCombiner
+`vfunc58` (300 diff).
 
-type1: typed D_00473DF0..D_00473E98 above `func_002234B0` (now exact, 1304 bytes). Their creator
-is not in the split (no store by name anywhere); classes come from slots and fields, marked "slots"
-where only a bool slot 0x78 backs them. Levers: a `pixels` local, one reused `igClearAttr* clear`
-local (s0), `black` declared before the `_clearMode`/`_mask` stores and `white` after them.
+type2: typed D_00473EB0..D_00473FB0 above `func_00224CF0` (matching-log "## type2" lists each
+class and why). D_00473EB0 is the view `UnkProjectorSetup` (words 0x0C, 0x14, 0x24, bool 0x18).
+Levers that worked: type1's reused `igClearAttr* clear` local; a list emptied inline in
+func_00200A30's spelling (release loop, zero loop on a fresh count, `_count = 0`); an igRef block
+ending where the target releases; look-at vectors declared eye, center, up and assigned up,
+center, eye (store order follows the assignments).
 
-`func_00224CF0` is NOT a twin (other globals D_00473EB0..D_00473FB0). Types read from its asm:
-EB0 ? (sw 2 @0xC, sb 1 @0x18, sw -1 @0x14, sw 1 @0x24); EC8/ED8/EE0/EE8/EF0 unit 0..4 setEnabled(1);
-ED0 unit 0 setEnabled(0); EB8 78(0); EC0 igClearAttr (mode 2, `_depth` 1.0, `_depthF` 1.0f);
-F00 igClearAttr (white, mode 3); F08 78(5),5C(0); F10/F18/F20 78(1) units 0,1,2; F28/F30/F38 same;
-F40/F48/F50 igColorMaskAttr (0,0,0,0)/(0,0,0,1)/(1,1,1,0); F58 78(0); FA8 78(1); FB0 blend (4,5);
-EF8 mode 2 at 0xC, unit 0; then `igRef<igGeometryAttr> g = func_00224B80();`, F60's 0x20 list
-cleared inline (release loop, zero loop, count 0) and func_00161B00(list, g); F68 ortho
-func_001DAA00(&_m, -1,1,-1,1,-5,5); F70 look-at func_001DACB0(&_m, eye(0,0,5), (0,0,0), up(0,1,0));
-F80/F78 78(0); F88 igColorAttr setColor((0,0,0,1)); FA0 78(1); F98 80(2), 78(0) (stencil func?);
-F90 78(1), 7C(1). Not tried.
+`func_00223E80` (not started; 332 asm lines): its node fields do not fit `UnkTransformNode` as
+declared (it writes a byte at 0x90's +0x52, and 0x58/0x5C/0x90 are typed there as matrix attrs):
+check its caller's node type first. Its 0x98 and 0xA8 objects take the same field pattern as
+D_00473EB0 (words 0x0C/0x10/0x14, bool 0x18, a counted ref at 0x20, word 0x24, width/height at
+0x28/0x2C, 0x38/0x3C): probably one class, worth naming before typing either. 0xA0/0xB0 look like
+igTextureAttr (slots 0x78..0x84, field 0x2C), 0xA4/0xB4 igTextureBindAttr (5C unit, 7C texture),
+0xC0/0xC4 a viewport-like slot 0x78(x, y, w, h, 0, 1.0f), 0x60/0x64 look-at and ortho (-8..8).
+The m2c draft is `build/tools-shared/m2c/alchemy/alchemy_21CA90/func_00223E80.c`.
+
+Full build: on type2's commit the alchemy unit links byte-identical but game_37E970
+`func_003823D0` (18 bytes) compiles differently in the worktree than in the main checkout
+(identical inputs); ask the orchestrator before chasing it.
 
 Open targets, in order
-1. `func_00201FF0` (25 diff) and igAnimationCombiner `vfunc58` (300 diff): read their rows.
-2. `func_0022D270`, `func_00202500` (alch466 rows/notes, drafts in worker_tools/alch466 e1.txt, b1.txt).
-3. `func_00205030` (400, char* object family; not started), `func_002281E0` (igSorter package draw,
-   inlined binary search + setCount), `func_00218DD0` (ini shader factory, ~15 untyped callees).
-4. `func_00224CF0` (types above), `func_00223E80`, `func_002253A0` (node views still partly
-   untyped), `func_00203400`.
+1. `func_00223E80`, `func_002253A0` (node views, see above), then `func_00203400`.
+2. `func_00201FF0` (25 diff) and igAnimationCombiner `vfunc58` (300 diff): read their rows.
+3. `func_0022D270`, `func_00202500` (alch466 rows/notes, drafts in worker_tools/alch466 e1.txt, b1.txt).
+4. `func_00205030` (400, char* object family), `func_002281E0` (igSorter package draw),
+   `func_00218DD0` (ini shader factory, ~15 untyped callees).
 Skip: the brief's skip list; every function with a hard-functions row.
