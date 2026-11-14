@@ -107,7 +107,7 @@ void func_002AFF50(void *pose, igVec4f *scale, s32 time, s32 mode);
 void func_002B0870(void *pose, igVec4f *angles, s32 time, s32 mode);
 void func_003247F0(void *list, s32 index);
 void func_003041B0(void);
-s32 func_002FCF60(UnkVolume *volume);
+void func_002FCF60(UnkVolume *volume);
 void func_00302C70(void);
 void func_00302530(void);
 void func_00302FC0(void);
@@ -575,7 +575,25 @@ s32 func_002FCE80(UnkVolume *volume) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCE80);
 #endif
 
+#ifdef NON_MATCHING
+/* Sets the volume of the two voices of a sound channel from its level (0-127 scaled to 0x3FFF):
+ * full left and right in stereo (D_00492640 bit 0), else half on both sides of each voice. */
+void func_002FCF60(UnkVolume *volume) {
+    if (D_00492640 & 1) {
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1), volume->cur * 0x3FFF / 127);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1) | 0x100, 0);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1), 0);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1) | 0x100, volume->cur * 0x3FFF / 127);
+    } else {
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1), (volume->cur * 0x3FFF / 127) >> 1);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1) | 0x100, (volume->cur * 0x3FFF / 127) >> 1);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1), (volume->cur * 0x3FFF / 127) >> 1);
+        sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1) | 0x100, (volume->cur * 0x3FFF / 127) >> 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCF60);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD1B0);
 
