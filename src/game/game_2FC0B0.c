@@ -539,7 +539,7 @@ s32 func_002FCDD0(UnkVolume *volume) {
         v += ((volume->target << 16) - v) / volume->time;
         volume->frac = v & 0xFFFF;
         volume->cur = v >> 16;
-        if (volume->cur >= 0x80) {
+        if (volume->cur > 0x7F) {
             volume->cur = 0x7F;
         }
         func_002FCF60(volume);

@@ -1014,13 +1014,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349500);
 /* Script opcode: a framed box of the operands' size (rounded up to 8) centred on the screen,
  * with a 16-pixel border, then the operands' kind byte and text number. */
 s32 func_00349960(UnkTextBuf *pkt, s32 arg1, u8 *ops) {
-    u8 kind = ops[0];
-    u16 text = ops[2] << 8 | ops[1];
-    s32 width = ((ops[4] << 8 | ops[3]) + 7) / 8 * 8;
-    s32 height = ((ops[6] << 8 | ops[5]) + 7) / 8 * 8;
-    s32 x = 0x140 - (width + 0x20) / 2;
+    u8 kind;
+    u16 text;
+    s32 width;
+    s32 x;
+    s32 height;
     s32 columns;
     s32 rows;
+
+    kind = ops[0];
+    text = ops[2] << 8 | ops[1];
+    width = ((ops[4] << 8 | ops[3]) + 7) / 8 * 8;
+    height = ((ops[6] << 8 | ops[5]) + 7) / 8 * 8;
+    x = 0x140 - (width + 0x20) / 2;
 
     func_0030A2E0(pkt, x);
     func_0030A2E0(pkt, 0);
