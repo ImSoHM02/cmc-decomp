@@ -8789,3 +8789,9 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - `func_00302530` (376) and `func_003026B0` (584) exact (game_300F70): the sound RPCs written out with `(void *)&D_0049D6C0` / `(void *)&D_004FDAD0` for `send` and `recv` (the plain `&` form sets up the client `a0` first: 17 lines); the clamp as `> 0x7F` for the game's `slti $at`; the command byte as `(u8)(D_0049BE90 >> 8)` of a `u32` word. Ruling asked for the casts.
 - Guarded: `func_003882E0` (113 lines) and `func_003884D0` (93; the switch of `func_00388150`, known differences 9/24), `func_003AD980` (53, colouring; declsweep best 46; `UnkBoardCell3AC.id`).
 - Row only: `func_0039A180` (unrolled clear, difference 16).
+
+## ctor1 (2026-11-17)
+- Renames (types9, gamefree11 queue): `__ct__10UnkTextureFv` 0x33CB00, `__dt__10UnkTextureFv` 0x33CB50, `__ct__9UnkEffectFi` 0x323E30, `__ct__11UnkLightSetFv` 0x3259B0; callers in game_2AB7A0, game_2C3500 (comment), game_3239B0, game_337FF0, game_33D360 updated.
+- Exact: `__ct__10UnkTextureFv` (68 B, new) and `__dt__10UnkTextureFv` (276 B, was the written-out `func_0033CB50`) as `UnkTexture` members; `func_0033DB70` uses `delete`. `new UnkTexture` in `func_0033D8E0` adds a 16-byte weak copy of `__dl__10UnkTextureFPv` (exception cleanup), so the allocation stays written out with `__ct__10UnkTextureFv(mem)` as `__ct__8UnkStageFv` in game_2AB7A0.
+- Guarded: `__ct__11UnkLightSetFv` (82.5%, the clear loop unrolled by 8 in the game, difference 16). Row only: `__ct__9UnkEffectFi` (70.5%, `__construct_array` against the game's inline empty loops; equiv WARN).
+- Types: `UnkLightSet.ref208`/`ref20C` as `igRef<igLightingStateAttr>`/`igRef<igLightStateSet>`; `UnkEffect.refC`/`ref10` plain `igObject *` (the constructor stores 0 without default-constructing them), 0x18/0x2018 `igVec4f[512]`; `func_00325D30` takes `igVec4f *dir`; `func_003239B0` returns `igRef<igObject>`.

@@ -3,6 +3,8 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igLightAttr.h"
 #include "alchemy/igLightStateAttr.h"
+#include "alchemy/igLightStateSet.h"
+#include "alchemy/igLightingStateAttr.h"
 #include "alchemy/igMetaField.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -40,16 +42,17 @@ typedef struct UnkLight {
 } UnkLight;
 
 /* The light set (D_004869B8): 64 slots, the slots a layer uses, and the group they hang from. */
-typedef struct UnkLightSet {
+struct UnkLightSet {
     /* 0x000 */ UnkLight *lights[64];
     /* 0x100 */ UnkLight *active[64];
     /* 0x200 */ s32 activeCount;
     /* 0x204 */ igRef<igObject> ref204;
-    /* 0x208 */ igRef<igObject> ref208;
-    /* 0x20C */ igRef<igObject> ref20C;
+    /* 0x208 */ igRef<igLightingStateAttr> ref208;
+    /* 0x20C */ igRef<igLightStateSet> ref20C;
     /* 0x210 */ s32 unk210;
     /* 0x214 */ s32 count;
-} UnkLightSet;
+    UnkLightSet(); /* 0x3259B0 */
+};
 
 /* The scene object D_00486518 (view). */
 typedef struct UnkScene {
@@ -90,12 +93,13 @@ typedef struct UnkGridBoard {
 extern "C" UnkGridBoard *D_005033A0;
 
 /* An effect: particle pages, a blend amount and the scene object drawn with (0x4034 bytes). */
-typedef struct UnkEffect {
+struct UnkEffect {
     /* 0x0000 */ char pad0000[0xC];
-    /* 0x000C */ igRef<igObject> refC;
-    /* 0x0010 */ igRef<igObject> ref10;
+    /* 0x000C */ igObject *refC;
+    /* 0x0010 */ igObject *ref10;
     /* 0x0014 */ igRef<igObject> ref14;
-    /* 0x0018 */ char pad0018[0x4018 - 0x18];
+    /* 0x0018 */ igVec4f unk18[512];
+    /* 0x2018 */ igVec4f unk2018[512];
     /* 0x4018 */ s16 unk4018;
     /* 0x401A */ char pad401A[2];
     /* 0x401C */ f32 unk401C;
@@ -104,7 +108,8 @@ typedef struct UnkEffect {
     /* 0x4028 */ u32 flags;
     /* 0x402C */ s32 unk402C;
     /* 0x4030 */ s32 id;
-} UnkEffect;
+    UnkEffect(s32 arg); /* 0x323E30 */
+};
 
 /* The effects list (D_00486520): a value at 0x00, then 16 slots. */
 typedef struct UnkEffectList {
@@ -200,13 +205,12 @@ void func_003256E0(UnkLight *light, igVec4f *color, s32 time, s32 arg3);
 void func_003257C0(UnkLight *light, f32 x, f32 y, f32 z);
 void func_00325810(UnkLight *light);
 void func_00325940(UnkLight *light, f32 x, f32 y, f32 z);
-s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color);
+s32 func_00325D30(UnkLightSet *set, s32 index, igVec4f *dir, u8 *color);
 void func_00326C60(UnkCellPos *pos, u16 x, u16 z);
-s32 func_003239B0(void); s32 __ct__9UnkEffectFi(void);
+igRef<igObject> func_003239B0(void);
 
 s32 func_00324990(void); void func_00324DA0(UnkEffectList *list, s32 entry, s32 value); void func_00324E50(UnkEffectList *list, s32 id, s32 show);
 
-s32 __ct__11UnkLightSetFv(void);
 s32 func_00326210(void);
 
 s32 func_003270B0(void); s32 func_00327370(void); s32 func_00328830(void);
@@ -247,6 +251,8 @@ u8 *func_0032A880(UnkActor *actor, s32 kind);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003239B0);
 
+/* UnkEffect(s32): the draft is in docs/hard-functions.md (ctor1); the two page arrays come out
+ * as __construct_array calls here and as inline empty loops in the game. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__9UnkEffectFi);
 
 UnkEffect *func_00323F90(UnkEffect *effect, s32 flags) {
@@ -256,11 +262,11 @@ UnkEffect *func_00323F90(UnkEffect *effect, s32 flags) {
             igObjectRef::release(effect->ref14._ptr);
         }
         effect->ref14._ptr = NULL;
-        if (effect->refC._ptr) {
-            igObjectRef::release(effect->refC._ptr);
+        if (effect->refC) {
+            igObjectRef::release(effect->refC);
         }
-        if (effect->ref10._ptr) {
-            igObjectRef::release(effect->ref10._ptr);
+        if (effect->ref10) {
+            igObjectRef::release(effect->ref10);
         }
         effect->ref14.~igRef();
         if ((s16)flags > 0) {
@@ -658,7 +664,35 @@ void func_00325940(UnkLight *light, f32 x, f32 y, f32 z) {
     light->attr->setDirection(dir);
 }
 
+/* Empties the 64 slots, makes the light state set and an enabled lighting state, and puts a
+ * default light in slot 0 (pointing down -z, black). */
+#ifdef NON_MATCHING
+UnkLightSet::UnkLightSet() {
+    s32 i;
+    igVec4f dir;
+    u8 color[4];
+
+    count = 0;
+    for (i = 0; i < 64; i++) {
+        lights[i] = NULL;
+    }
+    ref204 = (igObject *)NULL;
+    ref20C.instantiate(NULL);
+    ref208.instantiate(NULL);
+    ref208->setEnabled(true);
+    dir.x = 0.0f;
+    dir.y = 0.0f;
+    dir.z = -1.0f;
+    dir.w = 1.0f;
+    color[0] = 0;
+    color[1] = 0;
+    color[2] = 0;
+    color[3] = 0;
+    func_00325D30(this, 0, &dir, color);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__11UnkLightSetFv);
+#endif
 
 /* The light set's deleting destructor written out: destroys each light (func_00325340),
  * releases the three references and frees the set when flags > 0. */
@@ -695,7 +729,7 @@ s32 func_00325CF0(UnkLightSet *set) {
 }
 
 #ifdef NON_MATCHING
-s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color) {
+s32 func_00325D30(UnkLightSet *set, s32 index, igVec4f *dir, u8 *color) {
     UnkLight **slot = &set->lights[index];
     UnkLight *light;
     if (*slot && (*slot)->type != 0) {
@@ -806,7 +840,7 @@ igRef<igObject> func_00326690(UnkLight *light) {
 
 void func_003266C0(UnkLightSet *set) {
     set->ref204 = (igObject *)NULL;
-    set->ref20C = (igObject *)NULL;
+    set->ref20C = (igLightStateSet *)NULL;
 }
 
 void func_00326750(UnkLightSet *set, s32 layer) {
