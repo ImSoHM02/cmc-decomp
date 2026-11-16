@@ -42,7 +42,6 @@ extern u8 D_0049B898;
 extern u16 D_004FE966;
 extern UnkBoard *D_005033A0;
 
-s32 func_002DE5B0(s32 arg0, s32 arg1);
 void func_0032C5D0(void);
 s32 func_0032E310(s32 code, s32 start);
 void func_003777F0(UnkActor *actor);

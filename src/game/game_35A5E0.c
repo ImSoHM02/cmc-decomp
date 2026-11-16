@@ -321,6 +321,7 @@ void func_003646D0(u8 index);
 void func_00364D60(u8 index);
 void func_003651C0(u8 index, s32 mode);
 void func_00362BF0(UnkActor *actor);
+igVec4f *func_002C26B0(igVec4f *dst, const igVec4f *src);
 s32 func_002C2630(UnkBoard *board, void *pos);
 s32 func_003A4EF0(UnkObj3A4780 **table);
 void func_00362380(UnkActor *actor);

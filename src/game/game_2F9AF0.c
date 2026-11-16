@@ -91,7 +91,6 @@ void func_003782D0(u8 side, u16 x, u16 y, UnkColor *color);
 void func_00378300(u8 side, s32 channel, u16 value);
 void func_00378280(u8 side);
 s32 func_002B75F0(s32 range);
-s32 func_002DE5B0(s32 arg0, s32 arg1);
 void *func_0014F420(u32 size);
 void func_00306350(UnkBattleObj *obj);
 void func_002A9A00(u8 arg0, u16 arg1);

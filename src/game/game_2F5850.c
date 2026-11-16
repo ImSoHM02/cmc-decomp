@@ -40,11 +40,6 @@ extern s32 (*jtbl_00441450[])(void);
 
 extern s32 D_00503068;
 
-void func_002DE600(u8 arg0);
-void func_002DE720(s32 step);
-s32 func_002DE5B0(s32 arg0, s32 arg1);
-void func_002DEC90(UnkScriptThreads *obj, s32 id, u8 *text);
-void func_002DEDC0(UnkScriptThreads *obj, s32 id);
 void func_002DF200(UnkScriptThreads *obj, u8 a, u8 b);
 s32 func_002DF250(UnkScriptThreads *obj, u8 a, u8 b);
 void func_002DF2B0(UnkScriptThreads *obj, s32 id, s32 b);

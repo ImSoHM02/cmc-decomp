@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/anim.h"
 #include "game/stage.h"
+#include "game/script.h"
 #include "alchemy/igPsx2VisualContext.h"
 #include "alchemy/igObjectList.h"
 #include "alchemy/igLongTimer.h"
@@ -1223,7 +1224,6 @@ extern "C" void func_002B4C50(void);
 extern "C" void func_002A96B0(void);
 extern "C" s32 func_002FDDB0(void);
 extern "C" void func_002DDF90(s32 which);
-extern "C" void func_002DE600(s32 mode);
 extern "C" void func_00326DF0(void);
 extern "C" void func_0032D1A0(void);
 extern "C" void func_0035A5E0(void);
