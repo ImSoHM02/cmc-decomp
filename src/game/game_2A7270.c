@@ -2,6 +2,9 @@
 #include "game/actor.h"
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igVertexArray.h"
+#include "alchemy/igCommonTraversal.h"
+#include "alchemy/igDisplayListAttr.h"
+#include "alchemy/igNonRefCountedAttrList.h"
 #include <math.h>
 
 /* The first functions of the game region. Compiled as C++ (configure.py), so functions that
@@ -822,7 +825,54 @@ extern "C" void func_002A9BB0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9BB0);
 #endif
 
+#ifdef NON_MATCHING
+/* A node of func_002A9CD0's second argument (view): a list at 0x1C whose count is read. */
+typedef struct UnkCountList2A {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ s32 count;
+} UnkCountList2A;
+
+typedef struct UnkListNode2A {
+    /* 0x00 */ char pad00[0x1C];
+    /* 0x1C */ UnkCountList2A *list;
+} UnkListNode2A;
+
+extern "C" {
+extern void *D_004869B8;
+void func_00207860(igCommonTraversal *traversal, const igMatrix44f *viewMat);
+igNode *func_00326800(void *set, void *child);
+void func_00326840(void *set, void *child);
+igNode *func_00379550(void *ref, igNode *node);
+void func_00379590(void *ref, igNode *node);
+}
+
+/* Runs the traversal over the light set's and the fog's copies of node (func_00326800,
+ * func_00379550) with the view matrix, and appends the display list it gives to *out's
+ * contents, or makes it *out; then puts the copies back. */
+extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal *traversal,
+                              const igMatrix44f *viewMat, igDisplayListAttr **out) {
+    igNode *root;
+    igDisplayListAttr *list;
+
+    if ((node->list != NULL ? node->list->count : 0) != 0) {
+        func_00207860(traversal, viewMat);
+        traversal->_nodeSelectProcEnabled = false;
+        root = func_00379550(D_005040E8, func_00326800(D_004869B8, node));
+        traversal->vfunc74();
+        traversal->apply(root);
+        list = traversal->vfunc70();
+        if (*out != NULL) {
+            (*out)->_contents->append(list);
+        } else {
+            *out = list;
+        }
+        func_00379590(D_005040E8, root);
+        func_00326840(D_004869B8, node);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9CD0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9E20);
 
