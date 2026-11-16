@@ -955,10 +955,10 @@ s32 func_002FFBC0(void) {
     s32 n = 0;
 
     if (count != 0) {
-        s32 *p = D_0049BD8C;
+        s32 *p;
         s32 i;
 
-        if (p == D_0049BE90) {
+        if ((p = D_0049BD8C) == D_0049BE90) {
             p = D_0049BD90;
         }
         for (i = 0; i < count; i++) {
