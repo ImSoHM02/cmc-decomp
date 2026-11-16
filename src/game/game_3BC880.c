@@ -203,7 +203,7 @@ void func_003C39D0(UnkAI *ai);
 void func_003C3BD0(UnkAI *ai);
 s32 func_003C3C10(UnkAI *ai);
 s32 func_003C4080(UnkAI *ai);
-s32 func_003C6EB0(UnkAI *ai, u8 x, u8 y);
+s32 func_003C6EB0(UnkAI *ai, s32 x, s32 y);
 /* unit prototypes end */
 }
 
@@ -1542,9 +1542,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6C40);
 
 /* The colour of board square (x, y), x 1-9 and y 4-13, as 1 or -1 in a checkerboard; 0 off the
  * board. */
-#ifdef NON_MATCHING
-s32 func_003C6EB0(UnkAI *ai, u8 x, u8 y) {
-    if (x <= 0 || x >= 10 || y < 4 || y >= 14) {
+s32 func_003C6EB0(UnkAI *ai, s32 x, s32 y) {
+    if ((u8)x <= 0 || (u8)x >= 10 || (u8)y < 4 || (u8)y > 13) {
         return 0;
     }
     if ((u8)(x - 1) & 1) {
@@ -1552,9 +1551,6 @@ s32 func_003C6EB0(UnkAI *ai, u8 x, u8 y) {
     }
     return ((u8)(y - 4) & 1) ? -1 : 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6EB0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6F30);
 
