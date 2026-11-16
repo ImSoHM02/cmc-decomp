@@ -388,15 +388,16 @@ s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value) {
 }
 
 #ifdef NON_MATCHING
-/* NonMatching: count/size and value/offset colouring swapped, two loop nops missing; see docs/hard-functions.md */
+/* NonMatching: the copy loop's value/offset colouring swapped; see docs/hard-functions.md */
 /* Grows the array's storage to hold `count` references, rounded up to 4 (func_0032E8A0,
  * func_0032E9E0). */
 static inline void UnkRefArray_grow(UnkRefArray *array, s32 count) {
     u32 size;
+    s32 rounded;
 
     if (array->count < count) {
-        count = (count + 3) & ~3;
-        size = count * sizeof(UnkObjRef);
+        rounded = (count + 3) & ~3;
+        size = rounded * sizeof(UnkObjRef);
         if (array->count == 0) {
             if (array->data != NULL) {
                 UnkRefArray_free(array->data);
@@ -404,9 +405,9 @@ static inline void UnkRefArray_grow(UnkRefArray *array, s32 count) {
             array->data = (UnkObjRef *)func_0014F490(size, 1);
         } else {
             array->data = (UnkObjRef *)func_0014F4F0(array->data, size);
-            memset(&array->data[array->count], 0, (count - array->count) * sizeof(UnkObjRef));
+            memset(&array->data[array->count], 0, (rounded - array->count) * sizeof(UnkObjRef));
         }
-        array->count = count;
+        array->count = rounded;
     }
 }
 
