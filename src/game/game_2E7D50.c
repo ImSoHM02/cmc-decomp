@@ -7,6 +7,7 @@
 #include "game/stage.h"
 #include "game/shop.h"
 #include "game/options.h"
+#include "game/placement.h"
 extern "C" u8 D_004933B0[];
 extern "C" void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
 extern "C" s32 func_003937C0(UnkActor *actor, s32 id);
@@ -72,10 +73,6 @@ typedef struct UnkBoard2E7 {
     /* 0x45 */ char pad45[0x93];
     /* 0xD8 */ s32 slot; /* a stage entry slot (func_002F06E0) */
 } UnkBoard2E7;
-typedef struct UnkFloat12 {
-    /* 0x00 */ f32 m[12];
-    /* 0x30 */ s32 w;
-} UnkFloat12;
 typedef struct UnkFlags122 {
     /* 0x000 */ char padF122[0x122];
     /* 0x122 */ u16 flags;
@@ -98,21 +95,6 @@ typedef struct UnkPair {
     s32 b;
 } UnkPair;
 
-typedef struct UnkVec4 {
-    f32 x, y, z, w;
-} UnkVec4;
-
-/* Three vectors, a word and a matrix, copied member by member by __ct__12UnkPlacementFRC12UnkPlacement. */
-typedef struct UnkPlacement {
-    /* 0x00 */ UnkVec4 a;
-    /* 0x10 */ UnkVec4 b;
-    /* 0x20 */ UnkVec4 c;
-    /* 0x30 */ s32 flags;
-    /* 0x34 */ igMatrix44f m;
-} UnkPlacement;
-
-extern "C" UnkVec4 *__ct__11UnkWorldPosFRC11UnkWorldPos(UnkVec4 *dst, const UnkVec4 *src); /* UnkWorldPos's copy constructor (game/worldpos.h) */
-
 extern "C" {
 
 /* Handlers of func_002E8AE0, one per state. */
@@ -134,7 +116,6 @@ s32 func_002E7DC0(void);
 s32 func_002E7DE0(void);
 s32 func_002E8AE0(void);
 UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src);
-UnkVec4 *func_002F00E0(UnkVec4 *dst, const UnkVec4 *src);
 s32 func_002F1630(void);
 s32 func_002F42A0(void);
 void func_003D3380(void);
@@ -743,105 +724,31 @@ UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src) {
     return dst;
 }
 
-typedef struct UnkFloat2 {
-    f32 x, y;
-} UnkFloat2;
+UnkPlacementEx::UnkPlacementEx(const UnkPlacementEx &o)
+    : place(o.place), unk74(o.unk74), unk76(o.unk76), unk78(o.unk78), unk7C(o.unk7C), f0(o.f0),
+      f1(o.f1), v0(o.v0), v1(o.v1), unk108(o.unk108), unk118(o.unk118), unk11C(o.unk11C),
+      unk124(o.unk124), unk12C(o.unk12C), unk130(o.unk130), words(o.words), unk170(o.unk170),
+      m(o.m), unk1B8(o.unk1B8), unk1BC(o.unk1BC), unk1C0(o.unk1C0) {}
 
-typedef struct UnkShorts4 {
-    s16 v[4];
-} UnkShorts4;
-
-typedef struct UnkWords15 {
-    s32 w[15];
-} UnkWords15;
-
-/* A placement with two float blocks, two vectors, a word block and a matrix (0x1C4 bytes),
- * copied member by member by __ct__14UnkPlacementExFRC14UnkPlacementEx. */
-typedef struct UnkPlacementEx {
-    /* 0x000 */ UnkPlacement place;
-    /* 0x074 */ u16 unk74;
-    /* 0x076 */ u16 unk76;
-    /* 0x078 */ s32 unk78;
-    /* 0x07C */ s32 unk7C;
-    /* 0x080 */ UnkFloat12 f0;
-    /* 0x0B4 */ UnkFloat12 f1;
-    /* 0x0E8 */ UnkVec4 v0;
-    /* 0x0F8 */ UnkVec4 v1;
-    /* 0x108 */ UnkVec4 unk108;
-    /* 0x118 */ f32 unk118;
-    /* 0x11C */ UnkFloat2 unk11C;
-    /* 0x124 */ UnkFloat2 unk124;
-    /* 0x12C */ u8 unk12C;
-    /* 0x130 */ s32 unk130;
-    /* 0x134 */ UnkWords15 words;
-    /* 0x170 */ UnkShorts4 unk170;
-    /* 0x178 */ igMatrix44f m;
-    /* 0x1B8 */ s32 unk1B8;
-    /* 0x1BC */ s32 unk1BC;
-    /* 0x1C0 */ s32 unk1C0;
-} UnkPlacementEx;
-
-extern "C" UnkPlacement *__ct__12UnkPlacementFRC12UnkPlacement(UnkPlacement *dst, const UnkPlacement *src);
-extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src);
-
-extern "C" UnkPlacementEx *__ct__14UnkPlacementExFRC14UnkPlacementEx(UnkPlacementEx *dst, const UnkPlacementEx *src) {
-    __ct__12UnkPlacementFRC12UnkPlacement(&dst->place, &src->place);
-    dst->unk74 = src->unk74;
-    dst->unk76 = src->unk76;
-    dst->unk78 = src->unk78;
-    dst->unk7C = src->unk7C;
-    func_002F0010(&dst->f0, &src->f0);
-    func_002F0010(&dst->f1, &src->f1);
-    __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->v0, &src->v0);
-    __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->v1, &src->v1);
-    dst->unk108 = src->unk108;
-    dst->unk118 = src->unk118;
-    dst->unk11C = src->unk11C;
-    dst->unk124 = src->unk124;
-    dst->unk12C = src->unk12C;
-    dst->unk130 = src->unk130;
-    dst->words = src->words;
-    dst->unk170 = src->unk170;
-    func_001D9F90(&dst->m, &src->m);
-    dst->unk1B8 = src->unk1B8;
-    dst->unk1BC = src->unk1BC;
-    dst->unk1C0 = src->unk1C0;
-    return dst;
+UnkFloat12::UnkFloat12(const UnkFloat12 &o) {
+    m[0] = o.m[0];
+    m[1] = o.m[1];
+    m[2] = o.m[2];
+    m[3] = o.m[3];
+    m[4] = o.m[4];
+    m[5] = o.m[5];
+    m[6] = o.m[6];
+    m[7] = o.m[7];
+    m[8] = o.m[8];
+    m[9] = o.m[9];
+    m[10] = o.m[10];
+    m[11] = o.m[11];
+    w = o.w;
 }
 
-extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
-    dst->m[0] = src->m[0];
-    dst->m[1] = src->m[1];
-    dst->m[2] = src->m[2];
-    dst->m[3] = src->m[3];
-    dst->m[4] = src->m[4];
-    dst->m[5] = src->m[5];
-    dst->m[6] = src->m[6];
-    dst->m[7] = src->m[7];
-    dst->m[8] = src->m[8];
-    dst->m[9] = src->m[9];
-    dst->m[10] = src->m[10];
-    dst->m[11] = src->m[11];
-    dst->w = src->w;
-    return dst;
-}
+UnkPlacement::UnkPlacement(const UnkPlacement &o) : a(o.a), b(o.b), c(o.c), flags(o.flags), m(o.m) {}
 
-extern "C" UnkPlacement *__ct__12UnkPlacementFRC12UnkPlacement(UnkPlacement *dst, const UnkPlacement *src) {
-    __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->a, &src->a);
-    func_002F00E0(&dst->b, &src->b);
-    __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->c, &src->c);
-    dst->flags = src->flags;
-    func_001D9F90(&dst->m, &src->m);
-    return dst;
-}
-
-UnkVec4 *func_002F00E0(UnkVec4 *dst, const UnkVec4 *src) {
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-    dst->w = src->w;
-    return dst;
-}
+UnkPlaceVec::UnkPlaceVec(const UnkPlaceVec &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0110);
 
