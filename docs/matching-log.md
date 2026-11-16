@@ -8846,3 +8846,9 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - Exact (game_2FC0B0): `func_002FF750` (340 bytes; late-initialised `u16 id; s32 i; u8 lo;` from declsweep, `(id | 0x8000) == slots[i]`, static command `D_004FD950[16]`, `(void *)` RPC buffers). `func_002FF330` params narrowed to `u8 pan, u16 delay` (a `u8 delay` adds an `andi` at the call).
 - Guarded with rows: `func_002FF370` (2 lines, sched), `func_00335300` (game_32E630, 123, colour). Row only: `func_002DC660` (game_2D9980, the game multiplies the first frame count through `__muldi3`; equiv_check WARN, draft kept out).
 - Not written: `func_00364420` (local function-pointer initialiser in `.data` D_00417148), `func_0038BA40` (stack `UnkActorBase`/`UnkIntList`), `func_003886C0` (known differences 9/24 switch).
+
+## gamefree13
+- Exact (game_3AC190): `func_003AD2C0` (516 bytes), the board timers opcode: a unit-local `UnkBoardTimer` (u8 bit fields `used : 1` and `count : 5` at bits 3-7 of byte 1) and `timers[128]` at 0xFE of the unit's `UnkBoardView`; `count > 1` and `D_00505620 <= 0x7F` for the `slti at` tests; in the scan step the timer written as `D_005033A0->timers[D_00505620]` each time (a pointer local: 55 diff).
+- Guarded with rows: `func_0039BF80` (game_39B9F0, colour, 20), `func_00381500` (game_37E970, sched, 41: the game keeps bit-field constants inside a call-free loop), `func_00383EE0` (game_37E970, colour, 5: the first of three unsigned conversions).
+- Row only: `func_003AB870` (game_3A63C0, 118 vs 126; equiv WARN on the NULL+4 load, kept out). `UnkBoardView.ids` (0xE0) added to board.h.
+- Not reached: `func_003A5350` (needs the local table D_00424390 owned: a local `u8 table[36]` copy), `func_003B8F60`, `func_003D6D90` (no m2c draft), `func_00313AC0`.
