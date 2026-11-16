@@ -236,6 +236,9 @@ extern "C" s32 func_00302410(void) {
     return 1;
 }
 
+extern "C" s32 func_00302FC0(void);
+extern "C" s32 func_002FE830(s32 arg0);
+
 /* Sets the volume level D_004FDAD4 from D_0049BE90 (at most 0x7F), sends it and the stereo flag
  * (bit 0 of D_00492640) to the sound driver, and drops the queued command. */
 extern "C" s32 func_00302530(void) {
@@ -278,7 +281,64 @@ extern "C" s32 func_00302530(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003026B0);
+/* Runs the queued song command in byte 1 of the command word D_0049BE90: 0 and 1 hand it to
+ * func_00302FC0; 2 toggles the song state D_0049BF46 between 0x81 and 0x84 (driver commands
+ * 0x0106 and 0x0105); 4 sends 0x0107, calls func_002FE830(0x80) and sets the state to 0x85. All
+ * but 0 and 1 then drop the command. */
+extern "C" s32 func_003026B0(void) {
+    extern u32 D_0049BE90;
+    extern u16 D_0049BF46;
+    extern s32 D_0049D6C0;
+    extern char D_0049D700[];
+    extern s32 D_0049BE94;
+    extern u8 D_0049BD87;
+    extern s32 *D_0049BD8C;
+    extern s32 D_0049BD90[];
+
+    switch ((u8)(D_0049BE90 >> 8)) {
+    case 0:
+        return func_00302FC0();
+    case 1:
+        return func_00302FC0();
+    case 2:
+        if (D_0049BF46 == 0x81) {
+            D_0049BF46 = 0x84;
+            while (sceSifCheckStatRpc(D_0049D700) != 0) {
+            }
+            D_0049D6C0 = 0;
+            sceSifCallRpc(D_0049D700, 0x01060000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0,
+                          0x40, NULL, NULL);
+        } else if (D_0049BF46 == 0x84) {
+            D_0049BF46 = 0x81;
+            while (sceSifCheckStatRpc(D_0049D700) != 0) {
+            }
+            D_0049D6C0 = 0;
+            sceSifCallRpc(D_0049D700, 0x01050000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0,
+                          0x40, NULL, NULL);
+        }
+        break;
+    case 3:
+        break;
+    case 4:
+        while (sceSifCheckStatRpc(D_0049D700) != 0) {
+        }
+        D_0049D6C0 = 0;
+        sceSifCallRpc(D_0049D700, 0x01070000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0,
+                      0x40, NULL, NULL);
+        func_002FE830(0x80);
+        D_0049BF46 = 0x85;
+        break;
+    }
+    D_0049BE94 = 0;
+    if (D_0049BD87 != 0) {
+        D_0049BD8C++;
+        if (D_0049BD8C == (s32 *)&D_0049BE90) {
+            D_0049BD8C = D_0049BD90;
+        }
+        D_0049BD87--;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302900);
 
