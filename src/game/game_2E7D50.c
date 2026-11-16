@@ -134,7 +134,7 @@ s32 func_002E7DC0(void);
 s32 func_002E7DE0(void);
 s32 func_002E8AE0(void);
 UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src);
-UnkVec4 *func_002F00E0(UnkVec4 *dst, const UnkVec4 *src);
+UnkVec4 *__ct__11UnkPlaceVecFRC11UnkPlaceVec(UnkVec4 *dst, const UnkVec4 *src);
 s32 func_002F1630(void);
 s32 func_002F42A0(void);
 void func_003D3380(void);
@@ -782,7 +782,7 @@ typedef struct UnkPlacementEx {
 } UnkPlacementEx;
 
 extern "C" UnkPlacement *__ct__12UnkPlacementFRC12UnkPlacement(UnkPlacement *dst, const UnkPlacement *src);
-extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src);
+extern "C" UnkFloat12 *__ct__10UnkFloat12FRC10UnkFloat12(UnkFloat12 *dst, const UnkFloat12 *src);
 
 extern "C" UnkPlacementEx *__ct__14UnkPlacementExFRC14UnkPlacementEx(UnkPlacementEx *dst, const UnkPlacementEx *src) {
     __ct__12UnkPlacementFRC12UnkPlacement(&dst->place, &src->place);
@@ -790,8 +790,8 @@ extern "C" UnkPlacementEx *__ct__14UnkPlacementExFRC14UnkPlacementEx(UnkPlacemen
     dst->unk76 = src->unk76;
     dst->unk78 = src->unk78;
     dst->unk7C = src->unk7C;
-    func_002F0010(&dst->f0, &src->f0);
-    func_002F0010(&dst->f1, &src->f1);
+    __ct__10UnkFloat12FRC10UnkFloat12(&dst->f0, &src->f0);
+    __ct__10UnkFloat12FRC10UnkFloat12(&dst->f1, &src->f1);
     __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->v0, &src->v0);
     __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->v1, &src->v1);
     dst->unk108 = src->unk108;
@@ -809,7 +809,7 @@ extern "C" UnkPlacementEx *__ct__14UnkPlacementExFRC14UnkPlacementEx(UnkPlacemen
     return dst;
 }
 
-extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
+extern "C" UnkFloat12 *__ct__10UnkFloat12FRC10UnkFloat12(UnkFloat12 *dst, const UnkFloat12 *src) {
     dst->m[0] = src->m[0];
     dst->m[1] = src->m[1];
     dst->m[2] = src->m[2];
@@ -828,14 +828,14 @@ extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
 
 extern "C" UnkPlacement *__ct__12UnkPlacementFRC12UnkPlacement(UnkPlacement *dst, const UnkPlacement *src) {
     __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->a, &src->a);
-    func_002F00E0(&dst->b, &src->b);
+    __ct__11UnkPlaceVecFRC11UnkPlaceVec(&dst->b, &src->b);
     __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->c, &src->c);
     dst->flags = src->flags;
     func_001D9F90(&dst->m, &src->m);
     return dst;
 }
 
-UnkVec4 *func_002F00E0(UnkVec4 *dst, const UnkVec4 *src) {
+UnkVec4 *__ct__11UnkPlaceVecFRC11UnkPlaceVec(UnkVec4 *dst, const UnkVec4 *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
