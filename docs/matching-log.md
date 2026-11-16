@@ -8789,3 +8789,8 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - `func_00302530` (376) and `func_003026B0` (584) exact (game_300F70): the sound RPCs written out with `(void *)&D_0049D6C0` / `(void *)&D_004FDAD0` for `send` and `recv` (the plain `&` form sets up the client `a0` first: 17 lines); the clamp as `> 0x7F` for the game's `slti $at`; the command byte as `(u8)(D_0049BE90 >> 8)` of a `u32` word. Ruling asked for the casts.
 - Guarded: `func_003882E0` (113 lines) and `func_003884D0` (93; the switch of `func_00388150`, known differences 9/24), `func_003AD980` (53, colouring; declsweep best 46; `UnkBoardCell3AC.id`).
 - Row only: `func_0039A180` (unrolled clear, difference 16).
+
+## nearmiss2
+- Exact (game, under -al3): `func_0032B350` (game_32B1C0, 304 bytes; `s32` id local), `func_002E06D0` (game_2DF9B0, 600; declaration order with late init), `func_00371840` (game_36EB00, 312) and `func_00373530` (296; declaration order), `func_00341CB0` (game_341B00, 184; returns `++list->count`), `func_00322340` (game_31DE60, 368; declaration order with late init, the switch builds byte-identical).
+- Guarded, lowered by declsweep --split-init: `func_00349090` 19 to 13, `func_003200A0` 12 to 8 (equiv_check and behav_check OK).
+- Re-measured, rows noted: `func_00320930` (sched, 2), `func_002B0160` (colour, 3), `func_00320250` (1, `sll` of zero), `func_002B7750` (7), `func_0031BCC0` (3), `func_002A73B0` (12), `func_002C2420` (2), `func_002E09D0` (2), `func_003B2B00`/`func_003B7B50` (5 each), `func_00373130` (6), `func_002DFF50` (1), `func_002BB350` (4).
