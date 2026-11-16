@@ -929,12 +929,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347920);
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347F70);
 
 /* A box around text 2 of the message table, centred on the 640-pixel screen. */
-#ifdef NON_MATCHING
 s32 func_00349090(UnkTextBuf *pkt) {
     UnkTextWindow *mem;
-    UnkTextWindow *font;
-    s32 width;
     s32 x;
+    s32 width;
+    UnkTextWindow *font;
     s32 middle;
     s32 n;
     s32 right;
@@ -981,9 +980,6 @@ s32 func_00349090(UnkTextBuf *pkt) {
     func_0030C4F0(font, 1);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349090);
-#endif
 
 /* Card 0x115's name has one message per side and rank (level below 3, 6, 8 or above). */
 s32 func_00349300(UnkTextBuf *pkt, s32 arg1) {
@@ -1110,12 +1106,11 @@ s32 func_00349C20(UnkTextBuf *pkt, s32 arg1, u8 *ops) {
 }
 
 /* A 16-pixel-cornered box at (x, y), w by h: its corners, edges and middle. */
-#ifdef NON_MATCHING
 void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h) {
     s32 right;
-    s32 width;
     s32 height;
     s32 bottom;
+    s32 width;
 
     func_0030A2E0(pkt, x);
     func_0030A2E0(pkt, y);
@@ -1146,6 +1141,3 @@ void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h) {
     func_0030A2E0(pkt, (w - 0x10) / 8 << 8);
     func_0030A2E0(pkt, (h - 0x10) / 8 << 8);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349E60);
-#endif

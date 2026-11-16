@@ -127,8 +127,10 @@ s32 func_00353C30(UnkTextBuf *pkt) {
 
 #ifdef NON_MATCHING
 s32 func_00353C80(UnkTextBuf *pkt) {
-    u8 who = D_0048FDE0.vars.side;
     s32 i;
+    u8 who;
+
+    who = D_0048FDE0.vars.side;
     func_0030A800(pkt, D_004934B4->unk18, 3);
     func_0030A800(pkt, D_004934B4->unk1A, 4);
     for (i = 0; i < 8; i++) {
@@ -136,7 +138,9 @@ s32 func_00353C80(UnkTextBuf *pkt) {
         func_0030A800(pkt, D_004934B4->unk08[i], 3);
     }
     {
-        u8 *rec = D_004906B9 + who * 0x54;
+        u8 *rec;
+
+        rec = D_004906B9 + who * 0x54;
         pkt->data[pkt->writePos++] = D_00424258[*rec];
         pkt->data[pkt->writePos++] = D_00424268[*rec];
     }
@@ -1394,11 +1398,11 @@ s32 func_0035A050(UnkTextBuf *pkt) {
     if (attacker->info->owner == 0) {
         func_0030A380(pkt, 0, hit.unk04, 4);
         func_0030A380(pkt, 0, hit.unk04, 4);
-        func_0030A380(pkt, 0xA, (u16)hit.damage, 0x204);
+        func_0030A380(pkt, 0xA, hit.damage, 0x204);
     } else {
         func_0030A380(pkt, 0, hit.unk04, 0x204);
         func_0030A380(pkt, 0, hit.unk04, 0x204);
-        func_0030A380(pkt, 0xA, (u16)hit.damage, 4);
+        func_0030A380(pkt, 0xA, hit.damage, 4);
     }
     func_0030A800(pkt, target->info->unk08, 4);
     func_0030A800(pkt, target->unk138, 4);

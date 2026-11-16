@@ -1045,12 +1045,14 @@ s32 func_002F7E50(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Waits until the song D_0049BF46 is one of a 0xFF-terminated list. */
 s32 func_002F7F00(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 wait = 1;
     s32 i;
+    s32 wait;
+    u8 *op;
+
+    op = &D_0048FD40.code[D_0048FD40.pos];
+    wait = 1;
 
     for (i = 0;; i++) {
         if (op[i] == 0xFF) {
@@ -1066,16 +1068,15 @@ s32 func_002F7F00(void) {
     D_0048FD40.pos += i + 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7F00);
-#endif
 
-#ifdef NON_MATCHING
 /* Waits until the song D_0049BF34 points to is one of a 0xFF-terminated list. */
 s32 func_002F7F90(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 wait = 1;
     s32 i;
+    s32 wait;
+    u8 *op;
+
+    op = &D_0048FD40.code[D_0048FD40.pos];
+    wait = 1;
 
     for (i = 0;; i++) {
         if (op[i] == 0xFF) {
@@ -1091,9 +1092,6 @@ s32 func_002F7F90(void) {
     D_0048FD40.pos += i + 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7F90);
-#endif
 
 s32 func_002F8020(void) {
     s8 code = D_0048FD40.code[D_0048FD40.pos];

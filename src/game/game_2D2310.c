@@ -661,16 +661,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D4DB0);
 
 #ifdef NON_MATCHING
 s32 func_002D5080(void) {
-    UnkPair modes = D_004157A8;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u8 kinds = op[0];
-    u8 mode = op[1];
-    u8 *list = (u8 *)func_002DE7A0(0, 0x20);
+    UnkPair modes;
+    u8 *op;
     s32 i;
+    u8 kinds;
+    u8 mode;
+    u8 *list;
+
+    modes = D_004157A8;
+    op = D_0048FD40.code + D_0048FD40.pos;
+    kinds = op[0];
+    mode = op[1];
+    list = (u8 *)func_002DE7A0(0, 0x20);
 
     memset(list, 0xFF, 0x20);
     for (i = 0; i < 32; i++) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor;
+
+        actor = &D_004FEA30[i];
 
         if (actor->flags & 1) {
             if ((kinds & 1) && func_0032B590(actor) != 0) {
@@ -875,16 +883,27 @@ s32 func_002D57C0(void) {
 
 #ifdef NON_MATCHING
 s32 func_002D57F0(void) {
-    u8 *op = D_0048FD40.code;
-    s32 clip = D_0048FD40.regs[0].w;
-    s32 slot = op[2];
-    s32 level = op[3];
-    s32 param = D_0048FD40.regs[1].w;
-    s32 owner = (u8)func_0032E310(op[5], 0);
-    UnkActor *src = &D_004FEA30[owner];
-    UnkStageEntry *entry = D_004869B0->entries[src->entry];
-    s32 id = func_0033A760(entry) & 0xFFFF;
-    s32 unit = func_0033A760(entry);
+    u8 *op;
+    s32 clip;
+    s32 slot;
+    s32 level;
+    s32 param;
+    s32 owner;
+    UnkActor *src;
+    UnkStageEntry *entry;
+    s32 id;
+    s32 unit;
+
+    op = D_0048FD40.code;
+    clip = D_0048FD40.regs[0].w;
+    slot = op[2];
+    level = op[3];
+    param = D_0048FD40.regs[1].w;
+    owner = (u8)func_0032E310(op[5], 0);
+    src = &D_004FEA30[owner];
+    entry = D_004869B0->entries[src->entry];
+    id = func_0033A760(entry) & 0xFFFF;
+    unit = func_0033A760(entry);
 
     switch (D_0048FD40.step) {
     case 0:
@@ -893,8 +912,8 @@ s32 func_002D57F0(void) {
         break;
     case 1:
         if (func_003362F0(D_004869B0->entries[clip]) != 0) {
-            s32 made;
             UnkActor *dst;
+            s32 made;
 
             if ((u8)slot == 0xFF) {
                 slot = (u8)func_0032E030(0);
