@@ -2003,13 +2003,12 @@ s32 func_003732D0(UnkSoundReq *req) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003732D0);
 #endif
 
-#ifdef NON_MATCHING
 /* Grows a key array to `count` entries, constructing the new keys (func_00371840's twin). */
 u32 func_00373530(UnkKey ***keys, u32 *count, u32 newCount) {
-    UnkKey **array;
     UnkKey *key;
     u32 added;
     u32 i;
+    UnkKey **array;
 
     if (*count >= newCount) {
         return *count;
@@ -2034,9 +2033,6 @@ u32 func_00373530(UnkKey ***keys, u32 *count, u32 newCount) {
     *count = newCount;
     return newCount;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373530);
-#endif
 
 /* Sort order for keys: active keys (mode bit 0) first, then by (type != 0, format, byte 0x05,
  * type) as one unsigned number. */
