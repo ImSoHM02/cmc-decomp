@@ -8915,3 +8915,8 @@ Later in the lane: `func_003C6EB0` (game_3BC880, 124 bytes) **exact** (bare): `s
   new guarded `func_002C24B0` (99.9%, stack slots). game_35A5E0's unused declarations dropped.
 - `func_0036AA20(UnkBoardView *, s32 tile, s32 side)` in board.h (a `u8` definition re-masks: 91.75%);
   `func_0038DE80` stays exact with `(u8)id` at the call. Full build byte-identical.
+
+## types14 (2026-11-17)
+- Renamed `func_002F00E0` -> `__ct__11UnkPlaceVecFRC11UnkPlaceVec` and `func_002F0010` -> `__ct__10UnkFloat12FRC10UnkFloat12` (symbol_addrs.txt; manglings checked against the scratch objects). Full build byte-identical.
+- New `include/game/placement.h`: UnkPlaceVec, UnkFloat12, UnkPlacement, UnkPlacementEx as classes; the four copy constructors in game_2E7D50 are C++ members (explicit member-initialiser copies, ruling types13; UnkFloat12's body assigns its array). All four exact (objdiff 100%), no `extern "C"` copy-constructor declarations left in the unit. Full build byte-identical.
+- `func_002EF320` not written: the actor copy it inlines needs UnkActor reshaped (hard-functions row; scratch build/types14/sn5.c reproduces the copy sequence with 8-byte POD structs for the id arrays).
