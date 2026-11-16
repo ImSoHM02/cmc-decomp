@@ -611,16 +611,6 @@ extern "C" s32 func_00305E40(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
     }
     return i;
 }
-//== func_00305E80
-extern "C" UnkMsgWindow300 *func_00305E80(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
-    s32 i = 0;
-
-    while (mgr->objs[i] != obj) {
-        i++;
-    }
-    return mgr->msgs->windows[i];
-}
-
 extern "C" UnkMsgWindow300 *func_00305E80(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
     s32 i = 0;
 
