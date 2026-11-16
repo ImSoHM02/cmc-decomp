@@ -8894,3 +8894,17 @@ Guarded game drafts at 97.0-97.9% under -al3. Exact (bare): `func_003BAE40` (gam
 - Open: `func_002C24B0` (not written; scratch vt3.c and vt4.c rule out a reference parameter and a
   named copy of a by-value parameter); game_2E7D50 implicit copy constructors need the renames in
   proposed-names.md (scratch pl.c).
+
+## types13 (2026-11-17)
+- Renamed `func_002F0080` -> `__ct__12UnkPlacementFRC12UnkPlacement` and `func_002EFEC0` ->
+  `__ct__14UnkPlacementExFRC14UnkPlacementEx` (symbol_addrs.txt); bodies unchanged (extern "C" on
+  the mangled names). Not written as implicit copy constructors: MWCC inlines an implicit copy into
+  its user (scratch pl2.c) and the game's user `func_002EF320` is still assembly; an explicit
+  member-initialiser copy constructor compiles to `func_002F0080`'s bytes (pl3.c) but needs
+  `func_002F00E0` and `func_002F0010` renamed (proposed-names.md).
+- `func_002C25C0` now takes `UnkWorldPos` by value (exact; member-wise copy into a local). Callers on
+  the class: exact `func_003AAF40` (game_3A63C0); guarded `func_002D4DB0` (91.5%, unchanged; its
+  equiv fingerprint moved: gate_known.txt:136 needs 8526c3be96ef), `func_002CEAA0` (99.915 -> 99.923%),
+  new guarded `func_002C24B0` (99.9%, stack slots). game_35A5E0's unused declarations dropped.
+- `func_0036AA20(UnkBoardView *, s32 tile, s32 side)` in board.h (a `u8` definition re-masks: 91.75%);
+  `func_0038DE80` stays exact with `(u8)id` at the call. Full build byte-identical.
