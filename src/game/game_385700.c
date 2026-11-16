@@ -8,6 +8,22 @@
  * at D_004934C8 (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
+#include "game/worldpos.h"
+struct UnkBoardView;
+extern "C" {
+extern UnkBoardView *D_005033A0;
+s8 func_002C25C0(UnkBoardView *board, UnkWorldPos pos);
+void func_002B03F0(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
+void func_002B0870(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
+void __dt__10UnkIntNodeFv(void *node, s32 flags);
+s32 func_00341CB0(void *list, s32 value);
+extern u16 D_0048FF40;
+extern u8 D_0049D6BA;
+extern u8 D_0049D6BB;
+}
+extern "C" {
+u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
+}
 /* The record D_004934B4 points to (game_34A070's UnkShopStats). */
 typedef struct UnkFlagsObj UnkFlagsObj;
 
@@ -838,7 +854,59 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00388900);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003889F0);
 
+#ifdef NON_MATCHING
+s32 func_00388E20(void) {
+    u16 shown = 0;
+    u16 owned = 0;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 total = 0;
+    u16 *ids = (u16 *)func_0030BEF0(D_004FDFD0->msgs, 9, 8, NULL);
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 0x118; i++) {
+        u16 id = ids[i];
+
+        if (id == 0xFFFF) {
+            break;
+        }
+        if ((D_00417800[id][1] & 0xF) == D_004934C8.menu.values[0]) {
+            D_004934B8[shown] = 0xFFFF;
+            for (j = 0; j < 5; j++) {
+                if (D_0048FDE0.parts[id * 5 + j].present) {
+                    owned++;
+                    D_004934B8[shown] = id;
+                    break;
+                }
+            }
+            shown++;
+        } else {
+            for (j = 0; j < 5; j++) {
+                if (D_0048FDE0.parts[id * 5 + j].present) {
+                    owned++;
+                    break;
+                }
+            }
+        }
+        total++;
+    }
+    D_004934B4->unk1E = owned;
+    D_004934B4->unk20 = total;
+    if (op[0] == 0) {
+        D_004934C8.menu.index = 0;
+        D_004934C8.menu.count = shown;
+    } else {
+        D_004934C8.menu.count = shown;
+        while (D_004934C8.menu.index >= D_004934C8.menu.count) {
+            D_004934C8.menu.index = D_004934C8.menu.count - 1;
+        }
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00388E20);
+#endif
 
 s32 func_00389040(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
@@ -881,7 +949,53 @@ s32 func_00389900(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389900);
 #endif
 
+#ifdef NON_MATCHING
+s32 func_00389A30(void) {
+    s32 i;
+    UnkActor *actor;
+
+    for (i = 0; i < 0x20; i++) {
+        if ((actor = &D_004FEA30[i])->info->bits10.bit2) {
+            igVec4f pos;
+            f32 scale;
+
+            actor->flags |= 0x8000;
+            func_0038D180(actor, actor->info->id, 0);
+            pos.x = actor->info->x * 10 + 5;
+            pos.z = actor->info->z * 10 + 5;
+            pos.y = 0.0f;
+            UnkBoardView *board = D_005033A0;
+            UnkWorldPos copy(pos);
+            pos.y = 1.25f * func_002C25C0(board, copy);
+            func_002B03F0(actor, &pos, 0, 0);
+            igVec4f rot;
+            rot.x = 0.0f;
+            rot.y = 0.0f;
+            rot.z = 0.0f;
+            rot.w = 1.0f;
+            func_002B0870(actor, &rot, 0, 0);
+            scale = (u32)(u16)actor->info->unk12 / 100.0f;
+            actor->cur.scale.x = scale;
+            actor->cur.scale.y = scale;
+            actor->cur.scale.z = actor->cur.scale.x;
+            actor->cur.scale.w = 1.0f;
+            __dt__10UnkIntNodeFv(actor->unk210, 1);
+            actor->unk210 = NULL;
+            actor->unk214 = 0;
+            func_00341CB0(&actor->unk210, (actor->info->unk20 | 0x10000) & 0x7FFFFFFF);
+            func_00341CB0(&actor->unk210, (actor->info->unk22 | 0x10000) & 0x7FFFFFFF);
+        } else {
+            actor->flags &= ~0x8000;
+        }
+    }
+    s32 v = D_0048FF40;
+    D_0049D6BB = v;
+    D_0049D6BA = v >> 8;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389A30);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_00389CB0(void) {
