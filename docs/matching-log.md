@@ -8901,3 +8901,17 @@ Near-miss game drafts (1-6 diff lines), two tries each where a lever was left. N
 ## nearmiss6
 Guarded game drafts at 96.0-97.0% under -al3. Exact in the full build but kept guarded pending a ruling: `func_002AA8E0` and `func_002AA950` (game_2A7270, 104 bytes each): the unused first parameter reused as the mask (`bit = (u16)(1 << i);`), which puts it in the dead `a0` as the game has; known difference 3 no longer shows in them under -al3. Lowered (guarded): `func_002B7CB0` 38 -> 12 (declsweep `--split-init`). Found: the `li 1; movz` flag rows (`func_002B9580` and family, `func_002BD3E0`, `func_00309B60`) colour the ternary result first because 2.3 numbers it after its operands; a named flag local set in an `if` gets the game's registers but loses the `movz`. Re-measured with no change: `func_002BE2F0` (4, known 8), `func_002C77C0` (5), `func_00358010` (27), `func_002E2440` (2, constant reuse), `func_003AA330` (62), `func_002FB930` (29), `func_00312F30` (5), `func_003C6EB0` (10). Not retried (compiler or other lanes' headers): `func_00393540`/`func_00393370` (3), `func_0036E010` (21), `func_003A4640` (33b), `func_0032E790` (track.h), `func_002C3C80`/`func_002C5530` (19).
 Later in the lane: `func_003C6EB0` (game_3BC880, 124 bytes) **exact** (bare): `s32 x, s32 y` parameters read as bytes at each compare (`(u8)x <= 0 || ... || (u8)y > 13`), so `(u8)(x - 1)` comes from the unmasked register and `> 13` gives `slti at`; row moved to the done file. `func_002E1B00` 35 -> 7 (guarded): `s32 owner` compared as `(u8)owner` (the game's hoisted `andi`) and the actor re-indexed in place; `config/gate_known.txt:146` (its equiv entry) can go. Final build OK.
+
+## types13 (2026-11-17)
+- Renamed `func_002F0080` -> `__ct__12UnkPlacementFRC12UnkPlacement` and `func_002EFEC0` ->
+  `__ct__14UnkPlacementExFRC14UnkPlacementEx` (symbol_addrs.txt); bodies unchanged (extern "C" on
+  the mangled names). Not written as implicit copy constructors: MWCC inlines an implicit copy into
+  its user (scratch pl2.c) and the game's user `func_002EF320` is still assembly; an explicit
+  member-initialiser copy constructor compiles to `func_002F0080`'s bytes (pl3.c) but needs
+  `func_002F00E0` and `func_002F0010` renamed (proposed-names.md).
+- `func_002C25C0` now takes `UnkWorldPos` by value (exact; member-wise copy into a local). Callers on
+  the class: exact `func_003AAF40` (game_3A63C0); guarded `func_002D4DB0` (91.5%, unchanged; its
+  equiv fingerprint moved: gate_known.txt:136 needs 8526c3be96ef), `func_002CEAA0` (99.915 -> 99.923%),
+  new guarded `func_002C24B0` (99.9%, stack slots). game_35A5E0's unused declarations dropped.
+- `func_0036AA20(UnkBoardView *, s32 tile, s32 side)` in board.h (a `u8` definition re-masks: 91.75%);
+  `func_0038DE80` stays exact with `(u8)id` at the call. Full build byte-identical.

@@ -84,6 +84,9 @@ extern u8 D_0041BE60[][8];
 extern s8 D_004917D8[][8];
 extern u8 D_004206D0[][8];
 extern s8 D_00492458[];
+/* The bonus of tile type `tile` (D_004206D0) for side `side` plus D_00492458[side],
+ * kept at 0 or above; 0 when the tile gives none. The board is unused (game_3654B0). */
+s32 func_0036AA20(UnkBoardView *board, s32 tile, s32 side);
 }
 
 #endif

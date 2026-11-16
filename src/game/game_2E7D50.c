@@ -102,7 +102,7 @@ typedef struct UnkVec4 {
     f32 x, y, z, w;
 } UnkVec4;
 
-/* Three vectors, a word and a matrix, copied member by member by func_002F0080. */
+/* Three vectors, a word and a matrix, copied member by member by __ct__12UnkPlacementFRC12UnkPlacement. */
 typedef struct UnkPlacement {
     /* 0x00 */ UnkVec4 a;
     /* 0x10 */ UnkVec4 b;
@@ -756,7 +756,7 @@ typedef struct UnkWords15 {
 } UnkWords15;
 
 /* A placement with two float blocks, two vectors, a word block and a matrix (0x1C4 bytes),
- * copied member by member by func_002EFEC0. */
+ * copied member by member by __ct__14UnkPlacementExFRC14UnkPlacementEx. */
 typedef struct UnkPlacementEx {
     /* 0x000 */ UnkPlacement place;
     /* 0x074 */ u16 unk74;
@@ -781,11 +781,11 @@ typedef struct UnkPlacementEx {
     /* 0x1C0 */ s32 unk1C0;
 } UnkPlacementEx;
 
-extern "C" UnkPlacement *func_002F0080(UnkPlacement *dst, const UnkPlacement *src);
+extern "C" UnkPlacement *__ct__12UnkPlacementFRC12UnkPlacement(UnkPlacement *dst, const UnkPlacement *src);
 extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src);
 
-extern "C" UnkPlacementEx *func_002EFEC0(UnkPlacementEx *dst, const UnkPlacementEx *src) {
-    func_002F0080(&dst->place, &src->place);
+extern "C" UnkPlacementEx *__ct__14UnkPlacementExFRC14UnkPlacementEx(UnkPlacementEx *dst, const UnkPlacementEx *src) {
+    __ct__12UnkPlacementFRC12UnkPlacement(&dst->place, &src->place);
     dst->unk74 = src->unk74;
     dst->unk76 = src->unk76;
     dst->unk78 = src->unk78;
@@ -826,7 +826,7 @@ extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
     return dst;
 }
 
-extern "C" UnkPlacement *func_002F0080(UnkPlacement *dst, const UnkPlacement *src) {
+extern "C" UnkPlacement *__ct__12UnkPlacementFRC12UnkPlacement(UnkPlacement *dst, const UnkPlacement *src) {
     __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->a, &src->a);
     func_002F00E0(&dst->b, &src->b);
     __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->c, &src->c);

@@ -107,7 +107,6 @@ extern UnkBattleState *D_00493350[2];
 s32 func_003189D0(u16 first, u16 count);
 s32 func_00318890(u16 flag);
 void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-s32 func_0036AA20(UnkBoardView *board, u8 tile, s32 side);
 s32 func_0036A6A0(UnkBoardView *board, s32 index, s32 side);
 s32 func_0036AA70(UnkBoardView *board, s32 side);
 
@@ -317,7 +316,7 @@ s32 func_0038DE80(UnkActor *actor, s32 id, s32 side, s32 scale) {
         }
     }
     if (D_005033A0 != NULL) {
-        return scale * func_0036AA20(D_005033A0, id, side);
+        return scale * func_0036AA20(D_005033A0, (u8)id, side);
     }
     return scale * D_004206D0[(u8)id][side];
 }
