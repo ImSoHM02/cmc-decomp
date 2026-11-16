@@ -5,6 +5,7 @@
 #include "game/stage.h"
 #include "game/board.h"
 #include "game/battle.h"
+#include "game/worldpos.h"
 
 /* Eight cell ids picked by a script operand's low nibble (D_00424580, func_003ABA70). */
 typedef struct UnkCellIds {
@@ -1110,8 +1111,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AADE0);
 #endif
 
 extern "C" {
-igVec4f *__ct__11UnkWorldPosFRC11UnkWorldPos(igVec4f *dst, const igVec4f *src); /* UnkWorldPos's copy constructor (game/worldpos.h) */
-s32 func_002C2630(UnkBoardView *board, igVec4f *pos);
+s32 func_002C2630(UnkBoardView *board, UnkWorldPos pos);
 s32 func_00366360(UnkBoardCell *cell);
 }
 
@@ -1122,14 +1122,13 @@ extern "C" s32 func_003AAF40(void) {
     for (i = 0; i < 32; i++) {
         if (D_004FEA30[i].flags & 1) {
             UnkBoardView *board = D_005033A0;
-            igVec4f pos;
-            igVec4f cell;
+            UnkWorldPos pos;
 
             pos.x = D_004FEA30[i].cur.pos.x;
             pos.y = D_004FEA30[i].cur.pos.y;
             pos.z = D_004FEA30[i].cur.pos.z;
             pos.w = D_004FEA30[i].cur.pos.w;
-            if (!func_00366360(&board->cells[func_002C2630(board, __ct__11UnkWorldPosFRC11UnkWorldPos(&cell, &pos))])) {
+            if (!func_00366360(&board->cells[func_002C2630(board, pos)])) {
                 D_004934C8.mask |= 1 << i;
             }
         }
