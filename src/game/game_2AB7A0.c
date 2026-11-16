@@ -146,7 +146,7 @@ void func_002B4AE0(UnkCamSlots *slots, s32 index);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 void func_003250B0(void *p);
 void *__ct__11UnkLightSetFv(void *mem);
-void func_00325B90(void *p, s32 flags);
+void __dt__11UnkLightSetFv(void *p, s32 flags);
 void func_00332A90(void);
 void func_00332AD0(void);
 void func_00332D50(UnkClip *clip, s32 owner, u32 flags);
@@ -392,7 +392,7 @@ s32 func_002AB860(void) {
         D_004877F0 = NULL;
     }
     if (D_004869B8) {
-        func_00325B90(D_004869B8, 1);
+        __dt__11UnkLightSetFv(D_004869B8, 1);
         D_004869B8 = NULL;
     }
     return 0;

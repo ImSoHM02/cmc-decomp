@@ -51,7 +51,9 @@ struct UnkLightSet {
     /* 0x20C */ igRef<igLightStateSet> ref20C;
     /* 0x210 */ s32 unk210;
     /* 0x214 */ s32 count;
-    UnkLightSet(); /* 0x3259B0 */
+    UnkLightSet();  /* 0x3259B0 */
+    ~UnkLightSet(); /* 0x325B90, deleting (short flag) */
+    static void operator delete(void *object) { func_0014F780(object); }
 };
 
 /* The scene object D_00486518 (view). */
@@ -694,25 +696,16 @@ UnkLightSet::UnkLightSet() {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__11UnkLightSetFv);
 #endif
 
-/* The light set's deleting destructor written out: destroys each light (func_00325340),
- * releases the three references and frees the set when flags > 0. */
-extern "C" UnkLightSet *func_00325B90(UnkLightSet *set, s16 flags) {
-    if (set != NULL) {
-        s32 i;
-        for (i = 0; i < 64; i++) {
-            if (set->lights[i] != NULL) {
-                func_00325340(set->lights[i], 1);
-                set->lights[i] = NULL;
-            }
-        }
-        set->ref20C.~igRef();
-        set->ref208.~igRef();
-        set->ref204.~igRef();
-        if (flags > 0) {
-            func_0014F780(set);
+/* Destroys each light (func_00325340); the compiler releases the three references and frees
+ * the set (deleting destructor). */
+UnkLightSet::~UnkLightSet() {
+    s32 i;
+    for (i = 0; i < 64; i++) {
+        if (lights[i] != NULL) {
+            func_00325340(lights[i], 1);
+            lights[i] = NULL;
         }
     }
-    return set;
 }
 extern "C" {
 s32 func_00326210(void);
