@@ -1092,20 +1092,6 @@ void func_003A5060(UnkHitArea *area, s32 x, s32 y) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
 
-/* The track at a stage entry's 0xCC (the part game_2C3500 declares, up to the call used here). */
-class UnkEntryTrack {
-public:
-    /* 0x00 */ char pad00[0xA4];
-    /* 0xA4 vtable */
-    virtual void reset();
-    virtual f32 getTime();
-    virtual void setFrame(f32 frame);
-    virtual s32 setMode(u32 mode);
-    virtual f32 setSpeed(f32 speed);
-    virtual void unk1C();
-    virtual void unk20(s32 arg, f32 a, f32 b);
-    virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-};
 
 #ifdef NON_MATCHING
 /* The six-by-six grid cell ids of the hit area's list (func_003A5350 copies it to the stack). */
