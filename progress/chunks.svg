@@ -10,7 +10,7 @@
 <clipPath id="block"><rect width="12" height="12" rx="2"/></clipPath>
 <rect class="bg" width="840" height="504"/>
 <text class="ink" x="16" y="32" font-size="20" font-weight="700">44.46% of all code is linked from C</text>
-<text class="sub" x="16" y="53" font-size="12.5">44.46% matched one by one, 59.58% written in C. Each block is 8 KB of code, in address order.</text>
+<text class="sub" x="16" y="53" font-size="12.5">44.46% matched one by one, 59.62% written in C. Each block is 8 KB of code, in address order.</text>
 <rect class="linked" x="16" y="67" width="12" height="12" rx="2"/>
 <text class="sub" x="34" y="78" font-size="12.5">Linked (in C, in the build)</text>
 <rect class="matched" x="230" y="67" width="12" height="12" rx="2"/>
@@ -87,7 +87,7 @@
 <g transform="translate(514 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.46" width="12" height="3.54"/><rect class="written" y="3.92" width="12" height="4.54"/></g>
 <g transform="translate(528 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.31" width="12" height="3.69"/><rect class="written" y="5.70" width="12" height="2.61"/></g>
 <g transform="translate(542 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.78" width="12" height="3.22"/><rect class="written" y="6.15" width="12" height="2.63"/></g>
-<g transform="translate(556 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="written" y="11.50" width="12" height="0.50"/></g>
+<g transform="translate(556 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="written" y="10.51" width="12" height="1.49"/></g>
 <g transform="translate(570 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="9.96" width="12" height="2.04"/><rect class="written" y="8.79" width="12" height="1.17"/></g>
 <g transform="translate(584 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="10.04" width="12" height="1.96"/><rect class="written" y="5.00" width="12" height="5.04"/></g>
 <g transform="translate(598 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.50" width="12" height="3.50"/><rect class="written" y="5.75" width="12" height="2.75"/></g>
@@ -96,7 +96,7 @@
 <g transform="translate(640 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="9.31" width="12" height="2.69"/><rect class="written" y="7.76" width="12" height="1.55"/></g>
 <g transform="translate(654 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="11.14" width="12" height="0.86"/></g>
 <g transform="translate(668 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.89" width="12" height="3.11"/><rect class="written" y="7.70" width="12" height="1.20"/></g>
-<g transform="translate(682 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="7.71" width="12" height="4.29"/><rect class="written" y="4.87" width="12" height="2.84"/></g>
+<g transform="translate(682 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="7.71" width="12" height="4.29"/><rect class="written" y="4.24" width="12" height="3.46"/></g>
 <g transform="translate(696 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.66" width="12" height="5.34"/><rect class="written" y="3.98" width="12" height="2.68"/></g>
 <g transform="translate(710 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.79" width="12" height="5.21"/><rect class="written" y="5.51" width="12" height="1.27"/></g>
 <g transform="translate(724 142)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="3.75" width="12" height="8.25"/><rect class="written" y="2.07" width="12" height="1.68"/></g>
