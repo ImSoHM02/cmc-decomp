@@ -46,7 +46,7 @@ s32 func_0032F4B0(void *anim, u8 arg1, f32 frame);
 void func_0032DE10(UnkActor *actor, s32 a, s32 b, s32 c);
 void func_00339030(UnkStageEntry *entry, u8 part);
 void func_003391A0(UnkStageEntry *entry, u8 part);
-s32 func_0032E000(s32 index, u8 from, u8 to);
+s32 func_0032E000(s32 slot, s32 from, s32 to);
 f32 func_0032DAA0(u8 slot);
 void func_0032DFF0(u8 cell, f32 *pos);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
@@ -875,18 +875,23 @@ s32 func_002D1E80(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1E90);
 
 #ifdef NON_MATCHING
-/* Sets the owner of the actors op[1] names: 0 none, 1 op[2]; 2 and up reassign owner op[1] to
- * op[2] through func_0032E000 on every actor (3 and up: where func_0032E000(i, op[2], op[1])
- * does not give op[2]). */
 s32 func_002D2170(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 mode = op[0];
-    s32 owner = op[2];
-    s32 code = op[1];
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i;
+    s32 mode;
+    s32 owner;
+    s32 code;
 
+    mode = op[0];
+    code = op[1];
+    owner = op[2];
     if (mode < 2) {
-        for (i = code == 0xFF ? 0 : func_0032E310(code, 0); i >= 0;) {
+        if (code == 0xFF) {
+            i = 0;
+        } else {
+            i = func_0032E310(code, 0);
+        }
+        while (i >= 0) {
             UnkActor *actor = &D_004FEA30[i];
 
             if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
@@ -904,8 +909,12 @@ s32 func_002D2170(void) {
                 if (i >= 32) {
                     break;
                 }
-            } else if (code >= 0x40 && code < 0x80) {
-                i = func_0032E090(code - 0x40, i);
+            } else if (code >= 0x40) {
+                if (code < 0x80) {
+                    i = func_0032E090(code - 0x40, i);
+                } else {
+                    break;
+                }
             } else {
                 break;
             }
