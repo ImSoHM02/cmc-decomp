@@ -8870,3 +8870,18 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - Open tension: `func_002C24B0` passes `func_002C26B0`'s return straight to `func_002C25C0` (so 25C0's
   parameter looks like the by-value class), but a by-value `X pos` in 25C0 compiles to the copy call
   alone, without the game's inline copy into 0x20 first (scratch build/types11/vt2.c).
+
+## types12 (2026-11-17)
+
+- `UnkColor` moved to `include/game/color.h` (track.h includes it); `UnkTrack::color` is `UnkColor`;
+  the local copies in game_2BFB00, game_2CB350, game_35A5E0 are gone. Guarded `func_00360D70` copies
+  `board->colors[i] = track->color;` again: 60.7% -> 97.8%. game_337FF0 and game_32E630's guarded
+  `func_00331060` use `color.a` (the latter had to change to compile; unchanged at 79.0%).
+- `UnkWorldPos` (`include/game/worldpos.h`): `func_002C26B0` renamed `__ct__11UnkWorldPosFRC11UnkWorldPos`
+  (defined as the member in game_2BFB00, exact); `func_002C25C0` exact as `UnkWorldPos copy(*pos);`
+  and a by-value argument to `func_002C2630`. The other units call the constructor's symbol through
+  `extern "C"` declarations (provisional, the `__ct__8UnkStageFv` precedent): exact `func_003AAF40`,
+  `func_002EFEC0`, `func_002F0080` unchanged. Full build byte-identical; objdiff 0 worse.
+- Open: `func_002C24B0` (not written; scratch vt3.c and vt4.c rule out a reference parameter and a
+  named copy of a by-value parameter); game_2E7D50 implicit copy constructors need the renames in
+  proposed-names.md (scratch pl.c).
