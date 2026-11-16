@@ -758,7 +758,7 @@ UnkObjRef func_00332D20(UnkClip *clip) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332D50);
 
 /* Counts the clip's wait down; at zero it is marked finished (0x800). */
-s32 func_00332E20(UnkClip *clip, s32 arg1) {
+inline s32 func_00332E20(UnkClip *clip, s32 arg1) {
     if (clip->wait != 0) {
         clip->wait--;
     }
@@ -805,17 +805,13 @@ s32 func_00333090(UnkClip *clip) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_003330F0(UnkClip *clip) {
     clip->flags &= 0x7FFFFFFF;
-    if (clip->wait != 0) {
-        return 1;
+    if (clip->wait == 0) {
+        return func_00332E20(clip, 0);
     }
-    return func_00332E20(clip, 0);
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003330F0);
-#endif
 
 igObject *func_00333140(UnkClip *clip, s32 index) {
     return clip->refs->data[index]._ptr;
