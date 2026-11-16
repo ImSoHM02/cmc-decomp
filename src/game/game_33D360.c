@@ -54,8 +54,8 @@ typedef struct UnkLight {
     /* 0x8E */ u16 unk8E;
     /* 0x90 */ u16 unk90;
     /* 0x92 */ u16 unk92;
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ s32 unk98;
+    /* 0x94 */ f32 unk94;
+    /* 0x98 */ f32 unk98;
     /* 0x9C */ s32 unk9C;
     /* 0xA0 */ f32 wait; /* script wait in frames (func_0033FC60) */
     /* 0xA4 */ u8 *script; /* light script, run by func_0033FC60 */
@@ -732,8 +732,8 @@ void func_0033EC40(UnkLight *light) {
         light->unk8E = 0;
         light->unk90 = 0;
         light->unk92 = 0;
-        light->unk94 = 0;
-        light->unk98 = 0;
+        light->unk94 = 0.0f;
+        light->unk98 = 0.0f;
         light->slots[0].r = 0xCD;
         light->slots[0].g = 0xCD;
         light->slots[0].b = 0xCD;
@@ -772,12 +772,46 @@ void func_0033EC40(UnkLight *light) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F3A0);
-
 extern "C" {
 void func_002B6000(UnkLight *light, char *anim);
 void func_00100110(UnkSlot33D *array, UnkSlot33D *(*destructor)(UnkSlot33D *, s32), void (*dealloc)(void *), s32 sized);
 extern s32 D_005032D8;
+UnkSlot33D *func_0033D730(UnkSlot33D *slot);
+void *func_001003A0(void *block, UnkSlot33D *(*constructor)(UnkSlot33D *), UnkSlot33D *(*destructor)(UnkSlot33D *, s32), s32 size, s32 count);
+}
+
+/* Copies a light into one that is off: its flags (bits 0-2, turned on), settings and an entry
+ * array of the same size (the runtime's array new, func_001003A0), each entry copied with its
+ * texture counted (func_0033DA90); marks the pose changed and counts the light in D_005032D8. */
+extern "C" void func_0033F3A0(UnkLight *light, UnkLight *from) {
+    s32 i;
+    s32 off;
+    u16 n;
+
+    if (!(light->flags & 1)) {
+        light->flags = (from->flags & 7) | 1;
+        light->unk88 = from->unk88;
+        light->unk8C = from->unk8C;
+        light->unk8E = from->unk8E;
+        light->unk92 = from->unk92;
+        light->unk94 = from->unk94;
+        light->unk98 = from->unk98;
+        light->unk90 = from->unk90;
+        light->unk40 = from->unk40;
+        light->unk42 = from->unk42;
+        light->unk3E = from->unk3E;
+        n = light->unk3E;
+        light->entries = (UnkSlot33D *)func_001003A0(func_0014F420(n * sizeof(UnkSlot33D) + 0x10), func_0033D730,
+                                                     func_0033D7B0, sizeof(UnkSlot33D), n);
+        light->poseFlags |= 3;
+        light->slots[0].unk4 |= 1;
+        i = 0;
+        for (off = 0; i < light->unk3E; i++) {
+            func_0033DA90((UnkRectRef33D *)((u8 *)light->entries + off), (UnkRectRef33D *)((u8 *)from->entries + off));
+            off += sizeof(UnkSlot33D);
+        }
+        D_005032D8++;
+    }
 }
 
 /* Turns a light off: stops its animation, releases each entry's texture (func_0033DB70) and
