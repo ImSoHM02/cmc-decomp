@@ -5,6 +5,7 @@
 #include "game/battle.h"
 #include "game/shop.h"
 #include <math.h>
+#include <string.h>
 #include "alchemy/igAABox.h"
 
 /* The ray probe state at D_00505628. */
@@ -77,6 +78,18 @@ typedef struct UnkBoardCell3AC {
     /* 0x0D */ char pad0D[3];
 } UnkBoardCell3AC;
 
+/* An 8-byte timed record of the board (128 at 0xFE): func_003AD2C0 counts them down and hands the
+ * value of the first one at zero to the script. */
+typedef struct UnkBoardTimer {
+    /* 0x00 */ u8 used : 1;
+    /* 0x00 */ u8 unk0_1 : 7;
+    /* 0x01 */ u8 unk1_0 : 3;
+    /* 0x01 */ u8 count : 5;
+    /* 0x02 */ char pad02[2];
+    /* 0x04 */ u16 value;
+    /* 0x06 */ char pad06[2];
+} UnkBoardTimer;
+
 /* The board D_005033A0 (view; game_35A5E0 has the full one). */
 typedef struct UnkBoardView {
     /* 0x000 */ u32 flags;
@@ -90,6 +103,8 @@ typedef struct UnkBoardView {
     /* 0x047 */ u8 unk47;
     /* 0x048 */ char pad48[0x98];
     /* 0x0E0 */ s32 *ids;
+    /* 0x0E4 */ char padE4[0x1A];
+    /* 0x0FE */ UnkBoardTimer timers[128];
 } UnkBoardView;
 
 extern "C" {
@@ -348,7 +363,49 @@ s32 func_003ACF90(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003ACF90);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD2C0);
+extern "C" {
+extern s8 D_004917D8[][8];
+extern s8 D_00492458[];
+extern s32 D_00505620;
+void func_0036AAD0(UnkBoardView *board, UnkBoardTimer *timer);
+}
+/* Script opcode on the board's timers: with op[0] clear, clears D_004917D8 and D_00492458 and
+ * counts every used timer down by one (calling func_0036AAD0 while it is above 1), then starts the
+ * scan at -1; else steps the scan: a used timer at zero hands its value to register 0 and is freed
+ * (pos += 3), any other one waits (0), and past the last the script jumps to op[1..2] + 3. */
+extern "C" s32 func_003AD2C0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 i;
+
+    if (op[0] == 0) {
+        memset(D_004917D8, 0, 0xC80);
+        memset(D_00492458, 0, 8);
+        for (i = 0; i < 0x80; i++) {
+            if (D_005033A0->timers[i].used && D_005033A0->timers[i].count > 0) {
+                if (D_005033A0->timers[i].count > 1) {
+                    func_0036AAD0(D_005033A0, &D_005033A0->timers[i]);
+                }
+                D_005033A0->timers[i].count--;
+            }
+        }
+        D_00505620 = -1;
+        D_0048FD40.pos += 1;
+        return 1;
+    }
+    D_00505620++;
+    if (D_00505620 <= 0x7F) {
+        if (D_005033A0->timers[D_00505620].used && D_005033A0->timers[D_00505620].count == 0) {
+            D_0048FD40.regs[0].w = D_005033A0->timers[D_00505620].value;
+            D_005033A0->timers[D_00505620].used = 0;
+            D_0048FD40.pos += 3;
+            return 1;
+        }
+        return 0;
+    }
+    D_0048FD40.pos = (s16)(op[2] << 8 | op[1]);
+    D_0048FD40.pos += 3;
+    return 1;
+}
 
 s32 func_003AD4D0(void) {
     return 1;
