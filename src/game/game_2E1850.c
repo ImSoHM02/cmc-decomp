@@ -141,7 +141,7 @@ s32 func_002E1A70(void) {
 #ifdef NON_MATCHING
 s32 func_002E1B00(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u8 owner = op[3];
+    s32 owner = op[3];
 
     if (op[2] & 1) {
         D_0049B898++;
@@ -149,9 +149,8 @@ s32 func_002E1B00(void) {
         D_0049B898 = 0;
     }
     for (; D_0049B898 < 32; D_0049B898++) {
-        UnkActor *actor = &D_004FEA30[D_0049B898];
-
-        if ((actor->flags & 1) && (actor->flags & 2) && owner == actor->info->owner) {
+        if ((D_004FEA30[D_0049B898].flags & 1) && (D_004FEA30[D_0049B898].flags & 2) &&
+            (u8)owner == D_004FEA30[D_0049B898].info->owner) {
             D_00503230.selected = D_0049B898;
             D_0048FD40.pos += 4;
             return 1;

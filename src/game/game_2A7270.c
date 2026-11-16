@@ -998,12 +998,12 @@ extern "C" void func_002AA850(void) {
 
 #ifdef NON_MATCHING
 /* Sets the bit of every entry of D_00415130 equal to key in both masks of D_00486550. */
-void func_002AA8E0(s32 arg0, s32 key) {
+void func_002AA8E0(s32 bit, s32 key) {
     UnkTimedObj *obj = &D_00486550;
     s32 i;
     for (i = 0; i < 16; i++) {
         if (key == D_00415130[i]) {
-            u16 bit = 1 << i;
+            bit = (u16)(1 << i);
             obj->unk118 |= bit;
             obj->unk116 |= bit;
         }
@@ -1015,12 +1015,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA8E0);
 
 #ifdef NON_MATCHING
 /* Clears the bit of every entry of D_00415130 equal to key in both masks of D_00486550. */
-void func_002AA950(s32 arg0, s32 key) {
+void func_002AA950(s32 mask, s32 key) {
     UnkTimedObj *obj = &D_00486550;
     s32 i;
     for (i = 0; i < 16; i++) {
         if (key == D_00415130[i]) {
-            u16 mask = ~(1 << i);
+            mask = (u16)~(1 << i);
             obj->unk118 &= mask;
             obj->unk116 &= mask;
         }

@@ -232,8 +232,11 @@ extern "C" s32 func_002B7CB0(UnkBlockHeap *heap) {
             from++;
         }
         while (from->data != NULL) {
-            UnkHeapSlot *src = from++;
-            UnkHeapSlot *dst = to++;
+            UnkHeapSlot *dst;
+            UnkHeapSlot *src;
+
+            src = from++;
+            dst = to++;
             dst->data = src->data;
             dst->size = src->size;
         }
