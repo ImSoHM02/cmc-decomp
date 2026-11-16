@@ -746,9 +746,24 @@ extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value)
 
 extern "C" {
 void func_0033E5C0(void *obj);
+UnkStageEntry *func_002C4410(void *link);
+s32 func_002C4400(void *link);
+void func_002C5BD0(UnkStageEntry *entry);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AC60);
+/* Copies the current reference of entry `index`'s track into the actor's reference 0, sets the
+ * actor's track to that track's time (unk20), runs func_002C5BD0 on the linked entry when its
+ * link has flag 2, and pauses the actor's track. */
+extern "C" void func_0033AC60(UnkActor2 *actor, s32 index) {
+    UnkActor2 *src = (UnkActor2 *)D_004869B0->entries[index];
+
+    func_0033AB80(actor, 0, src->unkCC->data[src->unkCC->unk28]);
+    actor->unkCC->unk20(0, src->unkCC->getTime(), 0.0f);
+    if (func_002C4410(actor->pad120) && (func_002C4400(func_002C4410(actor->pad120)->unk120) & 2)) {
+        func_002C5BD0(func_002C4410(actor->pad120));
+    }
+    actor->unkCC->pause();
+}
 
 extern "C" {
 int func_00214250(igGroup *group, igNode *child);

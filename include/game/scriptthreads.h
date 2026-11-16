@@ -44,6 +44,12 @@ extern UnkScriptThreads *D_00493880;
  * number is a byte (callers mask it with andi 0xFF, the definition again); callers use the
  * result as a word, so it is declared s32 (u8 makes them mask it again). */
 s32 func_002DF2F0(UnkScriptThreads *threads, u8 i);
+
+/* hand: types8. game_2D9980: puts a new thread for `code` in slot `i` (releasing the old one,
+ * copying the variables) and makes it the last created. */
+void func_002DEC90(UnkScriptThreads *threads, s32 i, u8 *code);
+/* Sets flag 1 of thread `i` (0xFE: the last created, 0xFF: the current one). */
+void func_002DEDC0(UnkScriptThreads *threads, s32 i);
 }
 
 #endif

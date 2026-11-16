@@ -65,7 +65,6 @@ void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 s32 func_0032E310(u8 code, s32 start);
 s32 func_0036CED0(void);
-s32 func_002DE5B0(s32 arg0, s32 arg1);
 s32 func_0031EAF0(UnkLayer2D *set, s32 key);
 s32 func_00340270(UnkBankView *bank, s32 key);
 void func_00373860(UnkKeyItem *item, s32 on);

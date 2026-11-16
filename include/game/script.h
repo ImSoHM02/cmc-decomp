@@ -66,6 +66,17 @@ typedef struct UnkSceneAudio {
 } UnkSceneAudio;
 extern UnkSceneAudio D_0049D6A8;
 
+/* hand: types8. game_2D9980's script helpers; the definitions' asm compares and uses the
+ * arguments as words (no byte mask), so `mode` is s32 where two units had u8. */
+/* Branches through the operand table at `base`: entry `n` (two bytes, little-endian) is the
+ * offset from that entry. Returns 1. */
+s32 func_002DE5B0(s32 n, s32 base);
+/* The script variable blocks of D_00415178: 0 clears all four, 1 releases and clears them, 2
+ * clears the current one, 3 releases and clears it, 4 releases it. */
+void func_002DE600(s32 mode);
+/* Moves to the next (n = 1) or previous (n = -1) of the four variable blocks. */
+void func_002DE720(s32 n);
+
 #ifdef __cplusplus
 }
 #endif

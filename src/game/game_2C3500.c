@@ -74,7 +74,6 @@ extern UnkBoard2C *D_005033A0;
 /* The board cell the script works on (x, y). */
 extern u16 D_004FE920;
 extern u16 D_004FE922;
-s32 func_002DE5B0(s32 arg0, s32 arg1);
 /* The object func_002AB7A0 creates (0x218 bytes, func_003259B0): starts with a light per
  * value of the board's unk40. */
 extern void **D_004869B8;
@@ -345,7 +344,7 @@ public:
     virtual s32 setMode(u32 mode);
     virtual f32 setSpeed(f32 speed);
     virtual void unk1C();
-    virtual void unk20(f32 a, f32 b);
+    virtual void unk20(s32 arg, f32 a, f32 b);
     virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
     virtual void pause();
     virtual void resume();

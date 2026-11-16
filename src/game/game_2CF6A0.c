@@ -21,7 +21,6 @@ extern "C" {
 
 extern u8 D_00493670;
 
-s32 func_002DE5B0(s32 arg0, s32 arg1);
 void func_00377CB0(UnkActor *actor, UnkMotionArgs *args, u16 time, u16 mode);
 void func_00339770(UnkStageEntry *entry, UnkMotionArgs *args);
 void func_002B03F0(UnkActor *actor, f32 *pos, u16 time, u32 mode);

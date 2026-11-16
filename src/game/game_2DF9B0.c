@@ -47,7 +47,6 @@ void func_002A8E30(void);
 void func_002A9A00(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
 s32 func_002DE550(s32 arg0);
-s32 func_002DE5B0(s32 arg0, s32 arg1);
 void func_00318810(u16 flag);
 s32 func_00318890(u16 flag);
 s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */

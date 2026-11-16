@@ -1075,7 +1075,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AADE0);
 #endif
 
 extern "C" {
-igVec4f *func_002C26B0(igVec4f *dst, igVec4f *src);
+igVec4f *func_002C26B0(igVec4f *dst, const igVec4f *src);
 s32 func_002C2630(UnkBoardView *board, igVec4f *pos);
 s32 func_00366360(UnkBoardCell *cell);
 }
