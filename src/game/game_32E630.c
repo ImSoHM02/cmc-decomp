@@ -104,10 +104,10 @@ inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
  * objects at 0x30-0x38 (func_001096F0 and func_00109100 make the first two). */
 typedef struct UnkLight {
     /* 0x00 */ f32 pos[4];
-    /* 0x10 */ f32 color0[4];
-    /* 0x20 */ f32 color1[4];
+    /* 0x10 */ igVec4f color0;
+    /* 0x20 */ igVec4f color1;
     /* 0x30 */ igRef<igLightAttr> ref30;
-    /* 0x34 */ UnkObjRef ref34;
+    /* 0x34 */ igRef<igLightStateAttr> ref34;
     /* 0x38 */ igRef<igLightStateAttr> ref38;
     /* 0x3C */ char unk3C[4];
     UnkLight();
@@ -932,7 +932,7 @@ s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color
             }
         }
         if (set->lights[index] != NULL) {
-            ((igLightStateAttr *)(igObject *)set->lights[index]->ref34)->setEnabled(true);
+            set->lights[index]->ref34->setEnabled(true);
         }
     } else {
         igVec4f target;
@@ -951,10 +951,10 @@ s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color
         dir.y = light->pos[1];
         dir.z = light->pos[2];
         light->ref30->setDirection(dir);
-        func_002B61D0(light->color0, color0, 0, 11, 0);
-        light->ref30->setDiffuse(*(igVec4f *)light->color0);
-        func_002B61D0(light->color1, color1, 0, 10, 0);
-        light->ref30->setAmbient(*(igVec4f *)light->color1);
+        func_002B61D0(&light->color0, color0, 0, 11, 0);
+        light->ref30->setDiffuse(light->color0);
+        func_002B61D0(&light->color1, color1, 0, 10, 0);
+        light->ref30->setAmbient(light->color1);
         for (i = 0; i < 11; i++) {
             if (set->refs[i] != NULL) {
                 UnkSceneNode *node = set->nodes[i];
@@ -965,7 +965,7 @@ s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color
             }
         }
         if (set->lights[index] != NULL) {
-            ((igLightStateAttr *)(igObject *)set->lights[index]->ref34)->setEnabled(true);
+            set->lights[index]->ref34->setEnabled(true);
         }
     }
     return 0;
