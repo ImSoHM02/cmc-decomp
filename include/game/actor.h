@@ -301,6 +301,14 @@ typedef struct UnkActorBlock {
 
 extern UnkActorBlock D_00503230;
 
+/* hand: types8. An out-of-line member-wise copy of a 4-float vector: copies `src` into `dst`
+ * and returns `dst` (a constructor's `this`). func_002EFEC0 and func_002F0080 call it for vector
+ * members of a struct copy, and every board lookup (func_002C25C0 and its callers) copies the
+ * position first and passes the copy, the shape MWCC gives a by-value argument of a class with
+ * an out-of-line copy constructor. Its real form is that constructor; the symbol keeps the
+ * pointer pair. */
+igVec4f *func_002C26B0(igVec4f *dst, const igVec4f *src);
+
 #ifdef __cplusplus
 }
 #endif

@@ -1122,7 +1122,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE980);
 extern "C" {
 igVec4f func_00377A30(UnkActor *actor);
 s8 func_002C25C0(UnkBoard *board, igVec4f *pos);
-igVec4f *func_002C26B0(igVec4f *dst, igVec4f *src);
 }
 
 /* Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not

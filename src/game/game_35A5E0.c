@@ -321,7 +321,6 @@ void func_003646D0(u8 index);
 void func_00364D60(u8 index);
 void func_003651C0(u8 index, s32 mode);
 void func_00362BF0(UnkActor *actor);
-void *func_002C26B0(UnkVec4 *out, UnkVec4 *pos);
 s32 func_002C2630(UnkBoard *board, void *pos);
 s32 func_003A4EF0(UnkObj3A4780 **table);
 void func_00362380(UnkActor *actor);
@@ -1417,8 +1416,8 @@ void func_003651C0(u8 index, s32 mode) {
     UnkCell *cell = D_005033A0->cells;
     UnkActor *other;
     UnkBoard *board;
-    UnkVec4 pos;
-    UnkVec4 out;
+    igVec4f pos;
+    igVec4f out;
     s32 i;
 
     for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
@@ -1448,7 +1447,10 @@ void func_003651C0(u8 index, s32 mode) {
             continue;
         }
         if (actor->info->owner != other->info->owner || func_00318890(0x43D)) {
-            pos = other->cur.pos;
+            pos.x = other->cur.pos.x;
+            pos.y = other->cur.pos.y;
+            pos.z = other->cur.pos.z;
+            pos.w = other->cur.pos.w;
             board = D_005033A0;
             if (board->cells[func_002C2630(board, func_002C26B0(&out, &pos))].flags & 0x10) {
                 actor->bits155.bit0 = 1;
