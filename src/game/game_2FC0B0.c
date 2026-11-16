@@ -763,7 +763,7 @@ void func_002FEAB0(void) {
     func_002FE830(0x80);
 }
 
-void func_002FEB30(UnkVolume *volume) {
+inline void func_002FEB30(UnkVolume *volume) {
     s32 i;
     D_004FD850[8] = volume - D_0049BE9C;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
@@ -782,7 +782,16 @@ void func_002FEB30(UnkVolume *volume) {
     }
 }
 
+#ifdef NON_MATCHING
+void func_002FEC40(void) {
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        func_002FEB30(&D_0049BF34[i]);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FEC40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FED90);
 
@@ -798,7 +807,7 @@ s32 func_002FF0F0(s32 arg0) {
                     while (sceSifCheckStatRpc(D_0049D700) != 0) {
                     }
                     D_0049D6C0 = i + 1;
-                    sceSifCallRpc(D_0049D700, 0x01140000, 0, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
+                    sceSifCallRpc(D_0049D700, 0x01140000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
                     D_0049BB80.voiceGroups[i] = 0xFF;
                     D_0049BB80.voiceIds[i] = 0xFF;
                     D_0049BB80.voiceLevels[i] = 0;
