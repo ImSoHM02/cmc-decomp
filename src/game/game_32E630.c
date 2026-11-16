@@ -495,12 +495,12 @@ void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed) {
     u16 mode = packed >> 8;
 
     if (!(mode & 0x1028)) {
-        func_002B6000((u32)&track->color[3], (u32)&track->color[4]);
+        func_002B6000((u32)&track->color.a, (u32)(&track->color.a + 1));
     }
     if (frames == 0) {
-        track->color[3] = alpha;
+        track->color.a = alpha;
     } else {
-        func_002B4E30(&track->color[3], 0, &track->color[3], &alpha, 1, count, mode | 0x8000, frames);
+        func_002B4E30(&track->color.a, 0, &track->color.a, &alpha, 1, count, mode | 0x8000, frames);
     }
 }
 #else

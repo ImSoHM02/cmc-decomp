@@ -2,6 +2,7 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/color.h"
 
 /* Event-script opcode handlers for the camera nodes D_004877F0/D_004877F8: placing, turning and
  * zooming the current camera, switching nodes and the camera states of game_36DCC0
@@ -132,14 +133,6 @@ void func_0036CF60(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
 void func_0036DCC0(u8 mode, s32 index);
 void func_00326140(void **set, s32 index);
-/* An RGBA colour (game_2CB350's UnkColor). */
-typedef struct UnkColor {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} UnkColor;
-
 /* The colour as the word func_00326870 takes (game_2CB350's UnkColorWord). */
 typedef union UnkColorWord {
     UnkColor color;

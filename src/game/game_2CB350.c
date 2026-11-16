@@ -7,14 +7,6 @@
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
-/* A colour with alpha, passed by address (view; game_35A5E0's UnkColor). */
-typedef struct UnkColor {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} UnkColor;
-
 /* The colour as the word func_00326870 takes. */
 typedef union UnkColorWord {
     UnkColor color;

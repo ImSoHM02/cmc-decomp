@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "alchemy/igObject.h"
+#include "game/color.h"
 
 /* A clip's reference array and its track (game_32E630): the array of object references with
  * the owning list, the shader buffers a track carries, and the track itself. C++ only. */
@@ -90,7 +91,7 @@ public:
     /* 0x34 */ UnkObjRef ref34;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ void *unk3C;
-    /* 0x40 */ u8 color[4];
+    /* 0x40 */ UnkColor color;
     /* 0x44 */ u16 *list44;
     /* 0x48 */ u16 *list48;
     /* 0x4C */ u16 unk4C;

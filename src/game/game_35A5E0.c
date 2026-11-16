@@ -71,14 +71,6 @@ typedef struct UnkView {
 /* The int list of game_341B00 (UnkIntList, game/actor.h). */
 typedef struct UnkIntNode UnkIntNode;
 
-/* An RGBA colour, copied byte by byte. */
-typedef struct UnkColor {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} UnkColor;
-
 /* A grid (0x58 bytes; func_003613E0 constructs it, func_003618A0 is its deleting destructor):
  * width, height, the cell data at 0x04 and a colour at 0x50. */
 typedef struct UnkSize {
@@ -1166,10 +1158,7 @@ void func_00360D70(UnkBoard *board) {
         if (board->ids[i] >= 0) {
             UnkTrack *track = D_004869B0->entries[board->ids[i]]->track;
 
-            board->colors[i].r = track->color[0];
-            board->colors[i].g = track->color[1];
-            board->colors[i].b = track->color[2];
-            board->colors[i].a = track->color[3];
+            board->colors[i] = track->color;
         }
     }
 }
