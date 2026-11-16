@@ -2060,11 +2060,11 @@ s32 func_00373660(UnkKey **pa, UnkKey **pb) {
     return kb < ka;
 }
 
-#ifdef NON_MATCHING
 /* Checks that every sound of the item, and every sub-item's sounds, can start (dry run of
  * func_00370720); returns 0 at the first that can't. */
 s32 func_00373750(UnkKeyItem *item) {
     s32 i;
+    s32 j;
 
     for (i = 0; i < item->soundCount; i++) {
         if (item->sounds[i].id == 0xFFFF) {
@@ -2074,19 +2074,16 @@ s32 func_00373750(UnkKeyItem *item) {
             return 0;
         }
     }
-    for (i = 0; i < item->subCount; i++) {
-        if (item->subs[i].id == 0xFFFF) {
+    for (j = 0; j < item->subCount; j++) {
+        if (item->subs[j].id == 0xFFFF) {
             continue;
         }
-        if (!func_00370720(&item->subs[i], 1)) {
+        if (!func_00370720(&item->subs[j], 1)) {
             return 0;
         }
-        if (!func_00373750(D_00503A40->items[item->subs[i].handle.index])) {
+        if (!func_00373750(D_00503A40->items[item->subs[j].handle.index])) {
             return 0;
         }
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373750);
-#endif
