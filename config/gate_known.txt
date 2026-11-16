@@ -18,7 +18,6 @@ equiv  game/game_341B00:func_00342ED0  9ac46a4b1f5f  2026-11-06  the game unroll
 equiv  game/game_32B1C0:func_0032D420  b58d370ebe51  2026-11-06  mechanism 1: the game re-masks its u8/s8 parameters (sll/sra 56, andi 0xFF) where 2.3 trusts the caller's extension; same values (game5) (cpatch7b) (cpatch8b)
 equiv  game/game_32B1C0:func_0032D6F0  212824652d4e  2026-11-06  another spelling of the same addresses: the game folds board + 4 into the sizes[] base, and reads cells[cell - 1]/[cell + 1] through one indexed load where ours has two constant offsets (game5; cpatch5b)
 equiv  game/game_32B1C0:func_0032E440  e3d697462a48  2026-11-06  the 13-word transform copy is a word loop on our side against the game's lwc1/swc1; same words copied (game5) (cpatch8b)
-equiv  game/game_32E630:func_003330F0  0b48e8e2037c  2026-11-06  we call func_00332E20 where the game inlined it (game5)
 equiv  game/game_3D3290:func_003D3C80  69a732690d95  2026-11-06  our zero template for char path[64] = {0} (@207, .data) against the original's .bss D_0050A850: the same 0x40 zero bytes (game7; bytes checked, gatesfix3)
 equiv  game/game_3D3290:func_003D3E00  0210eab3adcc  2026-11-06  same, template D_0050A890 (game7)
 equiv  game/game_3D3290:func_003D3FC0  142e48a26ed2  2026-11-06  same, template D_0050A8E0 (game7)
@@ -69,7 +68,6 @@ equiv  game/game_2CF6A0:func_002CF820  be29a22db188  2026-11-07  known differenc
 equiv  game/game_2CF6A0:func_002CF970  86f11b1995e3  2026-11-07  our C literal 0.1f (0x3DCCCCCD) against the unit's .data D_00415740 holding the same value (game16)
 equiv  game/game_2CF6A0:func_002CFC50  528c17767c41  2026-11-07  our 0.1f literal against D_00415748 (same value); known difference 1 (game16)
 equiv  game/game_2CF6A0:func_002D1620  4817dccb7c02  2026-11-07  andi 0xFF/0xFFFF on an lbu/lhu value: no effect (game16)
-equiv  game/game_2CF6A0:func_002D2170  6469be461ab5  2026-11-07  known difference 1: sltiu against slti on an lbu byte (game16); under -pcrel ours masks the lbu byte with andi 0xFF before the compare, no effect (cpatch7b); with -lc (s32 mode, owner) only the byte arguments of func_0032E000 keep the mask (cpatch8b)
 equiv  game/game_2F5850:func_002F7D60  f8203eeab199  2026-11-07  andi 0xFF/0xFFFF on an lbu/lhu value: no effect (game16) (cpatch7b)
 equiv  alchemy/alchemy_1DDC30:vfunc60__17igCommonTraversalFv  cf30fd80991a  2026-11-08  the same stack top: the game keeps count - 1 in v1 and loads 0 off data + (count-1)*8; ours folds it to -8 off data + count*8 (alch9, row in hard-functions.md)
 equiv  game/game_2B7750:func_002B9100  e3ee23f3703c  2026-11-08  known difference 20: the alpha byte zero-extended to 64 bits and masked with 0xFF; same value (game17)
@@ -94,7 +92,6 @@ equiv  game/game_34A070:func_00352EF0  84ac646b40e2 2026-11-08 clamp written 0x1
 behav  game/game_34A070:func_00352EF0  47a114714d8b 2026-11-08 same clamp as the equiv line: a1 lt 0x186A0 with swapped arms against 0x1869F lt a1 (game22) (cpatch8b)
 equiv  game/game_353BD0:func_00359B50  1b821fa518db 2026-11-08 D_00417800[id].unk11: our address folds +0x11 into the symbol, the game adds it in the load; the same byte (game22)
 equiv  game/game_2D2310:func_002D2BB0  86f6cdd1c2b5  2026-11-08  known difference 25: 0.0f stored from the compare's register through a pointer in a slot, ours sw zero at the same address (game23)
-equiv  game/game_2D2310:func_002D9120  48823c7d596a  2026-11-08  mechanism 1: the game copies the 4-bit field to a u8 (andi 0xFF) and compares lt, ours ltu on the same bits (game23) (cpatch7b)
 equiv  game/game_2FC0B0:func_002FC180  d5e10e049425  2026-11-08  known difference 20: the game zero-extends the alpha byte to 64 bits before storing it; same byte (game24)
 equiv  game/game_2FC0B0:func_002FC200  79e14039830a  2026-11-08  known difference 20: the game zero-extends the alpha byte to 64 bits before storing it; same byte (game24); original stores (op+0x16)-op, ours 0x16
 equiv  game/game_2FC0B0:func_002FC300  05c57982da56  2026-11-08  known difference 20: the game zero-extends the alpha byte to 64 bits before storing it; same byte (game24); the 0xFF is the same mask
