@@ -295,7 +295,85 @@ s32 func_0038B810(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* The stack actor func_0038BA40 builds to read each listed card's stats: the actor part with the
+ * int list behind it (both constructors run, the list's destructor at the end) and its own card
+ * data at 0x240. */
+struct UnkSortActor : UnkActorBase {
+    /* 0x210 */ UnkIntList list;
+    /* 0x218 */ char pad218[0x28];
+    /* 0x240 */ UnkActorInfo infoData;
+};
+typedef struct UnkCardListItem {
+    /* 0x0 */ u16 id;
+    /* 0x2 */ char pad2[4];
+} UnkCardListItem;
+extern "C" {
+extern UnkCardListItem *D_004934B0;
+void func_0038D180(UnkActorBase *actor, s32 id, s32 arg2);
+void func_003D71A0(s32 a, s32 b, s32 c);
+void func_003D7310(u8 *order);
+void func_003D73D0(void);
+}
+/* Script opcode: sorts the D_004934C8.menu.count cards of the list D_004934B0 by a key of the
+ * side op[0]'s sort mode (0xFF: mode 0): modes 0-7 rank the card's 0x136 byte from that mode,
+ * 8 to 12 pick a stat; writes the order to D_004933B0 and resets the menu position. */
+extern "C" s32 func_0038BA40(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkSortActor temp;
+    u8 mode;
+    s32 i;
+
+    if (op[0] == 0xFF) {
+        mode = 0;
+    } else {
+        mode = D_004FDFD0->sides[op[0]]->unk0A;
+    }
+    temp.info = &temp.infoData;
+    func_003D7090(D_004934C8.menu.count);
+    for (i = 0; i < D_004934C8.menu.count; i++) {
+        u16 id = D_004934B0[i].id;
+
+        temp.info->id = id;
+        temp.info->level = 1;
+        temp.info->exp = 0;
+        temp.info->owner = 0;
+        temp.info->bits10.bit3 = 0;
+        func_0038D180(&temp, id, 1);
+        if (mode < 8) {
+            func_003D70F0(i, 8 - (temp.unk136 + 8 - mode) % 8, temp.unk158, id);
+        } else {
+            switch (mode) {
+            case 8:
+                func_003D70F0(i, temp.unk158, id, 0);
+                break;
+            case 9:
+                func_003D70F0(i, temp.unk140, temp.unk158, id);
+                break;
+            case 10:
+                func_003D70F0(i, temp.unk14A, temp.unk158, id);
+                break;
+            case 11:
+                func_003D70F0(i, temp.unk14C, temp.unk158, id);
+                break;
+            case 12:
+            default:
+                func_003D70F0(i, temp.unk13E, temp.unk158, id);
+                break;
+            }
+        }
+    }
+    D_004934C8.menu.index = 0;
+    D_004934C8.menu.unk04 = 0;
+    func_003D71A0(1, 0, 0);
+    func_003D7310(D_004933B0);
+    func_003D73D0();
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038BA40);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38B320", func_0038BCE0);
 
