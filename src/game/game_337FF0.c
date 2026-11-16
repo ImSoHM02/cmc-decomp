@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/stage.h"
+#include "game/actorlists.h"
 #include "alchemy/igThreadManager.h"
 #include "alchemy/igThread.h"
 #include "alchemy/igImage.h"
@@ -964,7 +965,6 @@ typedef struct UnkLists337 {
 } UnkLists337;
 
 extern "C" {
-UnkLists337 *func_00324FF0(void *mem, void *scene);
 UnkLists337 *func_00325020(UnkLists337 *lists, s32 flags);
 }
 
@@ -975,7 +975,7 @@ extern "C" void func_0033B840(UnkActor2 *actor) {
     UnkLists337 *lists = (UnkLists337 *)mem;
 
     if (mem != NULL) {
-        lists = func_00324FF0(mem, actor->scene ? (void *)actor->scene : actor->unkC0);
+        lists = (UnkLists337 *)func_00324FF0(mem, actor->scene ? (void *)actor->scene : actor->unkC0);
     }
     actor->lists = lists;
     bool has = actor->lists->unk4 ? 1 : 0;
@@ -1569,7 +1569,7 @@ extern "C" s32 func_0033CFC0(UnkTexBinding *binding) {
 }
 
 extern "C" {
-void func_0033D0B0(struct UnkClutSet337 *set, igObjectList **cluts, u16 count);
+void func_0033D0B0(struct UnkClutSet337 *set, igRef<igObjectList> cluts, u16 count);
 }
 
 #ifdef NON_MATCHING
@@ -1595,7 +1595,7 @@ void func_001B3E20(igPsx2VisualContext *context, s32 handle, igClut *clut);
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 1), holds the list and takes its first CLUT as current, then makes a context handle for
  * each CLUT (16 or 256 entries by the bit depth) and loads the CLUT into it. */
-extern "C" void func_0033D0B0(UnkClutSet337 *set, igObjectList **cluts, u16 count) {
+extern "C" void func_0033D0B0(UnkClutSet337 *set, igRef<igObjectList> cluts, u16 count) {
     u32 flags = set->flags;
 
     if ((flags & 1) && !(flags & 6)) {
@@ -1609,7 +1609,7 @@ extern "C" void func_0033D0B0(UnkClutSet337 *set, igObjectList **cluts, u16 coun
 
         set->flags = flags | 2;
         set->count = count;
-        list = *cluts;
+        list = cluts;
         if (list != NULL) {
             igRef<igObject>::addRef(list);
         }

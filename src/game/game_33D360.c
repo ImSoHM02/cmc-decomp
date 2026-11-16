@@ -482,13 +482,14 @@ void func_0033DB70(UnkSlot33D *slot) {
 }
 
 extern "C" {
-void func_0033D0B0(UnkTexSlot33D *tex, igRef<igObject> value);
+void func_0033D0B0(UnkTexSlot33D *tex, igRef<igObject> cluts, u16 count);
 }
 
-/* Hands `value` on to the slot's texture (func_0033D0B0) while the slot is in use. */
-extern "C" void func_0033DBE0(UnkSlot33D *slot, igRef<igObject> value) {
+/* Hands the CLUT list `value` and its count on to the slot's texture (func_0033D0B0) while
+ * the slot is in use (func_0033ED40 passes the count in a2; this function keeps it there). */
+extern "C" void func_0033DBE0(UnkSlot33D *slot, igRef<igObject> value, u16 count) {
     if (slot->flags & 1) {
-        func_0033D0B0(slot->unk68, value);
+        func_0033D0B0(slot->unk68, value, count);
     }
 }
 extern "C" {

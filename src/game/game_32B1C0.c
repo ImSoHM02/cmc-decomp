@@ -5,6 +5,7 @@
 #include "game/stage.h"
 #include "game/orient.h"
 #include "game/ranks.h"
+#include "game/scriptthreads.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -48,7 +49,6 @@ extern UnkBoard *D_005033A0;
 extern u32 D_00493378;
 extern u32 D_0049337C;
 extern f32 D_0049339C;
-extern s32 D_00493880;
 extern u16 D_004FE966;
 extern u8 D_005050B8[];
 extern UnkActor D_004FEC70[];
@@ -90,7 +90,6 @@ void func_00396B30(void);
 s32 func_002B13B0(UnkActor *actor);
 s32 func_002B5EE0(u32 start, u32 end);
 void func_003CB120(void);
-s32 func_002DF2F0(s32 arg0, s32 arg1);
 
 s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3);
 s32 func_0032B350(UnkActor *actor, s32 kind, s32 index);
