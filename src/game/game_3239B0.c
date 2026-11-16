@@ -11,6 +11,19 @@
 #include "game/anim.h"
 #include "game/stage.h"
 #include "game/actorlists.h"
+extern "C" {
+extern u16 D_004FE920;
+extern u16 D_004FE922;
+extern u16 D_004FE966;
+extern u16 D_004FE968;
+typedef struct UnkCellList3239 {
+    /* 0x000 */ s32 *items[64];
+    /* 0x100 */ s32 unk100;
+    /* 0x104 */ s32 hit; /* the item func_00328830 found under the cursor */
+} UnkCellList3239;
+extern UnkCellList3239 *D_005055B8;
+s32 func_003A4A20(s32 *item, u16 x, u16 z);
+}
 extern "C" s32 func_003170D0(void *list, void *meta, s32 (*callback)(void), void *arg);
 
 /* The stage's lights and the effects list (docs/game-engine.md, "Lights"). Compiled as C++, so
@@ -1015,7 +1028,90 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003270B0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00327370);
 
+#ifdef NON_MATCHING
+s32 func_00328830(void) {
+    s32 result = 0;
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        UnkActor *actor = &D_004FEA30[i];
+
+        if (actor->flags & 1) {
+            u16 x = (u32)(actor->cur.pos.x / 10.0f);
+            u16 z = (u32)(actor->cur.pos.z / 10.0f);
+            s32 size;
+
+            switch (actor->fields154.size) {
+            case 1:
+                size = 2;
+                break;
+            case 6:
+            case 5:
+            case 2:
+                size = 3;
+                break;
+            case 3:
+                size = 4;
+                break;
+            default:
+                size = 1;
+                break;
+            }
+            if (x <= D_004FE920 && D_004FE920 < x + size && z <= D_004FE922 && D_004FE922 < z + size) {
+                D_004FE968 = i;
+                if (D_004FE966 == i) {
+                    switch (actor->info->owner) {
+                    case 0:
+                        result = 4;
+                        break;
+                    case 3:
+                        result = 5;
+                        break;
+                    default:
+                        result = 2;
+                        break;
+                    }
+                } else {
+                    D_004FE966 = i;
+                    switch (actor->info->owner) {
+                    case 0:
+                        result = 1;
+                        break;
+                    case 1:
+                        result = 2;
+                        break;
+                    case 2:
+                        result = 3;
+                        break;
+                    case 3:
+                        result = 5;
+                        break;
+                    default:
+                        result = 0;
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    if (result == 0) {
+        D_004FE968 = 0xFFFF;
+        if (D_005055B8 != NULL) {
+            for (i = 0; i < 64; i++) {
+                if (D_005055B8->items[i] != NULL && func_003A4A20(D_005055B8->items[i], D_004FE920, D_004FE922)) {
+                    result = 6;
+                    D_005055B8->hit = i;
+                    break;
+                }
+            }
+        }
+    }
+    return result;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328830);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328AE0);
 

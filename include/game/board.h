@@ -7,6 +7,8 @@
 /* The board (D_005033A0) as game_3654B0 sees it. game_35A5E0 has the full object as a local type;
  * a types lane can move it here. C++ only, like the game code that includes it. */
 
+class igGroup;
+
 typedef struct UnkBoardColor {
     u8 r;
     u8 g;
@@ -51,7 +53,9 @@ typedef struct UnkBoardView {
     /* 0x060 */ igRef<igObject> ref60;
     /* 0x064 */ igRef<igObject> ref64;
     /* 0x068 */ igRef<igObject> ref68;
-    /* 0x06C */ char pad6C[0x4C];
+    /* 0x06C */ char pad6C[0x18];
+    /* 0x084 */ igRef<igGroup> group84; /* the board's geometry group, one geometry per cell (func_00369D30) */
+    /* 0x088 */ char pad88[0x30];
     /* 0x0B8 */ igRef<igObject> refB8;
     /* 0x0BC */ igRef<igObject> refBC;
     /* 0x0C0 */ igRef<igObject> refC0;

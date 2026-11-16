@@ -8915,3 +8915,6 @@ Later in the lane: `func_003C6EB0` (game_3BC880, 124 bytes) **exact** (bare): `s
   new guarded `func_002C24B0` (99.9%, stack slots). game_35A5E0's unused declarations dropped.
 - `func_0036AA20(UnkBoardView *, s32 tile, s32 side)` in board.h (a `u8` definition re-masks: 91.75%);
   `func_0038DE80` stays exact with `(u8)id` at the call. Full build byte-identical.
+
+## gamefree15
+Game functions from the twin index, written from the asm where the twin covered a window only. No function made exact. Guarded with rows: `func_0033B9D0` (game_337FF0, colour, 23 lines; `hasMeta` for the meta-before-call load and `if (0 < n) do ... while` for the guarded loop entry), `func_00328830` (game_3239B0, sched, 155 lines; a size `switch` with its cases written in reverse gives the game's compare order; `actor.h` gains `fields154.size`, MWCC fills u8 bit fields from bit 0). Row only: `func_00369D30` (game_3654B0, compiler: 2.3 calls `__construct_array` for an empty-constructor `igVec3f` array the game loops over inline; `board.h` gains `igRef<igGroup> group84`). `inline` on a function's own definition (ruling rpc1) is not usable when nothing else in the unit calls it out of line: 2.3 then drops the out-of-line body and the link fails (`func_00366360`).

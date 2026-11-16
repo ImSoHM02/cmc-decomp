@@ -7,6 +7,10 @@
 #include "alchemy/igImage.h"
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igLightStateSet.h"
+#include "alchemy/igLightSet.h"
+#include "alchemy/igLightList.h"
+#include "alchemy/igTransform.h"
+#include "alchemy/igTimeTransform.h"
 #include "alchemy/igLightStateAttrList.h"
 #include "alchemy/igLightStateAttr.h"
 #include "alchemy/igIntList.h"
@@ -998,7 +1002,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
 typedef struct UnkLight337 {
     /* 0x00 */ char pad00[0x28];
     /* 0x28 */ u32 flags;
-    /* 0x2C */ char pad2C[0x18];
+    /* 0x2C */ class igTransform *transform; /* the light set's transform (func_0033B9D0) */
+    /* 0x30 */ class igGroup *group;         /* a group holding it */
+    /* 0x34 */ class igTimeTransform *time;  /* a time transform holding the group */
+    /* 0x38 */ igLightAttr *attr;
+    /* 0x3C */ char pad3C[8];
     /* 0x44 */ u16 unk44;
 } UnkLight337;
 
@@ -1008,6 +1016,8 @@ typedef struct UnkLightSet337 {
 
 extern "C" {
 extern UnkLightSet337 *D_004869B8;
+extern s64 D_00493380;
+igGroup *func_001E0130(igMemoryPool *pool);
 s32 func_00325CF0(UnkLightSet337 *set);
 s32 func_003260A0(UnkLightSet337 *set, s32 index, igLightAttr *light, igLightStateAttr *state);
 s32 func_00326140(UnkLightSet337 *set, s32 index);
@@ -1035,7 +1045,45 @@ igObject *func_0033B8E0(igObject *node, u16 arg) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B8E0);
 #endif
 
+#ifdef NON_MATCHING
+/* Scene walk callback: for an igLightSet whose first child is a transform, hangs that transform
+ * under a new group and time transform (igTimeTransform, started at the clock D_00493380) on
+ * every game light (D_004869B8) of the set. */
+igObject *func_0033B9D0(igObject *node, u16 arg) {
+    if (node->hasMeta(igLightSet::_Meta)) {
+        igLightSet *set = (igLightSet *)node;
+        s32 i;
+
+        i = 0;
+        if (0 < set->_lights->_count) do {
+            igLightAttr *attr = set->_lights->get(i);
+            s32 j;
+
+            for (j = 0; j < 64; j++) {
+                UnkLight337 *light = D_004869B8->lights[j];
+
+                if (light != NULL && light->attr == attr) {
+                    igNode *child = set->vfunc58(0);
+
+                    if (child->hasMeta(igTransform::_Meta)) {
+                        child->vfunc58(0);
+                        light->transform = (igTransform *)child;
+                        light->group = func_001E0130(NULL);
+                        light->time = igTimeTransform::instantiateFromPool(NULL);
+                        light->transform->vfunc74();
+                        light->transform->vfunc94(D_00493380);
+                        func_00214250(light->group, light->transform);
+                        func_00214250(light->time, light->group);
+                    }
+                }
+            }
+        } while (++i < set->_lights->_count);
+    }
+    return node;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B9D0);
+#endif
 
 /* Misses on the order of the argument loads (docs/hard-functions.md). */
 #ifdef NON_MATCHING
