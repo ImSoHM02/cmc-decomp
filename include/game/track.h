@@ -118,7 +118,7 @@ public:
     virtual s32 setMode(u32 mode);
     virtual f32 setSpeed(f32 speed);
     virtual void unk1C();
-    virtual void unk20(s32 arg, f32 a, f32 b);
+    virtual s32 unk20(s32 arg, f32 a, f32 b); /* func_003322F0, func_00331660 */
     virtual s32 unk24(s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d); /* func_003323E0, func_00331780 */
     virtual void pause();
     virtual void resume();

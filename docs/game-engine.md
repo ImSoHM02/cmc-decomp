@@ -958,3 +958,10 @@ The 0x18 bytes right after the 32 actors, cleared with them by `func_0032D1A0`, 
 - (types8, `game_337FF0`, `game_2AB7A0`) When a fader (`UnkFader`) moves to a new stage entry, `func_0033AC60(entry, target)` makes the new entry show what the target entry shows: reference 0 of its array becomes the target track's current reference (`data[unk28]`), its track jumps to the target track's time (`unk20(0, time, 0.0f)`), a linked entry with link flag 2 gets `func_002C5BD0`, and its track is paused; the fader then places it at the target (`func_002B03F0`).
 - (types9, `game_337FF0`, `game_33D360`) A light entry's texture (`UnkTexture`, 0x28 bytes) is reference counted: `func_0033D8E0` creates it and counts one, `func_0033DA90` counts one more for each copied entry, and `func_0033CFC0` counts down and, at zero, frees the CLUT handles, the visual context's texture and the image. Its CLUTs come either from a list the game hands on (`func_0033D0B0` makes a context handle for each CLUT, 16 entries at 4 bits per pixel, 256 otherwise) or with handles already made (`func_0033D510`); `func_0033E320` switches the current CLUT by index before drawing.
 - (nearmiss2, `game_341B00`) Appending a value to an int list (`func_00341CB0`: walk to the last node, link a new 12-byte node, count one more) returns the new count in `v0`; none of its callers reads it.
+
+- (types10, `game_32E630`, `game_3239B0`) The track's virtual slots 0x20 and 0x24 (`include/game/track.h`): 0x20 sets a range
+  from two frame values (`func_003322F0` converts them to nanoseconds at 60 per second and calls
+  setRange), 0x24 sets the track up (`func_003323E0`: slot 0x20 with the first and last float,
+  setMode, `unk90`, a start time when not negative, clears flag 8). The script opcodes call 0x24
+  with `(0, 0, 0, 0, b, 0)`. The light set `D_004869B8` is freed through its deleting destructor
+  `__dt__11UnkLightSetFv` (0x325B90), which deletes each light first.
