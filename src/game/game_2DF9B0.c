@@ -296,26 +296,23 @@ s32 func_002E0310(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002E0310);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002E0390(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u32 index;
+    s32 sel = op[2];
 
-    if (op[2] & 0x80) {
+    if (sel & 0x80) {
         index = ((u32)D_004FE0E0.target - (u32)D_004FEA30) / sizeof(UnkActor);
     } else {
         index = ((u32)D_004FE0E0.attacker - (u32)D_004FEA30) / sizeof(UnkActor);
     }
-    if (index == (op[2] & 0x7F)) {
+    if (index == (sel & 0x7F)) {
         D_0048FD40.pos = (s16)(D_0048FD40.pos + ((D_0048FD40.code[D_0048FD40.pos + 1] << 8) | D_0048FD40.code[D_0048FD40.pos]));
         return 1;
     }
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002E0390);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002E0470(void) {
