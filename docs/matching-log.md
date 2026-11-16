@@ -8789,3 +8789,8 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - `func_00302530` (376) and `func_003026B0` (584) exact (game_300F70): the sound RPCs written out with `(void *)&D_0049D6C0` / `(void *)&D_004FDAD0` for `send` and `recv` (the plain `&` form sets up the client `a0` first: 17 lines); the clamp as `> 0x7F` for the game's `slti $at`; the command byte as `(u8)(D_0049BE90 >> 8)` of a `u32` word. Ruling asked for the casts.
 - Guarded: `func_003882E0` (113 lines) and `func_003884D0` (93; the switch of `func_00388150`, known differences 9/24), `func_003AD980` (53, colouring; declsweep best 46; `UnkBoardCell3AC.id`).
 - Row only: `func_0039A180` (unrolled clear, difference 16).
+
+## rpc1
+- Exact (game_2FC0B0, bare): `func_002FDBD0` (220 bytes), `func_002FEAB0` (116), `func_002FF960` (120), `func_002FFAC0` (120), `func_002FEB30` (268): the RPC call with `(void *)` casts on `send`/`recv` (ruling gamefree11; `(void *)D_004FD850` for the array in `func_002FEB30`). `func_002FDBD0` also needs the large arm first as `if (size > 1)` (`>= 2` gives `sltiu v0; bnez`, the game has `sltiu at; bnezl`). The wait loops match as written.
+- `func_002FEC40`'s prototype is `void` (the body never sets `v0`); its draft (12 diff with `inline` on `func_002FEB30`) stays in the row.
+- Still open: `func_00300310` (5, store order after the call), `func_002FDCB0`/`func_002FCF60`/`func_00300B60`/`func_00302C70` (first `sceSdRemote` call's `a1`/`a0` tie; prototype tries no change), `func_002FFBC0` (14, colour), `func_003060A0` (8, colour).

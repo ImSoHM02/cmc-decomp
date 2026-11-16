@@ -128,7 +128,7 @@ s32 func_002FD1B0(void); s32 func_002FD6E0(void); s32 func_002FD830(void);
 
 s32 func_002FDDB0(void);   
 
-s32 func_002FEC40(void); s32 func_002FED90(void); 
+void func_002FEC40(void); s32 func_002FED90(void); 
 s32 func_002FF500(void); 
 s32 func_002FF750(void);   
 
@@ -622,23 +622,19 @@ s32 func_002FDAF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 s32 func_002FDBD0(u32 cmd, void *arg, s32 mode) {
     u32 size;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
     size = cmd >> 24;
-    if (size < 2) {
-        D_0049D6C0 = (s32)arg;
-        sceSifCallRpc(D_0049D700, cmd, mode, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
+    if (size > 1) {
+        sceSifCallRpc(D_0049D700, cmd, mode, arg, size * 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
     } else {
-        sceSifCallRpc(D_0049D700, cmd, mode, arg, size * 0x10, &D_0049D6C0, 0x40, NULL, NULL);
+        D_0049D6C0 = (s32)arg;
+        sceSifCallRpc(D_0049D700, cmd, mode, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
     }
     return D_0049D6C0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FDBD0);
-#endif
 
 #ifdef NON_MATCHING
 void func_002FDCB0(s32 value) {
@@ -759,25 +755,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FE770);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FE830);
 
-#ifdef NON_MATCHING
 void func_002FEAB0(void) {
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
     D_0049D6C0 = 0;
-    sceSifCallRpc(D_0049D700, 0x01070000, 0, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
+    sceSifCallRpc(D_0049D700, 0x01070000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
     func_002FE830(0x80);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FEAB0);
-#endif
 
-#ifdef NON_MATCHING
 void func_002FEB30(UnkVolume *volume) {
     s32 i;
     D_004FD850[8] = volume - D_0049BE9C;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
-    sceSifCallRpc(D_0049D700, 0x040F0000, 0, D_004FD850, 0x40, &D_0049D6C0, 0x40, NULL, NULL);
+    sceSifCallRpc(D_0049D700, 0x040F0000, 0, (void *)D_004FD850, 0x40, (void *)&D_0049D6C0, 0x40, NULL, NULL);
     volume->unk1C = -1;
     volume->unk20 = 0;
     volume->unk24 = 0;
@@ -790,9 +781,6 @@ void func_002FEB30(UnkVolume *volume) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FEB30);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FEC40);
 
@@ -895,17 +883,13 @@ s32 func_002FF910(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002FF960(void) {
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
     D_0049D6C0 = 0;
-    sceSifCallRpc(D_0049D700, 0x011B0000, 0, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
+    sceSifCallRpc(D_0049D700, 0x011B0000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
     return D_0049D6C0 != 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF960);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002FF9E0(void) {
@@ -940,18 +924,14 @@ void func_002FFA10(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFA10);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002FFAC0(void) {
     D_0049D6A8.unk08 = 0.0f;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
     D_0049D6C0 = 0;
-    sceSifCallRpc(D_0049D700, 0x011D0000, 0, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
+    sceSifCallRpc(D_0049D700, 0x011D0000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFAC0);
-#endif
 
 void func_002FFB40(void) {
     if (D_0049D6A0 != NULL) {
@@ -1005,7 +985,7 @@ s32 func_00300310(void) {
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
     D_0049D6C0 = 0;
-    sceSifCallRpc(D_0049D700, 0x01050000, 0, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
+    sceSifCallRpc(D_0049D700, 0x01050000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
     D_0049BF38.status = 0x81;
     D_0049BE90[1] = 0;
     if (D_0049BD87 != 0) {
