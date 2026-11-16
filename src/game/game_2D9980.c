@@ -13,7 +13,7 @@ extern u8 D_0050323B;
 extern u8 D_004906B9[];
 s32 func_002AD190(UnkStage *stage, s32 slot, s32 owner, u32 flags);
 void __dt__10UnkIntNodeFv(void *node, s32 flags);
-void func_00341CB0(UnkIdList *list, s32 value);
+s32 func_00341CB0(UnkIdList *list, s32 value);
 }
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts") and the script threads:

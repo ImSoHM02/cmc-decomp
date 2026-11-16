@@ -8805,3 +8805,20 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - Exact: `__ct__10UnkTextureFv` (68 B, new) and `__dt__10UnkTextureFv` (276 B, was the written-out `func_0033CB50`) as `UnkTexture` members; `func_0033DB70` uses `delete`. `new UnkTexture` in `func_0033D8E0` adds a 16-byte weak copy of `__dl__10UnkTextureFPv` (exception cleanup), so the allocation stays written out with `__ct__10UnkTextureFv(mem)` as `__ct__8UnkStageFv` in game_2AB7A0.
 - Guarded: `__ct__11UnkLightSetFv` (82.5%, the clear loop unrolled by 8 in the game, difference 16). Row only: `__ct__9UnkEffectFi` (70.5%, `__construct_array` against the game's inline empty loops; equiv WARN).
 - Types: `UnkLightSet.ref208`/`ref20C` as `igRef<igLightingStateAttr>`/`igRef<igLightStateSet>`; `UnkEffect.refC`/`ref10` plain `igObject *` (the constructor stores 0 without default-constructing them), 0x18/0x2018 `igVec4f[512]`; `func_00325D30` takes `igVec4f *dir`; `func_003239B0` returns `igRef<igObject>`.
+
+## types10 (2026-11-17)
+
+- `func_00341CB0`'s unit prototypes return `s32` in game_2CB350, game_2D2310, game_2D9980 (ruling
+  nearmiss2); every function in the three units unchanged. Still `void` in game_309F50 (nearmiss3's
+  unit) and game_35A5E0 (out of scope): for the merge or a later types lane. No shared prototype:
+  the units pass three different list types (`UnkIdList`, `void *`, `UnkIntList`).
+- `UnkTrack` (`include/game/track.h`): slot 0x24 is `s32 unk24(s32 arg, u32 mode, f32 a, f32 b,
+  f32 time, f32 d)` from its targets `func_003323E0` (D_0046E230) and `func_00331780` (D_0046E270),
+  both returning 0, and the six-argument callers in game_2C3500/game_39B9F0/game_2D9980; slot 0x20
+  returns `s32` (`func_003322F0`, `func_00331660` return 0). No caller uses either result.
+- Rename `func_00325B90` -> `__dt__11UnkLightSetFv`; written as `UnkLightSet::~UnkLightSet()` (the
+  slot loop only; the compiler releases the three `igRef`s and frees through a class
+  `operator delete` calling `func_0014F780`): exact (348 bytes), `func_002AB860` (game_2AB7A0)
+  calls it by the new name and stays exact.
+- `func_002C26B0` read only: finding in `docs/game-structs.md` (a non-inline copy constructor of a
+  game vector class defined in game_2BFB00; `func_002F00E0` another class's).

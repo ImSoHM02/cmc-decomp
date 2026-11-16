@@ -174,7 +174,7 @@ void func_0033A190(UnkStageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void __dt__10UnkIntNodeFv(void *node, s32 flags);
 UnkIdList *__ct__10UnkIntListFv(UnkIdList *list);
 void __dt__10UnkIntListFv(UnkIdList *list, s32 flags);
-void func_00341CB0(UnkIdList *list, s32 value);
+s32 func_00341CB0(UnkIdList *list, s32 value);
 s32 func_00341D70(UnkIdList *list, s32 i);
 s32 func_002B17D0(s32 arg0, u16 arg1, u16 arg2);
 s32 func_002B1F30(s32 handle);
