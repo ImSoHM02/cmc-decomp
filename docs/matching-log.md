@@ -8852,3 +8852,18 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - Guarded with rows: `func_0039BF80` (game_39B9F0, colour, 20), `func_00381500` (game_37E970, sched, 41: the game keeps bit-field constants inside a call-free loop), `func_00383EE0` (game_37E970, colour, 5: the first of three unsigned conversions).
 - Row only: `func_003AB870` (game_3A63C0, 118 vs 126; equiv WARN on the NULL+4 load, kept out). `UnkBoardView.ids` (0xE0) added to board.h.
 - Not reached: `func_003A5350` (needs the local table D_00424390 owned: a local `u8 table[36]` copy), `func_003B8F60`, `func_003D6D90` (no m2c draft), `func_00313AC0`.
+
+## types11 (2026-11-17)
+
+- `UnkStageEntry.track` (stage.h) is `UnkTrack *`; the `UnkEntryTrack` views in game_2C3500,
+  game_2D9980, game_35A5E0 and game_39B9F0 are gone and `func_0032F510` takes `UnkTrack *` in
+  game_2C3500/2CB350/2D9980. `UnkTrack::unk9C` is `f32` (game_2D9980 `func_002DB9F0` stores a
+  converted `s16` there; nothing else uses it). game_35A5E0's `setColor` is `unk24`.
+- The views' `UnkColor color` at 0x40 vs `UnkTrack`'s `u8 color[4]`: `func_00360D70` (guarded)
+  copies it as a 4-byte struct in the game; with the array it is four byte stores (97.8% ->
+  60.7%, row). Making it `UnkColor` needs game_337FF0's `color[3]` (out of scope).
+- `UnkLight` (game_32E630): `ref34` is `igRef<igLightStateAttr>`, `color0`/`color1` are
+  `igVec4f`; `func_00335300` (guarded) has no casts left, 93.5% unchanged, checkers OK.
+- `func_002C26B0` is an out-of-line copy constructor: scratch compile of `func_002C25C0` with a
+  class `X` (inline `X(const igVec4f &)`, out-of-line `X(const X &)`) and a by-value `X` to
+  `func_002C2630` is word for word the game's; needs the rename (docs/game-structs.md row).
