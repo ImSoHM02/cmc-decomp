@@ -30,7 +30,6 @@ typedef struct UnkTexture {
 extern "C" {
 UnkTexture *func_0033CB00(void *mem);
 UnkTexture *func_0033CB50(UnkTexture *tex, s16 flags);
-void func_0033CC70(UnkTexture *tex);
 s32 func_0033CFC0(UnkTexture *tex);
 void func_0033D0B0(UnkTexture *tex, igRef<igObjectList> cluts, u16 count);
 void func_0033D510(UnkTexture *tex, igObjectList **cluts, s32 *handles, s16 count);

@@ -238,6 +238,10 @@ extern "C" void func_0033D510(UnkTexture *set, igObjectList **cluts, s32 *handle
     }
 }
 
+extern "C" {
+UnkSlot33D *func_0033D730(UnkSlot33D *slot);
+}
+
 /* Drops both references and clears flag bit 2 when flag bits 0 and 2 are set. */
 extern "C" void func_0033D660(UnkTexture *obj) {
     if ((obj->flags & 1) && (obj->flags & 4)) {
@@ -776,7 +780,6 @@ extern "C" {
 void func_002B6000(UnkLight *light, char *anim);
 void func_00100110(UnkSlot33D *array, UnkSlot33D *(*destructor)(UnkSlot33D *, s32), void (*dealloc)(void *), s32 sized);
 extern s32 D_005032D8;
-UnkSlot33D *func_0033D730(UnkSlot33D *slot);
 void *func_001003A0(void *block, UnkSlot33D *(*constructor)(UnkSlot33D *), UnkSlot33D *(*destructor)(UnkSlot33D *, s32), s32 size, s32 count);
 }
 

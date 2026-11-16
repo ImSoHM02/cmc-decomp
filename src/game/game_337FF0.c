@@ -1441,6 +1441,10 @@ extern "C" UnkTexture *func_0033CB50(UnkTexture *binding, s16 flags) {
     return binding;
 }
 
+extern "C" {
+void func_0033CC70(UnkTexture *tex);
+}
+
 /* Clears a binding unless bit 0 of its flags keeps it, releasing its three references. */
 extern "C" void func_0033CC70(UnkTexture *binding) {
     if (!(binding->flags & 1)) {
