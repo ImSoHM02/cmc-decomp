@@ -934,8 +934,9 @@ s32 func_003BBA50(void *owner) {
         size = 0x1000;
     }
 
-    if (D_00509788 + D_00509790 < D_005097A0 + size) {
-        size = D_00509788 + D_00509790 - D_005097A0;
+    start = D_005097A0;
+    if (start + size > D_00509788 + D_00509790) {
+        size = D_00509788 + D_00509790 - start;
     }
     *(volatile s32 *)0x1000B420 = size / 16;
     *(volatile u32 *)0x1000B410 = D_005097A0;

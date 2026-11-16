@@ -532,18 +532,25 @@ s32 func_003AD6D0(void) {
  * one left off), with its cell and the attack id op[0]; then sets bit 0 of D_005055B0. */
 s32 func_003AD980(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkWaitEntry *e = D_005053B0;
-    UnkActor *actor = D_004FEA30;
+    s32 cell;
+    u8 id;
+    u8 mask;
+    UnkWaitEntry *e;
+    UnkActor *actor;
     u8 i;
-    u8 mask = op[1];
-    u8 id = op[0];
-    s32 cell = (u16)((op[3] << 8) | op[2]);
+    s32 x;
+    s32 z;
 
+    e = D_005053B0;
+    actor = D_004FEA30;
+    mask = op[1];
+    id = op[0];
+    cell = (u16)((op[3] << 8) | op[2]);
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {
             if (mask & (1 << actor->unk136)) {
-                s32 x = (u8)(actor->cur.pos.x / 10.0f);
-                s32 z = (u8)(actor->cur.pos.z / 10.0f);
+                x = (u8)(actor->cur.pos.x / 10.0f);
+                z = (u8)(actor->cur.pos.z / 10.0f);
 
                 if ((u16)cell == D_005033A0->cells[(u8)x + z * D_005033A0->sizes[D_005033A0->size][0]].id) {
                     u8 j;

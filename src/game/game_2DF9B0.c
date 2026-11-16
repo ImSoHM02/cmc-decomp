@@ -771,8 +771,9 @@ s32 func_002E1670(void) {
 s32 func_002E1680(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 code = func_0032E310(op[3], 0);
-    u8 target = ((u32)D_004FE0E0.target - (u32)D_004FEA30) / sizeof(UnkActor);
-    u8 attacker = ((u32)D_004FE0E0.attacker - (u32)D_004FEA30) / sizeof(UnkActor);
+    u32 base = (u32)D_004FEA30;
+    u8 target = ((u32)D_004FE0E0.target - base) / sizeof(UnkActor);
+    u8 attacker = ((u32)D_004FE0E0.attacker - base) / sizeof(UnkActor);
 
     if (attacker == code && D_004FE0E0.targetState.bit14_0) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);

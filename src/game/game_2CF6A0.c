@@ -351,15 +351,21 @@ s32 func_002D03D0(void) {
     return 0x80;
 }
 
-#ifdef NON_MATCHING
 /* Sets the animation op[1] (below 11) on the model of each actor op[0] names. */
 s32 func_002D03E0(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 code = op[0];
-    u8 anim = op[1];
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 i;
+    u8 anim;
+    s32 code;
 
-    for (i = code == 0xFF ? 0 : func_0032E310(code, 0); i >= 0;) {
+    code = op[0];
+    anim = op[1];
+    if (code == 0xFF) {
+        i = 0;
+    } else {
+        i = func_0032E310(code, 0);
+    }
+    while (i >= 0) {
         UnkActor *actor = &D_004FEA30[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000) && anim < 11) {
@@ -370,8 +376,12 @@ s32 func_002D03E0(void) {
             if (i >= 32) {
                 break;
             }
-        } else if (code >= 0x40 && code < 0x80) {
-            i = func_0032E090(code - 0x40, i);
+        } else if (code >= 0x40) {
+            if (code < 0x80) {
+                i = func_0032E090(code - 0x40, i);
+            } else {
+                break;
+            }
         } else {
             break;
         }
@@ -379,9 +389,6 @@ s32 func_002D03E0(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D03E0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D0520);
 
@@ -519,7 +526,6 @@ s32 func_002D1110(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Turns actor D_0048FD40[4] (op[1] of the operands at offset 2) towards its cell's facing:
  * both branches of op[0] do the same. */
 s32 func_002D1130(void) {
@@ -532,7 +538,7 @@ s32 func_002D1130(void) {
     pos[1] = actor->cur.pos.y;
     pos[2] = actor->cur.pos.z;
     op = D_0048FD40.code + 2;
-    angle = func_0032DAA0(D_0048FD40.code[4]);
+    angle = func_0032DAA0(op[2]);
     if (op[0] == 0) {
         func_0032DFF0(op[1], pos);
         func_0032D640(op[1], pos, angle);
@@ -543,9 +549,6 @@ s32 func_002D1130(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1130);
-#endif
 
 /* Saves func_00377CD0 of actor op[0] (op[1] set), or jumps by comparing it with the saved one
  * (op[2..3] if different, op[4..5] if the same; absolute offsets plus 4 or 6). */
