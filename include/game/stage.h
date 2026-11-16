@@ -128,7 +128,7 @@ public:
 
 /* The track at a stage entry's 0xCC (game_32E630's UnkTrack; game_35A5E0 declares the
  * part it uses) and the int list at 0x170 (game_341B00). */
-class UnkEntryTrack;
+class UnkTrack;
 typedef struct UnkIntList UnkIntList;
 
 /* A stage entry (a scene object, 0x188 bytes; func_00335790 constructs its base): flags at
@@ -142,7 +142,7 @@ struct UnkStageEntry {
     /* 0x0B8 */ char pad0B8[8];
     /* 0x0C0 */ void *unkC0;
     /* 0x0C4 */ char pad0C4[8];
-    /* 0x0CC */ UnkEntryTrack *track;
+    /* 0x0CC */ UnkTrack *track;
     /* 0x0D0 */ char pad0D0[0x20];
     /* 0x0F0 */ u32 flags;
     /* 0x0F4 */ u16 id;

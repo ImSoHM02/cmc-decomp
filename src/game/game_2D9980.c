@@ -26,22 +26,6 @@ extern s32 D_0049B890;
 s32 func_002B17D0(s32 arg0, s32 arg1, u16 arg2);
 s32 func_002B1F30(s32 handle);
 }
-/* The part of a stage entry's track these opcodes use. */
-class UnkEntryTrack {
-public:
-    /* 0x00 */ char pad00[0x9C];
-    /* 0x9C */ f32 unk9C;
-    /* 0xA0 */ char padA0[4];
-    /* 0xA4 vtable (game_2C3500 names the slots) */
-    virtual void reset();
-    virtual f32 getTime();
-    virtual void setFrame(f32 frame);
-    virtual s32 setMode(u32 mode);
-    virtual f32 setSpeed(f32 speed);
-    virtual void unk1C();
-    virtual void unk20(s32 arg, f32 a, f32 b);
-    virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-};
 
 /* The object at D_005033A0 (view): a table of stage records and the current index. */
 typedef struct UnkStageTable {
@@ -129,7 +113,7 @@ u16 func_0039BA60(u16 id);
 void *memset(void *p, s32 value, u32 size);
 s32 func_0032E310(s32 code, s32 start);
 s32 func_0032E090(s32 code, s32 start);
-s32 func_0032F510(UnkEntryTrack *track);
+s32 func_0032F510(UnkTrack *track);
 void func_0033AFB0(UnkStageEntry *entry);
 void func_00396940(UnkActor *actor);
 void func_003187D0(u16 flag);
@@ -577,7 +561,7 @@ s32 func_002DB920(void) {
 s32 func_002DB9F0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     UnkActor *actor = &D_004FEA30[func_0032E310(op[0], 0)];
-    UnkEntryTrack *track = D_004869B0->entries[actor->entry]->track;
+    UnkTrack *track = D_004869B0->entries[actor->entry]->track;
 
     if (track != NULL) {
         track->unk9C = (s16)((op[2] << 8) | op[1]);
