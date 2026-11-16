@@ -236,7 +236,6 @@ extern "C" s32 func_00302410(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Sets the volume level D_004FDAD4 from D_0049BE90 (at most 0x7F), sends it and the stereo flag
  * (bit 0 of D_00492640) to the sound driver, and drops the queued command. */
 extern "C" s32 func_00302530(void) {
@@ -260,12 +259,14 @@ extern "C" s32 func_00302530(void) {
     D_004FDAD4 = D_0049BF3C;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
-    sceSifCallRpc(D_0049D700, 0x04080000, 0, &D_004FDAD0, 0x40, &D_0049D6C0, 0x40, NULL, NULL);
+    sceSifCallRpc(D_0049D700, 0x04080000, 0, (void *)&D_004FDAD0, 0x40, (void *)&D_0049D6C0, 0x40,
+                  NULL, NULL);
     stereo = D_00492640 & 1;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
     D_0049D6C0 = stereo;
-    sceSifCallRpc(D_0049D700, 0x011E0000, 0, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
+    sceSifCallRpc(D_0049D700, 0x011E0000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40,
+                  NULL, NULL);
     D_0049BE94 = 0;
     if (D_0049BD87 != 0) {
         D_0049BD8C++;
@@ -276,9 +277,6 @@ extern "C" s32 func_00302530(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302530);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003026B0);
 
