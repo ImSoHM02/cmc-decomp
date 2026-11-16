@@ -222,7 +222,6 @@ s32 func_003B8AF0(UnkFileQueue *q, UnkFileReq *req) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8C70);
 
-#ifdef NON_MATCHING
 /* Copies the n-th loaded request (state 2, unk1C set) among the first count8 to out; returns
  * its slot, or -1. */
 s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n) {
@@ -250,9 +249,6 @@ s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n) {
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8D80);
-#endif
 
 /* Finds the request for (table, index, unk18) among the first count8 (pending) or countC
  * requests; -1 if there is none. */
@@ -918,7 +914,6 @@ s32 func_003BB970(void *owner, UnkAudioPacket *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBA50);
 
-#ifdef NON_MATCHING
 s32 func_003BBBD0(void *owner) {
     u32 end = *(volatile u32 *)0x10000000 + D_00505768;
     while (*(volatile u32 *)0x10000000 < end) {
@@ -926,9 +921,6 @@ s32 func_003BBBD0(void *owner) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBBD0);
-#endif
 
 void func_003BBC40(void) {
     while (1) {

@@ -904,7 +904,6 @@ UnkHitArea *func_003A4B00(UnkHitArea *area) {
     return area;
 }
 
-#ifdef NON_MATCHING
 /* The panel list's deleting destructor written out: deletes the 64 items (func_003A4780), then
  * the list when flags > 0. */
 UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags) {
@@ -922,9 +921,6 @@ UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags) {
     }
     return list;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4B30);
-#endif
 
 extern "C" void func_003A4BC0(UnkPanelList39 *list, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9) {

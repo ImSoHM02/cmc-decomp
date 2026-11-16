@@ -1045,7 +1045,6 @@ void func_0033BB80(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BB80);
 #endif
 
-#ifdef NON_MATCHING
 /* Removes from the game's light set every light of kind bit 2 tagged with the actor's unkF6. */
 extern "C" void func_0033BBF0(UnkActor2 *actor) {
     s32 i;
@@ -1059,9 +1058,6 @@ extern "C" void func_0033BBF0(UnkActor2 *actor) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BBF0);
-#endif
 
 UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
     UnkStageEntry *entry = D_004869B0->entries[index];

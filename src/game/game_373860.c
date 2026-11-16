@@ -849,7 +849,6 @@ extern "C" void func_003776C0(UnkKeyMgr *mgr) {
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" void func_00377720(UnkKeyMgr *mgr) {
     s32 i;
     for (i = 31; i >= 0; i--) {
@@ -859,9 +858,6 @@ extern "C" void func_00377720(UnkKeyMgr *mgr) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377720);
-#endif
 
 extern "C" void func_003777A0(void) {
 }

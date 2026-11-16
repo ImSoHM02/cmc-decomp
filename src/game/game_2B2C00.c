@@ -559,7 +559,6 @@ extern "C" UnkCamSlots *func_002B49A0(UnkCamSlots *slots, s16 flag) {
     return slots;
 }
 
-#ifdef NON_MATCHING
 /* NonMatching: the game pads the loop's join label after a branch-likely (difference 33's open case); see docs/hard-functions.md */
 /* Draws every node of the slots (func_002B38F0) unless the slots are hidden. */
 extern "C" void func_002B4A40(UnkCamSlots *slots) {
@@ -572,9 +571,6 @@ extern "C" void func_002B4A40(UnkCamSlots *slots) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4A40);
-#endif
 
 UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index) {
     if (index < 6) {

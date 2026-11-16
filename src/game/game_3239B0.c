@@ -809,7 +809,6 @@ void func_003266C0(UnkLightSet *set) {
     set->ref20C = (igObject *)NULL;
 }
 
-#ifdef NON_MATCHING
 void func_00326750(UnkLightSet *set, s32 layer) {
     s32 i;
     for (i = 0; i < set->activeCount; i++) {
@@ -822,9 +821,6 @@ void func_00326750(UnkLightSet *set, s32 layer) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326750);
-#endif
 
 void *func_00326800(UnkLightSet *set, void *child) {
     if (set->ref204._ptr) {

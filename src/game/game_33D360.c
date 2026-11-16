@@ -999,7 +999,6 @@ extern "C" UnkRec33D *func_0033FF40(UnkRec33D *rec) {
     return rec;
 }
 
-#ifdef NON_MATCHING
 /* NonMatching: the game pads the loop's join label after a branch-likely (difference 33's open case); see docs/hard-functions.md */
 extern "C" void func_00340150(UnkRec33D *rec, s32 index);
 
@@ -1017,9 +1016,6 @@ UnkRec33D::~UnkRec33D() {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", __dt__9UnkRec33DFv);
-#endif
 
 void func_00340030(UnkBitset *set, s32 arg1, u16 count) {
     s32 size;

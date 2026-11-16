@@ -131,7 +131,6 @@ void func_003B8510(void);
 UnkLoader *func_003B8540(UnkLoader *loader);
 }
 
-#ifdef NON_MATCHING
 s32 func_003B1960(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkActor *actor;
@@ -153,9 +152,6 @@ s32 func_003B1960(void) {
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B1960);
-#endif
 
 s32 func_003B1A50(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;

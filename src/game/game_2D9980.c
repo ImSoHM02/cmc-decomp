@@ -1265,7 +1265,6 @@ s32 func_002DE7A0(u8 slot, s32 size) {
     return D_004935B0[slot];
 }
 
-#ifdef NON_MATCHING
 void func_002DE860(void) {
     s32 i;
 
@@ -1281,9 +1280,6 @@ void func_002DE860(void) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DE860);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DE910);
 

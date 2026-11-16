@@ -182,7 +182,6 @@ extern "C" UnkStageEntry *func_002C4410(UnkLink2C *link) {
 }
 
 /* only a second nop before the inner loop's head is left (row in docs/hard-functions.md) */
-#ifdef NON_MATCHING
 /* Script opcode: waits (0x80) while any stage entry with the id func_002AF9B0(op[0..1]), or any
  * entry chained after one, has a track still running (func_0032F510 0). */
 extern "C" s32 func_002C4420(void) {
@@ -203,9 +202,6 @@ extern "C" s32 func_002C4420(void) {
     D_0048FD40.pos += 2;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4420);
-#endif
 
 /* the loop is solved (entryAt); left: the lone nop before the increment (difference 33/4) */
 /* Script opcode: renames stage entries: with op[0] > 0 an entry with id op[3..4] gets the id
@@ -433,7 +429,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C58A0);
 
 extern "C" void func_002C58A0(UnkStageEntry *entry);
 extern "C" void func_002C5BD0(UnkStageEntry *entry);
-#ifdef NON_MATCHING
 /* Script opcode: resumes (op[2] != 0) or pauses the track of every stage entry with the id
  * func_002AF9B0(op[0..1]), and the entries linked after it (func_002C58A0, func_002C5BD0). */
 extern "C" s32 func_002C5A30(void) {
@@ -462,9 +457,6 @@ extern "C" s32 func_002C5A30(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5A30);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5BD0);
 

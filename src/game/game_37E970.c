@@ -403,7 +403,6 @@ s32 func_00380D50(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00380D50);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_00380E00(void) {
     s32 i;
     for (i = 0; i < 2; i++) {
@@ -418,9 +417,6 @@ s32 func_00380E00(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00380E00);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00380EA0);
 
@@ -512,7 +508,6 @@ s32 func_00381760(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_003817E0(void) {
     s32 i;
     for (i = 0x321; i < 0x33A; i++) {
@@ -527,9 +522,6 @@ s32 func_003817E0(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003817E0);
-#endif
 
 s32 func_003818C0(void) {
     D_00493350.ids[D_0048FDE0.vars.side] = 0xFFFF;

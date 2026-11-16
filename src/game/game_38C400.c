@@ -811,7 +811,6 @@ void *func_00396470(void *node, UnkActor *actor) {
     return node;
 }
 
-#ifdef NON_MATCHING
 /* Marks the palette of every texture bound in `node`'s first attribute list dirty and returns
  * the last one's colour data (func_00396470 writes its first entry). */
 UnkNodeColor *func_00396770(void *node) {
@@ -835,9 +834,6 @@ UnkNodeColor *func_00396770(void *node) {
 extern "C" {
 void func_00396840(void);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396770);
-#endif
 
 void func_00396840(void) {
 }
