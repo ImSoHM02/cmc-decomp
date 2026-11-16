@@ -812,7 +812,6 @@ s32 func_002FF0F0(s32 arg0) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF0F0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_002FF220(void) {
     s32 i;
     for (i = 0; i < 8; i++) {
@@ -820,7 +819,7 @@ s32 func_002FF220(void) {
             while (sceSifCheckStatRpc(D_0049D700) != 0) {
             }
             D_0049D6C0 = i + 1;
-            sceSifCallRpc(D_0049D700, 0x01140000, 0, &D_0049D6C0, 0x10, &D_0049D6C0, 0x40, NULL, NULL);
+            sceSifCallRpc(D_0049D700, 0x01140000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
             D_0049BB80.voiceGroups[i] = 0xFF;
             D_0049BB80.voiceIds[i] = 0xFF;
             D_0049BB80.voiceLevels[i] = 0;
@@ -828,9 +827,6 @@ s32 func_002FF220(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF220);
-#endif
 
 s32 func_002FF330(s32 arg0, f32 volume, s32 arg1, s32 arg2) {
     func_002FF370(arg0, 0x3C, (s32)(127.0f * volume) & 0xFF, arg1, arg2);
@@ -841,7 +837,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF370);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF500);
 
-#ifdef NON_MATCHING
 void func_002FF680(void) {
     s32 i;
     for (i = 0; i < 5; i++) {
@@ -852,13 +847,10 @@ void func_002FF680(void) {
             command[2] = 0x11223344;
             while (sceSifCheckStatRpc(D_0049D700) != 0) {
             }
-            sceSifCallRpc(D_0049D700, 0x04180000, 0, command, 0x40, &D_0049D6C0, 0x40, NULL, NULL);
+            sceSifCallRpc(D_0049D700, 0x04180000, 0, (void *)command, 0x40, (void *)&D_0049D6C0, 0x40, NULL, NULL);
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF680);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF750);
 
