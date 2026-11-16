@@ -465,12 +465,11 @@ s32 func_0037ACE0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_0037AD60(void) {
     u16 start = D_004934C8.menu.index;
     s32 i;
     for (i = 0; i < D_004934C8.menu.count; i++) {
-        D_004934C8.menu.index = D_004934C8.menu.index % D_004934C8.menu.count;
+        D_004934C8.menu.index %= D_004934C8.menu.count;
         if (!(D_004FEA30[D_004933B0[D_004934C8.menu.index]].flags & 1)) {
             break;
         }
@@ -491,9 +490,6 @@ s32 func_0037AD60(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037AD60);
-#endif
 
 s32 func_0037AE80(void) {
     D_00493370.unk2_0 = D_0048FD40.code[D_0048FD40.pos];
