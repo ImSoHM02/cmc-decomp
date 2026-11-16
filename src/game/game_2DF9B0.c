@@ -253,10 +253,9 @@ s32 func_002E0110(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002E0230(void) {
-    UnkActor *actor = D_004FEA30;
     u8 i;
+    UnkActor *actor = D_004FEA30;
 
     for (i = 0; i < 32; i++, actor++) {
         if (actor->unk1F5 > 0) {
@@ -272,9 +271,6 @@ s32 func_002E0230(void) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002E0230);
-#endif
 
 s32 func_002E02F0(void) {
     D_0048FDE0.vars.side++;

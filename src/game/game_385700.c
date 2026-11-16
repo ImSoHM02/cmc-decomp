@@ -382,11 +382,10 @@ s32 func_00387200(void) {
     }
 }
 
-#ifdef NON_MATCHING
 s32 func_003872C0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 count = 0;
     s32 i;
+    s32 count = 0;
 
     for (i = 0; i < 0x578; i++) {
         if (D_0048FDE0.parts[i].present && D_0048FDE0.parts[i].flag12) {
@@ -401,9 +400,6 @@ s32 func_003872C0(void) {
         return 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003872C0);
-#endif
 
 s32 func_00387380(void) {
     D_004934B4 = (UnkShopStats *)func_0014F420(0x22);
@@ -607,13 +603,12 @@ s32 func_00387EF0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00387EF0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_00388020(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 count = 0;
     u8 first = 1;
-    u8 last = 0x10;
     u8 side = op[0];
+    u8 last = 0x10;
     s32 i;
 
     if (side == 1) {
@@ -634,9 +629,6 @@ s32 func_00388020(void) {
         return 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00388020);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_00388150(void) {

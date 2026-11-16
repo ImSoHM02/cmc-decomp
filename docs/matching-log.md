@@ -8831,3 +8831,8 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - `func_00300310`: code selection has the source order; the pre-allocation scheduler puts `sw zero, D_0049BE94` (height 1) before `addiu 0x81` (height 2) and the `lbu` (deadline 0). No source order helps.
 - `func_002FFBC0`: 14 to 2 diff with `if ((p = D_0049BD8C) == D_0049BE90)` (game105): the named `p` colours first. Left: the `D_0049BE90`/`D_0049BD90` hoisted pair order before the loop.
 - `func_003060A0` (game_300F70): 8 diff; `--sim`: the ternary's flag temp must be created before the element load.
+
+## nearmiss3
+- Exact (game, under -al3): `func_00373750` (game_36EB00, 272 bytes; a separate `j` for the second loop), `func_0037AD60` (game_378090, 288; `index %= count` on the `u16`s gives `divu`, `index = index % count` gives `div`), `func_0030BB20` (game_309F50, 188), `func_00388020` (game_385700, 304), `func_003872C0` (game_385700, 192), `func_00349C20` (game_341B00, 568) and `func_002E0230` (game_2DF9B0, 184), all by declaration order (declsweep --split-init; `func_00349C20` needed two swaps by hand after its hill climb).
+- Guarded, lowered: `func_0032E9E0` 16 to 9 (the inline's rounded count in its own local declared after `size`; equiv_check and behav_check OK).
+- Re-measured, rows noted: `func_0033B840` (4), `func_0037D650` (8), `func_00343AF0` (1, `daddiu`), `func_00320530` (7), `func_0031FF90` (11), `func_003A8B30` (5), `func_003406A0` (4), `func_00340950` (6), `func_003ACF90` (76), `func_003842E0` (4), `func_003524A0` (1), `func_00331F40` (19), `func_00359940` (22), `func_00335580` (15), `func_00318E30` (4), `func_002B62B0` (6), `func_0037D5E0` (4), `func_003572C0` (3), `func_003404D0` (15), `func_002B1080` (16).

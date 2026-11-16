@@ -1067,16 +1067,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349960);
 #endif
 
 /* Script opcode: a box of the operands' size (rounded up to 8) centred on the screen. */
-#ifdef NON_MATCHING
 s32 func_00349C20(UnkTextBuf *pkt, s32 arg1, u8 *ops) {
-    u8 kind = ops[0];
-    u16 text = ops[2] << 8 | ops[1];
-    s32 width = ((ops[4] << 8 | ops[3]) + 7) / 8 * 8;
-    s32 height = ((ops[6] << 8 | ops[5]) + 7) / 8 * 8;
-    s32 x = 0x140 - width / 2;
-    u16 dx = ops[8] << 8 | ops[7];
-    s32 y = (u16)(ops[10] << 8 | ops[9]);
+    s32 x;
+    u8 kind;
+    s32 width;
     s32 columns;
+    s32 height;
+    u16 text;
+    u16 dx;
+    s32 y;
+
+    kind = ops[0];
+    text = ops[2] << 8 | ops[1];
+    width = ((ops[4] << 8 | ops[3]) + 7) / 8 * 8;
+    height = ((ops[6] << 8 | ops[5]) + 7) / 8 * 8;
+    x = 0x140 - width / 2;
+    dx = ops[8] << 8 | ops[7];
+    y = (u16)(ops[10] << 8 | ops[9]);
 
     if (ops[11] == 0) {
         pkt->data[pkt->writePos++] = 0x9D;
@@ -1101,9 +1108,6 @@ s32 func_00349C20(UnkTextBuf *pkt, s32 arg1, u8 *ops) {
     D_0048FD40.pos += 12;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349C20);
-#endif
 
 /* A 16-pixel-cornered box at (x, y), w by h: its corners, edges and middle. */
 #ifdef NON_MATCHING

@@ -487,13 +487,12 @@ void func_0030BB00(UnkTextBuf *buf) {
     buf->data[buf->writePos++] = 0x1F;
 }
 
-#ifdef NON_MATCHING
 u8 *func_0030BB20(UnkTextBuf *buf) {
     u8 *src = &buf->data[buf->readPos];
     void *mem = func_0014F420(sizeof(UnkTextLine));
     UnkTextLine *line = (UnkTextLine *)mem;
-    u8 *start;
     u8 *p;
+    u8 *start;
 
     if (mem != NULL) {
         line = func_0030F6E0((UnkTextLine *)mem);
@@ -507,9 +506,6 @@ u8 *func_0030BB20(UnkTextBuf *buf) {
     func_0030F720(line, 1);
     return src;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030BB20);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030BBE0);
 
