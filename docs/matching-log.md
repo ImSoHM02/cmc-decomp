@@ -8867,3 +8867,6 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - `func_002C26B0` is an out-of-line copy constructor: scratch compile of `func_002C25C0` with a
   class `X` (inline `X(const igVec4f &)`, out-of-line `X(const X &)`) and a by-value `X` to
   `func_002C2630` is word for word the game's; needs the rename (docs/game-structs.md row).
+- Open tension: `func_002C24B0` passes `func_002C26B0`'s return straight to `func_002C25C0` (so 25C0's
+  parameter looks like the by-value class), but a by-value `X pos` in 25C0 compiles to the copy call
+  alone, without the game's inline copy into 0x20 first (scratch build/types11/vt2.c).
