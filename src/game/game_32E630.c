@@ -106,12 +106,6 @@ typedef struct UnkLight {
     UnkLight();
 } UnkLight;
 
-/* The two lights at 0x58 of a stage entry's object at 0x10C (func_00335730, game_2AB7A0). */
-typedef struct UnkLightSet {
-    /* 0x00 */ char pad00[0x58];
-    /* 0x58 */ UnkLight *lights[2];
-} UnkLightSet;
-
 /* A scene graph node: virtual 0x58 returns a child. */
 class UnkSceneNode : public igObject {
 public:
@@ -120,6 +114,14 @@ public:
 };
 
 typedef igRef<UnkSceneNode> UnkNodeRef;
+
+/* The two lights at 0x58 of a stage entry's object at 0x10C (func_00335730, game_2AB7A0),
+ * after eleven object references and eleven scene nodes (destructor func_00335150). */
+typedef struct UnkLightSet {
+    /* 0x00 */ UnkObjRef refs[11];
+    /* 0x2C */ UnkNodeRef nodes[11];
+    /* 0x58 */ UnkLight *lights[2];
+} UnkLightSet;
 
 /* The node list func_001E8A50 makes: a count at 0x08 and the nodes at 0x10. */
 typedef struct UnkSceneList {
@@ -258,6 +260,12 @@ s32 func_00337120(UnkScene *scene);
 s32 func_00337140(UnkScene *scene);
 
 UnkLight *func_00334D60(UnkLight *light, s32 flags);
+void func_00317000(UnkSceneNode *parent, UnkSceneNode *node);
+void func_00214590(UnkSceneNode *parent, igObject *object);
+void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
+void func_00278E10(void);
+void func_00278E90(void);
+UnkLightSet *func_00335150(UnkLightSet *set, s32 flags);
 void func_00335730(UnkLightSet *set);
 UnkScene *func_00335A00(UnkScene *scene, s32 flags);
 void func_003324D0(UnkAnimTrack *track);
@@ -848,7 +856,35 @@ UnkObjRef *func_00335140(UnkObjRef *ref) {
     return ref;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335150);
+/* The light set's deleting destructor written out: each node is detached from its parent
+ * (child 0) with its reference and both are released, then the two lights are destroyed
+ * and the two reference arrays' destructors run. */
+UnkLightSet *func_00335150(UnkLightSet *set, s32 flags) {
+    if (set != NULL) {
+        s32 i;
+        for (i = 0; i < 11; i++) {
+            if (set->nodes[i] != NULL) {
+                UnkSceneNode *parent = set->nodes[i]->child(0);
+                func_00317000(parent, set->nodes[i]);
+                func_00214590(parent, set->nodes[i]);
+                func_00214590(parent, set->refs[i]);
+                set->nodes[i] = NULL;
+                set->refs[i] = NULL;
+            }
+        }
+        for (i = 0; i < 2; i++) {
+            if (set->lights[i] != NULL) {
+                func_00334D60(set->lights[i], 1);
+            }
+        }
+        __destroy_arr(set->nodes, func_00278E10, 4, 11);
+        __destroy_arr(set->refs, func_00278E90, 4, 11);
+        if ((s16)flags > 0) {
+            func_0014F780(set);
+        }
+    }
+    return set;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335300);
 
