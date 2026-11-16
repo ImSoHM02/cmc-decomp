@@ -21,6 +21,9 @@ extern u16 D_0048FF40;
 extern u8 D_0049D6BA;
 extern u8 D_0049D6BB;
 }
+extern "C" {
+u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
+}
 /* The record D_004934B4 points to (game_34A070's UnkShopStats). */
 typedef struct UnkFlagsObj UnkFlagsObj;
 
@@ -851,7 +854,59 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00388900);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003889F0);
 
+#ifdef NON_MATCHING
+s32 func_00388E20(void) {
+    u16 shown = 0;
+    u16 owned = 0;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u16 total = 0;
+    u16 *ids = (u16 *)func_0030BEF0(D_004FDFD0->msgs, 9, 8, NULL);
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 0x118; i++) {
+        u16 id = ids[i];
+
+        if (id == 0xFFFF) {
+            break;
+        }
+        if ((D_00417800[id][1] & 0xF) == D_004934C8.menu.values[0]) {
+            D_004934B8[shown] = 0xFFFF;
+            for (j = 0; j < 5; j++) {
+                if (D_0048FDE0.parts[id * 5 + j].present) {
+                    owned++;
+                    D_004934B8[shown] = id;
+                    break;
+                }
+            }
+            shown++;
+        } else {
+            for (j = 0; j < 5; j++) {
+                if (D_0048FDE0.parts[id * 5 + j].present) {
+                    owned++;
+                    break;
+                }
+            }
+        }
+        total++;
+    }
+    D_004934B4->unk1E = owned;
+    D_004934B4->unk20 = total;
+    if (op[0] == 0) {
+        D_004934C8.menu.index = 0;
+        D_004934C8.menu.count = shown;
+    } else {
+        D_004934C8.menu.count = shown;
+        while (D_004934C8.menu.index >= D_004934C8.menu.count) {
+            D_004934C8.menu.index = D_004934C8.menu.count - 1;
+        }
+    }
+    D_0048FD40.pos++;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00388E20);
+#endif
 
 s32 func_00389040(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
