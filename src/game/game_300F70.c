@@ -603,9 +603,32 @@ extern "C" void func_00305DA0(UnkMgr3A88 *mgr) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305E40);
+extern "C" s32 func_00305E40(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
+    s32 i = 0;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305E80);
+    while (mgr->objs[i] != obj) {
+        i++;
+    }
+    return i;
+}
+//== func_00305E80
+extern "C" UnkMsgWindow300 *func_00305E80(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
+    s32 i = 0;
+
+    while (mgr->objs[i] != obj) {
+        i++;
+    }
+    return mgr->msgs->windows[i];
+}
+
+extern "C" UnkMsgWindow300 *func_00305E80(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
+    s32 i = 0;
+
+    while (mgr->objs[i] != obj) {
+        i++;
+    }
+    return mgr->msgs->windows[i];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305EC0);
 
