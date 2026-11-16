@@ -8712,6 +8712,12 @@ Three tools from the owner's request: a declaration-order sweeper, kinds for har
 - `func_003A4EF0` shows the game reloading `D_005033A0` and two item bytes in call-free, store-free nested loops where the build's compiler hoists them (load_hoist, cpatch9): a counter-example for the compiler lane.
 - `func_00377570`: a by-value 4-byte struct key gives the callee's `a1` spill exactly but costs the caller `func_00377390` a 16-byte frame temp.
 
+## gamefree10
+
+- `func_00335150` (game_32E630, 428 bytes) exact: the light set's destructor written out (each node detached from child 0 of itself with its reference, both released, the two lights destroyed, `__destroy_arr` on both reference arrays). `__destroy_arr`'s `void (*)(void)` prototype (game_31DE60's) for the game's `a0`-then-`a1` order; the `void *` one swaps them. `UnkLightSet` got `refs[11]`/`nodes[11]`; `UnkLight.ref30`/`ref38` typed `igRef<igLightAttr>`/`igRef<igLightStateAttr>`.
+- Guarded: `func_00335580` (15 lines, colour), `func_002C73D0` (66, slot and the list choice), `func_002C7590` (122, sched), `func_003A7500` (75, the owner re-read).
+- Rows only: `func_00323E30` and `func_003259B0` (constructors: renames needed), `func_002C53C0` (difference 13).
+
 ## gamefree9
 
 - `func_003A4CC0` (game_39B9F0, 356 bytes) exact: a random free panel item with the given id gets two values; `(u8)id == p->unk00` (operand order) and `count > 1` for the game's `slti $at` in the `bne` slot (`>= 2` put it in `v1`). `UnkPanelItem39.unk0C` added.
