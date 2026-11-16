@@ -111,7 +111,7 @@ typedef struct UnkPlacement {
     /* 0x34 */ igMatrix44f m;
 } UnkPlacement;
 
-extern "C" UnkVec4 *func_002C26B0(UnkVec4 *dst, const UnkVec4 *src);
+extern "C" UnkVec4 *__ct__11UnkWorldPosFRC11UnkWorldPos(UnkVec4 *dst, const UnkVec4 *src); /* UnkWorldPos's copy constructor (game/worldpos.h) */
 
 extern "C" {
 
@@ -792,8 +792,8 @@ extern "C" UnkPlacementEx *func_002EFEC0(UnkPlacementEx *dst, const UnkPlacement
     dst->unk7C = src->unk7C;
     func_002F0010(&dst->f0, &src->f0);
     func_002F0010(&dst->f1, &src->f1);
-    func_002C26B0(&dst->v0, &src->v0);
-    func_002C26B0(&dst->v1, &src->v1);
+    __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->v0, &src->v0);
+    __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->v1, &src->v1);
     dst->unk108 = src->unk108;
     dst->unk118 = src->unk118;
     dst->unk11C = src->unk11C;
@@ -827,9 +827,9 @@ extern "C" UnkFloat12 *func_002F0010(UnkFloat12 *dst, const UnkFloat12 *src) {
 }
 
 extern "C" UnkPlacement *func_002F0080(UnkPlacement *dst, const UnkPlacement *src) {
-    func_002C26B0(&dst->a, &src->a);
+    __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->a, &src->a);
     func_002F00E0(&dst->b, &src->b);
-    func_002C26B0(&dst->c, &src->c);
+    __ct__11UnkWorldPosFRC11UnkWorldPos(&dst->c, &src->c);
     dst->flags = src->flags;
     func_001D9F90(&dst->m, &src->m);
     return dst;

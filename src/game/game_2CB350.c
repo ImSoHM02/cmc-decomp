@@ -1114,7 +1114,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE980);
 extern "C" {
 igVec4f func_00377A30(UnkActor *actor);
 s8 func_002C25C0(UnkBoard *board, igVec4f *pos);
-igVec4f *func_002C26B0(igVec4f *dst, const igVec4f *src);
+igVec4f *__ct__11UnkWorldPosFRC11UnkWorldPos(igVec4f *dst, const igVec4f *src); /* UnkWorldPos's copy constructor (game/worldpos.h) */
 }
 
 /* Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not
@@ -1141,7 +1141,7 @@ s32 func_002CEAA0(void) {
             UnkBoard *board = D_005033A0;
             igVec4f copy(target);
             igVec4f out;
-            target.y = 1.25f * func_002C25C0(board, func_002C26B0(&out, &copy));
+            target.y = 1.25f * func_002C25C0(board, __ct__11UnkWorldPosFRC11UnkWorldPos(&out, &copy));
             func_002B03F0((UnkStageEntry *)actor, &target, time, flags);
         }
         i++;
