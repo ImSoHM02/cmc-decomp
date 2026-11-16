@@ -8807,7 +8807,7 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - Types: `UnkLightSet.ref208`/`ref20C` as `igRef<igLightingStateAttr>`/`igRef<igLightStateSet>`; `UnkEffect.refC`/`ref10` plain `igObject *` (the constructor stores 0 without default-constructing them), 0x18/0x2018 `igVec4f[512]`; `func_00325D30` takes `igVec4f *dir`; `func_003239B0` returns `igRef<igObject>`.
 
 ## rpc2 (2026-11-17)
-- Exact (game_2FC0B0, bare): `func_002FF220` (264 B), `func_002FF680` (196 B), with the `(void *)` casts on the `sceSifCallRpc` buffers (gamefree11, rpc1).
+- Exact (game_2FC0B0, bare): `func_002FF220` (260 B), `func_002FF680` (196 B), with the `(void *)` casts on the `sceSifCallRpc` buffers (gamefree11, rpc1).
 - `func_002FF0F0`: with the casts 62 diff; the game masks the id twice (`andi v1,a0,0xff; andi s2,v1,0xff`), shifting the wait loop's alignment. `u32 id`, `u8 id = arg0`, `u8 id = arg0 & 0xFF`: one `andi`. Guarded, row "loops".
 - `func_002FEC40` guarded (12 diff, colour) with `func_002FEB30` defined `inline` (ruling rpc1); `func_002FEB30` stays exact out of line (full build OK). mwdump `--sim`: the inlined `volume` vreg must sit between the outer and inner offsets.
 - `sceSdRemote` tie (`func_002FDCB0`, `func_002FCF60`, `func_00300B60`, `func_00302C70`): `--sched` dump: the pre-allocation scheduler issues `addiu a0,1` (earliest 2, after the `zext` reading `a0`) ahead of the ready `ori a1,0x8010`; post-allocation keeps the list order. `0x8010U`: no change. Compiler scheduler-model question.
