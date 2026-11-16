@@ -78,7 +78,6 @@ s32 func_0036A6A0(UnkBoardView *board, s32 index, s32 side);
 void func_0036A710(UnkBoardView *board, s32 index, s32 side, s8 amount);
 s32 func_0036A820(UnkBoardView *board, s32 x, s32 y, s32 side);
 void func_0036A8B0(UnkBoardView *board, s32 x, s32 y, s32 side, s8 amount);
-s32 func_0036AA20(void *self, s32 tile, s32 side);
 s32 func_0036AA70(void *self, s32 side);
 s32 func_0036BE80(void *self, s32 id);
 s32 func_0036BEC0(void *self, s32 id);
@@ -637,7 +636,7 @@ void func_0036A8B0(UnkBoardView *board, s32 x, s32 y, s32 side, s8 amount) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A8B0);
 #endif
 
-s32 func_0036AA20(void *self, s32 tile, s32 side) {
+s32 func_0036AA20(UnkBoardView *board, s32 tile, s32 side) {
     s32 base = D_004206D0[tile][side];
     s32 value;
 
