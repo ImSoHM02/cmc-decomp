@@ -70,7 +70,7 @@ typedef struct UnkPanelList {
 
 /* A board cell (0x10 bytes; view): flag 0x40 marks the cells func_003AC870 picks from. */
 typedef struct UnkBoardCell3AC {
-    /* 0x00 */ char pad00[2];
+    /* 0x00 */ u16 id; /* func_003AD980 */
     /* 0x02 */ u16 flags;
     /* 0x04 */ char pad04[8];
     /* 0x0C */ s8 height;
@@ -469,7 +469,50 @@ s32 func_003AD6D0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode: marks wait entries for the actors with bit unk136 set in op[1] standing on a
+ * board cell whose id is op[2..3]: each such actor takes the next free entry (from where the last
+ * one left off), with its cell and the attack id op[0]; then sets bit 0 of D_005055B0. */
+s32 func_003AD980(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkWaitEntry *e = D_005053B0;
+    UnkActor *actor = D_004FEA30;
+    u8 i;
+    u8 mask = op[1];
+    u8 id = op[0];
+    s32 cell = (u16)((op[3] << 8) | op[2]);
+
+    for (i = 0; i < 32; i++, actor++) {
+        if (actor->flags & 1) {
+            if (mask & (1 << actor->unk136)) {
+                s32 x = (u8)(actor->cur.pos.x / 10.0f);
+                s32 z = (u8)(actor->cur.pos.z / 10.0f);
+
+                if ((u16)cell == D_005033A0->cells[(u8)x + z * D_005033A0->sizes[D_005033A0->size][0]].id) {
+                    u8 j;
+
+                    for (j = 0; j < 32; j++, e++) {
+                        if (!(e->flags & 1)) {
+                            e->flags |= 1;
+                            e->flags |= 2;
+                            e->flags |= 4;
+                            e->cellX = x;
+                            e->cellZ = z;
+                            e->id = id;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    D_005055B0 |= 1;
+    D_0048FD40.pos += 4;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AD980);
+#endif
 
 s32 func_003ADB80(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;

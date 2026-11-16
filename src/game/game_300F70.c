@@ -195,6 +195,9 @@ extern "C" s32 func_00302400(void) {
     return 1;
 }
 
+extern "C" s32 sceSifCheckStatRpc(void *client);
+extern "C" s32 sceSifCallRpc(void *client, u32 cmd, s32 mode, void *send, s32 sendSize, void *recv,
+                             s32 recvSize, void *done, void *arg);
 /* Counts the queue's delay (D_0049BD84, reloaded from D_0049BE90) down and drops the command at
  * the ring's read pointer when it runs out; with no delay set, drops it at once. */
 extern "C" s32 func_00302410(void) {
@@ -233,9 +236,109 @@ extern "C" s32 func_00302410(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302530);
+extern "C" s32 func_00302FC0(void);
+extern "C" s32 func_002FE830(s32 arg0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003026B0);
+/* Sets the volume level D_004FDAD4 from D_0049BE90 (at most 0x7F), sends it and the stereo flag
+ * (bit 0 of D_00492640) to the sound driver, and drops the queued command. */
+extern "C" s32 func_00302530(void) {
+    extern u8 D_0049BE90;
+    extern s16 D_0049BF3C;
+    extern s32 D_004FDAD0;
+    extern s32 D_004FDAD4;
+    extern u8 D_00492640;
+    extern s32 D_0049D6C0;
+    extern char D_0049D700[];
+    extern s32 D_0049BE94;
+    extern u8 D_0049BD87;
+    extern s32 *D_0049BD8C;
+    extern s32 D_0049BD90[];
+    s32 stereo;
+
+    D_0049BF3C = D_0049BE90;
+    if (D_0049BF3C > 0x7F) {
+        D_0049BF3C = 0x7F;
+    }
+    D_004FDAD4 = D_0049BF3C;
+    while (sceSifCheckStatRpc(D_0049D700) != 0) {
+    }
+    sceSifCallRpc(D_0049D700, 0x04080000, 0, (void *)&D_004FDAD0, 0x40, (void *)&D_0049D6C0, 0x40,
+                  NULL, NULL);
+    stereo = D_00492640 & 1;
+    while (sceSifCheckStatRpc(D_0049D700) != 0) {
+    }
+    D_0049D6C0 = stereo;
+    sceSifCallRpc(D_0049D700, 0x011E0000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40,
+                  NULL, NULL);
+    D_0049BE94 = 0;
+    if (D_0049BD87 != 0) {
+        D_0049BD8C++;
+        if (D_0049BD8C == (s32 *)&D_0049BE90) {
+            D_0049BD8C = D_0049BD90;
+        }
+        D_0049BD87--;
+    }
+    return 1;
+}
+
+/* Runs the queued song command in byte 1 of the command word D_0049BE90: 0 and 1 hand it to
+ * func_00302FC0; 2 toggles the song state D_0049BF46 between 0x81 and 0x84 (driver commands
+ * 0x0106 and 0x0105); 4 sends 0x0107, calls func_002FE830(0x80) and sets the state to 0x85. All
+ * but 0 and 1 then drop the command. */
+extern "C" s32 func_003026B0(void) {
+    extern u32 D_0049BE90;
+    extern u16 D_0049BF46;
+    extern s32 D_0049D6C0;
+    extern char D_0049D700[];
+    extern s32 D_0049BE94;
+    extern u8 D_0049BD87;
+    extern s32 *D_0049BD8C;
+    extern s32 D_0049BD90[];
+
+    switch ((u8)(D_0049BE90 >> 8)) {
+    case 0:
+        return func_00302FC0();
+    case 1:
+        return func_00302FC0();
+    case 2:
+        if (D_0049BF46 == 0x81) {
+            D_0049BF46 = 0x84;
+            while (sceSifCheckStatRpc(D_0049D700) != 0) {
+            }
+            D_0049D6C0 = 0;
+            sceSifCallRpc(D_0049D700, 0x01060000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0,
+                          0x40, NULL, NULL);
+        } else if (D_0049BF46 == 0x84) {
+            D_0049BF46 = 0x81;
+            while (sceSifCheckStatRpc(D_0049D700) != 0) {
+            }
+            D_0049D6C0 = 0;
+            sceSifCallRpc(D_0049D700, 0x01050000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0,
+                          0x40, NULL, NULL);
+        }
+        break;
+    case 3:
+        break;
+    case 4:
+        while (sceSifCheckStatRpc(D_0049D700) != 0) {
+        }
+        D_0049D6C0 = 0;
+        sceSifCallRpc(D_0049D700, 0x01070000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0,
+                      0x40, NULL, NULL);
+        func_002FE830(0x80);
+        D_0049BF46 = 0x85;
+        break;
+    }
+    D_0049BE94 = 0;
+    if (D_0049BD87 != 0) {
+        D_0049BD8C++;
+        if (D_0049BD8C == (s32 *)&D_0049BE90) {
+            D_0049BD8C = D_0049BD90;
+        }
+        D_0049BD87--;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302900);
 
@@ -603,9 +706,23 @@ extern "C" void func_00305DA0(UnkMgr3A88 *mgr) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305E40);
+extern "C" s32 func_00305E40(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
+    s32 i = 0;
 
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305E80);
+    while (mgr->objs[i] != obj) {
+        i++;
+    }
+    return i;
+}
+
+extern "C" UnkMsgWindow300 *func_00305E80(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
+    s32 i = 0;
+
+    while (mgr->objs[i] != obj) {
+        i++;
+    }
+    return mgr->msgs->windows[i];
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305EC0);
 

@@ -691,9 +691,125 @@ s32 func_00388150(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00388150);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003882E0);
+#ifdef NON_MATCHING
+s32 func_003882E0(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 count = 0;
+    u8 on = 0;
+    s32 i;
+    s32 id = (u16)((op[3] << 8) | op[2]);
+    u8 mode = op[4];
+    u8 want = op[5];
 
+    for (i = 0; i < 50; i++) {
+        if (D_0048FDE0.items[i].present && D_0048FDE0.items[i].id == id) {
+            count++;
+        }
+    }
+    switch (mode & 0x7F) {
+    case 0:
+        if (count == want) {
+            on = 1;
+        }
+        break;
+    case 1:
+        if (count >= want) {
+            on = 1;
+        }
+        break;
+    case 2:
+        if (want >= count) {
+            on = 1;
+        }
+        break;
+    case 3:
+        if (want < count) {
+            on = 1;
+        }
+        break;
+    case 4:
+        if (count < want) {
+            on = 1;
+        }
+        break;
+    }
+    if (mode & 0x80) {
+        if (on) {
+            D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+    } else {
+        if (!on) {
+            D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+    }
+    D_0048FD40.pos += 6;
+    return 1;
+}
+#else
+INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003882E0);
+#endif
+
+#ifdef NON_MATCHING
+s32 func_003884D0(void) {
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 count = 0;
+    u8 on = 0;
+    s32 i;
+    s32 card = (u16)((op[3] << 8) | op[2]);
+    u8 mode = op[4];
+    u8 want = op[5];
+
+    for (i = card * 5; i < (card + 1) * 5; i++) {
+        if (D_0048FDE0.parts[i].present) {
+            count++;
+        }
+    }
+    switch (mode & 0x7F) {
+    case 0:
+        if (count == want) {
+            on = 1;
+        }
+        break;
+    case 1:
+        if (count >= want) {
+            on = 1;
+        }
+        break;
+    case 2:
+        if (want >= count) {
+            on = 1;
+        }
+        break;
+    case 3:
+        if (want < count) {
+            on = 1;
+        }
+        break;
+    case 4:
+        if (count < want) {
+            on = 1;
+        }
+        break;
+    }
+    if (mode & 0x80) {
+        if (on) {
+            D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+    } else {
+        if (!on) {
+            D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+    }
+    D_0048FD40.pos += 6;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003884D0);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003886C0);
 

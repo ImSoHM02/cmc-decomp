@@ -8777,3 +8777,9 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - `UnkLight.unk94`/`unk98` are `f32`; `func_0033EC40`'s `0.0f` stores stay `sw $zero`. `func_0033F3A0` (game_33D360, 332 B) exact and bare from gamefree9's row in `func_0033F4F0`'s spelling (row in hard-functions-done).
 - `func_0033CB00` is `UnkTexture`'s out-of-line constructor (the `this` spill of `__ct__9UnkFogSetFv`); it needs the symbol renamed (row).
 - game_39B9F0's `UnkEntryTrack::unk20` is `(s32, f32, f32)` like `include/game/track.h`. Its `unk24` (and game_2C3500's) takes `(s32, s32, f32, f32, f32, f32)` while `track.h`'s `UnkTrack::unk24` takes one `f32`: one of them is wrong, open.
+
+## gamefree11
+- `func_00305E40` (52 bytes), `func_00305E80` (64) exact (game_300F70): the index of an object in the manager's `objs`, and that index's message window; a plain `while (mgr->objs[i] != obj) i++;`.
+- `func_00302530` (376) and `func_003026B0` (584) exact (game_300F70): the sound RPCs written out with `(void *)&D_0049D6C0` / `(void *)&D_004FDAD0` for `send` and `recv` (the plain `&` form sets up the client `a0` first: 17 lines); the clamp as `> 0x7F` for the game's `slti $at`; the command byte as `(u8)(D_0049BE90 >> 8)` of a `u32` word. Ruling asked for the casts.
+- Guarded: `func_003882E0` (113 lines) and `func_003884D0` (93; the switch of `func_00388150`, known differences 9/24), `func_003AD980` (53, colouring; declsweep best 46; `UnkBoardCell3AC.id`).
+- Row only: `func_0039A180` (unrolled clear, difference 16).
