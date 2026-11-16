@@ -384,7 +384,6 @@ s32 func_002E0630(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002E06D0(void) {
     UnkActor *actor;
 
@@ -410,10 +409,12 @@ s32 func_002E06D0(void) {
     D_0048FDE0.players[D_0048FDE0.vars.side].bits1C.bit1 = 0;
     func_003916E0(actor, 1);
     if (actor->info->bits11.bit0) {
-        s32 i = 0;
-        s32 end = 16;
+        s32 end;
+        s32 i;
         UnkActor *other;
 
+        i = 0;
+        end = 16;
         if (D_0048FDE0.vars.side != 0) {
             i += 16;
             end += 16;
@@ -427,9 +428,6 @@ s32 func_002E06D0(void) {
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002E06D0);
-#endif
 
 s32 func_002E0930(void) {
     UnkActor *actor = &D_004FEA30[D_00503230.current];

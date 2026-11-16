@@ -677,10 +677,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FF90);
 
 #ifdef NON_MATCHING
 void func_003200A0(s32 index, UnkRGBA *color, s32 frames, s32 packed) {
-    UnkLightSet *set = &D_00486518->lights;
-    UnkLight *light = &set->lights[index];
-    s32 count = (u16)((packed & 0xFF) + 1);
-    s32 mode = (u16)(packed >> 8);
+    UnkLightSet *set;
+    s32 count;
+    UnkLight *light;
+    s32 mode;
+
+    set = &D_00486518->lights;
+    light = &set->lights[index];
+    count = (u16)((packed & 0xFF) + 1);
+    mode = (u16)(packed >> 8);
     if ((mode & 0x1028) == 0) {
         func_002B6000((u32)light->colors, (u32)&light->flags);
     }
@@ -1107,11 +1112,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322090);
 #endif
 
 /* @func_00322340 */
-#ifdef NON_MATCHING
 void func_00322340(UnkScene *scene) {
-    s32 n = 0;
-    UnkUnit **units = (UnkUnit **)func_00319640(D_004FE0B8, 0, 0x1400, 0x10);
+    UnkUnit **units;
+    s32 n;
     s32 i;
+
+    n = 0;
+    units = (UnkUnit **)func_00319640(D_004FE0B8, 0, 0x1400, 0x10);
     for (i = 0; i < 64; i++) {
         UnkDrawState *cmd;
         for (cmd = scene->others[i]; cmd; cmd = cmd->next) {
@@ -1144,9 +1151,6 @@ void func_00322340(UnkScene *scene) {
         func_0014F610(units);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322340);
-#endif
 
 void func_003224B0(UnkScene *scene) {
     scene->renderer->vfunc320(0, &scene->matrix00);

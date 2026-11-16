@@ -85,7 +85,7 @@ void func_00341B60(UnkIntNode *node);
 void func_00341C20(void *p);
 UnkIntList *__ct__10UnkIntListFv(UnkIntList *list);
 UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags);
-void func_00341CB0(UnkIntList *list, s32 value);
+s32 func_00341CB0(UnkIntList *list, s32 value);
 s32 func_00341D70(UnkIntList *list, s32 index);
 void func_00341DC0(UnkTextBuf *pkt, u8 *arg1);
 void func_00341E40(UnkTextBuf *pkt);
@@ -175,8 +175,7 @@ UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags) {
 }
 
 /* Appends a node holding value. */
-#ifdef NON_MATCHING
-void func_00341CB0(UnkIntList *list, s32 value) {
+s32 func_00341CB0(UnkIntList *list, s32 value) {
     UnkIntNode *node = list->head;
     UnkIntNode *added;
 
@@ -201,11 +200,8 @@ void func_00341CB0(UnkIntList *list, s32 value) {
         }
         list->head = added;
     }
-    list->count++;
+    return ++list->count;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00341CB0);
-#endif
 
 /* The value of node index, or -1. */
 #ifdef NON_MATCHING
@@ -935,13 +931,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00347F70);
 /* A box around text 2 of the message table, centred on the 640-pixel screen. */
 #ifdef NON_MATCHING
 s32 func_00349090(UnkTextBuf *pkt) {
-    UnkTextWindow *mem = (UnkTextWindow *)func_0014F420(0x1A64);
-    UnkTextWindow *font = mem;
+    UnkTextWindow *mem;
+    UnkTextWindow *font;
     s32 width;
     s32 x;
-    s32 n;
     s32 middle;
+    s32 n;
     s32 right;
+
+    mem = (UnkTextWindow *)func_0014F420(0x1A64);
+    font = mem;
 
     if (mem != NULL) {
         font = func_0030C410(mem, 0x100, 0x20);

@@ -173,9 +173,8 @@ s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032B1C0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_0032B350(UnkActor *actor, s32 kind, s32 index) {
-    u8 id = UnkActor_ids(actor, kind)[index];
+    s32 id = UnkActor_ids(actor, kind)[index];
     s32 i;
 
     if (id == 0xFF) {
@@ -194,9 +193,6 @@ s32 func_0032B350(UnkActor *actor, s32 kind, s32 index) {
     actor->effectIds[i] = 0xFF;
     return i;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032B350);
-#endif
 
 f32 func_0032B480(UnkActor *actor, s32 index) {
     igVec4f result;
