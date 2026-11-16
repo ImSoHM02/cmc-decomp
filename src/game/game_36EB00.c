@@ -1420,13 +1420,12 @@ void func_003716B0(UnkVoice *voice, UnkKeyItem *obj, u8 type, UnkKeyArg *arg, f3
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003716B0);
 #endif
 
-#ifdef NON_MATCHING
 /* Grows a voice array to `count` entries, constructing the new voices; returns the count. */
 u32 func_00371840(UnkVoice ***voices, u32 *count, u32 newCount) {
-    UnkVoice **array;
     UnkVoice *voice;
     u32 added;
     u32 i;
+    UnkVoice **array;
 
     if (*count >= newCount) {
         return *count;
@@ -1451,9 +1450,6 @@ u32 func_00371840(UnkVoice ***voices, u32 *count, u32 newCount) {
     *count = newCount;
     return newCount;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371840);
-#endif
 
 #ifdef NON_MATCHING
 /* Deletes every voice of the array and the array; returns 0 (the old count if there was no
