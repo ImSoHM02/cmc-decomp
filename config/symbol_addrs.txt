@@ -8790,6 +8790,9 @@ __ct__14UnkPlacementExFRC14UnkPlacementEx = 0x002EFEC0; // type:func
 __ct__11UnkPlaceVecFRC11UnkPlaceVec = 0x002F00E0; // type:func
 __ct__10UnkFloat12FRC10UnkFloat12 = 0x002F0010; // type:func
 __ct__10UnkIntListFRC10UnkIntList = 0x002EFEA0; // type:func
+__ct__12UnkPlacementFv = 0x002D7840; // type:func
+__ct__10UnkFloat12Fv = 0x002D7830; // type:func
+__ct__11UnkWorldPosFv = 0x002D7820; // type:func
 // Data objects the split would otherwise cut at every referenced word (lane split1). A size:
 // keeps one label over the whole object; assembly inside it reads symbol + offset.
 jtbl_00441020 = 0x00441020; // size:0x1C

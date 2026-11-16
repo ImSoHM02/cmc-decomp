@@ -164,9 +164,9 @@ s32 func_002D61E0(void);
 s32 func_002D6200(void);
 void *func_002D7760(void *object, s32 flags);
 void *__ct__12UnkActorBaseFv(u8 *object);
-void *func_002D7820(void *object);
-void *func_002D7830(void *object);
-u8 *func_002D7840(u8 *object);
+void *__ct__11UnkWorldPosFv(void *object);
+void *__ct__10UnkFloat12Fv(void *object);
+u8 *__ct__12UnkPlacementFv(u8 *object);
 s32 func_002D83F0(void);
 s32 func_002D9120(void);
 void *func_002D9970(void *object);
@@ -1339,26 +1339,26 @@ void *func_002D7760(void *object, s32 flags) {
 }
 
 void *__ct__12UnkActorBaseFv(u8 *object) {
-    func_002D7840(object);
-    func_002D7830(object + 0x80);
-    func_002D7830(object + 0xB4);
-    func_002D7820(object + 0xE8);
-    func_002D7820(object + 0xF8);
+    __ct__12UnkPlacementFv(object);
+    __ct__10UnkFloat12Fv(object + 0x80);
+    __ct__10UnkFloat12Fv(object + 0xB4);
+    __ct__11UnkWorldPosFv(object + 0xE8);
+    __ct__11UnkWorldPosFv(object + 0xF8);
     func_001D9A20((igMatrix44f *)(object + 0x178));
     *(s32 *)(object + 0x1C0) = -1;
     *(s32 *)(object + 0x1B8) = 0;
     return object;
 }
 
-void *func_002D7820(void *object) {
+void *__ct__11UnkWorldPosFv(void *object) {
     return object;
 }
 
-void *func_002D7830(void *object) {
+void *__ct__10UnkFloat12Fv(void *object) {
     return object;
 }
 
-u8 *func_002D7840(u8 *object) {
+u8 *__ct__12UnkPlacementFv(u8 *object) {
     func_001D9A20((igMatrix44f *)(object + 0x34));
     return object;
 }
@@ -1856,11 +1856,11 @@ s32 func_002D9640(void) {
     f32 rot2[4];
 
     if (D_004937F0 == 0) {
-        __construct_array(D_004937D0, (void *)func_002D7820, NULL, 0x10, 2);
+        __construct_array(D_004937D0, (void *)__ct__11UnkWorldPosFv, NULL, 0x10, 2);
         D_004937F0 = 1;
     }
     if (D_00493820 == 0) {
-        __construct_array(D_00493800, (void *)func_002D7820, NULL, 0x10, 2);
+        __construct_array(D_00493800, (void *)__ct__11UnkWorldPosFv, NULL, 0x10, 2);
         D_00493820 = 1;
     }
     if (D_00493848 == 0) {
