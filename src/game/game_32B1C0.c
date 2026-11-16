@@ -367,11 +367,10 @@ s32 func_0032C5C0(void) {
     return 0;
 }
 
-#ifdef NON_MATCHING
 void func_0032C5D0(void) {
     u8 color[4];
-    UnkActor *actor = D_004FEA30;
     u8 i;
+    UnkActor *actor = D_004FEA30;
 
     color[0] = 0xFF;
     color[1] = 0xFF;
@@ -386,9 +385,6 @@ void func_0032C5D0(void) {
         actor++;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C5D0);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C6C0);
 
