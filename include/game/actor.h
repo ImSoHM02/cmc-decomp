@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "alchemy/igTypes.h"
+#include "game/placement.h"
 
 /* The battle actors (docs/game-engine.md, "Battle actors"): 32 records of 0x240 bytes at
  * D_004FEA30, one per monster on the board, each pointing to its card data (UnkActorInfo). */
@@ -124,8 +125,10 @@ typedef struct UnkFloat8 {
 struct UnkActorBase {
     UnkActorBase();
 
-    /* 0x000 */ UnkTransform cur;
-    /* 0x034 */ igMatrix44f matrix;
+    /* 0x000 */ union {
+        UnkTransform cur;
+        UnkPlacement place; /* 0x034: the matrix (place.m) */
+    };
     /* 0x074 */ u16 entry;
     /* 0x076 */ u16 owner;
     /* 0x078 */ u32 flags;
@@ -252,7 +255,7 @@ inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
     dst->cur.scale.z = src->cur.scale.z;
     dst->cur.scale.w = src->cur.scale.w;
     dst->cur.flags = src->cur.flags;
-    dst->matrix = src->matrix;
+    dst->place.m = src->place.m;
 }
 
 /* An actor's card record: its card id, or for card 0x115 the record 0x136 + 4 * unk136 plus a

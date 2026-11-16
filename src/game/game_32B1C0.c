@@ -882,6 +882,6 @@ UnkActor *func_0032E5B0(UnkActor *actor) {
 }
 
 UnkActor *func_0032E600(UnkActor *actor) {
-    func_001D9A20(&actor->matrix);
+    func_001D9A20(&actor->place.m);
     return actor;
 }
