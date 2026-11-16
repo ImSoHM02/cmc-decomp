@@ -90,11 +90,6 @@ extern "C" void func_003D3340(void);
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-typedef struct UnkPair {
-    s32 a;
-    s32 b;
-} UnkPair;
-
 extern "C" {
 
 /* Handlers of func_002E8AE0, one per state. */
@@ -115,7 +110,6 @@ s32 func_002E7DA0(void);
 s32 func_002E7DC0(void);
 s32 func_002E7DE0(void);
 s32 func_002E8AE0(void);
-UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src);
 s32 func_002F1630(void);
 s32 func_002F42A0(void);
 void func_003D3380(void);
@@ -718,11 +712,7 @@ extern "C" s32 func_002EEFF0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EF320);
 
-UnkPair *func_002EFEA0(UnkPair *dst, const UnkPair *src) {
-    dst->a = src->a;
-    dst->b = src->b;
-    return dst;
-}
+UnkIntList::UnkIntList(const UnkIntList &o) : head(o.head), count(o.count) {}
 
 UnkPlacementEx::UnkPlacementEx(const UnkPlacementEx &o)
     : place(o.place), unk74(o.unk74), unk76(o.unk76), unk78(o.unk78), unk7C(o.unk7C), f0(o.f0),

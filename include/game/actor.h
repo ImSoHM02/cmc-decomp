@@ -100,6 +100,7 @@ struct UnkIntNode;
  * game's own callers show both, and a local's destructor gets the flag -1. */
 struct UnkIntList {
     UnkIntList();
+    UnkIntList(const UnkIntList &other); /* 0x2EFEA0, game_2E7D50 */
     ~UnkIntList();
 
     /* 0x00 */ UnkIntNode *head;
