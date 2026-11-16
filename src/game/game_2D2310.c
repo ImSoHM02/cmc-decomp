@@ -627,10 +627,10 @@ s32 func_002D4DB0(void) {
                 actor->unk1F8 = 0;
             }
         } else if (D_00486652 & 0x2000) {
-            s32 idle = actor->unk11C == 0;
+            s32 idle = actor->unk11C.x == 0;
 
             if (idle) {
-                idle = actor->unk120 == 0;
+                idle = actor->unk11C.z == 0;
             }
             if (idle) {
                 func_00377E30(actor, 0, 0, 0xF, 0, 0.0f, -1.0f, 0.0f, -1.0f);
@@ -924,8 +924,8 @@ s32 func_002D57F0(void) {
             func_00339460(D_004869B0->entries[clip], 6);
             func_00339460(D_004869B0->entries[clip], -1);
             func_00377E30(dst, 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
-            dst->unk124 = 0;
-            dst->unk128 = 0;
+            dst->unk124.x = 0;
+            dst->unk124.z = 0;
             D_0048FDE0.cards[(u8)made].unk8 = id;
             func_0038D180(dst, made, 1);
             dst->unk1C4 = src->unk1C4;
