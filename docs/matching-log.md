@@ -8870,3 +8870,10 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - Open tension: `func_002C24B0` passes `func_002C26B0`'s return straight to `func_002C25C0` (so 25C0's
   parameter looks like the by-value class), but a by-value `X pos` in 25C0 compiles to the copy call
   alone, without the game's inline copy into 0x20 first (scratch build/types11/vt2.c).
+
+## gamefree14
+- No new exact functions.
+- Guarded with rows: `func_003A5350` (game_39B9F0, sched, 23: the 36-byte table `D_00424390` as an `extern const` struct copied by assignment gives the game's `lq`/`lq`/`lwc1` copy; a two-use inline `tint(entry, r, g)` passing `g` twice took it from 79 to 23), `func_0038BA40` (game_38B320, stack, 164: a derived `UnkSortActor : UnkActorBase` with the `UnkIntList` member gives both constructor calls and the `-1` destructor call implicitly; the game keeps one more saved register).
+- Row only: `func_00364420` (game_35A5E0, colour, 29; behav_check HITs on leftover argument registers at the indirect call, a false positive, so kept out). The first cell loop there is `if (0 < n) do ... while` through a `board` local, the second a `for` through `D_005033A0`.
+- Rows extended: `func_003AB870` (if/else entry, `u64` op[3]: no change), `func_002DC660` (five inline setter shapes: 2.3 strength-reduces every `* 1000000000`).
+- `game_39B9F0`: `UnkEntryTrack`'s class block moved above `func_003A5350` (its first user); the unit's `(void)` prototype of `func_003A5350` removed.

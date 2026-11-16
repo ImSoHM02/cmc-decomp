@@ -221,7 +221,7 @@ void *__nw__FUi(u32 size);
 void func_003A4780(UnkPanelItem39 *item, s32 flags); UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags);
 void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3); s32 func_002B75F0(s32 range); extern u8 D_00493378;
 s32 func_003A4E30(UnkPanelList39 *list, s32 id, s32 *out); s32 func_003A4EA0(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EF0(UnkPanelList39 *list); void *func_003A5010(void *obj, s32 flags);
-s32 func_003A5350(void); s32 func_003A55E0(void); s32 func_003A5B00(void); s32 func_003A6150(void);
+s32 func_003A55E0(void); s32 func_003A5B00(void); s32 func_003A6150(void);
 
 }
 
@@ -1092,7 +1092,66 @@ void func_003A5060(UnkHitArea *area, s32 x, s32 y) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
 
+/* The track at a stage entry's 0xCC (the part game_2C3500 declares, up to the call used here). */
+class UnkEntryTrack {
+public:
+    /* 0x00 */ char pad00[0xA4];
+    /* 0xA4 vtable */
+    virtual void reset();
+    virtual f32 getTime();
+    virtual void setFrame(f32 frame);
+    virtual s32 setMode(u32 mode);
+    virtual f32 setSpeed(f32 speed);
+    virtual void unk1C();
+    virtual void unk20(s32 arg, f32 a, f32 b);
+    virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+};
+
+#ifdef NON_MATCHING
+/* The six-by-six grid cell ids of the hit area's list (func_003A5350 copies it to the stack). */
+typedef struct UnkHitCellIds {
+    u8 ids[0x24];
+} UnkHitCellIds;
+extern "C" {
+extern const UnkHitCellIds D_00424390;
+s32 func_002C4400(void *link);
+UnkStageEntry *func_002C4410(void *link);
+void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void func_002C53C0(UnkStageEntry *entry, f32 speed);
+}
+/* Tints a stage entry's link (when it has the 2 flag) and its track. */
+static inline void func_003A5350_tint(UnkStageEntry *entry, f32 r, f32 g) {
+    if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
+        func_002C4210(func_002C4410(entry->unk120), 0, 1, r, g, g, 0.0f);
+    }
+    if (entry->track != NULL) {
+        entry->track->unk24(0, 1, r, g, g, 0.0f);
+    }
+}
+/* Toggles the hit area's cell at column x, row y (from 3, six to a row, from 2): the stage entry
+ * of the cell's id is highlighted (on) or dimmed (off), with its link and track, and both
+ * play at speed 1. */
+extern "C" void func_003A5350(UnkHitArea *area, s32 x, s32 y) {
+    s32 i = x + (y - 3) * 6 - 2;
+    UnkHitCellIds cells = D_00424390;
+
+
+    UnkStageEntry *entry = D_005033A0->ids[cells.ids[i]] < 0 ? NULL : D_004869B0->entries[D_005033A0->ids[cells.ids[i]]];
+
+    if (area->list[i]) {
+        func_003A5350_tint(entry, 42.0f, 80.0f);
+    } else {
+        func_003A5350_tint(entry, 0.0f, 40.0f);
+    }
+    if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
+        func_002C53C0(func_002C4410(entry->unk120), 1.0f);
+    }
+    entry->track->setSpeed(1.0f);
+    area->list[i] ^= 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5350);
+#endif
 
 s32 func_003A55B0(void) {
     return jtbl_004243C0[D_0048FD40.args[0]]();
