@@ -135,6 +135,28 @@ void func_002DF2B0(UnkScriptThreads *threads, s32 i, u8 owner);
 s32 func_002DF430(UnkScriptThreads *threads, s32 i, s32 end);
 s32 func_002D9980(void); s32 func_002D9B10(void); s32 func_002DA1B0(void); s32 func_002DA2D0(void);
 s32 func_002DA3C0(void); s32 func_002DA450(void); s32 func_002DA8E0(void); s32 func_002DAB00(void);
+/* A 16-byte record of the table at D_00419A40, one per monster id below 0x115: a scale in
+ * hundredths at 0x8 and an offset in tenths at 0xA-0xE (func_002DB680). */
+typedef struct UnkModelFit {
+    /* 0x0 */ char pad0[8];
+    /* 0x8 */ u16 scale;
+    /* 0xA */ s16 x;
+    /* 0xC */ s16 y;
+    /* 0xE */ s16 z;
+} UnkModelFit;
+
+typedef struct UnkTime2D9 {
+    f32 value;
+} UnkTime2D9;
+
+extern "C" {
+extern UnkModelFit D_00419A40[];
+extern const UnkTime2D9 D_004158B8;
+extern igMatrix44f D_004FE8C0;
+void func_001DA270(igMatrix44f *m, igVec3f *scale);
+s32 func_0033A790(UnkStageEntry *entry, UnkTime2D9 *time, s32 arg2);
+void func_002AE720(UnkStageEntry *entry, void *arg1, igMatrix44f *matrix);
+}
 s32 func_002DADA0(void); s32 func_002DAF30(void); s32 func_002DB0F0(void); s32 func_002DB680(void);
 s32 func_002DB920(void); s32 func_002DB9F0(void); s32 func_002DBAB0(void); s32 func_002DBB00(void);
 s32 func_002DBCD0(void); s32 func_002DBD90(void); s32 func_002DC0A0(void); s32 func_002DC2C0(void);
@@ -543,7 +565,58 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DAF30);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DB0F0);
 
+#ifdef NON_MATCHING
+s32 func_002DB680(void) {
+    UnkActorInfo *info = D_004FE0E0.target->info;
+
+    if (info->bits10.bit3) {
+        return 1;
+    }
+    if (info->id < 0x115) {
+        UnkModelFit *fit = &D_00419A40[info->id];
+        f32 scale = (u32)fit->scale / 100.0f;
+        f32 x = -(f32)fit->x / 10.0f;
+        f32 y = fit->y / 10.0f;
+        f32 z = fit->z / 10.0f - 95.0f;
+
+        if (scale != 1.0f || x != 0.0f || y != 0.0f || z != 0.0f) {
+            UnkTime2D9 time = D_004158B8;
+            UnkActor *actor = &D_004FEA30[func_0032E310(0x1E, 0)];
+            igVec3f size;
+            UnkStageEntry *entry;
+            igVec4f pos;
+
+            size.x = scale;
+            size.y = scale;
+            size.z = scale;
+            func_001DA270(&D_004FE8C0, &size);
+            entry = D_004869B0->entries[actor->entry];
+            if (entry->unkB4) {
+                if (func_0033A790(entry, &time, 1) > 0) {
+                    igMatrix44f matrix(D_004FE8C0);
+                    func_002AE720(entry, NULL, &matrix);
+                } else {
+                    igVec4f s;
+                    s.x = size.x;
+                    s.y = size.y;
+                    s.z = size.z;
+                    s.w = 1.0f;
+                    func_002AFF50(actor, &s, 0, 0);
+                }
+            }
+            pos.x = x;
+            pos.y = y;
+            pos.z = z;
+            pos.w = 1.0f;
+            func_002B03F0(actor, &pos, 0, 0);
+        }
+        return 1;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DB680);
+#endif
 
 /* Waits until the track of actor op[0] ends or the timer passes op[1..2]. */
 s32 func_002DB920(void) {
