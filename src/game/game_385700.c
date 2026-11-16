@@ -607,13 +607,12 @@ s32 func_00387EF0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00387EF0);
 #endif
 
-#ifdef NON_MATCHING
 s32 func_00388020(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 count = 0;
     u8 first = 1;
-    u8 last = 0x10;
     u8 side = op[0];
+    u8 last = 0x10;
     s32 i;
 
     if (side == 1) {
@@ -634,9 +633,6 @@ s32 func_00388020(void) {
         return 1;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00388020);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_00388150(void) {
