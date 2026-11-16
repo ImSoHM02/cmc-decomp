@@ -154,7 +154,7 @@ void func_002BFC30(UnkCamState *dst, UnkCamState *src);
 UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src);
 UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src);
 s32 func_002C2630(UnkBoard *board, UnkWorldPos pos);
-s8 func_002C25C0(UnkBoard *board, igVec4f *pos);
+s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos);
 void func_002C1730(u8 code);
 s32 func_002BFB00(void); s32 func_002BFD50(void); s32 func_002BFDC0(void); s32 func_002BFEA0(void);
 s32 func_002C0040(void); s32 func_002C0050(void); s32 func_002C0060(void); s32 func_002C0070(void);
@@ -811,8 +811,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2420);
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C24B0);
 
 /* The height of the board cell under a position. */
-s8 func_002C25C0(UnkBoard *board, igVec4f *pos) {
-    UnkWorldPos copy(*pos);
+s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos) {
+    UnkWorldPos copy;
+
+    copy.x = pos.x;
+    copy.y = pos.y;
+    copy.z = pos.z;
+    copy.w = pos.w;
     UnkCamCell *cell = &board->cells[func_002C2630(board, copy)];
     return cell->height;
 }
