@@ -1124,20 +1124,6 @@ s32 func_003A60C0(void) {
     return 1;
 }
 
-/* The track at a stage entry's 0xCC (the part game_2C3500 declares, up to the call used here). */
-class UnkEntryTrack {
-public:
-    /* 0x00 */ char pad00[0xA4];
-    /* 0xA4 vtable */
-    virtual void reset();
-    virtual f32 getTime();
-    virtual void setFrame(f32 frame);
-    virtual s32 setMode(u32 mode);
-    virtual f32 setSpeed(f32 speed);
-    virtual void unk1C();
-    virtual void unk20(s32 arg, f32 a, f32 b);
-    virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-};
 extern "C" {
 extern s32 D_004FE970[];
 s32 func_002ACDF0(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);

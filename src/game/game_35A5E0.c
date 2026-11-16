@@ -139,22 +139,6 @@ public:
     /* 0x1C */ UnkCountList *list;
 };
 
-/* The track view of a stage entry's object at 0xCC (vtable at 0xA4, game_32E630). */
-class UnkEntryTrack {
-public:
-    /* 0x00 */ char pad00[0x40];
-    /* 0x40 */ UnkColor color;
-    /* 0x44 */ char pad44[0x60];
-    /* 0xA4 vtable */
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void setColor(s32 arg0, s32 arg1, f32 r, f32 g, f32 b, f32 a);
-};
 
 /* The object func_002C4410 returns for a stage entry's member at 0x120. */
 typedef struct UnkEntryLink {
@@ -736,7 +720,7 @@ void func_0035DFA0(UnkBoard *board, u16 id, s32 index) {
         func_002C4210(func_002C4410(&entry->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
     }
     if (entry->track != NULL) {
-        entry->track->setColor(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+        entry->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
     }
     if (parent->next != NULL) {
         parent->next->prev = entry;
@@ -1180,7 +1164,12 @@ void func_00360D70(UnkBoard *board) {
 
     for (i = 0; i < board->idCount; i++) {
         if (board->ids[i] >= 0) {
-            board->colors[i] = D_004869B0->entries[board->ids[i]]->track->color;
+            UnkTrack *track = D_004869B0->entries[board->ids[i]]->track;
+
+            board->colors[i].r = track->color[0];
+            board->colors[i].g = track->color[1];
+            board->colors[i].b = track->color[2];
+            board->colors[i].a = track->color[3];
         }
     }
 }

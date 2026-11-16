@@ -13,7 +13,7 @@ s32 func_002AE340(UnkStage *stage, s32 slot);
 s32 func_002C7A50(void);
 void func_00339030(UnkStageEntry *entry, u8 part);
 void func_003391A0(UnkStageEntry *entry, u8 part);
-s32 func_0032F510(UnkEntryTrack *track);
+s32 func_0032F510(UnkTrack *track);
 }
 
 /* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
@@ -332,23 +332,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4FC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C50E0);
 
-/* The track at a stage entry's 0xCC as these opcodes see it (UnkTrack in game/track.h:
- * vtable at 0xA4, setSpeed in slot 0x18, pause 0x28, resume 0x2C). */
-class UnkEntryTrack {
-public:
-    /* 0x00 */ char pad00[0xA4];
-    /* 0xA4 vtable */
-    virtual void reset();
-    virtual f32 getTime();
-    virtual void setFrame(f32 frame);
-    virtual s32 setMode(u32 mode);
-    virtual f32 setSpeed(f32 speed);
-    virtual void unk1C();
-    virtual void unk20(s32 arg, f32 a, f32 b);
-    virtual void unk24(s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-    virtual void pause();
-    virtual void resume();
-};
 extern "C" void func_002C53C0(UnkStageEntry *entry, f32 speed);
 /* Script opcode: sets the speed (op[2..3] / 256) of every stage entry with the id
  * func_002AF9B0(op[0..1]), and of the entry linked after one when its link flags have bit 1. */

@@ -108,7 +108,7 @@ void func_0032DE30(s32 arg0);
 s32 func_0032E310(s32 code, s32 start);
 UnkStageEntry *func_002CF4B0(UnkActor *actor);
 void func_0032E630(s32 arg0, s32 arg1, s32 arg2);
-s32 func_0032F510(UnkEntryTrack *track);
+s32 func_0032F510(UnkTrack *track);
 void func_00338610(UnkStageEntry *entry, u32 value, s32 arg);
 void func_00338EA0(UnkStageEntry *entry, s32 arg1);
 void func_00339460(UnkStageEntry *entry, s32 arg1);
