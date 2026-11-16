@@ -53,6 +53,21 @@ extern u8 D_00490CE8[];
 extern u8 D_00492650[];
 extern u8 D_00492790[];
 extern u8 D_00492858[];
+extern "C" {
+extern u8 D_0048FF78[];
+extern u8 D_00490680[];
+}
+typedef struct UnkTime37 {
+    f32 value;
+} UnkTime37;
+extern "C" {
+extern const UnkTime37 D_00417630;
+extern igMatrix44f D_004FE880;
+extern igMatrix44f D_004FE8C0;
+void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
+s32 func_0033A790(UnkStageEntry *entry, UnkTime37 *time, s32 arg2);
+void func_002AE720(UnkStageEntry *entry, void *arg1, igMatrix44f *matrix);
+}
 extern UnkSavedState D_00493350;
 extern u8 *D_004934B0;
 extern s32 D_004FE87C;
@@ -495,7 +510,53 @@ s32 func_003813A0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_003813A0);
 #endif
 
+#ifdef NON_MATCHING
+/* Script opcode: saves parts of the battle state into this side's copy (D_00493350.cur[side]):
+ * op 0 the items, the part records and the side's 0x54 bytes at 0x8A0; op 1 the items; op 2 the
+ * cards, items, part records, 0x8A0 block and header, then marks each present part with bit 12 set
+ * by bit 13 (clearing it otherwise); op 3 the whole state into the second copy. */
+s32 func_00381500(void) {
+    s32 side = D_0048FDE0.vars.side;
+    s32 i;
+
+    switch (D_0048FD40.code[D_0048FD40.pos]) {
+    case 3:
+        memcpy(D_00493350.saved[side], &D_0048FDE0, 0x2868);
+        break;
+    case 2: {
+        u8 **cur = &D_00493350.cur[side];
+        memcpy(*cur + 0x198, D_0048FF78, 0x140);
+        memcpy(*cur + 0x2D8, D_004900B8, 0xC8);
+        memcpy(*cur + 0xF08, D_00490CE8, 0xAF0);
+        memcpy(*cur + 0x8A0, D_00490680, 0x54);
+        memcpy(*cur, &D_0048FDE0, 0x198);
+        for (i = 0; i < 0x578; i++) {
+            if (((UnkBattleState *)*cur)->parts[i].present && ((UnkBattleState *)*cur)->parts[i].flag12) {
+                ((UnkBattleState *)*cur)->parts[i].flag13 = 1;
+            } else {
+                ((UnkBattleState *)*cur)->parts[i].flag13 = 0;
+            }
+        }
+        break;
+    }
+    case 1:
+        memcpy(D_00493350.cur[side] + 0x2D8, D_004900B8, 0xC8);
+        break;
+    case 0:
+    default: {
+        u8 **cur = &D_00493350.cur[side];
+        memcpy(*cur + 0x2D8, D_004900B8, 0xC8);
+        memcpy(*cur + 0xF08, D_00490CE8, 0xAF0);
+        memcpy(*cur + 0x8A0, (u8 *)&D_0048FDE0 + side * 0x54 + 0x8A0, 0x54);
+        break;
+    }
+    }
+    D_0048FD40.pos += 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00381500);
+#endif
 
 s32 func_00381760(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
@@ -1068,7 +1129,41 @@ s32 func_00383C10(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383C10);
 #endif
 
+#ifdef NON_MATCHING
+/* Script opcode: sets the scale op[1..2] / 100 (all three axes) on one of the two matrices
+ * D_004FE880 (op[0] set, actor code 0x1F) or D_004FE8C0 (actor code 0x1E) and, when that actor's
+ * stage entry has an object list, applies a copy of the matrix to the entry. */
+s32 func_00383EE0(void) {
+    UnkTime37 time = D_00417630;
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    igVec3f scale;
+    UnkActor *actor;
+    igMatrix44f *matrix;
+    UnkStageEntry *entry;
+
+    scale.x = (u32)(u16)((op[2] << 8) | op[1]) / 100.0f;
+    scale.y = (u32)(u16)((op[2] << 8) | op[1]) / 100.0f;
+    scale.z = (u32)(u16)((op[2] << 8) | op[1]) / 100.0f;
+    if (op[0]) {
+        actor = &D_004FEA30[func_0032E310(0x1F, 0)];
+        func_001DA270(&D_004FE880, &scale);
+        matrix = &D_004FE880;
+    } else {
+        actor = &D_004FEA30[func_0032E310(0x1E, 0)];
+        func_001DA270(&D_004FE8C0, &scale);
+        matrix = &D_004FE8C0;
+    }
+    entry = D_004869B0->entries[actor->entry];
+    if (entry->unkB4 && func_0033A790(entry, &time, 1) > 0) {
+        igMatrix44f copy(*matrix);
+        func_002AE720(entry, NULL, &copy);
+    }
+    D_0048FD40.pos += 3;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383EE0);
+#endif
 
 #ifdef NON_MATCHING
 s32 func_00384120(void) {

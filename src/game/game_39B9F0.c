@@ -371,7 +371,65 @@ s32 func_0039BF70(void) {
     return 0x81;
 }
 
+#ifdef NON_MATCHING
+/* Script opcode (debug item picker): with the 0x4000 button, puts the picked item id D_00504054 in
+ * the first free item record and jumps by the signed halfword op[0..1]; with 0x2000 just jumps;
+ * otherwise the pad steps the id through 0..0x114 (wrapping) and waits. */
+s32 func_0039BF80(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 id = D_00504054;
+    s32 i;
+
+    if (D_00486652 & 0x4000) {
+        for (i = 0; i < 50; i++) {
+            if (!D_0048FDE0.items[i].present) {
+                D_0048FDE0.items[i].present = 1;
+                D_0048FDE0.items[i].id = id;
+                D_0048FDE0.items[i].flag1 = 0;
+                break;
+            }
+        }
+        D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
+        return 0x81;
+    }
+    if (D_00486652 & 0x2000) {
+        D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
+        return 0x81;
+    }
+    if (D_00486652 & 0x40) {
+        id++;
+        if (id >= 0x115) {
+            id = 0;
+        }
+    }
+    if (D_00486652 & 0x20) {
+        id++;
+        if (id >= 0x115) {
+            id = 0;
+        }
+    }
+    if (D_00486652 & 0x10) {
+        id--;
+        if (id < 0) {
+            id = 0x114;
+        }
+    }
+    if (D_00486652 & 0x80) {
+        id--;
+        if (id < 0) {
+            id = 0x114;
+        }
+    }
+    if (id != D_00504054) {
+        D_00504054 = id;
+        D_0048FD40.pos += 2;
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BF80);
+#endif
 
 s32 func_0039C160(void) {
     return 0x81;
