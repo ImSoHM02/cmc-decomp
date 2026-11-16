@@ -23,8 +23,6 @@ Open targets, in order:
 6. `func_003886C0` (game_385700): the `mode & 0x7F` switch of `func_00388150` (known
    differences 9/24); skip until those close.
 
-Avoid: `pos` copies through `igVec4f::set` (no reloads); a shared tail after the if/else in
-`func_00335300`.
 
 Rows to read: search `gamefree12` in docs/hard-functions.md.
 Scripts: build/gamefree12/ (t.sh, place.py, guard.py, row.py, getblk.py, fixloop.py, fix2.py;
