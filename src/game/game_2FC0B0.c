@@ -555,7 +555,7 @@ s32 func_002FCE80(UnkVolume *volume) {
     if (volume->time != 0) {
         volume->time -= 1;
     }
-    if (volume->target >= volume->cur || volume->time == 0) {
+    if (volume->cur <= volume->target || volume->time == 0) {
         if (volume->cur <= 0 && volume->unk0C == 0) {
             volume->status = 0x85;
             func_002FEB30(volume);
@@ -569,7 +569,7 @@ s32 func_002FCE80(UnkVolume *volume) {
         v -= (v - (volume->target << 16)) / volume->time;
         volume->frac = v & 0xFFFF;
         volume->cur = v >> 16;
-        if (volume->cur >= 0x80) {
+        if (volume->cur > 0x7F) {
             volume->cur = 0x7F;
         }
         func_002FCF60(volume);
