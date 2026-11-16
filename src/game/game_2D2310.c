@@ -1729,7 +1729,7 @@ s32 func_002AD190(UnkStage *stage, s32 slot, s32 owner, u32 flags);
 s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src);
 void func_003396E0(UnkStageEntry *entry);
 void __dt__10UnkIntNodeFv(void *node, s32 flags);
-void func_00341CB0(void *list, s32 value);
+s32 func_00341CB0(void *list, s32 value);
 }
 
 /* Script opcode: puts the card's model (clip 0x160-0x166 by the card's kind, +0x200 for side
