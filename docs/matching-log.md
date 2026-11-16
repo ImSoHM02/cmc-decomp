@@ -8894,3 +8894,6 @@ Guarded game drafts at 97.0-97.9% under -al3. Exact (bare): `func_003BAE40` (gam
 - Open: `func_002C24B0` (not written; scratch vt3.c and vt4.c rule out a reference parameter and a
   named copy of a by-value parameter); game_2E7D50 implicit copy constructors need the renames in
   proposed-names.md (scratch pl.c).
+
+## close1
+Near-miss game drafts (1-6 diff lines), two tries each where a lever was left. No function made exact; every body stays as it was (guarded). Rows extended for `func_002E0470` (both indices up front: 47 -> 45, the base address is re-materialised), `func_002FF370` (2.3 keeps the source order of stores; the `andi` follows its store), `func_002AE720` (chained `object = entry->object._ptr = ...` gives the game's store order but drops the reload: 1 diff), `func_0032B1C0`, `func_00324DA0`, `func_002FFBC0`, `func_0031D7E0`, `func_00343AF0`; marked compiler (not retried): `func_00320250`, `func_0031BCC0` (difference 3), `func_002DFF50` (0.0f store selection), `func_00371B20`/`func_00371CA0` (delay-slot choice); `func_00389CB0`/`func_00389E30`, `func_00320930` not retried (no new spelling).
