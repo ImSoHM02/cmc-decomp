@@ -10,7 +10,7 @@ Open, in order:
 1. `func_0033D8E0`: `new UnkTexture` is byte-exact in the function but emits a 16-byte weak copy of
    `__dl__10UnkTextureFPv` (operator delete for the exception cleanup) the game lacks; it stays
    written out with `__ct__10UnkTextureFv(mem)`. Find the class shape that avoids the copy
-   (no class operator delete? a different allocation path?) before retrying.
+   before retrying; `throw()` on the constructor does not drop it (ctor1).
 2. `__ct__11UnkLightSetFv` (guarded, 82.5%): only the 64-slot clear loop differs (game unrolls by 8,
    difference 16). Row in docs/hard-functions.md.
 3. `__ct__9UnkEffectFi` (row only, 70.5%): 2.3 calls `__construct_array` for the two `igVec4f[512]`
