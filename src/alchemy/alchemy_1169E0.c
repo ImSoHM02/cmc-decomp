@@ -23645,7 +23645,7 @@ extern "C" void func_00168E40(igResource* resource, const char* name) {
         igDirectoryList* list = resource->_directoryList;
         int index = list->find(directory);
         resource->_directoryList->removeAt(index);
-        if (directory._ptr == resource->_imageDirectory._ptr) {
+        if (resource->_imageDirectory._ptr == directory._ptr) {
             resource->_imageDirectory = NULL;
         }
     }
