@@ -151,6 +151,7 @@ s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
     u8 id = UnkActor_ids(actor, kind)[index];
     s32 i;
     UnkStageEntry *entry;
+    igNode *clip;
 
     if (id == 0xFF) {
         return -1;
@@ -165,8 +166,8 @@ s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
     }
     entry = D_004869B0->entries[id];
     actor->effectIds[i] = id;
-    actor->effects[i] = func_0033ADA0(D_004869B0->entries[actor->entry], arg3,
-                                      (igNode *)D_004869B0->clips[entry->clip].ref04._ptr, id)._ptr;
+    clip = (igNode *)D_004869B0->clips[entry->clip].ref04._ptr;
+    actor->effects[i] = func_0033ADA0(D_004869B0->entries[actor->entry], arg3, clip, id)._ptr;
     return i;
 }
 #else
