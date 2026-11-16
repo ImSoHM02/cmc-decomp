@@ -380,7 +380,42 @@ s32 func_003A74C0(void) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_00398D90(UnkActor *actor, u8 *list, u16 *count, u8 a, u8 b);
+
+/* Script opcode: fills the list D_004933B0 for the current actor (func_00398D90) and jumps by
+ * op[0..1] when it is not empty and, for a card record of attribute 1, some listed actor has
+ * another owner; otherwise by op[2..3] after the operands. */
+extern "C" s32 func_003A7500(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    UnkActor *actor = &D_004FEA30[D_00503230.current];
+    u8 attr = D_0041AB90[Actor_cardRecordId(actor)].attr;
+    u8 owner = actor->info->owner;
+    s32 other = 1;
+
+    D_004934C8.menu.index = 0;
+    D_004934C8.menu.count = 0;
+    func_00398D90(actor, D_004933B0, &D_004934C8.menu.count, D_004FE920, D_004FE922);
+    if (attr == 1) {
+        s32 i;
+        other = 0;
+        for (i = 0; i < D_004934C8.menu.count; i++) {
+            if (owner != D_004FEA30[D_004933B0[i]].info->owner) {
+                other = 1;
+            }
+        }
+    }
+    if (D_004934C8.menu.count != 0 && other) {
+        D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
+    } else {
+        D_0048FD40.pos += 2;
+        D_0048FD40.pos += (s16)(op[3] << 8 | op[2]);
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7500);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7730);
 
