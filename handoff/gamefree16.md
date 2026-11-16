@@ -1,11 +1,12 @@
 # gamefree16 hand-off
 
-Exact: `func_002DC0A0` (game_2D9980, 532 B). Guarded with rows: `func_00389A30` (game_385700,
+Exact: `func_002DC0A0` (game_2D9980, 532 B). Guarded with rows: `func_003D6B00` (game_3D6B00,
+colour, 163 lines), `func_00389A30` (game_385700,
 compiler 33b, 44 lines), `func_00388E20` (game_385700, sched, 116), `func_002DB680`
 (game_2D9980, stack, 165).
 
 Open targets, in order:
-1. `func_003D6B00` (game_3D6B00, 656 B, no m2c draft): untried.
+1. `func_003D6B00`: the x conversion and the board size in saved registers (row: declsweep).
 2. `func_002DB680`: frame 0x10 short and five saved registers (row: an `igVec4f` scale local,
    `igMatrix44f *m = &D_004FE8C0`).
 3. `func_00388E20`: the game hoists no loop invariants (row: a `while` outer loop or a pointer
