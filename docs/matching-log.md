@@ -8852,3 +8852,7 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - Guarded with rows: `func_0039BF80` (game_39B9F0, colour, 20), `func_00381500` (game_37E970, sched, 41: the game keeps bit-field constants inside a call-free loop), `func_00383EE0` (game_37E970, colour, 5: the first of three unsigned conversions).
 - Row only: `func_003AB870` (game_3A63C0, 118 vs 126; equiv WARN on the NULL+4 load, kept out). `UnkBoardView.ids` (0xE0) added to board.h.
 - Not reached: `func_003A5350` (needs the local table D_00424390 owned: a local `u8 table[36]` copy), `func_003B8F60`, `func_003D6D90` (no m2c draft), `func_00313AC0`.
+
+## nearmiss5
+
+Guarded game drafts at 97.0-97.9% under -al3. Exact (bare): `func_003BAE40` (game_3B8680, 116 bytes; one `&&` chain), `func_002BF580` (game_2BB7A0, 368; the first half written inline), `func_00341D70` (game_341B00, 80; declsweep `--split-init`), `func_002E0390` (game_2DF9B0, 220; `s32 sel = op[2]` read once), `func_0038DE80` (game_38C400, 148; `func_0036AA20` prototype fixed: `s32` result, `side` passed). Lowered (guarded): `func_003B40A0` 96 -> 64 (item pointer), `func_0034D8A0` 45 -> 34 (declsweep), `func_0031D7E0` 24 -> 6 (constructor result unused, `model` local). The rest: rows noted with kind (compiler 19/21/24/25, sched, colour).

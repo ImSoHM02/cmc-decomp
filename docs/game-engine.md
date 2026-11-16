@@ -966,3 +966,5 @@ The 0x18 bytes right after the 32 actors, cleared with them by `func_0032D1A0`, 
   setMode, `unk90`, a start time when not negative, clears flag 8). The script opcodes call 0x24
   with `(0, 0, 0, 0, b, 0)`. The light set `D_004869B8` is freed through its deleting destructor
   `__dt__11UnkLightSetFv` (0x325B90), which deletes each light first.
+
+- (nearmiss5) `func_0038DE80` (game_38C400) scales a card-element bonus: an actor whose flags have 0x40 and whose element (low 4 bits of `info->unk18`) is the given side or 0xF gets 0; otherwise `scale * func_0036AA20(D_005033A0, id, side)` when the board view exists, else `scale * D_004206D0[id][side]` straight from the table. `func_0036AA20` adds the side bonus `D_00492458[side]` to the same table entry (clamped at 0).
