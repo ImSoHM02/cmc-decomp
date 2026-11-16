@@ -809,13 +809,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389CB0);
  * exactly one actor of the side's range is on the board (operand 0: side 0, actors 17-26;
  * operand 0x81: side 1 with game flags 0x445.. at 2, actors 1-10). */
 s32 func_00389E30(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 kind = op[0];
-    UnkActor *target;
+    u8 *op = D_0048FD40.code;
+    s32 kind;
     UnkSlotState *state;
+    UnkActor *target;
     s32 i;
     s32 count;
 
+    op += D_0048FD40.pos;
+    kind = op[0];
     target = D_004FE0E0.target;
     state = &D_004FE0E0.attackerState;
 
