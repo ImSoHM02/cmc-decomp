@@ -96,7 +96,8 @@ typedef struct UnkPanelItem39 {
     /* 0x03 */ char pad03;
     /* 0x04 */ s16 unk04;
     /* 0x06 */ s16 unk06;
-    /* 0x08 */ char pad08[8];
+    /* 0x08 */ char pad08[4];
+    /* 0x0C */ s32 unk0C;
     /* 0x10 */ u8 left; /* the cell rectangle, inclusive */
     /* 0x11 */ u8 top;
     /* 0x12 */ u8 right;
@@ -217,7 +218,8 @@ s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
 UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9);
 void *__nw__FUi(u32 size);
-void func_003A4780(UnkPanelItem39 *item, s32 flags); UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags); s32 func_003A4CC0(void);
+void func_003A4780(UnkPanelItem39 *item, s32 flags); UnkPanelList39 *func_003A4B30(UnkPanelList39 *list, s16 flags);
+void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3); s32 func_002B75F0(s32 range); extern u8 D_00493378;
 s32 func_003A4E30(UnkPanelList39 *list, s32 id, s32 *out); s32 func_003A4EA0(UnkPanelList39 *list, u8 id, s32 *out); s32 func_003A4EF0(UnkPanelList39 *list); void *func_003A5010(void *obj, s32 flags);
 s32 func_003A5350(void); s32 func_003A55E0(void); s32 func_003A5B00(void); s32 func_003A6150(void);
 
@@ -940,7 +942,45 @@ extern "C" void func_003A4BC0(UnkPanelList39 *list, u8 arg1, u8 arg2, s16 arg3, 
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4CC0);
+/* Gives a free panel item with byte 0 == id (unk0C 0) the values arg2 and arg3: the only one,
+ * or a random one when there are several (the generator first stepped D_00493378 times). */
+void func_003A4CC0(UnkPanelList39 *list, s32 id, u8 arg2, s32 arg3) {
+    UnkPanelItem39 *item;
+    UnkPanelItem39 *p;
+    s32 sel;
+    s32 count;
+    s32 i;
+    s32 n;
+
+    sel = 0;
+    count = 0;
+    for (i = 0; i < 64; i++) {
+        p = list->items[i];
+        if (p != NULL && (u8)id == p->unk00 && p->unk0C == 0) {
+            item = p;
+            count++;
+        }
+    }
+    if (count == 1) {
+        item->unk02 = arg2;
+        item->unk0C = arg3;
+    } else if (count > 1) {
+        n = D_00493378;
+        while (n-- != 0) {
+            func_002B75F0(100);
+        }
+        count = func_002B75F0(count);
+        for (i = 0; i < count; i++) {
+            func_003A4E30(list, id, &sel);
+            if (list->items[sel]->unk0C != 0) {
+                i--;
+            }
+        }
+        item = list->items[sel];
+        item->unk02 = arg2;
+        item->unk0C = arg3;
+    }
+}
 
 #ifdef NON_MATCHING
 /* Finds the next panel item after *out whose byte 0 is id: stores its index in *out and

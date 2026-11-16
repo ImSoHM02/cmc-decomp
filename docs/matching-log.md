@@ -8712,6 +8712,13 @@ Three tools from the owner's request: a declaration-order sweeper, kinds for har
 - `func_003A4EF0` shows the game reloading `D_005033A0` and two item bytes in call-free, store-free nested loops where the build's compiler hoists them (load_hoist, cpatch9): a counter-example for the compiler lane.
 - `func_00377570`: a by-value 4-byte struct key gives the callee's `a1` spill exactly but costs the caller `func_00377390` a 16-byte frame temp.
 
+## gamefree9
+
+- `func_003A4CC0` (game_39B9F0, 356 bytes) exact: a random free panel item with the given id gets two values; `(u8)id == p->unk00` (operand order) and `count > 1` for the game's `slti $at` in the `bne` slot (`>= 2` put it in `v1`). `UnkPanelItem39.unk0C` added.
+- `func_00374520` (game_373860, 396 bytes) exact: the key item's destructor body. `func_002B6000((u32)item, (u32)(item + 1))` with game_2AB7A0's `(u32, u32)` prototype; the pointer form leaves `a0`/`a1` swapped around the `jal`. `UnkKeyItem.unk40` became `void **`, `unk48` `u32`, `unk108`/`unk110` `void *`; record arrays freed with the explicit `func_00100110` (ruling gamefree5, provisional).
+- Guarded: `func_003BBA50` (17 lines, load order of the clamp test), `func_002A9CD0` (15, colouring; first game use of igCommonTraversal's `apply`/`vfunc70`), `func_002A9560` (37, the float block's order; `UnkCursor.unk18` became `f32 drag[4]`).
+- Rows only: `func_0037F220` (unrolled by 8, difference 16), `func_0033F3A0` (needs `f32` at `UnkLight` 0x94/0x98). Skipped `func_002A97E0` (the UnkScene-derived delete).
+
 ## gamefree8
 
 - `func_00377020`, `func_003770D0` (game_373860) bare under ruling gamefree6. The two-statement form (`state = bank->states[i];` then the test) gives 13 diff lines each (the bank, index and offset colouring of the plain test); only the assignment inside the test is exact, so that form stays.

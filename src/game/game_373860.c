@@ -117,9 +117,9 @@ typedef struct UnkKeyItem {
     /* 0x00 */ UnkKeyXform xform;
     /* 0x38 */ u32 flags;
     /* 0x3C */ void **voices; /* sorted with func_00371E20 while flags bit 11 is set */
-    /* 0x40 */ s32 unk40;
+    /* 0x40 */ void **unk40; /* UnkVoiceBank.states */
     /* 0x44 */ u32 voiceCount;
-    /* 0x48 */ s32 unk48;
+    /* 0x48 */ u32 unk48;
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ f32 unk54;
@@ -157,9 +157,9 @@ typedef struct UnkKeyItem {
     /* 0xFC */ s32 unkFC;
     /* 0x100 */ struct UnkKeyRec *recs;
     /* 0x104 */ s32 unk104;
-    /* 0x108 */ s32 unk108;
+    /* 0x108 */ void *unk108;
     /* 0x10C */ s32 unk10C;
-    /* 0x110 */ s32 unk110;
+    /* 0x110 */ void *unk110;
     /* 0x114 */ char unk114[2];
     /* 0x116 */ char pad116[2];
 } UnkKeyItem;
@@ -369,7 +369,64 @@ extern "C" void func_00374410(UnkKeyItem *item, UnkKeyItem *src) {
     item->unk10C = src->unk10C;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374520);
+extern "C" {
+void func_00376D60(struct UnkVoiceBank *bank);
+s32 func_00376F60(struct UnkVoiceBank *bank);
+void func_002B6000(u32 start, u32 end);
+void func_00371980(void ***voices, u32 *count);
+void func_0014F610(void *p);
+s32 func_00374750(UnkKeyItem *item);
+void *func_003706C0(void *sound, s32 flags);
+void *func_00370EF0(void *buf, s32 flags);
+void func_003746B0(void *p);
+void func_003746C0(void *p);
+void func_00100110(void *array, void *(*destructor)(void *, s32), void (*dealloc)(void *), s32 sized);
+}
+
+/* The key item's destructor: when in use, releases its bank (func_00376D60, func_00376F60),
+ * its range of animations, its record arrays unless another item of its key takes them over
+ * (func_00374750), its voices, states, data and bytes; then sets it up again. */
+extern "C" void func_00374520(UnkKeyItem *item) {
+    u32 i;
+
+    if (item->flags & 1) {
+        func_00376D60((UnkVoiceBank *)item);
+        func_00376F60((UnkVoiceBank *)item);
+        func_002B6000((u32)item, (u32)(item + 1));
+        if (!(item->flags & 0x4000) && !func_00374750(item)) {
+            if (item->recs) {
+                func_00100110(item->recs, func_003706C0, func_003746C0, 0);
+            }
+            if (item->unk108) {
+                func_00100110(item->unk108, func_003706C0, func_003746C0, 0);
+            }
+            if (item->unk110) {
+                func_00100110(item->unk110, func_00370EF0, func_003746B0, 0);
+            }
+        }
+        func_00371980(&item->voices, &item->voiceCount);
+        if (item->unk40) {
+            for (i = 0; i < item->unk48; i++) {
+                if (item->unk40[i]) {
+                    func_0014F780(item->unk40[i]);
+                }
+            }
+            if (item->unk40) {
+                func_0014F610(item->unk40);
+            }
+            item->unk40 = 0;
+            item->unk48 = 0;
+        }
+        if (item->data) {
+            func_0014F610(item->data);
+        }
+        if (item->bytes) {
+            func_0014F610(item->bytes);
+        }
+        item->flags &= ~1;
+    }
+    func_00373C20(item);
+}
 
 extern "C" void func_003746B0(void *p) {
     func_0014F780(p);
