@@ -526,7 +526,6 @@ s32 func_002D1110(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Turns actor D_0048FD40[4] (op[1] of the operands at offset 2) towards its cell's facing:
  * both branches of op[0] do the same. */
 s32 func_002D1130(void) {
@@ -539,7 +538,7 @@ s32 func_002D1130(void) {
     pos[1] = actor->cur.pos.y;
     pos[2] = actor->cur.pos.z;
     op = D_0048FD40.code + 2;
-    angle = func_0032DAA0(D_0048FD40.code[4]);
+    angle = func_0032DAA0(op[2]);
     if (op[0] == 0) {
         func_0032DFF0(op[1], pos);
         func_0032D640(op[1], pos, angle);
@@ -550,9 +549,6 @@ s32 func_002D1130(void) {
     D_0048FD40.pos += 3;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D1130);
-#endif
 
 /* Saves func_00377CD0 of actor op[0] (op[1] set), or jumps by comparing it with the saved one
  * (op[2..3] if different, op[4..5] if the same; absolute offsets plus 4 or 6). */
