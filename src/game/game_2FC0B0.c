@@ -128,7 +128,7 @@ s32 func_002FD1B0(void); s32 func_002FD6E0(void); s32 func_002FD830(void);
 
 s32 func_002FDDB0(void);   
 
-s32 func_002FEC40(void); s32 func_002FED90(void); 
+void func_002FEC40(void); s32 func_002FED90(void); 
 s32 func_002FF500(void); 
 s32 func_002FF750(void);   
 
@@ -763,13 +763,12 @@ void func_002FEAB0(void) {
     func_002FE830(0x80);
 }
 
-#ifdef NON_MATCHING
 void func_002FEB30(UnkVolume *volume) {
     s32 i;
     D_004FD850[8] = volume - D_0049BE9C;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
-    sceSifCallRpc(D_0049D700, 0x040F0000, 0, D_004FD850, 0x40, &D_0049D6C0, 0x40, NULL, NULL);
+    sceSifCallRpc(D_0049D700, 0x040F0000, 0, (void *)D_004FD850, 0x40, (void *)&D_0049D6C0, 0x40, NULL, NULL);
     volume->unk1C = -1;
     volume->unk20 = 0;
     volume->unk24 = 0;
@@ -782,9 +781,6 @@ void func_002FEB30(UnkVolume *volume) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FEB30);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FEC40);
 
