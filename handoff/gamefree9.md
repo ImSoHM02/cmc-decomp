@@ -11,7 +11,7 @@ Skipped: `func_002A97E0` (deletes D_00486518 through an inlined derived destruct
 
 Open targets, in order:
 1. `func_0033F3A0` once the f32 fields land (the row spells the body).
-2. gamefree8's guarded `func_003A4640` and `func_003AADE0` under -al3 (untried here).
+2. `func_003AADE0` (game_3A63C0) under -al3; `func_003A4640` bare is 39 lines under -al3 (compiler 33b).
 3. `func_002A9560`: the float block's load order (row); `func_003BBA50`: the clamp's load order.
 4. `func_002A9CD0`: colouring dump (`list` local against the inlined `append` parameter).
 
