@@ -77,6 +77,11 @@ extern f32 D_00493398;
 extern UnkVolume *D_0049BF34;
 extern UnkVolume D_0049BE9C[2];
 extern UnkSoundBank D_0049BB80;
+extern u16 D_0049D6B8;
+extern s32 D_004FD950[16];
+extern s32 D_004FD8D0[16];
+extern s32 D_0049C034[];
+extern s32 D_00441470[];
 extern u32 D_0049BD80;
 extern s32 D_004FD850[16];
 extern s32 D_004FDA10;
@@ -116,7 +121,7 @@ void func_00303620(void);
 void func_00302900(void);
 void func_00322AF0(void *cursor, s32 index, UnkRgba *color, s32 frames, s32 packed);
 s32 func_002FE830(s32 arg0);
-s32 func_002FF370(s32 arg0, s32 time, s32 volume, s32 arg1, s32 arg2);
+s32 func_002FF370(s32 sound, u8 time, u8 volume, u8 pan, u16 delay);
 s32 sceSifCheckStatRpc(void *client);
 s32 sceSifCallRpc(void *client, u32 cmd, s32 mode, void *send, s32 sendSize, void *recv, s32 recvSize,
 void *done, void *arg);
@@ -130,7 +135,7 @@ s32 func_002FDDB0(void);
 
 void func_002FEC40(void); s32 func_002FED90(void); 
 s32 func_002FF500(void); 
-s32 func_002FF750(void);   
+s32 func_002FF750(s32 sound, u8 time, u8 volume, u8 pan, u16 delay, u16 handle);
 
 s32 func_002FFBC0(void); s32 func_002FFC60(void); 
 s32 func_00300430(void); s32 func_00300B60(void);  
@@ -144,7 +149,7 @@ s32 func_002FDD20(s32 arg0, s32 arg1);
 s32 func_002FE590(s32 command);
 
 void func_002FEAB0(void);
-s32 func_002FF330(s32 arg0, f32 volume, s32 arg1, s32 arg2);
+s32 func_002FF330(s32 arg0, f32 volume, u8 pan, u16 delay);
 
 void func_002FFB40(void);
 void func_002FFB80(void);
@@ -837,12 +842,49 @@ s32 func_002FF220(void) {
     return 1;
 }
 
-s32 func_002FF330(s32 arg0, f32 volume, s32 arg1, s32 arg2) {
-    func_002FF370(arg0, 0x3C, (s32)(127.0f * volume) & 0xFF, arg1, arg2);
+s32 func_002FF330(s32 arg0, f32 volume, u8 pan, u16 delay) {
+    func_002FF370(arg0, 0x3C, (s32)(127.0f * volume) & 0xFF, pan, delay);
     return 1;
 }
 
+#ifdef NON_MATCHING
+s32 func_002FF370(s32 sound, u8 time, u8 volume, u8 pan, u16 delay) {
+    u16 id;
+    s32 i;
+    u8 lo;
+
+    id = sound >> 8;
+    lo = sound;
+
+    if (!(D_00492640 & 1)) {
+        pan = 0x40;
+    }
+    for (i = 0; i < 5; i++) {
+        if ((id | 0x8000) == D_0049BB80.slots[i]) {
+            volume = (volume * D_0049D6B8) >> 7;
+            if (volume > 0x7F) {
+                volume = 0x7F;
+            }
+            D_004FD8D0[0] = 0;
+            D_004FD8D0[8] = i + 6;
+            D_004FD8D0[2] = delay + 0x11223344;
+            D_004FD8D0[1] = lo;
+            D_004FD8D0[5] = time;
+            D_004FD8D0[4] = volume;
+            D_004FD8D0[3] = pan;
+            D_004FD8D0[6] = D_0049C034[i];
+            D_004FD8D0[7] = D_00441470[i];
+            while (sceSifCheckStatRpc(D_0049D700) != 0) {
+            }
+            sceSifCallRpc(D_0049D700, 0x04180000, 0, (void *)D_004FD8D0, 0x40, (void *)&D_0049D6C0, 0x40, NULL, NULL);
+            break;
+        }
+    }
+    return volume;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF370);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF500);
 
@@ -861,7 +903,38 @@ void func_002FF680(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FF750);
+s32 func_002FF750(s32 sound, u8 time, u8 volume, u8 pan, u16 delay, u16 handle) {
+    u16 id;
+    s32 i;
+    u8 lo;
+
+    id = sound >> 8;
+    lo = sound;
+
+    if (!(D_00492640 & 1)) {
+        pan = 0x40;
+    }
+    for (i = 0; i < 5; i++) {
+        if ((id | 0x8000) == D_0049BB80.slots[i]) {
+            volume = (volume * D_0049D6B8) >> 7;
+            if (volume > 0x7F) {
+                volume = 0x7F;
+            }
+            D_004FD950[0] = handle;
+            D_004FD950[8] = i + 6;
+            D_004FD950[2] = delay + 0x11223344;
+            D_004FD950[1] = lo;
+            D_004FD950[5] = time;
+            D_004FD950[4] = volume;
+            D_004FD950[3] = pan;
+            while (sceSifCheckStatRpc(D_0049D700) != 0) {
+            }
+            sceSifCallRpc(D_0049D700, 0x04190000, 0, (void *)D_004FD950, 0x40, (void *)&D_0049D6C0, 0x40, NULL, NULL);
+            break;
+        }
+    }
+    return volume;
+}
 
 s32 func_002FF8B0(void) {
     if (D_0049D6A0 == NULL) {
