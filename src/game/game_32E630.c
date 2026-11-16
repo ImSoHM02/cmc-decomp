@@ -285,6 +285,11 @@ void func_00278E90(void);
 UnkLightSet *func_00335150(UnkLightSet *set, s32 flags);
 igResult func_00161CD0(void *list, igObject *object, s32 arg);
 s32 func_00335580(UnkLightSet *set, s32 index);
+void *func_0014F420(u32 size);
+void func_00161B00(void *list, igObject *object);
+s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
+UnkLight *func_00334A40(UnkLight *light, f32 *pos, f32 *color0, f32 *color1);
+s32 func_002B61D0(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
 void func_00335730(UnkLightSet *set);
 UnkScene *func_00335A00(UnkScene *scene, s32 flags);
 void func_003324D0(UnkAnimTrack *track);
@@ -906,7 +911,68 @@ UnkLightSet *func_00335150(UnkLightSet *set, s32 flags) {
     return set;
 }
 
+#ifdef NON_MATCHING
+s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1) {
+    UnkLight *light = set->lights[index];
+    s32 i;
+
+    if (light == NULL) {
+        light = (UnkLight *)func_0014F420(0x3C);
+        if (light != NULL) {
+            light = func_00334A40(light, pos, color0, color1);
+        }
+        set->lights[index] = light;
+        for (i = 0; i < 11; i++) {
+            if (set->refs[i] != NULL) {
+                UnkSceneNode *node = set->nodes[i];
+                UnkLight *added = set->lights[index];
+
+                func_00161B00(set->refs[i]->list1C, added->ref30);
+                func_00161B00(node->list20, added->ref34);
+            }
+        }
+        if (set->lights[index] != NULL) {
+            ((igLightStateAttr *)(igObject *)set->lights[index]->ref34)->setEnabled(true);
+        }
+    } else {
+        igVec4f target;
+        igVec3f dir;
+
+        if (pos[0] * pos[1] * pos[2] == 0.0f) {
+            target.set(0.0f, 0.0f, -1.0f, 1.0f);
+        } else {
+            target.x = pos[0];
+            target.y = pos[1];
+            target.z = pos[2];
+            target.w = pos[3];
+        }
+        func_002B61D0(light, &target, 0, 10, 0);
+        dir.x = light->pos[0];
+        dir.y = light->pos[1];
+        dir.z = light->pos[2];
+        light->ref30->setDirection(dir);
+        func_002B61D0(light->color0, color0, 0, 11, 0);
+        light->ref30->setDiffuse(*(igVec4f *)light->color0);
+        func_002B61D0(light->color1, color1, 0, 10, 0);
+        light->ref30->setAmbient(*(igVec4f *)light->color1);
+        for (i = 0; i < 11; i++) {
+            if (set->refs[i] != NULL) {
+                UnkSceneNode *node = set->nodes[i];
+                UnkLight *added = set->lights[index];
+
+                func_00161B00(set->refs[i]->list1C, added->ref30);
+                func_00161B00(node->list20, added->ref34);
+            }
+        }
+        if (set->lights[index] != NULL) {
+            ((igLightStateAttr *)(igObject *)set->lights[index]->ref34)->setEnabled(true);
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335300);
+#endif
 
 #ifdef NON_MATCHING
 /* Removes the light at index: each object and node of the set drops it from its attribute
