@@ -809,15 +809,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2420);
 #endif
 
 #ifdef NON_MATCHING
-/* NonMatching: the actor and board registers are swapped and the target vector and the argument
- * copy trade stack slots; see docs/hard-functions.md */
+/* NonMatching: only the stack slots of the target vector and the argument copy are swapped;
+ * see docs/hard-functions.md */
 /* Script opcode: moves the camera over actor op[0], 0.4 above 1.25 times its board cell's height. */
 s32 func_002C24B0(void) {
-    UnkActor *actor = &D_004FEA30[(u8)func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
-    UnkBoard *board = D_005033A0;
+    UnkBoard *board;
+    UnkActor *actor;
     UnkWorldPos pos;
     UnkCamVec target;
 
+    actor = &D_004FEA30[(u8)func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
+    board = D_005033A0;
     target.x = actor->cur.pos.x;
     pos.x = actor->cur.pos.x;
     pos.y = actor->cur.pos.y;
