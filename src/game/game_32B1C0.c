@@ -736,20 +736,17 @@ s32 func_0032E000(s32 slot, s32 from, s32 to) {
     return owner;
 }
 
-#ifdef NON_MATCHING
 s32 func_0032E030(s32 start) {
+    UnkActor *actor = &D_004FEA30[start];
     s32 i;
 
-    for (i = start; i < 32; i++) {
-        if (!(D_004FEA30[i].flags & 1)) {
+    for (i = start; i < 32; i++, actor++) {
+        if (!(actor->flags & 1)) {
             return i;
         }
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032E030);
-#endif
 
 s32 func_0032E090(s32 owner, s32 start) {
     UnkActor *actor = &D_004FEA30[start];

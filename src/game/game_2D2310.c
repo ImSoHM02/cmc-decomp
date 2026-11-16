@@ -1704,21 +1704,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D89C0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D8DA0);
 
-#ifdef NON_MATCHING
 s32 func_002D9120(void) {
-    u8 op = D_0048FD40.code[D_0048FD40.pos];
+    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    s32 value;
 
-    if (op == 0) {
-        if (D_004934ED.value >= 4) {
+    if (op[0] == 0) {
+        value = (u8)D_004934ED.value;
+        if (value < 4) {
+            D_004934ED.value = value + 1;
+        } else {
             D_004934ED.value = 0;
-        } else {
-            D_004934ED.value++;
         }
-    } else if (op == 1) {
-        if (D_004934ED.value == 0) {
-            D_004934ED.value = 4;
+    } else if (op[0] == 1) {
+        value = (u8)D_004934ED.value;
+        if (value > 0) {
+            D_004934ED.value = value - 1;
         } else {
-            D_004934ED.value--;
+            D_004934ED.value = 4;
         }
     } else {
         D_004934ED.value = 0;
@@ -1726,9 +1728,6 @@ s32 func_002D9120(void) {
     D_0048FD40.pos += 1;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D9120);
-#endif
 
 /* A 0x1C-byte card record of D_00417800 (view): 0x00 nonzero for a real card, 0x02's low five
  * bits its kind. */
