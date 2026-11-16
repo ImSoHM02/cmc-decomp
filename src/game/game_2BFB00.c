@@ -2,6 +2,8 @@
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
+#include "game/color.h"
+#include "game/worldpos.h"
 
 /* Event-script opcode handlers for the camera nodes D_004877F0/D_004877F8: placing, turning and
  * zooming the current camera, switching nodes and the camera states of game_36DCC0
@@ -132,14 +134,6 @@ void func_0036CF60(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
 void func_0036DCC0(u8 mode, s32 index);
 void func_00326140(void **set, s32 index);
-/* An RGBA colour (game_2CB350's UnkColor). */
-typedef struct UnkColor {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} UnkColor;
-
 /* The colour as the word func_00326870 takes (game_2CB350's UnkColorWord). */
 typedef union UnkColorWord {
     UnkColor color;
@@ -159,9 +153,8 @@ s32 func_0032E310(s32 code, s32 start);
 void func_002BFC30(UnkCamState *dst, UnkCamState *src);
 UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src);
 UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src);
-s32 func_002C2630(UnkBoard *board, igVec4f *pos);
+s32 func_002C2630(UnkBoard *board, UnkWorldPos pos);
 s8 func_002C25C0(UnkBoard *board, igVec4f *pos);
-igVec4f *func_002C26B0(igVec4f *dst, const igVec4f *src);
 void func_002C1730(u8 code);
 s32 func_002BFB00(void); s32 func_002BFD50(void); s32 func_002BFDC0(void); s32 func_002BFEA0(void);
 s32 func_002C0040(void); s32 func_002C0050(void); s32 func_002C0060(void); s32 func_002C0070(void);
@@ -819,28 +812,26 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C24B0);
 
 /* The height of the board cell under a position. */
 s8 func_002C25C0(UnkBoard *board, igVec4f *pos) {
-    igVec4f copy(*pos);
-    igVec4f out;
-    UnkCamCell *cell = &board->cells[func_002C2630(board, func_002C26B0(&out, &copy))];
+    UnkWorldPos copy(*pos);
+    UnkCamCell *cell = &board->cells[func_002C2630(board, copy)];
     return cell->height;
 }
 
 #ifdef NON_MATCHING
-s32 func_002C2630(UnkBoard *board, igVec4f *pos) {
-    s32 x = pos->x;
-    s32 z = pos->z;
+s32 func_002C2630(UnkBoard *board, UnkWorldPos pos) {
+    s32 x = pos.x;
+    s32 z = pos.z;
     return x / 10 + z / 10 * board->sizes[board->size]->width;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2630);
 #endif
 
-igVec4f *func_002C26B0(igVec4f *dst, const igVec4f *src) {
-    dst->x = src->x;
-    dst->y = src->y;
-    dst->z = src->z;
-    dst->w = src->w;
-    return dst;
+UnkWorldPos::UnkWorldPos(const UnkWorldPos &other) {
+    x = other.x;
+    y = other.y;
+    z = other.z;
+    w = other.w;
 }
 
 s32 func_002C26E0(void) {

@@ -8880,3 +8880,17 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 
 ## nearmiss5
 Guarded game drafts at 97.0-97.9% under -al3. Exact (bare): `func_003BAE40` (game_3B8680, 116 bytes; one `&&` chain), `func_002BF580` (game_2BB7A0, 368; the first half written inline), `func_00341D70` (game_341B00, 80; declsweep `--split-init`), `func_002E0390` (game_2DF9B0, 220; `s32 sel = op[2]` read once), `func_0038DE80` (game_38C400, 148; `func_0036AA20` prototype fixed: `s32` result, `side` passed). Lowered (guarded): `func_003B40A0` 96 -> 64 (item pointer), `func_0034D8A0` 45 -> 34 (declsweep), `func_0031D7E0` 24 -> 6 (constructor result unused, `model` local). The rest: rows noted with kind (compiler 19/21/24/25, sched, colour).
+
+## types12 (2026-11-17)
+- `UnkColor` moved to `include/game/color.h` (track.h includes it); `UnkTrack::color` is `UnkColor`;
+  the local copies in game_2BFB00, game_2CB350, game_35A5E0 are gone. Guarded `func_00360D70` copies
+  `board->colors[i] = track->color;` again: 60.7% -> 97.8%. game_337FF0 and game_32E630's guarded
+  `func_00331060` use `color.a` (the latter had to change to compile; unchanged at 79.0%).
+- `UnkWorldPos` (`include/game/worldpos.h`): `func_002C26B0` renamed `__ct__11UnkWorldPosFRC11UnkWorldPos`
+  (defined as the member in game_2BFB00, exact); `func_002C25C0` exact as `UnkWorldPos copy(*pos);`
+  and a by-value argument to `func_002C2630`. The other units call the constructor's symbol through
+  `extern "C"` declarations (provisional, the `__ct__8UnkStageFv` precedent): exact `func_003AAF40`,
+  `func_002EFEC0`, `func_002F0080` unchanged. Full build byte-identical; objdiff 0 worse.
+- Open: `func_002C24B0` (not written; scratch vt3.c and vt4.c rule out a reference parameter and a
+  named copy of a by-value parameter); game_2E7D50 implicit copy constructors need the renames in
+  proposed-names.md (scratch pl.c).

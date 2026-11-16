@@ -75,7 +75,7 @@ extern u8 D_005098F1;
 extern u8 D_005098F2;
 s32 func_0032D6E0(void);
 s32 func_0032D6F0(u8 slot, f32 range);
-igVec4f *func_002C26B0(igVec4f *dst, const igVec4f *src);
+igVec4f *__ct__11UnkWorldPosFRC11UnkWorldPos(igVec4f *dst, const igVec4f *src); /* UnkWorldPos's copy constructor (game/worldpos.h) */
 s32 func_002C2630(UnkBoardView *board, igVec4f *pos);
 s32 func_002DE550(s32 n);
 extern u16 D_00486652;
@@ -613,7 +613,7 @@ s32 func_002D4DB0(void) {
             pos.y = actor->cur.pos.y;
             pos.z = actor->cur.pos.z;
             pos.w = actor->cur.pos.w;
-            if (!(board->cells[func_002C2630(board, func_002C26B0(&cell, &pos))].unk0E & 1)) {
+            if (!(board->cells[func_002C2630(board, __ct__11UnkWorldPosFRC11UnkWorldPos(&cell, &pos))].unk0E & 1)) {
                 D_0048FD40.step = 10;
                 {
                     u16 from = actor->saved.pos.x / 10.0f;

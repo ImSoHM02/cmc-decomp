@@ -71,14 +71,6 @@ typedef struct UnkView {
 /* The int list of game_341B00 (UnkIntList, game/actor.h). */
 typedef struct UnkIntNode UnkIntNode;
 
-/* An RGBA colour, copied byte by byte. */
-typedef struct UnkColor {
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} UnkColor;
-
 /* A grid (0x58 bytes; func_003613E0 constructs it, func_003618A0 is its deleting destructor):
  * width, height, the cell data at 0x04 and a colour at 0x50. */
 typedef struct UnkSize {
@@ -305,7 +297,7 @@ void func_003646D0(u8 index);
 void func_00364D60(u8 index);
 void func_003651C0(u8 index, s32 mode);
 void func_00362BF0(UnkActor *actor);
-void *func_002C26B0(UnkVec4 *out, UnkVec4 *pos);
+void *__ct__11UnkWorldPosFRC11UnkWorldPos(UnkVec4 *out, UnkVec4 *pos); /* UnkWorldPos's copy constructor (game/worldpos.h) */
 s32 func_002C2630(UnkBoard *board, void *pos);
 s32 func_003A4EF0(UnkObj3A4780 **table);
 void func_00362380(UnkActor *actor);
@@ -1166,10 +1158,7 @@ void func_00360D70(UnkBoard *board) {
         if (board->ids[i] >= 0) {
             UnkTrack *track = D_004869B0->entries[board->ids[i]]->track;
 
-            board->colors[i].r = track->color[0];
-            board->colors[i].g = track->color[1];
-            board->colors[i].b = track->color[2];
-            board->colors[i].a = track->color[3];
+            board->colors[i] = track->color;
         }
     }
 }
@@ -1439,7 +1428,7 @@ void func_003651C0(u8 index, s32 mode) {
         if (actor->info->owner != other->info->owner || func_00318890(0x43D)) {
             pos = other->cur.pos;
             board = D_005033A0;
-            if (board->cells[func_002C2630(board, func_002C26B0(&out, &pos))].flags & 0x10) {
+            if (board->cells[func_002C2630(board, __ct__11UnkWorldPosFRC11UnkWorldPos(&out, &pos))].flags & 0x10) {
                 actor->bits155.bit0 = 1;
                 break;
             }

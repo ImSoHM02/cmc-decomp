@@ -247,7 +247,7 @@ void func_00338D70(UnkActor2 *actor, s32 index);
 void func_00338D70(UnkActor2 *actor, s32 index) {
     s32 i;
 
-    if (actor->unkCC->color[3] != 0) {
+    if (actor->unkCC->color.a != 0) {
         if ((index < 0 && actor->unkFE != 0) || (index >= 0 && (actor->unkFE & (1 << index)))) {
             if (!(actor->flagsF0 & 4)) {
                 if (actor->unkC8 != NULL) {
