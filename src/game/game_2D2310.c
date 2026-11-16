@@ -1239,7 +1239,7 @@ s32 func_002D7320(void) {
     u8 i;
 
     __ct__12UnkActorBaseFv(buffer);
-    __ct__10UnkIntListFv(&actor->unk210);
+    __ct__10UnkIntListFv(&actor->list);
     actor->info = (UnkActorInfo *)(buffer + 0x240);
     op = D_0048FD40.code + D_0048FD40.pos;
     if (*op < 0x80) {
@@ -1321,7 +1321,7 @@ s32 func_002D7320(void) {
     func_003D7310(D_004933B0 + 1);
     func_003D73D0();
     D_0048FD40.pos += 1;
-    __dt__10UnkIntListFv(&actor->unk210, -1);
+    __dt__10UnkIntListFv(&actor->list, -1);
     return 1;
 }
 #else
@@ -1560,7 +1560,7 @@ s32 func_002D8660(void) {
     s32 i;
 
     __ct__12UnkActorBaseFv(buffer);
-    __ct__10UnkIntListFv(&actor->unk210);
+    __ct__10UnkIntListFv(&actor->list);
     actor->info = (UnkActorInfo *)(buffer + 0x240);
     if (D_0048FD40.code[D_0048FD40.pos] < 0x80) {
         s32 count = 0;
@@ -1623,7 +1623,7 @@ s32 func_002D8660(void) {
     func_003D7310(D_004933B0);
     func_003D73D0();
     D_0048FD40.pos += 1;
-    __dt__10UnkIntListFv(&actor->unk210, -1);
+    __dt__10UnkIntListFv(&actor->list, -1);
     return 1;
 }
 #else
@@ -1816,11 +1816,11 @@ s32 func_002D9240(void) {
             entry->follow = func_002AE5A0;
             entry->leader = leader;
             entry->pose.t.flags |= 3;
-            __dt__10UnkIntNodeFv(actor->unk210, 1);
-            actor->unk210 = NULL;
-            actor->unk214 = 0;
-            func_00341CB0(&actor->unk210, func_0033A760(leader));
-            func_00341CB0(&actor->unk210, func_0033A760(D_004869B0->entries[D_004937C8]));
+            __dt__10UnkIntNodeFv(actor->list.head, 1);
+            actor->list.head = NULL;
+            actor->list.count = 0;
+            func_00341CB0(&actor->list, func_0033A760(leader));
+            func_00341CB0(&actor->list, func_0033A760(D_004869B0->entries[D_004937C8]));
             D_0048FD40.pos++;
             return 1;
         }

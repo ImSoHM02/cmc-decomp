@@ -869,8 +869,8 @@ s32 func_00389900(void) {
             actor->info->bits10.bit2 = 1;
             actor->info->x = (u8)(actor->cur.pos.x / 10.0f);
             actor->info->z = (u8)(actor->cur.pos.z / 10.0f);
-            actor->info->unk20 = func_00341D70(&actor->unk210, 0);
-            actor->info->unk22 = func_00341D70(&actor->unk210, 1);
+            actor->info->unk20 = func_00341D70(&actor->list, 0);
+            actor->info->unk22 = func_00341D70(&actor->list, 1);
         } else {
             actor->info->bits10.bit2 = 0;
         }

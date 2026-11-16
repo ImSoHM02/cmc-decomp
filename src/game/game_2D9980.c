@@ -305,11 +305,11 @@ s32 func_002DA450(void) {
                 second->follow = func_002AE5A0;
                 second->leader = first;
                 second->pose.t.flags |= 3;
-                __dt__10UnkIntNodeFv(actor->unk210, 1);
-                actor->unk210 = NULL;
-                actor->unk214 = 0;
-                func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(first));
-                func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(second));
+                __dt__10UnkIntNodeFv(actor->list.head, 1);
+                actor->list.head = NULL;
+                actor->list.count = 0;
+                func_00341CB0((UnkIdList *)&actor->list, func_0033A760(first));
+                func_00341CB0((UnkIdList *)&actor->list, func_0033A760(second));
                 D_0048FD40.pos += 2;
                 return 1;
             }
@@ -338,11 +338,11 @@ s32 func_002DA450(void) {
                 entry->pose.t.flags |= 3;
                 UnkStageEntry_fade(entry, -1.0f);
                 func_00339460(entry, 9);
-                __dt__10UnkIntNodeFv(actor->unk210, 1);
-                actor->unk210 = NULL;
-                actor->unk214 = 0;
-                func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(lead));
-                func_00341CB0((UnkIdList *)&actor->unk210, func_0033A760(entry));
+                __dt__10UnkIntNodeFv(actor->list.head, 1);
+                actor->list.head = NULL;
+                actor->list.count = 0;
+                func_00341CB0((UnkIdList *)&actor->list, func_0033A760(lead));
+                func_00341CB0((UnkIdList *)&actor->list, func_0033A760(entry));
                 D_0048FD40.pos += 2;
                 return 1;
             }
@@ -831,19 +831,19 @@ s32 func_002DCDD0(void) {
 
     switch (op[3]) {
     case 0:
-        id = actor->ids0[0];
+        id = actor->ids0;
         break;
     case 1:
-        id = actor->ids1[(u8)id];
+        id = actor->ids1.v[(u8)id];
         break;
     case 2:
-        id = actor->ids2[(u8)id];
+        id = actor->ids2.v[(u8)id];
         break;
     case 3:
-        id = actor->ids3[(u8)id];
+        id = actor->ids3.v[(u8)id];
         break;
     case 4:
-        id = actor->ids4[(u8)id];
+        id = actor->ids4.v[(u8)id];
         break;
     }
     func_00377D50(actor, slot, &D_004869B0->clips[D_004869B0->entries[(u8)id]->clip]);
@@ -1000,7 +1000,7 @@ s32 func_002DD660(void) {
         if (func_002AE6C0(D_004869B0) != 0) {
             return 0x80;
         }
-        actor->entry = func_002ACDF0(D_004869B0, -1, func_00341D70((UnkIdList *)&src->unk210, 0), -2, 0, 0, 0x08000000);
+        actor->entry = func_002ACDF0(D_004869B0, -1, func_00341D70((UnkIdList *)&src->list, 0), -2, 0, 0, 0x08000000);
         D_0048FD40.step++;
     case 2:
         if (func_003362F0(D_004869B0->entries[actor->entry]) == 0) {
@@ -1011,7 +1011,7 @@ s32 func_002DD660(void) {
         if (func_002AE6C0(D_004869B0) != 0) {
             return 0x80;
         }
-        D_0048FD40.regs[1].w = func_002ACDF0(D_004869B0, -1, func_00341D70((UnkIdList *)&src->unk210, 1), -2, 0, 0, 0x08000000);
+        D_0048FD40.regs[1].w = func_002ACDF0(D_004869B0, -1, func_00341D70((UnkIdList *)&src->list, 1), -2, 0, 0, 0x08000000);
         D_0048FD40.step++;
     case 4:
         if (func_003362F0(D_004869B0->entries[D_0048FD40.regs[1].w]) != 0) {
