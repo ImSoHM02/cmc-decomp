@@ -202,11 +202,11 @@ void func_00325810(UnkLight *light);
 void func_00325940(UnkLight *light, f32 x, f32 y, f32 z);
 s32 func_00325D30(UnkLightSet *set, s32 index, igVec3f *dir, u8 *color);
 void func_00326C60(UnkCellPos *pos, u16 x, u16 z);
-s32 func_003239B0(void); s32 func_00323E30(void);
+s32 func_003239B0(void); s32 __ct__9UnkEffectFi(void);
 
 s32 func_00324990(void); void func_00324DA0(UnkEffectList *list, s32 entry, s32 value); void func_00324E50(UnkEffectList *list, s32 id, s32 show);
 
-s32 func_003259B0(void);
+s32 __ct__11UnkLightSetFv(void);
 s32 func_00326210(void);
 
 s32 func_003270B0(void); s32 func_00327370(void); s32 func_00328830(void);
@@ -247,7 +247,7 @@ u8 *func_0032A880(UnkActor *actor, s32 kind);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003239B0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00323E30);
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__9UnkEffectFi);
 
 UnkEffect *func_00323F90(UnkEffect *effect, s32 flags) {
     if (effect) {
@@ -658,7 +658,7 @@ void func_00325940(UnkLight *light, f32 x, f32 y, f32 z) {
     light->attr->setDirection(dir);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003259B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__11UnkLightSetFv);
 
 /* The light set's deleting destructor written out: destroys each light (func_00325340),
  * releases the three references and frees the set when flags > 0. */

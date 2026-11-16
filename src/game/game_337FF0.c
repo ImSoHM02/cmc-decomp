@@ -1424,25 +1424,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C5F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CB00);
-
-/* The deleting destructor of a binding written out: counts it down (func_0033CFC0), releases its
- * three references and frees it when flags > 0. */
-extern "C" UnkTexture *func_0033CB50(UnkTexture *binding, s16 flags) {
-    if (binding != NULL) {
-        func_0033CFC0(binding);
-        binding->cluts.~igRef();
-        binding->clut.~igRef();
-        binding->image.~igRef();
-        if (flags > 0) {
-            func_0014F780(binding);
-        }
-    }
-    return binding;
-}
-
 extern "C" {
 void func_0033CC70(UnkTexture *tex);
+}
+
+UnkTexture::UnkTexture() {
+    flags = 0;
+    func_0033CC70(this);
+}
+
+/* Counts the texture down (func_0033CFC0); the three references are then released. */
+UnkTexture::~UnkTexture() {
+    func_0033CFC0(this);
 }
 
 /* Clears a binding unless bit 0 of its flags keeps it, releasing its three references. */
