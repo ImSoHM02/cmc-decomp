@@ -500,7 +500,7 @@ s32 func_002FCC80(void) {
     if (D_0049BF38.time != 0) {
         D_0049BF38.time -= 1;
     }
-    if (D_0049BF38.target >= D_0049BF38.cur || D_0049BF38.time == 0) {
+    if (D_0049BF38.cur <= D_0049BF38.target || D_0049BF38.time == 0) {
         if (D_0049BF38.cur <= 0 && D_0049BF38.unk0C == 0) {
             D_0049BF38.status = 0x85;
             func_002FEAB0();
@@ -513,7 +513,7 @@ s32 func_002FCC80(void) {
         v -= (v - (D_0049BF38.target << 16)) / D_0049BF38.time;
         D_0049BF38.frac = v & 0xFFFF;
         D_0049BF38.cur = v >> 16;
-        if (D_0049BF38.cur >= 0x80) {
+        if (D_0049BF38.cur > 0x7F) {
             D_0049BF38.cur = 0x7F;
         }
         D_004FD780[1] = D_0049BF38.cur;

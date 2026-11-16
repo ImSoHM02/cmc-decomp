@@ -823,8 +823,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003886C0);
 
 #ifdef NON_MATCHING
 s32 func_00388900(void) {
-    s32 found = 0;
     s32 i;
+    s32 found = 0;
 
     for (i = 0; i < 0x10; i++) {
         if (func_00318890(i + 0x3E0) != 0) {
@@ -834,10 +834,10 @@ s32 func_00388900(void) {
     }
     for (i = 0; i < 0x10; i++) {
         if (func_00318890(i + 0x3A0) != 0 && func_00318890(i + 0x3E0) == 0) {
-            if (found) {
-                func_003187D0(0x386);
-            } else {
+            if (!found) {
                 func_003187D0(0x385);
+            } else {
+                func_003187D0(0x386);
             }
         }
     }
