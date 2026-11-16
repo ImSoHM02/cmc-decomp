@@ -157,9 +157,18 @@ void func_001DA270(igMatrix44f *m, igVec3f *scale);
 s32 func_0033A790(UnkStageEntry *entry, UnkTime2D9 *time, s32 arg2);
 void func_002AE720(UnkStageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
+extern "C" {
+extern u8 D_004933B0;
+extern UnkStageEntry *D_004FE910[4];
+extern f32 D_004FE940;
+extern f32 D_004FE944;
+extern f32 D_004FE948;
+void func_002DBD90(u8 *x, u8 *z);
+void func_00326D20(void *marker, u8 x, u8 z);
+}
 s32 func_002DADA0(void); s32 func_002DAF30(void); s32 func_002DB0F0(void); s32 func_002DB680(void);
 s32 func_002DB920(void); s32 func_002DB9F0(void); s32 func_002DBAB0(void); s32 func_002DBB00(void);
-s32 func_002DBCD0(void); s32 func_002DBD90(void); s32 func_002DC0A0(void); s32 func_002DC2C0(void);
+s32 func_002DBCD0(void); s32 func_002DC0A0(void); s32 func_002DC2C0(void);
 s32 func_002DC490(void); s32 func_002DC550(void); s32 func_002DC660(void); s32 func_002DC920(void);
 s32 func_002DCB40(void); s32 func_002DCDD0(void); s32 func_002DCF00(void); s32 func_002DD020(void);
 s32 func_002DD1C0(void); s32 func_002DD3E0(void); s32 func_002DD470(void); s32 func_002DD550(void);
@@ -710,7 +719,47 @@ s32 func_002DBCD0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DBD90);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DC0A0);
+s32 func_002DC0A0(void) {
+    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    s32 i = 0;
+    s32 last = 0x10;
+    u8 x = op[2];
+    u8 z = op[3];
+
+    if (D_0048FDE0.vars.side == 1) {
+        i += 0x10;
+        last += 0x10;
+    }
+    x = op[2] == 0xFF ? D_004934C8.menu.unk1F : op[2];
+    z = op[3] == 0xFF ? D_004934C8.menu.unk20 : op[3];
+    for (; i < last; i++) {
+        if ((D_0048FDE0.cards[i].flags & 1) && !(D_004FEA30[i].flags & 1)) {
+            igVec4f pos;
+            igVec4f pos2;
+
+            D_004933B0 = i;
+            D_004934C8.menu.index = 0;
+            D_004934C8.menu.unk04 = 0;
+            D_004934C8.menu.count = 1;
+            func_002DBD90(&x, &z);
+            func_00326D20(D_004FE910, x, z);
+            pos.x = D_004FE940;
+            pos.y = D_004FE944;
+            pos.z = D_004FE948;
+            pos.w = 1.0f;
+            func_002B03F0(D_004FE910[0], &pos, 0, 0);
+            pos2.x = D_004FE940;
+            pos2.y = D_004FE944;
+            pos2.z = D_004FE948;
+            pos2.w = 1.0f;
+            func_002B03F0(D_004FE910[1], &pos2, 0, 0);
+            D_0048FD40.pos += 4;
+            return 0x81;
+        }
+    }
+    D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+    return 1;
+}
 
 #ifdef NON_MATCHING
 s32 func_002DC2C0(void) {
