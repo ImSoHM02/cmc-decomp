@@ -74,7 +74,7 @@ extern UnkBoard2C *D_005033A0;
 /* The board cell the script works on (x, y). */
 extern u16 D_004FE920;
 extern u16 D_004FE922;
-/* The object func_002AB7A0 creates (0x218 bytes, func_003259B0): starts with a light per
+/* The object func_002AB7A0 creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per
  * value of the board's unk40. */
 extern void **D_004869B8;
 void func_003257C0(void *light, f32 x, f32 y, f32 z);

@@ -5,14 +5,15 @@
 #include "alchemy/igObject.h"
 #include "alchemy/igImage.h"
 #include "alchemy/igObjectList.h"
+#include "game/track.h"
 
 /* A texture cut from an image with its CLUTs (0x28 bytes; game_337FF0, game_33D360; types9).
- * func_0033D8E0 allocates one and builds it with func_0033CB00; func_0033CD70 cuts the texture
+ * func_0033D8E0 makes one with new; func_0033CD70 cuts the texture
  * into it; func_0033D0B0 makes context handles for a CLUT list (flags bit 1), func_0033D510
  * takes a list and its handles as given (bit 2); func_0033D360 and func_0033D660 drop them.
- * func_0033CFC0 counts it down and frees the texture, func_0033CB50 is its deleting
- * destructor. C++ only. */
-typedef struct UnkTexture {
+ * func_0033CFC0 counts it down and frees the texture, the destructor (0x33CB50,
+ * deleting) counts it down too. C++ only. */
+struct UnkTexture {
     /* 0x00 */ u32 flags; /* bit 0 texture set up, bit 1 CLUT handles made, bit 2 CLUTs given */
     /* 0x04 */ s32 refs;
     /* 0x08 */ u16 clutCount;
@@ -25,11 +26,13 @@ typedef struct UnkTexture {
     /* 0x1C */ igRef<igObjectList> cluts;
     /* 0x20 */ s32 clutHandle; /* the current CLUT's handle, -1 when none */
     /* 0x24 */ s32 *clutHandles;
-} UnkTexture;
+    UnkTexture();  /* 0x33CB00 */
+    ~UnkTexture(); /* 0x33CB50, deleting (short flag) */
+    static void *operator new(size_t size) { return func_0014F420(size); }
+    static void operator delete(void *object) { func_0014F780(object); }
+};
 
 extern "C" {
-UnkTexture *func_0033CB00(void *mem);
-UnkTexture *func_0033CB50(UnkTexture *tex, s16 flags);
 s32 func_0033CFC0(UnkTexture *tex);
 void func_0033D0B0(UnkTexture *tex, igRef<igObjectList> cluts, u16 count);
 void func_0033D510(UnkTexture *tex, igObjectList **cluts, s32 *handles, s16 count);

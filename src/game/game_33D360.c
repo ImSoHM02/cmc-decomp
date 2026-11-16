@@ -327,6 +327,10 @@ static inline void func_0033D8E0_mode(UnkSlot33D *slot, int on) {
     context->vfunc224(tex->texture, on);
 }
 
+extern "C" {
+UnkTexture *__ct__10UnkTextureFv(void *mem); /* the constructor called for its return value */
+}
+
 /* Sets a rectangle up once (flags bit 0): its bounds, four corners and a texture cut from the
  * image; flags bit 1 selects the texture's two visual-context modes. */
 extern "C" void func_0033D8E0(UnkSlot33D *slot, igImage *image, UnkRectF33D *rect, s32 flags) {
@@ -344,10 +348,10 @@ extern "C" void func_0033D8E0(UnkSlot33D *slot, igImage *image, UnkRectF33D *rec
         func_0033D8E0_set(&slot->corners[1], rect->unk8, rect->unk4, 0.0f, 1.0f);
         func_0033D8E0_set(&slot->corners[2], rect->unkC, rect->unk0, 0.0f, 1.0f);
         func_0033D8E0_set(&slot->corners[3], rect->unk8, rect->unk0, 0.0f, 1.0f);
-        mem = func_0014F420(0x28);
+        mem = UnkTexture::operator new(sizeof(UnkTexture));
         tex = (UnkTexture *)mem;
         if (mem) {
-            tex = func_0033CB00(mem);
+            tex = __ct__10UnkTextureFv(mem);
         }
         slot->unk68 = tex;
         func_0033CD70(slot->unk68, image, rect);
@@ -410,7 +414,7 @@ extern "C" void func_0033DA90(UnkRectRef33D *dst, UnkRectRef33D *src) {
 void func_0033DB70(UnkSlot33D *slot) {
     if (slot->flags & 1) {
         if (slot->unk68 && func_0033CFC0(slot->unk68)) {
-            func_0033CB50(slot->unk68, 1);
+            delete slot->unk68;
         }
         slot->flags &= ~1;
     }

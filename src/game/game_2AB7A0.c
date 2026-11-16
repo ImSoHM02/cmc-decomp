@@ -145,7 +145,7 @@ UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
 void func_002B4AE0(UnkCamSlots *slots, s32 index);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 void func_003250B0(void *p);
-void *func_003259B0(void *mem);
+void *__ct__11UnkLightSetFv(void *mem);
 void func_00325B90(void *p, s32 flags);
 void func_00332A90(void);
 void func_00332AD0(void);
@@ -373,7 +373,7 @@ s32 func_002AB7A0(void) {
     D_004877F0 = slots;
     p = func_0014F420(0x218);
     if (p) {
-        p = func_003259B0(p);
+        p = __ct__11UnkLightSetFv(p);
     }
     D_004869B8 = p;
     func_002B4AE0(D_004877F0, 0);
