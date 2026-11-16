@@ -8852,3 +8852,11 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - Guarded with rows: `func_0039BF80` (game_39B9F0, colour, 20), `func_00381500` (game_37E970, sched, 41: the game keeps bit-field constants inside a call-free loop), `func_00383EE0` (game_37E970, colour, 5: the first of three unsigned conversions).
 - Row only: `func_003AB870` (game_3A63C0, 118 vs 126; equiv WARN on the NULL+4 load, kept out). `UnkBoardView.ids` (0xE0) added to board.h.
 - Not reached: `func_003A5350` (needs the local table D_00424390 owned: a local `u8 table[36]` copy), `func_003B8F60`, `func_003D6D90` (no m2c draft), `func_00313AC0`.
+
+## gamefree14
+
+- No new exact functions.
+- Guarded with rows: `func_003A5350` (game_39B9F0, sched, 23: the 36-byte table `D_00424390` as an `extern const` struct copied by assignment gives the game's `lq`/`lq`/`lwc1` copy; a two-use inline `tint(entry, r, g)` passing `g` twice took it from 79 to 23), `func_0038BA40` (game_38B320, stack, 164: a derived `UnkSortActor : UnkActorBase` with the `UnkIntList` member gives both constructor calls and the `-1` destructor call implicitly; the game keeps one more saved register).
+- Row only: `func_00364420` (game_35A5E0, colour, 29; behav_check HITs on leftover argument registers at the indirect call, a false positive, so kept out). The first cell loop there is `if (0 < n) do ... while` through a `board` local, the second a `for` through `D_005033A0`.
+- Rows extended: `func_003AB870` (if/else entry, `u64` op[3]: no change), `func_002DC660` (five inline setter shapes: 2.3 strength-reduces every `* 1000000000`).
+- `game_39B9F0`: `UnkEntryTrack`'s class block moved above `func_003A5350` (its first user); the unit's `(void)` prototype of `func_003A5350` removed.
