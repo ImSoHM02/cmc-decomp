@@ -142,7 +142,7 @@ s32 func_003BA1B0(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA2D0(s32 ms
   s32 func_003BA610(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t);
 s32 func_003BAAB0(s32 code, u32 msg, s32 value); UnkAudioBufs *func_003BABE0(UnkAudioBufs *self);  
  void func_003BAEC0(igPsx2VideoMode *out); s32 func_003BB040(void); 
- s32 func_003BBA50(void);  
+ s32 func_003BBA50(void *owner);
  s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
 char *func_003BC7C0(char *p, char *out); char *func_003BC850(char *p);
 
@@ -912,7 +912,50 @@ s32 func_003BB970(void *owner, UnkAudioPacket *pkt) {
     return 1;
 }
 
+#ifdef NON_MATCHING
+/* Sends the next part of the ring buffer to the IPU (DMA channel toIPU): waits through
+ * func_003BBC50 for 0x1000 bytes, then at most 0x1000 bytes from D_005097A8, wrapped. */
+s32 func_003BBA50(void *owner) {
+    s32 avail;
+    s32 size;
+    u32 start;
+
+    start = D_005097A8;
+    D_005097A0 = start;
+    avail = D_00509798 - start;
+    if (avail < 0) {
+        avail += D_00509790;
+    }
+    while (avail < 0x1000) {
+        if (func_003BBC50(owner, 1) == 0) {
+            avail += 0xF;
+            break;
+        }
+        avail = D_00509798 - D_005097A8;
+        if (avail < 0) {
+            avail += D_00509790;
+        }
+    }
+    size = avail & ~0xF;
+    if (size > 0x1000) {
+        size = 0x1000;
+    }
+
+    if (D_00509788 + D_00509790 < D_005097A0 + size) {
+        size = D_00509788 + D_00509790 - D_005097A0;
+    }
+    *(volatile s32 *)0x1000B420 = size / 16;
+    *(volatile u32 *)0x1000B410 = D_005097A0;
+    *(volatile s32 *)0x1000B400 = 0x101;
+    D_005097A8 = D_005097A0 + size;
+    if (D_005097A8 >= D_00509788 + D_00509790) {
+        D_005097A8 -= D_00509790;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBA50);
+#endif
 
 s32 func_003BBBD0(void *owner) {
     u32 end = *(volatile u32 *)0x10000000 + D_00505768;
