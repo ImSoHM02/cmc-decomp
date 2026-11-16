@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/texture.h"
 #include <string.h>
 #include "alchemy/igMetaObject.h"
 #include "alchemy/ssExBlendFunctionAttr.h"
@@ -53,8 +54,8 @@ typedef struct UnkLight {
     /* 0x8E */ u16 unk8E;
     /* 0x90 */ u16 unk90;
     /* 0x92 */ u16 unk92;
-    /* 0x94 */ s32 unk94;
-    /* 0x98 */ s32 unk98;
+    /* 0x94 */ f32 unk94;
+    /* 0x98 */ f32 unk98;
     /* 0x9C */ s32 unk9C;
     /* 0xA0 */ f32 wait; /* script wait in frames (func_0033FC60) */
     /* 0xA4 */ u8 *script; /* light script, run by func_0033FC60 */
@@ -85,19 +86,6 @@ typedef struct UnkBankList33D {
     /* 0x8 */ u16 count;
 } UnkBankList33D;
 
-/* An object func_0033D810 resets while flags bit 0 is clear (view). */
-/* A texture cut from an image (game_337FF0's UnkTexSlot, 0x28 bytes; the fields used here). */
-typedef struct UnkTexSlot33D {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ s32 refs;
-    /* 0x08 */ char pad08[2];
-    /* 0x0A */ u16 unkA; /* three sizes; func_0033E930 sums unkA * unkC * unkE / 8 */
-    /* 0x0C */ u16 unkC;
-    /* 0x0E */ u16 unkE;
-    /* 0x10 */ char pad10[4];
-    /* 0x14 */ s32 texture;
-} UnkTexSlot33D;
-
 /* A rectangle of floats (game_337FF0's UnkRectF). */
 typedef struct UnkRectF33D {
     /* 0x0 */ f32 unk0;
@@ -122,7 +110,7 @@ typedef struct UnkSlot33D {
     /* 0x16 */ char pad16[2];
     /* 0x18 */ UnkVec4f33D corners[4];
     /* 0x58 */ u8 colors[4][4]; /* one RGBA per corner, reset to grey 0xCD with alpha 0x80 */
-    /* 0x68 */ UnkTexSlot33D *unk68;
+    /* 0x68 */ UnkTexture *unk68;
 } UnkSlot33D;
 
 extern "C" {
@@ -137,8 +125,6 @@ extern igMetaObject *_Meta__19igBlendFunctionAttr;
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
 s32 func_002B5EE0(u32 start, u32 end);
-s32 func_0033CFC0(void *p);
-void func_0033CB50(void *p, s32 arg1);
 void func_0033D810(UnkSlot33D *slot);
 void func_0033EC40(UnkLight *light);
 void func_0033F4F0(UnkLight *light);
@@ -151,20 +137,6 @@ void func_00340030(UnkBitset *set, s32 arg1, u16 count);
 
 #include "alchemy/igPsx2VisualContext.h"
 #include "alchemy/igObjectList.h"
-
-/* A CLUT set: handles held by the visual context, freed with it (func_0033D360); the current
-   CLUT and its handle are picked from the list by index (func_0033E320). */
-typedef struct UnkClutSet33D {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ char pad04[4];
-    /* 0x08 */ u16 count;
-    /* 0x0A */ char pad0A[0xA];
-    /* 0x14 */ s32 unk14;
-    /* 0x18 */ igObject *ref18; /* the current CLUT */
-    /* 0x1C */ igObjectList *ref1C; /* the CLUTs */
-    /* 0x20 */ s32 unk20; /* the current CLUT's handle */
-    /* 0x24 */ s32 *handles;
-} UnkClutSet33D;
 
 /* A draw command (0x30 bytes; game_31DE60's UnkDrawState). */
 typedef struct UnkDrawState33D {
@@ -202,13 +174,12 @@ extern UnkRenderer33D *D_00486518;
 s32 func_00160B00(igObject *object, igMetaObject *meta);
 void func_001B3A40(igPsx2VisualContext *context, int handle);
 void func_0014F610(void *p);
-void func_0033D360(UnkClutSet33D *set);
+void func_0033D360(UnkTexture *set);
 }
 #ifdef NON_MATCHING
-void func_0033D360(UnkClutSet33D *set) {
+void func_0033D360(UnkTexture *set) {
     igPsx2VisualContext *cast;
     igVisualContext *current;
-    igObject *object;
     s32 i;
 
     if ((set->flags & 1) && (set->flags & 2)) {
@@ -220,27 +191,19 @@ void func_0033D360(UnkClutSet33D *set) {
         }
         igRef<igPsx2VisualContext> context = cast;
 
-        if (set->handles != NULL) {
-            for (i = 0; i < set->count; i++) {
-                func_001B3A40(context, set->handles[i]);
+        if (set->clutHandles != NULL) {
+            for (i = 0; i < set->clutCount; i++) {
+                func_001B3A40(context, set->clutHandles[i]);
             }
-            if (set->handles != NULL) {
-                func_0014F610(set->handles);
+            if (set->clutHandles != NULL) {
+                func_0014F610(set->clutHandles);
             }
         }
-        set->count = 0;
-        object = set->ref18;
-        if (object != NULL) {
-            igRef<igObject>::release(object);
-        }
-        set->ref18 = NULL;
-        object = set->ref1C;
-        if (object != NULL) {
-            igRef<igObject>::release(object);
-        }
-        set->ref1C = NULL;
-        set->unk20 = -1;
-        set->handles = NULL;
+        set->clutCount = 0;
+        set->clut = NULL;
+        set->cluts = NULL;
+        set->clutHandle = -1;
+        set->clutHandles = NULL;
         set->flags &= ~2;
     }
 }
@@ -249,70 +212,44 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D360);
 #endif
 
 #include "alchemy/igClut.h"
-extern "C" void func_0033D510(UnkClutSet33D *set, igObjectList **cluts, s32 *handles, s16 count);
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 2), takes the first CLUT as current and holds the list, and the handles if given. */
-extern "C" void func_0033D510(UnkClutSet33D *set, igObjectList **cluts, s32 *handles, s16 count) {
+extern "C" void func_0033D510(UnkTexture *set, igObjectList **cluts, s32 *handles, s16 count) {
     u32 flags = set->flags;
 
     if ((flags & 1) && !(flags & 6)) {
         igObject *object;
         igClut *cast;
-        igObject *old;
-        igObjectList *list;
 
         set->flags = flags | 4;
-        set->count = count;
+        set->clutCount = count;
         object = ((igObject **)(*cluts)->_data)[0];
         if (object != NULL && func_00160B00(object, igClut::_Meta)) {
             cast = (igClut *)object;
         } else {
             cast = NULL;
         }
-        if (cast != NULL) {
-            igRef<igObject>::addRef(cast);
-        }
-        old = set->ref18;
-        if (old != NULL) {
-            igRef<igObject>::release(old);
-        }
-        set->ref18 = cast;
-        list = *cluts;
-        if (list != NULL) {
-            igRef<igObject>::addRef(list);
-        }
-        old = set->ref1C;
-        if (old != NULL) {
-            igRef<igObject>::release(old);
-        }
-        set->ref1C = list;
+        set->clut = cast;
+        set->cluts = *cluts;
         if (handles != NULL) {
-            set->unk20 = *handles;
-            set->handles = handles;
+            set->clutHandle = *handles;
+            set->clutHandles = handles;
         }
     }
 }
 
-/* An object whose two references func_0033D660 drops (view). */
-typedef struct UnkRefPair33D {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ char pad04[4];
-    /* 0x08 */ s16 unk08;
-    /* 0x0A */ char pad0A[0xE];
-    /* 0x18 */ igObjectRef ref18;
-    /* 0x1C */ igObjectRef ref1C;
-    /* 0x20 */ s32 unk20;
-    /* 0x24 */ s32 unk24;
-} UnkRefPair33D;
+extern "C" {
+UnkSlot33D *func_0033D730(UnkSlot33D *slot);
+}
 
 /* Drops both references and clears flag bit 2 when flag bits 0 and 2 are set. */
-extern "C" void func_0033D660(UnkRefPair33D *obj) {
+extern "C" void func_0033D660(UnkTexture *obj) {
     if ((obj->flags & 1) && (obj->flags & 4)) {
-        obj->unk08 = 0;
-        obj->ref18 = NULL;
-        obj->ref1C = NULL;
-        obj->unk20 = -1;
-        obj->unk24 = 0;
+        obj->clutCount = 0;
+        obj->clut = NULL;
+        obj->cluts = NULL;
+        obj->clutHandle = -1;
+        obj->clutHandles = NULL;
         obj->flags &= ~4;
     }
 }
@@ -372,8 +309,7 @@ extern "C" void func_0033D810(UnkSlot33D *slot) {
 }
 
 class igImage;
-extern "C" UnkTexSlot33D *func_0033CB00(void *mem);
-extern "C" void func_0033CD70(UnkTexSlot33D *slot, igImage *source, UnkRectF33D *rect);
+extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF33D *rect);
 
 static inline void func_0033D8E0_set(UnkVec4f33D *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
@@ -385,7 +321,7 @@ static inline void func_0033D8E0_set(UnkVec4f33D *v, f32 x, f32 y, f32 z, f32 w)
 /* Sets a texture's two visual-context modes (0x21C, 0x224) on or off. */
 static inline void func_0033D8E0_mode(UnkSlot33D *slot, int on) {
     igVisualContext *context = D_00486518->context;
-    UnkTexSlot33D *tex = slot->unk68;
+    UnkTexture *tex = slot->unk68;
 
     context->vfunc21C(tex->texture, on);
     context->vfunc224(tex->texture, on);
@@ -396,7 +332,7 @@ static inline void func_0033D8E0_mode(UnkSlot33D *slot, int on) {
 extern "C" void func_0033D8E0(UnkSlot33D *slot, igImage *image, UnkRectF33D *rect, s32 flags) {
     void *mem;
 
-    UnkTexSlot33D *tex;
+    UnkTexture *tex;
 
     if (!(slot->flags & 1)) {
         slot->flags = 1;
@@ -409,7 +345,7 @@ extern "C" void func_0033D8E0(UnkSlot33D *slot, igImage *image, UnkRectF33D *rec
         func_0033D8E0_set(&slot->corners[2], rect->unkC, rect->unk0, 0.0f, 1.0f);
         func_0033D8E0_set(&slot->corners[3], rect->unk8, rect->unk0, 0.0f, 1.0f);
         mem = func_0014F420(0x28);
-        tex = (UnkTexSlot33D *)mem;
+        tex = (UnkTexture *)mem;
         if (mem) {
             tex = func_0033CB00(mem);
         }
@@ -481,13 +417,9 @@ void func_0033DB70(UnkSlot33D *slot) {
     func_0033D810(slot);
 }
 
-extern "C" {
-void func_0033D0B0(UnkTexSlot33D *tex, igRef<igObject> cluts, u16 count);
-}
-
 /* Hands the CLUT list `value` and its count on to the slot's texture (func_0033D0B0) while
  * the slot is in use (func_0033ED40 passes the count in a2; this function keeps it there). */
-extern "C" void func_0033DBE0(UnkSlot33D *slot, igRef<igObject> value, u16 count) {
+extern "C" void func_0033DBE0(UnkSlot33D *slot, igRef<igObjectList> value, u16 count) {
     if (slot->flags & 1) {
         func_0033D0B0(slot->unk68, value, count);
     }
@@ -557,7 +489,7 @@ typedef struct UnkClutQuad33D {
     /* 0x04 */ char pad04[0x14];
     /* 0x18 */ UnkQuad33D corners[4];
     /* 0x58 */ char unk58[0x10];
-    /* 0x68 */ UnkClutSet33D *cluts;
+    /* 0x68 */ UnkTexture *cluts;
 } UnkClutQuad33D;
 
 extern "C" {
@@ -570,7 +502,7 @@ UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     u16 start;
     f32 uv[8];
     f32 pos[8];
-    UnkClutSet33D *set;
+    UnkTexture *set;
     UnkDrawState33D *cmd;
     UnkRenderer33D *scene;
     void *vertices;
@@ -600,25 +532,17 @@ UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     pos[7] = quad->corners[3].y;
     func_00316A20(vertices, start, uv, pos, quad->unk58, 4, 1, quad->corners[0].z);
     set = quad->cluts;
-    if ((set->flags & 6) && clut >= 0 && clut < set->count) {
-        igObject *object = ((igObject **)set->ref1C->_data)[clut];
+    if ((set->flags & 6) && clut >= 0 && clut < set->clutCount) {
+        igObject *object = ((igObject **)set->cluts->_data)[clut];
         igClut *cast;
-        igObject *old;
 
         if (object != NULL && func_00160B00(object, igClut::_Meta)) {
             cast = (igClut *)object;
         } else {
             cast = NULL;
         }
-        if (cast != NULL) {
-            igRef<igObject>::addRef(cast);
-        }
-        old = set->ref18;
-        if (old != NULL) {
-            igRef<igObject>::release(old);
-        }
-        set->ref18 = cast;
-        set->unk20 = set->handles[clut];
+        set->clut = cast;
+        set->clutHandle = set->clutHandles[clut];
     }
     scene = D_00486518;
     cmd = &scene->cmds[scene->cmdCount++];
@@ -631,8 +555,8 @@ UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     cmd->unk14 = start;
     cmd->unk16 = 2;
     cmd->flags = flags & 0x60000000;
-    cmd->texture = quad->cluts->unk14;
-    cmd->unk24 = quad->cluts->unk20;
+    cmd->texture = quad->cluts->texture;
+    cmd->unk24 = quad->cluts->clutHandle;
     func_00322500(D_00486518, list, cmd);
     return cmd;
 }
@@ -716,10 +640,10 @@ extern "C" s32 func_0033E930(UnkLight *light) {
     }
     sum = 0;
     for (i = 0; i < light->unk3E; i++) {
-        UnkTexSlot33D *tex = light->entries[i].unk68;
+        UnkTexture *tex = light->entries[i].unk68;
         s32 n = 0;
         if (tex->flags & 1) {
-            n = (tex->unkA * tex->unkC * tex->unkE) >> 3;
+            n = (tex->width * tex->height * tex->depth) >> 3;
         }
         sum += n;
     }
@@ -812,8 +736,8 @@ void func_0033EC40(UnkLight *light) {
         light->unk8E = 0;
         light->unk90 = 0;
         light->unk92 = 0;
-        light->unk94 = 0;
-        light->unk98 = 0;
+        light->unk94 = 0.0f;
+        light->unk98 = 0.0f;
         light->slots[0].r = 0xCD;
         light->slots[0].g = 0xCD;
         light->slots[0].b = 0xCD;
@@ -852,12 +776,45 @@ void func_0033EC40(UnkLight *light) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F3A0);
-
 extern "C" {
 void func_002B6000(UnkLight *light, char *anim);
 void func_00100110(UnkSlot33D *array, UnkSlot33D *(*destructor)(UnkSlot33D *, s32), void (*dealloc)(void *), s32 sized);
 extern s32 D_005032D8;
+void *func_001003A0(void *block, UnkSlot33D *(*constructor)(UnkSlot33D *), UnkSlot33D *(*destructor)(UnkSlot33D *, s32), s32 size, s32 count);
+}
+
+/* Copies a light into one that is off: its flags (bits 0-2, turned on), settings and an entry
+ * array of the same size (the runtime's array new, func_001003A0), each entry copied with its
+ * texture counted (func_0033DA90); marks the pose changed and counts the light in D_005032D8. */
+extern "C" void func_0033F3A0(UnkLight *light, UnkLight *from) {
+    s32 i;
+    s32 off;
+    u16 n;
+
+    if (!(light->flags & 1)) {
+        light->flags = (from->flags & 7) | 1;
+        light->unk88 = from->unk88;
+        light->unk8C = from->unk8C;
+        light->unk8E = from->unk8E;
+        light->unk92 = from->unk92;
+        light->unk94 = from->unk94;
+        light->unk98 = from->unk98;
+        light->unk90 = from->unk90;
+        light->unk40 = from->unk40;
+        light->unk42 = from->unk42;
+        light->unk3E = from->unk3E;
+        n = light->unk3E;
+        light->entries = (UnkSlot33D *)func_001003A0(func_0014F420(n * sizeof(UnkSlot33D) + 0x10), func_0033D730,
+                                                     func_0033D7B0, sizeof(UnkSlot33D), n);
+        light->poseFlags |= 3;
+        light->slots[0].unk4 |= 1;
+        i = 0;
+        for (off = 0; i < light->unk3E; i++) {
+            func_0033DA90((UnkRectRef33D *)((u8 *)light->entries + off), (UnkRectRef33D *)((u8 *)from->entries + off));
+            off += sizeof(UnkSlot33D);
+        }
+        D_005032D8++;
+    }
 }
 
 /* Turns a light off: stops its animation, releases each entry's texture (func_0033DB70) and

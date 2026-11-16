@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/stage.h"
 #include "game/actorlists.h"
+#include "game/texture.h"
 #include "alchemy/igThreadManager.h"
 #include "alchemy/igThread.h"
 #include "alchemy/igImage.h"
@@ -62,18 +63,6 @@ typedef struct UnkRectF {
     /* 0x8 */ f32 unk8;
     /* 0xC */ f32 unkC;
 } UnkRectF;
-
-/* A texture cut from a source image: a flag word, its size and depth, the image and the visual
- * context's texture handle. */
-typedef struct UnkTexSlot {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ char pad04[6];
-    /* 0x0A */ u16 w;
-    /* 0x0C */ u16 h;
-    /* 0x0E */ s16 depth;
-    /* 0x10 */ igImage *image;
-    /* 0x14 */ s32 texture;
-} UnkTexSlot;
 
 typedef struct UnkRenderer2 {
     /* 0x00 */ char pad00[0x94];
@@ -1437,28 +1426,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033CB00);
 
-/* UnkTexSlot seen whole (0x28 bytes, view): the image and two more references held as igRef. */
-typedef struct UnkTexBinding {
-    /* 0x00 */ u32 flags; /* bit 0: kept */
-    /* 0x04 */ s32 unk4;
-    /* 0x08 */ s16 rect[4];
-    /* 0x10 */ igRef<igObject> image;
-    /* 0x14 */ s32 texture;
-    /* 0x18 */ igRef<igObject> ref18;
-    /* 0x1C */ igRef<igObject> ref1C;
-    /* 0x20 */ s32 index20;
-    /* 0x24 */ s32 unk24;
-} UnkTexBinding;
-
-extern "C" s32 func_0033CFC0(UnkTexBinding *binding);
-
 /* The deleting destructor of a binding written out: counts it down (func_0033CFC0), releases its
  * three references and frees it when flags > 0. */
-extern "C" UnkTexBinding *func_0033CB50(UnkTexBinding *binding, s16 flags) {
+extern "C" UnkTexture *func_0033CB50(UnkTexture *binding, s16 flags) {
     if (binding != NULL) {
         func_0033CFC0(binding);
-        binding->ref1C.~igRef();
-        binding->ref18.~igRef();
+        binding->cluts.~igRef();
+        binding->clut.~igRef();
         binding->image.~igRef();
         if (flags > 0) {
             func_0014F780(binding);
@@ -1467,20 +1441,24 @@ extern "C" UnkTexBinding *func_0033CB50(UnkTexBinding *binding, s16 flags) {
     return binding;
 }
 
+extern "C" {
+void func_0033CC70(UnkTexture *tex);
+}
+
 /* Clears a binding unless bit 0 of its flags keeps it, releasing its three references. */
-extern "C" void func_0033CC70(UnkTexBinding *binding) {
+extern "C" void func_0033CC70(UnkTexture *binding) {
     if (!(binding->flags & 1)) {
-        binding->unk4 = 0;
-        binding->rect[0] = 0;
-        binding->rect[1] = 0;
-        binding->rect[2] = 0;
-        binding->rect[3] = 0;
+        binding->refs = 0;
+        binding->clutCount = 0;
+        binding->width = 0;
+        binding->height = 0;
+        binding->depth = 0;
         binding->image = NULL;
         binding->texture = -1;
-        binding->ref18 = NULL;
-        binding->ref1C = NULL;
-        binding->index20 = -1;
-        binding->unk24 = 0;
+        binding->clut = NULL;
+        binding->cluts = NULL;
+        binding->clutHandle = -1;
+        binding->clutHandles = NULL;
     }
 }
 
@@ -1488,9 +1466,8 @@ extern "C" {
 void *func_00319600(void *set, s32 index);
 }
 
-extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect) {
+extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF *rect) {
     void *pool;
-    igImage *old;
     igVisualContext *context;
     unsigned int width;
     unsigned int height;
@@ -1502,8 +1479,8 @@ extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect)
         return;
     }
     slot->flags |= 1;
-    slot->w = rect->unk8 - rect->unkC;
-    slot->h = rect->unk0 - rect->unk4;
+    slot->width = rect->unk8 - rect->unkC;
+    slot->height = rect->unk0 - rect->unk4;
     switch (source->_pfmt) {
     case 0x10001:
         slot->depth = 4;
@@ -1528,16 +1505,9 @@ extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect)
         break;
     }
     pool = func_00319600(D_004FE0B8, -2);
-    old = slot->image;
-    if (old != NULL) {
-        old->_refCount--;
-        if ((old->_refCount & 0x7FFFFF) == 0) {
-            func_0015F5D0(old);
-        }
-    }
-    slot->image = igImage::instantiateFromPool((igMemoryPool *)pool);
+    slot->image.instantiate((igMemoryPool *)pool);
     slot->image->vfunc70(source->_pfmt);
-    slot->image->vfunc58(source, (s32)rect->unkC, (s32)rect->unk4, slot->w, slot->h);
+    slot->image->vfunc58(source, (s32)rect->unkC, (s32)rect->unk4, slot->width, slot->height);
     width = slot->image->_px;
     height = slot->image->_py;
     format = slot->image->_pfmt;
@@ -1553,17 +1523,16 @@ extern "C" void func_0033CD70(UnkTexSlot *slot, igImage *source, UnkRectF *rect)
 
 extern "C" {
 void func_0033D360(void);
-void func_0033D660(UnkTexBinding *binding);
 }
 
 /* Counts down a kept binding; at 0 frees its texture and image, drops the keep bit and clears it
  * (func_0033CC70). 0 while it is still counting, else 1. */
-extern "C" s32 func_0033CFC0(UnkTexBinding *binding) {
+extern "C" s32 func_0033CFC0(UnkTexture *binding) {
     if (!(binding->flags & 1)) {
         return 1;
     }
-    binding->unk4--;
-    if (binding->unk4 > 0) {
+    binding->refs--;
+    if (binding->refs > 0) {
         return 0;
     }
     func_0033D360();
@@ -1579,25 +1548,7 @@ extern "C" s32 func_0033CFC0(UnkTexBinding *binding) {
     return 1;
 }
 
-extern "C" {
-void func_0033D0B0(struct UnkClutSet337 *set, igRef<igObjectList> cluts, u16 count);
-}
-
 #ifdef NON_MATCHING
-/* A CLUT set (game_33D360's UnkClutSet33D, with the bit depth at 0x0E). */
-typedef struct UnkClutSet337 {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ char pad04[4];
-    /* 0x08 */ u16 count;
-    /* 0x0A */ char pad0A[4];
-    /* 0x0E */ u16 bpp;
-    /* 0x10 */ char pad10[8];
-    /* 0x18 */ igObject *ref18; /* the current CLUT */
-    /* 0x1C */ igObjectList *ref1C; /* the CLUTs */
-    /* 0x20 */ s32 unk20; /* the current CLUT's handle */
-    /* 0x24 */ s32 *handles;
-} UnkClutSet337;
-
 extern "C" {
 igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 arg2);
 void func_001B3E20(igPsx2VisualContext *context, s32 handle, igClut *clut);
@@ -1606,44 +1557,27 @@ void func_001B3E20(igPsx2VisualContext *context, s32 handle, igClut *clut);
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 1), holds the list and takes its first CLUT as current, then makes a context handle for
  * each CLUT (16 or 256 entries by the bit depth) and loads the CLUT into it. */
-extern "C" void func_0033D0B0(UnkClutSet337 *set, igRef<igObjectList> cluts, u16 count) {
+extern "C" void func_0033D0B0(UnkTexture *set, igRef<igObjectList> cluts, u16 count) {
     u32 flags = set->flags;
 
     if ((flags & 1) && !(flags & 6)) {
         igObject *object;
         igClut *cast;
-        igObject *old;
-        igObjectList *list;
         igPsx2VisualContext *psx2;
         igVisualContext *current;
         s32 i;
 
         set->flags = flags | 2;
-        set->count = count;
-        list = cluts;
-        if (list != NULL) {
-            igRef<igObject>::addRef(list);
-        }
-        old = set->ref1C;
-        if (old != NULL) {
-            igRef<igObject>::release(old);
-        }
-        set->ref1C = list;
-        object = ((igObject **)set->ref1C->_data)[0];
+        set->clutCount = count;
+        set->cluts = cluts;
+        object = ((igObject **)set->cluts->_data)[0];
         if (object != NULL && func_00160B00(object, igClut::_Meta)) {
             cast = (igClut *)object;
         } else {
             cast = NULL;
         }
-        if (cast != NULL) {
-            igRef<igObject>::addRef(cast);
-        }
-        old = set->ref18;
-        if (old != NULL) {
-            igRef<igObject>::release(old);
-        }
-        set->ref18 = cast;
-        set->handles = (s32 *)func_0014F490(set->count * 4, 1);
+        set->clut = cast;
+        set->clutHandles = (s32 *)func_0014F490(set->clutCount * 4, 1);
         current = D_00486518->context;
         if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
             psx2 = (igPsx2VisualContext *)current;
@@ -1651,21 +1585,21 @@ extern "C" void func_0033D0B0(UnkClutSet337 *set, igRef<igObjectList> cluts, u16
             psx2 = NULL;
         }
         igRef<igPsx2VisualContext> context = psx2;
-        for (i = 0; i < set->count; i++) {
+        for (i = 0; i < set->clutCount; i++) {
             igObject *clut;
 
-            if (set->bpp == 4) {
-                set->handles[i] = (s32)func_001B3BE0(context, 0x10, 0);
+            if (set->depth == 4) {
+                set->clutHandles[i] = (s32)func_001B3BE0(context, 0x10, 0);
             } else {
-                set->handles[i] = (s32)func_001B3BE0(context, 0x100, 1);
+                set->clutHandles[i] = (s32)func_001B3BE0(context, 0x100, 1);
             }
-            clut = ((igObject **)set->ref1C->_data)[i];
+            clut = ((igObject **)set->cluts->_data)[i];
             if (clut == NULL || !func_00160B00(clut, igClut::_Meta)) {
                 clut = NULL;
             }
-            func_001B3E20(context, set->handles[i], (igClut *)clut);
+            func_001B3E20(context, set->clutHandles[i], (igClut *)clut);
         }
-        set->unk20 = set->handles[0];
+        set->clutHandle = set->clutHandles[0];
     }
 }
 #else
