@@ -996,7 +996,6 @@ extern "C" void func_002AA850(void) {
     func_002AB2F0((UnkFlagsObj *)&D_00486550, 6, 1);
 }
 
-#ifdef NON_MATCHING
 /* Sets the bit of every entry of D_00415130 equal to key in both masks of D_00486550. */
 void func_002AA8E0(s32 bit, s32 key) {
     UnkTimedObj *obj = &D_00486550;
@@ -1009,11 +1008,7 @@ void func_002AA8E0(s32 bit, s32 key) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA8E0);
-#endif
 
-#ifdef NON_MATCHING
 /* Clears the bit of every entry of D_00415130 equal to key in both masks of D_00486550. */
 void func_002AA950(s32 mask, s32 key) {
     UnkTimedObj *obj = &D_00486550;
@@ -1026,9 +1021,6 @@ void func_002AA950(s32 mask, s32 key) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA950);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA9C0);
 

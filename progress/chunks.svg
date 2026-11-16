@@ -23,9 +23,9 @@
 <text class="sub" x="16" y="116" font-size="12.5" font-weight="600">Game and CodeWarrior runtime, matched with the reconstructed compiler</text>
 <text class="ink" x="16" y="140" font-size="14" font-weight="600">Game</text>
 <text class="sub" x="16" y="157" font-size="12">1,201 KB, 3,310 functions</text>
-<text class="sub" x="16" y="173" font-size="12">21.95% linked, 21.95% matched</text>
+<text class="sub" x="16" y="173" font-size="12">21.96% linked, 21.96% matched</text>
 <g transform="translate(248 128)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.65" width="12" height="3.35"/><rect class="written" y="5.79" width="12" height="2.87"/></g>
-<g transform="translate(262 128)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="10.62" width="12" height="1.38"/><rect class="written" y="8.43" width="12" height="2.19"/></g>
+<g transform="translate(262 128)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="10.32" width="12" height="1.68"/><rect class="written" y="8.43" width="12" height="1.89"/></g>
 <g transform="translate(276 128)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="6.52" width="12" height="5.48"/><rect class="written" y="1.24" width="12" height="5.28"/></g>
 <g transform="translate(290 128)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.38" width="12" height="3.62"/><rect class="written" y="0.00" width="12" height="8.38"/></g>
 <g transform="translate(304 128)" clip-path="url(#block)"><rect class="asm" width="12" height="12"/><rect class="linked" y="8.19" width="12" height="3.81"/><rect class="written" y="4.41" width="12" height="3.79"/></g>
