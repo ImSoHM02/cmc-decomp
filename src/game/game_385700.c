@@ -979,11 +979,11 @@ s32 func_00389A30(void) {
             actor->cur.scale.y = scale;
             actor->cur.scale.z = actor->cur.scale.x;
             actor->cur.scale.w = 1.0f;
-            __dt__10UnkIntNodeFv(actor->unk210, 1);
-            actor->unk210 = NULL;
-            actor->unk214 = 0;
-            func_00341CB0(&actor->unk210, (actor->info->unk20 | 0x10000) & 0x7FFFFFFF);
-            func_00341CB0(&actor->unk210, (actor->info->unk22 | 0x10000) & 0x7FFFFFFF);
+            __dt__10UnkIntNodeFv(actor->list.head, 1);
+            actor->list.head = NULL;
+            actor->list.count = 0;
+            func_00341CB0(&actor->list, (actor->info->unk20 | 0x10000) & 0x7FFFFFFF);
+            func_00341CB0(&actor->list, (actor->info->unk22 | 0x10000) & 0x7FFFFFFF);
         } else {
             actor->flags &= ~0x8000;
         }
