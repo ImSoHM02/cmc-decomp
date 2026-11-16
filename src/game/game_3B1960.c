@@ -483,8 +483,8 @@ s32 func_003B40A0(void) {
     func_0038D3B0(actor);
     if ((func_003189D0(0x445, 2) & 0xFFFF) == 2) {
         UnkBattleState *state = D_00493350[side];
-        s32 k = D_0048FF7C[D_004FE966].item;
-        if (state->items[k].present && state->parts[state->items[k].sub + state->items[k].id * 5].flag13) {
+        UnkBattleItem *item = &state->items[D_0048FF7C[D_004FE966].item];
+        if (item->present && state->parts[item->sub + item->id * 5].flag13) {
             found = true;
         }
     }

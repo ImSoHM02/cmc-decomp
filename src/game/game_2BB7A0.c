@@ -806,14 +806,13 @@ s32 func_002BF530(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 s32 func_002BF580(void) {
     UnkLayerVec4 pos;
+    s32 half;
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 time = (u16)((op[7] << 8) | op[6]);
     s32 mode = (u16)((op[9] << 8) | op[8]);
-    s32 half = (D_005033A0->sizes[D_005033A0->size][0] * 10) / 2;
-    pos.x = (s16)((op[1] << 8) | (op[0] + half));
+    pos.x = (s16)((op[1] << 8) | (op[0] + (D_005033A0->sizes[D_005033A0->size][0] * 10) / 2));
     pos.y = (s16)((op[3] << 8) | op[2]);
     half = (D_005033A0->sizes[D_005033A0->size][1] * 10) / 2;
     pos.z = (s16)((op[4] + half) | (op[5] << 8));
@@ -821,9 +820,6 @@ s32 func_002BF580(void) {
     D_0048FD40.pos += 10;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", func_002BF580);
-#endif
 
 s32 func_002BF6F0(void) {
     if (D_0048FD40.code[D_0048FD40.pos] != 0) {

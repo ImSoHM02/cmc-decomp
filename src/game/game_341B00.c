@@ -204,10 +204,11 @@ s32 func_00341CB0(UnkIntList *list, s32 value) {
 }
 
 /* The value of node index, or -1. */
-#ifdef NON_MATCHING
 s32 func_00341D70(UnkIntList *list, s32 index) {
-    UnkIntNode *node = list->head;
     s32 i;
+    UnkIntNode *node;
+
+    node = list->head;
 
     for (i = 0; i < index; i++) {
         if (node == NULL) {
@@ -220,9 +221,6 @@ s32 func_00341D70(UnkIntList *list, s32 index) {
     }
     return node->value;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00341D70);
-#endif
 
 void func_00341DC0(UnkTextBuf *pkt, u8 *arg1) {
     if (arg1[3] == 0) {

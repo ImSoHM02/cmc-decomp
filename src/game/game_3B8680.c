@@ -813,20 +813,13 @@ void *func_003BAE10(s32 size, const char *name) {
     return p;
 }
 
-#ifdef NON_MATCHING
 s32 func_003BAE40(UnkAudioBufs *self) {
-    if (self->unk18 != NULL) {
-        if (self->unk20 != NULL && self->unk44 != NULL && self->unk24 != NULL && self->unk2C != NULL &&
-            self->audio != NULL && self->unk3C != NULL && self->zero != NULL) {
-            return 1;
-        }
-        return 0;
+    if (self->unk18 != NULL && self->unk20 != NULL && self->unk44 != NULL && self->unk24 != NULL && self->unk2C != NULL &&
+        self->audio != NULL && self->unk3C != NULL && self->zero != NULL) {
+        return 1;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAE40);
-#endif
 
 void func_003BAEC0(igPsx2VideoMode *out) {
     igPsx2VisualContext *cast;

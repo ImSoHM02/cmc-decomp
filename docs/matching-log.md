@@ -8877,3 +8877,6 @@ Declarations from the asm, then the function they freed (objdiff report 9183 at 
 - Row only: `func_00364420` (game_35A5E0, colour, 29; behav_check HITs on leftover argument registers at the indirect call, a false positive, so kept out). The first cell loop there is `if (0 < n) do ... while` through a `board` local, the second a `for` through `D_005033A0`.
 - Rows extended: `func_003AB870` (if/else entry, `u64` op[3]: no change), `func_002DC660` (five inline setter shapes: 2.3 strength-reduces every `* 1000000000`).
 - `game_39B9F0`: `UnkEntryTrack`'s class block moved above `func_003A5350` (its first user); the unit's `(void)` prototype of `func_003A5350` removed.
+
+## nearmiss5
+Guarded game drafts at 97.0-97.9% under -al3. Exact (bare): `func_003BAE40` (game_3B8680, 116 bytes; one `&&` chain), `func_002BF580` (game_2BB7A0, 368; the first half written inline), `func_00341D70` (game_341B00, 80; declsweep `--split-init`), `func_002E0390` (game_2DF9B0, 220; `s32 sel = op[2]` read once), `func_0038DE80` (game_38C400, 148; `func_0036AA20` prototype fixed: `s32` result, `side` passed). Lowered (guarded): `func_003B40A0` 96 -> 64 (item pointer), `func_0034D8A0` 45 -> 34 (declsweep), `func_0031D7E0` 24 -> 6 (constructor result unused, `model` local). The rest: rows noted with kind (compiler 19/21/24/25, sched, colour).

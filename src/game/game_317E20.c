@@ -1838,12 +1838,13 @@ s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, u8 *data, u32 flags) {
     }
     unit = (UnkUnit *)func_0014F420(0xE0);
     if (unit) {
-        unit = func_0031BFF0(unit, i, flags);
+        func_0031BFF0(unit, i, flags);
     }
     *slot = unit;
     (*slot)->block = NULL;
-    set->models[i]->refs++;
-    set->models[i]->flags &= ~0xE000;
+    model = set->models[i];
+    model->refs++;
+    model->flags &= ~0xE000;
     set->count++;
     return 0;
 }

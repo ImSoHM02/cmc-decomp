@@ -500,16 +500,19 @@ s32 func_0034D630(UnkTextBuf *pkt) {
 }
 
 #ifdef NON_MATCHING
-/* NonMatching: colouring (ours: count, i, end, stride, actor in s0-s4; the game: actor, count, i, end, stride) and the order of the two division constants; see docs/hard-functions.md */
+/* NonMatching: colouring (ours: end, count, i, stride, actor in s0-s4; the game: actor, count, i, end, stride) and the order of the two division constants; see docs/hard-functions.md */
 /* The list of player D_0048FF30's ten field actors (slots 1 to 10 of the side's 16): for each
  * one on the board (flags bit 0), the same mark as func_0034D630, its card id as id % 56 and
  * id / 56 + 20 and as text (id / 156, id % 156), its level and exp line and two blank
  * positions; the rest of the ten rows are padded with 1, 1. */
 s32 func_0034D8A0(UnkTextBuf *pkt) {
     UnkActor *actor;
+    s32 end;
     s32 count;
-    s32 i = 1;
-    s32 end = 11;
+    s32 i;
+
+    i = 1;
+    end = 11;
 
     if (D_0048FF30 != 0) {
         i += 16;
@@ -520,7 +523,9 @@ s32 func_0034D8A0(UnkTextBuf *pkt) {
         do {
             actor = &D_004FEA30[i];
             if (actor->flags & 1) {
-                u16 card = actor->info->id;
+                u16 card;
+
+                card = actor->info->id;
 
                 if (actor->unk156 > 0) {
                     pkt->data[pkt->writePos++] = 0;
