@@ -107,7 +107,7 @@ extern UnkBattleState *D_00493350[2];
 s32 func_003189D0(u16 first, u16 count);
 s32 func_00318890(u16 flag);
 void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-u8 func_0036AA20(UnkBoardView *board, u8 id);
+s32 func_0036AA20(UnkBoardView *board, u8 tile, s32 side);
 s32 func_0036A6A0(UnkBoardView *board, s32 index, s32 side);
 s32 func_0036AA70(UnkBoardView *board, s32 side);
 
@@ -307,7 +307,6 @@ void func_0038D4B0(UnkActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D4C0);
 
-#ifdef NON_MATCHING
 s32 func_0038DE80(UnkActor *actor, s32 id, s32 side, s32 scale) {
     u16 flags = actor->info->unk18;
     u8 element = flags & 0xF;
@@ -318,13 +317,10 @@ s32 func_0038DE80(UnkActor *actor, s32 id, s32 side, s32 scale) {
         }
     }
     if (D_005033A0 != NULL) {
-        return scale * func_0036AA20(D_005033A0, id);
+        return scale * func_0036AA20(D_005033A0, id, side);
     }
     return scale * D_004206D0[(u8)id][side];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038DE80);
-#endif
 
 void func_0038DF20(UnkActor *actor, s32 arg1, s32 arg2) {
     func_0038DF30(actor, arg1, arg2, 0);
