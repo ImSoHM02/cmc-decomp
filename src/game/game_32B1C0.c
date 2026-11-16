@@ -133,15 +133,15 @@ UnkActor *func_0032E600(UnkActor *actor);
 static inline u8 *UnkActor_ids(UnkActor *actor, s32 kind) {
     switch (kind) {
     case 0:
-        return actor->ids0;
+        return &actor->ids0;
     case 1:
-        return actor->ids1;
+        return actor->ids1.v;
     case 2:
-        return actor->ids2;
+        return actor->ids2.v;
     case 3:
-        return actor->ids3;
+        return actor->ids3.v;
     case 4:
-        return actor->ids4;
+        return actor->ids4.v;
     }
     return NULL;
 }
@@ -165,7 +165,7 @@ s32 func_0032B1C0(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
         return -1;
     }
     entry = D_004869B0->entries[id];
-    actor->effectIds[i] = id;
+    actor->effectIds.v[i] = id;
     clip = (igNode *)D_004869B0->clips[entry->clip].ref04._ptr;
     actor->effects[i] = func_0033ADA0(D_004869B0->entries[actor->entry], arg3, clip, id)._ptr;
     return i;
@@ -182,7 +182,7 @@ s32 func_0032B350(UnkActor *actor, s32 kind, s32 index) {
         return -1;
     }
     for (i = 0; i < 8; i++) {
-        if (actor->effects[i] != NULL && actor->effectIds[i] == id) {
+        if (actor->effects[i] != NULL && actor->effectIds.v[i] == id) {
             break;
         }
     }
@@ -191,7 +191,7 @@ s32 func_0032B350(UnkActor *actor, s32 kind, s32 index) {
     }
     func_0033AEB0(D_004869B0->entries[actor->entry], actor->effects[i]);
     actor->effects[i] = NULL;
-    actor->effectIds[i] = 0xFF;
+    actor->effectIds.v[i] = 0xFF;
     return i;
 }
 
@@ -413,7 +413,7 @@ void func_0032D1A0(void) {
         actor = &D_004FEA30[i];
         actor->entry = 0xFFFF;
         actor->flags = 0;
-        actor->ids0[0] = 0xFF;
+        actor->ids0 = 0xFF;
         actor->index = i;
         actor->unk108[0] = NULL;
         actor->unk108[1] = NULL;
@@ -421,12 +421,12 @@ void func_0032D1A0(void) {
         actor->unk108[3] = NULL;
         actor->unk118 = 0;
         for (j = 0; j < 8; j++) {
-            actor->ids1[j] = 0xFF;
-            actor->ids2[j] = 0xFF;
-            actor->ids3[j] = 0xFF;
-            actor->ids4[j] = 0xFF;
+            actor->ids1.v[j] = 0xFF;
+            actor->ids2.v[j] = 0xFF;
+            actor->ids3.v[j] = 0xFF;
+            actor->ids4.v[j] = 0xFF;
             actor->effects[j] = NULL;
-            actor->effectIds[j] = 0xFF;
+            actor->effectIds.v[j] = 0xFF;
         }
         func_0032D2F0(actor);
     }
@@ -442,12 +442,12 @@ void func_0032D2F0(UnkActor *actor) {
 
     memset(actor, 0, sizeof(UnkActor));
     actor->entry = 0xFFFF;
-    actor->ids0[0] = 0xFF;
+    actor->ids0 = 0xFF;
     for (j = 0; j < 8; j++) {
-        actor->ids1[j] = 0xFF;
-        actor->ids2[j] = 0xFF;
-        actor->ids3[j] = 0xFF;
-        actor->ids4[j] = 0xFF;
+        actor->ids1.v[j] = 0xFF;
+        actor->ids2.v[j] = 0xFF;
+        actor->ids3.v[j] = 0xFF;
+        actor->ids4.v[j] = 0xFF;
     }
     actor->unk1FA = 0xFFFF;
     actor->info = &D_0048FDE0.infos[index];
@@ -499,7 +499,7 @@ u8 func_0032D420(u8 slot, s32 entryIndex, s8 flags) {
     color[2] = 1.0f;
     color[3] = 1.0f;
     func_002AFF50(actor, color, 0, 0);
-    actor->ids0[0] = 0xFF;
+    actor->ids0 = 0xFF;
     actor->unk1FA = 0xFFFF;
     actor->unk204 = -1;
     if (D_005033A0->unkD0 > 0) {
@@ -692,30 +692,30 @@ void func_0032DE30(u8 slot) {
                 }
             }
             for (i = 0; i < 8; i++) {
-                if (actor->ids1[i] != 0xFF) {
-                    func_002ADCC0(D_004869B0, actor->ids1[i]);
-                    actor->ids1[i] = 0xFF;
+                if (actor->ids1.v[i] != 0xFF) {
+                    func_002ADCC0(D_004869B0, actor->ids1.v[i]);
+                    actor->ids1.v[i] = 0xFF;
                 }
-                if (actor->ids2[i] != 0xFF) {
-                    func_002ADCC0(D_004869B0, actor->ids2[i]);
-                    actor->ids2[i] = 0xFF;
+                if (actor->ids2.v[i] != 0xFF) {
+                    func_002ADCC0(D_004869B0, actor->ids2.v[i]);
+                    actor->ids2.v[i] = 0xFF;
                 }
-                if (actor->ids3[i] != 0xFF) {
-                    func_002ADCC0(D_004869B0, actor->ids3[i]);
-                    actor->ids3[i] = 0xFF;
+                if (actor->ids3.v[i] != 0xFF) {
+                    func_002ADCC0(D_004869B0, actor->ids3.v[i]);
+                    actor->ids3.v[i] = 0xFF;
                 }
-                if (actor->ids4[i] != 0xFF) {
-                    func_002ADCC0(D_004869B0, actor->ids4[i]);
-                    actor->ids4[i] = 0xFF;
+                if (actor->ids4.v[i] != 0xFF) {
+                    func_002ADCC0(D_004869B0, actor->ids4.v[i]);
+                    actor->ids4.v[i] = 0xFF;
                 }
             }
         }
         if (actor->unk204 >= 0) {
             func_002ADCC0(D_004869B0, actor->unk204);
         }
-        __dt__10UnkIntNodeFv(actor->unk210, 1);
-        actor->unk210 = NULL;
-        actor->unk214 = 0;
+        __dt__10UnkIntNodeFv(actor->list.head, 1);
+        actor->list.head = NULL;
+        actor->list.count = 0;
     }
 }
 
@@ -880,7 +880,7 @@ UnkActor *func_0032E5B0(UnkActor *actor) {
     __ct__11igMatrix44fFv(actor->unk178);
     actor->unk1C0 = -1;
     actor->unk1B8 = 0;
-    __ct__10UnkIntListFv(&actor->unk210);
+    __ct__10UnkIntListFv(&actor->list);
     return actor;
 }
 

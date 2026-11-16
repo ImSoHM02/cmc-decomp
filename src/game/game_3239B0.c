@@ -1215,15 +1215,15 @@ void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle) {
 u8 *func_0032A880(UnkActor *actor, s32 kind) {
     switch (kind) {
     case 0:
-        return actor->ids0;
+        return &actor->ids0;
     case 1:
-        return actor->ids1;
+        return actor->ids1.v;
     case 2:
-        return actor->ids2;
+        return actor->ids2.v;
     case 3:
-        return actor->ids3;
+        return actor->ids3.v;
     case 4:
-        return actor->ids4;
+        return actor->ids4.v;
     }
     return NULL;
 }
@@ -1245,19 +1245,19 @@ void func_0032B020(UnkActor *actor, s32 slot) {
 
     switch (slot) {
     case 0:
-        ids = actor->ids0;
+        ids = &actor->ids0;
         break;
     case 1:
-        ids = actor->ids1;
+        ids = actor->ids1.v;
         break;
     case 2:
-        ids = actor->ids2;
+        ids = actor->ids2.v;
         break;
     case 3:
-        ids = actor->ids3;
+        ids = actor->ids3.v;
         break;
     case 4:
-        ids = actor->ids4;
+        ids = actor->ids4.v;
         break;
     default:
         ids = NULL;

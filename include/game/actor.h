@@ -100,11 +100,23 @@ struct UnkIntNode;
  * game's own callers show both, and a local's destructor gets the flag -1. */
 struct UnkIntList {
     UnkIntList();
+    UnkIntList(const UnkIntList &other); /* 0x2EFEA0, game_2E7D50 */
     ~UnkIntList();
 
     /* 0x00 */ UnkIntNode *head;
     /* 0x04 */ s32 count;
 };
+
+/* Eight one-byte ids in a struct of their own: the actor's implicit copy (func_002EF320)
+ * copies one in four 2-byte steps, where a plain u8[8] member would be copied by __copy. */
+typedef struct UnkIds8 {
+    u8 v[8];
+} UnkIds8;
+
+/* Eight floats (the actor's copy moves 0x218-0x237 through FPRs). */
+typedef struct UnkFloat8 {
+    f32 v[8];
+} UnkFloat8;
 
 /* The part of an actor before its list (0x000-0x210). Its constructor is out of line
  * (__ct__12UnkActorBaseFv, 0x2D77C0, game_2D2310): it calls the members' constructors,
@@ -188,34 +200,40 @@ struct UnkActorBase {
     /* 0x1C0 */ s32 unk1C0;
     /* 0x1C4 */ u8 unk1C4; /* the index in skills of the attack being used (func_002E1080) */
     /* 0x1C5 */ u8 unk1C5;
-    /* 0x1C6 */ char pad1C6[2];
-    /* 0x1C8 */ s32 unk1C8;
-    /* 0x1CC */ char pad1CC[4];
+    /* 0x1C6 */ u8 unk1C6;
+    /* 0x1C8 */ union {
+        s32 unk1C8;
+        f32 unk1C8f; /* the actor's copy moves it through an FPR */
+    };
+    /* 0x1CC */ s32 unk1CC;
     /* 0x1D0 */ s32 unk1D0;
-    /* 0x1D4 */ u8 ids0[1];
-    /* 0x1D5 */ u8 ids1[8];
-    /* 0x1DD */ u8 ids2[8];
-    /* 0x1E5 */ u8 ids3[8];
-    /* 0x1ED */ u8 ids4[8];
+    /* 0x1D4 */ u8 ids0; /* a scalar: the actor's copy stores it at a fixed offset */
+    /* 0x1D5 */ UnkIds8 ids1;
+    /* 0x1DD */ UnkIds8 ids2;
+    /* 0x1E5 */ UnkIds8 ids3;
+    /* 0x1ED */ UnkIds8 ids4;
     /* 0x1F5 */ u8 unk1F5; /* counted down once per turn (func_002E0230) */
     /* 0x1F6 */ u8 unk1F6; /* 0 to 2: picks one of three jump offsets (func_002D0D00) */
-    /* 0x1F7 */ char pad1F7[1];
     /* 0x1F8 */ u16 unk1F8;
     /* 0x1FA */ u16 unk1FA;
     /* 0x1FC */ s16 baseY;
-    /* 0x1FE */ char pad1FE[2];
     /* 0x200 */ f32 unk200;
     /* 0x204 */ s32 unk204;
-    /* 0x208 */ char pad208[8];
+    /* 0x208 */ s32 unk208;
+    /* 0x20C */ u16 unk20C;
     /* 0x210 */
 };
 
-/* One of the 32 battle actors at D_004FEA30. */
+/* One of the 32 battle actors at D_004FEA30. Its list is a member: the game's local actors
+ * (func_002D7320, func_002D8660) construct it after UnkActorBase, and func_002EF320 copies it
+ * through UnkIntList's copy constructor. */
 struct UnkActor : UnkActorBase {
-    /* 0x210 */ void *unk210;
-    /* 0x214 */ s32 unk214;
-    /* 0x218 */ igObject *effects[8];
-    /* 0x238 */ u8 effectIds[8];
+    /* 0x210 */ UnkIntList list;
+    /* 0x218 */ union {
+        igObject *effects[8];
+        UnkFloat8 effectsF; /* the actor's copy moves these words through FPRs */
+    };
+    /* 0x238 */ UnkIds8 effectIds;
     /* 0x240 */
 };
 
