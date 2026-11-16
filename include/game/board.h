@@ -57,7 +57,9 @@ typedef struct UnkBoardView {
     /* 0x0C0 */ igRef<igObject> refC0;
     /* 0x0C4 */ char padC4[4];
     /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ char padCC[0x28];
+    /* 0x0CC */ char padCC[0x14];
+    /* 0x0E0 */ s32 *ids; /* stage entry slot per index, -1 when none (func_003AB870) */
+    /* 0x0E4 */ char padE4[0x10];
     /* 0x0F4 */ f32 unkF4;
 } UnkBoardView;
 
