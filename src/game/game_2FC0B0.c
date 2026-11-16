@@ -601,9 +601,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD6E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD830);
 
-#ifdef NON_MATCHING
 s32 func_002FDAF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    s32 done = 0;
     if (D_0049BD80 < 8) {
         s32 i;
         for (i = 0; i < 8; i++) {
@@ -619,13 +617,10 @@ s32 func_002FDAF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
                 break;
             }
         }
-        done = 1;
+        return 1;
     }
-    return done;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FDAF0);
-#endif
 
 #ifdef NON_MATCHING
 s32 func_002FDBD0(u32 cmd, void *arg, s32 mode) {
