@@ -16,7 +16,7 @@ typedef struct UnkCursor {
     /* 0x00 */ s32 x;
     /* 0x04 */ s32 y;
     /* 0x08 */ f32 rot[4]; /* the trackball rotation (quaternion), func_002A8F20 */
-    /* 0x18 */ char unk18[0x10];
+    /* 0x18 */ f32 drag[4]; /* the rotation of the present drag, func_002A8F20 */
     /* 0x28 */ s32 pressX;
     /* 0x2C */ s32 pressY;
     /* 0x30 */ s32 curX;
@@ -749,7 +749,40 @@ void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom) {
     obj->bottom = bottom;
 }
 
+#ifdef NON_MATCHING
+extern "C" void func_002A93F0(UnkCursor *cursor, f32 *a, f32 *b, f32 *out);
+
+/* The trackball rotation: while pressed, turns the move since the last call into the drag
+ * rotation (func_002A8F20, positions scaled to -1..1 of the size at 0x00/0x04) and composes it
+ * into rot (func_002A93F0); copies rot to out. */
+extern "C" f32 *func_002A9560(UnkCursor *cursor, f32 *out) {
+    if (cursor->pressed) {
+        if (cursor->curX != cursor->pressX || cursor->curY != cursor->pressY) {
+            f32 w = cursor->x;
+            f32 h = cursor->y;
+
+            func_002A8F20(cursor, cursor->drag, -(2.0f * (cursor->x - cursor->pressX) / w - 1.0f),
+                          2.0f * cursor->pressY / h - 1.0f, -(2.0f * (cursor->x - cursor->curX) / w - 1.0f),
+                          2.0f * cursor->curY / h - 1.0f);
+            cursor->unk3C = 1;
+        } else {
+            cursor->unk3C = 0;
+        }
+        cursor->pressX = cursor->curX;
+        cursor->pressY = cursor->curY;
+    }
+    if (cursor->unk3C) {
+        func_002A93F0(cursor, cursor->drag, cursor->rot, cursor->rot);
+    }
+    out[0] = cursor->rot[0];
+    out[1] = cursor->rot[1];
+    out[2] = cursor->rot[2];
+    out[3] = cursor->rot[3];
+    return out;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9560);
+#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A96B0);
 
