@@ -1263,9 +1263,9 @@ void func_0032B020(UnkActor *actor, s32 slot) {
         ids = NULL;
         break;
     }
-    if (actor->unk11C == slot) {
-        if (actor->unk124 >= 0 && actor->unk128 >= 0) {
-            func_00377E30(actor, actor->unk124, actor->unk128, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
+    if (actor->unk11C.x == slot) {
+        if (actor->unk124.x >= 0 && actor->unk124.z >= 0) {
+            func_00377E30(actor, actor->unk124.x, actor->unk124.z, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
         } else {
             func_00377E30(actor, 0, 0, 3, 0, -1.0f, -1.0f, -1.0f, -1.0f);
         }

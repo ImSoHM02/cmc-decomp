@@ -145,12 +145,12 @@ s32 func_0037E3F0(void);
 
 #ifdef NON_MATCHING
 void func_00378090(UnkActor *actor) {
-    s32 x = actor->unk124;
+    s32 x = actor->unk124.x;
     if (x >= 0) {
-        s32 z = actor->unk128;
-        if (z >= 0 && (actor->unk11C != x || actor->unk120 != z)) {
+        s32 z = actor->unk124.z;
+        if (z >= 0 && (actor->unk11C.x != x || actor->unk11C.z != z)) {
             if (func_0032F510(D_004869B0->entries[actor->entry]->track) != 0) {
-                func_00377E30(actor, actor->unk124, actor->unk128, 3, 0, 0.0f, -1.0f, 0.0f, -1.0f);
+                func_00377E30(actor, actor->unk124.x, actor->unk124.z, 3, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             }
         }
     }

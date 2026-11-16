@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "alchemy/igTypes.h"
+#include "game/placement.h"
 
 /* The battle actors (docs/game-engine.md, "Battle actors"): 32 records of 0x240 bytes at
  * D_004FEA30, one per monster on the board, each pointing to its card data (UnkActorInfo). */
@@ -118,14 +119,22 @@ typedef struct UnkFloat8 {
     f32 v[8];
 } UnkFloat8;
 
+/* Two board coordinates (x, z) of an actor; the actor copy moves the pair through FPRs, as MWCC
+ * copies any 8-byte two-word struct. */
+typedef struct UnkCellXZ {
+    s32 x, z;
+} UnkCellXZ;
+
 /* The part of an actor before its list (0x000-0x210). Its constructor is out of line
  * (__ct__12UnkActorBaseFv, 0x2D77C0, game_2D2310): it calls the members' constructors,
  * including igMatrix44f's for 0x34 and 0x178 (docs/game-engine.md 3.11). */
 struct UnkActorBase {
     UnkActorBase();
 
-    /* 0x000 */ UnkTransform cur;
-    /* 0x034 */ igMatrix44f matrix;
+    /* 0x000 */ union {
+        UnkTransform cur;
+        UnkPlacement place; /* 0x034: the matrix (place.m) */
+    };
     /* 0x074 */ u16 entry;
     /* 0x076 */ u16 owner;
     /* 0x078 */ u32 flags;
@@ -136,10 +145,8 @@ struct UnkActorBase {
     /* 0x0F8 */ igVec4f unkF8; /* turned by the matrix of func_002AFDA0 (func_003777F0) */
     /* 0x108 */ void *unk108[4];
     /* 0x118 */ s32 unk118;
-    /* 0x11C */ s32 unk11C;
-    /* 0x120 */ s32 unk120;
-    /* 0x124 */ s32 unk124;
-    /* 0x128 */ s32 unk128;
+    /* 0x11C */ UnkCellXZ unk11C; /* a board cell (func_00377E30) */
+    /* 0x124 */ UnkCellXZ unk124; /* the cell compared with unk11C (game_378090) */
     /* 0x12C */ u8 index;
     /* 0x12D */ char pad12D[3];
     /* 0x130 */ UnkActorInfo *info;
@@ -252,7 +259,7 @@ inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
     dst->cur.scale.z = src->cur.scale.z;
     dst->cur.scale.w = src->cur.scale.w;
     dst->cur.flags = src->cur.flags;
-    dst->matrix = src->matrix;
+    dst->place.m = src->place.m;
 }
 
 /* An actor's card record: its card id, or for card 0x115 the record 0x136 + 4 * unk136 plus a

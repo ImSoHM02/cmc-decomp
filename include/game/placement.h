@@ -27,9 +27,9 @@ public:
     UnkFloat12(const UnkFloat12 &other);
 };
 
-typedef struct UnkVec4 {
+typedef struct UnkPlaceF4 {
     f32 x, y, z, w;
-} UnkVec4;
+} UnkPlaceF4;
 
 typedef struct UnkFloat2 {
     f32 x, y;
@@ -67,7 +67,7 @@ public:
     /* 0x0B4 */ UnkFloat12 f1;
     /* 0x0E8 */ UnkWorldPos v0;
     /* 0x0F8 */ UnkWorldPos v1;
-    /* 0x108 */ UnkVec4 unk108;
+    /* 0x108 */ UnkPlaceF4 unk108;
     /* 0x118 */ f32 unk118;
     /* 0x11C */ UnkFloat2 unk11C;
     /* 0x124 */ UnkFloat2 unk124;

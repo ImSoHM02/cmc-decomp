@@ -164,9 +164,9 @@ s32 func_002D61E0(void);
 s32 func_002D6200(void);
 void *func_002D7760(void *object, s32 flags);
 void *__ct__12UnkActorBaseFv(u8 *object);
-void *func_002D7820(void *object);
-void *func_002D7830(void *object);
-u8 *func_002D7840(u8 *object);
+void *__ct__11UnkWorldPosFv(void *object);
+void *__ct__10UnkFloat12Fv(void *object);
+u8 *__ct__12UnkPlacementFv(u8 *object);
 s32 func_002D83F0(void);
 s32 func_002D9120(void);
 void *func_002D9970(void *object);
@@ -627,10 +627,10 @@ s32 func_002D4DB0(void) {
                 actor->unk1F8 = 0;
             }
         } else if (D_00486652 & 0x2000) {
-            s32 idle = actor->unk11C == 0;
+            s32 idle = actor->unk11C.x == 0;
 
             if (idle) {
-                idle = actor->unk120 == 0;
+                idle = actor->unk11C.z == 0;
             }
             if (idle) {
                 func_00377E30(actor, 0, 0, 0xF, 0, 0.0f, -1.0f, 0.0f, -1.0f);
@@ -924,8 +924,8 @@ s32 func_002D57F0(void) {
             func_00339460(D_004869B0->entries[clip], 6);
             func_00339460(D_004869B0->entries[clip], -1);
             func_00377E30(dst, 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
-            dst->unk124 = 0;
-            dst->unk128 = 0;
+            dst->unk124.x = 0;
+            dst->unk124.z = 0;
             D_0048FDE0.cards[(u8)made].unk8 = id;
             func_0038D180(dst, made, 1);
             dst->unk1C4 = src->unk1C4;
@@ -1339,26 +1339,26 @@ void *func_002D7760(void *object, s32 flags) {
 }
 
 void *__ct__12UnkActorBaseFv(u8 *object) {
-    func_002D7840(object);
-    func_002D7830(object + 0x80);
-    func_002D7830(object + 0xB4);
-    func_002D7820(object + 0xE8);
-    func_002D7820(object + 0xF8);
+    __ct__12UnkPlacementFv(object);
+    __ct__10UnkFloat12Fv(object + 0x80);
+    __ct__10UnkFloat12Fv(object + 0xB4);
+    __ct__11UnkWorldPosFv(object + 0xE8);
+    __ct__11UnkWorldPosFv(object + 0xF8);
     func_001D9A20((igMatrix44f *)(object + 0x178));
     *(s32 *)(object + 0x1C0) = -1;
     *(s32 *)(object + 0x1B8) = 0;
     return object;
 }
 
-void *func_002D7820(void *object) {
+void *__ct__11UnkWorldPosFv(void *object) {
     return object;
 }
 
-void *func_002D7830(void *object) {
+void *__ct__10UnkFloat12Fv(void *object) {
     return object;
 }
 
-u8 *func_002D7840(u8 *object) {
+u8 *__ct__12UnkPlacementFv(u8 *object) {
     func_001D9A20((igMatrix44f *)(object + 0x34));
     return object;
 }
@@ -1856,11 +1856,11 @@ s32 func_002D9640(void) {
     f32 rot2[4];
 
     if (D_004937F0 == 0) {
-        __construct_array(D_004937D0, (void *)func_002D7820, NULL, 0x10, 2);
+        __construct_array(D_004937D0, (void *)__ct__11UnkWorldPosFv, NULL, 0x10, 2);
         D_004937F0 = 1;
     }
     if (D_00493820 == 0) {
-        __construct_array(D_00493800, (void *)func_002D7820, NULL, 0x10, 2);
+        __construct_array(D_00493800, (void *)__ct__11UnkWorldPosFv, NULL, 0x10, 2);
         D_00493820 = 1;
     }
     if (D_00493848 == 0) {

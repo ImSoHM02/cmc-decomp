@@ -490,10 +490,10 @@ u8 func_0032D420(u8 slot, s32 entryIndex, s8 flags) {
     actor->unk137 = 3;
     actor->info->unk12 = 100;
     actor->unk108[0] = &D_004869B0->clips[entry->clip];
-    actor->unk11C = 0;
-    actor->unk120 = 0;
-    actor->unk124 = -1;
-    actor->unk128 = -1;
+    actor->unk11C.x = 0;
+    actor->unk11C.z = 0;
+    actor->unk124.x = -1;
+    actor->unk124.z = -1;
     color[0] = 1.0f;
     color[1] = 1.0f;
     color[2] = 1.0f;
@@ -882,6 +882,6 @@ UnkActor *func_0032E5B0(UnkActor *actor) {
 }
 
 UnkActor *func_0032E600(UnkActor *actor) {
-    func_001D9A20(&actor->matrix);
+    func_001D9A20(&actor->place.m);
     return actor;
 }
