@@ -152,7 +152,14 @@ struct UnkActorBase {
     /* 0x14E */ char pad14E[4];
     /* 0x152 */ u8 unk152;
     /* 0x153 */ u8 unk153;
-    /* 0x154 */ char pad154;
+    /* 0x154 */ union {
+        char pad154;
+        struct {
+            u8 : 4;
+            u8 size : 3; /* board footprint kind: 3 is 4x4, 2/5/6 3x3, 1 2x2 (func_00328830) */
+            u8 : 1;
+        } fields154;
+    };
     /* 0x155 */ union {
         UnkBits8 bits155;
         struct {
