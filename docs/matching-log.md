@@ -8996,3 +8996,9 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 
 - `func_00300310` (game_2FC0B0, 276 bytes): exact and bare with kdsched1's spelling, the sound globals as fields of `D_0049BB80` through `UnkSoundBank` (fields added: `count`, `wr`, `rd`, `ring`, `head`, `volumes`, `volume`, `cur` (`UnkSoundCur`), `table`). try.sh EXACT in the full build; the objdiff base object's relocations list the same names as the game's (`D_0049BE90`, `D_0049BF50`, `D_0049BF38`, ...: `tools/cc.py --base` retargets each symbol+addend to the game's label, checked by `objdump -dr` of both objects), objdiff 100%.
 - One try each with the field spelling, no change: `func_00300B60` (2), `func_00302C70` (2), `func_00302BD0` (30), `func_003039A0` (30), `func_002FFA10` (18), `func_002FFBC0` (2; its row said 23). game_300F70's `UnkSoundBank300`/`UnkVolume300` got the same fields (unused by bodies so far).
+
+## kdlead1
+
+- `func_002CEAA0` (game_2CB350): `igVec4f target = func_00377A30(actor); UnkBoard *board = D_005033A0; const UnkWorldPos &copy = target;` then `func_002C25C0(board, copy)` puts the conversion into a reference-bound temporary created after the call's return temporary, so every slot matches (11 -> 2 lines; guarded). Left: `a1`/`a0` order before the copy constructor. A temporary passed directly (`UnkWorldPos(target)` or `target`) is elided by 2.3 (one slot fewer, 129). The reference needs a ruling.
+- `func_002C24B0` (game_2BFB00): an inline holding `UnkCamVec target` gets the game's slots (target 0x50 above the copy and pos; 2.3 does put an inline's locals after the caller's temporaries), but its `target.x` store then comes after the height call (43 lines). Inline arguments are evaluated right to left under 2.3 (a float z argument is held in `f20` across the height call). Kept the old guarded body (99.9%).
+- `func_00202F60`, `func_00135790`, `func_001C8800`: not tried (clock).

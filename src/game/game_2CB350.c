@@ -1111,7 +1111,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE980);
 #endif
 
 #ifdef NON_MATCHING
-/* NonMatching: only the stack slots of the three vector temporaries differ (11 lines); see docs/hard-functions.md */
+/* NonMatching: only the order of two argument registers before the copy constructor differs (2 lines); see docs/hard-functions.md */
 extern "C" {
 igVec4f func_00377A30(UnkActor *actor);
 s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos);
@@ -1136,10 +1136,9 @@ s32 func_002CEAA0(void) {
         UnkActor *actor = &D_004FEA30[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
-            igVec4f target;
-            target = func_00377A30(actor);
+            igVec4f target = func_00377A30(actor);
             UnkBoard *board = D_005033A0;
-            UnkWorldPos copy(target);
+            const UnkWorldPos &copy = target;
             target.y = 1.25f * func_002C25C0(board, copy);
             func_002B03F0((UnkStageEntry *)actor, &target, time, flags);
         }
