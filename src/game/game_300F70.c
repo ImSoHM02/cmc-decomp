@@ -109,15 +109,36 @@ typedef struct UnkObj306310 {
 
 /* A sound volume (game_2FC0B0's UnkVolume): its status at 0x0E. */
 typedef struct UnkVolume300 {
-    /* 0x00 */ char pad00[0xE];
+    /* 0x00 */ char pad00[4];
+    /* 0x04 */ s16 cur;
+    /* 0x06 */ char pad06[8];
     /* 0x0E */ u16 status;
-    /* 0x10 */ char pad10[0x3C];
+    /* 0x10 */ char pad10[7];
+    /* 0x17 */ u8 voiceL;
+    /* 0x18 */ u8 voiceR;
+    /* 0x19 */ u8 core;
+    /* 0x1A */ char pad1A[0x32];
 } UnkVolume300;
 
-/* The sound driver's state at D_0049BB80 (view): two volumes at 0x31C. */
+/* The sound driver's current song header at D_0049BF38 (game_2FC0B0's UnkSoundCur). */
+typedef struct UnkSoundCur300 {
+    /* 0x00 */ char pad00[0xE];
+    /* 0x0E */ u16 status;
+    /* 0x10 */ char pad10[8];
+} UnkSoundCur300;
+
+/* The sound driver's state at D_0049BB80 (view; game_2FC0B0's UnkSoundBank). */
 typedef struct UnkSoundBank300 {
-    /* 0x000 */ char pad000[0x31C];
+    /* 0x000 */ char pad000[0x207];
+    /* 0x207 */ u8 count;              /* D_0049BD87: queued commands */
+    /* 0x208 */ s32 *wr;               /* D_0049BD88 */
+    /* 0x20C */ s32 *rd;               /* D_0049BD8C */
+    /* 0x210 */ s32 ring[0x40];        /* D_0049BD90 */
+    /* 0x310 */ s32 head[2];           /* D_0049BE90 */
+    /* 0x318 */ char pad318[4];
     /* 0x31C */ UnkVolume300 volumes[2];
+    /* 0x3B4 */ UnkVolume300 *volume;  /* D_0049BF34 */
+    /* 0x3B8 */ UnkSoundCur300 cur;    /* D_0049BF38 */
 } UnkSoundBank300;
 
 extern "C" {
