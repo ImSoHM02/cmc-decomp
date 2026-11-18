@@ -858,4 +858,4 @@ The object flag is set at `0x4bc51b` for every node that became the root of a co
 
 The 2.3 routine was not read, and whether inlined locals also come last in 2.3 is unverified.
 
-No compiler difference is needed for the six functions studied: the order follows from the source in every case, and 3.0b52 and 2.3 each behave consistently with their targets.
+Nothing points to a compiler difference. Each of the six target layouts studied fits these rules for some source shape; the rows in `hard-functions.md` name the shapes, and only func_00203400's was confirmed by a compile.
