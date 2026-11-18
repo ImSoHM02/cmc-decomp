@@ -12840,29 +12840,27 @@ int igPsx2VisualContext::vfunc128(IG_GFX_LIGHT_TYPE type) {
     return index;
 }
 
-#ifdef NON_MATCHING
-/* 1 diff: the target tests light again and leaves on NULL (see hard-functions.md) */
+/* Marks a light id free again (pushes it on the list's free ids), first switching the light off if it is on. The two light tests are both kept by the target (ruling alchnear1). */
 void igPsx2VisualContext::vfunc12C(int lightId) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
-        if (light && light->_enabled) {
-            vfunc130(lightId, false);
-        }
-        igPsx2LightList* list = (igPsx2LightList*)_pLightList;
-        if (lightId < list->_count && lightId >= 0) {
-            if (list->_activeCount >= list->_activeCapacity) {
-                igMemoryPool* pool = func_0014F6B0(list);
-                list->_activeCapacity += 8;
-                list->_active = (unsigned short*)pool->vfuncD4(list->_active, list->_activeCapacity * 2);
+        if (light) {
+            if (light->_enabled) {
+                vfunc130(lightId, false);
             }
-            list->_active[list->_activeCount] = lightId;
-            list->_activeCount++;
+            igPsx2LightList* list = (igPsx2LightList*)_pLightList;
+            if (lightId < list->_count && lightId >= 0) {
+                if (list->_activeCount >= list->_activeCapacity) {
+                    igMemoryPool* pool = func_0014F6B0(list);
+                    list->_activeCapacity += 8;
+                    list->_active = (unsigned short*)pool->vfuncD4(list->_active, list->_activeCapacity * 2);
+                }
+                list->_active[list->_activeCount] = lightId;
+                list->_activeCount++;
+            }
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc12C__19igPsx2VisualContextFi);
-#endif
 
 bool igPsx2VisualContext::vfunc130(int lightId, bool enabled) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
