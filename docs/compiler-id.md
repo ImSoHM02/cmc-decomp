@@ -829,3 +829,28 @@ Compilers with it: 2.3-991202 (the game's build), 2.3.3, 2.4 and 3.0-011126. Wit
 Over 2,604 game and runtime functions, carry1's warm-up (`double warm(double a, double b) { return a * b; }`) changes 9 functions, all of them guarded, and no matched one. `func_0033CD70` and `func_0038FBE0` become exact; `func_0036CFD0`, `func_002C3530`, `func_002AF500`, `func_00326E30`, `func_00389900` and `func_002E1860` get closer; `func_002D2D90` gets worse, so the original compiled `game_2D2310` cold. The original build seems to have compiled several files per run, some of them after a helper user.
 
 The build reproduces it per unit (ruling alch271, carry1): a unit listed in `config/warm_files.txt` compiles after `tools/warm_up.c` in the same run, in both of `tools/cc.py`'s modes (objdiff's base objects and both of mwccgap's compiles). A unit is listed only with evidence: no matched function lost, a guarded function exact or closer. Inside one unit the state also carries from function to function, so writing an earlier helper user in C (a function that was `INCLUDE_ASM`) can change a later function of the same unit.
+
+## Scheduling and flag colouring (kdsched1)
+
+A study (2026-11-18); nothing adopted, no id or config changed. Addresses are in the game compiler `-al3` (the same code as 2.3-991202).
+
+**The list scheduler.** The per-block driver `0x4a5790` keeps every unscheduled instruction in one list in code-selection order (`0x4a4f40` pushes them while walking the block backwards). Each cycle it issues up to the machine model's width, which is 1 in both models (`0x537e90` before allocation, `0x537e70` after). The selector `0x4a5600` takes only nodes with no pending predecessor and `earliest <= cycle`. Then:
+- in pressure mode, the node with the smallest pressure change (`0x4a4af0`: +1 per defined register still used later, -1 per last use), ties to the first in the list;
+- otherwise: a node whose deadline has passed, then the most successors it would make ready (`0x4a55d0`), then height, then (with `[0x50b1e4]` set) the lower heuristic latency, then list order.
+
+Edge latency is the producer's latency, also for anti-dependences (`0x4a50c0`; the model word at `+4` is 0). Memory edges (`0x4a51a0`, `0x4a5290`) join only accesses of the same object, or of an unknown one.
+
+**Pressure mode is always on before allocation.** `0x4a4ac0` returns true when any of the six register classes has `live >= threshold`, and the thresholds are 25, 32, 0, 32, 32, 0 (GDB on `func_002FDCB0`): SPECIAL and COPROC2_f have 0 registers, so `0 >= 0` holds in every block. A trial build with the test made strict (`jl` to `jle` at `0x4a4ada`, scratch only) gives the latency heuristics instead. On `func_002FDCB0` that puts the `paddub a3` first in every call, where the game has it first only in the last call. So the game's build has pressure mode too.
+
+**Family A.**
+- `func_00300310` is not a compiler difference. Written with the sound globals as fields of one object (`D_0049BB80`), the post-call stores and the `lbu` get same-object order edges, and the whole function compiles to the game's instructions and registers (scratch `build/kdsched1/s2.c`, `cmpfn.py`).
+- The `sceSdRemote` swap (`ori a1` before `addiu a0`) is not a latency rule. `func_00300B60` has no anti-dependence on `a0` and still swaps. In the game the swap is found only in the first call of a function (`func_002FDCB0`, `func_00300430`, `func_00300B60`, `func_00302C70`, `func_002FE770`, `func_003D7E60`), while identical later calls, and `func_003D7700` and `func_002FFC60`, keep `a0` first (`build/kdsched1/pairs.py`).
+- 2.3.3 and 2.4 give `a0, a2, a1`, 3.0b52 `a0, a1`, and 3.0-011126 hoists `li a1` above the block's first load or into the prologue. None gives the game's order.
+
+**Family B (`li 1; movz` flags).** The conditional-move selection is `0x499c90`, entered when `[0x50d0c4]` is set and the compare is `x == 0`/`x != 0` with simple arms. It selects the compare's operand first (`0x499fa1`) and the true arm second (`0x499fdb`), then emits `movz`/`movn` at `0x49a07e`. That is why the flag is numbered after the operand's temporaries.
+- A scratch build that selects the arm first (`build/kdsched1/mkcm.py`, a 0xa1-byte cave at `.cpat+0x550`) makes `func_002B9580` and `func_002BB7A0` come out as the game's.
+- It also changes 34 matched functions (all 56 game-compiler units compiled, `build/kdsched1/allcc.py`; a stock control run changed none), `func_002B9EC0` among them: there the game numbers the flag after its operands, as 2.3 does. So the rule is not the game's.
+- `--sim` puts the game's flag just after `v32`, among the declared locals, in both `func_002B9580` and `func_002B8B50`. That points to a named flag local that the game's compiler keeps, where 2.3 propagates it into the ternary's temporary (`bool has = ... ? true : false;` and `s32 has; has = ...;` compile like the bare ternary).
+- 2.3.3, 2.4 and 3.0-011126 give 2.3's registers; 3.0b52 drops the `movz`.
+
+**Next.** For B, find where 2.3 propagates `local = temp` after a conditional move and which side keeps its number (the copy is `qmove r45, r44` at code selection). Test a patch that keeps the local's number against the 34 functions above. For A, compare a first call with a later one in `--stage after-code-selection`, `func_00300430`'s pair first, since only the first call swaps.
