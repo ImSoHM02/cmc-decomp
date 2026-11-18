@@ -829,3 +829,33 @@ Compilers with it: 2.3-991202 (the game's build), 2.3.3, 2.4 and 3.0-011126. Wit
 Over 2,604 game and runtime functions, carry1's warm-up (`double warm(double a, double b) { return a * b; }`) changes 9 functions, all of them guarded, and no matched one. `func_0033CD70` and `func_0038FBE0` become exact; `func_0036CFD0`, `func_002C3530`, `func_002AF500`, `func_00326E30`, `func_00389900` and `func_002E1860` get closer; `func_002D2D90` gets worse, so the original compiled `game_2D2310` cold. The original build seems to have compiled several files per run, some of them after a helper user.
 
 The build reproduces it per unit (ruling alch271, carry1): a unit listed in `config/warm_files.txt` compiles after `tools/warm_up.c` in the same run, in both of `tools/cc.py`'s modes (objdiff's base objects and both of mwccgap's compiles). A unit is listed only with evidence: no matched function lost, a guarded function exact or closer. Inside one unit the state also carries from function to function, so writing an earlier helper user in C (a function that was `INCLUDE_ASM`) can change a later function of the same unit.
+
+## Stack-slot order (kdframe1)
+
+Lane kdframe1, 2026-11-18, from probes compiled with the build's own flags (`WT/build/kdframe1/p1.cpp`-`p8.cpp`, `pc.sh`) and a read of 3.0b52-030722's code (capstone, `build/kdframe1/dis.py`; addresses are virtual, image base 0x400000). No compiler was changed.
+
+**Locals (3.0b52, routine `0x435690`).** The frame pass walks the function's locals list (head `0x5b6568`, appended at the tail by `0x476930`) once for each alignment 1, 2, 4, 8, ... 0x2000 (alignment from `0x45cb20`). In each round it gives every memory-homed object of that alignment the next slot downwards from the top of the local area (`0x4a0d30`: add the size, round up to the alignment, offset = minus the total). So the order is first by alignment, smallest first, then by list order. A frame over 0x7FFF bytes uses another order (objects over 8 bytes first). Probes:
+- `int a; int b; int c;` give a, b, c from the top whatever order they are used in (first use does not count).
+- `char a; int b; char c;` give a 31, c 30, b 24 (the 1-byte round comes first).
+- A 12-byte float struct (`igVec3f`) is 8-aligned, so it is placed after every 4-byte object, whatever its position in the list (func_00202F60's min and max).
+- The empty tag struct (`igTakeReference`) is 4-aligned here.
+
+**List order (3.0b52).** Named locals come first in declaration order (an inner block's locals at their place). Expression temporaries follow in the order they are created: `R a(mk(), Tag()); res(); R b(mk(), Tag()); res();` gives a, b, tag1, result1, tag2, result2. The locals and temporaries of an inlined function come after all of the caller's, because they are added when the bottom-up inliner expands the call (`0x47a5c6` copies the object). In `R r(takeIn(), Tag()); g(ret().p);` with `takeIn` an inline making its own `Tag()`, the order is r, the caller's tag, the caller's return temporary, then the inline's tag. A default argument (`R(int*, Tag = Tag())`) is created at the call like an explicit one. Copy-initialisation and `const Tag&` do not change the order. An inline function returning a class by value (with a destructor) was not inlined in any probe.
+
+**Parameters (3.0b52, `0x435870`).** A parameter that needs a home (address taken) goes on a second list (`0x584478`), prepended. That list is placed after the whole locals list, so the homes are in reverse parameter order below every local and temporary (`f(int x, int y)` taking both addresses: y 28, x 24; one `bool` after two tags: right below them).
+
+**Spills (3.0b52, `0x5173e0`, called first by the spill rewriter `0x517580` when the colourer fails).** Spilled nodes are walked in node (vreg) order and each gets a slot from the same downward allocator, after the locals and parameter homes:
+- a node tied to a variable or parameter (node+4) gets that object's home, sized by its own type (a `bool` parameter: one byte right below the tags);
+- if the object is flagged 0x10 at `+0x2e` of its info, the slot is widened to the register class's type, 16 bytes, 16-aligned;
+- a node with no object (a temporary) gets a new 16-byte register-sized object.
+
+The object flag is set at `0x4bc51b` for every node that became the root of a coalesced group (`0x4bc480`, after the copy coalescer `0x4bc200`). Coalescing merges the higher vreg into the lower one, so a variable or parameter whose value is copied into a later, non-interfering vreg gets the flag. Calls `0x4bc7e0` at `0x436caa` and `0x436df5` run the coalescer over all classes, the first time on the code right after code selection. A select arm that reads a parameter (`c ? false : p`) is selected as `t = p; r = t`: `t` is coalesced into `p`, so `p` is flagged and a later spill of `p` takes a 16-byte slot at the bottom of the spill area instead of its one-byte home. Copies the optimiser removes before code generation (`int n = p;`, an inline's by-value or `const&` parameter) set nothing.
+
+**2.3 (the game's build).** Same probes under `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3`:
+- the same alignment rounds;
+- the same list (named locals in declaration order, then temporaries in creation order), but placed from the other end: the last object in the list gets the highest slot (`int a, b, c` give c 28, b 24, a 20; `a`, result1, `b`, result2 give result2, result1, b, a from the top);
+- parameter homes the same as 3.0b52 (y 28, x 24).
+
+The 2.3 routine was not read, and whether inlined locals also come last in 2.3 is unverified.
+
+Nothing points to a compiler difference. Each of the six target layouts studied fits these rules for some source shape; the rows in `hard-functions.md` name the shapes, and only func_00203400's was confirmed by a compile.
