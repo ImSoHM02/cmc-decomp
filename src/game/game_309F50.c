@@ -86,17 +86,6 @@ static inline void Mem_free(void *p) {
     }
 }
 
-/* The text window of the object `owner` (two repeats in func_00309F50). */
-static inline UnkTextWindow *UnkBattleMgr_window(UnkBattleMgr *mgr, void *owner) {
-    s32 i;
-
-    i = 0;
-    while (mgr->objs[i] != owner) {
-        i++;
-    }
-    return mgr->msgs->windows[i];
-}
-
 /* Writes `value` in decimal: digit glyphs are `base` + the digit (the font's 0 glyph), `flags`
  * holds the field width in its low byte; 0x200 writes the digits first and pads with 0xF0 after
  * them, otherwise the field is padded before the digits (0x100 pads with `base`, the 0 glyph).
@@ -189,20 +178,6 @@ static inline void UnkTextBuf_putMarkedNumber(UnkTextBuf *buf, s8 base, u64 valu
         }
     }
 }
-
-#ifdef NON_MATCHING
-f32 func_00309F50(UnkBattleObj *obj) {
-    f32 y = UnkBattleMgr_window(D_004FDFD0, obj)->height;
-    f32 h = UnkBattleMgr_window(D_004FDFD0, obj)->height;
-
-    if (obj->flags & 0x20000) {
-        return y + (obj->y - h / 2.0f);
-    }
-    return y + obj->y;
-}
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00309F50);
-#endif
 
 void func_0030A030(void *arg0, UnkBattleObj *obj) {
     obj->flags |= 4;

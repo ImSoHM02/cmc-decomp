@@ -1067,3 +1067,14 @@ extern "C" f32 func_00309E70(UnkMgrObj *obj) {
     f32 width = D_004FDFD0->msgs->windows[i]->width;
     return width + func_00309D50(obj);
 }
+
+/* The object's bottom edge: its window's height plus its top edge (func_00309DE0, inlined by
+ * the unit's -inline auto, as func_00309E70). */
+extern "C" f32 func_00309F50(UnkMgrObj *obj) {
+    s32 i = 0;
+    while (D_004FDFD0->objs[i] != obj) {
+        i++;
+    }
+    f32 height = D_004FDFD0->msgs->windows[i]->height;
+    return height + func_00309DE0(obj);
+}
