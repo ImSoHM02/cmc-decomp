@@ -36,6 +36,15 @@ typedef struct UnkVolume {
     /* 0x38 */ char pad38[0x14];
 } UnkVolume;
 
+/* The sound driver's current song header at D_0049BF38 (0x18 bytes; UnkVolume's first fields). */
+typedef struct UnkSoundCur {
+    /* 0x00 */ u8 unk00;
+    /* 0x01 */ u8 unk01;
+    /* 0x02 */ char pad02[0xC];
+    /* 0x0E */ u16 status;
+    /* 0x10 */ char pad10[8];
+} UnkSoundCur;
+
 /* A queued load (0x40 bytes, eight at D_0049BB80). */
 typedef struct UnkLoadSlot {
     /* 0x00 */ s32 unk00;
@@ -54,7 +63,17 @@ typedef struct UnkLoadSlot {
  * func_002FED90 stores as a byte. game_2F5850 has another view of it. */
 typedef struct UnkSoundBank {
     /* 0x000 */ UnkLoadSlot loads[8];
-    /* 0x200 */ char pad200[0x1DC];
+    /* 0x200 */ char pad200[7];
+    /* 0x207 */ u8 count;           /* D_0049BD87: queued commands */
+    /* 0x208 */ s32 *wr;            /* D_0049BD88: ring write pointer */
+    /* 0x20C */ s32 *rd;            /* D_0049BD8C: ring read pointer */
+    /* 0x210 */ s32 ring[0x40];     /* D_0049BD90: command ring */
+    /* 0x310 */ s32 head[2];        /* D_0049BE90: the command being run (ring end) */
+    /* 0x318 */ char pad318[4];
+    /* 0x31C */ UnkVolume volumes[2]; /* D_0049BE9C */
+    /* 0x3B4 */ UnkVolume *volume;  /* D_0049BF34 */
+    /* 0x3B8 */ UnkSoundCur cur;    /* D_0049BF38 */
+    /* 0x3D0 */ s32 table[3];       /* D_0049BF50 */
     /* 0x3DC */ u8 voiceIds[8];
     /* 0x3E4 */ u16 voiceGroups[8];
     /* 0x3F4 */ u16 voiceLevels[8];
@@ -1050,28 +1069,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFBC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFC60);
 
-#ifdef NON_MATCHING
 s32 func_00300310(void) {
-    D_0049BF38.unk00 = (u8)D_0049BE90[0];
-    D_004FDA10 = D_0049BF50[D_0049BF38.unk00];
+    D_0049BB80.cur.unk00 = (u8)D_0049BB80.head[0];
+    D_004FDA10 = D_0049BB80.table[D_0049BB80.cur.unk00];
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
     D_0049D6C0 = 0;
     sceSifCallRpc(D_0049D700, 0x01050000, 0, (void *)&D_0049D6C0, 0x10, (void *)&D_0049D6C0, 0x40, NULL, NULL);
-    D_0049BF38.status = 0x81;
-    D_0049BE90[1] = 0;
-    if (D_0049BD87 != 0) {
-        D_0049BD8C += 1;
-        if (D_0049BD8C == D_0049BE90) {
-            D_0049BD8C = D_0049BD90;
+    D_0049BB80.cur.status = 0x81;
+    D_0049BB80.head[1] = 0;
+    if (D_0049BB80.count != 0) {
+        D_0049BB80.rd += 1;
+        if (D_0049BB80.rd == D_0049BB80.head) {
+            D_0049BB80.rd = D_0049BB80.ring;
         }
-        D_0049BD87 -= 1;
+        D_0049BB80.count -= 1;
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300310);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300430);
 
