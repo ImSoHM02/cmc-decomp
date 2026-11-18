@@ -179,11 +179,6 @@ static inline void UnkTextBuf_putMarkedNumber(UnkTextBuf *buf, s8 base, u64 valu
     }
 }
 
-void func_0030A030(void *arg0, UnkBattleObj *obj) {
-    obj->flags |= 4;
-    obj->changed |= 3;
-}
-
 #ifdef NON_MATCHING
 u8 func_0030A050(void) {
     UnkBattleMgr *mgr = D_004FDFD0;
