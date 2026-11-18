@@ -8996,3 +8996,9 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 
 - `func_00300310` (game_2FC0B0, 276 bytes): exact and bare with kdsched1's spelling, the sound globals as fields of `D_0049BB80` through `UnkSoundBank` (fields added: `count`, `wr`, `rd`, `ring`, `head`, `volumes`, `volume`, `cur` (`UnkSoundCur`), `table`). try.sh EXACT in the full build; the objdiff base object's relocations list the same names as the game's (`D_0049BE90`, `D_0049BF50`, `D_0049BF38`, ...: `tools/cc.py --base` retargets each symbol+addend to the game's label, checked by `objdump -dr` of both objects), objdiff 100%.
 - One try each with the field spelling, no change: `func_00300B60` (2), `func_00302C70` (2), `func_00302BD0` (30), `func_003039A0` (30), `func_002FFA10` (18), `func_002FFBC0` (2; its row said 23). game_300F70's `UnkSoundBank300`/`UnkVolume300` got the same fields (unused by bodies so far).
+
+## small2
+
+- `func_0030A030` (8 words, the `flags |= 4; changed |= 3` callback) now ends game_300F70: it is referenced only by `func_003061A0`, `func_00309BE0` and `func_00309C80` and has no data. Cut moved `0x30A030` -> `0x30A050` (config offset `0x20A0B0` -> `0x20A0D0`), re-split, full build byte-identical. `UnkObj306310` gains `changed` (0x30).
+- Unit `game_309F50` renamed `game_30A050` (its start address): source file, `config/main.yaml`, `config/gate_known.txt` keys (fingerprints kept), `hard-functions.md`, `hard-functions-done.md`, `hard-kinds.tsv`, `units.md`, `game-engine.md` 3.17. Full build byte-identical.
+- `func_002FFBC0` (game_2FC0B0): three tries, still 2 diff; row updated.
