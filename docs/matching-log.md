@@ -9002,3 +9002,8 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - `func_002CEAA0` (game_2CB350): `igVec4f target = func_00377A30(actor); UnkBoard *board = D_005033A0; const UnkWorldPos &copy = target;` then `func_002C25C0(board, copy)` puts the conversion into a reference-bound temporary created after the call's return temporary, so every slot matches (11 -> 2 lines; guarded). Left: `a1`/`a0` order before the copy constructor. A temporary passed directly (`UnkWorldPos(target)` or `target`) is elided by 2.3 (one slot fewer, 129). The reference needs a ruling.
 - `func_002C24B0` (game_2BFB00): an inline holding `UnkCamVec target` gets the game's slots (target 0x50 above the copy and pos; 2.3 does put an inline's locals after the caller's temporaries), but its `target.x` store then comes after the height call (43 lines). Inline arguments are evaluated right to left under 2.3 (a float z argument is held in `f20` across the height call). Kept the old guarded body (99.9%).
 - `func_00202F60`, `func_00135790`, `func_001C8800`: not tried (clock).
+
+## small2
+- `func_0030A030` (8 words, the `flags |= 4; changed |= 3` callback) now ends game_300F70: it is referenced only by `func_003061A0`, `func_00309BE0` and `func_00309C80` and has no data. Cut moved `0x30A030` -> `0x30A050` (config offset `0x20A0B0` -> `0x20A0D0`), re-split, full build byte-identical. `UnkObj306310` gains `changed` (0x30).
+- Unit `game_309F50` renamed `game_30A050` (its start address): source file, `config/main.yaml`, `config/gate_known.txt` keys (fingerprints kept), `hard-functions.md`, `hard-functions-done.md`, `hard-kinds.tsv`, `units.md`, `game-engine.md` 3.17. Full build byte-identical.
+- `func_002FFBC0` (game_2FC0B0): three tries, still 2 diff; row updated.

@@ -96,7 +96,9 @@ typedef struct UnkMgr3A88 {
 } UnkMgr3A88;
 
 typedef struct UnkObj306310 {
-    /* 0x000 */ char pad000[0x38];
+    /* 0x000 */ char pad000[0x30];
+    /* 0x030 */ u32 changed; /* redraw bits, set by func_0030A030 */
+    /* 0x034 */ char pad034[4];
     /* 0x038 */ s32 flags;
     /* 0x03C */ u16 unk3C; /* message number in group 0xF (func_003063C0) */
     /* 0x03E */ char pad03E[0x3A];
@@ -1098,4 +1100,11 @@ extern "C" f32 func_00309F50(UnkMgrObj *obj) {
     }
     f32 height = D_004FDFD0->msgs->windows[i]->height;
     return height + func_00309DE0(obj);
+}
+
+/* Animation-end callback (func_002B6340/func_002B6360): marks the object changed. */
+extern "C" void func_0030A030(void *value, void *arg) {
+    UnkObj306310 *obj = (UnkObj306310 *)arg;
+    obj->flags |= 4;
+    obj->changed |= 3;
 }

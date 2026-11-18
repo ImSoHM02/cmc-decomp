@@ -315,17 +315,17 @@ game/game_2F9AF0	func_002FB390,func_002FB520	sched		325
 game/game_2F9AF0	func_002FB620,func_002FB870,func_002FB930,func_002FB9F0	struct		326
 game/game_2F9AF0	func_002FBB50	colour		327
 game/game_2F9AF0	func_002FBDC0	type		328
-game/game_309F50	func_00309F50	struct		329
-game/game_309F50	func_0030A050	struct		330
-game/game_309F50	func_0030B790,func_0030B830	sched		331
-game/game_309F50	func_0030BB20,func_0030C3B0,func_00311D40	struct		332
-game/game_309F50	func_0030C410	compiler	11	333
-game/game_309F50	func_0030C5D0	struct		334
-game/game_309F50	func_0030F5A0,func_0030F600	compiler	8	335
-game/game_309F50	func_00311C20	colour		336
-game/game_309F50	func_0030BBE0	type		337
-game/game_309F50	func_0030A380,func_0030A570,func_0030A800,func_0030A9E0,func_0030AC60	struct		338
-game/game_309F50	func_0030F7B0	struct		339
+game/game_30A050	func_00309F50	struct		329
+game/game_30A050	func_0030A050	struct		330
+game/game_30A050	func_0030B790,func_0030B830	sched		331
+game/game_30A050	func_0030BB20,func_0030C3B0,func_00311D40	struct		332
+game/game_30A050	func_0030C410	compiler	11	333
+game/game_30A050	func_0030C5D0	struct		334
+game/game_30A050	func_0030F5A0,func_0030F600	compiler	8	335
+game/game_30A050	func_00311C20	colour		336
+game/game_30A050	func_0030BBE0	type		337
+game/game_30A050	func_0030A380,func_0030A570,func_0030A800,func_0030A9E0,func_0030AC60	struct		338
+game/game_30A050	func_0030F7B0	struct		339
 game/game_312140	func_003155B0	sched		340
 game/game_312140	func_00315820	colour		341
 game/game_312140	func_00316080,func_00316140,func_00316EE0,func_00317000,func_003132A0,func_00317CB0	struct		342
@@ -334,7 +334,7 @@ game/game_312140	func_00316CA0	colour		344
 game/game_312140	func_003130B0	colour		345
 game/game_2D2310	func_002D8DA0	compiler	16	346
 game/game_312140	func_00316710,func_003168A0	sched		347
-game/game_309F50	func_0030F440	struct		348
+game/game_30A050	func_0030F440	struct		348
 game/game_2DF9B0	func_002DFBE0	compiler	7	349
 game/game_2DF9B0	func_002DFF50	colour		350
 game/game_2DF9B0	func_002E0230	struct		351
@@ -813,7 +813,7 @@ game/game_2A7270	func_002A73B0	colour		824
 game/game_3B1960	func_003B4570	slot		825
 game/game_3D6B00	func_003D7980	compiler	19	826
 game/game_3B8680	func_003BA8C0	compiler	15	827
-game/game_309F50	func_00311EB0	slot		828
+game/game_30A050	func_00311EB0	slot		828
 game/game_38B320	func_0038B810	slot		829
 game/game_341B00	func_00349960	colour		830
 game/game_2F9AF0	func_002FA910	sched		831

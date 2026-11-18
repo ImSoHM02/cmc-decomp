@@ -179,11 +179,6 @@ static inline void UnkTextBuf_putMarkedNumber(UnkTextBuf *buf, s8 base, u64 valu
     }
 }
 
-void func_0030A030(void *arg0, UnkBattleObj *obj) {
-    obj->flags |= 4;
-    obj->changed |= 3;
-}
-
 #ifdef NON_MATCHING
 u8 func_0030A050(void) {
     UnkBattleMgr *mgr = D_004FDFD0;
@@ -202,7 +197,7 @@ u8 func_0030A050(void) {
     return slot;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030A050);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A050);
 #endif
 
 s32 func_0030A0A0(s32 arg) {
@@ -307,7 +302,7 @@ void func_0030A380(UnkTextBuf *buf, s8 base, u64 value, u16 flags) {
     UnkTextBuf_putNumber(buf, base, value, flags);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030A380);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A380);
 #endif
 
 #ifdef NON_MATCHING
@@ -315,7 +310,7 @@ void func_0030A570(UnkTextBuf *buf, s8 base, u64 value, u16 flags, u16 mark) {
     UnkTextBuf_putMarkedNumber(buf, base, value, flags, mark);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030A570);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A570);
 #endif
 
 #ifdef NON_MATCHING
@@ -323,7 +318,7 @@ void func_0030A800(UnkTextBuf *buf, u64 value, u16 flags) {
     UnkTextBuf_putNumber(buf, 1, value, flags);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030A800);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A800);
 #endif
 
 #ifdef NON_MATCHING
@@ -331,7 +326,7 @@ void func_0030A9E0(UnkTextBuf *buf, u64 value, u16 flags, u16 mark) {
     UnkTextBuf_putMarkedNumber(buf, 1, value, flags, mark);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030A9E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A9E0);
 #endif
 
 #ifdef NON_MATCHING
@@ -339,10 +334,10 @@ void func_0030AC60(UnkTextBuf *buf, u64 value, u16 flags) {
     UnkTextBuf_putNumber(buf, 0x3F, value, flags);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030AC60);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030AC60);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030AE40);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030AE40);
 
 u16 func_0030B240(UnkTextBuf *buf) {
     u16 value = 0;
@@ -354,7 +349,7 @@ u16 func_0030B240(UnkTextBuf *buf) {
     return value;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030B290);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030B290);
 
 #ifdef NON_MATCHING
 void func_0030B790(UnkTextBuf *buf, u8 *src) {
@@ -373,7 +368,7 @@ void func_0030B790(UnkTextBuf *buf, u8 *src) {
     func_0030F720(line, 1);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030B790);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030B790);
 #endif
 
 #ifdef NON_MATCHING
@@ -391,7 +386,7 @@ void func_0030B830(UnkTextBuf *buf, s32 group, s32 n, s32 arg3) {
     func_0030F720(line, 1);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030B830);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030B830);
 #endif
 
 void func_0030B8F0(UnkTextBuf *buf, s32 xArg, s32 yArg) {
@@ -482,7 +477,7 @@ u8 *func_0030BB20(UnkTextBuf *buf) {
     return src;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030BBE0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030BBE0);
 
 UnkMsgTable *func_0030BC60(UnkMsgTable *table, s32 flags) {
     s32 i;
@@ -568,7 +563,7 @@ u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030BFD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030BFD0);
 
 void func_0030C3B0(UnkMsgTable *table) {
     s32 i;
@@ -605,7 +600,7 @@ UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 x, s32 y) {
     return win;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030C410);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030C410);
 #endif
 
 UnkTextWindow *func_0030C4F0(UnkTextWindow *win, s32 flags) {
@@ -673,16 +668,16 @@ void func_0030C5D0(UnkTextWindow *win, u8 *text) {
     win->unk1A40 = 60.0f + (f32)(win->glyphs->unk18 << 3);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030C5D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030C5D0);
 #endif
 
 s32 func_0030C740(u8 *p) {
     return *p == 0x1F;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030C750);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030C750);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030CC60);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030CC60);
 
 s32 func_0030E880(UnkTextWindow *win) {
     s32 c = win->line2.data[win->line2.start];
@@ -749,7 +744,7 @@ s32 func_0030EB80(UnkTextWindow *win) {
     return win->bit7 != 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030EBA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030EBA0);
 
 s32 func_0030EFB0(UnkTextWindow *win, u8 *p) {
     s32 max = 0;
@@ -765,7 +760,7 @@ s32 func_0030EFB0(UnkTextWindow *win, u8 *p) {
     return max;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030F040);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F040);
 
 /* The length of a compiled line up to its end code, counting the end. The window's stream
  * position, scale and mode bits are saved first and put back at the end (nothing changes them
@@ -845,7 +840,7 @@ s32 func_0030F440(UnkTextWindow *win, u8 *p) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030F440);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F440);
 #endif
 
 #ifdef NON_MATCHING
@@ -856,7 +851,7 @@ s32 func_0030F5A0(UnkTextWindow *win) {
     return ((x >> 1) << 8) / win->scaleX;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030F5A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F5A0);
 #endif
 
 #ifdef NON_MATCHING
@@ -867,7 +862,7 @@ s32 func_0030F600(UnkTextWindow *win) {
     return ((y >> 1) << 8) / win->scaleY;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030F600);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F600);
 #endif
 
 void func_0030F660(UnkTextWindow *win, s32 x, s32 y) {
@@ -1020,12 +1015,12 @@ s32 func_0030F7B0(UnkTextLine *line, u8 *src) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030F7B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F7B0);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_0030FB00);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030FB00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00310DB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_00310DB0);
 
 UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags) {
     if (set != NULL) {
@@ -1046,7 +1041,7 @@ UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags) {
     return set;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_003113E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_003113E0);
 
 s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, UnkChannel *color) {
     s32 index;
@@ -1098,7 +1093,7 @@ void func_00311D40(UnkGlyphSet *set) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00311D40);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_00311D40);
 #endif
 
 void func_00311E40(UnkGlyphSet *set, u8 on) {
@@ -1146,7 +1141,7 @@ void func_00311EB0(UnkUnit *unit, UnkGlyphSet *set, s32 x, s32 y, s32 arg4) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_309F50", func_00311EB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_00311EB0);
 #endif
 
 void func_003120B0(UnkTextWindow *win) {
