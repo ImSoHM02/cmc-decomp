@@ -8956,3 +8956,24 @@ Game functions from the twin index (game_385700, game_2D9980, game_3D6B00), writ
 - Migration size measured with the 0x134 block, `matrix` and 0x11C-0x128 renamed (all 54 units compiled, then reverted): about 400 field uses in 18 units, most in game_38C400, game_34A070, game_341B00, game_37E970. Plan in the `func_002EF320` row of hard-functions.md.
 - Applied: actor.h 0x000 as `union { UnkTransform cur; UnkPlacement place; }` (actor.h now includes placement.h; the matrix is `place.m`: UnkActor_copyPose and game_32B1C0 moved; placement.h `UnkVec4` renamed `UnkPlaceF4` since six units have their own `UnkVec4`). 0x11C/0x124 as `UnkCellXZ { s32 x, z; }` (board cells, game_378090), 14 uses moved in game_2D2310, game_3239B0, game_32B1C0, game_378090; MWCC copies any 8-byte two-word struct through FPRs, so these fit the copy constructor as UnkFloat2 did. All 54 game units: 2 better (func_002D4DB0 91.50 -> 91.64, func_0032B020 96.88 -> 97.28), 0 worse; full build byte-identical.
 - Correction to the migration size above: the per-unit counts include three header errors per unit and cascades; the 0x134-0x16F block has about 250 or more real uses.
+
+## kdframe1 (2026-11-18)
+- Study of stack-slot order in 3.0b52 and 2.3 (owner's request). The rules, with routine addresses, are in `compiler-id.md` "Stack-slot order (kdframe1)". Probes and scripts are in `build/kdframe1/` of the lane's worktree and were not committed: `pc.sh` (compile a probe with the Alchemy or game flags and print the `$sp` lines), `p1.cpp`-`p8.cpp`, `dis.py` and `scan.py` (capstone listing and operand search over a compiler executable), `mkblock.py` (a try.sh block from a guarded body with text replacements), `argspill2.py`.
+- 3.0b52 places locals by alignment round (1, 2, 4, 8, ...), and within a round in list order from the top. The list holds named locals, then the caller's temporaries in creation order, then the locals and temporaries of each inlined call. Parameter homes and then spill slots follow.
+- A spilled variable or parameter takes its own home, sized by its type. If its vreg is the root of a coalesced copy, the home is widened to a 16-byte, 16-aligned register slot. A select arm reading a parameter (`c ? false : p`) is such a copy.
+- 2.3 uses the same list and alignment rounds but places the list from the other end (the last object gets the highest slot).
+- func_00203400: our draft spills `setBoundingBoxes` as a widened 16-byte slot at 0xA0, because the select's arm copy was coalesced into the parameter. The target has the parameter's own one-byte home at 0xAF. Tried:
+  - `unsigned char setBoundingBoxes`: the byte goes to 0xAF, but the select turns into `sltu` (279 diff).
+  - `&&` form: 293 diff.
+  - `!= false` arm: 270 diff.
+  - Arms swapped: same 3 diff.
+  - `? 0 :`: 279 diff.
+  - An inline taking the parameter by `const bool&`: same 3 diff.
+  - A `const bool& set = setBoundingBoxes;` local read in the select: the home goes to 0xAF, but the select reads it through `a0` (2 diff, `addiu a0,sp,175` + `lbu v0,0(a0)`).
+
+  Nothing committed.
+- func_001C8800: the target's gap is alignment padding. `matrices` (v34) takes its own 4-byte home at 0xBC. `matrixCount` (v38) takes a widened 16-byte slot: 4 + 16 rounded up to 32, so it lands at 0xA0, and the frame grows to 0xC0. In the original, `matrixCount` is therefore copied into a later vreg that survives to code selection, such as a select arm. Tried: a local `int n = matrixCount;` for the two calls, and an inline wrapper around `func_0023FCC0`. Both give the same 7 diff, because the optimiser removes the copy.
+- func_00202F60 and func_00135790: in both targets the take-over tags come after the call temporaries (the box, the return temporary, then the tag; all four igResult slots, then all four tags). By the list rule, the tags were made inside inlined bodies: they are appended at expansion, after every caller temporary. No inline in the headers makes the tag itself, and no spelling was tried.
+- func_002C24B0 (2.3): the game's order from the top is target, argument copy, pos. Placed from the end of the list, that means `target` was created after the argument copy: a temporary built after the height call (for example a constructed `UnkCamVec` passed by address), or an inlined function's local. It cannot be a named local declared before the call. Not tried: it needs a constructor in `include/`, which this lane may not edit.
+- func_002CEAA0 (2.3): the game's order (out 0xB0, copy 0xA0, return temporary 0x90, target 0x80) means the list is target, then the return temporary, then copy, then out. `copy` and `out` are temporaries made after the call's return temporary, `copy` before `out`. Not tried.
+- No compiler difference was found.
