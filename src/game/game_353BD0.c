@@ -24,7 +24,7 @@ extern u8 D_00416D18[];
 extern u8 D_0048FF30;
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
 u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size);
-/* View: game_309F50 defines it with an s32 value (protos1 ruling). */
+/* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 void func_0030B290(UnkTextBuf *buf, s32 tag, s32 value);
 s32 func_003189D0(u16 first, u16 count);

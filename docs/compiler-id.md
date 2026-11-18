@@ -856,7 +856,7 @@ The object flag is set at `0x4bc51b` for every node that became the root of a co
 - the same list (named locals in declaration order, then temporaries in creation order), but placed from the other end: the last object in the list gets the highest slot (`int a, b, c` give c 28, b 24, a 20; `a`, result1, `b`, result2 give result2, result1, b, a from the top);
 - parameter homes the same as 3.0b52 (y 28, x 24).
 
-The 2.3 routine was not read, and whether inlined locals also come last in 2.3 is unverified.
+The 2.3 routine was not read. Lane kdlead1 (2026-11-18) confirmed that under 2.3 an inlined function's locals come after the caller's temporaries (an inline holding `func_002C24B0`'s target vector gave the game's slots), and that 2.3 evaluates an inline call's arguments right to left.
 
 Nothing points to a compiler difference. Each of the six target layouts studied fits these rules for some source shape; the rows in `hard-functions.md` name the shapes, and only func_00203400's was confirmed by a compile.
 

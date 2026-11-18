@@ -315,7 +315,6 @@ game/game_2F9AF0	func_002FB390,func_002FB520	sched		325
 game/game_2F9AF0	func_002FB620,func_002FB870,func_002FB930,func_002FB9F0	struct		326
 game/game_2F9AF0	func_002FBB50	colour		327
 game/game_2F9AF0	func_002FBDC0	type		328
-game/game_30A050	func_00309F50	struct		329
 game/game_30A050	func_0030A050	struct		330
 game/game_30A050	func_0030B790,func_0030B830	sched		331
 game/game_30A050	func_0030BB20,func_0030C3B0,func_00311D40	struct		332

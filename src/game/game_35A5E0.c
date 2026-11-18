@@ -221,7 +221,7 @@ typedef struct UnkBoard {
 } UnkBoard;
 
 extern "C" {
-/* View: game_309F50 defines it with an s32 value (protos1 ruling). */
+/* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
 extern UnkBoard *D_005033A0;

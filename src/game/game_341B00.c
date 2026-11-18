@@ -54,7 +54,7 @@ typedef struct UnkCardData {
 extern "C" {
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
 u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
-/* View: game_309F50 defines it with an s32 value (protos1 ruling). */
+/* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
 /* The text window of an object of the manager. */

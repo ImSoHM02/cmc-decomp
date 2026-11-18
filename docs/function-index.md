@@ -9441,7 +9441,7 @@ Totals: 11089 functions (9183 C, 981 guarded, 925 asm); 3125 with a purpose, 366
 | `0x309DE0` | `func_00309DE0` | C |  | The object's top edge: y less half its window's height when it is centred (hard-functions.md: only the game's short-loop padding nop differs). |  |
 | `0x309E70` | `func_00309E70` | C |  | The object's right edge: its window's width plus its left edge (func_00309D50, inlined by the unit's -inline auto; hard-functions.md: only the short-loop paddin... |  |
 
-## game/game_309F50 (0x309F50)
+## game/game_30A050 (0x309F50)
 
 | Address | Name | State | Proposed | Purpose | Handbook |
 |---|---|---|---|---|---|

@@ -4,7 +4,7 @@
 #include "common.h"
 
 /* Messages, byte streams, text windows and glyph sets (docs/game-engine.md, "Messages and text
- * windows"). The functions are game_309F50's; their prototypes here use that unit's types. */
+ * windows"). The functions are game_30A050's; their prototypes here use that unit's types. */
 
 struct UnkBattleObj;
 struct UnkGlyphList;
@@ -134,7 +134,7 @@ void func_0030BB00(UnkTextBuf *buf);
 u8 *func_0030BB20(UnkTextBuf *buf);
 
 /* The message table. func_0030BE00 (copies a group in) and func_0030BEF0 (msg_get, message `n`
- * of a group) are declared by each unit: game_309F50 defines them with an UnkMsgInfo and an s32
+ * of a group) are declared by each unit: game_30A050 defines them with an UnkMsgInfo and an s32
  * `n`; game_2F9AF0 passes a 4-byte union and game_2F8650 and game_2F9AF0 a u16 `n` (protos1
  * ruling). So are func_0030A050, func_0030A0A0 and func_0030A170 (game_2F8650 narrows to u8). */
 UnkMsgTable *func_0030BBE0(UnkMsgTable *table);
@@ -171,7 +171,7 @@ void func_0030F770(UnkTextLine *line);
 s32 func_0030F7B0(UnkTextLine *line, u8 *src);
 void func_0030FB00(UnkTextLine *line, s32 arg1, u8 *p, UnkTextBuf *buf);
 
-/* Glyph sets (the layer-unit ones are declared in game_309F50). */
+/* Glyph sets (the layer-unit ones are declared in game_30A050). */
 UnkGlyphSet *func_00310DB0(UnkGlyphSet *set, s32 width, s32 height);
 UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags);
 void func_00311D40(UnkGlyphSet *set);

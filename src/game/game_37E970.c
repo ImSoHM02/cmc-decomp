@@ -110,7 +110,7 @@ s32 func_00384FC0(void); s32 func_003855F0(void); s32 func_003856A0(void); s32 f
 
 }
 
-/* Frees a block of func_0014F610's heap (as game_309F50). */
+/* Frees a block of func_0014F610's heap (as game_30A050). */
 static inline void Mem_free(void *p) {
     if (p != NULL) {
         func_0014F610(p);

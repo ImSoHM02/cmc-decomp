@@ -14,7 +14,7 @@ typedef struct UnkVec4 {
 } UnkVec4;
 
 extern "C" {
-/* Views of game_309F50 functions (game/message.h says why): the definitions take s32
+/* Views of game_30A050 functions (game/message.h says why): the definitions take s32
  * arguments and return a u8 from func_0030A050. */
 s32 func_0030A050(void);
 s32 func_0030A0A0(u8 ref);

@@ -17,7 +17,7 @@ typedef struct UnkOptions {
     /* 0x1 */ u8 unk1_0 : 1;
     /* 0x1 */ u8 unk1_1 : 2; /* set by func_0037B2B0 from its choice */
     /* 0x1 */ u8 unk1_3 : 1;
-    /* 0x1 */ u8 unk1_4 : 1; /* with skipText, text windows skip their wait (game_309F50) */
+    /* 0x1 */ u8 unk1_4 : 1; /* with skipText, text windows skip their wait (game_30A050) */
     /* 0x1 */ u8 skipText : 1;
     /* 0x1 */ u8 unk1_6 : 1;
     /* 0x1 */ u8 unk1_7 : 1;

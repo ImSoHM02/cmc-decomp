@@ -225,7 +225,7 @@ typedef struct UnkBattleState {
     /* 0x19F8 */ u8 records[0x190][8];
 } UnkBattleState;
 
-/* An object of the manager's table: its position, the change bits game_309F50 sets, the object
+/* An object of the manager's table: its position, the change bits game_30A050 sets, the object
  * it is placed from and its flags. */
 typedef struct UnkBattleObj {
     /* 0x0000 */ f32 x;

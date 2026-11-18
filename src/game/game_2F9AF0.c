@@ -22,18 +22,18 @@ typedef struct UnkGame {
     /* 0x18474 */ s32 unk18474;
 } UnkGame;
 
-/* A message file's key, passed by value: group and flag bits over the file number (game_309F50
+/* A message file's key, passed by value: group and flag bits over the file number (game_30A050
  * takes it as its UnkMsgInfo). */
 typedef union UnkMsgKey {
     u32 value;
 } UnkMsgKey;
 
 extern "C" {
-/* Views of game/message.h functions (protos1 ruling): game_309F50 defines func_0030BE00 with
+/* Views of game/message.h functions (protos1 ruling): game_30A050 defines func_0030BE00 with
  * (UnkMsgTable *, s32, void *, u32, UnkMsgInfo) and func_0030BEF0 with an s32 `n`. */
 void func_0030BE00(UnkMsgTable *msgs, u8 page, void *data, s32 size, UnkMsgKey key);
 u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
-/* View: game_309F50 defines it with an s32 value (protos1 ruling). */
+/* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
 /* Handlers of the multi-step opcodes, one per step (D_0048FDA1). */

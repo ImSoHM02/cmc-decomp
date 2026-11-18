@@ -6,7 +6,7 @@
 
 /* The 2D layer D_004FE0D0 (docs/game-engine.md 3.14-3.17): 0x500 unit pointers and 0x140 model
  * pointers. game_317E20 constructs it, frees its units and models and runs its frame;
- * game_31DE60 creates it and draws its units; game_309F50 (glyphs) and game_36EB00 (sounds
+ * game_31DE60 creates it and draws its units; game_30A050 (glyphs) and game_36EB00 (sounds
  * shown as units) make units on it. C++ only (a model holds igRefs). */
 
 class igImage;
