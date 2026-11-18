@@ -47,3 +47,16 @@ The addresses come from comparing each compiler's code with the upstream profile
 | Reserved GPRs | `zero at k0 k1 gp sp` | the same | also `ra` | also `ra` |
 
 The allocator's node (30 bytes) and edge records, and the scheduler's node (28 bytes), are the same in all four. The names of register classes above FPR are carried over from 2.4 and are unverified.
+
+## Frame and spill routines in 3.0b52 (kdframe1)
+
+The profile does not name these, and `tools/mwdump.py` does not dump frame offsets. They were read statically, and the behaviour is described in `docs/compiler-id.md` "Stack-slot order (kdframe1)". In the allocator's 30-byte node, +4 is the variable object, +0x14 the flags (1 spilled, 4 coalesced away, 8 root of a coalesced group). An object's info block is at +0x28; byte +0x2e there takes 0x10 for "coalesced root", and the frame offset is at +0x30.
+
+| Address | What |
+|---|---|
+| `0x435690` | locals layout: rounds of alignment 1 to 0x2000 over the list at `0x5b6568`, then the parameter-home list at `0x584478` |
+| `0x4a0d30` | gives one object the next slot down (bump allocator `0x5b63a8`) |
+| `0x476930` | appends an object to the locals list |
+| `0x435870` | parameter homes (prepends to `0x584478`) |
+| `0x4bc7b0`, `0x4bc7e0` | graph build with copy coalescing (`0x4bc200`) and root marking (`0x4bc480`) for one class or all classes |
+| `0x517580` | spill rewriter; its first call `0x5173e0` assigns spill slots in node order |
