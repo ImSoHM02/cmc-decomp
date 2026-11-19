@@ -1,5 +1,4 @@
 # read13 hand-off: game_3BC880 (battle AI)
-
 Done (block `# read13` in config/renames.tsv): move search (ai_add_walk_moves, ai_add_attack_moves,
 ai_build_moves, ai_build_side1_moves), ai_build_threat_map, ai_reach_map, ai_pick_enemy,
 ai_rank_attackers, ai_weigh_walk_criteria; ai_enemy_reach_steps -> ai_enemy_attack_moves;
@@ -14,5 +13,7 @@ func_003BFC60, func_003BD880, func_003BEF40 (rectangle search for script_op_415E
 chain above, func_003CB8F0, func_003CBEB0, func_003CA640, func_003D2CD0, func_003CFEA0.
 
 Proposals: include/game/board.h BoardCell 0x04 threatCount, 0x05 threatActor, 0x06 threatDamage
-(script_op_424320_1 also writes byte 0x04, check first). UnkActor 0x138 reads as current HP (damage
-capped at it, func_003CB120), 0x142 as attack, 0x144 as defense (survival test).
+(script_op_424320_1 also writes byte 0x04, check first). UnkActor 0x142 reads as attack, 0x144 as
+defense (survival test); info 0x08 vs 0x138 look like current vs max HP (func_003C6040 tests
+info 0x08 * 100 / 0x138 < 71; func_003CB120 caps damage at 0x138), unproven. func_003C6040 next:
+wounded own actors (that test) and D_0041AB90 records of kind 2, likely healing.
