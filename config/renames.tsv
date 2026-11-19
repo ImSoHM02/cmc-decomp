@@ -2927,3 +2927,5 @@ Anim2D.unkA0@game_373860	speed	field	renamefast1	read17: as game_36EB00's Anim2D
 Anim2D.unk4C@game_373860	time	field	renamefast1	read17: game_373860's view of Anim2D.time (0x4C)
 Anim2D.recs@game_373860	res	field	renamefast1	read17: the resource at 0x100
 UnkFileReq.unk0C	data	field	renamefast1	read17: passed as the loaded data to layer2d_unit_create (game_3B8680)
+# orchestrator, 2026-11-20 (from read22's finding)
+script_op_event_window	script_op_thread	function	read22	its handlers start and end script threads (the 0x15C-byte saved interpreter states), not windows
