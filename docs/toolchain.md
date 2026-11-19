@@ -189,6 +189,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 - Struct copies: four `u8` bytes are copied 3..0 by the game and 0..3 by 2.3 and 2.3.3 (difference 14). An 8-byte two-word struct copies through FPRs; a 2-aligned 60-byte struct by `lh`/`sh` (types16). Few.
 - `multu`/`srl` pointer difference: `((u32)p - (u32)base) / sizeof(T)` (MN 4). Few.
 - The second pipeline (`mult1`, `div1`/`mflo1`): 2.3 never emits it; 2.3.3 and later do (difference 22, kdsurvey1). Many.
+- 64-bit multiply by a constant (muldi1; test files `build/muldi1/mt*.c`, script `mo.sh`): every MWCC PS2 build tried (game build, stock 2.3-991202, 2.3.3, 2.4, 3.0-011126, 3.0b52) expands `x * 1000000000` into the `dsll`/`dsubu`/`daddu` chain whenever the constant is the right operand at code selection, at `-O0` too: a literal on either side (the front end moves it right), `LL`/`L`/`(s64)` spellings, a `const` or `static const` local, a local or inline parameter the optimizer propagates (`s32`, `long`, `u32` or `s64`), `*=` with the literal or a propagated constant on the right, a field or global as the `*=` target, `u64`, and every use context (argument, compare, `-=`, `%`, `>>`, loop). Only two shapes keep `__muldi3`: a constant-valued variable as the left side of `*=` (`k = 1000000000; k *= x;`, also through a modified inline parameter), which passes the constant in `a0` and `x` in `a1`; and a variable the optimizer cannot propagate (two definitions), which keeps the constant in a saved register. The game's calls pass `x` in `a0` and build the constant with `lui`/`ori` into `a1` in the call's slot, next to expanded products by the same constant in the same function; no source shape found gives that (candidate known difference, below). Few (5 game functions).
 
 ### 5.9 Loops
 
@@ -233,7 +234,7 @@ Numbers as in MN 2 "Known compiler differences"; rows in HF cite them as `kind: 
 | 34 | wrap-to-zero as `movz` on `$at` | provisional | |
 | 23, 26, 27 | split globals that are one object | not compiler differences: fixed in C with a one-object view | |
 
-Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler` candidate, types17; CO) and `colornode_set_color`'s copy order (compid3).
+Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler` candidate, types17; CO) and `colornode_set_color`'s copy order (compid3). A third candidate: a 64-bit multiply by a constant called through `__muldi3(x, K)` with `K` built by `lui`/`ori` in the call's slot (`func_00331780`, `timed_track_update`, `func_003325D0`, `script_op_4157B0_47`; section 5.8, muldi1).
 
 ## 6. The CodeWarrior runtime
 
