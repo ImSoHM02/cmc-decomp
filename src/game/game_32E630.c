@@ -24,7 +24,7 @@ void func_00151B50(const char *name, void *data, s32 size);
 igMetaObject *memfile_get_meta(void);
 void *func_001689F0(void *core, const char *name);
 void func_00334030(Clip *clip);
-void func_00330E70(Track *track);
+void track_apply_colors(Track *track);
 u32 strlen(const char *s);
 int strncmp(const char *a, const char *b, u32 n);
 int atoi(const char *s);
@@ -327,7 +327,7 @@ UnkScene *func_00335A00(UnkScene *scene, s32 flags);
 void pause__9AnimTrackFv(AnimTrack *track);
 void resume__9AnimTrackFv(AnimTrack *track);
 UnkAnimState *anim_track_last_state(AnimTrack *track);
-s32 func_003320F0(AnimTrack *track, s32 index, s64 time, s64 blend);
+s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend);
 bool func_001FF3B0(UnkAnim *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
 UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref);
 UnkSceneList *func_001E8A50(s32 arg0);
@@ -546,7 +546,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330480);
  * flag): each attribute of attrs30, then of attrs34, takes the next colour, a colour attribute
  * through setColor and a material through its colour at 0x7C; attrs34's materials also get
  * (1, 1, 1, 1) at 0x84. */
-void func_00330E70(Track *track) {
+void track_apply_colors(Track *track) {
     if (track->unk38 != 0 && (track->flags & 0x10)) {
         s32 i;
         s32 j;
@@ -573,7 +573,7 @@ void func_00330E70(Track *track) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330E70);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_apply_colors);
 #endif
 
 /* Sets the track's alpha (colour byte 3) now, or animates it over `frames` frames; the low
@@ -714,7 +714,7 @@ void track_resume(TimedTrack *track) {
     track->flags &= ~8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331990);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", timed_track_update);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331C80);
 
@@ -860,7 +860,7 @@ inline void state_set_time_scale(UnkAnimState *state, f32 scale) {
  * the play mode 1, rebases the time on the clock, keeps the animation's length (0x80) and the
  * start and end in frames, unpauses the track, resets the last state's time scale to 1 (its
  * bias keeps the local time) and clears the sound cues; returns 0. */
-s32 func_003320F0(AnimTrack *track, s32 index, s64 time, s64 blend) {
+s32 anim_track_start(AnimTrack *track, s32 index, s64 time, s64 blend) {
     igAnimation *anim;
     UnkAnimState *state;
     s32 priority;
@@ -896,7 +896,7 @@ s32 func_003320F0(AnimTrack *track, s32 index, s64 time, s64 blend) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003320F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_start);
 #endif
 
 /* Sets the track's range from start to end, given in frames (1/60 s), as nanoseconds. */

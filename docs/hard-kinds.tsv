@@ -114,12 +114,12 @@ game/game_37E970	script_op_4174A0_39	colour		124
 game/game_37E970	script_op_4174A0_42,script_op_4594B0_29	compiler	9	125
 game/game_37E970	script_op_4594B0_17	compiler	21	126
 game/game_37E970	script_next_player,script_op_4594B0_19	colour		127
-game/game_3B8680	func_003B9350	colour		128
-game/game_3B8680	func_003BA0B0	compiler	15	129
+game/game_3B8680	file_req_unpack	colour		128
+game/game_3B8680	anim2d_key_msg_color	compiler	15	129
 game/game_3B8680	func_003B9F20	compiler	15	130
-game/game_3B8680	func_003BAE40	slot		131
-game/game_3B8680	func_003BB830	sched		132
-game/game_3B8680	func_003BBBD0	compiler	9	133
+game/game_3B8680	movie_buffers_allocated	slot		131
+game/game_3B8680	movie_video_write	sched		132
+game/game_3B8680	movie_read_for	compiler	9	133
 game/game_2D2310	script_op_4155F0_77	sched		134
 game/game_2D2310	script_op_415750_0	compiler	25	135
 game/game_2D2310	script_op_415750_1	compiler	25	136
@@ -240,7 +240,7 @@ game/game_32E630	track_set_alpha,track_play_cues	type		250
 game/game_32E630	clip_unlock,func_00333900	sched		251
 game/game_32E630	func_0032EB50,func_00331340,func_00331C80,clip_start,light_init,stage_entry_init	compiler	11	252
 game/game_32E630	anim_track_create_anim	colour		253
-game/game_32E630	func_0032EF00,func_0032F580,func_0032FEF0,func_00330240,func_00330480,func_00330E70,func_00331660,func_00331780,func_00331990,setMode__9AnimTrackFUi,func_003320F0,func_003325D0,camera_path_compare,func_00333260,clip_load_data,func_003339E0,func_003347A0,func_00334EB0,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
+game/game_32E630	func_0032EF00,func_0032F580,func_0032FEF0,func_00330240,func_00330480,track_apply_colors,func_00331660,func_00331780,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,func_003325D0,camera_path_compare,func_00333260,clip_load_data,func_003339E0,func_003347A0,func_00334EB0,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
 game/game_32E630	__dt__5TrackFv	slot		255
 game/game_32E630	scene_build	compiler	11	256
 game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
@@ -646,7 +646,7 @@ game/game_2E7D50	script_op_board_clear_heights	struct		657
 game/game_2FC0B0	func_002FFBC0	slot		658
 game/game_300F70	func_00302BD0	slot		659
 game/game_300F70	func_003039A0	slot		660
-game/game_3B8680	func_003B8EC0	compiler	33	661
+game/game_3B8680	file_queue_drop_all	compiler	33	661
 game/game_39B9F0	script_op_424320_14	struct		662
 game/game_39B9F0	func_003A4B30	compiler	33	663
 game/game_2AFC10	func_002B12F0	sched		664
@@ -659,7 +659,7 @@ game/game_2B2C00	func_002B3840	colour		670
 game/game_3239B0	func_00324DA0	sched		671
 game/game_3AC190	script_op_424590_0	compiler	16	672
 game/game_373860	func_00377020	compiler	33	673
-game/game_3B8680	func_003B8D80	compiler	32	674
+game/game_3B8680	file_queue_get_waiting	compiler	32	674
 game/game_300F70	func_00304800	compiler	33	675
 game/game_3A63C0	script_op_4243C0_12	colour		676
 game/game_2AFC10	func_002B0A10	slot		677
@@ -695,7 +695,7 @@ game/game_38C400	actors_clear_marks	slot		706
 game/game_3B1960	script_op_424B70_4	compiler	19	707
 game/game_3B1960	script_op_424660_13	colour		708
 game/game_2E7D50	script_op_weighted_random_jump	colour		709
-game/game_3B8680	func_003BAAB0	colour		710
+game/game_3B8680	anim2d_key_msg_voice	colour		710
 game/game_37E970	script_op_4594B0_13	type		711
 game/game_3A63C0	script_op_4243C0_62	compiler	33	712
 game/game_3B1960	func_003B8580	sched		713
@@ -708,7 +708,7 @@ game/game_300F70	func_003060A0	colour		719
 game/game_300F70	func_00306210	slot		720
 game/game_33D360	image2d_update_pose	type		721
 game/game_2A7270	game_systems_update	colour		722
-game/game_3B8680	func_003B8C70	struct		723
+game/game_3B8680	file_queue_take_loaded	struct		723
 game/game_3A63C0	script_op_4243C0_63	slot		724
 game/game_337FF0	actor_request_anim	sched		725
 game/game_2B7750	func_002B8150	slot		726
@@ -811,7 +811,7 @@ game/game_2B7750	func_002B7FB0	compiler	33	823
 game/game_2A7270	app_on_mouse_move	colour		824
 game/game_3B1960	script_op_424660_29	slot		825
 game/game_3D6B00	snd_stream_update	compiler	19	826
-game/game_3B8680	func_003BA8C0	compiler	15	827
+game/game_3B8680	anim2d_key_msg_music	compiler	15	827
 game/game_30A050	msg_glyph_place	slot		828
 game/game_38B320	script_op_459650_32	slot		829
 game/game_341B00	script_op_framed_box	colour		830

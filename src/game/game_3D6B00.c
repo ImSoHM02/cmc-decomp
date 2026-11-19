@@ -802,7 +802,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", stream_file_read);
 #endif
 
 /* gfx_build_block_upload with 0x400-byte blocks (16 x 16 32-bit pixels packed one after another,
- * probably the IPU's decoded macroblocks: the movie player func_003BB040 calls it). */
+ * probably the IPU's decoded macroblocks: the movie player movie_play calls it). */
 s32 gfx_build_macroblock_upload(void *buffer, u32 src, s32 x, s32 y, s32 width, s32 height) {
     return gfx_build_block_upload(buffer, src, 0x400, x, y, width, height);
 }

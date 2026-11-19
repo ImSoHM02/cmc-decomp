@@ -11,7 +11,7 @@ extern "C" UnkActor D_004FEC70[];
  * "Event scripts"), and from func_003B84C0 a 0x30-byte loader object. Compiled as C++, so the
  * func_XXXXXXXX names are declared extern "C" below. */
 
-/* The 0x30-byte object at D_005056F0 (func_003B84C0, func_003B8540). */
+/* The 0x30-byte object at g_file_queue (func_003B84C0, func_003B8540). */
 extern "C" u16 D_00486652;
 extern "C" void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 typedef struct UnkLoader {
@@ -73,7 +73,7 @@ extern u8 D_00504192;
 extern u8 D_00504193;
 extern UnkScreenEntry D_00486672[2];
 extern u8 D_00490680;
-extern UnkLoader *D_005056F0;
+extern UnkLoader *g_file_queue;
 extern u8 D_005051AA;
 extern u8 D_005051AB;
 extern u8 D_005051A3[];
@@ -88,7 +88,7 @@ s32 flag_get_number(u16 first, u16 count);
 void battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
 void func_00393C50(void);
 void *__nw__FUi(u32 size);
-void func_003B8750(UnkLoader *loader);
+void file_queue_update(UnkLoader *loader);
 
 s32 script_op_424660_5(void);
 s32 script_op_424660_6(void);
@@ -1059,18 +1059,18 @@ s32 script_op_424B70_15(void) {
 }
 
 void func_003B84C0(void) {
-    if (D_005056F0 == 0) {
+    if (g_file_queue == 0) {
         UnkLoader *loader = (UnkLoader *)__nw__FUi(0x30);
         if (loader != 0) {
             loader = func_003B8540(loader);
         }
-        D_005056F0 = loader;
+        g_file_queue = loader;
     }
 }
 
 void func_003B8510(void) {
-    if (D_005056F0 != 0) {
-        func_003B8750(D_005056F0);
+    if (g_file_queue != 0) {
+        file_queue_update(g_file_queue);
     }
 }
 

@@ -76,7 +76,7 @@ typedef struct Anim2DMgr {
 } Anim2DMgr;
 extern "C" void func_0014F780(void *p);
 extern "C" void store_s32(s32 *slot, s32 value);
-extern "C" s32 func_003B8680(s32 handle);
+extern "C" s32 file_queue_free(s32 handle);
 typedef struct UnkKeySlots {
     /* 0x00 */ char padSlots[0x38];
     /* 0x38 */ s32 key38;
@@ -174,7 +174,7 @@ typedef struct UnkVec3 {
 
 extern "C" {
 
-extern s32 D_005056F0;
+extern s32 g_file_queue;
 extern UnkBoard373 *g_board;
 
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
@@ -889,11 +889,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003775E0);
 #endif
 
 s32 func_00377660(void) {
-    return func_003B8580(D_005056F0, 0x600000, 0) != 0;
+    return func_003B8580(g_file_queue, 0x600000, 0) != 0;
 }
 
 extern "C" s32 func_00377690(void) {
-    return func_003B8680(D_005056F0) != 0;
+    return file_queue_free(g_file_queue) != 0;
 }
 
 extern "C" void func_003776C0(Anim2DMgr *mgr) {

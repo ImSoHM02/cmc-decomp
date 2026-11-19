@@ -95,7 +95,7 @@ public:
     /* 0x24 */ u32 flags;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ s32 unk2C;
-    /* 0x30 */ igRef<igAttrList> attrs30; /* colour and material attributes (func_00330E70) */
+    /* 0x30 */ igRef<igAttrList> attrs30; /* colour and material attributes (track_apply_colors) */
     /* 0x34 */ igRef<igAttrList> attrs34; /* more of them; their materials also get an emission of 1 */
     /* 0x38 */ s32 unk38;
     /* 0x3C */ igVec4f *colors; /* one colour per attribute of attrs30, then attrs34 */

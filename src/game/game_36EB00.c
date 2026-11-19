@@ -7,8 +7,8 @@
  * (kind 0), an image object of the bank D_005032D0 (kind 1) or a nested animation (kind 2).
  * Timed keys read from the animation's data put instances (Anim2DInst) of those resources on
  * screen and move, scale, turn and colour them. The earlier sound, voice and driver names are
- * wrong: nothing here plays audio, and the "driver" D_005056F0 is the file request queue of
- * game_3B8680. Audio comes only through key messages (func_003B9450's 0x1D-0x1F).
+ * wrong: nothing here plays audio, and the "driver" g_file_queue is the file request queue of
+ * game_3B8680. Audio comes only through key messages (anim2d_key_message's 0x1D-0x1F).
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -133,7 +133,7 @@ typedef struct UnkBuffer {
 } UnkBuffer;
 
 /* The file request (game_3B8680's UnkFileReq) anim2d_res_acquire and anim2d_res_request_load pass to the file
- * queue D_005056F0: file table and index, the loaded data at 0x0C. */
+ * queue g_file_queue: file table and index, the loaded data at 0x0C. */
 typedef struct UnkSoundReq {
     /* 0x00 */ char pad00[6];
     /* 0x06 */ u16 priority;
@@ -146,7 +146,7 @@ typedef struct UnkSoundReq {
     /* 0x1C */ s32 (*callback)(struct UnkSoundReq *req);
 } UnkSoundReq;
 
-/* The first loaded request of the file queue, as func_003B8D80 copies it (only its priority
+/* The first loaded request of the file queue, as file_queue_get_waiting copies it (only its priority
  * is read). */
 typedef struct UnkDriverInfo {
     /* 0x00 */ char pad00[6];
@@ -200,7 +200,7 @@ extern "C" {
 
 extern Anim2DMgr *g_anim2d;
 extern UnkBank1Entry *D_005032D0;
-extern void *D_005056F0;
+extern void *g_file_queue;
 extern u8 g_anim2d_res_tables[256];
 extern s16 g_anim2d_res_bases[256];
 extern u8 g_anim2d_sub_tables[256];
@@ -213,7 +213,7 @@ void layer2d_unit_free(Layer2D *bank, u16 handle);
 s32 layer2d_unit_create(Layer2D *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 func_003764C0(void *item, s32 arg1);
 void func_003774C0(Anim2DMgr *mgr, u16 handle);
-s32 func_003B8C70(void *driver, UnkSoundReq *req, s32 arg2);
+s32 file_queue_take_loaded(void *driver, UnkSoundReq *req, s32 arg2);
 void func_003B9430(u8 *banks, s16 *bases);
 void func_003B9440(u8 *banks, s16 *bases);
 
@@ -235,10 +235,10 @@ s32 func_003401E0(UnkBank1Entry *bank);
 void image2d_load_or_copy(UnkBank1Entry *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 func_00377530(Anim2DMgr *mgr);
 void func_00377390(Anim2DMgr *mgr, s32 handle, u32 *id, s32 arg3);
-void func_003B8AF0(void *driver, UnkSoundReq *req);
+void file_queue_add(void *driver, UnkSoundReq *req);
 s32 anim2d_res_on_loaded(UnkSoundReq *req);
 s32 anim2d_res_on_loaded_mark(UnkSoundReq *req);
-void func_003B8D80(void *driver, UnkDriverInfo *info, s32 arg2);
+void file_queue_get_waiting(void *driver, UnkDriverInfo *info, s32 arg2);
 u32 func_00377310(Anim2DMgr *mgr);
 s32 anim2d_res_on_loaded_anim(UnkSoundReq *req);
 void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2);
@@ -300,7 +300,7 @@ u8 *anim2d_key_read_format7(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo 
 u8 *anim2d_key_read_format4(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
 u8 *anim2d_key_read_format6(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
 s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value);
-s32 func_003B9450(UnkKeyTarget *target, u32 type, s32 data, s8 state, f32 value);
+s32 anim2d_key_message(UnkKeyTarget *target, u32 type, s32 data, s8 state, f32 value);
 
 }
 
@@ -658,7 +658,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_read_format6);
 
 /* Stores a key's data in slot `index` (0-7): in the target's own table when flag 0x20000000
  * is set, else in g_anim2d with its value. Other slots, and negative values, go to
- * func_003B9450. */
+ * anim2d_key_message. */
 s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value) {
     u32 index;
     s32 data;
@@ -684,7 +684,7 @@ s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 
         g_anim2d->data[index] = data;
         g_anim2d->values[index] = value;
     }
-    return func_003B9450(target, index, data, state, value);
+    return anim2d_key_message(target, index, data, state, value);
 }
 
 #ifdef NON_MATCHING
@@ -991,7 +991,7 @@ Anim2DRes *anim2d_res_delete(Anim2DRes *sound, s32 flags) {
 }
 
 /* Takes a use of the resource: when it has no object yet, finds its loaded file in the queue
- * D_005056F0 (kinds 0 and 1 map the id through g_anim2d_res_tables/g_anim2d_res_bases, kind 2 through
+ * g_file_queue (kinds 0 and 1 map the id through g_anim2d_res_tables/g_anim2d_res_bases, kind 2 through
  * g_anim2d_sub_tables/g_anim2d_sub_bases) and creates the object from it. Returns 0 while the file is not
  * loaded. With arg1 set it only checks (the request stays queued, the count is not raised). */
 #ifdef NON_MATCHING
@@ -1010,7 +1010,7 @@ s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1) {
             req.table = g_anim2d_res_tables[(id >> 8) & 0xFF];
             req.index = (id & 0xFF) + g_anim2d_res_bases[(id >> 8) & 0xFF];
             req.owner = sound;
-            if (func_003B8C70(D_005056F0, &req, !arg1) < 0) {
+            if (file_queue_take_loaded(g_file_queue, &req, !arg1) < 0) {
                 return 0;
             }
             if (arg1) {
@@ -1024,7 +1024,7 @@ s32 anim2d_res_acquire(Anim2DRes *sound, s32 arg1) {
             req.table = g_anim2d_sub_tables[(id >> 8) & 0xFF];
             req.index = (id & 0xFF) + g_anim2d_sub_bases[(id >> 8) & 0xFF];
             req.owner = sound;
-            if (func_003B8C70(D_005056F0, &req, !arg1) < 0) {
+            if (file_queue_take_loaded(g_file_queue, &req, !arg1) < 0) {
                 return 0;
             }
             if (arg1) {
@@ -1172,7 +1172,7 @@ inline s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 arg2) {
     return 1;
 }
 
-/* Queues the resource's file in D_005056F0 at `priority` (the animation's play time);
+/* Queues the resource's file in g_file_queue at `priority` (the animation's play time);
  * anim2d_res_on_loaded or anim2d_res_on_loaded_anim creates the object once the file is loaded. */
 #ifdef NON_MATCHING
 void anim2d_res_request_load(Anim2DRes *sound, f32 priority) {
@@ -1188,7 +1188,7 @@ void anim2d_res_request_load(Anim2DRes *sound, f32 priority) {
             req.index = (sound->id & 0xFF) + g_anim2d_res_bases[(sound->id >> 8) & 0xFF];
             req.owner = sound;
             req.callback = anim2d_res_on_loaded;
-            func_003B8AF0(D_005056F0, &req);
+            file_queue_add(g_file_queue, &req);
             break;
         case 2:
             memset(&req, 0, sizeof(req));
@@ -1197,7 +1197,7 @@ void anim2d_res_request_load(Anim2DRes *sound, f32 priority) {
             req.index = (sound->id & 0xFF) + g_anim2d_sub_bases[(sound->id >> 8) & 0xFF];
             req.owner = sound;
             req.callback = anim2d_res_on_loaded_anim;
-            func_003B8AF0(D_005056F0, &req);
+            file_queue_add(g_file_queue, &req);
             break;
         }
     }
@@ -1944,7 +1944,7 @@ s32 anim2d_res_on_loaded(UnkSoundReq *req) {
     u32 id = req->index | (req->table << 16);
     UnkDriverInfo info;
 
-    func_003B8D80(D_005056F0, &info, 0);
+    file_queue_get_waiting(g_file_queue, &info, 0);
     if (info.priority < req->priority) {
         return -1;
     }
@@ -1964,7 +1964,7 @@ s32 anim2d_res_on_loaded_mark(UnkSoundReq *req) {
     UnkDriverInfo info;
     s32 result;
 
-    func_003B8D80(D_005056F0, &info, 0);
+    file_queue_get_waiting(g_file_queue, &info, 0);
     if (info.priority < req->priority) {
         result = -1;
     } else if (req->size + func_00377310(g_anim2d) >= 0x200000) {
@@ -2010,7 +2010,7 @@ s32 anim2d_res_on_loaded_anim(UnkSoundReq *req) {
             sub.owner = &item->sounds[i];
             sub.callback = anim2d_res_on_loaded_mark;
         }
-        func_003B8AF0(D_005056F0, &sub);
+        file_queue_add(g_file_queue, &sub);
     }
     for (i = 0; i < item->subCount; i++) {
         if (item->subs[i].id == 0xFFFF) {
@@ -2025,7 +2025,7 @@ s32 anim2d_res_on_loaded_anim(UnkSoundReq *req) {
             sub.owner = &item->subs[i];
             sub.callback = anim2d_res_on_loaded_anim;
         }
-        func_003B8AF0(D_005056F0, &sub);
+        file_queue_add(g_file_queue, &sub);
     }
     return started;
 }

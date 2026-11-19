@@ -176,7 +176,7 @@ extern void *_Meta__10igLightSet;
 extern Image2DBank *D_005032D0;
 
 void func_0014F610(void *p);
-void func_00330E70(void *arg0);
+void track_apply_colors(void *arg0);
 void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
 s32 flag_test(u16 flag);
 void lightset_delete(UnkCounter *counter, s32 flags);
@@ -202,9 +202,9 @@ void *image2d_slot_init(void *obj);
  * puts in a request (actor_request_anim); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00337FF0);
 
-/* Passes the object at the actor's 0xCC to func_00330E70. */
+/* Passes the object at the actor's 0xCC to track_apply_colors. */
 extern "C" void func_00338600(UnkActor2 *actor) {
-    func_00330E70(actor->track);
+    track_apply_colors(actor->track);
 }
 
 /* Called whenever a stage entry stops or a fader updates (entry_link_next); not read yet. */

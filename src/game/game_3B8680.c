@@ -8,19 +8,19 @@
 #include "game/battle.h"
 #include "alchemy/igPsx2VisualContext.h"
 
-/* Three parts of the game: the file request queue D_005056F0 that loads the 2D animations'
- * files into one shared buffer (func_003B8680-func_003B9350); the key messages of the 2D
- * animations (func_003B9450 and its handlers: owner, value, time left, a float time); and the
- * movie player's buffers, IPU feed and sound stream (func_003BABE0-func_003BBC50). Two text
+/* Three parts of the game: the file request queue g_file_queue that loads the 2D animations'
+ * files into one shared buffer (file_queue_free-file_req_unpack); the key messages of the 2D
+ * animations (anim2d_key_message and its handlers: owner, value, time left, a float time); and the
+ * movie player's buffers, IPU feed and sound stream (movie_buffers_init-movie_read_pump). Two text
  * field readers close it. Compiled as C++ (configure.py), so functions keep their names
  * through extern "C". */
 
 /* A 0x20-byte file request: file `index` of file table `table`, read into the queue's buffer
  * at `data`. The owner's callback runs once the file is in; it returns a negative value to be
  * called again next frame, and a positive one to have the request removed. */
-typedef struct UnkFileReq {
+typedef struct FileReq {
     /* 0x00 */ u32 flags; /* bit 0: packed file (read as table | 0x8000, unpacked by
-                             func_003B9350); bit 1: no read */
+                             file_req_unpack); bit 1: no read */
     /* 0x04 */ u16 state; /* 0 queued, 1 reading, 2 loaded, 3 dropped while reading */
     /* 0x06 */ u16 priority; /* smaller loads first */
     /* 0x08 */ u16 table;
@@ -30,28 +30,28 @@ typedef struct UnkFileReq {
     /* 0x14 */ s32 handle; /* read handle of func_002B17D0, polled with func_002B1F30 */
     /* 0x18 */ s32 owner;
     /* 0x1C */ s32 callback;
-} UnkFileReq;
+} FileReq;
 
-/* The queue (0x30 bytes; func_003B8750 also keeps a float at 0x2C, a delay that grows by
+/* The queue (0x30 bytes; file_queue_update also keeps a float at 0x2C, a delay that grows by
  * size / 32768 for each file whose callback finishes and drops by g_frame_time; no callback
  * runs while it is above 0, and at most one a frame). Requests 0..loadedCount-1 are read; the
  * rest wait in priority order. state: 0 idle, 1 start the next read, 2 reading, 3 all read. */
-typedef struct UnkFileQueue {
+typedef struct FileQueue {
     /* 0x00 */ u32 flags;
     /* 0x04 */ s32 state;
     /* 0x08 */ u32 loadedCount;
     /* 0x0C */ u32 count;
     /* 0x10 */ s32 bufUsed; /* offset of the next read in buf */
-    /* 0x14 */ UnkFileReq *items;
+    /* 0x14 */ FileReq *items;
     /* 0x18 */ u32 capacity;
     /* 0x1C */ s32 buf; /* 0: not set up */
     /* 0x20 */ void *bufBlock; /* the allocation behind buf */
     /* 0x24 */ s32 bufSize;
-    /* 0x28 */ s32 unk28; /* -1 after func_003B8680 */
-} UnkFileQueue;
+    /* 0x28 */ s32 unk28; /* -1 after file_queue_free */
+} FileQueue;
 
-/* The movie player's buffers (func_003BABE0 allocates them, movie_buffers_destroy is the destructor). */
-typedef struct UnkAudioBufs {
+/* The movie player's buffers (movie_buffers_init allocates them, movie_buffers_destroy is the destructor). */
+typedef struct MovieBuffers {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 unk1;
     /* 0x02 */ char pad02[0xA];
@@ -70,14 +70,14 @@ typedef struct UnkAudioBufs {
     /* 0x3C */ void *unk3C;
     /* 0x40 */ void *zero; /* IOP heap: "zero buffer" */
     /* 0x44 */ void *unk44;
-} UnkAudioBufs;
+} MovieBuffers;
 
 /* A demultiplexed packet: its data and size at 0x08, 0x0C. */
-typedef struct UnkAudioPacket {
+typedef struct MoviePacket {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ u8 *data;
     /* 0x0C */ u32 size;
-} UnkAudioPacket;
+} MoviePacket;
 
 /* The game's renderer (g_scene); only its visual context is known (as game_2B2C00's). */
 typedef struct UnkRenderer3B8 {
@@ -101,16 +101,16 @@ s32 func_002B2500(void *p, s32 arg1);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_00373B40(void *item, s32 value, s32 arg);
 void *SifAllocIopHeap(s32 size);
-extern u8 D_00505700[];
-extern s32 (*D_00505760)(u8 *buf, s32 size);
-extern u32 D_00505768;
-extern u8 D_00505780[];
-extern s32 D_00509780;
-extern u32 D_00509788;
-extern s32 D_00509790;
-extern u32 D_00509798;
-extern u32 D_005097A0;
-extern u32 D_005097A8;
+extern u8 g_movie_sound_stream[];
+extern s32 (*g_movie_read_fn)(u8 *buf, s32 size);
+extern u32 g_movie_pump_ticks;
+extern u8 g_movie_read_buf[];
+extern s32 g_movie_read_left;
+extern u32 g_movie_ring;
+extern s32 g_movie_ring_size;
+extern u32 g_movie_ring_write;
+extern u32 g_movie_ring_dma;
+extern u32 g_movie_ring_send;
 void func_0014F780(void *p);
 s32 func_00280270(void *owner, u8 *data, s32 size);
 s32 func_00289DA8(void *p);
@@ -123,14 +123,14 @@ void snd_stream_get_space(void *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
 void snd_stream_commit(void *stream, s32 size);
 void func_003B9430(void);
 void func_003B9440(void);
-/* Frees every buffer of func_003BABE0 and, when flags > 0, self. */
-UnkAudioBufs *movie_buffers_destroy(UnkAudioBufs *self, s32 flags);
-s32 func_003BAE40(UnkAudioBufs *self);
-s32 func_003BB830(void *owner, UnkAudioPacket *pkt);
-/* Copies an audio packet, after its 4-byte header, into the sound stream D_00505700 (in two parts
+/* Frees every buffer of movie_buffers_init and, when flags > 0, self. */
+MovieBuffers *movie_buffers_destroy(MovieBuffers *self, s32 flags);
+s32 movie_buffers_allocated(MovieBuffers *self);
+s32 movie_video_write(void *owner, MoviePacket *pkt);
+/* Copies an audio packet, after its 4-byte header, into the sound stream g_movie_sound_stream (in two parts
  * when its free space wraps); returns 0 when it does not fit, else 1. */
-s32 func_003BB970(void *owner, UnkAudioPacket *pkt);
-s32 func_003BBBD0(void *owner);
+s32 movie_audio_write(void *owner, MoviePacket *pkt);
+s32 movie_read_for(void *owner);
 s32 movie_read_pump(void *owner, s32 wait);
 /* Messages 0xB0-0xB5, 0xB8-0xBD, 0xC0-0xC5, 0xC8-0xCD (this and the next three): pass value
  * and t to camera node owner - base of g_camera_nodes when time <= 0. */
@@ -138,48 +138,48 @@ s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t);
 s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t);
 s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t);
 s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t);
-s32 func_003B8680(UnkFileQueue *q);
-s32 func_003B8EC0(UnkFileQueue *q);
-s32 file_queue_grow(UnkFileQueue *q);
+s32 file_queue_free(FileQueue *q);
+s32 file_queue_drop_all(FileQueue *q);
+s32 file_queue_grow(FileQueue *q);
 s32 func_002B16C0(u16 table, u16 index);
-s32 file_queue_remove(UnkFileQueue *q, u32 i);
-s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2);
+s32 file_queue_remove(FileQueue *q, u32 i);
+s32 file_req_unpack(FileReq *req, s32 *offset, s32 arg2);
 /* Message 5: when `mask` differs from g_anim2d's data word 6, sets the item's flag 0x200000 when
  * time <= 0, else clears it and resets data words 0 and 2 to -1. */
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time);
 /* Allocates `size` bytes of IOP heap; hangs when that fails (name is unused). */
 void *iop_alloc_or_hang(s32 size, const char *name);
-void func_003BBC40(void);
+void movie_hang(void);
 
- s32 func_003B8750(void); s32 func_003B8AF0(UnkFileQueue *q, UnkFileReq *req); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
-s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 loadedOnly); s32 func_003B8F60(void);
+ s32 file_queue_update(void); s32 file_queue_add(FileQueue *q, FileReq *req); s32 file_queue_take_loaded(FileQueue *q, FileReq *req, s32 remove);
+s32 file_queue_get_waiting(FileQueue *q, FileReq *out, s32 n); s32 file_queue_find(FileQueue *q, FileReq *req, s32 loadedOnly); s32 file_queue_compact(void);
    
 /* Runs message `msg` of a 2D animation key for item `owner` (key_store_slot sends what it does
  * not store): the handlers below, or a flag change of the item; returns the handler's result or
  * 1. */
- s32 func_003B9450(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B9880(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B99D0(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t);
- s32 func_003B9F20(Anim2D *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA0B0(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t);
-s32 func_003BA1B0(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA2D0(s32 msg, u32 value, s32 time, f32 t);  
-  s32 func_003BA610(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t);
-s32 func_003BAAB0(s32 code, u32 msg, s32 value); UnkAudioBufs *func_003BABE0(UnkAudioBufs *self);  
- void func_003BAEC0(igPsx2VideoMode *out); s32 func_003BB040(void); 
- s32 func_003BBA50(void *owner);
- s32 func_003BBD10(void); s32 func_003BC060(void); s32 func_003BC390(void);
-char *func_003BC7C0(char *p, char *out); char *func_003BC850(char *p);
+ s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_window_flags(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B99D0(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t);
+ s32 func_003B9F20(Anim2D *owner, u32 value, u32 arg, s32 time, f32 t); s32 anim2d_key_msg_fade_color(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_color(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t);
+s32 func_003BA1B0(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_screen_rect(s32 msg, u32 value, s32 time, f32 t);  
+  s32 anim2d_key_msg_sound(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t);
+s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value); MovieBuffers *movie_buffers_init(MovieBuffers *self);  
+ void movie_video_mode_set(igPsx2VideoMode *out); s32 movie_play(void); 
+ s32 movie_ipu_feed(void *owner);
+ s32 board_mesh_add_wall(void); s32 board_mesh_add_top(void); s32 board_grid_build_mesh(void);
+char *text_read_field(char *p, char *out); char *text_next_line(char *p);
 
 }
 
 /* Frees the queue's request array and buffer and clears it. Returns 1 when done, 0 while a read
- * is still running (func_003B8EC0 left requests), -1 when flags bit 0 is set or there is no
+ * is still running (file_queue_drop_all left requests), -1 when flags bit 0 is set or there is no
  * buffer. */
-s32 func_003B8680(UnkFileQueue *q) {
+s32 file_queue_free(FileQueue *q) {
     if (q->flags & 1) {
         return -1;
     }
     if (q->bufBlock == NULL) {
         return -1;
     }
-    if (q->state == 2 && func_003B8EC0(q) != 0) {
+    if (q->state == 2 && file_queue_drop_all(q) != 0) {
         return 0;
     }
     if (q->items != NULL) {
@@ -201,18 +201,18 @@ s32 func_003B8680(UnkFileQueue *q) {
     return 1;
 }
 
-/* The queue's frame step (func_003B8510 calls it on D_005056F0): runs the callback of one loaded
+/* The queue's frame step (func_003B8510 calls it on g_file_queue): runs the callback of one loaded
  * request, starts the next read into the buffer when there is room (func_002B17D0, after
- * func_003B8F60 packs the buffer), and on a finished read marks the request loaded (or removes
+ * file_queue_compact packs the buffer), and on a finished read marks the request loaded (or removes
  * it if it was dropped) and moves to the next. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8750);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_queue_update);
 
 /* Queues a copy of `req` (state 0, its size rounded up to 0x40) after the loaded requests and
  * before the first waiting one of lower priority, growing the queue as needed; marks the queue
  * busy (1) unless it is in state 2. Returns the slot, or -1 when the queue is not set up. */
-s32 func_003B8AF0(UnkFileQueue *q, UnkFileReq *req) {
+s32 file_queue_add(FileQueue *q, FileReq *req) {
     u32 i;
-    UnkFileReq *item;
+    FileReq *item;
 
     if (q->buf == 0) {
         return -1;
@@ -250,13 +250,13 @@ s32 func_003B8AF0(UnkFileQueue *q, UnkFileReq *req) {
 
 /* Finds the loaded request (state 2) for req's table and index, copies it into req and, when
  * `remove` is set, removes it from the queue; returns its slot, or -1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8C70);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_queue_take_loaded);
 
 /* Copies the n-th loaded request whose callback has not finished (state 2, callback set) to
  * out; returns its slot, or -1. */
-s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n) {
+s32 file_queue_get_waiting(FileQueue *q, FileReq *out, s32 n) {
     s32 found = 0;
-    UnkFileReq *req = q->items;
+    FileReq *req = q->items;
     u32 i;
 
     for (i = 0; i < q->loadedCount; i++, req++) {
@@ -282,7 +282,7 @@ s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n) {
 
 /* Finds the request for (table, index, owner) among the loaded ones (`loadedOnly` set) or all of
  * them; returns its slot, or -1. */
-s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 loadedOnly) {
+s32 file_queue_find(FileQueue *q, FileReq *req, s32 loadedOnly) {
     u32 count;
     u32 i;
 
@@ -300,10 +300,10 @@ s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 loadedOnly) {
     return -1;
 }
 
-/* Drops every request: one being read (state 1) is marked 3, so func_003B8750 removes it when
+/* Drops every request: one being read (state 1) is marked 3, so file_queue_update removes it when
  * the read ends, and the others are removed now. Returns how many are left. */
 #ifdef NON_MATCHING
-s32 func_003B8EC0(UnkFileQueue *q) {
+s32 file_queue_drop_all(FileQueue *q) {
     u32 i = 0;
 
     while (i < q->count) {
@@ -320,17 +320,17 @@ s32 func_003B8EC0(UnkFileQueue *q) {
     return q->count;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8EC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_queue_drop_all);
 #endif
 
 /* Packs the loaded files in the buffer: moves each block of loaded requests down over the gap
  * before it (func_0029BAB8) and updates their data addresses and bufUsed. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8F60);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_queue_compact);
 
 /* Makes room for 0x40 more requests (a new zeroed array, the old one copied and freed); returns
  * the new capacity. */
-s32 file_queue_grow(UnkFileQueue *q) {
-    UnkFileReq *items = (UnkFileReq *)operator_new((q->capacity + 0x40) << 5);
+s32 file_queue_grow(FileQueue *q) {
+    FileReq *items = (FileReq *)operator_new((q->capacity + 0x40) << 5);
     if (q->capacity != 0) {
         memcpy(items, q->items, q->capacity << 5);
     }
@@ -344,8 +344,8 @@ s32 file_queue_grow(UnkFileQueue *q) {
 }
 
 /* Removes request i, moving the later ones down; returns i, or -1 when the queue is not set up. */
-s32 file_queue_remove(UnkFileQueue *q, u32 i) {
-    UnkFileReq *item;
+s32 file_queue_remove(FileQueue *q, u32 i) {
+    FileReq *item;
     if (q->buf == 0) {
         return -1;
     }
@@ -364,7 +364,7 @@ s32 file_queue_remove(UnkFileQueue *q, u32 i) {
  * bytes from pool arg2 (or -2 when that fails) and unpacks the file there with func_002B2500 (a
  * bit-stream decoder); returns the block and the data's offset in it in *offset, or 0. */
 #ifdef NON_MATCHING
-s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2) {
+s32 file_req_unpack(FileReq *req, s32 *offset, s32 arg2) {
     s32 size = func_002B1720(req->table, req->index);
     u32 total;
     if (size == 0) {
@@ -385,7 +385,7 @@ s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2) {
     return arg2;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9350);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_req_unpack);
 #endif
 
 extern "C" {
@@ -400,10 +400,10 @@ void func_003B9430(void) {
 void func_003B9440(void) {
 }
 
-s32 func_003B9450(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
+s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     switch (msg) {
     case 0:
-        return func_003B9880(owner, msg, value, time, t);
+        return anim2d_key_msg_window_flags(owner, msg, value, time, t);
     case 1:
         if (time == 0) {
             func_00373B40(owner, 0x20000, 1);
@@ -429,11 +429,11 @@ s32 func_003B9450(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
         }
         break;
     case 9:
-        return func_003B9FA0(msg, value, time, t);
+        return anim2d_key_msg_fade_color(msg, value, time, t);
     case 10:
         break;
     case 11:
-        return func_003BA0B0(owner, msg, value, time, t);
+        return anim2d_key_msg_color(owner, msg, value, time, t);
     case 0x80:
     case 0x81:
     case 0x82:
@@ -447,7 +447,7 @@ s32 func_003B9450(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     case 0x8B:
     case 0x8C:
     case 0x8D:
-        return func_003BA2D0(msg, value, time, t);
+        return anim2d_key_msg_screen_rect(msg, value, time, t);
     case 0xB0:
     case 0xB1:
     case 0xB2:
@@ -489,12 +489,12 @@ s32 func_003B9450(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     case 0x1A:
     case 0x1B:
     case 0x1C:
-        return func_003BA610(msg, value, time, t);
+        return anim2d_key_msg_sound(msg, value, time, t);
     case 0x1D:
     case 0x1E:
-        return func_003BA8C0(msg, value, time, t);
+        return anim2d_key_msg_music(msg, value, time, t);
     case 0x1F:
-        return func_003BAAB0(msg, value, time);
+        return anim2d_key_msg_voice(msg, value, time);
     case 0x20:
         if (D_0049BD87) {
             func_00373B40(owner, 0x20000, 1);
@@ -509,7 +509,7 @@ s32 func_003B9450(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
 /* Message handler: sets the bits 0x800000/0x200000 (value bit 0, taking the speed t when 0x800000
  * was clear), 0x400000 (bit 1), 4 (bit 2) and 8 (bit 3) of the battle's message window (2 when
  * the battle has object 2, else 3), unless the owner has flag 0x200000. */
-s32 func_003B9880(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
+s32 anim2d_key_msg_window_flags(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     MsgWindow *win;
 
     if (time > 0) {
@@ -591,12 +591,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9F20);
 
 /* Message 9: when time <= 0, sets the screen fade colour (packed in value: red bits 16-23,
  * green 8-15, blue 0-7, alpha 24-31 scaled by 128/255) over (s32)t frames. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9FA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_fade_color);
 
 /* Message 11: when time <= 0, sets the colour of the item's channel at 0xA4 (colornode_set_color) to
  * the packed rgba, RGB scaled by 205/255 and alpha by 128/255, over (s32)t frames. */
 #ifdef NON_MATCHING
-s32 func_003BA0B0(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t) {
+s32 anim2d_key_msg_color(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t) {
     UnkRGBA color;
     s32 hi = (u16)(rgba >> 16);
     s32 lo = (u16)rgba;
@@ -615,7 +615,7 @@ s32 func_003BA0B0(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA0B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_color);
 #endif
 
 /* Messages 0x80-0x85: a camera node of g_camera_nodes (msg - 0x80) through func_002B3E70. */
@@ -623,7 +623,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA1B0);
 
 /* Messages 0x88-0x8D: when time <= 0, a full-screen 640x448 rectangle in layer msg - 0x88 with
  * the colour packed in value. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA2D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_screen_rect);
 
 s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
@@ -670,8 +670,8 @@ s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
 }
 
 /* Messages 0x10-0x1C: play and stop sounds (func_002FF330, func_002FED90, func_002FF0F0,
- * func_002FF500, func_002FE590), the sound id from value. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA610);
+ * func_002FF500, sound_queue_command), the sound id from value. */
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_sound);
 
 #ifdef NON_MATCHING
 extern "C" {
@@ -684,7 +684,7 @@ void flag_set(u16 flag);
  * note 0x80, else 0x46) when value is 0, as sound_queue_command commands; with value > 0 they stop
  * it. 0x10 sets the pitch from t (0xF..0xEF1) when value <= 0. Type 1 returns 0 while
  * D_0049BD87 is set. */
-extern "C" s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t) {
+extern "C" s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t) {
     s32 on = value <= 0;
     s32 first = value == 0;
     u16 kind = (msg >> 16) & 0xFFFF;
@@ -748,7 +748,7 @@ extern "C" s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA8C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_music);
 #endif
 
 extern "C" {
@@ -762,7 +762,7 @@ void func_002FFAC0(void);
 /* A voice message handler: the high byte of msg's upper half picks the action (0 and 0x10 play
  * voice id, the low half, as the voice opcodes do; 0x20 stops it), only when value <= 0 and
  * the voice switch (g_settings bit 1) is on (hard-functions.md: the 0xFFFF register). */
-extern "C" s32 func_003BAAB0(s32 code, u32 msg, s32 value) {
+extern "C" s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value) {
     s32 on = value <= 0;
     u16 kind = (msg >> 16) & 0xFFFF;
     u16 id = msg;
@@ -794,12 +794,12 @@ extern "C" s32 func_003BAAB0(s32 code, u32 msg, s32 value) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BAAB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_voice);
 #endif
 
 /* Sets up the movie player's buffers: five EE blocks from g_pool_set and the IOP "audio buffer"
  * and "zero buffer". Returns self. */
-UnkAudioBufs *func_003BABE0(UnkAudioBufs *self) {
+MovieBuffers *movie_buffers_init(MovieBuffers *self) {
     s32 size;
     self->unk14 = 0;
     self->unk0 = 0;
@@ -823,7 +823,7 @@ UnkAudioBufs *func_003BABE0(UnkAudioBufs *self) {
     return self;
 }
 
-UnkAudioBufs *movie_buffers_destroy(UnkAudioBufs *self, s32 flags) {
+MovieBuffers *movie_buffers_destroy(MovieBuffers *self, s32 flags) {
     if (self != NULL) {
         if (self->unk18 != NULL) {
             func_0014F610(self->unk18);
@@ -869,8 +869,8 @@ void *iop_alloc_or_hang(s32 size, const char *name) {
     return p;
 }
 
-/* Returns 1 when every buffer of func_003BABE0 was allocated, else 0. */
-s32 func_003BAE40(UnkAudioBufs *self) {
+/* Returns 1 when every buffer of movie_buffers_init was allocated, else 0. */
+s32 movie_buffers_allocated(MovieBuffers *self) {
     if (self->unk18 != NULL && self->unk20 != NULL && self->unk44 != NULL && self->unk24 != NULL && self->unk2C != NULL &&
         self->audio != NULL && self->unk3C != NULL && self->zero != NULL) {
         return 1;
@@ -880,7 +880,7 @@ s32 func_003BAE40(UnkAudioBufs *self) {
 
 /* Saves the current video mode to out, sets the movie's mode (59.94 Hz, mode 2) and a projection
  * of pi/4 with aspect 1.25 and depth 1-100, and writes 1 to GS PMODE. */
-void func_003BAEC0(igPsx2VideoMode *out) {
+void movie_video_mode_set(igPsx2VideoMode *out) {
     igPsx2VisualContext *cast;
     igVisualContext *current;
 
@@ -909,50 +909,50 @@ void func_003BAEC0(igPsx2VideoMode *out) {
     *(volatile s64 *)0x12000000 = 1;
 }
 
-/* The movie loop of func_002BACC0: reads the stream through D_00505760 and hands video packets to
- * func_003BB830, audio packets to func_003BB970 and the ring to the IPU (func_003BBA50), with the
- * sound stream D_00505700 started and stopped here. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BB040);
+/* The movie loop of func_002BACC0: reads the stream through g_movie_read_fn and hands video packets to
+ * movie_video_write, audio packets to movie_audio_write and the ring to the IPU (movie_ipu_feed), with the
+ * sound stream g_movie_sound_stream started and stopped here. */
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", movie_play);
 
-/* Copies a video packet into the IPU ring at D_00509798 through the uncached mirror, wrapping at
- * the end; returns 0 when the free part (up to D_005097A0) is too small, else 1. */
+/* Copies a video packet into the IPU ring at g_movie_ring_write through the uncached mirror, wrapping at
+ * the end; returns 0 when the free part (up to g_movie_ring_dma) is too small, else 1. */
 #ifdef NON_MATCHING
-s32 func_003BB830(void *owner, UnkAudioPacket *pkt) {
-    u32 write = D_005097A0;
-    u32 read = D_00509798;
+s32 movie_video_write(void *owner, MoviePacket *pkt) {
+    u32 write = g_movie_ring_dma;
+    u32 read = g_movie_ring_write;
     s32 avail = write - read;
     s32 over;
     if (avail < 0) {
-        avail += D_00509790;
+        avail += g_movie_ring_size;
     }
-    if (avail == 0 && write == D_005097A8) {
-        avail = D_00509790;
+    if (avail == 0 && write == g_movie_ring_send) {
+        avail = g_movie_ring_size;
     }
     if ((u32)avail < pkt->size) {
         return 0;
     }
-    over = pkt->size + (read - D_00509788) - D_00509790;
+    over = pkt->size + (read - g_movie_ring) - g_movie_ring_size;
     if (over > 0) {
         memcpy((void *)((read & 0x0FFFFFFF) | 0x20000000), pkt->data, pkt->size - over);
-        memcpy((void *)((D_00509788 & 0x0FFFFFFF) | 0x20000000), pkt->data + (pkt->size - over), over);
-        D_00509798 = D_00509788 + over;
+        memcpy((void *)((g_movie_ring & 0x0FFFFFFF) | 0x20000000), pkt->data + (pkt->size - over), over);
+        g_movie_ring_write = g_movie_ring + over;
     } else {
         memcpy((void *)((read & 0x0FFFFFFF) | 0x20000000), pkt->data, pkt->size);
-        D_00509798 += pkt->size;
+        g_movie_ring_write += pkt->size;
     }
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BB830);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", movie_video_write);
 #endif
 
-s32 func_003BB970(void *owner, UnkAudioPacket *pkt) {
+s32 movie_audio_write(void *owner, MoviePacket *pkt) {
     u8 *p1;
     u8 *p2;
     s32 n1;
     s32 n2;
     s32 over;
-    snd_stream_get_space(&D_00505700, &p1, &n1, &p2, &n2);
+    snd_stream_get_space(&g_movie_sound_stream, &p1, &n1, &p2, &n2);
     pkt->size -= 4;
     pkt->data += 4;
     if ((u32)(n1 + n2) < pkt->size) {
@@ -965,32 +965,32 @@ s32 func_003BB970(void *owner, UnkAudioPacket *pkt) {
     } else {
         memcpy(p1, pkt->data, pkt->size);
     }
-    snd_stream_commit(&D_00505700, pkt->size);
+    snd_stream_commit(&g_movie_sound_stream, pkt->size);
     return 1;
 }
 
 #ifdef NON_MATCHING
 /* Sends the next part of the ring buffer to the IPU (DMA channel toIPU): waits through
- * movie_read_pump for 0x1000 bytes, then at most 0x1000 bytes from D_005097A8, wrapped. */
-s32 func_003BBA50(void *owner) {
+ * movie_read_pump for 0x1000 bytes, then at most 0x1000 bytes from g_movie_ring_send, wrapped. */
+s32 movie_ipu_feed(void *owner) {
     s32 avail;
     s32 size;
     u32 start;
 
-    start = D_005097A8;
-    D_005097A0 = start;
-    avail = D_00509798 - start;
+    start = g_movie_ring_send;
+    g_movie_ring_dma = start;
+    avail = g_movie_ring_write - start;
     if (avail < 0) {
-        avail += D_00509790;
+        avail += g_movie_ring_size;
     }
     while (avail < 0x1000) {
         if (movie_read_pump(owner, 1) == 0) {
             avail += 0xF;
             break;
         }
-        avail = D_00509798 - D_005097A8;
+        avail = g_movie_ring_write - g_movie_ring_send;
         if (avail < 0) {
-            avail += D_00509790;
+            avail += g_movie_ring_size;
         }
     }
     size = avail & ~0xF;
@@ -998,79 +998,79 @@ s32 func_003BBA50(void *owner) {
         size = 0x1000;
     }
 
-    start = D_005097A0;
-    if (start + size > D_00509788 + D_00509790) {
-        size = D_00509788 + D_00509790 - start;
+    start = g_movie_ring_dma;
+    if (start + size > g_movie_ring + g_movie_ring_size) {
+        size = g_movie_ring + g_movie_ring_size - start;
     }
     *(volatile s32 *)0x1000B420 = size / 16;
-    *(volatile u32 *)0x1000B410 = D_005097A0;
+    *(volatile u32 *)0x1000B410 = g_movie_ring_dma;
     *(volatile s32 *)0x1000B400 = 0x101;
-    D_005097A8 = D_005097A0 + size;
-    if (D_005097A8 >= D_00509788 + D_00509790) {
-        D_005097A8 -= D_00509790;
+    g_movie_ring_send = g_movie_ring_dma + size;
+    if (g_movie_ring_send >= g_movie_ring + g_movie_ring_size) {
+        g_movie_ring_send -= g_movie_ring_size;
     }
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBA50);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", movie_ipu_feed);
 #endif
 
-/* Keeps reading (movie_read_pump without waiting) until timer 0 has run D_00505768 ticks;
+/* Keeps reading (movie_read_pump without waiting) until timer 0 has run g_movie_pump_ticks ticks;
  * returns 1. */
-s32 func_003BBBD0(void *owner) {
-    u32 end = *(volatile u32 *)0x10000000 + D_00505768;
+s32 movie_read_for(void *owner) {
+    u32 end = *(volatile u32 *)0x10000000 + g_movie_pump_ticks;
     while (*(volatile u32 *)0x10000000 < end) {
         movie_read_pump(owner, 0);
     }
     return 1;
 }
 
-/* A decoder callback that hangs (func_003BB040 hands it to func_00280FF8 with func_003BBA50 and
- * func_003BBBD0). */
-void func_003BBC40(void) {
+/* A decoder callback that hangs (movie_play hands it to func_00280FF8 with movie_ipu_feed and
+ * movie_read_for). */
+void movie_hang(void) {
     while (1) {
     }
 }
 
-/* Refills the 0x4000-byte buffer D_00505780 through D_00505760 when it is empty (D_00509780
+/* Refills the 0x4000-byte buffer g_movie_read_buf through g_movie_read_fn when it is empty (g_movie_read_left
  * bytes left) and hands what is left to func_00280270 (owner, data, count), which returns how
  * much it took; returns that, or 0 with `wait` 0 when nothing could be read. */
 s32 movie_read_pump(void *owner, s32 wait) {
     u8 *data;
     s32 written;
-    if (D_00509780 != 0) {
-        data = (u8 *)&D_00509780 - D_00509780;
+    if (g_movie_read_left != 0) {
+        data = (u8 *)&g_movie_read_left - g_movie_read_left;
     } else {
         do {
-            D_00509780 = D_00505760(D_00505780, 0x4000);
-            if (D_00509780 == 0 && wait == 0) {
+            g_movie_read_left = g_movie_read_fn(g_movie_read_buf, 0x4000);
+            if (g_movie_read_left == 0 && wait == 0) {
                 return 0;
             }
-        } while (D_00509780 == 0);
-        data = D_00505780;
+        } while (g_movie_read_left == 0);
+        data = g_movie_read_buf;
     }
-    written = func_00280270(owner, data, D_00509780);
-    D_00509780 -= written;
+    written = func_00280270(owner, data, g_movie_read_left);
+    g_movie_read_left -= written;
     return written;
 }
 
 /* Writes the wall of cell (x, z) from height `top` down to the neighbour's height `bottom` on
- * side 0-3 (0 toward z + 1, 1 toward x + 1, 2 and 3 the other two), as func_003BC390 asks;
+ * side 0-3 (0 toward z + 1, 1 toward x + 1, 2 and 3 the other two), as board_grid_build_mesh asks;
  * returns the advanced write pointer. The vertex layout (with the u16 values D_00424BB0-D_00424BB4) is not read yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBD10);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_mesh_add_wall);
 
 /* Writes the top face of cell (x, z) at `height`; returns the advanced write pointer. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC060);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_mesh_add_top);
 
 /* Builds the geometry of a board grid for func_00361BA0 (game_35A5E0, called with
  * g_board->grids[0]): allocates 0x20F580 bytes and, for every cell of the width x depth grid
- * (16-byte cells, height byte at 0xC scaled by 1.25), a top face (func_003BC060) and a wall
- * (func_003BBD10) toward each neighbour that is lower (height 0 past the edge). */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC390);
+ * (16-byte cells, height byte at 0xC scaled by 1.25), a top face (board_mesh_add_top) and a wall
+ * (board_mesh_add_wall) toward each neighbour that is lower (height 0 past the edge). */
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_grid_build_mesh);
 
 /* Copies the next comma- or newline-separated field of p (leading spaces skipped) to out;
  * returns the text after the separator, or NULL at the end. */
-char *func_003BC7C0(char *p, char *out) {
+char *text_read_field(char *p, char *out) {
     while (*p == ' ') {
         p++;
         if (*p == '\0' || *p == ',' || *p == '\n') {
@@ -1088,7 +1088,7 @@ char *func_003BC7C0(char *p, char *out) {
 }
 
 /* Returns the start of the next line. */
-char *func_003BC850(char *p) {
+char *text_next_line(char *p) {
     while (*p != '\n') {
         p++;
     }
