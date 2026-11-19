@@ -451,7 +451,7 @@ UnkUnitBlock *func_0031EC00(UnkUnit *unit) {
         block = func_0031EFE0(mem);
     }
     unit->block = block;
-    unit->unk40 = 1;
+    unit->hasBlock = 1;
     unit->self = unit;
     unit->key = -1;
     return unit->block;

@@ -1240,7 +1240,7 @@ UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags) {
     unit->scrollV = 0.0f;
     unit->offset.x = 1.0f;
     unit->offset.y = 1.0f;
-    unit->unk40 = 0;
+    unit->hasBlock = 0;
     unit->self = unit;
     unit->key = -1;
     for (i = 0; i < 4; i++) {
@@ -1276,7 +1276,7 @@ UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other) {
     }
     unit->flags = other->flags & 0x7FFF00F8;
     unit->layer = other->layer;
-    unit->unk40 = 0;
+    unit->hasBlock = 0;
     unit->self = unit;
     unit->key = -1;
     func_0031FDB0(&unit->key, other->key);

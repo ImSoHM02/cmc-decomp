@@ -89,7 +89,7 @@ typedef struct UnkUnit {
     /* 0x34 */ struct UnkUnit *parent; /* its matrix and change bits apply to this unit */
     /* 0x38 */ s32 key; /* sort key, -1 when new; the renderer's list node starts here */
     /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
+    /* 0x40 */ s32 hasBlock; /* 0 from the constructors, 1 once func_0031EC00 makes the block at 0xDC */
     /* 0x44 */ struct UnkUnit *self;
     /* 0x48 */ u32 flags; /* 0x8 shown, 0x80 updated, 0xE000 release state, 20-23 alignment,
                              28-30 the batch bits (func_0031DED0), 0x1000000 queued */
