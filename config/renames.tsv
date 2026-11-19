@@ -2766,3 +2766,17 @@ script_op_415250_21	script_op_anim2d_fade_color	function	read17	colornode_set_co
 script_op_415250_29	script_op_anim2d_borrow_object	function	read17	gives resource op[1] of animation op[0] an existing unit or image2d object found by model id, marked borrowed (flags bit 1)
 # cdraft3, 2026-11-20
 func_00337D00	scene_lighting_off	function	cdraft3	per render-list node: drops the lighting-state attributes and hangs a light state set "lighting off" with the global and the scene's first light states on the first child
+# renamefast1, 2026-11-20
+UnkActorBase.unk136	element	field	renamefast1	read10, read16: CardData.element; the leader record is read at 0x136 + 4 * element + tier (fieldren1's held row)
+UnkActorBase.unk138	maxHp	field	renamefast1	read16: full HP; info->hp * 100 against op * unk138 (game_2DF9B0), left * 100 / unk138 (game_2E1850), hp * 0x1400 / unk138 bar (game_341B00); settles fieldren1's 0x138/0x13E question
+UnkActorBase.unk140	cost	field	renamefast1	read10: the card's cost (fieldren1's held row; game_34A070's tmp.stats.unk140 is its own view)
+UnkActorBase.unk168	power	field	renamefast1	read16: the actor's attack power (the effect lists, actor_clamp_stats)
+UnkActorInfo.unk18	effectFlags	field	renamefast1	read16: the timed effect at 0x16-0x1D, its kind; actor_element_bonus reads it as flags (element in bits 0-3, 0x40)
+UnkActorInfo.unk1A	effectAmount	field	renamefast1	read16: the timed effect's amount
+UnkActorInfo.unk1C	effectCounter	field	renamefast1	read16: the timed effect's counter
+Board.sizes	grids	field	renamefast1	read4: as BoardView.grids, the eight BoardGrid pointers (fieldren1's held row)
+Board.size	gridIndex	field	renamefast1	read4: as BoardView.gridIndex, the current grid (fieldren1's held row)
+Anim2D.unkA0@game_373860	speed	field	renamefast1	read17: as game_36EB00's Anim2D.speed (0xA0); script_op_415250_20 sets it to 100 / rate
+Anim2D.unk4C@game_373860	time	field	renamefast1	read17: game_373860's view of Anim2D.time (0x4C)
+Anim2D.recs@game_373860	res	field	renamefast1	read17: the resource at 0x100
+UnkFileReq.unk0C	data	field	renamefast1	read17: passed as the loaded data to layer2d_unit_create (game_3B8680)
