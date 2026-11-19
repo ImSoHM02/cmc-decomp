@@ -3029,3 +3029,5 @@ script_op_4157B0_29	script_op_cursor_restore	function	read22	sets the battle cur
 script_op_4157B0_38	script_op_actor_wait_track	function	read22	0x80 until track_check_end on actor op[0]'s entry track or g_script_data.timer reaches op[1..2]
 script_op_4157B0_44	script_op_actor_place_on_cell	function	read22	puts actor op[0] at cell (op[1], op[2]) centre, at the cell's height byte 0xC * 1.25, facing its side's angle (func_0032D640)
 script_op_4157B0_54	script_op_actor_flag_set	function	read22	flag_set or flag_clear (op[1]) of flag 0x160 + actor op[0]
+# orchestrator, 2026-11-20 (from read24's hand-off)
+ScriptState.unk94	value	field	read24	the word a script thread sets and waits on (ScriptThread.value is the same word of a saved state)
