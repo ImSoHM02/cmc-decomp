@@ -6,7 +6,6 @@
 /* Messages, byte streams, text windows and glyph sets (docs/game-engine.md, "Messages and text
  * windows"). The functions are game_30A050's; their prototypes here use that unit's types. */
 
-struct UnkBattleObj;
 struct GlyphUnitList;
 
 /* A compiled text line (0x404 bytes, msg_line_init constructs, msg_line_delete is the deleting
@@ -110,10 +109,6 @@ typedef struct MsgTable {
 } MsgTable;
 
 extern "C" {
-
-/* Objects of the battle manager on their windows. */
-f32 func_00309F50(struct UnkBattleObj *obj);
-void func_0030A030(void *arg0, struct UnkBattleObj *obj);
 
 /* Byte streams. */
 MsgBuf *msg_buf_init(MsgBuf *buf);

@@ -338,6 +338,11 @@ extern "C" {
 
 extern UnkBattleMgr *g_battle_mgr;
 
+/* Objects of the battle manager on their windows (defined in game_300F70, which declares them
+ * with its own object view). */
+f32 func_00309F50(UnkBattleObj *obj);
+void func_0030A030(void *arg0, UnkBattleObj *obj);
+
 extern UnkBattleState g_battle_state;
 
 /* The battle's sound (script bank 0xFE; script_op_4410D0_117 and script_op_4410D0_119 set it). One object:
