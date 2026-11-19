@@ -1789,3 +1789,48 @@ func_003B8470	script_op_424B70_12	function	namefill1	only reference: entry 12 of
 func_003B8480	script_op_424B70_13	function	namefill1	only reference: entry 13 of jtbl_00424B70, indexed by g_script_step in func_003B7810
 func_003B8490	script_op_424B70_14	function	namefill1	only reference: entry 14 of jtbl_00424B70, indexed by g_script_step in func_003B7810
 func_003B84A0	script_op_424B70_15	function	namefill1	only reference: entry 15 of jtbl_00424B70, indexed by g_script_step in func_003B7810
+# read6, 2026-11-20
+g_script_step	g_script_subop	data	read6	g_script_data.args[0], the instruction's first operand byte: copied once when func_002DE070 decodes the instruction and never stored by a handler; it indexes the dispatchers' tables (the step is g_script_data.step, reset to 0 at decode)
+D_004FE966	g_selected_actor	data	read6	set from an actor code by script_op_415500_15, compared by script_op_415500_12; func_00328830 returns another code when the actor under the cursor is this one
+D_004FE910	g_board_markers	data	read6	the four board-marker stage entries: loaded by script_op_415500_0, released by script_op_415500_14, D_004FE910 + 0x30 is the marker position (camera_state_follow_marker)
+D_004FE96A	g_board_marker_flags	data	read6	bit 0x20 set when script_op_415500_0 has loaded the markers, cleared with them by script_op_415500_14
+UnkScriptState	ScriptState	type	read6	the interpreter's state object at g_script_data (include/game/script.h)
+UnkScriptReg	ScriptReg	type	read6	one of the eight script registers g_script_data.regs, read whole or by byte or halfword
+UnkColorWord	ColorWord	type	read6	a colour seen as the word func_00326870 takes (game_2CB350)
+script_op_415500_12	script_op_jump_if_selected	function	read6	jumps by a signed 16-bit offset when actor code op[0] resolves to g_selected_actor (D_004FE966)
+script_op_415500_13	script_op_jump_on_cursor	function	read6	three-way jump on the cursor hit test func_00328830 (1 or 4, 2, anything else)
+script_op_415500_14	script_op_markers_release	function	read6	stops the four board-marker entries D_004FE910 and clears D_004FE96A
+script_op_415500_15	script_op_select_actor	function	read6	D_004FE966 = actor_resolve_code(op[0], 0)
+func_002CB610	script_op_board	function	read6	board opcode: calls entry g_script_data.args[0] (the sub-opcode) of jtbl_00415540
+script_op_415540_1	script_op_board_show	function	read6	board_show(g_board, op[0] != 0)
+script_op_415540_2	script_op_board_slot_show	function	read6	func_00338EA0 (show or hide) on the stage entry of board slot op[0]
+script_op_415540_4	script_op_board_load	function	read6	multi-step: requests an archive file (func_002B17D0), waits for it, board_load, waits for the entry and shows the board
+script_op_415540_5	script_op_board_parts_load	function	read6	loads each piece of a packed archive table as a stage entry into the board's list at 0xCC; op[0] zero drops the list
+script_op_415540_7	script_op_board_slots_link	function	read6	gives the entry of each listed board slot an id list of the other slots' entries (0x16C)
+script_op_415540_12	script_op_board_fill_cells	function	read6	writes one cell id over a rectangle of board cells and recomputes cell flag 0x20
+script_op_415540_17	script_op_board_highlight_clear	function	read6	board_highlight_clear(g_board)
+script_op_415540_19	script_op_board_slot_wait	function	read6	returns 0x80 until the track of board slot op[0]'s entry is done (func_0032F510)
+script_op_415540_20	script_op_board_clear	function	read6	board_clear(g_board, 0) and flag_clear(0x4A5)
+script_op_415540_23	script_op_fog_off	function	read6	sets the fog range to 10000, clears g_fog_set flag 1 and disables its state
+script_op_415540_25	script_op_board_cell_effect	function	read6	multi-step: func_0036C1C0 at a board cell or the marker position D_004FE940, then waits for g_camera (func_002B13B0)
+script_op_415540_26	script_op_board_set_color	function	read6	board_set_color(g_board, colour op[0..3], two 16-bit operands)
+script_op_415540_27	script_op_board_set_alpha	function	read6	board_set_alpha(g_board, op[0], two 16-bit operands)
+script_op_415540_29	script_op_board_flagged_alpha	function	read6	func_0033A190 (alpha) on every board stage entry with flag 0x80000
+script_op_415540_30	script_op_board_show_part	function	read6	board_show_part or board_hide_part by op[1]
+script_op_415540_31	script_op_board_slots_show_part	function	read6	func_00339030 or func_003391A0 with part op[2] on board slots op[0]..op[1]
+script_op_415540_32	script_op_board_slots_move	function	read6	func_002B03F0 moves the entries of board slots op[0]..op[1] to a position in hundredths
+script_op_415540_33	script_op_board_slots_set_color	function	read6	board_entry_set_color on board slots op[0]..op[1]
+script_op_415540_34	script_op_board_slots_set_alpha	function	read6	board_entry_set_alpha on board slots op[0]..op[1]
+script_op_415540_39	script_op_board_highlight	function	read6	sets or clears g_settings bit 5 and calls board_highlight_show with bit 4 AND bit 5
+script_op_415540_40	script_op_board_set_grid	function	read6	board_set_grid(g_board, op[0])
+script_op_415540_42	script_op_board_slot_clip	function	read6	func_00339460 (sets the clip) on the entry of board slot op[0] with op[1]
+script_op_415540_43	script_op_board_slot_add_cells	function	read6	op[0] bit 7 gives the slot's entry a new id list (0x170), else adds the ids of a rectangle of cells to it
+func_002CE580	script_op_actor	function	read6	actor opcode: calls entry g_script_data.args[0] (the sub-opcode) of jtbl_004155F0
+script_op_4155F0_1	script_op_actor_place	function	read6	func_0032D640 places actor op[2] at a position and angle (degrees) read from the script start
+script_op_4155F0_2	script_op_actor_show	function	read6	func_0032D660 (actor flag 2 and entry visibility) on the actors of code op[0]
+script_op_4155F0_5	script_op_actor_wait	function	read6	returns 0x80 until the track of actor op[0]'s entry is done (func_0032F510)
+script_op_4155F0_6	script_op_actor_set_flags	function	read6	func_003777B0 sets, ORs or clears a 32-bit flag mask on the actors of code op[0]
+script_op_4155F0_7	script_op_actor_remove	function	read6	actor_remove(actor_resolve_code(op[0], 0))
+script_op_4155F0_8	script_op_actor_track_run	function	read6	resumes (func_002C58A0) or pauses (func_002C5BD0) the tracks of the actors of code op[0]
+func_002CF4B0	actor_stage_entry	function	read6	returns g_stage->entries[actor->entry]; proposed-names' Actor_stageEntry in the snake-case style of extern "C" functions
+script_op_4155F0_12	script_op_actor_set_alpha	function	read6	func_00377C00 (alpha and two 16-bit operands) on the actors of code op[0]
