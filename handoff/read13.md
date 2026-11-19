@@ -1,7 +1,7 @@
 # read13 hand-off: game_3BC880 (battle AI)
 Done (block `# read13` in config/renames.tsv): move search (ai_add_walk_moves, ai_add_attack_moves,
 ai_build_moves, ai_build_side1_moves), ai_build_threat_map, ai_reach_map, ai_pick_enemy,
-ai_rank_attackers, ai_weigh_walk_criteria; ai_enemy_reach_steps -> ai_enemy_attack_moves;
+ai_rank_attackers, ai_weigh_walk_criteria, ai_update_setting_kinds; ai_enemy_reach_steps -> ai_enemy_attack_moves;
 g_range_patterns/g_range_pattern_counts (also read by game_35A5E0); UnkReachCell -> ReachCell.
 Pipeline in script_op_415E80_0: ai_create, ai_reset, func_003BE720(ai, 16), ai_weigh_criteria,
 func_003C3BD0, ai_weigh_attack_criteria, func_003C4230, func_003C45C0, then func_003D1660 or the
