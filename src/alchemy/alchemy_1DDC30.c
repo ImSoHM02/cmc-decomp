@@ -9850,7 +9850,21 @@ extern "C" void func_00201CB0(igAttrStackManager* manager, igMetaObject* meta, i
     func_00201EF0(manager, stack, index);
 }
 
+#ifdef NON_MATCHING
+/* Pushes attr as its stack's override: the stack's cached override index is set to the
+   current depth when unset, then attr is pushed and the stack refreshed. */
+extern "C" void func_00201D50(igAttrStackManager* manager, igAttr* attr) {
+    int index = attr->_cachedUnitID + manager->_attrStackIndexTable[attr->_cachedAttrIndex];
+    igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[index];
+    if (stack->_cachedOverride < 0) {
+        stack->_cachedOverride = stack->_count;
+    }
+    stack->push(attr);
+    func_00201EF0(manager, stack, index);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00201D50);
+#endif
 
 /* Pops attr's stack (calling its pop callback when attr is on top) and refreshes the stack's
    current attribute. */
