@@ -27,9 +27,10 @@
 typedef struct BoardCell {
     /* 0x00 */ u16 id;
     /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 unk05;
-    /* 0x06 */ u16 unk06;
+    /* 0x04 */ u8 threatCount; /* actors of the other side that can attack the cell (func_003BE720) */
+    /* 0x05 */ u8 threatActor; /* the last of them, so each counts once */
+    /* 0x06 */ u16 threatDamage; /* board_add_terrain_bonus's terrain value plus their
+                                  * halfwords 0x142 (likely attack), at most 0x7FFF */
     /* 0x08 */ char pad08[8];
 } BoardCell;
 
@@ -48,10 +49,12 @@ typedef struct Board {
     /* 0x30 */ BoardCell *cells;
 } Board;
 
-/* One cell of a reach map from func_003D2490: the step count at 0x02, 0xFFFF where unreachable. */
+/* One cell of a reach map from func_003D2490: the fewest moves that reach the cell (0xFFFE where
+ * another actor stands) and the fewest moves after which the cell can be attacked; 0xFFFF where
+ * neither happens. */
 typedef struct UnkReachCell {
-    /* 0x00 */ u16 unk00;
-    /* 0x02 */ u16 steps;
+    /* 0x00 */ u16 moves;
+    /* 0x02 */ u16 attackMoves;
 } UnkReachCell;
 
 extern "C" {
@@ -59,7 +62,7 @@ extern "C" {
 extern Board *g_board;
 void *func_0014F460(size_t size, unsigned short alignment);
 void func_0014F610(void *block);
-void func_003D2490(BattleAI *ai, u8 index, s32 arg2, s32 arg3, UnkReachCell *map);
+void func_003D2490(BattleAI *ai, u8 index, s32 rounds, s32 blockActors, UnkReachCell *map);
 extern BattleAI *g_battle_ai;
 void __dl__FPv(void *p);
 BattleAI *battle_ai_init(BattleAI *ai);
@@ -142,7 +145,7 @@ extern u8 D_00500F66;
 s16 ai_dist_own_master(BattleAI *ai, UnkActor *actor);
 u16 ai_terrain_element(BattleAI *ai);
 void ai_select_actors(BattleAI *ai, s32 arg1);
-void func_003BE380(BattleAI *ai, s32 arg1);
+void func_003BE380(BattleAI *ai, s32 second);
 void ai_eval_criterion(BattleAI *ai, s32 criterion, s32 weight);
 s32 ai_crit33_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 ai_crit34_value(BattleAI *ai, UnkActor *actor);
@@ -292,7 +295,7 @@ extern "C" void ai_destroy(void) {
 extern "C" BattleAI *battle_ai_init(BattleAI *ai) {
     memset(ai->moves, 0, sizeof(ai->moves));
     ai->moveCount = 0;
-    ai->unk2FC2 = 0;
+    ai->moveCount2 = 0;
     return ai;
 }
 
@@ -313,12 +316,26 @@ extern "C" BattleAI *battle_ai_delete(BattleAI *ai, s32 flags) {
  * list with 0xFFFF and zeroes the values. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_select_actors);
 
+/* Adds a move (flags 3: live, moves) to `out` for each cell the actor can walk to this turn: the
+ * steps of its move pattern D_00417050[byte 0x152] (dx, dz, flags, the step it continues or 0xFF;
+ * D_004170B0 the counts; dz turned for side 1) through cells func_0036BE80 accepts and without an
+ * actor of the other side (func_0036BEC0, and func_0036BF10 for steps with flag 0x80, also let a
+ * step pass); a step with flag 0x40 is a stop when its cell is empty. Returns the number added. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BCB90);
 
+/* Adds an attack move to `out` for each target the actor can attack from (x, z): its attack
+ * pattern D_00417050[byte 0x153] marks the cells in range (flag 0x40 steps); a live actor of the
+ * other side in range gives flags 5 (target = its index), a range cell whose tile id has bit 0x100
+ * gives flags 0x15 (target = that cell's number among such cells); flag 2 is added when `from`
+ * (the index of the walk move it starts from) is not 0. None for card 0x115 or card info bit 3.
+ * Returns the number added. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BD170);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BD880);
 
+/* Builds the candidate moves of every actor in ai->actorIds: a stay move (flags 1), its walk moves
+ * (func_003BCB90) and, from the stay cell and each walk move, its attack moves (func_003BD170).
+ * `second` 0 fills ai->moves from 0 and moveCount, otherwise from moves[512] and moveCount2. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BE380);
 
 #ifdef NON_MATCHING
@@ -367,12 +384,23 @@ u16 ai_terrain_element(BattleAI *ai) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_terrain_element);
 #endif
 
+/* Builds the threat map for actor `index`: clears every cell's threatCount, threatActor and
+ * threatDamage, adds board_add_terrain_bonus's terrain value, then for each live actor of the
+ * other side that can attack (not card info bit 3 or 4, not card 0x115) walks its move pattern
+ * from its cell and, from every stop, its attack pattern, counting it once per cell reached
+ * (threatCount + 1, its 0x142 added to threatDamage). Cells of actors with info byte 0x11 bit 0,
+ * other than `index`, block the walks. The handlers then test threatDamage against the actor's
+ * card info 0x0E (likely HP) plus threatCount times its 0x144. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BE720);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BEF40);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BFC60);
 
+/* Picks a live actor of the other side for actor `index` by `mode` (low nibble): 0 the side's
+ * first slot (its master), 1 the nearest by board distance, 2 the one with the lowest byte at
+ * D_005097C0 + 0x10E + its index. Writes it to `*out` and returns 1, or returns 0 when there is
+ * none or the mode is unknown. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C0DB0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_eval_criterion);
@@ -520,7 +548,7 @@ s32 ai_crit10_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
-    if (cell->unk06 < actor->info->unk0E + cell->unk04 * actor->unk144) {
+    if (cell->threatDamage < actor->info->unk0E + cell->threatCount * actor->unk144) {
         return 0;
     }
     return 15;
@@ -545,7 +573,7 @@ s32 ai_crit11_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 5) {
         return 0;
     }
-    return cell->unk04 ? 10 : 0;
+    return cell->threatCount ? 10 : 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_crit11_score);
@@ -952,7 +980,7 @@ s32 ai_crit25_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 3) {
         return 0;
     }
-    danger = cell->unk04;
+    danger = cell->threatCount;
     if (danger != 0) {
         return (s16)(-danger * 2);
     }
@@ -978,7 +1006,7 @@ s32 ai_crit26_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 3) {
         return 0;
     }
-    if (cell->unk06 < actor->info->unk0E + cell->unk04 * actor->unk144) {
+    if (cell->threatDamage < actor->info->unk0E + cell->threatCount * actor->unk144) {
         return 0;
     }
     return -10;
@@ -1185,7 +1213,7 @@ s32 ai_crit38_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 4) {
         return 0;
     }
-    if (cell->unk06 < actor->info->unk0E + cell->unk04 * actor->unk144) {
+    if (cell->threatDamage < actor->info->unk0E + cell->threatCount * actor->unk144) {
         return 0;
     }
     return 5;
@@ -1212,7 +1240,7 @@ s32 ai_crit39_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 4) {
         return 0;
     }
-    danger = cell->unk04;
+    danger = cell->threatCount;
     if (danger != 0 && actor->info->id != 0x115) {
         return danger * 2;
     }
@@ -1235,13 +1263,13 @@ s32 ai_crit40_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
-    if (cell->unk04 == 0) {
+    if (cell->threatCount == 0) {
         return 0;
     }
     if (actor->info->id != 0x115) {
         return 0;
     }
-    return cell->unk04 * 5;
+    return cell->threatCount * 5;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_crit40_score);
@@ -1416,7 +1444,7 @@ s32 ai_crit49_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
-    if (cell->unk06 < actor->info->unk0E + actor->unk144) {
+    if (cell->threatDamage < actor->info->unk0E + actor->unk144) {
         return 0;
     }
     return 30;
@@ -1610,6 +1638,8 @@ void ai_reset(BattleAI *ai) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_reset);
 #endif
 
+/* Lists side 1's actors except those with card info bit 3 (ai_select_actors mask 0x15) and builds
+ * their candidate moves into the first list (func_003BE380(ai, 0)). */
 void func_003C3BD0(BattleAI *ai) {
     ai_select_actors(ai, 0x15);
     func_003BE380(ai, 0);
@@ -1679,7 +1709,7 @@ s32 ai_weigh_criteria(BattleAI *ai) {
             BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                           (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
             u16 hp = actor->info->unk0E;
-            s16 spare = cell->unk06 - hp - cell->unk04 * actor->unk144;
+            s16 spare = cell->threatDamage - hp - cell->threatCount * actor->unk144;
             if (spare <= 0 || spare * 100 / hp >= param->arg) {
                 for (j = 0; j < 16; j++) {
                     ai->scores[i][j] = 0;
@@ -1735,6 +1765,11 @@ s32 ai_weigh_attack_criteria(BattleAI *ai) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_attack_criteria);
 #endif
 
+/* Scores criteria 32-45 (weights 2 for 32 and 44, 1 for 34-37, 0 for 38-43 and 45; 33 is not
+ * scored) and clears them for every actor with no walk move (flags 1 and 2) in the first list.
+ * An actor whose setting kind is 10-15 and who stands on its anchor cell (AISettings x, z) gets
+ * kind - 8, and its scores 32-45 are cleared too when the setting's byte 1 is below 0x15.
+ * Returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C4230);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C45C0);
@@ -1784,6 +1819,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CA640);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CABC0);
 
+/* Rates every live actor that can attack (not card info bit 4, not card 0x115): the damage it would
+ * deal from its cell to each live actor of the other side (battle_attack_calc_at), each capped at
+ * that target's halfword 0x138, as a percentage of the targets' summed 0x138, stored at
+ * D_005097C0 + 0xEE + index; then numbers the actors 1, 2, ... by that percentage, highest first,
+ * at D_005097C0 + 0x10E + index (func_003C0DB0 mode 2 picks the lowest number). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB120);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB3E0);
@@ -1792,8 +1832,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB8F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CBEB0);
 
-/* The fewest steps any live actor of the other side needs to reach actor `index`'s cell (a
- * func_003D2490 reach map from each), or 0xFFFF when none can. */
+/* The fewest moves after which some live actor of the other side can attack actor `index`'s
+ * cell (a func_003D2490 map of 8 rounds from each, other actors not blocking), or 0xFFFF when
+ * none can. */
 #ifdef NON_MATCHING
 extern "C" u16 ai_enemy_reach_steps(BattleAI *ai, u8 index) {
     UnkActor *actor = &g_board_actors[index];
@@ -1821,7 +1862,7 @@ extern "C" u16 ai_enemy_reach_steps(BattleAI *ai, u8 index) {
         if ((other->flags & 1) && !other->info->bits10.bit4) {
             u16 steps;
             func_003D2490(ai, i, 8, 0, map);
-            steps = map[x + z * w].steps;
+            steps = map[x + z * w].attackMoves;
             if (steps != 0xFFFF && steps < best) {
                 best = steps;
             }
@@ -1846,8 +1887,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CFEA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D1660);
 
-/* Fills a reach map for an actor (`w * h` 4-byte cells, the step count at 0x02, 0xFFFF where
- * unreachable); the meaning of its two middle arguments (8, 0 from ai_enemy_reach_steps) is not known. */
+/* Fills `map` (`w * h` UnkReachCell) for actor `index` by rounds: round n takes every cell first
+ * reached in n moves, walks the actor's move pattern (D_00417050[byte 0x152]) from it to mark its
+ * endpoints n + 1, and from each endpoint the attack pattern (byte 0x153) to mark attackMoves n + 1;
+ * `rounds` rounds (8 from ai_enemy_reach_steps). With `blockActors` set the cells of the other
+ * live actors are 0xFFFE and are not moved through. `ai` is not used. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D2490);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D2CD0);
