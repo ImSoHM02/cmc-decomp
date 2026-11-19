@@ -552,7 +552,7 @@ def conflicts(a, b, hard_only=False):
     return out
 
 
-def cluster(p, use_fields=True, use_notes=True, max_poly=2, base_by_size=True):
+def cluster(p, use_fields=True, use_notes=True, max_poly=2, base_by_size=True, min_support=3):
     uf = UF()
     why = defaultdict(list)   # (keyA, keyB) -> evidence
     members = {t.key: [t] for t in p.types.values()}
@@ -589,6 +589,7 @@ def cluster(p, use_fields=True, use_notes=True, max_poly=2, base_by_size=True):
     # taken by helpers of several objects (game_2AFC10's UnkAnimObj: StageEntry, UnkLight, ...):
     # its parameter links are hints only.
     partners = defaultdict(set)
+    support = defaultdict(set)   # (type, type) -> functions that tie them
     for key, lst in p.uses.items():
         if key[0] in ("param", "ret"):
             ts = {(it[2], it[1].key) for it in lst}
@@ -596,9 +597,11 @@ def cluster(p, use_fields=True, use_notes=True, max_poly=2, base_by_size=True):
                 for (l2, k2) in ts:
                     if l1 == l2 and k1 != k2:
                         partners[k1].add(k2)
+                        if len({k for (_, k) in ts}) == 2:
+                            support[(k1, k2)].add(key[1])
     base = {k for k, s in partners.items() if len(s) > max_poly}
     if base_by_size:
-        base = {k for k in base if p.types[k].known_end is not None and sum(
+        base = {k for k in base if p.types[k].known_end is None or sum(
             1 for o in partners[k] if (p.types[o].known_end or 0) > p.types[k].known_end + 0x10) >= 2}
     # A type declared for two or more different globals is a value or bit type (actor.h's
     # UnkBits8 for g_settings and D_00505221): its globals are different objects of one type.
@@ -610,8 +613,12 @@ def cluster(p, use_fields=True, use_notes=True, max_poly=2, base_by_size=True):
     generic = {k for (k, lvl), s in gsyms.items() if len(s) > 1 and (p.types[k].known_end or 0) <= 8}
     order = {"global": 0, "castsym": 0, "ret": 1, "param": 1}
     for key, lst in sorted(p.uses.items(), key=lambda kv: (order[kv[0][0]], str(kv[0]))):
+        ks = sorted({it[1].key for it in lst})
+        # Two types that min_support or more functions tie together are views of one object
+        # even when one of them is also a base (StageEntry and game_337FF0's UnkActor2: 16).
+        trusted = len(ks) == 2 and len(support[(ks[0], ks[1])]) >= min_support
         if key[0] in ("param", "ret") and any(it[1].key in base for it in lst) \
-                and len({it[1].key for it in lst}) > 1:
+                and len(ks) > 1 and not trusted:
             hints.append((f"{key[0]}:{'/'.join(str(k) for k in key[1:])} (base type)",
                           list({it[1].key: it[1] for it in lst}.values())))
             continue
