@@ -33,7 +33,7 @@ typedef struct UnkModelRecord {
     /* 0x4C */ f32 v1;
     /* 0x50 */ f32 px;
     /* 0x54 */ f32 py;
-    /* 0x58 */ u16 unk58;
+    /* 0x58 */ u16 id; /* sprite id, the default of a unit's spriteId (func_0031CEE0) */
     /* 0x5A */ char pad5A[2];
     /* 0x5C */ s32 index;
 } UnkModelRecord;
@@ -49,7 +49,7 @@ typedef struct UnkModel {
     /* 0x24 */ UnkModelRecord *records;
     /* 0x28 */ char pad28[4];
     /* 0x2C */ s32 textureCount;
-    /* 0x30 */ s32 values[4]; /* the textures' handles in the visual context */
+    /* 0x30 */ s32 textures[4]; /* the textures' handles in the visual context */
     /* 0x40 */ u16 bpp; /* from the first image's format */
     /* 0x42 */ u16 recordCount;
     /* 0x44 */ u16 objectCount; /* CLUTs */
@@ -89,7 +89,7 @@ typedef struct UnkUnit {
     /* 0x34 */ struct UnkUnit *parent; /* its matrix and change bits apply to this unit */
     /* 0x38 */ s32 key; /* sort key, -1 when new; the renderer's list node starts here */
     /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
+    /* 0x40 */ s32 hasBlock; /* 0 from the constructors, 1 once func_0031EC00 makes the block at 0xDC */
     /* 0x44 */ struct UnkUnit *self;
     /* 0x48 */ u32 flags; /* 0x8 shown, 0x80 updated, 0xE000 release state, 20-23 alignment,
                              28-30 the batch bits (func_0031DED0), 0x1000000 queued */
@@ -98,11 +98,11 @@ typedef struct UnkUnit {
     /* 0xBC */ u16 model;
     /* 0xBE */ u16 record;
     /* 0xC0 */ u16 layer;
-    /* 0xC2 */ u16 unkC2;
+    /* 0xC2 */ u16 spriteId;
     /* 0xC4 */ f32 scrollU;
     /* 0xC8 */ f32 scrollV;
     /* 0xCC */ UnkLayerVec2 offset;
-    /* 0xD4 */ s32 value;
+    /* 0xD4 */ s32 texture; /* the record's texture handle (func_0031CBC0) */
     /* 0xD8 */ u8 type;
     /* 0xD9 */ char padD9[3];
     /* 0xDC */ UnkUnitBlock *block; /* first field after the range */
@@ -113,7 +113,7 @@ typedef struct UnkLayer2D {
     /* 0x0000 */ UnkUnit *units[0x500];
     /* 0x1400 */ UnkModel *models[0x140];
     /* 0x1900 */ u16 count;
-    /* 0x1902 */ u16 unk1902; /* a vertex base (func_0031DED0) */
+    /* 0x1902 */ u16 vertexBase; /* a vertex base (func_0031DED0) */
 } UnkLayer2D;
 
 extern "C" {
