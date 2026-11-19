@@ -5,7 +5,7 @@ Open targets, in order:
    Board view there is `UnkBoardView` (include/game/board.h); add `worldHeight` to the unit's view.
 2. `func_00395A00` (game_38C400), `func_003AEC20` (game_3AC190): not written, no twins.
 3. `func_00328AE0` (game_3239B0, guarded, 165 lines): only the sign extensions of the four cell coordinates left
-   (row in hard-functions.md). Blocks `build/worldh1/w1`-`w18.txt`; w9 is the committed one.
+   (row in hard-functions.md). Blocks `build/worldh1/w1`-`w20.txt`; w9 is the committed one.
 4. `func_002C24B0`: the actor position is `UnkActorVec4` (no conversion to `UnkWorldPos`), so the
    conversion-temporary form of `func_002CEAA0` needs a header change (orchestrator).
 
