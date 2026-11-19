@@ -2866,3 +2866,50 @@ UnkLink2C@game_2C3500	EntryLink	type	read19	the member at 0x120 of a stage entry
 func_00330E70	track_apply_colors	function	cdraft4	with flag 0x10 set: gives each colour or material attribute of the track's two attribute lists its colour from the 0x3C array, then clears the flag
 func_003320F0	anim_track_start	function	cdraft4	AnimTrack slot 0x34: starts animation `index` of the track on its combiner at a time with a blend, rebases the track time and frames, resets the last state's time scale to 1, clears the sound cues
 func_00331990	timed_track_update	function	cdraft4	TimedTrack slot 0x30: advances the time by the frame time and speed, loops (mode 0) or stops and pauses (mode 1) at the end, hands the time to the target and the data pump manager
+# read20, 2026-11-20
+func_003B8680	file_queue_free	function	read20	frees the request array and buffer block and clears the queue; 0 while a read runs, 1 done
+func_003B8750	file_queue_update	function	read20	func_003B8510's per-frame call on D_005056F0: runs a loaded request's callback, starts and polls reads (func_002B17D0/func_002B1F30)
+func_003B8AF0	file_queue_add	function	read20	inserts a copy of a request by priority after the loaded ones, growing the array
+func_003B8C70	file_queue_take_loaded	function	read20	copies the loaded (state 2) request for a table and index into the caller's, removing it when arg2 is set
+func_003B8D80	file_queue_get_waiting	function	read20	copies the n-th loaded request whose callback is still set
+func_003B8E30	file_queue_find	function	read20	slot of the request for (table, index, owner), among loaded or all requests
+func_003B8EC0	file_queue_drop_all	function	read20	marks the request being read (state 1) dropped (3) and removes the rest; returns how many are left
+func_003B8F60	file_queue_compact	function	read20	moves loaded files down over the gaps in the buffer (func_0029BAB8), updating data addresses and bufUsed
+func_003B9350	file_req_unpack	function	read20	packed request (flags bit 0): allocates the unpacked size + 0x200 and decodes the file there (func_002B2500, a bit-stream decoder)
+D_005056F0	g_file_queue	data	read20	the FileQueue created by func_003B84C0 and stepped by func_003B8510; the 2D animations' resources load through it
+UnkFileReq@game_3B8680	FileReq	type	read20	0x20-byte request of the file queue (table, index, priority, buffer address, owner, callback)
+UnkFileQueue@game_3B8680	FileQueue	type	read20	the queue at D_005056F0: request array, counts, shared load buffer
+func_003B9450	anim2d_key_message	function	read20	key_store_slot's fallback: dispatches a 2D animation key's message by number to the handlers (handbook 3.7)
+func_003B9880	anim2d_key_msg_window_flags	function	read20	message 0: sets bits of the battle's message window 2 or 3 from value bits 0-3
+func_003B9FA0	anim2d_key_msg_fade_color	function	read20	message 9: sets the screen fade colour (packed RGBA in value) over t frames when time <= 0
+func_003BA0B0	anim2d_key_msg_color	function	read20	message 11: sets the key item's colour (packed RGBA, scaled 205/255 and 128/255) through colornode_set_color
+func_003BA2D0	anim2d_key_msg_screen_rect	function	read20	messages 0x88-0x8D: a full-screen 640x448 rectangle in layer msg - 0x88 with value's colour
+func_003BA610	anim2d_key_msg_sound	function	read20	messages 0x10-0x1C: plays and stops sounds (func_002FF330, func_002FED90, func_002FF0F0, func_002FF500)
+func_003BA8C0	anim2d_key_msg_music	function	read20	messages 0x1D-0x1E: notes and tempo as sound_queue_command commands (handbook 3.7)
+func_003BAAB0	anim2d_key_msg_voice	function	read20	message 0x1F: plays or stops a voice when the voice switch (g_settings bit 1) is on
+func_003BABE0	movie_buffers_init	function	read20	allocates the movie player's five EE buffers and the IOP "audio buffer" and "zero buffer" (read2 ruling: <type>_init)
+func_003BAE40	movie_buffers_allocated	function	read20	1 when every buffer of movie_buffers_init was allocated
+func_003BAEC0	movie_video_mode_set	function	read20	saves the video mode, sets 59.94 Hz mode 2 and the movie's projection, writes GS PMODE
+func_003BB040	movie_play	function	read20	the movie loop of func_002BACC0: feeds the IPU ring (func_003BB830), the sound stream (func_003BB970) and the IPU (func_003BBA50)
+func_003BB830	movie_video_write	function	read20	copies a video packet into the IPU ring D_00509788 through the uncached mirror; 0 when there is no room
+func_003BB970	movie_audio_write	function	read20	copies an audio packet (after its 4-byte header) into the sound stream D_00505700; 0 when there is no room
+func_003BBA50	movie_ipu_feed	function	read20	starts toIPU DMA of up to 0x1000 bytes of the ring, waiting through movie_read_pump
+func_003BBBD0	movie_read_for	function	read20	pumps movie_read_pump until timer 0 has run D_00505768 ticks
+func_003BBC40	movie_hang	function	read20	endless loop; func_003BB040 registers it with func_00280FF8 like func_003BBA50 and func_003BBBD0
+func_003BC7C0	text_read_field	function	read20	copies the next comma- or newline-separated field to out; returns the text after it, or NULL
+func_003BC850	text_next_line	function	read20	returns the start of the next line
+UnkAudioBufs@game_3B8680	MovieBuffers	type	read20	the movie player's buffer set (movie_buffers_init, movie_buffers_destroy)
+UnkAudioPacket@game_3B8680	MoviePacket	type	read20	a demultiplexed movie packet (data 0x08, size 0x0C) for movie_video_write/movie_audio_write
+D_00505700	g_movie_sound_stream	data	read20	the SoundStream movie_audio_write fills and func_003BB040 starts and stops
+D_00505760	g_movie_read_fn	data	read20	the read function movie_read_pump calls for 0x4000 bytes; set by func_003BB040
+D_00505768	g_movie_pump_ticks	data	read20	timer 0 ticks movie_read_for pumps for
+D_00505780	g_movie_read_buf	data	read20	movie_read_pump's 0x4000-byte read buffer
+D_00509780	g_movie_read_left	data	read20	unread bytes of g_movie_read_buf, right behind it
+D_00509788	g_movie_ring	data	read20	base of the IPU ring (movie_video_write, movie_ipu_feed)
+D_00509790	g_movie_ring_size	data	read20	size of the IPU ring
+D_00509798	g_movie_ring_write	data	read20	write position of the IPU ring (movie_video_write)
+D_005097A0	g_movie_ring_dma	data	read20	start of the part in flight to the IPU (movie_ipu_feed); movie_video_write stops there
+D_005097A8	g_movie_ring_send	data	read20	next send position of the IPU ring (movie_ipu_feed)
+func_003BC390	board_grid_build_mesh	function	read20	func_00361BA0(g_board->grids[0]): per cell of width x depth (16-byte cells, height 0xC x 1.25) a top and walls down to lower neighbours, into a 0x20F580-byte block
+func_003BC060	board_mesh_add_top	function	read20	board_grid_build_mesh: one call per cell (buf, x, z, height); writes its vertex data with D_00424BB0-B4
+func_003BBD10	board_mesh_add_wall	function	read20	board_grid_build_mesh: (buf, x, z, height, neighbour height, side 0/1) where the neighbour (0 past the edge) is lower; returns the advanced write pointer
