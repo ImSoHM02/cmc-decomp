@@ -333,6 +333,18 @@ typedef struct UnkActorBlock {
 
 extern UnkActorBlock D_00503230;
 
+/* A stack actor (__ct__12UnkActorBaseFv constructs it) with its id list and its own card data
+ * behind it, `info` pointed at `infoData` (func_003ADD90, func_00386D40, func_00393A40,
+ * func_002D89C0). */
+typedef struct UnkTempActor {
+    /* 0x000 */ igVec4f pos;
+    /* 0x010 */ char pad010[0x120];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134[0xDC];
+    /* 0x210 */ u8 list[0x30];
+    /* 0x240 */ UnkActorInfo infoData;
+} UnkTempActor;
+
 #ifdef __cplusplus
 }
 #endif

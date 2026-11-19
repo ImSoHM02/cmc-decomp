@@ -291,15 +291,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00386CA0);
 #endif
 
 #ifdef NON_MATCHING
-/* func_00386D40's stack actor (__ct__12UnkActorBaseFv constructs it) with its list and its own card
- * data behind it, as func_003ADD90's. */
-typedef struct UnkTempActor {
-    /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ char pad134[0xDC];
-    /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ UnkActorInfo infoData;
-} UnkTempActor;
 s32 func_00386D40(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkTempActor temp;
@@ -318,23 +309,23 @@ s32 func_00386D40(void) {
     func_0038D180((UnkActor *)&temp, id / 5, 1);
     price = func_0039B000((UnkActor *)&temp);
     entry = &D_004934BC[id];
-    if (!entry->bit1) {
+    if (!entry->flags.bit1) {
         if (D_004934B4->unk1A + D_004934B4->unk18 - D_004934B4->unk1C < 11) {
             func_002FF330(3, 0x40, 0, 120.0f);
             D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
             __dt__10UnkIntListFv(list, -1);
             return 1;
         }
-        entry->bit1 = 1;
-        D_004934BC[id].bit2 = 1;
+        entry->flags.bit1 = 1;
+        D_004934BC[id].flags.bit2 = 1;
         D_004934B4->unk1C++;
         D_004934C8.menu.amount += price;
         func_002FF330(1, 0x40, 0, 120.0f);
         D_0048FD40.pos += 2;
         __dt__10UnkIntListFv(list, -1);
     } else {
-        entry->bit1 = on;
-        D_004934BC[id].bit2 = 1;
+        entry->flags.bit1 = on;
+        D_004934BC[id].flags.bit2 = 1;
         D_004934B4->unk1C--;
         D_004934C8.menu.amount -= price;
         func_002FF330(2, 0x40, 0, 120.0f);
@@ -353,13 +344,13 @@ s32 func_00387010(void) {
 
     for (i = 0; i < 0x32; i++) {
         if (D_0048FDE0.items[i].present) {
-            if (D_004934BC[D_0048FDE0.items[i].sub + D_0048FDE0.items[i].id * 5].bit1 == 1) {
+            if (D_004934BC[D_0048FDE0.items[i].sub + D_0048FDE0.items[i].id * 5].flags.bit1 == 1) {
                 D_0048FDE0.items[i].present = 0;
             }
         }
     }
     for (i = 0; i < 0x578; i++) {
-        if (D_004934BC[i].bit1 == 1) {
+        if (D_004934BC[i].flags.bit1 == 1) {
             D_0048FDE0.parts[i].present = 0;
             D_0048FDE0.parts[i].flag12 = 0;
         }

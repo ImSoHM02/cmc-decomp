@@ -729,14 +729,6 @@ void *__ct__10UnkIntListFv(void *list);
 void __dt__10UnkIntListFv(void *list, s32 flags);
 }
 
-/* The stack actor with its list and its own card data behind it (as func_00386D40's). */
-typedef struct UnkTempActor {
-    /* 0x000 */ char pad000[0x130];
-    /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ char pad134[0xDC];
-    /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ UnkActorInfo infoData;
-} UnkTempActor;
 /* The strength of side's items in play: each present, flagged item loaded into a stack actor
  * and its unk158 summed. */
 s32 func_00393A40(u8 side) {
