@@ -43,7 +43,7 @@ extern u16 D_004FE966;
 extern UnkBoard *D_005033A0;
 
 void func_0032C5D0(void);
-s32 func_0032E310(s32 code, s32 start);
+s32 actor_resolve_code(s32 code, s32 start);
 void func_003777F0(UnkActor *actor);
 s32 func_002E1850(void); s32 func_002E1860(void); s32 func_002E1A10(void); s32 func_002E1A20(void);
 s32 func_002E1A30(void); s32 func_002E1A40(void); s32 func_002E1A60(void); s32 func_002E1A70(void);
@@ -187,7 +187,7 @@ s32 func_002E1C70(void) {
 s32 func_002E1C80(void) {
     s32 left;
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[1], 0)];
+    UnkActor *actor = &D_004FEA30[(u8)actor_resolve_code(op[1], 0)];
     UnkSlotState *state = &D_004FE0E0.attackerState;
 
     if (op[0] != 0) {
@@ -511,7 +511,7 @@ s32 func_002E26E0(void) {
 }
 
 s32 func_002E26F0(void) {
-    return func_002DE5B0(D_004FE0E0.flags.side, 2);
+    return script_jump_table(D_004FE0E0.flags.side, 2);
 }
 
 s32 func_002E2710(void) {
@@ -530,7 +530,7 @@ s32 func_002E2710(void) {
         break;
     }
     if (want >= 0 && want == neg) {
-        return func_002DE5B0(0, 3);
+        return script_jump_table(0, 3);
     }
     D_0048FD40.pos += 3;
     return 1;
@@ -570,7 +570,7 @@ s32 func_002E2860(void) {
         break;
     }
     if (want >= 0 && want == neg) {
-        return func_002DE5B0(0, 3);
+        return script_jump_table(0, 3);
     }
     D_0048FD40.pos += 3;
     return 1;
@@ -579,7 +579,7 @@ s32 func_002E2860(void) {
 s32 func_002E2970(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u8 kind = op[0];
-    s32 index = func_0032E310(op[1], 0);
+    s32 index = actor_resolve_code(op[1], 0);
 
     switch (kind) {
     case 0:

@@ -85,7 +85,7 @@ void func_00318810(u16 flag);
 s32 func_00318890(u16 flag);
 s32 func_003189D0(u16 first, u16 count);
 s32 func_00318DA0(u8 *bits, u16 bit);
-s32 func_0032E310(s32 code, s32 start);
+s32 actor_resolve_code(s32 code, s32 start);
 void func_00364420(u8 slot);
 void func_0036D760(u8 arg0, s16 arg1, u8 arg2);
 void func_00396DE0(void);
@@ -103,7 +103,7 @@ s32 func_00381960(void); s32 func_00381A30(void); s32 func_00381AC0(void); s32 f
 s32 func_00382260(void); s32 func_00382270(void); s32 func_003823D0(void); s32 func_00382760(void);
 s32 func_00382A80(void); s32 func_00382F00(void); s32 func_00382FD0(void); s32 func_00383440(void);
 s32 func_003835B0(void); s32 func_00383A90(void); s32 func_00383BA0(void); s32 func_00383C10(void);
-s32 func_00383EE0(void); s32 func_00384120(void); s32 func_00384200(void); s32 func_003842E0(void);
+s32 func_00383EE0(void); s32 func_00384120(void); s32 script_next_player(void); s32 func_003842E0(void);
 s32 func_00384360(void); s32 func_003843A0(void); s32 func_00384490(void); s32 func_003845A0(void);
 s32 func_003847F0(void); s32 func_00384820(void); s32 func_00384900(void); s32 func_00384CD0(void);
 s32 func_00384FC0(void); s32 func_003855F0(void); s32 func_003856A0(void); s32 func_003856D0(void);
@@ -213,12 +213,12 @@ s32 func_0037EEE0(void) {
 }
 
 s32 func_0037EF50(void) {
-    D_004934C8.menu.values[0] = 0;
-    D_004934C8.menu.values[1] = 0;
-    D_004934C8.menu.values[2] = 0;
-    D_004934C8.menu.values[3] = 0;
-    D_004934C8.menu.values[4] = 0;
-    D_004934C8.menu.values[5] = D_0048FD40.code[D_0048FD40.pos];
+    g_actor_set.menu.values[0] = 0;
+    g_actor_set.menu.values[1] = 0;
+    g_actor_set.menu.values[2] = 0;
+    g_actor_set.menu.values[3] = 0;
+    g_actor_set.menu.values[4] = 0;
+    g_actor_set.menu.values[5] = D_0048FD40.code[D_0048FD40.pos];
     D_0048FD40.pos += 1;
     return 1;
 }
@@ -464,7 +464,7 @@ extern "C" s32 func_00381270(void) {
     u8 side = D_0048FDE0.vars.side;
     s32 count = 0;
     s32 i = 0;
-    s32 id = D_004934B8[D_004934C8.menu.index];
+    s32 id = D_004934B8[g_actor_set.menu.index];
     s32 off = id / 5 * 10;
 
     for (; i < 5; i++, off += 2) {
@@ -691,7 +691,7 @@ typedef struct UnkPadState {
 } UnkPadState;
 extern "C" {
 extern UnkPadState *D_00486820;
-extern u8 D_0050323B;
+extern u8 g_current_actor;
 extern u16 D_00504138;
 void func_002B6000(void *start, void *end);
 void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
@@ -711,7 +711,7 @@ static inline void UnkPanel_close(UnkBattleObj *obj) {
     obj->flags |= 2;
 }
 s32 func_003823D0(void) {
-    UnkActor *actor = &D_004FEA30[D_0050323B];
+    UnkActor *actor = &D_004FEA30[g_current_actor];
     u8 owner = actor->info->owner;
     UnkBattleObj *panel = D_004FDFD0->objs[1];
     UnkBattleObj *icon = D_004FDFD0->objs[14];
@@ -883,7 +883,7 @@ s32 func_00382FD0(void) {
 /* The player whose turn it is and the player records, under the split's names (D_0048FDE0's
  * side and players, include/game/battle.h). */
 extern "C" {
-extern u8 D_0048FF30;
+extern u8 g_battle_player;
 extern UnkPlayer D_004906A8[];
 }
 
@@ -909,11 +909,11 @@ static inline UnkCardRow37E *Card_row(u16 id) {
 
 s32 func_00383440(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkActor *actor = &D_004FEA30[D_0050323B];
+    UnkActor *actor = &D_004FEA30[g_current_actor];
     UnkActorInfo *info = actor->info;
     s32 owner = info->owner;
 
-    if ((actor->flags & 1) && (u8)owner == D_0048FF30 && !info->bits11.bit0 &&
+    if ((actor->flags & 1) && (u8)owner == g_battle_player && !info->bits11.bit0 &&
         D_004906A8[(u8)owner].unk00 < (u16)actor->unk140) {
         if (op[0] == 0) {
             D_0048FD40.pos += 1;
@@ -940,7 +940,7 @@ s32 func_00383440(void) {
 s32 func_003835B0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkBattleObj *panel;
-    UnkActor *actor = &D_004FEA30[D_0050323B];
+    UnkActor *actor = &D_004FEA30[g_current_actor];
     u8 owner;
     s32 diff;
 
@@ -1145,15 +1145,15 @@ s32 func_00383EE0(void) {
     scale.y = (u32)(u16)((op[2] << 8) | op[1]) / 100.0f;
     scale.z = (u32)(u16)((op[2] << 8) | op[1]) / 100.0f;
     if (op[0]) {
-        actor = &D_004FEA30[func_0032E310(0x1F, 0)];
+        actor = &D_004FEA30[actor_resolve_code(0x1F, 0)];
         func_001DA270(&D_004FE880, &scale);
         matrix = &D_004FE880;
     } else {
-        actor = &D_004FEA30[func_0032E310(0x1E, 0)];
+        actor = &D_004FEA30[actor_resolve_code(0x1E, 0)];
         func_001DA270(&D_004FE8C0, &scale);
         matrix = &D_004FE8C0;
     }
-    entry = D_004869B0->entries[actor->entry];
+    entry = g_stage->entries[actor->entry];
     if (entry->unkB4 && func_0033A790(entry, &time, 1) > 0) {
         igMatrix44f copy(*matrix);
         func_002AE720(entry, NULL, &copy);
@@ -1167,7 +1167,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00383EE0);
 
 #ifdef NON_MATCHING
 s32 func_00384120(void) {
-    UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
+    UnkActor *actor = &D_004FEA30[actor_resolve_code(D_0048FD40.code[D_0048FD40.pos], 0)];
     UnkCardScale *scale = &D_00419A40[actor->info->id];
     f32 pos[4];
     pos[0] = scale->x / 10.0f;
@@ -1183,7 +1183,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00384120);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_00384200(void) {
+s32 script_next_player(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 side;
     func_00396DE0();
@@ -1198,7 +1198,7 @@ s32 func_00384200(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", func_00384200);
+INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_next_player);
 #endif
 
 #ifdef NON_MATCHING
@@ -1260,7 +1260,7 @@ s32 func_00384490(void) {
 
 extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
-s32 func_002ADF00(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
+s32 stage_entry_create_parts(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
 u8 *func_002B1EA0(s32 handle);
 s32 func_002B1F30(s32 handle);
 u8 *func_0032A880(UnkActor *actor, s32 kind);
@@ -1283,11 +1283,11 @@ s32 func_00384820(void) {
     UnkActor *actor;
     UnkCardStats *stats;
     s32 value;
-    func_0032E310(0xFC, 0);
+    actor_resolve_code(0xFC, 0);
     if (*op != 0) {
-        slot = func_0032E310(0xFC, 0);
+        slot = actor_resolve_code(0xFC, 0);
     } else {
-        slot = func_0032E310(0xFB, 0);
+        slot = actor_resolve_code(0xFB, 0);
     }
     actor = &D_004FEA30[slot];
     stats = &D_00417800[actor->info->id];

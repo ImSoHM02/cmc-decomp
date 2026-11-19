@@ -20,7 +20,7 @@ extern "C" s32 func_003189D0(u16 first, u16 count);
 extern "C" void func_003188D0(u16 first, u16 count, u16 value);
 extern "C" s32 func_00318890(u16 flag);
 extern "C" s32 func_002AD940(UnkStage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
-extern "C" s32 func_002ADCC0(UnkStage *stage, s32 slot);
+extern "C" s32 stage_entry_stop(UnkStage *stage, s32 slot);
 extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> func_00361BA0(void *size);
 /* A saved copy of the battle state block (0x2868 bytes; func_002F3180 and func_00381500 copy it
@@ -100,7 +100,7 @@ s32 func_002DE550(s32 n);
 /* The flag setters take an int here (signed compares, no truncation at the call). */
 void func_003187D0(s32 flag);
 void func_00318810(s32 flag);
-void func_00318850(s32 flag);
+void flag_toggle(s32 flag);
 void func_00318A60(s32 first, u8 count);
 void func_00318C00(s32 first, u8 count);
 void func_003D4AC0(void);
@@ -121,7 +121,7 @@ s32 func_002F4C90(void);
 
 /* Matches, but its handler table template (D_00415ED0) is in the data the image keeps as
  * assembly; it links from C once this unit's .rodata is split. */
-/* Calls the handler for the current state (D_0048FDA1). */
+/* Calls the handler for the current state (g_script_step). */
 s32 func_002E7D50(void) {
     s32 (*handlers[3])(void) = { func_002E7DA0, func_002E7DC0, func_002E7DE0 };
 
@@ -149,14 +149,14 @@ extern u8 D_0048FF2A;
 u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
 UnkBattleObj *func_00305BF0(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void func_00305D00(UnkBattleMgr *mgr, u8 side);
-UnkTextWindow *func_00305E80(UnkBattleMgr *mgr, UnkBattleObj *obj);
+UnkTextWindow *battle_mgr_get_panel(UnkBattleMgr *mgr, UnkBattleObj *obj);
 void func_003060A0(UnkBattleObj *obj, u8 a);
 void func_003061A0(UnkBattleObj *obj, s16 x, s16 y, u16 c, s32 d);
 void func_00306310(UnkBattleObj *obj, const void *src, u32 size);
 void func_0030B290(UnkTextBuf *buf, s32 tag, s32 value);
 void func_002A9A00(u8 arg0, u16 arg1);
 bool func_002A9B80(void);
-void func_002DDF90(s32 which);
+void script_start(s32 which);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 s32 func_002B1F30(s32 handle);
 }
@@ -250,14 +250,14 @@ extern "C" s32 func_002E85E0(void) {
             func_0030B8F0(text, 0xA0, 8);
             func_0030B290(text, 0x502, file);
             func_0030BB00(text);
-            win = func_00305E80(D_004FDFD0, obj);
+            win = battle_mgr_get_panel(D_004FDFD0, obj);
             win->x = 0;
             win->y = 0;
-            win = func_00305E80(D_004FDFD0, obj);
+            win = battle_mgr_get_panel(D_004FDFD0, obj);
             if (!(win->flags & 0x800000)) {
                 win->speed = 0.0f;
             }
-            func_0030C5D0(func_00305E80(D_004FDFD0, obj), text->data);
+            func_0030C5D0(battle_mgr_get_panel(D_004FDFD0, obj), text->data);
             func_0030A250(text, 1);
         }
         break;
@@ -273,14 +273,14 @@ extern "C" s32 func_002E85E0(void) {
         if (func_002B1F30(handle)) {
             if (jump) {
                 if (D_0048FD40.depth == 16) {
-                    func_002DDF90(2);
+                    script_start(2);
                 }
                 D_0048FD40.code = (u8 *)D_0048FD40.buf0 + (script & 0x7F) * 4;
                 D_0048FD40.code += (D_0048FD40.code[3] << 24) | (D_0048FD40.code[2] << 16) |
                                    (D_0048FD40.code[1] << 8) | D_0048FD40.code[0];
                 D_0048FD40.pos = 0;
             } else {
-                D_004935B0[8] = script;
+                g_script_vars[8] = script;
             }
             D_0048FD40.step = 9;
         }
@@ -378,7 +378,7 @@ extern "C" s32 func_002E96F0(void) {
 }
 
 extern "C" {
-extern u16 D_00486650;
+extern u16 g_pad_held;
 extern u16 D_00486652;
 void func_0030B290(UnkTextBuf *buf, s32 tag, s32 value);
 extern s32 D_0049B948;
@@ -436,7 +436,7 @@ extern "C" s32 func_002E9A90(void) {
         } else if (D_00486652 & 0x40) {
             step = -1;
         }
-        if (D_00486650 & 0x800) {
+        if (g_pad_held & 0x800) {
             step *= 10;
         }
         if (step != 0 || changed) {
@@ -749,10 +749,10 @@ extern "C" s32 func_002F06D0(void) {
 /* Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on
  * func_00361BA0's list for the board's size record. */
 extern "C" s32 func_002F06E0(void) {
-    func_002ADCC0(D_004869B0, D_005033A0->slot);
-    D_005033A0->slot = func_002AD940(D_004869B0, -1, D_005033A0->unk44, 0,
+    stage_entry_stop(g_stage, D_005033A0->slot);
+    D_005033A0->slot = func_002AD940(g_stage, -1, D_005033A0->unk44, 0,
                                      func_00361BA0(D_005033A0->sizes[0]));
-    func_00339460(D_004869B0->entries[D_005033A0->slot], 0);
+    func_00339460(g_stage->entries[D_005033A0->slot], 0);
     return 1;
 }
 
@@ -791,14 +791,14 @@ extern u8 D_004900B8[];
 extern u8 D_00490180[];
 extern u8 D_00490728[];
 extern u8 D_00490CE8[];
-extern u8 D_004917D8[];
+extern u8 g_cell_bonus[];
 extern u8 D_00492458[];
 
 }
 extern "C" s32 func_002F1610(void);
 extern "C" s32 func_002F1620(void);
 
-/* Calls the handler for the current state (D_0048FDA1). */
+/* Calls the handler for the current state (g_script_step). */
 extern "C" s32 func_002F15C0(void) {
     s32 (*handlers[3])(void) = { func_002F1610, func_002F1620, func_002F1630 };
 
@@ -938,7 +938,7 @@ extern "C" s32 func_002F1650(void) {
         memset(D_0048FDE0.unk8A0, 0, 0xA8);
         memset(D_00490728, 0, 0x5C0);
         memset(D_00490CE8, 0, 0xAF0);
-        memset(D_004917D8, 0, 0xC80);
+        memset(g_cell_bonus, 0, 0xC80);
         memset(D_00492458, 0, 8);
         memset(&D_00492460, 0, 0x1E0);
         D_0048FDE0.vars.unk186 = 0;
@@ -1038,7 +1038,7 @@ extern "C" s32 func_002F1650(void) {
         memset(D_0048FDE0.unk8A0, 0, 0xA8);
         memset(D_00490728, 0, 0x5C0);
         memset(D_00490CE8, 0, 0xAF0);
-        memset(D_004917D8, 0, 0xC80);
+        memset(g_cell_bonus, 0, 0xC80);
         memset(D_00492458, 0, 8);
         memset(&D_00492460, 0, 0x1E0);
         D_0048FDE0.vars.unk158 = 0;
@@ -1055,7 +1055,7 @@ extern "C" s32 func_002F2300(void) {
     s32 flag = (u16)((D_0048FD40.args[1] << 8) + D_0048FD40.args[0]);
 
     if (flag >= 0xC000) {
-        func_00318850(flag & 0x3FFF);
+        flag_toggle(flag & 0x3FFF);
     } else if (flag >= 0x8000) {
         func_003187D0(flag & 0x3FFF);
     } else {
@@ -1157,7 +1157,7 @@ extern "C" void func_0036EB50(void);
 extern "C" void func_00305A90(void);
 extern "C" void func_0033C3D0(void);
 extern "C" void func_0031EBB0(void);
-extern "C" s32 func_002AE340(UnkStage *stage, s32 slot);
+extern "C" s32 stage_entry_stop_chain(UnkStage *stage, s32 slot);
 extern "C" void func_00321BA0(void *arg);
 extern "C" s32 func_002A97E0(void);
 extern "C" void func_002AA810(void *slot);
@@ -1167,11 +1167,11 @@ extern "C" void func_0033C380(void);
 extern "C" void func_00305A30(void);
 extern "C" void func_0036EB00(void);
 extern "C" void func_0035A5E0(void);
-extern "C" void *D_00486518;
+extern "C" void *g_scene;
 extern "C" u8 D_00486550;
 extern "C" s64 D_00493380;
 
-/* Multi-step opcode (D_0048FD40.step): step 0 calls five subsystem routines and func_002AE340
+/* Multi-step opcode (D_0048FD40.step): step 0 calls five subsystem routines and stage_entry_stop_chain
  * on the 256 stage slots, step 1 waits until no clip has flags bit 0, step 7 calls the seven
  * matching routines in reverse order; returns 0x81 at step 8. */
 extern "C" s32 func_002F2710(void) {
@@ -1186,18 +1186,18 @@ extern "C" s32 func_002F2710(void) {
         func_0033C3D0();
         func_0031EBB0();
         for (i = 0; i < 256; i++) {
-            func_002AE340(D_004869B0, i);
+            stage_entry_stop_chain(g_stage, i);
         }
         D_0048FD40.step++;
     case 1:
         for (i = 0; i < 320; i++) {
-            UnkClip *clip = &D_004869B0->clips[(u32)i];
+            UnkClip *clip = &g_stage->clips[(u32)i];
             if (clip && (clip->flags & 1) == 1) {
                 break;
             }
         }
         if (i == 320) {
-            func_00321BA0(D_00486518);
+            func_00321BA0(g_scene);
             D_0048FD40.step++;
         }
         break;
@@ -1233,13 +1233,13 @@ extern "C" s32 func_002F2710(void) {
 
 extern "C" {
 s32 func_002B75F0(s32 range);
-s32 func_002DE5B0(s32 arg0, s32 arg1);
+s32 script_jump_table(s32 arg0, s32 arg1);
 }
 
 #ifdef NON_MATCHING
 /* Script opcode: a weighted random jump. The operands are 4-byte entries (u16 weight first)
  * up to a weight of 0xFFFF; one is picked by func_002B75F0 over the total and branched to
- * through func_002DE5B0 (operand size 3). The second loop stops on the running sum reaching
+ * through script_jump_table (operand size 3). The second loop stops on the running sum reaching
  * 0xFFFF, not on the end marker, as the game does (hard-functions.md: registers only). */
 extern "C" s32 func_002F28F0(void) {
     u8 *p;
@@ -1274,7 +1274,7 @@ extern "C" s32 func_002F28F0(void) {
         }
         sum += w;
         if (r < sum) {
-            return func_002DE5B0(n * 2, 3);
+            return script_jump_table(n * 2, 3);
         }
         i += 4;
         n++;
@@ -2118,7 +2118,7 @@ extern "C" s32 func_002F53E0(void) {
 }
 
 extern "C" {
-extern s32 *D_004935B0;
+extern s32 *g_script_vars;
 }
 
 /* Script opcode: copies between script variable op[0] and the system value op[2] picks (the
@@ -2127,7 +2127,7 @@ extern s32 *D_004935B0;
  * is none). */
 extern "C" s32 func_002F5400(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s32 *var = &D_004935B0[op[0]];
+    s32 *var = &g_script_vars[op[0]];
     s32 store = (op[1] & 0x80) ? 1 : 0;
     s32 index = op[1] & 0x7F;
     u32 size = 0;
@@ -2173,7 +2173,7 @@ extern "C" s32 func_002F5400(void) {
     } else {
         *var = 0;
     }
-    D_004935B0[9] = 0;
+    g_script_vars[9] = 0;
     D_0048FD40.pos += 3;
     return 1;
 }

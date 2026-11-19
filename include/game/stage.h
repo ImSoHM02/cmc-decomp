@@ -6,9 +6,9 @@
 #include "game/actor.h"
 #include "game/track.h"
 
-/* The stage (D_004869B0, 0x7634 bytes; func_002AB7A0 creates it, game_2AB7A0): 320 clips,
+/* The stage (g_stage, 0x7634 bytes; game_objects_create creates it, game_2AB7A0): 320 clips,
  * 256 stage entries and 256 links, and the scene objects it draws with; the camera nodes
- * (D_004877F0, D_004877F8) and the memory files (D_004869D0). docs/game-structs.md.
+ * (g_camera_nodes, g_camera) and the memory files (g_memory_files). docs/game-structs.md.
  * C++ only, like the game code that includes it. */
 
 /* A transform and the matrix built from it (func_002AFDA0): the start of every stage entry,
@@ -19,7 +19,7 @@ typedef struct UnkPose {
 } UnkPose;
 
 /* A camera node (0x2D0 bytes; game_2B2C00 animates them, game_36DCC0 runs the camera
- * states on D_004877F8). */
+ * states on g_camera). */
 typedef struct UnkCamNode UnkCamNode;
 
 /* A camera state handler: called with the camera, returns 5 (0 for func_0036DEF0). */
@@ -55,7 +55,7 @@ struct UnkCamNode {
     /* 0x19C */ igVec3f unk19C;
     /* 0x1A8 */ f32 unk1A8; /* its timer, stepped down by 2 a frame */
     /* 0x1AC */ char pad1AC[0x88];
-    /* 0x234 */ UnkPose saved; /* the opcode func_002BFA10 saves parts of the pose here */
+    /* 0x234 */ UnkPose saved; /* the opcode script_op_cam_save saves parts of the pose here */
     /* 0x2A8 */ igVec3f savedPos;
     /* 0x2B4 */ f32 savedUnk80;
     /* 0x2B8 */ f32 savedUnk84;
@@ -68,17 +68,17 @@ struct UnkCamNode {
     /* 0x2C4 */ char pad2C4[0xC];
 };
 
-/* The camera nodes at D_004877F0 (0x1C bytes; func_002B4960 constructs them, empty and with
+/* The camera nodes at g_camera_nodes (0x1C bytes; camera_nodes_init constructs them, empty and with
  * no current node): six nodes, the current one's number at 0x18 (also the row of
- * D_005033B0 game_36DCC0 reads). func_002B4AB0 returns a node by number, func_002B4AE0
- * replaces one, func_002B4B50 finds one. */
+ * g_cam_anims game_36DCC0 reads). camera_nodes_get returns a node by number, func_002B4AE0
+ * replaces one, camera_nodes_find finds one. */
 typedef struct UnkCamSlots {
     /* 0x00 */ UnkCamNode *nodes[6];
     /* 0x18 */ u16 current;
     /* 0x1A */ u8 flag : 1;
 } UnkCamSlots;
 
-/* A ring of up to 8 fading copies of a stage entry (func_002AF500). */
+/* A ring of up to 8 fading copies of a stage entry (fader_update). */
 typedef struct UnkFadeSlot {
     /* 0x00 */ s32 entry;
     /* 0x04 */ f32 alpha;
@@ -161,7 +161,7 @@ struct UnkStageEntry {
     /* 0x128 */ UnkStageEntry *next;
     /* 0x12C */ union {
         UnkStageEntry *leader; /* a following entry's leader (func_002AD940) */
-        s32 actor;             /* a battle actor's number (func_0032D420); provisional */
+        s32 actor;             /* a battle actor's number (actor_spawn); provisional */
     };
     /* 0x130 */ char pad130[0xC];
     /* 0x13C */ igRef<UnkEntryNode> node;
@@ -241,7 +241,7 @@ typedef struct UnkStage {
     UnkStageEntry *entryAt(u32 i) { return entries[i]; }
 } UnkStage;
 
-/* A memory file slot of D_004869D0 (32 of them). */
+/* A memory file slot of g_memory_files (32 of them). */
 typedef struct UnkMemFile {
     /* 0x00 */ char name[0x20];
     /* 0x20 */ void *data;
@@ -252,10 +252,10 @@ typedef struct UnkMemFile {
 
 extern "C" {
 
-extern UnkStage *D_004869B0;
-extern UnkMemFile D_004869D0[32];
-extern UnkCamSlots *D_004877F0;
-extern UnkCamNode *D_004877F8;
+extern UnkStage *g_stage;
+extern UnkMemFile g_memory_files[32];
+extern UnkCamSlots *g_camera_nodes;
+extern UnkCamNode *g_camera;
 
 }
 

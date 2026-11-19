@@ -227,14 +227,14 @@ void func_0030A2E0(UnkTextBuf *buf, u16 value);
 extern UnkBoard *D_005033A0;
 extern void *D_005055C0;
 extern void *D_004869B8;
-extern void *D_00486518;
+extern void *g_scene;
 extern UnkObj3A4780 **D_005055B8;
 
 void func_0014F610(void *p);
 UnkObjRef func_002143F0(UnkListOwner *owner, s32 index);
-s32 func_002AC000(UnkStage *stage, const char *name, s32 arg2);
+s32 stage_find_id(UnkStage *stage, const char *name, s32 arg2);
 s32 func_002AD3D0(UnkStage *stage, s32 arg1, s32 arg2, u32 flags, void *data, s32 size);
-void func_002ADCC0(UnkStage *stage, s32 id);
+void stage_entry_stop(UnkStage *stage, s32 id);
 void func_002C4210(UnkEntryLink *link, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 s32 func_002C4400(void *arg0);
 UnkEntryLink *func_002C4410(void *arg0);
@@ -249,7 +249,7 @@ void func_0014F780(void *p);
 UnkIntNode *func_00341B00(UnkIntNode *node, s32 flags);
 UnkIntList *__ct__10UnkIntListFv(UnkIntList *list);
 UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags);
-void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
+void packet_put_box(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 void func_003A5010(void *p, s32 flags);
 
 void func_0035A5E0(void);
@@ -331,7 +331,7 @@ void func_0033A450(UnkStageEntry *entry, s32 arg1, s32 arg2, s32 arg3);
 
 /* Stage entry `id` (every function from func_0035E0B0 on indexes the stage this way). */
 static inline UnkStageEntry *Stage_entry(s32 id) {
-    return D_004869B0->entries[id];
+    return g_stage->entries[id];
 }
 
 /* Whether slot `i` of the board's entry ids holds an entry (func_0035CD70, func_0035E540 and
@@ -515,7 +515,7 @@ void func_0035CB90(UnkBoard *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *d
     UnkIntList *list;
     void *mem;
 
-    board->unkD8 = func_002AD3D0(D_004869B0, arg2, arg3, 0x60000020, (u8 *)data + data->offsets[0],
+    board->unkD8 = func_002AD3D0(g_stage, arg2, arg3, 0x60000020, (u8 *)data + data->offsets[0],
                                  offset - data->offsets[0]);
     func_0035E1D0(board, (u8 *)data + offset);
     offset = data->offsets[2] + 8;
@@ -549,7 +549,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035CB90);
 #endif
 
 /* Clears the board: deletes the objects of D_005055B8, the cell lists, the stage entries it
- * made, the grids and the references, and releases the references through D_00486518. */
+ * made, the grids and the references, and releases the references through g_scene. */
 #ifdef NON_MATCHING
 void func_0035CD70(UnkBoard *board, s32 flags) {
     s32 i;
@@ -579,7 +579,7 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
     }
     if (flags & 1) {
         for (i = 0; i < board->listCC.count; i++) {
-            func_002ADCC0(D_004869B0, func_00341D70(&board->listCC, i));
+            stage_entry_stop(g_stage, func_00341D70(&board->listCC, i));
         }
         func_00341B00(board->listCC.head, 1);
         board->listCC.head = NULL;
@@ -587,14 +587,14 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
     }
     func_00326140(D_004869B8, board->unk40);
     if (board->refE4 != NULL) {
-        func_00321EE0(D_00486518, 6, board->refE4);
+        func_00321EE0(g_scene, 6, board->refE4);
         for (i = 0; i < (board->refE4->list != NULL ? board->refE4->list->count : 0); i++) {
             func_002143F0(board->refE4, i);
         }
         board->refE4 = NULL;
     }
     if (board->unkD8 >= 0) {
-        func_002ADCC0(D_004869B0, board->unkD8);
+        stage_entry_stop(g_stage, board->unkD8);
         board->unkD8 = -1;
     }
     for (i = 0; i < D_005033A0->idCount; i++) {
@@ -604,7 +604,7 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
                 __dt__10UnkIntListFv(entry->unk170, 1);
                 entry->unk170 = NULL;
             }
-            func_002ADCC0(D_004869B0, board->ids[i]);
+            stage_entry_stop(g_stage, board->ids[i]);
         }
     }
     if (board->idCount > 0) {
@@ -629,43 +629,43 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
         board->cells = NULL;
     }
     if (board->ref5C != NULL) {
-        func_00321EE0(D_00486518, 0xA, board->ref5C);
+        func_00321EE0(g_scene, 0xA, board->ref5C);
         board->ref5C = NULL;
     }
     if (D_005033A0->ref58 != NULL) {
-        func_00321EE0(D_00486518, 9, board->ref58);
+        func_00321EE0(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
     if (board->refB8 != NULL) {
-        func_00321EE0(D_00486518, 9, board->refB8);
+        func_00321EE0(g_scene, 9, board->refB8);
         board->refB8 = NULL;
     }
     if (board->ref60 != NULL) {
-        func_00321EE0(D_00486518, 8, board->ref60);
+        func_00321EE0(g_scene, 8, board->ref60);
         board->ref60 = NULL;
     }
     if (board->ref64 != NULL) {
-        func_00321EE0(D_00486518, 1, board->ref64);
+        func_00321EE0(g_scene, 1, board->ref64);
         board->ref64 = NULL;
     }
     if (board->ref68 != NULL) {
-        func_00321EE0(D_00486518, 9, board->ref68);
+        func_00321EE0(g_scene, 9, board->ref68);
         board->ref68 = NULL;
     }
     if (board->ref80 != NULL) {
-        func_00321EE0(D_00486518, 9, board->ref80);
+        func_00321EE0(g_scene, 9, board->ref80);
         board->ref80 = NULL;
     }
     if (board->refC4 != NULL) {
-        func_00321EE0(D_00486518, 9, board->refC4);
+        func_00321EE0(g_scene, 9, board->refC4);
         board->refC4 = NULL;
     }
     if (board->refBC != NULL) {
-        func_00321EE0(D_00486518, 9, board->refBC);
+        func_00321EE0(g_scene, 9, board->refBC);
         board->refBC = NULL;
     }
     if (board->ref84 != NULL) {
-        func_00321EE0(D_00486518, 1, board->ref84);
+        func_00321EE0(g_scene, 1, board->ref84);
         board->ref84 = NULL;
     }
     board->flags = 0;
@@ -703,7 +703,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D610);
 #ifdef NON_MATCHING
 void func_0035DFA0(UnkBoard *board, u16 id, s32 index) {
     UnkStageEntry *parent = Stage_entry(D_005033A0->unkD8);
-    UnkStageEntry *entry = D_004869B0->entries[index];
+    UnkStageEntry *entry = g_stage->entries[index];
 
     if (func_002C4410(&entry->unk120) != NULL &&
         (func_002C4400(&func_002C4410(&entry->unk120)->unk120) & 2)) {
@@ -726,7 +726,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035DFA0);
 
 /* Unlinks the stage entry named `name`. */
 void func_0035E0B0(UnkBoard *board, const char *name) {
-    UnkStageEntry *entry = Stage_entry(func_002AC000(D_004869B0, name, 0));
+    UnkStageEntry *entry = Stage_entry(stage_find_id(g_stage, name, 0));
 
     if (entry->prev != NULL && entry->next != NULL) {
         entry->prev->next = entry->next;
@@ -978,23 +978,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035ECB0);
 
 /* Recreates the board's highlight objects (D_005033A0's func_003674E0): the one at 0x60 when
  * `flags` has bit 14 or 15, then the one at 0x58, each released and re-added through
- * D_00486518. */
+ * g_scene. */
 #ifdef NON_MATCHING
 UnkObjRef func_0035ED20(UnkBoard *board, u32 flags, s32 arg3, s32 arg4) {
     if (flags & 0xC000) {
         if (board->ref60 != NULL) {
-            func_00321EE0(D_00486518, 8, board->ref60);
+            func_00321EE0(g_scene, 8, board->ref60);
             board->ref60 = NULL;
         }
         board->ref60 = func_003674E0(D_005033A0, 0x1000, 0, -1, arg4, 0.1f);
-        func_00321EC0(D_00486518, 8, board->ref60);
+        func_00321EC0(g_scene, 8, board->ref60);
     }
     if (board->ref58 != NULL) {
-        func_00321EE0(D_00486518, 9, board->ref58);
+        func_00321EE0(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
     board->ref58 = func_003674E0(D_005033A0, flags, 0, arg3, arg4, 0.1f);
-    func_00321EC0(D_00486518, 9, board->ref58);
+    func_00321EC0(g_scene, 9, board->ref58);
     return UnkObjRef();
 }
 #else
@@ -1013,19 +1013,19 @@ void func_0035EFE0(UnkBoard *board) {
         cell++;
     }
     if (board->ref58 != NULL) {
-        func_00321EE0(D_00486518, 9, board->ref58);
+        func_00321EE0(g_scene, 9, board->ref58);
         board->ref58 = NULL;
         if (D_00492640.bit4 & D_00492640.bit5) {
             board->ref58 = func_003674E0(D_005033A0, 0x20, 0, -1, 0x20000000, 0.1f);
-            func_00321EC0(D_00486518, 9, board->ref58);
+            func_00321EC0(g_scene, 9, board->ref58);
         }
     }
     if (board->refB8 != NULL) {
-        func_00321EE0(D_00486518, 9, board->refB8);
+        func_00321EE0(g_scene, 9, board->refB8);
         board->refB8 = NULL;
     }
     if (board->ref60 != NULL) {
-        func_00321EE0(D_00486518, 8, board->ref60);
+        func_00321EE0(g_scene, 8, board->ref60);
         board->ref60 = NULL;
     }
 }
@@ -1034,7 +1034,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035EFE0);
 #endif
 
 /* Remakes the highlights at 0x58 and 0x64 (show) or releases them; the kind passed to
- * D_00486518 is 10 while flag 0x200000 is set (state byte 0x45 = 0xD), else 9. */
+ * g_scene is 10 while flag 0x200000 is set (state byte 0x45 = 0xD), else 9. */
 #ifdef NON_MATCHING
 void func_0035F250(UnkBoard *board, s32 show) {
     u32 flags;
@@ -1050,11 +1050,11 @@ void func_0035F250(UnkBoard *board, s32 show) {
     }
     if (show) {
         if (board->ref58 != NULL) {
-            func_00321EE0(D_00486518, oldKind, board->ref58);
+            func_00321EE0(g_scene, oldKind, board->ref58);
             board->ref58 = NULL;
         }
         if (board->ref64 != NULL) {
-            func_00321EE0(D_00486518, 1, board->ref64);
+            func_00321EE0(g_scene, 1, board->ref64);
             board->ref64 = NULL;
         }
         flags = D_005033A0->flags;
@@ -1070,24 +1070,24 @@ void func_0035F250(UnkBoard *board, s32 show) {
         }
         board->ref58 = func_003674E0(D_005033A0, mode, 0, -1, 0x20000000, 0.1f);
         board->ref64 = func_00369D30(D_005033A0, 0, 0x40000000, 0.2f);
-        func_00321EC0(D_00486518, 1, board->ref64);
-        func_00321EC0(D_00486518, kind, board->ref58);
+        func_00321EC0(g_scene, 1, board->ref64);
+        func_00321EC0(g_scene, kind, board->ref58);
         return;
     }
     if (board->ref58 != NULL) {
-        func_00321EE0(D_00486518, oldKind, board->ref58);
+        func_00321EE0(g_scene, oldKind, board->ref58);
         board->ref58 = NULL;
         flags = D_005033A0->flags;
         if (flags & 0x40) {
             board->ref58 = func_003674E0(D_005033A0, 0x600, 0, -1, 0x20000000, 0.1f);
-            func_00321EC0(D_00486518, kind, board->ref58);
+            func_00321EC0(g_scene, kind, board->ref58);
         } else if (flags & 0x80) {
             board->ref58 = func_003674E0(D_005033A0, 0xC0, 0, -1, 0x20000000, 0.1f);
-            func_00321EC0(D_00486518, kind, board->ref58);
+            func_00321EC0(g_scene, kind, board->ref58);
         }
     }
     if (board->ref64 != NULL) {
-        func_00321EE0(D_00486518, 1, board->ref64);
+        func_00321EE0(g_scene, 1, board->ref64);
         board->ref64 = NULL;
     }
 }
@@ -1154,7 +1154,7 @@ void func_00360D70(UnkBoard *board) {
 
     for (i = 0; i < board->idCount; i++) {
         if (board->ids[i] >= 0) {
-            UnkTrack *track = D_004869B0->entries[board->ids[i]]->track;
+            UnkTrack *track = g_stage->entries[board->ids[i]]->track;
 
             board->colors[i] = track->color;
         }
@@ -1170,7 +1170,7 @@ void func_00360DF0(UnkBoard *board) {
 
     for (i = 0; i < board->idCount; i++) {
         if (board->ids[i] >= 0) {
-            func_00339E10(D_004869B0->entries[board->ids[i]], &board->colors[i], 0, 0);
+            func_00339E10(g_stage->entries[board->ids[i]], &board->colors[i], 0, 0);
         }
     }
 }

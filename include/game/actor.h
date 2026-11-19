@@ -36,7 +36,7 @@ typedef struct UnkActorVec4 {
 } UnkActorVec4;
 
 /* An actor's position, rotation and scale with a flag word: the current copy at 0x00 and the
- * previous frame's at 0x80 (func_0032E440). */
+ * previous frame's at 0x80 (actors_update). */
 typedef struct UnkTransform {
     /* 0x00 */ UnkActorVec4 pos;
     /* 0x10 */ UnkActorVec4 rot;
@@ -45,7 +45,7 @@ typedef struct UnkTransform {
 } UnkTransform;
 
 /* The card data an actor points to at 0x130: entry `index` of the 0x28-byte records at
- * D_0048FDE0 + 0x3A0 (func_0032D2F0). */
+ * D_0048FDE0 + 0x3A0 (actor_reset). */
 typedef struct UnkActorInfo {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 id;
@@ -205,7 +205,7 @@ struct UnkActorBase {
     /* 0x1B8 */ s32 unk1B8;
     /* 0x1BC */ s32 unk1BC;
     /* 0x1C0 */ s32 unk1C0;
-    /* 0x1C4 */ u8 unk1C4; /* the index in skills of the attack being used (func_002E1080) */
+    /* 0x1C4 */ u8 unk1C4; /* the index in skills of the attack being used (battle_script_attack) */
     /* 0x1C5 */ u8 unk1C5;
     /* 0x1C6 */ u8 unk1C6;
     /* 0x1C8 */ union {
@@ -219,7 +219,7 @@ struct UnkActorBase {
     /* 0x1DD */ UnkIds8 ids2;
     /* 0x1E5 */ UnkIds8 ids3;
     /* 0x1ED */ UnkIds8 ids4;
-    /* 0x1F5 */ u8 unk1F5; /* counted down once per turn (func_002E0230) */
+    /* 0x1F5 */ u8 unk1F5; /* counted down once per turn (battle_script_end_turn) */
     /* 0x1F6 */ u8 unk1F6; /* 0 to 2: picks one of three jump offsets (func_002D0D00) */
     /* 0x1F8 */ u16 unk1F8;
     /* 0x1FA */ u16 unk1FA;
@@ -318,7 +318,7 @@ extern "C" {
 /* The 32 actors. */
 extern UnkActor D_004FEA30[32];
 
-/* The 0x18 bytes after the actors (func_0032D1A0 clears them with the actors), one object:
+/* The 0x18 bytes after the actors (actors_init clears them with the actors), one object:
  * func_003ADD90 reloads `selected` after a store to the attack block. */
 typedef struct UnkActorBlock {
     /* 0x00 */ UnkActor *savedAttacker;

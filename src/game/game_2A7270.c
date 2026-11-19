@@ -78,7 +78,7 @@ typedef struct UnkBigSub {
     /* 0x168 */ void *unk168;
 } UnkBigSub;
 
-/* The scene (game_31DE60's UnkScene, D_00486518). */
+/* The scene (game_31DE60's UnkScene, g_scene). */
 typedef struct UnkBig {
     /* 0x00000 */ char pad00000[0x94];
     /* 0x00094 */ igVisualContext *context;
@@ -273,7 +273,7 @@ void func_002A8F20(UnkCursor *cursor, f32 *q, f32 p1x, f32 p1y, f32 p2x, f32 p2y
 f32 func_002A9350(UnkCursor *cursor, f32 r, f32 x, f32 y);
 void func_002A9150(UnkCursor *cursor, f32 phi, f32 *axis, f32 *q);
 
-extern UnkBig *D_00486518;
+extern UnkBig *g_scene;
 extern UnkTimedObj D_00486550;
 extern UnkTimedObj D_004866A8;
 /* The 16 keys whose bits func_002AA8E0 and func_002AA950 set and clear. */
@@ -296,15 +296,15 @@ void func_001DAA00(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 n
 void func_001DBAC0(s32 arg0, s32 arg1);
 void func_00322A80(void *object, s32 flags);
 void func_002A8120(UnkView *view);
-UnkRefSlot *func_002A8AA0(UnkRefSlot *slot, UnkRefObject *object);
+UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object);
 void func_002AA750(UnkBig *big, s32 which);
 void func_002A94E0(void *arg0, UnkVec4 *v);
 void *func_002A8DD0(void *arg0);
 void func_002A8D60(s32 arg0, s32 arg1);
-void func_002A8D70(f32 degrees);
-void func_002A8D90(f32 degrees);
-UnkVec3 *func_002A8DB0(UnkVec3 *v, f32 x, f32 y, f32 z);
-UnkVec4 *func_002A8DE0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w);
+void math_sin_deg(f32 degrees);
+void math_cos_deg(f32 degrees);
+UnkVec3 *vec3_set(UnkVec3 *v, f32 x, f32 y, f32 z);
+UnkVec4 *vec4_set(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w);
 s32 func_002A8E00(void);
 s32 func_002A8E10(void);
 u8 func_002A8E20(void);
@@ -557,7 +557,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A89A0);
 
 /* Assigns `object` to a reference slot: takes a reference on the new object and drops the one
  * held on the old (the inlined smart pointer assignment). */
-UnkRefSlot *func_002A8AA0(UnkRefSlot *slot, UnkRefObject *object) {
+UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object) {
     UnkRefObject *old;
 
     if (object != NULL) {
@@ -589,15 +589,15 @@ void func_002A8D60(s32 arg0, s32 arg1) {
     func_001DBAC0(arg1, arg0);
 }
 
-void func_002A8D70(f32 degrees) {
+void math_sin_deg(f32 degrees) {
     func_001DA850(0.017453292f * degrees);
 }
 
-void func_002A8D90(f32 degrees) {
+void math_cos_deg(f32 degrees) {
     func_001DA430(0.017453292f * degrees);
 }
 
-UnkVec3 *func_002A8DB0(UnkVec3 *v, f32 x, f32 y, f32 z) {
+UnkVec3 *vec3_set(UnkVec3 *v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -608,7 +608,7 @@ void *func_002A8DD0(void *arg0) {
     return arg0;
 }
 
-UnkVec4 *func_002A8DE0(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
+UnkVec4 *vec4_set(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -793,22 +793,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9900);
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9A00);
 
 extern "C" bool func_002A9B80(void) {
-    return !(D_00486518->sub.flags & 0x10000);
+    return !(g_scene->sub.flags & 0x10000);
 }
 
 #ifdef NON_MATCHING
 extern "C" {
 extern void *D_00503A40;
-extern void *D_004877F0;
+extern void *g_camera_nodes;
 extern void *D_005040E8;
-extern void *D_004869B0;
+extern void *g_stage;
 extern void *D_005032D0;
 extern void *D_004FDFD0;
 extern void *D_004FE0D0;
 void func_003776C0(void *p);
 void func_002B4A40(void *p);
 void func_003794F0(void *p);
-void func_002AC3B0(void *p);
+void stage_update(void *p);
 void func_003402E0(void *p);
 void func_00305DA0(void *p);
 void func_00304800(void);
@@ -822,14 +822,14 @@ extern "C" void func_002A9BB0(void) {
     if (D_00503A40 != NULL) {
         func_003776C0(D_00503A40);
     }
-    if (D_004877F0 != NULL) {
-        func_002B4A40(D_004877F0);
+    if (g_camera_nodes != NULL) {
+        func_002B4A40(g_camera_nodes);
     }
     if (D_005040E8 != NULL) {
         func_003794F0(D_005040E8);
     }
-    if (D_004869B0 != NULL) {
-        func_002AC3B0(D_004869B0);
+    if (g_stage != NULL) {
+        stage_update(g_stage);
     }
     if (D_005032D0 != NULL) {
         func_003402E0(D_005032D0);
@@ -843,10 +843,10 @@ extern "C" void func_002A9BB0(void) {
     }
     func_00320810();
     {
-        u32 *bits = &D_00486518->unk18474;
+        u32 *bits = &g_scene->unk18474;
 
         if (*bits & 0xDF) {
-            UnkBigSub *sub = &D_00486518->sub;
+            UnkBigSub *sub = &g_scene->sub;
 
             if (!(sub->flags & 0x10000) && sub->unk147 == 0) {
                 *bits &= ~0xFF;
@@ -912,7 +912,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9E20);
 extern "C" {
 void func_00321DB0(UnkBig *scene);
 void func_003224B0(UnkBig *scene);
-u16 func_00322090(UnkBig *scene, s32 light);
+u16 scene_draw_light_lists(UnkBig *scene, s32 light);
 void func_00321F60(UnkBig *scene, u32 bits);
 void func_0031DE60(void *mgr);
 extern void *D_004FE0D0;
@@ -928,17 +928,17 @@ extern "C" void func_002AA4B0(UnkBig *scene, s32 light) {
             scene->context->vfunc2B4(2);
         }
         func_003224B0(scene);
-        D_00486518->context->vfunc370(false);
-        func_00322090(scene, light);
+        g_scene->context->vfunc370(false);
+        scene_draw_light_lists(scene, light);
         if (D_004FE0D0 != NULL) {
             func_0031DE60(D_004FE0D0);
         }
-        func_00321F60(D_00486518, 0);
-        D_00486518->context->vfunc1C8(0, false);
-        D_00486518->context->vfunc25C(4);
-        D_00486518->context->vfunc264(5);
-        D_00486518->context->vfunc398(true);
-        D_00486518->context->vfunc370(true);
+        func_00321F60(g_scene, 0);
+        g_scene->context->vfunc1C8(0, false);
+        g_scene->context->vfunc25C(4);
+        g_scene->context->vfunc264(5);
+        g_scene->context->vfunc398(true);
+        g_scene->context->vfunc370(true);
     }
 }
 

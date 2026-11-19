@@ -3,7 +3,7 @@
 #include "game/actor.h"
 #include "game/shop.h"
 #include "game/battle.h"
-extern "C" s32 func_0032E310(s32 code, s32 start);
+extern "C" s32 actor_resolve_code(s32 code, s32 start);
 
 /* The board D_005033A0 as this unit sees it (game/board.h has the full view). */
 typedef struct UnkCell38B {
@@ -112,11 +112,11 @@ void func_003D73D0(void);
 extern "C" s32 func_0038B320(void) {
     u8 *p = &D_0048FD40.code[D_0048FD40.pos];
 
-    if ((D_004934C8.mask & 1) && D_00503230.current == 0) {
+    if ((g_actor_set.mask & 1) && D_00503230.current == 0) {
         D_0048FD40.pos += (s16)((p[1] << 8) | p[0]);
         return 1;
     }
-    if ((D_004934C8.mask & 0x10000) && D_00503230.current == 16) {
+    if ((g_actor_set.mask & 0x10000) && D_00503230.current == 16) {
         D_0048FD40.pos += (s16)((p[1] << 8) | p[0]);
         return 1;
     }
@@ -125,18 +125,18 @@ extern "C" s32 func_0038B320(void) {
 }
 
 extern "C" s32 func_0038B400(void) {
-    func_003D6FC0(&D_004934C8, D_0048FD40.code[D_0048FD40.pos], 1);
+    func_003D6FC0(&g_actor_set, D_0048FD40.code[D_0048FD40.pos], 1);
     D_0048FD40.pos++;
     return 1;
 }
 
 s32 func_0038B460(void) {
-    func_003D6FC0(&D_004934C8.mask, D_0048FD40.code[D_0048FD40.pos], 0);
+    func_003D6FC0(&g_actor_set.mask, D_0048FD40.code[D_0048FD40.pos], 0);
     D_0048FD40.pos++;
     return 1;
 }
 
-/* Script opcode: sets bit i of D_004934C8 for each placed actor i whose cell has the id read
+/* Script opcode: sets bit i of g_actor_set for each placed actor i whose cell has the id read
  * from the script (two bytes, low first). */
 extern "C" s32 func_0038B4C0(void) {
     UnkActor *actor = D_004FEA30;
@@ -150,7 +150,7 @@ extern "C" s32 func_0038B4C0(void) {
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {
             if ((&cells[(s32)(actor->cur.pos.z / 10.0f) * w])[(s32)(actor->cur.pos.x / 10.0f)].id == (u16)id) {
-                D_004934C8.mask |= 1 << i;
+                g_actor_set.mask |= 1 << i;
             }
         }
     }
@@ -158,7 +158,7 @@ extern "C" s32 func_0038B4C0(void) {
     return 1;
 }
 
-/* Sets bit i of D_004934C8 for each placed actor i whose cell is not blocked. */
+/* Sets bit i of g_actor_set for each placed actor i whose cell is not blocked. */
 extern "C" s32 func_0038B5C0(void) {
     UnkActor *actor = D_004FEA30;
     s32 i;
@@ -169,7 +169,7 @@ extern "C" s32 func_0038B5C0(void) {
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {
             if (!(&cells[(s32)(actor->cur.pos.z / 10.0f) * w])[(s32)(actor->cur.pos.x / 10.0f)].blocked) {
-                D_004934C8.mask |= 1 << i;
+                g_actor_set.mask |= 1 << i;
             }
         }
     }
@@ -180,7 +180,7 @@ extern "C" s32 func_0038B5C0(void) {
  * owner of the selected actor's card, else steps over the three bytes. */
 extern "C" s32 func_0038B690(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    u8 slot = func_0032E310(D_00503230.selected, 0);
+    u8 slot = actor_resolve_code(D_00503230.selected, 0);
 
     if (op[0] == D_004FEA30[slot].info->owner) {
         D_0048FD40.pos += (u16)((op[2] << 8) | op[1]);
@@ -246,8 +246,8 @@ s32 func_0038B810(void) {
     UnkActor *actor;
 
     if (*p == 0) {
-        D_004934C8.menu.index = 0;
-        D_004934C8.menu.unk04 = 0;
+        g_actor_set.menu.index = 0;
+        g_actor_set.menu.unk04 = 0;
         D_004934ED.value = 0;
     }
     start = 0;
@@ -288,9 +288,9 @@ s32 func_0038B810(void) {
     func_003D7310(D_004933B0);
     func_003D73D0();
     if (*p == 0) {
-        D_00503230.current = D_004933B0[D_004934C8.menu.index];
+        D_00503230.current = D_004933B0[g_actor_set.menu.index];
     }
-    D_004934C8.menu.count = count;
+    g_actor_set.menu.count = count;
     D_0048FD40.pos++;
     return 1;
 }
@@ -315,7 +315,7 @@ void func_003D71A0(s32 a, s32 b, s32 c);
 void func_003D7310(u8 *order);
 void func_003D73D0(void);
 }
-/* Script opcode: sorts the D_004934C8.menu.count cards of the list D_004934B0 by a key of the
+/* Script opcode: sorts the g_actor_set.menu.count cards of the list D_004934B0 by a key of the
  * side op[0]'s sort mode (0xFF: mode 0): modes 0-7 rank the card's 0x136 byte from that mode,
  * 8 to 12 pick a stat; writes the order to D_004933B0 and resets the menu position. */
 extern "C" s32 func_0038BA40(void) {
@@ -330,8 +330,8 @@ extern "C" s32 func_0038BA40(void) {
         mode = D_004FDFD0->sides[op[0]]->unk0A;
     }
     temp.info = &temp.infoData;
-    func_003D7090(D_004934C8.menu.count);
-    for (i = 0; i < D_004934C8.menu.count; i++) {
+    func_003D7090(g_actor_set.menu.count);
+    for (i = 0; i < g_actor_set.menu.count; i++) {
         u16 id = D_004934B0[i].id;
 
         temp.info->id = id;
@@ -363,8 +363,8 @@ extern "C" s32 func_0038BA40(void) {
             }
         }
     }
-    D_004934C8.menu.index = 0;
-    D_004934C8.menu.unk04 = 0;
+    g_actor_set.menu.index = 0;
+    g_actor_set.menu.unk04 = 0;
     func_003D71A0(1, 0, 0);
     func_003D7310(D_004933B0);
     func_003D73D0();

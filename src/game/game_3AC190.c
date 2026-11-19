@@ -140,7 +140,7 @@ void func_002B0870(UnkCamNode *cam, void *angles, s32 time, s32 mode);
 void func_002B2860(UnkCamNode *cam, s32 time, s32 mode, f32 value);
 u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 kind, s32 arg);
 void func_00338EA0(UnkStageEntry *entry, s32 arg1);
-void func_0036DCC0(u8 mode, s32 arg);
+void camera_set_state(u8 mode, s32 arg);
 void func_003A4780(UnkPanelItem *item, s32 arg);
 void func_003A4A80(UnkPanelItem *item);
 void func_003A4AE0(UnkPanelItem *item);
@@ -162,9 +162,9 @@ s32 func_003ADF10(void); s32 func_003ADF20(void); s32 func_003ADF30(void); s32 f
 s32 func_003ADF50(void); s32 func_003ADF60(void); s32 func_003ADF70(void); s32 func_003ADF80(void);
 s32 func_003ADF90(void); s32 func_003ADFA0(void); s32 func_003ADFD0(void); s32 func_003AE050(void);
 s32 func_003AE0F0(void); s32 func_003AE180(void); s32 func_003AE2E0(void); s32 func_003AE3E0(void);
-s32 func_003AE470(void); s32 func_003AE500(void); s32 func_003AE610(void); s32 func_003AE6C0(void);
+s32 script_op_panel_call(void); s32 func_003AE500(void); s32 func_003AE610(void); s32 func_003AE6C0(void);
 s32 func_003AE7C0(void); s32 func_003AE940(void); s32 func_003AEC20(void); s32 func_003AF810(void);
-s32 func_003AF840(void); s32 func_003AFAF0(void); s32 func_003AFC10(void); s32 func_003AFC30(void);
+s32 func_003AF840(void); s32 script_op_cam_restore(void); s32 func_003AFC10(void); s32 func_003AFC30(void);
 s32 func_003AFC50(void); s32 func_003AFC80(void); s32 func_003B02E0(void);
 s32 func_003B1040(void); s32 func_003B1110(void);
 s32 func_003B1500(void); s32 func_003B1780(void); s32 func_003B18C0(void);
@@ -200,10 +200,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AC280);
 #ifdef NON_MATCHING
 /* NonMatching: the cell height index (the game divides z by 10 before x, mult z by the width) and one loop scheduling swap; see docs/hard-functions.md */
 extern "C" {
-extern u8 D_0050323B;
+extern u8 g_current_actor;
 void func_00364820(u8 index, s32 arg1);
 s32 func_002B75F0(s32 range);
-s32 func_002AC000(UnkStage *stage, s32 id, s32 start);
+s32 stage_find_id(UnkStage *stage, s32 id, s32 start);
 u16 func_002AF9B0(u16 id);
 void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
@@ -227,7 +227,7 @@ extern "C" s32 func_003AC870(void) {
     u16 id;
     s32 i;
 
-    func_00364820(D_0050323B, 1);
+    func_00364820(g_current_actor, 1);
     cell = D_005033A0->cells;
     for (y = 0; y < D_005033A0->sizes[D_005033A0->size][1] && count < 50; y++) {
         for (x = 0; x < D_005033A0->sizes[D_005033A0->size][0] && count < 50; x++) {
@@ -245,8 +245,8 @@ extern "C" s32 func_003AC870(void) {
     fy = 1.25f * D_005033A0->cells[(s32)(fz / 10.0f) * D_005033A0->sizes[D_005033A0->size][0] + (s32)(fx / 10.0f)].height;
     id = func_002AF9B0(raw);
 
-    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
-        UnkStageEntry *entry = D_004869B0->entries[i];
+    for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+        UnkStageEntry *entry = g_stage->entries[i];
         UnkActorVec4 target;
         target.x = fx;
         target.y = fy;
@@ -283,18 +283,18 @@ typedef struct UnkCardPair {
 extern "C" {
 extern UnkCardForm3AC D_0041AB90[];
 extern UnkCardPair D_00423AC0[];
-s32 func_0032E310(s32 arg0, s32 arg1);
+s32 actor_resolve_code(s32 arg0, s32 arg1);
 }
 
 #ifdef NON_MATCHING
 s32 func_003ACF90(void) {
-    UnkActor *actor = &D_004FEA30[func_0032E310(0xFE, 0)];
+    UnkActor *actor = &D_004FEA30[actor_resolve_code(0xFE, 0)];
     u8 type;
     u16 sub;
     u16 pair;
     UnkCardForm3AC *form;
 
-    func_0032E310(0xFB, 0);
+    actor_resolve_code(0xFB, 0);
     type = D_0041AB90[Actor_cardId(actor)].type;
     sub = D_0041AB90[Actor_cardId(actor)].sub;
     form = &D_0041AB90[Actor_cardId(actor)];
@@ -354,12 +354,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003ACF90);
 #endif
 
 extern "C" {
-extern s8 D_004917D8[][8];
+extern s8 g_cell_bonus[][8];
 extern s8 D_00492458[];
 extern s32 D_00505620;
 void func_0036AAD0(UnkBoardView *board, UnkBoardTimer *timer);
 }
-/* Script opcode on the board's timers: with op[0] clear, clears D_004917D8 and D_00492458 and
+/* Script opcode on the board's timers: with op[0] clear, clears g_cell_bonus and D_00492458 and
  * counts every used timer down by one (calling func_0036AAD0 while it is above 1), then starts the
  * scan at -1; else steps the scan: a used timer at zero hands its value to register 0 and is freed
  * (pos += 3), any other one waits (0), and past the last the script jumps to op[1..2] + 3. */
@@ -368,7 +368,7 @@ extern "C" s32 func_003AD2C0(void) {
     s32 i;
 
     if (op[0] == 0) {
-        memset(D_004917D8, 0, 0xC80);
+        memset(g_cell_bonus, 0, 0xC80);
         memset(D_00492458, 0, 8);
         for (i = 0; i < 0x80; i++) {
             if (D_005033A0->timers[i].used && D_005033A0->timers[i].count > 0) {
@@ -716,7 +716,7 @@ s32 func_003AE050(void) {
 /* The stage entry behind a board index. */
 static inline UnkStageEntry *UnkPanelList_entry(s32 index) {
     s32 id = D_005033A0->ids[index];
-    return id < 0 ? NULL : D_004869B0->entries[id];
+    return id < 0 ? NULL : g_stage->entries[id];
 }
 
 s32 func_003AE0F0(void) {
@@ -797,7 +797,7 @@ s32 func_003AE2E0(void) {
     if (y1 >= size[1]) {
         y1 = size[1] - 1;
     }
-    func_003D6D90(&D_004934C8.mask, (u8)x0, (u8)y0, (u8)(x1 - x0 + 1), (u8)(y1 - y0 + 1), 1);
+    func_003D6D90(&g_actor_set.mask, (u8)x0, (u8)y0, (u8)(x1 - x0 + 1), (u8)(y1 - y0 + 1), 1);
     D_0048FD40.pos += 1;
     return 1;
 }
@@ -812,7 +812,7 @@ s32 func_003AE3E0(void) {
     return 1;
 }
 
-s32 func_003AE470(void) {
+s32 script_op_panel_call(void) {
     UnkPanelItem *item = D_005055B8->items[D_005055B8->current];
     if (item != NULL) {
         if (item->script != NULL) {
@@ -886,7 +886,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE6C0);
 #endif
 
 extern "C" {
-s32 func_002AC000(UnkStage *stage, s32 id, s32 start);
+s32 stage_find_id(UnkStage *stage, s32 id, s32 start);
 u16 func_002AF9B0(u16 id);
 void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
@@ -901,8 +901,8 @@ extern "C" s32 func_003AE7C0(void) {
     f32 z = (item->unk11 + item->unk13) * 10 / 2;
     u16 id = func_002AF9B0(raw);
 
-    for (i = func_002AC000(D_004869B0, id, 0); i >= 0; i = func_002AC000(D_004869B0, id, i + 1)) {
-        UnkStageEntry *entry = D_004869B0->entries[i];
+    for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+        UnkStageEntry *entry = g_stage->entries[i];
         UnkActorVec4 target;
         target.x = x;
         target.y = 0.0f;
@@ -928,10 +928,10 @@ s32 func_003AF840(void) {
     if (D_004FE96A & 0x10) {
         return 1;
     }
-    func_002B3100(&D_004877F8->saved, D_004877F8);
+    func_002B3100(&g_camera->saved, g_camera);
     switch (D_005033A0->unk45) {
     case 11:
-        src = (igVec4f *)func_002B0730((UnkPose *)D_004877F8);
+        src = (igVec4f *)func_002B0730((UnkPose *)g_camera);
         rot.x = src->x;
         rot.y = src->y;
         rot.z = src->z;
@@ -944,14 +944,14 @@ s32 func_003AF840(void) {
         } else {
             rot.y = 0.0f;
         }
-        func_002B0870(D_004877F8, &rot, 30, 0);
-        func_002B2860(D_004877F8, 30, 0, 120.0f);
-        func_0036DCC0(D_005033A0->unk45, 0);
+        func_002B0870(g_camera, &rot, 30, 0);
+        func_002B2860(g_camera, 30, 0, 120.0f);
+        camera_set_state(D_005033A0->unk45, 0);
         func_002FF330(10, 0x40, 0, 120.0f);
         D_004FE96A |= 0x10;
         break;
     case 12:
-        src = (igVec4f *)func_002B0730((UnkPose *)D_004877F8);
+        src = (igVec4f *)func_002B0730((UnkPose *)g_camera);
         rot.x = src->x;
         rot.y = src->y;
         rot.z = src->z;
@@ -964,9 +964,9 @@ s32 func_003AF840(void) {
         } else {
             rot.y = 0.0f;
         }
-        func_002B0870(D_004877F8, &rot, 30, 0);
-        func_002B2860(D_004877F8, 30, 0, 170.0f);
-        func_0036DCC0(D_005033A0->unk45, 0);
+        func_002B0870(g_camera, &rot, 30, 0);
+        func_002B2860(g_camera, 30, 0, 170.0f);
+        camera_set_state(D_005033A0->unk45, 0);
         func_002FF330(10, 0x40, 0, 120.0f);
         D_004FE96A |= 0x10;
         break;
@@ -976,21 +976,21 @@ s32 func_003AF840(void) {
     return 1;
 }
 
-s32 func_003AFAF0(void) {
+s32 script_op_cam_restore(void) {
     if (!(D_004FE96A & 0x10)) {
         return 1;
     }
     switch (D_005033A0->unk45) {
     case 11:
     case 23:
-        func_002B0870(D_004877F8, func_002B0730(&D_004877F8->saved), 12, 0);
-        func_002B2860(D_004877F8, 12, 0, D_004877F8->savedUnk84);
+        func_002B0870(g_camera, func_002B0730(&g_camera->saved), 12, 0);
+        func_002B2860(g_camera, 12, 0, g_camera->savedUnk84);
         D_004FE96A &= 0xEF;
         break;
     case 12:
     case 24:
-        func_002B0870(D_004877F8, func_002B0730(&D_004877F8->saved), 12, 0);
-        func_002B2860(D_004877F8, 12, 0, D_004877F8->savedUnk84);
+        func_002B0870(g_camera, func_002B0730(&g_camera->saved), 12, 0);
+        func_002B2860(g_camera, 12, 0, g_camera->savedUnk84);
         D_004FE96A &= 0xEF;
         break;
     case 13:
@@ -1012,7 +1012,7 @@ s32 func_003AFC30(void) {
 s32 func_003AFC50(void) {
     u8 mode = D_005033A0->unk47;
     D_005033A0->unk45 = mode;
-    func_0036DCC0(mode, 0);
+    camera_set_state(mode, 0);
     return 1;
 }
 

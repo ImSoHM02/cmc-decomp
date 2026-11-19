@@ -76,7 +76,7 @@ struct UnkLightSet {
     static void operator delete(void *object) { func_0014F780(object); }
 };
 
-/* The scene object D_00486518 (view). */
+/* The scene object g_scene (view). */
 typedef struct UnkScene {
     /* 0x00 */ char pad00[0x80];
     /* 0x80 */ igVec4f clear;
@@ -200,7 +200,7 @@ inline s32 UnkGridBoard_index(UnkGridBoard *board, s32 x, s32 z) {
 
 extern "C" {
 
-extern UnkScene *D_00486518;
+extern UnkScene *g_scene;
 extern UnkMarker D_004FE910;
 extern igVec3f D_00437308;
 extern s32 D_004FE878;
@@ -221,7 +221,7 @@ void func_002B0870(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
 void func_002B03F0(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
 igVec4f *func_002B0730(UnkTransform *pose);
 void func_003777F0(UnkActor *actor);
-s32 func_0032E310(s32 code, s32 start);
+s32 actor_resolve_code(s32 code, s32 start);
 void __ct__10UnkIntListFv(void *p);
 void __dt__10UnkIntListFv(void *p, s32 flags);
 igObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
@@ -289,7 +289,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__9UnkEffectFi);
 
 UnkEffect *func_00323F90(UnkEffect *effect, s32 flags) {
     if (effect) {
-        func_00214590(D_00486518->group, effect->ref14._ptr);
+        func_00214590(g_scene->group, effect->ref14._ptr);
         if (effect->ref14._ptr) {
             igObjectRef::release(effect->ref14._ptr);
         }
@@ -372,7 +372,7 @@ extern "C" void func_00324DA0(UnkEffectList *list, s32 entry, s32 value) {
     s32 i;
 
     list->unk00 = entry;
-    func_003170D0(D_004869B0->entries[entry]->unkC0, NULL, func_00324990, &arg);
+    func_003170D0(g_stage->entries[entry]->unkC0, NULL, func_00324990, &arg);
     for (i = 0; i < 16; i++) {
         UnkEffect *effect = list->effects[i];
         if (effect == NULL) {
@@ -410,12 +410,12 @@ extern "C" void func_00324E50(UnkEffectList *list, s32 id, s32 show) {
             if (!(effect->flags & 1)) {
                 effect->flags &= ~2;
                 effect->flags |= 1;
-                func_00214250(D_00486518->group, effect->ref14._ptr);
+                func_00214250(g_scene->group, effect->ref14._ptr);
             }
         } else {
             if (effect->flags & 1) {
                 effect->flags &= ~1;
-                func_00214590(D_00486518->group, effect->ref14._ptr);
+                func_00214590(g_scene->group, effect->ref14._ptr);
             }
         }
     }
@@ -654,10 +654,10 @@ void func_00325810(UnkLight *light) {
     if (light->flags & 0x80000000) {
         switch (light->type) {
         case 0:
-            busy = func_002B5EE0((u32)light, (u32)light + 0x48);
+            busy = anim_find_in_range((u32)light, (u32)light + 0x48);
             break;
         case 1:
-            busy = func_002B5EE0((u32)light, (u32)light + 0x48);
+            busy = anim_find_in_range((u32)light, (u32)light + 0x48);
             break;
         }
         if (light->flags & 1) {
@@ -897,7 +897,7 @@ s32 func_00326840(UnkLightSet *set, void *child) {
 #ifdef NON_MATCHING
 void func_00326870(UnkLightSet *set, UnkRgba color) {
     f32 b = (u32)color.b / 255.0f;
-    UnkScene *scene = D_00486518;
+    UnkScene *scene = g_scene;
     scene->clear.x = (u32)color.r / 255.0f;
     scene->clear.y = (u32)color.g / 255.0f;
     scene->clear.z = b;
@@ -951,7 +951,7 @@ void func_00326A50(void) {
     angles2.z = 0.0f;
     angles2.w = 1.0f;
     func_002B0870(to, &angles2, 0x32, 0);
-    actor = &D_004FEA30[func_0032E310(0x1D, 0)];
+    actor = &D_004FEA30[actor_resolve_code(0x1D, 0)];
     if (actor->flags & 1) {
         angles3.x = 0.0f;
         angles3.y = angle;
@@ -1230,7 +1230,7 @@ void func_0032A620(UnkActor *actor) {
 
 void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle) {
     if (actor->flags & 1) {
-        UnkStageEntry *entry = D_004869B0->entries[actor->entry];
+        UnkStageEntry *entry = g_stage->entries[actor->entry];
         igVec4f p;
         igVec4f angles;
         f32 scale;
@@ -1287,8 +1287,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032ACF0);
 extern "C" {
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void func_00377DB0(UnkActor *actor, s32 slot);
-void func_0032B350(UnkActor *actor, s32 slot, s32 index);
-s32 func_002AE340(UnkStage *stage, s32 slot);
+void actor_effect_remove(UnkActor *actor, s32 slot, s32 index);
+s32 stage_entry_stop_chain(UnkStage *stage, s32 slot);
 }
 #ifdef NON_MATCHING
 void func_0032B020(UnkActor *actor, s32 slot) {
@@ -1324,7 +1324,7 @@ void func_0032B020(UnkActor *actor, s32 slot) {
         actor->unk1D0 = 0;
     }
     for (i = 0; i < 8; i++) {
-        func_0032B350(actor, slot, i);
+        actor_effect_remove(actor, slot, i);
         if (slot == 0) {
             break;
         }
@@ -1332,7 +1332,7 @@ void func_0032B020(UnkActor *actor, s32 slot) {
     func_00377DB0(actor, slot);
     for (i = 0; i < 8; i++) {
         if (ids[i] != 0xFF) {
-            func_002AE340(D_004869B0, ids[i]);
+            stage_entry_stop_chain(g_stage, ids[i]);
             ids[i] = 0xFF;
         }
         if (slot == 0) {

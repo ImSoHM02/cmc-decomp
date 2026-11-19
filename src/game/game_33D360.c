@@ -124,7 +124,7 @@ extern igMetaObject *_Meta__19igBlendFunctionAttr;
 
 void *func_0014F420(u32 size);
 void func_0014F780(void *p);
-s32 func_002B5EE0(u32 start, u32 end);
+s32 anim_find_in_range(u32 start, u32 end);
 void func_0033D810(UnkSlot33D *slot);
 void func_0033EC40(UnkLight *light);
 void func_0033F4F0(UnkLight *light);
@@ -156,7 +156,7 @@ typedef struct UnkDrawState33D {
     /* 0x2D */ char pad2D[3];
 } UnkDrawState33D;
 
-/* The game's renderer (D_00486518; game_31DE60's UnkScene, the fields used here). */
+/* The game's renderer (g_scene; game_31DE60's UnkScene, the fields used here). */
 typedef struct UnkRenderer33D {
     /* 0x00000 */ char pad00[0x94];
     /* 0x00094 */ igVisualContext *context;
@@ -170,7 +170,7 @@ typedef struct UnkRenderer33D {
 } UnkRenderer33D;
 
 extern "C" {
-extern UnkRenderer33D *D_00486518;
+extern UnkRenderer33D *g_scene;
 s32 func_00160B00(igObject *object, igMetaObject *meta);
 void func_001B3A40(igPsx2VisualContext *context, int handle);
 void func_0014F610(void *p);
@@ -183,7 +183,7 @@ void func_0033D360(UnkTexture *set) {
     s32 i;
 
     if ((set->flags & 1) && (set->flags & 2)) {
-        current = D_00486518->context;
+        current = g_scene->context;
         if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
             cast = (igPsx2VisualContext *)current;
         } else {
@@ -320,7 +320,7 @@ static inline void func_0033D8E0_set(UnkVec4f33D *v, f32 x, f32 y, f32 z, f32 w)
 
 /* Sets a texture's two visual-context modes (0x21C, 0x224) on or off. */
 static inline void func_0033D8E0_mode(UnkSlot33D *slot, int on) {
-    igVisualContext *context = D_00486518->context;
+    igVisualContext *context = g_scene->context;
     UnkTexture *tex = slot->unk68;
 
     context->vfunc21C(tex->texture, on);
@@ -514,7 +514,7 @@ UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     if (!(quad->flags & 1)) {
         return NULL;
     }
-    scene = D_00486518;
+    scene = g_scene;
     vertices = scene->vertices;
     start = scene->vertexCount;
     scene->vertexCount += 4;
@@ -548,7 +548,7 @@ UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
         set->clut = cast;
         set->clutHandle = set->clutHandles[clut];
     }
-    scene = D_00486518;
+    scene = g_scene;
     cmd = &scene->cmds[scene->cmdCount++];
     cmd->type = 3;
     cmd->user = NULL;
@@ -561,7 +561,7 @@ UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     cmd->flags = flags & 0x60000000;
     cmd->texture = quad->cluts->texture;
     cmd->unk24 = quad->cluts->clutHandle;
-    func_00322500(D_00486518, list, cmd);
+    func_00322500(g_scene, list, cmd);
     return cmd;
 }
 
@@ -591,7 +591,7 @@ extern "C" bool func_0033E690(UnkBankEntry33D *entry) {
     if (!(entry->flags & 1)) {
         return false;
     }
-    return func_002B5EE0((u32)entry, (u32)(entry + 1)) ? 1 : 0;
+    return anim_find_in_range((u32)entry, (u32)(entry + 1)) ? 1 : 0;
 }
 
 extern "C" void func_0033FAA0(UnkLight *light);
@@ -853,7 +853,7 @@ extern "C" void func_0033FAA0(UnkLight *light);
 extern "C" u32 func_0033FA90(UnkLightColor *obj);
 extern "C" u32 func_0033F8A0(UnkLightColor *c);
 extern "C" void func_0033DD40(UnkSlot33D *slot, u32 *colors, u16 arg2, u16 arg3);
-extern "C" void func_0031F830(UnkLightColor *c, u32 *out);
+extern "C" void colornode_get_color(UnkLightColor *c, u32 *out);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F5D0);
 
@@ -1055,7 +1055,7 @@ extern "C" void func_00340390(UnkRec33D *rec) {
         shown = func_00340390_shown(light);
         if (shown) {
             if (!(light->flags & 0xE000) && !(light->flags & 0x100000) && !(light->flags & 0x4000000)) {
-                func_00322590(D_00486518, light->level, &light->unk78);
+                func_00322590(g_scene, light->level, &light->unk78);
             }
         }
     }
@@ -1104,8 +1104,8 @@ extern "C" s32 func_003404D0(UnkRec33D *rec) {
         if (shown) {
             if (!(light->flags & 0xE000) && (light->flags & 0x100000)) {
                 if (context == NULL) {
-                    context = D_00486518->context;
-                    func_003224B0(D_00486518);
+                    context = g_scene->context;
+                    func_003224B0(g_scene);
                 }
                 drawn = (UnkLight *)rec->unk0[i];
                 u32 flags = drawn->flags;

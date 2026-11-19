@@ -113,7 +113,7 @@ game/game_37E970	func_00380D50,func_00380E00	compiler	3	123
 game/game_37E970	func_003813A0	colour		124
 game/game_37E970	func_003817E0,func_003855F0	compiler	9	125
 game/game_37E970	func_00384120	compiler	21	126
-game/game_37E970	func_00384200,func_003842E0	colour		127
+game/game_37E970	script_next_player,func_003842E0	colour		127
 game/game_3B8680	func_003B9350	colour		128
 game/game_3B8680	func_003BA0B0	compiler	15	129
 game/game_3B8680	func_003B9F20	compiler	15	130
@@ -178,8 +178,8 @@ game/game_378090	func_0037D7B0	struct		188
 game/game_3B1960	func_003B1960	compiler	1	189
 game/game_3B1960	func_003B2DF0	colour		190
 game/game_3B1960	func_003B4720	compiler	1	191
-game/game_2AB7A0	func_002AF930	struct		192
-game/game_2B2C00	func_002B4B50	struct		193
+game/game_2AB7A0	entry_find_free_id	struct		192
+game/game_2B2C00	camera_nodes_find	struct		193
 game/game_2B2C00	func_002B76A0	struct		194
 game/game_317E20	func_00318810	type		195
 game/game_2A7270	func_002AA750	struct		196
@@ -193,7 +193,7 @@ game/game_39B9F0	func_003A4E30,func_003A4EA0	compiler	3	203
 game/game_337FF0	func_0033BB80	sched		204
 game/game_337FF0, game/game_33D360	func_0033C4A0	slot		205
 game/game_340C20	func_00340E90,func_003411A0,func_00341640	type		206
-game/game_2AB7A0	func_002AF500	compiler	7	207
+game/game_2AB7A0	fader_update	compiler	7	207
 game/game_2AB7A0	func_002AF9B0,func_002AFAA0	type		208
 game/game_2AB7A0	func_002AFB60	type		209
 game/game_3D4F40	func_003D4FA0,func_003D52B0,func_003D5760	type		210
@@ -202,15 +202,15 @@ game/game_3D6B00	func_003D7810,func_003D78D0,func_003D7C20,func_003D7DF0	colour	
 game/game_3D6B00	func_003D7090,func_003D7E60,func_003D8200	sched		213
 game/game_3D6B00	func_003D7B40,func_003D7EB0,func_003D82D0	slot		214
 game/game_3D4F40	func_003D5F30	stack		215
-several	func_002B4DA0,func_002C7AA0,func_002E7D50,func_002B27F0	struct		216
-game/game_36DCC0, game_36EB00	func_0036DCC0,func_00371F40	struct		217
+several	value_read,func_002C7AA0,func_002E7D50,func_002B27F0	struct		216
+game/game_36DCC0, game_36EB00	camera_set_state,func_00371F40	struct		217
 game/game_36DCC0	func_0036DF60,func_0036E010	compiler	21	218
-game/game_36DCC0	func_0036E150	slot		219
+game/game_36DCC0	camera_debug_update	slot		219
 game/game_36DCC0	func_0036EA00	struct		220
 game/game_36EB00	func_0036EFB0,func_0036F370	type		221
 game/game_36EB00	func_00370540	struct		222
-game/game_36EB00	func_00370720,func_00370D30	compiler	7	223
-game/game_36EB00	func_00370A90,func_00371100,func_003711D0,func_00371350,func_00371580,func_003716B0,func_00370FA0	compiler	7	224
+game/game_36EB00	sound_play,func_00370D30	compiler	7	223
+game/game_36EB00	sound_stop,func_00371100,func_003711D0,func_00371350,func_00371580,func_003716B0,func_00370FA0	compiler	7	224
 game/game_36EB00	func_00373130,func_003731F0	colour		225
 game/game_36EB00	func_00371840,func_00373530,func_00371980,func_00373750	struct		226
 game/game_36EB00	func_00372060	colour		227
@@ -224,17 +224,17 @@ game/game_341B00	func_00341CB0,func_00341D70	struct		234
 game/game_341B00	func_00342C40	sched		235
 game/game_341B00	func_00342ED0	struct		236
 game/game_341B00	func_00343AF0	type		237
-game/game_341B00	func_00349090,func_00349E60	colour		238
+game/game_341B00	func_00349090,packet_put_box	colour		238
 game/game_341B00	func_00349C20	colour		239
 alchemy/alchemy_18D5C0	readPad__16igPsx2ControllerFP18igInterfaceManager	colour		240
 alchemy/alchemy_18D5C0	init__23igPsx2ControllerManagerFP8igWindow	stack		241
-game/game_32B1C0	func_0032B1C0,func_0032B350	struct		242
+game/game_32B1C0	actor_effect_add,actor_effect_remove	struct		242
 game/game_32B1C0	func_0032BFF0	compiler	24	243
 game/game_32B1C0	func_0032C250,func_0032C2A0,func_0032E100,func_0032DBD0	compiler	7	244
-game/game_32B1C0	func_0032C5D0,func_0032D1A0,func_0032D2F0,func_0032D420,func_0032DE30,func_0032E030,func_0032E440	struct		245
+game/game_32B1C0	func_0032C5D0,actors_init,actor_reset,actor_spawn,actor_remove,actor_find_free,actors_update	struct		245
 game/game_32B1C0	func_0032D150	sched		246
 game/game_32B1C0	func_0032B620,func_0032C6C0,func_0032D6F0	compiler	7	247
-game/game_32E630	func_0032E640,func_0032E6C0,func_0032E790,func_0032F180	struct		248
+game/game_32E630	func_0032E640,func_0032E6C0,refarray_clear,func_0032F180	struct		248
 game/game_32E630	func_0032F510	sched		249
 game/game_32E630	func_00331060,func_00331140	type		250
 game/game_32E630	func_003330F0,func_00333900	sched		251
@@ -245,7 +245,7 @@ game/game_32E630	__dt__8UnkTrackFv	slot		255
 game/game_32E630	func_00336380	compiler	11	256
 game/game_3D3290	func_003D33C0,func_003D3A90,func_003D3B40,func_003D3BD0,func_003D3C80,func_003D3E00,func_003D4410,func_003D4610,func_003D4790,func_003D48A0,func_003D49B0	slot		257
 game/game_3D3290 (`func_003C4080`: game/game_3BC880)	func_003C4080,func_003D4AC0,func_003D4B80,func_003D4E10	struct		258
-game/game_3D3290 (`func_003C6EB0`: game/game_3BC880)	func_003C6EB0,func_003D4CA0,func_003D4CD0	type		259
+game/game_3D3290 (`board_square_colour`: game/game_3BC880)	board_square_colour,func_003D4CA0,func_003D4CD0	type		259
 game/game_3D3290	func_003D3FC0	struct		260
 game/game_35A5E0	func_0035A690	compiler	11	261
 game/game_35A5E0	func_0035CB90,func_0035CD70,func_0035E3E0,func_0035E540,func_0035E650,func_0035E730,func_0035E810,func_0035E910,func_0035EA20,func_0035EC40,func_0035ECB0,func_0035EFE0,func_00360D70,func_00360DF0,func_00361A70,func_00363B20	compiler	28	262
@@ -254,23 +254,23 @@ game/game_35A5E0	func_0035E1D0,func_0035F770	slot		264
 game/game_35A5E0	func_00361920	struct		265
 game/game_35A5E0	func_003646D0,func_00364D60,func_003651C0	struct		266
 game/game_35A5E0	func_00364ED0	compiler	7	267
-game/game_2AB7A0	func_002ABFC0,func_002AC000,func_002AC070,func_002AC200,func_002AC3B0,func_002AC6D0,func_002AC750,func_002AC7A0,func_002AC910,func_002ACA80,func_002ACC40,func_002ADD50,func_002ADE70,func_002ADF00,func_002AE180,func_002AE340,func_002AE5A0,func_002AE6C0	struct		268
+game/game_2AB7A0	stage_find_entry,stage_find_id,memfile_add,memfile_free,stage_update,stage_find_clip,func_002AC750,stage_start_clip,func_002AC910,func_002ACA80,func_002ACC40,func_002ADD50,func_002ADE70,stage_entry_create_parts,func_002AE180,stage_entry_stop_chain,pose_follow,stage_clips_loading	struct		268
 game/game_2AB7A0	__ct__8UnkStageFv	compiler	11	269
-game/game_2AB7A0	func_002AF070,func_002AF0F0,func_002AF190,func_002AEA30,func_002AEBA0	type		270
-game/game_2AB7A0	func_002AE720,func_002AF410	sched		271
+game/game_2AB7A0	func_002AF070,func_002AF0F0,func_002AF190,func_002AEA30,entry_place_at_camera	type		270
+game/game_2AB7A0	func_002AE720,fader_spawn	sched		271
 game/game_2AB7A0	func_002AD130	type		272
 game/game_31DE60	__ct__8UnkSceneFv	compiler	16	273
-game/game_31DE60	func_0031DE60,func_0031DED0,func_0031E9E0,func_0031EA60,func_0031EAB0,func_0031EAF0,func_00320250,func_00320810,func_00320930,func_003219C0,func_00321BA0,func_00321CF0,func_00322090,func_00322340,func_00322AF0,func_00322DA0,func_00321470	struct		274
+game/game_31DE60	func_0031DE60,func_0031DED0,func_0031E9E0,func_0031EA60,func_0031EAB0,func_0031EAF0,func_00320250,func_00320810,func_00320930,func_003219C0,func_00321BA0,func_00321CF0,scene_draw_light_lists,func_00322340,func_00322AF0,func_00322DA0,func_00321470	struct		274
 game/game_31DE60	func_0031F700,func_0031FA20,func_0031FC20	compiler	14	275
-game/game_31DE60	func_0031F830	compiler	17	276
-game/game_31DE60	func_0031FF90,func_003200A0,func_00320430,func_003204E0,func_00320530,func_00321D60,func_00321DB0,func_00322640,func_00322940,func_00322BC0,func_00322FC0	sched		277
-game/game_31DE60	func_00320640	struct		278
+game/game_31DE60	colornode_get_color	compiler	17	276
+game/game_31DE60	func_0031FF90,func_003200A0,func_00320430,func_003204E0,func_00320530,func_00321D60,func_00321DB0,scene_add_quad,func_00322940,sprite_set_size,func_00322FC0	sched		277
+game/game_31DE60	scene_lights_reset	struct		278
 game/game_31DE60	func_003229E0	compiler	11	279
 game/game_31DE60	func_0031E0E0,func_0031EC60,func_0031F1A0,func_00320A10,func_003230F0	struct		280
 game/game_3BC880	func_003C1750,func_003C17F0,func_003C2690,func_003C2790	compiler	7	281
 game/game_3BC880	func_003C1980,func_003C1CE0,func_003C1E90,func_003C2050,func_003C22A0,func_003C24C0,func_003C28A0	compiler	7	282
 game/game_3BC880	func_003C2F20,func_003C3030,func_003C3130,func_003C31E0,func_003C3730	compiler	7	283
-game/game_3BC880	func_003C35D0,func_003C39D0,func_003C3C10	compiler	7	284
+game/game_3BC880	func_003C35D0,ai_reset,ai_weigh_criteria	compiler	7	284
 game/game_3BC880	func_003C5880,func_003C5980	type		285
 game/game_38C400	func_00393370,func_00393540	compiler	3	286
 game/game_3A63C0	func_003A9A30	colour		287
@@ -278,7 +278,7 @@ game/game_3A63C0	func_003AB020	type		288
 game/game_3BC880	func_003CC4C0	sched		289
 game/game_3BC880	func_003BE560	compiler	1	290
 game/game_317E20	func_00317FB0	type		291
-game/game_317E20	func_003182B0	struct		292
+game/game_317E20	scene_prefix_textures	struct		292
 game/game_317E20	func_00318350	struct		293
 game/game_317E20	func_003185C0	struct		294
 game/game_317E20	func_003188D0,func_003189D0,func_00318A60,func_00318C00	type		295
@@ -325,9 +325,9 @@ game/game_30A050	func_00311C20	colour		336
 game/game_30A050	func_0030BBE0	type		337
 game/game_30A050	func_0030A380,func_0030A570,func_0030A800,func_0030A9E0,func_0030AC60	struct		338
 game/game_30A050	func_0030F7B0	struct		339
-game/game_312140	func_003155B0	sched		340
+game/game_312140	vtxwriter_put_quad	sched		340
 game/game_312140	func_00315820	colour		341
-game/game_312140	func_00316080,func_00316140,func_00316EE0,func_00317000,func_003132A0,func_00317CB0	struct		342
+game/game_312140	attrlist_remove_type,attrlist_find_type,func_00316EE0,func_00317000,func_003132A0,func_00317CB0	struct		342
 game/game_312140	func_00312F30	struct		343
 game/game_312140	func_00316CA0	colour		344
 game/game_312140	func_003130B0	colour		345
@@ -336,7 +336,7 @@ game/game_312140	func_00316710,func_003168A0	sched		347
 game/game_30A050	func_0030F440	struct		348
 game/game_2DF9B0	func_002DFBE0	compiler	7	349
 game/game_2DF9B0	func_002DFF50	colour		350
-game/game_2DF9B0	func_002E0230	struct		351
+game/game_2DF9B0	battle_script_end_turn	struct		351
 game/game_2DF9B0	func_002E0310	struct		352
 game/game_2DF9B0	func_002E0390	slot		353
 game/game_2DF9B0	func_002E0470	slot		354
@@ -345,7 +345,7 @@ game/game_2DF9B0	func_002E06D0	struct		356
 game/game_2DF9B0	func_002E09D0	colour		357
 game/game_2DF9B0	func_002E0A80	colour		358
 game/game_2DF9B0	func_002E0DA0	colour		359
-game/game_2DF9B0	func_002E1080	struct		360
+game/game_2DF9B0	battle_script_attack	struct		360
 game/game_2DF9B0	func_002E1590	colour		361
 game/game_2DF9B0	func_002E1680	slot		362
 game/game_2E1850	func_002E1860	compiler	7	363
@@ -416,7 +416,7 @@ alchemy/alchemy_1DDC30	func_00231080	colour		427
 alchemy/alchemy_1DDC30	func_001FE720	type		428
 alchemy/alchemy_1DDC30	func_00204FC0	type		429
 game/game_2F5850	func_002F5BE0	colour		430
-game/game_2F5850	func_002F5D50	sched		431
+game/game_2F5850	script_op_var_compare	sched		431
 game/game_2F5850	func_002F6210	struct		432
 game/game_2F5850	func_002F6390	sched		433
 game/game_2F5850	func_002F6D40	struct		434
@@ -433,7 +433,7 @@ game/game_3BC880	func_003C2690,func_003C3030	colour		444
 game/game_3B1960	func_003B43A0	colour		445
 game/game_2CF6A0	func_002CF6A0,func_002CF820	compiler	20	446
 game/game_2CF6A0	func_002CF970,func_002CFC50	struct		447
-game/game_2CF6A0	func_002CFE70,func_002D02F0	compiler	3	448
+game/game_2CF6A0	script_op_count_actors,func_002D02F0	compiler	3	448
 game/game_2CF6A0	func_002D03E0,func_002D2170	compiler	1	449
 game/game_2CF6A0	func_002D0D00	struct		450
 game/game_2CF6A0	func_002D0DD0	stack		451
@@ -472,7 +472,7 @@ game/game_2B7750	func_002BA690	sched		483
 game/game_2B7750	func_002B7750,func_002B8280	struct		484
 game/game_2BFB00	func_002C0920,func_002C1340,func_002C1410,func_002C1840,func_002C2B50	compiler	21	485
 game/game_2BFB00	func_002BFDC0,func_002BFEA0,func_002C1500,func_002C2420,func_002C2630,func_002C2710,func_002C2990	compiler	7	486
-game/game_2BFB00	func_002BFB00,func_002C1A30,func_002C1B50,func_002C22E0,func_002C2840	compiler	21	487
+game/game_2BFB00	script_op_camera_restore,func_002C1A30,func_002C1B50,func_002C22E0,func_002C2840	compiler	21	487
 game/game_2BFB00	func_002C0A10,func_002C1010,func_002C1CA0,func_002C24B0,func_002C25C0,func_002C2C20	struct		488
 game/game_2BFB00	func_002C0080	sched		489
 game/game_2BFB00	func_002C1A30,func_002C1B50,func_002C22E0,func_002C2840	compiler	21	490
@@ -481,9 +481,9 @@ game/game_2E2C60	func_002E3300	compiler	8	492
 game/game_2E2C60	func_002E4C00	struct		493
 game/game_2E2C60	func_002E6000	compiler	7	494
 game/game_2E2C60	func_002E63E0	colour		495
-game/game_2E2C60	func_002E6470	compiler	3	496
+game/game_2E2C60	script_op_ai_reset	compiler	3	496
 game/game_2E2C60	func_002E6560	compiler	16	497
-game/game_2E2C60	func_002E6FD0	struct		498
+game/game_2E2C60	script_op_ai_add_order	struct		498
 game/game_2E2C60	func_002E7280	colour		499
 game/game_2E2C60	func_002E7400	colour		500
 game/game_2E2C60	func_002E7580	compiler	7	501
@@ -508,21 +508,21 @@ game/game_2CB350	func_002CCC60	compiler	9	519
 game/game_2CB350	func_002CCFC0	type		520
 game/game_2CB350	func_002CDC00	compiler	9	521
 game/game_2CB350	func_002CE3F0	type		522
-game/game_2CB350	func_002CE5B0	type		523
-game/game_2CB350	func_002CECB0	colour		524
-game/game_2BB7A0	func_002BB7A0,func_002BB860,func_002BB8F0,func_002BC8F0,func_002BD3E0	colour		525
+game/game_2CB350	script_op_actor_add	type		523
+game/game_2CB350	script_op_actor_state	colour		524
+game/game_2BB7A0	script_op_sound_start,func_002BB860,script_op_sound_enable,func_002BC8F0,func_002BD3E0	colour		525
 game/game_2BB7A0	func_002BE520,func_002BE5A0	compiler	23	526
 game/game_2BB7A0	func_002BBEB0,func_002BC9A0	compiler	7	527
 game/game_2BB7A0	func_002BCF00	stack		528
 game/game_2BB7A0	func_002BE2F0,func_002BF580,func_002BF760	compiler	8	529
 game/game_3AC190	func_003AE180,func_003AE2E0,func_003B1500,func_003B1780	slot		530
-game/game_3AC190	func_003AE470,func_003AE500,func_003AE6C0,func_003ADD90	sched		531
+game/game_3AC190	script_op_panel_call,func_003AE500,func_003AE6C0,func_003ADD90	sched		531
 game/game_34A070	func_00351DC0	sched		532
 game/game_3AC190	func_003B02E0	stack		533
 game/game_34A070, game/game_353BD0	func_003524A0,func_00353C80	compiler	3	534
-game/game_34A070	func_00352EF0	struct		535
+game/game_34A070	textbuf_put_digits5	struct		535
 game/game_353BD0	func_003542F0	struct		536
-game/game_353BD0	func_003572C0	compiler	9	537
+game/game_353BD0	shop_put_arrows	compiler	9	537
 game/game_353BD0	func_003597E0	struct		538
 game/game_353BD0	func_00359940,func_00359B50	sched		539
 game/game_353BD0	func_00359E30,func_00359F40	colour		540
@@ -828,7 +828,7 @@ game/game_2E7D50	func_002F5050	sched		840
 game/game_3B1960	func_003B2090	sched		841
 game/game_36EB00	func_003722A0,func_00372750	struct		847
 game/game_3D3290	func_003D3380	struct		848
-game/game_31DE60	func_0031FDC0	struct		849
+game/game_31DE60	scene_draw_command	struct		849
 game/game_35A5E0	func_0035E0B0	struct		850
 game/game_35A5E0	func_0035CD70,func_0035E3E0,func_003618A0	struct		851
 game/game_35A5E0	func_0035CD70	struct		852

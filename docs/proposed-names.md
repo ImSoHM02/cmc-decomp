@@ -13,28 +13,28 @@ Rules:
 | `vfunc54__20igVertexArray2HelperFv` (0x1A92C0) | a signature with two parameters (`int* format`, `int count`); applied (rename40) as `int vfunc54(unsigned int* format, int count)`, `...FPUii` | signature | the body reads `a1` (`*a1 & 1`, `& 2` ... format bits) and `a2` (a count tested `>= 0` and passed to `func_0013A480`); the `Fv` name cannot reach them in C | alch411 |
 | `vfuncEC__20igVertexArray2HelperFv` (0x1ACBA0) | a signature with four parameters after an unused `a1` (the body reads `a2`..`a5`); applied (rename40) as `float vfuncEC(int kind, int size, bool isSigned, int shift, int index)`, `...Fiibii` (a1 is not unused: it goes to `func_001A8930` as the kind; the result is f21) | signature | the body reads argument registers the `Fv` name does not have | alch411 |
 | `D_0048FD40` | `g_script_data` | data | Script bytecode pointer: every opcode reads `D_0048FD40[D_0048FD9C]` (`func_0038B460`, `func_003A7320`) | game1 |
-| `D_0048FD9C` | `g_script_pos` | data | Script read offset, advanced by every opcode handler | game1 |
-| `D_0048FDA1` | `g_script_step` | data | Indexes the per-step handler tables (`func_002C7CA0`, `func_002E8AE0`, `func_0038C100`) | game1 |
-| `D_0048FDE4` | `g_game_flags` | data | 0x9A-byte bitset set, cleared and toggled by `func_003187D0`, `func_00318810`, `func_00318850` | game1 |
-| `D_00441978` | `g_bit_masks` | data | Bytes 1, 2, 4 ... 0x80 indexed by `flag & 7` | game1 |
+| `D_0048FD9C` | `g_script_pos`; applied (rename.py) | data | Script read offset, advanced by every opcode handler | game1 |
+| `D_0048FDA1` | `g_script_step`; applied (rename.py) | data | Indexes the per-step handler tables (`func_002C7CA0`, `func_002E8AE0`, `func_0038C100`) | game1 |
+| `D_0048FDE4` | `g_game_flags`; applied (rename.py) | data | 0x9A-byte bitset set, cleared and toggled by `func_003187D0`, `func_00318810`, `func_00318850` | game1 |
+| `D_00441978` | `g_bit_masks`; applied (rename.py) | data | Bytes 1, 2, 4 ... 0x80 indexed by `flag & 7` | game1 |
 | `func_003187D0` | `flag_set` | function | `g_game_flags[flag >> 3] \|= mask` | game1 |
 | `func_00318810` | `flag_clear` | function | `g_game_flags[flag >> 3] &= ~mask` | game1 |
-| `func_00318850` | `flag_toggle` | function | `g_game_flags[flag >> 3] ^= mask` | game1 |
-| `func_003A7320` | `script_op_jump` | function | Adds a signed 16-bit operand to the script offset | game1 |
-| `D_00440CD8` | `g_value_type_sizes` | data | Size per value type, read by `func_002B4DA0`'s default case | game1 |
-| `func_002B4DA0` | `value_read` | function | Reads a typed value into an int, copies the wide types whole | game1 |
-| `func_002B61D0` | `anim_value_start` | function | Animates the value at arg 0 towards `*arg1` with a value type | game1 |
-| `func_002B5EE0` | `anim_find_in_range` | function | Looks for an active animation whose target address is in [start, end) | game1 |
-| `func_002A8D70` | `math_sin_deg` | function | `func_001DA850(deg * pi/180)`; the callee is probably sine | game1 |
-| `func_002A8D90` | `math_cos_deg` | function | `func_001DA430(deg * pi/180)`; the callee is probably cosine | game1 |
-| `func_002A8DB0` | `vec3_set` | function | Stores three floats and returns the vector | game1 |
-| `func_002A8DE0` | `vec4_set` | function | Stores four floats and returns the vector (twin `func_002B12D0`) | game1 |
-| `func_002A8AA0` | `ref_assign` | function | Smart pointer assignment: counts the new object, releases the old | game1 |
+| `func_00318850` | `flag_toggle`; applied (rename.py) | function | `g_game_flags[flag >> 3] ^= mask` | game1 |
+| `func_003A7320` | `script_op_jump`; applied (rename.py) | function | Adds a signed 16-bit operand to the script offset | game1 |
+| `D_00440CD8` | `g_value_type_sizes`; applied (rename.py) | data | Size per value type, read by `func_002B4DA0`'s default case | game1 |
+| `func_002B4DA0` | `value_read`; applied (rename.py) | function | Reads a typed value into an int, copies the wide types whole | game1 |
+| `func_002B61D0` | `anim_value_start`; applied (rename.py) | function | Animates the value at arg 0 towards `*arg1` with a value type | game1 |
+| `func_002B5EE0` | `anim_find_in_range`; applied (rename.py) | function | Looks for an active animation whose target address is in [start, end) | game1 |
+| `func_002A8D70` | `math_sin_deg`; applied (rename.py) | function | `func_001DA850(deg * pi/180)`; the callee is probably sine | game1 |
+| `func_002A8D90` | `math_cos_deg`; applied (rename.py) | function | `func_001DA430(deg * pi/180)`; the callee is probably cosine | game1 |
+| `func_002A8DB0` | `vec3_set`; applied (rename.py) | function | Stores three floats and returns the vector | game1 |
+| `func_002A8DE0` | `vec4_set`; applied (rename.py) | function | Stores four floats and returns the vector (twin `func_002B12D0`) | game1 |
+| `func_002A8AA0` | `ref_assign`; applied (rename.py) | function | Smart pointer assignment: counts the new object, releases the old | game1 |
 | `func_0015F5D0` | `ig_object_release` | function | Called when an Alchemy object's 23-bit reference count reaches 0 | game1 |
 | `func_00160B00` | `ig_object_is_of_type` | function | `(object, meta)` test before returning the object (`func_00317430`) | game1 |
 | `func_0014F420` | `operator_new` | function | Allocation before every constructor call (`func_00305A30`, `func_00305AD0`) | game1 |
 | `func_002B76A0` | `next_power_of_two` | function | `p = 1; while (p < n) p <<= 1;` | game1 |
-| `func_002AF930` | `entry_find_free_id` | function | First id in 0xE000..0xEFFF that no entry uses | game1 |
+| `func_002AF930` | `entry_find_free_id`; applied (rename.py) | function | First id in 0xE000..0xEFFF that no entry uses | game1 |
 | `jtbl_00415500`, `jtbl_00415F00`, `jtbl_00459710` | `D_` names or step-table names | data | Handler tables the script calls through, not switch jump tables | game1 |
 | `D_004870E8`, `D_004870EC`, `D_004870EE` | (none: splat made them from address loads) | data | Fields 0x10/0x14/0x16 of `D_00486FD0.slots[0]` (`func_002B1770`-`func_002B17B0`); the C reaches them as `D_00486FD0` plus an offset, which objdiff and the build accept | game1 |
 | `func_00340C20` | `ssModule_register` | function | Queues the four ss* class registrations; called from `func_002A76A0` | game2 |
@@ -43,22 +43,22 @@ Rules:
 | `D_0046E2F0`, `D_0046E380`, `D_0046E400` | `__vt__21ssExBlendFunctionAttr`, `__vt__19ssBlendFunctionAttr`, `__vt__25ssCustomAnimationCombiner` | data | Vtables (getMeta slot 0x50: `func_00340680`, `func_00340C10`, `func_00341A10`) | game2 |
 | `func_00341120`, `func_003415B0` | `igBlendFunctionAttr_getMetaInline`, `igAnimationCombiner_getMetaInline` | function | Out-of-line copies of an inline accessor returning the parent class's `_Meta` (like `func_001DDF70` for `igGroup`) | game2 |
 | `func_00341260` | `__dt__19igAnimationCombinerFv` | function | `igAnimationCombiner`'s destructor, the out-of-line copy this file kept | game2 |
-| `func_002AF500` | `fader_update` | function | Updates the ring of fading entry copies (handbook 3.5) | game2 |
+| `func_002AF500` | `fader_update`; applied (rename.py) | function | Updates the ring of fading entry copies (handbook 3.5) | game2 |
 | `func_002AF9B0`, `func_002AFAA0` | `special_id_get`, `special_id_set` | function | Read and write the eight slots for ids 0xF000-0xF007 | game2 |
 | `func_0015E830`, `func_0015E780` | `igMetaObject_registerClass`, `igArkCore_queueRegistration` | function | The register routine and the registration queue | game2 |
-| `D_004877F8` | `g_camera` | data | Object whose state handler at 0x170 `func_0036DCC0` sets; handlers ease its position at 0x74 | game4 |
-| `func_0036DCC0` | `camera_set_state` | function | Mode 0-5 at 0x148 or a state handler at 0x170 by state number | game4 |
-| `func_0036E150` | `camera_debug_update` | function | Moves and turns the camera on held pad buttons `D_00486650`, wraps angles to [-pi, pi] | game4 |
-| `D_00486650` | `g_pad_held` | data | Tested against PS2 pad bits (0x10 up ... 0x8000 square) by `func_0036E150` | game4 |
-| `func_0036F660` | `key_store_slot` | function | Stores a key's data in slot 0-7 of its target or of `D_00503A40`, else `func_003B9450` | game4 |
-| `func_00370690` | `sound_construct` | function | Constructor of the 0x10-byte sound handle: calls `func_00370A60`, returns `this` | game4 |
-| `func_00370A60` | `sound_clear` | function | Zeroes the handle, kind 0xFF, handle word -1 | game4 |
-| `func_00370A90` | `sound_stop` | function | Stops the playing handle through the bank of its kind, then clears it | game4 |
-| `func_00370720` | `sound_play` | function | Builds a driver request from the id tables and starts kinds 0-2 | game4 |
-| `func_00370B50` | `sound_start_bank01` | function | Allocates a handle in bank kind 1 (`D_005032D0`) or kind 0 (`D_004FE0D0`) and plays `id` | game4 |
-| `func_00370C90` | `sound_start_bank2` | function | Allocates a handle in `D_00503A40` and plays `id` | game4 |
-| `func_00371E20` | `voice_compare_priority` | function | `bsearch`/sort comparator: active first, byte 0x05 ascending | game4 |
-| `func_00371EB0` | `voice_compare_order` | function | Comparator: active first, byte 0x06 descending | game4 |
+| `D_004877F8` | `g_camera`; applied (rename.py) | data | Object whose state handler at 0x170 `func_0036DCC0` sets; handlers ease its position at 0x74 | game4 |
+| `func_0036DCC0` | `camera_set_state`; applied (rename.py) | function | Mode 0-5 at 0x148 or a state handler at 0x170 by state number | game4 |
+| `func_0036E150` | `camera_debug_update`; applied (rename.py) | function | Moves and turns the camera on held pad buttons `D_00486650`, wraps angles to [-pi, pi] | game4 |
+| `D_00486650` | `g_pad_held`; applied (rename.py) | data | Tested against PS2 pad bits (0x10 up ... 0x8000 square) by `func_0036E150` | game4 |
+| `func_0036F660` | `key_store_slot`; applied (rename.py) | function | Stores a key's data in slot 0-7 of its target or of `D_00503A40`, else `func_003B9450` | game4 |
+| `func_00370690` | `sound_construct`; applied (rename.py) | function | Constructor of the 0x10-byte sound handle: calls `func_00370A60`, returns `this` | game4 |
+| `func_00370A60` | `sound_clear`; applied (rename.py) | function | Zeroes the handle, kind 0xFF, handle word -1 | game4 |
+| `func_00370A90` | `sound_stop`; applied (rename.py) | function | Stops the playing handle through the bank of its kind, then clears it | game4 |
+| `func_00370720` | `sound_play`; applied (rename.py) | function | Builds a driver request from the id tables and starts kinds 0-2 | game4 |
+| `func_00370B50` | `sound_start_bank01`; applied (rename.py) | function | Allocates a handle in bank kind 1 (`D_005032D0`) or kind 0 (`D_004FE0D0`) and plays `id` | game4 |
+| `func_00370C90` | `sound_start_bank2`; applied (rename.py) | function | Allocates a handle in `D_00503A40` and plays `id` | game4 |
+| `func_00371E20` | `voice_compare_priority`; applied (rename.py) | function | `bsearch`/sort comparator: active first, byte 0x05 ascending | game4 |
+| `func_00371EB0` | `voice_compare_order`; applied (rename.py) | function | Comparator: active first, byte 0x06 descending | game4 |
 | `func_003D4F40` | `particle_module_register` | function | Queues the three particle class registrations with `func_0015E780` | game3 |
 | `func_003D4F70` | `particle_module_init` | function | Guarded one-time flag, called first by each registration | game3 |
 | `func_003D4FA0`, `func_003D5060`, `func_003D5190`, `func_003D51E0` | `ParticleArray::instantiateVtable`, `arkRegister`, `getClassMeta`, `arkRegisterFields` (static members) | function | Role names in `config/alchemy_names.txt`; the same four for `ParticleTimer` (`3D52B0`-`3D5520`) and `ParticleInfo` (`3D5760`, `3D59F0`, `3D5B30`, `3D5B90`) | game3 |
@@ -72,7 +72,7 @@ Rules:
 | `func_00341B00`, `func_00341B60`, `func_00341C20`, `func_00341C30`, `func_00341C40`, `func_00341CB0`, `func_00341D70` | `intlist_node_delete`, `intlist_node_clear`, `intlist_node_free`, `intlist_init`, `intlist_delete`, `intlist_append`, `intlist_get` | function | Handbook 3.10 | game6 |
 | `func_0030A2E0`, `func_0030A800`, `func_0030B790` | `packet_put_u16`, `packet_put_digits`, `packet_put_text` | function | Handbook 3.10 (every packet builder of `game_341B00`) | game6 |
 | `func_0030C410`, `func_0030C4F0`, `func_0030EBA0` | `font_init`, `font_delete`, `font_text_width` | function | Handbook 3.10 (`func_00343AF0`, `func_00349090`) | game6 |
-| `func_00349E60` | `packet_put_box` | function | Handbook 3.10: a 16-pixel-cornered box from x, y, w, h | game6 |
+| `func_00349E60` | `packet_put_box`; applied (rename.py) | function | Handbook 3.10: a 16-pixel-cornered box from x, y, w, h | game6 |
 | `D_004FDFD0` | `g_battle_mgr` | data | Handbook 3.10 (also `func_00305A30` recreates it) | game6 |
 | `func_0015E830` | igMetaObject register routine (`registerClass`-style static) | function | Every `arkRegister` calls it with the class's name, size, parent and callbacks; returns an igRef by value (docs/alchemy-classes.md) | alch1 |
 | `func_0015E780` | register-and-run-dependencies entry | function | Calls the function it gets, then each function in the list that function returns (`registerClass` of every class) | alch1 |
@@ -89,30 +89,30 @@ Rules:
 | `func_00191EC0` | `igVisualContext::registerClass` | function | igPsx2Window's dependency | alch1 |
 | `func_0018D5C0` | module init of `alchemy_18D5C0` | function | Sets the `.sbss` flag `0x46E9D0`; every `arkRegister` of the file calls it first | alch1 |
 | `D_004FEA30` | `g_board_actors` | data | 32 actors of 0x240 bytes, initialised by `func_0032D1A0`, spawned by `func_0032D420` | game5 |
-| `func_0032B1C0` | `actor_effect_add` | function | Fills a free effect slot (0x218) with `func_0033ADA0`'s object for an id from the actor's tables | game5 |
-| `func_0032B350` | `actor_effect_remove` | function | Finds the slot holding the id, hands it to `func_0033AEB0` and clears it | game5 |
-| `func_0032D1A0` | `actors_init` | function | Clears the actor block and resets all 32 actors | game5 |
-| `func_0032D2F0` | `actor_reset` | function | `memset` of one actor, ids to 0xFF, its info record from `D_0048FDE0 + 0x3A0` | game5 |
-| `func_0032D420` | `actor_spawn` | function | Takes slot `n` or the first free, binds it to a stage entry and side, returns the slot | game5 |
-| `func_0032DE30` | `actor_remove` | function | Clears flag 1 and releases the entry, the four objects, every id and the handle | game5 |
-| `func_0032DAA0` | `actor_facing_snap` | function | Returns 0, pi/2, -pi/2 or pi for the quadrant of the actor's y angle | game5 |
-| `func_0032E030` | `actor_find_free` | function | First actor from `start` without flag 1, else -1 | game5 |
-| `func_0032E090` | `actor_find_by_owner` | function | First active actor from `start` whose owner (0x76) matches, else -1 | game5 |
-| `func_0032E310` | `actor_resolve_code` | function | Maps a script actor code to a slot (direct, by owner, or a special) | game5 |
-| `func_0032E440` | `actors_update` | function | Bob/rise update, then per active actor the transform copy and the two update calls | game5 |
-| `func_0032E790` | `refarray_clear` | function | Releases every element, frees the data, releases the owner | game5 |
-| `func_0032E8A0` | `refarray_set` | function | Grows the array in steps of 4 and stores a counted reference | game5 |
-| `func_0032F440` | `track_set_frame` | function | Time = frames x 1,000,000,000 / 60 (vtable slot 0x10 of all three track classes) | game5 |
-| `func_00331920` | `track_pause` | function | Sets flag 8 (vtable 0x28 of `D_0046E270`) | game5 |
-| `func_00331930` | `track_resume` | function | Rebases the time on `D_00493380`, hands it to the target, clears flag 8 | game5 |
-| `func_00332E20` | `clip_tick` | function | Counts the wait at 0x28 down; at zero sets the finished flag 0x800 | game5 |
-| `func_00332E60` | `clip_release` | function | Unless waiting or locked, drops every reference and deletes the array | game5 |
-| `func_00336060` | `scene_unlink` | function | Takes the object out of its list at 0x124/0x128 | game5 |
+| `func_0032B1C0` | `actor_effect_add`; applied (rename.py) | function | Fills a free effect slot (0x218) with `func_0033ADA0`'s object for an id from the actor's tables | game5 |
+| `func_0032B350` | `actor_effect_remove`; applied (rename.py) | function | Finds the slot holding the id, hands it to `func_0033AEB0` and clears it | game5 |
+| `func_0032D1A0` | `actors_init`; applied (rename.py) | function | Clears the actor block and resets all 32 actors | game5 |
+| `func_0032D2F0` | `actor_reset`; applied (rename.py) | function | `memset` of one actor, ids to 0xFF, its info record from `D_0048FDE0 + 0x3A0` | game5 |
+| `func_0032D420` | `actor_spawn`; applied (rename.py) | function | Takes slot `n` or the first free, binds it to a stage entry and side, returns the slot | game5 |
+| `func_0032DE30` | `actor_remove`; applied (rename.py) | function | Clears flag 1 and releases the entry, the four objects, every id and the handle | game5 |
+| `func_0032DAA0` | `actor_facing_snap`; applied (rename.py) | function | Returns 0, pi/2, -pi/2 or pi for the quadrant of the actor's y angle | game5 |
+| `func_0032E030` | `actor_find_free`; applied (rename.py) | function | First actor from `start` without flag 1, else -1 | game5 |
+| `func_0032E090` | `actor_find_by_owner`; applied (rename.py) | function | First active actor from `start` whose owner (0x76) matches, else -1 | game5 |
+| `func_0032E310` | `actor_resolve_code`; applied (rename.py) | function | Maps a script actor code to a slot (direct, by owner, or a special) | game5 |
+| `func_0032E440` | `actors_update`; applied (rename.py) | function | Bob/rise update, then per active actor the transform copy and the two update calls | game5 |
+| `func_0032E790` | `refarray_clear`; applied (rename.py) | function | Releases every element, frees the data, releases the owner | game5 |
+| `func_0032E8A0` | `refarray_set`; applied (rename.py) | function | Grows the array in steps of 4 and stores a counted reference | game5 |
+| `func_0032F440` | `track_set_frame`; applied (rename.py) | function | Time = frames x 1,000,000,000 / 60 (vtable slot 0x10 of all three track classes) | game5 |
+| `func_00331920` | `track_pause`; applied (rename.py) | function | Sets flag 8 (vtable 0x28 of `D_0046E270`) | game5 |
+| `func_00331930` | `track_resume`; applied (rename.py) | function | Rebases the time on `D_00493380`, hands it to the target, clears flag 8 | game5 |
+| `func_00332E20` | `clip_tick`; applied (rename.py) | function | Counts the wait at 0x28 down; at zero sets the finished flag 0x800 | game5 |
+| `func_00332E60` | `clip_release`; applied (rename.py) | function | Unless waiting or locked, drops every reference and deletes the array | game5 |
+| `func_00336060` | `scene_unlink`; applied (rename.py) | function | Takes the object out of its list at 0x124/0x128 | game5 |
 | `func_003D3290`, `func_003D37F0`, `func_003D33C0`, `func_003D4D00`, `func_003D4DA0`, `func_003D4F10` | `memcard_init`, `memcard_update`, `memcard_poll_sync`, `memcard_queue`, `memcard_is_idle`, `memcard_queue_clear` | function | Handbook 3.10: module loads, `mcSync` polling, the 32-command ring | game7 |
 | `func_003D4B80`, `func_003D4E10` | `memcard_sum_write`, `memcard_sum_check` | function | 16-bit halfword sum and its complement in a file's first 4 bytes (3.10) | game7 |
 | `func_002B1F70` | `iop_load_module` | function | Retries `SifLoadModule(path, strlen(args), args)` until it succeeds | game7 |
 | `D_00509930`, `D_0050A240`, `D_00424E60` | `g_save_image`, `g_memcard_buffer`, `g_memcard_handlers` | data | The 0x908-byte save image, the 0x7940-byte file buffer, the 13 command handlers (3.10) | game7 |
-| `func_003C6EB0` | `board_square_colour` | function | 1 or -1 in a checkerboard over x 1-9, y 4-13; 0 off the board | game7 |
+| `func_003C6EB0` | `board_square_colour`; applied (rename.py) | function | 1 or -1 in a checkerboard over x 1-9, y 4-13; 0 off the board | game7 |
 | `func_0028EBE8` | `padInfoMode` | function | libpad call `(port, slot, term, offset)`: term 1 gives the current id, 2 the extended id (`igPsx2Controller::update`) | alch2 |
 | `func_0028E9A8` | `padInfoAct` | function | libpad call `(port, slot, -1, 0)` returning the actuator count before `padSetActAlign` (`igPsx2Controller::update`) | alch2 |
 | `func_00291070` | `sceMtapInit` | function | called once before `sceMtapPortOpen(0/1)` after `mtapman.irx` loads (`igPsx2ControllerManager::init`) | alch2 |
@@ -131,34 +131,34 @@ Rules:
 | `func_0035E500` | `Board_setFlags` | function | set / add / clear by the sign of `mode` (also called from `game_3A63C0`) | game9 |
 | `func_0035E540` | `Board_show` | function | sets flag 2 and calls `func_00338EA0` on every entry | game9 |
 | `func_003618A0` | `BoardGrid_dtor` | function | the 0x58-byte grid's deleting destructor | game9 |
-| `D_004869B0` | `g_stage` | data | The stage object (0x7634 bytes) that `func_002AB7A0` creates and `func_002AB860` deletes: 320 clips, 256 entries, 256 links | game8 |
-| `D_004869D0` | `g_memory_files` | data | 32 slots of 0x30 bytes: name, data, file, saved `igFile` proxy, loaded bit (`func_002AC070`, `func_002AC200`, `func_002AC2E0`) | game8 |
-| `func_002AB7A0` | `game_objects_create` | function | Creates the stage, the camera nodes `D_004877F0` and the object `D_004869B8`, then selects camera node 0 | game8 |
-| `func_002AB860` | `game_objects_delete` | function | Deletes the three objects `func_002AB7A0` creates | game8 |
-| `func_002AB8E0` | `memfile_get_meta` | function | Returns `igMemoryFile`'s meta (`D_0046FAF8`); installed as `igFile`'s abstract proxy by `func_002AC070` | game8 |
+| `D_004869B0` | `g_stage`; applied (rename.py) | data | The stage object (0x7634 bytes) that `func_002AB7A0` creates and `func_002AB860` deletes: 320 clips, 256 entries, 256 links | game8 |
+| `D_004869D0` | `g_memory_files`; applied (rename.py) | data | 32 slots of 0x30 bytes: name, data, file, saved `igFile` proxy, loaded bit (`func_002AC070`, `func_002AC200`, `func_002AC2E0`) | game8 |
+| `func_002AB7A0` | `game_objects_create`; applied (rename.py) | function | Creates the stage, the camera nodes `D_004877F0` and the object `D_004869B8`, then selects camera node 0 | game8 |
+| `func_002AB860` | `game_objects_delete`; applied (rename.py) | function | Deletes the three objects `func_002AB7A0` creates | game8 |
+| `func_002AB8E0` | `memfile_get_meta`; applied (rename.py) | function | Returns `igMemoryFile`'s meta (`D_0046FAF8`); installed as `igFile`'s abstract proxy by `func_002AC070` | game8 |
 | `func_002AB8F0` | `stage_construct`; applied (rename6) as `__ct__8UnkStageFv` | function | Stage constructor: 320 clips through `__construct_array`, clears the entry and link tables, makes the renderer and its helpers | game8 |
 | `func_002ABCC0` | `stage_delete` | function | Stage deleting destructor; applied (rename5) as `__dt__8UnkStageFv` | game8 |
-| `func_002ABFC0` | `stage_find_entry` | function | Slot of an entry pointer in the stage, or -1 | game8 |
-| `func_002AC000` | `stage_find_id` | function | First slot from `start` whose entry has the `u16` id, or -1 | game8 |
-| `func_002AC070` | `memfile_add` | function | Registers a memory file (name, data, size) through `func_00151B50` and opens it | game8 |
-| `func_002AC200` | `memfile_free` | function | Frees the memory file of a name | game8 |
-| `func_002AC2E0` | `memfile_close` | function | Closes a memory file, restores `igFile`'s proxy | game8 |
-| `func_002AC3B0` | `stage_update` | function | Per-frame stage update (clips, entries, faders, links, waiting entries) | game8 |
-| `func_002AC6D0` | `stage_find_clip` | function | Clip owned by an id that is in use and free to start, or 320 | game8 |
-| `func_002AC7A0` | `stage_start_clip` | function | Gets a clip for an owner and queues its load (up to 4) | game8 |
-| `func_002ACCB0` | `stage_load_queued_clip` | function | Two-step load of the first queued clip | game8 |
-| `func_002ACDF0` | `stage_entry_create` | function | Creates a stage entry with a clip for an owner | game8 |
-| `func_002ADB90` | `stage_entry_remove` | function | Removes an entry and leaves a link that plays its clip out | game8 |
-| `func_002ADCC0` | `stage_entry_stop` | function | Sets the stop flag and finishes the clip at its next wait | game8 |
-| `func_002ADF00` | `stage_entry_create_parts` | function | One entry per part of a packed clip set, chained to the first | game8 |
-| `func_002AE340` | `stage_entry_stop_chain` | function | Stops an entry and the entries chained after it | game8 |
-| `func_002AE5A0` | `pose_follow` | function | Copies a leader entry's pose (the follow callback at 0x118) | game8 |
-| `func_002AE6C0` | `stage_clips_loading` | function | 1 while a clip in use has flag 4 | game8 |
-| `func_002AEBA0` | `entry_place_at_camera` | function | Puts an entry in front of the camera with byte offsets and a scale | game8 |
-| `func_002AEF30` | `entry_face_camera` | function | Turns an entry to face the camera | game8 |
-| `func_002AF270` | `fader_construct` | function | `UnkFader`'s constructor | game8 |
-| `func_002AF2D0` | `fader_delete` | function | `UnkFader`'s deleting destructor; stops the live copies | game8 |
-| `func_002AF410` | `fader_spawn` | function | Makes one fading copy of the fader's target entry | game8 |
+| `func_002ABFC0` | `stage_find_entry`; applied (rename.py) | function | Slot of an entry pointer in the stage, or -1 | game8 |
+| `func_002AC000` | `stage_find_id`; applied (rename.py) | function | First slot from `start` whose entry has the `u16` id, or -1 | game8 |
+| `func_002AC070` | `memfile_add`; applied (rename.py) | function | Registers a memory file (name, data, size) through `func_00151B50` and opens it | game8 |
+| `func_002AC200` | `memfile_free`; applied (rename.py) | function | Frees the memory file of a name | game8 |
+| `func_002AC2E0` | `memfile_close`; applied (rename.py) | function | Closes a memory file, restores `igFile`'s proxy | game8 |
+| `func_002AC3B0` | `stage_update`; applied (rename.py) | function | Per-frame stage update (clips, entries, faders, links, waiting entries) | game8 |
+| `func_002AC6D0` | `stage_find_clip`; applied (rename.py) | function | Clip owned by an id that is in use and free to start, or 320 | game8 |
+| `func_002AC7A0` | `stage_start_clip`; applied (rename.py) | function | Gets a clip for an owner and queues its load (up to 4) | game8 |
+| `func_002ACCB0` | `stage_load_queued_clip`; applied (rename.py) | function | Two-step load of the first queued clip | game8 |
+| `func_002ACDF0` | `stage_entry_create`; applied (rename.py) | function | Creates a stage entry with a clip for an owner | game8 |
+| `func_002ADB90` | `stage_entry_remove`; applied (rename.py) | function | Removes an entry and leaves a link that plays its clip out | game8 |
+| `func_002ADCC0` | `stage_entry_stop`; applied (rename.py) | function | Sets the stop flag and finishes the clip at its next wait | game8 |
+| `func_002ADF00` | `stage_entry_create_parts`; applied (rename.py) | function | One entry per part of a packed clip set, chained to the first | game8 |
+| `func_002AE340` | `stage_entry_stop_chain`; applied (rename.py) | function | Stops an entry and the entries chained after it | game8 |
+| `func_002AE5A0` | `pose_follow`; applied (rename.py) | function | Copies a leader entry's pose (the follow callback at 0x118) | game8 |
+| `func_002AE6C0` | `stage_clips_loading`; applied (rename.py) | function | 1 while a clip in use has flag 4 | game8 |
+| `func_002AEBA0` | `entry_place_at_camera`; applied (rename.py) | function | Puts an entry in front of the camera with byte offsets and a scale | game8 |
+| `func_002AEF30` | `entry_face_camera`; applied (rename.py) | function | Turns an entry to face the camera | game8 |
+| `func_002AF270` | `fader_construct`; applied (rename.py) | function | `UnkFader`'s constructor | game8 |
+| `func_002AF2D0` | `fader_delete`; applied (rename.py) | function | `UnkFader`'s deleting destructor; stops the live copies | game8 |
+| `func_002AF410` | `fader_spawn`; applied (rename.py) | function | Makes one fading copy of the fader's target entry | game8 |
 | `func_002AD130` | `__ct__7igAABoxFv` | function | `igAABox`'s constructor (out-of-line inline copy): `igObject` constructor, `igVolume` then `igAABox` vtable | game8 |
 | `D_00468B00` | `__vt__8igVolume` | data | `igVolume`'s vtable (`include/alchemy/igVolume.h`), stored first by `func_002AD130` | game8 |
 | `D_00467B40` | `__vt__7igAABox` | data | `igAABox`'s vtable (`include/alchemy/igAABox.h`) | game8 |
@@ -187,22 +187,22 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `D_004FE0D0` | `g_layer2d` | data | The 2D layer (`UnkLayer2D`, `include/game/layer2d.h`): units and the models they show, constructed by `func_0031D580`, run by `func_0031DAF0`; every unit function indexes `models[unit->model]`, the glyph sets and sounds put units on it (`func_00311C20`, `func_00370B50`). Not `g_unitMgr` (game10): it owns the models as well, and game11's unit file is its own module | game10, game11, game14, types2 |
 | `func_0031EB70` / `func_0031EBB0` | `layer2d_create` / `layer2d_destroy` | function | `new` of 0x1904 into `D_004FE0D0` / destructor and delete (game10 proposed `unitmgr_*`) | game10, types2 |
 | `func_0031E9E0` / `func_0031EAF0` | `unitmgr_find_unit_by_model_id` / `unitmgr_find_slot_by_model_id` | function | Searches the 0x500 units for the model id at model 0x04 | game10 |
-| `func_0031F830` | `colornode_get_color` | function | Copies a node's RGBA scaled by its ancestors' | game10 |
-| `D_00486518` | `g_scene` | data | The scene renderer object (renderer 0x94, draw lists, lights at 0x18478) | game10 |
-| `func_00320640` | `scene_lights_reset` | function | Clears the light set and sets up the full-screen light 7 | game10 |
+| `func_0031F830` | `colornode_get_color`; applied (rename.py) | function | Copies a node's RGBA scaled by its ancestors' | game10 |
+| `D_00486518` | `g_scene`; applied (rename.py) | data | The scene renderer object (renderer 0x94, draw lists, lights at 0x18478) | game10 |
+| `func_00320640` | `scene_lights_reset`; applied (rename.py) | function | Clears the light set and sets up the full-screen light 7 | game10 |
 | `func_0031FF90`, `func_003200A0`, `func_00320250`, `func_00320430` | `light_set_rect`, `light_set_color`, `light_set_colors`, `light_set_alpha` | function | Set or animate light fields through `func_002B4E30` | game10 |
-| `func_00322640` | `scene_add_quad` | function | Takes a draw command and four vertices, queues it on a list | game10 |
+| `func_00322640` | `scene_add_quad`; applied (rename.py) | function | Takes a draw command and four vertices, queues it on a list | game10 |
 | `func_00322500` / `func_00322590` | `scene_list_append` / `scene_list_push` | function | Draw-list insertion | game10 |
-| `func_00322090` | `scene_draw_light_lists` | function | Draws the commands of one light (or all, then swaps the vertex buffers) | game10 |
-| `func_0031FDC0` | `scene_draw_command` | function | Applies a command's blend, texture and draws its primitives | game10 |
-| `func_00322760` | `scene_new_vertex_array` | function | `igVertexArray::instantiateFromPool` with a format from four flag bits | game10 |
-| `func_00322BC0` | `sprite_set_size` | function | Corners, centre and power-of-two texture size from a width and height | game10 |
+| `func_00322090` | `scene_draw_light_lists`; applied (rename.py) | function | Draws the commands of one light (or all, then swaps the vertex buffers) | game10 |
+| `func_0031FDC0` | `scene_draw_command`; applied (rename.py) | function | Applies a command's blend, texture and draws its primitives | game10 |
+| `func_00322760` | `scene_new_vertex_array`; applied (rename.py) | function | `igVertexArray::instantiateFromPool` with a format from four flag bits | game10 |
+| `func_00322BC0` | `sprite_set_size`; applied (rename.py) | function | Corners, centre and power-of-two texture size from a width and height | game10 |
 | `D_004FE0B8` | `g_pool_set` | data | Four memory pools and a default; `func_003196A0` makes one current (`D_00470A98`) | game11 |
 | `D_00470A98` | `g_current_mem_pool` | data | Printed as `currentMemPool` by `func_00318DD0`; set by `func_003196A0` | game11 |
 | `D_00470AA0` | `g_default_mem_pool` | data | Printed as `defaultMemPool` by `func_00318DD0`; stored as the pool set's default by `func_00318E30` | game11 |
-| `func_00319A60` | `image_load` | function | Dispatches on `q_`/`Q_`, `BM` and PNG magic to the loaders | game11 |
-| `func_0031A830` | `image_load_bmp` | function | Called for the `BM` magic | game11 |
-| `func_003182B0` | `scene_prefix_textures` | function | Its warning string `>> prefixTextures : warning : igSceneInfo is NULL` | game11 |
+| `func_00319A60` | `image_load`; applied (rename.py) | function | Dispatches on `q_`/`Q_`, `BM` and PNG magic to the loaders | game11 |
+| `func_0031A830` | `image_load_bmp`; applied (rename.py) | function | Called for the `BM` magic | game11 |
+| `func_003182B0` | `scene_prefix_textures`; applied (rename.py) | function | Its warning string `>> prefixTextures : warning : igSceneInfo is NULL` | game11 |
 | `func_003189D0`, `func_003188D0` | `flag_get_number`, `flag_set_number` | function | Read and write a number in a run of game flags | game11 |
 | `func_00318A60`, `func_00318C00` | `flag_inc_number`, `flag_dec_number` | function | Add or take one from such a number | game11 |
 | `func_0031D7E0`, `func_0031D990` | `layer2d_unit_create`, `layer2d_unit_free` | function | Create and free a unit of the 2D layer | game11 |
@@ -213,15 +213,15 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | Old | Proposed | Kind | Evidence | Lane |
 |---|---|---|---|---|
 | `D_004FEA30` | `g_actors` | data | 32 `UnkActor` records; every battle unit indexes it | game12 |
-| `D_005097B0` | `g_battle_ai` | data | The AI state `func_003C1000` passes to every handler as the first argument | game12 |
-| `D_00424BD0` | `g_ai_value_funcs` | data | 64 handlers `(ai, actor)` returning a halfword value | game12 |
-| `D_00424CD0` | `g_ai_score_funcs` | data | 64 handlers `(ai, actor, rank, value)` returning a halfword score | game12 |
-| `func_003C1000` | `ai_eval_criterion` | function | Calls `D_00424BD0[k]` for every actor, then `D_00424CD0[k]` with each actor's rank; `(ai, k, flags)` | game12 |
-| `func_003C39D0` | `ai_reset` | function | Clears the per-actor values and scores, fills the summary halfwords at 0x2FC4-0x2FCC | game12 |
-| `func_003C3C10` | `ai_weigh_criteria` | function | `func_003C1000(ai, k, w)` for criteria 0-15, then clears the scores the actors' settings rule out | game12 |
+| `D_005097B0` | `g_battle_ai`; applied (rename.py) | data | The AI state `func_003C1000` passes to every handler as the first argument | game12 |
+| `D_00424BD0` | `g_ai_value_funcs`; applied (rename.py) | data | 64 handlers `(ai, actor)` returning a halfword value | game12 |
+| `D_00424CD0` | `g_ai_score_funcs`; applied (rename.py) | data | 64 handlers `(ai, actor, rank, value)` returning a halfword score | game12 |
+| `func_003C1000` | `ai_eval_criterion`; applied (rename.py) | function | Calls `D_00424BD0[k]` for every actor, then `D_00424CD0[k]` with each actor's rank; `(ai, k, flags)` | game12 |
+| `func_003C39D0` | `ai_reset`; applied (rename.py) | function | Clears the per-actor values and scores, fills the summary halfwords at 0x2FC4-0x2FCC | game12 |
+| `func_003C3C10` | `ai_weigh_criteria`; applied (rename.py) | function | `func_003C1000(ai, k, w)` for criteria 0-15, then clears the scores the actors' settings rule out | game12 |
 | `D_0048FD90` | `g_script_step` | data | `u16` step of the battle opcodes' multi-step handlers (`func_002F9890`, `func_002F9B30`, `func_002FA000`) | game13 |
-| `D_0048FD98` | `g_script_timer` | data | `f32` set, tested and randomised by `func_002FB390`-`func_002FB520` | game13 |
-| `D_004935B0` | `g_script_vars` | data | `s32 *` script variables (`func_002FAE70`) | game13 |
+| `D_0048FD98` | `g_script_timer`; applied (rename.py) | data | `f32` set, tested and randomised by `func_002FB390`-`func_002FB520` | game13 |
+| `D_004935B0` | `g_script_vars`; applied (rename.py) | data | `s32 *` script variables (`func_002FAE70`) | game13 |
 | `D_00493370` | `g_script_options` | data | Bit fields that skip waits and message text (handbook 3.1) | game13 |
 | `func_0030A0A0` | `script_resolve_ref` | function | Turns an object-reference byte into an id, 0xF0-0xF7 through `D_0048FDB4`-`D_0048FDD0` | game13 |
 | `func_002F9B00`, `func_002FA6D0`, `func_002FB070`, `func_002FB5F0`, `func_002FBB20`, `func_002FBD00` | `script_op_msg`, `script_op_side`, `script_op_timer`, `script_op_text`, `script_op_options`, `script_op_fade` | function | Sub-opcode dispatchers by `D_0048FDA1` (handbook 3.1) | game13 |
@@ -240,27 +240,27 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0030BD40` | `msgtable_window_create` | function | Deletes window `i` of the message table and makes a new 0x1A64-byte one | game14 |
 | `func_0030C5D0` | `textwin_layout` | function | Resets the lines, compiles the text and lays it out (`func_0030FB00`, `func_0030C750`) | game14 |
 | `func_00311C20` | `glyphset_unit_create` | function | Makes a 2D-layer unit for a glyph (`func_0031D7E0`) and adds it to the set's list | game14 |
-| `func_003153E0` | `vtxwriter_lock` | function | Locks a vertex array's position, colour and uv streams (slot 0x64) and keeps pointers and strides | game14 |
-| `func_003155B0` | `vtxwriter_put_quad` | function | Writes four positions, colours and uvs through the locked streams | game14 |
-| `func_00315520` | `vtxwriter_unlock` | function | Unlocks the streams (slot 0x68) | game14 |
-| `func_00316540` | `geomattr_create` | function | `igGeometryAttr::instantiateFromPool` plus the vertex format from four flag bits | game14 |
-| `func_00316080` | `attrlist_remove_type` | function | Removes the first attribute whose `getMeta()` is the given meta | game14 |
-| `func_00316140` | `attrlist_find_type` | function | Returns the first attribute whose `getMeta()` is the given meta | game14 |
-| `D_0048FD94` | `g_script_wait` | data | `f32` wait timer of the timed-wait opcodes, counted down by `D_0049339C` (`func_002DFBE0`, `func_002DFDE0`, `func_002DFF50`) | game15 |
+| `func_003153E0` | `vtxwriter_lock`; applied (rename.py) | function | Locks a vertex array's position, colour and uv streams (slot 0x64) and keeps pointers and strides | game14 |
+| `func_003155B0` | `vtxwriter_put_quad`; applied (rename.py) | function | Writes four positions, colours and uvs through the locked streams | game14 |
+| `func_00315520` | `vtxwriter_unlock`; applied (rename.py) | function | Unlocks the streams (slot 0x68) | game14 |
+| `func_00316540` | `geomattr_create`; applied (rename.py) | function | `igGeometryAttr::instantiateFromPool` plus the vertex format from four flag bits | game14 |
+| `func_00316080` | `attrlist_remove_type`; applied (rename.py) | function | Removes the first attribute whose `getMeta()` is the given meta | game14 |
+| `func_00316140` | `attrlist_find_type`; applied (rename.py) | function | Returns the first attribute whose `getMeta()` is the given meta | game14 |
+| `D_0048FD94` | `g_script_wait`; applied (rename.py) | data | `f32` wait timer of the timed-wait opcodes, counted down by `D_0049339C` (`func_002DFBE0`, `func_002DFDE0`, `func_002DFF50`) | game15 |
 | `D_0049339C` | `g_frame_time` | data | `f32` subtracted from every timer each frame (`func_002DFDE0`, `func_002FB3E0`) | game15 |
 | `D_00486810` | `g_pad` | data | Pad state pointer: buttons held at 0x100, pressed at 0x102 (`func_002DFD00`, `func_002DFD70`, `func_002DFED0`) | game15 |
-| `D_0048FF2F` | `g_battle_turn` | data | Turn number: cleared by `func_002E0110`, counted up to 99 by `func_002E0230`, compared by `func_002E0310`/`func_002E0540` | game15 |
-| `D_0048FF30` | `g_battle_player` | data | Current player: cleared by `func_002E0110`, incremented by `func_002E02F0`, indexes the 0x54-byte player records (`func_002E06D0`, `func_002E2230`) | game15 |
+| `D_0048FF2F` | `g_battle_turn`; applied (rename.py) | data | Turn number: cleared by `func_002E0110`, counted up to 99 by `func_002E0230`, compared by `func_002E0310`/`func_002E0540` | game15 |
+| `D_0048FF30` | `g_battle_player`; applied (rename.py) | data | Current player: cleared by `func_002E0110`, incremented by `func_002E02F0`, indexes the 0x54-byte player records (`func_002E06D0`, `func_002E2230`) | game15 |
 | `D_004FE0E0`, `D_004FE0E4` | `g_attacker`, `g_target` | data | Set by `func_002E1080` from two actor codes and passed to `func_0032C250`/`func_0032C290` | game15 |
-| `D_004FE148` | `g_attack_flags` | data | Attack state bits (bits 1, 2, 3-4, 5-6, 7) set by `func_002E1080`, `func_002E1280`, tested by `func_002E1370`, `func_002E2710`, `func_002E2860` | game15 |
-| `D_0050323B` | `g_current_actor` | data | The actor the opcodes act on: set from `D_004FE966` by `func_002E0630`, used by `func_002E0930`-`func_002E0C10` | game15 |
-| `func_002E0110` | `battle_script_begin` | function | Clears the turn, the player, game flags 0x452, 0x180-0x1FF, 0x43E and the battle records | game15 |
-| `func_002E0230` | `battle_script_end_turn` | function | Counts every actor's 0x1F5 down and the turn up (to 99) | game15 |
-| `func_002E1080` | `battle_script_attack` | function | Sets attacker, target and attack id and starts the side states (`func_0032C250`, `func_0032C290`) | game15 |
+| `D_004FE148` | `g_attack_flags`; applied (rename.py) | data | Attack state bits (bits 1, 2, 3-4, 5-6, 7) set by `func_002E1080`, `func_002E1280`, tested by `func_002E1370`, `func_002E2710`, `func_002E2860` | game15 |
+| `D_0050323B` | `g_current_actor`; applied (rename.py) | data | The actor the opcodes act on: set from `D_004FE966` by `func_002E0630`, used by `func_002E0930`-`func_002E0C10` | game15 |
+| `func_002E0110` | `battle_script_begin`; applied (rename.py) | function | Clears the turn, the player, game flags 0x452, 0x180-0x1FF, 0x43E and the battle records | game15 |
+| `func_002E0230` | `battle_script_end_turn`; applied (rename.py) | function | Counts every actor's 0x1F5 down and the turn up (to 99) | game15 |
+| `func_002E1080` | `battle_script_attack`; applied (rename.py) | function | Sets attacker, target and attack id and starts the side states (`func_0032C250`, `func_0032C290`) | game15 |
 | `D_004FE10C`, `D_004FE128` | `g_attacker_state`, `g_target_state` | data | The two `UnkSlotState` blocks `func_002E1080` passes to `func_0032C250`/`func_0032C290` with the attacker and the target (`include/game/battle.h`) | types3 |
 | `D_0048FDE0` | `g_battle_state` | data | `UnkBattleState`: game flags from 0x04, the actors' card records from 0x3A0, the player records from 0x8C8, the AI settings from 0x948 | types3 |
 | `UnkSlotState` | `AttackState` | type | Damage at 0x06 computed by `func_0032B620`, hit bits at 0x14 set by `func_0032C2A0` | types3 |
-| `func_00305E80` | `battle_mgr_get_panel` | function | Returns the text panel (`UnkBattlePanel`, the 0x1A64-byte text window) for an object of the manager (`func_00341E40` and the other side handlers of `game_341B00`) | types3 |
+| `func_00305E80` | `battle_mgr_get_panel`; applied (rename.py) | function | Returns the text panel (`UnkBattlePanel`, the 0x1A64-byte text window) for an object of the manager (`func_00341E40` and the other side handlers of `game_341B00`) | types3 |
 | `vfunc58__6igAttr...` (slot 0x58 of igAttr and subclasses) | `apply` | function | Applies the attribute to the visual context: every override calls the matching context setter with its fields | alch5 |
 | slot 0x60 of igAttr (`vfunc60(igVisualContext*)`) | `getFromContext` | function | Every override reads the context getters and stores the result through its own setters (`0x10F180`, `0x110470`...) | alch5 |
 | slot 0x5C of igAttr (`vfunc5C(short)`) | `setUnitID` | function | Stores `_cachedUnitID`; the texture attributes store their `_unitID` first (`0x10F2A0`, `0x114290`) | alch5 |
@@ -291,18 +291,18 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `D_00472648` | `g_igMatrix44fMetaFieldInstance` | data | Created by `0x1D1270`, returned by igMatrix44fMetaField's slot 0x54 (also `D_00472590`, `D_004725A0`, `D_004725B0`, `D_004725C8`, `D_004725D8` for igVec4uc, igVec4f, igVec4fArray, igVec3f, igVec2f) | alch6 |
 | `func_001D9710` | `igVolume_intersect` | function | Dispatches through the intersection table by both volumes' classes | alch6 |
 | `func_001D9890` | `igVolume_extendByPoints` | function | Calls the class's extend-by-point entry for each of `count` points | alch6 |
-| `D_00493880` | `g_event_windows` | data | A word per event window id, tested 0 for closed (`func_002F69B0` id 0x5D, `func_002F6A70` 0x5E, `func_002F6C90`); passed to every window function | game16 |
-| `func_002DE5B0` | `script_jump_table` | function | Called with an entry index and the opcode's length by every table jump (`func_002F5FA0(value - low, 7)`, `func_002F6210`, `func_002F5D50(0, 9)`, `func_002D02F0`) | game16 |
-| `func_002DEC90` | `event_window_open` | function | Opens window `id` with a script text (`func_002F66A0`, `func_002F69B0`) | game16 |
-| `func_002DEDC0` | `event_window_close` | function | Called on a window id the opcodes found open (`func_002F6930`, `func_002F6BF0`) | game16 |
+| `D_00493880` | `g_event_windows`; applied (rename.py) | data | A word per event window id, tested 0 for closed (`func_002F69B0` id 0x5D, `func_002F6A70` 0x5E, `func_002F6C90`); passed to every window function | game16 |
+| `func_002DE5B0` | `script_jump_table`; applied (rename.py) | function | Called with an entry index and the opcode's length by every table jump (`func_002F5FA0(value - low, 7)`, `func_002F6210`, `func_002F5D50(0, 9)`, `func_002D02F0`) | game16 |
+| `func_002DEC90` | `event_window_open`; applied (rename.py) | function | Opens window `id` with a script text (`func_002F66A0`, `func_002F69B0`) | game16 |
+| `func_002DEDC0` | `event_window_close`; applied (rename.py) | function | Called on a window id the opcodes found open (`func_002F6930`, `func_002F6BF0`) | game16 |
 | `func_002FE590` | `sound_queue_command` | function | Takes 32-bit sound commands whose top byte is the kind (song, volume, tempo, sound, voice; `func_002F6E00`-`func_002F82B0`) | game16 |
 | `func_002FE610` | `sound_queue_free` | function | Opcodes wait until it is at least 5 before a song (four commands) and above 0 before a sound | game16 |
-| `D_0049C02A` | `g_sound_channels` | data | Five `u16` sound ids, bit 15 a streamed sound (`func_002F7D60`, `func_002F7E50`, `func_002F8020`) | game16 |
-| `D_0048FF40` | `g_current_song` | data | the group in the high byte and the song in the low byte, stored when a song starts (`func_002F6E00`, `func_002F82B0`) | game16 |
-| `func_002F59A0` | `script_op_var_arith` | function | Adds, subtracts, multiplies, divides or masks a script variable by an operand (operation byte `D_0048FDA3`) | game16 |
-| `func_002F5D50` | `script_op_var_compare` | function | Compares a script variable with an operand and jumps on a match | game16 |
-| `func_002F6060` | `script_op_var_random` | function | Sets a variable to `lo + func_002B75F0(hi - lo + 1)` | game16 |
-| `func_002CFE70` | `script_op_count_actors` | function | Counts the live actors of owners 0-2 and jumps when owner op[0] has at most op[1] | game16 |
+| `D_0049C02A` | `g_sound_channels`; applied (rename.py) | data | Five `u16` sound ids, bit 15 a streamed sound (`func_002F7D60`, `func_002F7E50`, `func_002F8020`) | game16 |
+| `D_0048FF40` | `g_current_song`; applied (rename.py) | data | the group in the high byte and the song in the low byte, stored when a song starts (`func_002F6E00`, `func_002F82B0`) | game16 |
+| `func_002F59A0` | `script_op_var_arith`; applied (rename.py) | function | Adds, subtracts, multiplies, divides or masks a script variable by an operand (operation byte `D_0048FDA3`) | game16 |
+| `func_002F5D50` | `script_op_var_compare`; applied (rename.py) | function | Compares a script variable with an operand and jumps on a match | game16 |
+| `func_002F6060` | `script_op_var_random`; applied (rename.py) | function | Sets a variable to `lo + func_002B75F0(hi - lo + 1)` | game16 |
+| `func_002CFE70` | `script_op_count_actors`; applied (rename.py) | function | Counts the live actors of owners 0-2 and jumps when owner op[0] has at most op[1] | game16 |
 | `func_00191E80` | `igVisualContext::instantiateFromPool` | function | registerClass (`func_00191EC0`) then `func_0015D620(igVisualContext::_Meta, pool)`, the twins' instantiateFromPool shape; `alchemy_18D5C0` calls it by address | alch8 |
 | `func_00191EC0` | `igVisualContext::registerClass` | function | `func_0015E780(igVisualContext::arkRegister)`; listed as a dependency by five `alchemy_1027D0` classes | alch8 |
 | `func_0019C990` | `igParticleArray::getStaticMeta` | function | returns `igParticleArray::_Meta`; igPsx2ParticleArray's arkRegister passes it as the parent's meta getter | alch8 |
@@ -312,11 +312,11 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_001A3680` | `igImage` format-has-alpha | function | bit test over the alpha formats (handbook 2.7) | alch8 |
 | `func_001A4290` | file-name extension finder | function | last `.` of the name or NULL; igClut 0x54 compares the result with a string | alch8 |
 | `func_001B34C0` | `igPsx2VisualContext` hardware-scissor update | function | called after the scissor box or type changes (0x2E4, 0x2EC) | alch8 |
-| `D_004877F0` | `g_camera_nodes` | data | Six camera nodes and the current one's number at 0x18 (`UnkCamSlots`; `func_002AB7A0` makes it, `func_002B4AB0` returns a node) | types4 |
+| `D_004877F0` | `g_camera_nodes`; applied (rename.py) | data | Six camera nodes and the current one's number at 0x18 (`UnkCamSlots`; `func_002AB7A0` makes it, `func_002B4AB0` returns a node) | types4 |
 | `D_00492640` | `g_settings` | data | Settings bits: bit 0 the stereo bit of sound command 0x15, bit 1 the voice opcodes' switch (`func_002F80B0`, `func_002F75E0`) | types4 |
-| `func_002B4960` | `camera_nodes_init` | function | Clears the six node slots and sets the current number to 0xFFFF | types4 |
-| `func_002B4AB0` | `camera_nodes_get` | function | Returns node `index` of the six, NULL from 6 | types4 |
-| `func_002B4B50` | `camera_nodes_find` | function | Returns the slot holding a node, or -1 | types4 |
+| `func_002B4960` | `camera_nodes_init`; applied (rename.py) | function | Clears the six node slots and sets the current number to 0xFFFF | types4 |
+| `func_002B4AB0` | `camera_nodes_get`; applied (rename.py) | function | Returns node `index` of the six, NULL from 6 | types4 |
+| `func_002B4B50` | `camera_nodes_find`; applied (rename.py) | function | Returns the slot holding a node, or -1 | types4 |
 | `func_002B7480` | `igObject_release` | function | `igRef::release` written out: drops the count at 0x04 and frees the object at zero | types4 |
 | `D_00470B38` | `g_systemTimer` | data | The `igTimer*` created in `func_00135790`; igTraversal's time getter reads it | alch9 |
 | `func_00200290` | `igAttrStack::reset` | function | Empties the stack and clears its flush state; called per stack by `igAttrStackManager::vfunc54` | alch9 |
@@ -324,43 +324,43 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0013A800` | `igDataList::insert` | function | Inserts count elements from items at index | alch9 |
 | `func_00222830` | `igNode::propagateFlags` | function | Merges masked flags into a node and recurses through its parents | alch9 |
 | `D_005032D0` | `g_bank` (provisional) | data | 24 entries of 0xA8 bytes from 0x0C: poses, channels and a script position (`func_002B9630`, `func_002BABB0`) | game17 |
-| `D_004877F8` | `g_camera` | data | The current camera every opcode of `game_2BFB00` acts on; `func_002B4B90` changes it | game17 |
-| `func_002B79E0` | `heap_alloc` | function | Takes an aligned block from the table of 8-byte blocks; errors in `D_0048FD30` (draft) | game17 |
-| `func_002B7E00` | `heap_free` | function | Clears a block found by address (draft) | game17 |
-| `func_002BFB00` | `script_op_camera_restore` | function | Restores the saved state at 0x234, whole or by bits | game17 |
-| `func_002C07A0` | `script_op_camera_set_on_node` | function | Selects a node for one call to `func_002B30C0`, then goes back | game17 |
-| `func_002E2FE0` | `script_op_attack_setup` | function | Fills the attacker and target globals and the attack flags | game19 |
-| `func_002E31B0` | `script_op_attack_select` | function | Sets or swaps attacker and target | game19 |
-| `func_002E6470` | `script_op_ai_reset` | function | Resets every actor's AI settings and the order list | game19 |
-| `func_002E6FD0` | `script_op_ai_add_order` | function | Appends an 8-byte order to `D_005097C0` | game19 |
-| `func_002E7950` | `script_op_ai_list_add` | function | Adds to an actor's order lists | game19 |
+| `D_004877F8` | `g_camera`; applied (rename.py) | data | The current camera every opcode of `game_2BFB00` acts on; `func_002B4B90` changes it | game17 |
+| `func_002B79E0` | `heap_alloc`; applied (rename.py) | function | Takes an aligned block from the table of 8-byte blocks; errors in `D_0048FD30` (draft) | game17 |
+| `func_002B7E00` | `heap_free`; applied (rename.py) | function | Clears a block found by address (draft) | game17 |
+| `func_002BFB00` | `script_op_camera_restore`; applied (rename.py) | function | Restores the saved state at 0x234, whole or by bits | game17 |
+| `func_002C07A0` | `script_op_camera_set_on_node`; applied (rename.py) | function | Selects a node for one call to `func_002B30C0`, then goes back | game17 |
+| `func_002E2FE0` | `script_op_attack_setup`; applied (rename.py) | function | Fills the attacker and target globals and the attack flags | game19 |
+| `func_002E31B0` | `script_op_attack_select`; applied (rename.py) | function | Sets or swaps attacker and target | game19 |
+| `func_002E6470` | `script_op_ai_reset`; applied (rename.py) | function | Resets every actor's AI settings and the order list | game19 |
+| `func_002E6FD0` | `script_op_ai_add_order`; applied (rename.py) | function | Appends an 8-byte order to `D_005097C0` | game19 |
+| `func_002E7950` | `script_op_ai_list_add`; applied (rename.py) | function | Adds to an actor's order lists | game19 |
 | `func_002CF4B0` | `Actor_stageEntry` | function | The stage entry of an actor | game19 |
-| `func_002CE010` | `script_op_board_apply_size` | function | Applies the current grid's colours and floats to the board's object | game19b |
-| `func_002CD190` | `script_op_board_new_ref` | function | Makes the board's reference at 0xB8 again from an actor's attack | game19b |
-| `func_002CE5B0` | `script_op_actor_add` | function | Adds an actor at a new stage entry and waits for it to load | game19b |
-| `func_002CECB0` | `script_op_actor_state` | function | Sets an actor's state and pose from an operand mask | game19b |
-| `func_002BB7A0` | `script_op_sound_start` | function | Starts sound object `op[0]` unless option bit 5 is set | game20 |
-| `func_002BB8F0` | `script_op_sound_enable` | function | Turns a sound object on or off | game20 |
-| `func_002BC100` | `script_op_sound_link` | function | Links a sound object to a unit, bank entry or other object | game20 |
-| `func_002BCB40` | `script_op_sound_setdata` | function | Sets a data word of `D_00503A40` | game20 |
-| `func_002BCBB0` | `script_op_sound_testdata_jump` | function | Compares a data word, jumps when true | game20 |
-| `func_002BFA10` | `script_op_cam_save` | function | Saves parts of the camera pose by a bit mask | game20 |
-| `func_003AE470` | `script_op_panel_call` | function | Runs the current panel item's script as a subroutine | game20 |
-| `func_003AFAF0` | `script_op_cam_restore` | function | Restores the saved camera over 12 frames | game20 |
+| `func_002CE010` | `script_op_board_apply_size`; applied (rename.py) | function | Applies the current grid's colours and floats to the board's object | game19b |
+| `func_002CD190` | `script_op_board_new_ref`; applied (rename.py) | function | Makes the board's reference at 0xB8 again from an actor's attack | game19b |
+| `func_002CE5B0` | `script_op_actor_add`; applied (rename.py) | function | Adds an actor at a new stage entry and waits for it to load | game19b |
+| `func_002CECB0` | `script_op_actor_state`; applied (rename.py) | function | Sets an actor's state and pose from an operand mask | game19b |
+| `func_002BB7A0` | `script_op_sound_start`; applied (rename.py) | function | Starts sound object `op[0]` unless option bit 5 is set | game20 |
+| `func_002BB8F0` | `script_op_sound_enable`; applied (rename.py) | function | Turns a sound object on or off | game20 |
+| `func_002BC100` | `script_op_sound_link`; applied (rename.py) | function | Links a sound object to a unit, bank entry or other object | game20 |
+| `func_002BCB40` | `script_op_sound_setdata`; applied (rename.py) | function | Sets a data word of `D_00503A40` | game20 |
+| `func_002BCBB0` | `script_op_sound_testdata_jump`; applied (rename.py) | function | Compares a data word, jumps when true | game20 |
+| `func_002BFA10` | `script_op_cam_save`; applied (rename.py) | function | Saves parts of the camera pose by a bit mask | game20 |
+| `func_003AE470` | `script_op_panel_call`; applied (rename.py) | function | Runs the current panel item's script as a subroutine | game20 |
+| `func_003AFAF0` | `script_op_cam_restore`; applied (rename.py) | function | Restores the saved camera over 12 frames | game20 |
 | `func_00378140` | `BattleSide_setupList` | function | Sets up a side's list: count, rows, columns, position | game21 |
 | `func_00378280` | `BattleSide_clear` | function | Clears a side's 0x78-byte record | game21 |
 | `func_003794F0` | `Fade_apply` | function | Copies a fade's colour and position to its node when ready | game21 |
 | `func_003B8540` | `Loader_ctor` | function | Clears the 0x30-byte loader at `D_005056F0` | game21 |
-| `D_005051D0` | `g_chance` | data | Two seven-bit chances with a failure bit (`func_0037D650`) | game21 |
-| `D_004906D0` | `g_money` | data | The player's money, capped at 99999 (`func_003B2DF0`); part of the battle state's records | game21 |
-| `func_00352EF0` | `textbuf_put_digits5` | function | Puts a value up to 99999 as five digit glyphs (9 + digit), blanks 0xF0 in front | game22 |
-| `func_00357130` | `shop_put_cursor` | function | Puts the two cursor glyph pairs of a menu row, from the selections at `D_004934E5`-`D_004934E8` | game22 |
-| `func_003572C0` | `shop_put_arrows` | function | Puts the up/down arrows of a number being edited, by its limits | game22 |
-| `D_00424258` | `g_element_glyph` | data | Glyph per element or colour index: read per `unk136` of the actors and per player | game22 |
-| `D_00421610` | `g_tile_set_first` | data | First tile number per tile set; `tileIndex` adds the low byte of a cell id (`func_0036A5B0`) | game23 |
-| `D_00421630` | `g_tile_defs` | data | 4-byte tile records read by `func_0036BE80`-`func_0036C180` | game23 |
-| `D_005033B0` | `g_cam_anims` | data | One animation per camera node (`func_0036D760`, `func_0036CED0`) | game23 |
-| `D_004917D8` | `g_cell_bonus` | data | Per-cell values added to the tile's (`func_0036A6A0`) | game23 |
+| `D_005051D0` | `g_chance`; applied (rename.py) | data | Two seven-bit chances with a failure bit (`func_0037D650`) | game21 |
+| `D_004906D0` | `g_money`; applied (rename.py) | data | The player's money, capped at 99999 (`func_003B2DF0`); part of the battle state's records | game21 |
+| `func_00352EF0` | `textbuf_put_digits5`; applied (rename.py) | function | Puts a value up to 99999 as five digit glyphs (9 + digit), blanks 0xF0 in front | game22 |
+| `func_00357130` | `shop_put_cursor`; applied (rename.py) | function | Puts the two cursor glyph pairs of a menu row, from the selections at `D_004934E5`-`D_004934E8` | game22 |
+| `func_003572C0` | `shop_put_arrows`; applied (rename.py) | function | Puts the up/down arrows of a number being edited, by its limits | game22 |
+| `D_00424258` | `g_element_glyph`; applied (rename.py) | data | Glyph per element or colour index: read per `unk136` of the actors and per player | game22 |
+| `D_00421610` | `g_tile_set_first`; applied (rename.py) | data | First tile number per tile set; `tileIndex` adds the low byte of a cell id (`func_0036A5B0`) | game23 |
+| `D_00421630` | `g_tile_defs`; applied (rename.py) | data | 4-byte tile records read by `func_0036BE80`-`func_0036C180` | game23 |
+| `D_005033B0` | `g_cam_anims`; applied (rename.py) | data | One animation per camera node (`func_0036D760`, `func_0036CED0`) | game23 |
+| `D_004917D8` | `g_cell_bonus`; applied (rename.py) | data | Per-cell values added to the tile's (`func_0036A6A0`) | game23 |
 | `func_0036CED0` | `camAnim_isDone` | function | Tests position against the end for the speed's sign | game23 |
 | `func_0036D760` | `camAnim_play` | function | Starts a clip with a speed and flags on the current node | game23 |
 | `func_00366F30` | `board_sortCellsByHeight` | function | Bubble sort of a cell list | game23 |
@@ -370,22 +370,22 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00325D30` | `setLightSlot` | function | stage lights | game24 |
 | `func_00326CB0` | `cellIndex` | function |  | game24 |
 | `func_00326C60` | `setCell` | function |  | game24 |
-| `func_002DDF90` | `script_start` | function | Starts a script of the file by number, with an empty call stack | game25 |
+| `func_002DDF90` | `script_start`; applied (rename.py) | function | Starts a script of the file by number, with an empty call stack | game25 |
 | `func_002DEC90` | `script_thread_new` | function | Makes a saved interpreter state in a thread slot | game25 |
 | `D_00493880` | `g_script_threads` | data | The thread table | game25 |
-| `D_00415178` | `g_script_var_blocks` | data | Pointer to the four variable blocks | game25 |
-| `D_004934C8` | `g_actor_set` | data | 64-bit set of actors or cells used by the shop and deck opcodes | game25 |
+| `D_00415178` | `g_script_var_blocks`; applied (rename.py) | data | Pointer to the four variable blocks | game25 |
+| `D_004934C8` | `g_actor_set`; applied (rename.py) | data | 64-bit set of actors or cells used by the shop and deck opcodes | game25 |
 
 ## game26, 2026-11-08
 `func_0038C420` Card_getRec31, `func_0038C470` Card_getBase, `func_0038C4C0` Card_getRec277, `func_0038D180` Actor_setCard, `func_0038D3B0` Actor_clampStats, `func_00393710` Actor_soundId, `func_00393A00` Actor_setLevel, `func_00396840` Actor_nop, `func_0039AFA0` Actor_addExp, `func_0039BAB0` Script_stepTable1, `func_003A55B0` Script_stepTable2, `D_0048FD4C` g_script_stack, `D_0048FD8C` g_script_depth.
 | `D_0048FF30` | `g_turn_player` | data |  | game27 |
 | `D_0048FF2F` | `g_turn_round` | data |  | game27 |
-| `func_00384200` | `script_next_player` | function |  | game27 |
-| `func_003B9210` | `file_queue_grow` | function |  | game27 |
-| `func_003B92B0` | `file_queue_remove` | function |  | game27 |
-| `func_003BAE10` | `iop_alloc_or_hang` | function |  | game27 |
-| `func_003BAD20` | `movie_buffers_destroy` | function |  | game27 |
-| `func_003BBC50` | `movie_read_pump` | function |  | game27 |
+| `func_00384200` | `script_next_player`; applied (rename.py) | function |  | game27 |
+| `func_003B9210` | `file_queue_grow`; applied (rename.py) | function |  | game27 |
+| `func_003B92B0` | `file_queue_remove`; applied (rename.py) | function |  | game27 |
+| `func_003BAE10` | `iop_alloc_or_hang`; applied (rename.py) | function |  | game27 |
+| `func_003BAD20` | `movie_buffers_destroy`; applied (rename.py) | function |  | game27 |
+| `func_003BBC50` | `movie_read_pump`; applied (rename.py) | function |  | game27 |
 
 - `igNamedPoolTable` (alchemy_1169E0, vtable 0x460A00): an invented name (alch128). The class has no meta of its own and the image gives no name; rename it when evidence turns up.
 - `igMemoryPoolArray` (alchemy_1169E0): an invented name (alch236) for the `{ igMemoryPool** _data; int _count; }` lists at `D_00470AB8` and `D_00470AB0` that igMemoryPool slot 0x68 walks. Layout from the code; likely an Alchemy typed list, so rename it when its class turns up.

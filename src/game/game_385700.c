@@ -5,7 +5,7 @@
 #include "game/battle.h"
 
 /* Event-script opcode handlers of the card shop and deck screens, and the 32-bit set of actors
- * at D_004934C8 (docs/game-engine.md, "Event scripts").
+ * at g_actor_set (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 #include "game/worldpos.h"
@@ -17,7 +17,7 @@ void func_002B03F0(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
 void func_002B0870(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
 void __dt__10UnkIntNodeFv(void *node, s32 flags);
 s32 func_00341CB0(void *list, s32 value);
-extern u16 D_0048FF40;
+extern u16 g_current_song;
 extern u8 D_0049D6BA;
 extern u8 D_0049D6BB;
 }
@@ -70,7 +70,7 @@ void *memcpy(void *dst, const void *src, u32 size);
 s32 func_002B17D0(s32 a, s32 b, s32 c);
 s32 func_00318890(u16 flag);
 s32 func_003189D0(u16 first, u16 count);
-s32 func_0032E310(s32 code, s32 start);
+s32 actor_resolve_code(s32 code, s32 start);
 s32 func_0037C660(void);
 void func_003D6B00(s64 *set, u8 *range, s32 on);
 void func_003D6D90(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
@@ -279,11 +279,11 @@ s32 func_00386CA0(void) {
             count++;
         }
     }
-    D_004934C8.menu.index = 0;
-    D_004934C8.menu.unk10 = 0;
-    D_004934C8.menu.unk04 = 0;
-    D_004934C8.menu.amount = 0;
-    D_004934C8.menu.count = count;
+    g_actor_set.menu.index = 0;
+    g_actor_set.menu.unk10 = 0;
+    g_actor_set.menu.unk04 = 0;
+    g_actor_set.menu.amount = 0;
+    g_actor_set.menu.count = count;
     return 1;
 }
 #else
@@ -303,7 +303,7 @@ s32 func_00386D40(void) {
     __ct__12UnkActorBaseFv((u8 *)&temp);
     list = temp.list;
     __ct__10UnkIntListFv(list);
-    id = D_004934B8[D_004934C8.menu.index];
+    id = D_004934B8[g_actor_set.menu.index];
     temp.info = &temp.infoData;
     temp.info->level = D_0048FDE0.parts[id].unk0_8;
     func_0038D180((UnkActor *)&temp, id / 5, 1);
@@ -319,7 +319,7 @@ s32 func_00386D40(void) {
         entry->flags.bit1 = 1;
         D_004934BC[id].flags.bit2 = 1;
         D_004934B4->unk1C++;
-        D_004934C8.menu.amount += price;
+        g_actor_set.menu.amount += price;
         func_002FF330(1, 0x40, 0, 120.0f);
         D_0048FD40.pos += 2;
         __dt__10UnkIntListFv(list, -1);
@@ -327,7 +327,7 @@ s32 func_00386D40(void) {
         entry->flags.bit1 = on;
         D_004934BC[id].flags.bit2 = 1;
         D_004934B4->unk1C--;
-        D_004934C8.menu.amount -= price;
+        g_actor_set.menu.amount -= price;
         func_002FF330(2, 0x40, 0, 120.0f);
         D_0048FD40.pos += 2;
         __dt__10UnkIntListFv(list, -1);
@@ -355,7 +355,7 @@ s32 func_00387010(void) {
             D_0048FDE0.parts[i].flag12 = 0;
         }
     }
-    D_0048FDE0.players[0].money += D_004934C8.menu.amount;
+    D_0048FDE0.players[0].money += g_actor_set.menu.amount;
     if (99999 < D_0048FDE0.players[0].money) {
         D_0048FDE0.players[0].money = 99999;
     }
@@ -368,11 +368,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00387010);
 s32 func_00387180(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (D_004934C8.menu.index == D_004934C8.menu.unk10) {
+    if (g_actor_set.menu.index == g_actor_set.menu.unk10) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    D_004934C8.menu.unk10 = D_004934C8.menu.index;
+    g_actor_set.menu.unk10 = g_actor_set.menu.index;
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -438,12 +438,12 @@ s32 func_00387410(void) {
 s32 func_003874A0(void) {
     s32 i;
 
-    D_004934C8.menu.index = 0;
-    D_004934C8.menu.unk10 = 0;
-    D_004934C8.menu.unk04 = 0;
-    D_004934C8.menu.amount = 0;
-    D_004934C8.menu.count = 0;
-    D_004934C8.menu.values[0] = 0;
+    g_actor_set.menu.index = 0;
+    g_actor_set.menu.unk10 = 0;
+    g_actor_set.menu.unk04 = 0;
+    g_actor_set.menu.amount = 0;
+    g_actor_set.menu.count = 0;
+    g_actor_set.menu.values[0] = 0;
     memset(D_004934B4, 0, 0x22);
     for (i = 0; i < 0x578; i++) {
         if (D_0048FDE0.parts[i].present) {
@@ -468,30 +468,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_003875F0);
 
 s32 func_00387940(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 old = D_004934C8.menu.values[0];
+    s32 old = g_actor_set.menu.values[0];
     u16 *pressed;
 
     func_002AB330(&D_00486550, 0x10);
     pressed = &D_00486810->pressed;
     if (*pressed & 0x400) {
-        s32 cur = D_004934C8.menu.values[0];
+        s32 cur = g_actor_set.menu.values[0];
 
         if (cur > 0) {
-            D_004934C8.menu.values[0] = cur - 1;
+            g_actor_set.menu.values[0] = cur - 1;
         } else {
-            D_004934C8.menu.values[0] = 7;
+            g_actor_set.menu.values[0] = 7;
         }
     }
     if (*pressed & 0x800) {
-        s32 next = D_004934C8.menu.values[0] + 1;
+        s32 next = g_actor_set.menu.values[0] + 1;
 
         if (next < 8) {
-            D_004934C8.menu.values[0] = next;
+            g_actor_set.menu.values[0] = next;
         } else {
-            D_004934C8.menu.values[0] = 0;
+            g_actor_set.menu.values[0] = 0;
         }
     }
-    if ((u8)old != D_004934C8.menu.values[0]) {
+    if ((u8)old != g_actor_set.menu.values[0]) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -503,20 +503,20 @@ s32 func_00387940(void) {
 s32 func_00387A70(void) {
     func_002AB330(&D_00486550, 0x10);
     if (D_00486810->pressed & 0x400) {
-        s32 cur = D_004934C8.menu.values[1];
+        s32 cur = g_actor_set.menu.values[1];
 
         if (cur > 0) {
-            D_004934C8.menu.values[1] = cur - 1;
+            g_actor_set.menu.values[1] = cur - 1;
         } else {
-            D_004934C8.menu.values[1] = 4;
+            g_actor_set.menu.values[1] = 4;
         }
         func_002FF330(0, 0x40, 0, 120.0f);
     }
     if (D_00486810->pressed & 0x800) {
-        if (D_004934C8.menu.values[1] + 1 < 5) {
-            D_004934C8.menu.values[1] = D_004934C8.menu.values[1] + 1;
+        if (g_actor_set.menu.values[1] + 1 < 5) {
+            g_actor_set.menu.values[1] = g_actor_set.menu.values[1] + 1;
         } else {
-            D_004934C8.menu.values[1] = 0;
+            g_actor_set.menu.values[1] = 0;
         }
         func_002FF330(0, 0x40, 0, 120.0f);
     }
@@ -525,8 +525,8 @@ s32 func_00387A70(void) {
 
 #ifdef NON_MATCHING
 s32 func_00387B50(void) {
-    s32 id = D_004934B8[D_004934C8.menu.index];
-    UnkBattleItem *item = &D_0048FDE0.items[D_004934C8.menu.values[2] + D_004934C8.menu.values[1] * 10];
+    s32 id = D_004934B8[g_actor_set.menu.index];
+    UnkBattleItem *item = &D_0048FDE0.items[g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10];
     s32 on = 0;
 
     if (item->present) {
@@ -553,8 +553,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00387B50);
 s32 func_00387D60(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 on = 0;
-    s32 index = D_004934C8.menu.values[2] + D_004934C8.menu.values[1] * 10;
-    s32 id = D_004934B8[D_004934C8.menu.index];
+    s32 index = g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10;
+    s32 id = D_004934B8[g_actor_set.menu.index];
 
     func_002AB330(&D_00486550, 0x10);
     if (!(D_00486810->pressed & 0x1000)) {
@@ -861,7 +861,7 @@ s32 func_00388E20(void) {
         if (id == 0xFFFF) {
             break;
         }
-        if ((D_00417800[id][1] & 0xF) == D_004934C8.menu.values[0]) {
+        if ((D_00417800[id][1] & 0xF) == g_actor_set.menu.values[0]) {
             D_004934B8[shown] = 0xFFFF;
             for (j = 0; j < 5; j++) {
                 if (D_0048FDE0.parts[id * 5 + j].present) {
@@ -884,12 +884,12 @@ s32 func_00388E20(void) {
     D_004934B4->unk1E = owned;
     D_004934B4->unk20 = total;
     if (op[0] == 0) {
-        D_004934C8.menu.index = 0;
-        D_004934C8.menu.count = shown;
+        g_actor_set.menu.index = 0;
+        g_actor_set.menu.count = shown;
     } else {
-        D_004934C8.menu.count = shown;
-        while (D_004934C8.menu.index >= D_004934C8.menu.count) {
-            D_004934C8.menu.index = D_004934C8.menu.count - 1;
+        g_actor_set.menu.count = shown;
+        while (g_actor_set.menu.index >= g_actor_set.menu.count) {
+            g_actor_set.menu.index = g_actor_set.menu.count - 1;
         }
     }
     D_0048FD40.pos++;
@@ -901,7 +901,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00388E20);
 
 s32 func_00389040(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 id = D_004934B8[D_004934C8.menu.index];
+    s32 id = D_004934B8[g_actor_set.menu.index];
 
     if (id != 0xFFFF) {
         D_0048FD40.regs[0].w = op[0];
@@ -979,7 +979,7 @@ s32 func_00389A30(void) {
             actor->flags &= ~0x8000;
         }
     }
-    s32 v = D_0048FF40;
+    s32 v = g_current_song;
     D_0049D6BB = v;
     D_0049D6BA = v >> 8;
     return 1;
@@ -1071,7 +1071,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_00389E30);
 s32 func_0038A040(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (D_004934C8.menu.count == 0) {
+    if (g_actor_set.menu.count == 0) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
@@ -1082,7 +1082,7 @@ s32 func_0038A040(void) {
 s32 func_0038A0B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (D_0048FDE0.items[D_004934C8.menu.values[2] + D_004934C8.menu.values[1] * 10].present && D_0048FDE0.items[D_004934C8.menu.values[2] + D_004934C8.menu.values[1] * 10].unk0_14) {
+    if (D_0048FDE0.items[g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10].present && D_0048FDE0.items[g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10].unk0_14) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -1223,18 +1223,18 @@ s32 func_0038A860(void) {
 }
 
 s32 func_0038A890(void) {
-    D_004934C8.mask = 0;
-    D_004934C8.menu.unk00 = 0;
-    D_004934C8.menu.unk01 = 0;
+    g_actor_set.mask = 0;
+    g_actor_set.menu.unk00 = 0;
+    g_actor_set.menu.unk01 = 0;
     return 1;
 }
 
 s32 func_0038A8B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    for (; D_004934C8.menu.unk00 < 32; D_004934C8.menu.unk00++) {
-        if (D_004934C8.mask & (1 << D_004934C8.menu.unk00)) {
-            D_004FE966 = D_004934C8.menu.unk00;
+    for (; g_actor_set.menu.unk00 < 32; g_actor_set.menu.unk00++) {
+        if (g_actor_set.mask & (1 << g_actor_set.menu.unk00)) {
+            D_004FE966 = g_actor_set.menu.unk00;
             D_0048FD40.pos += 2;
             return 1;
         }
@@ -1244,7 +1244,7 @@ s32 func_0038A8B0(void) {
 }
 
 s32 func_0038A970(void) {
-    D_004934C8.menu.unk00 += 1;
+    g_actor_set.menu.unk00 += 1;
     return 1;
 }
 
@@ -1254,25 +1254,25 @@ s32 func_0038A990(void) {
     u8 on = 0;
     s32 i;
 
-    D_004934C8.menu.unk01 = 0;
+    g_actor_set.menu.unk01 = 0;
     for (i = 0; i < 0x20; i++) {
-        if (D_004934C8.mask & (1 << i)) {
-            D_004934C8.menu.unk01++;
+        if (g_actor_set.mask & (1 << i)) {
+            g_actor_set.menu.unk01++;
         }
     }
     switch (op[2]) {
     case 0:
-        if (D_004934C8.menu.unk01 == op[3]) {
+        if (g_actor_set.menu.unk01 == op[3]) {
             on = 1;
         }
         break;
     case 1:
-        if (D_004934C8.menu.unk01 >= op[3]) {
+        if (g_actor_set.menu.unk01 >= op[3]) {
             on = 1;
         }
         break;
     case 2:
-        if (op[3] >= D_004934C8.menu.unk01) {
+        if (op[3] >= g_actor_set.menu.unk01) {
             on = 1;
         }
         break;
@@ -1290,13 +1290,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_0038A990);
 #endif
 
 s32 func_0038AAD0(void) {
-    func_003D6B00(&D_004934C8.mask, D_0048FD40.code + D_0048FD40.pos + 2, 1);
+    func_003D6B00(&g_actor_set.mask, D_0048FD40.code + D_0048FD40.pos + 2, 1);
     D_0048FD40.pos += 2;
     return 1;
 }
 
 s32 func_0038AB30(void) {
-    func_003D6B00(&D_004934C8.mask, D_0048FD40.code + D_0048FD40.pos + 2, 0);
+    func_003D6B00(&g_actor_set.mask, D_0048FD40.code + D_0048FD40.pos + 2, 0);
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -1304,7 +1304,7 @@ s32 func_0038AB30(void) {
 s32 func_0038AB90(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    func_003D6D90(&D_004934C8.mask, op[0], op[1], op[2], op[3], 1);
+    func_003D6D90(&g_actor_set.mask, op[0], op[1], op[2], op[3], 1);
     D_0048FD40.pos += 4;
     return 1;
 }
@@ -1312,21 +1312,21 @@ s32 func_0038AB90(void) {
 s32 func_0038ABF0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    func_003D6D90(&D_004934C8.mask, op[0], op[1], op[2], op[3], 0);
+    func_003D6D90(&g_actor_set.mask, op[0], op[1], op[2], op[3], 0);
     D_0048FD40.pos += 4;
     return 1;
 }
 
 extern "C" UnkActor D_00500E30[16];
 
-/* Sets bit `first + n` of the script mask D_004934C8 for each of the 16 actors from `actor` whose
+/* Sets bit `first + n` of the script mask g_actor_set for each of the 16 actors from `actor` whose
  * flags have bit 0 (one side's actors: D_004FEA30 from 0, D_00500E30 from 16). */
 static inline void markSide(s32 first, UnkActor *actor) {
     s32 i;
 
     for (i = first; i < first + 16; i++, actor++) {
         if (actor->flags & 1) {
-            D_004934C8.mask |= 1 << i;
+            g_actor_set.mask |= 1 << i;
         }
     }
 }
@@ -1365,20 +1365,20 @@ s32 func_0038AE90(void) {
     s32 kind = D_0048FD40.code[D_0048FD40.pos];
 
     if (kind == 0) {
-        D_004934C8.mask &= 0xFFFF0000;
+        g_actor_set.mask &= 0xFFFF0000;
     } else if (kind == 1) {
-        D_004934C8.mask &= 0xFFFF;
+        g_actor_set.mask &= 0xFFFF;
     } else if (kind == 0xFF) {
         if (D_0048FDE0.vars.side != 0) {
-            D_004934C8.mask &= 0xFFFF;
+            g_actor_set.mask &= 0xFFFF;
         } else {
-            D_004934C8.mask &= 0xFFFF0000;
+            g_actor_set.mask &= 0xFFFF0000;
         }
     } else if (kind == 0xFE) {
         if (D_0048FDE0.vars.side != 0) {
-            D_004934C8.mask &= 0xFFFF0000;
+            g_actor_set.mask &= 0xFFFF0000;
         } else {
-            D_004934C8.mask &= 0xFFFF;
+            g_actor_set.mask &= 0xFFFF;
         }
     }
     D_0048FD40.pos += 1;
@@ -1390,8 +1390,8 @@ s32 func_0038AFA0(void) {
     s32 i;
 
     for (i = op[0] != 0 ? 0 : D_00503230.selected + 1; i < 32; i++) {
-        if (D_004934C8.mask & (1 << i)) {
-            D_004934C8.mask &= ~(1 << i);
+        if (g_actor_set.mask & (1 << i)) {
+            g_actor_set.mask &= ~(1 << i);
             D_00503230.selected = i;
             break;
         }
@@ -1406,14 +1406,14 @@ s32 func_0038AFA0(void) {
 #ifdef NON_MATCHING
 s32 func_0038B070(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    UnkActor *actor = &D_004FEA30[func_0032E310(op[0], 0)];
+    UnkActor *actor = &D_004FEA30[actor_resolve_code(op[0], 0)];
     u8 range = op[1];
     s32 x = actor->cur.pos.x / 10.0f;
     s32 z = actor->cur.pos.z / 10.0f;
     s32 x0 = x - range;
     s32 z0 = z - range;
 
-    func_003D6D90(&D_004934C8.mask, (u8)x0, (u8)z0, (u8)(range + x - x0 + 1), (u8)(range + z - z0 + 1), 1);
+    func_003D6D90(&g_actor_set.mask, (u8)x0, (u8)z0, (u8)(range + x - x0 + 1), (u8)(range + z - z0 + 1), 1);
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -1424,7 +1424,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", func_0038B070);
 s32 func_0038B150(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (D_004934C8.mask & (s32)((op[5] << 24) | (op[4] << 16) | (op[3] << 8) | op[2])) {
+    if (g_actor_set.mask & (s32)((op[5] << 24) | (op[4] << 16) | (op[3] << 8) | op[2])) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
@@ -1435,7 +1435,7 @@ s32 func_0038B150(void) {
 s32 func_0038B1F0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (D_004934C8.mask & (1 << (u8)func_0032E310(op[2], 0))) {
+    if (g_actor_set.mask & (1 << (u8)actor_resolve_code(op[2], 0))) {
         D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -1449,7 +1449,7 @@ s32 func_0038B290(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (D_004934C8.mask & (1 << i)) {
+        if (g_actor_set.mask & (1 << i)) {
             D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
             return 1;
         }

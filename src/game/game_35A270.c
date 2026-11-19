@@ -16,7 +16,7 @@ void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
 
 void *func_0014F420(u32 size);
-void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
+void packet_put_box(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 s32 func_0035A270(UnkTextBuf *pkt, UnkTextBuf *text);
 s32 func_0035A3A0(UnkTextBuf *pkt, UnkTextBuf *text);
@@ -41,7 +41,7 @@ s32 func_0035A270(UnkTextBuf *pkt, UnkTextBuf *text) {
     }
     width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x400, 0), 0);
     boxWidth = (width + 0x47) / 8 * 8;
-    func_00349E60(pkt, 0x140 - boxWidth / 2, 0, boxWidth, 0x30);
+    packet_put_box(pkt, 0x140 - boxWidth / 2, 0, boxWidth, 0x30);
     func_0030A2E0(pkt, 0x140 - width / 2);
     func_0030A2E0(pkt, 0);
     func_0030B830(text, 6, 0x400, 0);
@@ -69,7 +69,7 @@ s32 func_0035A3A0(UnkTextBuf *pkt, UnkTextBuf *text) {
     width2 += (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 6, 0x404, 0), 0);
     width = width2 < width1 ? width1 : width2;
     box = (width + 0x47) / 8 * 8;
-    func_00349E60(pkt, 0x140 - box / 2, 0, box, 0x50);
+    packet_put_box(pkt, 0x140 - box / 2, 0, box, 0x50);
     func_0030A2E0(pkt, 0x140 - width1 / 2);
     func_0030B830(text, 2, id, 0);
     func_0030A2E0(pkt, 0x140 - width2 / 2);

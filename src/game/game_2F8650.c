@@ -62,7 +62,7 @@ void func_00309C80(UnkBattleObj *obj, u8 a, u16 b, u16 c);
 f32 func_00309D50(UnkBattleObj *obj);
 f32 func_00309DE0(UnkBattleObj *obj);
 f32 func_00309E70(UnkBattleObj *obj);
-s32 func_0032E310(u8 arg0, s32 arg1);
+s32 actor_resolve_code(u8 arg0, s32 arg1);
 
 }
 
@@ -329,7 +329,7 @@ s32 func_002F93C0(void) {
     UnkVec4 pos;
 
     obj = D_004FDFD0->objs[(u8)func_0030A0A0(op[0])];
-    kind = func_0032E310(op[1], 0);
+    kind = actor_resolve_code(op[1], 0);
     x = (s16)((op[3] << 8) | op[2]);
     y = (s16)((op[5] << 8) | op[4]);
     c = (u16)((op[7] << 8) | op[6]);

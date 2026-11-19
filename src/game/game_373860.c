@@ -61,7 +61,7 @@ typedef struct UnkVoiceBank {
     /* 0xCC */ s32 obj; /* an object of D_004FDFD0, -1 when none */
     /* 0xD0 */ void *unkD0; /* freed with func_0014F610 */
     /* 0xD4 */ char padBankD4[0x11];
-    /* 0xE5 */ u8 camCount; /* camera nodes of D_004877F0 */
+    /* 0xE5 */ u8 camCount; /* camera nodes of g_camera_nodes */
     /* 0xE6 */ char padBankE6[0xA];
     /* 0xF0 */ s32 ready;
     /* 0xF4 */ s32 unkF4;
@@ -116,7 +116,7 @@ typedef struct UnkKeyItem {
 
     /* 0x00 */ UnkKeyXform xform;
     /* 0x38 */ u32 flags;
-    /* 0x3C */ void **voices; /* sorted with func_00371E20 while flags bit 11 is set */
+    /* 0x3C */ void **voices; /* sorted with voice_compare_priority while flags bit 11 is set */
     /* 0x40 */ void **unk40; /* UnkVoiceBank.states */
     /* 0x44 */ u32 voiceCount;
     /* 0x48 */ u32 unk48;
@@ -181,8 +181,8 @@ void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const v
 UnkShort3 func_00326BD0(f32 x, f32 z);
 void func_0035E140(UnkVec3 *out, UnkBoard373 *board, s32 x, s32 y);
 UnkVec4f373 *func_002B0730(UnkTransform *pose);
-s32 func_00370B50(UnkKeyRec *rec, s32 a, s32 b);
-s32 func_00371E20(const void *a, const void *b);
+s32 sound_start_bank01(UnkKeyRec *rec, s32 a, s32 b);
+s32 voice_compare_priority(const void *a, const void *b);
 void func_003747E0(UnkKeyItem *item);
 void func_00374520(UnkKeyItem *item);
 void func_00374A90(UnkKeyItem *item);
@@ -436,13 +436,13 @@ extern "C" void func_003746C0(void *p) {
     func_0014F780(p);
 }
 
-/* Runs func_00370B50 on record i of an active item and marks the record (bit 0 of byte 7). */
+/* Runs sound_start_bank01 on record i of an active item and marks the record (bit 0 of byte 7). */
 extern "C" s32 func_003746D0(UnkKeyItem *item, s32 i, s32 a, s32 b) {
     UnkKeyRec *rec;
     if (!(item->flags & 1)) {
         return 0;
     }
-    if (func_00370B50(&item->recs[i], a, b) == 0) {
+    if (sound_start_bank01(&item->recs[i], a, b) == 0) {
         return 0;
     }
     rec = &item->recs[i];
@@ -543,7 +543,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374A90);
 
 extern "C" void func_00375870(UnkKeyItem *item) {
     if (item->flags & 0x800 ? 1 : 0) {
-        qsort(item->voices, item->voiceCount, 4, func_00371E20);
+        qsort(item->voices, item->voiceCount, 4, voice_compare_priority);
         func_003747E0(item);
         item->flags &= ~0x800;
     }
@@ -612,7 +612,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003769C0);
 extern "C" {
 void func_00371980(void ***voices, u32 *count);
 void func_0014F610(void *p);
-UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
+UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void func_002B2B40(UnkCamNode *node, s32 on);
 void func_002B31D0(UnkCamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 }
@@ -642,8 +642,8 @@ extern "C" void func_00376D60(UnkVoiceBank *bank) {
         if (!(bank->flags & 0x80000000)) {
             for (n = 0; n < bank->camCount; n++) {
                 if (bank->camUsed[n]) {
-                    func_002B2B40(func_002B4AB0(D_004877F0, n), n == 0);
-                    func_002B31D0(func_002B4AB0(D_004877F0, n), 0, 0, 0, 0);
+                    func_002B2B40(camera_nodes_get(g_camera_nodes, n), n == 0);
+                    func_002B31D0(camera_nodes_get(g_camera_nodes, n), 0, 0, 0, 0);
                 }
             }
         }
@@ -775,8 +775,8 @@ extern "C" UnkKeyMgr *func_00377260(UnkKeyMgr *mgr, s16 flags) {
 
 extern "C" s32 func_003764C0(struct UnkKeyItem *item, s32 arg1);
 extern "C" void func_00322590(void *renderer, s32 layer, void *node);
-extern "C" void func_00332E20(UnkClip *clip, s32 arg1);
-extern "C" void *D_00486518;
+extern "C" void clip_tick(UnkClip *clip, s32 arg1);
+extern "C" void *g_scene;
 
 extern "C" s32 func_00377310(UnkKeyMgr *mgr) {
     s32 total = 0;
@@ -911,7 +911,7 @@ extern "C" void func_00377720(UnkKeyMgr *mgr) {
     for (i = 31; i >= 0; i--) {
         UnkKeyItem *item = mgr->items[i];
         if (item != NULL && !(item->flags & 0x800000)) {
-            func_00322590(D_00486518, item->unk98, &item->keyB0);
+            func_00322590(g_scene, item->unk98, &item->keyB0);
         }
     }
 }
@@ -960,7 +960,7 @@ extern "C" void func_003777F0(UnkActor *actor) {
             pos.z = actor->cur.pos.z;
             pos.w = actor->cur.pos.w;
         }
-        entry = D_004869B0->entries[actor->entry];
+        entry = g_stage->entries[actor->entry];
         func_002B03F0(entry, &pos, 0, 0);
         func_002AFF50(entry, &actor->cur.scale, 0, 0);
         func_002B0870(entry, func_002B0730(&actor->cur), 0, 0);
@@ -1043,17 +1043,17 @@ extern "C" f32 *func_00377B90(UnkActor *actor) {
 }
 
 void func_00377C00(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3) {
-    func_0033A190(D_004869B0->entries[actor->entry], alpha, arg2, arg3);
+    func_0033A190(g_stage->entries[actor->entry], alpha, arg2, arg3);
 }
 
 /* func_0033A190 on the actor's stage entry twice: alpha `first`, then `alpha` with b and c. */
 extern "C" void func_00377C20(UnkActor *actor, s32 first, s32 alpha, s32 b, s32 c) {
-    func_0033A190(D_004869B0->entries[actor->entry], first, 0, 0);
-    func_0033A190(D_004869B0->entries[actor->entry], alpha, b, c);
+    func_0033A190(g_stage->entries[actor->entry], first, 0, 0);
+    func_0033A190(g_stage->entries[actor->entry], alpha, b, c);
 }
 
 void func_00377CB0(UnkActor *actor) {
-    func_00339E10(D_004869B0->entries[actor->entry]);
+    func_00339E10(g_stage->entries[actor->entry]);
 }
 
 /* The quarter (0-3) the actor faces: its heading turned by pi + pi/4, in quarter turns. */
@@ -1079,8 +1079,8 @@ extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
 extern "C" void func_00377DB0(UnkRefSlots *owner, s32 i) {
     UnkClip *cur = (UnkClip *)owner->slots[i];
     if (cur != NULL) {
-        if (cur != &D_004869B0->clips[D_004869B0->entries[owner->entry]->clip]) {
-            func_00332E20(cur, 0);
+        if (cur != &g_stage->clips[g_stage->entries[owner->entry]->clip]) {
+            clip_tick(cur, 0);
         }
         owner->slots[i] = NULL;
     }

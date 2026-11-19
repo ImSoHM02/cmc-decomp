@@ -63,7 +63,7 @@ typedef struct UnkRGBA {
 
 /* One of a unit's four colour channels (game10's UnkColorNode): func_0031F700 sets one,
  * func_0031FA20 all four; bit 0 of `bits` marks it dirty and is copied into bit 1 each frame
- * (func_0031C5A0); func_0031F830 scales the colour by the parent's (RGB by parent / 205,
+ * (func_0031C5A0); colornode_get_color scales the colour by the parent's (RGB by parent / 205,
  * alpha by parent / 128). */
 typedef struct UnkChannel {
     /* 0x00 */ UnkRGBA color;
@@ -80,7 +80,7 @@ typedef struct UnkUnitBlock {
 } UnkUnitBlock;
 
 /* A 2D unit (0xE0): a pose (game_2AB7A0's functions take it), a sprite of a model, flags. Its
- * first 0xDC bytes are the range func_002B5EE0 and func_002B6000 take. */
+ * first 0xDC bytes are the range anim_find_in_range and func_002B6000 take. */
 typedef struct UnkUnit {
     /* 0x00 */ UnkLayerVec4 pos;
     /* 0x10 */ UnkLayerVec4 rot;
@@ -142,7 +142,7 @@ s32 func_0031EAB0(UnkLayer2D *set);
 /* Value blocks and colour channels (game_31DE60). */
 UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags);
 void func_0031F700(UnkChannel *channel, UnkRGBA *color, s32 frames, s32 packed);
-void func_0031F830(UnkChannel *channel, UnkRGBA *out);
+void colornode_get_color(UnkChannel *channel, UnkRGBA *out);
 void func_0031FA20(UnkChannel *channels, UnkRGBA *color, s32 frames, s32 packed);
 void func_0031FC20(UnkChannel *channels, UnkRGBA *colors, s32 frames, s32 packed);
 /* Stores `value` at `slot` (a unit's key, a channel word). */

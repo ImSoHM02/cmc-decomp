@@ -8,7 +8,7 @@
 
 /* The battle's shared state (docs/game-engine.md, "Event scripts" and "Battle actors"): the
  * attack in progress (attacker D_004FE0E0, target D_004FE0E4, a state block per side at
- * D_004FE10C/D_004FE128, the flags D_004FE148) and the battle state block at D_0048FDE0. */
+ * D_004FE10C/D_004FE128, the flags g_attack_flags) and the battle state block at D_0048FDE0. */
 
 /* A side's attack state (0x1C bytes): D_004FE10C for the attacker and D_004FE128 for the target.
  * func_0032B620 computes an attack into it (the damage at 0x06), func_0032BFF0 and
@@ -36,7 +36,7 @@ typedef struct UnkSlotState {
     /* 0x1A */ u16 unk1A;
 } UnkSlotState;
 
-/* The attack flags at D_004FE148 (func_002E1080 sets mode 3 and bit 2; func_002E1420 jumps on
+/* The attack flags at g_attack_flags (battle_script_attack sets mode 3 and bit 2; func_002E1420 jumps on
  * the mode). */
 typedef struct UnkAttackFlags {
     u8 bit0 : 1;
@@ -55,7 +55,7 @@ typedef struct UnkPlayerBits {
 } UnkPlayerBits;
 
 /* A player record of the battle state (0x54 bytes from 0x8C8, indexed by the player
- * D_0048FF30; the split names members D_004906A8-D_0049070D). */
+ * g_battle_player; the split names members D_004906A8-D_0049070D). */
 typedef struct UnkPlayer {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;
@@ -174,7 +174,7 @@ typedef struct UnkDuelist {
  * anonymous unions but no anonymous structs, so the block can't overlay it in place). */
 typedef struct UnkBattleVars {
     /* 0x0000 */ s32 unk0; /* kept over a restored save (func_002F5050) */
-    /* 0x0004 */ u8 flags[0x140]; /* the game flags 0-0x9FF, one bit each (D_0048FDE4; game_317E20) */
+    /* 0x0004 */ u8 flags[0x140]; /* the game flags 0-0x9FF, one bit each (g_game_flags; game_317E20) */
     /* 0x0144 */ u16 unk144; /* a message file base (split name D_0048FF24) */
     /* 0x0146 */ u16 unk146;
     /* 0x0148 */ u8 stage;
@@ -184,7 +184,7 @@ typedef struct UnkBattleVars {
     /* 0x014C */ u16 unk14C;
     /* 0x014E */ u8 unk14E;
     /* 0x014F */ u8 round; /* counted up when play is back at the first player */
-    /* 0x0150 */ u8 side; /* the player whose turn it is (D_0048FF30) */
+    /* 0x0150 */ u8 side; /* the player whose turn it is (g_battle_player) */
     /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (func_002F3180) */
     /* 0x0152 */ char pad0152[6];
     /* 0x0158 */ s64 unk158; /* split name D_0048FF38; compared with a saved copy's (func_002F5660) */
@@ -206,7 +206,7 @@ typedef struct UnkBattleVars {
 
 /* The battle state block at D_0048FDE0 (0x2868 bytes): the head (`vars`, game flags from
  * 0x04), the actors' card records from 0x3A0, the two duelist records (UnkDuelist) from 0x8A0
- * and 400 8-byte records from 0x19F8 (func_002E0110 clears them). The code indexes the
+ * and 400 8-byte records from 0x19F8 (battle_script_begin clears them). The code indexes the
  * duelists two ways: their names from 0x8A0 (D_00490680) and everything else from 0x8C8 +
  * side * 0x54, the `players` view, which starts 0x28 into each record. Only a named member
  * could overlay `duelists` at 0x8A0 on `players` (anonymous structs don't compile), so the
@@ -350,9 +350,9 @@ typedef struct UnkBattleSound {
 
 extern UnkBattleSound D_0049BF58;
 
-/* The attack in progress, one object: attacker, target and two more actors (func_0032E310 codes
- * 0xFC/0xFB), a state block per side, the flags. func_002E2FE0 stores the four actors in order
- * and func_002E31B0 swaps them pair by pair, which separate globals do not give. */
+/* The attack in progress, one object: attacker, target and two more actors (actor_resolve_code codes
+ * 0xFC/0xFB), a state block per side, the flags. script_op_attack_setup stores the four actors in order
+ * and script_op_attack_select swaps them pair by pair, which separate globals do not give. */
 typedef struct UnkAttack {
     /* 0x00 */ UnkActor *attacker;
     /* 0x04 */ UnkActor *target;

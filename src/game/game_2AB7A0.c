@@ -5,9 +5,9 @@
 #include "game/stage.h"
 #include "game/script.h"
 
-/* The stage (D_004869B0, 0x7634 bytes; func_002AB7A0 creates it): 320 clips, 256 stage
+/* The stage (g_stage, 0x7634 bytes; game_objects_create creates it): 320 clips, 256 stage
  * entries and 256 links, and the scene objects it draws with. Also the table of memory
- * files at D_004869D0. Its types are in game/stage.h. Compiled as C++ (configure.py), so
+ * files at g_memory_files. Its types are in game/stage.h. Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C". */
 
 typedef igRef<igObject> UnkObjRef;
@@ -136,12 +136,12 @@ s32 func_00164AE0(UnkStageRenderer *renderer, void *func, s32 arg);
 void func_00164CA0(UnkStageRenderer *renderer);
 void *func_001689F0(void *core, const char *name);
 UnkEntryObj *func_001E0130(s32 pool);
-s32 func_002AF500(UnkFader *fader);
+s32 fader_update(UnkFader *fader);
 s32 func_002AF8A0(UnkStage *stage);
 void func_002B2B40(UnkCamNode *node, s32 on);
-UnkCamSlots *func_002B4960(UnkCamSlots *mem);
+UnkCamSlots *camera_nodes_init(UnkCamSlots *mem);
 void func_002B49A0(UnkCamSlots *slots, s32 flags);
-UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
+UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void func_002B4AE0(UnkCamSlots *slots, s32 index);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 void func_003250B0(void *p);
@@ -150,7 +150,7 @@ void __dt__11UnkLightSetFv(void *p, s32 flags);
 void func_00332A90(void);
 void func_00332AD0(void);
 void func_00332D50(UnkClip *clip, s32 owner, u32 flags);
-void func_00332E20(UnkClip *clip, s32 arg1);
+void clip_tick(UnkClip *clip, s32 arg1);
 s32 func_00333090(UnkClip *clip);
 void func_003330F0(UnkClip *clip);
 void func_00334030(UnkClip *clip);
@@ -162,29 +162,29 @@ void func_0033BCC0(UnkStageLink *link, s32 arg1);
 s32 func_0033BD50(UnkStageLink *link);
 void func_0033BE70(void);
 
-s32 func_002AB7A0(void);
-s32 func_002AB860(void);
+s32 game_objects_create(void);
+s32 game_objects_delete(void);
 UnkStage *__ct__8UnkStageFv(UnkStage *stage); /* the constructor called for its return value */
-igMetaObject *func_002AB8E0(void);
+igMetaObject *memfile_get_meta(void);
 igResult func_002ABC60(s32 arg);
 void func_002ACC40(UnkStage *stage);
-s32 func_002ADB90(UnkStage *stage, s32 index);
-s32 func_002ABFC0(UnkStage *stage, UnkStageEntry *entry);
-s32 func_002AC000(UnkStage *stage, s32 id, s32 start);
-s32 func_002AC070(UnkStage *stage, const char *name, void *data, s32 size);
-s32 func_002AC200(UnkStage *stage, const char *name);
-s32 func_002AC2E0(UnkStage *stage, s32 index, s32 free);
-void func_002AC3B0(UnkStage *stage);
-u32 func_002AC6D0(UnkStage *stage, s32 owner);
+s32 stage_entry_remove(UnkStage *stage, s32 index);
+s32 stage_find_entry(UnkStage *stage, UnkStageEntry *entry);
+s32 stage_find_id(UnkStage *stage, s32 id, s32 start);
+s32 memfile_add(UnkStage *stage, const char *name, void *data, s32 size);
+s32 memfile_free(UnkStage *stage, const char *name);
+s32 memfile_close(UnkStage *stage, s32 index, s32 free);
+void stage_update(UnkStage *stage);
+u32 stage_find_clip(UnkStage *stage, s32 owner);
 u32 func_002AC750(UnkStage *stage, s32 value);
-s32 func_002AC7A0(UnkStage *stage, s32 owner, u32 flags);
+s32 stage_start_clip(UnkStage *stage, s32 owner, u32 flags);
 s32 func_002AC910(UnkStage *stage, s32 owner, u32 flags, void *arg3, s32 arg4);
 s32 func_002ACA80(UnkStage *stage, s32 owner, u32 flags, UnkObjList *list, igObject *arg4);
 void func_003336F0(UnkClip *clip, void *arg1, s32 arg2);
 void func_00333900(UnkClip *clip, UnkObjList *list, igObject *arg2);
 void func_00214590(void *item, UnkObjList *list);
-void func_002ACCB0(UnkStage *stage);
-s32 func_002ACDF0(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+void stage_load_queued_clip(UnkStage *stage);
+s32 stage_entry_create(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 igRef<UnkEntryObj> *func_002AD030(igRef<UnkEntryObj> *ref, UnkEntryObj *object);
 igRef<UnkEntryNode> *func_002AD0B0(igRef<UnkEntryNode> *ref, UnkEntryNode *object);
 void *func_002AD130(void *box);
@@ -196,11 +196,11 @@ s32 func_002AD630(UnkStage *stage, s32 slot, s32 owner, u32 flags, s32 source, U
 igRef<UnkObjList> func_002AD8E0(UnkClip *clip);
 igRef<UnkObjList> func_002AD910(UnkRefArray *array);
 s32 func_002AD940(UnkStage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
-s32 func_002ADCC0(UnkStage *stage, s32 slot);
+s32 stage_entry_stop(UnkStage *stage, s32 slot);
 void func_002ADD50(UnkStage *stage);
 void func_002ADDE0(UnkStage *stage);
 void func_002ADE70(UnkStage *stage, s32 arg1);
-s32 func_002AE6C0(UnkStage *stage);
+s32 stage_clips_loading(UnkStage *stage);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 void *func_002B1EA0(s32 handle);
 s32 func_002B1EF0(s32 handle);
@@ -209,7 +209,7 @@ void func_002B6000(u32 start, u32 end);
 void func_00324890(void *p, s32 slot);
 void func_00335730(void *p);
 void func_00335790(UnkStageEntry *entry);
-void func_00336060(UnkStageEntry *entry);
+void scene_unlink(UnkStageEntry *entry);
 void func_00337FF0(UnkStageEntry *entry);
 void func_00338600(UnkStageEntry *entry);
 void func_00338610(UnkStageEntry *entry, u32 mask, s32 arg2);
@@ -221,8 +221,8 @@ UnkStageLink *func_0033BC90(UnkStageLink *link, s32 slot);
 void func_0033BD10(UnkStageLink *link);
 extern void *D_00486520;
 extern void *_Meta__9igAttrSet;
-s32 func_002AE340(UnkStage *stage, s32 slot);
-s32 func_002ADF00(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data);
+s32 stage_entry_stop_chain(UnkStage *stage, s32 slot);
+s32 stage_entry_create_parts(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data);
 s32 func_002AE180(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index);
 void func_002AE530(UnkClip *clip, u32 flags);
 s32 func_002AE540(UnkClip *clip);
@@ -251,21 +251,21 @@ void func_00339940(UnkStageEntry *entry, u32 flags);
 s32 func_0033A760(UnkStageEntry *entry);
 s32 func_0033A790(UnkStageEntry *entry, UnkTime *time, s32 arg2);
 void func_0033A910(UnkStageEntry *entry, igMatrix44f *out, s32 node);
-s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src);
+s32 pose_follow(UnkPose *pose, UnkStageEntry *src);
 s32 func_002AE8D0(UnkStageEntry *entry, s32 slot);
 s32 func_002AEA30(UnkStageEntry *entry, s32 pair);
-s32 func_002AEBA0(UnkStageEntry *entry, s32 packed);
-s32 func_002AEF30(UnkStageEntry *entry);
+s32 entry_place_at_camera(UnkStageEntry *entry, s32 packed);
+s32 entry_face_camera(UnkStageEntry *entry);
 f32 sqrtf(f32 x);
 s32 func_002AEFE0(UnkStageEntry *entry);
 s32 func_002AF070(UnkStageEntry *entry, u32 pair);
 s32 func_002AF0F0(UnkStageEntry *entry, s32 pair);
 s32 func_002AF190(UnkStageEntry *entry, s32 pair);
-UnkFader *func_002AF270(UnkFader *fader);
-UnkFader *func_002AF2D0(UnkFader *fader, s32 flags);
+UnkFader *fader_construct(UnkFader *fader);
+UnkFader *fader_delete(UnkFader *fader, s32 flags);
 void func_002AF3E0(UnkFader *fader, s32 target);
 void func_002AF3F0(UnkFader *fader);
-s32 func_002AF410(UnkFader *fader);
+s32 fader_spawn(UnkFader *fader);
 
 /* Used by the fader and the slot functions at the end of the file. */
 extern s64 D_004933A8;
@@ -275,7 +275,7 @@ void func_002AFAA0(u16 id, u16 slot);
 void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 void func_0033A190(UnkStageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_0033AC60(UnkStageEntry *entry, s32 target);
-u16 func_002AF930(void);
+u16 entry_find_free_id(void);
 s32 func_00318890(u16 flag);
 u8 *func_002AFC00(u8 *obj);
 UnkEntryNode *func_001F7270(s32 pool);
@@ -294,7 +294,7 @@ static inline s32 UnkStage_freeSlot(UnkStage *stage) {
     s32 i;
 
     for (i = 16; i < 256; i++) {
-        if (stage->entries[i] == NULL && D_004869B0->links[i] == NULL) {
+        if (stage->entries[i] == NULL && g_stage->links[i] == NULL) {
             break;
         }
     }
@@ -336,8 +336,8 @@ static inline void UnkStage_initEntry(UnkStage *stage, UnkStageEntry *entry, u32
     }
 }
 
-/* The clip owned by `owner` that is in use and free to start, or 320: func_002AC6D0, and
- * inlined at the start of func_002AC7A0, func_002AC910 and func_002ACA80. */
+/* The clip owned by `owner` that is in use and free to start, or 320: stage_find_clip, and
+ * inlined at the start of stage_start_clip, func_002AC910 and func_002ACA80. */
 static inline u32 UnkStage_findClip(UnkStage *stage, s32 owner) {
     u32 i;
     UnkClip *clip;
@@ -356,7 +356,7 @@ static inline u32 UnkStage_findClip(UnkStage *stage, s32 owner) {
 
 /* The game's object creation at boot: the stage, the camera slots and the object at
  * D_004869B8. */
-s32 func_002AB7A0(void) {
+s32 game_objects_create(void) {
     UnkStage *stage;
     UnkCamSlots *slots;
     void *p;
@@ -365,31 +365,31 @@ s32 func_002AB7A0(void) {
     if (stage) {
         stage = __ct__8UnkStageFv(stage);
     }
-    D_004869B0 = stage;
+    g_stage = stage;
     slots = (UnkCamSlots *)func_0014F420(0x1C);
     if (slots) {
-        slots = func_002B4960(slots);
+        slots = camera_nodes_init(slots);
     }
-    D_004877F0 = slots;
+    g_camera_nodes = slots;
     p = func_0014F420(0x218);
     if (p) {
         p = __ct__11UnkLightSetFv(p);
     }
     D_004869B8 = p;
-    func_002B4AE0(D_004877F0, 0);
-    func_002B2B40(func_002B4AB0(D_004877F0, 0), 1);
-    func_002B4B90(D_004877F0, 0);
+    func_002B4AE0(g_camera_nodes, 0);
+    func_002B2B40(camera_nodes_get(g_camera_nodes, 0), 1);
+    func_002B4B90(g_camera_nodes, 0);
     return 0;
 }
 
-s32 func_002AB860(void) {
-    if (D_004869B0) {
-        delete D_004869B0;
-        D_004869B0 = NULL;
+s32 game_objects_delete(void) {
+    if (g_stage) {
+        delete g_stage;
+        g_stage = NULL;
     }
-    if (D_004877F0) {
-        func_002B49A0(D_004877F0, 1);
-        D_004877F0 = NULL;
+    if (g_camera_nodes) {
+        func_002B49A0(g_camera_nodes, 1);
+        g_camera_nodes = NULL;
     }
     if (D_004869B8) {
         __dt__11UnkLightSetFv(D_004869B8, 1);
@@ -398,7 +398,7 @@ s32 func_002AB860(void) {
     return 0;
 }
 
-igMetaObject *func_002AB8E0(void) {
+igMetaObject *memfile_get_meta(void) {
     return _Meta__12igMemoryFile;
 }
 
@@ -456,13 +456,13 @@ UnkStage::~UnkStage() {
     pendingCount = 0;
     loadStep = 0;
     for (i = 0; i < 256; i++) {
-        func_002ADB90(this, i);
+        stage_entry_remove(this, i);
     }
     func_002ACC40(this);
     for (i = 0; i < 320; i++) {
         UnkClip *clip = &clips[(u32)i];
         if (clip && clip->wait) {
-            func_00332E20(clip, 0);
+            clip_tick(clip, 0);
         }
     }
     igObjectRef::release(obj761C);
@@ -476,7 +476,7 @@ UnkStage::~UnkStage() {
 }
 
 /* The slot of a stage entry, or -1. */
-s32 func_002ABFC0(UnkStage *stage, UnkStageEntry *entry) {
+s32 stage_find_entry(UnkStage *stage, UnkStageEntry *entry) {
     UnkStageEntry **entries = stage->entries;
     s32 i;
 
@@ -490,7 +490,7 @@ s32 func_002ABFC0(UnkStage *stage, UnkStageEntry *entry) {
 
 /* The first slot from `start` whose entry has the id, or -1. */
 #ifdef NON_MATCHING
-s32 func_002AC000(UnkStage *stage, s32 id, s32 start) {
+s32 stage_find_id(UnkStage *stage, s32 id, s32 start) {
     s32 i;
 
     if ((u16)id == 0xFFFF) {
@@ -505,55 +505,55 @@ s32 func_002AC000(UnkStage *stage, s32 id, s32 start) {
     return -1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC000);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_find_id);
 #endif
 
 /* Registers a memory file: its name, data and size; returns its slot, or -1. */
 #ifdef NON_MATCHING
-s32 func_002AC070(UnkStage *stage, const char *name, void *data, s32 size) {
+s32 memfile_add(UnkStage *stage, const char *name, void *data, s32 size) {
     s32 i;
     UnkMemFile *file;
 
     for (i = 0; i < 32; i++) {
-        if (strncmp(D_004869D0[i].name, name, 0x1F) == 0) {
+        if (strncmp(g_memory_files[i].name, name, 0x1F) == 0) {
             return i;
         }
     }
     for (i = 0; i < 32; i++) {
-        if (D_004869D0[i].name[0] == 0) {
+        if (g_memory_files[i].name[0] == 0) {
             break;
         }
     }
     if (i == 32) {
         return -1;
     }
-    D_004869D0[i].data = data;
-    file = &D_004869D0[i];
+    g_memory_files[i].data = data;
+    file = &g_memory_files[i];
     strncpy(file->name, name, 0x1F);
-    D_004869D0[i].name[0x1F] = 0;
-    D_004869D0[i].proxy = _Meta__6igFile->_abstractProxy;
+    g_memory_files[i].name[0x1F] = 0;
+    g_memory_files[i].proxy = _Meta__6igFile->_abstractProxy;
     func_00151B50(file->name, data, size);
-    _Meta__6igFile->_abstractProxy = func_002AB8E0;
-    D_004869D0[i].file = func_001689F0(D_00470910, file->name);
+    _Meta__6igFile->_abstractProxy = memfile_get_meta;
+    g_memory_files[i].file = func_001689F0(D_00470910, file->name);
     file->loaded = 1;
     return i;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC070);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", memfile_add);
 #endif
 
 /* Frees the memory file of that name; returns its slot, or -1. */
-s32 func_002AC200(UnkStage *stage, const char *name) {
+s32 memfile_free(UnkStage *stage, const char *name) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (D_004869D0[i].name[0] != 0 && strncmp(D_004869D0[i].name, name, 0x1F) == 0) {
-            UnkMemFile *file = &D_004869D0[i];
+        if (g_memory_files[i].name[0] != 0 && strncmp(g_memory_files[i].name, name, 0x1F) == 0) {
+            UnkMemFile *file = &g_memory_files[i];
             if (file->name[0] != 0) {
                 file->name[0] = 0;
-                if (D_004869D0[i].data) {
-                    if (D_004869D0[i].data) {
-                        func_0014F610(D_004869D0[i].data);
+                if (g_memory_files[i].data) {
+                    if (g_memory_files[i].data) {
+                        func_0014F610(g_memory_files[i].data);
                     }
                 }
                 file->name[0] = 0;
@@ -565,17 +565,17 @@ s32 func_002AC200(UnkStage *stage, const char *name) {
 }
 
 /* Closes memory file `index` (freeing its data when asked) and restores igFile's proxy. */
-s32 func_002AC2E0(UnkStage *stage, s32 index, s32 free) {
-    if (D_004869D0[index].name[0] != 0) {
-        if (D_004869D0[index].loaded) {
+s32 memfile_close(UnkStage *stage, s32 index, s32 free) {
+    if (g_memory_files[index].name[0] != 0) {
+        if (g_memory_files[index].loaded) {
             if (free) {
-                if (D_004869D0[index].data) {
-                    func_0014F610(D_004869D0[index].data);
+                if (g_memory_files[index].data) {
+                    func_0014F610(g_memory_files[index].data);
                 }
-                D_004869D0[index].data = NULL;
+                g_memory_files[index].data = NULL;
             }
-            _Meta__6igFile->_abstractProxy = D_004869D0[index].proxy;
-            D_004869D0[index].loaded = 0;
+            _Meta__6igFile->_abstractProxy = g_memory_files[index].proxy;
+            g_memory_files[index].loaded = 0;
         }
         return 1;
     }
@@ -585,7 +585,7 @@ s32 func_002AC2E0(UnkStage *stage, s32 index, s32 free) {
 /* The stage's update: clips, entries (faders, scene updates), links that finished, then the
  * entries waiting to be shown. */
 #ifdef NON_MATCHING
-void func_002AC3B0(UnkStage *stage) {
+void stage_update(UnkStage *stage) {
     igMatrix44f matrix;
     u8 removed;
     s32 i;
@@ -612,7 +612,7 @@ void func_002AC3B0(UnkStage *stage) {
                 func_00337140(entry);
             }
             if (entry->fader) {
-                func_002AF500(entry->fader);
+                fader_update(entry->fader);
             }
             if (entry->unk11C) {
                 func_003250B0(entry->unk11C);
@@ -620,7 +620,7 @@ void func_002AC3B0(UnkStage *stage) {
         }
         link = &stage->links[i];
         if (*link && ((*link)->flags & 0x400) && func_0033BD50(*link)) {
-            func_00332E20(&stage->clips[(*link)->clip], 1);
+            clip_tick(&stage->clips[(*link)->clip], 1);
             func_0033BCC0(*link, 1);
             *link = NULL;
         }
@@ -639,7 +639,7 @@ void func_002AC3B0(UnkStage *stage) {
         }
         if (entry->prev == NULL && func_003362F0(entry) && !(entry->flags & 0x10000) &&
             func_003374A0(entry) < 0 && !removed) {
-            removed = func_002ADB90(stage, i);
+            removed = stage_entry_remove(stage, i);
         }
     }
     for (i = 0; i < 256; i++) {
@@ -649,18 +649,18 @@ void func_002AC3B0(UnkStage *stage) {
         }
         if (func_003362F0(entry) && entry->prev == NULL && (entry->flags & 0x10000) &&
             func_003374A0(entry) < 0 && !removed) {
-            removed = func_002ADB90(stage, i);
+            removed = stage_entry_remove(stage, i);
         }
     }
     if (stage->pendingCount) {
-        func_002ACCB0(stage);
+        stage_load_queued_clip(stage);
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC3B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_update);
 #endif
 
-/* Copies a transform member by member (func_002AE5A0, func_002AE8D0). */
+/* Copies a transform member by member (pose_follow, func_002AE8D0). */
 static inline void UnkTransform_copy(UnkTransform *dst, UnkTransform *src) {
     dst->pos.x = src->pos.x;
     dst->pos.y = src->pos.y;
@@ -677,7 +677,7 @@ static inline void UnkTransform_copy(UnkTransform *dst, UnkTransform *src) {
     dst->flags = src->flags;
 }
 
-/* Scales a vector to length 1 (twice in func_002AEBA0). */
+/* Scales a vector to length 1 (twice in entry_place_at_camera). */
 static inline void UnkVec3_normalize(UnkVec3 *v) {
     f32 inv = 1.0f / sqrtf(v->v[0] * v->v[0] + v->v[1] * v->v[1] + v->v[2] * v->v[2]);
 
@@ -692,7 +692,7 @@ static inline s32 UnkLE32(u8 *p) {
 }
 
 /* Stops the entry in `slot` (if any): its clip finishes at its next wait. Inlined at the end
- * of func_002AE340 and in func_002AF2D0. */
+ * of stage_entry_stop_chain and in fader_delete. */
 static inline void UnkStage_stopEntry(UnkStage *stage, s32 slot) {
     UnkStageEntry *entry;
     UnkClip *clip;
@@ -701,7 +701,7 @@ static inline void UnkStage_stopEntry(UnkStage *stage, s32 slot) {
         entry = stage->entries[slot];
         if (entry) {
             func_00338610(entry, 0x10000000, 1);
-            clip = &D_004869B0->clips[entry->clip];
+            clip = &g_stage->clips[entry->clip];
             if (clip->wait == 1) {
                 clip->flags |= 0x400;
             }
@@ -710,7 +710,7 @@ static inline void UnkStage_stopEntry(UnkStage *stage, s32 slot) {
 }
 
 /* The clip owned by `owner` that is in use and free to play, or 320. */
-u32 func_002AC6D0(UnkStage *stage, s32 owner) {
+u32 stage_find_clip(UnkStage *stage, s32 owner) {
     return UnkStage_findClip(stage, owner);
 }
 
@@ -733,7 +733,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AC750);
 
 /* Starts a clip for `owner`: its own clip if it has a free one, else the first unused clip;
  * queues it (up to 4). Returns the clip number, or -1. */
-s32 func_002AC7A0(UnkStage *stage, s32 owner, u32 flags) {
+s32 stage_start_clip(UnkStage *stage, s32 owner, u32 flags) {
     u32 i = UnkStage_findClip(stage, owner);
     u32 j;
 
@@ -832,7 +832,7 @@ void func_002ACC40(UnkStage *stage) {
 
 /* Loads the first queued clip: step 0 starts the load of its owner's data, step 1 waits
  * for it, hands it to the clip and drops the clip from the queue. */
-void func_002ACCB0(UnkStage *stage) {
+void stage_load_queued_clip(UnkStage *stage) {
     UnkClip *clip;
     void *data;
     s32 i;
@@ -852,7 +852,7 @@ void func_002ACCB0(UnkStage *stage) {
         if (func_002B1F30(stage->load) == 0) {
             return;
         }
-        if (func_002AE6C0(D_004869B0)) {
+        if (stage_clips_loading(g_stage)) {
             return;
         }
         data = func_002B1EA0(stage->load);
@@ -871,7 +871,7 @@ void func_002ACCB0(UnkStage *stage) {
 /* Creates a stage entry in `slot` (or the first free slot from 16 when negative) with a
  * clip for `owner`; returns the slot, or -1. */
 #ifdef NON_MATCHING
-s32 func_002ACDF0(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags) {
+s32 stage_entry_create(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags) {
     UnkStageEntry *entry;
     u8 shown;
 
@@ -887,16 +887,16 @@ s32 func_002ACDF0(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 
     }
     entry = UnkStageEntry_new();
     stage->entries[slot] = entry;
-    entry->clip = func_002AC7A0(stage, owner, flags & 0xC8000040);
+    entry->clip = stage_start_clip(stage, owner, flags & 0xC8000040);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&D_004869B0->clips[entry->clip]);
+    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
     if (shown) {
         func_00336300(entry);
     }
     return slot;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ACDF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create);
 #endif
 
 igRef<UnkEntryObj> *func_002AD030(igRef<UnkEntryObj> *ref, UnkEntryObj *object) {
@@ -938,9 +938,9 @@ s32 func_002AD190(UnkStage *stage, s32 slot, s32 owner, u32 flags) {
     }
     entry = UnkStageEntry_new();
     stage->entries[slot] = entry;
-    entry->clip = func_002AC7A0(stage, owner, flags & 0xC8000040);
+    entry->clip = stage_start_clip(stage, owner, flags & 0xC8000040);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&D_004869B0->clips[entry->clip]);
+    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
     if (shown) {
         func_00336300(entry);
     }
@@ -969,7 +969,7 @@ s32 func_002AD3D0(UnkStage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s
     stage->entries[slot] = entry;
     entry->clip = func_002AC910(stage, owner, flags & 0xC8000040, arg4, arg5);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&D_004869B0->clips[entry->clip]);
+    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
     if (shown) {
         func_00336300(entry);
     }
@@ -1000,7 +1000,7 @@ s32 func_002AD630(UnkStage *stage, s32 slot, s32 owner, u32 flags, s32 source, U
     entry->clip = func_002ACA80(stage, owner, flags & 0xC8000040, list,
                                 func_002AD8E0(&stage->clips[source]));
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&D_004869B0->clips[entry->clip]);
+    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
     if (shown) {
         func_00336300(entry);
     }
@@ -1037,7 +1037,7 @@ s32 func_002AD940(UnkStage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *l
     stage->entries[slot] = entry;
     entry->clip = func_002ACA80(stage, owner, flags & 0xC8000040, list, NULL);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&D_004869B0->clips[entry->clip]);
+    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
     if (shown) {
         func_00336300(entry);
     }
@@ -1048,7 +1048,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AD940);
 #endif
 
 /* Removes the entry in `slot`, leaving a link to its clip that plays out; 1 if removed. */
-s32 func_002ADB90(UnkStage *stage, s32 slot) {
+s32 stage_entry_remove(UnkStage *stage, s32 slot) {
     UnkStageEntry *entry = stage->entries[slot];
     UnkStageLink *link;
 
@@ -1066,7 +1066,7 @@ s32 func_002ADB90(UnkStage *stage, s32 slot) {
         func_0033BBF0(entry);
         func_00338EA0(entry, 0);
         func_00338C80(entry);
-        func_00336060(entry);
+        scene_unlink(entry);
         entry->flags |= 0x400;
         link = (UnkStageLink *)func_0014F420(0x18);
         if (link) {
@@ -1081,7 +1081,7 @@ s32 func_002ADB90(UnkStage *stage, s32 slot) {
     return 0;
 }
 
-s32 func_002ADCC0(UnkStage *stage, s32 slot) {
+s32 stage_entry_stop(UnkStage *stage, s32 slot) {
     UnkStageEntry *entry;
     UnkClip *clip;
 
@@ -1091,7 +1091,7 @@ s32 func_002ADCC0(UnkStage *stage, s32 slot) {
     entry = stage->entries[slot];
     if (entry) {
         func_00338610(entry, 0x10000000, 1);
-        clip = &D_004869B0->clips[entry->clip];
+        clip = &g_stage->clips[entry->clip];
         if (clip->wait == 1) {
             clip->flags |= 0x400;
         }
@@ -1135,10 +1135,10 @@ void func_002ADE70(UnkStage *stage, s32 arg1) {
 /* Creates one entry per part of a packed clip set: `data` holds pairs of little-endian
  * offsets (start and end of each part, relative to the pair), ended by a zero end; without
  * data, one entry per existing clip of the owner `id` (its top byte counts the parts). The
- * entries after the first are chained to it (0x124/0x128) and follow it (func_002AE5A0).
+ * entries after the first are chained to it (0x124/0x128) and follow it (pose_follow).
  * Returns the first entry's slot, or -1. */
 #ifdef NON_MATCHING
-s32 func_002ADF00(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data) {
+s32 stage_entry_create_parts(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data) {
     u8 mid = (id >> 16) & 0xFF;
     u8 part = (id >> 24) & 0xFF;
     u32 lo = id & 0xFFFF;
@@ -1167,11 +1167,11 @@ s32 func_002ADF00(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data) {
         } else {
             start = NULL;
             end = NULL;
-            if (UnkStage_findClip(D_004869B0, ((part << 24) | (mid << 16) | lo) & 0x7FFFFFFF) == 320) {
+            if (UnkStage_findClip(g_stage, ((part << 24) | (mid << 16) | lo) & 0x7FFFFFFF) == 320) {
                 break;
             }
         }
-        index = func_002AD3D0(D_004869B0, slot, ((part << 24) | (mid << 16) | lo) & 0x7FFFFFFF,
+        index = func_002AD3D0(g_stage, slot, ((part << 24) | (mid << 16) | lo) & 0x7FFFFFFF,
                               flags, start, end - start);
         part++;
         if (index < 0) {
@@ -1189,7 +1189,7 @@ s32 func_002ADF00(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data) {
             last->next = entry;
             entry->prev = last;
             entry = stage->entries[index];
-            entry->follow = func_002AE5A0;
+            entry->follow = pose_follow;
             entry->leader = stage->entries[first];
             entry->pose.t.flags |= 3;
         }
@@ -1198,10 +1198,10 @@ s32 func_002ADF00(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data) {
     return first;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002ADF00);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create_parts);
 #endif
 
-/* Creates the entry for part `*index` of a packed clip set (see func_002ADF00) and advances
+/* Creates the entry for part `*index` of a packed clip set (see stage_entry_create_parts) and advances
  * `*index`; returns its slot, or -1. */
 #ifdef NON_MATCHING
 s32 func_002AE180(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index) {
@@ -1227,13 +1227,13 @@ s32 func_002AE180(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 ar
         } else {
             start = NULL;
             end = NULL;
-            if (UnkStage_findClip(D_004869B0, ((*index << 24) | (mid << 16) | lo) & 0x7FFFFFFF) == 320) {
+            if (UnkStage_findClip(g_stage, ((*index << 24) | (mid << 16) | lo) & 0x7FFFFFFF) == 320) {
                 return -1;
             }
             break;
         }
     }
-    result = func_002AD3D0(D_004869B0, slot, ((*index << 24) | (mid << 16) | lo) & 0x7FFFFFFF, flags,
+    result = func_002AD3D0(g_stage, slot, ((*index << 24) | (mid << 16) | lo) & 0x7FFFFFFF, flags,
                            start, end - start);
     if (result < 0) {
         return -1;
@@ -1248,7 +1248,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AE180);
 /* Stops the entry in `slot` and the chain of entries linked after it (0x128): their clips
  * finish at their next wait. */
 #ifdef NON_MATCHING
-s32 func_002AE340(UnkStage *stage, s32 slot) {
+s32 stage_entry_stop_chain(UnkStage *stage, s32 slot) {
     UnkStageEntry *next;
     UnkStageEntry *entry;
     UnkClip *clip;
@@ -1271,13 +1271,13 @@ s32 func_002AE340(UnkStage *stage, s32 slot) {
         entry = stage->entries[i];
         if (entry) {
             if (func_002AE590(entry)) {
-                j = func_002ABFC0(stage, func_002AE580(entry));
+                j = stage_find_entry(stage, func_002AE580(entry));
                 entry = stage->entries[j];
                 if (entry) {
                     if (func_002AE580(entry)) {
-                        func_002AE340(stage, func_002ABFC0(stage, func_002AE580(entry)));
+                        stage_entry_stop_chain(stage, stage_find_entry(stage, func_002AE580(entry)));
                     }
-                    func_002ADCC0(stage, j);
+                    stage_entry_stop(stage, j);
                 }
             }
         }
@@ -1285,7 +1285,7 @@ s32 func_002AE340(UnkStage *stage, s32 slot) {
             entry = stage->entries[i];
             if (entry) {
                 func_00338610(entry, 0x10000000, 1);
-                clip = func_002AE550(D_004869B0, func_002AE570(entry));
+                clip = func_002AE550(g_stage, func_002AE570(entry));
                 if (func_002AE540(clip) == 1) {
                     func_002AE530(clip, 0x400);
                 }
@@ -1296,7 +1296,7 @@ s32 func_002AE340(UnkStage *stage, s32 slot) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AE340);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_stop_chain);
 #endif
 
 void func_002AE530(UnkClip *clip, u32 flags) {
@@ -1326,7 +1326,7 @@ UnkStageEntry *func_002AE590(UnkStageEntry *entry) {
 /* Copies the pose of `src` (a stage entry) to `pose` when `src` has one; 1 if copied, -1 when
  * `src` has none, 0 when `src` is not on the stage. */
 #ifdef NON_MATCHING
-s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src) {
+s32 pose_follow(UnkPose *pose, UnkStageEntry *src) {
     UnkPose scratch; /* constructed, never used */
     s32 i;
 
@@ -1334,7 +1334,7 @@ s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src) {
         return 0;
     }
     for (i = 0; i < 256; i++) {
-        if (D_004869B0->entries[i] == src) {
+        if (g_stage->entries[i] == src) {
             break;
         }
     }
@@ -1353,11 +1353,11 @@ s32 func_002AE5A0(UnkPose *pose, UnkStageEntry *src) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AE5A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", pose_follow);
 #endif
 
 /* 1 if a clip in use is still loading (flag 4). */
-s32 func_002AE6C0(UnkStage *stage) {
+s32 stage_clips_loading(UnkStage *stage) {
     s32 i;
 
     for (i = 0; i < 320; i++) {
@@ -1418,7 +1418,7 @@ s32 func_002AE8D0(UnkStageEntry *entry, s32 slot) {
     UnkStageEntry *other;
     f32 color[4];
 
-    other = D_004869B0->entries[slot];
+    other = g_stage->entries[slot];
     if (other == NULL) {
         return 0;
     }
@@ -1448,8 +1448,8 @@ s32 func_002AEA30(UnkStageEntry *entry, s32 pair) {
     UnkStageEntry *a;
     UnkStageEntry *b;
 
-    a = D_004869B0->entries[(u16)(pair & 0xFFFF)];
-    b = D_004869B0->entries[(u16)(pair >> 16)];
+    a = g_stage->entries[(u16)(pair & 0xFFFF)];
+    b = g_stage->entries[(u16)(pair >> 16)];
     if (a == NULL || b == NULL) {
         return 0;
     }
@@ -1477,7 +1477,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AEA30);
  * offsets in the camera's frame and a scale change in percent; the entry gets the camera's
  * matrix turned by pi, moved by the offset, with its axes scaled. */
 #ifdef NON_MATCHING
-s32 func_002AEBA0(UnkStageEntry *entry, s32 packed) {
+s32 entry_place_at_camera(UnkStageEntry *entry, s32 packed) {
     igMatrix44f matrix;
     UnkVec4 offset;
     UnkVec4 moved;
@@ -1502,7 +1502,7 @@ s32 func_002AEBA0(UnkStageEntry *entry, s32 packed) {
     offset.v[1] += (s8)((lo >> 8) & 0xFF);
     offset.v[2] += (s8)(hi & 0xFF);
     scale = 1.0f + (s8)((hi >> 8) & 0xFF) / 100.0f;
-    func_001D9F90(&matrix, &func_002B4AB0(D_004877F0, D_004877F0->current)->pose.m);
+    func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->pose.m);
     row = (UnkVec4 *)matrix.m[3];
     x = row->v[0];
     y = row->v[1];
@@ -1543,17 +1543,17 @@ s32 func_002AEBA0(UnkStageEntry *entry, s32 packed) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AEBA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", entry_place_at_camera);
 #endif
 
 /* Turns `entry` to face the camera. */
-s32 func_002AEF30(UnkStageEntry *entry) {
+s32 entry_face_camera(UnkStageEntry *entry) {
     UnkVec4 dir;
     igMatrix44f matrix;
     UnkVec3 axis;
     UnkVec4 *row;
 
-    func_001D9F90(&matrix, &func_002B4AB0(D_004877F0, D_004877F0->current)->pose.m);
+    func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->pose.m);
     row = (UnkVec4 *)matrix.m[1];
     axis.v[0] = row->v[0];
     axis.v[1] = row->v[1];
@@ -1566,7 +1566,7 @@ s32 func_002AEF30(UnkStageEntry *entry) {
 
 /* Gives `entry` the camera's heading turned by pi. */
 s32 func_002AEFE0(UnkStageEntry *entry) {
-    f32 heading = func_002B0730(&D_004877F8->pose)->v[1];
+    f32 heading = func_002B0730(&g_camera->pose)->v[1];
     UnkVec4 *src = func_002B0730(&entry->pose);
     UnkVec4 angles;
 
@@ -1582,7 +1582,7 @@ s32 func_002AEFE0(UnkStageEntry *entry) {
 /* Copies node `pair >> 16` of the entry in slot `pair & 0xFFFF` into `entry`'s matrix. */
 #ifdef NON_MATCHING
 s32 func_002AF070(UnkStageEntry *entry, u32 pair) {
-    UnkStageEntry *src = D_004869B0->entries[pair & 0xFFFF];
+    UnkStageEntry *src = g_stage->entries[pair & 0xFFFF];
     igMatrix44f matrix;
 
     func_0033A910(src, &matrix, (pair >> 16) & 0xFFFF);
@@ -1596,7 +1596,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF070);
 /* As func_002AF070, the position only. */
 #ifdef NON_MATCHING
 s32 func_002AF0F0(UnkStageEntry *entry, s32 pair) {
-    UnkStageEntry *src = D_004869B0->entries[pair & 0xFFFF];
+    UnkStageEntry *src = g_stage->entries[pair & 0xFFFF];
     igMatrix44f matrix;
 
     func_0033A910(src, &matrix, (pair >> 16) & 0xFFFF);
@@ -1610,7 +1610,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF0F0);
 /* As func_002AF070, the position, with the source entry's heading. */
 #ifdef NON_MATCHING
 s32 func_002AF190(UnkStageEntry *entry, s32 pair) {
-    UnkStageEntry *src = D_004869B0->entries[pair & 0xFFFF];
+    UnkStageEntry *src = g_stage->entries[pair & 0xFFFF];
     igMatrix44f matrix;
     f32 x;
     f32 y;
@@ -1635,7 +1635,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF190);
 #endif
 
 /* UnkFader's constructor. */
-UnkFader *func_002AF270(UnkFader *fader) {
+UnkFader *fader_construct(UnkFader *fader) {
     fader->target = -1;
     fader->slots[0].entry = -1;
     fader->slots[1].entry = -1;
@@ -1656,14 +1656,14 @@ UnkFader *func_002AF270(UnkFader *fader) {
 }
 
 /* UnkFader's deleting destructor: stops every live copy. */
-UnkFader *func_002AF2D0(UnkFader *fader, s32 flags) {
+UnkFader *fader_delete(UnkFader *fader, s32 flags) {
     s32 i;
 
     if (fader) {
         for (i = 0; i < 8; i++) {
             UnkFadeSlot *slot = &fader->slots[i];
             if (slot->entry >= 0) {
-                UnkStage_stopEntry(D_004869B0, slot->entry);
+                UnkStage_stopEntry(g_stage, slot->entry);
                 slot->entry = -1;
             }
         }
@@ -1684,16 +1684,16 @@ void func_002AF3F0(UnkFader *fader) {
 }
 
 /* Makes a new copy of the fader's target entry; returns its slot. */
-s32 func_002AF410(UnkFader *fader) {
+s32 fader_spawn(UnkFader *fader) {
     s32 slot;
-    UnkStageEntry *target = D_004869B0->entries[fader->target];
+    UnkStageEntry *target = g_stage->entries[fader->target];
     UnkStageEntry *entry;
     UnkTime time;
     s32 owner = func_0033A760(target);
     UnkObjList *list = target->unkB4;
 
-    slot = func_002AD940(D_004869B0, -1, owner, 0x20000020, list);
-    entry = D_004869B0->entries[slot];
+    slot = func_002AD940(g_stage, -1, owner, 0x20000020, list);
+    entry = g_stage->entries[slot];
     func_00339940(entry, 0x40000000);
     if (target->node) {
         time = D_00415170;
@@ -1712,13 +1712,13 @@ s32 func_002AF410(UnkFader *fader) {
 /* Releases an entry: clears its 0x10000000 flag and marks its record (state 1) with 0x400. */
 static inline void releaseEntry(s32 id) {
     if (id >= 0) {
-        UnkStageEntry *entry = D_004869B0->entries[id];
+        UnkStageEntry *entry = g_stage->entries[id];
 
         if (entry != NULL) {
             UnkClip *record;
 
             func_00338610(entry, 0x10000000, 1);
-            record = &D_004869B0->clips[entry->clip];
+            record = &g_stage->clips[entry->clip];
             if (record->wait == 1) {
                 record->flags |= 0x400;
             }
@@ -1726,7 +1726,7 @@ static inline void releaseEntry(s32 id) {
     }
 }
 
-s32 func_002AF500(UnkFader *fader) {
+s32 fader_update(UnkFader *fader) {
     s32 i;
 
     if (fader->on) {
@@ -1745,10 +1745,10 @@ s32 func_002AF500(UnkFader *fader) {
                 if (slot->entry >= 0) {
                     releaseEntry(slot->entry);
                 }
-                slot->entry = func_002AF410(fader);
+                slot->entry = fader_spawn(fader);
                 fader->slots[next].alpha = 1.0f;
-                entry = D_004869B0->entries[slot->entry];
-                target = D_004869B0->entries[fader->target];
+                entry = g_stage->entries[slot->entry];
+                target = g_stage->entries[fader->target];
                 if (entry != NULL && target != NULL) {
                     u8 color[4];
 
@@ -1777,7 +1777,7 @@ s32 func_002AF500(UnkFader *fader) {
         i %= count;
         slot = &fader->slots[i];
         if (slot->entry >= 0) {
-            UnkStageEntry *entry = D_004869B0->entries[slot->entry];
+            UnkStageEntry *entry = g_stage->entries[slot->entry];
 
             if (entry != NULL) {
                 f32 step = 1.0f * D_004933A8;
@@ -1800,7 +1800,7 @@ s32 func_002AF500(UnkFader *fader) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF500);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", fader_update);
 #endif
 
 /* Sets the color of the scene's first drawable from game flag 0x454. */
@@ -1818,13 +1818,13 @@ s32 func_002AF8A0(UnkStage *stage) {
 /* Misses on the loop induction variable and short-loop padding (docs/hard-functions.md). */
 #ifdef NON_MATCHING
 /* Returns the first id in 0xE000..0xEFFF that no entry uses, or 0xFFFF. */
-u16 func_002AF930(void) {
+u16 entry_find_free_id(void) {
     s32 id;
     s32 i;
 
     for (id = 0xE000; id < 0xF000; id++) {
         for (i = 0; i < 256; i++) {
-            UnkStageEntry *entry = D_004869B0->entries[i];
+            UnkStageEntry *entry = g_stage->entries[i];
 
             if (entry != NULL && entry->id == id) {
                 break;
@@ -1837,7 +1837,7 @@ u16 func_002AF930(void) {
     return 0xFFFF;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AF930);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", entry_find_free_id);
 #endif
 
 /* The game's compiler compares the u16 with slt and biases the switch with lui/ori/add;
@@ -1914,7 +1914,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AFAA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AFB60);
 
-/* A memory file slot's deleting destructor (func_002AC200's release of the slot). */
+/* A memory file slot's deleting destructor (memfile_free's release of the slot). */
 extern "C" UnkMemFile *func_002AFB80(UnkMemFile *file, s32 flags) {
     if (file != NULL) {
         if (file->name[0] != 0) {

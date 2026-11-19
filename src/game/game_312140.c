@@ -80,8 +80,8 @@ typedef struct UnkVtxUv {
     /* 0x04 */ f32 v;
 } UnkVtxUv;
 
-/* A vertex writer: func_003153E0 locks the streams of `device`, func_003155B0 writes a quad,
- * func_00315520 unlocks them. */
+/* A vertex writer: vtxwriter_lock locks the streams of `device`, vtxwriter_put_quad writes a quad,
+ * vtxwriter_unlock unlocks them. */
 typedef struct UnkHolder {
     /* 0x00 */ UnkDevice *device;
     /* 0x04 */ u8 *uvs;
@@ -148,7 +148,7 @@ public:
     virtual void unk7C(s32 value);
 };
 
-/* The vertex format word igGeometryAttr's slot 0x78 takes (func_00316540): bit 0 positions,
+/* The vertex format word igGeometryAttr's slot 0x78 takes (geomattr_create): bit 0 positions,
  * bit 1 normals, bit 2 colours, bits 16-19 the number of texture coordinate sets. */
 class UnkVertexFormat {
 public:
@@ -222,7 +222,7 @@ public:
     virtual void setPrimitives(s32 primitive, s32 count, s32 first); /* 0x94 */
 };
 
-/* The scene object D_00486518 (game_31DE60's UnkScene): the visual context at 0x94. */
+/* The scene object g_scene (game_31DE60's UnkScene): the visual context at 0x94. */
 typedef struct UnkSceneView {
     /* 0x00 */ char pad00[0x94];
     /* 0x94 */ void *context;
@@ -353,7 +353,7 @@ extern void *_Meta__7igGroup;
 extern void *_Meta__9igAttrSet;
 extern void *D_00503338;
 extern void *_Meta__14igMaterialAttr;
-extern UnkSceneView *D_00486518;
+extern UnkSceneView *g_scene;
 extern s32 D_004419E0[];
 extern s32 D_004419E4[];
 
@@ -365,9 +365,9 @@ s32 func_00317410(UnkListOwner *owner);
 UnkRefObject *func_00317430(UnkRefObject *object);
 UnkRefObject *func_00317480(UnkList *list, s32 index);
 void func_00161B00(void *arg0, UnkRefObject *object);
-void func_003153E0(UnkHolder *holder, UnkDevice *device, u32 flags, s32 first, s32 count);
-void func_00315520(UnkHolder *holder);
-void func_003155B0(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *colors, UnkVtxUv *uvs);
+void vtxwriter_lock(UnkHolder *holder, UnkDevice *device, u32 flags, s32 first, s32 count);
+void vtxwriter_unlock(UnkHolder *holder);
+void vtxwriter_put_quad(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *colors, UnkVtxUv *uvs);
 void func_00315B30(UnkOwner *owner, s32 arg);
 UnkRefObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);
 igRef<ssBlendFunctionAttr> func_00315820(UnkOwner *owner, s32 flags, u32 mode);
@@ -377,8 +377,8 @@ igResult func_00161CD0(void *list, UnkRefObject *item, s32 arg);
 void func_00214250(void *group, UnkRefObject *child);
 void func_00214590(void *group, UnkRefObject *child);
 igRef<UnkRefObject> func_002143F0(UnkGroupView *group, s32 index);
-s32 func_00316080(UnkListOwner *owner, void *meta);
-UnkRefObject *func_00316140(UnkListOwner *owner, void *meta);
+s32 attrlist_remove_type(UnkListOwner *owner, void *meta);
+UnkRefObject *attrlist_find_type(UnkListOwner *owner, void *meta);
 UnkRefObject *func_00316EE0(UnkRefObject *node, UnkRefObject *target);
 UnkGroupView *func_00317000(UnkGroupView *group, UnkGroupView *source);
 UnkRefObject *func_003161F0(UnkListOwner *owner, void *meta);
@@ -398,7 +398,7 @@ void func_00315E80(UnkOwner *owner, s32 enabled);
 igRef<UnkRefObject> func_00315F20(UnkOwner *owner);
 void func_00315FF0(UnkOwner *owner, s32 mode);
 s32 func_00316530(void *a, void *b);
-igRef<UnkRefObject> func_00316540(s32 primitive, s32 count, s32 vertexCount, u32 flags);
+igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u32 flags);
 void *func_003174A0(void **p);
 void *func_003174B0(void **p);
 void *func_00317880(void **p);
@@ -543,7 +543,7 @@ void func_00312F30(UnkRefObject *node) {
 
     if (meta == node->getMeta()) {
         UnkListOwner *set = (UnkListOwner *)UnkAttrSet_cast(node);
-        UnkBlendFunctionView *attr = (UnkBlendFunctionView *)func_00316140(set, D_00503338);
+        UnkBlendFunctionView *attr = (UnkBlendFunctionView *)attrlist_find_type(set, D_00503338);
 
         if (attr != NULL && attr->unk28) {
             UnkRefObject *material = func_003161F0(set, _Meta__14igMaterialAttr);
@@ -683,7 +683,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00314330);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003147C0);
 
-void func_003153E0(UnkHolder *holder, UnkDevice *device, u32 flags, s32 first, s32 count) {
+void vtxwriter_lock(UnkHolder *holder, UnkDevice *device, u32 flags, s32 first, s32 count) {
     holder->device = device;
     if (flags & 1) {
         holder->positionLock.first = first;
@@ -720,7 +720,7 @@ void func_003153E0(UnkHolder *holder, UnkDevice *device, u32 flags, s32 first, s
     }
 }
 
-void func_00315520(UnkHolder *holder) {
+void vtxwriter_unlock(UnkHolder *holder) {
     if (holder->positions != NULL) {
         holder->device->unk68(&holder->positionLock, 0);
     }
@@ -733,7 +733,7 @@ void func_00315520(UnkHolder *holder) {
 }
 
 #ifdef NON_MATCHING
-void func_003155B0(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *colors, UnkVtxUv *uvs) {
+void vtxwriter_put_quad(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *colors, UnkVtxUv *uvs) {
     *(UnkVtxPos *)holder->positions = positions[0];
     holder->positions += holder->positionStride;
     *(UnkVtxPos *)holder->positions = positions[1];
@@ -768,7 +768,7 @@ void func_003155B0(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *colors,
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003155B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtxwriter_put_quad);
 #endif
 
 igRef<ssBlendFunctionAttr> func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
@@ -891,7 +891,7 @@ void func_00315FF0(UnkOwner *owner, s32 mode) {
 }
 
 #ifdef NON_MATCHING
-s32 func_00316080(UnkListOwner *owner, void *meta) {
+s32 attrlist_remove_type(UnkListOwner *owner, void *meta) {
     s32 i;
 
     for (i = 0; i < owner->list20->count; i++) {
@@ -905,11 +905,11 @@ s32 func_00316080(UnkListOwner *owner, void *meta) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316080);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_remove_type);
 #endif
 
 #ifdef NON_MATCHING
-UnkRefObject *func_00316140(UnkListOwner *owner, void *meta) {
+UnkRefObject *attrlist_find_type(UnkListOwner *owner, void *meta) {
     s32 i;
 
     for (i = 0; i < owner->list20->count; i++) {
@@ -922,7 +922,7 @@ UnkRefObject *func_00316140(UnkListOwner *owner, void *meta) {
     return NULL;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316140);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_find_type);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003161F0);
@@ -935,7 +935,7 @@ s32 func_00316530(void *a, void *b) {
     return b == a;
 }
 
-igRef<UnkRefObject> func_00316540(s32 primitive, s32 count, s32 vertexCount, u32 flags) {
+igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u32 flags) {
     igRef<UnkRefObject> attr((UnkRefObject *)igGeometryAttr::instantiateFromPool(NULL),
                              igTakeReference());
     UnkVertexFormat format;
@@ -945,7 +945,7 @@ igRef<UnkRefObject> func_00316540(s32 primitive, s32 count, s32 vertexCount, u32
     format.setColors((flags & 2) ? true : false);
     format.setNormals((flags & 4) ? true : false);
     format.setUvSets((flags & 8) ? 1 : 0);
-    ((UnkGeometryAttr *)attr._ptr)->configure(&format, vertexCount, 4, D_00486518->context);
+    ((UnkGeometryAttr *)attr._ptr)->configure(&format, vertexCount, 4, g_scene->context);
     ((UnkGeometryAttr *)attr._ptr)->setPrimitives(primitive, count, 0);
     return attr;
 }

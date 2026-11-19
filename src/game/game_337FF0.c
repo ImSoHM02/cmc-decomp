@@ -73,7 +73,7 @@ typedef struct UnkRenderer2 {
     /* 0x94 */ igVisualContext *context;
 } UnkRenderer2;
 
-extern UnkRenderer2 *D_00486518;
+extern UnkRenderer2 *g_scene;
 extern void *D_004FE0B8;
 
 extern "C" igThreadManager *D_00470B30;
@@ -221,12 +221,12 @@ s32 func_00338C80(UnkActor2 *actor) {
             return func_00214590(actor->unkC8, actor->unkC0);
         }
         if (actor->unkFA >= 0) {
-            return func_00321EE0(D_00486518, actor->unkFA, actor->unkC0);
+            return func_00321EE0(g_scene, actor->unkFA, actor->unkC0);
         }
         count = -1;
         if (actor->unkD4 != NULL) {
             for (i = 0; i < 11; i++) {
-                if (actor->unkD4[i] != NULL && 0 <= func_00321EE0(D_00486518, i, actor->unkD4[i])) {
+                if (actor->unkD4[i] != NULL && 0 <= func_00321EE0(g_scene, i, actor->unkD4[i])) {
                     count++;
                 }
             }
@@ -257,11 +257,11 @@ void func_00338D70(UnkActor2 *actor, s32 index) {
                 if (actor->unkC8 != NULL) {
                     func_00214250((igGroup *)actor->unkC8, (igNode *)actor->unkC0);
                 } else if (actor->unkFA >= 0) {
-                    func_00321EC0(D_00486518, actor->unkFA, actor->unkC0);
+                    func_00321EC0(g_scene, actor->unkFA, actor->unkC0);
                 } else {
                     for (i = 0; i < 11; i++) {
                         if (actor->unkD4[i] != NULL) {
-                            func_00321EC0(D_00486518, i, actor->unkD4[i]);
+                            func_00321EC0(g_scene, i, actor->unkD4[i]);
                         }
                     }
                 }
@@ -504,7 +504,7 @@ extern "C" {
 s32 func_00160B00(igObject *object, igMetaObject *meta);
 void func_00161B00(igAttrList *list, igObject *object);
 igResult func_00161CD0(igAttrList *list, igObject *object, s32 arg);
-igObject *func_00316140(igAttrSet *set, igMetaObject *meta);
+igObject *attrlist_find_type(igAttrSet *set, igMetaObject *meta);
 void func_00316EE0(void *node, void *set);
 void func_00317000(void *node, igObject *set);
 extern igMetaObject *D_00503338;
@@ -532,7 +532,7 @@ void func_00339940(UnkActor2 *actor, s32 flags) {
     }
     igRef<ssBlendFunctionAttr> blend;
     igMetaObject *meta = D_00503338;
-    igObject *found = func_00316140(igDynamicCast<igAttrSet>(actor->attrs), meta);
+    igObject *found = attrlist_find_type(igDynamicCast<igAttrSet>(actor->attrs), meta);
     if (found == NULL) {
         blend.instantiate(NULL);
         func_00161B00(actor->attrs->_attributes, blend);
@@ -541,7 +541,7 @@ void func_00339940(UnkActor2 *actor, s32 flags) {
     }
     igRef<igMaterialAttr> material;
     igMetaObject *materialMeta = igMaterialAttr::_Meta;
-    found = func_00316140(igDynamicCast<igAttrSet>(actor->attrs), materialMeta);
+    found = attrlist_find_type(igDynamicCast<igAttrSet>(actor->attrs), materialMeta);
     if (found == NULL) {
         material.instantiate(NULL);
         igVec4f diffuse(1.0f, 1.0f, 1.0f, 1.0f);
@@ -588,7 +588,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
 s32 func_0033A760(UnkActor2 *actor) {
-    UnkClip *clip = &D_004869B0->clips[actor->record];
+    UnkClip *clip = &g_stage->clips[actor->record];
 
     return clip->owner;
 }
@@ -620,7 +620,7 @@ extern "C" s32 func_0033A790(UnkActor2 *actor, s32 *ids, s32 count) {
     actor->remap = (u16 *)func_0014F420(count * 2);
     found = 0;
     for (i = 0; i < count; i++) {
-        actor->remap[i] = func_00332D20(&D_004869B0->clips[actor->record])->indexOf(ids[i]);
+        actor->remap[i] = func_00332D20(&g_stage->clips[actor->record])->indexOf(ids[i]);
         if (actor->remap[i] != 0xFFFF) {
             found++;
         }
@@ -687,8 +687,8 @@ typedef struct UnkVec4f337 {
 } UnkVec4f337;
 
 extern "C" {
-extern UnkCamSlots *D_004877F0;
-UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
+extern UnkCamSlots *g_camera_nodes;
+UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 igMatrix44f *func_002B3060(UnkCamNode *cam);
 void func_001DD3F0(UnkVec4f337 *out, UnkVec4f337 *in, igMatrix44f *m);
 }
@@ -707,7 +707,7 @@ extern "C" void func_0033AA10(UnkVec4f337 *pos, f32 *out, s32 index, UnkVec4f337
     if (index < 0) {
         index = 0;
     }
-    cam = func_002B4AB0(D_004877F0, index);
+    cam = camera_nodes_get(g_camera_nodes, index);
     v.x += offset->x;
     v.y += offset->y;
     v.z += offset->z;
@@ -724,17 +724,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
 
 extern "C" {
 void func_0032E9E0(UnkRefArray *array, UnkRefArray *from);
-s32 func_0032E8A0(UnkRefArray *array, s32 index, igRef<igObject> value);
+s32 refarray_set(UnkRefArray *array, s32 index, igRef<igObject> value);
 }
 
 /* Sets reference `index` of the actor's array, filling the array from its clip's first when it
  * is empty. */
 extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value) {
     if (actor->unkCC->count == 0) {
-        UnkClip *clip = &D_004869B0->clips[actor->record];
+        UnkClip *clip = &g_stage->clips[actor->record];
         func_0032E9E0(actor->unkCC, clip->refs);
     }
-    return func_0032E8A0(actor->unkCC, index, value);
+    return refarray_set(actor->unkCC, index, value);
 }
 
 extern "C" {
@@ -748,7 +748,7 @@ void func_002C5BD0(UnkStageEntry *entry);
  * actor's track to that track's time (unk20), runs func_002C5BD0 on the linked entry when its
  * link has flag 2, and pauses the actor's track. */
 extern "C" void func_0033AC60(UnkActor2 *actor, s32 index) {
-    UnkActor2 *src = (UnkActor2 *)D_004869B0->entries[index];
+    UnkActor2 *src = (UnkActor2 *)g_stage->entries[index];
 
     func_0033AB80(actor, 0, src->unkCC->data[src->unkCC->unk28]);
     actor->unkCC->unk20(0, src->unkCC->getTime(), 0.0f);
@@ -794,9 +794,9 @@ extern "C" s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part) {
 
     if (part != NULL) {
         for (i = 0, offset = 0; i < part->getKeyCount(); offset += 4, i++) {
-            index = func_002AC750(D_004869B0, *(s32 *)(part->keys->getData() + offset));
+            index = func_002AC750(g_stage, *(s32 *)(part->keys->getData() + offset));
             if (index < 320) {
-                UnkClip *clip = &D_004869B0->clips[index];
+                UnkClip *clip = &g_stage->clips[index];
 
                 if (clip->wait != 0) {
                     clip->wait--;
@@ -852,7 +852,7 @@ typedef struct UnkVec4f337b {
 extern "C" {
 UnkCounter *func_00334EB0(void *mem, void *arg1, igObject **objects);
 void func_00335300(UnkCounter *counter, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
-void func_002B61D0(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
+void anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
 s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }
 
@@ -905,7 +905,7 @@ extern "C" s32 func_0033B490(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
     color.z = (u32)rgba[2] / 255.0f;
     color.w = (u32)rgba[3] / 128.0f;
     anim = (UnkAnim337 *)actor->counter->unk5C;
-    func_002B61D0(anim->value, &color, time, 10, mode);
+    anim_value_start(anim->value, &color, time, 10, mode);
     if (time == 0) {
         anim->target->vfunc7C(anim->value);
     }
@@ -957,7 +957,7 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
         func_00335300(counter, 1, &a, &b, &c);
     }
     anim = (UnkAnim337 *)actor->counter->unk5C;
-    func_002B61D0(anim->value, target, time, 10, mode);
+    anim_value_start(anim->value, target, time, 10, mode);
     if (time == 0) {
         anim->target->vfunc7C(anim->value);
     }
@@ -1112,7 +1112,7 @@ extern "C" void func_0033BBF0(UnkActor2 *actor) {
 }
 
 UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
-    UnkStageEntry *entry = D_004869B0->entries[index];
+    UnkStageEntry *entry = g_stage->entries[index];
 
     ref->entry = entry;
     ref->index = index;
@@ -1133,7 +1133,7 @@ extern "C" void *func_0033BCC0(void *obj, s32 flags) {
 void func_0033BD10(UnkRequest *request) {
     request->active = 1;
     request->self = request;
-    D_004869B0->renderer->vfunc60(&request->active, 1);
+    g_stage->renderer->vfunc60(&request->active, 1);
 }
 
 /* An object a request may own (view): two references, then two parts with their own deleting
@@ -1142,7 +1142,7 @@ typedef struct UnkOwned33B {
     /* 0x000 */ char pad000[0x13C];
     /* 0x13C */ igRef<igObject> ref13C;
     /* 0x140 */ igRef<igObject> ref140;
-    /* 0x144 */ void *unk144; /* func_002AF2D0 */
+    /* 0x144 */ void *unk144; /* fader_delete */
     /* 0x148 */ char pad148[0x24];
     /* 0x16C */ void *unk16C; /* __dt__10UnkIntListFv */
 } UnkOwned33B;
@@ -1155,7 +1155,7 @@ typedef struct UnkOwnerReq {
 } UnkOwnerReq;
 
 extern "C" {
-void func_002AF2D0(void *p, s32 flags);
+void fader_delete(void *p, s32 flags);
 void __dt__10UnkIntListFv(void *p, s32 flags);
 void *func_00335A00(void *p, s32 flags);
 s32 func_0033BD50(UnkOwnerReq *req);
@@ -1168,7 +1168,7 @@ s32 func_0033BD50(UnkOwnerReq *req) {
 
     if (req->flags & 0x800) {
         if (obj->unk144 != NULL) {
-            func_002AF2D0(obj->unk144, 1);
+            fader_delete(obj->unk144, 1);
         }
         if (obj->unk16C != NULL) {
             __dt__10UnkIntListFv(obj->unk16C, 1);
@@ -1225,7 +1225,7 @@ void func_0033C050(void);
 void func_0033BE70(igResult *status, UnkStageJob *job);
 }
 
-/* The stage's loader-thread job callback (func_002AB7A0 installs it): runs one job with the
+/* The stage's loader-thread job callback (game_objects_create installs it): runs one job with the
  * stage marked busy (unk7618), then sets *status to D_0042B270 (D_0042B278 with no job). */
 void func_0033BE70(igResult *status, UnkStageJob *job) {
     if (job == NULL) {
@@ -1233,7 +1233,7 @@ void func_0033BE70(igResult *status, UnkStageJob *job) {
         status->_code = D_0042B278._code;
         return;
     }
-    D_004869B0->unk7618 = 1;
+    g_stage->unk7618 = 1;
     switch (job->type) {
     case 0: {
         UnkStageEntry *entry = (UnkStageEntry *)job->data;
@@ -1247,7 +1247,7 @@ void func_0033BE70(igResult *status, UnkStageJob *job) {
         UnkSlotJob *slot = (UnkSlotJob *)job->data;
         s32 id = slot->unk00;
 
-        D_004869B0->entries[slot->slot] = NULL;
+        g_stage->entries[slot->slot] = NULL;
         func_00335D50(id);
         if (D_00486520 != NULL) {
             func_00324890(D_00486520, slot->slot);
@@ -1292,7 +1292,7 @@ void func_0033BE70(igResult *status, UnkStageJob *job) {
         break;
     }
     }
-    D_004869B0->unk7618 = 0;
+    g_stage->unk7618 = 0;
     func_0033C050();
     status->_code = D_0042B270._code;
 }
@@ -1552,11 +1552,11 @@ extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF *rect)
     width = slot->image->_px;
     height = slot->image->_py;
     format = slot->image->_pfmt;
-    slot->texture = D_00486518->context->createTexture(width, height, format, 0, 0);
+    slot->texture = g_scene->context->createTexture(width, height, format, 0, 0);
     image = slot->image;
     texture = slot->texture;
-    D_00486518->context->loadTexture(texture, image);
-    context = D_00486518->context;
+    g_scene->context->loadTexture(texture, image);
+    context = g_scene->context;
     context->vfunc21C(slot->texture, 0);
     context->vfunc224(slot->texture, 0);
     context->vfunc214(slot->texture, 0, 0);
@@ -1579,7 +1579,7 @@ extern "C" s32 func_0033CFC0(UnkTexture *binding) {
     func_0033D360();
     func_0033D660(binding);
     if (binding->texture >= 0) {
-        D_00486518->context->freeTexture(binding->texture);
+        g_scene->context->freeTexture(binding->texture);
     }
     if (binding->image != NULL) {
         binding->image = NULL;
@@ -1619,7 +1619,7 @@ extern "C" void func_0033D0B0(UnkTexture *set, igRef<igObjectList> cluts, u16 co
         }
         set->clut = cast;
         set->clutHandles = (s32 *)func_0014F490(set->clutCount * 4, 1);
-        current = D_00486518->context;
+        current = g_scene->context;
         if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
             psx2 = (igPsx2VisualContext *)current;
         } else {

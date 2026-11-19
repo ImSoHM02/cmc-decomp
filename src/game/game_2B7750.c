@@ -37,9 +37,9 @@ void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 m
 void func_003048C0(s32 index, u8 *text);
 void func_00304940(s32 index);
 /* Handlers of the next unit (game_2BB7A0) in func_002BB350's table. */
-s32 func_002BB7A0(void);
+s32 script_op_sound_start(void);
 s32 func_002BB860(void);
-s32 func_002BB8F0(void);
+s32 script_op_sound_enable(void);
 s32 func_002BB970(void);
 s32 func_002BB980(void);
 s32 func_002BB990(void);
@@ -51,7 +51,7 @@ s32 func_002BBD10(void);
 s32 func_002BBDF0(void);
 s32 func_002BBE50(void);
 s32 func_002BBEB0(void);
-s32 func_002BC100(void);
+s32 script_op_sound_link(void);
 s32 func_002BC200(void);
 s32 func_002BC250(void);
 s32 func_002BC270(void);
@@ -59,8 +59,8 @@ s32 func_002BC8F0(void);
 s32 func_002BC9A0(void);
 s32 func_002BCAA0(void);
 s32 func_002BCB30(void);
-s32 func_002BCB40(void);
-s32 func_002BCBB0(void);
+s32 script_op_sound_setdata(void);
+s32 script_op_sound_testdata_jump(void);
 s32 func_002BCD30(void);
 s32 func_002BCEA0(void);
 s32 func_002BCED0(void);
@@ -71,8 +71,8 @@ s32 func_002BD040(void);
 s32 func_002BD0B0(void);
 s32 func_002BD240(void);
 void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
-s32 func_002AC000(void *stage, s32 id, s32 start);
-extern void *D_004869B0;
+s32 stage_find_id(void *stage, s32 id, s32 start);
+extern void *g_stage;
 
 }
 
@@ -184,7 +184,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7880);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B78D0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B79E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_alloc);
 
 /* A block of the heap: its data and size (a multiple of 16; 0 data is free). */
 typedef struct UnkHeapSlot {
@@ -256,7 +256,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B7CB0);
 
 /* Frees the block holding `data`; when it was the last used one, the last used slot and the top
  * move down to the used block below it (D_0048FD30 = 5 when that overflows the heap). */
-extern "C" void func_002B7E00(UnkBlockHeap *heap, void *data) {
+extern "C" void heap_free(UnkBlockHeap *heap, void *data) {
     s32 index = func_002B8150(heap, data);
     s32 i;
 
@@ -801,7 +801,7 @@ s32 func_002B9F50(void) {
 s32 func_002B9F60(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 slot = (u16)(op[0] | (op[1] << 8)) + 0x20;
-    s8 entry = func_002AC000(D_004869B0, op[2], 0);
+    s8 entry = stage_find_id(g_stage, op[2], 0);
     UnkUnit *unit = D_004FE0D0->units[slot];
 
     unit->flags &= ~0x70;
@@ -1029,13 +1029,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002BACC0);
 /* The 35 sound and model sub-opcodes, from a local copy of the table D_00415250. */
 s32 func_002BB350(void) {
     s32 (*steps[35])(void) = {
-        func_002BB3C0, func_002BB730, func_002BB7A0, func_002BB860,
-        func_002BB8F0, func_002BB970, func_002BB980, func_002BB990,
+        func_002BB3C0, func_002BB730, script_op_sound_start, func_002BB860,
+        script_op_sound_enable, func_002BB970, func_002BB980, func_002BB990,
         func_002BB9A0, func_002BBA20, func_002BBB10, func_002BBC40,
         func_002BBD10, func_002BBDF0, func_002BBE50, func_002BBEB0,
-        func_002BC100, func_002BC200, func_002BC250, func_002BC270,
+        script_op_sound_link, func_002BC200, func_002BC250, func_002BC270,
         func_002BC8F0, func_002BC9A0, func_002BCAA0, func_002BCB30,
-        func_002BCB40, func_002BCBB0, func_002BCD30, func_002BCEA0,
+        script_op_sound_setdata, script_op_sound_testdata_jump, func_002BCD30, func_002BCEA0,
         func_002BCED0, func_002BCF00, func_002BD020, func_002BD030,
         func_002BD040, func_002BD0B0, func_002BD240,
     };

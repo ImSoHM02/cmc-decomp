@@ -50,7 +50,7 @@ typedef struct UnkGlyphSet {
 } UnkGlyphSet;
 
 /* A text window (0x1A64 bytes, func_0030C410 constructs, func_0030C4F0 is the deleting
- * destructor). func_00305E80 returns the window of an object of the battle manager. */
+ * destructor). battle_mgr_get_panel returns the window of an object of the battle manager. */
 typedef struct UnkTextWindow {
     /* 0x0000 */ UnkTextLine line;
     /* 0x0404 */ UnkTextLine line2;

@@ -67,7 +67,7 @@ typedef struct UnkBoardView {
     /* 0x0F4 */ f32 unkF4;
 } UnkBoardView;
 
-/* Tile definitions: D_00421630[(id & 0xFF) + D_00421610[id >> 8]]; a cell's id names its tile set
+/* Tile definitions: g_tile_defs[(id & 0xFF) + g_tile_set_first[id >> 8]]; a cell's id names its tile set
  * in the high byte and the tile in the low byte. */
 typedef struct UnkTileDef {
     /* 0x00 */ u16 solid : 1;
@@ -82,10 +82,10 @@ typedef struct UnkTileDef {
 
 extern "C" {
 extern UnkBoardView *D_005033A0;
-extern u16 D_00421610[];
-extern UnkTileDef D_00421630[];
+extern u16 g_tile_set_first[];
+extern UnkTileDef g_tile_defs[];
 extern u8 D_0041BE60[][8];
-extern s8 D_004917D8[][8];
+extern s8 g_cell_bonus[][8];
 extern u8 D_004206D0[][8];
 extern s8 D_00492458[];
 /* The bonus of tile type `tile` (D_004206D0) for side `side` plus D_00492458[side],
