@@ -14,6 +14,12 @@
  * ai_reset clears the state, ai_weigh_criteria weighs the criteria and clears the scores the
  * actors' settings rule out.
  *
+ * Criterion k has the value handler g_ai_value_funcs[k] and the score handler
+ * g_ai_score_funcs[k]; only 0-14, 16, 18-27, 32-41, 44 and 48-51 do anything, the rest return 0. Most score
+ * handlers first read the actor's AI level (Actor_level) and give a fixed score or none below
+ * it. Criteria 0-15 weigh the actor itself (ai_weigh_criteria), 16-29 its attack moves in the
+ * move list (func_003C4080).
+ *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
@@ -273,6 +279,7 @@ extern "C" void func_003BC880(void) {
     }
 }
 
+/* Deletes the AI state at g_battle_ai (func_003BC9A0 with flags 1) and clears the pointer. */
 extern "C" void func_003BC920(void) {
     if (g_battle_ai != NULL) {
         func_003BC9A0(g_battle_ai, 1);
@@ -280,6 +287,8 @@ extern "C" void func_003BC920(void) {
     g_battle_ai = NULL;
 }
 
+/* The AI state's constructor: clears the move list, the move count and the halfword at 0x2FC2;
+ * returns the state. */
 extern "C" UnkAI *func_003BC960(UnkAI *ai) {
     memset(ai->moves, 0, sizeof(ai->moves));
     ai->moveCount = 0;
@@ -287,6 +296,7 @@ extern "C" UnkAI *func_003BC960(UnkAI *ai) {
     return ai;
 }
 
+/* The AI state's deleting destructor: frees the state when flags > 0; returns it. */
 extern "C" UnkAI *func_003BC9A0(UnkAI *ai, s32 flags) {
     if (ai) {
         if ((s16)flags > 0) {
@@ -296,6 +306,11 @@ extern "C" UnkAI *func_003BC9A0(UnkAI *ai, s32 flags) {
     return ai;
 }
 
+/* Fills ai->actorIds with the live actors that pass `mask` (8 side 0, 0x10 side 1; 1 card 0x115,
+ * 2 card info bit 3, 4 the others), skipping card info bit 4, bit 0 of info byte 0x11 and
+ * actors whose cost (0x140) is
+ * above the value at 0x8C8 of g_battle_player's 0x54-byte record in g_battle_state; pads the
+ * list with 0xFFFF and zeroes the values. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC9F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BCB90);
@@ -362,17 +377,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C0DB0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_eval_criterion);
 
+/* Criterion 0's value handler (g_ai_value_funcs[0]): the actor's halfword at 0x15A. */
 extern "C" s32 func_003C12F0(UnkAI *ai, UnkActor *actor) {
     return actor->unk15A;
 }
 
+/* Criterion 0's score handler (g_ai_score_funcs[0]): 2 * (11 - rank), with no AI level test. */
 extern "C" s32 func_003C1300(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (11 - rank) * 2;
 }
 
+/* Criterion 1's value handler (g_ai_value_funcs[1]): D_00423AF0 at the actor's byte 0x153. */
 extern "C" s32 func_003C1310(UnkAI *ai, UnkActor *actor) {
     return D_00423AF0[actor->unk153];
 }
+
+/* Criterion 1's score handler (g_ai_score_funcs[1]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C1330(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -380,10 +401,13 @@ s32 func_003C1330(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 2's value handler (g_ai_value_funcs[2]): D_00423AF0 at the actor's byte 0x152. */
 s32 func_003C13B0(UnkAI *ai, UnkActor *actor) {
     return D_00423AF0[actor->unk152];
 }
 
+/* Criterion 2's score handler (g_ai_score_funcs[2]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C13D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -391,6 +415,8 @@ s32 func_003C13D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 3's value handler (g_ai_value_funcs[3]): the actor's halfword at 0x142, 0 for card
+ * 0x115. */
 s32 func_003C1450(UnkAI *ai, UnkActor *actor) {
     if (actor->info->id == 0x115) {
         return 0;
@@ -398,6 +424,8 @@ s32 func_003C1450(UnkAI *ai, UnkActor *actor) {
     return actor->unk142;
 }
 
+/* Criterion 3's score handler (g_ai_score_funcs[3]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C1480(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -405,10 +433,13 @@ s32 func_003C1480(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 4's value handler (g_ai_value_funcs[4]): the actor's halfword at 0x144. */
 s32 func_003C1500(UnkAI *ai, UnkActor *actor) {
     return (s16)actor->unk144;
 }
 
+/* Criterion 4's score handler (g_ai_score_funcs[4]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C1510(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -416,10 +447,13 @@ s32 func_003C1510(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 5's value handler (g_ai_value_funcs[5]): the actor's halfword at 0x13E. */
 s32 func_003C1590(UnkAI *ai, UnkActor *actor) {
     return (s16)actor->unk13E;
 }
 
+/* Criterion 5's score handler (g_ai_score_funcs[5]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C15A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -427,10 +461,13 @@ s32 func_003C15A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 6's value handler (g_ai_value_funcs[6]): the actor's halfword at 0x140 (its cost). */
 s32 func_003C1620(UnkAI *ai, UnkActor *actor) {
     return actor->unk140;
 }
 
+/* Criterion 6's score handler (g_ai_score_funcs[6]): 7 below AI level 2, otherwise 10 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C1630(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -438,34 +475,46 @@ s32 func_003C1630(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(10 - rank);
 }
 
+/* Criterion 7's value handler (g_ai_value_funcs[7]): the actor's element (0x136). */
 s32 func_003C16B0(UnkAI *ai, UnkActor *actor) {
     return actor->unk136;
 }
 
+/* Criterion 7's score handler (g_ai_score_funcs[7]): 2 when the value equals masterElement
+ * (the element of side 1's master). */
 s32 func_003C16C0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    return ai->unk2FC4 == (s16)value ? 2 : 0;
+    return ai->masterElement == (s16)value ? 2 : 0;
 }
 
+/* Criterion 8's value handler (g_ai_value_funcs[8]): the actor's element (0x136). */
 s32 func_003C16E0(UnkAI *ai, UnkActor *actor) {
     return actor->unk136;
 }
 
+/* Criterion 8's score handler (g_ai_score_funcs[8]): 2 when the value equals terrainElement
+ * (the board's strongest terrain element). */
 s32 func_003C16F0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    return ai->unk2FC6 == (s16)value ? 2 : 0;
+    return ai->terrainElement == (s16)value ? 2 : 0;
 }
 
+/* Criterion 9's value handler (g_ai_value_funcs[9]): the actor's element (0x136). */
 s32 func_003C1710(UnkAI *ai, UnkActor *actor) {
     return actor->unk136;
 }
 
+/* Criterion 9's score handler (g_ai_score_funcs[9]): 2 when the value equals fieldElement. */
 s32 func_003C1720(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    return ai->unk2FC8 == (s16)value ? 2 : 0;
+    return ai->fieldElement == (s16)value ? 2 : 0;
 }
 
+/* Criterion 10's value handler (g_ai_value_funcs[10]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C1740(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 10's score handler (g_ai_score_funcs[10]): 15 unless the actor's cell halfword 6
+ * is below the card info's 0x0E plus the cell byte 4 times the actor's 0x144, then 0. */
 #ifdef NON_MATCHING
 s32 func_003C1750(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
@@ -480,10 +529,14 @@ s32 func_003C1750(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1750);
 #endif
 
+/* Criterion 11's value handler (g_ai_value_funcs[11]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C17E0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 11's score handler (g_ai_score_funcs[11]): from AI level 5, 10 when the actor's
+ * cell byte 4 is not 0. */
 #ifdef NON_MATCHING
 s32 func_003C17F0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
@@ -498,10 +551,12 @@ s32 func_003C17F0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C17F0);
 #endif
 
+/* Criterion 12's value handler (g_ai_value_funcs[12]): byte 0x14 of the actor's card info. */
 s32 func_003C18C0(UnkAI *ai, UnkActor *actor) {
     return actor->info->unk14;
 }
 
+/* Criterion 12's score handler (g_ai_score_funcs[12]): 5 times the value, at most 15. */
 s32 func_003C18D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     s32 v = (s16)value;
     if (v > 3) {
@@ -510,34 +565,46 @@ s32 func_003C18D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(v * 5);
 }
 
+/* Criterion 13's value handler (g_ai_value_funcs[13]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C1900(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 13's score handler (g_ai_score_funcs[13]): always 5 (the game keeps a compare of
+ * liveCount1 with liveCount0). */
 s32 func_003C1910(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     /* Both paths return 5, but the game keeps the compare. */
-    if (ai->unk2FCA > ai->unk2FCC) {
+    if (ai->liveCount1 > ai->liveCount0) {
         return 5;
     }
     return 5;
 }
 
+/* Criterion 14's value handler (g_ai_value_funcs[14]): bit 5 of the actor's card info flags at
+ * 0x10. */
 s32 func_003C1930(UnkAI *ai, UnkActor *actor) {
     return actor->info->bits10.bit5;
 }
 
+/* Criterion 14's score handler (g_ai_score_funcs[14]): 20 when the value is set. */
 s32 func_003C1950(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return value ? 20 : 0;
 }
 
+/* Criterion 15 (unused): both handlers return 0. */
 s32 func_003C1960(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 15's score handler (g_ai_score_funcs[15]): returns 0. */
 s32 func_003C1970(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 16's value handler (g_ai_value_funcs[16]): scores each of the actor's live attack
+ * moves with battle_attack_calc_at (the damage, or for a kill a score set by the AI level)
+ * into the move, and returns the best move score. */
 #ifdef NON_MATCHING
 s32 func_003C1980(UnkAI *ai, UnkActor *actor) {
     UnkSlotState hit;
@@ -585,22 +652,29 @@ s32 func_003C1980(UnkAI *ai, UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1980);
 #endif
 
+/* Criterion 16's score handler (g_ai_score_funcs[16]): 3 * (15 - rank). */
 s32 func_003C1B60(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (15 - rank) * 3;
 }
 
+/* Criterion 17 (unused): both handlers return 0. */
 s32 func_003C1B80(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 17's score handler (g_ai_score_funcs[17]): returns 0. */
 s32 func_003C1B90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 18's value handler (g_ai_value_funcs[18]): the actor's halfword at 0x140 (its
+ * cost). */
 s32 func_003C1BA0(UnkAI *ai, UnkActor *actor) {
     return actor->unk140;
 }
 
+/* Criterion 18's score handler (g_ai_score_funcs[18]): 7 below AI level 3, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C1BB0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 3) {
         return 7;
@@ -608,21 +682,28 @@ s32 func_003C1BB0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 19's value handler (g_ai_value_funcs[19]): the actor's element (0x136). */
 s32 func_003C1C30(UnkAI *ai, UnkActor *actor) {
     return actor->unk136;
 }
 
+/* Criterion 19's score handler (g_ai_score_funcs[19]): from AI level 2, 5 when the value
+ * equals masterElement. */
 s32 func_003C1C40(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 0;
     }
-    return ai->unk2FC4 == (s16)value ? 5 : 0;
+    return ai->masterElement == (s16)value ? 5 : 0;
 }
 
+/* Criterion 20's value handler (g_ai_value_funcs[20]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C1CD0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 20's score handler (g_ai_score_funcs[20]): from AI level 4, 5 when one of the
+ * actor's attack moves targets an actor whose element it beats (Element_affinity). */
 #ifdef NON_MATCHING
 s32 func_003C1CE0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     u8 element;
@@ -650,10 +731,14 @@ s32 func_003C1CE0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1CE0);
 #endif
 
+/* Criterion 21's value handler (g_ai_value_funcs[21]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C1E80(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 21's score handler (g_ai_score_funcs[21]): from AI level 4, 20 when an attack move
+ * targets card 0x115 or the other side has exactly two live actors. */
 #ifdef NON_MATCHING
 s32 func_003C1E90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     s32 count;
@@ -699,10 +784,15 @@ s32 func_003C1E90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1E90);
 #endif
 
+/* Criterion 22's value handler (g_ai_value_funcs[22]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C2040(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 22's score handler (g_ai_score_funcs[22]): from AI level 6, 10 when an attack
+ * target stands between the actor and the opposing master (see the comment in the body on card
+ * 0x115). */
 #ifdef NON_MATCHING
 s32 func_003C2050(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     UnkActor *master;
@@ -749,6 +839,9 @@ s32 func_003C2050(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2050);
 #endif
 
+/* Criterion 23's value handler (g_ai_value_funcs[23]): for each of the actor's attack moves,
+ * counts the other actors with a move on the same target; returns 1 plus the smallest count, a
+ * minimum that starts at 0 as written. */
 #ifdef NON_MATCHING
 s32 func_003C22A0(UnkAI *ai, UnkActor *actor) {
     u8 counts[32];
@@ -796,6 +889,7 @@ s32 func_003C22A0(UnkAI *ai, UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C22A0);
 #endif
 
+/* Criterion 23's score handler (g_ai_score_funcs[23]): from AI level 2, twice the value. */
 s32 func_003C2430(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 0;
@@ -803,10 +897,14 @@ s32 func_003C2430(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)((s16)value * 2);
 }
 
+/* Criterion 24's value handler (g_ai_value_funcs[24]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C24B0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 24's score handler (g_ai_score_funcs[24]): from AI level 3, 10 when an attack
+ * move's cell has the actor's element as its best terrain element. */
 #ifdef NON_MATCHING
 s32 func_003C24C0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     u8 element;
@@ -836,10 +934,14 @@ s32 func_003C24C0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C24C0);
 #endif
 
+/* Criterion 25's value handler (g_ai_value_funcs[25]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C2680(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 25's score handler (g_ai_score_funcs[25]): from AI level 3, -2 times the actor's
+ * cell byte 4. */
 #ifdef NON_MATCHING
 s32 func_003C2690(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
@@ -860,10 +962,14 @@ s32 func_003C2690(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2690);
 #endif
 
+/* Criterion 26's value handler (g_ai_value_funcs[26]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C2780(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 26's score handler (g_ai_score_funcs[26]): from AI level 3, -10 under the cell
+ * test of criterion 10, else 0. */
 #ifdef NON_MATCHING
 s32 func_003C2790(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
@@ -881,10 +987,15 @@ s32 func_003C2790(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2790);
 #endif
 
+/* Criterion 27's value handler (g_ai_value_funcs[27]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C2890(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 27's score handler (g_ai_score_funcs[27]): from AI level 3, 10 when the actor has
+ * an attack move on an opposing actor that is no farther from it than that actor's distance to
+ * its opposing master (func_003C5980). */
 #ifdef NON_MATCHING
 s32 func_003C28A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     UnkActor *other;
@@ -928,42 +1039,54 @@ s32 func_003C28A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C28A0);
 #endif
 
+/* Criterion 28 (unused): both handlers return 0. */
 s32 func_003C2AC0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 28's score handler (g_ai_score_funcs[28]): returns 0. */
 s32 func_003C2AD0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 29 (unused): both handlers return 0. */
 s32 func_003C2AE0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 29's score handler (g_ai_score_funcs[29]): returns 0. */
 s32 func_003C2AF0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 30 (unused): both handlers return 0. */
 s32 func_003C2B00(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 30's score handler (g_ai_score_funcs[30]): returns 0. */
 s32 func_003C2B10(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 31 (unused): both handlers return 0. */
 s32 func_003C2B20(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 31's score handler (g_ai_score_funcs[31]): returns 0. */
 s32 func_003C2B30(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 32's value handler (g_ai_value_funcs[32]): the card info's halfword at 0x0E as a
+ * percentage of the actor's halfword at 0x13E. */
 s32 func_003C2B40(UnkAI *ai, UnkActor *actor) {
     return (s16)(actor->info->unk0E * 100 / actor->unk13E);
 }
 
+/* Criterion 32's score handler (g_ai_score_funcs[32]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C2B80(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -971,10 +1094,14 @@ s32 func_003C2B80(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 33's value handler (g_ai_value_funcs[33]): the actor's halfword at 0x140 (its
+ * cost). */
 s32 func_003C2C00(UnkAI *ai, UnkActor *actor) {
     return actor->unk140;
 }
 
+/* Criterion 33's score handler (g_ai_score_funcs[33]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C2C10(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -982,10 +1109,13 @@ s32 func_003C2C10(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 34's value handler (g_ai_value_funcs[34]): D_00423AF0 at the actor's byte 0x153. */
 s32 func_003C2C90(UnkAI *ai, UnkActor *actor) {
     return D_00423AF0[actor->unk153];
 }
 
+/* Criterion 34's score handler (g_ai_score_funcs[34]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C2CB0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -993,10 +1123,13 @@ s32 func_003C2CB0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 35's value handler (g_ai_value_funcs[35]): D_00423AF0 at the actor's byte 0x152. */
 s32 func_003C2D30(UnkAI *ai, UnkActor *actor) {
     return D_00423AF0[actor->unk152];
 }
 
+/* Criterion 35's score handler (g_ai_score_funcs[35]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C2D50(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -1004,6 +1137,8 @@ s32 func_003C2D50(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 36's value handler (g_ai_value_funcs[36]): the actor's halfword at 0x142, 0 for
+ * card 0x115. */
 s32 func_003C2DD0(UnkAI *ai, UnkActor *actor) {
     if (actor->info->id == 0x115) {
         return 0;
@@ -1011,6 +1146,8 @@ s32 func_003C2DD0(UnkAI *ai, UnkActor *actor) {
     return actor->unk142;
 }
 
+/* Criterion 36's score handler (g_ai_score_funcs[36]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C2E00(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -1018,10 +1155,13 @@ s32 func_003C2E00(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 37's value handler (g_ai_value_funcs[37]): the actor's halfword at 0x144. */
 s32 func_003C2E80(UnkAI *ai, UnkActor *actor) {
     return (s16)actor->unk144;
 }
 
+/* Criterion 37's score handler (g_ai_score_funcs[37]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C2E90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -1029,10 +1169,14 @@ s32 func_003C2E90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 38's value handler (g_ai_value_funcs[38]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C2F10(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 38's score handler (g_ai_score_funcs[38]): from AI level 4, 5 under the cell test
+ * of criterion 10, else 0. */
 #ifdef NON_MATCHING
 s32 func_003C2F20(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
@@ -1050,10 +1194,14 @@ s32 func_003C2F20(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C2F20);
 #endif
 
+/* Criterion 39's value handler (g_ai_value_funcs[39]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C3020(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 39's score handler (g_ai_score_funcs[39]): from AI level 4, twice the actor's cell
+ * byte 4 for any card but 0x115. */
 #ifdef NON_MATCHING
 s32 func_003C3030(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
@@ -1074,10 +1222,14 @@ s32 func_003C3030(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C3030);
 #endif
 
+/* Criterion 40's value handler (g_ai_value_funcs[40]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C3120(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 40's score handler (g_ai_score_funcs[40]): 5 times the actor's cell byte 4 for
+ * card 0x115 only. */
 #ifdef NON_MATCHING
 s32 func_003C3130(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
@@ -1095,10 +1247,14 @@ s32 func_003C3130(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C3130);
 #endif
 
+/* Criterion 41's value handler (g_ai_value_funcs[41]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C31D0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 41's score handler (g_ai_score_funcs[41]): from AI level 4, 4 when the actor's
+ * element loses to its cell's best terrain element (Element_affinity -1). */
 #ifdef NON_MATCHING
 s32 func_003C31E0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     u16 best;
@@ -1116,22 +1272,28 @@ s32 func_003C31E0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C31E0);
 #endif
 
+/* Criterion 42 (unused): both handlers return 0. */
 s32 func_003C33D0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 42's score handler (g_ai_score_funcs[42]): returns 0. */
 s32 func_003C33E0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 43 (unused): both handlers return 0. */
 s32 func_003C33F0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 43's score handler (g_ai_score_funcs[43]): returns 0. */
 s32 func_003C3400(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 44's value handler (g_ai_value_funcs[44]): the actor's distance to its own master
+ * (func_003C5880); it also calls func_003C5980 for every opposing actor and drops the results. */
 s32 func_003C3410(UnkAI *ai, UnkActor *actor) {
     UnkActor *other;
     s32 i;
@@ -1152,6 +1314,8 @@ s32 func_003C3410(UnkAI *ai, UnkActor *actor) {
     return total;
 }
 
+/* Criterion 44's score handler (g_ai_score_funcs[44]): 7 below AI level 2, otherwise 11 - rank
+ * (the actor's rank 1-32 by value, from ai_eval_criterion). */
 s32 func_003C34E0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 2) {
         return 7;
@@ -1159,34 +1323,44 @@ s32 func_003C34E0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return (s16)(11 - rank);
 }
 
+/* Criterion 45 (unused): both handlers return 0. */
 s32 func_003C3560(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 45's score handler (g_ai_score_funcs[45]): returns 0. */
 s32 func_003C3570(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 46 (unused): both handlers return 0. */
 s32 func_003C3580(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 46's score handler (g_ai_score_funcs[46]): returns 0. */
 s32 func_003C3590(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 47 (unused): both handlers return 0. */
 s32 func_003C35A0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 47's score handler (g_ai_score_funcs[47]): returns 0. */
 s32 func_003C35B0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 48's value handler (g_ai_value_funcs[48]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C35C0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 48's score handler (g_ai_score_funcs[48]): 30 when an attack move targets card
+ * 0x115 or the other side has exactly two live actors (criterion 21 without the level test). */
 #ifdef NON_MATCHING
 s32 func_003C35D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     s32 count;
@@ -1229,10 +1403,14 @@ s32 func_003C35D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C35D0);
 #endif
 
+/* Criterion 49's value handler (g_ai_value_funcs[49]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C3720(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 49's score handler (g_ai_score_funcs[49]): 30 unless the actor's cell halfword 6
+ * is below the card info's 0x0E plus the actor's 0x144, then 0. */
 #ifdef NON_MATCHING
 s32 func_003C3730(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
@@ -1247,119 +1425,154 @@ s32 func_003C3730(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C3730);
 #endif
 
+/* Criterion 50's value handler (g_ai_value_funcs[50]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C37C0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 50's score handler (g_ai_score_funcs[50]): 10 when the card info's halfword 0x0E
+ * equals the actor's 0x13E. */
 s32 func_003C37D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return actor->info->unk0E == actor->unk13E ? 10 : 0;
 }
 
+/* Criterion 51's value handler (g_ai_value_funcs[51]): returns 0; the score handler works from
+ * the actor alone. */
 s32 func_003C37F0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 51's score handler (g_ai_score_funcs[51]): 10 when the same holds for the actor's
+ * own master (actor 0 or 16). */
 s32 func_003C3800(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     UnkActor *master = &g_board_actors[actor->info->owner == 0 ? 0 : 16];
     return master->info->unk0E == master->unk13E ? 10 : 0;
 }
 
+/* Criterion 52 (unused): both handlers return 0. */
 s32 func_003C3850(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 52's score handler (g_ai_score_funcs[52]): returns 0. */
 s32 func_003C3860(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 53 (unused): both handlers return 0. */
 s32 func_003C3870(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 53's score handler (g_ai_score_funcs[53]): returns 0. */
 s32 func_003C3880(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 54 (unused): both handlers return 0. */
 s32 func_003C3890(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 54's score handler (g_ai_score_funcs[54]): returns 0. */
 s32 func_003C38A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 55 (unused): both handlers return 0. */
 s32 func_003C38B0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 55's score handler (g_ai_score_funcs[55]): returns 0. */
 s32 func_003C38C0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 56 (unused): both handlers return 0. */
 s32 func_003C38D0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 56's score handler (g_ai_score_funcs[56]): returns 0. */
 s32 func_003C38E0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 57 (unused): both handlers return 0. */
 s32 func_003C38F0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 57's score handler (g_ai_score_funcs[57]): returns 0. */
 s32 func_003C3900(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 58 (unused): both handlers return 0. */
 s32 func_003C3910(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 58's score handler (g_ai_score_funcs[58]): returns 0. */
 s32 func_003C3920(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 59 (unused): both handlers return 0. */
 s32 func_003C3930(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 59's score handler (g_ai_score_funcs[59]): returns 0. */
 s32 func_003C3940(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 60 (unused): both handlers return 0. */
 s32 func_003C3950(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 60's score handler (g_ai_score_funcs[60]): returns 0. */
 s32 func_003C3960(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 61 (unused): both handlers return 0. */
 s32 func_003C3970(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 61's score handler (g_ai_score_funcs[61]): returns 0. */
 s32 func_003C3980(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 62 (unused): both handlers return 0. */
 s32 func_003C3990(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 62's score handler (g_ai_score_funcs[62]): returns 0. */
 s32 func_003C39A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Criterion 63 (unused): both handlers return 0. */
 s32 func_003C39B0(UnkAI *ai, UnkActor *actor) {
     return 0;
 }
 
+/* Criterion 63's score handler (g_ai_score_funcs[63]): returns 0. */
 s32 func_003C39C0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     return 0;
 }
 
+/* Clears every actor's values and criterion scores, then fills the summary fields: the element
+ * of side 1's master, the board's and the field's elements, and each side's count of live actors
+ * with card info bit 3 and not bit 4. */
 #ifdef NON_MATCHING
 void ai_reset(UnkAI *ai) {
     s32 count;
@@ -1368,14 +1581,14 @@ void ai_reset(UnkAI *ai) {
 
     for (i = 0; i < 32; i++) {
         ai->values[i] = 0;
-        ai->unk00[i] = 0;
+        ai->actorIds[i] = 0;
         for (j = 0; j < 53; j++) {
             ai->scores[i][j] = 0;
         }
     }
-    ai->unk2FC4 = D_00500F66;
-    ai->unk2FC6 = func_003BE560(ai);
-    ai->unk2FC8 = Bonus_best(D_004206D0[g_battle_state.vars.unk14E]);
+    ai->masterElement = D_00500F66;
+    ai->terrainElement = func_003BE560(ai);
+    ai->fieldElement = Bonus_best(D_004206D0[g_battle_state.vars.unk14E]);
     count = 0;
     for (i = 16; i < 32; i++) {
         if ((g_board_actors[i].flags & 1) && !g_board_actors[i].info->bits10.bit4 &&
@@ -1383,7 +1596,7 @@ void ai_reset(UnkAI *ai) {
             count++;
         }
     }
-    ai->unk2FCA = count;
+    ai->liveCount1 = count;
     count = 0;
     for (i = 0; i < 16; i++) {
         if ((g_board_actors[i].flags & 1) && !g_board_actors[i].info->bits10.bit4 &&
@@ -1391,7 +1604,7 @@ void ai_reset(UnkAI *ai) {
             count++;
         }
     }
-    ai->unk2FCC = count;
+    ai->liveCount0 = count;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_reset);
@@ -1402,6 +1615,9 @@ void func_003C3BD0(UnkAI *ai) {
     func_003BE380(ai, 0);
 }
 
+/* Scores criteria 0-15 (weights 1 for 0-5, 2 for 6, 0 for 7-15) after func_003BC9F0(ai, 0x12),
+ * then clears those scores for each actor whose AI setting kind (0x10-0x13) rules it out this
+ * turn; returns 0. */
 #ifdef NON_MATCHING
 s32 ai_weigh_criteria(UnkAI *ai) {
     s32 i;
@@ -1479,9 +1695,10 @@ s32 ai_weigh_criteria(UnkAI *ai) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_criteria);
 #endif
 
+/* Scores the attack criteria 0x10, 0x12, 0x15-0x17 and 0x19-0x1D (weights 5, 6, then 4), then
+ * clears scores 0x10-0x1D of every actor that has no live attack move (flags 1 and 4, not 0x10)
+ * left; returns 0. */
 #ifdef NON_MATCHING
-/* Clears counters 0x10-0x1D of every actor that has no live move with flags 1 and 4 (and
- * not 0x10) left. */
 s32 func_003C4080(UnkAI *ai) {
     s32 actor;
     s32 i;
@@ -1526,8 +1743,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C52D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C5680);
 
+/* The board distance in tiles (|dx| + |dz| of the positions over 10) from an actor to its own
+ * side's master, or 999 when either is not live or is card info bit 4. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C5880);
 
+/* The same distance from an actor to the other side's master. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C5980);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C5A80);
@@ -1572,6 +1792,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB8F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CBEB0);
 
+/* The fewest steps any live actor of the other side needs to reach actor `index`'s cell (a
+ * func_003D2490 reach map from each), or 0xFFFF when none can. */
 #ifdef NON_MATCHING
 extern "C" u16 func_003CC4C0(UnkAI *ai, u8 index) {
     UnkActor *actor = &g_board_actors[index];
@@ -1624,6 +1846,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CFEA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D1660);
 
+/* Fills a reach map for an actor (`w * h` 4-byte cells, the step count at 0x02, 0xFFFF where
+ * unreachable); the meaning of its two middle arguments (8, 0 from func_003CC4C0) is not known. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D2490);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D2CD0);

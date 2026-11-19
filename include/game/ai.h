@@ -11,26 +11,26 @@ typedef struct UnkAIMove {
     /* 0x01 */ u8 target;
     /* 0x02 */ s8 x;
     /* 0x03 */ s8 z;
-    /* 0x04 */ u16 flags;
-    /* 0x06 */ u16 score;
+    /* 0x04 */ u16 flags; /* 1 live, 4 an attack on target, 0x10 excluded */
+    /* 0x06 */ u16 score; /* set by criterion 16 (func_003C1980) */
 } UnkAIMove;
 
-/* The AI state at g_battle_ai (ai_reset clears it): for each of the 32 actors a halfword at
- * 0x00 and its value at 0x40 (ai_eval_criterion), and 53 criterion scores from 0x80
- * (ai_eval_criterion). */
+/* The AI state at g_battle_ai (ai_reset clears it): a list of up to 32 actor indices at 0x00
+ * (func_003BC9F0) with a value each at 0x40 (ai_eval_criterion), 53 criterion scores per actor
+ * from 0x80, the candidate moves from 0xFC0 and the summary fields ai_reset fills. */
 typedef struct UnkAI {
-    /* 0x0000 */ s16 unk00[32];
+    /* 0x0000 */ s16 actorIds[32]; /* the actors func_003BC9F0 selects, then 0xFFFF */
     /* 0x0040 */ s16 values[32];
     /* 0x0080 */ s16 scores[32][53];
     /* 0x0DC0 */ char pad0DC0[0x200];
     /* 0x0FC0 */ UnkAIMove moves[1024];
     /* 0x2FC0 */ u16 moveCount;
     /* 0x2FC2 */ u16 unk2FC2;
-    /* 0x2FC4 */ s16 unk2FC4;
-    /* 0x2FC6 */ s16 unk2FC6;
-    /* 0x2FC8 */ s16 unk2FC8;
-    /* 0x2FCA */ s16 unk2FCA;
-    /* 0x2FCC */ s16 unk2FCC;
+    /* 0x2FC4 */ s16 masterElement; /* element of actor 16, side 1's master (D_00500F66) */
+    /* 0x2FC6 */ s16 terrainElement; /* the board's strongest terrain element (func_003BE560) */
+    /* 0x2FC8 */ s16 fieldElement; /* the best of D_004206D0[vars.unk14E], the field's element row */
+    /* 0x2FCA */ s16 liveCount1; /* side 1's live actors with info bit 3 and not bit 4 */
+    /* 0x2FCC */ s16 liveCount0; /* the same count for side 0 */
     /* 0x2FCE */ char pad2FCE[6]; /* func_003BC880 allocates 0x2FD4 bytes */
 } UnkAI;
 
