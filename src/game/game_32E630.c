@@ -348,7 +348,17 @@ s32 func_0032E6B0(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6C0);
+/* battle_card_find's twin for a card code: the search body is compiled out;
+ * the game keeps only the 32-pass loop over the u8 index and its compare,
+ * then returns 0xFF (not found). */
+extern "C" u8 func_0032E6C0(u8 code) {
+    u8 i;
+
+    for (i = 0; i < 32; i++) {
+        /* compiled out: the code compare against the card (loop compare kept) */
+    }
+    return 0xFF;
+}
 
 /* Clears the array; the owner reference's destructor follows. */
 RefArray::~RefArray() {
