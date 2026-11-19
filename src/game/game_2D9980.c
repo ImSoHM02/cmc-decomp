@@ -1,3 +1,8 @@
+/* The script interpreter's core and the second half of the 4157B0 opcode table. Opcodes 26-57 of
+ * jtbl_004157B0 place and link battle actors and their stage entries (the ring of eight actors, cell
+ * placement, linked entry pairs, cursor stats); jtbl_004158D8 sets an actor's colour. From
+ * script_start on: the run loop (func_002DE070), jumps, calls and script runs, the four variable
+ * blocks and the script threads that g_event_windows holds. */
 #include "common.h"
 #include "game/shop.h"
 #include "game/scriptstate.h"
@@ -203,6 +208,8 @@ void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g
 u32 actor_clip_owner(StageEntry *entry);
 void actor_set_clip(StageEntry *entry, s32 anim);
 }
+/* Puts the eight actors of row op[0] (actors 0, 10 or 20 on) on a circle of radius 80 around the
+ * origin, 45 degrees apart, the first at the cursor's direction. script_op_4157B0_27 turns it. */
 s32 script_op_4157B0_26(void) {
     UnkBattleCursor *cursor = g_battle_mgr->cursor;
     s32 code = g_script_data.code[g_script_data.pos];
@@ -230,10 +237,13 @@ s32 script_op_4157B0_26(void) {
     return 1;
 }
 
+/* Points g_pad at the turn player's pad and turns that player's ring of eight actors (see
+ * script_op_4157B0_26) by 45 degrees from the pad, over several steps; handbook 3.1, gamenear3. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_27);
 
 #ifdef NON_MATCHING
-/* Stores the cursor in the player's stat op[0]. */
+/* Stores the cursor in the player's stat op[0] (unk13, unk11 or unk12) and makes actor cursor + 0,
+ * 10 or 20 current; script_op_4157B0_29 reads it back. */
 s32 script_op_4157B0_28(void) {
     s8 value = g_battle_mgr->cursor->index;
     u8 player = g_battle_state.vars.side;
@@ -274,6 +284,8 @@ s32 script_op_4157B0_29(void) {
     return 1;
 }
 
+/* Fills registers 0-2 with 1, 0x400 + op[1] + 8 * the player's stat unk13, and the player; the
+ * values' use is open. */
 s32 script_op_4157B0_30(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 player = g_battle_state.vars.side;
@@ -437,6 +449,9 @@ s32 script_op_4157B0_32(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_32);
 #endif
 
+/* Fills registers 0-2 for actor op[1]: op[0], an id for its card (bit 3 cards 0x120 + 5 * the
+ * record's low nibble + byte 0x11, card 0x115 0x180 + the nibble, else the card id; for the attacker
+ * under flag 0x43A or with op[0] == 10 the id from D_00504090/func_0039BA60) and its owner. */
 s32 script_op_4157B0_33(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i = actor_resolve_code(op[1], 0);
@@ -503,6 +518,9 @@ s32 script_op_4157B0_33(void) {
     }
 }
 
+/* Gives actor op[0] the card op[2..3] (owner = actor / 16; leaders 0 and 0x10 through
+ * func_003937C0 and card 0x115) and marks its battle card slot present; registers 0-3 get op[1],
+ * the call's result, the turn side and the actor. */
 s32 script_op_4157B0_34(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 id;
@@ -529,6 +547,9 @@ s32 script_op_4157B0_34(void) {
 }
 
 #ifdef NON_MATCHING
+/* With op[0] set, gives the turn player's present actors that can pay their cost mode 1 at 0x155
+ * and dims those that cannot act (actor_dim_if_cannot_act); with op[0] clear, every present actor
+ * that can pay and has a mode gets mode 3. */
 s32 script_op_4157B0_35(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 first = 0;
@@ -640,6 +661,7 @@ s32 script_op_4157B0_38(void) {
     return 0x80;
 }
 
+/* Stores the signed 16-bit op[1..2] at 0x9C of actor op[0]'s entry track, when it has one. */
 s32 script_op_4157B0_39(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
@@ -652,6 +674,8 @@ s32 script_op_4157B0_39(void) {
     return 1;
 }
 
+/* Fills registers 0-2 with 1, 0x190 + the turn player's stat unk13, and the player. Takes no
+ * operands. */
 s32 script_op_4157B0_40(void) {
     u8 player;
 
@@ -663,6 +687,9 @@ s32 script_op_4157B0_40(void) {
 }
 
 #ifdef NON_MATCHING
+/* With op[0] set, spawns actor op[2] as a copy of actor op[1] (same entry and owner, state from
+ * 0x134 and info copied, same pose); otherwise removes actor op[1], dropping its four attachments
+ * and resetting its entry's colour to white. */
 s32 script_op_4157B0_41(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -717,8 +744,13 @@ s32 script_op_4157B0_42(void) {
     return 1;
 }
 
+/* Called by script_op_4157B0_43 with a cell (x, z) to update in place; it calls func_0036A610 and
+ * reads g_board and the turn player's actors. What cell it picks is open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DBD90);
 
+/* For the turn player's first card slot whose card is present and whose actor has flags bit 0 clear,
+ * makes it current, moves the two board markers to the cell func_002DBD90 picks from (op[2], op[3])
+ * (0xFF: the menu's cell) and returns 0x81; with none left, jumps by op[0..1]. */
 s32 script_op_4157B0_43(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = 0;
@@ -762,6 +794,8 @@ s32 script_op_4157B0_43(void) {
 }
 
 #ifdef NON_MATCHING
+/* Puts actor op[0] at the centre of cell (op[1], op[2]), at the cell's height (byte 0xC * 1.25),
+ * facing its side's angle from the battle state (swapped by bit 1 of 0x18A). */
 s32 script_op_4157B0_44(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 x = op[1];
@@ -796,6 +830,8 @@ s32 script_op_4157B0_44(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_44);
 #endif
 
+/* Stores the turn player's leader's cell (position / 10) in the menu's cell bytes 0x1F and 0x20,
+ * which script_op_4157B0_43 starts from. */
 s32 script_op_4157B0_45(void) {
     u8 i = 0;
     UnkActor *actor;
@@ -811,6 +847,8 @@ s32 script_op_4157B0_45(void) {
 }
 
 #ifdef NON_MATCHING
+/* Calls func_00396940 on each present actor (flags bit 0, not 0x8000) that op[0] names: all 32 for
+ * 0xFF, every actor of an owner for 0x40-0x7F, else the one actor_resolve_code gives. */
 s32 script_op_4157B0_46(void) {
     u8 code = g_script_data.code[g_script_data.pos];
     s32 i;
@@ -842,6 +880,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_46);
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_47);
 
 #ifdef NON_MATCHING
+/* For each present actor op[1] names (as script_op_4157B0_46), calls one of four D_00486520
+ * functions on its entry by op[0] (func_00324890, func_00324DA0, func_00324E50, func_00324F70; the
+ * last three with op[2]). */
 s32 script_op_4157B0_48(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 code = op[1];
@@ -896,6 +937,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_48);
 #endif
 
 #ifdef NON_MATCHING
+/* Fills registers 0-3 for actor op[0] as script_op_4157B0_56 does (card restored, func_003937C0
+ * or func_00393950 by the D_0041AB90 record's bit), with a stat-based value for the leaders 0 and
+ * 0x10 instead. */
 s32 script_op_4157B0_49(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 id = actor_resolve_code(op[0], 0);
@@ -944,6 +988,8 @@ s32 script_op_4157B0_49(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_49);
 #endif
 
+/* Calls func_00377D50 on actor op[0]'s attachment slot op[1] with the clip of a stage entry from
+ * one of the actor's id lists (op[3] picks the list, op[4] the item). */
 s32 script_op_4157B0_50(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 index = actor_resolve_code(op[0], 0);
@@ -974,6 +1020,8 @@ s32 script_op_4157B0_50(void) {
 }
 
 #ifdef NON_MATCHING
+/* Over six steps, sets the third rotation angle of every actor in g_actor_set's mask to the step's
+ * angle (degrees) from D_004158C0, keeping the other two; returns 1 after step 5. */
 s32 script_op_4157B0_51(void) {
     UnkAngleTable angles = D_004158C0;
     igVec4f rot;
@@ -1067,6 +1115,7 @@ s32 script_op_4157B0_54(void) {
     return 1;
 }
 
+/* Jumps by op[1..2] when actor op[0] is leader 0 with flag 0x15C or leader 0x10 with flag 0x15D. */
 s32 script_op_4157B0_55(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 i = actor_resolve_code(op[0], 0);
@@ -1081,6 +1130,8 @@ s32 script_op_4157B0_55(void) {
     }
 }
 
+/* Gives actor op[0] its battle card slot's card again (actor_set_card), sets info bit 3 and fills
+ * registers 0-3 with 1, func_00393950's result, the owner | 0x80 and the actor. */
 s32 script_op_4157B0_56(void) {
     UnkActor *actor;
     s32 i = (u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
@@ -1180,6 +1231,8 @@ s32 script_op_4157B0_57(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_57);
 #endif
 
+/* Sub-opcode dispatcher: runs handler g_script_subop of jtbl_004158D8 (the colour of actor op[0]'s
+ * entry) and returns its result. */
 s32 func_002DDAA0(void) {
     return jtbl_004158D8[g_script_data.args[0]]();
 }
@@ -1258,6 +1311,8 @@ s32 script_op_4158D8_1(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4158D8_1);
 #endif
 
+/* Calls func_0033AFB0 on actor op[0]'s entry (another colour call of the same group; its effect is
+ * open). */
 s32 script_op_4158D8_2(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
 
@@ -1288,9 +1343,15 @@ void script_start(s32 which) {
     }
 }
 
+/* The interpreter's run loop, called once a frame (func_002B6C80) and for each thread
+ * (func_002DE910). While no instruction is held (op 0xFF) it copies the next g_script_op_sizes[op]
+ * bytes into op and args; then it calls handler D_004158F0[op]. A result with bit 0 moves the code
+ * past the instruction, one of 0x80 or more ends the loop until the next call. It also advances the
+ * running timer and handles the skip bits of g_script_options from the pad. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DE070);
 
-/* A jump table in the script: goes to the offset in entry n. */
+/* A jump table in the script: goes to the signed offset in entry n of the 16-bit table at the
+ * current position, counted from that entry. Returns 1. */
 s32 func_002DE550(s32 n) {
     u8 *entry = &g_script_data.code[g_script_data.pos] + n * 2;
 
@@ -1299,6 +1360,8 @@ s32 func_002DE550(s32 n) {
     return 1;
 }
 
+/* Goes to the signed offset in entry n of the 16-bit table at position `base`, counted from that
+ * entry. Returns 1. */
 s32 script_jump_table(s32 n, s32 base) {
     s16 pos = base + n * 2;
 
@@ -1306,6 +1369,8 @@ s32 script_jump_table(s32 n, s32 base) {
     return 1;
 }
 
+/* Resets the variable blocks by mode: 0 clears all four, 1 frees every block's buffers and clears
+ * them, 2 clears the current block, 3 frees and clears it, 4 only frees its buffers. */
 void func_002DE600(s32 mode) {
     s32 i;
 
@@ -1366,6 +1431,7 @@ s32 func_002DE7A0(u8 slot, s32 size) {
     return g_script_vars[slot];
 }
 
+/* Frees the buffers the current variable block owns (the bits of word 10) and clears their words. */
 void func_002DE860(void) {
     s32 i;
 
@@ -1382,8 +1448,13 @@ void func_002DE860(void) {
     }
 }
 
+/* Runs one script thread: loads its saved state (and, given a parent state, the parent's two work
+ * buffers) into g_script_data and the current variable block, calls func_002DE070, and saves the
+ * state back into the thread. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DE910);
 
+/* Puts a new script thread for `code` in slot i (freeing the old one): an empty interpreter state
+ * with no owner (0xFF), its start and a copy of the variable blocks. It becomes the last created. */
 void event_window_open(UnkScriptThreads *threads, s32 i, u8 *code) {
     UnkScriptThread *thread;
 
@@ -1410,6 +1481,8 @@ void event_window_open(UnkScriptThreads *threads, s32 i, u8 *code) {
     threads->last = i;
 }
 
+/* Ends thread i (0xFE: the last created, 0xFF: the current one) by setting flag bit 0; the thread
+ * pass of func_002DEE10 frees it. */
 void event_window_close(UnkScriptThreads *threads, s32 i) {
     if (i == 0xFE) {
         i = threads->last;
@@ -1421,8 +1494,12 @@ void event_window_close(UnkScriptThreads *threads, s32 i) {
     }
 }
 
+/* Runs every script thread once: saves g_script_data, runs func_002DE910 on each thread without flag
+ * bits 0 or 1 (the current index at 0x3FC), then frees the threads with bit 0 and restores the
+ * state. Called once a frame by func_002B6C80. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", func_002DEE10);
 
+/* Stores `value` in word 0x94 of thread i (0xFE: the last created, 0xFF: the current one). */
 void func_002DF200(UnkScriptThreads *threads, s32 i, s32 value) {
     if ((u8)i == 0xFE) {
         i = (u8)threads->last;
@@ -1434,6 +1511,7 @@ void func_002DF200(UnkScriptThreads *threads, s32 i, s32 value) {
     }
 }
 
+/* Returns 1 when word 0x94 of thread i has reached `value` or the thread is gone. */
 s32 func_002DF250(UnkScriptThreads *threads, s32 i, s32 value) {
     UnkScriptThread *thread;
 
@@ -1449,6 +1527,7 @@ s32 func_002DF250(UnkScriptThreads *threads, s32 i, s32 value) {
     return thread->unk94 >= value;
 }
 
+/* Sets the owner byte of thread i. */
 void func_002DF2B0(UnkScriptThreads *threads, s32 i, u8 owner) {
     if ((u8)i == 0xFE) {
         i = (u8)threads->last;
@@ -1458,6 +1537,7 @@ void func_002DF2B0(UnkScriptThreads *threads, s32 i, u8 owner) {
     threads->items[(u8)i]->owner = owner;
 }
 
+/* Returns the owner byte of thread i. */
 s32 func_002DF2F0(UnkScriptThreads *threads, u8 i) {
     if (i == 0xFE) {
         i = threads->last;
@@ -1516,6 +1596,7 @@ s32 func_002DF430(UnkScriptThreads *threads, s32 i, s32 end) {
     return -1;
 }
 
+/* Returns 0x80 without moving on, so a script that reaches it waits there for good. */
 s32 func_002DF480(void) {
     return 0x80;
 }

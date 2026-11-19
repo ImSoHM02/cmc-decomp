@@ -2927,3 +2927,44 @@ Anim2D.unkA0@game_373860	speed	field	renamefast1	read17: as game_36EB00's Anim2D
 Anim2D.unk4C@game_373860	time	field	renamefast1	read17: game_373860's view of Anim2D.time (0x4C)
 Anim2D.recs@game_373860	res	field	renamefast1	read17: the resource at 0x100
 UnkFileReq.unk0C	data	field	renamefast1	read17: passed as the loaded data to layer2d_unit_create (game_3B8680)
+# read22, 2026-11-20
+func_002DE070	script_run	function	read22	decodes instructions (g_script_op_sizes) and calls their handlers from D_004158F0 until one returns 0x80 or more; called per frame (func_002B6C80) and per thread (func_002DE910)
+D_004158F0	g_script_ops	data	read22	handler table indexed by the opcode byte g_script_data.op in func_002DE070
+func_002DE550	script_jump_switch	function	read22	adds the signed 16-bit entry n of an offset table at the current position (plus 2n) to g_script_pos; called by sub-opcodes with a case number
+func_002DE600	script_vars_reset	function	read22	mode 0-4 clears all four variable blocks, frees all their buffers and clears, clears the current block, frees and clears it, or frees it
+func_002DE720	script_vars_switch	function	read22	moves g_script_vars by n blocks of 11 words through g_script_var_blocks with wrap-around, carrying word 8
+func_002DE7A0	script_vars_alloc	function	read22	operator_new(size) into word `slot` of the current variable block, freeing the old one, marking bit `slot` of word 10
+func_002DE860	script_vars_free	function	read22	frees every buffer the current variable block owns (mask word 10) and clears the words
+func_002DE910	script_thread_run	function	read22	loads a saved 0x15C-byte state into g_script_data, calls func_002DE070, saves it back; called for each thread by func_002DEE10
+event_window_open	script_thread_new	function	read22	agrees with proposed-names (game25): allocates a 0x15C-byte saved interpreter state for `code` in slot i with a copy of the variable blocks; the threads are not windows
+event_window_close	script_thread_end	function	read22	sets bit 0 of the thread's flags (0x158), which func_002DEE10 frees after its pass
+func_002DEE10	script_threads_run	function	read22	saves g_script_data, runs func_002DE910 on each of the 255 threads without flag bits 0 or 1 (current index at 0x3FC), frees the ones with bit 0, restores the state
+func_002DF200	script_thread_set_value	function	read22	stores a word at thread 0x94 (0xFE last, 0xFF current); its meaning is open
+func_002DF250	script_thread_value_reached	function	read22	1 when thread 0x94 >= value or the thread is gone; the wait test of func_002DF200's word
+func_002DF2B0	script_thread_set_owner	function	read22	stores the owner byte at thread 0x98
+func_002DF2F0	script_thread_get_owner	function	read22	returns the owner byte at thread 0x98
+func_002DF330	script_thread_find_owner	function	read22	first thread other than the current one with this owner and flag bit 0 clear, -1 if none
+func_002DF3A0	script_thread_find_same	function	read22	first thread other than the current one with the same start (0x9C) as thread i, -1 if none
+func_002DF430	script_thread_find_free	function	read22	first empty slot from i to end, -1 if none
+g_event_windows	g_script_threads	data	read22	the 0x40C-byte thread table func_002DEE10 runs (UnkScriptThreads); game16's window reading came from the opcodes that open threads
+UnkScriptThread	ScriptThread	type	read22	saved interpreter state of a script thread: g_script_data's 0x9C bytes plus start, owner, variable blocks and flags
+UnkScriptThreads	ScriptThreads	type	read22	the 255 thread slots with the current and last indexes
+func_002DF480	script_op_halt	function	read22	returns 0x80 without advancing, so the script waits on it for good
+func_002DF490	script_op_goto	function	read22	sets g_script_pos to a 16-bit operand (absolute, unlike script_op_jump)
+func_002DF4E0	script_op_goto_far	function	read22	sets g_script_pos to a 32-bit operand
+func_002DF540	script_op_call	function	read22	pushes code + pos on g_script_data.stack and goes to a 32-bit position; overflow at 16 restarts script 2
+func_002DF600	script_op_call_return	function	read22	pops the call stack into code with pos 0; underflow restarts script 2 (script_op_return is game_39B9F0's flagged form)
+func_002DF670	script_op_call_drop	function	read22	drops the top of the call stack
+func_002DF6A0	script_op_run_file_script	function	read22	loads script file op[1..2] of group 4 into buf0 (func_002B17D0, func_002B1F30) and runs its script op[0] & 0x7F, as a call when bit 7 is clear
+func_002DF8E0	script_op_run_script	function	read22	runs script op[0] & 0x7F of D_0044D070, as a call when bit 7 is clear, else emptying the stack
+D_0048FF24	g_script_file_id	data	read22	id of the group-4 script file in buf0; func_002DF6A0 skips the load when it matches, bit 15 ids are relative to it
+D_0049B890	g_script_file_handle	data	read22	load handle of func_002DF6A0's script file (func_002B17D0, polled by func_002B1F30)
+func_002DDAA0	script_op_actor_color	function	read22	sub-opcode dispatcher through jtbl_004158D8; all three handlers act on actor op[0]'s stage entry colour
+script_op_4158D8_0	script_op_actor_fade_color	function	read22	actor_fade_color twice: to op[1..4] at once, then to op[5..8] over op[9..10], offset by the board item's colour at 0x1C
+script_op_4157B0_26	script_op_actor_ring_place	function	read22	puts the eight actors of row op[0] (0, 10 or 20) on a circle of radius 80, starting at the cursor's direction; handbook gamenear3
+script_op_4157B0_27	script_op_actor_ring_turn	function	read22	turns the turn player's ring of eight actors by 45 degrees from the pad (handbook gamenear3)
+script_op_4157B0_28	script_op_cursor_save	function	read22	stores the battle cursor index in the turn player's field unk13, unk11 or unk12 (op[0] 0-2) and makes actor index + 0, 10 or 20 current
+script_op_4157B0_29	script_op_cursor_restore	function	read22	sets the battle cursor from the turn player's field unk13, unk11 or unk12 (op[0])
+script_op_4157B0_38	script_op_actor_wait_track	function	read22	0x80 until track_check_end on actor op[0]'s entry track or g_script_data.timer reaches op[1..2]
+script_op_4157B0_44	script_op_actor_place_on_cell	function	read22	puts actor op[0] at cell (op[1], op[2]) centre, at the cell's height byte 0xC * 1.25, facing its side's angle (func_0032D640)
+script_op_4157B0_54	script_op_actor_flag_set	function	read22	flag_set or flag_clear (op[1]) of flag 0x160 + actor op[0]
