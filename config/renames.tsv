@@ -2547,3 +2547,6 @@ func_0033C210	shaderbuf_set_transparent	function	read15	sets each collected shad
 func_0033C2C0	shaderbuf_restore_transparent	function	read15	puts back each collected shader's saved _isTransparent byte
 UnkSlot33D@game_33D360	Image2DRect	type	read15	the 0x6C-byte textured rectangle of an image2d object (func_0033D8E0)
 UnkBitset@game_33D360	Bitset	type	read15	count, bits allocated (count + 7) / 8 (func_00340030)
+func_0033D730	image2d_rect_init	function	read15	the constructor func_0033ED40/func_0033F3A0 pass to the array new (func_001003A0); resets through func_0033D810
+func_00339030	actor_show_part	function	read15	func_003396E0 calls it for each set bit of 0xFE (read4: board_show_part)
+func_003391A0	actor_hide_part	function	read15	func_003396E0 calls it for each clear bit of 0xFE (read4: board_hide_part)
