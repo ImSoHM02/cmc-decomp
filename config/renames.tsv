@@ -2351,3 +2351,4 @@ func_003C3990	ai_crit62_value	function	read10	g_ai_value_funcs[62] (value handle
 func_003C39A0	ai_crit62_score	function	read10	g_ai_score_funcs[62] (score handler of criterion 62)
 func_003C39B0	ai_crit63_value	function	read10	g_ai_value_funcs[63] (value handler of criterion 63)
 func_003C39C0	ai_crit63_score	function	read10	g_ai_score_funcs[63] (score handler of criterion 63)
+func_003BC9F0	ai_select_actors	function	read10	fills BattleAI.actorIds with the live, affordable actors of the sides and kinds in its mask, 0xFFFF after

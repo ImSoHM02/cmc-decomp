@@ -15,11 +15,11 @@ typedef struct UnkAIMove {
     /* 0x06 */ u16 score; /* set by criterion 16 (func_003C1980) */
 } UnkAIMove;
 
-/* The AI state at g_battle_ai (ai_reset clears it): for each of the 32 actors a halfword at
- * 0x00 and its value at 0x40 (ai_eval_criterion), and 53 criterion scores from 0x80
- * (ai_eval_criterion). */
+/* The AI state at g_battle_ai (ai_reset clears it): a list of up to 32 actor indices at 0x00
+ * (func_003BC9F0) with a value each at 0x40 (ai_eval_criterion), 53 criterion scores per actor
+ * from 0x80, the candidate moves from 0xFC0 and the summary fields ai_reset fills. */
 typedef struct UnkAI {
-    /* 0x0000 */ s16 unk00[32];
+    /* 0x0000 */ s16 actorIds[32]; /* the actors func_003BC9F0 selects, then 0xFFFF */
     /* 0x0040 */ s16 values[32];
     /* 0x0080 */ s16 scores[32][53];
     /* 0x0DC0 */ char pad0DC0[0x200];

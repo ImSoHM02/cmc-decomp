@@ -306,6 +306,11 @@ extern "C" UnkAI *func_003BC9A0(UnkAI *ai, s32 flags) {
     return ai;
 }
 
+/* Fills ai->actorIds with the live actors that pass `mask` (8 side 0, 0x10 side 1; 1 card 0x115,
+ * 2 card info bit 3, 4 the others), skipping card info bit 4, bit 0 of info byte 0x11 and
+ * actors whose cost (0x140) is
+ * above the value at 0x8C8 of g_battle_player's 0x54-byte record in g_battle_state; pads the
+ * list with 0xFFFF and zeroes the values. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BC9F0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BCB90);
@@ -1576,7 +1581,7 @@ void ai_reset(UnkAI *ai) {
 
     for (i = 0; i < 32; i++) {
         ai->values[i] = 0;
-        ai->unk00[i] = 0;
+        ai->actorIds[i] = 0;
         for (j = 0; j < 53; j++) {
             ai->scores[i][j] = 0;
         }
