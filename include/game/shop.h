@@ -38,12 +38,17 @@ typedef struct UnkShopStats {
     /* 0x20 */ u16 unk20;
 } UnkShopStats;
 
+/* The flag byte of a shop entry: func_00386D40 keeps its address for the tests and stores. */
+typedef struct UnkShopFlags {
+    u8 bit0 : 1;
+    u8 bit1 : 1;
+    u8 bit2 : 1;
+} UnkShopFlags;
+
 /* An entry of the 0x578 at D_004934BC, one per card part. */
 typedef struct UnkShopEntry {
     /* 0x0 */ char pad0[2];
-    /* 0x2 */ u8 bit0 : 1;
-    /* 0x2 */ u8 bit1 : 1;
-    /* 0x2 */ u8 bit2 : 1;
+    /* 0x2 */ UnkShopFlags flags;
     /* 0x3 */ char pad3[3];
 } UnkShopEntry;
 

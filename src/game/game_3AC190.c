@@ -119,16 +119,6 @@ extern UnkBoardView *D_005033A0;
 extern UnkPanelFlags D_005055B2;
 extern UnkPanelList *D_005055B8;
 
-/* The stack actor func_003ADD90 builds for an attack that has no monster on the board: an
- * UnkActor (__ct__12UnkActorBaseFv constructs it) with its list and its own card data behind it. */
-typedef struct UnkTempActor {
-    /* 0x000 */ igVec4f pos;
-    /* 0x010 */ char pad010[0x120];
-    /* 0x130 */ UnkActorInfo *info;
-    /* 0x134 */ char pad134[0xDC];
-    /* 0x210 */ u8 list[0x30];
-    /* 0x240 */ UnkActorInfo infoData;
-} UnkTempActor;
 
 /* The six angles func_003ADCB0 walks through, in degrees. */
 typedef struct UnkAngleTable {
