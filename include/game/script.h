@@ -23,7 +23,8 @@ typedef struct UnkScriptState {
     /* 0x0C */ u8 *stack[16];
     /* 0x4C */ u16 depth;
     /* 0x4E */ u16 unk4E;
-    /* 0x50 */ u16 step; /* the battle opcodes' multi-step handlers (game_2F8650, game_2F9AF0);
+    /* 0x50 */ u16 step; /* the step of a multi-step handler, reset to 0 when func_002DE070
+                          * decodes an instruction (game_2F8650, game_2F9AF0, game_2CB350);
                           * they return 0x80 to be called again, 0x81 when done after waiting */
     /* 0x52 */ char pad52[2];
     /* 0x54 */ f32 timer2; /* the timed-wait opcodes' timer (script_op_415E00_1, func_002DFDE0,
@@ -31,10 +32,13 @@ typedef struct UnkScriptState {
     /* 0x58 */ f32 timer; /* set, tested and randomised by script_op_416260_1-script_op_416260_5 */
     /* 0x5C */ s32 pos; /* offset of the next byte to read in code */
     /* 0x60 */ u8 op;
-    /* 0x61 */ u8 args[0xF]; /* args[0] is the step of a multi-step opcode that calls one handler
-                              * per step from a table (func_002C7CA0, func_002E8AE0,
-                              * func_0038C100); some opcodes read the rest at fixed addresses
-                              * (game_2DF9B0) and then move pos back by the bytes they did not use */
+    /* 0x61 */ u8 args[0xF]; /* op and args hold the instruction's first bytes (D_00415CF0[op] of
+                              * them, copied by func_002DE070 at decode, which leaves pos past
+                              * them); handlers never store here. args[0] (g_script_step) is the
+                              * sub-opcode of the opcodes that call one handler from a table
+                              * (func_002C7CA0, func_002E8AE0, func_0038C100, func_002CB610);
+                              * some opcodes read the rest at fixed addresses (game_2DF9B0) and
+                              * then move pos back by the bytes they did not use */
     /* 0x70 */ u8 unk70;
     /* 0x71 */ u8 unk71;
     /* 0x72 */ char pad72[2];
