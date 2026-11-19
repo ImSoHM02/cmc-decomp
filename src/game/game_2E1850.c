@@ -39,7 +39,7 @@ extern "C" {
 
 extern UnkCardStats D_00417800[];
 extern u8 D_0049B898;
-extern u16 D_004FE966;
+extern u16 g_selected_actor;
 extern Board *g_board;
 
 void func_0032C5D0(void);
@@ -331,7 +331,7 @@ s32 script_op_4410D0_80(void) {
 s32 script_op_4410D0_81(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    if (D_004FE966 == op[0]) {
+    if (g_selected_actor == op[0]) {
         g_script_data.pos = (s16)((op[2] << 8) | op[1]) + 3;
     } else {
         g_script_data.pos += 3;

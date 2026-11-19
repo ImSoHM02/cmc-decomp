@@ -489,25 +489,25 @@ game/game_2E2C60	script_op_415E80_14	colour		500
 game/game_2E2C60	script_op_415E80_15	compiler	7	501
 game/game_2E2C60	script_op_415E80_16	compiler	16	502
 game/game_2E2C60	func_002E7CA0	struct		503
-game/game_2CB350	script_op_415540_2	colour		504
+game/game_2CB350	script_op_board_slot_show	colour		504
 game/game_2CB350	script_op_415540_8	compiler	3	505
-game/game_2CB350	script_op_415540_19	colour		506
-game/game_2CB350	script_op_415540_23	type		507
-game/game_2CB350	script_op_415540_26	compiler	20	508
-game/game_2CB350	script_op_415540_27	compiler	20	509
-game/game_2CB350	script_op_415540_33	compiler	20	510
-game/game_2CB350	script_op_415540_34	compiler	20	511
-game/game_2CB350	script_op_415540_42	colour		512
-game/game_2CB350	script_op_4155F0_2	compiler	1	513
-game/game_2CB350	script_op_4155F0_12	compiler	9	514
-game/game_2CB350	script_op_415540_29	compiler	9	515
-game/game_2CB350	script_op_415540_31	type		516
-game/game_2CB350	script_op_415540_25	sched		517
-game/game_2CB350	script_op_4155F0_1	struct		518
-game/game_2CB350	script_op_415540_7	compiler	9	519
-game/game_2CB350	script_op_415540_12	type		520
-game/game_2CB350	script_op_415540_32	compiler	9	521
-game/game_2CB350	script_op_415540_43	type		522
+game/game_2CB350	script_op_board_slot_wait	colour		506
+game/game_2CB350	script_op_fog_off	type		507
+game/game_2CB350	script_op_board_set_color	compiler	20	508
+game/game_2CB350	script_op_board_set_alpha	compiler	20	509
+game/game_2CB350	script_op_board_slots_set_color	compiler	20	510
+game/game_2CB350	script_op_board_slots_set_alpha	compiler	20	511
+game/game_2CB350	script_op_board_slot_clip	colour		512
+game/game_2CB350	script_op_actor_show	compiler	1	513
+game/game_2CB350	script_op_actor_set_alpha	compiler	9	514
+game/game_2CB350	script_op_board_flagged_alpha	compiler	9	515
+game/game_2CB350	script_op_board_slots_show_part	type		516
+game/game_2CB350	script_op_board_cell_effect	sched		517
+game/game_2CB350	script_op_actor_place	struct		518
+game/game_2CB350	script_op_board_slots_link	compiler	9	519
+game/game_2CB350	script_op_board_fill_cells	type		520
+game/game_2CB350	script_op_board_slots_move	compiler	9	521
+game/game_2CB350	script_op_board_slot_add_cells	type		522
 game/game_2CB350	script_op_actor_add	type		523
 game/game_2CB350	script_op_actor_state	colour		524
 game/game_2BB7A0	script_op_sound_start,script_op_415250_3,script_op_sound_enable,script_op_415250_20,script_op_4152E0_0	colour		525
@@ -628,7 +628,7 @@ alchemy/alchemy_1169E0	func_00171970	colour		639
 alchemy/alchemy_1169E0	func_0015FAE0	type		640
 alchemy/alchemy_1169E0	func_0016E4E0	struct		641
 game/game_3239B0	func_00328E70	sched		642
-game/game_373860	func_00377A30	sched		643
+game/game_373860	cell_snap	sched		643
 game/game_38B320	script_op_459650_18	type		644
 game/game_38C400	func_0039A3E0	colour		645
 game/game_32E630	func_003323E0	sched		646
@@ -982,7 +982,7 @@ game/game_34A070	func_00353810	struct		1004
 game/game_2B2C00	func_002B38F0	struct		1005
 game/game_3B1960	script_op_424660_32	struct		1006
 game/game_3B1960	script_op_424660_25	struct		1007
-game/game_2CB350	script_op_415540_5	struct		1008
+game/game_2CB350	script_op_board_parts_load	struct		1008
 game/game_2FC0B0	func_002FCF60	struct		1009
 game/game_39B9F0	script_op_4243C0_4	struct		1010
 game/game_37E970	script_op_4594B0_15	struct		1011

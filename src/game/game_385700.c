@@ -62,7 +62,7 @@ void *__ct__10UnkIntListFv(void *list);
 void __dt__10UnkIntListFv(void *list, s32 flags);
 void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
 u16 func_0039B000(UnkActor *actor);
-extern u16 D_004FE966;
+extern u16 g_selected_actor;
 void func_002AB330(UnkFlagsObj *obj, u8 value);
 void func_002FF330(s32 a, s32 b, s32 c, f32 d);
 void *memset(void *p, s32 value, u32 size);
@@ -1234,7 +1234,7 @@ s32 script_op_459650_1(void) {
 
     for (; g_actor_set.menu.unk00 < 32; g_actor_set.menu.unk00++) {
         if (g_actor_set.mask & (1 << g_actor_set.menu.unk00)) {
-            D_004FE966 = g_actor_set.menu.unk00;
+            g_selected_actor = g_actor_set.menu.unk00;
             g_script_data.pos += 2;
             return 1;
         }

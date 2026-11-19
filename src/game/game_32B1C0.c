@@ -49,7 +49,7 @@ extern Board *g_board;
 extern u32 D_00493378;
 extern u32 D_0049337C;
 extern f32 g_frame_time;
-extern u16 D_004FE966;
+extern u16 g_selected_actor;
 extern u8 D_005050B8[];
 extern UnkActor D_004FEC70[];
 
@@ -104,7 +104,7 @@ void actors_init(void);
 void actor_reset(UnkActor *actor);
 u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags);
 void func_0032D640(u8 slot);
-void func_0032D660(u8 slot, s32 on);
+void actor_show(u8 slot, s32 on);
 s32 func_0032D6E0(void);
 s32 func_0032D6F0(u8 slot, f32 range);
 void func_002B03F0(UnkActor *actor, UnkVec4 *target, s32 arg2, s32 arg3);
@@ -518,7 +518,7 @@ void func_0032D640(u8 slot) {
     func_0032A6F0(&g_board_actors[slot]);
 }
 
-void func_0032D660(u8 slot, s32 on) {
+void actor_show(u8 slot, s32 on) {
     UnkActor *actor = &g_board_actors[slot];
 
     if (actor->flags & 1) {
@@ -720,7 +720,7 @@ void actor_remove(u8 slot) {
 }
 
 void func_0032DFD0(void) {
-    D_00503230.current = D_004FE966;
+    D_00503230.current = g_selected_actor;
 }
 
 void func_0032DFF0(void) {
@@ -781,7 +781,7 @@ s32 func_0032E100(s32 code) {
     case 0xFA:
         return D_00503230.unk09;
     case 0xF8:
-        return D_004FE966;
+        return g_selected_actor;
     case 0xF6:
         return func_002DF2F0(g_event_windows, 0xFF);
     case 0xEB:

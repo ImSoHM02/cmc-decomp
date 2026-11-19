@@ -416,7 +416,7 @@ row) and `PASS.skipped.tsv` (the candidates it left out and why). Pass 1 (`slots
 Alchemy `vfuncXX__<class><sig>` the member name the other functions of the same virtual carry
 (same slot, shared with a base's vtable in `tools/alchemy_meta.py`'s model), for asm-only
 functions only. Pass 2 (`ops`) names a `func_` whose only reference is one entry of a table a
-dispatcher indexes with `g_script_step` `script_op_<table address>_<index>` (decimal index).
+dispatcher indexes with `g_script_subop` `script_op_<table address>_<index>` (decimal index).
 Pass 3 (`accessors`) names a C function whose whole body reads or writes one named field of a
 named type `<type>_get_<field>`/`<type>_set_<field>`. Pass 4 (`forwards`) only reports
 functions that are a single tail jump to a named function. It skips the units in `SKIP_UNITS`

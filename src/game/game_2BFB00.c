@@ -134,11 +134,11 @@ void func_0036CF60(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
 void func_00326140(void **set, s32 index);
-/* The colour as the word func_00326870 takes (game_2CB350's UnkColorWord). */
-typedef union UnkColorWord {
+/* The colour as the word func_00326870 takes (game_2CB350's ColorWord). */
+typedef union ColorWord {
     UnkColor color;
     u32 word;
-} UnkColorWord;
+} ColorWord;
 void func_00326870(void **set, u32 color);
 void func_003255E0(void *obj, u8 *color, s32 arg2, s32 arg3);
 void func_002B31D0(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
@@ -1026,7 +1026,7 @@ s32 script_op_415410_6(void) {
 
 s32 script_op_415410_7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkColorWord color;
+    ColorWord color;
     color.color.r = op[0];
     color.color.g = op[1];
     color.color.b = op[2];

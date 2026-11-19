@@ -35,7 +35,7 @@ extern u8 D_0049245D;
 extern u8 D_0049245E;
 extern u8 D_0049245F;
 extern s32 D_004FE900;
-extern u16 D_004FE966;
+extern u16 g_selected_actor;
 extern u32 D_004FEAA8[][0x90];
 
 u16 func_002AB2D0(UnkFlagsObj *obj, u16 value);
@@ -364,7 +364,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_6);
 #endif
 
 s32 script_op_4410D0_7(void) {
-    u16 i = D_004FE966;
+    u16 i = g_selected_actor;
     UnkActor *actor;
 
     D_00503230.current = i;
@@ -447,7 +447,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_10);
 s32 script_op_4410D0_11(void) {
     UnkActor *actor;
 
-    D_004FE966 = D_00503230.current;
+    g_selected_actor = D_00503230.current;
     actor = &g_board_actors[D_00503230.current];
     actor->info->bits11.bit1 = 0;
     return 1;
@@ -576,7 +576,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_21);
 #endif
 
 s32 script_op_4410D0_22(void) {
-    D_004FE966 = D_00503230.current;
+    g_selected_actor = D_00503230.current;
     return 1;
 }
 

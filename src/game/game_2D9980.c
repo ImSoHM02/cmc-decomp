@@ -159,7 +159,7 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
 }
 extern "C" {
 extern u8 D_004933B0;
-extern StageEntry *D_004FE910[4];
+extern StageEntry *g_board_markers[4];
 extern f32 D_004FE940;
 extern f32 D_004FE944;
 extern f32 D_004FE948;
@@ -742,17 +742,17 @@ s32 script_op_4157B0_43(void) {
             g_actor_set.menu.unk04 = 0;
             g_actor_set.menu.count = 1;
             func_002DBD90(&x, &z);
-            func_00326D20(D_004FE910, x, z);
+            func_00326D20(g_board_markers, x, z);
             pos.x = D_004FE940;
             pos.y = D_004FE944;
             pos.z = D_004FE948;
             pos.w = 1.0f;
-            func_002B03F0(D_004FE910[0], &pos, 0, 0);
+            func_002B03F0(g_board_markers[0], &pos, 0, 0);
             pos2.x = D_004FE940;
             pos2.y = D_004FE944;
             pos2.z = D_004FE948;
             pos2.w = 1.0f;
-            func_002B03F0(D_004FE910[1], &pos2, 0, 0);
+            func_002B03F0(g_board_markers[1], &pos2, 0, 0);
             g_script_data.pos += 4;
             return 0x81;
         }

@@ -36,7 +36,7 @@ u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
-/* Handlers of the multi-step opcodes, one per step (g_script_step). */
+/* Handlers of the multi-step opcodes, one per step (g_script_subop). */
 extern s32 (*jtbl_00416200[])(void);
 extern s32 (*jtbl_00416280[])(void);
 extern s32 (*jtbl_004162C0[])(void);
@@ -427,7 +427,7 @@ s32 script_op_416200_15(void) {
     return 1;
 }
 
-/* Calls the handler for the current sub-opcode (g_script_step); the table is a local copy of
+/* Calls the handler for the current sub-opcode (g_script_subop); the table is a local copy of
  * D_00416240, which is in the data the image keeps as assembly. */
 s32 func_002FA6D0(void) {
     s32 (*handlers[8])(void) = {
@@ -682,7 +682,7 @@ s32 script_op_416240_7(void) {
     return 1;
 }
 
-/* Calls the handler for the current sub-opcode (g_script_step); the table is a local copy of
+/* Calls the handler for the current sub-opcode (g_script_subop); the table is a local copy of
  * D_00416260, which is in the data the image keeps as assembly. */
 s32 func_002FB070(void) {
     s32 (*handlers[6])(void) = {

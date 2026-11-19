@@ -65,7 +65,7 @@ typedef struct UnkScreenEntry {
 
 extern "C" {
 extern UnkActor g_board_actors[];
-extern u16 D_004FE966;
+extern u16 g_selected_actor;
 extern u8 D_004933B0[];
 extern UnkShopState D_00504170;
 extern u16 D_00504190;
@@ -140,7 +140,7 @@ s32 script_op_424660_5(void) {
     } else if (*op == 1) {
         actor = D_004FE0E0.target;
     } else {
-        actor = &g_board_actors[D_004FE966];
+        actor = &g_board_actors[g_selected_actor];
     }
     while (actor->info->exp >= 100) {
         actor->info->exp -= 100;
@@ -155,7 +155,7 @@ s32 script_op_424660_5(void) {
 
 s32 script_op_424660_6(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if (D_004FE966 == 0 || D_004FE966 == 0x10) {
+    if (g_selected_actor == 0 || g_selected_actor == 0x10) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -177,7 +177,7 @@ s32 script_op_424660_7(void) {
 extern "C" s32 script_op_424660_8(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkBattleCursor *cursor = g_battle_mgr->cursor;
-    u8 idx = D_004FE966 / 2;
+    u8 idx = g_selected_actor / 2;
     u8 changed = 0;
 
     if (D_00486652 & 0x10) {
@@ -293,8 +293,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_8);
  * script_op_424660_5). */
 #ifdef NON_MATCHING
 extern "C" s32 script_op_424660_9(void) {
-    UnkPlayer *player = &g_battle_state.players[(u8)(D_004FE966 / 2)];
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkPlayer *player = &g_battle_state.players[(u8)(g_selected_actor / 2)];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
 
     player->unk24_4 += D_00504170.unk02;
     player->unk25_0 += D_00504170.unk00;
@@ -321,7 +321,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_12);
 
 #ifdef NON_MATCHING
 /* Script opcode: the first live actor of this side's sixteen with 100 experience or more
- * becomes D_004FE966 and the script goes on; with none it jumps by the operand
+ * becomes g_selected_actor and the script goes on; with none it jumps by the operand
  * (hard-functions.md: the offset and actor registers swap). */
 extern "C" s32 script_op_424660_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -336,7 +336,7 @@ extern "C" s32 script_op_424660_13(void) {
     for (i = start; i < end; i++) {
         UnkActor *actor = &g_board_actors[i];
         if ((actor->flags & 1) && actor->info->exp >= 100) {
-            D_004FE966 = i;
+            g_selected_actor = i;
             g_script_data.pos += 2;
             return 1;
         }
@@ -349,7 +349,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_13);
 #endif
 
 s32 script_op_424660_14(void) {
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     actor->info->exp = 0;
     return 1;
 }
@@ -461,7 +461,7 @@ s32 script_op_424660_25(void) {
     bool found;
     u8 side;
 
-    actor = &g_board_actors[D_004FE966];
+    actor = &g_board_actors[g_selected_actor];
     id = func_00393370(actor);
     side = g_battle_player;
     D_005051AC = actor->unk140;
@@ -483,16 +483,16 @@ s32 script_op_424660_25(void) {
     func_0038D3B0(actor);
     if ((func_003189D0(0x445, 2) & 0xFFFF) == 2) {
         UnkBattleState *state = D_00493350[side];
-        UnkBattleItem *item = &state->items[D_0048FF7C[D_004FE966].item];
+        UnkBattleItem *item = &state->items[D_0048FF7C[g_selected_actor].item];
         if (item->present && state->parts[item->sub + item->id * 5].flag13) {
             found = true;
         }
     }
-    func_0039B130(D_004FE966);
-    func_0039B390(D_004FE966, id, 1, 0);
+    func_0039B130(g_selected_actor);
+    func_0039B390(g_selected_actor, id, 1, 0);
     if ((func_003189D0(0x445, 2) & 0xFFFF) == 2 && found) {
         UnkBattleState *state = D_00493350[side];
-        s32 k = D_0048FF7C[D_004FE966].item;
+        s32 k = D_0048FF7C[g_selected_actor].item;
         if (state->items[k].present) {
             state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;
         }
@@ -566,7 +566,7 @@ extern "C" UnkActorSets D_005041A0;
 
 #ifdef NON_MATCHING
 extern "C" s32 script_op_424660_29(void);
-/* Finds the first set of D_005041A0 holding the current actor (D_004FE966): lists the set's
+/* Finds the first set of D_005041A0 holding the current actor (g_selected_actor): lists the set's
  * actors (actorCount of them, the current one at index current) and counts in hits the sets
  * from there on that hold the current actor. */
 s32 script_op_424660_29(void) {
@@ -577,13 +577,13 @@ s32 script_op_424660_29(void) {
 
     D_005041A0.actorCount = 0;
     D_005041A0.hits = 0;
-    bit = 1 << D_004FE966;
+    bit = 1 << g_selected_actor;
     for (i = 0; i < D_005041A0.count; i++) {
         if (bit & D_005041A0.sets[i].mask) {
             n = 0;
             for (j = 0; j < 32; j++) {
                 if ((1 << j) & D_005041A0.sets[i].mask) {
-                    if (D_004FE966 == j) {
+                    if (g_selected_actor == j) {
                         D_005041A0.current = n;
                     }
                     D_005041A0.actors[n] = j;
@@ -629,7 +629,7 @@ s32 script_op_424660_30(void) {
             D_005051AB = 0;
         }
     }
-    D_004FE966 = D_005051A3[D_005051AB];
+    g_selected_actor = D_005051A3[D_005051AB];
     g_script_data.pos += 1;
     return 1;
 }

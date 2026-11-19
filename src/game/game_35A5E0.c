@@ -204,7 +204,7 @@ typedef struct Board {
     /* 0x0C0 */ UnkObjRef refC0;
     /* 0x0C4 */ UnkObjRef refC4;
     /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ UnkIntList stageEntries; /* stage entries the script opcode script_op_415540_5 adds */
+    /* 0x0CC */ UnkIntList stageEntries; /* stage entries the script opcode script_op_board_parts_load adds */
     /* 0x0D4 */ u8 unkD4;
     /* 0x0D5 */ u8 unkD5;
     /* 0x0D6 */ char padD6[2];

@@ -19,7 +19,7 @@ extern s16 D_004FE924;
 extern f32 D_004FE940;
 extern f32 D_004FE944;
 extern f32 D_004FE948;
-extern u16 D_004FE966;
+extern u16 g_selected_actor;
 extern s8 D_004FE96B;
 extern void *D_004FE914;
 extern u16 D_004FE968;
@@ -148,7 +148,7 @@ typedef struct UnkEffectList {
     /* 0x04 */ UnkEffect *effects[16];
 } UnkEffectList;
 
-/* The board marker at D_004FE910 (0x80 bytes). */
+/* The board marker at g_board_markers (0x80 bytes). */
 typedef struct UnkMarker {
     /* 0x00 */ s32 entries[4];
     /* 0x10 */ UnkCellPos cell;
@@ -201,7 +201,7 @@ inline s32 UnkGridBoard_index(UnkGridBoard *board, s32 x, s32 z) {
 extern "C" {
 
 extern UnkScene *g_scene;
-extern UnkMarker D_004FE910;
+extern UnkMarker g_board_markers;
 extern igVec3f D_00437308;
 extern s32 D_004FE878;
 extern f32 D_004FE874;
@@ -245,7 +245,7 @@ s32 func_00324990(void); void func_00324DA0(UnkEffectList *list, s32 entry, s32 
 s32 func_00326210(void);
 
 s32 func_003270B0(void); s32 func_00327370(void); s32 func_00328830(void);
-igVec4f func_00377A30(UnkActor *actor);
+igVec4f cell_snap(UnkActor *actor);
 void func_00328AE0(s32 id); UnkGridCell *func_00328E70(UnkGridBoard *board, UnkWorldPos pos); s32 func_00328FD0(void);
 s32 func_00329340(void);   
 s32 func_0032A8F0(void); s32 func_0032ACF0(void); void func_0032B020(UnkActor *actor, s32 slot);
@@ -1004,39 +1004,39 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326D20);
 #endif
 
 void func_00326DF0(void) {
-    memset(&D_004FE910, 0, 0x80);
-    D_004FE910.id = 0xFFFF;
-    D_004FE910.id2 = 0xFFFF;
+    memset(&g_board_markers, 0, 0x80);
+    g_board_markers.id = 0xFFFF;
+    g_board_markers.id2 = 0xFFFF;
 }
 
 void func_00326E30(s32 arg0) {
     s32 mode = (u8)arg0;
-    if (D_004FE910.entries[0]) {
+    if (g_board_markers.entries[0]) {
         if (mode == 1) {
-            if (!(D_004FE910.flags & 1)) {
-                f32 z = D_004FE910.z;
+            if (!(g_board_markers.flags & 1)) {
+                f32 z = g_board_markers.z;
                 UnkGridBoard *board;
                 s32 cellZ;
                 s32 cellX;
                 UnkGridCell *cell;
-                D_004FE910.cell.x = D_004FE910.x / 10.0f;
-                D_004FE910.cell.z = z / 10.0f;
+                g_board_markers.cell.x = g_board_markers.x / 10.0f;
+                g_board_markers.cell.z = z / 10.0f;
                 board = g_board;
-                cell = &board->cells[D_004FE910.cell.x + D_004FE910.cell.z * board->sizes[board->size]->w];
-                D_004FE910.cell.height = cell->height;
-                cellZ = (u16)(D_004FE910.z / 10.0f);
-                cellX = (u16)(D_004FE910.x / 10.0f);
-                D_004FE910.y = 0.4f + 1.25f * board->cells[UnkGridBoard_index(board, cellX, cellZ)].height;
+                cell = &board->cells[g_board_markers.cell.x + g_board_markers.cell.z * board->sizes[board->size]->w];
+                g_board_markers.cell.height = cell->height;
+                cellZ = (u16)(g_board_markers.z / 10.0f);
+                cellX = (u16)(g_board_markers.x / 10.0f);
+                g_board_markers.y = 0.4f + 1.25f * board->cells[UnkGridBoard_index(board, cellX, cellZ)].height;
             }
-            D_004FE910.flags |= 1;
+            g_board_markers.flags |= 1;
         } else if (mode == 2) {
-            D_004FE910.flags &= 0xFE;
-            D_004FE910.unk5B = 0;
+            g_board_markers.flags &= 0xFE;
+            g_board_markers.unk5B = 0;
         } else {
-            D_004FE910.flags &= 0xFE;
-            D_004FE910.flags &= 0xFB;
-            D_004FE910.flags &= 0xFD;
-            D_004FE910.unk5B = 0;
+            g_board_markers.flags &= 0xFE;
+            g_board_markers.flags &= 0xFB;
+            g_board_markers.flags &= 0xFD;
+            g_board_markers.unk5B = 0;
         }
     }
 }
@@ -1076,7 +1076,7 @@ s32 func_00328830(void) {
             }
             if (x <= D_004FE920 && D_004FE920 < x + size && z <= D_004FE922 && D_004FE922 < z + size) {
                 D_004FE968 = i;
-                if (D_004FE966 == i) {
+                if (g_selected_actor == i) {
                     switch (actor->info->owner) {
                     case 0:
                         result = 4;
@@ -1089,7 +1089,7 @@ s32 func_00328830(void) {
                         break;
                     }
                 } else {
-                    D_004FE966 = i;
+                    g_selected_actor = i;
                     switch (actor->info->owner) {
                     case 0:
                         result = 1;
@@ -1134,11 +1134,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328830);
 /* Moves the board marker onto actor id's cell (its own id when one is set): when the cell changed,
  * stores the cell and its height and puts both marker poses at its centre, 0.4 above the cell. */
 void func_00328AE0(s32 id) {
-    if (D_004FE966 != 0xFFFF) {
-        id = D_004FE966;
+    if (g_selected_actor != 0xFFFF) {
+        id = g_selected_actor;
     }
     D_004FE96B = 0;
-    igVec4f pos = func_00377A30(&g_board_actors[id]);
+    igVec4f pos = cell_snap(&g_board_actors[id]);
     pos.y = 0.4f + g_board->worldHeight(pos);
     s32 oldX = (s16)(D_004FE940 / 10.0f);
     s32 oldZ = (s16)(D_004FE948 / 10.0f);
@@ -1156,8 +1156,8 @@ void func_00328AE0(s32 id) {
     D_004FE940 = pos.x;
     D_004FE944 = pos.y;
     D_004FE948 = pos.z;
-    if (D_004FE910.entries[0]) {
-        func_002B03F0((void *)D_004FE910.entries[0], &pos, 0, 0);
+    if (g_board_markers.entries[0]) {
+        func_002B03F0((void *)g_board_markers.entries[0], &pos, 0, 0);
     }
     if (D_004FE914) {
         func_002B03F0(D_004FE914, &pos, 0, 0);
@@ -1188,7 +1188,7 @@ void func_00328EF0(s32 index, igVec3f *pos, s32 arg2, s32 arg3) {
         last = index;
     }
     for (; i <= last; i++) {
-        void *entry = (void *)D_004FE910.entries[i];
+        void *entry = (void *)g_board_markers.entries[i];
         if (entry) {
             igVec4f p;
             setVec4(p, pos->x, pos->y, pos->z, 1.0f);

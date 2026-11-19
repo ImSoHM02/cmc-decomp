@@ -149,7 +149,7 @@ void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
  void func_00390F30(UnkActor *actor); s32 func_003916E0(UnkActor *actor, s32 on);
 s32 func_003919D0(void); s32 func_00393150(UnkActor *actor); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
 s32 func_00393A40(u8 side); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
-s32 func_00395310(void); s32 func_00395A00(UnkActor *actor); void *func_00396470(void *node, UnkActor *actor); UnkNodeColor *func_00396770(void *node);
+s32 func_00395310(void); s32 actor_cell_marker_update(UnkActor *actor); void *func_00396470(void *node, UnkActor *actor); UnkNodeColor *func_00396770(void *node);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
 s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count); s32 func_0039A810(void);
@@ -827,7 +827,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395310);
 #ifdef NON_MATCHING
 /* Shows the marker of a board actor standing on a marked cell (kinds 1-4): hops the actor down and
  * back onto its cell and puts a marker entry under it; returns 1 when a marker was placed. */
-s32 func_00395A00(UnkActor *actor) {
+s32 actor_cell_marker_update(UnkActor *actor) {
     s32 index = actor - g_board_actors;
     u32 flags = g_board->flags;
     bool skip = false;
@@ -962,7 +962,7 @@ s32 func_00395A00(UnkActor *actor) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395A00);
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_cell_marker_update);
 #endif
 
 /* Pulses the colour of the object under `node` with the frame counter D_00493374 (dark for 32

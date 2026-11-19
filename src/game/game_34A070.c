@@ -80,7 +80,7 @@ extern u8 D_00416CC0[];
 extern u8 g_element_glyph[];
 extern u8 D_00424268[];
 extern u8 D_00505220;
-extern u16 D_004FE966;
+extern u16 g_selected_actor;
 extern s8 D_00504180;
 extern u16 D_00504188;
 extern u16 D_0050418C;
@@ -567,7 +567,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D8A0);
 #endif
 
 s32 func_0034DB50(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     s32 value = (u16)(actor->info->exp + actor->unk15C);
     if (value < 0xA) {
         msg_buf_put_u16(pkt, 0x1E);
@@ -582,7 +582,7 @@ s32 func_0034DB50(MsgBuf *pkt) {
 }
 
 s32 func_0034DC10(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     s32 value = actor->unk15C;
     if (value < 0xA) {
         msg_buf_put_u16(pkt, 0x1E);
@@ -596,7 +596,7 @@ s32 func_0034DC10(MsgBuf *pkt) {
 }
 
 s32 func_0034DCB0(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     u16 id = actor->info->id;
     pkt->data[pkt->writePos++] = 3;
     msg_buf_put_u16(pkt, id);
@@ -642,7 +642,7 @@ s32 func_00391510(UnkActor *actor);
 }
 s32 func_0034DD40(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     UnkActor *copy;
     UnkActorInfo *info;
     s32 id;
@@ -692,7 +692,7 @@ s32 func_0034DD40(MsgBuf *pkt) {
 }
 
 s32 func_0034DF70(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     u8 level = actor->info->level;
     pkt->data[pkt->writePos++] = level + 2;
     pkt->data[pkt->writePos++] = level + 3;
@@ -716,12 +716,12 @@ static inline void func_0034DFD0_line(MsgBuf *pkt, s32 now, s32 next, u16 digits
     }
 }
 
-/* The level-up screen of actor D_004FE966: two stack copies of it recomputed at its level and
+/* The level-up screen of actor g_selected_actor: two stack copies of it recomputed at its level and
  * the next (func_0038C590), then each stat of the two side by side. */
 s32 func_0034DFD0(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
     UnkActorTemp34A tmpNext;
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     UnkActor *copy;
     UnkActor *next;
     s8 n;
@@ -811,7 +811,7 @@ s32 func_0034F100(void) {
 }
 
 s32 func_0034F110(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     s32 level = (s8)actor->info->level;
     pkt->data[pkt->writePos++] = level + 3;
     return 1;
@@ -891,11 +891,11 @@ s32 func_0034FFD0(MsgBuf *pkt) {
     return 1;
 }
 
-/* The status line of actor D_004FE966 after refreshing its stats: level, exp (or the
+/* The status line of actor g_selected_actor after refreshing its stats: level, exp (or the
  * maximum-level text from level 100), the four values at 0x140-0x144 and the card's word 8,
  * then the glyphs of its bytes 0x135, 0x136, 0x152 and 0x153. */
 s32 func_003500B0(MsgBuf *pkt) {
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     s32 n;
 
     func_0038D180(actor, actor->info->id, 0);
@@ -930,11 +930,11 @@ s32 func_003500B0(MsgBuf *pkt) {
     return 1;
 }
 
-/* func_003500B0's status line for a level-1 copy of actor D_004FE966 at its position, as the
+/* func_003500B0's status line for a level-1 copy of actor g_selected_actor at its position, as the
  * card func_00393370 picks for it (a stack actor). */
 s32 func_00350380(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     UnkActor *copy;
     u16 id;
     s32 n;
@@ -984,11 +984,11 @@ s32 func_00350380(MsgBuf *pkt) {
     return 1;
 }
 
-/* func_003500B0's status line for a level-1 copy of actor D_004FE966 (its state and card record
+/* func_003500B0's status line for a level-1 copy of actor g_selected_actor (its state and card record
  * copied as func_0034DD40 does) as card D_005051A8, aimed at the current actor. */
 s32 func_003506F0(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
-    UnkActor *actor = &g_board_actors[D_004FE966];
+    UnkActor *actor = &g_board_actors[g_selected_actor];
     UnkActor *copy;
     s32 id;
     s32 n;

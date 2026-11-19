@@ -35,7 +35,7 @@ void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count);
 s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count);
 s32 script_op_4243C0_47(void);
 s32 script_op_4243C0_44(void);
-extern StageEntry *D_004FE910;
+extern StageEntry *g_board_markers;
 extern s32 D_004FE970[];
 void func_002B03F0(void *a, void *b, s32 c, s32 d);
 void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
@@ -87,7 +87,7 @@ typedef struct UnkHitAreaView {
 extern "C" {
 extern u8 D_0049BD87;
 extern u16 D_0049C030;
-void func_00377A30(UnkActorVec4 *out, UnkActorVec4 *pos);
+void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
 void func_003A5060(UnkHitAreaView *area, s32 x, s32 y);
 void sound_queue_command(s32 command);
 void func_002FF330(s32 sound, f32 volume, s32 arg1, s32 arg2);
@@ -95,12 +95,12 @@ s32 func_0039AEE0(UnkActor *actor, s32 mode);
 extern u16 D_004FE920;
 extern u16 D_004FE922;
 s32 func_00328830(void);
-extern u16 D_004FE966;
+extern u16 g_selected_actor;
 extern u16 D_004934E2;
 extern u16 D_0048FF26;
 }
 
-/* Script opcode: attaches stage entry op[0] (0xFF: the first of D_004FE910) to actor op[1] and
+/* Script opcode: attaches stage entry op[0] (0xFF: the first of g_board_markers) to actor op[1] and
  * moves it to 2 below the actor's height. */
 s32 script_op_4243C0_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -110,7 +110,7 @@ s32 script_op_4243C0_5(void) {
     StageEntry *entry;
 
     if (slot == 0xFF) {
-        entry = D_004FE910;
+        entry = g_board_markers;
     } else {
         entry = g_stage->entries[D_004FE970[slot]];
     }
@@ -129,7 +129,7 @@ typedef struct UnkScale3A6 {
 } UnkScale3A6;
 extern "C" void func_002B12F0(void *obj, UnkScale3A6 *from, UnkScale3A6 *to, s32 time, s32 mode);
 
-/* Script opcode: scales stage entry op[0] (0xFF: the first of D_004FE910) from op[1..2] / 100 to
+/* Script opcode: scales stage entry op[0] (0xFF: the first of g_board_markers) from op[1..2] / 100 to
  * op[3..4] / 100 in x and z over op[5..6] frames, mode op[7..10] (func_002B12F0). */
 extern "C" s32 script_op_4243C0_6(void) {
     UnkScale3A6 from;
@@ -139,7 +139,7 @@ extern "C" s32 script_op_4243C0_6(void) {
     StageEntry *entry;
 
     if (slot == 0xFF) {
-        entry = D_004FE910;
+        entry = g_board_markers;
     } else {
         entry = g_stage->entries[D_004FE970[slot]];
     }
@@ -342,7 +342,7 @@ extern "C" void func_00328EF0(s32 index, void *pos, s32 arg2, s32 arg3);
 extern "C" s32 func_003270B0(void);
 extern "C" f32 D_004FE940;
 
-/* Script opcode: moves the marker D_004FE910 to the cell of the player in bit 1 of the battle
+/* Script opcode: moves the marker g_board_markers to the cell of the player in bit 1 of the battle
  * flags (operand 0) or of the other player. */
 extern "C" s32 script_op_4243C0_21(void) {
     u8 side;
@@ -360,7 +360,7 @@ extern "C" s32 script_op_4243C0_21(void) {
             side = 0;
         }
     }
-    func_00326D20(&D_004FE910, g_battle_state.vars.unk18B[side], g_battle_state.vars.unk18D[side]);
+    func_00326D20(&g_board_markers, g_battle_state.vars.unk18B[side], g_battle_state.vars.unk18D[side]);
     func_00328EF0(-1, &D_004FE940, 0, 0);
     func_003270B0();
     g_script_data.pos++;
@@ -443,7 +443,7 @@ extern "C" s32 script_op_4243C0_27(void) {
     }
     D_004FE0E0.attacker = actor;
     g_script_data.pos += 2;
-    D_004FE966 = next;
+    g_selected_actor = next;
     D_004FE0E0.target = &g_board_actors[next];
     return 1;
 }
@@ -618,7 +618,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_36);
 
 /* Script opcode: walks the actors from g_actor_set.menu.index (op[0] == 0: from 0, up to 0x20)
  * and stops at the first live one whose card has unk18 0x10 or unk1C 1, keeping its index in
- * D_004FE966 (operand size 3); each other live actor goes through func_00391620. With none left,
+ * g_selected_actor (operand size 3); each other live actor goes through func_00391620. With none left,
  * jumps by the s16 offset in op[1..2] + 1. menu.unk12 (D_004934E2) is cleared for each actor. */
 extern "C" s32 script_op_4243C0_37(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -636,12 +636,12 @@ extern "C" s32 script_op_4243C0_37(void) {
             UnkActorInfo *info = actor->info;
 
             if (info->unk18 == 0x10) {
-                D_004FE966 = g_actor_set.menu.index;
+                g_selected_actor = g_actor_set.menu.index;
                 g_script_data.pos += 3;
                 return 1;
             }
             if (info->unk1C == 1) {
-                D_004FE966 = g_actor_set.menu.index;
+                g_selected_actor = g_actor_set.menu.index;
                 g_script_data.pos += 3;
                 return 1;
             }
@@ -788,14 +788,14 @@ s32 script_op_4243C0_45(void) {
 }
 
 /* Script opcode: when func_00328830 holds, jumps by the operand's first offset if the target
- * actor (D_004FE966) belongs to another owner than the current one, is not card 0x115 and stands
+ * actor (g_selected_actor) belongs to another owner than the current one, is not card 0x115 and stands
  * on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2. */
 extern "C" s32 script_op_4243C0_46(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *self = &g_board_actors[D_00503230.current];
 
     if (func_00328830()) {
-        UnkActor *target = &g_board_actors[D_004FE966];
+        UnkActor *target = &g_board_actors[g_selected_actor];
         UnkActorInfo *info = target->info;
 
         if (self->info->owner == info->owner) {
@@ -973,7 +973,7 @@ extern "C" s32 script_op_4243C0_52(void) {
     f32 x;
     f32 z;
 
-    func_00377A30(&cell, &g_board_actors[D_00503230.current].cur.pos);
+    cell_snap(&cell, &g_board_actors[D_00503230.current].cur.pos);
     x = cell.x;
     z = cell.z;
     if (g_script_data.step == 0) {

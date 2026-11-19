@@ -121,7 +121,7 @@ s32 script_op_415F80_15(void);
 
 /* Matches, but its handler table template (D_00415ED0) is in the data the image keeps as
  * assembly; it links from C once this unit's .rodata is split. */
-/* Calls the handler for the current state (g_script_step). */
+/* Calls the handler for the current state (g_script_subop). */
 s32 func_002E7D50(void) {
     s32 (*handlers[3])(void) = { script_op_415ED0_0, script_op_415ED0_1, script_op_415ED0_2 };
 
@@ -798,7 +798,7 @@ extern u8 D_00492458[];
 extern "C" s32 func_002F1610(void);
 extern "C" s32 script_op_415F70_1(void);
 
-/* Calls the handler for the current state (g_script_step). */
+/* Calls the handler for the current state (g_script_subop). */
 extern "C" s32 func_002F15C0(void) {
     s32 (*handlers[3])(void) = { func_002F1610, script_op_415F70_1, script_op_415F70_2 };
 

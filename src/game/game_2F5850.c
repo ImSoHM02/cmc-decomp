@@ -477,7 +477,7 @@ s32 func_002F6620(void) {
     return 1;
 }
 
-/* Calls the handler for the current sub-opcode (g_script_step); the table is a local copy of
+/* Calls the handler for the current sub-opcode (g_script_subop); the table is a local copy of
  * D_00416040, which is in the data the image keeps as assembly. */
 s32 func_002F6640(void) {
     s32 (*handlers[12])(void) = {

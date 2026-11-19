@@ -1001,7 +1001,7 @@ extern "C" UnkVec4f373 *func_003779B0(UnkVec4f373 *out, UnkVec3 *pos) {
 
 #ifdef NON_MATCHING
 /* pos snapped to its cell's centre in x and z (cells of 10) and to steps of 1.25 in y, w = 1. */
-extern "C" void func_00377A30(UnkVec4f373 *out, UnkVec3 *pos) {
+extern "C" void cell_snap(UnkVec4f373 *out, UnkVec3 *pos) {
     s32 x = pos->x / 10.0f;
     s32 z = pos->z / 10.0f;
     s32 y = pos->y / 1.25f;
@@ -1011,7 +1011,7 @@ extern "C" void func_00377A30(UnkVec4f373 *out, UnkVec3 *pos) {
     out->w = 1.0f;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377A30);
+INCLUDE_ASM("asm/nonmatchings/game/game_373860", cell_snap);
 #endif
 
 void func_00377AD0(UnkShort3 *out, UnkVec3 *pos) {

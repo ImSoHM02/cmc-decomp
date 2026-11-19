@@ -172,7 +172,7 @@ struct StageEntry {
     /* 0x16C */ s32 unk16C;
     /* 0x170 */ UnkIntList *unk170;
     /* 0x174 */ char pad174[8];
-    /* 0x17C */ u8 actor17C; /* the board actor a marker entry belongs to (func_00395A00) */
+    /* 0x17C */ u8 actor17C; /* the board actor a marker entry belongs to (actor_cell_marker_update) */
     /* 0x17D */ char pad17D[7];
     /* 0x184 */ s32 unk184;
     /* 0x188 */ char end[1];

@@ -5,18 +5,18 @@
 
 /* A script register (g_script_data.regs): opcodes read it whole or by its low byte or halfword
  * (script_resolve_ref returns them for the object references 0xF0-0xF7). */
-typedef union UnkScriptReg {
+typedef union ScriptReg {
     s32 w;
     s16 h;
     u16 hu;
     u8 b;
-} UnkScriptReg;
+} ScriptReg;
 
 /* The event script interpreter's state (docs/game-engine.md, "Event scripts") as one object at
  * g_script_data: a load after a store into it is repeated, which separate labels don't give, and
  * event_window_open lays a saved thread out the same way. Opcode handlers read their operands at
  * code[pos], advance pos past them and return 1. */
-typedef struct UnkScriptState {
+typedef struct ScriptState {
     /* 0x00 */ u8 *code; /* the script being run (bytecode) */
     /* 0x04 */ void *buf0;
     /* 0x08 */ void *buf1;
@@ -32,26 +32,26 @@ typedef struct UnkScriptState {
     /* 0x58 */ f32 timer; /* set, tested and randomised by script_op_416260_1-script_op_416260_5 */
     /* 0x5C */ s32 pos; /* offset of the next byte to read in code */
     /* 0x60 */ u8 op;
-    /* 0x61 */ u8 args[0xF]; /* op and args hold the instruction's first bytes (D_00415CF0[op] of
+    /* 0x61 */ u8 args[0xF]; /* op and args hold the instruction's first bytes (g_script_op_sizes[op] of
                               * them, copied by func_002DE070 at decode, which leaves pos past
-                              * them); handlers never store here. args[0] (g_script_step) is the
+                              * them); handlers never store here. args[0] (g_script_subop) is the
                               * sub-opcode of the opcodes that call one handler from a table
-                              * (func_002C7CA0, func_002E8AE0, func_0038C100, func_002CB610);
+                              * (func_002C7CA0, func_002E8AE0, func_0038C100, script_op_board);
                               * some opcodes read the rest at fixed addresses (game_2DF9B0) and
                               * then move pos back by the bytes they did not use */
     /* 0x70 */ u8 unk70;
     /* 0x71 */ u8 unk71;
     /* 0x72 */ char pad72[2];
-    /* 0x74 */ UnkScriptReg regs[8];
+    /* 0x74 */ ScriptReg regs[8];
     /* 0x94 */ s32 unk94;
     /* 0x98 */ u8 owner;
-} UnkScriptState;
+} ScriptState;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-extern UnkScriptState g_script_data;
+extern ScriptState g_script_data;
 /* The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them;
  * a variable can stand for an operand when the opcode's indirect bit is set). */
 extern s32 *g_script_vars;

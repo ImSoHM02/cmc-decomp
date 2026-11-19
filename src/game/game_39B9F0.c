@@ -162,7 +162,7 @@ typedef struct UnkFlags21 {
     UnkMenuFlags b22;
 } UnkFlags21;
 extern UnkFlags21 D_00505221;
-extern void *D_004FE910;
+extern void *g_board_markers;
 extern void *D_004FE914;
 
 s32 func_002B16C0(u16 table, u16 index);
@@ -1151,8 +1151,8 @@ s32 script_op_4243C0_2(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor = &g_board_actors[index];
 
-    if (D_004FE910 != NULL) {
-        func_002B03F0(D_004FE910, actor, 0, 0);
+    if (g_board_markers != NULL) {
+        func_002B03F0(g_board_markers, actor, 0, 0);
     }
     if (D_004FE914 != NULL) {
         func_002B03F0(D_004FE914, actor, 0, 0);
@@ -1182,12 +1182,12 @@ s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 }
 #ifdef NON_MATCHING
-/* Script opcode: with op[0] set, creates a stage entry for the clip of the entry D_004FE910 into
+/* Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_markers into
  * slot D_004FE970[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track
  * reset; with op[0] clear, hides and frees that entry and clears the slot. */
 s32 script_op_4243C0_4(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkClip *clip = &g_stage->clips[((StageEntry *)D_004FE910)->clip];
+    UnkClip *clip = &g_stage->clips[((StageEntry *)g_board_markers)->clip];
     StageEntry *entry;
 
     if (op[0]) {

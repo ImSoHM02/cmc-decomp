@@ -40,7 +40,7 @@ void func_0032DFD0(void);
 void func_0032E6B0(u8 code);
 void func_0032E6C0(u8 code);
 void func_002C53C0(s32 handle, u8 arg1, f32 value);
-s32 func_002CF4B0(UnkActor *actor);
+s32 actor_stage_entry(UnkActor *actor);
 void func_0032E430(UnkActor *actor);
 s32 func_0032F4B0(void *anim, u8 arg1, f32 frame);
 void func_0032DE10(UnkActor *actor, s32 a, s32 b, s32 c);
@@ -715,7 +715,7 @@ s32 func_002D1800(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
 
     if (actor->entry != 0xFFFF) {
-        s32 handle = func_002CF4B0(actor);
+        s32 handle = actor_stage_entry(actor);
 
         func_002C53C0(handle, op[2], (s16)((op[2] << 8) | op[1]) / 100.0f);
     }

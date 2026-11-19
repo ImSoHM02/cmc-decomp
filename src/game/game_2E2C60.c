@@ -37,7 +37,7 @@ extern s32 (*jtbl_00415E10[])(void);
 extern s32 (*jtbl_00415E80[])(void);
 
 extern u16 g_pad_held;
-extern u16 D_004FE966;
+extern u16 g_selected_actor;
 extern u16 D_004FE968;
 extern u32 D_004FEAA8[];
 extern UnkActor D_00502DB0;
@@ -259,7 +259,7 @@ s32 script_op_attack_select(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
         if (D_004FE968 != 0xFFFF) {
-            D_004FE0E0.target = &g_board_actors[D_004FE966];
+            D_004FE0E0.target = &g_board_actors[g_selected_actor];
         } else {
             D_004FE0E0.target = &D_00502DB0;
         }
@@ -280,7 +280,7 @@ s32 script_op_attack_select(void) {
     case 3:
         break;
     case 4:
-        D_004FE0E0.target = &g_board_actors[D_004FE966];
+        D_004FE0E0.target = &g_board_actors[g_selected_actor];
         break;
     }
     g_script_data.pos += 1;

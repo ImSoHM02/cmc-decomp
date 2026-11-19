@@ -230,7 +230,10 @@ def classify(rows, syms, texts):
         elif len({x["new"] for x in by_old[old]}) > 1:
             r["bad"] = f"old name {old} has more than one new name"
         elif new in by_old and kind != "type":
-            r["bad"] = f"new name {new} is another row's old name (chain)"
+            if old not in syms and old not in words:
+                r["applied"] = True  # applied earlier; a later row renamed its result again
+            else:
+                r["bad"] = f"new name {new} is another row's old name (chain; apply the first row alone first)"
         if r["bad"] or r["applied"]:
             continue
         addr = address(r, syms)
@@ -276,7 +279,10 @@ def replace_all(text, rows):
 def update_symbol_addrs(text, rows, syms):
     """Add a line for each renamed splat name that symbol_addrs.txt does not have yet."""
     add = []
+    olds = {x["old"] for x in rows}
     for r in rows:
+        if r["new"] in olds:
+            continue  # a later row renames this name again (chain)
         if r["kind"] == "type" or r["new"] in syms:
             continue
         if r["old"] in syms:
@@ -359,6 +365,8 @@ def main():
     ranges = unit_ranges()
 
     if args.check or args.list:
+        # the rulings in contributing.md keep the names they were written with
+        texts = {p: (t.split(chr(10) + "## Rulings" + chr(10), 1)[0] if p.name == "contributing.md" else t) for p, t in texts.items()}
         applied = [r for r in rows if not r["bad"] and r.get("applied")]
         bad = 0
         if args.list:
@@ -422,8 +430,14 @@ def main():
         print("nothing to apply")
         return 0
     changed = []
+    RULINGS = chr(10) + "## Rulings" + chr(10)
     for p, t in texts.items():
-        n = replace_all(t, todo)
+        if p.name == "contributing.md" and RULINGS in t:
+            # the rulings are a dated record: they keep the names they were written with
+            head, tail = t.split(RULINGS, 1)
+            n = replace_all(head, todo) + RULINGS + tail
+        else:
+            n = replace_all(t, todo)
         if p == SYMS:
             n = update_symbol_addrs(n, todo, syms)
         if n != t:

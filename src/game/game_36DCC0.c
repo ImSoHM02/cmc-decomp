@@ -54,7 +54,7 @@ extern "C" {
 
 extern u16 g_pad_held;
 extern UnkVec3 D_004FE940;
-extern u8 D_004FE96A;
+extern u8 g_board_marker_flags;
 extern UnkVec3 D_004FE9C0;
 extern void *_Meta__8igCamera;
 extern CamAnim g_cam_anims[6];
@@ -186,10 +186,10 @@ s32 func_0036DF50(UnkCamNode *cam) {
 }
 
 /* Camera states 11 and 12: eases the position towards D_004FE940, the board marker's world
- * position (marker D_004FE910 + 0x30), while bit 0 or 2 of the marker's D_004FE96A is set; returns 5. */
+ * position (marker g_board_markers + 0x30), while bit 0 or 2 of the marker's g_board_marker_flags is set; returns 5. */
 #ifdef NON_MATCHING
 s32 camera_state_follow_marker(UnkCamNode *cam) {
-    if (D_004FE96A & 5) {
+    if (g_board_marker_flags & 5) {
         UnkVec3 *pos = &cam->pos;
         pos->x += 60.0f * ((D_004FE940.x - pos->x) / 4.0f) / 30.0f;
         pos->y += 60.0f * ((D_004FE940.y - pos->y) / 32.0f) / 30.0f;

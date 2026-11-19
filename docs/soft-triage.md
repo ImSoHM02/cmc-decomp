@@ -32,12 +32,12 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_4157B0_12` | store only in the original | real, fixed | `*op == 0` also clears `unk04` and skips the range test; ours left `unk04` and with `count == 0` set `index` to 0xFFFF. |
 | `func_0038D180` | store only in the original | real, fixed | Mode 3 also clears `info->unk14`. |
 | `script_op_424660_0` | `v0` at return | real, fixed, now exact | A handler in `jtbl_00424660`, whose dispatcher returns its value to the script loop: the game returns 1, ours was `void`. `return 1` gives 100%. |
-| `func_002D1800` | load across a call | real, fixed | Script bytes read after `func_002CF4B0` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
+| `func_002D1800` | load across a call | real, fixed | Script bytes read after `actor_stage_entry` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
 | `script_op_416100_8` | struct copy | real, fixed | `char pad66[2]` made our copy write two padding bytes the game's skips. Header padding removed. |
 | `script_op_415300_23` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
 | `script_op_415300_48` | across a call; `?loop`; `f0` | fine | `unk84` is read in the other case of the switch. |
 | `script_op_416070_6` | across a call | fine | `op[3]` is read only on the other path; the call breaks out of the loop. |
-| `script_op_415540_19` | leftover `a1` | fine | `func_0032F510` takes one argument and its callers leave `a1` unset (`script_op_415470_4`, `func_00378090`). |
+| `script_op_board_slot_wait` | leftover `a1` | fine | `func_0032F510` takes one argument and its callers leave `a1` unset (`script_op_415470_4`, `func_00378090`). |
 | `func_0036D560` | one more read of `flags` | fine | Ours duplicates `lw v1,0(s0)` into both arms of the merge; each path reads it once. |
 | `script_op_4157B0_19` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
 | `removeDataPump__14igDataPumpInfoFP10igDataPump` | leftover `a2`, `a3` | fine | `ig_object_release` is a release: `this` only, its one virtual is the meta getter. |
@@ -48,7 +48,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_4158D8_0`, `script_op_4158D8_1` | stack bytes | fine | `from` and `to` swap slots; saturation the same. |
 | `script_op_4162D0_17` | stack bytes against a word | fine | Ours copies the colour as a word, then sets `a`; the game copies four bytes. |
 | `func_00331060` | stack `sw` against `sb` | fine | The callee reads one byte (type 1) at that address: the low byte of `alpha` either way. |
-| `script_op_415540_23` | `sq` against four floats | fine | 16 bytes of `D_00493650`. |
+| `script_op_fog_off` | `sq` against four floats | fine | 16 bytes of `D_00493650`. |
 | `func_0032D6F0` | stack store; `v0` | fine | All four neighbours and `dist` staying at 2.56e10 read and equal. |
 | `func_00325D30` | stack spill; lost track | fine | The spill is the inlined `made`; `c.w` goes through the stack in the game. |
 | `stage_entry_create_clip_list` | stack spill | fine | Inlined constructor's `this`. |
@@ -61,7 +61,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_4171B0_4` | lost track | fine | `pageBase` inlined; every mode read. |
 | `script_op_415E80_16` | loop unrolled | fine | Eight bytes each of four arrays, row stride 0x2E. |
 | `script_op_415E80_15` | lost track | fine | Clamps and bounds in the game's order. |
-| `script_op_4155F0_2` | boolean | fine | `movz` against a compare. |
+| `script_op_actor_show` | boolean | fine | `movz` against a compare. |
 | `func_00393950` | `v0` one side | fine | `u16` return, both paths equal. |
 | `script_op_4157B0_32`, `script_op_4157B0_53` | `?alt`; `v0` | fine | `moving` and the return values read. |
 | `func_0038DE80` | `v0` | fine | Both returns multiply by `scale`. |
@@ -128,7 +128,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_415180_7`, `script_op_415180_8`, `script_op_415180_9`, `script_op_415300_41`, `script_op_4162D0_19`, `script_op_4162D0_20`, `func_003C17F0`, `func_003C2690`, `func_003C3030`, `func_003C3130` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
 | `script_op_4153F0_2` | a2 at `operator_new` | fine | A leftover register. |
 | `script_op_415300_42`, `track_set_frame` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
-| `script_op_415540_32`, `func_00309F50` | `f0 at return` | fine | Assembly read; `func_00309F50` really returns the float. |
+| `script_op_board_slots_move`, `func_00309F50` | `f0 at return` | fine | Assembly read; `func_00309F50` really returns the float. |
 | `script_op_415E00_1` | `f0 at return` | fine | Ours has the same `c.le.s` and branch. The `> 0.0f` that returns 0x81 is the game's. |
 | `script_op_4410D0_19` | `f0 at return` | fine | Status 0x81 on both sides. |
 | `board_grid_resize` | stores through a walk | fine | Field copies, same offsets. |
