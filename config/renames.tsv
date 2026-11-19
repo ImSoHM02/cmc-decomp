@@ -2531,3 +2531,7 @@ D_0049BB60	g_card_model_record	data	read14	script_op_416100_62's card record ind
 D_0049BB68	g_card_model_id	data	read14	script_op_416100_62's card id, loaded with func_002B17D0(0, 7, id) and keyed id	0x70000
 D_0049BB70	g_msg_load_handle	data	read14	script_op_416200_0's file load handle (func_002B17D0, polled with func_002B1F30)
 D_0049BB78	g_msg_page_wait	data	read14	script_op_416200_14's f32 countdown, minus g_frame_time per frame
+# cdraft2, 2026-11-20
+func_00333160	camera_path_compare	function	cdraft2	sort compare of camera graph paths by the number after "Camera" in the last node's name
+func_002A89A0	debugfont_set_glyph_uvs	function	cdraft2	fills the debug font's 128 glyph cells' texture coordinates
+func_00331E40	setMode__9AnimTrackFUi	function	cdraft2	slot 0x14 of __vt__9AnimTrack (TimedTrack's is setMode__10TimedTrackFUi); needs the C name changed with it

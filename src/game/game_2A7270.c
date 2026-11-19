@@ -584,8 +584,43 @@ extern "C" void debugfont_create_quads(DebugFont *view) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", debugfont_create_quads);
 #endif
 
-/* Part of the debug font setup called by app_init; its role is not worked out. */
+/* Part of the debug font setup called by app_init: fills the texture coordinates of the 128
+ * glyph cells (16 x 8 on a 128-texel texture), two (u, v) pairs for the top and two for the
+ * bottom of each glyph (v = (16 * row + 12) / 128 and (16 * row - 1) / 128, or - 2 from
+ * cell 0x60 on). */
+#ifdef NON_MATCHING
+extern "C" void func_002A89A0(f32 (*cells)[16][8]) {
+    s32 row;
+    s32 col;
+    f32 y;
+    f32 top;
+    f32 bottom;
+    f32 left;
+    f32 right;
+    f32 d;
+
+    for (row = 0; row < 8; row++) {
+        y = 16.0f * row;
+        top = (12.0f + y) / 128.0f;
+        for (col = 0; col < 16; col++) {
+            d = (col + row * 16 > 0x5F) ? 2.0f : 1.0f;
+            bottom = (y - d) / 128.0f;
+            left = (8.0f * col) / 128.0f;
+            right = (8.0f * (col + 1)) / 128.0f;
+            cells[row][col][4] = left;
+            cells[row][col][5] = bottom;
+            cells[row][col][6] = right;
+            cells[row][col][7] = bottom;
+            cells[row][col][0] = left;
+            cells[row][col][1] = top;
+            cells[row][col][2] = right;
+            cells[row][col][3] = top;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A89A0);
+#endif
 
 /* Assigns `object` to a reference slot: takes a reference on the new object and drops the one
  * held on the old (the inlined smart pointer assignment). */

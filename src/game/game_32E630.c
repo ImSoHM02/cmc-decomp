@@ -8,6 +8,16 @@
 #include "alchemy/igLightStateAttr.h"
 #include "game/track.h"
 #include "game/battle.h"
+#include "alchemy/igNode.h"
+#include "alchemy/igGraphPath.h"
+
+extern "C" {
+u32 strlen(const char *s);
+int strncmp(const char *a, const char *b, u32 n);
+int atoi(const char *s);
+igNode *func_00213E60(igGraphPath *path);
+s32 func_00333160(igGraphPath **a, igGraphPath **b);
+}
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -348,7 +358,17 @@ s32 func_0032E6B0(void) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6C0);
+/* battle_card_find's twin for a card code: the search body is compiled out;
+ * the game keeps only the 32-pass loop over the u8 index and its compare,
+ * then returns 0xFF (not found). */
+extern "C" u8 func_0032E6C0(u8 code) {
+    u8 i;
+
+    for (i = 0; i < 32; i++) {
+        /* compiled out: the code compare against the card (loop compare kept) */
+    }
+    return 0xFF;
+}
 
 /* Clears the array; the owner reference's destructor follows. */
 RefArray::~RefArray() {
@@ -652,7 +672,75 @@ f32 getTime__9AnimTrackFv(AnimTrack *track) {
     return (f32)(track->ticks * 3 / 12500) / 4000.0f;
 }
 
+#ifdef NON_MATCHING
+/* The play mode an animation track's player nodes carry at 0x24. */
+typedef struct UnkPlayState {
+    /* 0x00 */ char pad00[0x24];
+    /* 0x24 */ s32 mode;
+} UnkPlayState;
+
+typedef struct UnkPlayNode {
+    /* 0x00 */ char pad00[0xC];
+    /* 0x0C */ UnkPlayState *state;
+} UnkPlayNode;
+
+/* An object list (count at 0x08, items at 0x10) of player nodes. */
+typedef struct UnkPlayNodeList {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ s32 count;
+    /* 0x0C */ char pad0C[4];
+    /* 0x10 */ UnkPlayNode **items;
+} UnkPlayNodeList;
+
+/* The animation track's current reference (data[unk28]): its player node list at 0x14. */
+typedef struct UnkPlayTarget {
+    /* 0x00 */ char pad00[0x14];
+    /* 0x14 */ UnkPlayNodeList *nodes;
+} UnkPlayTarget;
+
+extern "C" s32 func_00331E40(AnimTrack *track, u32 mode);
+/* The animation track's setMode (slot 0x14 of __vt__9AnimTrack): returns 1 without a current
+ * reference; else replaces flag bits 0, 1 and 5 with `mode` and gives every player node of the
+ * reference the play mode `mode & 3`; returns 0. */
+s32 func_00331E40(AnimTrack *track, u32 mode) {
+    UnkPlayTarget *target = (UnkPlayTarget *)track->data[track->unk28]._ptr;
+    UnkPlayNodeList *nodes;
+    UnkPlayState *state;
+    s32 playMode;
+    s32 i;
+
+    if (target == NULL) {
+        return 1;
+    }
+    switch (mode & 3) {
+    case 0:
+        playMode = 0;
+        break;
+    case 1:
+        playMode = 1;
+        break;
+    case 2:
+        playMode = 2;
+        break;
+    case 3:
+        playMode = 3;
+        break;
+    default:
+        return 1;
+    }
+    track->flags = (track->flags & ~0x23) | mode;
+    nodes = target->nodes;
+    for (i = 0; i < nodes->count; i++) {
+        state = nodes->items[i]->state;
+        if (state != NULL) {
+            state->mode = playMode;
+        }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331E40);
+#endif
 
 /* The animation track's setSpeed (slot 0x18): stores the speed at 0x98 and returns it. */
 f32 setSpeed__9AnimTrackFf(Track *track, f32 speed) {
@@ -853,7 +941,27 @@ igObject *clip_object(Clip *clip, s32 index) {
     return clip->refs->data[index]._ptr;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333160);
+/* The camera paths' sort order (func_00333260 sorts with it): by the number after "Camera" in
+ * the name of each path's last node, a name without the prefix as 0x7FFFFFFF; true when the
+ * first path's number is the larger. The second prefix test reads the first path's name again,
+ * as the game does. */
+s32 func_00333160(igGraphPath **a, igGraphPath **b) {
+    u32 len = strlen("Camera");
+    igGraphPath *pathB = *b;
+    igNode *node;
+    const char *nameA;
+    const char *nameB;
+    s32 numA;
+    s32 numB;
+
+    node = func_00213E60(*a);
+    nameA = node->_name._string ? node->_name._string : "";
+    node = func_00213E60(pathB);
+    nameB = node->_name._string ? node->_name._string : "";
+    numA = strncmp(nameA, "Camera", len) ? 0x7FFFFFFF : atoi(nameA + len);
+    numB = strncmp(nameA, "Camera", len) ? 0x7FFFFFFF : atoi(nameB + len);
+    return numA > numB;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
 
