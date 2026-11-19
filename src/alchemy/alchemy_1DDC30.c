@@ -10127,7 +10127,7 @@ extern "C" igRef<igVertexArray2> func_00202E40(UnkGeometryAttr2* attr) {
 /* hand: alch397. Extends the volume by the attr's vertex bounds; true when the vertex format's
    bits 4..7 are zero (the kind igGeometry::vfunc64 tests). */
 extern "C" bool func_00202E70(igVolume* volume, igGeometryAttr* attr) {
-    igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igAABox> box(NULL);
     igVec3f min;
     igVec3f max;
     func_00202AD0(attr, &min, &max);
@@ -10205,9 +10205,9 @@ void igTransform::vfunc94(long time) {
 extern "C" bool func_00203220(igAABox* box, igObject* object) {
     if (func_00160B00(object, igTransformSequence::_Meta)) {
         igTransformSequence* sequence = (igTransformSequence*)object;
-        igRef<igAABox> start(igAABox::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igAABox> start(NULL);
         func_001D97D0(start, box);
-        igRef<igAABox> total(igAABox::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igAABox> total(NULL);
         total->makeEmpty();
         unsigned int count = sequence->vfunc94();
         for (unsigned int i = 0; i < count; i++) {
@@ -16820,9 +16820,9 @@ extern "C" void func_00113D50(igTextureAttr* texture, igImage* image, int level)
 extern "C" void func_002234B0(UnkTransformNode* node) {
     D_00473E98->vfunc5C(0);
     {
-        igRef<igTextureAttr> texture(igTextureAttr::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igTextureAttr> texture(NULL);
         D_00473E98->vfunc7C(texture);
-        igRef<igImage> image(igImage::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igImage> image(NULL);
         func_00113D50(texture, image, 0);
         image->vfunc68(1);
         image->vfunc6C(1);
@@ -17239,7 +17239,7 @@ long igTransformSource::vfunc74() {
 /* hand: alch439. A new position-only geometry attr holding two triangles that cover the unit
    square from (-1, -1) to (1, 1) in the z = 0 plane. */
 extern "C" igRef<igGeometryAttr> func_00224B80() {
-    igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igGeometryAttr> attr(NULL);
     unsigned int format = 0;
     format |= 1;
     attr->vfunc78(&format, 6, 0, NULL);

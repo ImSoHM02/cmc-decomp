@@ -13983,7 +13983,7 @@ extern "C" void func_001461B0() {
     const char* defaultPath = D_003F0288;
     igRegistry* registry = D_00470908->_registry;
     if (registry) {
-        igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igStringObj> value(NULL);
         func_001661C0(registry, 2, D_00429E98, &value, defaultPath, 0);
         const char* path = value->_buffer;
         if (!path) {
@@ -23458,7 +23458,7 @@ extern "C" void func_00167F50() {
     igRegistry* registry = D_00470908->_registry;
     if (registry) {
         func_001668A0(registry, 2, D_0042B1B0, &D_0046E794, true, 0);
-        igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igStringObj> value(NULL);
         if (func_001661C0(registry, 2, D_0042B1C0, &value, D_00427ED0, 0)) {
             const char* text = value->_buffer;
             const char* name = text == NULL ? D_003F0408 : text;
@@ -30065,7 +30065,7 @@ extern "C" char* func_00188930(const char* name, int kind) {
     if (kind == 0) {
         path = func_0014F730(name);
     } else {
-        igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igStringObj> value(NULL);
         if (func_001661C0(D_00470908->_registry, 2, kind == 1 ? D_0042EF68 : D_0042EF80, &value, D_00427ED0, 0)) {
             func_001888A0(value);
             const char* text = value->_buffer;
@@ -30227,8 +30227,8 @@ extern "C" void func_00188EF0() {
     if (enabled) {
         func_00163F30(NULL);
         func_00163FA0(NULL);
-        igRef<igPsx2File> first(igPsx2File::instantiateFromPool(NULL), igTakeReference());
-        igRef<igPsx2File> second(igPsx2File::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igPsx2File> first(NULL);
+        igNewRef<igPsx2File> second(NULL);
         if (D_00470C80) {
             first->setPrefix(D_00470CA0);
             second->setPrefix(D_00470CA0);
