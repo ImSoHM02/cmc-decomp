@@ -35,6 +35,13 @@ candidates it left out and why. The passes:
                every override of the slot takes it. A slot pure in the base is named only when
                every override is the same accessor (two classes or more). The rows have C++
                bodies: tools/rename.py renames the member in the sources.
+  6 strings    Alchemy methods named by their own assert or error string: a `func_X` or
+               `vfuncXX__<class>` whose referenced strings (asm/data `.asciz`) name exactly one
+               `igClass::method`, each such string referenced by no other function, the method
+               not yet a symbol of that class (else the string came with an inlined copy). A
+               vfunc of the same class keeps its class and signature (`method__<class><sig>`);
+               a C-linkage `func_X` becomes snake_case `ig_class_method` (as `ig_object_release`).
+               Constructors, destructors and game-code functions are left out.
 
 Rows of the units other lanes are naming by hand (SKIP_UNITS), names that already have a row in
 config/renames.tsv and new names that would collide are left out. --sample K prints K random
@@ -57,9 +64,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import rename  # noqa: E402  (symbols(), load_rows(), the TSV path)
 
 OUT = ROOT / "build" / "namefill"
-LANE = "namefill2"
-SKIP_UNITS = {"game/game_2A7270", "game/game_2AB7A0", "game/game_35A5E0", "game/game_36DCC0"}
-PASSES = {1: "slots", 2: "ops", 3: "accessors", 4: "forwards", 5: "alchemy-accessors"}
+LANE = "namefill3"
+# the units naming lanes are editing now (read7, read8, worldh3): their functions get no rows
+SKIP_UNITS = {"game/game_31DE60", "game/game_341B00", "game/game_3AC190", "game/game_3654B0"}
+PASSES = {1: "slots", 2: "ops", 3: "accessors", 4: "forwards", 5: "alchemy-accessors", 6: "strings"}
 SPLAT_FUNC = re.compile(r"^func_[0-9A-F]{8}$")
 VFUNC = re.compile(r"^vfunc([0-9A-F]+)__(\d+)(.+)$")
 MANGLED = re.compile(r"^(\w+?)__(Q\d|\d)")
@@ -584,6 +592,88 @@ def pass_alchemy_accessors(asm, syms, texts):
 
 # ---------------------------------------------------------------- driver
 
+# ---------------------------------------------------------------- pass 6: assert/error strings
+
+NAMES_METHOD = re.compile(r"^(ig\w+)::(~?[A-Za-z_]\w*)\b")
+
+
+def data_strings():
+    """dlabel -> the string it starts with (asm/data `.asciz`)."""
+    out = {}
+    for p in sorted((ROOT / "asm").rglob("*.s")):
+        if p.relative_to(ROOT / "asm").parts[0] not in ("data", "lib"):
+            continue
+        cur = None
+        for line in rd(p).splitlines():
+            s = line.strip()
+            if s.startswith("dlabel "):
+                cur = s.split()[1]
+            elif cur and ".asci" in s:
+                m = re.search(r'\.asci[iz]\s+"((?:[^"\\]|\\.)*)"', s)
+                if m:
+                    out[cur] = m.group(1)
+                cur = None
+            elif s and not s.startswith(".align"):
+                cur = None
+    return out
+
+
+def pass_strings(asm, syms, texts):
+    """A function named `func_X` or `vfuncXX__<class>` whose own strings name exactly one
+    `Class::method`, the string used by no other function and the method not yet a symbol."""
+    rows, skipped = [], []
+    strings = data_strings()
+    named = defaultdict(set)              # function -> {(class, method)}
+    labels = defaultdict(set)
+    for lab, s in strings.items():
+        m = NAMES_METHOD.match(s)
+        if not m:
+            continue
+        users = {r for r, k in asm.refs.get(lab, ()) if k == "code"}
+        for u in users:
+            named[u].add((m.group(1), m.group(2)))
+            labels[u].add((lab, len(users)))
+    have = set(syms)
+    for fn in sorted(named):
+        pairs = named[fn]
+        v = VFUNC.match(fn)
+        if not (SPLAT_FUNC.match(fn) or v):
+            continue
+        unit = asm.func.get(fn, ("?",))[0]
+        cls, meth = next(iter(pairs))
+        if len(pairs) > 1:
+            skipped.append((fn, "", f"its strings name {len(pairs)} methods: {sorted(pairs)}"))
+            continue
+        shared = sorted(lab for lab, n in labels[fn] if n > 1)
+        if shared:
+            skipped.append((fn, "", f"{cls}::{meth}'s string {shared[0]} is used by other functions too"))
+            continue
+        if meth.startswith("~") or meth == cls:
+            skipped.append((fn, "", f"{cls}::{meth} is a constructor or destructor"))
+            continue
+        if any(s.startswith(f"{meth}__{len(cls)}{cls}") for s in have):
+            skipped.append((fn, "", f"{cls}::{meth} is already a symbol (an inlined copy?)"))
+            continue
+        labs = sorted(lab for lab, _ in labels[fn])
+        ev = f"its string {', '.join(labs)} names {cls}::{meth} (\"{strings[labs[0]][:70]}\")"
+        if v:
+            n = int(v.group(2))
+            if v.group(3)[:n] != cls:
+                skipped.append((fn, "", f"its string names {cls}::{meth}, another class"))
+                continue
+            new = f"{meth}__{n}{v.group(3)}"
+        else:
+            if unit.startswith("game/"):
+                skipped.append((fn, "", f"{cls}::{meth} named from game code (in {unit})"))
+                continue
+            new = f"{snake(cls)}_{snake(meth)}"
+        if unit in SKIP_UNITS:
+            skipped.append((fn, new, f"in {unit} (named by hand)"))
+            continue
+        rows.append((fn, new, "function", ev))
+    return rows, skipped
+
+
 def collide(rows, syms, texts, done_old, done_new):
     words = set()
     for p, t in texts.items():
@@ -631,7 +721,8 @@ def main():
     texts = src_text()
     asm = Asm()
     done_old, done_new = existing_rows()
-    fns = {1: pass_slots, 2: pass_ops, 3: pass_accessors, 4: pass_forwards, 5: pass_alchemy_accessors}
+    fns = {1: pass_slots, 2: pass_ops, 3: pass_accessors, 4: pass_forwards, 5: pass_alchemy_accessors,
+           6: pass_strings}
     for n in passes:
         rows, skipped = fns[n](asm, syms, texts, a.verbose) if n == 1 else fns[n](asm, syms, texts)
         rows, more = collide(rows, syms, texts, done_old, done_new) if n != 4 else (rows, [])
