@@ -382,3 +382,55 @@ func_003B92B0	file_queue_remove	function	game27
 func_003BAE10	iop_alloc_or_hang	function	game27	
 func_003BAD20	movie_buffers_destroy	function	game27	
 func_003BBC50	movie_read_pump	function	game27	
+# read4, 2026-11-20
+func_0035A5E0	board_recreate	function	read4	deletes g_board if present and makes a new one (operator_new 0x500, func_0035A690)
+func_0035A640	board_destroy	function	read4	deletes g_board and the object at D_005055C0, clearing both pointers
+func_0035A690	board_init	function	read4	clears every member of a new board (proposed Board_ctor; read2 ruling: <type>_init while extern "C")
+func_0035AB40	board_delete	function	read4	deleting destructor of the board: board_clear body, member destructors, free (proposed Board_dtor)
+func_0035CD70	board_clear	function	read4	frees the cell lists, entries, grids and references of the board (proposed Board_clear)
+func_0035CB90	board_load	function	read4	builds the board from a board file of four blocks (proposed Board_load)
+func_0035D580	board_name_number	function	read4	parses the number after the first '_' of a node name, -1 when none; used by func_0035D610 only
+func_0035DFA0	board_entry_link	function	read4	links stage entry `index` after the board's own entry (0x124/0x128) and stores `id`
+func_0035E0B0	board_entry_unlink	function	read4	unlinks the stage entry found by name (stage_find_id) from the board's entry list
+func_0035E140	board_cell_pos	function	read4	world position of cell (x, y): x * 10 + 5, height * 1.25, y * 10 + 5
+func_0035E1D0	board_build_grids	function	read4	builds one grid per offset of the board file's grid block, makes grid 0 current
+func_0035E3E0	board_set_grid	function	read4	makes grid `index` current, copying its cells (proposed Board_setGrid)
+func_0035E490	board_grid_create	function	read4	operator_new + func_003613E0 for grid `index` from its data
+func_0035E500	board_set_flags	function	read4	sets (mode < 0), adds (> 0) or clears (0) bits of the flags at 0x00 (proposed Board_setFlags)
+func_0035E540	board_show	function	read4	func_00338EA0 on the board's entry and every entry it made (proposed Board_show)
+func_0035E650	board_show_part	function	read4	func_00339030 (show part, as script opcode func_002C46E0) on every board entry
+func_0035E730	board_hide_part	function	read4	func_003391A0 (hide part, as script opcode func_002C46E0) on every board entry
+func_0035E810	board_set_color	function	read4	func_00339E10 on the board's entry and every entry it made
+func_0035E910	board_set_alpha	function	read4	func_0033A190 on the board's entry and every entry it made
+func_0035EB20	board_entry_set_color	function	read4	func_00339E10 on the entry the board made at `i`
+func_0035EBB0	board_entry_set_alpha	function	read4	func_0033A190 on the entry the board made at `i`
+func_0035EC40	board_cells_set_flags	function	read4	ORs bits into the flags of every cell of the current grid
+func_0035ECB0	board_cells_keep_flags	function	read4	ANDs the flags of every cell of the current grid with `mask`
+func_0035ED20	board_highlight_rebuild	function	read4	releases and remakes the highlights at 0x60 and 0x58 through func_003674E0 and g_scene
+func_0035EFE0	board_highlight_clear	function	read4	clears cell flag bits 0, 4, 6 and releases the highlights at 0xB8 and 0x60
+func_0035F250	board_highlight_show	function	read4	remakes (show) or releases the highlights at 0x58 and 0x64
+func_0035F770	board_add_terrain_bonus	function	read4	adds the terrain record's bonus to cell value 0x06 for special terrain ids in four stages
+func_00360D70	board_save_colors	function	read4	copies every board entry's track colour (0x40) into savedColors
+func_00360DF0	board_restore_colors	function	read4	func_00339E10 on every board entry with its saved colour
+func_00361900	board_grid_set_light	function	read4	func_00325D30(D_004869B8, slot, grid 0x0C, grid 0x08): the stage light slot from the grid
+func_00361920	board_grid_resize	function	read4	reallocates a grid's cells to w x h, copying the cells that still fit
+func_00361A70	board_set_grid_color	function	read4	stores the current grid's colour (0x50) and sets it on every board entry
+func_003618A0	board_grid_delete	function	read4	deleting destructor of the 0x58-byte grid (proposed BoardGrid_dtor)
+func_0036DF60	camera_state_follow_marker	function	read4	camera state 11/12 handler: eases the position to D_004FE940, the board marker's world position (D_004FE910 + 0x30)
+func_0036E0C0	camera_state_wait_11	function	read4	camera state 14 handler: camera_set_state(11) once the float at 0x2C0 is 0
+func_0036E100	camera_state_wait_12	function	read4	camera state 15 handler: camera_set_state(12) once the float at 0x2C0 is 0
+func_0036E500	camera_search_found	function	read4	func_003170D0 callback: stores the object it is given in *out
+func_0036E510	cam_anim_get_view	function	read4	position, target and angles of slot `slot` of the current g_cam_anims entry (".Target"/"_aim" nodes)
+func_0036EA00	cam_anim_find_camera	function	read4	the igCamera under the stage record of slot `index` of the current g_cam_anims entry, or NULL
+func_0036EAF0	cam_anim_init	function	read4	g_cam_anims element constructor of the static initialiser; returns its argument
+UnkBoard	Board	type	read4	the board at g_board (0x500 bytes); every local copy describes the same object
+UnkBoardView	BoardView	type	read4	include/game/board.h's partial view of g_board
+UnkSize	BoardGrid	type	read4	the 0x58-byte grids at board 0x04 (sizes[8]); every local copy is that grid
+UnkBoardSize	BoardGrid	type	read4	board.h's view of the same grid (no file has both names)
+UnkCell	BoardCell	type	read4	the 16-byte cells at board 0x30; every local copy is that cell
+UnkBoardCell	BoardCell	type	read4	board.h's view of the same cell (no file has both names)
+UnkCellBits	BoardCellBits	type	read4	the cell's bit byte at 0x0E
+UnkBoardEntry	BoardTimer	type	read4	the 128 eight-byte timers at board 0xFE (handbook 3.15, gamefree13)
+UnkTileDef	TileDef	type	read4	g_tile_defs records, indexed through g_tile_set_first by cell id
+UnkCamEntry	CamAnim	type	read4	the 0x118-byte entries of g_cam_anims (game_36DCC0, game_2BFB00)
+UnkCamSlot	CamAnimSlot	type	read4	8-byte slots of a g_cam_anims entry: a g_stage record number, -1 when empty
