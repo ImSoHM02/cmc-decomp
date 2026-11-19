@@ -13,7 +13,7 @@ of them and a proposed shared name.
 
 Name similarity is a weak hint only: same-named views with no other link are listed apart.
 
-Usage: python tools/viewclust.py [--root R] [--out build/viewclust/clusters.md] [--min 2]
+Usage: python tools/viewclust.py [--root R] [--out build/viewclust/clusters.md] [--min 2] [--type UNIT:NAME]
 """
 
 import argparse
