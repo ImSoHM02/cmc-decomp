@@ -21622,7 +21622,15 @@ extern "C" int func_00161DD0(igObjectList* list, igObject* item, int start) {
     return count;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161F10);
+/* Index of object in list, appended at the end when absent. */
+extern "C" int func_00161F10(igObjectList* list, igObject* object) {
+    int index = list->find(object, 0);
+    if (index == -1) {
+        index = list->_count;
+        func_00161B00(list, object);
+    }
+    return index;
+}
 
 /* The element whose string field equals value, or NULL (also without a field or a value). */
 extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const char* value) {
