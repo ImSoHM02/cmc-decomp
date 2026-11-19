@@ -4,6 +4,7 @@ typedef struct UnkVec3f3D7 {
 } UnkVec3f3D7;
 
 #include "game/actor.h"
+#include <math.h>
 
 extern "C" {
 void actor_mask_sides(u64 *mask, u8 sides, s32 set);
@@ -386,10 +387,47 @@ extern "C" f32 vec3_plane_distance(UnkVec3f3D7 *a, UnkVec3f3D7 *b, UnkVec3f3D7 *
     return c->x * (a->x - b->x) + c->y * (a->y - b->y) + c->z * (a->z - b->z);
 }
 
-/* Solves a quadratic built from the 4-float vectors at a0..a3 (m2c draft; its caller is
- * func_003AFC80) and returns the root of smaller magnitude, or 1e8 when the leading coefficient
- * is 0. What the vectors are is not worked out yet. */
+/* Misses: float scheduling and colouring (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* A three-component dot product taking both vectors by value (the game copies them to the
+ * stack: `*dir` twice, `*pos` once). */
+static inline f32 vec_dot3(igVec4f a, igVec4f b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+/* Solves the quadratic a^2 t^2 + 2 a c t + c^2 - radius^2 = 0, i.e. (a t + c)^2 = radius^2,
+ * with a = dir . (from - to) and c = dir . to - pos . dir (xyz only), and returns the root of
+ * smaller magnitude, or 1e8 when a is 0. Its caller is func_003AFC80; what the vectors are
+ * is not worked out yet. */
+extern "C" f32 func_003D7470(igVec4f *pos, igVec4f *dir, igVec4f *from, igVec4f *to, f32 radius) {
+    igVec4f e(from->x - to->x, from->y - to->y, from->z - to->z, 0.0f);
+    f32 a = vec_dot3(*dir, e);
+    f32 aa;
+    f32 b;
+    f32 c;
+    f32 root;
+    f32 inv;
+    f32 t0;
+    f32 t1;
+
+    if (a == 0.0f) {
+        return 1e8f;
+    }
+    aa = a * a;
+    c = vec_dot3(*dir, *to) - vec_dot3(*pos, *dir);
+    b = 2.0f * a * c;
+    root = sqrtf(b * b - 4.0f * aa * (c * c - radius * radius));
+    inv = 1.0f / (2.0f * aa);
+    t0 = inv * (-b - root);
+    t1 = inv * (-b + root);
+    if ((t0 < 0.0f ? -t0 : t0) < (t1 < 0.0f ? -t1 : t1)) {
+        return t0;
+    }
+    return t1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7470);
+#endif
 
 /* Sets up a sound stream on an EE ring and an IOP ring, clears the IOP zero buffer and sets the
  * master volume to 0x3FFF; returns 1. */

@@ -647,7 +647,78 @@ void msg_field_card_slot(MsgBuf *pkt) {
     }
 }
 
+/* Misses: the game keeps the digit index constant through the first three digit loops
+ * (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+/* The largest value func_00343490 writes with 1 to 4 digits. */
+typedef struct UnkDigitLimits {
+    u16 v[4];
+} UnkDigitLimits;
+extern "C" {
+extern const UnkDigitLimits D_00416CA0;
+void func_00343490(MsgBuf *pkt, u16 base, u16 count, u16 value);
+}
+
+/* Writes `value` to `pkt` as `count` decimal digits, most significant first, each as the u16
+ * `base` + digit (a message field's number in glyph codes; func_00343610). A value too big for
+ * 1 to 4 digits is clamped to 9, 99, 999 or 9999 (D_00416CA0). */
+extern "C" void func_00343490(MsgBuf *pkt, u16 base, u16 count, u16 value) {
+    u8 digits[5];
+    UnkDigitLimits limits = D_00416CA0;
+    s32 i;
+
+    if (count == 0) {
+        return;
+    }
+    digits[0] = 0;
+    digits[1] = 0;
+    digits[2] = 0;
+    digits[3] = 0;
+    digits[4] = 0;
+    if (count < 5 && limits.v[count - 1] < value) {
+        value = limits.v[count - 1];
+    }
+    i = 4;
+    for (;;) {
+        if (value < 10000) {
+            break;
+        }
+        value -= 10000;
+        digits[i]++;
+    }
+    i--;
+    for (;;) {
+        if (value < 1000) {
+            break;
+        }
+        value -= 1000;
+        digits[i]++;
+    }
+    i--;
+    for (;;) {
+        if (value < 100) {
+            break;
+        }
+        value -= 100;
+        digits[i]++;
+    }
+    i--;
+    for (;;) {
+        if (value < 10) {
+            break;
+        }
+        value -= 10;
+        digits[i]++;
+    }
+    i--;
+    digits[i] = value;
+    for (i = count; i > 0; i--) {
+        msg_buf_put_u16(pkt, base + digits[i - 1]);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343490);
+#endif
 
 /* Field: the last entry of g_msg_field_handlers; builds its text in a new MsgBuf (not studied). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343610);

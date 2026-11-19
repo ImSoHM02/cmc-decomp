@@ -1,5 +1,7 @@
 #include "common.h"
 #include "game/actor.h"
+#include "game/color.h"
+#include "string.h"
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igVertexArray.h"
 #include "alchemy/igCommonTraversal.h"
@@ -72,9 +74,16 @@ typedef struct UnkRefSlot {
 } UnkRefSlot;
 
 /* UnkBig's block at 0x18478 (view). */
+/* A light of the scene's set (eight of 0x2C at 0x18478, docs/game-engine.md); only its first
+ * colour is spelled out (func_002A9A00 reads light 7's). */
+typedef struct UnkSceneLight {
+    /* 0x00 */ char pad00[0x10];
+    /* 0x10 */ UnkColor color;
+} UnkSceneLight;
+
 typedef struct UnkBigSub {
-    /* 0x000 */ char pad000[0x147];
-    /* 0x147 */ u8 unk147;
+    /* 0x000 */ char pad000[0x134]; /* lights 0-6 */
+    /* 0x134 */ UnkSceneLight light; /* light 7, the full-screen light */
     /* 0x148 */ char pad148[0x18];
     /* 0x160 */ u32 flags; /* bit 16 tested by func_002A9B80 */
     /* 0x164 */ void *unk164;
@@ -838,16 +847,105 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_update);
  * battle manager, game_objects_create's objects, the fog set g_fog_set and D_00486520. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_systems_create);
 
+extern "C" {
+extern void *g_fog_set;
+extern void *g_layer2d;
+extern void *D_00486520;
+void __dt__6FogSetFv(void *fog, s32 flags);
+void __dt__8UnkSceneFv(void *scene, s32 flags);
+s32 layer2d_model_release_pending(void *layer);
+void game_objects_delete(void);
+}
+
 /* Deletes the scene, the stage objects (game_objects_delete), the fog set and D_00486520;
- * scene_objects_create makes them again. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_objects_delete);
+ * scene_objects_create makes them again. First it clears the scene context's vertex, strip
+ * length and index arrays. Returns 1 (and keeps the scene) while the 2D layer still has a model
+ * release pending, else 0. The scene's delete is written out: func_002AA750 drops its first
+ * sprite object, then UnkScene's destructor and operator delete. */
+extern "C" s32 scene_objects_delete(void) {
+    igVisualContext *context = g_scene->context;
+    UnkBig *scene;
+
+    context->vfuncE4(NULL);
+    context->vfuncF4(NULL);
+    context->vfuncE8(NULL);
+    if (g_fog_set != NULL) {
+        __dt__6FogSetFv(g_fog_set, 1);
+        g_fog_set = NULL;
+    }
+    if (D_00486520 != NULL) {
+        func_0014F780(D_00486520);
+        D_00486520 = NULL;
+    }
+    game_objects_delete();
+    if (g_scene != NULL) {
+        if (g_layer2d != NULL && layer2d_model_release_pending(g_layer2d)) {
+            return 1;
+        }
+        scene = g_scene;
+        if (scene != NULL) {
+            func_002AA750(scene, 0);
+            __dt__8UnkSceneFv(scene, 0);
+            func_0014F780(scene);
+        }
+        g_scene = NULL;
+    }
+    return 0;
+}
 
 /* Makes the scene, the stage objects, the fog set and D_00486520 again after scene_objects_delete. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_objects_create);
 
-/* Sets a light's rectangle in the scene (light_set_color); the meaning of its arguments is not
- * worked out. */
+/* Misses: the game keeps the flag word's address in a register for the first update
+ * (docs/hard-functions.md). */
+#ifdef NON_MATCHING
+extern "C" {
+void light_set_color(s32 index, UnkColor *color, s32 time, s32 arg3);
+}
+
+/* Starts a fade of the full-screen light 7 (script op 0x4162D0_0): clears the low byte of the
+ * scene's fade flags at 0x18474 and sets bit `bit`, then by the first flag set among bits 1, 0,
+ * 3 and 2 fades light 7 over `time` frames: bit 1 to its own colour 0 with alpha 0; bit 0 to
+ * alpha 0x80 from black at its alpha; bit 3 to alpha 0 from white at 0x80; bit 2 to white at
+ * 0x80; bits 0 and 3 first set the start colour at once (time 0). */
+extern "C" void func_002A9A00(u8 bit, u16 time) {
+    UnkSceneLight *light = &g_scene->sub.light;
+    UnkColor color;
+    u32 flags;
+
+    g_scene->unk18474 &= ~0xFF;
+    g_scene->unk18474 |= 1 << bit;
+    flags = g_scene->unk18474;
+    if (flags & 0x1F) {
+        if (flags & 2) {
+            memcpy(&color, &light->color, sizeof(UnkColor));
+            color.a = 0;
+        } else if (flags & 1) {
+            color.r = 0;
+            color.g = 0;
+            color.b = 0;
+            color.a = light->color.a;
+            light_set_color(7, &color, 0, 0);
+            color.a = 0x80;
+        } else if (flags & 8) {
+            color.r = 0xFF;
+            color.g = 0xFF;
+            color.b = 0xFF;
+            color.a = 0x80;
+            light_set_color(7, &color, 0, 0);
+            color.a = 0;
+        } else if (flags & 4) {
+            color.r = 0xFF;
+            color.g = 0xFF;
+            color.b = 0xFF;
+            color.a = 0x80;
+        }
+        light_set_color(7, &color, time, 1);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9A00);
+#endif
 
 /* True while bit 16 of the scene's flags at 0x185D8 is clear. */
 extern "C" bool func_002A9B80(void) {
@@ -906,7 +1004,7 @@ extern "C" void game_systems_update(void) {
         if (*bits & 0xDF) {
             UnkBigSub *sub = &g_scene->sub;
 
-            if (!(sub->flags & 0x10000) && sub->unk147 == 0) {
+            if (!(sub->flags & 0x10000) && sub->light.color.a == 0) {
                 *bits &= ~0xFF;
             }
         }
