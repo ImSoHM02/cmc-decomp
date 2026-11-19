@@ -1,3 +1,7 @@
+/* Scene helpers the game uses around Alchemy: look angles of a direction, scene-graph walks
+ * (world matrices, blend-material links, group child moves), the attribute makers that add
+ * render-state attributes to an igAttrSet (attrlist_*), igGeometryAttr creation and the vertex
+ * writers that fill a vertex array's positions, colours and uvs. */
 #include "common.h"
 #include "alchemy/igBlendStateAttr.h"
 #include "alchemy/ssBlendFunctionAttr.h"
@@ -239,14 +243,14 @@ public:
 class UnkBlendFunctionView : public UnkRefObject {
 public:
     /* 0x08 */ char pad08[0x20];
-    /* 0x28 */ u8 unk28;
+    /* 0x28 */ u8 haveVertexColor;
     /* 0x29 */ char pad29[3];
     /* 0x2C */ igRef<UnkRefObject> material;
 };
 
 typedef struct UnkOwner {
     /* 0x00 */ char pad00[0x20];
-    /* 0x20 */ void *unk20;
+    /* 0x20 */ void *attributes; /* attribute list (igAttrSet) */
 } UnkOwner;
 
 /* An Alchemy data list: the count at 0x08, the untyped element array at 0x10 (a typed list
@@ -343,8 +347,8 @@ public:
 
 typedef struct UnkListOwner {
     /* 0x00 */ char pad00[0x1C];
-    /* 0x1C */ UnkList *list1C;
-    /* 0x20 */ UnkList *list20;
+    /* 0x1C */ UnkList *children;
+    /* 0x20 */ UnkList *attributes;
 } UnkListOwner;
 
 extern "C" {
@@ -385,8 +389,10 @@ UnkRefObject *func_003161F0(UnkListOwner *owner, void *meta);
 void func_00312F30(UnkRefObject *node);
 s32 func_003132A0(UnkRefObject *node, s32 depth);
 void func_00317CB0(igMatrix44f *out, UnkRefObject *node, s64 frame);
+/* Writes count vertices from start: positions from the x/y points at depth z and colours packed RGBA (stepping colors by step). */
 void func_00316710(UnkDevice *vertices, s32 start, UnkVtxUv *points, UnkVtxColor *colors, u32 count,
                    s32 step, f32 z);
+/* Writes count vertices from start: x/y/z positions and colours packed RGBA (stepping colors by step). */
 void func_003168A0(UnkDevice *vertices, s32 start, UnkVtxPos *points, UnkVtxColor *colors, u32 count,
                    s32 step);
 void func_00312140(void);
@@ -439,6 +445,7 @@ static inline UnkRefObject *UnkTransform_cast(UnkRefObject *object) {
     return NULL;
 }
 
+/* An empty function; msg_glyphs_add_glyph calls it (role unknown). */
 void func_00312140(void) {
 }
 
@@ -533,9 +540,11 @@ void func_00312240(igVec4f *out, const igVec4f *direction) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312240);
 #endif
 
+/* Not read yet (2544 bytes; func_003240D0 calls it). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312540);
 
 #ifdef NON_MATCHING
+/* Walks the tree under node: in each igAttrSet whose ssBlendFunctionAttr has _haveVertexColor set, links the set's igMaterialAttr (func_003161F0) as the blend's _linkMaterial. */
 void func_00312F30(UnkRefObject *node) {
     void *meta = _Meta__9igAttrSet;
     UnkGroupView *group;
@@ -545,7 +554,7 @@ void func_00312F30(UnkRefObject *node) {
         UnkListOwner *set = (UnkListOwner *)UnkAttrSet_cast(node);
         UnkBlendFunctionView *attr = (UnkBlendFunctionView *)attrlist_find_type(set, D_00503338);
 
-        if (attr != NULL && attr->unk28) {
+        if (attr != NULL && attr->haveVertexColor) {
             UnkRefObject *material = func_003161F0(set, _Meta__14igMaterialAttr);
 
             if (material != NULL) {
@@ -643,6 +652,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003130B0);
 #endif
 
 #ifdef NON_MATCHING
+/* Returns the largest value of slot 0xFC of the animation sources of the igTransforms under node, or depth when larger (what the slot counts is not known yet). */
 s32 func_003132A0(UnkRefObject *node, s32 depth) {
     void *meta = igTransform::_Meta;
     UnkGroupView *group;
@@ -771,6 +781,7 @@ void vtxwriter_put_quad(UnkHolder *holder, UnkVtxPos *positions, UnkVtxColor *co
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", vtxwriter_put_quad);
 #endif
 
+/* Makes an ssBlendFunctionAttr from flag bits 29-30 (src/dst pair from D_004419E0) and adds it to owner's attribute list, with a blend state on when mode bit 0 is set; with no bits, only a blend state off when mode bit 0. Returns the blend function (empty when not made). */
 igRef<ssBlendFunctionAttr> func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
     igRef<ssBlendFunctionAttr> function(ssBlendFunctionAttr::instantiateFromPool(NULL),
                                         igTakeReference());
@@ -783,30 +794,31 @@ igRef<ssBlendFunctionAttr> func_00315820(UnkOwner *owner, s32 flags, u32 mode) {
                                       igTakeReference());
 
             blend->unk78(1);
-            func_00161B00(owner->unk20, blend._ptr);
+            func_00161B00(owner->attributes, blend._ptr);
         }
         function.instantiate(NULL);
         ((UnkRefObject *)function._ptr)->unk78(D_004419E0[index * 2]);
         ((UnkValueAttr *)function._ptr)->unk7C(D_004419E4[index * 2]);
         function->_haveVertexColor = false;
-        func_00161B00(owner->unk20, (UnkRefObject *)function._ptr);
+        func_00161B00(owner->attributes, (UnkRefObject *)function._ptr);
     } else if (mode & 1) {
         igRef<UnkRefObject> blend((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
                                   igTakeReference());
 
         blend->unk78(0);
-        func_00161B00(owner->unk20, blend._ptr);
+        func_00161B00(owner->attributes, blend._ptr);
     }
     return function;
 }
 
+/* Makes an igBlendStateAttr (on or off), adds it to owner's attribute list when owner is given, and returns it. */
 igRef<UnkRefObject> func_00315A60(UnkOwner *owner, s32 mode) {
     igRef<UnkRefObject> attr((UnkRefObject *)igBlendStateAttr::instantiateFromPool(NULL),
                              igTakeReference());
 
     attr->unk78(mode);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr._ptr);
+        func_00161B00(owner->attributes, attr._ptr);
     }
     return attr;
 }
@@ -818,9 +830,10 @@ void func_00315B30(UnkOwner *owner, s32 arg) {
     igRef<UnkRefObject> ref(instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(0), igTakeReference());
 
     ref->unk78(arg);
-    func_00161B00(owner->unk20, ref._ptr);
+    func_00161B00(owner->attributes, ref._ptr);
 }
 
+/* Makes an igTextureAttr for image index image and adds an igTextureBindAttr for it to owner's attribute list; returns the texture attr (none for image -1). */
 igRef<igTextureAttr> func_00315BC0(UnkOwner *owner, s32 image) {
     igRef<igTextureAttr> texture;
 
@@ -832,42 +845,46 @@ igRef<igTextureAttr> func_00315BC0(UnkOwner *owner, s32 image) {
                                      igTakeReference());
 
             bind->unk7C(texture._ptr);
-            func_00161B00(owner->unk20, bind._ptr);
+            func_00161B00(owner->attributes, bind._ptr);
         }
     }
     return texture;
 }
 
+/* Makes an igLightingStateAttr set by value and adds it to owner's attribute list when owner is given. */
 void func_00315D10(UnkOwner *owner, s32 value) {
     igRef<UnkRefObject> attr(instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(NULL), igTakeReference());
 
     attr->unk78(value);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr._ptr);
+        func_00161B00(owner->attributes, attr._ptr);
     }
 }
 
+/* Makes an igDepthWriteStateAttr (on or off), adds it to owner's attribute list when owner is given, and returns it. */
 igRef<UnkRefObject> func_00315DB0(UnkOwner *owner, s32 enabled) {
     igRef<UnkRefObject> attr((UnkRefObject *)igDepthWriteStateAttr::instantiateFromPool(NULL),
                              igTakeReference());
 
     attr->unk78(enabled);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr._ptr);
+        func_00161B00(owner->attributes, attr._ptr);
     }
     return attr;
 }
 
+/* Makes an igDepthStateAttr (on or off) and adds it to owner's attribute list when owner is given. */
 void func_00315E80(UnkOwner *owner, s32 enabled) {
     igRef<UnkRefObject> attr((UnkRefObject *)igDepthStateAttr::instantiateFromPool(NULL),
                              igTakeReference());
 
     attr->unk78(enabled);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr._ptr);
+        func_00161B00(owner->attributes, attr._ptr);
     }
 }
 
+/* Makes an igCullFaceAttr with culling off (slot 0x7C 1, slot 0x78 0), adds it to owner's attribute list when owner is given, and returns it. */
 igRef<UnkRefObject> func_00315F20(UnkOwner *owner) {
     igRef<UnkRefObject> attr((UnkRefObject *)igCullFaceAttr::instantiateFromPool(NULL),
                              igTakeReference());
@@ -875,30 +892,32 @@ igRef<UnkRefObject> func_00315F20(UnkOwner *owner) {
     ((UnkValueAttr *)attr._ptr)->unk7C(1);
     attr->unk78(0);
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr._ptr);
+        func_00161B00(owner->attributes, attr._ptr);
     }
     return attr;
 }
 
+/* Makes an igMaterialModeAttr with mode and adds it to owner's attribute list when owner is given. */
 void func_00315FF0(UnkOwner *owner, s32 mode) {
     igRef<UnkRefObject> attr((UnkRefObject *)igMaterialModeAttr::instantiateFromPool(NULL),
                              igTakeReference());
 
     ((UnkMaterialModeAttr *)attr._ptr)->mode = mode;
     if (owner != NULL) {
-        func_00161B00(owner->unk20, attr._ptr);
+        func_00161B00(owner->attributes, attr._ptr);
     }
 }
 
 #ifdef NON_MATCHING
+/* Removes the first attribute of type meta from owner's attribute list; returns 1, or 0 when there is none. */
 s32 attrlist_remove_type(UnkListOwner *owner, void *meta) {
     s32 i;
 
-    for (i = 0; i < owner->list20->count; i++) {
-        UnkRefObject *item = ((UnkRefObject **)owner->list20->data)[i];
+    for (i = 0; i < owner->attributes->count; i++) {
+        UnkRefObject *item = ((UnkRefObject **)owner->attributes->data)[i];
 
         if (item->getMeta() == meta) {
-            func_00161CD0(owner->list20, item, 0);
+            func_00161CD0(owner->attributes, item, 0);
             return 1;
         }
     }
@@ -909,11 +928,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_remove_type);
 #endif
 
 #ifdef NON_MATCHING
+/* Returns the first attribute of type meta in owner's attribute list, or NULL. */
 UnkRefObject *attrlist_find_type(UnkListOwner *owner, void *meta) {
     s32 i;
 
-    for (i = 0; i < owner->list20->count; i++) {
-        UnkRefObject *item = ((UnkRefObject **)owner->list20->data)[i];
+    for (i = 0; i < owner->attributes->count; i++) {
+        UnkRefObject *item = ((UnkRefObject **)owner->attributes->data)[i];
 
         if (item->getMeta() == meta) {
             return item;
@@ -925,16 +945,20 @@ UnkRefObject *attrlist_find_type(UnkListOwner *owner, void *meta) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_find_type);
 #endif
 
+/* Returns the first attribute of type meta in node's attribute list when node is an igAttrSet, else looks in its first parent (slot 0x58), and so on up the tree; NULL at the root (m2c draft). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003161F0);
 
+/* Returns entry index of owner's attribute list. */
 UnkRefObject *func_00316510(UnkListOwner *owner, s32 index) {
-    return ((UnkRefObject **)owner->list20->data)[index];
+    return ((UnkRefObject **)owner->attributes->data)[index];
 }
 
+/* Returns whether the two pointers are equal (func_003161F0's compare). */
 s32 func_00316530(void *a, void *b) {
     return b == a;
 }
 
+/* Makes an igGeometryAttr for count primitives of the given type over vertexCount vertices, with the vertex format of flags (1 positions, 2 colours, 4 normals, 8 one uv set), in the scene's visual context; returns it. */
 igRef<UnkRefObject> geomattr_create(s32 primitive, s32 count, s32 vertexCount, u32 flags) {
     igRef<UnkRefObject> attr((UnkRefObject *)igGeometryAttr::instantiateFromPool(NULL),
                              igTakeReference());
@@ -1035,9 +1059,11 @@ void func_003168A0(UnkDevice *vertices, s32 start, UnkVtxPos *points, UnkVtxColo
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003168A0);
 #endif
 
+/* Writes a textured quad's vertices (uvs with the corners; image2d_rect_draw, sprite_draw); not read in detail yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316A20);
 
 #ifdef NON_MATCHING
+/* Writes a rectangle's four corners (rect: two y then two x values) at depth z and four packed colours from start; returns 4, the vertex count. */
 s32 func_00316CA0(UnkDevice *vertices, s32 start, f32 *rect, UnkVtxColor *colors, s32 step, f32 z) {
     UnkLock positionLock;
     UnkLock colorLock;
@@ -1094,6 +1120,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316CA0);
 #endif
 
 #ifdef NON_MATCHING
+/* Moves every child of group node under group target, then adds target as node's child; returns node. */
 UnkRefObject *func_00316EE0(UnkRefObject *node, UnkRefObject *target) {
     UnkGroupView *group = (UnkGroupView *)UnkGroup_cast(node);
     UnkRefObject *dest = UnkGroup_cast(target);
@@ -1117,6 +1144,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00316EE0);
 #endif
 
 #ifdef NON_MATCHING
+/* Moves every child of source under group; returns group. */
 UnkGroupView *func_00317000(UnkGroupView *group, UnkGroupView *source) {
     s32 count = source->children != NULL ? source->children->count : 0;
     s32 i;
@@ -1133,14 +1161,17 @@ UnkGroupView *func_00317000(UnkGroupView *group, UnkGroupView *source) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317000);
 #endif
 
+/* Walks the group tree under node depth first, calling visit(child, arg) on each child of type meta (any child when meta is NULL); returns NULL as soon as visit returns 0, else node (as func_00317B10 without matrices). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003170D0);
 
+/* Returns child index of a group (the list at 0x1C). */
 UnkRefObject *func_003173F0(UnkListOwner *owner, s32 index) {
-    return ((UnkRefObject **)owner->list1C->data)[index];
+    return ((UnkRefObject **)owner->children->data)[index];
 }
 
+/* Returns the number of children of a group, 0 without a list. */
 s32 func_00317410(UnkListOwner *owner) {
-    return owner->list1C != NULL ? owner->list1C->count : 0;
+    return owner->children != NULL ? owner->children->count : 0;
 }
 
 /* Returns `object` if it is of the type described by _Meta__7igGroup, else NULL. */
@@ -1151,6 +1182,7 @@ UnkRefObject *func_00317430(UnkRefObject *object) {
     return NULL;
 }
 
+/* Returns element index of an object list. */
 UnkRefObject *func_00317480(UnkList *list, s32 index) {
     return ((UnkRefObject **)list->data)[index];
 }
@@ -1222,6 +1254,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00317B10);
 #endif
 
 #ifdef NON_MATCHING
+/* Builds node's world matrix in out: the igTransform matrices from node up through its first parents (slot 0x58), each taken from its animation source at frame (60 per second) when frame >= 0. */
 void func_00317CB0(igMatrix44f *out, UnkRefObject *node, s64 frame) {
     igMatrix44f world;
     igMatrix44f local;

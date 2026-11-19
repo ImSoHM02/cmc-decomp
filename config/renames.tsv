@@ -3029,3 +3029,75 @@ script_op_4157B0_29	script_op_cursor_restore	function	read22	sets the battle cur
 script_op_4157B0_38	script_op_actor_wait_track	function	read22	0x80 until track_check_end on actor op[0]'s entry track or g_script_data.timer reaches op[1..2]
 script_op_4157B0_44	script_op_actor_place_on_cell	function	read22	puts actor op[0] at cell (op[1], op[2]) centre, at the cell's height byte 0xC * 1.25, facing its side's angle (func_0032D640)
 script_op_4157B0_54	script_op_actor_flag_set	function	read22	flag_set or flag_clear (op[1]) of flag 0x160 + actor op[0]
+
+# read25, 2026-11-20
+func_00340C20	ss_module_register	function	read25	app_register_modules calls it; queues the four ss* registerClass thunks; game2's ssModule_register in read1's particle_module_register form
+func_00340C60	ss_module_init	function	read25	one-time static flag each arkRegister of the file runs first; game2's ssModule_init, snake case as particle_module_init
+func_00340C90	registerClass__15ssTimeTransformFv	function	read25	func_0015E780(func_00340CA0), as registerClass__13ParticleArrayFv
+func_00340CA0	arkRegister__15ssTimeTransformFv	function	read25	func_0015E830 with "ssTimeTransform", abstract, igGroup parent, size 0x2C
+func_00340DD0	getClassMeta__15ssTimeTransformFv	function	read25	returns D_00503300, registering first
+func_00340E20	arkRegisterFields__15ssTimeTransformFv	function	read25	fields _bias, _scale, _duration at 0x20-0x28
+func_00340E90	instantiateVtable__21ssExBlendFunctionAttrFv	function	read25	temporary object, reads its vtable; vtable D_0046E2F0, passed to func_0015E830 by func_00340FA0
+func_00340F90	registerClass__21ssExBlendFunctionAttrFv	function	read25	func_0015E780(func_00340FA0)
+func_00340FA0	arkRegister__21ssExBlendFunctionAttrFv	function	read25	func_0015E830 with "ssExBlendFunctionAttr", igBlendFunctionAttr parent, size 0x28
+func_003410D0	getClassMeta__21ssExBlendFunctionAttrFv	function	read25	returns D_00503320, registering first
+func_00341130	arkRegisterFields__21ssExBlendFunctionAttrFv	function	read25	field _haveVertexColor at 0x24
+func_003411A0	instantiateVtable__25ssCustomAnimationCombinerFv	function	read25	temporary object, reads its vtable (D_0046E400); passed by func_00341420
+func_00341260	__dt__19igAnimationCombinerFv	function	read25	game2 proposal kept: stores igAnimationCombiner's, igAnimationSystem's, igNamedObject's vtables in turn, releasing members; Alchemy inlines it
+func_00341410	registerClass__25ssCustomAnimationCombinerFv	function	read25	func_0015E780(func_00341420)
+func_00341420	arkRegister__25ssCustomAnimationCombinerFv	function	read25	func_0015E830 with "ssCustomAnimationCombiner", igAnimationCombiner parent, size 0x40
+func_00341560	getClassMeta__25ssCustomAnimationCombinerFv	function	read25	returns D_00503330, registering first
+func_003415C0	arkRegisterFields__25ssCustomAnimationCombinerFv	function	read25	field-setup slot: no fields, sets _writeProxy to igAnimationCombiner's getClassMeta, registers the cleanup
+func_00341A10	getMeta__25ssCustomAnimationCombinerFv	function	read25	returns D_00503330; slot 0x50 of vtable D_0046E400 (game2)
+func_00341640	instantiateVtable__19ssBlendFunctionAttrFv	function	read25	temporary object, reads its vtable (D_0046E380); passed by func_00341790
+func_00341780	registerClass__19ssBlendFunctionAttrFv	function	read25	func_0015E780(func_00341790)
+func_00341790	arkRegister__19ssBlendFunctionAttrFv	function	read25	func_0015E830 with "ssBlendFunctionAttr", igBlendFunctionAttr parent, size 0x30
+func_003418D0	getClassMeta__19ssBlendFunctionAttrFv	function	read25	returns D_00503338, registering first
+func_00341920	arkRegisterFields__19ssBlendFunctionAttrFv	function	read25	fields _alpha (1.0), _haveVertexColor, _linkMaterial; sets igBlendFunctionAttr's _abstractProxy
+D_00503300	_Meta__15ssTimeTransform	data	read25	game2 proposal: passed to func_0015E830 with "ssTimeTransform"
+D_00503320	_Meta__21ssExBlendFunctionAttr	data	read25	game2 proposal: passed with "ssExBlendFunctionAttr"
+D_00503330	_Meta__25ssCustomAnimationCombiner	data	read25	game2 proposal: passed with "ssCustomAnimationCombiner"
+D_00503338	_Meta__19ssBlendFunctionAttr	data	read25	game2 proposal: passed with "ssBlendFunctionAttr"
+D_00503308	ssTimeTransform_k_bias	data	read25	index slot of field _bias (igImage_k_bitsDepth style)
+D_00503310	ssTimeTransform_k_scale	data	read25	index slot of field _scale
+D_00503318	ssTimeTransform_k_duration	data	read25	index slot of field _duration
+D_00503328	ssExBlendFunctionAttr_k_haveVertexColor	data	read25	index slot of field _haveVertexColor
+D_00503340	ssBlendFunctionAttr_k_alpha	data	read25	index slot of field _alpha
+D_00503348	ssBlendFunctionAttr_k_haveVertexColor	data	read25	index slot of field _haveVertexColor
+D_00503350	ssBlendFunctionAttr_k_linkMaterial	data	read25	index slot of field _linkMaterial
+D_0046E2F0	__vt__21ssExBlendFunctionAttr	data	read25	game2 proposal: vtable func_00340E90 stores; getMeta slot 0x50 func_00340680
+D_0046E380	__vt__19ssBlendFunctionAttr	data	read25	game2 proposal: vtable func_00341640 stores; getMeta slot func_00340C10
+D_0046E400	__vt__25ssCustomAnimationCombiner	data	read25	game2 proposal: vtable func_003411A0 stores; getMeta slot func_00341A10
+func_00312150	math_angles_to_direction	function	read25	rotates the base vector D_004FE090 by the three angles' matrix (func_001DA4B0) and normalises it; the inverse of func_00312240
+func_00312240	math_direction_to_angles	function	read25	handbook 3.5: pitch asin(y / length), yaw acos against D_004FE090, z 0, w 1 (game/orient.h)
+func_00312F30	node_link_blend_materials	function	read25	walks the tree; an igAttrSet's ssBlendFunctionAttr with _haveVertexColor gets the set's igMaterialAttr as _linkMaterial (0x2C)
+func_003130B0	datapump_info_get_duration	function	read25	handbook: _timeDuration of the last pump's _dpi->_source, found by field name
+func_00315820	attrlist_add_blend_function	function	read25	ssBlendFunctionAttr from flag bits 29-30 (pair table D_004419E0) added to owner->0x20, blend state on when mode & 1; returns it
+func_00315A60	attrlist_add_blend_state	function	read25	igBlendStateAttr (slot 0x78 mode) added to owner->0x20 when owner is set; returns it
+func_00315B30	attrlist_add_texture_state	function	read25	igTextureStateAttr (slot 0x78 arg) added to owner->0x20
+func_00315BC0	attrlist_add_texture_bind	function	read25	igTextureAttr with image index _texId, an igTextureBindAttr for it added to owner->0x20 (nothing for -1); returns the texture attr
+func_00315D10	attrlist_add_lighting_state	function	read25	igLightingStateAttr (slot 0x78 value) added to owner->0x20 when owner is set
+func_00315DB0	attrlist_add_depth_write_state	function	read25	igDepthWriteStateAttr (slot 0x78 enabled) added to owner->0x20; returns it
+func_00315E80	attrlist_add_depth_state	function	read25	igDepthStateAttr (slot 0x78 enabled) added to owner->0x20
+func_00315F20	attrlist_add_cull_face	function	read25	igCullFaceAttr (slot 0x7C 1, slot 0x78 0) added to owner->0x20; returns it
+func_00315FF0	attrlist_add_material_mode	function	read25	igMaterialModeAttr (mode at 0x0C) added to owner->0x20
+func_00316510	attrlist_get	function	read25	owner->0x20 (attribute list) element index
+func_00316710	vtx_write_points_2d	function	read25	locks positions and colours of a vertex array, writes count x/y points at z and packed RGBA colours from start
+func_003168A0	vtx_write_points	function	read25	as func_00316710 with x/y/z points
+func_00316CA0	vtx_write_rect	function	read25	four corner positions of a rectangle at z and four packed colours from start; returns 4 (scene_add_quad, scene_draw_fullscreen_quad)
+func_00316EE0	group_wrap_children	function	read25	handbook 3.18: moves node's children under target (func_00214250/func_00214590), then adds target under node; returns node
+func_00317000	group_take_children	function	read25	handbook 3.18: moves every child of source under group (func_00214250, func_002143F0); returns group
+func_003173F0	group_get_child	function	read25	child index of the list at 0x1C (igGroup's children, as UnkGroupView)
+func_00317410	group_child_count	function	read25	count of the list at 0x1C, 0 when none
+func_00317430	group_cast	function	read25	object if it is an igGroup (ig_object_is_of_type), else NULL; out-of-line copy of the file's UnkGroup_cast
+func_00317480	objlist_get	function	read25	data[index] of an Alchemy object list
+func_00317860	object_get_name	function	read25	an igNamedObject's _name string, or the empty string D_004418E8
+func_00317B10	node_visit_tree_with_matrix	function	read25	depth-first walk calling visit(child, world matrix, arg) on children of a type; NULL when visit stops it
+func_00317CB0	node_get_world_matrix	function	read25	multiplies the igTransform matrices from node up through its parents (slot 0x58), animated at frame when >= 0
+UnkHolder	VtxWriter	type	read25	the vertex writer of vtxwriter_lock/put_quad/unlock: stream pointers, strides and three locks
+UnkLock	VtxLock	type	read25	a lock request on one stream of a vertex array (type 0 positions, 2 colours, 3 uvs; data and stride filled by slot 0x64)
+UnkVtxPos	VtxPos	type	read25	x, y, z floats written as vertex positions (func_003168A0)
+UnkVtxColor	VtxColor	type	read25	r, g, b, a bytes packed into a vertex colour word (game_312140, game_2B2C00)
+UnkListOwner	AttrSetView	type	read25	igAttrSet view: igGroup children list at 0x1C, attribute list at 0x20 (attrlist_find_type on UnkAttrSet_cast)
+func_003170D0	node_visit_tree	function	read25	depth-first: visit(child, arg) on each child of type meta (any when NULL), recursing into igGroups; NULL when visit returns 0 (m2c draft)
+func_003161F0	attrlist_find_type_inherited	function	read25	attrlist_find_type on node when it is an igAttrSet, else on its first parent (slot 0x58), recursing up (m2c draft; the recursion is inlined three levels)
