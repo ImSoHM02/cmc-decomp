@@ -391,6 +391,20 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    `build/expected/` and `build/objdiff/` objects of the units whose asm named an old symbol are
    deleted. `--lane` takes a lane or a block name; `--skip-units` leaves out the rows defined
    in, or named by the C or asm of, units that open lanes are still editing.
+
+   A `function` row whose old and new names are the same C++ member mangling with another
+   member name (`vfunc84__11igLongTimerFv` to `getResetTime__11igLongTimerFv`) is renamed in
+   the source too. A virtual keeps one name across its hierarchy, so the member is renamed in
+   every class that declares it below the topmost base that declares it (the family): the
+   declarations in the class bodies (headers and unit-local classes), `Class::member`
+   definitions and qualified calls, and the calls `obj->member(` / `obj.member(` / `member(`
+   whose object's class is in the family or derives from its top. The object's class comes from
+   `this`, a local or parameter declaration, a field of the enclosing class, a global, a cast
+   `((T*)x)` or a function's return type. The whole family is refused (and printed) when the
+   rows give it several names, when one of its classes has a `member__...` symbol without a
+   row, when a family class already has the new name, or when a call's object class is unknown
+   and other classes declare the same member. The build checks the rest: a call left out or
+   renamed wrongly does not compile.
 3. `python configure.py --split`, `ninja build/SLUS_209.40.ok` (the OK line), then
    `python tools/fnindex.py`.
 4. `python tools/rename.py --check` lists any applied row's old name still in those files and
@@ -411,7 +425,7 @@ that name it and the comment above it. It quotes the game's strings, so it stays
 
 `python tools/namefill.py [--pass N] [--out FILE] [--sample K] [--write]` proposes rows for
 functions no lane has read, from structure the code already proves, one pass at a time. Each
-pass writes `build/namefill/PASS.tsv` (the TSV's columns, lane `namefill1`, the evidence in the
+pass writes `build/namefill/PASS.tsv` (the TSV's columns, the tool's lane, the evidence in the
 row) and `PASS.skipped.tsv` (the candidates it left out and why). Pass 1 (`slots`) gives an
 Alchemy `vfuncXX__<class><sig>` the member name the other functions of the same virtual carry
 (same slot, shared with a base's vtable in `tools/alchemy_meta.py`'s model), for asm-only
@@ -419,10 +433,19 @@ functions only. Pass 2 (`ops`) names a `func_` whose only reference is one entry
 dispatcher indexes with `g_script_subop` `script_op_<table address>_<index>` (decimal index).
 Pass 3 (`accessors`) names a C function whose whole body reads or writes one named field of a
 named type `<type>_get_<field>`/`<type>_set_<field>`. Pass 4 (`forwards`) only reports
-functions that are a single tail jump to a named function. It skips the units in `SKIP_UNITS`
+functions that are a single tail jump to a named function. Pass 5 (`alchemy-accessors`) names
+an Alchemy virtual `get<Field>`/`set<Field>` when the class that introduces the slot has a body
+of `jr $ra` and one load into `$v0`/`$f0` or one store of `$a1`/`$f12` at an offset where a
+reflected field of the class or a base sits (the header line names an `ig...MetaField`), with
+the load or store width of the field's type and a signature that fits (no argument for a
+getter). The name is the field's without its underscore and its Hungarian `b`/`p` prefix
+(`_resetTime` gives `getResetTime`, `_bBlendingEnabled` `getBlendingEnabled`); every override of
+the slot takes it. When the base declares the slot pure, the slot is named only if every
+override is the same accessor in two classes or more. Its rows all have C++ bodies, so
+rename.py's member renaming applies them. It skips the units in `SKIP_UNITS`
 (hand-named by open lanes), old names that already have a row and new names in use. `--sample K`
 prints K seeded random rows for the precision check (read their bodies and callers); `--write`
-appends one checked pass to `config/renames.tsv` as a `# namefill1, DATE` block. Then
+appends one checked pass to `config/renames.tsv` as a `# LANE, DATE` block. Then
 `python tools/rename.py --apply --dry-run` must refuse none of them.
 
 ## Troubleshooting

@@ -1,0 +1,7 @@
+# namefill2 (2026-11-20): Alchemy accessor names, C++ member renames
+
+- `tools/namefill.py --pass 5` (alchemy-accessors): 124 proposals from the 154 one-load/one-store `vfunc` bodies, only on reflected fields with the field type's width; 46 skipped (`build/namefill/alchemy-accessors.skipped.tsv`: base body not an accessor, overrides disagree, array fields, one function in two slots). Precision sample of 20 (`build/namefill2/check5.py`, seed 2): 20/20.
+- `tools/rename.py` now renames C++ member rows at the source level (declarations across the virtual's family, `Class::member`, typed calls); `docs/building.md` step 2 has the rules. Proven by applying 59 of the 124 rows in the worktree (uncommitted, then reverted): split and build printed the OK line, `--check` found no old name.
+- 65 rows are refused by rename.py because a call's object class is unknown (chained calls `a->f()->g(`, `(*(T**)(p + N))->`, header inline bodies) while other classes declare the same `vfuncXX`. Next step: resolve return types of `vfuncXX` calls from header declarations, or name those call sites' objects.
+- `config/renames.tsv` gets the 59 rows that apply, as a `# namefill2` block (`--apply --dry-run --lane namefill2`: 0 refused, 206 source renames in 24 files, no game source). Refused families reach game units (game_2A7270, game_2AB7A0, game_317E20, game_337FF0, game_31DE60); `--skip-units` now holds a member family renamed in a skipped unit.
+- Not done: pass 6 (assert strings), rerun of pass 3, script dispatcher names.
