@@ -2467,7 +2467,7 @@ func_00171970	ig_arena_memory_pool_check_heap_block	function	namefill4	checks on
 # orchestrator, 2026-11-20 (from cdraft1's report)
 D_0046E580	__vt__13ParticleArray	data	cdraft1	the vtable instantiateVtable__13ParticleArrayFv returns
 func_002A9A00	scene_light_fade	function	cdraft1	fades light 7 of the scene light set by the flag byte at 0x18474
-func_00343490	msg_buf_put_digits	function	cdraft1	writes a clamped number as digits into a message buffer
+func_00343490	msg_buf_put_clamped_digits	function	cdraft1	writes a clamped number as digits into a message buffer
 # read13, 2026-11-20
 func_003BCB90	ai_add_walk_moves	function	read13	adds a flags-3 move per stop of the actor's move pattern (byte 0x152) it can reach; returns the count
 func_003BD170	ai_add_attack_moves	function	read13	adds flags-5/0x15 moves for actors and bit-0x100 cells in the attack pattern (byte 0x153) from (x, z); returns the count

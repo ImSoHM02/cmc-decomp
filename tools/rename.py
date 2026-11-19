@@ -1064,6 +1064,7 @@ def replace_all(text, rows):
 def update_symbol_addrs(text, rows, syms):
     """Add a line for each renamed splat name that symbol_addrs.txt does not have yet."""
     add = []
+    addrs = set(syms.values())
     olds = {x["old"] for x in rows}
     for r in rows:
         if r["new"] in olds:
@@ -1075,6 +1076,8 @@ def update_symbol_addrs(text, rows, syms):
         m = SPLAT_NAME.match(r["old"])
         if not m:
             continue
+        if int(m.group(2), 16) in addrs:
+            continue  # the address already has a named line (renamed in place)
         kind = " // type:func" if m.group(1) == "func" else ""
         line = f"{r['new']} = 0x{m.group(2)};{kind}"
         if line not in add:  # the same row in two blocks adds one line
