@@ -2465,7 +2465,6 @@ func_001717B0	ig_arena_memory_pool_check_heap	function	namefill4	the outer check
 func_00171970	ig_arena_memory_pool_check_heap_block	function	namefill4	checks one arena block of that list (pool, index, start, end): its strings are checkHeap E71-E75 (D_0042C400-D_0042C5D0: block or block end out of range, end before start, first chunk's previous-in-use bit, a chunk's size)
 
 # orchestrator, 2026-11-20 (from cdraft1's report)
-func_002AD130	__ct__7igAABoxFv	function	cdraft1	the igAABox constructor the game calls out of line
 D_0046E580	__vt__13ParticleArray	data	cdraft1	the vtable instantiateVtable__13ParticleArrayFv returns
 func_002A9A00	scene_light_fade	function	cdraft1	fades light 7 of the scene light set by the flag byte at 0x18474
 func_00343490	msg_buf_put_digits	function	cdraft1	writes a clamped number as digits into a message buffer
