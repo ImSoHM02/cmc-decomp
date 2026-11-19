@@ -1840,3 +1840,5 @@ func_002CF4B0	actor_stage_entry	function	read6	returns g_stage->entries[actor->e
 script_op_4155F0_12	script_op_actor_set_alpha	function	read6	func_00377C00 (alpha and two 16-bit operands) on the actors of code op[0]
 script_op_415540_3	script_op_board_entry_load	function	read6	m2c draft: creates a stage entry for board entry op[0] & 0x7F and links it (board_entry_link id 0x64 + n); bit 7 unlinks and stops it
 script_op_4155F0_3	script_op_actor_snap_to_cell	function	read6	moves the actors of code op[0] to func_00377A30's result (their cell's centre) on the cell's height
+# worldh2, 2026-11-20
+func_00395A00	actor_cell_marker_update	function	worldh2	game_38C400 draft: reads the kind (1-4) of the cell under a board actor (func_0036C130 on the cell id), hops the actor down and back (func_002B03F0 with 1.25*height-0.5 then the height) and puts a stage entry from g_board->listCC under it, its alpha from the actor entry's track colour; returns 1 when an entry was placed

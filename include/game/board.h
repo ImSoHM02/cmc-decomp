@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "alchemy/igObject.h"
+#include "game/actor.h"
 
 /* The board (g_board) as game_3654B0 sees it. game_35A5E0 has the full object as a local type;
  * a types lane can move it here. C++ only, like the game code that includes it. */
@@ -61,10 +62,17 @@ typedef struct BoardView {
     /* 0x0C0 */ igRef<igObject> refC0;
     /* 0x0C4 */ char padC4[4];
     /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ char padCC[0x14];
+    /* 0x0CC */ UnkIntList listCC; /* stage entry ids by kind (func_00341D70) */
+    /* 0x0D4 */ char padD4[0xC];
     /* 0x0E0 */ s32 *ids; /* stage entry slot per index, -1 when none (script_op_4243C0_61) */
     /* 0x0E4 */ char padE4[0x10];
     /* 0x0F4 */ f32 unkF4;
+
+    /* World height of the cell under pos: func_002C25C0's step count times 1.25 (defined in the
+     * units that use it, after their extern "C" func_002C25C0). */
+    inline f32 worldHeight(const UnkWorldPos &pos);
+    /* The cell under pos (func_002C2630). */
+    inline BoardCell *cellAt(const UnkWorldPos &pos);
 } BoardView;
 
 /* Tile definitions: g_tile_defs[(id & 0xFF) + g_tile_set_first[id >> 8]]; a cell's id names its tile set

@@ -9057,3 +9057,11 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - `func_0021CA90`: `igNewRef<igFile> file(NULL);` plus `result.instantiate(NULL, igTakeReference());` give the frame (0x60); 2 lines left, the two tag bytes swapped (row). Committed guarded; equiv and behav OK.
 - igNewRef at the other guarded creating sites, no gain: `func_00203400` 3 -> 7 (both) / 9 (bound only), `func_0020CCA0` 124 = 124, `func_0021E480` 87 -> 88, `func_00188020` 4 = 4 (source kept as it was).
 - `func_00201A90`: no `stack` local (`stacks[index]` twice) 7 -> 51 (reload after the push). `func_00201D50` not tried.
+
+## worldh2
+
+2026-11-20. Targets: the unwritten callers of the board height, then `script_op_415300_54` (was `func_002C24B0`).
+
+- `func_00395A00` (game_38C400): written, guarded (about 500 of 666 lines differ; equiv_check NOTE, behav_check SOFT on stack stores only). New pieces: `BoardView::worldHeight` and `BoardView::cellAt` declared in `include/game/board.h` and defined in the unit after its `extern "C"` `func_002C25C0`/`func_002C2630`; `BoardView::listCC` (an `UnkIntList` at 0xCC, `board.h` now includes `game/actor.h`); `StageEntry::actor17C` (u8, the board actor a marker entry belongs to); a converting constructor `UnkWorldPos(const UnkActorVec4 &)` (declared in `worldpos.h`, defined in `actor.h`). `cellAt` gives the game's conversion temporary and by-value copy for `func_002C2630`. Left: the slot order of the five vector targets (the game lists them after every temporary and before the inline copies).
+- `script_op_415300_54`: 3 tries with the conversion (a1-a3), not better than the committed body (19 lines, slots reversed). Row note added.
+- `func_003AEC20`, `func_00365C60`, `func_00328AE0`: not started.
