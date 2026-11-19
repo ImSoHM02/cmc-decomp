@@ -456,7 +456,6 @@ s32 func_002D0DC0(void) {
     return 1;
 }
 
-#ifdef NON_MATCHING
 /* Moves actor op[2]'s stage entry to the position op[2..7] (op[1] set) or to the origin. */
 s32 func_002D0DD0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
@@ -465,28 +464,28 @@ s32 func_002D0DD0(void) {
 
     if (op[1] != 0) {
         if (actor->flags & 1) {
+            void *entry = D_004869B0->entries[actor->entry];
             pos[0] = (s16)((op[3] << 8) | op[2]);
             pos[1] = (s16)((op[5] << 8) | op[4]);
             pos[2] = (s16)((op[7] << 8) | op[6]);
             pos[3] = 1.0f;
-            func_002B0870(D_004869B0->entries[actor->entry], pos, 0, 0);
+            func_002B0870(entry, pos, 0, 0);
         }
         D_0048FD40.pos += 8;
+        return 1;
     } else {
         if (actor->flags & 1) {
+            void *entry = D_004869B0->entries[actor->entry];
             pos[0] = 0.0f;
             pos[1] = 0.0f;
             pos[2] = 0.0f;
             pos[3] = 1.0f;
-            func_002B0870(D_004869B0->entries[actor->entry], pos, 0, 0);
+            func_002B0870(entry, pos, 0, 0);
         }
         D_0048FD40.pos += 2;
+        return 1;
     }
-    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", func_002D0DD0);
-#endif
 
 s32 func_002D0F70(void) {
     D_0048FD40.pos += 9;
