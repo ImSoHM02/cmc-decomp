@@ -2766,3 +2766,11 @@ script_op_415250_21	script_op_anim2d_fade_color	function	read17	colornode_set_co
 script_op_415250_29	script_op_anim2d_borrow_object	function	read17	gives resource op[1] of animation op[0] an existing unit or image2d object found by model id, marked borrowed (flags bit 1)
 # cdraft3, 2026-11-20
 func_00337D00	scene_lighting_off	function	cdraft3	per render-list node: drops the lighting-state attributes and hangs a light state set "lighting off" with the global and the scene's first light states on the first child
+# orchestrator, 2026-11-20 (from read18's hand-off)
+func_0036CF60	cam_anim_set_flags	function	read18	sets the flags of a camera animation slot
+func_002B2810	cam_move_target	function	read18	moves the camera's look-at target
+func_002B2860	cam_set_distance	function	read18	sets the camera's orbit distance (0x84)
+func_002B28A0	cam_add_distance	function	read18	adds to the camera's orbit distance
+func_002B4920	cam_stop_anims	function	read18	stops the camera animations
+D_004869B8	g_light_set	data	read18	the scene light set the light opcodes edit
+func_00326870	scene_set_clear_color	function	read18	sets the screen clear colour
