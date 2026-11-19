@@ -473,7 +473,10 @@ UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit) {
 }
 
 /* Draws a wave unit (draw type 1) as a triangle strip of width + 1 columns, each moved by
- * amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04); asm only, from the m2c draft. */
+ * amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04): two temporary arrays of
+ * positions and texture coordinates go to the scene vertices with the unit colours
+ * (func_00316A20), then a strip command is appended to the list of the unit layer. Asm only
+ * (hard-functions row). */
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_draw_wave_unit);
 
 /* Zeroes a wave block and returns it. */
