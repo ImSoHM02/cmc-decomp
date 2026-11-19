@@ -15,6 +15,7 @@
 #include "alchemy/igMetaObject.h"
 #include "alchemy/igColorAttr.h"
 #include "alchemy/igMaterialAttr.h"
+#include "alchemy/igAnimation.h"
 extern "C" {
 extern igMetaObject *_Meta__6igFile;
 extern void *D_00470910;
@@ -76,10 +77,14 @@ public:
 };
 
 /* The playback state anim_track_last_state returns for an animation track (an igAnimationState:
- * 0x14 is its _status). */
+ * 0x14 is its _status, 0x38 _timeScale, 0x40 _timeBias). */
 typedef struct UnkAnimState {
     /* 0x00 */ char pad00[0x14];
     /* 0x14 */ s32 unk14;
+    /* 0x18 */ char pad18[0x20];
+    /* 0x38 */ f32 timeScale;
+    /* 0x3C */ char pad3C[4];
+    /* 0x40 */ s64 timeBias; /* local time = clock scaled by timeScale (units of 2^18) + this */
 } UnkAnimState;
 
 /* The animation's state list (igAnimationCombiner::_animationStateList): a count at 0x08 and
@@ -322,6 +327,8 @@ UnkScene *func_00335A00(UnkScene *scene, s32 flags);
 void pause__9AnimTrackFv(AnimTrack *track);
 void resume__9AnimTrackFv(AnimTrack *track);
 UnkAnimState *anim_track_last_state(AnimTrack *track);
+s32 func_003320F0(AnimTrack *track, s32 index, s64 time, s64 blend);
+bool func_001FF3B0(UnkAnim *combiner, igAnimation *animation, s32 combineMode, s32 transitionMode, s32 status, s32 *priorities, bool nextPriority, s64 blendDuration, f32 startRatio, f32 endRatio, s64 startTime);
 UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref);
 UnkSceneList *func_001E8A50(s32 arg0);
 void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
@@ -837,7 +844,60 @@ igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_create_anim);
 #endif
 
+#ifdef NON_MATCHING
+/* Sets an animation state's time scale keeping its local time: the bias takes the clock
+ * (in units of 2^18) scaled by the old scale less the clock scaled by the new one. */
+inline void state_set_time_scale(UnkAnimState *state, f32 scale) {
+    f32 now = (u32)(D_00493380 >> 18);
+
+    state->timeBias += (s64)(now * state->timeScale) << 18;
+    state->timeBias -= (s64)(now * scale) << 18;
+    state->timeScale = scale;
+}
+
+/* Starts animation `index` of the track's array on its combiner at `time` (blended over
+ * `blend`): returns 1 without a combiner or an animation there. Makes it the current one, sets
+ * the play mode 1, rebases the time on the clock, keeps the animation's length (0x80) and the
+ * start and end in frames, unpauses the track, resets the last state's time scale to 1 (its
+ * bias keeps the local time) and clears the sound cues; returns 0. */
+s32 func_003320F0(AnimTrack *track, s32 index, s64 time, s64 blend) {
+    igAnimation *anim;
+    UnkAnimState *state;
+    s32 priority;
+
+
+    if (track->holder._ptr == NULL) {
+        return 1;
+    }
+    anim = (igAnimation *)track->data[index]._ptr;
+    if (anim == NULL) {
+        return 1;
+    }
+    track->unk28 = index;
+    track->setMode(1);
+    priority = anim->_priority;
+    func_001FF3B0(track->holder->anim, anim, 1, 5, 2, &priority, false, blend, 0.0f, 1.0f, time);
+    track->timeBase = D_00493380;
+    track->unkA0 = 0;
+    track->ticks = time;
+    track->unk70 = time;
+    track->unk80 = anim->_duration;
+    track->unk90 = (f32)(time * 3 / 12500) / 4000.0f;
+    track->endFrame = (f32)(anim->_duration * 3 / 12500) / 4000.0f;
+    track->flags &= ~8;
+    state = anim_track_last_state(track);
+    state_set_time_scale(state, 1.0f);
+    track->cueSounds = NULL;
+    track->cueFrames = NULL;
+    track->cueSoundCount = 0;
+    track->cueFrameCount = 0;
+    track->cueSoundPos = 0;
+    track->cueFramePos = 0;
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003320F0);
+#endif
 
 /* Sets the track's range from start to end, given in frames (1/60 s), as nanoseconds. */
 s32 func_003322F0(Track *track, s32 arg, f32 start, f32 end) {
