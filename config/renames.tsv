@@ -1993,11 +1993,11 @@ func_0031EA60	layer2d_free_slot_below	function	read7	highest NULL unit slot belo
 func_0031EAB0	layer2d_free_slot	function	read7	highest NULL unit slot of 0x500, else -1
 func_0031EB70	layer2d_create	function	read7	new 0x1904 + layer2d_init into g_layer2d (proposed-names row, game10/types2)
 func_0031EBB0	layer2d_destroy	function	read7	layer2d_delete + free of g_layer2d, pointer cleared (proposed-names row)
-func_0031EC00	layer2d_unit_new_block	function	read7	new 0x10-byte block zeroed by func_0031EFE0 into unit->block
-func_0031EFE0	unit_block_init	function	read7	memset of the 0x10-byte UnkUnitBlock
-func_0031F010	unit_block_delete	function	read7	stops the block's animations, frees when (s16)flags > 0
-func_0031F070	unit_block_move_to	function	read7	anim_value_start on block x and y, ORs flags
-func_0031F0F0	unit_block_animate_value	function	read7	func_002B4E30 on block value from start to target over frames
+func_0031EC00	layer2d_unit_new_wave	function	read7	new zeroed 0x10-byte wave block (span, amplitude, phase) into unit 0xDC, read by func_0031EC60
+func_0031EFE0	unit_wave_init	function	read7	memset of the 0x10-byte wave block
+func_0031F010	unit_wave_delete	function	read7	stops the wave block's animations, frees when (s16)flags > 0
+func_0031F070	unit_wave_set_shape	function	read7	anim_value_start on the wave's span (0x04) and amplitude (0x08), ORs flags
+func_0031F0F0	unit_wave_set_phase	function	read7	func_002B4E30 on the wave phase (0x0C) from start to target over frames
 func_0031F700	colornode_set_color	function	read7	sets or animates one ColorChannel colour (type 2), marks dirty
 func_0031F820	colornode_mark_dirty	function	read7	animation callback of func_0031F700: node bits |= 1
 func_0031FA10	rgba_init	function	read7	empty out-of-line constructor of the 4-byte colour colornode_get_color uses
@@ -2042,3 +2042,5 @@ D_004FE0D8	g_scene_blend_bits	data	read7	blend bits 29-30 last applied by scene_
 D_00441A00	g_traversal_masks	data	read7	11 masks the scene's cull traversals get by index
 UnkDrawState	DrawCommand	type	read7	0x30-byte draw command of g_scene (only this unit defines it)
 UnkFogSet	FogSet	type	read7	the scene's fog g_fog_set
+func_0031EC60	layer2d_draw_wave_unit	function	read7	draw type 1: triangle strip of (width + 1) columns offset by amplitude * sin(phase + i * span / (n - 1)) (m2c draft, asm)
+func_003230F0	sprite_draw	function	read7	one UnkSprite: corners through func_00316A20, then a list-63 quad with callback func_00322FC0 or a direct draw (m2c draft, asm)

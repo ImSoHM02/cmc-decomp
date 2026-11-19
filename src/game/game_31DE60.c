@@ -458,7 +458,7 @@ void func_0031EBB0(void) {
     g_layer2d = NULL;
 }
 
-/* Gives a unit a new zeroed 0x10-byte animated block (unit 0xDC) and returns it. */
+/* Gives a unit a new zeroed wave block (unit 0xDC: span, amplitude, phase) and returns it. */
 UnkUnitBlock *func_0031EC00(Layer2DUnit *unit) {
     UnkUnitBlock *mem = (UnkUnitBlock *)operator_new(0x10);
     UnkUnitBlock *block = mem;
@@ -472,17 +472,17 @@ UnkUnitBlock *func_0031EC00(Layer2DUnit *unit) {
     return unit->block;
 }
 
-/* Draws a type-1 draw command's unit (asm only; it allocates a buffer, fills it through
- * func_00316A20 and queues it with func_00322500). */
+/* Draws a wave unit (draw type 1) as a triangle strip of width + 1 columns, each moved by
+ * amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04); asm only, from the m2c draft. */
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031EC60);
 
-/* Zeroes an animated block and returns it. */
+/* Zeroes a wave block and returns it. */
 UnkUnitBlock *func_0031EFE0(UnkUnitBlock *block) {
     memset(block, 0, 0x10);
     return block;
 }
 
-/* Stops the block's animations and frees it when `flags` asks (deleting destructor form). */
+/* Stops the wave block's animations and frees it when `flags` asks (deleting destructor form). */
 UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags) {
     if (block) {
         func_002B6000((u32)block, (u32)(block + 1));
@@ -493,14 +493,14 @@ UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags) {
     return block;
 }
 
-/* Animates the block's x and y towards the given values and sets `flags` in its flags. */
+/* Animates the wave's span (block x) and amplitude (block y) and sets `flags` in its flags. */
 void func_0031F070(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags) {
     block->flags |= flags;
     anim_value_start(&block->x, &x, arg1, 7, arg2);
     anim_value_start(&block->y, &y, arg1, 7, arg2);
 }
 
-/* Animates the block's value from `start` to `target` over `frames` (sets it at once when 0). */
+/* Animates the wave's phase (block value) from `start` to `target` over `frames` (at once when 0). */
 void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode) {
     func_002B6000((u32)&block->value, (u32)(block + 1));
     if (frames == 0) {
@@ -509,7 +509,9 @@ void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 m
     func_002B4E30((u32)&block->value, 0, (u32)&start, (u32)&target, 7, 0, mode, frames);
 }
 
-/* Builds the units of script op 415E10_9 from the table D_00416AE0 (asm only; not read). */
+/* Sets up, colours and shows layer units (layer2d_unit_setup, layer2d_unit_set_color,
+ * layer2d_unit_show) for script op 415E10_9, starting from the table D_00416AE0; asm only, not
+ * read further, so unnamed. */
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F1A0);
 
 /* Sets one colour node's colour, or animates it over `frames` (packed: count and mode, see
@@ -1521,5 +1523,7 @@ s32 func_00322FC0(UnkDrawState *state) {
     return 0;
 }
 
-/* Draws the screen sprites (asm only; not read). */
+/* Draws one screen sprite: transforms its corners when 0x30 has any of bits 0xB, writes its four
+ * vertices, then queues a quad on list 63 with func_00322FC0 as callback when it has no vertex
+ * array of its own (0xA0), else draws it at once (asm only; from the m2c draft). */
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003230F0);
