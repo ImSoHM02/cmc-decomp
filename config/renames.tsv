@@ -382,3 +382,5 @@ func_003B92B0	file_queue_remove	function	game27
 func_003BAE10	iop_alloc_or_hang	function	game27	
 func_003BAD20	movie_buffers_destroy	function	game27	
 func_003BBC50	movie_read_pump	function	game27	
+# tagref2, 2026-11-20
+func_0021CA90	ig_resolve_opened_file_name	function	tagref2	free function (extern "C"): resolves name through the path resolver at D_00473D98 (vfunc54), opens it with an igFile in mode "r" (vfunc5C), returns the opened file name as a new igStringObj or NULL; caller-visible behaviour from the guarded body, 2 lines from exact
