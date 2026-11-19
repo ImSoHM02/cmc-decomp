@@ -3,8 +3,11 @@
 #include "game/layer2d.h"
 #include "game/battle.h"
 
-/* Event-script opcode handlers for the battle screen's objects (docs/game-engine.md, "Event
- * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
+/* Event-script opcode handlers for the battle screen's objects, the 64 slots of the battle
+ * manager g_battle_mgr (create, move, place relative to another, layer, fit the message window,
+ * attach to an actor), and the side records; entries 15-45 and 47-61 of jtbl_00416100 only
+ * return 1. See docs/game-engine.md, "Event scripts". Compiled as C++, so the func_XXXXXXXX
+ * names are declared extern "C" below. */
 
 typedef struct UnkVec4 {
     /* 0x00 */ f32 x;
@@ -66,6 +69,8 @@ s32 actor_resolve_code(u8 arg0, s32 arg1);
 
 }
 
+/* Recreates manager object op[0] at (op[1..2], op[3..4]) with message op[5..6] of group 0xF as its
+ * text (func_00305BF0, func_00306310) and sets its flags bit 1. Returns 1. */
 s32 script_op_416100_0(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 a = (u16)((op[2] << 8) | op[1]);
@@ -84,6 +89,8 @@ s32 script_op_416100_0(void) {
     return 1;
 }
 
+/* Calls func_003061A0 on object op[0] with the signed x, y at op[1..4] and the operands op[5..10]
+ * (script_op_416100_9 passes position + delta there, so probably a move to x, y). Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_416100_1(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -103,6 +110,8 @@ s32 script_op_416100_1(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_1);
 #endif
 
+/* Calls func_003060A0(obj, op[1]) on object op[0]; the manager uses that call to stop an object
+ * before deleting it, so op[1] is probably a stop mode. Returns 1. */
 s32 script_op_416100_2(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
@@ -114,12 +123,15 @@ s32 script_op_416100_2(void) {
     return 1;
 }
 
+/* Removes manager object op[0] (func_00305D00: object, message window and side record). Returns 1. */
 s32 script_op_416100_3(void) {
     func_00305D00(g_battle_mgr, script_resolve_ref(g_script_data.code[g_script_data.pos]));
     g_script_data.pos += 1;
     return 1;
 }
 
+/* Calls func_00309BE0 on object op[0] with op[5..6], the 32-bit op[7..10] and op[1..2], op[3..4]
+ * as 8.8 fixed-point floats. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_416100_4(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -136,6 +148,7 @@ s32 script_op_416100_4(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_4);
 #endif
 
+/* Calls func_00309C80 on object op[0] with op[1] and the 16-bit op[2..3], op[4..5]. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_416100_5(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -154,6 +167,7 @@ s32 script_op_416100_5(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_5);
 #endif
 
+/* Sets bit 2 of object op[0]'s flags. Returns 1. */
 s32 script_op_416100_6(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(g_script_data.code[g_script_data.pos])];
 
@@ -164,6 +178,7 @@ s32 script_op_416100_6(void) {
     return 1;
 }
 
+/* Moves object op[0] to layer op[1] (func_00309B60). Returns 1. */
 s32 script_op_416100_7(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 a = op[1];
@@ -226,6 +241,8 @@ s32 script_op_416100_9(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_9);
 #endif
 
+/* Calls func_00309C40 on object op[0] with op[1..2] << 16 and the signed op[3], then
+ * func_003066B0. Returns 1. */
 s32 script_op_416100_10(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 a = (u16)(op[1] | (op[2] << 8)) << 16;
@@ -285,6 +302,8 @@ s32 script_op_416100_11(void) {
     return 1;
 }
 
+/* Resizes object op[0]'s message window to the width and height of its text, at least
+ * op[1..2] by op[3..4] (msg_text_width, msg_text_height, msg_window_resize). Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_416100_12(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -313,6 +332,7 @@ s32 script_op_416100_12(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_12);
 #endif
 
+/* Stores a free manager object id (battle_find_free_obj) in script reference op[0]. Returns 1. */
 s32 script_op_416100_13(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -321,6 +341,9 @@ s32 script_op_416100_13(void) {
     return 1;
 }
 
+/* Attaches object op[0] to the actor op[1] resolves to: sets its flag 0x10 (follow the actor,
+ * see func_00306490 in the handbook), stores the actor byte and places its animation at the
+ * signed offset op[2..5] with op[6..11]. Returns 1. */
 s32 script_op_416100_14(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 kind;

@@ -5,9 +5,12 @@
 #include "game/options.h"
 #include "alchemy/igVisualContext.h"
 
-/* Event-script opcode handlers for the battle screen's message panels and sounds
- * (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
- * declared extern "C" below. */
+/* Event-script opcode handlers for the battle screen, in sub-opcode groups each with its
+ * dispatcher (g_script_subop): the message panels (load and free message pages, show text and
+ * numbers, waits), the side displays, the script timer g_script_timer, the manager slots' text
+ * buffers, the option bits g_script_options and the scene (light fades and colour, rebuilding
+ * the scene objects). See docs/game-engine.md, "Event scripts". Compiled as C++, so the
+ * func_XXXXXXXX names are declared extern "C" below. */
 
 typedef struct UnkColor {
     u8 r, g, b, a;
@@ -210,6 +213,7 @@ s32 script_op_416200_1(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416200_1);
 #endif
 
+/* Clears message panel op[0]'s text buffer. Returns 1. */
 s32 script_op_416200_2(void) {
     msg_buf_clear(&g_battle_mgr->msgs->windows[g_script_data.code[g_script_data.pos]]->buf);
     g_script_data.pos += 1;
@@ -342,12 +346,14 @@ s32 script_op_416200_6(void) {
     return 1;
 }
 
+/* Resets message panel op[0] (msg_window_reset). Returns 1. */
 s32 script_op_416200_7(void) {
     msg_window_reset(g_battle_mgr->msgs->windows[g_script_data.code[g_script_data.pos]]);
     g_script_data.pos += 1;
     return 1;
 }
 
+/* Frees message page op[0] of the battle message table, the one script_op_416200_0 loads. Returns 1. */
 s32 script_op_416200_8(void) {
     msg_group_free(g_battle_mgr->msgs, g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
@@ -422,6 +428,7 @@ s32 script_op_416200_14(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416200_14);
 #endif
 
+/* Steps over one operand byte and does nothing else. Returns 1. */
 s32 script_op_416200_15(void) {
     g_script_data.pos += 1;
     return 1;
@@ -464,6 +471,8 @@ s32 script_op_416240_0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416240_0);
 #endif
 
+/* Calls func_003782D0 for side op[0] with the 16-bit op[1..2], op[3..4] and the colour
+ * op[5..8]. Returns 1. */
 s32 script_op_416240_1(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkColor color;
@@ -588,6 +597,7 @@ s32 script_op_416240_3(void) {
     return 1;
 }
 
+/* Clears side op[0]'s display (func_00378280). Returns 1. */
 s32 script_op_416240_4(void) {
     func_00378280(g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
@@ -669,6 +679,8 @@ s32 script_op_416240_6(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416240_6);
 #endif
 
+/* Stores the three 16-bit operands in D_00486672, D_00486676 and D_00486678 (order op[4..5],
+ * op[0..1], op[2..3]). Returns 1. */
 s32 script_op_416240_7(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u16 a = (op[5] << 8) | op[4];
@@ -710,6 +722,8 @@ s32 script_op_416260_2(void) {
     return 1;
 }
 
+/* Jumps through the offset after the opcode when g_script_timer is 0 or more, otherwise steps
+ * over it (sets the offset to 4). */
 s32 script_op_416260_3(void) {
     if (!(g_script_data.timer < 0.0f)) {
         return script_jump_table(0, 2);
@@ -718,6 +732,8 @@ s32 script_op_416260_3(void) {
     return 1;
 }
 
+/* Jumps through the offset after the 16-bit operand while g_script_timer is below that operand,
+ * otherwise steps over both. */
 s32 script_op_416260_4(void) {
     if (g_script_data.timer < (s16)((g_script_data.code[3] << 8) | g_script_data.code[2])) {
         return script_jump_table(0, 4);
@@ -745,6 +761,8 @@ s32 script_op_416260_5(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416260_5);
 #endif
 
+/* Calls the handler for the current sub-opcode (g_script_subop) from jtbl_00416280: text buffers
+ * of the manager slots and object text reloads. */
 s32 func_002FB5F0(void) {
     return jtbl_00416280[g_script_data.args[0]]();
 }
@@ -781,18 +799,21 @@ s32 script_op_416280_0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_416280_0);
 #endif
 
+/* Reloads object op[0]'s message text (func_00306350). Returns 1. */
 s32 script_op_416280_1(void) {
     func_00306350(g_battle_mgr->objs[g_script_data.code[g_script_data.pos]]);
     g_script_data.pos += 1;
     return 1;
 }
 
+/* Same body as script_op_416280_1: reloads object op[0]'s message text. Returns 1. */
 s32 script_op_416280_2(void) {
     func_00306350(g_battle_mgr->objs[g_script_data.code[g_script_data.pos]]);
     g_script_data.pos += 1;
     return 1;
 }
 
+/* Sets bit 1 of object op[0]'s flags. Returns 1. */
 s32 script_op_416280_3(void) {
     g_battle_mgr->objs[g_script_data.code[g_script_data.pos]]->flags |= 2;
     g_script_data.pos += 1;
@@ -892,6 +913,7 @@ s32 script_op_4162C0_0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_4162C0_0);
 #endif
 
+/* Clears option byte 1 bits 3-5 of g_script_options (bit 5 is skipText). Returns 1. */
 s32 script_op_4162C0_1(void) {
     g_script_options.unk1_3 = 0;
     g_script_options.unk1_4 = 0;
@@ -899,6 +921,8 @@ s32 script_op_4162C0_1(void) {
     return 1;
 }
 
+/* When option byte 1 bit 6 is set, starts scene_light_fade(1, 60) and returns 0x80 until
+ * func_002A9B80() reports it done; otherwise returns 1 at once. */
 s32 script_op_4162C0_2(void) {
     if (!g_script_options.unk1_6) {
         return 1;
@@ -921,6 +945,7 @@ s32 script_op_scene(void) {
     return jtbl_004162D0[g_script_data.args[0]]();
 }
 
+/* Starts scene_light_fade(op[0], op[1..2]). Returns 1. */
 s32 script_op_4162D0_0(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -929,10 +954,13 @@ s32 script_op_4162D0_0(void) {
     return 1;
 }
 
+/* Waits for the scene fade: returns 0x80 until func_002A9B80() reports it done, then 1. */
 s32 script_op_4162D0_1(void) {
     return func_002A9B80() != 0 ? 1 : 0x80;
 }
 
+/* Sets the scene's light 7 colour to op[1..4] over op[5..6] frames; op[0] picks the mode byte
+ * 0x18474 (0x80, with an immediate colour when the time is non-zero, or 0x40). Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4162D0_2(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -967,16 +995,20 @@ s32 script_op_4162D0_3(void) {
     return 1;
 }
 
+/* Steps over nine operand bytes and does nothing else. Returns 1. */
 s32 script_op_4162D0_4(void) {
     g_script_data.pos += 9;
     return 1;
 }
 
+/* Steps over seven operand bytes and does nothing else. Returns 1. */
 s32 script_op_4162D0_5(void) {
     g_script_data.pos += 7;
     return 1;
 }
 
+/* op[0] == 0 calls func_0036EB50 and func_0033C3D0, otherwise func_0033C380 and
+ * func_0036EB00: a pair of on/off switches whose subject is not known yet. Returns 1. */
 s32 script_op_4162D0_6(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         func_0036EB50();
@@ -989,6 +1021,9 @@ s32 script_op_4162D0_6(void) {
     return 1;
 }
 
+/* Multi-step: deletes the scene objects (scene_objects_delete until it returns 0), counts steps
+ * 1-4, then at step 5 runs func_002F1610, recreates them (scene_objects_create) and calls three
+ * virtuals of g_scene->unk94 16 times. Returns 0x80 while working and 0x81 when done. */
 s32 script_op_4162D0_7(void) {
     u16 step = g_script_data.step;
     s32 i;
