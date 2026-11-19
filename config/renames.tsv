@@ -2002,3 +2002,39 @@ func_0032E550	board_actors_destroy	function	read9	__destroy_arr over the 32 acto
 func_0032E5B0	actor_init	function	read9	the actor's constructor (handbook 3.11, actor1): pose part, matrix 0x178, 0x1C0/0x1B8, id list 0x210; read2 ruling `<type>_init`
 func_0032E600	actor_pose_init	function	read9	constructs the part at 0 of an actor: identity matrix at 0x34; only caller actor_init
 D_00503240	g_attack_streak	data	read9	s16 per side, moved by 100 - chance on a hit and -chance on a miss in func_0032C2A0, forcing the outcome past +-150
+func_0032E640	battle_card_find	function	read9	first of the 32 battle card records with flag 1 whose byte 2 is n, else 0xFF
+func_0032E9E0	refarray_copy	function	read9	grows the array to `from`'s count and copies its references (refarray_set's growth)
+func_0032F180	reset__8UnkTrackFv	function	read9	slot 0x8 of __vt__8UnkTrack; called first by both derived resets; read1 ruling (members mangled)
+func_0032F4B0	track_passing_frame	function	read9	1 when `time` lies between the track's time (virtual getTime) less g_frame_time and its time
+func_0032F510	track_check_end	function	read9	1 when the next frame passes the end at 0x94, -1 when the play mode is not 1, else 0; polled by the script wait opcodes
+func_00331060	track_set_alpha	function	read9	sets or animates colour byte 3 at 0x40 (handbook 3.11)
+func_00331140	track_play_cues	function	read9	plays the u16 sound ids at 0x44 at the frames at 0x48 through func_002FF330 (handbook 3.11)
+func_00331570	reset__13UnkTimedTrackFv	function	read9	slot 0x8 of D_0046E270: base reset, target dropped, func_002B6000 on the track
+func_003315E0	getTime__13UnkTimedTrackFv	function	read9	slot 0xC of D_0046E270: the nanosecond time at 0x68 in frames
+func_00331630	setMode__13UnkTimedTrackFUi	function	read9	slot 0x14 of D_0046E270: flags & ~0x23 | mode
+func_00331650	setSpeed__13UnkTimedTrackFf	function	read9	slot 0x18 of D_0046E270: speed at 0x98
+func_00331D80	reset__12UnkAnimTrackFv	function	read9	slot 0x8 of D_0046E230: base reset, holder dropped, func_002B6000 on the track
+func_00331DF0	getTime__12UnkAnimTrackFv	function	read9	slot 0xC of D_0046E230: the nanosecond time at 0x68 in frames
+func_00331F20	setSpeed__12UnkAnimTrackFf	function	read9	slot 0x18 of D_0046E230: speed at 0x98, returned
+func_003324D0	pause__12UnkAnimTrackFv	function	read9	slot 0x28 of D_0046E230: every animation state's status to 1, flag 8 (handbook 3.11)
+func_00332530	resume__12UnkAnimTrackFv	function	read9	slot 0x2C of D_0046E230: clears the last state's status and flag 8 (handbook 3.11)
+func_00332570	anim_track_last_state	function	read9	the last non-null state of the animation's state list
+func_00331F40	anim_track_create_anim	function	read9	builds the holder's animation, binds its two outputs, pauses the track; returns the animation
+func_00333090	clip_update	function	read9	only caller stage_update; releases a finished clip (0x800), clears the state bits of a clip with 0x20|0x40
+func_003330F0	clip_unlock	function	read9	clears bit 31 (the lock clip_release tests) and ticks a clip that has no wait
+func_00333140	clip_object	function	read9	clip->refs->data[index]
+func_00335730	lightset_clear_anims	function	read9	func_002B6000 over each of the set's two lights (gametwin2)
+func_00335580	lightset_remove_light	function	read9	drops light `index` from the 22 attribute lists of the set, then destroys it (gamefree10)
+func_00335150	lightset_delete	function	read9	the light set's deleting destructor written out (gamefree10); read2 ruling `<type>_delete`
+func_00334D60	light_delete	function	read9	the light's deleting destructor (animations cleared, references released); read2 ruling
+func_00336300	stage_entry_queue	function	read9	called by every stage_entry_create* with the new entry; queues it on the stage renderer (g_stage + 0x7610, virtual 0x60) with the request at 0x134
+UnkTrack	Track	type	read9	include/game/track.h; the base track (vtable __vt__8UnkTrack): time, speed, flags, cues
+UnkTimedTrack	TimedTrack	type	read9	game_32E630; vtable D_0046E270, drives a target object's time
+UnkAnimTrack	AnimTrack	type	read9	game_32E630; vtable D_0046E230, plays an igAnimationCombiner through its holder
+UnkRefArray	RefArray	type	read9	include/game/track.h; growable array of object references with an owner reference
+UnkClip	Clip	type	read9	include/game/track.h; the 320 0x58-byte clips of g_stage (rename5)
+UnkTimeTarget	TimeTarget	type	read9	game_32E630; the object at a timed track's 0xA8 whose virtual 0x94 takes the time
+UnkAnimHolder	AnimHolder	type	read9	game_32E630; the object at an animation track's 0xA8 holding its animation
+UnkBuffers	ShaderBuffers	type	read9	include/game/track.h; a track's igSimpleShader buffers at 0x54 (func_0033C090)
+D_0046E270	__vt__13UnkTimedTrack	data	read9	the timed track's vtable (stored by func_00331340)
+D_0046E230	__vt__12UnkAnimTrack	data	read9	the animation track's vtable (stored by func_00331C80)

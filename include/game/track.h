@@ -92,21 +92,21 @@ public:
     /* 0x38 */ s32 unk38;
     /* 0x3C */ void *unk3C;
     /* 0x40 */ UnkColor color;
-    /* 0x44 */ u16 *list44;
-    /* 0x48 */ u16 *list48;
-    /* 0x4C */ u16 unk4C;
-    /* 0x4E */ u16 unk4E;
-    /* 0x50 */ u16 unk50;
-    /* 0x52 */ u16 unk52;
+    /* 0x44 */ u16 *cueSounds; /* sound ids, 0xFFFF ends the list */
+    /* 0x48 */ u16 *cueFrames; /* the frames the sounds start at */
+    /* 0x4C */ u16 cueSoundCount;
+    /* 0x4E */ u16 cueFrameCount;
+    /* 0x50 */ u16 cueSoundPos;
+    /* 0x52 */ u16 cueFramePos; /* 0xFFFF: the list has ended */
     /* 0x54 */ UnkBuffers buffers;
     /* 0x64 */ char pad64[4];
     /* 0x68 */ s64 ticks;
     /* 0x70 */ s64 unk70;
-    /* 0x78 */ s64 unk78;
+    /* 0x78 */ s64 timeBase; /* time less the clock D_00493380 */
     /* 0x80 */ s64 unk80;
     /* 0x88 */ s64 unk88;
     /* 0x90 */ f32 unk90;
-    /* 0x94 */ f32 unk94;
+    /* 0x94 */ f32 endFrame; /* the end in frames (-1 for none) */
     /* 0x98 */ f32 speed;
     /* 0x9C */ f32 unk9C; /* script_op_4157B0_39 stores a script value here */
     /* 0xA0 */ s32 unkA0;
