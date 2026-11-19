@@ -1,3 +1,7 @@
+/* The animation side of g_anim2d, the 2D animations of game_36EB00: creating, copying and
+ * freeing its 32 animations, each frame's key stream, the instances keys act on, resource
+ * groups, sort keys and drawing. From func_003777B0 on it holds small actor and board helpers
+ * (flags, stage entry sync, cell positions, alpha, clip slots). */
 #include "common.h"
 #include "game/actor.h"
 #include "game/stage.h"
@@ -5,15 +9,16 @@
 #include "string.h"
 #include "game/layer2d.h"
 extern "C" {
-void anim2d_key_array_grow(u32 ***states, u32 *count, u32 newCount);
+void anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
 }
-/* A voice of a key item's list (view): bit 0 of flags in use, bit 1 linked; the object it plays
- * on is `kind` (0: a 2D-layer unit, 1: an entry of D_005032D0, 2: a key item) number `index`. */
+/* An instance of an animation (view of game_36EB00's Anim2DInst): flags bit 0 in use, bit 1
+ * linked; its object is `kind` (0: a g_layer2d unit, 1: an image2d object of D_005032D0,
+ * 2: an animation of g_anim2d) number `index`. */
 typedef struct UnkVoice373 {
     /* 0x0 */ u32 flags;
     /* 0x4 */ u8 kind;
     /* 0x5 */ char pad5[2];
-    /* 0x7 */ u8 priority;
+    /* 0x7 */ u8 parentId; /* the id (Anim2DInst 0x05) of the instance it follows */
     /* 0x8 */ char pad8[2];
     /* 0xA */ u16 index;
 } UnkVoice373;
@@ -22,19 +27,20 @@ typedef struct UnkParented {
     /* 0x00 */ char pad00[0x34];
     /* 0x34 */ void *parent;
 } UnkParented;
-extern "C" u32 anim2d_inst_array_grow(void ***voices, u32 *count, u32 newCount);
+extern "C" u32 anim2d_inst_array_grow(void ***insts, u32 *count, u32 newCount);
 typedef struct UnkKeyRec {
     /* 0x0 */ char padRec[7];
     /* 0x7 */ u8 flags7;
     /* 0x8 */ char padRec8[8];
 } UnkKeyRec;
 typedef struct UnkBoardSize373 {
-    /* 0x0 */ u8 w;
+    /* 0x0 */ u8 width;
 } UnkBoardSize373;
+/* g_board (view): the current grid's width. */
 typedef struct UnkBoard373 {
     /* 0x00 */ u32 flagsBoard;
-    /* 0x04 */ UnkBoardSize373 *sizes[8];
-    /* 0x24 */ s32 size;
+    /* 0x04 */ UnkBoardSize373 *grids[8];
+    /* 0x24 */ s32 gridIndex;
 } UnkBoard373;
 typedef struct UnkVec4f373 {
     f32 x, y, z, w;
@@ -50,25 +56,26 @@ typedef struct UnkRefSlots {
     /* 0x108 */ UnkRefObj *slots[1];
 } UnkRefSlots;
 extern "C" void func_00377DB0(UnkRefSlots *owner, s32 i);
+/* An animation of g_anim2d seen through its instance and key arrays, data and camera bytes. */
 typedef struct UnkVoiceBank {
     /* 0x00 */ char padBank[0x38];
     /* 0x38 */ u32 flags; /* 0x20000000: holds a manager object */
-    /* 0x3C */ void **voices; /* anim2d_inst_find_id's array */
-    /* 0x40 */ u32 **states; /* bit 0 of each first word */
-    /* 0x44 */ u32 voiceCount;
-    /* 0x48 */ u32 stateCount;
+    /* 0x3C */ void **insts; /* anim2d_inst_find_id's array */
+    /* 0x40 */ u32 **keys; /* bit 0 of each first word */
+    /* 0x44 */ u32 instCount;
+    /* 0x48 */ u32 keyCount;
     /* 0x4C */ char padBank4C[0x80];
     /* 0xCC */ s32 obj; /* an object of g_battle_mgr, -1 when none */
     /* 0xD0 */ void *unkD0; /* freed with func_0014F610 */
     /* 0xD4 */ char padBankD4[0x11];
     /* 0xE5 */ u8 camCount; /* camera nodes of g_camera_nodes */
     /* 0xE6 */ char padBankE6[0xA];
-    /* 0xF0 */ s32 ready;
-    /* 0xF4 */ s32 unkF4;
+    /* 0xF0 */ s32 data; /* the animation data (Anim2D.data); 0 when none is loaded */
+    /* 0xF4 */ s32 dataPos;
     /* 0xF8 */ u8 *camUsed; /* one byte per camera node */
 } UnkVoiceBank;
-extern "C" void *anim2d_inst_find_id(void **voices, u32 count, u8 priority);
-extern "C" void *anim2d_inst_find_order(void **voices, u32 count, u8 priority);
+extern "C" void *anim2d_inst_find_id(void **insts, u32 count, u8 id);
+extern "C" void *anim2d_inst_find_order(void **insts, u32 count, u8 id);
 extern "C" void func_003760D0(struct Anim2D *item);
 typedef struct Anim2DMgr {
     /* 0x00 */ struct Anim2D *items[32];
@@ -79,9 +86,9 @@ extern "C" void store_s32(s32 *slot, s32 value);
 extern "C" s32 file_queue_free(s32 handle);
 typedef struct UnkKeySlots {
     /* 0x00 */ char padSlots[0x38];
-    /* 0x38 */ s32 key38;
+    /* 0x38 */ s32 unitKey;
     /* 0x3C */ char padSlots3C[0x3C];
-    /* 0x78 */ s32 key78;
+    /* 0x78 */ s32 imageKey;
 } UnkKeySlots;
 typedef struct UnkEntryA8 {
     /* 0x00 */ char data[0xA8];
@@ -96,8 +103,8 @@ typedef struct UnkEntryList {
 
 extern "C" void func_00374520(struct Anim2D *item);
 
-/* A transform at the start of a key item and at 0x60 (view): func_002AFD20 resets it and
- * func_00373C20 then sets z to 318 and clears the link. */
+/* A transform at the start of an animation and at 0x60 (view): change bits at 0x30, parent at
+ * 0x34. func_002AFD20 resets it and func_00373C20 then sets z to 318 and clears the parent. */
 typedef struct UnkKeyXform {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ f32 z;
@@ -108,7 +115,7 @@ typedef struct UnkKeyXform {
 
 extern "C" void func_002AFD20(UnkKeyXform *xform);
 
-/* A key item of g_anim2d (view, as game_36EB00's Anim2D): flags at 0x38. Deleted with
+/* An animation of g_anim2d (view, as game_36EB00's Anim2D): flags at 0x38. Deleted with
  * func_00374520 as its destructor and func_0014F780 as its operator delete. */
 typedef struct Anim2D {
     ~Anim2D() { func_00374520(this); }
@@ -116,23 +123,23 @@ typedef struct Anim2D {
 
     /* 0x00 */ UnkKeyXform xform;
     /* 0x38 */ u32 flags;
-    /* 0x3C */ void **voices; /* sorted with anim2d_inst_compare_id while flags bit 11 is set */
-    /* 0x40 */ void **unk40; /* UnkVoiceBank.states */
-    /* 0x44 */ u32 voiceCount;
-    /* 0x48 */ u32 unk48;
+    /* 0x3C */ void **insts; /* sorted with anim2d_inst_compare_id while flags bit 11 is set */
+    /* 0x40 */ void **keys; /* UnkVoiceBank.keys */
+    /* 0x44 */ u32 instCount;
+    /* 0x48 */ u32 keyCount;
     /* 0x4C */ s32 time;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ f32 unk54;
     /* 0x58 */ s32 unk58;
     /* 0x5C */ s32 unk5C;
     /* 0x60 */ UnkKeyXform xform60;
-    /* 0x98 */ s32 unk98; /* set by func_00373890 only while flags bit 0 is set */
-    /* 0x9C */ s32 unk9C;
+    /* 0x98 */ s32 layer; /* set by func_00373890 only while flags bit 0 is set */
+    /* 0x9C */ s32 sortKey;
     /* 0xA0 */ f32 speed;
     /* 0xA4 */ u8 color[4]; /* 0xCD, 0xCD, 0xCD, 0x80 from func_00377430 */
     /* 0xA8 */ s32 unkA8;
     /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ s32 keyB0; /* set with store_s32 */
+    /* 0xB0 */ s32 listNode; /* set with store_s32 */
     /* 0xB4 */ char padB4[4];
     /* 0xB8 */ s32 unkB8;
     /* 0xBC */ struct Anim2D *ownerBC;
@@ -143,23 +150,23 @@ typedef struct Anim2D {
     /* 0xD0 */ s32 unkD0;
     /* 0xD4 */ s32 unkD4;
     /* 0xD8 */ s32 unkD8;
-    /* 0xDC */ s32 keyDC;
+    /* 0xDC */ s32 dataId;
     /* 0xE0 */ char padE0[4];
-    /* 0xE4 */ u8 unkE4;
-    /* 0xE5 */ u8 byteCount;
+    /* 0xE4 */ u8 rate;
+    /* 0xE5 */ u8 camCount;
     /* 0xE6 */ u16 unkE6;
     /* 0xE8 */ u16 unkE8;
     /* 0xEA */ char padEA[2];
     /* 0xEC */ u32 dataSize;
     /* 0xF0 */ void *data;
-    /* 0xF4 */ s32 unkF4;
-    /* 0xF8 */ u8 *bytes;
-    /* 0xFC */ s32 unkFC;
+    /* 0xF4 */ s32 dataPos;
+    /* 0xF8 */ u8 *camUsed; /* one byte per camera node of g_camera_nodes */
+    /* 0xFC */ s32 resCount;
     /* 0x100 */ struct UnkKeyRec *res;
-    /* 0x104 */ s32 unk104;
-    /* 0x108 */ void *unk108;
-    /* 0x10C */ s32 unk10C;
-    /* 0x110 */ void *unk110;
+    /* 0x104 */ s32 subCount;
+    /* 0x108 */ void *subs;
+    /* 0x10C */ s32 groupCount;
+    /* 0x110 */ void *groups;
     /* 0x114 */ char unk114[2];
     /* 0x116 */ char pad116[2];
 } Anim2D;
@@ -202,6 +209,8 @@ s32 func_003B8580(s32 handle, s32 mask, s32 arg2);
 
 }
 
+/* Sets (on != 0) or clears flag 2 of the animation; script_op_anim2d_enable's body. What
+ * flag 2 does is not known yet. */
 void func_00373860(Anim2D *item, s32 on) {
     if (on) {
         item->flags |= 2;
@@ -210,35 +219,44 @@ void func_00373860(Anim2D *item, s32 on) {
     }
 }
 
+/* Sets the scene list the animation is drawn in (0x98, func_00377720), while it is active. */
 extern "C" void func_00373890(Anim2D *item, s32 value) {
     if (item->flags & 1) {
-        item->unk98 = value;
+        item->layer = value;
     }
 }
 
+/* Sets the animation's sort key (0x9C) and stores it in the object of each active instance:
+ * a g_layer2d unit's key (func_00373B20), an image2d object's key (func_00373AF0) or, for a
+ * nested animation, through this function again. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003738B0);
 
+/* Returns item i of an item table (g_anim2d's items). */
 extern "C" s32 func_00373AE0(s32 *table, s32 i) {
     return table[i];
 }
 
+/* Stores an image2d object's sort key (0x78) through store_s32. */
 extern "C" void func_00373AF0(UnkKeySlots *obj, s32 value) {
-    store_s32(&obj->key78, value);
+    store_s32(&obj->imageKey, value);
 }
 
+/* Returns entry i of D_005032D0's image2d objects. */
 extern "C" UnkEntryA8 *func_00373B00(UnkEntryList *list, s32 i) {
     return &list->entries[i];
 }
 
+/* Stores a g_layer2d unit's sort key (0x38) through store_s32. */
 extern "C" void func_00373B20(UnkKeySlots *obj, s32 value) {
-    store_s32(&obj->key38, value);
+    store_s32(&obj->unitKey, value);
 }
 
+/* Returns unit i of a unit table (g_layer2d's units). */
 extern "C" s32 func_00373B30(s32 *table, s32 i) {
     return table[i];
 }
 
-/* A key item's flags (view): the high half is set (mode > 0), cleared (mode 0) or replaced
+/* An animation's flags (view): the high half is set (mode > 0), cleared (mode 0) or replaced
  * (mode < 0) from `bits`; 0x1000000 and 0x2000000 are passed on to func_002B02D0 and
  * func_002B0360, and either of them marks 0x30 bits 0-1. */
 typedef struct UnkKeyFlags373 {
@@ -251,6 +269,8 @@ typedef struct UnkKeyFlags373 {
 extern "C" void func_002B02D0(UnkKeyFlags373 *obj, u32 on);
 extern "C" void func_002B0360(UnkKeyFlags373 *obj, u32 on);
 
+/* Sets (mode > 0), clears (mode 0) or replaces (mode < 0) the high half of an active
+ * animation's flags from `bits`, and passes bits 24 and 25 on to its transform. */
 extern "C" void func_00373B40(UnkKeyFlags373 *obj, u32 bits, s32 mode) {
     if (!(obj->flags & 1)) {
         return;
@@ -280,15 +300,16 @@ static inline void UnkKeyXform_reset(UnkKeyXform *xform) {
     xform->link = NULL;
 }
 
-/* Sets a key item up unless it is in use (flags bit 0): its fields cleared, the transform at
- * 0x60 linked to the item, grey colour, the key at 0xB0 cleared and its own transform reset. */
+/* Sets an animation up unless it is in use (flags bit 0): its fields cleared, the transform at
+ * 0x60 parented to the animation, grey colour, the list node at 0xB0 cleared and its own
+ * transform reset. */
 extern "C" void func_00373C20(Anim2D *item) {
     if (!(item->flags & 1)) {
         item->flags = 0;
-        item->voices = NULL;
-        item->unk40 = 0;
-        item->voiceCount = 0;
-        item->unk48 = 0;
+        item->insts = NULL;
+        item->keys = 0;
+        item->instCount = 0;
+        item->keyCount = 0;
         item->time = 0;
         item->unk50 = 0;
         item->unk54 = 0.0f;
@@ -296,8 +317,8 @@ extern "C" void func_00373C20(Anim2D *item) {
         item->unk5C = 0;
         UnkKeyXform_reset(&item->xform60);
         item->xform60.link = item;
-        item->unk98 = 0;
-        item->unk9C = -1;
+        item->layer = 0;
+        item->sortKey = -1;
         item->speed = 1.0f;
         item->unkC0 = -1.0f;
         item->unkC4 = -1.0f;
@@ -306,21 +327,21 @@ extern "C" void func_00373C20(Anim2D *item) {
         item->unkD0 = 0;
         item->unkD4 = 0;
         item->unkD8 = 0;
-        item->keyDC = 0;
-        item->unkE4 = 30;
-        item->byteCount = 0;
+        item->dataId = 0;
+        item->rate = 30;
+        item->camCount = 0;
         item->unkE6 = 0;
         item->unkE8 = 0;
         item->dataSize = 0;
         item->data = NULL;
-        item->unkF4 = 0;
-        item->bytes = NULL;
-        item->unkFC = 0;
+        item->dataPos = 0;
+        item->camUsed = NULL;
+        item->resCount = 0;
         item->res = NULL;
-        item->unk104 = 0;
-        item->unk108 = 0;
-        item->unk10C = 0;
-        item->unk110 = 0;
+        item->subCount = 0;
+        item->subs = 0;
+        item->groupCount = 0;
+        item->groups = 0;
         item->color[0] = 0xCD;
         item->color[1] = 0xCD;
         item->color[2] = 0xCD;
@@ -329,13 +350,16 @@ extern "C" void func_00373C20(Anim2D *item) {
         item->unkAC = 0;
         item->unkB8 = 5;
         item->ownerBC = item;
-        item->keyB0 = -1;
-        store_s32(&item->keyB0, -1);
+        item->listNode = -1;
+        store_s32(&item->listNode, -1);
         memset(item->unk114, 0, 2);
         UnkKeyXform_reset(&item->xform);
     }
 }
 
+/* Loads animation data id *id into an unused item: allocates and fills its data, its resource,
+ * sub-animation and group arrays (anim2d_res_construct, func_00370EC0). Only the outline is
+ * read from the assembly. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373D60);
 
 extern "C" void *operator_new(u32 size);
@@ -349,31 +373,31 @@ extern "C" void func_00374410(Anim2D *item, Anim2D *src) {
         func_00374520(item);
     }
     item->flags = 0x4001;
-    item->keyDC = src->keyDC;
+    item->dataId = src->dataId;
     item->dataSize = src->dataSize;
     item->data = operator_new(item->dataSize);
     memcpy(item->data, src->data, item->dataSize);
     item->unkE6 = src->unkE6;
     item->unkE8 = src->unkE8;
-    item->unkE4 = src->unkE4;
+    item->rate = src->rate;
     item->unk54 = src->unk54;
-    item->byteCount = src->byteCount;
-    item->bytes = (u8 *)operator_new(item->byteCount);
-    for (i = 0; i < item->byteCount; i++) {
-        item->bytes[i] = src->bytes[i];
+    item->camCount = src->camCount;
+    item->camUsed = (u8 *)operator_new(item->camCount);
+    for (i = 0; i < item->camCount; i++) {
+        item->camUsed[i] = src->camUsed[i];
     }
-    item->unkFC = src->unkFC;
+    item->resCount = src->resCount;
     item->res = src->res;
-    item->unk104 = src->unk104;
-    item->unk108 = src->unk108;
-    item->unk10C = src->unk10C;
+    item->subCount = src->subCount;
+    item->subs = src->subs;
+    item->groupCount = src->groupCount;
 }
 
 extern "C" {
-void func_00376D60(struct UnkVoiceBank *bank);
-s32 func_00376F60(struct UnkVoiceBank *bank);
+void func_00376D60(struct UnkVoiceBank *anim);
+s32 func_00376F60(struct UnkVoiceBank *anim);
 void func_002B6000(u32 start, u32 end);
-void anim2d_inst_array_free(void ***voices, u32 *count);
+void anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
 s32 func_00374750(Anim2D *item);
 void *anim2d_res_delete(void *sound, s32 flags);
@@ -383,9 +407,10 @@ void func_003746C0(void *p);
 void func_00100110(void *array, void *(*destructor)(void *, s32), void (*dealloc)(void *), s32 sized);
 }
 
-/* The key item's destructor: when in use, releases its bank (func_00376D60, func_00376F60),
- * its range of animations, its record arrays unless another item of its key takes them over
- * (func_00374750), its voices, states, data and bytes; then sets it up again. */
+/* The animation's destructor body (~Anim2D): when in use, frees its instances and keys
+ * (func_00376D60), its g_battle_mgr object (func_00376F60), its resource arrays unless another
+ * item of its data id takes them over (func_00374750), its data and camera bytes; then sets it
+ * up again (func_00373C20). The item itself stays allocated. */
 extern "C" void func_00374520(Anim2D *item) {
     u32 i;
 
@@ -397,41 +422,43 @@ extern "C" void func_00374520(Anim2D *item) {
             if (item->res) {
                 func_00100110(item->res, anim2d_res_delete, func_003746C0, 0);
             }
-            if (item->unk108) {
-                func_00100110(item->unk108, anim2d_res_delete, func_003746C0, 0);
+            if (item->subs) {
+                func_00100110(item->subs, anim2d_res_delete, func_003746C0, 0);
             }
-            if (item->unk110) {
-                func_00100110(item->unk110, func_00370EF0, func_003746B0, 0);
+            if (item->groups) {
+                func_00100110(item->groups, func_00370EF0, func_003746B0, 0);
             }
         }
-        anim2d_inst_array_free(&item->voices, &item->voiceCount);
-        if (item->unk40) {
-            for (i = 0; i < item->unk48; i++) {
-                if (item->unk40[i]) {
-                    func_0014F780(item->unk40[i]);
+        anim2d_inst_array_free(&item->insts, &item->instCount);
+        if (item->keys) {
+            for (i = 0; i < item->keyCount; i++) {
+                if (item->keys[i]) {
+                    func_0014F780(item->keys[i]);
                 }
             }
-            if (item->unk40) {
-                func_0014F610(item->unk40);
+            if (item->keys) {
+                func_0014F610(item->keys);
             }
-            item->unk40 = 0;
-            item->unk48 = 0;
+            item->keys = 0;
+            item->keyCount = 0;
         }
         if (item->data) {
             func_0014F610(item->data);
         }
-        if (item->bytes) {
-            func_0014F610(item->bytes);
+        if (item->camUsed) {
+            func_0014F610(item->camUsed);
         }
         item->flags &= ~1;
     }
     func_00373C20(item);
 }
 
+/* The deallocator func_00100110 gets for the group array (0x110). */
 extern "C" void func_003746B0(void *p) {
     func_0014F780(p);
 }
 
+/* The deallocator func_00100110 gets for the resource arrays (0x100 and 0x108). */
 extern "C" void func_003746C0(void *p) {
     func_0014F780(p);
 }
@@ -456,31 +483,31 @@ extern "C" Anim2DMgr *g_anim2d;
 /* Hands the item's records over to the other item of its key that has flag 0x4000, which
  * loses the flag; the item takes it. 0 when there is none. */
 extern "C" s32 func_00374750(Anim2D *item) {
-    s32 i = func_003775E0(g_anim2d, item->keyDC, 0x4000);
+    s32 i = func_003775E0(g_anim2d, item->dataId, 0x4000);
     if (i < 0) {
         return 0;
     }
     Anim2D *other = g_anim2d->items[i];
     other->flags &= ~0x4000;
     other->res = item->res;
-    other->unk108 = item->unk108;
-    other->unk110 = item->unk110;
+    other->subs = item->subs;
+    other->groups = item->groups;
     item->flags |= 0x4000;
     return 1;
 }
 
 #ifdef NON_MATCHING
 extern "C" UnkEntryList *D_005032D0;
-extern "C" void *func_00376EA0(UnkVoiceBank *bank, s32 priority);
-static inline void *UnkVoice373_object(UnkVoice373 *voice) {
-    if (!(voice->flags & 1)) {
+extern "C" void *func_00376EA0(UnkVoiceBank *anim, s32 id);
+static inline void *inst_object(UnkVoice373 *inst) {
+    if (!(inst->flags & 1)) {
         return NULL;
     }
-    s32 index = voice->index;
+    s32 index = inst->index;
     if (index == 0xFFFF) {
         return NULL;
     }
-    switch (voice->kind) {
+    switch (inst->kind) {
     case 0:
         return g_layer2d->units[index];
     case 1:
@@ -492,15 +519,15 @@ static inline void *UnkVoice373_object(UnkVoice373 *voice) {
     }
 }
 
-static inline void UnkVoice373_setParent(UnkVoice373 *voice, void *parent) {
-    if (!(voice->flags & 1)) {
+static inline void inst_set_parent(UnkVoice373 *inst, void *parent) {
+    if (!(inst->flags & 1)) {
         return;
     }
-    s32 index = voice->index;
+    s32 index = inst->index;
     if (index == 0xFFFF) {
         return;
     }
-    switch (voice->kind) {
+    switch (inst->kind) {
     case 0:
         ((UnkParented *)g_layer2d->units[index])->parent = parent;
         break;
@@ -513,24 +540,24 @@ static inline void UnkVoice373_setParent(UnkVoice373 *voice, void *parent) {
     }
 }
 
-/* Links each linked voice of `item` to the object of the voice it follows (func_00376EA0 by
- * priority), or to `item` itself when there is none. */
+/* Links each linked inst of `item` to the object of the inst it follows (func_00376EA0 by
+ * id), or to `item` itself when there is none. */
 void func_003747E0(Anim2D *item) {
     u32 i;
 
-    for (i = 0; i < item->voiceCount; i++) {
-        UnkVoice373 *voice = (UnkVoice373 *)item->voices[i];
+    for (i = 0; i < item->instCount; i++) {
+        UnkVoice373 *inst = (UnkVoice373 *)item->insts[i];
 
-        if ((voice->flags & 1) && (voice->flags & 2)) {
+        if ((inst->flags & 1) && (inst->flags & 2)) {
             UnkVoice373 *lead =
-                (UnkVoice373 *)func_00376EA0((UnkVoiceBank *)item, voice->priority);
+                (UnkVoice373 *)func_00376EA0((UnkVoiceBank *)item, inst->parentId);
 
             if (lead != NULL) {
-                void *object = UnkVoice373_object(lead);
+                void *object = inst_object(lead);
 
-                UnkVoice373_setParent(voice, object);
+                inst_set_parent(inst, object);
             } else {
-                UnkVoice373_setParent(voice, item);
+                inst_set_parent(inst, item);
             }
         }
     }
@@ -539,20 +566,30 @@ void func_003747E0(Anim2D *item) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003747E0);
 #endif
 
+/* One frame of the animation's key stream: advances the play time (0x4C) by the speed, reads
+ * the keys due (anim2d_key_read) and runs them on the instances (anim2d_key_step,
+ * anim2d_key_run_res, anim2d_key_run_sub). */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00374A90);
 
+/* Re-sorts the instances by id (anim2d_inst_compare_id) and relinks their parents, when
+ * flag 0x800 says they changed. */
 extern "C" void func_00375870(Anim2D *item) {
     if (item->flags & 0x800 ? 1 : 0) {
-        qsort(item->voices, item->voiceCount, 4, anim2d_inst_compare_id);
+        qsort(item->insts, item->instCount, 4, anim2d_inst_compare_id);
         func_003747E0(item);
         item->flags &= ~0x800;
     }
 }
 
+/* Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time,
+ * wrapping at the group's length, and shows the member that time falls in on its unit. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003758E0);
 
+/* In slot mode (flag 0x20000000) keeps the animation's g_battle_mgr object (0xCC) in step with
+ * the three instances named at 0xD0 (corners, keys 2-5); the rest is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00375A80);
 
+/* One frame of an active animation: keys, instance order, groups, then func_00375A80. */
 extern "C" void func_003760D0(Anim2D *item) {
     u32 f;
 
@@ -567,8 +604,11 @@ extern "C" void func_003760D0(Anim2D *item) {
     }
 }
 
+/* Draws an animation queued in a scene list (list type 5): its instances' units and image2d
+ * objects in the order func_00376870 sorts them. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376150);
 
+/* The texture bytes an animation's objects need (image2d_texture_bytes, anim2d_res_texture_bytes). */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003764C0);
 
 #ifdef NON_MATCHING
@@ -605,43 +645,48 @@ extern "C" s32 func_00376870(const void *a, const void *b) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00376870);
 #endif
 
+/* Starts a stopped animation (data position 0) from the beginning (func_003769C0). With 0x8000
+ * in `bits` it first runs it to the end in load-only mode (flag 0x8000); then it sets `bits`
+ * in the flags' high half. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003768F0);
 
+/* Rewinds the animation: time 0, data position back to the data, the instances' objects freed
+ * and the instances and keys cleared, the camera nodes it uses reset, flag 0x20000 cleared. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003769C0);
 
 extern "C" {
-void anim2d_inst_array_free(void ***voices, u32 *count);
+void anim2d_inst_array_free(void ***insts, u32 *count);
 void func_0014F610(void *p);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void func_002B2B40(UnkCamNode *node, s32 on);
 void func_002B31D0(UnkCamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 }
 
-/* Clears a ready bank: releases its voices (anim2d_inst_array_free), frees each state and the state
- * array, then switches the camera nodes it uses back on (node 0 with its flag set) unless
- * flag 0x80000000 is set. */
-extern "C" void func_00376D60(UnkVoiceBank *bank) {
+/* Frees the animation's instances (anim2d_inst_array_free), each key and the key array, sets the
+ * data position to 0, then switches the camera nodes it marked back on (node 0 with its flag
+ * set) unless flag 0x80000000 is set. Does nothing unless the animation is in use. */
+extern "C" void func_00376D60(UnkVoiceBank *anim) {
     u32 i;
     s32 n;
 
-    if (bank->flags & 1) {
-        anim2d_inst_array_free(&bank->voices, &bank->voiceCount);
-        if (bank->states) {
-            for (i = 0; i < bank->stateCount; i++) {
-                if (bank->states[i]) {
-                    func_0014F780(bank->states[i]);
+    if (anim->flags & 1) {
+        anim2d_inst_array_free(&anim->insts, &anim->instCount);
+        if (anim->keys) {
+            for (i = 0; i < anim->keyCount; i++) {
+                if (anim->keys[i]) {
+                    func_0014F780(anim->keys[i]);
                 }
             }
-            if (bank->states) {
-                func_0014F610(bank->states);
+            if (anim->keys) {
+                func_0014F610(anim->keys);
             }
-            bank->states = 0;
-            bank->stateCount = 0;
+            anim->keys = 0;
+            anim->keyCount = 0;
         }
-        bank->unkF4 = 0;
-        if (!(bank->flags & 0x80000000)) {
-            for (n = 0; n < bank->camCount; n++) {
-                if (bank->camUsed[n]) {
+        anim->dataPos = 0;
+        if (!(anim->flags & 0x80000000)) {
+            for (n = 0; n < anim->camCount; n++) {
+                if (anim->camUsed[n]) {
                     func_002B2B40(camera_nodes_get(g_camera_nodes, n), n == 0);
                     func_002B31D0(camera_nodes_get(g_camera_nodes, n), 0, 0, 0, 0);
                 }
@@ -650,24 +695,26 @@ extern "C" void func_00376D60(UnkVoiceBank *bank) {
     }
 }
 
-extern "C" void *func_00376EA0(UnkVoiceBank *bank, s32 priority) {
-    if (!bank->ready) {
+/* The active instance with id `id` (anim2d_inst_find_id), or 0 when no data is loaded. */
+extern "C" void *func_00376EA0(UnkVoiceBank *anim, s32 id) {
+    if (!anim->data) {
         return 0;
     }
-    if (priority < 0 || priority >= 0x100) {
+    if (id < 0 || id >= 0x100) {
         return 0;
     }
-    return anim2d_inst_find_id(bank->voices, bank->voiceCount, priority);
+    return anim2d_inst_find_id(anim->insts, anim->instCount, id);
 }
 
-extern "C" void *func_00376F00(UnkVoiceBank *bank, s32 priority) {
-    if (!bank->ready) {
+/* The instance with order byte `id` (anim2d_inst_find_order), or 0 when no data is loaded. */
+extern "C" void *func_00376F00(UnkVoiceBank *anim, s32 id) {
+    if (!anim->data) {
         return 0;
     }
-    if (priority < 0 || priority >= 0x100) {
+    if (id < 0 || id >= 0x100) {
         return 0;
     }
-    return anim2d_inst_find_order(bank->voices, bank->voiceCount, priority);
+    return anim2d_inst_find_order(anim->insts, anim->instCount, id);
 }
 
 /* The object manager at g_battle_mgr (view): its objects at 0x000. */
@@ -677,83 +724,86 @@ typedef struct UnkObjMgr373 {
 extern "C" UnkObjMgr373 *g_battle_mgr;
 extern "C" void func_00305D00(UnkObjMgr373 *mgr, s32 n);
 extern "C" void func_0014F610(void *p);
-/* Releases the bank's manager object and frees unkD0: -1 if the bank is not ready or holds
- * no object, else 1. */
-extern "C" s32 func_00376F60(UnkVoiceBank *bank) {
-    if (!bank->ready) {
+/* Releases the animation's g_battle_mgr object (0xCC, func_00305D00) and frees 0xD0: -1 if no
+ * data is loaded or slot mode (0x20000000) is off, else 1. */
+extern "C" s32 func_00376F60(UnkVoiceBank *anim) {
+    if (!anim->data) {
         return -1;
     }
-    if (!(bank->flags & 0x20000000)) {
+    if (!(anim->flags & 0x20000000)) {
         return -1;
     }
-    if (g_battle_mgr != NULL && bank->obj >= 0 && g_battle_mgr->objs[(u8)bank->obj] != NULL) {
-        func_00305D00(g_battle_mgr, bank->obj);
+    if (g_battle_mgr != NULL && anim->obj >= 0 && g_battle_mgr->objs[(u8)anim->obj] != NULL) {
+        func_00305D00(g_battle_mgr, anim->obj);
     }
-    bank->flags &= ~0x20040000;
-    bank->obj = -1;
-    if (bank->unkD0 != NULL) {
-        func_0014F610(bank->unkD0);
+    anim->flags &= ~0x20040000;
+    anim->obj = -1;
+    if (anim->unkD0 != NULL) {
+        func_0014F610(anim->unkD0);
     }
     return 1;
 }
 
-/* Returns the first voice whose bit 0 is clear, growing the array by 0x40 voices while none
- * is free; 0 if the bank is not ready. */
-extern "C" void *func_00377020(UnkVoiceBank *bank) {
+/* Returns the first free instance (bit 0 clear), growing the array by 0x40 instances while none
+ * is free; 0 if no data is loaded. */
+extern "C" void *func_00377020(UnkVoiceBank *anim) {
     u32 i;
 
-    if (!bank->ready) {
+    if (!anim->data) {
         return 0;
     }
     i = 0;
     for (;;) {
-        for (; i < bank->voiceCount; i++) {
-            void *voice;
-            if (!(*(u32 *)(voice = bank->voices[i]) & 1)) {
-                return bank->voices[i];
+        for (; i < anim->instCount; i++) {
+            void *inst;
+            if (!(*(u32 *)(inst = anim->insts[i]) & 1)) {
+                return anim->insts[i];
             }
         }
-        anim2d_inst_array_grow(&bank->voices, &bank->voiceCount, bank->voiceCount + 0x40);
+        anim2d_inst_array_grow(&anim->insts, &anim->instCount, anim->instCount + 0x40);
     }
 }
 
-/* Returns the first state from index i on whose bit 0 is clear, growing the array by 0x100
- * states while none is free; 0 if the bank is not ready. */
-extern "C" u32 *func_003770D0(UnkVoiceBank *bank, u32 start) {
+/* Returns the first free key (bit 0 clear) from index `start` on, growing the array by 0x100
+ * keys while none is free; 0 if no data is loaded. */
+extern "C" u32 *func_003770D0(UnkVoiceBank *anim, u32 start) {
     u32 i;
 
-    if (!bank->ready) {
+    if (!anim->data) {
         return 0;
     }
     i = start;
     for (;;) {
-        for (; i < bank->stateCount; i++) {
-            u32 *state;
-            if (!(*(state = bank->states[i]) & 1)) {
-                return bank->states[i];
+        for (; i < anim->keyCount; i++) {
+            u32 *key;
+            if (!(*(key = anim->keys[i]) & 1)) {
+                return anim->keys[i];
             }
         }
-        anim2d_key_array_grow(&bank->states, &bank->stateCount, bank->stateCount + 0x100);
+        anim2d_key_array_grow(&anim->keys, &anim->keyCount, anim->keyCount + 0x100);
     }
 }
 
-extern "C" u32 func_00377180(UnkVoiceBank *bank) {
+/* The index of the first free key (bit 0 clear), keyCount when all are used; 0 without data. */
+extern "C" u32 func_00377180(UnkVoiceBank *anim) {
     u32 i;
 
-    if (!bank->ready) {
+    if (!anim->data) {
         return 0;
     }
-    for (i = 0; i < bank->stateCount; i++) {
-        if (!(*bank->states[i] & 1)) {
+    for (i = 0; i < anim->keyCount; i++) {
+        if (!(*anim->keys[i] & 1)) {
             break;
         }
     }
     return i;
 }
 
+/* The manager's constructor: no items, count 0, the 8 script variables (0x84) and 8 floats
+ * (0xA4) cleared. Returns the manager. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003771E0);
 
-/* The key manager's deleting destructor: deletes every item, then the manager itself when
+/* The manager's deleting destructor: deletes every animation, then the manager itself when
  * flags is positive. */
 extern "C" Anim2DMgr *func_00377260(Anim2DMgr *mgr, s16 flags) {
     s32 i;
@@ -778,6 +828,8 @@ extern "C" void scene_list_push(void *renderer, s32 layer, void *node);
 extern "C" void clip_tick(Clip *clip, s32 arg1);
 extern "C" void *g_scene;
 
+/* The texture bytes of all 32 animations (func_003764C0); anim2d_res_on_loaded keeps it under
+ * 0x200000. */
 extern "C" s32 func_00377310(Anim2DMgr *mgr) {
     s32 total = 0;
     s32 i;
@@ -794,7 +846,7 @@ extern "C" void func_00373D60(Anim2D *item, s32 arg, u32 *id);
 extern "C" void func_00377430(Anim2DMgr *mgr, s32 i);
 extern "C" s32 func_00377570(Anim2DMgr *mgr, u32 id);
 
-/* Creates item handle (func_00377430) for the data id: a copy of the item that already has
+/* Creates item `handle` (func_00377430) for data id *id: a copy of the item that already has
  * it (func_00374410), else loaded fresh (func_00373D60). */
 extern "C" void func_00377390(Anim2DMgr *mgr, s32 handle, u32 *id, s32 arg3) {
     s32 i;
@@ -842,6 +894,7 @@ extern "C" void func_003774C0(Anim2DMgr *mgr, s32 i) {
     }
 }
 
+/* The highest empty item slot (31 down to 0), or -1 when all 32 are used. */
 extern "C" s32 func_00377530(Anim2DMgr *mgr) {
     s32 i;
 
@@ -859,7 +912,7 @@ extern "C" s32 func_00377570(Anim2DMgr *mgr, u32 id) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (mgr->items[i] != NULL && mgr->items[i]->keyDC != -1 && mgr->items[i]->keyDC == id) {
+        if (mgr->items[i] != NULL && mgr->items[i]->dataId != -1 && mgr->items[i]->dataId == id) {
             return i;
         }
     }
@@ -870,6 +923,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377570);
 #endif
 
 #ifdef NON_MATCHING
+/* The index of the item with data id `key` and a flag in `mask`, or -1. */
 extern "C" s32 func_003775E0(Anim2DMgr *mgr, s32 key, u32 mask) {
     Anim2D *item;
     s32 i;
@@ -878,7 +932,7 @@ extern "C" s32 func_003775E0(Anim2DMgr *mgr, s32 key, u32 mask) {
         if (item == NULL) {
             continue;
         }
-        if (item->keyDC != -1 && item->keyDC == key && (mask & item->flags)) {
+        if (item->dataId != -1 && item->dataId == key && (mask & item->flags)) {
             return i;
         }
     }
@@ -888,14 +942,18 @@ extern "C" s32 func_003775E0(Anim2DMgr *mgr, s32 key, u32 mask) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_003775E0);
 #endif
 
+/* 1 when func_003B8580(g_file_queue, 0x600000, 0) is non-zero; what that call tests is not
+ * known yet. */
 s32 func_00377660(void) {
     return func_003B8580(g_file_queue, 0x600000, 0) != 0;
 }
 
+/* Shuts g_file_queue down (file_queue_free); 1 when done, 0 while a read still runs. */
 extern "C" s32 func_00377690(void) {
     return file_queue_free(g_file_queue) != 0;
 }
 
+/* Updates every animation (func_003760D0) once a frame; called from game_systems_update. */
 extern "C" void func_003776C0(Anim2DMgr *mgr) {
     s32 i;
 
@@ -906,16 +964,19 @@ extern "C" void func_003776C0(Anim2DMgr *mgr) {
     }
 }
 
+/* Queues each animation not hidden by flag 0x800000 in its scene list (0x98) through its list
+ * node at 0xB0, slot 31 first. */
 extern "C" void func_00377720(Anim2DMgr *mgr) {
     s32 i;
     for (i = 31; i >= 0; i--) {
         Anim2D *item = mgr->items[i];
         if (item != NULL && !(item->flags & 0x800000)) {
-            scene_list_push(g_scene, item->unk98, &item->keyB0);
+            scene_list_push(g_scene, item->layer, &item->listNode);
         }
     }
 }
 
+/* Empty; func_002A9E20 calls it. */
 extern "C" void func_003777A0(void) {
 }
 
@@ -1014,6 +1075,7 @@ extern "C" void cell_snap(UnkVec4f373 *out, UnkVec3 *pos) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", cell_snap);
 #endif
 
+/* The board cell of a position (func_00326BD0 on x and z). */
 void func_00377AD0(UnkShort3 *out, UnkVec3 *pos) {
     *out = func_00326BD0(pos->x, pos->z);
 }
@@ -1022,7 +1084,7 @@ void func_00377AD0(UnkShort3 *out, UnkVec3 *pos) {
 /* The board cell under the actor: x and z in tenths, row-major by the board's width. */
 extern "C" s32 func_00377B20(UnkActor *actor) {
     return (s16)(actor->cur.pos.x / 10.0f)
-         + (s16)(actor->cur.pos.z / 10.0f) * g_board->sizes[g_board->size]->w;
+         + (s16)(actor->cur.pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->width;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377B20);
@@ -1042,6 +1104,8 @@ extern "C" f32 *func_00377B90(UnkActor *actor) {
     return &actor->unkE8.x;
 }
 
+/* func_0033A190 on the actor's stage entry: alpha and two more operands
+ * (script_op_actor_set_alpha). */
 void func_00377C00(UnkActor *actor, s32 alpha, s32 arg2, s32 arg3) {
     func_0033A190(g_stage->entries[actor->entry], alpha, arg2, arg3);
 }
@@ -1052,6 +1116,7 @@ extern "C" void func_00377C20(UnkActor *actor, s32 first, s32 alpha, s32 b, s32 
     func_0033A190(g_stage->entries[actor->entry], alpha, b, c);
 }
 
+/* func_00339E10 on the actor's stage entry. */
 void func_00377CB0(UnkActor *actor) {
     func_00339E10(g_stage->entries[actor->entry]);
 }
@@ -1065,6 +1130,8 @@ extern "C" s32 func_00377CD0(UnkActor *actor, u8 index) {
     return quarter;
 }
 
+/* Puts clip `obj` in the actor's slot i (0x108), counting a reference (0x28); a different clip
+ * already there is cleared first (func_00377DB0). */
 extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
     UnkRefObj *cur = owner->slots[i];
 
@@ -1076,6 +1143,8 @@ extern "C" void func_00377D50(UnkRefSlots *owner, s32 i, UnkRefObj *obj) {
 }
 
 #ifdef NON_MATCHING
+/* Empties the actor's clip slot i, stopping the clip (clip_tick with 0) unless it is the
+ * stage entry's own clip. */
 extern "C" void func_00377DB0(UnkRefSlots *owner, s32 i) {
     Clip *cur = (Clip *)owner->slots[i];
     if (cur != NULL) {
@@ -1089,4 +1158,7 @@ extern "C" void func_00377DB0(UnkRefSlots *owner, s32 i) {
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377DB0);
 #endif
 
+/* Called by script_op_actor_add and script_op_actor_state; works on the actor's stage entry
+ * chain (entry_chain_track_setup, entry_link_flags, clip_object, actor_set_ref). Not read in
+ * detail yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377E30);
