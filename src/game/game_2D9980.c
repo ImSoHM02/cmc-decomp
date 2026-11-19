@@ -11,7 +11,7 @@ extern u16 D_00493860;
 extern s32 D_00493868;
 extern u8 g_current_actor;
 extern u8 D_004906B9[];
-s32 func_002AD190(UnkStage *stage, s32 slot, s32 owner, u32 flags);
+s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
 void __dt__10UnkIntNodeFv(void *node, s32 flags);
 s32 func_00341CB0(UnkIdList *list, s32 value);
 }
@@ -64,8 +64,8 @@ typedef struct UnkCardRow {
 extern "C" {
 
 extern UnkStageTable *g_board;
-void func_0033B490(UnkStageEntry *entry, u8 *color, u16 time, u32 mode);
-void func_0033B010(UnkStageEntry *entry, u8 *color, u16 time, u32 mode);
+void func_0033B490(StageEntry *entry, u8 *color, u16 time, u32 mode);
+void func_0033B010(StageEntry *entry, u8 *color, u16 time, u32 mode);
 
 extern s32 (*jtbl_004158D8[])(void);
 /* The scripts' file: a table of offsets from its own start. */
@@ -114,7 +114,7 @@ void *memset(void *p, s32 value, u32 size);
 s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 code, s32 start);
 s32 func_0032F510(UnkTrack *track);
-void func_0033AFB0(UnkStageEntry *entry);
+void func_0033AFB0(StageEntry *entry);
 void func_00396940(UnkActor *actor);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
@@ -154,12 +154,12 @@ extern UnkModelFit D_00419A40[];
 extern const UnkTime2D9 D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
-s32 func_0033A790(UnkStageEntry *entry, UnkTime2D9 *time, s32 arg2);
-void func_002AE720(UnkStageEntry *entry, void *arg1, igMatrix44f *matrix);
+s32 func_0033A790(StageEntry *entry, UnkTime2D9 *time, s32 arg2);
+void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
 extern "C" {
 extern u8 D_004933B0;
-extern UnkStageEntry *D_004FE910[4];
+extern StageEntry *D_004FE910[4];
 extern f32 D_004FE940;
 extern f32 D_004FE944;
 extern f32 D_004FE948;
@@ -191,17 +191,17 @@ typedef struct UnkIdList UnkIdList;
 extern "C" {
 extern UnkSlotSet2D9 *g_pool_set;
 void func_00319760(void *slot);
-s32 stage_clips_loading(UnkStage *stage);
-s32 stage_entry_create(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_clips_loading(Stage *stage);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 func_00341D70(UnkIdList *list, s32 i);
-u32 func_003362F0(UnkStageEntry *entry);
-void func_003396E0(UnkStageEntry *entry);
-s32 pose_follow(UnkPose *pose, UnkStageEntry *src);
-UnkStageEntry *func_002C4410(void *link);
+u32 func_003362F0(StageEntry *entry);
+void func_003396E0(StageEntry *entry);
+s32 pose_follow(UnkPose *pose, StageEntry *src);
+StageEntry *func_002C4410(void *link);
 s32 func_002C4400(void *link);
-void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-u32 func_0033A760(UnkStageEntry *entry);
-void func_00339460(UnkStageEntry *entry, s32 anim);
+void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+u32 func_0033A760(StageEntry *entry);
+void func_00339460(StageEntry *entry, s32 anim);
 }
 s32 func_002D9980(void) {
     UnkBattleCursor *cursor = g_battle_mgr->cursor;
@@ -289,7 +289,7 @@ s32 func_002DA3C0(void) {
 #ifdef NON_MATCHING
 /* Calls unk24(0, 0, 0, 0, b, 0) on an entry's track, and func_002C4210 the same way on its
  * linked entry when the link flags have bit 1. */
-inline void UnkStageEntry_fade(UnkStageEntry *entry, f32 b) {
+inline void UnkStageEntry_fade(StageEntry *entry, f32 b) {
     if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
         func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, b, 0.0f);
     }
@@ -308,8 +308,8 @@ s32 func_002DA450(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 i = actor_resolve_code(op[0], 0);
     UnkActor *actor;
-    UnkStageEntry **entries = g_stage->entries;
-    UnkStageEntry *lead = entries[(actor = &g_board_actors[i])->entry];
+    StageEntry **entries = g_stage->entries;
+    StageEntry *lead = entries[(actor = &g_board_actors[i])->entry];
     u8 *record = D_00417800[g_battle_state.cards[g_current_actor].id];
 
     if (i != 0 && i != 0x10 && op[1] == 0) {
@@ -319,12 +319,12 @@ s32 func_002DA450(void) {
             if (actor->info->owner == 1) {
                 D_00493860 += 0x200;
             }
-            D_00493868 = func_002AD190(g_stage, -1, (D_00493860 | 0x10000) & 0x7FFFFFFF, 0);
+            D_00493868 = stage_entry_create_short(g_stage, -1, (D_00493860 | 0x10000) & 0x7FFFFFFF, 0);
             g_script_data.step++;
         case 1:
             if (func_003362F0(g_stage->entries[D_00493868]) != 0) {
-                UnkStageEntry *first = g_stage->entryAt(actor->entry);
-                UnkStageEntry *second = g_stage->entryAt(D_00493868);
+                StageEntry *first = g_stage->entryAt(actor->entry);
+                StageEntry *second = g_stage->entryAt(D_00493868);
 
                 if (first->next != NULL) {
                     first->next->prev = second;
@@ -355,7 +355,7 @@ s32 func_002DA450(void) {
             break;
         case 1:
             if (func_003362F0(entries[g_script_data.regs[0].w]) != 0) {
-                UnkStageEntry *entry = g_stage->entries[g_script_data.regs[0].w];
+                StageEntry *entry = g_stage->entries[g_script_data.regs[0].w];
 
                 if (lead->next != NULL) {
                     lead->next->prev = entry;
@@ -592,7 +592,7 @@ s32 func_002DB680(void) {
             UnkTime2D9 time = D_004158B8;
             UnkActor *actor = &g_board_actors[actor_resolve_code(0x1E, 0)];
             igVec3f size;
-            UnkStageEntry *entry;
+            StageEntry *entry;
             igVec4f pos;
 
             size.x = scale;
@@ -603,7 +603,7 @@ s32 func_002DB680(void) {
             if (entry->unkB4) {
                 if (func_0033A790(entry, &time, 1) > 0) {
                     igMatrix44f matrix(D_004FE8C0);
-                    func_002AE720(entry, NULL, &matrix);
+                    entry_set_object_matrix(entry, NULL, &matrix);
                 } else {
                     igVec4f s;
                     s.x = size.x;
@@ -1111,8 +1111,8 @@ s32 func_002DD660(void) {
     s32 n = actor_resolve_code(op[1], 0);
     UnkActor *actor = &g_board_actors[i];
     UnkActor *src = &g_board_actors[n];
-    UnkStageEntry *lead;
-    UnkStageEntry *entry;
+    StageEntry *lead;
+    StageEntry *entry;
 
     switch (g_script_data.step) {
     case 0:

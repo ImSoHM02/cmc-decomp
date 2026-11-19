@@ -827,7 +827,7 @@ void func_00355D00(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 func_0037BC20(void);
 }
 extern "C" UnkPadView *g_pad;
-extern "C" u8 D_00486550;
+extern "C" u8 g_pads;
 extern "C" void func_002AB330(u8 *obj, u8 value);
 
 #ifdef NON_MATCHING
@@ -843,7 +843,7 @@ s32 func_0037BC20(void) {
         break;
     case 2:
         rand_n(3);
-        func_002AB330(&D_00486550, 0x10);
+        func_002AB330(&g_pads, 0x10);
         if (g_pad->pressed & 0x2000) {
             g_script_data.step++;
         } else if (g_pad->pressed & 0x40A0) {
@@ -960,7 +960,7 @@ s32 func_0037CAA0(void) {
     u8 dir = 2;
     s64 *time;
 
-    func_002AB330(&D_00486550, 0x12);
+    func_002AB330(&g_pads, 0x12);
     if (g_pad->pressed & 0x40) {
         side->unk0A += 5;
         side->unk0A %= 6;

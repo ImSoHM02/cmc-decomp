@@ -31,7 +31,7 @@ typedef struct UnkOptions {
 
 /* The settings byte at g_settings: bit 0 is the stereo bit of sound command 0x15 and bit 1
  * the voice opcodes' switch (game_2F5850); bits 4 and 5 together re-enable a board highlight
- * (func_0035EFE0, game_35A5E0). */
+ * (board_highlight_clear, game_35A5E0). */
 typedef struct UnkSettings {
     u8 bit0 : 1;
     u8 bit1 : 1;

@@ -65,8 +65,8 @@ extern const UnkTime37 D_00417630;
 extern igMatrix44f D_004FE880;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
-s32 func_0033A790(UnkStageEntry *entry, UnkTime37 *time, s32 arg2);
-void func_002AE720(UnkStageEntry *entry, void *arg1, igMatrix44f *matrix);
+s32 func_0033A790(StageEntry *entry, UnkTime37 *time, s32 arg2);
+void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
 extern UnkSavedState D_00493350;
 extern u8 *D_004934B0;
@@ -120,7 +120,7 @@ static inline void Mem_free(void *p) {
 #ifdef NON_MATCHING
 s32 func_0037E970(void) {
     s32 side = g_battle_state.vars.side;
-    UnkBoardView *board = g_board;
+    BoardView *board = g_board;
     if ((board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w].flags & 0x200) && side != 0) {
         g_battle_state.vars.bits18A.bit1 += 1;
         g_battle_state.vars.bits18A.bit1 = g_battle_state.vars.bits18A.bit1 & 1;
@@ -188,7 +188,7 @@ s32 func_0037ED30(void) {
 s32 func_0037EDB0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 side = g_battle_state.vars.side;
-    UnkBoardView *board = g_board;
+    BoardView *board = g_board;
     UnkBoardCell *cell = &board->cells[D_004FE920 + D_004FE922 * board->sizes[board->size]->w];
     if ((cell->flags & 0x400) && side != 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
@@ -1139,7 +1139,7 @@ s32 func_00383EE0(void) {
     igVec3f scale;
     UnkActor *actor;
     igMatrix44f *matrix;
-    UnkStageEntry *entry;
+    StageEntry *entry;
 
     scale.x = (u32)(u16)((op[2] << 8) | op[1]) / 100.0f;
     scale.y = (u32)(u16)((op[2] << 8) | op[1]) / 100.0f;
@@ -1156,7 +1156,7 @@ s32 func_00383EE0(void) {
     entry = g_stage->entries[actor->entry];
     if (entry->unkB4 && func_0033A790(entry, &time, 1) > 0) {
         igMatrix44f copy(*matrix);
-        func_002AE720(entry, NULL, &copy);
+        entry_set_object_matrix(entry, NULL, &copy);
     }
     g_script_data.pos += 3;
     return 1;
@@ -1260,11 +1260,11 @@ s32 func_00384490(void) {
 
 extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
-s32 stage_entry_create_parts(UnkStage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
+s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
 u8 *func_002B1EA0(s32 handle);
 s32 func_002B1F30(s32 handle);
 u8 *func_0032A880(UnkActor *actor, s32 kind);
-u32 func_003362F0(UnkStageEntry *entry);
+u32 func_003362F0(StageEntry *entry);
 extern UnkActor D_00502FF0;
 extern u8 *D_00504158;
 extern void *D_004FE900;

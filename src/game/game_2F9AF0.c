@@ -95,8 +95,8 @@ void *operator_new(u32 size);
 void func_00306350(UnkBattleObj *obj);
 void func_002A9A00(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
-s32 func_002A97E0(void);
-void func_002A9900(void);
+s32 scene_objects_delete(void);
+void scene_objects_create(void);
 void func_002F1610(void);
 void func_003200A0(s32 arg0, UnkColor *color, s32 time, s32 arg3);
 void func_0033C380(void);
@@ -487,7 +487,7 @@ typedef struct UnkPadState {
     /* 0x102 */ u16 pressed;
 } UnkPadState;
 typedef struct UnkFlagsObj UnkFlagsObj;
-extern "C" UnkFlagsObj D_00486550;
+extern "C" UnkFlagsObj g_pads;
 extern "C" UnkPadState *g_pad;
 extern "C" void func_002AB330(UnkFlagsObj *obj, s32 value);
 extern "C" void func_00378330(s32 side, s32 i);
@@ -517,7 +517,7 @@ s32 func_002FA910(void) {
         obj->flags |= 4;
         g_script_data.step++;
     }
-    func_002AB330(&D_00486550, mask & 0x1F);
+    func_002AB330(&g_pads, mask & 0x1F);
     if (g_script_options.skipWait) {
         g_script_data.pos = (s16)(op[6] << 8 | op[5]);
         g_script_data.pos += 5;
@@ -995,7 +995,7 @@ s32 func_002FBFB0(void) {
 
     switch (step) {
     case 0:
-        if (func_002A97E0() == 0) {
+        if (scene_objects_delete() == 0) {
             g_script_data.step++;
         }
         break;
@@ -1003,7 +1003,7 @@ s32 func_002FBFB0(void) {
         g_script_data.step = 5;
         func_002F1610();
         g_script_data.step = step;
-        func_002A9900();
+        scene_objects_create();
         for (i = 0; i < 16; i++) {
             g_scene->unk94->vfunc2A8();
             g_scene->unk94->vfunc2B0();

@@ -19,9 +19,9 @@ extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 func_003189D0(u16 first, u16 count);
 extern "C" void func_003188D0(u16 first, u16 count, u16 value);
 extern "C" s32 func_00318890(u16 flag);
-extern "C" s32 func_002AD940(UnkStage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
-extern "C" s32 stage_entry_stop(UnkStage *stage, s32 slot);
-extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
+extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
+extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
+extern "C" void func_00339460(StageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> func_00361BA0(void *size);
 /* A saved copy of the battle state block (0x2868 bytes; func_002F3180 and func_00381500 copy it
  * whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). */
@@ -384,8 +384,8 @@ void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
 extern s32 D_0049B948;
 extern s32 D_0049B950;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-void func_00361920(u8 *size, s32 width, s32 height);
-void func_0035E3E0(struct UnkBoard2E7 *board, s32 size);
+void board_grid_resize(u8 *size, s32 width, s32 height);
+void board_set_grid(struct UnkBoard2E7 *board, s32 size);
 }
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9700);
 
@@ -417,8 +417,8 @@ extern "C" s32 func_002E9A90(void) {
     }
     case 1:
         if (D_00486652 & 0x4000) {
-            func_00361920(size, D_0049B948, D_0049B950);
-            func_0035E3E0(g_board, g_board->size);
+            board_grid_resize(size, D_0049B948, D_0049B950);
+            board_set_grid(g_board, g_board->size);
             g_script_data.step++;
             break;
         }
@@ -750,7 +750,7 @@ extern "C" s32 func_002F06D0(void) {
  * func_00361BA0's list for the board's size record. */
 extern "C" s32 func_002F06E0(void) {
     stage_entry_stop(g_stage, g_board->slot);
-    g_board->slot = func_002AD940(g_stage, -1, g_board->unk44, 0,
+    g_board->slot = stage_entry_create_list(g_stage, -1, g_board->unk44, 0,
                                      func_00361BA0(g_board->sizes[0]));
     func_00339460(g_stage->entries[g_board->slot], 0);
     return 1;
@@ -1152,23 +1152,23 @@ extern "C" s32 func_002F2640(void) {
     return 1;
 }
 
-extern "C" void func_0035A640(void);
+extern "C" void board_destroy(void);
 extern "C" void func_0036EB50(void);
 extern "C" void func_00305A90(void);
 extern "C" void func_0033C3D0(void);
 extern "C" void func_0031EBB0(void);
-extern "C" s32 stage_entry_stop_chain(UnkStage *stage, s32 slot);
+extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 extern "C" void func_00321BA0(void *arg);
-extern "C" s32 func_002A97E0(void);
+extern "C" s32 scene_objects_delete(void);
 extern "C" void func_002AA810(void *slot);
-extern "C" void func_002A9900(void);
+extern "C" void scene_objects_create(void);
 extern "C" void func_0031EB70(void);
 extern "C" void func_0033C380(void);
 extern "C" void func_00305A30(void);
 extern "C" void func_0036EB00(void);
-extern "C" void func_0035A5E0(void);
+extern "C" void board_recreate(void);
 extern "C" void *g_scene;
-extern "C" u8 D_00486550;
+extern "C" u8 g_pads;
 extern "C" s64 D_00493380;
 
 /* Multi-step opcode (g_script_data.step): step 0 calls five subsystem routines and stage_entry_stop_chain
@@ -1180,7 +1180,7 @@ extern "C" s32 func_002F2710(void) {
 
     switch (step) {
     case 0:
-        func_0035A640();
+        board_destroy();
         func_0036EB50();
         func_00305A90();
         func_0033C3D0();
@@ -1202,7 +1202,7 @@ extern "C" s32 func_002F2710(void) {
         }
         break;
     case 2:
-        if (func_002A97E0() == 0) {
+        if (scene_objects_delete() == 0) {
             g_script_data.step++;
         }
         break;
@@ -1216,13 +1216,13 @@ extern "C" s32 func_002F2710(void) {
         break;
     case 7:
         D_00493380 = 0;
-        func_002AA810(&D_00486550);
-        func_002A9900();
+        func_002AA810(&g_pads);
+        scene_objects_create();
         func_0031EB70();
         func_0033C380();
         func_00305A30();
         func_0036EB00();
-        func_0035A5E0();
+        board_recreate();
         g_script_data.step++;
         break;
     case 8:

@@ -106,9 +106,9 @@ extern UnkBattleState *D_00493350[2];
 
 s32 func_003189D0(u16 first, u16 count);
 s32 func_00318890(u16 flag);
-void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
-s32 func_0036A6A0(UnkBoardView *board, s32 index, s32 side);
-s32 func_0036AA70(UnkBoardView *board, s32 side);
+void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
+s32 func_0036A6A0(BoardView *board, s32 index, s32 side);
+s32 func_0036AA70(BoardView *board, s32 side);
 
 s32 func_0038C400(void);
 s32 func_0038C410(void);
@@ -1004,7 +1004,7 @@ void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count) {
         if (other->flags & 1) {
             if (actor->info->owner != other->info->owner) {
                 if (other->info->id != 0x115) {
-                    UnkBoardView *board = g_board;
+                    BoardView *board = g_board;
                     if (board->cells[(s32)(other->cur.pos.x / 10.0f) + (s32)(other->cur.pos.z / 10.0f) * board->sizes[board->size]->w].flags & 0x40) {
                         list[(*count)++] = i;
                     }

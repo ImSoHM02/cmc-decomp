@@ -179,7 +179,7 @@ extern UnkBoard373 *g_board;
 
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 UnkShort3 func_00326BD0(f32 x, f32 z);
-void func_0035E140(UnkVec3 *out, UnkBoard373 *board, s32 x, s32 y);
+void board_cell_pos(UnkVec3 *out, UnkBoard373 *board, s32 x, s32 y);
 UnkVec4f373 *func_002B0730(UnkTransform *pose);
 s32 sound_start_bank01(UnkKeyRec *rec, s32 a, s32 b);
 s32 voice_compare_priority(const void *a, const void *b);
@@ -933,9 +933,9 @@ void func_003777B0(UnkActor *actor, u32 mask, s32 mode) {
 
 extern "C" {
 void func_002AFDA0(UnkActor *actor, igMatrix44f *out);
-void func_002B03F0(UnkStageEntry *entry, igVec4f *pos, s32 time, s32 flags);
-void func_002AFF50(UnkStageEntry *entry, UnkActorVec4 *scale, s32 time, s32 flags);
-void func_002B0870(UnkStageEntry *entry, UnkVec4f373 *angles, s32 time, s32 mode);
+void func_002B03F0(StageEntry *entry, igVec4f *pos, s32 time, s32 flags);
+void func_002AFF50(StageEntry *entry, UnkActorVec4 *scale, s32 time, s32 flags);
+void func_002B0870(StageEntry *entry, UnkVec4f373 *angles, s32 time, s32 mode);
 }
 
 /* Moves the actor's stage entry to the actor: position (offset by unkF8 turned by the actor's
@@ -945,7 +945,7 @@ extern "C" void func_003777F0(UnkActor *actor) {
 
     if ((flags & 1) && actor->entry != 0xFFFF) {
         igVec4f pos;
-        UnkStageEntry *entry;
+        StageEntry *entry;
 
         if (flags & 0x10000) {
             igMatrix44f m;
@@ -973,7 +973,7 @@ extern "C" void func_00377940(UnkVec4f373 *out, s32 x, s32 y) {
     UnkVec3 pos;
     f32 py;
 
-    func_0035E140(&pos, g_board, x, y);
+    board_cell_pos(&pos, g_board, x, y);
     py = pos.y;
     out->x = pos.x;
     out->y = py + 0.2f;
@@ -988,7 +988,7 @@ extern "C" UnkVec4f373 *func_003779B0(UnkVec4f373 *out, UnkVec3 *pos) {
     f32 y;
     f32 z;
 
-    func_0035E140(&p, g_board, pos->x / 10.0f, pos->z / 10.0f);
+    board_cell_pos(&p, g_board, pos->x / 10.0f, pos->z / 10.0f);
     x = p.x;
     y = p.y;
     z = p.z;

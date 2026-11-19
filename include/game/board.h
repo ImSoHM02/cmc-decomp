@@ -28,7 +28,7 @@ typedef struct UnkBoardCell {
     /* 0x0C */ s8 height;
     /* 0x0D */ u8 unk0D;
     /* 0x0E */ u8 unk0E;
-    /* 0x0F: padding, not copied with the cell (func_00361920) */
+    /* 0x0F: padding, not copied with the cell (board_grid_resize) */
 } UnkBoardCell;
 
 /* One grid size: the shown cells are a copy kept at `cells`. */
@@ -39,7 +39,7 @@ typedef struct UnkBoardSize {
     /* 0x04 */ UnkBoardCell *cells;
 } UnkBoardSize;
 
-typedef struct UnkBoardView {
+typedef struct BoardView {
     /* 0x000 */ u32 flags;
     /* 0x004 */ UnkBoardSize *sizes[8];
     /* 0x024 */ s32 size;
@@ -65,11 +65,11 @@ typedef struct UnkBoardView {
     /* 0x0E0 */ s32 *ids; /* stage entry slot per index, -1 when none (func_003AB870) */
     /* 0x0E4 */ char padE4[0x10];
     /* 0x0F4 */ f32 unkF4;
-} UnkBoardView;
+} BoardView;
 
 /* Tile definitions: g_tile_defs[(id & 0xFF) + g_tile_set_first[id >> 8]]; a cell's id names its tile set
  * in the high byte and the tile in the low byte. */
-typedef struct UnkTileDef {
+typedef struct TileDef {
     /* 0x00 */ u16 solid : 1;
     /* 0x00 */ u16 bit1 : 1;
     /* 0x00 */ u16 bit2 : 1;
@@ -78,19 +78,19 @@ typedef struct UnkTileDef {
     /* 0x00 */ u16 kind : 4;
     /* 0x01 */ u16 sub : 4;
     /* 0x02 */ u16 unk02;
-} UnkTileDef;
+} TileDef;
 
 extern "C" {
-extern UnkBoardView *g_board;
+extern BoardView *g_board;
 extern u16 g_tile_set_first[];
-extern UnkTileDef g_tile_defs[];
+extern TileDef g_tile_defs[];
 extern u8 D_0041BE60[][8];
 extern s8 g_cell_bonus[][8];
 extern u8 D_004206D0[][8];
 extern s8 D_00492458[];
 /* The bonus of tile type `tile` (D_004206D0) for side `side` plus D_00492458[side],
  * kept at 0 or above; 0 when the tile gives none. The board is unused (game_3654B0). */
-s32 func_0036AA20(UnkBoardView *board, s32 tile, s32 side);
+s32 func_0036AA20(BoardView *board, s32 tile, s32 side);
 }
 
 #endif

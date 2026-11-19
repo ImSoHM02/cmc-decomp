@@ -16,11 +16,11 @@ typedef struct UnkSize {
 } UnkSize;
 
 /* The board at g_board (view, as game_2E1850). */
-typedef struct UnkBoard {
+typedef struct Board {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ UnkSize *sizes[8];
     /* 0x24 */ s32 size;
-} UnkBoard;
+} Board;
 
 extern u8 D_00490731[][0x2E];
 extern u8 D_00490732[][0x2E];
@@ -42,7 +42,7 @@ extern u16 D_004FE968;
 extern u32 D_004FEAA8[];
 extern UnkActor D_00502DB0;
 extern s16 D_00504090;
-extern UnkBoard *g_board;
+extern Board *g_board;
 extern UnkAI *g_battle_ai;
 extern u8 D_005097C1[];
 extern u8 D_005097C2[];
@@ -787,7 +787,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_add_order);
 /* Jumps by op[2..3] when func_003BEF40 finds something for op[0..2] on the whole board. */
 s32 func_002E71B0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBoard *board = g_board;
+    Board *board = g_board;
     UnkSize *size = board->sizes[board->size];
 
     if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], 0, 0, size->x, size->z)) {
@@ -802,7 +802,7 @@ s32 func_002E71B0(void) {
 #ifdef NON_MATCHING
 s32 func_002E7280(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBoard *board = g_board;
+    Board *board = g_board;
     s8 left = op[5];
     s8 top = op[6];
     s32 a = op[0];
@@ -850,7 +850,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7280);
 /* The same on the rectangle op[5..8] clamped to the board. */
 s32 func_002E7400(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBoard *board = g_board;
+    Board *board = g_board;
     s8 x = op[5];
     s8 z = op[6];
     s8 x2 = (s8)op[7] + 1;
@@ -893,7 +893,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7400);
 /* The same around actor op[5] within op[6] cells; the actor must be live and not bit 4. */
 s32 func_002E7580(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBoard *board = g_board;
+    Board *board = g_board;
     s32 i = op[5];
     s32 range = op[6];
     UnkSize *size = board->sizes[board->size];

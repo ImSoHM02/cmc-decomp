@@ -79,13 +79,13 @@ typedef struct UnkCamSlots {
 } UnkCamSlots;
 
 /* A ring of up to 8 fading copies of a stage entry (fader_update). */
-typedef struct UnkFadeSlot {
+typedef struct FadeSlot {
     /* 0x00 */ s32 entry;
     /* 0x04 */ f32 alpha;
-} UnkFadeSlot;
+} FadeSlot;
 
-typedef struct UnkFader {
-    /* 0x00 */ UnkFadeSlot slots[8];
+typedef struct Fader {
+    /* 0x00 */ FadeSlot slots[8];
     /* 0x40 */ s32 target;
     /* 0x44 */ char pad44[4];
     /* 0x48 */ s64 interval;
@@ -95,7 +95,7 @@ typedef struct UnkFader {
     /* 0x64 */ s32 count;
     /* 0x68 */ s32 head;
     /* 0x6C */ s32 tail;
-} UnkFader;
+} Fader;
 
 class UnkEntryObj : public igObject {
 public:
@@ -133,8 +133,8 @@ typedef struct UnkIntList UnkIntList;
 
 /* A stage entry (a scene object, 0x188 bytes; func_00335790 constructs its base): flags at
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. */
-typedef struct UnkStageEntry UnkStageEntry;
-struct UnkStageEntry {
+typedef struct StageEntry StageEntry;
+struct StageEntry {
     /* 0x000 */ UnkPose pose;
     /* 0x074 */ char pad074[0x3C];
     /* 0x0B0 */ struct UnkEntryXform *unkB0; /* its matrix at 0x20 (func_003AADE0) */
@@ -154,19 +154,19 @@ struct UnkStageEntry {
     /* 0x104 */ char pad104[8];
     /* 0x10C */ void *unk10C;
     /* 0x110 */ char pad110[8];
-    /* 0x118 */ s32 (*follow)(UnkPose *pose, UnkStageEntry *leader);
+    /* 0x118 */ s32 (*follow)(UnkPose *pose, StageEntry *leader);
     /* 0x11C */ void *unk11C;
     /* 0x120 */ char unk120[4]; /* func_002C4410 takes its address */
-    /* 0x124 */ UnkStageEntry *prev;
-    /* 0x128 */ UnkStageEntry *next;
+    /* 0x124 */ StageEntry *prev;
+    /* 0x128 */ StageEntry *next;
     /* 0x12C */ union {
-        UnkStageEntry *leader; /* a following entry's leader (func_002AD940) */
+        StageEntry *leader; /* a following entry's leader (stage_entry_create_list) */
         s32 actor;             /* a battle actor's number (actor_spawn); provisional */
     };
     /* 0x130 */ char pad130[0xC];
     /* 0x13C */ igRef<UnkEntryNode> node;
     /* 0x140 */ igRef<UnkEntryObj> object;
-    /* 0x144 */ UnkFader *fader;
+    /* 0x144 */ Fader *fader;
     /* 0x148 */ u8 unk148;
     /* 0x14C */ u32 box[8];
     /* 0x16C */ s32 unk16C;
@@ -174,16 +174,16 @@ struct UnkStageEntry {
     /* 0x174 */ char pad174[0x10];
     /* 0x184 */ s32 unk184;
     /* 0x188 */ char end[1];
-    UnkStageEntry();
+    StageEntry();
 };
 
 /* A link: flags at 0x14, clip number at 0x08. */
-typedef struct UnkStageLink {
+typedef struct StageLink {
     /* 0x00 */ char pad00[8];
     /* 0x08 */ s32 clip;
     /* 0x0C */ char pad0C[8];
     /* 0x14 */ u32 flags;
-} UnkStageLink;
+} StageLink;
 
 class UnkStageObj : public igObject {
 public:
@@ -200,7 +200,7 @@ public:
 };
 
 /* The stage's renderer (made by func_0011DC00). */
-class UnkStageRenderer : public igObject {
+class StageRenderer : public igObject {
 public:
     virtual void vfunc54();
     virtual void vfunc58();
@@ -214,15 +214,15 @@ public:
     virtual igResult vfunc78(s32 arg);
 };
 
-typedef struct UnkStage {
+typedef struct Stage {
     /* 0x0000 */ UnkClip clips[320];
-    /* 0x6E00 */ UnkStageEntry *entries[256];
-    /* 0x7200 */ UnkStageLink *links[256];
+    /* 0x6E00 */ StageEntry *entries[256];
+    /* 0x7200 */ StageLink *links[256];
     /* 0x7600 */ s32 load;
     /* 0x7604 */ u16 pending[4];
     /* 0x760C */ u16 pendingCount;
     /* 0x760E */ u16 loadStep;
-    /* 0x7610 */ igRef<UnkStageRenderer> renderer;
+    /* 0x7610 */ igRef<StageRenderer> renderer;
     /* 0x7614 */ s32 unk7614;
     /* 0x7618 */ u8 unk7618;
     /* 0x7619 */ u8 paused : 1;
@@ -232,28 +232,28 @@ typedef struct UnkStage {
     /* 0x7628 */ igObject *obj7628;
     /* 0x762C */ igRef<UnkStageObj> ref762C;
     /* 0x7630 */ igRef<UnkStageObj> ref7630;
-    UnkStage();
-    ~UnkStage();
+    Stage();
+    ~Stage();
     static void *operator new(size_t size) { return operator_new(size); } /* hand: rename6 */
     static void operator delete(void *object) { func_0014F780(object); } /* hand: rename5 */
     /* Entry slot `i` (the call loops of func_002ADD50, func_002ADDE0 and func_002ADE70 index
      * with an unsigned slot: the game recomputes `i * 4` each pass). */
-    UnkStageEntry *entryAt(u32 i) { return entries[i]; }
-} UnkStage;
+    StageEntry *entryAt(u32 i) { return entries[i]; }
+} Stage;
 
 /* A memory file slot of g_memory_files (32 of them). */
-typedef struct UnkMemFile {
+typedef struct MemFile {
     /* 0x00 */ char name[0x20];
     /* 0x20 */ void *data;
     /* 0x24 */ void *file;
     /* 0x28 */ igMetaObject *(*proxy)(); /* igFile's saved abstract proxy */ /* hand: rename46 */
     /* 0x2C */ u8 loaded : 1;
-} UnkMemFile;
+} MemFile;
 
 extern "C" {
 
-extern UnkStage *g_stage;
-extern UnkMemFile g_memory_files[32];
+extern Stage *g_stage;
+extern MemFile g_memory_files[32];
 extern UnkCamSlots *g_camera_nodes;
 extern UnkCamNode *g_camera;
 

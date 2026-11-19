@@ -35,7 +35,7 @@ void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count);
 s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count);
 s32 func_003AA0C0(void);
 s32 func_003A9BC0(void);
-extern UnkStageEntry *D_004FE910;
+extern StageEntry *D_004FE910;
 extern s32 D_004FE970[];
 void func_002B03F0(void *a, void *b, s32 c, s32 d);
 void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
@@ -62,8 +62,8 @@ extern char D_004934C0[];
 void func_00364D50(u8 index);
 void func_00397640(UnkActor *actor, char *arg1);
 
-void func_0035E500(UnkBoardView *board, s32 arg1, s32 arg2);
-void func_0035EFE0(UnkBoardView *board);
+void board_set_flags(BoardView *board, s32 arg1, s32 arg2);
+void board_highlight_clear(BoardView *board);
 extern void *g_scene;
 void func_00391620(UnkActor *record);
 s32 func_003A71E0(void);
@@ -107,7 +107,7 @@ s32 func_003A63C0(void) {
     s32 index = actor_resolve_code(op[1], 0);
     UnkActor *actor = &g_board_actors[index];
     u8 slot = op[0];
-    UnkStageEntry *entry;
+    StageEntry *entry;
 
     if (slot == 0xFF) {
         entry = D_004FE910;
@@ -136,7 +136,7 @@ extern "C" s32 func_003A64B0(void) {
     UnkScale3A6 to;
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 slot = op[0];
-    UnkStageEntry *entry;
+    StageEntry *entry;
 
     if (slot == 0xFF) {
         entry = D_004FE910;
@@ -376,8 +376,8 @@ extern "C" s32 func_003A7460(void) {
 }
 
 s32 func_003A74C0(void) {
-    func_0035EFE0(g_board);
-    func_0035E500(g_board, 0x18C, 0);
+    board_highlight_clear(g_board);
+    board_set_flags(g_board, 0x18C, 0);
     return 1;
 }
 
@@ -420,7 +420,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7500);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003A7730);
 
-extern "C" s32 func_002AE8B0(UnkStageEntry *entry, s32 arg1);
+extern "C" s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 
 /* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand. */
 extern "C" s32 func_003A7DA0(void) {
@@ -921,7 +921,7 @@ extern "C" s32 func_003AA330(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA330);
 #endif
 
-extern "C" s32 func_0036A610(UnkBoardView *board, s32 x, s32 y);
+extern "C" s32 func_0036A610(BoardView *board, s32 x, s32 y);
 
 /* Script branch: skips the 2-byte offset when func_0036A610 holds for the cell (D_004FE920,
  * D_004FE922), else jumps by it. */
@@ -1012,9 +1012,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AA860);
 #ifdef NON_MATCHING
 extern "C" {
 UnkBoardSize *func_00360E80(void *mem, u8 *data);
-void func_00361920(UnkBoardSize *size, s32 w, s32 h);
+void board_grid_resize(UnkBoardSize *size, s32 w, s32 h);
 }
-/* Script opcode: builds the board's second grid size (func_00360E80, func_00361920) as large as
+/* Script opcode: builds the board's second grid size (func_00360E80, board_grid_resize) as large as
  * the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy
  * reuses the compared id where the game reads it again; see docs/hard-functions.md */
 extern "C" s32 func_003AAC60(void) {
@@ -1032,7 +1032,7 @@ extern "C" s32 func_003AAC60(void) {
     }
     g_board->sizes[1] = size;
     to = g_board->sizes[1];
-    func_00361920(to, w, h);
+    board_grid_resize(to, w, h);
     for (z = 0; z < h; z++) {
         for (x = 0; x < w; x++) {
             UnkBoardCell *cell = &from->cells[x + z * from->w];
@@ -1066,7 +1066,7 @@ struct UnkEntryXform {
     /* 0x00 */ char pad00[0x20];
     /* 0x20 */ igMatrix44f m;
 };
-extern "C" s32 pose_follow(UnkPose *pose, UnkStageEntry *src);
+extern "C" s32 pose_follow(UnkPose *pose, StageEntry *src);
 
 /* Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops
  * flag 0x400, moves the actor to the position of its entry's next entry and makes that chain
@@ -1078,7 +1078,7 @@ extern "C" s32 func_003AADE0(void) {
         UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && actor->unk1B8) {
-            UnkStageEntry *entry;
+            StageEntry *entry;
 
             actor->unk1B8 = 0;
             actor->unk1C0 = -1;
@@ -1111,7 +1111,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003AADE0);
 #endif
 
 extern "C" {
-s32 func_002C2630(UnkBoardView *board, UnkWorldPos pos);
+s32 func_002C2630(BoardView *board, UnkWorldPos pos);
 s32 func_00366360(UnkBoardCell *cell);
 }
 
@@ -1121,7 +1121,7 @@ extern "C" s32 func_003AAF40(void) {
 
     for (i = 0; i < 32; i++) {
         if (g_board_actors[i].flags & 1) {
-            UnkBoardView *board = g_board;
+            BoardView *board = g_board;
             UnkWorldPos pos;
 
             pos.x = g_board_actors[i].cur.pos.x;
@@ -1151,7 +1151,7 @@ extern "C" s32 func_003AB020(void) {
     }
     for (i = first, actor = &g_board_actors[i]; i < last; i++, actor++) {
         if (actor->flags & 1) {
-            UnkBoardView *board = g_board;
+            BoardView *board = g_board;
             s32 id = board->cells[(s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w].id;
             if (id == 0x820 || id == 0x826 || id == 0x82D) {
                 if (actor->info->fields11b.kind != 3) {
@@ -1279,10 +1279,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", func_003ABB80);
 
 extern "C" {
 void func_0038D180(UnkActor *actor, u16 id, s32 mode);
-void func_0035ECB0(UnkBoardView *board, s32 arg1);
+void board_cells_keep_flags(BoardView *board, s32 arg1);
 void func_00321EC0(void *scene, s32 kind, igObject *object);
-igRef<igObject> func_00367E90(UnkBoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
-igRef<igObject> func_003687C0(UnkBoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> func_00367E90(BoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> func_003687C0(BoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 }
 extern "C" s32 func_003ABCB0(void) {
     s32 slot = D_004933B0[g_actor_set.menu.index];
@@ -1297,8 +1297,8 @@ extern "C" s32 func_003ABCB0(void) {
     } else {
         actor->info->bits10.bit3 = 1;
     }
-    func_0035E500(g_board, 0x100000, 1);
-    func_0035ECB0(g_board, 0xFFEE);
+    board_set_flags(g_board, 0x100000, 1);
+    board_cells_keep_flags(g_board, 0xFFEE);
     g_board->refC0 = func_00367E90(g_board, 1, 0, -1, 0x20000000, 0.1f);
     func_00321EC0(g_scene, 9, g_board->refC0);
     g_board->refB8 = func_003687C0(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
@@ -1310,12 +1310,12 @@ void func_00321EE0(void *scene, s32 kind, igObject *object);
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: resets the board view (func_0035E500 mode 0x100000), then hands the board's
+/* Script opcode: resets the board view (board_set_flags mode 0x100000), then hands the board's
  * two counted objects at 0xC0 and 0xB8 to func_00321EE0 (kind 9) and drops them. */
 extern "C" s32 func_003ABFA0(void) {
-    UnkBoardView *board;
+    BoardView *board;
 
-    func_0035E500(g_board, 0x100000, 0);
+    board_set_flags(g_board, 0x100000, 0);
     if (g_board->refC0 != NULL) {
         func_00321EE0(g_scene, 9, g_board->refC0);
         board = g_board;

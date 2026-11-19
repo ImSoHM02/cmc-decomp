@@ -180,10 +180,10 @@ public:
     virtual UnkStatus unk60(void *request, s32 arg);
 };
 
-typedef struct UnkStage {
+typedef struct Stage {
     /* 0x0000 */ char pad0000[0x7610];
     /* 0x7610 */ UnkRenderer *renderer;
-} UnkStage;
+} Stage;
 
 /* A scene object kept in a list (prev 0x124, next 0x128): flags at 0xF0 (2 done, 8 queued,
  * 0x20 immediate), a render request at 0x134 (active byte, then the owner). */
@@ -312,7 +312,7 @@ void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed);
 void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
-extern UnkStage *g_stage;
+extern Stage *g_stage;
 
 }
 

@@ -1219,19 +1219,19 @@ extern "C" void func_002B6590(void) {
 }
 
 extern "C" void card_init(void);
-extern "C" void func_002AA850(void *obj, void *object);
+extern "C" void pads_hold_controllers(void *obj, void *object);
 extern "C" void func_002B4C50(void);
-extern "C" void func_002A96B0(void);
+extern "C" void game_systems_create(void);
 extern "C" s32 func_002FDDB0(void);
 extern "C" void script_start(s32 which);
 extern "C" void func_00326DF0(void);
 extern "C" void actors_init(void);
-extern "C" void func_0035A5E0(void);
+extern "C" void board_recreate(void);
 extern "C" void func_003B84C0(void);
 extern "C" void *operator_new(u32 size);
 extern "C" void *func_003B02E0(void *self);
-extern char D_00486550[];
-extern void *D_004864E8;
+extern char g_pads[];
+extern void *g_controller_mgr;
 extern void *D_00505628;
 extern igLongTimer *D_0048FC50;
 extern s64 D_00493380;
@@ -1244,15 +1244,15 @@ extern "C" void func_002B6B30(void) {
     void *p;
     igLongTimer *timer;
     card_init();
-    func_002AA850(D_00486550, D_004864E8);
+    pads_hold_controllers(g_pads, g_controller_mgr);
     func_002B4C50();
-    func_002A96B0();
+    game_systems_create();
     func_002FDDB0();
     script_start(0);
     func_002DE600(0);
     func_00326DF0();
     actors_init();
-    func_0035A5E0();
+    board_recreate();
     func_003B84C0();
     p = operator_new(0xB0);
     if (p != NULL) {

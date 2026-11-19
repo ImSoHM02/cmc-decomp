@@ -30,7 +30,7 @@ typedef struct UnkSize {
 } UnkSize;
 
 /* The board at g_board: grid sizes at 0x04 (current at 0x24), cells at 0x30. */
-typedef struct UnkBoard {
+typedef struct Board {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ UnkSize *sizes[8];
     /* 0x24 */ s32 size;
@@ -39,13 +39,13 @@ typedef struct UnkBoard {
     /* 0x34 */ char pad34[0x98];
     /* 0xCC */ char unkCC[4];
     /* 0xD0 */ s32 unkD0;
-} UnkBoard;
+} Board;
 
 extern "C" {
 
 extern UnkVec4 D_004372F8;
 extern s16 D_00503240[];
-extern UnkBoard *g_board;
+extern Board *g_board;
 extern u32 D_00493378;
 extern u32 D_0049337C;
 extern f32 g_frame_time;
@@ -59,11 +59,11 @@ UnkVec4 *func_002B0730(UnkActor *actor);
 igMatrix44f *func_002B3060(UnkCamNode *node);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 class igNode;
-igRef<igObject> func_0033ADA0(UnkStageEntry *entry, s32 index, igNode *node, u8 id);
-void func_0033AEB0(UnkStageEntry *entry, igObject *effect);
+igRef<igObject> func_0033ADA0(StageEntry *entry, s32 index, igNode *node, u8 id);
+void func_0033AEB0(StageEntry *entry, igObject *effect);
 s32 func_00318890(u16 flag);
 u16 func_003189D0(u16 flag, s32 arg1);
-void func_00339E10(UnkStageEntry *entry, u8 *color, s32 arg2, s32 arg3);
+void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 int rand(void);
 void *memset(void *dst, int c, u32 n);
@@ -74,14 +74,14 @@ void __ct__11igMatrix44fFv(void *p);
 void func_002D7760(void);
 s32 func_0032A6F0(UnkActor *actor);
 s32 func_00377B20(UnkActor *actor);
-void func_00338EA0(UnkStageEntry *entry, u8 on);
+void func_00338EA0(StageEntry *entry, u8 on);
 void func_002AFF50(UnkActor *actor, f32 *color, s32 arg2, s32 arg3);
 s32 func_00341D70(void *list, s32 arg1);
-s32 func_0033A760(UnkStageEntry *entry);
-s32 stage_entry_create(UnkStage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-void stage_entry_stop_chain(UnkStage *stage, u16 entry);
+s32 func_0033A760(StageEntry *entry);
+s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void stage_entry_stop_chain(Stage *stage, u16 entry);
 void func_00377DB0(UnkActor *actor, s32 index);
-void stage_entry_stop(UnkStage *stage, s32 id);
+void stage_entry_stop(Stage *stage, s32 id);
 void __dt__10UnkIntNodeFv(void *object, s32 arg1);
 void __ct__10UnkIntListFv(void *ref);
 void func_00378090(UnkActor *actor);
@@ -150,7 +150,7 @@ static inline u8 *UnkActor_ids(UnkActor *actor, s32 kind) {
 s32 actor_effect_add(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
     u8 id = UnkActor_ids(actor, kind)[index];
     s32 i;
-    UnkStageEntry *entry;
+    StageEntry *entry;
     igNode *clip;
 
     if (id == 0xFF) {
@@ -461,7 +461,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actor_reset);
 #ifdef NON_MATCHING
 u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     UnkActor *actor;
-    UnkStageEntry *entry = g_stage->entries[entryIndex];
+    StageEntry *entry = g_stage->entries[entryIndex];
     u8 keep = flags & 0x80;
 
     actor = NULL;
@@ -544,7 +544,7 @@ s32 func_0032D6F0(u8 slot, f32 range) {
     s32 cell = func_00377B20(actor);
     UnkVec4 pos;
     UnkVec4 target;
-    UnkBoard *board;
+    Board *board;
     UnkSize *size;
     f32 dist;
     f32 x;
@@ -827,7 +827,7 @@ s32 actor_resolve_code(s32 code, s32 start) {
 
 bool func_0032E3D0(UnkActor *actor) {
     s32 busy;
-    UnkStageEntry *entry = g_stage->entries[actor->entry];
+    StageEntry *entry = g_stage->entries[actor->entry];
 
     busy = 0;
     busy |= func_002B13B0(actor);

@@ -91,7 +91,7 @@ typedef struct UnkBoardTimer {
 } UnkBoardTimer;
 
 /* The board g_board (view; game_35A5E0 has the full one). */
-typedef struct UnkBoardView {
+typedef struct BoardView {
     /* 0x000 */ u32 flags;
     /* 0x004 */ u8 *sizes[8]; /* width and height first */
     /* 0x024 */ s32 size;
@@ -105,7 +105,7 @@ typedef struct UnkBoardView {
     /* 0x0E0 */ s32 *ids;
     /* 0x0E4 */ char padE4[0x1A];
     /* 0x0FE */ UnkBoardTimer timers[128];
-} UnkBoardView;
+} BoardView;
 
 extern "C" {
 
@@ -115,7 +115,7 @@ extern s32 (*jtbl_00424640[])(void);
 
 extern u16 D_004FE966;
 extern u8 D_004FE96A;
-extern UnkBoardView *g_board;
+extern BoardView *g_board;
 extern UnkPanelFlags D_005055B2;
 extern UnkPanelList *D_005055B8;
 
@@ -139,7 +139,7 @@ void *func_002B0730(UnkPose *pose);
 void func_002B0870(UnkCamNode *cam, void *angles, s32 time, s32 mode);
 void func_002B2860(UnkCamNode *cam, s32 time, s32 mode, f32 value);
 u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
-void func_00338EA0(UnkStageEntry *entry, s32 arg1);
+void func_00338EA0(StageEntry *entry, s32 arg1);
 void camera_set_state(u8 mode, s32 arg);
 void func_003A4780(UnkPanelItem *item, s32 arg);
 void func_003A4A80(UnkPanelItem *item);
@@ -203,13 +203,13 @@ extern "C" {
 extern u8 g_current_actor;
 void func_00364820(u8 index, s32 arg1);
 s32 rand_n(s32 range);
-s32 stage_find_id(UnkStage *stage, s32 id, s32 start);
-u16 func_002AF9B0(u16 id);
+s32 stage_find_id(Stage *stage, s32 id, s32 start);
+u16 special_id_get(u16 id);
 void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 
 /* Script opcode: picks one of the first 50 board cells with flag 0x40 (rand_n) and moves
- * every stage entry with the id func_002AF9B0(op[0..1]) at once (func_002B03F0) to its centre,
+ * every stage entry with the id special_id_get(op[0..1]) at once (func_002B03F0) to its centre,
  * at 1.25 times its height. */
 extern "C" s32 func_003AC870(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -243,10 +243,10 @@ extern "C" s32 func_003AC870(void) {
     fx = xs[pick] * 10 + 5;
     fz = ys[pick] * 10 + 5;
     fy = 1.25f * g_board->cells[(s32)(fz / 10.0f) * g_board->sizes[g_board->size][0] + (s32)(fx / 10.0f)].height;
-    id = func_002AF9B0(raw);
+    id = special_id_get(raw);
 
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
-        UnkStageEntry *entry = g_stage->entries[i];
+        StageEntry *entry = g_stage->entries[i];
         UnkActorVec4 target;
         target.x = fx;
         target.y = fy;
@@ -357,7 +357,7 @@ extern "C" {
 extern s8 g_cell_bonus[][8];
 extern s8 D_00492458[];
 extern s32 D_00505620;
-void func_0036AAD0(UnkBoardView *board, UnkBoardTimer *timer);
+void func_0036AAD0(BoardView *board, UnkBoardTimer *timer);
 }
 /* Script opcode on the board's timers: with op[0] clear, clears g_cell_bonus and D_00492458 and
  * counts every used timer down by one (calling func_0036AAD0 while it is above 1), then starts the
@@ -714,7 +714,7 @@ s32 func_003AE050(void) {
 }
 
 /* The stage entry behind a board index. */
-static inline UnkStageEntry *UnkPanelList_entry(s32 index) {
+static inline StageEntry *UnkPanelList_entry(s32 index) {
     s32 id = g_board->ids[index];
     return id < 0 ? NULL : g_stage->entries[id];
 }
@@ -886,11 +886,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE6C0);
 #endif
 
 extern "C" {
-s32 stage_find_id(UnkStage *stage, s32 id, s32 start);
-u16 func_002AF9B0(u16 id);
+s32 stage_find_id(Stage *stage, s32 id, s32 start);
+u16 special_id_get(u16 id);
 void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
-/* Script opcode: moves every stage entry with the id func_002AF9B0(op[0..1]) at once
+/* Script opcode: moves every stage entry with the id special_id_get(op[0..1]) at once
  * (func_002B03F0) to the centre of the current panel item's area (5 units a cell). */
 extern "C" s32 func_003AE7C0(void) {
     s32 i;
@@ -899,10 +899,10 @@ extern "C" s32 func_003AE7C0(void) {
     UnkPanelItem *item = D_005055B8->items[D_005055B8->current];
     f32 x = (item->unk10 + item->unk12) * 10 / 2;
     f32 z = (item->unk11 + item->unk13) * 10 / 2;
-    u16 id = func_002AF9B0(raw);
+    u16 id = special_id_get(raw);
 
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
-        UnkStageEntry *entry = g_stage->entries[i];
+        StageEntry *entry = g_stage->entries[i];
         UnkActorVec4 target;
         target.x = x;
         target.y = 0.0f;

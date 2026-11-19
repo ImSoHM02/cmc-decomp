@@ -29,14 +29,14 @@ typedef struct UnkClock {
 } UnkClock;
 
 /* The board g_board (view; game_35A5E0 has the full one). */
-typedef struct UnkBoardView {
+typedef struct BoardView {
     /* 0x000 */ u32 flags;
     /* 0x004 */ u8 *sizes[8]; /* width and height first */
     /* 0x024 */ s32 size;
     /* 0x028 */ char pad28[0x1D];
     /* 0x045 */ u8 unk45;
     /* 0x046 */ u8 unk46;
-} UnkBoardView;
+} BoardView;
 
 extern "C" {
 
@@ -50,7 +50,7 @@ extern f32 D_004FE948;
 extern UnkClock D_00503440[];
 extern UnkClock D_00503450[];
 extern UnkBankView *D_005032D0;
-extern UnkBoardView *g_board;
+extern BoardView *g_board;
 
 void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
 void func_002AFF50(UnkKeyItem *item, UnkLayerVec4 *scale, s32 time, s32 mode);
@@ -852,7 +852,7 @@ s32 func_002BF760(void) {
     pos.z = pos.x;
     pos.w = 1.0f;
     if (g_camera->unk2C0.indices[0] != 0xFF) {
-        UnkStageEntry *entry = g_stage->entries[g_camera->unk2C0.indices[0]];
+        StageEntry *entry = g_stage->entries[g_camera->unk2C0.indices[0]];
         pos.x = entry->pose.t.pos.x;
         pos.y = entry->pose.t.pos.y;
         pos.z = entry->pose.t.pos.z;

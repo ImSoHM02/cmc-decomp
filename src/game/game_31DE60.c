@@ -124,7 +124,7 @@ typedef struct UnkScene {
     /* 0x18470 */ s32 unk18470;
     /* 0x18474 */ s32 unk18474;
     /* 0x18478 */ UnkLightSet lights;
-    UnkScene(); /* 0x320A10, called by func_002A96B0 and func_002A9900 */ /* hand: rename48 */
+    UnkScene(); /* 0x320A10, called by game_systems_create and scene_objects_create */ /* hand: rename48 */
     ~UnkScene(); /* 0x321470 */
     static void operator delete(void *object) { func_0014F780(object); }
 } UnkScene;
@@ -171,7 +171,7 @@ typedef struct UnkSlot4 {
 extern "C" {
 
 extern UnkScene *g_scene;
-igObject *func_002A8E00(void);
+igObject *app_get_window(void);
 igObject *func_002A8E10(void);
 void func_001DAA00(igMatrix44f *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 nearVal, f32 farVal);
 void func_001DA0B0(igMatrix44f *matrix, const igVec3f *translation);

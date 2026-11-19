@@ -54,30 +54,30 @@ igRef<igObject> func_003654D0(void);
 s32 func_00366360(UnkBoardCell cell);
 s32 func_003663B0(UnkBoardCell cell);
 s32 func_00366400(UnkBoardCell *cells, s32 x, s32 y);
-s32 func_00366460(UnkBoardView *board, s32 arg1);
-igRef<igObject> func_00369FD0(UnkBoardView *board, s32 a, s32 b, f32 c);
-s32 func_00366960(UnkBoardView *board, s32 a, s32 b, s32 bits, s32 set);
-s32 func_00366A90(UnkBoardView *board, s32 amount);
-s32 func_00366B80(UnkBoardView *board, s32 arg1);
-void func_00366D30(UnkBoardView *board);
-void func_00366E50(UnkBoardView *board);
+s32 func_00366460(BoardView *board, s32 arg1);
+igRef<igObject> func_00369FD0(BoardView *board, s32 a, s32 b, f32 c);
+s32 func_00366960(BoardView *board, s32 a, s32 b, s32 bits, s32 set);
+s32 func_00366A90(BoardView *board, s32 amount);
+s32 func_00366B80(BoardView *board, s32 arg1);
+void func_00366D30(BoardView *board);
+void func_00366E50(BoardView *board);
 s32 func_00366EC0(void *self, s16 id);
-void func_00366F30(UnkBoardView *board, u16 *list, s32 count);
+void func_00366F30(BoardView *board, u16 *list, s32 count);
 void func_00366FC0(UnkBoardColor *c);
 void func_00367010(UnkBoardColor *c);
 void func_00367060(UnkBoardColor *c);
 void func_003670B0(UnkBoardColor *c);
 void func_00367100(UnkBoardColor *c);
 void func_00367150(UnkBoardColor *c);
-igRef<igObject> func_003690F0(UnkBoardView *board, s32 a, s32 b, s32 c, s32 d, f32 e);
-s32 func_0036A5B0(UnkBoardView *board, s32 x, s32 y);
-s32 func_0036A610(UnkBoardView *board, s32 x, s32 y);
-s32 func_0036A640(UnkBoardView *board, s32 x, s32 y);
-s32 func_0036A670(UnkBoardView *board, s32 x, s32 y);
-s32 func_0036A6A0(UnkBoardView *board, s32 index, s32 side);
-void func_0036A710(UnkBoardView *board, s32 index, s32 side, s8 amount);
-s32 func_0036A820(UnkBoardView *board, s32 x, s32 y, s32 side);
-void func_0036A8B0(UnkBoardView *board, s32 x, s32 y, s32 side, s8 amount);
+igRef<igObject> func_003690F0(BoardView *board, s32 a, s32 b, s32 c, s32 d, f32 e);
+s32 func_0036A5B0(BoardView *board, s32 x, s32 y);
+s32 func_0036A610(BoardView *board, s32 x, s32 y);
+s32 func_0036A640(BoardView *board, s32 x, s32 y);
+s32 func_0036A670(BoardView *board, s32 x, s32 y);
+s32 func_0036A6A0(BoardView *board, s32 index, s32 side);
+void func_0036A710(BoardView *board, s32 index, s32 side, s8 amount);
+s32 func_0036A820(BoardView *board, s32 x, s32 y, s32 side);
+void func_0036A8B0(BoardView *board, s32 x, s32 y, s32 side, s8 amount);
 s32 func_0036AA70(void *self, s32 side);
 s32 func_0036BE80(void *self, s32 id);
 s32 func_0036BEC0(void *self, s32 id);
@@ -146,7 +146,7 @@ s32 func_00366400(UnkBoardCell *cells, s32 x, s32 y) {
     return (s32)(1.25f * (f32)cells[x + y * g_board->sizes[g_board->size]->w].height);
 }
 
-s32 func_00366460(UnkBoardView *board, s32 arg1) {
+s32 func_00366460(BoardView *board, s32 arg1) {
     if (board->ref58 != NULL) {
         func_00321EE0(g_scene, 8, board->ref58);
         board->ref58 = NULL;
@@ -182,7 +182,7 @@ s32 func_00366460(UnkBoardView *board, s32 arg1) {
 }
 
 #ifdef NON_MATCHING
-s32 func_00366960(UnkBoardView *board, s32 a, s32 b, s32 bits, s32 set) {
+s32 func_00366960(BoardView *board, s32 a, s32 b, s32 bits, s32 set) {
     s32 w = board->sizes[board->size]->w;
     s32 col0 = a % w;
     s32 col1 = b % w;
@@ -223,7 +223,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366960);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_00366A90(UnkBoardView *board, s32 amount) {
+s32 func_00366A90(BoardView *board, s32 amount) {
     UnkBoardCell *cell = board->cells;
     UnkBoardSize *size = board->sizes[board->size];
     s32 count = size->w * size->h;
@@ -258,7 +258,7 @@ s32 func_00366A90(UnkBoardView *board, s32 amount) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366A90);
 #endif
 
-s32 func_00366B80(UnkBoardView *board, s32 arg1) {
+s32 func_00366B80(BoardView *board, s32 arg1) {
     if (board->ref58 != NULL) {
         func_00321EE0(g_scene, 9, board->ref58);
         board->ref58 = NULL;
@@ -275,7 +275,7 @@ s32 func_00366B80(UnkBoardView *board, s32 arg1) {
     return 0;
 }
 
-void func_00366D30(UnkBoardView *board) {
+void func_00366D30(BoardView *board) {
     if (board->ref5C != NULL) {
         func_00321EE0(g_scene, 10, board->ref5C);
         board->ref5C = NULL;
@@ -284,7 +284,7 @@ void func_00366D30(UnkBoardView *board) {
     func_00321EC0(g_scene, 10, board->ref5C);
 }
 
-void func_00366E50(UnkBoardView *board) {
+void func_00366E50(BoardView *board) {
     if (board->ref5C != NULL) {
         func_00321EE0(g_scene, 10, board->ref5C);
         board->ref5C = NULL;
@@ -315,7 +315,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366EC0);
 
 #ifdef NON_MATCHING
 /* Bubble sort of a cell list by height. */
-void func_00366F30(UnkBoardView *board, u16 *list, s32 count) {
+void func_00366F30(BoardView *board, u16 *list, s32 count) {
     s32 pass, i, last;
 
     last = count - 1;
@@ -563,24 +563,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00369D30);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00369FD0);
 
-s32 func_0036A5B0(UnkBoardView *board, s32 x, s32 y) {
+s32 func_0036A5B0(BoardView *board, s32 x, s32 y) {
     return tileIndex(board->cells[x + y * board->sizes[board->size]->w].id);
 }
 
-s32 func_0036A610(UnkBoardView *board, s32 x, s32 y) {
+s32 func_0036A610(BoardView *board, s32 x, s32 y) {
     return func_0036BE80(board, board->cells[x + y * board->sizes[board->size]->w].id);
 }
 
-s32 func_0036A640(UnkBoardView *board, s32 x, s32 y) {
+s32 func_0036A640(BoardView *board, s32 x, s32 y) {
     return func_0036BFB0(board, board->cells[x + y * board->sizes[board->size]->w].id);
 }
 
-s32 func_0036A670(UnkBoardView *board, s32 x, s32 y) {
+s32 func_0036A670(BoardView *board, s32 x, s32 y) {
     return func_0036BF60(board, board->cells[x + y * board->sizes[board->size]->w].id);
 }
 
 #ifdef NON_MATCHING
-s32 func_0036A6A0(UnkBoardView *board, s32 index, s32 side) {
+s32 func_0036A6A0(BoardView *board, s32 index, s32 side) {
     s32 id = board->cells[index].id;
     s32 bonus = g_cell_bonus[index][side];
 
@@ -591,7 +591,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A6A0);
 #endif
 
 #ifdef NON_MATCHING
-void func_0036A710(UnkBoardView *board, s32 index, s32 side, s8 amount) {
+void func_0036A710(BoardView *board, s32 index, s32 side, s8 amount) {
     s8 *bonus = &g_cell_bonus[index][side];
     s32 id = board->cells[index].id;
     s32 sum = *bonus + D_0041BE60[tileIndex(id)][side] + amount;
@@ -609,7 +609,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A710);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_0036A820(UnkBoardView *board, s32 x, s32 y, s32 side) {
+s32 func_0036A820(BoardView *board, s32 x, s32 y, s32 side) {
     s32 index = x + y * board->sizes[board->size]->w;
 
     return g_cell_bonus[index][side] + D_0041BE60[tileIndex(board->cells[index].id)][side];
@@ -619,7 +619,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A820);
 #endif
 
 #ifdef NON_MATCHING
-void func_0036A8B0(UnkBoardView *board, s32 x, s32 y, s32 side, s8 amount) {
+void func_0036A8B0(BoardView *board, s32 x, s32 y, s32 side, s8 amount) {
     s32 index = x + y * board->sizes[board->size]->w;
     s8 *bonus = &g_cell_bonus[index][side];
     s32 sum = *bonus + D_0041BE60[tileIndex(board->cells[index].id)][side] + amount;
@@ -636,7 +636,7 @@ void func_0036A8B0(UnkBoardView *board, s32 x, s32 y, s32 side, s8 amount) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A8B0);
 #endif
 
-s32 func_0036AA20(UnkBoardView *board, s32 tile, s32 side) {
+s32 func_0036AA20(BoardView *board, s32 tile, s32 side) {
     s32 base = D_004206D0[tile][side];
     s32 value;
 

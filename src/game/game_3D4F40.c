@@ -149,7 +149,7 @@ void arkRegisterFields__12ParticleInfoFv(void);
 
 }
 
-/* The module's register function, called from func_002A76A0. */
+/* The module's register function, called from app_register_modules. */
 void particle_module_register(void) {
     registerClass__12ParticleInfoFv();
     registerClass__13ParticleTimerFv();

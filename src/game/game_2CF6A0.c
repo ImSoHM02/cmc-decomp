@@ -22,7 +22,7 @@ extern "C" {
 extern u8 D_00493670;
 
 void func_00377CB0(UnkActor *actor, UnkMotionArgs *args, u16 time, u16 mode);
-void func_00339770(UnkStageEntry *entry, UnkMotionArgs *args);
+void func_00339770(StageEntry *entry, UnkMotionArgs *args);
 void func_002B03F0(UnkActor *actor, f32 *pos, u16 time, u32 mode);
 void func_002B0600(UnkActor *actor, f32 *pos, u16 time, u32 mode);
 void func_002B0870(void *pose, f32 *rot, u16 time, u32 mode);
@@ -34,7 +34,7 @@ f32 *func_002B0730(void *pose);
 s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_resolve_code(s32 code, s32 start);
 bool func_0032E3D0(UnkActor *actor);
-void func_00339460(UnkStageEntry *entry, s32 anim);
+void func_00339460(StageEntry *entry, s32 anim);
 void func_0032B020(UnkActor *actor, u8 arg1);
 void func_0032DFD0(void);
 void func_0032E6B0(u8 code);
@@ -44,8 +44,8 @@ s32 func_002CF4B0(UnkActor *actor);
 void func_0032E430(UnkActor *actor);
 s32 func_0032F4B0(void *anim, u8 arg1, f32 frame);
 void func_0032DE10(UnkActor *actor, s32 a, s32 b, s32 c);
-void func_00339030(UnkStageEntry *entry, u8 part);
-void func_003391A0(UnkStageEntry *entry, u8 part);
+void func_00339030(StageEntry *entry, u8 part);
+void func_003391A0(StageEntry *entry, u8 part);
 s32 func_0032E000(s32 slot, s32 from, s32 to);
 f32 actor_facing_snap(u8 slot);
 void func_0032DFF0(u8 cell, f32 *pos);

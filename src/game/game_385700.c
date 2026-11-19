@@ -9,10 +9,10 @@
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 #include "game/worldpos.h"
-struct UnkBoardView;
+struct BoardView;
 extern "C" {
-extern UnkBoardView *g_board;
-s8 func_002C25C0(UnkBoardView *board, UnkWorldPos pos);
+extern BoardView *g_board;
+s8 func_002C25C0(BoardView *board, UnkWorldPos pos);
 void func_002B03F0(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
 void func_002B0870(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
 void __dt__10UnkIntNodeFv(void *node, s32 flags);
@@ -51,7 +51,7 @@ inline void release(void *p) {
         func_0014F610(p);
     }
 }
-extern UnkFlagsObj D_00486550;
+extern UnkFlagsObj g_pads;
 extern UnkPadState *g_pad;
 extern u8 D_005051AA;
 extern u8 D_00417800[][0x1C];
@@ -471,7 +471,7 @@ s32 func_00387940(void) {
     s32 old = g_actor_set.menu.values[0];
     u16 *pressed;
 
-    func_002AB330(&D_00486550, 0x10);
+    func_002AB330(&g_pads, 0x10);
     pressed = &g_pad->pressed;
     if (*pressed & 0x400) {
         s32 cur = g_actor_set.menu.values[0];
@@ -501,7 +501,7 @@ s32 func_00387940(void) {
 }
 
 s32 func_00387A70(void) {
-    func_002AB330(&D_00486550, 0x10);
+    func_002AB330(&g_pads, 0x10);
     if (g_pad->pressed & 0x400) {
         s32 cur = g_actor_set.menu.values[1];
 
@@ -556,7 +556,7 @@ s32 func_00387D60(void) {
     s32 index = g_actor_set.menu.values[2] + g_actor_set.menu.values[1] * 10;
     s32 id = D_004934B8[g_actor_set.menu.index];
 
-    func_002AB330(&D_00486550, 0x10);
+    func_002AB330(&g_pads, 0x10);
     if (!(g_pad->pressed & 0x1000)) {
         g_script_data.pos += 3;
         return 1;
@@ -955,7 +955,7 @@ s32 func_00389A30(void) {
             pos.x = actor->info->x * 10 + 5;
             pos.z = actor->info->z * 10 + 5;
             pos.y = 0.0f;
-            UnkBoardView *board = g_board;
+            BoardView *board = g_board;
             UnkWorldPos copy(pos);
             pos.y = 1.25f * func_002C25C0(board, copy);
             func_002B03F0(actor, &pos, 0, 0);

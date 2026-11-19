@@ -236,7 +236,7 @@ The game's part of each section starts after the SDK's last item (`.data` `0x401
 - **Functions that only an initialiser references**: the destructor thunk of a static array
   and out-of-line copies of inline constructors and destructors. Metrowerks writes them after
   the file's other functions, like Alchemy's getMeta tails, so each one ends its file.
-- **Module files.** `func_002A76A0` calls `0x340C20` and `0x3D4F40` and nothing else. Each one
+- **Module files.** `app_register_modules` calls `0x340C20` and `0x3D4F40` and nothing else. Each one
   calls its file's class registrations and is followed by a flag-guarded module init whose flag
   is in `.sbss` (`0x340C60`, flag `0x46EA9C`; `0x3D4F70`, flag `0x46EAA4`). This is Alchemy's file
   shape, with the register function first. The two files' vtables, `_Meta` objects and flags

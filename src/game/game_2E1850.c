@@ -20,13 +20,13 @@ typedef struct UnkCell {
 } UnkCell;
 
 /* The board at g_board (view). */
-typedef struct UnkBoard {
+typedef struct Board {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ UnkSize *sizes[8];
     /* 0x24 */ s32 size;
     /* 0x28 */ char pad28[8];
     /* 0x30 */ UnkCell *cells;
-} UnkBoard;
+} Board;
 
 /* A 0x1C-byte card record of D_00417800 (view). */
 typedef struct UnkCardStats {
@@ -40,7 +40,7 @@ extern "C" {
 extern UnkCardStats D_00417800[];
 extern u8 D_0049B898;
 extern u16 D_004FE966;
-extern UnkBoard *g_board;
+extern Board *g_board;
 
 void func_0032C5D0(void);
 s32 actor_resolve_code(s32 code, s32 start);

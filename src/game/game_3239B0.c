@@ -1230,7 +1230,7 @@ void func_0032A620(UnkActor *actor) {
 
 void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle) {
     if (actor->flags & 1) {
-        UnkStageEntry *entry = g_stage->entries[actor->entry];
+        StageEntry *entry = g_stage->entries[actor->entry];
         igVec4f p;
         igVec4f angles;
         f32 scale;
@@ -1288,7 +1288,7 @@ extern "C" {
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void func_00377DB0(UnkActor *actor, s32 slot);
 void actor_effect_remove(UnkActor *actor, s32 slot, s32 index);
-s32 stage_entry_stop_chain(UnkStage *stage, s32 slot);
+s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 }
 #ifdef NON_MATCHING
 void func_0032B020(UnkActor *actor, s32 slot) {

@@ -19,24 +19,24 @@ typedef struct UnkVec4 {
     f32 x, y, z, w;
 } UnkVec4;
 
-typedef struct UnkCamSlot {
+typedef struct CamAnimSlot {
     s32 id;
     s32 unk04;
-} UnkCamSlot;
+} CamAnimSlot;
 
 /* An entry of the static array g_cam_anims (6 entries of 0x118 bytes; the static initialiser
- * builds them through func_0036EAF0). */
-typedef struct UnkCamEntry {
+ * builds them through cam_anim_init). */
+typedef struct CamAnim {
     /* 0x000 */ s32 unk000;
     /* 0x004 */ s32 unk004;
-    /* 0x008 */ UnkCamSlot slots[17];
+    /* 0x008 */ CamAnimSlot slots[17];
     /* 0x090 */ s64 time;
     /* 0x098 */ char pad098[0x80];
-} UnkCamEntry;
+} CamAnim;
 
 typedef struct UnkNode UnkNode;
 
-/* The vtable of the Alchemy node func_0036E510 looks up (MWCC's 8-byte header, then the
+/* The vtable of the Alchemy node cam_anim_get_view looks up (MWCC's 8-byte header, then the
  * virtual functions). */
 typedef struct UnkNodeVtbl {
     /* 0x00 */ void *pad00[22];
@@ -57,7 +57,7 @@ extern UnkVec3 D_004FE940;
 extern u8 D_004FE96A;
 extern UnkVec3 D_004FE9C0;
 extern void *_Meta__8igCamera;
-extern UnkCamEntry g_cam_anims[6];
+extern CamAnim g_cam_anims[6];
 
 s32 ig_object_is_of_type(void *object, void *meta);
 void func_003170D0(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
@@ -71,17 +71,17 @@ s32 func_0036DEF0(UnkCamNode *cam);
 s32 func_0036DF30(UnkCamNode *cam);
 s32 func_0036DF40(UnkCamNode *cam);
 s32 func_0036DF50(UnkCamNode *cam);
-s32 func_0036DF60(UnkCamNode *cam);
+s32 camera_state_follow_marker(UnkCamNode *cam);
 s32 func_0036E010(UnkCamNode *cam);
 s32 func_0036E0B0(UnkCamNode *cam);
-s32 func_0036E0C0(UnkCamNode *cam);
-s32 func_0036E100(UnkCamNode *cam);
+s32 camera_state_wait_11(UnkCamNode *cam);
+s32 camera_state_wait_12(UnkCamNode *cam);
 s32 func_0036E140(UnkCamNode *cam);
 s32 camera_debug_update(UnkCamNode *cam);
-s32 func_0036E500(void *object, void **out);
-void *func_0036EA00(s32 index);
-UnkCamEntry *func_0036EAF0(UnkCamEntry *entry);
-void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles);
+s32 camera_search_found(void *object, void **out);
+void *cam_anim_find_camera(s32 index);
+CamAnim *cam_anim_init(CamAnim *entry);
+void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles);
 
 
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
@@ -140,16 +140,16 @@ void camera_set_state(s32 mode, u8 index) {
         break;
     case 11:
     case 12:
-        g_camera->handler = func_0036DF60;
+        g_camera->handler = camera_state_follow_marker;
         break;
     case 13:
         g_camera->handler = func_0036E0B0;
         break;
     case 14:
-        g_camera->handler = func_0036E0C0;
+        g_camera->handler = camera_state_wait_11;
         break;
     case 15:
-        g_camera->handler = func_0036E100;
+        g_camera->handler = camera_state_wait_12;
         break;
     case 16:
         g_camera->handler = func_0036E140;
@@ -188,7 +188,7 @@ s32 func_0036DF50(UnkCamNode *cam) {
 /* Camera states 11 and 12: eases the position towards D_004FE940, the board marker's world
  * position (marker D_004FE910 + 0x30), while bit 0 or 2 of the marker's D_004FE96A is set; returns 5. */
 #ifdef NON_MATCHING
-s32 func_0036DF60(UnkCamNode *cam) {
+s32 camera_state_follow_marker(UnkCamNode *cam) {
     if (D_004FE96A & 5) {
         UnkVec3 *pos = &cam->pos;
         pos->x += 60.0f * ((D_004FE940.x - pos->x) / 4.0f) / 30.0f;
@@ -198,7 +198,7 @@ s32 func_0036DF60(UnkCamNode *cam) {
     return 5;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036DF60);
+INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", camera_state_follow_marker);
 #endif
 
 /* Camera states 23 and 24: eases the position towards D_004FE9C0 (y eight times slower);
@@ -221,7 +221,7 @@ s32 func_0036E0B0(UnkCamNode *cam) {
 
 /* Camera state 14: switches to state 11 (follow the board marker) once the float at 0x2C0 is 0;
  * returns 5. */
-s32 func_0036E0C0(UnkCamNode *cam) {
+s32 camera_state_wait_11(UnkCamNode *cam) {
     if (cam->unk2C0.value == 0.0f) {
         camera_set_state(11, 0);
     }
@@ -230,7 +230,7 @@ s32 func_0036E0C0(UnkCamNode *cam) {
 
 /* Camera state 15: switches to state 12 (follow the board marker) once the float at 0x2C0 is 0;
  * returns 5. */
-s32 func_0036E100(UnkCamNode *cam) {
+s32 camera_state_wait_12(UnkCamNode *cam) {
     if (cam->unk2C0.value == 0.0f) {
         camera_set_state(12, 0);
     }
@@ -295,7 +295,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", camera_debug_update);
 #endif
 
 /* Search callback: stores the object found. */
-s32 func_0036E500(void *object, void **out) {
+s32 camera_search_found(void *object, void **out) {
     *out = object;
     return 0;
 }
@@ -305,7 +305,7 @@ s32 func_0036E500(void *object, void **out) {
  * "<name>_aim" node), and writes the target's and the record's positions at the entry's time
  * (relative to the stage entry in camera byte 0x2C0 unless it is 0xFF) to `pos` and `target`;
  * `angles` gets the look angles, y turned by pi and kept in [-pi, pi]. */
-void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
+void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
     UnkNode *found = NULL;
     char name[0x100];
     UnkVec3 v;
@@ -322,7 +322,7 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
         return;
     }
     rec = &g_stage->clips[id];
-    func_003170D0(rec->ref04._ptr, _Meta__8igCamera, func_0036E500, (void **)&found);
+    func_003170D0(rec->ref04._ptr, _Meta__8igCamera, camera_search_found, (void **)&found);
     if (found == NULL) {
         return;
     }
@@ -379,11 +379,11 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036E510);
+INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", cam_anim_get_view);
 #endif
 
 #ifdef NON_MATCHING
-void *func_0036EA00(s32 index) {
+void *cam_anim_find_camera(s32 index) {
     void *found = NULL;
     s32 id = g_cam_anims[g_camera_nodes->current].slots[index].id;
     UnkClip *rec;
@@ -392,16 +392,16 @@ void *func_0036EA00(s32 index) {
         return NULL;
     }
     rec = &g_stage->clips[id];
-    func_003170D0(rec->ref04._ptr, _Meta__8igCamera, func_0036E500, &found);
+    func_003170D0(rec->ref04._ptr, _Meta__8igCamera, camera_search_found, &found);
     if (found != NULL && ig_object_is_of_type(found, _Meta__8igCamera)) {
         return found;
     }
     return NULL;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036EA00);
+INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", cam_anim_find_camera);
 #endif
 
-UnkCamEntry *func_0036EAF0(UnkCamEntry *entry) {
+CamAnim *cam_anim_init(CamAnim *entry) {
     return entry;
 }

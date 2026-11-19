@@ -36,17 +36,17 @@ typedef struct UnkCell {
     /* 0x0D */ char pad0D[3];
 } UnkCell;
 
-/* The id list at UnkStageEntry 0x16C (game_341B00's UnkIntList). */
+/* The id list at StageEntry 0x16C (game_341B00's UnkIntList). */
 typedef struct UnkIdList {
     /* 0x00 */ void *head;
     /* 0x04 */ s32 count;
 } UnkIdList;
 
-struct UnkBoard;
-extern "C" s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos);
+struct Board;
+extern "C" s8 func_002C25C0(Board *board, UnkWorldPos pos);
 
 /* The board at g_board (view; game_35A5E0 has the full one). */
-typedef struct UnkBoard {
+typedef struct Board {
     /* World height of the cell under pos: every caller of func_002C25C0 scales its step count
      * by 1.25 (func_002C24B0, func_00328AE0, func_00365C60, func_00389A30, func_00395A00,
      * func_003AEC20). */
@@ -69,7 +69,7 @@ typedef struct UnkBoard {
     /* 0x0D8 */ s32 unkD8;
     /* 0x0DC */ s32 idCount;
     /* 0x0E0 */ s32 *ids;
-} UnkBoard;
+} Board;
 
 /* What a clip holds at 0x1C (views of UnkClip). */
 typedef struct UnkClipObj {
@@ -95,43 +95,43 @@ extern s32 (*jtbl_004155F0[])(void);
 
 extern UnkBits8 g_settings;
 extern igVec4f D_00493650;
-extern UnkStageEntry *D_004FE910[4];
+extern StageEntry *D_004FE910[4];
 extern u16 D_004FE966;
 extern u8 D_004FE96A;
-extern UnkBoard *g_board;
-extern UnkFogSet *D_005040E8;
+extern Board *g_board;
+extern UnkFogSet *g_fog_set;
 
-s32 stage_find_entry(UnkStage *stage, UnkStageEntry *entry);
-s32 stage_entry_stop(UnkStage *stage, s32 slot);
+s32 stage_find_entry(Stage *stage, StageEntry *entry);
+s32 stage_entry_stop(Stage *stage, s32 slot);
 void flag_clear(u16 flag);
 s32 func_00328830(void);
 void actor_remove(s32 arg0);
 s32 actor_resolve_code(s32 code, s32 start);
-UnkStageEntry *func_002CF4B0(UnkActor *actor);
+StageEntry *func_002CF4B0(UnkActor *actor);
 void func_0032E630(s32 arg0, s32 arg1, s32 arg2);
 s32 func_0032F510(UnkTrack *track);
-void func_00338610(UnkStageEntry *entry, u32 value, s32 arg);
-void func_00338EA0(UnkStageEntry *entry, s32 arg1);
-void func_00339460(UnkStageEntry *entry, s32 arg1);
-void func_0035CD70(UnkBoard *board, s32 flags);
-void func_0035E3E0(UnkBoard *board, s32 index);
-void func_0035E540(UnkBoard *board, s32 on);
-void func_0035E650(UnkBoard *board, s32 arg1);
-void func_0035E730(UnkBoard *board, s32 arg1);
-void func_0035E810(UnkBoard *board, UnkColor *color, s32 arg2, s32 arg3);
-void func_0035E910(UnkBoard *board, s32 alpha, s32 arg2, s32 arg3);
-void func_0035EA20(UnkBoard *board, UnkColor *color, s32 arg2, s32 arg3);
-void func_0035EB20(UnkBoard *board, s32 i, UnkColor *color, s32 arg3, s32 arg4);
-void func_0035EBB0(UnkBoard *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
-void func_0035EFE0(UnkBoard *board);
-void func_0035F250(UnkBoard *board, s32 on);
+void func_00338610(StageEntry *entry, u32 value, s32 arg);
+void func_00338EA0(StageEntry *entry, s32 arg1);
+void func_00339460(StageEntry *entry, s32 arg1);
+void board_clear(Board *board, s32 flags);
+void board_set_grid(Board *board, s32 index);
+void board_show(Board *board, s32 on);
+void board_show_part(Board *board, s32 arg1);
+void board_hide_part(Board *board, s32 arg1);
+void board_set_color(Board *board, UnkColor *color, s32 arg2, s32 arg3);
+void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3);
+void func_0035EA20(Board *board, UnkColor *color, s32 arg2, s32 arg3);
+void board_entry_set_color(Board *board, s32 i, UnkColor *color, s32 arg3, s32 arg4);
+void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4);
+void board_highlight_clear(Board *board);
+void board_highlight_show(Board *board, s32 on);
 void func_003654B0(s32 arg0);
 void func_003654C0(s32 arg0);
 void func_0036C770(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_00379360(UnkFogSet *view, igVec4f *range, s32 arg2, s32 arg3);
 void func_00379400(UnkFogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
-extern u8 D_00486550;
+extern u8 g_pads;
 extern u8 D_004866A8;
 extern void *g_scene;
 extern u8 D_0048FDB4;
@@ -144,8 +144,8 @@ extern f32 D_004FE944;
 extern f32 D_004FE948;
 extern void **D_004869B8;
 void *operator_new(u32 size);
-void func_002AA7D0(void *obj, u8 a, s64 time, u8 b);
-s32 stage_entry_create(UnkStage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
+s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void func_002DB680(void);
 s32 func_003170D0(void *list, void *meta, void *(*callback)(void *), s32 arg);
 void *func_00318560(void *node);
@@ -155,23 +155,23 @@ void func_00321EC0(void *arg0, s32 kind, igObject *object);
 void func_00321EE0(void *arg0, s32 kind, igObject *object);
 u16 func_0032C5C0(u16 id, s32 arg1);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
-u32 func_003362F0(UnkStageEntry *entry);
+u32 func_003362F0(StageEntry *entry);
 void func_003651C0(u8 index, s32 mode);
-igRef<igObject> func_003687C0(UnkBoard *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
+igRef<igObject> func_003687C0(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 void func_00377E30(UnkActor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
-void func_002B03F0(UnkStageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
+void func_002B03F0(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
 s32 func_002B13B0(UnkCamNode *node);
-void func_002C58A0(UnkStageEntry *entry);
-void func_002C5BD0(UnkStageEntry *entry);
+void func_002C58A0(StageEntry *entry);
+void func_002C5BD0(StageEntry *entry);
 void func_003255E0(void *obj, UnkColor *color, s32 arg2, s32 arg3);
 void func_003257C0(void *obj, f32 arg1, f32 arg2, f32 arg3);
 void func_00326870(void **set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 void func_0032D660(u8 slot, s32 on);
 s32 actor_find_by_owner(s32 owner, s32 start);
-void func_00339030(UnkStageEntry *entry, u8 part);
-void func_003391A0(UnkStageEntry *entry, u8 part);
-void func_0033A190(UnkStageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
+void func_00339030(StageEntry *entry, u8 part);
+void func_003391A0(StageEntry *entry, u8 part);
+void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void __dt__10UnkIntNodeFv(void *node, s32 flags);
 UnkIdList *__ct__10UnkIntListFv(UnkIdList *list);
 void __dt__10UnkIntListFv(UnkIdList *list, s32 flags);
@@ -180,7 +180,7 @@ s32 func_00341D70(UnkIdList *list, s32 i);
 s32 func_002B17D0(s32 arg0, u16 arg1, u16 arg2);
 s32 func_002B1F30(s32 handle);
 s32 func_002B1EA0(s32 handle);
-s32 func_002AD3D0(UnkStage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
+s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5);
 void func_0014F610(void *p);
 s32 func_00366360(UnkCell *cell);
 s32 func_003663B0(UnkCell *cell);
@@ -208,12 +208,12 @@ s32 func_002CF520(void); s32 func_002CF530(void); s32 func_002CF540(void);
 }
 
 /* Whether slot `i` of the board's entry ids holds an entry (game_35A5E0). */
-static inline bool Board_isValid(UnkBoard *board, s32 i) {
+static inline bool Board_isValid(Board *board, s32 i) {
     return i >= 0 && i < board->idCount && board->ids[i] >= 0;
 }
 
 /* The stage entry of an id, none for a negative id (game_35A5E0). */
-static inline UnkStageEntry *Stage_entry(s32 id) {
+static inline StageEntry *Stage_entry(s32 id) {
     if (id < 0) {
         return NULL;
     }
@@ -221,7 +221,7 @@ static inline UnkStageEntry *Stage_entry(s32 id) {
 }
 
 /* The stage entry of a board slot, none for a negative id; the slot is read twice. */
-static inline UnkStageEntry *Board_entry(UnkBoard *board, s32 i) {
+static inline StageEntry *Board_entry(Board *board, s32 i) {
     if (board->ids[i] < 0) {
         return NULL;
     }
@@ -293,7 +293,7 @@ s32 func_002CB640(void) {
 s32 func_002CB650(void) {
     u8 on = g_script_data.code[g_script_data.pos] ? 1 : 0;
 
-    func_0035E540(g_board, on);
+    board_show(g_board, on);
     g_script_data.pos += 1;
     return 1;
 }
@@ -304,7 +304,7 @@ s32 func_002CB6B0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 on = op[1] ? 1 : 0;
     s32 i = op[0];
-    UnkBoard *board = g_board;
+    Board *board = g_board;
 
     if (Board_isValid(board, i)) {
         func_00338EA0(Stage_entry(board->ids[i]), on);
@@ -355,7 +355,7 @@ s32 func_002CC570(void) {
             } else {
                 s32 size = end - start;
 
-                g_script_data.regs[2].w = func_002AD3D0(g_stage, -1,
+                g_script_data.regs[2].w = stage_entry_create_data(g_stage, -1,
                     (id | ((u8)group << 16 | g_script_data.regs[1].w << 24)) & 0x7FFFFFFF, 0, data + start, size);
                 g_script_data.step += 1;
             }
@@ -417,7 +417,7 @@ s32 func_002CCC60(void) {
         s32 id = g_board->ids[slots[i]];
 
         if (id >= 0) {
-            UnkStageEntry *entry = g_stage->entries[id];
+            StageEntry *entry = g_stage->entries[id];
 
             if (entry != NULL) {
                 UnkIdList *list = (UnkIdList *)entry->unk16C;
@@ -565,7 +565,7 @@ s32 script_op_board_new_ref(void) {
 }
 
 s32 func_002CD3B0(void) {
-    func_0035EFE0(g_board);
+    board_highlight_clear(g_board);
     g_board->flags &= ~0x2008;
     return 1;
 }
@@ -577,7 +577,7 @@ s32 func_002CD3F0(void) {
 #ifdef NON_MATCHING
 /* Waits for the track of the stage entry of board slot op[0]. */
 s32 func_002CD400(void) {
-    UnkBoard *board = g_board;
+    Board *board = g_board;
     s32 i = g_script_data.code[g_script_data.pos];
 
     if (Board_isValid(board, i) && !func_0032F510(Stage_entry(board->ids[i])->track)) {
@@ -591,7 +591,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CD400);
 #endif
 
 s32 func_002CD4E0(void) {
-    func_0035CD70(g_board, 0);
+    board_clear(g_board, 0);
     flag_clear(0x4A5);
     return 1;
 }
@@ -609,10 +609,10 @@ s32 func_002CD530(void) {
 s32 func_002CD540(void) {
     igVec4f range = D_00493650;
 
-    func_00379360(D_005040E8, &range, 0, 0);
-    func_00379400(D_005040E8, 0, 0, 10000.0f, 10000.0f);
-    D_005040E8->flags &= ~1;
-    D_005040E8->state->setEnabled(false);
+    func_00379360(g_fog_set, &range, 0, 0);
+    func_00379400(g_fog_set, 0, 0, 10000.0f, 10000.0f);
+    g_fog_set->flags &= ~1;
+    g_fog_set->state->setEnabled(false);
     return 1;
 }
 #else
@@ -637,7 +637,7 @@ s32 func_002CD5F0(void) {
     switch (g_script_data.step) {
     case 0:
         if (op[0]) {
-            UnkBoard *board = g_board;
+            Board *board = g_board;
             u8 cy = op[2];
             u8 cx = op[1];
 
@@ -685,7 +685,7 @@ s32 func_002CD750(void) {
     color.g = g;
     color.b = b;
     color.a = a;
-    func_0035E810(g_board, &color, arg2, arg3);
+    board_set_color(g_board, &color, arg2, arg3);
     g_script_data.pos += 8;
     return 1;
 }
@@ -697,7 +697,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CD750);
 s32 func_002CD7F0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    func_0035E910(g_board, (u8)op[0], (u16)(op[1] | (op[2] << 8)), (u16)(op[3] | (op[4] << 8)));
+    board_set_alpha(g_board, (u8)op[0], (u16)(op[1] | (op[2] << 8)), (u16)(op[3] | (op[4] << 8)));
     g_script_data.pos += 5;
     return 1;
 }
@@ -733,7 +733,7 @@ s32 func_002CD920(void) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        UnkStageEntry *entry = Board_entry(g_board, i);
+        StageEntry *entry = Board_entry(g_board, i);
 
         if (entry != NULL && (entry->flags & 0x80000)) {
             func_0033A190(entry, alpha, arg2, arg3);
@@ -752,9 +752,9 @@ s32 func_002CDA70(void) {
     u8 on = op[1] ? 1 : 0;
 
     if (on) {
-        func_0035E650(g_board, code);
+        board_show_part(g_board, code);
     } else {
-        func_0035E730(g_board, code);
+        board_hide_part(g_board, code);
     }
     g_script_data.pos += 2;
     return 1;
@@ -770,7 +770,7 @@ s32 func_002CDAF0(void) {
     u8 show = op[3] ? 1 : 0;
 
     for (; i <= last; i++) {
-        UnkStageEntry *entry = Board_entry(g_board, i);
+        StageEntry *entry = Board_entry(g_board, i);
 
         if (show) {
             func_00339030(entry, part);
@@ -800,7 +800,7 @@ s32 func_002CDC00(void) {
 
     for (i = first; i <= last; i++) {
         if (Board_isValid(g_board, i)) {
-            UnkStageEntry *entry = Stage_entry(g_board->ids[i]);
+            StageEntry *entry = Stage_entry(g_board->ids[i]);
             igVec4f pos;
 
             pos.x = x;
@@ -818,7 +818,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CDC00);
 #endif
 
 #ifdef NON_MATCHING
-/* Calls func_0035EB20 with a colour on board slots op[0]..op[1]. */
+/* Calls board_entry_set_color with a colour on board slots op[0]..op[1]. */
 s32 func_002CDE00(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
@@ -832,7 +832,7 @@ s32 func_002CDE00(void) {
     color.b = op[4];
     color.a = op[5];
     for (; i <= last; i++) {
-        func_0035EB20(g_board, i, &color, arg2, arg3);
+        board_entry_set_color(g_board, i, &color, arg2, arg3);
     }
     g_script_data.pos += 10;
     return 1;
@@ -842,7 +842,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CDE00);
 #endif
 
 #ifdef NON_MATCHING
-/* Calls func_0035EBB0 on board slots op[0]..op[1]. */
+/* Calls board_entry_set_alpha on board slots op[0]..op[1]. */
 s32 func_002CDEF0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
@@ -852,7 +852,7 @@ s32 func_002CDEF0(void) {
     s32 arg3 = (u16)(op[5] | (op[6] << 8));
 
     for (; i <= last; i++) {
-        func_0035EBB0(g_board, i, alpha, arg2, arg3);
+        board_entry_set_alpha(g_board, i, alpha, arg2, arg3);
     }
     g_script_data.pos += 7;
     return 1;
@@ -874,7 +874,7 @@ s32 func_002CDFF0(void) {
 /* Applies the current size's colours and floats to the board's object (op[0] == 0). */
 s32 script_op_board_apply_size(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
-        UnkBoard *board = g_board;
+        Board *board = g_board;
         void *obj = D_004869B8[board->unk40];
         UnkBoardSize *size = board->sizes[board->size];
         UnkColor color;
@@ -910,7 +910,7 @@ s32 func_002CE160(void) {
     } else {
         g_settings.bit5 = 0;
     }
-    func_0035F250(g_board, (u8)(g_settings.bit4 & g_settings.bit5));
+    board_highlight_show(g_board, (u8)(g_settings.bit4 & g_settings.bit5));
     g_script_data.pos += 1;
     return 1;
 }
@@ -918,13 +918,13 @@ s32 func_002CE160(void) {
 s32 func_002CE220(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
-    UnkBoard *board = g_board;
+    Board *board = g_board;
 
     if (board->sizes[i] == NULL) {
         g_script_data.pos += 1;
         return 1;
     }
-    func_0035E3E0(board, i);
+    board_set_grid(board, i);
     g_script_data.pos += 1;
     return 1;
 }
@@ -942,7 +942,7 @@ s32 func_002CE320(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     s8 arg = op[1];
-    UnkBoard *board = g_board;
+    Board *board = g_board;
 
     if (Board_isValid(board, i)) {
         func_00339460(Stage_entry(board->ids[i]), arg);
@@ -960,7 +960,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE320);
 s32 func_002CE3F0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 head = op[0];
-    UnkStageEntry *entry = g_stage->entries[g_board->ids[head & 0x7F]];
+    StageEntry *entry = g_stage->entries[g_board->ids[head & 0x7F]];
 
     if (head & 0x80) {
         UnkIdList *list = (UnkIdList *)entry->unk170;
@@ -1033,7 +1033,7 @@ s32 script_op_actor_add(void) {
             func_00339460(g_stage->entries[D_0048FDD0], -1);
             func_00377E30(&g_board_actors[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             if (kind == 10) {
-                UnkStageEntry *entry = g_stage->entries[D_0048FDD0];
+                StageEntry *entry = g_stage->entries[D_0048FDD0];
                 UnkClipObj *obj = ((UnkClipView *)&g_stage->clips[entry->clip])->obj;
 
                 if (obj != NULL) {
@@ -1142,9 +1142,9 @@ s32 func_002CEAA0(void) {
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             igVec4f target = func_00377A30(actor);
-            UnkBoard *board = g_board;
+            Board *board = g_board;
             target.y = board->worldHeight(target);
-            func_002B03F0((UnkStageEntry *)actor, &target, time, flags);
+            func_002B03F0((StageEntry *)actor, &target, time, flags);
         }
         i++;
         if (code == 0xFF) {
@@ -1227,27 +1227,27 @@ s32 script_op_actor_state(void) {
         if (state == 2 && sub == 0) {
             if ((u16)func_003189D0(0x445, 2) == 2) {
                 if (actor->info->owner == 0) {
-                    func_002AA7D0(&D_00486550, 0, 500000000, 0xFF);
-                    func_002AA7D0(&D_00486550, 1, 500000000, 0xF0);
+                    pad_vibrate(&g_pads, 0, 500000000, 0xFF);
+                    pad_vibrate(&g_pads, 1, 500000000, 0xF0);
                 } else {
-                    func_002AA7D0(&D_004866A8, 0, 500000000, 0xFF);
-                    func_002AA7D0(&D_004866A8, 1, 500000000, 0xF0);
+                    pad_vibrate(&D_004866A8, 0, 500000000, 0xFF);
+                    pad_vibrate(&D_004866A8, 1, 500000000, 0xF0);
                 }
             } else {
-                func_002AA7D0(&D_00486550, 0, 500000000, 0xFF);
-                func_002AA7D0(&D_00486550, 1, 500000000, 0xF0);
+                pad_vibrate(&g_pads, 0, 500000000, 0xFF);
+                pad_vibrate(&g_pads, 1, 500000000, 0xF0);
             }
         } else if ((u16)func_003189D0(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
-                func_002AA7D0(&D_00486550, 0, 0, 0xFF);
-                func_002AA7D0(&D_00486550, 1, 0, 0xF0);
+                pad_vibrate(&g_pads, 0, 0, 0xFF);
+                pad_vibrate(&g_pads, 1, 0, 0xF0);
             } else {
-                func_002AA7D0(&D_004866A8, 0, 0, 0xFF);
-                func_002AA7D0(&D_004866A8, 1, 0, 0xF0);
+                pad_vibrate(&D_004866A8, 0, 0, 0xFF);
+                pad_vibrate(&D_004866A8, 1, 0, 0xF0);
             }
         } else {
-            func_002AA7D0(&D_00486550, 0, 0, 0xFF);
-            func_002AA7D0(&D_00486550, 1, 0, 0xF0);
+            pad_vibrate(&g_pads, 0, 0, 0xFF);
+            pad_vibrate(&g_pads, 1, 0, 0xF0);
         }
     }
     if (state == 3 && sub == 0 && func_00318890(0x4AC)) {
@@ -1358,7 +1358,7 @@ s32 func_002CF360(void) {
 }
 
 /* The stage entry of an actor. */
-UnkStageEntry *func_002CF4B0(UnkActor *actor) {
+StageEntry *func_002CF4B0(UnkActor *actor) {
     return g_stage->entries[actor->entry];
 }
 

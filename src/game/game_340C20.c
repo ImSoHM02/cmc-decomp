@@ -89,7 +89,7 @@ igMetaField* D_00503348;
 igMetaField* D_00503350;
 }
 
-/* Called by func_002A76A0: queues the four registrations. */
+/* Called by app_register_modules: queues the four registrations. */
 void func_00340C20(void) {
     func_00340C90();
     func_00340F90();

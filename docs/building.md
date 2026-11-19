@@ -71,7 +71,7 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   `asm/nonmatchings/`. After the split, `tools/fix_asm.py` writes VU0 macro instructions there
   as `.word`, which mwccgap cannot assemble otherwise. mwccgap compiles the file with an `asm`
   stub of nops in place of each `INCLUDE_ASM` function, and a stub changes how MWCC schedules
-  the C function after it (`func_002A8120`'s float constants). `tools/cc.py` therefore copies
+  the C function after it (`debugfont_set_projection`'s float constants). `tools/cc.py` therefore copies
   every C function and every data section from mwccgap's first compile, the file as it is
   without the `INCLUDE_ASM` functions, over the spliced object: a C function compiles exactly
   as in the objdiff base, and the sections keep the source order.
@@ -385,7 +385,7 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    names as whole words in `config/` (except the generated `functions_seed.txt`,
    `sdk_names.txt`, `alchemy_names.txt` and the split's `undefined_*_auto.txt`), `src/`,
    `include/` and the active docs. A splat name without a line in `symbol_addrs.txt` gets one
-   there. A `type` row rewrites the mangled forms too (`__ct__8UnkStageFv` becomes
+   there. A `type` row rewrites the mangled forms too (`__ct__5StageFv` becomes
    `__ct__5StageFv`). Logs keep the old names; `docs/proposed-names.md` rows are marked
    "applied (rename.py)" and `docs/renamed-symbols.md` is written again. The stale
    `build/expected/` and `build/objdiff/` objects of the units whose asm named an old symbol are

@@ -56,7 +56,7 @@ typedef struct UnkCam {
 } UnkCam;
 
 /* An entry of the static array g_cam_anims (0x118 bytes, one per camera node; handbook 3.6). */
-typedef struct UnkCamEntry {
+typedef struct CamAnim {
     /* 0x000 */ char pad000[4];
     /* 0x004 */ s32 unk04;
     /* 0x008 */ char pad008[0x88];
@@ -66,7 +66,7 @@ typedef struct UnkCamEntry {
     /* 0x0B0 */ UnkCamVec unkB0;
     /* 0x0C0 */ UnkCamVec unkC0;
     /* 0x0D0 */ char pad0D0[0x48];
-} UnkCamEntry;
+} CamAnim;
 
 /* A board size (view): its width in cells. */
 typedef struct UnkSize {
@@ -80,9 +80,9 @@ typedef struct UnkCamCell {
     /* 0x0D */ char pad0D[3];
 } UnkCamCell;
 
-/* The board g_board (view, as game_2E1850's UnkBoard): the cells at 0x30, the current cell at 0x40, two
+/* The board g_board (view, as game_2E1850's Board): the cells at 0x30, the current cell at 0x40, two
  * camera modes at 0x45/0x46. */
-typedef struct UnkBoard {
+typedef struct Board {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ UnkSize *sizes[8];
     /* 0x24 */ s32 size;
@@ -93,9 +93,9 @@ typedef struct UnkBoard {
     /* 0x44 */ char pad44[1];
     /* 0x45 */ u8 unk45;
     /* 0x46 */ u8 unk46;
-} UnkBoard;
+} Board;
 
-/* A camera preset (func_0036EA00, handbook 3.6): an angle in degrees and two zoom values. */
+/* A camera preset (cam_anim_find_camera, handbook 3.6): an angle in degrees and two zoom values. */
 typedef struct UnkCamPreset {
     /* 0x00 */ char pad00[0x2C];
     /* 0x2C */ f32 angle;
@@ -108,8 +108,8 @@ extern "C" {
 extern UnkCamSlots *g_camera_nodes;
 extern UnkCam *g_camera;
 extern void **D_004869B8;
-extern UnkCamEntry g_cam_anims[6];
-extern UnkBoard *g_board;
+extern CamAnim g_cam_anims[6];
+extern Board *g_board;
 
 extern s32 (*jtbl_004153F0[])(void);
 extern s32 (*jtbl_00415410[])(void);
@@ -146,15 +146,15 @@ UnkCamVec *func_002B0730(void *pose);
 void func_002B0870(void *pose, UnkCamVec *rot, u16 time, u16 mode);
 void func_002B2850(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
 void func_0036CFD0(f32 value);
-UnkCamPreset *func_0036EA00(s32 slot);
+UnkCamPreset *cam_anim_find_camera(s32 slot);
 void *operator_new(u32 size);
 void func_0014F610(void *p);
 s32 actor_resolve_code(s32 code, s32 start);
 void func_002BFC30(UnkCamState *dst, UnkCamState *src);
 UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src);
 UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src);
-s32 func_002C2630(UnkBoard *board, UnkWorldPos pos);
-s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos);
+s32 func_002C2630(Board *board, UnkWorldPos pos);
+s8 func_002C25C0(Board *board, UnkWorldPos pos);
 void func_002C1730(u8 code);
 s32 script_op_camera_restore(void); s32 func_002BFD50(void); s32 func_002BFDC0(void); s32 func_002BFEA0(void);
 s32 func_002C0040(void); s32 func_002C0050(void); s32 func_002C0060(void); s32 func_002C0070(void);
@@ -317,7 +317,7 @@ void func_002B0AE0(UnkCam *cam, UnkCamVec *scale, u16 time, u16 mode);
 void func_002B0DA0(UnkCam *cam, UnkCamVec *rot, u16 time, u16 mode);
 void func_0036D8E0(u8 index);
 void func_0036DA40(UnkCam *cam);
-void func_0036E510(u8 index, UnkCamVec *target, UnkCamVec *pos, UnkCamVec *rot);
+void cam_anim_get_view(u8 index, UnkCamVec *target, UnkCamVec *pos, UnkCamVec *rot);
 double sqrt(double x);
 }
 
@@ -382,7 +382,7 @@ s32 func_002C0080(void) {
     func_0036CF60(0x10004, 1);
     func_0036DA40(g_camera);
     func_0036CF60(0x10004, 0);
-    func_0036E510(cam, &target, &diff, &rot);
+    cam_anim_get_view(cam, &target, &diff, &rot);
     diff.set(target.x - diff.x, target.y - diff.y, target.z - diff.z, target.w - diff.w);
     dist = sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
     switch (kind) {
@@ -568,7 +568,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1010);
 #ifdef NON_MATCHING
 s32 func_002C1340(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkCamEntry *entry = &g_cam_anims[g_camera_nodes->current];
+    CamAnim *entry = &g_cam_anims[g_camera_nodes->current];
     f32 x = (s16)(op[0] | (op[1] << 8));
     f32 y = (s16)(op[2] | (op[3] << 8));
     f32 z = (s16)(op[4] | (op[5] << 8));
@@ -586,7 +586,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1340);
 #ifdef NON_MATCHING
 s32 func_002C1410(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkCamEntry *entry = &g_cam_anims[g_camera_nodes->current];
+    CamAnim *entry = &g_cam_anims[g_camera_nodes->current];
     entry->unkC0.set((s16)(op[0] | (op[1] << 8)) / 1000.0f, (s16)(op[2] | (op[3] << 8)) / 1000.0f,
                      (s16)(op[4] | (op[5] << 8)) / 1000.0f, 0.0f);
     g_script_data.pos += 6;
@@ -746,7 +746,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1CA0);
 
 s32 func_002C21E0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkCamPreset *preset = func_0036EA00(op[0]);
+    UnkCamPreset *preset = cam_anim_find_camera(op[0]);
 
     if (preset != NULL) {
         if (op[1] & 1) {
@@ -813,7 +813,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2420);
  * see docs/hard-functions.md */
 /* Script opcode: moves the camera over actor op[0], 0.4 above 1.25 times its board cell's height. */
 s32 func_002C24B0(void) {
-    UnkBoard *board;
+    Board *board;
     UnkActor *actor;
     UnkWorldPos pos;
     UnkCamVec target;
@@ -836,7 +836,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C24B0);
 #endif
 
 /* The height of the board cell under a position. */
-s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos) {
+s8 func_002C25C0(Board *board, UnkWorldPos pos) {
     UnkWorldPos copy;
 
     copy.x = pos.x;
@@ -848,7 +848,7 @@ s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos) {
 }
 
 #ifdef NON_MATCHING
-s32 func_002C2630(UnkBoard *board, UnkWorldPos pos) {
+s32 func_002C2630(Board *board, UnkWorldPos pos) {
     s32 x = pos.x;
     s32 z = pos.z;
     return x / 10 + z / 10 * board->sizes[board->size]->width;

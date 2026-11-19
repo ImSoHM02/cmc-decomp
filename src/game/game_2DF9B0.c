@@ -7,7 +7,7 @@
 /* Event-script opcode handlers for the battle actors (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
-/* The object at D_00486550 (view; game_2A7270's UnkFlagsObj). */
+/* The object at g_pads (view; game_2A7270's UnkFlagsObj). */
 typedef struct UnkFlagsObj UnkFlagsObj;
 
 /* The pad state g_pad points to (view): buttons held at 0x100, pressed at 0x102. */
@@ -23,7 +23,7 @@ extern s32 (*jtbl_00415DF0[])(void);
 extern s32 (*jtbl_00415E00[])(void);
 extern s32 (*jtbl_004410D0[])(void);
 
-extern UnkFlagsObj D_00486550;
+extern UnkFlagsObj g_pads;
 extern UnkPadState *g_pad;
 extern f32 g_frame_time;
 extern u8 D_00492458;
@@ -40,10 +40,10 @@ extern u32 D_004FEAA8[][0x90];
 
 u16 func_002AB2D0(UnkFlagsObj *obj, u16 value);
 s32 func_002AB2E0(UnkFlagsObj *obj, u8 a, u8 b);
-u32 func_002AB2F0(UnkFlagsObj *obj, u32 mask, s32 mode);
+u32 pads_set_flags(UnkFlagsObj *obj, u32 mask, s32 mode);
 void func_002AB330(UnkFlagsObj *obj, u8 value);
-void func_002AA7D0(UnkFlagsObj *obj, u8 a, s64 time, u8 b);
-void func_002A8E30(void);
+void pad_vibrate(UnkFlagsObj *obj, u8 a, s64 time, u8 b);
+void app_request_quit(void);
 void func_002A9A00(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
 s32 func_002DE550(s32 arg0);
@@ -81,13 +81,13 @@ s32 func_002DF9B0(void) {
 }
 
 s32 func_002DF9E0(void) {
-    func_002AB2D0(&D_00486550, g_script_data.args[1]);
+    func_002AB2D0(&g_pads, g_script_data.args[1]);
     g_script_data.pos -= 5;
     return 1;
 }
 
 s32 func_002DFA20(void) {
-    if (func_002AB2E0(&D_00486550, g_script_data.args[1], g_script_data.args[2]) != 1) {
+    if (func_002AB2E0(&g_pads, g_script_data.args[1], g_script_data.args[2]) != 1) {
         g_script_data.pos = (s16)((g_script_data.args[4] << 8) | g_script_data.args[3]);
         g_script_data.pos += 4;
     } else {
@@ -97,7 +97,7 @@ s32 func_002DFA20(void) {
 }
 
 s32 func_002DFAB0(void) {
-    func_002AB2F0(&D_00486550, (u16)((g_script_data.args[2] << 8) | g_script_data.args[1]), g_script_data.args[3]);
+    pads_set_flags(&g_pads, (u16)((g_script_data.args[2] << 8) | g_script_data.args[1]), g_script_data.args[3]);
     g_script_data.pos -= 3;
     return 1;
 }
@@ -113,9 +113,9 @@ inline s64 Script_frameTime(u8 frames) {
 
 s32 func_002DFB40(void) {
     u8 a = g_script_data.args[2];
-    UnkFlagsObj *obj = &D_00486550;
+    UnkFlagsObj *obj = &g_pads;
 
-    func_002AA7D0(obj, a, Script_frameTime(g_script_data.args[1]), g_script_data.args[3]);
+    pad_vibrate(obj, a, Script_frameTime(g_script_data.args[1]), g_script_data.args[3]);
     return 1;
 }
 
@@ -123,7 +123,7 @@ s32 func_002DFB40(void) {
 s32 func_002DFBE0(void) {
     if (g_script_data.timer2 == 0.0f) {
         g_script_data.timer2 = Script_frameTime(g_script_data.args[1]);
-        func_002AA7D0(&D_00486550, g_script_data.args[2], g_script_data.timer2, g_script_data.args[3]);
+        pad_vibrate(&g_pads, g_script_data.args[2], g_script_data.timer2, g_script_data.args[3]);
         if (g_script_data.timer2 == 0.0f) {
             return 0x80;
         }
@@ -140,7 +140,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002DFBE0);
 #endif
 
 s32 func_002DFD00(void) {
-    func_002AB330(&D_00486550, g_script_data.args[4]);
+    func_002AB330(&g_pads, g_script_data.args[4]);
     if (g_pad->held & (u16)((g_script_data.args[1] << 8) | g_script_data.args[0])) {
         return script_jump_table(0, 3);
     }
@@ -148,7 +148,7 @@ s32 func_002DFD00(void) {
 }
 
 s32 func_002DFD70(void) {
-    func_002AB330(&D_00486550, g_script_data.args[4]);
+    func_002AB330(&g_pads, g_script_data.args[4]);
     if (g_pad->pressed & (u16)((g_script_data.args[1] << 8) | g_script_data.args[0])) {
         return script_jump_table(0, 3);
     }
@@ -174,7 +174,7 @@ s32 func_002DFDE0(void) {
 }
 
 s32 func_002DFED0(void) {
-    func_002AB330(&D_00486550, g_script_data.args[2]);
+    func_002AB330(&g_pads, g_script_data.args[2]);
     if (g_script_options.skipWait) {
         return 1;
     }
@@ -183,7 +183,7 @@ s32 func_002DFED0(void) {
 
 #ifdef NON_MATCHING
 s32 func_002DFF50(void) {
-    func_002AB330(&D_00486550, g_script_data.args[4]);
+    func_002AB330(&g_pads, g_script_data.args[4]);
     if (g_script_options.skipWait) {
         return 1;
     }
@@ -211,7 +211,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002DFF50);
 #endif
 
 s32 func_002E00C0(void) {
-    func_002A8E30();
+    app_request_quit();
     return 0x81;
 }
 

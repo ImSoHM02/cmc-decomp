@@ -56,7 +56,7 @@ typedef struct UnkActorPart {
 } UnkActorPart;
 
 extern "C" {
-u32 func_002AC750(UnkStage *stage, s32 value);
+u32 func_002AC750(Stage *stage, s32 value);
 void func_002001E0(void *group, UnkActorPart *part);
 }
 
@@ -82,7 +82,7 @@ extern "C" igThreadManager *D_00470B30;
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
 typedef struct UnkEntryRef {
-    /* 0x00 */ UnkStageEntry *entry;
+    /* 0x00 */ StageEntry *entry;
     /* 0x04 */ s32 index;
     /* 0x08 */ s32 record;
     /* 0x0C */ char pad0C[8];
@@ -739,9 +739,9 @@ extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value)
 
 extern "C" {
 void func_0033E5C0(void *obj);
-UnkStageEntry *func_002C4410(void *link);
+StageEntry *func_002C4410(void *link);
 s32 func_002C4400(void *link);
-void func_002C5BD0(UnkStageEntry *entry);
+void func_002C5BD0(StageEntry *entry);
 }
 
 /* Copies the current reference of entry `index`'s track into the actor's reference 0, sets the
@@ -766,7 +766,7 @@ void func_002001D0(void *list, igObject *object);
 /* Makes a bone select for matrix `index` (mapped through the entry's table when it has one)
  * holding `node`, adds it to the entry's object list and returns it; NULL for a negative
  * index. */
-extern "C" igRef<igObject> func_0033ADA0(UnkStageEntry *entry, s32 index, igNode *node, u8 id) {
+extern "C" igRef<igObject> func_0033ADA0(StageEntry *entry, s32 index, igNode *node, u8 id) {
     s32 matrix = entry->unk100 != NULL ? entry->unk100[index] : index;
 
     if (matrix >= 0) {
@@ -1112,7 +1112,7 @@ extern "C" void func_0033BBF0(UnkActor2 *actor) {
 }
 
 UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
-    UnkStageEntry *entry = g_stage->entries[index];
+    StageEntry *entry = g_stage->entries[index];
 
     ref->entry = entry;
     ref->index = index;
@@ -1220,7 +1220,7 @@ void *func_001689F0(void *core, const char *name);
 void func_00324890(void *p, s32 slot);
 void func_003339E0(s32 *out, void *data);
 void func_00335D50(s32 value);
-void func_00336380(UnkStageEntry *entry);
+void func_00336380(StageEntry *entry);
 void func_0033C050(void);
 void func_0033BE70(igResult *status, UnkStageJob *job);
 }
@@ -1236,7 +1236,7 @@ void func_0033BE70(igResult *status, UnkStageJob *job) {
     g_stage->unk7618 = 1;
     switch (job->type) {
     case 0: {
-        UnkStageEntry *entry = (UnkStageEntry *)job->data;
+        StageEntry *entry = (StageEntry *)job->data;
 
         func_00336380(entry);
         entry->flags |= 2;

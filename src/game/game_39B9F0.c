@@ -1101,12 +1101,12 @@ typedef struct UnkHitCellIds {
 extern "C" {
 extern const UnkHitCellIds D_00424390;
 s32 func_002C4400(void *link);
-UnkStageEntry *func_002C4410(void *link);
-void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-void func_002C53C0(UnkStageEntry *entry, f32 speed);
+StageEntry *func_002C4410(void *link);
+void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void func_002C53C0(StageEntry *entry, f32 speed);
 }
 /* Tints a stage entry's link (when it has the 2 flag) and its track. */
-static inline void func_003A5350_tint(UnkStageEntry *entry, f32 r, f32 g) {
+static inline void func_003A5350_tint(StageEntry *entry, f32 r, f32 g) {
     if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
         func_002C4210(func_002C4410(entry->unk120), 0, 1, r, g, g, 0.0f);
     }
@@ -1122,7 +1122,7 @@ extern "C" void func_003A5350(UnkHitArea *area, s32 x, s32 y) {
     UnkHitCellIds cells = D_00424390;
 
 
-    UnkStageEntry *entry = g_board->ids[cells.ids[i]] < 0 ? NULL : g_stage->entries[g_board->ids[cells.ids[i]]];
+    StageEntry *entry = g_board->ids[cells.ids[i]] < 0 ? NULL : g_stage->entries[g_board->ids[cells.ids[i]]];
 
     if (area->list[i]) {
         func_003A5350_tint(entry, 42.0f, 80.0f);
@@ -1171,15 +1171,15 @@ s32 func_003A60C0(void) {
 
 extern "C" {
 extern s32 D_004FE970[];
-s32 stage_entry_create(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
-u32 func_003362F0(UnkStageEntry *entry);
-void func_00339460(UnkStageEntry *entry, s32 arg1);
-void func_00338EA0(UnkStageEntry *entry, s32 arg1);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+u32 func_003362F0(StageEntry *entry);
+void func_00339460(StageEntry *entry, s32 arg1);
+void func_00338EA0(StageEntry *entry, s32 arg1);
 s32 func_002C4400(void *link);
-UnkStageEntry *func_002C4410(void *link);
-void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-s32 func_002AE8B0(UnkStageEntry *entry, s32 arg1);
-s32 stage_entry_stop(UnkStage *stage, s32 slot);
+StageEntry *func_002C4410(void *link);
+void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+s32 func_002AE8B0(StageEntry *entry, s32 arg1);
+s32 stage_entry_stop(Stage *stage, s32 slot);
 }
 #ifdef NON_MATCHING
 /* Script opcode: with op[0] set, creates a stage entry for the clip of the entry D_004FE910 into
@@ -1187,8 +1187,8 @@ s32 stage_entry_stop(UnkStage *stage, s32 slot);
  * reset; with op[0] clear, hides and frees that entry and clears the slot. */
 s32 func_003A6150(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkClip *clip = &g_stage->clips[((UnkStageEntry *)D_004FE910)->clip];
-    UnkStageEntry *entry;
+    UnkClip *clip = &g_stage->clips[((StageEntry *)D_004FE910)->clip];
+    StageEntry *entry;
 
     if (op[0]) {
         switch (g_script_data.step) {
