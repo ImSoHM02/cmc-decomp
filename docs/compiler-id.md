@@ -1,5 +1,7 @@
 # Compiler identification
 
+Summary by tool (builds, flags, patches, codegen rules, tools): `docs/toolchain.md`. The evidence stays here, by lane.
+
 | Region | Range | Compiler build | Flags | Confidence |
 |---|---|---|---|---|
 | zlib 1.1.3 | `0x2753a0`–`0x278e10` | MWCC PS2 **3.0b38-030307** | `-O4,p -sdatathreshold 0 -str readonly` | **Proven and linked**: all 23 functions build from the official source, with their data, and the executable stays byte-identical. No other build or flag set reaches 20 of 20 on the test set. |

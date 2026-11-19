@@ -2,6 +2,8 @@
 
 Levers, one line each. Detail: grep `docs/matching-log.md` for the function or phrase; its section "docs5" has this digest with lane pointers.
 
+Compiler, SDK and tool behaviour, by tool: `docs/toolchain.md`.
+
 **Size:** at most 25 KB: one short line per lever, the detail in the log under the lane's name.
 
 *(GC)*: from the owner's GameCube project, unproven for MWCC PS2; replace or delete once checked.

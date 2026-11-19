@@ -1,0 +1,362 @@
+# Toolchain reference
+
+How the compilers, libraries and tools of this project behave, by tool. The evidence logs stay where they are; each fact points to them in brackets as (lane; doc "section"). Doc names are short: CI `docs/compiler-id.md`, MN `docs/matching-notes.md`, CO `docs/contributing.md` "Rulings", GE `docs/game-engine.md`, BU `docs/building.md`, GR `tools/README-gates.md`, ML `docs/matching-log.md` (search it with `grep -n "## LANE"`), HF `docs/hard-functions.md`, MP `tools/mwcc_patch/README.md`. Confidence: **many** means verified on many functions or a full build, **few** means seen once or on a handful, **hyp** means a hypothesis. Facts marked *(GC)* come from the owner's earlier GameCube project (MWCC GC 1.2.5n to 1.3.2, PowerPC; `.claude/playbooks/lessons.md`) and are unproven here.
+
+## 1. Regions and builds
+
+| Region | Range | Compiler | Flags (per file in `config/cflags.txt`) |
+|---|---|---|---|
+| CodeWarrior runtime | `0x100000`-`0x1027D0` | reconstructed game compiler (section 4); first file with `-Cpp_exceptions on` | `-O4,p -sdatathreshold 0 -lang c++` |
+| Alchemy v3.0 (seven big units) | `0x1027D0`-`0x23DC20` | MWCC PS2 3.0b52-030722 (3.0b50-030527 ties) | `-O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h -flag explicit_zero_data -sdatathreshold 2 -str readonly -lang c++ -Cpp_exceptions off -RTTI off` |
+| Alchemy PS2 layer (plain C in C++ mode) | `0x23DC20`-`0x262280` | 3.0.3-020716 patched `blockend_nop` (`3.0.3-020716-bn`) | `-O4,s -sdatathreshold 1 -str readonly -lang c++ -Cpp_exceptions off -RTTI off` |
+| libpng 1.0.8, zlib 1.1.3 | `0x262280`-`0x278E10` | 3.0b38-030307 | `-O4,p -sdatathreshold 0 -str readonly -lang c` plus libpng's defines |
+| after-zlib Alchemy object | `0x278E10`-`0x2790B8` | Alchemy idioms (`daddu`, `sq`) | stays assembly |
+| Sony SDK 2.7, crt0, newlib | `0x2790B8`-`0x2A7270` | Sony's prebuilt ee-gcc | assembly (owner decision) |
+| Game code | `0x2A7270`-`0x3D8748` | reconstructed `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3` | `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`; exceptions noted in section 2 |
+
+Sources: `configure.py` `REGION_COMPILERS` and `config/cflags.txt` (current); compiler-id's opening table (zlib1, alch1, unify1, alch27/28, hazard2). Confidence: many (the build is byte-identical with these). The game's real compiler is none of the 23 public builds tested (compid1, compid2, deep1, cwinv1; CI "Game code", "Vendor evidence").
+
+The executable's `.comment` banner, `MW MIPS C Compiler (2.4.1.01)`, comes from the linker and does not identify a compiler build (recon; GE 8.1). The Japanese R3.03 installer's linker is "MIPS PS2 Linker 2.4.1.0038" (cwinv1; CI "Vendor evidence").
+
+## 2. Flags
+
+| Flag | Effect in the output | Where it matters |
+|---|---|---|
+| `-O4,p` | Speed: under 3.0.3 it strength-reduces counted loops to an added offset and pads a `nop`; under 3.0b52 it adds a `nop` after a function-ending inlined destructor call and restores `s0` before `v0` | game, runtime, zlib, libpng (alch1; cflags comment for `alchemy_18D5C0`). Many |
+| `-O4,s` | Size: counted loops index with an `sll` in the bottom test's slot; under 3.0b52 it switches off label alignment (`[0x5a5d32]` set) | Alchemy and the PS2 layer (alch1, alch28, kd33; CI "Join nops are label alignment"). Many |
+| `-O3,p` | Same objects as `-O4,p` on every game unit | (compid3; CI "Inline settings"). Many |
+| `-inline` (default) | A heuristic depth with no fixed level; in 2.3, levels 2-8 gave the same objects as the default on the game's C at the time | game (compid3). Many |
+| `-inline level=N` | Inlines N levels; also inlines a recursive inline N times, calling the inner constructor only in the innermost copy; 8 is the maximum (9 is clipped) | `game_317E20` uses `level=5`; Alchemy `level=8` (alch4, compid3). Many |
+| `-inline level=1` | Breaks two-level chains (an `igRef` destructor calling the inline `release`) | lost 28 game functions (compid3). Many |
+| `-inline auto` | Inlines non-`inline` functions defined earlier in the file and still emits their global copy ("inline after use") | `game_2B2C00`, `game_300F70`, `game_32B1C0` (game66; cflags). Few |
+| `-inline deferred` | Changes function order in every object | lost functions (compid3). Many |
+| `,bottomup` (3.0b52) | Bottom-up inliner with a size limit; with `inline_max_size(240)` gives the original's out-of-line parent and `igRef` destructors in `instantiateVtable` | Alchemy (inline1, inline2; CI "Alchemy's inliner"). Many |
+| `-prefix FILE` | Same objects as writing the file's pragmas at the top; the only way to give `#pragma inline_max_size(N)` (no command-line form) | `config/alchemy_prefix.h` (inline2). Many |
+| `-sdatathreshold N` | Objects up to N bytes go to `.sdata`/`.sbss` and are reached through `$gp`; float and double literals go to the shared `$gp` pool when N > 0 | game 0 (but `game_340C20`, `game_3D4F40` use 1: a 1-byte module-init static through `$gp`); Alchemy 2 (a `short` in `alchemy_1027D0`'s `.sbss`); PS2 layer 1; zlib/libpng 0 (two zlib functions use `lui $at` for small statics) (zlib1, game3, alch60). Many |
+| `-flag explicit_zero_data` | `= 0` globals and statics go to `.data` instead of `.bss`; a local aggregate with non-constant elements is cleared by copying a zero template instead of a byte loop | the 3.0b52 units (zdata1, clear1, clear2; MN 2). 2.3 and 3.0.3 have no `-flag` option; 3.0.3 takes the pragma. Many |
+| `-str readonly` | String literals go to `.rodata` beside const data and jump tables (else `.data`) | zlib, libpng, Alchemy, `game_340C20` (zlib1, alchinfra1). Many |
+| `-Cpp_exceptions off` | Calls in tail position become `j`; no `.exceptix` | everything but the runtime's first file. With exceptions on, every function with a frame gets a 12-byte `.exceptix` entry and tail calls stay `jal`+`jr` (alchinfra1; GE 8.2). Many |
+| `-RTTI off` | Vtable word 0 is 0, no `__RTTI__` objects | Alchemy (alchinfra1). Many |
+| `-lang c++` / `-lang c` | C-style game code compiles to the same words either way (47 functions) | (compid1). Many |
+| `-cwd include` | The library's own headers are found next to its sources | zlib, libpng (cflags). Many |
+
+Ruled out for the game's idiom set (moves, `$ra` width, branch-likely): every optimiser level, inline mode, language option, code model, debug flag, every backend pragma through `-pragma`, `#pragma processor` and the gcc-style `-m` options of the 3.0bNN builds (compid1; CI "Ruled out"). `#pragma interrupt on` saves `$ra` with `sd` only by saving every register.
+
+Pragmas of interest to a matcher: `opt_strength_reduction off` (difference 3 probes), `opt_loop_invariants off` (crashes the game compiler if it starts after a unit's first function, since cpatch4's ported passes; hoist1), `explicit_zero_data off`/`reset` around a function (clear1, ruling pending), `conditional_move off` (2.4 only, +93 exact over 2.4's default; gcevid1), `fast_fptosi`, `inline_bottom_up`, `inline_max_size(N)` and `opt_unroll_count` (2.4 and 3.0 only), `padloop`, `dividefix`, `usefloatacc` (2.3.3 on; flag bytes `0x557BA1 + id`), `alignlabel` (2.3.3 only) (CI "Differences 1, 4, 5 and 21", gcevid1).
+
+## 3. Telling the MWCC PS2 builds apart
+
+Three opcode choices split the public builds into two families, and the game mixes them (compid1; CI "Three idiom markers"). Many.
+
+| Build | Moves | Branch-likely | `$ra` save | Other markers |
+|---|---|---|---|---|
+| 2.3-991202 | `paddub rd,rs,$zero` | yes | `sq`/`lq` | narrow compares without promotion (`sltiu` on a `u8`); `mula.s`/`madda.s`; `$at` for every compare; no padloop, dividefix, inliner pragmas or unroller; 4-aligned functions |
+| 2.3.3-000906 | `paddub` | yes | `sq` | promotes narrow compares; `mul.s, mul.s, adda.s, madd.s`; padloop (pads loops of up to 6 instructions to 7), dividefix, usefloatacc; `p2alignl 3` label alignment in loops; HI/LO hazard rule reversed against 2.3 |
+| 2.4-001213 (EB0017) | `paddub` | yes | `sq` | as 2.3.3, plus `fast_fptosi`, `inline_bottom_up`, `opt_unroll_count` (unroll by 2); different if/else block order and list scheduler; `new T` keeps the constructor's return value |
+| 3.0-011126 to 3.0.1b103 | `daddu` | never | `sd`/`ld` | base-plus-offset loop induction; IR invariant motion dead (bug, cpatch8); unroller (`IRO_LoopUnroller`); join `nop` on the join block |
+| 3.0b38-030307 | `daddu` | never | `sd` | `addi` for a switch's case base; float constants built with `lui`; no block-end load `nop` |
+| 3.0b50-030527, 3.0b52-030722 | `daddu` | never | `sd` | `addiu` case base; identical objects on every Alchemy file (unify1); aligns every label at `-O4,p` |
+| 3.0.3-020716 | `daddu` | never | `sd` | pads a block that ends in a load with one `nop`; narrows an `int` load feeding a `short` store to `lh` |
+| game code | `paddub` (17,612) | yes (1,789) | `sd` (1,956, no `sq $ra`) | traits of 2.3.3 (compares, multiply-add, padloop, dividefix, label alignment) and of 3.0 (`$ra`, invariant handling, unroller limits) |
+
+Where the builds decide (compid2, CI "Where the builds decide"; addresses are virtual in each `mwccps2.exe`): the processor setup's R5900 case sets the general move opcode (2.3 word `0x50d194`, 2.4 `0x572c5a`, 3.0 `0x57dc3a` = `dmove`); 3.0's `$ra` save reads separate `sd`/`ld` opcode words. 2.4 and 3.0 set the same R5900 feature flags, so 3.0's missing branch-likely comes from somewhere other than a processor flag; its switch was not found.
+
+Internal version numbers (PE resources): 2.4-001213 = 2.4.0.0 Build 0017; 3.0-011126 = 2.4.5.0048; 3.0.1-020123 = 2.4.5.0051; 3.0.3-020716 = 2.4.5.0069 (deep1). The game's compiler sits between 2.4.0 EB0017 and 2.4.5.0048, probably a 2.4.1 to 2.4.4 build or the announced CodeWarrior PS2 2.5 (2001-01-18). Metrowerks' R3.01 notes list "Upgrade to 2.4.5 FrontEnd", "Replaced qmove 128 bit instruction with double word (64 bit) equivalent" and "Save and restore return address with sd/ld", which shipped together in R3.0; the game has the second without the first (deep1, archive.org `cw_consoles` release notes; CI "Vendor evidence"). Hyp, medium.
+
+Quick test for any 2001 build that turns up: `paddub` moves, branch-likely, `sd $ra` with `sq $sN`, bottom-up inlining on by default, unroll by 8, base-plus-offset loops (gcevid1). Rerun `tools/compiler_fp/fp.py rank` on it.
+
+Also tested: 3.0b22-011126/-020123/-020716 in the `ps2_compilers` bundle are byte-identical to 3.0-011126, 3.0.1-020123 and 3.0.3-020716. Never run 3.0.1b119-040914 or later: they postdate the game, and b145 and later open a FlexLM dialog (compid1). GameCube builds report their front end with `-version`: GC 1.2.5n is 2.3.3, GC 1.3/1.3.2 are 2.4.2, GC 2.0-2.6 are 2.4.7 (gcevid1).
+
+## 4. Behaviour shared by the MWCC PS2 builds
+
+### Objects, sections and data
+
+- One section per function and per data object, in source order; a function's strings and jump tables follow it. `.text` per function, `.data`/`.rodata`/`.bss` per object, `.vtables` per vtable, `.init` for `__sinit_<file>`, `.ctor` for its pointer, `.exceptix` with exceptions on (units1, zlib1; BU "C++ sections", GE 8.2). Many.
+- Within a file: file-scope objects first in definition order, then each function's literals, switch tables and local statics in function order; vtables last in reverse order of class definition (units1). Many.
+- Equal string literals are pooled within one object and never merged across objects by `mwldps2` (zlib's "invalid distance code" twice). Before cutting a unit, check that its strings repeat at the cut (units1, split3; MN 5). Many.
+- The original linker places output sections `.data`, `.rodata`, `.init`, `.ctor`, `.vtables`, small data, `.sdata`, `.sbss`, `.bss`, every non-small object at least 8-aligned and small data 4-aligned; MWCC aligns by size, so `tools/cc.py` raises it (alchinfra1; BU "Data alignment"). Functions are 16-aligned in 3.x and 4-aligned in 2.3-991202; `cc.py` pads every function to 16 with zeros, which is the original's padding (BU). Many.
+- The original linker dead-strips every unreferenced function and data object, keeps one copy of each out-of-line inline, and dropped whole files' code (Alchemy's second static initialiser) (zlib1; GE 8.2). Many.
+- The `$gp` literal pool (`0x46E680`-`0x46E728`) is the linker's: entries serve several files, some values have two entries, and the order is not link order (units5, gppool1; GE 8.2). Many.
+- Constant indexes fold into the address: `D_X[i - 0x10000]` loads `%hi/%lo(D_X - 0x40000)`, and splat names the folded address (split2; MN 3). Many.
+- `long` is 64 bits; `int` 32. `unsigned long` arithmetic uses `ld`/`sd` and calls `__umoddi3`; libpng needed `png_uint_32` as `int` (zlib1). Many.
+- `double` is software: `fptodp`, `dpadd`, `dpmul`, `dpdiv`, `dptofp`, `litodp`, `dptoli`, compares `_dpfgt` and others in `0x2A64A8`-`0x2A7270` and `0x100000`-`0x1000E0` (zlib1). Many.
+
+### C++
+
+- Vtable: global `__vt__<class>` in `.vtables`, word 0 the typeinfo pointer (0 with `-RTTI off`), word 1 the `this` offset 0, then virtuals, destructor first; so the first virtual is at 0x08 (alchinfra1; MN 5). Many.
+- A vtable is emitted where the first declared virtual is defined (an override counts), and in every object that needs it when the class declares none; pure slots are 0 (alch1; GE 8.2). Many.
+- Static objects: `__sinit_<file>` in `.init` constructs each in definition order and registers it with `__register_global_object` (`0x100A90`) through a 12-byte `.bss` link (alchinfra1, order2, sinit1). Many.
+- Static member functions mangle without `S` (`getClassMeta__8igWindowFv`); a class returned by value comes back through a hidden pointer in `a0` with `v0 = 0`; a 4-byte class copies through `lwc1`/`swc1` (alch1). Many.
+- Implicit constructors store each base's vtable in turn, then the members; implicit destructors store the class's vtable only when they have work; `delete` of a trivially destructible class calls `operator delete` without a null test (alch1). Many.
+- Template members of 3.0b38/b52 are WEAK; 2.3-991202 binds an out-of-line inline copy with ELF binding 13, which GNU ld reads as GLOBAL; `cc.py` makes it WEAK (BU "Inline functions"). Many.
+- MWCC 2.3 C++ has no anonymous structs (`union { struct { int a, b; }; double d; }` fails) (types16). Few.
+- An `extern "C"` redeclaration keeps the linkage of the first declaration: a C++ `double sqrt(double)` seen first gives `sqrt__Fd` everywhere after (game50; MN 5). Many.
+
+### Carried state and repeatability
+
+- Carried state: in one `mwccps2` run that compiles several files, the first call to a runtime helper taking `a0`/`a1` (double multiply or compare, 64-bit multiply or divide, `dptoli`) makes every later helper call treat `a0`/`a1` as in use. Present in 2.3-991202, 2.3.3, 2.4, 3.0-011126; absent in 3.0b38, 3.0b52, 3.0.3. Only code changes. Found first by the Duelists of the Roses decomp (`kira-502/dotr-decomp`, CC0) (carry1, warm1; CI "Carried state"). Many. The build reproduces it per unit with `config/warm_files.txt` (section 12).
+- 2.3 is not quite repeatable: about 1 compile in 100 schedules a tie the other way (`func_003823D0` in `game_37E970`), independent of the path (pathdep1; MN 7). Few, but real.
+- 2.3 and 3.0 accept `-M` with the same flags, which `cc.py` uses for header dependencies (BU). Many.
+
+## 5. The game compiler (reconstructed 2.3-991202)
+
+### 5.1 Base and lineage
+
+Base: `mwccmips.exe` 2.3-991202 from decomp.me's `ps2_compilers` bundle, run as `mwccps2.exe` (SHA-256 `cb17a8aa...`, MP "Bases"). compid2 found that patching its `$ra` save brought 32 of 50 sampled functions exact against 22 for 2.3.3 and 21 for 2.4, and that the rest differed in at least five passes; the owner chose this base on 2026-11-06 (CI "Patched build experiment"). cbase24 rechecked 2.4 as a base: 334 exact functions lost for 45 gained, mostly to 2.4's list scheduler (CI "2.4 base"). Many.
+
+Lineage (hyp, medium; compid2, gcevid1, kdsurvey1): a mainline build between 2.4 EB0017 and 3.0 with 2.3-991202's scheduler, block order and delay-slot filling; 2.3.3's front end, multiply-add fusion, padloop and dividefix; 3.0's `$ra` save, loop invariant handling and unroller limits; and a bottom-up inliner. 2.3.3 and 2.4 look like a side branch for block order, prologue and slot filling.
+
+### 5.2 Patches and ports
+
+Every patch is made by `tools/download_tools.py` from public bases (2.3-991202, and 2.3.3-000906 for the copied passes); `tools/mwcc_patch/patch.py` writes byte patches and `port_passes.py` adds the `.cpat` section (RVA `0x155000`, now 0x600 bytes). Each new executable was run once alone with a timeout and exited without a window before any bulk use. The id grows by one suffix per patch. The README lists every byte (MP "Patches").
+
+| Suffix | Patch | Lane | From | What it changes | Why (difference) | Gain |
+|---|---|---|---|---|---|---|
+| `ra_sd` | `ra_sd` | compid2 | written | `$ra` saved with `sd`/`ld`, other GPRs keep `sq`/`lq` and 16-byte slots | the game's frames | 11 to 32 of 50 sampled |
+| `k25` | `ra_reserved` | cpatch1 | 3.0b52's setup | reserves `$ra` in the register table (`0x508798`), `k` = 25, `$ra` out of the volatile list and the scheduler's pressure counts | 28 (colouring) | 9 |
+| `ge` | `ge_vreg` | cpatch2 | 2.3.3's rule, 2.3's emitters | `x >= y` emits `slt`/`slti` into a virtual register and branches on it; `x > K-1` keeps `$at` | 9 (compare register) | 23 (five respelled) |
+| `hl` | `hilo_nops` | cpatch2 | 2.3.3's flag bits | swaps the HI/LO hazard masks: two `nop` slots between a HI/LO write and `mfhi`/`mflo` | 8 | 29 |
+| `df` | `dividefix` | cpatch3/4 | 2.3.3 code, copied | keeps `div.s`/`sqrt.s`/`rsqrt.s` out of delay slots and away from a block end (`nop`s until three instructions follow) | 5, part of 21 | 7 |
+| `pl` | `padloop` | cpatch3/4 | 2.3.3 code, copied | loops of at most 6 instructions padded with `nop`s to 7, loop branch slot left empty (R5900 short-loop erratum) | 4 | 4 |
+| `ff` | `usefloatacc` | cpatch5 | 2.3.3 code head | second fusion core: `(p + q) + r*s` becomes `adda.s p,q; madd.s r,s`; dot products `mul.s, mul.s, adda.s, madd.s` | 2 | (with fa) |
+| `fa` | `fast_fptosi` | cpatch5 | 2.4's rule, written for 2.3 | `(int)` of a float inlines `cvt.w.s` + `mfc1`; a double source or 64-bit result still calls the runtime | 7 | |
+| `pc`, then `pcrel` | `promote_cmp_rel` | cpatch6, cpatch7 | 2.3.3's rule | relational operators always promote narrow operands (`andi`, `slti`); `==`/`!=` keep 2.3's same-type shortcut and promote against constants | 1 | 18, none lost |
+| `lc` | `loopinv_reset` | cpatch8 | 3.0-011126's behaviour | clears the IR invariance mark (node bit 0x100) before the motion, so only the back end hoists, and it skips loops with a call | 31 | 17 |
+| `bh` | `load_hoist` | cpatch9 | 3.0-011126's rule, reduced | a load through a pointer is invariant when the loop has no store and no call | 32 | 6 closer, 0 exact |
+| `al` | `alignlabel` | cpatch12 | 2.3.3's rule, written | a label whose falling block has loop weight >= 8 gets a `nop` at the end of that block when it would sit at 4 mod 8 | 33 | 27 drafts exact |
+| `al2` | `alignlabel_empty` | cpatch13 | written | the `nop` goes into the empty block 2.3 starts after a call, which survives when a branch-likely copied the label's head | 33 | 22 drafts at 100% |
+| `al3` | `alignlabel_fill`, `alignlabel_slot` | cpatch13 | written | no pad after the nop fill's block-end `nop` (it already aligns); the slot filler takes nothing from a marked fall-through head | 33 | `func_00396770` |
+
+Tried and not adopted: `move_qmove` on 3.0-011126 (compid2), the value-1 variant of `ra_reserved` (same bytes), `promote_cmp`, `_ns`, `_nss` (cpatch7), `loop_limit200` (cpatch9: one function worse), `sr_callskip` and `sr_callshl` (cpatch10: 14 and 12 exact lost; the game does strength-reduce in some call loops), `alignlabel_bslot` (cpatch13: over-applies), the kdsched1 "true arm first" conditional move (moves 34 matched functions), kd1study's first `promote_cmp` site (became cpatch6). Many.
+
+Writing a patch (cpatch1, cpatch12; CI "Patches"): Windows may load the compiler at another base, so caves use only relative calls and jumps, find data relative to themselves, and no patch site may hold a relocated word; a replaced instruction with a base relocation needs its `.reloc` entry made absolute. Free space after `.text` is `0x4E9926`-`0x4E9A00`; larger code goes in `.cpat`. A pass inserted into 2.3 must not create a pseudo-instruction 2.3's scheduler and slot filler don't know; cpatch12 marks blocks (block size 0x30 to 0x34) and pads in the layout instead. 2.3's layout emits the instruction flagged `0x40000000` (delay slot) last, so a `nop` appended to a block must go before it.
+
+A new patched build needs a copy of the mwdump profile with the new SHA-256 once every address it names is checked (`tools/mwdump_profiles/README.md`).
+
+### 5.3 Register allocation
+
+- Allocator: simplify and select are the same code in 2.3-991202 and 3.0b52; `tools/mwdump_read.py --sim` reproduces the colouring on `func_0032E6F0`, `func_00332AD0`, `readPad` (dumps1; CI "Allocator facts"). Many.
+- `k` is 25 in the build (`$ra` reserved, cpatch1); stock 2.3 and 2.4 have 26. The game behaves as 25 (dumps1: reserving `$ra` changed 69 disagreeing functions and none of 950 agreeing). Many.
+- Numbering in 2.3: arguments lowest; temporaries in code-selection order above all variables; user locals in reverse declaration order, so the first declared gets the highest number, is coloured first and takes the lowest free register (`$s0` among saved registers). Compiler-made variables (a propagated pointer re-created by CSE, a hoisted invariant) sit below the user locals. A float constant shared across branches stays a temporary and is coloured before the locals (game42, game44, refit4; MN 4). Many.
+- In one sweep the higher virtual register takes the lower physical register; one neighbour more or less can swap two registers (dumps1; MN "Reading a dump"). Many.
+- A reused local is split into webs at allocation: the first site keeps the variable's number, later sites get new numbers above the temporaries (colour2). Seen on 3.0b52 and 3.0.3. Many.
+- Propagation: `T *p = arg;`, `int n = p;`, single-use flag locals (`bool has = c ? true : false;`) and an inline's by-value parameters used once are propagated away, so their declaration order moves nothing (game42, kdsched1, reread3). Many.
+- Scratch registers follow the pre-allocation order: a value in a lower scratch register than the game's means the game's value was live across a point where ours is not (reread4; MN 4). Many.
+- Coalescing merges the higher vreg into the lower; a named local coalesced with the optimiser's copy takes the named number (game100). Few.
+- The compare result register: `x >= K` a general register, `x > K-1` `$at` (difference 9, cpatch2). A named compare local is refused as copying a compiler rule into the source (structdiag1, levers1; CO). Many.
+- `daddiu reg, zero, N` is a constant assigned to an unsigned narrow variable (`bool`, `u8`, `u16`); `s8`, `s16`, `int` and a ternary give `li`. Both 2.3 and 3.0b52; from the Monster Hunter 2 decomp's notes, CC0 (refs1; MN 4). Many.
+
+### 5.4 Scheduling
+
+- 2.3's list scheduler (per block `0x4a5790`) issues one instruction per cycle. Before allocation it always runs in register-pressure mode (two register classes have threshold 0, so the test always holds): among ready instructions it takes the one adding the fewest live registers, ties to code-selection order. After allocation: an overdue deadline, then the most successors made ready, then height, then list order (kdsched1; CI "Scheduling and flag colouring"). Many.
+- Memory order edges join only accesses of the same object or an unknown one, so globals that were fields of one struct keep their source order, and separate symbols may swap (a zero store first). A store order or reload no statement order gives means one struct (kdsched1, views1, levers1; MN 3, 4). Many.
+- Argument setup ties: two loads before a call with equal deadline and height keep the pre-allocation order; the nop-fill stage may then move the first into the `jal` slot (dumpprof9). Explicit `(void *)` casts on pointer arguments change 2.3's argument order (gamefree11, rpc1; GE 8.2). Many.
+- The nop-fill stage moves a free instruction down into a closing branch's slot unless a later instruction redefines its source; compare `after-postallocation-scheduling` with `after-nop-fill` before blaming the scheduler (game102). Few.
+- Open: the `sceSdRemote` swap (`ori a1` before `addiu a0`) only in the first call of a function; no build reproduces it (kdsched1). The `li 1; movz` flag numbered like an early local (kdsched1). A wrap-to-zero branch that 2.3 turns into `addiu; movz X, zero, at` (difference 34, gamebig12).
+
+### 5.5 Stack frames
+
+- Locals are placed in rounds by alignment, smallest first, then in list order: named locals in declaration order (inner blocks at their place), then expression temporaries in creation order, then the locals and temporaries of inlined calls. 3.0b52 gives the first in the list the highest slot; 2.3 gives the last the highest slot (`int a, b, c`: c 28, b 24, a 20) (kdframe1; CI "Stack-slot order"). Many on probes.
+- Parameter homes (address taken) come after all locals, in reverse parameter order, in both builds. Spills follow in vreg order; a spilled variable takes a home of its own type's size, or a 16-byte 16-aligned slot when its vreg was a coalesce root (3.0b52 traced; 2.3 not read) (kdframe1). Many.
+- Under 2.3 an inlined function's locals come after the caller's temporaries, and an inline call's arguments are evaluated right to left (kdlead1). Few.
+- A 12-byte float struct is 8-aligned; the empty tag struct `igTakeReference` is 4-aligned (kdframe1). Few.
+- An unused stack slot is the unused end of a real object *(GC)*, confirmed in this project's rows (MN 4).
+
+### 5.6 Inlining and emission order
+
+- Only a callee defined earlier in the same file is inlined (small1). Many.
+- The default depth gives the game's results for two-level `igRef` chains; four-level chains need `level=4` or more; a recursion inlined exactly once with nothing inlined into the out-of-line copy (difference 13) and recursion inlined 5-6 deep (17) need a bottom-up inliner 2.3 lacks; `func_0031C840` matches with `level=5` (compid3, gcevid1). Many.
+- 2.3 holds back the code of a function that uses a class template member (any `igRef` user) until the next file-scope declaration that is not a function definition (an extern, a prototype, a typedef, a braced `extern "C" { }`, or `;;`). `INCLUDE_ASM` placeholders count as functions. `try.sh` reports `OUT OF ORDER` for a held body (game55, game81, order1; MN 5). Many.
+- An inline defined after an earlier call is emitted only where C calls it out of line; `cc.py` handles callers still in assembly (BU "Inline functions"). Many.
+- Function-local statics get a byte guard (module init); `-sdatathreshold 1` makes both `$gp`-relative (MN 5). Many.
+
+### 5.7 Control flow, switches, branches
+
+- A jump table needs about 3/4 of the range labelled (MN 5). Few.
+- If/else block order follows 2.3-991202 and 3.0 in the game; 2.4 inverts the test and drops the branch-over (compid2). Many.
+- Branch-likely: 2.3 fills a slot with the target's first instruction and branches past it (`bnel`, `beql`, `beqzl`); `x ? p->count : 0` or two `return`s give `beqzl`, a local set in an `if` gives `beqz` (MN 4). Many. Open: the game sometimes keeps the original instruction after a branch-likely fill (difference 19), and forward branch-likely choice (6).
+- Loops: `while` and `for` with an init rotate (test at the bottom); `for (;;) { if (c) break; }` keeps it on top; 2.3 counts down with `bnez` for signed and unsigned (refs1, from MH2, CC0). Many.
+- Short loops: padloop pads loops of at most 6 instructions to 7, slot empty (difference 4, closed). `nop`s in long loops (`func_0035E540`) are something else (cpatch3). 3.0-011126's padloop pads up to 7 to 8 (cpatch11). Many.
+- Label alignment (difference 33, closed by `-al3`): inside a loop a branch-target label reached from a conditional branch or `jal` is 8-aligned when the falling block's loop weight is at least 8; the `nop` belongs to the falling block, so branches land after it. Outside loops never; after `b` almost never (3 of 1,266); loop heads entered from outside never (kd33). Open shape 33b: a `nop` the game leaves in a branch slot before an 8-aligned block whose first instruction ours copies into the slot (gamefree8). Many.
+- Conditional moves: `x == 0`/`x != 0` with simple arms selects `movz`/`movn` (`0x499c90`), compare operand first, true arm second (kdsched1). A 0/1 ternary on enum constants gives `movz`, on `int` folds to `sltu`/`xori` (refs1, 3.0b52). Many.
+
+### 5.8 Integer details
+
+- Narrow compares (difference 1): relational operators promote `u8`/`u16`/`s8` operands (`andi 0xFF`, or `dsll32`/`dsra32` for `s8`) and compare signed; a `lbu` value needs no extension; `if (x)` is not a relational operator and keeps no promotion. C fitted to 2.3's old rule needs an `int` local or parameter (cpatch6; MN 2). Many.
+- 2.3 narrowing: `(s16)` directly on a float doesn't narrow, `(s16)(s32)f` does; `s16 v = expr; f32 f = v` drops the extension (MN 4). Many.
+- A byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use: no build gives it (difference 20). `& 0x7FFFFF` gives `dsll32 9; dsrl32 9` (game16). Many.
+- Struct copies: four `u8` bytes are copied 3..0 by the game and 0..3 by 2.3 and 2.3.3 (difference 14). An 8-byte two-word struct copies through FPRs; a 2-aligned 60-byte struct by `lh`/`sh` (types16). Few.
+- `multu`/`srl` pointer difference: `((u32)p - (u32)base) / sizeof(T)` (MN 4). Few.
+- The second pipeline (`mult1`, `div1`/`mflo1`): 2.3 never emits it; 2.3.3 and later do (difference 22, kdsurvey1). Many.
+
+### 5.9 Loops
+
+- Strength reduction: the game reduces in call-free loops and in some loops with a call; where it recomputes `i * size` each pass, an unsigned index (`a[(u32)i]`, or a shared accessor taking `u32`) stops 2.3's reduction (ind1, from the Monster Hunter 2 decomp, CC0; cpatch10). Difference 3 remainder (byte offset `addu base, off`) is open. Many.
+- Invariants: closed for loops with a call (cpatch8) and for pointer loads in loops with no store (cpatch9). A narrow local the game never re-extends in such a loop was an `int` (`func_002FAD90`). 2.3's back-end pass skips loops over 100 instructions (3.0: 200); the game keeps 100 (cpatch9). Many.
+- Unrolling: 2.3 has no unroller; the game unrolls by 8 and fully unrolls 8 stores as 3.0's `IRO_LoopUnroller` does (difference 16; kdsurvey1). A port would be a whole IR pass. Many.
+
+### 5.10 Floats
+
+- `float` is hardware single; `(int)` of a float is inline `cvt.w.s` (cpatch5); `fptoui` takes its argument in `$f12`.
+- Hazard `nop`s: after `mtc1` (difference 21: 2.4 gives it, 2.3.3 doesn't; open), around `div.s` (dividefix).
+- `if (f)` gives `c.eq.s f, 0`; `f != 0.0f` gives `c.eq.s 0, f` (MN 4). Products in double are `(f64)a * a` with two `fptodp` per square; equal subexpressions such as `phi / 2.0f` are CSE'd (game50). Many.
+- 0.0f stored from the live compare register (`swc1 $f0` where 2.3 stores `sw zero`, difference 25) is open.
+
+### 5.11 Open known differences
+
+Numbers as in MN 2 "Known compiler differences"; rows in HF cite them as `kind: compiler N`. Counts are rows in `docs/hard-kinds.tsv` at `af66fd22`.
+
+| N | Shape | State | Rows |
+|---|---|---|---|
+| 1 | narrow compares | closed by `pcrel` except `func_0038B4C0`-like `==` and the switch-bias split | 11 |
+| 2, 5, 7, 8, 9, 28, 31, 32 | multiply-add, epilogue `nop`s, `fptosi`, HI/LO, compare register, `k`, invariants, load hoist | closed by patches | 29 cite 7, 14 cite 9 (rows not rechecked) |
+| 3 | loop induction, byte offset | open | 22 |
+| 4 | short-loop padding | closed; long-loop `nop`s open | 3 |
+| 6 | forward branch-likely | open, may be C | |
+| 10 | switch default after the cases with a `nop` slot | open | 2 |
+| 11 | constructor keeps `this` in a stack slot | open | 10 |
+| 12 | address-taken `s8` parameter stored `sw`, read `lb` | open | |
+| 13, 17 | recursion inlined once or 5-6 deep (bottom-up inliner) | open | 4 |
+| 14 | `u8` struct copy bytes 3..0 | open | |
+| 15 | low-half mask as `ori 0xFFFF; and` | open | 3 |
+| 16 | unrolling | open | 6 |
+| 18 | a logical or used as a value: `sltu; bnel; andi 0xFF` per operand | open | |
+| 19 | original instruction kept after a branch-likely fill | open | 8 |
+| 20 | byte zero-extended to 64 bits | open | 19 |
+| 21 | `nop` after `mtc1` | open | 9 |
+| 22 | `mult1`/`div1` | open | |
+| 24 | constant reused from a case compare's register | open | 5 |
+| 25 | 0.0f stored from the compare register | open | 3 |
+| 29, 30 | runtime: 16-bit destructor flag, exception-spec landing pad (section 6) | open | |
+| 33 | label alignment | closed by `al3`; 33b open | 13 |
+| 34 | wrap-to-zero as `movz` on `$at` | provisional | |
+| 23, 26, 27 | split globals that are one object | not compiler differences: fixed in C with a one-object view | |
+
+Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler` candidate, types17; CO) and `func_0031F700`'s copy order (compid3).
+
+## 6. The CodeWarrior runtime
+
+- Built by a compiler between 2.3-991202 and 2.3.3: `paddub` moves, branch-likely, `sd $ra`, and 2.3.3's handling of points 29 and 30 (cwrt2, cwrt3; CI "Remaining differences"). Few (9 sampled, 8 exact with the reconstruction).
+- The first file (`0x100000`-`0x102790`) was compiled with exceptions on: one-call functions keep their frame, `operator delete` has an exception-specification landing pad; the last two functions (`0x102790`, `0x1027A0`) with them off. The image's exception index range is empty and the linker script drops `.exceptix` (cwrt2; cflags). Many.
+- Difference 29: a deleting destructor tests its hidden flag as 16-bit (`dsll32`/`dsra32` before `blez`); 2.3 tests an `int`. Spelling for game classes: `s32` parameter, `(s16)flags > 0` (MN 4). Difference 30: with `throw()` the original keeps the landing pad between the call and the epilogue; 2.3 puts it after the epilogue; 2.3.3 gives the original's layout (cwrt2, cwrt3). Many.
+- Contents (cwrt1; GE 2): five double-compare wrappers (`0x100050`-`0x1000E0`, `dpcmp` then a boolean; no `==` wrapper), the static-destructor chain headed at `D_0046EB00` (`{next, destructor, object}`), `__register_global_object` at `0x100A90`, the initialiser-range walker `0x100AC0`, signed and unsigned varint decoders for exception tables (`0x100B20`, `0x100BC0`), `operator new`/`delete`, and one-word thrown classes (vtables `0x45BC20`, `0x45BC30`, `0x45BC40`). crt0 runs the `.ctor` table through `func_00134C70` and `func_001027A0`.
+
+## 7. Other MWCC PS2 builds
+
+### 2.3.3-000906
+
+Source of five of the game compiler's rules (compares, multiply-add, padloop, dividefix, label alignment). It promotes narrow compares, applies dividefix/padloop/usefloatacc behind pragmas (flag `0x557BA1 + id`), and emits `p2alignl 3` from its label handler before binding the new block when the falling block's loop weight is at least 8 (`0x4957d0`), guarded off at `-O4,s` (kd33). It differs from 2.3 in the scheduler (`return get() * 3.0f;`: restores `$ra` before `lui`/`mtc1`) and in the HI/LO rule (cpatch2/3). DotR (Konami, 2002) matched with it (compid1). Many.
+
+### 2.4-001213 (Engineering Build 0017)
+
+Has `fast_fptosi`, `inline_bottom_up`, `inline_max_size`, `opt_unroll_count` (unroll by 2, by 8 with the pragma), `conditional_move` (on by default; off gains 93 exact on the game's C), the R5900 `nop` block (`0x43dff5`-`0x43f22a`), and the dividefix behaviour that gives `nop`s after `mtc1`. Its list scheduler moves the chain feeding a later use ahead of stores and register saves; it schedules `sd $ra` after argument moves; its if/else order differs (compid2, cbase24, gcevid1). `#pragma processor` changes the moves to `daddu` but not `$ra` or branch-likely. Same image as `Raikaru/mwccps2-debugger`'s profile. Many.
+
+### 3.0-011126 (internal 2.4.5.0048)
+
+The 3.0 marker set; base-plus-byte-offset loop induction (difference 3's family); unroller; its IR invariant motion never fires because `0x4c3d20` clears node bit 0x100 before the motion (cpatch8), so only the back-end pass hoists, and that pass hoists pointer loads with a pairwise alias test (cpatch9). Places the join `nop` as the join block's first instruction (cpatch11). Puts `lui $at` before `sd $ra` and constants ahead of loads (compid2). Many.
+
+### 3.0.1-020123 and 3.0.1b44 to b103
+
+Score like their neighbours; no function separates them for this game (compid1). Have the bottom-up pragma strings; whether bottom-up is on by default was not run (gcevid1). Few.
+
+### 3.0.3-020716 (internal 2.4.5.0069), and `-bn`
+
+Used for the PS2 layer: on 116 bodies it matched 100 against 90 for 3.0b52, every gain a scheduling `nop` or a filled slot (alch27, alch28). Quirks:
+- Its nop-fill pass (`0x4b0f00`) pads every block that ends in a load with one `nop`; the game's PS2 layer has 89 block-end loads and none padded, so `blockend_nop` (hazard2) skips it when the interlock flag `0x57db4f` is set. Inside a block a load gets a `nop` only when the next instruction reads its register and the processor lacks interlocks (hazard1, hazard2). Many.
+- Narrows an `int` load that feeds a `short` store to `lh` (`func_00242000`). Few.
+- Holds back a function that assigns a struct by value (a `Ps2GifTag` or bit-field copy) until the next file-scope declaration or `INCLUDE_ASM` stub, and held functions come out in reverse (alch249). Many.
+- Allocator matches 3.0b52 (`k` = 25, `$ra` reserved); `slti at; bnez at` is `x <= K - 1` (colour9); a mixed-type compound assignment (`start += n`, `int` and `unsigned`) makes a low-numbered conversion temp that declaration order can't move (colour9); front-end shared values are numbered below every ternary result (colour14); block-scoped locals number every site like the first (colour13); a global's signedness can move a shared conversion temp (colour11) (dump303; MN 4). Many.
+- Takes GCC-style inline `asm("mfc0 %0, $12" : "=r"(x))` with the same code as `asm { }` (alch250). Its assembler can't spell a PC16 relocation to the function's own symbol (alch261). Few.
+
+### 3.0b38-030307
+
+Builds zlib and libpng exactly from the official sources with no source change, so it is deterministic from source (zlib1). Emits `addi` for a switch's case base (b50/b52 `addiu`), which ruled it out for Alchemy (alch1). Builds float constants with `lui`/`ori` (GR "Literals"). Default `explicit_zero_data` off. No mwdump profile. Many.
+
+### 3.0b50-030527 and 3.0b52-030722
+
+Every Alchemy file compiles to identical objects with both (unify1); b52 is the working choice. Facts from b52 (Alchemy lanes; MN 4, 5):
+- Locals get virtual registers by declaration in one list; the first-declared local takes the higher saved register, the opposite of 2.3 (refs1, alch184). Unresolved: reread2 (MN 4) says first assignment decides, and colour9 (3.0.3) says the first declared is coloured first.
+- FP numbering: named locals first, then an inline's by-value parameters per call in call order, then temporaries in evaluation order (right to left for call arguments) (reread3). Many.
+- Commutative operands are ordered at code selection, lower-numbered first; a named local is always the lower operand (colour10, colour12). Many.
+- `x == 0` keeps source block order where `!x` and ternaries become `x ? b : a` (colour3). Many.
+- Six consecutive cases make a jump table, five a chain; a function's tables come last switch first; a small sparse switch is a compare chain in reverse case order (refs1, MH2 CC0). Many.
+- Delay-slot filler (`0x4C7690`) pulls a fall-through head only when that block has exactly one predecessor edge; the post-allocation branch optimiser clears every predecessor list after any change and never rebuilds them, so one removed `b` or merged block anywhere turns off every fall-through pull in the function. Look for a `c ? p : NULL` ternary or `&&` value (dslot2, colour11). The filler tries the fall-through only when the join head is refused (flags `0x48000106`); a head it merely can't copy gives a `nop` (nulldef1, nulldef2). Many.
+- A `lui $at` reaches a branch slot in the nop-fill stage (dslot1). Few.
+- Static callees: a `static` function defined earlier in the file has its register use tracked, so callers keep `a0`-`a3` live across the `jal` (static1, from the MH2 decomp's `mwcc_cc.py`, CC0). Many.
+- Template emission: members reached only through vtables go to a tail, template by template in reverse order of first declaration, instances in reverse order of instantiation, members in declaration order; a copy used in a written function follows that function; a virtual defined in its class is deferred like a template copy (order1, tmpl1, tmpl4, order3; MN 5). Many.
+- The `p2alignl 3` directive aligns every label at `-O4,p` (no loop-weight test) and is off at `-O4,s` (kd33). No carried state (warm1).
+- A CSE merges two loads only of the same type: a const accessor beside a plain read keeps two loads (refs1, DW4_Decomp CC0). Few.
+- Frame: see 5.5.
+
+## 8. Alchemy (Intrinsic Alchemy v3.0, built 2004-06-14)
+
+- Build layout: a few large files, probably one per library; seven found, each one object (one `.ctor` word, one string pool, one `getMeta` tail). Don't cut them (units1, recut1; `docs/recut-study.md`). Many.
+- Reflection: classes register at run time through `0x15E830` (from `0x15E780`), with arguments landing in `igMetaObject` fields; field setup through `0x15DB70` and `0x15DBF0` with parallel tables of factories, names, slots and offsets; enums through `0x15BF90`. 469 classes, 1,591 fields, 66 enums; getMeta at vtable offset 0x50 in every class (types1; GE 2.1, `docs/alchemy-classes.md` "Evidence"). Many.
+- Per class: `registerClass`, `arkRegister`, `getClassMeta`, `getStaticMeta`, `arkRegisterFields`, `instantiateVtable` (`new (NULL) T`, read the vtable at `_vTablePointerOffset`, `delete`), `instantiateFromPool`; statics (`IG_DECLARE_META`) mangle without `S`. `tools/alchemy_twins.py` writes the twins (twins1). Many.
+- `igObject`: `_refCount` at +4, freed when its low 23 bits reach zero (`0x15F5D0`); creating calls return a reference the caller takes over, getters and casts a borrowed one (igref1). In C: one `igRef<T>` (`include/alchemy/igObject.h`) with static `addRef`/`release` and `igRef(T*, igTakeReference())` for take-over; 3.0b52 stores the tag's zero byte, often in a call's delay slot (MN 6). Many.
+- Inliner: `-inline level=8,bottomup` with `inline_max_size` 232 to 245 (240 used): parent and `igRef` destructors stay out of line in `instantiateVtable`; typed lists' constructor chains inline up to six deep (alch4, inline1, inline2). Many.
+- Templates: typed lists and stacks derive from four invented templates (`igTDataList<T>`, `igTDataStack`, `igTObjectList`, `igTNonRefCountedObjectList`), one per vtable; the forward declarations in `igDataList.h` give the originals' tail order (tmpl1). Many.
+- Memory pools: registered pools get a handle in `D_00470AB0`/`D_00470AB8`, 31 entries (alch469); `igNamedPoolTable` rebuilds its context info from the first 24 pool records (alch361); the `ALCHEMY.INI` pool pre-size is 27,839,744 bytes (GE 2). Few.
+- Two-argument constructors `T(igMetaObject*, int)` build an instance before its meta object exists (alch13). Few.
+- Warnings are `IG_REPORT_WARNING(flag, format, ...)` with a compiled-out debug break (MN 4). Many.
+- Layouts: `tools/alchemy_meta.py` generates the headers; `--layout-test` writes 2,025 compile-time sizeof/offset checks. Hand-marked headers (`/* hand: LANE */`) are kept (CO "Repository rules"; `docs/alchemy-classes.md`). Many.
+- Explicit zero data and value-initialisation: placement array value-initialisation `new (x) T[n]()` gives the in-place clear loop with the flag on; class value-initialisation clears nothing in 3.0b52; `S s = S();` clears a temporary and copies it (clear2). Few.
+- Hand-written assembly in the original: VU0 matrix routines (`func_001D9B10`, `func_001D9B90`, `func_001D9D70`, `func_001D9F90`), an idle `bc0f` loop (`func_002468E0`); these are `asm` functions (alch261, alch271, alch293; CO). Many.
+
+## 9. zlib 1.1.3 and libpng 1.0.8
+
+- Matched by compiling the official releases whole, file by file, against minimal libc headers, with 3.0b38 at `-O4,p -sdatathreshold 0 -str readonly`: 23 zlib and 126 libpng functions with their data, byte-identical when linked. No other build or flag set reached 20 of 20 on zlib's inflate set; 3.0b50/b52 got 18 (zlib1; CI "zlib, libpng and the Alchemy build"). Many.
+- Configure through struct offsets, missing functions and strings, never code edits (MN 2). libpng's configuration: `PNG_SETJMP_NOT_SUPPORTED` (no `jmp_buf`, `warning_fn` at offset 4), `PNG_USER_MEM_SUPPORTED`, `PNG_NO_READ_iCCP`/`WRITE_iCCP`, `PNG_NO_PROGRESSIVE_READ`, and in `pngconf.h` `png_uint_32`/`png_int_32` as `int` and no `PNG_READ_INTERLACING_SUPPORTED` (CI "libpng configuration"). Many.
+- Link order: zlib `adler32`, `crc32`, `deflate`, `infblock`, `infcodes`, `inffast`, `inflate`, `inftrees`, `infutil`, `zutil`; libpng `png` ... `pngwrite`. Every data object at least 8-aligned (zlib1). Many.
+- The attribution line and `CREDITS.md` entry are required for imported code (CO "Repository rules").
+
+## 10. Sony ee-gcc, SDK 2.7 and newlib
+
+Kept in assembly by owner decision; only what the project met. `sd` callee saves, 8-aligned functions (units; `docs/units.md`). The block runs from crt0 at the ELF entry `0x2790B8`: libgraph, libkernl (syscall stubs from `0x282840`, SIF/RPC, file I/O, IOP heap, module loading), libsdr ("sceSdRemoteInit", server `0x80000701`), newlib libm (`e_*`, `ef_*`, `k_*`, `s_*`, `w_*` in archive order) and newlib libc (`abort` to `__swsetup`, alphabetical), then Metrowerks' double routines at the end (`0x2A64A8`-`0x2A7270`). Names come from `tools/sdk_names.py`, which reads only clean evidence (banners, strings, calls). The ee-gcc version was not examined (compid1 "Open questions" 6). The game's RPC wait loop `while (sceSifCheckStatRpc(...) != 0) {}` compiles exactly with the current game compiler (rpc1).
+
+## 11. EE (R5900) details that show up in matching
+
+- 128-bit GPRs: MWCC saves callee-saved GPRs with `sq`/`lq` in 16-byte slots (the game keeps `sq` for `$s` registers, `sd` for `$ra`). `paddub rd, rs, $zero` is a move; `pcpyud`, `prot3w`, `qfsrv` with `mtsab` appear in hand-written VU0 and misaligned-matrix code (compid1, alch293).
+- Branch-likely (`beql`, `bnel`, `beqzl`, `bnezl`): used by 2.x and the game code; never by 3.x, Alchemy, zlib or libpng (compid1). A branch-likely copy aims the branch 4 bytes past the label (2.3's encoder, flag `0x4000000`; cpatch13).
+- Load delay: the R5900 interlocks loads, but MWCC 3.0.3's fill pass still pads block-end loads (section 7); at `-O4,s` the 2.x builds, 3.0-011126 and 3.0.1-020123 also pad a list walk's `p = p->next;` before the test, where 3.0b38, b50, b52 and 3.0.1b44-b103 do not (hazard1).
+- HI/LO: two `nop` slots between `mult`/`div`/`mthi`/`mtlo` and a following `mfhi`/`mflo` in the game's rule (cpatch2).
+- The short-loop erratum: loops of six instructions or fewer are padded (padloop; R3.03 notes "WB1-36042 Short loop of 6 step or less problem (Case 2)").
+- FPU: `div.s`/`sqrt.s`/`rsqrt.s` kept out of delay slots and away from block ends (dividefix); `mula.s`/`madda.s`/`adda.s`/`madd.s`/`msub.s` accumulator forms (usefloatacc); `c.eq.s`/`bc1t`/`bc1f`; `cvt.w.s` truncates.
+- Second pipeline: `mult1`, `div1`, `mflo1` (difference 22).
+- VU0 macro mode and COP2: `lqc2`/`sqc2`, `qmfc2`/`qmtc2`, `vmulax`/`vmadda*`, `vcallms`. `tools/fix_asm.py` writes VU0 macro instructions as `.word` for mwccgap, and `expected.py` does the same for objdiff's targets. Allowed in C only as inline `asm` blocks of those instructions (owner, 2026-11-11; CO). m2c and the gates don't follow VU0 values (MN 1; GR "Blind spots").
+- COP0: `mfc0 $12` (Status) for the interrupt test, one inline `asm` with its tied `srl $6`/`and` (alch253; CO).
+- Scratchpad: `0x70000000`; igTraversal's `apply` switches `$sp` to the scratchpad stack top `0x70003FE0` and back, written as a small inline `asm` (alch459; CO 2026-11-20). The traversal reads a registry flag "useScratchPad" (alch84; GE 3).
+- Memory-mapped registers: `*(volatile int*)0x10000800` (Timer 1) is accepted; `volatile` elsewhere is refused (alch26; CO). GIF/VIF/DMA access in the PS2 layer: GE 2 (alch261).
+- EABI: arguments in `a0`-`a7` (`a4`-`a7` are `t0`-`t3`) and `$f12`-`$f19`; a 9th argument goes to `0($sp)` with `sd` (MN 4; GR).
+- `va_list` is `char *`; `va_start` uses `__builtin_next_arg` and `__builtin_args_info(2)`; `va_arg` reads `*(type*)((ap += 8) - 8)` (rename4, alch264; MN 7).
+
+## 12. Tools
+
+| Tool | For | Traps |
+|---|---|---|
+| splat via `tools/split.py`, `configure.py --split` | splits the ELF into asm, data pieces and `INCLUDE_ASM` stubs; `config/symbol_addrs.txt` names, `size:` extents, `config/reloc_addrs.txt`, `config/ignored_addrs.txt` | invents relocations from address-like data words; labels every addressed data word unless a `size:` keeps one label over an object (split1); folded addresses get labels of their own (split2; `tools/split_scan.py --fold`); names with characters Windows forbids get address file names (BU) |
+| `tools/cc.py` | compiles through mwccgap; dead-strips; raises data alignment; places C data in assembly pieces (`place_data`, `data_place.py`); pairs data names for objdiff (`name_data_refs`); exports `static` functions under the original global name; warm-up and stable compiles | mwccgap's nop stubs change 2.3's scheduling of the next function, so `cc.py` copies C functions from the first compile (BU); the objdiff base object compiles without `INCLUDE_ASM` functions and differs from the linked object for 2.3 (fprcheck1): `try.sh` scores both; `config/warm_files.txt` units compile after `tools/warm_up.c` (carry1); `config/stable_units.txt` reruns until two compiles agree (pathdep1); virus-scan holds are retried 5 s |
+| objdiff (`objdiff.json`, `functionRelocDiffs: name_address`) | per-function score against `build/expected/UNIT.o` | pairs by name, so 100% can link in the wrong order; masked pool fields hide wrong literals; a bare `INCLUDE_ASM` can score 100% from a weak copy (count2); a guarded body never counts (`tools/guarded.py`); a constructor scores 100% only with every virtual of its vtable named (MN 1, 3) |
+| `tools/lane/try.sh UNIT BLOCKS` | tries `//== NAME` blocks, prints EXACT or N diff, restores the source; `--keep` guards the exact ones | EXACT only if the base and the full-build object both match; "in the full build (objdiff base exact)" means it doesn't link yet; `OUT OF ORDER` for held-back bodies; a new bare body can flip a neighbour's scheduler tie |
+| `tools/mwdump.py`, `mwdump_read.py` | dumps PCode, scheduler and allocator state under GDB with a per-compiler profile; `--stage`, `--sched`, `--sim --k 25`, `--what renum:vA:vB --target` | needs a C body behind `NON_MATCHING`; does not apply the warm-up (pass `--src-override` with `warm_up.c` first, game104); profiles exist for the 2.3 builds, 3.0b52, 3.0.3 and `-bn`; none for 3.0b38 or 3.0-011126 (cpatch11) |
+| gates: `equiv_check`, `behav_check`, `defuse_check`, `data_check` (`tools/lane/gates.sh`) | behaviour checks of non-exact functions over `tools/mipsfn.py`'s symbolic interpretation | blind spots: values (equiv), loop shape, merged values (`?`), access counts, VU0, args beyond `a3`/`f15`, jump-table contents (GR); `config/gate_known.txt` lists reviewed findings; `fptosi` calls, switch `jr` and `paddub` are normalised; `docs/soft-triage.md` lists read `SOFT` shapes |
+| `tools/struct_diag.py` | classifies near-misses (known numbers, one-object candidates) | a diagnosis tool, never a gate; a row's number still needs the assembly read (structdiag1) |
+| `tools/similar.py`, `tools/twins.py`, `tools/alchemy_twins.py` | finds a matched sibling (score 80% normalised instruction ratio, 20% callee/global overlap; `--window`), identical bodies (`--free`), Alchemy per-class twins | under 40 a match is rarely a sibling; `nop33` column flags difference 33; measure twins on the objdiff base; a linked non-exact twin shifts the image |
+| `tools/declsweep.py UNIT FUNC BLOCKS [--split-init]` | tries declaration orders through try.sh (all up to 24, else hill climbing) | moves only declarations; initialised ones keep their place unless `--split-init`; one run per colour-only function (tools3, refit4) |
+| `tools/hardkind.py` | sorts HF rows into kinds, writes `docs/hard-kinds.tsv` | a row's `kind:` tag wins; overrides kept at the top of the tsv |
+| `tools/compiler_fp/fp.py` | compiles a file under every build and flag set and ranks per function (relocations masked, `--norm moves,ra`) | only builds in `build/tools-shared/mwcps2/`; never b119-040914 or later |
+| `tools/mwcc_patch/patch.py`, `port_passes.py`, `tools/download_tools.py` | rebuild every patched compiler from public bases with SHA-256 checks | needs `capstone` in the venv; run a new exe once alone with a timeout |
+| `tools/unguard.py`, `unguard_loop.sh`, `bytes_check.py`, `emit_order.py`, `split_scan.py`, `unit_ties.py` | drop guards of exact functions; check bytes outside relocations; function order; split candidates; unit cut tests | a data section with no proved address stops the build; `unguard_loop.sh` retries one at a time |
+| `tools/emu/launch.ps1` (PCSX2 v2.8.2) | boots the game or a rebuilt ELF on a scratch user dir with in-app screenshots | the only way to run the emulator here; one instance; scratch dir per task; never the owner's install |
+
+## 13. From the GameCube project *(GC)*
+
+Kinds of rule to look for in MWCC PS2, from `.claude/playbooks/lessons.md`; none is checked here unless the line says so.
+- Read-only pool order reveals the inline mode (`deferred` reverses it).
+- Three or more objects of one section defined earlier share one base anchor.
+- `.rodata` order: file-scope aggregates, local templates at parse time, literals in code order, the int-to-float constant last; `.bss` uninitialised globals in reverse definition order, zero-initialised scalars first.
+- Swapped literal pairs around a call show a header declaring float parameters in another order.
+- Stack: address-taken locals sort by size rounded up to a power of two (PS2 sorts by alignment: kdframe1).
+- `int` copies propagated and `long` copies kept; constant CSE on temporaries only; scheduler ties by opcode class; blocks cut at 100 instructions; code moved out of conditional blocks only in loops of at most 25.
+- Bit-fields fill from the most significant bit on big-endian targets (PS2 fills from bit 0; MN 4).
+- A math header under one inline mode made a C++-mangled call; this project met the same trap with `sqrt` (game50).
