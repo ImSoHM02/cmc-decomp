@@ -399,7 +399,14 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
 `tools/score.py` maps a baseline's names through the TSV, so a renamed function pairs with
 itself. The fingerprints in `config/gate_known.txt` cover relocation names, so an entry whose
 function or callees were renamed can print as WARN with a new `[fp ...]` at the next gates run;
-check the finding is the same and copy the new fingerprint.
+check the finding is the same and copy the new fingerprint. `--tsv FILE` reads the rows from
+another file (for testing the refusals).
+
+Naming lanes start from `python tools/namepack.py UNIT [UNIT ...]`, which writes
+`build/namepack/UNIT.txt` from the split: the unit's functions callees first, each with its
+address, size, state, current and proposed name, callers and callees (with their units), the
+globals it reads, writes or takes the address of, the strings it references, the handbook lines
+that name it and the comment above it. It quotes the game's strings, so it stays under `build/`.
 
 ## Troubleshooting
 
