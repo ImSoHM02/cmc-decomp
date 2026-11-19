@@ -1789,3 +1789,7 @@ func_003B8470	script_op_424B70_12	function	namefill1	only reference: entry 12 of
 func_003B8480	script_op_424B70_13	function	namefill1	only reference: entry 13 of jtbl_00424B70, indexed by g_script_step in func_003B7810
 func_003B8490	script_op_424B70_14	function	namefill1	only reference: entry 14 of jtbl_00424B70, indexed by g_script_step in func_003B7810
 func_003B84A0	script_op_424B70_15	function	namefill1	only reference: entry 15 of jtbl_00424B70, indexed by g_script_step in func_003B7810
+# orchestrator, 2026-11-20 (from read6's hand-off)
+D_00415CF0	g_script_op_sizes	data	read6	header length per opcode, copied with the instruction by func_002DE070
+func_00377A30	cell_snap	function	read6	snaps a position to the centre of its board cell
+func_0032D660	actor_show	function	read6	shows or hides an actor (flag 2 and its stage entry)
