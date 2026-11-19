@@ -1,3 +1,6 @@
+/* The board actors: the 32 actors at g_board_actors (spawn, reset, remove, find, resolve script
+ * actor codes, the per-frame float and update), their effects, and the attack calculation and
+ * dice rolls the battle scripts and the battle AI use. */
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "game/actor.h"
@@ -146,6 +149,9 @@ static inline u8 *UnkActor_ids(UnkActor *actor, s32 kind) {
     return NULL;
 }
 
+/* Starts the effect `id` of the actor's id table `kind` at `index` in a free effect slot (an
+ * object from func_0033ADA0 on the actor's stage entry); returns the slot, or -1 when the id
+ * is empty or all eight slots are taken. */
 #ifdef NON_MATCHING
 s32 actor_effect_add(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
     u8 id = UnkActor_ids(actor, kind)[index];
@@ -174,6 +180,8 @@ s32 actor_effect_add(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actor_effect_add);
 #endif
 
+/* Stops the effect whose id is entry `index` of the actor's id table `kind` (func_0033AEB0)
+ * and frees its slot; returns the slot, or -1. */
 s32 actor_effect_remove(UnkActor *actor, s32 kind, s32 index) {
     s32 id = UnkActor_ids(actor, kind)[index];
     s32 i;
@@ -195,6 +203,9 @@ s32 actor_effect_remove(UnkActor *actor, s32 kind, s32 index) {
     return i;
 }
 
+/* Turns the vector D_00437420 by the actor's y angle, the camera node `index`'s matrix and
+ * its view matrix (func_002B3060), and returns the y look angle of the result (func_00312240,
+ * with y and z swapped). */
 f32 func_0032B480(UnkActor *actor, s32 index) {
     igVec4f result;
     igVec4f v;
@@ -219,6 +230,8 @@ f32 func_0032B480(UnkActor *actor, s32 index) {
     return result.y;
 }
 
+/* 1 when the actor is in use and is one of the four actors of the current attack
+ * (D_004FE0E0), else 0. */
 s32 func_0032B590(UnkActor *actor) {
     if (!(actor->flags & 1)) {
         return 0;
@@ -229,6 +242,7 @@ s32 func_0032B590(UnkActor *actor) {
     return 0;
 }
 
+/* 1 when the actor is in use and visible (flags 1 and 2). */
 s32 func_0032B5F0(UnkActor *actor) {
     if ((actor->flags & 1) == 0) {
         return 0;
@@ -236,8 +250,15 @@ s32 func_0032B5F0(UnkActor *actor) {
     return (actor->flags & 2) != 0;
 }
 
+/* Works out an attack of `actor` on `target` into the state block as if the attacker stood on
+ * board cell (x, z): damage at 0x06 and the rest of the result (2512 bytes, asm only; the
+ * battle AI calls it too). */
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032B620);
 
+/* Settles the damage of an attack on `actor` (the target): game flags 0x427/0x429 force a hit
+ * on or off per side, a hit does at least 10 unless info bit 6 of 0x10 is set, and damage
+ * that reaches the target's HP (info 0x08) is cut to it and marks a knock-out (0x15; bit 0 of
+ * 0x16 when the excess is at least 30% of 0x138). */
 #ifdef NON_MATCHING
 void func_0032BFF0(UnkSlotState *state, UnkActor *actor) {
     state->unk00 = actor->info->unk08;
@@ -296,14 +317,22 @@ void func_0032BFF0(UnkSlotState *state, UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032BFF0);
 #endif
 
+/* Works out the attack with the attacker on its own board cell (its position / 10), through
+ * func_0032B620. */
 void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4) {
     func_0032B620(state, actor, target, attack, arg4, (s16)(s32)(actor->cur.pos.x / 10.0f), (s16)(s32)(actor->cur.pos.z / 10.0f));
 }
 
+/* The roll half of an attack, called with func_0032C250's arguments: func_0032C2A0 with the
+ * attacker and the target. */
 void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 attack, s32 arg4) {
     func_0032C2A0(state, actor, other);
 }
 
+/* Rolls an attack: bit 1 of 0x14 (role unknown) against the chance at 0x10, the side's
+ * game flags 0x413-0x41C on the damage, then the hit (bit 0 of 0x14) with a per-side streak
+ * in D_00503240 that forces a hit or a miss after a run; ends with func_0032BFF0 on the
+ * target. */
 void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other) {
     state->unk0E = 100;
     if (rand() % 100 < state->unk10) {
@@ -363,10 +392,14 @@ void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other) {
     func_0032BFF0(state, other);
 }
 
+/* Stub: returns 0. */
 s32 func_0032C5C0(void) {
     return 0;
 }
 
+/* End-of-turn reset of all 32 actors: an active actor with info bit 0 of 0x11 gets its colour
+ * back to white (alpha 0x80), and every actor's evolve mark (func_003916E0) and info bit 1 of
+ * 0x11 are cleared. */
 void func_0032C5D0(void) {
     u8 color[4];
     u8 i;
@@ -386,8 +419,11 @@ void func_0032C5D0(void) {
     }
 }
 
+/* Reads the board (g_board) and actor angles (func_002B0730) for `arg0`; 2704 bytes, asm
+ * only, its role not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C6C0);
 
+/* Runs func_0032C6C0 with `arg1` and returns the kind bits of the actor's board cell. */
 #ifdef NON_MATCHING
 s32 func_0032D150(UnkActor *actor, s32 arg1) {
     s32 cell;
@@ -400,6 +436,8 @@ s32 func_0032D150(UnkActor *actor, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D150);
 #endif
 
+/* Clears the actor block (the 32 actors and the globals after them) and resets every actor:
+ * no stage entry, empty id tables and effect slots, its index, then actor_reset. */
 #ifdef NON_MATCHING
 void actors_init(void) {
     s32 i;
@@ -435,6 +473,8 @@ void actors_init(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actors_init);
 #endif
 
+/* Clears one actor (no entry, empty id tables) and points it at its info record, entry
+ * `index` of the 0x28-byte table at g_battle_state + 0x3A0, which it clears too. */
 #ifdef NON_MATCHING
 void actor_reset(UnkActor *actor) {
     s32 index = actor - g_board_actors;
@@ -458,6 +498,10 @@ void actor_reset(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actor_reset);
 #endif
 
+/* Puts an actor on stage entry `entryIndex` in `slot` (0xFF: the first free one) and returns
+ * the slot; the low 7 bits of `flags` are the side, 0x80 keeps the old state. When g_board's
+ * 0xD0 is positive it also creates a second entry (0x204, copied to 0x1BC) from the clip of
+ * the board's first listed entry. */
 #ifdef NON_MATCHING
 u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     UnkActor *actor;
@@ -514,10 +558,12 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actor_spawn);
 #endif
 
+/* Calls func_0032A6F0 on actor `slot`. */
 void func_0032D640(u8 slot) {
     func_0032A6F0(&g_board_actors[slot]);
 }
 
+/* Shows or hides actor `slot` (flag 2) and its stage entry (func_00338EA0) if it is in use. */
 void actor_show(u8 slot, s32 on) {
     UnkActor *actor = &g_board_actors[slot];
 
@@ -531,6 +577,7 @@ void actor_show(u8 slot, s32 on) {
     }
 }
 
+/* Stub: returns -1. */
 s32 func_0032D6E0(void) {
     return -1;
 }
@@ -626,6 +673,7 @@ s32 func_0032D6F0(u8 slot, f32 range) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D6F0);
 #endif
 
+/* Snaps actor `slot`'s y angle to the nearest quarter turn: returns 0, pi/2, -pi/2 or pi. */
 f32 actor_facing_snap(u8 slot) {
     f32 angle = func_002B0730(&g_board_actors[slot])->v[1];
 
@@ -641,6 +689,9 @@ f32 actor_facing_snap(u8 slot) {
     return 3.141592f;
 }
 
+/* Per-frame float of all actors: a rising actor (0x800) counts 0x200 up to 20 by the frame
+ * time and then bobs (0x1000); a bobbing actor's y is its base y plus 0.2 sin of a frame
+ * counter (D_00493378 under game flag 0x43F, else D_0049337C) less 0.1. */
 #ifdef NON_MATCHING
 void func_0032DBD0(void) {
     UnkActor *actor = g_board_actors;
@@ -670,14 +721,18 @@ void func_0032DBD0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032DBD0);
 #endif
 
+/* Stub: returns 1. */
 s32 func_0032DE10(void) {
     return 1;
 }
 
+/* Stub: returns 1. */
 s32 func_0032DE20(void) {
     return 1;
 }
 
+/* Removes actor `slot` if it is in use: stops its stage entry chain, the four parts at 0x108,
+ * every effect id of its four tables and the entry at 0x204, then empties its id list. */
 void actor_remove(u8 slot) {
     UnkActor *actor = &g_board_actors[slot];
     s32 i;
@@ -719,13 +774,16 @@ void actor_remove(u8 slot) {
     }
 }
 
+/* Makes the selected actor (g_selected_actor) the current one. */
 void func_0032DFD0(void) {
     D_00503230.current = g_selected_actor;
 }
 
+/* Stub: does nothing. */
 void func_0032DFF0(void) {
 }
 
+/* Gives actor `slot` the owner `to` if its owner is `from`; returns the old owner. */
 s32 func_0032E000(s32 slot, s32 from, s32 to) {
     UnkActor *actor = &g_board_actors[slot];
     s32 owner = actor->owner;
@@ -736,6 +794,7 @@ s32 func_0032E000(s32 slot, s32 from, s32 to) {
     return owner;
 }
 
+/* The first actor from `start` that is not in use, or -1. */
 s32 actor_find_free(s32 start) {
     UnkActor *actor = &g_board_actors[start];
     s32 i;
@@ -748,6 +807,7 @@ s32 actor_find_free(s32 start) {
     return -1;
 }
 
+/* The first actor in use from `start` whose owner (0x76) is `owner`, or -1. */
 s32 actor_find_by_owner(s32 owner, s32 start) {
     UnkActor *actor = &g_board_actors[start];
     s32 i;
@@ -760,6 +820,10 @@ s32 actor_find_by_owner(s32 owner, s32 start) {
     return -1;
 }
 
+/* Resolves the special actor codes 0xC0-0xFF of actor_resolve_code: the attack's target
+ * (0xFB) or attacker (0xFC), the selected and current actors, single saved slots, the table
+ * D_005050B8 for 0xEB-0xEF, and for 0xDF the first side's actor 1-15 with the lowest rank
+ * after func_003CB120; -1 for the rest. */
 s32 func_0032E100(s32 code) {
     switch (code) {
     case 0xFB:
@@ -812,6 +876,8 @@ s32 func_0032E100(s32 code) {
     return -1;
 }
 
+/* Turns a script actor code into a slot: below 0x40 the slot itself, 0x40-0x7F the first
+ * actor from `start` owned by `code - 0x40`, 0x80-0xBF none (-1), above that func_0032E100. */
 s32 actor_resolve_code(s32 code, s32 start) {
     if (code < 0x40) {
         return code;
@@ -825,6 +891,7 @@ s32 actor_resolve_code(s32 code, s32 start) {
     return func_0032E100(code);
 }
 
+/* True when no animation runs on the actor's transform (func_002B13B0) or on its stage entry. */
 bool func_0032E3D0(UnkActor *actor) {
     s32 busy;
     StageEntry *entry = g_stage->entries[actor->entry];
@@ -835,10 +902,14 @@ bool func_0032E3D0(UnkActor *actor) {
     return !busy;
 }
 
+/* Stub: returns 1. */
 s32 func_0032E430(void) {
     return 1;
 }
 
+/* Per-frame update of the actors: the float (func_0032DBD0), then for each active actor that
+ * is not frozen (0x8000) func_00378090, the copy of the transform to 0x80 and func_003777F0;
+ * then func_00396B30 when there is a board. */
 #ifdef NON_MATCHING
 void actors_update(void) {
     s32 i;
@@ -862,6 +933,8 @@ void actors_update(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actors_update);
 #endif
 
+/* Destroys the 32 actors of g_board_actors (__destroy_arr with the actor destructor) and
+ * frees the array for a positive flag; registered by __sinit. */
 UnkActor *func_0032E550(UnkActor *array, s32 flags) {
     if (array != NULL) {
         __destroy_arr(array, func_002D7760, sizeof(UnkActor), 32);
@@ -872,6 +945,8 @@ UnkActor *func_0032E550(UnkActor *array, s32 flags) {
     return array;
 }
 
+/* The actor's constructor: the pose part (func_0032E600), the matrix at 0x178, 0x1C0 = -1,
+ * 0x1B8 = 0, and the id list at 0x210. */
 UnkActor *func_0032E5B0(UnkActor *actor) {
     func_0032E600(actor);
     __ct__11igMatrix44fFv(actor->unk178);
@@ -881,6 +956,7 @@ UnkActor *func_0032E5B0(UnkActor *actor) {
     return actor;
 }
 
+/* Constructs the actor's pose part: the matrix at 0x34 set to the identity. */
 UnkActor *func_0032E600(UnkActor *actor) {
     func_001D9A20(&actor->place.m);
     return actor;
