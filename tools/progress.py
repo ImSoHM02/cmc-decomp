@@ -5,7 +5,7 @@
 
 Runs `objdiff-cli report generate` over objdiff.json into build/report.json, then
 writes the README's progress section (between the progress markers) and
-progress/*.svg from that report alone, so the output depends on nothing else.
+progress/*.svg from that report (and, for the readability table, the sources).
 
 Three counts per category:
   linked   functions written in C that the byte-identical build links: matched
@@ -104,6 +104,112 @@ def measure(report, config):
     return cats
 
 
+# Readability (namefill4): per region, the functions with a real name and with a comment above
+# their definition (or INCLUDE_ASM line) in the unit's C file, and the named types and fields.
+READ_REGIONS = (("game", "Game", ("src/game", "include/game")),
+                ("alchemy", "Alchemy", ("src/alchemy", "include/alchemy")),
+                ("cw", "CodeWarrior runtime", ("src/cw",)))
+PLACEHOLDER = re.compile(r"^(?:func_[0-9A-Fa-f]{8}|vfunc[0-9A-Fa-f]+(?:__|$)|script_op_[0-9A-Fa-f]{6}_\d+$)")
+DEF_HEAD = re.compile(r"^(?![\s#/*{}])(?:[^;(=]*?[\s*&])?((?:\w+::)?~?\w+)\s*\(")
+TYPE_DEF = re.compile(r"\b(?:struct|class|union|enum)\s+(\w+)\s*(?::[^{;()]*)?\{|^\}\s*(\w+)\s*;", re.M)
+FIELD = re.compile(r"^\s*(?:/\* 0x[0-9A-Fa-f]+ \*/\s*)?(?!return\b|virtual\b|static\b|typedef\b)"
+                   r"[\w:<>]+[\w\s:<>*&]*?[\s*&](\w+)\s*(?:\[[^\]]*\]\s*)*;", re.M)
+OFFSET = re.compile(r"/\* 0x[0-9A-Fa-f]+\b")
+UNK_FIELD = re.compile(r"^_?(?:unk|field)_?[0-9A-Fa-f]*$", re.I)
+
+
+def source_key(name):
+    """How a report function name appears where it is defined: `name` for C, `Class::method` for
+    a mangled C++ member (`__ct`/`__dt` as the constructor and destructor)."""
+    m = re.match(r"^(\w+?)__(\d+)(\w+)$", name)
+    if not m or name.startswith("__") and not re.match(r"^__(ct|dt)__\d", name):
+        return name
+    method, n, rest = m.groups()
+    cls = rest[:int(n)]
+    if len(cls) < int(n):
+        return name
+    return f"{cls}::" + {"__ct": cls, "__dt": "~" + cls}.get(method, method)
+
+
+def commented(source):
+    """{key: True when a comment ends just above it} for every definition and INCLUDE_ASM line of
+    a C file (blank and #if/#ifdef lines between are skipped); the first occurrence counts."""
+    p = ROOT / source
+    out = {}
+    if not p.exists():
+        return out
+    lines = p.read_text(errors="replace").split("\n")
+    text = "\n".join(lines)
+    offs, o = [], 0
+    for ln in lines:
+        offs.append(o)
+        o += len(ln) + 1
+    for i, ln in enumerate(lines):
+        keys = INCLUDE_ASM.findall(ln)
+        if not keys:
+            m = DEF_HEAD.match(ln)
+            if not m or m.group(1) in ("INCLUDE_ASM", "INCLUDE_RODATA", "if", "while", "for", "switch", "sizeof"):
+                continue
+            b, s = text.find("{", offs[i]), text.find(";", offs[i])
+            if b < 0 or 0 <= s < b:
+                continue
+            keys = [m.group(1)]
+        j = i - 1
+        while j >= 0 and (not lines[j].strip() or re.match(r"\s*#\s*if", lines[j])):
+            j -= 1
+        prev = lines[j].strip() if j >= 0 else ""
+        for k in keys:
+            out.setdefault(k, prev.endswith("*/") or prev.startswith("//"))
+    return out
+
+
+def readability(report, config):
+    units_cfg = {u["name"]: u for u in config["units"]}
+    out = {rid: {"name": nm, "funcs": 0, "named": 0, "commented": 0, "types": set(), "unk_types": set(),
+                 "fields": 0, "unk_fields": 0} for rid, nm, _ in READ_REGIONS}
+    for unit in report["units"]:
+        meta = units_cfg.get(unit["name"], {}).get("metadata", {})
+        cats = [c for c in meta.get("progress_categories", []) if c in out]
+        if not cats:
+            continue
+        r = out[cats[0]]
+        com = commented(meta["source_path"]) if "source_path" in meta else {}
+        for f in unit.get("functions", []):
+            name = f["name"]
+            r["funcs"] += 1
+            r["named"] += not PLACEHOLDER.match(name)
+            r["commented"] += bool(com.get(source_key(name)) or com.get(name))
+    for rid, _, dirs in READ_REGIONS:
+        r = out[rid]
+        for d in dirs:
+            for p in sorted((ROOT / d).rglob("*")):
+                if p.suffix not in (".c", ".cpp", ".h"):
+                    continue
+                text = p.read_text(errors="replace")
+                for m in TYPE_DEF.finditer(text):
+                    t = m.group(1) or m.group(2)
+                    (r["unk_types"] if t.startswith("Unk") else r["types"]).add(t)
+                for m in FIELD.finditer(text):
+                    line_end = text.find("\n", m.end())
+                    if not OFFSET.search(text, m.start(), line_end if line_end >= 0 else len(text)):
+                        continue                     # fields carry their offset in a comment
+                    if m.group(1).startswith(("pad", "_pad")):
+                        continue
+                    r["unk_fields" if UNK_FIELD.match(m.group(1)) else "fields"] += 1
+    return [out[rid] for rid, _, _ in READ_REGIONS]
+
+
+def readability_table(regions):
+    rows = ["| Part | Functions | Named | With a comment above | Types named (Unk* left) "
+            "| Fields named (unkXX left) |",
+            "|---|---:|---:|---:|---:|---:|"]
+    for r in regions:
+        rows.append(f"| {r['name']} | {r['funcs']:,} | {pct(r['named'], r['funcs']):.2f}% | "
+                    f"{pct(r['commented'], r['funcs']):.2f}% | {len(r['types']):,} ({len(r['unk_types']):,}) | "
+                    f"{r['fields']:,} ({r['unk_fields']:,}) |")
+    return rows
+
+
 def pct(a, b):
     return 100.0 * a / b if b else 0.0
 
@@ -132,7 +238,7 @@ def table(parts, total_name):
     return rows
 
 
-def readme_section(cats):
+def readme_section(cats, regions=None):
     original, recon = groups(cats)
     t = total("All code", original + recon)
     text = [BEGIN, "",
@@ -153,8 +259,16 @@ def readme_section(cats):
     text += ["",
              f"All code: {t['code'] / 1024:,.0f} KB in {t['funcs']:,} functions, "
              f"{pct(t['linked_code'], t['code']):.2f}% linked ({t['linked_funcs']:,}) and "
-             f"{pct(t['matched_code'], t['code']):.2f}% matched one by one ({t['matched_funcs']:,}).",
-             "", END]
+             f"{pct(t['matched_code'], t['code']):.2f}% matched one by one ({t['matched_funcs']:,}).", ""]
+    if regions:
+        text += ["Readability: a function counts as named unless it still has a placeholder name",
+                 "(`func_`, `vfuncXX`, `script_op_<table>_<n>`), and as commented when a comment ends",
+                 "just above its definition or `INCLUDE_ASM` line. Types and fields are counted in the",
+                 "part's `src/` and `include/` folders; fields are the declarations with an offset comment",
+                 "(pads left out).", ""]
+        text += readability_table(regions)
+        text += [""]
+    text += [END]
     return "\n".join(text)
 
 
@@ -301,7 +415,7 @@ def main():
     cats = measure(report, config)
 
     readme = README.read_text()
-    section = readme_section(cats)
+    section = readme_section(cats, readability(report, config))
     if BEGIN in readme and END in readme:
         readme = readme[:readme.index(BEGIN)] + section + readme[readme.index(END) + len(END):]
     else:
