@@ -2766,3 +2766,5 @@ script_op_415250_21	script_op_anim2d_fade_color	function	read17	colornode_set_co
 script_op_415250_29	script_op_anim2d_borrow_object	function	read17	gives resource op[1] of animation op[0] an existing unit or image2d object found by model id, marked borrowed (flags bit 1)
 # cdraft3, 2026-11-20
 func_00337D00	scene_lighting_off	function	cdraft3	per render-list node: drops the lighting-state attributes and hangs a light state set "lighting off" with the global and the scene's first light states on the first child
+# cdraft4, 2026-11-20
+func_00330E70	track_apply_colors	function	cdraft4	with flag 0x10 set: gives each colour or material attribute of the track's two attribute lists its colour from the 0x3C array, then clears the flag

@@ -13,6 +13,8 @@
 #include "alchemy/igNode.h"
 #include "alchemy/igGraphPath.h"
 #include "alchemy/igMetaObject.h"
+#include "alchemy/igColorAttr.h"
+#include "alchemy/igMaterialAttr.h"
 extern "C" {
 extern igMetaObject *_Meta__6igFile;
 extern void *D_00470910;
@@ -21,6 +23,7 @@ void func_00151B50(const char *name, void *data, s32 size);
 igMetaObject *memfile_get_meta(void);
 void *func_001689F0(void *core, const char *name);
 void func_00334030(Clip *clip);
+void func_00330E70(Track *track);
 u32 strlen(const char *s);
 int strncmp(const char *a, const char *b, u32 n);
 int atoi(const char *s);
@@ -531,7 +534,40 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330240);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330480);
 
+#ifdef NON_MATCHING
+/* Pushes the track's colours to its attributes when flag 0x10 asks for it (and clears the
+ * flag): each attribute of attrs30, then of attrs34, takes the next colour, a colour attribute
+ * through setColor and a material through its colour at 0x7C; attrs34's materials also get
+ * (1, 1, 1, 1) at 0x84. */
+void func_00330E70(Track *track) {
+    if (track->unk38 != 0 && (track->flags & 0x10)) {
+        s32 i;
+        s32 j;
+        s32 count = track->attrs30->getCount();
+        for (i = 0; i < count; i++) {
+            igAttr *attr = track->attrs30->get(i);
+            if (attr->hasMeta(igColorAttr::_Meta)) {
+                ((igColorAttr *)attr)->setColor(track->colors[i]);
+            } else {
+                ((igMaterialAttr *)attr)->vfunc7C(track->colors[i]);
+            }
+        }
+        for (j = 0; j < track->attrs34->getCount(); j++) {
+            igAttr *attr = track->attrs34->get(j);
+            if (attr->hasMeta(igColorAttr::_Meta)) {
+                ((igColorAttr *)attr)->setColor(track->colors[count + j]);
+            } else {
+                ((igMaterialAttr *)attr)->vfunc7C(track->colors[count + j]);
+                igVec4f one(1.0f, 1.0f, 1.0f, 1.0f);
+                ((igMaterialAttr *)attr)->vfunc84(one);
+            }
+        }
+        track->flags &= ~0x10;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330E70);
+#endif
 
 /* Sets the track's alpha (colour byte 3) now, or animates it over `frames` frames; the low
  * byte of `packed` is a count less one, the high bits a mode (0x1028 keeps animations
