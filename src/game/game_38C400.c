@@ -650,6 +650,9 @@ s32 func_00393370(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393370);
 #endif
 
+/* True when a rule of D_00423CA0 for the actor's card applies where it stands: the actor has the
+ * rule's level, func_00393B60 holds for the rule's result card and the owner, and the cell counts
+ * of each side meet both minimums (game flag 0x4A6 overrides the level and the counts). */
 #ifdef NON_MATCHING
 s32 func_00393540(UnkActor *actor) {
     s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * g_board->sizes[g_board->size]->w;
@@ -1154,6 +1157,8 @@ void func_00396DE0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396DE0);
 #endif
 
+/* True when the actor's card record (D_0041AB90) has no element mask or its mask has the bit of
+ * the other actor's element (unk136). */
 s32 func_00396F00(UnkActor *actor, UnkActor *other) {
     UnkCardForm *form = &D_0041AB90[Actor_cardId(actor)];
     u8 mask = form->mask;

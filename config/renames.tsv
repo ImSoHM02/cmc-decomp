@@ -2651,3 +2651,8 @@ func_00396DE0	actors_clear_marks	function	read16	every actor: info 0x11 bit 2 cl
 script_op_424320_25	script_op_return	function	read16	under flag 0x4DD pops g_script_data.stack[--depth] into code with pos 0, or script_start(2) at depth 0
 script_op_424320_6	script_op_item_pick	function	read16	pad steps D_00504054 through card ids 0..0x114; 0x4000 stores it in the first free item record and jumps
 script_op_424320_2	script_op_pad_edit_points	function	read16	pad adds/takes 1 or 10 on a player's points D_004906A8 (or its cap at 0x2 with 0x800), clamps, jumps on 0x6000 (gamefresh9)
+func_00393540	actor_cell_rule_met	function	read16	true when a D_00423CA0 rule for the actor's card is met (level, func_00393B60 on its result, per-side cell counts; flag 0x4A6 overrides)
+func_00396F00	actor_card_mask_allows	function	read16	true when the card record's mask (D_0041AB90 byte 3) is 0 or has the bit of other->unk136
+func_003A4A20	byte_rect_contains	function	read16	left <= x <= right and top <= y <= bottom on an UnkByteRect
+func_003A4B00	hit_area_clear	function	read16	memset of the 0x108-byte UnkHitArea, returns it
+func_003A4FC0	hit_area_init	function	read16	stores the rectangle and the count twice, clears the list at 0x0C and 0x30; returns the area

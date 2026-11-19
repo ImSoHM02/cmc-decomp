@@ -932,6 +932,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4640);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4780);
 
+/* True when (x, y) lies inside the rectangle, edges included. */
 #ifdef NON_MATCHING
 s32 func_003A4A20(UnkByteRect *rect, s32 x, s32 y) {
     if (x < rect->left) {
@@ -968,6 +969,7 @@ void func_003A4AE0(UnkActorSave *save) {
     save->hp = D_00502EE0->unk08;
 }
 
+/* Clears the whole 0x108-byte hit area and returns it. */
 UnkHitArea *func_003A4B00(UnkHitArea *area) {
     memset(area, 0, 0x108);
     return area;
@@ -1071,6 +1073,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EF0);
 
+/* Sets up a hit area: the rectangle, the count in unk08 and unk0A, the list and unk30 cleared.
+ * Returns the area. */
 UnkHitArea *func_003A4FC0(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count) {
     area->left = left;
     area->top = top;
