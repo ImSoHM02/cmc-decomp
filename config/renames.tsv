@@ -2535,3 +2535,86 @@ D_0049BB78	g_msg_page_wait	data	read14	script_op_416200_14's f32 countdown, minu
 func_00333160	camera_path_compare	function	cdraft2	sort compare of camera graph paths by the number after "Camera" in the last node's name
 func_002A89A0	debugfont_set_glyph_uvs	function	cdraft2	fills the debug font's 128 glyph cells' texture coordinates
 func_00331E40	setMode__9AnimTrackFUi	function	cdraft2	slot 0x14 of __vt__9AnimTrack (TimedTrack's is setMode__10TimedTrackFUi); needs the C name changed with it
+# read15, 2026-11-20
+func_0033D360	texture_free_clut_handles	function	read15	frees the CLUT set's context handles through the visual context (handbook, gamefresh17)
+func_0033D510	texture_set_cluts_with_handles	function	read15	holds a CLUT list and handles already made, first CLUT current (types9)
+func_0033D660	texture_drop_cluts	function	read15	drops the CLUT list and handle references, clears flag bit 2
+func_0033D810	image2d_rect_reset	function	read15	zeroes a textured rectangle's corners (w 1.0), grey corner colours, no texture
+func_0033DB70	image2d_rect_release	function	read15	counts the rectangle's texture down (func_0033CFC0), deletes it at 0, then resets the rectangle
+func_0033D7B0	image2d_rect_destroy	function	read15	deleting destructor of a rectangle (release, then free when flags > 0); passed to the array delete
+func_0033D8E0	image2d_rect_setup	function	read15	sets bounds, four corners and a texture cut from the image (func_0033CD70) once
+func_0033DA90	image2d_rect_copy	function	read15	copies a rectangle into an unused one and counts its texture reference (types9)
+func_0033DBE0	image2d_rect_set_cluts	function	read15	hands a CLUT list on to the rectangle's texture (func_0033D0B0)
+func_0033DC70	image2d_rect_transform	function	read15	rectangle corners relative to a position, transformed by a matrix (func_001DB8C0)
+func_0033E320	image2d_rect_draw	function	read15	writes the rectangle's four vertices and appends a CLUT-textured quad draw command (gamefresh17)
+func_0033EC40	image2d_reset	function	read15	resets an unused object: grey colour slots, its pose, depth 318
+func_0033E5C0	image2d_init	function	read15	UnkLight's constructor (extern C, read2 ruling): image2d_reset on the object
+func_0033F5C0	image2d_rects_dealloc	function	read15	the deallocator func_0033F4F0 passes to the array delete (func_0014F780)
+func_0033F4F0	image2d_free	function	read15	stops its animation, releases and deletes its rectangles, counts it out of D_005032D8, resets it
+func_0033E690	image2d_is_animating	function	read15	in use and an animation runs on the entry's address range (anim_find_in_range)
+func_0033E6D0	image2d_get_corners	function	read15	copies the corner of each rectangle at a corner of the object's area to out
+func_0033E930	image2d_texture_bytes	function	read15	sums width x height x depth / 8 of every rectangle's texture (gamefree5)
+func_0033E9C0	image2d_set_visible	function	read15	sets or clears flag 8, the bit func_00340390 needs to draw it
+func_0033EA00	image2d_set_flags	function	read15	replaces, sets or clears flag bits 16-30 like layer2d_unit_set_flags (game93)
+func_0033EB10	image2d_set_level	function	read15	clamps to 0-63 and stores the draw level scene_list_push uses
+func_0033EB40	image2d_set_color	function	read15	sets one or all four colour slots through colornode_set_color, flag 0x40000
+func_0033ED40	image2d_load	function	read15	builds an object from an id: image_load, rectangles cut by func_0033C690, live count D_005032D8 (func_00340090)
+func_0033F3A0	image2d_copy	function	read15	copies a live object with the same id into an unused one, rectangle by rectangle
+func_0033FA90	colornode_changed_bits	function	read15	returns bits 0-1 of a colour node's word at 4, its change marks (handbook line 506)
+func_0033F8A0	colornode_list_changed	function	read15	tests a whole colour list for change marks (gamefresh21)
+func_0033FC60	image2d_run_script	function	read15	runs the object's script with its frame wait at 0xA0 (gamefresh21)
+func_0033FAA0	image2d_update_pose	function	read15	updates the object's pose and matrix (gamefresh21)
+func_0033F5D0	image2d_update	function	read15	per-frame update: script, pose, colours to each rectangle (gamefresh21)
+func_0033FBD0	image2d_draw	function	read15	draws each rectangle's CLUT quad (image2d_rect_draw)
+func_00340030	bitset_init	function	read15	stores the count and allocates (count + 7) / 8 zeroed bytes
+func_00340090	image2d_load_or_copy	function	read15	copies a live object with the same id (func_0033F3A0) or loads a new one (func_0033ED40)
+func_003402E0	image2d_bank_update	function	read15	game_systems_update calls it: updates entries at stage 0 (func_0033F5D0), frees those past stage 2 (func_00340150)
+func_00340390	image2d_bank_queue_draw	function	read15	pushes each drawable object to the renderer's list at its level (gamefree5)
+func_00340450	image2d_bank_step_stages	function	read15	moves entries at stage 1 or 2 (flags bits 13-15) to the next stage, like layer2d_step_model_phases
+func_003404D0	image2d_bank_draw_quads	function	read15	draws the CLUT quads of the shown objects with flag 0x100000
+D_005032D8	g_image2d_live_count	data	read15	incremented by func_0033ED40/func_0033F3A0, decremented by func_0033F4F0
+func_0033C5C0	image2d_slot_init	function	read15	the compiler-made constructor of a bank slot: image2d_init
+func_0033C380	image2d_bank_create	function	read15	creates the 24-slot singleton D_005032D0 when there is none
+func_0033C3D0	image2d_bank_delete	function	read15	deletes the singleton D_005032D0
+func_0033C5F0	image_rect_is_empty	function	read15	1 when every byte of a rectangle of an image is zero
+func_0033CC70	texture_clear	function	read15	clears a texture unless flag bit 0 keeps it, releasing its three references
+func_0033CFC0	texture_release	function	read15	counts a kept texture down; at 0 frees CLUT handles, context texture and image; 1 when freed
+func_0033CD70	texture_cut_image	function	read15	makes the texture's igImage from a rectangle of a source image (func_0033D8E0)
+func_0033D0B0	texture_set_cluts	function	read15	holds a CLUT list and makes a context handle for each CLUT (types9)
+func_00338C80	actor_request_cancel	function	read15	takes back a pending flag-4 request from the list, attribute slot or the 11 objects
+func_00338D70	actor_request_anim	function	read15	puts in a flag-4 request for an animation when it runs
+func_003392E0	actor_switch_clip	function	read15	loads a clip (-1, func_003387F0) or releases the two 11-object tables (gamesmall1)
+func_0033C090	shaderbuf_collect	function	read15	counts and collects the igSimpleShaders under a node into the buffers (gamesmall1)
+func_0033C130	shaderbuf_free	function	read15	frees both tables and zeroes the counts
+func_00339460	actor_set_clip	function	read15	sets the clip (actor_switch_clip) down the chain, shader buffers cleared and refilled
+func_00339590	actor_set_clip_by_index	function	read15	actor_set_clip with D_00441A30[index], or -1 for a negative index
+func_003395D0	actor_set_held_object	function	read15	swaps the object held at 0xC8, taking the old off its list
+func_003396E0	actor_reapply_state	function	read15	re-applies flags, clip and the six parts' shown bits (gamefree5)
+func_00339940	actor_set_blend	function	read15	blend function and material in the actor's override attr set by flag bits 29-30 (gamebig11)
+func_0033A760	actor_clip_owner	function	read15	returns the owner of the actor's clip record in g_stage
+func_0033A790	actor_build_remap	function	read15	builds the id remap table through the clip object's virtual 0x64
+func_0033A8F0	actor_remap_index	function	read15	maps an index through the actor's remap table when it has one
+func_0033A910	actor_node_matrix	function	read15	matrix of a mapped node times the scene's two matrices; 0 when done
+func_0033AA10	camera_node_project	function	read15	projects a point through camera node index to the 640x448 screen (gamesmall1)
+func_0033AB80	actor_set_ref	function	read15	sets reference index of the actor's array, filling it from its clip first
+func_0033AC60	actor_show_entry	function	read15	makes the actor show what another entry shows: its reference and track time (types8)
+func_0033ADA0	actor_bone_select_add	function	read15	makes an igModelViewMatrixBoneSelect for a matrix index and adds it to the entry's list
+func_0033AEB0	actor_part_detach	function	read15	counts down the clips a part keys and removes it from the scene's group
+func_0033B490	actor_fade_color	function	read15	starts the actor's counter towards an RGBA colour over a time
+func_0033B6F0	actor_fade_to	function	read15	starts the actor's counter towards a target over a time
+func_0033B840	actor_make_lists	function	read15	makes two int lists from its scene, kept with flag 0x40000000 when not empty
+func_0033B8E0	actor_scene_add_light_enables	function	read15	scene walk callback: each light enable of an igLightStateSet goes to the light set D_004869B8
+func_0033B9D0	actor_scene_hang_light_transforms	function	read15	scene walk callback: hangs an igLightSet's transform under a time transform on the tagged lights
+func_0033BBF0	actor_remove_lights	function	read15	removes the light set's kind-2 lights tagged with the actor's unkF6
+func_0033BC90	entryref_init	function	read15	stores a stage entry, its index and its clip in a reference
+func_0033BD50	request_destroy_owned	function	read15	destroys the object a request owns (flag 0x800)
+func_0033BE70	stage_loader_job_run	function	read15	the stage's loader-thread job callback (game_objects_create installs it)
+func_0033C190	shaderbuf_add	function	read15	adds a shader and its _isTransparent byte to the buffers
+func_0033C210	shaderbuf_set_transparent	function	read15	sets each collected shader's _isTransparent byte
+func_0033C2C0	shaderbuf_restore_transparent	function	read15	puts back each collected shader's saved _isTransparent byte
+UnkSlot33D@game_33D360	Image2DRect	type	read15	the 0x6C-byte textured rectangle of an image2d object (func_0033D8E0)
+UnkBitset@game_33D360	Bitset	type	read15	count, bits allocated (count + 7) / 8 (func_00340030)
+func_0033D730	image2d_rect_init	function	read15	the constructor func_0033ED40/func_0033F3A0 pass to the array new (func_001003A0); resets through func_0033D810
+func_00339030	actor_show_part	function	read15	func_003396E0 calls it for each set bit of 0xFE (read4: board_show_part)
+func_003391A0	actor_hide_part	function	read15	func_003396E0 calls it for each clear bit of 0xFE (read4: board_hide_part)
+UnkSingleton@game_337FF0	Image2DBank	type	read15	the 0x102C-byte singleton D_005032D0: base, 24 image2d slots and a pointer to each (func_0033C4A0)

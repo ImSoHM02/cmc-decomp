@@ -1,3 +1,8 @@
+/* Stage actors' looks and the 2D image bank's setup: an actor's clip, parts, blending
+ * (igOverrideAttrSet with a blend function and a material), colour and alpha fades, lights
+ * taken from its scene, node matrices and screen projection; a track's shader buffers
+ * (_isTransparent); the bank singleton D_005032D0 and the textures (UnkTexture) of its
+ * objects: images cut into rectangles, CLUT sets and their context handles. */
 #include "common.h"
 #include "game/stage.h"
 #include "game/actorlists.h"
@@ -109,8 +114,8 @@ typedef struct UnkActor2 {
     /* 0x0B8 */ char pad0B8[8];
     /* 0x0C0 */ void *unkC0;
     /* 0x0C4 */ void *unkC4;
-    /* 0x0C8 */ igObject *unkC8;
-    /* 0x0CC */ Track *unkCC;
+    /* 0x0C8 */ igObject *heldObject;
+    /* 0x0CC */ Track *track;
     /* 0x0D0 */ char pad0D0[4];
     /* 0x0D4 */ igObject **unkD4; /* 11 objects (func_00338C80) */
     /* 0x0D8 */ igObject **unkD8; /* 11 objects (func_003392E0) */
@@ -119,9 +124,9 @@ typedef struct UnkActor2 {
     /* 0x0E4 */ char pad0E4[0xC];
     /* 0x0F0 */ u32 flagsF0;
     /* 0x0F4 */ char pad0F4[2];
-    /* 0x0F6 */ u16 unkF6;
+    /* 0x0F6 */ u16 lightTag;
     /* 0x0F8 */ u16 record;
-    /* 0x0FA */ s16 unkFA; /* read signed by func_00338C80 */
+    /* 0x0FA */ s16 clipSlot; /* read signed by func_00338C80 */
     /* 0x0FC */ char pad0FC[2];
     /* 0x0FE */ u16 unkFE;
     /* 0x100 */ u16 *remap;
@@ -193,14 +198,20 @@ void *func_0033C5C0(void *obj);
 
 }
 
+/* Called by func_002ADD50 for a stage entry: starts animation values (anim_value_start) and
+ * puts in a request (func_00338D70); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00337FF0);
 
+/* Passes the object at the actor's 0xCC to func_00330E70. */
 extern "C" void func_00338600(UnkActor2 *actor) {
-    func_00330E70(actor->unkCC);
+    func_00330E70(actor->track);
 }
 
+/* Called whenever a stage entry stops or a fader updates (func_002C4410); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
+/* Loads a clip for the actor (func_003392E0 with -1): makes an igGroup and fills the two
+ * 11-object tables; not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
 
 extern "C" {
@@ -209,19 +220,19 @@ s32 scene_attrset_remove_node(UnkRenderer2 *scene, s32 index, void *obj);
 s32 func_00338C80(UnkActor2 *actor);
 }
 
-/* Takes back a pending flag-4 request: the object at unkC8 off the list at unkC0, else the
- * attribute slot unkFA, else each of the 11 objects at unkD4; returns the result or the count. */
+/* Takes back a pending flag-4 request: the object at heldObject off the list at unkC0, else the
+ * attribute slot clipSlot, else each of the 11 objects at unkD4; returns the result or the count. */
 s32 func_00338C80(UnkActor2 *actor) {
     s32 count;
     s32 i;
 
     if (actor->flagsF0 & 4) {
         actor->flagsF0 &= ~4;
-        if (actor->unkC8 != NULL) {
-            return func_00214590(actor->unkC8, actor->unkC0);
+        if (actor->heldObject != NULL) {
+            return func_00214590(actor->heldObject, actor->unkC0);
         }
-        if (actor->unkFA >= 0) {
-            return scene_attrset_remove_node(g_scene, actor->unkFA, actor->unkC0);
+        if (actor->clipSlot >= 0) {
+            return scene_attrset_remove_node(g_scene, actor->clipSlot, actor->unkC0);
         }
         count = -1;
         if (actor->unkD4 != NULL) {
@@ -244,20 +255,20 @@ s32 func_00338C80(UnkActor2 *actor);
 void func_00338D70(UnkActor2 *actor, s32 index);
 }
 
-/* NonMatching: two argument loads swap round the unkFA call; see docs/hard-functions.md */
+/* NonMatching: two argument loads swap round the clipSlot call; see docs/hard-functions.md */
 /* Puts in a flag-4 request for animation `index` (any running one when negative) if it runs:
- * the object at unkC8 under the group at unkC0, else attribute slot unkFA, else each of the 11
+ * the object at heldObject under the group at unkC0, else attribute slot clipSlot, else each of the 11
  * objects at unkD4; otherwise, or when the clip's byte 0x43 is clear, takes it back. */
 void func_00338D70(UnkActor2 *actor, s32 index) {
     s32 i;
 
-    if (actor->unkCC->color.a != 0) {
+    if (actor->track->color.a != 0) {
         if ((index < 0 && actor->unkFE != 0) || (index >= 0 && (actor->unkFE & (1 << index)))) {
             if (!(actor->flagsF0 & 4)) {
-                if (actor->unkC8 != NULL) {
-                    func_00214250((igGroup *)actor->unkC8, (igNode *)actor->unkC0);
-                } else if (actor->unkFA >= 0) {
-                    scene_attrset_add_node(g_scene, actor->unkFA, actor->unkC0);
+                if (actor->heldObject != NULL) {
+                    func_00214250((igGroup *)actor->heldObject, (igNode *)actor->unkC0);
+                } else if (actor->clipSlot >= 0) {
+                    scene_attrset_add_node(g_scene, actor->clipSlot, actor->unkC0);
                 } else {
                     for (i = 0; i < 11; i++) {
                         if (actor->unkD4[i] != NULL) {
@@ -278,18 +289,24 @@ void func_00338D70(UnkActor2 *actor, s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338D70);
 #endif
 
+/* Called when a stage entry is removed, shown (board_show) or updated; takes back a pending
+ * request (func_00338C80); not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338EA0);
 
+/* Returns the actor's first word. */
 extern "C" s32 func_00339010(UnkActor2 *actor) {
     return actor->unk000;
 }
 
+/* Returns the actor's halfword at 0xFE (the six parts' shown bits, see func_003396E0). */
 extern "C" u16 func_00339020(UnkActor2 *actor) {
     return actor->unkFE;
 }
 
+/* Shows one of the actor's parts (func_003396E0 calls it for each set bit of 0xFE). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339030);
 
+/* Hides one of the actor's parts (func_003396E0 calls it for each clear bit of 0xFE). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003391A0);
 
 #ifdef NON_MATCHING
@@ -308,7 +325,7 @@ s32 func_003392E0(UnkActor2 *actor, s32 value) {
     s32 i;
     igObject *old;
 
-    if (value != actor->unkFA) {
+    if (value != actor->clipSlot) {
     if (value == -1) {
         if (actor->unkD4 == NULL && func_003387F0(actor) == 0) {
             return 1;
@@ -345,10 +362,10 @@ s32 func_003392E0(UnkActor2 *actor, s32 value) {
     }
     if (actor->unkFE != 0) {
         func_00338EA0(actor, 0);
-        actor->unkFA = value;
+        actor->clipSlot = value;
         func_00338EA0(actor, 1);
     } else {
-        actor->unkFA = value;
+        actor->clipSlot = value;
     }
     }
     return 0;
@@ -365,7 +382,7 @@ void func_0033C090(ShaderBuffers *buffers, void *arg1);
 }
 
 /* Sets the actor's clip to `value` (func_003392E0) and passes it on down the chain at `next`:
- * the shader buffers are cleared first and refilled after, and an object held at unkC8 is
+ * the shader buffers are cleared first and refilled after, and an object held at heldObject is
  * taken off its list and released, a running animation stopped and restarted round it. */
 s32 func_00339460(UnkActor2 *actor, s32 value) {
     bool restart;
@@ -373,25 +390,25 @@ s32 func_00339460(UnkActor2 *actor, s32 value) {
     void *list;
     ShaderBuffers *buffers;
 
-    if (actor->unkCC != NULL) {
-        func_0033C130(&actor->unkCC->buffers);
+    if (actor->track != NULL) {
+        func_0033C130(&actor->track->buffers);
     }
-    if (actor->unkC8 != NULL) {
-        func_00214590(actor->unkC8, actor->unkC0);
+    if (actor->heldObject != NULL) {
+        func_00214590(actor->heldObject, actor->unkC0);
         restart = false;
         if (actor->unkFE != 0) {
             func_00338EA0(actor, 0);
             restart = true;
         }
-        old = actor->unkC8;
+        old = actor->heldObject;
         if (old != NULL) {
             old->_refCount--;
             if ((old->_refCount & 0x7FFFFF) == 0) {
                 ig_object_release(old);
             }
         }
-        actor->unkC8 = NULL;
-        actor->unkFA = 0xB;
+        actor->heldObject = NULL;
+        actor->clipSlot = 0xB;
         func_003392E0(actor, value);
         if (restart) {
             func_00338EA0(actor, 1);
@@ -399,13 +416,13 @@ s32 func_00339460(UnkActor2 *actor, s32 value) {
     } else {
         func_003392E0(actor, value);
     }
-    if (actor->unkCC != NULL) {
+    if (actor->track != NULL) {
         if (actor->scene != NULL) {
             list = actor->scene;
         } else {
             list = actor->unkC0;
         }
-        buffers = &actor->unkCC->buffers;
+        buffers = &actor->track->buffers;
         func_0033C090(buffers, list);
     }
     if (actor->next != NULL) {
@@ -414,6 +431,7 @@ s32 func_00339460(UnkActor2 *actor, s32 value) {
     return 0;
 }
 
+/* Sets the actor's clip to D_00441A30[index] (func_00339460), or to -1 for a negative index. */
 void func_00339590(UnkActor2 *arg0, s32 index) {
     if (index < 0) {
         func_00339460(arg0, -1);
@@ -428,23 +446,23 @@ void func_00338EA0(UnkActor2 *actor, s32 arg1);
 s32 func_003395D0(UnkActor2 *actor, igObject *obj);
 }
 
-/* Swaps the object held at unkC8: the old one is taken off the list at unkC0 and released, the
+/* Swaps the object held at heldObject: the old one is taken off the list at unkC0 and released, the
  * new one referenced; a running animation (unkFE) is stopped first and restarted after. */
 s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
     bool restart = false;
     igObject *old;
 
-    if (actor->unkC8 != obj) {
-        if (actor->unkC8 != NULL) {
-            func_00214590(actor->unkC8, actor->unkC0);
-            old = actor->unkC8;
+    if (actor->heldObject != obj) {
+        if (actor->heldObject != NULL) {
+            func_00214590(actor->heldObject, actor->unkC0);
+            old = actor->heldObject;
             if (old != NULL) {
                 old->_refCount--;
                 if ((old->_refCount & 0x7FFFFF) == 0) {
                     ig_object_release(old);
                 }
             }
-            actor->unkC8 = NULL;
+            actor->heldObject = NULL;
         }
         if (actor->unkFE != 0) {
             func_00338EA0(actor, 0);
@@ -453,15 +471,15 @@ s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
         if (obj != NULL) {
             obj->_refCount++;
         }
-        old = actor->unkC8;
+        old = actor->heldObject;
         if (old != NULL) {
             old->_refCount--;
             if ((old->_refCount & 0x7FFFFF) == 0) {
                 ig_object_release(old);
             }
         }
-        actor->unkC8 = obj;
-        actor->unkFA = 0xB;
+        actor->heldObject = obj;
+        actor->clipSlot = 0xB;
         if (restart) {
             func_00338EA0(actor, 1);
         }
@@ -485,7 +503,7 @@ extern "C" void func_003396E0(UnkActor2 *actor) {
     s32 i;
 
     func_00338610(actor, actor->flagsF0, -1);
-    func_00339460(actor, actor->unkFA);
+    func_00339460(actor, actor->clipSlot);
     for (i = 0; i < 6; i++) {
         if (actor->unkFE & (1 << i)) {
             func_00339030(actor, i);
@@ -498,6 +516,8 @@ extern "C" void func_003396E0(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003396E0);
 #endif
 
+/* Called by script opcode script_op_4155F0_15; stops an animation (func_002B6000); not read
+ * yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
 
 extern "C" {
@@ -581,12 +601,16 @@ void func_00339940(UnkActor2 *actor, s32 flags) {
     }
 }
 
+/* Colour change of an actor (board_set_color, board_entry_set_color call it); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339E10);
 
+/* Alpha change of an actor (script_op_board_flagged_alpha, track_set_alpha); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 
+/* Called by func_0035EA20; animates the actor like func_00339E10; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
+/* Returns the owner of the actor's clip record in g_stage. */
 s32 func_0033A760(UnkActor2 *actor) {
     Clip *clip = &g_stage->clips[actor->record];
 
@@ -632,6 +656,7 @@ extern "C" s32 func_0033A790(UnkActor2 *actor, s32 *ids, s32 count) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A790);
 #endif
 
+/* Maps an index through the actor's remap table, or returns it unchanged when there is none. */
 s32 func_0033A8F0(UnkActor2 *actor, s32 value) {
     if (actor->remap != NULL) {
         return actor->remap[value];
@@ -730,11 +755,11 @@ s32 refarray_set(RefArray *array, s32 index, igRef<igObject> value);
 /* Sets reference `index` of the actor's array, filling the array from its clip's first when it
  * is empty. */
 extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value) {
-    if (actor->unkCC->count == 0) {
+    if (actor->track->count == 0) {
         Clip *clip = &g_stage->clips[actor->record];
-        refarray_copy(actor->unkCC, clip->refs);
+        refarray_copy(actor->track, clip->refs);
     }
-    return refarray_set(actor->unkCC, index, value);
+    return refarray_set(actor->track, index, value);
 }
 
 extern "C" {
@@ -750,12 +775,12 @@ void func_002C5BD0(StageEntry *entry);
 extern "C" void func_0033AC60(UnkActor2 *actor, s32 index) {
     UnkActor2 *src = (UnkActor2 *)g_stage->entries[index];
 
-    func_0033AB80(actor, 0, src->unkCC->data[src->unkCC->unk28]);
-    actor->unkCC->unk20(0, src->unkCC->getTime(), 0.0f);
+    func_0033AB80(actor, 0, src->track->data[src->track->unk28]);
+    actor->track->unk20(0, src->track->getTime(), 0.0f);
     if (func_002C4410(actor->pad120) && (func_002C4400(func_002C4410(actor->pad120)->unk120) & 2)) {
         func_002C5BD0(func_002C4410(actor->pad120));
     }
-    actor->unkCC->pause();
+    actor->track->pause();
 }
 
 extern "C" {
@@ -811,6 +836,8 @@ extern "C" s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part) {
     return 0;
 }
 
+/* Removes light 1 from the actor's counter (a light set: lightset_remove_light) and deletes the
+ * counter once its words at 0x58 and 0x5C are both 0; returns 0. */
 s32 func_0033AFB0(UnkActor2 *actor) {
     if (actor->counter != NULL) {
         lightset_remove_light(actor->counter, 1);
@@ -822,6 +849,8 @@ s32 func_0033AFB0(UnkActor2 *actor) {
     return 0;
 }
 
+/* Script opcode script_op_4158D8_1's work: starts the actor's counter like func_0033B6F0; not
+ * read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
 class UnkAnimTarget337 : public igObject {
@@ -866,7 +895,7 @@ extern "C" s32 func_0033B490(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
     UnkVec4f337b color;
 
     if (actor->counter == NULL) {
-        if (actor->unkFA < 0) {
+        if (actor->clipSlot < 0) {
             mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = func_00334EB0(mem, actor->unkC4, actor->unkD4);
@@ -922,7 +951,7 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
     void *mem;
 
     if (actor->counter == NULL) {
-        if (actor->unkFA < 0) {
+        if (actor->clipSlot < 0) {
             mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = func_00334EB0(mem, actor->unkC4, actor->unkD4);
@@ -1089,28 +1118,30 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B9D0);
 #ifdef NON_MATCHING
 void func_0033BB80(UnkActor2 *actor) {
     if (!flag_test(0x443)) {
-        func_003174C0(actor->unkC0, _Meta__15igLightStateSet, func_0033B8E0, actor->unkF6);
-        func_003174C0(actor->unkC0, _Meta__10igLightSet, func_0033B9D0, actor->unkF6);
+        func_003174C0(actor->unkC0, _Meta__15igLightStateSet, func_0033B8E0, actor->lightTag);
+        func_003174C0(actor->unkC0, _Meta__10igLightSet, func_0033B9D0, actor->lightTag);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BB80);
 #endif
 
-/* Removes from the game's light set every light of kind bit 2 tagged with the actor's unkF6. */
+/* Removes from the game's light set every light of kind bit 2 tagged with the actor's lightTag. */
 extern "C" void func_0033BBF0(UnkActor2 *actor) {
     s32 i;
 
     if (!flag_test(0x443)) {
         for (i = 0; i < 64; i++) {
             UnkLight337 *light = D_004869B8->lights[i];
-            if (light != NULL && (light->flags & 4) && light->unk44 == actor->unkF6) {
+            if (light != NULL && (light->flags & 4) && light->unk44 == actor->lightTag) {
                 func_00326140(D_004869B8, i);
             }
         }
     }
 }
 
+/* Fills a reference to stage entry `index`: the entry, its index and its clip. Returns the
+ * reference. */
 UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
     StageEntry *entry = g_stage->entries[index];
 
@@ -1121,6 +1152,7 @@ UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
     return ref;
 }
 
+/* A deleting destructor with nothing to destroy: frees the object when `flags` > 0. Returns it. */
 extern "C" void *func_0033BCC0(void *obj, s32 flags) {
     if (obj) {
         if ((s16)flags > 0) {
@@ -1130,6 +1162,7 @@ extern "C" void *func_0033BCC0(void *obj, s32 flags) {
     return obj;
 }
 
+/* Marks a request active and hands it to the stage renderer (slot 0x60). */
 void func_0033BD10(UnkRequest *request) {
     request->active = 1;
     request->self = request;
@@ -1330,6 +1363,7 @@ void func_0033C090(ShaderBuffers *buffers, void *list) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C090);
 #endif
 
+/* Frees both shader tables and zeroes the counts. */
 void func_0033C130(ShaderBuffers *buffers) {
     if (buffers->count > 0) {
         if (buffers->data4 != NULL) {
@@ -1398,6 +1432,7 @@ extern "C" void func_0033C2C0(UnkShaderList337 *buffers) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C2C0);
 #endif
 
+/* An empty slot of the base track's vtable (0x1C). */
 extern "C" void func_0033C370(void) {
 }
 
@@ -1422,8 +1457,11 @@ void func_0033C380(void) {
     }
 }
 
+/* Constructs the bank singleton: its base (func_0033FF40), the 24 slots (func_0033C5C0) and a
+ * pointer to each (func_00340030 sets up its bitset). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C4A0);
 
+/* The compiler-made constructor of a bank slot: func_0033E5C0. Returns the slot. */
 void *func_0033C5C0(void *obj) {
     func_0033E5C0(obj);
     return obj;
@@ -1470,6 +1508,8 @@ extern "C" s32 func_0033C5F0(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 *rect)
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C5F0);
 #endif
 
+/* Cuts an image into rectangles for func_0033ED40, skipping empty ones (func_0033C5F0); not
+ * read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
 extern "C" {
@@ -1507,6 +1547,7 @@ extern "C" {
 void *pool_set_get(void *set, s32 index);
 }
 
+/* Makes the texture's igImage from a rectangle of the source image. */
 extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF *rect) {
     void *pool;
     igVisualContext *context;
