@@ -512,3 +512,5 @@ UnkBoardEntry	BoardTimer	type	read4	the 128 eight-byte timers at board 0xFE (han
 UnkTileDef	TileDef	type	read4	g_tile_defs records, indexed through g_tile_set_first by cell id
 UnkCamEntry	CamAnim	type	read4	the 0x118-byte entries of g_cam_anims (game_36DCC0, game_2BFB00)
 UnkCamSlot	CamAnimSlot	type	read4	8-byte slots of a g_cam_anims entry: a g_stage record number, -1 when empty
+# tagref2, 2026-11-20
+func_0021CA90	ig_resolve_opened_file_name	function	tagref2	free function (extern "C"): resolves name through the path resolver at D_00473D98 (vfunc54), opens it with an igFile in mode "r" (vfunc5C), returns the opened file name as a new igStringObj or NULL; caller-visible behaviour from the guarded body, 2 lines from exact

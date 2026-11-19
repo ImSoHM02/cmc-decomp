@@ -1243,9 +1243,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", readPad__16igPsx2Controll
 /* Set once the pads are opened (0x46E9D4). */
 static bool sControllersInitialised;
 
-#ifdef NON_MATCHING
-/* hand: tagref1. Opens the pads once: loads the IOP modules, reads the "supportMultitap"
-   registry value, opens the multitap ports, then makes one igPsx2Controller per open slot. */
+/* hand: tagref1, tagref2 (`_multitap` read into a loop local). Opens the pads once: loads the
+   IOP modules, reads the "supportMultitap" registry value, opens the multitap ports, then makes
+   one igPsx2Controller per open slot. */
 void igPsx2ControllerManager::init(igWindow* window) {
     if (sControllersInitialised) {
         return;
@@ -1289,7 +1289,8 @@ void igPsx2ControllerManager::init(igWindow* window) {
         }
     }
     for (port = 0; port < 2; port++) {
-        int slots = (_multitap & (1 << port)) ? 4 : 1;
+        int multitap = _multitap;
+        int slots = (multitap & (1 << port)) ? 4 : 1;
         int slot;
         for (slot = 0; slot < slots; slot++) {
             void* buffer = func_0014F460(0x100, 0x40);
@@ -1307,9 +1308,6 @@ void igPsx2ControllerManager::init(igWindow* window) {
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", init__23igPsx2ControllerManagerFP8igWindow);
-#endif
 
 void igPsx2Controller::setAttachedWindow(igWindow* window) {
     _attachedWindow = window;

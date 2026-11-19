@@ -286,6 +286,8 @@ Every Alchemy file compiles to identical objects with both (unify1); b52 is the 
 - Template emission: members reached only through vtables go to a tail, template by template in reverse order of first declaration, instances in reverse order of instantiation, members in declaration order; a copy used in a written function follows that function; a virtual defined in its class is deferred like a template copy (order1, tmpl1, tmpl4, order3; MN 5). Many.
 - The `p2alignl 3` directive aligns every label at `-O4,p` (no loop-weight test) and is off at `-O4,s` (kd33). No carried state (warm1).
 - A CSE merges two loads only of the same type: a const accessor beside a plain read keeps two loads (refs1, DW4_Decomp CC0). Few.
+- A member read straight into a bit test (`_m & (1 << i)`) gives the `and` the member load's register; the same read into a named local first (`int m = _m;` then `m & (1 << i)`) gives it the shift's, as the commutative-operand rule predicts (tagref2, `init__23igPsx2ControllerManagerFP8igWindow`). Few.
+- Take-over tag bytes: an `igNewRef<T>` tag sits below the caller's call temporaries, a written-out `igTakeReference()` above them; a tagged `instantiate(pool, igTakeReference())` adds its own byte (and can be what a frame 16 bytes short is missing) (tagref2, `func_0021CA90`). Few.
 - Frame: see 5.5.
 
 ## 8. Alchemy (Intrinsic Alchemy v3.0, built 2004-06-14)
