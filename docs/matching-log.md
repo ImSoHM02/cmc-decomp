@@ -9027,3 +9027,11 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - `getKeys__16igDataPumpSourceFlPlPiPlPiPl` (alchemy_238790): one function-scope `long range;` between `backward` and `count` gives all five spill slots (the BOUNCE web keeps the variable's vreg, the REPEAT and LOOP webs follow `count`); 199 to 187 diffs, still guarded (loop shape and registers).
 - `init__23igPsx2ControllerManagerFP8igWindow` (alchemy_18D5C0): probe only. The igRef tag slots fit when the tag is a temporary of an inline that also makes the `instantiateFromPool` call (5 diffs left, registers); needs a header change and a ruling.
 - `func_00161F10` (alchemy_1169E0, 124 bytes): exact and bare, `int index = list->find(object, 0); if (index == -1) { index = list->_count; func_00161B00(list, object); }` through alch445's by-value `igObjectList::find(igObject* item, int start)`. Full build OK at f7ea354f's source.
+
+## worldh1
+
+
+
+- `func_00328AE0` (game_3239B0): guarded draft, 165 lines (224 vs 227), equiv NOTE, behav OK. Board view `UnkGridBoard` gets `worldHeight` (ruling kdlead2) and a second member inline `cellAt(const UnkWorldPos &)` for `func_00328E70`: the game copies the position through the copy constructor for that call as well, which only a const-reference inline gives (frame 0xD0 without, 0xE0 with, the game's); needs a ruling with worldHeight. `func_00328E70` now takes `UnkWorldPos` by value (guarded body unchanged in meaning, equiv OK). Left: the four cell coordinates' sign extensions (row). All-`s16` locals lose the x pair's extension in 2.3 (behav_check HIT), so the committed draft uses `s32 v = (s16)(f / 10.0f)`.
+
+- `func_00365C60`, `func_00395A00`, `func_003AEC20`, `func_002C24B0`: not reached. In game_2BFB00 the actor position is `UnkActorVec4`, which has no conversion to `UnkWorldPos` (worldpos.h converts only from `igVec4f`), so 24B0 cannot take kdlead2's conversion-temporary form without a header change.
