@@ -42,8 +42,16 @@ typedef struct UnkIdList {
     /* 0x04 */ s32 count;
 } UnkIdList;
 
+struct UnkBoard;
+extern "C" s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos);
+
 /* The board at D_005033A0 (view; game_35A5E0 has the full one). */
 typedef struct UnkBoard {
+    /* World height of the cell under pos: every caller of func_002C25C0 scales its step count
+     * by 1.25 (func_002C24B0, func_00328AE0, func_00365C60, func_00389A30, func_00395A00,
+     * func_003AEC20). */
+    f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * func_002C25C0(this, pos); }
+
     /* 0x000 */ u32 flags;
     /* 0x004 */ UnkBoardSize *sizes[8];
     /* 0x024 */ s32 size;
@@ -1110,11 +1118,8 @@ s32 func_002CE980(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CE980);
 #endif
 
-#ifdef NON_MATCHING
-/* NonMatching: only the order of two argument registers before the copy constructor differs (2 lines); see docs/hard-functions.md */
 extern "C" {
 igVec4f func_00377A30(UnkActor *actor);
-s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos);
 }
 
 /* Script opcode: moves the actors of code op[0] (0xFF: all 32) that are on the board and not
@@ -1138,8 +1143,7 @@ s32 func_002CEAA0(void) {
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             igVec4f target = func_00377A30(actor);
             UnkBoard *board = D_005033A0;
-            const UnkWorldPos &copy = target;
-            target.y = 1.25f * func_002C25C0(board, copy);
+            target.y = board->worldHeight(target);
             func_002B03F0((UnkStageEntry *)actor, &target, time, flags);
         }
         i++;
@@ -1160,9 +1164,6 @@ s32 func_002CEAA0(void) {
     D_0048FD40.pos += 7;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", func_002CEAA0);
-#endif
 
 #ifdef NON_MATCHING
 /* Changes an actor's state and pose from an operand mask; the fades depend on the state and flag
