@@ -134,8 +134,8 @@ s32 script_op_415E00_0(void) {
     return 1;
 }
 
-/* Starts a vibration like script_op_415E00_0 and then waits out its time on g_script_wait; returns
- * 0x80 while waiting, 0x81 when done. */
+/* Starts a vibration like script_op_415E00_0 with its time also in g_script_wait (when that is 0), counts
+ * the timer down once and returns 0x81 (timer cleared) while time is left, else 0x80: it does not wait the time out. */
 #ifdef NON_MATCHING
 s32 script_op_415E00_1(void) {
     if (g_script_data.timer2 == 0.0f) {

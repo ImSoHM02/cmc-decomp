@@ -2215,7 +2215,6 @@ func_002DF9B0	script_op_pads	function	read12	sub-opcode dispatcher through jtbl_
 script_op_415DF0_2	script_op_pads_set_flags	function	read12	whole body pads_set_flags(&g_pads, u16 operand, mode byte)
 func_002DFB10	script_op_vibrate	function	read12	sub-opcode dispatcher through jtbl_00415E00; both handlers call pad_vibrate
 script_op_415E00_0	script_op_vibrate_start	function	read12	pad_vibrate(&g_pads, slot, frames as ns, b) and return 1
-script_op_415E00_1	script_op_vibrate_wait	function	read12	starts pad_vibrate once, then counts g_script_wait down by g_frame_time (0x80 until done)
 func_002DFD00	script_op_jump_if_held	function	read12	script_jump_table(0, 3) while the 16-bit mask is held (g_pad->held, 0x100)
 func_002DFD70	script_op_jump_if_pressed	function	read12	script_jump_table(0, 3) when the 16-bit mask is pressed (g_pad->pressed, 0x102)
 func_002DFDE0	script_op_wait	function	read12	waits a 16-bit operand on g_script_wait, counted down by g_frame_time

@@ -1,10 +1,11 @@
 # read12 hand-off (game_2DF9B0, game_2E1850 names)
 
-Rows: `# read12, 2026-11-20` block in `config/renames.tsv` (39 functions, 2 data, 3 types).
+Rows: `# read12, 2026-11-20` block in `config/renames.tsv` (38 functions, 2 data, 3 types).
 Every named and unnamed non-trivial handler has a comment above it; both units open with a unit comment.
 
 Functions left unnamed (meaning of what they touch unknown):
-- game_2DF9B0: script_op_415DF0_0/_1 (func_002AB2D0/func_002AB2E0 on g_pads unknown),
+- game_2DF9B0: script_op_415DF0_0/_1 (func_002AB2D0/func_002AB2E0 on g_pads unknown), script_op_415E00_1
+  (returns 0x81 while time is left, so not a plain wait; check the asm/behaviour first),
   script_op_4410D0_8 (ends an actor's action? func_003916E0/func_00396850 unnamed), _9/_10/_11
   (bit 1 of card byte 0x11), _15 (func_0032A620), _20 (D_004FEAA8 records), _24/_25/_27/_34/_35
   (attack flag bits 1, 2 and mode without a known meaning), _31, _32 (func_002DE550), _42, the
