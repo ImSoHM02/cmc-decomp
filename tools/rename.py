@@ -7,6 +7,7 @@
 
 config/renames.tsv has one row per name: old<TAB>new<TAB>kind<TAB>lane<TAB>evidence, kind
 `function`, `data` or `type`; `#` lines are comments ("# LANE, DATE" opens a lane's block).
+A `type` row's old name may name a unit, `UnkSlot4@game_317E20`: renamed in that unit's source only.
 
 --apply replaces each row's old name, as a whole word, in the files that name symbols:
 config/ (symbol_addrs.txt, reloc_addrs.txt, gate_known.txt, the warm and stable unit lists and
@@ -80,8 +81,12 @@ def load_rows(tsv=TSV):
             rows.append({"line": n, "old": parts[0], "new": "", "kind": "", "lane": lane, "bad": "fewer than 3 fields"})
             continue
         parts += [""] * (5 - len(parts))
-        rows.append({"line": n, "old": parts[0].strip(), "new": parts[1].strip(), "kind": parts[2].strip(),
-                     "lane": parts[3].strip() or lane, "block": lane, "evidence": parts[4].strip(), "bad": None})
+        old, _, unit = parts[0].strip().partition("@")      # `UnkSlot4@game_317E20`: that unit only
+        rows.append({"line": n, "old": old, "new": parts[1].strip(), "kind": parts[2].strip(),
+                     "lane": parts[3].strip() or lane, "block": lane, "evidence": parts[4].strip(), "bad": None,
+                     "unit": unit.split("/")[-1] or None})
+        if unit and parts[2].strip() != "type":
+            rows[-1]["bad"] = "only a type row may be unit-scoped (old@unit)"
     return rows
 
 
@@ -198,6 +203,50 @@ def asm_units(names, types=()):
     return out
 
 
+def unit_source(texts, unit):
+    """The src/ file of a unit (game_317E20 -> src/game/game_317E20.c), else None."""
+    for p in texts:
+        if p.parts[len(ROOT.parts)] == "src" and p.stem == unit and p.suffix in (".c", ".cpp"):
+            return p
+    return None
+
+
+def in_scope(r, p):
+    """Whether row r renames in file p: a unit-scoped row only in its unit's source."""
+    return not r.get("unit") or (p.parts[len(ROOT.parts)] == "src" and p.stem == r["unit"])
+
+
+def unit_row(r, texts, words, by_new):
+    """Classify a unit-scoped type row (`Old@unit`): a local type name two units use for
+    different objects is renamed in that unit's source only (ruling read5)."""
+    old, new = r["old"], r["new"]
+    p = unit_source(texts, r["unit"])
+    if p is None:
+        r["bad"] = f"unit {r['unit']} has no source in src/"
+        return
+    here = set(code_words(texts[p]))
+    r["applied"] = new in here and old not in here
+    if r["applied"]:
+        return
+    same = [x for x in by_new[new] if x is not r]
+    if not IDENT.match(new):
+        r["bad"] = f"new name {new!r} is not a valid identifier"
+    elif old not in here:
+        r["bad"] = f"old name {old} is not a word in {p.relative_to(ROOT).as_posix()}"
+    elif new in words:
+        r["bad"] = f"new name {new} is already a word in src/ or include/"
+    elif len([x for x in same if x.get("unit") == r["unit"] and x["old"] == old]) > 0:
+        r["bad"] = f"{old}@{r['unit']} has another row"
+    else:
+        outside = [q.relative_to(ROOT).as_posix() for q, t in texts.items()
+                   if q != p and mangled_re(old).search(t) and q.parts[len(ROOT.parts)] in ("src", "include", "config")]
+        if mangled_re(old).search(texts[p]) or outside:
+            r["bad"] = (f"{old} is part of a C++ mangled name ({', '.join(outside[:2]) or 'in the unit'}): "
+                        "a unit-scoped row renames plain words only; rename it by hand")
+    if r["bad"] is None:
+        r["addr"] = None
+
+
 def classify(rows, syms, texts):
     """Mark each row applied / pending / refused (row['bad'])."""
     others = other_symbol_names()
@@ -218,6 +267,9 @@ def classify(rows, syms, texts):
         old, new, kind = r["old"], r["new"], r["kind"]
         if kind not in ("function", "data", "type"):
             r["bad"] = f"kind {kind!r} is not function, data or type"
+            continue
+        if r.get("unit"):
+            unit_row(r, texts, words, by_new)
             continue
         if kind == "type":
             r["applied"] = new in words
@@ -258,8 +310,8 @@ def classify(rows, syms, texts):
 # ---------------------------------------------------------------- C++ member rows
 
 MEMBER = re.compile(r"^([A-Za-z_]\w*?)__(\d+)([A-Za-z_]\w*)$")
-CLASS_HEAD = re.compile(r"^(?:class|struct)\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)(?:<\s*(\w+)[^>]*>)?)?[^;{()]*\{", re.M)
-FUNC_HEAD = re.compile(r"^[A-Za-z_][^;{}=\n]*?\b(?:(\w+)::)?~?(\w+)\s*\([^;{}]*\)\s*(?:const\s*)?\{", re.M)
+CLASS_HEAD = re.compile(r"^(?:typedef\s+)?(?:class|struct)\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)(?:<\s*(\w+)[^>]*>)?)?[^;{()]*\{", re.M)
+FUNC_HEAD = re.compile(r"^(?:[A-Za-z_][^;{}=\n]*?[\s*&])?(?:(\w+)::)?~?(\w+)\s*\([^;{}]*\)\s*(?:const\s*)?\{", re.M)
 
 
 def member_parts(name):
@@ -279,7 +331,10 @@ class Classes:
     def __init__(self, texts):
         self.base, self.bodies, self.fields = {}, defaultdict(list), defaultdict(dict)
         self.decl, self.words = defaultdict(set), defaultdict(set)
-        for p, t in texts.items():
+        self.rets = defaultdict(dict)
+        self.pfields, self.cur = defaultdict(dict), None    # a file's own view of a type wins
+        heads_first = sorted(texts.items(), key=lambda kv: kv[0].parts[len(ROOT.parts)] != "include")
+        for p, t in heads_first:
             if p.parts[len(ROOT.parts)] not in ("src", "include"):
                 continue
             for m in CLASS_HEAD.finditer(t):
@@ -294,15 +349,26 @@ class Classes:
                 body = COMMENT.sub(lambda c: " " * len(c.group(0)), t[m.end():i - 1])
                 self.decl[name] |= set(re.findall(r"(?<![\w.>:])([A-Za-z_]\w*)\s*\(", body))
                 self.words[name] |= set(re.findall(r"[A-Za-z_]\w*", body))
-                for f in re.finditer(r"^\s*(?:ig\w*Ref<\s*(\w+)\s*>|(\w+)\s*\*+)\s*(\w+)\s*;", body, re.M):
+                for f in re.finditer(r"(?:^|(?<=[;{}]))\s*(?:const\s+)?(?:class\s+|struct\s+)?(?!return\b|delete\b|goto\b)"
+                                     r"(?:ig\w*Ref<\s*(\w+)\s*>|(\w+)\s*[*\s])"
+                                     r"\s*\**\s*(\w+)\s*(?:\[[^\];]*\]\s*)*;", body, re.M):
                     self.fields[name].setdefault(f.group(3), f.group(1) or f.group(2))
+                    self.pfields[(name, id(t))][f.group(3)] = f.group(1) or f.group(2)
+                # member functions' return types (namefill3: chained calls `a->f()->g(`)
+                for f in re.finditer(r"(?:ig\w*Ref<\s*(\w+)\s*>|\b(\w+)\s*\*+)\s*&?\s*(\w+)\s*\(", body):
+                    self.rets[name].setdefault(f.group(3), f.group(1) or f.group(2))
         self.typedef, self.globals, self.declared = {}, {}, set()
-        for p, t in texts.items():
+        self.file_globals = {}          # id(text) -> the globals that file declares (namefill3)
+        for p, t in heads_first:
             if p.parts[len(ROOT.parts)] in ("src", "include"):
                 self.declared |= set(re.findall(r"^\s*(?:class|struct)\s+(\w+)\s*;", t, re.M))
+                here = self.file_globals[id(t)] = {}
                 for m in re.finditer(r"^(?:static\s+)?(?:extern\s+(?:\"C\"\s+)?)?(?:ig\w*Ref<\s*(\w+)\s*>\s*|(\w+)\s*\*\s*)(\w+)\s*[;=]",
                                      t, re.M):
                     self.globals.setdefault(m.group(3), m.group(1) or m.group(2))
+                    here.setdefault(m.group(3), m.group(1) or m.group(2))
+                for m in re.finditer(r"^(?:static\s+)?ig\w*Ref<\s*(\w+)\s*>\s*(\w+)\s*\(\s*NULL\s*\)\s*;", t, re.M):
+                    here.setdefault(m.group(2), m.group(1))      # igRef<T> D_X(NULL);
                 for m in re.finditer(r"typedef\s+ig\w*Ref<\s*(\w+)\s*>\s*(\w+)\s*;", t):
                     self.typedef.setdefault(m.group(2), m.group(1))
                 for m in re.finditer(r"typedef\s+(?:class\s+|struct\s+)?(\w+)\s*\*\s*(\w+)\s*;", t):
@@ -318,8 +384,20 @@ class Classes:
     def declares(self, c, member):
         return member in self.decl.get(c, ())
 
+    def method_ret(self, c, method):
+        for k in self.chain(c):
+            if method in self.rets.get(k, {}):
+                t = self.rets[k][method]
+                return self.typedef.get(t, t)
+        if method == "instantiateFromPool" and c in self.bodies:    # IG_DECLARE's static
+            return c
+        return None
+
     def field_type(self, c, field):
         for k in self.chain(c):
+            own = self.pfields.get((k, self.cur), {})
+            if field in own:
+                return self.typedef.get(own[field], own[field])
             if field in self.fields.get(k, {}):
                 return self.typedef.get(self.fields[k][field], self.fields[k][field])
         return None
@@ -351,8 +429,157 @@ def enclosing_function(text, pos):
     return (best.group(1), best.end()) if depth else (None, 0)
 
 
+KEYWORDS = {"return", "if", "while", "for", "switch", "sizeof", "case", "else", "do", "new", "delete"}
+CAST = re.compile(r"^\(\s*(?:const\s+)?(?:class\s+|struct\s+)?(\w+)\s*\*+\s*\)$")
+
+
+def postfix_start(text, j, lo):
+    """Start of the postfix expression (`a->b(c)[i].d`, `X::f(y)`, `(...)`) ending at j."""
+    i, left = j, None          # left: the leftmost token so far ("id", "group", "op")
+    while i > lo:
+        k = i
+        while k > lo and text[k - 1] in " \t\r\n":
+            k -= 1
+        c = text[k - 1] if k > lo else ""
+        if c in ")]" and left in (None, "group", "op"):
+            depth, m = 0, k - 1
+            while m >= lo:
+                depth += 1 if text[m] in ")]" else -1 if text[m] in "([" else 0
+                if depth == 0:
+                    break
+                m -= 1
+            if m < lo:
+                return None
+            if left == "group" and CAST.match(text[m:k]):
+                break                                   # (T*)(x): the cast takes the whole postfix
+            i, left = m, "group"
+        elif (c.isalnum() or c == "_") and left in (None, "group", "op"):
+            m = k
+            while m > lo and (text[m - 1].isalnum() or text[m - 1] == "_"):
+                m -= 1
+            if text[m:k] in KEYWORDS:
+                break
+            i, left = m, "id"
+        elif left == "id" and text[k - 2:k] in ("->", "::"):
+            i, left = k - 2, "op"
+        elif left == "id" and c == ".":
+            i, left = k - 1, "op"
+        else:
+            break
+    return i if left in ("id", "group") else None
+
+
+def postfix_tokens(s):
+    out, i = [], 0
+    while i < len(s):
+        c = s[i]
+        if c in " \t\r\n":
+            i += 1
+        elif c in "([":
+            depth, k = 0, i
+            while k < len(s):
+                depth += 1 if s[k] in "([" else -1 if s[k] in ")]" else 0
+                if depth == 0:
+                    break
+                k += 1
+            out.append(s[i:k + 1])
+            i = k + 1
+        elif s.startswith("->", i) or s.startswith("::", i):
+            out.append(s[i:i + 2])
+            i += 2
+        elif c == ".":
+            out.append(".")
+            i += 1
+        else:
+            m = re.match(r"\w+", s[i:])
+            if not m:
+                return None
+            out.append(m.group(0))
+            i += m.end()
+    return out
+
+
+def expr_type(cl, s, var, funcs, cls, depth=0):
+    """The class an expression's value points to, from declared types only; else None."""
+    s = s.strip()
+    if depth > 8 or not s:
+        return None
+    level = 0
+    for i, c in enumerate(s):                # (a = b): the class of a
+        level += 1 if c in "([" else -1 if c in ")]" else 0
+        if c == "=" and level == 0 and s[i + 1:i + 2] != "=" and s[i - 1:i] not in ("=", "!", "<", ">"):
+            return expr_type(cl, s[:i], var, funcs, cls, depth + 1)
+    while s[:1] in "*&":                    # *x, &x: same class for member lookup
+        s = s[1:].strip()
+    m = re.match(r"\(\s*(?:const\s+)?(?:class\s+|struct\s+)?(\w+)\s*\*+\s*\)", s)
+    if m:                                   # (T*)x / (T**)(x)
+        return cl.typedef.get(m.group(1), m.group(1))
+    toks = postfix_tokens(s)
+    if not toks:
+        return None
+    t, k = None, 1
+    first = toks[0]
+    if first[0] == "(":
+        t = expr_type(cl, first[1:-1], var, funcs, cls, depth + 1)
+    elif first == "this":
+        t = cls
+    elif len(toks) > 3 and toks[1] == "::" and toks[3][:1] == "(":
+        t, k = cl.method_ret(first, toks[2]), 4
+    elif len(toks) > 1 and toks[1][:1] == "(":
+        t = funcs.get(first) or (cl.method_ret(cls, first) if cls else None)
+        t, k = cl.typedef.get(t, t), 2
+    else:
+        t = var(first)
+    while k < len(toks) and t is not None:
+        tok = toks[k]
+        if tok in ("->", ".") and k + 1 < len(toks):
+            name = toks[k + 1]
+            if k + 2 < len(toks) and toks[k + 2][:1] == "(":
+                t, k = cl.method_ret(t, name), k + 3
+            else:
+                t, k = cl.field_type(t, name), k + 2
+        elif tok[:1] == "[":
+            k += 1
+        else:
+            return None
+    return t
+
+
 def object_type(cl, text, pos, cls, fstart, funcs):
     """The class of the object expression that ends just before pos (`expr->` or `expr.`)."""
+    cl.cur = id(text)
+    start = postfix_start(text, pos, max(fstart, pos - 400))
+    if start is not None:
+        def var(name):
+            return _var_type(cl, text, name, fstart, pos, cls)
+        t = expr_type(cl, text[start:pos], var, funcs, cls)
+        if t is not None:
+            return t
+    return _object_type_v1(cl, text, pos, cls, fstart, funcs)
+
+
+def _var_type(cl, text, first, fstart, j, cls):
+    known = lambda w: w in cl.bodies or w in cl.typedef or w in cl.declared   # noqa: E731
+    t = None
+    decl_re = re.compile(r"(?:ig\w*Ref<\s*(\w+)\s*>|\b(\w+))\s*[*&]*\s*\b" + re.escape(first) + r"\s*[=;,)\[(]")
+    for d in decl_re.finditer(text[fstart:j]):          # the last declaration before the call
+        w = d.group(1) or d.group(2)
+        if d.group(1) or known(w):
+            t = w
+    sig_start = text.rfind("(", 0, fstart)
+    if t is None and sig_start >= 0:                     # a parameter
+        for d in decl_re.finditer(text[sig_start:fstart]):
+            w = d.group(1) or d.group(2)
+            if d.group(1) or known(w):
+                t = w
+    if t is None and cls:
+        t = cl.field_type(cls, first)
+    if t is None:                                        # this file's global, then any file's
+        t = cl.file_globals.get(id(text), {}).get(first) or cl.globals.get(first)
+    return cl.typedef.get(t, t)
+
+
+def _object_type_v1(cl, text, pos, cls, fstart, funcs):
     j = pos
     while j > 0 and text[j - 1] in " \t":
         j -= 1
@@ -411,9 +638,9 @@ def member_edits(todo, texts, skip=()):
     funcs = {}
     for p, t in texts.items():
         if p.parts[len(ROOT.parts)] in ("src", "include"):
-            for m in re.finditer(r"^(?:extern\s+\"C\"\s+)?(?:static\s+)?(\w+)\s*\*\s*(\w+)\s*\([^;{)]*\)\s*[;{]",
+            for m in re.finditer(r"^(?:extern\s+\"C\"\s+)?(?:static\s+)?(?:ig\w*Ref<\s*(\w+)\s*>\s*|(\w+)\s*\*\s*)(\w+)\s*\([^;{)]*\)\s*[;{]",
                                  t, re.M):
-                funcs.setdefault(m.group(2), m.group(1))
+                funcs.setdefault(m.group(3), m.group(1) or m.group(2))
     fam = {}                       # (top, old member) -> {"new": set, "classes": set, "rows": []}
     refused = {}
     for r in todo:
@@ -480,6 +707,11 @@ def member_edits(todo, texts, skip=()):
                     continue
                 if m.group(1) in ("->", "."):
                     cls, fs = enclosing_function(t, m.start(1))
+                    if not fs:          # an inline body in a class (igSemaphoreLock's constructor)
+                        inner = [(s, c) for c, spans in cl.bodies.items() for (q, s, e) in spans
+                                 if q == p and s <= m.start(1) < e]
+                        if inner:
+                            fs, cls = max(inner)
                     ty = object_type(cl, t, m.start(1), cls, fs, funcs) if fs else None
                 else:
                     if code[max(0, pos - 2):pos] == "::":
@@ -488,6 +720,8 @@ def member_edits(todo, texts, skip=()):
                     if not fs or not cls:
                         continue        # a declaration in a class body (handled above) or a free call
                     ty = cls
+                if ty is not None and not any(cl.declares(k, old_m) for k in cl.chain(ty)):
+                    ty = None           # a class that cannot have the member: the object's type is a guess
                 if ty is None:
                     unresolved.append(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, pos) + 1}")
                 elif ty in members or top in cl.chain(ty):
@@ -651,19 +885,25 @@ def main():
                 state = "refused: " + r["bad"] if r["bad"] else ("applied" if r.get("applied") else "pending")
                 print(f"{r['lane'] or '-'}\t{r['old']}\t{r['new']}\t{state}")
             return 0
-        pat = word_re([r["old"] for r in applied]) if applied else None
+        glob = [r for r in applied if not r.get("unit")]
+        pat = word_re([r["old"] for r in glob]) if glob else None
         for p, t in texts.items():
-            if pat is None:
-                break
-            for m in pat.finditer(t):
-                line = t.count("\n", 0, m.start()) + 1
-                print(f"{p.relative_to(ROOT).as_posix()}:{line}: {m.group(1)} (applied as "
-                      f"{next(r['new'] for r in applied if r['old'] == m.group(1))})")
-                bad += 1
+            pats = [(pat, glob)] if pat else []
+            local = [r for r in applied if r.get("unit") and in_scope(r, p)]   # old@unit: its unit only
+            if local:
+                pats.append((word_re([r["old"] for r in local]), local))
+            for pt, rs in pats:
+                for m in pt.finditer(t):
+                    line = t.count("\n", 0, m.start()) + 1
+                    print(f"{p.relative_to(ROOT).as_posix()}:{line}: {m.group(1)} (applied as "
+                          f"{next(r['new'] for r in rs if r['old'] == m.group(1))})")
+                    bad += 1
         for r in applied:
             if r["kind"] == "type":
                 mp = mangled_re(r["old"])
                 for p, t in texts.items():
+                    if not in_scope(r, p):
+                        continue
                     for m in mp.finditer(t):
                         print(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start()) + 1}: mangled {r['old']}")
                         bad += 1
@@ -716,12 +956,13 @@ def main():
     RULINGS = chr(10) + "## Rulings" + chr(10)
     for p, t in texts.items():
         t2 = apply_edits(t, edits.get(p, []))
+        here = [r for r in todo if in_scope(r, p)]
         if p.name == "contributing.md" and RULINGS in t2:
             # the rulings are a dated record: they keep the names they were written with
             head, tail = t2.split(RULINGS, 1)
-            n = replace_all(head, todo) + RULINGS + tail
+            n = replace_all(head, here) + RULINGS + tail
         else:
-            n = replace_all(t2, todo)
+            n = replace_all(t2, here)
         if p == SYMS:
             n = update_symbol_addrs(n, todo, syms)
             # lines added for function rows may carry a renamed type in their mangled name
