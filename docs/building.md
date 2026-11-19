@@ -380,7 +380,7 @@ the split):
 ## Renaming symbols
 
 Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>evidence`, kind
-`function`, `data` or `type`, a block per lane opened by `# LANE, DATE`); the style is in
+`function`, `data`, `type` or `field`, a block per lane opened by `# LANE, DATE`); the style is in
 `docs/contributing.md` "Naming". Naming lanes add rows and comments; the merge applies the rows:
 
 1. `python tools/rename.py --list` prints each row as applied, pending or refused, with the
@@ -424,6 +424,21 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    the old name is not a word in the unit, when the new name is already a word in `src/` or
    `include/`, or when the old name is part of a C++ mangled name (the symbol files are shared
    by all units: rename such a type by hand).
+
+   A `field` row, `BoardView.sizes<TAB>grids<TAB>field`, renames a struct field (fieldren1).
+   The declarator is renamed in every definition of the type (header and unit-local views of
+   that name; `BoardView.unk45@game_2BB7A0` limits the row to that unit's source), and so is
+   each access `x->sizes`, `x.sizes`, `&x->sizes`, or a bare `sizes` in a member function of the
+   type or a class derived from it, whose object resolves to the type the way member calls do
+   (above; struct-value globals such as `extern "C" CardManager g_card_manager;` and `typedef
+   struct A B;` views resolve too). A file only counts when it sees a definition of the type
+   (its own, or one in a header it includes), and that view must declare the field; offset
+   comments stay, comments are not touched. The row is refused when the new name is already a
+   field of the type (or of a base), when the field is declared twice in one body (a nested
+   struct: rename it by hand), when an access's object cannot be resolved and another struct the
+   file sees has a field of that name (the accesses are listed), or with `--skip-units` when an
+   access lies in a skipped unit. It is applied once the type's definitions declare the new name
+   and not the old; `--check` lists the accesses still resolving to the old field.
 3. `python configure.py --split`, `ninja build/SLUS_209.40.ok` (the OK line), then
    `python tools/fnindex.py`.
 4. `python tools/rename.py --check` lists any applied row's old name still in those files and

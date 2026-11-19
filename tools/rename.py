@@ -6,8 +6,10 @@
     python tools/rename.py --list
 
 config/renames.tsv has one row per name: old<TAB>new<TAB>kind<TAB>lane<TAB>evidence, kind
-`function`, `data` or `type`; `#` lines are comments ("# LANE, DATE" opens a lane's block).
+`function`, `data`, `type` or `field`; `#` lines are comments ("# LANE, DATE" opens a lane's block).
 A `type` row's old name may name a unit, `UnkSlot4@game_317E20`: renamed in that unit's source only.
+A `field` row renames a struct field, `BoardView.sizes<TAB>grids<TAB>field` (`@unit` as for types):
+see field_edits() and docs/building.md "Renaming symbols".
 
 --apply replaces each row's old name, as a whole word, in the files that name symbols:
 config/ (symbol_addrs.txt, reloc_addrs.txt, gate_known.txt, the warm and stable unit lists and
@@ -278,6 +280,11 @@ def classify(rows, syms, texts):
         else:  # the new name sits at the old name's address
             a = address({"old": old, "new": ""}, syms)
             r["applied"] = new in syms and old not in syms and (a is None or syms[new] == a)
+            if not r["applied"] and old not in syms and member_parts(new):
+                # a later type row rewrote the member's mangled class (fieldren1):
+                # setSpeed__13UnkTimedTrackFf is now setSpeed__10TimedTrackFf
+                now = replace_all(new, [x for x in rows if x["kind"] == "type" and not x["bad"] and not x.get("unit")])
+                r["applied"] = now != new and now in syms and (a is None or syms[now] == a)
         if not IDENT.match(new):
             r["bad"] = f"new name {new!r} is not a valid identifier"
         # several type rows may fold views of one object into one name (ruling read4)
@@ -1005,7 +1012,7 @@ def field_edits(rows, texts, skip=()):
                 cls, fs = enclosing_function(t, pos)
                 if not fs or not cls or owner(cls) != "hit":
                     continue
-                if re.search(r"\b\w+\s*[*&]*\s*\b" + re.escape(old) + r"\s*[=;,)\[]", t[t.rfind("(", 0, fs):pos]):
+                if re.search(r"\b(?!return\b|case\b|else\b|do\b|sizeof\b)\w+\s*[*&]*\s*\b" + re.escape(old) + r"\s*[=;,)\[]", t[t.rfind("(", 0, fs):pos]):
                     continue                    # a local or parameter of that name
                 hits.append((p, m.start(), m.end()))
         if r["applied"]:
@@ -1227,15 +1234,16 @@ def main():
     if not todo:
         print("nothing to apply")
         return 0
-    nf = 0
+    if edits:
+        print(f"members: {sum(len(set(v)) for v in edits.values())} source-level renames in {len(edits)} files")
+    nf = set()
     for r in todo:
         for p, s_, e, new in fedits.get(r["line"], ()) if r["kind"] == "field" else ():
             edits[p].append((s_, e, new))
-            nf += 1
+            nf.add(p)
     if nf:
-        print(f"fields: {nf} source-level renames")
-    if edits:
-        print(f"members: {sum(len(set(v)) for v in edits.values())} source-level renames in {len(edits)} files")
+        print(f"fields: {sum(len(fedits.get(r['line'], ())) for r in todo if r['kind'] == 'field')} "
+              f"source-level renames in {len(nf)} files")
     changed = []
     RULINGS = chr(10) + "## Rulings" + chr(10)
     for p, t in texts.items():
