@@ -329,7 +329,7 @@ void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 at
     func_0032C2A0(state, actor, other);
 }
 
-/* Rolls an attack: the special bit (bit 1 of 0x14) against the chance at 0x10, the side's
+/* Rolls an attack: bit 1 of 0x14 (role unknown) against the chance at 0x10, the side's
  * game flags 0x413-0x41C on the damage, then the hit (bit 0 of 0x14) with a per-side streak
  * in D_00503240 that forces a hit or a miss after a run; ends with func_0032BFF0 on the
  * target. */

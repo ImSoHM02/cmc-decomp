@@ -2027,7 +2027,7 @@ func_00335730	lightset_clear_anims	function	read9	func_002B6000 over each of the
 func_00335580	lightset_remove_light	function	read9	drops light `index` from the 22 attribute lists of the set, then destroys it (gamefree10)
 func_00335150	lightset_delete	function	read9	the light set's deleting destructor written out (gamefree10); read2 ruling `<type>_delete`
 func_00334D60	light_delete	function	read9	the light's deleting destructor (animations cleared, references released); read2 ruling
-func_00336300	stage_entry_queue	function	read9	called by every stage_entry_create* with the new entry; queues it on the stage renderer (g_stage + 0x7610, virtual 0x60) with the request at 0x134
+func_00336300	scene_queue_build	function	read9	called by every stage_entry_create* with the new entry; builds at once with flag 0x20 (func_00336380) or queues the build on the stage renderer (g_stage + 0x7610, virtual 0x60) with the request at 0x134
 UnkTrack	Track	type	read9	include/game/track.h; the base track (vtable __vt__8UnkTrack): time, speed, flags, cues
 UnkTimedTrack	TimedTrack	type	read9	game_32E630; vtable D_0046E270, drives a target object's time
 UnkAnimTrack	AnimTrack	type	read9	game_32E630; vtable D_0046E230, plays an igAnimationCombiner through its holder
@@ -2038,3 +2038,13 @@ UnkAnimHolder	AnimHolder	type	read9	game_32E630; the object at an animation trac
 UnkBuffers	ShaderBuffers	type	read9	include/game/track.h; a track's igSimpleShader buffers at 0x54 (func_0033C090)
 D_0046E270	__vt__13UnkTimedTrack	data	read9	the timed track's vtable (stored by func_00331340)
 D_0046E230	__vt__12UnkAnimTrack	data	read9	the animation track's vtable (stored by func_00331C80)
+func_00332D50	clip_start	function	read9	stage_start_clip* call it; owner id to 0x24, flags | 1 to 0x20 (handbook 3.12)
+func_00335790	stage_entry_init	function	read9	the stage entry's base constructor (handbook 3.12), called by every stage_entry_create*; read2 ruling `<type>_init`
+func_00335D50	scene_teardown	function	read9	loader job type 1 (func_0033BE70); resets and destroys the track at 0xCC (gamebig13)
+func_003362F0	scene_is_built	function	read9	flags & 2, the flag func_00337120 and loader job type 0 set
+func_00336380	scene_build	function	read9	loader job type 0 and the immediate path of func_00336300; builds the scene's track (gamebig13)
+func_00337120	scene_set_built	function	read9	flags |= 2 after func_00336380 in func_00336300
+func_00337140	scene_poll_build	function	read9	only caller stage_update; clears queued 8 and loaded 0x10 together, 0 while queued and not loaded
+func_003336F0	clip_load_data	function	read9	memory file "mdl%08x" over the clip data (func_00151B50, memfile_get_meta, func_001689F0), then func_00334030 reads the igFile infos
+func_00334A40	light_init	function	read9	the light's constructor (operator_new(0x3C) then this in func_00335300); read2 ruling `<type>_init`
+func_00335300	lightset_set_light	function	read9	creates light `index` and adds it to the 22 attribute lists, or animates its direction and colours (anim_value_start)

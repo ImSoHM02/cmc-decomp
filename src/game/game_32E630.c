@@ -783,6 +783,8 @@ UnkObjRef func_00332D20(UnkClip *clip) {
     return clip->ref18;
 }
 
+/* Starts a clip for an owner: stores the owner id at 0x24 and `flags | 1` at 0x20, with flag
+ * 0x40 turned into 0x200 (handbook 3.12). Asm only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332D50);
 
 /* Counts the clip's wait down; at zero it is marked finished (0x800). */
@@ -855,6 +857,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333160);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
 
+/* Loads a clip from data in memory: registers the data as a memory file named mdl%08x, opens
+ * it as an igFile and reads its infos through func_00334030 (the data and size come from
+ * func_002B1EA0/func_002B1EF0). Asm only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003336F0);
 
 #ifdef NON_MATCHING
@@ -880,6 +885,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334030);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);
 
+/* A light's constructor: its position and two colours, an igLightAttr and two
+ * igLightStateAttrs. Asm only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334A40);
 
 /* The deleting destructor: the body clears the object's animations and its first
@@ -941,6 +948,9 @@ UnkLightSet *func_00335150(UnkLightSet *set, s32 flags) {
     return set;
 }
 
+/* Sets light `index` of the set: on first use it creates the light and adds it to the
+ * attribute lists of all eleven objects and nodes and enables it; afterwards it animates the
+ * light's direction and colours towards the new values (anim_value_start). */
 #ifdef NON_MATCHING
 s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1) {
     UnkLight *light = set->lights[index];
@@ -1043,6 +1053,8 @@ void func_00335730(UnkLightSet *set) {
     }
 }
 
+/* A stage entry's base constructor (0x188 bytes; every stage_entry_create* calls it). Asm
+ * only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335790);
 
 /* The scene's deleting destructor: only the twelve references' inline destructors. */
@@ -1067,6 +1079,9 @@ UnkScene *func_00335A00(UnkScene *scene, s32 flags) {
     return scene;
 }
 
+/* Tears down an entry's scene on the loader thread (job type 1 of func_0033BE70): among other
+ * things it calls the track's reset() and then the track destructor on the track at 0xCC. Asm
+ * only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335D50);
 
 /* Takes the scene out of its list. */
@@ -1085,10 +1100,14 @@ void scene_unlink(UnkScene *scene) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003360C0);
 
+/* The scene's built flag (2). */
 u32 func_003362F0(UnkScene *scene) {
     return scene->flags & 2;
 }
 
+/* Builds the scene now when flag 0x20 is set (func_00336380, then the built flag), else marks
+ * it queued (8) and posts its request at 0x134 to the stage renderer's loader (virtual 0x60);
+ * returns 0. */
 s32 func_00336300(UnkScene *scene) {
     if (!(scene->flags & 0x20)) {
         scene->flags |= 8;
@@ -1102,17 +1121,24 @@ s32 func_00336300(UnkScene *scene) {
     return 0;
 }
 
+/* Builds an entry's scene on the loader thread (job type 0), including its track (an
+ * UnkAnimTrack for a clip with an actor, else an UnkTimedTrack); 3440 bytes, asm only, so the
+ * rest of its work is not listed yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00336380);
 
+/* Returns a new reference to the scene's object at 0xA8. */
 UnkObjRef func_003370F0(UnkScene *scene) {
     return scene->refA8;
 }
 
+/* Sets the scene's built flag (2); returns 0. */
 s32 func_00337120(UnkScene *scene) {
     scene->flags |= 2;
     return 0;
 }
 
+/* Polls a queued scene build: 0 while it is queued (8) and not loaded (0x10); once loaded
+ * both flags are cleared; returns 1 when nothing is pending. */
 s32 func_00337140(UnkScene *scene) {
     u32 flags = scene->flags;
 
