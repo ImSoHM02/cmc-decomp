@@ -1,0 +1,9 @@
+# namefill1 (2026-11-20): tools/namefill.py
+
+Proposals from structure for functions no lane has read; `docs/building.md` "Renaming symbols" has the usage.
+
+- Pass 1, virtual slots: 0 rows. Of 1,170 virtuals in alchemy_meta's model, 119 carry a real member name and 1,050 a `vfuncXX`, and none carries both: earlier lanes already named every override of the named slots (getMeta, gets/puts, init, alloc, update). The ones left are leaf slots or pure in the base.
+- Pass 2, script step handlers: 1,274 rows written (`script_op_<table>_<index>`, from 50 tables on 50 dispatchers that index with `g_script_step`). Sample of 20 (seed 1) checked with `build/namefill1/check_ops.py`: the ELF word at table + 4*index is the function, its only other references are its own prototype and definition (and the C copy of a local table), and the table is referenced only by its dispatcher. 20/20 right. Skipped 39: 28 already named, 11 referenced from more than one place (a call, another table or a repeated entry).
+- Pass 3, accessors: 0 rows. All 8 C functions whose whole body reads or writes one field use `Unk` types (UnkStageEntry 3, UnkClip 2, UnkFader, UnkTrack, UnkScene). Running it again once those types are named will name them.
+- Pass 4, forwarders (report only): 1 named target (`func_00340690` is `j vfunc30__8igObjectFb`) and 9 thunks to unnamed `func_`s. Shape I would give one: the target's own name with the caller's class (an Alchemy thunk), or `<target>_thunk` for a game C function. It is too small for a pass yet.
+- Second pass ideas: name the dispatchers themselves (`script_step_<table>`); look for tables indexed by the opcode byte itself, not only `g_script_step`; read accessors from asm with the argument types from `include/`; rename `vfuncXX` members in headers and C++ bodies (a source rename that rename.py does not do) once a slot's role is known.
