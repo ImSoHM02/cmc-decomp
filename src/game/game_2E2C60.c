@@ -61,7 +61,7 @@ extern u8 D_005098EE;
 extern u8 D_005098EF;
 extern u8 D_005098F0;
 
-s32 func_00318890(u16 flag);
+s32 flag_test(u16 flag);
 void func_00326970(void);
 void func_00326A50(void);
 s32 func_0032C5C0(u16 id, s32 arg1);
@@ -107,12 +107,12 @@ s32 script_op_4410D0_116(void) {
 s32 script_op_4410D0_117(void) {
     D_0049BF58.bank = 0x83;
     D_0049BF58.alt = 0;
-    if (func_00318890(0x43A)) {
+    if (flag_test(0x43A)) {
         D_0049BF58.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
         D_0049BF58.sound = (s16)D_004FE0E0.attacker->info->id + 0x100;
     }
-    if (func_00318890(0x481)) {
+    if (flag_test(0x481)) {
         D_0049BF58.sound = (s16)D_004FE0E0.attacker->info->id + 0x22C;
     }
     return 1;
@@ -134,12 +134,12 @@ s32 script_op_4410D0_118(void) {
 s32 script_op_4410D0_119(void) {
     D_0049BF58.bank = 0x83;
     D_0049BF58.alt = 1;
-    if (func_00318890(0x43A)) {
+    if (flag_test(0x43A)) {
         D_0049BF58.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
         D_0049BF58.sound = (s16)D_004FE0E0.attacker->info->id + 0x100;
     }
-    if (func_00318890(0x481)) {
+    if (flag_test(0x481)) {
         D_0049BF58.sound = (s16)D_004FE0E0.attacker->info->id + 0x22C;
     }
     return 1;
@@ -1048,7 +1048,7 @@ s32 script_op_415E80_19(void) {
 
 s32 func_002E7C10(void) {
     if (g_pad_held & 1) {
-        if (func_00318890((u16)((g_script_data.args[3] << 8) | g_script_data.args[2]))) {
+        if (flag_test((u16)((g_script_data.args[3] << 8) | g_script_data.args[2]))) {
             g_script_data.pos = (s16)((g_script_data.args[1] << 8) | g_script_data.args[0]);
             g_script_data.pos += 1;
         }
@@ -1058,7 +1058,7 @@ s32 func_002E7C10(void) {
 
 #ifdef NON_MATCHING
 s32 func_002E7CA0(void) {
-    if (func_00318890((u16)((g_script_data.args[3] << 8) | g_script_data.args[2]))) {
+    if (flag_test((u16)((g_script_data.args[3] << 8) | g_script_data.args[2]))) {
         s32 mask = (u16)((g_script_data.args[5] << 8) | g_script_data.args[4]);
 
         if ((mask & g_pad_held) == mask) {

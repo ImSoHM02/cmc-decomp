@@ -313,7 +313,7 @@ void board_add_terrain_bonus(Board *board);
 void func_00326870(void *arg0, UnkColor color);
 void func_00379360(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
 void func_00379400(DebugFont *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
-s32 func_00318890(u16 flag);
+s32 flag_test(u16 flag);
 extern DebugFont *g_fog_set;
 extern UnkTerrain D_004198EC;
 extern UnkTerrain D_00419908;
@@ -323,7 +323,7 @@ extern UnkTerrain D_004199B0;
 BoardGrid *board_grid_delete(BoardGrid *size, s32 flags);
 
 extern void *g_pool_set;
-void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
+void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_00338EA0(StageEntry *entry, s32 on);
 void func_00339030(StageEntry *entry, s32 arg1);
 void func_003391A0(StageEntry *entry, s32 arg1);
@@ -819,7 +819,7 @@ void board_set_grid(Board *board, s32 index) {
         Board_free(board->cells);
     }
     size = board->sizes[index];
-    board->cells = (BoardCell *)func_00319640(g_pool_set, -2, size->w * size->h * 16, 0x10);
+    board->cells = (BoardCell *)mem_alloc_zeroed(g_pool_set, -2, size->w * size->h * 16, 0x10);
     size = board->sizes[index];
     memcpy(board->cells, size->data, size->w * size->h * 16);
     board->size = index;
@@ -1132,7 +1132,7 @@ void board_add_terrain_bonus(Board *board) {
                 case 0x600:
                 case 0x601:
                 case 0x602:
-                    if (func_00318890(0x43E)) {
+                    if (flag_test(0x43E)) {
                         cell->unk06 += D_00419908.unk06;
                     } else {
                         cell->unk06 += D_004198EC.unk06;
@@ -1206,7 +1206,7 @@ void board_grid_set_light(BoardGrid *size, s32 slot) {
 /* Resizes a grid to w x h, keeping the cells that still fit. */
 #ifdef NON_MATCHING
 void board_grid_resize(BoardGrid *size, s32 w, s32 h) {
-    BoardCell *cells = (BoardCell *)func_00319640(g_pool_set, -2, h * (w * 16), 0x10);
+    BoardCell *cells = (BoardCell *)mem_alloc_zeroed(g_pool_set, -2, h * (w * 16), 0x10);
     s32 x;
     s32 y;
 

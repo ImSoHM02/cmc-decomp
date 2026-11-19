@@ -8356,7 +8356,7 @@ void igTransformSequence1_5::vfunc104() {
     _xlateList = NULL;
 }
 
-long igTransformSequence1_5::vfuncFC() {
+long igTransformSequence1_5::getAnimationDuration() {
     return _animationDuration;
 }
 
@@ -8385,7 +8385,7 @@ int igTransformSequence1_5::vfunc10C() {
     return 0;
 }
 
-unsigned char igTransformSequence1_5::vfuncE8() {
+unsigned char igTransformSequence1_5::getDrivenChannels() {
     return _drivenChannels;
 }
 
@@ -13718,7 +13718,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020EF40);
 void igEnvironmentMapShader2::vfuncAC(igTraversal* traversal) {
 }
 
-igQuaternionfList* igTransformSequence::vfuncB0() {
+igQuaternionfList* igTransformSequence::getQuatList() {
     return _quatList;
 }
 
@@ -13823,7 +13823,7 @@ extern "C" void func_0020FF70(igObject* a, igObject* b) {
             }
             igVec4f colour;
             vc->vfunc2C0(&colour);
-            float depth = vc->vfunc2CC();
+            float depth = vc->getClearDepth();
             igClearAttr* clear = D_00473CC0;
             clear->_color = colour;
             clear->_colorPacked = func_001DC8D0(&colour, 1);
@@ -16835,7 +16835,7 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
         pixels[2] = 0xFF;
         texture->vfunc78(IG_GFX_TEXTURE_FILTER_NEAREST);
         texture->vfunc7C(IG_GFX_TEXTURE_FILTER_NEAREST);
-        texture->vfunc80(IG_GFX_TEXTURE_WRAP_CLAMP);
+        texture->setWrapS(IG_GFX_TEXTURE_WRAP_CLAMP);
         texture->vfunc84(IG_GFX_TEXTURE_WRAP_CLAMP);
     }
     D_00473DF0->vfunc5C(0);
@@ -17016,7 +17016,7 @@ extern "C" void func_00223E80(UnkTransformNode* node) {
     node->_attr90->_isProjective = true;
     node->_textureA0->vfunc78(IG_GFX_TEXTURE_FILTER_LINEAR);
     node->_textureA0->vfunc7C(IG_GFX_TEXTURE_FILTER_LINEAR);
-    node->_textureA0->vfunc80(IG_GFX_TEXTURE_WRAP_CLAMP);
+    node->_textureA0->setWrapS(IG_GFX_TEXTURE_WRAP_CLAMP);
     node->_textureA0->vfunc84(IG_GFX_TEXTURE_WRAP_CLAMP);
     node->_attrA4->vfunc5C(0);
     node->_attrA4->vfunc7C(node->_textureA0);
@@ -17024,7 +17024,7 @@ extern "C" void func_00223E80(UnkTransformNode* node) {
     node->_textureB0->_source = IG_GFX_TEXTURE_SOURCE_BUFFER;
     node->_textureB0->vfunc78(IG_GFX_TEXTURE_FILTER_LINEAR);
     node->_textureB0->vfunc7C(IG_GFX_TEXTURE_FILTER_LINEAR);
-    node->_textureB0->vfunc80(IG_GFX_TEXTURE_WRAP_CLAMP);
+    node->_textureB0->setWrapS(IG_GFX_TEXTURE_WRAP_CLAMP);
     node->_textureB0->vfunc84(IG_GFX_TEXTURE_WRAP_CLAMP);
     node->_attrB4->vfunc5C(0);
     node->_attrB4->vfunc7C(node->_textureB0);
@@ -18921,7 +18921,7 @@ void igTransformSequence1_5::vfunc100() {
     igQuaternionf* a;
     igQuaternionf* b;
 
-    if (vfuncE8() & 2) {
+    if (getDrivenChannels() & 2) {
         count = vfunc94();
         for (i = 0; i < count - 1; i++) {
             a = vfuncAC(i);
@@ -18960,7 +18960,7 @@ void igTransformSequence1_5::vfunc4C(igMetaObject* meta) {
             _timeList->_count = 0;
         }
         if (_startTime >= 0.0) {
-            vfuncF0(1000000000 * _startTime);
+            setKeyframeTimeOffset(1000000000 * _startTime);
         }
     }
     _interpolationMethod[0] = 1;
@@ -18968,7 +18968,7 @@ void igTransformSequence1_5::vfunc4C(igMetaObject* meta) {
     _interpolationMethod[2] = 1;
 }
 
-void igTransformSequence1_5::vfuncF0(long offset) {
+void igTransformSequence1_5::setKeyframeTimeOffset(long offset) {
     _keyframeTimeOffset = offset;
 }
 
@@ -21266,7 +21266,7 @@ long igTransformSequence1_5::vfuncF4() {
     return _keyframeTimeOffset;
 }
 
-void igTransformSequence1_5::vfuncF8(long duration) {
+void igTransformSequence1_5::setAnimationDuration(long duration) {
     _animationDuration = duration;
 }
 
@@ -21326,11 +21326,11 @@ long igTimeTransform1_5::vfunc98() {
     return _biasLong;
 }
 
-void igTimeTransform1_5::vfunc8C(float scale) {
+void igTimeTransform1_5::setScaleFloat(float scale) {
     _scaleFloat = scale;
 }
 
-float igTimeTransform1_5::vfunc90() {
+float igTimeTransform1_5::getScaleFloat() {
     return _scaleFloat;
 }
 

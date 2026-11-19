@@ -48,7 +48,7 @@ void func_002A9A00(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
 s32 func_002DE550(s32 arg0);
 void flag_clear(u16 flag);
-s32 func_00318890(u16 flag);
+s32 flag_test(u16 flag);
 s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 void func_00396850(UnkActor *actor, s32 arg1);
 void func_0032A620(UnkActor *actor);
@@ -385,13 +385,13 @@ s32 script_op_4410D0_8(void) {
     } else {
         actor = &g_board_actors[D_00503230.current];
     }
-    if (func_00318890(0x404)) {
+    if (flag_test(0x404)) {
         func_003916E0(actor, 0);
         actor->info->bits11.bit1 = 0;
         g_script_data.pos += 1;
         return 1;
     }
-    if (func_00318890(0x84)) {
+    if (flag_test(0x84)) {
         flag_clear(0x84);
         func_003916E0(actor, 0);
         actor->info->bits11.bit1 = 0;

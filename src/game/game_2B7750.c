@@ -3,7 +3,7 @@
 #include "game/layer2d.h"
 
 /* A block heap (func_002B78D0-func_002B8280) and event-script opcode handlers for the 2D layer
- * D_004FE0D0: loading models into its slots, placing, colouring and animating its units
+ * g_layer2d: loading models into its slots, placing, colouring and animating its units
  * (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
  * declared extern "C" below. */
 
@@ -22,16 +22,16 @@ void func_0014F610(void *p);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 void *func_002B1EA0(s32 handle);
 s32 func_002B1F30(s32 handle);
-s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, void *data, u32 flags);
-s32 func_0031D990(UnkLayer2D *set, s32 index);
-s32 func_0031E9E0(UnkLayer2D *set, s32 key);
-s32 func_0031EAF0(UnkLayer2D *set, s32 key);
+s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
+s32 layer2d_unit_free(Layer2D *set, s32 index);
+s32 func_0031E9E0(Layer2D *set, s32 key);
+s32 func_0031EAF0(Layer2D *set, s32 key);
 /* Pose animations (game_2AFC10): a unit's or a bank entry's pose. */
 void func_002AFF50(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
 void func_002B03F0(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
 void func_002B0870(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);
-void func_0031C3F0(UnkUnit *unit, u16 model);
-UnkUnitBlock *func_0031EC00(UnkUnit *unit);
+void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
+UnkUnitBlock *func_0031EC00(Layer2DUnit *unit);
 void func_0031F070(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
 void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
 void func_003048C0(s32 index, u8 *text);
@@ -70,7 +70,7 @@ s32 script_op_415250_31(void);
 s32 script_op_415250_32(void);
 s32 script_op_415250_33(void);
 s32 script_op_415250_34(void);
-void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
+void layer2d_unit_setup(Layer2DUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
 s32 stage_find_id(void *stage, s32 id, s32 start);
 extern void *g_stage;
 
@@ -82,7 +82,7 @@ typedef struct UnkBankEntry {
     /* 0x00 */ char pad00[0x38];
     /* 0x38 */ u32 flags;
     /* 0x3C */ char pad3C[8];
-    /* 0x44 */ UnkChannel channels[4];
+    /* 0x44 */ ColorChannel channels[4];
     /* 0x74 */ char pad74[4];
     /* 0x78 */ s32 key;
     /* 0x7C */ char pad7C[0x20];
@@ -388,14 +388,14 @@ s32 script_op_415180_0(void) {
     }
     switch (g_script_data.step) {
     case 0:
-        if (D_004FE0D0->units[slot] != NULL ? true : false) {
-            if (func_0031D990(D_004FE0D0, slot) == 0) {
+        if (g_layer2d->units[slot] != NULL ? true : false) {
+            if (layer2d_unit_free(g_layer2d, slot) == 0) {
                 __dl__FPv(key);
                 return 0x80;
             }
         }
         D_004935B8 = -1;
-        if (func_0031E9E0(D_004FE0D0, *key) == 0) {
+        if (func_0031E9E0(g_layer2d, *key) == 0) {
             D_004935B8 = func_002B17D0(0, group, id);
             if (D_004935B8 < 0) {
                 g_script_data.pos += 6;
@@ -411,7 +411,7 @@ s32 script_op_415180_0(void) {
         g_script_data.step++;
     case 2:
         data = func_002B1EA0(D_004935B8);
-        func_0031D7E0(D_004FE0D0, slot, key, data, flags);
+        layer2d_unit_create(g_layer2d, slot, key, data, flags);
         if (data != NULL) {
             func_0014F610(data);
         }
@@ -428,10 +428,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_0);
 
 s32 script_op_415180_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkUnit *unit = D_004FE0D0->units[(u16)(op[0] + 0x20)];
+    Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     u32 bits = unit->flags;
     bits |= (op[2] << 8 | op[1]) << 16;
-    func_0031C4C0(unit, bits, (s8)op[3]);
+    layer2d_unit_set_flags(unit, bits, (s8)op[3]);
     g_script_data.pos += 4;
     return 1;
 }
@@ -441,7 +441,7 @@ s32 script_op_415180_2(void) {
     s16 index = raw;
     u16 slot = index + 0x20;
     if (raw != 0xFF) {
-        func_0031D990(D_004FE0D0, slot);
+        layer2d_unit_free(g_layer2d, slot);
     }
     g_script_data.pos += 1;
     return 1;
@@ -454,7 +454,7 @@ s32 script_op_415180_4(void) {
     s32 last = (g_script_data.code[5] << 8) + g_script_data.code[4] + 0x20;
     s32 i;
     for (i = (g_script_data.code[3] << 8) + g_script_data.code[2] + 0x20; i <= last; i++) {
-        func_0031D990(D_004FE0D0, i);
+        layer2d_unit_free(g_layer2d, i);
     }
     g_script_data.pos += 4;
     return 1;
@@ -473,18 +473,18 @@ s32 script_op_415180_5(void) {
     s32 layer = g_script_data.code[5];
     u16 sy = g_script_data.code[12] | (g_script_data.code[13] << 8);
     u32 flags = (u16)(g_script_data.code[14] | (g_script_data.code[15] << 8)) << 16;
-    UnkUnit *unit;
+    Layer2DUnit *unit;
 
     if (layer == 0xFF) {
-        unit = D_004FE0D0->units[(u16)(((s16)index & 0x7FFF) + 0x20)];
+        unit = g_layer2d->units[(u16)(((s16)index & 0x7FFF) + 0x20)];
         if (unit != NULL) {
-            func_0031CBC0(unit, unit->layer, record, x, y, sx, sy, flags);
+            layer2d_unit_setup(unit, unit->layer, record, x, y, sx, sy, flags);
         }
         g_script_data.pos += 14;
     } else {
-        unit = D_004FE0D0->units[(u16)((s16)index + 0x20)];
+        unit = g_layer2d->units[(u16)((s16)index + 0x20)];
         if (unit != NULL) {
-            func_0031CBC0(unit, layer, record, x, y, sx, sy, flags);
+            layer2d_unit_setup(unit, layer, record, x, y, sx, sy, flags);
         }
         g_script_data.pos += 14;
     }
@@ -497,9 +497,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_5);
 #ifdef NON_MATCHING
 s32 script_op_415180_6(void) {
     u8 *op = &g_script_data.code[2];
-    UnkUnit *unit = D_004FE0D0->units[(u16)(op[0] + 0x20)];
+    Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     if (unit != NULL ? true : false) {
-        func_0031D490(unit, op[1]);
+        layer2d_unit_show(unit, op[1]);
     }
     g_script_data.pos += 2;
     return 1;
@@ -514,7 +514,7 @@ s32 script_op_415180_7(void) {
     f32 z = (s16)((op[2] << 8) | op[1]) / 1000.0f;
     u16 time = ((op[4] << 8) | op[3]);
     s32 mode = (u16)((op[6] << 8) | op[5]);
-    UnkUnit *unit = D_004FE0D0->units[(u16)(op[0] + 0x20)];
+    Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     if (unit != NULL ? true : false) {
         rot.x = 0.0f;
         rot.y = 0.0f;
@@ -532,7 +532,7 @@ s32 script_op_415180_8(void) {
     s16 index = op[0] | (op[1] << 8);
     s16 x = op[2] | (op[3] << 8);
     s16 y = op[4] | (op[5] << 8);
-    UnkUnit *unit;
+    Layer2DUnit *unit;
     UnkLayerVec4 pos;
 
     if (x == -0x8000) {
@@ -541,7 +541,7 @@ s32 script_op_415180_8(void) {
     if (y == -0x8000) {
         y = g_script_data.regs[1].h;
     }
-    unit = D_004FE0D0->units[(u16)(index + 0x20)];
+    unit = g_layer2d->units[(u16)(index + 0x20)];
     if (unit != NULL ? true : false) {
         pos.x = x;
         pos.y = y;
@@ -565,7 +565,7 @@ s32 script_op_415180_9(void) {
     s16 index = op[0] | (op[1] << 8);
     f32 fx;
     f32 fy;
-    UnkUnit *unit;
+    Layer2DUnit *unit;
     UnkLayerVec4 scale;
 
     if (sx == 0xFFFF) {
@@ -576,7 +576,7 @@ s32 script_op_415180_9(void) {
     }
     fx = sx;
     fy = sy;
-    unit = D_004FE0D0->units[(u16)(index + 0x20)];
+    unit = g_layer2d->units[(u16)(index + 0x20)];
     if (unit != NULL ? true : false) {
         scale.x = fx / 256.0f;
         scale.y = fy / 256.0f;
@@ -596,7 +596,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_9);
 s32 script_op_415180_10(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 alpha = op[4];
-    UnkUnit *unit = D_004FE0D0->units[(u16)((s16)(op[0] | (op[1] << 8)) + 0x20)];
+    Layer2DUnit *unit = g_layer2d->units[(u16)((s16)(op[0] | (op[1] << 8)) + 0x20)];
     u32 bits = (u16)(op[2] | (op[3] << 8)) << 16;
     u16 frames = op[5] | (op[6] << 8);
     u16 packed = op[7] | (op[8] << 8);
@@ -606,9 +606,9 @@ s32 script_op_415180_10(void) {
         for (i = 0; i < 4; i++) {
             UnkRGBA color = unit->channels[i].color;
             color.a = alpha;
-            func_0031CDB0(unit, i, &color, frames, packed);
+            layer2d_unit_set_color(unit, i, &color, frames, packed);
         }
-        func_0031C4C0(unit, bits & 0x60000000, 1);
+        layer2d_unit_set_flags(unit, bits & 0x60000000, 1);
     }
     g_script_data.pos += 9;
     return 1;
@@ -620,7 +620,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_10);
 #ifdef NON_MATCHING
 s32 script_op_415180_11(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkUnit **slot = &D_004FE0D0->units[(u16)(op[0] + 0x20)];
+    Layer2DUnit **slot = &g_layer2d->units[(u16)(op[0] + 0x20)];
     u8 alpha = op[5];
     UnkRGBA color;
 
@@ -629,7 +629,7 @@ s32 script_op_415180_11(void) {
         color.g = op[3] * 205U / 255;
         color.b = op[4] * 205U / 255;
         color.a = alpha;
-        func_0031CDB0(*slot, (s8)op[1], &color, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
+        layer2d_unit_set_color(*slot, (s8)op[1], &color, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
     }
     g_script_data.pos += 10;
     return 1;
@@ -641,7 +641,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_11);
 #ifdef NON_MATCHING
 s32 script_op_415180_12(void) {
     s32 record = g_script_data.code[3];
-    UnkUnit *unit = D_004FE0D0->units[(u16)(g_script_data.code[2] + 0x20)];
+    Layer2DUnit *unit = g_layer2d->units[(u16)(g_script_data.code[2] + 0x20)];
     if (unit != NULL ? true : false) {
         unit->record = record;
         unit->dirty |= 3;
@@ -656,7 +656,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_12);
 #ifdef NON_MATCHING
 s32 script_op_415180_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkUnit *unit = D_004FE0D0->units[(u16)(op[0] + 0x20)];
+    Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     if (unit != NULL ? true : false) {
         func_0031FDB0(&unit->key, (s8)op[1]);
     }
@@ -670,7 +670,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_13);
 #ifdef NON_MATCHING
 s32 script_op_415180_14(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkUnit *unit = D_004FE0D0->units[(u16)(op[0] + 0x20)];
+    Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     if (unit != NULL ? true : false) {
         unit->layer = op[1];
     }
@@ -684,7 +684,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_14);
 #ifdef NON_MATCHING
 s32 script_op_415180_15(void) {
     u16 frames = (g_script_data.code[8] << 8) | g_script_data.code[7];
-    UnkUnit *unit = D_004FE0D0->units[(u16)(g_script_data.code[2] + 0x20)];
+    Layer2DUnit *unit = g_layer2d->units[(u16)(g_script_data.code[2] + 0x20)];
     u16 x = (g_script_data.code[4] << 8) | g_script_data.code[3];
     u16 y = (g_script_data.code[6] << 8) | g_script_data.code[5];
 
@@ -708,7 +708,7 @@ s32 script_op_415180_16(void) {
     s16 index = raw;
     s32 slot = (u16)(index + 0x20);
 
-    if (D_004FE0D0->units[slot] != NULL ? true : false) {
+    if (g_layer2d->units[slot] != NULL ? true : false) {
         func_003048C0(slot, text);
     }
     g_script_data.pos += 4;
@@ -721,7 +721,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_16);
 #ifdef NON_MATCHING
 s32 script_op_415180_17(void) {
     s32 slot = (u16)(g_script_data.code[2] + 0x20);
-    if (D_004FE0D0->units[slot] != NULL ? true : false) {
+    if (g_layer2d->units[slot] != NULL ? true : false) {
         func_00304940(slot);
     }
     g_script_data.pos += 1;
@@ -745,17 +745,17 @@ s32 script_op_415180_19(void) {
 s32 script_op_415180_20(void) {
     s32 record = g_script_data.code[3];
     s32 slot = (u16)(g_script_data.code[2] + 0x20);
-    UnkUnit *unit = D_004FE0D0->units[slot];
+    Layer2DUnit *unit = g_layer2d->units[slot];
     u8 index = g_script_data.code[4];
     s32 i;
 
-    if (record < D_004FE0D0->models[unit->model]->recordCount) {
+    if (record < g_layer2d->models[unit->model]->recordCount) {
         if (unit != NULL) {
-            func_0031CBC0(unit, 0, record, 0, 0, 0x100, 0x100, 0x20000000);
+            layer2d_unit_setup(unit, 0, record, 0, 0, 0x100, 0x100, 0x20000000);
         }
-        D_004FE0D0->units[slot]->parent = (UnkUnit *)&D_005032D0->entries[index];
+        g_layer2d->units[slot]->parent = (Layer2DUnit *)&D_005032D0->entries[index];
         for (i = 0; i < 4; i++) {
-            D_004FE0D0->units[slot]->channels[i].parent = &D_005032D0->entries[index].channels[i];
+            g_layer2d->units[slot]->channels[i].parent = &D_005032D0->entries[index].channels[i];
         }
     }
     g_script_data.pos += 3;
@@ -767,15 +767,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_20);
 
 s32 script_op_415180_21(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkUnit *from = D_004FE0D0->units[(u16)(op[0] + 0x20)];
+    Layer2DUnit *from = g_layer2d->units[(u16)(op[0] + 0x20)];
     u16 record;
-    UnkUnit *to = D_004FE0D0->units[(u16)(op[1] + 0x20)];
+    Layer2DUnit *to = g_layer2d->units[(u16)(op[1] + 0x20)];
     record = from->record;
 
-    func_0031C3F0(to, from->model);
+    layer2d_unit_set_model(to, from->model);
     to->record = record;
     to->dirty |= 3;
-    func_0031CEE0(to, -1);
+    layer2d_unit_set_sprite_id(to, -1);
     g_script_data.pos += 2;
     return 1;
 }
@@ -787,7 +787,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415180_23);
 s32 script_op_415180_24(void) {
     u8 *op = &g_script_data.code[2];
     s32 slot = (u16)(g_script_data.code[2] | (g_script_data.code[3] << 8)) + 0x20;
-    if (D_004FE0D0->units[slot] != NULL ? true : false) {
+    if (g_layer2d->units[slot] != NULL ? true : false) {
         g_script_data.pos = (s16)((op[3] << 8) | op[2]);
     }
     g_script_data.pos += 4;
@@ -802,7 +802,7 @@ s32 script_op_415180_26(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot = (u16)(op[0] | (op[1] << 8)) + 0x20;
     s8 entry = stage_find_id(g_stage, op[2], 0);
-    UnkUnit *unit = D_004FE0D0->units[slot];
+    Layer2DUnit *unit = g_layer2d->units[slot];
 
     unit->flags &= ~0x70;
     unit->flags |= 0x40;
@@ -814,7 +814,7 @@ s32 script_op_415180_26(void) {
 s32 script_op_415180_27(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot = (u16)(op[0] | (op[1] << 8)) + 0x20;
-    UnkUnit *unit = D_004FE0D0->units[slot];
+    Layer2DUnit *unit = g_layer2d->units[slot];
     unit->flags &= ~0x70;
     unit->type = 0;
     g_script_data.pos += 2;

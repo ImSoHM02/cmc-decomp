@@ -20,7 +20,7 @@ public:
     virtual long vfunc84(); /* 0x84 */ /* hand: alch20 */
     virtual void vfunc7C(long value); /* 0x7C */ /* hand: alch20 */
     virtual long vfunc60(); /* 0x60 override; signature from igTimer */
-    virtual bool vfunc88(); /* 0x88 override; signature from igTimer */
+    virtual bool getIsStopped(); /* 0x88 override; signature from igTimer */
     virtual double vfunc54(); /* 0x54 override */ /* hand: alch72 */
     virtual double vfunc5C(); /* 0x5C override */ /* hand: alch72 */
     virtual void vfunc64(); /* 0x64 override, start */ /* hand: alch72 */

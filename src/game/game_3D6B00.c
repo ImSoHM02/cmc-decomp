@@ -126,7 +126,7 @@ typedef struct StreamFile {
 #include "game/board.h"
 extern "C" {
 extern void *g_pool_set;
-void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
+void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void actor_mask_cells(s64 *mask, u8 *cells, s32 on);
 }
 extern StreamFile g_stream_file;
@@ -202,7 +202,7 @@ void gfx_dma_start_gif(u32 addr);
 void actor_mask_cells(s64 *mask, u8 *cells, s32 on) {
     s32 i = 0;
     BoardGrid *size = g_board->sizes[g_board->size];
-    u8 *grid = (u8 *)func_00319640(g_pool_set, -2, size->w * size->h, 0x10);
+    u8 *grid = (u8 *)mem_alloc_zeroed(g_pool_set, -2, size->w * size->h, 0x10);
     u8 x = cells[i];
     u8 y = cells[i + 1];
     UnkActor *actor;

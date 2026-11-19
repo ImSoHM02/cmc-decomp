@@ -80,8 +80,8 @@ void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 void func_002B6360(void *value, void (*callback)(void *, UnkFogSet *), UnkFogSet *arg);
 void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
-s32 func_00318890(u16 flag);
-s32 func_003189D0(u16 first, u16 count);
+s32 flag_test(u16 flag);
+s32 flag_get_number(u16 first, u16 count);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
@@ -316,7 +316,7 @@ s32 script_op_4171B0_0(void) {
 }
 
 s32 script_op_4171B0_1(void) {
-    if (func_00318890(0x42D) != 0 || (func_003189D0(0x445, 2) & 0xFFFF) == 2) {
+    if (flag_test(0x42D) != 0 || (flag_get_number(0x445, 2) & 0xFFFF) == 2) {
         g_script_data.pos += 2;
         return 0x81;
     } else {
@@ -679,7 +679,7 @@ s32 script_op_417480_1(void) {
 s32 script_op_417480_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = g_battle_mgr->sides[0]->unk0A;
-    s32 count = func_00318890(0x4DC) != 0 ? 6 : 5;
+    s32 count = flag_test(0x4DC) != 0 ? 6 : 5;
 
     switch (g_script_data.step) {
     case 0:
@@ -965,7 +965,7 @@ s32 script_op_4174A0_3(void) {
         side->unk0A += 5;
         side->unk0A %= 6;
         while (old != side->unk0A) {
-            if (func_00318890(side->unk0A + 0x35A)) {
+            if (flag_test(side->unk0A + 0x35A)) {
                 break;
             }
             side->unk0A += 5;
@@ -978,7 +978,7 @@ s32 script_op_4174A0_3(void) {
         side->unk0A += 1;
         side->unk0A %= 6;
         while (old != side->unk0A) {
-            if (func_00318890(side->unk0A + 0x35A)) {
+            if (flag_test(side->unk0A + 0x35A)) {
                 break;
             }
             side->unk0A += 1;
@@ -1028,8 +1028,8 @@ s32 script_op_4174A0_4(void) {
     flag = g_battle_state.vars.stage * 5 - 4;
 
     for (; i < 5; i++, flag++) {
-        if ((func_003189D0(0x445, 2) & 0xFFFF) == 0) {
-            if (func_00318890(flag + 0x340) != 0 && cur == flag - 1) {
+        if ((flag_get_number(0x445, 2) & 0xFFFF) == 0) {
+            if (flag_test(flag + 0x340) != 0 && cur == flag - 1) {
                 g_battle_state.vars.unk149 = flag - 1;
                 side->unk0A = g_battle_state.vars.unk149 % 5;
                 side->base = g_battle_state.vars.unk149 % 5;
@@ -1039,7 +1039,7 @@ s32 script_op_4174A0_4(void) {
                 return 1;
             }
         } else {
-            if (((u16)func_00318890(flag + 0x320) | (u16)func_00318890(0x500)) != 0 && cur == flag - 1) {
+            if (((u16)flag_test(flag + 0x320) | (u16)flag_test(0x500)) != 0 && cur == flag - 1) {
                 g_battle_state.vars.unk149 = flag - 1;
                 side->unk0A = g_battle_state.vars.unk149 % 5;
                 side->base = g_battle_state.vars.unk149 % 5;
@@ -1078,7 +1078,7 @@ s32 script_op_4174A0_6(void) {
 
 s32 script_op_4174A0_7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if ((func_003189D0(0x445, 2) & 0xFFFF) == 0 && func_00318890(g_battle_state.vars.unk149 + 0x321) != 0) {
+    if ((flag_get_number(0x445, 2) & 0xFFFF) == 0 && flag_test(g_battle_state.vars.unk149 + 0x321) != 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {

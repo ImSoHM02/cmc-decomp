@@ -35,7 +35,7 @@ public:
     virtual igVec3fList* vfuncA4() = 0; /* 0xA4 */ /* hand: alch14 */
     virtual void vfuncA8(int index, const igQuaternionf& value) = 0; /* 0xA8 */ /* hand: alch14 */
     virtual igQuaternionf* vfuncAC(int index) = 0; /* 0xAC */ /* hand: alch9 */
-    virtual igQuaternionfList* vfuncB0(); /* 0xB0 */ /* hand: alch14 */
+    virtual igQuaternionfList* getQuatList(); /* 0xB0 */ /* hand: alch14 */
     virtual void vfuncB4(int index, const igVec3f& value) = 0; /* 0xB4, pure (0 in the vtable) */ /* hand: toolsfix4; signature alch121, from igTransformSequence1_5 */
     virtual igQuaternionf* vfuncB8(int index) = 0; /* 0xB8 */ /* hand: alch9 */
     virtual void vfuncBC(int index, const igVec3f& value) = 0; /* 0xBC */ /* hand: alch14 */
@@ -49,12 +49,12 @@ public:
     virtual void vfuncDC(int channel, int mode) = 0; /* 0xDC pure (0 in the vtable): a driven channel's interpolation mode (igTransformSequence1_5) */ /* hand: toolsfix4, rename38 */
     virtual void vfuncE0(unsigned char drivenChannels) = 0; /* 0xE0 pure (0 in the vtable): sets the driven-channel mask (igTransformSequence1_5) */ /* hand: toolsfix4, rename41 */
     virtual int vfuncE4(int channel) = 0; /* 0xE4 */ /* hand: alch14 */
-    virtual unsigned char vfuncE8() = 0; /* 0xE8 */ /* hand: alch9 */
+    virtual unsigned char getDrivenChannels() = 0; /* 0xE8 */ /* hand: alch9 */
     virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) = 0; /* 0xEC pure (0 in the vtable): sets a key's in and out tangents (igTransformSequence1_5) */ /* hand: toolsfix4, rename45 */
-    virtual void vfuncF0(long offset) = 0; /* 0xF0 */ /* hand: alch9 */
+    virtual void setKeyframeTimeOffset(long offset) = 0; /* 0xF0 */ /* hand: alch9 */
     virtual long vfuncF4() = 0; /* 0xF4 */ /* hand: alch9 */
-    virtual void vfuncF8(long duration) = 0; /* 0xF8 */ /* hand: alch9 */
-    virtual long vfuncFC() = 0; /* 0xFC */ /* hand: alch14 */
+    virtual void setAnimationDuration(long duration) = 0; /* 0xF8 */ /* hand: alch9 */
+    virtual long getAnimationDuration() = 0; /* 0xFC */ /* hand: alch14 */
     virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 60: func_00237630 (vtab2) */ /* hand: alch62 */
     igRef<igVec3fList> _xlateList; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
     igRef<igQuaternionfList> _quatList; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */

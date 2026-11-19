@@ -41,8 +41,8 @@ bool msg_group_load(MsgTable *table, s32 group, void *src, u32 size, MsgGroupInf
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* The shared prototypes are in game/message.h; the callers view this one with a u16. */
 void msg_buf_put_u16(MsgBuf *buf, s32 arg);
-s32 func_0031D7E0(UnkLayer2D *layer, s32 index, s32 *key, u8 *data, u32 flags);
-s32 func_0031D990(UnkLayer2D *layer, s32 index);
+s32 layer2d_unit_create(Layer2D *layer, s32 index, s32 *key, u8 *data, u32 flags);
+s32 layer2d_unit_free(Layer2D *layer, s32 index);
 
 extern void *g_pool_set;
 
@@ -51,11 +51,11 @@ void *func_0014F460(u32 size, s32 align);
 void func_0014F610(void *p);
 void func_0014F780(void *p);
 s32 func_002B17D0(void *arg0, s32 arg1, s32 arg2);
-s32 func_00318890(u16 flag);
-void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
+s32 flag_test(u16 flag);
+void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 
-s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, UnkUnit *parent, UnkChannel *color);
-void msg_glyph_place(UnkUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4);
+s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, Layer2DUnit *parent, ColorChannel *color);
+void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4);
 
 /* The pad state (g_pad): held buttons at 0x100, newly pressed ones at 0x102. */
 typedef struct UnkPadView {
@@ -565,7 +565,7 @@ void msg_window_remove(MsgTable *table, s32 index) {
  * and keeps `info` with it. Returns whether the memory was got. */
 bool msg_group_load(MsgTable *table, s32 group, void *src, u32 size, MsgGroupInfo info) {
     msg_group_free(table, group);
-    table->groups[group] = (u8 *)func_00319640(g_pool_set, -2, size, 16);
+    table->groups[group] = (u8 *)mem_alloc_zeroed(g_pool_set, -2, size, 16);
     table->infos[group].value = info.value;
     memcpy(table->groups[group], src, size);
     return !(table->groups[group] == NULL);
@@ -1031,11 +1031,11 @@ s32 msg_line_compile(MsgLine *line, u8 *src) {
             flag = value & 0x8000;
             show = !flag;
             if (show) {
-                show = !func_00318890(value & 0x7FFF);
+                show = !flag_test(value & 0x7FFF);
             }
             hide = flag != 0;
             if (hide) {
-                hide = func_00318890(value & 0x7FFF) != 0;
+                hide = flag_test(value & 0x7FFF) != 0;
             }
             if (hide | show) {
                 src += (u16)(src[2] | (src[3] << 8)) + 2;
@@ -1130,7 +1130,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_glyphs_add_glyph);
 
 /* Makes a 2D-layer unit for glyph `key` under `parent` in the last free slot and adds its index
  * to the set's list. Returns the unit index. */
-s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, UnkUnit *parent, UnkChannel *color) {
+s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, Layer2DUnit *parent, ColorChannel *color) {
     s32 index;
     s32 *k;
 
@@ -1138,15 +1138,15 @@ s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, UnkUnit *parent, UnkChannel *col
     if (k != NULL) {
         *k = key | 0xC0000;
     }
-    index = func_0031EAB0(D_004FE0D0);
-    func_0031D7E0(D_004FE0D0, index, k, set->image, 0x20000002);
+    index = func_0031EAB0(g_layer2d);
+    layer2d_unit_create(g_layer2d, index, k, set->image, 0x20000002);
     func_00341CB0(set->list, index);
     __dl__FPv(k);
-    D_004FE0D0->units[index]->parent = parent;
-    D_004FE0D0->units[index]->channels[0].parent = color;
-    D_004FE0D0->units[index]->channels[1].parent = color;
-    D_004FE0D0->units[index]->channels[2].parent = color;
-    D_004FE0D0->units[index]->channels[3].parent = color;
+    g_layer2d->units[index]->parent = parent;
+    g_layer2d->units[index]->channels[0].parent = color;
+    g_layer2d->units[index]->channels[1].parent = color;
+    g_layer2d->units[index]->channels[2].parent = color;
+    g_layer2d->units[index]->channels[3].parent = color;
     return index;
 }
 
@@ -1162,15 +1162,15 @@ void msg_glyphs_clear(GlyphSet *set) {
         GlyphUnitList *list;
 
         for (node = set->list->head; node != NULL; node = node->next) {
-            UnkLayer2D *layer = D_004FE0D0;
-            UnkUnit *unit = layer->units[node->index];
+            Layer2D *layer = g_layer2d;
+            Layer2DUnit *unit = layer->units[node->index];
             UnkLayerKey none;
             UnkLayerKey key;
 
             none.value = -1;
             key = none;
             layer->models[unit->model]->key = key.value;
-            func_0031D990(D_004FE0D0, node->index);
+            layer2d_unit_free(g_layer2d, node->index);
         }
         __dt__10UnkIntListFv(set->list, 1);
         list = (GlyphUnitList *)operator_new(sizeof(GlyphUnitList));
@@ -1190,7 +1190,7 @@ void msg_glyphs_show(GlyphSet *set, u8 on) {
 
     if (set->list != NULL) {
         for (node = set->list->head; node != NULL; node = node->next) {
-            func_0031D490(D_004FE0D0->units[node->index], on);
+            layer2d_unit_show(g_layer2d->units[node->index], on);
         }
     }
 }
@@ -1204,7 +1204,7 @@ s32 rand_n(s32 range);
 }
 /* Sets the unit's glyph grid animation: x from x + 12 less a tenth of the set's width over
  * columns steps, y the same with rows; with arg4 set, steps func_002B13A0 a random count. */
-void msg_glyph_place(UnkUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4) {
+void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4) {
     u16 steps;
     f32 pos;
 
@@ -1239,7 +1239,7 @@ void msg_window_place_glyphs(MsgWindow *win) {
     GlyphUnitNode *node;
 
     for (node = set->list->head; node != NULL; node = node->next) {
-        UnkUnit *unit = D_004FE0D0->units[node->index];
+        Layer2DUnit *unit = g_layer2d->units[node->index];
 
         msg_glyph_place(unit, set, (s32)unit->pos.x - 12, (s32)unit->pos.y - 13, 1);
     }

@@ -22,8 +22,8 @@ public:
     virtual void setFunc(IG_GFX_STENCIL_FUNCTION func); /* 0x80 */ /* hand: alch5 */
     virtual void vfunc84(IG_GFX_STENCIL_OPERATION stenFailOp, IG_GFX_STENCIL_OPERATION stenPassZPassOp, IG_GFX_STENCIL_OPERATION stenPassZFailOp); /* 0x84 */ /* hand: alch12 */
     virtual void vfunc88(IG_GFX_STENCIL_OPERATION* stenFailOp, IG_GFX_STENCIL_OPERATION* stenPassZPassOp, IG_GFX_STENCIL_OPERATION* stenPassZFailOp); /* 0x88 */ /* hand: alch12 */
-    virtual void vfunc8C(unsigned int arg); /* 0x8C */ /* hand: alch12 */
-    virtual void vfunc90(unsigned int arg); /* 0x90 */ /* hand: alch12 */
+    virtual void setReadMask(unsigned int arg); /* 0x8C */ /* hand: alch12 */
+    virtual void setWriteMask(unsigned int arg); /* 0x90 */ /* hand: alch12 */
     unsigned int _refVal; /* 0x0C igUnsignedIntMetaField */
     IG_GFX_STENCIL_FUNCTION _func; /* 0x10 igEnumMetaField enum IG_GFX_STENCIL_FUNCTION */
     unsigned int _writeMask; /* 0x14 igUnsignedIntMetaField */

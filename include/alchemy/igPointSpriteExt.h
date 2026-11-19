@@ -25,7 +25,7 @@ public:
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(unsigned int count, unsigned int offset); /* 0x78 */ /* hand: sig17, igPsx2PointSpriteExt passes both to igVisualContext::vfunc110; the base particle draw (0x1A5770) loads both with lw */
     virtual void vfunc7C(float arg); /* 0x7C */ /* hand: alch12 */
-    virtual void vfunc80(IG_GFX_SPRITE_SIZE_SPACE arg); /* 0x80 */ /* hand: alch12 */
+    virtual void setSpriteSizeSpace(IG_GFX_SPRITE_SIZE_SPACE arg); /* 0x80 */ /* hand: alch12 */
     virtual int vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 */ /* hand: sig3; sig8: returns the byte size; igPsx2PointSpriteExt passes them to igVertexArray::vfunc58 */
     virtual void vfunc88(int index, const igVec3f* value); /* 0x88 hand: alch42 */
     virtual void vfunc8C(int index, igVec3f* value); /* 0x8C hand: alch42 */

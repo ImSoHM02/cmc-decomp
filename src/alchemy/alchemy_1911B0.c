@@ -6464,7 +6464,7 @@ int igParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVi
             if (_pointSpriteInterface == NULL) {
                 _pointSpriteInterface = (igPointSpriteExt*)_context->vfunc60("igPointSpriteExt");
             }
-            _pointSpriteInterface->vfunc80(_particleFormat->_spriteSpace);
+            _pointSpriteInterface->setSpriteSizeSpace(_particleFormat->_spriteSpace);
             size += _pointSpriteInterface->vfunc84(_internalVertexArray, &vertexFormat, maxNum, 4);
         } else {
             size += _internalVertexArray->vfunc58(&vertexFormat, maxNum, 4, NULL);
@@ -6562,7 +6562,7 @@ int igParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status,
         if (_pointSpriteInterface) {
             igPointSpriteExt* ext = _pointSpriteInterface;
             ext->_vertexArray = _internalVertexArray;
-            _pointSpriteInterface->vfunc80(_particleFormat->_spriteSpace);
+            _pointSpriteInterface->setSpriteSizeSpace(_particleFormat->_spriteSpace);
         }
         for (unsigned int i = offset; i < offset + num; i++) {
             igParticle* p = (igParticle*)((char*)_particleArray + i * _particleDataSize);
@@ -6597,7 +6597,7 @@ int igParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status,
     }
     if (_updateFunction) {
         if (_pointSpriteInterface) {
-            _pointSpriteInterface->vfunc80(_particleFormat->_spriteSpace);
+            _pointSpriteInterface->setSpriteSizeSpace(_particleFormat->_spriteSpace);
         }
         ((UnkParticleUpdate)_updateFunction)(num, offset, _particleArray, _particleDataSize,
                                              _internalVertexArray, _pointSpriteInterface, time);
@@ -6606,7 +6606,7 @@ int igParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status,
         if (_pointSpriteInterface) {
             igPointSpriteExt* ext = _pointSpriteInterface;
             ext->_vertexArray = _internalVertexArray;
-            _pointSpriteInterface->vfunc80(_particleFormat->_spriteSpace);
+            _pointSpriteInterface->setSpriteSizeSpace(_particleFormat->_spriteSpace);
             unsigned int end = offset + num;
             for (; offset < end; offset++) {
                 igParticle* p = (igParticle*)((char*)_particleArray + offset * _particleDataSize);
@@ -6880,7 +6880,7 @@ extern "C" void func_001A6970(igPointSpriteExt* ext);
 
 void igPointSpriteExt::vfunc70() {
     _inSpriteMode = true;
-    _vertexArray = _context->vfuncEC();
+    _vertexArray = _context->getVertexArray();
     _context->vfunc334(1, _previousModelview);
     _context->vfunc320(1, &D_00437160);
     if (_spriteSizeSpace == 1) {
@@ -9029,7 +9029,7 @@ void igVisualContext::vfunc308(unsigned int count, igMatrix44f* matrices) {
     _blendIndex++;
 }
 
-int igVisualContext::vfunc30C() {
+int igVisualContext::getBlendMatricesCount() {
     return _blendMatricesCount;
 }
 
@@ -9198,7 +9198,7 @@ void igVisualContext::vfunc354(int flags) {
         igVec4f clearColor(0.0f, 0.0f, 0.0f, 1.0f);
         vfunc2B8(&clearColor);
         vfunc2C8(1.0f);
-        vfunc2D0(0);
+        setClearStencil(0);
         vfunc340(false);
         vfunc370(true);
         vfunc378(true, true, true, true);
@@ -9217,7 +9217,7 @@ void igVisualContext::vfunc354(int flags) {
         vfunc3A0(3);
         vfunc3A8(true);
         vfunc3B0(mode);
-        vfunc238(false);
+        setDitherState(false);
         vfunc2EC(IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT);
         vfunc408(NULL, 0);
         for (int i = 1; i < 16; i++) {
@@ -9226,7 +9226,7 @@ void igVisualContext::vfunc354(int flags) {
     }
 }
 
-void igVisualContext::vfunc238(bool on) {
+void igVisualContext::setDitherState(bool on) {
     _ditherState = on;
 }
 
@@ -9281,7 +9281,7 @@ void igVisualContext::vfunc6C(float time) {
 }
 
 void igVisualContext::vfunc118(int prim, unsigned int count, unsigned int offset) {
-    igIndexArray* indices = vfuncF0();
+    igIndexArray* indices = getIndexArray();
     if (indices) {
         vfuncE8(NULL);
     }
@@ -10618,15 +10618,15 @@ void igPsx2VisualContext::vfunc2C8(float depth) {
     }
 }
 
-float igPsx2VisualContext::vfunc2CC() {
+float igPsx2VisualContext::getClearDepth() {
     return _clearDepth;
 }
 
-void igPsx2VisualContext::vfunc2D0(unsigned int arg) {
+void igPsx2VisualContext::setClearStencil(unsigned int arg) {
     _clearStencil = arg;
 }
 
-unsigned int igPsx2VisualContext::vfunc2D4() {
+unsigned int igPsx2VisualContext::getClearStencil() {
     return _clearStencil;
 }
 
@@ -11581,7 +11581,7 @@ void igPsx2VisualContext::vfuncE4(igVertexArray* array) {
     }
 }
 
-igVertexArray* igPsx2VisualContext::vfuncEC() {
+igVertexArray* igPsx2VisualContext::getVertexArray() {
     return _pVertexArray;
 }
 
@@ -11599,7 +11599,7 @@ void igPsx2VisualContext::vfuncE8(igIndexArray* array) {
     _pIndexArray = array;
 }
 
-igIndexArray* igPsx2VisualContext::vfuncF0() {
+igIndexArray* igPsx2VisualContext::getIndexArray() {
     return _pIndexArray;
 }
 
@@ -12797,7 +12797,7 @@ void igPsx2VisualContext::vfunc120(bool enabled) {
     }
 }
 
-bool igPsx2VisualContext::vfunc124() {
+bool igPsx2VisualContext::getLightingEnabled() {
     return _bLightingEnabled;
 }
 
@@ -13976,7 +13976,7 @@ void igPsx2VisualContext::vfunc1B8(bool enabled) {
     }
 }
 
-bool igPsx2VisualContext::vfunc1BC() {
+bool igPsx2VisualContext::getNormalizeNormalsState() {
     return _bNormalizeNormalsState;
 }
 
@@ -13990,7 +13990,7 @@ void igPsx2VisualContext::vfunc340(bool begin) {
     _bVertexBlendingEnabled = begin;
 }
 
-bool igPsx2VisualContext::vfunc344() {
+bool igPsx2VisualContext::getVertexBlendingEnabled() {
     return _bVertexBlendingEnabled;
 }
 
@@ -14009,7 +14009,7 @@ void igPsx2VisualContext::vfunc254(bool enabled) {
     }
 }
 
-bool igPsx2VisualContext::vfunc258() {
+bool igPsx2VisualContext::getBlendingEnabled() {
     return _bBlendingEnabled;
 }
 
@@ -14119,7 +14119,7 @@ void igPsx2VisualContext::vfunc358(bool enabled) {
     }
 }
 
-bool igPsx2VisualContext::vfunc35C() {
+bool igPsx2VisualContext::getAlphaEnable() {
     return _alphaEnable;
 }
 
@@ -14131,7 +14131,7 @@ void igPsx2VisualContext::vfunc360(IG_GFX_ALPHA_FUNCTION func) {
     func_001BD2E0(this);
 }
 
-IG_GFX_ALPHA_FUNCTION igPsx2VisualContext::vfunc364() {
+IG_GFX_ALPHA_FUNCTION igPsx2VisualContext::getAlphaFunc() {
     return _alphaFunc;
 }
 
@@ -14143,7 +14143,7 @@ void igPsx2VisualContext::vfunc368(float arg) {
     func_001BD2E0(this);
 }
 
-float igPsx2VisualContext::vfunc36C() {
+float igPsx2VisualContext::getAlphaVal() {
     return _alphaVal;
 }
 
@@ -14185,7 +14185,7 @@ void igPsx2VisualContext::vfunc370(bool enabled) {
     }
 }
 
-bool igPsx2VisualContext::vfunc374() {
+bool igPsx2VisualContext::getClippingEnable() {
     return _clippingEnable;
 }
 
@@ -14224,7 +14224,7 @@ void igPsx2VisualContext::vfunc380(unsigned int mode) {
     }
 }
 
-IG_GFX_SHADING_MODE igPsx2VisualContext::vfunc384() {
+IG_GFX_SHADING_MODE igPsx2VisualContext::getShadingMode() {
     return _shadingMode;
 }
 
@@ -14243,7 +14243,7 @@ void igPsx2VisualContext::vfunc388(bool enabled) {
     }
 }
 
-bool igPsx2VisualContext::vfunc38C() {
+bool igPsx2VisualContext::getCullFaceEnable() {
     return _cullFaceEnable;
 }
 
@@ -14258,7 +14258,7 @@ void igPsx2VisualContext::vfunc390(IG_GFX_CULL_FACE_MODE mode) {
     _cullFaceMode = mode;
 }
 
-IG_GFX_CULL_FACE_MODE igPsx2VisualContext::vfunc394() {
+IG_GFX_CULL_FACE_MODE igPsx2VisualContext::getCullFaceMode() {
     return _cullFaceMode;
 }
 
@@ -14280,7 +14280,7 @@ void igPsx2VisualContext::vfunc398(bool enabled) {
     }
 }
 
-bool igPsx2VisualContext::vfunc39C() {
+bool igPsx2VisualContext::getDepthTestEnable() {
     return _depthTestEnable;
 }
 
@@ -14299,7 +14299,7 @@ void igPsx2VisualContext::vfunc3A0(int func) {
     }
 }
 
-int igPsx2VisualContext::vfunc3A4() {
+int igPsx2VisualContext::getDepthTestFunc() {
     return _depthTestFunc;
 }
 
@@ -14311,7 +14311,7 @@ void igPsx2VisualContext::vfunc3A8(bool on) {
     func_001BD8A0(this);
 }
 
-bool igPsx2VisualContext::vfunc3AC() {
+bool igPsx2VisualContext::getDepthWrite() {
     return _bDepthWrite;
 }
 
@@ -14350,7 +14350,7 @@ void igPsx2VisualContext::vfunc278(int value) {
     func_0023EE60(_stencilRefVal & 1);
 }
 
-unsigned int igPsx2VisualContext::vfunc27C() {
+unsigned int igPsx2VisualContext::getStencilRefVal() {
     return _stencilRefVal;
 }
 
@@ -14377,7 +14377,7 @@ void igPsx2VisualContext::vfunc280(IG_GFX_STENCIL_FUNCTION func) {
     _stencilFunc = func;
 }
 
-IG_GFX_STENCIL_FUNCTION igPsx2VisualContext::vfunc284() {
+IG_GFX_STENCIL_FUNCTION igPsx2VisualContext::getStencilFunc() {
     return _stencilFunc;
 }
 
@@ -14415,7 +14415,7 @@ void igPsx2VisualContext::vfunc3B0(int mode) {
     }
 }
 
-int igPsx2VisualContext::vfunc3B4() {
+int igPsx2VisualContext::getRenderMode() {
     return _renderMode;
 }
 
@@ -14441,7 +14441,7 @@ void igPsx2VisualContext::vfunc3B8(bool enabled) {
     }
 }
 
-bool igPsx2VisualContext::vfunc3BC() {
+bool igPsx2VisualContext::getFogEnable() {
     return _fogEnable;
 }
 
@@ -14453,7 +14453,7 @@ void igPsx2VisualContext::vfunc3C0(float density) {
     func_0023F1C0(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
-float igPsx2VisualContext::vfunc3C4() {
+float igPsx2VisualContext::getFogDensity() {
     return _fogDensity;
 }
 
@@ -14465,7 +14465,7 @@ void igPsx2VisualContext::vfunc3C8(unsigned int mode) {
     func_0023F1C0(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
-IG_GFX_FOG_MODE igPsx2VisualContext::vfunc3CC() {
+IG_GFX_FOG_MODE igPsx2VisualContext::getFogMode() {
     return _fogMode;
 }
 
@@ -14495,7 +14495,7 @@ void igPsx2VisualContext::vfunc3D8(float nearVal) {
     func_0023F1C0(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
-float igPsx2VisualContext::vfunc3DC() {
+float igPsx2VisualContext::getFogNear() {
     return _fogNear;
 }
 
@@ -14507,7 +14507,7 @@ void igPsx2VisualContext::vfunc3E0(float farVal) {
     func_0023F1C0(D_003F3220[_fogMode], _fogNear, _fogFar, _fogDensity, 1.0f, 0.0f, 0.0f);
 }
 
-float igPsx2VisualContext::vfunc3E4() {
+float igPsx2VisualContext::getFogFar() {
     return _fogFar;
 }
 
@@ -14603,7 +14603,7 @@ void igPsx2VisualContext::vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode) {
     }
 }
 
-void igPsx2VisualContext::vfunc238(bool on) {
+void igPsx2VisualContext::setDitherState(bool on) {
     if (_ditherState == on) {
         D_0047206C++;
     }
@@ -14941,7 +14941,7 @@ void igPsx2PointSpriteExt::vfunc7C(float arg) {
 }
 
 void igPsx2PointSpriteExt::vfunc70() {
-    _vertexArray = _context->vfuncEC();
+    _vertexArray = _context->getVertexArray();
     if (!(_vertexArray->_usageFlags & 0x10)) {
         igPointSpriteExt::vfunc70();
         return;
@@ -15932,7 +15932,7 @@ extern "C" void func_001C3E40(igPsx2VisualContext* context, igPsx2TexEntry* entr
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3E40);
 #endif
 
-int igPsx2VisualContext::vfunc1F8() {
+int igPsx2VisualContext::getCurrentTex() {
     return _currentTex;
 }
 
@@ -17227,7 +17227,7 @@ float igParticleArray::vfunc7C() {
     return _currentTime;
 }
 
-void igParticleArray::vfunc80(float arg) {
+void igParticleArray::setParticleLifeStart(float arg) {
     _particleLifeStart = arg;
 }
 
@@ -17235,7 +17235,7 @@ void igParticleArray::vfunc84(float arg) {
     _particleLifeEnd = arg;
 }
 
-float igParticleArray::vfunc88() {
+float igParticleArray::getParticleLifeStart() {
     return _particleLifeStart;
 }
 
@@ -17299,7 +17299,7 @@ int igPsx2VisualContext::vfuncAC() {
     return 0;
 }
 
-bool igPsx2VisualContext::vfunc1B0() {
+bool igPsx2VisualContext::getMaterialSpecularState() {
     return _materialSpecularState;
 }
 

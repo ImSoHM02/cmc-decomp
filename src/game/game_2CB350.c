@@ -155,9 +155,9 @@ void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
 s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void func_002DB680(void);
 s32 func_003170D0(void *list, void *meta, void *(*callback)(void *), s32 arg);
-void *func_00318560(void *node);
-s32 func_00318890(u16 flag);
-s32 func_003189D0(u16 first, u16 count);
+void *scene_node_clear_bound(void *node);
+s32 flag_test(u16 flag);
+s32 flag_get_number(u16 first, u16 count);
 void func_00321EC0(void *arg0, s32 kind, igObject *object);
 void func_00321EE0(void *arg0, s32 kind, igObject *object);
 u16 func_0032C5C0(u16 id, s32 arg1);
@@ -1085,7 +1085,7 @@ s32 script_op_actor_add(void) {
                 UnkClipObj *obj = ((UnkClipView *)&g_stage->clips[entry->clip])->obj;
 
                 if (obj != NULL) {
-                    func_003170D0(obj->unkC, 0, func_00318560, 0);
+                    func_003170D0(obj->unkC, 0, scene_node_clear_bound, 0);
                 }
                 entry->flags |= 0x2000000;
             }
@@ -1275,7 +1275,7 @@ s32 script_op_actor_state(void) {
     }
     if (g_settings.bit2) {
         if (state == 2 && sub == 0) {
-            if ((u16)func_003189D0(0x445, 2) == 2) {
+            if ((u16)flag_get_number(0x445, 2) == 2) {
                 if (actor->info->owner == 0) {
                     pad_vibrate(&g_pads, 0, 500000000, 0xFF);
                     pad_vibrate(&g_pads, 1, 500000000, 0xF0);
@@ -1287,7 +1287,7 @@ s32 script_op_actor_state(void) {
                 pad_vibrate(&g_pads, 0, 500000000, 0xFF);
                 pad_vibrate(&g_pads, 1, 500000000, 0xF0);
             }
-        } else if ((u16)func_003189D0(0x445, 2) == 2) {
+        } else if ((u16)flag_get_number(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
                 pad_vibrate(&g_pads, 0, 0, 0xFF);
                 pad_vibrate(&g_pads, 1, 0, 0xF0);
@@ -1300,7 +1300,7 @@ s32 script_op_actor_state(void) {
             pad_vibrate(&g_pads, 1, 0, 0xF0);
         }
     }
-    if (state == 3 && sub == 0 && func_00318890(0x4AC)) {
+    if (state == 3 && sub == 0 && flag_test(0x4AC)) {
         func_002DB680();
     }
     if (actor->flags & 1) {

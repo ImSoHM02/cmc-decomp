@@ -277,28 +277,28 @@ game/game_3A63C0	script_op_4243C0_43	colour		287
 game/game_3A63C0	script_op_4243C0_58	type		288
 game/game_3BC880	func_003CC4C0	sched		289
 game/game_3BC880	func_003BE560	compiler	1	290
-game/game_317E20	func_00317FB0	type		291
+game/game_317E20	scene_build_render_lists	type		291
 game/game_317E20	scene_prefix_textures	struct		292
-game/game_317E20	func_00318350	struct		293
-game/game_317E20	func_003185C0	struct		294
-game/game_317E20	func_003188D0,func_003189D0,func_00318A60,func_00318C00	type		295
-game/game_317E20	func_00318E30	sched		296
-game/game_317E20	func_00319510	compiler	11	297
-game/game_317E20	func_00319760	colour		298
-game/game_317E20	func_00319910,func_00319980,func_0031BF50	struct		299
-game/game_317E20	func_0031B730	compiler	11	300
-game/game_317E20	func_0031BCC0	stack		301
-game/game_317E20	func_0031BFF0,func_0031C120	struct		302
-game/game_317E20	func_0031B560	slot		303
-game/game_317E20	func_0031C4C0	type		304
-game/game_317E20	func_0031C5A0	colour		305
-game/game_317E20	func_0031C6E0	stack		306
-game/game_317E20	func_0031C9C0	compiler	17	307
-game/game_317E20	func_0031CBC0	colour		308
-game/game_317E20	func_0031CE10,func_0031D2A0,func_0031D3A0	struct		309
-game/game_317E20	func_0031D580	struct		310
-game/game_317E20	func_0031D610,func_0031D6D0,func_0031D7E0,func_0031DAF0,func_0031DC70,func_0031DD80	struct		311
-game/game_317E20	func_0031D720,func_0031D990	type		312
+game/game_317E20	scene_node_set_depth_off	struct		293
+game/game_317E20	scene_node_grow_box	struct		294
+game/game_317E20	flag_set_number,flag_get_number,flag_inc_number,flag_dec_number	type		295
+game/game_317E20	mem_pools_init	sched		296
+game/game_317E20	pool_set_init	compiler	11	297
+game/game_317E20	mem_set_resource_pool	colour		298
+game/game_317E20	image_copy_rect4,image_copy_rect8,layer2d_model_prefix_textures	struct		299
+game/game_317E20	layer2d_model_init	compiler	11	300
+game/game_317E20	layer2d_model_delete	stack		301
+game/game_317E20	layer2d_unit_init,layer2d_unit_copy	struct		302
+game/game_317E20	sprite_record_get_corners	slot		303
+game/game_317E20	layer2d_unit_set_flags	type		304
+game/game_317E20	layer2d_unit_update	colour		305
+game/game_317E20	layer2d_unit_rebuild	stack		306
+game/game_317E20	layer2d_unit_changed	compiler	17	307
+game/game_317E20	layer2d_unit_setup	colour		308
+game/game_317E20	layer2d_unit_set_alpha,layer2d_unit_record_corners,layer2d_unit_get_alpha	struct		309
+game/game_317E20	layer2d_init	struct		310
+game/game_317E20	layer2d_delete,layer2d_model_release_pending,layer2d_unit_create,layer2d_update,layer2d_sort_units,layer2d_draw	struct		311
+game/game_317E20	layer2d_model_release,layer2d_unit_free	type		312
 game/game_2F8650	script_op_416100_1	sched		313
 game/game_2F8650	script_op_416100_4	compiler	7	314
 game/game_2F8650	script_op_416100_5	type		315
@@ -840,11 +840,11 @@ game/game_35A5E0	board_entry_unlink	struct		857
 game/game_35A5E0	board_clear,board_set_grid,board_grid_delete	struct		858
 game/game_35A5E0	board_clear	struct		859
 game/game_35A5E0	func_00364D60,func_00364ED0	struct		860
-game/game_317E20	func_003196E0	struct		861
-game/game_317E20	func_00319640,func_003196E0	struct		862
-game/game_317E20	func_00318E30,func_00319760	struct		863
-game/game_317E20	func_0031D720	struct		864
-game/game_317E20	func_0031BCC0	struct		865
+game/game_317E20	mem_can_alloc	struct		861
+game/game_317E20	mem_alloc_zeroed,mem_can_alloc	struct		862
+game/game_317E20	mem_pools_init,mem_set_resource_pool	struct		863
+game/game_317E20	layer2d_model_release	struct		864
+game/game_317E20	layer2d_model_delete	struct		865
 game/game_2E7D50	func_002F57F0	struct		866
 game/game_2E7D50	script_op_415F80_18	struct		867
 game/game_300F70	func_00306430	struct		868

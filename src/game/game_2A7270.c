@@ -862,7 +862,7 @@ extern void *g_fog_set;
 extern void *g_stage;
 extern void *D_005032D0;
 extern void *g_battle_mgr;
-extern void *D_004FE0D0;
+extern void *g_layer2d;
 void func_003776C0(void *p);
 void func_002B4A40(void *p);
 void func_003794F0(void *p);
@@ -870,7 +870,7 @@ void stage_update(void *p);
 void func_003402E0(void *p);
 void func_00305DA0(void *p);
 void func_00304800(void);
-void func_0031DAF0(void *p);
+void layer2d_update(void *p);
 void func_00320810(void);
 }
 
@@ -896,8 +896,8 @@ extern "C" void game_systems_update(void) {
         func_00305DA0(g_battle_mgr);
     }
     func_00304800();
-    if (D_004FE0D0 != NULL) {
-        func_0031DAF0(D_004FE0D0);
+    if (g_layer2d != NULL) {
+        layer2d_update(g_layer2d);
     }
     func_00320810();
     {
@@ -975,7 +975,7 @@ void func_003224B0(UnkBig *scene);
 u16 scene_draw_light_lists(UnkBig *scene, s32 light);
 void func_00321F60(UnkBig *scene, u32 bits);
 void func_0031DE60(void *mgr);
-extern void *D_004FE0D0;
+extern void *g_layer2d;
 }
 /* Redraws the scene's commands for one light (every light for -1) when that light is on,
  * then puts the visual context's states back. */
@@ -990,8 +990,8 @@ extern "C" void func_002AA4B0(UnkBig *scene, s32 light) {
         func_003224B0(scene);
         g_scene->context->vfunc370(false);
         scene_draw_light_lists(scene, light);
-        if (D_004FE0D0 != NULL) {
-            func_0031DE60(D_004FE0D0);
+        if (g_layer2d != NULL) {
+            func_0031DE60(g_layer2d);
         }
         func_00321F60(g_scene, 0);
         g_scene->context->vfunc1C8(0, false);

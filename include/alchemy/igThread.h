@@ -53,11 +53,11 @@ public:
     virtual igResult vfunc74() = 0; /* 0x74 pure (0 in the vtable) */ /* hand: alch64 igResult */
     virtual bool vfunc78() = 0; /* 0x78: running test (callers branch on it) */ /* hand: alch54 */
     virtual igResult vfunc7C(void* function); /* 0x7C: sets _function unless running */ /* hand: alch54 */
-    virtual void* vfunc80(); /* 0x80 */ /* hand: alch10 */
+    virtual void* getFunction(); /* 0x80 */ /* hand: alch10 */
     virtual igResult vfunc84(void* arg); /* 0x84: sets _arg unless running */ /* hand: alch54 */
-    virtual void* vfunc88(); /* 0x88 */ /* hand: alch10 */
+    virtual void* getArg(); /* 0x88 */ /* hand: alch10 */
     virtual igResult vfunc8C(void* stack, unsigned int stackSize); /* 0x8C: sets a user stack (16-byte aligned) unless running */ /* hand: rename20 */
-    virtual void* vfunc90(); /* 0x90 */ /* hand: alch10 */
+    virtual void* getStack(); /* 0x90 */ /* hand: alch10 */
     virtual igResult vfunc94(unsigned int stackSize); /* 0x94: allocates a stack of stackSize (16-byte aligned) unless running */ /* hand: rename27 */
     virtual unsigned int vfunc98(); /* 0x98 */ /* hand: alch10 */
     virtual igResult vfunc9C(bool wait, void** result) = 0; /* 0x9C pure (0 in the vtable): join, from igPsx2Thread */ /* hand: rename20 */

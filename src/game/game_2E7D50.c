@@ -16,9 +16,9 @@ extern "C" UnkBattleState *D_00493350[2];
 extern "C" u8 D_00417800[][0x1C];
 extern "C" u64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
-extern "C" s32 func_003189D0(u16 first, u16 count);
-extern "C" void func_003188D0(u16 first, u16 count, u16 value);
-extern "C" s32 func_00318890(u16 flag);
+extern "C" s32 flag_get_number(u16 first, u16 count);
+extern "C" void flag_set_number(u16 first, u16 count, u16 value);
+extern "C" s32 flag_test(u16 flag);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" void func_00339460(StageEntry *entry, s32 arg1);
@@ -101,8 +101,8 @@ s32 func_002DE550(s32 n);
 void flag_set(s32 flag);
 void flag_clear(s32 flag);
 void flag_toggle(s32 flag);
-void func_00318A60(s32 first, u8 count);
-void func_00318C00(s32 first, u8 count);
+void flag_inc_number(s32 first, u8 count);
+void flag_dec_number(s32 first, u8 count);
 void card_save_reset(void);
 void card_play_time_reset(void);
 s32 func_002E7D50(void);
@@ -758,9 +758,9 @@ extern "C" s32 script_op_415F10_18(void) {
 
 /* The game flag functions the opcodes below call. */
 extern "C" {
-s32 func_00318890(u16 flag);
-void func_003188D0(u16 first, u16 count, u16 value);
-s32 func_003189D0(u16 first, u16 count);
+s32 flag_test(u16 flag);
+void flag_set_number(u16 first, u16 count, u16 value);
+s32 flag_get_number(u16 first, u16 count);
 }
 
 extern "C" s32 script_op_415F10_19(void) {
@@ -1065,7 +1065,7 @@ extern "C" s32 func_002F2300(void) {
 }
 
 extern "C" s32 func_002F2380(void) {
-    func_003188D0((u16)((g_script_data.args[2] << 8) + g_script_data.args[1]), g_script_data.args[0],
+    flag_set_number((u16)((g_script_data.args[2] << 8) + g_script_data.args[1]), g_script_data.args[0],
                   (u16)((g_script_data.args[4] << 8) + g_script_data.args[3]));
     return 1;
 }
@@ -1075,9 +1075,9 @@ extern "C" s32 func_002F23E0(void) {
     s32 count = g_script_data.args[0];
 
     if (first >= 0x8000) {
-        func_00318A60(first & 0x7FFF, count);
+        flag_inc_number(first & 0x7FFF, count);
     } else {
-        func_00318C00(first, count);
+        flag_dec_number(first, count);
     }
     return 1;
 }
@@ -1089,11 +1089,11 @@ extern "C" s32 func_002F2450(void) {
 
     if (flag >= 0x8000) {
         flag &= 0x7FFF;
-        if (!func_00318890(flag)) {
+        if (!flag_test(flag)) {
             return 1;
         }
     } else {
-        if (func_00318890(flag)) {
+        if (flag_test(flag)) {
             return 1;
         }
     }
@@ -1108,7 +1108,7 @@ extern "C" s32 func_002F2450(void) {
 extern "C" s32 func_002F2500(void) {
     s32 value = (u16)((g_script_data.args[4] << 8) + g_script_data.args[3]);
     s32 id = (u16)((g_script_data.args[2] << 8) + g_script_data.args[1]);
-    s32 result = (u16)func_003189D0(id & 0x3FFF, g_script_data.args[0]);
+    s32 result = (u16)flag_get_number(id & 0x3FFF, g_script_data.args[0]);
 
     if (id < 0x4000) {
         if ((u16)result != (u16)value) {
@@ -1293,11 +1293,11 @@ extern "C" s32 func_002F29D0(void) {
 
     if (flag >= 0x8000) {
         flag &= 0x7FFF;
-        if (!func_00318890(flag)) {
+        if (!flag_test(flag)) {
             return 1;
         }
     } else {
-        if (func_00318890(flag)) {
+        if (flag_test(flag)) {
             return 1;
         }
     }
@@ -1736,7 +1736,7 @@ extern "C" s32 script_op_415F80_12(void) {
 
     obj = g_battle_mgr->objs[n = g_script_data.code[g_script_data.pos]];
     side = g_battle_mgr->sides[n];
-    if ((u16)func_003189D0(0x445, 2) == 3) {
+    if ((u16)flag_get_number(0x445, 2) == 3) {
         D_004867CA = 0xF0;
         D_004867CE = 0x1E;
         D_004867D0 = 4;
@@ -2211,7 +2211,7 @@ extern "C" s32 script_op_415F80_29(void) {
 }
 
 extern "C" s32 script_op_415F80_30(void) {
-    if ((u16)func_003189D0(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
+    if ((u16)flag_get_number(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
         return func_002DE550(0);
     }
     g_script_data.pos += 2;

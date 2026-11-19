@@ -47,7 +47,7 @@ public:
     virtual igResult vfunc84(unsigned long size); /* 0x84 */ /* hand: alch20 */
     virtual unsigned long vfunc88(); /* 0x88 */ /* hand: alch20 */
     virtual igResult vfunc8C(unsigned short alignment); /* 0x8C */ /* hand: alch20 */
-    virtual unsigned short vfunc90(); /* 0x90 override; signature from igMemoryPool */ /* hand: toolsfix6 */
+    virtual unsigned short getAlignment(); /* 0x90 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc94(unsigned int elementSize); /* 0x94 */ /* hand: alch20 */
     virtual unsigned int vfunc98(); /* 0x98 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc9C(unsigned long size); /* 0x9C */ /* hand: alch20 */
@@ -77,7 +77,7 @@ public:
     virtual void vfunc150(igEventTracker* tracker); /* 0x150 (alch236) */
     virtual int vfunc154(); /* 0x154 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc158(int arg); /* 0x158 override; signature from igMemoryPool */ /* hand: toolsfix6 */
-    virtual igMemoryPool* vfunc170(); /* 0x170 */ /* hand: alch10 */
+    virtual igMemoryPool* getAliasedMemoryPool(); /* 0x170 */ /* hand: alch10 */
     virtual void vfunc174(igMemoryPool* pool); /* 0x174 sets _aliasedMemoryPool, _9 from pool->vfunc160(this) */ /* hand: rename9 */
     virtual unsigned long vfunc178(); /* 0x178 */ /* hand: alch20 */
     virtual unsigned long vfunc17C(); /* 0x17C */ /* hand: alch20 */

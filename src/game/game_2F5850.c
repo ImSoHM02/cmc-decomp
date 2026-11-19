@@ -47,8 +47,8 @@ s32 func_002DF330(UnkScriptThreads *obj, s32 id);
 s32 func_002DF3A0(UnkScriptThreads *obj, s32 id);
 s32 func_002DF430(UnkScriptThreads *obj, s32 a, s32 b);
 s32 rand_n(s32 range);
-u16 func_003189D0(u16 first, u16 count);
-void func_00318DD0(void);
+u16 flag_get_number(u16 first, u16 count);
+void mem_print_pools(void);
 s32 actor_resolve_code(s32 code, s32 start);
 void flag_set(u16 flag);
 void func_002FDCB0(s32 arg0);
@@ -57,7 +57,7 @@ void sound_queue_command(u32 command);
 s32 sound_queue_free(void);
 void func_002FE770(void);
 void func_002FE830(s32 channel);
-s32 func_00318890(u16 flag);
+s32 flag_test(u16 flag);
 void func_002FED90(u32 sound, u8 volume);
 void func_002FF0F0(u32 sound);
 void func_002FF220(void);
@@ -118,7 +118,7 @@ s32 script_op_416000_3(void) {
     u32 value = (g_script_data.args[4] << 8) | g_script_data.args[3];
 
     if (count != 0) {
-        value = func_003189D0(value, (u8)count);
+        value = flag_get_number(value, (u8)count);
     }
     if (indirect != 0) {
         value = g_script_vars[value];
@@ -137,7 +137,7 @@ s32 script_op_var_arith(void) {
     u32 value = (g_script_data.args[5] << 8) | g_script_data.args[4];
 
     if (count != 0) {
-        value = func_003189D0(value, (u8)count);
+        value = flag_get_number(value, (u8)count);
     }
     if (indirect != 0) {
         value = g_script_vars[value];
@@ -233,7 +233,7 @@ s32 script_op_var_compare(void) {
     u32 value = (g_script_data.args[7] << 24) | (g_script_data.args[6] << 16) | (g_script_data.args[4] | (g_script_data.args[5] << 8));
 
     if (count != 0) {
-        value = func_003189D0(value, (u8)count);
+        value = flag_get_number(value, (u8)count);
     }
     if (indirect != 0) {
         value = g_script_vars[value];
@@ -343,7 +343,7 @@ s32 script_op_416000_9(void) {
     u32 value = (g_script_data.args[4] << 8) | g_script_data.args[3];
 
     if (count != 0) {
-        value = func_003189D0(value, (u8)count);
+        value = flag_get_number(value, (u8)count);
     }
     if (indirect != 0) {
         value = g_script_vars[value];
@@ -473,7 +473,7 @@ s32 script_op_416000_12(void) {
 }
 
 s32 func_002F6620(void) {
-    func_00318DD0();
+    mem_print_pools();
     return 1;
 }
 
@@ -1215,7 +1215,7 @@ s32 script_op_4160F0_0(void) {
     u8 song;
     u8 group;
 
-    if (func_00318890(0x481)) {
+    if (flag_test(0x481)) {
         if (D_004FE0E0.attacker->info->owner == 0) {
             group = 0x30;
         } else {

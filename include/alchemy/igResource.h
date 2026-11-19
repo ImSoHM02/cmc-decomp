@@ -39,7 +39,7 @@ public:
     igRef<igMemoryPool> _objectMemoryPool; /* 0x3C igObjectRefMetaField (hand: twins1, counted reference) */
     bool _IGBSharingState; /* 0x40 igBoolMetaField */
     int _IGBChunkSize; /* 0x44 igIntMetaField */
-    /* hand: sig31. Pool setters as the game inlines them (func_00318E30, func_00319760): the
+    /* hand: sig31. Pool setters as the game inlines them (mem_pools_init, mem_set_resource_pool): the
        object is the base of every access (an igRef assignment addresses the member instead). */
     void setTemporaryMemoryPool(igMemoryPool* pool) { /* hand: sig31 */
         if (pool) {

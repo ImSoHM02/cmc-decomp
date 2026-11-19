@@ -61,8 +61,8 @@ UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 class igNode;
 igRef<igObject> func_0033ADA0(StageEntry *entry, s32 index, igNode *node, u8 id);
 void func_0033AEB0(StageEntry *entry, igObject *effect);
-s32 func_00318890(u16 flag);
-u16 func_003189D0(u16 flag, s32 arg1);
+s32 flag_test(u16 flag);
+u16 flag_get_number(u16 flag, s32 arg1);
 void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 int rand(void);
@@ -242,7 +242,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032B620);
 void func_0032BFF0(UnkSlotState *state, UnkActor *actor) {
     state->unk00 = actor->info->unk08;
     state->damage = state->unk08;
-    switch (func_003189D0(0x429, 2)) {
+    switch (flag_get_number(0x429, 2)) {
     case 1:
         if (actor->info->owner == 1) {
             state->bit14_0 = 1;
@@ -254,7 +254,7 @@ void func_0032BFF0(UnkSlotState *state, UnkActor *actor) {
         }
         break;
     }
-    switch (func_003189D0(0x427, 2)) {
+    switch (flag_get_number(0x427, 2)) {
     case 1:
         if (actor->info->owner == 0) {
             state->bit14_0 = 1;
@@ -312,36 +312,36 @@ void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other) {
         state->bit14_1 = 0;
     }
     if (actor->info->owner == 0) {
-        if (func_00318890(0x414)) {
+        if (flag_test(0x414)) {
             state->unk08 = 0;
         }
-        if (func_00318890(0x415)) {
+        if (flag_test(0x415)) {
             state->unk08 *= 2;
         }
-        if (func_00318890(0x416)) {
+        if (flag_test(0x416)) {
             state->unk08 *= 4;
         }
-        if (func_00318890(0x417)) {
+        if (flag_test(0x417)) {
             state->unk08 *= 16;
         }
-        if (func_00318890(0x413)) {
+        if (flag_test(0x413)) {
             state->unk08 = other->info->unk08 - 1;
         }
     }
     if (actor->info->owner == 1) {
-        if (func_00318890(0x418)) {
+        if (flag_test(0x418)) {
             state->unk08 = 0;
         }
-        if (func_00318890(0x419)) {
+        if (flag_test(0x419)) {
             state->unk08 *= 2;
         }
-        if (func_00318890(0x41A)) {
+        if (flag_test(0x41A)) {
             state->unk08 *= 4;
         }
-        if (func_00318890(0x41B)) {
+        if (flag_test(0x41B)) {
             state->unk08 *= 16;
         }
-        if (func_00318890(0x41C)) {
+        if (flag_test(0x41C)) {
             state->unk08 = other->info->unk08 - 1;
         }
     }
@@ -656,7 +656,7 @@ void func_0032DBD0(void) {
             }
         }
         if (actor->flags & 0x1000) {
-            if (func_00318890(0x43F)) {
+            if (flag_test(0x43F)) {
                 actor->cur.pos.y =
                     (actor->baseY + 0.2f * sinf(3.141592f * D_00493378 / 20.0f)) - 0.1;
             } else {

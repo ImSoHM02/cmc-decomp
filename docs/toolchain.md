@@ -166,7 +166,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 ### 5.6 Inlining and emission order
 
 - Only a callee defined earlier in the same file is inlined (small1). Many.
-- The default depth gives the game's results for two-level `igRef` chains; four-level chains need `level=4` or more; a recursion inlined exactly once with nothing inlined into the out-of-line copy (difference 13) and recursion inlined 5-6 deep (17) need a bottom-up inliner 2.3 lacks; `func_0031C840` matches with `level=5` (compid3, gcevid1). Many.
+- The default depth gives the game's results for two-level `igRef` chains; four-level chains need `level=4` or more; a recursion inlined exactly once with nothing inlined into the out-of-line copy (difference 13) and recursion inlined 5-6 deep (17) need a bottom-up inliner 2.3 lacks; `layer2d_unit_world_matrix` matches with `level=5` (compid3, gcevid1). Many.
 - 2.3 holds back the code of a function that uses a class template member (any `igRef` user) until the next file-scope declaration that is not a function definition (an extern, a prototype, a typedef, a braced `extern "C" { }`, or `;;`). `INCLUDE_ASM` placeholders count as functions. `try.sh` reports `OUT OF ORDER` for a held body (game55, game81, order1; MN 5). Many.
 - An inline defined after an earlier call is emitted only where C calls it out of line; `cc.py` handles callers still in assembly (BU "Inline functions"). Many.
 - Function-local statics get a byte guard (module init); `-sdatathreshold 1` makes both `$gp`-relative (MN 5). Many.

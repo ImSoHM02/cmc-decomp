@@ -12,7 +12,7 @@
 #include "game/anim.h"
 #include "game/layer2d.h"
 
-/* The 2D layer D_004FE0D0 (game/layer2d.h): creating it, drawing its units, and the units'
+/* The 2D layer g_layer2d (game/layer2d.h): creating it, drawing its units, and the units'
  * animated values and colour channels. Compiled as C++ (configure.py), so functions that keep
  * their func_XXXXXXXX names are declared extern "C". */
 
@@ -175,12 +175,12 @@ igObject *app_get_window(void);
 igObject *func_002A8E10(void);
 void func_001DAA00(igMatrix44f *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 nearVal, f32 farVal);
 void func_001DA0B0(igMatrix44f *matrix, const igVec3f *translation);
-void func_0031E0E0(UnkLayer2D *mgr, UnkUnit **units, u16 base, u16 first, s32 count);
+void func_0031E0E0(Layer2D *mgr, Layer2DUnit **units, u16 base, u16 first, s32 count);
 }
 
 /* Whether two units need separate draw batches (their 0xD4, 0xC2, 0x38 or flag bits 28-30
  * differ); inlined in func_0031DED0. */
-static inline bool UnkUnit_newBatch(UnkUnit *a, UnkUnit *b) {
+static inline bool UnkUnit_newBatch(Layer2DUnit *a, Layer2DUnit *b) {
     if (a->texture == b->texture) {
         if (a->spriteId == b->spriteId && a->key == b->key) {
             if (((a->flags ^ b->flags) & 0x70000000) == 0) {
@@ -210,11 +210,11 @@ void func_001B3F80(igObject *context, s32 arg);
 void func_00321F60(UnkScene *scene, u32 bits);
 s32 next_power_of_two(s32 n);
 void func_002AFD20(void *pose);
-void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
+void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_0014F610(void *p);
 void func_0033FBD0(void *object);
 void func_00376150(void *object);
-void func_0031EC60(UnkUnit *unit);
+void func_0031EC60(Layer2DUnit *unit);
 
 void func_00161B00(void *list, void *item);
 void func_00213830(UnkAttr *attr, f32 value);
@@ -265,19 +265,19 @@ void func_0014F780(void *p);
 void func_002B6000(u32 start, u32 end);
 /* base and target are addresses passed as integers (the game sets a2 and a3 before a1). */
 void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
-void func_002B6360(void *value, void (*callback)(void *, UnkChannel *), void *arg);
+void func_002B6360(void *value, void (*callback)(void *, ColorChannel *), void *arg);
 
-void func_0031DE60(UnkLayer2D *mgr);
-s32 func_0031EA60(UnkLayer2D *mgr, s32 count);
+void func_0031DE60(Layer2D *mgr);
+s32 func_0031EA60(Layer2D *mgr, s32 count);
 void func_0031EB70(void);
 void func_0031EBB0(void);
-UnkUnitBlock *func_0031EC00(UnkUnit *unit);
+UnkUnitBlock *func_0031EC00(Layer2DUnit *unit);
 UnkUnitBlock *func_0031EFE0(UnkUnitBlock *block);
 void func_0031F070(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
 void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
-void func_0031F820(void *value, UnkChannel *node);
+void func_0031F820(void *value, ColorChannel *node);
 UnkRGBA *func_0031FA10(UnkRGBA *color);
-void func_0031FD70(void *value, UnkChannel *nodes);
+void func_0031FD70(void *value, ColorChannel *nodes);
 void func_0031FF90(s32 index, s32 *value, s32 frames, s32 packed);
 void func_00320430(s32 index, u8 alpha, s32 frames, s32 packed);
 void func_003204E0(s32 index, u32 bits);
@@ -309,24 +309,24 @@ UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags);
 void func_00322F80(UnkSprite *sprite, s32 arg);
 s32 func_00322FC0(UnkDrawState *state);
 void sprite_set_size(UnkSprite *sprite, u32 width, u32 height);
-UnkUnit *func_0031E9E0(UnkLayer2D *mgr, s32 id);
-s32 func_0031EAF0(UnkLayer2D *mgr, s32 id);
+Layer2DUnit *func_0031E9E0(Layer2D *mgr, s32 id);
+s32 func_0031EAF0(Layer2D *mgr, s32 id);
 void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed);
 void func_00322AF0(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
 igRef<igVertexArray> scene_new_vertex_array(UnkScene *scene, u32 flags, s32 count);
 UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg);
 u16 scene_draw_light_lists(UnkScene *scene, s32 light);
-void func_0031DED0(UnkLayer2D *mgr, UnkUnit **units, s32 count, s32 sort);
+void func_0031DED0(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort);
 void func_00322340(UnkScene *scene);
 /* unit prototypes end */
 
 }
 
 #ifdef NON_MATCHING
-void func_0031DE60(UnkLayer2D *mgr) {
+void func_0031DE60(Layer2D *mgr) {
     s32 i;
     for (i = 0; i < 0x140; i++) {
-        UnkModel *model = mgr->models[i];
+        Layer2DModel *model = mgr->models[i];
         if (model) {
             u32 phase = model->flags & 0xE000;
             if (phase >= 0x2000 && phase <= 0x4000) {
@@ -340,14 +340,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031DE60);
 #endif
 
 #ifdef NON_MATCHING
-void func_0031DED0(UnkLayer2D *mgr, UnkUnit **units, s32 count, s32 sort) {
+void func_0031DED0(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort) {
     igVisualContext *renderer;
     u16 base;
-    UnkUnit *prev;
+    Layer2DUnit *prev;
     s32 start;
     s32 i;
     if (sort) {
-        func_0031DC70(mgr, units, count);
+        layer2d_sort_units(mgr, units, count);
     }
     renderer = g_scene->renderer;
     renderer->vfuncE4(g_scene->buffers.vertices);
@@ -355,7 +355,7 @@ void func_0031DED0(UnkLayer2D *mgr, UnkUnit **units, s32 count, s32 sort) {
     prev = NULL;
     start = 0;
     for (i = 0; i < count; i++) {
-        UnkUnit *unit = units[i];
+        Layer2DUnit *unit = units[i];
         if (prev && UnkUnit_newBatch(prev, unit)) {
             func_0031E0E0(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
             start = i;
@@ -373,11 +373,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031DED0);
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031E0E0);
 
 #ifdef NON_MATCHING
-UnkUnit *func_0031E9E0(UnkLayer2D *mgr, s32 id) {
-    UnkLayer2D *units = D_004FE0D0;
+Layer2DUnit *func_0031E9E0(Layer2D *mgr, s32 id) {
+    Layer2D *units = g_layer2d;
     s32 i;
     for (i = 0; i < 0x500; i++) {
-        UnkUnit *unit = mgr->units[i];
+        Layer2DUnit *unit = mgr->units[i];
         if (unit && units->models[unit->model]->key == id) {
             return mgr->units[i];
         }
@@ -388,7 +388,7 @@ UnkUnit *func_0031E9E0(UnkLayer2D *mgr, s32 id) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031E9E0);
 #endif
 
-s32 func_0031EA60(UnkLayer2D *mgr, s32 count) {
+s32 func_0031EA60(Layer2D *mgr, s32 count) {
     s32 i;
     if (count > 0x500) {
         count = 0x4FF;
@@ -401,7 +401,7 @@ s32 func_0031EA60(UnkLayer2D *mgr, s32 count) {
     return -1;
 }
 
-s32 func_0031EAB0(UnkLayer2D *mgr) {
+s32 func_0031EAB0(Layer2D *mgr) {
     s32 i;
     for (i = 0x4FF; i >= 0; i--) {
         if (mgr->units[i] == NULL) {
@@ -412,11 +412,11 @@ s32 func_0031EAB0(UnkLayer2D *mgr) {
 }
 
 #ifdef NON_MATCHING
-s32 func_0031EAF0(UnkLayer2D *mgr, s32 id) {
-    UnkLayer2D *units = D_004FE0D0;
+s32 func_0031EAF0(Layer2D *mgr, s32 id) {
+    Layer2D *units = g_layer2d;
     s32 i;
     for (i = 0; i < 0x500; i++) {
-        UnkUnit *unit = mgr->units[i];
+        Layer2DUnit *unit = mgr->units[i];
         if (unit && units->models[unit->model]->key == id) {
             return i;
         }
@@ -428,23 +428,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031EAF0);
 #endif
 
 void func_0031EB70(void) {
-    UnkLayer2D *mgr = (UnkLayer2D *)operator_new(0x1904);
+    Layer2D *mgr = (Layer2D *)operator_new(0x1904);
     if (mgr) {
-        func_0031D580(mgr);
+        layer2d_init(mgr);
     }
-    D_004FE0D0 = mgr;
+    g_layer2d = mgr;
 }
 
 void func_0031EBB0(void) {
-    UnkLayer2D *mgr = D_004FE0D0;
+    Layer2D *mgr = g_layer2d;
     if (mgr) {
-        func_0031D610(mgr, 0);
+        layer2d_delete(mgr, 0);
         func_0014F780(mgr);
     }
-    D_004FE0D0 = NULL;
+    g_layer2d = NULL;
 }
 
-UnkUnitBlock *func_0031EC00(UnkUnit *unit) {
+UnkUnitBlock *func_0031EC00(Layer2DUnit *unit) {
     UnkUnitBlock *mem = (UnkUnitBlock *)operator_new(0x10);
     UnkUnitBlock *block = mem;
     if (mem) {
@@ -491,7 +491,7 @@ void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 m
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F1A0);
 
 #ifdef NON_MATCHING
-void func_0031F700(UnkChannel *node, UnkRGBA *color, s32 frames, s32 packed) {
+void func_0031F700(ColorChannel *node, UnkRGBA *color, s32 frames, s32 packed) {
     UnkRGBA target;
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
@@ -514,15 +514,15 @@ void func_0031F700(UnkChannel *node, UnkRGBA *color, s32 frames, s32 packed) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F700);
 #endif
 
-void func_0031F820(void *value, UnkChannel *node) {
+void func_0031F820(void *value, ColorChannel *node) {
     node->bits |= 1;
 }
 
 #ifdef NON_MATCHING
 /* The game inlines the recursive call once (its out-of-line constructor call is in the
  * inner copy only); this is that form written out. */
-void colornode_get_color(UnkChannel *node, UnkRGBA *out) {
-    UnkChannel *parent;
+void colornode_get_color(ColorChannel *node, UnkRGBA *out) {
+    ColorChannel *parent;
     out->r = node->color.r;
     out->g = node->color.g;
     out->b = node->color.b;
@@ -557,7 +557,7 @@ UnkRGBA *func_0031FA10(UnkRGBA *color) {
 }
 
 #ifdef NON_MATCHING
-void func_0031FA20(UnkChannel *nodes, UnkRGBA *color, s32 frames, s32 packed) {
+void func_0031FA20(ColorChannel *nodes, UnkRGBA *color, s32 frames, s32 packed) {
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
     s32 i;
@@ -588,7 +588,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FA20);
 #endif
 
 #ifdef NON_MATCHING
-void func_0031FC20(UnkChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed) {
+void func_0031FC20(ColorChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed) {
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
     s32 i;
@@ -612,7 +612,7 @@ void func_0031FC20(UnkChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FC20);
 #endif
 
-void func_0031FD70(void *value, UnkChannel *nodes) {
+void func_0031FD70(void *value, ColorChannel *nodes) {
     nodes[0].bits |= 1;
     nodes[1].bits |= 1;
     nodes[2].bits |= 1;
@@ -1113,22 +1113,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_draw_light_lists);
 
 /* @func_00322340 */
 void func_00322340(UnkScene *scene) {
-    UnkUnit **units;
+    Layer2DUnit **units;
     s32 n;
     s32 i;
 
     n = 0;
-    units = (UnkUnit **)func_00319640(g_pool_set, 0, 0x1400, 0x10);
+    units = (Layer2DUnit **)mem_alloc_zeroed(g_pool_set, 0, 0x1400, 0x10);
     for (i = 0; i < 64; i++) {
         UnkDrawState *cmd;
         for (cmd = scene->others[i]; cmd; cmd = cmd->next) {
             switch (cmd->type) {
             case 0:
-                units[n++] = (UnkUnit *)cmd->user;
-                ((UnkUnit *)cmd->user)->flags &= ~0x1000000;
+                units[n++] = (Layer2DUnit *)cmd->user;
+                ((Layer2DUnit *)cmd->user)->flags &= ~0x1000000;
                 break;
             case 1:
-                func_0031EC60((UnkUnit *)cmd->user);
+                func_0031EC60((Layer2DUnit *)cmd->user);
                 break;
             case 2:
                 func_0033FBD0(cmd->user);
@@ -1142,7 +1142,7 @@ void func_00322340(UnkScene *scene) {
             }
         }
         if (n) {
-            func_0031DED0(D_004FE0D0, units, n, 1);
+            func_0031DED0(g_layer2d, units, n, 1);
             n = 0;
         }
         scene->others[i] = NULL;

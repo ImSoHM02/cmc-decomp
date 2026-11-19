@@ -37,7 +37,7 @@ typedef struct UnkList300 {
 
 /* A list node of unit keys (func_00309B60, func_00306430). */
 typedef struct UnkKeyNode {
-    /* 0x0 */ s32 key; /* a slot of D_004FE0D0 */
+    /* 0x0 */ s32 key; /* a slot of g_layer2d */
     /* 0x4 */ char pad4[4];
     /* 0x8 */ struct UnkKeyNode *next;
 } UnkKeyNode;
@@ -544,7 +544,7 @@ extern "C" void func_00304800(void) {
 
     for (i = 0; i < 64; i++) {
         if (((entry = &D_004FDBD0[i])->flags & 1) && !(entry->flags & 2)) {
-            UnkUnit *unit = D_004FE0D0->units[entry->id];
+            Layer2DUnit *unit = g_layer2d->units[entry->id];
             if (unit != NULL) {
                 func_00304A20(entry);
             }
@@ -779,7 +779,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305FD0);
 #ifdef NON_MATCHING
 extern "C" void msg_glyphs_show(struct GlyphSet *set, u8 on);
 /* Shows (on) or hides an object: sets or clears its flag bit 0, switches each of its units
- * (func_0031D490) and the glyphs of its message window (the manager's window at its index). */
+ * (layer2d_unit_show) and the glyphs of its message window (the manager's window at its index). */
 extern "C" void func_003060A0(UnkMgrObj *obj, u8 on) {
     UnkKeyNode *node = obj->keys.head;
     s32 i = 0;
@@ -795,9 +795,9 @@ extern "C" void func_003060A0(UnkMgrObj *obj, u8 on) {
         obj->flags &= ~1;
     }
     for (; node != NULL; node = node->next) {
-        UnkUnit *unit = D_004FE0D0->units[node->key];
+        Layer2DUnit *unit = g_layer2d->units[node->key];
         if (unit != NULL ? true : false) {
-            func_0031D490(unit, on);
+            layer2d_unit_show(unit, on);
         }
     }
     if (window != NULL) {
@@ -996,14 +996,14 @@ extern "C" void func_00309B50(UnkFlags30 *obj) {
 
 #ifdef NON_MATCHING
 void func_00309B60(UnkMgrObj *owner, s32 layer) {
-    UnkUnit *unit;
+    Layer2DUnit *unit;
     UnkKeyNode *node;
 
     if (owner->layer == (u8)layer) {
         return;
     }
     for (node = owner->keys.head; node != NULL; node = node->next) {
-        unit = D_004FE0D0->units[node->key];
+        unit = g_layer2d->units[node->key];
         if (unit != NULL ? true : false) {
             unit->layer = (u8)((u8)layer + (unit->layer - owner->layer));
         }

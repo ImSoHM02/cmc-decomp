@@ -173,7 +173,7 @@ extern UnkSingleton *D_005032D0;
 void func_0014F610(void *p);
 void func_00330E70(void *arg0);
 void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
-s32 func_00318890(u16 flag);
+s32 flag_test(u16 flag);
 void func_00335150(UnkCounter *counter, s32 flags);
 void func_00335580(UnkCounter *counter, s32 arg1);
 s32 func_00339460(UnkActor2 *actor, s32 value);
@@ -1088,7 +1088,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B9D0);
 /* Misses on the order of the argument loads (docs/hard-functions.md). */
 #ifdef NON_MATCHING
 void func_0033BB80(UnkActor2 *actor) {
-    if (!func_00318890(0x443)) {
+    if (!flag_test(0x443)) {
         func_003174C0(actor->unkC0, _Meta__15igLightStateSet, func_0033B8E0, actor->unkF6);
         func_003174C0(actor->unkC0, _Meta__10igLightSet, func_0033B9D0, actor->unkF6);
     }
@@ -1101,7 +1101,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BB80);
 extern "C" void func_0033BBF0(UnkActor2 *actor) {
     s32 i;
 
-    if (!func_00318890(0x443)) {
+    if (!flag_test(0x443)) {
         for (i = 0; i < 64; i++) {
             UnkLight337 *light = D_004869B8->lights[i];
             if (light != NULL && (light->flags & 4) && light->unk44 == actor->unkF6) {
@@ -1307,23 +1307,23 @@ extern "C" {
 extern void *_Meta__14igSimpleShader;
 void *func_0014F490(u32 size, s32 arg1);
 s32 func_003170D0(void *list, void *meta, void *callback, void *arg);
-void *func_00318740(void *arg0, s32 *count);
-igObject *func_00318760(igObject *object, UnkBuffers *buffers);
+void *scene_node_count(void *arg0, s32 *count);
+igObject *scene_shader_collect(igObject *object, UnkBuffers *buffers);
 }
 
 /* NonMatching: two argument moves swap at the first call; see docs/hard-functions.md */
 /* Fills the shader buffers from the igSimpleShaders under `list`: counts them
- * (func_00318740), then allocates the two tables and collects them (func_00318760). */
+ * (scene_node_count), then allocates the two tables and collects them (scene_shader_collect). */
 void func_0033C090(UnkBuffers *buffers, void *list) {
     buffers->unkC = 0;
     buffers->count = 0;
     buffers->data0 = NULL;
     buffers->data4 = NULL;
-    func_003170D0(list, _Meta__14igSimpleShader, (void *)func_00318740, &buffers->count);
+    func_003170D0(list, _Meta__14igSimpleShader, (void *)scene_node_count, &buffers->count);
     if (buffers->count > 0) {
         buffers->data0 = func_0014F490(buffers->count * 4, 1);
         buffers->data4 = func_0014F490(buffers->count * 4, 1);
-        func_003170D0(list, _Meta__14igSimpleShader, (void *)func_00318760, buffers);
+        func_003170D0(list, _Meta__14igSimpleShader, (void *)scene_shader_collect, buffers);
     }
 }
 #else
@@ -1504,7 +1504,7 @@ extern "C" void func_0033CC70(UnkTexture *binding) {
 }
 
 extern "C" {
-void *func_00319600(void *set, s32 index);
+void *pool_set_get(void *set, s32 index);
 }
 
 extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF *rect) {
@@ -1545,7 +1545,7 @@ extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF *rect)
         slot->depth = 0;
         break;
     }
-    pool = func_00319600(g_pool_set, -2);
+    pool = pool_set_get(g_pool_set, -2);
     slot->image.instantiate((igMemoryPool *)pool);
     slot->image->vfunc70(source->_pfmt);
     slot->image->vfunc58(source, (s32)rect->unkC, (s32)rect->unk4, slot->width, slot->height);

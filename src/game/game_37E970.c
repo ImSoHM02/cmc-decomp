@@ -82,9 +82,9 @@ s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 void func_002B03F0(void *pose, f32 *pos, s32 arg2, s32 arg3);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
-s32 func_00318890(u16 flag);
-s32 func_003189D0(u16 first, u16 count);
-s32 func_00318DA0(u8 *bits, u16 bit);
+s32 flag_test(u16 flag);
+s32 flag_get_number(u16 first, u16 count);
+s32 bitset_test(u8 *bits, u16 bit);
 s32 actor_resolve_code(s32 code, s32 start);
 void func_00364420(u8 slot);
 void func_0036D760(u8 arg0, s16 arg1, u8 arg2);
@@ -147,7 +147,7 @@ s32 script_op_4174A0_18(void) {
 
 s32 script_op_4174A0_19(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         if (D_005051CC != 0) {
             g_script_data.pos += 6;
             g_script_data.pos += (s16)((op[7] << 8) | op[6]);
@@ -224,7 +224,7 @@ s32 script_op_4174A0_24(void) {
 }
 
 s32 script_op_4174A0_25(void) {
-    if (func_00318890(0x35F) != 0) {
+    if (flag_test(0x35F) != 0) {
         if (D_00417590[D_00504128][D_00504130] < D_004175E0[D_00504128][D_00504130]) {
             func_0036D760(D_00417560[D_00504128][D_00504130], 0x3E8, 0);
         } else {
@@ -265,13 +265,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_30);
 
 s32 script_op_4174A0_31(void) {
     flag_clear(0x47D);
-    if ((u16)func_003189D0(0x445, 2) == 0) {
+    if ((u16)flag_get_number(0x445, 2) == 0) {
         if (g_battle_state.vars.stage == 1 || g_battle_state.vars.stage == 5) {
             s32 id = g_battle_state.vars.stage * 5 - 4;
             s32 i = 0;
             s32 count = 0;
             do {
-                if (func_00318890(id + 0x340) != 0) {
+                if (flag_test(id + 0x340) != 0) {
                     count++;
                 }
                 i++;
@@ -281,25 +281,25 @@ s32 script_op_4174A0_31(void) {
                 flag_set(0x47D);
             }
         }
-    } else if (func_00318890(0x500) != 0) {
+    } else if (flag_test(0x500) != 0) {
         flag_clear(0x47D);
     } else {
         s32 id = g_battle_state.vars.stage * 5 - 4;
         s32 i = 0;
         s32 count = 0;
         do {
-            if (func_00318890(id + 0x320) != 0) {
+            if (flag_test(id + 0x320) != 0) {
                 count++;
             }
             i++;
             id++;
         } while (i < 5);
-        if (func_00318890(g_battle_state.vars.unk149 + 0x321) == 0) {
+        if (flag_test(g_battle_state.vars.unk149 + 0x321) == 0) {
             i = 0;
             count = 0;
             id = g_battle_state.vars.stage * 5 - 4;
             do {
-                if (func_00318890(id + 0x320) != 0) {
+                if (flag_test(id + 0x320) != 0) {
                     g_battle_state.vars.unk149 = id - 1;
                     break;
                 }
@@ -572,11 +572,11 @@ s32 script_op_4174A0_41(void) {
 s32 script_op_4174A0_42(void) {
     s32 i;
     for (i = 0x321; i < 0x33A; i++) {
-        if (func_00318DA0(D_00493350.cur[0] + 4, i) != 0 || func_00318DA0(D_00493350.cur[1] + 4, i) != 0) {
+        if (bitset_test(D_00493350.cur[0] + 4, i) != 0 || bitset_test(D_00493350.cur[1] + 4, i) != 0) {
             flag_set(i);
         }
     }
-    if (func_00318DA0(D_00493350.cur[0] + 4, 0x500) != 0 || func_00318DA0(D_00493350.cur[1] + 4, 0x500) != 0) {
+    if (bitset_test(D_00493350.cur[0] + 4, 0x500) != 0 || bitset_test(D_00493350.cur[1] + 4, 0x500) != 0) {
         for (i = 0x321; i < 0x33A; i++) {
             flag_set(i);
         }
@@ -611,7 +611,7 @@ s32 func_00381930(void) {
 
 s32 script_op_4594B0_0(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if ((u16)func_003189D0(0x445, 2) != 2) {
+    if ((u16)flag_get_number(0x445, 2) != 2) {
         g_battle_state.players[0].unk0E = *op;
         g_battle_state.players[1].unk0E = *op;
     }
@@ -658,7 +658,7 @@ extern u16 D_00490708;
 
 s32 script_op_4594B0_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         D_004906B0 = 0;
         D_004906B2 = 0;
         D_00490704 = 0;
@@ -677,7 +677,7 @@ s32 script_op_4594B0_5(void) {
         D_00490706 = (op[1] << 8) | op[0];
         D_00490708 = (op[3] << 8) | op[2];
     }
-    if (func_00318890(0x472) != 0) {
+    if (flag_test(0x472) != 0) {
         D_004906B4 = 999;
     }
     g_script_data.pos += 4;
@@ -946,7 +946,7 @@ s32 script_op_4594B0_12(void) {
 
     panel = g_battle_mgr->objs[1];
     owner = actor->info->owner;
-    if (func_00318890(0x402) != 0) {
+    if (flag_test(0x402) != 0) {
         g_script_data.pos++;
         return 1;
     }
@@ -1040,7 +1040,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_13);
 #endif
 
 s32 script_op_4594B0_14(void) {
-    if (func_00318890(0x481) != 0) {
+    if (flag_test(0x481) != 0) {
         D_004FE87C = func_002B17D0(0, 0x16, (u16)(D_00504092 + 0x12C));
     } else {
         D_004FE87C = func_002B17D0(0, 0x16, D_00504092);
@@ -1092,7 +1092,7 @@ s32 script_op_4594B0_15(void) {
             u8 *data = D_00504150 + (((s32 *)D_00504150)[1] + 4);
             s32 off = *(s32 *)data;
 
-            if (func_00318890(0x43A) != 0) {
+            if (flag_test(0x43A) != 0) {
                 s32 key = D_00504090 | 0x160000;
                 g_script_data.regs[1].w = func_0032A8F0(actor, 3, &key, data + off, g_script_data.regs[1].w, 1);
             } else {

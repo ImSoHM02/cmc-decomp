@@ -237,7 +237,7 @@ typedef struct UnkBattleObj {
     /* 0x003C */ u16 msg; /* message number in group 0xF (func_003063C0) */
     /* 0x003E */ char pad003E[2];
     /* 0x0040 */ u8 unit[0x1370]; /* starts with the parent of the 2D-layer units of this type
-                                   * (func_0031D4C0) */
+                                   * (layer2d_unit_attach_obj) */
     /* 0x13B0 */ s8 kind;
     /* 0x13B1 */ char pad13B1[3];
     /* 0x13B4 */ char sub[4];

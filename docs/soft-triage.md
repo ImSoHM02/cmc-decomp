@@ -52,7 +52,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_0032D6F0` | stack store; `v0` | fine | All four neighbours and `dist` staying at 2.56e10 read and equal. |
 | `func_00325D30` | stack spill; lost track | fine | The spill is the inlined `made`; `c.w` goes through the stack in the game. |
 | `stage_entry_create_clip_list` | stack spill | fine | Inlined constructor's `this`. |
-| `func_003188D0`, `func_003189D0`, `func_00318A60`, `func_00318C00` | narrow parameter | fine | `u16` count. `max` fits in 16 bits for `count <= 16`. |
+| `flag_set_number`, `flag_get_number`, `flag_inc_number`, `flag_dec_number` | narrow parameter | fine | `u16` count. `max` fits in 16 bits for `count <= 16`. |
 | `script_resolve_ref` | switch bias | fine | Jump table in order; `arg` returned unmasked in both. |
 | `board_square_colour` | narrow parameter | fine | `x`, `y` are `u8`. |
 | `actor_spawn` and its callers `script_op_actor_add`, `script_op_4155F0_82`, `script_op_4157B0_0` | mask's place | fine | `u8` parameter. |
@@ -79,7 +79,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_4157B0_1` | walk | fine | All `continue` paths read. |
 | `script_op_4410D0_127` | `?loop` | fine | A `u8` count. |
 | `func_003330F0` | stores only in the original | fine | The game inlines `clip_tick` (row in `hard-functions.md`); ours calls it. |
-| `func_0031C120` | store only in the original | fine | The game stores the byte at 0xD8 twice; once is the same. |
+| `layer2d_unit_copy` | store only in the original | fine | The game stores the byte at 0xD8 twice; once is the same. |
 | `board_highlight_rebuild` | store only in the original | fine | `return UnkObjRef()`: the increment sits behind a test of a null it just stored. |
 | `card_poll_sync` | store only in ours | fine | Every case read against `jtbl_00459D20`. |
 | `func_003C4080` | store only in the original | fine | The game unrolls by 8 and finishes by 1: 0x10..0x1E. |
@@ -95,10 +95,10 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_003229E0` | compares only in the original | fine | Two empty loops the game kept (constructors with nothing to do); `func_00100270` gets `sprite + 0xA0`. |
 | `msg_line_length` | compares through `?loop` | fine | Every case read against `jtbl_00441860`. The `0x16` loop keeps its test-first shape: the game spins on it too if the word isn't 0xFFFF. |
 | `msg_line_compile` | 31 lost-track items | fine | Every arm read: the game's `if` chain is our `switch`, with the same lengths (0x10 and 0x18 add 2 to `len` and 3 to `dst` in both). |
-| `func_00319980` | stores only in the original | fine | The game unrolls the row copy by 8. |
+| `image_copy_rect8` | stores only in the original | fine | The game unrolls the row copy by 8. |
 | `actor_reset`, `actors_init` | stores or a compare only in ours | fine | The game unrolls the 8-entry clears; every offset read. |
 | `actors_update` | stores only in the original | fine | Our struct copy loops by word, the game copies the 12 floats and the flags: the same 0x34 bytes. |
-| `func_0031D7E0` | `*slot` lost track | fine | The game keeps the allocation and ours stores the constructor's return, but `func_0031BFF0` returns `this`. |
+| `layer2d_unit_create` | `*slot` lost track | fine | The game keeps the allocation and ours stores the constructor's return, but `layer2d_unit_init` returns `this`. |
 | `card_sum_write`, `card_sum_check` | `?loop`, `?alt` | fine | Sum loop unrolled by 8; the sign-extended `xor` and the 0/1 return read. |
 | `script_op_4410D0_3` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
 | `script_op_416070_1`, `script_op_416070_27` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
@@ -120,7 +120,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_416070_5`, `script_op_416200_0`, `script_op_415180_0` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
 | `stage_entry_create_parts` | `?alt` | fine | The same masked id on both sides. |
 | `func_00316EE0`, `func_00317000` | ternary count | fine | Assembly's branch is our `movz`. |
-| `func_0031C6E0` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
+| `layer2d_unit_rebuild` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
 | `func_0036F750`, `func_003701D0` | `?alt` compare | fine | The bounds-checked enable byte of `case 15`, read in the game's merge form. `func_0036F750` read in full; `func_0036FD50`'s cases read against its calls and loads; `func_003701D0` only `case 15`. |
 | `func_00316710`, `func_003168A0`, `func_00316CA0` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments (`func_003168A0` by the finding and its twin). |
 | `func_003646D0`, `func_00364ED0` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`func_00364ED0` by the finding and its twin). |

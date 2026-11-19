@@ -116,8 +116,8 @@ public:
     virtual float vfuncE0(int index); /* 0xE0 */ /* hand: alch19 */
     virtual void vfuncE4(igVertexArray* array); /* 0xE4 sets _pVertexArray in igPsx2VisualContext (func_001B5ED0) */ /* hand: igref1 */
     virtual void vfuncE8(igIndexArray* array); /* 0xE8 */ /* hand: igref1 */
-    virtual igVertexArray* vfuncEC(); /* 0xEC override; signature from igVisualContext */ /* hand: toolsfix6 */
-    virtual igIndexArray* vfuncF0(); /* 0xF0 override; signature from igVisualContext */ /* hand: toolsfix6 */
+    virtual igVertexArray* getVertexArray(); /* 0xEC override; signature from igVisualContext */ /* hand: toolsfix6 */
+    virtual igIndexArray* getIndexArray(); /* 0xF0 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfuncF4(igPrimLengthArray* array); /* 0xF4 sets _pStripLengthArray in igPsx2VisualContext (func_001B5F90) */ /* hand: igref1 */
     virtual void vfuncF8(const igVec4f* color); /* 0xF8 */ /* hand: alch111 sets the current colour */
     virtual void vfuncFC(unsigned int color); /* 0xFC signature from 1027D0's calls */ /* hand: vtab8 (func_001B5CF0) */
@@ -128,7 +128,7 @@ public:
     virtual void vfunc110(int prim, unsigned int count, unsigned int offset); /* 0x110 */ /* hand: igref1, sig17 */
     virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex); /* 0x11C */ /* hand: igref1, sig17 */
     virtual void vfunc120(bool enabled); /* 0x120 */ /* hand: igref1 */
-    virtual bool vfunc124(); /* 0x124 */ /* hand: alch5 */
+    virtual bool getLightingEnabled(); /* 0x124 */ /* hand: alch5 */
     virtual int vfunc128(IG_GFX_LIGHT_TYPE type); /* 0x128 takes a free light record (growing the pool by 4), clears it, stores the type, returns its id */ /* hand: rename24 */
     virtual void vfunc12C(int lightId); /* 0x12C */ /* hand: alch5 */
     virtual bool vfunc130(int lightId, bool enabled); /* alch122: bool, true when the light ends in the wanted state (false: no free hardware slot) */ /* 0x130 signature from 1027D0's calls */ /* hand: vtab8 (func_001B9650) */
@@ -163,10 +163,10 @@ public:
     virtual void vfunc1A4(const igVec4f& color); /* 0x1A4 */ /* hand: alch82, sets a material colour */
     virtual void vfunc1A8(igVec4f& color); /* 0x1A8 */ /* hand: alch19 */
     virtual void vfunc1AC(bool on); /* 0x1AC */ /* hand: alch19 */
-    virtual bool vfunc1B0(); /* 0x1B0 override; signature from igVisualContext */ /* hand: toolsfix6 */
+    virtual bool getMaterialSpecularState(); /* 0x1B0 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc1B4(const igVec4f& ambient, const igVec4f& diffuse, const igVec4f& specular, const igVec4f& emission, float shininess); /* 0x1B4 signature from 1027D0's calls */ /* hand: vtab8 (func_001BA820) */
     virtual void vfunc1B8(bool enabled); /* 0x1B8 signature from 1027D0's calls */ /* hand: vtab8 (func_001BCDF0) */
-    virtual bool vfunc1BC(); /* 0x1BC */ /* hand: alch5 */
+    virtual bool getNormalizeNormalsState(); /* 0x1BC */ /* hand: alch5 */
     virtual void vfunc1C0(void* arg); /* 0x1C0 */ /* hand: igref1 */
     virtual void vfunc1C4(igVec4f& color); /* 0x1C4 */ /* hand: alch19 */
     virtual void vfunc1C8(int unitID, bool enabled); /* 0x1C8 */ /* hand: igref1 */
@@ -181,7 +181,7 @@ public:
     virtual void vfunc1EC(); /* 0x1EC placeholder, signature unknown */
     virtual bool vfunc1F0(int texture, int arg2); /* 0x1F0 binds a texture; true on success */ /* hand: rename29 */
     virtual void vfunc1F4(int texture); /* 0x1F4 */ /* hand: alch19 */
-    virtual int vfunc1F8(); /* 0x1F8 override; signature from igVisualContext */ /* hand: toolsfix6 */
+    virtual int getCurrentTex(); /* 0x1F8 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc1FC(int texId); /* 0x1FC signature from 1027D0's calls */ /* hand: vtab8 (func_001C4250) */
     virtual void freeTexture(int texture); /* 0x200 */ /* hand: igref1 */
     virtual void loadTexture(int texture, igImage* image); /* 0x204 */ /* hand: igref1 */
@@ -195,7 +195,7 @@ public:
     virtual void vfunc224(int texture, int on); /* 0x224 */ /* hand: igref1 */
     virtual int vfunc228(int texture); /* 0x228 */ /* hand: alch19 */
     virtual int vfunc22C(); /* 0x22C */ /* hand: alch19 */
-    virtual void vfunc238(bool on); /* 0x238 */ /* hand: alch19 */
+    virtual void setDitherState(bool on); /* 0x238 */ /* hand: alch19 */
     virtual void vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode); /* 0x23C signature from 1027D0's calls */ /* hand: vtab8 (func_001BE190) */
     virtual IG_GFX_PIXEL_PIPELINE_MODE vfunc240(); /* 0x240 */ /* hand: alch5 */
     virtual void vfunc244(int unitID, int function); /* 0x244 hand: alch65, func_001C4FB0 uses two arguments */
@@ -203,7 +203,7 @@ public:
     virtual void vfunc24C(int unitID, unsigned int mode, int texCoordIndex); /* 0x24C signature from 1027D0's calls */ /* hand: vtab8 (func_001C51C0) */
     virtual void vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex); /* 0x250 */ /* hand: alch5 */
     virtual void vfunc254(bool enabled); /* 0x254 */ /* hand: igref1 */
-    virtual bool vfunc258(); /* 0x258 */ /* hand: alch5 */
+    virtual bool getBlendingEnabled(); /* 0x258 */ /* hand: alch5 */
     virtual void vfunc25C(int arg); /* 0x25C */ /* hand: igref1 */
     virtual IG_GFX_BLENDING_FUNCTION vfunc260(); /* 0x260 */ /* hand: alch5 */
     virtual void vfunc264(int arg); /* 0x264 */ /* hand: igref1 */
@@ -212,9 +212,9 @@ public:
     virtual void vfunc270(bool enabled); /* 0x270 signature from 1027D0's calls */ /* hand: vtab8 (func_001BD910) */
     virtual bool vfunc274(); /* 0x274 */ /* hand: alch5 */
     virtual void vfunc278(int value); /* 0x278 */ /* hand: alch19 */
-    virtual unsigned int vfunc27C(); /* 0x27C */ /* hand: alch5 */
+    virtual unsigned int getStencilRefVal(); /* 0x27C */ /* hand: alch5 */
     virtual void vfunc280(IG_GFX_STENCIL_FUNCTION func); /* 0x280 signature from 1027D0's calls */ /* hand: vtab8 (func_001BD9D0) */
-    virtual IG_GFX_STENCIL_FUNCTION vfunc284(); /* 0x284 */ /* hand: alch5 */
+    virtual IG_GFX_STENCIL_FUNCTION getStencilFunc(); /* 0x284 */ /* hand: alch5 */
     virtual void vfunc288(IG_GFX_STENCIL_OPERATION stenFail, IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail); /* 0x288 signature from 1027D0's calls */ /* hand: vtab8 (func_001BDA90) */
     virtual void vfunc28C(); /* 0x28C placeholder, signature unknown */
     virtual void vfunc290(unsigned int readMask); /* 0x290 */ /* hand: alch24 */
@@ -232,9 +232,9 @@ public:
     virtual void vfunc2C0(igVec4f* colour); /* 0x2C0 the clear colour unpacked by func_001DCC60 */ /* hand: alch19, rename15 */
     virtual unsigned int vfunc2C4(); /* 0x2C4 */ /* hand: alch5 */
     virtual void vfunc2C8(float depth); /* 0x2C8 signature from 1027D0's calls */ /* hand: vtab8 (func_001B3320) */
-    virtual float vfunc2CC(); /* 0x2CC */ /* hand: alch5 */
-    virtual void vfunc2D0(unsigned int arg); /* 0x2D0 override; signature from igVisualContext */ /* hand: toolsfix6 */
-    virtual unsigned int vfunc2D4(); /* 0x2D4 */ /* hand: alch5 */
+    virtual float getClearDepth(); /* 0x2CC */ /* hand: alch5 */
+    virtual void setClearStencil(unsigned int arg); /* 0x2D0 override; signature from igVisualContext */ /* hand: toolsfix6 */
+    virtual unsigned int getClearStencil(); /* 0x2D4 */ /* hand: alch5 */
     virtual void vfunc2D8(int x, int y, int w, int h, float nearZ, float farZ); /* 0x2D8 signature from 1027D0's calls */ /* hand: vtab8 (func_001B2FF0) */
     virtual void vfunc2DC(int* x, int* y, int* w, int* h); /* 0x2DC override; signature from igVisualContext */ /* hand: alch8 */
     virtual void vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ, float* farZ); /* 0x2E0 */ /* hand: alch5 */
@@ -260,44 +260,44 @@ public:
     virtual void vfunc338(int unitID, bool enabled); /* 0x338 signature from 1027D0's calls */ /* hand: vtab8 (func_001BCB20) */
     virtual bool vfunc33C(int unitID); /* 0x33C */ /* hand: alch5 */
     virtual void vfunc340(bool begin); /* 0x340 1 before a render list is built, 0 after */ /* hand: igref1 */
-    virtual bool vfunc344(); /* 0x344 */ /* hand: alch5 */
+    virtual bool getVertexBlendingEnabled(); /* 0x344 */ /* hand: alch5 */
     virtual void vfunc354(int mask); /* 0x354 */ /* hand: alch176 */
     virtual void vfunc358(bool enabled); /* 0x358 */ /* hand: igref1 */
-    virtual bool vfunc35C(); /* 0x35C */ /* hand: alch5 */
+    virtual bool getAlphaEnable(); /* 0x35C */ /* hand: alch5 */
     virtual void vfunc360(IG_GFX_ALPHA_FUNCTION func); /* 0x360 */ /* hand: alch19 */
-    virtual IG_GFX_ALPHA_FUNCTION vfunc364(); /* 0x364 */ /* hand: alch5 */
+    virtual IG_GFX_ALPHA_FUNCTION getAlphaFunc(); /* 0x364 */ /* hand: alch5 */
     virtual void vfunc368(float arg); /* 0x368 */ /* hand: igref1 */
-    virtual float vfunc36C(); /* 0x36C */ /* hand: alch5 */
+    virtual float getAlphaVal(); /* 0x36C */ /* hand: alch5 */
     virtual void vfunc370(bool enabled); /* 0x370 signature from 1027D0's calls */ /* hand: vtab8 (func_001BD3C0) */
-    virtual bool vfunc374(); /* 0x374 */ /* hand: alch5 */
+    virtual bool getClippingEnable(); /* 0x374 */ /* hand: alch5 */
     virtual void vfunc378(bool red, bool green, bool blue, bool alpha); /* 0x378 */ /* hand: alch19 */
     virtual void vfunc37C(bool* red, bool* green, bool* blue, bool* alpha); /* 0x37C */ /* hand: alch5 */
     virtual void vfunc380(unsigned int mode); /* 0x380 signature from 1027D0's calls */ /* hand: vtab8 (func_001BD4E0) */
-    virtual IG_GFX_SHADING_MODE vfunc384(); /* 0x384 */ /* hand: alch5 */
+    virtual IG_GFX_SHADING_MODE getShadingMode(); /* 0x384 */ /* hand: alch5 */
     virtual void vfunc388(bool enabled); /* 0x388 signature from 1027D0's calls */ /* hand: vtab8 (func_001BD560) */
-    virtual bool vfunc38C(); /* 0x38C */ /* hand: alch5 */
+    virtual bool getCullFaceEnable(); /* 0x38C */ /* hand: alch5 */
     virtual void vfunc390(IG_GFX_CULL_FACE_MODE mode); /* 0x390 signature from 1027D0's calls */ /* hand: vtab8 (func_001BD600) */
-    virtual IG_GFX_CULL_FACE_MODE vfunc394(); /* 0x394 */ /* hand: alch5 */
+    virtual IG_GFX_CULL_FACE_MODE getCullFaceMode(); /* 0x394 */ /* hand: alch5 */
     virtual void vfunc398(bool enabled); /* 0x398 signature from 1027D0's calls */ /* hand: vtab8 (func_001BD6B0) */
-    virtual bool vfunc39C(); /* 0x39C */ /* hand: alch5 */
+    virtual bool getDepthTestEnable(); /* 0x39C */ /* hand: alch5 */
     virtual void vfunc3A0(int func); /* 0x3A0 stores 0x500, then derives 0x384 from 0x37C */ /* hand: rename15 */
-    virtual int vfunc3A4(); /* 0x3A4 override; signature from igVisualContext */ /* hand: toolsfix6 */
+    virtual int getDepthTestFunc(); /* 0x3A4 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc3A8(bool on); /* 0x3A8 */ /* hand: alch19 */
-    virtual bool vfunc3AC(); /* 0x3AC */ /* hand: alch5 */
+    virtual bool getDepthWrite(); /* 0x3AC */ /* hand: alch5 */
     virtual void vfunc3B0(int mode); /* 0x3B0 */ /* hand: alch19 */
-    virtual int vfunc3B4(); /* 0x3B4 override; signature from igVisualContext */ /* hand: toolsfix6 */
+    virtual int getRenderMode(); /* 0x3B4 override; signature from igVisualContext */ /* hand: toolsfix6 */
     virtual void vfunc3B8(bool enabled); /* 0x3B8 signature from 1027D0's calls */ /* hand: vtab8 (func_001BDBB0) */
-    virtual bool vfunc3BC(); /* 0x3BC */ /* hand: alch5 */
+    virtual bool getFogEnable(); /* 0x3BC */ /* hand: alch5 */
     virtual void vfunc3C0(float density); /* 0x3C0 signature from 1027D0's calls */ /* hand: vtab8 (func_001BDC30) */
-    virtual float vfunc3C4(); /* 0x3C4 */ /* hand: alch5 */
+    virtual float getFogDensity(); /* 0x3C4 */ /* hand: alch5 */
     virtual void vfunc3C8(unsigned int mode); /* 0x3C8 signature from 1027D0's calls */ /* hand: vtab8 (func_001BDCA0) */
-    virtual IG_GFX_FOG_MODE vfunc3CC(); /* 0x3CC */ /* hand: alch5 */
+    virtual IG_GFX_FOG_MODE getFogMode(); /* 0x3CC */ /* hand: alch5 */
     virtual void vfunc3D0(const igVec4f& color); /* 0x3D0 signature from 1027D0's calls */ /* hand: vtab8 (func_001BDD10) */
     virtual void vfunc3D4(igVec4f& color); /* 0x3D4 */ /* hand: alch5 */
     virtual void vfunc3D8(float nearVal); /* 0x3D8 signature from 1027D0's calls */ /* hand: vtab8 (func_001BDE00) */
-    virtual float vfunc3DC(); /* 0x3DC */ /* hand: alch5 */
+    virtual float getFogNear(); /* 0x3DC */ /* hand: alch5 */
     virtual void vfunc3E0(float farVal); /* 0x3E0 signature from 1027D0's calls */ /* hand: vtab8 (func_001BDE70) */
-    virtual float vfunc3E4(); /* 0x3E4 */ /* hand: alch5 */
+    virtual float getFogFar(); /* 0x3E4 */ /* hand: alch5 */
     virtual igResult vfunc3E8(const struct igPsx2VideoMode* mode); /* 0x3E8 */ /* hand: alch114 sets the video mode */
     virtual void vfunc3EC(struct igPsx2VideoMode* out); /* 0x3EC */ /* hand: alch19 */
     virtual bool vfunc3F0(int state, bool enable); /* 0x3F0 enables a state when 0x3F8 accepts it, returning 0x3F8's answer */ /* hand: rename15 */

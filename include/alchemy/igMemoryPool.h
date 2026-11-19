@@ -47,7 +47,7 @@ public:
     virtual igResult vfunc84(unsigned long size) = 0; /* 0x84 */ /* hand: alch20 */
     virtual unsigned long vfunc88() = 0; /* 0x88 */ /* hand: alch20 */
     virtual igResult vfunc8C(unsigned short alignment) = 0; /* 0x8C */ /* hand: alch20 */
-    virtual unsigned short vfunc90() = 0; /* 0x90 */ /* hand: alch10 */
+    virtual unsigned short getAlignment() = 0; /* 0x90 */ /* hand: alch10 */
     virtual igResult vfunc94(unsigned int elementSize) = 0; /* 0x94 */ /* hand: alch20 */
     virtual unsigned int vfunc98() = 0; /* 0x98 */ /* hand: alch10 */
     virtual igResult vfunc9C(unsigned long size) = 0; /* 0x9C */ /* hand: alch20 */

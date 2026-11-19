@@ -482,7 +482,7 @@ static inline void *UnkVoice373_object(UnkVoice373 *voice) {
     }
     switch (voice->kind) {
     case 0:
-        return D_004FE0D0->units[index];
+        return g_layer2d->units[index];
     case 1:
         return &D_005032D0->entries[index];
     case 2:
@@ -502,7 +502,7 @@ static inline void UnkVoice373_setParent(UnkVoice373 *voice, void *parent) {
     }
     switch (voice->kind) {
     case 0:
-        ((UnkParented *)D_004FE0D0->units[index])->parent = parent;
+        ((UnkParented *)g_layer2d->units[index])->parent = parent;
         break;
     case 1:
         ((UnkParented *)&D_005032D0->entries[index])->parent = parent;

@@ -671,7 +671,7 @@ extern "C" void func_002B02D0(UnkLight *light, s32 flip);
 extern "C" void func_002B0360(UnkLight *light, s32 flip);
 
 /* Replaces (mode < 0), sets (mode > 0) or clears (mode 0) the light's flag bits 16-30 given
- * in `bits`, then applies the changed bits (as func_0031C4C0 does for a unit). */
+ * in `bits`, then applies the changed bits (as layer2d_unit_set_flags does for a unit). */
 extern "C" void func_0033EA00(UnkLight *light, u32 bits, s32 mode) {
     if (light->flags & 1) {
         if (mode < 0) {

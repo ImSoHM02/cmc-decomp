@@ -65,8 +65,8 @@ extern "C" {
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
-s32 func_003189D0(u16 first, u16 count);
-s32 func_00318890(u16 flag);
+s32 flag_get_number(u16 first, u16 count);
+s32 flag_test(u16 flag);
 void *operator_new(u32 size);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
@@ -295,7 +295,7 @@ s32 func_0034B050(MsgBuf *pkt, MsgBuf *text) {
         font = msg_window_init(mem, 0x140, 0x40);
     }
     if (who == 0) {
-        if ((u16)func_003189D0(0x445, 2) == 2) {
+        if ((u16)flag_get_number(0x445, 2) == 2) {
             width = msg_line_width(font, D_00490680, 0);
         } else {
             width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, msg0, 0), 0);
@@ -304,7 +304,7 @@ s32 func_0034B050(MsgBuf *pkt, MsgBuf *text) {
         pkt->data[pkt->writePos++] = 0x9D;
         pkt->data[pkt->writePos++] = 0x9D;
     } else {
-        if ((u16)func_003189D0(0x445, 2) == 2) {
+        if ((u16)flag_get_number(0x445, 2) == 2) {
             width = msg_line_width(font, D_004906D4, 0);
         } else {
             width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, msg1, 0), 0);
@@ -329,7 +329,7 @@ s32 func_0034B050(MsgBuf *pkt, MsgBuf *text) {
     pkt->data[pkt->writePos++] = D_00424260[D_004906B9[who * 0x54]];
     msg_buf_put_digits(pkt, g_battle_state.players[who].unk04, 3);
     if (who == 0) {
-        if ((u16)func_003189D0(0x445, 2) == 2) {
+        if ((u16)flag_get_number(0x445, 2) == 2) {
             msg_buf_put_u16(pkt, 0x3F);
             msg_buf_put_text(text, D_00490680);
             text->data[text->writePos++] = 0x1F;
@@ -337,7 +337,7 @@ s32 func_0034B050(MsgBuf *pkt, MsgBuf *text) {
             msg_buf_put_u16(pkt, msg0);
         }
     } else {
-        if ((u16)func_003189D0(0x445, 2) == 2) {
+        if ((u16)flag_get_number(0x445, 2) == 2) {
             msg_buf_put_u16(pkt, 0x3F);
             msg_buf_put_text(text, D_004906D4);
             text->data[text->writePos++] = 0x1F;
@@ -357,7 +357,7 @@ s32 func_0034B050(MsgBuf *pkt, MsgBuf *text) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034B490);
 
 s32 func_0034BA70(MsgBuf *pkt) {
-    if (func_00318890(0x441) != 0 || func_00318890(0x4A7) != 0) {
+    if (flag_test(0x441) != 0 || flag_test(0x4A7) != 0) {
         pkt->data[pkt->writePos++] = 1;
     } else {
         pkt->data[pkt->writePos++] = 0;
@@ -414,7 +414,7 @@ s32 func_0034C400(MsgBuf *pkt) {
 }
 
 s32 func_0034C5D0(MsgBuf *pkt) {
-    if (func_00318890(0x43C) != 0) {
+    if (flag_test(0x43C) != 0) {
         pkt->data[pkt->writePos++] = 0xAD;
     } else {
         pkt->data[pkt->writePos++] = 0xAC;
@@ -849,7 +849,7 @@ s32 func_0034F840(void) {
 }
 
 s32 func_0034F850(MsgBuf *pkt) {
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = 5;
         return 1;
     } else {
@@ -1091,7 +1091,7 @@ s32 func_00351630(MsgBuf *pkt) {
             msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0x128);
             msg_buf_put_u16(pkt, 0x70);
             msg_buf_put_u16(pkt, 0x24D);
-            if ((u16)func_003189D0(0x445, 2) == 2) {
+            if ((u16)flag_get_number(0x445, 2) == 2) {
                 pkt->data[pkt->writePos++] = 4;
             } else {
                 pkt->data[pkt->writePos++] = 5;
@@ -1117,7 +1117,7 @@ s32 func_00351630(MsgBuf *pkt) {
             msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xC8);
             msg_buf_put_u16(pkt, 0x128);
             msg_buf_put_u16(pkt, 0x25D);
-            if ((u16)func_003189D0(0x445, 2) == 2) {
+            if ((u16)flag_get_number(0x445, 2) == 2) {
                 pkt->data[pkt->writePos++] = 4;
             } else {
                 pkt->data[pkt->writePos++] = 5;
@@ -1179,7 +1179,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351EA0);
 
 s32 func_00352410(MsgBuf *pkt, MsgBuf *text) {
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
         msg_buf_put_text(text, D_00490680);
         text->data[text->writePos++] = 0x1F;
@@ -1293,7 +1293,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", textbuf_put_digits5);
 
 s32 func_00353000(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 0;
-    if (func_00318890(0x463) != 0) {
+    if (flag_test(0x463) != 0) {
         pkt->data[pkt->writePos++] = 1;
     } else {
         pkt->data[pkt->writePos++] = 0;

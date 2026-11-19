@@ -84,7 +84,7 @@ void *func_002B1EA0(s32 handle);
 s32 func_002B1F30(s32 handle);
 s32 func_002FF960(void);
 void func_002FFAC0(void);
-s32 func_00318890(u16 flag);
+s32 flag_test(u16 flag);
 void flag_clear(u16 flag);
 void func_00378140(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
 void func_003782D0(u8 side, u16 x, u16 y, UnkColor *color);
@@ -281,7 +281,7 @@ s32 script_op_416200_4(void) {
             func_002FFAC0();
             g_script_data.step++;
         }
-        if (func_00318890(0x48C) && !func_002FF960() && !(panel->timer <= 190.0f)) {
+        if (flag_test(0x48C) && !func_002FF960() && !(panel->timer <= 190.0f)) {
             panel->b54_0 = 1;
         }
         break;

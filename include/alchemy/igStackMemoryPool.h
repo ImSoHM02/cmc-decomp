@@ -43,7 +43,7 @@ public:
     virtual igResult vfunc84(unsigned long size); /* 0x84 */ /* hand: alch20 */
     virtual unsigned long vfunc88(); /* 0x88 */ /* hand: alch20 */
     virtual igResult vfunc8C(unsigned short alignment); /* 0x8C */ /* hand: alch20 */
-    virtual unsigned short vfunc90(); /* 0x90 override; signature from igMemoryPool */ /* hand: toolsfix6 */
+    virtual unsigned short getAlignment(); /* 0x90 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc94(unsigned int elementSize); /* 0x94 */ /* hand: alch20 */
     virtual unsigned int vfunc98(); /* 0x98 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc9C(unsigned long size); /* 0x9C */ /* hand: alch20 */

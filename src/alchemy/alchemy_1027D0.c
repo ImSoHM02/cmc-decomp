@@ -4003,8 +4003,8 @@ void igAlphaFunctionAttr::vfunc58(igVisualContext* context) {
 }
 
 void igAlphaFunctionAttr::vfunc60(igVisualContext* context) {
-    setFunc(context->vfunc364());
-    setRefValue(context->vfunc36C());
+    setFunc(context->getAlphaFunc());
+    setRefValue(context->getAlphaVal());
 }
 
 void igAlphaFunctionAttr::setRefValue(float refValue) {
@@ -4020,7 +4020,7 @@ void igAlphaStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igAlphaStateAttr::vfunc60(igVisualContext* context) {
-    setEnabled(context->vfunc35C());
+    setEnabled(context->getAlphaEnable());
 }
 
 void igAlphaStateAttr::setEnabled(bool enabled) {
@@ -4238,7 +4238,7 @@ void igBlendStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igBlendStateAttr::vfunc60(igVisualContext* context) {
-    setEnabled(context->vfunc258());
+    setEnabled(context->getBlendingEnabled());
 }
 
 void igBlendStateAttr::setEnabled(bool enabled) {
@@ -4248,15 +4248,15 @@ void igBlendStateAttr::setEnabled(bool enabled) {
 void igClearAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2C8(_depthF);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2BC(_colorPacked);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2D0(_stencil);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setClearStencil(_stencil);
     if (_clearMode) {
         ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2B4(_clearMode);
     }
 }
 
 void igClearAttr::vfunc60(igVisualContext* context) {
-    _stencil = context->vfunc2D4();
-    float depth = context->vfunc2CC();
+    _stencil = context->getClearStencil();
+    float depth = context->getClearDepth();
     _depth = depth;
     _depthF = depth;
     _colorPacked = context->vfunc2C4();
@@ -4279,7 +4279,7 @@ void igClippingStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igClippingStateAttr::vfunc60(igVisualContext* context) {
-    setEnabled(context->vfunc374());
+    setEnabled(context->getClippingEnable());
 }
 
 void igClippingStateAttr::setEnabled(bool enabled) {
@@ -4329,8 +4329,8 @@ void igColorMaskAttr::vfunc60(igVisualContext* context) {
 }
 
 void igCullFaceAttr::vfunc60(igVisualContext* context) {
-    setEnabled(context->vfunc38C());
-    setMode(context->vfunc394());
+    setEnabled(context->getCullFaceEnable());
+    setMode(context->getCullFaceMode());
 }
 
 void igCullFaceAttr::setMode(IG_GFX_CULL_FACE_MODE mode) {
@@ -4347,7 +4347,7 @@ void igCullFaceAttr::vfunc58(igVisualContext* context) {
 }
 
 void igDepthStateAttr::vfunc60(igVisualContext* context) {
-    setEnabled(context->vfunc39C());
+    setEnabled(context->getDepthTestEnable());
 }
 
 void igDepthStateAttr::setEnabled(bool enabled) {
@@ -4363,7 +4363,7 @@ void igDepthWriteStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igDepthWriteStateAttr::vfunc60(igVisualContext* context) {
-    setEnabled(context->vfunc3AC());
+    setEnabled(context->getDepthWrite());
 }
 
 void igDepthWriteStateAttr::setEnabled(bool enabled) {
@@ -4404,13 +4404,13 @@ void igFogAttr::vfunc58(igVisualContext* context) {
 }
 
 void igFogAttr::vfunc60(igVisualContext* context) {
-    _mode = context->vfunc3CC();
-    _density = context->vfunc3C4();
+    _mode = context->getFogMode();
+    _density = context->getFogDensity();
     igVec4f color;
     context->vfunc3D4(color);
     _color = color;
-    float farVal = context->vfunc3E4();
-    _nearVal = context->vfunc3DC();
+    float farVal = context->getFogFar();
+    _nearVal = context->getFogNear();
     _farVal = farVal;
 }
 
@@ -4419,7 +4419,7 @@ void igFogStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igFogStateAttr::vfunc60(igVisualContext* context) {
-    setEnabled(context->vfunc3BC());
+    setEnabled(context->getFogEnable());
 }
 
 void igFogStateAttr::setEnabled(bool enabled) {
@@ -5151,7 +5151,7 @@ void igLightingStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igLightingStateAttr::vfunc60(igVisualContext* context) {
-    setEnabled(context->vfunc124());
+    setEnabled(context->getLightingEnabled());
 }
 
 void igLightingStateAttr::setEnabled(bool enabled) {
@@ -5296,10 +5296,10 @@ void igNormalizeNormalsStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igNormalizeNormalsStateAttr::vfunc60(igVisualContext* context) {
-    _enabled = context->vfunc1BC();
+    _enabled = context->getNormalizeNormalsState();
 }
 
-float igParticleArray::vfunc8C() {
+float igParticleArray::getParticleLifeEnd() {
     return _particleLifeEnd;
 }
 
@@ -5354,7 +5354,7 @@ void igRenderListAttr::vfunc68() {
     _vc = NULL;
 }
 
-IG_GFX_SCISSOR_TYPE igVisualContext::vfunc2F0() {
+IG_GFX_SCISSOR_TYPE igVisualContext::getScissorType() {
     return _scissorType;
 }
 
@@ -5363,14 +5363,14 @@ void igShadeModelAttr::vfunc58(igVisualContext* context) {
 }
 
 void igShadeModelAttr::vfunc60(igVisualContext* context) {
-    setMode(context->vfunc384());
+    setMode(context->getShadingMode());
 }
 
 void igShadeModelAttr::setMode(IG_GFX_SHADING_MODE mode) {
     _mode = mode;
 }
 
-void igPointSpriteExt::vfunc80(IG_GFX_SPRITE_SIZE_SPACE arg) {
+void igPointSpriteExt::setSpriteSizeSpace(IG_GFX_SPRITE_SIZE_SPACE arg) {
     _spriteSizeSpace = arg;
 }
 
@@ -5383,8 +5383,8 @@ void igStencilFunctionAttr::vfunc58(igVisualContext* context) {
 }
 
 void igStencilFunctionAttr::vfunc60(igVisualContext* context) {
-    setRefVal(context->vfunc27C());
-    setFunc(context->vfunc284());
+    setRefVal(context->getStencilRefVal());
+    setFunc(context->getStencilFunc());
 }
 
 void igStencilFunctionAttr::setFunc(IG_GFX_STENCIL_FUNCTION func) {
@@ -6015,7 +6015,7 @@ void igVertexBlendStateAttr::vfunc58(igVisualContext* context) {
 }
 
 void igVertexBlendStateAttr::vfunc60(igVisualContext* context) {
-    setEnabled(context->vfunc344());
+    setEnabled(context->getVertexBlendingEnabled());
 }
 
 void igVertexBlendStateAttr::setEnabled(bool enabled) {
@@ -6131,7 +6131,7 @@ igTextureFunctionAttr::TEXTURE_STAGE_TYPE igTextureFunctionAttr::vfunc7C() {
     return _type;
 }
 
-void igTextureFunctionAttr::vfunc80(TEXTURE_FUNCTION_TYPE arg) {
+void igTextureFunctionAttr::setFunctionType(TEXTURE_FUNCTION_TYPE arg) {
     _functionType = arg;
 }
 
@@ -6151,7 +6151,7 @@ void igTextureAttr::vfunc7C(IG_GFX_TEXTURE_FILTER arg) {
     _minFilter = arg;
 }
 
-void igTextureAttr::vfunc80(IG_GFX_TEXTURE_WRAP arg) {
+void igTextureAttr::setWrapS(IG_GFX_TEXTURE_WRAP arg) {
     _wrapS = arg;
 }
 
@@ -6221,11 +6221,11 @@ void igStencilFunctionAttr::vfunc88(IG_GFX_STENCIL_OPERATION* stenFailOp, IG_GFX
     *stenPassZFailOp = _stenPassZFailOp;
 }
 
-void igStencilFunctionAttr::vfunc8C(unsigned int arg) {
+void igStencilFunctionAttr::setReadMask(unsigned int arg) {
     _readMask = arg;
 }
 
-void igStencilFunctionAttr::vfunc90(unsigned int arg) {
+void igStencilFunctionAttr::setWriteMask(unsigned int arg) {
     _writeMask = arg;
 }
 

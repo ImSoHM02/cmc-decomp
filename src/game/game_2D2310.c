@@ -113,8 +113,8 @@ extern UnkPair D_004157A8;
 extern u8 g_pads;
 extern u8 D_004866A8;
 u8 *func_0032A880(UnkActor *actor, s32 kind);
-s32 func_00318890(u16 flag);
-s32 func_003189D0(u16 start, u16 count);
+s32 flag_test(u16 flag);
+s32 flag_get_number(u16 start, u16 count);
 s32 actor_find_by_owner(s32 owner, s32 start);
 s32 func_0032B590(UnkActor *actor);
 s32 func_0032B5F0(UnkActor *actor);
@@ -957,12 +957,12 @@ s32 script_op_4157B0_1(void) {
         UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && (actor->flags & 2)) {
-            if (func_00318890(0x49A) != 0) {
+            if (flag_test(0x49A) != 0) {
                 if (i == D_00503230.current) {
                     continue;
                 }
-            } else if (func_00318890(0x481) != 0) {
-                if (func_00318890(0x4A3) != 0) {
+            } else if (flag_test(0x481) != 0) {
+                if (flag_test(0x4A3) != 0) {
                     if (actor == D_004FE0E0.attacker || actor == D_004FE0E0.target) {
                         continue;
                     }
@@ -1076,7 +1076,7 @@ s32 script_op_4157B0_4(void) {
             s32 entryIndex = func_0032A880(&g_board_actors[(u8)actor_resolve_code(code, 0)], kind)[index];
 
             if (entryIndex != 0xFF) {
-                if (func_00318890(0x4AC) == 0) {
+                if (flag_test(0x4AC) == 0) {
                     entryIndex = stage_entry_create(g_stage, -1, func_0033A760(g_stage->entries[entryIndex]), -2, 0, 0, 0x20000000);
                 } else {
                     func_00338610(g_stage->entries[entryIndex], 0x01000000, 1);
@@ -1157,7 +1157,7 @@ s32 script_op_4157B0_8(void) {
     rot[3] = 1.0f;
     func_002B0870(actor, rot, 0, 0);
     if (g_script_data.step == 0 && g_settings.bit2) {
-        if ((u16)func_003189D0(0x445, 2) == 2) {
+        if ((u16)flag_get_number(0x445, 2) == 2) {
             if (actor->info->owner == 0) {
                 pad_vibrate(&g_pads, 0, 0x0EE6B280, 0xFF);
             } else {
@@ -1655,7 +1655,7 @@ s32 script_op_4157B0_20(void) {
         __dt__10UnkIntListFv(list, -1);
         return 1;
     }
-    if (func_00318890(0x476) == 0) {
+    if (flag_test(0x476) == 0) {
         g_script_data.pos += (s16)((op[9] << 8) | op[8]);
         g_script_data.pos += 8;
         __dt__10UnkIntListFv(list, -1);

@@ -62,12 +62,12 @@ public:
     virtual void vfuncDC(int channel, int mode); /* 0xDC channel bit 8/4/2/1 tested against the 0x48 mask; mode 2/3 stored and the channel's igVec3fList made or dropped (alch383) */ /* hand: rename38 */
     virtual void vfuncE0(unsigned char drivenChannels); /* 0xE0 stores _drivenChannels and makes or drops the channel lists (alch394) */ /* hand: rename41 */
     virtual int vfuncE4(int channel); /* 0xE4 */ /* hand: alch14 */
-    virtual unsigned char vfuncE8(); /* 0xE8 */ /* hand: alch9 */
+    virtual unsigned char getDrivenChannels(); /* 0xE8 */ /* hand: alch9 */
     virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out); /* 0xEC sets key index's in and out tangents in the list of the driven channel bit (8/4/2/1) */ /* hand: rename45 */
-    virtual void vfuncF0(long offset); /* 0xF0 */ /* hand: alch9 */
+    virtual void setKeyframeTimeOffset(long offset); /* 0xF0 */ /* hand: alch9 */
     virtual long vfuncF4(); /* 0xF4 */ /* hand: alch9 */
-    virtual void vfuncF8(long duration); /* 0xF8 */ /* hand: alch9 */
-    virtual long vfuncFC(); /* 0xFC */ /* hand: alch14 */
+    virtual void setAnimationDuration(long duration); /* 0xF8 */ /* hand: alch9 */
+    virtual long getAnimationDuration(); /* 0xFC */ /* hand: alch14 */
     virtual void vfunc100(); /* 0x100 placeholder, signature unknown */
     virtual void vfunc104(); /* 0x104 */ /* hand: alch9 */
     virtual void vfunc108(); /* 0x108 */ /* hand: alch9 */

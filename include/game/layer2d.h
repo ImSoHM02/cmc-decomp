@@ -4,7 +4,7 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 
-/* The 2D layer D_004FE0D0 (docs/game-engine.md 3.14-3.17): 0x500 unit pointers and 0x140 model
+/* The 2D layer g_layer2d (docs/game-engine.md 3.14-3.17): 0x500 unit pointers and 0x140 model
  * pointers. game_317E20 constructs it, frees its units and models and runs its frame;
  * game_31DE60 creates it and draws its units; game_30A050 (glyphs) and game_36EB00 (sounds
  * shown as units) make units on it. C++ only (a model holds igRefs). */
@@ -23,9 +23,9 @@ typedef struct UnkLayerVec2 {
     /* 0x04 */ f32 y;
 } UnkLayerVec2;
 
-/* A sprite of a model (0x60, a model's table at 0x24): its four corners (func_0031B470),
+/* A sprite of a model (0x60, a model's table at 0x24): its four corners (sprite_record_init),
  * texture coordinates and pivot. */
-typedef struct UnkModelRecord {
+typedef struct SpriteRecord {
     /* 0x00 */ UnkLayerVec4 pos[4];
     /* 0x40 */ f32 u0;
     /* 0x44 */ f32 v0;
@@ -33,20 +33,20 @@ typedef struct UnkModelRecord {
     /* 0x4C */ f32 v1;
     /* 0x50 */ f32 px;
     /* 0x54 */ f32 py;
-    /* 0x58 */ u16 id; /* sprite id, the default of a unit's spriteId (func_0031CEE0) */
+    /* 0x58 */ u16 id; /* sprite id, the default of a unit's spriteId (layer2d_unit_set_sprite_id) */
     /* 0x5A */ char pad5A[2];
     /* 0x5C */ s32 index;
-} UnkModelRecord;
+} SpriteRecord;
 
-/* A model (0x58): textures and sprite records loaded from one file (func_0031B730). */
-typedef struct UnkModel {
-    /* 0x00 */ u32 flags; /* bits 13-15 (0xE000): the release state (func_0031D720, func_0031DE60) */
-    /* 0x04 */ s32 key; /* -1: none (func_0031D7E0 looks models up by it) */
+/* A model (0x58): textures and sprite records loaded from one file (layer2d_model_init). */
+typedef struct Layer2DModel {
+    /* 0x00 */ u32 flags; /* bits 13-15 (0xE000): the release state (layer2d_model_release, func_0031DE60) */
+    /* 0x04 */ s32 key; /* -1: none (layer2d_unit_create looks models up by it) */
     /* 0x08 */ s32 refs;
     /* 0x0C */ igRef<igImage> images[4];
     /* 0x1C */ igObjectRef objectList;
     /* 0x20 */ igObject **objects;
-    /* 0x24 */ UnkModelRecord *records;
+    /* 0x24 */ SpriteRecord *records;
     /* 0x28 */ char pad28[4];
     /* 0x2C */ s32 textureCount;
     /* 0x30 */ s32 textures[4]; /* the textures' handles in the visual context */
@@ -55,7 +55,7 @@ typedef struct UnkModel {
     /* 0x44 */ u16 objectCount; /* CLUTs */
     /* 0x46 */ u16 widths[4];
     /* 0x4E */ u16 heights[4];
-} UnkModel;
+} Layer2DModel;
 
 typedef struct UnkRGBA {
     u8 r, g, b, a;
@@ -63,13 +63,13 @@ typedef struct UnkRGBA {
 
 /* One of a unit's four colour channels (game10's UnkColorNode): func_0031F700 sets one,
  * func_0031FA20 all four; bit 0 of `bits` marks it dirty and is copied into bit 1 each frame
- * (func_0031C5A0); colornode_get_color scales the colour by the parent's (RGB by parent / 205,
+ * (layer2d_unit_update); colornode_get_color scales the colour by the parent's (RGB by parent / 205,
  * alpha by parent / 128). */
-typedef struct UnkChannel {
+typedef struct ColorChannel {
     /* 0x00 */ UnkRGBA color;
     /* 0x04 */ u32 bits;
-    /* 0x08 */ struct UnkChannel *parent;
-} UnkChannel;
+    /* 0x08 */ struct ColorChannel *parent;
+} ColorChannel;
 
 /* A unit's 0x10-byte value block (func_0031EC00 makes it; func_0031EFE0, func_0031F010). */
 typedef struct UnkUnitBlock {
@@ -81,20 +81,20 @@ typedef struct UnkUnitBlock {
 
 /* A 2D unit (0xE0): a pose (game_2AB7A0's functions take it), a sprite of a model, flags. Its
  * first 0xDC bytes are the range anim_find_in_range and func_002B6000 take. */
-typedef struct UnkUnit {
+typedef struct Layer2DUnit {
     /* 0x00 */ UnkLayerVec4 pos;
     /* 0x10 */ UnkLayerVec4 rot;
     /* 0x20 */ UnkLayerVec4 scale;
     /* 0x30 */ u32 dirty;
-    /* 0x34 */ struct UnkUnit *parent; /* its matrix and change bits apply to this unit */
+    /* 0x34 */ struct Layer2DUnit *parent; /* its matrix and change bits apply to this unit */
     /* 0x38 */ s32 key; /* sort key, -1 when new; the renderer's list node starts here */
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 hasBlock; /* 0 from the constructors, 1 once func_0031EC00 makes the block at 0xDC */
-    /* 0x44 */ struct UnkUnit *self;
+    /* 0x44 */ struct Layer2DUnit *self;
     /* 0x48 */ u32 flags; /* 0x8 shown, 0x80 updated, 0xE000 release state, 20-23 alignment,
                              28-30 the batch bits (func_0031DED0), 0x1000000 queued */
     /* 0x4C */ UnkLayerVec4 corners[4];
-    /* 0x8C */ UnkChannel channels[4];
+    /* 0x8C */ ColorChannel channels[4];
     /* 0xBC */ u16 model;
     /* 0xBE */ u16 record;
     /* 0xC0 */ u16 layer;
@@ -102,49 +102,49 @@ typedef struct UnkUnit {
     /* 0xC4 */ f32 scrollU;
     /* 0xC8 */ f32 scrollV;
     /* 0xCC */ UnkLayerVec2 offset;
-    /* 0xD4 */ s32 texture; /* the record's texture handle (func_0031CBC0) */
+    /* 0xD4 */ s32 texture; /* the record's texture handle (layer2d_unit_setup) */
     /* 0xD8 */ u8 type;
     /* 0xD9 */ char padD9[3];
     /* 0xDC */ UnkUnitBlock *block; /* first field after the range */
-} UnkUnit;
+} Layer2DUnit;
 
-/* The 2D layer (0x1904): func_0031EB70 allocates it, func_0031D580 constructs it. */
-typedef struct UnkLayer2D {
-    /* 0x0000 */ UnkUnit *units[0x500];
-    /* 0x1400 */ UnkModel *models[0x140];
+/* The 2D layer (0x1904): func_0031EB70 allocates it, layer2d_init constructs it. */
+typedef struct Layer2D {
+    /* 0x0000 */ Layer2DUnit *units[0x500];
+    /* 0x1400 */ Layer2DModel *models[0x140];
     /* 0x1900 */ u16 count;
     /* 0x1902 */ u16 vertexBase; /* a vertex base (func_0031DED0) */
-} UnkLayer2D;
+} Layer2D;
 
 extern "C" {
 
-extern UnkLayer2D *D_004FE0D0;
+extern Layer2D *g_layer2d;
 
 /* Units (game_317E20). */
-void func_0031C4C0(UnkUnit *unit, u32 bits, s32 mode);
-void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
-void func_0031CDB0(UnkUnit *unit, s32 channel, UnkRGBA *color, s32 frames, s32 packed);
-void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 frames, s32 packed);
-void func_0031CEE0(UnkUnit *unit, s32 value);
-void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
-void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target);
-void func_0031D1F0(UnkUnit *unit, UnkLayerVec4 *out);
-void func_0031D2A0(UnkUnit *unit, UnkLayerVec4 *out);
-void func_0031D490(UnkUnit *unit, s32 on);
+void layer2d_unit_set_flags(Layer2DUnit *unit, u32 bits, s32 mode);
+void layer2d_unit_setup(Layer2DUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
+void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, UnkRGBA *color, s32 frames, s32 packed);
+void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 frames, s32 packed);
+void layer2d_unit_set_sprite_id(Layer2DUnit *unit, s32 value);
+void layer2d_unit_scroll_u(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
+void layer2d_unit_scroll_v(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target);
+void layer2d_unit_get_corners(Layer2DUnit *unit, UnkLayerVec4 *out);
+void layer2d_unit_record_corners(Layer2DUnit *unit, UnkLayerVec4 *out);
+void layer2d_unit_show(Layer2DUnit *unit, s32 on);
 
-/* The layer (game_317E20, game_31DE60). func_0031D7E0 and func_0031D990 stay declared in
+/* The layer (game_317E20, game_31DE60). layer2d_unit_create and layer2d_unit_free stay declared in
  * their units (docs/matching-log.md, protos1). */
-UnkLayer2D *func_0031D580(UnkLayer2D *set);
-UnkLayer2D *func_0031D610(UnkLayer2D *set, s32 flags);
-void func_0031DC70(UnkLayer2D *set, UnkUnit **units, s32 count);
-s32 func_0031EAB0(UnkLayer2D *set);
+Layer2D *layer2d_init(Layer2D *set);
+Layer2D *layer2d_delete(Layer2D *set, s32 flags);
+void layer2d_sort_units(Layer2D *set, Layer2DUnit **units, s32 count);
+s32 func_0031EAB0(Layer2D *set);
 
 /* Value blocks and colour channels (game_31DE60). */
 UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags);
-void func_0031F700(UnkChannel *channel, UnkRGBA *color, s32 frames, s32 packed);
-void colornode_get_color(UnkChannel *channel, UnkRGBA *out);
-void func_0031FA20(UnkChannel *channels, UnkRGBA *color, s32 frames, s32 packed);
-void func_0031FC20(UnkChannel *channels, UnkRGBA *colors, s32 frames, s32 packed);
+void func_0031F700(ColorChannel *channel, UnkRGBA *color, s32 frames, s32 packed);
+void colornode_get_color(ColorChannel *channel, UnkRGBA *out);
+void func_0031FA20(ColorChannel *channels, UnkRGBA *color, s32 frames, s32 packed);
+void func_0031FC20(ColorChannel *channels, UnkRGBA *colors, s32 frames, s32 packed);
 /* Stores `value` at `slot` (a unit's key, a channel word). */
 void func_0031FDB0(s32 *slot, s32 value);
 

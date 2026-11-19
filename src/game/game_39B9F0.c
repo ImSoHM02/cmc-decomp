@@ -169,7 +169,7 @@ s32 func_002B16C0(u16 table, u16 index);
 void func_002B03F0(void *a, void *b, s32 c, s32 d);
 void script_start(s32 arg);
 void flag_set(u16 flag);
-s32 func_00318890(u16 flag);
+s32 flag_test(u16 flag);
 void __dl__FPv(void *p);
 void actor_reset(UnkActor *actor);
 s32 actor_resolve_code(u8 code, s32 arg1);
@@ -474,7 +474,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_14);
 
 extern "C" {
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
-u16 func_003189D0(u16 first, u16 count);
+u16 flag_get_number(u16 first, u16 count);
 }
 
 s32 script_op_424320_15(void) {
@@ -488,21 +488,21 @@ s32 script_op_424320_15(void) {
         text = UnkTextBuf_create();
         g_battle_mgr->texts[0] = text;
     }
-    if (func_00318890(0x404) != 0) {
+    if (flag_test(0x404) != 0) {
         msg_buf_put_u16(text, 0x40);
         msg_buf_put_u16(text, 8);
     } else {
         msg_buf_put_u16(text, 8);
         msg_buf_put_u16(text, 0x40);
     }
-    if (func_00318890(0x402) != 0) {
+    if (flag_test(0x402) != 0) {
         msg_buf_put_u16(text, 0x40);
         msg_buf_put_u16(text, 8);
     } else {
         msg_buf_put_u16(text, 8);
         msg_buf_put_u16(text, 0x40);
     }
-    switch (func_003189D0(0x427, 2)) {
+    switch (flag_get_number(0x427, 2)) {
     case 1:
         msg_buf_put_u16(text, 8);
         msg_buf_put_u16(text, 0x40);
@@ -519,7 +519,7 @@ s32 script_op_424320_15(void) {
         msg_buf_put_u16(text, 8);
         break;
     }
-    switch (func_003189D0(0x429, 2)) {
+    switch (flag_get_number(0x429, 2)) {
     case 1:
         msg_buf_put_u16(text, 8);
         msg_buf_put_u16(text, 0x40);
@@ -699,7 +699,7 @@ s32 script_op_424320_24(void) {
 }
 
 s32 script_op_424320_25(void) {
-    if (func_00318890(0x4DD)) {
+    if (flag_test(0x4DD)) {
         if (g_script_data.depth == 0) {
             script_start(2);
         } else {
@@ -732,7 +732,7 @@ typedef struct UnkLevelRec {
 } UnkLevelRec;
 
 extern "C" {
-u16 func_003189D0(u16 first, u16 count);
+u16 flag_get_number(u16 first, u16 count);
 extern f32 g_frame_time;
 extern UnkLevelRec D_00417640[];
 }
@@ -743,8 +743,8 @@ void func_0039F910(void) {
     UnkPlayerLevel *bits;
     UnkLevelRec *rec;
 
-    if (func_00318890(0x42D) == 0) {
-        if (func_003189D0(0x445, 2) == 2) {
+    if (flag_test(0x42D) == 0) {
+        if (flag_get_number(0x445, 2) == 2) {
             return;
         }
         i = side;
@@ -777,8 +777,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039F910);
 void func_0039FAE0(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[1];
 
-    if (g_settings.bit1 == 0 && func_00318890(0x4B4) != 0) {
-        if (func_00318890(0x4B6) != 0) {
+    if (g_settings.bit1 == 0 && flag_test(0x4B4) != 0) {
+        if (flag_test(0x4B6) != 0) {
             flag_clear(0x4B6);
         } else {
             flag_set(0x4B6);
@@ -838,7 +838,7 @@ void func_0039FAE0(void) {
 }
 
 void func_0039FDD0(void) {
-    func_00318890(0x457);
+    flag_test(0x457);
     D_00505221.b21.low = 0;
 }
 
@@ -855,7 +855,7 @@ s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2) {
     sub->unk11 = 0xFF;
     sub->unk0C = 0xFFFF;
     if (func_0039DE40(sub->unk07, sub, &sub->unk08, &sub->unk0A, &sub->unk0C)) {
-        if (func_00318890(0x474)) {
+        if (flag_test(0x474)) {
             D_00505221.b21.bit3 = 0;
             D_00505221.b22.bit4 = 0;
             func_00305D00(g_battle_mgr, side);

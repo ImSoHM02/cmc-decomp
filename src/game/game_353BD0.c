@@ -27,8 +27,8 @@ u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
-s32 func_003189D0(u16 first, u16 count);
-s32 func_00318890(u16 flag);
+s32 flag_get_number(u16 first, u16 count);
+s32 flag_test(u16 flag);
 
 extern u8 D_004933B0[];
 extern u8 *D_004934B0;
@@ -152,7 +152,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00353C80);
 
 s32 func_00353DC0(MsgBuf *pkt, MsgBuf *text) {
     u8 who = g_battle_state.vars.side;
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
         msg_buf_put_text(text, (u8 *)&g_battle_state + who * 0x54 + 0x8A0);
         text->data[text->writePos++] = 0x1F;
@@ -341,7 +341,7 @@ s32 func_00354A60(MsgBuf *pkt) {
     u8 *curA;
     u8 *curB;
 
-    if (func_00318890(0x4DC)) {
+    if (flag_test(0x4DC)) {
         mid = D_00416CF8;
         prevA = D_00416D00;
         prevB = D_00416D08;
@@ -573,7 +573,7 @@ s32 func_00355E80(MsgBuf *pkt) {
     u8 *curA;
     u8 *curB;
 
-    if (func_00318890(0x4DC)) {
+    if (flag_test(0x4DC)) {
         mid = D_00416CF8;
         prevA = D_00416D00;
         prevB = D_00416D08;
@@ -661,13 +661,13 @@ s32 func_00355E80(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003563C0);
 
 s32 func_00356930(MsgBuf *pkt) {
-    switch ((u8)func_003189D0(0x445, 2)) {
+    switch ((u8)flag_get_number(0x445, 2)) {
     case 1:
     case 2:
         pkt->data[pkt->writePos++] = 0;
         break;
     case 0:
-        if (func_00318890(0x48B) != 0) {
+        if (flag_test(0x48B) != 0) {
             pkt->data[pkt->writePos++] = 0;
         } else {
             pkt->data[pkt->writePos++] = 1;
@@ -688,7 +688,7 @@ s32 func_00357000(MsgBuf *pkt, MsgBuf *text) {
     u8 *rec = D_004906B9 + who;
     pkt->data[pkt->writePos++] = g_element_glyph[*rec];
     pkt->data[pkt->writePos++] = D_00424260[*rec];
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
         msg_buf_put_text(text, (u8 *)&g_battle_state + who + 0x8A0);
         text->data[text->writePos++] = 0x1F;

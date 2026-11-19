@@ -104,8 +104,8 @@ extern u8 D_0048FF7B[][10];
 extern u8 D_0048FF7C[][10];
 extern UnkBattleState *D_00493350[2];
 
-s32 func_003189D0(u16 first, u16 count);
-s32 func_00318890(u16 flag);
+s32 flag_get_number(u16 first, u16 count);
+s32 flag_test(u16 flag);
 void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 s32 func_0036A6A0(BoardView *board, s32 index, s32 side);
 s32 func_0036AA70(BoardView *board, s32 side);
@@ -500,7 +500,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00390F30);
 #endif
 
 s32 func_00391510(UnkActor *actor) {
-    if (func_00318890(0x464)) {
+    if (flag_test(0x464)) {
         return 1;
     }
     return actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
@@ -554,7 +554,7 @@ s32 func_003916E0(UnkActor *actor, s32 on) {
         if (!actor->info->bits10.bit3 && D_0041AB90[Actor_cardId(actor)].type == 10) {
             bool ok;
 
-            if (func_00318890(0x464)) {
+            if (flag_test(0x464)) {
                 ok = true;
             } else {
                 ok = actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
@@ -580,7 +580,7 @@ s32 func_00393150(UnkActor *actor) {
     bool ok;
 
     if (actor->info->bits10.bit3 == 0) {
-        if (func_00318890(0x464)) {
+        if (flag_test(0x464)) {
             ok = true;
         } else {
             ok = actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
@@ -609,7 +609,7 @@ s32 func_00393370(UnkActor *actor) {
 
     for (i = 0; i < 19; i++) {
         if (D_00423CA0[i].id == actor->info->id) {
-            if (actor->info->level >= D_00423CA0[i].level || func_00318890(0x4A6)) {
+            if (actor->info->level >= D_00423CA0[i].level || flag_test(0x4A6)) {
                 ok = 1;
                 for (j = 0; j < 8; j++) {
                     s32 count = func_0036A6A0(g_board, index, j) + func_0036AA70(g_board, j);
@@ -618,7 +618,7 @@ s32 func_00393370(UnkActor *actor) {
                         break;
                     }
                 }
-                if (func_00318890(0x4A6)) {
+                if (flag_test(0x4A6)) {
                     ok = 1;
                 }
                 if (ok) {
@@ -642,7 +642,7 @@ s32 func_00393540(UnkActor *actor) {
 
     for (i = 0; i < 19; i++) {
         if (D_00423CA0[i].id == actor->info->id) {
-            if (actor->info->level >= D_00423CA0[i].level || func_00318890(0x4A6)) {
+            if (actor->info->level >= D_00423CA0[i].level || flag_test(0x4A6)) {
                 if (func_00393B60(D_00423CA0[i].result, actor->info->owner)) {
                     ok = 1;
                     for (j = 0; j < 8; j++) {
@@ -652,7 +652,7 @@ s32 func_00393540(UnkActor *actor) {
                             break;
                         }
                     }
-                    if (func_00318890(0x4A6)) {
+                    if (flag_test(0x4A6)) {
                         ok = 1;
                     }
                     if (ok) {
@@ -799,7 +799,7 @@ s32 func_00393B60(u16 id, u8 side) {
     s32 off2;
     s32 j;
 
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         for (i = 0, off = base * 2; i < 5; i++, off += 2) {
             if (!(((u8 *)D_00493350[side])[0xF08 + off] & 1)) {
                 return 1;
@@ -1303,7 +1303,7 @@ void func_0039B190(s32 index) {
     u8 player = g_battle_state.vars.side;
     UnkBattleItem *item;
 
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         item = &D_00493350[player]->items[index];
         if (item->present) {
             func_0039B2B0(item->sub + item->id * 5);
@@ -1326,7 +1326,7 @@ void func_0039B2B0(s32 index) {
     u8 player = g_battle_state.vars.side;
     UnkBattlePart *part;
 
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         part = &D_00493350[player]->parts[index];
         if (part->present) {
             part->present = 0;
@@ -1371,7 +1371,7 @@ u8 func_0039B4A0(s32 id, s32 level, u8 value, s32 flag) {
         func_0039B770(id, level, value, 1);
         return 0x32;
     }
-    if ((u16)func_003189D0(0x445, 2) == 2) {
+    if ((u16)flag_get_number(0x445, 2) == 2) {
         UnkBattleState *state = D_00493350[player];
 
         i = 0;
@@ -1430,7 +1430,7 @@ s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag) {
         part->flag12 = flag;
         part->unk0_8 = kind;
         part->unk0_1 = value;
-    } else if ((u16)func_003189D0(0x445, 2) == 2) {
+    } else if ((u16)flag_get_number(0x445, 2) == 2) {
         UnkBattleState *state = D_00493350[player];
 
         j = id * 5;

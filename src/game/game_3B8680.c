@@ -14,7 +14,7 @@
 
 /* A 0x20-byte file request. */
 typedef struct UnkFileReq {
-    /* 0x00 */ u32 flags; /* bit 0: load through func_00319640 */
+    /* 0x00 */ u32 flags; /* bit 0: load through mem_alloc_zeroed */
     /* 0x04 */ u16 state;
     /* 0x06 */ u16 priority;
     /* 0x08 */ u16 table;
@@ -88,7 +88,7 @@ void *operator_new(u32 size);
 void func_0014F610(void *p);
 s32 func_002B1720(u16 table, u16 index);
 s32 func_002B2500(void *p, s32 arg1);
-void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
+void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_00373B40(void *item, s32 value, s32 arg);
 void *SifAllocIopHeap(s32 size);
 extern u8 D_00505700[];
@@ -339,9 +339,9 @@ s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2) {
         arg2 = -2;
     }
     total = size + 0x200;
-    arg2 = (s32)func_00319640(g_pool_set, arg2, total, 0x10);
+    arg2 = (s32)mem_alloc_zeroed(g_pool_set, arg2, total, 0x10);
     if (arg2 == 0) {
-        arg2 = (s32)func_00319640(g_pool_set, -2, total, 0x10);
+        arg2 = (s32)mem_alloc_zeroed(g_pool_set, -2, total, 0x10);
     }
     *offset = func_002B2500((void *)arg2, req->unk0C) - arg2;
     return arg2;
@@ -561,7 +561,7 @@ s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t) {
         color.g = g;
         color.b = b;
         color.a = a;
-        func_0031F700((UnkChannel *)owner->channelA4, &color, (s32)t, 0);
+        func_0031F700((ColorChannel *)owner->channelA4, &color, (s32)t, 0);
     }
     return 1;
 }
@@ -751,18 +751,18 @@ UnkAudioBufs *func_003BABE0(UnkAudioBufs *self) {
     self->unkC = 0;
     self->unk10 = 0;
     size = 0x152F6C;
-    self->unk18 = func_00319640(g_pool_set, -2, size, 0x40);
+    self->unk18 = mem_alloc_zeroed(g_pool_set, -2, size, 0x40);
     self->unk18Size = size;
-    self->unk20 = func_00319640(g_pool_set, -2, 0x12C000, 0x40);
-    self->unk44 = func_00319640(g_pool_set, -2, 0x38600, 0x40);
-    self->unk24 = func_00319640(g_pool_set, -2, 0x30000, 0x40);
+    self->unk20 = mem_alloc_zeroed(g_pool_set, -2, 0x12C000, 0x40);
+    self->unk44 = mem_alloc_zeroed(g_pool_set, -2, 0x38600, 0x40);
+    self->unk24 = mem_alloc_zeroed(g_pool_set, -2, 0x30000, 0x40);
     self->unk24Size = 0x30000;
     size = 0xC000;
-    self->unk2C = func_00319640(g_pool_set, -2, size, 0x40);
+    self->unk2C = mem_alloc_zeroed(g_pool_set, -2, size, 0x40);
     self->unk2CSize = size;
     self->audio = iop_alloc_or_hang(0x6000, D_00459BC0);
     self->audioSize = 0x6000;
-    self->unk3C = func_00319640(g_pool_set, -2, 0x800, 0x40);
+    self->unk3C = mem_alloc_zeroed(g_pool_set, -2, 0x800, 0x40);
     self->zero = iop_alloc_or_hang(0x800, D_00459BD0);
     return self;
 }

@@ -544,7 +544,7 @@ s32 script_op_4243C0_33(void) {
 extern "C" u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 extern "C" void flag_set(u16 flag);
 extern "C" void flag_clear(u16 flag);
-extern "C" void func_003188D0(u16 flag, s32 bits, s32 value);
+extern "C" void flag_set_number(u16 flag, s32 bits, s32 value);
 extern "C" s32 script_op_4243C0_34(void);
 #ifdef NON_MATCHING
 /* Script opcode: sets the flags of the player's card (actor 0xFE) from byte 2 * id of message
@@ -572,7 +572,7 @@ s32 script_op_4243C0_34(void) {
         flag_clear(0x4A2);
         break;
     }
-    func_003188D0(0x49F, 3, mode);
+    flag_set_number(0x49F, 3, mode);
     if (kind == 0) {
         D_004FE0E0.target = &g_board_actors[actor_resolve_code(0xF8, 0)];
         flag_set(0x4A3);

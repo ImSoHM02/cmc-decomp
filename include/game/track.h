@@ -64,7 +64,7 @@ public:
 };
 
 /* The shader buffers at a track's 0x54 (game_337FF0's func_0033C090 fills them,
- * func_0033C130 frees them; game_317E20's func_00318760 walks them). */
+ * func_0033C130 frees them; game_317E20's scene_shader_collect walks them). */
 typedef struct UnkBuffers {
     /* 0x00 */ void *data0;
     /* 0x04 */ void *data4;

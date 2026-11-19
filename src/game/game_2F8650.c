@@ -44,8 +44,8 @@ s32 script_op_416100_60(void); s32 script_op_416100_61(void); s32 script_op_4161
 void func_0014F610(void *p);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
 void *func_002B1EA0(s32 handle);
-s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, void *data, u32 flags);
-s32 func_0031D990(UnkLayer2D *set, s32 index);
+s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
+s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 func_002B1F30(s32 handle);
 void func_002B03F0(void *obj, UnkVec4 *pos, s32 arg2, s32 arg3);
 UnkBattleObj *func_00305BF0(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
@@ -569,8 +569,8 @@ s32 script_op_416100_62(void) {
             return 0;
         }
         slot = D_0049BB58 + 0x34;
-        if (D_004FE0D0->units[slot] != NULL) {
-            func_0031D990(D_004FE0D0, slot);
+        if (g_layer2d->units[slot] != NULL) {
+            layer2d_unit_free(g_layer2d, slot);
         }
         handle = func_002B17D0(0, 7, D_0049BB68);
         g_script_data.regs[0].w = handle;
@@ -583,7 +583,7 @@ s32 script_op_416100_62(void) {
     case 3:
         data = func_002B1EA0(handle);
         key = D_0049BB68 | 0x70000;
-        func_0031D7E0(D_004FE0D0, D_0049BB58 + 0x34, &key, data, 3);
+        layer2d_unit_create(g_layer2d, D_0049BB58 + 0x34, &key, data, 3);
         if (data != NULL) {
             func_0014F610(data);
         }

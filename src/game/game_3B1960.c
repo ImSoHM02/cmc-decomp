@@ -83,8 +83,8 @@ s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 owner, s32 start);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
-s32 func_00318890(u16 flag);
-s32 func_003189D0(u16 first, u16 count);
+s32 flag_test(u16 flag);
+s32 flag_get_number(u16 first, u16 count);
 void func_0039B9F0(u8 actor, u16 id, u8 level, u8 exp);
 void func_00393C50(void);
 void *__nw__FUi(u32 size);
@@ -359,7 +359,7 @@ s32 script_op_424660_14(void) {
 extern "C" s32 script_op_424660_15(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 id = D_004933B0[g_actor_set.menu.index];
-    if ((id == 0 && func_00318890(0x15C)) || (id == 0x10 && func_00318890(0x15D))) {
+    if ((id == 0 && flag_test(0x15C)) || (id == 0x10 && flag_test(0x15D))) {
         g_script_data.pos += (s16)(op[1] << 8 | op[0]);
         return 1;
     }
@@ -402,7 +402,7 @@ s32 script_op_424660_20(void) {
     g_battle_state.cards[index].flag4 = 1;
     actor = &g_board_actors[index];
     actor->info->bits10.bit4 = 1;
-    if ((func_003189D0(0x445, 2) & 0xFFFF) != 2 && index < 16) {
+    if ((flag_get_number(0x445, 2) & 0xFFFF) != 2 && index < 16) {
         g_battle_state.items[g_battle_state.cards[index].unk4].unk0_14 = 1;
     }
     g_script_data.pos += 1;
@@ -481,7 +481,7 @@ s32 script_op_424660_25(void) {
     actor->info->unk1C = 0;
     actor->info->fields11.state = 0;
     func_0038D3B0(actor);
-    if ((func_003189D0(0x445, 2) & 0xFFFF) == 2) {
+    if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
         UnkBattleState *state = D_00493350[side];
         UnkBattleItem *item = &state->items[D_0048FF7C[g_selected_actor].item];
         if (item->present && state->parts[item->sub + item->id * 5].flag13) {
@@ -490,7 +490,7 @@ s32 script_op_424660_25(void) {
     }
     func_0039B130(g_selected_actor);
     func_0039B390(g_selected_actor, id, 1, 0);
-    if ((func_003189D0(0x445, 2) & 0xFFFF) == 2 && found) {
+    if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
         UnkBattleState *state = D_00493350[side];
         s32 k = D_0048FF7C[g_selected_actor].item;
         if (state->items[k].present) {
@@ -684,7 +684,7 @@ s32 script_op_424660_32(void) {
     actor->info->unk1A = 0;
     actor->info->unk1C = 0;
     for (i = 0; i < D_005041A0.actorCount; i++) {
-        if ((func_003189D0(0x445, 2) & 0xFFFF) == 2) {
+        if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
             UnkBattleState *state = D_00493350[side];
             s32 k = g_battle_state.cards[D_005041A0.actors[i]].unk4;
             if (state->items[k].present && state->parts[state->items[k].sub + state->items[k].id * 5].flag13) {
@@ -694,7 +694,7 @@ s32 script_op_424660_32(void) {
         func_0039B130(D_005041A0.actors[i]);
     }
     func_0039B390(g_current_actor, id, 1, 0);
-    if ((func_003189D0(0x445, 2) & 0xFFFF) == 2 && found) {
+    if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
         UnkBattleState *state = D_00493350[side];
         s32 k = D_0048FF7C[g_current_actor].item;
         if (state->items[k].present) {
@@ -725,7 +725,7 @@ s32 script_op_424660_35(void) {
         g_battle_state.cards[index].flag4 = 1;
         actor = &g_board_actors[index];
         actor->info->bits10.bit4 = 1;
-        if ((func_003189D0(0x445, 2) & 0xFFFF) == 0 && index < 16) {
+        if ((flag_get_number(0x445, 2) & 0xFFFF) == 0 && index < 16) {
             g_battle_state.items[g_battle_state.cards[index].unk4].unk0_14 = 1;
         }
     }
@@ -829,7 +829,7 @@ s32 script_op_424660_46(void) {
 s32 script_op_424660_47(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
-    if ((func_003189D0(0x445, 2) & 0xFFFF) == 2) {
+    if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
         g_script_data.pos += 3;
         return 1;
     } else if (actor->info->owner != 0) {

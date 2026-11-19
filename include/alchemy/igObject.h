@@ -105,7 +105,7 @@ public:
     igRef() : _ptr(NULL) {}
     /* hand: igref1. Two constructors from a pointer, from a survey of the original's code:
        - igRef(T*) adds a reference: a local set from a getter's or a cast's pointer is stored,
-         re-read and counted (update__10igDataPumpFl after slot 0x54, func_00318350 after a
+         re-read and counted (update__10igDataPumpFl after slot 0x54, scene_node_set_depth_off after a
          ig_object_is_of_type cast, the game's visual-context getters).
        - igRef(T*, igTakeReference) takes over a reference the callee already holds: a local
          set from a creating call (instantiateFromPool, func_0011A840, func_001F2690) is never

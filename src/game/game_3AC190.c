@@ -131,7 +131,7 @@ void *__nw__FUi(u32 size);
 void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void __ct__12UnkActorBaseFv(UnkTempActor *actor);
 void func_002FF330(s32 a, s32 b, s32 c, f32 d);
-s32 func_003189D0(s32 a, s32 b);
+s32 flag_get_number(s32 a, s32 b);
 void *__ct__10UnkIntListFv(void *list);
 void __dt__10UnkIntListFv(void *list, s32 flags);
 void func_0038D180(UnkTempActor *actor, s32 id, s32 arg);
@@ -1106,7 +1106,7 @@ s32 script_op_424660_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkSlotState *state = &D_004FE0E0.attackerState;
     s32 which;
-    if ((u16)func_003189D0(0x445, 2)) {
+    if ((u16)flag_get_number(0x445, 2)) {
         g_script_data.pos += 1;
         return 1;
     }
@@ -1189,7 +1189,7 @@ s32 script_op_424660_1(void) {
 s32 script_op_424660_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 which;
-    if ((u16)func_003189D0(0x445, 2)) {
+    if ((u16)flag_get_number(0x445, 2)) {
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         g_script_data.pos += 1;
         return 1;

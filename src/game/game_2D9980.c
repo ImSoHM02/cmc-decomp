@@ -118,7 +118,7 @@ void func_0033AFB0(StageEntry *entry);
 void func_00396940(UnkActor *actor);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
-s32 func_00318890(u16 flag);
+s32 flag_test(u16 flag);
 void func_0038D180(UnkActor *actor, s32 id, s32 c);
 s32 func_00393950(UnkActor *actor, s32 id);
 void script_start(s32 which);
@@ -190,7 +190,7 @@ typedef struct UnkSlotSet2D9 {
 typedef struct UnkIdList UnkIdList;
 extern "C" {
 extern UnkSlotSet2D9 *g_pool_set;
-void func_00319760(void *slot);
+void mem_set_resource_pool(void *slot);
 s32 stage_clips_loading(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 func_00341D70(UnkIdList *list, s32 i);
@@ -445,7 +445,7 @@ s32 script_op_4157B0_33(void) {
 
     record = D_00417800[i];
 
-    if (func_00318890(0x43A) != 0) {
+    if (flag_test(0x43A) != 0) {
         g_script_data.regs[0].w = op[0];
         g_script_data.regs[2].w = actor->info->owner;
         if (actor == D_004FE0E0.attacker) {
@@ -482,7 +482,7 @@ s32 script_op_4157B0_33(void) {
                 g_script_data.regs[1].w = (record[1] & 0xF) + 0x180;
             } else if (g_script_data.regs[0].w == 10) {
                 if (actor == D_004FE0E0.attacker) {
-                    if (func_00318890(0x481) != 0) {
+                    if (flag_test(0x481) != 0) {
                         D_00504090.unk2 = func_0039BA60(actor->info->id);
                     } else {
                         D_00504090.unk2 = func_0039BA60(actor->info->id);
@@ -1071,7 +1071,7 @@ s32 script_op_4157B0_55(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 i = actor_resolve_code(op[0], 0);
 
-    if ((i == 0 && func_00318890(0x15C)) || (i == 0x10 && func_00318890(0x15D))) {
+    if ((i == 0 && flag_test(0x15C)) || (i == 0x10 && flag_test(0x15D))) {
         g_script_data.pos += 1;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
@@ -1116,7 +1116,7 @@ s32 script_op_4157B0_57(void) {
 
     switch (g_script_data.step) {
     case 0:
-        func_00319760(g_pool_set->slots[op[2]]);
+        mem_set_resource_pool(g_pool_set->slots[op[2]]);
         g_script_data.step++;
     case 1:
         if (stage_clips_loading(g_stage) != 0) {
@@ -1167,7 +1167,7 @@ s32 script_op_4157B0_57(void) {
                 func_00339460(entry, 9);
             }
             actor_spawn((u8)i, actor->entry, src->info->owner);
-            func_00319760(g_pool_set->slots[0]);
+            mem_set_resource_pool(g_pool_set->slots[0]);
             g_script_data.pos += 3;
             return 1;
         }
@@ -1580,7 +1580,7 @@ s32 func_002DF6A0(void) {
         if (g_script_data.depth >= 16) {
             script_start(2);
         }
-        if (func_00318890(0x409) != 0) {
+        if (flag_test(0x409) != 0) {
             return 1;
         }
         if (id == 0xFFFF || D_0048FF24 == id) {

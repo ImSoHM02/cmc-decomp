@@ -66,7 +66,7 @@ void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 s32 actor_resolve_code(u8 code, s32 start);
 s32 func_0036CED0(void);
-s32 func_0031EAF0(UnkLayer2D *set, s32 key);
+s32 func_0031EAF0(Layer2D *set, s32 key);
 s32 func_00340270(UnkBankView *bank, s32 key);
 void func_00373860(UnkKeyItem *item, s32 on);
 void func_00373890(UnkKeyItem *item, u8 value);
@@ -281,7 +281,7 @@ s32 script_op_sound_link(void) {
     s32 value = (u16)(op[2] | (op[3] << 8));
     switch (op[1]) {
     case 0:
-        D_00503A40->items[index]->link = D_004FE0D0->units[value];
+        D_00503A40->items[index]->link = g_layer2d->units[value];
         break;
     case 1:
         D_00503A40->items[index]->link = D_005032D0->items[value];
@@ -332,7 +332,7 @@ s32 script_op_415250_21(void) {
     color.g = (u32)(op[2] * 0xCD) / 255;
     color.b = (u32)(op[3] * 0xCD) / 255;
     color.a = op[4];
-    func_0031F700((UnkChannel *)item->channelA4, &color, (u16)(op[5] | (op[6] << 8)), (u16)(op[7] | (op[8] << 8)));
+    func_0031F700((ColorChannel *)item->channelA4, &color, (u16)(op[5] | (op[6] << 8)), (u16)(op[7] | (op[8] << 8)));
     g_script_data.pos += 9;
     return 1;
 }
@@ -493,7 +493,7 @@ s32 script_op_415250_29(void) {
         case 0: {
             UnkPlayKey key;
             key.bits = (kind << 24) | (group << 16) | id;
-            result = func_0031EAF0(D_004FE0D0, key.all);
+            result = func_0031EAF0(g_layer2d, key.all);
             break;
         }
         case 1: {
@@ -627,7 +627,7 @@ s32 func_002BD3B0(void) {
 
 #ifdef NON_MATCHING
 s32 script_op_4152E0_0(void) {
-    UnkUnit *unit = D_004FE0D0->units[(u16)(g_script_data.code[2] + 0x20)];
+    Layer2DUnit *unit = g_layer2d->units[(u16)(g_script_data.code[2] + 0x20)];
     if (unit != NULL ? true : false) {
         unit->record = g_battle_state.vars.round - 1;
         unit->dirty |= 3;

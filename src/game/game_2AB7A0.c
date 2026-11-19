@@ -235,7 +235,7 @@ igRef<UnkObjList> func_002AE880(UnkRefArray *array);
 s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 void func_00161B00(void *list, UnkEntryNode *node);
 s32 func_003170D0(void *list, void *meta, void *callback, s32 arg);
-void func_00318350(void);
+void scene_node_set_depth_off(void);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
 void func_001DA850(igMatrix44f *m, UnkVec3 *axis, f32 angle);
@@ -276,7 +276,7 @@ void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 void func_0033AC60(StageEntry *entry, s32 target);
 u16 entry_find_free_id(void);
-s32 func_00318890(u16 flag);
+s32 flag_test(u16 flag);
 u8 *func_002AFC00(u8 *obj);
 UnkEntryNode *func_001F7270(s32 pool);
 s32 func_0033A8F0(StageEntry *entry, void *arg1);
@@ -1443,9 +1443,9 @@ igRef<UnkObjList> func_002AE880(UnkRefArray *array) {
 }
 
 /* Searches the entry's object at 0xC0 for an igAttrSet through func_003170D0 with the callback
- * func_00318350 (the meaning of the search is not worked out). */
+ * scene_node_set_depth_off (the meaning of the search is not worked out). */
 s32 func_002AE8B0(StageEntry *entry, s32 arg1) {
-    return func_003170D0(entry->unkC0, _Meta__9igAttrSet, (void *)func_00318350, arg1);
+    return func_003170D0(entry->unkC0, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, arg1);
 }
 
 /* Puts `entry` in the frame of the entry in `slot`. */
@@ -1845,7 +1845,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", fader_update);
 /* Sets the color of the scene's first drawable from game flag 0x454. */
 s32 func_002AF8A0(Stage *stage) {
     if (stage->unk7618) {
-        if (func_00318890(0x454)) {
+        if (flag_test(0x454)) {
             D_00470B30->list->data[0]->unk5C(0xCB7355);
         } else {
             D_00470B30->list->data[0]->unk5C(0x3F940A);

@@ -9038,7 +9038,7 @@ void igPsx2CallStackTracer::arkRegisterFields() {
     _Meta->_writeProxy = igCallStackTracer::getClassMeta;
 }
 
-igMemoryPool* igAliasMemoryPool::vfunc170() {
+igMemoryPool* igAliasMemoryPool::getAliasedMemoryPool() {
     return _aliasedMemoryPool;
 }
 
@@ -9134,7 +9134,7 @@ igResult igAliasMemoryPool::vfunc8C(unsigned short alignment) {
     return D_0042B270;
 }
 
-unsigned short igAliasMemoryPool::vfunc90() {
+unsigned short igAliasMemoryPool::getAlignment() {
     return _alignment;
 }
 
@@ -9285,7 +9285,7 @@ void igAliasMemoryPool::vfunc148(const char* title) {
     long netAllocs = _nAllocs - _nFrees;
     long nFrees = _nFrees;
     long nAllocs = _nAllocs;
-    func_00164010(D_00429500, vfunc170() ? func_00159680(vfunc170()) : D_004294F8,
+    func_00164010(D_00429500, getAliasedMemoryPool() ? func_00159680(getAliasedMemoryPool()) : D_004294F8,
                   (int)vfuncB4(), (int)vfuncB8(), (int)vfunc178(), (int)vfunc17C(),
                   (int)nAllocs, (int)nFrees, (int)netAllocs, (int)netAllocsHigh, (int)vfuncA0());
     func_00164260();
@@ -17664,7 +17664,7 @@ void igMemoryPool::vfuncF8(igEventRecord* record, unsigned int mask, int depth) 
 void* igMemoryPool::vfuncFC(unsigned int mask, const char* x2C, const char* x38, const char* x40, int x44, int depth) {
     void* block = vfuncC0();
     if (block != NULL) {
-        igEventRecord record(1, block, func_0014F670(block), vfunc90(), x2C, NULL, NULL, x38, x40, x44);
+        igEventRecord record(1, block, func_0014F670(block), getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
@@ -17674,7 +17674,7 @@ void* igMemoryPool::vfunc100(unsigned int size, unsigned int mask, const char* x
                              int depth) {
     void* block = vfuncC4(size);
     if (block != NULL) {
-        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
+        igEventRecord record(1, block, size, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
@@ -17694,7 +17694,7 @@ void* igMemoryPool::vfunc108(unsigned int count, unsigned int size, unsigned int
                              const char* x40, int x44, int depth) {
     void* block = vfuncCC(count, size);
     if (block != NULL) {
-        igEventRecord record(1, block, count * size, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
+        igEventRecord record(1, block, count * size, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
@@ -17713,12 +17713,12 @@ void* igMemoryPool::vfunc10C(unsigned int count, unsigned int size, unsigned sho
 void* igMemoryPool::vfunc110(void* block, unsigned int size, unsigned int mask, const char* x2C, const char* x38,
                              const char* x40, int x44, int depth) {
     if (block != NULL) {
-        igEventRecord record(3, block, func_0014F670(block), vfunc90(), x2C, NULL, NULL, x38, x40, x44);
+        igEventRecord record(3, block, func_0014F670(block), getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     block = vfuncD4(block, size);
     if (block != NULL) {
-        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
+        igEventRecord record(1, block, size, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
@@ -17742,7 +17742,7 @@ char* igMemoryPool::vfunc118(const char* string, unsigned int mask, const char* 
                              int depth) {
     char* copy = vfuncDC(string);
     if (copy != NULL) {
-        igEventRecord record(1, copy, strlen(string) + 1, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
+        igEventRecord record(1, copy, strlen(string) + 1, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return copy;
@@ -17767,7 +17767,7 @@ igResult igMemoryPool::vfunc120(unsigned short count, unsigned int* sizes, void*
         for (unsigned int i = 0; i < count; i++) {
             total += sizes[i];
         }
-        igEventRecord record(1, first, total, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
+        igEventRecord record(1, first, total, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return result;
@@ -17809,7 +17809,7 @@ void* igMemoryPool::vfunc12C(unsigned int size, unsigned int mask, const char* x
                              int depth) {
     void* block = vfuncF0(size);
     if (block != NULL) {
-        igEventRecord record(1, block, size, vfunc90(), x2C, NULL, NULL, x38, x40, x44);
+        igEventRecord record(1, block, size, getAlignment(), x2C, NULL, NULL, x38, x40, x44);
         vfuncF8(&record, mask, depth + 1);
     }
     return block;
@@ -25926,7 +25926,7 @@ void igArenaMemoryPool::vfunc148(const char* title) {
     int netAllocsHigh = _netAllocsHigh;
     int nFrees = _nFrees;
     int nAllocs = _nAllocs;
-    func_00164010(D_0042BFD0, (int)vfuncB4(), (int)vfuncB8(), (int)vfunc170(), (int)vfunc174(),
+    func_00164010(D_0042BFD0, (int)vfuncB4(), (int)vfuncB8(), (int)getAllocedBytesHigh(), (int)vfunc174(),
                   (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)vfuncA0(),
                   vfuncA8(), (int)vfunc88(), vfunc60(), vfunc198(), vfunc19C(),
                   func_0017C320(this), func_0017C340(this), vfunc154(),
@@ -26323,7 +26323,7 @@ igResult igArenaMemoryPool::vfunc8C(unsigned short alignment) {
     return D_0042B270;
 }
 
-unsigned short igArenaMemoryPool::vfunc90() {
+unsigned short igArenaMemoryPool::getAlignment() {
     return _alignment;
 }
 
@@ -26348,7 +26348,7 @@ unsigned long igArenaMemoryPool::vfuncB8() {
     return _allocedBytesWithOverhead;
 }
 
-unsigned long igArenaMemoryPool::vfunc170() {
+unsigned long igArenaMemoryPool::getAllocedBytesHigh() {
     return _allocedBytesHigh;
 }
 
@@ -27760,7 +27760,7 @@ igResult igMallocMemoryPool::vfunc8C(unsigned short alignment) {
     return D_0042B270;
 }
 
-unsigned short igMallocMemoryPool::vfunc90() {
+unsigned short igMallocMemoryPool::getAlignment() {
     return _alignment;
 }
 
@@ -27785,7 +27785,7 @@ unsigned long igMallocMemoryPool::vfuncB8() {
     return _allocedBytesWithOverhead;
 }
 
-unsigned long igMallocMemoryPool::vfunc170() {
+unsigned long igMallocMemoryPool::getAllocedBytesHigh() {
     return _allocedBytesHigh;
 }
 
@@ -28150,7 +28150,7 @@ void igMallocMemoryPool::vfunc148(const char* title) {
     int netAllocsHigh = _netAllocsHigh;
     int nFrees = _nFrees;
     int nAllocs = _nAllocs;
-    func_00164010(D_0042E820, (int)vfuncB4(), (int)vfuncB8(), (int)vfunc170(), (int)vfunc174(),
+    func_00164010(D_0042E820, (int)vfuncB4(), (int)vfuncB8(), (int)getAllocedBytesHigh(), (int)vfunc174(),
                   (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)vfuncA0(),
                   func_001713F0(buffer, sizeof(buffer), _messageLevel, func_00131A60()));
     func_00164260();
@@ -28376,7 +28376,7 @@ igResult igStackMemoryPool::vfunc8C(unsigned short alignment) {
     return D_0042B270;
 }
 
-unsigned short igStackMemoryPool::vfunc90() {
+unsigned short igStackMemoryPool::getAlignment() {
     return _alignment;
 }
 
@@ -31309,11 +31309,11 @@ void igThread::vfunc2C() {
     }
 }
 
-void* igThread::vfunc80() {
+void* igThread::getFunction() {
     return _function;
 }
 
-void* igThread::vfunc88() {
+void* igThread::getArg() {
     return _arg;
 }
 
@@ -31335,7 +31335,7 @@ igResult igThread::vfunc8C(void* stack, unsigned int stackSize) {
     return D_0042B278;
 }
 
-void* igThread::vfunc90() {
+void* igThread::getStack() {
     return _stack;
 }
 
@@ -31444,7 +31444,7 @@ double igLongTimer::vfunc80() {
     return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;
 }
 
-bool igLongTimer::vfunc88() {
+bool igLongTimer::getIsStopped() {
     return _isStopped;
 }
 
