@@ -2,3 +2,4 @@
 *.exe binary
 *.dll binary
 *.png binary
+config/renames.tsv merge=union

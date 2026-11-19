@@ -1,0 +1,3 @@
+# Name rows: old<TAB>new<TAB>kind<TAB>lane<TAB>evidence. kind: function, data, type.
+# Append a block per lane, opened by a comment line "# LANE, DATE". tools/rename.py applies the rows;
+# docs/contributing.md "Naming" has the style. Rows stay here after they are applied (the full map).
