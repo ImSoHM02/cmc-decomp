@@ -266,28 +266,28 @@ void battle_attack_settle(UnkSlotState *state, UnkActor *actor) {
     switch (flag_get_number(0x429, 2)) {
     case 1:
         if (actor->info->owner == 1) {
-            state->bit14_0 = 1;
+            state->hit = 1;
         }
         break;
     case 2:
         if (actor->info->owner == 1) {
-            state->bit14_0 = 0;
+            state->hit = 0;
         }
         break;
     }
     switch (flag_get_number(0x427, 2)) {
     case 1:
         if (actor->info->owner == 0) {
-            state->bit14_0 = 1;
+            state->hit = 1;
         }
         break;
     case 2:
         if (actor->info->owner == 0) {
-            state->bit14_0 = 0;
+            state->hit = 0;
         }
         break;
     }
-    if (state->bit14_0 == 1) {
+    if (state->hit == 1) {
         if (actor->info->bits10.bit6 == 0 && state->damage < 10) {
             state->damage = 10;
         }
@@ -375,18 +375,18 @@ void battle_attack_roll_hits(UnkSlotState *state, UnkActor *actor, UnkActor *oth
         }
     }
     if (rand() % 100 < state->unk0E) {
-        state->bit14_0 = 1;
+        state->hit = 1;
         g_attack_streak[actor->info->owner] += 100 - state->unk0E;
         if (g_attack_streak[actor->info->owner] >= 150) {
             g_attack_streak[actor->info->owner] -= 100;
-            state->bit14_0 = 0;
+            state->hit = 0;
         }
     } else {
-        state->bit14_0 = 0;
+        state->hit = 0;
         g_attack_streak[actor->info->owner] -= state->unk0E;
         if (g_attack_streak[actor->info->owner] <= -150) {
             g_attack_streak[actor->info->owner] += 100;
-            state->bit14_0 = 1;
+            state->hit = 1;
         }
     }
     battle_attack_settle(state, other);

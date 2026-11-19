@@ -708,7 +708,7 @@ s32 battle_script_attack(void) {
     D_004FE0E0.flags.bit2 = 1;
     battle_attack_calc(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, id, 0);
     battle_attack_roll(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, id, 0);
-    D_004FE0E0.attackerState.bit14_0 = 1;
+    D_004FE0E0.attackerState.hit = 1;
     g_script_data.pos += 5;
     D_004FE0E0.attackerState.damage = 0;
     return 1;
@@ -750,16 +750,16 @@ s32 script_op_4410D0_31(void) {
     return 0x80;
 }
 
-/* Jumps three ways (func_002DE550(0/1/2)) on bit 0 of the acting side's state byte 0x14 and the
- * attack mode. */
+/* Jumps three ways on whether the acting side's attack hits (func_002DE550 entry 0 a hit, 1 a hit
+ * in attack mode 2, 2 a miss); with attack flag bit 1 set the target's state decides (no entry 1). */
 s32 script_op_4410D0_32(void) {
     if (D_004FE0E0.flags.bit1) {
-        if (D_004FE0E0.targetState.bit14_0) {
+        if (D_004FE0E0.targetState.hit) {
             return func_002DE550(0);
         }
         return func_002DE550(2);
     }
-    if (D_004FE0E0.attackerState.bit14_0) {
+    if (D_004FE0E0.attackerState.hit) {
         if (D_004FE0E0.flags.mode == 2) {
             return func_002DE550(1);
         }
@@ -842,8 +842,8 @@ s32 script_op_4410D0_41(void) {
     return 1;
 }
 
-/* Jumps when the actor that an actor code names is the attacker and the target's state byte 0x14
- * bit 0 is set, or is the target and the attacker's is. */
+/* Jumps when the actor an actor code names was hit: it is the target and the attacker's attack hits,
+ * or it is the attacker and the target's attack hits. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_42(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -852,11 +852,11 @@ s32 script_op_4410D0_42(void) {
     u8 target = ((u32)D_004FE0E0.target - base) / sizeof(UnkActor);
     u8 attacker = ((u32)D_004FE0E0.attacker - base) / sizeof(UnkActor);
 
-    if (attacker == code && D_004FE0E0.targetState.bit14_0) {
+    if (attacker == code && D_004FE0E0.targetState.hit) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    if (target == code && D_004FE0E0.attackerState.bit14_0) {
+    if (target == code && D_004FE0E0.attackerState.hit) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }

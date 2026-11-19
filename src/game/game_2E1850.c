@@ -440,7 +440,7 @@ s32 script_op_4410D0_93(void) {
     return 1;
 }
 
-/* Sets or clears bit 0 or bit 1 of byte 0x14 of the attacker's or the target's state; returns 1. */
+/* Sets or clears the hit bit or bit 1 at 0x14 of the attacker's or the target's state; returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_94(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -456,10 +456,10 @@ s32 script_op_4410D0_94(void) {
     }
     switch (op[1]) {
     case 0:
-        state->bit14_0 = 0;
+        state->hit = 0;
         break;
     case 1:
-        state->bit14_0 = 1;
+        state->hit = 1;
         break;
     case 2:
         state->bit14_1 = 0;

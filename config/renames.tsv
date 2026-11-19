@@ -2253,3 +2253,5 @@ D_0049B898	g_actor_iter	data	read12	the actor index script_op_4410D0_58 steps th
 UnkAttack	BattleAttack	type	read12	the attack in progress at D_004FE0E0 (battle_script_attack fills it)
 UnkSlotState	AttackSideState	type	read12	one side's attack state in UnkAttack (attackerState, targetState; damage at 0x06)
 UnkAttackFlags	AttackFlags	type	read12	UnkAttack.flags: mode bits 5-6 and the side bits 3-4 the attack opcodes test
+script_op_4410D0_32	script_op_jump_on_attack_hit	function	read12	func_002DE550 entry 0 when the acting side state hit bit (battle_attack_roll_hits) is set, 1 for a hit in mode 2, 2 for a miss
+script_op_4410D0_42	script_op_jump_if_actor_hit	function	read12	jumps when the coded actor is the target of a hitting attackerState or the attacker of a hitting targetState
