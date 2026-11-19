@@ -1983,3 +1983,5 @@ vfuncF0__19igPsx2VisualContextFv	getIndexArray__19igPsx2VisualContextFv	function
 vfuncF0__22igTransformSequence1_5Fl	setKeyframeTimeOffset__22igTransformSequence1_5Fl	function	namefill2	whole body `jr $ra ; sd $a1, 0x50($a0)` sets igTransformSequence1_5::_keyframeTimeOffset (long, 0x50); C++ body
 vfuncF8__22igTransformSequence1_5Fl	setAnimationDuration__22igTransformSequence1_5Fl	function	namefill2	whole body `jr $ra ; sd $a1, 0x58($a0)` sets igTransformSequence1_5::_animationDuration (long, 0x58); C++ body
 vfuncFC__22igTransformSequence1_5Fv	getAnimationDuration__22igTransformSequence1_5Fv	function	namefill2	whole body `jr $ra ; ld $v0, 0x58($a0)` gets igTransformSequence1_5::_animationDuration (long, 0x58); C++ body
+# worldh3, 2026-11-20
+func_003AEC20	board_marker_step	function	worldh3	steps the board marker to the next/previous actor (0-26) the mode allows, or under flag 0x491 through a start-cell list; calls func_00328AE0 and returns 1 when it moved

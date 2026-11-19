@@ -9065,3 +9065,11 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - `func_00395A00` (game_38C400): written, guarded (about 500 of 666 lines differ; equiv_check NOTE, behav_check SOFT on stack stores only). New pieces: `BoardView::worldHeight` and `BoardView::cellAt` declared in `include/game/board.h` and defined in the unit after its `extern "C"` `func_002C25C0`/`func_002C2630`; `BoardView::listCC` (an `UnkIntList` at 0xCC, `board.h` now includes `game/actor.h`); `StageEntry::actor17C` (u8, the board actor a marker entry belongs to); a converting constructor `UnkWorldPos(const UnkActorVec4 &)` (declared in `worldpos.h`, defined in `actor.h`). `cellAt` gives the game's conversion temporary and by-value copy for `func_002C2630`. Left: the slot order of the five vector targets (the game lists them after every temporary and before the inline copies).
 - `script_op_415300_54`: 3 tries with the conversion (a1-a3), not better than the committed body (19 lines, slots reversed). Row note added.
 - `func_003AEC20`, `func_00365C60`, `func_00328AE0`: not started.
+
+## worldh3
+
+2026-11-20. Targets: `func_003AEC20`, `func_00365C60`, the `board.h` clean-up of ruling worldh2, `actor_cell_marker_update`'s slots.
+
+- `board.h`: `BoardView::worldHeight`/`cellAt` are now defined once in the header, after one shared `extern "C"` prototype of `func_002C25C0`/`func_002C2630`; the copies in game_2D2310, game_38C400 and game_3A63C0 are gone. Byte-identical; the objdiff base objects of the nine units that include `board.h` build, and `actor_cell_marker_update` stays NOTE.
+- `func_003AEC20` (game_3AC190): written (6 builds, blocks `build/worldh3/b1`-`b6.txt`, best b4: 742 diff, 745 vs 762). Not committed: equiv_check WARN (the game materialises `(D_004934C0 & 0xFFFFFFFF) == 0xFFFFFFFF` as `xor`/`sltiu`/`beqz`; ours branches with `bne`). Levers that worked: `(u16)(u32)(pos.x / 10.0f)` for the game's `andi 0xFFFF` after `fptoui`, `n / 2u` for its `srl`, s32 `id`. The unit's own `BoardView` would take the two members in-class (cellAt = `func_00328E70`, as game_3239B0's `UnkGridBoard`). Row added.
+- `func_00365C60`, `actor_cell_marker_update` slots: not started.
