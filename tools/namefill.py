@@ -49,9 +49,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import rename  # noqa: E402  (symbols(), load_rows(), the TSV path)
 
 OUT = ROOT / "build" / "namefill"
-LANE = "namefill1"
+LANE = "namefill2"
 SKIP_UNITS = {"game/game_2A7270", "game/game_2AB7A0", "game/game_35A5E0", "game/game_36DCC0"}
-PASSES = {1: "slots", 2: "ops", 3: "accessors", 4: "forwards"}
+PASSES = {1: "slots", 2: "ops", 3: "accessors", 4: "forwards", 5: "alchemy-accessors"}
 SPLAT_FUNC = re.compile(r"^func_[0-9A-F]{8}$")
 VFUNC = re.compile(r"^vfunc([0-9A-F]+)__(\d+)(.+)$")
 MANGLED = re.compile(r"^(\w+?)__(Q\d|\d)")
@@ -133,8 +133,9 @@ def alchemy_model():
     return json.loads(p.read_text())
 
 
-def pass_slots(asm, syms, texts, verbose=False):
-    model = alchemy_model()
+def slot_groups(model, syms):
+    """The model's virtuals: {root (vtable, slot index): [(vtable, index, function address)]}
+    (a slot a vtable shares with its base's is one virtual), and {address: [symbol names]}."""
     by_addr = defaultdict(list)
     for n, a in syms.items():
         by_addr[a].append(n)
@@ -175,6 +176,12 @@ def pass_slots(asm, syms, texts, verbose=False):
         for i, f in enumerate(sl):
             if f:
                 groups[find((vt, i))].append((vt, i, f))
+    return groups, by_addr
+
+
+def pass_slots(asm, syms, texts, verbose=False):
+    model = alchemy_model()
+    groups, by_addr = slot_groups(model, syms)
     rows, skipped = [], []
     member_words = set()
     for t in texts.values():
@@ -351,6 +358,222 @@ def pass_forwards(asm, syms, texts):
     return rows, skipped
 
 
+# ---------------------------------------------------------------- pass 5: Alchemy accessors
+
+CLASS_DECL = re.compile(r"^(?:class|struct)\s+(\w+)\s*(?::\s*public\s+(\w+))?[^;{]*\{", re.M)
+FIELD_LINE = re.compile(r"^\s+((?:const\s+|unsigned\s+|signed\s+)*[A-Za-z_][\w<>:, ]*?)\s*([*&]*)\s*(_\w+)(\[[^\]]*\])?;"
+                        r"\s*/\*\s*0x([0-9A-F]+)\b *(\w*)", re.M)
+LOADS = {"lb": 1, "lbu": 1, "lh": 2, "lhu": 2, "lw": 4, "ld": 8, "lwc1": "f"}
+STORES = {"sb": 1, "sh": 2, "sw": 4, "sd": 8, "swc1": "f"}
+WIDTH = {"bool": 1, "char": 1, "unsigned char": 1, "signed char": 1, "short": 2,
+         "unsigned short": 2, "int": 4, "unsigned int": 4, "long": 8, "unsigned long": 8, "float": "f"}
+ENUM = re.compile(r"^(?:\w+::)?[A-Z][A-Z0-9_]+$")
+
+
+def header_classes(texts):
+    """{class: (base, {offset: (field, width, type)})} from the class bodies in include/alchemy/
+    and the unit-local classes of src/alchemy/. A field's width is 1/2/4/8, "f" for a float, 4
+    for a pointer, an igRef or an enum (an upper-case type); None for anything else (a struct,
+    an array, a vector, a reference), which takes no accessor. Only reflected fields count (the
+    offset comment names an igXMetaField): padding and a field a lane named by hand are no
+    evidence."""
+    out = {}
+    for p, t in texts.items():
+        rel = p.relative_to(ROOT).as_posix()
+        if not (rel.startswith("include/alchemy/") or rel.startswith("src/alchemy/")):
+            continue
+        for m in CLASS_DECL.finditer(t):
+            name, base = m.group(1), m.group(2)
+            depth, i = 1, m.end()
+            while depth and i < len(t):
+                depth += {"{": 1, "}": -1}.get(t[i], 0)
+                i += 1
+            body = t[m.end():i - 1]
+            fields = {}
+            for f in FIELD_LINE.finditer(body):
+                typ, ptr, fname, arr, off, meta = f.groups()
+                typ = re.sub(r"\s+", " ", typ.strip())
+                if re.match(r"_(pad|unk)", fname, re.I) or typ.startswith("static"):
+                    continue
+                if not re.match(r"^ig\w*MetaField$", meta):     # not reflected: a lane's name
+                    continue
+                if arr or ptr == "&":
+                    w = None
+                elif ptr or typ.startswith("igRef<") or typ == "igStringRef":
+                    w = 4
+                elif typ in WIDTH:
+                    w = WIDTH[typ]
+                elif ENUM.match(typ):
+                    w = 4
+                else:
+                    w = None
+                fields[int(off, 16)] = (fname, w, typ + ptr)
+            if name not in out or (fields and not out[name][1]):
+                out[name] = (base, fields)
+    return out
+
+
+def body_ins(path):
+    text = rd(path).split("endlabel", 1)[0]
+    ins = [l.split("*/", 1)[1].strip() for l in text.splitlines() if l.strip().startswith("/*") and "*/" in l]
+    return [re.sub(r"\s+", " ", i) for i in ins if i and not i.startswith("nop")]
+
+
+def accessor_shape(ins):
+    """('get'|'set', offset, width) for a body that is `jr $ra` and one load into the return
+    register or one store of the first argument, both on `this` ($a0); else None."""
+    if len(ins) != 2 or "jr $ra" not in ins:
+        return None
+    op = ins[1] if ins[0] == "jr $ra" else ins[0]
+    m = re.match(r"^(\w+) \$(\w+), (-?0x[0-9A-Fa-f]+|-?\d+)\(\$a0\)$", op)
+    if not m:
+        return None
+    mn, reg, off = m.group(1), m.group(2), int(m.group(3), 0)
+    if mn in LOADS and reg == ("f0" if LOADS[mn] == "f" else "v0"):
+        return "get", off, LOADS[mn]
+    if mn in STORES and reg == ("f12" if STORES[mn] == "f" else "a1"):
+        return "set", off, STORES[mn]
+    return None
+
+
+def pass_alchemy_accessors(asm, syms, texts):
+    """Pass 5: each virtual whose introducing class's body is a one-field accessor."""
+    model = alchemy_model()
+    hc = header_classes(texts)
+    parent = {c["name"]: c.get("parent") for c in model["classes"]}
+    for n, (b, _f) in hc.items():
+        if b and not parent.get(n):
+            parent[n] = b
+
+    def chain(c):
+        seen = []
+        while c and c not in seen:
+            seen.append(c)
+            c = parent.get(c)
+        return seen
+
+    def field_at(cls, off):
+        for c in chain(cls):
+            f = hc.get(c, (None, {}))[1].get(off)
+            if f:
+                return c, f
+        return None, None
+
+    groups, by_addr = slot_groups(model, syms)
+    rows, skipped = [], []
+    shape_of = {}
+    for name, (unit, path, _m) in asm.func.items():
+        if VFUNC.match(name):
+            shape_of[name] = accessor_shape(body_ins(path))
+    stats = defaultdict(int)
+    stats["vfunc bodies"] = len(shape_of)
+    stats["accessor bodies"] = sum(1 for s in shape_of.values() if s)
+    in_model = set()
+    old_new = defaultdict(set)
+    for root, mem in groups.items():
+        off = 8 + 4 * root[1]
+        vfs = []                        # (vfunc name, class, match)
+        for vt, i, f in mem:
+            for n in by_addr.get(f, []):
+                m = VFUNC.match(n)
+                if m and n not in [v[0] for v in vfs]:
+                    vfs.append((n, m.group(3)[:int(m.group(2))], m))
+                    in_model.add(n)
+        acc = {}                        # vfunc -> (proposed name or None, evidence or reason)
+        for n, cls, m in vfs:
+            sh = shape_of.get(n)
+            if not sh:
+                continue
+            kind, foff, width = sh
+            owner, f = field_at(cls, foff)
+            if not f:
+                acc[n] = (None, f"{kind} at 0x{foff:X} of {cls}: no named field there in {cls} or its bases")
+                continue
+            fname, fw, ftyp = f
+            if fw != width:
+                acc[n] = (None, f"{kind} of width {width} at 0x{foff:X} but {owner}::{fname} is {ftyp}")
+                continue
+            sig = m.group(3)[int(m.group(2)):]
+            if kind == "get" and sig not in ("Fv", "CFv"):
+                acc[n] = (None, f"getter shape but signature {sig} takes arguments")
+                continue
+            if kind == "set" and sig in ("Fv", "CFv"):
+                acc[n] = (None, "setter shape but the signature takes no argument")
+                continue
+            stem = fname[1:]
+            # A Hungarian prefix the field carries for its type (`_bBlendingEnabled` bool,
+            # `_pVertexArray` pointer) is no part of the accessor's name.
+            if re.match(r"^[bp][A-Z]", stem) and (stem[0] == "b") == (ftyp == "bool"):
+                stem = stem[1:]
+            acc[n] = (kind + stem[0].upper() + stem[1:],
+                      f"whole body `{' ; '.join(body_ins(asm.func[n][1]))}` {kind}s {owner}::{fname} ({ftyp}, 0x{foff:X})")
+        if not acc:
+            continue
+        stats["virtuals with an accessor body"] += 1
+        classes = {cls for _n, cls, _m in vfs}
+        tops = [c for c in classes if all(c in chain(d) for d in classes)]
+        top_vf = [n for n, cls, _m in vfs if tops and cls == tops[0]]
+        names = {v[0] for v in acc.values() if v[0]}
+        why = None
+        pure_base = None
+        if not tops:
+            # The base declares the slot pure (no function): accept when every function of
+            # the virtual is an accessor of the same field name, in two classes or more.
+            addrs = {f for _vt, _i, f in mem}
+            all_acc = all(any(n in acc and acc[n][0] for n in by_addr.get(f, [])) for f in addrs)
+            common = set.intersection(*(set(chain(c)[1:]) for c in classes))
+            if all_acc and len(names) == 1 and len(classes) >= 2 and common:
+                pure_base = sorted(common, key=lambda c: -len(chain(c)))[0]
+                top_vf = [sorted(acc)[0]]
+            else:
+                why = f"slot 0x{off:X}: none of {sorted(classes)} is a base of the others"
+        if why or pure_base:
+            pass
+        elif len(top_vf) != 1 or top_vf[0] not in acc or not acc[top_vf[0]][0]:
+            why = (f"slot 0x{off:X}: introduced by {tops[0]}, whose body is no accessor"
+                   + (f" ({acc[top_vf[0]][1]})" if len(top_vf) == 1 and top_vf[0] in acc else ""))
+        elif len(names) != 1 or any(not v[0] for v in acc.values()):
+            why = f"slot 0x{off:X}: overrides disagree: " + "; ".join(
+                f"{k}: {v[0] or v[1]}" for k, v in sorted(acc.items()))
+        if why:
+            for n in sorted(acc):
+                skipped.append((n, acc[n][0] or "", why))
+            continue
+        member = names.pop()
+        ev0 = acc[top_vf[0]][1]
+        if pure_base:
+            ev0 = (f"slot 0x{off:X} pure in {pure_base}; all {len(classes)} overrides are the same accessor"
+                   f" (as {top_vf[0]}: {ev0})")
+        for n, cls, m in vfs:
+            new = f"{member}__{m.group(2)}{m.group(3)}"
+            if int(m.group(1), 16) != off:
+                skipped.append((n, new, f"vfunc offset 0x{m.group(1)} is not the slot 0x{off:X}"))
+                continue
+            if n not in asm.func:
+                skipped.append((n, new, "no asm file"))
+                continue
+            if asm.func[n][0] in SKIP_UNITS:
+                skipped.append((n, new, f"in {asm.func[n][0]} (named by hand)"))
+                continue
+            ev = ev0 if n == top_vf[0] or pure_base else f"overrides {top_vf[0]} (slot 0x{off:X}): {ev0}"
+            if asm.func[n][2]:
+                ev += "; C++ body"
+            old_new[n].add(new)
+            rows.append((n, new, "function", ev))
+    for n, sh in shape_of.items():
+        if sh and n not in in_model:
+            skipped.append((n, "", "not in a vtable of tools/alchemy_meta.py's model"))
+    dup = {o for o, s in old_new.items() if len(s) > 1}
+    for r in [r for r in rows if r[0] in dup]:
+        rows.remove(r)
+        skipped.append((r[0], r[1], "one function in two slots with different names"))
+    seen = set()
+    rows = [r for r in rows if not (r[0] in seen or seen.add(r[0]))]
+    stats["rows"] = len(rows)
+    print("    alchemy accessors: " + ", ".join(f"{k} {v}" for k, v in stats.items()))
+    return rows, skipped
+
+
 # ---------------------------------------------------------------- driver
 
 def collide(rows, syms, texts, done_old, done_new):
@@ -393,14 +616,14 @@ def main():
     ap.add_argument("--write", action="store_true", help="append the pass's rows to config/renames.tsv")
     ap.add_argument("--verbose", action="store_true", help="pass 1: print each named slot")
     a = ap.parse_args()
-    passes = a.passes or [1, 2, 3, 4]
+    passes = a.passes or sorted(PASSES)
     if a.write and (len(passes) != 1 or passes[0] == 4):
-        ap.error("--write takes exactly one of passes 1-3")
+        ap.error("--write takes exactly one pass other than 4")
     syms = rename.symbols()
     texts = src_text()
     asm = Asm()
     done_old, done_new = existing_rows()
-    fns = {1: pass_slots, 2: pass_ops, 3: pass_accessors, 4: pass_forwards}
+    fns = {1: pass_slots, 2: pass_ops, 3: pass_accessors, 4: pass_forwards, 5: pass_alchemy_accessors}
     for n in passes:
         rows, skipped = fns[n](asm, syms, texts, a.verbose) if n == 1 else fns[n](asm, syms, texts)
         rows, more = collide(rows, syms, texts, done_old, done_new) if n != 4 else (rows, [])
