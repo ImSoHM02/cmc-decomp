@@ -2766,3 +2766,52 @@ script_op_415250_21	script_op_anim2d_fade_color	function	read17	colornode_set_co
 script_op_415250_29	script_op_anim2d_borrow_object	function	read17	gives resource op[1] of animation op[0] an existing unit or image2d object found by model id, marked borrowed (flags bit 1)
 # cdraft3, 2026-11-20
 func_00337D00	scene_lighting_off	function	cdraft3	per render-list node: drops the lighting-state attributes and hangs a light state set "lighting off" with the global and the scene's first light states on the first child
+# read19, 2026-11-20
+func_002C4400	entry_link_flags	function	read19	returns the flags word of a stage entry's link (the member at 0x120); bit 1 = the chained entry follows it
+func_002C4410	entry_link_next	function	read19	returns the entry a stage entry's link (0x120) points to, the word at 0x128
+func_002C4210	entry_chain_track_setup	function	read19	Track slot 0x24 (the set-up of func_003323E0) on the entry and every entry chained after it (link bit 1)
+func_002C53C0	entry_chain_set_speed	function	read19	Track::setSpeed (slot 0x18) on the entry and every entry chained after it (link bit 1)
+func_002C5730	entry_chain_set_mode	function	read19	Track::setMode (slot 0x14) on the entry and every entry chained after it
+func_002C58A0	entry_chain_resume	function	read19	Track::resume (slot 0x2C) on the entry and every entry chained after it
+func_002C5BD0	entry_chain_pause	function	read19	Track::pause (slot 0x28) on the entry and every entry chained after it
+script_op_415410_14	script_op_light_direction	function	read19	points light g_board->unk40 of D_004869B8 along the normalised s16 vector op[0..5] (func_003257C0)
+script_op_415470_1	script_op_entry_stop	function	read19	stage_entry_stop_chain on every entry with the id, or only hides it (func_00338EA0 0) when its flag 0x1000000 is set
+script_op_415470_2	script_op_entry_show	function	read19	func_00338EA0 (show or hide, as script_op_board_slot_show) with op[2] on every entry with the id
+script_op_415470_3	script_op_entry_track_setup	function	read19	Track slot 0x24 (set-up) with mode op[2] & 0xF and the optional values op[3] flags, on the entries and their chains; then func_00338610 by op[2] >> 4
+script_op_415470_4	script_op_entry_track_wait	function	read19	returns 0x80 while any entry with the id or chained after one has a running track (track_check_end)
+script_op_415470_5	script_op_entry_rename	function	read19	gives entries with id op[3..4] the id special_id_get(op[1..2]) and the reverse
+script_op_415470_6	script_op_entry_set_clip	function	read19	actor_set_clip(entry, op[2]) on every entry with the id, when op[2] < 11
+script_op_415470_7	script_op_entry_show_part	function	read19	actor_show_part or actor_hide_part (op[3]) of part op[2] on every entry with the id
+func_002C4800	script_op_entry_move	function	read19	func_002B03F0 (pose move, as script_op_anim2d_move) towards the s16 op[2..7] over op[8..9] on every entry with the id
+script_op_415470_9	script_op_entry_scale	function	read19	func_002AFF50 (scale, as script_op_anim2d_scale) to op[2..7] / 256 over op[8..9] on every entry with the id
+script_op_415470_10	script_op_entry_rotate	function	read19	func_002B0870 (rotate, as script_op_anim2d_rotate) by the angles op[2..7] over op[8..9] on every entry with the id
+script_op_415470_11	script_op_entry_set_alpha	function	read19	func_0033A190 (alpha, as board_set_alpha) op[2] over op[3..4] on every entry with the id
+script_op_415470_12	script_op_entry_set_color	function	read19	func_00339E10 (colour, as board_set_color) with the bytes op[2..5] over op[6..7] on every entry with the id
+script_op_415470_13	script_op_entry_track_speed	function	read19	Track::setSpeed(op[2..3] / 256) on every entry with the id and its chain (entry_chain_set_speed)
+script_op_415470_14	script_op_entry_track_mode	function	read19	resumes the track, Track::setMode(op[2] & 0xF) on the entries and their chains, then func_00338610 by op[2] >> 4
+script_op_415470_15	script_op_entry_track_run	function	read19	Track::resume (op[2] != 0) or pause on every entry with the id and its chain, like script_op_actor_track_run
+script_op_415470_17	script_op_entry_spawn	function	read19	creates a stage entry (stage_entry_create, step 0) and once built gives it id op[0], shows it, turns it by op[3..4] degrees and moves it to a position or an actor (m2c reading)
+script_op_415470_18	script_op_entry_place_on_actor	function	read19	by op[2]: moves and turns the entries to actor op[3], or makes them follow it (entry_place_in_frame) or two actors (entry_place_between)
+script_op_415470_19	script_op_entry_follow_camera	function	read19	sets entry_place_at_camera as the follow routine of every entry with the id, offsets op[2..5]
+script_op_415470_20	script_op_entry_face_camera	function	read19	sets entry_face_camera or entry_take_camera_heading (op[2]) as the follow routine of every entry with the id
+script_op_415470_21	script_op_entry_copy	function	read19	creates an entry of the same owner as the first entry with id op[1] (actor_clip_owner, stage_entry_create), then turns, shows and places it (m2c reading)
+script_op_415470_23	script_op_entry_fade_in_out	function	read19	steps: alpha 0 then 0x80 over a time (func_0033A190), wait for the animation (anim_find_in_range), hold on g_frame_time, alpha 0 again (m2c reading)
+script_op_415470_24	script_op_entry_track_wait_unless	function	read19	script_op_415470_4's wait, skipped when the operand's bits are set in D_00486652
+script_op_415470_25	script_op_entry_create	function	read19	stage_entry_create for an owner from the operands (step 0), then gives the built entry the id special_id_get(op[0..1])
+script_op_415470_26	script_op_special_id_assign	function	read19	special_id_set(entry_find_free_id(), op[0..1])
+script_op_415470_27	script_op_entry_follow_actor	function	read19	sets entry_copy_node_position, _matrix or _position_heading (op[3]) as the follow routine towards actor op[1]'s node op[2]
+script_op_415470_28	script_op_entry_move_to_node	function	read19	func_002B03F0 at once to node op[2] of actor op[1]'s entry (actor_node_matrix) plus op[3..8] / 10
+script_op_415470_29	script_op_entry_load	function	read19	loads archive kind op[2], id op[3..4] (func_002B17D0) into a new stage entry over several steps and gives it the id special_id_get(op[0..1])
+script_op_415470_30	script_op_stage_stop_all	function	read19	stage_entry_stop_chain on all 256 stage slots; returns 0x81
+script_op_4154F0_0	script_op_memfile_load	function	read19	loads an archive file (func_002B17D0) and registers it as a memory file (memfile_add); script_op_memfile's handler 0
+script_op_4154F0_1	script_op_memfile_free	function	read19	memfile_free(g_stage, the string operand); script_op_memfile's handler 1
+func_002C7CA0	script_op_marker	function	read19	dispatcher of jtbl_00415500 by g_script_subop; its handlers load, move and release the board markers and select actors
+script_op_415500_0	script_op_markers_load	function	read19	loads the four board-marker entries g_board_markers from archive group 0xB file op[0]; twin of script_op_markers_release
+script_op_415500_2	script_op_marker_to_center	function	read19	func_00326D20 puts g_board_markers at (width / 2, height / 2) of the current board
+script_op_415500_4	script_op_switch_on_cursor	function	read19	seven-way jump on the cursor hit test func_00328830 (script_op_jump_on_cursor has three)
+script_op_415500_6	script_op_marker_to_actor	function	read19	g_selected_actor from actor code op[0] (0xFF keeps it), then func_00328AE0 (as board_marker_step) and func_003270B0
+script_op_415500_7	script_op_jump_on_cell_flags	function	read19	script_jump_table on whether cell (D_004FE920, D_004FE922) has a flag bit of op[0..1]
+script_op_415500_8	script_op_marker_to_cell	function	read19	func_00326D20 puts g_board_markers at cell (op[0], op[1])
+script_op_415500_9	script_op_marker_to_attacker	function	read19	func_00328AE0 on the attacker (op[0] != 0) or the target, g_selected_actor cleared
+D_004935F8	g_markers_file	data	read19	the loaded sub-file table of script_op_415500_0, freed when the markers are in
+UnkLink2C@game_2C3500	EntryLink	type	read19	the member at 0x120 of a stage entry: flags, then the chained entry at 0x8 (game_35A5E0's UnkEntryLink)
