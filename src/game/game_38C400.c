@@ -157,8 +157,6 @@ s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag);
 
 bool func_0032E3D0(UnkActor *actor);
 s32 func_0036C130(BoardView *board, s32 id);
-s32 func_002C2630(BoardView *board, UnkWorldPos pos);
-s8 func_002C25C0(BoardView *board, UnkWorldPos pos);
 s32 func_00341D70(UnkIntList *list, s32 index);
 s32 rand_n(s32 range);
 void func_002B03F0(void *pose, void *target, s32 time, s32 flags);
@@ -173,9 +171,6 @@ void func_00338610(StageEntry *entry, u32 mask, s32 on);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 
 }
-
-inline f32 BoardView::worldHeight(const UnkWorldPos &pos) { return 1.25f * func_002C25C0(this, pos); }
-inline BoardCell *BoardView::cellAt(const UnkWorldPos &pos) { return &cells[func_002C2630(this, pos)]; }
 
 /* The board cell index under a position (func_002C2630 written inline). */
 static inline s32 board_cell_of(UnkActorVec4 pos) {

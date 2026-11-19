@@ -68,8 +68,7 @@ typedef struct BoardView {
     /* 0x0E4 */ char padE4[0x10];
     /* 0x0F4 */ f32 unkF4;
 
-    /* World height of the cell under pos: func_002C25C0's step count times 1.25 (defined in the
-     * units that use it, after their extern "C" func_002C25C0). */
+    /* World height of the cell under pos: func_002C25C0's step count times 1.25. */
     inline f32 worldHeight(const UnkWorldPos &pos);
     /* The cell under pos (func_002C2630). */
     inline BoardCell *cellAt(const UnkWorldPos &pos);
@@ -99,6 +98,13 @@ extern s8 D_00492458[];
 /* The bonus of tile type `tile` (D_004206D0) for side `side` plus D_00492458[side],
  * kept at 0 or above; 0 when the tile gives none. The board is unused (game_3654B0). */
 s32 func_0036AA20(BoardView *board, s32 tile, s32 side);
+/* The index of the board cell under pos (game_2BFB00). */
+s32 func_002C2630(BoardView *board, UnkWorldPos pos);
+/* The height step of the board cell under pos (game_2BFB00). */
+s8 func_002C25C0(BoardView *board, UnkWorldPos pos);
 }
+
+inline f32 BoardView::worldHeight(const UnkWorldPos &pos) { return 1.25f * func_002C25C0(this, pos); }
+inline BoardCell *BoardView::cellAt(const UnkWorldPos &pos) { return &cells[func_002C2630(this, pos)]; }
 
 #endif
