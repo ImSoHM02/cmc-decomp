@@ -25,7 +25,7 @@ typedef struct UnkSlotState {
     /* 0x0E */ u16 unk0E;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u16 unk12;
-    /* 0x14 */ u8 bit14_0 : 1;
+    /* 0x14 */ u8 hit : 1; /* the attack hits (battle_attack_roll_hits; battle_attack_settle) */
     /* 0x14 */ u8 bit14_1 : 1;
     /* 0x14 */ u8 bit14_2 : 1;
     /* 0x14 */ u8 bit14_3 : 1;

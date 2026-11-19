@@ -1201,7 +1201,7 @@ s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count) {
                 } else {
                     u16 hp;
 
-                    state.bit14_0 = 1;
+                    state.hit = 1;
                     hp = target->info->unk08;
                     if (hp - limit > 0) {
                         state.damage = limit;

@@ -4,8 +4,12 @@
 #include "game/battle.h"
 #include "game/options.h"
 
-/* Event-script opcode handlers for the battle actors (docs/game-engine.md, "Event scripts").
- * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
+/* Event-script opcodes for the pads and the battle (docs/game-engine.md, "Event scripts"): the pad
+ * opcode (func_002DF9B0, on g_pads), the vibration opcode (func_002DFB10), the button jumps and
+ * timed waits, the quit opcode, and the first 50 handlers of the battle opcode func_002E00E0
+ * (the turn, the current and selected actors, actor HP tests and the attack in progress at
+ * D_004FE0E0); game_2E1850 holds the rest. Compiled as C++, so the func_XXXXXXXX names are
+ * declared extern "C" below. */
 
 /* The object at g_pads (view; game_2A7270's UnkFlagsObj). */
 typedef struct UnkFlagsObj UnkFlagsObj;
@@ -42,7 +46,7 @@ u16 func_002AB2D0(UnkFlagsObj *obj, u16 value);
 s32 func_002AB2E0(UnkFlagsObj *obj, u8 a, u8 b);
 u32 pads_set_flags(UnkFlagsObj *obj, u32 mask, s32 mode);
 void func_002AB330(UnkFlagsObj *obj, u8 value);
-void pad_vibrate(UnkFlagsObj *obj, u8 a, s64 time, u8 b);
+void pad_vibrate(UnkFlagsObj *obj, u8 slot, s64 time, u8 b);
 void app_request_quit(void);
 void func_002A9A00(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
@@ -76,16 +80,22 @@ s32 func_002E1800(void); s32 script_op_4410D0_47(void); s32 script_op_4410D0_48(
 
 }
 
+/* Runs sub-opcode g_script_subop of the pad opcode through jtbl_00415DF0 (three handlers, all on
+ * the object g_pads) and returns what it returns. */
 s32 func_002DF9B0(void) {
     return jtbl_00415DF0[g_script_data.args[0]]();
 }
 
+/* Passes one operand byte to func_002AB2D0 on g_pads; returns 1. What func_002AB2D0 sets is not
+ * known yet. */
 s32 script_op_415DF0_0(void) {
     func_002AB2D0(&g_pads, g_script_data.args[1]);
     g_script_data.pos -= 5;
     return 1;
 }
 
+/* Jumps to the absolute 16-bit offset in the operands unless func_002AB2E0(&g_pads, a, b) returns
+ * 1; returns 1. */
 s32 script_op_415DF0_1(void) {
     if (func_002AB2E0(&g_pads, g_script_data.args[1], g_script_data.args[2]) != 1) {
         g_script_data.pos = (s16)((g_script_data.args[4] << 8) | g_script_data.args[3]);
@@ -96,12 +106,15 @@ s32 script_op_415DF0_1(void) {
     return 1;
 }
 
+/* Calls pads_set_flags(&g_pads, mask, mode) with a 16-bit mask and a mode byte; returns 1. */
 s32 script_op_415DF0_2(void) {
     pads_set_flags(&g_pads, (u16)((g_script_data.args[2] << 8) | g_script_data.args[1]), g_script_data.args[3]);
     g_script_data.pos -= 3;
     return 1;
 }
 
+/* Runs sub-opcode g_script_subop of the vibration opcode through jtbl_00415E00 and returns what it
+ * returns. */
 s32 func_002DFB10(void) {
     return jtbl_00415E00[g_script_data.args[0]]();
 }
@@ -111,14 +124,18 @@ inline s64 Script_frameTime(u8 frames) {
     return (s64)frames * 1000000000 / 60;
 }
 
+/* Starts a vibration with pad_vibrate(&g_pads, slot, time, b), the time a frame count turned into
+ * nanoseconds; returns 1. */
 s32 script_op_415E00_0(void) {
-    u8 a = g_script_data.args[2];
+    u8 slot = g_script_data.args[2];
     UnkFlagsObj *obj = &g_pads;
 
-    pad_vibrate(obj, a, Script_frameTime(g_script_data.args[1]), g_script_data.args[3]);
+    pad_vibrate(obj, slot, Script_frameTime(g_script_data.args[1]), g_script_data.args[3]);
     return 1;
 }
 
+/* Starts a vibration like script_op_415E00_0 with its time also in g_script_wait (when that is 0), counts
+ * the timer down once and returns 0x81 (timer cleared) while time is left, else 0x80: it does not wait the time out. */
 #ifdef NON_MATCHING
 s32 script_op_415E00_1(void) {
     if (g_script_data.timer2 == 0.0f) {
@@ -139,6 +156,8 @@ s32 script_op_415E00_1(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_415E00_1);
 #endif
 
+/* Jumps through the 2-byte table after the opcode (script_jump_table(0, 3)) while any button of a
+ * 16-bit mask is held (g_pad->held); returns 1 otherwise. */
 s32 func_002DFD00(void) {
     func_002AB330(&g_pads, g_script_data.args[4]);
     if (g_pad->held & (u16)((g_script_data.args[1] << 8) | g_script_data.args[0])) {
@@ -147,6 +166,7 @@ s32 func_002DFD00(void) {
     return 1;
 }
 
+/* Jumps like func_002DFD00 when any button of the mask was pressed this frame (g_pad->pressed). */
 s32 func_002DFD70(void) {
     func_002AB330(&g_pads, g_script_data.args[4]);
     if (g_pad->pressed & (u16)((g_script_data.args[1] << 8) | g_script_data.args[0])) {
@@ -155,6 +175,8 @@ s32 func_002DFD70(void) {
     return 1;
 }
 
+/* Waits the 16-bit operand on the timer g_script_wait, counted down by g_frame_time; returns 0x80
+ * while waiting and 0x81 when the time is up. */
 s32 func_002DFDE0(void) {
     if (g_script_data.timer2 == 0.0f) {
         g_script_data.timer2 = (u16)((g_script_data.args[1] << 8) | g_script_data.args[0]);
@@ -173,6 +195,8 @@ s32 func_002DFDE0(void) {
     return 0x80;
 }
 
+/* Waits until a button of the mask is pressed (0x80 while waiting, 0x81 then); returns 1 at once
+ * when the skipWait option is set. */
 s32 func_002DFED0(void) {
     func_002AB330(&g_pads, g_script_data.args[2]);
     if (g_script_options.skipWait) {
@@ -181,6 +205,8 @@ s32 func_002DFED0(void) {
     return (g_pad->pressed & (u16)((g_script_data.args[1] << 8) | g_script_data.args[0])) ? 0x81 : 0x80;
 }
 
+/* Waits a 16-bit time that a press of the mask ends early (0x81); returns 1 when the time runs out
+ * or the skipWait option is set, 0x80 while waiting. */
 #ifdef NON_MATCHING
 s32 func_002DFF50(void) {
     func_002AB330(&g_pads, g_script_data.args[4]);
@@ -210,15 +236,20 @@ s32 func_002DFF50(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", func_002DFF50);
 #endif
 
+/* Asks the application to quit (app_request_quit); returns 0x81. */
 s32 func_002E00C0(void) {
     app_request_quit();
     return 0x81;
 }
 
+/* Runs sub-opcode g_script_subop of the battle opcode through jtbl_004410D0 (128 handlers,
+ * battle_script_begin first) and returns what it returns. */
 s32 func_002E00E0(void) {
     return jtbl_004410D0[g_script_data.args[0]]();
 }
 
+/* Starts a battle: clears the turn, the current player, game flags 0x452, 0x180-0x1FF and 0x43E,
+ * the 400 records at the end of g_battle_state and the bytes D_00492458-D_0049245F; returns 1. */
 s32 battle_script_begin(void) {
     u16 i;
 
@@ -253,6 +284,8 @@ s32 battle_script_begin(void) {
     return 1;
 }
 
+/* Ends a turn: counts every actor's 0x1F5 down to 0, calls actors_end_turn and counts the turn up
+ * to 99 (and vars.unk14C up to 9999 after the first turn); returns 1. */
 s32 battle_script_end_turn(void) {
     u8 i;
     UnkActor *actor = g_board_actors;
@@ -272,11 +305,14 @@ s32 battle_script_end_turn(void) {
     return 1;
 }
 
+/* Passes play to the next player (g_battle_player); returns 1. */
 s32 script_op_4410D0_2(void) {
     g_battle_state.vars.side++;
     return 1;
 }
 
+/* A jump table on the turn: walks 3-byte entries (offset, turn) and takes the first whose turn
+ * matches or is 0xFF. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_3(void) {
     u8 turn = g_battle_state.vars.round;
@@ -296,6 +332,8 @@ s32 script_op_4410D0_3(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_3);
 #endif
 
+/* Jumps when the attacker's index in g_board_actors (operand bit 7: the target's) equals the
+ * operand's low 7 bits. */
 s32 script_op_4410D0_4(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u32 index;
@@ -314,6 +352,7 @@ s32 script_op_4410D0_4(void) {
     return 1;
 }
 
+/* Jumps when the attacker and the target are the two actors the operands name. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -330,6 +369,7 @@ s32 script_op_4410D0_5(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_5);
 #endif
 
+/* Compares the turn with an operand (mode 0 ==, 1 <=, 2 >=) and jumps on a match. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_6(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -363,6 +403,8 @@ s32 script_op_4410D0_6(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_6);
 #endif
 
+/* Makes g_selected_actor the current actor (D_00503230.current) and jumps when bit 0 of its card
+ * byte 0x11 is set. */
 s32 script_op_4410D0_7(void) {
     u16 i = g_selected_actor;
     UnkActor *actor;
@@ -377,6 +419,10 @@ s32 script_op_4410D0_7(void) {
     return 1;
 }
 
+/* Ends the current actor's action (0xFE: the selected actor's) through func_003916E0, clearing bit
+ * 1 of its card byte 0x11 when flag 0x404 or 0x84 is set; otherwise also resets the player's 0x18
+ * and calls func_00396850 on the player's live actors when bit 0 of the card byte is set. The
+ * exact meaning is open. */
 s32 script_op_4410D0_8(void) {
     UnkActor *actor;
 
@@ -422,6 +468,7 @@ s32 script_op_4410D0_8(void) {
     return 1;
 }
 
+/* Jumps when bit 1 of the current actor's card byte 0x11 is set. */
 s32 script_op_4410D0_9(void) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
 
@@ -433,6 +480,7 @@ s32 script_op_4410D0_9(void) {
     return 1;
 }
 
+/* Sets bit 1 of the current actor's card byte 0x11; returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_10(void) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
@@ -444,6 +492,7 @@ s32 script_op_4410D0_10(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_10);
 #endif
 
+/* Makes the current actor the selected one and clears bit 1 of its card byte 0x11; returns 1. */
 s32 script_op_4410D0_11(void) {
     UnkActor *actor;
 
@@ -457,6 +506,7 @@ s32 script_op_4410D0_12(void) {
     return 1;
 }
 
+/* Jumps on the target's HP against a percentage of its full HP (op[0] picks above or at-or-below). */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -477,6 +527,8 @@ s32 script_op_4410D0_13(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_13);
 #endif
 
+/* Saves the current actor's position, rotation, scale and flags (cur) into its saved transform,
+ * with flags | 3; returns 1. */
 s32 script_op_4410D0_14(void) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
 
@@ -497,6 +549,7 @@ s32 script_op_4410D0_14(void) {
     return 1;
 }
 
+/* Calls func_0032A620 on the current actor; returns 1. */
 s32 script_op_4410D0_15(void) {
     func_0032A620(&g_board_actors[D_00503230.current]);
     return 1;
@@ -514,6 +567,7 @@ s32 script_op_4410D0_18(void) {
     return 1;
 }
 
+/* Removes all 32 actors (actor_remove); returns 0x81. */
 s32 script_op_4410D0_19(void) {
     u8 i;
 
@@ -523,6 +577,8 @@ s32 script_op_4410D0_19(void) {
     return 0x81;
 }
 
+/* Jumps (func_002DE550(0)) on bit 0 of the first word of the D_004FEAA8 record the operand names,
+ * set or clear by operand bit 7. */
 s32 script_op_4410D0_20(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 code;
@@ -543,6 +599,8 @@ s32 script_op_4410D0_20(void) {
     return 1;
 }
 
+/* Jumps on an actor's HP against a percentage of its full HP, for a live actor named by an actor
+ * code (op[0] 0: at or below, else at or above). */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_21(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -575,11 +633,14 @@ s32 script_op_4410D0_21(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_4410D0_21);
 #endif
 
+/* Makes the current actor the selected one; returns 1. */
 s32 script_op_4410D0_22(void) {
     g_selected_actor = D_00503230.current;
     return 1;
 }
 
+/* Fades an actor out (func_00377C20) and removes it once actor_is_idle; returns 0x80 until then,
+ * 0x81 when removed. */
 s32 script_op_4410D0_23(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[op[0]];
@@ -600,6 +661,7 @@ s32 script_op_4410D0_23(void) {
     return 0x80;
 }
 
+/* Jumps when the attack flags' mode (bits 5-6) is non-zero. */
 s32 script_op_4410D0_24(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 mode = D_004FE0E0.flags.mode;
@@ -612,23 +674,27 @@ s32 script_op_4410D0_24(void) {
     return 1;
 }
 
+/* Clears bit 2 of the attack flags (battle_script_attack sets it); returns 1. */
 s32 script_op_4410D0_25(void) {
     D_004FE0E0.flags.bit2 = 0;
     return 1;
 }
 
+/* Starts an attack: the attacker and target from two actor codes, the attacker's attack record
+ * matching the 16-bit attack id, the flags, then battle_attack_calc and battle_attack_roll into
+ * attackerState; returns 1. */
 #ifdef NON_MATCHING
 s32 battle_script_attack(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 id = (op[4] << 8) | op[3];
-    u8 a = actor_resolve_code(op[1], 0);
-    u8 b = actor_resolve_code(op[2], 0);
+    u8 attackerIndex = actor_resolve_code(op[1], 0);
+    u8 targetIndex = actor_resolve_code(op[2], 0);
     u8 i;
     UnkActor *actor;
     s32 count = 1;
 
-    D_004FE0E0.attacker = &g_board_actors[a];
-    D_004FE0E0.target = &g_board_actors[b];
+    D_004FE0E0.attacker = &g_board_actors[attackerIndex];
+    D_004FE0E0.target = &g_board_actors[targetIndex];
     actor = D_004FE0E0.attacker;
     actor->unk1C4 = 0;
     for (i = 0; i < count; i++) {
@@ -642,7 +708,7 @@ s32 battle_script_attack(void) {
     D_004FE0E0.flags.bit2 = 1;
     battle_attack_calc(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, id, 0);
     battle_attack_roll(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, id, 0);
-    D_004FE0E0.attackerState.bit14_0 = 1;
+    D_004FE0E0.attackerState.hit = 1;
     g_script_data.pos += 5;
     D_004FE0E0.attackerState.damage = 0;
     return 1;
@@ -651,6 +717,8 @@ s32 battle_script_attack(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", battle_script_attack);
 #endif
 
+/* Sets bit 1 of the attack flags from an operand byte (which makes the opcodes use the target's
+ * state); returns 1. */
 s32 script_op_4410D0_27(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         D_004FE0E0.flags.bit1 = 1;
@@ -673,6 +741,7 @@ s32 script_op_4410D0_30(void) {
     return 0x80;
 }
 
+/* Returns 0x80 until func_002A9B80 is true, then calls func_002A9A00(1, 0) and returns 0x81. */
 s32 script_op_4410D0_31(void) {
     if (func_002A9B80()) {
         func_002A9A00(1, 0);
@@ -681,14 +750,16 @@ s32 script_op_4410D0_31(void) {
     return 0x80;
 }
 
+/* Jumps three ways on whether the acting side's attack hits (func_002DE550 entry 0 a hit, 1 a hit
+ * in attack mode 2, 2 a miss); with attack flag bit 1 set the target's state decides (no entry 1). */
 s32 script_op_4410D0_32(void) {
     if (D_004FE0E0.flags.bit1) {
-        if (D_004FE0E0.targetState.bit14_0) {
+        if (D_004FE0E0.targetState.hit) {
             return func_002DE550(0);
         }
         return func_002DE550(2);
     }
-    if (D_004FE0E0.attackerState.bit14_0) {
+    if (D_004FE0E0.attackerState.hit) {
         if (D_004FE0E0.flags.mode == 2) {
             return func_002DE550(1);
         }
@@ -697,6 +768,7 @@ s32 script_op_4410D0_32(void) {
     return func_002DE550(2);
 }
 
+/* Jumps through a 2-byte table by the attack flags' mode (bits 5-6), to an absolute offset. */
 s32 script_op_4410D0_33(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 skip = D_004FE0E0.flags.mode * 2;
@@ -705,6 +777,7 @@ s32 script_op_4410D0_33(void) {
     return 1;
 }
 
+/* Jumps when bit 2 of the attack flags is set. */
 s32 script_op_4410D0_34(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
@@ -716,6 +789,7 @@ s32 script_op_4410D0_34(void) {
     return 1;
 }
 
+/* Jumps when bit 1 of the attack flags is set. */
 s32 script_op_4410D0_35(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
@@ -739,6 +813,7 @@ s32 script_op_4410D0_38(void) {
     return 1;
 }
 
+/* Jumps when op[3] (0xFF: the current actor) is the current actor D_00503230.current. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_39(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -767,6 +842,8 @@ s32 script_op_4410D0_41(void) {
     return 1;
 }
 
+/* Jumps when the actor an actor code names was hit: it is the target and the attacker's attack hits,
+ * or it is the attacker and the target's attack hits. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_42(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -775,11 +852,11 @@ s32 script_op_4410D0_42(void) {
     u8 target = ((u32)D_004FE0E0.target - base) / sizeof(UnkActor);
     u8 attacker = ((u32)D_004FE0E0.attacker - base) / sizeof(UnkActor);
 
-    if (attacker == code && D_004FE0E0.targetState.bit14_0) {
+    if (attacker == code && D_004FE0E0.targetState.hit) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    if (target == code && D_004FE0E0.attackerState.bit14_0) {
+    if (target == code && D_004FE0E0.attackerState.hit) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
@@ -814,6 +891,7 @@ s32 script_op_4410D0_48(void) {
     return 1;
 }
 
+/* Skips six operand bytes; returns 1. */
 s32 script_op_4410D0_49(void) {
     g_script_data.pos += 6;
     return 1;

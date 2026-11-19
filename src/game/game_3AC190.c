@@ -1081,7 +1081,7 @@ s32 script_op_424660_0(void) {
     D_004FE0E0.attacker = &g_board_actors[0];
     D_004FE0E0.target = &g_board_actors[1];
     g_selected_actor = 1;
-    state->bit14_0 = 1;
+    state->hit = 1;
     state->damage = 10;
     g_battle_state.players[0].unk1D = 50;
     g_battle_state.players[0].unk1E = 100;
@@ -1133,7 +1133,7 @@ s32 script_op_424660_1(void) {
             return 1;
         }
         card = &D_00417800[otherInfo->id];
-        if (state->damage != 0 && state->bit14_0) {
+        if (state->damage != 0 && state->hit) {
             if (state->unk15 != 0) {
                 func_0039AFA0(actor, func_0038C510(otherInfo->level - info->level, card->exp));
             } else {
@@ -1159,7 +1159,7 @@ s32 script_op_424660_1(void) {
             return 1;
         }
         card = &D_00417800[other->info->id];
-        if (state->damage != 0 && state->unk0A != 0 && state->bit14_0) {
+        if (state->damage != 0 && state->unk0A != 0 && state->hit) {
             if (state->bit14_3) {
                 func_0039AFA0(actor, func_0038C510(other->info->level - actor->info->level, card->exp));
             } else {
