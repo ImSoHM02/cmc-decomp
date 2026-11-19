@@ -23,8 +23,8 @@ typedef struct BoardCell {
 /* The board at g_board (view). */
 typedef struct Board {
     /* 0x00 */ char pad00[4];
-    /* 0x04 */ BoardGrid *sizes[8];
-    /* 0x24 */ s32 size;
+    /* 0x04 */ BoardGrid *grids[8];
+    /* 0x24 */ s32 gridIndex;
     /* 0x28 */ char pad28[8];
     /* 0x30 */ BoardCell *cells;
 } Board;
@@ -91,7 +91,7 @@ s32 script_op_actors_settle(void) {
             p->y = actor->cur.pos.y;
             p->z = actor->cur.pos.z;
             height = 1.25f * g_board->cells[(s16)(pos.x / 10.0f) +
-                                               (s16)(pos.z / 10.0f) * g_board->sizes[g_board->size]->width]
+                                               (s16)(pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->width]
                                  .height;
             if (pos.y - 1.0 > height) {
                 p->y -= 1.0f;
@@ -208,7 +208,7 @@ s32 script_op_jump_on_hp_left(void) {
     if (left < 0) {
         left = 0;
     }
-    if (left * 100 / actor->unk138 < op[2]) {
+    if (left * 100 / actor->maxHp < op[2]) {
         g_script_data.pos = (s16)((op[4] << 8) | op[3]);
         g_script_data.pos += 5;
     } else {

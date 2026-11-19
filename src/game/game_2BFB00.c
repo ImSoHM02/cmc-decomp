@@ -88,8 +88,8 @@ typedef struct UnkCamCell {
  * camera modes at 0x45/0x46. */
 typedef struct Board {
     /* 0x00 */ char pad00[4];
-    /* 0x04 */ BoardGrid *sizes[8];
-    /* 0x24 */ s32 size;
+    /* 0x04 */ BoardGrid *grids[8];
+    /* 0x24 */ s32 gridIndex;
     /* 0x28 */ char pad28[8];
     /* 0x30 */ UnkCamCell *cells;
     /* 0x34 */ char pad34[0xC];
@@ -923,7 +923,7 @@ s8 board_cell_height_at(Board *board, UnkWorldPos pos) {
 s32 board_cell_index_at(Board *board, UnkWorldPos pos) {
     s32 x = pos.x;
     s32 z = pos.z;
-    return x / 10 + z / 10 * board->sizes[board->size]->width;
+    return x / 10 + z / 10 * board->grids[board->gridIndex]->width;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", board_cell_index_at);

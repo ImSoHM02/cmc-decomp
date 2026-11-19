@@ -35,8 +35,8 @@ typedef struct BoardGrid {
 /* The board at g_board: grid sizes at 0x04 (current at 0x24), cells at 0x30. */
 typedef struct Board {
     /* 0x00 */ char pad00[4];
-    /* 0x04 */ BoardGrid *sizes[8];
-    /* 0x24 */ s32 size;
+    /* 0x04 */ BoardGrid *grids[8];
+    /* 0x24 */ s32 gridIndex;
     /* 0x28 */ char pad28[8];
     /* 0x30 */ BoardCell *cells;
     /* 0x34 */ char pad34[0x98];
@@ -294,7 +294,7 @@ void battle_attack_settle(AttackSideState *state, UnkActor *actor) {
         if (actor->info->hp - state->damage > 0) {
             state->knockedOut = 0;
         } else {
-            if ((state->damage - actor->info->hp) * 100 >= actor->unk138 * 30) {
+            if ((state->damage - actor->info->hp) * 100 >= actor->maxHp * 30) {
                 state->bit16_0 = 1;
             }
             state->damage = actor->info->hp;
@@ -626,7 +626,7 @@ s32 actor_step_to_free_cell(u8 slot, f32 range) {
                 target.v[3] = pos.v[3];
             }
         }
-        size = board->sizes[board->size];
+        size = board->grids[board->gridIndex];
         if (cell < size->w * size->h - 1 && (board->cells[cell + 1].flags & 1)) {
             x = pos.v[0] + 10.0f;
             if ((x - actor->cur.pos.x) * (x - actor->cur.pos.x) +
@@ -639,7 +639,7 @@ s32 actor_step_to_free_cell(u8 slot, f32 range) {
                 target.v[3] = pos.v[3];
             }
         }
-        size = board->sizes[board->size];
+        size = board->grids[board->gridIndex];
         if (cell >= size->w && (board->cells[cell - size->w].flags & 1)) {
             z = pos.v[2] - 10.0f;
             if ((pos.v[0] - actor->cur.pos.x) * (pos.v[0] - actor->cur.pos.x) +
@@ -652,7 +652,7 @@ s32 actor_step_to_free_cell(u8 slot, f32 range) {
                 target.v[3] = pos.v[3];
             }
         }
-        size = board->sizes[board->size];
+        size = board->grids[board->gridIndex];
         if (cell / size->w < size->h - 1 && (board->cells[cell + size->w].flags & 1)) {
             z = pos.v[2] + 10.0f;
             if ((pos.v[0] - actor->cur.pos.x) * (pos.v[0] - actor->cur.pos.x) +

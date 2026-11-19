@@ -635,12 +635,12 @@ extern "C" s32 script_op_4243C0_37(void) {
         if (actor->flags & 1) {
             UnkActorInfo *info = actor->info;
 
-            if (info->unk18 == 0x10) {
+            if (info->effectFlags == 0x10) {
                 g_selected_actor = g_actor_set.menu.index;
                 g_script_data.pos += 3;
                 return 1;
             }
-            if (info->unk1C == 1) {
+            if (info->effectCounter == 1) {
                 g_selected_actor = g_actor_set.menu.index;
                 g_script_data.pos += 3;
                 return 1;
@@ -667,7 +667,7 @@ extern "C" s32 script_op_4243C0_39(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 card = (u16)(op[3] << 8 | op[2]);
     UnkActor *actor = &g_board_actors[g_actor_set.menu.index];
-    if (card == actor->info->unk18) {
+    if (card == actor->info->effectFlags) {
         if (op[4] != 0) {
             g_script_data.stack[g_script_data.depth++] = op + 5;
         }
@@ -685,7 +685,7 @@ extern "C" s32 script_op_4243C0_40(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[g_actor_set.menu.index];
 
-    if (op[2] == actor->info->unk1C) {
+    if (op[2] == actor->info->effectCounter) {
         g_script_data.stack[g_script_data.depth++] = op + 3;
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
@@ -703,7 +703,7 @@ extern "C" s32 script_op_4243C0_41(void) {
     u16 a;
     u16 b;
 
-    a = actor->info->unk1A;
+    a = actor->info->effectAmount;
     D_004FE120.bit0 = 1;
     b = actor->info->hp;
     if (b - a > 0) {
@@ -905,7 +905,7 @@ extern "C" s32 script_op_4243C0_49(void) {
         range = D_00423AC2[def->unk07].value;
         D_004FE120.bit0 = 1;
         hp = target->info->hp;
-        max = target->unk138;
+        max = target->maxHp;
         if (range + hp < max) {
             D_004FE112 = -range;
             D_004FE116 = 0;

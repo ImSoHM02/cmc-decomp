@@ -2340,7 +2340,10 @@ def canon_names(text):
             import sys
             sys.path.insert(0, str(ROOT / "tools"))
             import rename
-            rows = [r for r in rename.load_rows() if r.get("new") and not r.get("bad")]
+            # symbols only: field rows rename struct members, which never appear in a
+            # relocation or a finding, and their short names (data, time) are common words
+            rows = [r for r in rename.load_rows() if r.get("new") and not r.get("bad")
+                    and r.get("kind") in ("function", "data", "type")]
             back = {}
             for r in rows:
                 back.setdefault(r["new"], r["old"])

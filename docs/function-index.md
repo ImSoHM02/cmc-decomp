@@ -8763,7 +8763,7 @@ Totals: 11089 functions (9276 C, 947 guarded, 866 asm); 3698 with a purpose, 224
 | `0x2DD3E0` | `script_op_4157B0_54` | C |  | Sets (op[1] set) or clears flag 0x160 + actor. |  |
 | `0x2DD470` | `script_op_4157B0_55` | C |  |  |  |
 | `0x2DD550` | `script_op_4157B0_56` | C |  |  |  |
-| `0x2DD660` | `script_op_4157B0_57` | guarded 98.8% |  | NonMatching (docs/hard-functions.md): known difference 15 (ori/and mask), case 0's slot index and two mov.s. Opcode: creates two stage entries from op[1]'s acto... | 3.12 |
+| `0x2DD660` | `script_op_4157B0_57` | guarded 99.2% |  | NonMatching (docs/hard-functions.md): known difference 15 (ori/and mask), case 0's slot index and two mov.s. Opcode: creates two stage entries from op[1]'s acto... | 3.12 |
 | `0x2DDAA0` | `func_002DDAA0` | C |  |  |  |
 | `0x2DDAD0` | `script_op_4158D8_0` | guarded 73.7% |  | Sets the tint of actor op[0]'s entry: to op[1..4] at once, then to op[5..8] over the time op[9..10] with the mode op[11..14]. |  |
 | `0x2DDCF0` | `script_op_4158D8_1` | guarded 73.7% |  | Sets the tint of actor op[0]'s entry: to op[1..4] at once, then to op[5..8] over the time op[9..10] with the mode op[11..14]. |  |

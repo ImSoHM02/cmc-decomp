@@ -60,8 +60,8 @@ typedef struct Board {
     f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
 
     /* 0x000 */ u32 flags;
-    /* 0x004 */ BoardGrid *sizes[8];
-    /* 0x024 */ s32 size;
+    /* 0x004 */ BoardGrid *grids[8];
+    /* 0x024 */ s32 gridIndex;
     /* 0x028 */ char pad028[8];
     /* 0x030 */ BoardCell *cells;
     /* 0x034 */ char pad034[0xC];
@@ -529,7 +529,7 @@ s32 script_op_board_fill_cells(void) {
 
     for (y = (s16)((op[3] << 8) | op[2]); y <= y1; y++) {
         for (x = x0; x <= x1; x++) {
-            BoardCell *cell = &g_board->cells[x + y * g_board->sizes[g_board->size]->w];
+            BoardCell *cell = &g_board->cells[x + y * g_board->grids[g_board->gridIndex]->w];
 
             cell->id = id;
             cell->flags &= ~0x20;
@@ -676,7 +676,7 @@ s32 script_op_board_cell_effect(void) {
 
             x = cx * 10 + 5;
             z = cy * 10 + 5;
-            y = 1.25f * board->cells[cx + cy * board->sizes[board->size]->w].height;
+            y = 1.25f * board->cells[cx + cy * board->grids[board->gridIndex]->w].height;
             arg = op[3];
             g_script_data.pos += 4;
         } else {
@@ -917,7 +917,7 @@ s32 script_op_board_apply_size(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         Board *board = g_board;
         void *obj = g_light_set[board->unk40];
-        BoardGrid *size = board->sizes[board->size];
+        BoardGrid *size = board->grids[board->gridIndex];
         UnkColor color;
         ColorWord color2;
 
@@ -926,9 +926,9 @@ s32 script_op_board_apply_size(void) {
         color.b = size->unk08.b;
         color.a = size->unk08.a;
         func_003255E0(obj, &color, 0, 0);
-        size = g_board->sizes[g_board->size];
+        size = g_board->grids[g_board->gridIndex];
         func_003257C0(obj, size->unk0C, size->unk10, size->unk14);
-        size = g_board->sizes[g_board->size];
+        size = g_board->grids[g_board->gridIndex];
         color2.color.r = size->unk1C.r;
         color2.color.g = size->unk1C.g;
         color2.color.b = size->unk1C.b;
@@ -963,7 +963,7 @@ s32 script_op_board_set_grid(void) {
     s32 i = op[0];
     Board *board = g_board;
 
-    if (board->sizes[i] == NULL) {
+    if (board->grids[i] == NULL) {
         g_script_data.pos += 1;
         return 1;
     }

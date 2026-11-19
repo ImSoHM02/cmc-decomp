@@ -2632,3 +2632,15 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003BC390` | `board_grid_build_mesh` | function | game/game_3B8680 | read20 |
 | `func_003BC060` | `board_mesh_add_top` | function | game/game_3B8680 | read20 |
 | `func_003BBD10` | `board_mesh_add_wall` | function | game/game_3B8680 | read20 |
+| `UnkActorBase.unk136` | `element` | field | - | renamefast1 |
+| `UnkActorBase.unk138` | `maxHp` | field | - | renamefast1 |
+| `UnkActorBase.unk140` | `cost` | field | - | renamefast1 |
+| `UnkActorBase.unk168` | `power` | field | - | renamefast1 |
+| `UnkActorInfo.unk18` | `effectFlags` | field | - | renamefast1 |
+| `UnkActorInfo.unk1A` | `effectAmount` | field | - | renamefast1 |
+| `UnkActorInfo.unk1C` | `effectCounter` | field | - | renamefast1 |
+| `Board.sizes` | `grids` | field | - | renamefast1 |
+| `Board.size` | `gridIndex` | field | - | renamefast1 |
+| `Anim2D.unkA0` | `speed` | field | - | renamefast1 |
+| `Anim2D.unk4C` | `time` | field | - | renamefast1 |
+| `Anim2D.recs` | `res` | field | - | renamefast1 |

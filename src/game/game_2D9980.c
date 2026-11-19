@@ -922,7 +922,7 @@ s32 script_op_4157B0_49(void) {
             } else {
                 rank = 3;
             }
-            card = rank + (actor->unk136 << 2) + 0x136;
+            card = rank + (actor->element << 2) + 0x136;
         }
         if (D_0041AB90[card].unk0_4 == 0) {
             actor_set_card(actor, g_battle_state.cards[id].id, 1);

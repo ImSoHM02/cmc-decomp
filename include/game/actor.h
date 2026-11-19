@@ -77,9 +77,9 @@ typedef struct UnkActorInfo {
     /* 0x14 */ u8 unk14;
     /* 0x15 */ u8 unk15;
     /* 0x16 */ u16 unk16;
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ u16 unk1A;
-    /* 0x1C */ u8 unk1C;
+    /* 0x18 */ u16 effectFlags;
+    /* 0x1A */ u16 effectAmount;
+    /* 0x1C */ u8 effectCounter;
     /* 0x1D */ u8 unk1D;
     /* 0x1E */ u8 x; /* the board position, cells of ten units (script_op_4594B0_67) */
     /* 0x1F */ u8 z;
@@ -157,13 +157,13 @@ struct UnkActorBase {
         UnkBits8 bits134;
     };
     /* 0x135 */ u8 unk135;
-    /* 0x136 */ u8 unk136;
+    /* 0x136 */ u8 element;
     /* 0x137 */ u8 unk137;
-    /* 0x138 */ u16 unk138;
+    /* 0x138 */ u16 maxHp;
     /* 0x13A */ u16 unk13A;
     /* 0x13C */ u16 unk13C;
     /* 0x13E */ u16 unk13E;
-    /* 0x140 */ s16 unk140;
+    /* 0x140 */ s16 cost;
     /* 0x142 */ s16 unk142;
     /* 0x144 */ u16 unk144;
     /* 0x146 */ char pad146[2];
@@ -200,7 +200,7 @@ struct UnkActorBase {
     /* 0x162 */ u16 unk162;
     /* 0x164 */ u16 unk164;
     /* 0x166 */ char pad166[2];
-    /* 0x168 */ u16 unk168;
+    /* 0x168 */ u16 power;
     /* 0x16A */ char pad16A[6];
     /* 0x170 */ UnkActorSkill skills[1];
     /* 0x178 */ char unk178[0x40];
@@ -284,7 +284,7 @@ inline u16 Actor_cardRecordId(UnkActor *actor) {
         } else {
             tier = 3;
         }
-        return tier + (actor->unk136 * 4 + 0x136);
+        return tier + (actor->element * 4 + 0x136);
     }
     return id;
 }
@@ -308,7 +308,7 @@ static inline u16 Actor_cardId(UnkActor *actor) {
         } else {
             rank = 3;
         }
-        return rank + (actor->unk136 * 4 + 0x136);
+        return rank + (actor->element * 4 + 0x136);
     }
     return id;
 }

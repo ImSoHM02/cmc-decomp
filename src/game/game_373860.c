@@ -120,7 +120,7 @@ typedef struct Anim2D {
     /* 0x40 */ void **unk40; /* UnkVoiceBank.states */
     /* 0x44 */ u32 voiceCount;
     /* 0x48 */ u32 unk48;
-    /* 0x4C */ s32 unk4C;
+    /* 0x4C */ s32 time;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ f32 unk54;
     /* 0x58 */ s32 unk58;
@@ -128,7 +128,7 @@ typedef struct Anim2D {
     /* 0x60 */ UnkKeyXform xform60;
     /* 0x98 */ s32 unk98; /* set by func_00373890 only while flags bit 0 is set */
     /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ f32 unkA0;
+    /* 0xA0 */ f32 speed;
     /* 0xA4 */ u8 color[4]; /* 0xCD, 0xCD, 0xCD, 0x80 from func_00377430 */
     /* 0xA8 */ s32 unkA8;
     /* 0xAC */ s32 unkAC;
@@ -155,7 +155,7 @@ typedef struct Anim2D {
     /* 0xF4 */ s32 unkF4;
     /* 0xF8 */ u8 *bytes;
     /* 0xFC */ s32 unkFC;
-    /* 0x100 */ struct UnkKeyRec *recs;
+    /* 0x100 */ struct UnkKeyRec *res;
     /* 0x104 */ s32 unk104;
     /* 0x108 */ void *unk108;
     /* 0x10C */ s32 unk10C;
@@ -289,7 +289,7 @@ extern "C" void func_00373C20(Anim2D *item) {
         item->unk40 = 0;
         item->voiceCount = 0;
         item->unk48 = 0;
-        item->unk4C = 0;
+        item->time = 0;
         item->unk50 = 0;
         item->unk54 = 0.0f;
         item->unk58 = 0;
@@ -298,7 +298,7 @@ extern "C" void func_00373C20(Anim2D *item) {
         item->xform60.link = item;
         item->unk98 = 0;
         item->unk9C = -1;
-        item->unkA0 = 1.0f;
+        item->speed = 1.0f;
         item->unkC0 = -1.0f;
         item->unkC4 = -1.0f;
         item->unkC8 = -1.0f;
@@ -316,7 +316,7 @@ extern "C" void func_00373C20(Anim2D *item) {
         item->unkF4 = 0;
         item->bytes = NULL;
         item->unkFC = 0;
-        item->recs = NULL;
+        item->res = NULL;
         item->unk104 = 0;
         item->unk108 = 0;
         item->unk10C = 0;
@@ -363,7 +363,7 @@ extern "C" void func_00374410(Anim2D *item, Anim2D *src) {
         item->bytes[i] = src->bytes[i];
     }
     item->unkFC = src->unkFC;
-    item->recs = src->recs;
+    item->res = src->res;
     item->unk104 = src->unk104;
     item->unk108 = src->unk108;
     item->unk10C = src->unk10C;
@@ -394,8 +394,8 @@ extern "C" void func_00374520(Anim2D *item) {
         func_00376F60((UnkVoiceBank *)item);
         func_002B6000((u32)item, (u32)(item + 1));
         if (!(item->flags & 0x4000) && !func_00374750(item)) {
-            if (item->recs) {
-                func_00100110(item->recs, anim2d_res_delete, func_003746C0, 0);
+            if (item->res) {
+                func_00100110(item->res, anim2d_res_delete, func_003746C0, 0);
             }
             if (item->unk108) {
                 func_00100110(item->unk108, anim2d_res_delete, func_003746C0, 0);
@@ -442,10 +442,10 @@ extern "C" s32 func_003746D0(Anim2D *item, s32 i, s32 a, s32 b) {
     if (!(item->flags & 1)) {
         return 0;
     }
-    if (anim2d_res_create_2d(&item->recs[i], a, b) == 0) {
+    if (anim2d_res_create_2d(&item->res[i], a, b) == 0) {
         return 0;
     }
-    rec = &item->recs[i];
+    rec = &item->res[i];
     rec->flags7 |= 1;
     return 1;
 }
@@ -462,7 +462,7 @@ extern "C" s32 func_00374750(Anim2D *item) {
     }
     Anim2D *other = g_anim2d->items[i];
     other->flags &= ~0x4000;
-    other->recs = item->recs;
+    other->res = item->res;
     other->unk108 = item->unk108;
     other->unk110 = item->unk110;
     item->flags |= 0x4000;

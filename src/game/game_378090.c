@@ -507,7 +507,7 @@ s32 script_op_4171B0_15(void) {
 #ifdef NON_MATCHING
 s32 script_op_4171B0_16(void) {
     AttackSideState *state = &g_attack.attackerState;
-    if (state->damage * 100 >= g_attack.target->unk138 * 50 && state->knockedOut == 0) {
+    if (state->damage * 100 >= g_attack.target->maxHp * 50 && state->knockedOut == 0) {
         UnkActorInfo *info = g_attack.target->info;
         if (g_battle_state.vars.side != info->owner) {
             if (info->id == 0x115) {

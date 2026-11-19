@@ -538,7 +538,7 @@ s32 script_op_424590_4(void) {
     cell = (u16)((op[3] << 8) | op[2]);
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {
-            if (mask & (1 << actor->unk136)) {
+            if (mask & (1 << actor->element)) {
                 x = (u8)(actor->cur.pos.x / 10.0f);
                 z = (u8)(actor->cur.pos.z / 10.0f);
 

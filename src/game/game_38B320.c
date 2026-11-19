@@ -272,14 +272,14 @@ s32 script_op_459650_32(void) {
                 sort_add(i, special, info->level, id);
                 break;
             case 1:
-                sort_add(i, special, 8 - actor->unk136, id);
+                sort_add(i, special, 8 - actor->element, id);
                 break;
             case 2:
-                sort_add(i, special, actor->unk138, id);
+                sort_add(i, special, actor->maxHp, id);
                 break;
             case 3:
             default:
-                sort_add(i, special, (u16)actor->unk140, id);
+                sort_add(i, special, (u16)actor->cost, id);
                 break;
             }
         }
@@ -341,14 +341,14 @@ extern "C" s32 script_op_459650_33(void) {
         temp.info->bits10.bit3 = 0;
         actor_set_card(&temp, id, 1);
         if (mode < 8) {
-            sort_add(i, 8 - (temp.unk136 + 8 - mode) % 8, temp.unk158, id);
+            sort_add(i, 8 - (temp.element + 8 - mode) % 8, temp.unk158, id);
         } else {
             switch (mode) {
             case 8:
                 sort_add(i, temp.unk158, id, 0);
                 break;
             case 9:
-                sort_add(i, temp.unk140, temp.unk158, id);
+                sort_add(i, temp.cost, temp.unk158, id);
                 break;
             case 10:
                 sort_add(i, temp.unk14A, temp.unk158, id);

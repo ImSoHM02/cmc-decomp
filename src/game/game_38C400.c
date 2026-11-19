@@ -258,21 +258,21 @@ void actor_set_card(UnkActor *actor, s32 id, s32 mode) {
 
     actor->info->id = id;
     if (mode != 2) {
-        actor->unk136 = card->element;
+        actor->element = card->element;
     }
     if (id == 0x115) {
-        actor->unk136 = g_battle_state.players[actor->info->owner & 1].unk11;
+        actor->element = g_battle_state.players[actor->info->owner & 1].unk11;
     }
     func_0038D4B0(actor);
     if (mode == 3) {
         actor->info->unk0C = actor->info->hp;
-        actor->info->hp = actor->info->unk0E = actor->unk138;
+        actor->info->hp = actor->info->unk0E = actor->maxHp;
         actor->info->unk0A = actor->unk13A;
         actor->info->unk14 = 0;
     } else if (mode == 1) {
         UnkCardForm *form;
 
-        actor->info->hp = actor->unk138;
+        actor->info->hp = actor->maxHp;
         actor->info->unk0A = actor->unk13A;
         actor->info->unk0C = actor->unk13C;
         actor->info->unk0E = actor->unk13E;
@@ -310,8 +310,8 @@ void actor_clamp_stats(UnkActor *actor) {
     if (actor->unk148 <= 0) {
         actor->unk148 = 1;
     }
-    if (actor->unk138 < 20) {
-        actor->unk138 = 20;
+    if (actor->maxHp < 20) {
+        actor->maxHp = 20;
     }
     if (actor->unk13E < 20) {
         actor->unk13E = 20;
@@ -319,8 +319,8 @@ void actor_clamp_stats(UnkActor *actor) {
     if (actor->unk13C < 20) {
         actor->unk13C = 20;
     }
-    if (actor->info->hp > actor->unk138) {
-        actor->info->hp = actor->unk138;
+    if (actor->info->hp > actor->maxHp) {
+        actor->info->hp = actor->maxHp;
     }
     if (actor->info->unk0C > actor->unk13C) {
         actor->info->unk0C = actor->unk13C;
@@ -340,7 +340,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D4C0);
  * when there is one, else D_004206D0); 0 when the actor's effect flags have 0x40 and its effect
  * element is `side` or 0xF. */
 s32 actor_element_bonus(UnkActor *actor, s32 id, s32 side, s32 scale) {
-    u16 flags = actor->info->unk18;
+    u16 flags = actor->info->effectFlags;
     u8 element = flags & 0xF;
 
     if (flags & 0x40) {
@@ -383,10 +383,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038FC80);
  * byte 7 and leaves the second in info->unk1A. Does nothing while info->unk1C is 0. */
 void actor_effect_apply(UnkActor *actor) {
     UnkActorInfo *info = actor->info;
-    u8 kind = info->unk18;
+    u8 kind = info->effectFlags;
     UnkCardForm *form = &D_0041AB90[info->unk16];
-    s16 v = info->unk1A;
-    s32 count = info->unk1C;
+    s16 v = info->effectAmount;
+    s32 count = info->effectCounter;
     u8 pair = form->unk07;
 
     if (count > 0) {
@@ -398,7 +398,7 @@ void actor_effect_apply(UnkActor *actor) {
             if (D_0041AB90[Actor_cardRecordId(actor)].type == 1) {
                 if (D_0041AB90[Actor_cardRecordId(actor)].sub == 4 ||
                     D_0041AB90[Actor_cardRecordId(actor)].sub == 1) {
-                    actor->unk168 += n;
+                    actor->power += n;
                 }
             }
             break;
@@ -418,10 +418,10 @@ void actor_effect_apply(UnkActor *actor) {
             if (D_0041AB90[Actor_cardRecordId(actor)].type == 1) {
                 if (D_0041AB90[Actor_cardRecordId(actor)].sub == 4 ||
                     D_0041AB90[Actor_cardRecordId(actor)].sub == 1) {
-                    if (actor->unk168 - v < 0) {
-                        actor->unk168 = 0;
+                    if (actor->power - v < 0) {
+                        actor->power = 0;
                     } else {
-                        actor->unk168 += n;
+                        actor->power += n;
                     }
                 }
             }
@@ -455,15 +455,15 @@ void actor_effect_apply(UnkActor *actor) {
         }
         case 8: {
             u16 n = v;
-            actor->unk140 += n;
+            actor->cost += n;
             break;
         }
         case 9: {
             u16 n = v;
-            if ((u16)actor->unk140 - v > 0) {
-                actor->unk140 -= n;
+            if ((u16)actor->cost - v > 0) {
+                actor->cost -= n;
             } else {
-                actor->unk140 = 0;
+                actor->cost = 0;
             }
             break;
         }
@@ -499,7 +499,7 @@ void actor_effect_apply(UnkActor *actor) {
         }
         }
     }
-    actor->info->unk1A = v;
+    actor->info->effectAmount = v;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_effect_apply);
@@ -519,10 +519,10 @@ s32 actor_level_reached(UnkActor *actor) {
 #ifdef NON_MATCHING
 void actor_effect_start(UnkActor *actor, u16 a, u16 b, u16 c, u8 d, s32 e) {
     actor->info->unk16 = a;
-    actor->info->unk18 = b;
-    actor->info->unk1A = c;
+    actor->info->effectFlags = b;
+    actor->info->effectAmount = c;
     actor->info->unk1D = d;
-    actor->info->unk1C = (s8)e * 2;
+    actor->info->effectCounter = (s8)e * 2;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_effect_start);
@@ -531,13 +531,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_effect_start);
 /* Counts the actor's timed effect down by one (info 0x1C); at 0 the effect kind (info 0x18) is
  * cleared. */
 void actor_effect_tick(UnkActor *actor) {
-    u8 *count = &actor->info->unk1C;
+    u8 *count = &actor->info->effectCounter;
     s32 value = *count;
 
     if (value > 0) {
         *count = value - 1;
-        if (actor->info->unk1C == 0) {
-            actor->info->unk18 = 0;
+        if (actor->info->effectCounter == 0) {
+            actor->info->effectFlags = 0;
         }
     }
 }
@@ -695,12 +695,12 @@ s32 func_00393710(UnkActor *actor, s32 id, s32 percent) {
     id &= 0xFFFF;
     if (id == 0x115) {
         sound = (u16)(g_battle_state.players[(u16)owner].unk12 + (g_battle_state.players[(u16)owner].unk13 * 8 + 0xC00));
-        if (actor->unk138 != 0 && percent < 0x32) {
+        if (actor->maxHp != 0 && percent < 0x32) {
             sound = (u16)(sound + 0x80);
         }
     } else {
         sound = (u16)(id + ((u8)owner << 9));
-        if (actor->unk138 != 0 && percent < 0x32) {
+        if (actor->maxHp != 0 && percent < 0x32) {
             sound = (u16)(sound + 0x800);
         }
     }
@@ -716,12 +716,12 @@ u16 func_003937C0(UnkActor *actor, s32 id) {
     id &= 0xFFFF;
     if (id == 0x115) {
         sound = g_battle_state.players[(u16)owner].unk12 + (g_battle_state.players[(u16)owner].unk13 * 8 + 0xC00);
-        if (actor->unk138 != 0 && (u16)(info->hp * 100 / actor->unk138) < 0x32) {
+        if (actor->maxHp != 0 && (u16)(info->hp * 100 / actor->maxHp) < 0x32) {
             sound += 0x80;
         }
     } else {
         sound = id + (owner << 9);
-        if (actor->unk138 != 0 && (u16)(info->hp * 100 / actor->unk138) < 0x32) {
+        if (actor->maxHp != 0 && (u16)(info->hp * 100 / actor->maxHp) < 0x32) {
             sound += 0x800;
         }
     }
@@ -734,7 +734,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003937C0);
 s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
     s32 sound = (u16)(g_card_data[id].element * 3 + 0xCC0);
 
-    if (actor->unk138 > 0 && actor->info->hp > 0 && percent < 0x32) {
+    if (actor->maxHp > 0 && actor->info->hp > 0 && percent < 0x32) {
         sound = (u16)(sound + 2);
     }
     return (u16)sound;
@@ -744,8 +744,8 @@ s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
 u16 func_00393950(UnkActor *actor, u16 id) {
     u16 sound = g_card_data[id].element * 3 + 0xCC0;
 
-    if (actor->unk138 > 0 && actor->info->hp > 0) {
-        u16 percent = actor->info->hp * 100 / actor->unk138;
+    if (actor->maxHp > 0 && actor->info->hp > 0) {
+        u16 percent = actor->info->hp * 100 / actor->maxHp;
 
         if (percent < 0x14) {
             sound += 2;
@@ -1128,7 +1128,7 @@ s32 actor_can_act(UnkActor *actor) {
     if (info->bits11.bit0) {
         return 0;
     }
-    return g_battle_state.players[(u8)owner].unk00 >= (u16)actor->unk140;
+    return g_battle_state.players[(u8)owner].unk00 >= (u16)actor->cost;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);
@@ -1168,7 +1168,7 @@ s32 actor_card_mask_allows(UnkActor *actor, UnkActor *other) {
     UnkCardForm *form = &D_0041AB90[Actor_cardId(actor)];
     u8 mask = form->mask;
 
-    if (mask != 0 && !(mask & (1 << other->unk136))) {
+    if (mask != 0 && !(mask & (1 << other->element))) {
         return 0;
     }
     return 1;
@@ -1230,9 +1230,9 @@ s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count) {
 
     if (D_0041AB90[Actor_cardId(actor)].type == 1) {
         if (D_0041AB90[Actor_cardId(actor)].sub == 3) {
-            limit = (count + actor->unk168 - 1) / count;
+            limit = (count + actor->power - 1) / count;
         } else {
-            limit = (s16)actor->unk168;
+            limit = (s16)actor->power;
         }
         for (i = 0; i < count; i++) {
             UnkActor *target = &g_board_actors[list[i]];

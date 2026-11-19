@@ -1289,13 +1289,13 @@ s32 script_op_4157B0_12(void) {
             sort_add(slot, actor->info->level, actor->unk158, actor->info->id);
             break;
         case 2:
-            sort_add(slot, actor->unk136, actor->unk158, actor->info->id);
+            sort_add(slot, actor->element, actor->unk158, actor->info->id);
             break;
         case 3:
             sort_add(slot, actor->unk13E, actor->unk158, actor->info->id);
             break;
         default:
-            sort_add(slot, actor->unk140, actor->unk158, actor->info->id);
+            sort_add(slot, actor->cost, actor->unk158, actor->info->id);
             break;
         }
     }
@@ -1463,7 +1463,7 @@ s32 script_op_4157B0_15(void) {
             } else {
                 step = 3;
             }
-            id = step + actor->unk136 * 4 + 0x136;
+            id = step + actor->element * 4 + 0x136;
         }
         if (D_0041AB90[id].kind == 1) {
             card->unk6_5 = 0;
@@ -1591,13 +1591,13 @@ s32 script_op_4157B0_19(void) {
             sort_add(slot, actor->info->level, actor->unk158, actor->info->id);
             break;
         case 2:
-            sort_add(slot, actor->unk136, actor->unk158, actor->info->id);
+            sort_add(slot, actor->element, actor->unk158, actor->info->id);
             break;
         case 3:
-            sort_add(slot, actor->unk138, actor->unk158, actor->info->id);
+            sort_add(slot, actor->maxHp, actor->unk158, actor->info->id);
             break;
         default:
-            sort_add(slot, actor->unk140, actor->unk158, actor->info->id);
+            sort_add(slot, actor->cost, actor->unk158, actor->info->id);
             break;
         }
     }

@@ -166,8 +166,8 @@ typedef struct UnkObj3A4780 UnkObj3A4780;
 /* The board at g_board (0x500 bytes). */
 typedef struct Board {
     /* 0x000 */ u32 flags;
-    /* 0x004 */ BoardGrid *sizes[8];
-    /* 0x024 */ s32 size;
+    /* 0x004 */ BoardGrid *grids[8];
+    /* 0x024 */ s32 gridIndex;
     /* 0x028 */ u8 unk28[8];
     /* 0x030 */ BoardCell *cells;
     /* 0x034 */ s32 unk34;
@@ -411,7 +411,7 @@ Board *board_init(Board *board) {
     board->unk88 = -1;
     board->idCount = 0;
     board->entrySlots = NULL;
-    board->size = 0;
+    board->gridIndex = 0;
     board->cells = NULL;
     board->unk34 = 0;
     board->unk38 = 0;
@@ -425,14 +425,14 @@ Board *board_init(Board *board) {
     board->unk4C = 0;
     board->unkD4 = 0;
     board->unkD5 = 0;
-    board->sizes[0] = NULL;
-    board->sizes[1] = NULL;
-    board->sizes[2] = NULL;
-    board->sizes[3] = NULL;
-    board->sizes[4] = NULL;
-    board->sizes[5] = NULL;
-    board->sizes[6] = NULL;
-    board->sizes[7] = NULL;
+    board->grids[0] = NULL;
+    board->grids[1] = NULL;
+    board->grids[2] = NULL;
+    board->grids[3] = NULL;
+    board->grids[4] = NULL;
+    board->grids[5] = NULL;
+    board->grids[6] = NULL;
+    board->grids[7] = NULL;
     board->unk28[0] = 0;
     board->unk28[1] = 0;
     board->unk28[2] = 0;
@@ -526,8 +526,8 @@ void board_load(Board *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *data) {
     if ((u32)((data->offsets[3] + 0xC) - offset) > 0x400) {
         p = (u8 *)data + offset;
         g_board->cellLists = (IntList **)operator_new(
-            g_board->sizes[0]->w * g_board->sizes[0]->h * 16 * sizeof(IntList *));
-        for (i = 0; i < g_board->sizes[0]->w * g_board->sizes[0]->h; i++) {
+            g_board->grids[0]->w * g_board->grids[0]->h * 16 * sizeof(IntList *));
+        for (i = 0; i < g_board->grids[0]->w * g_board->grids[0]->h; i++) {
             for (j = 0; j < 16; j++) {
                 mem = operator_new(sizeof(IntList));
                 list = (IntList *)mem;
@@ -573,7 +573,7 @@ void board_clear(Board *board, s32 flags) {
         }
     }
     if (g_board->cellLists != NULL) {
-        for (i = 0; i < g_board->sizes[0]->w * g_board->sizes[0]->h; i++) {
+        for (i = 0; i < g_board->grids[0]->w * g_board->grids[0]->h; i++) {
             for (j = 0; j < 16; j++) {
                 __dt__7IntListFv(g_board->cellLists[i * 16 + j], 1);
             }
@@ -623,9 +623,9 @@ void board_clear(Board *board, s32 flags) {
     board->ref74 = NULL;
     board->ref78 = NULL;
     for (i = 0; i < 8; i++) {
-        if (board->sizes[i] != NULL) {
-            board_grid_delete(board->sizes[i], 1);
-            board->sizes[i] = NULL;
+        if (board->grids[i] != NULL) {
+            board_grid_delete(board->grids[i], 1);
+            board->grids[i] = NULL;
         }
     }
     if (board->cells != NULL) {
@@ -749,7 +749,7 @@ void board_entry_unlink(Board *board, const char *name) {
 void board_cell_pos(UnkVec3 *out, Board *board, s32 x, s32 y) {
     f32 px = 5.0f + 10.0f * x;
     f32 pz = 5.0f + 10.0f * y;
-    f32 py = 1.25f * board->cells[x + y * board->sizes[board->size]->w].height;
+    f32 py = 1.25f * board->cells[x + y * board->grids[board->gridIndex]->w].height;
 
     out->x = px;
     out->y = py;
@@ -771,7 +771,7 @@ void board_build_grids(Board *board, u8 *data) {
     UnkColor color;
 
     board->flags |= 1;
-    memset(board->sizes, 0, sizeof(board->sizes));
+    memset(board->grids, 0, sizeof(board->grids));
     for (i = 0; i >= 0; i++) {
         start = ((s32 *)data)[i] + i * 4;
         if (start == ((s32 *)data)[i + 1] + (i + 1) * 4) {
@@ -782,27 +782,27 @@ void board_build_grids(Board *board, u8 *data) {
             if (mem != NULL) {
                 size = func_00360E80(mem, data + start);
             }
-            board->sizes[i] = size;
+            board->grids[i] = size;
         }
     }
-    board->size = 0;
+    board->gridIndex = 0;
     board->cells = (BoardCell *)operator_new(
-        board->sizes[board->size]->w * board->sizes[board->size]->h * 16);
-    memcpy(board->cells, board->sizes[0]->data,
-           board->sizes[board->size]->w * board->sizes[board->size]->h * 16);
-    color.r = board->sizes[0]->unk1C.r;
-    color.g = board->sizes[0]->unk1C.g;
-    color.b = board->sizes[0]->unk1C.b;
-    color.a = board->sizes[0]->unk1C.a;
+        board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h * 16);
+    memcpy(board->cells, board->grids[0]->data,
+           board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h * 16);
+    color.r = board->grids[0]->unk1C.r;
+    color.g = board->grids[0]->unk1C.g;
+    color.b = board->grids[0]->unk1C.b;
+    color.a = board->grids[0]->unk1C.a;
     scene_set_clear_color(g_light_set, color);
     board->unk40 = 0;
-    board_grid_set_light(board->sizes[0], board->unk40);
-    size = board->sizes[board->size];
+    board_grid_set_light(board->grids[0], board->unk40);
+    size = board->grids[board->gridIndex];
     if (size->unk30 > 0.0f) {
         range = size->unk20;
         func_00379360(g_fog_set, &range, 0, 0);
-        func_00379400(g_fog_set, 0, 0, board->sizes[board->size]->unk30,
-                      board->sizes[board->size]->unk34);
+        func_00379400(g_fog_set, 0, 0, board->grids[board->gridIndex]->unk30,
+                      board->grids[board->gridIndex]->unk34);
         g_fog_set->camera->update(1);
     }
 }
@@ -818,11 +818,11 @@ void board_set_grid(Board *board, s32 index) {
     if (board->cells != NULL) {
         Board_free(board->cells);
     }
-    size = board->sizes[index];
+    size = board->grids[index];
     board->cells = (BoardCell *)mem_alloc_zeroed(g_pool_set, -2, size->w * size->h * 16, 0x10);
-    size = board->sizes[index];
+    size = board->grids[index];
     memcpy(board->cells, size->data, size->w * size->h * 16);
-    board->size = index;
+    board->gridIndex = index;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_set_grid);
@@ -836,7 +836,7 @@ void board_grid_create(Board *board, void *data, s32 index) {
     if (mem != NULL) {
         size = func_003613E0(mem, data, 0, 0);
     }
-    board->sizes[index] = size;
+    board->grids[index] = size;
 }
 
 /* Sets (mode < 0), adds (mode > 0) or clears (mode 0) flag bits. */
@@ -960,7 +960,7 @@ void board_cells_set_flags(Board *board, u16 mask) {
     BoardCell *cell = board->cells;
     s32 i;
 
-    for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++) {
+    for (i = 0; i < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h; i++) {
         cell->flags |= mask;
         cell++;
     }
@@ -975,7 +975,7 @@ void board_cells_keep_flags(Board *board, u16 mask) {
     BoardCell *cell = board->cells;
     s32 i;
 
-    for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++) {
+    for (i = 0; i < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h; i++) {
         cell->flags &= mask;
         cell++;
     }
@@ -1016,7 +1016,7 @@ void board_highlight_clear(Board *board) {
     BoardCell *cell = board->cells;
     s32 i;
 
-    for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++) {
+    for (i = 0; i < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h; i++) {
         cell->flags &= 0xFFAE;
         cell++;
     }
@@ -1114,11 +1114,11 @@ void board_add_terrain_bonus(Board *board) {
     BoardCell *cell;
 
     if (g_battle_state.vars.unk146 == 2 || g_battle_state.vars.unk146 == 0x17 || g_battle_state.vars.unk146 == 0x13 || g_battle_state.vars.unk146 == 0x31) {
-        h = board->sizes[board->size]->h;
-        w = board->sizes[board->size]->w;
+        h = board->grids[board->gridIndex]->h;
+        w = board->grids[board->gridIndex]->w;
         for (y = 0; y < h; y++) {
             for (x = 0; x < w; x++) {
-                cell = &board->cells[x + y * board->sizes[board->size]->w];
+                cell = &board->cells[x + y * board->grids[board->gridIndex]->w];
                 switch (cell->id) {
                 case 0xA12:
                     cell->unk06 += D_0041995C.unk06;
@@ -1241,7 +1241,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_grid_resize);
 /* Sets the current grid's colour and the colour of the board's stage entry and of every entry
  * it made. */
 void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3) {
-    BoardGrid *size = board->sizes[board->size];
+    BoardGrid *size = board->grids[board->gridIndex];
     s32 i;
 
     size->color.r = color.r;
@@ -1274,7 +1274,7 @@ void func_00363B20(UnkActor *actor, s32 arg1) {
     BoardCell *cell = g_board->cells;
     s32 i;
 
-    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
         if (func_0036BE80(g_board, cell->id) > 0) {
             cell->flags |= 0x40;
@@ -1299,13 +1299,13 @@ void func_003646D0(u8 index) {
     BoardCell *cell = g_board->cells;
     s32 i;
 
-    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
         cell->flags &= ~1;
         cell++;
     }
     cell = g_board->cells;
-    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
         cell->unk04 = 0xFF;
         cell->bits.bit0 = 0;
@@ -1336,7 +1336,7 @@ void func_00364D60(u8 index) {
     s32 i;
     u16 kind;
 
-    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
         cell->flags &= ~0x80;
         cell++;
@@ -1362,13 +1362,13 @@ void func_00364ED0(UnkActor *actor) {
     s32 x;
     s32 z;
 
-    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
         cell->flags &= ~0xC0;
         cell++;
     }
     cell = g_board->cells;
-    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
          i++) {
         cell->unk04 = 0xFF;
         cell->bits.bit0 = 0;
@@ -1384,7 +1384,7 @@ void func_00364ED0(UnkActor *actor) {
     if (D_0041AB90[Actor_cardId(actor)].flags02 & 0x10) {
         x = actor->cur.pos.x / 10.0f;
         z = actor->cur.pos.z / 10.0f;
-        g_board->cells[x + z * g_board->sizes[g_board->size]->w].flags &= ~0xC0;
+        g_board->cells[x + z * g_board->grids[g_board->gridIndex]->w].flags &= ~0xC0;
     }
 }
 #else

@@ -18,8 +18,8 @@ typedef struct BoardGrid {
 /* The board at g_board (view, as game_2E1850). */
 typedef struct Board {
     /* 0x00 */ char pad00[4];
-    /* 0x04 */ BoardGrid *sizes[8];
-    /* 0x24 */ s32 size;
+    /* 0x04 */ BoardGrid *grids[8];
+    /* 0x24 */ s32 gridIndex;
 } Board;
 
 extern u8 D_00490731[][0x2E];
@@ -788,7 +788,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_add_order);
 s32 script_op_415E80_12(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Board *board = g_board;
-    BoardGrid *size = board->sizes[board->size];
+    BoardGrid *size = board->grids[board->gridIndex];
 
     if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], 0, 0, size->x, size->z)) {
         g_script_data.pos = (s16)((op[3] << 8) | op[2]);
@@ -808,7 +808,7 @@ s32 script_op_415E80_13(void) {
     s32 a = op[0];
     s32 b = op[1];
     s32 c = op[2];
-    BoardGrid *size = board->sizes[board->size];
+    BoardGrid *size = board->grids[board->gridIndex];
     s8 x = left;
     s8 z = top;
     s8 w = size->x;
@@ -855,7 +855,7 @@ s32 script_op_415E80_14(void) {
     s8 z = op[6];
     s8 x2 = (s8)op[7] + 1;
     s8 z2 = (s8)op[8] + 1;
-    BoardGrid *size = board->sizes[board->size];
+    BoardGrid *size = board->grids[board->gridIndex];
     s8 w = size->x;
     s8 h = size->z;
 
@@ -896,7 +896,7 @@ s32 script_op_415E80_15(void) {
     Board *board = g_board;
     s32 i = op[5];
     s32 range = op[6];
-    BoardGrid *size = board->sizes[board->size];
+    BoardGrid *size = board->grids[board->gridIndex];
     s8 w = size->x;
     s8 h = size->z;
 

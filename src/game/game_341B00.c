@@ -299,7 +299,7 @@ extern "C" void msg_field_command_menu(MsgBuf *pkt) {
     g_command_menu_count = 0;
     func_003270B0();
     info = actor->info;
-    if ((u16)actor->unk140 > D_004906A8[info->owner].unk00) {
+    if ((u16)actor->cost > D_004906A8[info->owner].unk00) {
         over = 1;
     }
     if (notMine != 0 || info->bits11.bit0) {
@@ -426,9 +426,9 @@ void msg_field_target_gauge(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 0x22;
     }
-    msg_buf_put_u16(pkt, state->info->hp * 0x1400 / state->unk138);
+    msg_buf_put_u16(pkt, state->info->hp * 0x1400 / state->maxHp);
     msg_buf_put_digits(pkt, state->info->hp, 4);
-    msg_buf_put_digits(pkt, state->unk138, 4);
+    msg_buf_put_digits(pkt, state->maxHp, 4);
 }
 
 /* Field: msg_field_target_gauge's gauge for the attacking actor. */
@@ -440,9 +440,9 @@ void msg_field_attacker_gauge(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 0x22;
     }
-    msg_buf_put_u16(pkt, state->info->hp * 0x1400 / state->unk138);
+    msg_buf_put_u16(pkt, state->info->hp * 0x1400 / state->maxHp);
     msg_buf_put_digits(pkt, state->info->hp, 4);
-    msg_buf_put_digits(pkt, state->unk138, 4);
+    msg_buf_put_digits(pkt, state->maxHp, 4);
 }
 
 /* Field: the eight element glyphs, each with its 3-digit value from row vars.unk14E of
@@ -484,7 +484,7 @@ void func_00342AD0(MsgBuf *pkt) {
     } else {
         rec = &g_board_actors[actor_resolve_code(0x10, 0)];
     }
-    pkt->data[pkt->writePos++] = g_element_glyph[rec->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[rec->element];
     msg_buf_put_digits(pkt, g_battle_state.players[player].unk14, 3);
 }
 

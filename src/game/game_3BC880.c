@@ -43,8 +43,8 @@ typedef struct BoardGrid {
 /* The board at g_board (game_35A5E0). */
 typedef struct Board {
     /* 0x00 */ u32 flags;
-    /* 0x04 */ BoardGrid *sizes[8];
-    /* 0x24 */ s32 size;
+    /* 0x04 */ BoardGrid *grids[8];
+    /* 0x24 */ s32 gridIndex;
     /* 0x28 */ char pad28[8];
     /* 0x30 */ BoardCell *cells;
 } Board;
@@ -249,7 +249,7 @@ static inline u16 Bonus_best(const u8 *bonus) {
 /* The eight element bonuses of a board cell's terrain (D_0041BE60, the terrain index from the
  * cell id through g_tile_set_first). */
 static inline const u8 *Terrain_bonuses(Board *board, s8 x, s8 z) {
-    BoardCell *cell = &board->cells[x + z * board->sizes[board->size]->w];
+    BoardCell *cell = &board->cells[x + z * board->grids[board->gridIndex]->w];
     return D_0041BE60[(u8)((cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF])];
 }
 
@@ -359,7 +359,7 @@ u16 ai_terrain_element(BattleAI *ai) {
     sums[7] = 0;
     board = g_board;
     cell = board->cells;
-    for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++, cell++) {
+    for (i = 0; i < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h; i++, cell++) {
         bonus = D_0041BE60[(cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF]];
         sums[0] += bonus[0];
         sums[1] += bonus[1];
@@ -491,7 +491,7 @@ s32 ai_crit05_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 
 /* Criterion 6's value handler (g_ai_value_funcs[6]): the actor's halfword at 0x140 (its cost). */
 s32 ai_crit06_value(BattleAI *ai, UnkActor *actor) {
-    return actor->unk140;
+    return actor->cost;
 }
 
 /* Criterion 6's score handler (g_ai_score_funcs[6]): 7 below AI level 2, otherwise 10 - rank
@@ -505,7 +505,7 @@ s32 ai_crit06_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 
 /* Criterion 7's value handler (g_ai_value_funcs[7]): the actor's element (0x136). */
 s32 ai_crit07_value(BattleAI *ai, UnkActor *actor) {
-    return actor->unk136;
+    return actor->element;
 }
 
 /* Criterion 7's score handler (g_ai_score_funcs[7]): 2 when the value equals masterElement
@@ -516,7 +516,7 @@ s32 ai_crit07_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 
 /* Criterion 8's value handler (g_ai_value_funcs[8]): the actor's element (0x136). */
 s32 ai_crit08_value(BattleAI *ai, UnkActor *actor) {
-    return actor->unk136;
+    return actor->element;
 }
 
 /* Criterion 8's score handler (g_ai_score_funcs[8]): 2 when the value equals terrainElement
@@ -527,7 +527,7 @@ s32 ai_crit08_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 
 /* Criterion 9's value handler (g_ai_value_funcs[9]): the actor's element (0x136). */
 s32 ai_crit09_value(BattleAI *ai, UnkActor *actor) {
-    return actor->unk136;
+    return actor->element;
 }
 
 /* Criterion 9's score handler (g_ai_score_funcs[9]): 2 when the value equals fieldElement. */
@@ -547,7 +547,7 @@ s32 ai_crit10_value(BattleAI *ai, UnkActor *actor) {
 s32 ai_crit10_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
+                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
     if (cell->threatDamage < actor->info->unk0E + cell->threatCount * actor->unk144) {
         return 0;
     }
@@ -569,7 +569,7 @@ s32 ai_crit11_value(BattleAI *ai, UnkActor *actor) {
 s32 ai_crit11_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
+                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
     if (Actor_level(actor) < 5) {
         return 0;
     }
@@ -698,7 +698,7 @@ s32 ai_crit17_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 /* Criterion 18's value handler (g_ai_value_funcs[18]): the actor's halfword at 0x140 (its
  * cost). */
 s32 ai_crit18_value(BattleAI *ai, UnkActor *actor) {
-    return actor->unk140;
+    return actor->cost;
 }
 
 /* Criterion 18's score handler (g_ai_score_funcs[18]): 7 below AI level 3, otherwise 11 - rank
@@ -712,7 +712,7 @@ s32 ai_crit18_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 
 /* Criterion 19's value handler (g_ai_value_funcs[19]): the actor's element (0x136). */
 s32 ai_crit19_value(BattleAI *ai, UnkActor *actor) {
-    return actor->unk136;
+    return actor->element;
 }
 
 /* Criterion 19's score handler (g_ai_score_funcs[19]): from AI level 2, 5 when the value
@@ -741,14 +741,14 @@ s32 ai_crit20_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 4) {
         return 0;
     }
-    element = actor->unk136;
+    element = actor->element;
     move = ai->moves;
     for (i = 0; i < ai->moveCount; i++, move++) {
         if (!(move->flags & 1)) {
             continue;
         }
         if ((move->flags & 4) && &g_board_actors[move->actor] == actor && !(move->flags & 0x10)) {
-            if (Element_affinity(element, g_board_actors[move->target].unk136) == 1) {
+            if (Element_affinity(element, g_board_actors[move->target].element) == 1) {
                 return 5;
             }
         }
@@ -943,7 +943,7 @@ s32 ai_crit24_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 3) {
         return 0;
     }
-    element = actor->unk136;
+    element = actor->element;
     board = g_board;
     move = ai->moves;
     for (i = 0; i < ai->moveCount; i++, move++) {
@@ -974,7 +974,7 @@ s32 ai_crit25_value(BattleAI *ai, UnkActor *actor) {
 s32 ai_crit25_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  board->sizes[board->size]->w * (s32)(actor->cur.pos.z / 10.0f)];
+                                  board->grids[board->gridIndex]->w * (s32)(actor->cur.pos.z / 10.0f)];
     u8 danger;
 
     if (Actor_level(actor) < 3) {
@@ -1002,7 +1002,7 @@ s32 ai_crit26_value(BattleAI *ai, UnkActor *actor) {
 s32 ai_crit26_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
+                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
     if (Actor_level(actor) < 3) {
         return 0;
     }
@@ -1125,7 +1125,7 @@ s32 ai_crit32_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
 /* Criterion 33's value handler (g_ai_value_funcs[33]): the actor's halfword at 0x140 (its
  * cost). */
 s32 ai_crit33_value(BattleAI *ai, UnkActor *actor) {
-    return actor->unk140;
+    return actor->cost;
 }
 
 /* Criterion 33's score handler (g_ai_score_funcs[33]): 7 below AI level 2, otherwise 11 - rank
@@ -1209,7 +1209,7 @@ s32 ai_crit38_value(BattleAI *ai, UnkActor *actor) {
 s32 ai_crit38_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
+                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
     if (Actor_level(actor) < 4) {
         return 0;
     }
@@ -1234,7 +1234,7 @@ s32 ai_crit39_value(BattleAI *ai, UnkActor *actor) {
 s32 ai_crit39_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  board->sizes[board->size]->w * (s32)(actor->cur.pos.z / 10.0f)];
+                                  board->grids[board->gridIndex]->w * (s32)(actor->cur.pos.z / 10.0f)];
     u8 danger;
 
     if (Actor_level(actor) < 4) {
@@ -1262,7 +1262,7 @@ s32 ai_crit40_value(BattleAI *ai, UnkActor *actor) {
 s32 ai_crit40_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
+                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
     if (cell->threatCount == 0) {
         return 0;
     }
@@ -1291,7 +1291,7 @@ s32 ai_crit41_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
         return 0;
     }
     best = Bonus_best(Terrain_bonuses(g_board, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f));
-    if (Element_affinity(actor->unk136, best) == -1) {
+    if (Element_affinity(actor->element, best) == -1) {
         return 4;
     }
     return 0;
@@ -1443,7 +1443,7 @@ s32 ai_crit49_value(BattleAI *ai, UnkActor *actor) {
 s32 ai_crit49_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
+                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
     if (cell->threatDamage < actor->info->unk0E + actor->unk144) {
         return 0;
     }
@@ -1707,7 +1707,7 @@ s32 ai_weigh_criteria(BattleAI *ai) {
         case 0x13: {
             Board *board = g_board;
             BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                          (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
+                                          (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
             u16 hp = actor->info->unk0E;
             s16 spare = cell->threatDamage - hp - cell->threatCount * actor->unk144;
             if (spare <= 0 || spare * 100 / hp >= param->arg) {
@@ -1848,7 +1848,7 @@ extern "C" u16 ai_enemy_attack_moves(BattleAI *ai, u8 index) {
     UnkActor *actor = &g_board_actors[index];
     s8 x = (s32)(actor->cur.pos.x / 10.0f);
     s8 z = (s32)(actor->cur.pos.z / 10.0f);
-    BoardGrid *size = g_board->sizes[g_board->size];
+    BoardGrid *size = g_board->grids[g_board->gridIndex];
     s8 h = size->h;
     s8 w = size->w;
     ReachCell *map = (ReachCell *)func_0014F460(h * (w * sizeof(ReachCell)), 8);

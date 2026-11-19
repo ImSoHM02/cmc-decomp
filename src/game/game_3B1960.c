@@ -464,7 +464,7 @@ s32 script_op_424660_25(void) {
     actor = &g_board_actors[g_selected_actor];
     id = actor_cell_rule_result(actor);
     side = g_battle_player;
-    D_005051AC = actor->unk140;
+    D_005051AC = actor->cost;
     found = false;
     actor->info->level = 1;
     actor->info->exp = 0;
@@ -473,12 +473,12 @@ s32 script_op_424660_25(void) {
     func_0038FBE0(actor, 1);
     actor->info->unk0C = actor->unk13C;
     actor->info->unk0E = actor->unk13E;
-    actor->info->hp = actor->unk138;
+    actor->info->hp = actor->maxHp;
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
-    actor->info->unk18 = 0;
-    actor->info->unk1A = 0;
-    actor->info->unk1C = 0;
+    actor->info->effectFlags = 0;
+    actor->info->effectAmount = 0;
+    actor->info->effectCounter = 0;
     actor->info->fields11.state = 0;
     actor_clamp_stats(actor);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
@@ -511,9 +511,9 @@ s32 script_op_424660_26(void) {
     UnkActor *actor = &g_board_actors[index];
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
-    actor->info->unk18 = 0;
-    actor->info->unk1A = 0;
-    actor->info->unk1C = 0;
+    actor->info->effectFlags = 0;
+    actor->info->effectAmount = 0;
+    actor->info->effectCounter = 0;
     actor->info->fields11.state = 0;
     g_script_data.regs[0].w = 1;
     g_script_data.regs[1].w = actor->info->id;
@@ -676,13 +676,13 @@ s32 script_op_424660_32(void) {
     actor_set_card(actor, id, 1);
     func_0038DF20(actor, D_0048FF2E, 0);
     func_0038FBE0(actor, 1);
-    actor->info->hp = actor->unk138;
+    actor->info->hp = actor->maxHp;
     actor->info->unk0E = actor->unk13E;
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
-    actor->info->unk18 = 0;
-    actor->info->unk1A = 0;
-    actor->info->unk1C = 0;
+    actor->info->effectFlags = 0;
+    actor->info->effectAmount = 0;
+    actor->info->effectCounter = 0;
     for (i = 0; i < D_005041A0.actorCount; i++) {
         if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
             UnkBattleState *state = D_00493350[side];
@@ -1023,7 +1023,7 @@ extern "C" s32 script_op_424B70_7(void) {
 
 s32 script_op_424B70_8(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
-    actor->info->hp = actor->unk138;
+    actor->info->hp = actor->maxHp;
     actor->info->fields11.state = 0;
     g_script_data.pos += 1;
     return 1;

@@ -302,8 +302,8 @@ s32 func_003543B0(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0;
         pkt->data[pkt->writePos++] = code;
     }
-    pkt->data[pkt->writePos++] = g_element_glyph[copy->unk136];
-    pkt->data[pkt->writePos++] = D_00424268[copy->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
+    pkt->data[pkt->writePos++] = D_00424268[copy->element];
     n = copy->info->level;
     pkt->data[pkt->writePos++] = n + 0x56;
     pkt->data[pkt->writePos++] = 0xF0;
@@ -318,7 +318,7 @@ s32 func_003543B0(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, copy->unk14A, 4);
     msg_buf_put_digits(pkt, copy->unk14C, 4);
     msg_buf_put_digits(pkt, copy->unk158, 3);
-    msg_buf_put_digits(pkt, (u16)copy->unk140, 3);
+    msg_buf_put_digits(pkt, (u16)copy->cost, 3);
     pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
     msg_buf_put_digits(pkt, (u8)D_004215D0[copy->unk152], 2);
     pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
@@ -510,8 +510,8 @@ s32 func_00355070(MsgBuf *pkt) {
     copy->info->bits10.bit3 = 0;
     actor_set_card(copy, id, 1);
     actor_clamp_stats(copy);
-    pkt->data[pkt->writePos++] = g_element_glyph[copy->unk136];
-    pkt->data[pkt->writePos++] = D_00424260[copy->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
+    pkt->data[pkt->writePos++] = D_00424260[copy->element];
     msg_buf_put_digits(pkt, copy->info->level, 1);
     if (copy->info->level < 9) {
         msg_buf_put_digits(pkt, copy->info->exp, 3);
@@ -528,7 +528,7 @@ s32 func_00355070(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, copy->unk14A, 4);
     msg_buf_put_digits(pkt, copy->unk14C, 4);
     msg_buf_put_digits(pkt, copy->unk158, 3);
-    msg_buf_put_digits(pkt, (u16)copy->unk140, 3);
+    msg_buf_put_digits(pkt, (u16)copy->cost, 3);
     __dt__7IntListFv(tmp.list, -1);
     return 1;
 }
@@ -1080,12 +1080,12 @@ s32 func_00358790(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    msg_buf_put_digits(pkt, (u16)copy->unk140, 3);
+    msg_buf_put_digits(pkt, (u16)copy->cost, 3);
     msg_buf_put_digits(pkt, copy->unk13E, 4);
     msg_buf_put_digits(pkt, copy->unk14A, 4);
     msg_buf_put_digits(pkt, copy->unk14C, 4);
-    pkt->data[pkt->writePos++] = g_element_glyph[copy->unk136];
-    pkt->data[pkt->writePos++] = D_00424270[copy->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
+    pkt->data[pkt->writePos++] = D_00424270[copy->element];
     pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
     n = D_004215D0[copy->unk152];
     pkt->data[pkt->writePos++] = n + 1;
@@ -1341,8 +1341,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359B50);
 s32 func_00359E30(MsgBuf *pkt) {
     UnkActor *p = &g_board_actors[D_00503230.current];
     UnkActor *q = &g_board_actors[D_00505220];
-    u8 a = p->unk136;
-    u8 b = q->unk136;
+    u8 a = p->element;
+    u8 b = q->element;
     if (D_00416CB0[a] == b) {
         pkt->data[pkt->writePos++] = 0;
         pkt->data[pkt->writePos++] = 0;
@@ -1363,8 +1363,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359E30);
 s32 func_00359F40(MsgBuf *pkt) {
     UnkActor *p = &g_board_actors[D_00505220];
     UnkActor *q = &g_board_actors[D_00503230.current];
-    u8 a = p->unk136;
-    u8 b = q->unk136;
+    u8 a = p->element;
+    u8 b = q->element;
     if (D_00416CB0[a] == b) {
         pkt->data[pkt->writePos++] = 0;
         pkt->data[pkt->writePos++] = 0;
@@ -1391,8 +1391,8 @@ s32 func_0035A050(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 1;
     }
-    pkt->data[pkt->writePos++] = g_element_glyph[attacker->unk136];
-    pkt->data[pkt->writePos++] = g_element_glyph[target->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[attacker->element];
+    pkt->data[pkt->writePos++] = g_element_glyph[target->element];
     battle_attack_calc(&hit, attacker, target, 0, 0);
     battle_attack_roll(&hit, attacker, target, 0, 0);
     if (attacker->info->owner == 0) {
@@ -1405,7 +1405,7 @@ s32 func_0035A050(MsgBuf *pkt) {
         msg_buf_put_number(pkt, 0xA, hit.damage, 4);
     }
     msg_buf_put_digits(pkt, target->info->hp, 4);
-    msg_buf_put_digits(pkt, target->unk138, 4);
+    msg_buf_put_digits(pkt, target->maxHp, 4);
     return 1;
 }
 #else

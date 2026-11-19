@@ -165,7 +165,7 @@ s32 func_0034A070(MsgBuf *pkt, MsgBuf *text) {
         } else {
             tier = 3;
         }
-        msg = (u16)(tier + (actor->unk136 * 4 + 0x136));
+        msg = (u16)(tier + (actor->element * 4 + 0x136));
     } else {
         msg = id;
     }
@@ -206,7 +206,7 @@ s32 func_0034A210(MsgBuf *pkt, MsgBuf *text) {
         } else {
             tier = 3;
         }
-        msg = (u16)(tier + (actor->unk136 * 4 + 0x136));
+        msg = (u16)(tier + (actor->element * 4 + 0x136));
     } else {
         msg = id;
     }
@@ -433,8 +433,8 @@ s32 func_0034D4D0(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9E;
         pkt->data[pkt->writePos++] = 0x9E;
     }
-    pkt->data[pkt->writePos++] = g_element_glyph[D_00416CB0[actor->unk136]];
-    pkt->data[pkt->writePos++] = g_element_glyph[D_00416CC0[actor->unk136]];
+    pkt->data[pkt->writePos++] = g_element_glyph[D_00416CB0[actor->element]];
+    pkt->data[pkt->writePos++] = g_element_glyph[D_00416CC0[actor->element]];
     return 1;
 }
 
@@ -668,7 +668,7 @@ s32 func_0034DD40(MsgBuf *pkt) {
         } else {
             tier = 3;
         }
-        record = tier + (actor->unk136 * 4 + 0x136);
+        record = tier + (actor->element * 4 + 0x136);
     } else {
         record = id;
     }
@@ -913,14 +913,14 @@ s32 func_003500B0(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    msg_buf_put_digits(pkt, (u16)actor->unk140, 3);
+    msg_buf_put_digits(pkt, (u16)actor->cost, 3);
     msg_buf_put_digits(pkt, actor->info->hp, 4);
     msg_buf_put_digits(pkt, (u16)actor->unk142, 4);
     msg_buf_put_digits(pkt, actor->unk144, 4);
     pkt->data[pkt->writePos++] = D_00424220[actor->unk135];
     pkt->data[pkt->writePos++] = D_00424240[actor->unk135];
-    pkt->data[pkt->writePos++] = g_element_glyph[actor->unk136];
-    pkt->data[pkt->writePos++] = D_00424270[actor->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[actor->element];
+    pkt->data[pkt->writePos++] = D_00424270[actor->element];
     pkt->data[pkt->writePos++] = D_00424280[actor->unk152];
     n = D_004215D0[actor->unk152];
     pkt->data[pkt->writePos++] = n + 1;
@@ -966,14 +966,14 @@ s32 func_00350380(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    msg_buf_put_digits(pkt, (u16)copy->unk140, 3);
+    msg_buf_put_digits(pkt, (u16)copy->cost, 3);
     msg_buf_put_digits(pkt, copy->unk13E, 4);
     msg_buf_put_digits(pkt, (u16)copy->unk142, 4);
     msg_buf_put_digits(pkt, copy->unk144, 4);
     pkt->data[pkt->writePos++] = D_00424220[copy->unk135];
     pkt->data[pkt->writePos++] = D_00424240[copy->unk135];
-    pkt->data[pkt->writePos++] = g_element_glyph[copy->unk136];
-    pkt->data[pkt->writePos++] = D_00424270[copy->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
+    pkt->data[pkt->writePos++] = D_00424270[copy->element];
     pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
     n = D_004215D0[copy->unk152];
     pkt->data[pkt->writePos++] = n + 1;
@@ -1018,14 +1018,14 @@ s32 func_003506F0(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    msg_buf_put_digits(pkt, (u16)copy->unk140, 3);
+    msg_buf_put_digits(pkt, (u16)copy->cost, 3);
     msg_buf_put_digits(pkt, copy->unk13E, 4);
     msg_buf_put_digits(pkt, (u16)copy->unk142, 4);
     msg_buf_put_digits(pkt, copy->unk144, 4);
     pkt->data[pkt->writePos++] = D_00424220[copy->unk135];
     pkt->data[pkt->writePos++] = D_00424240[copy->unk135];
-    pkt->data[pkt->writePos++] = g_element_glyph[copy->unk136];
-    pkt->data[pkt->writePos++] = D_00424270[copy->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
+    pkt->data[pkt->writePos++] = D_00424270[copy->element];
     pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
     n = D_004215D0[copy->unk152];
     pkt->data[pkt->writePos++] = n + 1;
@@ -1246,12 +1246,12 @@ s32 func_00352C20(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    msg_buf_put_digits(pkt, (u16)actor->unk140, 3);
+    msg_buf_put_digits(pkt, (u16)actor->cost, 3);
     msg_buf_put_digits(pkt, actor->unk13E, 4);
     msg_buf_put_digits(pkt, actor->unk14A, 4);
     msg_buf_put_digits(pkt, actor->unk14C, 4);
-    pkt->data[pkt->writePos++] = g_element_glyph[actor->unk136];
-    pkt->data[pkt->writePos++] = D_00424270[actor->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[actor->element];
+    pkt->data[pkt->writePos++] = D_00424270[actor->element];
     pkt->data[pkt->writePos++] = D_00424280[actor->unk152];
     n = D_004215D0[actor->unk152];
     pkt->data[pkt->writePos++] = n + 1;
@@ -1342,12 +1342,12 @@ s32 func_00353810(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    msg_buf_put_digits(pkt, (u16)actor->unk140, 3);
+    msg_buf_put_digits(pkt, (u16)actor->cost, 3);
     msg_buf_put_digits(pkt, actor->unk13E, 4);
     msg_buf_put_digits(pkt, actor->unk14A, 4);
     msg_buf_put_digits(pkt, actor->unk14C, 4);
-    pkt->data[pkt->writePos++] = g_element_glyph[actor->unk136];
-    pkt->data[pkt->writePos++] = D_00424270[actor->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[actor->element];
+    pkt->data[pkt->writePos++] = D_00424270[actor->element];
     pkt->data[pkt->writePos++] = D_00424280[actor->unk152];
     n = D_004215D0[actor->unk152];
     pkt->data[pkt->writePos++] = n + 1;

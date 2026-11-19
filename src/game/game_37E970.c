@@ -914,7 +914,7 @@ s32 script_op_4594B0_11(void) {
     s32 owner = info->owner;
 
     if ((actor->flags & 1) && (u8)owner == g_battle_player && !info->bits11.bit0 &&
-        D_004906A8[(u8)owner].unk00 < (u16)actor->unk140) {
+        D_004906A8[(u8)owner].unk00 < (u16)actor->cost) {
         if (op[0] == 0) {
             g_script_data.pos += 1;
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
@@ -967,7 +967,7 @@ s32 script_op_4594B0_12(void) {
             D_00504148 = left;
             actor->info->unk15--;
         } else {
-            s16 left = D_004906A8[owner].unk00 - actor->unk140;
+            s16 left = D_004906A8[owner].unk00 - actor->cost;
 
             D_00504148 = left;
         }
@@ -1023,7 +1023,7 @@ s32 script_op_4594B0_13(void) {
         actor = g_board_actors;
         for (i = 0; i < 32; i++, actor++) {
             if ((actor->flags & 1) && actor->info->owner == side && !actor->info->bits11.bit0 &&
-                g_battle_state.players[side].unk00 >= (u16)actor->unk140) {
+                g_battle_state.players[side].unk00 >= (u16)actor->cost) {
                 found = 1;
             }
         }
@@ -1312,7 +1312,7 @@ s32 script_op_4594B0_29(void) {
     UnkActor *actor = g_board_actors;
     i = 0;
     do {
-        actor->unk138 = 0;
+        actor->maxHp = 0;
         i++;
         actor->info->hp = 0;
         actor->unk13E = 0;
@@ -1322,7 +1322,7 @@ s32 script_op_4594B0_29(void) {
         actor->bits134.bit1 = 0;
         actor->info->bits10.bit4 = 0;
         actor->info->bits10.bit6 = 0;
-        actor->info->unk18 = 0;
+        actor->info->effectFlags = 0;
         actor++;
     } while (i < 0x20);
     return 1;
