@@ -11,10 +11,17 @@
 #include "game/anim.h"
 #include "game/stage.h"
 #include "game/actorlists.h"
+#include "game/worldpos.h"
 extern "C" {
 extern u16 D_004FE920;
 extern u16 D_004FE922;
+extern s16 D_004FE924;
+extern f32 D_004FE940;
+extern f32 D_004FE944;
+extern f32 D_004FE948;
 extern u16 D_004FE966;
+extern s8 D_004FE96B;
+extern void *D_004FE914;
 extern u16 D_004FE968;
 typedef struct UnkCellList3239 {
     /* 0x000 */ s32 *items[64];
@@ -97,7 +104,16 @@ typedef struct UnkGridCell {
     /* 0x0D */ char pad0D[3];
 } UnkGridCell;
 
+struct UnkGridBoard;
+extern "C" s8 func_002C25C0(UnkGridBoard *board, UnkWorldPos pos);
+extern "C" UnkGridCell *func_00328E70(UnkGridBoard *board, UnkWorldPos pos);
+
 typedef struct UnkGridBoard {
+    /* World height of the cell under pos (func_002C25C0's step count times 1.25). */
+    f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * func_002C25C0(this, pos); }
+    /* The cell under pos. */
+    UnkGridCell *cellAt(const UnkWorldPos &pos) { return func_00328E70(this, pos); }
+
     /* 0x00 */ u32 flags;
     /* 0x04 */ UnkGridSize *sizes[8];
     /* 0x24 */ s32 size;
@@ -229,7 +245,8 @@ s32 func_00324990(void); void func_00324DA0(UnkEffectList *list, s32 entry, s32 
 s32 func_00326210(void);
 
 s32 func_003270B0(void); s32 func_00327370(void); s32 func_00328830(void);
-s32 func_00328AE0(void); UnkGridCell *func_00328E70(UnkGridBoard *board, igVec3f *pos); s32 func_00328FD0(void);
+igVec4f func_00377A30(UnkActor *actor);
+void func_00328AE0(s32 id); UnkGridCell *func_00328E70(UnkGridBoard *board, UnkWorldPos pos); s32 func_00328FD0(void);
 s32 func_00329340(void);   
 s32 func_0032A8F0(void); s32 func_0032ACF0(void); void func_0032B020(UnkActor *actor, s32 slot);
 void *func_00325020(void *p, s32 flags);
@@ -1113,12 +1130,47 @@ s32 func_00328830(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328830);
 #endif
 
+#ifdef NON_MATCHING
+/* Moves the board marker onto actor id's cell (its own id when one is set): when the cell changed,
+ * stores the cell and its height and puts both marker poses at its centre, 0.4 above the cell. */
+void func_00328AE0(s32 id) {
+    if (D_004FE966 != 0xFFFF) {
+        id = D_004FE966;
+    }
+    D_004FE96B = 0;
+    igVec4f pos = func_00377A30(&D_004FEA30[id]);
+    pos.y = 0.4f + D_005033A0->worldHeight(pos);
+    s32 oldX = (s16)(D_004FE940 / 10.0f);
+    s32 oldZ = (s16)(D_004FE948 / 10.0f);
+    s32 newX = (s16)(pos.x / 10.0f);
+    s32 newZ = (s16)(pos.z / 10.0f);
+    if (oldX == newX && oldZ == newZ) {
+        return;
+    }
+    D_004FE920 = pos.x / 10.0f;
+    D_004FE922 = pos.z / 10.0f;
+    D_004FE924 = D_005033A0->cellAt(pos)->height;
+    pos.y = 0.4f + D_005033A0->worldHeight(pos);
+    pos.x = 5.0f + 10.0f * D_004FE920;
+    pos.z = 5.0f + 10.0f * D_004FE922;
+    D_004FE940 = pos.x;
+    D_004FE944 = pos.y;
+    D_004FE948 = pos.z;
+    if (D_004FE910.entries[0]) {
+        func_002B03F0((void *)D_004FE910.entries[0], &pos, 0, 0);
+    }
+    if (D_004FE914) {
+        func_002B03F0(D_004FE914, &pos, 0, 0);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328AE0);
+#endif
 
 #ifdef NON_MATCHING
 /* The board cell under pos: cells are 10 units, rows sizes[size]->w wide. */
-UnkGridCell *func_00328E70(UnkGridBoard *board, igVec3f *pos) {
-    return &board->cells[(s32)pos->x / 10 + (s32)pos->z / 10 * board->sizes[board->size]->w];
+UnkGridCell *func_00328E70(UnkGridBoard *board, UnkWorldPos pos) {
+    return &board->cells[(s32)pos.x / 10 + (s32)pos.z / 10 * board->sizes[board->size]->w];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328E70);
