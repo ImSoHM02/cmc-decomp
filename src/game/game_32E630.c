@@ -12,8 +12,15 @@
 #include "game/battle.h"
 #include "alchemy/igNode.h"
 #include "alchemy/igGraphPath.h"
-
+#include "alchemy/igMetaObject.h"
 extern "C" {
+extern igMetaObject *_Meta__6igFile;
+extern void *D_00470910;
+int sprintf(char *buf, const char *format, ...);
+void func_00151B50(const char *name, void *data, s32 size);
+igMetaObject *memfile_get_meta(void);
+void *func_001689F0(void *core, const char *name);
+void func_00334030(Clip *clip);
 u32 strlen(const char *s);
 int strncmp(const char *a, const char *b, u32 n);
 int atoi(const char *s);
@@ -974,10 +981,49 @@ s32 camera_path_compare(igGraphPath **a, igGraphPath **b) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
 
-/* Loads a clip from data in memory: registers the data as a memory file named mdl%08x, opens
- * it as an igFile and reads its infos through func_00334030 (the data and size come from
- * func_002B1EA0/func_002B1EF0). Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_load_data);
+/* Loads a clip from data in memory: registers the data as a memory file named mdl%08x (keeping
+ * igFile's abstract proxy at 0x50 and then setting memfile_get_meta), grows the reference array
+ * to 4, and either queues a load request with the renderer (flag 0x200, set unless 0x4000) or
+ * opens the file at once and reads its infos through func_00334030. Returns 1 when there is no
+ * data, else 0 (the data and size come from func_002B1EA0/func_002B1EF0). */
+extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
+    UnkObjRef unused; /* never set: the game still releases it on both returns */
+    RefArray *refs;
+
+    if (size == 0) {
+        return 1;
+    }
+    sprintf(clip->name, "mdl%08x", clip);
+    refs = clip->refs;
+    if (refs->count < 4) {
+        if (refs->count == 0) {
+            if (refs->data != NULL) {
+                UnkRefArray_free(refs->data);
+            }
+            refs->data = (UnkObjRef *)func_0014F490(4 * sizeof(UnkObjRef), 1);
+        } else {
+            refs->data = (UnkObjRef *)func_0014F4F0(refs->data, 4 * sizeof(UnkObjRef));
+            memset(&refs->data[refs->count], 0, (4 - refs->count) * sizeof(UnkObjRef));
+        }
+        refs->count = 4;
+    }
+    clip->proxy = _Meta__6igFile->_abstractProxy;
+    func_00151B50(clip->name, data, size);
+    _Meta__6igFile->_abstractProxy = memfile_get_meta;
+    if (!(clip->flags & 0x4000)) {
+        clip->flags |= 0x200;
+    }
+    clip->flags |= 4;
+    if (clip->flags & 0x200) {
+        clip->active = 2;
+        clip->self = clip;
+        g_stage->renderer->unk60(&clip->active, 1);
+    } else {
+        clip->file = func_001689F0(D_00470910, clip->name);
+        func_00334030(clip);
+    }
+    return 0;
+}
 
 #ifdef NON_MATCHING
 s32 func_00333900(Clip *clip, igObject *object, s32 arg2) {

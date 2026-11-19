@@ -2618,3 +2618,5 @@ func_0033D730	image2d_rect_init	function	read15	the constructor func_0033ED40/fu
 func_00339030	actor_show_part	function	read15	func_003396E0 calls it for each set bit of 0xFE (read4: board_show_part)
 func_003391A0	actor_hide_part	function	read15	func_003396E0 calls it for each clear bit of 0xFE (read4: board_hide_part)
 UnkSingleton@game_337FF0	Image2DBank	type	read15	the 0x102C-byte singleton D_005032D0: base, 24 image2d slots and a pointer to each (func_0033C4A0)
+# cdraft3, 2026-11-20
+func_00337D00	scene_lighting_off	function	cdraft3	per render-list node: drops the lighting-state attributes and hangs a light state set "lighting off" with the global and the scene's first light states on the first child
