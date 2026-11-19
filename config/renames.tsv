@@ -2133,3 +2133,5 @@ func_00337140	scene_poll_build	function	read9	only caller stage_update; clears q
 func_003336F0	clip_load_data	function	read9	memory file "mdl%08x" over the clip data (func_00151B50, memfile_get_meta, func_001689F0), then func_00334030 reads the igFile infos
 func_00334A40	light_init	function	read9	the light's constructor (operator_new(0x3C) then this in func_00335300); read2 ruling `<type>_init`
 func_00335300	lightset_set_light	function	read9	creates light `index` and adds it to the 22 attribute lists, or animates its direction and colours (anim_value_start)
+# worldh3, 2026-11-20
+func_003AEC20	board_marker_step	function	worldh3	steps the board marker to the next/previous actor (0-26) the mode allows, or under flag 0x491 through a start-cell list; calls func_00328AE0 and returns 1 when it moved

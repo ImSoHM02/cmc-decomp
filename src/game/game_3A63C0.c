@@ -1111,7 +1111,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_56);
 #endif
 
 extern "C" {
-s32 func_002C2630(BoardView *board, UnkWorldPos pos);
 s32 func_00366360(BoardCell *cell);
 }
 

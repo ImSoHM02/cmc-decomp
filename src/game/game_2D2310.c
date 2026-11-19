@@ -76,7 +76,6 @@ extern u8 D_005098F1;
 extern u8 D_005098F2;
 s32 func_0032D6E0(void);
 s32 func_0032D6F0(u8 slot, f32 range);
-s32 func_002C2630(BoardView *board, UnkWorldPos pos);
 s32 func_002DE550(s32 n);
 extern u16 D_00486652;
 extern u16 D_004FE920;
