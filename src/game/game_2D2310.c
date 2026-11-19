@@ -1632,10 +1632,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D8660);
 
 extern "C" s32 func_00393A40(u8 side);
 #ifdef NON_MATCHING
+/* The stack actor with its list and its own card data behind it (as func_00386D40's). */
+typedef struct UnkTempActor {
+    /* 0x000 */ char pad000[0x130];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134[0xDC];
+    /* 0x210 */ u8 list[0x30];
+    /* 0x240 */ UnkActorInfo infoData;
+} UnkTempActor;
 s32 func_002D89C0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u8 side = D_0048FDE0.vars.side;
-    u8 buffer[0x268];
+    UnkTempActor temp;
     void *list;
     UnkActor *actor;
     UnkBattleItem *item;
@@ -1643,12 +1651,12 @@ s32 func_002D89C0(void) {
     s32 total;
     s32 i;
 
-    __ct__12UnkActorBaseFv(buffer);
-    list = buffer + 0x210;
+    __ct__12UnkActorBaseFv((u8 *)&temp);
+    list = temp.list;
     __ct__10UnkIntListFv(list);
-    ((UnkActor *)buffer)->info = (UnkActorInfo *)(buffer + 0x240);
+    temp.info = &temp.infoData;
     item = &D_0048FDE0.items[D_004933B0[D_004934D0.index]];
-    actor = (UnkActor *)buffer;
+    actor = (UnkActor *)&temp;
     if (item->flag1) {
         item->flag1 = 0;
         D_0048FD40.pos += 10;
