@@ -2862,3 +2862,7 @@ script_op_415500_8	script_op_marker_to_cell	function	read19	func_00326D20 puts g
 script_op_415500_9	script_op_marker_to_attacker	function	read19	func_00328AE0 on the attacker (op[0] != 0) or the target, g_selected_actor cleared
 D_004935F8	g_markers_file	data	read19	the loaded sub-file table of script_op_415500_0, freed when the markers are in
 UnkLink2C@game_2C3500	EntryLink	type	read19	the member at 0x120 of a stage entry: flags, then the chained entry at 0x8 (game_35A5E0's UnkEntryLink)
+# cdraft4, 2026-11-20
+func_00330E70	track_apply_colors	function	cdraft4	with flag 0x10 set: gives each colour or material attribute of the track's two attribute lists its colour from the 0x3C array, then clears the flag
+func_003320F0	anim_track_start	function	cdraft4	AnimTrack slot 0x34: starts animation `index` of the track on its combiner at a time with a blend, rebases the track time and frames, resets the last state's time scale to 1, clears the sound cues
+func_00331990	timed_track_update	function	cdraft4	TimedTrack slot 0x30: advances the time by the frame time and speed, loops (mode 0) or stops and pauses (mode 1) at the end, hands the time to the target and the data pump manager

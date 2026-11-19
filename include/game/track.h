@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "alchemy/igObject.h"
+#include "alchemy/igAttrList.h"
 #include "game/color.h"
 
 /* A clip's reference array and its track (game_32E630): the array of object references with
@@ -94,10 +95,10 @@ public:
     /* 0x24 */ u32 flags;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ s32 unk2C;
-    /* 0x30 */ UnkObjRef ref30;
-    /* 0x34 */ UnkObjRef ref34;
+    /* 0x30 */ igRef<igAttrList> attrs30; /* colour and material attributes (func_00330E70) */
+    /* 0x34 */ igRef<igAttrList> attrs34; /* more of them; their materials also get an emission of 1 */
     /* 0x38 */ s32 unk38;
-    /* 0x3C */ void *unk3C;
+    /* 0x3C */ igVec4f *colors; /* one colour per attribute of attrs30, then attrs34 */
     /* 0x40 */ UnkColor color;
     /* 0x44 */ u16 *cueSounds; /* sound ids, 0xFFFF ends the list */
     /* 0x48 */ u16 *cueFrames; /* the frames the sounds start at */
