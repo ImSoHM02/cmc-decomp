@@ -445,6 +445,8 @@ UnkStage::UnkStage() {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", __ct__8UnkStageFv);
 #endif
 
+/* Calls virtual 0xD8 of the object that D_00470B30's virtual 0x54 returns, with `arg`; used by
+ * the stage constructor (its role is not worked out). */
 igResult func_002ABC60(s32 arg) {
     return D_00470B30->vfunc54()->vfuncD8(arg);
 }
@@ -760,6 +762,9 @@ s32 stage_start_clip(UnkStage *stage, s32 owner, u32 flags) {
     return j;
 }
 
+/* stage_start_clip for a clip given as data and size (func_002AD3D0): reuses the owner's free
+ * clip unless flags has 0x8000000, else takes the first unused clip and queues its load;
+ * returns the clip number. */
 s32 func_002AC910(UnkStage *stage, s32 owner, u32 flags, void *arg3, s32 arg4) {
     u32 i = UnkStage_findClip(stage, owner);
     u32 j;
@@ -787,6 +792,8 @@ s32 func_002AC910(UnkStage *stage, s32 owner, u32 flags, void *arg3, s32 arg4) {
     return j;
 }
 
+/* stage_start_clip for a clip given as an object list (func_002AD630, func_002AD940); returns
+ * the clip number. */
 s32 func_002ACA80(UnkStage *stage, s32 owner, u32 flags, UnkObjList *list, igObject *arg4) {
     u32 i = UnkStage_findClip(stage, owner);
     u32 j;
@@ -820,6 +827,8 @@ s32 func_002ACA80(UnkStage *stage, s32 owner, u32 flags, UnkObjList *list, igObj
     return j;
 }
 
+/* Calls func_003330F0 on every clip in use (flag 1); the stage destructor calls it before the
+ * clips are destroyed. */
 void func_002ACC40(UnkStage *stage) {
     s32 i;
 
@@ -899,11 +908,13 @@ s32 stage_entry_create(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4,
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_create);
 #endif
 
+/* Assigns an object to an igRef<UnkEntryObj> (out-of-line inline) and returns the reference. */
 igRef<UnkEntryObj> *func_002AD030(igRef<UnkEntryObj> *ref, UnkEntryObj *object) {
     *ref = object;
     return ref;
 }
 
+/* Assigns a node to an igRef<UnkEntryNode> (out-of-line inline) and returns the reference. */
 igRef<UnkEntryNode> *func_002AD0B0(igRef<UnkEntryNode> *ref, UnkEntryNode *object) {
     *ref = object;
     return ref;
@@ -911,16 +922,20 @@ igRef<UnkEntryNode> *func_002AD0B0(igRef<UnkEntryNode> *ref, UnkEntryNode *objec
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AD130);
 
+/* igRef<UnkEntryObj>'s empty constructor (out-of-line inline). */
 igRef<UnkEntryObj> *func_002AD170(igRef<UnkEntryObj> *ref) {
     ref->_ptr = NULL;
     return ref;
 }
 
+/* igRef<UnkEntryNode>'s empty constructor (out-of-line inline). */
 igRef<UnkEntryNode> *func_002AD180(igRef<UnkEntryNode> *ref) {
     ref->_ptr = NULL;
     return ref;
 }
 
+/* The same body as stage_entry_create without its three unused arguments: creates an entry in
+ * `slot` (or the first free slot from 16) with a clip for `owner`; returns the slot, or -1. */
 #ifdef NON_MATCHING
 s32 func_002AD190(UnkStage *stage, s32 slot, s32 owner, u32 flags) {
     UnkStageEntry *entry;
@@ -950,6 +965,8 @@ s32 func_002AD190(UnkStage *stage, s32 slot, s32 owner, u32 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AD190);
 #endif
 
+/* Creates an entry in `slot` (or the first free slot from 16) whose clip is loaded from data
+ * and size (func_002AC910); returns the slot, or -1. */
 #ifdef NON_MATCHING
 s32 func_002AD3D0(UnkStage *stage, s32 slot, s32 owner, u32 flags, void *arg4, s32 arg5) {
     UnkStageEntry *entry;
@@ -1010,14 +1027,18 @@ s32 func_002AD630(UnkStage *stage, s32 slot, s32 owner, u32 flags, s32 source, U
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AD630);
 #endif
 
+/* Returns a copy of the owner reference of a clip's reference array (through func_002AD910). */
 igRef<UnkObjList> func_002AD8E0(UnkClip *clip) {
     return func_002AD910(clip->refs);
 }
 
+/* Returns a copy of the owner reference of a clip's reference array. */
 igRef<UnkObjList> func_002AD910(UnkRefArray *array) {
     return array->owner;
 }
 
+/* Creates an entry in `slot` (or the first free slot from 16) whose clip is built from an
+ * object list (func_002ACA80); returns the slot, or -1. */
 #ifdef NON_MATCHING
 s32 func_002AD940(UnkStage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list) {
     UnkStageEntry *entry;
@@ -1099,6 +1120,8 @@ s32 stage_entry_stop(UnkStage *stage, s32 slot) {
     return 0;
 }
 
+/* A draw pass over the shown entries (flag 2, not 0x10000000) that have a track: func_00337FF0
+ * on each (func_002A9E20). */
 void func_002ADD50(UnkStage *stage) {
     s32 i;
 
@@ -1110,6 +1133,8 @@ void func_002ADD50(UnkStage *stage) {
     }
 }
 
+/* A draw pass over the entries func_003362F0 accepts (not 0x10000000) that have a track:
+ * func_00338600 on each (func_002A9E20). */
 void func_002ADDE0(UnkStage *stage) {
     s32 i;
 
@@ -1121,6 +1146,8 @@ void func_002ADDE0(UnkStage *stage) {
     }
 }
 
+/* A draw pass over the entries func_003362F0 accepts that have a track: func_00338D70(entry,
+ * arg1) on each (func_002A9E20). */
 void func_002ADE70(UnkStage *stage, s32 arg1) {
     s32 i;
 
@@ -1299,26 +1326,33 @@ s32 stage_entry_stop_chain(UnkStage *stage, s32 slot) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", stage_entry_stop_chain);
 #endif
 
+/* ORs flags into a clip's flags. */
 void func_002AE530(UnkClip *clip, u32 flags) {
     clip->flags |= flags;
 }
 
+/* Returns a clip's wait value (stage_entry_stop_chain sets flag 0x400 when it is 1). */
 s32 func_002AE540(UnkClip *clip) {
     return clip->wait;
 }
 
+/* Returns clip `index` of the stage. */
 UnkClip *func_002AE550(UnkStage *stage, s32 index) {
     return &stage->clips[index];
 }
 
+/* Returns the entry's clip number. */
 s32 func_002AE570(UnkStageEntry *entry) {
     return entry->clip;
 }
 
+/* Returns the entry chained after this one (0x128). */
 UnkStageEntry *func_002AE580(UnkStageEntry *entry) {
     return entry->next;
 }
 
+/* Returns the entry chained after this one (0x128); a twin of func_002AE580 that
+ * stage_entry_stop_chain uses as its test. */
 UnkStageEntry *func_002AE590(UnkStageEntry *entry) {
     return entry->next;
 }
@@ -1403,10 +1437,13 @@ void func_002AE720(UnkStageEntry *entry, void *arg1, igMatrix44f *matrix) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2AB7A0", func_002AE720);
 #endif
 
+/* Returns a copy of the owner reference of a reference array. */
 igRef<UnkObjList> func_002AE880(UnkRefArray *array) {
     return array->owner;
 }
 
+/* Searches the entry's object at 0xC0 for an igAttrSet through func_003170D0 with the callback
+ * func_00318350 (the meaning of the search is not worked out). */
 s32 func_002AE8B0(UnkStageEntry *entry, s32 arg1) {
     return func_003170D0(entry->unkC0, _Meta__9igAttrSet, (void *)func_00318350, arg1);
 }
@@ -1674,10 +1711,12 @@ UnkFader *fader_delete(UnkFader *fader, s32 flags) {
     return fader;
 }
 
+/* Sets the fader's target entry slot. */
 void func_002AF3E0(UnkFader *fader, s32 target) {
     fader->target = target;
 }
 
+/* Starts the fader: sets its on bit and clears its timer. */
 void func_002AF3F0(UnkFader *fader) {
     fader->on = 1;
     fader->timer = 0;
@@ -1933,6 +1972,7 @@ extern "C" UnkMemFile *func_002AFB80(UnkMemFile *file, s32 flags) {
     return file;
 }
 
+/* Clears the byte at `obj` and returns it (an inline constructor left out of line). */
 u8 *func_002AFC00(u8 *obj) {
     *obj = 0;
     return obj;
