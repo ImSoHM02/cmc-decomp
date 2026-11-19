@@ -584,11 +584,11 @@ extern "C" void debugfont_create_quads(DebugFont *view) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", debugfont_create_quads);
 #endif
 
-/* Part of the debug font setup called by app_init; its role is not worked out. */
+/* Part of the debug font setup called by app_init: fills the texture coordinates of the 128
+ * glyph cells (16 x 8 on a 128-texel texture), two (u, v) pairs for the top and two for the
+ * bottom of each glyph (v = (16 * row + 12) / 128 and (16 * row - 1) / 128, or - 2 from
+ * cell 0x60 on). */
 #ifdef NON_MATCHING
-/* Debug font: fills the texture coordinates of the 128 glyph cells (16 x 8 on a 128-texel
- * texture), two (u, v) pairs for the bottom and two for the top of each glyph; the cells from
- * 0x60 on are a texel shorter at the bottom. */
 extern "C" void func_002A89A0(f32 (*cells)[16][8]) {
     s32 row;
     s32 col;
