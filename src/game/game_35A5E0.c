@@ -136,7 +136,7 @@ public:
 };
 
 
-/* The object func_002C4410 returns for a stage entry's member at 0x120. */
+/* The object entry_link_next returns for a stage entry's member at 0x120. */
 typedef struct UnkEntryLink {
     /* 0x000 */ char pad000[0x120];
     /* 0x120 */ char unk120[4];
@@ -176,7 +176,7 @@ typedef struct Board {
     /* 0x040 */ s32 unk40;
     /* 0x044 */ u8 unk44;
     /* 0x045 */ u8 cameraMode; /* the camera state camera_set_state applies (game_2BFB00) */
-    /* 0x046 */ u8 nextCameraMode; /* copied to cameraMode by script_op_415300_47 */
+    /* 0x046 */ u8 nextCameraMode; /* copied to cameraMode by script_op_camera_mode_apply */
     /* 0x047 */ u8 unk47;
     /* 0x048 */ u8 unk48;
     /* 0x049 */ char pad49[3];
@@ -230,7 +230,7 @@ void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
 extern Board *g_board;
 extern void *D_005055C0;
-extern void *D_004869B8;
+extern void *g_light_set;
 extern void *g_scene;
 extern UnkObj3A4780 **D_005055B8;
 
@@ -239,9 +239,9 @@ UnkObjRef func_002143F0(UnkListOwner *owner, s32 index);
 s32 stage_find_id(Stage *stage, const char *name, s32 arg2);
 s32 stage_entry_create_data(Stage *stage, s32 arg1, s32 arg2, u32 flags, void *data, s32 size);
 void stage_entry_stop(Stage *stage, s32 id);
-void func_002C4210(UnkEntryLink *link, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-s32 func_002C4400(void *arg0);
-UnkEntryLink *func_002C4410(void *arg0);
+void entry_chain_track_setup(UnkEntryLink *link, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+s32 entry_link_flags(void *arg0);
+UnkEntryLink *entry_link_next(void *arg0);
 void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
 void func_00326140(void *arg0, s32 arg1);
 void intlist_append(IntList *list, s32 value);
@@ -310,7 +310,7 @@ BoardGrid *func_003613E0(void *mem, void *data, s32 arg2, s32 arg3);
 BoardGrid *func_00360E80(void *mem, u8 *data);
 void board_grid_resize(BoardGrid *size, s32 w, s32 h);
 void board_add_terrain_bonus(Board *board);
-void func_00326870(void *arg0, UnkColor color);
+void scene_set_clear_color(void *arg0, UnkColor color);
 void func_00379360(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
 void func_00379400(DebugFont *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 s32 flag_test(u16 flag);
@@ -589,7 +589,7 @@ void board_clear(Board *board, s32 flags) {
         board->stageEntries.head = NULL;
         board->stageEntries.count = 0;
     }
-    func_00326140(D_004869B8, board->unk40);
+    func_00326140(g_light_set, board->unk40);
     if (board->refE4 != NULL) {
         scene_attrset_remove_node(g_scene, 6, board->refE4);
         for (i = 0; i < (board->refE4->list != NULL ? board->refE4->list->count : 0); i++) {
@@ -709,9 +709,9 @@ void board_entry_link(Board *board, u16 id, s32 index) {
     StageEntry *parent = Stage_entry(g_board->entrySlot);
     StageEntry *entry = g_stage->entries[index];
 
-    if (func_002C4410(&entry->unk120) != NULL &&
-        (func_002C4400(&func_002C4410(&entry->unk120)->unk120) & 2)) {
-        func_002C4210(func_002C4410(&entry->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+    if (entry_link_next(&entry->unk120) != NULL &&
+        (entry_link_flags(&entry_link_next(&entry->unk120)->unk120) & 2)) {
+        entry_chain_track_setup(entry_link_next(&entry->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
     }
     if (entry->track != NULL) {
         entry->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
@@ -794,7 +794,7 @@ void board_build_grids(Board *board, u8 *data) {
     color.g = board->sizes[0]->unk1C.g;
     color.b = board->sizes[0]->unk1C.b;
     color.a = board->sizes[0]->unk1C.a;
-    func_00326870(D_004869B8, color);
+    scene_set_clear_color(g_light_set, color);
     board->unk40 = 0;
     board_grid_set_light(board->sizes[0], board->unk40);
     size = board->sizes[board->size];
@@ -870,7 +870,7 @@ void board_show(Board *board, s32 on) {
 }
 
 /* Shows part `part` of the board's stage entry and of every entry it made (actor_show_part, as
- * script opcode script_op_415470_7 does for one id). */
+ * script opcode script_op_entry_show_part does for one id). */
 void board_show_part(Board *board, s32 part) {
     s32 i;
 
@@ -1198,9 +1198,9 @@ BoardGrid *board_grid_delete(BoardGrid *size, s32 flags) {
     return size;
 }
 
-/* Sets light `slot` of the stage light set D_004869B8 to the grid's light direction and colour. */
+/* Sets light `slot` of the stage light set g_light_set to the grid's light direction and colour. */
 void board_grid_set_light(BoardGrid *size, s32 slot) {
-    func_00325D30(D_004869B8, slot, &size->lightDir, &size->lightColor);
+    func_00325D30(g_light_set, slot, &size->lightDir, &size->lightColor);
 }
 
 /* Resizes a grid to w x h, keeping the cells that still fit. */

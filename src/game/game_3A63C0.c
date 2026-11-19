@@ -1127,7 +1127,7 @@ extern "C" s32 script_op_4243C0_57(void) {
             pos.y = g_board_actors[i].cur.pos.y;
             pos.z = g_board_actors[i].cur.pos.z;
             pos.w = g_board_actors[i].cur.pos.w;
-            if (!func_00366360(&board->cells[func_002C2630(board, pos)])) {
+            if (!func_00366360(&board->cells[board_cell_index_at(board, pos)])) {
                 g_actor_set.mask |= 1 << i;
             }
         }

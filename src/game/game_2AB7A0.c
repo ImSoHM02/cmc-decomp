@@ -111,7 +111,7 @@ public:
 
 extern "C" {
 
-extern void *D_004869B8;
+extern void *g_light_set;
 extern const UnkVec4 D_00437420;
 extern const UnkTime D_00415170;
 extern igMetaObject *_Meta__12igMemoryFile;
@@ -355,7 +355,7 @@ static inline u32 UnkStage_findClip(Stage *stage, s32 owner) {
 }
 
 /* The game's object creation at boot: the stage, the camera slots and the object at
- * D_004869B8. */
+ * g_light_set. */
 s32 game_objects_create(void) {
     Stage *stage;
     UnkCamSlots *slots;
@@ -375,7 +375,7 @@ s32 game_objects_create(void) {
     if (p) {
         p = __ct__11UnkLightSetFv(p);
     }
-    D_004869B8 = p;
+    g_light_set = p;
     func_002B4AE0(g_camera_nodes, 0);
     func_002B2B40(camera_nodes_get(g_camera_nodes, 0), 1);
     func_002B4B90(g_camera_nodes, 0);
@@ -391,9 +391,9 @@ s32 game_objects_delete(void) {
         func_002B49A0(g_camera_nodes, 1);
         g_camera_nodes = NULL;
     }
-    if (D_004869B8) {
-        __dt__11UnkLightSetFv(D_004869B8, 1);
-        D_004869B8 = NULL;
+    if (g_light_set) {
+        __dt__11UnkLightSetFv(g_light_set, 1);
+        g_light_set = NULL;
     }
     return 0;
 }

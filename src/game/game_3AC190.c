@@ -137,7 +137,7 @@ void __dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
 void *func_002B0730(UnkPose *pose);
 void func_002B0870(UnkCamNode *cam, void *angles, s32 time, s32 mode);
-void func_002B2860(UnkCamNode *cam, s32 time, s32 mode, f32 value);
+void cam_set_distance(UnkCamNode *cam, s32 time, s32 mode, f32 value);
 u8 *msg_get(MsgTable *table, s32 group, s32 kind, s32 arg);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 void camera_set_state(u8 mode, s32 arg);
@@ -945,7 +945,7 @@ s32 script_op_424640_0(void) {
             rot.y = 0.0f;
         }
         func_002B0870(g_camera, &rot, 30, 0);
-        func_002B2860(g_camera, 30, 0, 120.0f);
+        cam_set_distance(g_camera, 30, 0, 120.0f);
         camera_set_state(g_board->cameraMode, 0);
         func_002FF330(10, 0x40, 0, 120.0f);
         g_board_marker_flags |= 0x10;
@@ -965,7 +965,7 @@ s32 script_op_424640_0(void) {
             rot.y = 0.0f;
         }
         func_002B0870(g_camera, &rot, 30, 0);
-        func_002B2860(g_camera, 30, 0, 170.0f);
+        cam_set_distance(g_camera, 30, 0, 170.0f);
         camera_set_state(g_board->cameraMode, 0);
         func_002FF330(10, 0x40, 0, 120.0f);
         g_board_marker_flags |= 0x10;
@@ -984,13 +984,13 @@ s32 script_op_cam_restore(void) {
     case 11:
     case 23:
         func_002B0870(g_camera, func_002B0730(&g_camera->saved), 12, 0);
-        func_002B2860(g_camera, 12, 0, g_camera->savedUnk84);
+        cam_set_distance(g_camera, 12, 0, g_camera->savedUnk84);
         g_board_marker_flags &= 0xEF;
         break;
     case 12:
     case 24:
         func_002B0870(g_camera, func_002B0730(&g_camera->saved), 12, 0);
-        func_002B2860(g_camera, 12, 0, g_camera->savedUnk84);
+        cam_set_distance(g_camera, 12, 0, g_camera->savedUnk84);
         g_board_marker_flags &= 0xEF;
         break;
     case 13:

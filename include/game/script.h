@@ -36,7 +36,7 @@ typedef struct ScriptState {
                               * them, copied by func_002DE070 at decode, which leaves pos past
                               * them); handlers never store here. args[0] (g_script_subop) is the
                               * sub-opcode of the opcodes that call one handler from a table
-                              * (func_002C7CA0, func_002E8AE0, func_0038C100, script_op_board);
+                              * (script_op_marker, func_002E8AE0, func_0038C100, script_op_board);
                               * some opcodes read the rest at fixed addresses (game_2DF9B0) and
                               * then move pos back by the bytes they did not use */
     /* 0x70 */ u8 unk70;

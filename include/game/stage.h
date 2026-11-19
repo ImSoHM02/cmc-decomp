@@ -156,7 +156,7 @@ struct StageEntry {
     /* 0x110 */ char pad110[8];
     /* 0x118 */ s32 (*follow)(UnkPose *pose, StageEntry *leader);
     /* 0x11C */ void *unk11C;
-    /* 0x120 */ char unk120[4]; /* func_002C4410 takes its address */
+    /* 0x120 */ char unk120[4]; /* entry_link_next takes its address */
     /* 0x124 */ StageEntry *prev;
     /* 0x128 */ StageEntry *next;
     /* 0x12C */ union {

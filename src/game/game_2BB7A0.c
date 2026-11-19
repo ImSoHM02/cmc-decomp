@@ -59,9 +59,9 @@ void func_002B03F0(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
 void func_002B04E0(void *anim, s32 arg1, s32 arg2, f32 target);
 void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
 void func_002B0870(Anim2D *item, UnkLayerVec4 *angles, s32 time, s32 mode);
-void func_002B2810(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
+void cam_move_target(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void func_002B2850(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
-void func_002B2860(UnkCamNode *cam, f32 value, s32 time, s32 mode);
+void cam_set_distance(UnkCamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *func_002B3060(UnkCamNode *cam);
 void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
@@ -77,7 +77,7 @@ void func_00375A80(Anim2D *item, s32 arg);
 s32 func_00377660(Anim2DMgr *mgr);
 s32 func_00377690(Anim2DMgr *mgr);
 void func_003768F0(Anim2D *item, s32 flag);
-void func_002C1730(u8 arg);
+void cam_set_focus_actors(u8 arg);
 void func_0036CD80(s8 arg);
 void func_0036D760(u8 arg0, s16 arg1, u8 arg2);
 void func_0036D8E0(u8 arg);
@@ -733,14 +733,14 @@ s32 script_op_415300_2(void) {
     if (!(g_board->flags & 1)) {
         pos.y = 0.0f;
     }
-    func_002B2810(g_camera, &pos, time, 4);
+    cam_move_target(g_camera, &pos, time, 4);
     if (g_board->nextCameraMode == 11) {
         angles.x = 0.698131561f;
         angles.y = -2.35619402f;
         angles.z = 0.0f;
         angles.w = 1.0f;
         func_002B0870((Anim2D *)g_camera, &angles, time, 4);
-        func_002B2860(g_camera, 90.0f, time / 10, 4);
+        cam_set_distance(g_camera, 90.0f, time / 10, 4);
         camera_set_state(11, 0);
         g_board->cameraMode = 11;
     } else {
@@ -749,7 +749,7 @@ s32 script_op_415300_2(void) {
         angles2.z = 0.0f;
         angles2.w = 1.0f;
         func_002B0870((Anim2D *)g_camera, &angles2, time, 4);
-        func_002B2860(g_camera, 150.0f, time / 10, 4);
+        cam_set_distance(g_camera, 150.0f, time / 10, 4);
         camera_set_state(12, 0);
         g_board->cameraMode = 12;
     }
@@ -808,7 +808,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_6);
 
 s32 script_op_415300_7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_002C1730(op[1]);
+    cam_set_focus_actors(op[1]);
     func_0036D8E0(op[0]);
     g_script_data.pos += 2;
     return 1;
@@ -839,7 +839,7 @@ s32 script_op_415300_11(void) {
     pos.y = (s16)((op[3] << 8) | op[2]);
     half = (g_board->grids[g_board->gridIndex][1] * 10) / 2;
     pos.z = (s16)((op[4] + half) | (op[5] << 8));
-    func_002B2810(g_camera, &pos, time, mode);
+    cam_move_target(g_camera, &pos, time, mode);
     g_script_data.pos += 10;
     return 1;
 }
@@ -868,7 +868,7 @@ s32 script_op_415300_15(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 time = (u16)(op[1] | (op[2] << 8));
     s32 mode = (u16)(op[3] | (op[4] << 8));
-    func_002C1730(op[0]);
+    cam_set_focus_actors(op[0]);
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = pos.x;

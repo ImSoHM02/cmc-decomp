@@ -33,18 +33,18 @@ struct UnkCamVec {
 
 /* The current camera g_camera (view; game_36DCC0's UnkCam). */
 /* A camera's pose, look-at target and distance from it (0x88): the current one at 0x000, a saved
- * copy at 0x234 (func_002BFC30 copies one to the other). The target is the ".Target" point of
- * cam_anim_get_view and the distance the length from there to the camera (script_op_415300_28). */
-typedef struct UnkCamState {
+ * copy at 0x234 (cam_state_copy copies one to the other). The target is the ".Target" point of
+ * cam_anim_get_view and the distance the length from there to the camera (script_op_camera_move_to_state). */
+typedef struct CamPose {
     /* 0x00 */ f32 t[12]; /* position, rotation, scale (game_2AB7A0's UnkPose) */
     /* 0x30 */ u32 flags;
     /* 0x34 */ igMatrix44f m;
     /* 0x74 */ UnkCamVec target; /* the look-at point */
     /* 0x84 */ f32 distance;
-} UnkCamState;
+} CamPose;
 
 typedef struct UnkCam {
-    /* 0x000 */ UnkCamState cur;
+    /* 0x000 */ CamPose cur;
     /* 0x088 */ char pad088[0xC0];
     /* 0x148 */ s32 mode;
     /* 0x14C */ u32 bits;
@@ -53,9 +53,9 @@ typedef struct UnkCam {
     /* 0x19C */ f32 unk19C[3];
     /* 0x1A8 */ f32 unk1A8;
     /* 0x1AC */ char pad1AC[0x88];
-    /* 0x234 */ UnkCamState saved;
+    /* 0x234 */ CamPose saved;
     /* 0x2BC */ char pad2BC[4];
-    /* 0x2C0 */ u8 focusEntry; /* stage entries of the actors the camera states follow (func_002C1730); 0xFF none */
+    /* 0x2C0 */ u8 focusEntry; /* stage entries of the actors the camera states follow (cam_set_focus_actors); 0xFF none */
     /* 0x2C1 */ u8 focusEntry2;
 } UnkCam;
 
@@ -100,30 +100,30 @@ typedef struct Board {
 } Board;
 
 /* A camera preset (cam_anim_find_camera, handbook 3.6): an angle in degrees and the two projection values for 0x154 and 0x158. */
-typedef struct UnkCamPreset {
+typedef struct CamPreset {
     /* 0x00 */ char pad00[0x2C];
     /* 0x2C */ f32 angle;
     /* 0x30 */ f32 unk30;
     /* 0x34 */ f32 unk34;
-} UnkCamPreset;
+} CamPreset;
 
 extern "C" {
 
 extern UnkCamSlots *g_camera_nodes;
 extern UnkCam *g_camera;
-extern void **D_004869B8;
+extern void **g_light_set;
 extern CamAnim g_cam_anims[6];
 extern Board *g_board;
 
 extern s32 (*jtbl_004153F0[])(void);
 extern s32 (*jtbl_00415410[])(void);
 
-void func_002B4920(UnkCam *cam);
+void cam_stop_anims(UnkCam *cam);
 UnkCam *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
-void func_002B2810(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
-void func_002B2860(UnkCam *cam, f32 value, u16 time, u16 mode);
-void func_002B28A0(UnkCam *cam, u16 time, u16 mode, f32 value);
+void cam_move_target(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
+void cam_set_distance(UnkCam *cam, f32 value, u16 time, u16 mode);
+void cam_add_distance(UnkCam *cam, u16 time, u16 mode, f32 value);
 void func_002B2B40(UnkCam *cam, s32 on);
 void func_002B2B70(UnkCam *cam, u32 bits, s32 mask);
 void func_002B2C00(UnkCam *cam, u16 time, u16 mode, f32 angle);
@@ -134,46 +134,46 @@ void func_002B30C0(UnkCam *cam, s32 value);
 void func_002B3E70(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
 void func_002B4C10(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
 void func_002B4C20(UnkCam *cam, s32 value, s32 arg2, s32 arg3);
-void func_0036CF60(u32 value, s32 arg1);
+void cam_anim_set_flags(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
 void func_00326140(void **set, s32 index);
-/* The colour as the word func_00326870 takes (game_2CB350's ColorWord). */
+/* The colour as the word scene_set_clear_color takes (game_2CB350's ColorWord). */
 typedef union ColorWord {
     UnkColor color;
     u32 word;
 } ColorWord;
-void func_00326870(void **set, u32 color);
+void scene_set_clear_color(void **set, u32 color);
 void func_003255E0(void *obj, u8 *color, s32 arg2, s32 arg3);
 void func_002B31D0(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
 UnkCamVec *func_002B0730(void *pose);
 void func_002B0870(void *pose, UnkCamVec *rot, u16 time, u16 mode);
 void func_002B2850(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
 void func_0036CFD0(f32 value);
-UnkCamPreset *cam_anim_find_camera(s32 slot);
+CamPreset *cam_anim_find_camera(s32 slot);
 void *operator_new(u32 size);
 void func_0014F610(void *p);
 s32 actor_resolve_code(s32 code, s32 start);
-void func_002BFC30(UnkCamState *dst, UnkCamState *src);
-UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src);
-UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src);
-s32 func_002C2630(Board *board, UnkWorldPos pos);
-s8 func_002C25C0(Board *board, UnkWorldPos pos);
-void func_002C1730(u8 code);
-s32 script_op_camera_restore(void); s32 script_op_415300_21(void); s32 script_op_415300_22(void); s32 script_op_415300_23(void);
+void cam_state_copy(CamPose *dst, CamPose *src);
+UnkCamVec *vec4_copy(UnkCamVec *dst, UnkCamVec *src);
+CamPose *pose_copy(CamPose *dst, CamPose *src);
+s32 board_cell_index_at(Board *board, UnkWorldPos pos);
+s8 board_cell_height_at(Board *board, UnkWorldPos pos);
+void cam_set_focus_actors(u8 code);
+s32 script_op_camera_restore(void); s32 script_op_camera_anim_flags(void); s32 script_op_camera_anim_wait(void); s32 script_op_camera_turn_corner(void);
 s32 script_op_415300_24(void); s32 script_op_415300_25(void); s32 script_op_415300_26(void); s32 script_op_415300_27(void);
-s32 script_op_415300_28(void); s32 script_op_camera_set_on_node(void); s32 script_op_415300_30(void); s32 script_op_415300_31(void);
-s32 script_op_415300_32(void); s32 script_op_415300_33(void); s32 script_op_415300_34(void); s32 script_op_415300_35(void);
-s32 script_op_415300_36(void); s32 script_op_415300_37(void); s32 script_op_415300_38(void); s32 script_op_415300_39(void);
-s32 script_op_415300_40(void); s32 script_op_415300_41(void); s32 script_op_415300_42(void); s32 script_op_415300_43(void);
-s32 script_op_415300_44(void); s32 script_op_415300_45(void); s32 script_op_415300_46(void); s32 script_op_415300_47(void);
-s32 script_op_415300_48(void); s32 script_op_415300_49(void); s32 script_op_415300_50(void); s32 script_op_415300_51(void);
-s32 script_op_415300_52(void); s32 script_op_415300_53(void); s32 script_op_415300_54(void);
-s32 func_002C26E0(void); s32 script_op_4153F0_0(void); s32 script_op_4153F0_1(void); s32 script_op_4153F0_2(void);
-s32 script_op_4153F0_3(void); s32 script_op_4153F0_4(void); s32 script_op_4153F0_5(void); s32 script_op_4153F0_6(void);
-s32 script_op_4153F0_7(void); s32 func_002C3210(void); s32 script_op_415410_0(void); s32 script_op_415410_1(void);
+s32 script_op_camera_move_to_state(void); s32 script_op_camera_set_on_node(void); s32 script_op_camera_select_node(void); s32 script_op_415300_31(void);
+s32 script_op_415300_32(void); s32 script_op_415300_33(void); s32 script_op_camera_move_target(void); s32 script_op_camera_turn(void);
+s32 script_op_camera_set_distance(void); s32 script_op_camera_set_fov(void); s32 script_op_camera_stop(void); s32 script_op_415300_39(void);
+s32 script_op_415300_40(void); s32 script_op_415300_41(void); s32 script_op_camera_anim_time(void); s32 script_op_camera_anim_speed(void);
+s32 script_op_415300_44(void); s32 script_op_camera_shift_target(void); s32 script_op_camera_mode_store(void); s32 script_op_camera_mode_apply(void);
+s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s32 script_op_415300_50(void); s32 script_op_camera_apply_preset(void);
+s32 script_op_camera_turn_side(void); s32 script_op_camera_add_distance(void); s32 script_op_camera_target_actor_cell(void);
+s32 script_op_camera_node(void); s32 script_op_camera_reset_nodes(void); s32 script_op_camera_enable(void); s32 script_op_camera_set_points(void);
+s32 script_op_camera_set_flags(void); s32 script_op_4153F0_4(void); s32 script_op_4153F0_5(void); s32 script_op_4153F0_6(void);
+s32 script_op_4153F0_7(void); s32 script_op_light(void); s32 script_op_415410_0(void); s32 script_op_415410_1(void);
 s32 script_op_415410_2(void); s32 script_op_415410_3(void); s32 script_op_415410_4(void); s32 script_op_415410_5(void);
-s32 script_op_415410_6(void); s32 script_op_415410_7(void); s32 script_op_415410_8(void); s32 script_op_415410_9(void);
+s32 script_op_light_remove(void); s32 script_op_set_clear_color(void); s32 script_op_light_set_color(void); s32 script_op_415410_9(void);
 s32 script_op_415410_10(void); s32 script_op_415410_11(void);
 }
 
@@ -186,32 +186,32 @@ s32 script_op_camera_restore(void) {
     u32 parts = op[0];
 
     if (parts == 0xFF && !time) {
-        func_002BFC30(&g_camera->cur, &g_camera->saved);
+        cam_state_copy(&g_camera->cur, &g_camera->saved);
     } else {
         if (parts & 1) {
             func_002B0870(g_camera, func_002B0730(&g_camera->saved), time, mode);
         }
         if (parts & 2) {
-            UnkCamState *saved = &g_camera->saved;
+            CamPose *saved = &g_camera->saved;
             func_002B2850(g_camera, &saved->target, time, mode);
         }
         if (parts & 4) {
-            func_002B2860(g_camera, g_camera->saved.distance, time, mode);
+            cam_set_distance(g_camera, g_camera->saved.distance, time, mode);
         }
     }
     g_script_data.pos += 5;
     return 1;
 }
 
-/* Copies a camera pose: the transform (func_002BFCB0), the look-at target and the distance. */
-void func_002BFC30(UnkCamState *dst, UnkCamState *src) {
-    func_002BFCB0(dst, src);
-    func_002BFC80(&dst->target, &src->target);
+/* Copies a camera pose: the transform (pose_copy), the look-at target and the distance. */
+void cam_state_copy(CamPose *dst, CamPose *src) {
+    pose_copy(dst, src);
+    vec4_copy(&dst->target, &src->target);
     dst->distance = src->distance;
 }
 
 /* Copies four floats from src to dst; returns dst. */
-UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src) {
+UnkCamVec *vec4_copy(UnkCamVec *dst, UnkCamVec *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
@@ -220,7 +220,7 @@ UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src) {
 }
 
 /* Copies a pose's 12 floats, its flags and its matrix (func_001D9F90); returns dst. */
-UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src) {
+CamPose *pose_copy(CamPose *dst, CamPose *src) {
     dst->t[0] = src->t[0];
     dst->t[1] = src->t[1];
     dst->t[2] = src->t[2];
@@ -239,17 +239,17 @@ UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src) {
 }
 
 /* Script opcode: sets (op[4] < 0), adds (> 0) or clears (0) the flags op[0..3] of the current
- * node's g_cam_anims entry (func_0036CF60); returns 1. */
-s32 script_op_415300_21(void) {
+ * node's g_cam_anims entry (cam_anim_set_flags); returns 1. */
+s32 script_op_camera_anim_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_0036CF60(op[0] | op[1] << 8 | op[2] << 16 | op[3] << 24, (s8)op[4]);
+    cam_anim_set_flags(op[0] | op[1] << 8 | op[2] << 16 | op[3] << 24, (s8)op[4]);
     g_script_data.pos += 5;
     return 1;
 }
 
 /* Script opcode: waits (returns 0x80) until the current node's camera animation has reached clip
  * op[0]; the node current on the first step is selected again on later steps. Returns 1 when done. */
-s32 script_op_415300_22(void) {
+s32 script_op_camera_anim_wait(void) {
     s32 count = g_script_data.code[g_script_data.pos];
     if ((s32)g_script_data.step <= 0) {
         g_script_data.regs[0].w = g_camera_nodes->current;
@@ -268,7 +268,7 @@ s32 script_op_415300_22(void) {
 /* Script opcode over several steps: turns g_camera to one of four diagonal y angles by op[0]
  * (0x10, 0x20, 0x40, other) over 60 frames in camera mode 5, then sets mode 11 (0 skips the turn). */
 #ifdef NON_MATCHING
-s32 script_op_415300_23(void) {
+s32 script_op_camera_turn_corner(void) {
     u8 corner;
     UnkCamVec rot;
 
@@ -305,7 +305,7 @@ s32 script_op_415300_23(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_23);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn_corner);
 #endif
 
 /* Script opcode: does nothing; returns 1. */
@@ -342,7 +342,7 @@ void cam_anim_get_view(u8 index, UnkCamVec *target, UnkCamVec *pos, UnkCamVec *r
 double sqrt(double x);
 }
 
-s32 script_op_415300_28(void) {
+s32 script_op_camera_move_to_state(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkCamVec pos0;
     UnkCamVec diff;
@@ -397,12 +397,12 @@ s32 script_op_415300_28(void) {
         flags = 0;
         break;
     }
-    func_002C1730(code);
+    cam_set_focus_actors(code);
     cam = index;
     func_0036D8E0(cam);
-    func_0036CF60(0x10004, 1);
+    cam_anim_set_flags(0x10004, 1);
     func_0036DA40(g_camera);
-    func_0036CF60(0x10004, 0);
+    cam_anim_set_flags(0x10004, 0);
     cam_anim_get_view(cam, &target, &diff, &rot);
     diff.set(target.x - diff.x, target.y - diff.y, target.z - diff.z, target.w - diff.w);
     dist = sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
@@ -410,7 +410,7 @@ s32 script_op_415300_28(void) {
     case 5:
         func_002B0870(g_camera, &rot0, 0, 0);
         func_002B2850(g_camera, &target0, 0, 0);
-        func_002B2860(g_camera, distance0, 0, 0);
+        cam_set_distance(g_camera, distance0, 0, 0);
         break;
     case 3:
         func_002B03F0(g_camera, &pos0, 0, 0);
@@ -499,7 +499,7 @@ s32 script_op_415300_28(void) {
         func_002B2850(g_camera, &target, time, mode);
     }
     if (flags & 0x400) {
-        func_002B2860(g_camera, dist, time, mode);
+        cam_set_distance(g_camera, dist, time, mode);
     }
     if (flags) {
         camera_set_state(kind, 0);
@@ -508,7 +508,7 @@ s32 script_op_415300_28(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_28);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_move_to_state);
 #endif
 
 /* Script opcode: calls func_002B30C0(g_camera, op[1]) with camera node op[0] selected, then
@@ -526,7 +526,7 @@ s32 script_op_camera_set_on_node(void) {
 }
 
 /* Script opcode: selects camera node op[0] (func_002B4B90); returns 1. */
-s32 script_op_415300_30(void) {
+s32 script_op_camera_select_node(void) {
     func_002B4B90(g_camera_nodes, g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
@@ -557,8 +557,8 @@ s32 script_op_415300_33(void) {
 }
 
 /* Script opcode: moves g_camera's look-at target to the point of three s16 operands over a
- * time (func_002B2810); returns 1. */
-s32 script_op_415300_34(void) {
+ * time (cam_move_target); returns 1. */
+s32 script_op_camera_move_target(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkCamVec pos;
     u16 time = (op[7] << 8) | op[6];
@@ -566,7 +566,7 @@ s32 script_op_415300_34(void) {
     pos.x = (s16)((op[1] << 8) | op[0]);
     pos.y = (s16)((op[3] << 8) | op[2]);
     pos.z = (s16)((op[5] << 8) | op[4]);
-    func_002B2810(g_camera, &pos, time, mode);
+    cam_move_target(g_camera, &pos, time, mode);
     g_script_data.pos += 10;
     return 1;
 }
@@ -574,12 +574,12 @@ s32 script_op_415300_34(void) {
 /* Script opcode (m2c draft): turns g_camera to angles given in thousandths of a radian. With
  * bit 7 of op[0] bits 4-6 keep the current x, y or z; with any of bits 0-3 the angles are added to
  * the current ones, else each is wrapped to the short way round (func_002B0DA0). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_35);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn);
 
 /* Script opcode: animates g_camera's distance (0x84) to the s16 op[0..1] over a time; returns 1. */
-s32 script_op_415300_36(void) {
+s32 script_op_camera_set_distance(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_002B2860(g_camera, (s16)((op[1] << 8) | op[0]), (op[3] << 8) | op[2], (op[5] << 8) | op[4]);
+    cam_set_distance(g_camera, (s16)((op[1] << 8) | op[0]), (op[3] << 8) | op[2], (op[5] << 8) | op[4]);
     g_script_data.pos += 6;
     return 1;
 }
@@ -587,7 +587,7 @@ s32 script_op_415300_36(void) {
 /* Script opcode: animates the camera angle at 0x150 to op[0..1] degrees over a time
  * (func_002B2C00). It is the first value of the node's projection (func_002B3060), so probably the
  * field of view; returns 1. */
-s32 script_op_415300_37(void) {
+s32 script_op_camera_set_fov(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     func_002B2C00(g_camera, (op[3] << 8) | op[2], (op[5] << 8) | op[4],
                   3.141592f * (s16)((op[1] << 8) | op[0]) / 180.0f);
@@ -595,9 +595,9 @@ s32 script_op_415300_37(void) {
     return 1;
 }
 
-/* Script opcode: stops every running animation of g_camera (func_002B4920); returns 1. */
-s32 script_op_415300_38(void) {
-    func_002B4920(g_camera);
+/* Script opcode: stops every running animation of g_camera (cam_stop_anims); returns 1. */
+s32 script_op_camera_stop(void) {
+    cam_stop_anims(g_camera);
     return 1;
 }
 
@@ -644,7 +644,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_41);
 /* Script opcode: op[0] 0 sets the current camera animation's position to op[1..2] frames (in
  * nanoseconds), 1 sets its end there (func_0036CFD0); returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_415300_42(void) {
+s32 script_op_camera_anim_time(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 f = (s16)(op[1] | (op[2] << 8));
 
@@ -660,11 +660,11 @@ s32 script_op_415300_42(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_42);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_anim_time);
 #endif
 
 /* Script opcode: sets the current camera animation's speed (0xA8) to op[0..1] * 10; returns 1. */
-s32 script_op_415300_43(void) {
+s32 script_op_camera_anim_speed(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     g_cam_anims[g_camera_nodes->current].speed = (s16)(op[0] | (op[1] << 8)) * 10;
     g_script_data.pos += 2;
@@ -689,7 +689,7 @@ s32 script_op_415300_44(void) {
 /* Stores the stage entries of the actors named by `code` in g_camera 0x2C0/0x2C1, the actors the
  * camera states of game_36DCC0 work relative to: 0xC0 none, 0xC1 attacker then target, 0xC2 the
  * reverse, any other code one actor (actor_resolve_code). */
-void func_002C1730(u8 code) {
+void cam_set_focus_actors(u8 code) {
     switch (code) {
     case 0xC0:
         g_camera->focusEntry = 0xFF;
@@ -712,9 +712,9 @@ void func_002C1730(u8 code) {
 }
 
 /* Script opcode: moves g_camera's look-at target by an s16 offset in tenths over a time
- * (func_002B2810); returns 1. */
+ * (cam_move_target); returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_415300_45(void) {
+s32 script_op_camera_shift_target(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkCamVec pos;
     u16 time = (op[7] << 8) | op[6];
@@ -725,16 +725,16 @@ s32 script_op_415300_45(void) {
     pos.x += g_camera->cur.target.x;
     pos.y += g_camera->cur.target.y;
     pos.z += g_camera->cur.target.z;
-    func_002B2810(g_camera, &pos, time, mode);
+    cam_move_target(g_camera, &pos, time, mode);
     g_script_data.pos += 10;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_45);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_shift_target);
 #endif
 
 /* Script opcode: stores op[0] as g_board's next camera mode (0x46); returns 1. */
-s32 script_op_415300_46(void) {
+s32 script_op_camera_mode_store(void) {
     g_board->nextCameraMode = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
@@ -742,7 +742,7 @@ s32 script_op_415300_46(void) {
 
 /* Script opcode: makes g_board's next camera mode the current one (0x45) and, when op[0] is set,
  * applies it with camera_set_state; returns 1. */
-s32 script_op_415300_47(void) {
+s32 script_op_camera_mode_apply(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     g_board->cameraMode = g_board->nextCameraMode;
     if (op[0] != 0) {
@@ -755,7 +755,7 @@ s32 script_op_415300_47(void) {
 /* Script opcode: stores a value of camera node op[2] in script variable op[0]: op[1] 1 its y
  * angle in thousandths of a radian (made positive), 0 its distance; returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_415300_48(void) {
+s32 script_op_camera_store_var(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 value = 0;
     u8 what = op[1];
@@ -780,12 +780,12 @@ s32 script_op_415300_48(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_48);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_store_var);
 #endif
 
 /* Script opcode: moves g_camera's look-at target to actor op[0]'s position plus an s16 offset,
- * 0.4 higher, over a time (func_002B2810); returns 1. */
-s32 script_op_415300_49(void) {
+ * 0.4 higher, over a time (cam_move_target); returns 1. */
+s32 script_op_camera_target_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(op[0], 0)];
     UnkCamVec pos;
@@ -799,7 +799,7 @@ s32 script_op_415300_49(void) {
     f32 z = (s16)((op[6] << 8) | op[5]);
     pos.z = z + actor->cur.pos.z;
     pos.y = 0.4f + pos.y;
-    func_002B2810(g_camera, &pos, time, mode);
+    cam_move_target(g_camera, &pos, time, mode);
     g_script_data.pos += 11;
     return 1;
 }
@@ -810,9 +810,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_50);
 
 /* Script opcode: applies the preset of camera slot op[0] (cam_anim_find_camera): by op[1] bits
  * 0-2 the angle at 0x150 (degrees), then the values at 0x154 and 0x158, all at once; returns 1. */
-s32 script_op_415300_51(void) {
+s32 script_op_camera_apply_preset(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkCamPreset *preset = cam_anim_find_camera(op[0]);
+    CamPreset *preset = cam_anim_find_camera(op[0]);
 
     if (preset != NULL) {
         if (op[1] & 1) {
@@ -835,7 +835,7 @@ s32 script_op_415300_51(void) {
 /* Script opcode: turns g_camera's y angle to one of four diagonals (op[0] 0-3) over a time;
  * returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_415300_52(void) {
+s32 script_op_camera_turn_side(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 side = op[0];
     u16 time = (op[2] << 8) | op[1];
@@ -862,27 +862,27 @@ s32 script_op_415300_52(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_52);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn_side);
 #endif
 
-/* Script opcode: changes g_camera's distance by the s16 op[0..1] over a time (func_002B28A0).
+/* Script opcode: changes g_camera's distance by the s16 op[0..1] over a time (cam_add_distance).
  * It sets g_script_pos to 8 rather than adding 8, as the game does; returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_415300_53(void) {
+s32 script_op_camera_add_distance(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_002B28A0(g_camera, (op[3] << 8) + op[2], (op[5] << 8) + op[4], (s16)(op[0] + (op[1] << 8)));
+    cam_add_distance(g_camera, (op[3] << 8) + op[2], (op[5] << 8) + op[4], (s16)(op[0] + (op[1] << 8)));
     g_script_data.pos = 8;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_53);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_add_distance);
 #endif
 
 #ifdef NON_MATCHING
 /* NonMatching: only the stack slots of the target vector and the argument copy are swapped;
  * see docs/hard-functions.md */
 /* Script opcode: moves the camera over actor op[0], 0.4 above 1.25 times its board cell's height. */
-s32 script_op_415300_54(void) {
+s32 script_op_camera_target_actor_cell(void) {
     Board *board;
     UnkActor *actor;
     UnkWorldPos pos;
@@ -895,38 +895,38 @@ s32 script_op_415300_54(void) {
     pos.y = actor->cur.pos.y;
     pos.z = actor->cur.pos.z;
     pos.w = actor->cur.pos.w;
-    target.y = 0.4f + 1.25f * func_002C25C0(board, pos);
+    target.y = 0.4f + 1.25f * board_cell_height_at(board, pos);
     target.z = actor->cur.pos.z;
-    func_002B2810(g_camera, &target, 2, 0);
+    cam_move_target(g_camera, &target, 2, 0);
     g_script_data.pos++;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_54);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_target_actor_cell);
 #endif
 
 /* The height of the board cell under a position. */
-s8 func_002C25C0(Board *board, UnkWorldPos pos) {
+s8 board_cell_height_at(Board *board, UnkWorldPos pos) {
     UnkWorldPos copy;
 
     copy.x = pos.x;
     copy.y = pos.y;
     copy.z = pos.z;
     copy.w = pos.w;
-    UnkCamCell *cell = &board->cells[func_002C2630(board, copy)];
+    UnkCamCell *cell = &board->cells[board_cell_index_at(board, copy)];
     return cell->height;
 }
 
 /* Returns the index of g_board's cell under a world position: x / 10 + z / 10 times the width of
  * the current grid. */
 #ifdef NON_MATCHING
-s32 func_002C2630(Board *board, UnkWorldPos pos) {
+s32 board_cell_index_at(Board *board, UnkWorldPos pos) {
     s32 x = pos.x;
     s32 z = pos.z;
     return x / 10 + z / 10 * board->sizes[board->size]->width;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2630);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", board_cell_index_at);
 #endif
 
 UnkWorldPos::UnkWorldPos(const UnkWorldPos &other) {
@@ -938,13 +938,13 @@ UnkWorldPos::UnkWorldPos(const UnkWorldPos &other) {
 
 /* Script opcode dispatcher: runs handler g_script_subop of jtbl_004153F0 (the camera node
  * opcodes script_op_4153F0_*) and returns its result. */
-s32 func_002C26E0(void) {
+s32 script_op_camera_node(void) {
     return jtbl_004153F0[g_script_data.args[0]]();
 }
 
 /* Script opcode: resets all six camera nodes (no points, flags 0x10000, switched on only for
  * node 0, the others in camera state 5) and selects the previous node again; returns 1. */
-s32 script_op_4153F0_0(void) {
+s32 script_op_camera_reset_nodes(void) {
     s32 i;
     s32 current = g_camera_nodes->current;
     for (i = 0; i < 6; i++) {
@@ -961,7 +961,7 @@ s32 script_op_4153F0_0(void) {
 }
 
 /* Script opcode: switches g_camera on or off by op[0] (func_002B2B40); returns 1. */
-s32 script_op_4153F0_1(void) {
+s32 script_op_camera_enable(void) {
     func_002B2B40(g_camera, (u8)(g_script_data.code[g_script_data.pos] != 0 ? 1 : 0));
     g_script_data.pos += 1;
     return 1;
@@ -970,7 +970,7 @@ s32 script_op_4153F0_1(void) {
 /* Script opcode: gives g_camera op[0] 2D points (s16 pairs after a time and a mode) through
  * func_002B31D0, in a temporary buffer; returns 1. The points may be the node's screen region. */
 #ifdef NON_MATCHING
-s32 script_op_4153F0_2(void) {
+s32 script_op_camera_set_points(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 count = op[0];
     u8 *src = op + 5;
@@ -992,13 +992,13 @@ s32 script_op_4153F0_2(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_4153F0_2);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_set_points);
 #endif
 
 /* Script opcode: sets (op[2] != 0) or clears the 16 bits op[0..1] in the high half of g_camera's
  * flags (func_002B2B70); returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_4153F0_3(void) {
+s32 script_op_camera_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u32 bits = g_camera->bits;
     u32 mask = ((op[1] << 8) | op[0]) << 16;
@@ -1011,7 +1011,7 @@ s32 script_op_4153F0_3(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_4153F0_3);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_set_flags);
 #endif
 
 /* Script opcode: passes the RGB colour op[0..2] (alpha 0xFF) to func_002B3E70(g_camera);
@@ -1064,9 +1064,9 @@ s32 script_op_4153F0_6(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_4153F0_7);
 
 /* Script opcode dispatcher: runs handler g_script_subop of jtbl_00415410 and returns its result.
- * Its live handlers act on the stage lights D_004869B8 and the clear colour; the others skip
+ * Its live handlers act on the stage lights g_light_set and the clear colour; the others skip
  * their operands. */
-s32 func_002C3210(void) {
+s32 script_op_light(void) {
     return jtbl_00415410[g_script_data.args[0]]();
 }
 
@@ -1105,17 +1105,17 @@ s32 script_op_415410_5(void) {
     return 1;
 }
 
-/* Script opcode: removes light op[0] of D_004869B8 (func_00326140), or with 0xFF all 64 except
+/* Script opcode: removes light op[0] of g_light_set (func_00326140), or with 0xFF all 64 except
  * the one of g_board's current index at 0x40; returns 1. */
-s32 script_op_415410_6(void) {
+s32 script_op_light_remove(void) {
     s32 index = g_script_data.code[g_script_data.pos];
     s32 i = 0;
     if (index != 0xFF) {
-        func_00326140(D_004869B8, index);
+        func_00326140(g_light_set, index);
     } else {
         do {
             if (i != g_board->unk40) {
-                func_00326140(D_004869B8, i);
+                func_00326140(g_light_set, i);
             }
             i++;
         } while (i < 0x40);
@@ -1124,23 +1124,23 @@ s32 script_op_415410_6(void) {
     return 1;
 }
 
-/* Script opcode: sets g_scene's clear colour to RGB op[0..2] (func_00326870); returns 1. */
-s32 script_op_415410_7(void) {
+/* Script opcode: sets g_scene's clear colour to RGB op[0..2] (scene_set_clear_color); returns 1. */
+s32 script_op_set_clear_color(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     ColorWord color;
     color.color.r = op[0];
     color.color.g = op[1];
     color.color.b = op[2];
     color.color.a = 0xFF;
-    func_00326870(D_004869B8, color.word);
+    scene_set_clear_color(g_light_set, color.word);
     g_script_data.pos += 3;
     return 1;
 }
 
-/* Script opcode: fades light g_board 0x40 of D_004869B8 to RGB op[0..2] (func_003255E0), when
+/* Script opcode: fades light g_board 0x40 of g_light_set to RGB op[0..2] (func_003255E0), when
  * that light exists; returns 1. */
-s32 script_op_415410_8(void) {
-    void *obj = D_004869B8[g_board->unk40];
+s32 script_op_light_set_color(void) {
+    void *obj = g_light_set[g_board->unk40];
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 color[4];
     color[0] = op[0];

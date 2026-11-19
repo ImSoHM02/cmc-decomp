@@ -39,7 +39,7 @@ void func_0032B020(UnkActor *actor, u8 arg1);
 void actor_set_current(void);
 void func_0032E6B0(u8 code);
 void func_0032E6C0(u8 code);
-void func_002C53C0(s32 handle, u8 arg1, f32 value);
+void entry_chain_set_speed(s32 handle, u8 arg1, f32 value);
 s32 actor_stage_entry(UnkActor *actor);
 void func_0032E430(UnkActor *actor);
 s32 track_passing_frame(void *anim, u8 arg1, f32 frame);
@@ -717,7 +717,7 @@ s32 func_002D1800(void) {
     if (actor->entry != 0xFFFF) {
         s32 handle = actor_stage_entry(actor);
 
-        func_002C53C0(handle, op[2], (s16)((op[2] << 8) | op[1]) / 100.0f);
+        entry_chain_set_speed(handle, op[2], (s16)((op[2] << 8) | op[1]) / 100.0f);
     }
     g_script_data.pos += 3;
     return 1;

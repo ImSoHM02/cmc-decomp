@@ -164,15 +164,15 @@ void func_002B0540(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
 void func_00338EA0(StageEntry *entry, s32 arg1);
-StageEntry *func_002C4410(void *link);
-s32 func_002C4400(void *link);
-void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+StageEntry *entry_link_next(void *link);
+s32 entry_link_flags(void *link);
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 void func_00338610(StageEntry *entry, u32 mask, s32 on);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 
 }
 
-/* The board cell index under a position (func_002C2630 written inline). */
+/* The board cell index under a position (board_cell_index_at written inline). */
 static inline s32 board_cell_of(UnkActorVec4 pos) {
     s32 x = pos.x;
     s32 z = pos.z;
@@ -929,8 +929,8 @@ s32 actor_cell_marker_update(UnkActor *actor) {
             entry = g_stage->entries[stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[list]), -2, 0, 0, 0x20)];
         }
         func_00338EA0(entry, 1);
-        if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
-            func_002C4210(func_002C4410(entry->unk120), 0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
+        if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
+            entry_chain_track_setup(entry_link_next(entry->unk120), 0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
         }
         if (entry->track != NULL) {
             entry->track->unk24(0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
@@ -964,8 +964,8 @@ s32 actor_cell_marker_update(UnkActor *actor) {
         func_002B03F0(actor, &high, 58, 0xA004);
         entry = g_stage->entries[stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[list]), -2, 0, 0, 0x20)];
         func_00338EA0(entry, 1);
-        if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
-            func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+        if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
+            entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
         }
         if (entry->track != NULL) {
             entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);

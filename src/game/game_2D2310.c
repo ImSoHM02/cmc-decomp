@@ -611,7 +611,7 @@ s32 script_op_415750_15(void) {
             pos.y = actor->cur.pos.y;
             pos.z = actor->cur.pos.z;
             pos.w = actor->cur.pos.w;
-            if (!(board->cells[func_002C2630(board, pos)].unk0E & 1)) {
+            if (!(board->cells[board_cell_index_at(board, pos)].unk0E & 1)) {
                 g_script_data.step = 10;
                 {
                     u16 from = actor->saved.pos.x / 10.0f;

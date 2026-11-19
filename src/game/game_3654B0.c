@@ -91,7 +91,7 @@ s32 func_0036C130(void *self, s32 id);
 s32 func_0036C180(void *self, s32 id);
 void func_0036C6F0(void);
 s32 func_0036CED0(void);
-void func_0036CF60(u32 value, s32 mode);
+void cam_anim_set_flags(u32 value, s32 mode);
 void func_0036D0E0(void);
 
 
@@ -823,7 +823,7 @@ s32 func_0036CED0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036CED0);
 #endif
 
-void func_0036CF60(u32 value, s32 mode) {
+void cam_anim_set_flags(u32 value, s32 mode) {
     UnkCamAnim *anim = &g_cam_anims[g_camera_nodes->current];
 
     if (mode < 0) {

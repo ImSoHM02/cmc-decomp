@@ -116,7 +116,7 @@ void func_002AFD20(UnkCamNode *node);
 UnkCamNode *func_002B28F0(UnkCamNode *node);
 void func_002B2A60(UnkCamNode *node, s32 flags);
 void func_002B30C0(UnkCamNode *node, s32 index);
-void func_002B4920(UnkNodeEx *node);
+void cam_stop_anims(UnkNodeEx *node);
 UnkCamNode *func_002B4AE0(UnkCamNode **slots, s32 index);
 void func_002B6000(void *obj, void *arg1);
 void func_002B7480(igObject *object);
@@ -258,7 +258,7 @@ void func_002B30C0(UnkCamNode *node, s32 index) {
     func_002B3100(node, camera_nodes_get(g_camera_nodes, index));
 }
 
-/* Copies another node's pose, position and zoom (0x88 bytes, func_002BFC30's fields). */
+/* Copies another node's pose, position and zoom (0x88 bytes, cam_state_copy's fields). */
 UnkCamNode *func_002B3100(UnkCamNode *node, UnkCamNode *other) {
     node->pose.t.pos.x = other->pose.t.pos.x;
     node->pose.t.pos.y = other->pose.t.pos.y;
@@ -522,7 +522,7 @@ extern "C" void func_002B4890(UnkCamNode *cam) {
     func_001DA0B0(&cam->matrix, &pos);
 }
 
-void func_002B4920(UnkNodeEx *node) {
+void cam_stop_anims(UnkNodeEx *node) {
     func_002B6000(node, node->unk2D0);
     node->base.flags &= ~0x102;
 }

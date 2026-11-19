@@ -12,7 +12,7 @@
 struct BoardView;
 extern "C" {
 extern BoardView *g_board;
-s8 func_002C25C0(BoardView *board, UnkWorldPos pos);
+s8 board_cell_height_at(BoardView *board, UnkWorldPos pos);
 void func_002B03F0(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
 void func_002B0870(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
 void __dt__7IntNodeFv(void *node, s32 flags);
@@ -957,7 +957,7 @@ s32 script_op_4594B0_68(void) {
             pos.y = 0.0f;
             BoardView *board = g_board;
             UnkWorldPos copy(pos);
-            pos.y = 1.25f * func_002C25C0(board, copy);
+            pos.y = 1.25f * board_cell_height_at(board, copy);
             func_002B03F0(actor, &pos, 0, 0);
             igVec4f rot;
             rot.x = 0.0f;

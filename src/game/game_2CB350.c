@@ -15,7 +15,7 @@
  * their operands at code[pos], advance pos and return 1, or 0x80 to be called again; the
  * multi-step ones count their steps in g_script_data.step. */
 
-/* The colour as the word func_00326870 takes. */
+/* The colour as the word scene_set_clear_color takes. */
 typedef union ColorWord {
     UnkColor color;
     u32 word;
@@ -50,14 +50,14 @@ typedef struct UnkIdList {
 } UnkIdList;
 
 struct Board;
-extern "C" s8 func_002C25C0(Board *board, UnkWorldPos pos);
+extern "C" s8 board_cell_height_at(Board *board, UnkWorldPos pos);
 
 /* The board at g_board (view; game_35A5E0 has the full one). */
 typedef struct Board {
-    /* World height of the cell under pos: every caller of func_002C25C0 scales its step count
-     * by 1.25 (script_op_415300_54, func_00328AE0, func_00365C60, script_op_4594B0_68, actor_cell_marker_update,
+    /* World height of the cell under pos: every caller of board_cell_height_at scales its step count
+     * by 1.25 (script_op_camera_target_actor_cell, func_00328AE0, func_00365C60, script_op_4594B0_68, actor_cell_marker_update,
      * board_marker_step). */
-    f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * func_002C25C0(this, pos); }
+    f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
 
     /* 0x000 */ u32 flags;
     /* 0x004 */ BoardGrid *sizes[8];
@@ -149,7 +149,7 @@ extern UnkActorRecord D_0048FF80[];
 extern f32 D_004FE940;
 extern f32 D_004FE944;
 extern f32 D_004FE948;
-extern void **D_004869B8;
+extern void **g_light_set;
 void *operator_new(u32 size);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
 s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
@@ -168,11 +168,11 @@ igRef<igObject> func_003687C0(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 ar
 void func_00377E30(UnkActor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
 void func_002B03F0(StageEntry *entry, igVec4f *pos, s32 arg2, s32 arg3);
 s32 func_002B13B0(UnkCamNode *node);
-void func_002C58A0(StageEntry *entry);
-void func_002C5BD0(StageEntry *entry);
+void entry_chain_resume(StageEntry *entry);
+void entry_chain_pause(StageEntry *entry);
 void func_003255E0(void *obj, UnkColor *color, s32 arg2, s32 arg3);
 void func_003257C0(void *obj, f32 arg1, f32 arg2, f32 arg3);
-void func_00326870(void **set, u32 color);
+void scene_set_clear_color(void **set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 void actor_show(u8 slot, s32 on);
 s32 actor_find_by_owner(s32 owner, s32 start);
@@ -422,8 +422,8 @@ s32 script_op_board_parts_load(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_parts_load);
 #endif
 
-/* Board opcode not read yet: it sets track slots of stage entries (func_002C4210) along their
- * chains (func_002C4400, func_002C4410). */
+/* Board opcode not read yet: it sets track slots of stage entries (entry_chain_track_setup) along their
+ * chains (entry_link_flags, entry_link_next). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_415540_6);
 
 #ifdef NON_MATCHING
@@ -916,7 +916,7 @@ s32 script_op_415540_36(void) {
 s32 script_op_board_apply_size(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         Board *board = g_board;
-        void *obj = D_004869B8[board->unk40];
+        void *obj = g_light_set[board->unk40];
         BoardGrid *size = board->sizes[board->size];
         UnkColor color;
         ColorWord color2;
@@ -933,7 +933,7 @@ s32 script_op_board_apply_size(void) {
         color2.color.g = size->unk1C.g;
         color2.color.b = size->unk1C.b;
         color2.color.a = size->unk1C.a;
-        func_00326870(D_004869B8, color2.word);
+        scene_set_clear_color(g_light_set, color2.word);
     }
     g_script_data.pos += 1;
     return 1;
@@ -1370,7 +1370,7 @@ s32 script_op_actor_remove(void) {
     return 1;
 }
 
-/* Resumes (op[1] != 0, func_002C58A0) or pauses (func_002C5BD0) the tracks of the actors of code
+/* Resumes (op[1] != 0, entry_chain_resume) or pauses (entry_chain_pause) the tracks of the actors of code
  * op[0]. */
 s32 script_op_actor_track_run(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1389,9 +1389,9 @@ s32 script_op_actor_track_run(void) {
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             if (on) {
-                func_002C58A0(actor_stage_entry(actor));
+                entry_chain_resume(actor_stage_entry(actor));
             } else {
-                func_002C5BD0(actor_stage_entry(actor));
+                entry_chain_pause(actor_stage_entry(actor));
             }
         }
         i++;

@@ -146,8 +146,8 @@ s32 func_002B1EA0(s32 slot);
 s32 func_002B1EF0(s32 slot);
 void func_002B27F0(void);
 void func_002B2850(UnkObj2B2860 *obj, UnkVec4 *target, s32 arg2, s32 arg3);
-f32 func_002B2860(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 target);
-f32 func_002B28A0(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 delta);
+f32 cam_set_distance(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 target);
+f32 cam_add_distance(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 delta);
 void func_002B2B40(UnkObj2B2B40 *obj, s32 on);
 u32 func_002B2B70(UnkObj2B2B40 *obj, u32 bits, s32 mode);
 UnkCamStrip *func_002B2A60(UnkCamStrip *strip, s32 flags);
@@ -696,7 +696,7 @@ void func_002B27F0(void) {
     D_00470C80 = 2;
 }
 
-extern "C" void func_002B2810(UnkObj2B2860 *obj, UnkVec3f *v, s32 arg2, s32 arg3) {
+extern "C" void cam_move_target(UnkObj2B2860 *obj, UnkVec3f *v, s32 arg2, s32 arg3) {
     UnkVec4 target;
     f32 x;
     f32 y;
@@ -716,14 +716,14 @@ void func_002B2850(UnkObj2B2860 *obj, UnkVec4 *target, s32 arg2, s32 arg3) {
     anim_value_start(&obj->vec, target, arg2, 10, arg3);
 }
 
-f32 func_002B2860(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 target) {
+f32 cam_set_distance(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 target) {
     f32 old = obj->value;
 
     anim_value_start(&obj->value, &target, arg1, 7, arg2);
     return old;
 }
 
-f32 func_002B28A0(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 delta) {
+f32 cam_add_distance(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 delta) {
     f32 old = obj->value;
     f32 target = old + delta;
 

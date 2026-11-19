@@ -61,7 +61,7 @@ typedef struct UnkLight {
     /* 0x44 */ s32 unk44;
 } UnkLight;
 
-/* The light set (D_004869B8): 64 slots, the slots a layer uses, and the group they hang from. */
+/* The light set (g_light_set): 64 slots, the slots a layer uses, and the group they hang from. */
 struct UnkLightSet {
     /* 0x000 */ UnkLight *lights[64];
     /* 0x100 */ UnkLight *active[64];
@@ -105,12 +105,12 @@ typedef struct UnkGridCell {
 } UnkGridCell;
 
 struct UnkGridBoard;
-extern "C" s8 func_002C25C0(UnkGridBoard *board, UnkWorldPos pos);
+extern "C" s8 board_cell_height_at(UnkGridBoard *board, UnkWorldPos pos);
 extern "C" UnkGridCell *func_00328E70(UnkGridBoard *board, UnkWorldPos pos);
 
 typedef struct UnkGridBoard {
-    /* World height of the cell under pos (func_002C25C0's step count times 1.25). */
-    f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * func_002C25C0(this, pos); }
+    /* World height of the cell under pos (board_cell_height_at's step count times 1.25). */
+    f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
     /* The cell under pos. */
     UnkGridCell *cellAt(const UnkWorldPos &pos) { return func_00328E70(this, pos); }
 
@@ -261,7 +261,7 @@ void func_003266C0(UnkLightSet *set);
 void func_00326750(UnkLightSet *set, s32 layer);
 void *func_00326800(UnkLightSet *set, void *child);
 s32 func_00326840(UnkLightSet *set, void *child);
-void func_00326870(UnkLightSet *set, UnkRgba color);
+void scene_set_clear_color(UnkLightSet *set, UnkRgba color);
 void func_00326A50(void);
 void func_00326BD0(UnkCellPos *pos, f32 x, f32 z);
 s32 func_00326CB0(s32 x, s32 z);
@@ -895,7 +895,7 @@ s32 func_00326840(UnkLightSet *set, void *child) {
 }
 
 #ifdef NON_MATCHING
-void func_00326870(UnkLightSet *set, UnkRgba color) {
+void scene_set_clear_color(UnkLightSet *set, UnkRgba color) {
     f32 b = (u32)color.b / 255.0f;
     UnkScene *scene = g_scene;
     scene->clear.x = (u32)color.r / 255.0f;
@@ -904,7 +904,7 @@ void func_00326870(UnkLightSet *set, UnkRgba color) {
     scene->clear.w = 1.0f;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00326870);
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", scene_set_clear_color);
 #endif
 
 void func_00326970(void) {

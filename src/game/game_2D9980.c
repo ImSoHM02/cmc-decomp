@@ -197,9 +197,9 @@ s32 intlist_get(UnkIdList *list, s32 i);
 u32 scene_is_built(StageEntry *entry);
 void actor_reapply_state(StageEntry *entry);
 s32 pose_follow(UnkPose *pose, StageEntry *src);
-StageEntry *func_002C4410(void *link);
-s32 func_002C4400(void *link);
-void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+StageEntry *entry_link_next(void *link);
+s32 entry_link_flags(void *link);
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 u32 actor_clip_owner(StageEntry *entry);
 void actor_set_clip(StageEntry *entry, s32 anim);
 }
@@ -287,11 +287,11 @@ s32 script_op_4157B0_30(void) {
 }
 
 #ifdef NON_MATCHING
-/* Calls unk24(0, 0, 0, 0, b, 0) on an entry's track, and func_002C4210 the same way on its
+/* Calls unk24(0, 0, 0, 0, b, 0) on an entry's track, and entry_chain_track_setup the same way on its
  * linked entry when the link flags have bit 1. */
 inline void UnkStageEntry_fade(StageEntry *entry, f32 b) {
-    if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
-        func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, b, 0.0f);
+    if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
+        entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, b, 0.0f);
     }
     if (entry->track != NULL) {
         entry->track->unk24(0, 0, 0.0f, 0.0f, b, 0.0f);
@@ -1151,14 +1151,14 @@ s32 script_op_4157B0_57(void) {
             entry->follow = pose_follow;
             entry->leader = lead;
             entry->pose.t.flags |= 3;
-            if (func_002C4410(lead->unk120) != NULL && (func_002C4400(func_002C4410(lead->unk120)->unk120) & 2)) {
-                func_002C4210(func_002C4410(lead->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+            if (entry_link_next(lead->unk120) != NULL && (entry_link_flags(entry_link_next(lead->unk120)->unk120) & 2)) {
+                entry_chain_track_setup(entry_link_next(lead->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if (lead->track != NULL) {
                 lead->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
-            if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
-                func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+            if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
+                entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if (entry->track != NULL) {
                 entry->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);

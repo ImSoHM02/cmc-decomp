@@ -2,7 +2,7 @@
  * table, the stage-entry table D_00415470 (script_op_stage) that finds entries by id and shows,
  * moves, fades, places and loads them and runs their tracks down the entry chain, the memory-file
  * pair (script_op_memfile) and the start of the board-marker and cursor table jtbl_00415500
- * (func_002C7CA0). */
+ * (script_op_marker). */
 #include "common.h"
 #include <string.h>
 #include "game/script.h"
@@ -15,25 +15,25 @@ extern "C" void func_00338EA0(StageEntry *entry, s32 arg1);
 extern "C" u16 special_id_get(u16 id);
 extern "C" {
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
-s32 script_op_415470_30(void);
+s32 script_op_stage_stop_all(void);
 void actor_show_part(StageEntry *entry, u8 part);
 void actor_hide_part(StageEntry *entry, u8 part);
 s32 track_check_end(Track *track);
 }
 
 /* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
-typedef struct UnkLink2C {
+typedef struct EntryLink {
     /* 0x0 */ s32 flags;
     /* 0x4 */ char pad4[4];
     /* 0x8 */ StageEntry *target; /* the next entry (the member at 0x128) */
-} UnkLink2C;
+} EntryLink;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
 extern "C" {
 
-/* Handlers of func_002C7CA0, one per state. */
+/* Handlers of script_op_marker, one per state. */
 extern s32 (*jtbl_00415500[])(void);
 
 extern u16 g_selected_actor;
@@ -41,9 +41,9 @@ extern u16 g_selected_actor;
 void memfile_free(void *obj, const char *name);
 void func_0032A620(UnkActor *actor);
 s32 script_op_memfile(void);
-s32 script_op_4154F0_0(void);
-s32 script_op_4154F0_1(void);
-s32 func_002C7CA0(void);
+s32 script_op_memfile_load(void);
+s32 script_op_memfile_free(void);
+s32 script_op_marker(void);
 
 }
 
@@ -73,7 +73,7 @@ typedef struct UnkBoard2C {
     /* 0x28 */ char pad28[8];
     /* 0x30 */ UnkCell2C *cells; /* sizes[size][0] wide */
     /* 0x34 */ char pad34[0xC];
-    /* 0x40 */ s32 lightIndex; /* the light of D_004869B8 this board uses */
+    /* 0x40 */ s32 lightIndex; /* the light of g_light_set this board uses */
 } UnkBoard2C;
 
 extern "C" {
@@ -83,13 +83,13 @@ extern u16 D_004FE920;
 extern u16 D_004FE922;
 /* The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per
  * value of the board's lightIndex. */
-extern void **D_004869B8;
+extern void **g_light_set;
 void func_003257C0(void *light, f32 x, f32 y, f32 z);
 }
 
 /* Script opcode: points the board's light along the operand's three s16 (x, y, z), normalised. */
-extern "C" s32 script_op_415410_14(void) {
-    void *light = D_004869B8[g_board->lightIndex];
+extern "C" s32 script_op_light_direction(void) {
+    void *light = g_light_set[g_board->lightIndex];
     u8 *p = g_script_data.code + g_script_data.pos;
     f32 x = (s16)(p[1] << 8 | p[0]);
     f32 y = (s16)(p[3] << 8 | p[2]);
@@ -136,10 +136,10 @@ extern "C" s32 script_op_415410_20(void) {
  * its result. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_stage);
 
-/* Script opcode run in steps (g_script_step), read from the m2c draft only: makes a stage entry
+/* Script opcode run in steps (g_script_subop), read from the m2c draft only: makes a stage entry
  * with the id special_id_get(op[0..1]) for archive kind and id from the operands, straight from
  * stage_entry_create_short when func_002B16C0(kind, id) is 0, otherwise by loading the file
- * (func_002B17D0) into stage_entry_create_parts as script_op_415470_29 does; then clip 9 and
+ * (func_002B17D0) into stage_entry_create_parts as script_op_entry_load does; then clip 9 and
  * actor_make_lists once built, freeing the loaded data. Returns 0x80 while waiting. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_0);
 
@@ -147,7 +147,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_0);
 #ifdef NON_MATCHING
 /* Script opcode: for every stage entry with the id special_id_get(op[0..1]), func_00338EA0(entry,
  * 0) when flag 0x1000000 is set, otherwise stage_entry_stop_chain on its slot. */
-extern "C" s32 script_op_415470_1(void) {
+extern "C" s32 script_op_entry_stop(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 id = special_id_get(op[0] | (op[1] << 8));
     s32 slot = stage_find_id(g_stage, id, 0);
@@ -165,12 +165,12 @@ extern "C" s32 script_op_415470_1(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_stop);
 #endif
 
 /* Script opcode: func_00338EA0(entry, the signed third operand) on every stage entry with the
  * id special_id_get maps the first (16-bit) operand to. */
-extern "C" s32 script_op_415470_2(void) {
+extern "C" s32 script_op_entry_show(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 raw = op[0] | op[1] << 8;
     s32 arg = (s8)op[2];
@@ -187,28 +187,28 @@ extern "C" s32 script_op_415470_2(void) {
 /* Script opcode: on every stage entry with the id special_id_get(op[0..1]) and the entries
  * chained after it, sets the track up (Track slot 0x24, as func_003323E0) with mode op[2] & 0xF
  * and up to four s16 values and a byte that the bits of op[3] say follow; then func_00338610
- * with the flags op[2] >> 4 picks, as script_op_415470_14. Returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_3);
+ * with the flags op[2] >> 4 picks, as script_op_entry_track_mode. Returns 1. */
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_track_setup);
 
 /* Calls Track slot 0x24 (the set-up, as func_003323E0) with the six arguments on the entry's
  * track and, first, on every entry chained after it while their links have bit 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C4210);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_track_setup);
 
 /* Returns the flags of a stage entry's link (the member at 0x120); bit 1 means the chained
  * entry moves with this one. */
-extern "C" s32 func_002C4400(UnkLink2C *link) {
+extern "C" s32 entry_link_flags(EntryLink *link) {
     return link->flags;
 }
 
 /* Returns the entry a stage entry's link points to (the word at 0x128), or NULL. */
-extern "C" StageEntry *func_002C4410(UnkLink2C *link) {
+extern "C" StageEntry *entry_link_next(EntryLink *link) {
     return link->target;
 }
 
 /* only a second nop before the inner loop's head is left (row in docs/hard-functions.md) */
 /* Script opcode: waits (0x80) while any stage entry with the id special_id_get(op[0..1]), or any
  * entry chained after one, has a track still running (track_check_end 0). */
-extern "C" s32 script_op_415470_4(void) {
+extern "C" s32 script_op_entry_track_wait(void) {
     s32 slot;
     StageEntry *entry;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -230,7 +230,7 @@ extern "C" s32 script_op_415470_4(void) {
 /* the loop is solved (entryAt); left: the lone nop before the increment (difference 33/4) */
 /* Script opcode: renames stage entries: with op[0] > 0 an entry with id op[3..4] gets the id
  * special_id_get(op[1..2]); any other entry with that id gets op[3..4]. */
-extern "C" s32 script_op_415470_5(void) {
+extern "C" s32 script_op_entry_rename(void) {
     s32 i;
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 mode = op[0];
@@ -255,7 +255,7 @@ extern "C" void actor_set_clip(StageEntry *entry, s32 arg1);
 
 /* Script opcode: actor_set_clip(entry, the third operand) on every stage entry with the id
  * special_id_get maps the first (16-bit) operand to, when the third operand is below 11. */
-extern "C" s32 script_op_415470_6(void) {
+extern "C" s32 script_op_entry_set_clip(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 raw = op[0] | op[1] << 8;
     u8 arg = op[2];
@@ -275,7 +275,7 @@ extern "C" s32 script_op_415470_6(void) {
 /* difference 19: the game keeps a nop in the if's branch slot and one before the join */
 /* Script opcode: shows (op[3] != 0) or hides part op[2] of every stage entry with the id
  * special_id_get(op[0..1]). */
-extern "C" s32 script_op_415470_7(void) {
+extern "C" s32 script_op_entry_show_part(void) {
     s32 slot;
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 raw = op[0] | op[1] << 8;
@@ -294,13 +294,13 @@ extern "C" s32 script_op_415470_7(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_7);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_show_part);
 #endif
 
 extern "C" void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 /* Script opcode: func_002B03F0 (a move of the pose) towards (op[2..3], op[4..5], op[6..7], 1) over
  * op[8..9] with op[10..11], on every stage entry with the id special_id_get(op[0..1]). */
-extern "C" s32 func_002C4800(void) {
+extern "C" s32 script_op_entry_move(void) {
     s32 i;
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
@@ -327,7 +327,7 @@ extern "C" s32 func_002C4800(void) {
 extern "C" void func_002AFF50(UnkPose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 /* Script opcode: func_002AFF50 on the pose towards (op[2..3], op[4..5], op[6..7]) / 256 (w 1) over
  * op[8..9] with op[10..11], on every stage entry with the id special_id_get(op[0..1]). */
-extern "C" s32 script_op_415470_9(void) {
+extern "C" s32 script_op_entry_scale(void) {
     s32 i;
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
@@ -354,20 +354,20 @@ extern "C" s32 script_op_415470_9(void) {
 /* Script opcode: func_002B0870 (a turn, as script_op_anim2d_rotate) by the s16 angles op[2..7]
  * (thousandths of a radian for the first, m2c reading) over op[8..9] with op[10..11], on every
  * stage entry with the id special_id_get(op[0..1]). Returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_rotate);
 
 /* Script opcode: func_0033A190 (alpha, as board_set_alpha) op[2] over op[3..4] with op[5..6] on
  * every stage entry with the id special_id_get(op[0..1]). Returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_11);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_set_alpha);
 
 /* Script opcode: func_00339E10 (colour, as board_set_color) with the four bytes op[2..5] over
  * op[6..7] with op[8..9] on every stage entry with the id special_id_get(op[0..1]). Returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_12);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_set_color);
 
-extern "C" void func_002C53C0(StageEntry *entry, f32 speed);
+extern "C" void entry_chain_set_speed(StageEntry *entry, f32 speed);
 /* Script opcode: sets the speed (op[2..3] / 256) of every stage entry with the id
  * special_id_get(op[0..1]), and of the entry linked after one when its link flags have bit 1. */
-extern "C" s32 script_op_415470_13(void) {
+extern "C" s32 script_op_entry_track_speed(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
     f32 speed = (u16)(op[2] | op[3] << 8) / 256.0f;
@@ -376,9 +376,9 @@ extern "C" s32 script_op_415470_13(void) {
 
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
         StageEntry *entry = g_stage->entries[i];
-        if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
-            (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
-            func_002C53C0(func_002C4410((UnkLink2C *)entry->unk120), speed);
+        if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+            (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+            entry_chain_set_speed(entry_link_next((EntryLink *)entry->unk120), speed);
         }
         entry->track->setSpeed(speed);
     }
@@ -388,19 +388,19 @@ extern "C" s32 script_op_415470_13(void) {
 
 /* Calls Track::setSpeed on every entry chained after the entry (while their links have bit 1),
  * the last first, then on the entry's own track. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C53C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_set_speed);
 
 extern "C" {
 void func_00338610(StageEntry *entry, u32 mask, s32 arg2);
-void func_002C5730(StageEntry *entry, u32 mode);
-void func_002C58A0(StageEntry *entry);
+void entry_chain_set_mode(StageEntry *entry, u32 mode);
+void entry_chain_resume(StageEntry *entry);
 }
 #ifdef NON_MATCHING
 /* Script opcode: on every stage entry with the id special_id_get(op[0..1]): resumes its track
- * and the linked entries' (func_002C58A0), sets the track mode op[2] & 0xF (func_002C5730 on the
+ * and the linked entries' (entry_chain_resume), sets the track mode op[2] & 0xF (entry_chain_set_mode on the
  * linked ones), then func_00338610 with the flags op[2] >> 4 picks (0: 0x60000 off, 1: 0x20000,
  * 2: 0x40000). */
-extern "C" s32 script_op_415470_14(void) {
+extern "C" s32 script_op_entry_track_mode(void) {
     s32 i;
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
@@ -410,14 +410,14 @@ extern "C" s32 script_op_415470_14(void) {
 
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
         StageEntry *entry = g_stage->entries[i];
-        if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
-            (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
-            func_002C58A0(func_002C4410((UnkLink2C *)entry->unk120));
+        if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+            (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+            entry_chain_resume(entry_link_next((EntryLink *)entry->unk120));
         }
         entry->track->resume();
-        if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
-            (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
-            func_002C5730(func_002C4410((UnkLink2C *)entry->unk120), mode);
+        if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+            (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+            entry_chain_set_mode(entry_link_next((EntryLink *)entry->unk120), mode);
         }
         entry->track->setMode(mode);
         switch (kind) {
@@ -436,20 +436,20 @@ extern "C" s32 script_op_415470_14(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_14);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_track_mode);
 #endif
 
-/* func_002C53C0's walk with Track::setMode: the chained entries, then the entry itself. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5730);
+/* entry_chain_set_speed's walk with Track::setMode: the chained entries, then the entry itself. */
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_set_mode);
 
-/* func_002C53C0's walk with Track::resume: the chained entries, then the entry itself. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C58A0);
+/* entry_chain_set_speed's walk with Track::resume: the chained entries, then the entry itself. */
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_resume);
 
-extern "C" void func_002C58A0(StageEntry *entry);
-extern "C" void func_002C5BD0(StageEntry *entry);
+extern "C" void entry_chain_resume(StageEntry *entry);
+extern "C" void entry_chain_pause(StageEntry *entry);
 /* Script opcode: resumes (op[2] != 0) or pauses the track of every stage entry with the id
- * special_id_get(op[0..1]), and the entries linked after it (func_002C58A0, func_002C5BD0). */
-extern "C" s32 script_op_415470_15(void) {
+ * special_id_get(op[0..1]), and the entries linked after it (entry_chain_resume, entry_chain_pause). */
+extern "C" s32 script_op_entry_track_run(void) {
     s32 i;
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
@@ -459,15 +459,15 @@ extern "C" s32 script_op_415470_15(void) {
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
         StageEntry *entry = g_stage->entries[i];
         if (on) {
-            if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
-                (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
-                func_002C58A0(func_002C4410((UnkLink2C *)entry->unk120));
+            if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+                (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+                entry_chain_resume(entry_link_next((EntryLink *)entry->unk120));
             }
             entry->track->resume();
         } else {
-            if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
-                (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
-                func_002C5BD0(func_002C4410((UnkLink2C *)entry->unk120));
+            if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+                (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+                entry_chain_pause(entry_link_next((EntryLink *)entry->unk120));
             }
             entry->track->pause();
         }
@@ -476,8 +476,8 @@ extern "C" s32 script_op_415470_15(void) {
     return 1;
 }
 
-/* func_002C53C0's walk with Track::pause: the chained entries, then the entry itself. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C5BD0);
+/* entry_chain_set_speed's walk with Track::pause: the chained entries, then the entry itself. */
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_pause);
 
 /* Empty opcode of the stage-entry table; returns 1. */
 extern "C" s32 script_op_415470_16(void) {
@@ -488,12 +488,12 @@ extern "C" s32 script_op_415470_16(void) {
  * an actor's card clip, actor_clip_owner, when op[2] & 0x7F is 7 and op[5] is 0xFC), step 1
  * waits until it is built, gives it id op[0], shows it, sets up its track, turns it by op[3..4]
  * degrees and moves it to a position or to an actor (func_002B03F0). Returns 0x80 while waiting. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_17);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_spawn);
 
 /* Script opcode: by op[2], on every stage entry with the id special_id_get(op[0..1]): 2 moves
  * and turns it to actor op[3], 0 makes it follow that actor (entry_place_in_frame), 1 places it
  * between actors op[3] and op[4] (entry_place_between); then func_00338610 flag 0x10000. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_18);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_place_on_actor);
 
 extern "C" s32 entry_place_at_camera(StageEntry *entry, s32 packed);
 
@@ -504,7 +504,7 @@ static inline s32 func_002C6460_pack(s8 x, s8 y, s8 z, s8 w) {
 
 /* Script opcode: every stage entry with the id special_id_get(op[0..1]) follows the camera
  * (entry_place_at_camera) at the four signed bytes op[2..5]. */
-extern "C" s32 script_op_415470_19(void) {
+extern "C" s32 script_op_entry_follow_camera(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 raw = op[0] | op[1] << 8;
     s32 x = (s8)op[2];
@@ -529,7 +529,7 @@ extern "C" s32 entry_take_camera_heading(StageEntry *entry);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0..1]) gets the follow routine
  * op[2] picks (0: entry_face_camera, 1: entry_take_camera_heading) and no leader. */
-extern "C" s32 script_op_415470_20(void) {
+extern "C" s32 script_op_entry_face_camera(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 mode = op[2];
     s32 raw = op[0] | op[1] << 8;
@@ -562,7 +562,7 @@ extern "C" s32 script_op_415470_20(void) {
  * entry with the id op[1] (actor_clip_owner, stage_entry_create), step 1 waits until it is built,
  * shows it, sets up its track, turns it by op[2..3] degrees and moves it to a position or an
  * actor. Returns 0x80 while waiting, 1 when done. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_21);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_copy);
 
 extern "C" {
 extern void *D_00486520;
@@ -615,11 +615,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_22);
  * then 0x80 over a time), waits for their animations (anim_find_in_range), holds for a time
  * counted in D_0048FDB8 with g_frame_time, then fades them out the same way. Returns 0x80 while
  * it runs. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_23);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_fade_in_out);
 
-/* Script opcode: script_op_415470_4's wait, skipped when the second operand's bits are set in
+/* Script opcode: script_op_entry_track_wait's wait, skipped when the second operand's bits are set in
  * D_00486652; the operands are 4 bytes. */
-extern "C" s32 script_op_415470_24(void) {
+extern "C" s32 script_op_entry_track_wait_unless(void) {
     s32 slot;
     StageEntry *entry;
     s32 id;
@@ -649,7 +649,7 @@ s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s3
 /* Script opcode: creates a stage entry for the owner (op[5] << 24 | op[2] << 16 | op[3..4]) in a
  * free slot (step 0, kept in regs[7]), then once it is ready gives it the id special_id_get(op[0..1])
  * (step 1). Returns 0x80 while waiting. */
-extern "C" s32 script_op_415470_25(void) {
+extern "C" s32 script_op_entry_create(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 id = op[1] << 8 | op[0];
     u8 kind;
@@ -680,7 +680,7 @@ extern "C" void special_id_set(u16 id, u16 slot);
 
 /* Script opcode: gives special id slot op[0..1] a free entry id (special_id_set with
  * entry_find_free_id()). Returns 1. */
-extern "C" s32 script_op_415470_26(void) {
+extern "C" s32 script_op_special_id_assign(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     special_id_set(entry_find_free_id(), (op[1] << 8) | op[0]);
     g_script_data.pos += 2;
@@ -698,7 +698,7 @@ extern "C" s32 entry_copy_node_position_heading(StageEntry *entry, s32 pair);
 /* Script opcode: every stage entry with the id special_id_get(op[0]) follows the actor
  * op[1] (its entry number, op[2] in the high half) with the follower op[3] picks, then
  * func_003170D0 runs func_003186D0 over its list (0xB4, else 0xC0). */
-extern "C" s32 script_op_415470_27(void) {
+extern "C" s32 script_op_entry_follow_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
     u8 code = op[0];
@@ -737,7 +737,7 @@ extern "C" s32 script_op_415470_27(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_27);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_follow_actor);
 #endif
 
 #ifdef NON_MATCHING
@@ -747,7 +747,7 @@ extern "C" void actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node)
 /* Script opcode: every stage entry with the id special_id_get(op[0]) moves (func_002B03F0, at
  * once) to node op[2] of actor op[1]'s entry, offset by the 16-bit op[3..4], op[5..6],
  * op[7..8] over 10. */
-extern "C" s32 script_op_415470_28(void) {
+extern "C" s32 script_op_entry_move_to_node(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 code = op[0];
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
@@ -771,7 +771,7 @@ extern "C" s32 script_op_415470_28(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_28);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_move_to_node);
 #endif
 
 extern "C" {
@@ -790,7 +790,7 @@ void actor_make_lists(StageEntry *entry);
  * stage entry from the archive (kind op[2] & 0x7F, id op[3..4] & 0x7FFF)
  * over several frames (step 0-3), then gives it the id special_id_get(op[0..1]). Returns 0x80
  * while waiting, 1 when the entry could not be added. */
-extern "C" s32 script_op_415470_29(void) {
+extern "C" s32 script_op_entry_load(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 newId;
     s32 kind = op[2] & 0x7F;
@@ -840,12 +840,12 @@ extern "C" s32 script_op_415470_29(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_29);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_load);
 #endif
 
 /* Script opcode: stops every stage entry and its chain (stage_entry_stop_chain on all 256
  * slots). Returns 0x81. */
-s32 script_op_415470_30(void) {
+s32 script_op_stage_stop_all(void) {
     s32 i;
     for (i = 0; i < 0x100; i++) {
         stage_entry_stop_chain(g_stage, i);
@@ -857,18 +857,18 @@ s32 script_op_415470_30(void) {
  * assembly; it links from C once this unit's .rodata is split. */
 /* Calls the handler for the current state (g_script_subop). */
 s32 script_op_memfile(void) {
-    s32 (*handlers[2])(void) = { script_op_4154F0_0, script_op_4154F0_1 };
+    s32 (*handlers[2])(void) = { script_op_memfile_load, script_op_memfile_free };
 
     return handlers[g_script_data.args[0]]();
 }
 
 /* Script opcode in steps: loads an archive file (func_002B17D0, waiting on func_002B1F30) and
  * registers its data and size as a named memory file of g_stage (memfile_add). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_4154F0_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_memfile_load);
 
 /* Script opcode: frees the memory file named by the string at offset 2 of the script
  * (memfile_free) and moves past the string. Returns 1. */
-s32 script_op_4154F0_1(void) {
+s32 script_op_memfile_free(void) {
     char *name = (char *)g_script_data.code + 2;
 
     memfile_free(g_stage, name);
@@ -878,24 +878,24 @@ s32 script_op_4154F0_1(void) {
 
 /* Calls the handler of jtbl_00415500 (board markers, actor selection, cursor jumps) that
  * g_script_subop picks and returns its result. */
-s32 func_002C7CA0(void) {
+s32 script_op_marker(void) {
     return jtbl_00415500[g_script_data.args[0]]();
 }
 
 extern "C" {
 extern StageEntry *g_board_markers[4];
 extern u8 g_board_marker_flags;
-extern u8 *D_004935F8;
+extern u8 *g_markers_file;
 s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
-void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 }
 #ifdef NON_MATCHING
 /* NonMatching (docs/hard-functions.md): a paddub scheduled before two mov.s (6 words); with
- * script_op_415470_29 as asm the full build also puts the first func_002C4210 call's 0.0f in f13. Script opcode: loads the four parts of archive group 0xB, file op[0] into g_board_markers over
+ * script_op_entry_load as asm the full build also puts the first entry_chain_track_setup call's 0.0f in f13. Script opcode: loads the four parts of archive group 0xB, file op[0] into g_board_markers over
  * several frames (step 0-4), each part's data a sub-file of the loaded table. Returns 0x80 while
  * waiting, 1 when done. */
-extern "C" s32 script_op_415500_0(void) {
+extern "C" s32 script_op_markers_load(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     switch (g_script_data.step) {
@@ -912,10 +912,10 @@ extern "C" s32 script_op_415500_0(void) {
         if (func_002B1F30(g_script_data.regs[0].w) == 0) {
             break;
         }
-        D_004935F8 = (u8 *)func_002B1EA0(g_script_data.regs[0].w);
+        g_markers_file = (u8 *)func_002B1EA0(g_script_data.regs[0].w);
         g_script_data.step++;
     case 2: {
-        u8 *entry = D_004935F8 + g_script_data.regs[1].w * 4;
+        u8 *entry = g_markers_file + g_script_data.regs[1].w * 4;
         u8 *start = entry + (entry[0] | (entry[1] << 8) | (entry[2] << 16) | (entry[3] << 24));
         s32 next = entry[4] | (entry[5] << 8) | (entry[6] << 16) | (entry[7] << 24);
         u8 *end = entry + next + 4;
@@ -942,9 +942,9 @@ extern "C" s32 script_op_415500_0(void) {
                 actor_set_clip(g_board_markers[g_script_data.regs[1].w], 9);
             }
             entry = g_board_markers[g_script_data.regs[1].w];
-            if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
-                (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
-                func_002C4210(func_002C4410((UnkLink2C *)entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+            if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+                (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+                entry_chain_track_setup(entry_link_next((EntryLink *)entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
             }
             if (entry->track != NULL) {
                 entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
@@ -959,8 +959,8 @@ extern "C" s32 script_op_415500_0(void) {
         break;
     case 4:
         g_board_marker_flags |= 0x20;
-        if (D_004935F8 != NULL) {
-            func_0014F610(D_004935F8);
+        if (g_markers_file != NULL) {
+            func_0014F610(g_markers_file);
         }
         g_script_data.pos += 1;
         return 1;
@@ -968,7 +968,7 @@ extern "C" s32 script_op_415500_0(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415500_0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_markers_load);
 #endif
 
 extern "C" void func_00328FD0(s32 a, s32 b);
@@ -995,7 +995,7 @@ extern "C" StageEntry *g_board_markers[4];
 extern "C" f32 D_004FE940;
 
 /* Script opcode: moves the marker g_board_markers to the middle of the board. */
-extern "C" s32 script_op_415500_2(void) {
+extern "C" s32 script_op_marker_to_center(void) {
     u8 *dims = g_board->grids[g_board->gridIndex];
     func_00326D20(g_board_markers, dims[0] / 2, dims[1] / 2);
     func_00328EF0(-1, &D_004FE940, 0, 0);
@@ -1011,7 +1011,7 @@ extern "C" s32 func_00328830(void);
 
 /* Script opcode: a seven-way jump. The operand after the opcode holds one 16-bit offset per
  * value of func_00328830; pos takes the chosen one plus 2 * (value + 1). */
-extern "C" s32 script_op_415500_4(void) {
+extern "C" s32 script_op_switch_on_cursor(void) {
     u8 *op = g_script_data.code + 2;
     switch (func_00328830()) {
     case 0:
@@ -1056,7 +1056,7 @@ extern "C" void func_00328AE0(s32 index);
 
 /* Script opcode: makes the actor of a one-byte code (0xFF: the current g_selected_actor) the
  * selected one. */
-extern "C" s32 script_op_415500_6(void) {
+extern "C" s32 script_op_marker_to_actor(void) {
     s32 code = g_script_data.code[g_script_data.pos];
     if (code != 0xFF) {
         g_selected_actor = actor_resolve_code(code, 0);
@@ -1069,7 +1069,7 @@ extern "C" s32 script_op_415500_6(void) {
 
 /* Script opcode: branches (script_jump_table, operand size 4) on whether the cell at
  * (D_004FE920, D_004FE922) has any of the operand's u16 flag bits. */
-extern "C" s32 script_op_415500_7(void) {
+extern "C" s32 script_op_jump_on_cell_flags(void) {
     u8 *p = g_script_data.code + g_script_data.pos;
     u16 mask = p[0] | (p[1] << 8);
     UnkCell2C *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->grids[g_board->gridIndex][0]];
@@ -1081,7 +1081,7 @@ extern "C" s32 script_op_415500_7(void) {
 }
 
 /* Script opcode: moves the marker g_board_markers to the two operand bytes. */
-extern "C" s32 script_op_415500_8(void) {
+extern "C" s32 script_op_marker_to_cell(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     func_00326D20(g_board_markers, op[0], op[1]);
     func_00328EF0(-1, &D_004FE940, 0, 0);
@@ -1098,7 +1098,7 @@ extern UnkActor *D_004FE0E4;
 }
 
 /* Script opcode: selects the attacker (operand nonzero) or the target. */
-extern "C" s32 script_op_415500_9(void) {
+extern "C" s32 script_op_marker_to_attacker(void) {
     u32 attacker = ((u8 *)g_attack - (u8 *)g_board_actors) / sizeof(UnkActor);
     u32 target = ((u8 *)D_004FE0E4 - (u8 *)g_board_actors) / sizeof(UnkActor);
 
@@ -1113,7 +1113,7 @@ extern "C" s32 script_op_415500_9(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415500_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_marker_to_attacker);
 #endif
 
 /* Script opcode that skips one operand byte unread; returns 1. */

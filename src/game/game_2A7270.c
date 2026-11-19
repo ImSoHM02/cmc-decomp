@@ -1062,7 +1062,7 @@ typedef struct UnkListNode2A {
 } UnkListNode2A;
 
 extern "C" {
-extern void *D_004869B8;
+extern void *g_light_set;
 void func_00207860(igCommonTraversal *traversal, const igMatrix44f *viewMat);
 igNode *func_00326800(void *set, void *child);
 void func_00326840(void *set, void *child);
@@ -1081,7 +1081,7 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
     if ((node->list != NULL ? node->list->count : 0) != 0) {
         func_00207860(traversal, viewMat);
         traversal->_nodeSelectProcEnabled = false;
-        root = func_00379550(g_fog_set, func_00326800(D_004869B8, node));
+        root = func_00379550(g_fog_set, func_00326800(g_light_set, node));
         traversal->vfunc74();
         traversal->apply(root);
         list = traversal->vfunc70();
@@ -1091,7 +1091,7 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
             *out = list;
         }
         func_00379590(g_fog_set, root);
-        func_00326840(D_004869B8, node);
+        func_00326840(g_light_set, node);
     }
 }
 #else

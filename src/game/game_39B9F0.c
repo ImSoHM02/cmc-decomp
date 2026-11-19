@@ -1113,15 +1113,15 @@ typedef struct UnkHitCellIds {
 } UnkHitCellIds;
 extern "C" {
 extern const UnkHitCellIds D_00424390;
-s32 func_002C4400(void *link);
-StageEntry *func_002C4410(void *link);
-void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-void func_002C53C0(StageEntry *entry, f32 speed);
+s32 entry_link_flags(void *link);
+StageEntry *entry_link_next(void *link);
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_set_speed(StageEntry *entry, f32 speed);
 }
 /* Tints a stage entry's link (when it has the 2 flag) and its track. */
 static inline void func_003A5350_tint(StageEntry *entry, f32 r, f32 g) {
-    if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
-        func_002C4210(func_002C4410(entry->unk120), 0, 1, r, g, g, 0.0f);
+    if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
+        entry_chain_track_setup(entry_link_next(entry->unk120), 0, 1, r, g, g, 0.0f);
     }
     if (entry->track != NULL) {
         entry->track->unk24(0, 1, r, g, g, 0.0f);
@@ -1142,8 +1142,8 @@ extern "C" void func_003A5350(UnkHitArea *area, s32 x, s32 y) {
     } else {
         func_003A5350_tint(entry, 0.0f, 40.0f);
     }
-    if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
-        func_002C53C0(func_002C4410(entry->unk120), 1.0f);
+    if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
+        entry_chain_set_speed(entry_link_next(entry->unk120), 1.0f);
     }
     entry->track->setSpeed(1.0f);
     area->list[i] ^= 1;
@@ -1188,9 +1188,9 @@ s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s3
 u32 scene_is_built(StageEntry *entry);
 void actor_set_clip(StageEntry *entry, s32 arg1);
 void func_00338EA0(StageEntry *entry, s32 arg1);
-s32 func_002C4400(void *link);
-StageEntry *func_002C4410(void *link);
-void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+s32 entry_link_flags(void *link);
+StageEntry *entry_link_next(void *link);
+void entry_chain_track_setup(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 s32 stage_entry_stop(Stage *stage, s32 slot);
 }
@@ -1213,8 +1213,8 @@ s32 script_op_4243C0_4(void) {
             if (scene_is_built(entry)) {
                 actor_set_clip(entry, 2);
                 func_00338EA0(entry, 1);
-                if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
-                    func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+                if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
+                    entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
                 }
                 if (entry->track != NULL) {
                     entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);

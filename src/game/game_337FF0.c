@@ -207,7 +207,7 @@ extern "C" void func_00338600(UnkActor2 *actor) {
     func_00330E70(actor->track);
 }
 
-/* Called whenever a stage entry stops or a fader updates (func_002C4410); not read yet. */
+/* Called whenever a stage entry stops or a fader updates (entry_link_next); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
 /* Loads a clip for the actor (actor_switch_clip with -1): makes an igGroup and fills the two
@@ -764,21 +764,21 @@ extern "C" s32 actor_set_ref(UnkActor2 *actor, s32 index, igRef<igObject> value)
 
 extern "C" {
 void image2d_init(void *obj);
-StageEntry *func_002C4410(void *link);
-s32 func_002C4400(void *link);
-void func_002C5BD0(StageEntry *entry);
+StageEntry *entry_link_next(void *link);
+s32 entry_link_flags(void *link);
+void entry_chain_pause(StageEntry *entry);
 }
 
 /* Copies the current reference of entry `index`'s track into the actor's reference 0, sets the
- * actor's track to that track's time (unk20), runs func_002C5BD0 on the linked entry when its
+ * actor's track to that track's time (unk20), runs entry_chain_pause on the linked entry when its
  * link has flag 2, and pauses the actor's track. */
 extern "C" void actor_show_entry(UnkActor2 *actor, s32 index) {
     UnkActor2 *src = (UnkActor2 *)g_stage->entries[index];
 
     actor_set_ref(actor, 0, src->track->data[src->track->unk28]);
     actor->track->unk20(0, src->track->getTime(), 0.0f);
-    if (func_002C4410(actor->pad120) && (func_002C4400(func_002C4410(actor->pad120)->unk120) & 2)) {
-        func_002C5BD0(func_002C4410(actor->pad120));
+    if (entry_link_next(actor->pad120) && (entry_link_flags(entry_link_next(actor->pad120)->unk120) & 2)) {
+        entry_chain_pause(entry_link_next(actor->pad120));
     }
     actor->track->pause();
 }
@@ -1027,7 +1027,7 @@ extern "C" void actor_make_lists(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_make_lists);
 #endif
 
-/* A light of the game's light set at D_004869B8 (game_3239B0's UnkLight, view). */
+/* A light of the game's light set at g_light_set (game_3239B0's UnkLight, view). */
 typedef struct UnkLight337 {
     /* 0x00 */ char pad00[0x28];
     /* 0x28 */ u32 flags;
@@ -1044,7 +1044,7 @@ typedef struct UnkLightSet337 {
 } UnkLightSet337;
 
 extern "C" {
-extern UnkLightSet337 *D_004869B8;
+extern UnkLightSet337 *g_light_set;
 extern s64 D_00493380;
 igGroup *func_001E0130(igMemoryPool *pool);
 s32 func_00325CF0(UnkLightSet337 *set);
@@ -1063,9 +1063,9 @@ igObject *actor_scene_add_light_enables(igObject *node, u16 arg) {
         s32 i;
         for (i = 0; i < set->_lightEnables->_count; i++) {
             igLightStateAttr *enable = ((igLightStateAttr **)set->_lightEnables->_data)[i];
-            s32 index = func_00325CF0(D_004869B8);
-            func_003260A0(D_004869B8, index, enable->_light, enable);
-            D_004869B8->lights[index]->unk44 = arg;
+            s32 index = func_00325CF0(g_light_set);
+            func_003260A0(g_light_set, index, enable->_light, enable);
+            g_light_set->lights[index]->unk44 = arg;
         }
     }
     return node;
@@ -1077,7 +1077,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_scene_add_light_enables);
 #ifdef NON_MATCHING
 /* Scene walk callback: for an igLightSet whose first child is a transform, hangs that transform
  * under a new group and time transform (igTimeTransform, started at the clock D_00493380) on
- * every game light (D_004869B8) of the set. */
+ * every game light (g_light_set) of the set. */
 igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg) {
     if (node->hasMeta(igLightSet::_Meta)) {
         igLightSet *set = (igLightSet *)node;
@@ -1089,7 +1089,7 @@ igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg) {
             s32 j;
 
             for (j = 0; j < 64; j++) {
-                UnkLight337 *light = D_004869B8->lights[j];
+                UnkLight337 *light = g_light_set->lights[j];
 
                 if (light != NULL && light->attr == attr) {
                     igNode *child = set->vfunc58(0);
@@ -1132,9 +1132,9 @@ extern "C" void actor_remove_lights(UnkActor2 *actor) {
 
     if (!flag_test(0x443)) {
         for (i = 0; i < 64; i++) {
-            UnkLight337 *light = D_004869B8->lights[i];
+            UnkLight337 *light = g_light_set->lights[i];
             if (light != NULL && (light->flags & 4) && light->unk44 == actor->lightTag) {
-                func_00326140(D_004869B8, i);
+                func_00326140(g_light_set, i);
             }
         }
     }

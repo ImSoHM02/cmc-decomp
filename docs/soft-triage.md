@@ -34,10 +34,10 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_424660_0` | `v0` at return | real, fixed, now exact | A handler in `jtbl_00424660`, whose dispatcher returns its value to the script loop: the game returns 1, ours was `void`. `return 1` gives 100%. |
 | `func_002D1800` | load across a call | real, fixed | Script bytes read after `actor_stage_entry` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
 | `script_op_side_copy` | struct copy | real, fixed | `char pad66[2]` made our copy write two padding bytes the game's skips. Header padding removed. |
-| `script_op_415300_23` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
-| `script_op_415300_48` | across a call; `?loop`; `f0` | fine | `unk84` is read in the other case of the switch. |
+| `script_op_camera_turn_corner` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
+| `script_op_camera_store_var` | across a call; `?loop`; `f0` | fine | `unk84` is read in the other case of the switch. |
 | `script_op_416070_6` | across a call | fine | `op[3]` is read only on the other path; the call breaks out of the loop. |
-| `script_op_board_slot_wait` | leftover `a1` | fine | `track_check_end` takes one argument and its callers leave `a1` unset (`script_op_415470_4`, `func_00378090`). |
+| `script_op_board_slot_wait` | leftover `a1` | fine | `track_check_end` takes one argument and its callers leave `a1` unset (`script_op_entry_track_wait`, `func_00378090`). |
 | `func_0036D560` | one more read of `flags` | fine | Ours duplicates `lw v1,0(s0)` into both arms of the merge; each path reads it once. |
 | `script_op_4157B0_19` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
 | `removeDataPump__14igDataPumpInfoFP10igDataPump` | leftover `a2`, `a3` | fine | `ig_object_release` is a release: `this` only, its one virtual is the meta getter. |
@@ -68,7 +68,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `actor_resolve_code` | `v0` | fine | The game inlines `actor_find_by_owner`; its asm is the same loop. |
 | `ai_crit16_value` | `v0` | fine | `best` is an `s16`, always sign-extended. |
 | `ai_crit10_score`, `ai_crit26_score`, `ai_crit38_score`, `ai_crit49_score` | `v0` by `movn` | fine | 0 or the score, by the same compare. `ai_crit38_score` and `ai_crit49_score` by shape only. |
-| `script_op_4155F0_81` | `?loop` float | fine | The same wrap as `script_op_415300_48`. |
+| `script_op_4155F0_81` | `?loop` float | fine | The same wrap as `script_op_camera_store_var`. |
 | `script_op_4162D0_14` | `-1 <u x` | fine | Always false; ours folds the game's dead clamp. |
 | `func_002FE770`, `snd_set_master_volume` | `?loop` against `or` | fine | `core | 0xB80`; the second by shape only. |
 | `script_op_4157B0_17` | loop `u8` | fine | Counter and bound. |
@@ -126,8 +126,8 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_003646D0`, `func_00364ED0` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`func_00364ED0` by the finding and its twin). |
 | `stage_find_id`, `stage_entry_stop_chain`, `pose_follow`, `next_power_of_two` | a compare on one side | fine | Loop shape only; `stage_entry_stop_chain` read in full (14 calls on both sides). |
 | `script_op_415180_7`, `script_op_415180_8`, `script_op_415180_9`, `script_op_415300_41`, `script_op_4162D0_19`, `script_op_4162D0_20`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
-| `script_op_4153F0_2` | a2 at `operator_new` | fine | A leftover register. |
-| `script_op_415300_42`, `track_set_frame` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
+| `script_op_camera_set_points` | a2 at `operator_new` | fine | A leftover register. |
+| `script_op_camera_anim_time`, `track_set_frame` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
 | `script_op_board_slots_move`, `func_00309F50` | `f0 at return` | fine | Assembly read; `func_00309F50` really returns the float. |
 | `script_op_415E00_1` | `f0 at return` | fine | Ours has the same `c.le.s` and branch. The `> 0.0f` that returns 0x81 is the game's. |
 | `script_op_actors_remove_all` | `f0 at return` | fine | Status 0x81 on both sides. |
