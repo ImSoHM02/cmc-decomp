@@ -491,6 +491,42 @@ prints K seeded random rows for the precision check (read their bodies and calle
 appends one checked pass to `config/renames.tsv` as a `# LANE, DATE` block. Then
 `python tools/rename.py --apply --dry-run` must refuse none of them.
 
+## Struct views of one object
+
+Each game unit was matched on its own and declared its own partial "view" of the structs it
+touched, so one object can have a dozen names (`g_board` is `BoardView`, `Board`,
+`UnkStageTable`, `UnkBoard373` and more). `python tools/viewclust.py` parses every
+struct/union/class in `src/game/` and `include/game/` (fields, offsets from the `/* 0x.. */`
+comments or computed from the types, size) and joins the views that describe one object. It
+writes `build/viewclust/clusters.md`, which is gitignored: per cluster the views, the globals it
+is reached through, the header that already holds one view, a proposed name (the best existing
+name that is not `Unk*` or `*View`), the evidence for each join, the offsets where views give
+one field different names, and the union of the fields by offset with layout conflicts marked
+`!`. `--type UNIT:NAME` prints one parsed view.
+
+The evidence, from the most to the least reliable:
+- one global declared with different types in two units (`extern Board *g_board`), or a cast
+  of its address (`(T *)&D_x`). Types declared for two or more globals and at most 8 bytes are
+  value types (`UnkBits8`) and are left out; `static` globals stay in their unit;
+- a note in the comment above a definition, `game_XXXXXX's Name` or `view of Name`, unless it
+  names a part (`from 0x0C`, `points to`);
+- pointer fields at one offset of two views already joined (`cells` at 0x30 joins every
+  `BoardCell`), and embedded structs of the same size;
+- a function's parameter or return value declared with a different type in two units, or a
+  call that passes a global as it is. These join only when the layouts agree (no field
+  overlapping a field of another offset or width, an array of scalars only at its element
+  width) and not through a shared base: a parameter declared with three or more types, a
+  type tied to more than two others of which two are larger (game_2AFC10's `UnkAnimObj`, the
+  pose helpers' `UnkPose`), mangled engine functions and classes derived from an engine class
+  are listed as hints at the end instead. Two types that three or more functions tie together
+  join anyway (`StageEntry` and game_337FF0's `UnkActor2`); with fewer, a view under a quarter
+  of the other's extent is taken for a prefix and left out (game_33D360's 0xC-byte `UnkRec33D`
+  against the image bank).
+
+Same names in two units join nothing; they are listed apart as a weak hint. Links refused for
+a layout conflict are listed too: most are a helper taking a sub-object or a view whose padding
+is wrong.
+
 ## Troubleshooting
 
 - `orig/SLUS_209.40 is missing`: run `tools/extract.py` on your disc image.

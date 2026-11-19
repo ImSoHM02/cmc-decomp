@@ -299,8 +299,6 @@ class Parser:
             # The offset comment directly before the declaration.
             code_start = len(lead_code) - len(lead_code.lstrip())
             offs = OFF_RE.findall(lead_text[:code_start])
-            if not offs:
-                offs = OFF_RE.findall(lead_text[:len(lead_text) - len(lead_text.lstrip()) + 40]) if False else []
             if offs:
                 off = int(offs[-1], 16)
             decls = parse_decl(s)
@@ -308,12 +306,8 @@ class Parser:
                 continue
             for k, (typ, ptr, name, ds, bits) in enumerate(decls):
                 f = Field(off if k == 0 else None, name, typ, ptr, ds, None, bits)
-                f.comment = None
+                f.comment = "nested" if nested else None
                 t.fields.append(f)
-            if nested:
-                # Fields of nested blocks without offset comments carry no offset.
-                for f in t.fields[len(t.fields) - len(decls):]:
-                    f.bits = f.bits
         t._union = is_union and not nested
 
     # ---- layout ------------------------------------------------------------------------
@@ -370,6 +364,10 @@ class Parser:
         bit_unit = None
         for f in t.fields:
             sz, al = self.sizeof(t.unit, f.type, f.ptr, f.arr, stack)
+            if f.comment == "nested":
+                # A member of an anonymous struct/union block: only its offset comment places it.
+                f.size = sz
+                continue
             if f.bits is not None and sz:
                 # Bitfields: consecutive ones of one type share their storage word.
                 f.size = sz
@@ -396,7 +394,7 @@ class Parser:
             elif not getattr(t, "_union", False):
                 cur = None
         t.align = maxal
-        if end is not None and all(f.off is not None and f.size is not None for f in t.fields if f.bits is None):
+        if end is not None and all(f.off is not None and f.size is not None for f in t.fields if f.bits is None and f.comment != "nested"):
             t.size = (end + maxal - 1) // maxal * maxal
         elif end is not None:
             t.size = None
@@ -410,8 +408,6 @@ class Parser:
         bodies, gtypes = [], {}
         while i < n:
             c = code[i]
-            if False:
-                pass
             if c == "{" and not re.search(r'extern\s+"C"\s*$', code[max(0, i - 20):i]):
                 j = match_brace(text, i, code)
                 body = code[i + 1:j]
@@ -559,12 +555,18 @@ def cluster(p, use_fields=True, use_notes=True, max_poly=2, base_by_size=True, m
     refused = []              # (evidence, view a, view b, a conflicting field pair)
     hints = []                # (evidence, [views]) left out as shared-base helpers
 
-    def link(a, b, ev, strong=False):
+    def link(a, b, ev, strong=False, prefix_check=False):
         if a.key == b.key:
             return False
         ra, rb = uf.find(a.key), uf.find(b.key)
         if ra == rb:
             why[tuple(sorted([a.key, b.key]))].append(ev)
+            return False
+        # A view under a quarter of the other's extent tied by fewer than min_support signatures is
+        # most often the prefix a helper takes (game_33D360's 0xC-byte bank header UnkRec33D).
+        ea, eb = getattr(a, "known_end", None), getattr(b, "known_end", None)
+        if prefix_check and ea and eb and min(ea, eb) * 4 < max(ea, eb):
+            hints.append((f"{ev} (small prefix view)", [a, b]))
             return False
         # Views of one object have compatible layouts: refuse a join that overlaps two fields
         # of different offsets or widths.
@@ -651,7 +653,8 @@ def cluster(p, use_fields=True, use_notes=True, max_poly=2, base_by_size=True, m
             first = items[0]
             for it in items[1:]:
                 if it[1].key != first[1].key:
-                    link(first[1], it[1], f"{kind}:{'/'.join(str(k) for k in key[1:])} ({first[0]} / {it[0]})", strong)
+                    link(first[1], it[1], f"{kind}:{'/'.join(str(k) for k in key[1:])} ({first[0]} / {it[0]})", strong,
+                         prefix_check=kind in ("param", "ret") and len(support[tuple(sorted((first[1].key, it[1].key)))]) < min_support)
     # Comment notes: "game_XXXXXX's Name", "view of Name".
     if use_notes:
         names = defaultdict(list)
