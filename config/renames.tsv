@@ -2468,3 +2468,51 @@ func_00171970	ig_arena_memory_pool_check_heap_block	function	namefill4	checks on
 D_0046E580	__vt__13ParticleArray	data	cdraft1	the vtable instantiateVtable__13ParticleArrayFv returns
 func_002A9A00	scene_light_fade	function	cdraft1	fades light 7 of the scene light set by the flag byte at 0x18474
 func_00343490	msg_buf_put_digits	function	cdraft1	writes a clamped number as digits into a message buffer
+
+# read14, 2026-11-20
+script_op_416100_0	script_op_obj_create	function	read14	recreates manager object op[0] at (op[1..2], op[3..4]) through func_00305BF0 with message op[5..6] of group 0xF as its text, sets flags bit 1
+script_op_416100_1	script_op_obj_move_to	function	read14	passes object op[0] and the signed x, y at op[1..4] to func_003061A0, the call script_op_416100_9 uses with position + delta
+script_op_416100_3	script_op_obj_delete	function	read14	func_00305D00(mgr, n) on object op[0]: the slot removal the manager's destructor runs for slots 0-63
+script_op_416100_7	script_op_obj_set_layer	function	read14	func_00309B60(obj, op[1]) moves the object's units to the new layer byte (handbook)
+script_op_416100_8	script_op_side_copy	function	read14	copies side record op[0] over side record op[1]
+script_op_416100_9	script_op_objs_move_by	function	read14	objects op[0]..op[1] get func_003061A0 with their x, y plus the signed deltas op[2..5]
+script_op_416100_11	script_op_obj_place_relative	function	read14	sets object op[0]'s base object to op[1] and places it at an offset from one of the base's edges (op[2] nibbles)
+script_op_416100_12	script_op_obj_fit_window	function	read14	resizes the object's message window to its text width and height, at least op[1..2] by op[3..4]
+script_op_416100_13	script_op_obj_find_free	function	read14	stores battle_find_free_obj() in the script reference op[0] (script_set_ref)
+script_op_416100_14	script_op_obj_attach_actor	function	read14	stores actor_resolve_code(op[1]) as the object's actor byte (0x13B0), sets flag 0x10 (follow the actor, handbook) and places its 0x13B4 animation at the signed offset op[2..5]
+script_op_416100_46	script_op_obj_jump_if_exists	function	read14	jumps by the signed 16-bit op[1..2] when manager object op[0] is not NULL
+script_op_416100_62	script_op_load_card_models	function	read14	multi-step: loads the models of 16 card records of g_battle_state into 2D layer slots 0x34-0x43 (layer2d_unit_create)
+script_op_416200_0	script_op_msg_load_group	function	read14	two-step: loads message file op[2..3] of group op[1] and installs it as page op[0] with msg_group_load
+script_op_416200_1	script_op_msg_show	function	read14	msg_get then msg_window_set_text on panel op[0] at the operand position
+script_op_416200_2	script_op_msg_clear	function	read14	msg_buf_clear on panel op[0]'s text buffer
+script_op_416200_3	script_op_msg_put_number	function	read14	appends a byte, 16-bit or 32-bit operand to panel op[0]'s text (msg_buf_put_u16/u32)
+script_op_416200_4	script_op_msg_wait	function	read14	two-step: waits for panel op[0]'s text to finish (msg_is_end, msg_window_wait_page)
+script_op_416200_5	script_op_msg_set_flags	function	read14	ors in or ands panel op[0]'s flags with the 32-bit operand, by op[1]
+script_op_416200_6	script_op_msg_move	function	read14	stores op[1..2], op[3..4] as panel op[0]'s position (0x1A20/0x1A22)
+script_op_416200_7	script_op_msg_reset	function	read14	msg_window_reset on panel op[0]
+script_op_416200_8	script_op_msg_free_group	function	read14	msg_group_free(msgs, op[0]), the undo of script_op_416200_0
+script_op_416200_14	script_op_msg_wait_page_end	function	read14	waits for character 0x1E/0x1F in panel op[0], then for the op[1..2] countdown, then hides the cursor
+func_002FA6D0	script_op_side	function	read14	sub-opcode dispatcher (g_script_subop) over the 8 side-display handlers script_op_416240_0-7
+script_op_416240_0	script_op_side_setup	function	read14	func_00378140 (side list setup) from op[1..11], then func_00378300 on its five channels
+script_op_416240_3	script_op_side_jump_table	function	read14	jumps through the 16-bit offset table after the opcode, indexed by the side's byte 0x0C
+script_op_416240_4	script_op_side_clear	function	read14	func_00378280(op[0]), proposed BattleSide_clear
+script_op_416240_5	script_op_side_set_channels	function	read14	func_00378300 for each channel whose bit is set in op[1], three operand bytes each
+script_op_416240_6	script_op_side_var_copy	function	read14	copies a side's 16-bit field to or from a script variable (*g_script_vars) by bit 7 of op[1]
+script_op_416260_1	script_op_timer_set	function	read14	sets g_script_timer to the signed 16-bit operand (proposed-names agrees)
+script_op_416260_2	script_op_timer_wait	function	read14	returns 0x80 while g_script_timer is below the operand
+script_op_416260_5	script_op_timer_set_random	function	read14	g_script_timer = a rand_n value between the two signed 16-bit operands
+script_op_416280_0	script_op_textbuf_clear	function	read14	creates (msg_buf_init) or clears (msg_buf_clear) the two text buffers of slot op[0]
+script_op_416280_8	script_op_textbuf_put_byte	function	read14	appends op[1] to slot op[0]'s text buffer, creating it when missing
+script_op_416280_9	script_op_textbuf_put_u16	function	read14	msg_buf_put_u16 on slot op[0]'s text buffer, creating it when missing
+script_op_416280_10	script_op_textbuf_put_u32	function	read14	msg_buf_put_u32 on slot op[0]'s text buffer, creating it when missing
+script_op_4162D0_0	script_op_scene_light_fade	function	read14	scene_light_fade(op[0], op[1..2])
+script_op_4162D0_1	script_op_scene_fade_wait	function	read14	returns 0x80 until func_002A9B80() reports the fade done, as script_op_4162C0_2 waits after scene_light_fade
+script_op_4162D0_2	script_op_scene_light_color	function	read14	light_set_color(7, rgba op[1..4], time op[5..6]) after setting the scene's 0x18474 mode byte from op[0]
+script_op_4162D0_7	script_op_scene_objects_reload	function	read14	multi-step: scene_objects_delete until done, waits, then scene_objects_create; returns 0x81
+script_op_416260_3	script_op_timer_jump_if_nonneg	function	read14	script_jump_table(0, 2) when g_script_timer is 0 or more, otherwise steps over
+script_op_416260_4	script_op_timer_jump_if_below	function	read14	script_jump_table(0, 4) while g_script_timer is below the signed 16-bit operand
+D_0049BB58	g_card_model_slot	data	read14	script_op_416100_62's pass counter 0-15: layer slot 0x34 + n
+D_0049BB60	g_card_model_record	data	read14	script_op_416100_62's card record index (from 0 or 16 by g_battle_player)
+D_0049BB68	g_card_model_id	data	read14	script_op_416100_62's card id, loaded with func_002B17D0(0, 7, id) and keyed id	0x70000
+D_0049BB70	g_msg_load_handle	data	read14	script_op_416200_0's file load handle (func_002B17D0, polled with func_002B1F30)
+D_0049BB78	g_msg_page_wait	data	read14	script_op_416200_14's f32 countdown, minus g_frame_time per frame
