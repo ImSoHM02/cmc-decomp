@@ -1785,6 +1785,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_dist_own_master);
 /* The same distance from an actor to the other side's master. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_dist_enemy_master);
 
+/* Updates the AI setting kinds of actor `index`'s side for this turn (after the threat map of
+ * func_003BE720): for each of its live actors (not card info bit 4) a kind becomes 1 when byte 2 of
+ * the setting is 1 and there is threat on the cell read, 3 becomes 0xB, and kinds 2 and 4-7 fall
+ * back to 0 when their condition ends (2: no own actor with info bit 3 and func_00395040's share
+ * below 30; 4: info 0x08 below the cell's threat less threatCount times 0x144; 5: the other
+ * side's live non-master actors under 34 percent of those plus its info-bit-4 ones; 6: at least
+ * `arg` own non-master actors with info bit 4; 7: that threat margin at least `arg` percent of
+ * info 0x08); kind 9 falls back to 0 when no own actor has kind 8. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C5A80);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6040);

@@ -2482,3 +2482,4 @@ D_004170B0	g_range_pattern_counts	data	read13	step count of each g_range_pattern
 UnkReachCell@game_3BC880	ReachCell	type	read13	a cell of func_003D2490's map (moves, attackMoves)
 func_003CB120	ai_rank_attackers	function	read13	per actor the % of the enemies' 0x138 its damage (battle_attack_calc_at) would take, at D_005097C0+0xEE+i, ranked highest first at +0x10E+i
 func_003C4230	ai_weigh_walk_criteria	function	read13	ai_eval_criterion for 32-45, cleared for actors with no walk move (flags 1|2); like ai_weigh_attack_criteria for 16-29
+func_003C5A80	ai_update_setting_kinds	function	read13	per live actor of the side, moves its AISettings kind (0x948) to 1, 0xB or back to 0 by threat, counts and func_00395040
