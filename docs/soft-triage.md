@@ -30,7 +30,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 |---|---|---|---|
 | `script_op_4157B0_8` | `v0` at return | real, fixed | At step 5 the game advances the script and returns 1 without counting; otherwise counts and returns 0x80. Ours counted always and returned 0. |
 | `script_op_4157B0_12` | store only in the original | real, fixed | `*op == 0` also clears `unk04` and skips the range test; ours left `unk04` and with `count == 0` set `index` to 0xFFFF. |
-| `func_0038D180` | store only in the original | real, fixed | Mode 3 also clears `info->unk14`. |
+| `actor_set_card` | store only in the original | real, fixed | Mode 3 also clears `info->unk14`. |
 | `script_op_424660_0` | `v0` at return | real, fixed, now exact | A handler in `jtbl_00424660`, whose dispatcher returns its value to the script loop: the game returns 1, ours was `void`. `return 1` gives 100%. |
 | `func_002D1800` | load across a call | real, fixed | Script bytes read after `actor_stage_entry` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
 | `script_op_side_copy` | struct copy | real, fixed | `char pad66[2]` made our copy write two padding bytes the game's skips. Header padding removed. |
@@ -57,14 +57,14 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `board_square_colour` | narrow parameter | fine | `x`, `y` are `u8`. |
 | `actor_spawn` and its callers `script_op_actor_add`, `script_op_4155F0_82`, `script_op_4157B0_0` | mask's place | fine | `u8` parameter. |
 | `battle_attack_settle` | `0 < bit` against `bit == 0` | fine | A one-bit field. |
-| `func_00396F00` | return by `movz` | fine | `mask & (1 << x)`, operands the same. |
+| `actor_card_mask_allows` | return by `movz` | fine | `mask & (1 << x)`, operands the same. |
 | `script_op_4171B0_4` | lost track | fine | `pageBase` inlined; every mode read. |
 | `script_op_415E80_16` | loop unrolled | fine | Eight bytes each of four arrays, row stride 0x2E. |
 | `script_op_415E80_15` | lost track | fine | Clamps and bounds in the game's order. |
 | `script_op_actor_show` | boolean | fine | `movz` against a compare. |
 | `func_00393950` | `v0` one side | fine | `u16` return, both paths equal. |
 | `script_op_4157B0_32`, `script_op_4157B0_53` | `?alt`; `v0` | fine | `moving` and the return values read. |
-| `func_0038DE80` | `v0` | fine | Both returns multiply by `scale`. |
+| `actor_element_bonus` | `v0` | fine | Both returns multiply by `scale`. |
 | `actor_resolve_code` | `v0` | fine | The game inlines `actor_find_by_owner`; its asm is the same loop. |
 | `ai_crit16_value` | `v0` | fine | `best` is an `s16`, always sign-extended. |
 | `ai_crit10_score`, `ai_crit26_score`, `ai_crit38_score`, `ai_crit49_score` | `v0` by `movn` | fine | 0 or the score, by the same compare. `ai_crit38_score` and `ai_crit49_score` by shape only. |
@@ -103,11 +103,11 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_jump_on_turn` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
 | `script_op_416070_1`, `script_op_416070_27` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
 | `script_op_side_var_copy` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
-| `light_set_alpha`, `anim_track_create_anim`, `func_0036FD50` | stack addresses | fine | Two locals in swapped slots. |
+| `light_set_alpha`, `anim_track_create_anim`, `anim2d_key_apply_image` | stack addresses | fine | Two locals in swapped slots. |
 | `sprite_animate_corner_color` | `?alt` | fine | The clamps read in full; `first` and `last` agree. |
 | `func_00349300` | a mask's place | fine | `text` is `u16`; masked at the merge in ours, at the compare in the game. |
-| `func_00373130`, `func_003731F0` | `ltu` against `lt` | fine | Two `u16`s: the game's `slt` on zero-extended values, our compiler's `sltu`. |
-| `func_00391510` | `ltu` against `lt` | fine | A byte against a 4-bit field. |
+| `anim2d_res_on_loaded`, `anim2d_res_on_loaded_mark` | `ltu` against `lt` | fine | Two `u16`s: the game's `slt` on zero-extended values, our compiler's `sltu`. |
+| `actor_level_reached` | `ltu` against `lt` | fine | A byte against a 4-bit field. |
 | `ai_crit22_score` | one compare only in ours | fine | The compare against 0 is the game's own (comment in the C); both `abs` tests read. |
 | `ai_crit41_score` | `sra` of a merge, `[?]` compare | fine | `Element_affinity`'s `s16` return and the `Bonus_best` loop, read in full. |
 | `msg_buf_put_number`, `msg_buf_put_digits`, `func_0030AC60` | `ret(__udivdi3) eq 0` only in the original | fine | The digit loop is rotated in the game; `UnkTextBuf_putNumber` read in full. The template `D_004FDFD8` is `.bss` and no code writes it, so `{0}` is right. |
@@ -121,7 +121,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `stage_entry_create_parts` | `?alt` | fine | The same masked id on both sides. |
 | `func_00316EE0`, `func_00317000` | ternary count | fine | Assembly's branch is our `movz`. |
 | `layer2d_unit_rebuild` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
-| `func_0036F750`, `func_003701D0` | `?alt` compare | fine | The bounds-checked enable byte of `case 15`, read in the game's merge form. `func_0036F750` read in full; `func_0036FD50`'s cases read against its calls and loads; `func_003701D0` only `case 15`. |
+| `anim2d_key_apply_unit`, `anim2d_key_apply_anim` | `?alt` compare | fine | The bounds-checked enable byte of `case 15`, read in the game's merge form. `anim2d_key_apply_unit` read in full; `anim2d_key_apply_image`'s cases read against its calls and loads; `anim2d_key_apply_anim` only `case 15`. |
 | `func_00316710`, `func_003168A0`, `func_00316CA0` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments (`func_003168A0` by the finding and its twin). |
 | `func_003646D0`, `func_00364ED0` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`func_00364ED0` by the finding and its twin). |
 | `stage_find_id`, `stage_entry_stop_chain`, `pose_follow`, `next_power_of_two` | a compare on one side | fine | Loop shape only; `stage_entry_stop_chain` read in full (14 calls on both sides). |

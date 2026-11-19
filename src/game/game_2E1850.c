@@ -29,7 +29,7 @@ typedef struct Board {
     /* 0x30 */ BoardCell *cells;
 } Board;
 
-/* A 0x1C-byte card record of D_00417800 (view). */
+/* A 0x1C-byte card record of g_card_data (view). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ u16 unk0C;
@@ -38,7 +38,7 @@ typedef struct UnkCardStats {
 
 extern "C" {
 
-extern UnkCardStats D_00417800[];
+extern UnkCardStats g_card_data[];
 extern u8 g_actor_iter;
 extern u16 g_selected_actor;
 extern Board *g_board;
@@ -366,7 +366,7 @@ s32 script_op_4410D0_84(void) {
     return 1;
 }
 
-/* Adds each live actor's card value (D_00417800[id] + 0x0C) of the current player to the player's
+/* Adds each live actor's card value (g_card_data[id] + 0x0C) of the current player to the player's
  * 0x8C8 counter, stopping at its limit 0x8CA; returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_85(void) {
@@ -385,7 +385,7 @@ s32 script_op_4410D0_85(void) {
             if (g_battle_state.vars.side != info->owner || info->bits10.bit3) {
                 continue;
             }
-            player->unk00 += D_00417800[info->id].unk0C;
+            player->unk00 += g_card_data[info->id].unk0C;
             if (!(player->unk00 < player->unk02)) {
                 g_battle_state.players[g_battle_state.vars.side].unk00 = g_battle_state.players[g_battle_state.vars.side].unk02;
                 break;

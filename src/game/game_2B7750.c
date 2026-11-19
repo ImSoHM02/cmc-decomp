@@ -36,40 +36,40 @@ void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, 
 void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
 void func_003048C0(s32 index, u8 *text);
 void func_00304940(s32 index);
-/* Handlers of the next unit (game_2BB7A0) in script_op_sound's table. */
-s32 script_op_sound_start(void);
+/* Handlers of the next unit (game_2BB7A0) in script_op_anim2d's table. */
+s32 script_op_anim2d_start(void);
 s32 script_op_415250_3(void);
-s32 script_op_sound_enable(void);
+s32 script_op_anim2d_enable(void);
 s32 script_op_415250_5(void);
 s32 script_op_415250_6(void);
 s32 script_op_415250_7(void);
 s32 script_op_415250_8(void);
-s32 script_op_415250_9(void);
-s32 script_op_415250_10(void);
-s32 script_op_415250_11(void);
+s32 script_op_anim2d_move(void);
+s32 script_op_anim2d_scale(void);
+s32 script_op_anim2d_rotate(void);
 s32 script_op_415250_12(void);
 s32 script_op_415250_13(void);
 s32 script_op_415250_14(void);
-s32 script_op_415250_15(void);
-s32 script_op_sound_link(void);
-s32 script_op_415250_17(void);
+s32 script_op_anim2d_move_to_actor(void);
+s32 script_op_anim2d_set_parent(void);
+s32 script_op_anim2d_clear_parent(void);
 s32 script_op_415250_18(void);
 s32 script_op_415250_19(void);
-s32 script_op_415250_20(void);
-s32 script_op_415250_21(void);
+s32 script_op_anim2d_set_speed(void);
+s32 script_op_anim2d_fade_color(void);
 s32 script_op_415250_22(void);
 s32 script_op_415250_23(void);
-s32 script_op_sound_setdata(void);
-s32 script_op_sound_testdata_jump(void);
-s32 script_op_415250_26(void);
+s32 script_op_anim2d_set_var(void);
+s32 script_op_anim2d_test_var_jump(void);
+s32 script_op_anim2d_wait_var(void);
 s32 script_op_415250_27(void);
 s32 script_op_415250_28(void);
-s32 script_op_415250_29(void);
+s32 script_op_anim2d_borrow_object(void);
 s32 script_op_415250_30(void);
 s32 script_op_415250_31(void);
-s32 script_op_415250_32(void);
-s32 script_op_415250_33(void);
-s32 script_op_415250_34(void);
+s32 script_op_anim2d_exists_jump(void);
+s32 script_op_anim2d_test_time_jump(void);
+s32 script_op_anim2d_wait_time(void);
 void layer2d_unit_setup(Layer2DUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
 s32 stage_find_id(void *stage, s32 id, s32 start);
 extern void *g_stage;
@@ -98,21 +98,21 @@ typedef struct UnkBank {
     /* 0xC */ UnkBankEntry entries[24];
 } UnkBank;
 
-/* The 0xC4-byte object at D_00503A40 (view, as game_36EB00's UnkKeyMgr): sound objects. */
-typedef struct UnkKeyItem {
+/* The 0xC4-byte object at g_anim2d (view, as game_36EB00's Anim2DMgr): sound objects. */
+typedef struct Anim2D {
     /* 0x00 */ char pad00[0xE0];
     /* 0xE0 */ s32 handle; /* a load handle (script_op_415250_0) */
-} UnkKeyItem;
+} Anim2D;
 
-typedef struct UnkKeyMgr {
-    /* 0x00 */ UnkKeyItem *items[32];
-} UnkKeyMgr;
+typedef struct Anim2DMgr {
+    /* 0x00 */ Anim2D *items[32];
+} Anim2DMgr;
 
 extern "C" {
 
 extern UnkBank *D_005032D0;
-extern UnkKeyMgr *D_00503A40;
-void func_003774C0(UnkKeyMgr *mgr, s32 index);
+extern Anim2DMgr *g_anim2d;
+void func_003774C0(Anim2DMgr *mgr, s32 index);
 
 void image2d_set_visible(UnkBankEntry *entry, s32 value);
 void image2d_set_level(UnkBankEntry *entry, u16 value);
@@ -132,8 +132,8 @@ s32 script_op_4151F0_2(void); s32 script_op_4151F0_3(void); s32 script_op_4151F0
 s32 script_op_4151F0_6(void); s32 script_op_4151F0_7(void); s32 script_op_4151F0_8(void); s32 script_op_4151F0_9(void);
 s32 script_op_4151F0_10(void); s32 script_op_4151F0_11(void); s32 script_op_4151F0_12(void); s32 script_op_4151F0_13(void);
 s32 script_op_4151F0_14(void); s32 script_op_4151F0_15(void); s32 script_op_4151F0_16(void); s32 script_op_4151F0_17(void);
-s32 func_002BAC90(void); s32 func_002BACC0(void); s32 script_op_sound(void); s32 script_op_415250_0(void);
-s32 script_op_415250_1(void);
+s32 func_002BAC90(void); s32 func_002BACC0(void); s32 script_op_anim2d(void); s32 script_op_415250_0(void);
+s32 script_op_anim2d_free(void);
 }
 
 /* Misses on the 0.0f register and two load orders (docs/hard-functions.md). */
@@ -1027,36 +1027,36 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002BACC0);
 
 #ifdef NON_MATCHING
 /* The 35 sound and model sub-opcodes, from a local copy of the table D_00415250. */
-s32 script_op_sound(void) {
+s32 script_op_anim2d(void) {
     s32 (*steps[35])(void) = {
-        script_op_415250_0, script_op_415250_1, script_op_sound_start, script_op_415250_3,
-        script_op_sound_enable, script_op_415250_5, script_op_415250_6, script_op_415250_7,
-        script_op_415250_8, script_op_415250_9, script_op_415250_10, script_op_415250_11,
-        script_op_415250_12, script_op_415250_13, script_op_415250_14, script_op_415250_15,
-        script_op_sound_link, script_op_415250_17, script_op_415250_18, script_op_415250_19,
-        script_op_415250_20, script_op_415250_21, script_op_415250_22, script_op_415250_23,
-        script_op_sound_setdata, script_op_sound_testdata_jump, script_op_415250_26, script_op_415250_27,
-        script_op_415250_28, script_op_415250_29, script_op_415250_30, script_op_415250_31,
-        script_op_415250_32, script_op_415250_33, script_op_415250_34,
+        script_op_415250_0, script_op_anim2d_free, script_op_anim2d_start, script_op_415250_3,
+        script_op_anim2d_enable, script_op_415250_5, script_op_415250_6, script_op_415250_7,
+        script_op_415250_8, script_op_anim2d_move, script_op_anim2d_scale, script_op_anim2d_rotate,
+        script_op_415250_12, script_op_415250_13, script_op_415250_14, script_op_anim2d_move_to_actor,
+        script_op_anim2d_set_parent, script_op_anim2d_clear_parent, script_op_415250_18, script_op_415250_19,
+        script_op_anim2d_set_speed, script_op_anim2d_fade_color, script_op_415250_22, script_op_415250_23,
+        script_op_anim2d_set_var, script_op_anim2d_test_var_jump, script_op_anim2d_wait_var, script_op_415250_27,
+        script_op_415250_28, script_op_anim2d_borrow_object, script_op_415250_30, script_op_415250_31,
+        script_op_anim2d_exists_jump, script_op_anim2d_test_time_jump, script_op_anim2d_wait_time,
     };
     return steps[g_script_data.args[0]]();
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_sound);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_anim2d);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415250_0);
 
 #ifdef NON_MATCHING
-s32 script_op_415250_1(void) {
+s32 script_op_anim2d_free(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = op[0];
-    if (D_00503A40->items[index] != NULL ? true : false) {
-        func_003774C0(D_00503A40, index);
+    if (g_anim2d->items[index] != NULL ? true : false) {
+        func_003774C0(g_anim2d, index);
     }
     g_script_data.pos += 1;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415250_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_anim2d_free);
 #endif

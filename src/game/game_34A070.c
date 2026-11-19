@@ -22,14 +22,14 @@ extern u8 D_00424270[];
 extern u8 D_00424280[];
 extern s8 D_004215D0[];
 extern s8 D_004215F0[];
-void func_0038D180(UnkActor *actor, u16 id, s32 arg2);
+void actor_set_card(UnkActor *actor, u16 id, s32 arg2);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FBE0(UnkActor *actor, s32 arg1);
-void func_00390F30(UnkActor *actor);
-void func_0038D3B0(UnkActor *actor);
+void actor_effect_apply(UnkActor *actor);
+void actor_clamp_stats(UnkActor *actor);
 }
 extern "C" {
-s32 func_00393370(UnkActor *actor);
+s32 actor_cell_rule_result(UnkActor *actor);
 }
 extern "C" {
 extern u16 D_005051A8;
@@ -42,7 +42,7 @@ extern u8 D_00424260[];
 extern "C" {
 extern u8 D_005051C4;
 }
-/* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
+/* A 0x1C-byte card record of g_card_data (view; game_2E1850). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ u16 unk04;
@@ -70,7 +70,7 @@ s32 flag_test(u16 flag);
 void *operator_new(u32 size);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
-extern UnkCardStats D_00417800[];
+extern UnkCardStats g_card_data[];
 extern UnkShopItem *D_004934B0;
 extern u8 D_004933B0[];
 extern u8 D_00490680[];
@@ -638,7 +638,7 @@ void *__ct__12UnkActorBaseFv(u8 *object);
 void __ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
 void func_0038C590(UnkActor *actor, s32 arg1);
-s32 func_00391510(UnkActor *actor);
+s32 actor_level_reached(UnkActor *actor);
 }
 s32 func_0034DD40(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
@@ -679,7 +679,7 @@ s32 func_0034DD40(MsgBuf *pkt) {
     oldLevel = actor->info->level;
     copy->info->level = oldLevel + 1;
     func_0038C590(copy, 0);
-    if (type != 0 && func_00391510(actor) == 0 && func_00391510(copy) != 0) {
+    if (type != 0 && actor_level_reached(actor) == 0 && actor_level_reached(copy) != 0) {
         pkt->data[pkt->writePos++] = 0;
         msg_buf_put_u16(pkt, record);
         __dt__7IntListFv(tmp.list, -1);
@@ -898,11 +898,11 @@ s32 func_003500B0(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[g_selected_actor];
     s32 n;
 
-    func_0038D180(actor, actor->info->id, 0);
+    actor_set_card(actor, actor->info->id, 0);
     func_0038DF20(actor, D_0048FF2E, 0);
     func_0038FBE0(actor, 1);
-    func_00390F30(actor);
-    func_0038D3B0(actor);
+    actor_effect_apply(actor);
+    actor_clamp_stats(actor);
     pkt->data[pkt->writePos++] = 0xA;
     n = (s8)actor->info->level;
     pkt->data[pkt->writePos++] = n + 0x56;
@@ -931,7 +931,7 @@ s32 func_003500B0(MsgBuf *pkt) {
 }
 
 /* func_003500B0's status line for a level-1 copy of actor g_selected_actor at its position, as the
- * card func_00393370 picks for it (a stack actor). */
+ * card actor_cell_rule_result picks for it (a stack actor). */
 s32 func_00350380(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
     UnkActor *actor = &g_board_actors[g_selected_actor];
@@ -942,7 +942,7 @@ s32 func_00350380(MsgBuf *pkt) {
     __ct__12UnkActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     copy = (UnkActor *)&tmp;
-    id = func_00393370(actor);
+    id = actor_cell_rule_result(actor);
     tmp.info = &tmp.infoData;
     tmp.pos[0] = actor->cur.pos.x;
     tmp.pos[1] = actor->cur.pos.y;
@@ -952,10 +952,10 @@ s32 func_00350380(MsgBuf *pkt) {
     tmp.info->exp = 0;
     tmp.info->owner = actor->info->owner;
     tmp.info->bits10.bit3 = 0;
-    func_0038D180(copy, id, 1);
+    actor_set_card(copy, id, 1);
     func_0038DF20(copy, D_0048FF2E, 0);
     func_0038FBE0(copy, 1);
-    func_0038D3B0(copy);
+    actor_clamp_stats(copy);
     pkt->data[pkt->writePos++] = 0xB;
     n = (s8)tmp.info->level;
     pkt->data[pkt->writePos++] = n + 0x56;
@@ -1002,12 +1002,12 @@ s32 func_003506F0(MsgBuf *pkt) {
     memcpy(tmp.info, actor->info, 0x24);
     tmp.info->level = 1;
     tmp.info->exp = 0;
-    func_0038D180(copy, id, 0);
+    actor_set_card(copy, id, 0);
     func_0038DF20(copy, D_0048FF2E, 0);
     func_002B03F0(copy, &g_board_actors[D_00503230.current], 0, 0);
     func_0038FBE0(copy, 1);
-    func_00390F30(copy);
-    func_0038D3B0(copy);
+    actor_effect_apply(copy);
+    actor_clamp_stats(copy);
     pkt->data[pkt->writePos++] = 0xB;
     n = (s8)tmp.info->level;
     pkt->data[pkt->writePos++] = n + 0x56;
@@ -1162,7 +1162,7 @@ s32 func_00351DC0(MsgBuf *pkt) {
     UnkCardStats *card;
     u16 id = D_004934B0[D_004933B0[g_actor_set.menu.index]].id;
     pkt->data[pkt->writePos++] = 0;
-    card = &D_00417800[id];
+    card = &g_card_data[id];
     {
         s32 code = (s8)id;
         pkt->data[pkt->writePos++] = code - 0xFE;
@@ -1234,8 +1234,8 @@ s32 func_00352C20(MsgBuf *pkt) {
     tmp.info->exp = 0;
     tmp.info->owner = 0;
     tmp.info->bits10.bit3 = 0;
-    func_0038D180(actor, id, 1);
-    func_0038D3B0(actor);
+    actor_set_card(actor, id, 1);
+    actor_clamp_stats(actor);
     pkt->data[pkt->writePos++] = 0xA;
     n = (s8)tmp.info->level;
     pkt->data[pkt->writePos++] = n + 0x56;
@@ -1330,8 +1330,8 @@ s32 func_00353810(MsgBuf *pkt) {
     tmp.info->owner = 0;
     tmp.info->bits10.bit3 = 0;
     actor = (UnkActor *)&tmp;
-    func_0038D180(actor, id / 5, 1);
-    func_0038D3B0(actor);
+    actor_set_card(actor, id / 5, 1);
+    actor_clamp_stats(actor);
     pkt->data[pkt->writePos++] = 0xA;
     n = (s8)tmp.info->level;
     pkt->data[pkt->writePos++] = n + 0x56;

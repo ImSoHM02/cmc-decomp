@@ -11,7 +11,7 @@
  * deck and card lists (docs/game-engine.md, "Event scripts"). Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C" here. */
 
-/* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
+/* A 0x1C-byte card record of g_card_data (view; game_2E1850). */
 typedef struct UnkCardStats {
     /* 0x00 */ char pad00[0x1B];
     /* 0x1B */ u8 unk1B;
@@ -38,7 +38,7 @@ typedef struct UnkSavedState {
 
 extern "C" {
 
-extern UnkCardStats D_00417800[];
+extern UnkCardStats g_card_data[];
 extern UnkCardScale D_00419A40[];
 extern u16 D_00417590[][6];
 extern u16 D_004175E0[][6];
@@ -88,7 +88,7 @@ s32 bitset_test(u8 *bits, u16 bit);
 s32 actor_resolve_code(s32 code, s32 start);
 void func_00364420(u8 slot);
 void func_0036D760(u8 arg0, s16 arg1, u8 arg2);
-void func_00396DE0(void);
+void actors_clear_marks(void);
 
 
 s32 script_op_4174A0_17(void); s32 script_op_4174A0_18(void); s32 script_op_4174A0_19(void); s32 script_op_4174A0_20(void);
@@ -336,8 +336,8 @@ extern s8 D_004934EC;
 void *__ct__12UnkActorBaseFv(u8 *object);
 void __ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
-void func_00393A00(UnkActor *actor, s32 level);
-void func_0038D180(UnkActor *actor, s32 id, s32 arg2);
+void actor_set_level(UnkActor *actor, s32 level);
+void actor_set_card(UnkActor *actor, s32 id, s32 arg2);
 }
 /* script_op_4174A0_32's stack actor: the actor (__ct__12UnkActorBaseFv sets it up) and its info record. */
 typedef struct UnkActorTemp {
@@ -380,10 +380,10 @@ s32 script_op_4174A0_32(void) {
         for (i = 0; i < 50; i++) {
             if (((UnkBattleState *)D_00493350.cur[side])->items[i].present && !((UnkBattleState *)D_00493350.cur[side])->items[i].unk0_14) {
                 actor->info->owner = side;
-                func_00393A00(actor, ((UnkBattleState *)D_00493350.cur[side])->items[i].level);
+                actor_set_level(actor, ((UnkBattleState *)D_00493350.cur[side])->items[i].level);
                 actor->info->exp = ((UnkBattleState *)D_00493350.cur[side])->items[i].unk2_4;
                 actor->info->bits10.bit3 = 0;
-                func_0038D180(actor, ((UnkBattleState *)D_00493350.cur[side])->items[i].id, 1);
+                actor_set_card(actor, ((UnkBattleState *)D_00493350.cur[side])->items[i].id, 1);
                 if (actor->unk158 < min) {
                     min = actor->unk158;
                 }
@@ -1186,7 +1186,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_17);
 s32 script_next_player(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 side;
-    func_00396DE0();
+    actors_clear_marks();
     g_battle_state.vars.side += 1;
     g_battle_state.vars.side &= 1;
     if (g_battle_state.vars.side == g_battle_state.vars.bits18A.bit0) {
@@ -1290,7 +1290,7 @@ s32 script_op_4594B0_25(void) {
         slot = actor_resolve_code(0xFB, 0);
     }
     actor = &g_board_actors[slot];
-    stats = &D_00417800[actor->info->id];
+    stats = &g_card_data[actor->info->id];
     value = stats->unk1B;
     if (value == 0) {
         g_script_data.regs[0].w = 0xB0;

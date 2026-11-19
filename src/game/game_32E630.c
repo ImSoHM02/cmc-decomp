@@ -322,7 +322,7 @@ UnkAnimState *anim_track_last_state(AnimTrack *track);
 UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref);
 UnkSceneList *func_001E8A50(s32 arg0);
 void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
-void func_00337D00(UnkScene *scene, UnkSceneList *list);
+void scene_lighting_off(UnkScene *scene, UnkSceneList *list);
 s32 attrlist_remove_type(UnkSceneNode *node, void *meta);
 void func_00315FF0(UnkSceneNode *node, s32 mode);
 igLightStateAttr *func_00325530(UnkLight *light);
@@ -1327,7 +1327,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
  * node's first child, holding the global light's state (func_00325530 on the first light of
  * D_004869B8) and the scene's first light's state at 0x38, made on first use and pointed at
  * that light (the inline form of func_00325530). */
-void func_00337D00(UnkScene *scene, UnkSceneList *list) {
+void scene_lighting_off(UnkScene *scene, UnkSceneList *list) {
     s32 i;
 
     for (i = 0; i < list->count; i++) {
@@ -1354,7 +1354,7 @@ void func_00337D00(UnkScene *scene, UnkSceneList *list) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337D00);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_lighting_off);
 #endif
 
 /* Builds a scene's render list for the object in `ref` (func_00337A60 fills it with the
@@ -1367,7 +1367,7 @@ UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref) {
     D_00503280 = 1;
     func_00337A60(ref->_ptr, list, scene->flags);
     if (list->count != 0) {
-        func_00337D00(scene, list);
+        scene_lighting_off(scene, list);
         if (list->nodes[0] == ref->_ptr) {
             child = ref->_ptr->child(0);
             if (child != NULL) {

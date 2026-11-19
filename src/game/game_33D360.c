@@ -1050,10 +1050,10 @@ extern "C" void image2d_load_or_copy(UnkRec33D *rec, s32 handle, u32 *id, s32 ar
 /* Frees the object at slot `index` of the bank (image2d_free). */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340150);
 
-/* Called by sound_start_bank01 and func_00371350 on the bank; not read yet. */
+/* Called by anim2d_res_create_2d and anim2d_inst_create_2d on the bank; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003401E0);
 
-/* Called by script opcode script_op_415250_29; not read yet. */
+/* Called by script opcode script_op_anim2d_borrow_object; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340270);
 
 /* NonMatching: the game makes 0xE000 with `li` and an `and` for the first test (ours `andi`); see docs/hard-functions.md */

@@ -130,7 +130,7 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
 - **Inline functions.** MWCC 2.3-991202 binds an out-of-line inline copy with ELF binding 13
   (processor-specific), which GNU ld reads as GLOBAL; `tools/cc.py` makes it WEAK, the
   Metrowerks linker's one-copy rule, before dead-stripping. A function the original defines
-  `inline` after earlier functions call it (`sound_start_bank2`) is emitted only where C calls it
+  `inline` after earlier functions call it (`anim2d_res_create_anim`) is emitted only where C calls it
   out of line; while that caller is still `INCLUDE_ASM`, `tools/cc.py` compiles a copy of the
   file with a reference to the function after the `INCLUDE_ASM` line (a data object it then
   drops), so the copy is emitted in the caller's place. Without it the link fails with

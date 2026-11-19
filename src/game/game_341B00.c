@@ -33,7 +33,7 @@ Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
 s32 func_003270B0(void);
 void func_00393C50(void);
 s32 func_003919D0(UnkActor *actor);
-s32 func_00393540(UnkActor *actor);
+s32 actor_cell_rule_met(UnkActor *actor);
 }
 extern "C" void func_0014F780(void *p);
 
@@ -333,7 +333,7 @@ extern "C" void msg_field_command_menu(MsgBuf *pkt) {
         }
         info = actor->info;
         if (!info->bits11.bit1 && info->fields11b.kind != 3 && over == 0 &&
-            func_00393540(actor)) {
+            actor_cell_rule_met(actor)) {
             g_command_menu_entries |= 0x40;
             g_command_menu_count++;
         }

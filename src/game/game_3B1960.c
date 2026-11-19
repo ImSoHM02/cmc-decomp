@@ -85,7 +85,7 @@ void flag_set(u16 flag);
 void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
-void func_0039B9F0(u8 actor, u16 id, u8 level, u8 exp);
+void battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
 void func_00393C50(void);
 void *__nw__FUi(u32 size);
 void func_003B8750(UnkLoader *loader);
@@ -426,8 +426,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_24);
 
 extern "C" {
 extern u16 D_005051AC;
-s32 func_00393370(UnkActor *actor);
-void func_0038D3B0(UnkActor *actor);
+s32 actor_cell_rule_result(UnkActor *actor);
+void actor_clamp_stats(UnkActor *actor);
 s32 script_op_424660_25(void);
 }
 /* The item number of each card record (UnkBattleCard::unk4 from g_battle_state.cards[0]). */
@@ -446,11 +446,11 @@ extern s32 D_0048FDB8;
 extern s32 D_0048FDBC;
 extern UnkCardItem3B4 D_0048FF7C[];
 extern UnkBattleState *D_00493350[2];
-void func_0038D180(UnkActor *actor, u32 id, s32 arg2);
+void actor_set_card(UnkActor *actor, u32 id, s32 arg2);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FBE0(UnkActor *actor, s32 arg1);
-void func_0039B130(u16 actor);
-void func_0039B390(u8 actor, u16 id, u8 level, u8 exp);
+void battle_card_remove(u16 actor);
+void battle_card_add(u8 actor, u16 id, u8 level, u8 exp);
 s32 script_op_424660_32(void);
 }
 
@@ -462,13 +462,13 @@ s32 script_op_424660_25(void) {
     u8 side;
 
     actor = &g_board_actors[g_selected_actor];
-    id = func_00393370(actor);
+    id = actor_cell_rule_result(actor);
     side = g_battle_player;
     D_005051AC = actor->unk140;
     found = false;
     actor->info->level = 1;
     actor->info->exp = 0;
-    func_0038D180(actor, id, 1);
+    actor_set_card(actor, id, 1);
     func_0038DF20(actor, D_0048FF2E, 0);
     func_0038FBE0(actor, 1);
     actor->info->unk0C = actor->unk13C;
@@ -480,7 +480,7 @@ s32 script_op_424660_25(void) {
     actor->info->unk1A = 0;
     actor->info->unk1C = 0;
     actor->info->fields11.state = 0;
-    func_0038D3B0(actor);
+    actor_clamp_stats(actor);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
         UnkBattleState *state = D_00493350[side];
         UnkBattleItem *item = &state->items[D_0048FF7C[g_selected_actor].item];
@@ -488,8 +488,8 @@ s32 script_op_424660_25(void) {
             found = true;
         }
     }
-    func_0039B130(g_selected_actor);
-    func_0039B390(g_selected_actor, id, 1, 0);
+    battle_card_remove(g_selected_actor);
+    battle_card_add(g_selected_actor, id, 1, 0);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
         UnkBattleState *state = D_00493350[side];
         s32 k = D_0048FF7C[g_selected_actor].item;
@@ -531,7 +531,7 @@ s32 script_op_424660_27(void) {
     u8 id = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor = &g_board_actors[id];
     UnkActorInfo *info = actor->info;
-    func_0039B9F0(id, info->id, info->level, info->exp);
+    battle_card_set_level(id, info->id, info->level, info->exp);
     g_script_data.pos += 1;
     return 1;
 }
@@ -673,7 +673,7 @@ s32 script_op_424660_32(void) {
 
     actor->info->level = 1;
     actor->info->exp = 0;
-    func_0038D180(actor, id, 1);
+    actor_set_card(actor, id, 1);
     func_0038DF20(actor, D_0048FF2E, 0);
     func_0038FBE0(actor, 1);
     actor->info->hp = actor->unk138;
@@ -691,9 +691,9 @@ s32 script_op_424660_32(void) {
                 found = true;
             }
         }
-        func_0039B130(D_005041A0.actors[i]);
+        battle_card_remove(D_005041A0.actors[i]);
     }
-    func_0039B390(g_current_actor, id, 1, 0);
+    battle_card_add(g_current_actor, id, 1, 0);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
         UnkBattleState *state = D_00493350[side];
         s32 k = D_0048FF7C[g_current_actor].item;

@@ -14,11 +14,11 @@
 #include "game/options.h"
 #include "game/placement.h"
 extern "C" u8 D_004933B0[];
-extern "C" void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
+extern "C" void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 extern "C" s32 func_003937C0(UnkActor *actor, s32 id);
 extern "C" s32 func_00393950(UnkActor *actor, u16 id);
 extern "C" UnkBattleState *D_00493350[2];
-extern "C" u8 D_00417800[][0x1C];
+extern "C" u8 g_card_data[][0x1C];
 extern "C" u64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 flag_get_number(u16 first, u16 count);
@@ -345,7 +345,7 @@ extern "C" s32 script_op_actor_create(void) {
         card->id = 0x115;
         g_script_data.regs[1].w = func_003937C0(actor, 0x115);
     } else {
-        func_0038D180(actor, g_battle_state.cards[slot].id, 1);
+        actor_set_card(actor, g_battle_state.cards[slot].id, 1);
         g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
     }
     g_script_data.regs[2].w = slot / 16;
@@ -1168,7 +1168,7 @@ extern "C" s32 script_op_random_jump(void) {
 }
 
 extern "C" void board_destroy(void);
-extern "C" void func_0036EB50(void);
+extern "C" void anim2d_mgr_destroy(void);
 extern "C" void func_00305A90(void);
 extern "C" void image2d_bank_delete(void);
 extern "C" void layer2d_destroy(void);
@@ -1180,7 +1180,7 @@ extern "C" void scene_objects_create(void);
 extern "C" void layer2d_create(void);
 extern "C" void image2d_bank_create(void);
 extern "C" void func_00305A30(void);
-extern "C" void func_0036EB00(void);
+extern "C" void anim2d_mgr_create(void);
 extern "C" void board_recreate(void);
 extern "C" void *g_scene;
 extern "C" u8 g_pads;
@@ -1196,7 +1196,7 @@ extern "C" s32 script_op_scene_rebuild(void) {
     switch (step) {
     case 0:
         board_destroy();
-        func_0036EB50();
+        anim2d_mgr_destroy();
         func_00305A90();
         image2d_bank_delete();
         layer2d_destroy();
@@ -1236,7 +1236,7 @@ extern "C" s32 script_op_scene_rebuild(void) {
         layer2d_create();
         image2d_bank_create();
         func_00305A30();
-        func_0036EB00();
+        anim2d_mgr_create();
         board_recreate();
         g_script_data.step++;
         break;

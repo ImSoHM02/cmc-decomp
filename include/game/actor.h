@@ -289,8 +289,8 @@ inline u16 Actor_cardRecordId(UnkActor *actor) {
     return id;
 }
 
-/* The same card record, reading `actor->info` again for the level (func_00391510,
- * func_00396F00 and func_003916E0 in game_38C400; func_00364D60 and func_00364ED0 in
+/* The same card record, reading `actor->info` again for the level (actor_level_reached,
+ * actor_card_mask_allows and func_003916E0 in game_38C400; func_00364D60 and func_00364ED0 in
  * game_35A5E0; game_3AC190). */
 static inline u16 Actor_cardId(UnkActor *actor) {
     u16 id = actor->info->id;

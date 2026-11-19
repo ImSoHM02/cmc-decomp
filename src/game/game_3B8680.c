@@ -136,8 +136,8 @@ void func_003BBC40(void);
  s32 func_003B8750(void); s32 func_003B8AF0(UnkFileQueue *q, UnkFileReq *req); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
 s32 func_003B8D80(UnkFileQueue *q, UnkFileReq *out, s32 n); s32 func_003B8E30(UnkFileQueue *q, UnkFileReq *req, s32 pending); s32 func_003B8F60(void);
    
- s32 func_003B9450(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B9880(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B99D0(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t);
- s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t);
+ s32 func_003B9450(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B9880(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 func_003B99D0(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t);
+ s32 func_003B9F20(Anim2D *owner, u32 value, u32 arg, s32 time, f32 t); s32 func_003B9FA0(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA0B0(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t);
 s32 func_003BA1B0(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA2D0(s32 msg, u32 value, s32 time, f32 t);  
   s32 func_003BA610(s32 msg, u32 value, s32 time, f32 t); s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t);
 s32 func_003BAAB0(s32 code, u32 msg, s32 value); UnkAudioBufs *func_003BABE0(UnkAudioBufs *self);  
@@ -360,7 +360,7 @@ void func_003B9430(void) {
 void func_003B9440(void) {
 }
 
-s32 func_003B9450(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
+s32 func_003B9450(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     switch (msg) {
     case 0:
         return func_003B9880(owner, msg, value, time, t);
@@ -469,7 +469,7 @@ s32 func_003B9450(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
 /* Message handler: sets the bits 0x800000/0x200000 (value bit 0, taking the speed t when 0x800000
  * was clear), 0x400000 (bit 1), 4 (bit 2) and 8 (bit 3) of the battle's message window (2 when
  * the battle has object 2, else 3), unless the owner has flag 0x200000. */
-s32 func_003B9880(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
+s32 func_003B9880(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     MsgWindow *win;
 
     if (time > 0) {
@@ -514,20 +514,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B99D0);
 
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time) {
     s32 now = time <= 0;
-    if (mask != D_00503A40->data[6]) {
+    if (mask != g_anim2d->data[6]) {
         if (now != 0) {
             func_00373B40(owner, 0x200000, 1);
         } else {
             func_00373B40(owner, 0x200000, 0);
-            D_00503A40->data[0] = -1;
-            D_00503A40->data[2] = -1;
+            g_anim2d->data[0] = -1;
+            g_anim2d->data[2] = -1;
         }
     }
     return 1;
 }
 
 #ifdef NON_MATCHING
-s32 func_003B9F20(UnkKeyItem *owner, u32 value, u32 arg, s32 time, f32 t) {
+s32 func_003B9F20(Anim2D *owner, u32 value, u32 arg, s32 time, f32 t) {
     s32 now = time <= 0;
     if (arg & 1) {
         if (now) {
@@ -547,7 +547,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9F20);
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9FA0);
 
 #ifdef NON_MATCHING
-s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t) {
+s32 func_003BA0B0(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t) {
     UnkRGBA color;
     s32 hi = (u16)(rgba >> 16);
     s32 lo = (u16)rgba;

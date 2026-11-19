@@ -134,7 +134,7 @@ void func_002FF330(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
 void *__ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
-void func_0038D180(UnkTempActor *actor, s32 id, s32 arg);
+void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
 void *func_002B0730(UnkPose *pose);
 void func_002B0870(UnkCamNode *cam, void *angles, s32 time, s32 mode);
 void func_002B2860(UnkCamNode *cam, s32 time, s32 mode, f32 value);
@@ -144,7 +144,7 @@ void camera_set_state(u8 mode, s32 arg);
 void func_003A4780(UnkPanelItem *item, s32 arg);
 void func_003A4A80(UnkPanelItem *item);
 void func_003A4AE0(UnkPanelItem *item);
-UnkPanelList *func_003A4B00(UnkPanelList *list);
+UnkPanelList *hit_area_clear(UnkPanelList *list);
 void func_003A4B30(UnkPanelList *list, s32 arg);
 void func_003A4BC0(UnkPanelList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g, s32 h, s32 i);
 void func_003A4CC0(UnkPanelList *list, u8 a, u8 b, u8 *script);
@@ -485,7 +485,7 @@ s32 script_op_424590_3(void) {
                 if (actor->flags & 1) {
                     s32 z = (u8)(actor->cur.pos.z / 10.0f);
                     if ((u8)cellX == (u8)(u32)(actor->cur.pos.x / 10.0f) && (u8)cellZ == (u8)z) {
-                        func_0038D180(&temp, id + 0x12D, 1);
+                        actor_set_card(&temp, id + 0x12D, 1);
                         temp.pos.x = actor->cur.pos.x;
                         temp.pos.y = actor->cur.pos.y;
                         temp.pos.z = actor->cur.pos.z;
@@ -619,7 +619,7 @@ s32 script_op_424590_7(void) {
     __ct__7IntListFv(temp.list);
     temp.info = &temp.infoData;
     target = &g_board_actors[D_00503230.selected];
-    func_0038D180(&temp, *op + 0x12D, 1);
+    actor_set_card(&temp, *op + 0x12D, 1);
     temp.pos.x = target->cur.pos.x;
     temp.pos.y = target->cur.pos.y;
     temp.pos.z = target->cur.pos.z;
@@ -696,7 +696,7 @@ s32 script_op_424610_0(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         UnkPanelList *list = (UnkPanelList *)__nw__FUi(0x108);
         if (list != NULL) {
-            list = func_003A4B00(list);
+            list = hit_area_clear(list);
         }
         D_005055B8 = list;
     } else {
@@ -1092,15 +1092,15 @@ s32 script_op_424660_0(void) {
     return 1;
 }
 
-/* A 0x1C-byte card record of D_00417800 (view; game_2E1850). */
+/* A 0x1C-byte card record of g_card_data (view; game_2E1850). */
 typedef struct UnkCardExp {
     /* 0x00 */ char pad00[0x15];
     /* 0x15 */ u8 exp; /* the experience a defeated card gives */
     /* 0x16 */ char pad16[6];
 } UnkCardExp;
-extern "C" UnkCardExp D_00417800[];
+extern "C" UnkCardExp g_card_data[];
 extern "C" s32 func_0038C510(s8 diff, u16 value);
-extern "C" void func_0039AFA0(UnkActor *actor, u16 amount);
+extern "C" void actor_add_exp(UnkActor *actor, u16 amount);
 
 s32 script_op_424660_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1132,12 +1132,12 @@ s32 script_op_424660_1(void) {
             g_script_data.pos += 1;
             return 1;
         }
-        card = &D_00417800[otherInfo->id];
+        card = &g_card_data[otherInfo->id];
         if (state->damage != 0 && state->hit) {
             if (state->knockedOut != 0) {
-                func_0039AFA0(actor, func_0038C510(otherInfo->level - info->level, card->exp));
+                actor_add_exp(actor, func_0038C510(otherInfo->level - info->level, card->exp));
             } else {
-                func_0039AFA0(actor, func_0038C510(otherInfo->level - info->level, card->exp / 10));
+                actor_add_exp(actor, func_0038C510(otherInfo->level - info->level, card->exp / 10));
             }
         }
         g_selected_actor = actor - g_board_actors;
@@ -1158,12 +1158,12 @@ s32 script_op_424660_1(void) {
             g_script_data.pos += 1;
             return 1;
         }
-        card = &D_00417800[other->info->id];
+        card = &g_card_data[other->info->id];
         if (state->damage != 0 && state->unk0A != 0 && state->hit) {
             if (state->bit14_3) {
-                func_0039AFA0(actor, func_0038C510(other->info->level - actor->info->level, card->exp));
+                actor_add_exp(actor, func_0038C510(other->info->level - actor->info->level, card->exp));
             } else {
-                func_0039AFA0(actor, func_0038C510(other->info->level - actor->info->level, card->exp / 10));
+                actor_add_exp(actor, func_0038C510(other->info->level - actor->info->level, card->exp / 10));
             }
         }
         g_selected_actor = actor - g_board_actors;

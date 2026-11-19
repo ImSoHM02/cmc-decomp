@@ -989,7 +989,7 @@ extern "C" bool func_002A9B80(void) {
 
 #ifdef NON_MATCHING
 extern "C" {
-extern void *D_00503A40;
+extern void *g_anim2d;
 extern void *g_camera_nodes;
 extern void *g_fog_set;
 extern void *g_stage;
@@ -1010,8 +1010,8 @@ void scene_lights_update(void);
 /* The per-frame updates of the systems that exist, then clears the low byte of unk18474 when it
  * has bits other than 0x20, flags bit 16 is clear (func_002A9B80) and unk185BF is 0. */
 extern "C" void game_systems_update(void) {
-    if (D_00503A40 != NULL) {
-        func_003776C0(D_00503A40);
+    if (g_anim2d != NULL) {
+        func_003776C0(g_anim2d);
     }
     if (g_camera_nodes != NULL) {
         func_002B4A40(g_camera_nodes);

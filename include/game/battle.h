@@ -70,9 +70,9 @@ typedef struct UnkPlayer {
     /* 0x12 */ u8 unk12;
     /* 0x13 */ u8 unk13;
     /* 0x14 */ u8 unk14;
-    /* 0x15 */ u8 unk15; /* a count func_0039F910 raises up to a limit of D_00417640 */
+    /* 0x15 */ u8 unk15; /* a count battle_player_timer_update raises up to a limit of D_00417640 */
     /* 0x16 */ char pad16[2];
-    /* 0x18 */ f32 unk18; /* a timer: func_0039F910 adds the frame time g_frame_time */
+    /* 0x18 */ f32 unk18; /* a timer: battle_player_timer_update adds the frame time g_frame_time */
     /* 0x1C */ UnkPlayerBits bits1C;
     /* 0x1D */ u8 unk1D;
     /* 0x1E */ s16 unk1E;
@@ -100,8 +100,8 @@ typedef struct UnkBattleAIParams {
 typedef struct UnkBattleCard {
     /* 0x0 */ u16 flags; /* bit 0: present */
     /* 0x2 */ u8 unk2;
-    /* 0x3 */ u8 exp; /* func_0039B390's fourth argument; copied to the actor's exp (script_op_424B70_1) */
-    /* 0x4 */ u8 unk4; /* func_0039B4A0's result, released with func_0039B190 */
+    /* 0x3 */ u8 exp; /* battle_card_add's fourth argument; copied to the actor's exp (script_op_424B70_1) */
+    /* 0x4 */ u8 unk4; /* battle_item_take's result, released with battle_item_free */
     /* 0x5 */ char pad5;
     /* 0x6 */ u16 level : 4; /* copied to the actor's level (script_op_424B70_1) */
     /* 0x6 */ u16 flag4 : 1; /* set by script_op_424660_20 */
@@ -111,7 +111,7 @@ typedef struct UnkBattleCard {
     /* 0x8 */ u16 unk8;
 } UnkBattleCard;
 
-/* A 4-byte record of the battle state (0x2D8, 50 of them; func_0039B190, func_00393A40). */
+/* A 4-byte record of the battle state (0x2D8, 50 of them; battle_item_free, func_00393A40). */
 typedef struct UnkBattleItem {
     /* 0x0 */ u16 present : 1;
     /* 0x0 */ u16 flag1 : 1;
@@ -124,7 +124,7 @@ typedef struct UnkBattleItem {
     /* 0x2 */ u16 unk2_12 : 4;
 } UnkBattleItem;
 
-/* A 2-byte record of the battle state (0xF08, five per card; func_0039B2B0). */
+/* A 2-byte record of the battle state (0xF08, five per card; battle_part_free). */
 typedef struct UnkBattlePart {
     /* 0x0 */ u16 present : 1;
     /* 0x0 */ u16 unk0_1 : 7;

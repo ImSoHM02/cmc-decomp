@@ -50,12 +50,12 @@ typedef struct UnkCardStats {
     /* 0x11 */ u8 unk11;
     /* 0x12 */ char pad12[0xA];
 } UnkCardStats;
-extern UnkCardStats D_00417800[];
-void func_0038D180(UnkActor *actor, s32 id, s32 arg2);
+extern UnkCardStats g_card_data[];
+void actor_set_card(UnkActor *actor, s32 id, s32 arg2);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FBE0(UnkActor *actor, s32 arg1);
-void func_00390F30(UnkActor *actor);
-void func_0038D3B0(UnkActor *actor);
+void actor_effect_apply(UnkActor *actor);
+void actor_clamp_stats(UnkActor *actor);
 s32 func_00359940(MsgBuf *pkt);
 s32 func_00359B50(MsgBuf *pkt);
 s32 func_0035A050(MsgBuf *pkt);
@@ -288,8 +288,8 @@ s32 func_003543B0(MsgBuf *pkt) {
     copy->info->owner = who;
     copy->info->bits10.bit3 = 0;
     num = id / 5;
-    func_0038D180(copy, num, 1);
-    func_0038D3B0(copy);
+    actor_set_card(copy, num, 1);
+    actor_clamp_stats(copy);
     code = (u16)(num + 30);
     pkt->data[pkt->writePos++] = 0xF0;
     if (code > 0x100) {
@@ -508,8 +508,8 @@ s32 func_00355070(MsgBuf *pkt) {
     copy->info->exp = part->unk0_1;
     copy->info->owner = who;
     copy->info->bits10.bit3 = 0;
-    func_0038D180(copy, id, 1);
-    func_0038D3B0(copy);
+    actor_set_card(copy, id, 1);
+    actor_clamp_stats(copy);
     pkt->data[pkt->writePos++] = g_element_glyph[copy->unk136];
     pkt->data[pkt->writePos++] = D_00424260[copy->unk136];
     msg_buf_put_digits(pkt, copy->info->level, 1);
@@ -1064,7 +1064,7 @@ s32 func_00358790(MsgBuf *pkt) {
     tmp.info->owner = side;
     tmp.info->bits10.bit3 = 0;
     copy = (UnkActor *)&tmp;
-    func_0038D180(copy, (u16)(id / 5), 0);
+    actor_set_card(copy, (u16)(id / 5), 0);
     if (side == 0) {
         pkt->data[pkt->writePos++] = 0x9D;
     } else {
@@ -1241,11 +1241,11 @@ s32 func_00359940(MsgBuf *pkt) {
     s32 x;
     s32 owner;
     if (info->bits10.bit3 == 0) {
-        func_0038D180(actor, (u16)id, 0);
+        actor_set_card(actor, (u16)id, 0);
         func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
-        func_00390F30(actor);
-        func_0038D3B0(actor);
+        actor_effect_apply(actor);
+        actor_clamp_stats(actor);
         owner = (s8)actor->info->owner;
         pkt->data[pkt->writePos++] = owner + 0xA;
         pkt->data[pkt->writePos++] = 0x59;
@@ -1287,11 +1287,11 @@ s32 func_00359B50(MsgBuf *pkt) {
     s32 x;
     s32 owner;
     if (info->bits10.bit3 == 0) {
-        func_0038D180(actor, id, 0);
+        actor_set_card(actor, id, 0);
         func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
-        func_00390F30(actor);
-        func_0038D3B0(actor);
+        actor_effect_apply(actor);
+        actor_clamp_stats(actor);
         owner = (s8)actor->info->owner;
         pkt->data[pkt->writePos++] = owner + 0xA;
         pkt->data[pkt->writePos++] = 0x5A;
@@ -1299,12 +1299,12 @@ s32 func_00359B50(MsgBuf *pkt) {
         msg_buf_put_digits(pkt, actor->unk164, 4);
         diff = actor->unk14C - actor->unk164;
     } else {
-        UnkCardStats *card = &D_00417800[D_00417800[id].unk11 + 0x116];
-        func_0038D180(actor, id, 0);
+        UnkCardStats *card = &g_card_data[g_card_data[id].unk11 + 0x116];
+        actor_set_card(actor, id, 0);
         func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
-        func_00390F30(actor);
-        func_0038D3B0(actor);
+        actor_effect_apply(actor);
+        actor_clamp_stats(actor);
         owner = (s8)actor->info->owner;
         pkt->data[pkt->writePos++] = owner + 0xA;
         pkt->data[pkt->writePos++] = 0x5A;

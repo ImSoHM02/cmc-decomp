@@ -84,7 +84,7 @@ inline void release(void *p) {
 }
 void *operator_new(u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
-extern u8 D_00417800[][0x1C];
+extern u8 g_card_data[][0x1C];
 extern UnkCardRow D_0041AB90[];
 extern UnkAttackNames D_00504090;
 extern UnkAngleTable D_004158C0;
@@ -100,8 +100,8 @@ void func_002B6000(UnkActor *actor, f32 *y);
 s32 func_002B6100(UnkActor *actor, f32 *y, s32 c, f32 d);
 void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void func_00377C20(UnkActor *actor, s32 b, s32 c, s32 d, s32 e);
-s32 func_00391660(UnkActor *actor);
-void func_00396850(UnkActor *actor, s32 b);
+s32 actor_can_pay_cost(UnkActor *actor);
+void actor_dim_if_cannot_act(UnkActor *actor, s32 b);
 f64 sin(f64 x);
 f64 cos(f64 x);
 void func_002B03F0(void *a, void *b, s32 c, s32 d);
@@ -119,7 +119,7 @@ void func_00396940(UnkActor *actor);
 void flag_set(u16 flag);
 void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
-void func_0038D180(UnkActor *actor, s32 id, s32 c);
+void actor_set_card(UnkActor *actor, s32 id, s32 c);
 s32 func_00393950(UnkActor *actor, s32 id);
 void script_start(s32 which);
 void func_002DE860(void);
@@ -310,7 +310,7 @@ s32 script_op_4157B0_31(void) {
     UnkActor *actor;
     StageEntry **entries = g_stage->entries;
     StageEntry *lead = entries[(actor = &g_board_actors[i])->entry];
-    u8 *record = D_00417800[g_battle_state.cards[g_current_actor].id];
+    u8 *record = g_card_data[g_battle_state.cards[g_current_actor].id];
 
     if (i != 0 && i != 0x10 && op[1] == 0) {
         switch (g_script_data.step) {
@@ -443,7 +443,7 @@ s32 script_op_4157B0_33(void) {
     u8 *record;
     UnkActor *actor = &g_board_actors[i];
 
-    record = D_00417800[i];
+    record = g_card_data[i];
 
     if (flag_test(0x43A) != 0) {
         g_script_data.regs[0].w = op[0];
@@ -543,7 +543,7 @@ s32 script_op_4157B0_35(void) {
         for (i = first; i < last; i++) {
             UnkActor *actor = &g_board_actors[i];
 
-            if ((actor->flags & 1) && func_00391660(actor) != 0) {
+            if ((actor->flags & 1) && actor_can_pay_cost(actor) != 0) {
                 actor->fields155.mode = 1;
             }
         }
@@ -551,7 +551,7 @@ s32 script_op_4157B0_35(void) {
         for (i = 0; i < 0x20; i++) {
             UnkActor *actor = &g_board_actors[i];
 
-            if ((actor->flags & 1) && func_00391660(actor) != 0 && actor->fields155.mode != 0) {
+            if ((actor->flags & 1) && actor_can_pay_cost(actor) != 0 && actor->fields155.mode != 0) {
                 actor->fields155.mode = 3;
             }
         }
@@ -561,7 +561,7 @@ s32 script_op_4157B0_35(void) {
             UnkActor *actor = &g_board_actors[i];
 
             if (actor->flags & 1) {
-                func_00396850(actor, 0x1E);
+                actor_dim_if_cannot_act(actor, 0x1E);
             }
         }
     }
@@ -925,12 +925,12 @@ s32 script_op_4157B0_49(void) {
             card = rank + (actor->unk136 << 2) + 0x136;
         }
         if (D_0041AB90[card].unk0_4 == 0) {
-            func_0038D180(actor, g_battle_state.cards[id].id, 1);
+            actor_set_card(actor, g_battle_state.cards[id].id, 1);
             g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
             g_script_data.regs[2].w = actor->info->owner;
             g_script_data.regs[2].w |= 0x80;
         } else {
-            func_0038D180(actor, g_battle_state.cards[id].id, 1);
+            actor_set_card(actor, g_battle_state.cards[id].id, 1);
             g_script_data.regs[1].w = func_003937C0(actor, actor->info->id);
             g_script_data.regs[2].w = actor->info->owner;
             g_script_data.regs[2].w |= 0x80;
@@ -1088,7 +1088,7 @@ s32 script_op_4157B0_56(void) {
     actor = &g_board_actors[i];
 
     g_script_data.regs[0].w = 1;
-    func_0038D180(actor, g_battle_state.cards[i].id, 1);
+    actor_set_card(actor, g_battle_state.cards[i].id, 1);
     actor->info->bits10.bit3 = 1;
     g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
     g_script_data.regs[2].w = actor->info->owner;

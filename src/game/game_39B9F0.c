@@ -21,7 +21,7 @@ typedef struct UnkCardWord {
     u16 unk15 : 1;
 } UnkCardWord;
 
-/* UnkBattleCard with that word (func_0039B9F0). */
+/* UnkBattleCard with that word (battle_card_set_level). */
 typedef struct UnkBattleCardBits {
     /* 0x0 */ u16 flags;
     /* 0x2 */ char pad2[4];
@@ -29,7 +29,7 @@ typedef struct UnkBattleCardBits {
     /* 0x8 */ u16 unk8;
 } UnkBattleCardBits;
 
-/* The object func_003A4FC0 builds: a rectangle, two more halfwords and a list (func_003A5060 tests
+/* The object hit_area_init builds: a rectangle, two more halfwords and a list (func_003A5060 tests
  * a point against it). */
 typedef struct UnkHitArea {
     /* 0x00 */ s16 left;
@@ -42,7 +42,7 @@ typedef struct UnkHitArea {
     /* 0x30 */ u8 unk30;
 } UnkHitArea;
 
-/* A rectangle of four bytes at 0x10 (func_003A4A20 tests a point against it). */
+/* A rectangle of four bytes at 0x10 (byte_rect_contains tests a point against it). */
 typedef struct UnkByteRect {
     /* 0x00 */ char pad00[0x10];
     /* 0x10 */ u8 left;
@@ -173,7 +173,7 @@ s32 flag_test(u16 flag);
 void __dl__FPv(void *p);
 void actor_reset(UnkActor *actor);
 s32 actor_resolve_code(u8 code, s32 arg1);
-void func_0038D180(UnkActor *actor, u16 id, s32 mode);
+void actor_set_card(UnkActor *actor, u16 id, s32 mode);
 s32 func_00393950(UnkActor *actor, u16 id);
 s32 script_op_424320_22(void);
 s32 script_op_424320_23(void);
@@ -181,7 +181,7 @@ s32 func_0039DE40(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
 void func_00305D00(UnkBattleMgr *mgr, u8 side);
 void *memset(void *p, s32 value, u32 size);
 
-s32 func_0039B9F0(s32 index, s32 arg1, s32 level, u8 arg3);
+s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3);
 s32 func_0039BA60(s32 index);
 s32 func_0039BAB0(void);
 s32 script_op_424320_0(void);
@@ -197,22 +197,22 @@ s32 script_op_424320_16(void);
 s32 script_op_424320_18(void);
 s32 script_op_424320_21(void);
 s32 script_op_424320_24(void);
-s32 script_op_424320_25(void);
+s32 script_op_return(void);
 void func_0039FDD0(void);
-s32 func_003A4A20(UnkByteRect *rect, s32 x, s32 y);
+s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y);
 void func_003A4A80(UnkActorSave *save);
 void func_003A4AE0(UnkActorSave *save);
-UnkHitArea *func_003A4B00(UnkHitArea *area);
-UnkHitArea *func_003A4FC0(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
+UnkHitArea *hit_area_clear(UnkHitArea *area);
+UnkHitArea *hit_area_init(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
 void func_003A50D0(UnkHitArea *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
 void func_003A5060(UnkHitArea *area, s32 x, s32 y);
 s32 func_003A55B0(void);
 s32 script_op_4243C0_2(void);
 s32 script_op_4243C0_3(void);
-s32 script_op_424320_1(void); s32 script_op_424320_2(void); s32 script_op_424320_6(void); s32 script_op_424320_8(void);
+s32 script_op_424320_1(void); s32 script_op_pad_edit_points(void); s32 script_op_item_pick(void); s32 script_op_424320_8(void);
 s32 script_op_424320_9(void); s32 script_op_424320_14(void); s32 script_op_424320_15(void); s32 script_op_424320_17(void);
 s32 script_op_424320_19(void); s32 script_op_424320_20(void);  
-s32 script_op_424320_26(void); void func_0039F910(void); void func_0039FAE0(void);
+s32 script_op_424320_26(void); void battle_player_timer_update(void); void func_0039FAE0(void);
 s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
 UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
@@ -226,7 +226,7 @@ s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_4243C0
 }
 
 /* Sets the level and byte 3 of battle card slot `index` when the slot is in use; returns `index`. */
-s32 func_0039B9F0(s32 index, s32 arg1, s32 level, u8 arg3) {
+s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3) {
     if (D_0048FF78[(u8)index].flags & 1) {
         ((UnkBattleCardBits *)&g_battle_state.cards[(u8)index])->word.level = level;
         D_0048FF7B[(u8)index][0] = arg3;
@@ -286,7 +286,7 @@ void func_00306350(UnkBattleObj *obj);
 /* Script opcode: edits a player's points (word 0x0, or the word 0x2 above it with 0x800 held)
  * with the pad, keeping the points at most the word at 0x2; 0x6000 restores the saved player
  * (D_00505200) and jumps by op[0..1] (docs/game-engine.md, pad-driven value setters). */
-s32 script_op_424320_2(void) {
+s32 script_op_pad_edit_points(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 side = op[2];
     u8 changed = 0;
@@ -379,7 +379,7 @@ s32 script_op_424320_5(void) {
 /* Script opcode (debug item picker): with the 0x4000 button, puts the picked item id D_00504054 in
  * the first free item record and jumps by the signed halfword op[0..1]; with 0x2000 just jumps;
  * otherwise the pad steps the id through 0..0x114 (wrapping) and waits. */
-s32 script_op_424320_6(void) {
+s32 script_op_item_pick(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 id = D_00504054;
     s32 i;
@@ -432,7 +432,7 @@ s32 script_op_424320_6(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_6);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_item_pick);
 #endif
 
 s32 script_op_424320_7(void) {
@@ -662,7 +662,7 @@ s32 script_op_424320_22(void) {
     actor->info->level = 1;
     actor->info->exp = 0;
     actor->info->owner = 0;
-    func_0038D180(actor, D_0050409A, 1);
+    actor_set_card(actor, D_0050409A, 1);
     g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
     g_attack.attacker = actor;
     g_script_data.regs[2].w = 0;
@@ -687,7 +687,7 @@ s32 script_op_424320_23(void) {
     actor->info->level = 1;
     actor->info->exp = 0;
     actor->info->owner = 0;
-    func_0038D180(actor, D_0050409E, 1);
+    actor_set_card(actor, D_0050409E, 1);
     g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
     g_attack.target = actor;
     g_script_data.regs[2].w = 0;
@@ -704,7 +704,7 @@ s32 script_op_424320_24(void) {
 
 /* Script opcode: while game flag 0x4DD is set, returns from a called script (pops g_script_data's
  * code stack and restarts at position 0), or starts script 2 when the stack is empty. Returns 1. */
-s32 script_op_424320_25(void) {
+s32 script_op_return(void) {
     if (flag_test(0x4DD)) {
         if (g_script_data.depth == 0) {
             script_start(2);
@@ -721,7 +721,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_26);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DE40);
 
-/* The player record's byte at 0x1C as func_0039F910 reads it: two flags and a 6-bit level. */
+/* The player record's byte at 0x1C as battle_player_timer_update reads it: two flags and a 6-bit level. */
 typedef struct UnkPlayerLevel {
     u8 on : 1;
     u8 full : 1;
@@ -746,7 +746,7 @@ extern UnkLevelRec D_00417640[];
  * counts the float at 0x18 up by the frame time and, at each period from D_00417640, raises the
  * count at 0x15 up to its limit, then sets bit 1 of 0x1C. */
 #ifdef NON_MATCHING
-void func_0039F910(void) {
+void battle_player_timer_update(void) {
     u8 side = g_battle_state.vars.side;
     s32 i;
     UnkPlayerLevel *bits;
@@ -780,7 +780,7 @@ void func_0039F910(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039F910);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", battle_player_timer_update);
 #endif
 
 void func_0039FAE0(void) {
@@ -843,7 +843,7 @@ void func_0039FAE0(void) {
         break;
     }
     func_0039FDD0();
-    func_0039F910();
+    battle_player_timer_update();
 }
 
 void func_0039FDD0(void) {
@@ -934,7 +934,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4780);
 
 /* True when (x, y) lies inside the rectangle, edges included. */
 #ifdef NON_MATCHING
-s32 func_003A4A20(UnkByteRect *rect, s32 x, s32 y) {
+s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y) {
     if (x < rect->left) {
         return 0;
     }
@@ -944,7 +944,7 @@ s32 func_003A4A20(UnkByteRect *rect, s32 x, s32 y) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4A20);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", byte_rect_contains);
 #endif
 
 #ifdef NON_MATCHING
@@ -970,7 +970,7 @@ void func_003A4AE0(UnkActorSave *save) {
 }
 
 /* Clears the whole 0x108-byte hit area and returns it. */
-UnkHitArea *func_003A4B00(UnkHitArea *area) {
+UnkHitArea *hit_area_clear(UnkHitArea *area) {
     memset(area, 0, 0x108);
     return area;
 }
@@ -1075,7 +1075,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EF0);
 
 /* Sets up a hit area: the rectangle, the count in unk08 and unk0A, the list and unk30 cleared.
  * Returns the area. */
-UnkHitArea *func_003A4FC0(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count) {
+UnkHitArea *hit_area_init(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count) {
     area->left = left;
     area->top = top;
     area->right = right;

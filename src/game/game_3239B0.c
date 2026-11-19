@@ -29,7 +29,7 @@ typedef struct UnkCellList3239 {
     /* 0x104 */ s32 hit; /* the item func_00328830 found under the cursor */
 } UnkCellList3239;
 extern UnkCellList3239 *D_005055B8;
-s32 func_003A4A20(s32 *item, u16 x, u16 z);
+s32 byte_rect_contains(s32 *item, u16 x, u16 z);
 }
 extern "C" s32 func_003170D0(void *list, void *meta, s32 (*callback)(void), void *arg);
 
@@ -1116,7 +1116,7 @@ s32 func_00328830(void) {
         D_004FE968 = 0xFFFF;
         if (D_005055B8 != NULL) {
             for (i = 0; i < 64; i++) {
-                if (D_005055B8->items[i] != NULL && func_003A4A20(D_005055B8->items[i], D_004FE920, D_004FE922)) {
+                if (D_005055B8->items[i] != NULL && byte_rect_contains(D_005055B8->items[i], D_004FE920, D_004FE922)) {
                     result = 6;
                     D_005055B8->hit = i;
                     break;

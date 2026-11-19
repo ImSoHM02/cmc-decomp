@@ -310,7 +310,7 @@ typedef struct UnkCardListItem {
 } UnkCardListItem;
 extern "C" {
 extern UnkCardListItem *D_004934B0;
-void func_0038D180(UnkActorBase *actor, s32 id, s32 arg2);
+void actor_set_card(UnkActorBase *actor, s32 id, s32 arg2);
 void sort_run(s32 a, s32 b, s32 c);
 void sort_read_u8(u8 *order);
 void sort_free(void);
@@ -339,7 +339,7 @@ extern "C" s32 script_op_459650_33(void) {
         temp.info->exp = 0;
         temp.info->owner = 0;
         temp.info->bits10.bit3 = 0;
-        func_0038D180(&temp, id, 1);
+        actor_set_card(&temp, id, 1);
         if (mode < 8) {
             sort_add(i, 8 - (temp.unk136 + 8 - mode) % 8, temp.unk158, id);
         } else {

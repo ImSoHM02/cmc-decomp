@@ -68,7 +68,7 @@ u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 void actor_set_clip(StageEntry *entry, s32 anim);
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
-void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
+void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 extern void *g_scene;
 
 extern UnkAngles D_004158A0;
@@ -926,7 +926,7 @@ s32 script_op_4157B0_0(void) {
             dst->unk124.x = 0;
             dst->unk124.z = 0;
             g_battle_state.cards[(u8)made].unk8 = id;
-            func_0038D180(dst, made, 1);
+            actor_set_card(dst, made, 1);
             dst->attackIndex = src->attackIndex;
             UnkActor_copyPose(dst, src);
             dst->info->fields11b.kind = g_board_actors[(u8)owner].info->fields11b.kind;
@@ -1278,7 +1278,7 @@ s32 script_op_4157B0_12(void) {
         actor->info->level = g_battle_state.cards[slot].level;
         actor->info->owner = g_battle_state.vars.side;
         actor->info->bits10.bit3 = 0;
-        func_0038D180(actor, g_battle_state.cards[slot].id, 0);
+        actor_set_card(actor, g_battle_state.cards[slot].id, 0);
         func_0038DF20(actor, g_battle_state.vars.unk14E, 0);
         func_0038FC80(actor, 0, D_004FE920, D_004FE922, 0);
         switch (D_004934ED.value) {
@@ -1373,10 +1373,10 @@ s32 script_op_4157B0_13(void) {
     g_script_data.regs[0].w = 1;
     if (slot == 0 || slot == 16) {
         actor->info->owner = owner;
-        func_0038D180(actor, 0x115, 1);
+        actor_set_card(actor, 0x115, 1);
         g_script_data.regs[1].w = func_003937C0(actor, 0x115);
     } else {
-        func_0038D180(actor, g_battle_state.cards[(u8)slot].id, 1);
+        actor_set_card(actor, g_battle_state.cards[(u8)slot].id, 1);
         g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
     }
     D_00503230.current = slot;
@@ -1424,7 +1424,7 @@ s32 script_op_4157B0_15(void) {
             actor->info->bits10.bit3 = 1;
             actor->info->fields11b.kind = 0;
         }
-        func_0038D180(actor, g_battle_state.cards[(u8)index].id, 1);
+        actor_set_card(actor, g_battle_state.cards[(u8)index].id, 1);
     } else if (op[0] == 1) {
         UnkBattleCard *card = &g_battle_state.cards[index];
 
@@ -1436,7 +1436,7 @@ s32 script_op_4157B0_15(void) {
         actor->fields155.mode = 3;
         actor->info->bits10.bit3 = 0;
         actor->info->fields11b.kind = D_00503120->fields11b.kind;
-        func_0038D180(actor, card->id, 3);
+        actor_set_card(actor, card->id, 3);
     } else if (op[0] == 2) {
         UnkBattleCard *card = &g_battle_state.cards[index];
         s8 count = actor->info->unk15;
@@ -1448,7 +1448,7 @@ s32 script_op_4157B0_15(void) {
         actor->info->level = card->level;
         actor->info->exp = g_battle_state.cards[index].exp;
         actor->info->bits10.bit3 = 1;
-        func_0038D180(actor, card->id, 1);
+        actor_set_card(actor, card->id, 1);
         id = actor->info->id;
         if (id == 0x115) {
             u8 level = actor->info->level;
@@ -1471,7 +1471,7 @@ s32 script_op_4157B0_15(void) {
             actor->info->bits10.bit4 = 0;
             actor->fields155.mode = 3;
             actor->info->bits10.bit3 = 0;
-            func_0038D180(actor, card->id, 3);
+            actor_set_card(actor, card->id, 3);
         }
         count = count - 1;
         if (count < 0) {
@@ -1489,7 +1489,7 @@ s32 script_op_4157B0_15(void) {
         actor->info->level = card->level;
         actor->info->exp = g_battle_state.cards[index].exp;
         actor->info->bits10.bit3 = 1;
-        func_0038D180(actor, card->id, 1);
+        actor_set_card(actor, card->id, 1);
         actor->info->bits10.bit3 = 1;
         actor->info->unk15 = count;
         actor->info->fields11b.kind = D_00503120->fields11b.kind;
@@ -1581,7 +1581,7 @@ s32 script_op_4157B0_19(void) {
         actor->info->level = g_battle_state.items[slot].level;
         actor->info->owner = g_battle_state.vars.side;
         actor->info->bits10.bit3 = 0;
-        func_0038D180(actor, g_battle_state.items[slot].id, 0);
+        actor_set_card(actor, g_battle_state.items[slot].id, 0);
         func_0038DF20(actor, g_battle_state.vars.unk14E, 0);
         switch (D_004934ED.value) {
         case 0:
@@ -1664,7 +1664,7 @@ s32 script_op_4157B0_20(void) {
     total = func_00393A40(side);
     actor->info->level = item->level;
     actor->info->owner = side;
-    func_0038D180(actor, item->id, 1);
+    actor_set_card(actor, item->id, 1);
     total += actor->unk158;
     for (i = 0; i < 50; i++) {
         if (g_battle_state.items[i].present && g_battle_state.items[i].flag1) {
@@ -1728,7 +1728,7 @@ s32 script_op_4157B0_22(void) {
     return 1;
 }
 
-/* A 0x1C-byte card record of D_00417800 (view): 0x00 nonzero for a real card, 0x02's low five
+/* A 0x1C-byte card record of g_card_data (view): 0x00 nonzero for a real card, 0x02's low five
  * bits its kind. */
 typedef struct UnkCardRec2D9 {
     /* 0x00 */ u8 unk00;
@@ -1738,7 +1738,7 @@ typedef struct UnkCardRec2D9 {
 } UnkCardRec2D9;
 
 extern "C" {
-extern UnkCardRec2D9 D_00417800[];
+extern UnkCardRec2D9 g_card_data[];
 extern u16 D_004937C0;
 extern s32 D_004937C8;
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
@@ -1754,7 +1754,7 @@ s32 intlist_append(void *list, s32 value);
 s32 script_op_4157B0_23(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
-    UnkCardRec2D9 *rec = &D_00417800[g_battle_state.cards[actor_resolve_code(op[0], 0)].id];
+    UnkCardRec2D9 *rec = &g_card_data[g_battle_state.cards[actor_resolve_code(op[0], 0)].id];
     StageEntry *leader;
     StageEntry *entry;
 

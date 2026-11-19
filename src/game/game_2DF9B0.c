@@ -54,7 +54,7 @@ s32 func_002DE550(s32 arg0);
 void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
 s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
-void func_00396850(UnkActor *actor, s32 arg1);
+void actor_dim_if_cannot_act(UnkActor *actor, s32 arg1);
 void func_0032A620(UnkActor *actor);
 void actors_end_turn(void);
 void actor_remove(u8 slot);
@@ -421,7 +421,7 @@ s32 script_op_current_from_selected(void) {
 
 /* Ends the current actor's action (0xFE: the selected actor's) through func_003916E0, clearing bit
  * 1 of its card byte 0x11 when flag 0x404 or 0x84 is set; otherwise also resets the player's 0x18
- * and calls func_00396850 on the player's live actors when bit 0 of the card byte is set. The
+ * and calls actor_dim_if_cannot_act on the player's live actors when bit 0 of the card byte is set. The
  * exact meaning is open. */
 s32 script_op_4410D0_8(void) {
     UnkActor *actor;
@@ -460,7 +460,7 @@ s32 script_op_4410D0_8(void) {
         }
         for (other = &g_board_actors[i]; i < end; i++, other++) {
             if (other->flags & 1) {
-                func_00396850(other, 30);
+                actor_dim_if_cannot_act(other, 30);
             }
         }
     }

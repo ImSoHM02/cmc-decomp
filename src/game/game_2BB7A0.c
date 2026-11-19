@@ -7,7 +7,7 @@
 #include "game/layer2d.h"
 #include "game/keymgr.h"
 
-/* Event-script opcode handlers for the 2D animations of D_00503A40 (game_36EB00; earlier notes
+/* Event-script opcode handlers for the 2D animations of g_anim2d (game_36EB00; earlier notes
  * call them sound objects, but they are screen objects: opcodes move, scale, turn, colour and
  * parent them), the board's view mode and the camera (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
@@ -16,7 +16,7 @@ typedef struct UnkBankView {
     /* 0x0 */ void **items;
 } UnkBankView;
 
-/* A sound id with its group and kind bytes, passed by value (script_op_415250_29). */
+/* A sound id with its group and kind bytes, passed by value (script_op_anim2d_borrow_object). */
 typedef union UnkPlayKey {
     /* 0x0 */ s32 all;
     /* 0x0 */ u32 bits;
@@ -54,11 +54,11 @@ extern UnkBankView *D_005032D0;
 extern BoardView *g_board;
 
 void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
-void func_002AFF50(UnkKeyItem *item, UnkLayerVec4 *scale, s32 time, s32 mode);
-void func_002B03F0(UnkKeyItem *item, UnkLayerVec4 *pos, s32 time, s32 mode);
+void func_002AFF50(Anim2D *item, UnkLayerVec4 *scale, s32 time, s32 mode);
+void func_002B03F0(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
 void func_002B04E0(void *anim, s32 arg1, s32 arg2, f32 target);
 void func_002B0540(void *anim, s32 arg1, s32 arg2, f32 target);
-void func_002B0870(UnkKeyItem *item, UnkLayerVec4 *angles, s32 time, s32 mode);
+void func_002B0870(Anim2D *item, UnkLayerVec4 *angles, s32 time, s32 mode);
 void func_002B2810(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void func_002B2850(UnkCamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void func_002B2860(UnkCamNode *cam, f32 value, s32 time, s32 mode);
@@ -69,28 +69,28 @@ s32 actor_resolve_code(u8 code, s32 start);
 s32 func_0036CED0(void);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 s32 func_00340270(UnkBankView *bank, s32 key);
-void func_00373860(UnkKeyItem *item, s32 on);
-void func_00373890(UnkKeyItem *item, u8 value);
-void func_003738B0(UnkKeyItem *item, u8 value);
-void func_00373B40(UnkKeyItem *item, u32 bits, s32 mode);
-void func_00375A80(UnkKeyItem *item, s32 arg);
-s32 func_00377660(UnkKeyMgr *mgr);
-s32 func_00377690(UnkKeyMgr *mgr);
-void func_003768F0(UnkKeyItem *item, s32 flag);
+void func_00373860(Anim2D *item, s32 on);
+void func_00373890(Anim2D *item, u8 value);
+void func_003738B0(Anim2D *item, u8 value);
+void func_00373B40(Anim2D *item, u32 bits, s32 mode);
+void func_00375A80(Anim2D *item, s32 arg);
+s32 func_00377660(Anim2DMgr *mgr);
+s32 func_00377690(Anim2DMgr *mgr);
+void func_003768F0(Anim2D *item, s32 flag);
 void func_002C1730(u8 arg);
 void func_0036CD80(s8 arg);
 void func_0036D760(u8 arg0, s16 arg1, u8 arg2);
 void func_0036D8E0(u8 arg);
 void camera_set_state(u8 mode, s32 arg);
-s32 script_op_sound_start(void); s32 script_op_415250_3(void); s32 script_op_sound_enable(void); s32 script_op_415250_5(void);
-s32 script_op_415250_6(void); s32 script_op_415250_7(void); s32 script_op_415250_8(void); s32 script_op_415250_9(void);
-s32 script_op_415250_10(void); s32 script_op_415250_11(void); s32 script_op_415250_12(void); s32 script_op_415250_13(void);
-s32 script_op_415250_14(void); s32 script_op_415250_15(void); s32 script_op_sound_link(void); s32 script_op_415250_17(void);
-s32 script_op_415250_18(void); s32 script_op_415250_19(void); s32 script_op_415250_20(void); s32 script_op_415250_21(void);
-s32 script_op_415250_22(void); s32 script_op_415250_23(void); s32 script_op_sound_setdata(void); s32 script_op_sound_testdata_jump(void);
-s32 script_op_415250_26(void); s32 script_op_415250_27(void); s32 script_op_415250_28(void); s32 script_op_415250_29(void);
-s32 script_op_415250_30(void); s32 script_op_415250_31(void); s32 script_op_415250_32(void); s32 script_op_415250_33(void);
-s32 script_op_415250_34(void); s32 func_002BD3B0(void); s32 script_op_4152E0_0(void); s32 script_op_4152E0_1(void);
+s32 script_op_anim2d_start(void); s32 script_op_415250_3(void); s32 script_op_anim2d_enable(void); s32 script_op_415250_5(void);
+s32 script_op_415250_6(void); s32 script_op_415250_7(void); s32 script_op_415250_8(void); s32 script_op_anim2d_move(void);
+s32 script_op_anim2d_scale(void); s32 script_op_anim2d_rotate(void); s32 script_op_415250_12(void); s32 script_op_415250_13(void);
+s32 script_op_415250_14(void); s32 script_op_anim2d_move_to_actor(void); s32 script_op_anim2d_set_parent(void); s32 script_op_anim2d_clear_parent(void);
+s32 script_op_415250_18(void); s32 script_op_415250_19(void); s32 script_op_anim2d_set_speed(void); s32 script_op_anim2d_fade_color(void);
+s32 script_op_415250_22(void); s32 script_op_415250_23(void); s32 script_op_anim2d_set_var(void); s32 script_op_anim2d_test_var_jump(void);
+s32 script_op_anim2d_wait_var(void); s32 script_op_415250_27(void); s32 script_op_415250_28(void); s32 script_op_anim2d_borrow_object(void);
+s32 script_op_415250_30(void); s32 script_op_415250_31(void); s32 script_op_anim2d_exists_jump(void); s32 script_op_anim2d_test_time_jump(void);
+s32 script_op_anim2d_wait_time(void); s32 func_002BD3B0(void); s32 script_op_4152E0_0(void); s32 script_op_4152E0_1(void);
 s32 script_op_4152E0_2(void); s32 script_op_4152E0_3(void); s32 func_002BE190(void); s32 script_op_4152F0_0(void);
 s32 script_op_4152F0_1(void); s32 script_op_4152F0_2(void); s32 script_op_4152F0_3(void); s32 script_op_camera(void);
 s32 script_op_415300_0(void); s32 script_op_415300_1(void); s32 script_op_415300_2(void); s32 script_op_415300_3(void);
@@ -104,28 +104,28 @@ s32 script_op_415300_16(void); s32 script_op_415300_17(void); s32 script_op_4153
 /* Starts animation op[0] unless text is skipped: func_003768F0 with 0x8000, then func_00373860
  * sets its flag 2 (what 0x8000 does there is not known yet). */
 #ifdef NON_MATCHING
-s32 script_op_sound_start(void) {
+s32 script_op_anim2d_start(void) {
     u8 index = g_script_data.code[g_script_data.pos];
     if (g_script_options.skipText) {
         g_script_data.pos += 1;
         return 1;
     }
-    if (D_00503A40->items[index] != NULL ? true : false) {
-        func_003768F0(D_00503A40->items[index], 0x8000);
-        func_00373860(D_00503A40->items[index], 1);
+    if (g_anim2d->items[index] != NULL ? true : false) {
+        func_003768F0(g_anim2d->items[index], 0x8000);
+        func_00373860(g_anim2d->items[index], 1);
     }
     g_script_data.pos += 1;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_sound_start);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_start);
 #endif
 
 #ifdef NON_MATCHING
 s32 script_op_415250_3(void) {
     u8 index = g_script_data.code[g_script_data.pos];
-    UnkKeyItem *item = D_00503A40->items[index];
-    if (D_00503A40->items[index] != NULL ? true : false) {
+    Anim2D *item = g_anim2d->items[index];
+    if (g_anim2d->items[index] != NULL ? true : false) {
         if ((item->flags & 1) && item->unkF4) {
             return 0x80;
         }
@@ -139,10 +139,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_3);
 
 /* Sets (op[1] != 0) or clears flag 2 of animation op[0] through func_00373860. */
 #ifdef NON_MATCHING
-s32 script_op_sound_enable(void) {
+s32 script_op_anim2d_enable(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 on = op[1] != 0 ? 1 : 0;
-    UnkKeyItem *item = D_00503A40->items[op[0]];
+    Anim2D *item = g_anim2d->items[op[0]];
     if (item != NULL ? true : false) {
         func_00373860(item, on);
     }
@@ -150,7 +150,7 @@ s32 script_op_sound_enable(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_sound_enable);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_enable);
 #endif
 
 s32 script_op_415250_5(void) {
@@ -167,20 +167,20 @@ s32 script_op_415250_7(void) {
 
 s32 script_op_415250_8(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_00373B40(D_00503A40->items[op[0]], (u16)(op[1] | (op[2] << 8)) << 16, (s8)op[3]);
+    func_00373B40(g_anim2d->items[op[0]], (u16)(op[1] | (op[2] << 8)) << 16, (s8)op[3]);
     g_script_data.pos += 4;
     return 1;
 }
 
 /* Moves animation op[0] to screen point (op[1..2], op[3..4]) at z 318 over op[5..6] frames. */
-s32 script_op_415250_9(void) {
+s32 script_op_anim2d_move(void) {
     UnkLayerVec4 pos;
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 x = (s16)(op[1] | (op[2] << 8));
     f32 y = (s16)(op[3] | (op[4] << 8));
     s32 time = (u16)(op[5] | (op[6] << 8));
     s32 mode = (u16)(op[7] | (op[8] << 8));
-    UnkKeyItem *item = D_00503A40->items[op[0]];
+    Anim2D *item = g_anim2d->items[op[0]];
     if (item != NULL ? true : false) {
         pos.x = x;
         pos.y = y;
@@ -193,7 +193,7 @@ s32 script_op_415250_9(void) {
 }
 
 /* Scales animation op[0] to (op[3..4], op[5..6]) / op[1..2] over op[7..8] frames. */
-s32 script_op_415250_10(void) {
+s32 script_op_anim2d_scale(void) {
     UnkLayerVec4 scale;
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 base = (u32)(u16)(op[1] | (op[2] << 8));
@@ -201,7 +201,7 @@ s32 script_op_415250_10(void) {
     f32 y = (s16)(op[5] | (op[6] << 8)) / base;
     s32 time = (u16)(op[7] | (op[8] << 8));
     s32 mode = (u16)(op[9] | (op[10] << 8));
-    UnkKeyItem *item = D_00503A40->items[op[0]];
+    Anim2D *item = g_anim2d->items[op[0]];
     scale.x = x;
     scale.y = y;
     scale.z = 1.0f;
@@ -212,13 +212,13 @@ s32 script_op_415250_10(void) {
 }
 
 /* Turns animation op[0] to the angle op[1..2] / 1000 about z over op[3..4] frames. */
-s32 script_op_415250_11(void) {
+s32 script_op_anim2d_rotate(void) {
     UnkLayerVec4 angles;
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 z = (s16)(u16)(op[1] | (op[2] << 8)) / 1000.0f;
     s32 time = (u16)(op[3] | (op[4] << 8));
     s32 mode = (u16)(op[5] | (op[6] << 8));
-    UnkKeyItem *item = D_00503A40->items[op[0]];
+    Anim2D *item = g_anim2d->items[op[0]];
     angles.x = 0.0f;
     angles.y = 0.0f;
     angles.z = z;
@@ -231,7 +231,7 @@ s32 script_op_415250_11(void) {
 s32 script_op_415250_12(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 b = (s16)(u16)(op[3] | (op[4] << 8));
-    UnkKeyItem *item = D_00503A40->items[op[0]];
+    Anim2D *item = g_anim2d->items[op[0]];
     func_002B04E0(item->anim60, 0, 0, -(f32)(s16)(u16)(op[1] | (op[2] << 8)));
     func_002B0540(item->anim60, 0, 0, -b);
     g_script_data.pos += 5;
@@ -240,14 +240,14 @@ s32 script_op_415250_12(void) {
 
 s32 script_op_415250_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_003738B0(D_00503A40->items[op[0]], op[1]);
+    func_003738B0(g_anim2d->items[op[0]], op[1]);
     g_script_data.pos += 2;
     return 1;
 }
 
 s32 script_op_415250_14(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_00373890(D_00503A40->items[op[0]], op[1]);
+    func_00373890(g_anim2d->items[op[0]], op[1]);
     g_script_data.pos += 2;
     return 1;
 }
@@ -255,7 +255,7 @@ s32 script_op_415250_14(void) {
 /* Moves animation op[0] to the screen position of an actor (projected to 640x448) plus an
  * offset, over op[6..7] frames. */
 #ifdef NON_MATCHING
-s32 script_op_415250_15(void) {
+s32 script_op_anim2d_move_to_actor(void) {
     UnkLayerVec4 v;
     UnkLayerVec4 pos;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -276,29 +276,29 @@ s32 script_op_415250_15(void) {
     pos.y = (s32)v.y;
     pos.z = 318.0f;
     pos.w = 1.0f;
-    func_002B03F0(D_00503A40->items[op[0]], &pos, time, value);
+    func_002B03F0(g_anim2d->items[op[0]], &pos, time, value);
     g_script_data.pos += 12;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_15);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_move_to_actor);
 #endif
 
 /* Sets the parent (0x34) of animation op[0]: g_layer2d unit (op[1] 0), image object of
  * D_005032D0 (1) or another animation (2), number op[2..3]. */
-s32 script_op_sound_link(void) {
+s32 script_op_anim2d_set_parent(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
     s32 value = (u16)(op[2] | (op[3] << 8));
     switch (op[1]) {
     case 0:
-        D_00503A40->items[index]->link = g_layer2d->units[value];
+        g_anim2d->items[index]->link = g_layer2d->units[value];
         break;
     case 1:
-        D_00503A40->items[index]->link = D_005032D0->items[value];
+        g_anim2d->items[index]->link = D_005032D0->items[value];
         break;
     case 2:
-        D_00503A40->items[index]->link = D_00503A40->items[value];
+        g_anim2d->items[index]->link = g_anim2d->items[value];
         break;
     }
     g_script_data.pos += 4;
@@ -306,8 +306,8 @@ s32 script_op_sound_link(void) {
 }
 
 /* Clears the parent of animation op[0]. */
-s32 script_op_415250_17(void) {
-    D_00503A40->items[g_script_data.code[g_script_data.pos]]->link = NULL;
+s32 script_op_anim2d_clear_parent(void) {
+    g_anim2d->items[g_script_data.code[g_script_data.pos]]->link = NULL;
     g_script_data.pos += 1;
     return 1;
 }
@@ -321,11 +321,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_19);
 
 /* Sets the play speed of animation op[0] (0xA0) to 100 / op[1..2]. */
 #ifdef NON_MATCHING
-s32 script_op_415250_20(void) {
+s32 script_op_anim2d_set_speed(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 rate = (u32)(u16)(op[1] | (op[2] << 8));
     f32 value = 100.0f / rate;
-    UnkKeyItem *item = D_00503A40->items[op[0]];
+    Anim2D *item = g_anim2d->items[op[0]];
     if (item != NULL ? true : false) {
         item->unkA0 = value;
     }
@@ -333,15 +333,15 @@ s32 script_op_415250_20(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_20);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_set_speed);
 #endif
 
 /* Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4]. */
 #ifdef NON_MATCHING
-s32 script_op_415250_21(void) {
+s32 script_op_anim2d_fade_color(void) {
     UnkRGBA color;
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkKeyItem *item = D_00503A40->items[op[0]];
+    Anim2D *item = g_anim2d->items[op[0]];
     color.r = (u32)(op[1] * 0xCD) / 255;
     color.g = (u32)(op[2] * 0xCD) / 255;
     color.b = (u32)(op[3] * 0xCD) / 255;
@@ -351,16 +351,16 @@ s32 script_op_415250_21(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_21);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_fade_color);
 #endif
 
 s32 script_op_415250_22(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = op[0];
     s32 on = op[1] != 0 ? 1 : 0;
-    D_00503A40->items[index]->flags |= 0x1000;
+    g_anim2d->items[index]->flags |= 0x1000;
     if (on) {
-        func_00375A80(D_00503A40->items[index], on);
+        func_00375A80(g_anim2d->items[index], on);
     }
     g_script_data.pos += 2;
     return 1;
@@ -370,20 +370,20 @@ s32 script_op_415250_23(void) {
     return 1;
 }
 
-/* Sets animation variable op[0] of D_00503A40 (keys set them too, through key_store_slot). */
-s32 script_op_sound_setdata(void) {
+/* Sets animation variable op[0] of g_anim2d (keys set them too, through key_store_slot). */
+s32 script_op_anim2d_set_var(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    D_00503A40->data[op[0]] = op[1] | (op[2] << 8) | (op[3] << 16) | (op[4] << 24);
+    g_anim2d->data[op[0]] = op[1] | (op[2] << 8) | (op[3] << 16) | (op[4] << 24);
     g_script_data.pos += 5;
     return 1;
 }
 
 /* Compares animation variable op[0] with a word by compare code op[1]; jumps when true. */
-s32 script_op_sound_testdata_jump(void) {
+s32 script_op_anim2d_test_var_jump(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
     u32 value = op[2] | (op[3] << 8) | (op[4] << 16) | (op[5] << 24);
-    u32 cur = D_00503A40->data[op[0]];
+    u32 cur = g_anim2d->data[op[0]];
     switch (op[1]) {
     case 0x00:
         if (cur == value) {
@@ -434,11 +434,11 @@ s32 script_op_sound_testdata_jump(void) {
 }
 
 /* Waits (0x80) while animation variable op[0] compares true with a word. */
-s32 script_op_415250_26(void) {
+s32 script_op_anim2d_wait_var(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
     u32 value = op[2] | (op[3] << 8) | (op[4] << 16) | (op[5] << 24);
-    u32 cur = D_00503A40->data[op[0]];
+    u32 cur = g_anim2d->data[op[0]];
     switch (op[1]) {
     case 0x00:
         if (cur == value) {
@@ -489,24 +489,24 @@ s32 script_op_415250_26(void) {
 }
 
 s32 script_op_415250_27(void) {
-    return func_00377660(D_00503A40) != 0 ? 1 : 0x80;
+    return func_00377660(g_anim2d) != 0 ? 1 : 0x80;
 }
 
 s32 script_op_415250_28(void) {
-    return func_00377690(D_00503A40) != 0 ? 1 : 0x80;
+    return func_00377690(g_anim2d) != 0 ? 1 : 0x80;
 }
 
 /* Gives resource op[1] of animation op[0] an existing g_layer2d unit or image object, found by
  * model id, and marks it borrowed (flags bit 1) so freeing the resource leaves it alone. */
 #ifdef NON_MATCHING
-s32 script_op_415250_29(void) {
+s32 script_op_anim2d_borrow_object(void) {
     s32 result;
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkKeyItem *item = D_00503A40->items[op[0]];
+    Anim2D *item = g_anim2d->items[op[0]];
     s32 group = op[2];
     s32 id = (u16)(op[3] | (op[4] << 8));
     s32 kind = op[5];
-    UnkKeySound *sound = &item->sounds[op[1]];
+    Anim2DRes *sound = &item->sounds[op[1]];
     if (sound->handle.index == 0xFFFF) {
         switch (sound->kind) {
         case 0: {
@@ -534,7 +534,7 @@ s32 script_op_415250_29(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_29);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_borrow_object);
 #endif
 
 s32 script_op_415250_30(void) {
@@ -546,19 +546,19 @@ s32 script_op_415250_31(void) {
 }
 
 /* Jumps by whether animation op[0] exists. */
-s32 script_op_415250_32(void) {
-    if (D_00503A40->items[g_script_data.code[g_script_data.pos]] != NULL ? true : false) {
+s32 script_op_anim2d_exists_jump(void) {
+    if (g_anim2d->items[g_script_data.code[g_script_data.pos]] != NULL ? true : false) {
         return script_jump_table(0, 3);
     }
     return script_jump_table(1, 3);
 }
 
 /* Compares the play time of animation op[0] (0x4C) with a u16; jumps when true. */
-s32 script_op_415250_33(void) {
+s32 script_op_anim2d_test_time_jump(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 value = (u32)(u16)(op[2] | (op[3] << 8));
-    f32 cur = D_00503A40->items[op[0]]->volume;
+    f32 cur = g_anim2d->items[op[0]]->volume;
     switch (op[1]) {
     case 0x00:
         if (cur == value) {
@@ -599,11 +599,11 @@ s32 script_op_415250_33(void) {
 }
 
 /* Waits (0x80) while the play time of animation op[0] compares true with a u16. */
-s32 script_op_415250_34(void) {
+s32 script_op_anim2d_wait_time(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 value = (u32)(u16)(op[2] | (op[3] << 8));
-    f32 cur = D_00503A40->items[op[0]]->volume;
+    f32 cur = g_anim2d->items[op[0]]->volume;
     switch (op[1]) {
     case 0x00:
         if (cur == value) {
@@ -739,7 +739,7 @@ s32 script_op_415300_2(void) {
         angles.y = -2.35619402f;
         angles.z = 0.0f;
         angles.w = 1.0f;
-        func_002B0870((UnkKeyItem *)g_camera, &angles, time, 4);
+        func_002B0870((Anim2D *)g_camera, &angles, time, 4);
         func_002B2860(g_camera, 90.0f, time / 10, 4);
         camera_set_state(11, 0);
         g_board->cameraMode = 11;
@@ -748,7 +748,7 @@ s32 script_op_415300_2(void) {
         angles2.y = -2.35619402f;
         angles2.z = 0.0f;
         angles2.w = 1.0f;
-        func_002B0870((UnkKeyItem *)g_camera, &angles2, time, 4);
+        func_002B0870((Anim2D *)g_camera, &angles2, time, 4);
         func_002B2860(g_camera, 150.0f, time / 10, 4);
         camera_set_state(12, 0);
         g_board->cameraMode = 12;

@@ -54,13 +54,13 @@ inline void release(void *p) {
 extern UnkFlagsObj g_pads;
 extern UnkPadState *g_pad;
 extern u8 D_005051AA;
-extern u8 D_00417800[][0x1C];
+extern u8 g_card_data[][0x1C];
 void flag_set(u16 flag);
 s32 intlist_get(void *list, s32 i);
 void *__ct__12UnkActorBaseFv(void *object);
 void *__ct__7IntListFv(void *list);
 void __dt__7IntListFv(void *list, s32 flags);
-void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
+void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 u16 func_0039B000(UnkActor *actor);
 extern u16 g_selected_actor;
 void func_002AB330(UnkFlagsObj *obj, u8 value);
@@ -306,7 +306,7 @@ s32 script_op_4594B0_43(void) {
     id = D_004934B8[g_actor_set.menu.index];
     temp.info = &temp.infoData;
     temp.info->level = g_battle_state.parts[id].unk0_8;
-    func_0038D180((UnkActor *)&temp, id / 5, 1);
+    actor_set_card((UnkActor *)&temp, id / 5, 1);
     price = func_0039B000((UnkActor *)&temp);
     entry = &D_004934BC[id];
     if (!entry->flags.bit1) {
@@ -447,7 +447,7 @@ s32 script_op_4594B0_50(void) {
     memset(D_004934B4, 0, 0x22);
     for (i = 0; i < 0x578; i++) {
         if (g_battle_state.parts[i].present) {
-            u8 *record = D_00417800[i / 5];
+            u8 *record = g_card_data[i / 5];
 
             if (g_battle_state.parts[i].flag12) {
                 D_004934B4->unk00[record[1] & 0xF]++;
@@ -861,7 +861,7 @@ s32 script_op_4594B0_64(void) {
         if (id == 0xFFFF) {
             break;
         }
-        if ((D_00417800[id][1] & 0xF) == g_actor_set.menu.values[0]) {
+        if ((g_card_data[id][1] & 0xF) == g_actor_set.menu.values[0]) {
             D_004934B8[shown] = 0xFFFF;
             for (j = 0; j < 5; j++) {
                 if (g_battle_state.parts[id * 5 + j].present) {
@@ -951,7 +951,7 @@ s32 script_op_4594B0_68(void) {
             f32 scale;
 
             actor->flags |= 0x8000;
-            func_0038D180(actor, actor->info->id, 0);
+            actor_set_card(actor, actor->info->id, 0);
             pos.x = actor->info->x * 10 + 5;
             pos.z = actor->info->z * 10 + 5;
             pos.y = 0.0f;

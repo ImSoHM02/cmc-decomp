@@ -104,8 +104,8 @@ void func_002F1610(void);
 void light_set_color(s32 arg0, UnkColor *color, s32 time, s32 arg3);
 void image2d_bank_create(void);
 void image2d_bank_delete(void);
-void func_0036EB00(void);
-void func_0036EB50(void);
+void anim2d_mgr_create(void);
+void anim2d_mgr_destroy(void);
 
 }
 
@@ -1007,15 +1007,15 @@ s32 script_op_4162D0_5(void) {
     return 1;
 }
 
-/* op[0] == 0 calls func_0036EB50 and image2d_bank_delete, otherwise image2d_bank_create and
- * func_0036EB00: a pair of on/off switches whose subject is not known yet. Returns 1. */
+/* op[0] == 0 calls anim2d_mgr_destroy and image2d_bank_delete, otherwise image2d_bank_create and
+ * anim2d_mgr_create: a pair of on/off switches whose subject is not known yet. Returns 1. */
 s32 script_op_4162D0_6(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
-        func_0036EB50();
+        anim2d_mgr_destroy();
         image2d_bank_delete();
     } else {
         image2d_bank_create();
-        func_0036EB00();
+        anim2d_mgr_create();
     }
     g_script_data.pos += 1;
     return 1;
