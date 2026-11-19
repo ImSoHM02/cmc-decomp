@@ -363,3 +363,4 @@ Kinds of rule to look for in MWCC PS2, from `.claude/playbooks/lessons.md`; none
 - `int` copies propagated and `long` copies kept; constant CSE on temporaries only; scheduler ties by opcode class; blocks cut at 100 instructions; code moved out of conditional blocks only in loops of at most 25.
 - Bit-fields fill from the most significant bit on big-endian targets (PS2 fills from bit 0; MN 4).
 - A math header under one inline mode made a C++-mangled call; this project met the same trap with `sqrt` (game50).
+- (cdraft4) 2.3 (game build) converts a float to `s64` with `cvt.w.s`/`mfc1` and no sign extension (`(s64)(s32)f` adds `dsll32`/`dsra32`); it folds `x * 1.0f` written in place but keeps the multiply when 1.0f arrives as an inline parameter; it expands a 64-bit multiply by 1000000000 into shifts both in place and through an inline parameter (so the game's `__muldi3` calls by that constant come from another source form, not yet found).
