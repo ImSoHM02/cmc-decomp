@@ -1,3 +1,122 @@
 # Name rows: old<TAB>new<TAB>kind<TAB>lane<TAB>evidence. kind: function, data, type.
 # Append a block per lane, opened by a comment line "# LANE, DATE". tools/rename.py applies the rows;
 # docs/contributing.md "Naming" has the style. Rows stay here after they are applied (the full map).
+# read1, 2026-11-20
+func_003D3290	card_init	function	read1	loads MCMAN/MCSERV.IRX, mcInit, resets the manager; proposed memcard_init, card_ per the Naming system list
+func_003D3340	card_buffer_alloc	function	read1	allocates the 0x7940-byte file buffer D_0050A240 once
+func_003D3380	card_buffer_free	function	read1	frees D_0050A240 and clears it
+func_003D33C0	card_poll_sync	function	read1	mcSync(1) poll, maps libmc results to error codes; proposed memcard_poll_sync
+func_003D37F0	card_update	function	read1	runs one step of the head command per call; proposed memcard_update
+func_003D3A30	card_cmd_select_port	function	read1	command 0: port = argument
+func_003D3A70	card_cmd_clear_port	function	read1	command 1: port = -1
+func_003D3A90	card_cmd_get_info	function	read1	command 2: mcGetInfo type/free/format
+func_003D3B40	card_cmd_format	function	read1	command 3: mcFormat
+func_003D3BD0	card_cmd_unformat	function	read1	command 4: mcUnformat
+func_003D3C80	card_cmd_write_save	function	read1	command 5: writes D_00509930 to /BASLUS-20940/BASLUS-20940
+func_003D3E00	card_cmd_read_save	function	read1	command 6: reads and sum-checks /BASLUS-20940/BASLUS-20940
+func_003D3FC0	card_cmd_create	function	read1	command 7: mkdir /BASLUS-20940, writes icon.sys and the three icon files
+func_003D4410	card_cmd_read_file	function	read1	command 8: reads and sum-checks file<arg/3> into D_0050A240
+func_003D4610	card_cmd_write_file	function	read1	command 9: writes D_0050A240 to file<arg/3>
+func_003D4790	card_cmd_read_named	function	read1	command 10: reads the file named at manager 0x3C3
+func_003D48A0	card_cmd_write_named	function	read1	command 11: writes the file named at manager 0x3C3
+func_003D49B0	card_cmd_delete_file	function	read1	command 12: mcDelete file<arg/3>
+func_003D4AC0	card_save_reset	function	read1	resets the 27 save entries of D_00509930 and re-sums it
+func_003D4B70	card_save_time	function	read1	returns the clock D_00493380; func_002F3180 stores it at D_0048FF38 before saving
+func_003D4B80	card_sum_write	function	read1	writes the halfword sum and its complement; proposed memcard_sum_write
+func_003D4C70	card_play_time_reset	function	read1	zeroes battle state 0x182-0x185, the play-time clock func_002B6C80 advances
+func_003D4CA0	card_play_time_start	function	read1	0x182 = 1 (running) unless 2 (full)
+func_003D4CD0	card_play_time_stop	function	read1	0x182 = 0 unless 2 (full)
+func_003D4CF0	card_record_status	function	read1	stored in save entry byte 0x06 per record; always returns 1
+func_003D4D00	card_queue	function	read1	appends (cmd, arg) to the 32-entry ring; proposed memcard_queue
+func_003D4DA0	card_is_idle	function	read1	queue empty or manager stopped; proposed memcard_is_idle
+func_003D4DD0	card_reset	function	read1	clears the queue, error and both retry counters
+func_003D4E10	card_sum_check	function	read1	1 when the sum header matches; proposed memcard_sum_check
+func_003D4F10	card_queue_clear	function	read1	count, step, tail, head = 0; proposed memcard_queue_clear
+D_0050A250	g_card_manager	data	read1	UnkCardManager: port, slot, state, error, command ring (handbook 3.13)
+D_0050A240	g_card_buffer	data	read1	the 0x7940-byte UnkCardFile buffer of commands 8 and 9
+D_00509930	g_save_image	data	read1	UnkSave, the 0x908-byte BASLUS-20940 file of commands 5 and 6
+D_00424E60	g_card_commands	data	read1	the 13 command handlers func_003D37F0 calls by code
+D_00424E50	g_card_icon_names	data	read1	the three icon file names copied into icon.sys and written by command 7
+D_0050A480	g_card_icon_sys	data	read1	the 0x3C4-byte sceMcIconSys ("PS2D") command 7 builds
+D_0050A8D0	g_card_icon_index	data	read1	which of the three icon files command 7 is writing
+D_0050A8D8	g_card_icon_pack	data	read1	the icon pack entry command 7 writes next
+D_00424E10	g_card_icon_bg_colors	data	read1	copied to icon.sys bgCol (0x10, 16 words)
+D_0050A410	g_card_icon_light_dirs	data	read1	copied to icon.sys lightDir (0x50, 12 floats)
+D_0050A440	g_card_icon_light_colors	data	read1	copied to icon.sys lightCol (0x80, 12 floats)
+D_0050A470	g_card_icon_ambient	data	read1	copied to icon.sys ambient (0xB0, 4 floats)
+UnkCardManager	CardManager	type	read1	include/game/cardman.h; the manager object at D_0050A250
+UnkCardFile	CardFile	type	read1	include/game/cardman.h; checksum header and three battle-state records
+UnkSave	SaveImage	type	read1	include/game/cardman.h; the save file of commands 5 and 6
+UnkSaveEntry	SaveEntry	type	read1	include/game/cardman.h; one 0x50-byte entry per card record
+UnkSaveSum	SaveChecksum	type	read1	include/game/cardman.h; halfword sum and complement
+func_003D4F40	particle_module_register	function	read1	queues the three class registrations; proposed by game3
+func_003D4F70	particle_module_init	function	read1	one-time flag run by each registration; proposed by game3
+func_003D4FA0	instantiateVtable__13ParticleArrayFv	function	read1	new, delete, returns the vtable; Alchemy's own form (instantiateVtable__15igParticleArrayFv)
+func_003D5050	registerClass__13ParticleArrayFv	function	read1	func_0015E780(func_003D5060), as registerClass__11igSceneInfoFv
+func_003D5060	arkRegister__13ParticleArrayFv	function	read1	func_0015E830 with ParticleArray's meta, size and callbacks
+func_003D5190	getClassMeta__13ParticleArrayFv	function	read1	returns _Meta, registering first
+func_003D51E0	arkRegisterFields__13ParticleArrayFv	function	read1	field defaults _xImageCount, _yImageCount, _loopTime
+func_003D52B0	instantiateVtable__13ParticleTimerFv	function	read1	vtable probe, passed to func_0015E830
+func_003D5390	registerClass__13ParticleTimerFv	function	read1	func_0015E780(func_003D53A0)
+func_003D53A0	arkRegister__13ParticleTimerFv	function	read1	func_0015E830 with ParticleTimer's meta
+func_003D54D0	getClassMeta__13ParticleTimerFv	function	read1	returns _Meta, registering first
+func_003D5520	arkRegisterFields__13ParticleTimerFv	function	read1	field defaults _timeRunning, _timeBias, _time
+func_003D5760	instantiateVtable__12ParticleInfoFv	function	read1	vtable probe, passed to func_0015E830
+func_003D59E0	registerClass__12ParticleInfoFv	function	read1	func_0015E780(func_003D59F0)
+func_003D59F0	arkRegister__12ParticleInfoFv	function	read1	func_0015E830 with ParticleInfo's meta
+func_003D5B30	getClassMeta__12ParticleInfoFv	function	read1	returns _Meta, registering first
+func_003D5B90	arkRegisterFields__12ParticleInfoFv	function	read1	field defaults of the 17 ParticleInfo fields
+func_003D55E0	getMetaEnum_IG_PARTICLE_TIME_TYPE	function	read1	config/alchemy_names.txt; the enum of ParticleInfo::_timeType
+func_003D5640	getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION	function	read1	config/alchemy_names.txt; ParticleInfo::_alphaFunction
+func_003D56A0	getMetaEnum_IG_PARTICLE_ALPHA_TYPE	function	read1	config/alchemy_names.txt; ParticleInfo::_alphaType
+func_003D5700	getMetaEnum_IG_PARTICLE_EMITTER_TYPE	function	read1	config/alchemy_names.txt; ParticleInfo::_shape
+func_003D5DD0	vfunc30__12ParticleInfoFb	function	read1	ParticleInfo's slot 0x30 (ParticleInfo.h); calls igSceneInfo's
+func_003D5E40	vfunc30__13ParticleTimerFb	function	read1	ParticleTimer's slot 0x30 (ParticleTimer.h); calls vfunc30__6igNodeFb
+func_003D5F00	vfunc30__13ParticleArrayFb	function	read1	ParticleArray's slot 0x30 (ParticleArray.h); calls vfunc30__15igParticleArrayFb
+func_003D5F30	vfunc68__13ParticleArrayFUiUiPif	function	read1	ParticleArray's slot 0x68; igParticleArray.h's vfunc68 signature
+func_003D6B00	actor_mask_cells	function	read1	sets or clears the mask bits of actors on the listed board cells
+func_003D6D90	actor_mask_rect	function	read1	sets or clears the mask bits of actors inside a cell rectangle (m2c draft)
+func_003D6FC0	actor_mask_sides	function	read1	sets or clears the mask bits of actors whose side bit is given
+func_003D7090	sort_alloc	function	read1	allocates D_0050AAD0's entry and order tables
+func_003D70F0	sort_add	function	read1	appends (id, three keys) to D_0050AAD0
+func_003D71A0	sort_run	function	read1	exchange-sorts the order table by the three keys
+func_003D7310	sort_read_u8	function	read1	writes the sorted ids as bytes
+func_003D7370	sort_read_u16	function	read1	writes the sorted ids as halfwords
+func_003D73D0	sort_free	function	read1	frees both tables
+func_003D7420	vec3_plane_distance	function	read1	dot(n, a - b), handbook (game47)
+func_003D7660	snd_stream_init	function	read1	proposed sound_stream_init, snd per the Naming system list
+func_003D7700	snd_stream_play	function	read1	starts the transfer, sceSdRemote(1, 0x80E0, ...), input volume 0x7FFF; proposed sound_stream_play
+func_003D7770	snd_stream_stop	function	read1	input volume 0, reads the play position back, resets; proposed sound_stream_stop
+func_003D7810	snd_stream_get_space	function	read1	the free space to write next, up to two pieces
+func_003D78D0	snd_stream_commit	function	read1	accounts for n bytes written
+func_003D7960	snd_stream_is_primed	function	read1	1 once the whole IOP buffer has been sent (iopSent >= iopSize)
+func_003D7980	snd_stream_update	function	read1	sends the ring in 1 KB blocks; proposed sound_stream_update
+func_003D7B40	snd_stream_free_blocks	function	read1	free 1 KB blocks behind the play position
+func_003D7C20	snd_stream_copy	function	read1	copies the ring's two pieces to the IOP buffer's two pieces
+func_003D7D70	mem_copy_to_iop	function	read1	sceSifSetDma one transfer and wait
+func_003D7DF0	snd_set_master_volume	function	read1	sceSdRemote SetParam 0x0980/0x0A80 (MVOLL/MVOLR) on both cores
+func_003D7E60	snd_set_input_volume	function	read1	sceSdRemote SetParam 0x0F80/0x1080 (BVOLL/BVOLR, sound data input)
+func_003D7EB0	stream_file_open	function	read1	opens a cdrom0: stream or a host file; used by the movie opcode func_002BACC0; proposed sound_stream_open
+func_003D81B0	stream_file_close	function	read1	closes it; proposed sound_stream_close
+func_003D8200	stream_file_read	function	read1	reads from it; proposed sound_stream_read
+func_003D82B0	gfx_build_macroblock_upload	function	read1	func_003D82D0 with 0x400 bytes (16 x 16 x 4) per block; the movie player calls it
+func_003D82D0	gfx_build_block_upload	function	read1	DMA chain uploading 16 x 16 blocks to the GS
+func_003D8530	gfx_write_dma_tag	function	read1	packs a DMA tag
+func_003D85A0	gfx_write_gif_tag	function	read1	packs a GIF tag
+func_003D85F0	gfx_write_bitbltbuf	function	read1	GS register 0x50
+func_003D8650	gfx_write_trxpos	function	read1	GS register 0x51
+func_003D86B0	gfx_write_trxreg	function	read1	GS register 0x52
+func_003D8700	gfx_write_trxdir	function	read1	GS register 0x53
+func_003D8720	gfx_dma_start_gif	function	read1	DMA channel 2 (GIF), chain mode
+D_0050AAD0	g_sort_table	data	read1	the table func_003D7090-func_003D73D0 use
+D_0050AAE0	g_stream_file	data	read1	the source func_003D7EB0 opens
+UnkSortEntry	SortEntry	type	read1	game_3D6B00.c; three keys and an id
+UnkSortTable	SortTable	type	read1	game_3D6B00.c; entries, order, count, capacity
+UnkSoundStream	SoundStream	type	read1	game_3D6B00.c; the 0x60-byte stream record
+UnkStreamSource	StreamFile	type	read1	game_3D6B00.c; disc stream or file
+UnkGsRegWrite	GsRegWrite	type	read1	game_3D6B00.c
+UnkGifTag	GifTag	type	read1	game_3D6B00.c
+UnkQword	Qword	type	read1	game_3D6B00.c
+UnkCdFile	CdFile	type	read1	game_3D6B00.c; sceCdlFILE layout
+UnkCdReadMode	CdReadMode	type	read1	game_3D6B00.c; sceCdRMode layout
+UnkSifDmaData	SifDmaData	type	read1	game_3D6B00.c; sceSifDmaData layout
