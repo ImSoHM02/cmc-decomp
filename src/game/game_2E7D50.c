@@ -1,3 +1,8 @@
+/* Script opcode handlers: the game-flag tests, sets and jumps, random jumps, the scene rebuild,
+ * placing a card actor on the board, the debug board editors (board size, cell and tile values),
+ * saving and restoring a script context, the round number and the memory card commands that
+ * load and save battles (through game_3D3290's command queue). Several opcodes are dispatchers
+ * that call one handler from a table by their sub-opcode g_script_data.args[0]. */
 #include "common.h"
 #include "game/script.h"
 #include "game/cardman.h"
@@ -296,6 +301,8 @@ extern "C" s32 func_002E85E0(void) {
     return 0x80;
 }
 
+/* Script opcode: calls handler g_script_data.args[0] of jtbl_00415F00 (0 resets the registers,
+ * 2 is func_002E9000, which places a card actor) and returns its result. */
 s32 func_002E8AE0(void) {
     return jtbl_00415F00[g_script_data.args[0]]();
 }
@@ -355,6 +362,8 @@ extern "C" s32 func_002E91C0(void) {
     return 1;
 }
 
+/* Script opcode: calls handler g_script_data.args[0] of jtbl_00415F10 (the board editors and
+ * the stat-change displays, script_op_415F10_*) and returns its result. */
 extern "C" s32 func_002E91D0(void) {
     return jtbl_00415F10[g_script_data.args[0]]();
 }
@@ -1051,6 +1060,8 @@ extern "C" s32 func_002F1650(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1650);
 #endif
 
+/* Script opcode: changes the game flag in the first operand by its top bits: below 0x8000
+ * clears it, 0x8000-0xBFFF sets it, 0xC000 and up toggles it. Returns 1. */
 extern "C" s32 func_002F2300(void) {
     s32 flag = (u16)((g_script_data.args[1] << 8) + g_script_data.args[0]);
 
@@ -1064,12 +1075,16 @@ extern "C" s32 func_002F2300(void) {
     return 1;
 }
 
+/* Script opcode: stores the operand value in the count-bit game number at the first flag
+ * (flag_set_number). Returns 1. */
 extern "C" s32 func_002F2380(void) {
     flag_set_number((u16)((g_script_data.args[2] << 8) + g_script_data.args[1]), g_script_data.args[0],
                   (u16)((g_script_data.args[4] << 8) + g_script_data.args[3]));
     return 1;
 }
 
+/* Script opcode: increments the game number at the first flag when the operand has bit 15,
+ * else decrements it (flag_inc_number, flag_dec_number). Returns 1. */
 extern "C" s32 func_002F23E0(void) {
     s32 first = (u16)((g_script_data.args[2] << 8) + g_script_data.args[1]);
     s32 count = g_script_data.args[0];
@@ -1307,6 +1322,8 @@ extern "C" s32 func_002F29D0(void) {
     return 1;
 }
 
+/* Script opcode: calls handler g_script_data.args[0] of jtbl_00415F80 (mostly memory card
+ * commands, also the play time, the round and the saved script context) and returns its result. */
 extern "C" s32 func_002F2AA0(void) {
     return jtbl_00415F80[g_script_data.args[0]]();
 }
@@ -1677,6 +1694,7 @@ extern "C" s32 script_op_415F80_7(void) {
     return 0x80;
 }
 
+/* Script opcode: queues card command 1 (no port) and frees the card file buffer; returns 0x81. */
 extern "C" s32 script_op_415F80_8(void) {
     card_reset();
     card_queue(1, 0);
@@ -1688,6 +1706,8 @@ extern "C" s32 script_op_415F80_9(void) {
     return 0x80;
 }
 
+/* Script opcode: resets the save image's entries (card_save_reset) and the card manager's save
+ * slot; returns 1. */
 s32 script_op_415F80_10(void) {
     card_save_reset();
     g_card_manager.saveSlot = 0;
@@ -1906,6 +1926,7 @@ extern "C" s32 script_op_415F80_14(void) {
     }
 }
 
+/* Script opcodes 15-17: reset, start and stop the play time count; each returns 0x81. */
 s32 script_op_415F80_15(void) {
     card_play_time_reset();
     return 0x81;
@@ -2001,6 +2022,8 @@ extern "C" s32 script_op_415F80_18(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_18);
 #endif
 
+/* Script opcode: saves the first 0x198 bytes of the battle state, the script's call stack and
+ * depth and its current position into D_00492460 (script_op_415F80_20 restores them); returns 0x81. */
 extern "C" s32 script_op_415F80_19(void) {
     extern UnkScriptSave D_00492460;
 
@@ -2045,6 +2068,8 @@ extern "C" s32 script_op_415F80_20(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_20);
 #endif
 
+/* Script opcode: copies the battle state's unk146 to g_board->unk44 and calls func_002DE550
+ * with 0 when the round is 0xFE, else 1 (meaning of either not known). */
 extern "C" void script_op_415F80_21(void) {
     g_board->unk44 = g_battle_state.vars.unk146;
     if (g_battle_state.vars.round == 0xFE) {
@@ -2106,12 +2131,14 @@ extern "C" s32 script_op_415F80_24(void) {
     return 0x80;
 }
 
+/* Script opcode: sets the round (g_battle_state.vars.round) from the next script byte; returns 1. */
 extern "C" s32 script_op_415F80_25(void) {
     g_battle_state.vars.round = g_script_data.code[g_script_data.pos];
     g_script_data.pos++;
     return 1;
 }
 
+/* Script opcode: allocates the card file buffer (card_buffer_alloc); returns 0x81. */
 extern "C" s32 script_op_415F80_26(void) {
     card_buffer_alloc();
     return 0x81;
@@ -2210,6 +2237,9 @@ extern "C" s32 script_op_415F80_29(void) {
     return 1;
 }
 
+/* Script opcode: when game number 0x445 (2 bits) is 3 and the first saved battle block's
+ * unk158 equals the live one, returns func_002DE550(0); otherwise skips its 2 operand bytes
+ * and returns 1. */
 extern "C" s32 script_op_415F80_30(void) {
     if ((u16)flag_get_number(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
         return func_002DE550(0);

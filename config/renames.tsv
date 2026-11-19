@@ -2352,3 +2352,46 @@ func_003C39A0	ai_crit62_score	function	read10	g_ai_score_funcs[62] (score handle
 func_003C39B0	ai_crit63_value	function	read10	g_ai_value_funcs[63] (value handler of criterion 63)
 func_003C39C0	ai_crit63_score	function	read10	g_ai_score_funcs[63] (score handler of criterion 63)
 func_003BC9F0	ai_select_actors	function	read10	fills BattleAI.actorIds with the live, affordable actors of the sides and kinds in its mask, 0xFFFF after
+# read11, 2026-11-20
+func_002E85E0	script_op_script_select	function	read11	pad picks a message file (0x10/0x40) and a script (0x1000/0x8000) in a window, then script_start
+func_002E9000	script_op_actor_create	function	read11	entry 2 of jtbl_00415F00: new card id regs[5] in battle slot regs[4], func_0038D180, sets g_current_actor
+script_op_415F10_6	script_op_edit_board_size	function	read11	pad changes the board's width/height (1..99) shown in window 0 and sets the size on 0x4000
+script_op_415F10_18	script_op_board_stage_rebuild	function	read11	stops g_board->slot's stage entry and creates a new one from func_00361BA0's list
+script_op_415F10_21	script_op_board_clear_heights	function	read11	sets every board cell's height to 0
+func_002F1650	script_op_battle_init	function	read11	sub-op 0 sets the battle state defaults (names, 500 points, settings bits), 1/2 clear the block; flags 0x4DC/0x4A7
+func_002F2300	script_op_flag_change	function	read11	operand flag: below 0x8000 flag_clear, 0x8000 flag_set, 0xC000 flag_toggle
+func_002F2380	script_op_flag_set_number	function	read11	only call: flag_set_number(first, count, value) from the operands
+func_002F23E0	script_op_flag_inc_dec_number	function	read11	flag_inc_number when the operand has bit 15, else flag_dec_number
+func_002F2450	script_op_flag_jump	function	read11	flag_test on the operand, jumps by the s16 offset (bit 15 inverts the test)
+func_002F29D0	script_op_flag_jump_far	function	read11	script_op_flag_jump with an s32 offset
+func_002F2500	script_op_flag_compare_jump	function	read11	flag_get_number compared with the operand (equal/different/above/below by bits 14-15), jumps by the s16 offset
+func_002F2640	script_op_random_jump	function	read11	rand_n over the count of s16 offsets up to 0xFFFF, jumps by the one picked
+func_002F28F0	script_op_weighted_random_jump	function	read11	rand_n over the summed u16 weights, script_jump_table to the entry picked
+func_002F2710	script_op_scene_rebuild	function	read11	step 0 destroys board, layer2d and stage slots, waits for clips and scene objects, step 7 creates them again
+script_op_415F80_0	script_op_card_find_save	function	read11	card commands 0 (port 0, then port 1 in step 2), 2 info and 6 read save image, with the error retries
+script_op_415F80_1	script_op_card_error_jump	function	read11	jumps by the entry whose key is g_card_manager's error (0xFF any)
+script_op_415F80_2	script_op_card_format_if_needed	function	read11	card command 2 (info); on error 7 (unformatted) command 3 (format)
+script_op_415F80_3	script_op_card_unformat	function	read11	card command 4 (unformat) and waits
+script_op_415F80_4	script_op_card_load_battle	function	read11	command 8 reads the record's file, then copies the record over g_battle_state (error 5 when empty)
+script_op_415F80_5	script_op_card_save_battle	function	read11	writes the battle state to card record unk010 and its save-image entry (commands 12/8, 9, 5; game101's draft)
+script_op_415F80_6	script_op_card_scan_files	function	read11	reads the card files three records at a time into the save image's 27 entries
+script_op_415F80_7	script_op_card_read_save	function	read11	card commands 2 and 6 (read the save image), error 6 becomes 8 below 0x115 free
+script_op_415F80_8	script_op_card_close	function	read11	card command 1 (no port) and card_buffer_free
+script_op_415F80_10	script_op_card_save_reset	function	read11	card_save_reset and g_card_manager.saveSlot = 0
+script_op_415F80_11	script_op_card_select_port	function	read11	card command 0 (select port) with the operand byte or a side's cursor
+script_op_415F80_12	script_op_card_list_input	function	read11	pad handler of the card file list (game99): cursor rows, page D_0050A25C, branches
+script_op_415F80_14	script_op_card_pick_record	function	read11	record (cursor, page) into D_0050A260, branches on empty (0xFF)
+script_op_415F80_15	script_op_play_time_reset	function	read11	only call: card_play_time_reset
+script_op_415F80_16	script_op_play_time_start	function	read11	only call: card_play_time_start
+script_op_415F80_17	script_op_play_time_stop	function	read11	only call: card_play_time_stop
+script_op_415F80_18	script_op_msg_load_files	function	read11	steps load message files of groups 4 and 0xE through msg_group_load
+script_op_415F80_19	script_op_context_save	function	read11	copies the battle state head, script stack, depth and position into D_00492460
+script_op_415F80_20	script_op_context_restore	function	read11	puts D_00492460's script position or battle state back (script_op_context_save's pair)
+script_op_415F80_22	script_op_card_write_save	function	read11	card_sum_write on g_save_image, card commands 2 and 5 (write save image)
+script_op_415F80_23	script_op_side_set_cursor	function	read11	sets sides[op0]->base (the list cursor, game99) and unk0A from the operands
+script_op_415F80_24	script_op_card_delete_file	function	read11	card commands 2 and 12 (delete file) for g_card_manager.unk010
+script_op_415F80_25	script_op_set_round	function	read11	g_battle_state.vars.round = next script byte
+script_op_415F80_26	script_op_card_buffer_alloc	function	read11	only call: card_buffer_alloc
+script_op_415F80_27	script_op_card_var	function	read11	copies between a script variable and a card manager value or save-image entry byte
+D_00492460	g_script_saved	data	read11	UnkScriptSave written by script_op_415F80_19, read back by script_op_415F80_20
+UnkScriptSave	ScriptSave	type	read11	battle state head, script stack, position and depth saved by script_op_415F80_19
