@@ -74,15 +74,16 @@ typedef struct UnkRefSlot {
 } UnkRefSlot;
 
 /* UnkBig's block at 0x18478 (view). */
-/* The scene's light record at 0x185AC (func_002A9A00 sets light 7 from its colour). */
+/* A light of the scene's set (eight of 0x2C at 0x18478, docs/game-engine.md); only its first
+ * colour is spelled out (func_002A9A00 reads light 7's). */
 typedef struct UnkSceneLight {
     /* 0x00 */ char pad00[0x10];
     /* 0x10 */ UnkColor color;
 } UnkSceneLight;
 
 typedef struct UnkBigSub {
-    /* 0x000 */ char pad000[0x134];
-    /* 0x134 */ UnkSceneLight light;
+    /* 0x000 */ char pad000[0x134]; /* lights 0-6 */
+    /* 0x134 */ UnkSceneLight light; /* light 7, the full-screen light */
     /* 0x148 */ char pad148[0x18];
     /* 0x160 */ u32 flags; /* bit 16 tested by func_002A9B80 */
     /* 0x164 */ void *unk164;
@@ -902,10 +903,11 @@ extern "C" {
 void light_set_color(s32 index, UnkColor *color, s32 time, s32 arg3);
 }
 
-/* Starts a scene light fade (script op 0x4162D0_0): clears the low byte of the scene's light
- * flags and sets bit `bit`, then by the first flag set among bits 1, 0, 3 and 2 picks a start
- * colour for light 7 (the scene light's colour with alpha 0; black at the light's alpha, then
- * alpha 0x80; white at 0x80, then alpha 0; white at 0x80) and fades it over `time` frames. */
+/* Starts a fade of the full-screen light 7 (script op 0x4162D0_0): clears the low byte of the
+ * scene's fade flags at 0x18474 and sets bit `bit`, then by the first flag set among bits 1, 0,
+ * 3 and 2 fades light 7 over `time` frames: bit 1 to its own colour 0 with alpha 0; bit 0 to
+ * alpha 0x80 from black at its alpha; bit 3 to alpha 0 from white at 0x80; bit 2 to white at
+ * 0x80; bits 0 and 3 first set the start colour at once (time 0). */
 extern "C" void func_002A9A00(u8 bit, u16 time) {
     UnkSceneLight *light = &g_scene->sub.light;
     UnkColor color;

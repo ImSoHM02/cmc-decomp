@@ -9073,3 +9073,14 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - `board.h`: `BoardView::worldHeight`/`cellAt` are now defined once in the header, after one shared `extern "C"` prototype of `func_002C25C0`/`func_002C2630`; the copies in game_2D2310, game_38C400 and game_3A63C0 are gone. Byte-identical; the objdiff base objects of the nine units that include `board.h` build, and `actor_cell_marker_update` stays NOTE.
 - `func_003AEC20` (game_3AC190): written (6 builds, blocks `build/worldh3/b1`-`b6.txt`, best b4: 742 diff, 745 vs 762). Not committed: equiv_check WARN (the game materialises `(D_004934C0 & 0xFFFFFFFF) == 0xFFFFFFFF` as `xor`/`sltiu`/`beqz`; ours branches with `bne`). Levers that worked: `(u16)(u32)(pos.x / 10.0f)` for the game's `andi 0xFFFF` after `fptoui`, `n / 2u` for its `srl`, s32 `id`. The unit's own `BoardView` would take the two members in-class (cellAt = `func_00328E70`, as game_3239B0's `UnkGridBoard`). Row added.
 - `func_00365C60`, `actor_cell_marker_update` slots: not started.
+
+## cdraft1
+
+2026-11-20. Targets: the smallest assembly-only functions of game_2AB7A0, game_2A7270, game_30A050, game_3D4F40, game_341B00 and game_3D6B00.
+
+- `scene_objects_delete` (game_2A7270, 288 B): exact in the full build, bare. The scene's delete written out (`func_002AA750(scene, 0)`, `__dt__8UnkSceneFv(scene, 0)`, `func_0014F780(scene)`), the fog set through `__dt__6FogSetFv(fog, 1)`, an early `return 1` while `layer2d_model_release_pending`.
+- `func_002A9A00` (game_2A7270): guarded (address form, as `func_002AA810`). New `UnkSceneLight` (light 7 of the set at 0x18478; `unk147` became `light.color.a`); the game copies the colour with `memcpy`. Row added.
+- `func_00343490` (game_341B00): guarded (the digit loops' index). `UnkDigitLimits limits = D_00416CA0;` gives the `ld`/`sd`; `for (;;) { if (value < N) break; ... }` keeps the test on top. Row added.
+- `func_003D7470` (game_3D6B00): guarded (float order). A by-value `vec_dot3` helper gives the stack copies and frame (needs a ruling). Row added.
+- `actor_mask_rect` (game_3D6B00): not kept (equiv_check WARN without the compare casts; 19 `a`-register lines with them, which need a ruling). Row added.
+- One try each on parked rows: `instantiateVtable__13ParticleArrayFv` (2.3 calls the implicit constructor out of line; row 205 noted), `func_002AFB60` (argument order shows it is the compiler's thunk; row noted). Not started: `scene_objects_create`/`game_systems_create` (the empty inline element loop is msg_table_init's `__construct_array` wall), `func_002AD130`, `msg_table_init`, `intnode_delete_tail`, `trackball_add_quats`, `func_002A89A0`, `func_002AA630`, `func_002AA810`, the other two vtable probes and `func_003D5830`.
