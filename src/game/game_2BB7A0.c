@@ -66,7 +66,7 @@ void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 s32 actor_resolve_code(u8 code, s32 start);
 s32 func_0036CED0(void);
-s32 func_0031EAF0(Layer2D *set, s32 key);
+s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 s32 func_00340270(UnkBankView *bank, s32 key);
 void func_00373860(UnkKeyItem *item, s32 on);
 void func_00373890(UnkKeyItem *item, u8 value);
@@ -332,7 +332,7 @@ s32 script_op_415250_21(void) {
     color.g = (u32)(op[2] * 0xCD) / 255;
     color.b = (u32)(op[3] * 0xCD) / 255;
     color.a = op[4];
-    func_0031F700((ColorChannel *)item->channelA4, &color, (u16)(op[5] | (op[6] << 8)), (u16)(op[7] | (op[8] << 8)));
+    colornode_set_color((ColorChannel *)item->channelA4, &color, (u16)(op[5] | (op[6] << 8)), (u16)(op[7] | (op[8] << 8)));
     g_script_data.pos += 9;
     return 1;
 }
@@ -493,7 +493,7 @@ s32 script_op_415250_29(void) {
         case 0: {
             UnkPlayKey key;
             key.bits = (kind << 24) | (group << 16) | id;
-            result = func_0031EAF0(g_layer2d, key.all);
+            result = layer2d_find_slot_by_model_id(g_layer2d, key.all);
             break;
         }
         case 1: {

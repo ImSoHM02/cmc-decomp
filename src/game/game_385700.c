@@ -15,8 +15,8 @@ extern BoardView *g_board;
 s8 func_002C25C0(BoardView *board, UnkWorldPos pos);
 void func_002B03F0(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
 void func_002B0870(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
-void __dt__10UnkIntNodeFv(void *node, s32 flags);
-s32 func_00341CB0(void *list, s32 value);
+void __dt__7IntNodeFv(void *node, s32 flags);
+s32 intlist_append(void *list, s32 value);
 extern u16 g_current_song;
 extern u8 D_0049D6BA;
 extern u8 D_0049D6BB;
@@ -56,10 +56,10 @@ extern UnkPadState *g_pad;
 extern u8 D_005051AA;
 extern u8 D_00417800[][0x1C];
 void flag_set(u16 flag);
-s32 func_00341D70(void *list, s32 i);
+s32 intlist_get(void *list, s32 i);
 void *__ct__12UnkActorBaseFv(void *object);
-void *__ct__10UnkIntListFv(void *list);
-void __dt__10UnkIntListFv(void *list, s32 flags);
+void *__ct__7IntListFv(void *list);
+void __dt__7IntListFv(void *list, s32 flags);
 void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
 u16 func_0039B000(UnkActor *actor);
 extern u16 g_selected_actor;
@@ -302,7 +302,7 @@ s32 script_op_4594B0_43(void) {
 
     __ct__12UnkActorBaseFv((u8 *)&temp);
     list = temp.list;
-    __ct__10UnkIntListFv(list);
+    __ct__7IntListFv(list);
     id = D_004934B8[g_actor_set.menu.index];
     temp.info = &temp.infoData;
     temp.info->level = g_battle_state.parts[id].unk0_8;
@@ -313,7 +313,7 @@ s32 script_op_4594B0_43(void) {
         if (D_004934B4->unk1A + D_004934B4->unk18 - D_004934B4->unk1C < 11) {
             func_002FF330(3, 0x40, 0, 120.0f);
             g_script_data.pos += (s16)(op[1] << 8 | op[0]);
-            __dt__10UnkIntListFv(list, -1);
+            __dt__7IntListFv(list, -1);
             return 1;
         }
         entry->flags.bit1 = 1;
@@ -322,7 +322,7 @@ s32 script_op_4594B0_43(void) {
         g_actor_set.menu.amount += price;
         func_002FF330(1, 0x40, 0, 120.0f);
         g_script_data.pos += 2;
-        __dt__10UnkIntListFv(list, -1);
+        __dt__7IntListFv(list, -1);
     } else {
         entry->flags.bit1 = on;
         D_004934BC[id].flags.bit2 = 1;
@@ -330,7 +330,7 @@ s32 script_op_4594B0_43(void) {
         g_actor_set.menu.amount -= price;
         func_002FF330(2, 0x40, 0, 120.0f);
         g_script_data.pos += 2;
-        __dt__10UnkIntListFv(list, -1);
+        __dt__7IntListFv(list, -1);
     }
     return 1;
 }
@@ -928,8 +928,8 @@ s32 script_op_4594B0_67(void) {
             actor->info->bits10.bit2 = 1;
             actor->info->x = (u8)(actor->cur.pos.x / 10.0f);
             actor->info->z = (u8)(actor->cur.pos.z / 10.0f);
-            actor->info->unk20 = func_00341D70(&actor->list, 0);
-            actor->info->unk22 = func_00341D70(&actor->list, 1);
+            actor->info->unk20 = intlist_get(&actor->list, 0);
+            actor->info->unk22 = intlist_get(&actor->list, 1);
         } else {
             actor->info->bits10.bit2 = 0;
         }
@@ -970,11 +970,11 @@ s32 script_op_4594B0_68(void) {
             actor->cur.scale.y = scale;
             actor->cur.scale.z = actor->cur.scale.x;
             actor->cur.scale.w = 1.0f;
-            __dt__10UnkIntNodeFv(actor->list.head, 1);
+            __dt__7IntNodeFv(actor->list.head, 1);
             actor->list.head = NULL;
             actor->list.count = 0;
-            func_00341CB0(&actor->list, (actor->info->unk20 | 0x10000) & 0x7FFFFFFF);
-            func_00341CB0(&actor->list, (actor->info->unk22 | 0x10000) & 0x7FFFFFFF);
+            intlist_append(&actor->list, (actor->info->unk20 | 0x10000) & 0x7FFFFFFF);
+            intlist_append(&actor->list, (actor->info->unk22 | 0x10000) & 0x7FFFFFFF);
         } else {
             actor->flags &= ~0x8000;
         }

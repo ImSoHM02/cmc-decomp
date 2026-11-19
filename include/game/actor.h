@@ -96,17 +96,17 @@ typedef struct UnkActorSkill {
     /* 0x7 */ char pad7;
 } UnkActorSkill;
 
-struct UnkIntNode;
+struct IntNode;
 
 /* The int list of game_341B00: the first node and the node count. Constructed by
- * __ct__10UnkIntListFv (0x341C30) and destroyed by __dt__10UnkIntListFv (0x341C40); the
+ * __ct__7IntListFv (0x341C30) and destroyed by __dt__7IntListFv (0x341C40); the
  * game's own callers show both, and a local's destructor gets the flag -1. */
-struct UnkIntList {
-    UnkIntList();
-    UnkIntList(const UnkIntList &other); /* 0x2EFEA0, game_2E7D50 */
-    ~UnkIntList();
+struct IntList {
+    IntList();
+    IntList(const IntList &other); /* 0x2EFEA0, game_2E7D50 */
+    ~IntList();
 
-    /* 0x00 */ UnkIntNode *head;
+    /* 0x00 */ IntNode *head;
     /* 0x04 */ s32 count;
 };
 
@@ -235,9 +235,9 @@ struct UnkActorBase {
 
 /* One of the 32 battle actors at g_board_actors. Its list is a member: the game's local actors
  * (script_op_4157B0_12, script_op_4157B0_19) construct it after UnkActorBase, and script_op_415F10_15 copies it
- * through UnkIntList's copy constructor. */
+ * through IntList's copy constructor. */
 struct UnkActor : UnkActorBase {
-    /* 0x210 */ UnkIntList list;
+    /* 0x210 */ IntList list;
     /* 0x218 */ union {
         igObject *effects[8];
         UnkFloat8 effectsF; /* the actor's copy moves these words through FPRs */

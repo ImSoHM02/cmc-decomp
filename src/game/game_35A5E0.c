@@ -72,8 +72,8 @@ typedef struct DebugFont {
     /* 0x08 */ UnkCamera *camera;
 } DebugFont;
 
-/* The int list of game_341B00 (UnkIntList, game/actor.h). */
-typedef struct UnkIntNode UnkIntNode;
+/* The int list of game_341B00 (IntList, game/actor.h). */
+typedef struct IntNode IntNode;
 
 /* A grid (0x58 bytes; func_003613E0 constructs it, board_grid_delete is its deleting destructor):
  * width, height, the cell data at 0x04 and a colour at 0x50. */
@@ -197,14 +197,14 @@ typedef struct Board {
     /* 0x084 */ UnkObjRef ref84;
     /* 0x088 */ s32 unk88;
     /* 0x08C */ char pad8C[0x20];
-    /* 0x0AC */ UnkIntList listAC;
-    /* 0x0B4 */ UnkIntList **cellLists; /* 16 per cell, one per layer (board_load) */
+    /* 0x0AC */ IntList listAC;
+    /* 0x0B4 */ IntList **cellLists; /* 16 per cell, one per layer (board_load) */
     /* 0x0B8 */ UnkObjRef refB8;
     /* 0x0BC */ UnkObjRef refBC;
     /* 0x0C0 */ UnkObjRef refC0;
     /* 0x0C4 */ UnkObjRef refC4;
     /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ UnkIntList stageEntries; /* stage entries the script opcode script_op_board_parts_load adds */
+    /* 0x0CC */ IntList stageEntries; /* stage entries the script opcode script_op_board_parts_load adds */
     /* 0x0D4 */ u8 unkD4;
     /* 0x0D5 */ u8 unkD5;
     /* 0x0D6 */ char padD6[2];
@@ -242,17 +242,17 @@ void stage_entry_stop(Stage *stage, s32 id);
 void func_002C4210(UnkEntryLink *link, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 s32 func_002C4400(void *arg0);
 UnkEntryLink *func_002C4410(void *arg0);
-void func_00321EE0(void *arg0, s32 kind, igObject *object);
+void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
 void func_00326140(void *arg0, s32 arg1);
-void func_00341CB0(UnkIntList *list, s32 value);
-s32 func_00341D70(UnkIntList *list, s32 index);
+void intlist_append(IntList *list, s32 value);
+s32 intlist_get(IntList *list, s32 index);
 void func_003A4780(UnkObj3A4780 *obj, s32 flags);
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
-UnkIntNode *func_00341B00(UnkIntNode *node, s32 flags);
-UnkIntList *__ct__10UnkIntListFv(UnkIntList *list);
-UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags);
+IntNode *func_00341B00(IntNode *node, s32 flags);
+IntList *__ct__7IntListFv(IntList *list);
+IntList *__dt__7IntListFv(IntList *list, s32 flags);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 void func_003A5010(void *p, s32 flags);
 
@@ -282,7 +282,7 @@ void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
 UnkObjRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4);
 UnkObjRef func_003674E0(Board *board, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
-void func_00321EC0(void *arg0, s32 kind, igObject *object);
+void scene_attrset_add_node(void *arg0, s32 kind, igObject *object);
 void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 show);
 UnkObjRef func_00369D30(Board *board, s32 arg1, s32 arg2, f32 arg3);
@@ -394,12 +394,12 @@ Board *board_init(Board *board) {
     board->ref78._ptr = NULL;
     board->ref80._ptr = NULL;
     board->ref84._ptr = NULL;
-    __ct__10UnkIntListFv(&board->listAC);
+    __ct__7IntListFv(&board->listAC);
     board->refB8._ptr = NULL;
     board->refBC._ptr = NULL;
     board->refC0._ptr = NULL;
     board->refC4._ptr = NULL;
-    __ct__10UnkIntListFv(&board->stageEntries);
+    __ct__7IntListFv(&board->stageEntries);
     board->refE4._ptr = NULL;
     board->refE8._ptr = NULL;
     board->refEC._ptr = NULL;
@@ -479,12 +479,12 @@ Board *board_delete(Board *board, s32 flags) {
         board->refEC.~igRef();
         board->refE8.~igRef();
         board->refE4.~igRef();
-        __dt__10UnkIntListFv(&board->stageEntries, -1);
+        __dt__7IntListFv(&board->stageEntries, -1);
         board->refC4.~igRef();
         board->refC0.~igRef();
         board->refBC.~igRef();
         board->refB8.~igRef();
-        __dt__10UnkIntListFv(&board->listAC, -1);
+        __dt__7IntListFv(&board->listAC, -1);
         board->ref84.~igRef();
         board->ref80.~igRef();
         board->ref78.~igRef();
@@ -516,7 +516,7 @@ void board_load(Board *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *data) {
     u8 *p;
     s32 i;
     s32 j;
-    UnkIntList *list;
+    IntList *list;
     void *mem;
 
     board->entrySlot = stage_entry_create_data(g_stage, arg2, arg3, 0x60000020, (u8 *)data + data->offsets[0],
@@ -525,18 +525,18 @@ void board_load(Board *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *data) {
     offset = data->offsets[2] + 8;
     if ((u32)((data->offsets[3] + 0xC) - offset) > 0x400) {
         p = (u8 *)data + offset;
-        g_board->cellLists = (UnkIntList **)operator_new(
-            g_board->sizes[0]->w * g_board->sizes[0]->h * 16 * sizeof(UnkIntList *));
+        g_board->cellLists = (IntList **)operator_new(
+            g_board->sizes[0]->w * g_board->sizes[0]->h * 16 * sizeof(IntList *));
         for (i = 0; i < g_board->sizes[0]->w * g_board->sizes[0]->h; i++) {
             for (j = 0; j < 16; j++) {
-                mem = operator_new(sizeof(UnkIntList));
-                list = (UnkIntList *)mem;
+                mem = operator_new(sizeof(IntList));
+                list = (IntList *)mem;
                 if (mem != NULL) {
-                    list = __ct__10UnkIntListFv((UnkIntList *)mem);
+                    list = __ct__7IntListFv((IntList *)mem);
                 }
                 g_board->cellLists[i * 16 + j] = list;
                 while (*p != 0xFF) {
-                    func_00341CB0(list, *p);
+                    intlist_append(list, *p);
                     p++;
                 }
                 p++;
@@ -575,7 +575,7 @@ void board_clear(Board *board, s32 flags) {
     if (g_board->cellLists != NULL) {
         for (i = 0; i < g_board->sizes[0]->w * g_board->sizes[0]->h; i++) {
             for (j = 0; j < 16; j++) {
-                __dt__10UnkIntListFv(g_board->cellLists[i * 16 + j], 1);
+                __dt__7IntListFv(g_board->cellLists[i * 16 + j], 1);
             }
         }
         Board_free(g_board->cellLists);
@@ -583,7 +583,7 @@ void board_clear(Board *board, s32 flags) {
     }
     if (flags & 1) {
         for (i = 0; i < board->stageEntries.count; i++) {
-            stage_entry_stop(g_stage, func_00341D70(&board->stageEntries, i));
+            stage_entry_stop(g_stage, intlist_get(&board->stageEntries, i));
         }
         func_00341B00(board->stageEntries.head, 1);
         board->stageEntries.head = NULL;
@@ -591,7 +591,7 @@ void board_clear(Board *board, s32 flags) {
     }
     func_00326140(D_004869B8, board->unk40);
     if (board->refE4 != NULL) {
-        func_00321EE0(g_scene, 6, board->refE4);
+        scene_attrset_remove_node(g_scene, 6, board->refE4);
         for (i = 0; i < (board->refE4->list != NULL ? board->refE4->list->count : 0); i++) {
             func_002143F0(board->refE4, i);
         }
@@ -605,7 +605,7 @@ void board_clear(Board *board, s32 flags) {
         if (Board_isValid(board, i)) {
             entry = Stage_entry(board->ids[i]);
             if (entry->unk170 != NULL) {
-                __dt__10UnkIntListFv(entry->unk170, 1);
+                __dt__7IntListFv(entry->unk170, 1);
                 entry->unk170 = NULL;
             }
             stage_entry_stop(g_stage, board->ids[i]);
@@ -633,43 +633,43 @@ void board_clear(Board *board, s32 flags) {
         board->cells = NULL;
     }
     if (board->ref5C != NULL) {
-        func_00321EE0(g_scene, 0xA, board->ref5C);
+        scene_attrset_remove_node(g_scene, 0xA, board->ref5C);
         board->ref5C = NULL;
     }
     if (g_board->ref58 != NULL) {
-        func_00321EE0(g_scene, 9, board->ref58);
+        scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
     if (board->refB8 != NULL) {
-        func_00321EE0(g_scene, 9, board->refB8);
+        scene_attrset_remove_node(g_scene, 9, board->refB8);
         board->refB8 = NULL;
     }
     if (board->ref60 != NULL) {
-        func_00321EE0(g_scene, 8, board->ref60);
+        scene_attrset_remove_node(g_scene, 8, board->ref60);
         board->ref60 = NULL;
     }
     if (board->ref64 != NULL) {
-        func_00321EE0(g_scene, 1, board->ref64);
+        scene_attrset_remove_node(g_scene, 1, board->ref64);
         board->ref64 = NULL;
     }
     if (board->ref68 != NULL) {
-        func_00321EE0(g_scene, 9, board->ref68);
+        scene_attrset_remove_node(g_scene, 9, board->ref68);
         board->ref68 = NULL;
     }
     if (board->ref80 != NULL) {
-        func_00321EE0(g_scene, 9, board->ref80);
+        scene_attrset_remove_node(g_scene, 9, board->ref80);
         board->ref80 = NULL;
     }
     if (board->refC4 != NULL) {
-        func_00321EE0(g_scene, 9, board->refC4);
+        scene_attrset_remove_node(g_scene, 9, board->refC4);
         board->refC4 = NULL;
     }
     if (board->refBC != NULL) {
-        func_00321EE0(g_scene, 9, board->refBC);
+        scene_attrset_remove_node(g_scene, 9, board->refBC);
         board->refBC = NULL;
     }
     if (board->ref84 != NULL) {
-        func_00321EE0(g_scene, 1, board->ref84);
+        scene_attrset_remove_node(g_scene, 1, board->ref84);
         board->ref84 = NULL;
     }
     board->flags = 0;
@@ -991,18 +991,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_cells_keep_flags);
 UnkObjRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4) {
     if (flags & 0xC000) {
         if (board->ref60 != NULL) {
-            func_00321EE0(g_scene, 8, board->ref60);
+            scene_attrset_remove_node(g_scene, 8, board->ref60);
             board->ref60 = NULL;
         }
         board->ref60 = func_003674E0(g_board, 0x1000, 0, -1, arg4, 0.1f);
-        func_00321EC0(g_scene, 8, board->ref60);
+        scene_attrset_add_node(g_scene, 8, board->ref60);
     }
     if (board->ref58 != NULL) {
-        func_00321EE0(g_scene, 9, board->ref58);
+        scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
     board->ref58 = func_003674E0(g_board, flags, 0, arg3, arg4, 0.1f);
-    func_00321EC0(g_scene, 9, board->ref58);
+    scene_attrset_add_node(g_scene, 9, board->ref58);
     return UnkObjRef();
 }
 #else
@@ -1021,19 +1021,19 @@ void board_highlight_clear(Board *board) {
         cell++;
     }
     if (board->ref58 != NULL) {
-        func_00321EE0(g_scene, 9, board->ref58);
+        scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
         if (g_settings.bit4 & g_settings.bit5) {
             board->ref58 = func_003674E0(g_board, 0x20, 0, -1, 0x20000000, 0.1f);
-            func_00321EC0(g_scene, 9, board->ref58);
+            scene_attrset_add_node(g_scene, 9, board->ref58);
         }
     }
     if (board->refB8 != NULL) {
-        func_00321EE0(g_scene, 9, board->refB8);
+        scene_attrset_remove_node(g_scene, 9, board->refB8);
         board->refB8 = NULL;
     }
     if (board->ref60 != NULL) {
-        func_00321EE0(g_scene, 8, board->ref60);
+        scene_attrset_remove_node(g_scene, 8, board->ref60);
         board->ref60 = NULL;
     }
 }
@@ -1058,11 +1058,11 @@ void board_highlight_show(Board *board, s32 show) {
     }
     if (show) {
         if (board->ref58 != NULL) {
-            func_00321EE0(g_scene, oldKind, board->ref58);
+            scene_attrset_remove_node(g_scene, oldKind, board->ref58);
             board->ref58 = NULL;
         }
         if (board->ref64 != NULL) {
-            func_00321EE0(g_scene, 1, board->ref64);
+            scene_attrset_remove_node(g_scene, 1, board->ref64);
             board->ref64 = NULL;
         }
         flags = g_board->flags;
@@ -1078,24 +1078,24 @@ void board_highlight_show(Board *board, s32 show) {
         }
         board->ref58 = func_003674E0(g_board, mode, 0, -1, 0x20000000, 0.1f);
         board->ref64 = func_00369D30(g_board, 0, 0x40000000, 0.2f);
-        func_00321EC0(g_scene, 1, board->ref64);
-        func_00321EC0(g_scene, kind, board->ref58);
+        scene_attrset_add_node(g_scene, 1, board->ref64);
+        scene_attrset_add_node(g_scene, kind, board->ref58);
         return;
     }
     if (board->ref58 != NULL) {
-        func_00321EE0(g_scene, oldKind, board->ref58);
+        scene_attrset_remove_node(g_scene, oldKind, board->ref58);
         board->ref58 = NULL;
         flags = g_board->flags;
         if (flags & 0x40) {
             board->ref58 = func_003674E0(g_board, 0x600, 0, -1, 0x20000000, 0.1f);
-            func_00321EC0(g_scene, kind, board->ref58);
+            scene_attrset_add_node(g_scene, kind, board->ref58);
         } else if (flags & 0x80) {
             board->ref58 = func_003674E0(g_board, 0xC0, 0, -1, 0x20000000, 0.1f);
-            func_00321EC0(g_scene, kind, board->ref58);
+            scene_attrset_add_node(g_scene, kind, board->ref58);
         }
     }
     if (board->ref64 != NULL) {
-        func_00321EE0(g_scene, 1, board->ref64);
+        scene_attrset_remove_node(g_scene, 1, board->ref64);
         board->ref64 = NULL;
     }
 }

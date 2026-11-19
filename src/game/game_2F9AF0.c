@@ -98,7 +98,7 @@ s32 func_002A9B80(void);
 s32 scene_objects_delete(void);
 void scene_objects_create(void);
 void func_002F1610(void);
-void func_003200A0(s32 arg0, UnkColor *color, s32 time, s32 arg3);
+void light_set_color(s32 arg0, UnkColor *color, s32 time, s32 arg3);
 void func_0033C380(void);
 void func_0033C3D0(void);
 void func_0036EB00(void);
@@ -946,7 +946,7 @@ s32 script_op_4162D0_2(void) {
             color.g = op[2];
             color.b = op[3];
             color.a = 0x80;
-            func_003200A0(7, &color, 0, 0);
+            light_set_color(7, &color, 0, 0);
         }
     } else {
         g_scene->unk18474 = 0x40;
@@ -955,7 +955,7 @@ s32 script_op_4162D0_2(void) {
     color.g = op[2];
     color.b = op[3];
     color.a = op[4];
-    func_003200A0(7, &color, time, 1);
+    light_set_color(7, &color, time, 1);
     g_script_data.pos += 7;
     return 1;
 }

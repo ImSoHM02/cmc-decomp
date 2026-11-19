@@ -71,14 +71,14 @@ extern u8 D_005051C5;
 extern f32 D_005051C8;
 extern u8 D_005051CE;
 extern u8 D_005051CF;
-extern s32 (*D_00417200[])(MsgBuf *, MsgBuf *, u8 *);
+extern s32 (*g_battle_screen_ops[])(MsgBuf *, MsgBuf *, u8 *);
 extern s32 (*jtbl_004171B0[])(void);
 extern s32 (*jtbl_00417480[])(void);
 extern s32 (*jtbl_004174A0[])(void);
 
 void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
-void func_002B6360(void *value, void (*callback)(void *, UnkFogSet *), UnkFogSet *arg);
+void func_002B6360(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
 void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
@@ -109,10 +109,10 @@ void func_00378280(u8 side);
 void func_003782D0(u8 side, s16 a, s16 b, const UnkBytes4 *arg3);
 void func_00378300(u8 side, s32 i, s16 v);
 void func_00378330(u8 side, s32 i);
-void func_00379360(UnkFogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
-void func_00379400(UnkFogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y);
-void func_003794E0(void *value, UnkFogSet *fade);
-void func_003794F0(UnkFogSet *fade);
+void func_00379360(FogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
+void func_00379400(FogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y);
+void func_003794E0(void *value, FogSet *fade);
+void func_003794F0(FogSet *fade);
 s32 func_00379550(s32 *ref, s32 arg);
 s32 func_00379590(s32 *ref);
 s32 func_003795D0(void);
@@ -220,7 +220,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378830);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378C20);
 
-UnkFogSet::UnkFogSet() {
+FogSet::FogSet() {
     fog.instantiate(NULL);
     fog->_mode = IG_GFX_FOG_MODE_LINEAR;
     state.instantiate(NULL);
@@ -234,7 +234,7 @@ extern "C" {
 void func_00161B00(igAttrList *list, igObject *item);
 }
 
-UnkFogSet::~UnkFogSet() {
+FogSet::~FogSet() {
     state->setEnabled(false);
     fog = NULL;
     state = NULL;
@@ -242,10 +242,10 @@ UnkFogSet::~UnkFogSet() {
 }
 
 extern "C" {
-void func_00379360(UnkFogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
+void func_00379360(FogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3);
 }
 
-void func_00379360(UnkFogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3) {
+void func_00379360(FogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg3) {
     UnkFadeColor c = *color;
     if (arg2 == 0) {
         fade->r = c.r;
@@ -258,7 +258,7 @@ void func_00379360(UnkFogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg
     }
 }
 
-void func_00379400(UnkFogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y) {
+void func_00379400(FogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y) {
     f32 *anim;
     if (arg1 == 0) {
         fade->fogNear = x;
@@ -278,11 +278,11 @@ void func_00379400(UnkFogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y) {
     }
 }
 
-void func_003794E0(void *value, UnkFogSet *fade) {
+void func_003794E0(void *value, FogSet *fade) {
     fade->flags |= 1;
 }
 
-void func_003794F0(UnkFogSet *fade) {
+void func_003794F0(FogSet *fade) {
     if (fade->state->_enabled) {
         fade->fog->setRange(fade->fogNear, fade->fogFar);
         fade->fog->_color.set(fade->r, fade->g, fade->b, 1.0f);
@@ -566,7 +566,7 @@ s32 func_0037B090(void) {
         }
         g_battle_mgr->texts2[i] = text;
     }
-    return D_00417200[g_script_data.args[0]](g_battle_mgr->texts[i], g_battle_mgr->texts2[i], g_script_data.code + g_script_data.pos);
+    return g_battle_screen_ops[g_script_data.args[0]](g_battle_mgr->texts[i], g_battle_mgr->texts2[i], g_script_data.code + g_script_data.pos);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B090);

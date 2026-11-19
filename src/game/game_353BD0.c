@@ -4,7 +4,7 @@
 #include "game/actor.h"
 #include "game/script.h"
 
-/* Script command handlers of the table at D_00417200 (docs/units.md): each builds the command
+/* Script command handlers of the table at g_battle_screen_ops (docs/units.md): each builds the command
  * packet or the text of a battle screen in its two byte streams and returns 1.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -207,8 +207,8 @@ extern u8 D_00424280[];
 extern s8 D_004215D0[];
 extern s8 D_004215F0[];
 void *__ct__12UnkActorBaseFv(u8 *object);
-void __ct__10UnkIntListFv(void *list);
-void __dt__10UnkIntListFv(void *list, s32 flags);
+void __ct__7IntListFv(void *list);
+void __dt__7IntListFv(void *list, s32 flags);
 }
 /* A stack copy of an actor with its own card data (game_34A070's UnkActorTemp34A). */
 typedef struct UnkActorTemp353 {
@@ -235,7 +235,7 @@ s32 func_003543B0(MsgBuf *pkt) {
     s8 n;
 
     __ct__12UnkActorBaseFv((u8 *)&tmp);
-    __ct__10UnkIntListFv(tmp.list);
+    __ct__7IntListFv(tmp.list);
     who = g_battle_player;
     copy = (UnkActor *)&tmp;
     if (who == 0) {
@@ -278,7 +278,7 @@ s32 func_003543B0(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
-        __dt__10UnkIntListFv(tmp.list, -1);
+        __dt__7IntListFv(tmp.list, -1);
         return 1;
     }
     copy->info = &tmp.infoData;
@@ -323,7 +323,7 @@ s32 func_003543B0(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, (u8)D_004215D0[copy->unk152], 2);
     pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
     msg_buf_put_digits(pkt, (u8)D_004215F0[copy->unk153], 2);
-    __dt__10UnkIntListFv(tmp.list, -1);
+    __dt__7IntListFv(tmp.list, -1);
     return 1;
 }
 #else
@@ -463,7 +463,7 @@ s32 func_00355070(MsgBuf *pkt) {
     s32 id;
 
     __ct__12UnkActorBaseFv((u8 *)&tmp);
-    __ct__10UnkIntListFv(tmp.list);
+    __ct__7IntListFv(tmp.list);
     who = g_battle_player;
     item = &g_battle_state.items[g_actor_set.menu.values[1] * 10 + g_actor_set.menu.values[2]];
     copy = (UnkActor *)&tmp;
@@ -498,7 +498,7 @@ s32 func_00355070(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
-        __dt__10UnkIntListFv(tmp.list, -1);
+        __dt__7IntListFv(tmp.list, -1);
         return 1;
     }
     copy->info = &tmp.infoData;
@@ -529,7 +529,7 @@ s32 func_00355070(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, copy->unk14C, 4);
     msg_buf_put_digits(pkt, copy->unk158, 3);
     msg_buf_put_digits(pkt, (u16)copy->unk140, 3);
-    __dt__10UnkIntListFv(tmp.list, -1);
+    __dt__7IntListFv(tmp.list, -1);
     return 1;
 }
 
@@ -1054,7 +1054,7 @@ s32 func_00358790(MsgBuf *pkt) {
     UnkBattlePart *part;
 
     __ct__12UnkActorBaseFv((u8 *)&tmp);
-    __ct__10UnkIntListFv(tmp.list);
+    __ct__7IntListFv(tmp.list);
     side = g_battle_state.vars.side;
     tmp.info = &tmp.infoData;
     id = D_004934B8[g_actor_set.menu.index];
@@ -1092,7 +1092,7 @@ s32 func_00358790(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
     n = D_004215F0[copy->unk153];
     pkt->data[pkt->writePos++] = n + 1;
-    __dt__10UnkIntListFv(tmp.list, -1);
+    __dt__7IntListFv(tmp.list, -1);
     return 1;
 }
 #else

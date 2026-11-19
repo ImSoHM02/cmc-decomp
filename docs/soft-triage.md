@@ -87,12 +87,12 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_00321470` | compare only in the original | fine | An empty counting loop the game kept. |
 | `stage_entry_create_part` | `end - start` | fine | The `for (;;)` is the game's: `beq` back to the top. |
 | `fader_update` | lost track | fine | The game keeps the `1.0f *`. |
-| `func_00322340` | store through a walk | fine | `units[n++]`. |
+| `scene_draw_object_lists` | store through a walk | fine | `units[n++]`. |
 | `snd_stream_free_blocks` | `sll 10` | fine | `space / 1024 * 1024`. |
 | `getKeys__16igDataPumpSourceFlPlPiPlPiPl` | store to `a5` | fine | Clamp stores in each arm in the game, once after in ours. |
 | `func_003C1CE0` | `sra` of a merge | fine | `Element_affinity`'s `s16` return (read in full against the assembly). |
 | `ai_reset` | compare only in the original | fine | The game unrolls the clearing of 53 scores; the two counts are the same. |
-| `func_003229E0` | compares only in the original | fine | Two empty loops the game kept (constructors with nothing to do); `func_00100270` gets `sprite + 0xA0`. |
+| `sprite_init` | compares only in the original | fine | Two empty loops the game kept (constructors with nothing to do); `func_00100270` gets `sprite + 0xA0`. |
 | `msg_line_length` | compares through `?loop` | fine | Every case read against `jtbl_00441860`. The `0x16` loop keeps its test-first shape: the game spins on it too if the word isn't 0xFFFF. |
 | `msg_line_compile` | 31 lost-track items | fine | Every arm read: the game's `if` chain is our `switch`, with the same lengths (0x10 and 0x18 add 2 to `len` and 3 to `dst` in both). |
 | `image_copy_rect8` | stores only in the original | fine | The game unrolls the row copy by 8. |
@@ -103,8 +103,8 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_4410D0_3` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
 | `script_op_416070_1`, `script_op_416070_27` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
 | `script_op_416240_6` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
-| `func_00320430`, `func_00331F40`, `func_0036FD50` | stack addresses | fine | Two locals in swapped slots. |
-| `func_00322AF0` | `?alt` | fine | The clamps read in full; `first` and `last` agree. |
+| `light_set_alpha`, `func_00331F40`, `func_0036FD50` | stack addresses | fine | Two locals in swapped slots. |
+| `sprite_animate_corner_color` | `?alt` | fine | The clamps read in full; `first` and `last` agree. |
 | `func_00349300` | a mask's place | fine | `text` is `u16`; masked at the merge in ours, at the compare in the game. |
 | `func_00373130`, `func_003731F0` | `ltu` against `lt` | fine | Two `u16`s: the game's `slt` on zero-extended values, our compiler's `sltu`. |
 | `func_00391510` | `ltu` against `lt` | fine | A byte against a 4-bit field. |

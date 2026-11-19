@@ -76,14 +76,14 @@ s32 func_0032A6F0(UnkActor *actor);
 s32 func_00377B20(UnkActor *actor);
 void func_00338EA0(StageEntry *entry, u8 on);
 void func_002AFF50(UnkActor *actor, f32 *color, s32 arg2, s32 arg3);
-s32 func_00341D70(void *list, s32 arg1);
+s32 intlist_get(void *list, s32 arg1);
 s32 func_0033A760(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void stage_entry_stop_chain(Stage *stage, u16 entry);
 void func_00377DB0(UnkActor *actor, s32 index);
 void stage_entry_stop(Stage *stage, s32 id);
-void __dt__10UnkIntNodeFv(void *object, s32 arg1);
-void __ct__10UnkIntListFv(void *ref);
+void __dt__7IntNodeFv(void *object, s32 arg1);
+void __ct__7IntListFv(void *ref);
 void func_00378090(UnkActor *actor);
 void func_003777F0(UnkActor *actor);
 void func_00396B30(void);
@@ -505,7 +505,7 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     if (g_board->unkD0 > 0) {
         actor->unk204 = stage_entry_create(
             g_stage, -1,
-            func_0033A760(g_stage->entries[func_00341D70(g_board->unkCC, 0)]), -2, 0, 0, 0);
+            func_0033A760(g_stage->entries[intlist_get(g_board->unkCC, 0)]), -2, 0, 0, 0);
         actor->unk1BC = actor->unk204;
     }
     return slot;
@@ -713,7 +713,7 @@ void actor_remove(u8 slot) {
         if (actor->unk204 >= 0) {
             stage_entry_stop(g_stage, actor->unk204);
         }
-        __dt__10UnkIntNodeFv(actor->list.head, 1);
+        __dt__7IntNodeFv(actor->list.head, 1);
         actor->list.head = NULL;
         actor->list.count = 0;
     }
@@ -877,7 +877,7 @@ UnkActor *func_0032E5B0(UnkActor *actor) {
     __ct__11igMatrix44fFv(actor->unk178);
     actor->unk1C0 = -1;
     actor->unk1B8 = 0;
-    __ct__10UnkIntListFv(&actor->list);
+    __ct__7IntListFv(&actor->list);
     return actor;
 }
 

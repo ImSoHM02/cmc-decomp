@@ -1280,7 +1280,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_63);
 extern "C" {
 void func_0038D180(UnkActor *actor, u16 id, s32 mode);
 void board_cells_keep_flags(BoardView *board, s32 arg1);
-void func_00321EC0(void *scene, s32 kind, igObject *object);
+void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 igRef<igObject> func_00367E90(BoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 igRef<igObject> func_003687C0(BoardView *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 }
@@ -1300,29 +1300,29 @@ extern "C" s32 script_op_4243C0_64(void) {
     board_set_flags(g_board, 0x100000, 1);
     board_cells_keep_flags(g_board, 0xFFEE);
     g_board->refC0 = func_00367E90(g_board, 1, 0, -1, 0x20000000, 0.1f);
-    func_00321EC0(g_scene, 9, g_board->refC0);
+    scene_attrset_add_node(g_scene, 9, g_board->refC0);
     g_board->refB8 = func_003687C0(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
-    func_00321EC0(g_scene, 9, g_board->refB8);
+    scene_attrset_add_node(g_scene, 9, g_board->refB8);
     return 1;
 }
 extern "C" {
-void func_00321EE0(void *scene, s32 kind, igObject *object);
+void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
 }
 
 #ifdef NON_MATCHING
 /* Script opcode: resets the board view (board_set_flags mode 0x100000), then hands the board's
- * two counted objects at 0xC0 and 0xB8 to func_00321EE0 (kind 9) and drops them. */
+ * two counted objects at 0xC0 and 0xB8 to scene_attrset_remove_node (kind 9) and drops them. */
 extern "C" s32 script_op_4243C0_65(void) {
     BoardView *board;
 
     board_set_flags(g_board, 0x100000, 0);
     if (g_board->refC0 != NULL) {
-        func_00321EE0(g_scene, 9, g_board->refC0);
+        scene_attrset_remove_node(g_scene, 9, g_board->refC0);
         board = g_board;
         board->refC0 = NULL;
     }
     if (g_board->refB8 != NULL) {
-        func_00321EE0(g_scene, 9, g_board->refB8);
+        scene_attrset_remove_node(g_scene, 9, g_board->refB8);
         board = g_board;
         board->refB8 = NULL;
     }

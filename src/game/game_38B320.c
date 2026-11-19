@@ -300,7 +300,7 @@ s32 script_op_459650_32(void) {
  * int list behind it (both constructors run, the list's destructor at the end) and its own card
  * data at 0x240. */
 struct UnkSortActor : UnkActorBase {
-    /* 0x210 */ UnkIntList list;
+    /* 0x210 */ IntList list;
     /* 0x218 */ char pad218[0x28];
     /* 0x240 */ UnkActorInfo infoData;
 };

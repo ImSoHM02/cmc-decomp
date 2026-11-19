@@ -118,13 +118,13 @@ extern s32 D_0049BD90[];
 extern s32 D_0049BE90[];
 extern s32 (*D_00416350[])(void);
 
-void func_0031FF90(s32 index, s32 *rect, s32 frames, s32 packed);
-void func_003200A0(s32 index, UnkRgba *color, s32 frames, s32 packed);
-void func_00320250(s32 index, UnkRgba *colors, s32 frames, s32 packed);
-void func_00320430(s32 index, s32 alpha, s32 frames, s32 packed);
-void func_003204E0(s32 index, u32 bits);
-void func_00320530(s32 index, u32 value, s32 frames, s32 count);
-void func_00320610(s32 index, s32 value);
+void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
+void light_set_color(s32 index, UnkRgba *color, s32 frames, s32 packed);
+void light_set_colors(s32 index, UnkRgba *colors, s32 frames, s32 packed);
+void light_set_alpha(s32 index, s32 alpha, s32 frames, s32 packed);
+void light_set_blend(s32 index, u32 bits);
+void light_set_list(s32 index, u32 value, s32 frames, s32 count);
+void light_set_pass(s32 index, s32 value);
 void func_002AA630(void *scene, s32 w, s32 h, s32 arg3);
 void func_002AA750(void *scene, s32 which);
 void func_002AFF50(void *pose, igVec4f *scale, s32 time, s32 mode);
@@ -138,7 +138,7 @@ void func_00302FC0(void);
 void func_003026B0(void);
 void func_00303620(void);
 void func_00302900(void);
-void func_00322AF0(void *cursor, s32 index, UnkRgba *color, s32 frames, s32 packed);
+void sprite_animate_corner_color(void *cursor, s32 index, UnkRgba *color, s32 frames, s32 packed);
 s32 func_002FE830(s32 arg0);
 s32 func_002FF370(s32 sound, u8 time, u8 volume, u8 pan, u16 delay);
 s32 sceSifCheckStatRpc(void *client);
@@ -234,7 +234,7 @@ s32 script_op_4162D0_8(void) {
     rect[1] = y;
     rect[2] = x + w;
     rect[0] = y + h;
-    func_0031FF90(index, rect, frames, packed);
+    light_set_rect(index, rect, frames, packed);
     return 1;
 }
 #else
@@ -250,7 +250,7 @@ s32 script_op_4162D0_9(void) {
     color.b = op[5];
     color.a = op[6];
     g_script_data.pos = 0xA;
-    func_003200A0(op[2], &color, (u16)(op[7] | (op[8] << 8)), op[9]);
+    light_set_color(op[2], &color, (u16)(op[7] | (op[8] << 8)), op[9]);
     return 1;
 }
 #else
@@ -278,7 +278,7 @@ s32 script_op_4162D0_10(void) {
     colors[3].b = op[20];
     colors[3].a = op[21];
     g_script_data.pos = 0x16;
-    func_00320250(op[2], colors, (u16)(op[3] | (op[4] << 8)), op[5]);
+    light_set_colors(op[2], colors, (u16)(op[3] | (op[4] << 8)), op[5]);
     return 1;
 }
 #else
@@ -288,7 +288,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_10);
 #ifdef NON_MATCHING
 s32 script_op_4162D0_11(void) {
     u8 *op = g_script_data.code;
-    func_00320430(op[2], op[3], (u16)(op[4] | (op[5] << 8)), (u16)(op[6] | (op[7] << 8)));
+    light_set_alpha(op[2], op[3], (u16)(op[4] | (op[5] << 8)), (u16)(op[6] | (op[7] << 8)));
     g_script_data.pos = 8;
     return 1;
 }
@@ -297,7 +297,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_11);
 #endif
 
 s32 script_op_4162D0_12(void) {
-    func_003204E0(g_script_data.code[2], (g_script_data.code[3] + 1) << 29);
+    light_set_blend(g_script_data.code[2], (g_script_data.code[3] + 1) << 29);
     g_script_data.pos = 4;
     return 1;
 }
@@ -327,15 +327,15 @@ s32 script_op_4162D0_14(void) {
     rect[1] = y;
     rect[2] = x + w;
     rect[0] = y + h;
-    func_0031FF90(index, rect, 0, 0);
-    func_003200A0(index, &color, 0, 0);
-    func_003204E0(index, bits);
+    light_set_rect(index, rect, 0, 0);
+    light_set_color(index, &color, 0, 0);
+    light_set_blend(index, bits);
     if (alpha < 0) {
         alpha = 0;
     } else if ((u32)alpha > 0xFFFFFFFF) {
         alpha = -1;
     }
-    func_00320530(index, alpha, 0, 0);
+    light_set_list(index, alpha, 0, 0);
     g_script_data.pos += 0x10;
     return 1;
 }
@@ -344,7 +344,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_14);
 #endif
 
 s32 script_op_4162D0_15(void) {
-    func_00320610(g_script_data.code[2], (s8)g_script_data.code[3]);
+    light_set_pass(g_script_data.code[2], (s8)g_script_data.code[3]);
     g_script_data.pos += 2;
     return 1;
 }
@@ -371,7 +371,7 @@ s32 script_op_4162D0_17(void) {
             UnkRgba color;
             *(s32 *)&color = *(s32 *)((char *)g_scene->cursor + i * 4 + 0x90);
             color.a = alpha;
-            func_00322AF0(g_scene->cursor, i, &color, frames, packed);
+            sprite_animate_corner_color(g_scene->cursor, i, &color, frames, packed);
         }
     }
     g_script_data.pos += 5;
@@ -442,19 +442,19 @@ s32 script_op_4162D0_23(void) {
         color.g = color.r;
         color.b = color.r;
         color.a = 0xFF;
-        func_003200A0(0, &color, 0, 0);
-        func_00320530(0, 0x30, 0, 0);
+        light_set_color(0, &color, 0, 0);
+        light_set_list(0, 0x30, 0, 0);
         rect[3] = 0;
         rect[1] = 0;
         rect[2] = 0x280;
         rect[0] = 0x1C0;
-        func_0031FF90(0, rect, 0, 0);
+        light_set_rect(0, rect, 0, 0);
     } else {
         color.r = 0;
         color.g = color.r;
         color.b = color.r;
         color.a = color.r;
-        func_003200A0(0, &color, 0, 0);
+        light_set_color(0, &color, 0, 0);
     }
     g_script_data.pos += 1;
     return 1;

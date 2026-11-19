@@ -218,14 +218,14 @@ game/game_36EB00	func_00371B20,func_00371CA0	slot		228
 game/game_36EB00	func_00372750,func_003732D0	struct		229
 game/game_36EB00	func_0036F750,func_0036FD50,func_003701D0	compiler	7	230
 game/game_36DCC0	cam_anim_get_view	compiler	7	231
-game/game_341B00	__dt__10UnkIntNodeFv	sched		232
-game/game_341B00	func_00341B60	struct		233
-game/game_341B00	func_00341CB0,func_00341D70	struct		234
+game/game_341B00	__dt__7IntNodeFv	sched		232
+game/game_341B00	intnode_delete_tail	struct		233
+game/game_341B00	intlist_append,intlist_get	struct		234
 game/game_341B00	func_00342C40	sched		235
 game/game_341B00	func_00342ED0	struct		236
 game/game_341B00	func_00343AF0	type		237
 game/game_341B00	func_00349090,packet_put_box	colour		238
-game/game_341B00	func_00349C20	colour		239
+game/game_341B00	script_op_box	colour		239
 alchemy/alchemy_18D5C0	readPad__16igPsx2ControllerFP18igInterfaceManager	colour		240
 alchemy/alchemy_18D5C0	init__23igPsx2ControllerManagerFP8igWindow	stack		241
 game/game_32B1C0	actor_effect_add,actor_effect_remove	struct		242
@@ -260,13 +260,13 @@ game/game_2AB7A0	entry_copy_node_matrix,entry_copy_node_position,entry_copy_node
 game/game_2AB7A0	entry_set_object_matrix,fader_spawn	sched		271
 game/game_2AB7A0	func_002AD130	type		272
 game/game_31DE60	__ct__8UnkSceneFv	compiler	16	273
-game/game_31DE60	func_0031DE60,func_0031DED0,func_0031E9E0,func_0031EA60,func_0031EAB0,func_0031EAF0,func_00320250,func_00320810,func_00320930,func_003219C0,func_00321BA0,func_00321CF0,scene_draw_light_lists,func_00322340,func_00322AF0,func_00322DA0,func_00321470	struct		274
-game/game_31DE60	func_0031F700,func_0031FA20,func_0031FC20	compiler	14	275
+game/game_31DE60	layer2d_step_model_phases,layer2d_draw_units,layer2d_find_unit_by_model_id,layer2d_free_slot_below,layer2d_free_slot,layer2d_find_slot_by_model_id,light_set_colors,scene_lights_update,scene_lights_draw,scene_create_traversals,scene_release_traversals,scene_traversals_reset,scene_draw_light_lists,scene_draw_object_lists,sprite_animate_corner_color,sprite_reset,func_00321470	struct		274
+game/game_31DE60	colornode_set_color,colornode4_set_color,colornode4_set_colors	compiler	14	275
 game/game_31DE60	colornode_get_color	compiler	17	276
-game/game_31DE60	func_0031FF90,func_003200A0,func_00320430,func_003204E0,func_00320530,func_00321D60,func_00321DB0,scene_add_quad,func_00322940,sprite_set_size,func_00322FC0	sched		277
+game/game_31DE60	light_set_rect,light_set_color,light_set_alpha,light_set_blend,light_set_list,scene_traversal_set_mode0,scene_apply_frame_state,scene_add_quad,scene_draw_fullscreen_quad,sprite_set_size,sprite_multitex_callback	sched		277
 game/game_31DE60	scene_lights_reset	struct		278
-game/game_31DE60	func_003229E0	compiler	11	279
-game/game_31DE60	func_0031E0E0,func_0031EC60,func_0031F1A0,func_00320A10,func_003230F0	struct		280
+game/game_31DE60	sprite_init	compiler	11	279
+game/game_31DE60	layer2d_draw_unit_batch,layer2d_draw_wave_unit,func_0031F1A0,func_00320A10,sprite_draw	struct		280
 game/game_3BC880	func_003C1750,func_003C17F0,func_003C2690,func_003C2790	compiler	7	281
 game/game_3BC880	func_003C1980,func_003C1CE0,func_003C1E90,func_003C2050,func_003C22A0,func_003C24C0,func_003C28A0	compiler	7	282
 game/game_3BC880	func_003C2F20,func_003C3030,func_003C3130,func_003C31E0,func_003C3730	compiler	7	283
@@ -814,7 +814,7 @@ game/game_3D6B00	snd_stream_update	compiler	19	826
 game/game_3B8680	func_003BA8C0	compiler	15	827
 game/game_30A050	msg_glyph_place	slot		828
 game/game_38B320	script_op_459650_32	slot		829
-game/game_341B00	func_00349960	colour		830
+game/game_341B00	script_op_framed_box	colour		830
 game/game_2F9AF0	script_op_416240_2	sched		831
 game/game_337FF0	func_003392E0	colour		832
 game/game_337FF0	func_0033AA10	type		833
@@ -833,7 +833,7 @@ game/game_35A5E0	board_entry_unlink	struct		850
 game/game_35A5E0	board_clear,board_set_grid,board_grid_delete	struct		851
 game/game_35A5E0	board_clear	struct		852
 game/game_35A5E0	func_00364D60,func_00364ED0	struct		853
-game/game_31DE60	func_0031DED0	struct		854
+game/game_31DE60	layer2d_draw_units	struct		854
 game/game_36EB00	func_003722A0,func_00372750	struct		855
 game/game_3D3290	card_buffer_free	struct		856
 game/game_35A5E0	board_entry_unlink	struct		857

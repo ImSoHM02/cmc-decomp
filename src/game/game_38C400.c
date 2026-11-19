@@ -159,7 +159,7 @@ bool func_0032E3D0(UnkActor *actor);
 s32 func_0036C130(BoardView *board, s32 id);
 s32 func_002C2630(BoardView *board, UnkWorldPos pos);
 s8 func_002C25C0(BoardView *board, UnkWorldPos pos);
-s32 func_00341D70(UnkIntList *list, s32 index);
+s32 intlist_get(IntList *list, s32 index);
 s32 rand_n(s32 range);
 void func_002B03F0(void *pose, void *target, s32 time, s32 flags);
 void func_002B0540(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
@@ -752,8 +752,8 @@ void func_00393A00(UnkActor *actor, s32 level) {
 #ifdef NON_MATCHING
 extern "C" {
 void *__ct__12UnkActorBaseFv(u8 *object);
-void *__ct__10UnkIntListFv(void *list);
-void __dt__10UnkIntListFv(void *list, s32 flags);
+void *__ct__7IntListFv(void *list);
+void __dt__7IntListFv(void *list, s32 flags);
 }
 
 /* The strength of side's items in play: each present, flagged item loaded into a stack actor
@@ -766,7 +766,7 @@ s32 func_00393A40(u8 side) {
     s32 i;
 
     __ct__12UnkActorBaseFv((u8 *)&temp);
-    __ct__10UnkIntListFv(temp.list);
+    __ct__7IntListFv(temp.list);
     temp.info = &temp.infoData;
     if (side < 2) {
         actor = (UnkActor *)&temp;
@@ -780,10 +780,10 @@ s32 func_00393A40(u8 side) {
             }
         }
     } else {
-        __dt__10UnkIntListFv(temp.list, -1);
+        __dt__7IntListFv(temp.list, -1);
         return 0;
     }
-    __dt__10UnkIntListFv(temp.list, -1);
+    __dt__7IntListFv(temp.list, -1);
     return total;
 }
 #else
@@ -879,10 +879,10 @@ s32 actor_cell_marker_update(UnkActor *actor) {
     switch (kind) {
     case 3:
     case 4:
-        list = func_00341D70(&g_board->listCC, kind);
+        list = intlist_get(&g_board->listCC, kind);
         break;
     default:
-        list = func_00341D70(&g_board->listCC, kind + 2);
+        list = intlist_get(&g_board->listCC, kind + 2);
         break;
     }
     if (list < 0) {
@@ -925,7 +925,7 @@ s32 actor_cell_marker_update(UnkActor *actor) {
     }
     case 3:
     case 4: {
-        list = func_00341D70(&g_board->listCC, kind);
+        list = intlist_get(&g_board->listCC, kind);
         for (i = 0; i < 256; i++) {
             StageEntry *other = g_stage->entries[i];
 

@@ -300,7 +300,7 @@ void func_001DA430(f32 radians);
 void func_001DA850(f32 radians);
 void func_001DAA00(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far);
 void func_001DBAC0(s32 arg0, s32 arg1);
-void func_00322A80(void *object, s32 flags);
+void sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
 UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object);
 void func_002AA750(UnkBig *big, s32 which);
@@ -845,7 +845,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_objects_delete);
 /* Makes the scene, the stage objects, the fog set and D_00486520 again after scene_objects_delete. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_objects_create);
 
-/* Sets a light's rectangle in the scene (func_003200A0); the meaning of its arguments is not
+/* Sets a light's rectangle in the scene (light_set_color); the meaning of its arguments is not
  * worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9A00);
 
@@ -871,7 +871,7 @@ void func_003402E0(void *p);
 void func_00305DA0(void *p);
 void func_00304800(void);
 void layer2d_update(void *p);
-void func_00320810(void);
+void scene_lights_update(void);
 }
 
 /* The per-frame updates of the systems that exist, then clears the low byte of unk18474 when it
@@ -899,7 +899,7 @@ extern "C" void game_systems_update(void) {
     if (g_layer2d != NULL) {
         layer2d_update(g_layer2d);
     }
-    func_00320810();
+    scene_lights_update();
     {
         u32 *bits = &g_scene->unk18474;
 
@@ -970,11 +970,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9CD0);
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9E20);
 
 extern "C" {
-void func_00321DB0(UnkBig *scene);
-void func_003224B0(UnkBig *scene);
+void scene_apply_frame_state(UnkBig *scene);
+void scene_load_matrices(UnkBig *scene);
 u16 scene_draw_light_lists(UnkBig *scene, s32 light);
-void func_00321F60(UnkBig *scene, u32 bits);
-void func_0031DE60(void *mgr);
+void scene_set_blend_mode(UnkBig *scene, u32 bits);
+void layer2d_step_model_phases(void *mgr);
 extern void *g_layer2d;
 }
 /* Redraws the scene's commands for one light (every light for -1) when that light is on,
@@ -983,17 +983,17 @@ extern "C" void func_002AA4B0(UnkBig *scene, s32 light) {
     igMatrix44f matrix;
 
     if (light == -1 || ((1 << light) & scene->lightMask)) {
-        func_00321DB0(scene);
+        scene_apply_frame_state(scene);
         if (light == -1) {
             scene->context->vfunc2B4(2);
         }
-        func_003224B0(scene);
+        scene_load_matrices(scene);
         g_scene->context->vfunc370(false);
         scene_draw_light_lists(scene, light);
         if (g_layer2d != NULL) {
-            func_0031DE60(g_layer2d);
+            layer2d_step_model_phases(g_layer2d);
         }
-        func_00321F60(g_scene, 0);
+        scene_set_blend_mode(g_scene, 0);
         g_scene->context->vfunc1C8(0, false);
         g_scene->context->vfunc25C(4);
         g_scene->context->vfunc264(5);
@@ -1013,12 +1013,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA630);
 void func_002AA750(UnkBig *big, s32 which) {
     if (which == 0) {
         if (big->sub.unk164 != NULL) {
-            func_00322A80(big->sub.unk164, 1);
+            sprite_delete(big->sub.unk164, 1);
         }
         big->sub.unk164 = NULL;
     } else {
         if (big->sub.unk168 != NULL) {
-            func_00322A80(big->sub.unk168, 1);
+            sprite_delete(big->sub.unk168, 1);
         }
         big->sub.unk168 = NULL;
     }

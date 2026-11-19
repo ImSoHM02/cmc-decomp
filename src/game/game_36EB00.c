@@ -763,7 +763,7 @@ void func_0036F750(UnkKeyItem *owner, UnkVoice *voice, Layer2DUnit *entry, u8 ty
     case 15:
         index = arg->b[0];
         if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
-            func_0031FDB0(&entry->key, index);
+            store_s32(&entry->key, index);
         }
         break;
     }
@@ -777,7 +777,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_0036F750);
  * bits (0x20000000, 0x40000000, 0x60000000) by arg.b[1] and fades to grey 0xCD with alpha
  * arg.b[0] * 8, 8 sets bits 0x10000 and 0x20000, 10 sets the voice's byte 0x06, 11 fades to the
  * colour arg.b[1..3] * 205 / 255 with alpha arg.b[4] * 128 / 255, 14 marks the voice, 15 calls
- * func_0031FDB0 on the channel when the owner's enable byte allows it. */
+ * store_s32 on the channel when the owner's enable byte allows it. */
 void func_0036FD50(UnkKeyItem *owner, UnkVoice *voice, UnkBank1Chan *chan, u8 type,
                    UnkKeyArg *arg, f32 time) {
     UnkVec4f target;
@@ -856,7 +856,7 @@ void func_0036FD50(UnkKeyItem *owner, UnkVoice *voice, UnkBank1Chan *chan, u8 ty
     case 15:
         index = arg->b[0];
         if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
-            func_0031FDB0(chan->unk78, index);
+            store_s32(chan->unk78, index);
         }
         break;
     }
@@ -1113,7 +1113,7 @@ s32 sound_start_bank01(UnkSound *sound, u32 *id, s32 arg2) {
         if (sound->mode & 0x10000) {
             flags |= 4;
         }
-        handle = func_0031EAB0(g_layer2d);
+        handle = layer2d_free_slot(g_layer2d);
         if (handle < 0) {
             return 0;
         }
@@ -1249,10 +1249,10 @@ void func_00371100(UnkVoice *voice, s32 arg1) {
     if ((voice->mode & 1) && (handle = voice->handle) != 0xFFFF) {
         switch (voice->kind) {
         case 0:
-            func_0031FDB0(&g_layer2d->units[handle]->key, arg1);
+            store_s32(&g_layer2d->units[handle]->key, arg1);
             break;
         case 1:
-            func_0031FDB0(D_005032D0[handle].chan.unk78, arg1);
+            store_s32(D_005032D0[handle].chan.unk78, arg1);
             break;
         case 2:
             func_003738B0(D_00503A40->items[handle], arg1);
@@ -1304,7 +1304,7 @@ s32 func_00371350(UnkVoice *voice, UnkSound *sound) {
     switch (sound->kind) {
     case 0:
         data = g_layer2d->models[g_layer2d->units[sound->handle.index]->model]->key;
-        handle = func_0031EAB0(g_layer2d);
+        handle = layer2d_free_slot(g_layer2d);
         if (handle < 0) {
             return 0;
         }

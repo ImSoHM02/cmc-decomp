@@ -132,8 +132,8 @@ void func_002B3100(UnkPose *saved, UnkCamNode *cam);
 void __ct__12UnkActorBaseFv(UnkTempActor *actor);
 void func_002FF330(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
-void *__ct__10UnkIntListFv(void *list);
-void __dt__10UnkIntListFv(void *list, s32 flags);
+void *__ct__7IntListFv(void *list);
+void __dt__7IntListFv(void *list, s32 flags);
 void func_0038D180(UnkTempActor *actor, s32 id, s32 arg);
 void *func_002B0730(UnkPose *pose);
 void func_002B0870(UnkCamNode *cam, void *angles, s32 time, s32 mode);
@@ -466,7 +466,7 @@ s32 script_op_424590_3(void) {
     s32 i;
 
     __ct__12UnkActorBaseFv(&temp);
-    __ct__10UnkIntListFv(temp.list);
+    __ct__7IntListFv(temp.list);
     temp.info = &temp.infoData;
     for (i = 0; i < 32; i++, e++) {
         if ((e->flags & 1) && !(e->flags & 8)) {
@@ -503,7 +503,7 @@ s32 script_op_424590_3(void) {
                                 D_005055B2.bit1 = 1;
                             }
                             g_script_data.pos += 2;
-                            __dt__10UnkIntListFv(temp.list, -1);
+                            __dt__7IntListFv(temp.list, -1);
                             return 1;
                         }
                     }
@@ -512,7 +512,7 @@ s32 script_op_424590_3(void) {
         }
     }
     g_script_data.pos += (s16)((op[1] << 8) | op[0]);
-    __dt__10UnkIntListFv(temp.list, -1);
+    __dt__7IntListFv(temp.list, -1);
     return 1;
 }
 
@@ -616,7 +616,7 @@ s32 script_op_424590_7(void) {
     UnkTempActor temp;
     UnkActor *target;
     __ct__12UnkActorBaseFv(&temp);
-    __ct__10UnkIntListFv(temp.list);
+    __ct__7IntListFv(temp.list);
     temp.info = &temp.infoData;
     target = &g_board_actors[D_00503230.selected];
     func_0038D180(&temp, *op + 0x12D, 1);
@@ -632,7 +632,7 @@ s32 script_op_424590_7(void) {
         g_selected_actor = D_00503230.selected;
     }
     g_script_data.pos += 1;
-    __dt__10UnkIntListFv(temp.list, -1);
+    __dt__7IntListFv(temp.list, -1);
     return 1;
 }
 

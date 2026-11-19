@@ -2,7 +2,7 @@
 #include "game/script.h"
 #include "game/battle.h"
 
-/* The last script command handlers of the table at D_00417200 (the run that ends here starts
+/* The last script command handlers of the table at g_battle_screen_ops (the run that ends here starts
  * at func_00343AF0; docs/units.md): two battle-screen text boxes and six that only return 1.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are

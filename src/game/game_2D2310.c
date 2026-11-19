@@ -54,14 +54,14 @@ s32 func_0033A760(StageEntry *entry);
 void flag_set(u16 flag);
 void func_00364420(u8 slot);
 void func_0014F780(void *p);
-void __dt__10UnkIntListFv(void *list, s32 flags);
+void __dt__7IntListFv(void *list, s32 flags);
 
 void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void func_002B0600(UnkActor *actor, igVec4f *pos, u16 time, s32 mode);
 void board_set_flags(BoardView *board, s32 arg1, s32 arg2);
-void func_00321EC0(void *scene, s32 kind, igObject *object);
-void func_00321EE0(void *scene, s32 kind, igObject *object);
+void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
+void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 actor_find_free(s32 start);
 u32 func_003362F0(StageEntry *entry);
@@ -84,7 +84,7 @@ extern u16 D_004FE922;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void *__ct__10UnkIntListFv(void *list);
+void *__ct__7IntListFv(void *list);
 void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FC80(UnkActor *actor, s32 arg1, u8 x, u8 z, s32 arg4);
 void sort_alloc(u16 count);
@@ -389,12 +389,12 @@ s32 script_op_415750_1(void) {
         BoardView *board;
 
         if (g_board->refC0 != NULL) {
-            func_00321EE0(g_scene, 9, g_board->refC0);
+            scene_attrset_remove_node(g_scene, 9, g_board->refC0);
             board = g_board;
             board->refC0 = NULL;
         }
         if (g_board->refB8 != NULL) {
-            func_00321EE0(g_scene, 9, g_board->refB8);
+            scene_attrset_remove_node(g_scene, 9, g_board->refB8);
             board = g_board;
             board->refB8 = NULL;
         }
@@ -1239,7 +1239,7 @@ s32 script_op_4157B0_12(void) {
     u8 i;
 
     __ct__12UnkActorBaseFv(buffer);
-    __ct__10UnkIntListFv(&actor->list);
+    __ct__7IntListFv(&actor->list);
     actor->info = (UnkActorInfo *)(buffer + 0x240);
     op = g_script_data.code + g_script_data.pos;
     if (*op < 0x80) {
@@ -1321,7 +1321,7 @@ s32 script_op_4157B0_12(void) {
     sort_read_u8(D_004933B0 + 1);
     sort_free();
     g_script_data.pos += 1;
-    __dt__10UnkIntListFv(&actor->list, -1);
+    __dt__7IntListFv(&actor->list, -1);
     return 1;
 }
 #else
@@ -1330,7 +1330,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_12);
 
 void *func_002D7760(void *object, s32 flags) {
     if (object != NULL) {
-        __dt__10UnkIntListFv((u8 *)object + 0x210, -1);
+        __dt__7IntListFv((u8 *)object + 0x210, -1);
         if ((s16)flags > 0) {
             func_0014F780(object);
         }
@@ -1560,7 +1560,7 @@ s32 script_op_4157B0_19(void) {
     s32 i;
 
     __ct__12UnkActorBaseFv(buffer);
-    __ct__10UnkIntListFv(&actor->list);
+    __ct__7IntListFv(&actor->list);
     actor->info = (UnkActorInfo *)(buffer + 0x240);
     if (g_script_data.code[g_script_data.pos] < 0x80) {
         s32 count = 0;
@@ -1623,7 +1623,7 @@ s32 script_op_4157B0_19(void) {
     sort_read_u8(D_004933B0);
     sort_free();
     g_script_data.pos += 1;
-    __dt__10UnkIntListFv(&actor->list, -1);
+    __dt__7IntListFv(&actor->list, -1);
     return 1;
 }
 #else
@@ -1645,20 +1645,20 @@ s32 script_op_4157B0_20(void) {
 
     __ct__12UnkActorBaseFv((u8 *)&temp);
     list = temp.list;
-    __ct__10UnkIntListFv(list);
+    __ct__7IntListFv(list);
     temp.info = &temp.infoData;
     item = &g_battle_state.items[D_004933B0[D_004934D0.index]];
     actor = (UnkActor *)&temp;
     if (item->flag1) {
         item->flag1 = 0;
         g_script_data.pos += 10;
-        __dt__10UnkIntListFv(list, -1);
+        __dt__7IntListFv(list, -1);
         return 1;
     }
     if (flag_test(0x476) == 0) {
         g_script_data.pos += (s16)((op[9] << 8) | op[8]);
         g_script_data.pos += 8;
-        __dt__10UnkIntListFv(list, -1);
+        __dt__7IntListFv(list, -1);
         return 1;
     }
     count = 0;
@@ -1675,26 +1675,26 @@ s32 script_op_4157B0_20(void) {
     if (count < g_battle_state.players[side].unk0E) {
         if (g_battle_state.players[side].unk0C < total) {
             g_script_data.pos += (s16)((op[1] << 8) | op[0]);
-            __dt__10UnkIntListFv(list, -1);
+            __dt__7IntListFv(list, -1);
         } else if (item->unk0_14) {
             g_script_data.pos += (s16)((op[7] << 8) | op[6]);
             g_script_data.pos += 6;
-            __dt__10UnkIntListFv(list, -1);
+            __dt__7IntListFv(list, -1);
         } else {
             item->flag1 = 1;
             if (count + 1 == g_battle_state.players[side].unk0E) {
                 g_script_data.pos += (s16)((op[5] << 8) | op[4]);
                 g_script_data.pos += 4;
-                __dt__10UnkIntListFv(list, -1);
+                __dt__7IntListFv(list, -1);
             } else {
                 g_script_data.pos += 10;
-                __dt__10UnkIntListFv(list, -1);
+                __dt__7IntListFv(list, -1);
             }
         }
     } else {
         g_script_data.pos += (s16)((op[3] << 8) | op[2]);
         g_script_data.pos += 2;
-        __dt__10UnkIntListFv(list, -1);
+        __dt__7IntListFv(list, -1);
     }
     return 1;
 }
@@ -1745,8 +1745,8 @@ extern s32 D_004937C8;
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
 s32 pose_follow(UnkPose *pose, StageEntry *src);
 void func_003396E0(StageEntry *entry);
-void __dt__10UnkIntNodeFv(void *node, s32 flags);
-s32 func_00341CB0(void *list, s32 value);
+void __dt__7IntNodeFv(void *node, s32 flags);
+s32 intlist_append(void *list, s32 value);
 }
 
 /* Script opcode: puts the card's model (clip 0x160-0x166 by the card's kind, +0x200 for side
@@ -1815,11 +1815,11 @@ s32 script_op_4157B0_23(void) {
             entry->follow = pose_follow;
             entry->leader = leader;
             entry->pose.t.flags |= 3;
-            __dt__10UnkIntNodeFv(actor->list.head, 1);
+            __dt__7IntNodeFv(actor->list.head, 1);
             actor->list.head = NULL;
             actor->list.count = 0;
-            func_00341CB0(&actor->list, func_0033A760(leader));
-            func_00341CB0(&actor->list, func_0033A760(g_stage->entries[D_004937C8]));
+            intlist_append(&actor->list, func_0033A760(leader));
+            intlist_append(&actor->list, func_0033A760(g_stage->entries[D_004937C8]));
             g_script_data.pos++;
             return 1;
         }

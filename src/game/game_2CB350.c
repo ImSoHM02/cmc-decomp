@@ -43,7 +43,7 @@ typedef struct BoardCell {
     /* 0x0D */ char pad0D[3];
 } BoardCell;
 
-/* The id list at StageEntry 0x16C (game_341B00's UnkIntList). */
+/* The id list at StageEntry 0x16C (game_341B00's IntList). */
 typedef struct UnkIdList {
     /* 0x00 */ void *head;
     /* 0x04 */ s32 count;
@@ -106,7 +106,7 @@ extern StageEntry *g_board_markers[4];
 extern u16 g_selected_actor;
 extern u8 g_board_marker_flags;
 extern Board *g_board;
-extern UnkFogSet *g_fog_set;
+extern FogSet *g_fog_set;
 
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
 s32 stage_entry_stop(Stage *stage, s32 slot);
@@ -135,8 +135,8 @@ void board_highlight_show(Board *board, s32 on);
 void func_003654B0(s32 arg0);
 void func_003654C0(s32 arg0);
 void func_0036C770(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void func_00379360(UnkFogSet *view, igVec4f *range, s32 arg2, s32 arg3);
-void func_00379400(UnkFogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
+void func_00379360(FogSet *view, igVec4f *range, s32 arg2, s32 arg3);
+void func_00379400(FogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
 extern u8 g_pads;
 extern u8 D_004866A8;
@@ -158,8 +158,8 @@ s32 func_003170D0(void *list, void *meta, void *(*callback)(void *), s32 arg);
 void *scene_node_clear_bound(void *node);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
-void func_00321EC0(void *arg0, s32 kind, igObject *object);
-void func_00321EE0(void *arg0, s32 kind, igObject *object);
+void scene_attrset_add_node(void *arg0, s32 kind, igObject *object);
+void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
 u16 func_0032C5C0(u16 id, s32 arg1);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 u32 func_003362F0(StageEntry *entry);
@@ -179,11 +179,11 @@ s32 actor_find_by_owner(s32 owner, s32 start);
 void func_00339030(StageEntry *entry, u8 part);
 void func_003391A0(StageEntry *entry, u8 part);
 void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
-void __dt__10UnkIntNodeFv(void *node, s32 flags);
-UnkIdList *__ct__10UnkIntListFv(UnkIdList *list);
-void __dt__10UnkIntListFv(UnkIdList *list, s32 flags);
-s32 func_00341CB0(UnkIdList *list, s32 value);
-s32 func_00341D70(UnkIdList *list, s32 i);
+void __dt__7IntNodeFv(void *node, s32 flags);
+UnkIdList *__ct__7IntListFv(UnkIdList *list);
+void __dt__7IntListFv(UnkIdList *list, s32 flags);
+s32 intlist_append(UnkIdList *list, s32 value);
+s32 intlist_get(UnkIdList *list, s32 i);
 s32 func_002B17D0(s32 arg0, u16 arg1, u16 arg2);
 s32 func_002B1F30(s32 handle);
 s32 func_002B1EA0(s32 handle);
@@ -387,7 +387,7 @@ s32 script_op_board_parts_load(void) {
         case 3:
             if (func_003362F0(g_stage->entries[g_script_data.regs[2].w])) {
                 func_00339460(g_stage->entries[g_script_data.regs[2].w], 9);
-                func_00341CB0(&g_board->listCC, g_script_data.regs[2].w);
+                intlist_append(&g_board->listCC, g_script_data.regs[2].w);
                 g_script_data.regs[1].w++;
                 g_script_data.step = 2;
             }
@@ -405,12 +405,12 @@ s32 script_op_board_parts_load(void) {
         i = 0;
         if (0 < g_board->listCC.count) {
             do {
-                stage_entry_stop(g_stage, func_00341D70(&g_board->listCC, i));
+                stage_entry_stop(g_stage, intlist_get(&g_board->listCC, i));
                 i++;
             } while (i < g_board->listCC.count);
         }
         list = &g_board->listCC;
-        __dt__10UnkIntNodeFv(list->head, 1);
+        __dt__7IntNodeFv(list->head, 1);
         list->head = NULL;
         list->count = 0;
         g_script_data.pos += 1;
@@ -449,19 +449,19 @@ s32 script_op_board_slots_link(void) {
                 s32 j;
 
                 if (list != NULL) {
-                    __dt__10UnkIntNodeFv(list->head, 1);
+                    __dt__7IntNodeFv(list->head, 1);
                     list->head = NULL;
                     list->count = 0;
                 } else {
                     list = (UnkIdList *)operator_new(8);
                     if (list != NULL) {
-                        list = __ct__10UnkIntListFv(list);
+                        list = __ct__7IntListFv(list);
                     }
                     entry->unk16C = (s32)list;
                 }
                 for (j = 0; j < count; j++) {
                     if (i != j) {
-                        func_00341CB0((UnkIdList *)entry->unk16C, g_board->ids[slots[j]]);
+                        intlist_append((UnkIdList *)entry->unk16C, g_board->ids[slots[j]]);
                     }
                 }
             }
@@ -578,7 +578,7 @@ s32 script_op_board_new_ref(void) {
         igRef<igObject> *ref;
         igObject *object;
 
-        func_00321EE0(g_scene, 9, g_board->refB8);
+        scene_attrset_remove_node(g_scene, 9, g_board->refB8);
         ref = &g_board->refB8;
         object = ref->_ptr;
         if (object != NULL) {
@@ -587,7 +587,7 @@ s32 script_op_board_new_ref(void) {
         ref->_ptr = NULL;
     }
     g_board->refB8 = func_003687C0(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
-    func_00321EC0(g_scene, 9, g_board->refB8);
+    scene_attrset_add_node(g_scene, 9, g_board->refB8);
     g_board->flags |= 8;
     return 1;
 }
@@ -1012,14 +1012,14 @@ s32 script_op_board_slot_add_cells(void) {
         UnkIdList *list = (UnkIdList *)entry->unk170;
 
         if (list != NULL) {
-            __dt__10UnkIntListFv(list, 1);
+            __dt__7IntListFv(list, 1);
             entry->unk170 = NULL;
         }
         list = (UnkIdList *)operator_new(8);
         if (list != NULL) {
-            list = __ct__10UnkIntListFv(list);
+            list = __ct__7IntListFv(list);
         }
-        entry->unk170 = (UnkIntList *)list;
+        entry->unk170 = (IntList *)list;
         g_script_data.pos += 1;
         return 1;
     } else {
@@ -1032,7 +1032,7 @@ s32 script_op_board_slot_add_cells(void) {
 
         for (; y <= (u8)y1; y++) {
             for (x = (u8)x0; x <= (u8)x1; x++) {
-                func_00341CB0((UnkIdList *)entry->unk170, (u8)low | ((x << 24) | (y << 16)));
+                intlist_append((UnkIdList *)entry->unk170, (u8)low | ((x << 24) | (y << 16)));
             }
         }
         g_script_data.pos += 6;

@@ -138,7 +138,7 @@ void func_00340030(UnkBitset *set, s32 arg1, u16 count);
 #include "alchemy/igPsx2VisualContext.h"
 #include "alchemy/igObjectList.h"
 
-/* A draw command (0x30 bytes; game_31DE60's UnkDrawState). */
+/* A draw command (0x30 bytes; game_31DE60's DrawCommand). */
 typedef struct UnkDrawState33D {
     /* 0x00 */ s32 index;
     /* 0x04 */ struct UnkDrawState33D *next;
@@ -498,8 +498,8 @@ typedef struct UnkClutQuad33D {
 
 extern "C" {
 void func_00316A20(void *vertices, u16 start, f32 *uv, f32 *pos, void *arg4, s32 count, s32 arg6, f32 z);
-void func_0031FDB0(s32 *slot, s32 value);
-void func_00322500(UnkRenderer33D *scene, s32 list, UnkDrawState33D *cmd);
+void store_s32(s32 *slot, s32 value);
+void scene_list_append(UnkRenderer33D *scene, s32 list, UnkDrawState33D *cmd);
 UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags);
 }
 UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags) {
@@ -555,13 +555,13 @@ UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     cmd->index = -1;
     cmd->callback = NULL;
     cmd->prim = 4;
-    func_0031FDB0(&cmd->index, index);
+    store_s32(&cmd->index, index);
     cmd->unk14 = start;
     cmd->unk16 = 2;
     cmd->flags = flags & 0x60000000;
     cmd->texture = quad->cluts->texture;
     cmd->unk24 = quad->cluts->clutHandle;
-    func_00322500(g_scene, list, cmd);
+    scene_list_append(g_scene, list, cmd);
     return cmd;
 }
 
@@ -707,9 +707,9 @@ void func_0033EB10(UnkLight *light, s32 level) {
     light->level = level;
 }
 
-extern "C" void func_0031F700(UnkLightColor *slot, void *color, s32 frames, s32 packed);
+extern "C" void colornode_set_color(UnkLightColor *slot, void *color, s32 frames, s32 packed);
 
-/* Sets one of a light's four colour slots (func_0031F700), or all four when `slot` is out of
+/* Sets one of a light's four colour slots (colornode_set_color), or all four when `slot` is out of
  * range, then marks the colours changed (flags 0x40000). */
 extern "C" void func_0033EB40(UnkLight *light, s32 slot, void *color, s32 frames, s32 packed) {
     s32 i;
@@ -719,7 +719,7 @@ extern "C" void func_0033EB40(UnkLight *light, s32 slot, void *color, s32 frames
         i = (slot < 0 || slot >= 4) ? 0 : slot;
         last = (slot < 0 || slot >= 4) ? 3 : slot;
         for (; i <= last; i++) {
-            func_0031F700(&light->slots[i], color, frames, packed);
+            colornode_set_color(&light->slots[i], color, frames, packed);
         }
         light->flags |= 0x40000;
     }
@@ -1036,7 +1036,7 @@ extern "C" void func_003402E0(UnkRec33D *rec) {
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003402E0);
 #endif
 
-extern "C" void func_00322590(UnkRenderer33D *scene, s32 list, s32 *node);
+extern "C" void scene_list_push(UnkRenderer33D *scene, s32 list, s32 *node);
 
 /* A light that is on (flags bit 0) and shown (bit 3). */
 static inline bool func_00340390_shown(UnkLight *light) {
@@ -1044,7 +1044,7 @@ static inline bool func_00340390_shown(UnkLight *light) {
 }
 
 /* Hands every light that is on and shown, at stage 0 and without flags 0x100000 or
- * 0x4000000, to the renderer's list at its level (func_00322590). */
+ * 0x4000000, to the renderer's list at its level (scene_list_push). */
 extern "C" void func_00340390(UnkRec33D *rec) {
     UnkLight *light;
     u8 shown;
@@ -1055,7 +1055,7 @@ extern "C" void func_00340390(UnkRec33D *rec) {
         shown = func_00340390_shown(light);
         if (shown) {
             if (!(light->flags & 0xE000) && !(light->flags & 0x100000) && !(light->flags & 0x4000000)) {
-                func_00322590(g_scene, light->level, &light->unk78);
+                scene_list_push(g_scene, light->level, &light->unk78);
             }
         }
     }
@@ -1081,11 +1081,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340450);
 
 #ifdef NON_MATCHING
 extern "C" {
-void func_003224B0(UnkRenderer33D *scene);
+void scene_load_matrices(UnkRenderer33D *scene);
 }
 
 /* Draws the CLUT quads (func_0033E320, as func_0033FBD0) of every light that is on and shown,
- * at stage 0 and with flag 0x100000, starting the renderer's frame (func_003224B0) before the
+ * at stage 0 and with flag 0x100000, starting the renderer's frame (scene_load_matrices) before the
  * first; whether any was drawn. */
 extern "C" s32 func_003404D0(UnkRec33D *rec) {
     UnkLight *light;
@@ -1105,7 +1105,7 @@ extern "C" s32 func_003404D0(UnkRec33D *rec) {
             if (!(light->flags & 0xE000) && (light->flags & 0x100000)) {
                 if (context == NULL) {
                     context = g_scene->context;
-                    func_003224B0(g_scene);
+                    scene_load_matrices(g_scene);
                 }
                 drawn = (UnkLight *)rec->unk0[i];
                 u32 flags = drawn->flags;

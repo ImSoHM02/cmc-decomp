@@ -24,16 +24,16 @@ void *func_002B1EA0(s32 handle);
 s32 func_002B1F30(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
-s32 func_0031E9E0(Layer2D *set, s32 key);
-s32 func_0031EAF0(Layer2D *set, s32 key);
+s32 layer2d_find_unit_by_model_id(Layer2D *set, s32 key);
+s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 /* Pose animations (game_2AFC10): a unit's or a bank entry's pose. */
 void func_002AFF50(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
 void func_002B03F0(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
 void func_002B0870(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);
 void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
-UnkUnitBlock *func_0031EC00(Layer2DUnit *unit);
-void func_0031F070(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
-void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
+UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit);
+void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
+void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
 void func_003048C0(s32 index, u8 *text);
 void func_00304940(s32 index);
 /* Handlers of the next unit (game_2BB7A0) in func_002BB350's table. */
@@ -395,7 +395,7 @@ s32 script_op_415180_0(void) {
             }
         }
         D_004935B8 = -1;
-        if (func_0031E9E0(g_layer2d, *key) == 0) {
+        if (layer2d_find_unit_by_model_id(g_layer2d, *key) == 0) {
             D_004935B8 = func_002B17D0(0, group, id);
             if (D_004935B8 < 0) {
                 g_script_data.pos += 6;
@@ -658,7 +658,7 @@ s32 script_op_415180_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Layer2DUnit *unit = g_layer2d->units[(u16)(op[0] + 0x20)];
     if (unit != NULL ? true : false) {
-        func_0031FDB0(&unit->key, (s8)op[1]);
+        store_s32(&unit->key, (s8)op[1]);
     }
     g_script_data.pos += 2;
     return 1;
@@ -689,9 +689,9 @@ s32 script_op_415180_15(void) {
     u16 y = (g_script_data.code[6] << 8) | g_script_data.code[5];
 
     if (unit != NULL ? true : false) {
-        UnkUnitBlock *block = func_0031EC00(unit);
-        func_0031F070(block, x, y, 0, 0, 1);
-        func_0031F0F0(block, -3.141592f, 3.141592f, frames, 0x10);
+        UnkUnitBlock *block = layer2d_unit_new_wave(unit);
+        unit_wave_set_shape(block, x, y, 0, 0, 1);
+        unit_wave_set_phase(block, -3.141592f, 3.141592f, frames, 0x10);
     }
     g_script_data.pos += 7;
     return 1;
@@ -853,7 +853,7 @@ s32 script_op_4151F0_2(void) {
 
 s32 script_op_4151F0_3(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_0031FDB0(&D_005032D0->entries[op[0]].key, (s8)op[1]);
+    store_s32(&D_005032D0->entries[op[0]].key, (s8)op[1]);
     g_script_data.pos += 2;
     return 1;
 }

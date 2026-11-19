@@ -40,7 +40,7 @@ typedef struct SpriteRecord {
 
 /* A model (0x58): textures and sprite records loaded from one file (layer2d_model_init). */
 typedef struct Layer2DModel {
-    /* 0x00 */ u32 flags; /* bits 13-15 (0xE000): the release state (layer2d_model_release, func_0031DE60) */
+    /* 0x00 */ u32 flags; /* bits 13-15 (0xE000): the release state (layer2d_model_release, layer2d_step_model_phases) */
     /* 0x04 */ s32 key; /* -1: none (layer2d_unit_create looks models up by it) */
     /* 0x08 */ s32 refs;
     /* 0x0C */ igRef<igImage> images[4];
@@ -61,8 +61,8 @@ typedef struct UnkRGBA {
     u8 r, g, b, a;
 } UnkRGBA;
 
-/* One of a unit's four colour channels (game10's UnkColorNode): func_0031F700 sets one,
- * func_0031FA20 all four; bit 0 of `bits` marks it dirty and is copied into bit 1 each frame
+/* One of a unit's four colour channels (game10's UnkColorNode): colornode_set_color sets one,
+ * colornode4_set_color all four; bit 0 of `bits` marks it dirty and is copied into bit 1 each frame
  * (layer2d_unit_update); colornode_get_color scales the colour by the parent's (RGB by parent / 205,
  * alpha by parent / 128). */
 typedef struct ColorChannel {
@@ -71,7 +71,7 @@ typedef struct ColorChannel {
     /* 0x08 */ struct ColorChannel *parent;
 } ColorChannel;
 
-/* A unit's 0x10-byte value block (func_0031EC00 makes it; func_0031EFE0, func_0031F010). */
+/* A unit's 0x10-byte value block (layer2d_unit_new_wave makes it; unit_wave_init, unit_wave_delete). */
 typedef struct UnkUnitBlock {
     /* 0x00 */ u32 flags;
     /* 0x04 */ f32 x;
@@ -89,10 +89,10 @@ typedef struct Layer2DUnit {
     /* 0x34 */ struct Layer2DUnit *parent; /* its matrix and change bits apply to this unit */
     /* 0x38 */ s32 key; /* sort key, -1 when new; the renderer's list node starts here */
     /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 hasBlock; /* 0 from the constructors, 1 once func_0031EC00 makes the block at 0xDC */
+    /* 0x40 */ s32 hasBlock; /* 0 from the constructors, 1 once layer2d_unit_new_wave makes the block at 0xDC */
     /* 0x44 */ struct Layer2DUnit *self;
     /* 0x48 */ u32 flags; /* 0x8 shown, 0x80 updated, 0xE000 release state, 20-23 alignment,
-                             28-30 the batch bits (func_0031DED0), 0x1000000 queued */
+                             28-30 the batch bits (layer2d_draw_units), 0x1000000 queued */
     /* 0x4C */ UnkLayerVec4 corners[4];
     /* 0x8C */ ColorChannel channels[4];
     /* 0xBC */ u16 model;
@@ -108,12 +108,12 @@ typedef struct Layer2DUnit {
     /* 0xDC */ UnkUnitBlock *block; /* first field after the range */
 } Layer2DUnit;
 
-/* The 2D layer (0x1904): func_0031EB70 allocates it, layer2d_init constructs it. */
+/* The 2D layer (0x1904): layer2d_create allocates it, layer2d_init constructs it. */
 typedef struct Layer2D {
     /* 0x0000 */ Layer2DUnit *units[0x500];
     /* 0x1400 */ Layer2DModel *models[0x140];
     /* 0x1900 */ u16 count;
-    /* 0x1902 */ u16 vertexBase; /* a vertex base (func_0031DED0) */
+    /* 0x1902 */ u16 vertexBase; /* a vertex base (layer2d_draw_units) */
 } Layer2D;
 
 extern "C" {
@@ -137,16 +137,16 @@ void layer2d_unit_show(Layer2DUnit *unit, s32 on);
 Layer2D *layer2d_init(Layer2D *set);
 Layer2D *layer2d_delete(Layer2D *set, s32 flags);
 void layer2d_sort_units(Layer2D *set, Layer2DUnit **units, s32 count);
-s32 func_0031EAB0(Layer2D *set);
+s32 layer2d_free_slot(Layer2D *set);
 
 /* Value blocks and colour channels (game_31DE60). */
-UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags);
-void func_0031F700(ColorChannel *channel, UnkRGBA *color, s32 frames, s32 packed);
+UnkUnitBlock *unit_wave_delete(UnkUnitBlock *block, s32 flags);
+void colornode_set_color(ColorChannel *channel, UnkRGBA *color, s32 frames, s32 packed);
 void colornode_get_color(ColorChannel *channel, UnkRGBA *out);
-void func_0031FA20(ColorChannel *channels, UnkRGBA *color, s32 frames, s32 packed);
-void func_0031FC20(ColorChannel *channels, UnkRGBA *colors, s32 frames, s32 packed);
+void colornode4_set_color(ColorChannel *channels, UnkRGBA *color, s32 frames, s32 packed);
+void colornode4_set_colors(ColorChannel *channels, UnkRGBA *colors, s32 frames, s32 packed);
 /* Stores `value` at `slot` (a unit's key, a channel word). */
-void func_0031FDB0(s32 *slot, s32 value);
+void store_s32(s32 *slot, s32 value);
 
 }
 

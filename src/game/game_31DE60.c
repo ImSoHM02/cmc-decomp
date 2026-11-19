@@ -46,9 +46,9 @@ typedef struct UnkVertexBuffers {
 
 /* A draw command (0x30 bytes; UnkScene keeps them from 0x43C, scene_add_quad makes one,
  * scene_draw_command draws one). */
-typedef struct UnkDrawState {
+typedef struct DrawCommand {
     /* 0x00 */ s32 index; /* the light, or -1 */
-    /* 0x04 */ struct UnkDrawState *next;
+    /* 0x04 */ struct DrawCommand *next;
     /* 0x08 */ s32 type;
     /* 0x0C */ void *user;
     /* 0x10 */ s32 prim; /* the primitive kind (4 for quads, two triangles of a strip) in the low half, else in the high half */
@@ -58,10 +58,10 @@ typedef struct UnkDrawState {
     /* 0x1C */ u32 flags;
     /* 0x20 */ s32 texture;
     /* 0x24 */ s32 unk24;
-    /* 0x28 */ s32 (*callback)(struct UnkDrawState *state);
+    /* 0x28 */ s32 (*callback)(struct DrawCommand *state);
     /* 0x2C */ u8 unk2C;
     /* 0x2D */ char pad2D[3];
-} UnkDrawState;
+} DrawCommand;
 
 /* The attribute state an UnkAttr points to (0x0C flags, 0x4C mode). */
 typedef struct UnkAttrState {
@@ -107,10 +107,10 @@ typedef struct UnkScene {
     /* 0x00134 */ igRef<igTextureStateAttr> unk134;
     /* 0x00138 */ u8 unk138;
     /* 0x00139 */ char pad00139[3];
-    /* 0x0013C */ UnkDrawState *others[64];
-    /* 0x0023C */ UnkDrawState *heads[64];
-    /* 0x0033C */ UnkDrawState *tails[64];
-    /* 0x0043C */ UnkDrawState cmds[0x800];
+    /* 0x0013C */ DrawCommand *others[64];
+    /* 0x0023C */ DrawCommand *heads[64];
+    /* 0x0033C */ DrawCommand *tails[64];
+    /* 0x0043C */ DrawCommand cmds[0x800];
     /* 0x1843C */ u16 cmdCount;
     /* 0x1843E */ char pad1843E[2];
     /* 0x18440 */ igRef<igPrimLengthArray> vertices1;
@@ -132,7 +132,7 @@ typedef struct UnkScene {
     static void operator delete(void *object) { func_0014F780(object); }
 } UnkScene;
 
-/* A screen sprite (func_003229E0 constructs, func_00322A80 deletes): a quad of four vec4
+/* A screen sprite (sprite_init constructs, sprite_delete deletes): a quad of four vec4
  * corners at 0x38, its size at 0x88, two members at 0xA0 (destructor func_00106D50). */
 typedef struct UnkVec4f {
     f32 x, y, z, w;
@@ -178,11 +178,11 @@ igObject *app_get_window(void);
 igObject *func_002A8E10(void);
 void func_001DAA00(igMatrix44f *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 nearVal, f32 farVal);
 void func_001DA0B0(igMatrix44f *matrix, const igVec3f *translation);
-void func_0031E0E0(Layer2D *mgr, Layer2DUnit **units, u16 base, u16 first, s32 count);
+void layer2d_draw_unit_batch(Layer2D *mgr, Layer2DUnit **units, u16 base, u16 first, s32 count);
 }
 
 /* Whether two units need separate draw batches (their 0xD4, 0xC2, 0x38 or flag bits 28-30
- * differ); inlined in func_0031DED0. */
+ * differ); inlined in layer2d_draw_units. */
 static inline bool UnkUnit_newBatch(Layer2DUnit *a, Layer2DUnit *b) {
     if (a->texture == b->texture) {
         if (a->spriteId == b->spriteId && a->key == b->key) {
@@ -196,7 +196,7 @@ static inline bool UnkUnit_newBatch(Layer2DUnit *a, Layer2DUnit *b) {
 }
 
 /* Takes `count` vertices from the scene's vertex counter and returns the first (both of
- * func_0031DED0's batch calls). */
+ * layer2d_draw_units's batch calls). */
 static inline u16 UnkScene_takeVertices(u16 count) {
     u16 *counter = &g_scene->vertexCount;
     u16 first = *counter;
@@ -205,19 +205,19 @@ static inline u16 UnkScene_takeVertices(u16 count) {
 }
 
 extern "C" {
-extern u32 D_004FE0D8;
+extern u32 g_scene_blend_bits;
 extern UnkPoolHolder *g_pool_set;
 void __dl__FPv(void *p);
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B3F80(igObject *context, s32 arg);
-void func_00321F60(UnkScene *scene, u32 bits);
+void scene_set_blend_mode(UnkScene *scene, u32 bits);
 s32 next_power_of_two(s32 n);
 void func_002AFD20(void *pose);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_0014F610(void *p);
 void func_0033FBD0(void *object);
 void func_00376150(void *object);
-void func_0031EC60(Layer2DUnit *unit);
+void layer2d_draw_wave_unit(Layer2DUnit *unit);
 
 void func_00161B00(void *list, void *item);
 void func_00213830(UnkAttr *attr, f32 value);
@@ -231,19 +231,19 @@ void func_002AFC10(UnkRGBA *color, s32 arg1, s32 arg2, s32 arg3);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00106D50(void);
 void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
-void func_00322DA0(struct UnkSprite *sprite, s32 arg);
+void sprite_reset(struct UnkSprite *sprite, s32 arg);
 extern char D_00441A60[];
 void func_00316CA0(void *vertices, u16 start, f32 *rect, UnkRGBA *colors, s32 arg, f32 z);
 extern s32 D_004419E0[][2];
 extern s32 D_004419E4[][2];
 void func_001B8B80(void *attr, s32 arg);
 void func_001B8B90(void *attr, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern u32 D_00441A00[11];
+extern u32 g_traversal_masks[11];
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
 s32 func_002B5E80(void *value);
-void func_00321BA0(UnkScene *scene);
-void func_003219C0(UnkScene *scene);
+void scene_release_traversals(UnkScene *scene);
+void scene_create_traversals(UnkScene *scene);
 }
 
 /* The object if it is an igPsx2VisualContext, else NULL. */
@@ -259,7 +259,7 @@ extern "C" {
 void *memcpy(void *dst, const void *src, u32 n);
 void func_002B5F50(void *value);
 s32 anim_find_in_range(u32 start, u32 end);
-void func_003200A0(s32 index, UnkRGBA *color, s32 frames, s32 packed);
+void light_set_color(s32 index, UnkRGBA *color, s32 frames, s32 packed);
 
 
 void *memset(void *dst, int c, u32 n);
@@ -270,64 +270,64 @@ void func_002B6000(u32 start, u32 end);
 void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void func_002B6360(void *value, void (*callback)(void *, ColorChannel *), void *arg);
 
-void func_0031DE60(Layer2D *mgr);
-s32 func_0031EA60(Layer2D *mgr, s32 count);
-void func_0031EB70(void);
-void func_0031EBB0(void);
-UnkUnitBlock *func_0031EC00(Layer2DUnit *unit);
-UnkUnitBlock *func_0031EFE0(UnkUnitBlock *block);
-void func_0031F070(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
-void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
-void func_0031F820(void *value, ColorChannel *node);
-UnkRGBA *func_0031FA10(UnkRGBA *color);
-void func_0031FD70(void *value, ColorChannel *nodes);
-void func_0031FF90(s32 index, s32 *value, s32 frames, s32 packed);
-void func_00320430(s32 index, u8 alpha, s32 frames, s32 packed);
-void func_003204E0(s32 index, u32 bits);
-void func_00320530(s32 index, u32 value, s32 frames, u16 count);
-void func_00320610(s32 index, s32 value);
-void func_00320810(void);
-void func_00320930(void);
+void layer2d_step_model_phases(Layer2D *mgr);
+s32 layer2d_free_slot_below(Layer2D *mgr, s32 count);
+void layer2d_create(void);
+void layer2d_destroy(void);
+UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit);
+UnkUnitBlock *unit_wave_init(UnkUnitBlock *block);
+void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
+void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
+void colornode_mark_dirty(void *value, ColorChannel *node);
+UnkRGBA *rgba_init(UnkRGBA *color);
+void colornode4_mark_dirty(void *value, ColorChannel *nodes);
+void light_set_rect(s32 index, s32 *value, s32 frames, s32 packed);
+void light_set_alpha(s32 index, u8 alpha, s32 frames, s32 packed);
+void light_set_blend(s32 index, u32 bits);
+void light_set_list(s32 index, u32 value, s32 frames, u16 count);
+void light_set_pass(s32 index, s32 value);
+void scene_lights_update(void);
+void scene_lights_draw(void);
 void scene_lights_reset(void);
-void scene_draw_command(UnkDrawState *state);
+void scene_draw_command(DrawCommand *state);
 UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags);
 UnkSlot4 *func_00321450(UnkSlot4 *slot);
 UnkSlot4 *func_00321460(UnkSlot4 *slot);
-void func_00321910(UnkScene *scene);
-void func_00321990(UnkScene *scene);
-void func_00321C30(UnkScene *scene, s32 index);
-void func_00321C90(UnkScene *scene, s32 index);
-void func_00321CF0(UnkScene *scene);
-void func_00321D60(UnkScene *scene, s32 index);
-void func_00321DB0(UnkScene *scene);
-void func_00321EC0(UnkScene *scene, s32 index, s32 arg);
-void func_00321EE0(UnkScene *scene, s32 index, s32 arg);
-void func_00321F00(UnkScene *scene, UnkRGBA *target, s32 arg2, s32 arg4);
-void func_003224B0(UnkScene *scene);
-void func_00322500(UnkScene *scene, s32 list, UnkDrawState *cmd);
-void func_00322590(UnkScene *scene, s32 list, UnkDrawState *cmd);
-UnkDrawState *scene_add_quad(UnkScene *scene, u32 list, s32 index, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z);
-void func_00322940(UnkScene *scene, UnkRGBA *colors, f32 z);
-UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags);
-void func_00322F80(UnkSprite *sprite, s32 arg);
-s32 func_00322FC0(UnkDrawState *state);
+void scene_unbind_arrays(UnkScene *scene);
+void scene_rebuild_traversals(UnkScene *scene);
+void scene_traversal_set_mode1(UnkScene *scene, s32 index);
+void scene_traversal_set_mode2(UnkScene *scene, s32 index);
+void scene_traversals_reset(UnkScene *scene);
+void scene_traversal_set_mode0(UnkScene *scene, s32 index);
+void scene_apply_frame_state(UnkScene *scene);
+void scene_attrset_add_node(UnkScene *scene, s32 index, s32 arg);
+void scene_attrset_remove_node(UnkScene *scene, s32 index, s32 arg);
+void scene_fade_clear_color(UnkScene *scene, UnkRGBA *target, s32 arg2, s32 arg4);
+void scene_load_matrices(UnkScene *scene);
+void scene_list_append(UnkScene *scene, s32 list, DrawCommand *cmd);
+void scene_list_push(UnkScene *scene, s32 list, DrawCommand *cmd);
+DrawCommand *scene_add_quad(UnkScene *scene, u32 list, s32 index, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z);
+void scene_draw_fullscreen_quad(UnkScene *scene, UnkRGBA *colors, f32 z);
+UnkSprite *sprite_delete(UnkSprite *sprite, s32 flags);
+void sprite_stop_and_reset(UnkSprite *sprite, s32 arg);
+s32 sprite_multitex_callback(DrawCommand *state);
 void sprite_set_size(UnkSprite *sprite, u32 width, u32 height);
-Layer2DUnit *func_0031E9E0(Layer2D *mgr, s32 id);
-s32 func_0031EAF0(Layer2D *mgr, s32 id);
-void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed);
-void func_00322AF0(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
+Layer2DUnit *layer2d_find_unit_by_model_id(Layer2D *mgr, s32 id);
+s32 layer2d_find_slot_by_model_id(Layer2D *mgr, s32 id);
+void light_set_colors(s32 index, UnkRGBA *colors, s32 frames, s32 packed);
+void sprite_animate_corner_color(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
 igRef<igVertexArray> scene_new_vertex_array(UnkScene *scene, u32 flags, s32 count);
-UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg);
+UnkSprite *sprite_init(UnkSprite *sprite, s32 arg);
 u16 scene_draw_light_lists(UnkScene *scene, s32 light);
-void func_0031DED0(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort);
-void func_00322340(UnkScene *scene);
+void layer2d_draw_units(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort);
+void scene_draw_object_lists(UnkScene *scene);
 /* unit prototypes end */
 
 }
 
 /* Steps each model's phase (flag bits 13-15) from 1 to 2 or from 2 to 3; other phases stay. */
 #ifdef NON_MATCHING
-void func_0031DE60(Layer2D *mgr) {
+void layer2d_step_model_phases(Layer2D *mgr) {
     s32 i;
     for (i = 0; i < 0x140; i++) {
         Layer2DModel *model = mgr->models[i];
@@ -340,13 +340,13 @@ void func_0031DE60(Layer2D *mgr) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031DE60);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_step_model_phases);
 #endif
 
 /* Draws `count` units (sorted first when `sort` is set) in batches: a new batch starts when
- * UnkUnit_newBatch says two neighbours differ, and each batch goes to func_0031E0E0. */
+ * UnkUnit_newBatch says two neighbours differ, and each batch goes to layer2d_draw_unit_batch. */
 #ifdef NON_MATCHING
-void func_0031DED0(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort) {
+void layer2d_draw_units(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort) {
     igVisualContext *renderer;
     u16 base;
     Layer2DUnit *prev;
@@ -363,26 +363,26 @@ void func_0031DED0(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort) {
     for (i = 0; i < count; i++) {
         Layer2DUnit *unit = units[i];
         if (prev && UnkUnit_newBatch(prev, unit)) {
-            func_0031E0E0(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
+            layer2d_draw_unit_batch(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
             start = i;
         }
         prev = unit;
     }
     renderer->vfuncE4(g_scene->buffers.vertices);
-    func_0031E0E0(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
+    layer2d_draw_unit_batch(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
     mgr->vertexBase += count;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031DED0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_draw_units);
 #endif
 
 /* Writes the vertices of one batch of units (from vertex `base`) and queues its draw command
- * through func_00322500 (asm only; read from its callers). */
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031E0E0);
+ * through scene_list_append (asm only; read from its callers). */
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_draw_unit_batch);
 
 /* Returns the first unit whose model has the id `id`, or NULL. */
 #ifdef NON_MATCHING
-Layer2DUnit *func_0031E9E0(Layer2D *mgr, s32 id) {
+Layer2DUnit *layer2d_find_unit_by_model_id(Layer2D *mgr, s32 id) {
     Layer2D *units = g_layer2d;
     s32 i;
     for (i = 0; i < 0x500; i++) {
@@ -394,11 +394,11 @@ Layer2DUnit *func_0031E9E0(Layer2D *mgr, s32 id) {
     return NULL;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031E9E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_find_unit_by_model_id);
 #endif
 
 /* Returns the highest free unit slot below `count` (capped at 0x4FF), or -1. */
-s32 func_0031EA60(Layer2D *mgr, s32 count) {
+s32 layer2d_free_slot_below(Layer2D *mgr, s32 count) {
     s32 i;
     if (count > 0x500) {
         count = 0x4FF;
@@ -412,7 +412,7 @@ s32 func_0031EA60(Layer2D *mgr, s32 count) {
 }
 
 /* Returns the highest free unit slot, or -1. */
-s32 func_0031EAB0(Layer2D *mgr) {
+s32 layer2d_free_slot(Layer2D *mgr) {
     s32 i;
     for (i = 0x4FF; i >= 0; i--) {
         if (mgr->units[i] == NULL) {
@@ -424,7 +424,7 @@ s32 func_0031EAB0(Layer2D *mgr) {
 
 /* Returns the slot of the first unit whose model has the id `id`, or -1. */
 #ifdef NON_MATCHING
-s32 func_0031EAF0(Layer2D *mgr, s32 id) {
+s32 layer2d_find_slot_by_model_id(Layer2D *mgr, s32 id) {
     Layer2D *units = g_layer2d;
     s32 i;
     for (i = 0; i < 0x500; i++) {
@@ -436,11 +436,11 @@ s32 func_0031EAF0(Layer2D *mgr, s32 id) {
     return -1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031EAF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_find_slot_by_model_id);
 #endif
 
 /* Allocates and constructs g_layer2d. */
-void func_0031EB70(void) {
+void layer2d_create(void) {
     Layer2D *mgr = (Layer2D *)operator_new(0x1904);
     if (mgr) {
         layer2d_init(mgr);
@@ -449,7 +449,7 @@ void func_0031EB70(void) {
 }
 
 /* Destroys and frees g_layer2d and clears the pointer. */
-void func_0031EBB0(void) {
+void layer2d_destroy(void) {
     Layer2D *mgr = g_layer2d;
     if (mgr) {
         layer2d_delete(mgr, 0);
@@ -459,11 +459,11 @@ void func_0031EBB0(void) {
 }
 
 /* Gives a unit a new zeroed wave block (unit 0xDC: span, amplitude, phase) and returns it. */
-UnkUnitBlock *func_0031EC00(Layer2DUnit *unit) {
+UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit) {
     UnkUnitBlock *mem = (UnkUnitBlock *)operator_new(0x10);
     UnkUnitBlock *block = mem;
     if (mem) {
-        block = func_0031EFE0(mem);
+        block = unit_wave_init(mem);
     }
     unit->block = block;
     unit->hasBlock = 1;
@@ -474,16 +474,16 @@ UnkUnitBlock *func_0031EC00(Layer2DUnit *unit) {
 
 /* Draws a wave unit (draw type 1) as a triangle strip of width + 1 columns, each moved by
  * amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04); asm only, from the m2c draft. */
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031EC60);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", layer2d_draw_wave_unit);
 
 /* Zeroes a wave block and returns it. */
-UnkUnitBlock *func_0031EFE0(UnkUnitBlock *block) {
+UnkUnitBlock *unit_wave_init(UnkUnitBlock *block) {
     memset(block, 0, 0x10);
     return block;
 }
 
 /* Stops the wave block's animations and frees it when `flags` asks (deleting destructor form). */
-UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags) {
+UnkUnitBlock *unit_wave_delete(UnkUnitBlock *block, s32 flags) {
     if (block) {
         func_002B6000((u32)block, (u32)(block + 1));
         if ((s16)flags > 0) {
@@ -494,14 +494,14 @@ UnkUnitBlock *func_0031F010(UnkUnitBlock *block, s32 flags) {
 }
 
 /* Animates the wave's span (block x) and amplitude (block y) and sets `flags` in its flags. */
-void func_0031F070(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags) {
+void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags) {
     block->flags |= flags;
     anim_value_start(&block->x, &x, arg1, 7, arg2);
     anim_value_start(&block->y, &y, arg1, 7, arg2);
 }
 
 /* Animates the wave's phase (block value) from `start` to `target` over `frames` (at once when 0). */
-void func_0031F0F0(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode) {
+void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode) {
     func_002B6000((u32)&block->value, (u32)(block + 1));
     if (frames == 0) {
         block->value = target;
@@ -517,7 +517,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F1A0);
 /* Sets one colour node's colour, or animates it over `frames` (packed: count and mode, see
  * the handbook), and marks the node dirty. */
 #ifdef NON_MATCHING
-void func_0031F700(ColorChannel *node, UnkRGBA *color, s32 frames, s32 packed) {
+void colornode_set_color(ColorChannel *node, UnkRGBA *color, s32 frames, s32 packed) {
     UnkRGBA target;
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
@@ -532,16 +532,16 @@ void func_0031F700(ColorChannel *node, UnkRGBA *color, s32 frames, s32 packed) {
         node->color = target;
     } else {
         func_002B4E30((u32)node, 0, (u32)node, (u32)&target, 2, count, mode | 0x8000, frames);
-        func_002B6360(node, func_0031F820, node);
+        func_002B6360(node, colornode_mark_dirty, node);
     }
     node->bits |= 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031F700);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", colornode_set_color);
 #endif
 
 /* Animation callback: marks a colour node dirty (bit 0). */
-void func_0031F820(void *value, ColorChannel *node) {
+void colornode_mark_dirty(void *value, ColorChannel *node) {
     node->bits |= 1;
 }
 
@@ -562,7 +562,7 @@ void colornode_get_color(ColorChannel *node, UnkRGBA *out) {
         u8 a = parent->color.a;
         if (parent->parent) {
             UnkRGBA up;
-            func_0031FA10(&up);
+            rgba_init(&up);
             colornode_get_color(parent->parent, &up);
             r = r * up.r / 205;
             g = g * up.g / 205;
@@ -580,13 +580,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", colornode_get_color);
 #endif
 
 /* The empty constructor of a 4-byte colour; returns its argument. */
-UnkRGBA *func_0031FA10(UnkRGBA *color) {
+UnkRGBA *rgba_init(UnkRGBA *color) {
     return color;
 }
 
 /* Sets or animates four colour nodes to one colour. */
 #ifdef NON_MATCHING
-void func_0031FA20(ColorChannel *nodes, UnkRGBA *color, s32 frames, s32 packed) {
+void colornode4_set_color(ColorChannel *nodes, UnkRGBA *color, s32 frames, s32 packed) {
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
     s32 i;
@@ -609,16 +609,16 @@ void func_0031FA20(ColorChannel *nodes, UnkRGBA *color, s32 frames, s32 packed) 
         to[2] = *color;
         to[3] = *color;
         func_002B4E30((u32)nodes, 0, (u32)from, (u32)to, 14, count, mode | 0x8000, frames);
-        func_002B6360(nodes, func_0031FD70, nodes);
+        func_002B6360(nodes, colornode4_mark_dirty, nodes);
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FA20);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", colornode4_set_color);
 #endif
 
 /* Sets or animates four colour nodes to four colours. */
 #ifdef NON_MATCHING
-void func_0031FC20(ColorChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed) {
+void colornode4_set_colors(ColorChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed) {
     s32 count = (u16)((packed & 0xFF) + 1);
     s32 mode = (u16)(packed >> 8);
     s32 i;
@@ -635,15 +635,15 @@ void func_0031FC20(ColorChannel *nodes, UnkRGBA *colors, s32 frames, s32 packed)
             from[i] = nodes[i].color;
         }
         func_002B4E30((u32)nodes, 0, (u32)from, (u32)colors, 14, count, mode | 0x8000, frames);
-        func_002B6360(nodes, func_0031FD70, nodes);
+        func_002B6360(nodes, colornode4_mark_dirty, nodes);
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FC20);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", colornode4_set_colors);
 #endif
 
 /* Animation callback: marks four colour nodes dirty. */
-void func_0031FD70(void *value, ColorChannel *nodes) {
+void colornode4_mark_dirty(void *value, ColorChannel *nodes) {
     nodes[0].bits |= 1;
     nodes[1].bits |= 1;
     nodes[2].bits |= 1;
@@ -651,17 +651,17 @@ void func_0031FD70(void *value, ColorChannel *nodes) {
 }
 
 /* Stores `value` into `*slot`. */
-void func_0031FDB0(s32 *slot, s32 value) {
+void store_s32(s32 *slot, s32 value) {
     *slot = value;
 }
 
 /* Draws one draw command: applies its blend mode when it changed, binds its texture, then
  * runs its callback or draws its primitives. */
-void scene_draw_command(UnkDrawState *state) {
+void scene_draw_command(DrawCommand *state) {
     igVisualContext *renderer = g_scene->renderer;
-    if ((state->flags ^ D_004FE0D8) & 0x60000000) {
-        func_00321F60(g_scene, state->flags & 0x60000000);
-        D_004FE0D8 = state->flags & 0x60000000;
+    if ((state->flags ^ g_scene_blend_bits) & 0x60000000) {
+        scene_set_blend_mode(g_scene, state->flags & 0x60000000);
+        g_scene_blend_bits = state->flags & 0x60000000;
     }
     if (state->texture != -1) {
         renderer->vfunc1F0(state->texture, 0);
@@ -686,7 +686,7 @@ void scene_draw_command(UnkDrawState *state) {
 
 /* Sets or animates light `index`'s rectangle (bottom, top, right, left). */
 #ifdef NON_MATCHING
-void func_0031FF90(s32 index, s32 *value, s32 frames, s32 packed) {
+void light_set_rect(s32 index, s32 *value, s32 frames, s32 packed) {
     UnkLight *light;
     UnkLightSet *set;
     s32 count;
@@ -707,12 +707,12 @@ void func_0031FF90(s32 index, s32 *value, s32 frames, s32 packed) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031FF90);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_rect);
 #endif
 
 /* Sets or animates light `index`'s colour; alpha 0 turns the light off. */
 #ifdef NON_MATCHING
-void func_003200A0(s32 index, UnkRGBA *color, s32 frames, s32 packed) {
+void light_set_color(s32 index, UnkRGBA *color, s32 frames, s32 packed) {
     UnkLightSet *set;
     s32 count;
     UnkLight *light;
@@ -740,12 +740,12 @@ void func_003200A0(s32 index, UnkRGBA *color, s32 frames, s32 packed) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003200A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_color);
 #endif
 
 /* Sets or animates light `index`'s four corner colours; colour 0's alpha 0 turns it off. */
 #ifdef NON_MATCHING
-void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed) {
+void light_set_colors(s32 index, UnkRGBA *colors, s32 frames, s32 packed) {
     UnkLightSet *set = &g_scene->lights;
     UnkLight *light = &set->lights[index];
     s32 count = (u16)((packed & 0xFF) + 1);
@@ -775,36 +775,36 @@ void func_00320250(s32 index, UnkRGBA *colors, s32 frames, s32 packed) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320250);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_colors);
 #endif
 
 /* Sets or animates light `index`'s alpha, keeping its colour. */
 #ifdef NON_MATCHING
-void func_00320430(s32 index, u8 alpha, s32 frames, s32 packed) {
+void light_set_alpha(s32 index, u8 alpha, s32 frames, s32 packed) {
     UnkLight *light = &g_scene->lights.lights[index];
     UnkRGBA color;
     func_002B6000((u32)light->colors, (u32)&light->flags);
     memcpy(&color, light->colors, 4);
     color.a = alpha;
-    func_003200A0(index, &color, frames, packed);
+    light_set_color(index, &color, frames, packed);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320430);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_alpha);
 #endif
 
 /* Sets light `index`'s blend bits (29-30). */
 #ifdef NON_MATCHING
-void func_003204E0(s32 index, u32 bits) {
+void light_set_blend(s32 index, u32 bits) {
     UnkLight *light = &g_scene->lights.lights[index];
     light->flags = (light->flags & 0x9FFFFFFF) | bits;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003204E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_blend);
 #endif
 
 /* Sets or animates the draw list of light `index`'s quad (clamped to 63). */
 #ifdef NON_MATCHING
-void func_00320530(s32 index, u32 value, s32 frames, u16 count) {
+void light_set_list(s32 index, u32 value, s32 frames, u16 count) {
     UnkLightSet *set = &g_scene->lights;
     UnkLight *light = &set->lights[index];
     func_002B5F50(&light->list);
@@ -819,11 +819,11 @@ void func_00320530(s32 index, u32 value, s32 frames, u16 count) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320530);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_list);
 #endif
 
 /* Sets the light pass of light `index`'s quad. */
-void func_00320610(s32 index, s32 value) {
+void light_set_pass(s32 index, s32 value) {
     g_scene->lights.lights[index].pass = value;
 }
 
@@ -866,7 +866,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_lights_reset);
 /* Per-frame light update: copies colour 0 to colours 1-3 of each light that is on and clears
  * the animating bit once no animation is left. */
 #ifdef NON_MATCHING
-void func_00320810(void) {
+void scene_lights_update(void) {
     UnkLightSet *set = &g_scene->lights;
     UnkLight *light = set->lights;
     s32 mask = set->on;
@@ -891,12 +891,12 @@ void func_00320810(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320810);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_lights_update);
 #endif
 
 /* Queues a quad (z 318) for each light that is on. */
 #ifdef NON_MATCHING
-void func_00320930(void) {
+void scene_lights_draw(void) {
     UnkLightSet *set = &g_scene->lights;
     UnkLight *light = set->lights;
     s32 mask = set->on;
@@ -916,7 +916,7 @@ void func_00320930(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00320930);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_lights_draw);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __ct__8UnkSceneFv);
@@ -947,7 +947,7 @@ UnkSlot4 *func_00321460(UnkSlot4 *slot) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __dt__8UnkSceneFv);
 
 /* Unbinds the scene's vertex arrays and textures from the visual context. */
-void func_00321910(UnkScene *scene) {
+void scene_unbind_arrays(UnkScene *scene) {
     igVisualContext *renderer = scene->renderer;
     renderer->vfuncE4(NULL);
     renderer->vfunc408(0, 0);
@@ -956,16 +956,16 @@ void func_00321910(UnkScene *scene) {
 }
 
 /* Releases and rebuilds the scene's 11 attribute sets and cull traversals. */
-void func_00321990(UnkScene *scene) {
-    func_00321BA0(scene);
-    func_003219C0(scene);
+void scene_rebuild_traversals(UnkScene *scene) {
+    scene_release_traversals(scene);
+    scene_create_traversals(scene);
     scene->unk138 = 0;
 }
 
 /* Creates the attribute sets and cull traversals that are missing and sets each traversal's
- * mask from D_00441A00. */
+ * mask from g_traversal_masks. */
 #ifdef NON_MATCHING
-void func_003219C0(UnkScene *scene) {
+void scene_create_traversals(UnkScene *scene) {
     s32 i;
     for (i = 0; i < 11; i++) {
         if (scene->attrSets[i] == NULL) {
@@ -991,7 +991,7 @@ void func_003219C0(UnkScene *scene) {
             func_00213880(scene->attrs[i], 1.2f);
             scene->attrs[i]->flagsE4 |= 0x200;
             state = scene->attrs[i]->state;
-            mask = D_00441A00[i];
+            mask = g_traversal_masks[i];
             if (mask) {
                 state->flags |= mask;
                 state->mode = 1;
@@ -1001,25 +1001,25 @@ void func_003219C0(UnkScene *scene) {
         }
         scene->unkF8[i] = 0;
     }
-    func_00321CF0(scene);
+    scene_traversals_reset(scene);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003219C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_create_traversals);
 #endif
 
 /* Releases the 11 cull traversals. */
-void func_00321BA0(UnkScene *scene) {
+void scene_release_traversals(UnkScene *scene) {
     s32 i;
     for (i = 0; i < 11; i++) {
         scene->attrs[i] = NULL;
     }
 }
 
-/* Applies D_00441A00's mask to traversal `index` with mode 1. */
-void func_00321C30(UnkScene *scene, s32 index) {
+/* Applies g_traversal_masks's mask to traversal `index` with mode 1. */
+void scene_traversal_set_mode1(UnkScene *scene, s32 index) {
     UnkAttr *attr = scene->attrs[index];
     UnkAttrState *state;
-    index = D_00441A00[index];
+    index = g_traversal_masks[index];
     state = attr->state;
     if (index) {
         state->flags |= index;
@@ -1029,11 +1029,11 @@ void func_00321C30(UnkScene *scene, s32 index) {
     }
 }
 
-/* Applies D_00441A00's mask to traversal `index` with mode 2. */
-void func_00321C90(UnkScene *scene, s32 index) {
+/* Applies g_traversal_masks's mask to traversal `index` with mode 2. */
+void scene_traversal_set_mode2(UnkScene *scene, s32 index) {
     UnkAttr *attr = scene->attrs[index];
     UnkAttrState *state;
-    index = D_00441A00[index];
+    index = g_traversal_masks[index];
     state = attr->state;
     if (index) {
         state->flags |= index;
@@ -1043,13 +1043,13 @@ void func_00321C90(UnkScene *scene, s32 index) {
     }
 }
 
-/* Applies D_00441A00's masks to all 11 traversals with mode 1. */
+/* Applies g_traversal_masks's masks to all 11 traversals with mode 1. */
 #ifdef NON_MATCHING
-void func_00321CF0(UnkScene *scene) {
+void scene_traversals_reset(UnkScene *scene) {
     s32 i;
     for (i = 0; i < 11; i++) {
         UnkAttrState *state = scene->attrs[i]->state;
-        u32 mask = D_00441A00[i];
+        u32 mask = g_traversal_masks[i];
         if (mask) {
             state->flags |= mask;
             state->mode = 1;
@@ -1059,14 +1059,14 @@ void func_00321CF0(UnkScene *scene) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321CF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_traversals_reset);
 #endif
 
-/* Applies D_00441A00's mask to traversal `index` with mode 0. */
+/* Applies g_traversal_masks's mask to traversal `index` with mode 0. */
 #ifdef NON_MATCHING
-void func_00321D60(UnkScene *scene, s32 index) {
+void scene_traversal_set_mode0(UnkScene *scene, s32 index) {
     UnkAttr *attr = scene->attrs[index];
-    u32 mask = D_00441A00[index];
+    u32 mask = g_traversal_masks[index];
     UnkAttrState *state = attr->state;
     if (mask) {
         state->flags |= mask;
@@ -1076,13 +1076,13 @@ void func_00321D60(UnkScene *scene, s32 index) {
     state->mode = 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321D60);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_traversal_set_mode0);
 #endif
 
 /* Sends the clear colour (stepping its animation) and the alpha test and colour state to the
  * visual context at the start of a frame. */
 #ifdef NON_MATCHING
-void func_00321DB0(UnkScene *scene) {
+void scene_apply_frame_state(UnkScene *scene) {
     igVisualContext *renderer = scene->renderer;
     renderer->vfunc2BC(scene->clear.r | (scene->clear.g << 8) | (scene->clear.b << 16) |
                        (scene->clear.a << 24));
@@ -1095,27 +1095,27 @@ void func_00321DB0(UnkScene *scene) {
     renderer->vfunc1C0(scene->unk80);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00321DB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_apply_frame_state);
 #endif
 
 /* Adds a node to attribute set `index` (func_00214250; likely igGroup's append). */
-void func_00321EC0(UnkScene *scene, s32 index, s32 arg) {
+void scene_attrset_add_node(UnkScene *scene, s32 index, s32 arg) {
     func_00214250(scene->attrSets[index], arg);
 }
 
 /* Removes a node from attribute set `index` (func_00214590, igGroup's remove by pointer). */
-void func_00321EE0(UnkScene *scene, s32 index, s32 arg) {
+void scene_attrset_remove_node(UnkScene *scene, s32 index, s32 arg) {
     func_00214590(scene->attrSets[index], arg);
 }
 
 /* Animates the clear colour towards `target`. */
-void func_00321F00(UnkScene *scene, UnkRGBA *target, s32 arg2, s32 arg4) {
+void scene_fade_clear_color(UnkScene *scene, UnkRGBA *target, s32 arg2, s32 arg4) {
     anim_value_start(&scene->clear, target, arg2, 2, arg4);
     scene->flags18468 |= 0x80000000;
 }
 
 /* Applies blend mode `bits` (draw flag bits 29-30; 0 turns blending off) to the visual context. */
-void func_00321F60(UnkScene *scene, u32 bits) {
+void scene_set_blend_mode(UnkScene *scene, u32 bits) {
     igVisualContext *renderer = scene->renderer;
     void *attr = renderer->vfunc60(D_00441A60);
     u32 blend;
@@ -1143,9 +1143,9 @@ u16 scene_draw_light_lists(UnkScene *scene, s32 light) {
     s32 i;
     scene->renderer->vfuncE4(scene->buffers.vertices);
     scene->renderer->vfuncF4(scene->vertices1);
-    D_004FE0D8 = 0;
+    g_scene_blend_bits = 0;
     for (i = 0; i < 64; i++) {
-        UnkDrawState *cmd;
+        DrawCommand *cmd;
         for (cmd = scene->heads[i]; cmd; cmd = cmd->next) {
             if (light == cmd->index) {
                 scene_draw_command(cmd);
@@ -1174,9 +1174,9 @@ u16 scene_draw_light_lists(UnkScene *scene, s32 light) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_draw_light_lists);
 #endif
 
-/* Draws the 64 object lists in order (units batched through func_0031DED0) and empties them. */
-/* @func_00322340 */
-void func_00322340(UnkScene *scene) {
+/* Draws the 64 object lists in order (units batched through layer2d_draw_units) and empties them. */
+/* @scene_draw_object_lists */
+void scene_draw_object_lists(UnkScene *scene) {
     Layer2DUnit **units;
     s32 n;
     s32 i;
@@ -1184,7 +1184,7 @@ void func_00322340(UnkScene *scene) {
     n = 0;
     units = (Layer2DUnit **)mem_alloc_zeroed(g_pool_set, 0, 0x1400, 0x10);
     for (i = 0; i < 64; i++) {
-        UnkDrawState *cmd;
+        DrawCommand *cmd;
         for (cmd = scene->others[i]; cmd; cmd = cmd->next) {
             switch (cmd->type) {
             case 0:
@@ -1192,7 +1192,7 @@ void func_00322340(UnkScene *scene) {
                 ((Layer2DUnit *)cmd->user)->flags &= ~0x1000000;
                 break;
             case 1:
-                func_0031EC60((Layer2DUnit *)cmd->user);
+                layer2d_draw_wave_unit((Layer2DUnit *)cmd->user);
                 break;
             case 2:
                 func_0033FBD0(cmd->user);
@@ -1206,7 +1206,7 @@ void func_00322340(UnkScene *scene) {
             }
         }
         if (n) {
-            func_0031DED0(g_layer2d, units, n, 1);
+            layer2d_draw_units(g_layer2d, units, n, 1);
             n = 0;
         }
         scene->others[i] = NULL;
@@ -1217,13 +1217,13 @@ void func_00322340(UnkScene *scene) {
 }
 
 /* Loads the scene's projection (0x00) and view (0x40) matrices into the visual context. */
-void func_003224B0(UnkScene *scene) {
+void scene_load_matrices(UnkScene *scene) {
     scene->renderer->vfunc320(0, &scene->matrix00);
     scene->renderer->vfunc320(1, &scene->matrix40);
 }
 
 /* Appends a draw command to light list `list` and marks its light in the light mask. */
-void func_00322500(UnkScene *scene, s32 list, UnkDrawState *cmd) {
+void scene_list_append(UnkScene *scene, s32 list, DrawCommand *cmd) {
     s32 index;
     if (scene->heads[list]) {
         scene->tails[list]->next = cmd;
@@ -1242,7 +1242,7 @@ void func_00322500(UnkScene *scene, s32 list, UnkDrawState *cmd) {
 
 /* Pushes a draw command in front of list `list`: quads (type 3) to the light lists, others to
  * the object lists. */
-void func_00322590(UnkScene *scene, s32 list, UnkDrawState *cmd) {
+void scene_list_push(UnkScene *scene, s32 list, DrawCommand *cmd) {
     s32 index;
     if (cmd->type != 3) {
         if (scene->others[list]) {
@@ -1269,9 +1269,9 @@ void func_00322590(UnkScene *scene, s32 list, UnkDrawState *cmd) {
 
 /* Makes a quad draw command from a rectangle and four colours and pushes it on list `list`. */
 #ifdef NON_MATCHING
-UnkDrawState *scene_add_quad(UnkScene *scene, u32 list, s32 index, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z) {
+DrawCommand *scene_add_quad(UnkScene *scene, u32 list, s32 index, UnkRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z) {
     void *vertices = scene->buffers.vertices;
-    UnkDrawState *cmd = &scene->cmds[scene->cmdCount++];
+    DrawCommand *cmd = &scene->cmds[scene->cmdCount++];
     u16 start;
     f32 rect[4];
     cmd->type = 3;
@@ -1295,7 +1295,7 @@ UnkDrawState *scene_add_quad(UnkScene *scene, u32 list, s32 index, UnkRGBA *colo
     rect[2] = x + w;
     rect[3] = x;
     func_00316CA0(vertices, start, rect, colors, 1, z);
-    func_00322590(scene, list, cmd);
+    scene_list_push(scene, list, cmd);
     return cmd;
 }
 #else
@@ -1340,7 +1340,7 @@ igRef<igVertexArray> scene_new_vertex_array(UnkScene *scene, u32 flags, s32 coun
 /* Draws a full-screen quad (640 x 448) in four colours at once. */
 /* `z` goes on to func_00316CA0 unchanged (func_002B3F50 passes 320.0f). */
 #ifdef NON_MATCHING
-void func_00322940(UnkScene *scene, UnkRGBA *colors, f32 z) {
+void scene_draw_fullscreen_quad(UnkScene *scene, UnkRGBA *colors, f32 z) {
     igVisualContext *renderer = scene->renderer;
     f32 rect[4];
     rect[0] = 448.0f;
@@ -1352,24 +1352,24 @@ void func_00322940(UnkScene *scene, UnkRGBA *colors, f32 z) {
     renderer->vfunc110(4, 2, 0);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322940);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_draw_fullscreen_quad);
 #endif
 
 /* Constructs a screen sprite. */
 #ifdef NON_MATCHING
-UnkSprite *func_003229E0(UnkSprite *sprite, s32 arg) {
+UnkSprite *sprite_init(UnkSprite *sprite, s32 arg) {
     __construct_array(sprite->refs, func_001EA350, func_00106D50, 4, 2);
-    func_00322DA0(sprite, arg);
+    sprite_reset(sprite, arg);
     return sprite;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003229E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_init);
 #endif
 
 /* Destroys a screen sprite and frees it when `flags` asks. */
-UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags) {
+UnkSprite *sprite_delete(UnkSprite *sprite, s32 flags) {
     if (sprite) {
-        func_00322F80(sprite, 1);
+        sprite_stop_and_reset(sprite, 1);
         __destroy_arr(sprite->refs, func_00106D50, 4, 2);
         if ((s16)flags > 0) {
             func_0014F780(sprite);
@@ -1380,7 +1380,7 @@ UnkSprite *func_00322A80(UnkSprite *sprite, s32 flags) {
 
 /* Animates one corner colour of a sprite, or all four when `corner` is out of range. */
 #ifdef NON_MATCHING
-void func_00322AF0(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4) {
+void sprite_animate_corner_color(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4) {
     s32 first;
     s32 last;
     s32 i;
@@ -1403,7 +1403,7 @@ void func_00322AF0(UnkSprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4) 
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322AF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_animate_corner_color);
 #endif
 
 #ifdef NON_MATCHING
@@ -1452,7 +1452,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_set_size);
 
 /* Resets a sprite (zero size, white transparent corners) and creates its two vertex arrays. */
 #ifdef NON_MATCHING
-void func_00322DA0(UnkSprite *sprite, s32 arg) {
+void sprite_reset(UnkSprite *sprite, s32 arg) {
     s32 i;
     sprite->width = 0;
     sprite->height = 0;
@@ -1501,17 +1501,17 @@ void func_00322DA0(UnkSprite *sprite, s32 arg) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_00322DA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_reset);
 #endif
 
 /* Stops a sprite's animations and resets it. */
-void func_00322F80(UnkSprite *sprite, s32 arg) {
+void sprite_stop_and_reset(UnkSprite *sprite, s32 arg) {
     func_002B6000((u32)sprite, (u32)&sprite->unkAC);
-    func_00322DA0(sprite, arg);
+    sprite_reset(sprite, arg);
 }
 
 /* Draw callback that sets up multitexture blending for a sprite quad. */
-s32 func_00322FC0(UnkDrawState *state) {
+s32 sprite_multitex_callback(DrawCommand *state) {
     igVisualContext *renderer = g_scene->renderer;
     igObjectRef context = UnkScene_psx2Context(renderer);
     void *attr;
@@ -1524,6 +1524,6 @@ s32 func_00322FC0(UnkDrawState *state) {
 }
 
 /* Draws one screen sprite: transforms its corners when 0x30 has any of bits 0xB, writes its four
- * vertices, then queues a quad on list 63 with func_00322FC0 as callback when it has no vertex
+ * vertices, then queues a quad on list 63 with sprite_multitex_callback as callback when it has no vertex
  * array of its own (0xA0), else draws it at once (asm only; from the m2c draft). */
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_003230F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", sprite_draw);

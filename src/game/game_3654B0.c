@@ -45,8 +45,8 @@ extern UnkCamAnim g_cam_anims[6];
 extern void *g_scene;
 
 void ig_object_release(igObject *object);
-void func_00321EC0(void *scene, s32 kind, igObject *object);
-void func_00321EE0(void *scene, s32 kind, igObject *object);
+void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
+void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
 
 void func_003654B0(void);
 void func_003654C0(void);
@@ -148,23 +148,23 @@ s32 func_00366400(BoardCell *cells, s32 x, s32 y) {
 
 s32 func_00366460(BoardView *board, s32 arg1) {
     if (board->ref58 != NULL) {
-        func_00321EE0(g_scene, 8, board->ref58);
+        scene_attrset_remove_node(g_scene, 8, board->ref58);
         board->ref58 = NULL;
     }
     if (board->refB8 != NULL) {
-        func_00321EE0(g_scene, 8, board->refB8);
+        scene_attrset_remove_node(g_scene, 8, board->refB8);
         board->refB8 = NULL;
     }
     if (board->ref60 != NULL) {
-        func_00321EE0(g_scene, 8, board->ref60);
+        scene_attrset_remove_node(g_scene, 8, board->ref60);
         board->ref60 = NULL;
     }
     if (board->ref68 != NULL) {
-        func_00321EE0(g_scene, 8, board->ref68);
+        scene_attrset_remove_node(g_scene, 8, board->ref68);
         board->ref68 = NULL;
     }
     if (board->ref64 != NULL) {
-        func_00321EE0(g_scene, 8, g_board->ref64);
+        scene_attrset_remove_node(g_scene, 8, g_board->ref64);
         board->ref64 = NULL;
     }
     if (arg1 < 0) {
@@ -174,10 +174,10 @@ s32 func_00366460(BoardView *board, s32 arg1) {
     board->ref68 = func_003690F0(g_board, 0x2000, 0, -1, 0x20000000, 0.1f);
     board->ref64 = func_00369FD0(g_board, 0, 0x40000000, 0.1f);
     board->ref58 = func_003690F0(g_board, 0x8000, 0, arg1, 0x40000000, 0.1f);
-    func_00321EC0(g_scene, 8, board->ref60);
-    func_00321EC0(g_scene, 8, board->ref68);
-    func_00321EC0(g_scene, 8, board->ref64);
-    func_00321EC0(g_scene, 8, board->ref58);
+    scene_attrset_add_node(g_scene, 8, board->ref60);
+    scene_attrset_add_node(g_scene, 8, board->ref68);
+    scene_attrset_add_node(g_scene, 8, board->ref64);
+    scene_attrset_add_node(g_scene, 8, board->ref58);
     return 0;
 }
 
@@ -260,33 +260,33 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366A90);
 
 s32 func_00366B80(BoardView *board, s32 arg1) {
     if (board->ref58 != NULL) {
-        func_00321EE0(g_scene, 9, board->ref58);
+        scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
     if (board->refB8 != NULL) {
-        func_00321EE0(g_scene, 9, board->refB8);
+        scene_attrset_remove_node(g_scene, 9, board->refB8);
         board->refB8 = NULL;
     }
     if (arg1 == -1) {
         return 0;
     }
     board->ref58 = func_003690F0(g_board, 0x4000, 0, arg1, 0x40000000, 0.2f);
-    func_00321EC0(g_scene, 9, board->ref58);
+    scene_attrset_add_node(g_scene, 9, board->ref58);
     return 0;
 }
 
 void func_00366D30(BoardView *board) {
     if (board->ref5C != NULL) {
-        func_00321EE0(g_scene, 10, board->ref5C);
+        scene_attrset_remove_node(g_scene, 10, board->ref5C);
         board->ref5C = NULL;
     }
     board->ref5C = func_003654D0();
-    func_00321EC0(g_scene, 10, board->ref5C);
+    scene_attrset_add_node(g_scene, 10, board->ref5C);
 }
 
 void func_00366E50(BoardView *board) {
     if (board->ref5C != NULL) {
-        func_00321EE0(g_scene, 10, board->ref5C);
+        scene_attrset_remove_node(g_scene, 10, board->ref5C);
         board->ref5C = NULL;
     }
 }

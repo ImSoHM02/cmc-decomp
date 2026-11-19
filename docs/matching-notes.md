@@ -49,7 +49,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 11. Constructors keeping `this` in a stack slot, reloaded per member (`game_32E630`).
 12. An address-taken `s8` parameter stored `sw`, read `lb`.
 13. A recursion inlined exactly once, nothing inlined into the out-of-line copy (`colornode_get_color`): the bottom-up inliner, which 2.3 lacks.
-14. 4-byte `u8` struct copies loading bytes 3..0 (`func_0031F700`, `func_0031FA20`).
+14. 4-byte `u8` struct copies loading bytes 3..0 (`colornode_set_color`, `colornode4_set_color`).
 15. A low-half mask as `ori 0xFFFF; and` (2.3 `andi`).
 16. Unrolling: the game unrolls loops 2.3 keeps (by 8: `func_002AB8F0`, `func_003C22A0`; `fader_construct`), keeps one 2.3 unrolls (`script_op_416100_8`). 2.3 has no loop unroller; the limits are 3.0-011126's.
 17. Recursion inlined 5-6 levels (`layer2d_unit_world_matrix`, `layer2d_unit_changed`), the bottom-up inliner too. `layer2d_unit_world_matrix` matches with `-inline level=5`; `layer2d_unit_changed` can't, 2.3 won't inline it at any depth.
@@ -63,7 +63,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 25. 0.0f stored from the live compare register (`swc1 $f0`, 2.3 `sw zero`, `func_002DFF50`). (tried: log)
 26. **Not a difference:** `g_battle_player` and `D_004906C0` are one object, and a load after a store into an object repeats (`script_op_4410D0_8`, which still misses on its loop).
 27. **Not a difference:** `D_0049D6A8` and `D_0049D6AC` are one object; a real struct gives the order (`script_op_416070_12`).
-28. **Closed by `ra_reserved` (cpatch1):** the build's compiler reserves `ra` (`k` = 25); 9 functions gained. It was colouring that fits `ra` reserved: `script_op_416000_5`, `msg_glyphs_add_unit`, `func_00315820`, `mem_set_resource_pool`, `func_00322FC0`, `func_0032E6F0`, `refarray_set`, `layer2d_unit_move_offset`, `board_highlight_rebuild`, `board_set_grid`.
+28. **Closed by `ra_reserved` (cpatch1):** the build's compiler reserves `ra` (`k` = 25); 9 functions gained. It was colouring that fits `ra` reserved: `script_op_416000_5`, `msg_glyphs_add_unit`, `func_00315820`, `mem_set_resource_pool`, `sprite_multitex_callback`, `func_0032E6F0`, `refarray_set`, `layer2d_unit_move_offset`, `board_highlight_rebuild`, `board_set_grid`.
 29. Short destructor flag (CodeWarrior runtime, cwrt3/cwrt4): the runtime's compiler re-extends a deleting destructor's hidden flag as 16-bit (`dsll32`/`dsra32`), 2.3 tests it as an `int` (`func_001005F0`, `func_00101370`). `docs/compiler-id.md` "Remaining differences" 29.
 30. Exception-specification landing pad (runtime): the original keeps the pad between the call and the epilogue with a branch over it; 2.3 puts it after the epilogue (`__dl__FPv` 0x1004F0, `func_00100590`, `__nw__FUi`). `docs/compiler-id.md` 30.
 31. **Closed by `loopinv_reset` (cpatch8):** invariants left in loops that contain a call (a `u8` bound's mask in the loop test, an address from `s8` locals recomputed after a call). 3.0-011126 clears the IR optimiser's invariant marks before its loop motion, so only the back end hoists, and it skips loops with a call; the build's compiler (`-pcrel-lc`) does the same. A narrow local the game never re-extends in such a loop was an `int` (`script_op_416240_5`). Constants still leave call-free loops.

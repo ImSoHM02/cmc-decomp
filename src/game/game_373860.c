@@ -75,7 +75,7 @@ typedef struct UnkKeyMgr {
     /* 0x80 */ u16 count;
 } UnkKeyMgr;
 extern "C" void func_0014F780(void *p);
-extern "C" void func_0031FDB0(s32 *slot, s32 value);
+extern "C" void store_s32(s32 *slot, s32 value);
 extern "C" s32 func_003B8680(s32 handle);
 typedef struct UnkKeySlots {
     /* 0x00 */ char padSlots[0x38];
@@ -132,7 +132,7 @@ typedef struct UnkKeyItem {
     /* 0xA4 */ u8 color[4]; /* 0xCD, 0xCD, 0xCD, 0x80 from func_00377430 */
     /* 0xA8 */ s32 unkA8;
     /* 0xAC */ s32 unkAC;
-    /* 0xB0 */ s32 keyB0; /* set with func_0031FDB0 */
+    /* 0xB0 */ s32 keyB0; /* set with store_s32 */
     /* 0xB4 */ char padB4[4];
     /* 0xB8 */ s32 unkB8;
     /* 0xBC */ struct UnkKeyItem *ownerBC;
@@ -223,7 +223,7 @@ extern "C" s32 func_00373AE0(s32 *table, s32 i) {
 }
 
 extern "C" void func_00373AF0(UnkKeySlots *obj, s32 value) {
-    func_0031FDB0(&obj->key78, value);
+    store_s32(&obj->key78, value);
 }
 
 extern "C" UnkEntryA8 *func_00373B00(UnkEntryList *list, s32 i) {
@@ -231,7 +231,7 @@ extern "C" UnkEntryA8 *func_00373B00(UnkEntryList *list, s32 i) {
 }
 
 extern "C" void func_00373B20(UnkKeySlots *obj, s32 value) {
-    func_0031FDB0(&obj->key38, value);
+    store_s32(&obj->key38, value);
 }
 
 extern "C" s32 func_00373B30(s32 *table, s32 i) {
@@ -330,7 +330,7 @@ extern "C" void func_00373C20(UnkKeyItem *item) {
         item->unkB8 = 5;
         item->ownerBC = item;
         item->keyB0 = -1;
-        func_0031FDB0(&item->keyB0, -1);
+        store_s32(&item->keyB0, -1);
         memset(item->unk114, 0, 2);
         UnkKeyXform_reset(&item->xform);
     }
@@ -774,7 +774,7 @@ extern "C" UnkKeyMgr *func_00377260(UnkKeyMgr *mgr, s16 flags) {
 }
 
 extern "C" s32 func_003764C0(struct UnkKeyItem *item, s32 arg1);
-extern "C" void func_00322590(void *renderer, s32 layer, void *node);
+extern "C" void scene_list_push(void *renderer, s32 layer, void *node);
 extern "C" void clip_tick(UnkClip *clip, s32 arg1);
 extern "C" void *g_scene;
 
@@ -911,7 +911,7 @@ extern "C" void func_00377720(UnkKeyMgr *mgr) {
     for (i = 31; i >= 0; i--) {
         UnkKeyItem *item = mgr->items[i];
         if (item != NULL && !(item->flags & 0x800000)) {
-            func_00322590(g_scene, item->unk98, &item->keyB0);
+            scene_list_push(g_scene, item->unk98, &item->keyB0);
         }
     }
 }

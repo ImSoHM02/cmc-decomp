@@ -233,7 +233,7 @@ Numbers as in MN 2 "Known compiler differences"; rows in HF cite them as `kind: 
 | 34 | wrap-to-zero as `movz` on `$at` | provisional | |
 | 23, 26, 27 | split globals that are one object | not compiler differences: fixed in C with a one-object view | |
 
-Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler` candidate, types17; CO) and `func_0031F700`'s copy order (compid3).
+Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler` candidate, types17; CO) and `colornode_set_color`'s copy order (compid3).
 
 ## 6. The CodeWarrior runtime
 

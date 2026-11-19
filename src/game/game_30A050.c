@@ -19,8 +19,8 @@ typedef struct UnkLayerKey {
     /* 0x00 */ s32 value;
 } UnkLayerKey;
 
-/* The list of a glyph set's layer units (8 bytes, __ct__10UnkIntListFv constructs it, __dt__10UnkIntListFv
- * deletes it, func_00341CB0 appends a unit index). */
+/* The list of a glyph set's layer units (8 bytes, __ct__7IntListFv constructs it, __dt__7IntListFv
+ * deletes it, intlist_append appends a unit index). */
 typedef struct GlyphUnitNode {
     /* 0x00 */ s32 index;
     /* 0x04 */ char pad04[4];
@@ -78,9 +78,9 @@ int rand(void);
 void srand(unsigned int seed);
 void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
-GlyphUnitList *__ct__10UnkIntListFv(GlyphUnitList *list);
-void __dt__10UnkIntListFv(void *list, s32 flags);
-void func_00341CB0(GlyphUnitList *list, s32 index);
+GlyphUnitList *__ct__7IntListFv(GlyphUnitList *list);
+void __dt__7IntListFv(void *list, s32 flags);
+void intlist_append(GlyphUnitList *list, s32 index);
 
 }
 
@@ -1109,11 +1109,11 @@ GlyphSet *msg_glyphs_delete(GlyphSet *set, s32 flags) {
     if (set != NULL) {
         msg_glyphs_clear(set);
         if (set->list != NULL) {
-            __dt__10UnkIntListFv(set->list, 1);
+            __dt__7IntListFv(set->list, 1);
             set->list = NULL;
         }
         if (set->unk04 != NULL) {
-            __dt__10UnkIntListFv(set->unk04, 1);
+            __dt__7IntListFv(set->unk04, 1);
             set->unk04 = NULL;
         }
         Mem_free(set->image);
@@ -1138,9 +1138,9 @@ s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, Layer2DUnit *parent, ColorChanne
     if (k != NULL) {
         *k = key | 0xC0000;
     }
-    index = func_0031EAB0(g_layer2d);
+    index = layer2d_free_slot(g_layer2d);
     layer2d_unit_create(g_layer2d, index, k, set->image, 0x20000002);
-    func_00341CB0(set->list, index);
+    intlist_append(set->list, index);
     __dl__FPv(k);
     g_layer2d->units[index]->parent = parent;
     g_layer2d->units[index]->channels[0].parent = color;
@@ -1172,10 +1172,10 @@ void msg_glyphs_clear(GlyphSet *set) {
             layer->models[unit->model]->key = key.value;
             layer2d_unit_free(g_layer2d, node->index);
         }
-        __dt__10UnkIntListFv(set->list, 1);
+        __dt__7IntListFv(set->list, 1);
         list = (GlyphUnitList *)operator_new(sizeof(GlyphUnitList));
         if (list != NULL) {
-            list = __ct__10UnkIntListFv(list);
+            list = __ct__7IntListFv(list);
         }
         set->list = list;
     }

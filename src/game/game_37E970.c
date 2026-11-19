@@ -334,8 +334,8 @@ extern s8 D_004934EA;
 extern s8 D_004934EB;
 extern s8 D_004934EC;
 void *__ct__12UnkActorBaseFv(u8 *object);
-void __ct__10UnkIntListFv(void *list);
-void __dt__10UnkIntListFv(void *list, s32 flags);
+void __ct__7IntListFv(void *list);
+void __dt__7IntListFv(void *list, s32 flags);
 void func_00393A00(UnkActor *actor, s32 level);
 void func_0038D180(UnkActor *actor, s32 id, s32 arg2);
 }
@@ -355,7 +355,7 @@ s32 script_op_4174A0_32(void) {
     UnkActor *actor;
 
     __ct__12UnkActorBaseFv((u8 *)&tmp);
-    __ct__10UnkIntListFv(tmp.list);
+    __ct__7IntListFv(tmp.list);
     D_004934E5 = 0;
     D_004934E6 = 0;
     D_004934E7 = 0;
@@ -396,7 +396,7 @@ s32 script_op_4174A0_32(void) {
     if (D_00493350.unk14 > g_battle_state.players[0].unk0C) {
         g_battle_state.players[0].unk0C = D_00493350.unk14;
     }
-    __dt__10UnkIntListFv(tmp.list, -1);
+    __dt__7IntListFv(tmp.list, -1);
     return 1;
 }
 

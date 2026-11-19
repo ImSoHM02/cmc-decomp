@@ -458,9 +458,9 @@ extern "C" void func_002B3E70(UnkTint2B3 *obj, u8 *color, s32 time, s32 flags) {
 }
 
 extern "C" {
-void func_003224B0(UnkRenderer *renderer);
-void func_00321F60(UnkRenderer *renderer, u32 bits);
-void func_00322940(UnkRenderer *renderer, u8 *colors, f32 z);
+void scene_load_matrices(UnkRenderer *renderer);
+void scene_set_blend_mode(UnkRenderer *renderer, u32 bits);
+void scene_draw_fullscreen_quad(UnkRenderer *renderer, u8 *colors, f32 z);
 void func_002B41A0(UnkCamNode *cam);
 }
 
@@ -485,8 +485,8 @@ extern "C" void func_002B3F50(UnkCamNode *cam) {
             func_001B5B10(ref, 0x6C00 - (s16)(16.0f * cam->unk168), 0x7200 - (s16)(16.0f * cam->unk16C));
         }
         context = g_scene->context;
-        func_003224B0(g_scene);
-        func_00321F60(g_scene, 0x20000000);
+        scene_load_matrices(g_scene);
+        scene_set_blend_mode(g_scene, 0x20000000);
         context->vfunc358(false);
         context->vfunc3A0(7);
         context->vfunc3A8(true);
@@ -495,13 +495,13 @@ extern "C" void func_002B3F50(UnkCamNode *cam) {
         color[1] = 0;
         color[2] = 0x80;
         color[3] = 0;
-        func_00322940(g_scene, color, 320.0f);
+        scene_draw_fullscreen_quad(g_scene, color, 320.0f);
         context->vfuncE4((igVertexArray *)cam->device);
         context->vfunc110(5, cam->count - 2, 0);
         context->vfunc3A0(3);
         context->vfunc358(true);
-        func_00321F60(g_scene, 0);
-        func_00321F60(g_scene, 0);
+        scene_set_blend_mode(g_scene, 0);
+        scene_set_blend_mode(g_scene, 0);
         func_002B41A0(cam);
     }
 }

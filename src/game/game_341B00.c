@@ -6,10 +6,10 @@
 #include "game/cardman.h"
 #include "game/layer2d.h"
 
-/* Battle-screen file: an int list (0x341B00-func_00341D70), then the handlers that fill the
- * battle screens' message buffers. func_00341DC0-func_00343610 are the table D_004163C0,
+/* Battle-screen file: an int list (0x341B00-intlist_get), then the handlers that fill the
+ * battle screens' message buffers. func_00341DC0-func_00343610 are the table g_msg_field_handlers,
  * which func_00306850 calls for message code 0x10 (byte 2 picks the handler) to append a
- * field's bytes; func_00343AF0 on are the first entries of D_00417200, which func_0037B090
+ * field's bytes; func_00343AF0 on are the first entries of g_battle_screen_ops, which func_0037B090
  * calls by g_script_subop with a battle-screen slot's buffer, its text buffer and the
  * script operands. A buffer is a MsgBuf (game/message.h): a byte stream with a read
  * position at 0x00 and a write position at 0x04; msg_buf_put_u16 (a u16),
@@ -21,8 +21,8 @@
 extern "C" {
 /* The battle menu's entries (bits) and their count, the selected actor and the side to play,
  * under the split's names. */
-extern u16 D_00503378;
-extern u8 D_00503370;
+extern u16 g_command_menu_entries;
+extern u8 g_command_menu_count;
 extern u8 g_current_actor;
 extern u8 D_0050323C;
 extern u8 g_battle_player;
@@ -38,15 +38,15 @@ s32 func_00393540(UnkActor *actor);
 extern "C" void func_0014F780(void *p);
 
 /* A node of the int list: the value, then the previous and next nodes. */
-struct UnkIntNode {
+struct IntNode {
     /* 0x00 */ s32 value;
-    /* 0x04 */ UnkIntNode *prev;
-    /* 0x08 */ UnkIntNode *next;
-    ~UnkIntNode(); /* 0x341B00, deleting (short flag) */ /* hand: rename49 */
+    /* 0x04 */ IntNode *prev;
+    /* 0x08 */ IntNode *next;
+    ~IntNode(); /* 0x341B00, deleting (short flag) */ /* hand: rename49 */
     void operator delete(void *p) { func_0014F780(p); }
 };
 
-/* The int list (UnkIntList) is in game/actor.h. */
+/* The int list (IntList) is in game/actor.h. */
 
 /* What func_0038C420 returns for a card number. */
 typedef struct UnkCardData {
@@ -83,25 +83,25 @@ s32 actor_resolve_code(s32 arg0, s32 arg1);
 UnkCardData *func_0038C420(u8 card);
 s32 func_0036A5B0(void *board, s32 x, s32 y);
 
-UnkIntNode *__dt__10UnkIntNodeFv(UnkIntNode *node, s32 flags);
-void func_00341B60(UnkIntNode *node);
-void func_00341C20(void *p);
-UnkIntList *__ct__10UnkIntListFv(UnkIntList *list);
-UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags);
-s32 func_00341CB0(UnkIntList *list, s32 value);
-s32 func_00341D70(UnkIntList *list, s32 index);
+IntNode *__dt__7IntNodeFv(IntNode *node, s32 flags);
+void intnode_delete_tail(IntNode *node);
+void __dl__7IntNodeFPv(void *p);
+IntList *__ct__7IntListFv(IntList *list);
+IntList *__dt__7IntListFv(IntList *list, s32 flags);
+s32 intlist_append(IntList *list, s32 value);
+s32 intlist_get(IntList *list, s32 index);
 void func_00341DC0(MsgBuf *pkt, u8 *op);
-void func_00341E40(MsgBuf *pkt);
-void func_00341FF0(MsgBuf *pkt);
-void func_00342700(MsgBuf *pkt);
+void msg_field_save_entries(MsgBuf *pkt);
+void msg_field_panel_size(MsgBuf *pkt);
+void msg_field_side(MsgBuf *pkt);
 void func_00342740(MsgBuf *pkt);
-void func_00342760(MsgBuf *pkt);
+void msg_field_cursor_element(MsgBuf *pkt);
 void func_003427A0(MsgBuf *pkt);
-void func_003427C0(MsgBuf *pkt);
-void func_00342890(MsgBuf *pkt);
-void func_00342960(MsgBuf *pkt);
-void func_003429F0(MsgBuf *pkt);
-void func_00342A90(MsgBuf *pkt);
+void msg_field_target_gauge(MsgBuf *pkt);
+void msg_field_attacker_gauge(MsgBuf *pkt);
+void msg_field_element_table(MsgBuf *pkt);
+void msg_field_cell_elements(MsgBuf *pkt);
+void msg_field_cursor_cell(MsgBuf *pkt);
 void func_00342AD0(MsgBuf *pkt);
 void func_00342BC0(MsgBuf *pkt);
 void func_00342C10(MsgBuf *pkt);
@@ -119,12 +119,12 @@ s32 func_00344530(MsgBuf *pkt);
 void func_00342C40(MsgBuf *pkt, u8 *side);
 void func_00342ED0(MsgBuf *pkt, u8 *side);
 void func_00343050(MsgBuf *pkt);
-void func_003431A0(MsgBuf *pkt);
+void msg_field_card_slot(MsgBuf *pkt);
 s32 func_00349090(MsgBuf *pkt);
 void func_00347920(MsgBuf *pkt, s32 arg1, UnkActor *rec);
 s32 func_00349300(MsgBuf *pkt, s32 arg1);
-s32 func_00349960(MsgBuf *pkt, s32 arg1, u8 *ops);
-s32 func_00349C20(MsgBuf *pkt, s32 arg1, u8 *ops);
+s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops);
+s32 script_op_box(MsgBuf *pkt, s32 arg1, u8 *ops);
 s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text);
 s32 func_00343F60(MsgBuf *pkt, MsgBuf *text);
 s32 func_00344110(MsgBuf *pkt);
@@ -139,36 +139,36 @@ void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 /* The node's (deleting) destructor. */
 #ifdef NON_MATCHING
-UnkIntNode::~UnkIntNode() {
-    func_00341B60(this);
+IntNode::~IntNode() {
+    intnode_delete_tail(this);
     value = 0;
     prev = 0;
     next = 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", __dt__10UnkIntNodeFv);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", __dt__7IntNodeFv);
 #endif
 
 /* Deletes every node after this one (recursing through next) and clears next. */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00341B60);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", intnode_delete_tail);
 
 /* The node's operator delete. */
-void func_00341C20(void *p) {
+void __dl__7IntNodeFPv(void *p) {
     func_0014F780(p);
 }
 
 /* The list's constructor: no nodes, count 0. Returns the list. */
-UnkIntList *__ct__10UnkIntListFv(UnkIntList *list) {
+IntList *__ct__7IntListFv(IntList *list) {
     list->head = 0;
     list->count = 0;
     return list;
 }
 
 /* The list's deleting destructor. */
-UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags) {
+IntList *__dt__7IntListFv(IntList *list, s32 flags) {
     if (list != NULL) {
         if (list->head != NULL) {
-            __dt__10UnkIntNodeFv(list->head, 1);
+            __dt__7IntNodeFv(list->head, 1);
             list->head = 0;
         }
         list->count = 0;
@@ -180,15 +180,15 @@ UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags) {
 }
 
 /* Appends a node holding value. */
-s32 func_00341CB0(UnkIntList *list, s32 value) {
-    UnkIntNode *node = list->head;
-    UnkIntNode *added;
+s32 intlist_append(IntList *list, s32 value) {
+    IntNode *node = list->head;
+    IntNode *added;
 
     if (node != NULL) {
         while (node->next != NULL) {
             node = node->next;
         }
-        added = (UnkIntNode *)operator_new(sizeof(UnkIntNode));
+        added = (IntNode *)operator_new(sizeof(IntNode));
         if (added != NULL) {
             added->value = value;
             added->prev = 0;
@@ -197,7 +197,7 @@ s32 func_00341CB0(UnkIntList *list, s32 value) {
         node->next = added;
         node->next->prev = node;
     } else {
-        added = (UnkIntNode *)operator_new(sizeof(UnkIntNode));
+        added = (IntNode *)operator_new(sizeof(IntNode));
         if (added != NULL) {
             added->value = value;
             added->prev = 0;
@@ -209,9 +209,9 @@ s32 func_00341CB0(UnkIntList *list, s32 value) {
 }
 
 /* The value of node index, or -1. */
-s32 func_00341D70(UnkIntList *list, s32 index) {
+s32 intlist_get(IntList *list, s32 index) {
     s32 i;
-    UnkIntNode *node;
+    IntNode *node;
 
     node = list->head;
 
@@ -238,7 +238,7 @@ void func_00341DC0(MsgBuf *pkt, u8 *op) {
 
 /* Field: the side's four save entries (base + save slot * 3): each entry's number, then two
  * bytes from the entry or 0xF0 when the entry is unused. The side is the next byte read. */
-void func_00341E40(MsgBuf *pkt) {
+void msg_field_save_entries(MsgBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
     s32 base;
     s32 i;
@@ -272,7 +272,7 @@ void func_00341E40(MsgBuf *pkt) {
 }
 
 /* Field: the size of the side's text window, width / 32 and height / 8 in 8.8 fixed point. */
-void func_00341FF0(MsgBuf *pkt) {
+void msg_field_panel_size(MsgBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
     MsgWindow *unit = battle_mgr_get_panel(g_battle_mgr, g_battle_mgr->objs[side]);
 
@@ -281,9 +281,9 @@ void func_00341FF0(MsgBuf *pkt) {
 }
 
 /* Builds the selected actor's command menu packet: the entries the actor allows (bits of
- * D_00503378, counted in D_00503370), the window size from the count, one byte per entry
+ * g_command_menu_entries, counted in g_command_menu_count), the window size from the count, one byte per entry
  * (0x13-0x17, 0xA5, 0xA6, 0x61) and 0xF0 up to eight. */
-extern "C" void func_00342090(MsgBuf *pkt) {
+extern "C" void msg_field_command_menu(MsgBuf *pkt) {
     Layer2DUnit unit;
     UnkActor *actor;
     UnkActorInfo *info;
@@ -295,102 +295,102 @@ extern "C" void func_00342090(MsgBuf *pkt) {
     actor = &g_board_actors[g_current_actor];
     over = 0;
     notMine = g_battle_player == actor->info->owner ? 0 : 1;
-    D_00503378 = 0;
-    D_00503370 = 0;
+    g_command_menu_entries = 0;
+    g_command_menu_count = 0;
     func_003270B0();
     info = actor->info;
     if ((u16)actor->unk140 > D_004906A8[info->owner].unk00) {
         over = 1;
     }
     if (notMine != 0 || info->bits11.bit0) {
-        D_00503378 |= 0x100;
-        D_00503370++;
+        g_command_menu_entries |= 0x100;
+        g_command_menu_count++;
     } else if (info->bits10.bit3 == 1) {
         if (!info->bits11.bit1 && over == 0) {
             D_0050323C = 0;
-            D_00503378 |= 4;
-            D_00503370++;
+            g_command_menu_entries |= 4;
+            g_command_menu_count++;
         }
-        D_00503378 |= 0x100;
-        D_00503370++;
+        g_command_menu_entries |= 0x100;
+        g_command_menu_count++;
     } else {
         func_00393C50();
         info = actor->info;
         if (!info->bits11.bit1 && over == 0) {
             D_0050323C = 0;
-            D_00503378 |= 8;
-            D_00503370++;
+            g_command_menu_entries |= 8;
+            g_command_menu_count++;
         }
         if (actor->bits155.bit0 && over == 0 && actor->info->fields11b.kind != 3 && g_current_actor != 0 &&
             g_current_actor != 0x10) {
-            D_00503378 |= 0x10;
-            D_00503370++;
+            g_command_menu_entries |= 0x10;
+            g_command_menu_count++;
         }
         info = actor->info;
         if (!info->bits11.bit1 && info->fields11b.kind != 3 && func_003919D0(actor)) {
-            D_00503378 |= 0x20;
-            D_00503370++;
+            g_command_menu_entries |= 0x20;
+            g_command_menu_count++;
         }
         info = actor->info;
         if (!info->bits11.bit1 && info->fields11b.kind != 3 && over == 0 &&
             func_00393540(actor)) {
-            D_00503378 |= 0x40;
-            D_00503370++;
+            g_command_menu_entries |= 0x40;
+            g_command_menu_count++;
         }
         info = actor->info;
         if (!info->bits11.bit1 && info->fields11b.kind != 3 && actor->bits134.bit7) {
-            D_00503378 |= 0x80;
-            D_00503370++;
+            g_command_menu_entries |= 0x80;
+            g_command_menu_count++;
         }
         info = actor->info;
         if (!info->bits11.bit1) {
-            D_00503378 |= 0x100;
-            D_00503370++;
+            g_command_menu_entries |= 0x100;
+            g_command_menu_count++;
         }
         info = actor->info;
         if (info->bits11.bit1 == 1 || flag_test(0x404)) {
-            D_00503378 |= 0x400;
-            D_00503370++;
+            g_command_menu_entries |= 0x400;
+            g_command_menu_count++;
         }
     }
-    msg_buf_put_u16(pkt, D_00503370 * 0x300 - 0x200);
-    msg_buf_put_u16(pkt, D_00503370 * 0x300 - 0x200);
-    msg_buf_put_u16(pkt, D_00503370 * 0x18);
-    msg_buf_put_u16(pkt, D_00503370 * 0x18);
-    msg_buf_put_u16(pkt, D_00503370 * 0x18);
-    msg_buf_put_u16(pkt, D_00503370 * 0x300);
-    if (D_00503378 & 4) {
+    msg_buf_put_u16(pkt, g_command_menu_count * 0x300 - 0x200);
+    msg_buf_put_u16(pkt, g_command_menu_count * 0x300 - 0x200);
+    msg_buf_put_u16(pkt, g_command_menu_count * 0x18);
+    msg_buf_put_u16(pkt, g_command_menu_count * 0x18);
+    msg_buf_put_u16(pkt, g_command_menu_count * 0x18);
+    msg_buf_put_u16(pkt, g_command_menu_count * 0x300);
+    if (g_command_menu_entries & 4) {
         pkt->data[pkt->writePos++] = 0x13;
     }
-    if (D_00503378 & 8) {
+    if (g_command_menu_entries & 8) {
         pkt->data[pkt->writePos++] = 0x14;
     }
-    if (D_00503378 & 0x10) {
+    if (g_command_menu_entries & 0x10) {
         pkt->data[pkt->writePos++] = 0x15;
     }
-    if (D_00503378 & 0x20) {
+    if (g_command_menu_entries & 0x20) {
         pkt->data[pkt->writePos++] = 0x16;
     }
-    if (D_00503378 & 0x40) {
+    if (g_command_menu_entries & 0x40) {
         pkt->data[pkt->writePos++] = 0xA6;
     }
-    if (D_00503378 & 0x80) {
+    if (g_command_menu_entries & 0x80) {
         pkt->data[pkt->writePos++] = 0xA5;
     }
-    if (D_00503378 & 0x100) {
+    if (g_command_menu_entries & 0x100) {
         pkt->data[pkt->writePos++] = 0x17;
     }
-    if (D_00503378 & 0x400) {
+    if (g_command_menu_entries & 0x400) {
         pkt->data[pkt->writePos++] = 0x61;
     }
-    for (i = D_00503370; i < 8; i++) {
+    for (i = g_command_menu_count; i < 8; i++) {
         pkt->data[pkt->writePos++] = 0xF0;
     }
     layer2d_unit_delete(&unit, 0);
 }
 
 /* Field: code 0x40 or 0x41 for the side to play. */
-void func_00342700(MsgBuf *pkt) {
+void msg_field_side(MsgBuf *pkt) {
     if (g_battle_state.vars.side == 0) {
         msg_buf_put_u16(pkt, 0x40);
     } else {
@@ -404,7 +404,7 @@ void func_00342740(MsgBuf *pkt) {
 }
 
 /* Field: the element glyph of the cursor index, then the index + 0x20. */
-void func_00342760(MsgBuf *pkt) {
+void msg_field_cursor_element(MsgBuf *pkt) {
     u8 index = g_battle_mgr->cursor->index;
 
     pkt->data[pkt->writePos++] = g_element_glyph[index];
@@ -418,7 +418,7 @@ void func_003427A0(MsgBuf *pkt) {
 
 /* Field: a gauge for the target actor: owner mark 0x22 or 0x24, the bar length
  * (value * 0x1400 / maximum, value at info 0x08, maximum at 0x138), then both in 4 digits. */
-void func_003427C0(MsgBuf *pkt) {
+void msg_field_target_gauge(MsgBuf *pkt) {
     UnkActor *state = D_004FE0E0.target;
 
     if (state->info->owner != 0) {
@@ -431,8 +431,8 @@ void func_003427C0(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, state->unk138, 4);
 }
 
-/* Field: func_003427C0's gauge for the attacking actor. */
-void func_00342890(MsgBuf *pkt) {
+/* Field: msg_field_target_gauge's gauge for the attacking actor. */
+void msg_field_attacker_gauge(MsgBuf *pkt) {
     UnkActor *state = D_004FE0E0.attacker;
 
     if (state->info->owner != 0) {
@@ -447,7 +447,7 @@ void func_00342890(MsgBuf *pkt) {
 
 /* Field: the eight element glyphs, each with its 3-digit value from row vars.unk14E of
  * D_004206D0. */
-void func_00342960(MsgBuf *pkt) {
+void msg_field_element_table(MsgBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -458,7 +458,7 @@ void func_00342960(MsgBuf *pkt) {
 
 /* Field: the eight element glyphs, each with its 3-digit value from the D_0041BE60 row that
  * func_0036A5B0 gives for the cell at (D_004FE920, D_004FE922). */
-void func_003429F0(MsgBuf *pkt) {
+void msg_field_cell_elements(MsgBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -468,7 +468,7 @@ void func_003429F0(MsgBuf *pkt) {
 }
 
 /* Field: the cell coordinates D_004FE920 and D_004FE922 as two numbers. */
-void func_00342A90(MsgBuf *pkt) {
+void msg_field_cursor_cell(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, D_004FE920);
     msg_buf_put_u32(pkt, D_004FE922);
 }
@@ -587,7 +587,7 @@ void func_00343050(MsgBuf *pkt) {
 
 /* Field: the memory-card screen's codes: by game mode and flag 0x490, by card port, then the
  * save slot (0x220 + slot) and offsets that change at the first and last slot. */
-void func_003431A0(MsgBuf *pkt) {
+void msg_field_card_slot(MsgBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
 
     battle_mgr_get_panel(g_battle_mgr, g_battle_mgr->objs[side]);
@@ -649,7 +649,7 @@ void func_003431A0(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343490);
 
-/* Field: the last entry of D_004163C0; builds its text in a new MsgBuf (not studied). */
+/* Field: the last entry of g_msg_field_handlers; builds its text in a new MsgBuf (not studied). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343610);
 
 #ifdef NON_MATCHING
@@ -684,7 +684,7 @@ s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text) {
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343AF0);
 #endif
 
-/* Screen op: the cursor index + 8. Returns 1, like every handler of D_00417200. */
+/* Screen op: the cursor index + 8. Returns 1, like every handler of g_battle_screen_ops. */
 s32 func_00343C40(MsgBuf *pkt) {
     s32 index = g_battle_mgr->cursor->sindex;
 
@@ -1060,7 +1060,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349500);
 #ifdef NON_MATCHING
 /* Script opcode: a framed box of the operands' size (rounded up to 8) centred on the screen,
  * with a 16-pixel border, then the operands' kind byte and text number. */
-s32 func_00349960(MsgBuf *pkt, s32 arg1, u8 *ops) {
+s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops) {
     u8 kind;
     u16 text;
     s32 width;
@@ -1110,11 +1110,11 @@ s32 func_00349960(MsgBuf *pkt, s32 arg1, u8 *ops) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349960);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_framed_box);
 #endif
 
 /* Script opcode: a box of the operands' size (rounded up to 8) centred on the screen. */
-s32 func_00349C20(MsgBuf *pkt, s32 arg1, u8 *ops) {
+s32 script_op_box(MsgBuf *pkt, s32 arg1, u8 *ops) {
     s32 x;
     u8 kind;
     s32 width;

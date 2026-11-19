@@ -561,7 +561,7 @@ s32 func_003BA0B0(UnkKeyItem *owner, u32 value, u32 rgba, s32 time, f32 t) {
         color.g = g;
         color.b = b;
         color.a = a;
-        func_0031F700((ColorChannel *)owner->channelA4, &color, (s32)t, 0);
+        colornode_set_color((ColorChannel *)owner->channelA4, &color, (s32)t, 0);
     }
     return 1;
 }

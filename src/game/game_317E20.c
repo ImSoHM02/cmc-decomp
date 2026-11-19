@@ -150,7 +150,7 @@ void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 coun
 void *operator_new(u32 size);
 Layer2DModel *layer2d_model_init(Layer2DModel *model, u8 *data, s32 *key, u32 flags);
 Layer2DUnit *layer2d_unit_init(Layer2DUnit *unit, s32 model, u32 flags);
-void func_00322590(UnkRenderer *renderer, u16 layer, s32 *node);
+void scene_list_push(UnkRenderer *renderer, u16 layer, s32 *node);
 void layer2d_update(Layer2D *set);
 void layer2d_draw(Layer2D *set);
 void func_002AFD20(Layer2DUnit *unit);
@@ -1279,7 +1279,7 @@ Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other) {
     unit->hasBlock = 0;
     unit->self = unit;
     unit->key = -1;
-    func_0031FDB0(&unit->key, other->key);
+    store_s32(&unit->key, other->key);
     unit->model = other->model;
     unit->record = other->record;
     unit->spriteId = other->spriteId;
@@ -1551,9 +1551,9 @@ void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy) {
 /* Sets one of the unit's channels, or all four when `channel` is negative. */
 void layer2d_unit_set_color(Layer2DUnit *unit, s32 channel, UnkRGBA *color, s32 arg3, s32 arg4) {
     if (channel < 0) {
-        func_0031FA20(unit->channels, color, arg3, arg4);
+        colornode4_set_color(unit->channels, color, arg3, arg4);
     } else {
-        func_0031F700(&unit->channels[channel], color, arg3, arg4);
+        colornode_set_color(&unit->channels[channel], color, arg3, arg4);
     }
 }
 
@@ -1570,7 +1570,7 @@ void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 arg3, 
             colors[i].a = unit->channels[i].color.a;
             colors[i].a = alpha;
         }
-        func_0031FC20(unit->channels, colors, arg3, arg4);
+        colornode4_set_colors(unit->channels, colors, arg3, arg4);
     } else {
         UnkRGBA color;
 
@@ -1579,7 +1579,7 @@ void layer2d_unit_set_alpha(Layer2DUnit *unit, s32 channel, u8 alpha, s32 arg3, 
         color.b = unit->channels[channel].color.b;
         color.a = unit->channels[channel].color.a;
         color.a = alpha;
-        func_0031F700(&unit->channels[channel], &color, arg3, arg4);
+        colornode_set_color(&unit->channels[channel], &color, arg3, arg4);
     }
 }
 
@@ -1897,7 +1897,7 @@ s32 layer2d_unit_free(Layer2D *set, s32 index) {
     if (*slot != NULL) {
         func_00304940(index);
         if ((*slot)->block) {
-            func_0031F010((*slot)->block, 1);
+            unit_wave_delete((*slot)->block, 1);
         }
         unit = *slot;
         model = unit->model;
@@ -2007,7 +2007,7 @@ void layer2d_draw(Layer2D *set) {
         if (unit != NULL) {
             if ((unit->flags & 8) && !(unit->flags & 0xE000) && unit->scale.x != 0.0f &&
                 unit->scale.y != 0.0f && !(unit->flags & 0x8000000)) {
-                func_00322590(g_scene, unit->layer, &unit->key);
+                scene_list_push(g_scene, unit->layer, &unit->key);
             }
             left--;
         }

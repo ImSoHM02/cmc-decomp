@@ -712,7 +712,7 @@ extern "C" s32 script_op_415F10_14(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_15);
 
-UnkIntList::UnkIntList(const UnkIntList &o) : head(o.head), count(o.count) {}
+IntList::IntList(const IntList &o) : head(o.head), count(o.count) {}
 
 UnkPlacementEx::UnkPlacementEx(const UnkPlacementEx &o)
     : place(o.place), unk74(o.unk74), unk76(o.unk76), unk78(o.unk78), unk7C(o.unk7C), f0(o.f0),
@@ -1156,13 +1156,13 @@ extern "C" void board_destroy(void);
 extern "C" void func_0036EB50(void);
 extern "C" void func_00305A90(void);
 extern "C" void func_0033C3D0(void);
-extern "C" void func_0031EBB0(void);
+extern "C" void layer2d_destroy(void);
 extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
-extern "C" void func_00321BA0(void *arg);
+extern "C" void scene_release_traversals(void *arg);
 extern "C" s32 scene_objects_delete(void);
 extern "C" void func_002AA810(void *slot);
 extern "C" void scene_objects_create(void);
-extern "C" void func_0031EB70(void);
+extern "C" void layer2d_create(void);
 extern "C" void func_0033C380(void);
 extern "C" void func_00305A30(void);
 extern "C" void func_0036EB00(void);
@@ -1184,7 +1184,7 @@ extern "C" s32 func_002F2710(void) {
         func_0036EB50();
         func_00305A90();
         func_0033C3D0();
-        func_0031EBB0();
+        layer2d_destroy();
         for (i = 0; i < 256; i++) {
             stage_entry_stop_chain(g_stage, i);
         }
@@ -1197,7 +1197,7 @@ extern "C" s32 func_002F2710(void) {
             }
         }
         if (i == 320) {
-            func_00321BA0(g_scene);
+            scene_release_traversals(g_scene);
             g_script_data.step++;
         }
         break;
@@ -1218,7 +1218,7 @@ extern "C" s32 func_002F2710(void) {
         D_00493380 = 0;
         func_002AA810(&g_pads);
         scene_objects_create();
-        func_0031EB70();
+        layer2d_create();
         func_0033C380();
         func_00305A30();
         func_0036EB00();

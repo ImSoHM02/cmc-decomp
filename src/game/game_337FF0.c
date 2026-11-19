@@ -205,7 +205,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
-s32 func_00321EE0(UnkRenderer2 *scene, s32 index, void *obj);
+s32 scene_attrset_remove_node(UnkRenderer2 *scene, s32 index, void *obj);
 s32 func_00338C80(UnkActor2 *actor);
 }
 
@@ -221,12 +221,12 @@ s32 func_00338C80(UnkActor2 *actor) {
             return func_00214590(actor->unkC8, actor->unkC0);
         }
         if (actor->unkFA >= 0) {
-            return func_00321EE0(g_scene, actor->unkFA, actor->unkC0);
+            return scene_attrset_remove_node(g_scene, actor->unkFA, actor->unkC0);
         }
         count = -1;
         if (actor->unkD4 != NULL) {
             for (i = 0; i < 11; i++) {
-                if (actor->unkD4[i] != NULL && 0 <= func_00321EE0(g_scene, i, actor->unkD4[i])) {
+                if (actor->unkD4[i] != NULL && 0 <= scene_attrset_remove_node(g_scene, i, actor->unkD4[i])) {
                     count++;
                 }
             }
@@ -239,7 +239,7 @@ s32 func_00338C80(UnkActor2 *actor) {
 #ifdef NON_MATCHING
 extern "C" {
 int func_00214250(igGroup *group, igNode *child);
-s32 func_00321EC0(UnkRenderer2 *scene, s32 index, void *obj);
+s32 scene_attrset_add_node(UnkRenderer2 *scene, s32 index, void *obj);
 s32 func_00338C80(UnkActor2 *actor);
 void func_00338D70(UnkActor2 *actor, s32 index);
 }
@@ -257,11 +257,11 @@ void func_00338D70(UnkActor2 *actor, s32 index) {
                 if (actor->unkC8 != NULL) {
                     func_00214250((igGroup *)actor->unkC8, (igNode *)actor->unkC0);
                 } else if (actor->unkFA >= 0) {
-                    func_00321EC0(g_scene, actor->unkFA, actor->unkC0);
+                    scene_attrset_add_node(g_scene, actor->unkFA, actor->unkC0);
                 } else {
                     for (i = 0; i < 11; i++) {
                         if (actor->unkD4[i] != NULL) {
-                            func_00321EC0(g_scene, i, actor->unkD4[i]);
+                            scene_attrset_add_node(g_scene, i, actor->unkD4[i]);
                         }
                     }
                 }
@@ -1144,7 +1144,7 @@ typedef struct UnkOwned33B {
     /* 0x140 */ igRef<igObject> ref140;
     /* 0x144 */ void *unk144; /* fader_delete */
     /* 0x148 */ char pad148[0x24];
-    /* 0x16C */ void *unk16C; /* __dt__10UnkIntListFv */
+    /* 0x16C */ void *unk16C; /* __dt__7IntListFv */
 } UnkOwned33B;
 
 /* A request that owns an object (flag 0x800). */
@@ -1156,7 +1156,7 @@ typedef struct UnkOwnerReq {
 
 extern "C" {
 void fader_delete(void *p, s32 flags);
-void __dt__10UnkIntListFv(void *p, s32 flags);
+void __dt__7IntListFv(void *p, s32 flags);
 void *func_00335A00(void *p, s32 flags);
 s32 func_0033BD50(UnkOwnerReq *req);
 }
@@ -1171,7 +1171,7 @@ s32 func_0033BD50(UnkOwnerReq *req) {
             fader_delete(obj->unk144, 1);
         }
         if (obj->unk16C != NULL) {
-            __dt__10UnkIntListFv(obj->unk16C, 1);
+            __dt__7IntListFv(obj->unk16C, 1);
         }
         if (obj != NULL) {
             obj->ref140.~igRef();

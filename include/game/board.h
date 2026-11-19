@@ -62,7 +62,7 @@ typedef struct BoardView {
     /* 0x0C0 */ igRef<igObject> refC0;
     /* 0x0C4 */ char padC4[4];
     /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ UnkIntList listCC; /* stage entry ids by kind (func_00341D70) */
+    /* 0x0CC */ IntList listCC; /* stage entry ids by kind (intlist_get) */
     /* 0x0D4 */ char padD4[0xC];
     /* 0x0E0 */ s32 *ids; /* stage entry slot per index, -1 when none (script_op_4243C0_61) */
     /* 0x0E4 */ char padE4[0x10];
