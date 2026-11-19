@@ -66,8 +66,8 @@ typedef struct UnkTextWindow {
     /* 0x1A2E */ s16 height;
     /* 0x1A30 */ u16 scaleX; /* 0x100 at creation */
     /* 0x1A32 */ u16 scaleY;
-    /* 0x1A34 */ f32 unk1A34;
-    /* 0x1A38 */ f32 unk1A38;
+    /* 0x1A34 */ f32 lineScale;  /* the largest glyph scale on the line (codes 0x1B, 0x1C; func_0030F040) */
+    /* 0x1A38 */ f32 glyphScale; /* scale of the next glyphs, code 0x1B sets it (value / 10) */
     /* 0x1A3C */ f32 timer; /* func_0030E8B0 advances it by the frame time */
     /* 0x1A40 */ f32 timerMax; /* func_0030E8B0 stops the timer at the larger of this and 30 */
     /* 0x1A44 */ s16 unk1A44;
@@ -105,8 +105,8 @@ typedef struct UnkMsgTable {
     /* 0x200 */ UnkTextWindow *windows[64];
     /* 0x300 */ char pad300[8];
     /* 0x308 */ void *font; /* glyph bitmaps, 0x9C bytes a glyph at 2 bits a pixel (func_003113E0) */
-    /* 0x30C */ u8 glyphSizes[2][0x1000][2]; /* per glyph code: width (scaleX), then a size scaled by
-                                             * scaleY, probably the height; func_0030BFD0 fills them */
+    /* 0x30C */ u8 glyphSizes[2][0x1000][2]; /* per glyph code: width (scaleX), then the height
+                                             * (scaleY); func_0030BFD0 fills them */
 } UnkMsgTable;
 
 extern "C" {

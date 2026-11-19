@@ -635,7 +635,7 @@ UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 width, s32 height) {
     win->y = 0;
     win->scaleX = 0x100;
     win->scaleY = 0x100;
-    win->unk1A38 = 1.0f;
+    win->glyphScale = 1.0f;
     win->width = width;
     win->height = height;
     win->speed = 1.0f;
@@ -672,8 +672,8 @@ UnkTextWindow *func_0030C4F0(UnkTextWindow *win, s32 flags) {
 void func_0030C580(UnkTextWindow *win) {
     win->textX = 0;
     win->textY = 0;
-    win->unk1A38 = 1.0f;
-    win->unk1A34 = 1.0f;
+    win->glyphScale = 1.0f;
+    win->lineScale = 1.0f;
     win->unk1A44 = 0;
     func_0030F770(&win->line);
     func_0030F770(&win->line2);
@@ -691,8 +691,8 @@ void func_0030C5D0(UnkTextWindow *win, u8 *text) {
     if (text != NULL) {
         win->textX = 0;
         win->textY = 0;
-        win->unk1A38 = 1.0f;
-        win->unk1A34 = 1.0f;
+        win->glyphScale = 1.0f;
+        win->lineScale = 1.0f;
         win->unk1A44 = 0;
         func_0030F770(&win->line);
         func_0030F770(&win->line2);
@@ -710,7 +710,7 @@ void func_0030C5D0(UnkTextWindow *win, u8 *text) {
     func_0030FB00(&win->line2, i, &win->line.data[win->line.start], NULL);
     win->buf.readPos = win->buf.savedPos;
     func_0030C750(win);
-    win->unk1A34 = 1.0f;
+    win->lineScale = 1.0f;
     win->textX = win->x;
     win->textY = win->y;
     if (win->flags & 8) {
@@ -770,8 +770,8 @@ s32 func_0030E8B0(UnkTextWindow *win, s32 reset) {
             if (reset) {
                 win->textX = 0;
                 win->textY = 0;
-                win->unk1A38 = 1.0f;
-                win->unk1A34 = 1.0f;
+                win->glyphScale = 1.0f;
+                win->lineScale = 1.0f;
                 win->unk1A44 = 0;
                 func_0030F770(&win->line);
                 func_0030F770(&win->line2);
@@ -826,8 +826,9 @@ s32 func_0030EFB0(UnkTextWindow *win, u8 *p) {
     return max;
 }
 
-/* Steps through a laid-out line reading the window's stream and speed codes (0x1B, 0x1C); not
- * worked out yet. */
+/* Returns the height of a laid-out text: the line-break glyph's height (code 0x1D) times each line's
+ * largest glyph scale, summed up to the end code; the window's stream position, scales and mode
+ * are put back at the end. func_0030F600 centres the text with it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F040);
 
 /* The length of a compiled line up to its end code, counting the end. The window's stream
@@ -835,7 +836,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F040);
  * in between). Code 0x16, which compiled lines no longer hold, is not stepped over. */
 #ifdef NON_MATCHING
 s32 func_0030F440(UnkTextWindow *win, u8 *p) {
-    f32 scale = win->unk1A38;
+    f32 scale = win->glyphScale;
     s32 len = 0;
     u8 mode;
 
@@ -897,7 +898,7 @@ s32 func_0030F440(UnkTextWindow *win, u8 *p) {
         case 0x1E:
         case 0x1F:
             win->buf.readPos = win->buf.savedPos;
-            win->unk1A38 = scale;
+            win->glyphScale = scale;
             win->mode = mode;
             return len + 1;
         default:

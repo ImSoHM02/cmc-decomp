@@ -67,3 +67,4 @@ func_0030C750	msg_window_draw_glyphs	function	read2	one func_003113E0 call per g
 func_003113E0	msg_glyphs_add_glyph	function	read2	unpacks one 24x26 2-bit glyph of the font buffer into the next record of the set
 D_00416780	g_font_pixel_unpack	data	read2	func_003113E0 indexes it by each font byte; its four nibbles give four 2-bit pixels
 func_0030BFD0	msg_table_scale_glyphs	function	read2	fills the two glyph size tables at 0x30C from base tables times the window scale >> 8
+func_0030F040	msg_text_height	function	read2	sums the height of entry 0x1D times each line's largest glyph scale; func_0030F600 centres with it
