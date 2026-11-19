@@ -64,9 +64,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import rename  # noqa: E402  (symbols(), load_rows(), the TSV path)
 
 OUT = ROOT / "build" / "namefill"
-LANE = "namefill3"
-# the units naming lanes are editing now (read7, read8, worldh3): their functions get no rows
-SKIP_UNITS = {"game/game_31DE60", "game/game_341B00", "game/game_3AC190", "game/game_3654B0"}
+LANE = "namefill4"
+# the units other lanes are editing now (read10, read11, cdraft1): their functions get no rows
+SKIP_UNITS = {"game/game_3BC880", "game/game_2E7D50", "game/game_2AB7A0", "game/game_2A7270", "game/game_30A050",
+              "game/game_3D4F40", "game/game_341B00", "game/game_3D6B00"}
 PASSES = {1: "slots", 2: "ops", 3: "accessors", 4: "forwards", 5: "alchemy-accessors", 6: "strings"}
 SPLAT_FUNC = re.compile(r"^func_[0-9A-F]{8}$")
 VFUNC = re.compile(r"^vfunc([0-9A-F]+)__(\d+)(.+)$")
@@ -671,7 +672,52 @@ def pass_strings(asm, syms, texts):
             skipped.append((fn, new, f"in {unit} (named by hand)"))
             continue
         rows.append((fn, new, "function", ev))
+    rows += sibling_slots(rows, asm, syms, skipped)
     return rows, skipped
+
+
+def sibling_slots(rows, asm, syms, skipped):
+    """Pass 6's virtual rows carried to the other `vfuncXX__<class>` functions of the same
+    virtual (pass 1's slot groups): a C++ override keeps its member name. A sibling in more than
+    one virtual, or a virtual whose rows disagree, is left out."""
+    groups, by_addr = slot_groups(alchemy_model(), syms)
+    group_of = defaultdict(set)                  # function address -> roots
+    for root, mem in groups.items():
+        for _vt, _i, f in mem:
+            group_of[f].add(root)
+    named = {r[0]: r for r in rows if VFUNC.match(r[0])}
+    out, seen = [], set(r[0] for r in rows)
+    for root, mem in sorted(groups.items()):
+        off = 8 + 4 * root[1]
+        vfs = []
+        for _vt, _i, f in mem:
+            for n in by_addr.get(f, []):
+                m = VFUNC.match(n)
+                if m and int(m.group(1), 16) == off and n not in [v[0] for v in vfs]:
+                    vfs.append((n, m, f))
+        src = [named[n] for n, _m, _f in vfs if n in named]
+        if not src:
+            continue
+        meths = {VFUNC.match(r[0]) and r[1].split("__")[0] for r in src}
+        if len(meths) != 1:
+            for n, _m, _f in vfs:
+                skipped.append((n, "", f"slot 0x{off:X}: string rows disagree {sorted(meths)}"))
+            continue
+        meth = meths.pop()
+        names = " and ".join(sorted(f"{VFUNC.match(r[0]).group(3)[:int(VFUNC.match(r[0]).group(2))]}::{meth}"
+                                    for r in src))
+        for n, m, f in vfs:
+            if n in seen:
+                continue
+            new = f"{meth}__{m.group(2)}{m.group(3)}"
+            if len(group_of[f]) > 1:
+                skipped.append((n, new, f"in {len(group_of[f])} virtuals"))
+            elif n in asm.func and asm.func[n][0] in SKIP_UNITS:
+                skipped.append((n, new, f"in {asm.func[n][0]} (named by hand)"))
+            else:
+                seen.add(n)
+                out.append((n, new, "function", f"same virtual (slot 0x{off:X}) as {names}, named by its string"))
+    return out
 
 
 def collide(rows, syms, texts, done_old, done_new):

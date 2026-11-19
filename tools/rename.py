@@ -558,6 +558,75 @@ def object_type(cl, text, pos, cls, fstart, funcs):
     return _object_type_v1(cl, text, pos, cls, fstart, funcs)
 
 
+MACRO_DEF = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(\w+)(?:\(([^)]*)\))?", re.M)
+
+
+def macro_object_type(cl, text, pos, funcs):
+    """The class of `expr->` / `expr.` ending at pos inside a `#define` body: the expression is
+    typed at every expansion of the macro in the same file (before its #undef), with the macro's
+    parameters replaced by the arguments of that expansion and the variables looked up in the
+    function around it. One class when every expansion agrees, else None."""
+    d = None
+    for m in MACRO_DEF.finditer(text, 0, pos):
+        d = m
+    if d is None:
+        return None
+    end = d.end()
+    while True:                                  # the body runs to the first unescaped newline
+        nl = text.find("\n", end)
+        if nl < 0 or text[nl - 1:nl] != "\\" and text[nl - 2:nl] != "\\\r":
+            break
+        end = nl + 1
+    if nl < 0 or pos > nl:
+        return None
+    start = postfix_start(text, pos, d.end())
+    if start is None:
+        return None
+    expr = text[start:pos]
+    name, params = d.group(1), [p.strip() for p in (d.group(2) or "").split(",") if p.strip()]
+    undef = re.compile(r"^[ \t]*#[ \t]*undef[ \t]+" + re.escape(name) + r"\b", re.M).search(text, nl)
+    stop = undef.start() if undef else len(text)
+    types = set()
+    site_re = re.compile(r"\b" + re.escape(name) + (r"\s*\(" if params else r"\b"))
+    for site in site_re.finditer(text, nl, stop):
+        spos = site.start()
+        e = expr
+        if params:                               # the arguments, split at top-level commas
+            args, depth, cur, k = [], 0, "", site.end()
+            while k < stop:
+                c = text[k]
+                if c in "([{":
+                    depth += 1
+                elif c in ")]}":
+                    if depth == 0:
+                        break
+                    depth -= 1
+                elif c == '"':
+                    q = text.index('"', k + 1)
+                    while text[q - 1] == "\\":
+                        q = text.index('"', q + 1)
+                    cur += text[k:q + 1]
+                    k = q + 1
+                    continue
+                if c == "," and depth == 0:
+                    args.append(cur)
+                    cur = ""
+                else:
+                    cur += c
+                k += 1
+            args.append(cur)
+            if len(args) != len(params):
+                return None
+            sub = dict(zip(params, args))
+            e = re.sub(r"\b\w+\b", lambda w: "(" + sub[w.group(0)] + ")" if w.group(0) in sub else w.group(0), expr)
+        scls, fs = enclosing_function(text, spos)
+        if not fs:
+            return None
+        cl.cur = id(text)
+        types.add(expr_type(cl, e, lambda v: _var_type(cl, text, v, fs, spos, scls), funcs, scls))
+    return types.pop() if len(types) == 1 else None
+
+
 def _var_type(cl, text, first, fstart, j, cls):
     known = lambda w: w in cl.bodies or w in cl.typedef or w in cl.declared   # noqa: E731
     t = None
@@ -712,7 +781,8 @@ def member_edits(todo, texts, skip=()):
                                  if q == p and s <= m.start(1) < e]
                         if inner:
                             fs, cls = max(inner)
-                    ty = object_type(cl, t, m.start(1), cls, fs, funcs) if fs else None
+                    ty = object_type(cl, t, m.start(1), cls, fs, funcs) if fs else \
+                        macro_object_type(cl, t, m.start(1), funcs)
                 else:
                     if code[max(0, pos - 2):pos] == "::":
                         continue
