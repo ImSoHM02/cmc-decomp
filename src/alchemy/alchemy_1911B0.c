@@ -6752,7 +6752,7 @@ igParticleFormat* igParticleArray::getParticleFormat() {
     return _particleFormat;
 }
 
-unsigned int igParticleArray::vfunc74() {
+unsigned int igParticleArray::getMaxNum() {
     return _maxNum;
 }
 
@@ -12677,7 +12677,7 @@ void igPsx2ScissorExt::vfunc70(bool enable) {
     }
 }
 
-bool igPsx2ScissorExt::vfunc74() {
+bool igPsx2ScissorExt::getScissorEnable() {
     return _scissorEnable;
 }
 

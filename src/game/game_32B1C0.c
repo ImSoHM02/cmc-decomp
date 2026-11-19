@@ -231,12 +231,12 @@ f32 func_0032B480(UnkActor *actor, s32 index) {
 }
 
 /* 1 when the actor is in use and is one of the four actors of the current attack
- * (D_004FE0E0), else 0. */
+ * (g_attack), else 0. */
 s32 actor_in_attack(UnkActor *actor) {
     if (!(actor->flags & 1)) {
         return 0;
     }
-    if (D_004FE0E0.attacker == actor || D_004FE0E0.target == actor || D_004FE0E0.attacker2 == actor || D_004FE0E0.target2 == actor) {
+    if (g_attack.attacker == actor || g_attack.target == actor || g_attack.attacker2 == actor || g_attack.target2 == actor) {
         return 1;
     }
     return 0;
@@ -260,7 +260,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", battle_attack_calc_at);
  * that reaches the target's HP (info 0x08) is cut to it and marks a knock-out (0x15; bit 0 of
  * 0x16 when the excess is at least 30% of 0x138). */
 #ifdef NON_MATCHING
-void battle_attack_settle(UnkSlotState *state, UnkActor *actor) {
+void battle_attack_settle(AttackSideState *state, UnkActor *actor) {
     state->unk00 = actor->info->unk08;
     state->damage = state->unk08;
     switch (flag_get_number(0x429, 2)) {
@@ -319,13 +319,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", battle_attack_settle);
 
 /* Works out the attack with the attacker on its own board cell (its position / 10), through
  * battle_attack_calc_at. */
-void battle_attack_calc(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4) {
+void battle_attack_calc(AttackSideState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4) {
     battle_attack_calc_at(state, actor, target, attack, arg4, (s16)(s32)(actor->cur.pos.x / 10.0f), (s16)(s32)(actor->cur.pos.z / 10.0f));
 }
 
 /* The roll half of an attack, called with battle_attack_calc's arguments: battle_attack_roll_hits with the
  * attacker and the target. */
-void battle_attack_roll(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 attack, s32 arg4) {
+void battle_attack_roll(AttackSideState *state, UnkActor *actor, UnkActor *other, s32 attack, s32 arg4) {
     battle_attack_roll_hits(state, actor, other);
 }
 
@@ -333,7 +333,7 @@ void battle_attack_roll(UnkSlotState *state, UnkActor *actor, UnkActor *other, s
  * game flags 0x413-0x41C on the damage, then the hit (bit 0 of 0x14) with a per-side streak
  * in g_attack_streak that forces a hit or a miss after a run; ends with battle_attack_settle on the
  * target. */
-void battle_attack_roll_hits(UnkSlotState *state, UnkActor *actor, UnkActor *other) {
+void battle_attack_roll_hits(AttackSideState *state, UnkActor *actor, UnkActor *other) {
     state->unk0E = 100;
     if (rand() % 100 < state->unk10) {
         state->bit14_1 = 1;
@@ -827,13 +827,13 @@ s32 actor_find_by_owner(s32 owner, s32 start) {
 s32 actor_resolve_special(s32 code) {
     switch (code) {
     case 0xFB:
-        if (D_004FE0E0.target != NULL) {
-            return D_004FE0E0.target - g_board_actors;
+        if (g_attack.target != NULL) {
+            return g_attack.target - g_board_actors;
         }
         break;
     case 0xFC:
-        if (D_004FE0E0.attacker != NULL) {
-            return D_004FE0E0.attacker - g_board_actors;
+        if (g_attack.attacker != NULL) {
+            return g_attack.attacker - g_board_actors;
         }
         break;
     case 0xFD:

@@ -24,7 +24,7 @@ public:
     virtual unsigned int vfunc68() = 0; /* 0x68 pure (0 in the vtable): item count (alch350) */ /* hand: rename31 */
     virtual bool vfunc6C() = 0; /* 0x6C pure (0 in the vtable): full, igStandardQueue compares the semaphore count with the capacity */ /* hand: alch192 */
     virtual igResult vfunc70(unsigned int capacity) = 0; /* 0x70 pure (0 in the vtable): sets the capacity (igStandardQueue resizes the ring buffer; failure above the maximum or below the item count) */ /* hand: rename44 */
-    virtual unsigned int vfunc74() = 0; /* 0x74 */ /* hand: alch10 */
+    virtual unsigned int getCapacity() = 0; /* 0x74 */ /* hand: alch10 */
     virtual igResult vfunc78(unsigned int maxCapacity) = 0; /* 0x78 pure (0 in the vtable): sets the maximum capacity (igStandardQueue shrinks the buffer to it) */ /* hand: rename44 */
     virtual unsigned int getMaxCapacity() = 0; /* 0x7C */ /* hand: alch10 */
     igRef<igThreadList> _serviceThreads; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */

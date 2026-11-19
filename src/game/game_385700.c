@@ -86,7 +86,7 @@ s32 script_op_4594B0_64(void); s32 script_op_4594B0_65(void); s32 script_op_4594
 s32 script_op_4594B0_68(void); s32 script_op_4594B0_69(void); s32 script_op_4594B0_70(void); s32 script_op_4594B0_71(void);
 s32 script_op_4594B0_72(void); s32 script_op_4594B0_73(void); s32 script_op_4594B0_74(void); s32 script_op_4594B0_75(void);
 s32 script_op_4594B0_76(void); s32 script_op_4594B0_77(void); s32 script_op_4594B0_78(void); s32 script_op_4594B0_79(void);
-s32 func_0038A860(void); s32 script_op_459650_0(void); s32 script_op_459650_1(void); s32 script_op_459650_2(void);
+s32 script_op_actorset(void); s32 script_op_459650_0(void); s32 script_op_459650_1(void); s32 script_op_459650_2(void);
 s32 script_op_459650_3(void); s32 script_op_459650_4(void); s32 script_op_459650_5(void); s32 script_op_459650_6(void);
 s32 script_op_459650_7(void); s32 script_op_459650_8(void); s32 script_op_459650_9(void); s32 script_op_459650_10(void);
 s32 script_op_459650_11(void); s32 script_op_459650_12(void); s32 script_op_459650_13(void); s32 script_op_459650_14(void);
@@ -179,20 +179,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_33);
  * 1), at most the value. */
 s32 script_op_4594B0_34(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
-    UnkActor *target = D_004FE0E0.target;
+    UnkActor *target = g_attack.target;
 
     switch (op[0]) {
     case 0: {
         s32 value = target->info->unk08;
 
         g_script_data.pos += 2;
-        D_004FE0E0.attackerState.damage = value - op[1] * value / 100;
+        g_attack.attackerState.damage = value - op[1] * value / 100;
         break;
     }
     case 1:
-        D_004FE0E0.attackerState.damage = (op[2] << 8) | op[1];
-        if (target->info->unk08 < D_004FE0E0.attackerState.damage) {
-            D_004FE0E0.attackerState.damage = target->info->unk08;
+        g_attack.attackerState.damage = (op[2] << 8) | op[1];
+        if (target->info->unk08 < g_attack.attackerState.damage) {
+            g_attack.attackerState.damage = target->info->unk08;
         }
         g_script_data.pos += 3;
         break;
@@ -205,9 +205,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_34);
 
 #ifdef NON_MATCHING
 s32 script_op_4594B0_35(void) {
-    UnkActorInfo *info = D_004FE0E0.target->info;
+    UnkActorInfo *info = g_attack.target->info;
 
-    info->unk08 -= D_004FE0E0.attackerState.damage;
+    info->unk08 -= g_attack.attackerState.damage;
     return 1;
 }
 #else
@@ -991,13 +991,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_68);
 #ifdef NON_MATCHING
 s32 script_op_4594B0_69(void) {
     u8 *op = g_script_data.code;
-    UnkSlotState *side;
+    AttackSideState *side;
     UnkActor *target;
     s32 kind;
 
     op += g_script_data.pos;
-    side = &D_004FE0E0.attackerState;
-    target = D_004FE0E0.target;
+    side = &g_attack.attackerState;
+    target = g_attack.target;
     kind = op[0];
 
     if (kind == 0 && g_battle_state.vars.side == 0 && side->unk15 != 0 && target->info->id == 0x115) {
@@ -1024,15 +1024,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_69);
 s32 script_op_4594B0_70(void) {
     u8 *op = g_script_data.code;
     s32 kind;
-    UnkSlotState *state;
+    AttackSideState *state;
     UnkActor *target;
     s32 i;
     s32 count;
 
     op += g_script_data.pos;
     kind = op[0];
-    target = D_004FE0E0.target;
-    state = &D_004FE0E0.attackerState;
+    target = g_attack.target;
+    state = &g_attack.attackerState;
 
     if (kind == 0 && g_battle_state.vars.side == 0 && state->unk15 != 0 && target->info->id != 0x115) {
         count = 0;
@@ -1218,7 +1218,7 @@ s32 script_op_4594B0_79(void) {
     return 1;
 }
 
-s32 func_0038A860(void) {
+s32 script_op_actorset(void) {
     return jtbl_00459650[g_script_data.args[0]]();
 }
 

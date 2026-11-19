@@ -625,7 +625,7 @@ extern "C" char D_0042B8D0[];
 extern "C" char D_0042D510[];
 extern "C" bool D_0046E8C0;
 extern "C" bool D_0046E984;
-extern "C" igResult func_00171970(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
+extern "C" igResult ig_arena_memory_pool_check_heap_block(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
 extern "C" char D_0042C370[];
 extern "C" char D_0042C3B0[];
 extern "C" bool D_0046E8FC;
@@ -25945,15 +25945,15 @@ igResult igArenaMemoryPool::vfunc17C() {
     return result;
 }
 
-extern "C" igResult func_001717B0(igArenaMemoryPool* pool);
+extern "C" igResult ig_arena_memory_pool_check_heap(igArenaMemoryPool* pool);
 extern "C" void func_0016FEC0(igArenaMemoryPool* pool);
 igResult igArenaMemoryPool::vfunc180() {
-    igResult result = func_001717B0(this);
+    igResult result = ig_arena_memory_pool_check_heap(this);
     func_0016FEC0(this);
     return result;
 }
 
-extern "C" igResult func_001717B0(igArenaMemoryPool* pool) {
+extern "C" igResult ig_arena_memory_pool_check_heap(igArenaMemoryPool* pool) {
     igArenaState* state = pool->_arenaState;
     igResult result;
     result = D_0042B270;
@@ -25974,7 +25974,7 @@ extern "C" igResult func_001717B0(igArenaMemoryPool* pool) {
         return D_0042B278;
     }
     for (int i = 0; i < state->_count7EC; i += 2) {
-        if (func_00171970(pool, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]) == D_0042B278) {
+        if (ig_arena_memory_pool_check_heap_block(pool, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]) == D_0042B278) {
             result = D_0042B278;
             break;
         }
@@ -25982,7 +25982,7 @@ extern "C" igResult func_001717B0(igArenaMemoryPool* pool) {
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00171970);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", ig_arena_memory_pool_check_heap_block);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00171D80);
 
@@ -28931,7 +28931,7 @@ igResult igStandardQueue::vfunc70(unsigned int capacity) {
     return D_0042B270;
 }
 
-unsigned int igStandardQueue::vfunc74() {
+unsigned int igStandardQueue::getCapacity() {
     return _capacity;
 }
 

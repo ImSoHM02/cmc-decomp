@@ -27,8 +27,8 @@ typedef struct ScriptState {
                           * decodes an instruction (game_2F8650, game_2F9AF0, game_2CB350);
                           * they return 0x80 to be called again, 0x81 when done after waiting */
     /* 0x52 */ char pad52[2];
-    /* 0x54 */ f32 timer2; /* the timed-wait opcodes' timer (script_op_415E00_1, func_002DFDE0,
-                            * func_002DFF50), counted down by the frame time g_frame_time */
+    /* 0x54 */ f32 timer2; /* the timed-wait opcodes' timer (script_op_415E00_1, script_op_wait,
+                            * script_op_wait_or_button), counted down by the frame time g_frame_time */
     /* 0x58 */ f32 timer; /* set, tested and randomised by script_op_416260_1-script_op_416260_5 */
     /* 0x5C */ s32 pos; /* offset of the next byte to read in code */
     /* 0x60 */ u8 op;

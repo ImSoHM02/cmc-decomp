@@ -419,7 +419,7 @@ void func_003427A0(MsgBuf *pkt) {
 /* Field: a gauge for the target actor: owner mark 0x22 or 0x24, the bar length
  * (value * 0x1400 / maximum, value at info 0x08, maximum at 0x138), then both in 4 digits. */
 void msg_field_target_gauge(MsgBuf *pkt) {
-    UnkActor *state = D_004FE0E0.target;
+    UnkActor *state = g_attack.target;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;
@@ -433,7 +433,7 @@ void msg_field_target_gauge(MsgBuf *pkt) {
 
 /* Field: msg_field_target_gauge's gauge for the attacking actor. */
 void msg_field_attacker_gauge(MsgBuf *pkt) {
-    UnkActor *state = D_004FE0E0.attacker;
+    UnkActor *state = g_attack.attacker;
 
     if (state->info->owner != 0) {
         pkt->data[pkt->writePos++] = 0x24;

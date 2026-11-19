@@ -8,7 +8,7 @@
 class igEventTracker;
 class igSemaphore;
 
-/* hand: report2. The header at the start of an arena chunk, from func_00171970's bit-field reads
+/* hand: report2. The header at the start of an arena chunk, from ig_arena_memory_pool_check_heap_block's bit-field reads
    (lbu 0 bits 0 and 1-4, lw 0 bits 5-23, lbu 3 bit 7, lhu 8 & 0xFFF). The chunk is
    ((size + 3) & ~3) + (_extraWords + 1) * 4 bytes; names invented. */
 struct igArenaChunk {
@@ -162,7 +162,7 @@ struct igArenaState {
     char _pad7D8[0x7DC - 0x7D8];
     int _pageSize7DC; /* hand: report5, func_0016E4E0: D_00470B60 slot 0x38 (igOsServices page size; report6) */
     unsigned int _flags7E0; /* hand: report4, bit 0 enables func_0016E9D0's range checks */
-    igArenaChunk** _ranges7E4; /* hand: report1, pairs of addresses checked by func_00171970 */
+    igArenaChunk** _ranges7E4; /* hand: report1, pairs of addresses checked by ig_arena_memory_pool_check_heap_block */
     int _capacity7E8; /* hand: report1 */
     int _count7EC;
     int _value7F0;

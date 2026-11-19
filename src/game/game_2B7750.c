@@ -36,7 +36,7 @@ void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, 
 void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
 void func_003048C0(s32 index, u8 *text);
 void func_00304940(s32 index);
-/* Handlers of the next unit (game_2BB7A0) in func_002BB350's table. */
+/* Handlers of the next unit (game_2BB7A0) in script_op_sound's table. */
 s32 script_op_sound_start(void);
 s32 script_op_415250_3(void);
 s32 script_op_sound_enable(void);
@@ -120,19 +120,19 @@ void func_0033EB40(UnkBankEntry *entry, s32 channel, UnkRGBA *color, u16 frames,
 void func_0033EA00(UnkBankEntry *entry, u32 bits, s32 mode);
 s32 func_0033E690(UnkBankEntry *entry);
 void func_00340150(UnkBank *bank, s32 index);
-s32 func_002B8320(void); s32 script_op_415180_0(void); s32 script_op_415180_1(void); s32 script_op_415180_2(void);
+s32 script_op_layer2d(void); s32 script_op_415180_0(void); s32 script_op_415180_1(void); s32 script_op_415180_2(void);
 s32 script_op_415180_3(void); s32 script_op_415180_4(void); s32 script_op_415180_5(void); s32 script_op_415180_6(void);
 s32 script_op_415180_7(void); s32 script_op_415180_8(void); s32 script_op_415180_9(void); s32 script_op_415180_10(void);
 s32 script_op_415180_11(void); s32 script_op_415180_12(void); s32 script_op_415180_13(void); s32 script_op_415180_14(void);
 s32 script_op_415180_15(void); s32 script_op_415180_16(void); s32 script_op_415180_17(void); s32 script_op_415180_18(void);
 s32 script_op_415180_19(void); s32 script_op_415180_20(void); s32 script_op_415180_21(void); s32 script_op_415180_22(void);
 s32 script_op_415180_23(void); s32 script_op_415180_24(void); s32 script_op_415180_25(void); s32 script_op_415180_26(void);
-s32 script_op_415180_27(void); s32 func_002BA080(void); s32 script_op_4151F0_0(void); s32 script_op_4151F0_1(void);
+s32 script_op_415180_27(void); s32 script_op_bank(void); s32 script_op_4151F0_0(void); s32 script_op_4151F0_1(void);
 s32 script_op_4151F0_2(void); s32 script_op_4151F0_3(void); s32 script_op_4151F0_4(void); s32 script_op_4151F0_5(void);
 s32 script_op_4151F0_6(void); s32 script_op_4151F0_7(void); s32 script_op_4151F0_8(void); s32 script_op_4151F0_9(void);
 s32 script_op_4151F0_10(void); s32 script_op_4151F0_11(void); s32 script_op_4151F0_12(void); s32 script_op_4151F0_13(void);
 s32 script_op_4151F0_14(void); s32 script_op_4151F0_15(void); s32 script_op_4151F0_16(void); s32 script_op_4151F0_17(void);
-s32 func_002BAC90(void); s32 func_002BACC0(void); s32 func_002BB350(void); s32 script_op_415250_0(void);
+s32 func_002BAC90(void); s32 func_002BACC0(void); s32 script_op_sound(void); s32 script_op_415250_0(void);
 s32 script_op_415250_1(void);
 }
 
@@ -352,7 +352,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B8150);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002B8280);
 
-s32 func_002B8320(void) {
+s32 script_op_layer2d(void) {
     return jtbl_00415180[g_script_data.args[0]]();
 }
 
@@ -821,7 +821,7 @@ s32 script_op_415180_27(void) {
     return 1;
 }
 
-s32 func_002BA080(void) {
+s32 script_op_bank(void) {
     return jtbl_004151F0[g_script_data.args[0]]();
 }
 
@@ -1027,7 +1027,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002BACC0);
 
 #ifdef NON_MATCHING
 /* The 35 sound and model sub-opcodes, from a local copy of the table D_00415250. */
-s32 func_002BB350(void) {
+s32 script_op_sound(void) {
     s32 (*steps[35])(void) = {
         script_op_415250_0, script_op_415250_1, script_op_sound_start, script_op_415250_3,
         script_op_sound_enable, script_op_415250_5, script_op_415250_6, script_op_415250_7,
@@ -1042,7 +1042,7 @@ s32 func_002BB350(void) {
     return steps[g_script_data.args[0]]();
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", func_002BB350);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_sound);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_415250_0);

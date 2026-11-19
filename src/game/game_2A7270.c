@@ -75,7 +75,7 @@ typedef struct UnkRefSlot {
 
 /* UnkBig's block at 0x18478 (view). */
 /* A light of the scene's set (eight of 0x2C at 0x18478, docs/game-engine.md); only its first
- * colour is spelled out (func_002A9A00 reads light 7's). */
+ * colour is spelled out (scene_light_fade reads light 7's). */
 typedef struct UnkSceneLight {
     /* 0x00 */ char pad00[0x10];
     /* 0x10 */ UnkColor color;
@@ -908,7 +908,7 @@ void light_set_color(s32 index, UnkColor *color, s32 time, s32 arg3);
  * 3 and 2 fades light 7 over `time` frames: bit 1 to its own colour 0 with alpha 0; bit 0 to
  * alpha 0x80 from black at its alpha; bit 3 to alpha 0 from white at 0x80; bit 2 to white at
  * 0x80; bits 0 and 3 first set the start colour at once (time 0). */
-extern "C" void func_002A9A00(u8 bit, u16 time) {
+extern "C" void scene_light_fade(u8 bit, u16 time) {
     UnkSceneLight *light = &g_scene->sub.light;
     UnkColor color;
     u32 flags;
@@ -944,7 +944,7 @@ extern "C" void func_002A9A00(u8 bit, u16 time) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9A00);
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_light_fade);
 #endif
 
 /* True while bit 16 of the scene's flags at 0x185D8 is clear. */

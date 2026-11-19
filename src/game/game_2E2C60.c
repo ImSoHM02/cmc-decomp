@@ -82,7 +82,7 @@ s32 script_op_415E10_9(void); s32 script_op_415E10_10(void); s32 script_op_415E1
 s32 script_op_415E10_13(void); s32 script_op_415E10_14(void); s32 script_op_415E10_15(void); s32 script_op_415E10_16(void);
 s32 script_op_415E10_17(void); s32 script_op_415E10_18(void); s32 script_op_415E10_19(void); s32 script_op_415E10_20(void);
 s32 script_op_415E10_21(void); s32 script_op_415E10_22(void); s32 script_op_415E10_23(void); s32 script_op_415E10_24(void);
-s32 func_002E4CA0(void); s32 func_002E4CE0(void); s32 script_op_415E80_0(void); s32 script_op_415E80_1(void);
+s32 func_002E4CA0(void); s32 script_op_ai(void); s32 script_op_415E80_0(void); s32 script_op_415E80_1(void);
 s32 script_op_415E80_2(void); s32 script_op_415E80_3(void); s32 script_op_415E80_4(void); s32 script_op_415E80_5(void);
 s32 script_op_ai_reset(void); s32 script_op_415E80_7(void); s32 script_op_415E80_8(void); s32 script_op_415E80_9(void);
 s32 script_op_415E80_10(void); s32 script_op_ai_add_order(void); s32 script_op_415E80_12(void); s32 script_op_415E80_13(void);
@@ -110,10 +110,10 @@ s32 script_op_4410D0_117(void) {
     if (flag_test(0x43A)) {
         D_0049BF58.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
-        D_0049BF58.sound = (s16)D_004FE0E0.attacker->info->id + 0x100;
+        D_0049BF58.sound = (s16)g_attack.attacker->info->id + 0x100;
     }
     if (flag_test(0x481)) {
-        D_0049BF58.sound = (s16)D_004FE0E0.attacker->info->id + 0x22C;
+        D_0049BF58.sound = (s16)g_attack.attacker->info->id + 0x22C;
     }
     return 1;
 }
@@ -137,10 +137,10 @@ s32 script_op_4410D0_119(void) {
     if (flag_test(0x43A)) {
         D_0049BF58.sound = (D_00504090 & 0x3FF) + 0x100;
     } else {
-        D_0049BF58.sound = (s16)D_004FE0E0.attacker->info->id + 0x100;
+        D_0049BF58.sound = (s16)g_attack.attacker->info->id + 0x100;
     }
     if (flag_test(0x481)) {
-        D_0049BF58.sound = (s16)D_004FE0E0.attacker->info->id + 0x22C;
+        D_0049BF58.sound = (s16)g_attack.attacker->info->id + 0x22C;
     }
     return 1;
 }
@@ -211,21 +211,21 @@ s32 script_op_attack_setup(void) {
     UnkActor *attacker = &g_board_actors[a];
     UnkActor *target;
 
-    D_004FE0E0.attacker = attacker;
+    g_attack.attacker = attacker;
     target = &g_board_actors[b];
-    D_004FE0E0.target = target;
-    D_004FE0E0.attacker2 = attacker;
-    D_004FE0E0.target2 = target;
+    g_attack.target = target;
+    g_attack.attacker2 = attacker;
+    g_attack.target2 = target;
     attacker->unk1C4 = attack;
     target->unk1C4 = counter;
     func_00326970();
-    D_004FE0E0.flags.side = func_0032D150(attacker, target);
+    g_attack.flags.side = func_0032D150(attacker, target);
     attacker->unk1C5 = 0;
-    target->unk1C5 = D_004FE0E0.flags.side;
+    target->unk1C5 = g_attack.flags.side;
     if (counter < 0xFF) {
-        D_004FE0E0.flags.mode = 0;
+        g_attack.flags.mode = 0;
     } else {
-        D_004FE0E0.flags.mode = 2;
+        g_attack.flags.mode = 2;
     }
     g_script_data.pos += 4;
     return 1;
@@ -259,28 +259,28 @@ s32 script_op_attack_select(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
         if (D_004FE968 != 0xFFFF) {
-            D_004FE0E0.target = &g_board_actors[g_selected_actor];
+            g_attack.target = &g_board_actors[g_selected_actor];
         } else {
-            D_004FE0E0.target = &D_00502DB0;
+            g_attack.target = &D_00502DB0;
         }
         break;
     case 1:
-        D_004FE0E0.attacker = &g_board_actors[D_00503230.current];
+        g_attack.attacker = &g_board_actors[D_00503230.current];
         break;
     case 2:
-        a = D_004FE0E0.attacker;
-        b = D_004FE0E0.target;
-        D_004FE0E0.attacker = b;
-        D_004FE0E0.target = a;
-        a = D_004FE0E0.attacker2;
-        b = D_004FE0E0.target2;
-        D_004FE0E0.attacker2 = b;
-        D_004FE0E0.target2 = a;
+        a = g_attack.attacker;
+        b = g_attack.target;
+        g_attack.attacker = b;
+        g_attack.target = a;
+        a = g_attack.attacker2;
+        b = g_attack.target2;
+        g_attack.attacker2 = b;
+        g_attack.target2 = a;
         break;
     case 3:
         break;
     case 4:
-        D_004FE0E0.target = &g_board_actors[g_selected_actor];
+        g_attack.target = &g_board_actors[g_selected_actor];
         break;
     }
     g_script_data.pos += 1;
@@ -296,9 +296,9 @@ s32 script_op_415E10_7(void) {
     s32 i;
 
     if (op[0]) {
-        index = ((u32)D_004FE0E0.attacker - (u32)g_board_actors) / sizeof(UnkActor);
+        index = ((u32)g_attack.attacker - (u32)g_board_actors) / sizeof(UnkActor);
     } else {
-        index = ((u32)D_004FE0E0.target - (u32)g_board_actors) / sizeof(UnkActor);
+        index = ((u32)g_attack.target - (u32)g_board_actors) / sizeof(UnkActor);
     }
     count = 0;
     i = 0;
@@ -309,7 +309,7 @@ s32 script_op_415E10_7(void) {
         i += 2;
         count++;
     }
-    if (D_004FE0E0.attackerState.damage < D_004FE0E0.attacker->info->unk08) {
+    if (g_attack.attackerState.damage < g_attack.attacker->info->unk08) {
         s32 next = index * 2;
 
         g_script_data.stack[g_script_data.depth++] = op + (count + 1) * 2 + 1;
@@ -341,21 +341,21 @@ s32 script_op_415E10_11(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     if (op[0]) {
-        if (D_004FE0E0.timer < (u16)((op[2] << 8) | op[1])) {
+        if (g_attack.timer < (u16)((op[2] << 8) | op[1])) {
             return 0x80;
         }
         g_script_data.pos += 3;
         return 1;
     }
     g_script_data.pos += 1;
-    D_004FE0E0.timer = 0;
+    g_attack.timer = 0;
     return 1;
 }
 
 s32 script_op_415E10_12(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    if (D_004FE0E0.flags.bit0) {
+    if (g_attack.flags.bit0) {
         g_script_data.pos += ((s16)op[1] << 8) | op[0];
         return 1;
     }
@@ -368,7 +368,7 @@ s32 script_op_415E10_13(void) {
 }
 
 s32 script_op_415E10_14(void) {
-    return func_0032DE20((u8)(D_004FE0E0.target->entry - 0x10)) != 0 ? 0x81 : 0x80;
+    return func_0032DE20((u8)(g_attack.target->entry - 0x10)) != 0 ? 0x81 : 0x80;
 }
 
 s32 script_op_415E10_15(void) {
@@ -392,7 +392,7 @@ s32 script_op_415E10_19(void) {
     UnkActor *actor;
 
     if (i == 0xFF) {
-        actor = D_004FE0E0.target;
+        actor = g_attack.target;
         i = ((u32)actor - (u32)g_board_actors) / sizeof(UnkActor);
     } else {
         actor = &g_board_actors[i];
@@ -420,7 +420,7 @@ s32 script_op_415E10_20(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: runs the attack on each actor of D_004FE0E0.order in turn, by sub-op op[0]:
+/* Script opcode: runs the attack on each actor of g_attack.order in turn, by sub-op op[0]:
  * 0 starts at the first; 1 takes the next one as the target (op[2..1] jumps when none is left,
  * skips 2 more bytes when actor_is_idle accepts it, returns 0 to stop otherwise); 2 computes
  * the attack of the attacker on it (mode 1 or 2 by which of the two works better); 3 saves the
@@ -431,63 +431,63 @@ s32 script_op_415E10_21(void) {
     switch (op[0]) {
     case 0:
         g_script_data.pos += 1;
-        D_004FE0E0.index = 0;
+        g_attack.index = 0;
         break;
     case 1:
-        if (D_004FE0E0.index == D_004FE0E0.count) {
+        if (g_attack.index == g_attack.count) {
             g_script_data.pos += ((s16)op[2] << 8) | op[1];
             g_script_data.pos += 1;
             break;
         }
-        D_004FE0E0.target = &g_board_actors[D_004FE0E0.order[D_004FE0E0.index]];
-        D_004FE0E0.index++;
-        if (actor_is_idle(D_004FE0E0.target)) {
+        g_attack.target = &g_board_actors[g_attack.order[g_attack.index]];
+        g_attack.index++;
+        if (actor_is_idle(g_attack.target)) {
             g_script_data.pos += 3;
             break;
         }
         return 0;
     case 2: {
-        UnkActor *attacker = D_004FE0E0.attacker;
-        UnkActor *target = D_004FE0E0.target;
-        UnkSlotState first;
-        UnkSlotState second;
+        UnkActor *attacker = g_attack.attacker;
+        UnkActor *target = g_attack.target;
+        AttackSideState first;
+        AttackSideState second;
         s32 attack;
 
-        memset(&D_004FE0E0.attackerState, 0, 0x1C);
-        memset(&D_004FE0E0.targetState, 0, 0x1C);
-        D_004FE0E0.flags.bit1 = 0;
-        D_004FE0E0.flags.side = func_0032D150(attacker, target);
+        memset(&g_attack.attackerState, 0, 0x1C);
+        memset(&g_attack.targetState, 0, 0x1C);
+        g_attack.flags.bit1 = 0;
+        g_attack.flags.side = func_0032D150(attacker, target);
         attack = attacker->skills[attacker->unk1C4].id;
-        if (D_004FE0E0.flags.side == 2) {
-            D_004FE0E0.flags.mode = 1;
+        if (g_attack.flags.side == 2) {
+            g_attack.flags.mode = 1;
         } else {
-            D_004FE0E0.flags.mode = 1;
+            g_attack.flags.mode = 1;
             battle_attack_calc(&first, attacker, target, attack, 0);
-            D_004FE0E0.flags.mode = 2;
+            g_attack.flags.mode = 2;
             battle_attack_calc(&second, attacker, target, attack, 0);
             if (first.unk0E >= 100) {
-                D_004FE0E0.flags.mode = 2;
+                g_attack.flags.mode = 2;
             } else if (second.damage >= target->info->unk08) {
-                D_004FE0E0.flags.mode = 1;
+                g_attack.flags.mode = 1;
             } else if (second.damage * second.unk0E > first.damage * first.unk0E) {
-                D_004FE0E0.flags.mode = 1;
+                g_attack.flags.mode = 1;
             } else {
-                D_004FE0E0.flags.mode = 2;
+                g_attack.flags.mode = 2;
             }
         }
-        battle_attack_calc(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
-        battle_attack_roll(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
+        battle_attack_calc(&g_attack.attackerState, g_attack.attacker, g_attack.target, attack, 0);
+        battle_attack_roll(&g_attack.attackerState, g_attack.attacker, g_attack.target, attack, 0);
         g_script_data.pos += 1;
         break;
     }
     case 3:
-        memcpy(&D_004FE0E0.saved[D_004FE0E0.index - 1], &D_004FE0E0.attackerState, 0x1C);
-        memcpy(&D_004FE0E0.saved2[D_004FE0E0.index - 1], &D_004FE0E0.targetState, 0x1C);
+        memcpy(&g_attack.saved[g_attack.index - 1], &g_attack.attackerState, 0x1C);
+        memcpy(&g_attack.saved2[g_attack.index - 1], &g_attack.targetState, 0x1C);
         g_script_data.pos += 1;
         break;
     case 4:
-        memcpy(&D_004FE0E0.attackerState, &D_004FE0E0.saved[D_004FE0E0.index - 1], 0x1C);
-        memcpy(&D_004FE0E0.targetState, &D_004FE0E0.saved2[D_004FE0E0.index - 1], 0x1C);
+        memcpy(&g_attack.attackerState, &g_attack.saved[g_attack.index - 1], 0x1C);
+        memcpy(&g_attack.targetState, &g_attack.saved2[g_attack.index - 1], 0x1C);
         g_script_data.pos += 1;
         break;
     }
@@ -509,7 +509,7 @@ s32 script_op_415E10_22(void) {
 
 #ifdef NON_MATCHING
 s32 script_op_415E10_23(void) {
-    UnkSlotState *state = &D_004FE0E0.attackerState;
+    AttackSideState *state = &g_attack.attackerState;
     u8 *op = g_script_data.code + g_script_data.pos;
 
     if (state->unk0A == 0 || !state->hit) {
@@ -538,7 +538,7 @@ s32 func_002E4CA0(void) {
     return 1;
 }
 
-s32 func_002E4CE0(void) {
+s32 script_op_ai(void) {
     return jtbl_00415E80[g_script_data.args[0]]();
 }
 

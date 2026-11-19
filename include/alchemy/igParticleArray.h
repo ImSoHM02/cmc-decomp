@@ -49,7 +49,7 @@ public:
     virtual int vfunc68(unsigned int num, unsigned int offset, int* status, float time); /* 0x68 stores time at 0x1C, num/offset at 0x38/0x34; *status 1 or 2 when time is outside 0x14..0x18 */ /* hand: rename15 */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(igPrimLengthArray* array, int num, int offset); /* 0x70 */ /* hand: alch82 */
-    virtual unsigned int vfunc74(); /* 0x74 */ /* hand: alch19 */
+    virtual unsigned int getMaxNum(); /* 0x74 */ /* hand: alch19 */
     virtual igParticleFormat* getParticleFormat(); /* 0x78 */ /* hand: alch19 */
     virtual float getCurrentTime(); /* 0x7C */ /* hand: alch8 */
     virtual void setParticleLifeStart(float arg); /* 0x80 */ /* hand: alch8 */

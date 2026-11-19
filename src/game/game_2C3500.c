@@ -35,7 +35,7 @@ extern u16 g_selected_actor;
 
 void memfile_free(void *obj, const char *name);
 void func_0032A620(UnkActor *actor);
-s32 func_002C7AA0(void);
+s32 script_op_memfile(void);
 s32 script_op_4154F0_0(void);
 s32 script_op_4154F0_1(void);
 s32 func_002C7CA0(void);
@@ -123,7 +123,7 @@ extern "C" s32 script_op_415410_20(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C36D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_stage);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_0);
 
@@ -800,7 +800,7 @@ s32 script_op_415470_30(void) {
 /* Matches, but its handler table template (D_004154F0) is in the data the image keeps as
  * assembly; it links from C once this unit's .rodata is split. */
 /* Calls the handler for the current state (g_script_subop). */
-s32 func_002C7AA0(void) {
+s32 script_op_memfile(void) {
     s32 (*handlers[2])(void) = { script_op_4154F0_0, script_op_4154F0_1 };
 
     return handlers[g_script_data.args[0]]();
@@ -1027,15 +1027,15 @@ extern "C" s32 script_op_415500_8(void) {
 }
 
 #ifdef NON_MATCHING
-/* The battle's attacker and target (game_2BFB00's D_004FE0E0), under the split's names. */
+/* The battle's attacker and target (game_2BFB00's g_attack), under the split's names. */
 extern "C" {
-extern UnkActor *D_004FE0E0;
+extern UnkActor *g_attack;
 extern UnkActor *D_004FE0E4;
 }
 
 /* Script opcode: selects the attacker (operand nonzero) or the target. */
 extern "C" s32 script_op_415500_9(void) {
-    u32 attacker = ((u8 *)D_004FE0E0 - (u8 *)g_board_actors) / sizeof(UnkActor);
+    u32 attacker = ((u8 *)g_attack - (u8 *)g_board_actors) / sizeof(UnkActor);
     u32 target = ((u8 *)D_004FE0E4 - (u8 *)g_board_actors) / sizeof(UnkActor);
 
     g_selected_actor = 0xFFFF;

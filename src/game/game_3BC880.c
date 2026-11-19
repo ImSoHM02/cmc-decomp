@@ -607,7 +607,7 @@ s32 ai_crit15_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value) {
  * into the move, and returns the best move score. */
 #ifdef NON_MATCHING
 s32 ai_crit16_value(BattleAI *ai, UnkActor *actor) {
-    UnkSlotState hit;
+    AttackSideState hit;
     s16 best = -1;
     u8 slot = ((u32)actor - (u32)g_board_actors) / sizeof(UnkActor);
     AIMove *move = ai->moves;

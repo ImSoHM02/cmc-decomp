@@ -60,20 +60,20 @@ extern u16 D_00486678;
 extern u16 D_004867CA;
 extern u16 D_004867CE;
 extern u16 D_004867D0;
-s32 script_op_416100_63(void); s32 func_002F9B00(void); s32 script_op_416200_0(void); s32 script_op_416200_1(void);
+s32 script_op_416100_63(void); s32 script_op_msg(void); s32 script_op_416200_0(void); s32 script_op_416200_1(void);
 s32 script_op_416200_2(void); s32 script_op_416200_3(void); s32 script_op_416200_4(void); s32 script_op_416200_5(void);
 s32 script_op_416200_6(void); s32 script_op_416200_7(void); s32 script_op_416200_8(void); s32 script_op_416200_9(void);
 s32 script_op_416200_10(void); s32 script_op_416200_11(void); s32 script_op_416200_12(void); s32 script_op_416200_13(void);
 s32 script_op_416200_14(void); s32 script_op_416200_15(void); s32 func_002FA6D0(void); s32 script_op_416240_0(void);
 s32 script_op_416240_1(void); s32 script_op_416240_2(void); s32 script_op_416240_3(void); s32 script_op_416240_4(void);
-s32 script_op_416240_5(void); s32 script_op_416240_6(void); s32 script_op_416240_7(void); s32 func_002FB070(void);
+s32 script_op_416240_5(void); s32 script_op_416240_6(void); s32 script_op_416240_7(void); s32 script_op_timer(void);
 s32 script_op_416260_0(void); s32 script_op_416260_1(void); s32 script_op_416260_2(void); s32 script_op_416260_3(void);
 s32 script_op_416260_4(void); s32 script_op_416260_5(void); s32 func_002FB5F0(void); s32 script_op_416280_0(void);
 s32 script_op_416280_1(void); s32 script_op_416280_2(void); s32 script_op_416280_3(void); s32 script_op_416280_4(void);
 s32 script_op_416280_5(void); s32 script_op_416280_6(void); s32 script_op_416280_7(void); s32 script_op_416280_8(void);
 s32 script_op_416280_9(void); s32 script_op_416280_10(void); s32 script_op_416280_11(void); s32 script_op_416280_12(void);
-s32 script_op_416280_13(void); s32 script_op_416280_14(void); s32 script_op_416280_15(void); s32 func_002FBB20(void);
-s32 script_op_4162C0_0(void); s32 script_op_4162C0_1(void); s32 script_op_4162C0_2(void); s32 func_002FBD00(void);
+s32 script_op_416280_13(void); s32 script_op_416280_14(void); s32 script_op_416280_15(void); s32 script_op_options(void);
+s32 script_op_4162C0_0(void); s32 script_op_4162C0_1(void); s32 script_op_4162C0_2(void); s32 script_op_scene(void);
 s32 script_op_4162D0_0(void); s32 script_op_4162D0_1(void); s32 script_op_4162D0_2(void); s32 script_op_4162D0_3(void);
 s32 script_op_4162D0_4(void); s32 script_op_4162D0_5(void); s32 script_op_4162D0_6(void); s32 script_op_4162D0_7(void);
 
@@ -93,7 +93,7 @@ void func_00378280(u8 side);
 s32 rand_n(s32 range);
 void *operator_new(u32 size);
 void func_00306350(UnkBattleObj *obj);
-void func_002A9A00(u8 arg0, u16 arg1);
+void scene_light_fade(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
 s32 scene_objects_delete(void);
 void scene_objects_create(void);
@@ -125,7 +125,7 @@ s32 script_op_416100_63(void) {
     return 1;
 }
 
-s32 func_002F9B00(void) {
+s32 script_op_msg(void) {
     return jtbl_00416200[g_script_data.args[0]]();
 }
 
@@ -684,7 +684,7 @@ s32 script_op_416240_7(void) {
 
 /* Calls the handler for the current sub-opcode (g_script_subop); the table is a local copy of
  * D_00416260, which is in the data the image keeps as assembly. */
-s32 func_002FB070(void) {
+s32 script_op_timer(void) {
     s32 (*handlers[6])(void) = {
         script_op_416260_0, script_op_416260_1, script_op_416260_2, script_op_416260_3, script_op_416260_4, script_op_416260_5,
     };
@@ -875,7 +875,7 @@ s32 script_op_416280_15(void) {
     return 1;
 }
 
-s32 func_002FBB20(void) {
+s32 script_op_options(void) {
     return jtbl_004162C0[g_script_data.args[0]]();
 }
 
@@ -905,7 +905,7 @@ s32 script_op_4162C0_2(void) {
     }
     switch (g_script_data.step) {
     case 0:
-        func_002A9A00(1, 0x3C);
+        scene_light_fade(1, 0x3C);
         g_script_data.step++;
         break;
     case 1:
@@ -917,14 +917,14 @@ s32 script_op_4162C0_2(void) {
     return 0x80;
 }
 
-s32 func_002FBD00(void) {
+s32 script_op_scene(void) {
     return jtbl_004162D0[g_script_data.args[0]]();
 }
 
 s32 script_op_4162D0_0(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    func_002A9A00(op[0], (op[2] << 8) | op[1]);
+    scene_light_fade(op[0], (op[2] << 8) | op[1]);
     g_script_data.pos += 3;
     return 1;
 }

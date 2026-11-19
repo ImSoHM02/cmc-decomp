@@ -136,9 +136,9 @@ s32 script_op_424660_5(void) {
     UnkActor *actor;
     flag_clear(0x4C9);
     if (*op == 0) {
-        actor = D_004FE0E0.attacker;
+        actor = g_attack.attacker;
     } else if (*op == 1) {
-        actor = D_004FE0E0.target;
+        actor = g_attack.target;
     } else {
         actor = &g_board_actors[g_selected_actor];
     }

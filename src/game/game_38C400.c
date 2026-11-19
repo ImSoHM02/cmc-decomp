@@ -1182,7 +1182,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A3E0);
 s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count) {
     s32 i;
     s16 limit;
-    UnkSlotState state;
+    AttackSideState state;
     u8 owner = actor->info->owner;
 
     if (D_0041AB90[Actor_cardId(actor)].type == 1) {

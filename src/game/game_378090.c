@@ -506,9 +506,9 @@ s32 script_op_4171B0_15(void) {
 
 #ifdef NON_MATCHING
 s32 script_op_4171B0_16(void) {
-    UnkSlotState *state = &D_004FE0E0.attackerState;
-    if (state->damage * 100 >= D_004FE0E0.target->unk138 * 50 && state->unk15 == 0) {
-        UnkActorInfo *info = D_004FE0E0.target->info;
+    AttackSideState *state = &g_attack.attackerState;
+    if (state->damage * 100 >= g_attack.target->unk138 * 50 && state->unk15 == 0) {
+        UnkActorInfo *info = g_attack.target->info;
         if (g_battle_state.vars.side != info->owner) {
             if (info->id == 0x115) {
                 flag_set(0x4D0);
@@ -518,7 +518,7 @@ s32 script_op_4171B0_16(void) {
         }
     }
     if (state->unk15 != 0) {
-        UnkActorInfo *info = D_004FE0E0.target->info;
+        UnkActorInfo *info = g_attack.target->info;
         if (g_battle_state.vars.side != info->owner) {
             if (info->id == 0x115) {
                 flag_set(0x4CE);
@@ -594,7 +594,7 @@ s32 script_op_417480_0(void) {
 extern "C" s32 D_00504110;
 extern "C" s32 D_00504118;
 extern "C" u16 D_00486652;
-extern "C" void func_002A9A00(u8 arg0, u16 arg1);
+extern "C" void scene_light_fade(u8 arg0, u16 arg1);
 extern "C" bool func_002A9B80(void);
 extern "C" {
 extern s32 D_00504120;
@@ -633,7 +633,7 @@ s32 script_op_417480_1(void) {
     case 3:
         if (D_00486652 & 0x4000) {
             func_002FF330(1, 0x40, 0, 120.0f);
-            func_002A9A00(0, 0x1E);
+            scene_light_fade(0, 0x1E);
             if (D_00504110 > 3) {
                 if (D_00504110 == 1) {
                     s32 none = 0;

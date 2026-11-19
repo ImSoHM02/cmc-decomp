@@ -12,7 +12,7 @@ No game data is included: you need your own copy of the game. Setup and build st
 
 <!-- progress:begin -->
 
-![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 44.75% of all code is linked from C.](progress/chunks.svg)
+![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 44.76% of all code is linked from C.](progress/chunks.svg)
 
 Percentages are of code bytes; function counts in brackets. Written by the build
 (`tools/progress.py`) from objdiff's report.
@@ -34,10 +34,22 @@ public. Their functions are matched with the reconstructed compiler, the public
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 22.22% (2,113) | 22.22% (2,113) |
+| Game | 1,201 KB | 3,310 | 22.24% (2,114) | 22.24% (2,114) |
 | CodeWarrior runtime | 10 KB | 45 | 13.85% (25) | 13.85% (25) |
-| Total | 1,211 KB | 3,355 | 22.15% (2,138) | 22.15% (2,138) |
+| Total | 1,211 KB | 3,355 | 22.17% (2,139) | 22.17% (2,139) |
 
-All code: 2,847 KB in 11,962 functions, 44.75% linked (9,272) and 44.75% matched one by one (9,272).
+All code: 2,847 KB in 11,962 functions, 44.76% linked (9,273) and 44.76% matched one by one (9,273).
+
+Readability: a function counts as named unless it still has a placeholder name
+(`func_`, `vfuncXX`, `script_op_<table>_<n>`), and as commented when a comment ends
+just above its definition or `INCLUDE_ASM` line. Types and fields are counted in the
+part's `src/` and `include/` folders; fields are the declarations with an offset comment
+(pads left out).
+
+| Part | Functions | Named | With a comment above | Types named (Unk* left) | Fields named (unkXX left) |
+|---|---:|---:|---:|---:|---:|
+| Game | 3,310 | 26.92% | 43.17% | 71 (407) | 1,559 (683) |
+| Alchemy | 7,570 | 46.78% | 13.36% | 671 (45) | 1,862 (1) |
+| CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
 <!-- progress:end -->

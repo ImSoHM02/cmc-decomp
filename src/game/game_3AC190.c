@@ -491,9 +491,9 @@ s32 script_op_424590_3(void) {
                         temp.pos.z = actor->cur.pos.z;
                         temp.pos.w = actor->cur.pos.w;
                         temp.info->level = 1;
-                        battle_attack_calc(&D_004FE0E0.attackerState, (UnkActor *)&temp, actor, 0, 0);
-                        if (D_004FE0E0.attackerState.damage > 0) {
-                            D_004FE0E0.target = actor;
+                        battle_attack_calc(&g_attack.attackerState, (UnkActor *)&temp, actor, 0, 0);
+                        if (g_attack.attackerState.damage > 0) {
+                            g_attack.target = actor;
                             D_00503230.current = j;
                             D_00503230.selected = j;
                             g_selected_actor = j;
@@ -593,7 +593,7 @@ s32 script_op_424590_5(void) {
 
 s32 script_op_424590_6(void) {
     UnkAngleTable table = D_004245F0;
-    UnkActor *actor = D_004FE0E0.target;
+    UnkActor *actor = g_attack.target;
     igVec4f *src = (igVec4f *)func_002B0730((UnkPose *)actor);
     igVec4f rot;
     s32 index = g_script_data.step;
@@ -625,9 +625,9 @@ s32 script_op_424590_7(void) {
     temp.pos.z = target->cur.pos.z;
     temp.pos.w = target->cur.pos.w;
     temp.info->level = 1;
-    battle_attack_calc(&D_004FE0E0.attackerState, (UnkActor *)&temp, target, 0, 0);
-    if (D_004FE0E0.attackerState.damage > 0) {
-        D_004FE0E0.target = target;
+    battle_attack_calc(&g_attack.attackerState, (UnkActor *)&temp, target, 0, 0);
+    if (g_attack.attackerState.damage > 0) {
+        g_attack.target = target;
         D_00503230.current = D_00503230.selected;
         g_selected_actor = D_00503230.selected;
     }
@@ -1077,9 +1077,9 @@ s32 func_003B1040(void) {
 }
 
 s32 script_op_424660_0(void) {
-    UnkSlotState *state = &D_004FE0E0.attackerState;
-    D_004FE0E0.attacker = &g_board_actors[0];
-    D_004FE0E0.target = &g_board_actors[1];
+    AttackSideState *state = &g_attack.attackerState;
+    g_attack.attacker = &g_board_actors[0];
+    g_attack.target = &g_board_actors[1];
     g_selected_actor = 1;
     state->hit = 1;
     state->damage = 10;
@@ -1104,7 +1104,7 @@ extern "C" void func_0039AFA0(UnkActor *actor, u16 amount);
 
 s32 script_op_424660_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkSlotState *state = &D_004FE0E0.attackerState;
+    AttackSideState *state = &g_attack.attackerState;
     s32 which;
     if ((u16)flag_get_number(0x445, 2)) {
         g_script_data.pos += 1;
@@ -1112,7 +1112,7 @@ s32 script_op_424660_1(void) {
     }
     which = op[0];
     if (which == 0) {
-        UnkActor *actor = D_004FE0E0.attacker;
+        UnkActor *actor = g_attack.attacker;
         UnkActor *other;
         UnkActorInfo *otherInfo;
         UnkActorInfo *info;
@@ -1121,7 +1121,7 @@ s32 script_op_424660_1(void) {
             g_script_data.pos += 1;
             return 1;
         }
-        other = D_004FE0E0.target;
+        other = g_attack.target;
         if (other == NULL) {
             g_script_data.pos += 1;
             return 1;
@@ -1142,14 +1142,14 @@ s32 script_op_424660_1(void) {
         }
         g_selected_actor = actor - g_board_actors;
     } else if (which == 1) {
-        UnkActor *other = D_004FE0E0.attacker;
+        UnkActor *other = g_attack.attacker;
         UnkActor *actor;
         UnkCardExp *card;
         if (other == NULL) {
             g_script_data.pos += 1;
             return 1;
         }
-        actor = D_004FE0E0.target;
+        actor = g_attack.target;
         if (actor == NULL) {
             g_script_data.pos += 1;
             return 1;
@@ -1168,14 +1168,14 @@ s32 script_op_424660_1(void) {
         }
         g_selected_actor = actor - g_board_actors;
     } else if (which == 2) {
-        UnkActor *actor = D_004FE0E0.attacker;
+        UnkActor *actor = g_attack.attacker;
         if (actor == NULL) {
             g_script_data.pos += 1;
             return 1;
         }
         actor->unk15C = 0;
     } else if (which == 2) {
-        UnkActor *actor = D_004FE0E0.target;
+        UnkActor *actor = g_attack.target;
         if (actor == NULL) {
             g_script_data.pos += 1;
             return 1;
@@ -1196,7 +1196,7 @@ s32 script_op_424660_2(void) {
     }
     which = op[0];
     if (which == 0) {
-        UnkActor *actor = D_004FE0E0.attacker;
+        UnkActor *actor = g_attack.attacker;
         g_selected_actor = actor - g_board_actors;
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
@@ -1204,7 +1204,7 @@ s32 script_op_424660_2(void) {
             return 1;
         }
     } else if (which == 1) {
-        UnkActor *actor = D_004FE0E0.target;
+        UnkActor *actor = g_attack.target;
         g_selected_actor = actor - g_board_actors;
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
@@ -1228,9 +1228,9 @@ s32 script_op_424660_3(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 which = op[0];
     if (which == 0) {
-        g_selected_actor = D_004FE0E0.attacker - g_board_actors;
+        g_selected_actor = g_attack.attacker - g_board_actors;
     } else if (which == 1) {
-        g_selected_actor = D_004FE0E0.target - g_board_actors;
+        g_selected_actor = g_attack.target - g_board_actors;
     }
     actor = &g_board_actors[g_selected_actor];
     if (actor->info->exp < 100) {
@@ -1246,9 +1246,9 @@ s32 script_op_424660_4(void) {
     UnkActor *actor;
     s32 which = g_script_data.code[g_script_data.pos];
     if (which == 0) {
-        actor = D_004FE0E0.attacker;
+        actor = g_attack.attacker;
     } else if (which == 1) {
-        actor = D_004FE0E0.target;
+        actor = g_attack.target;
     } else if (which != 0) {
         actor = &g_board_actors[g_selected_actor];
     }

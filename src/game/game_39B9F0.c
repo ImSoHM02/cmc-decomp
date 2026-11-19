@@ -660,7 +660,7 @@ s32 script_op_424320_22(void) {
     actor->info->owner = 0;
     func_0038D180(actor, D_0050409A, 1);
     g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
-    D_004FE0E0.attacker = actor;
+    g_attack.attacker = actor;
     g_script_data.regs[2].w = 0;
     D_00503230.current = 0xB;
     D_004FE944 += 10.0f;
@@ -685,7 +685,7 @@ s32 script_op_424320_23(void) {
     actor->info->owner = 0;
     func_0038D180(actor, D_0050409E, 1);
     g_script_data.regs[1].w = func_00393950(actor, actor->info->id);
-    D_004FE0E0.target = actor;
+    g_attack.target = actor;
     g_script_data.regs[2].w = 0;
     D_00503230.current = 0xC;
     return 1;

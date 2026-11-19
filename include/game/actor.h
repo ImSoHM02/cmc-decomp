@@ -142,7 +142,7 @@ struct UnkActorBase {
     /* 0x078 */ u32 flags;
     /* 0x07C */ char pad07C[4];
     /* 0x080 */ UnkTransform prev;
-    /* 0x0B4 */ UnkTransform saved; /* script_op_4410D0_14 copies cur here */
+    /* 0x0B4 */ UnkTransform saved; /* script_op_actor_save_pose copies cur here */
     /* 0x0E8 */ igVec4f unkE8; /* D_00437420 turned by the actor's matrix (func_00377B90) */
     /* 0x0F8 */ igVec4f unkF8; /* turned by the matrix of func_002AFDA0 (func_003777F0) */
     /* 0x108 */ void *unk108[4];

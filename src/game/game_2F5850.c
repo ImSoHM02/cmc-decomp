@@ -75,11 +75,11 @@ void func_00303D40(u32 sound, f32 *pos, s32 a, f32 volume);
 s32 script_op_416000_0(void); s32 script_op_416000_1(void); s32 script_op_416000_2(void); s32 script_op_416000_3(void);
 s32 script_op_var_arith(void); s32 script_op_416000_5(void); s32 script_op_var_compare(void); s32 script_op_416000_7(void);
 s32 script_op_var_random(void); s32 script_op_416000_9(void); s32 script_op_416000_10(void); s32 script_op_416000_11(void);
-s32 script_op_416000_12(void); s32 func_002F6620(void); s32 func_002F6640(void); s32 script_op_416040_0(void);
+s32 script_op_416000_12(void); s32 func_002F6620(void); s32 script_op_event_window(void); s32 script_op_416040_0(void);
 s32 script_op_416040_1(void); s32 script_op_416040_2(void); s32 script_op_416040_3(void); s32 script_op_416040_4(void);
 s32 script_op_416040_5(void); s32 script_op_416040_6(void); s32 script_op_416040_7(void); s32 script_op_416040_8(void);
 s32 script_op_416040_9(void); s32 script_op_416040_10(void); s32 script_op_416040_11(void); s32 func_002F6D40(void);
-s32 func_002F6DD0(void); s32 script_op_416070_0(void); s32 script_op_416070_1(void); s32 script_op_416070_2(void);
+s32 script_op_audio(void); s32 script_op_416070_0(void); s32 script_op_416070_1(void); s32 script_op_416070_2(void);
 s32 script_op_416070_3(void); s32 script_op_416070_4(void); s32 script_op_416070_5(void); s32 script_op_416070_6(void);
 s32 script_op_416070_7(void); s32 script_op_416070_8(void); s32 script_op_416070_9(void); s32 script_op_416070_10(void);
 s32 script_op_416070_11(void); s32 script_op_416070_12(void); s32 script_op_416070_13(void); s32 script_op_416070_14(void);
@@ -479,7 +479,7 @@ s32 func_002F6620(void) {
 
 /* Calls the handler for the current sub-opcode (g_script_subop); the table is a local copy of
  * D_00416040, which is in the data the image keeps as assembly. */
-s32 func_002F6640(void) {
+s32 script_op_event_window(void) {
     s32 (*handlers[12])(void) = {
         script_op_416040_0, script_op_416040_1, script_op_416040_2, script_op_416040_3,
         script_op_416040_4, script_op_416040_5, script_op_416040_6, script_op_416040_7,
@@ -661,7 +661,7 @@ s32 func_002F6D40(void) {
     return 0x80;
 }
 
-s32 func_002F6DD0(void) {
+s32 script_op_audio(void) {
     return jtbl_00416070[g_script_data.args[0]]();
 }
 
@@ -1216,18 +1216,18 @@ s32 script_op_4160F0_0(void) {
     u8 group;
 
     if (flag_test(0x481)) {
-        if (D_004FE0E0.attacker->info->owner == 0) {
+        if (g_attack.attacker->info->owner == 0) {
             group = 0x30;
         } else {
             group = 0x31;
         }
     } else if (g_battle_state.vars.stage < 5) {
-        if (D_004FE0E0.attacker->info->owner == 0) {
+        if (g_attack.attacker->info->owner == 0) {
             group = 0x2E;
         } else {
             group = 0x2F;
         }
-    } else if (D_004FE0E0.attacker->info->owner == 0) {
+    } else if (g_attack.attacker->info->owner == 0) {
         group = 0x32;
     } else {
         group = 0x33;

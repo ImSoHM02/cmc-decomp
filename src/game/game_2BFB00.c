@@ -643,12 +643,12 @@ void func_002C1730(u8 code) {
         g_camera->unk2C1 = 0xFF;
         break;
     case 0xC1:
-        g_camera->unk2C0 = D_004FE0E0.attacker->entry;
-        g_camera->unk2C1 = D_004FE0E0.target->entry;
+        g_camera->unk2C0 = g_attack.attacker->entry;
+        g_camera->unk2C1 = g_attack.target->entry;
         break;
     case 0xC2:
-        g_camera->unk2C1 = D_004FE0E0.attacker->entry;
-        g_camera->unk2C0 = D_004FE0E0.target->entry;
+        g_camera->unk2C1 = g_attack.attacker->entry;
+        g_camera->unk2C0 = g_attack.target->entry;
         break;
     default:
         UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(code, 0)];

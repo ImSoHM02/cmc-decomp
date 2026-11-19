@@ -140,7 +140,7 @@ s32 func_00352650(void); s32 func_00352C20(MsgBuf *pkt); s32 func_00353190(void)
 
 s32 func_0034A070(MsgBuf *pkt, MsgBuf *text) {
     s32 msg;
-    UnkActor *actor = D_004FE0E0.attacker;
+    UnkActor *actor = g_attack.attacker;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     UnkActorInfo *info;
@@ -181,7 +181,7 @@ s32 func_0034A070(MsgBuf *pkt, MsgBuf *text) {
 
 s32 func_0034A210(MsgBuf *pkt, MsgBuf *text) {
     s32 msg;
-    UnkActor *actor = D_004FE0E0.target;
+    UnkActor *actor = g_attack.target;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     UnkActorInfo *info;
@@ -221,7 +221,7 @@ s32 func_0034A210(MsgBuf *pkt, MsgBuf *text) {
 }
 
 s32 func_0034A3B0(MsgBuf *pkt, MsgBuf *text) {
-    UnkActor *actor = D_004FE0E0.target;
+    UnkActor *actor = g_attack.target;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     s32 msg;
@@ -244,7 +244,7 @@ s32 func_0034A3B0(MsgBuf *pkt, MsgBuf *text) {
 
 s32 func_0034A4F0(MsgBuf *pkt, MsgBuf *text) {
     u16 width1;
-    UnkActor *actor = D_004FE0E0.target;
+    UnkActor *actor = g_attack.target;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     s32 msg;

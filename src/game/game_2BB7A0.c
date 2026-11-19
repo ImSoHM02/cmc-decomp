@@ -91,7 +91,7 @@ s32 script_op_415250_26(void); s32 script_op_415250_27(void); s32 script_op_4152
 s32 script_op_415250_30(void); s32 script_op_415250_31(void); s32 script_op_415250_32(void); s32 script_op_415250_33(void);
 s32 script_op_415250_34(void); s32 func_002BD3B0(void); s32 script_op_4152E0_0(void); s32 script_op_4152E0_1(void);
 s32 script_op_4152E0_2(void); s32 script_op_4152E0_3(void); s32 func_002BE190(void); s32 script_op_4152F0_0(void);
-s32 script_op_4152F0_1(void); s32 script_op_4152F0_2(void); s32 script_op_4152F0_3(void); s32 func_002BE200(void);
+s32 script_op_4152F0_1(void); s32 script_op_4152F0_2(void); s32 script_op_4152F0_3(void); s32 script_op_camera(void);
 s32 script_op_415300_0(void); s32 script_op_415300_1(void); s32 script_op_415300_2(void); s32 script_op_415300_3(void);
 s32 script_op_415300_4(void); s32 script_op_415300_5(void); s32 script_op_415300_6(void); s32 script_op_415300_7(void);
 s32 script_op_415300_8(void); s32 script_op_415300_9(void); s32 script_op_415300_10(void); s32 script_op_415300_11(void);
@@ -665,7 +665,7 @@ s32 script_op_4152F0_3(void) {
     return 1;
 }
 
-s32 func_002BE200(void) {
+s32 script_op_camera(void) {
     return jtbl_00415300[g_script_data.args[0]]();
 }
 

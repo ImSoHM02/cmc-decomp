@@ -100,7 +100,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `actors_update` | stores only in the original | fine | Our struct copy loops by word, the game copies the 12 floats and the flags: the same 0x34 bytes. |
 | `layer2d_unit_create` | `*slot` lost track | fine | The game keeps the allocation and ours stores the constructor's return, but `layer2d_unit_init` returns `this`. |
 | `card_sum_write`, `card_sum_check` | `?loop`, `?alt` | fine | Sum loop unrolled by 8; the sign-extended `xor` and the 0/1 return read. |
-| `script_op_4410D0_3` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
+| `script_op_jump_on_turn` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
 | `script_op_416070_1`, `script_op_416070_27` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
 | `script_op_416240_6` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
 | `light_set_alpha`, `anim_track_create_anim`, `func_0036FD50` | stack addresses | fine | Two locals in swapped slots. |
@@ -130,7 +130,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_415300_42`, `track_set_frame` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
 | `script_op_board_slots_move`, `func_00309F50` | `f0 at return` | fine | Assembly read; `func_00309F50` really returns the float. |
 | `script_op_415E00_1` | `f0 at return` | fine | Ours has the same `c.le.s` and branch. The `> 0.0f` that returns 0x81 is the game's. |
-| `script_op_4410D0_19` | `f0 at return` | fine | Status 0x81 on both sides. |
+| `script_op_actors_remove_all` | `f0 at return` | fine | Status 0x81 on both sides. |
 | `board_grid_resize` | stores through a walk | fine | Field copies, same offsets. |
 | `script_op_4174A0_27` | `and(0xff)` at an argument | fine | The game's `s1` is a `u8` too. |
 | `special_id_get`, `special_id_set` | `lt` against `ltu` | fine | The game's `u16` compares are signed on a zero-extended value. |

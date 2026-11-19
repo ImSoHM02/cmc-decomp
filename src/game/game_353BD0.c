@@ -1385,7 +1385,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359F40);
 s32 func_0035A050(MsgBuf *pkt) {
     UnkActor *attacker = &g_board_actors[D_00503230.current];
     UnkActor *target = &g_board_actors[D_00505220];
-    UnkSlotState hit;
+    AttackSideState hit;
     if (attacker->info->owner == 0) {
         pkt->data[pkt->writePos++] = 0;
     } else {

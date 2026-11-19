@@ -1329,13 +1329,13 @@ s32 script_op_4594B0_29(void) {
 }
 
 s32 script_op_4594B0_30(void) {
-    D_00503230.savedAttacker = D_004FE0E0.attacker;
-    D_00503230.savedTarget = D_004FE0E0.target;
+    D_00503230.savedAttacker = g_attack.attacker;
+    D_00503230.savedTarget = g_attack.target;
     return 1;
 }
 
 s32 script_op_4594B0_31(void) {
-    D_004FE0E0.attacker = D_00503230.savedAttacker;
-    D_004FE0E0.target = D_00503230.savedTarget;
+    g_attack.attacker = D_00503230.savedAttacker;
+    g_attack.target = D_00503230.savedTarget;
     return 1;
 }

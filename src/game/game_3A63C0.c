@@ -441,10 +441,10 @@ extern "C" s32 script_op_4243C0_27(void) {
         g_script_data.pos += (s16)(op[1] << 8 | op[0]);
         return 1;
     }
-    D_004FE0E0.attacker = actor;
+    g_attack.attacker = actor;
     g_script_data.pos += 2;
     g_selected_actor = next;
-    D_004FE0E0.target = &g_board_actors[next];
+    g_attack.target = &g_board_actors[next];
     return 1;
 }
 
@@ -574,10 +574,10 @@ s32 script_op_4243C0_34(void) {
     }
     flag_set_number(0x49F, 3, mode);
     if (kind == 0) {
-        D_004FE0E0.target = &g_board_actors[actor_resolve_code(0xF8, 0)];
+        g_attack.target = &g_board_actors[actor_resolve_code(0xF8, 0)];
         flag_set(0x4A3);
     } else {
-        D_004FE0E0.target = &g_board_actors[D_004933B0[0]];
+        g_attack.target = &g_board_actors[D_004933B0[0]];
         flag_clear(0x4A3);
     }
     switch (kind) {
@@ -887,7 +887,7 @@ extern "C" s32 script_op_4243C0_49(void) {
     extern s16 D_004FE116;
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
 
-    D_004FE0E0.attacker = actor;
+    g_attack.attacker = actor;
     if (D_0041AB90[Actor_cardRecordId(actor)].value == 6) {
         UnkActor *target;
         UnkCardDef *def;
@@ -900,7 +900,7 @@ extern "C" s32 script_op_4243C0_49(void) {
         } else {
             target = g_board_actors;
         }
-        D_004FE0E0.target = target;
+        g_attack.target = target;
         def = &D_0041AB90[Actor_cardRecordId(actor)];
         range = D_00423AC2[def->unk07].value;
         D_004FE120.bit0 = 1;

@@ -352,7 +352,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B9350);
 
 extern "C" {
 extern u8 D_0049BD87;
-void func_002A9A00(u8 arg0, u16 arg1);
+void scene_light_fade(u8 arg0, u16 arg1);
 }
 void func_003B9430(void) {
 }
@@ -385,7 +385,7 @@ s32 func_003B9450(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
         return func_003B9F20(owner, msg, value, time, t);
     case 8:
         if (time == 0) {
-            func_002A9A00(value, (s32)t);
+            scene_light_fade(value, (s32)t);
         }
         break;
     case 9:

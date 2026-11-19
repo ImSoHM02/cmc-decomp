@@ -448,7 +448,7 @@ s32 script_op_4157B0_33(void) {
     if (flag_test(0x43A) != 0) {
         g_script_data.regs[0].w = op[0];
         g_script_data.regs[2].w = actor->info->owner;
-        if (actor == D_004FE0E0.attacker) {
+        if (actor == g_attack.attacker) {
             g_script_data.regs[1].w = D_00504090.unk2;
         } else {
             UnkActorInfo *info = actor->info;
@@ -481,7 +481,7 @@ s32 script_op_4157B0_33(void) {
             if (id == 0x115) {
                 g_script_data.regs[1].w = (record[1] & 0xF) + 0x180;
             } else if (g_script_data.regs[0].w == 10) {
-                if (actor == D_004FE0E0.attacker) {
+                if (actor == g_attack.attacker) {
                     if (flag_test(0x481) != 0) {
                         D_00504090.unk2 = func_0039BA60(actor->info->id);
                     } else {
@@ -576,7 +576,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_36);
 
 #ifdef NON_MATCHING
 s32 func_002DB680(void) {
-    UnkActorInfo *info = D_004FE0E0.target->info;
+    UnkActorInfo *info = g_attack.target->info;
 
     if (info->bits10.bit3) {
         return 1;

@@ -159,7 +159,7 @@ void func_003060A0(UnkBattleObj *obj, u8 a);
 void func_003061A0(UnkBattleObj *obj, s16 x, s16 y, u16 c, s32 d);
 void func_00306310(UnkBattleObj *obj, const void *src, u32 size);
 void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
-void func_002A9A00(u8 arg0, u16 arg1);
+void scene_light_fade(u8 arg0, u16 arg1);
 bool func_002A9B80(void);
 void script_start(s32 which);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
@@ -233,7 +233,7 @@ extern "C" s32 script_op_script_select(void) {
         if (D_00486652 & 0x4000) {
             D_0048FF24 = file;
             D_0048FF2A = file - 1;
-            func_002A9A00(0, 10);
+            scene_light_fade(0, 10);
             g_script_data.step++;
             break;
         }

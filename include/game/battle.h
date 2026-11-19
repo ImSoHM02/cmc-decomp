@@ -7,14 +7,14 @@
 #include "game/message.h"
 
 /* The battle's shared state (docs/game-engine.md, "Event scripts" and "Battle actors"): the
- * attack in progress (attacker D_004FE0E0, target D_004FE0E4, a state block per side at
+ * attack in progress (attacker g_attack, target D_004FE0E4, a state block per side at
  * D_004FE10C/D_004FE128, the flags g_attack_flags) and the battle state block at g_battle_state. */
 
 /* A side's attack state (0x1C bytes): D_004FE10C for the attacker and D_004FE128 for the target.
  * battle_attack_calc_at computes an attack into it (the damage at 0x06), battle_attack_settle and
  * battle_attack_roll_hits update it from an actor's record. The split names some members on their own
  * (D_004FE112, D_004FE11E, D_004FE120; D_004FE13A, D_004FE13C). */
-typedef struct UnkSlotState {
+typedef struct AttackSideState {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ char pad02[2];
     /* 0x04 */ u16 unk04;
@@ -34,18 +34,18 @@ typedef struct UnkSlotState {
     /* 0x17 */ char pad17;
     /* 0x18 */ s16 unk18;
     /* 0x1A */ u16 unk1A;
-} UnkSlotState;
+} AttackSideState;
 
-/* The attack flags at g_attack_flags (battle_script_attack sets mode 3 and bit 2; script_op_4410D0_33 jumps on
+/* The attack flags at g_attack_flags (battle_script_attack sets mode 3 and bit 2; script_op_jump_on_attack_mode jumps on
  * the mode). */
-typedef struct UnkAttackFlags {
+typedef struct AttackFlags {
     u8 bit0 : 1;
     u8 bit1 : 1;
     u8 bit2 : 1;
     u8 side : 2;
     u8 mode : 2;
     u8 bit7 : 1;
-} UnkAttackFlags;
+} AttackFlags;
 
 /* The bits at UnkPlayer + 0x1C: script_op_battle_init clears bits 2-7 as one field. */
 typedef struct UnkPlayerBits {
@@ -353,38 +353,38 @@ extern UnkBattleSound D_0049BF58;
 /* The attack in progress, one object: attacker, target and two more actors (actor_resolve_code codes
  * 0xFC/0xFB), a state block per side, the flags. script_op_attack_setup stores the four actors in order
  * and script_op_attack_select swaps them pair by pair, which separate globals do not give. */
-typedef struct UnkAttack {
+typedef struct BattleAttack {
     /* 0x00 */ UnkActor *attacker;
     /* 0x04 */ UnkActor *target;
     /* 0x08 */ UnkActor *attacker2;
     /* 0x0C */ UnkActor *target2;
     /* 0x10 */ char pad10[0x1C];
-    /* 0x2C */ UnkSlotState attackerState;
-    /* 0x48 */ UnkSlotState targetState;
+    /* 0x2C */ AttackSideState attackerState;
+    /* 0x48 */ AttackSideState targetState;
     /* 0x64 */ s32 timer;
-    /* 0x68 */ UnkAttackFlags flags;
+    /* 0x68 */ AttackFlags flags;
     /* 0x69 */ UnkBits8 flags2;
     /* 0x6A */ u8 unk6A;
     /* 0x6B */ u8 count; /* the actors in order (script_op_415E10_21) */
     /* 0x6C */ char pad6C[4];
     /* 0x70 */ u8 order[0x20]; /* g_board_actors indices */
-    /* 0x90 */ UnkSlotState saved[32]; /* attackerState per entry of order (script_op_415E10_21) */
-    /* 0x410 */ UnkSlotState saved2[32]; /* targetState per entry */
+    /* 0x90 */ AttackSideState saved[32]; /* attackerState per entry of order (script_op_415E10_21) */
+    /* 0x410 */ AttackSideState saved2[32]; /* targetState per entry */
     /* 0x790 */ u8 index; /* the next entry of order */
-} UnkAttack;
+} BattleAttack;
 
-extern UnkAttack D_004FE0E0;
+extern BattleAttack g_attack;
 
 
 /* Computes an attack of `actor` on `target` from cell (x, z) into `state`. */
-void battle_attack_calc_at(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4, s16 x,
+void battle_attack_calc_at(AttackSideState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4, s16 x,
                    s16 z);
-void battle_attack_settle(UnkSlotState *state, UnkActor *actor);
+void battle_attack_settle(AttackSideState *state, UnkActor *actor);
 /* battle_attack_calc_at from the attacker's own cell. */
-void battle_attack_calc(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4);
+void battle_attack_calc(AttackSideState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4);
 /* battle_attack_roll_hits; the callers pass the attack id and 0, which it does not use. */
-void battle_attack_roll(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 attack, s32 arg4);
-void battle_attack_roll_hits(UnkSlotState *state, UnkActor *actor, UnkActor *other);
+void battle_attack_roll(AttackSideState *state, UnkActor *actor, UnkActor *other, s32 attack, s32 arg4);
+void battle_attack_roll_hits(AttackSideState *state, UnkActor *actor, UnkActor *other);
 
 #ifdef __cplusplus
 }
