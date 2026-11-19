@@ -1,3 +1,8 @@
+/* Messages and text windows (docs/game-engine.md 3.17): the byte streams
+ * that messages and command packets are written into, the message compiler and its control
+ * codes, the battle manager's message table (64 message groups, 64 text windows), the windows'
+ * layout and page waits, and the glyph sets that show the text as 2D-layer units. The object
+ * slot helpers at the start resolve the script's object references. */
 #include "common.h"
 #include "game/options.h"
 #include <string.h>
@@ -179,6 +184,8 @@ static inline void UnkTextBuf_putMarkedNumber(UnkTextBuf *buf, s8 base, u64 valu
     }
 }
 
+/* Returns the first empty object slot 0x30-0x3E of the battle manager, or 0xFF when all are
+ * taken (a script opcode in game_2F8650 stores it in a variable through func_0030A170). */
 #ifdef NON_MATCHING
 u8 func_0030A050(void) {
     UnkBattleMgr *mgr = D_004FDFD0;
@@ -200,6 +207,8 @@ u8 func_0030A050(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A050);
 #endif
 
+/* Resolves an object-reference byte: below 0x30 it is the id itself, 0x30-0x3F give 0xFF, and
+ * 0xF0-0xF7 return the id held in script variable 0-7. Anything else gives 0xFF. */
 s32 func_0030A0A0(s32 arg) {
     s32 id = (u8)arg;
 
@@ -230,6 +239,7 @@ s32 func_0030A0A0(s32 arg) {
     return 0xFF;
 }
 
+/* Stores the object id `arg` (only 0x30-0x3F) in script variable `slot` (0xF0-0xF7). */
 void func_0030A170(s32 arg, u16 slot) {
     s32 id = (u8)arg;
 
@@ -263,11 +273,13 @@ void func_0030A170(s32 arg, u16 slot) {
     }
 }
 
+/* Constructs a byte stream (clears it) and returns it. */
 UnkTextBuf *func_0030A220(UnkTextBuf *buf) {
     func_0030A2A0(buf);
     return buf;
 }
 
+/* Deleting destructor of a byte stream: frees it when `flags` > 0. Returns it. */
 UnkTextBuf *func_0030A250(UnkTextBuf *buf, s32 flags) {
     if (buf != NULL) {
         if ((s16)flags > 0) {
@@ -277,12 +289,14 @@ UnkTextBuf *func_0030A250(UnkTextBuf *buf, s32 flags) {
     return buf;
 }
 
+/* Zeroes a byte stream's data and its read and write positions. */
 void func_0030A2A0(UnkTextBuf *buf) {
     memset(buf->data, 0, sizeof(buf->data));
     buf->readPos = 0;
     buf->writePos = 0;
 }
 
+/* Appends 16 bits, low byte first, at the write position. */
 void func_0030A2E0(UnkTextBuf *buf, s32 arg) {
     u16 value = arg;
 
@@ -290,6 +304,7 @@ void func_0030A2E0(UnkTextBuf *buf, s32 arg) {
     buf->data[buf->writePos++] = value >> 8;
 }
 
+/* Appends the low 32 bits of `value`, low byte first. */
 void func_0030A320(UnkTextBuf *buf, u64 value) {
     buf->data[buf->writePos++] = value;
     buf->data[buf->writePos++] = value >> 8;
@@ -297,6 +312,8 @@ void func_0030A320(UnkTextBuf *buf, u64 value) {
     buf->data[buf->writePos++] = value >> 24;
 }
 
+/* Appends `value` in decimal through UnkTextBuf_putNumber: digit glyphs are `base` + digit, the
+ * width and padding come from `flags`. */
 #ifdef NON_MATCHING
 void func_0030A380(UnkTextBuf *buf, s8 base, u64 value, u16 flags) {
     UnkTextBuf_putNumber(buf, base, value, flags);
@@ -305,6 +322,7 @@ void func_0030A380(UnkTextBuf *buf, s8 base, u64 value, u16 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A380);
 #endif
 
+/* Appends `value` in decimal with the 16-bit code `mark` after the first digit. */
 #ifdef NON_MATCHING
 void func_0030A570(UnkTextBuf *buf, s8 base, u64 value, u16 flags, u16 mark) {
     UnkTextBuf_putMarkedNumber(buf, base, value, flags, mark);
@@ -313,6 +331,7 @@ void func_0030A570(UnkTextBuf *buf, s8 base, u64 value, u16 flags, u16 mark) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A570);
 #endif
 
+/* Appends `value` in decimal with digit bytes 1-10 (digit + 1, so no digit is a 0 byte). */
 #ifdef NON_MATCHING
 void func_0030A800(UnkTextBuf *buf, u64 value, u16 flags) {
     UnkTextBuf_putNumber(buf, 1, value, flags);
@@ -321,6 +340,7 @@ void func_0030A800(UnkTextBuf *buf, u64 value, u16 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A800);
 #endif
 
+/* func_0030A570 with digit bytes 1-10. */
 #ifdef NON_MATCHING
 void func_0030A9E0(UnkTextBuf *buf, u64 value, u16 flags, u16 mark) {
     UnkTextBuf_putMarkedNumber(buf, 1, value, flags, mark);
@@ -329,6 +349,8 @@ void func_0030A9E0(UnkTextBuf *buf, u64 value, u16 flags, u16 mark) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030A9E0);
 #endif
 
+/* Appends `value` in decimal with digit glyphs from 0x3F (the meaning of that glyph range is not
+ * known yet). */
 #ifdef NON_MATCHING
 void func_0030AC60(UnkTextBuf *buf, u64 value, u16 flags) {
     UnkTextBuf_putNumber(buf, 0x3F, value, flags);
@@ -337,8 +359,10 @@ void func_0030AC60(UnkTextBuf *buf, u64 value, u16 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030AC60);
 #endif
 
+/* A signed number variant of func_0030A380 (handbook 3.17); not worked out in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030AE40);
 
+/* Reads 16 bits, low byte first, at the read position and returns them. */
 u16 func_0030B240(UnkTextBuf *buf) {
     u16 value = 0;
     u16 high;
@@ -349,8 +373,12 @@ u16 func_0030B240(UnkTextBuf *buf) {
     return value;
 }
 
+/* Appends a number with colour codes, hexadecimal digits through the tables D_00441750 and
+ * D_00441770 (handbook 3.17); not worked out in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030B290);
 
+/* Compiles message bytes `src` (func_0030F7B0) and appends the compiled line without its end
+ * code. */
 #ifdef NON_MATCHING
 void func_0030B790(UnkTextBuf *buf, u8 *src) {
     void *mem = func_0014F420(sizeof(UnkTextLine));
@@ -371,6 +399,7 @@ void func_0030B790(UnkTextBuf *buf, u8 *src) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030B790);
 #endif
 
+/* Compiles message `n` of message group `group` and appends it, end code included. */
 #ifdef NON_MATCHING
 void func_0030B830(UnkTextBuf *buf, s32 group, s32 n, s32 arg3) {
     void *mem = func_0014F420(sizeof(UnkTextLine));
@@ -389,6 +418,7 @@ void func_0030B830(UnkTextBuf *buf, s32 group, s32 n, s32 arg3) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030B830);
 #endif
 
+/* Appends a position code: 0x11 and two 16-bit coordinates. */
 void func_0030B8F0(UnkTextBuf *buf, s32 xArg, s32 yArg) {
     s16 x = xArg;
     s16 y = yArg;
@@ -453,10 +483,13 @@ void func_0030B980(UnkTextBuf *buf, u16 style) {
     buf->data[buf->writePos++] = bits;
 }
 
+/* Appends the end code 0x1F. */
 void func_0030BB00(UnkTextBuf *buf) {
     buf->data[buf->writePos++] = 0x1F;
 }
 
+/* Steps the read position over one message (compiled to find its end) and returns where the
+ * message starts. */
 u8 *func_0030BB20(UnkTextBuf *buf) {
     u8 *src = &buf->data[buf->readPos];
     void *mem = func_0014F420(sizeof(UnkTextLine));
@@ -477,8 +510,10 @@ u8 *func_0030BB20(UnkTextBuf *buf) {
     return src;
 }
 
+/* Constructs the message table: no groups, no windows, a 0x88800-byte work buffer. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030BBE0);
 
+/* Deleting destructor of the message table: frees every group, every window and the work buffer. */
 UnkMsgTable *func_0030BC60(UnkMsgTable *table, s32 flags) {
     s32 i;
 
@@ -500,7 +535,8 @@ UnkMsgTable *func_0030BC60(UnkMsgTable *table, s32 flags) {
     return table;
 }
 
-UnkTextWindow *func_0030BD40(UnkMsgTable *table, s32 index, s32 x, s32 y) {
+/* Replaces text window `index` of the table with a new one built by func_0030C410; returns it. */
+UnkTextWindow *func_0030BD40(UnkMsgTable *table, s32 index, s32 width, s32 height) {
     void *mem;
     UnkTextWindow *win;
 
@@ -511,12 +547,13 @@ UnkTextWindow *func_0030BD40(UnkMsgTable *table, s32 index, s32 x, s32 y) {
     mem = func_0014F420(sizeof(UnkTextWindow));
     win = (UnkTextWindow *)mem;
     if (mem != NULL) {
-        win = func_0030C410((UnkTextWindow *)mem, x, y);
+        win = func_0030C410((UnkTextWindow *)mem, width, height);
     }
     table->windows[index] = win;
     return table->windows[index];
 }
 
+/* Deletes text window `index` of the table, if any, and clears its slot. */
 void func_0030BDC0(UnkMsgTable *table, s32 index) {
     if (table->windows[index] != NULL) {
         func_0030C4F0(table->windows[index], 1);
@@ -524,6 +561,8 @@ void func_0030BDC0(UnkMsgTable *table, s32 index) {
     table->windows[index] = NULL;
 }
 
+/* Copies message group `group` (`size` bytes from `src`) into pool memory, freeing the old one,
+ * and keeps `info` with it. Returns whether the memory was got. */
 bool func_0030BE00(UnkMsgTable *table, s32 group, void *src, u32 size, UnkMsgInfo info) {
     func_0030BEA0(table, group);
     table->groups[group] = (u8 *)func_00319640(D_004FE0B8, -2, size, 16);
@@ -532,6 +571,7 @@ bool func_0030BE00(UnkMsgTable *table, s32 group, void *src, u32 size, UnkMsgInf
     return !(table->groups[group] == NULL);
 }
 
+/* Frees message group `group`, if loaded, and clears its slot. */
 void func_0030BEA0(UnkMsgTable *table, s32 group) {
     u8 **slot = &table->groups[group];
 
@@ -541,6 +581,9 @@ void func_0030BEA0(UnkMsgTable *table, s32 group) {
     }
 }
 
+/* Returns message `n` of a group through the group's offset table (each offset counted from its
+ * own entry; 32-bit in group 15, 16-bit in the others) and puts the distance to message `n + 1`
+ * in `size`. It reads the battle manager's table, not `table`. */
 u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size) {
     u8 *data = D_004FDFD0->msgs->groups[(u8)group];
 
@@ -563,8 +606,10 @@ u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size) {
     }
 }
 
+/* Not worked out yet: func_0030F040 calls it with the message table and a window. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030BFD0);
 
+/* Runs func_0030CC60 (the per-frame window step) on every window of the table. */
 void func_0030C3B0(UnkMsgTable *table) {
     s32 i;
 
@@ -575,8 +620,9 @@ void func_0030C3B0(UnkMsgTable *table) {
     }
 }
 
+/* Constructs a text window: the two lines, the byte stream and a glyph set built for its size. */
 #ifdef NON_MATCHING
-UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 x, s32 y) {
+UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 width, s32 height) {
     UnkGlyphSet *glyphs;
 
     func_0030F6E0(&win->line);
@@ -588,13 +634,13 @@ UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 x, s32 y) {
     win->scaleX = 0x100;
     win->scaleY = 0x100;
     win->unk1A38 = 1.0f;
-    win->width = x;
-    win->height = y;
+    win->width = width;
+    win->height = height;
     win->speed = 1.0f;
     win->flags |= 2;
     glyphs = (UnkGlyphSet *)func_0014F420(sizeof(UnkGlyphSet));
     if (glyphs != NULL) {
-        glyphs = func_00310DB0(glyphs, x, y);
+        glyphs = func_00310DB0(glyphs, width, height);
     }
     win->glyphs = glyphs;
     return win;
@@ -603,6 +649,8 @@ UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 x, s32 y) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030C410);
 #endif
 
+/* Deleting destructor of a text window: deletes its glyph set, stream and lines, frees it when
+ * `flags` > 0. Returns it. */
 UnkTextWindow *func_0030C4F0(UnkTextWindow *win, s32 flags) {
     if (win != NULL) {
         if (win->glyphs != NULL) {
@@ -618,9 +666,10 @@ UnkTextWindow *func_0030C4F0(UnkTextWindow *win, s32 flags) {
     return win;
 }
 
+/* Resets a text window: drawing position, the two lines and the glyphs. */
 void func_0030C580(UnkTextWindow *win) {
-    win->unk1A28 = 0;
-    win->unk1A2A = 0;
+    win->textX = 0;
+    win->textY = 0;
     win->unk1A38 = 1.0f;
     win->unk1A34 = 1.0f;
     win->unk1A44 = 0;
@@ -629,14 +678,17 @@ void func_0030C580(UnkTextWindow *win) {
     func_00311D40(win->glyphs);
 }
 
+/* Shows `text` in a window: resets it and compiles the text into the first line (NULL keeps the
+ * current one), lays it out into the second line (func_0030FB00, func_0030C750) and sets the
+ * drawing start, centred vertically with window flag 8. */
 #ifdef NON_MATCHING
 void func_0030C5D0(UnkTextWindow *win, u8 *text) {
     UnkMsgTable *msgs;
     s32 i;
 
     if (text != NULL) {
-        win->unk1A28 = 0;
-        win->unk1A2A = 0;
+        win->textX = 0;
+        win->textY = 0;
         win->unk1A38 = 1.0f;
         win->unk1A34 = 1.0f;
         win->unk1A44 = 0;
@@ -657,28 +709,32 @@ void func_0030C5D0(UnkTextWindow *win, u8 *text) {
     win->buf.readPos = win->buf.savedPos;
     func_0030C750(win);
     win->unk1A34 = 1.0f;
-    win->unk1A28 = win->x;
-    win->unk1A2A = win->y;
+    win->textX = win->x;
+    win->textY = win->y;
     if (win->flags & 8) {
-        win->unk1A2A = func_0030F600(win);
+        win->textY = func_0030F600(win);
     }
     win->bit0 = 0;
     win->timer = 0.0f;
     win->b54_1 = 0;
-    win->unk1A40 = 60.0f + (f32)(win->glyphs->unk18 << 3);
+    win->timerMax = 60.0f + (f32)(win->glyphs->unk18 << 3);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030C5D0);
 #endif
 
+/* Returns whether the byte at `p` is the end code 0x1F. */
 s32 func_0030C740(u8 *p) {
     return *p == 0x1F;
 }
 
+/* Called by func_0030C5D0 after the layout; not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030C750);
 
+/* The per-frame step of a text window (func_0030C3B0 runs it on every window); not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030CC60);
 
+/* Returns whether the window's laid-out line is at a page end (0x1F) or line end (0x1E). */
 s32 func_0030E880(UnkTextWindow *win) {
     s32 c = win->line2.data[win->line2.start];
 
@@ -688,6 +744,9 @@ s32 func_0030E880(UnkTextWindow *win) {
     return 0;
 }
 
+/* Waits at the end of a page: returns 1 once the page is over and the player moves on (button
+ * 0x800 held or 0x4000 pressed after a short time, or a skip option), resetting the window when
+ * `reset`; otherwise advances the window's timer and returns 0. Handbook 3.17. */
 s32 func_0030E8B0(UnkTextWindow *win, s32 reset) {
     s32 i = 0;
     UnkBattleMgr *mgr = D_004FDFD0;
@@ -706,8 +765,8 @@ s32 func_0030E8B0(UnkTextWindow *win, s32 reset) {
             ((D_00486810->pressed & 0x4000) && win->timer >= D_0049339C)) {
             win->bit0 = 0;
             if (reset) {
-                win->unk1A28 = 0;
-                win->unk1A2A = 0;
+                win->textX = 0;
+                win->textY = 0;
                 win->unk1A38 = 1.0f;
                 win->unk1A34 = 1.0f;
                 win->unk1A44 = 0;
@@ -725,7 +784,7 @@ s32 func_0030E8B0(UnkTextWindow *win, s32 reset) {
             }
             return 1;
         }
-        if (win->timer < win->unk1A40 || win->timer < 30.0f) {
+        if (win->timer < win->timerMax || win->timer < 30.0f) {
             win->timer += D_0049339C;
         }
         if (func_0030EB60(win) && !func_0030EB80(win)) {
@@ -736,16 +795,20 @@ s32 func_0030E8B0(UnkTextWindow *win, s32 reset) {
     return 0;
 }
 
+/* Returns state bit 6 of the window (with bit 7, func_0030E8B0 marks the owner object). */
 s32 func_0030EB60(UnkTextWindow *win) {
     return win->bit6 != 0;
 }
 
+/* Returns state bit 7 of the window. */
 s32 func_0030EB80(UnkTextWindow *win) {
     return win->bit7 != 0;
 }
 
+/* Measures one line of text from `p` and returns its width; `end` gets the code that ended it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030EBA0);
 
+/* Returns the width of the widest line of a text, up to code 0, 0x1E or 0x1F. */
 s32 func_0030EFB0(UnkTextWindow *win, u8 *p) {
     s32 max = 0;
     u8 *cur = p - 1;
@@ -760,6 +823,8 @@ s32 func_0030EFB0(UnkTextWindow *win, u8 *p) {
     return max;
 }
 
+/* Steps through a laid-out line reading the window's stream and speed codes (0x1B, 0x1C); not
+ * worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F040);
 
 /* The length of a compiled line up to its end code, counting the end. The window's stream
@@ -843,6 +908,7 @@ s32 func_0030F440(UnkTextWindow *win, u8 *p) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F440);
 #endif
 
+/* Returns the x that centres the window's text: ((width - extent) >> 1 << 8) / scaleX. */
 #ifdef NON_MATCHING
 s32 func_0030F5A0(UnkTextWindow *win) {
     s32 x = win->width;
@@ -854,6 +920,7 @@ s32 func_0030F5A0(UnkTextWindow *win) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F5A0);
 #endif
 
+/* Returns the y that centres the window's text (the same on the height). */
 #ifdef NON_MATCHING
 s32 func_0030F600(UnkTextWindow *win) {
     s32 y = win->height;
@@ -865,24 +932,27 @@ s32 func_0030F600(UnkTextWindow *win) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F600);
 #endif
 
-void func_0030F660(UnkTextWindow *win, s32 x, s32 y) {
+/* Resizes a window: a new glyph set twice as wide, then the text laid out again.
+ * Stores the new width and height first. */
+void func_0030F660(UnkTextWindow *win, s32 width, s32 height) {
     void *mem;
     UnkGlyphSet *glyphs;
 
     if (win->glyphs != NULL) {
         func_00311340(win->glyphs, 1);
     }
-    win->width = x;
-    win->height = y;
+    win->width = width;
+    win->height = height;
     mem = func_0014F420(sizeof(UnkGlyphSet));
     glyphs = (UnkGlyphSet *)mem;
     if (mem != NULL) {
-        glyphs = func_00310DB0((UnkGlyphSet *)mem, x * 2, y);
+        glyphs = func_00310DB0((UnkGlyphSet *)mem, width * 2, height);
     }
     win->glyphs = glyphs;
     func_0030C5D0(win, NULL);
 }
 
+/* Constructs a text line (cleared) and returns it. */
 UnkTextLine *func_0030F6E0(UnkTextLine *line) {
     memset(line, 0, sizeof(line->data));
     line->end = 0;
@@ -890,6 +960,7 @@ UnkTextLine *func_0030F6E0(UnkTextLine *line) {
     return line;
 }
 
+/* Deleting destructor of a text line: frees it when `flags` > 0. Returns it. */
 UnkTextLine *func_0030F720(UnkTextLine *line, s32 flags) {
     if (line != NULL) {
         if ((s16)flags > 0) {
@@ -899,12 +970,15 @@ UnkTextLine *func_0030F720(UnkTextLine *line, s32 flags) {
     return line;
 }
 
+/* Clears a text line: data, start and end. */
 void func_0030F770(UnkTextLine *line) {
     memset(line, 0, sizeof(line->data));
     line->end = 0;
     line->start = 0;
 }
 
+/* Compiles message bytes `src` into `line` (control codes resolved, the 0x16 random choice made,
+ * the 0x17 flag test taken) and returns the compiled length; -1 when `src` ends with 0. */
 #ifdef NON_MATCHING
 s32 func_0030F7B0(UnkTextLine *line, u8 *src) {
     u8 *dst = &line->data[line->end];
@@ -1018,10 +1092,15 @@ s32 func_0030F7B0(UnkTextLine *line, u8 *src) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030F7B0);
 #endif
 
+/* Lays a compiled line out into the form a window shows (its second line), with longer codes;
+ * `arg1` is the window's index in the message table. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030FB00);
 
+/* Constructs a glyph set for a width and height: a q_ image of 0x16C-byte glyph records in pool
+ * memory. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_00310DB0);
 
+/* Deleting destructor of a glyph set. Returns it. */
 UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags) {
     if (set != NULL) {
         func_00311D40(set);
@@ -1041,8 +1120,11 @@ UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags) {
     return set;
 }
 
+/* Not worked out yet (glyph sets). */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_003113E0);
 
+/* Makes a 2D-layer unit for glyph `key` under `parent` in the last free slot and adds its index
+ * to the set's list. Returns the unit index. */
 s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, UnkChannel *color) {
     s32 index;
     s32 *k;
@@ -1063,6 +1145,7 @@ s32 func_00311C20(UnkGlyphSet *set, s32 key, UnkUnit *parent, UnkChannel *color)
     return index;
 }
 
+/* Clears the set's glyph records and frees its layer units. */
 #ifdef NON_MATCHING
 void func_00311D40(UnkGlyphSet *set) {
     UnkGlyphNode *node;
@@ -1096,6 +1179,7 @@ void func_00311D40(UnkGlyphSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_00311D40);
 #endif
 
+/* Shows or hides every layer unit of the set. */
 void func_00311E40(UnkGlyphSet *set, u8 on) {
     UnkGlyphNode *node;
 
@@ -1144,6 +1228,7 @@ void func_00311EB0(UnkUnit *unit, UnkGlyphSet *set, s32 x, s32 y, s32 arg4) {
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_00311EB0);
 #endif
 
+/* Places every glyph unit of the window's set at the unit's x - 12, y - 13 (func_00311EB0). */
 void func_003120B0(UnkTextWindow *win) {
     UnkGlyphSet *set = win->glyphs;
     UnkGlyphNode *node;

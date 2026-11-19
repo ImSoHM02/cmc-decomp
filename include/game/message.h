@@ -60,8 +60,8 @@ typedef struct UnkTextWindow {
     /* 0x1A20 */ s16 x;
     /* 0x1A22 */ s16 y;
     /* 0x1A24 */ char pad1A24[4];
-    /* 0x1A28 */ s16 unk1A28;
-    /* 0x1A2A */ s16 unk1A2A;
+    /* 0x1A28 */ s16 textX; /* where the text starts: x, y at layout (func_0030C5D0), 0 at reset */
+    /* 0x1A2A */ s16 textY; /* func_0030F600 when flags & 8 (centred) */
     /* 0x1A2C */ s16 width;
     /* 0x1A2E */ s16 height;
     /* 0x1A30 */ u16 scaleX; /* 0x100 at creation */
@@ -69,7 +69,7 @@ typedef struct UnkTextWindow {
     /* 0x1A34 */ f32 unk1A34;
     /* 0x1A38 */ f32 unk1A38;
     /* 0x1A3C */ f32 timer; /* func_0030E8B0 advances it by the frame time */
-    /* 0x1A40 */ f32 unk1A40;
+    /* 0x1A40 */ f32 timerMax; /* func_0030E8B0 stops the timer at the larger of this and 30 */
     /* 0x1A44 */ s16 unk1A44;
     /* 0x1A46 */ char pad1A46[6];
     /* 0x1A4C */ f32 speed;
@@ -139,13 +139,13 @@ u8 *func_0030BB20(UnkTextBuf *buf);
  * ruling). So are func_0030A050, func_0030A0A0 and func_0030A170 (game_2F8650 narrows to u8). */
 UnkMsgTable *func_0030BBE0(UnkMsgTable *table);
 UnkMsgTable *func_0030BC60(UnkMsgTable *table, s32 flags);
-UnkTextWindow *func_0030BD40(UnkMsgTable *table, s32 index, s32 x, s32 y);
+UnkTextWindow *func_0030BD40(UnkMsgTable *table, s32 index, s32 width, s32 height);
 void func_0030BDC0(UnkMsgTable *table, s32 index);
 void func_0030BEA0(UnkMsgTable *table, s32 group);
 void func_0030C3B0(UnkMsgTable *table);
 
 /* Text windows. */
-UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 x, s32 y);
+UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 width, s32 height);
 UnkTextWindow *func_0030C4F0(UnkTextWindow *win, s32 flags);
 void func_0030C580(UnkTextWindow *win);
 void func_0030C5D0(UnkTextWindow *win, u8 *text);
@@ -162,7 +162,7 @@ s32 func_0030F040(UnkTextWindow *win, u8 *p);
 s32 func_0030F440(UnkTextWindow *win, u8 *p);
 s32 func_0030F5A0(UnkTextWindow *win);
 s32 func_0030F600(UnkTextWindow *win);
-void func_0030F660(UnkTextWindow *win, s32 x, s32 y);
+void func_0030F660(UnkTextWindow *win, s32 width, s32 height);
 
 /* Text lines. */
 UnkTextLine *func_0030F6E0(UnkTextLine *line);
