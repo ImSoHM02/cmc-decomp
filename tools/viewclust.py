@@ -426,7 +426,7 @@ class Parser:
         top = re.sub(r"^\s*#.*$", " ", top, flags=re.M)
         # Globals.
         for m in re.finditer(r"(?:^|(?<=[;}{]))\s*(?:extern\s+(?:\"C\"\s+)?)?(static\s+)?(?:const\s+)?"
-                             r"(?:struct\s+|union\s+|class\s+)?(\w+(?:<\w+>)?)\s*((?:\*\s*)*)\s*(\w+)\s*"
+                             r"(?:struct\s+|union\s+|class\s+)?(\w+(?:<\w+>)?)(?=[\s*])\s*((?:\*\s*)*)\s*(\w+)\s*"
                              r"((?:\[[^\]]*\]\s*)*)\s*(?:=[^;]*)?;", top):
             stat, typ, ptr, name = m.group(1), m.group(2), m.group(3).count("*"), m.group(4)
             if typ in ("return", "typedef", "struct", "union", "class", "extern", "else") or name in ("void",):
@@ -437,7 +437,7 @@ class Parser:
             gtypes[m.group(4)] = (typ, ptr + (1 if m.group(5).strip() else 0))
         # Functions (prototypes and definitions).
         for m in re.finditer(r"(?:^|(?<=[;}{]))\s*(?:extern\s+(?:\"C\"\s+)?)?(?:static\s+)?(?:inline\s+)?(?:const\s+)?"
-                             r"(\w+(?:<\w+>)?)\s*((?:\*\s*)*)\s*([\w:]+)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:const\s*)?[;{]",
+                             r"(\w+(?:<\w+>)?)(?=[\s*])\s*((?:\*\s*)*)\s*([\w:]+)\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(?:const\s*)?[;{]",
                              top):
             rtyp, rptr, fname, params = m.group(1), m.group(2).count("*"), m.group(3), m.group(4)
             if rtyp in ("return", "typedef", "else", "new", "delete") or fname in ("if", "while", "for", "switch", "sizeof"):
@@ -511,6 +511,25 @@ def named(f):
     return not is_pad(f) and not re.match(r"^unk_?[0-9A-Fa-f]+$", f.name) and not re.match(r"^(field|f)_?[0-9A-Fa-f]+$", f.name)
 
 
+def holds(outer, inner):
+    """inner lies inside outer, an array or embedded struct, at a place it can be: an array of
+    scalars or pointers holds only fields of its element width at element boundaries."""
+    if not (outer.arr or outer.size > 8):
+        return False
+    if not (outer.off <= inner.off and inner.off + inner.size <= outer.off + outer.size):
+        return False
+    if outer.arr:
+        n = 1
+        for d in outer.arr:
+            if not d:
+                return True
+            n *= d
+        elem = outer.size // n
+        if elem <= 8:
+            return (inner.off - outer.off) % elem == 0 and inner.size % elem == 0
+    return True
+
+
 def conflicts(a, b, hard_only=False):
     """Field pairs of views a and b that overlap with different offsets or widths."""
     out = []
@@ -523,9 +542,9 @@ def conflicts(a, b, hard_only=False):
                     continue
                 # An array or embedded struct holding a smaller field at an offset inside it is fine
                 # when the element width matches.
-                if (x.arr or x.size > 8) and x.off <= y.off and y.off + y.size <= x.off + x.size:
+                if holds(x, y):
                     continue
-                if (y.arr or y.size > 8) and y.off <= x.off and x.off + x.size <= y.off + y.size:
+                if holds(y, x):
                     continue
                 out.append((x, y))
     return out
@@ -592,6 +611,13 @@ def cluster(p, use_fields=True, use_notes=True, max_poly=2, base_by_size=True):
         if key[0] in ("param", "ret") and any(it[1].key in base for it in lst) \
                 and len({it[1].key for it in lst}) > 1:
             hints.append((f"{key[0]}:{'/'.join(str(k) for k in key[1:])} (base type)",
+                          list({it[1].key: it[1] for it in lst}.values())))
+            continue
+        # Mangled engine (Alchemy) functions and classes derived from an engine class take a base
+        # (igObject, igNode) of many objects: hints only.
+        if key[0] in ("param", "ret") and len({it[1].key for it in lst}) > 1 and \
+                ("__" in key[1] or any(it[1].base for it in lst)):
+            hints.append((f"{key[0]}:{'/'.join(str(k) for k in key[1:])} (engine class)",
                           list({it[1].key: it[1] for it in lst}.values())))
             continue
         bylevel = defaultdict(list)
