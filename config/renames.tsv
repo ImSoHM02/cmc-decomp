@@ -2774,3 +2774,42 @@ func_002B28A0	cam_add_distance	function	read18	adds to the camera's orbit distan
 func_002B4920	cam_stop_anims	function	read18	stops the camera animations
 D_004869B8	g_light_set	data	read18	the scene light set the light opcodes edit
 func_00326870	scene_set_clear_color	function	read18	sets the screen clear colour
+# read18, 2026-11-20
+func_002BFC30	cam_state_copy	function	read18	copies a camera's pose (func_002BFCB0), look-at target (0x74) and distance (0x84); restores g_camera's saved copy at 0x234
+func_002BFC80	vec4_copy	function	read18	copies four floats from src to dst and returns dst
+func_002BFCB0	pose_copy	function	read18	copies a pose's 12 floats, its flags at 0x30 and its matrix at 0x34 (func_001D9F90), returns dst
+script_op_415300_21	script_op_camera_anim_flags	function	read18	func_0036CF60(op[0..3], (s8)op[4]): sets, adds or clears the flags of the current node's g_cam_anims entry
+script_op_415300_22	script_op_camera_anim_wait	function	read18	returns 0x80 (wait) until the current node's g_cam_anims clip index (0x04) reaches op[0]
+script_op_415300_23	script_op_camera_turn_corner	function	read18	turns g_camera's y angle to one of four diagonals (operand 0x10/0x20/0x40/other) over 60 frames, mode 5 then 11; handbook
+script_op_415300_28	script_op_camera_move_to_state	function	read18	reads camera state op[0]'s view (cam_anim_get_view) and moves the masked fields of g_camera there over a time; handbook (game57)
+script_op_415300_30	script_op_camera_select_node	function	read18	func_002B4B90(g_camera_nodes, op[0]) only
+script_op_415300_34	script_op_camera_move_target	function	read18	func_002B2810(g_camera, point from three s16 operands, time, mode): moves the look-at target at 0x74
+script_op_415300_35	script_op_camera_turn	function	read18	m2c: angles in thousandths of a radian (absolute, or added to the current with low mask bits), wrapped the short way, func_002B0DA0(g_camera)
+script_op_415300_36	script_op_camera_set_distance	function	read18	func_002B2860(g_camera, s16 op[0..1], time, mode): animates the distance at 0x84
+script_op_415300_37	script_op_camera_set_fov	function	read18	func_002B2C00: animates the node angle at 0x150 (operand in degrees), the first argument of the projection rebuild func_002B3060
+script_op_415300_38	script_op_camera_stop	function	read18	func_002B4920(g_camera): drops every running animation of the camera's bytes and clears flags 0x102
+script_op_415300_42	script_op_camera_anim_time	function	read18	op[0] 0: sets the current g_cam_anims entry's position (0x90) to op frames in ns; 1: its end (func_0036CFD0)
+script_op_415300_43	script_op_camera_anim_speed	function	read18	sets the current g_cam_anims entry's speed (0xA8, game_3654B0's field name) to operand * 10
+script_op_415300_45	script_op_camera_shift_target	function	read18	func_002B2810 to g_camera's target (0x74) plus an s16 offset in tenths
+script_op_415300_46	script_op_camera_mode_store	function	read18	stores op[0] in g_board byte 0x46 (next camera mode)
+script_op_415300_47	script_op_camera_mode_apply	function	read18	copies g_board 0x46 to 0x45; with op[0] != 0 calls camera_set_state(mode, 0)
+script_op_415300_48	script_op_camera_store_var	function	read18	stores a camera node's y angle (thousandths of a radian, made positive) or distance (0x84) in g_script_vars[op[0]]
+script_op_415300_49	script_op_camera_target_actor	function	read18	func_002B2810 to actor op[0]'s position plus an s16 offset, 0.4 higher
+script_op_415300_51	script_op_camera_apply_preset	function	read18	cam_anim_find_camera(op[0]): by op[1] bits sets the node angle (degrees), 0x154 and 0x158 from the preset
+script_op_415300_52	script_op_camera_turn_side	function	read18	turns g_camera's y angle to one of four diagonals by op[0] 0-3 (func_002B0870, time, mode)
+script_op_415300_53	script_op_camera_add_distance	function	read18	func_002B28A0(g_camera, time, mode, s16 delta): the distance at 0x84 relative
+script_op_415300_54	script_op_camera_target_actor_cell	function	read18	func_002B2810 to actor op[0]'s x/z, y = 0.4 + 1.25 * its cell height (types13)
+func_002C25C0	board_cell_height_at	function	read18	the height byte of g_board's cell under a world position (func_002C2630)
+func_002C2630	board_cell_index_at	function	read18	x / 10 + z / 10 * width of the current grid (sizes[size]): the cell index under a position
+func_002C1730	cam_set_focus_actors	function	read18	stores the stage entries (actor 0x74) of up to two actors in g_camera 0x2C0/0x2C1, which game_36DCC0's states read
+func_002C26E0	script_op_camera_node	function	read18	dispatcher of jtbl_004153F0 by g_script_subop: its handlers reset, switch on, shape, flag and colour the camera nodes
+script_op_4153F0_0	script_op_camera_reset_nodes	function	read18	for all six nodes: no points, flags 0x10000, on only for node 0, state 5 for the others
+script_op_4153F0_1	script_op_camera_enable	function	read18	func_002B2B40(g_camera, op[0] != 0)
+script_op_4153F0_2	script_op_camera_set_points	function	read18	func_002B31D0(g_camera, op[0] 2D points of s16 pairs, time, mode)
+script_op_4153F0_3	script_op_camera_set_flags	function	read18	sets or clears (op[2]) the 16 bits op[0..1] in the high half of g_camera's flags (func_002B2B70)
+func_002C3210	script_op_light	function	read18	dispatcher of jtbl_00415410 by g_script_subop: handlers 6 and 8 act on the light set D_004869B8, 7 sets the clear colour; the rest skip operands
+script_op_415410_6	script_op_light_remove	function	read18	func_00326140(D_004869B8, op[0]) removes a light; 0xFF removes all 64 but g_board 0x40's
+script_op_415410_7	script_op_set_clear_color	function	read18	func_00326870 writes the RGB operand to g_scene's clear colour
+script_op_415410_8	script_op_light_set_color	function	read18	func_003255E0 on light g_board 0x40 of D_004869B8 with the RGB operand
+UnkCamState	CamPose	type	read18	g_camera's pose, look-at target (0x74) and distance (0x84); current at 0x000, saved at 0x234 (game_2BFB00 only)
+UnkCamPreset	CamPreset	type	read18	the record cam_anim_find_camera returns: an angle in degrees at 0x2C, the values for 0x154/0x158 (game_2BFB00 only)
