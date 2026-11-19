@@ -8,6 +8,16 @@
 #include "alchemy/igLightStateAttr.h"
 #include "game/track.h"
 #include "game/battle.h"
+#include "alchemy/igNode.h"
+#include "alchemy/igGraphPath.h"
+
+extern "C" {
+u32 strlen(const char *s);
+int strncmp(const char *a, const char *b, u32 n);
+int atoi(const char *s);
+igNode *func_00213E60(igGraphPath *path);
+s32 func_00333160(igGraphPath **a, igGraphPath **b);
+}
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -931,7 +941,27 @@ igObject *clip_object(Clip *clip, s32 index) {
     return clip->refs->data[index]._ptr;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333160);
+/* The camera paths' sort order (func_00333260 sorts with it): by the number after "Camera" in
+ * the name of each path's last node, a name without the prefix as 0x7FFFFFFF; true when the
+ * first path's number is the larger. The second prefix test reads the first path's name again,
+ * as the game does. */
+s32 func_00333160(igGraphPath **a, igGraphPath **b) {
+    u32 len = strlen("Camera");
+    igGraphPath *pathB = *b;
+    igNode *node;
+    const char *nameA;
+    const char *nameB;
+    s32 numA;
+    s32 numB;
+
+    node = func_00213E60(*a);
+    nameA = node->_name._string ? node->_name._string : "";
+    node = func_00213E60(pathB);
+    nameB = node->_name._string ? node->_name._string : "";
+    numA = strncmp(nameA, "Camera", len) ? 0x7FFFFFFF : atoi(nameA + len);
+    numB = strncmp(nameA, "Camera", len) ? 0x7FFFFFFF : atoi(nameB + len);
+    return numA > numB;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
 
