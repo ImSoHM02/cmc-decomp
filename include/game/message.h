@@ -38,7 +38,7 @@ typedef struct UnkGlyphSet {
     /* 0x0C */ s32 headerSize;
     /* 0x10 */ s32 count;
     /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
+    /* 0x18 */ s32 used; /* glyph records filled (func_003113E0); the page wait grows with it */
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
     /* 0x24 */ s32 unk24;
@@ -60,16 +60,16 @@ typedef struct UnkTextWindow {
     /* 0x1A20 */ s16 x;
     /* 0x1A22 */ s16 y;
     /* 0x1A24 */ char pad1A24[4];
-    /* 0x1A28 */ s16 unk1A28;
-    /* 0x1A2A */ s16 unk1A2A;
+    /* 0x1A28 */ s16 textX; /* where the text starts: x, y at layout (func_0030C5D0), 0 at reset */
+    /* 0x1A2A */ s16 textY; /* func_0030F600 when flags & 8 (centred) */
     /* 0x1A2C */ s16 width;
     /* 0x1A2E */ s16 height;
     /* 0x1A30 */ u16 scaleX; /* 0x100 at creation */
     /* 0x1A32 */ u16 scaleY;
-    /* 0x1A34 */ f32 unk1A34;
-    /* 0x1A38 */ f32 unk1A38;
+    /* 0x1A34 */ f32 lineScale;  /* the largest glyph scale on the line (codes 0x1B, 0x1C; func_0030F040) */
+    /* 0x1A38 */ f32 glyphScale; /* scale of the next glyphs, code 0x1B sets it (value / 10) */
     /* 0x1A3C */ f32 timer; /* func_0030E8B0 advances it by the frame time */
-    /* 0x1A40 */ f32 unk1A40;
+    /* 0x1A40 */ f32 timerMax; /* func_0030E8B0 stops the timer at the larger of this and 30 */
     /* 0x1A44 */ s16 unk1A44;
     /* 0x1A46 */ char pad1A46[6];
     /* 0x1A4C */ f32 speed;
@@ -80,7 +80,9 @@ typedef struct UnkTextWindow {
     /* 0x1A50 */ u8 bit5 : 1;
     /* 0x1A50 */ u8 bit6 : 1;
     /* 0x1A50 */ u8 bit7 : 1; /* marks the owner when the page ends */
-    /* 0x1A51 */ char pad1A51[3];
+    /* 0x1A51 */ u8 style;  /* code 0x18: bits 0-1; bit 0 picks the second size table (func_0030C750) */
+    /* 0x1A52 */ u8 colour; /* code 0x18: bits 2-4; the glyphs' palette row (func_003113E0) */
+    /* 0x1A53 */ char pad1A53[1];
     /* 0x1A54 */ u8 b54_0 : 1;
     /* 0x1A54 */ u8 b54_1 : 1;
     /* 0x1A55 */ char pad1A55[0xF];
@@ -102,8 +104,9 @@ typedef struct UnkMsgTable {
     /* 0x100 */ UnkMsgInfo infos[64];
     /* 0x200 */ UnkTextWindow *windows[64];
     /* 0x300 */ char pad300[8];
-    /* 0x308 */ void *work;
-    /* 0x30C */ char pad30C[0x4000];
+    /* 0x308 */ void *font; /* glyph bitmaps, 0x9C bytes a glyph at 2 bits a pixel (func_003113E0) */
+    /* 0x30C */ u8 glyphSizes[2][0x1000][2]; /* per glyph code: width (scaleX), then the height
+                                             * (scaleY); func_0030BFD0 fills them */
 } UnkMsgTable;
 
 extern "C" {
@@ -139,13 +142,13 @@ u8 *func_0030BB20(UnkTextBuf *buf);
  * ruling). So are func_0030A050, func_0030A0A0 and func_0030A170 (game_2F8650 narrows to u8). */
 UnkMsgTable *func_0030BBE0(UnkMsgTable *table);
 UnkMsgTable *func_0030BC60(UnkMsgTable *table, s32 flags);
-UnkTextWindow *func_0030BD40(UnkMsgTable *table, s32 index, s32 x, s32 y);
+UnkTextWindow *func_0030BD40(UnkMsgTable *table, s32 index, s32 width, s32 height);
 void func_0030BDC0(UnkMsgTable *table, s32 index);
 void func_0030BEA0(UnkMsgTable *table, s32 group);
 void func_0030C3B0(UnkMsgTable *table);
 
 /* Text windows. */
-UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 x, s32 y);
+UnkTextWindow *func_0030C410(UnkTextWindow *win, s32 width, s32 height);
 UnkTextWindow *func_0030C4F0(UnkTextWindow *win, s32 flags);
 void func_0030C580(UnkTextWindow *win);
 void func_0030C5D0(UnkTextWindow *win, u8 *text);
@@ -162,7 +165,7 @@ s32 func_0030F040(UnkTextWindow *win, u8 *p);
 s32 func_0030F440(UnkTextWindow *win, u8 *p);
 s32 func_0030F5A0(UnkTextWindow *win);
 s32 func_0030F600(UnkTextWindow *win);
-void func_0030F660(UnkTextWindow *win, s32 x, s32 y);
+void func_0030F660(UnkTextWindow *win, s32 width, s32 height);
 
 /* Text lines. */
 UnkTextLine *func_0030F6E0(UnkTextLine *line);

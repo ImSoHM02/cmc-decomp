@@ -120,3 +120,70 @@ UnkQword	Qword	type	read1	game_3D6B00.c
 UnkCdFile	CdFile	type	read1	game_3D6B00.c; sceCdlFILE layout
 UnkCdReadMode	CdReadMode	type	read1	game_3D6B00.c; sceCdRMode layout
 UnkSifDmaData	SifDmaData	type	read1	game_3D6B00.c; sceSifDmaData layout
+# read2, 2026-11-20
+func_0030A050	battle_find_free_obj	function	read2	first empty manager object slot 0x30-0x3E, 0xFF when none; game_2F8650 stores the id in a script variable
+func_0030A0A0	script_resolve_ref	function	read2	game13's proposal: maps an object-reference byte, 0xF0-0xF7 through the script variables
+func_0030A170	script_set_ref	function	read2	stores an object id 0x30-0x3F in script variable 0xF0-0xF7
+func_0030A220	msg_buf_init	function	read2	constructor of the 0x1210-byte byte stream (clears it); game13 text_buf_init with the msg prefix
+func_0030A250	msg_buf_delete	function	read2	deleting destructor of the byte stream
+func_0030A2A0	msg_buf_clear	function	read2	zeroes the data and both positions
+func_0030A2E0	msg_buf_put_u16	function	read2	appends two bytes low first; game14 textbuf_put_u16 with the msg prefix
+func_0030A320	msg_buf_put_u32	function	read2	appends four bytes low first; game14 textbuf_put_u32 with the msg prefix
+func_0030A380	msg_buf_put_number	function	read2	decimal digits as glyphs base + digit, width and padding in flags; game14 textbuf_put_number
+func_0030A570	msg_buf_put_number_marked	function	read2	func_0030A380 with a 16-bit code after the first digit
+func_0030A800	msg_buf_put_digits	function	read2	func_0030A380 with digit bytes 1-10 (no 0 byte); game6 packet_put_digits with the msg prefix
+func_0030A9E0	msg_buf_put_digits_marked	function	read2	func_0030A570 with digit bytes 1-10
+func_0030B240	msg_buf_get_u16	function	read2	reads two bytes low first at the read position; game14 textbuf_get_u16
+func_0030B790	msg_buf_put_text	function	read2	compiles message bytes and appends the line; game6 packet_put_text with the msg prefix
+func_0030B830	msg_buf_put_msg	function	read2	appends message n of a group (func_0030BEF0), compiled
+func_0030B8F0	msg_buf_put_pos	function	read2	appends code 0x11 with two s16 coordinates
+func_0030B980	msg_buf_put_style	function	read2	appends code 0x18, a mask of the fields set and their values
+func_0030BB00	msg_buf_put_end	function	read2	appends the end code 0x1F; game14 textbuf_put_end
+func_0030BB20	msg_buf_skip_msg	function	read2	steps the read position over one compiled message, returns where it started
+func_0030BBE0	msg_table_init	function	read2	constructor of the battle manager's 0x430C-byte message table
+func_0030BC60	msg_table_delete	function	read2	deleting destructor: frees the groups, the windows and the work buffer
+func_0030BD40	msg_window_create	function	read2	replaces window i of the message table with a new one; game14 msgtable_window_create
+func_0030BDC0	msg_window_remove	function	read2	deletes window i of the message table and clears its slot
+func_0030BE00	msg_group_load	function	read2	copies a message group into pool memory, returns whether it got some
+func_0030BEA0	msg_group_free	function	read2	frees a message group and clears its slot
+func_0030BEF0	msg_get	function	read2	game14's proposal: message n of a group through its offset table, size to n + 1
+func_0030C3B0	msg_windows_update	function	read2	calls func_0030CC60 on every window of the table
+func_0030C410	msg_window_init	function	read2	constructor of the 0x1A64-byte text window; game6 font_init disagrees: it builds a whole window (two lines, stream, glyph set)
+func_0030C4F0	msg_window_delete	function	read2	deleting destructor of the text window; game6 font_delete
+func_0030C580	msg_window_reset	function	read2	clears both lines, the drawing position and the glyphs
+func_0030C5D0	msg_window_set_text	function	read2	compiles a text (NULL keeps the current one) and lays it out; game14 textwin_layout
+func_0030C740	msg_is_end	function	read2	byte is the end code 0x1F
+func_0030CC60	msg_window_update	function	read2	per-frame window step, called for every window by func_0030C3B0
+func_0030E880	msg_window_at_line_end	function	read2	next laid-out code is 0x1F or 0x1E
+func_0030E8B0	msg_window_wait_page	function	read2	returns 1 when the player leaves the finished page (buttons 0x800/0x4000, skip options)
+func_0030EBA0	msg_line_width	function	read2	width of one line of text, returns the end through a pointer; game6 font_text_width
+func_0030EFB0	msg_text_width	function	read2	widest of the lines up to 0, 0x1E or 0x1F (func_0030EBA0 each)
+func_0030F440	msg_line_length	function	read2	byte length of a laid-out line up to its end code
+func_0030F5A0	msg_window_center_x	function	read2	((size - extent) >> 1 << 8) / scale on the x axis
+func_0030F600	msg_window_center_y	function	read2	the same on y; func_0030C5D0 uses it with window flag 8
+func_0030F660	msg_window_resize	function	read2	stores the size, builds a glyph set twice as wide, lays the text out again
+func_0030F6E0	msg_line_init	function	read2	constructor of the 0x404-byte line (clears it)
+func_0030F720	msg_line_delete	function	read2	deleting destructor of the line
+func_0030F770	msg_line_clear	function	read2	zeroes the data, start and end
+func_0030F7B0	msg_line_compile	function	read2	compiles message bytes into a line, returns the length; game14 textline_compile
+func_0030FB00	msg_line_layout	function	read2	writes the laid-out form of a compiled line into a window's second line
+func_00310DB0	msg_glyphs_init	function	read2	constructor of the 0x4C-byte glyph set: a q_ image of glyph records in pool memory
+func_00311340	msg_glyphs_delete	function	read2	deleting destructor of the glyph set
+func_00311C20	msg_glyphs_add_unit	function	read2	makes a 2D-layer unit for a glyph and adds it to the set's list; game14 glyphset_unit_create
+func_00311D40	msg_glyphs_clear	function	read2	clears the records and frees the units
+func_00311E40	msg_glyphs_show	function	read2	shows or hides every unit of the set
+func_00311EB0	msg_glyph_place	function	read2	sets a glyph unit's position animation from x, y
+func_003120B0	msg_window_place_glyphs	function	read2	places every glyph unit of the window's set at its x - 12, y - 13
+UnkTextLine	MsgLine	type	read2	a compiled or laid-out message line, 0x404 bytes
+UnkTextBuf	MsgBuf	type	read2	the message byte stream with read and write positions; also carries game_341B00's packets
+UnkTextWindow	MsgWindow	type	read2	a text window of the message table, 0x1A64 bytes
+UnkGlyphSet	GlyphSet	type	read2	the glyph image and layer units of a text window
+UnkGlyphList	GlyphUnitList	type	read2	list of the 2D-layer unit indexes of a glyph set
+UnkGlyphNode	GlyphUnitNode	type	read2	node of GlyphUnitList: a unit index
+UnkMsgTable	MsgTable	type	read2	the battle manager's 64 message groups and 64 windows
+UnkMsgInfo	MsgGroupInfo	type	read2	the 4-byte value kept per message group
+func_0030C750	msg_window_draw_glyphs	function	read2	one func_003113E0 call per glyph code of the laid-out line, width from the glyph width table
+func_003113E0	msg_glyphs_add_glyph	function	read2	unpacks one 24x26 2-bit glyph of the font buffer into the next record of the set
+D_00416780	g_font_pixel_unpack	data	read2	func_003113E0 indexes it by each font byte; its four nibbles give four 2-bit pixels
+func_0030BFD0	msg_table_scale_glyphs	function	read2	fills the two glyph size tables at 0x30C from base tables times the window scale >> 8
+func_0030F040	msg_text_height	function	read2	sums the height of entry 0x1D times each line's largest glyph scale; func_0030F600 centres with it
