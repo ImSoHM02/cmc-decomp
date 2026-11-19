@@ -1219,6 +1219,8 @@ void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A3E0);
 #endif
 
+/* True when the actor's damaging card effect (type 1 in D_0041AB90, worked out as in
+ * func_00399DE0) would take all the HP of one of the `count` listed actors of the other side. */
 #ifdef NON_MATCHING
 s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count) {
     s32 i;
