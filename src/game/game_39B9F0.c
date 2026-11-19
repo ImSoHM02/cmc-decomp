@@ -799,7 +799,7 @@ void func_0039FAE0(void) {
             }
         }
     }
-    if (g_board->unk45 == 13) {
+    if (g_board->cameraMode == 13) {
         D_00505221.b22.bit4 = 0;
         D_00505221.b21.bit3 = 0;
         flag_set(0x483);

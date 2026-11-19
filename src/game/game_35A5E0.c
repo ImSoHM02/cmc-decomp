@@ -6,8 +6,12 @@
 #include "game/options.h"
 #include "game/stage.h"
 
-/* The board at g_board (0x500 bytes, func_0035A690 constructs it, func_0035AB40 is its
- * deleting destructor; func_0035A5E0 recreates it).
+/* The battle board at g_board (0x500 bytes, func_0035A690 constructs it, func_0035AB40 is its
+ * deleting destructor; func_0035A5E0 recreates it): loading a board file into grids of 16-byte
+ * cells, the stage entries the board made and their show, colour and alpha, the highlight
+ * objects handed to g_scene, the board's geometry, and the per-actor steps that mark cells
+ * (flags 1, 0x10, 0x40, 0x80 and the mark bytes at 0x04/0x05) for one actor, through
+ * func_00362380 and its neighbours. What the marks mean in play is not settled yet.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -78,8 +82,8 @@ typedef struct UnkSize {
     /* 0x01 */ u8 h;
     /* 0x02 */ char pad02[2];
     /* 0x04 */ void *data;
-    /* 0x08 */ char unk08[4];
-    /* 0x0C */ char unk0C[0x10];
+    /* 0x08 */ char lightColor[4]; /* the light func_00361900 sets */
+    /* 0x0C */ char lightDir[0x10];
     /* 0x1C */ UnkColor unk1C;
     /* 0x20 */ UnkVec4 unk20;
     /* 0x30 */ f32 unk30;
@@ -112,7 +116,7 @@ typedef struct UnkCell {
     /* 0x0F: padding, not copied with the cell (func_00361920) */
 } UnkCell;
 
-/* 8-byte entries of the board's table at 0xFE. */
+/* The board's 8-byte timers at 0xFE (script opcode func_003AD2C0 counts them down). */
 typedef struct UnkBoardEntry {
     /* 0x00 */ u8 used : 1;
     /* 0x01 */ char pad01[7];
@@ -171,14 +175,14 @@ typedef struct UnkBoard {
     /* 0x03C */ s32 unk3C;
     /* 0x040 */ s32 unk40;
     /* 0x044 */ u8 unk44;
-    /* 0x045 */ u8 unk45;
-    /* 0x046 */ u8 unk46;
+    /* 0x045 */ u8 cameraMode; /* the camera state camera_set_state applies (game_2BFB00) */
+    /* 0x046 */ u8 nextCameraMode; /* copied to cameraMode by func_002C19C0 */
     /* 0x047 */ u8 unk47;
     /* 0x048 */ u8 unk48;
     /* 0x049 */ char pad49[3];
     /* 0x04C */ s32 unk4C;
     /* 0x050 */ u8 unk50[4];
-    /* 0x054 */ UnkColor *colors;
+    /* 0x054 */ UnkColor *savedColors; /* one per entry in ids (func_00360D70) */
     /* 0x058 */ UnkObjRef ref58;
     /* 0x05C */ UnkObjRef ref5C;
     /* 0x060 */ UnkObjRef ref60;
@@ -194,17 +198,17 @@ typedef struct UnkBoard {
     /* 0x088 */ s32 unk88;
     /* 0x08C */ char pad8C[0x20];
     /* 0x0AC */ UnkIntList listAC;
-    /* 0x0B4 */ UnkIntList **lists;
+    /* 0x0B4 */ UnkIntList **cellLists; /* 16 per cell, one per layer (func_0035CB90) */
     /* 0x0B8 */ UnkObjRef refB8;
     /* 0x0BC */ UnkObjRef refBC;
     /* 0x0C0 */ UnkObjRef refC0;
     /* 0x0C4 */ UnkObjRef refC4;
     /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ UnkIntList listCC;
+    /* 0x0CC */ UnkIntList stageEntries; /* stage entries the script opcode func_002CC570 adds */
     /* 0x0D4 */ u8 unkD4;
     /* 0x0D5 */ u8 unkD5;
     /* 0x0D6 */ char padD6[2];
-    /* 0x0D8 */ s32 unkD8;
+    /* 0x0D8 */ s32 entrySlot; /* the board's own stage entry, -1 when none */
     /* 0x0DC */ s32 idCount;
     /* 0x0E0 */ s32 *ids;
     /* 0x0E4 */ igRef<UnkListOwner> refE4;
@@ -215,7 +219,7 @@ typedef struct UnkBoard {
     /* 0x0F8 */ s32 unkF8;
     /* 0x0FC */ u8 unkFC;
     /* 0x0FD */ u8 unkFD;
-    /* 0x0FE */ UnkBoardEntry entries[128];
+    /* 0x0FE */ UnkBoardEntry timers[128];
     /* 0x4FE */ char pad4FE[2];
     UnkBoard();
 } UnkBoard;
@@ -267,8 +271,8 @@ void func_0035E3E0(UnkBoard *board, s32 index);
 void func_0035E490(UnkBoard *board, void *data, s32 index);
 void func_0035E500(UnkBoard *board, u32 mask, s32 mode);
 void func_0035E540(UnkBoard *board, s32 on);
-void func_0035E650(UnkBoard *board, s32 arg1);
-void func_0035E730(UnkBoard *board, s32 arg1);
+void func_0035E650(UnkBoard *board, s32 part);
+void func_0035E730(UnkBoard *board, s32 part);
 void func_0035E810(UnkBoard *board, UnkColor *color, s32 arg2, s32 arg3);
 void func_0035E910(UnkBoard *board, s32 alpha, s32 arg2, s32 arg3);
 void func_0035EA20(UnkBoard *board, s32 arg1, s32 arg2, s32 arg3);
@@ -284,7 +288,7 @@ void func_0035F250(UnkBoard *board, s32 show);
 UnkObjRef func_00369D30(UnkBoard *board, s32 arg1, s32 arg2, f32 arg3);
 void func_00360D70(UnkBoard *board);
 void func_00360DF0(UnkBoard *board);
-void func_00361900(UnkSize *size, s32 arg1);
+void func_00361900(UnkSize *size, s32 slot);
 void func_00361A70(UnkBoard *board, UnkColor color, s32 arg2, s32 arg3);
 void func_00325D30(void *arg0, s32 arg1, void *arg2, void *arg3);
 void func_0033B490(UnkStageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
@@ -395,14 +399,14 @@ UnkBoard *func_0035A690(UnkBoard *board) {
     board->refBC._ptr = NULL;
     board->refC0._ptr = NULL;
     board->refC4._ptr = NULL;
-    __ct__10UnkIntListFv(&board->listCC);
+    __ct__10UnkIntListFv(&board->stageEntries);
     board->refE4._ptr = NULL;
     board->refE8._ptr = NULL;
     board->refEC._ptr = NULL;
     board->refF0._ptr = NULL;
-    board->unkD8 = -1;
+    board->entrySlot = -1;
     board->flags = 0;
-    board->colors = NULL;
+    board->savedColors = NULL;
     board->unk7C = 0;
     board->unk88 = -1;
     board->idCount = 0;
@@ -414,8 +418,8 @@ UnkBoard *func_0035A690(UnkBoard *board) {
     board->unk3C = 0;
     board->unk40 = 0;
     board->unk44 = 0;
-    board->unk45 = 0;
-    board->unk46 = 0xB;
+    board->cameraMode = 0;
+    board->nextCameraMode = 0xB;
     board->unk47 = 0;
     board->unk48 = 0;
     board->unk4C = 0;
@@ -444,10 +448,10 @@ UnkBoard *func_0035A690(UnkBoard *board) {
     func_00341B00(board->listAC.head, 1);
     board->listAC.head = NULL;
     board->listAC.count = 0;
-    func_00341B00(board->listCC.head, 1);
-    board->listCC.head = NULL;
-    board->listCC.count = 0;
-    board->lists = NULL;
+    func_00341B00(board->stageEntries.head, 1);
+    board->stageEntries.head = NULL;
+    board->stageEntries.count = 0;
+    board->cellLists = NULL;
     board->unkC8 = -1;
     board->unkF4 = 0;
     board->unkFD = 0;
@@ -459,7 +463,7 @@ UnkBoard *func_0035A690(UnkBoard *board) {
     board->refC4 = NULL;
     board->refBC = NULL;
     for (i = 0; i < 128; i++) {
-        board->entries[i].used = 0;
+        board->timers[i].used = 0;
     }
     return board;
 }
@@ -475,7 +479,7 @@ UnkBoard *func_0035AB40(UnkBoard *board, s32 flags) {
         board->refEC.~igRef();
         board->refE8.~igRef();
         board->refE4.~igRef();
-        __dt__10UnkIntListFv(&board->listCC, -1);
+        __dt__10UnkIntListFv(&board->stageEntries, -1);
         board->refC4.~igRef();
         board->refC0.~igRef();
         board->refBC.~igRef();
@@ -515,13 +519,13 @@ void func_0035CB90(UnkBoard *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *d
     UnkIntList *list;
     void *mem;
 
-    board->unkD8 = func_002AD3D0(g_stage, arg2, arg3, 0x60000020, (u8 *)data + data->offsets[0],
+    board->entrySlot = func_002AD3D0(g_stage, arg2, arg3, 0x60000020, (u8 *)data + data->offsets[0],
                                  offset - data->offsets[0]);
     func_0035E1D0(board, (u8 *)data + offset);
     offset = data->offsets[2] + 8;
     if ((u32)((data->offsets[3] + 0xC) - offset) > 0x400) {
         p = (u8 *)data + offset;
-        g_board->lists = (UnkIntList **)operator_new(
+        g_board->cellLists = (UnkIntList **)operator_new(
             g_board->sizes[0]->w * g_board->sizes[0]->h * 16 * sizeof(UnkIntList *));
         for (i = 0; i < g_board->sizes[0]->w * g_board->sizes[0]->h; i++) {
             for (j = 0; j < 16; j++) {
@@ -530,7 +534,7 @@ void func_0035CB90(UnkBoard *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *d
                 if (mem != NULL) {
                     list = __ct__10UnkIntListFv((UnkIntList *)mem);
                 }
-                g_board->lists[i * 16 + j] = list;
+                g_board->cellLists[i * 16 + j] = list;
                 while (*p != 0xFF) {
                     func_00341CB0(list, *p);
                     p++;
@@ -542,7 +546,7 @@ void func_0035CB90(UnkBoard *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *d
     }
     board->unk44 = kind;
     board->flags |= 1;
-    board->unk45 = board->unk46 = 0xB;
+    board->cameraMode = board->nextCameraMode = 0xB;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035CB90);
@@ -568,22 +572,22 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
             }
         }
     }
-    if (g_board->lists != NULL) {
+    if (g_board->cellLists != NULL) {
         for (i = 0; i < g_board->sizes[0]->w * g_board->sizes[0]->h; i++) {
             for (j = 0; j < 16; j++) {
-                __dt__10UnkIntListFv(g_board->lists[i * 16 + j], 1);
+                __dt__10UnkIntListFv(g_board->cellLists[i * 16 + j], 1);
             }
         }
-        Board_free(g_board->lists);
-        g_board->lists = NULL;
+        Board_free(g_board->cellLists);
+        g_board->cellLists = NULL;
     }
     if (flags & 1) {
-        for (i = 0; i < board->listCC.count; i++) {
-            stage_entry_stop(g_stage, func_00341D70(&board->listCC, i));
+        for (i = 0; i < board->stageEntries.count; i++) {
+            stage_entry_stop(g_stage, func_00341D70(&board->stageEntries, i));
         }
-        func_00341B00(board->listCC.head, 1);
-        board->listCC.head = NULL;
-        board->listCC.count = 0;
+        func_00341B00(board->stageEntries.head, 1);
+        board->stageEntries.head = NULL;
+        board->stageEntries.count = 0;
     }
     func_00326140(D_004869B8, board->unk40);
     if (board->refE4 != NULL) {
@@ -593,9 +597,9 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
         }
         board->refE4 = NULL;
     }
-    if (board->unkD8 >= 0) {
-        stage_entry_stop(g_stage, board->unkD8);
-        board->unkD8 = -1;
+    if (board->entrySlot >= 0) {
+        stage_entry_stop(g_stage, board->entrySlot);
+        board->entrySlot = -1;
     }
     for (i = 0; i < g_board->idCount; i++) {
         if (Board_isValid(board, i)) {
@@ -609,9 +613,9 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
     }
     if (board->idCount > 0) {
         Board_free(board->ids);
-        Board_free(board->colors);
+        Board_free(board->savedColors);
         board->ids = NULL;
-        board->colors = NULL;
+        board->savedColors = NULL;
     }
     board->idCount = 0;
     board->ref6C = NULL;
@@ -702,7 +706,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D610);
  * colours of its attached object and track. */
 #ifdef NON_MATCHING
 void func_0035DFA0(UnkBoard *board, u16 id, s32 index) {
-    UnkStageEntry *parent = Stage_entry(g_board->unkD8);
+    UnkStageEntry *parent = Stage_entry(g_board->entrySlot);
     UnkStageEntry *entry = g_stage->entries[index];
 
     if (func_002C4410(&entry->unk120) != NULL &&
@@ -855,8 +859,8 @@ void func_0035E540(UnkBoard *board, s32 on) {
     } else {
         board->flags &= ~2;
     }
-    if (board->unkD8 >= 0) {
-        func_00338EA0(Stage_entry(board->unkD8), on);
+    if (board->entrySlot >= 0) {
+        func_00338EA0(Stage_entry(board->entrySlot), on);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
@@ -865,28 +869,31 @@ void func_0035E540(UnkBoard *board, s32 on) {
     }
 }
 
-void func_0035E650(UnkBoard *board, s32 arg1) {
+/* Shows part `part` of the board's stage entry and of every entry it made (func_00339030, as
+ * script opcode func_002C46E0 does for one id). */
+void func_0035E650(UnkBoard *board, s32 part) {
     s32 i;
 
-    if (board->unkD8 >= 0) {
-        func_00339030(Stage_entry(board->unkD8), arg1);
+    if (board->entrySlot >= 0) {
+        func_00339030(Stage_entry(board->entrySlot), part);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_00339030(Stage_entry(board->ids[i]), arg1);
+            func_00339030(Stage_entry(board->ids[i]), part);
         }
     }
 }
 
-void func_0035E730(UnkBoard *board, s32 arg1) {
+/* Hides part `part` of the board's stage entry and of every entry it made (func_003391A0). */
+void func_0035E730(UnkBoard *board, s32 part) {
     s32 i;
 
-    if (board->unkD8 >= 0) {
-        func_003391A0(Stage_entry(board->unkD8), arg1);
+    if (board->entrySlot >= 0) {
+        func_003391A0(Stage_entry(board->entrySlot), part);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_003391A0(Stage_entry(board->ids[i]), arg1);
+            func_003391A0(Stage_entry(board->ids[i]), part);
         }
     }
 }
@@ -895,8 +902,8 @@ void func_0035E730(UnkBoard *board, s32 arg1) {
 void func_0035E810(UnkBoard *board, UnkColor *color, s32 arg2, s32 arg3) {
     s32 i;
 
-    if (board->unkD8 >= 0) {
-        func_00339E10(Stage_entry(board->unkD8), color, arg2, arg3);
+    if (board->entrySlot >= 0) {
+        func_00339E10(Stage_entry(board->entrySlot), color, arg2, arg3);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
@@ -909,8 +916,8 @@ void func_0035E810(UnkBoard *board, UnkColor *color, s32 arg2, s32 arg3) {
 void func_0035E910(UnkBoard *board, s32 alpha, s32 arg2, s32 arg3) {
     s32 i;
 
-    if (board->unkD8 >= 0) {
-        func_0033A190(Stage_entry(board->unkD8), alpha, arg2, arg3);
+    if (board->entrySlot >= 0) {
+        func_0033A190(Stage_entry(board->entrySlot), alpha, arg2, arg3);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
@@ -919,11 +926,12 @@ void func_0035E910(UnkBoard *board, s32 alpha, s32 arg2, s32 arg3) {
     }
 }
 
+/* Calls func_0033A450 with the same arguments on the board's stage entry and on every entry it made. */
 void func_0035EA20(UnkBoard *board, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
 
-    if (board->unkD8 >= 0) {
-        func_0033A450(Stage_entry(board->unkD8), arg1, arg2, arg3);
+    if (board->entrySlot >= 0) {
+        func_0033A450(Stage_entry(board->entrySlot), arg1, arg2, arg3);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
@@ -1042,7 +1050,7 @@ void func_0035F250(UnkBoard *board, s32 show) {
     s32 oldKind = (board->flags & 0x200000) ? 0xA : 9;
     s32 kind = 9;
 
-    if (board->unk45 == 0xD) {
+    if (board->cameraMode == 0xD) {
         board->flags |= 0x200000;
         kind = 0xA;
     } else {
@@ -1156,7 +1164,7 @@ void func_00360D70(UnkBoard *board) {
         if (board->ids[i] >= 0) {
             UnkTrack *track = g_stage->entries[board->ids[i]]->track;
 
-            board->colors[i] = track->color;
+            board->savedColors[i] = track->color;
         }
     }
 }
@@ -1170,7 +1178,7 @@ void func_00360DF0(UnkBoard *board) {
 
     for (i = 0; i < board->idCount; i++) {
         if (board->ids[i] >= 0) {
-            func_00339E10(g_stage->entries[board->ids[i]], &board->colors[i], 0, 0);
+            func_00339E10(g_stage->entries[board->ids[i]], &board->savedColors[i], 0, 0);
         }
     }
 }
@@ -1190,8 +1198,9 @@ UnkSize *func_003618A0(UnkSize *size, s32 flags) {
     return size;
 }
 
-void func_00361900(UnkSize *size, s32 arg1) {
-    func_00325D30(D_004869B8, arg1, &size->unk0C, &size->unk08);
+/* Sets light `slot` of the stage light set D_004869B8 to the grid's light direction and colour. */
+void func_00361900(UnkSize *size, s32 slot) {
+    func_00325D30(D_004869B8, slot, &size->lightDir, &size->lightColor);
 }
 
 /* Resizes a grid to w x h, keeping the cells that still fit. */
@@ -1239,8 +1248,8 @@ void func_00361A70(UnkBoard *board, UnkColor color, s32 arg2, s32 arg3) {
     size->color.g = color.g;
     size->color.b = color.b;
     size->color.a = color.a;
-    if (board->unkD8 >= 0) {
-        func_0033B490(Stage_entry(board->unkD8), &color, arg2, arg3);
+    if (board->entrySlot >= 0) {
+        func_0033B490(Stage_entry(board->entrySlot), &color, arg2, arg3);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
@@ -1311,6 +1320,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003646D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00364820);
 
+/* Runs func_00364820 on actor `index` with 0. */
 void func_00364D50(u8 index) {
     func_00364820(index, 0);
 }

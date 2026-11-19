@@ -4,7 +4,12 @@
 #include "game/stage.h"
 #include "game/orient.h"
 
-/* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
+/* The camera's states: camera_set_state picks a mode or a per-frame handler for g_camera (the
+ * handlers below, one per state, ease it towards the board marker or run the debug camera), and
+ * the animated camera slots of g_cam_anims give a position, target and angles from the stage's
+ * camera nodes.
+ *
+ * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. The camera
  * g_camera and its nodes are game/stage.h's UnkCamNode. */
 
@@ -159,24 +164,29 @@ void camera_set_state(s32 mode, u8 index) {
     }
 }
 
+/* Camera state 6: func_002B3100 with camera node `cam->unk2C0.index` each frame; returns 0. */
 s32 func_0036DEF0(UnkCamNode *cam) {
     func_002B3100(cam, camera_nodes_get(g_camera_nodes, cam->unk2C0.index));
     return 0;
 }
 
+/* Camera state 7: does nothing; returns 0. */
 s32 func_0036DF30(UnkCamNode *cam) {
     return 0;
 }
 
+/* Camera state 8: does nothing; returns 0. */
 s32 func_0036DF40(UnkCamNode *cam) {
     return 0;
 }
 
+/* Camera states 9 and 10 (they also store an index at 0x2C0): does nothing; returns 5. */
 s32 func_0036DF50(UnkCamNode *cam) {
     return 5;
 }
 
-/* Moves the camera position towards D_004FE940 while bit 0 or 2 of D_004FE96A is set. */
+/* Camera states 11 and 12: eases the position towards D_004FE940, the board marker's world
+ * position (marker D_004FE910 + 0x30), while bit 0 or 2 of the marker's D_004FE96A is set; returns 5. */
 #ifdef NON_MATCHING
 s32 func_0036DF60(UnkCamNode *cam) {
     if (D_004FE96A & 5) {
@@ -191,7 +201,8 @@ s32 func_0036DF60(UnkCamNode *cam) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036DF60);
 #endif
 
-/* Moves the camera position towards D_004FE9C0. */
+/* Camera states 23 and 24: eases the position towards D_004FE9C0 (y eight times slower);
+ * returns 5. */
 #ifdef NON_MATCHING
 s32 func_0036E010(UnkCamNode *cam) {
     cam->pos.x += 60.0f * ((D_004FE9C0.x - cam->pos.x) / 4.0f) / 30.0f;
@@ -203,10 +214,13 @@ s32 func_0036E010(UnkCamNode *cam) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036E010);
 #endif
 
+/* Camera state 13: does nothing; returns 5. */
 s32 func_0036E0B0(UnkCamNode *cam) {
     return 5;
 }
 
+/* Camera state 14: switches to state 11 (follow the board marker) once the float at 0x2C0 is 0;
+ * returns 5. */
 s32 func_0036E0C0(UnkCamNode *cam) {
     if (cam->unk2C0.value == 0.0f) {
         camera_set_state(11, 0);
@@ -214,6 +228,8 @@ s32 func_0036E0C0(UnkCamNode *cam) {
     return 5;
 }
 
+/* Camera state 15: switches to state 12 (follow the board marker) once the float at 0x2C0 is 0;
+ * returns 5. */
 s32 func_0036E100(UnkCamNode *cam) {
     if (cam->unk2C0.value == 0.0f) {
         camera_set_state(12, 0);
@@ -221,6 +237,7 @@ s32 func_0036E100(UnkCamNode *cam) {
     return 5;
 }
 
+/* Camera state 16: does nothing; returns 5. */
 s32 func_0036E140(UnkCamNode *cam) {
     return 5;
 }

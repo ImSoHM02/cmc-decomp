@@ -46,7 +46,7 @@ typedef struct UnkBoardView {
     /* 0x028 */ u8 unk28[8];
     /* 0x030 */ UnkBoardCell *cells;
     /* 0x034 */ char pad34[0x11];
-    /* 0x045 */ u8 unk45; /* a board mode (11, 12, 13: game_2BB7A0) */
+    /* 0x045 */ u8 cameraMode; /* the camera state camera_set_state applies (11, 12, 13: game_2BB7A0) */
     /* 0x046 */ char pad46[0x12];
     /* 0x058 */ igRef<igObject> ref58;
     /* 0x05C */ igRef<igObject> ref5C;
