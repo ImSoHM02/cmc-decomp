@@ -148,7 +148,7 @@ s32 func_0038C590(void); void func_0038D180(UnkActor *actor, s32 id, s32 mode);
 void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
  void func_00390F30(UnkActor *actor); s32 func_003916E0(UnkActor *actor, s32 on);
 s32 func_003919D0(void); s32 func_00393150(UnkActor *actor); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
-s32 func_00393A40(void); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
+s32 func_00393A40(u8 side); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
 s32 func_00395310(void); s32 func_00395A00(void); void *func_00396470(void *node, UnkActor *actor); UnkNodeColor *func_00396770(void *node);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
@@ -722,7 +722,54 @@ void func_00393A00(UnkActor *actor, s32 level) {
     }
 }
 
+#ifdef NON_MATCHING
+extern "C" {
+void *__ct__12UnkActorBaseFv(u8 *object);
+void *__ct__10UnkIntListFv(void *list);
+void __dt__10UnkIntListFv(void *list, s32 flags);
+}
+
+/* The stack actor with its list and its own card data behind it (as func_00386D40's). */
+typedef struct UnkTempActor {
+    /* 0x000 */ char pad000[0x130];
+    /* 0x130 */ UnkActorInfo *info;
+    /* 0x134 */ char pad134[0xDC];
+    /* 0x210 */ u8 list[0x30];
+    /* 0x240 */ UnkActorInfo infoData;
+} UnkTempActor;
+/* The strength of side's items in play: each present, flagged item loaded into a stack actor
+ * and its unk158 summed. */
+s32 func_00393A40(u8 side) {
+    UnkTempActor temp;
+    UnkActor *actor;
+    UnkBattleItem *item;
+    s32 total = 0;
+    s32 i;
+
+    __ct__12UnkActorBaseFv((u8 *)&temp);
+    __ct__10UnkIntListFv(temp.list);
+    temp.info = &temp.infoData;
+    if (side < 2) {
+        actor = (UnkActor *)&temp;
+        for (i = 0; i < 50; i++) {
+            if (D_0048FDE0.items[i].present && D_0048FDE0.items[i].flag1) {
+                item = &D_0048FDE0.items[i];
+                actor->info->id = item->id;
+                actor->info->level = D_0048FDE0.items[i].level;
+                func_0038D180(actor, item->id, 1);
+                total += actor->unk158;
+            }
+        }
+    } else {
+        __dt__10UnkIntListFv(temp.list, -1);
+        return 0;
+    }
+    __dt__10UnkIntListFv(temp.list, -1);
+    return total;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393A40);
+#endif
 
 /* True when any of card id's five parts (two-byte records at 0xF08, bit 0 present) is missing:
  * in the side's saved copy while game flag 0x445 reads 2, else in the live state (side 1 always). */
