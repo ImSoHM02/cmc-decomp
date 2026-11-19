@@ -202,7 +202,7 @@ void gfx_dma_start_gif(u32 addr);
 #ifdef NON_MATCHING
 void actor_mask_cells(s64 *mask, u8 *cells, s32 on) {
     s32 i = 0;
-    BoardGrid *size = g_board->sizes[g_board->size];
+    BoardGrid *size = g_board->grids[g_board->gridIndex];
     u8 *grid = (u8 *)mem_alloc_zeroed(g_pool_set, -2, size->w * size->h, 0x10);
     u8 x = cells[i];
     u8 y = cells[i + 1];
@@ -210,7 +210,7 @@ void actor_mask_cells(s64 *mask, u8 *cells, s32 on) {
 
     i += 2;
     while (x != 0xFF || y != 0xFF) {
-        grid[x + y * g_board->sizes[g_board->size]->w] = 1;
+        grid[x + y * g_board->grids[g_board->gridIndex]->w] = 1;
         x = cells[i];
         y = cells[i + 1];
         i += 2;
@@ -220,7 +220,7 @@ void actor_mask_cells(s64 *mask, u8 *cells, s32 on) {
         for (i = 0; i < 0x20; i++, actor++) {
             if (actor->flags & 1) {
                 u8 ax = actor->cur.pos.x / 10.0f;
-                size = g_board->sizes[g_board->size];
+                size = g_board->grids[g_board->gridIndex];
                 u8 az = actor->cur.pos.z / 10.0f;
                 if (grid[ax + az * size->w]) {
                     *mask |= 1 << i;
@@ -232,7 +232,7 @@ void actor_mask_cells(s64 *mask, u8 *cells, s32 on) {
             s32 bit = 1 << i;
             if (*mask & bit) {
                 u8 ax = actor->cur.pos.x / 10.0f;
-                size = g_board->sizes[g_board->size];
+                size = g_board->grids[g_board->gridIndex];
                 u8 az = actor->cur.pos.z / 10.0f;
                 if (grid[ax + az * size->w]) {
                     *mask &= ~bit;

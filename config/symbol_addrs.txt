@@ -11095,3 +11095,4 @@ shaderbuf_restore_transparent = 0x0033C2C0; // type:func
 image2d_rect_init = 0x0033D730; // type:func
 actor_show_part = 0x00339030; // type:func
 actor_hide_part = 0x003391A0; // type:func
+msg_buf_put_clamped_digits = 0x00343490; // type:func

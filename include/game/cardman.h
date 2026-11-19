@@ -15,7 +15,7 @@ typedef struct CardManager {
     /* 0x004 */ s32 slot;
     /* 0x008 */ s32 state;
     /* 0x00C */ s32 saveSlot;
-    /* 0x010 */ s32 unk010;
+    /* 0x010 */ s32 recordIndex;
     /* 0x014 */ s32 lastCmd;
     /* 0x018 */ s32 lastResult;
     /* 0x01C */ s32 fd;
@@ -79,7 +79,7 @@ extern CardFile *g_card_buffer;
 typedef struct SaveEntry {
     /* 0x00 */ s32 unk00;
     /* 0x04 */ s16 unk04;
-    /* 0x06 */ u8 unk06;
+    /* 0x06 */ u8 status;
     /* 0x07 */ char pad07;
     /* 0x08 */ u8 round;
     /* 0x09 */ u8 unk09;

@@ -694,7 +694,7 @@ void card_save_reset(void) {
     for (i = 0; i < 27; i++) {
         SaveEntry *entry = &g_save_image.entries[i];
 
-        entry->unk06 = 0;
+        entry->status = 0;
         entry->unk00 = 0;
         entry->unk04 = 1;
         entry->round = 0xFF;
@@ -751,23 +751,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_sum_write);
  * frames while the state is 1 and script_op_card_save_battle copies to the save entry's bytes 0x0B-0x0D.
  * This one sets the clock to zero and stops it. */
 void card_play_time_reset(void) {
-    g_battle_state.vars.unk182 = 0;
-    g_battle_state.vars.unk183 = 0;
-    g_battle_state.vars.unk184 = 0;
-    g_battle_state.vars.unk185 = 0;
+    g_battle_state.vars.playTimeState = 0;
+    g_battle_state.vars.playHours = 0;
+    g_battle_state.vars.playMinutes = 0;
+    g_battle_state.vars.playSeconds = 0;
 }
 
 /* Starts the play-time clock unless it is already full. */
 void card_play_time_start(void) {
-    if (g_battle_state.vars.unk182 < 2) {
-        g_battle_state.vars.unk182 = 1;
+    if (g_battle_state.vars.playTimeState < 2) {
+        g_battle_state.vars.playTimeState = 1;
     }
 }
 
 /* Stops the play-time clock unless it is already full. */
 void card_play_time_stop(void) {
-    if (g_battle_state.vars.unk182 < 2) {
-        g_battle_state.vars.unk182 = 0;
+    if (g_battle_state.vars.playTimeState < 2) {
+        g_battle_state.vars.playTimeState = 0;
     }
 }
 

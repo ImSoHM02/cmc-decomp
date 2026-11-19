@@ -914,7 +914,7 @@ s32 func_003500B0(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0xF0;
     }
     msg_buf_put_digits(pkt, (u16)actor->unk140, 3);
-    msg_buf_put_digits(pkt, actor->info->unk08, 4);
+    msg_buf_put_digits(pkt, actor->info->hp, 4);
     msg_buf_put_digits(pkt, (u16)actor->unk142, 4);
     msg_buf_put_digits(pkt, actor->unk144, 4);
     pkt->data[pkt->writePos++] = D_00424220[actor->unk135];

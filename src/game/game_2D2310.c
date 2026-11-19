@@ -415,7 +415,7 @@ s32 script_op_415750_2(void) {
     UnkActor *actor;
 
     if (first) {
-        BoardCell *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->sizes[g_board->size]->w];
+        BoardCell *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->grids[g_board->gridIndex]->w];
 
         if ((cell->flags & 1) && !(cell->unk0E & 1)) {
             g_script_data.pos += 3;
@@ -927,7 +927,7 @@ s32 script_op_4157B0_0(void) {
             dst->unk124.z = 0;
             g_battle_state.cards[(u8)made].unk8 = id;
             func_0038D180(dst, made, 1);
-            dst->unk1C4 = src->unk1C4;
+            dst->attackIndex = src->attackIndex;
             UnkActor_copyPose(dst, src);
             dst->info->fields11b.kind = g_board_actors[(u8)owner].info->fields11b.kind;
             g_script_data.pos += 4;

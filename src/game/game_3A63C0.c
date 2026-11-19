@@ -172,7 +172,7 @@ extern "C" s32 script_op_4243C0_8(void) {
     if (x0 < 0) {
         x0 = 0;
     }
-    size = g_board->sizes[g_board->size];
+    size = g_board->grids[g_board->gridIndex];
     if (x1 > size->w || x1 < 0) {
         x1 = size->w;
     }
@@ -184,7 +184,7 @@ extern "C" s32 script_op_4243C0_8(void) {
     }
     for (; z < z1; z++) {
         s32 x = x0;
-        BoardGrid *grid = g_board->sizes[g_board->size];
+        BoardGrid *grid = g_board->grids[g_board->gridIndex];
         BoardCell *src = &grid->cells[x0 + z * grid->w];
         BoardCell *cell = &g_board->cells[x0 + z * grid->w];
 
@@ -219,7 +219,7 @@ extern "C" s32 script_op_4243C0_9(void) {
     if (x0 < 0) {
         x0 = 0;
     }
-    size = g_board->sizes[g_board->size];
+    size = g_board->grids[g_board->gridIndex];
     if (x1 > size->w || x1 < 0) {
         x1 = size->w;
     }
@@ -231,7 +231,7 @@ extern "C" s32 script_op_4243C0_9(void) {
     }
     for (; z < z1; z++) {
         s32 x = x0;
-        BoardCell *cell = &g_board->cells[x0 + z * g_board->sizes[g_board->size]->w];
+        BoardCell *cell = &g_board->cells[x0 + z * g_board->grids[g_board->gridIndex]->w];
 
         for (; x < x1; x++, cell++) {
             if (cell->height < height) {
@@ -260,7 +260,7 @@ extern "C" s32 script_op_4243C0_10(void) {
     u16 count;
 
     cell = g_board->cells;
-    count = g_board->sizes[0]->w * g_board->sizes[0]->h;
+    count = g_board->grids[0]->w * g_board->grids[0]->h;
     op = op + (s16)((op[pos + 1] << 8) | op[pos]) + pos;
     while (*op != 0xFF) {
         if (func_003663B0(cell)) {
@@ -705,7 +705,7 @@ extern "C" s32 script_op_4243C0_41(void) {
 
     a = actor->info->unk1A;
     D_004FE120.bit0 = 1;
-    b = actor->info->unk08;
+    b = actor->info->hp;
     if (b - a > 0) {
         D_004FE112 = a;
     } else {
@@ -723,7 +723,7 @@ extern "C" s32 script_op_4243C0_43(void) {
     s32 z = D_004FE922;
     UnkActor *actor;
     s32 i;
-    BoardCell *cell = &g_board->cells[x + z * g_board->sizes[g_board->size]->w];
+    BoardCell *cell = &g_board->cells[x + z * g_board->grids[g_board->gridIndex]->w];
 
     if (!(cell->flags & 0x40)) {
         g_script_data.pos += 2;
@@ -809,7 +809,7 @@ extern "C" s32 script_op_4243C0_46(void) {
             return 1;
         }
         BoardCell *cell = &g_board->cells[(s32)(target->cur.pos.x / 10.0f) +
-                                                (s32)(target->cur.pos.z / 10.0f) * g_board->sizes[g_board->size]->w];
+                                                (s32)(target->cur.pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->w];
 
         if (cell->flags & 0x40) {
             D_004934E2++;
@@ -904,7 +904,7 @@ extern "C" s32 script_op_4243C0_49(void) {
         def = &D_0041AB90[Actor_cardRecordId(actor)];
         range = D_00423AC2[def->unk07].value;
         D_004FE120.bit0 = 1;
-        hp = target->info->unk08;
+        hp = target->info->hp;
         max = target->unk138;
         if (range + hp < max) {
             D_004FE112 = -range;
@@ -1018,7 +1018,7 @@ void board_grid_resize(BoardGrid *size, s32 w, s32 h);
  * the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy
  * reuses the compared id where the game reads it again; see docs/hard-functions.md */
 extern "C" s32 script_op_4243C0_55(void) {
-    BoardGrid *from = g_board->sizes[0];
+    BoardGrid *from = g_board->grids[0];
     s32 w = from->w;
     s32 h = from->h;
     void *mem = operator_new(0x58);
@@ -1030,8 +1030,8 @@ extern "C" s32 script_op_4243C0_55(void) {
     if (mem != NULL) {
         size = func_00360E80(mem, 0);
     }
-    g_board->sizes[1] = size;
-    to = g_board->sizes[1];
+    g_board->grids[1] = size;
+    to = g_board->grids[1];
     board_grid_resize(to, w, h);
     for (z = 0; z < h; z++) {
         for (x = 0; x < w; x++) {
@@ -1151,7 +1151,7 @@ extern "C" s32 script_op_4243C0_58(void) {
     for (i = first, actor = &g_board_actors[i]; i < last; i++, actor++) {
         if (actor->flags & 1) {
             BoardView *board = g_board;
-            s32 id = board->cells[(s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w].id;
+            s32 id = board->cells[(s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w].id;
             if (id == 0x820 || id == 0x826 || id == 0x82D) {
                 if (actor->info->fields11b.kind != 3) {
                     result = func_0039AEE0(actor, -1);
@@ -1194,7 +1194,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_61);
  * operand's low nibble into the board's cells, as 0x303 when the high nibble is set. */
 extern "C" s32 script_op_4243C0_62(void) {
     UnkCellIds table = D_00424580;
-    BoardGrid *size = g_board->sizes[1];
+    BoardGrid *size = g_board->grids[1];
     BoardCell *dst = g_board->cells;
     s32 count = size->w * size->h;
     u32 op = g_script_data.code[g_script_data.pos];
@@ -1239,7 +1239,7 @@ extern "C" s32 script_op_4243C0_63(void) {
     op = g_script_data.code + g_script_data.pos;
     flag = op[0];
     id = (u16)((op[2] << 8) | op[1]);
-    size = g_board->sizes[0];
+    size = g_board->grids[0];
     dst = g_board->cells;
     count = size->w * size->h;
     src = size->cells;
@@ -1346,7 +1346,7 @@ extern "C" s32 script_op_4243C0_66(void) {
 
     for (; y <= bottom; y++) {
         for (x = left; x <= right; x++) {
-            BoardCell *cell = &g_board->cells[x + y * g_board->sizes[g_board->size]->w];
+            BoardCell *cell = &g_board->cells[x + y * g_board->grids[g_board->gridIndex]->w];
             cell->unk0E = (cell->unk0E & ~0x40) | ((on & 1) << 6);
         }
     }

@@ -10122,7 +10122,7 @@ Totals: 11089 functions (9275 C, 944 guarded, 870 asm); 3588 with a purpose, 224
 | `0x342ED0` | `func_00342ED0` | guarded 47.4% |  |  |  |
 | `0x343050` | `func_00343050` | C |  | Field: code 0xF22 (0xF24 in game mode 3) and the side's window frame sizes. | 3.10 |
 | `0x3431A0` | `msg_field_card_slot` | C |  | Field: the memory-card screen's codes: by game mode and flag 0x490, by card port, then the save slot (0x220 + slot) and offsets that change at the first and las... | 3.10 |
-| `0x343490` | `func_00343490` | guarded 85.3% |  | Writes `value` to `pkt` as `count` decimal digits, most significant first, each as the u16 `base` + digit (a message field's number in glyph codes; func_0034361... | 3.14 |
+| `0x343490` | `msg_buf_put_clamped_digits` | guarded 85.3% |  | Writes `value` to `pkt` as `count` decimal digits, most significant first, each as the u16 `base` + digit (a message field's number in glyph codes; func_0034361... | 3.14 |
 | `0x343610` | `func_00343610` | asm |  | Field: the last entry of g_msg_field_handlers; builds its text in a new MsgBuf (not studied). | 3.10 |
 | `0x343AF0` | `func_00343AF0` | guarded 99.3% |  | `g_battle_screen_ops` (from `func_00343AF0` on, then `game_34A070` and `game_353BD0`) is called by `func_0037B090` with `g_script_subop` as the index and three... | 3.10 |
 | `0x343C40` | `func_00343C40` | C |  | Screen op: the cursor index + 8. |  |

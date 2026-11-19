@@ -31,11 +31,11 @@ typedef struct UnkClock {
 /* The board g_board (view; game_35A5E0 has the full one). */
 typedef struct BoardView {
     /* 0x000 */ u32 flags;
-    /* 0x004 */ u8 *sizes[8]; /* width and height first */
-    /* 0x024 */ s32 size;
+    /* 0x004 */ u8 *grids[8]; /* width and height first */
+    /* 0x024 */ s32 gridIndex;
     /* 0x028 */ char pad28[0x1D];
-    /* 0x045 */ u8 unk45;
-    /* 0x046 */ u8 unk46;
+    /* 0x045 */ u8 cameraMode;
+    /* 0x046 */ u8 nextCameraMode;
 } BoardView;
 
 extern "C" {
@@ -682,7 +682,7 @@ s32 script_op_415300_0(void) {
     }
     if (on) {
         if (g_board != NULL) {
-            g_board->unk45 = mode;
+            g_board->cameraMode = mode;
         }
     }
     camera_set_state(mode, arg);
@@ -704,7 +704,7 @@ s32 script_op_415300_2(void) {
     u16 time = (op[1] << 8) | op[0];
     g_camera->unk2C0.value = 0.0f;
     camera_set_state(11, 0);
-    g_board->unk45 = 11;
+    g_board->cameraMode = 11;
     pos.x = D_004FE940;
     pos.y = D_004FE944;
     pos.z = D_004FE948;
@@ -712,7 +712,7 @@ s32 script_op_415300_2(void) {
         pos.y = 0.0f;
     }
     func_002B2810(g_camera, &pos, time, 4);
-    if (g_board->unk46 == 11) {
+    if (g_board->nextCameraMode == 11) {
         angles.x = 0.698131561f;
         angles.y = -2.35619402f;
         angles.z = 0.0f;
@@ -720,7 +720,7 @@ s32 script_op_415300_2(void) {
         func_002B0870((UnkKeyItem *)g_camera, &angles, time, 4);
         func_002B2860(g_camera, 90.0f, time / 10, 4);
         camera_set_state(11, 0);
-        g_board->unk45 = 11;
+        g_board->cameraMode = 11;
     } else {
         angles2.x = 0.872664452f;
         angles2.y = -2.35619402f;
@@ -729,7 +729,7 @@ s32 script_op_415300_2(void) {
         func_002B0870((UnkKeyItem *)g_camera, &angles2, time, 4);
         func_002B2860(g_camera, 150.0f, time / 10, 4);
         camera_set_state(12, 0);
-        g_board->unk45 = 12;
+        g_board->cameraMode = 12;
     }
     g_script_data.pos += 2;
     return 1;
@@ -796,7 +796,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_8);
 
 s32 script_op_415300_9(void) {
     if (g_board != NULL) {
-        camera_set_state(g_board->unk45, 0);
+        camera_set_state(g_board->cameraMode, 0);
     }
     return 1;
 }
@@ -813,9 +813,9 @@ s32 script_op_415300_11(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 time = (u16)((op[7] << 8) | op[6]);
     s32 mode = (u16)((op[9] << 8) | op[8]);
-    pos.x = (s16)((op[1] << 8) | (op[0] + (g_board->sizes[g_board->size][0] * 10) / 2));
+    pos.x = (s16)((op[1] << 8) | (op[0] + (g_board->grids[g_board->gridIndex][0] * 10) / 2));
     pos.y = (s16)((op[3] << 8) | op[2]);
-    half = (g_board->sizes[g_board->size][1] * 10) / 2;
+    half = (g_board->grids[g_board->gridIndex][1] * 10) / 2;
     pos.z = (s16)((op[4] + half) | (op[5] << 8));
     func_002B2810(g_camera, &pos, time, mode);
     g_script_data.pos += 10;
@@ -888,11 +888,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_15);
 s32 script_op_415300_16(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (*op & 0x80) {
-        g_board->unk45 = 10;
+        g_board->cameraMode = 10;
     } else {
-        g_board->unk45 = 9;
+        g_board->cameraMode = 9;
     }
-    camera_set_state(g_board->unk45, *op & 0x7F);
+    camera_set_state(g_board->cameraMode, *op & 0x7F);
     g_script_data.pos += 1;
     return 1;
 }

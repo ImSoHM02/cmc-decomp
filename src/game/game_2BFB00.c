@@ -91,8 +91,8 @@ typedef struct Board {
     /* 0x34 */ char pad34[0xC];
     /* 0x40 */ s32 unk40;
     /* 0x44 */ char pad44[1];
-    /* 0x45 */ u8 unk45;
-    /* 0x46 */ u8 unk46;
+    /* 0x45 */ u8 cameraMode;
+    /* 0x46 */ u8 nextCameraMode;
 } Board;
 
 /* A camera preset (cam_anim_find_camera, handbook 3.6): an angle in degrees and two zoom values. */
@@ -679,16 +679,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_45);
 #endif
 
 s32 script_op_415300_46(void) {
-    g_board->unk46 = g_script_data.code[g_script_data.pos];
+    g_board->nextCameraMode = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
 }
 
 s32 script_op_415300_47(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    g_board->unk45 = g_board->unk46;
+    g_board->cameraMode = g_board->nextCameraMode;
     if (op[0] != 0) {
-        camera_set_state(g_board->unk45, 0);
+        camera_set_state(g_board->cameraMode, 0);
     }
     g_script_data.pos += 1;
     return 1;

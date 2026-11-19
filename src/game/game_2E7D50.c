@@ -50,9 +50,9 @@ typedef struct UnkBattleHead {
     /* 0x144 */ char pad144[0xB];
     /* 0x14F */ u8 round;
     /* 0x150 */ char pad150[0x33];
-    /* 0x183 */ u8 unk183;
-    /* 0x184 */ u8 unk184;
-    /* 0x185 */ u8 unk185;
+    /* 0x183 */ u8 playHours;
+    /* 0x184 */ u8 playMinutes;
+    /* 0x185 */ u8 playSeconds;
     /* 0x186 */ char pad186[0x12];
 } UnkBattleHead;
 typedef struct ScriptSave {
@@ -69,8 +69,8 @@ typedef struct UnkCell2E7 {
 } UnkCell2E7;
 typedef struct UnkBoard2E7 {
     /* 0x00 */ char pad00[4];
-    /* 0x04 */ u8 *sizes[8]; /* width and height first */
-    /* 0x24 */ s32 size;
+    /* 0x04 */ u8 *grids[8]; /* width and height first */
+    /* 0x24 */ s32 gridIndex;
     /* 0x28 */ char pad28[8];
     /* 0x30 */ UnkCell2E7 *cells;
     /* 0x34 */ char pad34[0x10];
@@ -407,7 +407,7 @@ extern "C" s32 script_op_edit_board_size(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[0];
     UnkBattleSide *side = g_battle_mgr->sides[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
-    u8 *size = g_board->sizes[g_board->size];
+    u8 *size = g_board->grids[g_board->gridIndex];
     u8 changed = 0;
     s32 step;
     MsgBuf *text;
@@ -420,14 +420,14 @@ extern "C" s32 script_op_edit_board_size(void) {
         flags->flags = 0x50;
         flags->unk126 = 10;
         flags->unk128 = 4;
-        D_0049B948 = g_board->sizes[g_board->size][0];
-        D_0049B950 = g_board->sizes[g_board->size][1];
+        D_0049B948 = g_board->grids[g_board->gridIndex][0];
+        D_0049B950 = g_board->grids[g_board->gridIndex][1];
         g_script_data.step++;
     }
     case 1:
         if (D_00486652 & 0x4000) {
             board_grid_resize(size, D_0049B948, D_0049B950);
-            board_set_grid(g_board, g_board->size);
+            board_set_grid(g_board, g_board->gridIndex);
             g_script_data.step++;
             break;
         }
@@ -760,7 +760,7 @@ extern "C" s32 script_op_415F10_17(void) {
 extern "C" s32 script_op_board_stage_rebuild(void) {
     stage_entry_stop(g_stage, g_board->slot);
     g_board->slot = stage_entry_create_list(g_stage, -1, g_board->unk44, 0,
-                                     func_00361BA0(g_board->sizes[0]));
+                                     func_00361BA0(g_board->grids[0]));
     actor_set_clip(g_stage->entries[g_board->slot], 0);
     return 1;
 }
@@ -783,7 +783,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_20);
  * the loop test above the loop and leaves a nop after it). */
 extern "C" s32 script_op_board_clear_heights(void) {
     s32 i;
-    for (i = 0; i < g_board->sizes[g_board->size][0] * g_board->sizes[g_board->size][1]; i++) {
+    for (i = 0; i < g_board->grids[g_board->gridIndex][0] * g_board->grids[g_board->gridIndex][1]; i++) {
         g_board->cells[i].height = 0;
     }
     return 1;
@@ -1512,7 +1512,7 @@ extern "C" s32 script_op_card_load_battle(void) {
                 return 1;
             case 0:
                 card_reset();
-                card_queue(8, g_card_manager.unk010);
+                card_queue(8, g_card_manager.recordIndex);
                 g_script_data.step++;
                 break;
             }
@@ -1522,7 +1522,7 @@ extern "C" s32 script_op_card_load_battle(void) {
         if (card_is_idle()) {
             switch (g_card_manager.error) {
             case 0:
-                memcpy(&g_battle_state, &g_card_buffer->records[g_card_manager.unk010 % 3], sizeof(UnkCardRecord));
+                memcpy(&g_battle_state, &g_card_buffer->records[g_card_manager.recordIndex % 3], sizeof(UnkCardRecord));
                 if (g_battle_state.vars.round == 0xFF) {
                     g_card_manager.error = 5;
                     return 1;
@@ -1584,7 +1584,7 @@ extern "C" s32 script_op_card_scan_files(void) {
             case 0:
             case 2:
                 card_save_reset();
-                g_card_manager.unk010 = 0;
+                g_card_manager.recordIndex = 0;
                 g_script_data.step += 2;
                 break;
             case 6:
@@ -1619,14 +1619,14 @@ extern "C" s32 script_op_card_scan_files(void) {
         }
         break;
     case 4:
-        if (g_card_manager.unk010 == 27) {
+        if (g_card_manager.recordIndex == 27) {
             card_reset();
             card_sum_write(&g_save_image, &g_save_image, 0x908);
             card_queue(5, 0);
             g_script_data.step = 3;
         } else {
             card_reset();
-            card_queue(8, g_card_manager.unk010);
+            card_queue(8, g_card_manager.recordIndex);
             g_script_data.step++;
         }
         break;
@@ -1637,25 +1637,25 @@ extern "C" s32 script_op_card_scan_files(void) {
                 for (i = 0, off = 0; i < 3; i++, off += sizeof(UnkCardRecord)) {
                     u8 *round;
 
-                    g_save_image.entries[g_card_manager.unk010].unk06 =
+                    g_save_image.entries[g_card_manager.recordIndex].status =
                         card_record_status((UnkCardRecord *)((u8 *)g_card_buffer + off + 8));
-                    round = &g_save_image.entries[g_card_manager.unk010].round;
+                    round = &g_save_image.entries[g_card_manager.recordIndex].round;
                     rec = (UnkCardRecord *)((u8 *)g_card_buffer + off + 8);
-                    g_save_image.entries[g_card_manager.unk010].round = rec->round;
-                    g_save_image.entries[g_card_manager.unk010].unk09 = rec->unk14A;
-                    g_save_image.entries[g_card_manager.unk010].unk0A = rec->unk14B;
-                    g_save_image.entries[g_card_manager.unk010].unk0B[0] = rec->unk183;
-                    g_save_image.entries[g_card_manager.unk010].unk0B[1] = rec->unk184;
-                    g_save_image.entries[g_card_manager.unk010].unk0B[2] = rec->unk185;
+                    g_save_image.entries[g_card_manager.recordIndex].round = rec->round;
+                    g_save_image.entries[g_card_manager.recordIndex].unk09 = rec->unk14A;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0A = rec->unk14B;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0B[0] = rec->unk183;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0B[1] = rec->unk184;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0B[2] = rec->unk185;
                     if (*round != 0xFE && *round != 0xFD && *round > 99) {
                         *round = 0xFF;
                     }
-                    g_card_manager.unk010++;
+                    g_card_manager.recordIndex++;
                 }
                 g_script_data.step--;
                 break;
             default:
-                g_card_manager.unk010 += 3;
+                g_card_manager.recordIndex += 3;
                 g_script_data.step--;
                 break;
             }
@@ -2051,9 +2051,9 @@ extern "C" s32 script_op_context_restore(void) {
         memcpy(&g_script_saved.battle.flags, &g_battle_state.vars.flags[0xB0], 0x90);
         g_script_saved.battle.unk0 = g_battle_state.vars.unk0;
         g_script_saved.battle.round = 0;
-        g_script_saved.battle.unk183 = g_battle_state.vars.unk183;
-        g_script_saved.battle.unk184 = g_battle_state.vars.unk184;
-        g_script_saved.battle.unk185 = g_battle_state.vars.unk185;
+        g_script_saved.battle.playHours = g_battle_state.vars.playHours;
+        g_script_saved.battle.playMinutes = g_battle_state.vars.playMinutes;
+        g_script_saved.battle.playSeconds = g_battle_state.vars.playSeconds;
         memcpy(&g_battle_state, &g_script_saved.battle, 0x198);
         if (g_settings.bit3) {
             flag_set(0x403);
@@ -2119,7 +2119,7 @@ extern "C" s32 script_op_card_delete_file(void) {
     case 0:
         card_reset();
         card_queue(2, 0);
-        card_queue(12, g_card_manager.unk010);
+        card_queue(12, g_card_manager.recordIndex);
         g_script_data.step++;
         break;
     case 1:
@@ -2170,7 +2170,7 @@ extern "C" s32 script_op_card_var(void) {
         size = 4;
         break;
     case 2:
-        value = &g_card_manager.unk010;
+        value = &g_card_manager.recordIndex;
         size = 4;
         break;
     case 3:

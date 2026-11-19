@@ -22,14 +22,14 @@ typedef struct AttackSideState {
     /* 0x08 */ s16 unk08;
     /* 0x0A */ s16 unk0A;
     /* 0x0C */ char pad0C[2];
-    /* 0x0E */ u16 unk0E;
+    /* 0x0E */ u16 hitChance;
     /* 0x10 */ u16 unk10;
     /* 0x12 */ u16 unk12;
     /* 0x14 */ u8 hit : 1; /* the attack hits (battle_attack_roll_hits; battle_attack_settle) */
     /* 0x14 */ u8 bit14_1 : 1;
     /* 0x14 */ u8 bit14_2 : 1;
     /* 0x14 */ u8 bit14_3 : 1;
-    /* 0x15 */ u8 unk15;
+    /* 0x15 */ u8 knockedOut;
     /* 0x16 */ u8 bit16_0 : 1;
     /* 0x17 */ char pad17;
     /* 0x18 */ s16 unk18;
@@ -190,10 +190,10 @@ typedef struct UnkBattleVars {
     /* 0x0158 */ s64 unk158; /* split name D_0048FF38; compared with a saved copy's (script_op_415F80_29) */
     /* 0x0160 */ s16 unk160;
     /* 0x0162 */ char pad0162[0x20];
-    /* 0x0182 */ u8 unk182;
-    /* 0x0183 */ u8 unk183;
-    /* 0x0184 */ u8 unk184;
-    /* 0x0185 */ u8 unk185;
+    /* 0x0182 */ u8 playTimeState;
+    /* 0x0183 */ u8 playHours;
+    /* 0x0184 */ u8 playMinutes;
+    /* 0x0185 */ u8 playSeconds;
     /* 0x0186 */ u8 unk186;
     /* 0x0187 */ u8 unk187;
     /* 0x0188 */ char pad0188[2];

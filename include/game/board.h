@@ -42,8 +42,8 @@ typedef struct BoardGrid {
 
 typedef struct BoardView {
     /* 0x000 */ u32 flags;
-    /* 0x004 */ BoardGrid *sizes[8];
-    /* 0x024 */ s32 size;
+    /* 0x004 */ BoardGrid *grids[8];
+    /* 0x024 */ s32 gridIndex;
     /* 0x028 */ u8 unk28[8];
     /* 0x030 */ BoardCell *cells;
     /* 0x034 */ char pad34[0x11];
@@ -64,7 +64,7 @@ typedef struct BoardView {
     /* 0x0C8 */ s32 unkC8;
     /* 0x0CC */ IntList listCC; /* stage entry ids by kind (intlist_get) */
     /* 0x0D4 */ char padD4[0xC];
-    /* 0x0E0 */ s32 *ids; /* stage entry slot per index, -1 when none (script_op_4243C0_61) */
+    /* 0x0E0 */ s32 *entrySlots; /* stage entry slot per index, -1 when none (script_op_4243C0_61) */
     /* 0x0E4 */ char padE4[0x10];
     /* 0x0F4 */ f32 unkF4;
 

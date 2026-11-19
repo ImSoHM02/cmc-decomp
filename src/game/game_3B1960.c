@@ -473,7 +473,7 @@ s32 script_op_424660_25(void) {
     func_0038FBE0(actor, 1);
     actor->info->unk0C = actor->unk13C;
     actor->info->unk0E = actor->unk13E;
-    actor->info->unk08 = actor->unk138;
+    actor->info->hp = actor->unk138;
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
     actor->info->unk18 = 0;
@@ -676,7 +676,7 @@ s32 script_op_424660_32(void) {
     func_0038D180(actor, id, 1);
     func_0038DF20(actor, D_0048FF2E, 0);
     func_0038FBE0(actor, 1);
-    actor->info->unk08 = actor->unk138;
+    actor->info->hp = actor->unk138;
     actor->info->unk0E = actor->unk13E;
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
@@ -1013,7 +1013,7 @@ extern "C" s32 script_op_424B70_7(void) {
         }
     }
     actor = &g_board_actors[found];
-    if (actor->info->unk08 <= 0) {
+    if (actor->info->hp <= 0) {
         g_script_data.pos += (u16)((op[1] << 8) | op[0]);
         return 1;
     }
@@ -1023,7 +1023,7 @@ extern "C" s32 script_op_424B70_7(void) {
 
 s32 script_op_424B70_8(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
-    actor->info->unk08 = actor->unk138;
+    actor->info->hp = actor->unk138;
     actor->info->fields11.state = 0;
     g_script_data.pos += 1;
     return 1;

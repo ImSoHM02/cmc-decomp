@@ -55,7 +55,7 @@ typedef struct UnkActorInfo {
     /* 0x05 */ u8 level;
     /* 0x06 */ u8 exp; /* 100 of these make a level (script_op_424660_5) */
     /* 0x07 */ u8 unk07;
-    /* 0x08 */ u16 unk08;
+    /* 0x08 */ u16 hp;
     /* 0x0A */ u16 unk0A;
     /* 0x0C */ u16 unk0C;
     /* 0x0E */ u16 unk0E;
@@ -207,7 +207,7 @@ struct UnkActorBase {
     /* 0x1B8 */ s32 unk1B8;
     /* 0x1BC */ s32 unk1BC;
     /* 0x1C0 */ s32 unk1C0;
-    /* 0x1C4 */ u8 unk1C4; /* the index in skills of the attack being used (battle_script_attack) */
+    /* 0x1C4 */ u8 attackIndex; /* the index in skills of the attack being used (battle_script_attack) */
     /* 0x1C5 */ u8 unk1C5;
     /* 0x1C6 */ u8 unk1C6;
     /* 0x1C8 */ union {

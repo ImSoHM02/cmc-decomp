@@ -93,16 +93,16 @@ typedef struct UnkBoardTimer {
 /* The board g_board (view; game_35A5E0 has the full one). */
 typedef struct BoardView {
     /* 0x000 */ u32 flags;
-    /* 0x004 */ u8 *sizes[8]; /* width and height first */
-    /* 0x024 */ s32 size;
+    /* 0x004 */ u8 *grids[8]; /* width and height first */
+    /* 0x024 */ s32 gridIndex;
     /* 0x028 */ char pad28[8];
     /* 0x030 */ struct UnkBoardCell3AC *cells; /* width * height of them, row by row */
     /* 0x034 */ char pad34[0x11];
-    /* 0x045 */ u8 unk45;
-    /* 0x046 */ u8 unk46;
+    /* 0x045 */ u8 cameraMode;
+    /* 0x046 */ u8 nextCameraMode;
     /* 0x047 */ u8 unk47;
     /* 0x048 */ char pad48[0x98];
-    /* 0x0E0 */ s32 *ids;
+    /* 0x0E0 */ s32 *entrySlots;
     /* 0x0E4 */ char padE4[0x1A];
     /* 0x0FE */ UnkBoardTimer timers[128];
 } BoardView;
@@ -229,8 +229,8 @@ extern "C" s32 script_op_4243C0_75(void) {
 
     func_00364820(g_current_actor, 1);
     cell = g_board->cells;
-    for (y = 0; y < g_board->sizes[g_board->size][1] && count < 50; y++) {
-        for (x = 0; x < g_board->sizes[g_board->size][0] && count < 50; x++) {
+    for (y = 0; y < g_board->grids[g_board->gridIndex][1] && count < 50; y++) {
+        for (x = 0; x < g_board->grids[g_board->gridIndex][0] && count < 50; x++) {
             if (cell->flags & 0x40) {
                 xs[count] = x;
                 ys[count] = y;
@@ -242,7 +242,7 @@ extern "C" s32 script_op_4243C0_75(void) {
     pick = rand_n(count);
     fx = xs[pick] * 10 + 5;
     fz = ys[pick] * 10 + 5;
-    fy = 1.25f * g_board->cells[(s32)(fz / 10.0f) * g_board->sizes[g_board->size][0] + (s32)(fx / 10.0f)].height;
+    fy = 1.25f * g_board->cells[(s32)(fz / 10.0f) * g_board->grids[g_board->gridIndex][0] + (s32)(fx / 10.0f)].height;
     id = special_id_get(raw);
 
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
@@ -542,7 +542,7 @@ s32 script_op_424590_4(void) {
                 x = (u8)(actor->cur.pos.x / 10.0f);
                 z = (u8)(actor->cur.pos.z / 10.0f);
 
-                if ((u16)cell == g_board->cells[(u8)x + z * g_board->sizes[g_board->size][0]].id) {
+                if ((u16)cell == g_board->cells[(u8)x + z * g_board->grids[g_board->gridIndex][0]].id) {
                     u8 j;
 
                     for (j = 0; j < 32; j++, e++) {
@@ -715,7 +715,7 @@ s32 script_op_424610_1(void) {
 
 /* The stage entry behind a board index. */
 static inline StageEntry *UnkPanelList_entry(s32 index) {
-    s32 id = g_board->ids[index];
+    s32 id = g_board->entrySlots[index];
     return id < 0 ? NULL : g_stage->entries[id];
 }
 
@@ -789,7 +789,7 @@ s32 script_op_424610_4(void) {
         y0 = 0;
     }
     x1 = item->unk12 + grow;
-    size = g_board->sizes[g_board->size];
+    size = g_board->grids[g_board->gridIndex];
     if (x1 >= size[0]) {
         x1 = size[0] - 1;
     }
@@ -929,7 +929,7 @@ s32 script_op_424640_0(void) {
         return 1;
     }
     func_002B3100(&g_camera->saved, g_camera);
-    switch (g_board->unk45) {
+    switch (g_board->cameraMode) {
     case 11:
         src = (igVec4f *)func_002B0730((UnkPose *)g_camera);
         rot.x = src->x;
@@ -946,7 +946,7 @@ s32 script_op_424640_0(void) {
         }
         func_002B0870(g_camera, &rot, 30, 0);
         func_002B2860(g_camera, 30, 0, 120.0f);
-        camera_set_state(g_board->unk45, 0);
+        camera_set_state(g_board->cameraMode, 0);
         func_002FF330(10, 0x40, 0, 120.0f);
         g_board_marker_flags |= 0x10;
         break;
@@ -966,7 +966,7 @@ s32 script_op_424640_0(void) {
         }
         func_002B0870(g_camera, &rot, 30, 0);
         func_002B2860(g_camera, 30, 0, 170.0f);
-        camera_set_state(g_board->unk45, 0);
+        camera_set_state(g_board->cameraMode, 0);
         func_002FF330(10, 0x40, 0, 120.0f);
         g_board_marker_flags |= 0x10;
         break;
@@ -980,7 +980,7 @@ s32 script_op_cam_restore(void) {
     if (!(g_board_marker_flags & 0x10)) {
         return 1;
     }
-    switch (g_board->unk45) {
+    switch (g_board->cameraMode) {
     case 11:
     case 23:
         func_002B0870(g_camera, func_002B0730(&g_camera->saved), 12, 0);
@@ -1005,13 +1005,13 @@ s32 script_op_424640_2(void) {
 }
 
 s32 script_op_424640_3(void) {
-    g_board->unk47 = g_board->unk45;
+    g_board->unk47 = g_board->cameraMode;
     return 1;
 }
 
 s32 script_op_424640_4(void) {
     u8 mode = g_board->unk47;
-    g_board->unk45 = mode;
+    g_board->cameraMode = mode;
     camera_set_state(mode, 0);
     return 1;
 }
@@ -1134,7 +1134,7 @@ s32 script_op_424660_1(void) {
         }
         card = &D_00417800[otherInfo->id];
         if (state->damage != 0 && state->hit) {
-            if (state->unk15 != 0) {
+            if (state->knockedOut != 0) {
                 func_0039AFA0(actor, func_0038C510(otherInfo->level - info->level, card->exp));
             } else {
                 func_0039AFA0(actor, func_0038C510(otherInfo->level - info->level, card->exp / 10));

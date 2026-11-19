@@ -261,7 +261,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", battle_attack_calc_at);
  * 0x16 when the excess is at least 30% of 0x138). */
 #ifdef NON_MATCHING
 void battle_attack_settle(AttackSideState *state, UnkActor *actor) {
-    state->unk00 = actor->info->unk08;
+    state->unk00 = actor->info->hp;
     state->damage = state->unk08;
     switch (flag_get_number(0x429, 2)) {
     case 1:
@@ -291,20 +291,20 @@ void battle_attack_settle(AttackSideState *state, UnkActor *actor) {
         if (actor->info->bits10.bit6 == 0 && state->damage < 10) {
             state->damage = 10;
         }
-        if (actor->info->unk08 - state->damage > 0) {
-            state->unk15 = 0;
+        if (actor->info->hp - state->damage > 0) {
+            state->knockedOut = 0;
         } else {
-            if ((state->damage - actor->info->unk08) * 100 >= actor->unk138 * 30) {
+            if ((state->damage - actor->info->hp) * 100 >= actor->unk138 * 30) {
                 state->bit16_0 = 1;
             }
-            state->damage = actor->info->unk08;
-            state->unk15 = 1;
+            state->damage = actor->info->hp;
+            state->knockedOut = 1;
         }
     } else {
         state->damage = 0;
-        state->unk15 = 0;
+        state->knockedOut = 0;
     }
-    if (state->unk15) {
+    if (state->knockedOut) {
         state->unk0A = 0;
         state->bit14_3 = 0;
     }
@@ -334,7 +334,7 @@ void battle_attack_roll(AttackSideState *state, UnkActor *actor, UnkActor *other
  * in g_attack_streak that forces a hit or a miss after a run; ends with battle_attack_settle on the
  * target. */
 void battle_attack_roll_hits(AttackSideState *state, UnkActor *actor, UnkActor *other) {
-    state->unk0E = 100;
+    state->hitChance = 100;
     if (rand() % 100 < state->unk10) {
         state->bit14_1 = 1;
     } else {
@@ -354,7 +354,7 @@ void battle_attack_roll_hits(AttackSideState *state, UnkActor *actor, UnkActor *
             state->unk08 *= 16;
         }
         if (flag_test(0x413)) {
-            state->unk08 = other->info->unk08 - 1;
+            state->unk08 = other->info->hp - 1;
         }
     }
     if (actor->info->owner == 1) {
@@ -371,19 +371,19 @@ void battle_attack_roll_hits(AttackSideState *state, UnkActor *actor, UnkActor *
             state->unk08 *= 16;
         }
         if (flag_test(0x41C)) {
-            state->unk08 = other->info->unk08 - 1;
+            state->unk08 = other->info->hp - 1;
         }
     }
-    if (rand() % 100 < state->unk0E) {
+    if (rand() % 100 < state->hitChance) {
         state->hit = 1;
-        g_attack_streak[actor->info->owner] += 100 - state->unk0E;
+        g_attack_streak[actor->info->owner] += 100 - state->hitChance;
         if (g_attack_streak[actor->info->owner] >= 150) {
             g_attack_streak[actor->info->owner] -= 100;
             state->hit = 0;
         }
     } else {
         state->hit = 0;
-        g_attack_streak[actor->info->owner] -= state->unk0E;
+        g_attack_streak[actor->info->owner] -= state->hitChance;
         if (g_attack_streak[actor->info->owner] <= -150) {
             g_attack_streak[actor->info->owner] += 100;
             state->hit = 1;

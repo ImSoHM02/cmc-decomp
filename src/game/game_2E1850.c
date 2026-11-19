@@ -201,9 +201,9 @@ s32 script_op_jump_on_hp_left(void) {
     AttackSideState *state = &g_attack.attackerState;
 
     if (op[0] != 0) {
-        left = actor->info->unk08 - state->unk0A;
+        left = actor->info->hp - state->unk0A;
     } else {
-        left = actor->info->unk08 - state->damage;
+        left = actor->info->hp - state->damage;
     }
     if (left < 0) {
         left = 0;
@@ -275,28 +275,28 @@ s32 script_op_jump_on_survivor(void) {
 
     switch (op[2]) {
     case 0:
-        if (g_attack.attacker->info->unk08 > 0 && g_attack.target->info->unk08 > 0) {
+        if (g_attack.attacker->info->hp > 0 && g_attack.target->info->hp > 0) {
             ok = 1;
         }
         break;
     case 1:
-        if (g_attack.attacker->info->unk08 == 0 || g_attack.target->info->unk08 == 0) {
+        if (g_attack.attacker->info->hp == 0 || g_attack.target->info->hp == 0) {
             ok = 1;
         }
         break;
     case 2:
-        if (g_attack.attacker->info->unk08 > 0 && g_attack.target->info->unk08 == 0 && a == op[3]) {
+        if (g_attack.attacker->info->hp > 0 && g_attack.target->info->hp == 0 && a == op[3]) {
             ok = 1;
         }
-        if (g_attack.attacker->info->unk08 == 0 && g_attack.target->info->unk08 > 0 && b == op[3]) {
+        if (g_attack.attacker->info->hp == 0 && g_attack.target->info->hp > 0 && b == op[3]) {
             ok = 1;
         }
         break;
     case 3:
-        if (g_attack.attacker->info->unk08 > 0 && g_attack.target->info->unk08 == 0 && b == op[3]) {
+        if (g_attack.attacker->info->hp > 0 && g_attack.target->info->hp == 0 && b == op[3]) {
             ok = 1;
         }
-        if (g_attack.attacker->info->unk08 == 0 && g_attack.target->info->unk08 > 0 && a == op[3]) {
+        if (g_attack.attacker->info->hp == 0 && g_attack.target->info->hp > 0 && a == op[3]) {
             ok = 1;
         }
         break;
@@ -507,7 +507,7 @@ s32 script_op_attack_set_actor(void) {
     UnkActor *dst = &g_board_actors[op[1]];
     UnkActor *src = &g_board_actors[op[2]];
 
-    dst->unk1C4 = src->unk1C4;
+    dst->attackIndex = src->attackIndex;
     if (op[0] == 0) {
         g_attack.attacker = &g_board_actors[op[1]];
     } else {
@@ -615,12 +615,12 @@ s32 script_op_attack_copy_pose(void) {
     switch (kind) {
     case 0:
         g_attack.attacker2 = &g_board_actors[index];
-        g_attack.attacker2->unk1C4 = g_attack.attacker->unk1C4;
+        g_attack.attacker2->attackIndex = g_attack.attacker->attackIndex;
         UnkActor_copyPose(g_attack.attacker2, g_attack.attacker);
         break;
     case 1:
         g_attack.target2 = &g_board_actors[index];
-        g_attack.target2->unk1C4 = g_attack.target->unk1C4;
+        g_attack.target2->attackIndex = g_attack.target->attackIndex;
         UnkActor_copyPose(g_attack.target2, g_attack.target);
         break;
     }

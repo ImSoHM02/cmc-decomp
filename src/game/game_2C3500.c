@@ -61,8 +61,8 @@ typedef struct UnkCell2C {
 
 typedef struct UnkBoard2C {
     /* 0x00 */ char pad00[4];
-    /* 0x04 */ u8 *sizes[8]; /* width and height first */
-    /* 0x24 */ s32 size;
+    /* 0x04 */ u8 *grids[8]; /* width and height first */
+    /* 0x24 */ s32 gridIndex;
     /* 0x28 */ char pad28[8];
     /* 0x30 */ UnkCell2C *cells; /* sizes[size][0] wide */
     /* 0x34 */ char pad34[0xC];
@@ -935,7 +935,7 @@ extern "C" f32 D_004FE940;
 
 /* Script opcode: moves the marker g_board_markers to the middle of the board. */
 extern "C" s32 script_op_415500_2(void) {
-    u8 *dims = g_board->sizes[g_board->size];
+    u8 *dims = g_board->grids[g_board->gridIndex];
     func_00326D20(g_board_markers, dims[0] / 2, dims[1] / 2);
     func_00328EF0(-1, &D_004FE940, 0, 0);
     func_003270B0();
@@ -1008,7 +1008,7 @@ extern "C" s32 script_op_415500_6(void) {
 extern "C" s32 script_op_415500_7(void) {
     u8 *p = g_script_data.code + g_script_data.pos;
     u16 mask = p[0] | (p[1] << 8);
-    UnkCell2C *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->sizes[g_board->size][0]];
+    UnkCell2C *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->grids[g_board->gridIndex][0]];
 
     if (mask & cell->flags) {
         return script_jump_table(0, 4);

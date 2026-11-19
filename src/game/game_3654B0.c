@@ -143,7 +143,7 @@ s32 func_003663B0(BoardCell cell) {
 }
 
 s32 func_00366400(BoardCell *cells, s32 x, s32 y) {
-    return (s32)(1.25f * (f32)cells[x + y * g_board->sizes[g_board->size]->w].height);
+    return (s32)(1.25f * (f32)cells[x + y * g_board->grids[g_board->gridIndex]->w].height);
 }
 
 s32 func_00366460(BoardView *board, s32 arg1) {
@@ -183,7 +183,7 @@ s32 func_00366460(BoardView *board, s32 arg1) {
 
 #ifdef NON_MATCHING
 s32 func_00366960(BoardView *board, s32 a, s32 b, s32 bits, s32 set) {
-    s32 w = board->sizes[board->size]->w;
+    s32 w = board->grids[board->gridIndex]->w;
     s32 col0 = a % w;
     s32 col1 = b % w;
     s32 row0 = a / w;
@@ -207,7 +207,7 @@ s32 func_00366960(BoardView *board, s32 a, s32 b, s32 bits, s32 set) {
     }
     for (y = y0; y <= y1; y++) {
         for (x = x0; x <= x1; x++) {
-            BoardCell *cell = &board->cells[x + y * board->sizes[board->size]->w];
+            BoardCell *cell = &board->cells[x + y * board->grids[board->gridIndex]->w];
 
             if (set != 0) {
                 cell->flags |= bits;
@@ -225,7 +225,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366960);
 #ifdef NON_MATCHING
 s32 func_00366A90(BoardView *board, s32 amount) {
     BoardCell *cell = board->cells;
-    BoardGrid *size = board->sizes[board->size];
+    BoardGrid *size = board->grids[board->gridIndex];
     s32 count = size->w * size->h;
     BoardCell *shown = size->cells;
     s32 i;
@@ -294,7 +294,7 @@ void func_00366E50(BoardView *board) {
 #ifdef NON_MATCHING
 s32 func_00366EC0(void *self, s16 id) {
     BoardCell *cell = g_board->cells;
-    BoardGrid *size = g_board->sizes[g_board->size];
+    BoardGrid *size = g_board->grids[g_board->gridIndex];
     s32 count = size->w * size->h;
     BoardCell *shown = size->cells;
     s32 i;
@@ -564,19 +564,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00369D30);
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00369FD0);
 
 s32 func_0036A5B0(BoardView *board, s32 x, s32 y) {
-    return tileIndex(board->cells[x + y * board->sizes[board->size]->w].id);
+    return tileIndex(board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
 s32 func_0036A610(BoardView *board, s32 x, s32 y) {
-    return func_0036BE80(board, board->cells[x + y * board->sizes[board->size]->w].id);
+    return func_0036BE80(board, board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
 s32 func_0036A640(BoardView *board, s32 x, s32 y) {
-    return func_0036BFB0(board, board->cells[x + y * board->sizes[board->size]->w].id);
+    return func_0036BFB0(board, board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
 s32 func_0036A670(BoardView *board, s32 x, s32 y) {
-    return func_0036BF60(board, board->cells[x + y * board->sizes[board->size]->w].id);
+    return func_0036BF60(board, board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
 #ifdef NON_MATCHING
@@ -610,7 +610,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A710);
 
 #ifdef NON_MATCHING
 s32 func_0036A820(BoardView *board, s32 x, s32 y, s32 side) {
-    s32 index = x + y * board->sizes[board->size]->w;
+    s32 index = x + y * board->grids[board->gridIndex]->w;
 
     return g_cell_bonus[index][side] + D_0041BE60[tileIndex(board->cells[index].id)][side];
 }
@@ -620,7 +620,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036A820);
 
 #ifdef NON_MATCHING
 void func_0036A8B0(BoardView *board, s32 x, s32 y, s32 side, s8 amount) {
-    s32 index = x + y * board->sizes[board->size]->w;
+    s32 index = x + y * board->grids[board->gridIndex]->w;
     s8 *bonus = &g_cell_bonus[index][side];
     s32 sum = *bonus + D_0041BE60[tileIndex(board->cells[index].id)][side] + amount;
 
@@ -695,7 +695,7 @@ s32 func_0036C050(void *self, s32 index) {
 }
 
 s32 func_0036C0B0(void *self, s32 x, s32 y) {
-    return g_tile_defs[tileIndex(g_board->cells[x + y * g_board->sizes[g_board->size]->w].id)].kind;
+    return g_tile_defs[tileIndex(g_board->cells[x + y * g_board->grids[g_board->gridIndex]->w].id)].kind;
 }
 
 s32 func_0036C130(void *self, s32 id) {

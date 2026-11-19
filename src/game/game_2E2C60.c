@@ -216,8 +216,8 @@ s32 script_op_attack_setup(void) {
     g_attack.target = target;
     g_attack.attacker2 = attacker;
     g_attack.target2 = target;
-    attacker->unk1C4 = attack;
-    target->unk1C4 = counter;
+    attacker->attackIndex = attack;
+    target->attackIndex = counter;
     func_00326970();
     g_attack.flags.side = func_0032D150(attacker, target);
     attacker->unk1C5 = 0;
@@ -309,7 +309,7 @@ s32 script_op_415E10_7(void) {
         i += 2;
         count++;
     }
-    if (g_attack.attackerState.damage < g_attack.attacker->info->unk08) {
+    if (g_attack.attackerState.damage < g_attack.attacker->info->hp) {
         s32 next = index * 2;
 
         g_script_data.stack[g_script_data.depth++] = op + (count + 1) * 2 + 1;
@@ -457,7 +457,7 @@ s32 script_op_415E10_21(void) {
         memset(&g_attack.targetState, 0, 0x1C);
         g_attack.flags.bit1 = 0;
         g_attack.flags.side = func_0032D150(attacker, target);
-        attack = attacker->skills[attacker->unk1C4].id;
+        attack = attacker->skills[attacker->attackIndex].id;
         if (g_attack.flags.side == 2) {
             g_attack.flags.mode = 1;
         } else {
@@ -465,11 +465,11 @@ s32 script_op_415E10_21(void) {
             battle_attack_calc(&first, attacker, target, attack, 0);
             g_attack.flags.mode = 2;
             battle_attack_calc(&second, attacker, target, attack, 0);
-            if (first.unk0E >= 100) {
+            if (first.hitChance >= 100) {
                 g_attack.flags.mode = 2;
-            } else if (second.damage >= target->info->unk08) {
+            } else if (second.damage >= target->info->hp) {
                 g_attack.flags.mode = 1;
-            } else if (second.damage * second.unk0E > first.damage * first.unk0E) {
+            } else if (second.damage * second.hitChance > first.damage * first.hitChance) {
                 g_attack.flags.mode = 1;
             } else {
                 g_attack.flags.mode = 2;
@@ -500,7 +500,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_21);
 s32 script_op_415E10_22(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[D_00503230.current];
-    s32 n = (u16)func_0032C5C0(actor->skills[actor->unk1C4].id, 0x11) * 2;
+    s32 n = (u16)func_0032C5C0(actor->skills[actor->attackIndex].id, 0x11) * 2;
 
     g_script_data.pos += ((s16)op[n + 1] << 8) | op[n];
     g_script_data.pos += n;

@@ -67,15 +67,15 @@ typedef struct Board {
     /* 0x034 */ char pad034[0xC];
     /* 0x040 */ s32 unk40;
     /* 0x044 */ char pad044[2];
-    /* 0x046 */ u8 unk46;
+    /* 0x046 */ u8 nextCameraMode;
     /* 0x047 */ char pad047[0x71];
     /* 0x0B8 */ igRef<igObject> refB8;
     /* 0x0BC */ char pad0BC[0x10];
     /* 0x0CC */ UnkIdList listCC; /* the entries script_op_board_parts_load loads, dropped together */
     /* 0x0D4 */ char pad0D4[4];
-    /* 0x0D8 */ s32 unkD8;
+    /* 0x0D8 */ s32 entrySlot;
     /* 0x0DC */ s32 idCount;
-    /* 0x0E0 */ s32 *ids;
+    /* 0x0E0 */ s32 *entrySlots;
 } Board;
 
 /* What a clip holds at 0x1C (views of Clip). */
@@ -216,7 +216,7 @@ s32 script_op_4155F0_10(void); s32 script_op_4155F0_11(void); s32 script_op_acto
 
 /* Whether slot `i` of the board's entry ids holds an entry (game_35A5E0). */
 static inline bool Board_isValid(Board *board, s32 i) {
-    return i >= 0 && i < board->idCount && board->ids[i] >= 0;
+    return i >= 0 && i < board->idCount && board->entrySlots[i] >= 0;
 }
 
 /* The stage entry of an id, none for a negative id (game_35A5E0). */
@@ -229,10 +229,10 @@ static inline StageEntry *Stage_entry(s32 id) {
 
 /* The stage entry of a board slot, none for a negative id; the slot is read twice. */
 static inline StageEntry *Board_entry(Board *board, s32 i) {
-    if (board->ids[i] < 0) {
+    if (board->entrySlots[i] < 0) {
         return NULL;
     }
-    return g_stage->entries[board->ids[i]];
+    return g_stage->entries[board->entrySlots[i]];
 }
 
 /* Jumps by the signed 16-bit offset op[1..2] when actor code op[0] resolves to the selected
@@ -322,7 +322,7 @@ s32 script_op_board_slot_show(void) {
     Board *board = g_board;
 
     if (Board_isValid(board, i)) {
-        func_00338EA0(Stage_entry(board->ids[i]), on);
+        func_00338EA0(Stage_entry(board->entrySlots[i]), on);
     }
     g_script_data.pos += 2;
     return 1;
@@ -439,7 +439,7 @@ s32 script_op_board_slots_link(void) {
         slots[count] = op[count];
     }
     for (i = 0; i < count; i++) {
-        s32 id = g_board->ids[slots[i]];
+        s32 id = g_board->entrySlots[slots[i]];
 
         if (id >= 0) {
             StageEntry *entry = g_stage->entries[id];
@@ -461,7 +461,7 @@ s32 script_op_board_slots_link(void) {
                 }
                 for (j = 0; j < count; j++) {
                     if (i != j) {
-                        intlist_append((UnkIdList *)entry->unk16C, g_board->ids[slots[j]]);
+                        intlist_append((UnkIdList *)entry->unk16C, g_board->entrySlots[slots[j]]);
                     }
                 }
             }
@@ -485,7 +485,7 @@ s32 script_op_415540_8(void) {
     s32 k;
 
     for (k = i; k <= last; k++) {
-        func_00338610(g_stage->entries[g_board->ids[k]], value, arg);
+        func_00338610(g_stage->entries[g_board->entrySlots[k]], value, arg);
     }
     g_script_data.pos += 7;
     return 1;
@@ -496,7 +496,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_415540_8);
 
 /* Sets the board byte 0x46 to op[0]; what the byte does is not known yet. */
 s32 script_op_415540_9(void) {
-    g_board->unk46 = g_script_data.code[g_script_data.pos];
+    g_board->nextCameraMode = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
 }
@@ -567,7 +567,7 @@ s32 script_op_board_new_ref(void) {
     g_script_data.pos = 3;
     slot = actor_resolve_code(op[0], 0);
     actor = &g_board_actors[slot];
-    count = func_0032C5C0(actor->skills[actor->unk1C4].id, 0x11);
+    count = func_0032C5C0(actor->skills[actor->attackIndex].id, 0x11);
     func_003651C0(slot, 0);
     if (count < 2) {
         g_board->flags |= 8;
@@ -609,7 +609,7 @@ s32 script_op_board_slot_wait(void) {
     Board *board = g_board;
     s32 i = g_script_data.code[g_script_data.pos];
 
-    if (Board_isValid(board, i) && !track_check_end(Stage_entry(board->ids[i])->track)) {
+    if (Board_isValid(board, i) && !track_check_end(Stage_entry(board->entrySlots[i])->track)) {
         return 0x80;
     }
     g_script_data.pos += 1;
@@ -839,7 +839,7 @@ s32 script_op_board_slots_move(void) {
 
     for (i = first; i <= last; i++) {
         if (Board_isValid(g_board, i)) {
-            StageEntry *entry = Stage_entry(g_board->ids[i]);
+            StageEntry *entry = Stage_entry(g_board->entrySlots[i]);
             igVec4f pos;
 
             pos.x = x;
@@ -976,7 +976,7 @@ s32 script_op_board_set_grid(void) {
 s32 script_op_415540_41(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    func_0036C770(op[1], g_stage->entries[g_board->unkD8]->clip, op[0], 0);
+    func_0036C770(op[1], g_stage->entries[g_board->entrySlot]->clip, op[0], 0);
     g_script_data.pos += 2;
     return 1;
 }
@@ -991,7 +991,7 @@ s32 script_op_board_slot_clip(void) {
     Board *board = g_board;
 
     if (Board_isValid(board, i)) {
-        actor_set_clip(Stage_entry(board->ids[i]), arg);
+        actor_set_clip(Stage_entry(board->entrySlots[i]), arg);
     }
     g_script_data.pos += 2;
     return 1;
@@ -1006,7 +1006,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slot_clip);
 s32 script_op_board_slot_add_cells(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 head = op[0];
-    StageEntry *entry = g_stage->entries[g_board->ids[head & 0x7F]];
+    StageEntry *entry = g_stage->entries[g_board->entrySlots[head & 0x7F]];
 
     if (head & 0x80) {
         UnkIdList *list = (UnkIdList *)entry->unk170;

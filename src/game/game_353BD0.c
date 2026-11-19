@@ -1404,7 +1404,7 @@ s32 func_0035A050(MsgBuf *pkt) {
         msg_buf_put_number(pkt, 0, hit.unk04, 0x204);
         msg_buf_put_number(pkt, 0xA, hit.damage, 4);
     }
-    msg_buf_put_digits(pkt, target->info->unk08, 4);
+    msg_buf_put_digits(pkt, target->info->hp, 4);
     msg_buf_put_digits(pkt, target->unk138, 4);
     return 1;
 }

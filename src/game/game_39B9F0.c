@@ -258,7 +258,7 @@ extern "C" s32 script_op_424320_1(void) {
     s32 i = 0;
     BoardCell *cell = g_board->cells;
 
-    if (0 < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h) {
+    if (0 < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h) {
         do {
             if (func_0036BE80(g_board, cell->id) > 0) {
                 cell->unk04 = 3;
@@ -267,7 +267,7 @@ extern "C" s32 script_op_424320_1(void) {
             }
             i++;
             cell++;
-        } while (i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h);
+        } while (i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h);
     }
     return 1;
 }
@@ -461,7 +461,7 @@ s32 script_op_424320_14(void) {
     BoardCell *cell = g_board->cells;
     s32 i;
 
-    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h; i++) {
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h; i++) {
         cell->unk04 = 3;
         cell->flags |= 1;
         cell++;
@@ -912,7 +912,7 @@ UnkPanelItem39 *func_003A4640(UnkPanelItem39 *item, u8 arg1, u8 arg2, s16 arg3, 
     item->unk16 = arg9;
     for (y = item->top; y <= item->bottom; y++) {
         for (x = item->left; x <= item->right; x++) {
-            g_board->cells[x + y * g_board->sizes[g_board->size]->w].flags |= 0x100;
+            g_board->cells[x + y * g_board->grids[g_board->gridIndex]->w].flags |= 0x100;
         }
     }
     return item;
@@ -943,7 +943,7 @@ void func_003A4A80(UnkActorSave *save) {
     s32 value;
 
     actor_reset(actor);
-    actor->info->unk08 = save->hp;
+    actor->info->hp = save->hp;
     value = save->unk6;
     if (value > 0) {
         actor->unk13E = value;
@@ -956,7 +956,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4A80);
 #endif
 
 void func_003A4AE0(UnkActorSave *save) {
-    save->hp = D_00502EE0->unk08;
+    save->hp = D_00502EE0->hp;
 }
 
 UnkHitArea *func_003A4B00(UnkHitArea *area) {
@@ -1122,7 +1122,7 @@ extern "C" void func_003A5350(UnkHitArea *area, s32 x, s32 y) {
     UnkHitCellIds cells = D_00424390;
 
 
-    StageEntry *entry = g_board->ids[cells.ids[i]] < 0 ? NULL : g_stage->entries[g_board->ids[cells.ids[i]]];
+    StageEntry *entry = g_board->entrySlots[cells.ids[i]] < 0 ? NULL : g_stage->entries[g_board->entrySlots[cells.ids[i]]];
 
     if (area->list[i]) {
         func_003A5350_tint(entry, 42.0f, 80.0f);

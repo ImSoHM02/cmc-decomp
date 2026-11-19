@@ -426,8 +426,8 @@ void msg_field_target_gauge(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 0x22;
     }
-    msg_buf_put_u16(pkt, state->info->unk08 * 0x1400 / state->unk138);
-    msg_buf_put_digits(pkt, state->info->unk08, 4);
+    msg_buf_put_u16(pkt, state->info->hp * 0x1400 / state->unk138);
+    msg_buf_put_digits(pkt, state->info->hp, 4);
     msg_buf_put_digits(pkt, state->unk138, 4);
 }
 
@@ -440,8 +440,8 @@ void msg_field_attacker_gauge(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 0x22;
     }
-    msg_buf_put_u16(pkt, state->info->unk08 * 0x1400 / state->unk138);
-    msg_buf_put_digits(pkt, state->info->unk08, 4);
+    msg_buf_put_u16(pkt, state->info->hp * 0x1400 / state->unk138);
+    msg_buf_put_digits(pkt, state->info->hp, 4);
     msg_buf_put_digits(pkt, state->unk138, 4);
 }
 
@@ -650,19 +650,19 @@ void msg_field_card_slot(MsgBuf *pkt) {
 /* Misses: the game keeps the digit index constant through the first three digit loops
  * (docs/hard-functions.md). */
 #ifdef NON_MATCHING
-/* The largest value func_00343490 writes with 1 to 4 digits. */
+/* The largest value msg_buf_put_clamped_digits writes with 1 to 4 digits. */
 typedef struct UnkDigitLimits {
     u16 v[4];
 } UnkDigitLimits;
 extern "C" {
 extern const UnkDigitLimits D_00416CA0;
-void func_00343490(MsgBuf *pkt, u16 base, u16 count, u16 value);
+void msg_buf_put_clamped_digits(MsgBuf *pkt, u16 base, u16 count, u16 value);
 }
 
 /* Writes `value` to `pkt` as `count` decimal digits, most significant first, each as the u16
  * `base` + digit (a message field's number in glyph codes; func_00343610). A value too big for
  * 1 to 4 digits is clamped to 9, 99, 999 or 9999 (D_00416CA0). */
-extern "C" void func_00343490(MsgBuf *pkt, u16 base, u16 count, u16 value) {
+extern "C" void msg_buf_put_clamped_digits(MsgBuf *pkt, u16 base, u16 count, u16 value) {
     u8 digits[5];
     UnkDigitLimits limits = D_00416CA0;
     s32 i;
@@ -717,7 +717,7 @@ extern "C" void func_00343490(MsgBuf *pkt, u16 base, u16 count, u16 value) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343490);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", msg_buf_put_clamped_digits);
 #endif
 
 /* Field: the last entry of g_msg_field_handlers; builds its text in a new MsgBuf (not studied). */

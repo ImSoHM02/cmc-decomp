@@ -183,7 +183,7 @@ s32 script_op_4594B0_34(void) {
 
     switch (op[0]) {
     case 0: {
-        s32 value = target->info->unk08;
+        s32 value = target->info->hp;
 
         g_script_data.pos += 2;
         g_attack.attackerState.damage = value - op[1] * value / 100;
@@ -191,8 +191,8 @@ s32 script_op_4594B0_34(void) {
     }
     case 1:
         g_attack.attackerState.damage = (op[2] << 8) | op[1];
-        if (target->info->unk08 < g_attack.attackerState.damage) {
-            g_attack.attackerState.damage = target->info->unk08;
+        if (target->info->hp < g_attack.attackerState.damage) {
+            g_attack.attackerState.damage = target->info->hp;
         }
         g_script_data.pos += 3;
         break;
@@ -207,7 +207,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_34);
 s32 script_op_4594B0_35(void) {
     UnkActorInfo *info = g_attack.target->info;
 
-    info->unk08 -= g_attack.attackerState.damage;
+    info->hp -= g_attack.attackerState.damage;
     return 1;
 }
 #else
@@ -642,7 +642,7 @@ s32 script_op_4594B0_58(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 on = 0;
     u8 mode = op[4];
-    s32 have = g_battle_state.vars.unk183;
+    s32 have = g_battle_state.vars.playHours;
     s32 want = (u16)((op[3] << 8) | op[2]);
 
     switch (mode & 0x7F) {
@@ -1000,12 +1000,12 @@ s32 script_op_4594B0_69(void) {
     target = g_attack.target;
     kind = op[0];
 
-    if (kind == 0 && g_battle_state.vars.side == 0 && side->unk15 != 0 && target->info->id == 0x115) {
+    if (kind == 0 && g_battle_state.vars.side == 0 && side->knockedOut != 0 && target->info->id == 0x115) {
         g_script_data.pos += 1;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
     }
-    if (kind == 0x81 && (u16)flag_get_number(0x445, 2) == 2 && g_battle_state.vars.side == 1 && side->unk15 != 0 && target->info->id == 0x115) {
+    if (kind == 0x81 && (u16)flag_get_number(0x445, 2) == 2 && g_battle_state.vars.side == 1 && side->knockedOut != 0 && target->info->id == 0x115) {
         g_script_data.pos += 1;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
@@ -1034,7 +1034,7 @@ s32 script_op_4594B0_70(void) {
     target = g_attack.target;
     state = &g_attack.attackerState;
 
-    if (kind == 0 && g_battle_state.vars.side == 0 && state->unk15 != 0 && target->info->id != 0x115) {
+    if (kind == 0 && g_battle_state.vars.side == 0 && state->knockedOut != 0 && target->info->id != 0x115) {
         count = 0;
         for (i = 0x11; i < 0x1B; i++) {
             if (g_board_actors[i].flags & 1) {
@@ -1048,7 +1048,7 @@ s32 script_op_4594B0_70(void) {
         }
     }
     if (kind == 0x81 && (flag_get_number(0x445, 2) & 0xFFFF) == 2 && g_battle_state.vars.side == 1 &&
-        state->unk15 != 0 && target->info->id != 0x115) {
+        state->knockedOut != 0 && target->info->id != 0x115) {
         count = 0;
         for (i = 1; i < 0xB; i++) {
             if (g_board_actors[i].flags & 1) {

@@ -210,7 +210,7 @@ typedef struct Board {
     /* 0x0D6 */ char padD6[2];
     /* 0x0D8 */ s32 entrySlot; /* the board's own stage entry, -1 when none */
     /* 0x0DC */ s32 idCount;
-    /* 0x0E0 */ s32 *ids;
+    /* 0x0E0 */ s32 *entrySlots;
     /* 0x0E4 */ igRef<UnkListOwner> refE4;
     /* 0x0E8 */ UnkObjRef refE8;
     /* 0x0EC */ UnkObjRef refEC;
@@ -341,7 +341,7 @@ static inline StageEntry *Stage_entry(s32 id) {
 /* Whether slot `i` of the board's entry ids holds an entry (board_clear, board_show and
  * eight more test it as a materialised bool). */
 static inline bool Board_isValid(Board *board, s32 i) {
-    return i >= 0 && i < board->idCount && board->ids[i] >= 0;
+    return i >= 0 && i < board->idCount && board->entrySlots[i] >= 0;
 }
 
 /* The board's buffer free: the null test is part of it (board_clear, board_grid_delete). */
@@ -410,7 +410,7 @@ Board *board_init(Board *board) {
     board->unk7C = 0;
     board->unk88 = -1;
     board->idCount = 0;
-    board->ids = NULL;
+    board->entrySlots = NULL;
     board->size = 0;
     board->cells = NULL;
     board->unk34 = 0;
@@ -603,18 +603,18 @@ void board_clear(Board *board, s32 flags) {
     }
     for (i = 0; i < g_board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            entry = Stage_entry(board->ids[i]);
+            entry = Stage_entry(board->entrySlots[i]);
             if (entry->unk170 != NULL) {
                 __dt__7IntListFv(entry->unk170, 1);
                 entry->unk170 = NULL;
             }
-            stage_entry_stop(g_stage, board->ids[i]);
+            stage_entry_stop(g_stage, board->entrySlots[i]);
         }
     }
     if (board->idCount > 0) {
-        Board_free(board->ids);
+        Board_free(board->entrySlots);
         Board_free(board->savedColors);
-        board->ids = NULL;
+        board->entrySlots = NULL;
         board->savedColors = NULL;
     }
     board->idCount = 0;
@@ -864,7 +864,7 @@ void board_show(Board *board, s32 on) {
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_00338EA0(Stage_entry(board->ids[i]), on);
+            func_00338EA0(Stage_entry(board->entrySlots[i]), on);
         }
     }
 }
@@ -879,7 +879,7 @@ void board_show_part(Board *board, s32 part) {
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            actor_show_part(Stage_entry(board->ids[i]), part);
+            actor_show_part(Stage_entry(board->entrySlots[i]), part);
         }
     }
 }
@@ -893,7 +893,7 @@ void board_hide_part(Board *board, s32 part) {
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            actor_hide_part(Stage_entry(board->ids[i]), part);
+            actor_hide_part(Stage_entry(board->entrySlots[i]), part);
         }
     }
 }
@@ -907,7 +907,7 @@ void board_set_color(Board *board, UnkColor *color, s32 arg2, s32 arg3) {
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_00339E10(Stage_entry(board->ids[i]), color, arg2, arg3);
+            func_00339E10(Stage_entry(board->entrySlots[i]), color, arg2, arg3);
         }
     }
 }
@@ -921,7 +921,7 @@ void board_set_alpha(Board *board, s32 alpha, s32 arg2, s32 arg3) {
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_0033A190(Stage_entry(board->ids[i]), alpha, arg2, arg3);
+            func_0033A190(Stage_entry(board->entrySlots[i]), alpha, arg2, arg3);
         }
     }
 }
@@ -935,7 +935,7 @@ void func_0035EA20(Board *board, s32 arg1, s32 arg2, s32 arg3) {
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_0033A450(Stage_entry(board->ids[i]), arg1, arg2, arg3);
+            func_0033A450(Stage_entry(board->entrySlots[i]), arg1, arg2, arg3);
         }
     }
 }
@@ -943,14 +943,14 @@ void func_0035EA20(Board *board, s32 arg1, s32 arg2, s32 arg3) {
 /* Sets the colour of the entry the board made at `i`. */
 void board_entry_set_color(Board *board, s32 i, UnkColor *color, s32 arg3, s32 arg4) {
     if (Board_isValid(board, i)) {
-        func_00339E10(Stage_entry(board->ids[i]), color, arg3, arg4);
+        func_00339E10(Stage_entry(board->entrySlots[i]), color, arg3, arg4);
     }
 }
 
 /* Sets the alpha of the entry the board made at `i`. */
 void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4) {
     if (Board_isValid(board, i)) {
-        func_0033A190(Stage_entry(board->ids[i]), alpha, arg3, arg4);
+        func_0033A190(Stage_entry(board->entrySlots[i]), alpha, arg3, arg4);
     }
 }
 
@@ -1161,8 +1161,8 @@ void board_save_colors(Board *board) {
     s32 i;
 
     for (i = 0; i < board->idCount; i++) {
-        if (board->ids[i] >= 0) {
-            Track *track = g_stage->entries[board->ids[i]]->track;
+        if (board->entrySlots[i] >= 0) {
+            Track *track = g_stage->entries[board->entrySlots[i]]->track;
 
             board->savedColors[i] = track->color;
         }
@@ -1177,8 +1177,8 @@ void board_restore_colors(Board *board) {
     s32 i;
 
     for (i = 0; i < board->idCount; i++) {
-        if (board->ids[i] >= 0) {
-            func_00339E10(g_stage->entries[board->ids[i]], &board->savedColors[i], 0, 0);
+        if (board->entrySlots[i] >= 0) {
+            func_00339E10(g_stage->entries[board->entrySlots[i]], &board->savedColors[i], 0, 0);
         }
     }
 }
@@ -1253,7 +1253,7 @@ void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3) {
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            actor_fade_color(Stage_entry(board->ids[i]), &color, arg2, arg3);
+            actor_fade_color(Stage_entry(board->entrySlots[i]), &color, arg2, arg3);
         }
     }
 }

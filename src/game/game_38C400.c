@@ -176,7 +176,7 @@ void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 static inline s32 board_cell_of(UnkActorVec4 pos) {
     s32 x = pos.x;
     s32 z = pos.z;
-    return x / 10 + z / 10 * g_board->sizes[g_board->size]->w;
+    return x / 10 + z / 10 * g_board->grids[g_board->gridIndex]->w;
 }
 
 s32 script_op_459710_30(void) {
@@ -259,14 +259,14 @@ void func_0038D180(UnkActor *actor, s32 id, s32 mode) {
     }
     func_0038D4B0(actor);
     if (mode == 3) {
-        actor->info->unk0C = actor->info->unk08;
-        actor->info->unk08 = actor->info->unk0E = actor->unk138;
+        actor->info->unk0C = actor->info->hp;
+        actor->info->hp = actor->info->unk0E = actor->unk138;
         actor->info->unk0A = actor->unk13A;
         actor->info->unk14 = 0;
     } else if (mode == 1) {
         UnkCardForm *form;
 
-        actor->info->unk08 = actor->unk138;
+        actor->info->hp = actor->unk138;
         actor->info->unk0A = actor->unk13A;
         actor->info->unk0C = actor->unk13C;
         actor->info->unk0E = actor->unk13E;
@@ -311,8 +311,8 @@ void func_0038D3B0(UnkActor *actor) {
     if (actor->unk13C < 20) {
         actor->unk13C = 20;
     }
-    if (actor->info->unk08 > actor->unk138) {
-        actor->info->unk08 = actor->unk138;
+    if (actor->info->hp > actor->unk138) {
+        actor->info->hp = actor->unk138;
     }
     if (actor->info->unk0C > actor->unk13C) {
         actor->info->unk0C = actor->unk13C;
@@ -597,7 +597,7 @@ s32 func_00393150(UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_00393370(UnkActor *actor) {
-    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * g_board->sizes[g_board->size]->w;
+    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->w;
     s32 i;
     s32 j;
     s32 ok;
@@ -630,7 +630,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393370);
 
 #ifdef NON_MATCHING
 s32 func_00393540(UnkActor *actor) {
-    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * g_board->sizes[g_board->size]->w;
+    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->w;
     s32 i;
     s32 j;
     s32 ok;
@@ -691,12 +691,12 @@ u16 func_003937C0(UnkActor *actor, s32 id) {
     id &= 0xFFFF;
     if (id == 0x115) {
         sound = g_battle_state.players[(u16)owner].unk12 + (g_battle_state.players[(u16)owner].unk13 * 8 + 0xC00);
-        if (actor->unk138 != 0 && (u16)(info->unk08 * 100 / actor->unk138) < 0x32) {
+        if (actor->unk138 != 0 && (u16)(info->hp * 100 / actor->unk138) < 0x32) {
             sound += 0x80;
         }
     } else {
         sound = id + (owner << 9);
-        if (actor->unk138 != 0 && (u16)(info->unk08 * 100 / actor->unk138) < 0x32) {
+        if (actor->unk138 != 0 && (u16)(info->hp * 100 / actor->unk138) < 0x32) {
             sound += 0x800;
         }
     }
@@ -709,7 +709,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003937C0);
 s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
     s32 sound = (u16)(D_00417800[id].attr * 3 + 0xCC0);
 
-    if (actor->unk138 > 0 && actor->info->unk08 > 0 && percent < 0x32) {
+    if (actor->unk138 > 0 && actor->info->hp > 0 && percent < 0x32) {
         sound = (u16)(sound + 2);
     }
     return (u16)sound;
@@ -719,8 +719,8 @@ s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
 u16 func_00393950(UnkActor *actor, u16 id) {
     u16 sound = D_00417800[id].attr * 3 + 0xCC0;
 
-    if (actor->unk138 > 0 && actor->info->unk08 > 0) {
-        u16 percent = actor->info->unk08 * 100 / actor->unk138;
+    if (actor->unk138 > 0 && actor->info->hp > 0) {
+        u16 percent = actor->info->hp * 100 / actor->unk138;
 
         if (percent < 0x14) {
             sound += 2;
@@ -1166,7 +1166,7 @@ void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count) {
             if (actor->info->owner != other->info->owner) {
                 if (other->info->id != 0x115) {
                     BoardView *board = g_board;
-                    if (board->cells[(s32)(other->cur.pos.x / 10.0f) + (s32)(other->cur.pos.z / 10.0f) * board->sizes[board->size]->w].flags & 0x40) {
+                    if (board->cells[(s32)(other->cur.pos.x / 10.0f) + (s32)(other->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w].flags & 0x40) {
                         list[(*count)++] = i;
                     }
                 }
@@ -1202,7 +1202,7 @@ s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count) {
                     u16 hp;
 
                     state.hit = 1;
-                    hp = target->info->unk08;
+                    hp = target->info->hp;
                     if (hp - limit > 0) {
                         state.damage = limit;
                     } else {
@@ -1210,7 +1210,7 @@ s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count) {
                     }
                 }
                 state.unk0A = 0;
-                if (state.damage >= target->info->unk08) {
+                if (state.damage >= target->info->hp) {
                     return 1;
                 }
             }
