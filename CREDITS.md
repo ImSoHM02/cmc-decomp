@@ -73,3 +73,4 @@ public sources. Only names, numbers and the order of functions were taken; no co
   (`docs/`, CC0): Metrowerks 3.0b52 codegen notes (declaration order, `const` accessors, enum
   ternaries, `daddiu` constants, switch and loop shapes) that `docs/matching-notes.md` cites.
   Only their documentation was read; no code was copied.
+- Names only: the trackball helpers in `game_2A7270` match the code of SGI's public `trackball.c` sample (Gavin Bell, Silicon Graphics, 1993, shipped with GLUT); the project names them after that sample's functions. No code was copied from it.
