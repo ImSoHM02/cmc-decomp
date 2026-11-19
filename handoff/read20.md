@@ -6,7 +6,7 @@ Functions left unnamed, in order:
 1. func_003B99D0 (message 2): moves g_battle_mgr's objects 0x8/0xC/0x10 in or out (func_003061A0 keys, x 0x280/-0x280) and shows a message; name once those objects are known.
 2. func_003B9EB0 (message 5) and func_003B9F20 (message 7): flag 0x200000 against g_anim2d data word 6; Anim2D word 0xD8 halves. Roles unknown.
 3. func_003BA1B0, func_003BA450-func_003BA5A0: camera-node messages; wait for names of func_002B3E70, func_002B2D90, func_002B2DC0, func_002B3000, func_002B3030 (game_2B2C00).
-4. func_003BBD10, func_003BC060, func_003BC390 (func_00361BA0's helpers, tables D_00424BB0-B4): not read.
+4. board_mesh_add_wall/board_mesh_add_top (func_003BBD10/func_003BC060): named from their caller only; their vertex layout and D_00424BB0-B4 are not read.
 5. func_003B9430/func_003B9440: empty in this build (they receive the anim2d file tables).
 6. D_005056F8 (func_003BB040's state) and the SDK routines func_00280270, func_00280290, func_00280FF8 (MPEG decoder: stream data, packet callbacks, decoder callbacks), for the SDK naming lane.
 

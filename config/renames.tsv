@@ -2810,3 +2810,6 @@ D_00509790	g_movie_ring_size	data	read20	size of the IPU ring
 D_00509798	g_movie_ring_write	data	read20	write position of the IPU ring (movie_video_write)
 D_005097A0	g_movie_ring_dma	data	read20	start of the part in flight to the IPU (movie_ipu_feed); movie_video_write stops there
 D_005097A8	g_movie_ring_send	data	read20	next send position of the IPU ring (movie_ipu_feed)
+func_003BC390	board_grid_build_mesh	function	read20	func_00361BA0(g_board->grids[0]): per cell of width x depth (16-byte cells, height 0xC x 1.25) a top and walls down to lower neighbours, into a 0x20F580-byte block
+func_003BC060	board_mesh_add_top	function	read20	board_grid_build_mesh: one call per cell (buf, x, z, height); writes its vertex data with D_00424BB0-B4
+func_003BBD10	board_mesh_add_wall	function	read20	board_grid_build_mesh: (buf, x, z, height, neighbour height, side 0/1) where the neighbour (0 past the edge) is lower; returns the advanced write pointer

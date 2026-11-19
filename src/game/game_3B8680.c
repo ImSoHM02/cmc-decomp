@@ -1054,12 +1054,18 @@ s32 movie_read_pump(void *owner, s32 wait) {
     return written;
 }
 
-/* func_003BBD10, func_003BC060 and func_003BC390 serve func_00361BA0 (game_35A5E0) with the
- * tables D_00424BB0-D_00424BB4; their role is not worked out yet. */
+/* Writes the wall of cell (x, z) from height `top` down to the neighbour's height `bottom` on
+ * side 0-3 (0 toward z + 1, 1 toward x + 1, 2 and 3 the other two), as func_003BC390 asks;
+ * returns the advanced write pointer. The vertex layout (with the u16 values D_00424BB0-D_00424BB4) is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBD10);
 
+/* Writes the top face of cell (x, z) at `height`; returns the advanced write pointer. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC060);
 
+/* Builds the geometry of a board grid for func_00361BA0 (game_35A5E0, called with
+ * g_board->grids[0]): allocates 0x20F580 bytes and, for every cell of the width x depth grid
+ * (16-byte cells, height byte at 0xC scaled by 1.25), a top face (func_003BC060) and a wall
+ * (func_003BBD10) toward each neighbour that is lower (height 0 past the edge). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BC390);
 
 /* Copies the next comma- or newline-separated field of p (leading spaces skipped) to out;
