@@ -24,13 +24,13 @@ s32 script_resolve_ref(u8 ref);
 void script_set_ref(s32 arg0, u8 arg1);
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 
-extern u8 D_0049BB58;
-extern u8 D_0049BB60;
-extern u16 D_0049BB68;
-s32 script_op_416100_0(void); s32 script_op_416100_1(void); s32 script_op_416100_2(void); s32 script_op_416100_3(void);
-s32 script_op_416100_4(void); s32 script_op_416100_5(void); s32 script_op_416100_6(void); s32 script_op_416100_7(void);
-s32 script_op_416100_8(void); s32 script_op_416100_9(void); s32 script_op_416100_10(void); s32 script_op_416100_11(void);
-s32 script_op_416100_12(void); s32 script_op_416100_13(void); s32 script_op_416100_14(void); s32 script_op_416100_15(void);
+extern u8 g_card_model_slot;
+extern u8 g_card_model_record;
+extern u16 g_card_model_id;
+s32 script_op_obj_create(void); s32 script_op_obj_move_to(void); s32 script_op_416100_2(void); s32 script_op_obj_delete(void);
+s32 script_op_416100_4(void); s32 script_op_416100_5(void); s32 script_op_416100_6(void); s32 script_op_obj_set_layer(void);
+s32 script_op_side_copy(void); s32 script_op_objs_move_by(void); s32 script_op_416100_10(void); s32 script_op_obj_place_relative(void);
+s32 script_op_obj_fit_window(void); s32 script_op_obj_find_free(void); s32 script_op_obj_attach_actor(void); s32 script_op_416100_15(void);
 s32 script_op_416100_16(void); s32 script_op_416100_17(void); s32 script_op_416100_18(void); s32 script_op_416100_19(void);
 s32 script_op_416100_20(void); s32 script_op_416100_21(void); s32 script_op_416100_22(void); s32 script_op_416100_23(void);
 s32 script_op_416100_24(void); s32 script_op_416100_25(void); s32 script_op_416100_26(void); s32 script_op_416100_27(void);
@@ -38,11 +38,11 @@ s32 script_op_416100_28(void); s32 script_op_416100_29(void); s32 script_op_4161
 s32 script_op_416100_32(void); s32 script_op_416100_33(void); s32 script_op_416100_34(void); s32 script_op_416100_35(void);
 s32 script_op_416100_36(void); s32 script_op_416100_37(void); s32 script_op_416100_38(void); s32 script_op_416100_39(void);
 s32 script_op_416100_40(void); s32 script_op_416100_41(void); s32 script_op_416100_42(void); s32 script_op_416100_43(void);
-s32 script_op_416100_44(void); s32 script_op_416100_45(void); s32 script_op_416100_46(void); s32 script_op_416100_47(void);
+s32 script_op_416100_44(void); s32 script_op_416100_45(void); s32 script_op_obj_jump_if_exists(void); s32 script_op_416100_47(void);
 s32 script_op_416100_48(void); s32 script_op_416100_49(void); s32 script_op_416100_50(void); s32 script_op_416100_51(void);
 s32 script_op_416100_52(void); s32 script_op_416100_53(void); s32 script_op_416100_54(void); s32 script_op_416100_55(void);
 s32 script_op_416100_56(void); s32 script_op_416100_57(void); s32 script_op_416100_58(void); s32 script_op_416100_59(void);
-s32 script_op_416100_60(void); s32 script_op_416100_61(void); s32 script_op_416100_62(void);
+s32 script_op_416100_60(void); s32 script_op_416100_61(void); s32 script_op_load_card_models(void);
 
 void func_0014F610(void *p);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
@@ -71,7 +71,7 @@ s32 actor_resolve_code(u8 arg0, s32 arg1);
 
 /* Recreates manager object op[0] at (op[1..2], op[3..4]) with message op[5..6] of group 0xF as its
  * text (func_00305BF0, func_00306310) and sets its flags bit 1. Returns 1. */
-s32 script_op_416100_0(void) {
+s32 script_op_obj_create(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 a = (u16)((op[2] << 8) | op[1]);
     s32 b = (u16)((op[4] << 8) | op[3]);
@@ -90,9 +90,9 @@ s32 script_op_416100_0(void) {
 }
 
 /* Calls func_003061A0 on object op[0] with the signed x, y at op[1..4] and the operands op[5..10]
- * (script_op_416100_9 passes position + delta there, so probably a move to x, y). Returns 1. */
+ * (script_op_objs_move_by passes position + delta there, so probably a move to x, y). Returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_416100_1(void) {
+s32 script_op_obj_move_to(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 x = (s16)((op[2] << 8) | op[1]);
     s32 y = (s16)((op[4] << 8) | op[3]);
@@ -107,7 +107,7 @@ s32 script_op_416100_1(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_obj_move_to);
 #endif
 
 /* Calls func_003060A0(obj, op[1]) on object op[0]; the manager uses that call to stop an object
@@ -124,7 +124,7 @@ s32 script_op_416100_2(void) {
 }
 
 /* Removes manager object op[0] (func_00305D00: object, message window and side record). Returns 1. */
-s32 script_op_416100_3(void) {
+s32 script_op_obj_delete(void) {
     func_00305D00(g_battle_mgr, script_resolve_ref(g_script_data.code[g_script_data.pos]));
     g_script_data.pos += 1;
     return 1;
@@ -179,7 +179,7 @@ s32 script_op_416100_6(void) {
 }
 
 /* Moves object op[0] to layer op[1] (func_00309B60). Returns 1. */
-s32 script_op_416100_7(void) {
+s32 script_op_obj_set_layer(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 a = op[1];
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
@@ -194,7 +194,7 @@ s32 script_op_416100_7(void) {
 
 #ifdef NON_MATCHING
 /* Copies side op[0]'s record over side op[1]'s. */
-s32 script_op_416100_8(void) {
+s32 script_op_side_copy(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkBattleSide *src = g_battle_mgr->sides[(u8)script_resolve_ref(op[0])];
     UnkBattleSide *dst = g_battle_mgr->sides[(u8)script_resolve_ref(op[1])];
@@ -204,7 +204,7 @@ s32 script_op_416100_8(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_8);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_side_copy);
 #endif
 
 UnkSideCell &UnkSideCell::operator=(const UnkSideCell &o) {
@@ -218,7 +218,7 @@ UnkSideCell &UnkSideCell::operator=(const UnkSideCell &o) {
 
 #ifdef NON_MATCHING
 /* Moves the objects first..last by (dx, dy) from their positions. */
-s32 script_op_416100_9(void) {
+s32 script_op_objs_move_by(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 c = (u16)(op[6] | (op[7] << 8));
     s32 last = op[1];
@@ -238,7 +238,7 @@ s32 script_op_416100_9(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_objs_move_by);
 #endif
 
 /* Calls func_00309C40 on object op[0] with op[1..2] << 16 and the signed op[3], then
@@ -259,7 +259,7 @@ s32 script_op_416100_10(void) {
 
 /* Places object op[0] at (x, y) relative to object op[1]: the low and high nibbles of op[2]
  * pick the anchor on each axis (1 and 2: two edges). */
-s32 script_op_416100_11(void) {
+s32 script_op_obj_place_relative(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 ox = (s16)(op[3] | (op[4] << 8));
     s32 oy = (s16)(op[5] | (op[6] << 8));
@@ -305,7 +305,7 @@ s32 script_op_416100_11(void) {
 /* Resizes object op[0]'s message window to the width and height of its text, at least
  * op[1..2] by op[3..4] (msg_text_width, msg_text_height, msg_window_resize). Returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_416100_12(void) {
+s32 script_op_obj_fit_window(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 minX = (u16)(op[1] | (op[2] << 8));
     s32 minY = (u16)(op[3] | (op[4] << 8));
@@ -329,11 +329,11 @@ s32 script_op_416100_12(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_12);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_obj_fit_window);
 #endif
 
 /* Stores a free manager object id (battle_find_free_obj) in script reference op[0]. Returns 1. */
-s32 script_op_416100_13(void) {
+s32 script_op_obj_find_free(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     script_set_ref(battle_find_free_obj(), op[0]);
@@ -344,7 +344,7 @@ s32 script_op_416100_13(void) {
 /* Attaches object op[0] to the actor op[1] resolves to: sets its flag 0x10 (follow the actor,
  * see func_00306490 in the handbook), stores the actor byte and places its animation at the
  * signed offset op[2..5] with op[6..11]. Returns 1. */
-s32 script_op_416100_14(void) {
+s32 script_op_obj_attach_actor(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 kind;
     s32 x, y, c, d;
@@ -494,7 +494,7 @@ s32 script_op_416100_45(void) {
 }
 
 /* Jumps by the signed 16-bit offset at op[1] if object op[0] exists. */
-s32 script_op_416100_46(void) {
+s32 script_op_obj_jump_if_exists(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (g_battle_mgr->objs[op[0]] != NULL) {
@@ -569,7 +569,7 @@ s32 script_op_416100_61(void) {
 /* Multi-step opcode (step D_0048FD90): loads the models of 16 card records into the 2D layer's
  * slots 0x34-0x43, one per pass. Returns 0x80 while waiting, 0 to run the opcode again, 1 when
  * done. */
-s32 script_op_416100_62(void) {
+s32 script_op_load_card_models(void) {
     s32 handle = g_script_data.regs[0].w;
     void *data;
     s32 key;
@@ -577,25 +577,25 @@ s32 script_op_416100_62(void) {
 
     switch (g_script_data.step) {
     case 0:
-        D_0049BB58 = 0;
+        g_card_model_slot = 0;
         if (g_battle_state.vars.side == 0) {
-            D_0049BB60 = 0;
+            g_card_model_record = 0;
         } else {
-            D_0049BB60 = 16;
+            g_card_model_record = 16;
         }
         g_script_data.step++;
         break;
     case 1:
-        D_0049BB68 = g_battle_state.cards[D_0049BB60].id;
-        if (!(g_battle_state.cards[D_0049BB60].flags & 1)) {
+        g_card_model_id = g_battle_state.cards[g_card_model_record].id;
+        if (!(g_battle_state.cards[g_card_model_record].flags & 1)) {
             g_script_data.step = 4;
             return 0;
         }
-        slot = D_0049BB58 + 0x34;
+        slot = g_card_model_slot + 0x34;
         if (g_layer2d->units[slot] != NULL) {
             layer2d_unit_free(g_layer2d, slot);
         }
-        handle = func_002B17D0(0, 7, D_0049BB68);
+        handle = func_002B17D0(0, 7, g_card_model_id);
         g_script_data.regs[0].w = handle;
         g_script_data.step++;
     case 2:
@@ -605,16 +605,16 @@ s32 script_op_416100_62(void) {
         g_script_data.step++;
     case 3:
         data = func_002B1EA0(handle);
-        key = D_0049BB68 | 0x70000;
-        layer2d_unit_create(g_layer2d, D_0049BB58 + 0x34, &key, data, 3);
+        key = g_card_model_id | 0x70000;
+        layer2d_unit_create(g_layer2d, g_card_model_slot + 0x34, &key, data, 3);
         if (data != NULL) {
             func_0014F610(data);
         }
         g_script_data.step++;
     case 4:
-        D_0049BB58++;
-        D_0049BB60++;
-        if (D_0049BB58 < 16) {
+        g_card_model_slot++;
+        g_card_model_record++;
+        if (g_card_model_slot < 16) {
             g_script_data.step = 1;
             return 0;
         }

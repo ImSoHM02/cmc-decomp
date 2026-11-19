@@ -29,7 +29,7 @@ typedef struct ScriptState {
     /* 0x52 */ char pad52[2];
     /* 0x54 */ f32 timer2; /* the timed-wait opcodes' timer (script_op_415E00_1, script_op_wait,
                             * script_op_wait_or_button), counted down by the frame time g_frame_time */
-    /* 0x58 */ f32 timer; /* set, tested and randomised by script_op_416260_1-script_op_416260_5 */
+    /* 0x58 */ f32 timer; /* set, tested and randomised by script_op_timer_set-script_op_timer_set_random */
     /* 0x5C */ s32 pos; /* offset of the next byte to read in code */
     /* 0x60 */ u8 op;
     /* 0x61 */ u8 args[0xF]; /* op and args hold the instruction's first bytes (g_script_op_sizes[op] of
@@ -57,7 +57,7 @@ extern ScriptState g_script_data;
 extern s32 *g_script_vars;
 /* One object in the game (its stores keep source order, which separate globals do not). Words 0
  * and 4 are set together by the voice opcodes (script_op_416070_10, script_op_416070_11, script_op_416070_12,
- * script_op_416200_4) and read by func_00301DB0; the floats are written there and read by
+ * script_op_msg_wait) and read by func_00301DB0; the floats are written there and read by
  * func_00304A20. The two bytes are the battle's own song, which song 0xFF/0xFF plays. */
 typedef struct UnkSceneAudio {
     /* 0x00 */ s32 unk00;

@@ -33,7 +33,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_0038D180` | store only in the original | real, fixed | Mode 3 also clears `info->unk14`. |
 | `script_op_424660_0` | `v0` at return | real, fixed, now exact | A handler in `jtbl_00424660`, whose dispatcher returns its value to the script loop: the game returns 1, ours was `void`. `return 1` gives 100%. |
 | `func_002D1800` | load across a call | real, fixed | Script bytes read after `actor_stage_entry` in the game, before it in ours. No callee writes them, so the old order was harmless; the local pins the game's order. |
-| `script_op_416100_8` | struct copy | real, fixed | `char pad66[2]` made our copy write two padding bytes the game's skips. Header padding removed. |
+| `script_op_side_copy` | struct copy | real, fixed | `char pad66[2]` made our copy write two padding bytes the game's skips. Header padding removed. |
 | `script_op_415300_23` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
 | `script_op_415300_48` | across a call; `?loop`; `f0` | fine | `unk84` is read in the other case of the switch. |
 | `script_op_416070_6` | across a call | fine | `op[3]` is read only on the other path; the call breaks out of the loop. |
@@ -73,7 +73,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_002FE770`, `snd_set_master_volume` | `?loop` against `or` | fine | `core | 0xB80`; the second by shape only. |
 | `script_op_4157B0_17` | loop `u8` | fine | Counter and bound. |
 | `script_op_4157B0_22` | narrow compare | fine | `value >= 4` wraps to 0, `0` wraps to 4. |
-| `func_002FFA10`, `script_op_416200_4` | loop | fine | Ring walk, the same stride and wrap. |
+| `func_002FFA10`, `script_op_msg_wait` | loop | fine | Ring walk, the same stride and wrap. |
 | `script_op_415250_3` | boolean | fine | `movz`, then the same two tests. |
 | `script_op_4157B0_2` | lost track | fine | `pick` semantics at the end of the walk read, including `pick > 0`. |
 | `script_op_4157B0_1` | walk | fine | All `continue` paths read. |
@@ -102,7 +102,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `card_sum_write`, `card_sum_check` | `?loop`, `?alt` | fine | Sum loop unrolled by 8; the sign-extended `xor` and the 0/1 return read. |
 | `script_op_jump_on_turn` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
 | `script_op_416070_1`, `script_op_416070_27` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
-| `script_op_416240_6` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
+| `script_op_side_var_copy` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
 | `light_set_alpha`, `anim_track_create_anim`, `func_0036FD50` | stack addresses | fine | Two locals in swapped slots. |
 | `sprite_animate_corner_color` | `?alt` | fine | The clamps read in full; `first` and `last` agree. |
 | `func_00349300` | a mask's place | fine | `text` is `u16`; masked at the merge in ours, at the compare in the game. |
@@ -117,7 +117,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `func_002D5220` | `f0 at return` | fine | Comparator's three-way chain read; not a float return. |
 | `script_op_416070_0`, `script_op_416070_31` | `?alt` | fine | All five `sound_queue_command` calls read; ours has the same values in the same order. |
 | `script_op_416070_4` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
-| `script_op_416070_5`, `script_op_416200_0`, `script_op_415180_0` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
+| `script_op_416070_5`, `script_op_msg_load_group`, `script_op_415180_0` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
 | `stage_entry_create_parts` | `?alt` | fine | The same masked id on both sides. |
 | `func_00316EE0`, `func_00317000` | ternary count | fine | Assembly's branch is our `movz`. |
 | `layer2d_unit_rebuild` | `?alt` | fine | `dirty`, the two constructors and the row move read in full. |
@@ -136,13 +136,13 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `special_id_get`, `special_id_set` | `lt` against `ltu` | fine | The game's `u16` compares are signed on a zero-extended value. |
 | `func_002FDBD0` | store across a call | fine | The store is before `sceSifCallRpc` on both sides, only in another block order. |
 | `init__23igPsx2ControllerManagerFP8igWindow` | stack address | fine | Two locals in swapped slots. |
-| `script_op_416100_9` | `lt` against `ltu`, `?loop` | real, fixed | The game's loop counter is an `s32` that indexes through a `u8`: with `last` 0xFF ours never ended. Other items: `fptosi` calls. |
+| `script_op_objs_move_by` | `lt` against `ltu`, `?loop` | real, fixed | The game's loop counter is an `s32` that indexes through a `u8`: with `last` 0xFF ours never ended. Other items: `fptosi` calls. |
 
-`script_op_416200_4` and `script_op_4157B0_53` are now read against the whole assembly (softtriage2): every return status, the
+`script_op_msg_wait` and `script_op_4157B0_53` are now read against the whole assembly (softtriage2): every return status, the
 ring-buffer walk and the actor offsets agree.
 
 Struct copies through a type with a `padNN` member (softtriage2): a heuristic over every `char pad` type and every by-value
 assignment in `src/game` found no copy besides `UnkBattleSide`, already fixed; the other hits are scalars with the same name.
 
-`u8` counters in inclusive loops (softtriage2): `script_op_416100_9` was the only one; the other 12 `i <= last` loops in
+`u8` counters in inclusive loops (softtriage2): `script_op_objs_move_by` was the only one; the other 12 `i <= last` loops in
 `src/game` count in `s32`.

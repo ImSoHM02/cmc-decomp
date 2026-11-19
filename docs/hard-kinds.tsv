@@ -275,7 +275,7 @@ game/game_3BC880	ai_dist_own_master,ai_dist_enemy_master	type		285
 game/game_38C400	func_00393370,func_00393540	compiler	3	286
 game/game_3A63C0	script_op_4243C0_43	colour		287
 game/game_3A63C0	script_op_4243C0_58	type		288
-game/game_3BC880	ai_enemy_reach_steps	sched		289
+game/game_3BC880	ai_enemy_attack_moves	sched		289
 game/game_3BC880	ai_terrain_element	compiler	1	290
 game/game_317E20	scene_build_render_lists	type		291
 game/game_317E20	scene_prefix_textures	struct		292
@@ -299,22 +299,22 @@ game/game_317E20	layer2d_unit_set_alpha,layer2d_unit_record_corners,layer2d_unit
 game/game_317E20	layer2d_init	struct		310
 game/game_317E20	layer2d_delete,layer2d_model_release_pending,layer2d_unit_create,layer2d_update,layer2d_sort_units,layer2d_draw	struct		311
 game/game_317E20	layer2d_model_release,layer2d_unit_free	type		312
-game/game_2F8650	script_op_416100_1	sched		313
+game/game_2F8650	script_op_obj_move_to	sched		313
 game/game_2F8650	script_op_416100_4	compiler	7	314
 game/game_2F8650	script_op_416100_5	type		315
-game/game_2F8650	script_op_416100_8	struct		316
-game/game_2F8650	script_op_416100_9	compiler	7	317
-game/game_2F8650	script_op_416100_12	colour		318
-game/game_2F9AF0	script_op_416200_0	type		319
-game/game_2F9AF0	script_op_416200_1	sched		320
-game/game_2F9AF0	script_op_416200_4	struct		321
-game/game_2F9AF0	script_op_416200_14	colour		322
-game/game_2F9AF0	script_op_416240_0	sched		323
-game/game_2F9AF0	script_op_416240_6	struct		324
-game/game_2F9AF0	script_op_416260_1,script_op_416260_5	sched		325
-game/game_2F9AF0	script_op_416280_0,script_op_416280_8,script_op_416280_9,script_op_416280_10	struct		326
+game/game_2F8650	script_op_side_copy	struct		316
+game/game_2F8650	script_op_objs_move_by	compiler	7	317
+game/game_2F8650	script_op_obj_fit_window	colour		318
+game/game_2F9AF0	script_op_msg_load_group	type		319
+game/game_2F9AF0	script_op_msg_show	sched		320
+game/game_2F9AF0	script_op_msg_wait	struct		321
+game/game_2F9AF0	script_op_msg_wait_page_end	colour		322
+game/game_2F9AF0	script_op_side_setup	sched		323
+game/game_2F9AF0	script_op_side_var_copy	struct		324
+game/game_2F9AF0	script_op_timer_set,script_op_timer_set_random	sched		325
+game/game_2F9AF0	script_op_textbuf_clear,script_op_textbuf_put_byte,script_op_textbuf_put_u16,script_op_textbuf_put_u32	struct		326
 game/game_2F9AF0	script_op_4162C0_0	colour		327
-game/game_2F9AF0	script_op_4162D0_2	type		328
+game/game_2F9AF0	script_op_scene_light_color	type		328
 game/game_30A050	battle_find_free_obj	struct		330
 game/game_30A050	msg_buf_put_text,msg_buf_put_msg	sched		331
 game/game_30A050	msg_buf_skip_msg,msg_windows_update,msg_glyphs_clear	struct		332
@@ -1012,7 +1012,7 @@ game/game_337FF0	func_0033B490	struct		1034
 game/game_337FF0	func_0033C210	struct		1035
 game/game_38C400	func_00396770	struct		1036
 game/game_3D6B00	sort_run	struct		1037
-game/game_3BC880	func_003BE380	struct		1038
+game/game_3BC880	ai_build_moves	struct		1038
 game/game_37E970	script_op_4174A0_30	struct		1039
 game/game_2FC0B0	func_002FEC40	struct		1040
 game/game_37E970	script_op_4594B0_9	struct		1041

@@ -193,7 +193,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 ### 5.9 Loops
 
 - Strength reduction: the game reduces in call-free loops and in some loops with a call; where it recomputes `i * size` each pass, an unsigned index (`a[(u32)i]`, or a shared accessor taking `u32`) stops 2.3's reduction (ind1, from the Monster Hunter 2 decomp, CC0; cpatch10). Difference 3 remainder (byte offset `addu base, off`) is open. Many.
-- Invariants: closed for loops with a call (cpatch8) and for pointer loads in loops with no store (cpatch9). A narrow local the game never re-extends in such a loop was an `int` (`script_op_416240_5`). 2.3's back-end pass skips loops over 100 instructions (3.0: 200); the game keeps 100 (cpatch9). Many.
+- Invariants: closed for loops with a call (cpatch8) and for pointer loads in loops with no store (cpatch9). A narrow local the game never re-extends in such a loop was an `int` (`script_op_side_set_channels`). 2.3's back-end pass skips loops over 100 instructions (3.0: 200); the game keeps 100 (cpatch9). Many.
 - Unrolling: 2.3 has no unroller; the game unrolls by 8 and fully unrolls 8 stores as 3.0's `IRO_LoopUnroller` does (difference 16; kdsurvey1). A port would be a whole IR pass. Many.
 
 ### 5.10 Floats

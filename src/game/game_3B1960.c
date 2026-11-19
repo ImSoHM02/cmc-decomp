@@ -4,7 +4,7 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/ranks.h"
-extern "C" void func_003CB120(void);
+extern "C" void ai_rank_attackers(void);
 extern "C" UnkActor D_004FEC70[];
 
 /* Event-script opcode handlers for the shop and the monsters' level-ups (docs/game-engine.md,
@@ -1002,7 +1002,7 @@ extern "C" s32 script_op_424B70_7(void) {
     s32 i;
     u16 best;
 
-    func_003CB120();
+    ai_rank_attackers();
     best = 0xFFFF;
     found = best;
     actor = D_004FEC70;

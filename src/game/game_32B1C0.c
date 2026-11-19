@@ -92,7 +92,7 @@ void func_003777F0(UnkActor *actor);
 void func_00396B30(void);
 s32 func_002B13B0(UnkActor *actor);
 s32 anim_find_in_range(u32 start, u32 end);
-void func_003CB120(void);
+void ai_rank_attackers(void);
 
 s32 actor_effect_add(UnkActor *actor, s32 kind, s32 index, s32 arg3);
 s32 actor_effect_remove(UnkActor *actor, s32 kind, s32 index);
@@ -823,7 +823,7 @@ s32 actor_find_by_owner(s32 owner, s32 start) {
 /* Resolves the special actor codes 0xC0-0xFF of actor_resolve_code: the attack's target
  * (0xFB) or attacker (0xFC), the selected and current actors, single saved slots, the table
  * D_005050B8 for 0xEB-0xEF, and for 0xDF the first side's actor 1-15 with the lowest rank
- * after func_003CB120; -1 for the rest. */
+ * after ai_rank_attackers; -1 for the rest. */
 s32 actor_resolve_special(s32 code) {
     switch (code) {
     case 0xFB:
@@ -860,7 +860,7 @@ s32 actor_resolve_special(s32 code) {
         s32 i;
         u16 best;
 
-        func_003CB120();
+        ai_rank_attackers();
         best = 0xFFFF;
         found = best;
         actor = D_004FEC70;
