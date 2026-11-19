@@ -721,6 +721,8 @@ void func_003D4AC0(void) {
     func_003D4B80((UnkSaveSum *)&D_00509930, (u16 *)&D_00509930, sizeof(UnkSave));
 }
 
+/* Returns the game clock D_00493380; func_002F3180 stores it in the battle state's 0x158 word
+ * (D_0048FF38) as the save's time stamp. */
 s64 func_003D4B70(void) {
     return D_00493380;
 }
@@ -744,6 +746,10 @@ void func_003D4B80(UnkSaveSum *sum, u16 *data, s32 size) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4B80);
 #endif
 
+/* The play-time clock lives in the battle state: 0x182 is its state (0 stopped, 1 running, 2 full
+ * at 99:59:59), 0x183-0x185 the hours, minutes and seconds, which func_002B6C80 advances every 30
+ * frames while the state is 1 and func_002F3180 copies to the save entry's bytes 0x0B-0x0D.
+ * This one sets the clock to zero and stops it. */
 void func_003D4C70(void) {
     D_0048FDE0.vars.unk182 = 0;
     D_0048FDE0.vars.unk183 = 0;
@@ -751,18 +757,22 @@ void func_003D4C70(void) {
     D_0048FDE0.vars.unk185 = 0;
 }
 
+/* Starts the play-time clock unless it is already full. */
 void func_003D4CA0(void) {
     if (D_0048FDE0.vars.unk182 < 2) {
         D_0048FDE0.vars.unk182 = 1;
     }
 }
 
+/* Stops the play-time clock unless it is already full. */
 void func_003D4CD0(void) {
     if (D_0048FDE0.vars.unk182 < 2) {
         D_0048FDE0.vars.unk182 = 0;
     }
 }
 
+/* The status func_002F3180 and func_002F3DA0 store in a save entry's byte 0x06 for a card record;
+ * this build always returns 1 (perhaps a stubbed validity check). */
 s32 func_003D4CF0(UnkCardRecord *record) {
     return 1;
 }
@@ -790,6 +800,8 @@ s32 func_003D4DA0(void) {
     return 0;
 }
 
+/* Empties the command queue and clears the error and both retry counters, before the card opcodes
+ * queue a new sequence. */
 void func_003D4DD0(void) {
     func_003D4F10();
     D_0050A250.error = 0;
@@ -813,6 +825,7 @@ s32 func_003D4E10(UnkSaveSum *sum, u16 *data, s32 size) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4E10);
 #endif
 
+/* Empties the command queue (count, step, tail and head to 0). */
 void func_003D4F10(void) {
     D_0050A250.count = 0;
     D_0050A250.step = 0;

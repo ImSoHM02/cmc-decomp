@@ -12,9 +12,10 @@ void func_003D6FC0(u64 *mask, u8 sides, s32 set);
 extern "C" {
 void func_003D71A0(s32 desc0, s32 desc1, s32 desc2);
 }
-/* The particle module file's tail (from 0x3D6B00): stage-area bit tests, a sorted entry
- * table, the sound stream (an SPU2 ring buffer fed over SIF DMA from the disc stream or a
- * file) and GS transfer packet builders. Compiled as C++; the functions keep their
+/* The particle module file's tail (from 0x3D6B00): actor bit masks by board area or side, a
+ * small three-key sort used by the AI and board code, the movie player's sound stream (an IOP
+ * buffer fed over SIF DMA and played by an SPU2 block transfer), the file stream the movie
+ * opcode reads, and GS transfer packet builders. Compiled as C++; the functions keep their
  * func_XXXXXXXX names, declared extern "C".
  *
  * Its last function, func_003D8720, ends at 0x3D8748, where the VU1 microcode follows
@@ -29,7 +30,8 @@ typedef struct UnkSortEntry {
 } UnkSortEntry;
 
 /* A sound stream: a small header buffer, then a ring buffer in EE memory (0x30..0x40) copied
- * to an SPU2 ring buffer (0x44..0x54) through SIF DMA. */
+ * through SIF DMA to a ring buffer in IOP memory (0x44..0x54), which the SPU2 block transfer
+ * plays in a loop. zeroBuf is an IOP buffer of zeros, copied to SPU2 memory 0x4000 on stop. */
 typedef struct UnkSoundStream {
     /* 0x00 */ s32 state;
     /* 0x04 */ u8 header[0x28];
@@ -39,13 +41,13 @@ typedef struct UnkSoundStream {
     /* 0x38 */ s32 filled;
     /* 0x3C */ s32 ringSize;
     /* 0x40 */ s32 total;
-    /* 0x44 */ s32 spuAddr;
-    /* 0x48 */ s32 spuSize;
-    /* 0x4C */ s32 spuPos;
-    /* 0x50 */ s32 spuPlayPos;
-    /* 0x54 */ s32 spuSent;
-    /* 0x58 */ s32 spuStartAddr;
-    /* 0x5C */ s32 spuStartSize;
+    /* 0x44 */ s32 iopBuf;
+    /* 0x48 */ s32 iopSize;
+    /* 0x4C */ s32 iopPos;
+    /* 0x50 */ s32 playPos;
+    /* 0x54 */ s32 iopSent;
+    /* 0x58 */ s32 zeroBuf;
+    /* 0x5C */ s32 zeroSize;
 } UnkSoundStream;
 
 /* One GS register write in a packet (data and register number, as four words). */
@@ -125,7 +127,7 @@ typedef struct UnkStreamSource {
 extern "C" {
 extern void *D_004FE0B8;
 void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
-void func_003D6B00(s64 *set, u8 *range, s32 on);
+void func_003D6B00(s64 *mask, u8 *cells, s32 on);
 }
 extern UnkStreamSource D_0050AAE0;
 
@@ -163,7 +165,7 @@ void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2);
 void func_003D7310(u8 *out);
 void func_003D7370(u16 *out);
 void func_003D73D0(void);
-s32 func_003D7660(UnkSoundStream *stream, u8 *ring, s32 ringSize, s32 spuAddr, s32 spuSize,
+s32 func_003D7660(UnkSoundStream *stream, u8 *ring, s32 ringSize, s32 iopBuf, s32 iopSize,
                   void *startData, s32 startAddr, s32 startSize);
 void func_003D7700(UnkSoundStream *stream);
 void func_003D7770(UnkSoundStream *stream);
@@ -193,20 +195,23 @@ void func_003D8720(u32 addr);
 }
 
 
+/* Sets (`on`) or clears in `*mask` the bit of each actor standing on one of the cells listed in
+ * `cells` (x, y byte pairs ended by 0xFF 0xFF), using a scratch grid of the board's size;
+ * setting takes only the actors with flag bit 0. */
 #ifdef NON_MATCHING
-void func_003D6B00(s64 *set, u8 *range, s32 on) {
+void func_003D6B00(s64 *mask, u8 *cells, s32 on) {
     s32 i = 0;
     UnkBoardSize *size = D_005033A0->sizes[D_005033A0->size];
     u8 *grid = (u8 *)func_00319640(D_004FE0B8, -2, size->w * size->h, 0x10);
-    u8 x = range[i];
-    u8 y = range[i + 1];
+    u8 x = cells[i];
+    u8 y = cells[i + 1];
     UnkActor *actor;
 
     i += 2;
     while (x != 0xFF || y != 0xFF) {
         grid[x + y * D_005033A0->sizes[D_005033A0->size]->w] = 1;
-        x = range[i];
-        y = range[i + 1];
+        x = cells[i];
+        y = cells[i + 1];
         i += 2;
     }
     actor = D_004FEA30;
@@ -217,19 +222,19 @@ void func_003D6B00(s64 *set, u8 *range, s32 on) {
                 size = D_005033A0->sizes[D_005033A0->size];
                 u8 az = actor->cur.pos.z / 10.0f;
                 if (grid[ax + az * size->w]) {
-                    *set |= 1 << i;
+                    *mask |= 1 << i;
                 }
             }
         }
     } else {
         for (i = 0; i < 0x20; i++, actor++) {
             s32 bit = 1 << i;
-            if (*set & bit) {
+            if (*mask & bit) {
                 u8 ax = actor->cur.pos.x / 10.0f;
                 size = D_005033A0->sizes[D_005033A0->size];
                 u8 az = actor->cur.pos.z / 10.0f;
                 if (grid[ax + az * size->w]) {
-                    *set &= ~bit;
+                    *mask &= ~bit;
                 }
             }
         }
@@ -242,6 +247,9 @@ void func_003D6B00(s64 *set, u8 *range, s32 on) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6B00);
 #endif
 
+/* Sets (`on`) or clears in `*mask` the bit of each of the 32 actors whose cell (pos.x / 10,
+ * pos.z / 10, through func_002A64E8) lies in the w x h rectangle at (x, y); setting takes only
+ * the actors with flag bit 0. Read from the m2c draft. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6D90);
 
 /* Sets (`set`) or clears in `*mask` the bit of each of the 32 actors whose side bit is in
@@ -279,6 +287,7 @@ void func_003D7090(u16 count) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7090);
 #endif
 
+/* Appends an entry (id and three keys) to the sort table and to the end of its order. */
 void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2) {
     D_0050AAD0.entries[D_0050AAD0.count].id = id;
     D_0050AAD0.entries[D_0050AAD0.count].key0 = key0;
@@ -346,6 +355,7 @@ void func_003D71A0(s32 desc0, s32 desc1, s32 desc2) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D71A0);
 #endif
 
+/* Writes the entries' ids in sorted order to `out` as bytes. */
 void func_003D7310(u8 *out) {
     s32 i;
     for (i = 0; i < D_0050AAD0.count; i++) {
@@ -353,6 +363,7 @@ void func_003D7310(u8 *out) {
     }
 }
 
+/* Writes the entries' ids in sorted order to `out` as halfwords. */
 void func_003D7370(u16 *out) {
     s32 i;
     for (i = 0; i < D_0050AAD0.count; i++) {
@@ -360,6 +371,7 @@ void func_003D7370(u16 *out) {
     }
 }
 
+/* Frees the sort table's entry and order tables. */
 void func_003D73D0(void) {
     if (D_0050AAD0.entries != NULL) {
         func_0014F610(D_0050AAD0.entries);
@@ -369,13 +381,19 @@ void func_003D73D0(void) {
     }
 }
 
+/* dot(c, a - b): the signed distance of point a from the plane through b with unit normal c. */
 extern "C" f32 func_003D7420(UnkVec3f3D7 *a, UnkVec3f3D7 *b, UnkVec3f3D7 *c) {
     return c->x * (a->x - b->x) + c->y * (a->y - b->y) + c->z * (a->z - b->z);
 }
 
+/* Solves a quadratic built from the 4-float vectors at a0..a3 (m2c draft; its caller is
+ * func_003AFC80) and returns the root of smaller magnitude, or 1e8 when the leading coefficient
+ * is 0. What the vectors are is not worked out yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7470);
 
-s32 func_003D7660(UnkSoundStream *stream, u8 *ring, s32 ringSize, s32 spuAddr, s32 spuSize,
+/* Sets up a sound stream on an EE ring and an IOP ring, clears the IOP zero buffer and sets the
+ * master volume to 0x3FFF; returns 1. */
+s32 func_003D7660(UnkSoundStream *stream, u8 *ring, s32 ringSize, s32 iopBuf, s32 iopSize,
                   void *startData, s32 startAddr, s32 startSize) {
     stream->state = 0;
     stream->headerFill = 0;
@@ -384,39 +402,43 @@ s32 func_003D7660(UnkSoundStream *stream, u8 *ring, s32 ringSize, s32 spuAddr, s
     stream->filled = 0;
     stream->ringSize = ringSize;
     stream->total = 0;
-    stream->spuSent = 0;
-    stream->spuSize = spuSize;
-    stream->spuPos = 0;
-    stream->spuPlayPos = 0;
-    stream->spuAddr = spuAddr;
-    stream->spuStartAddr = startAddr;
-    stream->spuStartSize = startSize;
+    stream->iopSent = 0;
+    stream->iopSize = iopSize;
+    stream->iopPos = 0;
+    stream->playPos = 0;
+    stream->iopBuf = iopBuf;
+    stream->zeroBuf = startAddr;
+    stream->zeroSize = startSize;
     memset(startData, 0, startSize);
-    func_003D7D70(stream->spuStartAddr, startData, startSize);
+    func_003D7D70(stream->zeroBuf, startData, startSize);
     func_003D7DF0(0x3FFF);
     return 1;
 }
 
+/* Starts playback: input volume 0x7FFF, then the looped SPU2 block transfer of the IOP ring
+ * from the saved play position (state 2). */
 void func_003D7700(UnkSoundStream *stream) {
     func_003D7E60(0x7FFF);
-    sceSdRemote(1, 0x80E0, 0, 0x13, stream->spuAddr, stream->spuSize / 1024 * 1024,
-                stream->spuAddr + stream->spuPlayPos);
+    sceSdRemote(1, 0x80E0, 0, 0x13, stream->iopBuf, stream->iopSize / 1024 * 1024,
+                stream->iopBuf + stream->playPos);
     stream->state = 2;
 }
 
+/* Stops playback: input volume 0, keeps the play position, clears SPU2 memory from 0x4000 with
+ * the zero buffer and resets the stream. */
 void func_003D7770(UnkSoundStream *stream) {
     stream->state = 3;
     func_003D7E60(0);
-    stream->spuPlayPos = (sceSdRemote(1, 0x80E0, 0, 2, 0, 0) & 0xFFFFFF) - stream->spuAddr;
-    sceSdRemote(1, 0x80D0, 0, 0, stream->spuStartAddr, 0x4000, stream->spuStartSize);
+    stream->playPos = (sceSdRemote(1, 0x80E0, 0, 2, 0, 0) & 0xFFFFFF) - stream->iopBuf;
+    sceSdRemote(1, 0x80D0, 0, 0, stream->zeroBuf, 0x4000, stream->zeroSize);
     stream->state = 0;
     stream->headerFill = 0;
     stream->writePos = 0;
     stream->filled = 0;
     stream->total = 0;
-    stream->spuSent = 0;
-    stream->spuPos = 0;
-    stream->spuPlayPos = 0;
+    stream->iopSent = 0;
+    stream->iopPos = 0;
+    stream->playPos = 0;
 }
 
 /* The free space to write next: up to two pieces (the ring wraps). */
@@ -466,12 +488,13 @@ void func_003D78D0(UnkSoundStream *stream, s32 n) {
     stream->total += n;
 }
 
+/* 1 once the whole IOP ring has been sent, so playback can start. */
 s32 func_003D7960(UnkSoundStream *stream) {
-    return stream->spuSent >= stream->spuSize;
+    return stream->iopSent >= stream->iopSize;
 }
 
 #ifdef NON_MATCHING
-/* Sends what the ring holds to the SPU2 ring buffer, in 1 KB blocks: from the start while
+/* Sends what the ring holds to the IOP ring buffer, in 1 KB blocks: from the start while
  * filling it (state 1), behind the play position while playing (state 2). Returns the bytes
  * sent. */
 s32 func_003D7980(UnkSoundStream *stream) {
@@ -485,14 +508,14 @@ s32 func_003D7980(UnkSoundStream *stream) {
     case 0:
         return 0;
     case 1:
-        p1 = stream->spuAddr + stream->spuSent % stream->spuSize;
-        n1 = stream->spuSize - stream->spuSent;
+        p1 = stream->iopBuf + stream->iopSent % stream->iopSize;
+        n1 = stream->iopSize - stream->iopSent;
         p2 = 0;
         n2 = 0;
         break;
     case 2:
         func_003D7B40(&p1, &n1, &p2, &n2, stream,
-                      (sceSdRemote(1, 0x8100, 0) & 0xFFFFFF) - stream->spuAddr);
+                      (sceSdRemote(1, 0x8100, 0) & 0xFFFFFF) - stream->iopBuf);
         break;
     case 3:
         return 0;
@@ -511,46 +534,46 @@ s32 func_003D7980(UnkSoundStream *stream) {
         }
     }
     stream->filled -= sent;
-    stream->spuSent += sent;
-    stream->spuPos = (stream->spuPos + sent) % stream->spuSize;
+    stream->iopSent += sent;
+    stream->iopPos = (stream->iopPos + sent) % stream->iopSize;
     return sent;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7980);
 #endif
 
-/* The free space in the SPU ring buffer behind the play position `pos`, in whole 1 KB
+/* The free space in the IOP ring buffer behind the play position `pos`, in whole 1 KB
  * blocks and up to two pieces; none while the play position is less than 1 KB ahead. */
 #ifdef NON_MATCHING
 void func_003D7B40(u32 *p1, s32 *n1, u32 *p2, s32 *n2, UnkSoundStream *stream, s32 pos) {
-    s32 space = (pos + stream->spuSize - stream->spuPos - 0x400) % stream->spuSize;
-    s32 ahead = pos - stream->spuPos;
+    s32 space = (pos + stream->iopSize - stream->iopPos - 0x400) % stream->iopSize;
+    s32 ahead = pos - stream->iopPos;
 
     if (ahead >= 0 && ahead < 0x400) {
-        *p1 = stream->spuAddr;
+        *p1 = stream->iopBuf;
         *n1 = 0;
-        *p2 = stream->spuAddr;
+        *p2 = stream->iopBuf;
         *n2 = 0;
         return;
     }
     space = space / 1024 * 1024;
-    if (stream->spuSize - stream->spuPos >= space) {
-        *p1 = stream->spuAddr + stream->spuPos;
+    if (stream->iopSize - stream->iopPos >= space) {
+        *p1 = stream->iopBuf + stream->iopPos;
         *n1 = space;
         *p2 = 0;
         *n2 = 0;
     } else {
-        *p1 = stream->spuAddr + stream->spuPos;
-        *n1 = stream->spuSize - stream->spuPos;
-        *p2 = stream->spuAddr;
-        *n2 = space - (stream->spuSize - stream->spuPos);
+        *p1 = stream->iopBuf + stream->iopPos;
+        *n1 = stream->iopSize - stream->iopPos;
+        *p2 = stream->iopBuf;
+        *n2 = space - (stream->iopSize - stream->iopPos);
     }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7B40);
 #endif
 
-/* Copies the EE ring's two pieces (src1, m1 and src2, m2) into the SPU ring's two pieces
+/* Copies the EE ring's two pieces (src1, m1 and src2, m2) into the IOP ring's two pieces
  * (dst1, n1 and dst2, n2), clipped to the room there; returns the bytes sent. */
 s32 func_003D7C20(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2, s32 m2) {
     s32 rest;
@@ -740,12 +763,15 @@ s32 func_003D8200(void *buffer, s32 size) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D8200);
 #endif
 
+/* func_003D82D0 with 0x400-byte blocks (16 x 16 32-bit pixels packed one after another,
+ * probably the IPU's decoded macroblocks: the movie player func_003BB040 calls it). */
 s32 func_003D82B0(void *buffer, u32 src, s32 x, s32 y, s32 width, s32 height) {
     return func_003D82D0(buffer, src, 0x400, x, y, width, height);
 }
 
-/* Builds the DMA chain that uploads a width x height image from `src` (rows `stride` bytes
- * apart) to the GS at x, y in 16 x 16 blocks; returns its size in bytes. */
+/* Builds the DMA chain that uploads a width x height image to the GS at x, y (32-bit pixels,
+ * buffer width 640) in 16 x 16 blocks, column by column, each block `stride` bytes after the
+ * previous one in `src`; returns its size in bytes. */
 #ifdef NON_MATCHING
 s32 func_003D82D0(void *buffer, u32 src, s32 stride, s32 x, s32 y, s32 width, s32 height) {
     u32 base = ((u32)buffer & 0x0FFFFFFF) | 0x20000000;

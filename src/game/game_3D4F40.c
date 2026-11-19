@@ -166,8 +166,11 @@ void func_003D4F70(void) {
     }
 }
 
+/* ParticleArray's vtable probe: builds a temporary ParticleArray with new, deletes it and returns its
+ * vtable pointer, for the class registration. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D4FA0);
 
+/* Queues ParticleArray's registration (func_003D5060) with func_0015E780. */
 void func_003D5050(void) {
     func_0015E780(func_003D5060);
 }
@@ -181,6 +184,7 @@ igObjectRef func_003D5060(void) {
     return meta;
 }
 
+/* Returns ParticleArray::_Meta, registering the class first when it is not registered yet. */
 inline igMetaObject *func_003D5190(void) {
     if (ParticleArray::_Meta == NULL || !ParticleArray::_Meta->isRegistered()) {
         func_003D5050();
@@ -200,8 +204,10 @@ void func_003D51E0(void) {
     func_0015DBF0(meta, D_00424EA8, D_00424EB8, D_00424EC8, base);
 }
 
+/* ParticleTimer's vtable probe: builds a temporary ParticleTimer and returns its vtable pointer. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D52B0);
 
+/* Queues ParticleTimer's registration (func_003D53A0) with func_0015E780. */
 void func_003D5390(void) {
     func_0015E780(func_003D53A0);
 }
@@ -215,6 +221,7 @@ igObjectRef func_003D53A0(void) {
     return meta;
 }
 
+/* Returns ParticleTimer::_Meta, registering the class first when it is not registered yet. */
 inline igMetaObject *func_003D54D0(void) {
     if (ParticleTimer::_Meta == NULL || !ParticleTimer::_Meta->isRegistered()) {
         func_003D5390();
@@ -234,8 +241,10 @@ void func_003D5520(void) {
     func_0015DBF0(meta, D_00424EE8, D_00424EF8, D_00424F08, base);
 }
 
-/* The getMetaEnum functions of IG_PARTICLE_TIME_TYPE, IG_PARTICLE_ALPHA_FUNCTION,
- * IG_PARTICLE_ALPHA_TYPE and IG_PARTICLE_EMITTER_TYPE. */
+/* The getMetaEnum functions of IG_PARTICLE_TIME_TYPE (3 values), IG_PARTICLE_ALPHA_FUNCTION (2),
+ * IG_PARTICLE_ALPHA_TYPE (3) and IG_PARTICLE_EMITTER_TYPE (5), in that order: each makes the
+ * enum's igMetaEnum from its value and name tables on first use and returns it. The pairing
+ * comes from ParticleInfo's enum fields in func_003D5B90. */
 igMetaEnum *func_003D55E0(void) {
     if (D_0050AA20 == NULL) {
         D_0050AA20 = func_0015BF90(D_0045A000, D_00424F18, D_00424F28, 3);
@@ -264,10 +273,15 @@ igMetaEnum *func_003D5700(void) {
     return D_0050AA38;
 }
 
+/* ParticleInfo's vtable probe: builds a temporary ParticleInfo, destroys it with func_003D5830
+ * and returns its vtable pointer. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5760);
 
+/* igSceneInfo's destructor, an out-of-line inline copy: releases the references at 0x3C, 0x1C,
+ * 0x18 and 0x14, then destroys the igInfo and igNamedObject parts. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5830);
 
+/* Queues ParticleInfo's registration (func_003D59F0) with func_0015E780. */
 void func_003D59E0(void) {
     func_0015E780(func_003D59F0);
 }
@@ -281,6 +295,7 @@ igObjectRef func_003D59F0(void) {
     return meta;
 }
 
+/* Returns ParticleInfo::_Meta, registering the class first when it is not registered yet. */
 inline igMetaObject *func_003D5B30(void) {
     if (ParticleInfo::_Meta == NULL || !ParticleInfo::_Meta->isRegistered()) {
         func_003D59E0();
@@ -293,7 +308,9 @@ igMetaObject *func_003D5B80(void) {
     return _Meta__11igSceneInfo;
 }
 
-/* ParticleInfo's fields. */
+/* ParticleInfo's fields: the curve points (192 floats) and control counts (32), _lifetime 10.0,
+ * _count 10, _texture as an igImage reference, the four enum fields, _xImageCount and _yImageCount 1
+ * and _startOffset 0.0. */
 void func_003D5B90(void) {
     igMetaObject *meta = ParticleInfo::_Meta;
     int base = func_0015E070(ParticleInfo::_Meta);
@@ -369,6 +386,8 @@ void func_003D5F00(ParticleArray *self) {
     self->_particleDataSize = 0xA0;
 }
 
+/* ParticleArray's slot 0x68, igParticleArray's (num, offset, status, time) update: the largest
+ * function of the module (atan2, vertex arrays, 13 virtual calls); not yet read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5F30);
 
 /* ParticleTimer's traversal function. */
