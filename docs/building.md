@@ -152,6 +152,11 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
 - **Progress.** `tools/progress.py` runs `objdiff-cli report generate` over `objdiff.json`
   and writes the README's progress section and `progress/*.svg` from that report alone.
   Commit them after a merge when they change; resolve conflicts in them by rebuilding.
+  The section ends with a readability table for the game, Alchemy and the runtime: the share
+  of functions without a placeholder name (`func_`, `vfuncXX`, `script_op_<table>_<n>`) and
+  with a comment just above their definition or `INCLUDE_ASM` line, and the named types and
+  offset-commented fields in the part's `src/` and `include/` folders (`Unk*` and `unkXX` left).
+  These read the sources as well as the report.
 
 ## C++ sections
 
