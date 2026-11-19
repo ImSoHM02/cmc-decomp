@@ -4,8 +4,8 @@
 #include "common.h"
 
 /* The shop and menu state at D_004934D0, one object (views1): the list position, its count, a
- * 64-bit amount and a row of small values. It is the tail of D_004934C8 (ScriptMarks below);
- * most code reaches it as D_004934C8.menu (sig32). */
+ * 64-bit amount and a row of small values. It is the tail of g_actor_set (ScriptMarks below);
+ * most code reaches it as g_actor_set.menu (sig32). */
 typedef struct UnkMenuState {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
@@ -65,9 +65,9 @@ typedef struct ScriptMarks {
     /* 0x08 */ UnkMenuState menu;
 } ScriptMarks;
 
-extern ScriptMarks D_004934C8;
+extern ScriptMarks g_actor_set;
 
-/* The same object as D_004934C8.menu. game_2D2310 still names it: moving that unit's users moves
+/* The same object as g_actor_set.menu. game_2D2310 still names it: moving that unit's users moves
  * the registers of its guarded func_002D57F0 (98.16% -> 97.97%; sig32). */
 extern UnkMenuState D_004934D0;
 

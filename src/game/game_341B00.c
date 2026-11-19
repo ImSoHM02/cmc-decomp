@@ -20,9 +20,9 @@ extern "C" {
  * under the split's names. */
 extern u16 D_00503378;
 extern u8 D_00503370;
-extern u8 D_0050323B;
+extern u8 g_current_actor;
 extern u8 D_0050323C;
-extern u8 D_0048FF30;
+extern u8 g_battle_player;
 extern UnkPlayer D_004906A8[];
 
 UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other);
@@ -58,11 +58,11 @@ u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
 /* The text window of an object of the manager. */
-UnkTextWindow *func_00305E80(UnkBattleMgr *mgr, UnkBattleObj *obj);
+UnkTextWindow *battle_mgr_get_panel(UnkBattleMgr *mgr, UnkBattleObj *obj);
 
 extern const u8 D_0041BE60[][8];
 extern const u8 D_004206D0[][8];
-extern const u8 D_00424258[];
+extern const u8 g_element_glyph[];
 extern const u8 D_00424260[];
 extern const u8 D_004242A0[];
 extern const s8 D_00424270[];
@@ -76,7 +76,7 @@ void *func_0014F420(u32 size);
 void func_0014F780(void *p);
 s32 func_00318890(u16 flag);
 s32 func_003189D0(u16 start, u16 count);
-s32 func_0032E310(s32 arg0, s32 arg1);
+s32 actor_resolve_code(s32 arg0, s32 arg1);
 UnkCardData *func_0038C420(u8 card);
 s32 func_0036A5B0(void *board, s32 x, s32 y);
 
@@ -130,7 +130,7 @@ s32 func_00345340(UnkTextBuf *pkt);
 s32 func_00345390(UnkTextBuf *pkt);
 void func_003453C0(UnkTextBuf *pkt, s32 arg1, u8 flags, s32 id);
 void func_003455E0(UnkTextBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos);
-void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
+void packet_put_box(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 }
 
@@ -238,7 +238,7 @@ void func_00341E40(UnkTextBuf *pkt) {
     s32 state;
     s32 value;
 
-    func_00305E80(D_004FDFD0, D_004FDFD0->objs[side]);
+    battle_mgr_get_panel(D_004FDFD0, D_004FDFD0->objs[side]);
     base = D_004FDFD0->sides[side]->base + D_0050A250.saveSlot * 3;
     for (i = 0; i < 4; i++) {
         func_0030A320(pkt, base + 1 + i);
@@ -265,7 +265,7 @@ void func_00341E40(UnkTextBuf *pkt) {
 
 void func_00341FF0(UnkTextBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
-    UnkTextWindow *unit = func_00305E80(D_004FDFD0, D_004FDFD0->objs[side]);
+    UnkTextWindow *unit = battle_mgr_get_panel(D_004FDFD0, D_004FDFD0->objs[side]);
 
     func_0030A2E0(pkt, (unit->width << 8) / 32);
     func_0030A2E0(pkt, (unit->height << 8) / 8);
@@ -283,9 +283,9 @@ extern "C" void func_00342090(UnkTextBuf *pkt) {
     s32 i;
 
     func_0031C120(&unit, D_004FE0D0->units[0x2D]);
-    actor = &D_004FEA30[D_0050323B];
+    actor = &D_004FEA30[g_current_actor];
     over = 0;
-    notMine = D_0048FF30 == actor->info->owner ? 0 : 1;
+    notMine = g_battle_player == actor->info->owner ? 0 : 1;
     D_00503378 = 0;
     D_00503370 = 0;
     func_003270B0();
@@ -312,8 +312,8 @@ extern "C" void func_00342090(UnkTextBuf *pkt) {
             D_00503378 |= 8;
             D_00503370++;
         }
-        if (actor->bits155.bit0 && over == 0 && actor->info->fields11b.kind != 3 && D_0050323B != 0 &&
-            D_0050323B != 0x10) {
+        if (actor->bits155.bit0 && over == 0 && actor->info->fields11b.kind != 3 && g_current_actor != 0 &&
+            g_current_actor != 0x10) {
             D_00503378 |= 0x10;
             D_00503370++;
         }
@@ -395,7 +395,7 @@ void func_00342740(UnkTextBuf *pkt) {
 void func_00342760(UnkTextBuf *pkt) {
     u8 index = D_004FDFD0->cursor->index;
 
-    pkt->data[pkt->writePos++] = D_00424258[index];
+    pkt->data[pkt->writePos++] = g_element_glyph[index];
     func_0030A2E0(pkt, index + 0x20);
 }
 
@@ -433,7 +433,7 @@ void func_00342960(UnkTextBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        pkt->data[pkt->writePos++] = D_00424258[i];
+        pkt->data[pkt->writePos++] = g_element_glyph[i];
         func_0030A800(pkt, D_004206D0[D_0048FDE0.vars.unk14E][i], 3);
     }
 }
@@ -442,7 +442,7 @@ void func_003429F0(UnkTextBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        pkt->data[pkt->writePos++] = D_00424258[i];
+        pkt->data[pkt->writePos++] = g_element_glyph[i];
         func_0030A800(pkt, D_0041BE60[func_0036A5B0(D_005033A0, D_004FE920, D_004FE922)][i], 3);
     }
 }
@@ -457,11 +457,11 @@ void func_00342AD0(UnkTextBuf *pkt) {
     UnkActor *rec;
 
     if (D_00503230.current == 0) {
-        rec = &D_004FEA30[func_0032E310(0, 0)];
+        rec = &D_004FEA30[actor_resolve_code(0, 0)];
     } else {
-        rec = &D_004FEA30[func_0032E310(0x10, 0)];
+        rec = &D_004FEA30[actor_resolve_code(0x10, 0)];
     }
-    pkt->data[pkt->writePos++] = D_00424258[rec->unk136];
+    pkt->data[pkt->writePos++] = g_element_glyph[rec->unk136];
     func_0030A800(pkt, D_0048FDE0.players[player].unk14, 3);
 }
 
@@ -545,7 +545,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342ED0);
 
 void func_00343050(UnkTextBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
-    UnkTextWindow *unit = func_00305E80(D_004FDFD0, D_004FDFD0->objs[side]);
+    UnkTextWindow *unit = battle_mgr_get_panel(D_004FDFD0, D_004FDFD0->objs[side]);
 
     if ((u16)func_003189D0(0x445, 2) == 3) {
         func_0030A2E0(pkt, 0xF24);
@@ -562,7 +562,7 @@ void func_00343050(UnkTextBuf *pkt) {
 void func_003431A0(UnkTextBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
 
-    func_00305E80(D_004FDFD0, D_004FDFD0->objs[side]);
+    battle_mgr_get_panel(D_004FDFD0, D_004FDFD0->objs[side]);
     if ((u16)func_003189D0(0x445, 2) == 3) {
         func_0030A2E0(pkt, 0xF9E);
     } else {
@@ -665,7 +665,7 @@ s32 func_00343C40(UnkTextBuf *pkt) {
 s32 func_00343C70(UnkTextBuf *pkt) {
     u8 index = D_004FDFD0->cursor->index;
 
-    pkt->data[pkt->writePos++] = D_00424258[index];
+    pkt->data[pkt->writePos++] = g_element_glyph[index];
     s32 offset = D_00424270[index];
     pkt->data[pkt->writePos++] = offset + 0x10;
     return 1;
@@ -728,7 +728,7 @@ s32 func_00343F60(UnkTextBuf *pkt, UnkTextBuf *text) {
     if (mem != NULL) {
         font = func_0030C410(mem, 0x280, 0x28);
     }
-    pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[0].unk11];
+    pkt->data[pkt->writePos++] = g_element_glyph[D_0048FDE0.players[0].unk11];
     pkt->data[pkt->writePos++] = D_00424260[D_0048FDE0.players[0].unk11];
     if ((u16)func_003189D0(0x445, 2) == 2) {
         func_0030A2E0(pkt, 0x98 - (u16)func_0030EBA0(font, D_00490680, 0) / 2);
@@ -775,7 +775,7 @@ s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {
     }
     card = D_004242A0[(u8)(cursor->value % 5 + (D_0048FDE0.vars.stage * 5 - 5))];
     if ((u16)func_003189D0(0x445, 2) == 2) {
-        pkt->data[pkt->writePos++] = D_00424258[D_0048FDE0.players[1].unk11];
+        pkt->data[pkt->writePos++] = g_element_glyph[D_0048FDE0.players[1].unk11];
         pkt->data[pkt->writePos++] = D_00424260[D_0048FDE0.players[1].unk11];
         func_0030A2E0(pkt, 0x98 - (u16)func_0030EBA0(font, D_0048FDE0.players[0].unk2C, 0) / 2);
         func_0030A2E0(pkt, 0x3F);
@@ -789,7 +789,7 @@ s32 func_00344260(UnkTextBuf *pkt, UnkTextBuf *text) {
         id = card;
         width = (u16)func_0030EBA0(font, func_0030BEF0(D_004FDFD0->msgs, 1, id, 0), 0);
 
-        pkt->data[pkt->writePos++] = D_00424258[data->unk06 & 0xF];
+        pkt->data[pkt->writePos++] = g_element_glyph[data->unk06 & 0xF];
         pkt->data[pkt->writePos++] = D_00424260[data->unk06 & 0xF];
         func_0030A2E0(pkt, 0x98 - width / 2);
         func_0030A2E0(pkt, id);
@@ -814,7 +814,7 @@ s32 func_00344510(UnkTextBuf *pkt) {
 }
 
 s32 func_00344530(UnkTextBuf *pkt) {
-    s32 n = D_004934C8.menu.countByte;
+    s32 n = g_actor_set.menu.countByte;
 
     if (n < 6) {
         func_0030A2E0(pkt, n * 56 + 0x5C);
@@ -983,7 +983,7 @@ s32 func_00349090(UnkTextBuf *pkt) {
 s32 func_00349300(UnkTextBuf *pkt, s32 arg1) {
     s32 width;
     s32 text;
-    UnkActor *rec = &D_004FEA30[func_0032E310(0xFE, 0)];
+    UnkActor *rec = &D_004FEA30[actor_resolve_code(0xFE, 0)];
     UnkTextWindow *mem;
     UnkTextWindow *font;
 
@@ -1110,7 +1110,7 @@ s32 func_00349C20(UnkTextBuf *pkt, s32 arg1, u8 *ops) {
 }
 
 /* A 16-pixel-cornered box at (x, y), w by h: its corners, edges and middle. */
-void func_00349E60(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h) {
+void packet_put_box(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h) {
     s32 right;
     s32 height;
     s32 bottom;

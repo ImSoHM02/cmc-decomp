@@ -4,8 +4,8 @@
 #include "game/battle.h"
 #include "game/options.h"
 
-/* Event-script opcode handlers: the script variables (D_004935B0), the event windows of the
- * object at D_00493880 and the battle screen's start (docs/game-engine.md, "Event scripts").
+/* Event-script opcode handlers: the script variables (g_script_vars), the event windows of the
+ * object at g_event_windows and the battle screen's start (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 /* The sound driver's state at D_0049BB80 (view): the sound on each of five channels (bit 15: a
@@ -26,12 +26,12 @@ extern "C" {
 extern UnkSoundState D_0049BB80;
 extern UnkSong *D_0049BF34;
 extern u16 D_0049BF46;
-extern u16 D_0049C02A[5];
+extern u16 g_sound_channels[5];
 extern u8 D_0049BD87;
 extern u32 *D_0049BD8C;
 extern u32 D_0049BD90[];
 extern u32 D_0049BE90[];
-extern u16 D_00486650;
+extern u16 g_pad_held;
 
 extern s32 (*jtbl_00416070[])(void);
 extern s32 (*jtbl_004160F0[])(void);
@@ -49,7 +49,7 @@ s32 func_002DF430(UnkScriptThreads *obj, s32 a, s32 b);
 s32 func_002B75F0(s32 range);
 u16 func_003189D0(u16 first, u16 count);
 void func_00318DD0(void);
-s32 func_0032E310(s32 code, s32 start);
+s32 actor_resolve_code(s32 code, s32 start);
 void func_003187D0(u16 flag);
 void func_002FDCB0(s32 arg0);
 s32 func_002FDD20(u8 group, u8 song);
@@ -73,8 +73,8 @@ void func_00303B00(u32 sound, f32 *pos, u8 a, u8 b, f32 near, f32 far);
 void func_00303C40(u32 sound);
 void func_00303D40(u32 sound, f32 *pos, s32 a, f32 volume);
 s32 func_002F5850(void); s32 func_002F5880(void); s32 func_002F58B0(void); s32 func_002F58E0(void);
-s32 func_002F59A0(void); s32 func_002F5BE0(void); s32 func_002F5D50(void); s32 func_002F5FA0(void);
-s32 func_002F6060(void); s32 func_002F6120(void); s32 func_002F6210(void); s32 func_002F6390(void);
+s32 script_op_var_arith(void); s32 func_002F5BE0(void); s32 script_op_var_compare(void); s32 func_002F5FA0(void);
+s32 script_op_var_random(void); s32 func_002F6120(void); s32 func_002F6210(void); s32 func_002F6390(void);
 s32 func_002F6510(void); s32 func_002F6620(void); s32 func_002F6640(void); s32 func_002F66A0(void);
 s32 func_002F6740(void); s32 func_002F6790(void); s32 func_002F67F0(void); s32 func_002F6850(void);
 s32 func_002F68C0(void); s32 func_002F6930(void); s32 func_002F69B0(void); s32 func_002F6A70(void);
@@ -112,7 +112,7 @@ s32 func_002F58B0(void) {
 /* Sets variable DA2 to a 16-bit operand, read as game flags (DA3 bits 3-7 the count) or as a
  * variable number (DA3 bit 2) when asked. */
 s32 func_002F58E0(void) {
-    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    s32 *var = &g_script_vars[D_0048FD40.args[1]];
     s32 count = (u8)((D_0048FD40.args[2] & 0xF8) >> 3);
     s32 indirect = (u8)((D_0048FD40.args[2] & 4) >> 2);
     u32 value = (D_0048FD40.args[4] << 8) | D_0048FD40.args[3];
@@ -121,7 +121,7 @@ s32 func_002F58E0(void) {
         value = func_003189D0(value, (u8)count);
     }
     if (indirect != 0) {
-        value = D_004935B0[value];
+        value = g_script_vars[value];
     }
     *var = value;
     D_0048FD40.pos = 6;
@@ -129,8 +129,8 @@ s32 func_002F58E0(void) {
 }
 
 /* Combines variable DA2 with an operand: DA3 is the operation. */
-s32 func_002F59A0(void) {
-    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+s32 script_op_var_arith(void) {
+    s32 *var = &g_script_vars[D_0048FD40.args[1]];
     u8 op = D_0048FD40.args[2];
     s32 count = (u8)((D_0048FD40.args[3] & 0xF8) >> 3);
     s32 indirect = (u8)((D_0048FD40.args[3] & 4) >> 2);
@@ -140,7 +140,7 @@ s32 func_002F59A0(void) {
         value = func_003189D0(value, (u8)count);
     }
     if (indirect != 0) {
-        value = D_004935B0[value];
+        value = g_script_vars[value];
     }
     switch (op) {
     case 0x00:
@@ -186,20 +186,20 @@ s32 func_002F59A0(void) {
 /* Adds a signed operand to variable DA2, then clamps (DA9 bit 0) or wraps (bit 1) it to a range;
  * DA9 bits 5-7 read the operands from variables. */
 s32 func_002F5BE0(void) {
-    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    s32 *var = &g_script_vars[D_0048FD40.args[1]];
     s32 add = (s16)(D_0048FD40.args[2] | (D_0048FD40.args[3] << 8));
     s32 lo = (s16)(D_0048FD40.args[4] | (D_0048FD40.args[5] << 8));
     s32 hi = (s16)(D_0048FD40.args[6] | (D_0048FD40.args[7] << 8));
     s32 flags = D_0048FD40.args[8];
 
     if (flags & 0x20) {
-        add = D_004935B0[add];
+        add = g_script_vars[add];
     }
     if (flags & 0x40) {
-        lo = D_004935B0[lo];
+        lo = g_script_vars[lo];
     }
     if (flags & 0x80) {
-        hi = D_004935B0[hi];
+        hi = g_script_vars[hi];
     }
     *var += add;
     if (flags & 1) {
@@ -224,10 +224,10 @@ s32 func_002F5BE0(void) {
 
 #ifdef NON_MATCHING
 /* Compares variable DA2 with an operand (DA3 the test) and jumps on a match. */
-s32 func_002F5D50(void) {
+s32 script_op_var_compare(void) {
     s32 hit = 0;
     u8 op = D_0048FD40.args[2];
-    u32 cur = D_004935B0[D_0048FD40.args[1]];
+    u32 cur = g_script_vars[D_0048FD40.args[1]];
     s32 count = (u8)((D_0048FD40.args[3] & 0xF8) >> 3);
     s32 indirect = (u8)((D_0048FD40.args[3] & 4) >> 2);
     u32 value = (D_0048FD40.args[7] << 24) | (D_0048FD40.args[6] << 16) | (D_0048FD40.args[4] | (D_0048FD40.args[5] << 8));
@@ -236,7 +236,7 @@ s32 func_002F5D50(void) {
         value = func_003189D0(value, (u8)count);
     }
     if (indirect != 0) {
-        value = D_004935B0[value];
+        value = g_script_vars[value];
     }
     switch (op) {
     case 0x00:
@@ -296,31 +296,31 @@ s32 func_002F5D50(void) {
         break;
     }
     if (hit) {
-        return func_002DE5B0(0, 9);
+        return script_jump_table(0, 9);
     }
     D_0048FD40.pos = 11;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F5D50);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_var_compare);
 #endif
 
 /* A jump table on variable DA2 over the range DA3-DA4 to DA5-DA6 (2-byte entries). */
 s32 func_002F5FA0(void) {
-    u32 cur = D_004935B0[D_0048FD40.args[1]];
+    u32 cur = g_script_vars[D_0048FD40.args[1]];
     u16 hi = (D_0048FD40.args[5] << 8) | D_0048FD40.args[4];
     u32 lo = (u16)((D_0048FD40.args[3] << 8) | D_0048FD40.args[2]);
 
     if (cur >= lo && cur <= hi) {
-        return func_002DE5B0(cur - lo, 7);
+        return script_jump_table(cur - lo, 7);
     }
     D_0048FD40.pos = (hi - lo + 1) * 2 + 7;
     return 1;
 }
 
 /* Sets variable DA2 to a random number between two signed operands. */
-s32 func_002F6060(void) {
-    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+s32 script_op_var_random(void) {
+    s32 *var = &g_script_vars[D_0048FD40.args[1]];
     s32 lo = (s16)(D_0048FD40.args[2] | (D_0048FD40.args[3] << 8));
     s32 hi = (s16)(D_0048FD40.args[4] | (D_0048FD40.args[5] << 8));
 
@@ -337,7 +337,7 @@ s32 func_002F6060(void) {
 /* Sets variable DA2 to the number of bits set in an operand. */
 s32 func_002F6120(void) {
     s32 n = 0;
-    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    s32 *var = &g_script_vars[D_0048FD40.args[1]];
     s32 count = (u8)((D_0048FD40.args[2] & 0xF8) >> 3);
     s32 indirect = (u8)((D_0048FD40.args[2] & 4) >> 2);
     u32 value = (D_0048FD40.args[4] << 8) | D_0048FD40.args[3];
@@ -346,7 +346,7 @@ s32 func_002F6120(void) {
         value = func_003189D0(value, (u8)count);
     }
     if (indirect != 0) {
-        value = D_004935B0[value];
+        value = g_script_vars[value];
     }
     while (value != 0) {
         n += value & 1;
@@ -361,14 +361,14 @@ s32 func_002F6120(void) {
 /* A jump table on variable DA2 over a range, counting only the entries whose bit is set in a
  * 32-bit mask (DAB bit 0) or all of them. */
 s32 func_002F6210(void) {
-    u32 cur = D_004935B0[D_0048FD40.args[1]];
+    u32 cur = g_script_vars[D_0048FD40.args[1]];
     u32 bits = (D_0048FD40.args[9] << 24) | (D_0048FD40.args[8] << 16) | (D_0048FD40.args[6] | (D_0048FD40.args[7] << 8));
     u16 hi = D_0048FD40.args[4] | (D_0048FD40.args[5] << 8);
     u16 lo;
     s32 i, n;
 
     if (D_0048FD40.args[10] & 0x80) {
-        bits = D_004935B0[bits];
+        bits = g_script_vars[bits];
     }
     lo = D_0048FD40.args[2] | (D_0048FD40.args[3] << 8);
     if (cur >= lo && cur <= hi) {
@@ -376,7 +376,7 @@ s32 func_002F6210(void) {
 
         for (i = 0, n = 0; i <= hi - lo && bits != 0; i++) {
             if (n == index && (bits & 1)) {
-                return func_002DE5B0(i, 12);
+                return script_jump_table(i, 12);
             }
             if (!(D_0048FD40.args[10] & 1) || (bits & 1)) {
                 n++;
@@ -394,23 +394,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6210);
 #ifdef NON_MATCHING
 /* Moves the window [variable DA2, + DA9) so that it holds a value, within a range. */
 s32 func_002F6390(void) {
-    s32 *var = &D_004935B0[D_0048FD40.args[1]];
+    s32 *var = &g_script_vars[D_0048FD40.args[1]];
     s32 value = (s16)(D_0048FD40.args[2] | (D_0048FD40.args[3] << 8));
     s32 lo = (s16)(D_0048FD40.args[4] | (D_0048FD40.args[5] << 8));
     s32 size = D_0048FD40.args[8];
     s32 hi = (s16)(D_0048FD40.args[6] | (D_0048FD40.args[7] << 8));
 
     if (D_0048FD40.args[9] & 0x10) {
-        value = D_004935B0[value];
+        value = g_script_vars[value];
     }
     if (D_0048FD40.args[9] & 0x20) {
-        lo = D_004935B0[lo];
+        lo = g_script_vars[lo];
     }
     if (D_0048FD40.args[9] & 0x40) {
-        hi = D_004935B0[hi];
+        hi = g_script_vars[hi];
     }
     if (D_0048FD40.args[9] & 0x80) {
-        size = D_004935B0[size];
+        size = g_script_vars[size];
     }
     if (value < lo) {
         *var = lo;
@@ -437,13 +437,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6390);
 /* Reads a byte, halfword or word (DA5: size, bit 4 signed) at index DA4 of the address in
  * variable DA3 into variable DA2. */
 s32 func_002F6510(void) {
-    s32 *var = &D_004935B0[D_0048FD40.args[1]];
-    u32 base = D_004935B0[D_0048FD40.args[2]];
+    s32 *var = &g_script_vars[D_0048FD40.args[1]];
+    u32 base = g_script_vars[D_0048FD40.args[2]];
     u32 index = D_0048FD40.args[3];
     s32 kind = D_0048FD40.args[4] & 0x1F;
 
     if (D_0048FD40.args[4] & 0x80) {
-        index = D_004935B0[index];
+        index = g_script_vars[index];
     }
     switch (kind) {
     case 1:
@@ -477,7 +477,7 @@ s32 func_002F6620(void) {
     return 1;
 }
 
-/* Calls the handler for the current sub-opcode (D_0048FDA1); the table is a local copy of
+/* Calls the handler for the current sub-opcode (g_script_step); the table is a local copy of
  * D_00416040, which is in the data the image keeps as assembly. */
 s32 func_002F6640(void) {
     s32 (*handlers[12])(void) = {
@@ -496,15 +496,15 @@ s32 func_002F66A0(void) {
     u8 *text = op + (s16)((op[2] << 8) | op[1]) + 1;
 
     if (id == 0xFF) {
-        id = (u8)func_002DF430(D_00493880, 0x80, 0xFE);
+        id = (u8)func_002DF430(g_event_windows, 0x80, 0xFE);
     }
-    func_002DEC90(D_00493880, (u8)id, text);
+    event_window_open(g_event_windows, (u8)id, text);
     D_0048FD40.pos += 3;
     return 1;
 }
 
 s32 func_002F6740(void) {
-    func_002DEDC0(D_00493880, D_0048FD40.code[D_0048FD40.pos]);
+    event_window_close(g_event_windows, D_0048FD40.code[D_0048FD40.pos]);
     D_0048FD40.pos += 1;
     return 0x81;
 }
@@ -514,7 +514,7 @@ s32 func_002F6790(void) {
     u8 b = op[1];
     u8 a = op[0];
 
-    func_002DF200(D_00493880, a, b);
+    func_002DF200(g_event_windows, a, b);
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -524,7 +524,7 @@ s32 func_002F67F0(void) {
     u8 b = op[1];
     u8 a = op[0];
 
-    if (func_002DF250(D_00493880, a, b) != 0) {
+    if (func_002DF250(g_event_windows, a, b) != 0) {
         D_0048FD40.pos += 2;
         return 1;
     }
@@ -534,13 +534,13 @@ s32 func_002F67F0(void) {
 s32 func_002F6850(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    func_002DF2B0(D_00493880, op[0], func_0032E310(op[1], 0));
+    func_002DF2B0(g_event_windows, op[0], actor_resolve_code(op[1], 0));
     D_0048FD40.pos += 2;
     return 1;
 }
 
 s32 func_002F68C0(void) {
-    if (func_002DF330(D_00493880, func_002DF2F0(D_00493880, D_0048FD40.code[D_0048FD40.pos])) >= 0) {
+    if (func_002DF330(g_event_windows, func_002DF2F0(g_event_windows, D_0048FD40.code[D_0048FD40.pos])) >= 0) {
         return 0x80;
     }
     D_0048FD40.pos += 1;
@@ -548,10 +548,10 @@ s32 func_002F68C0(void) {
 }
 
 s32 func_002F6930(void) {
-    s32 window = func_002DF330(D_00493880, func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0));
+    s32 window = func_002DF330(g_event_windows, actor_resolve_code(D_0048FD40.code[D_0048FD40.pos], 0));
 
     if (window >= 0) {
-        func_002DEDC0(D_00493880, window);
+        event_window_close(g_event_windows, window);
     }
     D_0048FD40.pos += 1;
     return 0x81;
@@ -561,11 +561,11 @@ s32 func_002F69B0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 *text;
 
-    func_0032E310(op[0], 0);
+    actor_resolve_code(op[0], 0);
     text = op + (s16)((op[2] << 8) | op[1]) + 1;
-    if (D_00493880->items[0x5D] == NULL && !(D_00503068 & 1)) {
-        func_002DEC90(D_00493880, 0x5D, text);
-        func_002DF2B0(D_00493880, 0x5D, 0x1F);
+    if (g_event_windows->items[0x5D] == NULL && !(D_00503068 & 1)) {
+        event_window_open(g_event_windows, 0x5D, text);
+        func_002DF2B0(g_event_windows, 0x5D, 0x1F);
     }
     D_0048FD40.pos += 3;
     return 1;
@@ -575,11 +575,11 @@ s32 func_002F6A70(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 *text;
 
-    func_0032E310(op[0], 0);
+    actor_resolve_code(op[0], 0);
     text = op + (s16)((op[2] << 8) | op[1]) + 1;
-    if (D_00493880->items[0x5E] == NULL) {
-        func_002DEC90(D_00493880, 0x5E, text);
-        func_002DF2B0(D_00493880, 0x5E, 0x1F);
+    if (g_event_windows->items[0x5E] == NULL) {
+        event_window_open(g_event_windows, 0x5E, text);
+        func_002DF2B0(g_event_windows, 0x5E, 0x1F);
     }
     D_0048FD40.pos += 3;
     return 1;
@@ -589,10 +589,10 @@ s32 func_002F6A70(void) {
 s32 func_002F6B20(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (func_002DF3A0(D_00493880, *op) >= 0) {
-        s32 window = func_002DF2F0(D_00493880, *op);
+    if (func_002DF3A0(g_event_windows, *op) >= 0) {
+        s32 window = func_002DF2F0(g_event_windows, *op);
 
-        if (func_002DF330(D_00493880, window) != 0) {
+        if (func_002DF330(g_event_windows, window) != 0) {
             D_0048FD40.pos = (s16)((op[2] << 8) | op[1]);
             D_0048FD40.pos += 3;
             return 1;
@@ -605,11 +605,11 @@ s32 func_002F6B20(void) {
 s32 func_002F6BF0(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
 
-    if (func_002DF3A0(D_00493880, *op) < 0) {
-        s32 window = func_002DF330(D_00493880, func_002DF2F0(D_00493880, *op));
+    if (func_002DF3A0(g_event_windows, *op) < 0) {
+        s32 window = func_002DF330(g_event_windows, func_002DF2F0(g_event_windows, *op));
 
         if (window >= 0) {
-            func_002DEDC0(D_00493880, window);
+            event_window_close(g_event_windows, window);
         }
     }
     D_0048FD40.pos += 1;
@@ -622,7 +622,7 @@ s32 func_002F6C90(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 jump = 0;
 
-    if (D_00493880->items[op[1]] != NULL) {
+    if (g_event_windows->items[op[1]] != NULL) {
         if (op[0] != 0) {
             jump = 1;
         }
@@ -897,7 +897,7 @@ s32 func_002F76B0(void) {
         D_0048FD40.pos += 2;
         return 1;
     }
-    if (D_00486650 & 0x800) {
+    if (g_pad_held & 0x800) {
         D_0048FD40.pos += 2;
         return 1;
     }
@@ -1014,7 +1014,7 @@ s32 func_002F7D60(void) {
     u8 volume = op[2];
     u8 b = op[3];
     u8 a = op[4];
-    u16 slot = D_0049C02A[op[1]];
+    u16 slot = g_sound_channels[op[1]];
 
     if (slot < 0x8000) {
         func_002FED90((slot << 8) | bank, volume);
@@ -1033,7 +1033,7 @@ s32 func_002F7E50(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
     u8 bank = op[0];
     u8 fade = op[2];
-    s32 slot = D_0049C02A[op[1]];
+    s32 slot = g_sound_channels[op[1]];
 
     if (slot < 0x8000) {
         func_002FF0F0((slot << 8) | bank);
@@ -1097,7 +1097,7 @@ s32 func_002F8020(void) {
     s8 code = D_0048FD40.code[D_0048FD40.pos];
     s32 channel = code & 0x7F;
 
-    func_002FF500(((D_0049C02A[channel] << 8) | 0xFF) & 0x7FFFFF, 0xFFFF);
+    func_002FF500(((g_sound_channels[channel] << 8) | 0xFF) & 0x7FFFFF, 0xFFFF);
     func_002FE830(channel);
     D_0048FD40.pos += 1;
     return 0x81;

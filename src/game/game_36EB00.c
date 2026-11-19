@@ -14,7 +14,7 @@ typedef struct UnkKeyMgr {
 } UnkKeyMgr;
 
 /* A sound object: an item of D_00503A40 (bank kind 2), and the target keys are applied to
- * (func_0036F660, func_00372060, func_003722A0, func_00372D30). */
+ * (key_store_slot, func_00372060, func_003722A0, func_00372D30). */
 typedef struct UnkKeyItem {
     /* 0x000 */ char pad00[0x38];
     /* 0x038 */ u32 flags;
@@ -42,7 +42,7 @@ typedef struct UnkKeyItem {
     /* 0x110 */ struct UnkSoundGroup *groups;
 } UnkKeyItem;
 
-/* The part of an item a key's target is read as (func_0036F660, func_00372060). */
+/* The part of an item a key's target is read as (key_store_slot, func_00372060). */
 typedef struct UnkKeyTarget {
     /* 0x000 */ char pad00[0x38];
     /* 0x038 */ u32 flags;
@@ -121,7 +121,7 @@ typedef struct UnkBuffer {
     /* 0x08 */ void *data;
 } UnkBuffer;
 
-/* The request func_00370720 and func_00370D30 pass to the sound driver. */
+/* The request sound_play and func_00370D30 pass to the sound driver. */
 typedef struct UnkSoundReq {
     /* 0x00 */ char pad00[6];
     /* 0x06 */ u16 volume;
@@ -202,14 +202,14 @@ s32 func_003B8C70(void *driver, UnkSoundReq *req, s32 arg2);
 void func_003B9430(u8 *banks, s16 *bases);
 void func_003B9440(u8 *banks, s16 *bases);
 
-UnkSound *func_00370690(UnkSound *sound);
+UnkSound *sound_construct(UnkSound *sound);
 UnkSound *func_003706C0(UnkSound *sound, s32 flags);
-s32 func_00370720(UnkSound *sound, s32 arg1);
+s32 sound_play(UnkSound *sound, s32 arg1);
 s32 func_00370970(UnkSound *sound, s32 arg1);
-void func_00370A60(UnkSound *sound);
-void func_00370A90(UnkSound *sound);
-s32 func_00370B50(UnkSound *sound, u32 *id, s32 arg2);
-s32 func_00370C90(UnkSound *sound, u32 *id, s32 arg2);
+void sound_clear(UnkSound *sound);
+void sound_stop(UnkSound *sound);
+s32 sound_start_bank01(UnkSound *sound, u32 *id, s32 arg2);
+s32 sound_start_bank2(UnkSound *sound, u32 *id, s32 arg2);
 void func_00370D30(UnkSound *sound, f32 volume);
 UnkBuffer *func_00370EC0(UnkBuffer *buf);
 UnkBuffer *func_00370EF0(UnkBuffer *buf, s32 flags);
@@ -245,8 +245,8 @@ void func_0036FD50(UnkKeyItem *obj, UnkVoice *voice, UnkBank1Chan *chan, u8 type
                    f32 value);
 void func_003701D0(UnkKeyItem *owner, UnkVoice *voice, UnkKeyItem *item, u8 type, UnkKeyArg *arg,
                    f32 value);
-s32 func_00371E20(const void *pa, const void *pb);
-s32 func_00371EB0(const void *pa, const void *pb);
+s32 voice_compare_priority(const void *pa, const void *pb);
+s32 voice_compare_order(const void *pa, const void *pb);
 void *bsearch(const void *key, const void *base, u32 n, u32 size,
               s32 (*compare)(const void *, const void *));
 UnkVoice *func_00371B20(UnkVoice **voices, u32 count, u8 priority);
@@ -284,7 +284,7 @@ u8 *func_0036ECD0(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo *info);
 u8 *func_0036EE80(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo *info);
 u8 *func_0036EFB0(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
 u8 *func_0036F370(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
-s32 func_0036F660(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value);
+s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value);
 s32 func_003B9450(UnkKeyTarget *target, u32 type, s32 data, s8 state, f32 value);
 
 }
@@ -642,7 +642,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_0036F370);
 /* Stores a key's data in slot `index` (0-7): in the target's own table when flag 0x20000000
  * is set, else in D_00503A40 with its value. Other slots, and negative values, go to
  * func_003B9450. */
-s32 func_0036F660(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value) {
+s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value) {
     u32 index;
     s32 data;
 
@@ -954,14 +954,14 @@ void func_00370540(UnkKeyMgr *mgr) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370540);
 #endif
 
-UnkSound *func_00370690(UnkSound *sound) {
-    func_00370A60(sound);
+UnkSound *sound_construct(UnkSound *sound) {
+    sound_clear(sound);
     return sound;
 }
 
 UnkSound *func_003706C0(UnkSound *sound, s32 flags) {
     if (sound != NULL) {
-        func_00370A90(sound);
+        sound_stop(sound);
         if ((s16)flags > 0) {
             func_0014F780(sound);
         }
@@ -972,7 +972,7 @@ UnkSound *func_003706C0(UnkSound *sound, s32 flags) {
 /* Starts the sound: kinds 0 and 1 look the id up in D_00503A50/D_00503B50, kind 2 in
  * D_00503D50/D_00503E50. */
 #ifdef NON_MATCHING
-s32 func_00370720(UnkSound *sound, s32 arg1) {
+s32 sound_play(UnkSound *sound, s32 arg1) {
     UnkSoundReq req;
     u32 id0;
     u32 id1;
@@ -994,7 +994,7 @@ s32 func_00370720(UnkSound *sound, s32 arg1) {
                 return 1;
             }
             id0 = (req.bank << 16) | req.index;
-            func_00370B50(sound, &id0, req.unk0C);
+            sound_start_bank01(sound, &id0, req.unk0C);
             break;
         case 2:
             memset(&req, 0, sizeof(req));
@@ -1008,7 +1008,7 @@ s32 func_00370720(UnkSound *sound, s32 arg1) {
                 return 1;
             }
             id1 = (req.bank << 16) | req.index;
-            func_00370C90(sound, &id1, req.unk0C);
+            sound_start_bank2(sound, &id1, req.unk0C);
             break;
         }
     }
@@ -1022,7 +1022,7 @@ s32 func_00370720(UnkSound *sound, s32 arg1) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370720);
+INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", sound_play);
 #endif
 
 s32 func_00370970(UnkSound *sound, s32 arg1) {
@@ -1047,7 +1047,7 @@ s32 func_00370970(UnkSound *sound, s32 arg1) {
     return 0;
 }
 
-void func_00370A60(UnkSound *sound) {
+void sound_clear(UnkSound *sound) {
     sound->mode = 0;
     sound->id = 0;
     sound->kind = 0xFF;
@@ -1057,7 +1057,7 @@ void func_00370A60(UnkSound *sound) {
 }
 
 #ifdef NON_MATCHING
-inline void func_00370A90(UnkSound *sound) {
+inline void sound_stop(UnkSound *sound) {
     u16 handle = sound->handle.index;
 
     if (handle != 0xFFFF && !(sound->flags & 2)) {
@@ -1080,12 +1080,12 @@ inline void func_00370A90(UnkSound *sound) {
     sound->count = 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370A90);
+INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", sound_stop);
 #endif
 
 /* Plays sound `id` in bank kind 1 (mode bit 1 set) or kind 0; mode bits 0 and 16 become play
  * flags 2 and 4. */
-s32 func_00370B50(UnkSound *sound, u32 *id, s32 arg2) {
+s32 sound_start_bank01(UnkSound *sound, u32 *id, s32 arg2) {
     u32 flags = 0;
     s32 handle;
 
@@ -1127,7 +1127,7 @@ s32 func_00370B50(UnkSound *sound, u32 *id, s32 arg2) {
 }
 
 /* Plays sound `id` in bank kind 2 (D_00503A40). */
-inline s32 func_00370C90(UnkSound *sound, u32 *id, s32 arg2) {
+inline s32 sound_start_bank2(UnkSound *sound, u32 *id, s32 arg2) {
     s32 handle;
 
     if (sound->handle.index != 0xFFFF) {
@@ -1484,7 +1484,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371980);
 
 #ifdef NON_MATCHING
 /* Finds the active voice with byte 0x05 equal to `priority` in an array sorted by
- * func_00371E20; the key is a local voice. */
+ * voice_compare_priority; the key is a local voice. */
 UnkVoice *func_00371B20(UnkVoice **voices, u32 count, u8 priority) {
     UnkVoice key;
     UnkVoice *pkey;
@@ -1496,7 +1496,7 @@ UnkVoice *func_00371B20(UnkVoice **voices, u32 count, u8 priority) {
     key.mode |= 1;
     key.unk05 = priority;
     pkey = &key;
-    found = (UnkVoice **)bsearch(&pkey, voices, count, sizeof(UnkVoice *), func_00371E20);
+    found = (UnkVoice **)bsearch(&pkey, voices, count, sizeof(UnkVoice *), voice_compare_priority);
     result = NULL;
     if (found != NULL) {
         result = *found;
@@ -1509,7 +1509,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371B20);
 #endif
 
 #ifdef NON_MATCHING
-/* As func_00371B20 on byte 0x06, in an array sorted by func_00371EB0. */
+/* As func_00371B20 on byte 0x06, in an array sorted by voice_compare_order. */
 UnkVoice *func_00371CA0(UnkVoice **voices, u32 count, u8 order) {
     UnkVoice key;
     UnkVoice *pkey;
@@ -1521,7 +1521,7 @@ UnkVoice *func_00371CA0(UnkVoice **voices, u32 count, u8 order) {
     key.mode |= 1;
     key.unk06 = order;
     pkey = &key;
-    found = (UnkVoice **)bsearch(&pkey, voices, count, sizeof(UnkVoice *), func_00371EB0);
+    found = (UnkVoice **)bsearch(&pkey, voices, count, sizeof(UnkVoice *), voice_compare_order);
     result = NULL;
     if (found != NULL) {
         result = *found;
@@ -1534,7 +1534,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00371CA0);
 #endif
 
 /* Sort order: active voices (mode bit 0) first, then by the byte at 0x05, ascending. */
-s32 func_00371E20(const void *pa, const void *pb) {
+s32 voice_compare_priority(const void *pa, const void *pb) {
     UnkVoice *a = *(UnkVoice **)pa;
     UnkVoice *b = *(UnkVoice **)pb;
     u32 on = a->mode & 1;
@@ -1555,7 +1555,7 @@ s32 func_00371E20(const void *pa, const void *pb) {
 }
 
 /* Sort order: active voices (mode bit 0) first, then by the byte at 0x06, descending. */
-s32 func_00371EB0(const void *pa, const void *pb) {
+s32 voice_compare_order(const void *pa, const void *pb) {
     UnkVoice *a = *(UnkVoice **)pa;
     UnkVoice *b = *(UnkVoice **)pb;
     u32 on = a->mode & 1;
@@ -1635,14 +1635,14 @@ u8 func_00372060(UnkKey *key, UnkKeyTarget *target) {
         if (value) {
             value = (1.0f + value) * (60.0f / item->rate * item->unkA0);
         }
-        ok = func_0036F660(target, key->type, &key->arg, key->state, value);
+        ok = key_store_slot(target, key->type, &key->arg, key->state, value);
         if (ok) {
             key->state = 1;
         } else {
             key->state = -1;
         }
     } else if (value <= 0.0f) {
-        ok = func_0036F660(target, key->type, &key->arg, key->state, 0.0f);
+        ok = key_store_slot(target, key->type, &key->arg, key->state, 0.0f);
     }
     if (ok) {
         if (key->value <= 0.0f) {
@@ -1662,7 +1662,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372060);
 /* Runs a key on a voice of the item's own sounds: type 0 stops the voice and its sound, type 1
  * starts sound arg.b[0] on it, every type except 0 then goes to func_003716B0. Voices with mode
  * bit 2, and type 1 with sound 0xFF, go to func_00372750. Returns the voice, 0, or -1 when the
- * sound can't start. The game inlines func_00370A90 here. The item comes in untyped: the game
+ * sound can't start. The game inlines sound_stop here. The item comes in untyped: the game
  * copies it to its saved register only after the first test, as a cast into a local does (a
  * typed parameter is copied at entry); the same in func_00372750 and func_00372D30. */
 UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice) {
@@ -1688,7 +1688,7 @@ UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice) {
             sound->count--;
         }
         if (sound->count <= 0 && !(sound->flags & 1)) {
-            func_00370A90(sound);
+            sound_stop(sound);
         }
         UnkVoice_Destroy(voice);
         item->flags |= 0x800;
@@ -1700,7 +1700,7 @@ UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice) {
         if (!(item->flags & 0x20000000) || !func_00376EA0(item, key->unk05)) {
             sound = &item->sounds[key->arg.b[0]];
             if (!(item->flags & 0x8000)) {
-                if (!func_00370720(sound, 0)) {
+                if (!sound_play(sound, 0)) {
                     return (UnkVoice *)-1;
                 }
                 if (item->flags & 0x10000) {
@@ -1767,7 +1767,7 @@ UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice) {
                 sound->count--;
             }
             if (sound->count <= 0 && !(sound->flags & 1)) {
-                func_00370A90(sound);
+                sound_stop(sound);
             }
         }
         UnkVoice_Destroy(voice);
@@ -1779,13 +1779,13 @@ UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice) {
             if (!(item->flags & 0x8000)) {
                 for (i = 0; i < group->count; i++) {
                     sound = &item->sounds[group->members[i].index];
-                    if (!func_00370720(sound, 1)) {
+                    if (!sound_play(sound, 1)) {
                         return (UnkVoice *)-1;
                     }
                 }
                 for (i = group->count - 1; i >= 0; i--) {
                     sound = &item->sounds[group->members[i].index];
-                    func_00370720(sound, 0);
+                    sound_play(sound, 0);
                     if (item->flags & 0x10000) {
                         sound->flags |= 1;
                     }
@@ -1857,7 +1857,7 @@ UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice) {
             sound->count--;
         }
         if (sound->count <= 0 && !(sound->flags & 1)) {
-            func_00370A90(sound);
+            sound_stop(sound);
         }
         UnkVoice_Destroy(voice);
         item->flags |= 0x800;
@@ -1868,7 +1868,7 @@ UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice) {
         }
         sound = &item->subs[key->arg.b[0]];
         if (!(item->flags & 0x8000)) {
-            if (!func_00370720(sound, 0)) {
+            if (!sound_play(sound, 0)) {
                 return (UnkVoice *)-1;
             }
             if (!func_00373750(D_00503A40->items[sound->handle.index])) {
@@ -1921,7 +1921,7 @@ s32 func_00373130(UnkSoundReq *req) {
     if (req->size + func_00377310(D_00503A40) >= 0x200000) {
         return -1;
     }
-    return func_00370B50(sound, &id, req->unk0C) ? 1 : -1;
+    return sound_start_bank01(sound, &id, req->unk0C) ? 1 : -1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373130);
@@ -1940,7 +1940,7 @@ s32 func_003731F0(UnkSoundReq *req) {
     } else if (req->size + func_00377310(D_00503A40) >= 0x200000) {
         result = -1;
     } else {
-        if (!func_00370B50(sound, &id, req->unk0C)) {
+        if (!sound_start_bank01(sound, &id, req->unk0C)) {
             result = -1;
         } else {
             result = 1;
@@ -1954,7 +1954,7 @@ s32 func_003731F0(UnkSoundReq *req) {
 }
 
 #ifdef NON_MATCHING
-/* Driver callback for kind 2 sounds: starts the sound (the game inlines func_00370C90 here),
+/* Driver callback for kind 2 sounds: starts the sound (the game inlines sound_start_bank2 here),
  * then requests every sound and sub-sound of its item, with these callbacks when it started. */
 s32 func_003732D0(UnkSoundReq *req) {
     u32 id = (req->bank << 16) | req->index;
@@ -1965,7 +1965,7 @@ s32 func_003732D0(UnkSoundReq *req) {
     s32 i;
     s32 sid;
 
-    started = func_00370C90(sound, &id, req->unk0C);
+    started = sound_start_bank2(sound, &id, req->unk0C);
     item = D_00503A40->items[sound->handle.index];
     for (i = 0; i < item->soundCount; i++) {
         if (item->sounds[i].id == 0xFFFF) {
@@ -2061,7 +2061,7 @@ s32 func_00373660(UnkKey **pa, UnkKey **pb) {
 }
 
 /* Checks that every sound of the item, and every sub-item's sounds, can start (dry run of
- * func_00370720); returns 0 at the first that can't. */
+ * sound_play); returns 0 at the first that can't. */
 s32 func_00373750(UnkKeyItem *item) {
     s32 i;
     s32 j;
@@ -2070,7 +2070,7 @@ s32 func_00373750(UnkKeyItem *item) {
         if (item->sounds[i].id == 0xFFFF) {
             continue;
         }
-        if (!func_00370720(&item->sounds[i], 1)) {
+        if (!sound_play(&item->sounds[i], 1)) {
             return 0;
         }
     }
@@ -2078,7 +2078,7 @@ s32 func_00373750(UnkKeyItem *item) {
         if (item->subs[j].id == 0xFFFF) {
             continue;
         }
-        if (!func_00370720(&item->subs[j], 1)) {
+        if (!sound_play(&item->subs[j], 1)) {
             return 0;
         }
         if (!func_00373750(D_00503A40->items[item->subs[j].handle.index])) {

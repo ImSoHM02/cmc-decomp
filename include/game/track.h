@@ -25,8 +25,8 @@ public:
 extern "C" void *func_0014F420(u32 size); /* hand: rename6 */
 extern "C" void func_0014F780(void *block);
 
-/* A growable array of object references with the list that owns it (func_0032E790 clears it,
- * func_0032E8A0 sets an element; its destructor clears it). */
+/* A growable array of object references with the list that owns it (refarray_clear clears it,
+ * refarray_set sets an element; its destructor clears it). */
 typedef struct UnkRefArray {
     /* 0x00 */ UnkObjRef *data;
     /* 0x04 */ s32 count;

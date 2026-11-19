@@ -14,7 +14,7 @@ typedef struct UnkColor {
 } UnkColor;
 
 
-/* The game's main object at D_00486518 (view). */
+/* The game's main object at g_scene (view). */
 typedef struct UnkGame {
     /* 0x00000 */ char pad00000[0x94];
     /* 0x00094 */ igVisualContext *unk94;
@@ -36,13 +36,13 @@ u8 *func_0030BEF0(UnkMsgTable *table, s32 group, u16 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void func_0030A2E0(UnkTextBuf *buf, u16 value);
 
-/* Handlers of the multi-step opcodes, one per step (D_0048FDA1). */
+/* Handlers of the multi-step opcodes, one per step (g_script_step). */
 extern s32 (*jtbl_00416200[])(void);
 extern s32 (*jtbl_00416280[])(void);
 extern s32 (*jtbl_004162C0[])(void);
 extern s32 (*jtbl_004162D0[])(void);
 
-extern UnkGame *D_00486518;
+extern UnkGame *g_scene;
 extern u16 D_0048FF2E[];
 extern s32 D_0049BB70;
 /* A ring of 64 queued commands (D_0049BD90 to D_0049BE90): count and read pointer. */
@@ -51,7 +51,7 @@ extern u32 *D_0049BD8C;
 extern u32 D_0049BD90[];
 extern u32 D_0049BE90[];
 /* The script's variables. */
-extern s32 *D_004935B0;
+extern s32 *g_script_vars;
 extern f32 D_0049BB78;
 extern f32 D_0049339C;
 extern u16 D_00486672;
@@ -427,7 +427,7 @@ s32 func_002FA6B0(void) {
     return 1;
 }
 
-/* Calls the handler for the current sub-opcode (D_0048FDA1); the table is a local copy of
+/* Calls the handler for the current sub-opcode (g_script_step); the table is a local copy of
  * D_00416240, which is in the data the image keeps as assembly. */
 s32 func_002FA6D0(void) {
     s32 (*handlers[8])(void) = {
@@ -618,7 +618,7 @@ s32 func_002FAD90(void) {
  * or back to the side when bit 7 of op[1] is set (then redraws the side for fields 2 and 3). */
 s32 func_002FAE70(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    s32 *var = &D_004935B0[op[0]];
+    s32 *var = &g_script_vars[op[0]];
     s32 store = (op[1] & 0x80) ? 1 : 0;
     s32 side = op[1] & 0x7F;
     u8 which = op[2];
@@ -682,7 +682,7 @@ s32 func_002FB000(void) {
     return 1;
 }
 
-/* Calls the handler for the current sub-opcode (D_0048FDA1); the table is a local copy of
+/* Calls the handler for the current sub-opcode (g_script_step); the table is a local copy of
  * D_00416260, which is in the data the image keeps as assembly. */
 s32 func_002FB070(void) {
     s32 (*handlers[6])(void) = {
@@ -694,7 +694,7 @@ s32 func_002FB070(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", func_002FB0C0);
 
-/* Starts the script's timer D_0048FD98 at the signed 16-bit operand. */
+/* Starts the script's timer g_script_timer at the signed 16-bit operand. */
 s32 func_002FB390(void) {
     D_0048FD40.timer = (s16)((D_0048FD40.code[3] << 8) | D_0048FD40.code[2]);
     D_0048FD40.pos = 4;
@@ -712,7 +712,7 @@ s32 func_002FB3E0(void) {
 
 s32 func_002FB440(void) {
     if (!(D_0048FD40.timer < 0.0f)) {
-        return func_002DE5B0(0, 2);
+        return script_jump_table(0, 2);
     }
     D_0048FD40.pos = 4;
     return 1;
@@ -720,7 +720,7 @@ s32 func_002FB440(void) {
 
 s32 func_002FB4A0(void) {
     if (D_0048FD40.timer < (s16)((D_0048FD40.code[3] << 8) | D_0048FD40.code[2])) {
-        return func_002DE5B0(0, 4);
+        return script_jump_table(0, 4);
     }
     D_0048FD40.pos += 4;
     return 1;
@@ -940,7 +940,7 @@ s32 func_002FBDC0(void) {
     UnkColor color;
 
     if (op[0] != 0) {
-        D_00486518->unk18474 = 0x80;
+        g_scene->unk18474 = 0x80;
         if (time != 0) {
             color.r = op[1];
             color.g = op[2];
@@ -949,7 +949,7 @@ s32 func_002FBDC0(void) {
             func_003200A0(7, &color, 0, 0);
         }
     } else {
-        D_00486518->unk18474 = 0x40;
+        g_scene->unk18474 = 0x40;
     }
     color.r = op[1];
     color.g = op[2];
@@ -1005,9 +1005,9 @@ s32 func_002FBFB0(void) {
         D_0048FD40.step = step;
         func_002A9900();
         for (i = 0; i < 16; i++) {
-            D_00486518->unk94->vfunc2A8();
-            D_00486518->unk94->vfunc2B0();
-            D_00486518->unk94->vfunc2AC();
+            g_scene->unk94->vfunc2A8();
+            g_scene->unk94->vfunc2B0();
+            g_scene->unk94->vfunc2AC();
         }
         return 0x81;
     default:

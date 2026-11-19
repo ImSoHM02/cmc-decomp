@@ -5,12 +5,12 @@
 #include "game/color.h"
 #include "game/worldpos.h"
 
-/* Event-script opcode handlers for the camera nodes D_004877F0/D_004877F8: placing, turning and
+/* Event-script opcode handlers for the camera nodes g_camera_nodes/g_camera: placing, turning and
  * zooming the current camera, switching nodes and the camera states of game_36DCC0
  * (docs/game-engine.md, "Event scripts" and "Camera states"). Compiled as C++, so the
  * func_XXXXXXXX names are declared extern "C" below. */
 
-/* The camera nodes D_004877F0 (view, as game_2AB7A0's): the current node's number at 0x18.
+/* The camera nodes g_camera_nodes (view, as game_2AB7A0's): the current node's number at 0x18.
  * Until types4's stage.h. */
 typedef struct UnkCamSlots {
     /* 0x00 */ char pad00[0x18];
@@ -28,7 +28,7 @@ struct UnkCamVec {
     f32 x, y, z, w;
 };
 
-/* The current camera D_004877F8 (view; game_36DCC0's UnkCam). */
+/* The current camera g_camera (view; game_36DCC0's UnkCam). */
 /* A camera's pose, position and zoom (0x88): the current one at 0x000, a saved copy at 0x234
  * (func_002BFC30 copies one to the other). */
 typedef struct UnkCamState {
@@ -55,7 +55,7 @@ typedef struct UnkCam {
     /* 0x2C1 */ u8 unk2C1;
 } UnkCam;
 
-/* An entry of the static array D_005033B0 (0x118 bytes, one per camera node; handbook 3.6). */
+/* An entry of the static array g_cam_anims (0x118 bytes, one per camera node; handbook 3.6). */
 typedef struct UnkCamEntry {
     /* 0x000 */ char pad000[4];
     /* 0x004 */ s32 unk04;
@@ -105,17 +105,17 @@ typedef struct UnkCamPreset {
 
 extern "C" {
 
-extern UnkCamSlots *D_004877F0;
-extern UnkCam *D_004877F8;
+extern UnkCamSlots *g_camera_nodes;
+extern UnkCam *g_camera;
 extern void **D_004869B8;
-extern UnkCamEntry D_005033B0[6];
+extern UnkCamEntry g_cam_anims[6];
 extern UnkBoard *D_005033A0;
 
 extern s32 (*jtbl_004153F0[])(void);
 extern s32 (*jtbl_00415410[])(void);
 
 void func_002B4920(UnkCam *cam);
-UnkCam *func_002B4AB0(UnkCamSlots *slots, s32 index);
+UnkCam *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void func_002B4B90(UnkCamSlots *slots, s32 index);
 void func_002B2810(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
 void func_002B2860(UnkCam *cam, f32 value, u16 time, u16 mode);
@@ -132,7 +132,7 @@ void func_002B4C10(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
 void func_002B4C20(UnkCam *cam, s32 value, s32 arg2, s32 arg3);
 void func_0036CF60(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
-void func_0036DCC0(u8 mode, s32 index);
+void camera_set_state(u8 mode, s32 index);
 void func_00326140(void **set, s32 index);
 /* The colour as the word func_00326870 takes (game_2CB350's UnkColorWord). */
 typedef union UnkColorWord {
@@ -149,16 +149,16 @@ void func_0036CFD0(f32 value);
 UnkCamPreset *func_0036EA00(s32 slot);
 void *func_0014F420(u32 size);
 void func_0014F610(void *p);
-s32 func_0032E310(s32 code, s32 start);
+s32 actor_resolve_code(s32 code, s32 start);
 void func_002BFC30(UnkCamState *dst, UnkCamState *src);
 UnkCamVec *func_002BFC80(UnkCamVec *dst, UnkCamVec *src);
 UnkCamState *func_002BFCB0(UnkCamState *dst, UnkCamState *src);
 s32 func_002C2630(UnkBoard *board, UnkWorldPos pos);
 s8 func_002C25C0(UnkBoard *board, UnkWorldPos pos);
 void func_002C1730(u8 code);
-s32 func_002BFB00(void); s32 func_002BFD50(void); s32 func_002BFDC0(void); s32 func_002BFEA0(void);
+s32 script_op_camera_restore(void); s32 func_002BFD50(void); s32 func_002BFDC0(void); s32 func_002BFEA0(void);
 s32 func_002C0040(void); s32 func_002C0050(void); s32 func_002C0060(void); s32 func_002C0070(void);
-s32 func_002C0080(void); s32 func_002C07A0(void); s32 func_002C0830(void); s32 func_002C0880(void);
+s32 func_002C0080(void); s32 script_op_camera_set_on_node(void); s32 func_002C0830(void); s32 func_002C0880(void);
 s32 func_002C0900(void); s32 func_002C0910(void); s32 func_002C0920(void); s32 func_002C0A10(void);
 s32 func_002C0E80(void); s32 func_002C0F20(void); s32 func_002C0FE0(void); s32 func_002C1010(void);
 s32 func_002C1340(void); s32 func_002C1410(void); s32 func_002C1500(void); s32 func_002C1600(void);
@@ -173,24 +173,24 @@ s32 func_002C32F0(void); s32 func_002C3390(void); s32 func_002C3400(void); s32 f
 s32 func_002C34C0(void); s32 func_002C34E0(void);
 }
 
-s32 func_002BFB00(void) {
+s32 script_op_camera_restore(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u16 time = op[1] | (op[2] << 8);
     u16 mode = op[3] | (op[4] << 8);
     u32 parts = op[0];
 
     if (parts == 0xFF && !time) {
-        func_002BFC30(&D_004877F8->cur, &D_004877F8->saved);
+        func_002BFC30(&g_camera->cur, &g_camera->saved);
     } else {
         if (parts & 1) {
-            func_002B0870(D_004877F8, func_002B0730(&D_004877F8->saved), time, mode);
+            func_002B0870(g_camera, func_002B0730(&g_camera->saved), time, mode);
         }
         if (parts & 2) {
-            UnkCamState *saved = &D_004877F8->saved;
-            func_002B2850(D_004877F8, &saved->pos, time, mode);
+            UnkCamState *saved = &g_camera->saved;
+            func_002B2850(g_camera, &saved->pos, time, mode);
         }
         if (parts & 4) {
-            func_002B2860(D_004877F8, D_004877F8->saved.unk84, time, mode);
+            func_002B2860(g_camera, g_camera->saved.unk84, time, mode);
         }
     }
     D_0048FD40.pos += 5;
@@ -239,13 +239,13 @@ s32 func_002BFD50(void) {
 s32 func_002BFDC0(void) {
     s32 count = D_0048FD40.code[D_0048FD40.pos];
     if ((s32)D_0048FD40.step <= 0) {
-        D_0048FD40.regs[0].w = D_004877F0->current;
+        D_0048FD40.regs[0].w = g_camera_nodes->current;
         D_0048FD40.step++;
     } else {
         s32 index = D_0048FD40.regs[0].w;
-        func_002B4B90(D_004877F0, index);
+        func_002B4B90(g_camera_nodes, index);
     }
-    if (D_005033B0[D_004877F0->current].unk04 < count) {
+    if (g_cam_anims[g_camera_nodes->current].unk04 < count) {
         return 0x80;
     }
     D_0048FD40.pos += 1;
@@ -258,7 +258,7 @@ s32 func_002BFEA0(void) {
     UnkCamVec rot;
 
     if (D_0048FD40.step == 1) {
-        D_004877F8->mode = 11;
+        g_camera->mode = 11;
         D_0048FD40.pos += 1;
         return 0x81;
     }
@@ -268,12 +268,12 @@ s32 func_002BFEA0(void) {
     }
     if (corner == 0) {
         D_0048FD40.pos += 1;
-        D_004877F8->mode = 11;
+        g_camera->mode = 11;
         return 0x81;
     }
-    rot.x = func_002B0730(D_004877F8)->x;
-    rot.y = func_002B0730(D_004877F8)->y;
-    rot.z = func_002B0730(D_004877F8)->z;
+    rot.x = func_002B0730(g_camera)->x;
+    rot.y = func_002B0730(g_camera)->y;
+    rot.z = func_002B0730(g_camera)->z;
     if (corner == 0x10) {
         rot.y = -2.356194f;
     } else if (corner == 0x20) {
@@ -283,9 +283,9 @@ s32 func_002BFEA0(void) {
     } else {
         rot.y = -0.785398f;
     }
-    D_004877F8->mode = 5;
+    g_camera->mode = 5;
     rot.w = 1.0f;
-    func_002B0870(D_004877F8, &rot, 60, 4);
+    func_002B0870(g_camera, &rot, 60, 4);
     D_0048FD40.step++;
     return 0x80;
 }
@@ -349,24 +349,24 @@ s32 func_002C0080(void) {
     switch (kind) {
     case 5:
         flags = mask & 0x1FB8;
-        r = func_002B0730(D_004877F8);
+        r = func_002B0730(g_camera);
         rot0.x = r->x;
         rot0.y = r->y;
         rot0.z = r->z;
         rot0.w = r->w;
-        target0.x = D_004877F8->cur.pos.x;
-        target0.y = D_004877F8->cur.pos.y;
-        target0.z = D_004877F8->cur.pos.z;
-        target0.w = D_004877F8->cur.pos.w;
-        zoom0 = D_004877F8->cur.unk84;
+        target0.x = g_camera->cur.pos.x;
+        target0.y = g_camera->cur.pos.y;
+        target0.z = g_camera->cur.pos.z;
+        target0.w = g_camera->cur.pos.w;
+        zoom0 = g_camera->cur.unk84;
         break;
     case 3:
         flags = mask & 0x47;
-        pos0.x = D_004877F8->cur.t[0];
-        pos0.y = D_004877F8->cur.t[1];
-        pos0.z = D_004877F8->cur.t[2];
-        pos0.w = D_004877F8->cur.t[3];
-        r = func_002B09D0(D_004877F8);
+        pos0.x = g_camera->cur.t[0];
+        pos0.y = g_camera->cur.t[1];
+        pos0.z = g_camera->cur.t[2];
+        pos0.w = g_camera->cur.t[3];
+        r = func_002B09D0(g_camera);
         scale0.x = r->x;
         scale0.y = r->y;
         scale0.z = r->z;
@@ -380,20 +380,20 @@ s32 func_002C0080(void) {
     cam = index;
     func_0036D8E0(cam);
     func_0036CF60(0x10004, 1);
-    func_0036DA40(D_004877F8);
+    func_0036DA40(g_camera);
     func_0036CF60(0x10004, 0);
     func_0036E510(cam, &target, &diff, &rot);
     diff.set(target.x - diff.x, target.y - diff.y, target.z - diff.z, target.w - diff.w);
     dist = sqrt(diff.x * diff.x + diff.y * diff.y + diff.z * diff.z);
     switch (kind) {
     case 5:
-        func_002B0870(D_004877F8, &rot0, 0, 0);
-        func_002B2850(D_004877F8, &target0, 0, 0);
-        func_002B2860(D_004877F8, zoom0, 0, 0);
+        func_002B0870(g_camera, &rot0, 0, 0);
+        func_002B2850(g_camera, &target0, 0, 0);
+        func_002B2860(g_camera, zoom0, 0, 0);
         break;
     case 3:
-        func_002B03F0(D_004877F8, &pos0, 0, 0);
-        func_002B0AE0(D_004877F8, &scale0, 0, 0);
+        func_002B03F0(g_camera, &pos0, 0, 0);
+        func_002B0AE0(g_camera, &scale0, 0, 0);
         break;
     }
     if (flags & 7) {
@@ -402,26 +402,26 @@ s32 func_002C0080(void) {
         diff.z = pos0.z;
         diff.w = pos0.w;
         if (!(flags & 1)) {
-            diff.x = D_004877F8->cur.t[0];
+            diff.x = g_camera->cur.t[0];
         }
         if (!(flags & 2)) {
-            diff.y = D_004877F8->cur.t[1];
+            diff.y = g_camera->cur.t[1];
         }
         if (!(flags & 4)) {
-            diff.z = D_004877F8->cur.t[2];
+            diff.z = g_camera->cur.t[2];
         }
-        func_002B03F0(D_004877F8, &diff, time, mode);
+        func_002B03F0(g_camera, &diff, time, mode);
     }
     if (flags & 0x38) {
         angle = rot.y;
         if (!(flags & 8)) {
-            rot.x = func_002B0730(D_004877F8)->x;
+            rot.x = func_002B0730(g_camera)->x;
         }
         if (!(flags & 0x10)) {
-            rot.y = func_002B0730(D_004877F8)->y;
+            rot.y = func_002B0730(g_camera)->y;
         }
         if (!(flags & 0x20)) {
-            rot.z = func_002B0730(D_004877F8)->z;
+            rot.z = func_002B0730(g_camera)->z;
         }
         if (flags & 0x800) {
             d = rot.y - rot0.y;
@@ -452,36 +452,36 @@ s32 func_002C0080(void) {
                 }
             }
             rot.y = rot0.y + turn;
-            func_002B0DA0(D_004877F8, &rot, time, mode);
+            func_002B0DA0(g_camera, &rot, time, mode);
         } else {
-            func_002B0870(D_004877F8, &rot, time, mode);
+            func_002B0870(g_camera, &rot, time, mode);
         }
     }
     if (flags & 0x40) {
-        r = func_002B09D0(D_004877F8);
+        r = func_002B09D0(g_camera);
         scale.x = r->x;
         scale.y = r->y;
         scale.z = r->z;
         scale.w = r->w;
-        func_002B0AE0(D_004877F8, &scale, time, mode);
+        func_002B0AE0(g_camera, &scale, time, mode);
     }
     if (flags & 0x380) {
         if (!(flags & 0x80)) {
-            target.x = D_004877F8->cur.pos.x;
+            target.x = g_camera->cur.pos.x;
         }
         if (!(flags & 0x100)) {
-            target.y = D_004877F8->cur.pos.y;
+            target.y = g_camera->cur.pos.y;
         }
         if (!(flags & 0x200)) {
-            target.z = D_004877F8->cur.pos.z;
+            target.z = g_camera->cur.pos.z;
         }
-        func_002B2850(D_004877F8, &target, time, mode);
+        func_002B2850(g_camera, &target, time, mode);
     }
     if (flags & 0x400) {
-        func_002B2860(D_004877F8, dist, time, mode);
+        func_002B2860(g_camera, dist, time, mode);
     }
     if (flags) {
-        func_0036DCC0(kind, 0);
+        camera_set_state(kind, 0);
     }
     D_0048FD40.pos += 9;
     return 1;
@@ -490,20 +490,20 @@ s32 func_002C0080(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0080);
 #endif
 
-s32 func_002C07A0(void) {
+s32 script_op_camera_set_on_node(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u8 value;
-    s32 current = D_004877F0->current;
+    s32 current = g_camera_nodes->current;
     value = op[1];
-    func_002B4B90(D_004877F0, op[0]);
-    func_002B30C0(D_004877F8, value);
-    func_002B4B90(D_004877F0, current);
+    func_002B4B90(g_camera_nodes, op[0]);
+    func_002B30C0(g_camera, value);
+    func_002B4B90(g_camera_nodes, current);
     D_0048FD40.pos += 2;
     return 1;
 }
 
 s32 func_002C0830(void) {
-    func_002B4B90(D_004877F0, D_0048FD40.code[D_0048FD40.pos]);
+    func_002B4B90(g_camera_nodes, D_0048FD40.code[D_0048FD40.pos]);
     D_0048FD40.pos += 1;
     return 1;
 }
@@ -511,11 +511,11 @@ s32 func_002C0830(void) {
 s32 func_002C0880(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     u8 value;
-    s32 current = D_004877F0->current;
+    s32 current = g_camera_nodes->current;
     value = op[1];
-    func_002B4B90(D_004877F0, op[0]);
+    func_002B4B90(g_camera_nodes, op[0]);
     func_0036D0E0(value);
-    func_002B4B90(D_004877F0, current);
+    func_002B4B90(g_camera_nodes, current);
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -536,7 +536,7 @@ s32 func_002C0920(void) {
     pos.x = (s16)((op[1] << 8) | op[0]);
     pos.y = (s16)((op[3] << 8) | op[2]);
     pos.z = (s16)((op[5] << 8) | op[4]);
-    func_002B2810(D_004877F8, &pos, time, mode);
+    func_002B2810(g_camera, &pos, time, mode);
     D_0048FD40.pos += 10;
     return 1;
 }
@@ -545,21 +545,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C0A10);
 
 s32 func_002C0E80(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    func_002B2860(D_004877F8, (s16)((op[1] << 8) | op[0]), (op[3] << 8) | op[2], (op[5] << 8) | op[4]);
+    func_002B2860(g_camera, (s16)((op[1] << 8) | op[0]), (op[3] << 8) | op[2], (op[5] << 8) | op[4]);
     D_0048FD40.pos += 6;
     return 1;
 }
 
 s32 func_002C0F20(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    func_002B2C00(D_004877F8, (op[3] << 8) | op[2], (op[5] << 8) | op[4],
+    func_002B2C00(g_camera, (op[3] << 8) | op[2], (op[5] << 8) | op[4],
                   3.141592f * (s16)((op[1] << 8) | op[0]) / 180.0f);
     D_0048FD40.pos += 6;
     return 1;
 }
 
 s32 func_002C0FE0(void) {
-    func_002B4920(D_004877F8);
+    func_002B4920(g_camera);
     return 1;
 }
 
@@ -568,7 +568,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1010);
 #ifdef NON_MATCHING
 s32 func_002C1340(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkCamEntry *entry = &D_005033B0[D_004877F0->current];
+    UnkCamEntry *entry = &g_cam_anims[g_camera_nodes->current];
     f32 x = (s16)(op[0] | (op[1] << 8));
     f32 y = (s16)(op[2] | (op[3] << 8));
     f32 z = (s16)(op[4] | (op[5] << 8));
@@ -586,7 +586,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1340);
 #ifdef NON_MATCHING
 s32 func_002C1410(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkCamEntry *entry = &D_005033B0[D_004877F0->current];
+    UnkCamEntry *entry = &g_cam_anims[g_camera_nodes->current];
     entry->unkC0.set((s16)(op[0] | (op[1] << 8)) / 1000.0f, (s16)(op[2] | (op[3] << 8)) / 1000.0f,
                      (s16)(op[4] | (op[5] << 8)) / 1000.0f, 0.0f);
     D_0048FD40.pos += 6;
@@ -603,7 +603,7 @@ s32 func_002C1500(void) {
 
     switch (op[0]) {
     case 0:
-        D_005033B0[D_004877F0->current].unk90 = (s64)f * 1000000000 / 60;
+        g_cam_anims[g_camera_nodes->current].unk90 = (s64)f * 1000000000 / 60;
         break;
     case 1:
         func_0036CFD0(f);
@@ -618,7 +618,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1500);
 
 s32 func_002C1600(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    D_005033B0[D_004877F0->current].unkA8 = (s16)(op[0] | (op[1] << 8)) * 10;
+    g_cam_anims[g_camera_nodes->current].unkA8 = (s16)(op[0] | (op[1] << 8)) * 10;
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -628,9 +628,9 @@ s32 func_002C1690(void) {
     f32 value = (s16)((op[1] << 8) | op[0]);
     value /= 10.0f;
     if (op[2] != 0) {
-        func_002B2C90(D_004877F8, value);
+        func_002B2C90(g_camera, value);
     } else {
-        func_002B2C70(D_004877F8, value);
+        func_002B2C70(g_camera, value);
     }
     D_0048FD40.pos += 3;
     return 1;
@@ -639,21 +639,21 @@ s32 func_002C1690(void) {
 void func_002C1730(u8 code) {
     switch (code) {
     case 0xC0:
-        D_004877F8->unk2C0 = 0xFF;
-        D_004877F8->unk2C1 = 0xFF;
+        g_camera->unk2C0 = 0xFF;
+        g_camera->unk2C1 = 0xFF;
         break;
     case 0xC1:
-        D_004877F8->unk2C0 = D_004FE0E0.attacker->entry;
-        D_004877F8->unk2C1 = D_004FE0E0.target->entry;
+        g_camera->unk2C0 = D_004FE0E0.attacker->entry;
+        g_camera->unk2C1 = D_004FE0E0.target->entry;
         break;
     case 0xC2:
-        D_004877F8->unk2C1 = D_004FE0E0.attacker->entry;
-        D_004877F8->unk2C0 = D_004FE0E0.target->entry;
+        g_camera->unk2C1 = D_004FE0E0.attacker->entry;
+        g_camera->unk2C0 = D_004FE0E0.target->entry;
         break;
     default:
-        UnkActor *actor = &D_004FEA30[(u8)func_0032E310(code, 0)];
-        D_004877F8->unk2C0 = actor->entry;
-        D_004877F8->unk2C1 = 0xFF;
+        UnkActor *actor = &D_004FEA30[(u8)actor_resolve_code(code, 0)];
+        g_camera->unk2C0 = actor->entry;
+        g_camera->unk2C1 = 0xFF;
         break;
     }
 }
@@ -667,10 +667,10 @@ s32 func_002C1840(void) {
     pos.x = 0.1f * (s16)((op[1] << 8) | op[0]);
     pos.y = 0.1f * (s16)((op[3] << 8) | op[2]);
     pos.z = 0.1f * (s16)((op[5] << 8) | op[4]);
-    pos.x += D_004877F8->cur.pos.x;
-    pos.y += D_004877F8->cur.pos.y;
-    pos.z += D_004877F8->cur.pos.z;
-    func_002B2810(D_004877F8, &pos, time, mode);
+    pos.x += g_camera->cur.pos.x;
+    pos.y += g_camera->cur.pos.y;
+    pos.z += g_camera->cur.pos.z;
+    func_002B2810(g_camera, &pos, time, mode);
     D_0048FD40.pos += 10;
     return 1;
 }
@@ -688,7 +688,7 @@ s32 func_002C19C0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     D_005033A0->unk45 = D_005033A0->unk46;
     if (op[0] != 0) {
-        func_0036DCC0(D_005033A0->unk45, 0);
+        camera_set_state(D_005033A0->unk45, 0);
     }
     D_0048FD40.pos += 1;
     return 1;
@@ -699,8 +699,8 @@ s32 func_002C1A30(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     s32 value = 0;
     u8 what = op[1];
-    s32 *var = &D_004935B0[op[0]];
-    UnkCam *cam = func_002B4AB0(D_004877F0, op[2]);
+    s32 *var = &g_script_vars[op[0]];
+    UnkCam *cam = camera_nodes_get(g_camera_nodes, op[2]);
     f32 angle;
 
     switch (what) {
@@ -725,7 +725,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C1A30);
 
 s32 func_002C1B50(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkActor *actor = &D_004FEA30[(u8)func_0032E310(op[0], 0)];
+    UnkActor *actor = &D_004FEA30[(u8)actor_resolve_code(op[0], 0)];
     UnkCamVec pos;
     u16 time = (op[8] << 8) | op[7];
     u16 mode = (op[10] << 8) | op[9];
@@ -737,7 +737,7 @@ s32 func_002C1B50(void) {
     f32 z = (s16)((op[6] << 8) | op[5]);
     pos.z = z + actor->cur.pos.z;
     pos.y = 0.4f + pos.y;
-    func_002B2810(D_004877F8, &pos, time, mode);
+    func_002B2810(g_camera, &pos, time, mode);
     D_0048FD40.pos += 11;
     return 1;
 }
@@ -753,13 +753,13 @@ s32 func_002C21E0(void) {
             f32 angle = preset->angle;
 
             angle = 3.141592f * angle / 180.0f;
-            func_002B2C00(D_004877F8, 0, 0, angle);
+            func_002B2C00(g_camera, 0, 0, angle);
         }
         if (op[1] & 2) {
-            func_002B2C70(D_004877F8, preset->unk30);
+            func_002B2C70(g_camera, preset->unk30);
         }
         if (op[1] & 4) {
-            func_002B2C90(D_004877F8, preset->unk34);
+            func_002B2C90(g_camera, preset->unk34);
         }
     }
     D_0048FD40.pos += 2;
@@ -772,7 +772,7 @@ s32 func_002C22E0(void) {
     u8 side = op[0];
     u16 time = (op[2] << 8) | op[1];
     u16 mode = (op[4] << 8) | op[3];
-    UnkCamVec rot = *func_002B0730(D_004877F8);
+    UnkCamVec rot = *func_002B0730(g_camera);
 
     switch (side) {
     case 0:
@@ -789,7 +789,7 @@ s32 func_002C22E0(void) {
         break;
     }
     rot.w = 0.0f;
-    func_002B0870(D_004877F8, &rot, time, mode);
+    func_002B0870(g_camera, &rot, time, mode);
     D_0048FD40.pos += 5;
     return 1;
 }
@@ -800,7 +800,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C22E0);
 #ifdef NON_MATCHING
 s32 func_002C2420(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    func_002B28A0(D_004877F8, (op[3] << 8) + op[2], (op[5] << 8) + op[4], (s16)(op[0] + (op[1] << 8)));
+    func_002B28A0(g_camera, (op[3] << 8) + op[2], (op[5] << 8) + op[4], (s16)(op[0] + (op[1] << 8)));
     D_0048FD40.pos = 8;
     return 1;
 }
@@ -818,7 +818,7 @@ s32 func_002C24B0(void) {
     UnkWorldPos pos;
     UnkCamVec target;
 
-    actor = &D_004FEA30[(u8)func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
+    actor = &D_004FEA30[(u8)actor_resolve_code(D_0048FD40.code[D_0048FD40.pos], 0)];
     board = D_005033A0;
     target.x = actor->cur.pos.x;
     pos.x = actor->cur.pos.x;
@@ -827,7 +827,7 @@ s32 func_002C24B0(void) {
     pos.w = actor->cur.pos.w;
     target.y = 0.4f + 1.25f * func_002C25C0(board, pos);
     target.z = actor->cur.pos.z;
-    func_002B2810(D_004877F8, &target, 2, 0);
+    func_002B2810(g_camera, &target, 2, 0);
     D_0048FD40.pos++;
     return 1;
 }
@@ -870,22 +870,22 @@ s32 func_002C26E0(void) {
 
 s32 func_002C2710(void) {
     s32 i;
-    s32 current = D_004877F0->current;
+    s32 current = g_camera_nodes->current;
     for (i = 0; i < 6; i++) {
-        func_002B4B90(D_004877F0, i);
-        func_002B31D0(D_004877F8, 0, 0, 0, 0);
-        func_002B2B70(D_004877F8, 0x10000, -1);
-        func_002B2B40(D_004877F8, i == 0 ? 1 : 0);
+        func_002B4B90(g_camera_nodes, i);
+        func_002B31D0(g_camera, 0, 0, 0, 0);
+        func_002B2B70(g_camera, 0x10000, -1);
+        func_002B2B40(g_camera, i == 0 ? 1 : 0);
         if (i != 0) {
-            func_0036DCC0(5, 0);
+            camera_set_state(5, 0);
         }
     }
-    func_002B4B90(D_004877F0, current);
+    func_002B4B90(g_camera_nodes, current);
     return 1;
 }
 
 s32 func_002C27E0(void) {
-    func_002B2B40(D_004877F8, (u8)(D_0048FD40.code[D_0048FD40.pos] != 0 ? 1 : 0));
+    func_002B2B40(g_camera, (u8)(D_0048FD40.code[D_0048FD40.pos] != 0 ? 1 : 0));
     D_0048FD40.pos += 1;
     return 1;
 }
@@ -905,7 +905,7 @@ s32 func_002C2840(void) {
         points[i * 2 + 1] = (s16)((src[3] << 8) | src[2]);
         src += 4;
     }
-    func_002B31D0(D_004877F8, points, count, time, mode);
+    func_002B31D0(g_camera, points, count, time, mode);
     if (points != NULL) {
         func_0014F610(points);
     }
@@ -919,12 +919,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", func_002C2840);
 #ifdef NON_MATCHING
 s32 func_002C2990(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u32 bits = D_004877F8->bits;
+    u32 bits = g_camera->bits;
     u32 mask = ((op[1] << 8) | op[0]) << 16;
     if ((u8)(op[2] != 0 ? 1 : 0)) {
-        func_002B2B70(D_004877F8, bits | mask, -1);
+        func_002B2B70(g_camera, bits | mask, -1);
     } else {
-        func_002B2B70(D_004877F8, bits & ~mask, -1);
+        func_002B2B70(g_camera, bits & ~mask, -1);
     }
     D_0048FD40.pos += 3;
     return 1;
@@ -940,7 +940,7 @@ s32 func_002C2A30(void) {
     color[1] = op[1];
     color[2] = op[2];
     color[3] = 0xFF;
-    func_002B3E70(D_004877F8, color, 0, 0);
+    func_002B3E70(g_camera, color, 0, 0);
     D_0048FD40.pos += 3;
     return 1;
 }
@@ -954,8 +954,8 @@ s32 func_002C2AB0(void) {
     color[2] = op[2];
     color[3] = 0xFF;
     value = op[3];
-    func_002B4C10(D_004877F8, color, 0, 0);
-    func_002B4C20(D_004877F8, value, 0, 0);
+    func_002B4C10(g_camera, color, 0, 0);
+    func_002B4C20(g_camera, value, 0, 0);
     D_0048FD40.pos += 4;
     return 1;
 }
@@ -967,7 +967,7 @@ s32 func_002C2B50(void) {
     u16 mode = (op[7] << 8) | op[6];
     xy[0] = (s16)((op[1] << 8) | op[0]);
     xy[1] = (s16)((op[3] << 8) | op[2]);
-    func_002B2CB0(D_004877F8, xy, time, mode);
+    func_002B2CB0(g_camera, xy, time, mode);
     D_0048FD40.pos += 8;
     return 1;
 }

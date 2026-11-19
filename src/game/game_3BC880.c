@@ -7,11 +7,11 @@
 
 /* The battle AI (docs/game-engine.md, "Battle AI"), 0x3BC880-0x3D3290 (docs/units.md): the
  * entry points that the AI script handlers call (func_003BC880 to func_003D1660) and their
- * helpers. func_003C1000 scores one criterion for every
- * actor through the handler tables D_00424BD0 (value handlers, `(ai, actor)`) and D_00424CD0
+ * helpers. ai_eval_criterion scores one criterion for every
+ * actor through the handler tables g_ai_value_funcs (value handlers, `(ai, actor)`) and g_ai_score_funcs
  * (score handlers, `(ai, actor, rank, value)`); the tables interleave the handler pairs
  * func_003C12F0-func_003C39C0, which nothing else references. Then the AI's setup:
- * func_003C39D0 clears the state, func_003C3C10 weighs the criteria and clears the scores the
+ * ai_reset clears the state, ai_weigh_criteria weighs the criteria and clears the scores the
  * actors' settings rule out.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -54,13 +54,13 @@ extern UnkBoard *D_005033A0;
 void *func_0014F460(size_t size, unsigned short alignment);
 void func_0014F610(void *block);
 void func_003D2490(UnkAI *ai, u8 index, s32 arg2, s32 arg3, UnkReachCell *map);
-extern UnkAI *D_005097B0;
+extern UnkAI *g_battle_ai;
 void __dl__FPv(void *p);
 UnkAI *func_003BC960(UnkAI *ai);
 UnkAI *func_003BC9A0(UnkAI *ai, s32 flags);
 extern const u8 D_00423AF0[];
 extern const u8 D_0041BE60[][8];
-extern const u16 D_00421610[];
+extern const u16 g_tile_set_first[];
 /* D_004FEA30[16], the first actor of the second side. */
 extern UnkActor D_00500E30;
 
@@ -137,7 +137,7 @@ s16 func_003C5880(UnkAI *ai, UnkActor *actor);
 u16 func_003BE560(UnkAI *ai);
 void func_003BC9F0(UnkAI *ai, s32 arg1);
 void func_003BE380(UnkAI *ai, s32 arg1);
-void func_003C1000(UnkAI *ai, s32 criterion, s32 weight);
+void ai_eval_criterion(UnkAI *ai, s32 criterion, s32 weight);
 s32 func_003C2C10(UnkAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 func_003C2C90(UnkAI *ai, UnkActor *actor);
 s32 func_003C2CB0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value);
@@ -199,11 +199,11 @@ s32 func_003C3990(UnkAI *ai, UnkActor *actor);
 s32 func_003C39A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 func_003C39B0(UnkAI *ai, UnkActor *actor);
 s32 func_003C39C0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value);
-void func_003C39D0(UnkAI *ai);
+void ai_reset(UnkAI *ai);
 void func_003C3BD0(UnkAI *ai);
-s32 func_003C3C10(UnkAI *ai);
+s32 ai_weigh_criteria(UnkAI *ai);
 s32 func_003C4080(UnkAI *ai);
-s32 func_003C6EB0(UnkAI *ai, s32 x, s32 y);
+s32 board_square_colour(UnkAI *ai, s32 x, s32 y);
 /* unit prototypes end */
 }
 
@@ -238,10 +238,10 @@ static inline u16 Bonus_best(const u8 *bonus) {
 }
 
 /* The eight element bonuses of a board cell's terrain (D_0041BE60, the terrain index from the
- * cell id through D_00421610). */
+ * cell id through g_tile_set_first). */
 static inline const u8 *Terrain_bonuses(UnkBoard *board, s8 x, s8 z) {
     UnkCell *cell = &board->cells[x + z * board->sizes[board->size]->w];
-    return D_0041BE60[(u8)((cell->id & 0xFF) + D_00421610[(cell->id >> 8) & 0xFF])];
+    return D_0041BE60[(u8)((cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF])];
 }
 
 /* The level nibble of an actor's record in D_0048FDE0 (the same block opens many handlers). */
@@ -258,12 +258,12 @@ extern "C" void func_003BC880(void) {
     extern u16 D_00509848;
     extern u16 D_0050984A;
 
-    if (D_005097B0 == NULL) {
+    if (g_battle_ai == NULL) {
         UnkAI *ai = (UnkAI *)operator new(sizeof(UnkAI));
         if (ai != NULL) {
             ai = func_003BC960(ai);
         }
-        D_005097B0 = ai;
+        g_battle_ai = ai;
     }
     if (D_00509844 + D_00509846 + D_00509848 + D_0050984A == 0) {
         D_00509844 = 100;
@@ -274,10 +274,10 @@ extern "C" void func_003BC880(void) {
 }
 
 extern "C" void func_003BC920(void) {
-    if (D_005097B0 != NULL) {
-        func_003BC9A0(D_005097B0, 1);
+    if (g_battle_ai != NULL) {
+        func_003BC9A0(g_battle_ai, 1);
     }
-    D_005097B0 = NULL;
+    g_battle_ai = NULL;
 }
 
 extern "C" UnkAI *func_003BC960(UnkAI *ai) {
@@ -328,7 +328,7 @@ u16 func_003BE560(UnkAI *ai) {
     board = D_005033A0;
     cell = board->cells;
     for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++, cell++) {
-        bonus = D_0041BE60[(cell->id & 0xFF) + D_00421610[(cell->id >> 8) & 0xFF]];
+        bonus = D_0041BE60[(cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF]];
         sums[0] += bonus[0];
         sums[1] += bonus[1];
         sums[2] += bonus[2];
@@ -360,7 +360,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BFC60);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C0DB0);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C1000);
+INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_eval_criterion);
 
 extern "C" s32 func_003C12F0(UnkAI *ai, UnkActor *actor) {
     return actor->unk15A;
@@ -1361,7 +1361,7 @@ s32 func_003C39C0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 }
 
 #ifdef NON_MATCHING
-void func_003C39D0(UnkAI *ai) {
+void ai_reset(UnkAI *ai) {
     s32 count;
     s32 i;
     s32 j;
@@ -1394,7 +1394,7 @@ void func_003C39D0(UnkAI *ai) {
     ai->unk2FCC = count;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C39D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_reset);
 #endif
 
 void func_003C3BD0(UnkAI *ai) {
@@ -1403,27 +1403,27 @@ void func_003C3BD0(UnkAI *ai) {
 }
 
 #ifdef NON_MATCHING
-s32 func_003C3C10(UnkAI *ai) {
+s32 ai_weigh_criteria(UnkAI *ai) {
     s32 i;
     s32 j;
 
     func_003BC9F0(ai, 0x12);
-    func_003C1000(ai, 0, 1);
-    func_003C1000(ai, 1, 1);
-    func_003C1000(ai, 2, 1);
-    func_003C1000(ai, 3, 1);
-    func_003C1000(ai, 4, 1);
-    func_003C1000(ai, 5, 1);
-    func_003C1000(ai, 6, 2);
-    func_003C1000(ai, 7, 0);
-    func_003C1000(ai, 8, 0);
-    func_003C1000(ai, 9, 0);
-    func_003C1000(ai, 10, 0);
-    func_003C1000(ai, 11, 0);
-    func_003C1000(ai, 12, 0);
-    func_003C1000(ai, 13, 0);
-    func_003C1000(ai, 14, 0);
-    func_003C1000(ai, 15, 0);
+    ai_eval_criterion(ai, 0, 1);
+    ai_eval_criterion(ai, 1, 1);
+    ai_eval_criterion(ai, 2, 1);
+    ai_eval_criterion(ai, 3, 1);
+    ai_eval_criterion(ai, 4, 1);
+    ai_eval_criterion(ai, 5, 1);
+    ai_eval_criterion(ai, 6, 2);
+    ai_eval_criterion(ai, 7, 0);
+    ai_eval_criterion(ai, 8, 0);
+    ai_eval_criterion(ai, 9, 0);
+    ai_eval_criterion(ai, 10, 0);
+    ai_eval_criterion(ai, 11, 0);
+    ai_eval_criterion(ai, 12, 0);
+    ai_eval_criterion(ai, 13, 0);
+    ai_eval_criterion(ai, 14, 0);
+    ai_eval_criterion(ai, 15, 0);
     for (i = 0; i < 32; i++) {
         UnkAIParam *param = &D_0048FDE0.ai.params[i];
         UnkActor *actor = &D_004FEA30[i];
@@ -1476,7 +1476,7 @@ s32 func_003C3C10(UnkAI *ai) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C3C10);
+INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_criteria);
 #endif
 
 #ifdef NON_MATCHING
@@ -1487,16 +1487,16 @@ s32 func_003C4080(UnkAI *ai) {
     s32 i;
     s32 k;
 
-    func_003C1000(ai, 0x10, 5);
-    func_003C1000(ai, 0x12, 6);
-    func_003C1000(ai, 0x15, 4);
-    func_003C1000(ai, 0x16, 4);
-    func_003C1000(ai, 0x17, 4);
-    func_003C1000(ai, 0x19, 4);
-    func_003C1000(ai, 0x1A, 4);
-    func_003C1000(ai, 0x1B, 4);
-    func_003C1000(ai, 0x1C, 4);
-    func_003C1000(ai, 0x1D, 4);
+    ai_eval_criterion(ai, 0x10, 5);
+    ai_eval_criterion(ai, 0x12, 6);
+    ai_eval_criterion(ai, 0x15, 4);
+    ai_eval_criterion(ai, 0x16, 4);
+    ai_eval_criterion(ai, 0x17, 4);
+    ai_eval_criterion(ai, 0x19, 4);
+    ai_eval_criterion(ai, 0x1A, 4);
+    ai_eval_criterion(ai, 0x1B, 4);
+    ai_eval_criterion(ai, 0x1C, 4);
+    ai_eval_criterion(ai, 0x1D, 4);
     for (actor = 0; actor < 32; actor++) {
         for (i = 0; i < ai->moveCount; i++) {
             UnkAIMove *move = &ai->moves[i];
@@ -1542,7 +1542,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003C6C40);
 
 /* The colour of board square (x, y), x 1-9 and y 4-13, as 1 or -1 in a checkerboard; 0 off the
  * board. */
-s32 func_003C6EB0(UnkAI *ai, s32 x, s32 y) {
+s32 board_square_colour(UnkAI *ai, s32 x, s32 y) {
     if ((u8)x <= 0 || (u8)x >= 10 || (u8)y < 4 || (u8)y > 13) {
         return 0;
     }

@@ -81,7 +81,7 @@ typedef struct UnkSoundBank {
     /* 0x4AA */ u16 slots[5];
 } UnkSoundBank;
 
-/* The renderer object D_00486518 (view). */
+/* The renderer object g_scene (view). */
 typedef struct UnkSceneView {
     /* 0x00000 */ char pad00000[0x185DC];
     /* 0x185DC */ void *cursor;
@@ -89,7 +89,7 @@ typedef struct UnkSceneView {
 
 extern "C" {
 
-extern UnkSceneView *D_00486518;
+extern UnkSceneView *g_scene;
 extern void *D_00486520;
 extern u8 D_00492640;
 extern f32 D_00493398;
@@ -351,9 +351,9 @@ s32 func_002FC550(void) {
 
 s32 func_002FC590(void) {
     if (D_0048FD40.code[D_0048FD40.pos] != 0) {
-        func_002AA630(D_00486518, 0x280, 0x1C0, 0);
+        func_002AA630(g_scene, 0x280, 0x1C0, 0);
     } else {
-        func_002AA750(D_00486518, 0);
+        func_002AA750(g_scene, 0);
     }
     D_0048FD40.pos += 1;
     return 1;
@@ -365,13 +365,13 @@ s32 func_002FC610(void) {
     u8 alpha = op[0];
     u16 frames = op[1] | (op[2] << 8);
     u16 packed = op[3] | (op[4] << 8);
-    if (D_00486518->cursor) {
+    if (g_scene->cursor) {
         s32 i;
         for (i = 0; i < 4; i++) {
             UnkRgba color;
-            *(s32 *)&color = *(s32 *)((char *)D_00486518->cursor + i * 4 + 0x90);
+            *(s32 *)&color = *(s32 *)((char *)g_scene->cursor + i * 4 + 0x90);
             color.a = alpha;
-            func_00322AF0(D_00486518->cursor, i, &color, frames, packed);
+            func_00322AF0(g_scene->cursor, i, &color, frames, packed);
         }
     }
     D_0048FD40.pos += 5;
@@ -388,7 +388,7 @@ s32 func_002FC740(void) {
 #ifdef NON_MATCHING
 s32 func_002FC750(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    void *cursor = D_00486518->cursor;
+    void *cursor = g_scene->cursor;
     s16 y = op[2] | (op[3] << 8);
     if (cursor) {
         igVec4f scale;
@@ -408,7 +408,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC750);
 #ifdef NON_MATCHING
 s32 func_002FC860(void) {
     u8 *op = &D_0048FD40.code[D_0048FD40.pos];
-    void *cursor = D_00486518->cursor;
+    void *cursor = g_scene->cursor;
     if (cursor) {
         igVec4f angles;
         angles.x = 0.0f;

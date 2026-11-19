@@ -192,3 +192,204 @@ D_0046EA80	g_use_scratchpad_for_traversal	data	tagref1	registry flag "useScratch
 D_00474000	g_traversal_depth	data	tagref1	apply increments it around the traversal; the scratchpad stack is entered at 0 and left when it returns to 0
 D_00474008	g_traversal_saved_sp	data	tagref1	apply stores $sp there (sd) before moving it to 0x70003FE0 and reloads it (ld) after the outermost traversal
 D_00474010	g_traversal_node	data	tagref1	apply stores its node there and passes it to vfunc54, func_0022EA60 and vfunc58 on the scratchpad path
+# proposed-names, 2026-11-20 (plain old-to-new rows of docs/proposed-names.md; lane cell: proposer)
+D_0048FD40	g_script_data	data	game1	Script bytecode pointer: every opcode reads `D_0048FD40[D_0048FD9C]` (`func_0038B460`, `func_003A7320`)
+D_0048FD9C	g_script_pos	data	game1	Script read offset, advanced by every opcode handler
+D_0048FDA1	g_script_step	data	game1	Indexes the per-step handler tables (`func_002C7CA0`, `func_002E8AE0`, `func_0038C100`)
+D_0048FDE4	g_game_flags	data	game1	0x9A-byte bitset set, cleared and toggled by `func_003187D0`, `func_00318810`, `func_00318850`
+D_00441978	g_bit_masks	data	game1	Bytes 1, 2, 4 ... 0x80 indexed by `flag & 7`
+func_003187D0	flag_set	function	game1	`g_game_flags[flag >> 3] |= mask`
+func_00318810	flag_clear	function	game1	`g_game_flags[flag >> 3] &= ~mask`
+func_00318850	flag_toggle	function	game1	`g_game_flags[flag >> 3] ^= mask`
+func_003A7320	script_op_jump	function	game1	Adds a signed 16-bit operand to the script offset
+D_00440CD8	g_value_type_sizes	data	game1	Size per value type, read by `func_002B4DA0`'s default case
+func_002B4DA0	value_read	function	game1	Reads a typed value into an int, copies the wide types whole
+func_002B61D0	anim_value_start	function	game1	Animates the value at arg 0 towards `*arg1` with a value type
+func_002B5EE0	anim_find_in_range	function	game1	Looks for an active animation whose target address is in [start, end)
+func_002A8D70	math_sin_deg	function	game1	`func_001DA850(deg * pi/180)`; the callee is probably sine
+func_002A8D90	math_cos_deg	function	game1	`func_001DA430(deg * pi/180)`; the callee is probably cosine
+func_002A8DB0	vec3_set	function	game1	Stores three floats and returns the vector
+func_002A8DE0	vec4_set	function	game1	Stores four floats and returns the vector (twin `func_002B12D0`)
+func_002A8AA0	ref_assign	function	game1	Smart pointer assignment: counts the new object, releases the old
+func_0015F5D0	ig_object_release	function	game1	Called when an Alchemy object's 23-bit reference count reaches 0
+func_00160B00	ig_object_is_of_type	function	game1	`(object, meta)` test before returning the object (`func_00317430`)
+func_0014F420	operator_new	function	game1	Allocation before every constructor call (`func_00305A30`, `func_00305AD0`)
+func_002B76A0	next_power_of_two	function	game1	`p = 1; while (p < n) p <<= 1;`
+func_002AF930	entry_find_free_id	function	game1	First id in 0xE000..0xEFFF that no entry uses
+func_002AF500	fader_update	function	game2	Updates the ring of fading entry copies (handbook 3.5)
+D_004877F8	g_camera	data	game4	Object whose state handler at 0x170 `func_0036DCC0` sets; handlers ease its position at 0x74
+func_0036DCC0	camera_set_state	function	game4	Mode 0-5 at 0x148 or a state handler at 0x170 by state number
+func_0036E150	camera_debug_update	function	game4	Moves and turns the camera on held pad buttons `D_00486650`, wraps angles to [-pi, pi]
+D_00486650	g_pad_held	data	game4	Tested against PS2 pad bits (0x10 up ... 0x8000 square) by `func_0036E150`
+func_0036F660	key_store_slot	function	game4	Stores a key's data in slot 0-7 of its target or of `D_00503A40`, else `func_003B9450`
+func_00370690	sound_construct	function	game4	Constructor of the 0x10-byte sound handle: calls `func_00370A60`, returns `this`
+func_00370A60	sound_clear	function	game4	Zeroes the handle, kind 0xFF, handle word -1
+func_00370A90	sound_stop	function	game4	Stops the playing handle through the bank of its kind, then clears it
+func_00370720	sound_play	function	game4	Builds a driver request from the id tables and starts kinds 0-2
+func_00370B50	sound_start_bank01	function	game4	Allocates a handle in bank kind 1 (`D_005032D0`) or kind 0 (`D_004FE0D0`) and plays `id`
+func_00370C90	sound_start_bank2	function	game4	Allocates a handle in `D_00503A40` and plays `id`
+func_00371E20	voice_compare_priority	function	game4	`bsearch`/sort comparator: active first, byte 0x05 ascending
+func_00371EB0	voice_compare_order	function	game4	Comparator: active first, byte 0x06 descending
+func_003D4F40	particle_module_register	function	game3	Queues the three particle class registrations with `func_0015E780`
+func_003D4F70	particle_module_init	function	game3	Guarded one-time flag, called first by each registration
+func_00349E60	packet_put_box	function	game6	Handbook 3.10: a 16-pixel-cornered box from x, y, w, h
+D_004FDFD0	g_battle_mgr	data	game6	Handbook 3.10 (also `func_00305A30` recreates it)
+D_004FEA30	g_board_actors	data	game5	32 actors of 0x240 bytes, initialised by `func_0032D1A0`, spawned by `func_0032D420`
+func_0032B1C0	actor_effect_add	function	game5	Fills a free effect slot (0x218) with `func_0033ADA0`'s object for an id from the actor's tables
+func_0032B350	actor_effect_remove	function	game5	Finds the slot holding the id, hands it to `func_0033AEB0` and clears it
+func_0032D1A0	actors_init	function	game5	Clears the actor block and resets all 32 actors
+func_0032D2F0	actor_reset	function	game5	`memset` of one actor, ids to 0xFF, its info record from `D_0048FDE0 + 0x3A0`
+func_0032D420	actor_spawn	function	game5	Takes slot `n` or the first free, binds it to a stage entry and side, returns the slot
+func_0032DE30	actor_remove	function	game5	Clears flag 1 and releases the entry, the four objects, every id and the handle
+func_0032DAA0	actor_facing_snap	function	game5	Returns 0, pi/2, -pi/2 or pi for the quadrant of the actor's y angle
+func_0032E030	actor_find_free	function	game5	First actor from `start` without flag 1, else -1
+func_0032E090	actor_find_by_owner	function	game5	First active actor from `start` whose owner (0x76) matches, else -1
+func_0032E310	actor_resolve_code	function	game5	Maps a script actor code to a slot (direct, by owner, or a special)
+func_0032E440	actors_update	function	game5	Bob/rise update, then per active actor the transform copy and the two update calls
+func_0032E790	refarray_clear	function	game5	Releases every element, frees the data, releases the owner
+func_0032E8A0	refarray_set	function	game5	Grows the array in steps of 4 and stores a counted reference
+func_0032F440	track_set_frame	function	game5	Time = frames x 1,000,000,000 / 60 (vtable slot 0x10 of all three track classes)
+func_00331920	track_pause	function	game5	Sets flag 8 (vtable 0x28 of `D_0046E270`)
+func_00331930	track_resume	function	game5	Rebases the time on `D_00493380`, hands it to the target, clears flag 8
+func_00332E20	clip_tick	function	game5	Counts the wait at 0x28 down; at zero sets the finished flag 0x800
+func_00332E60	clip_release	function	game5	Unless waiting or locked, drops every reference and deletes the array
+func_00336060	scene_unlink	function	game5	Takes the object out of its list at 0x124/0x128
+func_002B1F70	iop_load_module	function	game7	Retries `SifLoadModule(path, strlen(args), args)` until it succeeds
+func_003C6EB0	board_square_colour	function	game7	1 or -1 in a checkerboard over x 1-9, y 4-13; 0 off the board
+D_005033A0	g_board	data	game9	the board object: recreated by `func_0035A5E0`, used by every function of `game_35A5E0`
+D_004869B0	g_stage	data	game8	The stage object (0x7634 bytes) that `func_002AB7A0` creates and `func_002AB860` deletes: 320 clips, 256 entries, 256 links
+D_004869D0	g_memory_files	data	game8	32 slots of 0x30 bytes: name, data, file, saved `igFile` proxy, loaded bit (`func_002AC070`, `func_002AC200`, `func_002AC2E0`)
+func_002AB7A0	game_objects_create	function	game8	Creates the stage, the camera nodes `D_004877F0` and the object `D_004869B8`, then selects camera node 0
+func_002AB860	game_objects_delete	function	game8	Deletes the three objects `func_002AB7A0` creates
+func_002AB8E0	memfile_get_meta	function	game8	Returns `igMemoryFile`'s meta (`D_0046FAF8`); installed as `igFile`'s abstract proxy by `func_002AC070`
+func_002ABFC0	stage_find_entry	function	game8	Slot of an entry pointer in the stage, or -1
+func_002AC000	stage_find_id	function	game8	First slot from `start` whose entry has the `u16` id, or -1
+func_002AC070	memfile_add	function	game8	Registers a memory file (name, data, size) through `func_00151B50` and opens it
+func_002AC200	memfile_free	function	game8	Frees the memory file of a name
+func_002AC2E0	memfile_close	function	game8	Closes a memory file, restores `igFile`'s proxy
+func_002AC3B0	stage_update	function	game8	Per-frame stage update (clips, entries, faders, links, waiting entries)
+func_002AC6D0	stage_find_clip	function	game8	Clip owned by an id that is in use and free to start, or 320
+func_002AC7A0	stage_start_clip	function	game8	Gets a clip for an owner and queues its load (up to 4)
+func_002ACCB0	stage_load_queued_clip	function	game8	Two-step load of the first queued clip
+func_002ACDF0	stage_entry_create	function	game8	Creates a stage entry with a clip for an owner
+func_002ADB90	stage_entry_remove	function	game8	Removes an entry and leaves a link that plays its clip out
+func_002ADCC0	stage_entry_stop	function	game8	Sets the stop flag and finishes the clip at its next wait
+func_002ADF00	stage_entry_create_parts	function	game8	One entry per part of a packed clip set, chained to the first
+func_002AE340	stage_entry_stop_chain	function	game8	Stops an entry and the entries chained after it
+func_002AE5A0	pose_follow	function	game8	Copies a leader entry's pose (the follow callback at 0x118)
+func_002AE6C0	stage_clips_loading	function	game8	1 while a clip in use has flag 4
+func_002AEBA0	entry_place_at_camera	function	game8	Puts an entry in front of the camera with byte offsets and a scale
+func_002AEF30	entry_face_camera	function	game8	Turns an entry to face the camera
+func_002AF270	fader_construct	function	game8	`UnkFader`'s constructor
+func_002AF2D0	fader_delete	function	game8	`UnkFader`'s deleting destructor; stops the live copies
+func_002AF410	fader_spawn	function	game8	Makes one fading copy of the fader's target entry
+func_0031F830	colornode_get_color	function	game10	Copies a node's RGBA scaled by its ancestors'
+D_00486518	g_scene	data	game10	The scene renderer object (renderer 0x94, draw lists, lights at 0x18478)
+func_00320640	scene_lights_reset	function	game10	Clears the light set and sets up the full-screen light 7
+func_00322640	scene_add_quad	function	game10	Takes a draw command and four vertices, queues it on a list
+func_00322090	scene_draw_light_lists	function	game10	Draws the commands of one light (or all, then swaps the vertex buffers)
+func_0031FDC0	scene_draw_command	function	game10	Applies a command's blend, texture and draws its primitives
+func_00322760	scene_new_vertex_array	function	game10	`igVertexArray::instantiateFromPool` with a format from four flag bits
+func_00322BC0	sprite_set_size	function	game10	Corners, centre and power-of-two texture size from a width and height
+D_004FE0B8	g_pool_set	data	game11	Four memory pools and a default; `func_003196A0` makes one current (`D_00470A98`)
+D_00470A98	g_current_mem_pool	data	game11	Printed as `currentMemPool` by `func_00318DD0`; set by `func_003196A0`
+D_00470AA0	g_default_mem_pool	data	game11	Printed as `defaultMemPool` by `func_00318DD0`; stored as the pool set's default by `func_00318E30`
+func_00319A60	image_load	function	game11	Dispatches on `q_`/`Q_`, `BM` and PNG magic to the loaders
+func_0031A830	image_load_bmp	function	game11	Called for the `BM` magic
+func_003182B0	scene_prefix_textures	function	game11	Its warning string `>> prefixTextures : warning : igSceneInfo is NULL`
+D_005097B0	g_battle_ai	data	game12	The AI state `func_003C1000` passes to every handler as the first argument
+D_00424BD0	g_ai_value_funcs	data	game12	64 handlers `(ai, actor)` returning a halfword value
+D_00424CD0	g_ai_score_funcs	data	game12	64 handlers `(ai, actor, rank, value)` returning a halfword score
+func_003C1000	ai_eval_criterion	function	game12	Calls `D_00424BD0[k]` for every actor, then `D_00424CD0[k]` with each actor's rank; `(ai, k, flags)`
+func_003C39D0	ai_reset	function	game12	Clears the per-actor values and scores, fills the summary halfwords at 0x2FC4-0x2FCC
+func_003C3C10	ai_weigh_criteria	function	game12	`func_003C1000(ai, k, w)` for criteria 0-15, then clears the scores the actors' settings rule out
+D_0048FD98	g_script_timer	data	game13	`f32` set, tested and randomised by `func_002FB390`-`func_002FB520`
+D_004935B0	g_script_vars	data	game13	`s32 *` script variables (`func_002FAE70`)
+D_00493370	g_script_options	data	game13	Bit fields that skip waits and message text (handbook 3.1)
+func_0030A0A0	script_resolve_ref	function	game13	Turns an object-reference byte into an id, 0xF0-0xF7 through `D_0048FDB4`-`D_0048FDD0`
+func_002B75F0	rand_n	function	game13	Random number below its argument (`func_002FB520`)
+func_0030BEF0	msg_get	function	game14	Returns message `n` of a group through its self-relative offset table, with the size to message `n + 1`
+func_0030F7B0	textline_compile	function	game14	Compiles message bytes (control codes 0x10-0x18, the 0x16 random choice, the 0x17 flag branch) into a 0x404-byte line, returns its length
+func_0030A380	textbuf_put_number	function	game14	Writes a 64-bit value in decimal glyphs (`__umoddi3`/`__udivdi3` by 10) with width and padding flags
+func_0030A2E0	textbuf_put_u16	function	game14	Appends two bytes, low first, at the write position 0x04
+func_0030A320	textbuf_put_u32	function	game14	Appends four bytes, low first
+func_0030B240	textbuf_get_u16	function	game14	Reads two bytes, low first, at the read position 0x00
+func_0030BB00	textbuf_put_end	function	game14	Appends the end code 0x1F
+func_0030BD40	msgtable_window_create	function	game14	Deletes window `i` of the message table and makes a new 0x1A64-byte one
+func_0030C5D0	textwin_layout	function	game14	Resets the lines, compiles the text and lays it out (`func_0030FB00`, `func_0030C750`)
+func_00311C20	glyphset_unit_create	function	game14	Makes a 2D-layer unit for a glyph (`func_0031D7E0`) and adds it to the set's list
+func_003153E0	vtxwriter_lock	function	game14	Locks a vertex array's position, colour and uv streams (slot 0x64) and keeps pointers and strides
+func_003155B0	vtxwriter_put_quad	function	game14	Writes four positions, colours and uvs through the locked streams
+func_00315520	vtxwriter_unlock	function	game14	Unlocks the streams (slot 0x68)
+func_00316540	geomattr_create	function	game14	`igGeometryAttr::instantiateFromPool` plus the vertex format from four flag bits
+func_00316080	attrlist_remove_type	function	game14	Removes the first attribute whose `getMeta()` is the given meta
+func_00316140	attrlist_find_type	function	game14	Returns the first attribute whose `getMeta()` is the given meta
+D_0048FD94	g_script_wait	data	game15	`f32` wait timer of the timed-wait opcodes, counted down by `D_0049339C` (`func_002DFBE0`, `func_002DFDE0`, `func_002DFF50`)
+D_0049339C	g_frame_time	data	game15	`f32` subtracted from every timer each frame (`func_002DFDE0`, `func_002FB3E0`)
+D_00486810	g_pad	data	game15	Pad state pointer: buttons held at 0x100, pressed at 0x102 (`func_002DFD00`, `func_002DFD70`, `func_002DFED0`)
+D_0048FF2F	g_battle_turn	data	game15	Turn number: cleared by `func_002E0110`, counted up to 99 by `func_002E0230`, compared by `func_002E0310`/`func_002E0540`
+D_0048FF30	g_battle_player	data	game15	Current player: cleared by `func_002E0110`, incremented by `func_002E02F0`, indexes the 0x54-byte player records (`func_002E06D0`, `func_002E2230`)
+D_004FE148	g_attack_flags	data	game15	Attack state bits (bits 1, 2, 3-4, 5-6, 7) set by `func_002E1080`, `func_002E1280`, tested by `func_002E1370`, `func_002E2710`, `func_002E2860`
+D_0050323B	g_current_actor	data	game15	The actor the opcodes act on: set from `D_004FE966` by `func_002E0630`, used by `func_002E0930`-`func_002E0C10`
+func_002E0110	battle_script_begin	function	game15	Clears the turn, the player, game flags 0x452, 0x180-0x1FF, 0x43E and the battle records
+func_002E0230	battle_script_end_turn	function	game15	Counts every actor's 0x1F5 down and the turn up (to 99)
+func_002E1080	battle_script_attack	function	game15	Sets attacker, target and attack id and starts the side states (`func_0032C250`, `func_0032C290`)
+D_0048FDE0	g_battle_state	data	types3	`UnkBattleState`: game flags from 0x04, the actors' card records from 0x3A0, the player records from 0x8C8, the AI settings from 0x948
+func_00305E80	battle_mgr_get_panel	function	types3	Returns the text panel (`UnkBattlePanel`, the 0x1A64-byte text window) for an object of the manager (`func_00341E40` and the other side handlers of `game_341B00`)
+D_00493880	g_event_windows	data	game16	A word per event window id, tested 0 for closed (`func_002F69B0` id 0x5D, `func_002F6A70` 0x5E, `func_002F6C90`); passed to every window function
+func_002DE5B0	script_jump_table	function	game16	Called with an entry index and the opcode's length by every table jump (`func_002F5FA0(value - low, 7)`, `func_002F6210`, `func_002F5D50(0, 9)`, `func_002D02F0`)
+func_002DEC90	event_window_open	function	game16	Opens window `id` with a script text (`func_002F66A0`, `func_002F69B0`)
+func_002DEDC0	event_window_close	function	game16	Called on a window id the opcodes found open (`func_002F6930`, `func_002F6BF0`)
+func_002FE590	sound_queue_command	function	game16	Takes 32-bit sound commands whose top byte is the kind (song, volume, tempo, sound, voice; `func_002F6E00`-`func_002F82B0`)
+func_002FE610	sound_queue_free	function	game16	Opcodes wait until it is at least 5 before a song (four commands) and above 0 before a sound
+D_0049C02A	g_sound_channels	data	game16	Five `u16` sound ids, bit 15 a streamed sound (`func_002F7D60`, `func_002F7E50`, `func_002F8020`)
+D_0048FF40	g_current_song	data	game16	the group in the high byte and the song in the low byte, stored when a song starts (`func_002F6E00`, `func_002F82B0`)
+func_002F59A0	script_op_var_arith	function	game16	Adds, subtracts, multiplies, divides or masks a script variable by an operand (operation byte `D_0048FDA3`)
+func_002F5D50	script_op_var_compare	function	game16	Compares a script variable with an operand and jumps on a match
+func_002F6060	script_op_var_random	function	game16	Sets a variable to `lo + func_002B75F0(hi - lo + 1)`
+func_002CFE70	script_op_count_actors	function	game16	Counts the live actors of owners 0-2 and jumps when owner op[0] has at most op[1]
+D_004877F0	g_camera_nodes	data	types4	Six camera nodes and the current one's number at 0x18 (`UnkCamSlots`; `func_002AB7A0` makes it, `func_002B4AB0` returns a node)
+D_00492640	g_settings	data	types4	Settings bits: bit 0 the stereo bit of sound command 0x15, bit 1 the voice opcodes' switch (`func_002F80B0`, `func_002F75E0`)
+func_002B4960	camera_nodes_init	function	types4	Clears the six node slots and sets the current number to 0xFFFF
+func_002B4AB0	camera_nodes_get	function	types4	Returns node `index` of the six, NULL from 6
+func_002B4B50	camera_nodes_find	function	types4	Returns the slot holding a node, or -1
+func_002B79E0	heap_alloc	function	game17	Takes an aligned block from the table of 8-byte blocks; errors in `D_0048FD30` (draft)
+func_002B7E00	heap_free	function	game17	Clears a block found by address (draft)
+func_002BFB00	script_op_camera_restore	function	game17	Restores the saved state at 0x234, whole or by bits
+func_002C07A0	script_op_camera_set_on_node	function	game17	Selects a node for one call to `func_002B30C0`, then goes back
+func_002E2FE0	script_op_attack_setup	function	game19	Fills the attacker and target globals and the attack flags
+func_002E31B0	script_op_attack_select	function	game19	Sets or swaps attacker and target
+func_002E6470	script_op_ai_reset	function	game19	Resets every actor's AI settings and the order list
+func_002E6FD0	script_op_ai_add_order	function	game19	Appends an 8-byte order to `D_005097C0`
+func_002E7950	script_op_ai_list_add	function	game19	Adds to an actor's order lists
+func_002CE010	script_op_board_apply_size	function	game19b	Applies the current grid's colours and floats to the board's object
+func_002CD190	script_op_board_new_ref	function	game19b	Makes the board's reference at 0xB8 again from an actor's attack
+func_002CE5B0	script_op_actor_add	function	game19b	Adds an actor at a new stage entry and waits for it to load
+func_002CECB0	script_op_actor_state	function	game19b	Sets an actor's state and pose from an operand mask
+func_002BB7A0	script_op_sound_start	function	game20	Starts sound object `op[0]` unless option bit 5 is set
+func_002BB8F0	script_op_sound_enable	function	game20	Turns a sound object on or off
+func_002BC100	script_op_sound_link	function	game20	Links a sound object to a unit, bank entry or other object
+func_002BCB40	script_op_sound_setdata	function	game20	Sets a data word of `D_00503A40`
+func_002BCBB0	script_op_sound_testdata_jump	function	game20	Compares a data word, jumps when true
+func_002BFA10	script_op_cam_save	function	game20	Saves parts of the camera pose by a bit mask
+func_003AE470	script_op_panel_call	function	game20	Runs the current panel item's script as a subroutine
+func_003AFAF0	script_op_cam_restore	function	game20	Restores the saved camera over 12 frames
+D_005051D0	g_chance	data	game21	Two seven-bit chances with a failure bit (`func_0037D650`)
+D_004906D0	g_money	data	game21	The player's money, capped at 99999 (`func_003B2DF0`); part of the battle state's records
+func_00352EF0	textbuf_put_digits5	function	game22	Puts a value up to 99999 as five digit glyphs (9 + digit), blanks 0xF0 in front
+func_00357130	shop_put_cursor	function	game22	Puts the two cursor glyph pairs of a menu row, from the selections at `D_004934E5`-`D_004934E8`
+func_003572C0	shop_put_arrows	function	game22	Puts the up/down arrows of a number being edited, by its limits
+D_00424258	g_element_glyph	data	game22	Glyph per element or colour index: read per `unk136` of the actors and per player
+D_00421610	g_tile_set_first	data	game23	First tile number per tile set; `tileIndex` adds the low byte of a cell id (`func_0036A5B0`)
+D_00421630	g_tile_defs	data	game23	4-byte tile records read by `func_0036BE80`-`func_0036C180`
+D_005033B0	g_cam_anims	data	game23	One animation per camera node (`func_0036D760`, `func_0036CED0`)
+D_004917D8	g_cell_bonus	data	game23	Per-cell values added to the tile's (`func_0036A6A0`)
+func_002DDF90	script_start	function	game25	Starts a script of the file by number, with an empty call stack
+D_00415178	g_script_var_blocks	data	game25	Pointer to the four variable blocks
+D_004934C8	g_actor_set	data	game25	64-bit set of actors or cells used by the shop and deck opcodes
+func_00384200	script_next_player	function	game27	
+func_003B9210	file_queue_grow	function	game27	
+func_003B92B0	file_queue_remove	function	game27	
+func_003BAE10	iop_alloc_or_hang	function	game27	
+func_003BAD20	movie_buffers_destroy	function	game27	
+func_003BBC50	movie_read_pump	function	game27	

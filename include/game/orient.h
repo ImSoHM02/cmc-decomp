@@ -10,7 +10,7 @@
 extern igVec4f D_004FE090;
 
 /* The unit vector the game turns by an actor's or the camera's matrix (rodata 0x437420):
-   func_00377B90 keeps the result in the actor's unkE8, func_002AEF30 and func_0032B480 turn
+   func_00377B90 keeps the result in the actor's unkE8, entry_face_camera and func_0032B480 turn
    it the same way. */
 extern const igVec4f D_00437420;
 

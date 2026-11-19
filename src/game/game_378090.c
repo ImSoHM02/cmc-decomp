@@ -30,7 +30,7 @@ typedef struct UnkScriptTimer {
     /* 0x05 */ char pad05[0x4F];
 } UnkScriptTimer;
 
-/* A seven-bit chance and the outcome of its roll (D_005051D0, D_005051D1). */
+/* A seven-bit chance and the outcome of its roll (g_chance, D_005051D1). */
 typedef struct UnkChance {
     u8 percent : 7;
     u8 failed : 1;
@@ -59,7 +59,7 @@ extern UnkBits8 D_00505221;
 extern u8 D_00505386;
 extern char D_00505380[];
 extern u8 D_005051C4;
-extern UnkChance D_005051D0[2];
+extern UnkChance g_chance[2];
 extern u8 D_004933B0[];
 extern UnkActor D_004FEA30[];
 extern u8 D_005051B0[];
@@ -149,7 +149,7 @@ void func_00378090(UnkActor *actor) {
     if (x >= 0) {
         s32 z = actor->unk124.z;
         if (z >= 0 && (actor->unk11C.x != x || actor->unk11C.z != z)) {
-            if (func_0032F510(D_004869B0->entries[actor->entry]->track) != 0) {
+            if (func_0032F510(g_stage->entries[actor->entry]->track) != 0) {
                 func_00377E30(actor, actor->unk124.x, actor->unk124.z, 3, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             }
         }
@@ -254,7 +254,7 @@ void func_00379360(UnkFogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg
         fade->a = c.a;
         fade->fog->_color.set(c.r, c.g, c.b, 1.0f);
     } else {
-        func_002B61D0(&fade->r, &c, arg2, 10, arg3);
+        anim_value_start(&fade->r, &c, arg2, 10, arg3);
     }
 }
 
@@ -266,10 +266,10 @@ void func_00379400(UnkFogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y) {
         fade->fog->setRange(x, y);
     } else {
         anim = 0;
-        if (func_002B61D0(&fade->x, &x, arg1, 7, arg2) != 0) {
+        if (anim_value_start(&fade->x, &x, arg1, 7, arg2) != 0) {
             anim = &fade->x;
         }
-        if (func_002B61D0(&fade->y, &y, arg1, 7, arg2) != 0) {
+        if (anim_value_start(&fade->y, &y, arg1, 7, arg2) != 0) {
             anim = &fade->y;
         }
         if (anim != 0) {
@@ -350,24 +350,24 @@ s32 func_00379760(void) {
     UnkBattleSide *s = D_004FDFD0->sides[op[0]];
     s32 mode = op[1];
     if (mode == 0) {
-        s->unk0A = D_004934C8.menu.index;
-        s->unk02 = D_004934C8.menu.count;
-        s->unk0E = D_004934C8.menu.unk04;
+        s->unk0A = g_actor_set.menu.index;
+        s->unk02 = g_actor_set.menu.count;
+        s->unk0E = g_actor_set.menu.unk04;
         if (s->unk0A < s->unk0E) {
             s->base = s->unk0A + ((s->unk02 + s->unk06 - 1) / s->unk06) * s->unk06 - s->unk0E;
         } else {
             s->base = s->unk0A - s->unk0E;
         }
     } else if (mode == 1) {
-        D_004934C8.menu.index = s->unk0A;
-        D_004934C8.menu.unk04 = s->unk0E;
+        g_actor_set.menu.index = s->unk0A;
+        g_actor_set.menu.unk04 = s->unk0E;
     } else if (mode == 2) {
-        s->unk0A = D_004934C8.menu.index;
-        s->unk02 = D_004934C8.menu.count;
-        if (D_004934C8.menu.index >= s->unk02) {
-            D_004934C8.menu.index -= s->unk06;
+        s->unk0A = g_actor_set.menu.index;
+        s->unk02 = g_actor_set.menu.count;
+        if (g_actor_set.menu.index >= s->unk02) {
+            g_actor_set.menu.index -= s->unk06;
         }
-        s->unk0E = D_004934C8.menu.unk04;
+        s->unk0E = g_actor_set.menu.unk04;
         obj->unk1466 = 0;
         if (s->unk0A < s->unk0E) {
             s->base = s->unk0A + ((s->unk02 + s->unk06 - 1) / s->unk06) * s->unk06 - s->unk0E;
@@ -377,12 +377,12 @@ s32 func_00379760(void) {
     } else if (mode == 3) {
         /* nothing here: the game keeps the compare with 3 and branches to the end */
     } else if (mode == 4) {
-        D_004934C8.menu.values[2] = s->unk0A;
+        g_actor_set.menu.values[2] = s->unk0A;
     } else if (mode == 5) {
-        s->unk0A = D_004934C8.menu.values[2];
-        s->base = D_004934C8.menu.values[2];
+        s->unk0A = g_actor_set.menu.values[2];
+        s->base = g_actor_set.menu.values[2];
     } else if (mode == 6) {
-        D_00503230.current = D_004933B0[D_004934C8.menu.index];
+        D_00503230.current = D_004933B0[g_actor_set.menu.index];
     } else if (mode == 7) {
         s16 top = s->unk0A;
         s16 first = s->unk0E;
@@ -451,7 +451,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037AA10);
 
 s32 func_0037AC80(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    D_004934C8.menu.values[op[1]] = D_004FDFD0->sides[op[0]]->unk0A;
+    g_actor_set.menu.values[op[1]] = D_004FDFD0->sides[op[0]]->unk0A;
     D_0048FD40.pos += 2;
     return 1;
 }
@@ -459,33 +459,33 @@ s32 func_0037AC80(void) {
 s32 func_0037ACE0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
     UnkBattleSide *s = D_004FDFD0->sides[op[0]];
-    s->unk0A = D_004934C8.menu.values[op[1]];
-    s->base = D_004934C8.menu.values[op[1]];
+    s->unk0A = g_actor_set.menu.values[op[1]];
+    s->base = g_actor_set.menu.values[op[1]];
     D_0048FD40.pos += 2;
     return 1;
 }
 
 s32 func_0037AD60(void) {
-    u16 start = D_004934C8.menu.index;
+    u16 start = g_actor_set.menu.index;
     s32 i;
-    for (i = 0; i < D_004934C8.menu.count; i++) {
-        D_004934C8.menu.index %= D_004934C8.menu.count;
-        if (!(D_004FEA30[D_004933B0[D_004934C8.menu.index]].flags & 1)) {
+    for (i = 0; i < g_actor_set.menu.count; i++) {
+        g_actor_set.menu.index %= g_actor_set.menu.count;
+        if (!(D_004FEA30[D_004933B0[g_actor_set.menu.index]].flags & 1)) {
             break;
         }
-        D_004934C8.menu.index += 1;
+        g_actor_set.menu.index += 1;
     }
-    if (i == D_004934C8.menu.count) {
-        D_004934C8.menu.index = start;
+    if (i == g_actor_set.menu.count) {
+        g_actor_set.menu.index = start;
     }
-    if (D_004934C8.menu.count < 6) {
-        D_004934C8.menu.unk04 = 0;
+    if (g_actor_set.menu.count < 6) {
+        g_actor_set.menu.unk04 = 0;
     } else {
-        if (D_004934C8.menu.unk04 > D_004934C8.menu.index) {
-            D_004934C8.menu.unk04 = D_004934C8.menu.index;
+        if (g_actor_set.menu.unk04 > g_actor_set.menu.index) {
+            g_actor_set.menu.unk04 = g_actor_set.menu.index;
         }
-        if (D_004934C8.menu.unk04 + 4 < D_004934C8.menu.index) {
-            D_004934C8.menu.unk04 = D_004934C8.menu.index - 4;
+        if (g_actor_set.menu.unk04 + 4 < g_actor_set.menu.index) {
+            g_actor_set.menu.unk04 = g_actor_set.menu.index - 4;
         }
     }
     return 1;
@@ -938,7 +938,7 @@ s32 func_0037CA60(void) {
     return 1;
 }
 
-/* The 0x118-byte camera entries of D_005033B0 seen from their time field at 0xA8. */
+/* The 0x118-byte camera entries of g_cam_anims seen from their time field at 0xA8. */
 typedef struct UnkCamTime {
     /* 0x00 */ s64 time;
     /* 0x08 */ char pad08[0x110];
@@ -990,7 +990,7 @@ s32 func_0037CAA0(void) {
     if (side->unk0A != old) {
         D_00504128 = old;
         D_00504130 = side->unk0A;
-        time = &D_00503458[D_004877F0->current].time;
+        time = &D_00503458[g_camera_nodes->current].time;
         *time *= 3.0f;
         D_0048FD40.pos += dir * 2 + 1;
         D_0048FD40.pos += (s16)(op[dir * 2 + 2] << 8 | op[dir * 2 + 1]);
@@ -1111,17 +1111,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037D5E0);
 #ifdef NON_MATCHING
 s32 func_0037D650(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    D_005051D0[0].percent = op[0];
-    D_005051D0[1].percent = op[1];
-    if (randomBelow(100) < D_005051D0[0].percent) {
-        D_005051D0[0].failed = 0;
+    g_chance[0].percent = op[0];
+    g_chance[1].percent = op[1];
+    if (randomBelow(100) < g_chance[0].percent) {
+        g_chance[0].failed = 0;
     } else {
-        D_005051D0[0].failed = 1;
+        g_chance[0].failed = 1;
     }
-    if (randomBelow(100) < D_005051D0[1].percent) {
-        D_005051D0[1].failed = 0;
+    if (randomBelow(100) < g_chance[1].percent) {
+        g_chance[1].failed = 0;
     } else {
-        D_005051D0[1].failed = 1;
+        g_chance[1].failed = 1;
     }
     D_0048FD40.pos += 2;
     return 1;

@@ -14,7 +14,7 @@ typedef union UnkScriptReg {
 
 /* The event script interpreter's state (docs/game-engine.md, "Event scripts") as one object at
  * D_0048FD40: a load after a store into it is repeated, which separate labels don't give, and
- * func_002DEC90 lays a saved thread out the same way. Opcode handlers read their operands at
+ * event_window_open lays a saved thread out the same way. Opcode handlers read their operands at
  * code[pos], advance pos past them and return 1. */
 typedef struct UnkScriptState {
     /* 0x00 */ u8 *code; /* the script being run (bytecode) */
@@ -50,7 +50,7 @@ extern "C" {
 extern UnkScriptState D_0048FD40;
 /* The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them;
  * a variable can stand for an operand when the opcode's indirect bit is set). */
-extern s32 *D_004935B0;
+extern s32 *g_script_vars;
 /* One object in the game (its stores keep source order, which separate globals do not). Words 0
  * and 4 are set together by the voice opcodes (func_002F75E0, func_002F76B0, func_002F77D0,
  * func_002FA000) and read by func_00301DB0; the floats are written there and read by
@@ -70,8 +70,8 @@ extern UnkSceneAudio D_0049D6A8;
  * arguments as words (no byte mask), so `mode` is s32 where two units had u8. */
 /* Branches through the operand table at `base`: entry `n` (two bytes, little-endian) is the
  * offset from that entry. Returns 1. */
-s32 func_002DE5B0(s32 n, s32 base);
-/* The script variable blocks of D_00415178: 0 clears all four, 1 releases and clears them, 2
+s32 script_jump_table(s32 n, s32 base);
+/* The script variable blocks of g_script_var_blocks: 0 clears all four, 1 releases and clears them, 2
  * clears the current one, 3 releases and clears it, 4 releases it. */
 void func_002DE600(s32 mode);
 /* Moves to the next (n = 1) or previous (n = -1) of the four variable blocks. */

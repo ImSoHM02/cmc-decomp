@@ -34,14 +34,14 @@ typedef struct UnkStrip2B3 {
 extern "C" void func_001DA0B0(igMatrix44f *m, igVec3f *in);
 extern "C" void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 
-/* The game's renderer (D_00486518); only its visual context is known (as game_317E20's). */
+/* The game's renderer (g_scene); only its visual context is known (as game_317E20's). */
 typedef struct UnkRenderer {
     /* 0x00 */ char pad00[0x94];
     /* 0x94 */ igVisualContext *context;
 } UnkRenderer;
 
 extern "C" {
-extern UnkRenderer *D_00486518;
+extern UnkRenderer *g_scene;
 s32 func_00160B00(igObject *object, igMetaObject *meta);
 void func_001B5B10(igPsx2VisualContext *context, s16 x, s16 y);
 }
@@ -71,7 +71,7 @@ f32 sqrtf(f32 x);
 extern char D_00487810[0x8000];
 /* A tracked value (func_002B6360 sets its callback): the value's address at 0x04. */
 typedef struct UnkTrackNode {
-    /* 0x00 */ s16 type; /* indexes D_00440CD8 */
+    /* 0x00 */ s16 type; /* indexes g_value_type_sizes */
     /* 0x02 */ char pad02[2];
     /* 0x04 */ void *value;
     /* 0x08 */ char pad08[8];
@@ -123,9 +123,9 @@ void func_002B7480(igObject *object);
 void func_002B2C70(UnkCamNode *node, f32 value);
 void func_002B2C90(UnkCamNode *node, f32 value);
 void func_002B2D90(UnkCamNode *node, s32 arg1, s32 arg2, f32 target);
-UnkCamSlots *func_002B4960(UnkCamSlots *slots);
-UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
-s32 func_002B4B50(UnkCamSlots *slots, UnkCamNode *node);
+UnkCamSlots *camera_nodes_init(UnkCamSlots *slots);
+UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
+s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node);
 void func_002B4C10(UnkCamNode *node, const void *target, s32 arg2, s32 arg3);
 void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3);
 void func_002B6340(UnkPair *pair, s32 a, s32 b);
@@ -134,7 +134,7 @@ s32 func_002B76A0(s32 n);
 }
 
 extern "C" void func_002B2C00(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&node->unk150, &target, arg1, 7, arg2);
+    anim_value_start(&node->unk150, &target, arg1, 7, arg2);
     if (arg1 == 0) {
         node->flags |= 2;
     }
@@ -182,11 +182,11 @@ extern "C" void func_002B2CB0(UnkPos2B2 *obj, f32 *pos, s32 time, s32 flags) {
 }
 
 void func_002B2D90(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&node->unk160, &target, arg1, 7, arg2);
+    anim_value_start(&node->unk160, &target, arg1, 7, arg2);
 }
 
 extern "C" void func_002B2DC0(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&node->unk164, &target, arg1, 7, arg2);
+    anim_value_start(&node->unk164, &target, arg1, 7, arg2);
 }
 
 extern "C" {
@@ -204,7 +204,7 @@ extern "C" void func_002B2DF0(UnkCamNode *cam) {
         offset.x = shifted.x;
         offset.y = shifted.y;
     }
-    current = D_00486518->context;
+    current = g_scene->context;
     if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
         cast = (igPsx2VisualContext *)current;
     } else {
@@ -222,7 +222,7 @@ extern "C" void func_002B2F40(void) {
     igPsx2VisualContext *cast;
     igVisualContext *current;
 
-    current = D_00486518->context;
+    current = g_scene->context;
     if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
         cast = (igPsx2VisualContext *)current;
     } else {
@@ -238,11 +238,11 @@ void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 }
 
 extern "C" void func_002B3000(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&node->unk168, &target, arg1, 7, arg2);
+    anim_value_start(&node->unk168, &target, arg1, 7, arg2);
 }
 
 extern "C" void func_002B3030(UnkCamNode *node, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&node->unk16C, &target, arg1, 7, arg2);
+    anim_value_start(&node->unk16C, &target, arg1, 7, arg2);
 }
 
 extern "C" igMatrix44f *func_002B3060(UnkCamNode *node) {
@@ -255,7 +255,7 @@ extern "C" igMatrix44f *func_002B3060(UnkCamNode *node) {
 }
 
 void func_002B30C0(UnkCamNode *node, s32 index) {
-    func_002B3100(node, func_002B4AB0(D_004877F0, index));
+    func_002B3100(node, camera_nodes_get(g_camera_nodes, index));
 }
 
 /* Copies another node's pose, position and zoom (0x88 bytes, func_002BFC30's fields). */
@@ -474,7 +474,7 @@ extern "C" void func_002B3F50(UnkCamNode *cam) {
         igVisualContext *context;
         u8 color[4];
 
-        current = D_00486518->context;
+        current = g_scene->context;
         if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
             cast = (igPsx2VisualContext *)current;
         } else {
@@ -484,9 +484,9 @@ extern "C" void func_002B3F50(UnkCamNode *cam) {
             igRef<igPsx2VisualContext> ref = cast;
             func_001B5B10(ref, 0x6C00 - (s16)(16.0f * cam->unk168), 0x7200 - (s16)(16.0f * cam->unk16C));
         }
-        context = D_00486518->context;
-        func_003224B0(D_00486518);
-        func_00321F60(D_00486518, 0x20000000);
+        context = g_scene->context;
+        func_003224B0(g_scene);
+        func_00321F60(g_scene, 0x20000000);
         context->vfunc358(false);
         context->vfunc3A0(7);
         context->vfunc3A8(true);
@@ -495,13 +495,13 @@ extern "C" void func_002B3F50(UnkCamNode *cam) {
         color[1] = 0;
         color[2] = 0x80;
         color[3] = 0;
-        func_00322940(D_00486518, color, 320.0f);
+        func_00322940(g_scene, color, 320.0f);
         context->vfuncE4((igVertexArray *)cam->device);
         context->vfunc110(5, cam->count - 2, 0);
         context->vfunc3A0(3);
         context->vfunc358(true);
-        func_00321F60(D_00486518, 0);
-        func_00321F60(D_00486518, 0);
+        func_00321F60(g_scene, 0);
+        func_00321F60(g_scene, 0);
         func_002B41A0(cam);
     }
 }
@@ -530,7 +530,7 @@ void func_002B4920(UnkNodeEx *node) {
 extern "C" {
 void func_002B38F0(UnkCamNode *node);
 }
-UnkCamSlots *func_002B4960(UnkCamSlots *slots) {
+UnkCamSlots *camera_nodes_init(UnkCamSlots *slots) {
     slots->current = 0xFFFF;
     slots->nodes[0] = NULL;
     slots->nodes[1] = NULL;
@@ -573,7 +573,7 @@ extern "C" void func_002B4A40(UnkCamSlots *slots) {
     }
 }
 
-UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index) {
+UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index) {
     if (index < 6) {
         return slots->nodes[index];
     }
@@ -599,7 +599,7 @@ UnkCamNode *func_002B4AE0(UnkCamNode **slots, s32 index) {
 }
 
 /* Misses on the loop induction variable (docs/hard-functions.md). */
-s32 func_002B4B50(UnkCamSlots *slots, UnkCamNode *node) {
+s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -613,11 +613,11 @@ s32 func_002B4B50(UnkCamSlots *slots, UnkCamNode *node) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4B90);
 
 void func_002B4C10(UnkCamNode *node, const void *target, s32 arg2, s32 arg3) {
-    func_002B61D0(&node->unk188, target, arg2, 2, arg3);
+    anim_value_start(&node->unk188, target, arg2, 2, arg3);
 }
 
 void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3) {
-    func_002B61D0(&node->unk18C, &target, arg2, 5, arg3);
+    anim_value_start(&node->unk18C, &target, arg2, 5, arg3);
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4C50);
@@ -664,8 +664,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B4CC0);
 /* Matches, but its jump table is in the data the image keeps as assembly
  * (jtbl_00440CF0); it links from C once this unit's .rodata is split. */
 /* Reads a value of type `type` into a 32-bit slot; types without a case are copied whole,
- * with their size from D_00440CD8. */
-void func_002B4DA0(s32 *dst, void *src, s32 type) {
+ * with their size from g_value_type_sizes. */
+void value_read(s32 *dst, void *src, s32 type) {
     switch (type) {
     case 0:
         *dst = *(s8 *)src;
@@ -687,7 +687,7 @@ void func_002B4DA0(s32 *dst, void *src, s32 type) {
         *dst = *(s32 *)src;
         break;
     default:
-        memcpy(dst, src, D_00440CD8[type]);
+        memcpy(dst, src, g_value_type_sizes[type]);
         break;
     }
 }
@@ -709,7 +709,7 @@ UnkTrackNode *func_002B5E80(void *value) {
 }
 
 /* The first tracked node whose value address lies in [start, end), or 0. */
-s32 func_002B5EE0(u32 start, u32 end) {
+s32 anim_find_in_range(u32 start, u32 end) {
     UnkTrackSlot *slot = D_0048F810.slots;
     s32 i;
     for (i = 0; i <= D_0048F810.last; i++, slot++) {
@@ -722,11 +722,11 @@ s32 func_002B5EE0(u32 start, u32 end) {
 
 extern "C" {
 extern u16 D_0048F84C[];
-void func_002B7E00(UnkTrackHeap *heap, UnkTrackNode *node);
+void heap_free(UnkTrackHeap *heap, UnkTrackNode *node);
 }
 
 /* Stops tracking a value's address: frees its node's bit in the allocation map and removes the
- * node from the heap (func_002B7E00); 1 if it was tracked, else 0. */
+ * node from the heap (heap_free); 1 if it was tracked, else 0. */
 extern "C" s32 func_002B5F50(void *value) {
     UnkTrackSlot *slot = D_0048F810.slots;
     s32 i;
@@ -736,7 +736,7 @@ extern "C" s32 func_002B5F50(void *value) {
             s32 bit = node->bit;
             s32 mask = (u16)~(1 << (bit & 0xF));
             D_0048F84C[bit >> 4] &= mask;
-            func_002B7E00(&D_0048F810, node);
+            heap_free(&D_0048F810, node);
             return 1;
         }
     }
@@ -762,17 +762,17 @@ extern "C" s32 func_002B6100(void *start, void *end, s32 arg2, f32 time) {
     return count;
 }
 
-/* Starts tracking a value toward target over arg2 frames (type indexes D_00440CD8; arg4's low
+/* Starts tracking a value toward target over arg2 frames (type indexes g_value_type_sizes; arg4's low
  * byte is the step count minus one, its high bits the mode); with no frames it copies at once. */
-s32 func_002B61D0(void *value, const void *target, s32 arg2, s32 type, s32 arg4) {
+s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4) {
     s32 count = (u16)((arg4 & 0xFF) + 1);
     s32 mode = (u16)(arg4 >> 8);
 
     if (!(mode & 0x1028)) {
-        func_002B6000(value, (u8 *)value + D_00440CD8[type]);
+        func_002B6000(value, (u8 *)value + g_value_type_sizes[type]);
     }
     if (arg2 == 0) {
-        memcpy(value, target, D_00440CD8[type]);
+        memcpy(value, target, g_value_type_sizes[type]);
         return 0;
     }
     return (s32)func_002B4E30((u32)value, 0, (u32)value, (u32)target, type, count, mode | 0x8000, arg2);
@@ -784,7 +784,7 @@ s32 func_002B61D0(void *value, const void *target, s32 arg2, s32 type, s32 arg4)
 extern "C" s32 func_002B62B0(UnkTrackNode *node) {
     s32 i;
     UnkTrackSlot *slot = D_0048F810.slots;
-    char *end = (char *)node->value + D_00440CD8[node->type];
+    char *end = (char *)node->value + g_value_type_sizes[node->type];
     for (i = 0; i <= D_0048F810.last; i++, slot++) {
         if (slot->node == NULL) {
             continue;
@@ -1223,9 +1223,9 @@ extern "C" void func_002AA850(void *obj, void *object);
 extern "C" void func_002B4C50(void);
 extern "C" void func_002A96B0(void);
 extern "C" s32 func_002FDDB0(void);
-extern "C" void func_002DDF90(s32 which);
+extern "C" void script_start(s32 which);
 extern "C" void func_00326DF0(void);
-extern "C" void func_0032D1A0(void);
+extern "C" void actors_init(void);
 extern "C" void func_0035A5E0(void);
 extern "C" void func_003B84C0(void);
 extern "C" void *func_0014F420(u32 size);
@@ -1248,10 +1248,10 @@ extern "C" void func_002B6B30(void) {
     func_002B4C50();
     func_002A96B0();
     func_002FDDB0();
-    func_002DDF90(0);
+    script_start(0);
     func_002DE600(0);
     func_00326DF0();
-    func_0032D1A0();
+    actors_init();
     func_0035A5E0();
     func_003B84C0();
     p = func_0014F420(0xB0);

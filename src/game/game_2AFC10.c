@@ -18,7 +18,7 @@ extern "C" u32 func_002B20A0(s32 id);
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* An object with three floats animated by func_002B61D0; func_002B0150 sets its flags when an
+/* An object with three floats animated by anim_value_start; func_002B0150 sets its flags when an
  * animation step runs. */
 typedef struct UnkAnimObj {
     /* 0x00 */ f32 x;
@@ -220,7 +220,7 @@ extern "C" void func_002B0160(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 x) {
     sign = obj->sx < 0.0f ? -1.0f : 1.0f;
     size = x < 0.0f ? -x : x;
     target = size * sign;
-    func_002B61D0(&obj->sx, &target, arg1, 7, arg2);
+    anim_value_start(&obj->sx, &target, arg1, 7, arg2);
     func_002B6360(&obj->sx, func_002B0150, obj);
     obj->flags |= 3;
 }
@@ -235,7 +235,7 @@ extern "C" void func_002B0210(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 y) {
     f32 size = y < 0.0f ? -y : y;
     f32 target = size * sign;
 
-    func_002B61D0(value, &target, arg1, 7, arg2);
+    anim_value_start(value, &target, arg1, 7, arg2);
     func_002B6360(value, func_002B0150, obj);
     obj->flags |= 3;
 }
@@ -302,19 +302,19 @@ extern "C" void *func_002B03F0(UnkObj2AFD20 *obj, UnkVec4 *target, s32 time, s32
 }
 
 void func_002B04E0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&obj->x, &target, arg1, 7, arg2);
+    anim_value_start(&obj->x, &target, arg1, 7, arg2);
     func_002B6360(&obj->x, func_002B0150, obj);
     obj->flags |= 3;
 }
 
 void func_002B0540(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&obj->y, &target, arg1, 7, arg2);
+    anim_value_start(&obj->y, &target, arg1, 7, arg2);
     func_002B6360(&obj->y, func_002B0150, obj);
     obj->flags |= 3;
 }
 
 void func_002B05A0(UnkAnimObj *obj, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&obj->z, &target, arg1, 7, arg2);
+    anim_value_start(&obj->z, &target, arg1, 7, arg2);
     func_002B6360(&obj->z, func_002B0150, obj);
     obj->flags |= 3;
 }
@@ -573,12 +573,12 @@ void func_002B13A0(u8 *arg0, s32 arg1) {
 }
 
 extern "C" s32 func_002B13B0(u8 *arg0) {
-    return func_002B5EE0((u32)arg0, (u32)(arg0 + 0x34));
+    return anim_find_in_range((u32)arg0, (u32)(arg0 + 0x34));
 }
 
 /* Asks whether an animation targets obj->vec. */
 s32 func_002B13C0(UnkObj2B13C0 *obj) {
-    return func_002B5EE0((u32)&obj->vec, (u32)(&obj->vec + 1));
+    return anim_find_in_range((u32)&obj->vec, (u32)(&obj->vec + 1));
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B13D0);
@@ -713,13 +713,13 @@ extern "C" void func_002B2810(UnkObj2B2860 *obj, UnkVec3f *v, s32 arg2, s32 arg3
 }
 
 void func_002B2850(UnkObj2B2860 *obj, UnkVec4 *target, s32 arg2, s32 arg3) {
-    func_002B61D0(&obj->vec, target, arg2, 10, arg3);
+    anim_value_start(&obj->vec, target, arg2, 10, arg3);
 }
 
 f32 func_002B2860(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 target) {
     f32 old = obj->value;
 
-    func_002B61D0(&obj->value, &target, arg1, 7, arg2);
+    anim_value_start(&obj->value, &target, arg1, 7, arg2);
     return old;
 }
 
@@ -727,7 +727,7 @@ f32 func_002B28A0(UnkObj2B2860 *obj, s32 arg1, s32 arg2, f32 delta) {
     f32 old = obj->value;
     f32 target = old + delta;
 
-    func_002B61D0(&obj->value, &target, arg1, 7, arg2);
+    anim_value_start(&obj->value, &target, arg1, 7, arg2);
     return old;
 }
 

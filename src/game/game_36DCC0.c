@@ -6,7 +6,7 @@
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. The camera
- * D_004877F8 and its nodes are game/stage.h's UnkCamNode. */
+ * g_camera and its nodes are game/stage.h's UnkCamNode. */
 
 typedef igVec3f UnkVec3;
 
@@ -19,7 +19,7 @@ typedef struct UnkCamSlot {
     s32 unk04;
 } UnkCamSlot;
 
-/* An entry of the static array D_005033B0 (6 entries of 0x118 bytes; the static initialiser
+/* An entry of the static array g_cam_anims (6 entries of 0x118 bytes; the static initialiser
  * builds them through func_0036EAF0). */
 typedef struct UnkCamEntry {
     /* 0x000 */ s32 unk000;
@@ -47,21 +47,21 @@ struct UnkNode {
 
 extern "C" {
 
-extern u16 D_00486650;
+extern u16 g_pad_held;
 extern UnkVec3 D_004FE940;
 extern u8 D_004FE96A;
 extern UnkVec3 D_004FE9C0;
 extern void *_Meta__8igCamera;
-extern UnkCamEntry D_005033B0[6];
+extern UnkCamEntry g_cam_anims[6];
 
 s32 func_00160B00(void *object, void *meta);
 void func_003170D0(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
 
 UnkVec4 *func_002B0730(UnkCamNode *cam);
-UnkCamNode *func_002B4AB0(UnkCamSlots *slots, s32 index);
+UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void func_002B3100(UnkCamNode *cam, UnkCamNode *other);
 
-void func_0036DCC0(s32 mode, u8 index);
+void camera_set_state(s32 mode, u8 index);
 s32 func_0036DEF0(UnkCamNode *cam);
 s32 func_0036DF30(UnkCamNode *cam);
 s32 func_0036DF40(UnkCamNode *cam);
@@ -72,7 +72,7 @@ s32 func_0036E0B0(UnkCamNode *cam);
 s32 func_0036E0C0(UnkCamNode *cam);
 s32 func_0036E100(UnkCamNode *cam);
 s32 func_0036E140(UnkCamNode *cam);
-s32 func_0036E150(UnkCamNode *cam);
+s32 camera_debug_update(UnkCamNode *cam);
 s32 func_0036E500(void *object, void **out);
 void *func_0036EA00(s32 index);
 UnkCamEntry *func_0036EAF0(UnkCamEntry *entry);
@@ -89,78 +89,78 @@ igMatrix44f func_00317CB0(UnkNode *node, s32 time);
 }
 
 /* Sets the camera's mode (0-5) or its state handler (6 and up). */
-void func_0036DCC0(s32 mode, u8 index) {
+void camera_set_state(s32 mode, u8 index) {
     switch (mode) {
     case 0:
-        D_004877F8->mode = 0;
-        D_004877F8->handler = NULL;
+        g_camera->mode = 0;
+        g_camera->handler = NULL;
         break;
     case 1:
-        D_004877F8->mode = 1;
-        D_004877F8->handler = NULL;
+        g_camera->mode = 1;
+        g_camera->handler = NULL;
         break;
     case 2:
-        D_004877F8->mode = 2;
-        D_004877F8->handler = NULL;
+        g_camera->mode = 2;
+        g_camera->handler = NULL;
         break;
     case 3:
-        D_004877F8->mode = 3;
-        D_004877F8->handler = NULL;
+        g_camera->mode = 3;
+        g_camera->handler = NULL;
         break;
     case 4:
-        D_004877F8->mode = 4;
-        D_004877F8->handler = NULL;
+        g_camera->mode = 4;
+        g_camera->handler = NULL;
         break;
     case 5:
-        D_004877F8->mode = 5;
-        D_004877F8->handler = NULL;
+        g_camera->mode = 5;
+        g_camera->handler = NULL;
         break;
     case 6:
-        D_004877F8->unk2C0.index = index;
-        D_004877F8->handler = func_0036DEF0;
+        g_camera->unk2C0.index = index;
+        g_camera->handler = func_0036DEF0;
         break;
     case 7:
-        D_004877F8->handler = func_0036DF30;
+        g_camera->handler = func_0036DF30;
         break;
     case 8:
-        D_004877F8->handler = func_0036DF40;
+        g_camera->handler = func_0036DF40;
         break;
     case 9:
-        D_004877F8->unk2C0.index = index;
-        D_004877F8->handler = func_0036DF50;
+        g_camera->unk2C0.index = index;
+        g_camera->handler = func_0036DF50;
         break;
     case 10:
-        D_004877F8->unk2C0.index = index;
-        D_004877F8->handler = func_0036DF50;
+        g_camera->unk2C0.index = index;
+        g_camera->handler = func_0036DF50;
         break;
     case 11:
     case 12:
-        D_004877F8->handler = func_0036DF60;
+        g_camera->handler = func_0036DF60;
         break;
     case 13:
-        D_004877F8->handler = func_0036E0B0;
+        g_camera->handler = func_0036E0B0;
         break;
     case 14:
-        D_004877F8->handler = func_0036E0C0;
+        g_camera->handler = func_0036E0C0;
         break;
     case 15:
-        D_004877F8->handler = func_0036E100;
+        g_camera->handler = func_0036E100;
         break;
     case 16:
-        D_004877F8->handler = func_0036E140;
+        g_camera->handler = func_0036E140;
         break;
     case 17:
-        D_004877F8->handler = func_0036E150;
+        g_camera->handler = camera_debug_update;
         break;
     case 23:
     case 24:
-        D_004877F8->handler = func_0036E010;
+        g_camera->handler = func_0036E010;
         break;
     }
 }
 
 s32 func_0036DEF0(UnkCamNode *cam) {
-    func_002B3100(cam, func_002B4AB0(D_004877F0, cam->unk2C0.index));
+    func_002B3100(cam, camera_nodes_get(g_camera_nodes, cam->unk2C0.index));
     return 0;
 }
 
@@ -209,14 +209,14 @@ s32 func_0036E0B0(UnkCamNode *cam) {
 
 s32 func_0036E0C0(UnkCamNode *cam) {
     if (cam->unk2C0.value == 0.0f) {
-        func_0036DCC0(11, 0);
+        camera_set_state(11, 0);
     }
     return 5;
 }
 
 s32 func_0036E100(UnkCamNode *cam) {
     if (cam->unk2C0.value == 0.0f) {
-        func_0036DCC0(12, 0);
+        camera_set_state(12, 0);
     }
     return 5;
 }
@@ -228,30 +228,30 @@ s32 func_0036E140(UnkCamNode *cam) {
 /* Debug camera: R1/R2 change the value at 0x84, triangle/circle, cross/square and L1/L2 move
  * the position, the d-pad turns the camera; both angles are kept in [-pi, pi]. */
 #ifdef NON_MATCHING
-s32 func_0036E150(UnkCamNode *cam) {
-    if (D_00486650 & 0x800) {
+s32 camera_debug_update(UnkCamNode *cam) {
+    if (g_pad_held & 0x800) {
         cam->unk84 -= 1.0f;
-    } else if (D_00486650 & 0x200) {
+    } else if (g_pad_held & 0x200) {
         cam->unk84 += 1.0f;
     }
-    if (D_00486650 & 0x1000) {
+    if (g_pad_held & 0x1000) {
         cam->pos.z += 1.0f;
-    } else if (D_00486650 & 0x2000) {
+    } else if (g_pad_held & 0x2000) {
         cam->pos.z -= 1.0f;
     }
-    if (D_00486650 & 0x4000) {
+    if (g_pad_held & 0x4000) {
         cam->pos.x += 1.0f;
-    } else if (D_00486650 & 0x8000) {
+    } else if (g_pad_held & 0x8000) {
         cam->pos.x -= 1.0f;
     }
-    if (D_00486650 & 0x400) {
+    if (g_pad_held & 0x400) {
         cam->pos.y += 1.0f;
-    } else if (D_00486650 & 0x100) {
+    } else if (g_pad_held & 0x100) {
         cam->pos.y -= 1.0f;
     }
-    if (D_00486650 & 0x10) {
+    if (g_pad_held & 0x10) {
         func_002B0730(cam)->x += 0.1f;
-    } else if (D_00486650 & 0x40) {
+    } else if (g_pad_held & 0x40) {
         func_002B0730(cam)->x -= 0.1f;
     }
     while (func_002B0730(cam)->x < -3.141592f) {
@@ -260,9 +260,9 @@ s32 func_0036E150(UnkCamNode *cam) {
     while (func_002B0730(cam)->x > 3.141592f) {
         func_002B0730(cam)->x -= 6.283184f;
     }
-    if (D_00486650 & 0x20) {
+    if (g_pad_held & 0x20) {
         func_002B0730(cam)->y += 0.1f;
-    } else if (D_00486650 & 0x80) {
+    } else if (g_pad_held & 0x80) {
         func_002B0730(cam)->y -= 0.1f;
     }
     while (func_002B0730(cam)->y < -3.141592f) {
@@ -274,7 +274,7 @@ s32 func_0036E150(UnkCamNode *cam) {
     return 5;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036E150);
+INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", camera_debug_update);
 #endif
 
 /* Search callback: stores the object found. */
@@ -292,7 +292,7 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
     UnkNode *found = NULL;
     char name[0x100];
     UnkVec3 v;
-    s32 id = D_005033B0[D_004877F0->current].slots[slot].id;
+    s32 id = g_cam_anims[g_camera_nodes->current].slots[slot].id;
     UnkClip *rec;
     UnkNode *node;
     UnkNode *child;
@@ -304,7 +304,7 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
     if (id == -1) {
         return;
     }
-    rec = &D_004869B0->clips[id];
+    rec = &g_stage->clips[id];
     func_003170D0(rec->ref04._ptr, _Meta__8igCamera, func_0036E500, (void **)&found);
     if (found == NULL) {
         return;
@@ -328,10 +328,10 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
         return;
     }
     igMatrix44f m;
-    index = D_004877F8->unk2C0.index;
-    m = func_00317CB0(node, (f32)(D_005033B0[D_004877F0->current].time * 3 / 12500) / 4000.0f);
+    index = g_camera->unk2C0.index;
+    m = func_00317CB0(node, (f32)(g_cam_anims[g_camera_nodes->current].time * 3 / 12500) / 4000.0f);
     if (index != 0xFF) {
-        entry = D_004869B0->entries[index];
+        entry = g_stage->entries[index];
         igMatrix44f rel0;
         func_002AFDA0(entry, &rel0);
         func_001D9B90(&m, &m, &rel0);
@@ -340,9 +340,9 @@ void func_0036E510(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles) {
     pos->x = v.x;
     pos->y = v.y;
     pos->z = v.z;
-    m = func_00317CB0(found, (f32)(D_005033B0[D_004877F0->current].time * 3 / 12500) / 4000.0f);
+    m = func_00317CB0(found, (f32)(g_cam_anims[g_camera_nodes->current].time * 3 / 12500) / 4000.0f);
     if (index != 0xFF) {
-        entry = D_004869B0->entries[index];
+        entry = g_stage->entries[index];
         igMatrix44f rel1;
         func_002AFDA0(entry, &rel1);
         func_001D9B90(&m, &m, &rel1);
@@ -368,13 +368,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", func_0036E510);
 #ifdef NON_MATCHING
 void *func_0036EA00(s32 index) {
     void *found = NULL;
-    s32 id = D_005033B0[D_004877F0->current].slots[index].id;
+    s32 id = g_cam_anims[g_camera_nodes->current].slots[index].id;
     UnkClip *rec;
 
     if (id == -1) {
         return NULL;
     }
-    rec = &D_004869B0->clips[id];
+    rec = &g_stage->clips[id];
     func_003170D0(rec->ref04._ptr, _Meta__8igCamera, func_0036E500, &found);
     if (found != NULL && func_00160B00(found, _Meta__8igCamera)) {
         return found;

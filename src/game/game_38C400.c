@@ -886,7 +886,7 @@ void func_00396850(UnkActor *actor, s32 arg1) {
         color[1] = 0xF;
         color[2] = 0xF;
         color[3] = 0x80;
-        func_00339E10(D_004869B0->entries[actor->entry], color, arg1, 0);
+        func_00339E10(g_stage->entries[actor->entry], color, arg1, 0);
     }
 }
 #else
@@ -910,7 +910,7 @@ void func_00396940(UnkActor *actor) {
             color[1] = 0xF;
             color[2] = 0xF;
             color[3] = 0x80;
-            func_00339E10(D_004869B0->entries[actor->entry], color, 0x3C, 0);
+            func_00339E10(g_stage->entries[actor->entry], color, 0x3C, 0);
         }
     }
     if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
@@ -919,7 +919,7 @@ void func_00396940(UnkActor *actor) {
         color[1] = 0xFF;
         color[2] = 0xFF;
         color[3] = 0x80;
-        func_00339E10(D_004869B0->entries[actor->entry], color, 0x3C, 0);
+        func_00339E10(g_stage->entries[actor->entry], color, 0x3C, 0);
     }
 }
 #else
@@ -958,7 +958,7 @@ void func_00396DE0(void) {
             color[3] = 0x80;
             if ((actor->flags & 1) && !(actor->flags & 0x8000) && actor->info->bits11.bit2) {
                 actor->info->bits11.bit2 = 0;
-                func_00339E10(D_004869B0->entries[actor->entry], color, 30, 0);
+                func_00339E10(g_stage->entries[actor->entry], color, 30, 0);
             }
         }
         func_003916E0(actor, 0);

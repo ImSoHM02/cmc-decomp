@@ -1,0 +1,458 @@
+#!/usr/bin/env python3
+"""Apply the name rows of config/renames.tsv to the repository.
+
+    python tools/rename.py --apply [--lane L] [--skip-units U,U] [--dry-run]
+    python tools/rename.py --check
+    python tools/rename.py --list
+
+config/renames.tsv has one row per name: old<TAB>new<TAB>kind<TAB>lane<TAB>evidence, kind
+`function`, `data` or `type`; `#` lines are comments ("# LANE, DATE" opens a lane's block).
+
+--apply replaces each row's old name, as a whole word, in the files that name symbols:
+config/ (symbol_addrs.txt, reloc_addrs.txt, gate_known.txt, the warm and stable unit lists and
+the rest, except the generated or evidence files in KEEP), src/, include/, and the active docs
+(docs/*.md and docs/hard-kinds.tsv except the logs in KEEP). A `function` or `data` row whose
+old name is a splat name (func_XXXXXXXX, D_XXXXXXXX) with no line in symbol_addrs.txt gets one
+there (`new = 0xXXXXXXXX; // type:func`); an existing line is renamed in place. A `type` row
+also rewrites the C++ mangled forms (`__ct__8UnkStageFv` -> `__ct__5StageFv`, `P8UnkStage`,
+`igRef<8UnkStage>` with its enclosing length). Logs keep the old names: docs/matching-log.md,
+docs/hard-functions-done.md, handoff/; docs/proposed-names.md gets "applied (rename.py)" in the
+row instead. It then deletes build/expected/UNIT.o and build/objdiff/src/UNIT.c.o of every unit
+whose asm named an old symbol, and writes docs/renamed-symbols.md from the applied rows. Run
+`python configure.py --split`, the build and tools/fnindex.py after it.
+
+A row counts as applied once its new name is in config/symbol_addrs.txt (function, data) or a
+word in include/ or src/ (type). --apply is idempotent: it re-applies applied rows too, so code
+merged later with an old name is converted, and only checks the unapplied ones. It refuses (and
+prints why) an unapplied row whose new name is not a valid identifier, already exists as a
+symbol or as a word in the sources, collides with another row, or whose old name is not found
+anywhere; and a game `function` row whose new name starts `func_`. --lane applies one lane's
+rows only; --skip-units leaves out the rows whose symbol lies in, or is named by the source of,
+one of the listed units (game/game_3D3290 or game_3D3290), for units other lanes are editing.
+
+--check lists every applied row's old name still present in those files (exit 1 if any).
+--list prints each row's state (applied, pending, refused and why).
+"""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TSV = ROOT / "config" / "renames.tsv"
+SYMS = ROOT / "config" / "symbol_addrs.txt"
+OUT_MD = ROOT / "docs" / "renamed-symbols.md"
+PROPOSED = ROOT / "docs" / "proposed-names.md"
+GAME = (0x2A7270, 0x3D8748)
+# Generated or evidence files that keep their names (and the TSV itself).
+KEEP = {"config/renames.tsv", "config/functions_seed.txt", "config/sdk_names.txt",
+        "config/alchemy_names.txt", "config/main.yaml", "config/cflags.txt",
+        "config/undefined_syms_auto.txt", "config/undefined_funcs_auto.txt",  # written by the split
+        "docs/matching-log.md", "docs/hard-functions-done.md", "docs/proposed-names.md",
+        "docs/renamed-symbols.md", "docs/function-index.md", "docs/recon.md", "docs/recut-study.md"}
+SPLAT_NAME = re.compile(r"^(func|D)_([0-9A-F]{8})$")
+IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+SYM_LINE = re.compile(r"^\s*(\S+)\s*=\s*0x([0-9A-Fa-f]+)\s*;", re.M)
+
+
+def rd(p):
+    return p.read_bytes().decode("utf-8", "surrogateescape")
+
+
+def wr(p, s):
+    p.write_bytes(s.encode("utf-8", "surrogateescape"))
+
+
+def load_rows(tsv=TSV):
+    rows, lane = [], None
+    for n, line in enumerate(rd(tsv).splitlines(), 1):
+        if not line.strip():
+            continue
+        if line.startswith("#"):
+            m = re.match(r"#\s*([\w.-]+),\s*\d{4}-\d\d-\d\d", line)
+            if m:
+                lane = m.group(1)
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3:
+            rows.append({"line": n, "old": parts[0], "new": "", "kind": "", "lane": lane, "bad": "fewer than 3 fields"})
+            continue
+        parts += [""] * (5 - len(parts))
+        rows.append({"line": n, "old": parts[0].strip(), "new": parts[1].strip(), "kind": parts[2].strip(),
+                     "lane": parts[3].strip() or lane, "block": lane, "evidence": parts[4].strip(), "bad": None})
+    return rows
+
+
+def files():
+    """The repository files that name symbols (tracked or not), minus KEEP."""
+    out = []
+    for p in sorted((ROOT / "config").glob("*.txt")):
+        out.append(p)
+    for d in ("src", "include"):
+        out += sorted(q for q in (ROOT / d).rglob("*") if q.suffix in (".c", ".cpp", ".h", ".inc", ".s"))
+    out += sorted((ROOT / "docs").glob("*.md")) + [ROOT / "docs" / "hard-kinds.tsv"]
+    return [p for p in out if p.is_file() and p.relative_to(ROOT).as_posix() not in KEEP]
+
+
+COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+
+
+def code_words(text):
+    """The identifiers of C/C++ text outside its comments."""
+    return re.findall(r"[A-Za-z_][A-Za-z0-9_]*", COMMENT.sub(" ", text))
+
+
+def word_re(names):
+    names = sorted(names, key=len, reverse=True)
+    return re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(map(re.escape, names)) + r")(?![A-Za-z0-9_])")
+
+
+def mangled_re(old):
+    """`<len>old` inside a mangled name (preceded by a non-digit, or by Q<n>)."""
+    return re.compile(r"(?:(?<![0-9])|(?<=Q[1-9]))" + str(len(old)) + re.escape(old))
+
+
+TEMPLATE = re.compile(r"(?<![0-9])(\d+)([A-Za-z_]\w*<[^<>\s]*>)")
+
+
+def fix_template_lengths(text, touched):
+    """Recompute `<len>name<args>` lengths in the tokens a type row changed."""
+    def tok(m):
+        t = m.group(0)
+        return TEMPLATE.sub(lambda n: f"{len(n.group(2))}{n.group(2)}", t)
+    for t in touched:
+        text = re.sub(r"(?<![A-Za-z0-9_<>,*])" + re.escape(t) + r"(?![A-Za-z0-9_<>])", lambda m: tok(m), text)
+    return text
+
+
+def symbols():
+    """{name: address} from symbol_addrs.txt; {address: [names]} too."""
+    names = {}
+    for m in SYM_LINE.finditer(rd(SYMS)):
+        names[m.group(1).strip('"')] = int(m.group(2), 16)
+    return names
+
+
+def other_symbol_names():
+    out = set()
+    for f in ("functions_seed.txt", "vu1_symbols.txt", "sdk_names.txt", "alchemy_names.txt",
+              "undefined_syms_auto.txt", "undefined_funcs_auto.txt"):
+        p = ROOT / "config" / f
+        if p.is_file():
+            out |= {m.group(1).strip('"') for m in SYM_LINE.finditer(rd(p))}
+    return out
+
+
+def unit_ranges():
+    rows = []
+    for line in rd(ROOT / "config" / "main.yaml").splitlines():
+        m = re.match(r"\s*- \[0x([0-9A-Fa-f]+), (\w+), ([\w/]+)\]", line)
+        if m:
+            rows.append((int(m.group(1), 16) - 0x80 + 0x100000, m.group(3)))
+    rows.sort()
+    return rows
+
+
+def unit_of(addr, ranges):
+    best = None
+    for start, name in ranges:
+        if start <= addr:
+            best = name
+        else:
+            break
+    return best
+
+
+def address(row, syms):
+    if row["old"] in syms:
+        return syms[row["old"]]
+    if row["new"] in syms:
+        return syms[row["new"]]
+    m = SPLAT_NAME.match(row["old"])
+    return int(m.group(2), 16) if m else None
+
+
+def asm_units(names, types=()):
+    """{old name: {unit}} for the units whose asm/ names it (asm/(non)matchings/REGION/UNIT/);
+    a type in `types` counts in its mangled form too."""
+    out = {n: set() for n in names}
+    mangled = [(t, mangled_re(t)) for t in types]
+    if not names:
+        return out
+    pat = word_re(names)
+    for p in (ROOT / "asm").rglob("*.s"):
+        rel = p.relative_to(ROOT / "asm").parts
+        if rel[0] not in ("matchings", "nonmatchings") or len(rel) < 4:
+            continue
+        unit = f"{rel[1]}/{rel[2]}"
+        text = rd(p)
+        for m in pat.finditer(text):
+            out[m.group(1)].add(unit)
+        for t, mp in mangled:
+            if mp.search(text):
+                out[t].add(unit)
+    return out
+
+
+def classify(rows, syms, texts):
+    """Mark each row applied / pending / refused (row['bad'])."""
+    others = other_symbol_names()
+    words = set()
+    for p, t in texts.items():
+        if p.parts[len(ROOT.parts)] in ("src", "include"):
+            words |= set(code_words(t))
+    alltext = "\n".join(texts.values())
+    by_new, by_old = {}, {}
+    for r in rows:
+        if r["bad"]:
+            continue
+        by_new.setdefault(r["new"], []).append(r)
+        by_old.setdefault(r["old"], []).append(r)
+    for r in rows:
+        if r["bad"]:
+            continue
+        old, new, kind = r["old"], r["new"], r["kind"]
+        if kind not in ("function", "data", "type"):
+            r["bad"] = f"kind {kind!r} is not function, data or type"
+            continue
+        if kind == "type":
+            r["applied"] = new in words
+        else:  # the new name sits at the old name's address
+            a = address({"old": old, "new": ""}, syms)
+            r["applied"] = new in syms and old not in syms and (a is None or syms[new] == a)
+        if not IDENT.match(new):
+            r["bad"] = f"new name {new!r} is not a valid identifier"
+        elif len({x["old"] for x in by_new[new]}) > 1:
+            r["bad"] = f"new name {new} is also given to " + ", ".join(x["old"] for x in by_new[new] if x["old"] != old)
+        elif len({x["new"] for x in by_old[old]}) > 1:
+            r["bad"] = f"old name {old} has more than one new name"
+        elif new in by_old and kind != "type":
+            r["bad"] = f"new name {new} is another row's old name (chain)"
+        if r["bad"] or r["applied"]:
+            continue
+        addr = address(r, syms)
+        if kind == "function" and addr is not None and GAME[0] <= addr < GAME[1] and new.startswith("func_"):
+            r["bad"] = "a game function's new name starts func_"
+        elif new in syms or new in others:
+            r["bad"] = f"new name {new} is already a symbol"
+        elif new in words:
+            r["bad"] = f"new name {new} is already a word in src/ or include/"
+        elif kind != "type" and addr is None:
+            r["bad"] = f"old name {old} has no address (not in symbol_addrs.txt and not func_/D_XXXXXXXX)"
+        elif not re.search(r"(?<![A-Za-z0-9_])" + re.escape(old) + r"(?![A-Za-z0-9_])", alltext) and \
+                not r.get("in_asm") and not (kind == "type" and mangled_re(old).search(alltext)):
+            r["bad"] = f"old name {old} is not found anywhere"
+        if r["bad"] is None:
+            r["addr"] = addr
+
+
+def replace_all(text, rows):
+    """Whole-word replacement of every row's old name, plus a type's mangled forms."""
+    plain = {r["old"]: r["new"] for r in rows}
+    if plain:
+        text = word_re(plain).sub(lambda m: plain[m.group(1)], text)
+    for r in rows:
+        if r["kind"] != "type":
+            continue
+        pat = mangled_re(r["old"])
+        if not pat.search(text):
+            continue
+        touched = set()
+
+        def sub(m, r=r):
+            return f"{len(r['new'])}{r['new']}"
+        # collect the changed tokens to fix enclosing template lengths
+        for m in re.finditer(r"[^\s;:,()\"`|]*" + str(len(r["old"])) + re.escape(r["old"]) + r"[^\s;:,()\"`|]*", text):
+            touched.add(pat.sub(sub, m.group(0)))
+        text = pat.sub(sub, text)
+        text = fix_template_lengths(text, touched)
+    return text
+
+
+def update_symbol_addrs(text, rows, syms):
+    """Add a line for each renamed splat name that symbol_addrs.txt does not have yet."""
+    add = []
+    for r in rows:
+        if r["kind"] == "type" or r["new"] in syms:
+            continue
+        if r["old"] in syms:
+            continue  # renamed in place by replace_all
+        m = SPLAT_NAME.match(r["old"])
+        if not m:
+            continue
+        kind = " // type:func" if m.group(1) == "func" else ""
+        add.append(f"{r['new']} = 0x{m.group(2)};{kind}")
+    if add:
+        if not text.endswith("\n"):
+            text += "\n"
+        if "// Names from config/renames.tsv" not in text:
+            text += "// Names from config/renames.tsv (tools/rename.py)\n"
+        text += "\n".join(add) + "\n"
+    return text
+
+
+def mark_proposed(rows):
+    if not PROPOSED.is_file():
+        return 0
+    lines, n = rd(PROPOSED).split("\n"), 0
+    olds = {r["old"]: r["new"] for r in rows}
+    for i, line in enumerate(lines):
+        if not line.startswith("| `") or "applied (rename.py)" in line:
+            continue
+        cells = line.split(" | ")
+        if len(cells) < 3:
+            continue
+        m = re.fullmatch(r"\| `([^`]+)`", cells[0])
+        n2 = re.fullmatch(r"`([^`]+)`", cells[1])
+        if m and n2 and olds.get(m.group(1)) == n2.group(1):
+            cells[1] += "; applied (rename.py)"
+            lines[i] = " | ".join(cells)
+            n += 1
+    if n:
+        wr(PROPOSED, "\n".join(lines))
+    return n
+
+
+def write_md(rows, syms, ranges):
+    out = ["# Renamed symbols", "",
+           "Written by `tools/rename.py` from the applied rows of `config/renames.tsv` (do not edit).",
+           "Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep the old names; "
+           "search this table for them.", "",
+           "| Old | New | Kind | Unit | Lane |", "|---|---|---|---|---|"]
+    for r in rows:
+        if r["kind"] == "type":
+            unit = "-"
+        else:
+            a = syms.get(r["new"])
+            unit = unit_of(a, ranges) if a is not None else "-"
+        out.append(f"| `{r['old']}` | `{r['new']}` | {r['kind']} | {unit or '-'} | {r['lane'] or '-'} |")
+    wr(OUT_MD, "\n".join(out) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--apply", action="store_true")
+    g.add_argument("--check", action="store_true")
+    g.add_argument("--list", action="store_true")
+    ap.add_argument("--lane", help="apply this lane's rows only")
+    ap.add_argument("--skip-units", default="", help="comma-separated units whose rows are left out")
+    ap.add_argument("--dry-run", action="store_true", help="print what --apply would do, write nothing")
+    ap.add_argument("--tsv", help="read the rows from this file instead (for tests)")
+    args = ap.parse_args()
+
+    rows = load_rows(Path(args.tsv) if args.tsv else TSV)
+    syms = symbols()
+    fl = files()
+    texts = {p: rd(p) for p in fl}
+    asm_hits = asm_units([r["old"] for r in rows if r["new"]],
+                         [r["old"] for r in rows if r["kind"] == "type"]) if (ROOT / "asm").is_dir() else {}
+    for r in rows:
+        r["in_asm"] = bool(asm_hits.get(r["old"]))
+    classify(rows, syms, texts)
+    ranges = unit_ranges()
+
+    if args.check or args.list:
+        applied = [r for r in rows if not r["bad"] and r.get("applied")]
+        bad = 0
+        if args.list:
+            for r in rows:
+                state = "refused: " + r["bad"] if r["bad"] else ("applied" if r.get("applied") else "pending")
+                print(f"{r['lane'] or '-'}\t{r['old']}\t{r['new']}\t{state}")
+            return 0
+        pat = word_re([r["old"] for r in applied]) if applied else None
+        for p, t in texts.items():
+            if pat is None:
+                break
+            for m in pat.finditer(t):
+                line = t.count("\n", 0, m.start()) + 1
+                print(f"{p.relative_to(ROOT).as_posix()}:{line}: {m.group(1)} (applied as "
+                      f"{next(r['new'] for r in applied if r['old'] == m.group(1))})")
+                bad += 1
+        for r in applied:
+            if r["kind"] == "type":
+                mp = mangled_re(r["old"])
+                for p, t in texts.items():
+                    for m in mp.finditer(t):
+                        print(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start()) + 1}: mangled {r['old']}")
+                        bad += 1
+        print(f"check: {len(applied)} applied rows, {bad} old names still present")
+        return 1 if bad else 0
+
+    skip = {u.strip().split("/")[-1] for u in args.skip_units.split(",") if u.strip()}
+    skip_src = {}
+    for u in skip:
+        hit = list((ROOT / "src").rglob(u + ".c"))
+        skip_src[u] = rd(hit[0]) if hit else ""
+    todo = []
+    for r in rows:
+        if args.lane and args.lane not in (r["lane"], r.get("block")):
+            continue
+        if r["bad"]:
+            print(f"refused: line {r['line']} {r['old']} -> {r['new']}: {r['bad']}")
+            continue
+        if skip:
+            a = r.get("addr") if not r.get("applied") else syms.get(r["new"])
+            u = unit_of(a, ranges) if a is not None else None
+            why = None
+            if u and u.split("/")[-1] in skip:
+                why = f"defined in {u}"
+            else:
+                w = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(r["old"]) + r"(?![A-Za-z0-9_])")
+                for su, t in skip_src.items():
+                    if w.search(t):
+                        why = f"named in {su}"
+                        break
+                if why is None:
+                    for su in sorted(asm_hits.get(r["old"], ())):
+                        if su.split("/")[-1] in skip:
+                            why = f"named in {su}'s asm"
+                            break
+            if why:
+                print(f"skipped: {r['old']} -> {r['new']}: {why}")
+                continue
+        todo.append(r)
+    if not todo:
+        print("nothing to apply")
+        return 0
+    changed = []
+    for p, t in texts.items():
+        n = replace_all(t, todo)
+        if p == SYMS:
+            n = update_symbol_addrs(n, todo, syms)
+        if n != t:
+            changed.append(p)
+            if not args.dry_run:
+                wr(p, n)
+    units = set()
+    for r in todo:
+        units |= asm_hits.get(r["old"], set())
+    print(f"apply: {len(todo)} rows ({sum(1 for r in todo if not r.get('applied'))} new), "
+          f"{len(changed)} files changed, {len(units)} units' objects stale")
+    for p in changed:
+        print("  changed", p.relative_to(ROOT).as_posix())
+    if args.dry_run:
+        return 0
+    for u in sorted(units):
+        for o in (ROOT / "build" / "expected" / f"{u}.o",
+                  *(ROOT / "build" / "objdiff" / "src").glob(f"{u}.c*.o")):
+            if o.is_file():
+                o.unlink()
+                print("  deleted", o.relative_to(ROOT).as_posix())
+    n = mark_proposed(todo)
+    if n:
+        print(f"  marked {n} rows of docs/proposed-names.md applied")
+    syms = symbols()
+    words = set()
+    for p in fl:
+        if p.parts[len(ROOT.parts)] in ("src", "include"):
+            words |= set(code_words(rd(p)))
+    done = [r for r in rows if not r["bad"] and ((r["new"] in syms) if r["kind"] != "type" else (r["new"] in words))]
+    write_md(done, syms, ranges)
+    print(f"  wrote docs/renamed-symbols.md ({len(done)} rows); now run configure.py --split, the build, "
+          "tools/fnindex.py")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

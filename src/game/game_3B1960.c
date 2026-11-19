@@ -79,8 +79,8 @@ extern u8 D_005051AB;
 extern u8 D_005051A3[];
 extern s32 (*jtbl_00424B70[])(void);
 
-s32 func_0032E310(s32 code, s32 start);
-s32 func_0032E090(s32 owner, s32 start);
+s32 actor_resolve_code(s32 code, s32 start);
+s32 actor_find_by_owner(s32 owner, s32 start);
 void func_003187D0(u16 flag);
 void func_00318810(u16 flag);
 s32 func_00318890(u16 flag);
@@ -358,7 +358,7 @@ s32 func_003B2BF0(void) {
  * or 0x10 with flag 0x15D set. */
 extern "C" s32 func_003B2C20(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s32 id = D_004933B0[D_004934C8.menu.index];
+    s32 id = D_004933B0[g_actor_set.menu.index];
     if ((id == 0 && func_00318890(0x15C)) || (id == 0x10 && func_00318890(0x15D))) {
         D_0048FD40.pos += (s16)(op[1] << 8 | op[0]);
         return 1;
@@ -383,7 +383,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2DF0);
 #endif
 
 s32 func_003B2E40(void) {
-    u8 id = D_004933B0[D_004934C8.menu.index];
+    u8 id = D_004933B0[g_actor_set.menu.index];
     UnkActor *actor = &D_004FEA30[id];
     if (actor->flags & 1) {
         D_00503230.current = id;
@@ -397,7 +397,7 @@ s32 func_003B2E40(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B2EC0);
 
 s32 func_003B3080(void) {
-    s32 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    s32 index = actor_resolve_code(D_0048FD40.code[D_0048FD40.pos], 0);
     UnkActor *actor;
     D_0048FDE0.cards[index].flag4 = 1;
     actor = &D_004FEA30[index];
@@ -437,8 +437,8 @@ typedef struct UnkCardItem3B4 {
 } UnkCardItem3B4;
 
 extern "C" {
-extern u8 D_0050323B;
-extern u8 D_0048FF30;
+extern u8 g_current_actor;
+extern u8 g_battle_player;
 extern u8 D_0048FF2E;
 extern u16 D_005051A8;
 extern s32 D_0048FDB4;
@@ -463,7 +463,7 @@ s32 func_003B40A0(void) {
 
     actor = &D_004FEA30[D_004FE966];
     id = func_00393370(actor);
-    side = D_0048FF30;
+    side = g_battle_player;
     D_005051AC = actor->unk140;
     found = false;
     actor->info->level = 1;
@@ -507,7 +507,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", func_003B40A0);
 #endif
 
 s32 func_003B43A0(void) {
-    s32 index = (u8)func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    s32 index = (u8)actor_resolve_code(D_0048FD40.code[D_0048FD40.pos], 0);
     UnkActor *actor = &D_004FEA30[index];
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
@@ -528,7 +528,7 @@ s32 func_003B43A0(void) {
 }
 
 s32 func_003B44D0(void) {
-    u8 id = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    u8 id = actor_resolve_code(D_0048FD40.code[D_0048FD40.pos], 0);
     UnkActor *actor = &D_004FEA30[id];
     UnkActorInfo *info = actor->info;
     func_0039B9F0(id, info->id, info->level, info->exp);
@@ -666,10 +666,10 @@ s32 func_003B48D0(void) {
     bool found;
     u8 side;
 
-    actor = &D_004FEA30[D_0050323B];
+    actor = &D_004FEA30[g_current_actor];
     found = false;
     id = D_005051A8;
-    side = D_0048FF30;
+    side = g_battle_player;
 
     actor->info->level = 1;
     actor->info->exp = 0;
@@ -693,10 +693,10 @@ s32 func_003B48D0(void) {
         }
         func_0039B130(D_005041A0.actors[i]);
     }
-    func_0039B390(D_0050323B, id, 1, 0);
+    func_0039B390(g_current_actor, id, 1, 0);
     if ((func_003189D0(0x445, 2) & 0xFFFF) == 2 && found) {
         UnkBattleState *state = D_00493350[side];
-        s32 k = D_0048FF7C[D_0050323B].item;
+        s32 k = D_0048FF7C[g_current_actor].item;
         if (state->items[k].present) {
             state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;
         }
@@ -719,7 +719,7 @@ s32 func_003B4BD0(void) {
 }
 
 s32 func_003B4BE0(void) {
-    s32 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    s32 index = actor_resolve_code(D_0048FD40.code[D_0048FD40.pos], 0);
     UnkActor *actor;
     if (index < 16) {
         D_0048FDE0.cards[index].flag4 = 1;
@@ -782,7 +782,7 @@ s32 func_003B6D80(void) {
 
 s32 func_003B6DF0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    u8 id = D_004933B0[D_004934C8.menu.index];
+    u8 id = D_004933B0[g_actor_set.menu.index];
     UnkActor *actor = &D_004FEA30[id];
     if (actor->flags & 1) {
         D_00503230.current = id;
@@ -795,12 +795,12 @@ s32 func_003B6DF0(void) {
 }
 
 s32 func_003B6E90(void) {
-    D_004934C8.menu.values[0] = 0;
-    D_004934C8.menu.values[1] = 0;
-    D_004934C8.menu.values[2] = 0;
-    D_004934C8.menu.values[3] = 0;
-    D_004934C8.menu.values[4] = 0;
-    D_004934C8.menu.values[5] = 0;
+    g_actor_set.menu.values[0] = 0;
+    g_actor_set.menu.values[1] = 0;
+    g_actor_set.menu.values[2] = 0;
+    g_actor_set.menu.values[3] = 0;
+    g_actor_set.menu.values[4] = 0;
+    g_actor_set.menu.values[5] = 0;
     D_00490680 = 0x1F;
     D_00486672[0].unk00 = 0xF0;
     D_00486672[0].unk04 = 0x1E;
@@ -828,7 +828,7 @@ s32 func_003B7660(void) {
 
 s32 func_003B7710(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkActor *actor = &D_004FEA30[func_0032E310(op[0], 0)];
+    UnkActor *actor = &D_004FEA30[actor_resolve_code(op[0], 0)];
     if ((func_003189D0(0x445, 2) & 0xFFFF) == 2) {
         D_0048FD40.pos += 3;
         return 1;
@@ -853,7 +853,7 @@ s32 func_003B7840(void) {
 
 s32 func_003B7860(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s32 index = func_0032E310(op[0], 0);
+    s32 index = actor_resolve_code(op[0], 0);
     UnkActor *actor;
     D_0048FDE0.cards[index].level = op[1];
     if (D_0048FDE0.cards[index].exp != 0) {
@@ -870,7 +870,7 @@ s32 func_003B7860(void) {
 
 s32 func_003B7950(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s32 index = func_0032E310(op[0], 0);
+    s32 index = actor_resolve_code(op[0], 0);
     u8 flag = op[1];
     UnkActor *actor = &D_004FEA30[index];
     UnkActorInfo *info = actor->info;
@@ -880,7 +880,7 @@ s32 func_003B7950(void) {
 }
 
 /* Script opcode: on every live actor op[1] selects (0xFF: all 32; 0x40..0x7F: the matches of
- * func_0032E090; else the one func_0032E310 finds), clears (op[0] 0), raises (1, up to 0xFF) or
+ * actor_find_by_owner; else the one actor_resolve_code finds), clears (op[0] 0), raises (1, up to 0xFF) or
  * lowers (2, down to 0) its info byte 7. */
 extern "C" s32 func_003B79E0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
@@ -889,7 +889,7 @@ extern "C" s32 func_003B79E0(void) {
     if (op[1] == 0xFF) {
         i = 0;
     } else {
-        i = func_0032E310(op[1], 0);
+        i = actor_resolve_code(op[1], 0);
     }
     while (i >= 0) {
         UnkActor *actor = &D_004FEA30[i];
@@ -926,7 +926,7 @@ extern "C" s32 func_003B79E0(void) {
             }
         } else if (op[1] >= 0x40) {
             if (op[1] < 0x80) {
-                i = func_0032E090(op[1] - 0x40, i);
+                i = actor_find_by_owner(op[1] - 0x40, i);
             } else {
                 break;
             }
@@ -1022,7 +1022,7 @@ extern "C" s32 func_003B8290(void) {
 }
 
 s32 func_003B83B0(void) {
-    UnkActor *actor = &D_004FEA30[func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0)];
+    UnkActor *actor = &D_004FEA30[actor_resolve_code(D_0048FD40.code[D_0048FD40.pos], 0)];
     actor->info->unk08 = actor->unk138;
     actor->info->fields11.state = 0;
     D_0048FD40.pos += 1;

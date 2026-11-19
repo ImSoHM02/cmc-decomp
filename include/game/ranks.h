@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* D_005097C0: the AI order list (8-byte orders from 0, appended by func_002E6FD0; the order's
+/* D_005097C0: the AI order list (8-byte orders from 0, appended by script_op_ai_add_order; the order's
  * other bytes are the symbols D_005097C1-D_005097C3), three bytes per actor at 0x8C, 0xAC and
  * 0xCC (reset by game_2E2C60) and a byte per actor at 0x10E, the lowest wins.
  * func_0032E100 (code 0xDF) and func_003B8290 search the actors for it. */

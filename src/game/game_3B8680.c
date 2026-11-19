@@ -40,7 +40,7 @@ typedef struct UnkFileQueue {
     /* 0x28 */ s32 unk28;
 } UnkFileQueue;
 
-/* The movie player's buffers (func_003BABE0 allocates them, func_003BAD20 is the destructor). */
+/* The movie player's buffers (func_003BABE0 allocates them, movie_buffers_destroy is the destructor). */
 typedef struct UnkAudioBufs {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 unk1;
@@ -69,14 +69,14 @@ typedef struct UnkAudioPacket {
     /* 0x0C */ u32 size;
 } UnkAudioPacket;
 
-/* The game's renderer (D_00486518); only its visual context is known (as game_2B2C00's). */
+/* The game's renderer (g_scene); only its visual context is known (as game_2B2C00's). */
 typedef struct UnkRenderer3B8 {
     /* 0x00 */ char pad00[0x94];
     /* 0x94 */ igVisualContext *context;
 } UnkRenderer3B8;
 
 extern "C" {
-extern UnkRenderer3B8 *D_00486518;
+extern UnkRenderer3B8 *g_scene;
 s32 func_00160B00(igObject *object, igMetaObject *meta);
 void func_001DAB70(igMatrix44f *m, f32 fovX, f32 fovY, f32 aspect, f32 nearZ, f32 farZ);
 
@@ -108,29 +108,29 @@ void func_002B2D90(void *node, s32 arg1, s32 arg2, f32 target);
 void func_002B2DC0(void *node, s32 arg1, s32 arg2, f32 target);
 void func_002B3000(void *node, s32 arg1, s32 arg2, f32 target);
 void func_002B3030(void *node, s32 arg1, s32 arg2, f32 target);
-void *func_002B4AB0(void *slots, s32 index);
+void *camera_nodes_get(void *slots, s32 index);
 void func_003D7810(void *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
 void func_003D78D0(void *stream, s32 size);
 void func_003B9430(void);
 void func_003B9440(void);
-UnkAudioBufs *func_003BAD20(UnkAudioBufs *self, s32 flags);
+UnkAudioBufs *movie_buffers_destroy(UnkAudioBufs *self, s32 flags);
 s32 func_003BAE40(UnkAudioBufs *self);
 s32 func_003BB830(void *owner, UnkAudioPacket *pkt);
 s32 func_003BB970(void *owner, UnkAudioPacket *pkt);
 s32 func_003BBBD0(void *owner);
-s32 func_003BBC50(void *owner, s32 wait);
+s32 movie_read_pump(void *owner, s32 wait);
 s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t);
 s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t);
 s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t);
 s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t);
 s32 func_003B8680(UnkFileQueue *q);
 s32 func_003B8EC0(UnkFileQueue *q);
-s32 func_003B9210(UnkFileQueue *q);
+s32 file_queue_grow(UnkFileQueue *q);
 s32 func_002B16C0(u16 table, u16 index);
-s32 func_003B92B0(UnkFileQueue *q, u32 i);
+s32 file_queue_remove(UnkFileQueue *q, u32 i);
 s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2);
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time);
-void *func_003BAE10(s32 size, const char *name);
+void *iop_alloc_or_hang(s32 size, const char *name);
 void func_003BBC40(void);
 
  s32 func_003B8750(void); s32 func_003B8AF0(UnkFileQueue *q, UnkFileReq *req); s32 func_003B8C70(UnkFileQueue *q, UnkFileReq *req, s32 remove);
@@ -190,7 +190,7 @@ s32 func_003B8AF0(UnkFileQueue *q, UnkFileReq *req) {
         return -1;
     }
     while (q->countC >= q->capacity) {
-        func_003B9210(q);
+        file_queue_grow(q);
     }
     for (i = q->count8; i < q->countC; i++) {
         if (q->items[i].state <= 0 && req->priority < q->items[i].priority) {
@@ -284,7 +284,7 @@ s32 func_003B8EC0(UnkFileQueue *q) {
             *state = 3;
             i++;
         } else {
-            func_003B92B0(q, i);
+            file_queue_remove(q, i);
         }
     }
     return q->countC;
@@ -295,7 +295,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8EC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8F60);
 
-s32 func_003B9210(UnkFileQueue *q) {
+s32 file_queue_grow(UnkFileQueue *q) {
     UnkFileReq *items = (UnkFileReq *)func_0014F420((q->capacity + 0x40) << 5);
     if (q->capacity != 0) {
         memcpy(items, q->items, q->capacity << 5);
@@ -309,7 +309,7 @@ s32 func_003B9210(UnkFileQueue *q) {
     return q->capacity;
 }
 
-s32 func_003B92B0(UnkFileQueue *q, u32 i) {
+s32 file_queue_remove(UnkFileQueue *q, u32 i) {
     UnkFileReq *item;
     if (q->unk1C == 0) {
         return -1;
@@ -577,7 +577,7 @@ s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xB0;
     if (time <= 0) {
-        void *node = func_002B4AB0(D_004877F0, index);
+        void *node = camera_nodes_get(g_camera_nodes, index);
         f32 goal = target;
         func_002B2D90(node, (s32)t, 0, goal);
     }
@@ -588,7 +588,7 @@ s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xB8;
     if (time <= 0) {
-        void *node = func_002B4AB0(D_004877F0, index);
+        void *node = camera_nodes_get(g_camera_nodes, index);
         f32 goal = target;
         func_002B2DC0(node, (s32)t, 0, goal);
     }
@@ -599,7 +599,7 @@ s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xC0;
     if (time <= 0) {
-        void *node = func_002B4AB0(D_004877F0, index);
+        void *node = camera_nodes_get(g_camera_nodes, index);
         f32 goal = target;
         func_002B3000(node, (s32)t, 0, goal);
     }
@@ -610,7 +610,7 @@ s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xC8;
     if (time <= 0) {
-        void *node = func_002B4AB0(D_004877F0, index);
+        void *node = camera_nodes_get(g_camera_nodes, index);
         f32 goal = target;
         func_002B3030(node, (s32)t, 0, goal);
     }
@@ -760,14 +760,14 @@ UnkAudioBufs *func_003BABE0(UnkAudioBufs *self) {
     size = 0xC000;
     self->unk2C = func_00319640(D_004FE0B8, -2, size, 0x40);
     self->unk2CSize = size;
-    self->audio = func_003BAE10(0x6000, D_00459BC0);
+    self->audio = iop_alloc_or_hang(0x6000, D_00459BC0);
     self->audioSize = 0x6000;
     self->unk3C = func_00319640(D_004FE0B8, -2, 0x800, 0x40);
-    self->zero = func_003BAE10(0x800, D_00459BD0);
+    self->zero = iop_alloc_or_hang(0x800, D_00459BD0);
     return self;
 }
 
-UnkAudioBufs *func_003BAD20(UnkAudioBufs *self, s32 flags) {
+UnkAudioBufs *movie_buffers_destroy(UnkAudioBufs *self, s32 flags) {
     if (self != NULL) {
         if (self->unk18 != NULL) {
             func_0014F610(self->unk18);
@@ -804,7 +804,7 @@ UnkAudioBufs *func_003BAD20(UnkAudioBufs *self, s32 flags) {
     return self;
 }
 
-void *func_003BAE10(s32 size, const char *name) {
+void *iop_alloc_or_hang(s32 size, const char *name) {
     void *p = SifAllocIopHeap(size);
     if (p == NULL) {
         while (1) {
@@ -825,7 +825,7 @@ void func_003BAEC0(igPsx2VideoMode *out) {
     igPsx2VisualContext *cast;
     igVisualContext *current;
 
-    current = D_00486518->context;
+    current = g_scene->context;
     if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
         cast = (igPsx2VisualContext *)current;
     } else {
@@ -907,7 +907,7 @@ s32 func_003BB970(void *owner, UnkAudioPacket *pkt) {
 
 #ifdef NON_MATCHING
 /* Sends the next part of the ring buffer to the IPU (DMA channel toIPU): waits through
- * func_003BBC50 for 0x1000 bytes, then at most 0x1000 bytes from D_005097A8, wrapped. */
+ * movie_read_pump for 0x1000 bytes, then at most 0x1000 bytes from D_005097A8, wrapped. */
 s32 func_003BBA50(void *owner) {
     s32 avail;
     s32 size;
@@ -920,7 +920,7 @@ s32 func_003BBA50(void *owner) {
         avail += D_00509790;
     }
     while (avail < 0x1000) {
-        if (func_003BBC50(owner, 1) == 0) {
+        if (movie_read_pump(owner, 1) == 0) {
             avail += 0xF;
             break;
         }
@@ -954,7 +954,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BBA50);
 s32 func_003BBBD0(void *owner) {
     u32 end = *(volatile u32 *)0x10000000 + D_00505768;
     while (*(volatile u32 *)0x10000000 < end) {
-        func_003BBC50(owner, 0);
+        movie_read_pump(owner, 0);
     }
     return 1;
 }
@@ -964,7 +964,7 @@ void func_003BBC40(void) {
     }
 }
 
-s32 func_003BBC50(void *owner, s32 wait) {
+s32 movie_read_pump(void *owner, s32 wait) {
     u8 *data;
     s32 written;
     if (D_00509780 != 0) {

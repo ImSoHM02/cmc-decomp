@@ -24,7 +24,7 @@ typedef struct UnkKeySound {
 
 typedef struct UnkKeyItem {
     /* 0x000 */ char pad00[0x34];
-    /* 0x034 */ void *link; /* a unit, a bank entry or another item: func_002BC100 */
+    /* 0x034 */ void *link; /* a unit, a bank entry or another item: script_op_sound_link */
     /* 0x038 */ u32 flags;
     /* 0x03C */ char pad3C[0x10];
     /* 0x04C */ f32 volume;
@@ -43,7 +43,7 @@ typedef struct UnkKeyItem {
 typedef struct UnkKeyMgr {
     /* 0x00 */ UnkKeyItem *items[32];
     /* 0x80 */ s32 unk80;
-    /* 0x84 */ u32 data[8]; /* set and compared by the opcodes func_002BCB40, func_002BCBB0 */
+    /* 0x84 */ u32 data[8]; /* set and compared by the opcodes script_op_sound_setdata, script_op_sound_testdata_jump */
     /* 0xA4 */ f32 values[8];
 } UnkKeyMgr;
 

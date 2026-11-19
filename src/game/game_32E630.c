@@ -148,7 +148,7 @@ typedef struct UnkSceneList {
     /* 0x10 */ UnkSceneNode **nodes;
 } UnkSceneList;
 
-/* The renderer object at D_004869B0 + 0x7610 (as game_337FF0). */
+/* The renderer object at g_stage + 0x7610 (as game_337FF0). */
 typedef struct UnkStatus {
     s32 value;
 } UnkStatus;
@@ -233,8 +233,8 @@ void func_002B6000(u32 start, u32 end);
 
 s32 func_0032E630(void);
 s32 func_0032E6B0(void);
-void func_0032E790(UnkRefArray *array);
-s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value);
+void refarray_clear(UnkRefArray *array);
+s32 refarray_set(UnkRefArray *array, s32 index, UnkObjRef *value);
 void func_0032F180(UnkTrack *track);
 s32 func_0032F4B0(UnkTrack *track, f32 time);
 s32 func_0032F510(UnkTrack *track);
@@ -245,19 +245,19 @@ f32 func_003315E0(UnkTimedTrack *track);
 s32 func_00331630(UnkTrack *track, u32 mode);
 s32 func_00331660(UnkTimedTrack *track, f32 frame);
 f32 func_00331650(UnkTrack *track, f32 speed);
-void func_00331920(UnkTrack *track);
+void track_pause(UnkTrack *track);
 s32 func_003322F0(UnkTrack *track, s32 arg, f32 start, f32 end);
 s32 func_003323E0(UnkTrack *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d);
-void func_00331930(UnkTimedTrack *track);
-void func_0032F440(UnkTrack *track, f32 frame);
+void track_resume(UnkTimedTrack *track);
+void track_set_frame(UnkTrack *track, f32 frame);
 void func_00331D80(UnkAnimTrack *track);
 f32 func_00331DF0(UnkAnimTrack *track);
 f32 func_00331F20(UnkTrack *track, f32 speed);
 void func_00331F30(UnkAnimTrack *track);
 void func_001FECE0(igObject *anim);
 UnkObjRef func_00332D20(UnkClip *clip);
-s32 func_00332E20(UnkClip *clip, s32 arg1);
-s32 func_00332E60(UnkClip *clip, s32 arg1);
+s32 clip_tick(UnkClip *clip, s32 arg1);
+s32 clip_release(UnkClip *clip, s32 arg1);
 s32 func_00333090(UnkClip *clip);
 s32 func_003330F0(UnkClip *clip);
 igObject *func_00333140(UnkClip *clip, s32 index);
@@ -268,7 +268,7 @@ s32 func_00333900(UnkClip *clip, igObject *object, s32 arg2);
 void func_00333FB0(UnkClip *clip, UnkObjRef *ref);
 UnkObjRef *func_00335130(UnkObjRef *ref);
 UnkObjRef *func_00335140(UnkObjRef *ref);
-void func_00336060(UnkScene *scene);
+void scene_unlink(UnkScene *scene);
 u32 func_003362F0(UnkScene *scene);
 s32 func_00336300(UnkScene *scene);
 void func_00336380(UnkScene *scene);
@@ -289,7 +289,7 @@ void *func_0014F420(u32 size);
 void func_00161B00(void *list, igObject *object);
 s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
 UnkLight *func_00334A40(UnkLight *light, f32 *pos, f32 *color0, f32 *color1);
-s32 func_002B61D0(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
+s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
 void func_00335730(UnkLightSet *set);
 UnkScene *func_00335A00(UnkScene *scene, s32 flags);
 void func_003324D0(UnkAnimTrack *track);
@@ -312,11 +312,11 @@ void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed);
 void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
-extern UnkStage *D_004869B0;
+extern UnkStage *g_stage;
 
 }
 
-/* The array's free: the null test is part of it (func_0032E790, func_0032E8A0). */
+/* The array's free: the null test is part of it (refarray_clear, refarray_set). */
 static inline void UnkRefArray_free(void *p) {
     if (p != NULL) {
         func_0014F610(p);
@@ -347,11 +347,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6C0);
 
 /* Clears the array; the owner reference's destructor follows. */
 UnkRefArray::~UnkRefArray() {
-    func_0032E790(this);
+    refarray_clear(this);
 }
 
 #ifdef NON_MATCHING
-void func_0032E790(UnkRefArray *array) {
+void refarray_clear(UnkRefArray *array) {
     s32 i;
 
     if (array->data != NULL) {
@@ -367,10 +367,10 @@ void func_0032E790(UnkRefArray *array) {
     array->owner = NULL;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E790);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", refarray_clear);
 #endif
 
-s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value) {
+s32 refarray_set(UnkRefArray *array, s32 index, UnkObjRef *value) {
     s32 count;
     u32 size;
 
@@ -394,7 +394,7 @@ s32 func_0032E8A0(UnkRefArray *array, s32 index, UnkObjRef *value) {
 
 #ifdef NON_MATCHING
 /* NonMatching: the copy loop's value/offset colouring swapped; see docs/hard-functions.md */
-/* Grows the array's storage to hold `count` references, rounded up to 4 (func_0032E8A0,
+/* Grows the array's storage to hold `count` references, rounded up to 4 (refarray_set,
  * func_0032E9E0). */
 static inline void UnkRefArray_grow(UnkRefArray *array, s32 count) {
     u32 size;
@@ -445,7 +445,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", __dt__8UnkTrackFv);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F180);
 
-void func_0032F440(UnkTrack *track, f32 frame) {
+void track_set_frame(UnkTrack *track, f32 frame) {
     track->ticks = (s64)frame * 1000000000 / 60;
 }
 
@@ -603,11 +603,11 @@ s32 func_00331660(UnkTimedTrack *track, f32 frame) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331780);
 
-void func_00331920(UnkTrack *track) {
+void track_pause(UnkTrack *track) {
     track->flags |= 8;
 }
 
-void func_00331930(UnkTimedTrack *track) {
+void track_resume(UnkTimedTrack *track) {
     track->unk78 = track->ticks - D_00493380;
     track->target->setTime(track->unk78);
     track->flags &= ~8;
@@ -748,7 +748,7 @@ UnkClip::UnkClip() {
 /* The clip's destructor: the wait counts down once, then the compiler adds the eight
  * references' destructors and the delete. */
 UnkClip::~UnkClip() {
-    func_00332E20(this, 0);
+    clip_tick(this, 0);
 }
 
 UnkObjRef func_00332D20(UnkClip *clip) {
@@ -758,7 +758,7 @@ UnkObjRef func_00332D20(UnkClip *clip) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332D50);
 
 /* Counts the clip's wait down; at zero it is marked finished (0x800). */
-inline s32 func_00332E20(UnkClip *clip, s32 arg1) {
+inline s32 clip_tick(UnkClip *clip, s32 arg1) {
     if (clip->wait != 0) {
         clip->wait--;
     }
@@ -769,7 +769,7 @@ inline s32 func_00332E20(UnkClip *clip, s32 arg1) {
 }
 
 /* Releases everything the clip holds unless it still waits or is locked (bit 31). */
-s32 func_00332E60(UnkClip *clip, s32 arg1) {
+s32 clip_release(UnkClip *clip, s32 arg1) {
     if (clip->wait == 0 && !(clip->flags & 0x80000000)) {
         clip->ref00 = NULL;
         clip->ref08 = NULL;
@@ -792,7 +792,7 @@ s32 func_00333090(UnkClip *clip) {
     u32 flags = clip->flags;
 
     if (flags & 0x800) {
-        func_00332E60(clip, 1);
+        clip_release(clip, 1);
         return 0;
     }
     if (flags & 0x20) {
@@ -808,7 +808,7 @@ s32 func_00333090(UnkClip *clip) {
 s32 func_003330F0(UnkClip *clip) {
     clip->flags &= 0x7FFFFFFF;
     if (clip->wait == 0) {
-        return func_00332E20(clip, 0);
+        return clip_tick(clip, 0);
     }
     return 1;
 }
@@ -942,14 +942,14 @@ s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color
             target.z = pos[2];
             target.w = pos[3];
         }
-        func_002B61D0(light, &target, 0, 10, 0);
+        anim_value_start(light, &target, 0, 10, 0);
         dir.x = light->pos[0];
         dir.y = light->pos[1];
         dir.z = light->pos[2];
         light->ref30->setDirection(dir);
-        func_002B61D0(&light->color0, color0, 0, 11, 0);
+        anim_value_start(&light->color0, color0, 0, 11, 0);
         light->ref30->setDiffuse(light->color0);
-        func_002B61D0(&light->color1, color1, 0, 10, 0);
+        anim_value_start(&light->color1, color1, 0, 10, 0);
         light->ref30->setAmbient(light->color1);
         for (i = 0; i < 11; i++) {
             if (set->refs[i] != NULL) {
@@ -1036,7 +1036,7 @@ UnkScene *func_00335A00(UnkScene *scene, s32 flags) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335D50);
 
 /* Takes the scene out of its list. */
-void func_00336060(UnkScene *scene) {
+void scene_unlink(UnkScene *scene) {
     if (scene->prev != NULL && scene->next != NULL) {
         scene->prev->next = scene->next;
         scene->next->prev = scene->prev;
@@ -1060,7 +1060,7 @@ s32 func_00336300(UnkScene *scene) {
         scene->flags |= 8;
         scene->active = 0;
         scene->self = scene;
-        D_004869B0->renderer->unk60(&scene->active, 1);
+        g_stage->renderer->unk60(&scene->active, 1);
         return 0;
     }
     func_00336380(scene);

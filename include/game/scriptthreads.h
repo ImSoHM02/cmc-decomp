@@ -28,7 +28,7 @@ typedef struct UnkScriptThread {
     /* 0x158 */ u32 flags;
 } UnkScriptThread;
 
-/* The script threads (D_00493880, 0x40C bytes): the current one at 0x3FC, the last created at
+/* The script threads (g_event_windows, 0x40C bytes): the current one at 0x3FC, the last created at
  * 0x404. Window numbers 0xFE and 0xFF stand for those two. */
 typedef struct UnkScriptThreads {
     /* 0x000 */ UnkScriptThread *items[255];
@@ -38,7 +38,7 @@ typedef struct UnkScriptThreads {
 } UnkScriptThreads;
 
 extern "C" {
-extern UnkScriptThreads *D_00493880;
+extern UnkScriptThreads *g_event_windows;
 
 /* The owner byte of thread `i` (0xFE: the last created, 0xFF: the current one). The window
  * number is a byte (callers mask it with andi 0xFF, the definition again); callers use the
@@ -47,9 +47,9 @@ s32 func_002DF2F0(UnkScriptThreads *threads, u8 i);
 
 /* hand: types8. game_2D9980: puts a new thread for `code` in slot `i` (releasing the old one,
  * copying the variables) and makes it the last created. */
-void func_002DEC90(UnkScriptThreads *threads, s32 i, u8 *code);
+void event_window_open(UnkScriptThreads *threads, s32 i, u8 *code);
 /* Sets flag 1 of thread `i` (0xFE: the last created, 0xFF: the current one). */
-void func_002DEDC0(UnkScriptThreads *threads, s32 i);
+void event_window_close(UnkScriptThreads *threads, s32 i);
 }
 
 #endif

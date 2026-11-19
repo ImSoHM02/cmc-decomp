@@ -26,7 +26,7 @@
 #include "game/layer2d.h"
 #include "game/battle.h"
 
-/* The game's renderer (D_00486518); only its visual context is known. */
+/* The game's renderer (g_scene); only its visual context is known. */
 typedef struct UnkRenderer {
     /* 0x00 */ char pad00[0x94];
     /* 0x94 */ igVisualContext *context;
@@ -91,9 +91,9 @@ typedef struct UnkAnimRef {
 extern "C" {
 
 /* Bit masks 1 << n for n = 0..7. */
-extern u8 D_00441978[8];
+extern u8 g_bit_masks[8];
 /* The game's flags, one bit each (more than the 0x9A bytes the split gives: flags up to 0xA00). */
-extern u8 D_0048FDE4[];
+extern u8 g_game_flags[];
 void func_003188D0(u16 first, u16 count, u16 value);
 u16 func_003189D0(u16 first, u16 count);
 void func_00318A60(u16 first, u16 count);
@@ -103,7 +103,7 @@ extern igObject *D_00470A98;
 extern igRef<igGeometryList> D_004FE0B0;
 
 extern igMetaObject *_Meta__9igAttrSet; /* igAttrSet::_Meta */
-extern UnkRenderer *D_00486518;
+extern UnkRenderer *g_scene;
 int printf(const char *fmt, ...);
 /* Byte 0x9A of the game flags (flag 0x4D2 picks the pool in func_00319760), split off by splat. */
 extern u8 D_0048FE7E[];
@@ -119,9 +119,9 @@ UnkSlotSet *func_00319510(UnkSlotSet *set);
 UnkSlot4 *func_00319580(UnkSlot4 *slot, s32 flags);
 s32 func_003196E0(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align);
 void func_00319760(igMemoryPool *pool);
-s32 func_00319A60(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
+s32 image_load(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
 s32 func_00319B00(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
-s32 func_0031A830(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
+s32 image_load_bmp(void *arg0, void *arg1, void *arg2, u8 *data, s32 size);
 void func_0031B3A0(igObjectRef *ref0, igObjectRef *ref1, void **buffer);
 void func_0031B470(UnkModelRecord *rec, s32 u, s32 v, s32 w, s32 h, u16 id, s32 texW,
                    s32 texH, s32 index, f32 px, f32 py);
@@ -197,7 +197,7 @@ s32 func_0031C9C0(UnkUnit *unit);
 void func_002AFDA0(UnkUnit *unit, igMatrix44f *out);
 void func_001DB8C0(igMatrix44f *m, UnkLayerVec4 *out, UnkLayerVec4 *in, s32 count);
 s32 func_0031D720(UnkLayer2D *set, s32 index);
-void func_003182B0(igSceneInfo *scene);
+void scene_prefix_textures(igSceneInfo *scene);
 
 void func_00161B00(igObjectList *list, igObject *object);
 void func_0013AA20(igDataList *list, s32 index);
@@ -218,7 +218,7 @@ s32 func_00318730(void *arg0, u8 *found);
 void *func_00318740(void *arg0, s32 *count);
 void func_003187D0(u16 flag);
 void func_00318810(u16 flag);
-void func_00318850(u16 flag);
+void flag_toggle(u16 flag);
 s32 func_00318890(u16 flag);
 s32 func_00318DA0(u8 *bits, u16 bit);
 UnkSlot4 *func_00319570(UnkSlot4 *slot);
@@ -320,12 +320,12 @@ void func_00317FB0(void) {
                 }
             }
             if (found) {
-                D_00486518->context->vfunc340(1);
-                if (func_00112170(list, D_00486518->context) < 0) {
+                g_scene->context->vfunc340(1);
+                if (func_00112170(list, g_scene->context) < 0) {
                     printf(">> buildRenderList error!!\n");
                 }
-                D_00486518->context->vfunc340(0);
-            } else if (func_00112170(list, D_00486518->context) < 0) {
+                g_scene->context->vfunc340(0);
+            } else if (func_00112170(list, g_scene->context) < 0) {
                 printf(">> buildRenderList error!!\n");
             }
         } else {
@@ -339,14 +339,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00317FB0);
 
 #ifdef NON_MATCHING
 /* Hands every texture of a scene to the renderer's visual context ("prefixTextures"). */
-void func_003182B0(igSceneInfo *scene) {
+void scene_prefix_textures(igSceneInfo *scene) {
     if (scene != NULL) {
         igTextureList *textures = scene->_textures;
         s32 i;
 
         if (textures != NULL) {
             for (i = 0; i < textures->_count; i++) {
-                ((igTextureAttr **)textures->_data)[i]->vfunc58(D_00486518->context);
+                ((igTextureAttr **)textures->_data)[i]->vfunc58(g_scene->context);
             }
         }
     } else {
@@ -354,7 +354,7 @@ void func_003182B0(igSceneInfo *scene) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003182B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", scene_prefix_textures);
 #endif
 
 #ifdef NON_MATCHING
@@ -472,30 +472,30 @@ igObject *func_00318760(igObject *object, UnkBuffers *buffers) {
 }
 
 void func_003187D0(u16 flag) {
-    s32 mask = D_00441978[flag & 7];
+    s32 mask = g_bit_masks[flag & 7];
 
-    D_0048FDE4[flag >> 3] |= mask;
+    g_game_flags[flag >> 3] |= mask;
 }
 
 /* Misses: the game loads the mask with lb and inverts it with xori/andi (docs/hard-functions.md). */
 #ifdef NON_MATCHING
 void func_00318810(u16 flag) {
-    s32 mask = D_00441978[flag & 7];
+    s32 mask = g_bit_masks[flag & 7];
 
-    D_0048FDE4[flag >> 3] &= ~mask;
+    g_game_flags[flag >> 3] &= ~mask;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318810);
 #endif
 
-void func_00318850(u16 flag) {
-    s32 mask = D_00441978[flag & 7];
+void flag_toggle(u16 flag) {
+    s32 mask = g_bit_masks[flag & 7];
 
-    D_0048FDE4[flag >> 3] ^= mask;
+    g_game_flags[flag >> 3] ^= mask;
 }
 
 s32 func_00318890(u16 flag) {
-    return (D_0048FDE4[flag >> 3] & D_00441978[flag & 7]) != 0;
+    return (g_game_flags[flag >> 3] & g_bit_masks[flag & 7]) != 0;
 }
 
 #ifdef NON_MATCHING
@@ -514,9 +514,9 @@ void func_003188D0(u16 first, u16 count, u16 value) {
         }
         for (i = 0; i < count; i++) {
             if (value & bit) {
-                D_0048FDE0.vars.flags[first >> 3] |= D_00441978[first & 7];
+                D_0048FDE0.vars.flags[first >> 3] |= g_bit_masks[first & 7];
             } else {
-                D_0048FDE0.vars.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
+                D_0048FDE0.vars.flags[first >> 3] &= ~(s8)g_bit_masks[first & 7];
             }
             first++;
             bit <<= 1;
@@ -537,7 +537,7 @@ u16 func_003189D0(u16 first, u16 count) {
     if (first + count < 0xA00 && count <= 16) {
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0.vars.flags[first >> 3] & D_00441978[first & 7]) {
+            if (D_0048FDE0.vars.flags[first >> 3] & g_bit_masks[first & 7]) {
                 value |= bit;
             }
             first++;
@@ -564,7 +564,7 @@ void func_00318A60(u16 first, u16 count) {
         flag = first;
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0.vars.flags[flag >> 3] & D_00441978[flag & 7]) {
+            if (D_0048FDE0.vars.flags[flag >> 3] & g_bit_masks[flag & 7]) {
                 value |= bit;
             }
             flag++;
@@ -581,9 +581,9 @@ void func_00318A60(u16 first, u16 count) {
             }
             for (i = 0; i < count; i++) {
                 if (next & bit) {
-                    D_0048FDE0.vars.flags[first >> 3] |= D_00441978[first & 7];
+                    D_0048FDE0.vars.flags[first >> 3] |= g_bit_masks[first & 7];
                 } else {
-                    D_0048FDE0.vars.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
+                    D_0048FDE0.vars.flags[first >> 3] &= ~(s8)g_bit_masks[first & 7];
                 }
                 first++;
                 bit <<= 1;
@@ -609,7 +609,7 @@ void func_00318C00(u16 first, u16 count) {
         flag = first;
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0.vars.flags[flag >> 3] & D_00441978[flag & 7]) {
+            if (D_0048FDE0.vars.flags[flag >> 3] & g_bit_masks[flag & 7]) {
                 value |= bit;
             }
             flag++;
@@ -626,9 +626,9 @@ void func_00318C00(u16 first, u16 count) {
             }
             for (i = 0; i < count; i++) {
                 if (next & bit) {
-                    D_0048FDE0.vars.flags[first >> 3] |= D_00441978[first & 7];
+                    D_0048FDE0.vars.flags[first >> 3] |= g_bit_masks[first & 7];
                 } else {
-                    D_0048FDE0.vars.flags[first >> 3] &= ~(s8)D_00441978[first & 7];
+                    D_0048FDE0.vars.flags[first >> 3] &= ~(s8)g_bit_masks[first & 7];
                 }
                 first++;
                 bit <<= 1;
@@ -641,7 +641,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318C00);
 #endif
 
 s32 func_00318DA0(u8 *bits, u16 bit) {
-    return (D_00441978[bit & 7] & bits[bit >> 3]) != 0;
+    return (g_bit_masks[bit & 7] & bits[bit >> 3]) != 0;
 }
 
 /* Prints the current and default memory pools and the allocated size. */
@@ -811,7 +811,7 @@ s32 func_003196E0(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
 /* Makes `pool` (or slot 2 of D_004FE0B8 while game flag 0x4D2 is set) the pool of both
  * of D_00470910's references. */
 void func_00319760(igMemoryPool *pool) {
-    if ((D_0048FE7E[0] & D_00441978[2]) ? 1 : 0) {
+    if ((D_0048FE7E[0] & g_bit_masks[2]) ? 1 : 0) {
         if (D_004FE0B8->slots[2] != NULL) {
             D_00470910->setDataMemoryPool(D_004FE0B8->slots[2]);
             D_00470910->setObjectMemoryPool(D_004FE0B8->slots[2]);
@@ -865,9 +865,9 @@ void func_00319980(u8 *dst, s32 stride, s32 arg2, s32 x, s32 y, u8 *src, s32 wid
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319980);
 #endif
 
-/* Loads an image by its magic: "q_"/"Q_" through func_00319B00, "BM" through func_0031A830;
+/* Loads an image by its magic: "q_"/"Q_" through func_00319B00, "BM" through image_load_bmp;
  * PNG is recognised but not loaded. */
-s32 func_00319A60(void *arg0, void *arg1, void *arg2, u8 *data, s32 size) {
+s32 image_load(void *arg0, void *arg1, void *arg2, u8 *data, s32 size) {
     s32 byte1 = data[1] << 8;
     s32 magic = (u16)(data[0] | byte1);
 
@@ -875,7 +875,7 @@ s32 func_00319A60(void *arg0, void *arg1, void *arg2, u8 *data, s32 size) {
         return func_00319B00(arg0, arg1, arg2, data, size);
     }
     if (magic == 0x4D42) {
-        return func_0031A830(arg0, arg1, arg2, data, size);
+        return image_load_bmp(arg0, arg1, arg2, data, size);
     }
     if ((data[3] << 24 | (byte1 | data[2] << 16)) == 0x474E5000) {
         return 0;
@@ -885,7 +885,7 @@ s32 func_00319A60(void *arg0, void *arg1, void *arg2, u8 *data, s32 size) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319B00);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031A830);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", image_load_bmp);
 
 /* Drops two references and frees a buffer (an image loader's clean-up). */
 void func_0031B3A0(igObjectRef *ref0, igObjectRef *ref1, void **buffer) {
@@ -1025,7 +1025,7 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
         result = func_00319B00(model->images, &model->objectList, &model->records, data,
                                (flags & 4) | 0x60000);
     } else if (magic == 0x4D42) {
-        result = func_0031A830(model->images, &model->objectList, &model->records, data,
+        result = image_load_bmp(model->images, &model->objectList, &model->records, data,
                                (flags & 4) | 0x60000);
     } else if ((data[3] << 24 | (byte1 | data[2] << 16)) == 0x474E5000) {
         result = 0;
@@ -1067,7 +1067,7 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
             model->widths[i] = model->images[i]->_px;
             model->heights[i] = model->images[i]->_py;
             model->textureCount++;
-            model->values[i] = D_00486518->context
+            model->values[i] = g_scene->context
                                    ->createTexture(model->images[i]->_px, model->images[i]->_py,
                                                    model->images[i]->_pfmt, 0, 0);
         }
@@ -1077,7 +1077,7 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
         igVisualContext *current;
 
         model->objects = (igObject **)func_0014F420(model->objectCount * 4);
-        current = D_00486518->context;
+        current = g_scene->context;
         if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
             cast = (igPsx2VisualContext *)current;
         } else {
@@ -1101,10 +1101,10 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
     }
     func_003196A0(D_004FE0B8, 0);
     for (i = 0; i < model->textureCount; i++) {
-        D_00486518->context->loadTexture(model->values[i], model->images[i]);
+        g_scene->context->loadTexture(model->values[i], model->images[i]);
     }
     func_003196A0(D_004FE0B8, -1);
-    igVisualContext *context = D_00486518->context;
+    igVisualContext *context = g_scene->context;
     for (i = 0; i < model->textureCount; i++) {
         if (flags & 2) {
             context->vfunc21C(model->values[i], 1);
@@ -1135,9 +1135,9 @@ UnkModel *func_0031BCC0(UnkModel *model, s32 flags) {
 
             for (i = 0; i < model->textureCount; i++) {
                 model->images[i] = NULL;
-                D_00486518->context->freeTexture(model->values[i]);
+                g_scene->context->freeTexture(model->values[i]);
             }
-            current = D_00486518->context;
+            current = g_scene->context;
             if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
                 cast = (igPsx2VisualContext *)current;
             } else {
@@ -1178,7 +1178,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031BCC0);
 #ifdef NON_MATCHING
 /* Passes each of the model's textures to the renderer's visual context (slot 0x214). */
 void func_0031BF50(UnkModel *model, s32 arg1) {
-    igVisualContext *context = D_00486518->context;
+    igVisualContext *context = g_scene->context;
     s32 i;
 
     for (i = 0; i < model->textureCount; i++) {
@@ -1361,10 +1361,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031C4C0);
 #endif
 
 #ifdef NON_MATCHING
-/* Updates a unit for the frame: -1 when it is waiting on func_002B5EE0, 0 when hidden, else
+/* Updates a unit for the frame: -1 when it is waiting on anim_find_in_range, 0 when hidden, else
  * rebuilds it and latches its change bits. */
 s32 func_0031C5A0(UnkUnit *unit) {
-    if ((unit->flags & 0x4000000) && !func_002B5EE0((u32)unit, (u32)&unit->block)) {
+    if ((unit->flags & 0x4000000) && !anim_find_in_range((u32)unit, (u32)&unit->block)) {
         return -1;
     }
     if (!(unit->flags & 0x80)) {
@@ -1562,7 +1562,7 @@ void func_0031CEE0(UnkUnit *unit, s32 value) {
 
 /* Animates the unit's u scroll towards `target`, kept in [0, 1]. */
 void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&unit->scrollU, &target, arg1, 7, arg2);
+    anim_value_start(&unit->scrollU, &target, arg1, 7, arg2);
     func_002B6360(&unit->scrollU, func_0031D510, unit);
     while (unit->scrollU < 0.0f) {
         unit->scrollU += 1.0f;
@@ -1574,7 +1574,7 @@ void func_0031CF30(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
 
 /* Animates the unit's v scroll towards `target`, kept in [0, 1]. */
 void func_0031CFF0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&unit->scrollV, &target, arg1, 7, arg2);
+    anim_value_start(&unit->scrollV, &target, arg1, 7, arg2);
     func_002B6360(&unit->scrollV, func_0031D510, unit);
     while (unit->scrollV < 0.0f) {
         unit->scrollV += 1.0f;
@@ -1607,12 +1607,12 @@ void func_0031D0B0(UnkUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed) {
 
 /* Animates the unit's x offset towards `target`. */
 void func_0031D190(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&unit->offset.x, &target, arg1, 7, arg2);
+    anim_value_start(&unit->offset.x, &target, arg1, 7, arg2);
 }
 
 /* Animates the unit's y offset towards `target`. */
 void func_0031D1C0(UnkUnit *unit, s32 arg1, s32 arg2, f32 target) {
-    func_002B61D0(&unit->offset.y, &target, arg1, 7, arg2);
+    anim_value_start(&unit->offset.y, &target, arg1, 7, arg2);
 }
 
 /* Rebuilds the unit and copies out its four corners. */
@@ -1680,7 +1680,7 @@ u8 func_0031D3A0(UnkUnit *unit, s32 channel) {
     s32 i;
 
     for (i = first; i <= last; i++) {
-        func_0031F830(&unit->channels[i], &color);
+        colornode_get_color(&unit->channels[i], &color);
         sum += unit->channels[i].color.a;
         count++;
     }
@@ -1972,7 +1972,7 @@ void func_0031DD80(UnkLayer2D *set) {
         if (unit != NULL) {
             if ((unit->flags & 8) && !(unit->flags & 0xE000) && unit->scale.x != 0.0f &&
                 unit->scale.y != 0.0f && !(unit->flags & 0x8000000)) {
-                func_00322590(D_00486518, unit->layer, &unit->key);
+                func_00322590(g_scene, unit->layer, &unit->key);
             }
             left--;
         }

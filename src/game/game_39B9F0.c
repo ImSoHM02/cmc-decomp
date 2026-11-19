@@ -167,12 +167,12 @@ extern void *D_004FE914;
 
 s32 func_002B16C0(u16 table, u16 index);
 void func_002B03F0(void *a, void *b, s32 c, s32 d);
-void func_002DDF90(s32 arg);
+void script_start(s32 arg);
 void func_003187D0(u16 flag);
 s32 func_00318890(u16 flag);
 void __dl__FPv(void *p);
-void func_0032D2F0(UnkActor *actor);
-s32 func_0032E310(u8 code, s32 arg1);
+void actor_reset(UnkActor *actor);
+s32 actor_resolve_code(u8 code, s32 arg1);
 void func_0038D180(UnkActor *actor, u16 id, s32 mode);
 s32 func_00393950(UnkActor *actor, u16 id);
 s32 func_0039D8E0(void);
@@ -276,7 +276,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039BAF0);
 #endif
 
 extern "C" {
-extern u16 D_00486650;
+extern u16 g_pad_held;
 extern u16 D_00486652;
 extern u8 D_00505200;
 void func_00306350(UnkBattleObj *obj);
@@ -299,7 +299,7 @@ s32 func_0039BBB0(void) {
         return 0x81;
     }
     if (D_00486652 & 0x10) {
-        if (D_00486650 & 0x800) {
+        if (g_pad_held & 0x800) {
             D_0048FDE0.players[side].unk02++;
         } else {
             D_0048FDE0.players[side].unk00++;
@@ -307,7 +307,7 @@ s32 func_0039BBB0(void) {
         changed = 1;
     }
     if (D_00486652 & 0x20) {
-        if (D_00486650 & 0x800) {
+        if (g_pad_held & 0x800) {
             D_0048FDE0.players[side].unk02 += 10;
         } else {
             D_0048FDE0.players[side].unk00 += 10;
@@ -315,7 +315,7 @@ s32 func_0039BBB0(void) {
         changed = 1;
     }
     if (D_00486652 & 0x40) {
-        if (D_00486650 & 0x800) {
+        if (g_pad_held & 0x800) {
             if (D_0048FDE0.players[side].unk02 > 0) {
                 D_0048FDE0.players[side].unk02--;
             }
@@ -327,7 +327,7 @@ s32 func_0039BBB0(void) {
         changed = 1;
     }
     if (D_00486652 & 0x80) {
-        if (D_00486650 & 0x800) {
+        if (g_pad_held & 0x800) {
             if (D_0048FDE0.players[side].unk02 > 10) {
                 D_0048FDE0.players[side].unk02 -= 10;
             } else {
@@ -557,9 +557,9 @@ s32 func_0039D580(void) {
     UnkBattleObj *obj = D_004FDFD0->objs[0];
     UnkBattleSide *side = D_004FDFD0->sides[0];
 
-    if (D_00486650 & 0x800) {
+    if (g_pad_held & 0x800) {
         step = 10;
-    } else if (D_00486650 & 0x400) {
+    } else if (g_pad_held & 0x400) {
         step = 100;
     }
     if (D_00486652 & 0x4000) {
@@ -701,7 +701,7 @@ s32 func_0039DAD0(void) {
 s32 func_0039DAE0(void) {
     if (func_00318890(0x4DD)) {
         if (D_0048FD40.depth == 0) {
-            func_002DDF90(2);
+            script_start(2);
         } else {
             D_0048FD40.pos = 0;
             D_0048FD40.code = D_0048FD40.stack[--D_0048FD40.depth];
@@ -942,7 +942,7 @@ void func_003A4A80(UnkActorSave *save) {
     UnkActor *actor = &D_00502DB0;
     s32 value;
 
-    func_0032D2F0(actor);
+    actor_reset(actor);
     actor->info->unk08 = save->hp;
     value = save->unk6;
     if (value > 0) {
@@ -1122,7 +1122,7 @@ extern "C" void func_003A5350(UnkHitArea *area, s32 x, s32 y) {
     UnkHitCellIds cells = D_00424390;
 
 
-    UnkStageEntry *entry = D_005033A0->ids[cells.ids[i]] < 0 ? NULL : D_004869B0->entries[D_005033A0->ids[cells.ids[i]]];
+    UnkStageEntry *entry = D_005033A0->ids[cells.ids[i]] < 0 ? NULL : g_stage->entries[D_005033A0->ids[cells.ids[i]]];
 
     if (area->list[i]) {
         func_003A5350_tint(entry, 42.0f, 80.0f);
@@ -1148,7 +1148,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A55E0);
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A5B00);
 
 s32 func_003A6010(void) {
-    s32 index = func_0032E310(D_0048FD40.code[D_0048FD40.pos], 0);
+    s32 index = actor_resolve_code(D_0048FD40.code[D_0048FD40.pos], 0);
     UnkActor *actor = &D_004FEA30[index];
 
     if (D_004FE910 != NULL) {
@@ -1163,15 +1163,15 @@ s32 func_003A6010(void) {
 
 s32 func_003A60C0(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    s32 index = func_0032E310(op[1], 0);
-    func_002B03F0(D_004869B0->entries[D_005033A0->unkC8], &D_004FEA30[index], 0, 0);
+    s32 index = actor_resolve_code(op[1], 0);
+    func_002B03F0(g_stage->entries[D_005033A0->unkC8], &D_004FEA30[index], 0, 0);
     D_0048FD40.pos += 2;
     return 1;
 }
 
 extern "C" {
 extern s32 D_004FE970[];
-s32 func_002ACDF0(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 stage_entry_create(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 u32 func_003362F0(UnkStageEntry *entry);
 void func_00339460(UnkStageEntry *entry, s32 arg1);
 void func_00338EA0(UnkStageEntry *entry, s32 arg1);
@@ -1179,7 +1179,7 @@ s32 func_002C4400(void *link);
 UnkStageEntry *func_002C4410(void *link);
 void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
 s32 func_002AE8B0(UnkStageEntry *entry, s32 arg1);
-s32 func_002ADCC0(UnkStage *stage, s32 slot);
+s32 stage_entry_stop(UnkStage *stage, s32 slot);
 }
 #ifdef NON_MATCHING
 /* Script opcode: with op[0] set, creates a stage entry for the clip of the entry D_004FE910 into
@@ -1187,16 +1187,16 @@ s32 func_002ADCC0(UnkStage *stage, s32 slot);
  * reset; with op[0] clear, hides and frees that entry and clears the slot. */
 s32 func_003A6150(void) {
     u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkClip *clip = &D_004869B0->clips[((UnkStageEntry *)D_004FE910)->clip];
+    UnkClip *clip = &g_stage->clips[((UnkStageEntry *)D_004FE910)->clip];
     UnkStageEntry *entry;
 
     if (op[0]) {
         switch (D_0048FD40.step) {
         case 0:
-            D_004FE970[op[1]] = func_002ACDF0(D_004869B0, -1, clip->owner, -2, 0, 0, 0);
+            D_004FE970[op[1]] = stage_entry_create(g_stage, -1, clip->owner, -2, 0, 0, 0);
             D_0048FD40.step++;
         case 1:
-            entry = D_004869B0->entries[D_004FE970[op[1]]];
+            entry = g_stage->entries[D_004FE970[op[1]]];
             if (func_003362F0(entry)) {
                 func_00339460(entry, 2);
                 func_00338EA0(entry, 1);
@@ -1213,8 +1213,8 @@ s32 func_003A6150(void) {
         }
         return 0x80;
     }
-    func_002AE8B0(D_004869B0->entries[D_004FE970[op[1]]], 0);
-    func_002ADCC0(D_004869B0, D_004FE970[op[1]]);
+    func_002AE8B0(g_stage->entries[D_004FE970[op[1]]], 0);
+    stage_entry_stop(g_stage, D_004FE970[op[1]]);
     D_004FE970[op[1]] = -1;
     D_0048FD40.pos += 2;
     return 1;

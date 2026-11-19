@@ -738,7 +738,7 @@ extern "C" s32 func_00305E40(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
     return i;
 }
 
-extern "C" UnkMsgWindow300 *func_00305E80(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
+extern "C" UnkMsgWindow300 *battle_mgr_get_panel(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
     s32 i = 0;
 
     while (mgr->objs[i] != obj) {
@@ -905,7 +905,7 @@ typedef struct UnkActor300 {
     /* 0x010 */ char pad010[0x230];
 } UnkActor300;
 
-/* The camera at D_004877F8: its view matrix at 0x108. */
+/* The camera at g_camera: its view matrix at 0x108. */
 typedef struct UnkCam300 {
     /* 0x000 */ char pad000[0x108];
     /* 0x108 */ char view[0x40];
@@ -913,7 +913,7 @@ typedef struct UnkCam300 {
 
 extern "C" {
 extern UnkActor300 D_004FEA30[];
-extern UnkCam300 *D_004877F8;
+extern UnkCam300 *g_camera;
 void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, void *matrix);
 void *func_002B3060(UnkCam300 *cam);
 void func_003066B0(UnkMgrObj *obj);
@@ -944,8 +944,8 @@ extern "C" void func_00306490(UnkMgrObj *obj) {
         pos.z = src->z;
         pos.w = src->w;
         pos.w = 1.0f;
-        func_001DD3F0(&pos, &pos, D_004877F8->view);
-        func_001DD3F0(&pos, &pos, func_002B3060(D_004877F8));
+        func_001DD3F0(&pos, &pos, g_camera->view);
+        func_001DD3F0(&pos, &pos, func_002B3060(g_camera));
         pos.x = 640.0f * (1.0f + 1.2f * pos.x / pos.z) / 2.0f + o->dx;
         pos.y = 448.0f * (1.0f + 1.1f * pos.y / pos.z) / 2.0f + o->dy;
         target.x = pos.x;
