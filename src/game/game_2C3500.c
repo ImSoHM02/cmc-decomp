@@ -136,9 +136,11 @@ extern "C" s32 script_op_415410_20(void) {
  * its result. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_stage);
 
-/* Script opcode run in steps (g_script_step) that loads archive data (func_002B17D0) into new
- * stage entries (stage_entry_create_short, stage_entry_create_parts); its operands and steps are
- * not read yet. */
+/* Script opcode run in steps (g_script_step), read from the m2c draft only: makes a stage entry
+ * with the id special_id_get(op[0..1]) for archive kind and id from the operands, straight from
+ * stage_entry_create_short when func_002B16C0(kind, id) is 0, otherwise by loading the file
+ * (func_002B17D0) into stage_entry_create_parts as script_op_415470_29 does; then clip 9 and
+ * actor_make_lists once built, freeing the loaded data. Returns 0x80 while waiting. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_0);
 
 /* difference 19: the game keeps the branch-likely slot's original and a nop before the join */

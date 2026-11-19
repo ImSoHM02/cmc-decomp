@@ -3,7 +3,7 @@
 Rows: `config/renames.tsv` block `# read19, 2026-11-20` (47 functions, 1 data, 1 type). Handbook: the (read19) line in 3.12.
 
 Left unnamed, in order of what to read next:
-- `script_op_415470_0` (1344 bytes, asm): archive load into several entries (stage_entry_create_short/_parts); read it beside `script_op_415470_29` (`script_op_entry_load`).
+- `script_op_415470_0` (1344 bytes, asm): makes an entry from an archive file or straight (func_002B16C0 decides); comment from m2c only. Name it beside `script_op_415470_29` (`script_op_entry_load`) once func_002B16C0 has a role.
 - `script_op_415470_22`: the D_00486520 calls by stage slot; name once `func_00324890`/`func_00324DA0`/`func_00324E50`/`func_00324F70` (game_3239B0) have roles.
 - `script_op_415500_3` (11,440 bytes, asm): pad, camera states and board_marker_step; a unit of its own.
 - `script_op_415500_1` (func_00328FD0), `script_op_415500_11` (func_0032A620): wait for those callees' names.
