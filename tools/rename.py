@@ -116,6 +116,40 @@ def word_re(names):
     return re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(map(re.escape, names)) + r")(?![A-Za-z0-9_])")
 
 
+# renamefast1: one regex alternating ~2,600 names costs a try per name at every word start, so
+# the names a text holds are found first as whole tokens (a word_re match is exactly a token).
+TOKEN = re.compile(r"[A-Za-z0-9_]+")
+_TOKENS = {}
+_REST = {}                  # {names: the names that are not one token}
+
+
+def tokens(text, cache=True):
+    """The set of [A-Za-z0-9_]+ runs of text (cached per text object)."""
+    if not cache:
+        return set(TOKEN.findall(text))
+    hit = _TOKENS.get(id(text))
+    if hit is None or hit[0] is not text:
+        hit = _TOKENS[id(text)] = (text, set(TOKEN.findall(text)))
+    return hit[1]
+
+
+def words_in(text, names, cache=True):
+    """The names that occur in text as whole words (what word_re(names) would find)."""
+    names = frozenset(names)
+    out = set(names & tokens(text, cache))
+    rest = _REST.get(names)
+    if rest is None:
+        rest = _REST[names] = [n for n in names if not TOKEN.fullmatch(n)]
+    if rest:
+        out |= {m.group(1) for m in word_re(rest).finditer(text)}
+    return out
+
+
+def has_mangled(text, old):
+    """Whether mangled_re(old) finds anything in text (a substring test first)."""
+    return str(len(old)) + old in text and mangled_re(old).search(text) is not None
+
+
 def mangled_re(old):
     """`<len>old` inside a mangled name (preceded by a non-digit, or by Q<n>)."""
     return re.compile(r"(?:(?<![0-9])|(?<=Q[1-9]))" + str(len(old)) + re.escape(old))
@@ -190,17 +224,17 @@ def asm_units(names, types=()):
     mangled = [(t, mangled_re(t)) for t in types]
     if not names:
         return out
-    pat = word_re(names)
+    want = set(names)
     for p in (ROOT / "asm").rglob("*.s"):
         rel = p.relative_to(ROOT / "asm").parts
         if rel[0] not in ("matchings", "nonmatchings") or len(rel) < 4:
             continue
         unit = f"{rel[1]}/{rel[2]}"
         text = rd(p)
-        for m in pat.finditer(text):
-            out[m.group(1)].add(unit)
+        for n in words_in(text, want, cache=False):
+            out[n].add(unit)
         for t, mp in mangled:
-            if mp.search(text):
+            if str(len(t)) + t in text and mp.search(text):
                 out[t].add(unit)
     return out
 
@@ -241,8 +275,8 @@ def unit_row(r, texts, words, by_new):
         r["bad"] = f"{old}@{r['unit']} has another row"
     else:
         outside = [q.relative_to(ROOT).as_posix() for q, t in texts.items()
-                   if q != p and mangled_re(old).search(t) and q.parts[len(ROOT.parts)] in ("src", "include", "config")]
-        if mangled_re(old).search(texts[p]) or outside:
+                   if q != p and has_mangled(t, old) and q.parts[len(ROOT.parts)] in ("src", "include", "config")]
+        if has_mangled(texts[p], old) or outside:
             r["bad"] = (f"{old} is part of a C++ mangled name ({', '.join(outside[:2]) or 'in the unit'}): "
                         "a unit-scoped row renames plain words only; rename it by hand")
     if r["bad"] is None:
@@ -309,8 +343,8 @@ def classify(rows, syms, texts):
             r["bad"] = f"new name {new} is already a word in src/ or include/"
         elif kind != "type" and addr is None:
             r["bad"] = f"old name {old} has no address (not in symbol_addrs.txt and not func_/D_XXXXXXXX)"
-        elif not re.search(r"(?<![A-Za-z0-9_])" + re.escape(old) + r"(?![A-Za-z0-9_])", alltext) and \
-                not r.get("in_asm") and not (kind == "type" and mangled_re(old).search(alltext)):
+        elif not (old in alltext and re.search(r"(?<![A-Za-z0-9_])" + re.escape(old) + r"(?![A-Za-z0-9_])", alltext)) and \
+                not r.get("in_asm") and not (kind == "type" and has_mangled(alltext, old)):
             r["bad"] = f"old name {old} is not found anywhere"
         if r["bad"] is None:
             r["addr"] = addr
@@ -320,6 +354,11 @@ def classify(rows, syms, texts):
 
 MEMBER = re.compile(r"^([A-Za-z_]\w*?)__(\d+)([A-Za-z_]\w*)$")
 CLASS_HEAD = re.compile(r"^(?:typedef\s+)?(?:class|struct)\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)(?:<\s*(\w+)[^>]*>)?)?[^;{()]*\{", re.M)
+ANON_BODY = re.compile(r"\b(?:struct|union)\s*\{")
+ANON_TAIL = re.compile(r"\s*(\w+)\s*(?:\[[^\];]*\]\s*)*;")
+FIELD_DECL = re.compile(r"(?:^|(?<=[;{}]))\s*(?:const\s+)?(?:class\s+|struct\s+)?(?!return\b|delete\b|goto\b)"
+                        r"(?:ig\w*Ref<\s*(\w+)\s*>|(\w+)\s*[*\s])"
+                        r"\s*\**\s*(\w+)\s*(?:\[[^\];]*\]\s*)*;", re.M)
 FUNC_HEAD = re.compile(r"^(?:[A-Za-z_][^;{}=\n]*?[\s*&])?(?:(\w+)::)?~?(\w+)\s*\([^;{}]*\)\s*(?:const\s*)?\{", re.M)
 
 
@@ -342,6 +381,7 @@ class Classes:
         self.decl, self.words = defaultdict(set), defaultdict(set)
         self.rets = defaultdict(dict)
         self.pfields, self.cur = defaultdict(dict), None    # a file's own view of a type wins
+        self.nested = defaultdict(list)                     # `Owner::field`: nested anonymous bodies
         heads_first = sorted(texts.items(), key=lambda kv: kv[0].parts[len(ROOT.parts)] != "include")
         for p, t in heads_first:
             if p.parts[len(ROOT.parts)] not in ("src", "include"):
@@ -366,6 +406,7 @@ class Classes:
                 # member functions' return types (namefill3: chained calls `a->f()->g(`)
                 for f in re.finditer(r"(?:ig\w*Ref<\s*(\w+)\s*>|\b(\w+)\s*\*+)\s*&?\s*(\w+)\s*\(", body):
                     self.rets[name].setdefault(f.group(3), f.group(1) or f.group(2))
+                self._nested(name, p, t, body, m.end())
         self.typedef, self.globals, self.declared = {}, {}, set()
         self.file_globals = {}          # id(text) -> the globals that file declares (namefill3)
         for p, t in heads_first:
@@ -392,6 +433,37 @@ class Classes:
                 for m in re.finditer(r"typedef\s+(?:class\s+|struct\s+)?(\w+)\s+(\w+)\s*;", t):
                     if m.group(1) != m.group(2) and m.group(1) in self.bodies:
                         self.typedef.setdefault(m.group(2), m.group(1))
+
+    def _nested(self, owner, p, t, body, off):
+        """renamefast1: the anonymous `struct {` / `union {` bodies inside owner's body. One
+        that declares a member (`struct { ... } stats;`) becomes the class `Owner::stats`, the
+        type of owner's field `stats` (so `tmp.stats.unk140` resolves); an unnamed one's members
+        stay owner's. Kept out of `bodies`, so member rows do not see them."""
+        pos = 0
+        while True:
+            m = ANON_BODY.search(body, pos)
+            if not m:
+                return
+            depth, i = 1, m.end()
+            while depth and i < len(body):
+                depth += {"{": 1, "}": -1}.get(body[i], 0)
+                i += 1
+            inner = body[m.end():i - 1]
+            tail = ANON_TAIL.match(body, i)
+            if tail:
+                syn = f"{owner}::{tail.group(1)}"
+                self.nested[syn].append((p, off + m.end(), off + i - 1))
+                self.fields[owner].setdefault(tail.group(1), syn)
+                self.pfields[(owner, id(t))][tail.group(1)] = syn
+                for f in FIELD_DECL.finditer(inner):
+                    self.fields[syn].setdefault(f.group(3), f.group(1) or f.group(2))
+                    self.pfields[(syn, id(t))][f.group(3)] = f.group(1) or f.group(2)
+            self._nested(f"{owner}::{tail.group(1)}" if tail else owner, p, t, inner, off + m.end())
+            pos = i
+
+    def spans(self, c):
+        """The body spans of c: a class's, or a nested anonymous struct's (`Owner::field`)."""
+        return self.bodies.get(c, []) + self.nested.get(c, [])
 
     def chain(self, c):
         out = []
@@ -713,6 +785,55 @@ def _object_type_v1(cl, text, pos, cls, fstart, funcs):
     return t
 
 
+def _is_w(c):
+    return c.isalnum() or c == "_"          # the regex \w of a str pattern
+
+
+def qual_starts(text, j):
+    """The only start a `\\b(\\w+)\\s*::\\s*NAME` match with NAME at j can have."""
+    k = j
+    while k > 0 and text[k - 1].isspace():
+        k -= 1
+    if k < 2 or text[k - 2:k] != "::":
+        return ()
+    k -= 2
+    while k > 0 and text[k - 1].isspace():
+        k -= 1
+    s = k
+    while s > 0 and _is_w(text[s - 1]):
+        s -= 1
+    return (s,) if s < k else ()
+
+
+def call_starts(text, j):
+    """The starts a `(->|\\.|(?<!...))\\s*NAME\\s*\\(` match with NAME at j can have."""
+    w = j
+    while w > 0 and text[w - 1].isspace():
+        w -= 1
+    return range(max(0, w - 2), j + 1)
+
+
+def finditer_near(pat, text, at, starts):
+    """pat.finditer(text), found from the occurrences of `at` (a pattern with a literal prefix,
+    fast to search) instead of trying pat at every position: each match of pat holds an
+    occurrence of `at` at j and starts at one of starts(text, j) (renamefast1)."""
+    pos, j = 0, 0
+    while True:
+        o = at.search(text, j)
+        if not o:
+            return
+        j = o.start()
+        if j >= pos:
+            for s in starts(text, j):
+                if s >= pos:
+                    m = pat.match(text, s)
+                    if m:
+                        yield m
+                        pos = m.end()
+                        break
+        j += 1
+
+
 def member_edits(todo, texts, skip=()):
     """Source-level renames for the rows whose old name is a C++ member (`vfunc84__11igLongTimerFv`
     -> `getResetTime__11igLongTimerFv`): {path: [(start, end, new)]} and the refused rows
@@ -747,6 +868,8 @@ def member_edits(todo, texts, skip=()):
         f["rows"].append(r)
     edits = defaultdict(list)
     all_classes = list(cl.bodies)
+    inner_spans = {}
+    sym_files = [(p, t) for p, t in texts.items() if p.name == "symbol_addrs.txt"]
     for (top, old_m), f in fam.items():
         members = {c for c in all_classes if top in cl.chain(c) and (c == top or cl.declares(c, old_m))}
         new_m = next(iter(f["new"]))
@@ -756,10 +879,8 @@ def member_edits(todo, texts, skip=()):
         else:
             have = {r["old"] for r in f["rows"]}
             sym_pat = re.compile(r"(?<![\w])" + re.escape(old_m) + r"__(\d+)(\w+)")
-            for p, t in texts.items():
-                if p.name != "symbol_addrs.txt":
-                    continue
-                for m in sym_pat.finditer(t):
+            for p, t in sym_files:
+                for m in (sym_pat.finditer(t) if old_m + "__" in t else ()):
                     c = m.group(2)[:int(m.group(1))]
                     if c in members and m.group(0) not in have:
                         why = f"{m.group(0)} (same virtual) has no row"
@@ -780,24 +901,27 @@ def member_edits(todo, texts, skip=()):
                     hits.append((p, m.start(), m.end()))
         qual = re.compile(r"\b(\w+)\s*::\s*(" + re.escape(old_m) + r")\b")
         call = re.compile(r"(->|\.|(?<![\w:>.~]))\s*(" + re.escape(old_m) + r")\s*\(")
+        qual_at = re.compile(re.escape(old_m) + r"\b")
+        call_at = re.compile(re.escape(old_m) + r"(?=\s*\()")
         for p, t in texts.items():
-            if old_m not in t:
+            if old_m not in tokens(t):      # (each match of qual or call is a whole token)
                 continue
-            for m in qual.finditer(t):
+            for m in finditer_near(qual, t, qual_at, qual_starts):
                 if m.group(1) in members or (m.group(1) in cl.bodies and top in cl.chain(m.group(1))):
                     hits.append((p, m.start(2), m.end(2)))
             if p.parts[len(ROOT.parts)] not in ("src", "include"):
                 continue
             code = _CODE[p] if p in _CODE else _CODE.setdefault(p, COMMENT.sub(lambda c: " " * len(c.group(0)), t))
-            for m in call.finditer(code):
+            for m in finditer_near(call, code, call_at, call_starts):
                 pos = m.start(2)
                 if any(h[0] == p and h[1] == pos for h in hits):
                     continue
                 if m.group(1) in ("->", "."):
                     cls, fs = enclosing_function(t, m.start(1))
                     if not fs:          # an inline body in a class (igSemaphoreLock's constructor)
-                        inner = [(s, c) for c, spans in cl.bodies.items() for (q, s, e) in spans
-                                 if q == p and s <= m.start(1) < e]
+                        if p not in inner_spans:
+                            inner_spans[p] = [(s, e, c) for c, spans in cl.bodies.items() for (q, s, e) in spans if q == p]
+                        inner = [(s, c) for s, e, c in inner_spans[p] if s <= m.start(1) < e]
                         if inner:
                             fs, cls = max(inner)
                     ty = object_type(cl, t, m.start(1), cls, fs, funcs) if fs else \
@@ -834,7 +958,7 @@ def member_edits(todo, texts, skip=()):
         if unresolved:
             code_pat = re.compile(r"(->|\.|(?<![\w:>.~]))\s*(" + re.escape(old_m) + r")\s*\(")
             for p, t in texts.items():
-                if p.parts[len(ROOT.parts)] in ("src", "include") and old_m in t:
+                if p.parts[len(ROOT.parts)] in ("src", "include") and old_m in tokens(t):
                     for m in code_pat.finditer(t):
                         hits.append((p, m.start(2), m.end(2)))
         held = sorted({h[0].stem for h in hits if h[0].stem in skip})
@@ -896,6 +1020,9 @@ def field_edits(rows, texts, skip=()):
 
     edits, left, refused, seen, inner_spans = defaultdict(list), {}, {}, {}, {}
     heads = [q for q in srcs if q.suffix in (".h", ".inc")]
+    heads_posix = defaultdict(list)             # {base name: [(header, its path)]}, in order
+    for q in heads:
+        heads_posix[q.name].append((q, q.as_posix()))
     reach_memo, view_memo = {}, {}
 
     def reach(p):
@@ -904,8 +1031,8 @@ def field_edits(rows, texts, skip=()):
             out, todo = {p}, [p]
             while todo:
                 for inc in re.findall(r'^[ 	]*#[ 	]*include[ 	]*[<"]([^>"]+)[>"]', texts[todo.pop()], re.M):
-                    for q in heads:
-                        if q not in out and q.as_posix().endswith("/" + inc):
+                    for q, qs in heads_posix.get(inc.rsplit("/", 1)[-1], ()):
+                        if q not in out and qs.endswith("/" + inc):
                             out.add(q)
                             todo.append(q)
             reach_memo[p] = out
@@ -916,7 +1043,7 @@ def field_edits(rows, texts, skip=()):
         if (c, p) not in view_memo:
             seen_here = reach(p)
             names = None
-            for q, s, e in cl.bodies.get(c, ()):
+            for q, s, e in cl.spans(c):
                 if q in seen_here:
                     names = (names or set()) | {m.group(1) for m in DECLARATOR.finditer(blanked(q), s, e)}
             view_memo[(c, p)] = names
@@ -980,7 +1107,8 @@ def field_edits(rows, texts, skip=()):
             def owner(ty, p=p):
                 for k in cl.chain(ty):
                     names = view(k, p) or set()
-                    if k == tname:              # this file's view of it must have the field
+                    # this file's view of it (or of a struct nested in it, `Type::stats`) must have the field
+                    if k == tname or k.split("::")[0] == tname:
                         return "hit" if (new if r["applied"] else old) in names else None
                     if old in names:
                         return "other"
@@ -1000,14 +1128,16 @@ def field_edits(rows, texts, skip=()):
                     if p not in visible:
                         visible[p] = [c for c in cl.bodies if c != tname and old in fdecl(c) and tname not in cl.chain(c)
                                       and old in (view(c, p) or ())]
-                    where = f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, pos) + 1}"
                     if visible[p]:
-                        unresolved.append(where)
+                        unresolved.append(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, pos) + 1}")
                     else:
                         hits.append((p, m.start(2), m.end(2)))
             for m in bare.finditer(code):         # implicit this in a member function
                 pos = m.start()
-                if code[:pos].rstrip()[-1:] in (".", ">", ":"):
+                k = pos - 1                     # the last non-space character before it
+                while k >= 0 and code[k].isspace():
+                    k -= 1
+                if k >= 0 and code[k] in ".>:":
                     continue
                 cls, fs = enclosing_function(t, pos)
                 if not fs or not cls or owner(cls) != "hit":
@@ -1041,10 +1171,13 @@ def apply_edits(text, spans):
 def replace_all(text, rows):
     """Whole-word replacement of every row's old name, plus a type's mangled forms."""
     plain = {r["old"]: r["new"] for r in rows}
-    if plain:
-        text = word_re(plain).sub(lambda m: plain[m.group(1)], text)
+    hit = words_in(text, plain) if plain else ()
+    if hit:
+        text = word_re(hit).sub(lambda m: plain[m.group(1)], text)
     for r in rows:
         if r["kind"] != "type":
+            continue
+        if str(len(r["old"])) + r["old"] not in text:
             continue
         pat = mangled_re(r["old"])
         if not pat.search(text):
@@ -1172,14 +1305,15 @@ def main():
         nfield = sum(1 for r in applied if r["kind"] == "field")
         applied = [r for r in applied if r["kind"] != "field"]
         glob = [r for r in applied if not r.get("unit")]
-        pat = word_re([r["old"] for r in glob]) if glob else None
+        gnames = {r["old"] for r in glob}
         for p, t in texts.items():
-            pats = [(pat, glob)] if pat else []
+            pats = [(gnames, glob)] if glob else []
             local = [r for r in applied if r.get("unit") and in_scope(r, p)]   # old@unit: its unit only
             if local:
-                pats.append((word_re([r["old"] for r in local]), local))
-            for pt, rs in pats:
-                for m in pt.finditer(t):
+                pats.append(({r["old"] for r in local}, local))
+            for names, rs in pats:
+                hit = words_in(t, names)
+                for m in (word_re(hit).finditer(t) if hit else ()):
                     line = t.count("\n", 0, m.start()) + 1
                     print(f"{p.relative_to(ROOT).as_posix()}:{line}: {m.group(1)} (applied as "
                           f"{next(r['new'] for r in rs if r['old'] == m.group(1))})")
@@ -1188,7 +1322,7 @@ def main():
             if r["kind"] == "type":
                 mp = mangled_re(r["old"])
                 for p, t in texts.items():
-                    if not in_scope(r, p):
+                    if not in_scope(r, p) or str(len(r["old"])) + r["old"] not in t:
                         continue
                     for m in mp.finditer(t):
                         print(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start()) + 1}: mangled {r['old']}")
@@ -1219,7 +1353,7 @@ def main():
             else:
                 w = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(r["old"]) + r"(?![A-Za-z0-9_])")
                 for su, t in skip_src.items():
-                    if w.search(t):
+                    if r["old"] in t and w.search(t):
                         why = f"named in {su}"
                         break
                 if why is None:

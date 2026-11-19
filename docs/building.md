@@ -431,9 +431,12 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    each access `x->sizes`, `x.sizes`, `&x->sizes`, or a bare `sizes` in a member function of the
    type or a class derived from it, whose object resolves to the type the way member calls do
    (above; struct-value globals such as `extern "C" CardManager g_card_manager;` and `typedef
-   struct A B;` views resolve too). A file only counts when it sees a definition of the type
-   (its own, or one in a header it includes), and that view must declare the field; offset
-   comments stay, comments are not touched. The row is refused when the new name is already a
+   struct A B;` views resolve too). A member of an anonymous struct or union, `struct { ... }
+   stats;`, is typed as the nested body `Owner::stats` (renamefast1): `tmp.stats.unk140` on
+   another struct's view no longer blocks the row, and a field inside a nested body of the type
+   itself (`actor->fields154.x`) counts as the type's. A file only counts when it sees a
+   definition of the type (its own, or one in a header it includes), and that view must declare
+   the field; offset comments stay, comments are not touched. The row is refused when the new name is already a
    field of the type (or of a base), when the field is declared twice in one body (a nested
    struct: rename it by hand), when an access's object cannot be resolved and another struct the
    file sees has a field of that name (the accesses are listed), or with `--skip-units` when an
@@ -443,7 +446,8 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    `python tools/fnindex.py`.
 4. `python tools/rename.py --check` lists any applied row's old name still in those files and
    exits 1. After merging a lane that wrote code with old names, `--apply` converts them (it is
-   idempotent).
+   idempotent). Each run takes well under a minute (renamefast1: the names a file holds are found
+   as whole tokens first, and the member and mangled-name patterns run only near a literal hit).
 
 `tools/score.py` maps a baseline's names through the TSV, so a renamed function pairs with
 itself. The fingerprints in `config/gate_known.txt` cover relocation names, so an entry whose
