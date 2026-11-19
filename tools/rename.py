@@ -63,9 +63,9 @@ def wr(p, s):
     p.write_bytes(s.encode("utf-8", "surrogateescape"))
 
 
-def load_rows():
+def load_rows(tsv=TSV):
     rows, lane = [], None
-    for n, line in enumerate(rd(TSV).splitlines(), 1):
+    for n, line in enumerate(rd(tsv).splitlines(), 1):
         if not line.strip():
             continue
         if line.startswith("#"):
@@ -215,7 +215,11 @@ def classify(rows, syms, texts):
         if kind not in ("function", "data", "type"):
             r["bad"] = f"kind {kind!r} is not function, data or type"
             continue
-        r["applied"] = (new in syms) if kind != "type" else (new in words)
+        if kind == "type":
+            r["applied"] = new in words
+        else:  # the new name sits at the old name's address
+            a = address({"old": old, "new": ""}, syms)
+            r["applied"] = new in syms and old not in syms and (a is None or syms[new] == a)
         if not IDENT.match(new):
             r["bad"] = f"new name {new!r} is not a valid identifier"
         elif len({x["old"] for x in by_new[new]}) > 1:
@@ -334,9 +338,10 @@ def main():
     ap.add_argument("--lane", help="apply this lane's rows only")
     ap.add_argument("--skip-units", default="", help="comma-separated units whose rows are left out")
     ap.add_argument("--dry-run", action="store_true", help="print what --apply would do, write nothing")
+    ap.add_argument("--tsv", help="read the rows from this file instead (for tests)")
     args = ap.parse_args()
 
-    rows = load_rows()
+    rows = load_rows(Path(args.tsv) if args.tsv else TSV)
     syms = symbols()
     fl = files()
     texts = {p: rd(p) for p in fl}
