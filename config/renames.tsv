@@ -2446,7 +2446,6 @@ func_002BA080	script_op_bank	function	namefill4	dispatcher of jtbl_004151F0 by g
 func_002BB350	script_op_sound	function	namefill4	dispatcher of D_00415250 by g_script_subop: its handlers act on the sound objects of D_00503A40 and are already named script_op_sound_start/_enable/_link/_setdata/_testdata_jump
 func_002C36D0	script_op_stage	function	namefill4	dispatcher of D_00415470 by g_script_subop: 29 of 30 handlers find a stage entry of g_stage by id (special_id_get, stage_find_id) and load, stop, place or animate it
 func_002C7AA0	script_op_memfile	function	namefill4	dispatcher of D_004154F0 by g_script_subop: its two handlers add a named memory file to g_stage (memfile_add) and free it (memfile_free)
-func_002DF9B0	script_op_pad	function	namefill4	dispatcher of jtbl_00415DF0 by g_script_subop: its three handlers set the controllers g_pads (func_002AB2D0, func_002AB2E0, pads_set_flags)
 func_002DFB10	script_op_vibrate	function	namefill4	dispatcher of jtbl_00415E00 by g_script_subop: both handlers vibrate a controller of g_pads (pad_vibrate; entry 1 waits g_script_wait)
 func_002E4CE0	script_op_ai	function	namefill4	dispatcher of jtbl_00415E80 by g_script_subop: its handlers reset and weigh the battle AI (ai_reset, ai_weigh_criteria, g_battle_ai) and set actors' AI settings and orders (script_op_ai_reset, _add_order, _list_add)
 func_002F6640	script_op_event_window	function	namefill4	dispatcher of D_00416040 by g_script_subop: all 12 handlers open, close or set the event windows g_event_windows (event_window_open, event_window_close)
@@ -2464,3 +2463,9 @@ vfunc74__16igPsx2ScissorExtFv	getScissorEnable__16igPsx2ScissorExtFv	function	na
 # namefill4, 2026-11-20 (the two igArenaMemoryPool::checkHeap functions pass 6 skipped as twins, read by hand; C linkage, so snake case by the namefill3 provisional ruling)
 func_001717B0	ig_arena_memory_pool_check_heap	function	namefill4	the outer check: igArenaMemoryPool::vfunc180 calls it; reports checkHeap E69/E70 (D_0042C370 "No arena block list", D_0042C3B0 "Arena block list data corrupted") and calls func_00171970 on each start/end pair of the state's block list (_ranges7E4[i], [i + 1])
 func_00171970	ig_arena_memory_pool_check_heap_block	function	namefill4	checks one arena block of that list (pool, index, start, end): its strings are checkHeap E71-E75 (D_0042C400-D_0042C5D0: block or block end out of range, end before start, first chunk's previous-in-use bit, a chunk's size)
+
+# orchestrator, 2026-11-20 (from cdraft1's report)
+func_002AD130	__ct__7igAABoxFv	function	cdraft1	the igAABox constructor the game calls out of line
+D_0046E580	__vt__13ParticleArray	data	cdraft1	the vtable instantiateVtable__13ParticleArrayFv returns
+func_002A9A00	scene_light_fade	function	cdraft1	fades light 7 of the scene light set by the flag byte at 0x18474
+func_00343490	msg_buf_put_digits	function	cdraft1	writes a clamped number as digits into a message buffer
