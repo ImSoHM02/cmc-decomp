@@ -6,12 +6,21 @@
 #include "alchemy/igMemoryPool.h"
 #include "alchemy/igLightAttr.h"
 #include "alchemy/igLightStateAttr.h"
+#include "alchemy/igLightStateSet.h"
+#include "alchemy/igLightingStateAttr.h"
 #include "game/track.h"
 #include "game/battle.h"
 #include "alchemy/igNode.h"
 #include "alchemy/igGraphPath.h"
-
+#include "alchemy/igMetaObject.h"
 extern "C" {
+extern igMetaObject *_Meta__6igFile;
+extern void *D_00470910;
+int sprintf(char *buf, const char *format, ...);
+void func_00151B50(const char *name, void *data, s32 size);
+igMetaObject *memfile_get_meta(void);
+void *func_001689F0(void *core, const char *name);
+void func_00334030(Clip *clip);
 u32 strlen(const char *s);
 int strncmp(const char *a, const char *b, u32 n);
 int atoi(const char *s);
@@ -104,7 +113,7 @@ class AnimTrack : public Track {
 public:
     /* 0xA8 */ igRef<AnimHolder> holder;
     /* 0xAC */ char padAC[4];
-    /* 0xB0 */ char unkB0[8];
+    /* 0xB0 */ s64 unkB0;
     AnimTrack();
 };
 
@@ -221,7 +230,9 @@ typedef struct UnkScene {
     /* 0x0E8 */ UnkObjRef refE8;
     /* 0x0EC */ char padEC[4];
     /* 0x0F0 */ u32 flags;
-    /* 0x0F4 */ char padF4[0x30];
+    /* 0x0F4 */ char padF4[0x18];
+    /* 0x10C */ UnkLightSet *lights;
+    /* 0x110 */ char pad110[0x14];
     /* 0x124 */ struct UnkScene *prev;
     /* 0x128 */ struct UnkScene *next;
     /* 0x12C */ char pad12C[8];
@@ -312,6 +323,11 @@ UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref);
 UnkSceneList *func_001E8A50(s32 arg0);
 void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
 void func_00337D00(UnkScene *scene, UnkSceneList *list);
+s32 attrlist_remove_type(UnkSceneNode *node, void *meta);
+void func_00315FF0(UnkSceneNode *node, s32 mode);
+igLightStateAttr *func_00325530(UnkLight *light);
+UnkSceneNode *func_00316EE0(UnkSceneNode *node, igObject *attr);
+extern UnkLight **D_004869B8;
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2);
 UnkAnim *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(s32 arg0);
@@ -664,7 +680,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331C80);
 void reset__9AnimTrackFv(AnimTrack *track) {
     reset__5TrackFv(track);
     track->holder = NULL;
-    func_002B6000((u32)track, (u32)track->unkB0);
+    func_002B6000((u32)track, (u32)&track->unkB0);
 }
 
 /* The animation track's time in frames from the nanosecond count at 0x68 (slot 0xC). */
@@ -965,10 +981,49 @@ s32 camera_path_compare(igGraphPath **a, igGraphPath **b) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
 
-/* Loads a clip from data in memory: registers the data as a memory file named mdl%08x, opens
- * it as an igFile and reads its infos through func_00334030 (the data and size come from
- * func_002B1EA0/func_002B1EF0). Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_load_data);
+/* Loads a clip from data in memory: registers the data as a memory file named mdl%08x (keeping
+ * igFile's abstract proxy at 0x50 and then setting memfile_get_meta), grows the reference array
+ * to 4, and either queues a load request with the renderer (flag 0x200, set unless 0x4000) or
+ * opens the file at once and reads its infos through func_00334030. Returns 1 when there is no
+ * data, else 0 (the data and size come from func_002B1EA0/func_002B1EF0). */
+extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
+    UnkObjRef unused; /* never set: the game still releases it on both returns */
+    RefArray *refs;
+
+    if (size == 0) {
+        return 1;
+    }
+    sprintf(clip->name, "mdl%08x", clip);
+    refs = clip->refs;
+    if (refs->count < 4) {
+        if (refs->count == 0) {
+            if (refs->data != NULL) {
+                UnkRefArray_free(refs->data);
+            }
+            refs->data = (UnkObjRef *)func_0014F490(4 * sizeof(UnkObjRef), 1);
+        } else {
+            refs->data = (UnkObjRef *)func_0014F4F0(refs->data, 4 * sizeof(UnkObjRef));
+            memset(&refs->data[refs->count], 0, (4 - refs->count) * sizeof(UnkObjRef));
+        }
+        refs->count = 4;
+    }
+    clip->proxy = _Meta__6igFile->_abstractProxy;
+    func_00151B50(clip->name, data, size);
+    _Meta__6igFile->_abstractProxy = memfile_get_meta;
+    if (!(clip->flags & 0x4000)) {
+        clip->flags |= 0x200;
+    }
+    clip->flags |= 4;
+    if (clip->flags & 0x200) {
+        clip->active = 2;
+        clip->self = clip;
+        g_stage->renderer->unk60(&clip->active, 1);
+    } else {
+        clip->file = func_001689F0(D_00470910, clip->name);
+        func_00334030(clip);
+    }
+    return 0;
+}
 
 #ifdef NON_MATCHING
 s32 func_00333900(Clip *clip, igObject *object, s32 arg2) {
@@ -1266,7 +1321,41 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003374A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
 
+#ifdef NON_MATCHING
+/* Turns lighting off on each node of a scene's render list: drops the node's lighting-state
+ * attributes, sets mode 3 (func_00315FF0), and hangs a new light state set "lighting off" on the
+ * node's first child, holding the global light's state (func_00325530 on the first light of
+ * D_004869B8) and the scene's first light's state at 0x38, made on first use and pointed at
+ * that light (the inline form of func_00325530). */
+void func_00337D00(UnkScene *scene, UnkSceneList *list) {
+    s32 i;
+
+    for (i = 0; i < list->count; i++) {
+        UnkSceneNode *node = list->nodes[i];
+        igLightStateSet *set;
+        UnkLight *light;
+        igLightStateAttr *global;
+
+        attrlist_remove_type(node, igLightingStateAttr::_Meta);
+        func_00315FF0(node, 3);
+        set = igLightStateSet::instantiateFromPool(NULL);
+        func_0015EC00(set, "lighting off");
+        global = func_00325530(*D_004869B8);
+        func_00161B00(set->_lightEnables, global);
+        light = scene->lights->lights[0];
+        if (!light->ref38._ptr) {
+            light->ref38.instantiate(NULL);
+            setLight(light->ref38, light->ref30);
+            light->ref38->setEnabled(true);
+        }
+        func_00161B00(set->_lightEnables, light->ref38);
+        func_00316EE0(node->child(0), set);
+        igRef<igLightStateSet>::release(set);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337D00);
+#endif
 
 /* Builds a scene's render list for the object in `ref` (func_00337A60 fills it with the
  * scene's flags); when the list's first node is the object itself, `ref` moves on to the

@@ -2764,3 +2764,5 @@ script_op_415250_15	script_op_anim2d_move_to_actor	function	read17	moves animati
 script_op_415250_20	script_op_anim2d_set_speed	function	read17	sets animation op[0]'s speed (0xA0) to 100 / op[1..2]
 script_op_415250_21	script_op_anim2d_fade_color	function	read17	colornode_set_color on animation op[0]'s colour at 0xA4 (205/255 of r, g, b)
 script_op_415250_29	script_op_anim2d_borrow_object	function	read17	gives resource op[1] of animation op[0] an existing unit or image2d object found by model id, marked borrowed (flags bit 1)
+# cdraft3, 2026-11-20
+func_00337D00	scene_lighting_off	function	cdraft3	per render-list node: drops the lighting-state attributes and hangs a light state set "lighting off" with the global and the scene's first light states on the first child

@@ -8,6 +8,8 @@
 /* A clip's reference array and its track (game_32E630): the array of object references with
  * the owning list, the shader buffers a track carries, and the track itself. C++ only. */
 
+class igMetaObject;
+
 typedef igRef<igObject> UnkObjRef;
 
 /* A list object: its count at virtual 0x54, an item at 0x58; the entries' object at 0xB4
@@ -53,10 +55,15 @@ public:
     /* 0x20 */ u32 flags;
     /* 0x24 */ u32 owner;
     /* 0x28 */ u16 wait;
-    /* 0x2A */ char pad2A[0x1E];
+    /* 0x2A */ char pad2A[2];
+    /* 0x2C */ void *file; /* the opened memory file (clip_load_data) */
+    /* 0x30 */ u8 active; /* the render request: 2 = load (clip_load_data) */
+    /* 0x31 */ char pad31[3];
+    /* 0x34 */ Clip *self;
+    /* 0x38 */ char name[0x10]; /* "mdl%08x" of the clip address */
     /* 0x48 */ RefArray *refs;
     /* 0x4C */ s32 unk4C;
-    /* 0x50 */ char pad50[4];
+    /* 0x50 */ igMetaObject *(*proxy)(); /* igFile's abstract proxy before the memory file */
     /* 0x54 */ void *data;
     Clip();
     ~Clip();
