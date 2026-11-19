@@ -3031,3 +3031,48 @@ script_op_4157B0_44	script_op_actor_place_on_cell	function	read22	puts actor op[
 script_op_4157B0_54	script_op_actor_flag_set	function	read22	flag_set or flag_clear (op[1]) of flag 0x160 + actor op[0]
 # orchestrator, 2026-11-20 (from read24's hand-off)
 ScriptState.unk94	value	field	read24	the word a script thread sets and waits on (ScriptThread.value is the same word of a saved state)
+# read23, 2026-11-20
+func_00365C60	board_actors_update_shadows	function	read23	places each board actor's second stage entry 0.2 above the cell under it, hides it over kind cells, sizes it by height (shadow: likely, see comment)
+func_00366400	board_cell_world_height	function	read23	1.25f * cells[x + y * w].height as int
+func_00366460	board_edit_overlays_rebuild	function	read23	script_op_415F10_10 (debug editor): kind 8 refs 0x58/0x60/0x64/0x68 from cells flagged 0x8000/0x1000/0x2000 via func_003690F0
+func_00366960	board_cells_rect_set_flags	function	read23	ORs bits into (or ANDs with) the flags of a cell rectangle between two cell indices
+func_00366A90	board_marked_cells_raise	function	read23	cells with flag 0x2000 get height += amount within -99..99, copied to the shown grid
+func_00366EC0	board_marked_cells_set_id	function	read23	cells with flag 0x2000 get the id, board and shown grid
+func_00366F30	board_sort_cells_by_height	function	read23	bubble sort of cell indices by height; game23's board_sortCellsByHeight in snake case
+func_00366FC0	board_quad_color_none	function	read23	four RGBA colours all 0
+func_00367010	board_quad_color_green	function	read23	four RGBA colours 0,F0,40,80
+func_00367060	board_quad_color_green2	function	read23	four RGBA colours 0,F0,40,80 (same as func_00367010, other callers)
+func_003670B0	board_quad_color_blue	function	read23	four RGBA colours 0,40,F0,40
+func_00367100	board_quad_color_dark_green	function	read23	four RGBA colours 0,60,0,40
+func_00367150	board_quad_color_grey	function	read23	four RGBA colours 60,60,60,20
+func_003671A0	board_digit_uv	function	read23	uv of the tens or units digit in a 128-wide texture, 13-px cells, widths D_00416570
+func_00367350	board_hex_digit_uv	function	read23	uv of nibble 0-3 of a 16-bit value in the same digit texture
+func_003674E0	board_highlight_build	function	read23	returns the highlight geometry board_highlight_rebuild/show hand to g_scene (handbook Highlights)
+func_003690F0	board_flagged_cells_build	function	read23	geometry of the cells whose flags have the mask, sorted by height, digit uvs; debug editor overlays
+func_00369D30	board_cell_geometry_update	function	read23	per-cell geometry (group84): vertex height 1.25 * cell height, alpha from func_00366360 or flag 0x42D (gamefree15)
+func_0036A5B0	board_cell_tile_at	function	read23	tile number (tileIndex) of cell (x, y)
+func_0036A610	board_cell_solid_at	function	read23	func_0036BE80 on cell (x, y)'s id
+func_0036A6A0	board_cell_side_value	function	read23	D_0041BE60[tile][side] + g_cell_bonus[cell][side]
+func_0036A710	board_cell_side_value_add	function	read23	adds to g_cell_bonus[cell][side] keeping the sum within 0..100
+func_0036A820	board_cell_side_value_at	function	read23	func_0036A6A0 by (x, y)
+func_0036A8B0	board_cell_side_value_add_at	function	read23	func_0036A710 by (x, y)
+func_0036AA20	board_tile_side_bonus	function	read23	D_004206D0[tile][side] + D_00492458[side], 0 when none, kept >= 0
+func_0036AAD0	board_timer_step	function	read23	called per board timer while its count is above 1 (script_op_4243C0_78); changes cell values (func_0036A710/A8B0)
+func_0036BE80	board_tile_solid	function	read23	TileDef.solid of the cell id's tile
+func_0036C000	board_tile_kind	function	read23	TileDef.kind of the cell id's tile
+func_0036C050	board_cell_kind	function	read23	TileDef.kind of g_board cell index's tile
+func_0036C0B0	board_cell_kind_at	function	read23	TileDef.kind of g_board cell (x, y)'s tile
+func_0036C1C0	board_cell_effect_start	function	read23	script_op_board_cell_effect's work at a cell, with g_camera (not read in detail)
+func_0036C6F0	cam_anims_reset	function	read23	zeroes all 6 g_cam_anims, clip slots -1, index -1
+func_0036C770	cam_anim_set_clip	function	read23	puts a stage clip and its animation in a clip slot of the current node's g_cam_anims entry
+func_0036CD80	cam_anim_clear_clips	function	read23	frees one clip slot or all 16 (index < 0); camera_set_state(0, 0) when it was playing
+func_0036CED0	cam_anim_is_done	function	read23	pos past end (or start when speed < 0), flag 8 clear; game23's camAnim_isDone in snake case
+func_0036CFD0	cam_anim_set_end	function	read23	end = seconds frames at 60/s in ns, within length
+func_0036D560	cam_anim_step	function	read23	pos += frame time * speed / 1000; loops (flag 1), clamps, chains to next slot (flag 8)
+func_0036D760	cam_anim_play	function	read23	starts a clip slot with speed and flags, camera handler func_0036DA40; game23's camAnim_play in snake case
+func_0036D8E0	cam_anim_start	function	read23	cam_anim_play with speed 1000 and flags 0
+func_0036DA40	camera_state_anim	function	read23	camera handler set by cam_anim_play: steps (func_0036D560) and applies the node's animation; like camera_state_follow_marker
+D_004206D0	g_tile_side_bonus	data	read23	per tile type, per side bonus read by func_0036AA20/func_0036AA70 and actor_element_bonus
+D_0041BE60	g_tile_side_value	data	read23	per tile, per side base value of a cell (func_0036A6A0), g_cell_bonus adds to it
+D_00492458	g_side_bonus	data	read23	per side amount func_0036AA20 adds to g_tile_side_bonus; cleared with g_cell_bonus by script_op_4243C0_78
+func_0036C930	cam_anim_load_clips	function	read23	multi-step: starts stage clips (stage_start_clip_data), waits, fills free g_cam_anims clip slots with their animations
