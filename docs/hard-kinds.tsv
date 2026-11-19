@@ -244,7 +244,7 @@ game/game_32E630	func_0032EF00,func_0032F580,func_0032FEF0,func_00330240,func_00
 game/game_32E630	__dt__5TrackFv	slot		255
 game/game_32E630	scene_build	compiler	11	256
 game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
-game/game_3D3290 (`func_003C4080`: game/game_3BC880)	func_003C4080,card_save_reset,card_sum_write,card_sum_check	struct		258
+game/game_3D3290 (`ai_weigh_attack_criteria`: game/game_3BC880)	ai_weigh_attack_criteria,card_save_reset,card_sum_write,card_sum_check	struct		258
 game/game_3D3290 (`board_square_colour`: game/game_3BC880)	board_square_colour,card_play_time_start,card_play_time_stop	type		259
 game/game_3D3290	card_cmd_create	struct		260
 game/game_35A5E0	board_init	compiler	11	261
@@ -267,16 +267,16 @@ game/game_31DE60	light_set_rect,light_set_color,light_set_alpha,light_set_blend,
 game/game_31DE60	scene_lights_reset	struct		278
 game/game_31DE60	sprite_init	compiler	11	279
 game/game_31DE60	layer2d_draw_unit_batch,layer2d_draw_wave_unit,func_0031F1A0,func_00320A10,sprite_draw	struct		280
-game/game_3BC880	func_003C1750,func_003C17F0,func_003C2690,func_003C2790	compiler	7	281
-game/game_3BC880	func_003C1980,func_003C1CE0,func_003C1E90,func_003C2050,func_003C22A0,func_003C24C0,func_003C28A0	compiler	7	282
-game/game_3BC880	func_003C2F20,func_003C3030,func_003C3130,func_003C31E0,func_003C3730	compiler	7	283
-game/game_3BC880	func_003C35D0,ai_reset,ai_weigh_criteria	compiler	7	284
-game/game_3BC880	func_003C5880,func_003C5980	type		285
+game/game_3BC880	ai_crit10_score,ai_crit11_score,ai_crit25_score,ai_crit26_score	compiler	7	281
+game/game_3BC880	ai_crit16_value,ai_crit20_score,ai_crit21_score,ai_crit22_score,ai_crit23_value,ai_crit24_score,ai_crit27_score	compiler	7	282
+game/game_3BC880	ai_crit38_score,ai_crit39_score,ai_crit40_score,ai_crit41_score,ai_crit49_score	compiler	7	283
+game/game_3BC880	ai_crit48_score,ai_reset,ai_weigh_criteria	compiler	7	284
+game/game_3BC880	ai_dist_own_master,ai_dist_enemy_master	type		285
 game/game_38C400	func_00393370,func_00393540	compiler	3	286
 game/game_3A63C0	script_op_4243C0_43	colour		287
 game/game_3A63C0	script_op_4243C0_58	type		288
-game/game_3BC880	func_003CC4C0	sched		289
-game/game_3BC880	func_003BE560	compiler	1	290
+game/game_3BC880	ai_enemy_reach_steps	sched		289
+game/game_3BC880	ai_terrain_element	compiler	1	290
 game/game_317E20	scene_build_render_lists	type		291
 game/game_317E20	scene_prefix_textures	struct		292
 game/game_317E20	scene_node_set_depth_off	struct		293
@@ -429,7 +429,7 @@ game/game_2F5850	script_op_416070_23,script_op_416070_24	compiler	3	440
 game/game_2F5850	script_op_416070_26	struct		441
 game/game_2F5850	script_op_416070_13	struct		442
 game/game_2F5850	script_op_4160F0_0	compiler	1	443
-game/game_3BC880	func_003C2690,func_003C3030	colour		444
+game/game_3BC880	ai_crit25_score,ai_crit39_score	colour		444
 game/game_3B1960	script_op_424660_26	colour		445
 game/game_2CF6A0	script_op_4155F0_13,script_op_4155F0_15	compiler	20	446
 game/game_2CF6A0	script_op_4155F0_16,script_op_4155F0_20	struct		447
@@ -642,7 +642,7 @@ game/game_373860	func_003771E0	struct		653
 game/game_373860	func_00377720	slot		654
 game/game_373860	func_003775E0,func_00377DB0	colour		655
 game/game_2B2C00	func_002B62B0	slot		656
-game/game_2E7D50	script_op_415F10_21	struct		657
+game/game_2E7D50	script_op_board_clear_heights	struct		657
 game/game_2FC0B0	func_002FFBC0	slot		658
 game/game_300F70	func_00302BD0	slot		659
 game/game_300F70	func_003039A0	slot		660
@@ -650,7 +650,7 @@ game/game_3B8680	func_003B8EC0	compiler	33	661
 game/game_39B9F0	script_op_424320_14	struct		662
 game/game_39B9F0	func_003A4B30	compiler	33	663
 game/game_2AFC10	func_002B12F0	sched		664
-game/game_2E7D50	script_op_415F80_1	slot		665
+game/game_2E7D50	script_op_card_error_jump	slot		665
 game/game_37E970	script_op_4174A0_26	slot		666
 game/game_2B2C00	func_002B6480	sched		667
 game/game_2AFC10	func_002AFEB0	sched		668
@@ -683,9 +683,9 @@ game/game_300F70	func_00303C40	type		694
 game/game_2A7270	func_002A89A0	slot		695
 alchemy/alchemy_1DDC30	func_001FCA40	sched		696
 alchemy/alchemy_1911B0	vfunc10C__19igPsx2VisualContextFv	struct		697
-game/game_3BC880	func_003C1E90,func_003C35D0	compiler	4	698
-game/game_3BC880	func_003C24C0	struct		699
-game/game_3BC880	func_003C4080	struct		700
+game/game_3BC880	ai_crit21_score,ai_crit48_score	compiler	4	698
+game/game_3BC880	ai_crit24_score	struct		699
+game/game_3BC880	ai_weigh_attack_criteria	struct		700
 game/game_2AFC10	func_002B0870	struct		701
 game/game_2C3500	script_op_415470_7	compiler	19	702
 game/game_2C3500	script_op_415470_4	slot		703
@@ -694,7 +694,7 @@ game/game_37E970	script_op_4174A0_38	colour		705
 game/game_38C400	func_00396DE0	slot		706
 game/game_3B1960	script_op_424B70_4	compiler	19	707
 game/game_3B1960	script_op_424660_13	colour		708
-game/game_2E7D50	func_002F28F0	colour		709
+game/game_2E7D50	script_op_weighted_random_jump	colour		709
 game/game_3B8680	func_003BAAB0	colour		710
 game/game_37E970	script_op_4594B0_13	type		711
 game/game_3A63C0	script_op_4243C0_62	compiler	33	712
@@ -712,9 +712,9 @@ game/game_3B8680	func_003B8C70	struct		723
 game/game_3A63C0	script_op_4243C0_63	slot		724
 game/game_337FF0	func_00338D70	sched		725
 game/game_2B7750	func_002B8150	slot		726
-game/game_2E7D50	script_op_415F80_4	colour		727
-game/game_2E7D50	script_op_415F80_5	slot		728
-game/game_2E7D50	script_op_415F80_6	colour		729
+game/game_2E7D50	script_op_card_load_battle	colour		727
+game/game_2E7D50	script_op_card_save_battle	slot		728
+game/game_2E7D50	script_op_card_scan_files	colour		729
 alchemy/alchemy_25BE10 (ps2l2)	func_0025F2C0	struct		730
 alchemy/alchemy_25BE10 (ps2l2)	func_002611A0	sched		731
 alchemy/alchemy_246400 (ps2l2)	func_0024D270	type		732
@@ -824,7 +824,7 @@ game/game_337FF0	func_0033C2C0	struct		836
 game/game_33D360	func_003406A0	slot		837
 game/game_3A63C0	script_op_4243C0_55	type		838
 game/game_2C3500	script_op_415500_9	sched		839
-game/game_2E7D50	script_op_415F80_20	sched		840
+game/game_2E7D50	script_op_context_restore	sched		840
 game/game_3B1960	script_op_424660_9	sched		841
 game/game_36EB00	func_003722A0,func_00372750	struct		847
 game/game_3D3290	card_buffer_free	struct		848
@@ -846,7 +846,7 @@ game/game_317E20	mem_pools_init,mem_set_resource_pool	struct		863
 game/game_317E20	layer2d_model_release	struct		864
 game/game_317E20	layer2d_model_delete	struct		865
 game/game_2E7D50	func_002F57F0	struct		866
-game/game_2E7D50	script_op_415F80_18	struct		867
+game/game_2E7D50	script_op_msg_load_files	struct		867
 game/game_300F70	func_00306430	struct		868
 game/game_300F70	func_003059B0	struct		869
 game/game_300F70	func_00309B60	struct		870
@@ -992,14 +992,14 @@ game/game_2D9980	script_op_4157B0_31	struct		1014
 game/game_2FC0B0	func_00300B60	struct		1015
 game/game_3A63C0	script_op_4243C0_64	struct		1016
 game/game_353BD0 (gamebig3)	func_00359380	struct		1017
-game/game_2E7D50	script_op_415F10_6	struct		1018
+game/game_2E7D50	script_op_edit_board_size	struct		1018
 game/game_2E2C60	script_op_415E10_21	struct		1019
 game/game_2D2310	script_op_4157B0_15	struct		1020
 game/game_353BD0 (gamebig6)	func_003543B0	struct		1021
 game/game_2A7270	debugfont_create_quads	struct		1022
 game/game_38C400 (gamebig7)	func_00390F30	struct		1023
 game/game_3B1960	script_op_424660_8	struct		1024
-game/game_2E7D50	func_002F1650	struct		1025
+game/game_2E7D50	script_op_battle_init	struct		1025
 game/game_37E970 (gamebig10)	script_op_4594B0_12	struct		1026
 game/game_378090	script_op_417480_4	struct		1027
 game/game_378090	script_op_417480_2	struct		1028

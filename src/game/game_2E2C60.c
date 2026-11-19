@@ -43,7 +43,7 @@ extern u32 D_004FEAA8[];
 extern UnkActor D_00502DB0;
 extern s16 D_00504090;
 extern Board *g_board;
-extern UnkAI *g_battle_ai;
+extern BattleAI *g_battle_ai;
 extern u8 D_005097C1[];
 extern u8 D_005097C2[];
 extern u8 D_005097C3[];
@@ -69,7 +69,7 @@ s32 func_0032D150(UnkActor *actor, UnkActor *target);
 s32 func_0032DE20(s32 arg0);
 void actor_remove(s32 arg0);
 s32 actor_resolve_code(s32 code, s32 start);
-s32 func_003BEF40(UnkAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
+s32 func_003BEF40(BattleAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
 void func_002FED90(s32 arg0, s32 arg1);
 
 s32 script_op_4410D0_114(void); s32 script_op_4410D0_115(void); s32 script_op_4410D0_116(void); s32 script_op_4410D0_117(void);
@@ -658,7 +658,7 @@ s32 script_op_ai_reset(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        UnkAIParam *param = &g_battle_state.ai.params[i];
+        AISettings *param = &g_battle_state.ai.params[i];
 
         param->kind = 0;
         param->byte1 = 0;

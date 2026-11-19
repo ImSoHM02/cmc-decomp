@@ -1036,7 +1036,7 @@ extern "C" void pad_vibrate(UnkTimedObj *obj, s32 index, s64 delay, s32 value) {
     }
 }
 
-/* Called each frame and by func_002F2710 with the two pad records g_pads and D_004866A8;
+/* Called each frame and by script_op_scene_rebuild with the two pad records g_pads and D_004866A8;
  * its role is not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA810);
 

@@ -5,38 +5,38 @@
 
 /* The battle AI (docs/game-engine.md, "Battle AI"; unit game_3BC880). */
 
-/* A move the AI considers (8 bytes, from 0xFC0 in UnkAI). */
-typedef struct UnkAIMove {
+/* A move the AI considers (8 bytes, from 0xFC0 in BattleAI). */
+typedef struct AIMove {
     /* 0x00 */ u8 actor;
     /* 0x01 */ u8 target;
     /* 0x02 */ s8 x;
     /* 0x03 */ s8 z;
     /* 0x04 */ u16 flags; /* 1 live, 4 an attack on target, 0x10 excluded */
-    /* 0x06 */ u16 score; /* set by criterion 16 (func_003C1980) */
-} UnkAIMove;
+    /* 0x06 */ u16 score; /* set by criterion 16 (ai_crit16_value) */
+} AIMove;
 
 /* The AI state at g_battle_ai (ai_reset clears it): a list of up to 32 actor indices at 0x00
- * (func_003BC9F0) with a value each at 0x40 (ai_eval_criterion), 53 criterion scores per actor
+ * (ai_select_actors) with a value each at 0x40 (ai_eval_criterion), 53 criterion scores per actor
  * from 0x80, the candidate moves from 0xFC0 and the summary fields ai_reset fills. */
-typedef struct UnkAI {
-    /* 0x0000 */ s16 actorIds[32]; /* the actors func_003BC9F0 selects, then 0xFFFF */
+typedef struct BattleAI {
+    /* 0x0000 */ s16 actorIds[32]; /* the actors ai_select_actors selects, then 0xFFFF */
     /* 0x0040 */ s16 values[32];
     /* 0x0080 */ s16 scores[32][53];
     /* 0x0DC0 */ char pad0DC0[0x200];
-    /* 0x0FC0 */ UnkAIMove moves[1024];
+    /* 0x0FC0 */ AIMove moves[1024];
     /* 0x2FC0 */ u16 moveCount;
     /* 0x2FC2 */ u16 unk2FC2;
     /* 0x2FC4 */ s16 masterElement; /* element of actor 16, side 1's master (D_00500F66) */
-    /* 0x2FC6 */ s16 terrainElement; /* the board's strongest terrain element (func_003BE560) */
+    /* 0x2FC6 */ s16 terrainElement; /* the board's strongest terrain element (ai_terrain_element) */
     /* 0x2FC8 */ s16 fieldElement; /* the best of D_004206D0[vars.unk14E], the field's element row */
     /* 0x2FCA */ s16 liveCount1; /* side 1's live actors with info bit 3 and not bit 4 */
     /* 0x2FCC */ s16 liveCount0; /* the same count for side 0 */
-    /* 0x2FCE */ char pad2FCE[6]; /* func_003BC880 allocates 0x2FD4 bytes */
-} UnkAI;
+    /* 0x2FCE */ char pad2FCE[6]; /* ai_create allocates 0x2FD4 bytes */
+} BattleAI;
 
 /* An actor's AI settings in g_battle_state (0x2E bytes from 0x948): a kind (0x10-0x13,
  * ai_weigh_criteria), the level nibble that gates most handlers, and an argument. */
-typedef struct UnkAIParam {
+typedef struct AISettings {
     /* 0x00 */ u8 kind;
     /* 0x01 */ u8 byte1;
     /* 0x02 */ u8 byte2;
@@ -53,17 +53,17 @@ typedef struct UnkAIParam {
     /* 0x2B */ u8 orderB;
     /* 0x2C */ u8 valueA;
     /* 0x2D */ u8 valueB;
-} UnkAIParam;
+} AISettings;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /* Scores criterion `criterion` for every live actor with the handler tables, times `weight`. */
-void ai_eval_criterion(UnkAI *ai, s32 criterion, s32 weight);
-void ai_reset(UnkAI *ai);
-void func_003C3BD0(UnkAI *ai);
-s32 ai_weigh_criteria(UnkAI *ai);
+void ai_eval_criterion(BattleAI *ai, s32 criterion, s32 weight);
+void ai_reset(BattleAI *ai);
+void func_003C3BD0(BattleAI *ai);
+s32 ai_weigh_criteria(BattleAI *ai);
 
 #ifdef __cplusplus
 }

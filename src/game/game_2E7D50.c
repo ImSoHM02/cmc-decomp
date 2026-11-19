@@ -28,7 +28,7 @@ extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 fl
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" void func_00339460(StageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> func_00361BA0(void *size);
-/* A saved copy of the battle state block (0x2868 bytes; script_op_415F80_5 and script_op_4174A0_40 copy it
+/* A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_4174A0_40 copy it
  * whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). */
 typedef struct UnkBattleSave {
     /* 0x000 */ char pad000[0x158];
@@ -40,7 +40,7 @@ extern "C" s64 D_0048FF38;
 
 extern "C" s32 card_is_idle(void);
 
-/* A saved script context at D_00492460 (script_op_415F80_19): the battle state block, the script's
+/* A saved script context at g_script_saved (script_op_context_save): the battle state block, the script's
  * call stack, its current position as a pointer and the stack depth. */
 /* The first 0x198 bytes of the battle state block (battle.h's UnkBattleState). */
 typedef struct UnkBattleHead {
@@ -55,12 +55,12 @@ typedef struct UnkBattleHead {
     /* 0x185 */ u8 unk185;
     /* 0x186 */ char pad186[0x12];
 } UnkBattleHead;
-typedef struct UnkScriptSave {
+typedef struct ScriptSave {
     /* 0x000 */ UnkBattleHead battle;
     /* 0x198 */ u8 *stack[16];
     /* 0x1D8 */ u8 *code;
     /* 0x1DC */ u16 depth;
-} UnkScriptSave;
+} ScriptSave;
 /* A board cell (view of board.h's BoardCell, 16 bytes). */
 typedef struct UnkCell2E7 {
     /* 0x00 */ char pad00[0xC];
@@ -76,7 +76,7 @@ typedef struct UnkBoard2E7 {
     /* 0x34 */ char pad34[0x10];
     /* 0x44 */ u8 unk44;
     /* 0x45 */ char pad45[0x93];
-    /* 0xD8 */ s32 slot; /* a stage entry slot (script_op_415F10_18) */
+    /* 0xD8 */ s32 slot; /* a stage entry slot (script_op_board_stage_rebuild) */
 } UnkBoard2E7;
 typedef struct UnkFlags122 {
     /* 0x000 */ char padF122[0x122];
@@ -116,11 +116,11 @@ s32 script_op_415ED0_1(void);
 s32 script_op_415ED0_2(void);
 s32 func_002E8AE0(void);
 s32 script_op_415F70_2(void);
-s32 script_op_415F80_10(void);
+s32 script_op_card_save_reset(void);
 void card_buffer_free(void);
 s32 card_queue(s32 cmd, s32 arg);
 void card_reset(void);
-s32 script_op_415F80_15(void);
+s32 script_op_play_time_reset(void);
 
 }
 
@@ -172,7 +172,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E7DF0);
  * 0x4000 loads file regs[1] of group 4 into the script's buffer and, with op[0] set, jumps to
  * script regs[2] & 0x7F of it, else stores the choice in variable 8; 0x2000 jumps by op[4..3]
  * (a jump to 0 keeps the window). The window closes at step 9. */
-extern "C" s32 func_002E85E0(void) {
+extern "C" s32 script_op_script_select(void) {
     s32 handle = g_script_data.regs[0].w;
     s32 file = g_script_data.regs[1].w;
     s32 script = g_script_data.regs[2].w;
@@ -302,7 +302,7 @@ extern "C" s32 func_002E85E0(void) {
 }
 
 /* Script opcode: calls handler g_script_data.args[0] of jtbl_00415F00 (0 resets the registers,
- * 2 is func_002E9000, which places a card actor) and returns its result. */
+ * 2 is script_op_actor_create, which places a card actor) and returns its result. */
 s32 func_002E8AE0(void) {
     return jtbl_00415F00[g_script_data.args[0]]();
 }
@@ -324,7 +324,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F00_1);
 
 /* Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current
  * actor: slots 0 and 16 take the fixed id 0x115. regs[1]: the load result; regs[2]: the side. */
-extern "C" s32 func_002E9000(void) {
+extern "C" s32 script_op_actor_create(void) {
     UnkActor *actor;
     s32 slot = g_script_data.regs[4].b;
     UnkBattleCard *card = &g_battle_state.cards[slot];
@@ -403,7 +403,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_5);
  * of the board's current size into D_0049B948/D_0049B950; step 1 toggles which one the pad
  * changes (0xA0), changes it by one (0x10 up, 0x40 down; ten with 0x800 held, kept in 1..99)
  * and redraws window 0 with both, sets the size on 0x4000 and leaves on 0x2000. */
-extern "C" s32 script_op_415F10_6(void) {
+extern "C" s32 script_op_edit_board_size(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[0];
     UnkBattleSide *side = g_battle_mgr->sides[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
@@ -501,7 +501,7 @@ extern "C" s32 script_op_415F10_6(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_6);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_board_size);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_7);
@@ -757,7 +757,7 @@ extern "C" s32 script_op_415F10_17(void) {
 
 /* Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on
  * func_00361BA0's list for the board's size record. */
-extern "C" s32 script_op_415F10_18(void) {
+extern "C" s32 script_op_board_stage_rebuild(void) {
     stage_entry_stop(g_stage, g_board->slot);
     g_board->slot = stage_entry_create_list(g_stage, -1, g_board->unk44, 0,
                                      func_00361BA0(g_board->sizes[0]));
@@ -781,7 +781,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_20);
 #ifdef NON_MATCHING
 /* Script opcode: clears the height of every board cell (hard-functions.md: the game copies
  * the loop test above the loop and leaves a nop after it). */
-extern "C" s32 script_op_415F10_21(void) {
+extern "C" s32 script_op_board_clear_heights(void) {
     s32 i;
     for (i = 0; i < g_board->sizes[g_board->size][0] * g_board->sizes[g_board->size][1]; i++) {
         g_board->cells[i].height = 0;
@@ -789,7 +789,7 @@ extern "C" s32 script_op_415F10_21(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_21);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_board_clear_heights);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_22);
@@ -831,8 +831,8 @@ s32 script_op_415F70_2(void) {
 /* Battle opcode (sub-opcode g_script_data.args[0]): sets up the debug duel. 0 sets the duel
  * defaults (two duelists named "MILLENARY SYMBOL", 500 points each) and the settings bits, 1
  * clears the battle state block first, 2 only clears it; then sets flag 0x4DC and clears 0x4A7. */
-extern "C" s32 func_002F1650(void) {
-    extern UnkScriptSave D_00492460;
+extern "C" s32 script_op_battle_init(void) {
+    extern ScriptSave g_script_saved;
     s32 off = 0;
 
     s32 step = g_script_data.args[0];
@@ -949,7 +949,7 @@ extern "C" s32 func_002F1650(void) {
         memset(D_00490CE8, 0, 0xAF0);
         memset(g_cell_bonus, 0, 0xC80);
         memset(D_00492458, 0, 8);
-        memset(&D_00492460, 0, 0x1E0);
+        memset(&g_script_saved, 0, 0x1E0);
         g_battle_state.vars.unk186 = 0;
         g_battle_state.vars.unk187 = 0x80;
         g_battle_state.vars.unk0 = 500;
@@ -1049,7 +1049,7 @@ extern "C" s32 func_002F1650(void) {
         memset(D_00490CE8, 0, 0xAF0);
         memset(g_cell_bonus, 0, 0xC80);
         memset(D_00492458, 0, 8);
-        memset(&D_00492460, 0, 0x1E0);
+        memset(&g_script_saved, 0, 0x1E0);
         g_battle_state.vars.unk158 = 0;
     }
     flag_set(0x4DC);
@@ -1057,12 +1057,12 @@ extern "C" s32 func_002F1650(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F1650);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_battle_init);
 #endif
 
 /* Script opcode: changes the game flag in the first operand by its top bits: below 0x8000
  * clears it, 0x8000-0xBFFF sets it, 0xC000 and up toggles it. Returns 1. */
-extern "C" s32 func_002F2300(void) {
+extern "C" s32 script_op_flag_change(void) {
     s32 flag = (u16)((g_script_data.args[1] << 8) + g_script_data.args[0]);
 
     if (flag >= 0xC000) {
@@ -1077,7 +1077,7 @@ extern "C" s32 func_002F2300(void) {
 
 /* Script opcode: stores the operand value in the count-bit game number at the first flag
  * (flag_set_number). Returns 1. */
-extern "C" s32 func_002F2380(void) {
+extern "C" s32 script_op_flag_set_number(void) {
     flag_set_number((u16)((g_script_data.args[2] << 8) + g_script_data.args[1]), g_script_data.args[0],
                   (u16)((g_script_data.args[4] << 8) + g_script_data.args[3]));
     return 1;
@@ -1085,7 +1085,7 @@ extern "C" s32 func_002F2380(void) {
 
 /* Script opcode: increments the game number at the first flag when the operand has bit 15,
  * else decrements it (flag_inc_number, flag_dec_number). Returns 1. */
-extern "C" s32 func_002F23E0(void) {
+extern "C" s32 script_op_flag_inc_dec_number(void) {
     s32 first = (u16)((g_script_data.args[2] << 8) + g_script_data.args[1]);
     s32 count = g_script_data.args[0];
 
@@ -1099,7 +1099,7 @@ extern "C" s32 func_002F23E0(void) {
 
 /* Script opcode: jumps to the s16 operand when the game flag in the first operand is clear
  * (bit 15 set: when it is set). */
-extern "C" s32 func_002F2450(void) {
+extern "C" s32 script_op_flag_jump(void) {
     u16 flag = (g_script_data.args[1] << 8) + g_script_data.args[0];
 
     if (flag >= 0x8000) {
@@ -1120,7 +1120,7 @@ extern "C" s32 func_002F2450(void) {
 /* Script opcode: compares the game value in the second operand (its low 14 bits) with the
  * third, the top two bits picking the test (bits 14-15: 0 equal, 1 different, 2 above,
  * 3 below; the game value against the third), and jumps to the s16 operand when it holds. */
-extern "C" s32 func_002F2500(void) {
+extern "C" s32 script_op_flag_compare_jump(void) {
     s32 value = (u16)((g_script_data.args[4] << 8) + g_script_data.args[3]);
     s32 id = (u16)((g_script_data.args[2] << 8) + g_script_data.args[1]);
     s32 result = (u16)flag_get_number(id & 0x3FFF, g_script_data.args[0]);
@@ -1151,7 +1151,7 @@ extern "C" s32 rand_n(s32 range);
 
 /* Script opcode: counts the u16 entries after the operand up to the 0xFFFF end, picks one with
  * rand_n and jumps by its s16 offset. */
-extern "C" s32 func_002F2640(void) {
+extern "C" s32 script_op_random_jump(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 count = 0;
     s32 i = 0;
@@ -1189,7 +1189,7 @@ extern "C" s64 D_00493380;
 /* Multi-step opcode (g_script_data.step): step 0 calls five subsystem routines and stage_entry_stop_chain
  * on the 256 stage slots, step 1 waits until no clip has flags bit 0, step 7 calls the seven
  * matching routines in reverse order; returns 0x81 at step 8. */
-extern "C" s32 func_002F2710(void) {
+extern "C" s32 script_op_scene_rebuild(void) {
     s32 i;
     u16 step = g_script_data.step;
 
@@ -1256,7 +1256,7 @@ s32 script_jump_table(s32 arg0, s32 arg1);
  * up to a weight of 0xFFFF; one is picked by rand_n over the total and branched to
  * through script_jump_table (operand size 3). The second loop stops on the running sum reaching
  * 0xFFFF, not on the end marker, as the game does (hard-functions.md: registers only). */
-extern "C" s32 func_002F28F0(void) {
+extern "C" s32 script_op_weighted_random_jump(void) {
     u8 *p;
     s32 w;
     s32 total;
@@ -1298,12 +1298,12 @@ extern "C" s32 func_002F28F0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F28F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_weighted_random_jump);
 #endif
 
 /* Script opcode: jumps to the s32 operand when the game flag in the first operand is clear
  * (bit 15 set: when it is set). */
-extern "C" s32 func_002F29D0(void) {
+extern "C" s32 script_op_flag_jump_far(void) {
     u16 flag = (g_script_data.args[1] << 8) + g_script_data.args[0];
 
     if (flag >= 0x8000) {
@@ -1332,7 +1332,7 @@ extern "C" s32 func_002F2AA0(void) {
  * operand 1. Each wait step goes back on error 1, turns error 6 into 8 when the card has less
  * than 0x115 free, and ends on errors 0, 2 and 11; step 1 keeps the error in unk020, step 3
  * ends when the error is below it and marks a repeated error 8 with bit 4. */
-extern "C" s32 script_op_415F80_0(void) {
+extern "C" s32 script_op_card_find_save(void) {
     switch (g_script_data.step) {
     case 0:
     case 4:
@@ -1420,7 +1420,7 @@ extern "C" s32 script_op_415F80_0(void) {
 /* Script opcode: walks the 3-byte entries (a u16 offset, a key) to the one whose key is the
  * card manager's error or 0xFF, and jumps by its offset (hard-functions.md: block layout and
  * the nop after a call block). */
-extern "C" s32 script_op_415F80_1(void) {
+extern "C" s32 script_op_card_error_jump(void) {
     s32 key = g_card_manager.error;
     for (;;) {
         u8 *op = &g_script_data.code[g_script_data.pos];
@@ -1434,12 +1434,12 @@ extern "C" s32 script_op_415F80_1(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_1);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_error_jump);
 #endif
 
 /* Battle opcode: step 0 runs command 2 of game_3D3290's queue; step 1 waits for it and goes on
  * by the card manager's error (0 becomes 1; 7 runs command 3 and moves to step 2); step 2 waits. */
-extern "C" s32 script_op_415F80_2(void) {
+extern "C" s32 script_op_card_format_if_needed(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -1473,7 +1473,7 @@ extern "C" s32 script_op_415F80_2(void) {
 }
 
 /* Battle opcode: step 0 runs command 4 of game_3D3290's queue; step 1 waits for it. */
-extern "C" s32 script_op_415F80_3(void) {
+extern "C" s32 script_op_card_unformat(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -1495,7 +1495,7 @@ extern "C" s32 script_op_415F80_3(void) {
 /* Battle opcode: step 0 runs card command 2, step 1 command 8 for record unk010 once it is done,
  * step 2 copies that record (record unk010 % 3 of the card buffer, past its first word) over
  * the battle state, error 5 when its round byte is 0xFF. Any card error ends the opcode. */
-extern "C" s32 script_op_415F80_4(void) {
+extern "C" s32 script_op_card_load_battle(void) {
     switch (g_script_data.step) {
     case 0:
         if (g_card_manager.error != 0) {
@@ -1536,16 +1536,16 @@ extern "C" s32 script_op_415F80_4(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_4);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_load_battle);
 #endif
 
-/* Draft kept out of the build (equiv_check WARN on the unrolled stores; the body is in commit ddc97346, game101; hard-functions.md): the card-error returns' blocks (as script_op_415F80_4), the
+/* Draft kept out of the build (equiv_check WARN on the unrolled stores; the body is in commit ddc97346, game101; hard-functions.md): the card-error returns' blocks (as script_op_card_load_battle), the
  * switch bodies' placement and the game's 8-way unrolled loops. Battle opcode: saves the battle
  * state to card record unk010 (file unk010 / 3): checks the file's records (command 12 for an
  * empty file, else 8), formats it on error 2 or 6, restores the saved state for flag 0x445
  * (2 or 3), writes the record and its save-image entry, then rewrites the save image around
  * command 9 with the file's rounds set aside (steps 5-7). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_5);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_save_battle);
 
 extern "C" {
 extern s32 D_0049BB38;
@@ -1559,7 +1559,7 @@ void card_sum_write(void *dst, void *src, u32 size);
 /* NonMatching (docs/hard-functions.md): step 5's register choice. Battle opcode: loads the
  * card pack, runs card commands 2 and 6, formats an unformatted card file (error 6), then reads
  * the 27 card files three records at a time into the save image's 0x50-byte entries. */
-extern "C" s32 script_op_415F80_6(void) {
+extern "C" s32 script_op_card_scan_files(void) {
     void *pack;
     s32 i;
     s32 off;
@@ -1665,12 +1665,12 @@ extern "C" s32 script_op_415F80_6(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_6);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_scan_files);
 #endif
 
 /* Battle opcode: step 0 runs card commands 2 and 6; step 1 waits for them and turns error 6
  * into 8 when the card has less than 0x115 free. */
-extern "C" s32 script_op_415F80_7(void) {
+extern "C" s32 script_op_card_read_save(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -1695,7 +1695,7 @@ extern "C" s32 script_op_415F80_7(void) {
 }
 
 /* Script opcode: queues card command 1 (no port) and frees the card file buffer; returns 0x81. */
-extern "C" s32 script_op_415F80_8(void) {
+extern "C" s32 script_op_card_close(void) {
     card_reset();
     card_queue(1, 0);
     card_buffer_free();
@@ -1708,7 +1708,7 @@ extern "C" s32 script_op_415F80_9(void) {
 
 /* Script opcode: resets the save image's entries (card_save_reset) and the card manager's save
  * slot; returns 1. */
-s32 script_op_415F80_10(void) {
+s32 script_op_card_save_reset(void) {
     card_save_reset();
     g_card_manager.saveSlot = 0;
     return 1;
@@ -1716,7 +1716,7 @@ s32 script_op_415F80_10(void) {
 
 /* Battle opcode: runs command 0 of game_3D3290's queue with the operand byte (bit 7: the low
  * bits name a side whose base is used instead). */
-extern "C" s32 script_op_415F80_11(void) {
+extern "C" s32 script_op_card_select_port(void) {
     u8 code = g_script_data.code[g_script_data.pos];
     s32 value = code & 0x7F;
     s32 indirect = (code & 0x80) ? 1 : 0;
@@ -1748,7 +1748,7 @@ void func_003063C0(UnkBattleObj *obj, u16 n);
  * op[0] by a row, wrapping when the side's object allows it; left/right (0x80/0x20) step the
  * group D_0050A25C (0-8) and branch by op[5..6]; 0x4000 and 0x2000 branch by op[1..2] and
  * op[3..4]. A card error branches by op[7..8]. */
-extern "C" s32 script_op_415F80_12(void) {
+extern "C" s32 script_op_card_list_input(void) {
     s32 n;
     UnkBattleObj *obj;
     UnkBattleSide *side;
@@ -1908,7 +1908,7 @@ extern "C" s32 script_op_415F80_13(void) {
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group)
  * into D_0050A260 and branches by the offset at op[3..4] when the record is empty (0xFF), by
  * the one at op[1..2] otherwise; plays sound 1. */
-extern "C" s32 script_op_415F80_14(void) {
+extern "C" s32 script_op_card_pick_record(void) {
     s32 index = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1927,17 +1927,17 @@ extern "C" s32 script_op_415F80_14(void) {
 }
 
 /* Script opcodes 15-17: reset, start and stop the play time count; each returns 0x81. */
-s32 script_op_415F80_15(void) {
+s32 script_op_play_time_reset(void) {
     card_play_time_reset();
     return 0x81;
 }
 
-extern "C" s32 script_op_415F80_16(void) {
+extern "C" s32 script_op_play_time_start(void) {
     card_play_time_start();
     return 0x81;
 }
 
-extern "C" s32 script_op_415F80_17(void) {
+extern "C" s32 script_op_play_time_stop(void) {
     card_play_time_stop();
     return 0x81;
 }
@@ -1958,7 +1958,7 @@ extern "C" u16 D_0048FF24;
 /* Multi-step opcode (g_script_data.step): loads message file D_0048FF24 of group 4 from the
  * script's buffer, then file D_0048FF24 + 0x10 of group 0xE as message page 0x10, then the files
  * D_0048FF4E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10. */
-extern "C" s32 script_op_415F80_18(void) {
+extern "C" s32 script_op_msg_load_files(void) {
     void *data;
     s32 size;
 
@@ -2019,42 +2019,42 @@ extern "C" s32 script_op_415F80_18(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_18);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_msg_load_files);
 #endif
 
 /* Script opcode: saves the first 0x198 bytes of the battle state, the script's call stack and
- * depth and its current position into D_00492460 (script_op_415F80_20 restores them); returns 0x81. */
-extern "C" s32 script_op_415F80_19(void) {
-    extern UnkScriptSave D_00492460;
+ * depth and its current position into g_script_saved (script_op_context_restore restores them); returns 0x81. */
+extern "C" s32 script_op_context_save(void) {
+    extern ScriptSave g_script_saved;
 
-    memcpy(&D_00492460.battle, &g_battle_state, 0x198);
-    memcpy(D_00492460.stack, g_script_data.stack, 0x40);
-    D_00492460.depth = g_script_data.depth;
-    D_00492460.code = g_script_data.code + g_script_data.pos;
+    memcpy(&g_script_saved.battle, &g_battle_state, 0x198);
+    memcpy(g_script_saved.stack, g_script_data.stack, 0x40);
+    g_script_saved.depth = g_script_data.depth;
+    g_script_saved.code = g_script_data.code + g_script_data.pos;
     return 0x81;
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: with a nonzero operand, goes back to the script context script_op_415F80_19 saved;
+/* Script opcode: with a nonzero operand, goes back to the script context script_op_context_save saved;
  * otherwise puts the saved battle state back over the live one, keeping the live flags from
  * 0xB4, the first word and bytes 0x183-0x185 (round 0), plays sound 0x403 and goes on.
  * Misses on the byte copies' order (docs/hard-functions.md). */
-extern "C" s32 script_op_415F80_20(void) {
-    extern UnkScriptSave D_00492460;
+extern "C" s32 script_op_context_restore(void) {
+    extern ScriptSave g_script_saved;
 
     if (g_script_data.code[g_script_data.pos] != 0) {
-        memcpy(g_script_data.stack, D_00492460.stack, 0x40);
-        g_script_data.depth = D_00492460.depth;
-        g_script_data.code = D_00492460.code;
+        memcpy(g_script_data.stack, g_script_saved.stack, 0x40);
+        g_script_data.depth = g_script_saved.depth;
+        g_script_data.code = g_script_saved.code;
         g_script_data.pos = 0;
     } else {
-        memcpy(&D_00492460.battle.flags, &g_battle_state.vars.flags[0xB0], 0x90);
-        D_00492460.battle.unk0 = g_battle_state.vars.unk0;
-        D_00492460.battle.round = 0;
-        D_00492460.battle.unk183 = g_battle_state.vars.unk183;
-        D_00492460.battle.unk184 = g_battle_state.vars.unk184;
-        D_00492460.battle.unk185 = g_battle_state.vars.unk185;
-        memcpy(&g_battle_state, &D_00492460.battle, 0x198);
+        memcpy(&g_script_saved.battle.flags, &g_battle_state.vars.flags[0xB0], 0x90);
+        g_script_saved.battle.unk0 = g_battle_state.vars.unk0;
+        g_script_saved.battle.round = 0;
+        g_script_saved.battle.unk183 = g_battle_state.vars.unk183;
+        g_script_saved.battle.unk184 = g_battle_state.vars.unk184;
+        g_script_saved.battle.unk185 = g_battle_state.vars.unk185;
+        memcpy(&g_battle_state, &g_script_saved.battle, 0x198);
         if (g_settings.bit3) {
             flag_set(0x403);
         } else {
@@ -2065,7 +2065,7 @@ extern "C" s32 script_op_415F80_20(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_20);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_context_restore);
 #endif
 
 /* Script opcode: copies the battle state's unk146 to g_board->unk44 and calls func_002DE550
@@ -2083,7 +2083,7 @@ extern "C" void card_sum_write(void *dst, void *src, u32 size);
 
 /* Battle opcode: step 0 runs commands 2 and 5 of game_3D3290's queue around card_sum_write on
  * the slot table g_save_image (0x908 bytes); step 1 waits for them. */
-extern "C" s32 script_op_415F80_22(void) {
+extern "C" s32 script_op_card_write_save(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -2102,7 +2102,7 @@ extern "C" s32 script_op_415F80_22(void) {
 }
 
 /* Sets a side's base and cursor from the two operand bytes (side, value). */
-extern "C" s32 script_op_415F80_23(void) {
+extern "C" s32 script_op_side_set_cursor(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkBattleSide *side = g_battle_mgr->sides[op[0]];
 
@@ -2114,7 +2114,7 @@ extern "C" s32 script_op_415F80_23(void) {
 
 /* Battle opcode: step 0 runs command 2 and command 12 (with the card manager's unk010) of
  * game_3D3290's queue; step 1 waits for them. */
-extern "C" s32 script_op_415F80_24(void) {
+extern "C" s32 script_op_card_delete_file(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -2132,14 +2132,14 @@ extern "C" s32 script_op_415F80_24(void) {
 }
 
 /* Script opcode: sets the round (g_battle_state.vars.round) from the next script byte; returns 1. */
-extern "C" s32 script_op_415F80_25(void) {
+extern "C" s32 script_op_set_round(void) {
     g_battle_state.vars.round = g_script_data.code[g_script_data.pos];
     g_script_data.pos++;
     return 1;
 }
 
 /* Script opcode: allocates the card file buffer (card_buffer_alloc); returns 0x81. */
-extern "C" s32 script_op_415F80_26(void) {
+extern "C" s32 script_op_card_buffer_alloc(void) {
     card_buffer_alloc();
     return 0x81;
 }
@@ -2152,7 +2152,7 @@ extern s32 *g_script_vars;
  * card manager's port, slot, unk010, save slot or error, or the first byte of slot record
  * op[1] & 0x7F): into the value when op[1] bit 7 is set, else into the variable (0 when there
  * is none). */
-extern "C" s32 script_op_415F80_27(void) {
+extern "C" s32 script_op_card_var(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 *var = &g_script_vars[op[0]];
     s32 store = (op[1] & 0x80) ? 1 : 0;

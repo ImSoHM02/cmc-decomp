@@ -47,7 +47,7 @@ typedef struct UnkAttackFlags {
     u8 bit7 : 1;
 } UnkAttackFlags;
 
-/* The bits at UnkPlayer + 0x1C: func_002F1650 clears bits 2-7 as one field. */
+/* The bits at UnkPlayer + 0x1C: script_op_battle_init clears bits 2-7 as one field. */
 typedef struct UnkPlayerBits {
     u8 bit0 : 1;
     u8 bit1 : 1;
@@ -81,7 +81,7 @@ typedef struct UnkPlayer {
     /* 0x24 */ u8 unk24_0 : 4; /* raised by script_op_424660_9 from the shop state */
     /* 0x24 */ u8 unk24_4 : 4;
     /* 0x25 */ u8 unk25_0 : 4;
-    /* 0x25 */ u8 unk25_4 : 2; /* cleared by func_002F1650 */
+    /* 0x25 */ u8 unk25_4 : 2; /* cleared by script_op_battle_init */
     /* 0x25 */ u8 unk25_6 : 2;
     /* 0x26 */ char pad26[2];
     /* 0x28 */ u32 money;
@@ -93,7 +93,7 @@ typedef struct UnkPlayer {
  * docs/game-structs.md). */
 typedef struct UnkBattleAIParams {
     /* 0x00 */ char pad00[0x80];
-    /* 0x80 */ UnkAIParam params[32];
+    /* 0x80 */ AISettings params[32];
 } UnkBattleAIParams;
 
 /* A 10-byte card record of the battle state (0x198; game_2F8650 reads them). */
@@ -135,7 +135,7 @@ typedef struct UnkBattlePart {
 } UnkBattlePart;
 
 /* A duelist record of the battle state block (0x54 bytes from g_battle_state + 0x8A0, split name
- * D_00490680; func_002F1650 clears both with 0xA8 bytes and writes them field by field). From
+ * D_00490680; script_op_battle_init clears both with 0xA8 bytes and writes them field by field). From
  * 0x28 on it is UnkPlayer: the code reads the points and the rest through the `players` view
  * at 0x8C8 + side * 0x54, and the names through this one (game_341B00, game_34A070). */
 typedef struct UnkDuelist {
@@ -169,11 +169,11 @@ typedef struct UnkDuelist {
     /* 0x50 */ s32 unk50; /* UnkPlayer.money */
 } UnkDuelist;
 
-/* The first 0x198 bytes of the battle state block: what script_op_415F80_19 saves with the script
+/* The first 0x198 bytes of the battle state block: what script_op_context_save saves with the script
  * context. Its own struct from 0x0 so the s64 at 0x158 sits 8-aligned (MWCC 2.3 C++ has
  * anonymous unions but no anonymous structs, so the block can't overlay it in place). */
 typedef struct UnkBattleVars {
-    /* 0x0000 */ s32 unk0; /* kept over a restored save (script_op_415F80_20) */
+    /* 0x0000 */ s32 unk0; /* kept over a restored save (script_op_context_restore) */
     /* 0x0004 */ u8 flags[0x140]; /* the game flags 0-0x9FF, one bit each (g_game_flags; game_317E20) */
     /* 0x0144 */ u16 unk144; /* a message file base (split name D_0048FF24) */
     /* 0x0146 */ u16 unk146;
@@ -185,7 +185,7 @@ typedef struct UnkBattleVars {
     /* 0x014E */ u8 unk14E;
     /* 0x014F */ u8 round; /* counted up when play is back at the first player */
     /* 0x0150 */ u8 side; /* the player whose turn it is (g_battle_player) */
-    /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (script_op_415F80_5) */
+    /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (script_op_card_save_battle) */
     /* 0x0152 */ char pad0152[6];
     /* 0x0158 */ s64 unk158; /* split name D_0048FF38; compared with a saved copy's (script_op_415F80_29) */
     /* 0x0160 */ s16 unk160;
