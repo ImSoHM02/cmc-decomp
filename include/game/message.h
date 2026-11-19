@@ -38,7 +38,7 @@ typedef struct UnkGlyphSet {
     /* 0x0C */ s32 headerSize;
     /* 0x10 */ s32 count;
     /* 0x14 */ s32 unk14;
-    /* 0x18 */ s32 unk18;
+    /* 0x18 */ s32 used; /* glyph records filled (func_003113E0); the page wait grows with it */
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
     /* 0x24 */ s32 unk24;
@@ -80,7 +80,9 @@ typedef struct UnkTextWindow {
     /* 0x1A50 */ u8 bit5 : 1;
     /* 0x1A50 */ u8 bit6 : 1;
     /* 0x1A50 */ u8 bit7 : 1; /* marks the owner when the page ends */
-    /* 0x1A51 */ char pad1A51[3];
+    /* 0x1A51 */ u8 style;  /* code 0x18: bits 0-1; bit 0 picks the second width table (func_0030C750) */
+    /* 0x1A52 */ u8 colour; /* code 0x18: bits 2-4; the glyphs' palette row (func_003113E0) */
+    /* 0x1A53 */ char pad1A53[1];
     /* 0x1A54 */ u8 b54_0 : 1;
     /* 0x1A54 */ u8 b54_1 : 1;
     /* 0x1A55 */ char pad1A55[0xF];
@@ -102,8 +104,8 @@ typedef struct UnkMsgTable {
     /* 0x100 */ UnkMsgInfo infos[64];
     /* 0x200 */ UnkTextWindow *windows[64];
     /* 0x300 */ char pad300[8];
-    /* 0x308 */ void *work;
-    /* 0x30C */ char pad30C[0x4000];
+    /* 0x308 */ void *font; /* glyph bitmaps, 0x9C bytes a glyph at 2 bits a pixel (func_003113E0) */
+    /* 0x30C */ u16 glyphWidths[2][0x1000]; /* advance per glyph code (func_0030C750) */
 } UnkMsgTable;
 
 extern "C" {

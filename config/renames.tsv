@@ -63,3 +63,6 @@ UnkGlyphList	GlyphUnitList	type	read2	list of the 2D-layer unit indexes of a gly
 UnkGlyphNode	GlyphUnitNode	type	read2	node of GlyphUnitList: a unit index
 UnkMsgTable	MsgTable	type	read2	the battle manager's 64 message groups and 64 windows
 UnkMsgInfo	MsgGroupInfo	type	read2	the 4-byte value kept per message group
+func_0030C750	msg_window_draw_glyphs	function	read2	one func_003113E0 call per glyph code of the laid-out line, width from the glyph width table
+func_003113E0	msg_glyphs_add_glyph	function	read2	unpacks one 24x26 2-bit glyph of the font buffer into the next record of the set
+D_00416780	g_font_pixel_unpack	data	read2	func_003113E0 indexes it by each font byte; its four nibbles give four 2-bit pixels

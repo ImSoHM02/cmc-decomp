@@ -510,10 +510,10 @@ u8 *func_0030BB20(UnkTextBuf *buf) {
     return src;
 }
 
-/* Constructs the message table: no groups, no windows, a 0x88800-byte work buffer. */
+/* Constructs the message table: no groups, no windows, the 0x88800-byte font bitmap buffer. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030BBE0);
 
-/* Deleting destructor of the message table: frees every group, every window and the work buffer. */
+/* Deleting destructor of the message table: frees every group, every window and the font buffer. */
 UnkMsgTable *func_0030BC60(UnkMsgTable *table, s32 flags) {
     s32 i;
 
@@ -527,7 +527,7 @@ UnkMsgTable *func_0030BC60(UnkMsgTable *table, s32 flags) {
         for (i = 0; i < 64; i++) {
             func_0030BDC0(table, i);
         }
-        Mem_free(table->work);
+        Mem_free(table->font);
         if ((s16)flags > 0) {
             func_0014F780(table);
         }
@@ -717,7 +717,7 @@ void func_0030C5D0(UnkTextWindow *win, u8 *text) {
     win->bit0 = 0;
     win->timer = 0.0f;
     win->b54_1 = 0;
-    win->timerMax = 60.0f + (f32)(win->glyphs->unk18 << 3);
+    win->timerMax = 60.0f + (f32)(win->glyphs->used << 3);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030C5D0);
@@ -728,7 +728,8 @@ s32 func_0030C740(u8 *p) {
     return *p == 0x1F;
 }
 
-/* Called by func_0030C5D0 after the layout; not worked out yet. */
+/* Draws the laid-out line into the window's glyph set: one func_003113E0 call per glyph code, with
+ * its width from the table's glyphWidths and the colour and style that codes 0x18 set. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030C750);
 
 /* The per-frame step of a text window (func_0030C3B0 runs it on every window); not worked out yet. */
@@ -1120,7 +1121,8 @@ UnkGlyphSet *func_00311340(UnkGlyphSet *set, s32 flags) {
     return set;
 }
 
-/* Not worked out yet (glyph sets). */
+/* Adds a glyph to the set while it has room (used below count): unpacks glyph (page << 8 | code)
+ * of the font buffer, 24 x 26 pixels at 2 bits each, with colour row `arg3`, centred for its width. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_003113E0);
 
 /* Makes a 2D-layer unit for glyph `key` under `parent` in the last free slot and adds its index
@@ -1152,7 +1154,7 @@ void func_00311D40(UnkGlyphSet *set) {
 
     memset(set->image + set->headerSize, 0, set->count * 0x16C);
     set->unk14 = 0;
-    set->unk18 = 0;
+    set->used = 0;
     if (set->list != NULL) {
         UnkGlyphList *list;
 
