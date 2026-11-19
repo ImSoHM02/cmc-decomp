@@ -2618,3 +2618,24 @@ func_0033D730	image2d_rect_init	function	read15	the constructor func_0033ED40/fu
 func_00339030	actor_show_part	function	read15	func_003396E0 calls it for each set bit of 0xFE (read4: board_show_part)
 func_003391A0	actor_hide_part	function	read15	func_003396E0 calls it for each clear bit of 0xFE (read4: board_hide_part)
 UnkSingleton@game_337FF0	Image2DBank	type	read15	the 0x102C-byte singleton D_005032D0: base, 24 image2d slots and a pointer to each (func_0033C4A0)
+# read16, 2026-11-20
+func_0038C470	card_data_get	function	read16	returns &D_00417800[index] for card ids 0..312, else NULL; proposed Card_getBase
+D_00417800	g_card_data	data	read16	313 records of 0x1C bytes indexed by card id: element (func_0038D180), cost (func_00391660)
+UnkCardBase	CardData	type	read16	the record of g_card_data (D_00417800), one per card id
+func_0038D180	actor_set_card	function	read16	stores the card id in info, element from the card data, recomputes stats, fills HP by mode; proposed Actor_setCard
+func_0038D3B0	actor_clamp_stats	function	read16	raises stats to minimums 10/1/20 and caps info HP unk08 at unk138; proposed Actor_clampStats
+func_0038DE80	actor_element_bonus	function	read16	scale * D_004206D0[id][side] (or func_0036AA20 with the board), 0 for a matching effect element
+func_003915E0	actor_effect_start	function	read16	sets the effect values info 0x16-0x1D and the counter 0x1C (2 * e) that func_00391620 counts down
+func_00391620	actor_effect_tick	function	read16	counts info 0x1C down, clears the effect kind 0x18 at 0; steps 37/38 of jtbl_004243C0
+func_00390F30	actor_effect_apply	function	read16	applies the effect kind 0x18 / amount 0x1A to the actor's stats while the counter 0x1C is non-zero
+func_00391510	actor_level_reached	function	read16	info level >= the card record's minLevel (D_0041AB90) or game flag 0x464
+func_00391660	actor_can_pay_cost	function	read16	player points (D_004906A8) >= g_card_data cost, with info bit 3 of 0x10 set (role of that bit unknown)
+func_00393150	actor_can_evolve	function	read16	gamefresh12's reading: evolve bit clear, level reached (or flag 0x464), card type 4 and its count
+func_00393370	actor_cell_rule_result	function	read16	result id of the first D_00423CA0 rule for the actor's card met by level and per-side cell counts, else -1
+D_00423CA0	g_card_cell_rules	data	read16	19 rules of 0x14 bytes: card id, result id, level, per-side cell minimums (func_00393370, func_00393540)
+UnkCellRule	CardCellRule	type	read16	the record of D_00423CA0
+func_00393A00	actor_set_level	function	read16	info level = level clamped to 1..9; proposed Actor_setLevel
+func_00393B60	battle_card_parts_missing	function	read16	true when any of the card's five 0xF08 part records lacks bit 0, live or saved copy by flag 0x445
+func_0039AFA0	actor_add_exp	function	read16	adds amount (min 1) to 0x15C capped at 100 below level 9, else 0; proposed Actor_addExp
+func_00399DE0	battle_effect_damage_list	function	read16	type-1 card record: per target, power 0x168 (shared for form 3, battle_attack_calc for form 4) capped at target HP
+func_0039A180	battle_effect_heal_list	function	read16	type-2 card record: per target, power 0x168 (shared for form 3) capped at max HP 0x138 minus info HP 0x08

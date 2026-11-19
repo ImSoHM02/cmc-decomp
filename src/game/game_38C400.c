@@ -16,10 +16,10 @@ typedef struct UnkCardRec31 {
 /* A 0x1C-byte card record of D_00417800 (313 of them; func_0038C470 returns one). */
 typedef struct UnkCardBase {
     /* 0x00 */ char pad00;
-    /* 0x01 */ u8 attr : 4;
+    /* 0x01 */ u8 element : 4; /* the actor's unk136 (func_0038D180) */
     /* 0x01 */ u8 unk01_4 : 4;
     /* 0x02 */ char pad02[8];
-    /* 0x0A */ u16 unk0A;
+    /* 0x0A */ u16 cost; /* compared with the player's points (func_00391660) */
     /* 0x0C */ char pad0C[0x10];
 } UnkCardBase;
 
@@ -201,6 +201,8 @@ UnkCardRec31 *func_0038C420(s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C420);
 #endif
 
+/* Returns the card data record of D_00417800 for card id `index` (element, cost), or NULL when
+ * the id is out of range. */
 #ifdef NON_MATCHING
 UnkCardBase *func_0038C470(s32 index) {
     UnkCardBase *base = D_00417800;
@@ -244,6 +246,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C510);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038C590);
 
+/* Gives the actor card `id`: sets its element from the card data (except in mode 2; the leader
+ * card 0x115 takes its player's), recomputes its stats through func_0038D4B0, refills or saves
+ * its HP and the other info values by mode (1 fills them, 3 keeps the old HP in unk0C) and resets
+ * its scale to 100%. */
 #ifdef NON_MATCHING
 void func_0038D180(UnkActor *actor, s32 id, s32 mode) {
     UnkCardBase *card = &D_00417800[id];
@@ -252,7 +258,7 @@ void func_0038D180(UnkActor *actor, s32 id, s32 mode) {
 
     actor->info->id = id;
     if (mode != 2) {
-        actor->unk136 = card->attr;
+        actor->unk136 = card->element;
     }
     if (id == 0x115) {
         actor->unk136 = g_battle_state.players[actor->info->owner & 1].unk11;
@@ -286,6 +292,8 @@ void func_0038D180(UnkActor *actor, s32 id, s32 mode) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D180);
 #endif
 
+/* Clamps the actor's stats to their minimums (10, 1 or 20) and its current HP (info unk08) and
+ * the info values unk0C and unk0E to their maximums unk138, unk13C and unk13E. */
 void func_0038D3B0(UnkActor *actor) {
     if ((u16)actor->unk142 < 10) {
         actor->unk142 = 10;
@@ -328,6 +336,9 @@ void func_0038D4B0(UnkActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0038D4C0);
 
+/* Returns `scale` times the element bonus of table entry `id` for `side` (through the board view
+ * when there is one, else D_004206D0); 0 when the actor's effect flags have 0x40 and its effect
+ * element is `side` or 0xF. */
 s32 func_0038DE80(UnkActor *actor, s32 id, s32 side, s32 scale) {
     u16 flags = actor->info->unk18;
     u8 element = flags & 0xF;
@@ -494,6 +505,8 @@ void func_00390F30(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00390F30);
 #endif
 
+/* True when the actor's level has reached its card record's minLevel in D_0041AB90, or game flag
+ * 0x464 is set. */
 s32 func_00391510(UnkActor *actor) {
     if (flag_test(0x464)) {
         return 1;
@@ -501,6 +514,8 @@ s32 func_00391510(UnkActor *actor) {
     return actor->info->level >= D_0041AB90[Actor_cardId(actor)].minLevel;
 }
 
+/* Starts a timed effect on the actor: values a, b (the kind, read by func_00390F30), c (the
+ * amount) and d go to info 0x16-0x1D, and twice `e` to the counter at 0x1C. */
 #ifdef NON_MATCHING
 void func_003915E0(UnkActor *actor, u16 a, u16 b, u16 c, u8 d, s32 e) {
     actor->info->unk16 = a;
@@ -513,6 +528,8 @@ void func_003915E0(UnkActor *actor, u16 a, u16 b, u16 c, u8 d, s32 e) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003915E0);
 #endif
 
+/* Counts the actor's timed effect down by one (info 0x1C); at 0 the effect kind (info 0x18) is
+ * cleared. */
 void func_00391620(UnkActor *actor) {
     u8 *count = &actor->info->unk1C;
     s32 value = *count;
@@ -525,13 +542,15 @@ void func_00391620(UnkActor *actor) {
     }
 }
 
+/* True when the actor's info bit 3 of 0x10 is set and its player's points (D_004906A8) cover the
+ * card's cost in D_00417800. What bit 3 marks is not clear yet. */
 #ifdef NON_MATCHING
 s32 func_00391660(UnkActor *actor) {
     UnkActorInfo *info = actor->info;
     UnkCardBase *card = &D_00417800[info->id];
 
     if (info->bits10.bit3) {
-        if (g_battle_state.players[info->owner].unk00 >= card->unk0A) {
+        if (g_battle_state.players[info->owner].unk00 >= card->cost) {
             return 1;
         }
     }
@@ -595,6 +614,9 @@ s32 func_00393150(UnkActor *actor) {
     return 0;
 }
 
+/* Returns the result id of the first rule in D_00423CA0 for the actor's card whose level the
+ * actor has and whose per-side cell minimums the board meets (game flag 0x4A6 overrides both),
+ * else -1. */
 #ifdef NON_MATCHING
 s32 func_00393370(UnkActor *actor) {
     s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * g_board->sizes[g_board->size]->w;
@@ -707,7 +729,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003937C0);
 #endif
 
 s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
-    s32 sound = (u16)(D_00417800[id].attr * 3 + 0xCC0);
+    s32 sound = (u16)(D_00417800[id].element * 3 + 0xCC0);
 
     if (actor->unk138 > 0 && actor->info->unk08 > 0 && percent < 0x32) {
         sound = (u16)(sound + 2);
@@ -717,7 +739,7 @@ s32 func_003938E0(UnkActor *actor, u16 id, s32 percent) {
 
 #ifdef NON_MATCHING
 u16 func_00393950(UnkActor *actor, u16 id) {
-    u16 sound = D_00417800[id].attr * 3 + 0xCC0;
+    u16 sound = D_00417800[id].element * 3 + 0xCC0;
 
     if (actor->unk138 > 0 && actor->info->unk08 > 0) {
         u16 percent = actor->info->unk08 * 100 / actor->unk138;
@@ -734,6 +756,7 @@ u16 func_00393950(UnkActor *actor, u16 id) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393950);
 #endif
 
+/* Sets the actor's card level, clamped to 1..9. */
 void func_00393A00(UnkActor *actor, s32 level) {
     if (level <= 0) {
         actor->info->level = 1;
@@ -1149,8 +1172,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00398200);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00398D90);
 
+/* Fills out[i] with the damage the actor's card effect would deal to each of the `count` actors
+ * listed in `targets`, when its card record (D_0041AB90) is of type 1: form 3 shares the actor's
+ * power (0x168) over the targets, rounded up, form 4 asks battle_attack_calc, others give the
+ * power capped at the target's HP. Used by the enemy AI (game_3BC880). */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00399DE0);
 
+/* Fills out[i] with the HP the actor's card effect would restore to each of the `count` actors in
+ * `targets`, when its card record (D_0041AB90) is of type 2: the actor's power (0x168, shared
+ * over D_004934D6 actors for form 3, rounded up), capped at what each target lacks of its maximum
+ * HP (0x138). Used by the enemy AI (game_3BC880). */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A180);
 
 #ifdef NON_MATCHING
@@ -1235,6 +1266,8 @@ s32 func_0039AEE0(UnkActor *actor, s32 mode) {
     return (u8)(s8)actor->info->fields11b.kind;
 }
 
+/* Adds `amount` (at least 1) to the actor's experience counter at 0x15C, at most 100; at level 9
+ * the counter is 0 instead. */
 #ifdef NON_MATCHING
 void func_0039AFA0(UnkActor *actor, s32 amount) {
     if (actor->info->level < 9) {
