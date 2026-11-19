@@ -1983,3 +1983,22 @@ vfuncF0__19igPsx2VisualContextFv	getIndexArray__19igPsx2VisualContextFv	function
 vfuncF0__22igTransformSequence1_5Fl	setKeyframeTimeOffset__22igTransformSequence1_5Fl	function	namefill2	whole body `jr $ra ; sd $a1, 0x50($a0)` sets igTransformSequence1_5::_keyframeTimeOffset (long, 0x50); C++ body
 vfuncF8__22igTransformSequence1_5Fl	setAnimationDuration__22igTransformSequence1_5Fl	function	namefill2	whole body `jr $ra ; sd $a1, 0x58($a0)` sets igTransformSequence1_5::_animationDuration (long, 0x58); C++ body
 vfuncFC__22igTransformSequence1_5Fv	getAnimationDuration__22igTransformSequence1_5Fv	function	namefill2	whole body `jr $ra ; ld $v0, 0x58($a0)` gets igTransformSequence1_5::_animationDuration (long, 0x58); C++ body
+# read9, 2026-11-20
+func_0032B590	actor_in_attack	function	read9	1 when in use and one of the four actors of D_004FE0E0 (attacker, target and the second pair)
+func_0032B5F0	actor_is_visible	function	read9	flags 1 (in use) and 2 (shown by actor_show)
+func_0032B620	battle_attack_calc_at	function	read9	fills the attack state's damage (0x06, types3) for an attacker placed at the cell (x, z) it is given; func_0032C250 passes the attacker's own cell
+func_0032C250	battle_attack_calc	function	read9	func_0032B620 with the attacker's position / 10 as the cell; paired with func_0032C290 in battle_script_attack
+func_0032C290	battle_attack_roll	function	read9	same arguments as func_0032C250, forwards attacker and target to func_0032C2A0
+func_0032C2A0	battle_attack_roll_hits	function	read9	rand() % 100 against 0x10 and 0x0E for the bits at 0x14, game flags 0x413-0x41C on the damage, the side's total at D_00503240, then func_0032BFF0
+func_0032BFF0	battle_attack_settle	function	read9	flags 0x427/0x429 force the hit bit per side, minimum damage 10, damage cut to the target's HP (info 0x08) with the knock-out byte 0x15
+func_0032C5D0	actors_end_turn	function	read9	only caller battle_script_end_turn; per actor resets the colour to white, clears the evolve mark (func_003916E0) and info bit 1 of 0x11
+func_0032D6F0	actor_step_to_free_cell	function	read9	tries the four neighbouring board cells (10 units) with flag 1 and moves the actor (func_002B03F0) to the last that qualifies
+func_0032DBD0	actors_update_float	function	read9	flag 0x800 counts 0x200 up to 20 then sets 0x1000; 0x1000 sets y to base + 0.2 sin(frame counter) - 0.1; first call of actors_update
+func_0032DFD0	actor_set_current	function	read9	g_current_actor = g_selected_actor
+func_0032E000	actor_change_owner	function	read9	owner 0x76 set to `to` when it is `from`; returns the old owner
+func_0032E100	actor_resolve_special	function	read9	actor_resolve_code's codes 0xC0-0xFF (attacker, target, selected, current, D_005050B8, lowest rank)
+func_0032E3D0	actor_is_idle	function	read9	true when anim_find_in_range finds nothing on the actor's transform (func_002B13B0) or its stage entry
+func_0032E550	board_actors_destroy	function	read9	__destroy_arr over the 32 actors with their destructor, delete for a positive flag; registered by __sinit #15
+func_0032E5B0	actor_init	function	read9	the actor's constructor (handbook 3.11, actor1): pose part, matrix 0x178, 0x1C0/0x1B8, id list 0x210; read2 ruling `<type>_init`
+func_0032E600	actor_pose_init	function	read9	constructs the part at 0 of an actor: identity matrix at 0x34; only caller actor_init
+D_00503240	g_attack_streak	data	read9	s16 per side, moved by 100 - chance on a hit and -chance on a miss in func_0032C2A0, forcing the outcome past +-150
