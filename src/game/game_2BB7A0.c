@@ -7,9 +7,10 @@
 #include "game/layer2d.h"
 #include "game/keymgr.h"
 
-/* Event-script opcode handlers for the sound objects of D_00503A40, the board's view mode and the
- * camera (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
- * declared extern "C" below. */
+/* Event-script opcode handlers for the 2D animations of D_00503A40 (game_36EB00; earlier notes
+ * call them sound objects, but they are screen objects: opcodes move, scale, turn, colour and
+ * parent them), the board's view mode and the camera (docs/game-engine.md, "Event scripts").
+ * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 typedef struct UnkBankView {
     /* 0x0 */ void **items;
@@ -100,6 +101,8 @@ s32 script_op_415300_16(void); s32 script_op_415300_17(void); s32 script_op_4153
 
 }
 
+/* Starts animation op[0] unless text is skipped: func_003768F0 with 0x8000, then func_00373860
+ * sets its flag 2 (what 0x8000 does there is not known yet). */
 #ifdef NON_MATCHING
 s32 script_op_sound_start(void) {
     u8 index = g_script_data.code[g_script_data.pos];
@@ -134,6 +137,7 @@ s32 script_op_415250_3(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_3);
 #endif
 
+/* Sets (op[1] != 0) or clears flag 2 of animation op[0] through func_00373860. */
 #ifdef NON_MATCHING
 s32 script_op_sound_enable(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -168,6 +172,7 @@ s32 script_op_415250_8(void) {
     return 1;
 }
 
+/* Moves animation op[0] to screen point (op[1..2], op[3..4]) at z 318 over op[5..6] frames. */
 s32 script_op_415250_9(void) {
     UnkLayerVec4 pos;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -187,6 +192,7 @@ s32 script_op_415250_9(void) {
     return 1;
 }
 
+/* Scales animation op[0] to (op[3..4], op[5..6]) / op[1..2] over op[7..8] frames. */
 s32 script_op_415250_10(void) {
     UnkLayerVec4 scale;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -205,6 +211,7 @@ s32 script_op_415250_10(void) {
     return 1;
 }
 
+/* Turns animation op[0] to the angle op[1..2] / 1000 about z over op[3..4] frames. */
 s32 script_op_415250_11(void) {
     UnkLayerVec4 angles;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -245,6 +252,8 @@ s32 script_op_415250_14(void) {
     return 1;
 }
 
+/* Moves animation op[0] to the screen position of an actor (projected to 640x448) plus an
+ * offset, over op[6..7] frames. */
 #ifdef NON_MATCHING
 s32 script_op_415250_15(void) {
     UnkLayerVec4 v;
@@ -275,6 +284,8 @@ s32 script_op_415250_15(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_15);
 #endif
 
+/* Sets the parent (0x34) of animation op[0]: g_layer2d unit (op[1] 0), image object of
+ * D_005032D0 (1) or another animation (2), number op[2..3]. */
 s32 script_op_sound_link(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
@@ -294,6 +305,7 @@ s32 script_op_sound_link(void) {
     return 1;
 }
 
+/* Clears the parent of animation op[0]. */
 s32 script_op_415250_17(void) {
     D_00503A40->items[g_script_data.code[g_script_data.pos]]->link = NULL;
     g_script_data.pos += 1;
@@ -307,6 +319,7 @@ s32 script_op_415250_18(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_19);
 
+/* Sets the play speed of animation op[0] (0xA0) to 100 / op[1..2]. */
 #ifdef NON_MATCHING
 s32 script_op_415250_20(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -323,6 +336,7 @@ s32 script_op_415250_20(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_20);
 #endif
 
+/* Fades the colour of animation op[0] to (r, g, b) * 205 / 255 and alpha op[4]. */
 #ifdef NON_MATCHING
 s32 script_op_415250_21(void) {
     UnkRGBA color;
@@ -356,6 +370,7 @@ s32 script_op_415250_23(void) {
     return 1;
 }
 
+/* Sets animation variable op[0] of D_00503A40 (keys set them too, through key_store_slot). */
 s32 script_op_sound_setdata(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     D_00503A40->data[op[0]] = op[1] | (op[2] << 8) | (op[3] << 16) | (op[4] << 24);
@@ -363,6 +378,7 @@ s32 script_op_sound_setdata(void) {
     return 1;
 }
 
+/* Compares animation variable op[0] with a word by compare code op[1]; jumps when true. */
 s32 script_op_sound_testdata_jump(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -417,6 +433,7 @@ s32 script_op_sound_testdata_jump(void) {
     return 1;
 }
 
+/* Waits (0x80) while animation variable op[0] compares true with a word. */
 s32 script_op_415250_26(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -479,6 +496,8 @@ s32 script_op_415250_28(void) {
     return func_00377690(D_00503A40) != 0 ? 1 : 0x80;
 }
 
+/* Gives resource op[1] of animation op[0] an existing g_layer2d unit or image object, found by
+ * model id, and marks it borrowed (flags bit 1) so freeing the resource leaves it alone. */
 #ifdef NON_MATCHING
 s32 script_op_415250_29(void) {
     s32 result;
@@ -526,6 +545,7 @@ s32 script_op_415250_31(void) {
     return 1;
 }
 
+/* Jumps by whether animation op[0] exists. */
 s32 script_op_415250_32(void) {
     if (D_00503A40->items[g_script_data.code[g_script_data.pos]] != NULL ? true : false) {
         return script_jump_table(0, 3);
@@ -533,6 +553,7 @@ s32 script_op_415250_32(void) {
     return script_jump_table(1, 3);
 }
 
+/* Compares the play time of animation op[0] (0x4C) with a u16; jumps when true. */
 s32 script_op_415250_33(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -577,6 +598,7 @@ s32 script_op_415250_33(void) {
     return 1;
 }
 
+/* Waits (0x80) while the play time of animation op[0] compares true with a u16. */
 s32 script_op_415250_34(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;

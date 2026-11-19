@@ -2,10 +2,19 @@
 #include <string.h>
 #include "game/layer2d.h"
 
-/* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
+/* The 2D animation player (read17). An animation (an item of D_00503A40, loaded from a file of
+ * table 3) owns a list of resources (UnkSound): each is a file that becomes a g_layer2d unit
+ * (kind 0), an image object of the bank D_005032D0 (kind 1) or a nested animation (kind 2).
+ * Timed keys read from the animation's data put instances (UnkVoice) of those resources on
+ * screen and move, scale, turn and colour them. The earlier sound, voice and driver names are
+ * wrong: nothing here plays audio, and the "driver" D_005056F0 is the file request queue of
+ * game_3B8680. Audio comes only through key messages (func_003B9450's 0x1D-0x1F).
+ *
+ * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* The 0xC4-byte object at D_00503A40, created by func_0036EB00. */
+/* The 0xC4-byte animation manager at D_00503A40, created by func_0036EB00: 32 animation slots
+ * and 8 variables (data, values) that keys write and event scripts test. */
 typedef struct UnkKeyMgr {
     /* 0x00 */ struct UnkKeyItem *items[32];
     /* 0x80 */ s32 unk80;
@@ -13,16 +22,16 @@ typedef struct UnkKeyMgr {
     /* 0xA4 */ f32 values[8];
 } UnkKeyMgr;
 
-/* A sound object: an item of D_00503A40 (bank kind 2), and the target keys are applied to
+/* A 2D animation: an item of D_00503A40 (resource kind 2), and the target keys are applied to
  * (key_store_slot, func_00372060, func_003722A0, func_00372D30). */
 typedef struct UnkKeyItem {
     /* 0x000 */ char pad00[0x38];
     /* 0x038 */ u32 flags;
     /* 0x03C */ char pad3C[0x10];
-    /* 0x04C */ f32 volume;
+    /* 0x04C */ f32 time; /* play position, advanced by speed each update (func_00374A90) */
     /* 0x050 */ char pad50[0x10];
     /* 0x060 */ char anim60[0x40];
-    /* 0x0A0 */ f32 unkA0;
+    /* 0x0A0 */ f32 speed; /* script_op_415250_20 sets 100 / rate */
     /* 0x0A4 */ char padA4[8];
     /* 0x0AC */ s32 unkAC;
     /* 0x0B0 */ char padB0[0x20];
@@ -98,8 +107,10 @@ typedef struct UnkKey {
     /* 0x0C */ UnkKeyArg arg;
 } UnkKey;
 
-/* A sound handle (0x10 bytes): a sound id, the bank kind that plays it (0, 1, 2; 0xFF none) and
- * the playing handle (0xFFFF in the low half when idle). */
+/* A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0
+ * g_layer2d unit, 1 image object of D_005032D0, 2 animation of D_00503A40; 0xFF none), the
+ * object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is
+ * borrowed (script_op_415250_29) and is not freed with the resource. */
 typedef union UnkSoundHandle {
     s32 all;
     u16 index;
@@ -121,11 +132,12 @@ typedef struct UnkBuffer {
     /* 0x08 */ void *data;
 } UnkBuffer;
 
-/* The request sound_play and func_00370D30 pass to the sound driver. */
+/* The file request (game_3B8680's UnkFileReq) sound_play and func_00370D30 pass to the file
+ * queue D_005056F0: file table and index, the loaded data at 0x0C. */
 typedef struct UnkSoundReq {
     /* 0x00 */ char pad00[6];
-    /* 0x06 */ u16 volume;
-    /* 0x08 */ u16 bank;
+    /* 0x06 */ u16 priority;
+    /* 0x08 */ u16 table;
     /* 0x0A */ u16 index;
     /* 0x0C */ s32 unk0C;
     /* 0x10 */ u32 size;
@@ -134,10 +146,11 @@ typedef struct UnkSoundReq {
     /* 0x1C */ s32 (*callback)(struct UnkSoundReq *req);
 } UnkSoundReq;
 
-/* What func_003B8D80 reports about the sound driver. */
+/* The first loaded request of the file queue, as func_003B8D80 copies it (only its priority
+ * is read). */
 typedef struct UnkDriverInfo {
     /* 0x00 */ char pad00[6];
-    /* 0x06 */ u16 free;
+    /* 0x06 */ u16 priority;
     /* 0x08 */ char pad08[0x24];
 } UnkDriverInfo;
 
@@ -145,7 +158,9 @@ typedef struct UnkVec4f {
     f32 x, y, z, w;
 } UnkVec4f;
 
-/* A voice started from a playing sound (func_00371350, func_00371580). */
+/* An instance of a resource on screen, the object keys act on (func_00371350, func_00371580
+ * create it as a copy of the resource's object): kind and slot as UnkSound, byte 0x05 the id
+ * keys find it by, byte 0x06 a sort order that key type 10 sets. */
 typedef struct UnkVoice {
     /* 0x00 */ u32 mode;
     /* 0x04 */ u8 kind;
@@ -210,7 +225,7 @@ void sound_clear(UnkSound *sound);
 void sound_stop(UnkSound *sound);
 s32 sound_start_bank01(UnkSound *sound, u32 *id, s32 arg2);
 s32 sound_start_bank2(UnkSound *sound, u32 *id, s32 arg2);
-void func_00370D30(UnkSound *sound, f32 volume);
+void func_00370D30(UnkSound *sound, f32 priority);
 UnkBuffer *func_00370EC0(UnkBuffer *buf);
 UnkBuffer *func_00370EF0(UnkBuffer *buf, s32 flags);
 void func_00370F50(UnkBuffer *buf);
@@ -379,6 +394,7 @@ static inline void UnkVoice_SetUnkBE(UnkVoice *voice, u16 value) {
     }
 }
 
+/* Creates the animation manager D_00503A40 once and fills its file id tables. */
 void func_0036EB00(void) {
     UnkKeyMgr *mgr;
 
@@ -392,6 +408,7 @@ void func_0036EB00(void) {
     }
 }
 
+/* Deletes the animation manager D_00503A40. */
 void func_0036EB50(void) {
     if (D_00503A40 != NULL) {
         func_00377260(D_00503A40, 1);
@@ -936,7 +953,8 @@ void func_003701D0(UnkKeyItem *owner, UnkVoice *voice, UnkKeyItem *item, u8 type
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_003701D0);
 #endif
 
-/* Fills the two sound id tables: bank 3 and base id << 8 for each high byte of an id. */
+/* Fills the two file id tables (resources, nested animations): table 3 and base id << 8 for
+ * each high byte of an id, and hands them to the empty stubs func_003B9430/func_003B9440. */
 #ifdef NON_MATCHING
 void func_00370540(UnkKeyMgr *mgr) {
     s32 i;
@@ -954,11 +972,14 @@ void func_00370540(UnkKeyMgr *mgr) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00370540);
 #endif
 
+/* Constructor of a resource: cleared by sound_clear. */
 UnkSound *sound_construct(UnkSound *sound) {
     sound_clear(sound);
     return sound;
 }
 
+/* Deleting destructor of a resource: frees its object (sound_stop), then the resource itself
+ * when flags is positive. */
 UnkSound *func_003706C0(UnkSound *sound, s32 flags) {
     if (sound != NULL) {
         sound_stop(sound);
@@ -969,8 +990,10 @@ UnkSound *func_003706C0(UnkSound *sound, s32 flags) {
     return sound;
 }
 
-/* Starts the sound: kinds 0 and 1 look the id up in D_00503A50/D_00503B50, kind 2 in
- * D_00503D50/D_00503E50. */
+/* Takes a use of the resource: when it has no object yet, finds its loaded file in the queue
+ * D_005056F0 (kinds 0 and 1 map the id through D_00503A50/D_00503B50, kind 2 through
+ * D_00503D50/D_00503E50) and creates the object from it. Returns 0 while the file is not
+ * loaded. With arg1 set it only checks (the request stays queued, the count is not raised). */
 #ifdef NON_MATCHING
 s32 sound_play(UnkSound *sound, s32 arg1) {
     UnkSoundReq req;
@@ -984,7 +1007,7 @@ s32 sound_play(UnkSound *sound, s32 arg1) {
         case 0:
         case 1:
             memset(&req, 0, sizeof(req));
-            req.bank = D_00503A50[(id >> 8) & 0xFF];
+            req.table = D_00503A50[(id >> 8) & 0xFF];
             req.index = (id & 0xFF) + D_00503B50[(id >> 8) & 0xFF];
             req.owner = sound;
             if (func_003B8C70(D_005056F0, &req, !arg1) < 0) {
@@ -993,12 +1016,12 @@ s32 sound_play(UnkSound *sound, s32 arg1) {
             if (arg1) {
                 return 1;
             }
-            id0 = (req.bank << 16) | req.index;
+            id0 = (req.table << 16) | req.index;
             sound_start_bank01(sound, &id0, req.unk0C);
             break;
         case 2:
             memset(&req, 0, sizeof(req));
-            req.bank = D_00503D50[(id >> 8) & 0xFF];
+            req.table = D_00503D50[(id >> 8) & 0xFF];
             req.index = (id & 0xFF) + D_00503E50[(id >> 8) & 0xFF];
             req.owner = sound;
             if (func_003B8C70(D_005056F0, &req, !arg1) < 0) {
@@ -1007,7 +1030,7 @@ s32 sound_play(UnkSound *sound, s32 arg1) {
             if (arg1) {
                 return 1;
             }
-            id1 = (req.bank << 16) | req.index;
+            id1 = (req.table << 16) | req.index;
             sound_start_bank2(sound, &id1, req.unk0C);
             break;
         }
@@ -1025,6 +1048,8 @@ s32 sound_play(UnkSound *sound, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", sound_play);
 #endif
 
+/* Returns the texture bytes of the resource's object (0 when it has none): a unit's model
+ * size, an image object's textures, a nested animation's total unless arg1 is set. */
 s32 func_00370970(UnkSound *sound, s32 arg1) {
     u32 handle = sound->handle.index;
     Layer2DModel *rec;
@@ -1047,6 +1072,7 @@ s32 func_00370970(UnkSound *sound, s32 arg1) {
     return 0;
 }
 
+/* Empties a resource: file id 0, kind 0xFF, no object, count 0. */
 void sound_clear(UnkSound *sound) {
     sound->mode = 0;
     sound->id = 0;
@@ -1056,6 +1082,8 @@ void sound_clear(UnkSound *sound) {
     sound->count = 0;
 }
 
+/* Frees the resource's object (a g_layer2d unit, an image object or an animation) unless it
+ * is borrowed (flags bit 1), then clears the slot and the count. */
 #ifdef NON_MATCHING
 inline void sound_stop(UnkSound *sound) {
     u16 handle = sound->handle.index;
@@ -1083,8 +1111,9 @@ inline void sound_stop(UnkSound *sound) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", sound_stop);
 #endif
 
-/* Plays sound `id` in bank kind 1 (mode bit 1 set) or kind 0; mode bits 0 and 16 become play
- * flags 2 and 4. */
+/* Creates the resource's object from the loaded file `id` (data `arg2`): an image object of
+ * D_005032D0 (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and
+ * 16 become create flags 2 and 4. Returns 1, or 0 when there is no free slot. */
 s32 sound_start_bank01(UnkSound *sound, u32 *id, s32 arg2) {
     u32 flags = 0;
     s32 handle;
@@ -1126,7 +1155,7 @@ s32 sound_start_bank01(UnkSound *sound, u32 *id, s32 arg2) {
     return 1;
 }
 
-/* Plays sound `id` in bank kind 2 (D_00503A40). */
+/* Creates the resource's object as a nested animation (kind 2) in a free slot of D_00503A40. */
 inline s32 sound_start_bank2(UnkSound *sound, u32 *id, s32 arg2) {
     s32 handle;
 
@@ -1143,10 +1172,10 @@ inline s32 sound_start_bank2(UnkSound *sound, u32 *id, s32 arg2) {
     return 1;
 }
 
-/* Asks the sound driver to load the sound at `volume`; func_00373130 or func_003732D0 runs
- * when it is ready. */
+/* Queues the resource's file in D_005056F0 at `priority` (the animation's play time);
+ * func_00373130 or func_003732D0 creates the object once the file is loaded. */
 #ifdef NON_MATCHING
-void func_00370D30(UnkSound *sound, f32 volume) {
+void func_00370D30(UnkSound *sound, f32 priority) {
     UnkSoundReq req;
 
     if (sound->count == 0 && sound->handle.index == 0xFFFF && sound->id != 0xFFFF) {
@@ -1154,8 +1183,8 @@ void func_00370D30(UnkSound *sound, f32 volume) {
         case 0:
         case 1:
             memset(&req, 0, sizeof(req));
-            req.volume = (s32)volume;
-            req.bank = D_00503A50[(sound->id >> 8) & 0xFF];
+            req.priority = (s32)priority;
+            req.table = D_00503A50[(sound->id >> 8) & 0xFF];
             req.index = (sound->id & 0xFF) + D_00503B50[(sound->id >> 8) & 0xFF];
             req.owner = sound;
             req.callback = func_00373130;
@@ -1163,8 +1192,8 @@ void func_00370D30(UnkSound *sound, f32 volume) {
             break;
         case 2:
             memset(&req, 0, sizeof(req));
-            req.volume = (s32)volume;
-            req.bank = D_00503D50[(sound->id >> 8) & 0xFF];
+            req.priority = (s32)priority;
+            req.table = D_00503D50[(sound->id >> 8) & 0xFF];
             req.index = (sound->id & 0xFF) + D_00503E50[(sound->id >> 8) & 0xFF];
             req.owner = sound;
             req.callback = func_003732D0;
@@ -1633,7 +1662,7 @@ u8 func_00372060(UnkKey *key, UnkKeyTarget *target) {
     ok = 1;
     if (key->state <= 0) {
         if (value) {
-            value = (1.0f + value) * (60.0f / item->rate * item->unkA0);
+            value = (1.0f + value) * (60.0f / item->rate * item->speed);
         }
         ok = key_store_slot(target, key->type, &key->arg, key->state, value);
         if (ok) {
@@ -1649,7 +1678,7 @@ u8 func_00372060(UnkKey *key, UnkKeyTarget *target) {
             UnkKey_Stop(key);
             UnkKey_Clear(key);
         } else {
-            key->value -= item->unkA0 * (g_frame_time / (60.0f / item->rate));
+            key->value -= item->speed * (g_frame_time / (60.0f / item->rate));
         }
     }
     return ok;
@@ -1710,7 +1739,7 @@ UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice) {
                     return (UnkVoice *)-1;
                 }
             } else {
-                func_00370D30(sound, item->volume);
+                func_00370D30(sound, item->time);
                 voice->mode |= 1;
             }
             voice->unk05 = key->unk05;
@@ -1725,7 +1754,7 @@ UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice) {
             break;
         }
         if (key->value) {
-            key->value = g_frame_time + key->value * (60.0f / item->rate * item->unkA0);
+            key->value = g_frame_time + key->value * (60.0f / item->rate * item->speed);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
         break;
@@ -1806,7 +1835,7 @@ UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice) {
                 }
             } else {
                 for (i = 0; i < group->count; i++) {
-                    func_00370D30(&item->sounds[group->members[i].index], item->volume);
+                    func_00370D30(&item->sounds[group->members[i].index], item->time);
                 }
                 voice->mode |= 1;
             }
@@ -1821,7 +1850,7 @@ UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice) {
             break;
         }
         if (key->value) {
-            key->value = g_frame_time + key->value * (60.0f / item->rate * item->unkA0);
+            key->value = g_frame_time + key->value * (60.0f / item->rate * item->speed);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
         break;
@@ -1881,7 +1910,7 @@ UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice) {
                 return (UnkVoice *)-1;
             }
         } else {
-            func_00370D30(sound, item->volume);
+            func_00370D30(sound, item->time);
             voice->mode |= 1;
         }
         voice->unk05 = key->unk05;
@@ -1893,7 +1922,7 @@ UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice) {
             break;
         }
         if (key->value) {
-            key->value = g_frame_time + key->value * (60.0f / item->rate * item->unkA0);
+            key->value = g_frame_time + key->value * (60.0f / item->rate * item->speed);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
         break;
@@ -1906,16 +1935,17 @@ UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00372D30);
 #endif
 
-/* Driver callback for kind 0/1 sounds: starts the sound once the driver has room for it.
- * Returns 1 when started, -1 when not. */
+/* File queue callback for kind 0/1 resources: creates the object once the first loaded request
+ * has no smaller priority value and the animations' texture total stays under 0x200000 bytes.
+ * Returns 1 when created, -1 when not yet. */
 #ifdef NON_MATCHING
 s32 func_00373130(UnkSoundReq *req) {
     UnkSound *sound = req->owner;
-    u32 id = req->index | (req->bank << 16);
+    u32 id = req->index | (req->table << 16);
     UnkDriverInfo info;
 
     func_003B8D80(D_005056F0, &info, 0);
-    if (info.free < req->volume) {
+    if (info.priority < req->priority) {
         return -1;
     }
     if (req->size + func_00377310(D_00503A40) >= 0x200000) {
@@ -1930,12 +1960,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", func_00373130);
 /* As func_00373130, and marks the sound (flags bit 0) once started. */
 s32 func_003731F0(UnkSoundReq *req) {
     UnkSound *sound = req->owner;
-    u32 id = req->index | (req->bank << 16);
+    u32 id = req->index | (req->table << 16);
     UnkDriverInfo info;
     s32 result;
 
     func_003B8D80(D_005056F0, &info, 0);
-    if (info.free < req->volume) {
+    if (info.priority < req->priority) {
         result = -1;
     } else if (req->size + func_00377310(D_00503A40) >= 0x200000) {
         result = -1;
@@ -1954,10 +1984,10 @@ s32 func_003731F0(UnkSoundReq *req) {
 }
 
 #ifdef NON_MATCHING
-/* Driver callback for kind 2 sounds: starts the sound (the game inlines sound_start_bank2 here),
- * then requests every sound and sub-sound of its item, with these callbacks when it started. */
+/* File queue callback for kind 2 resources: creates the nested animation (the game inlines
+ * sound_start_bank2 here), then queues every resource of it, with these callbacks. */
 s32 func_003732D0(UnkSoundReq *req) {
-    u32 id = (req->bank << 16) | req->index;
+    u32 id = (req->table << 16) | req->index;
     UnkSound *sound = req->owner;
     UnkSoundReq sub;
     UnkKeyItem *item;
@@ -1972,9 +2002,9 @@ s32 func_003732D0(UnkSoundReq *req) {
             continue;
         }
         memset(&sub, 0, sizeof(sub));
-        sub.volume = req->volume;
+        sub.priority = req->priority;
         sid = item->sounds[i].id;
-        sub.bank = D_00503A50[(sid >> 8) & 0xFF];
+        sub.table = D_00503A50[(sid >> 8) & 0xFF];
         sub.index = (sid & 0xFF) + D_00503B50[(sid >> 8) & 0xFF];
         if (started) {
             sub.owner = &item->sounds[i];
@@ -1987,9 +2017,9 @@ s32 func_003732D0(UnkSoundReq *req) {
             continue;
         }
         memset(&sub, 0, sizeof(sub));
-        sub.volume = req->volume;
+        sub.priority = req->priority;
         sid = item->subs[i].id;
-        sub.bank = D_00503D50[(sid >> 8) & 0xFF];
+        sub.table = D_00503D50[(sid >> 8) & 0xFF];
         sub.index = (sid & 0xFF) + D_00503E50[(sid >> 8) & 0xFF];
         if (started) {
             sub.owner = &item->subs[i];
