@@ -2210,3 +2210,47 @@ func_002AE590	stage_entry_get_next	function	namefill3	whole body `return entry->
 vfunc144__17igAliasMemoryPoolFUiiiPCc	dump__17igAliasMemoryPoolFUiiiPCc	function	namefill3	same virtual (slot 0x144 of igMemoryPool) as igArenaMemoryPool::dump and igMallocMemoryPool::dump, named by their strings D_0042D5D0, D_0042EA30
 vfunc144__17igStackMemoryPoolFUiiiPCc	dump__17igStackMemoryPoolFUiiiPCc	function	namefill3	same virtual (slot 0x144 of igMemoryPool) as igArenaMemoryPool::dump and igMallocMemoryPool::dump, named by their strings D_0042D5D0, D_0042EA30
 vfunc64__12igMemoryPoolFv	trim__12igMemoryPoolFv	function	namefill3	the virtual igArenaMemoryPool::trim overrides (slot 0x64), named by its string D_0042CA80 ("igArenaMemoryPool::trim(E76)"); the header says it returns true when it freed something
+# read12, 2026-11-20
+func_002DF9B0	script_op_pads	function	read12	sub-opcode dispatcher through jtbl_00415DF0; all three handlers act on g_pads
+script_op_415DF0_2	script_op_pads_set_flags	function	read12	whole body pads_set_flags(&g_pads, u16 operand, mode byte)
+func_002DFB10	script_op_vibrate	function	read12	sub-opcode dispatcher through jtbl_00415E00; both handlers call pad_vibrate
+script_op_415E00_0	script_op_vibrate_start	function	read12	pad_vibrate(&g_pads, slot, frames as ns, b) and return 1
+script_op_415E00_1	script_op_vibrate_wait	function	read12	starts pad_vibrate once, then counts g_script_wait down by g_frame_time (0x80 until done)
+func_002DFD00	script_op_jump_if_held	function	read12	script_jump_table(0, 3) while the 16-bit mask is held (g_pad->held, 0x100)
+func_002DFD70	script_op_jump_if_pressed	function	read12	script_jump_table(0, 3) when the 16-bit mask is pressed (g_pad->pressed, 0x102)
+func_002DFDE0	script_op_wait	function	read12	waits a 16-bit operand on g_script_wait, counted down by g_frame_time
+func_002DFED0	script_op_wait_button	function	read12	returns 0x80 until the mask is pressed; skipped by g_script_options.skipWait
+func_002DFF50	script_op_wait_or_button	function	read12	timed wait like func_002DFDE0 that a pressed mask ends early; skipped by skipWait
+func_002E00C0	script_op_quit	function	read12	whole body app_request_quit(); return 0x81
+func_002E00E0	script_op_battle	function	read12	sub-opcode dispatcher through jtbl_004410D0 (128 battle handlers, battle_script_begin first)
+script_op_4410D0_2	script_op_next_player	function	read12	whole body g_battle_state.vars.side++ (g_battle_player)
+script_op_4410D0_3	script_op_jump_on_turn	function	read12	walks 3-byte entries (offset, turn) until the turn or 0xFF matches, then jumps
+script_op_4410D0_4	script_op_jump_if_attack_actor	function	read12	jumps when the attacker's (bit 7: target's) g_board_actors index equals the operand
+script_op_4410D0_5	script_op_jump_if_attack_pair	function	read12	jumps when both the attacker's and the target's indices equal op[2], op[3]
+script_op_4410D0_6	script_op_jump_on_turn_compare	function	read12	compares vars.round with op[3] (0 ==, 1 <=, 2 >=) and jumps on a match
+script_op_4410D0_7	script_op_current_from_selected	function	read12	copies g_selected_actor into D_00503230.current; also jumps on bit 0 of the card byte 0x11
+script_op_4410D0_13	script_op_jump_on_target_hp	function	read12	compares the target's HP * 100 with percent * full HP (0x138); op[0] picks above or not
+script_op_4410D0_14	script_op_actor_save_pose	function	read12	copies the current actor's cur position, rotation, scale and flags to saved, flags | 3
+script_op_4410D0_19	script_op_actors_remove_all	function	read12	actor_remove(0..31), returns 0x81
+script_op_4410D0_21	script_op_jump_on_actor_hp	function	read12	as func_002E0A80 for an actor code (actor_resolve_code), only for a live actor
+script_op_4410D0_22	script_op_select_current	function	read12	whole body g_selected_actor = D_00503230.current
+script_op_4410D0_23	script_op_actor_fade_remove	function	read12	step 0 func_00377C20(actor, 100, 0, 30, 0); step 1 actor_remove once actor_is_idle
+script_op_4410D0_33	script_op_jump_on_attack_mode	function	read12	jumps through a 2-byte table indexed by the attack flags' mode (bits 5-6), absolute
+script_op_4410D0_39	script_op_jump_if_current_actor	function	read12	jumps when op[3] (0xFF: the current actor) is D_00503230.current
+script_op_4410D0_51	script_op_actors_settle	function	read12	lowers each actor above its cell height through func_003777F0 until none moves (handbook)
+script_op_4410D0_55	script_op_actors_end_turn	function	read12	whole body actors_end_turn(); return 1
+script_op_4410D0_58	script_op_actor_find_next	function	read12	steps D_0049B898 to the next live visible actor of an owner, stores it as selected, else jumps
+script_op_4410D0_64	script_op_jump_on_hp_left	function	read12	HP minus the attacker state's damage (0x06 or 0x0A), as percent of full HP, below op[2]: jump
+script_op_4410D0_76	script_op_jump_on_survivor	function	read12	tests which of attacker and target still have HP (card u16 0x08) and jumps on a match
+script_op_4410D0_78	script_op_jump_on_player	function	read12	jumps when vars.side & 3 equals op[2] & 3 (bit 7 negates)
+script_op_4410D0_81	script_op_jump_if_selected_index	function	read12	jumps (absolute offset) when g_selected_actor equals op[0]
+script_op_4410D0_95	script_op_attack_settle	function	read12	battle_attack_settle on the attacker's or the target's state and actor
+script_op_4410D0_97	script_op_attack_set_actor	function	read12	makes op[1] the attacker or the target (op[0]), copying op[2]'s 0x1C4 attack index
+script_op_4410D0_105	script_op_jump_on_attack_flag	function	read12	tests attack flag bits 1, 2, 7 or flags2 bit 0 against the operand's bit 7, script_jump_table(0, 3)
+script_op_4410D0_106	script_op_attack_copy_pose	function	read12	sets attacker2/target2 from an actor code and copies the attacker's or target's pose to it
+script_op_4410D0_110	script_op_attack_recalc	function	read12	battle_attack_calc and battle_attack_roll on attackerState with attack id 0, returns 0x81
+D_004FE0E0	g_attack	data	read12	the UnkAttack object (attacker, target, side states, flags); replaces proposed g_attacker/g_target, which are its first two members
+D_0049B898	g_actor_iter	data	read12	the actor index script_op_4410D0_58 steps through (only user)
+UnkAttack	BattleAttack	type	read12	the attack in progress at D_004FE0E0 (battle_script_attack fills it)
+UnkSlotState	AttackSideState	type	read12	one side's attack state in UnkAttack (attackerState, targetState; damage at 0x06)
+UnkAttackFlags	AttackFlags	type	read12	UnkAttack.flags: mode bits 5-6 and the side bits 3-4 the attack opcodes test

@@ -3,9 +3,10 @@
 #include "game/actor.h"
 #include "game/battle.h"
 
-/* Event-script opcode handlers for the battle actors and the attack in progress
- * (docs/game-engine.md, "Event scripts"). Compiled as C++, so the func_XXXXXXXX names are
- * declared extern "C" below. */
+/* Handlers 50-113 of the battle opcode func_002E00E0 (jtbl_004410D0; docs/game-engine.md, "Event
+ * scripts"): actors settling onto the board, actor searches, HP tests after damage, player tests and
+ * the attack in progress at D_004FE0E0 (its side states and flags). Many handlers only return 1 or
+ * skip their operands. Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 /* A grid of the board (view; game_35A270 has the full one): its width in the first byte. */
 typedef struct BoardGrid {
@@ -68,6 +69,8 @@ s32 script_op_4410D0_50(void) {
     return 1;
 }
 
+/* Lowers every live actor that stands more than 1.0 above 1.25 times its cell's height by 1.0 a
+ * call (func_003777F0); returns 0x80 while one moved, 0x81 when all are down. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_51(void) {
     UnkActor *actor;
@@ -115,6 +118,7 @@ s32 script_op_4410D0_54(void) {
     return 1;
 }
 
+/* Calls actors_end_turn; returns 1. */
 s32 script_op_4410D0_55(void) {
     actors_end_turn();
     return 1;
@@ -124,6 +128,7 @@ s32 script_op_4410D0_56(void) {
     return 1;
 }
 
+/* Sets the u16 at 0x12 of an actor's card record when op[1] is 0x1E; skips 4 or 2 operand bytes. */
 s32 script_op_4410D0_57(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[op[0]];
@@ -138,6 +143,8 @@ s32 script_op_4410D0_57(void) {
     return 1;
 }
 
+/* Steps D_0049B898 (from 0, or on from the last, by op[2] bit 0) to the next live visible actor of
+ * owner op[3] and makes it the selected one; jumps when there is none. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_58(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -163,6 +170,7 @@ s32 script_op_4410D0_58(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_4410D0_58);
 #endif
 
+/* Counts vars.unk14A up; returns 1. */
 s32 script_op_4410D0_59(void) {
     g_battle_state.vars.unk14A++;
     return 1;
@@ -184,6 +192,8 @@ s32 script_op_4410D0_63(void) {
     return 1;
 }
 
+/* Jumps when an actor's HP left after the attacker state's damage (0x06, or 0x0A when op[0] is
+ * set) is below a percentage of its full HP. */
 s32 script_op_4410D0_64(void) {
     s32 left;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -243,6 +253,7 @@ s32 script_op_4410D0_73(void) {
     return 1;
 }
 
+/* Stores an operand byte at g_attack + 0x6A; returns 1. */
 s32 script_op_4410D0_74(void) {
     D_004FE0E0.unk6A = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
@@ -253,6 +264,8 @@ s32 script_op_4410D0_75(void) {
     return 1;
 }
 
+/* Jumps on which of the attacker and target still have HP: both, either gone, or only one (checked
+ * against an actor index). */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_76(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -303,6 +316,7 @@ s32 script_op_4410D0_77(void) {
     return 1;
 }
 
+/* Jumps when the current player (& 3) is the operand's player; operand bit 7 negates. */
 s32 script_op_4410D0_78(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 player = op[2] & 3;
@@ -328,6 +342,7 @@ s32 script_op_4410D0_80(void) {
     return 1;
 }
 
+/* Jumps to an absolute offset when g_selected_actor is op[0]. */
 s32 script_op_4410D0_81(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
@@ -351,6 +366,8 @@ s32 script_op_4410D0_84(void) {
     return 1;
 }
 
+/* Adds each live actor's card value (D_00417800[id] + 0x0C) of the current player to the player's
+ * 0x8C8 counter, stopping at its limit 0x8CA; returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_85(void) {
     if (g_battle_state.vars.side < 2) {
@@ -382,6 +399,7 @@ s32 script_op_4410D0_85(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_4410D0_85);
 #endif
 
+/* Jumps when the current actor's byte 0x152 equals the operand. */
 s32 script_op_4410D0_86(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[D_00503230.current];
@@ -422,6 +440,7 @@ s32 script_op_4410D0_93(void) {
     return 1;
 }
 
+/* Sets or clears bit 0 or bit 1 of byte 0x14 of the attacker's or the target's state; returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_94(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -456,6 +475,8 @@ s32 script_op_4410D0_94(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_4410D0_94);
 #endif
 
+/* Settles the attack for the attacker or the target (battle_attack_settle on its state and actor);
+ * returns 1. */
 s32 script_op_4410D0_95(void) {
     UnkSlotState *state;
     UnkActor *actor;
@@ -479,6 +500,8 @@ s32 script_op_4410D0_96(void) {
     return 1;
 }
 
+/* Makes actor op[1] the attacker (op[0] 0) or the target, giving it actor op[2]'s attack index at
+ * 0x1C4; returns 1. */
 s32 script_op_4410D0_97(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *dst = &g_board_actors[op[1]];
@@ -510,10 +533,13 @@ s32 script_op_4410D0_101(void) {
     return 1;
 }
 
+/* Jumps through the table after the opcode by the attack flags' side bits (3-4). */
 s32 script_op_4410D0_102(void) {
     return script_jump_table(D_004FE0E0.flags.side, 2);
 }
 
+/* Jumps when bit 1 of the acting side's state byte 0x14 (attacker, or target when attack flag bit
+ * 1 is set) matches the operand's bit 7. */
 s32 script_op_4410D0_103(void) {
     s32 want = -1;
     u8 code = g_script_data.code[g_script_data.pos];
@@ -536,6 +562,7 @@ s32 script_op_4410D0_103(void) {
     return 1;
 }
 
+/* Stores a 16-bit operand at 0x12 of the acting side's state; returns 1. */
 s32 script_op_4410D0_104(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 value = (op[1] << 8) | op[0];
@@ -549,6 +576,8 @@ s32 script_op_4410D0_104(void) {
     return 1;
 }
 
+/* Jumps when the attack flag the operand picks (bit 1, 2 or 7 of the flags, bit 0 of flags2)
+ * matches the operand's bit 7. */
 s32 script_op_4410D0_105(void) {
     s32 want = -1;
     u8 code = g_script_data.code[g_script_data.pos];
@@ -576,6 +605,8 @@ s32 script_op_4410D0_105(void) {
     return 1;
 }
 
+/* Makes the actor an actor code names the second attacker or target (attacker2/target2) and copies
+ * the attacker's or target's attack index and pose to it; returns 1. */
 s32 script_op_4410D0_106(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 kind = op[0];
@@ -612,6 +643,8 @@ s32 script_op_4410D0_109(void) {
     return 1;
 }
 
+/* Recomputes the attack (battle_attack_calc and battle_attack_roll with id 0) into attackerState;
+ * returns 0x81. */
 s32 script_op_4410D0_110(void) {
     battle_attack_calc(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, 0, 0);
     battle_attack_roll(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, 0, 0);
