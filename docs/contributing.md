@@ -80,7 +80,7 @@ A matching decompilation is only useful if people can read it, so names and note
 - **Types:** PascalCase without `Unk` once the role is known (the board, once `Unk` plus a name, is now `Board`); fields in lowerCamelCase (`cellCount`); padding stays `padXX`. Keep the offset comments.
 - **Alchemy:** real class names come from the image's type data; method names are roles in Alchemy's own style (`instantiateFromPool`, `getMeta`), and a `vfuncXX` gets a name only when its role is clear from its body and its callers.
 - **Comments.** One or two plain sentences above each function: what it does and what it returns, with the evidence when it is not obvious. Each unit opens with a short comment saying which part of the game it holds. Longer findings go in `docs/game-engine.md`.
-- **Applying names.** Name rows go in `config/renames.tsv` (old, new, kind, lane, evidence; tab-separated, appended in a block per lane); `tools/rename.py` applies them to the symbol files, sources, headers and active docs, and the build checks that the bytes did not change. Logs keep the old names; `docs/renamed-symbols.md` maps old to new.
+- **Applying names.** Name rows go in `config/renames.tsv` (old, new, kind, lane, evidence; tab-separated, appended in a block per lane); `tools/rename.py` applies them to the symbol files, sources, headers and active docs, and the build checks that the bytes did not change. Logs keep the old names; `docs/renamed-symbols.md` maps old to new. A local type name that two units use for different objects takes a unit-scoped `type` row, `UnkSlot4@game_317E20` in the old column, which renames it in that unit's source only (not when the name is part of a C++ mangled symbol; `docs/building.md` has the rules).
 
 ## Rulings
 

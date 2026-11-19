@@ -7,6 +7,7 @@
 
 config/renames.tsv has one row per name: old<TAB>new<TAB>kind<TAB>lane<TAB>evidence, kind
 `function`, `data` or `type`; `#` lines are comments ("# LANE, DATE" opens a lane's block).
+A `type` row's old name may name a unit, `UnkSlot4@game_317E20`: renamed in that unit's source only.
 
 --apply replaces each row's old name, as a whole word, in the files that name symbols:
 config/ (symbol_addrs.txt, reloc_addrs.txt, gate_known.txt, the warm and stable unit lists and
@@ -80,8 +81,12 @@ def load_rows(tsv=TSV):
             rows.append({"line": n, "old": parts[0], "new": "", "kind": "", "lane": lane, "bad": "fewer than 3 fields"})
             continue
         parts += [""] * (5 - len(parts))
-        rows.append({"line": n, "old": parts[0].strip(), "new": parts[1].strip(), "kind": parts[2].strip(),
-                     "lane": parts[3].strip() or lane, "block": lane, "evidence": parts[4].strip(), "bad": None})
+        old, _, unit = parts[0].strip().partition("@")      # `UnkSlot4@game_317E20`: that unit only
+        rows.append({"line": n, "old": old, "new": parts[1].strip(), "kind": parts[2].strip(),
+                     "lane": parts[3].strip() or lane, "block": lane, "evidence": parts[4].strip(), "bad": None,
+                     "unit": unit.split("/")[-1] or None})
+        if unit and parts[2].strip() != "type":
+            rows[-1]["bad"] = "only a type row may be unit-scoped (old@unit)"
     return rows
 
 
@@ -198,6 +203,50 @@ def asm_units(names, types=()):
     return out
 
 
+def unit_source(texts, unit):
+    """The src/ file of a unit (game_317E20 -> src/game/game_317E20.c), else None."""
+    for p in texts:
+        if p.parts[len(ROOT.parts)] == "src" and p.stem == unit and p.suffix in (".c", ".cpp"):
+            return p
+    return None
+
+
+def in_scope(r, p):
+    """Whether row r renames in file p: a unit-scoped row only in its unit's source."""
+    return not r.get("unit") or (p.parts[len(ROOT.parts)] == "src" and p.stem == r["unit"])
+
+
+def unit_row(r, texts, words, by_new):
+    """Classify a unit-scoped type row (`Old@unit`): a local type name two units use for
+    different objects is renamed in that unit's source only (ruling read5)."""
+    old, new = r["old"], r["new"]
+    p = unit_source(texts, r["unit"])
+    if p is None:
+        r["bad"] = f"unit {r['unit']} has no source in src/"
+        return
+    here = set(code_words(texts[p]))
+    r["applied"] = new in here and old not in here
+    if r["applied"]:
+        return
+    same = [x for x in by_new[new] if x is not r]
+    if not IDENT.match(new):
+        r["bad"] = f"new name {new!r} is not a valid identifier"
+    elif old not in here:
+        r["bad"] = f"old name {old} is not a word in {p.relative_to(ROOT).as_posix()}"
+    elif new in words:
+        r["bad"] = f"new name {new} is already a word in src/ or include/"
+    elif len([x for x in same if x.get("unit") == r["unit"] and x["old"] == old]) > 0:
+        r["bad"] = f"{old}@{r['unit']} has another row"
+    else:
+        outside = [q.relative_to(ROOT).as_posix() for q, t in texts.items()
+                   if q != p and mangled_re(old).search(t) and q.parts[len(ROOT.parts)] in ("src", "include", "config")]
+        if mangled_re(old).search(texts[p]) or outside:
+            r["bad"] = (f"{old} is part of a C++ mangled name ({', '.join(outside[:2]) or 'in the unit'}): "
+                        "a unit-scoped row renames plain words only; rename it by hand")
+    if r["bad"] is None:
+        r["addr"] = None
+
+
 def classify(rows, syms, texts):
     """Mark each row applied / pending / refused (row['bad'])."""
     others = other_symbol_names()
@@ -218,6 +267,9 @@ def classify(rows, syms, texts):
         old, new, kind = r["old"], r["new"], r["kind"]
         if kind not in ("function", "data", "type"):
             r["bad"] = f"kind {kind!r} is not function, data or type"
+            continue
+        if r.get("unit"):
+            unit_row(r, texts, words, by_new)
             continue
         if kind == "type":
             r["applied"] = new in words
@@ -833,19 +885,25 @@ def main():
                 state = "refused: " + r["bad"] if r["bad"] else ("applied" if r.get("applied") else "pending")
                 print(f"{r['lane'] or '-'}\t{r['old']}\t{r['new']}\t{state}")
             return 0
-        pat = word_re([r["old"] for r in applied]) if applied else None
+        glob = [r for r in applied if not r.get("unit")]
+        pat = word_re([r["old"] for r in glob]) if glob else None
         for p, t in texts.items():
-            if pat is None:
-                break
-            for m in pat.finditer(t):
-                line = t.count("\n", 0, m.start()) + 1
-                print(f"{p.relative_to(ROOT).as_posix()}:{line}: {m.group(1)} (applied as "
-                      f"{next(r['new'] for r in applied if r['old'] == m.group(1))})")
-                bad += 1
+            pats = [(pat, glob)] if pat else []
+            local = [r for r in applied if r.get("unit") and in_scope(r, p)]   # old@unit: its unit only
+            if local:
+                pats.append((word_re([r["old"] for r in local]), local))
+            for pt, rs in pats:
+                for m in pt.finditer(t):
+                    line = t.count("\n", 0, m.start()) + 1
+                    print(f"{p.relative_to(ROOT).as_posix()}:{line}: {m.group(1)} (applied as "
+                          f"{next(r['new'] for r in rs if r['old'] == m.group(1))})")
+                    bad += 1
         for r in applied:
             if r["kind"] == "type":
                 mp = mangled_re(r["old"])
                 for p, t in texts.items():
+                    if not in_scope(r, p):
+                        continue
                     for m in mp.finditer(t):
                         print(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start()) + 1}: mangled {r['old']}")
                         bad += 1
@@ -898,12 +956,13 @@ def main():
     RULINGS = chr(10) + "## Rulings" + chr(10)
     for p, t in texts.items():
         t2 = apply_edits(t, edits.get(p, []))
+        here = [r for r in todo if in_scope(r, p)]
         if p.name == "contributing.md" and RULINGS in t2:
             # the rulings are a dated record: they keep the names they were written with
             head, tail = t2.split(RULINGS, 1)
-            n = replace_all(head, todo) + RULINGS + tail
+            n = replace_all(head, here) + RULINGS + tail
         else:
-            n = replace_all(t2, todo)
+            n = replace_all(t2, here)
         if p == SYMS:
             n = update_symbol_addrs(n, todo, syms)
         if n != t:

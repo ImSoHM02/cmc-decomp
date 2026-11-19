@@ -399,12 +399,26 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    declarations in the class bodies (headers and unit-local classes), `Class::member`
    definitions and qualified calls, and the calls `obj->member(` / `obj.member(` / `member(`
    whose object's class is in the family or derives from its top. The object's class comes from
-   `this`, a local or parameter declaration, a field of the enclosing class, a global, a cast
-   `((T*)x)` or a function's return type. The whole family is refused (and printed) when the
+   `this`, a local or parameter declaration (`igRef<T>` and `igRef<T>*` too), a field of the
+   enclosing class, a global (the file's own declaration first, then a header's), a cast
+   `((T*)x)` or `(*(T**)(x))` or a function's return type, followed through each `->field`,
+   `.field`, `[i]` and `->method(...)` of a chain (`a->f()->g(`, `(x = T::instantiateFromPool(p))->`)
+   with the fields of the file's own view of a type first, then the declared return types of
+   the members; inline bodies in a class body resolve against that class, and `typedef struct
+   X {` bodies count as classes. A resolved class that cannot have the member (no class in its
+   chain declares it) counts as unknown. The whole family is refused (and printed) when the
    rows give it several names, when one of its classes has a `member__...` symbol without a
    row, when a family class already has the new name, or when a call's object class is unknown
-   and other classes declare the same member. The build checks the rest: a call left out or
-   renamed wrongly does not compile.
+   and other classes declare the same member (a call inside a `#define` body stays unknown).
+   The build checks the rest: a call left out or renamed wrongly does not compile.
+
+   A `type` row whose old name carries a unit, `UnkSlot4@game_317E20`, renames that local type
+   in the unit's own source only (`src/.../game_317E20.c`), for a local name two units use for
+   different objects (ruling read5). It is applied once the new name is a word in that file and
+   the old one is not; `--check` looks for the old name in that file only. It is refused when
+   the old name is not a word in the unit, when the new name is already a word in `src/` or
+   `include/`, or when the old name is part of a C++ mangled name (the symbol files are shared
+   by all units: rename such a type by hand).
 3. `python configure.py --split`, `ninja build/SLUS_209.40.ok` (the OK line), then
    `python tools/fnindex.py`.
 4. `python tools/rename.py --check` lists any applied row's old name still in those files and
@@ -442,7 +456,12 @@ getter). The name is the field's without its underscore and its Hungarian `b`/`p
 (`_resetTime` gives `getResetTime`, `_bBlendingEnabled` `getBlendingEnabled`); every override of
 the slot takes it. When the base declares the slot pure, the slot is named only if every
 override is the same accessor in two classes or more. Its rows all have C++ bodies, so
-rename.py's member renaming applies them. It skips the units in `SKIP_UNITS`
+rename.py's member renaming applies them. Pass 6 (`strings`) names an Alchemy `func_` or
+`vfuncXX__<class>` from its own assert or error string: the strings it references (`.asciz`
+under a `dlabel` in `asm/data`) name exactly one `igClass::method`, no other function
+references them, and the class has no `method__...` symbol yet (else the string came inlined
+from that method). A vfunc of the same class keeps its class and signature; a C-linkage `func_`
+becomes `ig_class_method` in snake_case (as `ig_object_release`). It skips the units in `SKIP_UNITS`
 (hand-named by open lanes), old names that already have a row and new names in use. `--sample K`
 prints K seeded random rows for the precision check (read their bodies and callers); `--write`
 appends one checked pass to `config/renames.tsv` as a `# LANE, DATE` block. Then
