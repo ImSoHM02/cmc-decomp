@@ -224,7 +224,8 @@ def classify(rows, syms, texts):
             r["applied"] = new in syms and old not in syms and (a is None or syms[new] == a)
         if not IDENT.match(new):
             r["bad"] = f"new name {new!r} is not a valid identifier"
-        elif len({x["old"] for x in by_new[new]}) > 1:
+        # several type rows may fold views of one object into one name (ruling read4)
+        elif len({x["old"] for x in by_new[new]}) > 1 and not all(x["kind"] == "type" for x in by_new[new]):
             r["bad"] = f"new name {new} is also given to " + ", ".join(x["old"] for x in by_new[new] if x["old"] != old)
         elif len({x["new"] for x in by_old[old]}) > 1:
             r["bad"] = f"old name {old} has more than one new name"
