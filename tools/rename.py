@@ -34,7 +34,9 @@ one of the listed units (game/game_3D3290 or game_3D3290), for units other lanes
 --list prints each row's state (applied, pending, refused and why).
 """
 import argparse
+import bisect
 import re
+from collections import defaultdict
 import sys
 from pathlib import Path
 
@@ -250,6 +252,273 @@ def classify(rows, syms, texts):
             r["addr"] = addr
 
 
+# ---------------------------------------------------------------- C++ member rows
+
+MEMBER = re.compile(r"^([A-Za-z_]\w*?)__(\d+)([A-Za-z_]\w*)$")
+CLASS_HEAD = re.compile(r"^(?:class|struct)\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)(?:<\s*(\w+)[^>]*>)?)?[^;{()]*\{", re.M)
+FUNC_HEAD = re.compile(r"^[A-Za-z_][^;{}=\n]*?\b(?:(\w+)::)?~?(\w+)\s*\([^;{}]*\)\s*(?:const\s*)?\{", re.M)
+
+
+def member_parts(name):
+    """(member, class, signature) of a mangled member `member__<len>Class<sig>`, else None."""
+    m = MEMBER.match(name)
+    if not m or m.group(1).startswith("_"):
+        return None
+    n, rest = int(m.group(2)), m.group(3)
+    if len(rest) < n:
+        return None
+    return m.group(1), rest[:n], rest[n:]
+
+
+class Classes:
+    """The classes written in src/ and include/: bases, body spans, field types."""
+
+    def __init__(self, texts):
+        self.base, self.bodies, self.fields = {}, defaultdict(list), defaultdict(dict)
+        self.decl, self.words = defaultdict(set), defaultdict(set)
+        for p, t in texts.items():
+            if p.parts[len(ROOT.parts)] not in ("src", "include"):
+                continue
+            for m in CLASS_HEAD.finditer(t):
+                name = m.group(1)
+                depth, i = 1, m.end()
+                while depth and i < len(t):
+                    depth += {"{": 1, "}": -1}.get(t[i], 0)
+                    i += 1
+                if m.group(2):
+                    self.base.setdefault(name, m.group(2))
+                self.bodies[name].append((p, m.end(), i - 1))
+                body = COMMENT.sub(lambda c: " " * len(c.group(0)), t[m.end():i - 1])
+                self.decl[name] |= set(re.findall(r"(?<![\w.>:])([A-Za-z_]\w*)\s*\(", body))
+                self.words[name] |= set(re.findall(r"[A-Za-z_]\w*", body))
+                for f in re.finditer(r"^\s*(?:igRef<\s*(\w+)\s*>|(\w+)\s*\*+)\s*(\w+)\s*;", body, re.M):
+                    self.fields[name].setdefault(f.group(3), f.group(1) or f.group(2))
+        self.typedef, self.globals, self.declared = {}, {}, set()
+        for p, t in texts.items():
+            if p.parts[len(ROOT.parts)] in ("src", "include"):
+                self.declared |= set(re.findall(r"^\s*(?:class|struct)\s+(\w+)\s*;", t, re.M))
+                for m in re.finditer(r"^\s*(?:static\s+)?(?:extern\s+(?:\"C\"\s+)?)?(?:igRef<\s*(\w+)\s*>\s*|(\w+)\s*\*\s*)(\w+)\s*[;=]",
+                                     t, re.M):
+                    self.globals.setdefault(m.group(3), m.group(1) or m.group(2))
+                for m in re.finditer(r"typedef\s+igRef<\s*(\w+)\s*>\s*(\w+)\s*;", t):
+                    self.typedef.setdefault(m.group(2), m.group(1))
+                for m in re.finditer(r"typedef\s+(?:class\s+|struct\s+)?(\w+)\s*\*\s*(\w+)\s*;", t):
+                    self.typedef.setdefault(m.group(2), m.group(1))
+
+    def chain(self, c):
+        out = []
+        while c and c not in out:
+            out.append(c)
+            c = self.base.get(c)
+        return out
+
+    def declares(self, c, member):
+        return member in self.decl.get(c, ())
+
+    def field_type(self, c, field):
+        for k in self.chain(c):
+            if field in self.fields.get(k, {}):
+                return self.typedef.get(self.fields[k][field], self.fields[k][field])
+        return None
+
+
+_TEXTS = {}
+_HEADS = {}
+_CODE = {}
+
+
+def rd_cache(p):
+    return _TEXTS[p] if p in _TEXTS else rd(p)
+
+
+def enclosing_function(text, pos):
+    """(class, start of the body) of the member function definition around pos, else (None, 0)."""
+    heads = _HEADS.get(id(text))
+    if heads is None:
+        found = list(FUNC_HEAD.finditer(text))
+        heads = _HEADS[id(text)] = ([m.start() for m in found], found)
+    k = bisect.bisect_left(heads[0], pos) - 1
+    best = heads[1][k] if k >= 0 else None
+    if not best or best.end() > pos:
+        return None, 0
+    depth, i = 1, best.end()
+    while depth and i < pos:
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+        i += 1
+    return (best.group(1), best.end()) if depth else (None, 0)
+
+
+def object_type(cl, text, pos, cls, fstart, funcs):
+    """The class of the object expression that ends just before pos (`expr->` or `expr.`)."""
+    j = pos
+    while j > 0 and text[j - 1] in " \t":
+        j -= 1
+    head = text[max(fstart, j - 200):j]
+    m = re.search(r"\(\s*\(\s*(\w+)\s*\*+\s*\)[^;]*\)(?:\[[^\]]*\])?$", head)   # ((T*)x) / ((T**)x)[i]
+    if m and m.group(0).count("(") == m.group(0).count(")"):
+        return cl.typedef.get(m.group(1), m.group(1))
+    m = re.search(r"(\w+)\s*\([^()]*\)$", head)                                   # f(...)->
+    if m and m.group(1) in funcs:
+        return funcs[m.group(1)]
+    m = re.search(r"((?:\w+|\(\s*\*\s*\w+\s*\))(?:\s*(?:->|\.)\s*\w+)*)$", head)   # a->_b, (*a)
+    if not m:
+        return None
+    parts = re.split(r"\s*(?:->|\.)\s*", m.group(1))
+    first = re.sub(r"[()*\s]", "", parts[0])
+    known = lambda w: w in cl.bodies or w in cl.typedef or w in cl.declared   # noqa: E731
+    if first == "this":
+        t = cls
+    else:
+        t = None
+        decl_re = re.compile(r"(?:igRef<\s*(\w+)\s*>|\b(\w+)\s*[*&]*)\s*\b" + re.escape(first) + r"\s*[=;,)\[(]")
+        for d in decl_re.finditer(text[fstart:j]):          # the last declaration before the call
+            w = d.group(1) or d.group(2)
+            if d.group(1) or known(w):
+                t = w
+        sig_start = text.rfind("(", 0, fstart)
+        if t is None and sig_start >= 0:                     # a parameter
+            for d in decl_re.finditer(text[sig_start:fstart]):
+                w = d.group(1) or d.group(2)
+                if d.group(1) or known(w):
+                    t = w
+        if t is None and cls:
+            t = cl.field_type(cls, first)
+        if t is None:
+            t = cl.globals.get(first)
+        t = cl.typedef.get(t, t)
+    for f in parts[1:]:
+        if t is None:
+            return None
+        t = cl.field_type(t, f)
+    return t
+
+
+def member_edits(todo, texts):
+    """Source-level renames for the rows whose old name is a C++ member (`vfunc84__11igLongTimerFv`
+    -> `getResetTime__11igLongTimerFv`): {path: [(start, end, new)]} and the refused rows
+    {old: why}. A virtual keeps one name across its hierarchy, so the member is renamed in every
+    class that declares it below the topmost declaring base (the family): its declarations,
+    `Class::member` definitions and qualified calls, and the calls `obj->member(` / `obj.member(`
+    / `member(` whose object is of a family class (or derives from the topmost one)."""
+    _TEXTS.clear()
+    _TEXTS.update(texts)
+    cl = Classes(texts)
+    funcs = {}
+    for p, t in texts.items():
+        if p.parts[len(ROOT.parts)] in ("src", "include"):
+            for m in re.finditer(r"^(?:static\s+)?(\w+)\s*\*\s*(\w+)\s*\([^;{)]*\)\s*[;{]", t, re.M):
+                funcs.setdefault(m.group(2), m.group(1))
+    fam = {}                       # (top, old member) -> {"new": set, "classes": set, "rows": []}
+    refused = {}
+    for r in todo:
+        if r["kind"] != "function":
+            continue
+        a, b = member_parts(r["old"]), member_parts(r["new"])
+        if not a or not b or a[1:] != b[1:] or a[0] == b[0] or a[1] not in cl.bodies:
+            continue
+        old_m, c, _sig = a
+        top = c
+        for k in cl.chain(c):
+            if cl.declares(k, old_m):
+                top = k
+        f = fam.setdefault((top, old_m), {"new": set(), "rows": []})
+        f["new"].add(b[0])
+        f["rows"].append(r)
+    edits = defaultdict(list)
+    all_classes = list(cl.bodies)
+    for (top, old_m), f in fam.items():
+        members = {c for c in all_classes if top in cl.chain(c) and (c == top or cl.declares(c, old_m))}
+        new_m = next(iter(f["new"]))
+        why = None
+        if len(f["new"]) > 1:
+            why = f"{top}::{old_m}'s family gets several names {sorted(f['new'])}"
+        else:
+            have = {r["old"] for r in f["rows"]}
+            sym_pat = re.compile(r"(?<![\w])" + re.escape(old_m) + r"__(\d+)(\w+)")
+            for p, t in texts.items():
+                if p.name != "symbol_addrs.txt":
+                    continue
+                for m in sym_pat.finditer(t):
+                    c = m.group(2)[:int(m.group(1))]
+                    if c in members and m.group(0) not in have:
+                        why = f"{m.group(0)} (same virtual) has no row"
+                        break
+            for c in members:
+                for k in cl.chain(c):
+                    if new_m in cl.words.get(k, ()):
+                        why = why or f"{k} already has a member {new_m}"
+        hits = []
+        unresolved = []
+        decl_pat = re.compile(r"(?<![\w.>:])" + re.escape(old_m) + r"(?=\s*\()")
+        for c in members:
+            for p, s, e in cl.bodies[c]:
+                code = COMMENT.sub(lambda c: " " * len(c.group(0)), texts[p][s:e])
+                for m in decl_pat.finditer(code):
+                    hits.append((p, s + m.start(), s + m.end()))
+                for m in ():
+                    hits.append((p, m.start(), m.end()))
+        qual = re.compile(r"\b(\w+)\s*::\s*(" + re.escape(old_m) + r")\b")
+        call = re.compile(r"(->|\.|(?<![\w:>.~]))\s*(" + re.escape(old_m) + r")\s*\(")
+        for p, t in texts.items():
+            if old_m not in t:
+                continue
+            for m in qual.finditer(t):
+                if m.group(1) in members or (m.group(1) in cl.bodies and top in cl.chain(m.group(1))):
+                    hits.append((p, m.start(2), m.end(2)))
+            if p.parts[len(ROOT.parts)] not in ("src", "include"):
+                continue
+            code = _CODE[p] if p in _CODE else _CODE.setdefault(p, COMMENT.sub(lambda c: " " * len(c.group(0)), t))
+            for m in call.finditer(code):
+                pos = m.start(2)
+                if any(h[0] == p and h[1] == pos for h in hits):
+                    continue
+                if m.group(1) in ("->", "."):
+                    cls, fs = enclosing_function(t, m.start(1))
+                    ty = object_type(cl, t, m.start(1), cls, fs, funcs) if fs else None
+                else:
+                    if code[max(0, pos - 2):pos] == "::":
+                        continue
+                    cls, fs = enclosing_function(t, pos)
+                    if not fs or not cls:
+                        continue        # a declaration in a class body (handled above) or a free call
+                    ty = cls
+                if ty is None:
+                    unresolved.append(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, pos) + 1}")
+                elif ty in members or top in cl.chain(ty):
+                    hits.append((p, pos, m.end(2)))
+                elif any(k in members for k in cl.chain(ty)):
+                    hits.append((p, pos, m.end(2)))
+        if not why and unresolved:
+            # a call on an object of unknown class: safe only if no class outside the family
+            # declares the member
+            others = [c for c in all_classes if c not in members and cl.declares(c, old_m)]
+            if others:
+                why = (f"{len(unresolved)} call(s) of {old_m} on an object of unknown class "
+                       f"({', '.join(unresolved[:3])}) and {len(others)} other classes declare it")
+            else:
+                for u in unresolved:
+                    pass
+        if why:
+            for r in f["rows"]:
+                refused[r["old"]] = why
+            continue
+        if unresolved:
+            code_pat = re.compile(r"(->|\.|(?<![\w:>.~]))\s*(" + re.escape(old_m) + r")\s*\(")
+            for p, t in texts.items():
+                if p.parts[len(ROOT.parts)] in ("src", "include") and old_m in t:
+                    for m in code_pat.finditer(t):
+                        hits.append((p, m.start(2), m.end(2)))
+        for p, s, e in set(hits):
+            edits[p].append((s, e, new_m))
+    return edits, refused
+
+
+def apply_edits(text, spans):
+    for s, e, new in sorted(set(spans), reverse=True):
+        text = text[:s] + new + text[e:]
+    return text
+
+
 def replace_all(text, rows):
     """Whole-word replacement of every row's old name, plus a type's mangled forms."""
     plain = {r["old"]: r["new"] for r in rows}
@@ -418,12 +687,18 @@ def main():
                 print(f"skipped: {r['old']} -> {r['new']}: {why}")
                 continue
         todo.append(r)
+    edits, refused = member_edits(todo, texts)
+    for r in [r for r in todo if r["old"] in refused]:
+        print(f"refused: line {r['line']} {r['old']} -> {r['new']}: {refused[r['old']]}")
+        todo.remove(r)
     if not todo:
         print("nothing to apply")
         return 0
+    if edits:
+        print(f"members: {sum(len(set(v)) for v in edits.values())} source-level renames in {len(edits)} files")
     changed = []
     for p, t in texts.items():
-        n = replace_all(t, todo)
+        n = replace_all(apply_edits(t, edits.get(p, [])), todo)
         if p == SYMS:
             n = update_symbol_addrs(n, todo, syms)
         if n != t:
