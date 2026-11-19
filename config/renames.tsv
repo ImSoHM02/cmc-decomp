@@ -2648,3 +2648,6 @@ func_0039B770	battle_part_take	function	read16	takes the first free of a card's 
 func_0039B9F0	battle_card_set_level	function	read16	sets level and byte 3 of an in-use D_0048FF78 slot, as func_0039B390 fills them
 func_0039F910	battle_player_timer_update	function	read16	grows the active player's float 0x18 by g_frame_time and steps the count 0x15 per D_00417640 period (gamefresh3)
 func_00396DE0	actors_clear_marks	function	read16	every actor: info 0x11 bit 2 cleared with the colour restored over 30 frames, func_003916E0(actor, 0), bit 1 cleared; called by script_next_player
+script_op_424320_25	script_op_return	function	read16	under flag 0x4DD pops g_script_data.stack[--depth] into code with pos 0, or script_start(2) at depth 0
+script_op_424320_6	script_op_item_pick	function	read16	pad steps D_00504054 through card ids 0..0x114; 0x4000 stores it in the first free item record and jumps
+script_op_424320_2	script_op_pad_edit_points	function	read16	pad adds/takes 1 or 10 on a player's points D_004906A8 (or its cap at 0x2 with 0x800), clamps, jumps on 0x6000 (gamefresh9)

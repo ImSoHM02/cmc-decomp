@@ -283,6 +283,9 @@ extern u8 D_00505200;
 void func_00306350(UnkBattleObj *obj);
 }
 
+/* Script opcode: edits a player's points (word 0x0, or the word 0x2 above it with 0x800 held)
+ * with the pad, keeping the points at most the word at 0x2; 0x6000 restores the saved player
+ * (D_00505200) and jumps by op[0..1] (docs/game-engine.md, pad-driven value setters). */
 s32 script_op_424320_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 side = op[2];
@@ -699,6 +702,8 @@ s32 script_op_424320_24(void) {
     return 1;
 }
 
+/* Script opcode: while game flag 0x4DD is set, returns from a called script (pops g_script_data's
+ * code stack and restarts at position 0), or starts script 2 when the stack is empty. Returns 1. */
 s32 script_op_424320_25(void) {
     if (flag_test(0x4DD)) {
         if (g_script_data.depth == 0) {
