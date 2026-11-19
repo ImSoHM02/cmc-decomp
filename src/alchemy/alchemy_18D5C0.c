@@ -1244,6 +1244,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_18D5C0", readPad__16igPsx2Controll
 static bool sControllersInitialised;
 
 #ifdef NON_MATCHING
+/* hand: tagref1. Opens the pads once: loads the IOP modules, reads the "supportMultitap"
+   registry value, opens the multitap ports, then makes one igPsx2Controller per open slot. */
 void igPsx2ControllerManager::init(igWindow* window) {
     if (sControllersInitialised) {
         return;

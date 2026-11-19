@@ -1,3 +1,8 @@
 # Name rows: old<TAB>new<TAB>kind<TAB>lane<TAB>evidence. kind: function, data, type.
 # Append a block per lane, opened by a comment line "# LANE, DATE". tools/rename.py applies the rows;
 # docs/contributing.md "Naming" has the style. Rows stay here after they are applied (the full map).
+# tagref1, 2026-11-20
+D_0046EA80	g_use_scratchpad_for_traversal	data	tagref1	registry flag "useScratchPadForTraversal" (0x22E9B0 registers it); apply__11igTraversalFP6igNode switches $sp to the scratchpad when set
+D_00474000	g_traversal_depth	data	tagref1	apply increments it around the traversal; the scratchpad stack is entered at 0 and left when it returns to 0
+D_00474008	g_traversal_saved_sp	data	tagref1	apply stores $sp there (sd) before moving it to 0x70003FE0 and reloads it (ld) after the outermost traversal
+D_00474010	g_traversal_node	data	tagref1	apply stores its node there and passes it to vfunc54, func_0022EA60 and vfunc58 on the scratchpad path

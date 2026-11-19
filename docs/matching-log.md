@@ -9044,3 +9044,9 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - `func_00201D50` (alchemy_1DDC30): guarded, 7 diff lines, colour only (the by-value `push(T* item)` gives the 0x5C attr copy); the same index/count s0/s2 swap as `func_00201A90`.
 - `func_001D6AF0`, `func_001DACB0`: tries recorded in their rows (the `&v.y`/`&v.z` address hoisting of an address-taken igVec3f local is not moved by `operator[]`, `set()` or declaration order).
 - Five stale rows (bare exact functions) moved to hard-functions-done.
+
+## tagref1
+
+- `include/alchemy/igObject.h`: `igNewRef<T>`, an `igRef<T>` whose explicit constructor takes the pool, makes `T::instantiateFromPool(pool)` itself and passes `igTakeReference()` to the taking constructor, so the tag is the inline's own temporary and 3.0b52 slots it after the caller's temporaries (kdframe1's list rule). A derived class because the constructor must hand the tag to the base constructor (no delegating constructors) and a maker returning `igRef<T>` by value is not inlined (stackalch1). Its `operator=(T*)` forwards to the base one (`value = NULL;` in init). Used only where needed; the other 23 `igRef<T> x(T::instantiateFromPool(NULL), igTakeReference())` sites are unchanged.
+- Exact and bare: `func_00202F60` (alchemy_1DDC30, 292 bytes), `func_00135790` (alchemy_1169E0, 2032 bytes), `apply__11igTraversalFP6igNode` (alchemy_1DDC30, 272 bytes, scratchpad stack switch as inline `asm` with only the `sd`/`addu`/`ld` of `$sp`).
+- `init__23igPsx2ControllerManagerFP8igWindow`: 8 -> 5 with igNewRef, guarded; the 5 are the multitap bit-test colouring (row).
