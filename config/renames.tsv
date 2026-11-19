@@ -2468,3 +2468,18 @@ func_00171970	ig_arena_memory_pool_check_heap_block	function	namefill4	checks on
 D_0046E580	__vt__13ParticleArray	data	cdraft1	the vtable instantiateVtable__13ParticleArrayFv returns
 func_002A9A00	scene_light_fade	function	cdraft1	fades light 7 of the scene light set by the flag byte at 0x18474
 func_00343490	msg_buf_put_digits	function	cdraft1	writes a clamped number as digits into a message buffer
+# read13, 2026-11-20
+func_003BCB90	ai_add_walk_moves	function	read13	adds a flags-3 move per stop of the actor's move pattern (byte 0x152) it can reach; returns the count
+func_003BD170	ai_add_attack_moves	function	read13	adds flags-5/0x15 moves for actors and bit-0x100 cells in the attack pattern (byte 0x153) from (x, z); returns the count
+func_003BE380	ai_build_moves	function	read13	stay, walk (func_003BCB90) and attack (func_003BD170) moves of each listed actor into list 0 or 1 (counts 0x2FC0/0x2FC2)
+func_003C3BD0	ai_build_side1_moves	function	read13	ai_select_actors(ai, 0x15) then func_003BE380(ai, 0)
+func_003BE720	ai_build_threat_map	function	read13	clears cell bytes 4-7, adds terrain damage, counts each enemy's attack reach into cell byte 4 and its 0x142 into halfword 6
+func_003C0DB0	ai_pick_enemy	function	read13	other side's actor by mode 0 master slot, 1 nearest, 2 lowest D_005097C0 byte 0x10E+i; *out, returns 1 or 0
+func_003D2490	ai_reach_map	function	read13	per-round BFS over the move pattern: cell halfword 0 moves to reach, halfword 2 moves until attackable
+ai_enemy_reach_steps	ai_enemy_attack_moves	function	read13	reads halfword 2 of func_003D2490's map, the moves until the cell can be attacked (replaces read10's reach reading)
+D_00417050	g_range_patterns	data	read13	pointers to step lists (dx, dz, flags 0x40 stop, 0x80 passes func_0036BF10 cells; parent step) indexed by actor bytes 0x152 (move) and 0x153 (attack)
+D_004170B0	g_range_pattern_counts	data	read13	step count of each g_range_patterns list
+UnkReachCell@game_3BC880	ReachCell	type	read13	a cell of func_003D2490's map (moves, attackMoves)
+func_003CB120	ai_rank_attackers	function	read13	per actor the % of the enemies' 0x138 its damage (battle_attack_calc_at) would take, at D_005097C0+0xEE+i, ranked highest first at +0x10E+i
+func_003C4230	ai_weigh_walk_criteria	function	read13	ai_eval_criterion for 32-45, cleared for actors with no walk move (flags 1|2); like ai_weigh_attack_criteria for 16-29
+func_003C5A80	ai_update_setting_kinds	function	read13	per live actor of the side, moves its AISettings kind (0x948) to 1, 0xB or back to 0 by threat, counts and func_00395040

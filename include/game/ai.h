@@ -8,10 +8,12 @@
 /* A move the AI considers (8 bytes, from 0xFC0 in BattleAI). */
 typedef struct AIMove {
     /* 0x00 */ u8 actor;
-    /* 0x01 */ u8 target;
-    /* 0x02 */ s8 x;
+    /* 0x01 */ u8 target; /* an actor index, or with flag 0x10 a cell number (func_003BD170) */
+    /* 0x02 */ s8 x; /* the cell the actor moves to (or stays on) */
     /* 0x03 */ s8 z;
-    /* 0x04 */ u16 flags; /* 1 live, 4 an attack on target, 0x10 excluded */
+    /* 0x04 */ u16 flags; /* 1 live, 2 moves to (x, z) first, 4 an attack on target, 0x10 the
+                           * target is a board cell (tile id bit 0x100), not an actor; the
+                           * criteria skip such attacks */
     /* 0x06 */ u16 score; /* set by criterion 16 (ai_crit16_value) */
 } AIMove;
 
@@ -25,7 +27,7 @@ typedef struct BattleAI {
     /* 0x0DC0 */ char pad0DC0[0x200];
     /* 0x0FC0 */ AIMove moves[1024];
     /* 0x2FC0 */ u16 moveCount;
-    /* 0x2FC2 */ u16 unk2FC2;
+    /* 0x2FC2 */ u16 moveCount2; /* the second list, from moves[512] (func_003BE380) */
     /* 0x2FC4 */ s16 masterElement; /* element of actor 16, side 1's master (D_00500F66) */
     /* 0x2FC6 */ s16 terrainElement; /* the board's strongest terrain element (ai_terrain_element) */
     /* 0x2FC8 */ s16 fieldElement; /* the best of D_004206D0[vars.unk14E], the field's element row */
