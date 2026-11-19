@@ -684,3 +684,5 @@ own; the typed lists' constructors pass through one each (probably template inst
 | `46E050` | igNonRefCountedObjectList | igNonRefCountedMatrixObjectList |
 | `46E110` | igDataList | igMatrixStack |
 | `46E1D0` | igDataList | igLongStack |
+
+igArenaMemoryPool::vfuncAC (0x17BAB0, stackalch2) reads the pool info's release strings: `_releaseOptions` keywords set `_poolOptionFlags` through func_0017DC50 (Sentinels 0x1, Fill 0x2, Zero 0x4, AutoLock 0x8, Contiguous 0x10, MaxSizeReached 0x20, PreSizeReached 0x40, SystemMemoryExhausted 0x80; the ark core's own pool at 0x30 keeps its Sentinels bit), `_releaseChecking` NoChecking/LightChecking/ModerateChecking/HeavyChecking sets `_heapIntegrityCheckLevel` 0-3, `_releaseMessages` NoMessages/ErrorMessages/WarningMessages/Notifications sets `_messageLevel` 0-3.
