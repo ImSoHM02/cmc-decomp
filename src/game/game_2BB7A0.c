@@ -18,6 +18,7 @@ typedef struct UnkBankView {
 /* A sound id with its group and kind bytes, passed by value (func_002BCF00). */
 typedef union UnkPlayKey {
     /* 0x0 */ s32 all;
+    /* 0x0 */ u32 bits;
     /* 0x0 */ u16 id;
 } UnkPlayKey;
 
@@ -491,13 +492,13 @@ s32 func_002BCF00(void) {
         switch (sound->kind) {
         case 0: {
             UnkPlayKey key;
-            key.all = (kind << 24) | (group << 16) | id;
+            key.bits = (kind << 24) | (group << 16) | id;
             result = func_0031EAF0(D_004FE0D0, key.all);
             break;
         }
         case 1: {
             UnkPlayKey key;
-            key.all = (kind << 24) | (group << 16) | id;
+            key.bits = (kind << 24) | (group << 16) | id;
             result = func_00340270(D_005032D0, key.all);
             break;
         }
