@@ -129,7 +129,7 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
 - **Inline functions.** MWCC 2.3-991202 binds an out-of-line inline copy with ELF binding 13
   (processor-specific), which GNU ld reads as GLOBAL; `tools/cc.py` makes it WEAK, the
   Metrowerks linker's one-copy rule, before dead-stripping. A function the original defines
-  `inline` after earlier functions call it (`func_00370C90`) is emitted only where C calls it
+  `inline` after earlier functions call it (`sound_start_bank2`) is emitted only where C calls it
   out of line; while that caller is still `INCLUDE_ASM`, `tools/cc.py` compiles a copy of the
   file with a reference to the function after the `INCLUDE_ASM` line (a data object it then
   drops), so the copy is emitted in the caller's place. Without it the link fails with
@@ -370,6 +370,36 @@ the split):
   with relocation fields masked (jump targets, `%hi`/`%lo`/`%gp_rel` immediates, branches
   leaving the function). Matching one member of a group gives the others' C up to the
   symbols they use.
+
+## Renaming symbols
+
+Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>evidence`, kind
+`function`, `data` or `type`, a block per lane opened by `# LANE, DATE`); the style is in
+`docs/contributing.md` "Naming". Naming lanes add rows and comments; the merge applies the rows:
+
+1. `python tools/rename.py --list` prints each row as applied, pending or refused, with the
+   reason (an invalid or already used new name, two rows for one name, an old name found
+   nowhere, a game function renamed to `func_...`).
+2. `python tools/rename.py --apply [--lane L] [--skip-units U,U] [--dry-run]` replaces the old
+   names as whole words in `config/` (except the generated `functions_seed.txt`,
+   `sdk_names.txt`, `alchemy_names.txt` and the split's `undefined_*_auto.txt`), `src/`,
+   `include/` and the active docs. A splat name without a line in `symbol_addrs.txt` gets one
+   there. A `type` row rewrites the mangled forms too (`__ct__8UnkStageFv` becomes
+   `__ct__5StageFv`). Logs keep the old names; `docs/proposed-names.md` rows are marked
+   "applied (rename.py)" and `docs/renamed-symbols.md` is written again. The stale
+   `build/expected/` and `build/objdiff/` objects of the units whose asm named an old symbol are
+   deleted. `--lane` takes a lane or a block name; `--skip-units` leaves out the rows defined
+   in, or named by the C or asm of, units that open lanes are still editing.
+3. `python configure.py --split`, `ninja build/SLUS_209.40.ok` (the OK line), then
+   `python tools/fnindex.py`.
+4. `python tools/rename.py --check` lists any applied row's old name still in those files and
+   exits 1. After merging a lane that wrote code with old names, `--apply` converts them (it is
+   idempotent).
+
+`tools/score.py` maps a baseline's names through the TSV, so a renamed function pairs with
+itself. The fingerprints in `config/gate_known.txt` cover relocation names, so an entry whose
+function or callees were renamed can print as WARN with a new `[fp ...]` at the next gates run;
+check the finding is the same and copy the new fingerprint.
 
 ## Troubleshooting
 
