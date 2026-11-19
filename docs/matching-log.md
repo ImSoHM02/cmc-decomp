@@ -9007,3 +9007,8 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - `func_0030A030` (8 words, the `flags |= 4; changed |= 3` callback) now ends game_300F70: it is referenced only by `func_003061A0`, `func_00309BE0` and `func_00309C80` and has no data. Cut moved `0x30A030` -> `0x30A050` (config offset `0x20A0B0` -> `0x20A0D0`), re-split, full build byte-identical. `UnkObj306310` gains `changed` (0x30).
 - Unit `game_309F50` renamed `game_30A050` (its start address): source file, `config/main.yaml`, `config/gate_known.txt` keys (fingerprints kept), `hard-functions.md`, `hard-functions-done.md`, `hard-kinds.tsv`, `units.md`, `game-engine.md` 3.17. Full build byte-identical.
 - `func_002FFBC0` (game_2FC0B0): three tries, still 2 diff; row updated.
+
+## stackalch1
+- `vfuncAC__18igMallocMemoryPoolFP16igMemoryPoolInfo` (alchemy_1169E0, 216 bytes): exact and bare. `igResult result; MessageLevel level;` declared first, `result = igMemoryPool::vfuncAC(info);` and `level = _messageLevel;` inside the `if`: the result moves out of the call temporary into s0 and the string/level registers swap to the original's.
+- `getKeys__16igDataPumpSourceFlPlPiPlPiPl` (alchemy_238790): one function-scope `long range;` between `backward` and `count` gives all five spill slots (the BOUNCE web keeps the variable's vreg, the REPEAT and LOOP webs follow `count`); 199 to 187 diffs, still guarded (loop shape and registers).
+- `init__23igPsx2ControllerManagerFP8igWindow` (alchemy_18D5C0): probe only. The igRef tag slots fit when the tag is a temporary of an inline that also makes the `instantiateFromPool` call (5 diffs left, registers); needs a header change and a ruling.
