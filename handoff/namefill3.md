@@ -1,0 +1,7 @@
+# namefill3 (2026-11-20): call-site resolution, string names, unit-scoped type rows
+
+- `tools/rename.py` resolves a member call's object class through whole postfix chains: casts, `(*x)`, `igRef<T>*` parameters, the file's own globals first, `typedef struct X {` bodies, a file's own view of a type, member return types (`a->f()->g(`, `(x = T::instantiateFromPool(p))->`) and inline bodies in class bodies. A resolved class whose chain cannot declare the member counts as unknown. Of namefill2's 65 refused pass-5 rows, 62 now apply; the 3 left (`vfunc74` of igParticleArray, igStandardQueue, igPsx2ScissorExt) are refused for 4 `file->vfunc74(` calls inside the `DUMP_WIDTH` macro in alchemy_1169E0.c.
+- `config/renames.tsv` `# namefill3` block: the 62 rows. Test apply in the worktree with `--skip-units game_31DE60,game_341B00,game_3AC190,game_3654B0` (292 source renames in 52 files, no game source), split and build printed the OK line, `--check` found no old name; then reverted.
+- Unit-scoped type rows: `Old@unit` in the old column (`docs/building.md` step 2, `contributing.md` "Applying names"). Refused when the old name is in a C++ mangled name. No real row written: naming `UnkSlot4` is for the lanes of those units.
+- `tools/namefill.py --pass 6` (strings) added; see the report for its sample state. `LANE` is now namefill3 and `SKIP_UNITS` the units of read7, read8 and worldh3.
+- Not done: target 4 (script dispatchers `script_op_<object>`).
