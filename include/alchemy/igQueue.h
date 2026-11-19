@@ -26,7 +26,7 @@ public:
     virtual igResult vfunc70(unsigned int capacity) = 0; /* 0x70 pure (0 in the vtable): sets the capacity (igStandardQueue resizes the ring buffer; failure above the maximum or below the item count) */ /* hand: rename44 */
     virtual unsigned int vfunc74() = 0; /* 0x74 */ /* hand: alch10 */
     virtual igResult vfunc78(unsigned int maxCapacity) = 0; /* 0x78 pure (0 in the vtable): sets the maximum capacity (igStandardQueue shrinks the buffer to it) */ /* hand: rename44 */
-    virtual unsigned int vfunc7C() = 0; /* 0x7C */ /* hand: alch10 */
+    virtual unsigned int getMaxCapacity() = 0; /* 0x7C */ /* hand: alch10 */
     igRef<igThreadList> _serviceThreads; /* 0x08 igObjectRefMetaField (hand: twins1, counted reference) */
 };
 

@@ -18,13 +18,13 @@ class igUnsignedIntListNoClean;
 class igMemoryDictionary : public igObject {
 public:
     IG_DECLARE_META(igMemoryDictionary)
-    virtual int vfunc54(); /* 0x54 */ /* hand: alch20 */
-    virtual void vfunc58(int capacity); /* 0x58 */ /* hand: alch20 */
+    virtual int getCapacity(); /* 0x54 */ /* hand: alch20 */
+    virtual void setCapacity(int capacity); /* 0x58 */ /* hand: alch20 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
     virtual void vfunc64(); /* 0x64 clears every entry (key D_003F02A8, value -1), _count and _cachedIndex */ /* hand: sig19 */
     virtual bool vfunc68(); /* 0x68 */ /* hand: alch20 */
-    virtual int vfunc6C(); /* 0x6C */ /* hand: alch20 */
+    virtual int getCount(); /* 0x6C */ /* hand: alch20 */
     virtual igResult vfunc70(unsigned int key, unsigned int* value); /* 0x70 lookup: _cachedIndex first, then the hash probe from vfunc7C; D_0042B278 when absent; provisional, body only */ /* hand: sig19 */
     virtual igResult vfunc74(unsigned int key, unsigned int value); /* 0x74 insert or replace; returns vfunc80(capacity * 2) when the empty pair was found after at least half the capacity in probes; provisional, body only */ /* hand: sig19 */
     virtual igResult vfunc78(unsigned int key); /* 0x78 remove (value -1 or -2 tombstone); D_0042B278 when absent; provisional, body only */ /* hand: sig19 */

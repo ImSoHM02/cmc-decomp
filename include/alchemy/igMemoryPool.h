@@ -36,20 +36,20 @@ public:
     virtual bool vfunc5C() = 0; /* 0x5C */ /* hand: alch10 */
     virtual void* vfunc60() = 0; /* 0x60 */ /* hand: alch10 */
     /* hand: igref1. Slots 0x64-0x16C from the vtable at 0x460B10; the generator stopped at 0x60; the game calls them through igMemoryPool pointers. */
-    virtual bool vfunc64(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
+    virtual bool trim(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
     virtual bool vfunc68(); /* 0x68 (func_00152920): ignores this; 1 when any pool in D_00470AB8 or D_00470AB0 answers both 0x7C and 0x64 (alch236) */ /* hand: igref1 */
     virtual int vfunc6C() = 0; /* 0x6C */ /* hand: alch10 */
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual bool vfunc7C() = 0; /* 0x7C */ /* hand: alch10 */
+    virtual bool getIsActive() = 0; /* 0x7C */ /* hand: alch10 */
     virtual igResult vfunc80(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
     virtual igResult vfunc84(unsigned long size) = 0; /* 0x84 */ /* hand: alch20 */
     virtual unsigned long vfunc88() = 0; /* 0x88 */ /* hand: alch20 */
     virtual igResult vfunc8C(unsigned short alignment) = 0; /* 0x8C */ /* hand: alch20 */
     virtual unsigned short getAlignment() = 0; /* 0x90 */ /* hand: alch10 */
     virtual igResult vfunc94(unsigned int elementSize) = 0; /* 0x94 */ /* hand: alch20 */
-    virtual unsigned int vfunc98() = 0; /* 0x98 */ /* hand: alch10 */
+    virtual unsigned int getElementSize() = 0; /* 0x98 */ /* hand: alch10 */
     virtual igResult vfunc9C(unsigned long size) = 0; /* 0x9C */ /* hand: alch20 */
     virtual unsigned long vfuncA0() = 0; /* 0xA0 */ /* hand: alch20 */
     virtual igResult vfuncA4(unsigned int size); /* 0xA4 */ /* hand: igref1 */
@@ -92,7 +92,7 @@ public:
     virtual int vfunc138() = 0; /* 0x138 */ /* hand: alch10 */
     virtual unsigned int vfunc13C(void* block) = 0; /* 0x13C a block's size, read from its header */ /* hand: igref1, alch39 */
     virtual bool vfunc140(void* block) = 0; /* 0x140 true when the block lies in this pool (func_00152580 asks each pool; igStackMemoryPool 0x13C/0xF4 test it first) */ /* hand: igref1, sig16 */
-    virtual void vfunc144(unsigned int a, int b, int c, const char* fileName) = 0; /* 0x144 pure (0 in the vtable): dump to a file */ /* hand: alch68 args */ /* hand: igref1 */
+    virtual void dump(unsigned int a, int b, int c, const char* fileName) = 0; /* 0x144 pure (0 in the vtable): dump to a file */ /* hand: alch68 args */ /* hand: igref1 */
     virtual void vfunc148(const char* title); /* 0x148 (func_00152850): prints the statistics under an optional title (alch236) */ /* hand: igref1 */
     virtual igEventTracker* vfunc14C(); /* 0x14C */ /* hand: alch10 */
     virtual void vfunc150(igEventTracker* tracker); /* 0x150 (func_00152B30): sets the event tracker; the base only releases it (alch236) */ /* hand: igref1 */

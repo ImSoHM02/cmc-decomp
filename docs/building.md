@@ -393,7 +393,7 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    in, or named by the C or asm of, units that open lanes are still editing.
 
    A `function` row whose old and new names are the same C++ member mangling with another
-   member name (`vfunc84__11igLongTimerFv` to `getResetTime__11igLongTimerFv`) is renamed in
+   member name (`getResetTime__11igLongTimerFv` to `getResetTime__11igLongTimerFv`) is renamed in
    the source too. A virtual keeps one name across its hierarchy, so the member is renamed in
    every class that declares it below the topmost base that declares it (the family): the
    declarations in the class bodies (headers and unit-local classes), `Class::member`

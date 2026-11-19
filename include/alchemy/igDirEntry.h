@@ -29,7 +29,7 @@ public:
         kGlobal = 2,
     };
     IG_DECLARE_META(igDirEntry)
-    virtual void vfunc54(void* arg); /* 0x54 */ /* hand: alch10 */
+    virtual void setRef(void* arg); /* 0x54 */ /* hand: alch10 */
     virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
     virtual void vfunc5C(igObject* object); /* 0x5C hand: alch246, igObjectDirEntry releases the object */
     virtual igDirEntry* vfunc60(igIGBFile* file); /* 0x60 takes the IGB file (alch351) */ /* hand: alch20, rename31 */

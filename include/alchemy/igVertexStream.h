@@ -32,7 +32,7 @@ struct igVertexStreamAccess {
 class igVertexStream : public igNamedObject {
 public:
     IG_DECLARE_META(igVertexStream)
-    virtual void* vfunc54(); /* 0x54 */ /* hand: alch19 */
+    virtual void* getStream(); /* 0x54 */ /* hand: alch19 */
     virtual void vfunc58(igVertexStreamAccess* access); /* 0x58 empty here */ /* hand: rename16 */
     virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
     virtual bool vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand: alch322 */ /* 0x60 configures the stream for a vertex data list (igPsx2VertexArray2::vfunc54 passes its count, third and context words); false here. primLengths: _numStrips is read as the count when _primitive has 0x2000 */ /* hand: alch19, rename21 */

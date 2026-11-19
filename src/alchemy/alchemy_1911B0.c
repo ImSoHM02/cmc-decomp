@@ -4517,7 +4517,7 @@ bool igExternalImageEntry::vfuncA0(void* load) {
         igRef<igImage>::release(image);
         return false;
     }
-    vfunc54(image);
+    setRef(image);
     igRef<igImage>::release(image);
     return true;
 }
@@ -5986,7 +5986,7 @@ void igImage::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsig
     vfunc70(format);
     vfunc68(x);
     vfunc6C(y);
-    vfunc78(order);
+    setOrder(order);
     if (pixels != _pImage) {
         vfunc74();
         memcpy(_pImage, pixels, _imageSize);
@@ -5996,7 +5996,7 @@ void igImage::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsig
     }
 }
 
-void igImage::vfunc78(unsigned int arg) {
+void igImage::setOrder(unsigned int arg) {
     _order = arg;
 }
 
@@ -6012,7 +6012,7 @@ extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXT
     image->vfunc70(format);
     image->vfunc68(x);
     image->vfunc6C(y);
-    image->vfunc78(100);
+    image->setOrder(100);
     if (pixels != image->_pImage) {
         image->vfunc74();
         memcpy(image->_pImage, pixels, image->_imageSize);
@@ -6748,7 +6748,7 @@ void igParticleArray::vfunc70(igPrimLengthArray* array, int num, int offset) {
     _primLengthArrayOffset = offset;
 }
 
-igParticleFormat* igParticleArray::vfunc78() {
+igParticleFormat* igParticleArray::getParticleFormat() {
     return _particleFormat;
 }
 
@@ -12095,7 +12095,7 @@ void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, u
     vfunc70(format);
     vfunc68(x);
     vfunc6C(y);
-    vfunc78(order);
+    setOrder(order);
     vfunc74();
     memcpy(_pImage, pixels, _imageSize);
 }
@@ -14935,7 +14935,7 @@ void igPsx2PointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     _context->vfunc110(0x1000, count, offset);
 }
 
-void igPsx2PointSpriteExt::vfunc7C(float arg) {
+void igPsx2PointSpriteExt::setSpriteSize(float arg) {
     _spriteSize = arg;
     func_0024D050(arg * 0.5f);
 }
@@ -16980,7 +16980,7 @@ void igPsx2VertexStream::vfunc58(igVertexStreamAccess* access) {
 }
 
 void igPsx2VertexStream::vfunc64() {
-    if (_isConfigured && vfunc54()) {
+    if (_isConfigured && getStream()) {
         func_00244D00(_renderListHandle);
     } else if (_syncSequence) {
         func_001C86C0(this);
@@ -16998,7 +16998,7 @@ void igPsx2VertexStream::vfunc64() {
     igVertexStream::vfunc64();
 }
 
-void* igVertexStream::vfunc54() {
+void* igVertexStream::getStream() {
     return _stream;
 }
 
@@ -17223,7 +17223,7 @@ igMetaObject* igPsx2ParticleArray::getMeta() {
     return _Meta;
 }
 
-float igParticleArray::vfunc7C() {
+float igParticleArray::getCurrentTime() {
     return _currentTime;
 }
 
@@ -17231,7 +17231,7 @@ void igParticleArray::setParticleLifeStart(float arg) {
     _particleLifeStart = arg;
 }
 
-void igParticleArray::vfunc84(float arg) {
+void igParticleArray::setParticleLifeEnd(float arg) {
     _particleLifeEnd = arg;
 }
 

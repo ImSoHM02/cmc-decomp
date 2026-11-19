@@ -31,7 +31,7 @@ public:
     virtual bool vfunc60(); /* 0x60 */ /* hand: alch9 */
     virtual void vfunc64(const igMatrix44f* m); /* 0x64 */ /* hand: alch9 */
     virtual void vfunc68(int flags, bool on); /* 0x68 */ /* hand: alch9 */
-    virtual void vfunc6C(int arg); /* 0x6C */ /* hand: alch14 */
+    virtual void setFlags(int arg); /* 0x6C */ /* hand: alch14 */
     virtual int vfunc70(); /* 0x70 */ /* hand: alch14 */
     virtual void vfunc74(); /* 0x74 */ /* hand: alch9 */
     virtual void vfunc78(igGroup* group); /* 0x78 puts group between the node and each parent (the parent's child slot gets group, then the node becomes group's child) */ /* hand: rename45 */

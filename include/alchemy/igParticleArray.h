@@ -50,10 +50,10 @@ public:
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(igPrimLengthArray* array, int num, int offset); /* 0x70 */ /* hand: alch82 */
     virtual unsigned int vfunc74(); /* 0x74 */ /* hand: alch19 */
-    virtual igParticleFormat* vfunc78(); /* 0x78 */ /* hand: alch19 */
-    virtual float vfunc7C(); /* 0x7C */ /* hand: alch8 */
+    virtual igParticleFormat* getParticleFormat(); /* 0x78 */ /* hand: alch19 */
+    virtual float getCurrentTime(); /* 0x7C */ /* hand: alch8 */
     virtual void setParticleLifeStart(float arg); /* 0x80 */ /* hand: alch8 */
-    virtual void vfunc84(float arg); /* 0x84 */ /* hand: alch8 */
+    virtual void setParticleLifeEnd(float arg); /* 0x84 */ /* hand: alch8 */
     virtual float getParticleLifeStart(); /* 0x88 */ /* hand: alch8 */
     virtual float getParticleLifeEnd(); /* 0x8C */ /* hand: alch12 */
     virtual void vfunc90(); /* 0x90 placeholder, signature unknown */

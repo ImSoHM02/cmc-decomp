@@ -21,7 +21,7 @@ public:
     static void unitIDInvariance(igTextureBindAttr* attr); /* field callback of _unitID (igMetaField 0x30) */ /* hand: alch7 */
     virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
-    virtual void vfunc5C(short unitID); /* 0x5C */ /* hand: alch5 */
+    virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */

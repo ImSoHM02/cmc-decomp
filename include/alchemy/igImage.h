@@ -33,7 +33,7 @@ public:
     virtual void vfunc6C(unsigned short y); /* 0x6C */ /* hand: alch8 */
     virtual void vfunc70(IG_GFX_TEXTURE_FORMAT format); /* 0x70 hand: alch88, sets the format and its bit counts and depth */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
-    virtual void vfunc78(unsigned int arg); /* 0x78 */ /* hand: alch8 */
+    virtual void setOrder(unsigned int arg); /* 0x78 */ /* hand: alch8 */
     virtual bool vfunc7C(const char* name); /* 0x7C load: clears the image, sets the name, then vfunc94(name); igFileImagePng reads a PNG */ /* hand: sig14 */
     virtual bool vfunc80(); /* 0x80 puts the texels in the platform's channel order through igImageConvert; false for a format it can't convert */ /* hand: rename32 */
     virtual void vfunc84(unsigned short z); /* 0x84 */ /* hand: alch19 */

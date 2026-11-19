@@ -934,9 +934,9 @@ alchemy/alchemy_1169E0	func_0013BA30	struct		956
 alchemy/alchemy_1169E0	func_0014CC20	struct		957
 alchemy/alchemy_1169E0	func_0013DB20	struct		958
 alchemy/alchemy_1169E0	func_0016ED50	struct		959
-alchemy/alchemy_1169E0	func_00173C80	struct		960
+alchemy/alchemy_1169E0	ig_arena_memory_pool_trim_arena_block	struct		960
 alchemy/alchemy_1169E0	func_00158190	struct		961
-alchemy/alchemy_1169E0	func_00170FC0	struct		962
+alchemy/alchemy_1169E0	ig_arena_memory_pool_display_outstanding_allocations_block	struct		962
 alchemy/alchemy_1911B0	vfuncEC	struct		963
 alchemy/alchemy_1DDC30	vfunc54	struct		964
 alchemy/alchemy_1DDC30	func_00203AC0	struct		965

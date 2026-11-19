@@ -45,7 +45,7 @@ public:
     virtual void vfunc20(int arg); /* 0x20 override; signature from igObject */ /* hand: alch32 */
     virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual long vfunc60(); /* 0x60 override; signature from igTraversal */
-    virtual void vfunc64(long time); /* 0x64 override; signature from igTraversal */ /* hand: toolsfix6 */
+    virtual void setTimeLong(long time); /* 0x64 override; signature from igTraversal */ /* hand: toolsfix6 */
     virtual void vfunc68(igVisualContext* context); /* 0x68 sets the visual context (0x3C) and builds the default and capability managers for it */ /* hand: rename32 */
     virtual void vfunc6C(igSorter* sorter); /* 0x6C */ /* hand: alch121, sets _sorter */
     virtual igDisplayListAttr* vfunc70(); /* 0x70 returns the sorter's display list (igSorter 0x54); func_0020EA50 passes it to func_0020DF70 */ /* hand: alch9, rename42 */

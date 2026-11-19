@@ -28,10 +28,10 @@ public:
     virtual void vfunc58(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc78(IG_GFX_TEXTURE_FILTER arg); /* 0x78 */ /* hand: alch12 */
-    virtual void vfunc7C(IG_GFX_TEXTURE_FILTER arg); /* 0x7C */ /* hand: alch12 */
+    virtual void setMagFilter(IG_GFX_TEXTURE_FILTER arg); /* 0x78 */ /* hand: alch12 */
+    virtual void setMinFilter(IG_GFX_TEXTURE_FILTER arg); /* 0x7C */ /* hand: alch12 */
     virtual void setWrapS(IG_GFX_TEXTURE_WRAP arg); /* 0x80 */ /* hand: alch12 */
-    virtual void vfunc84(IG_GFX_TEXTURE_WRAP arg); /* 0x84 */ /* hand: alch12 */
+    virtual void setWrapT(IG_GFX_TEXTURE_WRAP arg); /* 0x84 */ /* hand: alch12 */
     virtual void vfunc88(igVisualContext* vc); /* 0x88: _vc = vc */ /* hand: alch54 */
     virtual char* vfunc8C(int unused, igMemoryPool* pool); /* 0x8C: sprintf description of the attr, copied into pool (g_default_mem_pool when NULL); unused never read, the one caller passes 1 */ /* hand: alch175 */
     virtual int vfunc90(const char* name); /* 0x90 parses name with sscanf (9 fields) and compares them with the image; nonzero when they match */ /* hand: rename15 */

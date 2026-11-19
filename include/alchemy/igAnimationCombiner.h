@@ -22,11 +22,11 @@ public:
     virtual void vfunc24(); /* 0x24 */ /* hand: alch9 */
     virtual bool vfunc54(); /* 0x54 override; signature from igAnimationSystem */ /* hand: toolsfix6 */
     virtual igMatrix44f* vfunc58(igCommonTraversal* traversal, igActor* actor); /* hand: rename32 (alch362) */ /* 0x58 hand: twins1, the class's vtable fills this slot (func_001FD860); arguments from igActor::vfunc8C (rename31) */
-    virtual bool vfunc5C(); /* 0x5C */ /* hand: alch9 */
+    virtual bool getHierarchyUpdated(); /* 0x5C */ /* hand: alch9 */
     virtual void setHierarchyUpdated(bool hierarchyUpdated); /* 0x60 */ /* hand: alch9 */
-    virtual igMatrix44f* vfunc64(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00237D60) */
+    virtual igMatrix44f* getBoneMatrixArray(); /* 0x64 hand: twins1, the class's vtable fills this slot (func_00237D60) */
     virtual igMatrix44f* vfunc68(int index); /* 0x68 */ /* hand: alch9 */
-    virtual igMatrix44f* vfunc6C(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00237D80) */
+    virtual igMatrix44f* getBlendMatrixArray(); /* 0x6C hand: twins1, the class's vtable fills this slot (func_00237D80) */
     virtual igMatrix44f* vfunc70(int index); /* 0x70 */ /* hand: alch9 */
     virtual void vfunc40(); /* 40: func_001FE1D0 (vtab1) */
     igRef<igAnimationCombinerBoneInfoListList> _boneInfoListList; /* 0x10 igObjectRefMetaField (hand: twins1, counted reference) */

@@ -594,7 +594,7 @@ extern "C" unsigned int D_003F02A8; /* the empty key igMemoryDictionary::vfunc64
 extern "C" bool D_0046E92C;
 extern "C" char D_0042CA80[];
 extern "C" void func_00177EE0(igArenaMemoryPool* pool);
-extern "C" igResult func_00173C80(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
+extern "C" igResult ig_arena_memory_pool_trim_arena_block(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
 extern "C" bool D_0046E88C;
 extern "C" bool D_0046E890;
 extern "C" bool D_0046E894;
@@ -9073,7 +9073,7 @@ void igAliasMemoryPool::vfunc78() {
     _isActive = false;
 }
 
-bool igAliasMemoryPool::vfunc7C() {
+bool igAliasMemoryPool::getIsActive() {
     return _isActive;
 }
 
@@ -9143,7 +9143,7 @@ igResult igAliasMemoryPool::vfunc94(unsigned int elementSize) {
     return D_0042B270;
 }
 
-unsigned int igAliasMemoryPool::vfunc98() {
+unsigned int igAliasMemoryPool::getElementSize() {
     return _elementSize;
 }
 
@@ -9304,7 +9304,7 @@ extern "C" char D_00429710[];
 
 /* Dumps the pool: prints D_004296D0 to the named file (opened with D_00429710), or with printf
    when there is no name; under the pool's lock (func_001342A0/func_001342E0). */
-void igAliasMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
+void igAliasMemoryPool::dump(unsigned int a, int b, int c, const char* fileName) {
     func_001342A0(this);
     const char* text = D_004296D0;
     if (fileName) {
@@ -11463,7 +11463,7 @@ void igDirEntry::vfunc28() {
     func_0015EC00(this, NULL);
 }
 
-void igDirEntry::vfunc54(void* arg) {
+void igDirEntry::setRef(void* arg) {
     _ref = arg;
 }
 
@@ -11543,7 +11543,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B360);
 extern "C" igDirEntry* func_0013B450(igDirectory* dir, int index) {
     if (dir->_refList) {
         igDirEntry* entry = ((igDirEntry**)dir->_data)[index];
-        entry->vfunc54(func_0013B320(dir, index));
+        entry->setRef(func_0013B320(dir, index));
         entry->_index = index;
         return entry;
     }
@@ -11567,7 +11567,7 @@ extern "C" int func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igOb
                 }
                 directory->_refList->set(i, newObject);
             } else {
-                ((igDirEntry**)directory->_data)[i]->vfunc54(newObject);
+                ((igDirEntry**)directory->_data)[i]->setRef(newObject);
             }
             replaced++;
         }
@@ -11739,7 +11739,7 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
     }
     entry->_resolveMethod = method;
     entry->_refType = igDirEntry::kObjectRef;
-    entry->vfunc54(object);
+    entry->setRef(object);
     if (object) {
         func_001613B0(entry, object->getMeta());
     }
@@ -11763,7 +11763,7 @@ extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, i
     func_0015EC00(entry, (const char*)name);
     entry->_resolveMethod = (igDirEntry::ResolveMethod)arg3;
     entry->_refType = igDirEntry::kRawRef;
-    entry->vfunc54(object);
+    entry->setRef(object);
     entry->_index = index;
     directory->insert(index, entry);
     return entry->_index;
@@ -11823,14 +11823,14 @@ bool igDirectory::vfunc5C(igExternalDirEntry* entry) {
     if (entry->_entryName._string) {
         igDirEntry* found = (igDirEntry*)func_0013C380(this, entry->_entryName._string);
         if (found) {
-            entry->vfunc54(found->_ref);
+            entry->setRef(found->_ref);
             return true;
         }
     } else {
         int index = entry->_entryIndex;
         int count = _count;
         if (index >= 0 && index < count) {
-            entry->vfunc54(func_0013B450(this, index)->_ref);
+            entry->setRef(func_0013B450(this, index)->_ref);
             return true;
         }
     }
@@ -13822,7 +13822,7 @@ extern "C" void func_001454D0(igExternalDirEntry* entry, const char* name) {
     entry->_directoryName = name;
 }
 
-void igExternalDirEntry::vfunc54(void* arg) {
+void igExternalDirEntry::setRef(void* arg) {
     igObject* object = (igObject*)arg;
     if (object) {
         igRef<igObject>::addRef(object);
@@ -13839,19 +13839,19 @@ extern "C" char D_00429E90[];
 bool igExternalDirEntry::vfuncA0(void* load) {
     igRef<igIGBFile> file(igIGBFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
     file->_userLoadFunction = load;
-    file->vfunc6C(_directoryName._string);
+    file->readFile(_directoryName._string);
     if (!file->_count) {
         const char* name = _directoryName._string;
         char* path = (char*)func_00160BA0(this, strlen(_externalFilePath._string) + strlen(name) + strlen(D_00429E88) + 1);
         strcpy(path, _externalFilePath._string);
         strcat(path, D_00429E88);
         strcat(path, _directoryName._string);
-        file->vfunc6C(path);
+        file->readFile(path);
         func_00160D80(this, path);
     }
-    vfunc54(func_0013C2E0(file, _entryName._string));
+    setRef(func_0013C2E0(file, _entryName._string));
     if (!_ref) {
-        vfunc54(func_0013C2E0(file, D_00429E90));
+        setRef(func_0013C2E0(file, D_00429E90));
     }
     return _ref != NULL;
 }
@@ -13884,7 +13884,7 @@ bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
         igRef<igObject>::release(entry);
         func_0015EC00(entry, _entryName._string);
         entry->_refType = kObjectRef;
-        entry->vfunc54(_ref);
+        entry->setRef(_ref);
         entry->_index = directory->_count;
         func_00161B00(directory, entry);
         return true;
@@ -13899,13 +13899,13 @@ void igExternalDirEntry::vfunc28() {
 }
 
 void igExternalDirEntry::vfunc2C() {
-    vfunc54(NULL);
+    setRef(NULL);
     igObject::vfunc2C();
 }
 
 /* Takes the object from the file's external directory and records it at the entry's index. */
 void igExternalIndexedEntry::vfunc70(igIGBFile* file) {
-    vfunc54(func_0013B320(((igDirectory**)file->_externalDirectoryList->_data)[_directoryIndex], _entryIndex));
+    setRef(func_0013B320(((igDirectory**)file->_externalDirectoryList->_data)[_directoryIndex], _entryIndex));
     func_0013B360(file, _index, (igObject*)_ref);
 }
 
@@ -14420,7 +14420,7 @@ extern "C" igResult func_00147CC0(igIGBFile* file) {
         void* ref = entry->_ref;
         file->_refList->set(i, ref);
         entry->vfunc64(entry->_ref);
-        entry->vfunc54(NULL);
+        entry->setRef(NULL);
         entry->_index = i;
         file->setObject(i, entry->vfunc60(file));
     }
@@ -14960,7 +14960,7 @@ extern "C" igResult func_0014A4A0(igIGBFile* file) {
             void* ref = entry->_ref;
             file->_refList->set(i, ref);
             entry->vfunc64(entry->_ref);
-            entry->vfunc54(NULL);
+            entry->setRef(NULL);
             entry->_index = i;
             file->setObject(i, entry->vfunc60(file));
         }
@@ -15340,7 +15340,7 @@ extern "C" igResult func_0014A960(igIGBFile* file);
 
 /* Reads the named file: the header, the meta objects and fields, the entries and the objects,
    in the order the file's version asks for. */
-int igIGBFile::vfunc6C(const char* fileName) {
+int igIGBFile::readFile(const char* fileName) {
     sprintf(D_00470960, D_00429F00, fileName);
     D_00470B38->vfunc5C();
     _validState = false;
@@ -16808,11 +16808,11 @@ extern "C" void func_00150630(void* block) {
     }
 }
 
-int igMemoryDictionary::vfunc54() {
+int igMemoryDictionary::getCapacity() {
     return _capacity;
 }
 
-void igMemoryDictionary::vfunc58(int capacity) {
+void igMemoryDictionary::setCapacity(int capacity) {
     _capacity = capacity;
 }
 
@@ -16849,7 +16849,7 @@ void igMemoryDictionary::vfunc64() {
     }
 }
 
-int igMemoryDictionary::vfunc6C() {
+int igMemoryDictionary::getCount() {
     return _count;
 }
 
@@ -17522,13 +17522,13 @@ extern "C" igMemoryPool* func_00152580(void* block) {
     igMemoryPool* pool;
     for (i = D_00470AB8->_count - 1; i >= 0; i--) {
         pool = D_00470AB8->_data[i];
-        if (pool && pool->vfunc7C() && pool->vfunc140(block)) {
+        if (pool && pool->getIsActive() && pool->vfunc140(block)) {
             return pool;
         }
     }
     for (i = D_00470AB0->_count - 1; i >= 0; i--) {
         pool = D_00470AB0->_data[i];
-        if (pool && pool->vfunc7C() && pool->vfunc140(block)) {
+        if (pool && pool->getIsActive() && pool->vfunc140(block)) {
             return pool;
         }
     }
@@ -17598,7 +17598,7 @@ void igMemoryPool::vfunc148(const char* title) {
     func_00164260();
 }
 
-bool igMemoryPool::vfunc64() {
+bool igMemoryPool::trim() {
     return 0;
 }
 
@@ -17607,13 +17607,13 @@ bool igMemoryPool::vfunc68() {
     int i;
     for (i = D_00470AB8->_count - 1; i >= 0; i--) {
         igMemoryPool* pool = D_00470AB8->_data[i];
-        if (pool && pool->vfunc7C() && pool->vfunc64()) {
+        if (pool && pool->getIsActive() && pool->trim()) {
             result = true;
         }
     }
     for (i = D_00470AB0->_count - 1; i >= 0; i--) {
         igMemoryPool* pool = D_00470AB0->_data[i];
-        if (pool && pool->vfunc7C() && pool->vfunc64()) {
+        if (pool && pool->getIsActive() && pool->trim()) {
             result = true;
         }
     }
@@ -17911,7 +17911,7 @@ igMemoryPool* igNamedPoolTable::vfunc54(int index) {
         if (pool == NULL && (this->_records[index]._flags8C & 0x4000000)) {
             this->vfuncC4(index, 1);
             pool = this->_records[index]._key;
-            if (pool != NULL && !pool->vfunc7C()) {
+            if (pool != NULL && !pool->getIsActive()) {
                 pool->vfunc70();
             }
         }
@@ -17931,7 +17931,7 @@ igMemoryPool* igNamedPoolTable::vfunc58(const char* name) {
                 if (pool == NULL && (this->_records[i]._flags8C & 0x4000000)) {
                     this->vfuncC4(i, 1);
                     pool = this->_records[i]._key;
-                    if (pool != NULL && !pool->vfunc7C()) {
+                    if (pool != NULL && !pool->getIsActive()) {
                         pool->vfunc70();
                     }
                 }
@@ -18133,8 +18133,8 @@ igResult igNamedPoolTable::vfunc88(int index, igMemoryPoolInfo* info) {
             igMemoryPool* pool = _records[index]._key;
             if (pool != NULL) {
                 if (ig_object_is_of_type(pool, igArenaMemoryPool::_Meta) && pool->vfuncA8()) {
-                    if (((igArenaMemoryPool*)pool)->vfunc174() > pool->vfuncA8()) {
-                        record->_object84->_size = ((igArenaMemoryPool*)pool)->vfunc174();
+                    if (((igArenaMemoryPool*)pool)->getAllocedBytesHighWithOverhead() > pool->vfuncA8()) {
+                        record->_object84->_size = ((igArenaMemoryPool*)pool)->getAllocedBytesHighWithOverhead();
                     }
                 }
                 if (pool->vfunc88()) {
@@ -21387,7 +21387,7 @@ extern "C" igObjectRef func_00160E40(igObject* object, int mode) {
 }
 
 void igObjectDirEntry::vfunc2C() {
-    vfunc54(NULL);
+    setRef(NULL);
     igObject::vfunc2C();
 }
 
@@ -21445,7 +21445,7 @@ extern "C" void func_001613B0(igObjectDirEntry* entry, igMetaObject* meta) {
     }
 }
 
-void igObjectDirEntry::vfunc54(void* arg) {
+void igObjectDirEntry::setRef(void* arg) {
     igObject* object = (igObject*)arg;
     if (object) {
         igRef<igObject>::addRef(object);
@@ -23628,14 +23628,14 @@ extern "C" igDirectory* func_00168D40(igResource* resource, igIGBFile* file) {
     loaded = false;
     if (resource->_relativeFilePath._string && strlen(resource->_relativeFilePath._string)) {
         sprintf(path, D_00429EB8, resource->_relativeFilePath._string, file->_name._string);
-        loaded = file->vfunc6C(path) > 0;
+        loaded = file->readFile(path) > 0;
     }
     if (!loaded && resource->_absoluteFilePath._string && strlen(resource->_absoluteFilePath._string)) {
         sprintf(path, D_00429EB8, resource->_absoluteFilePath._string, file->_name._string);
-        loaded = file->vfunc6C(path) > 0;
+        loaded = file->readFile(path) > 0;
     }
     if (!loaded) {
-        file->vfunc6C(file->_name._string);
+        file->readFile(file->_name._string);
     }
     return file;
 }
@@ -25867,7 +25867,7 @@ void igArenaMemoryPool::vfunc1A0(void* address, int size) {
     }
 }
 
-extern "C" void func_00170FC0(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
+extern "C" void ig_arena_memory_pool_display_outstanding_allocations_block(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
 extern "C" void func_00170EE0(igArenaMemoryPool* pool) {
     igArenaState* state = pool->_arenaState;
     if (state->_count7EC == 0 || state->_ranges7E4 == NULL || state->_capacity7E8 == 0) {
@@ -25877,13 +25877,13 @@ extern "C" void func_00170EE0(igArenaMemoryPool* pool) {
         return;
     }
     for (int i = 0; i < state->_count7EC; i += 2) {
-        func_00170FC0(pool, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]);
+        ig_arena_memory_pool_display_outstanding_allocations_block(pool, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]);
     }
     func_00164010(D_00429A10);
     func_00164260();
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00170FC0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", ig_arena_memory_pool_display_outstanding_allocations_block);
 
 extern "C" char D_00429D90[];
 /* Writes the names of the enum entries whose value bits are set in value into buffer (at most
@@ -25926,7 +25926,7 @@ void igArenaMemoryPool::vfunc148(const char* title) {
     int netAllocsHigh = _netAllocsHigh;
     int nFrees = _nFrees;
     int nAllocs = _nAllocs;
-    func_00164010(D_0042BFD0, (int)vfuncB4(), (int)vfuncB8(), (int)getAllocedBytesHigh(), (int)vfunc174(),
+    func_00164010(D_0042BFD0, (int)vfuncB4(), (int)vfuncB8(), (int)getAllocedBytesHigh(), (int)getAllocedBytesHighWithOverhead(),
                   (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)vfuncA0(),
                   vfuncA8(), (int)vfunc88(), vfunc60(), vfunc198(), vfunc19C(),
                   func_0017C320(this), func_0017C340(this), vfunc154(),
@@ -26031,7 +26031,7 @@ extern "C" int func_00173680(igArenaMemoryPool* pool, int pad) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173680);
 #endif
 
-bool igArenaMemoryPool::vfunc64() {
+bool igArenaMemoryPool::trim() {
     igArenaState* state = _arenaState;
     int i;
     bool freed = false;
@@ -26046,7 +26046,7 @@ bool igArenaMemoryPool::vfunc64() {
         return 0;
     }
     for (i = state->_count7EC - 2; i >= 0; i -= 2) {
-        if (func_00173C80(this, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]) == D_0042B270) {
+        if (ig_arena_memory_pool_trim_arena_block(this, i, state->_ranges7E4[i], state->_ranges7E4[i + 1]) == D_0042B270) {
             if (i < state->_count7EC - 2) {
                 memcpy(&state->_ranges7E4[i], &state->_ranges7E4[i + 2], (state->_count7EC - (i + 2)) * sizeof(igArenaChunk*));
             }
@@ -26059,10 +26059,10 @@ bool igArenaMemoryPool::vfunc64() {
     return freed;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00173C80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", ig_arena_memory_pool_trim_arena_block);
 
 /* Unlinks from the free-list bins every chunk in [start, end) and drops the chunk at state 0x30
-   when it is in that range (func_00173C80 calls it before giving a range back). */
+   when it is in that range (ig_arena_memory_pool_trim_arena_block calls it before giving a range back). */
 extern "C" igResult func_00174180(igArenaMemoryPool* pool, igArenaChunk* start, igArenaChunk* end) {
     igArenaState* state = pool->_arenaState;
     int i;
@@ -26104,7 +26104,7 @@ extern "C" void func_0017BA70(igArenaMemoryPool* pool, int arg) {
     func_00173680(pool, arg);
 }
 
-extern "C" void func_0017DC50(igArenaMemoryPool* pool, int flags);
+extern "C" void ig_arena_memory_pool_set_pool_option_flags(igArenaMemoryPool* pool, int flags);
 
 igResult igArenaMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     igResult result;
@@ -26146,7 +26146,7 @@ igResult igArenaMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
                 flags ^= 1;
             }
         }
-        func_0017DC50(this, flags);
+        ig_arena_memory_pool_set_pool_option_flags(this, flags);
     }
     if (checking) {
         check = _heapIntegrityCheckLevel;
@@ -26222,7 +26222,7 @@ void igArenaMemoryPool::vfunc78() {
     }
 }
 
-bool igArenaMemoryPool::vfunc7C() {
+bool igArenaMemoryPool::getIsActive() {
     return _isActive;
 }
 
@@ -26261,12 +26261,12 @@ int igArenaMemoryPool::vfunc6C() {
     return 0;
 }
 
-extern "C" void func_0017DC50(igArenaMemoryPool* pool, int flags);
+extern "C" void ig_arena_memory_pool_set_pool_option_flags(igArenaMemoryPool* pool, int flags);
 
 /* Enables or disables the allocation lock, as igAliasMemoryPool::vfunc80, after setting or
-   clearing pool option 8 through func_0017DC50. */
+   clearing pool option 8 through ig_arena_memory_pool_set_pool_option_flags. */
 igResult igArenaMemoryPool::vfunc80(bool enable) {
-    func_0017DC50(this, enable ? _poolOptionFlags | 8 : _poolOptionFlags & ~8);
+    ig_arena_memory_pool_set_pool_option_flags(this, enable ? _poolOptionFlags | 8 : _poolOptionFlags & ~8);
     if (enable == false) {
         igRef<igSemaphore> lock = _allocationLock;
         _allocationLock = NULL;
@@ -26308,7 +26308,7 @@ unsigned long igArenaMemoryPool::vfuncA0() {
 igResult igArenaMemoryPool::vfuncA4(unsigned int size) {
     _preSize = size;
     _poolPreSized = 0;
-    if (vfunc7C()) {
+    if (getIsActive()) {
         vfuncF4(vfuncC4(0x10));
     }
     return D_0042B270;
@@ -26332,7 +26332,7 @@ igResult igArenaMemoryPool::vfunc94(unsigned int elementSize) {
     return D_0042B270;
 }
 
-unsigned int igArenaMemoryPool::vfunc98() {
+unsigned int igArenaMemoryPool::getElementSize() {
     return _elementSize;
 }
 
@@ -26352,7 +26352,7 @@ unsigned long igArenaMemoryPool::getAllocedBytesHigh() {
     return _allocedBytesHigh;
 }
 
-unsigned long igArenaMemoryPool::vfunc174() {
+unsigned long igArenaMemoryPool::getAllocedBytesHighWithOverhead() {
     return _allocedBytesHighWithOverhead;
 }
 
@@ -26664,7 +26664,7 @@ void igArenaMemoryPool::vfunc16C() {
     D_00470B50 += _allocedBytes;
     D_00470B58 += _allocedBytesWithOverhead;
     if (_size == 0) {
-        vfunc64();
+        trim();
     }
     if (_arenaState != NULL) {
         if (_arenaState->_ranges7E4 != NULL) {
@@ -26688,8 +26688,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc140__17igArenaMemory
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc13C__17igArenaMemoryPoolFPv);
 
-extern "C" void func_0017DC50(igArenaMemoryPool* pool, int flags) {
-    if ((flags & 1) != (pool->_poolOptionFlags & 1) && pool->vfunc7C()) {
+extern "C" void ig_arena_memory_pool_set_pool_option_flags(igArenaMemoryPool* pool, int flags) {
+    if ((flags & 1) != (pool->_poolOptionFlags & 1) && pool->getIsActive()) {
         if (pool->_messageLevel > 0) {
             func_00159590(0, pool);
             IG_REPORT_WARNING(D_0046E984, D_0042D510);
@@ -26710,7 +26710,7 @@ void igArenaMemoryPool::vfunc150(igEventTracker* tracker) {
     _eventTracker = tracker;
 }
 
-void igArenaMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
+void igArenaMemoryPool::dump(unsigned int a, int b, int c, const char* fileName) {
     func_0017C3A0(this);
     const char* text = D_0042D590;
     if (fileName) {
@@ -27769,7 +27769,7 @@ igResult igMallocMemoryPool::vfunc94(unsigned int elementSize) {
     return D_0042B270;
 }
 
-unsigned int igMallocMemoryPool::vfunc98() {
+unsigned int igMallocMemoryPool::getElementSize() {
     return _elementSize;
 }
 
@@ -27789,7 +27789,7 @@ unsigned long igMallocMemoryPool::getAllocedBytesHigh() {
     return _allocedBytesHigh;
 }
 
-unsigned long igMallocMemoryPool::vfunc174() {
+unsigned long igMallocMemoryPool::getAllocedBytesHighWithOverhead() {
     return _allocedBytesHighWithOverhead;
 }
 
@@ -28150,7 +28150,7 @@ void igMallocMemoryPool::vfunc148(const char* title) {
     int netAllocsHigh = _netAllocsHigh;
     int nFrees = _nFrees;
     int nAllocs = _nAllocs;
-    func_00164010(D_0042E820, (int)vfuncB4(), (int)vfuncB8(), (int)getAllocedBytesHigh(), (int)vfunc174(),
+    func_00164010(D_0042E820, (int)vfuncB4(), (int)vfuncB8(), (int)getAllocedBytesHigh(), (int)getAllocedBytesHighWithOverhead(),
                   (long)nAllocs, (long)nFrees, (long)(nAllocs - nFrees), (long)netAllocsHigh, (int)vfuncA0(),
                   func_001713F0(buffer, sizeof(buffer), _messageLevel, func_00131A60()));
     func_00164260();
@@ -28171,7 +28171,7 @@ extern "C" char D_0042E9F0[];
 extern "C" char D_0042EA30[];
 /* Dumps the pool: prints D_0042E9F0 to the named file (opened with D_00429710), or with printf
    when no name is given; a file that fails to open is reported from message level 2. */
-void igMallocMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
+void igMallocMemoryPool::dump(unsigned int a, int b, int c, const char* fileName) {
     func_001814F0(this);
     const char* text = D_0042E9F0;
     if (fileName) {
@@ -28359,7 +28359,7 @@ void igStackMemoryPool::vfunc78() {
     _isActive = false;
 }
 
-bool igStackMemoryPool::vfunc7C() {
+bool igStackMemoryPool::getIsActive() {
     return _isActive;
 }
 
@@ -28385,7 +28385,7 @@ igResult igStackMemoryPool::vfunc94(unsigned int elementSize) {
     return D_0042B270;
 }
 
-unsigned int igStackMemoryPool::vfunc98() {
+unsigned int igStackMemoryPool::getElementSize() {
     return _elementSize;
 }
 
@@ -28798,7 +28798,7 @@ void igStackMemoryPool::vfunc150(igEventTracker* tracker) {
 extern "C" void func_0014F7D0(unsigned int width, unsigned int perLine, unsigned int digits, void* memory,
                               unsigned long long size, const char* fileName);
 
-void igStackMemoryPool::vfunc144(unsigned int a, int b, int c, const char* fileName) {
+void igStackMemoryPool::dump(unsigned int a, int b, int c, const char* fileName) {
     func_0014F7D0(a, b, c, _rawMemory, _stackPtr - (unsigned int)_rawMemory, fileName);
 }
 
@@ -28955,7 +28955,7 @@ igResult igStandardQueue::vfunc78(unsigned int maxCapacity) {
     return D_0042B270;
 }
 
-unsigned int igStandardQueue::vfunc7C() {
+unsigned int igStandardQueue::getMaxCapacity() {
     return _maxCapacity;
 }
 
@@ -30821,7 +30821,7 @@ igResult igPsx2Semaphore::vfunc60(unsigned int initCount) {
     return D_0042B278;
 }
 
-unsigned int igPsx2Semaphore::vfunc64() {
+unsigned int igPsx2Semaphore::getInitCount() {
     return _initCount;
 }
 
@@ -30833,7 +30833,7 @@ igResult igPsx2Semaphore::vfunc68(unsigned int maxCount) {
     return D_0042B278;
 }
 
-unsigned int igPsx2Semaphore::vfunc6C() {
+unsigned int igPsx2Semaphore::getMaxCount() {
     return _maxCount;
 }
 
@@ -31339,7 +31339,7 @@ void* igThread::getStack() {
     return _stack;
 }
 
-unsigned int igThread::vfunc98() {
+unsigned int igThread::getStackSize() {
     return _stackSize;
 }
 
@@ -31428,19 +31428,19 @@ void igLongTimer::vfunc74() {
 }
 
 void igLongTimer::vfunc78(double seconds) {
-    vfunc7C(1000000000 * seconds);
+    setResetTime(1000000000 * seconds);
 }
 
-void igLongTimer::vfunc7C(long value) {
+void igLongTimer::setResetTime(long value) {
     _resetTime = value;
 }
 
-long igLongTimer::vfunc84() {
+long igLongTimer::getResetTime() {
     return _resetTime;
 }
 
 double igLongTimer::vfunc80() {
-    long ticks = vfunc84();
+    long ticks = getResetTime();
     return (double)(ticks / 1000000000) + (double)(ticks % 1000000000) / 1000000000;
 }
 
@@ -31520,7 +31520,7 @@ void igMallocMemoryPool::vfunc78() {
     _isActive = false;
 }
 
-bool igMallocMemoryPool::vfunc7C() {
+bool igMallocMemoryPool::getIsActive() {
     return _isActive;
 }
 

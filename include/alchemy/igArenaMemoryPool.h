@@ -215,19 +215,19 @@ public:
     virtual igResult init(void* block, unsigned long size, bool arg); /* 0x58 hand: twins1, the class's vtable fills this slot (func_0017BEB0) */ /* hand: igref1; sig1, size and arg from the overrides' sd/sb stores */
     virtual bool vfunc5C(); /* 0x5C override; signature from igMemoryPool */ /* hand: alch10 */
     virtual void* vfunc60(); /* 0x60 override; signature from igMemoryPool */ /* hand: alch10 */
-    virtual bool vfunc64(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
+    virtual bool trim(); /* 0x64: true when it freed something (every override returns 0/1) */ /* hand: alch20, report5 */
     virtual int vfunc6C(); /* 0x6C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual bool vfunc7C(); /* 0x7C override; signature from igMemoryPool */ /* hand: toolsfix6 */
+    virtual bool getIsActive(); /* 0x7C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc80(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
     virtual igResult vfunc84(unsigned long size); /* 0x84 */ /* hand: alch20 */
     virtual unsigned long vfunc88(); /* 0x88 */ /* hand: alch20 */
     virtual igResult vfunc8C(unsigned short alignment); /* 0x8C */ /* hand: alch20 */
     virtual unsigned short getAlignment(); /* 0x90 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc94(unsigned int elementSize); /* 0x94 */ /* hand: alch20 */
-    virtual unsigned int vfunc98(); /* 0x98 override; signature from igMemoryPool */ /* hand: toolsfix6 */
+    virtual unsigned int getElementSize(); /* 0x98 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc9C(unsigned long size); /* 0x9C */ /* hand: alch20 */
     virtual unsigned long vfuncA0(); /* 0xA0 */ /* hand: alch20 */
     virtual igResult vfuncA4(unsigned int size); /* 0xA4 */ /* hand: igref1 */
@@ -252,7 +252,7 @@ public:
     virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual unsigned int vfunc13C(void* block); /* 0x13C */ /* hand: alch39 */
     virtual bool vfunc140(void* block); /* 0x140 */ /* hand: sig16 */
-    virtual void vfunc144(unsigned int a, int b, int c, const char* fileName); /* 0x144 */ /* hand: alch68 args */
+    virtual void dump(unsigned int a, int b, int c, const char* fileName); /* 0x144 */ /* hand: alch68 args */
     virtual void vfunc148(const char* title); /* 0x148 (alch236) */
     virtual igEventTracker* vfunc14C(); /* 0x14C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc150(igEventTracker* tracker); /* 0x150 (alch236) */
@@ -264,7 +264,7 @@ public:
     virtual void vfunc168(); /* 0x168 placeholder, signature unknown */
     virtual void vfunc16C(); /* 0x16C placeholder, signature unknown */
     virtual unsigned long getAllocedBytesHigh(); /* 0x170 */ /* hand: alch20 */
-    virtual unsigned long vfunc174(); /* 0x174 */ /* hand: alch20 */
+    virtual unsigned long getAllocedBytesHighWithOverhead(); /* 0x174 */ /* hand: alch20 */
     virtual unsigned long vfunc178(); /* 0x178 */ /* hand: alch20 */
     virtual igResult vfunc17C(); /* 0x17C */ /* locked vfunc180 (alch120) */
     virtual igResult vfunc180(); /* 0x180 */ /* (alch120) */

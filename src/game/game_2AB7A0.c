@@ -229,7 +229,7 @@ s32 func_002AE540(Clip *clip);
 Clip *stage_get_clip(Stage *stage, s32 index);
 s32 stage_entry_clip(StageEntry *entry);
 StageEntry *stage_entry_next(StageEntry *entry);
-StageEntry *func_002AE590(StageEntry *entry);
+StageEntry *stage_entry_get_next(StageEntry *entry);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 igRef<UnkObjList> func_002AE880(RefArray *array);
 s32 func_002AE8B0(StageEntry *entry, s32 arg1);
@@ -1297,7 +1297,7 @@ s32 stage_entry_stop_chain(Stage *stage, s32 slot) {
         }
         entry = stage->entries[i];
         if (entry) {
-            if (func_002AE590(entry)) {
+            if (stage_entry_get_next(entry)) {
                 j = stage_find_entry(stage, stage_entry_next(entry));
                 entry = stage->entries[j];
                 if (entry) {
@@ -1353,7 +1353,7 @@ StageEntry *stage_entry_next(StageEntry *entry) {
 
 /* Returns the entry chained after this one (0x128); a twin of stage_entry_next that
  * stage_entry_stop_chain uses as its test. */
-StageEntry *func_002AE590(StageEntry *entry) {
+StageEntry *stage_entry_get_next(StageEntry *entry) {
     return entry->next;
 }
 

@@ -15,8 +15,8 @@ public:
     IG_DECLARE_META(igTimeTransform)
     virtual void setScaleFloat(float scale) = 0; /* 0x8C */ /* hand: alch9 */
     virtual float getScaleFloat() = 0; /* 0x90 */ /* hand: alch9 */
-    virtual void vfunc94(long bias) = 0; /* 0x94 */ /* hand: alch9 */
-    virtual long vfunc98() = 0; /* 0x98 */ /* hand: alch14 */
+    virtual void setBiasLong(long bias) = 0; /* 0x94 */ /* hand: alch9 */
+    virtual long getBiasLong() = 0; /* 0x98 */ /* hand: alch14 */
     virtual long vfunc9C(long time) = 0; /* 0x9C */ /* hand: alch14 */
     double _scale; /* 0x20 igDoubleMetaField */
     double _bias; /* 0x28 igDoubleMetaField */

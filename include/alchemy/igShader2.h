@@ -24,9 +24,9 @@ public:
     virtual bool vfunc90(void* arg) = 0; /* 0x90 pure (0 in the vtable); igSimpleShader configures through its processor */ /* hand: rename22 */
     virtual void vfunc94(igTraversal* traversal); /* 0x94 */ /* hand: alch14 */
     virtual int vfunc98(igTraversal* traversal) = 0; /* 0x98 */ /* hand: alch14; alch460: returns the traversal result (func_0020B5F0 returns it) */
-    virtual bool vfunc9C(); /* 0x9C */ /* hand: alch14 */
+    virtual bool getIsTransparent(); /* 0x9C */ /* hand: alch14 */
     virtual void setUseRenderPackage(bool useRenderPackage); /* 0xA0 */ /* hand: alch9 */
-    virtual bool vfuncA4(); /* 0xA4 */ /* hand: alch9 */
+    virtual bool getUseRenderPackage(); /* 0xA4 */ /* hand: alch9 */
     virtual void vfuncA8(igShaderData* shaderData) = 0; /* 0xA8 */ /* hand: alch55, igSimpleShader's override sets _shaderData */
     virtual void vfuncAC(igShaderProcessor* processor) = 0; /* 0xAC pure (0 in the vtable) */ /* hand: alch55, igSimpleShader's override sets _processor */
     bool _isTransparent; /* 0x20 igBoolMetaField */

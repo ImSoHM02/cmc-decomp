@@ -23,9 +23,9 @@ public:
     virtual void vfunc70() = 0; /* 0x70 placeholder, pure (0 in the vtable) */
     virtual void vfunc74() = 0; /* 0x74 placeholder, pure (0 in the vtable) */
     virtual void vfunc78(double seconds) = 0; /* 0x78 */ /* hand: alch72, 0x7C in ns */
-    virtual void vfunc7C(long value) = 0; /* 0x7C */ /* hand: alch20 */
+    virtual void setResetTime(long value) = 0; /* 0x7C */ /* hand: alch20 */
     virtual double vfunc80() = 0; /* 0x80 */ /* hand: alch72, seconds from 0x84 */
-    virtual long vfunc84() = 0; /* 0x84 */ /* hand: alch20 */
+    virtual long getResetTime() = 0; /* 0x84 */ /* hand: alch20 */
     virtual bool getIsStopped() = 0; /* 0x88 */ /* hand: alch10 */
     virtual long vfunc8C() = 0; /* 0x8C */ /* hand: alch20 */
 };

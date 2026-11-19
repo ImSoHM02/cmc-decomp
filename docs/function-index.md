@@ -475,7 +475,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x10F230` | `vfunc60__16igAlphaStateAttrFP15igVisualContext` | C |  |  |  |
 | `0x10F280` | `setEnabled__16igAlphaStateAttrFb` | C |  |  |  |
 | `0x10F290` | `func_0010F290` | C |  |  |  |
-| `0x10F2A0` | `vfunc5C__6igAttrFs` | C |  |  |  |
+| `0x10F2A0` | `setCachedUnitID__6igAttrFs` | C |  |  |  |
 | `0x10F2B0` | `vfunc40__6igAttrFv` | C |  |  |  |
 | `0x10F2F0` | `getMeta__6igAttrFv` | C |  |  |  |
 | `0x10F300` | `vfunc30__6igAttrFb` | C |  |  |  |
@@ -496,7 +496,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x10FF30` | `setDst__19igBlendFunctionAttrF24IG_GFX_BLENDING_FUNCTION` | C |  |  |  |
 | `0x10FF40` | `setSrc__19igBlendFunctionAttrF24IG_GFX_BLENDING_FUNCTION` | C |  |  |  |
 | `0x10FF50` | `blendStageInvariance__19igBlendFunctionAttrFP19igBlendFunctionAttr` | C |  |  |  |
-| `0x10FF60` | `vfunc5C__19igBlendFunctionAttrFs` | C |  |  |  |
+| `0x10FF60` | `setCachedUnitID__19igBlendFunctionAttrFs` | C |  |  |  |
 | `0x10FF70` | `vfunc40__19igBlendFunctionAttrFv` | C |  |  |  |
 | `0x10FFA0` | `blendConstantFloatInvariance__19igBlendFunctionAttrFP19igBlendFunctionAttr` | C |  |  |  |
 | `0x110000` | `vfunc74__19igBlendFunctionAttrFP19igCapabilityManager` | C |  |  |  |
@@ -610,7 +610,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x1131F0` | `func_001131F0` | C |  |  |  |
 | `0x113250` | `vfunc60__21igModelViewMatrixAttrFP15igVisualContext` | C |  |  |  |
 | `0x1132B0` | `setM__21igModelViewMatrixAttrFRC11igMatrix44f` | C |  |  |  |
-| `0x1132C0` | `vfunc60__13igVertexArrayFUi` | C |  |  |  |
+| `0x1132C0` | `setUsageFlags__13igVertexArrayFUi` | C |  |  |  |
 | `0x1132D0` | `vfunc58__20igMultiPassStateAttrFP15igVisualContext` | C |  |  |  |
 | `0x1132E0` | `vfunc60__20igMultiPassStateAttrFP15igVisualContext` | C |  |  |  |
 | `0x113300` | `setNumPasses__20igMultiPassStateAttrFi` | C |  |  |  |
@@ -619,7 +619,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x113360` | `getParticleLifeEnd__15igParticleArrayFv` | C |  |  |  |
 | `0x113370` | `vfunc58__23igPixelPipelineModeAttrFP15igVisualContext` | C |  |  |  |
 | `0x113380` | `vfunc60__23igPixelPipelineModeAttrFP15igVisualContext` | C |  |  |  |
-| `0x1133C0` | `vfunc7C__16igPointSpriteExtFf` | C |  |  |  |
+| `0x1133C0` | `setSpriteSize__16igPointSpriteExtFf` | C |  |  |  |
 | `0x1133D0` | `vfunc58__22igProjectionMatrixAttrFP15igVisualContext` | C |  |  |  |
 | `0x1133E0` | `vfunc60__22igProjectionMatrixAttrFP15igVisualContext` | C |  |  |  |
 | `0x113440` | `setM__22igProjectionMatrixAttrFRC11igMatrix44f` | C |  |  |  |
@@ -641,7 +641,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x113710` | `vfunc60__18igStencilStateAttrFP15igVisualContext` | C |  |  |  |
 | `0x113760` | `setEnabled__18igStencilStateAttrFb` | C |  |  |  |
 | `0x113770` | `unitIDInvariance__18igTexGenMatrixAttrFP18igTexGenMatrixAttr` | C |  |  |  |
-| `0x113780` | `vfunc5C__18igTexGenMatrixAttrFs` | C |  |  |  |
+| `0x113780` | `setCachedUnitID__18igTexGenMatrixAttrFs` | C |  |  |  |
 | `0x113790` | `vfunc40__18igTexGenMatrixAttrFv` | C |  |  |  |
 | `0x1137C0` | `vfunc58__18igTexGenMatrixAttrFP15igVisualContext` | C |  |  |  |
 | `0x1137D0` | `vfunc60__18igTexGenMatrixAttrFP15igVisualContext` | C |  |  |  |
@@ -663,20 +663,20 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x114040` | `vfunc58__17igTextureBindAttrFP15igVisualContext` | C |  |  |  |
 | `0x1140C0` | `unitIDInvariance__17igTextureBindAttrFP17igTextureBindAttr` | C |  |  |  |
 | `0x1140D0` | `vfunc40__17igTextureBindAttrFv` | C |  |  |  |
-| `0x114100` | `vfunc5C__17igTextureBindAttrFs` | C |  |  |  |
+| `0x114100` | `setCachedUnitID__17igTextureBindAttrFs` | C |  |  |  |
 | `0x114110` | `func_00114110` | asm |  | Texture attributes (alch52): `func_001141C0` reads the registry flag "enableIgTextureAttrFastApply" (section 7, default false) and hands it to `func_00114110`,... | 2.3 |
 | `0x1141C0` | `func_001141C0` | C |  | Texture attributes (alch52): `func_001141C0` reads the registry flag "enableIgTextureAttrFastApply" (section 7, default false) and hands it to `func_00114110`,... | 2.3 |
 | `0x114210` | `vfunc58__24igTextureCoordSourceAttrFP15igVisualContext` | C |  |  |  |
 | `0x114230` | `vfunc74__24igTextureCoordSourceAttrFP19igCapabilityManager` | C |  |  |  |
 | `0x114250` | `unitIDInvariance__24igTextureCoordSourceAttrFP24igTextureCoordSourceAttr` | C |  |  |  |
 | `0x114260` | `vfunc40__24igTextureCoordSourceAttrFv` | C |  |  |  |
-| `0x114290` | `vfunc5C__24igTextureCoordSourceAttrFs` | C |  |  |  |
+| `0x114290` | `setCachedUnitID__24igTextureCoordSourceAttrFs` | C |  |  |  |
 | `0x1142A0` | `vfunc60__24igTextureCoordSourceAttrFP15igVisualContext` | C |  |  |  |
 | `0x114300` | `vfunc58__17igTextureCubeAttrFP15igVisualContext` | C |  |  |  |
 | `0x114400` | `vfunc2C__17igTextureCubeAttrFv` | C |  |  |  |
 | `0x114410` | `func_00114410` | C |  |  |  |
 | `0x1144D0` | `unitIDInvariance__21igTextureFunctionAttrFP21igTextureFunctionAttr` | C |  |  |  |
-| `0x1144E0` | `vfunc5C__21igTextureFunctionAttrFs` | C |  |  |  |
+| `0x1144E0` | `setCachedUnitID__21igTextureFunctionAttrFs` | C |  |  |  |
 | `0x1144F0` | `vfunc40__21igTextureFunctionAttrFv` | C |  |  |  |
 | `0x114520` | `func_00114520` | C |  | func_00114520 (the PSX2 multi-texture extension's set-up) points igTextureFunctionAttr's _mode field at the PSX2 enum TEXTURE_FUNCTION_PSX2 (func_0019C... | 2.3 |
 | `0x114540` | `vfunc28__21igTextureFunctionAttrFv` | C |  |  |  |
@@ -692,35 +692,35 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x114DF0` | `vfunc58__19igTextureMatrixAttrFP15igVisualContext` | C |  |  |  |
 | `0x114E40` | `unitIDInvariance__19igTextureMatrixAttrFP19igTextureMatrixAttr` | C |  |  |  |
 | `0x114E50` | `vfunc40__19igTextureMatrixAttrFv` | C |  |  |  |
-| `0x114E80` | `vfunc5C__19igTextureMatrixAttrFs` | C |  |  |  |
+| `0x114E80` | `setCachedUnitID__19igTextureMatrixAttrFs` | C |  |  |  |
 | `0x114E90` | `vfunc60__19igTextureMatrixAttrFP15igVisualContext` | C |  |  |  |
 | `0x114F10` | `setM__19igTextureMatrixAttrFRC11igMatrix44f` | C |  |  |  |
 | `0x114F20` | `vfunc74__19igTextureMatrixAttrFP19igCapabilityManager` | C |  |  |  |
 | `0x114F40` | `unitIDInvariance__24igTextureMatrixStateAttrFP24igTextureMatrixStateAttr` | C |  |  |  |
 | `0x114F50` | `vfunc58__24igTextureMatrixStateAttrFP15igVisualContext` | C |  |  |  |
 | `0x114F70` | `vfunc40__24igTextureMatrixStateAttrFv` | C |  |  |  |
-| `0x114FA0` | `vfunc5C__24igTextureMatrixStateAttrFs` | C |  |  |  |
+| `0x114FA0` | `setCachedUnitID__24igTextureMatrixStateAttrFs` | C |  |  |  |
 | `0x114FB0` | `vfunc60__24igTextureMatrixStateAttrFP15igVisualContext` | C |  |  |  |
 | `0x115000` | `setEnabled__24igTextureMatrixStateAttrFb` | C |  |  |  |
 | `0x115010` | `vfunc74__24igTextureMatrixStateAttrFP19igCapabilityManager` | C |  |  |  |
 | `0x115030` | `unitIDInvariance__18igTextureStateAttrFP18igTextureStateAttr` | C |  |  |  |
 | `0x115040` | `vfunc58__18igTextureStateAttrFP15igVisualContext` | C |  |  |  |
 | `0x115060` | `vfunc40__18igTextureStateAttrFv` | C |  |  |  |
-| `0x115090` | `vfunc5C__18igTextureStateAttrFs` | C |  |  |  |
+| `0x115090` | `setCachedUnitID__18igTextureStateAttrFs` | C |  |  |  |
 | `0x1150A0` | `vfunc60__18igTextureStateAttrFP15igVisualContext` | C |  |  |  |
 | `0x1150F0` | `setEnabled__18igTextureStateAttrFb` | C |  |  |  |
 | `0x115100` | `vfunc74__18igTextureStateAttrFP19igCapabilityManager` | C |  |  |  |
 | `0x115120` | `vfunc58__19igTextureUnloadAttrFP15igVisualContext` | C |  |  |  |
 | `0x115160` | `unitIDInvariance__19igTextureUnloadAttrFP19igTextureUnloadAttr` | C |  |  |  |
 | `0x115170` | `vfunc40__19igTextureUnloadAttrFv` | C |  |  |  |
-| `0x1151A0` | `vfunc5C__19igTextureUnloadAttrFs` | C |  |  |  |
+| `0x1151A0` | `setCachedUnitID__19igTextureUnloadAttrFs` | C |  |  |  |
 | `0x1151B0` | `vfunc60__19igTextureUnloadAttrFP15igVisualContext` | C |  |  |  |
 | `0x1151C0` | `vfunc74__19igTextureUnloadAttrFP19igCapabilityManager` | C |  |  |  |
 | `0x1151E0` | `vfunc58__10igTimeAttrFP15igVisualContext` | C |  |  |  |
 | `0x1151F0` | `vfunc60__10igTimeAttrFP15igVisualContext` | C |  |  |  |
 | `0x115200` | `vfunc58__23igVertexBlendMatrixAttrFP15igVisualContext` | C |  |  |  |
 | `0x115220` | `blendMatIDInvariance__23igVertexBlendMatrixAttrFP23igVertexBlendMatrixAttr` | C |  |  |  |
-| `0x115230` | `vfunc5C__23igVertexBlendMatrixAttrFs` | C |  |  |  |
+| `0x115230` | `setCachedUnitID__23igVertexBlendMatrixAttrFs` | C |  |  |  |
 | `0x115240` | `vfunc40__23igVertexBlendMatrixAttrFv` | C |  |  |  |
 | `0x115270` | `vfunc60__23igVertexBlendMatrixAttrFP15igVisualContext` | C |  |  |  |
 | `0x1152E0` | `setM__23igVertexBlendMatrixAttrFRC11igMatrix44f` | C |  |  |  |
@@ -754,18 +754,18 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x115C80` | `getMeta__24igTextureMatrixStateAttrFv` | C |  |  |  |
 | `0x115C90` | `getMeta__19igTextureMatrixAttrFv` | C |  |  |  |
 | `0x115CA0` | `getMeta__13igTextureInfoFv` | C |  |  |  |
-| `0x115CB0` | `vfunc7C__21igTextureFunctionAttrFv` | C |  |  |  |
+| `0x115CB0` | `getType__21igTextureFunctionAttrFv` | C |  |  |  |
 | `0x115CC0` | `setFunctionType__21igTextureFunctionAttrFQ221igTextureFunctionAttr21TEXTURE_FUNCTION_TYPE` | C |  |  |  |
-| `0x115CD0` | `vfunc84__21igTextureFunctionAttrFv` | C |  |  |  |
+| `0x115CD0` | `getFunctionType__21igTextureFunctionAttrFv` | C |  |  |  |
 | `0x115CE0` | `getMeta__17igTextureCubeAttrFv` | C |  |  |  |
-| `0x115CF0` | `vfunc78__13igTextureAttrF21IG_GFX_TEXTURE_FILTER` | C |  |  |  |
-| `0x115D00` | `vfunc7C__13igTextureAttrF21IG_GFX_TEXTURE_FILTER` | C |  |  |  |
+| `0x115CF0` | `setMagFilter__13igTextureAttrF21IG_GFX_TEXTURE_FILTER` | C |  |  |  |
+| `0x115D00` | `setMinFilter__13igTextureAttrF21IG_GFX_TEXTURE_FILTER` | C |  |  |  |
 | `0x115D10` | `setWrapS__13igTextureAttrF19IG_GFX_TEXTURE_WRAP` | C |  |  |  |
-| `0x115D20` | `vfunc84__13igTextureAttrF19IG_GFX_TEXTURE_WRAP` | C |  |  |  |
+| `0x115D20` | `setWrapT__13igTextureAttrF19IG_GFX_TEXTURE_WRAP` | C |  |  |  |
 | `0x115D30` | `vfunc88__13igTextureAttrFP15igVisualContext` | C |  |  |  |
 | `0x115DB0` | `getMeta__24igTextureCoordSourceAttrFv` | C |  |  |  |
 | `0x115DC0` | `setMode__24igTextureCoordSourceAttrF27IG_GFX_TEXTURE_COORD_SOURCE` | C |  |  |  |
-| `0x115DD0` | `vfunc7C__24igTextureCoordSourceAttrFi` | C |  |  |  |
+| `0x115DD0` | `setTexCoordIndex__24igTextureCoordSourceAttrFi` | C |  |  |  |
 | `0x115DE0` | `getMeta__17igTextureBindAttrFv` | C |  |  |  |
 | `0x115DF0` | `vfunc7C__17igTextureBindAttrFP13igTextureAttr` | C |  |  |  |
 | `0x115E70` | `getMeta__13igTextureAttrFv` | C |  |  |  |
@@ -1797,7 +1797,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x133E90` | `vfunc70__17igAliasMemoryPoolFv` | C |  |  |  |
 | `0x133EB0` | `vfunc74__17igAliasMemoryPoolFv` | C |  |  |  |
 | `0x133ED0` | `vfunc78__17igAliasMemoryPoolFv` | C |  |  |  |
-| `0x133F00` | `vfunc7C__17igAliasMemoryPoolFv` | C |  |  |  |
+| `0x133F00` | `getIsActive__17igAliasMemoryPoolFv` | C |  |  |  |
 | `0x133F10` | `vfunc60__17igAliasMemoryPoolFv` | C |  |  |  |
 | `0x133F20` | `init__17igAliasMemoryPoolFPvUlb` | C |  |  |  |
 | `0x133F30` | `vfunc5C__17igAliasMemoryPoolFv` | C |  |  |  |
@@ -1810,7 +1810,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x134190` | `vfunc8C__17igAliasMemoryPoolFUs` | C |  |  |  |
 | `0x1341B0` | `getAlignment__17igAliasMemoryPoolFv` | C |  |  |  |
 | `0x1341C0` | `vfunc94__17igAliasMemoryPoolFUi` | C |  |  |  |
-| `0x1341E0` | `vfunc98__17igAliasMemoryPoolFv` | C |  |  |  |
+| `0x1341E0` | `getElementSize__17igAliasMemoryPoolFv` | C |  |  |  |
 | `0x1341F0` | `vfuncAC__17igAliasMemoryPoolFP16igMemoryPoolInfo` | C |  |  |  |
 | `0x134220` | `vfuncB0__17igAliasMemoryPoolFv` | C |  |  |  |
 | `0x134230` | `vfuncB4__17igAliasMemoryPoolFv` | C |  |  |  |
@@ -1837,7 +1837,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x134620` | `vfunc148__17igAliasMemoryPoolFPCc` | C |  |  |  |
 | `0x1347D0` | `vfunc14C__17igAliasMemoryPoolFv` | C |  |  |  |
 | `0x1347E0` | `vfunc150__17igAliasMemoryPoolFP14igEventTracker` | C |  |  |  |
-| `0x134860` | `vfunc144__17igAliasMemoryPoolFUiiiPCc` | C |  | Dumps the pool: prints D_004296D0 to the named file (opened with D_00429710), or with printf when there is no name; under the pool's lock (func_001342A0/func_00... |  |
+| `0x134860` | `dump__17igAliasMemoryPoolFUiiiPCc` | C |  | Dumps the pool: prints D_004296D0 to the named file (opened with D_00429710), or with printf when there is no name; under the pool's lock (func_001342A0/func_00... |  |
 | `0x1349A0` | `vfunc154__17igAliasMemoryPoolFv` | C |  |  |  |
 | `0x1349B0` | `vfunc158__17igAliasMemoryPoolFi` | C |  |  |  |
 | `0x1349C0` | `vfunc180__17igAliasMemoryPoolFPvUiUs` | C |  |  |  |
@@ -1988,7 +1988,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x13AF50` | `vfunc70__10igDirEntryFP9igIGBFile` | C |  |  |  |
 | `0x13AF60` | `vfunc6C__10igDirEntryFP9igIGBFile` | C |  |  |  |
 | `0x13AF70` | `vfunc28__10igDirEntryFv` | C |  |  |  |
-| `0x13AFA0` | `vfunc54__10igDirEntryFPv` | C |  |  |  |
+| `0x13AFA0` | `setRef__10igDirEntryFPv` | C |  |  |  |
 | `0x13AFB0` | `vfunc58__10igDirEntryFv` | C |  |  |  |
 | `0x13AFC0` | `vfunc5C__10igDirEntryFP8igObject` | C |  |  |  |
 | `0x13AFD0` | `func_0013AFD0` | C |  | Registers the directory entry classes and igInfo/igResource where they aren't yet. |  |
@@ -2146,7 +2146,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x145340` | `func_00145340` | C |  |  |  |
 | `0x1453C0` | `vfunc6C__18igExternalDirEntryFP9igIGBFile` | C |  |  |  |
 | `0x1454D0` | `func_001454D0` | C |  | Every user inlines the sequence (igStringRef(const char*) and operator=(const char*) in igObject.h): the setters 0x13C450 (igDirectory _name), 0x145E... | 2.5 |
-| `0x145570` | `vfunc54__18igExternalDirEntryFPv` | C |  |  |  |
+| `0x145570` | `setRef__18igExternalDirEntryFPv` | C |  |  |  |
 | `0x1455F0` | `vfuncA0__18igExternalDirEntryFPv` | C |  |  |  |
 | `0x145770` | `vfunc9C__18igExternalDirEntryFPv` | C |  | Resolves the entry through the directory named _directoryName (made, named and added to the ark core's resource when it has none): the directory's vfunc5C, else... |  |
 | `0x1459D0` | `vfunc28__18igExternalDirEntryFv` | C |  |  |  |
@@ -2226,7 +2226,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x14BC00` | `func_0014BC00` | C |  |  |  |
 | `0x14BC40` | `func_0014BC40` | C |  |  |  |
 | `0x14BCF0` | `func_0014BCF0` | C |  | The file runs each over all its entries (an igResult hidden return in `a0`): `func_00146D80` numbers the entries (`_index = i`) and calls 0x88; `func_00146E10`... | 2.8 |
-| `0x14BD70` | `vfunc6C__9igIGBFileFPCc` | C |  |  |  |
+| `0x14BD70` | `readFile__9igIGBFileFPCc` | C |  |  |  |
 | `0x14C320` | `vfunc78__9igIGBFileFv` | C |  |  |  |
 | `0x14C360` | `vfunc70__9igIGBFileFv` | C |  |  |  |
 | `0x14C3D0` | `vfunc74__9igIGBFileFv` | C |  |  |  |
@@ -2327,13 +2327,13 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x14F7D0` | `func_0014F7D0` | C | `dumpMemory` | Hex dump of a memory range to a file or the report stream (`width, perLine, digits, memory, size, fileName`); igStackMemoryPool slot 0x144 calls it | 2.8 |
 | `0x1505C0` | `func_001505C0` | C |  | D_00470B60 is a lazily set pointer (func_0018ACA0) to a static 8-byte object at 0x470CC8 with its own vtable (0x45E430, base 0x45E850, constructor 0x... | 2.8 |
 | `0x150630` | `func_00150630` | C |  | `D_00470B60` points to an 8-byte static object `D_00470CC8` (set lazily by `func_0018ACA0`) whose vtable is an OS-services interface: 0x10 allocate (malloc fall... | 2.8 |
-| `0x1506A0` | `vfunc54__18igMemoryDictionaryFv` | C |  |  |  |
-| `0x1506B0` | `vfunc58__18igMemoryDictionaryFi` | C |  |  |  |
+| `0x1506A0` | `getCapacity__18igMemoryDictionaryFv` | C |  |  |  |
+| `0x1506B0` | `setCapacity__18igMemoryDictionaryFi` | C |  |  |  |
 | `0x1506C0` | `vfunc5C__18igMemoryDictionaryFv` | C |  |  |  |
 | `0x150750` | `vfunc60__18igMemoryDictionaryFv` | C |  |  |  |
 | `0x1507C0` | `vfunc68__18igMemoryDictionaryFv` | C |  |  |  |
 | `0x1507D0` | `vfunc64__18igMemoryDictionaryFv` | C |  |  |  |
-| `0x150850` | `vfunc6C__18igMemoryDictionaryFv` | C |  |  |  |
+| `0x150850` | `getCount__18igMemoryDictionaryFv` | C |  |  |  |
 | `0x150860` | `vfunc70__18igMemoryDictionaryFUiPUi` | C |  |  |  |
 | `0x150990` | `vfunc74__18igMemoryDictionaryFUiUi` | C |  |  |  |
 | `0x150B00` | `vfunc78__18igMemoryDictionaryFUi` | C |  |  |  |
@@ -2397,7 +2397,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x1527F0` | `vfuncA8__12igMemoryPoolFv` | C |  |  |  |
 | `0x152800` | `vfuncAC__12igMemoryPoolFP16igMemoryPoolInfo` | C |  |  |  |
 | `0x152850` | `vfunc148__12igMemoryPoolFPCc` | C | `printStatistics(const char* title)` | Prints the title through func_00164010 when non-empty, then the values of slots 0xB4, 0xB8, 0xA0 |  |
-| `0x152910` | `vfunc64__12igMemoryPoolFv` | C |  |  |  |
+| `0x152910` | `trim__12igMemoryPoolFv` | C |  |  |  |
 | `0x152920` | `vfunc68__12igMemoryPoolFv` | C |  |  |  |
 | `0x152A40` | `vfuncF0__12igMemoryPoolFUi` | C |  |  |  |
 | `0x152A50` | `vfuncDC__12igMemoryPoolFPCc` | C |  |  |  |
@@ -2704,7 +2704,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x161350` | `vfunc64__16igObjectDirEntryFPv` | asm |  |  |  |
 | `0x161370` | `vfunc68__16igObjectDirEntryFP8igObject` | C |  |  |  |
 | `0x1613B0` | `func_001613B0` | C |  | `func_001613B0` sets an igObjectDirEntry's `_typeMeta` and copies the meta object's name to `_typeMetaName` (the string at `D_00426D68` when there is none). | 12 |
-| `0x161510` | `vfunc54__16igObjectDirEntryFPv` | C |  |  |  |
+| `0x161510` | `setRef__16igObjectDirEntryFPv` | C |  |  |  |
 | `0x161590` | `vfunc90__16igObjectDirEntryFP9igIGBFile` | C |  |  |  |
 | `0x161600` | `vfunc88__16igObjectDirEntryFP9igIGBFile` | C |  |  |  |
 | `0x161660` | `vfunc8C__16igObjectDirEntryFP9igIGBFile` | C |  |  |  |
@@ -3035,7 +3035,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x16FEC0` | `func_0016FEC0` | asm |  | alch120: igArenaMemoryPool slot 0x74 resets the statistics (allocated bytes, high marks, system allocated, alloc/free counts) and clears the 0x814-byte arena st... | 12 |
 | `0x170C50` | `vfunc1A0__17igArenaMemoryPoolFPvi` | C |  | Adds the range [address, address + size] to the arena's range list, merging it into a range that holds address; a negative size cuts a range back to address (or... |  |
 | `0x170EE0` | `func_00170EE0` | C |  |  |  |
-| `0x170FC0` | `func_00170FC0` | asm |  |  |  |
+| `0x170FC0` | `ig_arena_memory_pool_display_outstanding_allocations_block` | asm |  |  |  |
 | `0x1712D0` | `func_001712D0` | C |  | Writes the names of the enum entries whose value bits are set in value into buffer (at most size - 1 characters), D_00429D90 between them; returns buffer. | 2.8 |
 | `0x1713F0` | `func_001713F0` | C |  | After the base's lines, the malloc pool prints allocation totals (slots 0xB4/0xB8/0x170/0x174), the allocation, free and net counts, the net high count, the siz... | 2.8 |
 | `0x171470` | `vfunc148__17igArenaMemoryPoolFPCc` | C |  |  |  |
@@ -3045,9 +3045,9 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x171970` | `func_00171970` | asm |  | Arena heap check (report2): `func_001717B0` (slot 0x180's body) checks the arena state's address pairs (`_ranges7E4`, `_count7EC` words, `_capacity7E8`); with n... | 2.8 |
 | `0x171D80` | `func_00171D80` | asm |  |  |  |
 | `0x173680` | `func_00173680` | guarded 97.6% |  | alch120: igArenaMemoryPool slot 0x74 resets the statistics (allocated bytes, high marks, system allocated, alloc/free counts) and clears the 0x814-byte arena st... | 12 |
-| `0x173AF0` | `vfunc64__17igArenaMemoryPoolFv` | C |  |  |  |
-| `0x173C80` | `func_00173C80` | asm | trimArenaBlock(int index, igArenaChunk* start, igArenaChunk* end) | Range checks E77-E80, chunk walk E81, then func_00174180 and the page unmap | 2.8, 13 |
-| `0x174180` | `func_00174180` | C |  | Unlinks from the free-list bins every chunk in [start, end) and drops the chunk at state 0x30 when it is in that range (func_00173C80 calls it before giving a r... | 13 |
+| `0x173AF0` | `trim__17igArenaMemoryPoolFv` | C |  |  |  |
+| `0x173C80` | `ig_arena_memory_pool_trim_arena_block` | asm | trimArenaBlock(int index, igArenaChunk* start, igArenaChunk* end) | Range checks E77-E80, chunk walk E81, then func_00174180 and the page unmap | 2.8, 13 |
+| `0x174180` | `func_00174180` | C |  | Unlinks from the free-list bins every chunk in [start, end) and drops the chunk at state 0x30 when it is in that range (ig_arena_memory_pool_trim_arena_block ca... | 13 |
 | `0x1742A0` | `func_001742A0` | asm |  |  |  |
 | `0x177130` | `func_00177130` | asm |  |  |  |
 | `0x177EE0` | `func_00177EE0` | asm |  | alch120: igArenaMemoryPool slot 0x74 resets the statistics (allocated bytes, high marks, system allocated, alloc/free counts) and clears the 0x814-byte arena st... | 12 |
@@ -3058,7 +3058,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x17BD30` | `vfunc70__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17BDE0` | `vfunc74__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17BE50` | `vfunc78__17igArenaMemoryPoolFv` | C |  |  |  |
-| `0x17BE90` | `vfunc7C__17igArenaMemoryPoolFv` | C |  |  |  |
+| `0x17BE90` | `getIsActive__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17BEA0` | `vfunc60__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17BEB0` | `init__17igArenaMemoryPoolFPvUlb` | C |  |  |  |
 | `0x17BF40` | `vfunc5C__17igArenaMemoryPoolFv` | C |  |  |  |
@@ -3073,12 +3073,12 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x17C270` | `vfunc8C__17igArenaMemoryPoolFUs` | C |  |  |  |
 | `0x17C290` | `getAlignment__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17C2A0` | `vfunc94__17igArenaMemoryPoolFUi` | C |  |  |  |
-| `0x17C2C0` | `vfunc98__17igArenaMemoryPoolFv` | C |  |  |  |
+| `0x17C2C0` | `getElementSize__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17C2D0` | `vfuncB0__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17C2E0` | `vfuncB4__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17C2F0` | `vfuncB8__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17C300` | `getAllocedBytesHigh__17igArenaMemoryPoolFv` | C |  |  |  |
-| `0x17C310` | `vfunc174__17igArenaMemoryPoolFv` | C |  |  |  |
+| `0x17C310` | `getAllocedBytesHighWithOverhead__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17C320` | `func_0017C320` | C |  | igArenaMemoryPool slot 0x88 returns the arena state's word at 0x808 zero-extended to 64 bits; func_0017C320 returns half the signed word at 0x7EC and func_00... | 2.8 |
 | `0x17C340` | `func_0017C340` | C |  | igArenaMemoryPool slot 0x88 returns the arena state's word at 0x808 zero-extended to 64 bits; func_0017C320 returns half the signed word at 0x7EC and func_00... | 2.8 |
 | `0x17C350` | `vfunc178__17igArenaMemoryPoolFv` | C |  |  |  |
@@ -3102,10 +3102,10 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x17DA40` | `vfuncF4__17igArenaMemoryPoolFPv` | C |  |  |  |
 | `0x17DA60` | `vfunc140__17igArenaMemoryPoolFPv` | asm |  |  |  |
 | `0x17DB40` | `vfunc13C__17igArenaMemoryPoolFPv` | asm |  |  |  |
-| `0x17DC50` | `func_0017DC50` | C |  |  |  |
+| `0x17DC50` | `ig_arena_memory_pool_set_pool_option_flags` | C |  |  |  |
 | `0x17DD00` | `vfunc14C__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17DD10` | `vfunc150__17igArenaMemoryPoolFP14igEventTracker` | C |  |  |  |
-| `0x17DDA0` | `vfunc144__17igArenaMemoryPoolFUiiiPCc` | C |  |  |  |
+| `0x17DDA0` | `dump__17igArenaMemoryPoolFUiiiPCc` | C |  |  |  |
 | `0x17DF30` | `vfunc154__17igArenaMemoryPoolFv` | C |  |  |  |
 | `0x17DF40` | `vfunc158__17igArenaMemoryPoolFi` | C |  |  |  |
 | `0x17DF70` | `vfunc15C__17igArenaMemoryPoolFPvP12igMemoryPool` | C |  |  |  |
@@ -3153,12 +3153,12 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x181410` | `vfunc8C__18igMallocMemoryPoolFUs` | C |  |  |  |
 | `0x181430` | `getAlignment__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x181440` | `vfunc94__18igMallocMemoryPoolFUi` | C |  |  |  |
-| `0x181460` | `vfunc98__18igMallocMemoryPoolFv` | C |  |  |  |
+| `0x181460` | `getElementSize__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x181470` | `vfuncB0__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x181480` | `vfuncB4__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x181490` | `vfuncB8__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x1814A0` | `getAllocedBytesHigh__18igMallocMemoryPoolFv` | C |  |  |  |
-| `0x1814B0` | `vfunc174__18igMallocMemoryPoolFv` | C |  |  |  |
+| `0x1814B0` | `getAllocedBytesHighWithOverhead__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x1814C0` | `vfuncBC__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x1814D0` | `vfuncC0__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x1814F0` | `func_001814F0` | C |  | The arena and malloc pools lock with _allocationLock->vfunc7C(true) (func_0017C3A0, func_001814F0, func_00181530) and unlock with vfunc74() (func_001... | 12 |
@@ -3183,7 +3183,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x1837A0` | `vfunc148__18igMallocMemoryPoolFPCc` | C |  |  |  |
 | `0x183910` | `vfunc14C__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x183920` | `vfunc150__18igMallocMemoryPoolFP14igEventTracker` | C |  |  |  |
-| `0x1839B0` | `vfunc144__18igMallocMemoryPoolFUiiiPCc` | C |  | Dumps the pool: prints D_0042E9F0 to the named file (opened with D_00429710), or with printf when no name is given; a file that fails to open is reported from m... |  |
+| `0x1839B0` | `dump__18igMallocMemoryPoolFUiiiPCc` | C |  | Dumps the pool: prints D_0042E9F0 to the named file (opened with D_00429710), or with printf when no name is given; a file that fails to open is reported from m... |  |
 | `0x183B10` | `vfunc154__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x183B20` | `vfunc158__18igMallocMemoryPoolFi` | C |  |  |  |
 | `0x183B30` | `vfunc15C__18igMallocMemoryPoolFPvP12igMemoryPool` | C |  |  |  |
@@ -3203,13 +3203,13 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x184210` | `vfunc70__17igStackMemoryPoolFv` | C |  |  |  |
 | `0x184270` | `vfunc74__17igStackMemoryPoolFv` | C |  |  |  |
 | `0x1842B0` | `vfunc78__17igStackMemoryPoolFv` | C |  |  |  |
-| `0x1842E0` | `vfunc7C__17igStackMemoryPoolFv` | C |  |  |  |
+| `0x1842E0` | `getIsActive__17igStackMemoryPoolFv` | C |  |  |  |
 | `0x1842F0` | `vfunc84__17igStackMemoryPoolFUl` | C |  |  |  |
 | `0x184300` | `vfunc88__17igStackMemoryPoolFv` | C |  |  |  |
 | `0x184310` | `vfunc8C__17igStackMemoryPoolFUs` | C |  |  |  |
 | `0x184330` | `getAlignment__17igStackMemoryPoolFv` | C |  |  |  |
 | `0x184340` | `vfunc94__17igStackMemoryPoolFUi` | C |  |  |  |
-| `0x184360` | `vfunc98__17igStackMemoryPoolFv` | C |  |  |  |
+| `0x184360` | `getElementSize__17igStackMemoryPoolFv` | C |  |  |  |
 | `0x184370` | `init__17igStackMemoryPoolFPvUlb` | C |  |  |  |
 | `0x1843B0` | `vfunc60__17igStackMemoryPoolFv` | C |  |  |  |
 | `0x1843C0` | `vfuncA0__17igStackMemoryPoolFv` | C |  |  |  |
@@ -3232,7 +3232,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x184ED0` | `vfuncF4__17igStackMemoryPoolFPv` | C |  |  |  |
 | `0x184FE0` | `vfunc14C__17igStackMemoryPoolFv` | C |  |  |  |
 | `0x184FF0` | `vfunc150__17igStackMemoryPoolFP14igEventTracker` | C |  |  |  |
-| `0x185080` | `vfunc144__17igStackMemoryPoolFUiiiPCc` | C |  |  |  |
+| `0x185080` | `dump__17igStackMemoryPoolFUiiiPCc` | C |  |  |  |
 | `0x1850B0` | `vfunc154__17igStackMemoryPoolFv` | C |  |  |  |
 | `0x1850C0` | `vfunc158__17igStackMemoryPoolFi` | C |  |  |  |
 | `0x1850D0` | `vfunc28__15igStandardQueueFv` | C |  |  |  |
@@ -3248,7 +3248,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x1856E0` | `vfunc70__15igStandardQueueFUi` | C |  |  |  |
 | `0x1857E0` | `vfunc74__15igStandardQueueFv` | C |  |  |  |
 | `0x1857F0` | `vfunc78__15igStandardQueueFUi` | C |  | Sets the maximum capacity; below the current capacity with a buffer, the buffer shrinks to it (failure when more items are queued). |  |
-| `0x185910` | `vfunc7C__15igStandardQueueFv` | C |  |  |  |
+| `0x185910` | `getMaxCapacity__15igStandardQueueFv` | C |  |  |  |
 | `0x185920` | `func_00185920` | asm |  |  |  |
 | `0x185940` | `func_00185940` | asm |  |  |  |
 | `0x185990` | `func_00185990` | C |  |  |  |
@@ -3350,9 +3350,9 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x18A6A0` | `vfunc74__11igPsx2MediaFPv` | C |  | Psx2 media over IOP RPC (alch99, from the asm of 0x18A6A0 and 0x18AA60): igPsx2Media::vfunc74(handle) (tell) takes _sema with igPsx2Semaphore::vfunc7C(... | 2.1 |
 | `0x18A750` | `vfunc78__11igPsx2MediaFPCci` | C |  |  |  |
 | `0x18A760` | `vfunc60__15igPsx2SemaphoreFUi` | C |  |  |  |
-| `0x18A7A0` | `vfunc64__15igPsx2SemaphoreFv` | C |  |  |  |
+| `0x18A7A0` | `getInitCount__15igPsx2SemaphoreFv` | C |  |  |  |
 | `0x18A7B0` | `vfunc68__15igPsx2SemaphoreFUi` | C |  |  |  |
-| `0x18A7F0` | `vfunc6C__15igPsx2SemaphoreFv` | C |  |  |  |
+| `0x18A7F0` | `getMaxCount__15igPsx2SemaphoreFv` | C |  |  |  |
 | `0x18A800` | `vfunc70__15igPsx2SemaphoreFv` | C |  |  |  |
 | `0x18A840` | `vfunc54__15igPsx2SemaphoreFv` | C |  | Creates the kernel semaphore from _maxCount and _initCount (fails when one already exists). |  |
 | `0x18A900` | `vfunc58__15igPsx2SemaphoreFv` | C |  |  |  |
@@ -3412,7 +3412,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x18BEF0` | `getArg__8igThreadFv` | C |  |  |  |
 | `0x18BF00` | `vfunc8C__8igThreadFPvUi` | C |  |  |  |
 | `0x18BFC0` | `getStack__8igThreadFv` | C |  |  |  |
-| `0x18BFD0` | `vfunc98__8igThreadFv` | C |  |  |  |
+| `0x18BFD0` | `getStackSize__8igThreadFv` | C |  |  |  |
 | `0x18BFE0` | `vfuncC8__8igThreadFv` | C |  |  |  |
 | `0x18BFF0` | `vfuncCC__8igThreadFv` | C |  |  |  |
 | `0x18C000` | `vfuncD0__8igThreadFv` | C |  |  |  |
@@ -3430,8 +3430,8 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x18C330` | `vfunc70__11igLongTimerFv` | C |  |  |  |
 | `0x18C350` | `vfunc74__11igLongTimerFv` | C |  |  |  |
 | `0x18C390` | `vfunc78__11igLongTimerFd` | C |  |  |  |
-| `0x18C3F0` | `vfunc7C__11igLongTimerFl` | C |  |  |  |
-| `0x18C400` | `vfunc84__11igLongTimerFv` | C |  |  |  |
+| `0x18C3F0` | `setResetTime__11igLongTimerFl` | C |  |  |  |
+| `0x18C400` | `getResetTime__11igLongTimerFv` | C |  |  |  |
 | `0x18C410` | `vfunc80__11igLongTimerFv` | C |  |  |  |
 | `0x18C4B0` | `getIsStopped__11igLongTimerFv` | C |  |  |  |
 | `0x18C4C0` | `getMeta__22igPsx2IopRpcConnectionFv` | C |  |  |  |
@@ -3452,7 +3452,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x18C640` | `vfunc2C__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x18C650` | `vfunc74__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x18C660` | `vfunc78__18igMallocMemoryPoolFv` | C |  |  |  |
-| `0x18C670` | `vfunc7C__18igMallocMemoryPoolFv` | C |  |  |  |
+| `0x18C670` | `getIsActive__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x18C680` | `init__18igMallocMemoryPoolFPvUlb` | C |  |  |  |
 | `0x18C690` | `vfunc5C__18igMallocMemoryPoolFv` | C |  |  |  |
 | `0x18C6A0` | `vfunc60__18igMallocMemoryPoolFv` | C |  |  |  |
@@ -4261,7 +4261,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x1A3750` | `func_001A3750` | C |  | Images get the same alpha range (alch85): `0x1A36D0` halves the alpha byte of RGBA_8888 pixels (`(a >> 1) + (a & 1)`) and does nothing for the other alpha forma... | 2.6, 2.7 |
 | `0x1A37D0` | `func_001A37D0` | C |  | Images get the same alpha range (alch85): `0x1A36D0` halves the alpha byte of RGBA_8888 pixels (`(a >> 1) + (a & 1)`) and does nothing for the other alpha forma... | 2.6, 2.8 |
 | `0x1A3870` | `vfunc8C__7igImageFPUc21IG_GFX_TEXTURE_FORMATUiUsUs` | C |  |  |  |
-| `0x1A3950` | `vfunc78__7igImageFUi` | C |  |  |  |
+| `0x1A3950` | `setOrder__7igImageFUi` | C |  |  |  |
 | `0x1A3960` | `vfunc6C__7igImageFUs` | C |  |  |  |
 | `0x1A3970` | `vfunc68__7igImageFUs` | C |  |  |  |
 | `0x1A3980` | `func_001A3980` | C |  | igObject slot 0x4C takes an `igMetaObject*`: overrides derive fields when it is a given class's meta (igTimeTransform1_5, for igTimeTransform's meta: float scal... | 2.7 |
@@ -4302,7 +4302,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x1A4D80` | `vfunc68__15igParticleArrayFUiUiPif` | guarded 75.9% |  | (alch404; 326 diff, 575 vs 633: the rate terms stay in registers where the target keeps them in stack slots, hard-functions row.) Updates particles offset..offs... |  |
 | `0x1A5770` | `vfunc6C__15igParticleArrayFv` | C |  | igParticleArray slot 0x6C (`0x1A5770`) draws nothing outside the life range; otherwise it binds its vertex array, adds `_particleNum` to `D_00471CD0`, and draws... | 2.6 |
 | `0x1A59D0` | `vfunc70__15igParticleArrayFP17igPrimLengthArrayii` | C |  |  |  |
-| `0x1A5A70` | `vfunc78__15igParticleArrayFv` | C |  |  |  |
+| `0x1A5A70` | `getParticleFormat__15igParticleArrayFv` | C |  |  |  |
 | `0x1A5A80` | `vfunc74__15igParticleArrayFv` | C |  |  |  |
 | `0x1A5A90` | `vfunc2C__15igParticleArrayFv` | C |  |  |  |
 | `0x1A5B30` | `vfunc30__15igParticleArrayFb` | C |  |  |  |
@@ -4784,7 +4784,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x1BEFC0` | `vfunc2C__19igPsx2ParticleArrayFv` | C |  |  |  |
 | `0x1BF020` | `vfunc6C__20igPsx2PointSpriteExtFP9igContext` | C |  |  |  |
 | `0x1BF060` | `vfunc78__20igPsx2PointSpriteExtFUiUi` | C |  |  |  |
-| `0x1BF160` | `vfunc7C__20igPsx2PointSpriteExtFf` | C |  |  |  |
+| `0x1BF160` | `setSpriteSize__20igPsx2PointSpriteExtFf` | C |  |  |  |
 | `0x1BF180` | `vfunc70__20igPsx2PointSpriteExtFv` | C |  |  |  |
 | `0x1BF250` | `vfunc74__20igPsx2PointSpriteExtFv` | C |  |  |  |
 | `0x1BF2B0` | `vfunc84__20igPsx2PointSpriteExtFP13igVertexArrayPUiii` | C |  |  |  |
@@ -4899,7 +4899,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x1C8420` | `func_001C8420` | guarded 96.0% |  | `0x1C8420(src, dst, range)` converts the alpha byte of each colour in an igUnsignedIntList into another of the same length (entries past `dst`'s count are skipp... | 2.6 |
 | `0x1C84F0` | `vfunc58__18igPsx2VertexStreamFP20igVertexStreamAccess` | C |  |  |  |
 | `0x1C8600` | `vfunc64__18igPsx2VertexStreamFv` | C |  |  |  |
-| `0x1C86B0` | `vfunc54__14igVertexStreamFv` | C |  |  |  |
+| `0x1C86B0` | `getStream__14igVertexStreamFv` | C |  |  |  |
 | `0x1C86C0` | `func_001C86C0` | C |  | igPsx2VertexStream slot 0x64 frees its render list (`0x244D00`) when configured, or waits on its sync sequence (`0x1C86C0`), then drops the stream and frees bot... | 2.6, 2.7 |
 | `0x1C86D0` | `vfunc308__19igPsx2VisualContextFUiP11igMatrix44f` | C |  |  |  |
 | `0x1C8700` | `func_001C8700` | C |  | `0x1C8700` rebuilds igPsx2VisualContext's inverse-transpose blend matrices when `_inverseTransposeNeedValidation` is set. | 2.7 |
@@ -4913,9 +4913,9 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x1C9280` | `getMeta__18igPsx2UserUCodeExtFv` | C |  |  |  |
 | `0x1C9290` | `getMeta__20igPsx2PointSpriteExtFv` | C |  |  |  |
 | `0x1C92A0` | `getMeta__19igPsx2ParticleArrayFv` | C |  |  |  |
-| `0x1C92B0` | `vfunc7C__15igParticleArrayFv` | C |  |  |  |
+| `0x1C92B0` | `getCurrentTime__15igParticleArrayFv` | C |  |  |  |
 | `0x1C92C0` | `setParticleLifeStart__15igParticleArrayFf` | C |  |  |  |
-| `0x1C92D0` | `vfunc84__15igParticleArrayFf` | C |  |  |  |
+| `0x1C92D0` | `setParticleLifeEnd__15igParticleArrayFf` | C |  |  |  |
 | `0x1C92E0` | `getParticleLifeStart__15igParticleArrayFv` | C |  |  |  |
 | `0x1C92F0` | `getMeta__16igPsx2ScissorExtFv` | C |  |  |  |
 | `0x1C9300` | `getMeta__21igPsx2MultiTextureExtFv` | C |  |  |  |
@@ -6569,9 +6569,9 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x20EF40` | `func_0020EF40` | guarded 92.9% |  | igCompiledGraph instantiation (func_0020EF40, alch430): an igAttrSet compile step returns the graph's _lastCompileResult when set, compiles it (func_0020EA... | 2.9 |
 | `0x20FDD0` | `vfuncAC__23igEnvironmentMapShader2FP11igTraversal` | C |  |  |  |
 | `0x20FDE0` | `getQuatList__19igTransformSequenceFv` | C |  |  |  |
-| `0x20FDF0` | `vfuncA4__22igTransformSequence1_5Fv` | C |  |  |  |
+| `0x20FDF0` | `getXlateList__22igTransformSequence1_5Fv` | C |  |  |  |
 | `0x20FE00` | `vfunc94__22igTransformSequence1_5Fv` | C |  |  |  |
-| `0x20FE10` | `vfuncC4__19igTransformSequenceFv` | C |  |  |  |
+| `0x20FE10` | `getScaleList__19igTransformSequenceFv` | C |  |  |  |
 | `0x20FE20` | `func_0020FE20` | guarded 76.5% |  |  |  |
 | `0x20FF60` | `func_0020FF60` | C |  | Takes the node and the traversal's capability manager (func_0020FF70); always false here. | 2.5 |
 | `0x20FF70` | `func_0020FF70` | C |  | A group node's clear-and-draw callback (func_0020FF70, alch386): with children, its bool at 0x20 set and its float at 0x24 above 1.0, it asks once (D_0046E7A... | 2.5 |
@@ -6613,7 +6613,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x213880` | `func_00213880` | C |  | igFrustCullTraversal's scale setters (alch47): `0x213830` sets `_outerFrustCullScale` and `0x213880` `_outerScissorWindowScale`, each only when the new value is... | 2.9 |
 | `0x2138D0` | `func_002138D0` | C |  | igGeometry render-list state (alch202): igGeometry carries an igGeometrySetAttr in a field added at run time (func_002138D0 creates the meta-field D_00473D78... | 2.9 |
 | `0x213A40` | `vfunc40__10igGeometryFv` | C |  |  |  |
-| `0x213AB0` | `vfunc6C__10igGeometryFi` | C |  |  |  |
+| `0x213AB0` | `setFlags__10igGeometryFi` | C |  |  |  |
 | `0x213B00` | `vfunc68__10igGeometryFib` | C |  |  |  |
 | `0x213B80` | `vfunc64__10igGeometryFPC11igMatrix44f` | C |  | igGeometry slot 0x64 (`0x213B80`) walks its `_attributes` and calls 0x7C with its matrix on each igGeometryAttr whose vertex format bits 4-7 are zero. | 12 |
 | `0x213C50` | `vfunc94__10igGeometryFv` | asm |  |  |  |
@@ -6771,9 +6771,9 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x226600` | `func_00226600` | C |  | igShader keeps per-pass tables (alch40): `_attrLists` holds one igAttrList per pass (`0x226590` gives attribute `index` of pass `pass`), `_transformList` one ma... | 2.9 |
 | `0x226630` | `vfunc74__8igShaderFv` | C |  |  |  |
 | `0x226730` | `vfunc20__9igShader2Fi` | C |  |  |  |
-| `0x226770` | `vfunc9C__9igShader2Fv` | C |  |  |  |
+| `0x226770` | `getIsTransparent__9igShader2Fv` | C |  |  |  |
 | `0x226780` | `setUseRenderPackage__9igShader2Fb` | C |  |  |  |
-| `0x226790` | `vfuncA4__9igShader2Fv` | C |  |  |  |
+| `0x226790` | `getUseRenderPackage__9igShader2Fv` | C |  |  |  |
 | `0x2267A0` | `vfunc74__9igShader2Fv` | C |  |  |  |
 | `0x2267B0` | `vfunc8C__9igShader2Fv` | C |  |  |  |
 | `0x2267C0` | `vfunc54__12igShaderDataFi` | guarded 87.9% |  | hand: alch159. Sets the pass count of the three per-pass lists and releases and clears the new child-list slots. NON_MATCHING: the target's loop entry test sits... |  |
@@ -6940,10 +6940,10 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x237150` | `vfunc60__23igEnvironmentMapShader2Fv` | C |  |  |  |
 | `0x237160` | `vfunc5C__7igGroupFv` | C |  |  |  |
 | `0x237180` | `vfunc88__7igGroupFv` | C |  |  |  |
-| `0x237190` | `vfunc6C__6igNodeFi` | C |  |  |  |
+| `0x237190` | `setFlags__6igNodeFi` | C |  |  |  |
 | `0x2371A0` | `getMeta__19igVertexArrayHelperFv` | C |  |  |  |
 | `0x2371B0` | `getMeta__11igTraversalFv` | C |  |  |  |
-| `0x2371C0` | `vfunc64__11igTraversalFl` | C |  |  |  |
+| `0x2371C0` | `setTimeLong__11igTraversalFl` | C |  |  |  |
 | `0x2371D0` | `getMeta__22igTransformSequence1_5Fv` | C |  |  |  |
 | `0x2371E0` | `vfuncCC__22igTransformSequence1_5FP13igQuaternionfl` | C |  |  |  |
 | `0x2371F0` | `vfuncD0__22igTransformSequence1_5FP13igQuaternionfP7igVec3fl` | C |  |  |  |
@@ -6954,7 +6954,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x237460` | `vfuncA8__22igTransformSequence1_5FiRC13igQuaternionf` | C |  |  |  |
 | `0x2374D0` | `vfuncB4__22igTransformSequence1_5FiRC7igVec3f` | C |  |  |  |
 | `0x237520` | `vfuncBC__22igTransformSequence1_5FiRC7igVec3f` | C |  |  |  |
-| `0x237590` | `vfuncF4__22igTransformSequence1_5Fv` | C |  |  |  |
+| `0x237590` | `getKeyframeTimeOffset__22igTransformSequence1_5Fv` | C |  |  |  |
 | `0x2375A0` | `setAnimationDuration__22igTransformSequence1_5Fl` | C |  |  |  |
 | `0x2375B0` | `vfunc40__22igTransformSequence1_5Fv` | asm |  |  |  |
 | `0x2375F0` | `vfunc58__19igTransformSequenceFR11igMatrix44flPii` | C |  |  |  |
@@ -6967,15 +6967,15 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x2376A0` | `setM__11igTransformFRC11igMatrix44f` | C |  |  |  |
 | `0x2376B0` | `setTarget__11igTransformFi` | C |  |  |  |
 | `0x2376C0` | `getMeta__18igTimeTransform1_5Fv` | C |  |  |  |
-| `0x2376D0` | `vfunc94__18igTimeTransform1_5Fl` | C |  |  |  |
-| `0x2376E0` | `vfunc98__18igTimeTransform1_5Fv` | C |  |  |  |
+| `0x2376D0` | `setBiasLong__18igTimeTransform1_5Fl` | C |  |  |  |
+| `0x2376E0` | `getBiasLong__18igTimeTransform1_5Fv` | C |  |  |  |
 | `0x2376F0` | `setScaleFloat__18igTimeTransform1_5Ff` | C |  |  |  |
 | `0x237700` | `getScaleFloat__18igTimeTransform1_5Fv` | C |  |  |  |
 | `0x237710` | `vfunc74__6igNodeFv` | C |  |  |  |
 | `0x237720` | `vfunc54__17igShaderProcessorFP14igSimpleShader` | C |  |  |  |
 | `0x237730` | `getMeta__8igSorterFv` | C |  |  |  |
 | `0x237740` | `getMeta__10igSkeletonFv` | C |  |  |  |
-| `0x237750` | `vfunc5C__10igSkeletonFv` | C |  |  |  |
+| `0x237750` | `getJointCount__10igSkeletonFv` | C |  |  |  |
 | `0x237760` | `vfunc60__10igSkeletonFi` | C |  |  |  |
 | `0x2377A0` | `vfunc68__10igSkeletonFi` | C |  |  |  |
 | `0x2377C0` | `getMeta__14igSimpleShaderFv` | C |  |  |  |
@@ -7006,7 +7006,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x237BF0` | `getMeta__7igGroupFv` | C |  |  |  |
 | `0x237C00` | `getMeta__20igFrustCullTraversalFv` | C |  |  |  |
 | `0x237C10` | `vfunc6C__17igCommonTraversalFP8igSorter` | C |  |  |  |
-| `0x237C90` | `vfunc64__17igCommonTraversalFl` | C |  |  |  |
+| `0x237C90` | `setTimeLong__17igCommonTraversalFl` | C |  |  |  |
 | `0x237CD0` | `getMeta__15igCompiledGraphFv` | C |  |  |  |
 | `0x237CE0` | `getMeta__18igCompileTraversalFv` | C |  |  |  |
 | `0x237CF0` | `getMeta__17igCommonTraversalFv` | C |  |  |  |
@@ -7015,10 +7015,10 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x237D20` | `getMeta__9igAttrSetFv` | C |  |  |  |
 | `0x237D30` | `getMeta__19igAnimationDatabaseFv` | C |  |  |  |
 | `0x237D40` | `getMeta__19igAnimationCombinerFv` | C |  |  |  |
-| `0x237D50` | `vfunc5C__19igAnimationCombinerFv` | C |  |  |  |
-| `0x237D60` | `vfunc64__19igAnimationCombinerFv` | C |  |  |  |
+| `0x237D50` | `getHierarchyUpdated__19igAnimationCombinerFv` | C |  |  |  |
+| `0x237D60` | `getBoneMatrixArray__19igAnimationCombinerFv` | C |  |  |  |
 | `0x237D70` | `vfunc68__19igAnimationCombinerFi` | C |  |  |  |
-| `0x237D80` | `vfunc6C__19igAnimationCombinerFv` | C |  |  |  |
+| `0x237D80` | `getBlendMatrixArray__19igAnimationCombinerFv` | C |  |  |  |
 | `0x237D90` | `vfunc70__19igAnimationCombinerFi` | C |  |  |  |
 | `0x237DA0` | `getMeta__7igActorFv` | C |  |  |  |
 | `0x237DB0` | `vfunc60__7igActorFv` | C |  |  |  |
@@ -8086,7 +8086,7 @@ Totals: 11089 functions (9272 C, 939 guarded, 878 asm); 3374 with a purpose, 224
 | `0x2AE550` | `stage_get_clip` | C |  | Returns clip `index` of the stage. |  |
 | `0x2AE570` | `stage_entry_clip` | C |  | Returns the entry's clip number. |  |
 | `0x2AE580` | `stage_entry_next` | C |  | Returns the entry chained after this one (0x128). |  |
-| `0x2AE590` | `func_002AE590` | C |  | Returns the entry chained after this one (0x128); a twin of stage_entry_next that stage_entry_stop_chain uses as its test. |  |
+| `0x2AE590` | `stage_entry_get_next` | C |  | Returns the entry chained after this one (0x128); a twin of stage_entry_next that stage_entry_stop_chain uses as its test. |  |
 | `0x2AE5A0` | `pose_follow` | guarded 82.3% |  | Copies the pose of `src` (a stage entry) to `pose` when `src` has one; 1 if copied, -1 when `src` has none, 0 when `src` is not on the stage. | 3.12, 11 |
 | `0x2AE6C0` | `stage_clips_loading` | C |  | 1 if a clip in use is still loading (flag 4). | 3.1, 3.12 |
 | `0x2AE720` | `entry_set_object_matrix` | guarded 97.6% |  | Gives the entry its node and object (made on first use) and passes `arg2` to the object (virtual 0x8C). | 3.12 |

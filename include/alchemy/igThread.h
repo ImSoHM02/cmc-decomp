@@ -59,7 +59,7 @@ public:
     virtual igResult vfunc8C(void* stack, unsigned int stackSize); /* 0x8C: sets a user stack (16-byte aligned) unless running */ /* hand: rename20 */
     virtual void* getStack(); /* 0x90 */ /* hand: alch10 */
     virtual igResult vfunc94(unsigned int stackSize); /* 0x94: allocates a stack of stackSize (16-byte aligned) unless running */ /* hand: rename27 */
-    virtual unsigned int vfunc98(); /* 0x98 */ /* hand: alch10 */
+    virtual unsigned int getStackSize(); /* 0x98 */ /* hand: alch10 */
     virtual igResult vfunc9C(bool wait, void** result) = 0; /* 0x9C pure (0 in the vtable): join, from igPsx2Thread */ /* hand: rename20 */
     virtual int vfuncA0() = 0; /* 0xA0 */ /* hand: alch10 */
     virtual int vfuncA4() = 0; /* 0xA4 */ /* hand: alch10 */

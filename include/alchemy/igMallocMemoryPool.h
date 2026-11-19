@@ -100,14 +100,14 @@ public:
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
     virtual void vfunc74(); /* 0x74 placeholder, signature unknown */
     virtual void vfunc78(); /* 0x78 placeholder, signature unknown */
-    virtual bool vfunc7C(); /* 0x7C override; signature from igMemoryPool */ /* hand: toolsfix6 */
+    virtual bool getIsActive(); /* 0x7C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc80(bool enable); /* 0x80 */ /* hand: alch20 */ /* hand: rename8 */
     virtual igResult vfunc84(unsigned long size); /* 0x84 */ /* hand: alch20 */
     virtual unsigned long vfunc88(); /* 0x88 */ /* hand: alch20 */
     virtual igResult vfunc8C(unsigned short alignment); /* 0x8C */ /* hand: alch20 */
     virtual unsigned short getAlignment(); /* 0x90 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc94(unsigned int elementSize); /* 0x94 */ /* hand: alch20 */
-    virtual unsigned int vfunc98(); /* 0x98 override; signature from igMemoryPool */ /* hand: toolsfix6 */
+    virtual unsigned int getElementSize(); /* 0x98 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual igResult vfunc9C(unsigned long size); /* 0x9C */ /* hand: alch20 */
     virtual unsigned long vfuncA0(); /* 0xA0 */ /* hand: alch20 */
     virtual igResult vfuncAC(igMemoryPoolInfo* info); /* 0xAC */ /* hand: alch41 */
@@ -129,7 +129,7 @@ public:
     virtual int vfunc138(); /* 0x138 override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual unsigned int vfunc13C(void* block); /* 0x13C */ /* hand: alch39 */
     virtual bool vfunc140(void* block); /* 0x140 */ /* hand: sig16 */
-    virtual void vfunc144(unsigned int a, int b, int c, const char* fileName); /* 0x144 */ /* hand: alch68 args */
+    virtual void dump(unsigned int a, int b, int c, const char* fileName); /* 0x144 */ /* hand: alch68 args */
     virtual void vfunc148(const char* title); /* 0x148 (alch236) */
     virtual igEventTracker* vfunc14C(); /* 0x14C override; signature from igMemoryPool */ /* hand: toolsfix6 */
     virtual void vfunc150(igEventTracker* tracker); /* 0x150 (alch236) */
@@ -140,7 +140,7 @@ public:
     virtual int vfunc164(void* block); /* 0x164 pool index of a block, -1 if none */ /* hand: alch20, rename7 */
     virtual void vfunc168(); /* 0x168 placeholder, signature unknown */
     virtual unsigned long getAllocedBytesHigh(); /* 0x170 */ /* hand: alch20 */
-    virtual unsigned long vfunc174(); /* 0x174 */ /* hand: alch20 */
+    virtual unsigned long getAllocedBytesHighWithOverhead(); /* 0x174 */ /* hand: alch20 */
     bool _isActive; /* 0x08 igBoolMetaField */
     igRef<igSemaphore> _allocationLock; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */
     int _poolIndex; /* 0x10 igIntMetaField */

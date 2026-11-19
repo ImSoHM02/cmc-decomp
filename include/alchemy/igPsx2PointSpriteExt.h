@@ -19,7 +19,7 @@ class igPsx2VisualContext;
 class igPsx2PointSpriteExt : public igPointSpriteExt {
 public:
     IG_DECLARE_META(igPsx2PointSpriteExt)
-    virtual void vfunc7C(float arg); /* 0x7C */ /* hand: alch19 */
+    virtual void setSpriteSize(float arg); /* 0x7C */ /* hand: alch19 */
     virtual bool vfuncAC(unsigned int* format); /* 0xAC */ /* hand: sig3, igPsx2PointSpriteExt::vfunc84 passes the format */
     virtual void vfunc6C(igContext* context); /* 0x6C override; signature from igPointSpriteExt */
     virtual void vfunc78(unsigned int count, unsigned int offset); /* 0x78 override */ /* hand: sig17 */

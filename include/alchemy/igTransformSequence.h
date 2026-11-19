@@ -32,7 +32,7 @@ public:
     virtual void vfunc98(int index, const igVec3f& value) = 0; /* 0x98 */ /* hand: alch14 */
     virtual int vfunc9C() = 0; /* 0x9C */ /* hand: alch9 */
     virtual igVec3f* vfuncA0(int index) = 0; /* 0xA0 */ /* hand: alch9 */
-    virtual igVec3fList* vfuncA4() = 0; /* 0xA4 */ /* hand: alch14 */
+    virtual igVec3fList* getXlateList() = 0; /* 0xA4 */ /* hand: alch14 */
     virtual void vfuncA8(int index, const igQuaternionf& value) = 0; /* 0xA8 */ /* hand: alch14 */
     virtual igQuaternionf* vfuncAC(int index) = 0; /* 0xAC */ /* hand: alch9 */
     virtual igQuaternionfList* getQuatList(); /* 0xB0 */ /* hand: alch14 */
@@ -40,7 +40,7 @@ public:
     virtual igQuaternionf* vfuncB8(int index) = 0; /* 0xB8 */ /* hand: alch9 */
     virtual void vfuncBC(int index, const igVec3f& value) = 0; /* 0xBC */ /* hand: alch14 */
     virtual igVec3f* vfuncC0(int index) = 0; /* 0xC0 */ /* hand: alch9 */
-    virtual igVec3fList* vfuncC4(); /* 0xC4 */ /* hand: alch14 */
+    virtual igVec3fList* getScaleList(); /* 0xC4 */ /* hand: alch14 */
     virtual void setUniformTimeEnabled(bool uniformTimeEnabled); /* 0xC8 */ /* hand: alch9 */
     virtual bool vfuncCC(igQuaternionf* q, long time); /* 0xCC */ /* hand: alch62 */
     virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand: alch62 */
@@ -52,7 +52,7 @@ public:
     virtual unsigned char getDrivenChannels() = 0; /* 0xE8 */ /* hand: alch9 */
     virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) = 0; /* 0xEC pure (0 in the vtable): sets a key's in and out tangents (igTransformSequence1_5) */ /* hand: toolsfix4, rename45 */
     virtual void setKeyframeTimeOffset(long offset) = 0; /* 0xF0 */ /* hand: alch9 */
-    virtual long vfuncF4() = 0; /* 0xF4 */ /* hand: alch9 */
+    virtual long getKeyframeTimeOffset() = 0; /* 0xF4 */ /* hand: alch9 */
     virtual void setAnimationDuration(long duration) = 0; /* 0xF8 */ /* hand: alch9 */
     virtual long getAnimationDuration() = 0; /* 0xFC */ /* hand: alch14 */
     virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 60: func_00237630 (vtab2) */ /* hand: alch62 */

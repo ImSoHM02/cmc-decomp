@@ -4030,7 +4030,7 @@ void igAlphaStateAttr::setEnabled(bool enabled) {
 void func_0010F290() {
 }
 
-void igAttr::vfunc5C(short unitID) {
+void igAttr::setCachedUnitID(short unitID) {
     _cachedUnitID = unitID;
 }
 
@@ -4201,14 +4201,14 @@ void igBlendFunctionAttr::blendStageInvariance(igBlendFunctionAttr* attr) {
     attr->_cachedUnitID = attr->_blendStage;
 }
 
-void igBlendFunctionAttr::vfunc5C(short unitID) {
+void igBlendFunctionAttr::setCachedUnitID(short unitID) {
     _blendStage = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 void igBlendFunctionAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_blendStage);
+    igAttr::setCachedUnitID(_blendStage);
 }
 
 void igBlendFunctionAttr::blendConstantFloatInvariance(igBlendFunctionAttr* attr) {
@@ -5275,7 +5275,7 @@ void igModelViewMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
-void igVertexArray::vfunc60(unsigned int arg) {
+void igVertexArray::setUsageFlags(unsigned int arg) {
     _usageFlags = arg;
 }
 
@@ -5311,7 +5311,7 @@ void igPixelPipelineModeAttr::vfunc60(igVisualContext* context) {
     _pipelineMode = context->vfunc240();
 }
 
-void igPointSpriteExt::vfunc7C(float arg) {
+void igPointSpriteExt::setSpriteSize(float arg) {
     _spriteSize = arg;
 }
 
@@ -5411,14 +5411,14 @@ void igTexGenMatrixAttr::unitIDInvariance(igTexGenMatrixAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
-void igTexGenMatrixAttr::vfunc5C(short unitID) {
+void igTexGenMatrixAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 void igTexGenMatrixAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_unitID);
+    igAttr::setCachedUnitID(_unitID);
 }
 
 void igTexGenMatrixAttr::vfunc58(igVisualContext* context) {
@@ -5551,12 +5551,12 @@ void igTextureBindAttr::unitIDInvariance(igTextureBindAttr* attr) {
 
 void igTextureBindAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_unitID);
+    igAttr::setCachedUnitID(_unitID);
 }
 
-void igTextureBindAttr::vfunc5C(short unitID) {
+void igTextureBindAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114110);
@@ -5584,12 +5584,12 @@ void igTextureCoordSourceAttr::unitIDInvariance(igTextureCoordSourceAttr* attr) 
 
 void igTextureCoordSourceAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_unitID);
+    igAttr::setCachedUnitID(_unitID);
 }
 
-void igTextureCoordSourceAttr::vfunc5C(short unitID) {
+void igTextureCoordSourceAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 void igTextureCoordSourceAttr::vfunc60(igVisualContext* context) {
@@ -5653,14 +5653,14 @@ void igTextureFunctionAttr::unitIDInvariance(igTextureFunctionAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
-void igTextureFunctionAttr::vfunc5C(short unitID) {
+void igTextureFunctionAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 void igTextureFunctionAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_unitID);
+    igAttr::setCachedUnitID(_unitID);
 }
 
 extern "C" igMetaEnum* func_0019CB40();
@@ -5800,12 +5800,12 @@ void igTextureMatrixAttr::unitIDInvariance(igTextureMatrixAttr* attr) {
 
 void igTextureMatrixAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_unitID);
+    igAttr::setCachedUnitID(_unitID);
 }
 
-void igTextureMatrixAttr::vfunc5C(short unitID) {
+void igTextureMatrixAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 extern "C" bool func_001C4FA0(igVisualContext* context, int unitID);
@@ -5835,12 +5835,12 @@ void igTextureMatrixStateAttr::vfunc58(igVisualContext* context) {
 
 void igTextureMatrixStateAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_unitID);
+    igAttr::setCachedUnitID(_unitID);
 }
 
-void igTextureMatrixStateAttr::vfunc5C(short unitID) {
+void igTextureMatrixStateAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 void igTextureMatrixStateAttr::vfunc60(igVisualContext* context) {
@@ -5865,12 +5865,12 @@ void igTextureStateAttr::vfunc58(igVisualContext* context) {
 
 void igTextureStateAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_unitID);
+    igAttr::setCachedUnitID(_unitID);
 }
 
-void igTextureStateAttr::vfunc5C(short unitID) {
+void igTextureStateAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 void igTextureStateAttr::vfunc60(igVisualContext* context) {
@@ -5897,12 +5897,12 @@ void igTextureUnloadAttr::unitIDInvariance(igTextureUnloadAttr* attr) {
 
 void igTextureUnloadAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_unitID);
+    igAttr::setCachedUnitID(_unitID);
 }
 
-void igTextureUnloadAttr::vfunc5C(short unitID) {
+void igTextureUnloadAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 void igTextureUnloadAttr::vfunc60(igVisualContext* context) {
@@ -5928,14 +5928,14 @@ void igVertexBlendMatrixAttr::blendMatIDInvariance(igVertexBlendMatrixAttr* attr
     attr->_cachedUnitID = attr->_blendMatID;
 }
 
-void igVertexBlendMatrixAttr::vfunc5C(short unitID) {
+void igVertexBlendMatrixAttr::setCachedUnitID(short unitID) {
     _blendMatID = unitID;
-    igAttr::vfunc5C(unitID);
+    igAttr::setCachedUnitID(unitID);
 }
 
 void igVertexBlendMatrixAttr::vfunc40() {
     igAttr::vfunc40();
-    igAttr::vfunc5C(_blendMatID);
+    igAttr::setCachedUnitID(_blendMatID);
 }
 
 void igVertexBlendMatrixAttr::vfunc60(igVisualContext* context) {
@@ -6045,7 +6045,7 @@ igRef<igAttr> igVisualContextAttrDefaultManager::vfunc58(igMetaObject* meta, int
     igObjectRef object = func_0015D390(meta, func_00160E30(this));
     igRef<igAttr> attr(igDynamicCast<igAttr>(object));
     if (attr) {
-        attr->vfunc5C(unitID);
+        attr->setCachedUnitID(unitID);
         attr->vfunc60(_visualContext);
     }
     return attr;
@@ -6127,7 +6127,7 @@ igMetaObject* igTextureInfo::getMeta() {
     return _Meta;
 }
 
-igTextureFunctionAttr::TEXTURE_STAGE_TYPE igTextureFunctionAttr::vfunc7C() {
+igTextureFunctionAttr::TEXTURE_STAGE_TYPE igTextureFunctionAttr::getType() {
     return _type;
 }
 
@@ -6135,7 +6135,7 @@ void igTextureFunctionAttr::setFunctionType(TEXTURE_FUNCTION_TYPE arg) {
     _functionType = arg;
 }
 
-igTextureFunctionAttr::TEXTURE_FUNCTION_TYPE igTextureFunctionAttr::vfunc84() {
+igTextureFunctionAttr::TEXTURE_FUNCTION_TYPE igTextureFunctionAttr::getFunctionType() {
     return _functionType;
 }
 
@@ -6143,11 +6143,11 @@ igMetaObject* igTextureCubeAttr::getMeta() {
     return _Meta;
 }
 
-void igTextureAttr::vfunc78(IG_GFX_TEXTURE_FILTER arg) {
+void igTextureAttr::setMagFilter(IG_GFX_TEXTURE_FILTER arg) {
     _magFilter = arg;
 }
 
-void igTextureAttr::vfunc7C(IG_GFX_TEXTURE_FILTER arg) {
+void igTextureAttr::setMinFilter(IG_GFX_TEXTURE_FILTER arg) {
     _minFilter = arg;
 }
 
@@ -6155,7 +6155,7 @@ void igTextureAttr::setWrapS(IG_GFX_TEXTURE_WRAP arg) {
     _wrapS = arg;
 }
 
-void igTextureAttr::vfunc84(IG_GFX_TEXTURE_WRAP arg) {
+void igTextureAttr::setWrapT(IG_GFX_TEXTURE_WRAP arg) {
     _wrapT = arg;
 }
 
@@ -6171,7 +6171,7 @@ void igTextureCoordSourceAttr::setMode(IG_GFX_TEXTURE_COORD_SOURCE mode) {
     _mode = mode;
 }
 
-void igTextureCoordSourceAttr::vfunc7C(int arg) {
+void igTextureCoordSourceAttr::setTexCoordIndex(int arg) {
     _texCoordIndex = arg;
 }
 

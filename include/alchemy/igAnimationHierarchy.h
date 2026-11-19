@@ -19,7 +19,7 @@ public:
     IG_DECLARE_META(igAnimationHierarchy)
     virtual void vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix44f* localPose, igMatrix44f* boneCache, igMatrix44f* blendCache, igAnimationModifierList* modifiers) = 0; /* 0x54 pure (0 in the vtable); igActor::vfunc8C passes these (alch348) */ /* hand: rename31 */ /* hand: rename32, the local pose matrices (alch362) */
     virtual int vfunc58() = 0; /* 0x58 */ /* hand: alch9 */
-    virtual int vfunc5C() = 0; /* 0x5C */ /* hand: alch14 */
+    virtual int getJointCount() = 0; /* 0x5C */ /* hand: alch14 */
     virtual const char* vfunc60(int index) = 0; /* 0x60, pure (0 in the vtable) */ /* hand: alch121, from igSkeleton */
     virtual int vfunc64(const char* name) = 0; /* 0x64 pure (0 in the vtable); bone index by name, from igSkeleton (alch147) */
     virtual int vfunc68(int index) = 0; /* 0x68 */ /* hand: alch9 */

@@ -48,7 +48,7 @@ public:
     virtual void vfunc98(int index, const igVec3f& value); /* 0x98 */ /* hand: alch14 */
     virtual int vfunc9C(); /* 0x9C */ /* hand: alch9 */
     virtual igVec3f* vfuncA0(int index); /* 0xA0 */ /* hand: alch9 */
-    virtual igVec3fList* vfuncA4(); /* 0xA4 */ /* hand: alch14 */
+    virtual igVec3fList* getXlateList(); /* 0xA4 */ /* hand: alch14 */
     virtual void vfuncA8(int index, const igQuaternionf& value); /* 0xA8 */ /* hand: alch14 */
     virtual igQuaternionf* vfuncAC(int index); /* 0xAC */ /* hand: alch9 */
     virtual void vfuncB4(int index, const igVec3f& value); /* 0xB4 */ /* hand: alch121 */
@@ -65,7 +65,7 @@ public:
     virtual unsigned char getDrivenChannels(); /* 0xE8 */ /* hand: alch9 */
     virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out); /* 0xEC sets key index's in and out tangents in the list of the driven channel bit (8/4/2/1) */ /* hand: rename45 */
     virtual void setKeyframeTimeOffset(long offset); /* 0xF0 */ /* hand: alch9 */
-    virtual long vfuncF4(); /* 0xF4 */ /* hand: alch9 */
+    virtual long getKeyframeTimeOffset(); /* 0xF4 */ /* hand: alch9 */
     virtual void setAnimationDuration(long duration); /* 0xF8 */ /* hand: alch9 */
     virtual long getAnimationDuration(); /* 0xFC */ /* hand: alch14 */
     virtual void vfunc100(); /* 0x100 placeholder, signature unknown */
