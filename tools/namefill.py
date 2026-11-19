@@ -27,11 +27,19 @@ candidates it left out and why. The passes:
                (snake_case).
   4 forwards   (report only) a function whose body is only a tail jump to one named function,
                passing its arguments on.
+  5 alchemy-accessors  Alchemy virtuals named get<Field>/set<Field>: the class that
+               introduces the slot has a body of `jr $ra` plus one load into $v0/$f0 or one
+               store of $a1/$f12 on `this`, at the offset of a reflected field (header line
+               naming an igXMetaField) of the class or a base, with the field type's width and a
+               fitting signature. The name drops the underscore and a Hungarian b/p prefix;
+               every override of the slot takes it. A slot pure in the base is named only when
+               every override is the same accessor (two classes or more). The rows have C++
+               bodies: tools/rename.py renames the member in the sources.
 
 Rows of the units other lanes are naming by hand (SKIP_UNITS), names that already have a row in
 config/renames.tsv and new names that would collide are left out. --sample K prints K random
 proposals of the pass (seeded) for the precision check. --write appends the pass's rows to
-config/renames.tsv as a `# namefill1, DATE` block (only after its sample was checked); run
+config/renames.tsv as a `# LANE, DATE` block (only after its sample was checked); run
 `python tools/rename.py --apply --dry-run` after it.
 """
 import argparse

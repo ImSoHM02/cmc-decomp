@@ -291,16 +291,16 @@ class Classes:
                 body = COMMENT.sub(lambda c: " " * len(c.group(0)), t[m.end():i - 1])
                 self.decl[name] |= set(re.findall(r"(?<![\w.>:])([A-Za-z_]\w*)\s*\(", body))
                 self.words[name] |= set(re.findall(r"[A-Za-z_]\w*", body))
-                for f in re.finditer(r"^\s*(?:igRef<\s*(\w+)\s*>|(\w+)\s*\*+)\s*(\w+)\s*;", body, re.M):
+                for f in re.finditer(r"^\s*(?:ig\w*Ref<\s*(\w+)\s*>|(\w+)\s*\*+)\s*(\w+)\s*;", body, re.M):
                     self.fields[name].setdefault(f.group(3), f.group(1) or f.group(2))
         self.typedef, self.globals, self.declared = {}, {}, set()
         for p, t in texts.items():
             if p.parts[len(ROOT.parts)] in ("src", "include"):
                 self.declared |= set(re.findall(r"^\s*(?:class|struct)\s+(\w+)\s*;", t, re.M))
-                for m in re.finditer(r"^\s*(?:static\s+)?(?:extern\s+(?:\"C\"\s+)?)?(?:igRef<\s*(\w+)\s*>\s*|(\w+)\s*\*\s*)(\w+)\s*[;=]",
+                for m in re.finditer(r"^(?:static\s+)?(?:extern\s+(?:\"C\"\s+)?)?(?:ig\w*Ref<\s*(\w+)\s*>\s*|(\w+)\s*\*\s*)(\w+)\s*[;=]",
                                      t, re.M):
                     self.globals.setdefault(m.group(3), m.group(1) or m.group(2))
-                for m in re.finditer(r"typedef\s+igRef<\s*(\w+)\s*>\s*(\w+)\s*;", t):
+                for m in re.finditer(r"typedef\s+ig\w*Ref<\s*(\w+)\s*>\s*(\w+)\s*;", t):
                     self.typedef.setdefault(m.group(2), m.group(1))
                 for m in re.finditer(r"typedef\s+(?:class\s+|struct\s+)?(\w+)\s*\*\s*(\w+)\s*;", t):
                     self.typedef.setdefault(m.group(2), m.group(1))
@@ -354,7 +354,9 @@ def object_type(cl, text, pos, cls, fstart, funcs):
     while j > 0 and text[j - 1] in " \t":
         j -= 1
     head = text[max(fstart, j - 200):j]
-    m = re.search(r"\(\s*\(\s*(\w+)\s*\*+\s*\)[^;]*\)(?:\[[^\]]*\])?$", head)   # ((T*)x) / ((T**)x)[i]
+    m = re.search(r"\(\s*\*\s*\(\s*(\w+)\s*\*\*\s*\)[^;]*\)$", head)            # (*(T**)(x))
+    if not (m and m.group(0).count("(") == m.group(0).count(")")):
+        m = re.search(r"\(\s*\(\s*(\w+)\s*\*+\s*\)[^;]*\)(?:\[[^\]]*\])?$", head)   # ((T*)x) / ((T**)x)[i]
     if m and m.group(0).count("(") == m.group(0).count(")"):
         return cl.typedef.get(m.group(1), m.group(1))
     m = re.search(r"(\w+)\s*\([^()]*\)$", head)                                   # f(...)->
@@ -370,7 +372,7 @@ def object_type(cl, text, pos, cls, fstart, funcs):
         t = cls
     else:
         t = None
-        decl_re = re.compile(r"(?:igRef<\s*(\w+)\s*>|\b(\w+)\s*[*&]*)\s*\b" + re.escape(first) + r"\s*[=;,)\[(]")
+        decl_re = re.compile(r"(?:ig\w*Ref<\s*(\w+)\s*>|\b(\w+)\s*[*&]*)\s*\b" + re.escape(first) + r"\s*[=;,)\[(]")
         for d in decl_re.finditer(text[fstart:j]):          # the last declaration before the call
             w = d.group(1) or d.group(2)
             if d.group(1) or known(w):
@@ -393,7 +395,7 @@ def object_type(cl, text, pos, cls, fstart, funcs):
     return t
 
 
-def member_edits(todo, texts):
+def member_edits(todo, texts, skip=()):
     """Source-level renames for the rows whose old name is a C++ member (`vfunc84__11igLongTimerFv`
     -> `getResetTime__11igLongTimerFv`): {path: [(start, end, new)]} and the refused rows
     {old: why}. A virtual keeps one name across its hierarchy, so the member is renamed in every
@@ -406,7 +408,8 @@ def member_edits(todo, texts):
     funcs = {}
     for p, t in texts.items():
         if p.parts[len(ROOT.parts)] in ("src", "include"):
-            for m in re.finditer(r"^(?:static\s+)?(\w+)\s*\*\s*(\w+)\s*\([^;{)]*\)\s*[;{]", t, re.M):
+            for m in re.finditer(r"^(?:extern\s+\"C\"\s+)?(?:static\s+)?(\w+)\s*\*\s*(\w+)\s*\([^;{)]*\)\s*[;{]",
+                                 t, re.M):
                 funcs.setdefault(m.group(2), m.group(1))
     fam = {}                       # (top, old member) -> {"new": set, "classes": set, "rows": []}
     refused = {}
@@ -508,6 +511,11 @@ def member_edits(todo, texts):
                 if p.parts[len(ROOT.parts)] in ("src", "include") and old_m in t:
                     for m in code_pat.finditer(t):
                         hits.append((p, m.start(2), m.end(2)))
+        held = sorted({h[0].stem for h in hits if h[0].stem in skip})
+        if held:
+            for r in f["rows"]:
+                refused[r["old"]] = f"skipped: {old_m} is renamed in {', '.join(held)} (--skip-units)"
+            continue
         for p, s, e in set(hits):
             edits[p].append((s, e, new_m))
     return edits, refused
@@ -687,7 +695,7 @@ def main():
                 print(f"skipped: {r['old']} -> {r['new']}: {why}")
                 continue
         todo.append(r)
-    edits, refused = member_edits(todo, texts)
+    edits, refused = member_edits(todo, texts, skip)
     for r in [r for r in todo if r["old"] in refused]:
         print(f"refused: line {r['line']} {r['old']} -> {r['new']}: {refused[r['old']]}")
         todo.remove(r)
