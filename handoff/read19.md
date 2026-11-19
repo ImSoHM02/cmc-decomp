@@ -1,6 +1,6 @@
 # read19 hand-off: naming game_2C3500
 
-Rows: `config/renames.tsv` block `# read19, 2026-11-20` (47 functions, 1 data, 1 type). Handbook: the (read19) line in 3.12.
+Rows: `config/renames.tsv` block `# read19, 2026-11-20` (46 functions, 1 data, 1 type). Handbook: the (read19) line in 3.12.
 
 Left unnamed, in order of what to read next:
 - `script_op_415470_0` (1344 bytes, asm): makes an entry from an archive file or straight (func_002B16C0 decides); comment from m2c only. Name it beside `script_op_415470_29` (`script_op_entry_load`) once func_002B16C0 has a role.
