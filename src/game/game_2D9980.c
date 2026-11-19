@@ -1499,7 +1499,7 @@ void script_thread_end(ScriptThreads *threads, s32 i) {
  * state. Called once a frame by func_002B6C80. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_threads_run);
 
-/* Stores `value` in word 0x94 of thread i (0xFE: the last created, 0xFF: the current one). */
+/* Stores `value` in the value word (0x94) of thread i (0xFE: the last created, 0xFF: the current one). */
 void script_thread_set_value(ScriptThreads *threads, s32 i, s32 value) {
     if ((u8)i == 0xFE) {
         i = (u8)threads->last;
@@ -1507,11 +1507,11 @@ void script_thread_set_value(ScriptThreads *threads, s32 i, s32 value) {
         i = (u8)threads->cur;
     }
     if (threads->items[(u8)i] != NULL) {
-        threads->items[(u8)i]->unk94 = value;
+        threads->items[(u8)i]->value = value;
     }
 }
 
-/* Returns 1 when word 0x94 of thread i has reached `value` or the thread is gone. */
+/* Returns 1 when the value word (0x94) of thread i has reached `value` or the thread is gone. */
 s32 script_thread_value_reached(ScriptThreads *threads, s32 i, s32 value) {
     ScriptThread *thread;
 
@@ -1524,7 +1524,7 @@ s32 script_thread_value_reached(ScriptThreads *threads, s32 i, s32 value) {
     if (thread == NULL) {
         return 1;
     }
-    return thread->unk94 >= value;
+    return thread->value >= value;
 }
 
 /* Sets the owner byte of thread i. */

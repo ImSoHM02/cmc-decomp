@@ -4,8 +4,9 @@
 #include "game/battle.h"
 #include "game/options.h"
 
-/* Event-script opcode handlers: the script variables (g_script_vars), the event windows of the
- * object at g_script_threads and the battle screen's start (docs/game-engine.md, "Event scripts").
+/* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): the script variables
+ * (g_script_vars, D_00416000's sub-opcodes), the opcodes that start, end, wait on and test script
+ * threads (g_script_threads, script_op_thread), and the music and sound opcodes (script_op_audio).
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 /* The sound driver's state at D_0049BB80 (view): the sound on each of five channels (bit 15: a
@@ -91,18 +92,21 @@ s32 script_op_416070_31(void); s32 func_002F8440(void); s32 script_op_4160F0_0(v
 
 }
 
+/* Resets the variable blocks in mode op[0] (script_vars_reset). */
 s32 script_op_416000_0(void) {
     script_vars_reset(g_script_data.args[1]);
     g_script_data.pos = 3;
     return 1;
 }
 
+/* Moves to the next variable block (script_vars_switch(1), wrapping, word 8 carried along). */
 s32 script_op_416000_1(void) {
     script_vars_switch(1);
     g_script_data.pos = 2;
     return 1;
 }
 
+/* Moves to the previous variable block (script_vars_switch(-1)). */
 s32 script_op_416000_2(void) {
     script_vars_switch(-1);
     g_script_data.pos = 2;
@@ -472,6 +476,7 @@ s32 script_op_416000_12(void) {
     return 1;
 }
 
+/* Main-table opcode 0x1F (D_004158F0): prints the memory pools (mem_print_pools), a debug aid. */
 s32 func_002F6620(void) {
     mem_print_pools();
     return 1;
@@ -489,7 +494,8 @@ s32 script_op_thread(void) {
     return handlers[g_script_data.args[0]]();
 }
 
-/* Opens window op[0] (0xFF: a free one) with the text at the signed offset op[1..2]. */
+/* Starts script thread op[0] (0xFF: the first free one from 0x80) running the code at the signed
+ * offset op[1..2] from op + 1. */
 s32 script_op_416040_0(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 id = op[0];
@@ -503,12 +509,15 @@ s32 script_op_416040_0(void) {
     return 1;
 }
 
+/* Ends thread op[0] (0xFE: the last created, 0xFF: this one) and returns 0x81, so the
+ * interpreter moves on and stops for this frame. */
 s32 script_op_416040_1(void) {
     script_thread_end(g_script_threads, g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 0x81;
 }
 
+/* Sets the value word of thread op[0] to op[1] (script_thread_set_value). */
 s32 script_op_416040_2(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 b = op[1];
@@ -519,6 +528,7 @@ s32 script_op_416040_2(void) {
     return 1;
 }
 
+/* Waits (0x80) until the value word of thread op[0] reaches op[1] or the thread is gone. */
 s32 script_op_416040_3(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 b = op[1];
@@ -531,6 +541,7 @@ s32 script_op_416040_3(void) {
     return 0x80;
 }
 
+/* Makes the actor that code op[1] names (actor_resolve_code) the owner of thread op[0]. */
 s32 script_op_416040_4(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -539,6 +550,7 @@ s32 script_op_416040_4(void) {
     return 1;
 }
 
+/* Waits (0x80) while another live thread has the same owner as thread op[0]. */
 s32 script_op_416040_5(void) {
     if (script_thread_find_owner(g_script_threads, script_thread_get_owner(g_script_threads, g_script_data.code[g_script_data.pos])) >= 0) {
         return 0x80;
@@ -547,16 +559,20 @@ s32 script_op_416040_5(void) {
     return 1;
 }
 
+/* Ends the first live thread (other than this one) owned by the actor that code op[0] names,
+ * then returns 0x81 like script_op_416040_1. */
 s32 script_op_416040_6(void) {
-    s32 window = script_thread_find_owner(g_script_threads, actor_resolve_code(g_script_data.code[g_script_data.pos], 0));
+    s32 thread = script_thread_find_owner(g_script_threads, actor_resolve_code(g_script_data.code[g_script_data.pos], 0));
 
-    if (window >= 0) {
-        script_thread_end(g_script_threads, window);
+    if (thread >= 0) {
+        script_thread_end(g_script_threads, thread);
     }
     g_script_data.pos += 1;
     return 0x81;
 }
 
+/* Starts thread 0x5D on the code at op[1..2], owned by 0x1F, unless it already exists or bit 0 of
+ * D_00503068 is set. The actor code op[0] is resolved and the result dropped. */
 s32 script_op_416040_7(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 *text;
@@ -571,6 +587,7 @@ s32 script_op_416040_7(void) {
     return 1;
 }
 
+/* As script_op_416040_7 for thread 0x5E, without the D_00503068 test. */
 s32 script_op_416040_8(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 *text;
@@ -585,14 +602,16 @@ s32 script_op_416040_8(void) {
     return 1;
 }
 
-/* Sets the offset to op[1..2] (absolute) plus 3 when window op[0] exists and is open. */
+/* Jumps to op[1..2] (absolute, then plus 3) when another thread runs the same code as thread
+ * op[0] and script_thread_find_owner on thread op[0]'s owner is not 0 (so -1, none, also
+ * jumps; the purpose of that test is open). */
 s32 script_op_416040_9(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (script_thread_find_same(g_script_threads, *op) >= 0) {
-        s32 window = script_thread_get_owner(g_script_threads, *op);
+        s32 owner = script_thread_get_owner(g_script_threads, *op);
 
-        if (script_thread_find_owner(g_script_threads, window) != 0) {
+        if (script_thread_find_owner(g_script_threads, owner) != 0) {
             g_script_data.pos = (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 3;
             return 1;
@@ -602,22 +621,24 @@ s32 script_op_416040_9(void) {
     return 1;
 }
 
+/* When no other thread runs the same code as thread op[0], ends the first other live thread with
+ * thread op[0]'s owner. */
 s32 script_op_416040_10(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (script_thread_find_same(g_script_threads, *op) < 0) {
-        s32 window = script_thread_find_owner(g_script_threads, script_thread_get_owner(g_script_threads, *op));
+        s32 thread = script_thread_find_owner(g_script_threads, script_thread_get_owner(g_script_threads, *op));
 
-        if (window >= 0) {
-            script_thread_end(g_script_threads, window);
+        if (thread >= 0) {
+            script_thread_end(g_script_threads, thread);
         }
     }
     g_script_data.pos += 1;
     return 1;
 }
 
-/* Jumps to another script (the signed offset op[2..3] from op + 2) when window op[1] is open
- * (op[0] != 0) or closed (op[0] == 0). */
+/* Moves the code pointer to the signed offset op[2..3] from op + 2 (offset 0 there) when slot
+ * op[1] holds a thread (op[0] != 0) or is empty (op[0] == 0). */
 s32 script_op_416040_11(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 jump = 0;
@@ -661,6 +682,7 @@ s32 func_002F6D40(void) {
     return 0x80;
 }
 
+/* Calls the music and sound handler for the current sub-opcode from jtbl_00416070. */
 s32 script_op_audio(void) {
     return jtbl_00416070[g_script_data.args[0]]();
 }
@@ -874,6 +896,8 @@ s32 script_op_416070_9(void) {
     return 0x81;
 }
 
+/* Queues voice op[0..1] (command 0x0C; 0xFFFF none) when bit 1 of g_settings is set, waiting
+ * (0x80) for a free queue slot, and clears the two voice words of D_0049D6A8. */
 s32 script_op_416070_10(void) {
     s32 id = (u16)((g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos]);
 
@@ -1202,6 +1226,8 @@ s32 script_op_416070_31(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_31);
 #endif
 
+/* Calls the handler for the current sub-opcode from jtbl_004160F0 (entry 0 is script_op_4160F0_0,
+ * a battle song start). */
 s32 func_002F8440(void) {
     return jtbl_004160F0[g_script_data.args[0]]();
 }
@@ -1254,6 +1280,8 @@ s32 script_op_4160F0_0(void) {
     return 1;
 }
 
+/* Calls the handler for the current sub-opcode from jtbl_00416100: the battle screen's object
+ * opcodes of game_2F8650. */
 s32 func_002F8620(void) {
     return jtbl_00416100[g_script_data.args[0]]();
 }
