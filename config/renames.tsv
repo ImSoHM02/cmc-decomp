@@ -3076,3 +3076,35 @@ D_004206D0	g_tile_side_bonus	data	read23	per tile type, per side bonus read by f
 D_0041BE60	g_tile_side_value	data	read23	per tile, per side base value of a cell (func_0036A6A0), g_cell_bonus adds to it
 D_00492458	g_side_bonus	data	read23	per side amount func_0036AA20 adds to g_tile_side_bonus; cleared with g_cell_bonus by script_op_4243C0_78
 func_0036C930	cam_anim_load_clips	function	read23	multi-step: starts stage clips (stage_start_clip_data), waits, fills free g_cam_anims clip slots with their animations
+# read24, 2026-11-20 (game_2F5850: variable, script-thread and music/sound opcodes)
+script_op_416000_0	script_op_vars_reset	function	read24	calls script_vars_reset(op[0]) and nothing else
+script_op_416000_1	script_op_vars_next	function	read24	script_vars_switch(1): the next variable block, wrapping
+script_op_416000_2	script_op_vars_prev	function	read24	script_vars_switch(-1): the previous variable block, wrapping
+script_op_416000_3	script_op_var_set	function	read24	stores a 16-bit operand (or flags read as a number, or a variable it names) in variable op[0]
+script_op_416000_5	script_op_var_add_range	function	read24	adds a signed operand to a variable, then clamps (mode bit 0) or wraps (bit 1) it into a range
+script_op_416000_7	script_op_jump_on_var	function	read24	script_jump_table(var - low, 7) when the variable is in range: a jump table on a variable
+script_op_416000_9	script_op_var_count_bits	function	read24	stores the number of set bits of an operand in a variable
+script_op_416000_10	script_op_jump_on_var_mask	function	read24	as script_op_416000_7, counting only the entries whose bit is set in a 32-bit mask
+script_op_416000_11	script_op_var_scroll_to	function	read24	moves the range [var, var + size) so it holds a value, inside bounds (a list cursor)
+script_op_416000_12	script_op_var_read_mem	function	read24	reads a byte, halfword or word (signed or not) at an index of the address a variable holds into a variable
+func_002F6620	script_op_mem_print_pools	function	read24	main-table opcode 0x1F (D_004158F0 entry); calls mem_print_pools and returns 1
+script_op_416040_0	script_op_thread_start	function	read24	script_thread_new(slot op[0], code at a signed offset); slot 0xFF takes script_thread_find_free(0x80, 0xFE)
+script_op_416040_1	script_op_thread_end	function	read24	script_thread_end(op[0]) and returns 0x81
+script_op_416040_2	script_op_thread_set_value	function	read24	script_thread_set_value(op[0], op[1])
+script_op_416040_3	script_op_thread_wait_value	function	read24	returns 0x80 until script_thread_value_reached(op[0], op[1])
+script_op_416040_4	script_op_thread_set_owner	function	read24	script_thread_set_owner(op[0], actor_resolve_code(op[1], 0))
+script_op_416040_5	script_op_thread_wait_owner	function	read24	returns 0x80 while script_thread_find_owner finds another live thread with thread op[0]'s owner
+script_op_416040_6	script_op_thread_end_owner	function	read24	script_thread_end on script_thread_find_owner(actor_resolve_code(op[0])) when one is found
+script_op_416040_7	script_op_thread_start_5D	function	read24	script_thread_new in slot 0x5D (owner 0x1F) unless it exists or D_00503068 bit 0
+script_op_416040_8	script_op_thread_start_5E	function	read24	script_thread_new in slot 0x5E (owner 0x1F) unless it exists
+script_op_416040_9	script_op_jump_on_thread_same	function	read24	absolute jump when script_thread_find_same(op[0]) finds a thread (plus an owner test whose purpose is open)
+script_op_416040_11	script_op_jump_on_thread	function	read24	moves g_script_data.code to a signed offset when slot op[1] holds a thread (op[0] != 0) or is empty (op[0] == 0)
+script_op_416070_0	script_op_song_start	function	read24	queues commands 0x06, 0x07, the group and song (op[0], op[1]) and volume op[2] unless func_002FDD20 says it plays; sets flag 0x980 + group
+script_op_416070_1	script_op_song_set_tempo	function	read24	queues command 0x06 with the tempo op[0..1] clamped to 15-0xEF1
+script_op_416070_4	script_op_sound_play	function	read24	queues command 0x08/0x09 for sound op[1..2] of bank op[0]
+script_op_416070_6	script_op_sound_stop	function	read24	stops sound op[0..1] of bank op[2] on the first channel that holds it (a streamed one fading over op[3])
+script_op_416070_10	script_op_voice_play	function	read24	queues command 0x0C (a voice) for id op[0..1] when g_settings bit 1 is set
+script_op_416070_18	script_op_sound_play_at	function	read24	func_00303D40 with sound op[2..3] of bank op[4], a position from op[5..10] and volume op[11]
+script_op_416070_21	script_op_channel_play	function	read24	plays the sound of g_sound_channels[op[1]] at volume op[2] (stream or not)
+script_op_416070_22	script_op_channel_stop	function	read24	stops the sound of g_sound_channels[op[1]], fading over op[2]
+func_002F8620	script_op_battle_obj	function	read24	dispatcher of jtbl_00416100 by g_script_subop, whose handlers in game_2F8650 act on the battle manager's objects

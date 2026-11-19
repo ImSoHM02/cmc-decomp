@@ -3,7 +3,9 @@
 
 #include "common.h"
 
-/* A saved interpreter state, its variables and flags. */
+/* A script thread: a saved interpreter state laid out as g_script_data's first 0x9C bytes, then
+ * the script it started with, a copy of the variable blocks and its flags. script_threads_run
+ * loads it into g_script_data once a frame (script_thread_run) and saves it back. */
 typedef struct ScriptThread {
     /* 0x000 */ u8 *code;
     /* 0x004 */ char pad004[0x48];
@@ -18,29 +20,34 @@ typedef struct ScriptThread {
     /* 0x070 */ u8 unk70;
     /* 0x071 */ u8 unk71;
     /* 0x072 */ char pad072[0x22];
-    /* 0x094 */ s32 unk94;
-    /* 0x098 */ u8 owner;
+    /* 0x094 */ s32 value; /* set by another script (script_thread_set_value) and waited on until
+                            * it reaches a number (script_thread_value_reached); what the thread
+                            * itself does with it is not known yet */
+    /* 0x098 */ u8 owner; /* an actor index (script_op_416040_4 stores actor_resolve_code's
+                           * result), 0xFF for none */
     /* 0x099 */ char pad099[3];
-    /* 0x09C */ u8 *start;
-    /* 0x0A0 */ s32 vars[44];
-    /* 0x150 */ s32 *curVars;
+    /* 0x09C */ u8 *start; /* the code the thread started with (script_thread_find_same) */
+    /* 0x0A0 */ s32 vars[44]; /* its own copy of the four variable blocks of 11 words */
+    /* 0x150 */ s32 *curVars; /* its current block within vars */
     /* 0x154 */ char pad154[4];
-    /* 0x158 */ u32 flags;
+    /* 0x158 */ u32 flags; /* bit 0: ended (script_thread_end; freed after the pass), bit 1:
+                           * skipped by script_threads_run */
 } ScriptThread;
 
-/* The script threads (g_script_threads, 0x40C bytes): the current one at 0x3FC, the last created at
- * 0x404. Window numbers 0xFE and 0xFF stand for those two. */
+/* The script threads (g_script_threads, 0x40C bytes): 255 slots, the slot being run at 0x3FC and
+ * the last created at 0x404. Thread numbers 0xFE and 0xFF stand for those two. */
 typedef struct ScriptThreads {
     /* 0x000 */ ScriptThread *items[255];
     /* 0x3FC */ s32 cur;
-    /* 0x400 */ char pad400[4];
+    /* 0x400 */ s32 *savedVars; /* g_script_vars as it was before script_threads_run's pass */
     /* 0x404 */ s32 last;
+    /* 0x408 */ u32 flags; /* bit 0 set while script_threads_run runs the threads */
 } ScriptThreads;
 
 extern "C" {
 extern ScriptThreads *g_script_threads;
 
-/* The owner byte of thread `i` (0xFE: the last created, 0xFF: the current one). The window
+/* The owner byte of thread `i` (0xFE: the last created, 0xFF: the current one). The thread
  * number is a byte (callers mask it with andi 0xFF, the definition again); callers use the
  * result as a word, so it is declared s32 (u8 makes them mask it again). */
 s32 script_thread_get_owner(ScriptThreads *threads, u8 i);
@@ -48,7 +55,7 @@ s32 script_thread_get_owner(ScriptThreads *threads, u8 i);
 /* hand: types8. game_2D9980: puts a new thread for `code` in slot `i` (releasing the old one,
  * copying the variables) and makes it the last created. */
 void script_thread_new(ScriptThreads *threads, s32 i, u8 *code);
-/* Sets flag 1 of thread `i` (0xFE: the last created, 0xFF: the current one). */
+/* Ends thread `i` (0xFE: the last created, 0xFF: the current one) by setting bit 0 of its flags. */
 void script_thread_end(ScriptThreads *threads, s32 i);
 }
 
