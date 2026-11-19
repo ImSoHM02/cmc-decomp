@@ -27603,14 +27603,13 @@ extern "C" void func_00180EF0(igElfFile* file, int index, igElfSymbol* symbol) {
     func_00164260();
 }
 
-#ifdef NON_MATCHING
-/* Registers: the original copies the base result out of its temporary into a saved register at
-   once, and swaps s1/s2 between the string and the level (hard-functions.md). */
 igResult igMallocMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
-    igResult result = igMemoryPool::vfuncAC(info);
+    igResult result;
+    MessageLevel level;
+    result = igMemoryPool::vfuncAC(info);
     const char* messages = info->_releaseMessages._string;
     if (messages) {
-        MessageLevel level = _messageLevel;
+        level = _messageLevel;
         if (strstr(messages, "NoMessages")) {
             level = kNoMessages;
         } else if (strstr(messages, "ErrorMessages")) {
@@ -27624,9 +27623,6 @@ igResult igMallocMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__18igMallocMemoryPoolFP16igMemoryPoolInfo);
-#endif
 
 void igMallocMemoryPool::vfunc70() {
     _allocedBytes = 0;
