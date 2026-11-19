@@ -331,8 +331,11 @@ s32 script_op_415540_2(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_415540_2);
 #endif
 
-/* Multi-step board opcode not read yet: it creates a stage entry, links it to the board
- * (board_entry_link/unlink) and shows the board. */
+/* Multi-step, read from the m2c draft only: with op[0] bit 7 clear it creates a stage entry for
+ * board entry n = op[0] & 0x7F (file op[2..3] of group op[1], kept in the board's word array at
+ * 0x8C), waits for it, links it to the board under id 0x64 + n (board_entry_link) and shows the
+ * board, hiding again the entries that were hidden; with bit 7 set it unlinks it
+ * (board_entry_unlink) and stops it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_415540_3);
 
 /* Multi-step: asks the archive for a file (func_002B17D0), waits for it, builds the board from it

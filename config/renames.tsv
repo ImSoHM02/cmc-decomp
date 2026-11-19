@@ -1834,3 +1834,5 @@ script_op_4155F0_7	script_op_actor_remove	function	read6	actor_remove(actor_reso
 script_op_4155F0_8	script_op_actor_track_run	function	read6	resumes (func_002C58A0) or pauses (func_002C5BD0) the tracks of the actors of code op[0]
 func_002CF4B0	actor_stage_entry	function	read6	returns g_stage->entries[actor->entry]; proposed-names' Actor_stageEntry in the snake-case style of extern "C" functions
 script_op_4155F0_12	script_op_actor_set_alpha	function	read6	func_00377C00 (alpha and two 16-bit operands) on the actors of code op[0]
+script_op_415540_3	script_op_board_entry_load	function	read6	m2c draft: creates a stage entry for board entry op[0] & 0x7F and links it (board_entry_link id 0x64 + n); bit 7 unlinks and stops it
+script_op_4155F0_3	script_op_actor_snap_to_cell	function	read6	moves the actors of code op[0] to func_00377A30's result (their cell's centre) on the cell's height
