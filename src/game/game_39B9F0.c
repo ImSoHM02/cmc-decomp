@@ -225,6 +225,7 @@ s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_4243C0
 
 }
 
+/* Sets the level and byte 3 of battle card slot `index` when the slot is in use; returns `index`. */
 s32 func_0039B9F0(s32 index, s32 arg1, s32 level, u8 arg3) {
     if (D_0048FF78[(u8)index].flags & 1) {
         ((UnkBattleCardBits *)&g_battle_state.cards[(u8)index])->word.level = level;
@@ -736,6 +737,9 @@ u16 flag_get_number(u16 first, u16 count);
 extern f32 g_frame_time;
 extern UnkLevelRec D_00417640[];
 }
+/* Runs the turn timer of the player whose turn it is (docs/game-engine.md, the player record):
+ * counts the float at 0x18 up by the frame time and, at each period from D_00417640, raises the
+ * count at 0x15 up to its limit, then sets bit 1 of 0x1C. */
 #ifdef NON_MATCHING
 void func_0039F910(void) {
     u8 side = g_battle_state.vars.side;

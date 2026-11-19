@@ -1317,6 +1317,8 @@ extern "C" u16 func_0039B000(UnkActor *actor) {
     return value;
 }
 
+/* Removes battle card slot `index` when it is in use: frees its item record (byte 4 of
+ * D_0048FF7C) through func_0039B190 and clears the slot's flags. */
 void func_0039B130(s32 index) {
     u16 *flags = &D_0048FF78[index].flags;
 
@@ -1326,6 +1328,8 @@ void func_0039B130(s32 index) {
     }
 }
 
+/* Frees item record `index` (the active player's saved copy while game flag 0x445 reads 2, else
+ * the live one) and the part record it holds (func_0039B2B0). */
 #ifdef NON_MATCHING
 void func_0039B190(s32 index) {
     u8 player = g_battle_state.vars.side;
@@ -1349,6 +1353,8 @@ void func_0039B190(s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B190);
 #endif
 
+/* Frees part record `index` (the active player's saved copy while game flag 0x445 reads 2, else
+ * the live one). */
 #ifdef NON_MATCHING
 void func_0039B2B0(s32 index) {
     u8 player = g_battle_state.vars.side;
@@ -1371,6 +1377,8 @@ void func_0039B2B0(s32 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B2B0);
 #endif
 
+/* Fills battle card slot `index` when it is free: in use, card `id` at `level`, arg3 kept in byte
+ * 3, and an item record taken for it (func_0039B4A0) kept in byte 4. Returns `index`. */
 s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3) {
     if (!(D_0048FF78[(u8)index].flags & 1)) {
         UnkBattleCardBits *card;
