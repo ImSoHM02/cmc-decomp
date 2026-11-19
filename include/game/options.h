@@ -5,7 +5,7 @@
 
 /* The option bits at g_script_options (docs/game-engine.md, "Event scripts"): byte 0 bit 2 skips the
  * timed waits (game_2DF9B0, game_2F9AF0); byte 1 bit 5 skips the message text and silences the
- * song and sound opcodes (game_2F5850, game_2F9AF0); func_002FBB50 and func_002FBC00
+ * song and sound opcodes (game_2F5850, game_2F9AF0); script_op_4162C0_0 and script_op_4162C0_1
  * (game_2F9AF0) set and clear bits 3-7 of byte 1. */
 typedef struct UnkOptions {
     /* 0x0 */ u8 unk0_0 : 2;
@@ -15,13 +15,13 @@ typedef struct UnkOptions {
     /* 0x0 */ u8 unk0_6 : 1;
     /* 0x0 */ u8 unk0_7 : 1;
     /* 0x1 */ u8 unk1_0 : 1;
-    /* 0x1 */ u8 unk1_1 : 2; /* set by func_0037B2B0 from its choice */
+    /* 0x1 */ u8 unk1_1 : 2; /* set by script_op_417480_1 from its choice */
     /* 0x1 */ u8 unk1_3 : 1;
     /* 0x1 */ u8 unk1_4 : 1; /* with skipText, text windows skip their wait (game_30A050) */
     /* 0x1 */ u8 skipText : 1;
     /* 0x1 */ u8 unk1_6 : 1;
     /* 0x1 */ u8 unk1_7 : 1;
-    /* 0x2 */ u8 unk2_0 : 5; /* set by func_0037AE80 */
+    /* 0x2 */ u8 unk2_0 : 5; /* set by script_op_4171B0_14 */
     /* 0x2 */ u8 unk2_5 : 3;
     /* 0x03 */ char pad03[0x15];
     /* 0x18 */ s32 unk18; /* D_00493388; 0x100 from func_002B6B30 */

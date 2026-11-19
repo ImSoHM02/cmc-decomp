@@ -15,27 +15,27 @@ typedef struct UnkVec4 {
 } UnkVec4;
 
 /* A 16-byte cell of the board grid at g_board->cells. */
-typedef struct UnkCell {
+typedef struct BoardCell {
     /* 0x00 */ char pad00[2];
     /* 0x02 */ u16 flags;
     /* 0x04 */ char pad04[0xA];
     /* 0x0E */ u8 bit0E_0 : 2;
     /* 0x0E */ u8 kind : 2;
     /* 0x0F */ char pad0F;
-} UnkCell;
+} BoardCell;
 
-typedef struct UnkSize {
+typedef struct BoardGrid {
     u8 w;
     u8 h;
-} UnkSize;
+} BoardGrid;
 
 /* The board at g_board: grid sizes at 0x04 (current at 0x24), cells at 0x30. */
 typedef struct Board {
     /* 0x00 */ char pad00[4];
-    /* 0x04 */ UnkSize *sizes[8];
+    /* 0x04 */ BoardGrid *sizes[8];
     /* 0x24 */ s32 size;
     /* 0x28 */ char pad28[8];
-    /* 0x30 */ UnkCell *cells;
+    /* 0x30 */ BoardCell *cells;
     /* 0x34 */ char pad34[0x98];
     /* 0xCC */ char unkCC[4];
     /* 0xD0 */ s32 unkD0;
@@ -545,7 +545,7 @@ s32 func_0032D6F0(u8 slot, f32 range) {
     UnkVec4 pos;
     UnkVec4 target;
     Board *board;
-    UnkSize *size;
+    BoardGrid *size;
     f32 dist;
     f32 x;
     f32 z;

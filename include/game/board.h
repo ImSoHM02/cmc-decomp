@@ -17,7 +17,7 @@ typedef struct UnkBoardColor {
 } UnkBoardColor;
 
 /* A 16-byte cell of the board grid. */
-typedef struct UnkBoardCell {
+typedef struct BoardCell {
     /* 0x00 */ u16 id;
     /* 0x02 */ u16 flags;
     /* 0x04 */ u8 unk04;
@@ -29,22 +29,22 @@ typedef struct UnkBoardCell {
     /* 0x0D */ u8 unk0D;
     /* 0x0E */ u8 unk0E;
     /* 0x0F: padding, not copied with the cell (board_grid_resize) */
-} UnkBoardCell;
+} BoardCell;
 
 /* One grid size: the shown cells are a copy kept at `cells`. */
-typedef struct UnkBoardSize {
+typedef struct BoardGrid {
     /* 0x00 */ u8 w;
     /* 0x01 */ u8 h;
     /* 0x02 */ char pad02[2];
-    /* 0x04 */ UnkBoardCell *cells;
-} UnkBoardSize;
+    /* 0x04 */ BoardCell *cells;
+} BoardGrid;
 
 typedef struct BoardView {
     /* 0x000 */ u32 flags;
-    /* 0x004 */ UnkBoardSize *sizes[8];
+    /* 0x004 */ BoardGrid *sizes[8];
     /* 0x024 */ s32 size;
     /* 0x028 */ u8 unk28[8];
-    /* 0x030 */ UnkBoardCell *cells;
+    /* 0x030 */ BoardCell *cells;
     /* 0x034 */ char pad34[0x11];
     /* 0x045 */ u8 cameraMode; /* the camera state camera_set_state applies (11, 12, 13: game_2BB7A0) */
     /* 0x046 */ char pad46[0x12];
@@ -62,7 +62,7 @@ typedef struct BoardView {
     /* 0x0C4 */ char padC4[4];
     /* 0x0C8 */ s32 unkC8;
     /* 0x0CC */ char padCC[0x14];
-    /* 0x0E0 */ s32 *ids; /* stage entry slot per index, -1 when none (func_003AB870) */
+    /* 0x0E0 */ s32 *ids; /* stage entry slot per index, -1 when none (script_op_4243C0_61) */
     /* 0x0E4 */ char padE4[0x10];
     /* 0x0F4 */ f32 unkF4;
 } BoardView;

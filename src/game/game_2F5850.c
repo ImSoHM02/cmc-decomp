@@ -72,38 +72,38 @@ void func_002FFAC0(void);
 void func_00303B00(u32 sound, f32 *pos, u8 a, u8 b, f32 near, f32 far);
 void func_00303C40(u32 sound);
 void func_00303D40(u32 sound, f32 *pos, s32 a, f32 volume);
-s32 func_002F5850(void); s32 func_002F5880(void); s32 func_002F58B0(void); s32 func_002F58E0(void);
-s32 script_op_var_arith(void); s32 func_002F5BE0(void); s32 script_op_var_compare(void); s32 func_002F5FA0(void);
-s32 script_op_var_random(void); s32 func_002F6120(void); s32 func_002F6210(void); s32 func_002F6390(void);
-s32 func_002F6510(void); s32 func_002F6620(void); s32 func_002F6640(void); s32 func_002F66A0(void);
-s32 func_002F6740(void); s32 func_002F6790(void); s32 func_002F67F0(void); s32 func_002F6850(void);
-s32 func_002F68C0(void); s32 func_002F6930(void); s32 func_002F69B0(void); s32 func_002F6A70(void);
-s32 func_002F6B20(void); s32 func_002F6BF0(void); s32 func_002F6C90(void); s32 func_002F6D40(void);
-s32 func_002F6DD0(void); s32 func_002F6E00(void); s32 func_002F6FB0(void); s32 func_002F7050(void);
-s32 func_002F70C0(void); s32 func_002F71B0(void); s32 func_002F72B0(void); s32 func_002F7480(void);
-s32 func_002F7570(void); s32 func_002F75A0(void); s32 func_002F75C0(void); s32 func_002F75E0(void);
-s32 func_002F76B0(void); s32 func_002F77D0(void); s32 func_002F7830(void); s32 func_002F79D0(void);
-s32 func_002F7A30(void); s32 func_002F7A50(void); s32 func_002F7A70(void); s32 func_002F7B00(void);
-s32 func_002F7C10(void); s32 func_002F7D10(void); s32 func_002F7D60(void); s32 func_002F7E50(void);
-s32 func_002F7F00(void); s32 func_002F7F90(void); s32 func_002F8020(void); s32 func_002F80B0(void);
-s32 func_002F8190(void); s32 func_002F8250(void); s32 func_002F8260(void); s32 func_002F8270(void);
-s32 func_002F82B0(void); s32 func_002F8440(void); s32 func_002F8470(void); s32 func_002F8620(void);
+s32 script_op_416000_0(void); s32 script_op_416000_1(void); s32 script_op_416000_2(void); s32 script_op_416000_3(void);
+s32 script_op_var_arith(void); s32 script_op_416000_5(void); s32 script_op_var_compare(void); s32 script_op_416000_7(void);
+s32 script_op_var_random(void); s32 script_op_416000_9(void); s32 script_op_416000_10(void); s32 script_op_416000_11(void);
+s32 script_op_416000_12(void); s32 func_002F6620(void); s32 func_002F6640(void); s32 script_op_416040_0(void);
+s32 script_op_416040_1(void); s32 script_op_416040_2(void); s32 script_op_416040_3(void); s32 script_op_416040_4(void);
+s32 script_op_416040_5(void); s32 script_op_416040_6(void); s32 script_op_416040_7(void); s32 script_op_416040_8(void);
+s32 script_op_416040_9(void); s32 script_op_416040_10(void); s32 script_op_416040_11(void); s32 func_002F6D40(void);
+s32 func_002F6DD0(void); s32 script_op_416070_0(void); s32 script_op_416070_1(void); s32 script_op_416070_2(void);
+s32 script_op_416070_3(void); s32 script_op_416070_4(void); s32 script_op_416070_5(void); s32 script_op_416070_6(void);
+s32 script_op_416070_7(void); s32 script_op_416070_8(void); s32 script_op_416070_9(void); s32 script_op_416070_10(void);
+s32 script_op_416070_11(void); s32 script_op_416070_12(void); s32 script_op_416070_13(void); s32 script_op_416070_14(void);
+s32 script_op_416070_15(void); s32 script_op_416070_16(void); s32 script_op_416070_17(void); s32 script_op_416070_18(void);
+s32 script_op_416070_19(void); s32 script_op_416070_20(void); s32 script_op_416070_21(void); s32 script_op_416070_22(void);
+s32 script_op_416070_23(void); s32 script_op_416070_24(void); s32 script_op_416070_25(void); s32 script_op_416070_26(void);
+s32 script_op_416070_27(void); s32 script_op_416070_28(void); s32 script_op_416070_29(void); s32 script_op_416070_30(void);
+s32 script_op_416070_31(void); s32 func_002F8440(void); s32 script_op_4160F0_0(void); s32 func_002F8620(void);
 
 }
 
-s32 func_002F5850(void) {
+s32 script_op_416000_0(void) {
     func_002DE600(g_script_data.args[1]);
     g_script_data.pos = 3;
     return 1;
 }
 
-s32 func_002F5880(void) {
+s32 script_op_416000_1(void) {
     func_002DE720(1);
     g_script_data.pos = 2;
     return 1;
 }
 
-s32 func_002F58B0(void) {
+s32 script_op_416000_2(void) {
     func_002DE720(-1);
     g_script_data.pos = 2;
     return 1;
@@ -111,7 +111,7 @@ s32 func_002F58B0(void) {
 
 /* Sets variable DA2 to a 16-bit operand, read as game flags (DA3 bits 3-7 the count) or as a
  * variable number (DA3 bit 2) when asked. */
-s32 func_002F58E0(void) {
+s32 script_op_416000_3(void) {
     s32 *var = &g_script_vars[g_script_data.args[1]];
     s32 count = (u8)((g_script_data.args[2] & 0xF8) >> 3);
     s32 indirect = (u8)((g_script_data.args[2] & 4) >> 2);
@@ -185,7 +185,7 @@ s32 script_op_var_arith(void) {
 
 /* Adds a signed operand to variable DA2, then clamps (DA9 bit 0) or wraps (bit 1) it to a range;
  * DA9 bits 5-7 read the operands from variables. */
-s32 func_002F5BE0(void) {
+s32 script_op_416000_5(void) {
     s32 *var = &g_script_vars[g_script_data.args[1]];
     s32 add = (s16)(g_script_data.args[2] | (g_script_data.args[3] << 8));
     s32 lo = (s16)(g_script_data.args[4] | (g_script_data.args[5] << 8));
@@ -306,7 +306,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_var_compare);
 #endif
 
 /* A jump table on variable DA2 over the range DA3-DA4 to DA5-DA6 (2-byte entries). */
-s32 func_002F5FA0(void) {
+s32 script_op_416000_7(void) {
     u32 cur = g_script_vars[g_script_data.args[1]];
     u16 hi = (g_script_data.args[5] << 8) | g_script_data.args[4];
     u32 lo = (u16)((g_script_data.args[3] << 8) | g_script_data.args[2]);
@@ -335,7 +335,7 @@ s32 script_op_var_random(void) {
 }
 
 /* Sets variable DA2 to the number of bits set in an operand. */
-s32 func_002F6120(void) {
+s32 script_op_416000_9(void) {
     s32 n = 0;
     s32 *var = &g_script_vars[g_script_data.args[1]];
     s32 count = (u8)((g_script_data.args[2] & 0xF8) >> 3);
@@ -360,7 +360,7 @@ s32 func_002F6120(void) {
 #ifdef NON_MATCHING
 /* A jump table on variable DA2 over a range, counting only the entries whose bit is set in a
  * 32-bit mask (DAB bit 0) or all of them. */
-s32 func_002F6210(void) {
+s32 script_op_416000_10(void) {
     u32 cur = g_script_vars[g_script_data.args[1]];
     u32 bits = (g_script_data.args[9] << 24) | (g_script_data.args[8] << 16) | (g_script_data.args[6] | (g_script_data.args[7] << 8));
     u16 hi = g_script_data.args[4] | (g_script_data.args[5] << 8);
@@ -388,12 +388,12 @@ s32 func_002F6210(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6210);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416000_10);
 #endif
 
 #ifdef NON_MATCHING
 /* Moves the window [variable DA2, + DA9) so that it holds a value, within a range. */
-s32 func_002F6390(void) {
+s32 script_op_416000_11(void) {
     s32 *var = &g_script_vars[g_script_data.args[1]];
     s32 value = (s16)(g_script_data.args[2] | (g_script_data.args[3] << 8));
     s32 lo = (s16)(g_script_data.args[4] | (g_script_data.args[5] << 8));
@@ -431,12 +431,12 @@ s32 func_002F6390(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6390);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416000_11);
 #endif
 
 /* Reads a byte, halfword or word (DA5: size, bit 4 signed) at index DA4 of the address in
  * variable DA3 into variable DA2. */
-s32 func_002F6510(void) {
+s32 script_op_416000_12(void) {
     s32 *var = &g_script_vars[g_script_data.args[1]];
     u32 base = g_script_vars[g_script_data.args[2]];
     u32 index = g_script_data.args[3];
@@ -481,16 +481,16 @@ s32 func_002F6620(void) {
  * D_00416040, which is in the data the image keeps as assembly. */
 s32 func_002F6640(void) {
     s32 (*handlers[12])(void) = {
-        func_002F66A0, func_002F6740, func_002F6790, func_002F67F0,
-        func_002F6850, func_002F68C0, func_002F6930, func_002F69B0,
-        func_002F6A70, func_002F6B20, func_002F6BF0, func_002F6C90,
+        script_op_416040_0, script_op_416040_1, script_op_416040_2, script_op_416040_3,
+        script_op_416040_4, script_op_416040_5, script_op_416040_6, script_op_416040_7,
+        script_op_416040_8, script_op_416040_9, script_op_416040_10, script_op_416040_11,
     };
 
     return handlers[g_script_data.args[0]]();
 }
 
 /* Opens window op[0] (0xFF: a free one) with the text at the signed offset op[1..2]. */
-s32 func_002F66A0(void) {
+s32 script_op_416040_0(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 id = op[0];
     u8 *text = op + (s16)((op[2] << 8) | op[1]) + 1;
@@ -503,13 +503,13 @@ s32 func_002F66A0(void) {
     return 1;
 }
 
-s32 func_002F6740(void) {
+s32 script_op_416040_1(void) {
     event_window_close(g_event_windows, g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 0x81;
 }
 
-s32 func_002F6790(void) {
+s32 script_op_416040_2(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 b = op[1];
     u8 a = op[0];
@@ -519,7 +519,7 @@ s32 func_002F6790(void) {
     return 1;
 }
 
-s32 func_002F67F0(void) {
+s32 script_op_416040_3(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 b = op[1];
     u8 a = op[0];
@@ -531,7 +531,7 @@ s32 func_002F67F0(void) {
     return 0x80;
 }
 
-s32 func_002F6850(void) {
+s32 script_op_416040_4(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     func_002DF2B0(g_event_windows, op[0], actor_resolve_code(op[1], 0));
@@ -539,7 +539,7 @@ s32 func_002F6850(void) {
     return 1;
 }
 
-s32 func_002F68C0(void) {
+s32 script_op_416040_5(void) {
     if (func_002DF330(g_event_windows, func_002DF2F0(g_event_windows, g_script_data.code[g_script_data.pos])) >= 0) {
         return 0x80;
     }
@@ -547,7 +547,7 @@ s32 func_002F68C0(void) {
     return 1;
 }
 
-s32 func_002F6930(void) {
+s32 script_op_416040_6(void) {
     s32 window = func_002DF330(g_event_windows, actor_resolve_code(g_script_data.code[g_script_data.pos], 0));
 
     if (window >= 0) {
@@ -557,7 +557,7 @@ s32 func_002F6930(void) {
     return 0x81;
 }
 
-s32 func_002F69B0(void) {
+s32 script_op_416040_7(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 *text;
 
@@ -571,7 +571,7 @@ s32 func_002F69B0(void) {
     return 1;
 }
 
-s32 func_002F6A70(void) {
+s32 script_op_416040_8(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 *text;
 
@@ -586,7 +586,7 @@ s32 func_002F6A70(void) {
 }
 
 /* Sets the offset to op[1..2] (absolute) plus 3 when window op[0] exists and is open. */
-s32 func_002F6B20(void) {
+s32 script_op_416040_9(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (func_002DF3A0(g_event_windows, *op) >= 0) {
@@ -602,7 +602,7 @@ s32 func_002F6B20(void) {
     return 1;
 }
 
-s32 func_002F6BF0(void) {
+s32 script_op_416040_10(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (func_002DF3A0(g_event_windows, *op) < 0) {
@@ -618,7 +618,7 @@ s32 func_002F6BF0(void) {
 
 /* Jumps to another script (the signed offset op[2..3] from op + 2) when window op[1] is open
  * (op[0] != 0) or closed (op[0] == 0). */
-s32 func_002F6C90(void) {
+s32 script_op_416040_11(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 jump = 0;
 
@@ -668,7 +668,7 @@ s32 func_002F6DD0(void) {
 #ifdef NON_MATCHING
 /* Starts a song: op[0] the group (0xFF with op[1] 0xFF: the battle's own, D_0049D6A8.songGroup/song), op[1]
  * the song, op[2] the volume; sets its heard flag 0x980 + group. */
-s32 func_002F6E00(void) {
+s32 script_op_416070_0(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 song = op[1];
     u8 volume = op[2];
@@ -707,11 +707,11 @@ s32 func_002F6E00(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F6E00);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_0);
 #endif
 
 /* Sets the tempo (op[0..1], 15 to 0xEF1) and op[2]. */
-s32 func_002F6FB0(void) {
+s32 script_op_416070_1(void) {
     u16 tempo = (g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos];
     u8 b = g_script_data.code[g_script_data.pos + 2];
 
@@ -726,7 +726,7 @@ s32 func_002F6FB0(void) {
     return 1;
 }
 
-s32 func_002F7050(void) {
+s32 script_op_416070_2(void) {
     u8 volume = g_script_data.code[g_script_data.pos];
 
     if (volume >= 0x7F) {
@@ -737,7 +737,7 @@ s32 func_002F7050(void) {
     return 1;
 }
 
-s32 func_002F70C0(void) {
+s32 script_op_416070_3(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
         if ((D_0049D6A8.songGroup < 0x80 && D_0049BF34->unk0E == 0x84) ||
@@ -759,7 +759,7 @@ s32 func_002F70C0(void) {
 }
 
 /* Plays sound op[1..2] of bank op[0] (0xFF: the script's, 0xFE: the battle's). */
-s32 func_002F71B0(void) {
+s32 script_op_416070_4(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 bank = op[0];
     u16 sound = (op[2] << 8) | op[1];
@@ -786,7 +786,7 @@ s32 func_002F71B0(void) {
 #ifdef NON_MATCHING
 /* Plays sound op[0..1] of bank op[2] (0xFF: the script's, 0xFE: the battle's) at volume op[3]
  * on the channels that hold it. */
-s32 func_002F72B0(void) {
+s32 script_op_416070_5(void) {
     u8 *op = g_script_data.pos + g_script_data.code;
     u8 bank = op[2];
     u8 volume = op[3];
@@ -822,12 +822,12 @@ s32 func_002F72B0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F72B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_5);
 #endif
 
 #ifdef NON_MATCHING
 /* Stops sound op[0..1] of bank op[2] (op[3]: the fade time, 0 none). */
-s32 func_002F7480(void) {
+s32 script_op_416070_6(void) {
     u8 *op = g_script_data.pos + g_script_data.code;
     u8 bank = op[2];
     u16 sound = (op[1] << 8) | op[0];
@@ -855,26 +855,26 @@ s32 func_002F7480(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7480);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_6);
 #endif
 
-s32 func_002F7570(void) {
+s32 script_op_416070_7(void) {
     func_002FF220();
     func_002FF680();
     return 1;
 }
 
-s32 func_002F75A0(void) {
+s32 script_op_416070_8(void) {
     func_002FF8B0();
     return 0x81;
 }
 
-s32 func_002F75C0(void) {
+s32 script_op_416070_9(void) {
     func_002FF910();
     return 0x81;
 }
 
-s32 func_002F75E0(void) {
+s32 script_op_416070_10(void) {
     s32 id = (u16)((g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos]);
 
     if (id != 0xFFFF && g_settings.bit1 == 1) {
@@ -889,7 +889,7 @@ s32 func_002F75E0(void) {
     return 1;
 }
 
-s32 func_002F76B0(void) {
+s32 script_op_416070_11(void) {
     u16 id = (g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos];
     s32 cmd;
 
@@ -914,7 +914,7 @@ s32 func_002F76B0(void) {
     return 1;
 }
 
-s32 func_002F77D0(void) {
+s32 script_op_416070_12(void) {
     D_0049D6A8.unk00 = 1;
     D_0049D6A8.unk04 = 0;
     if (D_0049BD87 != 0) {
@@ -923,24 +923,24 @@ s32 func_002F77D0(void) {
     return func_002FF960() != 0 ? 0x80 : 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7830);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_13);
 
-s32 func_002F79D0(void) {
+s32 script_op_416070_14(void) {
     sound_queue_command((u16)(g_script_data.code[g_script_data.pos] + (g_script_data.code[g_script_data.pos + 1] << 8)) + 0x0F000000);
     g_script_data.pos += 2;
     return 1;
 }
 
-s32 func_002F7A30(void) {
+s32 script_op_416070_15(void) {
     return D_0049BD87 != 0 ? 0x80 : 1;
 }
 
-s32 func_002F7A50(void) {
+s32 script_op_416070_16(void) {
     sound_queue_command(0x07000000);
     return 1;
 }
 
-s32 func_002F7A70(void) {
+s32 script_op_416070_17(void) {
     u16 id = (g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos];
     u32 sound = (id << 8) | g_script_data.code[g_script_data.pos + 2];
     u16 e = (g_script_data.code[g_script_data.pos + 7] << 8) | g_script_data.code[g_script_data.pos + 6];
@@ -953,7 +953,7 @@ s32 func_002F7A70(void) {
 
 #ifdef NON_MATCHING
 /* Plays sound op[2..3] of bank op[4] at the position op[5..10] (signed), volume op[11]. */
-s32 func_002F7B00(void) {
+s32 script_op_416070_18(void) {
     f32 pos[4];
     u32 sound = g_script_data.code[2] | (g_script_data.code[3] << 8);
     s32 x = (s16)(g_script_data.code[5] | (g_script_data.code[6] << 8));
@@ -970,11 +970,11 @@ s32 func_002F7B00(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7B00);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_18);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_002F7C10(void) {
+s32 script_op_416070_19(void) {
     f32 pos[4];
     u32 sound = g_script_data.code[2] | (g_script_data.code[3] << 8);
     s32 x = (s16)(g_script_data.code[5] | (g_script_data.code[6] << 8));
@@ -993,10 +993,10 @@ s32 func_002F7C10(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7C10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_19);
 #endif
 
-s32 func_002F7D10(void) {
+s32 script_op_416070_20(void) {
     u32 sound = g_script_data.code[3] << 8;
     sound = g_script_data.code[2] | sound;
     sound = (sound << 8) | g_script_data.code[4];
@@ -1008,7 +1008,7 @@ s32 func_002F7D10(void) {
 
 #ifdef NON_MATCHING
 /* Plays the sound on channel op[1] (bank op[0]) at volume op[2]. */
-s32 func_002F7D60(void) {
+s32 script_op_416070_21(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 bank = op[0];
     u8 volume = op[2];
@@ -1025,11 +1025,11 @@ s32 func_002F7D60(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F7D60);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_21);
 #endif
 
 /* Stops the sound on channel op[1] (bank op[0]; op[2]: the fade time, 0 none). */
-s32 func_002F7E50(void) {
+s32 script_op_416070_22(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 bank = op[0];
     u8 fade = op[2];
@@ -1046,7 +1046,7 @@ s32 func_002F7E50(void) {
 }
 
 /* Waits until the song D_0049BF46 is one of a 0xFF-terminated list. */
-s32 func_002F7F00(void) {
+s32 script_op_416070_23(void) {
     s32 i;
     s32 wait;
     u8 *op;
@@ -1070,7 +1070,7 @@ s32 func_002F7F00(void) {
 }
 
 /* Waits until the song D_0049BF34 points to is one of a 0xFF-terminated list. */
-s32 func_002F7F90(void) {
+s32 script_op_416070_24(void) {
     s32 i;
     s32 wait;
     u8 *op;
@@ -1093,7 +1093,7 @@ s32 func_002F7F90(void) {
     return 1;
 }
 
-s32 func_002F8020(void) {
+s32 script_op_416070_25(void) {
     s8 code = g_script_data.code[g_script_data.pos];
     s32 channel = code & 0x7F;
 
@@ -1104,7 +1104,7 @@ s32 func_002F8020(void) {
 }
 
 #ifdef NON_MATCHING
-s32 func_002F80B0(void) {
+s32 script_op_416070_26(void) {
     u8 code = g_script_data.code[g_script_data.pos];
     s32 channel = code & 0x7F;
     s32 wait = code & 0x80;
@@ -1123,10 +1123,10 @@ s32 func_002F80B0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F80B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_26);
 #endif
 
-s32 func_002F8190(void) {
+s32 script_op_416070_27(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u16 tempo = (op[1] << 8) | op[0];
     u8 b = op[2];
@@ -1147,22 +1147,22 @@ s32 func_002F8190(void) {
     return 1;
 }
 
-s32 func_002F8250(void) {
+s32 script_op_416070_28(void) {
     return 1;
 }
 
-s32 func_002F8260(void) {
+s32 script_op_416070_29(void) {
     return 1;
 }
 
-s32 func_002F8270(void) {
+s32 script_op_416070_30(void) {
     sound_queue_command((g_settings.bit0 << 8) + 0x15000000);
     return 1;
 }
 
 #ifdef NON_MATCHING
-/* As func_002F6E00 without the check that the song already plays, with a shorter fade. */
-s32 func_002F82B0(void) {
+/* As script_op_416070_0 without the check that the song already plays, with a shorter fade. */
+s32 script_op_416070_31(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 song = op[1];
     u8 volume = op[2];
@@ -1199,7 +1199,7 @@ s32 func_002F82B0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", func_002F82B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_31);
 #endif
 
 s32 func_002F8440(void) {
@@ -1210,7 +1210,7 @@ s32 func_002F8440(void) {
  * before turn 5 and 0x32/0x33 after, the odd one when the attacker's owner is not 0. The song
  * number is never set (the original's bug, docs/game-engine.md section 7): it is whatever the
  * register held. op[0] picks the start without (0) or with a volume command. */
-s32 func_002F8470(void) {
+s32 script_op_4160F0_0(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 song;
     u8 group;

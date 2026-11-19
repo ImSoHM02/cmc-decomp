@@ -108,7 +108,7 @@ public:
     /* 0x90 */ f32 unk90;
     /* 0x94 */ f32 unk94;
     /* 0x98 */ f32 speed;
-    /* 0x9C */ f32 unk9C; /* func_002DB9F0 stores a script value here */
+    /* 0x9C */ f32 unk9C; /* script_op_4157B0_39 stores a script value here */
     /* 0xA0 */ s32 unkA0;
     /* 0xA4 vtable */
     UnkTrack();

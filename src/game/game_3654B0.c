@@ -51,9 +51,9 @@ void func_00321EE0(void *scene, s32 kind, igObject *object);
 void func_003654B0(void);
 void func_003654C0(void);
 igRef<igObject> func_003654D0(void);
-s32 func_00366360(UnkBoardCell cell);
-s32 func_003663B0(UnkBoardCell cell);
-s32 func_00366400(UnkBoardCell *cells, s32 x, s32 y);
+s32 func_00366360(BoardCell cell);
+s32 func_003663B0(BoardCell cell);
+s32 func_00366400(BoardCell *cells, s32 x, s32 y);
 s32 func_00366460(BoardView *board, s32 arg1);
 igRef<igObject> func_00369FD0(BoardView *board, s32 a, s32 b, f32 c);
 s32 func_00366960(BoardView *board, s32 a, s32 b, s32 bits, s32 set);
@@ -134,15 +134,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003654D0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00365C60);
 
-s32 func_00366360(UnkBoardCell cell) {
+s32 func_00366360(BoardCell cell) {
     return func_0036BF60(g_board, cell.id) != 0;
 }
 
-s32 func_003663B0(UnkBoardCell cell) {
+s32 func_003663B0(BoardCell cell) {
     return func_0036BE80(g_board, cell.id) > 0;
 }
 
-s32 func_00366400(UnkBoardCell *cells, s32 x, s32 y) {
+s32 func_00366400(BoardCell *cells, s32 x, s32 y) {
     return (s32)(1.25f * (f32)cells[x + y * g_board->sizes[g_board->size]->w].height);
 }
 
@@ -207,7 +207,7 @@ s32 func_00366960(BoardView *board, s32 a, s32 b, s32 bits, s32 set) {
     }
     for (y = y0; y <= y1; y++) {
         for (x = x0; x <= x1; x++) {
-            UnkBoardCell *cell = &board->cells[x + y * board->sizes[board->size]->w];
+            BoardCell *cell = &board->cells[x + y * board->sizes[board->size]->w];
 
             if (set != 0) {
                 cell->flags |= bits;
@@ -224,10 +224,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00366960);
 
 #ifdef NON_MATCHING
 s32 func_00366A90(BoardView *board, s32 amount) {
-    UnkBoardCell *cell = board->cells;
-    UnkBoardSize *size = board->sizes[board->size];
+    BoardCell *cell = board->cells;
+    BoardGrid *size = board->sizes[board->size];
     s32 count = size->w * size->h;
-    UnkBoardCell *shown = size->cells;
+    BoardCell *shown = size->cells;
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -293,10 +293,10 @@ void func_00366E50(BoardView *board) {
 
 #ifdef NON_MATCHING
 s32 func_00366EC0(void *self, s16 id) {
-    UnkBoardCell *cell = g_board->cells;
-    UnkBoardSize *size = g_board->sizes[g_board->size];
+    BoardCell *cell = g_board->cells;
+    BoardGrid *size = g_board->sizes[g_board->size];
     s32 count = size->w * size->h;
-    UnkBoardCell *shown = size->cells;
+    BoardCell *shown = size->cells;
     s32 i;
 
     for (i = 0; i < count; i++) {

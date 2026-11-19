@@ -187,22 +187,22 @@ void func_002FFA10(void);
 void func_00300EB0(void);
 void func_00300EF0(void);
 void func_00300F30(void);
-s32 func_002FC0B0(void);
-s32 func_002FC180(void);
-s32 func_002FC200(void);
-s32 func_002FC300(void);
-s32 func_002FC370(void);
-s32 func_002FC3B0(void);
-s32 func_002FC3D0(void);
-s32 func_002FC550(void);
-s32 func_002FC590(void);
-s32 func_002FC610(void);
-s32 func_002FC740(void);
-s32 func_002FC750(void);
-s32 func_002FC860(void);
-s32 func_002FC930(void);
-s32 func_002FC940(void);
-s32 func_002FC990(void);
+s32 script_op_4162D0_8(void);
+s32 script_op_4162D0_9(void);
+s32 script_op_4162D0_10(void);
+s32 script_op_4162D0_11(void);
+s32 script_op_4162D0_12(void);
+s32 script_op_4162D0_13(void);
+s32 script_op_4162D0_14(void);
+s32 script_op_4162D0_15(void);
+s32 script_op_4162D0_16(void);
+s32 script_op_4162D0_17(void);
+s32 script_op_4162D0_18(void);
+s32 script_op_4162D0_19(void);
+s32 script_op_4162D0_20(void);
+s32 script_op_4162D0_21(void);
+s32 script_op_4162D0_22(void);
+s32 script_op_4162D0_23(void);
 s32 func_002FCA90(void);
 s32 func_002FCB60(void);
 s32 func_002FCC80(void);
@@ -219,7 +219,7 @@ s32 func_00300310(void);
 }
 
 #ifdef NON_MATCHING
-s32 func_002FC0B0(void) {
+s32 script_op_4162D0_8(void) {
     u8 *op = g_script_data.code;
     s32 rect[4];
     s16 x = op[3] | (op[4] << 8);
@@ -238,11 +238,11 @@ s32 func_002FC0B0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC0B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_8);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_002FC180(void) {
+s32 script_op_4162D0_9(void) {
     u8 *op = g_script_data.code;
     UnkRgba color;
     color.r = op[3];
@@ -254,11 +254,11 @@ s32 func_002FC180(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC180);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_9);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_002FC200(void) {
+s32 script_op_4162D0_10(void) {
     u8 *op = g_script_data.code;
     UnkRgba colors[4];
     colors[0].r = op[6];
@@ -282,33 +282,33 @@ s32 func_002FC200(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC200);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_10);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_002FC300(void) {
+s32 script_op_4162D0_11(void) {
     u8 *op = g_script_data.code;
     func_00320430(op[2], op[3], (u16)(op[4] | (op[5] << 8)), (u16)(op[6] | (op[7] << 8)));
     g_script_data.pos = 8;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC300);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_11);
 #endif
 
-s32 func_002FC370(void) {
+s32 script_op_4162D0_12(void) {
     func_003204E0(g_script_data.code[2], (g_script_data.code[3] + 1) << 29);
     g_script_data.pos = 4;
     return 1;
 }
 
-s32 func_002FC3B0(void) {
+s32 script_op_4162D0_13(void) {
     g_script_data.pos += 5;
     return 1;
 }
 
 #ifdef NON_MATCHING
-s32 func_002FC3D0(void) {
+s32 script_op_4162D0_14(void) {
     u8 *op = g_script_data.code;
     s32 rect[4];
     UnkRgba color;
@@ -340,16 +340,16 @@ s32 func_002FC3D0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC3D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_14);
 #endif
 
-s32 func_002FC550(void) {
+s32 script_op_4162D0_15(void) {
     func_00320610(g_script_data.code[2], (s8)g_script_data.code[3]);
     g_script_data.pos += 2;
     return 1;
 }
 
-s32 func_002FC590(void) {
+s32 script_op_4162D0_16(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         func_002AA630(g_scene, 0x280, 0x1C0, 0);
     } else {
@@ -360,7 +360,7 @@ s32 func_002FC590(void) {
 }
 
 #ifdef NON_MATCHING
-s32 func_002FC610(void) {
+s32 script_op_4162D0_17(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 alpha = op[0];
     u16 frames = op[1] | (op[2] << 8);
@@ -378,15 +378,15 @@ s32 func_002FC610(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC610);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_17);
 #endif
 
-s32 func_002FC740(void) {
+s32 script_op_4162D0_18(void) {
     return 1;
 }
 
 #ifdef NON_MATCHING
-s32 func_002FC750(void) {
+s32 script_op_4162D0_19(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     void *cursor = g_scene->cursor;
     s16 y = op[2] | (op[3] << 8);
@@ -402,11 +402,11 @@ s32 func_002FC750(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC750);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_19);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_002FC860(void) {
+s32 script_op_4162D0_20(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     void *cursor = g_scene->cursor;
     if (cursor) {
@@ -421,20 +421,20 @@ s32 func_002FC860(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC860);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_20);
 #endif
 
-s32 func_002FC930(void) {
+s32 script_op_4162D0_21(void) {
     return 1;
 }
 
-s32 func_002FC940(void) {
+s32 script_op_4162D0_22(void) {
     func_003247F0(D_00486520, (s8)g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
 }
 
-s32 func_002FC990(void) {
+s32 script_op_4162D0_23(void) {
     UnkRgba color;
     s32 rect[4];
     if (g_script_data.code[g_script_data.pos] != 0) {

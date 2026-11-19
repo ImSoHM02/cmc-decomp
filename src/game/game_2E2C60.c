@@ -10,15 +10,15 @@
  * are declared extern "C" below. */
 
 /* A board size: its width and height in cells (view, as game_2E1850). */
-typedef struct UnkSize {
+typedef struct BoardGrid {
     /* 0x0 */ s8 x;
     /* 0x1 */ s8 z;
-} UnkSize;
+} BoardGrid;
 
 /* The board at g_board (view, as game_2E1850). */
 typedef struct Board {
     /* 0x00 */ char pad00[4];
-    /* 0x04 */ UnkSize *sizes[8];
+    /* 0x04 */ BoardGrid *sizes[8];
     /* 0x24 */ s32 size;
 } Board;
 
@@ -72,39 +72,39 @@ s32 actor_resolve_code(s32 code, s32 start);
 s32 func_003BEF40(UnkAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
 void func_002FED90(s32 arg0, s32 arg1);
 
-s32 func_002E2C60(void); s32 func_002E2C70(void); s32 func_002E2C90(void); s32 func_002E2CB0(void);
-s32 func_002E2D50(void); s32 func_002E2E00(void); s32 func_002E2EA0(void); s32 func_002E2EB0(void);
-s32 func_002E2EC0(void); s32 func_002E2ED0(void); s32 func_002E2EE0(void); s32 func_002E2EF0(void);
-s32 func_002E2F00(void); s32 func_002E2F10(void); s32 func_002E2FB0(void); s32 script_op_attack_setup(void);
-s32 func_002E3150(void); s32 func_002E3160(void); s32 func_002E3170(void); s32 func_002E3180(void);
-s32 func_002E3190(void); s32 script_op_attack_select(void); s32 func_002E3300(void); s32 func_002E3480(void);
-s32 func_002E34A0(void); s32 func_002E3E10(void); s32 func_002E43B0(void); s32 func_002E4430(void);
-s32 func_002E44A0(void); s32 func_002E44B0(void); s32 func_002E44F0(void); s32 func_002E4500(void);
-s32 func_002E4510(void); s32 func_002E4520(void); s32 func_002E4530(void); s32 func_002E4670(void);
-s32 func_002E4680(void); s32 func_002E4B40(void); s32 func_002E4C00(void); s32 func_002E4C80(void);
-s32 func_002E4CA0(void); s32 func_002E4CE0(void); s32 func_002E4D10(void); s32 func_002E6000(void);
-s32 func_002E61A0(void); s32 func_002E6270(void); s32 func_002E6330(void); s32 func_002E63E0(void);
-s32 script_op_ai_reset(void); s32 func_002E6560(void); s32 func_002E6610(void); s32 func_002E6A30(void);
-s32 func_002E6F20(void); s32 script_op_ai_add_order(void); s32 func_002E71B0(void); s32 func_002E7280(void);
-s32 func_002E7400(void); s32 func_002E7580(void); s32 func_002E77A0(void); s32 script_op_ai_list_add(void);
-s32 func_002E7AC0(void); s32 func_002E7C00(void); s32 func_002E7C10(void); s32 func_002E7CA0(void);
+s32 script_op_4410D0_114(void); s32 script_op_4410D0_115(void); s32 script_op_4410D0_116(void); s32 script_op_4410D0_117(void);
+s32 script_op_4410D0_118(void); s32 script_op_4410D0_119(void); s32 script_op_4410D0_120(void); s32 script_op_4410D0_121(void);
+s32 script_op_4410D0_122(void); s32 script_op_4410D0_123(void); s32 script_op_4410D0_124(void); s32 script_op_4410D0_125(void);
+s32 script_op_4410D0_126(void); s32 script_op_4410D0_127(void); s32 func_002E2FB0(void); s32 script_op_attack_setup(void);
+s32 script_op_415E10_1(void); s32 script_op_415E10_2(void); s32 script_op_415E10_3(void); s32 script_op_415E10_4(void);
+s32 script_op_415E10_5(void); s32 script_op_attack_select(void); s32 script_op_415E10_7(void); s32 script_op_415E10_8(void);
+s32 script_op_415E10_9(void); s32 script_op_415E10_10(void); s32 script_op_415E10_11(void); s32 script_op_415E10_12(void);
+s32 script_op_415E10_13(void); s32 script_op_415E10_14(void); s32 script_op_415E10_15(void); s32 script_op_415E10_16(void);
+s32 script_op_415E10_17(void); s32 script_op_415E10_18(void); s32 script_op_415E10_19(void); s32 script_op_415E10_20(void);
+s32 script_op_415E10_21(void); s32 script_op_415E10_22(void); s32 script_op_415E10_23(void); s32 script_op_415E10_24(void);
+s32 func_002E4CA0(void); s32 func_002E4CE0(void); s32 script_op_415E80_0(void); s32 script_op_415E80_1(void);
+s32 script_op_415E80_2(void); s32 script_op_415E80_3(void); s32 script_op_415E80_4(void); s32 script_op_415E80_5(void);
+s32 script_op_ai_reset(void); s32 script_op_415E80_7(void); s32 script_op_415E80_8(void); s32 script_op_415E80_9(void);
+s32 script_op_415E80_10(void); s32 script_op_ai_add_order(void); s32 script_op_415E80_12(void); s32 script_op_415E80_13(void);
+s32 script_op_415E80_14(void); s32 script_op_415E80_15(void); s32 script_op_415E80_16(void); s32 script_op_ai_list_add(void);
+s32 script_op_415E80_18(void); s32 script_op_415E80_19(void); s32 func_002E7C10(void); s32 func_002E7CA0(void);
 }
 
-s32 func_002E2C60(void) {
+s32 script_op_4410D0_114(void) {
     return 1;
 }
 
-s32 func_002E2C70(void) {
+s32 script_op_4410D0_115(void) {
     g_script_data.pos += 1;
     return 1;
 }
 
-s32 func_002E2C90(void) {
+s32 script_op_4410D0_116(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
-s32 func_002E2CB0(void) {
+s32 script_op_4410D0_117(void) {
     D_0049BF58.bank = 0x83;
     D_0049BF58.alt = 0;
     if (func_00318890(0x43A)) {
@@ -118,7 +118,7 @@ s32 func_002E2CB0(void) {
     return 1;
 }
 
-s32 func_002E2D50(void) {
+s32 script_op_4410D0_118(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
     s32 id = (u16)((op[2] << 8) | op[1]);
@@ -131,7 +131,7 @@ s32 func_002E2D50(void) {
     return 1;
 }
 
-s32 func_002E2E00(void) {
+s32 script_op_4410D0_119(void) {
     D_0049BF58.bank = 0x83;
     D_0049BF58.alt = 1;
     if (func_00318890(0x43A)) {
@@ -145,37 +145,37 @@ s32 func_002E2E00(void) {
     return 1;
 }
 
-s32 func_002E2EA0(void) {
+s32 script_op_4410D0_120(void) {
     return 1;
 }
 
-s32 func_002E2EB0(void) {
+s32 script_op_4410D0_121(void) {
     return 1;
 }
 
-s32 func_002E2EC0(void) {
+s32 script_op_4410D0_122(void) {
     return 1;
 }
 
-s32 func_002E2ED0(void) {
+s32 script_op_4410D0_123(void) {
     return 1;
 }
 
-s32 func_002E2EE0(void) {
+s32 script_op_4410D0_124(void) {
     return 1;
 }
 
-s32 func_002E2EF0(void) {
+s32 script_op_4410D0_125(void) {
     return 1;
 }
 
-s32 func_002E2F00(void) {
+s32 script_op_4410D0_126(void) {
     return 1;
 }
 
 #ifdef NON_MATCHING
 /* Counts the live actors of each side into the player records. */
-s32 func_002E2F10(void) {
+s32 script_op_4410D0_127(void) {
     u8 count = 0;
     s32 i;
 
@@ -195,7 +195,7 @@ s32 func_002E2F10(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E2F10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_4410D0_127);
 #endif
 
 s32 func_002E2FB0(void) {
@@ -231,23 +231,23 @@ s32 script_op_attack_setup(void) {
     return 1;
 }
 
-s32 func_002E3150(void) {
+s32 script_op_415E10_1(void) {
     return 1;
 }
 
-s32 func_002E3160(void) {
+s32 script_op_415E10_2(void) {
     return 1;
 }
 
-s32 func_002E3170(void) {
+s32 script_op_415E10_3(void) {
     return 0x80;
 }
 
-s32 func_002E3180(void) {
+s32 script_op_415E10_4(void) {
     return 1;
 }
 
-s32 func_002E3190(void) {
+s32 script_op_415E10_5(void) {
     g_script_data.pos += 2;
     return 1;
 }
@@ -289,7 +289,7 @@ s32 script_op_attack_select(void) {
 
 #ifdef NON_MATCHING
 /* Jumps by the entry of a count-terminated table for op[0]'s actor. */
-s32 func_002E3300(void) {
+s32 script_op_415E10_7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u32 index;
     s32 count;
@@ -320,24 +320,24 @@ s32 func_002E3300(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E3300);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_7);
 #endif
 
-s32 func_002E3480(void) {
+s32 script_op_415E10_8(void) {
     func_00326A50();
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E34A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_9);
 
 extern "C" {
 bool func_0032E3D0(UnkActor *actor);
 void *memcpy(void *dst, const void *src, u32 size);
 void *memset(void *p, s32 value, u32 size);
 }
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E3E10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_10);
 
-s32 func_002E43B0(void) {
+s32 script_op_415E10_11(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     if (op[0]) {
@@ -352,7 +352,7 @@ s32 func_002E43B0(void) {
     return 1;
 }
 
-s32 func_002E4430(void) {
+s32 script_op_415E10_12(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     if (D_004FE0E0.flags.bit0) {
@@ -363,31 +363,31 @@ s32 func_002E4430(void) {
     return 1;
 }
 
-s32 func_002E44A0(void) {
+s32 script_op_415E10_13(void) {
     return 0x80;
 }
 
-s32 func_002E44B0(void) {
+s32 script_op_415E10_14(void) {
     return func_0032DE20((u8)(D_004FE0E0.target->entry - 0x10)) != 0 ? 0x81 : 0x80;
 }
 
-s32 func_002E44F0(void) {
+s32 script_op_415E10_15(void) {
     return 0x80;
 }
 
-s32 func_002E4500(void) {
+s32 script_op_415E10_16(void) {
     return 0x80;
 }
 
-s32 func_002E4510(void) {
+s32 script_op_415E10_17(void) {
     return 0x80;
 }
 
-s32 func_002E4520(void) {
+s32 script_op_415E10_18(void) {
     return 0x80;
 }
 
-s32 func_002E4530(void) {
+s32 script_op_415E10_19(void) {
     s32 i = g_script_data.code[g_script_data.pos];
     UnkActor *actor;
 
@@ -415,7 +415,7 @@ s32 func_002E4530(void) {
     return 1;
 }
 
-s32 func_002E4670(void) {
+s32 script_op_415E10_20(void) {
     return 0x80;
 }
 
@@ -425,7 +425,7 @@ s32 func_002E4670(void) {
  * skips 2 more bytes when func_0032E3D0 accepts it, returns 0 to stop otherwise); 2 computes
  * the attack of the attacker on it (mode 1 or 2 by which of the two works better); 3 saves the
  * two states for the entry, 4 restores them. */
-s32 func_002E4680(void) {
+s32 script_op_415E10_21(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     switch (op[0]) {
@@ -494,10 +494,10 @@ s32 func_002E4680(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4680);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_21);
 #endif
 
-s32 func_002E4B40(void) {
+s32 script_op_415E10_22(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[D_00503230.current];
     s32 n = (u16)func_0032C5C0(actor->skills[actor->unk1C4].id, 0x11) * 2;
@@ -508,7 +508,7 @@ s32 func_002E4B40(void) {
 }
 
 #ifdef NON_MATCHING
-s32 func_002E4C00(void) {
+s32 script_op_415E10_23(void) {
     UnkSlotState *state = &D_004FE0E0.attackerState;
     u8 *op = g_script_data.code + g_script_data.pos;
 
@@ -520,10 +520,10 @@ s32 func_002E4C00(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4C00);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_23);
 #endif
 
-s32 func_002E4C80(void) {
+s32 script_op_415E10_24(void) {
     g_script_data.pos += 2;
     return 1;
 }
@@ -542,12 +542,12 @@ s32 func_002E4CE0(void) {
     return jtbl_00415E80[g_script_data.args[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4D10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_0);
 
 #ifdef NON_MATCHING
 /* Sets an actor's AI kind op[1]. Kinds above 0x14 use byte 1 and clear byte 5; kind 3 takes the
  * actor's cell as the anchor unless the old kind was 10-15. */
-s32 func_002E6000(void) {
+s32 script_op_415E80_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 kind = op[1];
@@ -581,10 +581,10 @@ s32 func_002E6000(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6000);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_1);
 #endif
 
-s32 func_002E61A0(void) {
+s32 script_op_415E80_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 kind = op[1];
@@ -604,7 +604,7 @@ s32 func_002E61A0(void) {
     return 1;
 }
 
-s32 func_002E6270(void) {
+s32 script_op_415E80_3(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 kind = op[1];
@@ -623,7 +623,7 @@ s32 func_002E6270(void) {
 }
 
 /* Sets an actor's AI byte 2 to op[1]. */
-s32 func_002E6330(void) {
+s32 script_op_415E80_4(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 value = op[1];
@@ -639,7 +639,7 @@ s32 func_002E6330(void) {
     return 1;
 }
 
-s32 func_002E63E0(void) {
+s32 script_op_415E80_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[2];
     s32 kind = op[3];
@@ -697,7 +697,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_reset);
 
 #ifdef NON_MATCHING
 /* Moves each actor's pending order count (low nibble) to the running one (high nibble). */
-s32 func_002E6560(void) {
+s32 script_op_415E80_7(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
@@ -708,15 +708,15 @@ s32 func_002E6560(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6560);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_7);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6610);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_8);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6A30);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_9);
 
 /* Sets an actor's AI byte 3 to op[1]. */
-s32 func_002E6F20(void) {
+s32 script_op_415E80_10(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 value = op[1];
@@ -785,10 +785,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_add_order);
 #endif
 
 /* Jumps by op[2..3] when func_003BEF40 finds something for op[0..2] on the whole board. */
-s32 func_002E71B0(void) {
+s32 script_op_415E80_12(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Board *board = g_board;
-    UnkSize *size = board->sizes[board->size];
+    BoardGrid *size = board->sizes[board->size];
 
     if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], 0, 0, size->x, size->z)) {
         g_script_data.pos = (s16)((op[3] << 8) | op[2]);
@@ -800,7 +800,7 @@ s32 func_002E71B0(void) {
 }
 
 #ifdef NON_MATCHING
-s32 func_002E7280(void) {
+s32 script_op_415E80_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Board *board = g_board;
     s8 left = op[5];
@@ -808,7 +808,7 @@ s32 func_002E7280(void) {
     s32 a = op[0];
     s32 b = op[1];
     s32 c = op[2];
-    UnkSize *size = board->sizes[board->size];
+    BoardGrid *size = board->sizes[board->size];
     s8 x = left;
     s8 z = top;
     s8 w = size->x;
@@ -843,19 +843,19 @@ s32 func_002E7280(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7280);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_13);
 #endif
 
 #ifdef NON_MATCHING
 /* The same on the rectangle op[5..8] clamped to the board. */
-s32 func_002E7400(void) {
+s32 script_op_415E80_14(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Board *board = g_board;
     s8 x = op[5];
     s8 z = op[6];
     s8 x2 = (s8)op[7] + 1;
     s8 z2 = (s8)op[8] + 1;
-    UnkSize *size = board->sizes[board->size];
+    BoardGrid *size = board->sizes[board->size];
     s8 w = size->x;
     s8 h = size->z;
 
@@ -886,17 +886,17 @@ s32 func_002E7400(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7400);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_14);
 #endif
 
 #ifdef NON_MATCHING
 /* The same around actor op[5] within op[6] cells; the actor must be live and not bit 4. */
-s32 func_002E7580(void) {
+s32 script_op_415E80_15(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Board *board = g_board;
     s32 i = op[5];
     s32 range = op[6];
-    UnkSize *size = board->sizes[board->size];
+    BoardGrid *size = board->sizes[board->size];
     s8 w = size->x;
     s8 h = size->z;
 
@@ -941,12 +941,12 @@ s32 func_002E7580(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7580);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_15);
 #endif
 
 #ifdef NON_MATCHING
 /* Clears an actor's two order lists. */
-s32 func_002E77A0(void) {
+s32 script_op_415E80_16(void) {
     s32 i = g_script_data.code[g_script_data.pos];
 
     if (i < 0x20) {
@@ -972,7 +972,7 @@ s32 func_002E77A0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E77A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_16);
 #endif
 
 /* Adds (op[1], op[2]) to an actor's first order list, or to its second with bit 7 of op[0]. */
@@ -1013,7 +1013,7 @@ s32 script_op_ai_list_add(void) {
 }
 
 /* Sets the end values of an actor's first order list, or of its second when op[1] has bit 7. */
-s32 func_002E7AC0(void) {
+s32 script_op_415E80_18(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 order = op[1];
     u8 value = op[2];
@@ -1042,7 +1042,7 @@ s32 func_002E7AC0(void) {
     return 1;
 }
 
-s32 func_002E7C00(void) {
+s32 script_op_415E80_19(void) {
     return 1;
 }
 

@@ -38,7 +38,7 @@ typedef struct UnkShopStats {
     /* 0x20 */ u16 unk20;
 } UnkShopStats;
 
-/* The flag byte of a shop entry: func_00386D40 keeps its address for the tests and stores. */
+/* The flag byte of a shop entry: script_op_4594B0_43 keeps its address for the tests and stores. */
 typedef struct UnkShopFlags {
     u8 bit0 : 1;
     u8 bit1 : 1;
@@ -57,7 +57,7 @@ extern u16 *D_004934B8;
 extern UnkShopEntry *D_004934BC;
 
 /* A set of actors, one bit each (the bits above 31 stay clear), followed by the menu state
- * D_004934D0 at +8: func_0038A8B0 reaches the counter through this object, so its store may
+ * D_004934D0 at +8: script_op_459650_1 reaches the counter through this object, so its store may
  * alias the mask and the game reloads the mask every pass (hoist1, game60). Event scripts set
  * and test the bits (docs/game-engine.md, "Event scripts"). */
 typedef struct ScriptMarks {
@@ -68,7 +68,7 @@ typedef struct ScriptMarks {
 extern ScriptMarks g_actor_set;
 
 /* The same object as g_actor_set.menu. game_2D2310 still names it: moving that unit's users moves
- * the registers of its guarded func_002D57F0 (98.16% -> 97.97%; sig32). */
+ * the registers of its guarded script_op_4157B0_0 (98.16% -> 97.97%; sig32). */
 extern UnkMenuState D_004934D0;
 
 /* A flag byte with a four-bit field from bit 1 (D_004934ED; func_0034F850 sends it). */

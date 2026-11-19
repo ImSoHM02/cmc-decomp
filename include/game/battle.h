@@ -36,7 +36,7 @@ typedef struct UnkSlotState {
     /* 0x1A */ u16 unk1A;
 } UnkSlotState;
 
-/* The attack flags at g_attack_flags (battle_script_attack sets mode 3 and bit 2; func_002E1420 jumps on
+/* The attack flags at g_attack_flags (battle_script_attack sets mode 3 and bit 2; script_op_4410D0_33 jumps on
  * the mode). */
 typedef struct UnkAttackFlags {
     u8 bit0 : 1;
@@ -60,7 +60,7 @@ typedef struct UnkPlayer {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 unk02;
     /* 0x04 */ u16 unk04;
-    /* 0x06 */ u16 unk06; /* the upper bound of unk04 (func_003823D0) */
+    /* 0x06 */ u16 unk06; /* the upper bound of unk04 (script_op_4594B0_6) */
     /* 0x08 */ char pad08[4];
     /* 0x0C */ u16 unk0C;
     /* 0x0E */ u8 unk0E;
@@ -78,7 +78,7 @@ typedef struct UnkPlayer {
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
     /* 0x22 */ s16 unk22;
-    /* 0x24 */ u8 unk24_0 : 4; /* raised by func_003B2090 from the shop state */
+    /* 0x24 */ u8 unk24_0 : 4; /* raised by script_op_424660_9 from the shop state */
     /* 0x24 */ u8 unk24_4 : 4;
     /* 0x25 */ u8 unk25_0 : 4;
     /* 0x25 */ u8 unk25_4 : 2; /* cleared by func_002F1650 */
@@ -100,11 +100,11 @@ typedef struct UnkBattleAIParams {
 typedef struct UnkBattleCard {
     /* 0x0 */ u16 flags; /* bit 0: present */
     /* 0x2 */ u8 unk2;
-    /* 0x3 */ u8 exp; /* func_0039B390's fourth argument; copied to the actor's exp (func_003B7860) */
+    /* 0x3 */ u8 exp; /* func_0039B390's fourth argument; copied to the actor's exp (script_op_424B70_1) */
     /* 0x4 */ u8 unk4; /* func_0039B4A0's result, released with func_0039B190 */
     /* 0x5 */ char pad5;
-    /* 0x6 */ u16 level : 4; /* copied to the actor's level (func_003B7860) */
-    /* 0x6 */ u16 flag4 : 1; /* set by func_003B3080 */
+    /* 0x6 */ u16 level : 4; /* copied to the actor's level (script_op_424B70_1) */
+    /* 0x6 */ u16 flag4 : 1; /* set by script_op_424660_20 */
     /* 0x6 */ u16 unk6_5 : 1;
     /* 0x6 */ u16 id : 9;
     /* 0x6 */ u16 unk6_15 : 1;
@@ -120,7 +120,7 @@ typedef struct UnkBattleItem {
     /* 0x0 */ u16 unk0_14 : 1;
     /* 0x0 */ u16 unk0_15 : 1;
     /* 0x2 */ u16 level : 4;
-    /* 0x2 */ u16 unk2_4 : 8; /* bits 1-7 of the part record (func_00387B50) */
+    /* 0x2 */ u16 unk2_4 : 8; /* bits 1-7 of the part record (script_op_4594B0_54) */
     /* 0x2 */ u16 unk2_12 : 4;
 } UnkBattleItem;
 
@@ -169,11 +169,11 @@ typedef struct UnkDuelist {
     /* 0x50 */ s32 unk50; /* UnkPlayer.money */
 } UnkDuelist;
 
-/* The first 0x198 bytes of the battle state block: what func_002F4FD0 saves with the script
+/* The first 0x198 bytes of the battle state block: what script_op_415F80_19 saves with the script
  * context. Its own struct from 0x0 so the s64 at 0x158 sits 8-aligned (MWCC 2.3 C++ has
  * anonymous unions but no anonymous structs, so the block can't overlay it in place). */
 typedef struct UnkBattleVars {
-    /* 0x0000 */ s32 unk0; /* kept over a restored save (func_002F5050) */
+    /* 0x0000 */ s32 unk0; /* kept over a restored save (script_op_415F80_20) */
     /* 0x0004 */ u8 flags[0x140]; /* the game flags 0-0x9FF, one bit each (g_game_flags; game_317E20) */
     /* 0x0144 */ u16 unk144; /* a message file base (split name D_0048FF24) */
     /* 0x0146 */ u16 unk146;
@@ -185,9 +185,9 @@ typedef struct UnkBattleVars {
     /* 0x014E */ u8 unk14E;
     /* 0x014F */ u8 round; /* counted up when play is back at the first player */
     /* 0x0150 */ u8 side; /* the player whose turn it is (g_battle_player) */
-    /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (func_002F3180) */
+    /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (script_op_415F80_5) */
     /* 0x0152 */ char pad0152[6];
-    /* 0x0158 */ s64 unk158; /* split name D_0048FF38; compared with a saved copy's (func_002F5660) */
+    /* 0x0158 */ s64 unk158; /* split name D_0048FF38; compared with a saved copy's (script_op_415F80_29) */
     /* 0x0160 */ s16 unk160;
     /* 0x0162 */ char pad0162[0x20];
     /* 0x0182 */ u8 unk182;
@@ -197,7 +197,7 @@ typedef struct UnkBattleVars {
     /* 0x0186 */ u8 unk186;
     /* 0x0187 */ u8 unk187;
     /* 0x0188 */ char pad0188[2];
-    /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by func_003843A0 */
+    /* 0x018A */ UnkBits8 bits18A; /* bit 0: the first player; bit 1: tested by script_op_4594B0_21 */
     /* 0x018B */ u8 unk18B[2];
     /* 0x018D */ u8 unk18D[3];
     /* 0x0190 */ s16 unk190[2]; /* every read is lh */
@@ -292,7 +292,7 @@ typedef struct UnkBattleSide {
     /* 0x24 */ u8 unk24;
     /* 0x25 */ u8 unk25;
     /* 0x26 */ UnkSideCell cells[8];
-    /* 0x66: two bytes of padding; the struct copy in func_002F8C10 skips them */
+    /* 0x66: two bytes of padding; the struct copy in script_op_416100_8 skips them */
     /* 0x68 */ s32 unk68;
     /* 0x6C */ s16 unk6C[5];
 
@@ -313,7 +313,7 @@ typedef struct UnkBattleCursor {
         s8 sindex;
         u16 value;
     };
-    /* 0x0C */ u16 unk0C; /* func_003B1B10 copies value here after each move */
+    /* 0x0C */ u16 unk0C; /* script_op_424660_8 copies value here after each move */
 } UnkBattleCursor;
 
 /* The 0x3A88-byte battle manager at g_battle_mgr (game_300F70). */
@@ -321,11 +321,11 @@ typedef struct UnkBattleMgr {
     /* 0x0000 */ UnkBattleObj *objs[84];
     /* 0x0150 */ UnkBattleSide *sides[3];
     /* 0x015C */ UnkBattleCursor *cursor;
-    /* 0x0160 */ UnkBattleSide *side160; /* func_002F5660 sets unk0A and base */
+    /* 0x0160 */ UnkBattleSide *side160; /* script_op_415F80_29 sets unk0A and base */
     /* 0x0164 */ char pad0164[8];
     /* 0x016C */ UnkBattleCursor *cursor2;
     /* 0x0170 */ char pad0170[0x14];
-    /* 0x0184 */ UnkBattleSide *side184; /* func_0037BC20's three-way settings cursor */
+    /* 0x0184 */ UnkBattleSide *side184; /* script_op_417480_4's three-way settings cursor */
     /* 0x0188 */ char pad0188[0x36FC];
     /* 0x3884 */ MsgTable *msgs;
     /* 0x3888 */ MsgBuf *texts[64];
@@ -340,8 +340,8 @@ extern UnkBattleMgr *g_battle_mgr;
 
 extern UnkBattleState g_battle_state;
 
-/* The battle's sound (script bank 0xFE; func_002E2CB0 and func_002E2E00 set it). One object:
- * func_002E2CB0 stores 0x83 before its zero, in statement order. */
+/* The battle's sound (script bank 0xFE; script_op_4410D0_117 and script_op_4410D0_119 set it). One object:
+ * script_op_4410D0_117 stores 0x83 before its zero, in statement order. */
 typedef struct UnkBattleSound {
     /* 0x0 */ u8 bank;
     /* 0x1 */ u8 alt;
@@ -365,10 +365,10 @@ typedef struct UnkAttack {
     /* 0x68 */ UnkAttackFlags flags;
     /* 0x69 */ UnkBits8 flags2;
     /* 0x6A */ u8 unk6A;
-    /* 0x6B */ u8 count; /* the actors in order (func_002E4680) */
+    /* 0x6B */ u8 count; /* the actors in order (script_op_415E10_21) */
     /* 0x6C */ char pad6C[4];
     /* 0x70 */ u8 order[0x20]; /* g_board_actors indices */
-    /* 0x90 */ UnkSlotState saved[32]; /* attackerState per entry of order (func_002E4680) */
+    /* 0x90 */ UnkSlotState saved[32]; /* attackerState per entry of order (script_op_415E10_21) */
     /* 0x410 */ UnkSlotState saved2[32]; /* targetState per entry */
     /* 0x790 */ u8 index; /* the next entry of order */
 } UnkAttack;

@@ -23,7 +23,7 @@ extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 fl
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" void func_00339460(StageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> func_00361BA0(void *size);
-/* A saved copy of the battle state block (0x2868 bytes; func_002F3180 and func_00381500 copy it
+/* A saved copy of the battle state block (0x2868 bytes; script_op_415F80_5 and script_op_4174A0_40 copy it
  * whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). */
 typedef struct UnkBattleSave {
     /* 0x000 */ char pad000[0x158];
@@ -35,7 +35,7 @@ extern "C" s64 D_0048FF38;
 
 extern "C" s32 card_is_idle(void);
 
-/* A saved script context at D_00492460 (func_002F4FD0): the battle state block, the script's
+/* A saved script context at D_00492460 (script_op_415F80_19): the battle state block, the script's
  * call stack, its current position as a pointer and the stack depth. */
 /* The first 0x198 bytes of the battle state block (battle.h's UnkBattleState). */
 typedef struct UnkBattleHead {
@@ -56,7 +56,7 @@ typedef struct UnkScriptSave {
     /* 0x1D8 */ u8 *code;
     /* 0x1DC */ u16 depth;
 } UnkScriptSave;
-/* A board cell (view of board.h's UnkBoardCell, 16 bytes). */
+/* A board cell (view of board.h's BoardCell, 16 bytes). */
 typedef struct UnkCell2E7 {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ s8 height;
@@ -71,7 +71,7 @@ typedef struct UnkBoard2E7 {
     /* 0x34 */ char pad34[0x10];
     /* 0x44 */ u8 unk44;
     /* 0x45 */ char pad45[0x93];
-    /* 0xD8 */ s32 slot; /* a stage entry slot (func_002F06E0) */
+    /* 0xD8 */ s32 slot; /* a stage entry slot (script_op_415F10_18) */
 } UnkBoard2E7;
 typedef struct UnkFlags122 {
     /* 0x000 */ char padF122[0x122];
@@ -106,16 +106,16 @@ void func_00318C00(s32 first, u8 count);
 void card_save_reset(void);
 void card_play_time_reset(void);
 s32 func_002E7D50(void);
-s32 func_002E7DA0(void);
-s32 func_002E7DC0(void);
-s32 func_002E7DE0(void);
+s32 script_op_415ED0_0(void);
+s32 script_op_415ED0_1(void);
+s32 script_op_415ED0_2(void);
 s32 func_002E8AE0(void);
-s32 func_002F1630(void);
-s32 func_002F42A0(void);
+s32 script_op_415F70_2(void);
+s32 script_op_415F80_10(void);
 void card_buffer_free(void);
 s32 card_queue(s32 cmd, s32 arg);
 void card_reset(void);
-s32 func_002F4C90(void);
+s32 script_op_415F80_15(void);
 
 }
 
@@ -123,22 +123,22 @@ s32 func_002F4C90(void);
  * assembly; it links from C once this unit's .rodata is split. */
 /* Calls the handler for the current state (g_script_step). */
 s32 func_002E7D50(void) {
-    s32 (*handlers[3])(void) = { func_002E7DA0, func_002E7DC0, func_002E7DE0 };
+    s32 (*handlers[3])(void) = { script_op_415ED0_0, script_op_415ED0_1, script_op_415ED0_2 };
 
     return handlers[g_script_data.args[0]]();
 }
 
-s32 func_002E7DA0(void) {
+s32 script_op_415ED0_0(void) {
     g_script_data.pos = 5;
     return 1;
 }
 
-s32 func_002E7DC0(void) {
+s32 script_op_415ED0_1(void) {
     g_script_data.pos++;
     return 1;
 }
 
-s32 func_002E7DE0(void) {
+s32 script_op_415ED0_2(void) {
     return 1;
 }
 
@@ -300,7 +300,7 @@ s32 func_002E8AE0(void) {
     return jtbl_00415F00[g_script_data.args[0]]();
 }
 
-extern "C" s32 func_002E8B10(void) {
+extern "C" s32 script_op_415F00_0(void) {
     if ((u32)g_script_data.regs[4].w >= 0x20) {
         g_script_data.regs[4].w = 0;
     }
@@ -313,7 +313,7 @@ extern "C" s32 func_002E8B10(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E8B70);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F00_1);
 
 /* Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current
  * actor: slots 0 and 16 take the fixed id 0x115. regs[1]: the load result; regs[2]: the side. */
@@ -359,21 +359,21 @@ extern "C" s32 func_002E91D0(void) {
     return jtbl_00415F10[g_script_data.args[0]]();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9200);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_0);
 
-extern "C" s32 func_002E96C0(void) {
+extern "C" s32 script_op_415F10_1(void) {
     return 0x80;
 }
 
-extern "C" s32 func_002E96D0(void) {
+extern "C" s32 script_op_415F10_2(void) {
     return 0x80;
 }
 
-extern "C" s32 func_002E96E0(void) {
+extern "C" s32 script_op_415F10_3(void) {
     return 1;
 }
 
-extern "C" s32 func_002E96F0(void) {
+extern "C" s32 script_op_415F10_4(void) {
     return 1;
 }
 
@@ -387,14 +387,14 @@ u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 void board_grid_resize(u8 *size, s32 width, s32 height);
 void board_set_grid(struct UnkBoard2E7 *board, s32 size);
 }
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9700);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_5);
 
 #ifdef NON_MATCHING
 /* Battle opcode (step g_script_data.step): the board size editor. Step 0 takes the width and height
  * of the board's current size into D_0049B948/D_0049B950; step 1 toggles which one the pad
  * changes (0xA0), changes it by one (0x10 up, 0x40 down; ten with 0x800 held, kept in 1..99)
  * and redraws window 0 with both, sets the size on 0x4000 and leaves on 0x2000. */
-extern "C" s32 func_002E9A90(void) {
+extern "C" s32 script_op_415F10_6(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[0];
     UnkBattleSide *side = g_battle_mgr->sides[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
@@ -492,20 +492,20 @@ extern "C" s32 func_002E9A90(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9A90);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_6);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002E9F40);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_7);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EAC20);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_8);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EB3E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_9);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EC720);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_10);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002ED600);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_11);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EE6A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_12);
 
 extern "C" {
 extern u16 D_004FE920;
@@ -525,11 +525,11 @@ extern u8 D_004206D0[][8];
 void func_00344CB0(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
 #ifdef NON_MATCHING
-/* Battle opcode (step g_script_data.step): func_002EEFF0's twin for the tile values. Step 0 shows
+/* Battle opcode (step g_script_data.step): script_op_415F10_14's twin for the tile values. Step 0 shows
  * tile g_battle_state.vars.unk14E in window 0; step 1 steps the tile (pad 0x800/0x400, wrapping at
  * 64), moves side 0's cursor (0x20/0x80), changes the tile's value under it by one (0x10 up to
  * 100, 0x40 down to 0) and redraws, and leaves on 0x2000. */
-extern "C" s32 func_002EEC30(void) {
+extern "C" s32 script_op_415F10_13(void) {
     s32 i = 0;
     UnkBattleObj *obj = g_battle_mgr->objs[i];
     UnkBattleSide *side = g_battle_mgr->sides[0];
@@ -621,7 +621,7 @@ extern "C" s32 func_002EEC30(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EEC30);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_13);
 #endif
 
 /* Battle opcode (step g_script_data.step): the level editor of the board cell under the cursor.
@@ -629,7 +629,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EEC30);
  * 0x20/0x80, wrapping at the side's count), changes the value by one (0x10 up to 100, 0x40 down
  * to 0) and redraws, and leaves on 0x2000. The object index is a local: the game copies the
  * manager pointer (`addu v0, v1, zero`) before loading objs[0], as a zero index in a register. */
-extern "C" s32 func_002EEFF0(void) {
+extern "C" s32 script_op_415F10_14(void) {
     s32 i = 0;
     UnkBattleObj *obj = g_battle_mgr->objs[i];
     UnkBattleSide *side = g_battle_mgr->sides[0];
@@ -710,7 +710,7 @@ extern "C" s32 func_002EEFF0(void) {
     return 0x80;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002EF320);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_15);
 
 UnkIntList::UnkIntList(const UnkIntList &o) : head(o.head), count(o.count) {}
 
@@ -740,15 +740,15 @@ UnkPlacement::UnkPlacement(const UnkPlacement &o) : a(o.a), b(o.b), c(o.c), flag
 
 UnkPlaceVec::UnkPlaceVec(const UnkPlaceVec &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0110);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_16);
 
-extern "C" s32 func_002F06D0(void) {
+extern "C" s32 script_op_415F10_17(void) {
     return 1;
 }
 
 /* Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on
  * func_00361BA0's list for the board's size record. */
-extern "C" s32 func_002F06E0(void) {
+extern "C" s32 script_op_415F10_18(void) {
     stage_entry_stop(g_stage, g_board->slot);
     g_board->slot = stage_entry_create_list(g_stage, -1, g_board->unk44, 0,
                                      func_00361BA0(g_board->sizes[0]));
@@ -763,16 +763,16 @@ void func_003188D0(u16 first, u16 count, u16 value);
 s32 func_003189D0(u16 first, u16 count);
 }
 
-extern "C" s32 func_002F07C0(void) {
+extern "C" s32 script_op_415F10_19(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F07D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_20);
 
 #ifdef NON_MATCHING
 /* Script opcode: clears the height of every board cell (hard-functions.md: the game copies
  * the loop test above the loop and leaves a nop after it). */
-extern "C" s32 func_002F0D70(void) {
+extern "C" s32 script_op_415F10_21(void) {
     s32 i;
     for (i = 0; i < g_board->sizes[g_board->size][0] * g_board->sizes[g_board->size][1]; i++) {
         g_board->cells[i].height = 0;
@@ -780,10 +780,10 @@ extern "C" s32 func_002F0D70(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0D70);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_21);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F0E00);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_22);
 
 extern "C" {
 extern u8 D_0048FF78[];
@@ -796,11 +796,11 @@ extern u8 D_00492458[];
 
 }
 extern "C" s32 func_002F1610(void);
-extern "C" s32 func_002F1620(void);
+extern "C" s32 script_op_415F70_1(void);
 
 /* Calls the handler for the current state (g_script_step). */
 extern "C" s32 func_002F15C0(void) {
-    s32 (*handlers[3])(void) = { func_002F1610, func_002F1620, func_002F1630 };
+    s32 (*handlers[3])(void) = { func_002F1610, script_op_415F70_1, script_op_415F70_2 };
 
     return handlers[g_script_data.args[0]]();
 }
@@ -809,11 +809,11 @@ extern "C" s32 func_002F1610(void) {
     return 1;
 }
 
-extern "C" s32 func_002F1620(void) {
+extern "C" s32 script_op_415F70_1(void) {
     return 1;
 }
 
-s32 func_002F1630(void) {
+s32 script_op_415F70_2(void) {
     g_script_data.pos++;
     return 1;
 }
@@ -1315,7 +1315,7 @@ extern "C" s32 func_002F2AA0(void) {
  * operand 1. Each wait step goes back on error 1, turns error 6 into 8 when the card has less
  * than 0x115 free, and ends on errors 0, 2 and 11; step 1 keeps the error in unk020, step 3
  * ends when the error is below it and marks a repeated error 8 with bit 4. */
-extern "C" s32 func_002F2AD0(void) {
+extern "C" s32 script_op_415F80_0(void) {
     switch (g_script_data.step) {
     case 0:
     case 4:
@@ -1403,7 +1403,7 @@ extern "C" s32 func_002F2AD0(void) {
 /* Script opcode: walks the 3-byte entries (a u16 offset, a key) to the one whose key is the
  * card manager's error or 0xFF, and jumps by its offset (hard-functions.md: block layout and
  * the nop after a call block). */
-extern "C" s32 func_002F2DF0(void) {
+extern "C" s32 script_op_415F80_1(void) {
     s32 key = g_card_manager.error;
     for (;;) {
         u8 *op = &g_script_data.code[g_script_data.pos];
@@ -1417,12 +1417,12 @@ extern "C" s32 func_002F2DF0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F2DF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_1);
 #endif
 
 /* Battle opcode: step 0 runs command 2 of game_3D3290's queue; step 1 waits for it and goes on
  * by the card manager's error (0 becomes 1; 7 runs command 3 and moves to step 2); step 2 waits. */
-extern "C" s32 func_002F2E80(void) {
+extern "C" s32 script_op_415F80_2(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -1456,7 +1456,7 @@ extern "C" s32 func_002F2E80(void) {
 }
 
 /* Battle opcode: step 0 runs command 4 of game_3D3290's queue; step 1 waits for it. */
-extern "C" s32 func_002F2F90(void) {
+extern "C" s32 script_op_415F80_3(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -1478,7 +1478,7 @@ extern "C" s32 func_002F2F90(void) {
 /* Battle opcode: step 0 runs card command 2, step 1 command 8 for record unk010 once it is done,
  * step 2 copies that record (record unk010 % 3 of the card buffer, past its first word) over
  * the battle state, error 5 when its round byte is 0xFF. Any card error ends the opcode. */
-extern "C" s32 func_002F3010(void) {
+extern "C" s32 script_op_415F80_4(void) {
     switch (g_script_data.step) {
     case 0:
         if (g_card_manager.error != 0) {
@@ -1519,16 +1519,16 @@ extern "C" s32 func_002F3010(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3010);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_4);
 #endif
 
-/* Draft kept out of the build (equiv_check WARN on the unrolled stores; the body is in commit ddc97346, game101; hard-functions.md): the card-error returns' blocks (as func_002F3010), the
+/* Draft kept out of the build (equiv_check WARN on the unrolled stores; the body is in commit ddc97346, game101; hard-functions.md): the card-error returns' blocks (as script_op_415F80_4), the
  * switch bodies' placement and the game's 8-way unrolled loops. Battle opcode: saves the battle
  * state to card record unk010 (file unk010 / 3): checks the file's records (command 12 for an
  * empty file, else 8), formats it on error 2 or 6, restores the saved state for flag 0x445
  * (2 or 3), writes the record and its save-image entry, then rewrites the save image around
  * command 9 with the file's rounds set aside (steps 5-7). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3180);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_5);
 
 extern "C" {
 extern s32 D_0049BB38;
@@ -1542,7 +1542,7 @@ void card_sum_write(void *dst, void *src, u32 size);
 /* NonMatching (docs/hard-functions.md): step 5's register choice. Battle opcode: loads the
  * card pack, runs card commands 2 and 6, formats an unformatted card file (error 6), then reads
  * the 27 card files three records at a time into the save image's 0x50-byte entries. */
-extern "C" s32 func_002F3DA0(void) {
+extern "C" s32 script_op_415F80_6(void) {
     void *pack;
     s32 i;
     s32 off;
@@ -1648,12 +1648,12 @@ extern "C" s32 func_002F3DA0(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F3DA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_6);
 #endif
 
 /* Battle opcode: step 0 runs card commands 2 and 6; step 1 waits for them and turns error 6
  * into 8 when the card has less than 0x115 free. */
-extern "C" s32 func_002F4170(void) {
+extern "C" s32 script_op_415F80_7(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -1677,18 +1677,18 @@ extern "C" s32 func_002F4170(void) {
     return 0x80;
 }
 
-extern "C" s32 func_002F4250(void) {
+extern "C" s32 script_op_415F80_8(void) {
     card_reset();
     card_queue(1, 0);
     card_buffer_free();
     return 0x81;
 }
 
-extern "C" s32 func_002F4290(void) {
+extern "C" s32 script_op_415F80_9(void) {
     return 0x80;
 }
 
-s32 func_002F42A0(void) {
+s32 script_op_415F80_10(void) {
     card_save_reset();
     g_card_manager.saveSlot = 0;
     return 1;
@@ -1696,7 +1696,7 @@ s32 func_002F42A0(void) {
 
 /* Battle opcode: runs command 0 of game_3D3290's queue with the operand byte (bit 7: the low
  * bits name a side whose base is used instead). */
-extern "C" s32 func_002F42D0(void) {
+extern "C" s32 script_op_415F80_11(void) {
     u8 code = g_script_data.code[g_script_data.pos];
     s32 value = code & 0x7F;
     s32 indirect = (code & 0x80) ? 1 : 0;
@@ -1728,7 +1728,7 @@ void func_003063C0(UnkBattleObj *obj, u16 n);
  * op[0] by a row, wrapping when the side's object allows it; left/right (0x80/0x20) step the
  * group D_0050A25C (0-8) and branch by op[5..6]; 0x4000 and 0x2000 branch by op[1..2] and
  * op[3..4]. A card error branches by op[7..8]. */
-extern "C" s32 func_002F4370(void) {
+extern "C" s32 script_op_415F80_12(void) {
     s32 n;
     UnkBattleObj *obj;
     UnkBattleSide *side;
@@ -1863,7 +1863,7 @@ void func_002FF330(u32 sound, u8 a, u8 b, f32 volume);
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group);
  * an empty record (0xFF) plays sound 3 and branches by the offset at op[5..6], a 0xFE record
  * keeps its index in D_0050A260 and branches by op[3..4], any other by op[1..2]. */
-extern "C" s32 func_002F4A00(void) {
+extern "C" s32 script_op_415F80_13(void) {
     s32 index = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1888,7 +1888,7 @@ extern "C" s32 func_002F4A00(void) {
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group)
  * into D_0050A260 and branches by the offset at op[3..4] when the record is empty (0xFF), by
  * the one at op[1..2] otherwise; plays sound 1. */
-extern "C" s32 func_002F4B70(void) {
+extern "C" s32 script_op_415F80_14(void) {
     s32 index = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->base + D_0050A25C * 3;
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -1906,17 +1906,17 @@ extern "C" s32 func_002F4B70(void) {
     }
 }
 
-s32 func_002F4C90(void) {
+s32 script_op_415F80_15(void) {
     card_play_time_reset();
     return 0x81;
 }
 
-extern "C" s32 func_002F4CB0(void) {
+extern "C" s32 script_op_415F80_16(void) {
     card_play_time_start();
     return 0x81;
 }
 
-extern "C" s32 func_002F4CD0(void) {
+extern "C" s32 script_op_415F80_17(void) {
     card_play_time_stop();
     return 0x81;
 }
@@ -1937,7 +1937,7 @@ extern "C" u16 D_0048FF24;
 /* Multi-step opcode (g_script_data.step): loads message file D_0048FF24 of group 4 from the
  * script's buffer, then file D_0048FF24 + 0x10 of group 0xE as message page 0x10, then the files
  * D_0048FF4E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10. */
-extern "C" s32 func_002F4CF0(void) {
+extern "C" s32 script_op_415F80_18(void) {
     void *data;
     s32 size;
 
@@ -1998,10 +1998,10 @@ extern "C" s32 func_002F4CF0(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F4CF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_18);
 #endif
 
-extern "C" s32 func_002F4FD0(void) {
+extern "C" s32 script_op_415F80_19(void) {
     extern UnkScriptSave D_00492460;
 
     memcpy(&D_00492460.battle, &g_battle_state, 0x198);
@@ -2012,11 +2012,11 @@ extern "C" s32 func_002F4FD0(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: with a nonzero operand, goes back to the script context func_002F4FD0 saved;
+/* Script opcode: with a nonzero operand, goes back to the script context script_op_415F80_19 saved;
  * otherwise puts the saved battle state back over the live one, keeping the live flags from
  * 0xB4, the first word and bytes 0x183-0x185 (round 0), plays sound 0x403 and goes on.
  * Misses on the byte copies' order (docs/hard-functions.md). */
-extern "C" s32 func_002F5050(void) {
+extern "C" s32 script_op_415F80_20(void) {
     extern UnkScriptSave D_00492460;
 
     if (g_script_data.code[g_script_data.pos] != 0) {
@@ -2042,10 +2042,10 @@ extern "C" s32 func_002F5050(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5050);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_20);
 #endif
 
-extern "C" void func_002F5190(void) {
+extern "C" void script_op_415F80_21(void) {
     g_board->unk44 = g_battle_state.vars.unk146;
     if (g_battle_state.vars.round == 0xFE) {
         func_002DE550(0);
@@ -2058,7 +2058,7 @@ extern "C" void card_sum_write(void *dst, void *src, u32 size);
 
 /* Battle opcode: step 0 runs commands 2 and 5 of game_3D3290's queue around card_sum_write on
  * the slot table g_save_image (0x908 bytes); step 1 waits for them. */
-extern "C" s32 func_002F51F0(void) {
+extern "C" s32 script_op_415F80_22(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -2077,7 +2077,7 @@ extern "C" s32 func_002F51F0(void) {
 }
 
 /* Sets a side's base and cursor from the two operand bytes (side, value). */
-extern "C" s32 func_002F52A0(void) {
+extern "C" s32 script_op_415F80_23(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkBattleSide *side = g_battle_mgr->sides[op[0]];
 
@@ -2089,7 +2089,7 @@ extern "C" s32 func_002F52A0(void) {
 
 /* Battle opcode: step 0 runs command 2 and command 12 (with the card manager's unk010) of
  * game_3D3290's queue; step 1 waits for them. */
-extern "C" s32 func_002F5310(void) {
+extern "C" s32 script_op_415F80_24(void) {
     switch (g_script_data.step) {
     case 0:
         card_reset();
@@ -2106,13 +2106,13 @@ extern "C" s32 func_002F5310(void) {
     return 0x80;
 }
 
-extern "C" s32 func_002F53A0(void) {
+extern "C" s32 script_op_415F80_25(void) {
     g_battle_state.vars.round = g_script_data.code[g_script_data.pos];
     g_script_data.pos++;
     return 1;
 }
 
-extern "C" s32 func_002F53E0(void) {
+extern "C" s32 script_op_415F80_26(void) {
     card_buffer_alloc();
     return 0x81;
 }
@@ -2125,7 +2125,7 @@ extern s32 *g_script_vars;
  * card manager's port, slot, unk010, save slot or error, or the first byte of slot record
  * op[1] & 0x7F): into the value when op[1] bit 7 is set, else into the variable (0 when there
  * is none). */
-extern "C" s32 func_002F5400(void) {
+extern "C" s32 script_op_415F80_27(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 *var = &g_script_vars[op[0]];
     s32 store = (op[1] & 0x80) ? 1 : 0;
@@ -2178,7 +2178,7 @@ extern "C" s32 func_002F5400(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F5560);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_28);
 
 extern "C" s32 D_0050A260;
 extern "C" void func_00306210(UnkBattleObj *obj);
@@ -2186,7 +2186,7 @@ extern "C" void func_003063C0(UnkBattleObj *obj, u16 n);
 
 /* Sets two fields of the side at 0x160 to a random 0-2 (or 4 when the script byte is zero),
  * then reloads the messages of battle objects 6, 5 and 4. */
-extern "C" s32 func_002F5660(void) {
+extern "C" s32 script_op_415F80_29(void) {
     UnkBattleSide *side = g_battle_mgr->side160;
     UnkBattleObj *obj;
 
@@ -2210,7 +2210,7 @@ extern "C" s32 func_002F5660(void) {
     return 1;
 }
 
-extern "C" s32 func_002F5770(void) {
+extern "C" s32 script_op_415F80_30(void) {
     if ((u16)func_003189D0(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
         return func_002DE550(0);
     }

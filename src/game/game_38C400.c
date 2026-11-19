@@ -110,8 +110,8 @@ void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 s32 func_0036A6A0(BoardView *board, s32 index, s32 side);
 s32 func_0036AA70(BoardView *board, s32 side);
 
-s32 func_0038C400(void);
-s32 func_0038C410(void);
+s32 script_op_459710_30(void);
+s32 script_op_459710_31(void);
 UnkCardRec31 *func_0038C420(s32 index);
 UnkCardBase *func_0038C470(s32 index);
 UnkCardRec277 *func_0038C4C0(s32 index);
@@ -157,11 +157,11 @@ s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag);
 
 }
 
-s32 func_0038C400(void) {
+s32 script_op_459710_30(void) {
     return 1;
 }
 
-s32 func_0038C410(void) {
+s32 script_op_459710_31(void) {
     return 1;
 }
 

@@ -33,7 +33,7 @@ typedef struct CardManager {
     /* 0x054 */ s32 head;
     /* 0x058 */ s32 cmds[32];
     /* 0x0D8 */ s32 args[32];
-    /* 0x158 */ u8 unk158[3]; /* the three records' rounds, kept while a card file is rewritten (func_002F3180) */
+    /* 0x158 */ u8 unk158[3]; /* the three records' rounds, kept while a card file is rewritten (script_op_415F80_5) */
     /* 0x15B */ char pad15B[0x18];
     /* 0x173 */ char fileName[0x41];
     /* 0x1B4 */ void *data;
@@ -47,7 +47,7 @@ typedef struct SaveChecksum {
     /* 0x02 */ u16 check;
 } SaveChecksum;
 
-/* A saved copy of the battle state g_battle_state (func_002F3010 copies one back over it); `round`
+/* A saved copy of the battle state g_battle_state (script_op_415F80_4 copies one back over it); `round`
  * is the battle state's vars.round, 0xFF marks an empty record. */
 typedef struct UnkCardRecord {
     /* 0x0000 */ char pad0000[0x14A];
@@ -74,7 +74,7 @@ typedef struct CardFile {
 extern CardFile *g_card_buffer;
 
 /* An entry of the save image's table, one per card record (27 = 9 files of 3): card_save_reset
- * resets them, func_002F3DA0 fills them from the card files; `round` is the record's round,
+ * resets them, script_op_415F80_6 fills them from the card files; `round` is the record's round,
  * 0xFF when empty. */
 typedef struct SaveEntry {
     /* 0x00 */ s32 unk00;
@@ -87,7 +87,7 @@ typedef struct SaveEntry {
     /* 0x0B */ u8 unk0B[13];
     /* 0x18 */ union {
         u8 unk18;
-        u8 bytes18[0x28]; /* copied from the battle state's 0x8A0 (func_002F3180) */
+        u8 bytes18[0x28]; /* copied from the battle state's 0x8A0 (script_op_415F80_5) */
     };
     /* 0x40 */ u8 unk40;
     /* 0x41 */ u8 unk41;

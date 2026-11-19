@@ -201,7 +201,7 @@ void gfx_dma_start_gif(u32 addr);
 #ifdef NON_MATCHING
 void actor_mask_cells(s64 *mask, u8 *cells, s32 on) {
     s32 i = 0;
-    UnkBoardSize *size = g_board->sizes[g_board->size];
+    BoardGrid *size = g_board->sizes[g_board->size];
     u8 *grid = (u8 *)func_00319640(g_pool_set, -2, size->w * size->h, 0x10);
     u8 x = cells[i];
     u8 y = cells[i + 1];

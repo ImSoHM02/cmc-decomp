@@ -77,7 +77,7 @@ typedef struct UnkIntNode UnkIntNode;
 
 /* A grid (0x58 bytes; func_003613E0 constructs it, board_grid_delete is its deleting destructor):
  * width, height, the cell data at 0x04 and a colour at 0x50. */
-typedef struct UnkSize {
+typedef struct BoardGrid {
     /* 0x00 */ u8 w;
     /* 0x01 */ u8 h;
     /* 0x02 */ char pad02[2];
@@ -91,7 +91,7 @@ typedef struct UnkSize {
     /* 0x38 */ char pad38[0x18];
     /* 0x50 */ UnkColor color;
     /* 0x54 */ char pad54[4];
-} UnkSize;
+} BoardGrid;
 
 /* The cell's bit byte at 0x0E (func_003646D0 sets bit 0 and bit 1; game_32B1C0 reads a 2-bit
  * kind at bits 2-3). Copied as one byte. */
@@ -102,7 +102,7 @@ typedef struct BoardCellBits {
 } BoardCellBits;
 
 /* A 16-byte cell of the board grid. */
-typedef struct UnkCell {
+typedef struct BoardCell {
     /* 0x00 */ u16 id;
     /* 0x02 */ u16 flags;
     /* 0x04 */ u8 unk04;
@@ -114,9 +114,9 @@ typedef struct UnkCell {
     /* 0x0D */ u8 unk0D;
     /* 0x0E */ BoardCellBits bits;
     /* 0x0F: padding, not copied with the cell (board_grid_resize) */
-} UnkCell;
+} BoardCell;
 
-/* The board's 8-byte timers at 0xFE (script opcode func_003AD2C0 counts them down). */
+/* The board's 8-byte timers at 0xFE (script opcode script_op_4243C0_78 counts them down). */
 typedef struct BoardTimer {
     /* 0x00 */ u8 used : 1;
     /* 0x01 */ char pad01[7];
@@ -166,17 +166,17 @@ typedef struct UnkObj3A4780 UnkObj3A4780;
 /* The board at g_board (0x500 bytes). */
 typedef struct Board {
     /* 0x000 */ u32 flags;
-    /* 0x004 */ UnkSize *sizes[8];
+    /* 0x004 */ BoardGrid *sizes[8];
     /* 0x024 */ s32 size;
     /* 0x028 */ u8 unk28[8];
-    /* 0x030 */ UnkCell *cells;
+    /* 0x030 */ BoardCell *cells;
     /* 0x034 */ s32 unk34;
     /* 0x038 */ s32 unk38;
     /* 0x03C */ s32 unk3C;
     /* 0x040 */ s32 unk40;
     /* 0x044 */ u8 unk44;
     /* 0x045 */ u8 cameraMode; /* the camera state camera_set_state applies (game_2BFB00) */
-    /* 0x046 */ u8 nextCameraMode; /* copied to cameraMode by func_002C19C0 */
+    /* 0x046 */ u8 nextCameraMode; /* copied to cameraMode by script_op_415300_47 */
     /* 0x047 */ u8 unk47;
     /* 0x048 */ u8 unk48;
     /* 0x049 */ char pad49[3];
@@ -204,7 +204,7 @@ typedef struct Board {
     /* 0x0C0 */ UnkObjRef refC0;
     /* 0x0C4 */ UnkObjRef refC4;
     /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ UnkIntList stageEntries; /* stage entries the script opcode func_002CC570 adds */
+    /* 0x0CC */ UnkIntList stageEntries; /* stage entries the script opcode script_op_415540_5 adds */
     /* 0x0D4 */ u8 unkD4;
     /* 0x0D5 */ u8 unkD5;
     /* 0x0D6 */ char padD6[2];
@@ -288,7 +288,7 @@ void board_highlight_show(Board *board, s32 show);
 UnkObjRef func_00369D30(Board *board, s32 arg1, s32 arg2, f32 arg3);
 void board_save_colors(Board *board);
 void board_restore_colors(Board *board);
-void board_grid_set_light(UnkSize *size, s32 slot);
+void board_grid_set_light(BoardGrid *size, s32 slot);
 void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3);
 void func_00325D30(void *arg0, s32 arg1, void *arg2, void *arg3);
 void func_0033B490(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
@@ -306,9 +306,9 @@ void func_00362380(UnkActor *actor);
 void func_00363BD0(UnkActor *actor, s32 arg1);
 extern UnkCardDef D_0041AB90[];
 s32 func_0036BE80(Board *board, u16 id);
-UnkSize *func_003613E0(void *mem, void *data, s32 arg2, s32 arg3);
-UnkSize *func_00360E80(void *mem, u8 *data);
-void board_grid_resize(UnkSize *size, s32 w, s32 h);
+BoardGrid *func_003613E0(void *mem, void *data, s32 arg2, s32 arg3);
+BoardGrid *func_00360E80(void *mem, u8 *data);
+void board_grid_resize(BoardGrid *size, s32 w, s32 h);
 void board_add_terrain_bonus(Board *board);
 void func_00326870(void *arg0, UnkColor color);
 void func_00379360(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
@@ -320,7 +320,7 @@ extern UnkTerrain D_00419908;
 extern UnkTerrain D_0041995C;
 extern UnkTerrain D_00419978;
 extern UnkTerrain D_004199B0;
-UnkSize *board_grid_delete(UnkSize *size, s32 flags);
+BoardGrid *board_grid_delete(BoardGrid *size, s32 flags);
 
 extern void *g_pool_set;
 void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
@@ -766,7 +766,7 @@ void board_build_grids(Board *board, u8 *data) {
     s32 i;
     s32 start;
     void *mem;
-    UnkSize *size;
+    BoardGrid *size;
     UnkVec4 range;
     UnkColor color;
 
@@ -778,7 +778,7 @@ void board_build_grids(Board *board, u8 *data) {
             i = -2;
         } else {
             mem = operator_new(0x58);
-            size = (UnkSize *)mem;
+            size = (BoardGrid *)mem;
             if (mem != NULL) {
                 size = func_00360E80(mem, data + start);
             }
@@ -786,7 +786,7 @@ void board_build_grids(Board *board, u8 *data) {
         }
     }
     board->size = 0;
-    board->cells = (UnkCell *)operator_new(
+    board->cells = (BoardCell *)operator_new(
         board->sizes[board->size]->w * board->sizes[board->size]->h * 16);
     memcpy(board->cells, board->sizes[0]->data,
            board->sizes[board->size]->w * board->sizes[board->size]->h * 16);
@@ -813,13 +813,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_build_grids);
 /* Makes grid `index` current: the cells are a copy of its cell data. */
 #ifdef NON_MATCHING
 void board_set_grid(Board *board, s32 index) {
-    UnkSize *size;
+    BoardGrid *size;
 
     if (board->cells != NULL) {
         Board_free(board->cells);
     }
     size = board->sizes[index];
-    board->cells = (UnkCell *)func_00319640(g_pool_set, -2, size->w * size->h * 16, 0x10);
+    board->cells = (BoardCell *)func_00319640(g_pool_set, -2, size->w * size->h * 16, 0x10);
     size = board->sizes[index];
     memcpy(board->cells, size->data, size->w * size->h * 16);
     board->size = index;
@@ -831,7 +831,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_set_grid);
 /* Creates grid `index` from its data. */
 void board_grid_create(Board *board, void *data, s32 index) {
     void *mem = operator_new(0x58);
-    UnkSize *size = (UnkSize *)mem;
+    BoardGrid *size = (BoardGrid *)mem;
 
     if (mem != NULL) {
         size = func_003613E0(mem, data, 0, 0);
@@ -870,7 +870,7 @@ void board_show(Board *board, s32 on) {
 }
 
 /* Shows part `part` of the board's stage entry and of every entry it made (func_00339030, as
- * script opcode func_002C46E0 does for one id). */
+ * script opcode script_op_415470_7 does for one id). */
 void board_show_part(Board *board, s32 part) {
     s32 i;
 
@@ -957,7 +957,7 @@ void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 arg3, s32 arg4) {
 /* Sets flag bits in every cell of the current grid. */
 #ifdef NON_MATCHING
 void board_cells_set_flags(Board *board, u16 mask) {
-    UnkCell *cell = board->cells;
+    BoardCell *cell = board->cells;
     s32 i;
 
     for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++) {
@@ -972,7 +972,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_cells_set_flags);
 /* Keeps only the flag bits `mask` in every cell of the current grid. */
 #ifdef NON_MATCHING
 void board_cells_keep_flags(Board *board, u16 mask) {
-    UnkCell *cell = board->cells;
+    BoardCell *cell = board->cells;
     s32 i;
 
     for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++) {
@@ -1013,7 +1013,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_highlight_rebuild);
  * one at 0x58 when both option bits of g_settings are set. */
 #ifdef NON_MATCHING
 void board_highlight_clear(Board *board) {
-    UnkCell *cell = board->cells;
+    BoardCell *cell = board->cells;
     s32 i;
 
     for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++) {
@@ -1111,7 +1111,7 @@ void board_add_terrain_bonus(Board *board) {
     s32 h;
     s32 x;
     s32 y;
-    UnkCell *cell;
+    BoardCell *cell;
 
     if (g_battle_state.vars.unk146 == 2 || g_battle_state.vars.unk146 == 0x17 || g_battle_state.vars.unk146 == 0x13 || g_battle_state.vars.unk146 == 0x31) {
         h = board->sizes[board->size]->h;
@@ -1188,7 +1188,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00360E80);
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003613E0);
 
 /* The grid's deleting destructor. */
-UnkSize *board_grid_delete(UnkSize *size, s32 flags) {
+BoardGrid *board_grid_delete(BoardGrid *size, s32 flags) {
     if (size != NULL) {
         Board_free(size->data);
         if ((s16)flags > 0) {
@@ -1199,22 +1199,22 @@ UnkSize *board_grid_delete(UnkSize *size, s32 flags) {
 }
 
 /* Sets light `slot` of the stage light set D_004869B8 to the grid's light direction and colour. */
-void board_grid_set_light(UnkSize *size, s32 slot) {
+void board_grid_set_light(BoardGrid *size, s32 slot) {
     func_00325D30(D_004869B8, slot, &size->lightDir, &size->lightColor);
 }
 
 /* Resizes a grid to w x h, keeping the cells that still fit. */
 #ifdef NON_MATCHING
-void board_grid_resize(UnkSize *size, s32 w, s32 h) {
-    UnkCell *cells = (UnkCell *)func_00319640(g_pool_set, -2, h * (w * 16), 0x10);
+void board_grid_resize(BoardGrid *size, s32 w, s32 h) {
+    BoardCell *cells = (BoardCell *)func_00319640(g_pool_set, -2, h * (w * 16), 0x10);
     s32 x;
     s32 y;
 
     for (y = 0; y < size->h; y++) {
         for (x = 0; x < size->w; x++) {
             if (x < w && y < h) {
-                UnkCell *dst = &cells[x + y * w];
-                UnkCell *src = &((UnkCell *)size->data)[x + y * size->w];
+                BoardCell *dst = &cells[x + y * w];
+                BoardCell *src = &((BoardCell *)size->data)[x + y * size->w];
 
                 dst->id = src->id;
                 dst->flags = src->flags;
@@ -1241,7 +1241,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_grid_resize);
 /* Sets the current grid's colour and the colour of the board's stage entry and of every entry
  * it made. */
 void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3) {
-    UnkSize *size = board->sizes[board->size];
+    BoardGrid *size = board->sizes[board->size];
     s32 i;
 
     size->color.r = color.r;
@@ -1271,7 +1271,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003631A0);
 /* Sets cell flag 0x40 on every cell of the current grid whose id func_0036BE80 counts. */
 #ifdef NON_MATCHING
 void func_00363B20(UnkActor *actor, s32 arg1) {
-    UnkCell *cell = g_board->cells;
+    BoardCell *cell = g_board->cells;
     s32 i;
 
     for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
@@ -1296,7 +1296,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00364420);
 void func_003646D0(u8 index) {
     UnkActor *actor = &g_board_actors[index];
     UnkActorStep1 steps[1] = { func_00362380 };
-    UnkCell *cell = g_board->cells;
+    BoardCell *cell = g_board->cells;
     s32 i;
 
     for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
@@ -1332,7 +1332,7 @@ void func_00364D50(u8 index) {
 void func_00364D60(u8 index) {
     UnkActor *actor = &g_board_actors[index];
     UnkActorStep steps[1] = { func_00363BD0 };
-    UnkCell *cell = g_board->cells;
+    BoardCell *cell = g_board->cells;
     s32 i;
     u16 kind;
 
@@ -1357,7 +1357,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00364D60);
 #ifdef NON_MATCHING
 void func_00364ED0(UnkActor *actor) {
     UnkActorStep steps[2] = { func_003631A0, func_00363B20 };
-    UnkCell *cell = g_board->cells;
+    BoardCell *cell = g_board->cells;
     s32 i;
     s32 x;
     s32 z;

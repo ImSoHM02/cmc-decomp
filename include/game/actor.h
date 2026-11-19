@@ -51,7 +51,7 @@ typedef struct UnkActorInfo {
     /* 0x02 */ u16 id;
     /* 0x04 */ u8 owner;
     /* 0x05 */ u8 level;
-    /* 0x06 */ u8 exp; /* 100 of these make a level (func_003B1960) */
+    /* 0x06 */ u8 exp; /* 100 of these make a level (script_op_424660_5) */
     /* 0x07 */ u8 unk07;
     /* 0x08 */ u16 unk08;
     /* 0x0A */ u16 unk0A;
@@ -79,7 +79,7 @@ typedef struct UnkActorInfo {
     /* 0x1A */ u16 unk1A;
     /* 0x1C */ u8 unk1C;
     /* 0x1D */ u8 unk1D;
-    /* 0x1E */ u8 x; /* the board position, cells of ten units (func_00389900) */
+    /* 0x1E */ u8 x; /* the board position, cells of ten units (script_op_4594B0_67) */
     /* 0x1F */ u8 z;
     /* 0x20 */ u16 unk20;
     /* 0x22 */ u16 unk22;
@@ -108,7 +108,7 @@ struct UnkIntList {
     /* 0x04 */ s32 count;
 };
 
-/* Eight one-byte ids in a struct of their own: the actor's implicit copy (func_002EF320)
+/* Eight one-byte ids in a struct of their own: the actor's implicit copy (script_op_415F10_15)
  * copies one in four 2-byte steps, where a plain u8[8] member would be copied by __copy. */
 typedef struct UnkIds8 {
     u8 v[8];
@@ -140,7 +140,7 @@ struct UnkActorBase {
     /* 0x078 */ u32 flags;
     /* 0x07C */ char pad07C[4];
     /* 0x080 */ UnkTransform prev;
-    /* 0x0B4 */ UnkTransform saved; /* func_002E0B70 copies cur here */
+    /* 0x0B4 */ UnkTransform saved; /* script_op_4410D0_14 copies cur here */
     /* 0x0E8 */ igVec4f unkE8; /* D_00437420 turned by the actor's matrix (func_00377B90) */
     /* 0x0F8 */ igVec4f unkF8; /* turned by the matrix of func_002AFDA0 (func_003777F0) */
     /* 0x108 */ void *unk108[4];
@@ -220,7 +220,7 @@ struct UnkActorBase {
     /* 0x1E5 */ UnkIds8 ids3;
     /* 0x1ED */ UnkIds8 ids4;
     /* 0x1F5 */ u8 unk1F5; /* counted down once per turn (battle_script_end_turn) */
-    /* 0x1F6 */ u8 unk1F6; /* 0 to 2: picks one of three jump offsets (func_002D0D00) */
+    /* 0x1F6 */ u8 unk1F6; /* 0 to 2: picks one of three jump offsets (script_op_4155F0_35) */
     /* 0x1F8 */ u16 unk1F8;
     /* 0x1FA */ u16 unk1FA;
     /* 0x1FC */ s16 baseY;
@@ -232,7 +232,7 @@ struct UnkActorBase {
 };
 
 /* One of the 32 battle actors at g_board_actors. Its list is a member: the game's local actors
- * (func_002D7320, func_002D8660) construct it after UnkActorBase, and func_002EF320 copies it
+ * (script_op_4157B0_12, script_op_4157B0_19) construct it after UnkActorBase, and script_op_415F10_15 copies it
  * through UnkIntList's copy constructor. */
 struct UnkActor : UnkActorBase {
     /* 0x210 */ UnkIntList list;
@@ -263,7 +263,7 @@ inline void UnkActor_copyPose(UnkActor *dst, UnkActor *src) {
 }
 
 /* An actor's card record: its card id, or for card 0x115 the record 0x136 + 4 * unk136 plus a
- * tier from its level (func_003A7EF0, func_00349300; Actor_cardId below reads `actor->info`
+ * tier from its level (script_op_4243C0_28, func_00349300; Actor_cardId below reads `actor->info`
  * twice). */
 inline u16 Actor_cardRecordId(UnkActor *actor) {
     UnkActorInfo *info = actor->info;
@@ -319,7 +319,7 @@ extern "C" {
 extern UnkActor g_board_actors[32];
 
 /* The 0x18 bytes after the actors (actors_init clears them with the actors), one object:
- * func_003ADD90 reloads `selected` after a store to the attack block. */
+ * script_op_424590_7 reloads `selected` after a store to the attack block. */
 typedef struct UnkActorBlock {
     /* 0x00 */ UnkActor *savedAttacker;
     /* 0x04 */ UnkActor *savedTarget;
@@ -334,8 +334,8 @@ typedef struct UnkActorBlock {
 extern UnkActorBlock D_00503230;
 
 /* A stack actor (__ct__12UnkActorBaseFv constructs it) with its id list and its own card data
- * behind it, `info` pointed at `infoData` (func_003ADD90, func_00386D40, func_00393A40,
- * func_002D89C0). */
+ * behind it, `info` pointed at `infoData` (script_op_424590_7, script_op_4594B0_43, func_00393A40,
+ * script_op_4157B0_20). */
 typedef struct UnkTempActor {
     /* 0x000 */ igVec4f pos;
     /* 0x010 */ char pad010[0x120];

@@ -18,28 +18,28 @@
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
 /* A 16-byte cell of the board grid. */
-typedef struct UnkCell {
+typedef struct BoardCell {
     /* 0x00 */ u16 id;
     /* 0x02 */ u16 flags;
     /* 0x04 */ u8 unk04;
     /* 0x05 */ u8 unk05;
     /* 0x06 */ u16 unk06;
     /* 0x08 */ char pad08[8];
-} UnkCell;
+} BoardCell;
 
 /* A grid of the board: width and height first. */
-typedef struct UnkSize {
+typedef struct BoardGrid {
     /* 0x00 */ u8 w;
     /* 0x01 */ u8 h;
-} UnkSize;
+} BoardGrid;
 
 /* The board at g_board (game_35A5E0). */
 typedef struct Board {
     /* 0x00 */ u32 flags;
-    /* 0x04 */ UnkSize *sizes[8];
+    /* 0x04 */ BoardGrid *sizes[8];
     /* 0x24 */ s32 size;
     /* 0x28 */ char pad28[8];
-    /* 0x30 */ UnkCell *cells;
+    /* 0x30 */ BoardCell *cells;
 } Board;
 
 /* One cell of a reach map from func_003D2490: the step count at 0x02, 0xFFFF where unreachable. */
@@ -240,7 +240,7 @@ static inline u16 Bonus_best(const u8 *bonus) {
 /* The eight element bonuses of a board cell's terrain (D_0041BE60, the terrain index from the
  * cell id through g_tile_set_first). */
 static inline const u8 *Terrain_bonuses(Board *board, s8 x, s8 z) {
-    UnkCell *cell = &board->cells[x + z * board->sizes[board->size]->w];
+    BoardCell *cell = &board->cells[x + z * board->sizes[board->size]->w];
     return D_0041BE60[(u8)((cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF])];
 }
 
@@ -311,7 +311,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003BE380);
 u16 func_003BE560(UnkAI *ai) {
     u16 sums[8];
     Board *board;
-    UnkCell *cell;
+    BoardCell *cell;
     const u8 *bonus;
     s32 i;
     u16 best;
@@ -469,7 +469,7 @@ s32 func_003C1740(UnkAI *ai, UnkActor *actor) {
 #ifdef NON_MATCHING
 s32 func_003C1750(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
-    UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+    BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (cell->unk06 < actor->info->unk0E + cell->unk04 * actor->unk144) {
         return 0;
@@ -487,7 +487,7 @@ s32 func_003C17E0(UnkAI *ai, UnkActor *actor) {
 #ifdef NON_MATCHING
 s32 func_003C17F0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
-    UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+    BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (Actor_level(actor) < 5) {
         return 0;
@@ -843,7 +843,7 @@ s32 func_003C2680(UnkAI *ai, UnkActor *actor) {
 #ifdef NON_MATCHING
 s32 func_003C2690(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
-    UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+    BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   board->sizes[board->size]->w * (s32)(actor->cur.pos.z / 10.0f)];
     u8 danger;
 
@@ -867,7 +867,7 @@ s32 func_003C2780(UnkAI *ai, UnkActor *actor) {
 #ifdef NON_MATCHING
 s32 func_003C2790(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
-    UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+    BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (Actor_level(actor) < 3) {
         return 0;
@@ -1036,7 +1036,7 @@ s32 func_003C2F10(UnkAI *ai, UnkActor *actor) {
 #ifdef NON_MATCHING
 s32 func_003C2F20(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
-    UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+    BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (Actor_level(actor) < 4) {
         return 0;
@@ -1057,7 +1057,7 @@ s32 func_003C3020(UnkAI *ai, UnkActor *actor) {
 #ifdef NON_MATCHING
 s32 func_003C3030(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
-    UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+    BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   board->sizes[board->size]->w * (s32)(actor->cur.pos.z / 10.0f)];
     u8 danger;
 
@@ -1081,7 +1081,7 @@ s32 func_003C3120(UnkAI *ai, UnkActor *actor) {
 #ifdef NON_MATCHING
 s32 func_003C3130(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
-    UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+    BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (cell->unk04 == 0) {
         return 0;
@@ -1236,7 +1236,7 @@ s32 func_003C3720(UnkAI *ai, UnkActor *actor) {
 #ifdef NON_MATCHING
 s32 func_003C3730(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     Board *board = g_board;
-    UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+    BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (cell->unk06 < actor->info->unk0E + actor->unk144) {
         return 0;
@@ -1460,7 +1460,7 @@ s32 ai_weigh_criteria(UnkAI *ai) {
         }
         case 0x13: {
             Board *board = g_board;
-            UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
+            BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                           (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
             u16 hp = actor->info->unk0E;
             s16 spare = cell->unk06 - hp - cell->unk04 * actor->unk144;
@@ -1577,7 +1577,7 @@ extern "C" u16 func_003CC4C0(UnkAI *ai, u8 index) {
     UnkActor *actor = &g_board_actors[index];
     s8 x = (s32)(actor->cur.pos.x / 10.0f);
     s8 z = (s32)(actor->cur.pos.z / 10.0f);
-    UnkSize *size = g_board->sizes[g_board->size];
+    BoardGrid *size = g_board->sizes[g_board->size];
     s8 h = size->h;
     s8 w = size->w;
     UnkReachCell *map = (UnkReachCell *)func_0014F460(h * (w * sizeof(UnkReachCell)), 8);

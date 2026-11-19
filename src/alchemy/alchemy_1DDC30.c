@@ -14811,7 +14811,7 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
 extern "C" bool func_00166360(igRegistry* registry, int section, const char* name, igStringRef* value,
                              const char* defaultValue, int create);
 extern "C" int func_0016B5B0(const char* a, const char* b);
-extern "C" igRef<igStringObj> func_0021CA90(const char* name);
+extern "C" igRef<igStringObj> ig_resolve_opened_file_name(const char* name);
 extern "C" char D_0043A8C8[]; /* "Interface" */
 extern "C" char D_0043A8D8[]; /* "fileName" */
 extern "C" char D_0043A8E8[]; /* "section" */
@@ -14846,8 +14846,8 @@ extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload) {
     if (!hasSection) {
         return false;
     }
-    implementationPath = func_0021CA90(factory->_implementationName._string);
-    filePath = func_0021CA90(fileName._string);
+    implementationPath = ig_resolve_opened_file_name(factory->_implementationName._string);
+    filePath = ig_resolve_opened_file_name(fileName._string);
     if (!filePath) {
         return false;
     }
@@ -15179,7 +15179,7 @@ extern "C" igObject* func_00163950(igObjectStringMap* map, const char* name);
 extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const char* path);
 extern "C" bool func_00165CD0(igRegistry* registry, igRegistry* source, bool overwrite);
 extern "C" void func_001638B0(igObjectStringMap* map, const char* name, igObject* object);
-extern "C" igRef<igStringObj> func_0021CA90(const char* name);
+extern "C" igRef<igStringObj> ig_resolve_opened_file_name(const char* name);
 extern "C" char D_00437EE8[];
 
 /* The registry loaded from the file name, through the factory's file cache (the global cache
@@ -15213,7 +15213,7 @@ extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const ch
         }
     }
     if (!loaded) {
-        igRef<igStringObj> path = func_0021CA90(name);
+        igRef<igStringObj> path = ig_resolve_opened_file_name(name);
         if (!path) {
             return NULL;
         }
@@ -15285,7 +15285,7 @@ extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const c
         }
     }
     if (!text) {
-        igRef<igStringObj> path = func_0021CA90(name);
+        igRef<igStringObj> path = ig_resolve_opened_file_name(name);
         if (!path) {
             return NULL;
         }
@@ -15310,7 +15310,7 @@ extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const c
     return text;
 }
 
-/* (rename30) The object at D_00473D98 (read only by func_0021CA90): slot 0x54 resolves a file
+/* (rename30) The object at D_00473D98 (read only by ig_resolve_opened_file_name): slot 0x54 resolves a file
    name to the path to open. */
 class UnkPathResolver : public igObject {
 public:
@@ -15324,7 +15324,7 @@ extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 /* The opened name of a file: the resolver's path for name, opened with "r"; NULL when there is
    no resolver or the open fails. Draft (tagref2): igNewRef and the tagged instantiate give the
    target's frame; only the two tag bytes are swapped (row). */
-extern "C" igRef<igStringObj> func_0021CA90(const char* name) {
+extern "C" igRef<igStringObj> ig_resolve_opened_file_name(const char* name) {
     UnkPathResolver* resolver = D_00473D98;
     if (!resolver) {
         return NULL;
@@ -15340,7 +15340,7 @@ extern "C" igRef<igStringObj> func_0021CA90(const char* name) {
     return result;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021CA90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", ig_resolve_opened_file_name);
 #endif
 
 void igInterpretedShader::vfunc74() {

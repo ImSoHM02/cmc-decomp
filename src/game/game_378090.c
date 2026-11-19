@@ -97,13 +97,13 @@ void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list *
 
 void func_00378090(UnkActor *actor);
 void func_00378140(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
-s32 func_00379760(void);
-s32 func_0037A8F0(void);
-s32 func_0037AD60(void);
-s32 func_0037AF40(void);
+s32 script_op_4171B0_4(void);
+s32 script_op_4171B0_9(void);
+s32 script_op_4171B0_13(void);
+s32 script_op_4171B0_16(void);
 s32 func_0037B090(void);
-s32 func_0037D650(void);
-s32 func_0037D7B0(void);
+s32 script_op_4174A0_11(void);
+s32 script_op_4174A0_12(void);
 void *operator_new(u32 size);
 void func_00378280(u8 side);
 void func_003782D0(u8 side, s16 a, s16 b, const UnkBytes4 *arg3);
@@ -116,31 +116,31 @@ void func_003794F0(UnkFogSet *fade);
 s32 func_00379550(s32 *ref, s32 arg);
 s32 func_00379590(s32 *ref);
 s32 func_003795D0(void);
-s32 func_00379600(void);
-s32 func_00379610(void);
-s32 func_003796B0(void);
-s32 func_003796D0(void);
-s32 func_00379990(void);
-s32 func_00379A70(void);
-s32 func_0037AC80(void);
-s32 func_0037ACE0(void);
-s32 func_0037AE80(void);
-s32 func_0037AEF0(void);
-s32 func_0037B050(void);
-s32 func_0037B070(void);
+s32 script_op_4171B0_0(void);
+s32 script_op_4171B0_1(void);
+s32 script_op_4171B0_2(void);
+s32 script_op_4171B0_3(void);
+s32 script_op_4171B0_5(void);
+s32 script_op_4171B0_6(void);
+s32 script_op_4171B0_11(void);
+s32 script_op_4171B0_12(void);
+s32 script_op_4171B0_14(void);
+s32 script_op_4171B0_15(void);
+s32 script_op_4171B0_17(void);
+s32 script_op_4171B0_18(void);
 s32 func_0037B1A0(void);
-s32 func_0037B1D0(void);
+s32 script_op_417480_0(void);
 s32 func_0037C950(void);
-s32 func_0037C980(void);
-s32 func_0037C9F0(void);
-s32 func_0037CA60(void);
-s32 func_0037CFF0(void);
-s32 func_0037D060(void);
-s32 func_0037D0C0(void);
-s32 func_0037D5A0(void);
-s32 func_0037D5E0(void);
-s32 func_0037E3D0(void);
-s32 func_0037E3F0(void);
+s32 script_op_4174A0_0(void);
+s32 script_op_4174A0_1(void);
+s32 script_op_4174A0_2(void);
+s32 script_op_4174A0_5(void);
+s32 script_op_4174A0_6(void);
+s32 script_op_4174A0_7(void);
+s32 script_op_4174A0_9(void);
+s32 script_op_4174A0_10(void);
+s32 script_op_4174A0_14(void);
+s32 script_op_4174A0_15(void);
 }
 
 #ifdef NON_MATCHING
@@ -311,11 +311,11 @@ s32 func_003795D0(void) {
     return jtbl_004171B0[g_script_data.args[0]]();
 }
 
-s32 func_00379600(void) {
+s32 script_op_4171B0_0(void) {
     return 0x81;
 }
 
-s32 func_00379610(void) {
+s32 script_op_4171B0_1(void) {
     if (func_00318890(0x42D) != 0 || (func_003189D0(0x445, 2) & 0xFFFF) == 2) {
         g_script_data.pos += 2;
         return 0x81;
@@ -327,11 +327,11 @@ s32 func_00379610(void) {
     }
 }
 
-s32 func_003796B0(void) {
+s32 script_op_4171B0_2(void) {
     return D_00505386 != 0 ? 0x80 : 0x81;
 }
 
-s32 func_003796D0(void) {
+s32 script_op_4171B0_3(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
         D_00505222.bit0 = 0;
@@ -344,7 +344,7 @@ s32 func_003796D0(void) {
     return 1;
 }
 
-s32 func_00379760(void) {
+s32 script_op_4171B0_4(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkBattleObj *obj = g_battle_mgr->objs[op[0]];
     UnkBattleSide *s = g_battle_mgr->sides[op[0]];
@@ -393,7 +393,7 @@ s32 func_00379760(void) {
 }
 
 #ifdef NON_MATCHING
-s32 func_00379990(void) {
+s32 script_op_4171B0_5(void) {
     s32 op = g_script_data.code[g_script_data.pos];
     if (op == 0) {
         D_00505222.bit4 = 0;
@@ -407,10 +407,10 @@ s32 func_00379990(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00379990);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_5);
 #endif
 
-s32 func_00379A70(void) {
+s32 script_op_4171B0_6(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         D_00505222.bit5 = 0;
     }
@@ -418,12 +418,12 @@ s32 func_00379A70(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00379AD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_7);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037A230);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_8);
 
 #ifdef NON_MATCHING
-s32 func_0037A8F0(void) {
+s32 script_op_4171B0_9(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
         g_battle_state.players[0].bits1C.bit0 = 1;
@@ -444,19 +444,19 @@ s32 func_0037A8F0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037A8F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_9);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037AA10);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_10);
 
-s32 func_0037AC80(void) {
+s32 script_op_4171B0_11(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     g_actor_set.menu.values[op[1]] = g_battle_mgr->sides[op[0]]->unk0A;
     g_script_data.pos += 2;
     return 1;
 }
 
-s32 func_0037ACE0(void) {
+s32 script_op_4171B0_12(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkBattleSide *s = g_battle_mgr->sides[op[0]];
     s->unk0A = g_actor_set.menu.values[op[1]];
@@ -465,7 +465,7 @@ s32 func_0037ACE0(void) {
     return 1;
 }
 
-s32 func_0037AD60(void) {
+s32 script_op_4171B0_13(void) {
     u16 start = g_actor_set.menu.index;
     s32 i;
     for (i = 0; i < g_actor_set.menu.count; i++) {
@@ -491,21 +491,21 @@ s32 func_0037AD60(void) {
     return 1;
 }
 
-s32 func_0037AE80(void) {
+s32 script_op_4171B0_14(void) {
     g_script_options.unk2_0 = g_script_data.code[g_script_data.pos];
     flag_set(0x4B5);
     g_script_data.pos += 1;
     return 1;
 }
 
-s32 func_0037AEF0(void) {
+s32 script_op_4171B0_15(void) {
     g_script_options.unk2_5 = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
 }
 
 #ifdef NON_MATCHING
-s32 func_0037AF40(void) {
+s32 script_op_4171B0_16(void) {
     UnkSlotState *state = &D_004FE0E0.attackerState;
     if (state->damage * 100 >= D_004FE0E0.target->unk138 * 50 && state->unk15 == 0) {
         UnkActorInfo *info = D_004FE0E0.target->info;
@@ -530,15 +530,15 @@ s32 func_0037AF40(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037AF40);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_16);
 #endif
 
-s32 func_0037B050(void) {
+s32 script_op_4171B0_17(void) {
     g_script_data.pos += 1;
     return 1;
 }
 
-s32 func_0037B070(void) {
+s32 script_op_4171B0_18(void) {
     g_script_data.pos += 1;
     return 1;
 }
@@ -576,7 +576,7 @@ s32 func_0037B1A0(void) {
     return jtbl_00417480[g_script_data.args[0]]();
 }
 
-s32 func_0037B1D0(void) {
+s32 script_op_417480_0(void) {
     s32 id;
     g_script_data.regs[7].w = g_script_data.code[g_script_data.pos];
     id = g_script_data.regs[7].w;
@@ -600,14 +600,14 @@ extern "C" {
 extern s32 D_00504120;
 void func_00355E80(MsgBuf *a, MsgBuf *b, s32 arg);
 void func_003563C0(MsgBuf *a, MsgBuf *b, s32 arg);
-s32 func_0037B5F0(void);
+s32 script_op_417480_2(void);
 }
-extern "C" s32 func_0037B2B0(void);
+extern "C" s32 script_op_417480_1(void);
 /* Script opcode (steps in g_script_data.step): a three-way choice with a 900-frame timeout
  * (D_00504118; the choice D_00504110 starts at 3 when it runs out). Up (0x10) and down (0x40)
  * move it, 0x4000 confirms and stores it in option bits 1-2 of byte 1; then a jump through the
  * table of 16-bit offsets after the opcode, indexed by the choice. */
-s32 func_0037B2B0(void) {
+s32 script_op_417480_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     switch (g_script_data.step) {
@@ -676,7 +676,7 @@ s32 func_0037B2B0(void) {
 }
 
 #ifdef NON_MATCHING
-s32 func_0037B5F0(void) {
+s32 script_op_417480_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = g_battle_mgr->sides[0]->unk0A;
     s32 count = func_00318890(0x4DC) != 0 ? 6 : 5;
@@ -751,16 +751,16 @@ s32 func_0037B5F0(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B5F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_2);
 #endif
 
-extern "C" s32 func_0037B9E0(void);
+extern "C" s32 script_op_417480_3(void);
 #ifdef NON_MATCHING
 /* Script opcode (steps in g_script_data.step): a five-way choice on the second side's cursor
  * (unk0A, mirrored in base). Right (0x10) and left (0x41) move it with wrap-around and a sound,
  * 0x2000 picks entry 5, 0x4008 confirms; then a jump through the table of 16-bit offsets after
  * the opcode, indexed by the cursor. */
-s32 func_0037B9E0(void) {
+s32 script_op_417480_3(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = g_battle_mgr->sides[1]->unk0A;
 
@@ -812,7 +812,7 @@ s32 func_0037B9E0(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037B9E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_3);
 #endif
 
 /* The pad state g_pad points to (view of game_2DF9B0's): pressed buttons at 0x102. */
@@ -824,14 +824,14 @@ typedef struct UnkPadView {
 extern "C" {
 void sound_queue_command(u32 command);
 void func_00355D00(MsgBuf *a, MsgBuf *b, s32 arg);
-s32 func_0037BC20(void);
+s32 script_op_417480_4(void);
 }
 extern "C" UnkPadView *g_pad;
 extern "C" u8 g_pads;
 extern "C" void func_002AB330(u8 *obj, u8 value);
 
 #ifdef NON_MATCHING
-s32 func_0037BC20(void) {
+s32 script_op_417480_4(void) {
     s32 index = g_battle_mgr->side184->unk0A;
 
     switch (g_script_data.step) {
@@ -902,10 +902,10 @@ s32 func_0037BC20(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037BC20);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_4);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037BFB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_5);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037C660);
 
@@ -913,7 +913,7 @@ s32 func_0037C950(void) {
     return jtbl_004174A0[g_script_data.args[0]]();
 }
 
-s32 func_0037C980(void) {
+s32 script_op_4174A0_0(void) {
     UnkBattleSide *s = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]];
     s->unk0A = g_battle_state.vars.stage;
     s->base = g_battle_state.vars.stage;
@@ -923,7 +923,7 @@ s32 func_0037C980(void) {
     return 1;
 }
 
-s32 func_0037C9F0(void) {
+s32 script_op_4174A0_1(void) {
     s8 page;
     g_battle_state.vars.stage = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->unk0A;
     g_script_data.pos += 1;
@@ -932,7 +932,7 @@ s32 func_0037C9F0(void) {
     return 1;
 }
 
-s32 func_0037CA60(void) {
+s32 script_op_4174A0_2(void) {
     g_battle_state.vars.stage = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
@@ -947,13 +947,13 @@ typedef struct UnkCamTime {
 extern "C" UnkCamTime D_00503458[];
 extern "C" u8 D_00504128;
 extern "C" u8 D_00504130;
-extern "C" s32 func_0037CAA0(void);
+extern "C" s32 script_op_4174A0_3(void);
 #ifdef NON_MATCHING
 /* Script opcode: steps the operand side's cursor through six entries (0x40 back, 0x10 forward)
  * to the next one whose flag 0x35A + entry is set; a move keeps the old and new entry in
  * D_00504128/D_00504130, triples the camera time and takes jump 1 or 2 of the opcode's table;
  * 0x4000 and 0x2000 take jumps 0 and 1 without a move. */
-s32 func_0037CAA0(void) {
+s32 script_op_4174A0_3(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkBattleSide *side = g_battle_mgr->sides[op[0]];
     u8 old = side->unk0A;
@@ -1009,14 +1009,14 @@ s32 func_0037CAA0(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037CAA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_3);
 #endif
 
-extern "C" s32 func_0037CDC0(void);
+extern "C" s32 script_op_4174A0_4(void);
 /* Script opcode: puts the operand side's cursor on the stage's entry (unk149) when its flag is
  * set (0x341 + entry, or 0x321 + entry and flag 0x500 while game flags 0x445.. are set), else on
  * the stage's first entry; cursor = entry % 5. */
-s32 func_0037CDC0(void) {
+s32 script_op_4174A0_4(void) {
     s32 flag;
     s32 i;
     s32 cur;
@@ -1060,7 +1060,7 @@ s32 func_0037CDC0(void) {
     return 1;
 }
 
-s32 func_0037CFF0(void) {
+s32 script_op_4174A0_5(void) {
     s8 row = g_battle_mgr->sides[g_script_data.code[g_script_data.pos]]->unk0A;
     s8 page = g_battle_state.vars.stage;
     g_battle_state.vars.unk149 = row + page * 5 - 5;
@@ -1068,7 +1068,7 @@ s32 func_0037CFF0(void) {
     return 1;
 }
 
-s32 func_0037D060(void) {
+s32 script_op_4174A0_6(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = g_battle_state.vars.unk149 * 2;
     g_script_data.pos += (op[i + 1] << 8) | op[i];
@@ -1076,7 +1076,7 @@ s32 func_0037D060(void) {
     return 1;
 }
 
-s32 func_0037D0C0(void) {
+s32 script_op_4174A0_7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if ((func_003189D0(0x445, 2) & 0xFFFF) == 0 && func_00318890(g_battle_state.vars.unk149 + 0x321) != 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
@@ -1087,16 +1087,16 @@ s32 func_0037D0C0(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037D170);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_8);
 
-s32 func_0037D5A0(void) {
+s32 script_op_4174A0_9(void) {
     g_battle_state.vars.unk149 = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
 }
 
 #ifdef NON_MATCHING
-s32 func_0037D5E0(void) {
+s32 script_op_4174A0_10(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = g_battle_state.vars.stage * 2;
 
@@ -1105,11 +1105,11 @@ s32 func_0037D5E0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037D5E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_10);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_0037D650(void) {
+s32 script_op_4174A0_11(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     g_chance[0].percent = op[0];
     g_chance[1].percent = op[1];
@@ -1127,11 +1127,11 @@ s32 func_0037D650(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037D650);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_11);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_0037D7B0(void) {
+s32 script_op_4174A0_12(void) {
     s32 i;
     D_005051B0[0] = 0;
     D_005051B0[1] = 0;
@@ -1173,21 +1173,21 @@ s32 func_0037D7B0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037D7B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_12);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037D990);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_13);
 
-s32 func_0037E3D0(void) {
+s32 script_op_4174A0_14(void) {
     D_005051C4 += 1;
     return 1;
 }
 
-s32 func_0037E3F0(void) {
+s32 script_op_4174A0_15(void) {
     D_005051C4 = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_0037E430);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_16);
 

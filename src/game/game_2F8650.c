@@ -24,22 +24,22 @@ u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 extern u8 D_0049BB58;
 extern u8 D_0049BB60;
 extern u16 D_0049BB68;
-s32 func_002F8650(void); s32 func_002F8760(void); s32 func_002F8870(void); s32 func_002F88F0(void);
-s32 func_002F8950(void); s32 func_002F8A50(void); s32 func_002F8B20(void); s32 func_002F8B90(void);
-s32 func_002F8C10(void); s32 func_002F8E10(void); s32 func_002F8F60(void); s32 func_002F9020(void);
-s32 func_002F9210(void); s32 func_002F9360(void); s32 func_002F93C0(void); s32 func_002F9520(void);
-s32 func_002F9530(void); s32 func_002F9540(void); s32 func_002F9550(void); s32 func_002F9560(void);
-s32 func_002F9570(void); s32 func_002F9580(void); s32 func_002F9590(void); s32 func_002F95A0(void);
-s32 func_002F95B0(void); s32 func_002F95C0(void); s32 func_002F95D0(void); s32 func_002F95E0(void);
-s32 func_002F95F0(void); s32 func_002F9600(void); s32 func_002F9610(void); s32 func_002F9620(void);
-s32 func_002F9630(void); s32 func_002F9640(void); s32 func_002F9650(void); s32 func_002F9660(void);
-s32 func_002F9670(void); s32 func_002F9680(void); s32 func_002F9690(void); s32 func_002F96A0(void);
-s32 func_002F96B0(void); s32 func_002F96C0(void); s32 func_002F96D0(void); s32 func_002F96E0(void);
-s32 func_002F96F0(void); s32 func_002F9700(void); s32 func_002F9710(void); s32 func_002F97A0(void);
-s32 func_002F97B0(void); s32 func_002F97C0(void); s32 func_002F97D0(void); s32 func_002F97E0(void);
-s32 func_002F97F0(void); s32 func_002F9800(void); s32 func_002F9810(void); s32 func_002F9820(void);
-s32 func_002F9830(void); s32 func_002F9840(void); s32 func_002F9850(void); s32 func_002F9860(void);
-s32 func_002F9870(void); s32 func_002F9880(void); s32 func_002F9890(void);
+s32 script_op_416100_0(void); s32 script_op_416100_1(void); s32 script_op_416100_2(void); s32 script_op_416100_3(void);
+s32 script_op_416100_4(void); s32 script_op_416100_5(void); s32 script_op_416100_6(void); s32 script_op_416100_7(void);
+s32 script_op_416100_8(void); s32 script_op_416100_9(void); s32 script_op_416100_10(void); s32 script_op_416100_11(void);
+s32 script_op_416100_12(void); s32 script_op_416100_13(void); s32 script_op_416100_14(void); s32 script_op_416100_15(void);
+s32 script_op_416100_16(void); s32 script_op_416100_17(void); s32 script_op_416100_18(void); s32 script_op_416100_19(void);
+s32 script_op_416100_20(void); s32 script_op_416100_21(void); s32 script_op_416100_22(void); s32 script_op_416100_23(void);
+s32 script_op_416100_24(void); s32 script_op_416100_25(void); s32 script_op_416100_26(void); s32 script_op_416100_27(void);
+s32 script_op_416100_28(void); s32 script_op_416100_29(void); s32 script_op_416100_30(void); s32 script_op_416100_31(void);
+s32 script_op_416100_32(void); s32 script_op_416100_33(void); s32 script_op_416100_34(void); s32 script_op_416100_35(void);
+s32 script_op_416100_36(void); s32 script_op_416100_37(void); s32 script_op_416100_38(void); s32 script_op_416100_39(void);
+s32 script_op_416100_40(void); s32 script_op_416100_41(void); s32 script_op_416100_42(void); s32 script_op_416100_43(void);
+s32 script_op_416100_44(void); s32 script_op_416100_45(void); s32 script_op_416100_46(void); s32 script_op_416100_47(void);
+s32 script_op_416100_48(void); s32 script_op_416100_49(void); s32 script_op_416100_50(void); s32 script_op_416100_51(void);
+s32 script_op_416100_52(void); s32 script_op_416100_53(void); s32 script_op_416100_54(void); s32 script_op_416100_55(void);
+s32 script_op_416100_56(void); s32 script_op_416100_57(void); s32 script_op_416100_58(void); s32 script_op_416100_59(void);
+s32 script_op_416100_60(void); s32 script_op_416100_61(void); s32 script_op_416100_62(void);
 
 void func_0014F610(void *p);
 s32 func_002B17D0(s32 arg0, s32 arg1, s32 arg2);
@@ -66,7 +66,7 @@ s32 actor_resolve_code(u8 arg0, s32 arg1);
 
 }
 
-s32 func_002F8650(void) {
+s32 script_op_416100_0(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 a = (u16)((op[2] << 8) | op[1]);
     s32 b = (u16)((op[4] << 8) | op[3]);
@@ -85,7 +85,7 @@ s32 func_002F8650(void) {
 }
 
 #ifdef NON_MATCHING
-s32 func_002F8760(void) {
+s32 script_op_416100_1(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 x = (s16)((op[2] << 8) | op[1]);
     s32 y = (s16)((op[4] << 8) | op[3]);
@@ -100,10 +100,10 @@ s32 func_002F8760(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F8760);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_1);
 #endif
 
-s32 func_002F8870(void) {
+s32 script_op_416100_2(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
 
@@ -114,14 +114,14 @@ s32 func_002F8870(void) {
     return 1;
 }
 
-s32 func_002F88F0(void) {
+s32 script_op_416100_3(void) {
     func_00305D00(g_battle_mgr, script_resolve_ref(g_script_data.code[g_script_data.pos]));
     g_script_data.pos += 1;
     return 1;
 }
 
 #ifdef NON_MATCHING
-s32 func_002F8950(void) {
+s32 script_op_416100_4(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 id = script_resolve_ref(op[0]);
     s32 x = (op[2] << 8) | op[1];
@@ -133,11 +133,11 @@ s32 func_002F8950(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F8950);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_4);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_002F8A50(void) {
+s32 script_op_416100_5(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 a = (u64)op[1];
     s32 b = (u16)(op[2] | (op[3] << 8));
@@ -151,10 +151,10 @@ s32 func_002F8A50(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F8A50);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_5);
 #endif
 
-s32 func_002F8B20(void) {
+s32 script_op_416100_6(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(g_script_data.code[g_script_data.pos])];
 
     if (obj != NULL) {
@@ -164,7 +164,7 @@ s32 func_002F8B20(void) {
     return 1;
 }
 
-s32 func_002F8B90(void) {
+s32 script_op_416100_7(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 a = op[1];
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
@@ -179,7 +179,7 @@ s32 func_002F8B90(void) {
 
 #ifdef NON_MATCHING
 /* Copies side op[0]'s record over side op[1]'s. */
-s32 func_002F8C10(void) {
+s32 script_op_416100_8(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkBattleSide *src = g_battle_mgr->sides[(u8)script_resolve_ref(op[0])];
     UnkBattleSide *dst = g_battle_mgr->sides[(u8)script_resolve_ref(op[1])];
@@ -189,7 +189,7 @@ s32 func_002F8C10(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F8C10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_8);
 #endif
 
 UnkSideCell &UnkSideCell::operator=(const UnkSideCell &o) {
@@ -203,7 +203,7 @@ UnkSideCell &UnkSideCell::operator=(const UnkSideCell &o) {
 
 #ifdef NON_MATCHING
 /* Moves the objects first..last by (dx, dy) from their positions. */
-s32 func_002F8E10(void) {
+s32 script_op_416100_9(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 c = (u16)(op[6] | (op[7] << 8));
     s32 last = op[1];
@@ -223,10 +223,10 @@ s32 func_002F8E10(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F8E10);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_9);
 #endif
 
-s32 func_002F8F60(void) {
+s32 script_op_416100_10(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 a = (u16)(op[1] | (op[2] << 8)) << 16;
     s32 b = (s8)op[3];
@@ -242,7 +242,7 @@ s32 func_002F8F60(void) {
 
 /* Places object op[0] at (x, y) relative to object op[1]: the low and high nibbles of op[2]
  * pick the anchor on each axis (1 and 2: two edges). */
-s32 func_002F9020(void) {
+s32 script_op_416100_11(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 ox = (s16)(op[3] | (op[4] << 8));
     s32 oy = (s16)(op[5] | (op[6] << 8));
@@ -286,7 +286,7 @@ s32 func_002F9020(void) {
 }
 
 #ifdef NON_MATCHING
-s32 func_002F9210(void) {
+s32 script_op_416100_12(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 minX = (u16)(op[1] | (op[2] << 8));
     s32 minY = (u16)(op[3] | (op[4] << 8));
@@ -310,10 +310,10 @@ s32 func_002F9210(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", func_002F9210);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_12);
 #endif
 
-s32 func_002F9360(void) {
+s32 script_op_416100_13(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     script_set_ref(battle_find_free_obj(), op[0]);
@@ -321,7 +321,7 @@ s32 func_002F9360(void) {
     return 1;
 }
 
-s32 func_002F93C0(void) {
+s32 script_op_416100_14(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 kind;
     s32 x, y, c, d;
@@ -346,132 +346,132 @@ s32 func_002F93C0(void) {
     return 1;
 }
 
-s32 func_002F9520(void) {
+s32 script_op_416100_15(void) {
     return 1;
 }
 
-s32 func_002F9530(void) {
+s32 script_op_416100_16(void) {
     return 1;
 }
 
-s32 func_002F9540(void) {
+s32 script_op_416100_17(void) {
     return 1;
 }
 
-s32 func_002F9550(void) {
+s32 script_op_416100_18(void) {
     return 1;
 }
 
-s32 func_002F9560(void) {
+s32 script_op_416100_19(void) {
     return 1;
 }
 
-s32 func_002F9570(void) {
+s32 script_op_416100_20(void) {
     return 1;
 }
 
-s32 func_002F9580(void) {
+s32 script_op_416100_21(void) {
     return 1;
 }
 
-s32 func_002F9590(void) {
+s32 script_op_416100_22(void) {
     return 1;
 }
 
-s32 func_002F95A0(void) {
+s32 script_op_416100_23(void) {
     return 1;
 }
 
-s32 func_002F95B0(void) {
+s32 script_op_416100_24(void) {
     return 1;
 }
 
-s32 func_002F95C0(void) {
+s32 script_op_416100_25(void) {
     return 1;
 }
 
-s32 func_002F95D0(void) {
+s32 script_op_416100_26(void) {
     return 1;
 }
 
-s32 func_002F95E0(void) {
+s32 script_op_416100_27(void) {
     return 1;
 }
 
-s32 func_002F95F0(void) {
+s32 script_op_416100_28(void) {
     return 1;
 }
 
-s32 func_002F9600(void) {
+s32 script_op_416100_29(void) {
     return 1;
 }
 
-s32 func_002F9610(void) {
+s32 script_op_416100_30(void) {
     return 1;
 }
 
-s32 func_002F9620(void) {
+s32 script_op_416100_31(void) {
     return 1;
 }
 
-s32 func_002F9630(void) {
+s32 script_op_416100_32(void) {
     return 1;
 }
 
-s32 func_002F9640(void) {
+s32 script_op_416100_33(void) {
     return 1;
 }
 
-s32 func_002F9650(void) {
+s32 script_op_416100_34(void) {
     return 1;
 }
 
-s32 func_002F9660(void) {
+s32 script_op_416100_35(void) {
     return 1;
 }
 
-s32 func_002F9670(void) {
+s32 script_op_416100_36(void) {
     return 1;
 }
 
-s32 func_002F9680(void) {
+s32 script_op_416100_37(void) {
     return 1;
 }
 
-s32 func_002F9690(void) {
+s32 script_op_416100_38(void) {
     return 1;
 }
 
-s32 func_002F96A0(void) {
+s32 script_op_416100_39(void) {
     return 1;
 }
 
-s32 func_002F96B0(void) {
+s32 script_op_416100_40(void) {
     return 1;
 }
 
-s32 func_002F96C0(void) {
+s32 script_op_416100_41(void) {
     return 1;
 }
 
-s32 func_002F96D0(void) {
+s32 script_op_416100_42(void) {
     return 1;
 }
 
-s32 func_002F96E0(void) {
+s32 script_op_416100_43(void) {
     return 1;
 }
 
-s32 func_002F96F0(void) {
+s32 script_op_416100_44(void) {
     return 1;
 }
 
-s32 func_002F9700(void) {
+s32 script_op_416100_45(void) {
     return 1;
 }
 
 /* Jumps by the signed 16-bit offset at op[1] if object op[0] exists. */
-s32 func_002F9710(void) {
+s32 script_op_416100_46(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (g_battle_mgr->objs[op[0]] != NULL) {
@@ -483,70 +483,70 @@ s32 func_002F9710(void) {
     return 1;
 }
 
-s32 func_002F97A0(void) {
+s32 script_op_416100_47(void) {
     return 1;
 }
 
-s32 func_002F97B0(void) {
+s32 script_op_416100_48(void) {
     return 1;
 }
 
-s32 func_002F97C0(void) {
+s32 script_op_416100_49(void) {
     return 1;
 }
 
-s32 func_002F97D0(void) {
+s32 script_op_416100_50(void) {
     return 1;
 }
 
-s32 func_002F97E0(void) {
+s32 script_op_416100_51(void) {
     return 1;
 }
 
-s32 func_002F97F0(void) {
+s32 script_op_416100_52(void) {
     return 1;
 }
 
-s32 func_002F9800(void) {
+s32 script_op_416100_53(void) {
     return 1;
 }
 
-s32 func_002F9810(void) {
+s32 script_op_416100_54(void) {
     return 1;
 }
 
-s32 func_002F9820(void) {
+s32 script_op_416100_55(void) {
     return 1;
 }
 
-s32 func_002F9830(void) {
+s32 script_op_416100_56(void) {
     return 1;
 }
 
-s32 func_002F9840(void) {
+s32 script_op_416100_57(void) {
     return 1;
 }
 
-s32 func_002F9850(void) {
+s32 script_op_416100_58(void) {
     return 1;
 }
 
-s32 func_002F9860(void) {
+s32 script_op_416100_59(void) {
     return 1;
 }
 
-s32 func_002F9870(void) {
+s32 script_op_416100_60(void) {
     return 1;
 }
 
-s32 func_002F9880(void) {
+s32 script_op_416100_61(void) {
     return 1;
 }
 
 /* Multi-step opcode (step D_0048FD90): loads the models of 16 card records into the 2D layer's
  * slots 0x34-0x43, one per pass. Returns 0x80 while waiting, 0 to run the opcode again, 1 when
  * done. */
-s32 func_002F9890(void) {
+s32 script_op_416100_62(void) {
     s32 handle = g_script_data.regs[0].w;
     void *data;
     s32 key;

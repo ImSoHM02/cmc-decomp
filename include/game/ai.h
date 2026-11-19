@@ -43,9 +43,9 @@ typedef struct UnkAIParam {
     /* 0x03 */ u8 level;
     /* 0x04 */ u8 arg;
     /* 0x05 */ u8 byte5;
-    /* 0x06 */ s8 x; /* the anchor cell (func_002E61A0) */
+    /* 0x06 */ s8 x; /* the anchor cell (script_op_415E80_2) */
     /* 0x07 */ s8 z;
-    /* 0x08 */ u8 counts; /* func_002E6560 moves the low nibble to the high one */
+    /* 0x08 */ u8 counts; /* script_op_415E80_7 moves the low nibble to the high one */
     /* 0x09 */ u8 byte9; /* the two order lists' counts, one nibble each (script_op_ai_list_add) */
     /* 0x0A */ u8 orders[2][8]; /* the two order lists (script_op_ai_list_add) */
     /* 0x1A */ u8 values[2][8];

@@ -95,7 +95,7 @@ Also tested: 3.0b22-011126/-020123/-020716 in the `ps2_compilers` bundle are byt
 ### Carried state and repeatability
 
 - Carried state: in one `mwccps2` run that compiles several files, the first call to a runtime helper taking `a0`/`a1` (double multiply or compare, 64-bit multiply or divide, `dptoli`) makes every later helper call treat `a0`/`a1` as in use. Present in 2.3-991202, 2.3.3, 2.4, 3.0-011126; absent in 3.0b38, 3.0b52, 3.0.3. Only code changes. Found first by the Duelists of the Roses decomp (`kira-502/dotr-decomp`, CC0) (carry1, warm1; CI "Carried state"). Many. The build reproduces it per unit with `config/warm_files.txt` (section 12).
-- 2.3 is not quite repeatable: about 1 compile in 100 schedules a tie the other way (`func_003823D0` in `game_37E970`), independent of the path (pathdep1; MN 7). Few, but real.
+- 2.3 is not quite repeatable: about 1 compile in 100 schedules a tie the other way (`script_op_4594B0_6` in `game_37E970`), independent of the path (pathdep1; MN 7). Few, but real.
 - 2.3 and 3.0 accept `-M` with the same flags, which `cc.py` uses for header dependencies (BU). Many.
 
 ## 5. The game compiler (reconstructed 2.3-991202)
@@ -192,7 +192,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 ### 5.9 Loops
 
 - Strength reduction: the game reduces in call-free loops and in some loops with a call; where it recomputes `i * size` each pass, an unsigned index (`a[(u32)i]`, or a shared accessor taking `u32`) stops 2.3's reduction (ind1, from the Monster Hunter 2 decomp, CC0; cpatch10). Difference 3 remainder (byte offset `addu base, off`) is open. Many.
-- Invariants: closed for loops with a call (cpatch8) and for pointer loads in loops with no store (cpatch9). A narrow local the game never re-extends in such a loop was an `int` (`func_002FAD90`). 2.3's back-end pass skips loops over 100 instructions (3.0: 200); the game keeps 100 (cpatch9). Many.
+- Invariants: closed for loops with a call (cpatch8) and for pointer loads in loops with no store (cpatch9). A narrow local the game never re-extends in such a loop was an `int` (`script_op_416240_5`). 2.3's back-end pass skips loops over 100 instructions (3.0: 200); the game keeps 100 (cpatch9). Many.
 - Unrolling: 2.3 has no unroller; the game unrolls by 8 and fully unrolls 8 stores as 3.0's `IRO_LoopUnroller` does (difference 16; kdsurvey1). A port would be a whole IR pass. Many.
 
 ### 5.10 Floats
@@ -208,7 +208,7 @@ Numbers as in MN 2 "Known compiler differences"; rows in HF cite them as `kind: 
 
 | N | Shape | State | Rows |
 |---|---|---|---|
-| 1 | narrow compares | closed by `pcrel` except `func_0038B4C0`-like `==` and the switch-bias split | 11 |
+| 1 | narrow compares | closed by `pcrel` except `script_op_459650_18`-like `==` and the switch-bias split | 11 |
 | 2, 5, 7, 8, 9, 28, 31, 32 | multiply-add, epilogue `nop`s, `fptosi`, HI/LO, compare register, `k`, invariants, load hoist | closed by patches | 29 cite 7, 14 cite 9 (rows not rechecked) |
 | 3 | loop induction, byte offset | open | 22 |
 | 4 | short-loop padding | closed; long-loop `nop`s open | 3 |
@@ -287,7 +287,7 @@ Every Alchemy file compiles to identical objects with both (unify1); b52 is the 
 - The `p2alignl 3` directive aligns every label at `-O4,p` (no loop-weight test) and is off at `-O4,s` (kd33). No carried state (warm1).
 - A CSE merges two loads only of the same type: a const accessor beside a plain read keeps two loads (refs1, DW4_Decomp CC0). Few.
 - A member read straight into a bit test (`_m & (1 << i)`) gives the `and` the member load's register; the same read into a named local first (`int m = _m;` then `m & (1 << i)`) gives it the shift's, as the commutative-operand rule predicts (tagref2, `init__23igPsx2ControllerManagerFP8igWindow`). Few.
-- Take-over tag bytes: an `igNewRef<T>` tag sits below the caller's call temporaries, a written-out `igTakeReference()` above them; a tagged `instantiate(pool, igTakeReference())` adds its own byte (and can be what a frame 16 bytes short is missing) (tagref2, `func_0021CA90`). Few.
+- Take-over tag bytes: an `igNewRef<T>` tag sits below the caller's call temporaries, a written-out `igTakeReference()` above them; a tagged `instantiate(pool, igTakeReference())` adds its own byte (and can be what a frame 16 bytes short is missing) (tagref2, `ig_resolve_opened_file_name`). Few.
 - Frame: see 5.5.
 
 ## 8. Alchemy (Intrinsic Alchemy v3.0, built 2004-06-14)

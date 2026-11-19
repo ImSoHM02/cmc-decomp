@@ -721,7 +721,7 @@ void card_save_reset(void) {
     card_sum_write((SaveChecksum *)&g_save_image, (u16 *)&g_save_image, sizeof(SaveImage));
 }
 
-/* Returns the game clock D_00493380; func_002F3180 stores it in the battle state's 0x158 word
+/* Returns the game clock D_00493380; script_op_415F80_5 stores it in the battle state's 0x158 word
  * (D_0048FF38) as the save's time stamp. */
 s64 card_save_time(void) {
     return D_00493380;
@@ -748,7 +748,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_sum_write);
 
 /* The play-time clock lives in the battle state: 0x182 is its state (0 stopped, 1 running, 2 full
  * at 99:59:59), 0x183-0x185 the hours, minutes and seconds, which func_002B6C80 advances every 30
- * frames while the state is 1 and func_002F3180 copies to the save entry's bytes 0x0B-0x0D.
+ * frames while the state is 1 and script_op_415F80_5 copies to the save entry's bytes 0x0B-0x0D.
  * This one sets the clock to zero and stops it. */
 void card_play_time_reset(void) {
     g_battle_state.vars.unk182 = 0;
@@ -771,7 +771,7 @@ void card_play_time_stop(void) {
     }
 }
 
-/* The status func_002F3180 and func_002F3DA0 store in a save entry's byte 0x06 for a card record;
+/* The status script_op_415F80_5 and script_op_415F80_6 store in a save entry's byte 0x06 for a card record;
  * this build always returns 1 (perhaps a stubbed validity check). */
 s32 card_record_status(UnkCardRecord *record) {
     return 1;
