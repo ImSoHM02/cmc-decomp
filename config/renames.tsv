@@ -1983,3 +1983,27 @@ vfuncF0__19igPsx2VisualContextFv	getIndexArray__19igPsx2VisualContextFv	function
 vfuncF0__22igTransformSequence1_5Fl	setKeyframeTimeOffset__22igTransformSequence1_5Fl	function	namefill2	whole body `jr $ra ; sd $a1, 0x50($a0)` sets igTransformSequence1_5::_keyframeTimeOffset (long, 0x50); C++ body
 vfuncF8__22igTransformSequence1_5Fl	setAnimationDuration__22igTransformSequence1_5Fl	function	namefill2	whole body `jr $ra ; sd $a1, 0x58($a0)` sets igTransformSequence1_5::_animationDuration (long, 0x58); C++ body
 vfuncFC__22igTransformSequence1_5Fv	getAnimationDuration__22igTransformSequence1_5Fv	function	namefill2	whole body `jr $ra ; ld $v0, 0x58($a0)` gets igTransformSequence1_5::_animationDuration (long, 0x58); C++ body
+# read8, 2026-11-20
+UnkIntNode	IntNode	type	read8	the int list's 12-byte node: value, previous, next (game6's handbook 3.10)
+UnkIntList	IntList	type	read8	list of IntNode values: first node and count; ctor/dtor/append/get in game_341B00
+func_00341B60	intnode_delete_tail	function	read8	deletes every node after this one (recursive on next), clears next; differs from game6's intlist_node_clear, which it does not only clear
+func_00341C20	__dl__7IntNodeFPv	function	read8	the node's operator delete (frees through func_0014F780); called after the node fields are zeroed
+func_00341CB0	intlist_append	function	read8	game6 proposal kept: walks to the last node, links a new 12-byte node, returns the new count
+func_00341D70	intlist_get	function	read8	game6 proposal kept: value of node index, -1 past the end
+D_004163C0	g_msg_field_handlers	data	read8	21 handlers func_00306850 calls for message code 0x10, indexed by the code's byte 2, each appending the field's bytes
+D_00417200	g_battle_screen_ops	data	read8	handlers func_0037B090 calls by g_script_subop with (slot buffer 0x3888, cleared text buffer 0x3988, script operands)
+D_00503378	g_command_menu_entries	data	read8	bits of the command menu entries func_00342090 offers (4..0x400)
+D_00503370	g_command_menu_count	data	read8	number of entries in g_command_menu_entries; sizes the menu window
+func_00341E40	msg_field_save_entries	function	read8	four save entries of the side (base + save slot * 3): number, then two bytes or 0xF0 when unused
+func_00341FF0	msg_field_panel_size	function	read8	the side's text window width and height (s16 positions << 8 / 32 and / 8)
+func_00342090	msg_field_command_menu	function	read8	handbook gamebig5: builds the selected actor's command menu bytes
+func_00342700	msg_field_side	function	read8	code 0x40 or 0x41 by g_battle_state.vars.side
+func_00342760	msg_field_cursor_element	function	read8	element glyph of the cursor index, then index + 0x20
+func_003427C0	msg_field_target_gauge	function	read8	D_004FE0E0.target: owner mark 0x22/0x24, bar value * 0x1400 / max, value and max in 4 digits
+func_00342890	msg_field_attacker_gauge	function	read8	same as func_003427C0 for D_004FE0E0.attacker
+func_00342960	msg_field_element_table	function	read8	eight element glyphs, each with its 3-digit value from row vars.unk14E of D_004206D0
+func_003429F0	msg_field_cell_elements	function	read8	eight element glyphs with 3-digit values from the D_0041BE60 row of the cell at (D_004FE920, D_004FE922)
+func_00342A90	msg_field_cursor_cell	function	read8	the cell coordinates D_004FE920, D_004FE922 as two numbers (func_0036A5B0 takes them as x, y)
+func_003431A0	msg_field_card_slot	function	read8	memory-card screen: codes from g_card_manager.port and saveSlot (0x220 + slot), other offsets at the first (0) and last (8) slot
+func_00349960	script_op_framed_box	function	read8	entry of g_battle_screen_ops: framed box of the operands' size centred on the screen, then kind byte and text number
+func_00349C20	script_op_box	function	read8	entry of g_battle_screen_ops: box of the operands' size (rounded up to 8) centred on the screen

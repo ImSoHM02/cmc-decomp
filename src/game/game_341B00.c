@@ -6,10 +6,13 @@
 #include "game/cardman.h"
 #include "game/layer2d.h"
 
-/* Battle-screen file: an int list (0x341B00-func_00341D70), then the builders of the
- * command packets the battle screens send (func_00341DC0 on). A packet is a text buffer
- * (MsgBuf, game/message.h): a byte stream with a read position at 0x00 and a write
- * position at 0x04; msg_buf_put_u16 (a u16),
+/* Battle-screen file: an int list (0x341B00-func_00341D70), then the handlers that fill the
+ * battle screens' message buffers. func_00341DC0-func_00343610 are the table D_004163C0,
+ * which func_00306850 calls for message code 0x10 (byte 2 picks the handler) to append a
+ * field's bytes; func_00343AF0 on are the first entries of D_00417200, which func_0037B090
+ * calls by g_script_subop with a battle-screen slot's buffer, its text buffer and the
+ * script operands. A buffer is a MsgBuf (game/message.h): a byte stream with a read
+ * position at 0x00 and a write position at 0x04; msg_buf_put_u16 (a u16),
  * msg_buf_put_u32 (a number) and msg_buf_put_digits (a value of n digits) append to it.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -87,7 +90,7 @@ UnkIntList *__ct__10UnkIntListFv(UnkIntList *list);
 UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags);
 s32 func_00341CB0(UnkIntList *list, s32 value);
 s32 func_00341D70(UnkIntList *list, s32 index);
-void func_00341DC0(MsgBuf *pkt, u8 *arg1);
+void func_00341DC0(MsgBuf *pkt, u8 *op);
 void func_00341E40(MsgBuf *pkt);
 void func_00341FF0(MsgBuf *pkt);
 void func_00342700(MsgBuf *pkt);
@@ -146,6 +149,7 @@ UnkIntNode::~UnkIntNode() {
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", __dt__10UnkIntNodeFv);
 #endif
 
+/* Deletes every node after this one (recursing through next) and clears next. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00341B60);
 
 /* The node's operator delete. */
@@ -153,6 +157,7 @@ void func_00341C20(void *p) {
     func_0014F780(p);
 }
 
+/* The list's constructor: no nodes, count 0. Returns the list. */
 UnkIntList *__ct__10UnkIntListFv(UnkIntList *list) {
     list->head = 0;
     list->count = 0;
@@ -222,14 +227,17 @@ s32 func_00341D70(UnkIntList *list, s32 index) {
     return node->value;
 }
 
-void func_00341DC0(MsgBuf *pkt, u8 *arg1) {
-    if (arg1[3] == 0) {
+/* Field: text 1 or 2 of message group 1, by byte 3 of the field's code. */
+void func_00341DC0(MsgBuf *pkt, u8 *op) {
+    if (op[3] == 0) {
         msg_buf_put_text(pkt, msg_get(g_battle_mgr->msgs, 1, 1, 0));
     } else {
         msg_buf_put_text(pkt, msg_get(g_battle_mgr->msgs, 1, 2, 0));
     }
 }
 
+/* Field: the side's four save entries (base + save slot * 3): each entry's number, then two
+ * bytes from the entry or 0xF0 when the entry is unused. The side is the next byte read. */
 void func_00341E40(MsgBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
     s32 base;
@@ -263,6 +271,7 @@ void func_00341E40(MsgBuf *pkt) {
     }
 }
 
+/* Field: the size of the side's text window, width / 32 and height / 8 in 8.8 fixed point. */
 void func_00341FF0(MsgBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
     MsgWindow *unit = battle_mgr_get_panel(g_battle_mgr, g_battle_mgr->objs[side]);
@@ -380,6 +389,7 @@ extern "C" void func_00342090(MsgBuf *pkt) {
     layer2d_unit_delete(&unit, 0);
 }
 
+/* Field: code 0x40 or 0x41 for the side to play. */
 void func_00342700(MsgBuf *pkt) {
     if (g_battle_state.vars.side == 0) {
         msg_buf_put_u16(pkt, 0x40);
@@ -388,10 +398,12 @@ void func_00342700(MsgBuf *pkt) {
     }
 }
 
+/* Field: the cursor index + 0x30 as a u16 (what the code stands for is not known). */
 void func_00342740(MsgBuf *pkt) {
     msg_buf_put_u16(pkt, g_battle_mgr->cursor->index + 0x30);
 }
 
+/* Field: the element glyph of the cursor index, then the index + 0x20. */
 void func_00342760(MsgBuf *pkt) {
     u8 index = g_battle_mgr->cursor->index;
 
@@ -399,10 +411,13 @@ void func_00342760(MsgBuf *pkt) {
     msg_buf_put_u16(pkt, index + 0x20);
 }
 
+/* Field: the cursor index + 0x28 as a u16. */
 void func_003427A0(MsgBuf *pkt) {
     msg_buf_put_u16(pkt, g_battle_mgr->cursor->index + 0x28);
 }
 
+/* Field: a gauge for the target actor: owner mark 0x22 or 0x24, the bar length
+ * (value * 0x1400 / maximum, value at info 0x08, maximum at 0x138), then both in 4 digits. */
 void func_003427C0(MsgBuf *pkt) {
     UnkActor *state = D_004FE0E0.target;
 
@@ -416,6 +431,7 @@ void func_003427C0(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, state->unk138, 4);
 }
 
+/* Field: func_003427C0's gauge for the attacking actor. */
 void func_00342890(MsgBuf *pkt) {
     UnkActor *state = D_004FE0E0.attacker;
 
@@ -429,6 +445,8 @@ void func_00342890(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, state->unk138, 4);
 }
 
+/* Field: the eight element glyphs, each with its 3-digit value from row vars.unk14E of
+ * D_004206D0. */
 void func_00342960(MsgBuf *pkt) {
     s32 i;
 
@@ -438,6 +456,8 @@ void func_00342960(MsgBuf *pkt) {
     }
 }
 
+/* Field: the eight element glyphs, each with its 3-digit value from the D_0041BE60 row that
+ * func_0036A5B0 gives for the cell at (D_004FE920, D_004FE922). */
 void func_003429F0(MsgBuf *pkt) {
     s32 i;
 
@@ -447,11 +467,14 @@ void func_003429F0(MsgBuf *pkt) {
     }
 }
 
+/* Field: the cell coordinates D_004FE920 and D_004FE922 as two numbers. */
 void func_00342A90(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, D_004FE920);
     msg_buf_put_u32(pkt, D_004FE922);
 }
 
+/* Field: the element glyph of the current player's first actor (code 0 or 0x10), then the
+ * player's byte at 0x14 in 3 digits. */
 void func_00342AD0(MsgBuf *pkt) {
     s32 player = D_00503230.current == 0 ? 0 : 1;
     UnkActor *rec;
@@ -465,12 +488,14 @@ void func_00342AD0(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_battle_state.players[player].unk14, 3);
 }
 
+/* Field: three numbers of player 0 (0x0E, 0x02, 0x0C). */
 void func_00342BC0(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, g_battle_state.players[0].unk0E);
     msg_buf_put_u32(pkt, g_battle_state.players[0].unk02);
     msg_buf_put_u32(pkt, g_battle_state.players[0].unk0C);
 }
 
+/* Field: the number at 0x02 of the side to play. */
 void func_00342C10(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, g_battle_state.players[g_battle_state.vars.side].unk02);
 }
@@ -543,6 +568,7 @@ void func_00342ED0(MsgBuf *pkt, u8 *side) {
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342ED0);
 #endif
 
+/* Field: code 0xF22 (0xF24 in game mode 3) and the side's window frame sizes. */
 void func_00343050(MsgBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
     MsgWindow *unit = battle_mgr_get_panel(g_battle_mgr, g_battle_mgr->objs[side]);
@@ -559,6 +585,8 @@ void func_00343050(MsgBuf *pkt) {
     msg_buf_put_u16(pkt, ((unit->width + 0x10) << 8) / 32);
 }
 
+/* Field: the memory-card screen's codes: by game mode and flag 0x490, by card port, then the
+ * save slot (0x220 + slot) and offsets that change at the first and last slot. */
 void func_003431A0(MsgBuf *pkt) {
     u8 side = pkt->data[pkt->readPos++];
 
@@ -621,6 +649,7 @@ void func_003431A0(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343490);
 
+/* Field: the last entry of D_004163C0; builds its text in a new MsgBuf (not studied). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343610);
 
 #ifdef NON_MATCHING
@@ -655,6 +684,7 @@ s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text) {
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343AF0);
 #endif
 
+/* Screen op: the cursor index + 8. Returns 1, like every handler of D_00417200. */
 s32 func_00343C40(MsgBuf *pkt) {
     s32 index = g_battle_mgr->cursor->sindex;
 
@@ -662,6 +692,7 @@ s32 func_00343C40(MsgBuf *pkt) {
     return 1;
 }
 
+/* Screen op: the element glyph of the cursor index and 0x10 + its D_00424270 offset. */
 s32 func_00343C70(MsgBuf *pkt) {
     u8 index = g_battle_mgr->cursor->index;
 
@@ -671,11 +702,13 @@ s32 func_00343C70(MsgBuf *pkt) {
     return 1;
 }
 
+/* Screen op: the cursor index as one byte. */
 s32 func_00343CE0(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = g_battle_mgr->cursor->index;
     return 1;
 }
 
+/* Screen op: from the second cursor, 2 at index 0, 1 at index 5, else 0, 10, index + 11. */
 s32 func_00343D10(MsgBuf *pkt) {
     s32 index = g_battle_mgr->cursor2->index;
 
@@ -691,6 +724,7 @@ s32 func_00343D10(MsgBuf *pkt) {
     return 1;
 }
 
+/* Screen op: the second cursor's value + stage * 5 - 5, one byte. */
 s32 func_00343DB0(MsgBuf *pkt) {
     s32 value = g_battle_mgr->cursor2->value;
 
@@ -698,6 +732,8 @@ s32 func_00343DB0(MsgBuf *pkt) {
     return 1;
 }
 
+/* Screen op: 1 when flag 0x31C + value + stage * 5 is set in game mode 0, else 0; then the
+ * second cursor's value + 0x1E. */
 s32 func_00343E00(MsgBuf *pkt) {
     u16 value = g_battle_mgr->cursor2->value;
 
@@ -710,6 +746,7 @@ s32 func_00343E00(MsgBuf *pkt) {
     return 1;
 }
 
+/* Screen op: two bytes, 5 and 5 in game mode 2, else 0x14 and 0x14. */
 s32 func_00343EC0(MsgBuf *pkt) {
     if ((u16)flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = 5;
@@ -721,6 +758,8 @@ s32 func_00343EC0(MsgBuf *pkt) {
     return 1;
 }
 
+/* Screen op: player 0's element glyphs, then a title centred at x 0x98: the name at
+ * D_00490680 in game mode 2 (copied to text), else text 1 of message group 1. */
 s32 func_00343F60(MsgBuf *pkt, MsgBuf *text) {
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
@@ -743,6 +782,8 @@ s32 func_00343F60(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* Screen op: three bytes for the second cursor's column (value % 5) on this stage, with
+ * flag 0x321 + column + stage * 5 - 5 deciding the first in game mode 0. */
 s32 func_00344110(MsgBuf *pkt) {
     s32 index = g_battle_mgr->cursor2->value % 5;
     s32 flag = index + g_battle_state.vars.stage * 5 - 5;
@@ -763,6 +804,8 @@ s32 func_00344110(MsgBuf *pkt) {
     return 1;
 }
 
+/* Screen op: an element glyph pair and a title centred at x 0x98, for the card D_004242A0
+ * gives for the second cursor's column and stage (player 1's in game mode 2). */
 s32 func_00344260(MsgBuf *pkt, MsgBuf *text) {
     UnkCardData *data;
     UnkBattleCursor *cursor = g_battle_mgr->cursor2;
@@ -798,6 +841,7 @@ s32 func_00344260(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* Screen ops func_003444D0, func_003444F0, func_00344510: one constant u16 each (0x30, 0x13C, 0x34). */
 s32 func_003444D0(MsgBuf *pkt) {
     msg_buf_put_u16(pkt, 0x30);
     return 1;
@@ -813,6 +857,7 @@ s32 func_00344510(MsgBuf *pkt) {
     return 1;
 }
 
+/* Screen op: a width from the menu count of g_actor_set (count * 56 + 0x5C, 400 from 6 on). */
 s32 func_00344530(MsgBuf *pkt) {
     s32 n = g_actor_set.menu.countByte;
 
@@ -830,11 +875,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344CB0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00345060);
 
+/* Screen op: the number at 0x02 of the side to play, 3 digits from glyph 0x70. */
 s32 func_00345340(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0x70, g_battle_state.players[g_battle_state.vars.side].unk02, 3);
     return 1;
 }
 
+/* Screen op: the round number (vars.round) in 2 digits through func_0030AC60. */
 s32 func_00345390(MsgBuf *pkt) {
     func_0030AC60(pkt, g_battle_state.vars.round, 2);
     return 1;
