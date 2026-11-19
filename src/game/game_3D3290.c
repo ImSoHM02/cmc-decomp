@@ -4,10 +4,10 @@
 #include "game/battle.h"
 
 /* The memory card manager (0x3D3290-0x3D4F40, docs/units.md): a queue of up to 32 card commands
- * (func_003D4D00), run one step per call by func_003D37F0. Each command handler is a small
- * state machine over D_0050A250.step: issue the libmc call, then poll mcSync (func_003D33C0), and
- * return 2 when done, 1 to wait, -1 or -2 on an error. The save image at D_00509930 (0x908
- * bytes) and the 0x7940-byte buffer at D_0050A240 carry a 16-bit checksum header. */
+ * (card_queue), run one step per call by card_update. Each command handler is a small
+ * state machine over g_card_manager.step: issue the libmc call, then poll mcSync (card_poll_sync), and
+ * return 2 when done, 1 to wait, -1 or -2 on an error. The save image at g_save_image (0x908
+ * bytes) and the 0x7940-byte buffer at g_card_buffer carry a 16-bit checksum header. */
 
 extern "C" {
 
@@ -27,45 +27,45 @@ int sprintf(char *buf, const char *fmt, ...);
 
 void *func_0014F4C0(u32 size, s32 arg1, s32 align);
 void func_0014F610(void *p);
-s32 func_002B1F70(const char *path, const char *args);
+s32 iop_load_module(const char *path, const char *args);
 u8 *func_002B1EA0(s32 index);
 
-void func_003D3290(void);
-void func_003D3340(void);
-void func_003D3380(void);
-s32 func_003D33C0(void);
-void func_003D37F0(void);
-s32 func_003D3A30(void);
-s32 func_003D3A70(void);
-s32 func_003D3A90(void);
-s32 func_003D3B40(void);
-s32 func_003D3BD0(void);
-s32 func_003D3C80(void);
-s32 func_003D3E00(void);
-s32 func_003D3FC0(void);
-s32 func_003D4410(void);
-s32 func_003D4610(void);
-s32 func_003D4790(void);
-s32 func_003D48A0(void);
-s32 func_003D49B0(void);
-void func_003D4AC0(void);
-s64 func_003D4B70(void);
-void func_003D4B80(UnkSaveSum *sum, u16 *data, s32 size);
-void func_003D4C70(void);
-void func_003D4CA0(void);
-void func_003D4CD0(void);
-s32 func_003D4D00(s32 cmd, s32 arg);
-s32 func_003D4DA0(void);
-void func_003D4DD0(void);
-s32 func_003D4E10(UnkSaveSum *sum, u16 *data, s32 size);
-void func_003D4F10(void);
+void card_init(void);
+void card_buffer_alloc(void);
+void card_buffer_free(void);
+s32 card_poll_sync(void);
+void card_update(void);
+s32 card_cmd_select_port(void);
+s32 card_cmd_clear_port(void);
+s32 card_cmd_get_info(void);
+s32 card_cmd_format(void);
+s32 card_cmd_unformat(void);
+s32 card_cmd_write_save(void);
+s32 card_cmd_read_save(void);
+s32 card_cmd_create(void);
+s32 card_cmd_read_file(void);
+s32 card_cmd_write_file(void);
+s32 card_cmd_read_named(void);
+s32 card_cmd_write_named(void);
+s32 card_cmd_delete_file(void);
+void card_save_reset(void);
+s64 card_save_time(void);
+void card_sum_write(SaveChecksum *sum, u16 *data, s32 size);
+void card_play_time_reset(void);
+void card_play_time_start(void);
+void card_play_time_stop(void);
+s32 card_queue(s32 cmd, s32 arg);
+s32 card_is_idle(void);
+void card_reset(void);
+s32 card_sum_check(SaveChecksum *sum, u16 *data, s32 size);
+void card_queue_clear(void);
 
 extern s64 D_00493380;
 extern u16 D_00509932;
-extern s32 (*D_00424E60[])(void);
-extern s32 D_00424E10[16];
-extern char *D_00424E50[3];
-extern char D_0050A480[];
+extern s32 (*g_card_commands[])(void);
+extern s32 g_card_icon_bg_colors[16];
+extern char *g_card_icon_names[3];
+extern char g_card_icon_sys[];
 extern u16 D_0050A486;
 extern s32 D_0050A48C;
 extern s32 D_0050A490[16];
@@ -76,58 +76,58 @@ extern char D_0050A540[];
 extern char D_0050A584[];
 extern char D_0050A5C4[];
 extern char D_0050A604[];
-extern f32 D_0050A410[12];
-extern f32 D_0050A440[12];
-extern f32 D_0050A470[4];
-extern s32 D_0050A8D0;
-extern u8 *D_0050A8D8;
+extern f32 g_card_icon_light_dirs[12];
+extern f32 g_card_icon_light_colors[12];
+extern f32 g_card_icon_ambient[4];
+extern s32 g_card_icon_index;
+extern u8 *g_card_icon_pack;
 
 }
 
-/* Loads the card modules (func_002B1F70 retries SifLoadModule), starts libmc and resets the
+/* Loads the card modules (iop_load_module retries SifLoadModule), starts libmc and resets the
  * manager. */
-void func_003D3290(void) {
-    func_002B1F70("cdrom0:\\IRX\\MCMAN.IRX;1", NULL);
-    func_002B1F70("cdrom0:\\IRX\\MCSERV.IRX;1", NULL);
+void card_init(void) {
+    iop_load_module("cdrom0:\\IRX\\MCMAN.IRX;1", NULL);
+    iop_load_module("cdrom0:\\IRX\\MCSERV.IRX;1", NULL);
     mcInit();
     mcChangeThreadPriority(100);
-    mcSync(0, NULL, &D_0050A250.lastResult);
-    D_0050A240 = NULL;
-    D_0050A250.fd = -1;
-    D_0050A250.port = -1;
-    D_0050A250.state = 0;
-    D_0050A250.saveSlot = 0;
-    D_0050A250.error = 0;
-    D_0050A250.unk020 = 0;
-    D_0050A250.retry0 = 0;
-    D_0050A250.retry1 = 0;
-    func_003D4F10();
-    func_003D4C70();
+    mcSync(0, NULL, &g_card_manager.lastResult);
+    g_card_buffer = NULL;
+    g_card_manager.fd = -1;
+    g_card_manager.port = -1;
+    g_card_manager.state = 0;
+    g_card_manager.saveSlot = 0;
+    g_card_manager.error = 0;
+    g_card_manager.unk020 = 0;
+    g_card_manager.retry0 = 0;
+    g_card_manager.retry1 = 0;
+    card_queue_clear();
+    card_play_time_reset();
 }
 
 /* Allocates the 0x7940-byte card buffer once. */
-void func_003D3340(void) {
-    if (D_0050A240 == NULL) {
-        D_0050A240 = (UnkCardFile *)func_0014F4C0(sizeof(UnkCardFile), 1, 0x10);
+void card_buffer_alloc(void) {
+    if (g_card_buffer == NULL) {
+        g_card_buffer = (CardFile *)func_0014F4C0(sizeof(CardFile), 1, 0x10);
     }
 }
 
 /* Frees the card buffer. */
-void func_003D3380(void) {
-    if (D_0050A240 != NULL) {
-        if (D_0050A240 != NULL) {
-            func_0014F610(D_0050A240);
+void card_buffer_free(void) {
+    if (g_card_buffer != NULL) {
+        if (g_card_buffer != NULL) {
+            func_0014F610(g_card_buffer);
         }
-        D_0050A240 = NULL;
+        g_card_buffer = NULL;
     }
 }
 
 #ifdef NON_MATCHING
 /* Polls the running libmc call: 0 while it runs, 1 when none was started; when it has
- * finished, turns its result into an error code in D_0050A250.error (or keeps the opened file in
- * D_0050A250.fd) and returns -1 on an error, 1 otherwise. */
-s32 func_003D33C0(void) {
-    s32 done = mcSync(1, &D_0050A250.lastCmd, &D_0050A250.lastResult);
+ * finished, turns its result into an error code in g_card_manager.error (or keeps the opened file in
+ * g_card_manager.fd) and returns -1 on an error, 1 otherwise. */
+s32 card_poll_sync(void) {
+    s32 done = mcSync(1, &g_card_manager.lastCmd, &g_card_manager.lastResult);
 
     if (done == 0) {
         return 0;
@@ -135,99 +135,99 @@ s32 func_003D33C0(void) {
     if (done == -1) {
         return 1;
     }
-    switch (D_0050A250.lastCmd) {
+    switch (g_card_manager.lastCmd) {
     case 1:
-        if (D_0050A250.type[D_0050A250.port] == 0 || D_0050A250.lastResult < -10) {
-            D_0050A250.error = 10;
-        } else if (D_0050A250.type[D_0050A250.port] != 2) {
-            D_0050A250.error = 9;
-        } else if (D_0050A250.lastResult == -1) {
-            D_0050A250.error = 1;
-        } else if (D_0050A250.format[D_0050A250.port] == 0 || D_0050A250.lastResult == -2) {
-            D_0050A250.error = 7;
+        if (g_card_manager.type[g_card_manager.port] == 0 || g_card_manager.lastResult < -10) {
+            g_card_manager.error = 10;
+        } else if (g_card_manager.type[g_card_manager.port] != 2) {
+            g_card_manager.error = 9;
+        } else if (g_card_manager.lastResult == -1) {
+            g_card_manager.error = 1;
+        } else if (g_card_manager.format[g_card_manager.port] == 0 || g_card_manager.lastResult == -2) {
+            g_card_manager.error = 7;
         }
         break;
     case 16:
     case 17:
-        if (D_0050A250.lastResult != 0) {
-            D_0050A250.error = 12;
+        if (g_card_manager.lastResult != 0) {
+            g_card_manager.error = 12;
         }
         break;
     case 13:
-        if (D_0050A250.lastResult < -10) {
-            D_0050A250.error = 10;
-        } else if (D_0050A250.lastResult == -4 || D_0050A250.lastResult == 0) {
-            D_0050A250.error = 6;
-        } else if (D_0050A250.lastResult == -2) {
-            D_0050A250.error = 7;
+        if (g_card_manager.lastResult < -10) {
+            g_card_manager.error = 10;
+        } else if (g_card_manager.lastResult == -4 || g_card_manager.lastResult == 0) {
+            g_card_manager.error = 6;
+        } else if (g_card_manager.lastResult == -2) {
+            g_card_manager.error = 7;
         }
         break;
     case 11:
-        if (D_0050A250.lastResult < -10) {
-            D_0050A250.error = 10;
-        } else if (D_0050A250.lastResult == -3) {
-            D_0050A250.error = 8;
-        } else if (D_0050A250.lastResult == -2) {
-            D_0050A250.error = 7;
+        if (g_card_manager.lastResult < -10) {
+            g_card_manager.error = 10;
+        } else if (g_card_manager.lastResult == -3) {
+            g_card_manager.error = 8;
+        } else if (g_card_manager.lastResult == -2) {
+            g_card_manager.error = 7;
         }
         break;
     case 2:
-        if (D_0050A250.lastResult >= 0) {
-            D_0050A250.fd = D_0050A250.lastResult;
-        } else if (D_0050A250.lastResult < -10) {
-            D_0050A250.error = 10;
-        } else if (D_0050A250.lastResult == -4) {
-            D_0050A250.error = 6;
-        } else if (D_0050A250.lastResult == -3) {
-            D_0050A250.error = 8;
-        } else if (D_0050A250.lastResult == -2) {
-            D_0050A250.error = 7;
+        if (g_card_manager.lastResult >= 0) {
+            g_card_manager.fd = g_card_manager.lastResult;
+        } else if (g_card_manager.lastResult < -10) {
+            g_card_manager.error = 10;
+        } else if (g_card_manager.lastResult == -4) {
+            g_card_manager.error = 6;
+        } else if (g_card_manager.lastResult == -3) {
+            g_card_manager.error = 8;
+        } else if (g_card_manager.lastResult == -2) {
+            g_card_manager.error = 7;
         }
         break;
     case 3:
-        if (D_0050A250.lastResult == 0) {
-            D_0050A250.fd = -1;
-        } else if (D_0050A250.lastResult < -10) {
-            D_0050A250.error = 10;
-        } else if (D_0050A250.lastResult == -4) {
-            D_0050A250.error = 6;
-        } else if (D_0050A250.lastResult == -2) {
-            D_0050A250.error = 7;
+        if (g_card_manager.lastResult == 0) {
+            g_card_manager.fd = -1;
+        } else if (g_card_manager.lastResult < -10) {
+            g_card_manager.error = 10;
+        } else if (g_card_manager.lastResult == -4) {
+            g_card_manager.error = 6;
+        } else if (g_card_manager.lastResult == -2) {
+            g_card_manager.error = 7;
         }
         break;
     case 6:
-        if (D_0050A250.lastResult < -10) {
-            D_0050A250.error = 10;
-        } else if (D_0050A250.lastResult == -8) {
-            D_0050A250.error = 3;
-        } else if (D_0050A250.lastResult == -4) {
-            D_0050A250.error = 6;
-        } else if (D_0050A250.lastResult == -3) {
-            D_0050A250.error = 8;
-        } else if (D_0050A250.lastResult == -2) {
-            D_0050A250.error = 7;
+        if (g_card_manager.lastResult < -10) {
+            g_card_manager.error = 10;
+        } else if (g_card_manager.lastResult == -8) {
+            g_card_manager.error = 3;
+        } else if (g_card_manager.lastResult == -4) {
+            g_card_manager.error = 6;
+        } else if (g_card_manager.lastResult == -3) {
+            g_card_manager.error = 8;
+        } else if (g_card_manager.lastResult == -2) {
+            g_card_manager.error = 7;
         }
         break;
     case 5:
-        if (D_0050A250.lastResult < -10) {
-            D_0050A250.error = 10;
-        } else if (D_0050A250.lastResult == -4) {
-            D_0050A250.error = 6;
-        } else if (D_0050A250.lastResult == -3) {
-            D_0050A250.error = 5;
-        } else if (D_0050A250.lastResult == -2) {
-            D_0050A250.error = 7;
+        if (g_card_manager.lastResult < -10) {
+            g_card_manager.error = 10;
+        } else if (g_card_manager.lastResult == -4) {
+            g_card_manager.error = 6;
+        } else if (g_card_manager.lastResult == -3) {
+            g_card_manager.error = 5;
+        } else if (g_card_manager.lastResult == -2) {
+            g_card_manager.error = 7;
         }
         break;
     case 15:
-        if (D_0050A250.lastResult < -10) {
-            D_0050A250.error = 10;
-        } else if (D_0050A250.lastResult == -4) {
-            D_0050A250.error = 6;
-        } else if (D_0050A250.lastResult == -5) {
-            D_0050A250.error = 6;
-        } else if (D_0050A250.lastResult == -2) {
-            D_0050A250.error = 7;
+        if (g_card_manager.lastResult < -10) {
+            g_card_manager.error = 10;
+        } else if (g_card_manager.lastResult == -4) {
+            g_card_manager.error = 6;
+        } else if (g_card_manager.lastResult == -5) {
+            g_card_manager.error = 6;
+        } else if (g_card_manager.lastResult == -2) {
+            g_card_manager.error = 7;
         }
         break;
     case 0:
@@ -237,462 +237,462 @@ s32 func_003D33C0(void) {
     case 20:
         break;
     }
-    return D_0050A250.error == 0 ? 1 : -1;
+    return g_card_manager.error == 0 ? 1 : -1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D33C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_poll_sync);
 #endif
 
-/* Runs one step of the command at the head of the queue (D_00424E60 holds the handlers):
+/* Runs one step of the command at the head of the queue (g_card_commands holds the handlers):
  * 2 pops it, 1 advances its step, -2 retries up to 60 times (then error 11), -1 stops the
  * manager (error 10 retries up to 7 times) and closes an open file. With the queue empty it
  * queues a card check (command 2) while a port is selected. */
-void func_003D37F0(void) {
+void card_update(void) {
     s32 result;
 
-    switch (D_0050A250.state) {
+    switch (g_card_manager.state) {
     case 0:
-        if (D_0050A250.count == 0) {
-            if (D_0050A250.port >= 0) {
-                func_003D4D00(2, 0);
+        if (g_card_manager.count == 0) {
+            if (g_card_manager.port >= 0) {
+                card_queue(2, 0);
             }
             break;
         }
-        if (D_0050A250.step == 0) {
-            result = mcSync(1, &D_0050A250.lastCmd, &D_0050A250.lastResult);
+        if (g_card_manager.step == 0) {
+            result = mcSync(1, &g_card_manager.lastCmd, &g_card_manager.lastResult);
             if (result == 0) {
                 break;
             }
         }
-        switch (D_00424E60[D_0050A250.cmds[D_0050A250.head]]()) {
+        switch (g_card_commands[g_card_manager.cmds[g_card_manager.head]]()) {
         case 2:
-            D_0050A250.count--;
-            D_0050A250.head++;
-            if (D_0050A250.head >= 32) {
-                D_0050A250.head = 0;
+            g_card_manager.count--;
+            g_card_manager.head++;
+            if (g_card_manager.head >= 32) {
+                g_card_manager.head = 0;
             }
-            D_0050A250.step = 0;
+            g_card_manager.step = 0;
             break;
         case 1:
-            D_0050A250.step++;
+            g_card_manager.step++;
             break;
         case 0:
             break;
         case -2:
-            if (D_0050A250.retry0 < 60) {
-                D_0050A250.retry0++;
-                D_0050A250.step = 0;
+            if (g_card_manager.retry0 < 60) {
+                g_card_manager.retry0++;
+                g_card_manager.step = 0;
                 break;
             }
-            D_0050A250.error = 11;
+            g_card_manager.error = 11;
             /* fall through */
         case -1:
-            if (D_0050A250.error == 10 && D_0050A250.retry1 < 7) {
-                D_0050A250.retry1++;
-                D_0050A250.step = 0;
-                D_0050A250.error = 0;
+            if (g_card_manager.error == 10 && g_card_manager.retry1 < 7) {
+                g_card_manager.retry1++;
+                g_card_manager.step = 0;
+                g_card_manager.error = 0;
                 break;
             }
-            func_003D4F10();
-            D_0050A250.state++;
-            if (D_0050A250.fd >= 0) {
-                mcClose(D_0050A250.fd);
+            card_queue_clear();
+            g_card_manager.state++;
+            if (g_card_manager.fd >= 0) {
+                mcClose(g_card_manager.fd);
                 mcSync(0, NULL, &result);
             }
             break;
         }
         break;
     case 1:
-        if (D_0050A250.error == 0) {
-            D_0050A250.state--;
+        if (g_card_manager.error == 0) {
+            g_card_manager.state--;
         }
         break;
     }
 }
 
 /* Command 0: select the port given as the command's argument. */
-s32 func_003D3A30(void) {
-    D_0050A250.port = D_0050A250.args[D_0050A250.head];
-    D_0050A250.slot = 0;
+s32 card_cmd_select_port(void) {
+    g_card_manager.port = g_card_manager.args[g_card_manager.head];
+    g_card_manager.slot = 0;
     return 2;
 }
 
 /* Command 1: no port. */
-s32 func_003D3A70(void) {
-    D_0050A250.port = -1;
-    D_0050A250.slot = 0;
+s32 card_cmd_clear_port(void) {
+    g_card_manager.port = -1;
+    g_card_manager.slot = 0;
     return 2;
 }
 
 /* Command 2: read the card's type, free space and format. */
 #ifdef NON_MATCHING
-s32 func_003D3A90(void) {
-    switch (D_0050A250.step) {
+s32 card_cmd_get_info(void) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
-        return mcGetInfo(D_0050A250.port, D_0050A250.slot, &D_0050A250.type[D_0050A250.port],
-                         &D_0050A250.free[D_0050A250.port], &D_0050A250.format[D_0050A250.port]) != 0
+        return mcGetInfo(g_card_manager.port, g_card_manager.slot, &g_card_manager.type[g_card_manager.port],
+                         &g_card_manager.free[g_card_manager.port], &g_card_manager.format[g_card_manager.port]) != 0
                    ? -2
                    : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3A90);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_get_info);
 #endif
 
 /* Formats the card. */
 #ifdef NON_MATCHING
-s32 func_003D3B40(void) {
-    switch (D_0050A250.step) {
+s32 card_cmd_format(void) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
-        return mcFormat(D_0050A250.port, D_0050A250.slot) != 0 ? -2 : 1;
+        return mcFormat(g_card_manager.port, g_card_manager.slot) != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3B40);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_format);
 #endif
 
 /* Unformats the card, waiting for the result. */
 #ifdef NON_MATCHING
-s32 func_003D3BD0(void) {
+s32 card_cmd_unformat(void) {
     s32 result;
 
-    switch (D_0050A250.step) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
-        result = mcUnformat(D_0050A250.port, D_0050A250.slot);
+        result = mcUnformat(g_card_manager.port, g_card_manager.slot);
         mcSync(0, NULL, &result);
         return result != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3BD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_unformat);
 #endif
 
 #ifdef NON_MATCHING
 /* Command 5: writes the save image to /BASLUS-20940/BASLUS-20940. */
-s32 func_003D3C80(void) {
+s32 card_cmd_write_save(void) {
     char path[64] = {0};
     s32 len;
 
-    switch (D_0050A250.step) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
         len = strlen("/BASLUS-20940");
         strcpy(path, "/BASLUS-20940/");
         strcpy(path + len + 1, "BASLUS-20940");
-        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 0x203) != 0 ? -2 : 1;
+        return mcOpen(g_card_manager.port, g_card_manager.slot, path, 0x203) != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
-        return mcWrite(D_0050A250.fd, &D_00509930, sizeof(UnkSave)) != 0 ? -2 : 1;
+        return mcWrite(g_card_manager.fd, &g_save_image, sizeof(SaveImage)) != 0 ? -2 : 1;
     case 3:
-        return func_003D33C0();
+        return card_poll_sync();
     case 4:
-        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
+        return mcClose(g_card_manager.fd) != 0 ? -2 : 1;
     case 5:
-        return func_003D33C0();
+        return card_poll_sync();
     case 6:
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3C80);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_write_save);
 #endif
 
 #ifdef NON_MATCHING
 /* Command 6: reads the save image back and checks its sum (error 2 when it is wrong). */
-s32 func_003D3E00(void) {
+s32 card_cmd_read_save(void) {
     char path[64] = {0};
     s32 len;
 
-    switch (D_0050A250.step) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
         len = strlen("/BASLUS-20940");
         strcpy(path, "/BASLUS-20940/");
         strcpy(path + len + 1, "BASLUS-20940");
-        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 3) != 0 ? -2 : 1;
+        return mcOpen(g_card_manager.port, g_card_manager.slot, path, 3) != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
-        D_00509930.sum.sum = 0x9999;
+        g_save_image.sum.sum = 0x9999;
         D_00509932 = 0x9999;
-        return mcRead(D_0050A250.fd, &D_00509930, sizeof(UnkSave)) != 0 ? -2 : 1;
+        return mcRead(g_card_manager.fd, &g_save_image, sizeof(SaveImage)) != 0 ? -2 : 1;
     case 3:
-        return func_003D33C0();
+        return card_poll_sync();
     case 4:
-        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
+        return mcClose(g_card_manager.fd) != 0 ? -2 : 1;
     case 5:
-        return func_003D33C0();
+        return card_poll_sync();
     case 6:
-        if (!func_003D4E10(&D_00509930.sum, (u16 *)&D_00509930, sizeof(UnkSave))) {
-            D_0050A250.error = 2;
+        if (!card_sum_check(&g_save_image.sum, (u16 *)&g_save_image, sizeof(SaveImage))) {
+            g_card_manager.error = 2;
             return -1;
         }
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3E00);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_read_save);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 7: creates /BASLUS-20940, writes icon.sys (the sceMcIconSys at D_0050A480, title
+/* Command 7: creates /BASLUS-20940, writes icon.sys (the sceMcIconSys at g_card_icon_sys, title
  * "ＹｕＧｉＯｈ！ＣＡＰＳＵＬＥＭＯＮＳＴＥＲ　ＣＯＬＩＳＥＵＭ" in Shift-JIS), then the three icon files
- * named at D_00424E50 from the pack func_002B1EA0 returns: each pack entry holds a word
+ * named at g_card_icon_names from the pack func_002B1EA0 returns: each pack entry holds a word
  * offset to its data and the next entry's offset ends it. */
-s32 func_003D3FC0(void) {
+s32 card_cmd_create(void) {
     char path[64] = {0};
     s32 len;
     u8 *p;
     u32 start;
 
-    switch (D_0050A250.step) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
-        D_0050A8D0 = 0;
-        D_0050A8D8 = func_002B1EA0(D_0050A250.args[D_0050A250.head]);
-        return mcMkDir(D_0050A250.port, D_0050A250.slot, "/BASLUS-20940") != 0 ? -2 : 1;
+        g_card_icon_index = 0;
+        g_card_icon_pack = func_002B1EA0(g_card_manager.args[g_card_manager.head]);
+        return mcMkDir(g_card_manager.port, g_card_manager.slot, "/BASLUS-20940") != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
         strcpy(path, "/BASLUS-20940/icon.sys");
-        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 0x203) != 0 ? -2 : 1;
+        return mcOpen(g_card_manager.port, g_card_manager.slot, path, 0x203) != 0 ? -2 : 1;
     case 3:
-        return func_003D33C0();
+        return card_poll_sync();
     case 4:
-        memset(D_0050A480, 0, 0x3C4);
-        strcpy(D_0050A480, "PS2D");
+        memset(g_card_icon_sys, 0, 0x3C4);
+        strcpy(g_card_icon_sys, "PS2D");
         strcpy(D_0050A540, "\x82\x78\x82\x95\x82\x66\x82\x89\x82\x6E\x82\x88\x81\x49\x82\x62\x82\x60"
                            "\x82\x6F\x82\x72\x82\x74\x82\x6B\x82\x64\x82\x6C\x82\x6E\x82\x6D\x82\x72"
                            "\x82\x73\x82\x64\x82\x71\x81\x40\x82\x62\x82\x6E\x82\x6B\x82\x68\x82\x72"
                            "\x82\x64\x82\x74\x82\x6C");
         D_0050A486 = 0x1C;
         D_0050A48C = 0x60;
-        memcpy(D_0050A490, D_00424E10, sizeof(D_0050A490));
-        memcpy(D_0050A4D0, D_0050A410, sizeof(D_0050A4D0));
-        memcpy(D_0050A500, D_0050A440, sizeof(D_0050A500));
-        memcpy(D_0050A530, D_0050A470, sizeof(D_0050A530));
-        strcpy(D_0050A584, D_00424E50[0]);
-        strcpy(D_0050A5C4, D_00424E50[1]);
-        strcpy(D_0050A604, D_00424E50[2]);
-        return mcWrite(D_0050A250.fd, D_0050A480, 0x3C4) != 0 ? -2 : 1;
+        memcpy(D_0050A490, g_card_icon_bg_colors, sizeof(D_0050A490));
+        memcpy(D_0050A4D0, g_card_icon_light_dirs, sizeof(D_0050A4D0));
+        memcpy(D_0050A500, g_card_icon_light_colors, sizeof(D_0050A500));
+        memcpy(D_0050A530, g_card_icon_ambient, sizeof(D_0050A530));
+        strcpy(D_0050A584, g_card_icon_names[0]);
+        strcpy(D_0050A5C4, g_card_icon_names[1]);
+        strcpy(D_0050A604, g_card_icon_names[2]);
+        return mcWrite(g_card_manager.fd, g_card_icon_sys, 0x3C4) != 0 ? -2 : 1;
     case 5:
-        return func_003D33C0();
+        return card_poll_sync();
     case 6:
-        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
+        return mcClose(g_card_manager.fd) != 0 ? -2 : 1;
     case 7:
-        return func_003D33C0();
+        return card_poll_sync();
     case 8:
         len = strlen("/BASLUS-20940");
         strcpy(path, "/BASLUS-20940/");
-        strcpy(path + len + 1, D_00424E50[D_0050A8D0]);
-        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 0x203) != 0 ? -2 : 1;
+        strcpy(path + len + 1, g_card_icon_names[g_card_icon_index]);
+        return mcOpen(g_card_manager.port, g_card_manager.slot, path, 0x203) != 0 ? -2 : 1;
     case 9:
-        return func_003D33C0();
+        return card_poll_sync();
     case 10:
-        p = D_0050A8D8;
+        p = g_card_icon_pack;
         start = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
-        return mcWrite(D_0050A250.fd, p + start,
+        return mcWrite(g_card_manager.fd, p + start,
                        (p[4] | (p[5] << 8) | (p[6] << 16) | (p[7] << 24)) - start + 4) != 0
                    ? -2
                    : 1;
     case 11:
-        return func_003D33C0();
+        return card_poll_sync();
     case 12:
-        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
+        return mcClose(g_card_manager.fd) != 0 ? -2 : 1;
     case 13:
-        return func_003D33C0();
+        return card_poll_sync();
     case 14:
-        if (++D_0050A8D0 < 3) {
-            D_0050A250.step -= 6;
-            D_0050A8D8 += 4;
+        if (++g_card_icon_index < 3) {
+            g_card_manager.step -= 6;
+            g_card_icon_pack += 4;
             return 0;
         }
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D3FC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_create);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 8: reads card file <arg / 3> into D_0050A240 and checks its sum (error 2). */
-s32 func_003D4410(void) {
+/* Command 8: reads card file <arg / 3> into g_card_buffer and checks its sum (error 2). */
+s32 card_cmd_read_file(void) {
     char path[64] = {0};
 
-    switch (D_0050A250.step) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
-        sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A250.args[D_0050A250.head] / 3);
-        D_0050A240->sum.sum = 0x9999;
-        D_0050A240->sum.check = 0x9999;
-        D_0050A240->records[0].round = 0xFF;
-        D_0050A240->records[1].round = 0xFF;
-        D_0050A240->records[2].round = 0xFF;
-        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 3) != 0 ? -2 : 1;
+        sprintf(path, "%s/file%d", "/BASLUS-20940", g_card_manager.args[g_card_manager.head] / 3);
+        g_card_buffer->sum.sum = 0x9999;
+        g_card_buffer->sum.check = 0x9999;
+        g_card_buffer->records[0].round = 0xFF;
+        g_card_buffer->records[1].round = 0xFF;
+        g_card_buffer->records[2].round = 0xFF;
+        return mcOpen(g_card_manager.port, g_card_manager.slot, path, 3) != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
-        return mcRead(D_0050A250.fd, D_0050A240, sizeof(UnkCardFile)) != 0 ? -2 : 1;
+        return mcRead(g_card_manager.fd, g_card_buffer, sizeof(CardFile)) != 0 ? -2 : 1;
     case 3:
-        return func_003D33C0();
+        return card_poll_sync();
     case 4:
-        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
+        return mcClose(g_card_manager.fd) != 0 ? -2 : 1;
     case 5:
-        return func_003D33C0();
+        return card_poll_sync();
     case 6:
-        if (!func_003D4E10(&D_0050A240->sum, (u16 *)D_0050A240, sizeof(UnkCardFile))) {
-            D_0050A250.error = 2;
+        if (!card_sum_check(&g_card_buffer->sum, (u16 *)g_card_buffer, sizeof(CardFile))) {
+            g_card_manager.error = 2;
             return -1;
         }
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4410);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_read_file);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 9: writes D_0050A240 to card file <arg / 3>. */
-s32 func_003D4610(void) {
+/* Command 9: writes g_card_buffer to card file <arg / 3>. */
+s32 card_cmd_write_file(void) {
     char path[64] = {0};
 
-    switch (D_0050A250.step) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
-        sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A250.args[D_0050A250.head] / 3);
-        return mcOpen(D_0050A250.port, D_0050A250.slot, path, 0x203) != 0 ? -2 : 1;
+        sprintf(path, "%s/file%d", "/BASLUS-20940", g_card_manager.args[g_card_manager.head] / 3);
+        return mcOpen(g_card_manager.port, g_card_manager.slot, path, 0x203) != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
-        return mcWrite(D_0050A250.fd, D_0050A240, sizeof(UnkCardFile)) != 0 ? -2 : 1;
+        return mcWrite(g_card_manager.fd, g_card_buffer, sizeof(CardFile)) != 0 ? -2 : 1;
     case 3:
-        return func_003D33C0();
+        return card_poll_sync();
     case 4:
-        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
+        return mcClose(g_card_manager.fd) != 0 ? -2 : 1;
     case 5:
-        return func_003D33C0();
+        return card_poll_sync();
     case 6:
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4610);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_write_file);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 10: reads D_0050A250.size bytes of the file named at D_0050A250.fileName into D_0050A250.data. */
-s32 func_003D4790(void) {
-    switch (D_0050A250.step) {
+/* Command 10: reads g_card_manager.size bytes of the file named at g_card_manager.fileName into g_card_manager.data. */
+s32 card_cmd_read_named(void) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
-        return mcOpen(D_0050A250.port, D_0050A250.slot, D_0050A250.fileName, 3) != 0 ? -2 : 1;
+        return mcOpen(g_card_manager.port, g_card_manager.slot, g_card_manager.fileName, 3) != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
-        return mcRead(D_0050A250.fd, D_0050A250.data, D_0050A250.size) != 0 ? -2 : 1;
+        return mcRead(g_card_manager.fd, g_card_manager.data, g_card_manager.size) != 0 ? -2 : 1;
     case 3:
-        return func_003D33C0();
+        return card_poll_sync();
     case 4:
-        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
+        return mcClose(g_card_manager.fd) != 0 ? -2 : 1;
     case 5:
-        return func_003D33C0();
+        return card_poll_sync();
     case 6:
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4790);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_read_named);
 #endif
 
 #ifdef NON_MATCHING
-/* Command 11: writes D_0050A250.size bytes at D_0050A250.data to the file named at D_0050A250.fileName. */
-s32 func_003D48A0(void) {
-    switch (D_0050A250.step) {
+/* Command 11: writes g_card_manager.size bytes at g_card_manager.data to the file named at g_card_manager.fileName. */
+s32 card_cmd_write_named(void) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
-        return mcOpen(D_0050A250.port, D_0050A250.slot, D_0050A250.fileName, 0x203) != 0 ? -2 : 1;
+        return mcOpen(g_card_manager.port, g_card_manager.slot, g_card_manager.fileName, 0x203) != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
-        return mcWrite(D_0050A250.fd, D_0050A250.data, D_0050A250.size) != 0 ? -2 : 1;
+        return mcWrite(g_card_manager.fd, g_card_manager.data, g_card_manager.size) != 0 ? -2 : 1;
     case 3:
-        return func_003D33C0();
+        return card_poll_sync();
     case 4:
-        return mcClose(D_0050A250.fd) != 0 ? -2 : 1;
+        return mcClose(g_card_manager.fd) != 0 ? -2 : 1;
     case 5:
-        return func_003D33C0();
+        return card_poll_sync();
     case 6:
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D48A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_write_named);
 #endif
 
 #ifdef NON_MATCHING
 /* Command 12: deletes card file <arg / 3>. */
-s32 func_003D49B0(void) {
+s32 card_cmd_delete_file(void) {
     char path[64] = {0};
 
-    switch (D_0050A250.step) {
+    switch (g_card_manager.step) {
     case 0:
-        if (D_0050A250.port < 0) {
+        if (g_card_manager.port < 0) {
             return 2;
         }
-        sprintf(path, "%s/file%d", "/BASLUS-20940", D_0050A250.args[D_0050A250.head] / 3);
-        return mcDelete(D_0050A250.port, D_0050A250.slot, path) != 0 ? -2 : 1;
+        sprintf(path, "%s/file%d", "/BASLUS-20940", g_card_manager.args[g_card_manager.head] / 3);
+        return mcDelete(g_card_manager.port, g_card_manager.slot, path) != 0 ? -2 : 1;
     case 1:
-        return func_003D33C0();
+        return card_poll_sync();
     case 2:
         return 2;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D49B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_cmd_delete_file);
 #endif
 
 /* Resets the 27 save entries and the save image's checksum. */
-void func_003D4AC0(void) {
+void card_save_reset(void) {
     s32 i;
 
     for (i = 0; i < 27; i++) {
-        UnkSaveEntry *entry = &D_00509930.entries[i];
+        SaveEntry *entry = &g_save_image.entries[i];
 
         entry->unk06 = 0;
         entry->unk00 = 0;
@@ -718,18 +718,18 @@ void func_003D4AC0(void) {
         entry->unk41 = 0;
         entry->unk48 = 0;
     }
-    func_003D4B80((UnkSaveSum *)&D_00509930, (u16 *)&D_00509930, sizeof(UnkSave));
+    card_sum_write((SaveChecksum *)&g_save_image, (u16 *)&g_save_image, sizeof(SaveImage));
 }
 
 /* Returns the game clock D_00493380; func_002F3180 stores it in the battle state's 0x158 word
  * (D_0048FF38) as the save's time stamp. */
-s64 func_003D4B70(void) {
+s64 card_save_time(void) {
     return D_00493380;
 }
 
 /* Writes the 16-bit sum of `size` bytes at `data`, and its complement. */
 #ifdef NON_MATCHING
-void func_003D4B80(UnkSaveSum *sum, u16 *data, s32 size) {
+void card_sum_write(SaveChecksum *sum, u16 *data, s32 size) {
     u16 total;
     s32 i;
 
@@ -743,58 +743,58 @@ void func_003D4B80(UnkSaveSum *sum, u16 *data, s32 size) {
     sum->check = (s16)total ^ 0xFFFF;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4B80);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_sum_write);
 #endif
 
 /* The play-time clock lives in the battle state: 0x182 is its state (0 stopped, 1 running, 2 full
  * at 99:59:59), 0x183-0x185 the hours, minutes and seconds, which func_002B6C80 advances every 30
  * frames while the state is 1 and func_002F3180 copies to the save entry's bytes 0x0B-0x0D.
  * This one sets the clock to zero and stops it. */
-void func_003D4C70(void) {
-    D_0048FDE0.vars.unk182 = 0;
-    D_0048FDE0.vars.unk183 = 0;
-    D_0048FDE0.vars.unk184 = 0;
-    D_0048FDE0.vars.unk185 = 0;
+void card_play_time_reset(void) {
+    g_battle_state.vars.unk182 = 0;
+    g_battle_state.vars.unk183 = 0;
+    g_battle_state.vars.unk184 = 0;
+    g_battle_state.vars.unk185 = 0;
 }
 
 /* Starts the play-time clock unless it is already full. */
-void func_003D4CA0(void) {
-    if (D_0048FDE0.vars.unk182 < 2) {
-        D_0048FDE0.vars.unk182 = 1;
+void card_play_time_start(void) {
+    if (g_battle_state.vars.unk182 < 2) {
+        g_battle_state.vars.unk182 = 1;
     }
 }
 
 /* Stops the play-time clock unless it is already full. */
-void func_003D4CD0(void) {
-    if (D_0048FDE0.vars.unk182 < 2) {
-        D_0048FDE0.vars.unk182 = 0;
+void card_play_time_stop(void) {
+    if (g_battle_state.vars.unk182 < 2) {
+        g_battle_state.vars.unk182 = 0;
     }
 }
 
 /* The status func_002F3180 and func_002F3DA0 store in a save entry's byte 0x06 for a card record;
  * this build always returns 1 (perhaps a stubbed validity check). */
-s32 func_003D4CF0(UnkCardRecord *record) {
+s32 card_record_status(UnkCardRecord *record) {
     return 1;
 }
 
 /* Queues card command `cmd` with its argument; 0 when the queue is full. */
-s32 func_003D4D00(s32 cmd, s32 arg) {
-    if (D_0050A250.count >= 32) {
+s32 card_queue(s32 cmd, s32 arg) {
+    if (g_card_manager.count >= 32) {
         return 0;
     }
-    D_0050A250.cmds[D_0050A250.tail] = cmd;
-    D_0050A250.args[D_0050A250.tail] = arg;
-    D_0050A250.count++;
-    D_0050A250.tail++;
-    if (D_0050A250.tail >= 32) {
-        D_0050A250.tail = 0;
+    g_card_manager.cmds[g_card_manager.tail] = cmd;
+    g_card_manager.args[g_card_manager.tail] = arg;
+    g_card_manager.count++;
+    g_card_manager.tail++;
+    if (g_card_manager.tail >= 32) {
+        g_card_manager.tail = 0;
     }
     return 1;
 }
 
 /* 1 when the queue is empty or the manager has stopped. */
-s32 func_003D4DA0(void) {
-    if (D_0050A250.count == 0 || D_0050A250.state == 1) {
+s32 card_is_idle(void) {
+    if (g_card_manager.count == 0 || g_card_manager.state == 1) {
         return 1;
     }
     return 0;
@@ -802,16 +802,16 @@ s32 func_003D4DA0(void) {
 
 /* Empties the command queue and clears the error and both retry counters, before the card opcodes
  * queue a new sequence. */
-void func_003D4DD0(void) {
-    func_003D4F10();
-    D_0050A250.error = 0;
-    D_0050A250.retry0 = 0;
-    D_0050A250.retry1 = 0;
+void card_reset(void) {
+    card_queue_clear();
+    g_card_manager.error = 0;
+    g_card_manager.retry0 = 0;
+    g_card_manager.retry1 = 0;
 }
 
 /* 1 when the sum header matches the `size` bytes at `data`. */
 #ifdef NON_MATCHING
-s32 func_003D4E10(UnkSaveSum *sum, u16 *data, s32 size) {
+s32 card_sum_check(SaveChecksum *sum, u16 *data, s32 size) {
     u16 total;
     s32 i;
 
@@ -822,13 +822,13 @@ s32 func_003D4E10(UnkSaveSum *sum, u16 *data, s32 size) {
     return sum->sum == total && sum->check == (total ^ 0xFFFF);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", func_003D4E10);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D3290", card_sum_check);
 #endif
 
 /* Empties the command queue (count, step, tail and head to 0). */
-void func_003D4F10(void) {
-    D_0050A250.count = 0;
-    D_0050A250.step = 0;
-    D_0050A250.tail = 0;
-    D_0050A250.head = 0;
+void card_queue_clear(void) {
+    g_card_manager.count = 0;
+    g_card_manager.step = 0;
+    g_card_manager.tail = 0;
+    g_card_manager.head = 0;
 }

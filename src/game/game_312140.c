@@ -95,7 +95,7 @@ typedef struct UnkHolder {
     /* 0x54 */ UnkLock colorLock;
 } UnkHolder;
 
-/* A reference-counted Alchemy object (made by instantiateFromPool__18igTextureStateAttrFP12igMemoryPool, freed by func_0015F5D0) with
+/* A reference-counted Alchemy object (made by instantiateFromPool__18igTextureStateAttrFP12igMemoryPool, freed by ig_object_release) with
  * the slots after igObject's that this unit calls; held through igRef. */
 class UnkRefObject : public igObject {
 public:
@@ -358,7 +358,7 @@ extern s32 D_004419E0[];
 extern s32 D_004419E4[];
 
 UnkRefObject *instantiateFromPool__18igTextureStateAttrFP12igMemoryPool(s32 arg);
-s32 func_00160B00(UnkRefObject *object, void *meta);
+s32 ig_object_is_of_type(UnkRefObject *object, void *meta);
 UnkRefObject *func_00316510(UnkListOwner *owner, s32 index);
 UnkRefObject *func_003173F0(UnkListOwner *owner, s32 index);
 s32 func_00317410(UnkListOwner *owner);
@@ -409,7 +409,7 @@ void *func_00317880(void **p);
  * func_003132A0 and more; the meta is read after the null test). func_00317430 is the
  * out-of-line one of igGroup (_Meta__7igGroup). */
 static inline UnkRefObject *UnkGroup_cast(UnkRefObject *object) {
-    if (object != NULL && func_00160B00(object, _Meta__7igGroup)) {
+    if (object != NULL && ig_object_is_of_type(object, _Meta__7igGroup)) {
         return object;
     }
     return NULL;
@@ -426,14 +426,14 @@ static inline s32 UnkGroup_count(UnkGroupView *group) {
 }
 
 static inline UnkRefObject *UnkAttrSet_cast(UnkRefObject *object) {
-    if (object != NULL && func_00160B00(object, _Meta__9igAttrSet)) {
+    if (object != NULL && ig_object_is_of_type(object, _Meta__9igAttrSet)) {
         return object;
     }
     return NULL;
 }
 
 static inline UnkRefObject *UnkTransform_cast(UnkRefObject *object) {
-    if (object != NULL && func_00160B00(object, igTransform::_Meta)) {
+    if (object != NULL && ig_object_is_of_type(object, igTransform::_Meta)) {
         return object;
     }
     return NULL;
@@ -584,14 +584,14 @@ UnkMetaFieldView *func_0015DB50(void *meta, const char *name);
 }
 
 static inline UnkMetaFieldView *UnkObjectRefField_cast(UnkMetaFieldView *field) {
-    if (field != NULL && func_00160B00(field, _Meta__20igObjectRefMetaField)) {
+    if (field != NULL && ig_object_is_of_type(field, _Meta__20igObjectRefMetaField)) {
         return field;
     }
     return NULL;
 }
 
 static inline UnkMetaFieldView *UnkLongField_cast(UnkMetaFieldView *field) {
-    if (field != NULL && func_00160B00(field, _Meta__15igLongMetaField)) {
+    if (field != NULL && ig_object_is_of_type(field, _Meta__15igLongMetaField)) {
         return field;
     }
     return NULL;
@@ -609,14 +609,14 @@ static inline s64 UnkObject_longField(UnkRefObject *object, char *name) {
 }
 
 static inline UnkRefObject *UnkPumpInterface_cast(UnkRefObject *object) {
-    if (object != NULL && func_00160B00(object, _Meta__30igDataPumpVec4fLinearInterface)) {
+    if (object != NULL && ig_object_is_of_type(object, _Meta__30igDataPumpVec4fLinearInterface)) {
         return object;
     }
     return NULL;
 }
 
 static inline UnkRefObject *UnkPumpSource_cast(UnkRefObject *object) {
-    if (object != NULL && func_00160B00(object, _Meta__16igDataPumpSource)) {
+    if (object != NULL && ig_object_is_of_type(object, _Meta__16igDataPumpSource)) {
         return object;
     }
     return NULL;
@@ -1145,7 +1145,7 @@ s32 func_00317410(UnkListOwner *owner) {
 
 /* Returns `object` if it is of the type described by _Meta__7igGroup, else NULL. */
 UnkRefObject *func_00317430(UnkRefObject *object) {
-    if (object != NULL && func_00160B00(object, _Meta__7igGroup)) {
+    if (object != NULL && ig_object_is_of_type(object, _Meta__7igGroup)) {
         return object;
     }
     return NULL;
@@ -1204,7 +1204,7 @@ extern "C" UnkRefObject *func_00317B10(UnkRefObject *node, void *meta,
         for (i = 0; i < count; i++) {
             UnkRefObject *child = ((UnkRefObject **)group->children->data)[i];
 
-            if (meta == NULL || func_00160B00(child, meta)) {
+            if (meta == NULL || ig_object_is_of_type(child, meta)) {
                 if (visit(child, matrix, arg) == 0) {
                     return NULL;
                 }

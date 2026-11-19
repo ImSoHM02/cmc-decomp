@@ -112,6 +112,6 @@ extern "C" void func_0018BDD0(void* block, int tag);
 
 /* hand: sig31. The current memory pool (0x470AA0): allocations without an explicit pool go here
    (slot 0xC4/0xC8/0xCC/0xD0 wrappers in alchemy_1169E0). */
-extern "C" igMemoryPool* D_00470AA0;
+extern "C" igMemoryPool* g_default_mem_pool;
 
 #endif

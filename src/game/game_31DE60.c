@@ -153,7 +153,7 @@ typedef struct UnkSprite {
     /* 0xAC */ s32 unkAC;
 } UnkSprite;
 
-/* The global at D_004FE0B8: the memory pool new scene objects come from at 0x44. */
+/* The global at g_pool_set: the memory pool new scene objects come from at 0x44. */
 typedef struct UnkPoolHolder {
     /* 0x00 */ char pad00[0x44];
     /* 0x44 */ igMemoryPool *pool;
@@ -203,12 +203,12 @@ static inline u16 UnkScene_takeVertices(u16 count) {
 
 extern "C" {
 extern u32 D_004FE0D8;
-extern UnkPoolHolder *D_004FE0B8;
+extern UnkPoolHolder *g_pool_set;
 void __dl__FPv(void *p);
-s32 func_00160B00(igObject *object, igMetaObject *meta);
+s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B3F80(igObject *context, s32 arg);
 void func_00321F60(UnkScene *scene, u32 bits);
-s32 func_002B76A0(s32 n);
+s32 next_power_of_two(s32 n);
 void func_002AFD20(void *pose);
 void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
 void func_0014F610(void *p);
@@ -245,7 +245,7 @@ void func_003219C0(UnkScene *scene);
 
 /* The object if it is an igPsx2VisualContext, else NULL. */
 static inline igObject *UnkScene_psx2Context(igObject *object) {
-    if (object && func_00160B00(object, igPsx2VisualContext::_Meta)) {
+    if (object && ig_object_is_of_type(object, igPsx2VisualContext::_Meta)) {
         return object;
     }
     return NULL;
@@ -260,7 +260,7 @@ void func_003200A0(s32 index, UnkRGBA *color, s32 frames, s32 packed);
 
 
 void *memset(void *dst, int c, u32 n);
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_0014F780(void *p);
 void func_002B6000(u32 start, u32 end);
 /* base and target are addresses passed as integers (the game sets a2 and a3 before a1). */
@@ -428,7 +428,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031EAF0);
 #endif
 
 void func_0031EB70(void) {
-    UnkLayer2D *mgr = (UnkLayer2D *)func_0014F420(0x1904);
+    UnkLayer2D *mgr = (UnkLayer2D *)operator_new(0x1904);
     if (mgr) {
         func_0031D580(mgr);
     }
@@ -445,7 +445,7 @@ void func_0031EBB0(void) {
 }
 
 UnkUnitBlock *func_0031EC00(UnkUnit *unit) {
-    UnkUnitBlock *mem = (UnkUnitBlock *)func_0014F420(0x10);
+    UnkUnitBlock *mem = (UnkUnitBlock *)operator_new(0x10);
     UnkUnitBlock *block = mem;
     if (mem) {
         block = func_0031EFE0(mem);
@@ -919,7 +919,7 @@ void func_003219C0(UnkScene *scene) {
     s32 i;
     for (i = 0; i < 11; i++) {
         if (scene->attrSets[i] == NULL) {
-            igMemoryPool *pool = D_004FE0B8->pool;
+            igMemoryPool *pool = g_pool_set->pool;
             if (scene->attrSets[i]._ptr) {
                 igObjectRef::release(scene->attrSets[i]._ptr);
             }
@@ -929,7 +929,7 @@ void func_003219C0(UnkScene *scene) {
             func_00161B00(scene->attrSets[i]->_attributes, scene->unk134);
         }
         if (scene->attrs[i] == NULL) {
-            igMemoryPool *pool = D_004FE0B8->pool;
+            igMemoryPool *pool = g_pool_set->pool;
             UnkAttrState *state;
             u32 mask;
             if (scene->attrs[i]._ptr) {
@@ -1118,7 +1118,7 @@ void func_00322340(UnkScene *scene) {
     s32 i;
 
     n = 0;
-    units = (UnkUnit **)func_00319640(D_004FE0B8, 0, 0x1400, 0x10);
+    units = (UnkUnit **)func_00319640(g_pool_set, 0, 0x1400, 0x10);
     for (i = 0; i < 64; i++) {
         UnkDrawState *cmd;
         for (cmd = scene->others[i]; cmd; cmd = cmd->next) {
@@ -1259,7 +1259,7 @@ igRef<igVertexArray> scene_new_vertex_array(UnkScene *scene, u32 flags, s32 coun
     format &= 0xFFF0FFFF;
     on = (flags & 8) ? true : false;
     format |= (u8)on << 16;
-    pool = D_004FE0B8->pool;
+    pool = g_pool_set->pool;
     if (array._ptr) {
         igObjectRef::release(array._ptr);
     }
@@ -1356,8 +1356,8 @@ void sprite_set_size(UnkSprite *sprite, u32 width, u32 height) {
     sprite->corners[3].w = 1.0f;
     sprite->width = width;
     sprite->height = height;
-    sprite->texWidth = func_002B76A0((u16)width);
-    sprite->texHeight = func_002B76A0((u16)height);
+    sprite->texWidth = next_power_of_two((u16)width);
+    sprite->texHeight = next_power_of_two((u16)height);
     sprite->center.x = sprite->width / 2;
     sprite->center.y = sprite->height / 2;
     sprite->center.z = 0.0f;

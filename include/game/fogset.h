@@ -27,7 +27,7 @@ public:
     /* 0x24 */ s32 flags;
     UnkFogSet();  /* 0x379030 */
     ~UnkFogSet(); /* 0x3791A0, deleting (short flag) */
-    static void *operator new(size_t size) { return func_0014F420(size); }
+    static void *operator new(size_t size) { return operator_new(size); }
     static void operator delete(void *object) { func_0014F780(object); }
 };
 

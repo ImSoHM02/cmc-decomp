@@ -46,9 +46,9 @@ public:
        evaluated before the getMeta call, as in func_0022EA60. */
     bool hasMeta(igMetaObject* meta) { return getMeta() == meta; }
     /* hand: isof1 (needs a ruling). True when the object is not an instance of meta: the negated
-       func_00160B00 (meta walk) result. Defined inline in the unit that uses it (the walk's return
+       ig_object_is_of_type (meta walk) result. Defined inline in the unit that uses it (the walk's return
        type is declared per unit); the inlined negation gives the original's `sltu; xori 1` test,
-       which `!func_00160B00(...)` at the call site folds into a `bnez`. */
+       which `!ig_object_is_of_type(...)` at the call site folds into a `bnez`. */
     inline bool isNotOfType(igMetaObject* meta);
     /* Hand edits (lane alch1). */
     static igMetaObject* _Meta; /* 0x00470AF8 */
@@ -78,7 +78,7 @@ public:
 /* Hand edits below (lane alch1). */
 
 /* Frees an object whose reference count dropped to zero (0x15F5D0, name unknown). */
-extern "C" void func_0015F5D0(igObject* object);
+extern "C" void ig_object_release(igObject* object);
 
 /* hand: alchfix1. Empty tag of igRef's taking constructor (alch2's proposal; passed explicitly
    since igref1). */
@@ -97,7 +97,7 @@ extern const igTakeReference igTakeOver;
    game2): with them one class gives both destructor shapes the binary has. A temporary whose
    address escaped (the register routine's result in every registration function) re-reads the
    pointer before the call; a local keeps it in a register (alch1's arkRegister copies,
-   func_003D5E40). A destructor reading _ptr itself re-reads both under 2.3, and caching _ptr in
+   vfunc30__13ParticleTimerFb). A destructor reading _ptr itself re-reads both under 2.3, and caching _ptr in
    a local caches both. The extra inline level needs -inline level=4 for an Alchemy destructor
    chain (instantiateVtable: class, member igRef, release). */
 template <class T> class igRef {
@@ -106,12 +106,12 @@ public:
     /* hand: igref1. Two constructors from a pointer, from a survey of the original's code:
        - igRef(T*) adds a reference: a local set from a getter's or a cast's pointer is stored,
          re-read and counted (update__10igDataPumpFl after slot 0x54, func_00318350 after a
-         func_00160B00 cast, the game's visual-context getters).
+         ig_object_is_of_type cast, the game's visual-context getters).
        - igRef(T*, igTakeReference) takes over a reference the callee already holds: a local
          set from a creating call (instantiateFromPool, func_0011A840, func_001F2690) is never
          counted. Under 3.0b52 the empty tag is the zero byte Alchemy stores to a stack
          temporary in that call's delay slot (alch2, alchfix1; 25 instantiateFromPool calls,
-         init__23igPsx2ControllerManagerFP8igWindow); 2.3 emits nothing for it (func_003D5E40).
+         init__23igPsx2ControllerManagerFP8igWindow); 2.3 emits nothing for it (vfunc30__13ParticleTimerFb).
        The tag is written out at each take-over site: no counted initialisation in the original
        has the zero byte, and no zero-byte one is counted. Not every 3.0b52 take-over site
        stores the byte: func_0016DAA0's instantiateFromPool take-over stores none (ruling
@@ -185,7 +185,7 @@ public:
     static void release(igObject* object) {
         object->_refCount--;
         if ((object->_refCount & 0x7FFFFF) == 0) {
-            func_0015F5D0(object);
+            ig_object_release(object);
         }
     }
     ~igRef() {
@@ -215,13 +215,13 @@ public:
 };
 
 /* hand: dcast1 (ruled after dslot2). Checked downcast: the object when it is an instance of T
-   (func_00160B00, the meta walk at 0x160B00, returns 1 or 0), else NULL. The if/return form
+   (ig_object_is_of_type, the meta walk at 0x160B00, returns 1 or 0), else NULL. The if/return form
    gives the original's store in each arm and no branch-to-`b` block (a ternary makes one,
    and 3.0b52's branch optimiser then turns off every delay-slot pull in the function).
-   func_00160B00 is declared per unit (its return type differs between units); the call is
+   ig_object_is_of_type is declared per unit (its return type differs between units); the call is
    dependent on T, so the declaration in the instantiating unit is found. */
 template <class T> inline T* igDynamicCast(igObject* object) {
-    if (object && func_00160B00(object, T::_Meta)) {
+    if (object && ig_object_is_of_type(object, T::_Meta)) {
         return (T*)object;
     }
     return NULL;

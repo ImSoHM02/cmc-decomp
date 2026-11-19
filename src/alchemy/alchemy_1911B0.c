@@ -215,7 +215,7 @@ extern "C" int func_00244D50(int handle); /* alch65 */
 extern "C" int func_00244DA0(int handle, unsigned char* dst); /* alch65 */
 extern "C" unsigned char* func_00244E30(int handle); /* alch65 */
 extern "C" void* func_0014F460(int size, int align);
-extern "C" bool func_00160B00(igObject* object, igMetaObject* meta); /* alch65 */
+extern "C" bool ig_object_is_of_type(igObject* object, igMetaObject* meta); /* alch65 */
 extern int D_00472070;
 extern int D_00471F7C;
 extern "C" void* func_00160C80(void* owner, void* data, unsigned int size);
@@ -6414,7 +6414,7 @@ extern "C" void func_001A4720(igPsx2Particle* p) {
 #ifdef NON_MATCHING
 /* Sets the array up for maxNum particles; returns the vertex bytes (alch156; 8 diffs, registers: hard-functions row). */
 extern "C" void func_00160A30(igObject* dst, igObject* src, int deep);
-extern "C" void* func_0014F420(size_t size);
+extern "C" void* operator_new(size_t size);
 extern "C" void func_001A5B90(igParticleArray* array, unsigned int* format);
 
 int igParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVisualContext* context, float start, float end) {
@@ -6432,7 +6432,7 @@ int igParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVi
         _particleDataSize = 0x7C;
     }
     if (_particleArray == NULL) {
-        _particleArray = (float*)func_0014F420(_particleDataSize * maxNum);
+        _particleArray = (float*)operator_new(_particleDataSize * maxNum);
     }
     if (_particleArray && context) {
         size = _particleDataSize * maxNum;
@@ -6835,7 +6835,7 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
     unsigned int vertexCount = count * 6;
     size = _vertexArray->vfunc58(&spriteFormat, vertexCount, access, NULL);
     bytes = count * 12;
-    void* positions = D_00470AA0->vfuncC4(bytes);
+    void* positions = g_default_mem_pool->vfuncC4(bytes);
     _vertexArray->_vdata[16] = positions;
     size += bytes;
     unsigned char units = (*format & 0x300000) >> 20;
@@ -7574,7 +7574,7 @@ void* func_001A8930(igVertexArray2* array, int kind, int index)
     for (int i = 0; i < count; i++) {
         igObject* item = ((igObject**)array->_objList->_data)[i];
         igVertexData* data;
-        if (item && func_00160B00(item, igVertexData::_Meta)) {
+        if (item && ig_object_is_of_type(item, igVertexData::_Meta)) {
             data = (igVertexData*)item;
         } else {
             data = NULL;
@@ -7596,7 +7596,7 @@ extern "C" void func_001A8A10(igVertexArray2* array, igRef<igVertexDataList> lis
     for (int i = 0; i < array->_objList->_count; i++) {
         igObject* item = ((igObject**)array->_objList->_data)[i];
         igVertexData* data;
-        if (item && func_00160B00(item, igVertexData::_Meta)) {
+        if (item && ig_object_is_of_type(item, igVertexData::_Meta)) {
             data = (igVertexData*)item;
         } else {
             data = NULL;
@@ -7837,7 +7837,7 @@ int igVertexArray2Helper::vfunc64() {
 void igVertexArray2Helper::vfunc68(int index, const igVec3f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 1, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7853,7 +7853,7 @@ void igVertexArray2Helper::vfunc68(int index, const igVec3f* value) {
 void igVertexArray2Helper::vfunc6C(int index, igVec3f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 1, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7867,7 +7867,7 @@ void igVertexArray2Helper::vfunc6C(int index, igVec3f* out) {
 igVec3f* igVertexArray2Helper::vfunc70(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 1, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7878,7 +7878,7 @@ igVec3f* igVertexArray2Helper::vfunc70(int index) {
 void igVertexArray2Helper::vfunc74(int index, const igVec3f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 3, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7894,7 +7894,7 @@ void igVertexArray2Helper::vfunc74(int index, const igVec3f* value) {
 void igVertexArray2Helper::vfunc78(int index, igVec3f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 3, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7908,7 +7908,7 @@ void igVertexArray2Helper::vfunc78(int index, igVec3f* out) {
 igVec3f* igVertexArray2Helper::vfunc7C(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 3, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7919,7 +7919,7 @@ igVec3f* igVertexArray2Helper::vfunc7C(int index) {
 void igVertexArray2Helper::vfunc80(int index, const igVec3f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 7, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7935,7 +7935,7 @@ void igVertexArray2Helper::vfunc80(int index, const igVec3f* value) {
 void igVertexArray2Helper::vfunc84(int index, igVec3f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 7, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7949,7 +7949,7 @@ void igVertexArray2Helper::vfunc84(int index, igVec3f* out) {
 igVec3f* igVertexArray2Helper::vfunc88(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 7, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7960,7 +7960,7 @@ igVec3f* igVertexArray2Helper::vfunc88(int index) {
 void igVertexArray2Helper::vfunc8C(int index, const igVec3f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 8, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7976,7 +7976,7 @@ void igVertexArray2Helper::vfunc8C(int index, const igVec3f* value) {
 void igVertexArray2Helper::vfunc90(int index, igVec3f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 8, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -7990,7 +7990,7 @@ void igVertexArray2Helper::vfunc90(int index, igVec3f* out) {
 igVec3f* igVertexArray2Helper::vfunc94(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 8, 0))->_data;
     igVec3fList* list;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         list = (igVec3fList*)data;
     } else {
         list = NULL;
@@ -8132,7 +8132,7 @@ unsigned char igVertexArray2Helper::vfuncB4(int component, int index) {
 void igVertexArray2Helper::vfuncB8(int unit, int index, const igVec2f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 4, unit))->_data;
     igVec2fList* list;
-    if (data && func_00160B00(data, igVec2fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec2fList::_Meta)) {
         list = (igVec2fList*)data;
     } else {
         list = NULL;
@@ -8147,7 +8147,7 @@ void igVertexArray2Helper::vfuncB8(int unit, int index, const igVec2f* value) {
 void igVertexArray2Helper::vfuncBC(int unit, int index, igVec2f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 4, unit))->_data;
     igVec2fList* list;
-    if (data && func_00160B00(data, igVec2fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec2fList::_Meta)) {
         list = (igVec2fList*)data;
     } else {
         list = NULL;
@@ -8160,7 +8160,7 @@ void igVertexArray2Helper::vfuncBC(int unit, int index, igVec2f* out) {
 igVec2f* igVertexArray2Helper::vfuncC0(int unit, int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 4, unit))->_data;
     igVec2fList* list;
-    if (data && func_00160B00(data, igVec2fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec2fList::_Meta)) {
         list = (igVec2fList*)data;
     } else {
         list = NULL;
@@ -8171,7 +8171,7 @@ igVec2f* igVertexArray2Helper::vfuncC0(int unit, int index) {
 void igVertexArray2Helper::vfuncC4(int index, float value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 9, 0))->_data;
     igFloatList* list;
-    if (data && func_00160B00(data, igFloatList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igFloatList::_Meta)) {
         list = (igFloatList*)data;
     } else {
         list = NULL;
@@ -8184,7 +8184,7 @@ void igVertexArray2Helper::vfuncC4(int index, float value) {
 float igVertexArray2Helper::vfuncC8(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 9, 0))->_data;
     igFloatList* list;
-    if (data && func_00160B00(data, igFloatList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igFloatList::_Meta)) {
         list = (igFloatList*)data;
     } else {
         list = NULL;
@@ -8195,7 +8195,7 @@ float igVertexArray2Helper::vfuncC8(int index) {
 void igVertexArray2Helper::vfuncCC(int index, const igVec2f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 9, 0))->_data;
     igVec2fList* list;
-    if (data && func_00160B00(data, igVec2fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec2fList::_Meta)) {
         list = (igVec2fList*)data;
     } else {
         list = NULL;
@@ -8210,7 +8210,7 @@ void igVertexArray2Helper::vfuncCC(int index, const igVec2f* value) {
 void igVertexArray2Helper::vfuncD0(int index, igVec2f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 9, 0))->_data;
     igVec2fList* list;
-    if (data && func_00160B00(data, igVec2fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec2fList::_Meta)) {
         list = (igVec2fList*)data;
     } else {
         list = NULL;
@@ -8275,7 +8275,7 @@ void igVertexArray2Helper::vfuncE0(unsigned int* format) {
     if (set9) {
         igDataList* data = set9->_data;
         igFloatList* list;
-        if (data && func_00160B00(data, igFloatList::_Meta)) {
+        if (data && ig_object_is_of_type(data, igFloatList::_Meta)) {
             list = (igFloatList*)data;
         } else {
             list = NULL;
@@ -8336,21 +8336,21 @@ void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
     *result = 1e23f;
     igDataList* list = data->_data;
     igFloatList* floats;
-    if (list && func_00160B00(list, igFloatList::_Meta)) {
+    if (list && ig_object_is_of_type(list, igFloatList::_Meta)) {
         floats = (igFloatList*)list;
     } else {
         floats = NULL;
     }
     list = data->_data;
     igVec2fList* vec2s;
-    if (list && func_00160B00(list, igVec2fList::_Meta)) {
+    if (list && ig_object_is_of_type(list, igVec2fList::_Meta)) {
         vec2s = (igVec2fList*)list;
     } else {
         vec2s = NULL;
     }
     list = data->_data;
     igVec3fList* vec3s;
-    if (list && func_00160B00(list, igVec3fList::_Meta)) {
+    if (list && ig_object_is_of_type(list, igVec3fList::_Meta)) {
         vec3s = (igVec3fList*)list;
     } else {
         vec3s = NULL;
@@ -8360,7 +8360,7 @@ void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
     float x;
     float y;
     float z;
-    if (list && func_00160B00(list, igVec4fList::_Meta)) {
+    if (list && ig_object_is_of_type(list, igVec4fList::_Meta)) {
         vec4s = (igVec4fList*)list;
     } else {
         vec4s = NULL;
@@ -8458,21 +8458,21 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
     *result = -1e23f;
     igDataList* list = data->_data;
     igFloatList* floats;
-    if (list && func_00160B00(list, igFloatList::_Meta)) {
+    if (list && ig_object_is_of_type(list, igFloatList::_Meta)) {
         floats = (igFloatList*)list;
     } else {
         floats = NULL;
     }
     list = data->_data;
     igVec2fList* vec2s;
-    if (list && func_00160B00(list, igVec2fList::_Meta)) {
+    if (list && ig_object_is_of_type(list, igVec2fList::_Meta)) {
         vec2s = (igVec2fList*)list;
     } else {
         vec2s = NULL;
     }
     list = data->_data;
     igVec3fList* vec3s;
-    if (list && func_00160B00(list, igVec3fList::_Meta)) {
+    if (list && ig_object_is_of_type(list, igVec3fList::_Meta)) {
         vec3s = (igVec3fList*)list;
     } else {
         vec3s = NULL;
@@ -8482,7 +8482,7 @@ void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
     float x;
     float y;
     float z;
-    if (list && func_00160B00(list, igVec4fList::_Meta)) {
+    if (list && ig_object_is_of_type(list, igVec4fList::_Meta)) {
         vec4s = (igVec4fList*)list;
     } else {
         vec4s = NULL;
@@ -9033,7 +9033,7 @@ int igVisualContext::vfunc30C() {
     return _blendMatricesCount;
 }
 
-extern "C" void* func_0014F420(size_t size);
+extern "C" void* operator_new(size_t size);
 extern "C" void func_001DC620(igVec3f* out, const igVec3f* in, igMatrix44f* matrix);
 
 igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
@@ -9082,7 +9082,7 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
             copy->vfunc6C(i, &pos);
         }
         if (format._value & 2) {
-            igMatrix44f* normalMatrices = (igMatrix44f*)func_0014F420(_blendMatricesCount * sizeof(igMatrix44f));
+            igMatrix44f* normalMatrices = (igMatrix44f*)operator_new(_blendMatricesCount * sizeof(igMatrix44f));
             for (int m = 0; m < _blendMatricesCount; m++) {
                 igMatrix44f* matrix = normalMatrices + m;
                 func_001DB2E0(matrix, (igMatrix44f*)_blendMatrices + m);
@@ -9296,7 +9296,7 @@ extern "C" igVisualContext* func_001AFDC0() {
     igVisualContext* context = NULL;
     if (D_00471DC8) {
         for (int i = 0; i < D_00471DC8->_count; i++) {
-            if (func_00160B00(((igObject**)D_00471DC8->_data)[i], igVisualContext::_Meta)) {
+            if (ig_object_is_of_type(((igObject**)D_00471DC8->_data)[i], igVisualContext::_Meta)) {
                 context = (igVisualContext*)((igObject**)D_00471DC8->_data)[i];
                 break;
             }
@@ -9986,7 +9986,7 @@ struct UnkTgaHeader {
 extern "C" const unsigned char D_003F313F[][4]; /* image kind by TGA type and pixel bytes (from 1) */
 extern "C" const unsigned char D_003F3170[];    /* flags by image kind: 1 has a colour map */
 extern "C" const unsigned char D_003F3180[];    /* 5-bit to 8-bit channel expansion */
-extern "C" void* func_0014F420(size_t size);
+extern "C" void* operator_new(size_t size);
 
 bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
     int kind;
@@ -10230,7 +10230,7 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
         }
     }
     if (!bottomUp) {
-        unsigned char* tmp = (unsigned char*)func_0014F420(bytesPerRow);
+        unsigned char* tmp = (unsigned char*)operator_new(bytesPerRow);
         unsigned char* top = data;
         unsigned char* bottom = data + (height - 1) * bytesPerRow;
         for (int i = 0; i < height >> 1; i++) {
@@ -16569,7 +16569,7 @@ extern "C" bool func_001C6610(igPsx2VisualContext* context, igVertexDataList* li
     vdata = func_001A8850(list, IG_VERTEX_COMPONENT_POSITION, 0);
     igDataList* data = vdata->_data;
     igVec3fList* vectors;
-    if (data && func_00160B00(data, igVec3fList::_Meta)) {
+    if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
         vectors = (igVec3fList*)data;
     } else {
         vectors = NULL;
@@ -16600,7 +16600,7 @@ extern "C" bool func_001C6610(igPsx2VisualContext* context, igVertexDataList* li
     vdata = func_001A8850(list, IG_VERTEX_COMPONENT_NORMAL, 0);
     if (vdata) {
         data = vdata->_data;
-        if (data && func_00160B00(data, igVec3fList::_Meta)) {
+        if (data && ig_object_is_of_type(data, igVec3fList::_Meta)) {
             vectors = (igVec3fList*)data;
         } else {
             vectors = NULL;
@@ -16645,7 +16645,7 @@ extern "C" bool func_001C6610(igPsx2VisualContext* context, igVertexDataList* li
     if (vdata) {
         data = vdata->_data;
         igVec2fList* floats;
-        if (data && func_00160B00(data, igVec2fList::_Meta)) {
+        if (data && ig_object_is_of_type(data, igVec2fList::_Meta)) {
             floats = (igVec2fList*)data;
         } else {
             floats = NULL;
@@ -16729,7 +16729,7 @@ extern "C" bool func_001C6C60(igPsx2VisualContext* context, igVertexDataList* li
     if (coordData) {
         igDataList* data = coordData->_data;
         igVec2fList* floats;
-        if (data && func_00160B00(data, igVec2fList::_Meta)) {
+        if (data && ig_object_is_of_type(data, igVec2fList::_Meta)) {
             floats = (igVec2fList*)data;
         } else {
             floats = NULL;
@@ -16777,7 +16777,7 @@ extern "C" void func_001C7050(igPsx2VisualContext* context, igVertexDataList* li
             if (vdata) {
                 igDataList* data = vdata->_data;
                 igVec2fList* floats;
-                if (data && func_00160B00(data, igVec2fList::_Meta)) {
+                if (data && ig_object_is_of_type(data, igVec2fList::_Meta)) {
                     floats = (igVec2fList*)data;
                 } else {
                     floats = NULL;
@@ -16905,7 +16905,7 @@ extern "C" void func_001C7C60() {
     func_001681D0(D_00470910, D_004369A8, 0x10);
     igMetaField* field = func_0015DB50(igPsx2VertexStream::_Meta, D_00433F78);
     igMemoryRefMetaField* memoryField;
-    if (field && func_00160B00(field, igMemoryRefMetaField::_Meta)) {
+    if (field && ig_object_is_of_type(field, igMemoryRefMetaField::_Meta)) {
         memoryField = (igMemoryRefMetaField*)field;
     } else {
         memoryField = NULL;

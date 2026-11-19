@@ -47,11 +47,11 @@ extern "C" s32 func_002C3500(void) {
 }
 
 extern "C" s32 func_002C3510(void) {
-    D_0048FD40.pos += 0x13;
+    g_script_data.pos += 0x13;
     return 1;
 }
 
-/* The board (D_005033A0) as this opcode sees it; game_35A5E0 has the full object. */
+/* The board (g_board) as this opcode sees it; game_35A5E0 has the full object. */
 /* A board cell (UnkBoardCell in game/board.h); flags at 0x02. */
 typedef struct UnkCell2C {
     /* 0x00 */ u16 id;
@@ -70,7 +70,7 @@ typedef struct UnkBoard2C {
 } UnkBoard2C;
 
 extern "C" {
-extern UnkBoard2C *D_005033A0;
+extern UnkBoard2C *g_board;
 /* The board cell the script works on (x, y). */
 extern u16 D_004FE920;
 extern u16 D_004FE922;
@@ -82,8 +82,8 @@ void func_003257C0(void *light, f32 x, f32 y, f32 z);
 
 /* Script opcode: points the board's light along the operand's three s16 (x, y, z), normalised. */
 extern "C" s32 func_002C3530(void) {
-    void *light = D_004869B8[D_005033A0->unk40];
-    u8 *p = D_0048FD40.code + D_0048FD40.pos;
+    void *light = D_004869B8[g_board->unk40];
+    u8 *p = g_script_data.code + g_script_data.pos;
     f32 x = (s16)(p[1] << 8 | p[0]);
     f32 y = (s16)(p[3] << 8 | p[2]);
     f32 z = (s16)(p[5] << 8 | p[4]);
@@ -94,12 +94,12 @@ extern "C" s32 func_002C3530(void) {
     if (light) {
         func_003257C0(light, nx, ny, nz);
     }
-    D_0048FD40.pos += 6;
+    g_script_data.pos += 6;
     return 1;
 }
 
 extern "C" s32 func_002C3660(void) {
-    D_0048FD40.pos += 0x17;
+    g_script_data.pos += 0x17;
     return 1;
 }
 
@@ -132,7 +132,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3740);
 /* Script opcode: for every stage entry with the id func_002AF9B0(op[0..1]), func_00338EA0(entry,
  * 0) when flag 0x1000000 is set, otherwise stage_entry_stop_chain on its slot. */
 extern "C" s32 func_002C3C80(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 id = func_002AF9B0(op[0] | (op[1] << 8));
     s32 slot = stage_find_id(g_stage, id, 0);
 
@@ -145,7 +145,7 @@ extern "C" s32 func_002C3C80(void) {
         }
         slot = stage_find_id(g_stage, id, slot + 1);
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 #else
@@ -155,7 +155,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C3C80);
 /* Script opcode: func_00338EA0(entry, the signed third operand) on every stage entry with the
  * id func_002AF9B0 maps the first (16-bit) operand to. */
 extern "C" s32 func_002C3D80(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 raw = op[0] | op[1] << 8;
     s32 arg = (s8)op[2];
     u16 id = func_002AF9B0(raw);
@@ -164,7 +164,7 @@ extern "C" s32 func_002C3D80(void) {
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
         func_00338EA0(g_stage->entries[i], arg);
     }
-    D_0048FD40.pos += 3;
+    g_script_data.pos += 3;
     return 1;
 }
 
@@ -186,7 +186,7 @@ extern "C" UnkStageEntry *func_002C4410(UnkLink2C *link) {
 extern "C" s32 func_002C4420(void) {
     s32 slot;
     UnkStageEntry *entry;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 id = func_002AF9B0(op[0] | (op[1] << 8));
 
     for (slot = stage_find_id(g_stage, id, 0); slot >= 0; slot = stage_find_id(g_stage, id, slot + 1)) {
@@ -198,7 +198,7 @@ extern "C" s32 func_002C4420(void) {
             entry = entry->next;
         } while (entry != NULL);
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
@@ -207,7 +207,7 @@ extern "C" s32 func_002C4420(void) {
  * func_002AF9B0(op[1..2]); any other entry with that id gets op[3..4]. */
 extern "C" s32 func_002C4510(void) {
     s32 i;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 mode = op[0];
     u16 to = op[3] | (op[4] << 8);
     u16 from = func_002AF9B0(op[1] | (op[2] << 8));
@@ -222,7 +222,7 @@ extern "C" s32 func_002C4510(void) {
             }
         }
     }
-    D_0048FD40.pos += 5;
+    g_script_data.pos += 5;
     return 1;
 }
 
@@ -231,7 +231,7 @@ extern "C" void func_00339460(UnkStageEntry *entry, s32 arg1);
 /* Script opcode: func_00339460(entry, the third operand) on every stage entry with the id
  * func_002AF9B0 maps the first (16-bit) operand to, when the third operand is below 11. */
 extern "C" s32 func_002C4600(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 raw = op[0] | op[1] << 8;
     u8 arg = op[2];
     u16 id = func_002AF9B0(raw);
@@ -242,7 +242,7 @@ extern "C" s32 func_002C4600(void) {
             func_00339460(g_stage->entries[i], arg);
         }
     }
-    D_0048FD40.pos += 3;
+    g_script_data.pos += 3;
     return 1;
 }
 
@@ -252,7 +252,7 @@ extern "C" s32 func_002C4600(void) {
  * func_002AF9B0(op[0..1]). */
 extern "C" s32 func_002C46E0(void) {
     s32 slot;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 raw = op[0] | op[1] << 8;
     u8 part = op[2];
     u8 show = op[3] ? 1 : 0;
@@ -265,7 +265,7 @@ extern "C" s32 func_002C46E0(void) {
             func_003391A0(g_stage->entries[slot], part);
         }
     }
-    D_0048FD40.pos += 4;
+    g_script_data.pos += 4;
     return 1;
 }
 #else
@@ -277,7 +277,7 @@ extern "C" void func_002B03F0(UnkPose *pose, UnkActorVec4 *target, s32 time, s32
  * op[8..9] with op[10..11], on every stage entry with the id func_002AF9B0(op[0..1]). */
 extern "C" s32 func_002C4800(void) {
     s32 i;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
     f32 x = (s16)(u16)(op[2] | (op[3] << 8));
     f32 y = (s16)(u16)(op[4] | (op[5] << 8));
@@ -295,7 +295,7 @@ extern "C" s32 func_002C4800(void) {
         target.w = 1.0f;
         func_002B03F0(&entry->pose, &target, time, flags);
     }
-    D_0048FD40.pos += 12;
+    g_script_data.pos += 12;
     return 1;
 }
 
@@ -304,7 +304,7 @@ extern "C" void func_002AFF50(UnkPose *pose, UnkActorVec4 *target, s32 time, s32
  * op[8..9] with op[10..11], on every stage entry with the id func_002AF9B0(op[0..1]). */
 extern "C" s32 func_002C49A0(void) {
     s32 i;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
     f32 x = (s16)(u16)(op[2] | (op[3] << 8)) / 256.0f;
     f32 y = (s16)(u16)(op[4] | (op[5] << 8)) / 256.0f;
@@ -322,7 +322,7 @@ extern "C" s32 func_002C49A0(void) {
         target.w = 1.0f;
         func_002AFF50(&entry->pose, &target, time, flags);
     }
-    D_0048FD40.pos += 12;
+    g_script_data.pos += 12;
     return 1;
 }
 
@@ -336,7 +336,7 @@ extern "C" void func_002C53C0(UnkStageEntry *entry, f32 speed);
 /* Script opcode: sets the speed (op[2..3] / 256) of every stage entry with the id
  * func_002AF9B0(op[0..1]), and of the entry linked after one when its link flags have bit 1. */
 extern "C" s32 func_002C5230(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
     f32 speed = (u16)(op[2] | op[3] << 8) / 256.0f;
     u16 id = func_002AF9B0(raw);
@@ -350,7 +350,7 @@ extern "C" s32 func_002C5230(void) {
         }
         entry->track->setSpeed(speed);
     }
-    D_0048FD40.pos += 4;
+    g_script_data.pos += 4;
     return 1;
 }
 
@@ -368,7 +368,7 @@ void func_002C58A0(UnkStageEntry *entry);
  * 2: 0x40000). */
 extern "C" s32 func_002C5530(void) {
     s32 i;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
     u8 kind = (op[2] & 0xF0) >> 4;
     u8 mode = op[2] & 0xF;
@@ -398,7 +398,7 @@ extern "C" s32 func_002C5530(void) {
             break;
         }
     }
-    D_0048FD40.pos += 3;
+    g_script_data.pos += 3;
     return 1;
 }
 #else
@@ -415,7 +415,7 @@ extern "C" void func_002C5BD0(UnkStageEntry *entry);
  * func_002AF9B0(op[0..1]), and the entries linked after it (func_002C58A0, func_002C5BD0). */
 extern "C" s32 func_002C5A30(void) {
     s32 i;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
     u8 on = op[2] ? 1 : 0;
     u16 id = func_002AF9B0(raw);
@@ -436,7 +436,7 @@ extern "C" s32 func_002C5A30(void) {
             entry->track->pause();
         }
     }
-    D_0048FD40.pos += 3;
+    g_script_data.pos += 3;
     return 1;
 }
 
@@ -460,7 +460,7 @@ static inline s32 func_002C6460_pack(s8 x, s8 y, s8 z, s8 w) {
 /* Script opcode: every stage entry with the id func_002AF9B0(op[0..1]) follows the camera
  * (entry_place_at_camera) at the four signed bytes op[2..5]. */
 extern "C" s32 func_002C6460(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 raw = op[0] | op[1] << 8;
     s32 x = (s8)op[2];
     s32 y = (s8)op[3];
@@ -475,7 +475,7 @@ extern "C" s32 func_002C6460(void) {
         entry->actor = func_002C6460_pack(x, y, z, w);
         entry->pose.t.flags |= 3;
     }
-    D_0048FD40.pos += 6;
+    g_script_data.pos += 6;
     return 1;
 }
 
@@ -485,7 +485,7 @@ extern "C" s32 func_002AEFE0(UnkStageEntry *entry);
 /* Script opcode: every stage entry with the id func_002AF9B0(op[0..1]) gets the follow routine
  * op[2] picks (0: entry_face_camera, 1: func_002AEFE0) and no leader. */
 extern "C" s32 func_002C65B0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u8 mode = op[2];
     s32 raw = op[0] | op[1] << 8;
     s32 id = func_002AF9B0(raw);
@@ -509,7 +509,7 @@ extern "C" s32 func_002C65B0(void) {
         }
         break;
     }
-    D_0048FD40.pos += 3;
+    g_script_data.pos += 3;
     return 1;
 }
 
@@ -526,7 +526,7 @@ void func_00324F70(void *a, s32 slot, f32 c);
 /* Script opcode: on every stage entry slot with the id func_002AF9B0(op[1]), the D_00486520 call
  * op[0] picks (func_002DC920's set, by stage slot): 1 and 2 with op[2], 3 with op[2] as a float. */
 extern "C" s32 func_002C6A70(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u8 id = func_002AF9B0(op[1]);
     s32 i;
 
@@ -548,12 +548,12 @@ extern "C" s32 func_002C6A70(void) {
     }
     switch (op[0]) {
     case 0:
-        D_0048FD40.pos += 2;
+        g_script_data.pos += 2;
         break;
     case 1:
     case 2:
     case 3:
-        D_0048FD40.pos += 3;
+        g_script_data.pos += 3;
         break;
     }
     return 1;
@@ -570,7 +570,7 @@ extern "C" s32 func_002C70E0(void) {
     s32 slot;
     UnkStageEntry *entry;
     s32 id;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 mask = op[2] | (op[3] << 8);
 
     id = func_002AF9B0(op[0] | (op[1] << 8));
@@ -585,7 +585,7 @@ extern "C" s32 func_002C70E0(void) {
             } while (entry != NULL);
         }
     }
-    D_0048FD40.pos += 4;
+    g_script_data.pos += 4;
     return 1;
 }
 
@@ -597,7 +597,7 @@ s32 stage_entry_create(UnkStage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4,
  * free slot (step 0, kept in regs[7]), then once it is ready gives it the id func_002AF9B0(op[0..1])
  * (step 1). Returns 0x80 while waiting. */
 extern "C" s32 func_002C7200(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 id = op[1] << 8 | op[0];
     u8 kind;
     u16 lo = op[4] << 8 | op[3];
@@ -605,16 +605,16 @@ extern "C" s32 func_002C7200(void) {
     u8 hi = op[5];
     UnkStageEntry *entry;
 
-    switch (D_0048FD40.step) {
+    switch (g_script_data.step) {
     case 0:
         id = func_002AF9B0(id);
-        D_0048FD40.regs[7].w = stage_entry_create(g_stage, -1, (hi << 24 | kind << 16 | lo) & 0x7FFFFFFF, -2, 0, 0, 0);
-        D_0048FD40.step++;
+        g_script_data.regs[7].w = stage_entry_create(g_stage, -1, (hi << 24 | kind << 16 | lo) & 0x7FFFFFFF, -2, 0, 0, 0);
+        g_script_data.step++;
     case 1:
-        entry = g_stage->entries[D_0048FD40.regs[7].w];
+        entry = g_stage->entries[g_script_data.regs[7].w];
         if (func_003362F0(entry)) {
             entry->id = id;
-            D_0048FD40.pos += 6;
+            g_script_data.pos += 6;
             return 1;
         }
         break;
@@ -627,9 +627,9 @@ extern "C" u16 entry_find_free_id(void);
 extern "C" void func_002AFAA0(u16 id, u16 slot);
 
 extern "C" s32 func_002C7360(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     func_002AFAA0(entry_find_free_id(), (op[1] << 8) | op[0]);
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
@@ -645,10 +645,10 @@ extern "C" s32 func_002AF190(UnkStageEntry *entry, s32 pair);
  * op[1] (its entry number, op[2] in the high half) with the follower op[3] picks, then
  * func_003170D0 runs func_003186D0 over its list (0xB4, else 0xC0). */
 extern "C" s32 func_002C73D0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
     u8 code = op[0];
-    UnkActor *actor = &D_004FEA30[actor_resolve_code(op[1], 0)];
+    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     s32 pair = op[2] << 16 | actor->entry;
     u8 id = func_002AF9B0(code);
 
@@ -679,7 +679,7 @@ extern "C" s32 func_002C73D0(void) {
         }
         func_003170D0(list, NULL, (void *)func_003186D0, 0);
     }
-    D_0048FD40.pos += 4;
+    g_script_data.pos += 4;
     return 1;
 }
 #else
@@ -694,9 +694,9 @@ extern "C" void func_0033A910(UnkStageEntry *entry, igMatrix44f *out, s32 node);
  * once) to node op[2] of actor op[1]'s entry, offset by the 16-bit op[3..4], op[5..6],
  * op[7..8] over 10. */
 extern "C" s32 func_002C7590(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u8 code = op[0];
-    UnkActor *actor = &D_004FEA30[actor_resolve_code(op[1], 0)];
+    UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
     igMatrix44f matrix;
     s32 x = (s16)(op[4] << 8 | op[3]) / 10;
     s32 y = (s16)(op[6] << 8 | op[5]) / 10;
@@ -713,7 +713,7 @@ extern "C" s32 func_002C7590(void) {
     for (slot = stage_find_id(g_stage, id, 0); slot >= 0; slot = stage_find_id(g_stage, id, slot + 1)) {
         func_002B03F0(&g_stage->entries[slot]->pose, &target, 0, 0);
     }
-    D_0048FD40.pos += 9;
+    g_script_data.pos += 9;
     return 1;
 }
 #else
@@ -737,19 +737,19 @@ void func_0033B840(UnkStageEntry *entry);
  * over several frames (step 0-3), then gives it the id func_002AF9B0(op[0..1]). Returns 0x80
  * while waiting, 1 when the entry could not be added. */
 extern "C" s32 func_002C77C0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u16 newId;
     s32 kind = op[2] & 0x7F;
     s32 id = (u16)(op[3] | (op[4] << 8)) & 0x7FFF;
-    s32 handle = D_0048FD40.regs[7].w;
+    s32 handle = g_script_data.regs[7].w;
 
     newId = func_002AF9B0(op[0] | op[1] << 8);
 
-    switch (D_0048FD40.step) {
+    switch (g_script_data.step) {
     case 0:
         handle = func_002B17D0(0, kind, id);
-        D_0048FD40.regs[7].w = handle;
-        D_0048FD40.step++;
+        g_script_data.regs[7].w = handle;
+        g_script_data.step++;
     case 1:
         if (func_002B1F30(handle) == 0) {
             break;
@@ -757,29 +757,29 @@ extern "C" s32 func_002C77C0(void) {
         if (stage_clips_loading(g_stage)) {
             return 0x80;
         }
-        D_0048FD40.regs[5].w = 0;
-        D_0048FD40.regs[6].w = (s32)func_002B1EA0(handle);
-        D_0048FD40.step++;
+        g_script_data.regs[5].w = 0;
+        g_script_data.regs[6].w = (s32)func_002B1EA0(handle);
+        g_script_data.step++;
     case 2: {
         s32 size = func_002B1EF0(handle);
 
-        D_0048FD40.regs[7].w = func_002AE180(g_stage, -1, ((u8)kind << 16 | id) & 0x7FFFFFFF, 0x20000000,
-                                             (u8 *)D_0048FD40.regs[6].w, size, &D_0048FD40.regs[5].w);
-        if (D_0048FD40.regs[7].w == -1) {
-            if ((void *)D_0048FD40.regs[6].w != NULL) {
-                func_0014F610((void *)D_0048FD40.regs[6].w);
+        g_script_data.regs[7].w = func_002AE180(g_stage, -1, ((u8)kind << 16 | id) & 0x7FFFFFFF, 0x20000000,
+                                             (u8 *)g_script_data.regs[6].w, size, &g_script_data.regs[5].w);
+        if (g_script_data.regs[7].w == -1) {
+            if ((void *)g_script_data.regs[6].w != NULL) {
+                func_0014F610((void *)g_script_data.regs[6].w);
             }
-            D_0048FD40.pos += 5;
+            g_script_data.pos += 5;
             return 1;
         }
-        D_0048FD40.step++;
+        g_script_data.step++;
     } break;
     case 3:
-        if (func_003362F0(g_stage->entries[D_0048FD40.regs[7].w])) {
-            g_stage->entries[D_0048FD40.regs[7].w]->id = newId;
-            func_00339460(g_stage->entries[D_0048FD40.regs[7].w], 9);
-            func_0033B840(g_stage->entries[D_0048FD40.regs[7].w]);
-            D_0048FD40.step = 2;
+        if (func_003362F0(g_stage->entries[g_script_data.regs[7].w])) {
+            g_stage->entries[g_script_data.regs[7].w]->id = newId;
+            func_00339460(g_stage->entries[g_script_data.regs[7].w], 9);
+            func_0033B840(g_stage->entries[g_script_data.regs[7].w]);
+            g_script_data.step = 2;
         }
         break;
     }
@@ -803,22 +803,22 @@ s32 func_002C7A50(void) {
 s32 func_002C7AA0(void) {
     s32 (*handlers[2])(void) = { func_002C7AF0, func_002C7C50 };
 
-    return handlers[D_0048FD40.args[0]]();
+    return handlers[g_script_data.args[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002C7AF0);
 
 /* Script opcode: its operand is a string at offset 2 of the script. */
 s32 func_002C7C50(void) {
-    char *name = (char *)D_0048FD40.code + 2;
+    char *name = (char *)g_script_data.code + 2;
 
     memfile_free(g_stage, name);
-    D_0048FD40.pos = strlen(name) + 3;
+    g_script_data.pos = strlen(name) + 3;
     return 1;
 }
 
 s32 func_002C7CA0(void) {
-    return jtbl_00415500[D_0048FD40.args[0]]();
+    return jtbl_00415500[g_script_data.args[0]]();
 }
 
 extern "C" {
@@ -835,52 +835,52 @@ void func_002C4210(UnkStageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b
  * several frames (step 0-4), each part's data a sub-file of the loaded table. Returns 0x80 while
  * waiting, 1 when done. */
 extern "C" s32 func_002C7CD0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
 
-    switch (D_0048FD40.step) {
+    switch (g_script_data.step) {
     case 0:
         D_004FE910[0] = NULL;
         D_004FE910[1] = NULL;
         D_004FE910[2] = NULL;
         D_004FE910[3] = NULL;
-        D_0048FD40.regs[0].w = func_002B17D0(0, 0xB, op[0]);
-        D_0048FD40.regs[1].w = 0;
-        D_0048FD40.step++;
+        g_script_data.regs[0].w = func_002B17D0(0, 0xB, op[0]);
+        g_script_data.regs[1].w = 0;
+        g_script_data.step++;
         break;
     case 1:
-        if (func_002B1F30(D_0048FD40.regs[0].w) == 0) {
+        if (func_002B1F30(g_script_data.regs[0].w) == 0) {
             break;
         }
-        D_004935F8 = (u8 *)func_002B1EA0(D_0048FD40.regs[0].w);
-        D_0048FD40.step++;
+        D_004935F8 = (u8 *)func_002B1EA0(g_script_data.regs[0].w);
+        g_script_data.step++;
     case 2: {
-        u8 *entry = D_004935F8 + D_0048FD40.regs[1].w * 4;
+        u8 *entry = D_004935F8 + g_script_data.regs[1].w * 4;
         u8 *start = entry + (entry[0] | (entry[1] << 8) | (entry[2] << 16) | (entry[3] << 24));
         s32 next = entry[4] | (entry[5] << 8) | (entry[6] << 16) | (entry[7] << 24);
         u8 *end = entry + next + 4;
 
         if (next == 0) {
-            D_0048FD40.step = 4;
+            g_script_data.step = 4;
         } else if (start == end) {
-            D_0048FD40.regs[1].w++;
+            g_script_data.regs[1].w++;
         } else {
-            D_0048FD40.regs[2].w = func_002AD3D0(g_stage, -1, ((D_0048FD40.regs[1].w << 24) | (0xB << 16) | op[0]) & 0x7FFFFFFF,
+            g_script_data.regs[2].w = func_002AD3D0(g_stage, -1, ((g_script_data.regs[1].w << 24) | (0xB << 16) | op[0]) & 0x7FFFFFFF,
                                                  0, start, end - start);
-            D_004FE910[D_0048FD40.regs[1].w] = g_stage->entries[D_0048FD40.regs[2].w];
-            D_0048FD40.step++;
+            D_004FE910[g_script_data.regs[1].w] = g_stage->entries[g_script_data.regs[2].w];
+            g_script_data.step++;
         }
     } break;
     case 3:
-        if (func_003362F0(D_004FE910[D_0048FD40.regs[1].w])) {
+        if (func_003362F0(D_004FE910[g_script_data.regs[1].w])) {
             UnkStageEntry *entry;
 
-            if (D_0048FD40.regs[1].w == 1) {
-                func_00338EA0(D_004FE910[D_0048FD40.regs[1].w], 1);
-                func_0033A190(D_004FE910[D_0048FD40.regs[1].w], 1, 0, 0);
+            if (g_script_data.regs[1].w == 1) {
+                func_00338EA0(D_004FE910[g_script_data.regs[1].w], 1);
+                func_0033A190(D_004FE910[g_script_data.regs[1].w], 1, 0, 0);
             } else {
-                func_00339460(D_004FE910[D_0048FD40.regs[1].w], 9);
+                func_00339460(D_004FE910[g_script_data.regs[1].w], 9);
             }
-            entry = D_004FE910[D_0048FD40.regs[1].w];
+            entry = D_004FE910[g_script_data.regs[1].w];
             if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&
                 (func_002C4400((UnkLink2C *)func_002C4410((UnkLink2C *)entry->unk120)->unk120) & 2)) {
                 func_002C4210(func_002C4410((UnkLink2C *)entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
@@ -888,11 +888,11 @@ extern "C" s32 func_002C7CD0(void) {
             if (entry->track != NULL) {
                 entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
             }
-            D_0048FD40.regs[1].w++;
-            if ((u32)D_0048FD40.regs[1].w >= 4) {
-                D_0048FD40.step++;
+            g_script_data.regs[1].w++;
+            if ((u32)g_script_data.regs[1].w >= 4) {
+                g_script_data.step++;
             } else {
-                D_0048FD40.step = 2;
+                g_script_data.step = 2;
             }
         }
         break;
@@ -901,7 +901,7 @@ extern "C" s32 func_002C7CD0(void) {
         if (D_004935F8 != NULL) {
             func_0014F610(D_004935F8);
         }
-        D_0048FD40.pos += 1;
+        g_script_data.pos += 1;
         return 1;
     }
     return 0x80;
@@ -917,14 +917,14 @@ extern "C" u8 D_004FE96B;
 /* Script opcode: func_00328FD0 with the script's signed bytes 2 and 3; refreshes with
  * func_003270B0 unless they are 2 and 0. */
 extern "C" s32 func_002C80D0(void) {
-    s32 a = (s8)D_0048FD40.code[2];
-    s32 b = (s8)D_0048FD40.code[3];
+    s32 a = (s8)g_script_data.code[2];
+    s32 b = (s8)g_script_data.code[3];
     func_00328FD0(a, b);
     D_004FE96B = 0;
     if (a != 2 || b != 0) {
         func_003270B0();
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
@@ -935,7 +935,7 @@ extern "C" f32 D_004FE940;
 
 /* Script opcode: moves the marker D_004FE910 to the middle of the board. */
 extern "C" s32 func_002C8150(void) {
-    u8 *dims = D_005033A0->sizes[D_005033A0->size];
+    u8 *dims = g_board->sizes[g_board->size];
     func_00326D20(D_004FE910, dims[0] / 2, dims[1] / 2);
     func_00328EF0(-1, &D_004FE940, 0, 0);
     func_003270B0();
@@ -949,35 +949,35 @@ extern "C" s32 func_00328830(void);
 /* Script opcode: a seven-way jump. The operand after the opcode holds one 16-bit offset per
  * value of func_00328830; pos takes the chosen one plus 2 * (value + 1). */
 extern "C" s32 func_002CAE90(void) {
-    u8 *op = D_0048FD40.code + 2;
+    u8 *op = g_script_data.code + 2;
     switch (func_00328830()) {
     case 0:
-        D_0048FD40.pos = (s16)((op[1] << 8) | op[0]);
-        D_0048FD40.pos += 2;
+        g_script_data.pos = (s16)((op[1] << 8) | op[0]);
+        g_script_data.pos += 2;
         break;
     case 1:
-        D_0048FD40.pos = (s16)((op[3] << 8) | op[2]);
-        D_0048FD40.pos += 4;
+        g_script_data.pos = (s16)((op[3] << 8) | op[2]);
+        g_script_data.pos += 4;
         break;
     case 2:
-        D_0048FD40.pos = (s16)((op[5] << 8) | op[4]);
-        D_0048FD40.pos += 6;
+        g_script_data.pos = (s16)((op[5] << 8) | op[4]);
+        g_script_data.pos += 6;
         break;
     case 3:
-        D_0048FD40.pos = (s16)((op[7] << 8) | op[6]);
-        D_0048FD40.pos += 8;
+        g_script_data.pos = (s16)((op[7] << 8) | op[6]);
+        g_script_data.pos += 8;
         break;
     case 4:
-        D_0048FD40.pos = (s16)((op[9] << 8) | op[8]);
-        D_0048FD40.pos += 10;
+        g_script_data.pos = (s16)((op[9] << 8) | op[8]);
+        g_script_data.pos += 10;
         break;
     case 5:
-        D_0048FD40.pos = (s16)((op[11] << 8) | op[10]);
-        D_0048FD40.pos += 12;
+        g_script_data.pos = (s16)((op[11] << 8) | op[10]);
+        g_script_data.pos += 12;
         break;
     case 6:
-        D_0048FD40.pos = (s16)((op[13] << 8) | op[12]);
-        D_0048FD40.pos += 14;
+        g_script_data.pos = (s16)((op[13] << 8) | op[12]);
+        g_script_data.pos += 14;
         break;
     }
     return 1;
@@ -993,22 +993,22 @@ extern "C" void func_00328AE0(s32 index);
 /* Script opcode: makes the actor of a one-byte code (0xFF: the current D_004FE966) the
  * selected one. */
 extern "C" s32 func_002CB080(void) {
-    s32 code = D_0048FD40.code[D_0048FD40.pos];
+    s32 code = g_script_data.code[g_script_data.pos];
     if (code != 0xFF) {
         D_004FE966 = actor_resolve_code(code, 0);
     }
     func_00328AE0(D_004FE966);
     func_003270B0();
-    D_0048FD40.pos++;
+    g_script_data.pos++;
     return 1;
 }
 
 /* Script opcode: branches (script_jump_table, operand size 4) on whether the cell at
  * (D_004FE920, D_004FE922) has any of the operand's u16 flag bits. */
 extern "C" s32 func_002CB100(void) {
-    u8 *p = D_0048FD40.code + D_0048FD40.pos;
+    u8 *p = g_script_data.code + g_script_data.pos;
     u16 mask = p[0] | (p[1] << 8);
-    UnkCell2C *cell = &D_005033A0->cells[D_004FE920 + D_004FE922 * D_005033A0->sizes[D_005033A0->size][0]];
+    UnkCell2C *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->sizes[g_board->size][0]];
 
     if (mask & cell->flags) {
         return script_jump_table(0, 4);
@@ -1018,11 +1018,11 @@ extern "C" s32 func_002CB100(void) {
 
 /* Script opcode: moves the marker D_004FE910 to the two operand bytes. */
 extern "C" s32 func_002CB1B0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     func_00326D20(D_004FE910, op[0], op[1]);
     func_00328EF0(-1, &D_004FE940, 0, 0);
     func_003270B0();
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
@@ -1035,17 +1035,17 @@ extern UnkActor *D_004FE0E4;
 
 /* Script opcode: selects the attacker (operand nonzero) or the target. */
 extern "C" s32 func_002CB230(void) {
-    u32 attacker = ((u8 *)D_004FE0E0 - (u8 *)D_004FEA30) / sizeof(UnkActor);
-    u32 target = ((u8 *)D_004FE0E4 - (u8 *)D_004FEA30) / sizeof(UnkActor);
+    u32 attacker = ((u8 *)D_004FE0E0 - (u8 *)g_board_actors) / sizeof(UnkActor);
+    u32 target = ((u8 *)D_004FE0E4 - (u8 *)g_board_actors) / sizeof(UnkActor);
 
     D_004FE966 = 0xFFFF;
-    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
+    if (g_script_data.code[g_script_data.pos] != 0) {
         func_00328AE0(attacker);
     } else {
         func_00328AE0(target);
     }
     func_003270B0();
-    D_0048FD40.pos++;
+    g_script_data.pos++;
     return 1;
 }
 #else
@@ -1053,11 +1053,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", func_002CB230);
 #endif
 
 extern "C" s32 func_002CB2F0(void) {
-    D_0048FD40.pos += 1;
+    g_script_data.pos += 1;
     return 1;
 }
 
 extern "C" s32 func_002CB310(void) {
-    func_0032A620(&D_004FEA30[D_004FE966]);
+    func_0032A620(&g_board_actors[D_004FE966]);
     return 1;
 }

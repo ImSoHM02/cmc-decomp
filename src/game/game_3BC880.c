@@ -33,7 +33,7 @@ typedef struct UnkSize {
     /* 0x01 */ u8 h;
 } UnkSize;
 
-/* The board at D_005033A0 (game_35A5E0). */
+/* The board at g_board (game_35A5E0). */
 typedef struct UnkBoard {
     /* 0x00 */ u32 flags;
     /* 0x04 */ UnkSize *sizes[8];
@@ -50,7 +50,7 @@ typedef struct UnkReachCell {
 
 extern "C" {
 
-extern UnkBoard *D_005033A0;
+extern UnkBoard *g_board;
 void *func_0014F460(size_t size, unsigned short alignment);
 void func_0014F610(void *block);
 void func_003D2490(UnkAI *ai, u8 index, s32 arg2, s32 arg3, UnkReachCell *map);
@@ -61,7 +61,7 @@ UnkAI *func_003BC9A0(UnkAI *ai, s32 flags);
 extern const u8 D_00423AF0[];
 extern const u8 D_0041BE60[][8];
 extern const u16 g_tile_set_first[];
-/* D_004FEA30[16], the first actor of the second side. */
+/* g_board_actors[16], the first actor of the second side. */
 extern UnkActor D_00500E30;
 
 s16 func_003C5980(UnkAI *ai, UnkActor *actor);
@@ -131,7 +131,7 @@ s32 func_003C2B40(UnkAI *ai, UnkActor *actor);
 s32 func_003C2B80(UnkAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 func_003C2C00(UnkAI *ai, UnkActor *actor);
 extern const u8 D_004206D0[][8];
-/* D_004FEA30[16].unk136. */
+/* g_board_actors[16].unk136. */
 extern u8 D_00500F66;
 s16 func_003C5880(UnkAI *ai, UnkActor *actor);
 u16 func_003BE560(UnkAI *ai);
@@ -244,10 +244,10 @@ static inline const u8 *Terrain_bonuses(UnkBoard *board, s8 x, s8 z) {
     return D_0041BE60[(u8)((cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF])];
 }
 
-/* The level nibble of an actor's record in D_0048FDE0 (the same block opens many handlers). */
+/* The level nibble of an actor's record in g_battle_state (the same block opens many handlers). */
 static inline s32 Actor_level(UnkActor *actor) {
-    u8 slot = ((u32)actor - (u32)D_004FEA30) / sizeof(UnkActor);
-    return D_0048FDE0.ai.params[slot].level & 0xF;
+    u8 slot = ((u32)actor - (u32)g_board_actors) / sizeof(UnkActor);
+    return g_battle_state.ai.params[slot].level & 0xF;
 }
 
 /* Creates the AI (`new UnkAI` written out: operator new, then the constructor func_003BC960)
@@ -325,7 +325,7 @@ u16 func_003BE560(UnkAI *ai) {
     sums[5] = 0;
     sums[6] = 0;
     sums[7] = 0;
-    board = D_005033A0;
+    board = g_board;
     cell = board->cells;
     for (i = 0; i < board->sizes[board->size]->w * board->sizes[board->size]->h; i++, cell++) {
         bonus = D_0041BE60[(cell->id & 0xFF) + g_tile_set_first[(cell->id >> 8) & 0xFF]];
@@ -468,7 +468,7 @@ s32 func_003C1740(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C1750(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkBoard *board = D_005033A0;
+    UnkBoard *board = g_board;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (cell->unk06 < actor->info->unk0E + cell->unk04 * actor->unk144) {
@@ -486,7 +486,7 @@ s32 func_003C17E0(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C17F0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkBoard *board = D_005033A0;
+    UnkBoard *board = g_board;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (Actor_level(actor) < 5) {
@@ -542,7 +542,7 @@ s32 func_003C1970(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
 s32 func_003C1980(UnkAI *ai, UnkActor *actor) {
     UnkSlotState hit;
     s16 best = -1;
-    u8 slot = ((u32)actor - (u32)D_004FEA30) / sizeof(UnkActor);
+    u8 slot = ((u32)actor - (u32)g_board_actors) / sizeof(UnkActor);
     UnkAIMove *move = ai->moves;
     s32 i;
 
@@ -550,8 +550,8 @@ s32 func_003C1980(UnkAI *ai, UnkActor *actor) {
         if (!(move->flags & 1)) {
             continue;
         }
-        if ((move->flags & 4) && &D_004FEA30[move->actor] == actor && !(move->flags & 0x10)) {
-            UnkActor *target = &D_004FEA30[move->target];
+        if ((move->flags & 4) && &g_board_actors[move->actor] == actor && !(move->flags & 0x10)) {
+            UnkActor *target = &g_board_actors[move->target];
             s16 damage;
             s32 level;
             u16 score;
@@ -562,7 +562,7 @@ s32 func_003C1980(UnkAI *ai, UnkActor *actor) {
                 damage = 0;
             }
             if (damage >= target->info->unk0E) {
-                level = D_0048FDE0.ai.params[slot].level & 0xF;
+                level = g_battle_state.ai.params[slot].level & 0xF;
                 if (level < 3) {
                     move->score = target->info->unk0E;
                 } else if (level < 6) {
@@ -638,8 +638,8 @@ s32 func_003C1CE0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         if (!(move->flags & 1)) {
             continue;
         }
-        if ((move->flags & 4) && &D_004FEA30[move->actor] == actor && !(move->flags & 0x10)) {
-            if (Element_affinity(element, D_004FEA30[move->target].unk136) == 1) {
+        if ((move->flags & 4) && &g_board_actors[move->actor] == actor && !(move->flags & 0x10)) {
+            if (Element_affinity(element, g_board_actors[move->target].unk136) == 1) {
                 return 5;
             }
         }
@@ -672,7 +672,7 @@ s32 func_003C1E90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         i = 0;
         end = 16;
     }
-    other = &D_004FEA30[i];
+    other = &g_board_actors[i];
     count = 0;
     for (; i < end; i++, other++) {
         if ((other->flags & 1) && !other->info->bits10.bit4) {
@@ -684,8 +684,8 @@ s32 func_003C1E90(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         if (!(move->flags & 1)) {
             continue;
         }
-        if ((move->flags & 4) && &D_004FEA30[move->actor] == actor && !(move->flags & 0x10)) {
-            if (D_004FEA30[move->target].info->id == 0x115) {
+        if ((move->flags & 4) && &g_board_actors[move->actor] == actor && !(move->flags & 0x10)) {
+            if (g_board_actors[move->target].info->id == 0x115) {
                 return 20;
             }
             if (count == 2) {
@@ -714,7 +714,7 @@ s32 func_003C2050(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 6) {
         return 0;
     }
-    master = actor->info->owner == 0 ? &D_00500E30 : D_004FEA30;
+    master = actor->info->owner == 0 ? &D_00500E30 : g_board_actors;
     mx = master->cur.pos.x / 10.0f;
     mz = master->cur.pos.z / 10.0f;
     x = actor->cur.pos.x / 10.0f;
@@ -726,8 +726,8 @@ s32 func_003C2050(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         if (!(move->flags & 1)) {
             continue;
         }
-        if ((move->flags & 4) && &D_004FEA30[move->actor] == actor && !(move->flags & 0x10)) {
-            UnkActor *target = &D_004FEA30[move->target];
+        if ((move->flags & 4) && &g_board_actors[move->actor] == actor && !(move->flags & 0x10)) {
+            UnkActor *target = &g_board_actors[move->target];
             s8 tx, tz;
 
             /* The game compares the card id with 0: its compiler kept 0x115 in v0, which the
@@ -768,13 +768,13 @@ s32 func_003C22A0(UnkAI *ai, UnkActor *actor) {
         if (!(move->flags & 1)) {
             continue;
         }
-        if ((move->flags & 4) && &D_004FEA30[move->actor] == actor && !(move->flags & 0x10)) {
+        if ((move->flags & 4) && &g_board_actors[move->actor] == actor && !(move->flags & 0x10)) {
             other = ai->moves;
             for (j = 0; j < ai->moveCount; j++, other++) {
                 if (!(other->flags & 1)) {
                     continue;
                 }
-                if ((other->flags & 4) && &D_004FEA30[other->actor] != actor &&
+                if ((other->flags & 4) && &g_board_actors[other->actor] != actor &&
                     move->target == other->target) {
                     counts[other->actor]++;
                 }
@@ -818,13 +818,13 @@ s32 func_003C24C0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         return 0;
     }
     element = actor->unk136;
-    board = D_005033A0;
+    board = g_board;
     move = ai->moves;
     for (i = 0; i < ai->moveCount; i++, move++) {
         if (!(move->flags & 1)) {
             continue;
         }
-        if ((move->flags & 4) && &D_004FEA30[move->actor] == actor && !(move->flags & 0x10)) {
+        if ((move->flags & 4) && &g_board_actors[move->actor] == actor && !(move->flags & 0x10)) {
             if (Bonus_best(Terrain_bonuses(board, move->x, move->z)) == element) {
                 return 10;
             }
@@ -842,7 +842,7 @@ s32 func_003C2680(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C2690(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkBoard *board = D_005033A0;
+    UnkBoard *board = g_board;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   board->sizes[board->size]->w * (s32)(actor->cur.pos.z / 10.0f)];
     u8 danger;
@@ -866,7 +866,7 @@ s32 func_003C2780(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C2790(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkBoard *board = D_005033A0;
+    UnkBoard *board = g_board;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (Actor_level(actor) < 3) {
@@ -905,7 +905,7 @@ s32 func_003C28A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         end = 16;
     }
     count = 0;
-    for (other = &D_004FEA30[i]; i < end; i++, other++) {
+    for (other = &g_board_actors[i]; i < end; i++, other++) {
         s16 reach = func_003C5980(ai, other);
         if (reach < abs((s32)(actor->cur.pos.x / 10.0f) - (s32)(other->cur.pos.x / 10.0f)) +
                         abs((s32)(actor->cur.pos.z / 10.0f) - (s32)(other->cur.pos.z / 10.0f))) {
@@ -916,7 +916,7 @@ s32 func_003C28A0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
             if (!(move->flags & 1)) {
                 continue;
             }
-            if (!(move->flags & 0x10) && (move->flags & 4) && &D_004FEA30[move->actor] == actor &&
+            if (!(move->flags & 0x10) && (move->flags & 4) && &g_board_actors[move->actor] == actor &&
                 move->target == i) {
                 count++;
             }
@@ -1035,7 +1035,7 @@ s32 func_003C2F10(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C2F20(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkBoard *board = D_005033A0;
+    UnkBoard *board = g_board;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (Actor_level(actor) < 4) {
@@ -1056,7 +1056,7 @@ s32 func_003C3020(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C3030(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkBoard *board = D_005033A0;
+    UnkBoard *board = g_board;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   board->sizes[board->size]->w * (s32)(actor->cur.pos.z / 10.0f)];
     u8 danger;
@@ -1080,7 +1080,7 @@ s32 func_003C3120(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C3130(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkBoard *board = D_005033A0;
+    UnkBoard *board = g_board;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (cell->unk04 == 0) {
@@ -1106,7 +1106,7 @@ s32 func_003C31E0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 4) {
         return 0;
     }
-    best = Bonus_best(Terrain_bonuses(D_005033A0, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f));
+    best = Bonus_best(Terrain_bonuses(g_board, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f));
     if (Element_affinity(actor->unk136, best) == -1) {
         return 4;
     }
@@ -1145,7 +1145,7 @@ s32 func_003C3410(UnkAI *ai, UnkActor *actor) {
         i = 0;
         end = 16;
     }
-    for (other = &D_004FEA30[i]; i < end; i++, other++) {
+    for (other = &g_board_actors[i]; i < end; i++, other++) {
         func_003C5980(ai, other);
     }
     total += func_003C5880(ai, actor);
@@ -1202,7 +1202,7 @@ s32 func_003C35D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         i = 0;
         end = 16;
     }
-    other = &D_004FEA30[i];
+    other = &g_board_actors[i];
     count = 0;
     for (; i < end; i++, other++) {
         if ((other->flags & 1) && !other->info->bits10.bit4) {
@@ -1214,8 +1214,8 @@ s32 func_003C35D0(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
         if (!(move->flags & 1)) {
             continue;
         }
-        if ((move->flags & 4) && &D_004FEA30[move->actor] == actor && !(move->flags & 0x10)) {
-            if (D_004FEA30[move->target].info->id == 0x115) {
+        if ((move->flags & 4) && &g_board_actors[move->actor] == actor && !(move->flags & 0x10)) {
+            if (g_board_actors[move->target].info->id == 0x115) {
                 return 30;
             }
             if (count == 2) {
@@ -1235,7 +1235,7 @@ s32 func_003C3720(UnkAI *ai, UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_003C3730(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkBoard *board = D_005033A0;
+    UnkBoard *board = g_board;
     UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
     if (cell->unk06 < actor->info->unk0E + actor->unk144) {
@@ -1260,7 +1260,7 @@ s32 func_003C37F0(UnkAI *ai, UnkActor *actor) {
 }
 
 s32 func_003C3800(UnkAI *ai, UnkActor *actor, s32 rank, s32 value) {
-    UnkActor *master = &D_004FEA30[actor->info->owner == 0 ? 0 : 16];
+    UnkActor *master = &g_board_actors[actor->info->owner == 0 ? 0 : 16];
     return master->info->unk0E == master->unk13E ? 10 : 0;
 }
 
@@ -1375,19 +1375,19 @@ void ai_reset(UnkAI *ai) {
     }
     ai->unk2FC4 = D_00500F66;
     ai->unk2FC6 = func_003BE560(ai);
-    ai->unk2FC8 = Bonus_best(D_004206D0[D_0048FDE0.vars.unk14E]);
+    ai->unk2FC8 = Bonus_best(D_004206D0[g_battle_state.vars.unk14E]);
     count = 0;
     for (i = 16; i < 32; i++) {
-        if ((D_004FEA30[i].flags & 1) && !D_004FEA30[i].info->bits10.bit4 &&
-            D_004FEA30[i].info->bits10.bit3) {
+        if ((g_board_actors[i].flags & 1) && !g_board_actors[i].info->bits10.bit4 &&
+            g_board_actors[i].info->bits10.bit3) {
             count++;
         }
     }
     ai->unk2FCA = count;
     count = 0;
     for (i = 0; i < 16; i++) {
-        if ((D_004FEA30[i].flags & 1) && !D_004FEA30[i].info->bits10.bit4 &&
-            D_004FEA30[i].info->bits10.bit3) {
+        if ((g_board_actors[i].flags & 1) && !g_board_actors[i].info->bits10.bit4 &&
+            g_board_actors[i].info->bits10.bit3) {
             count++;
         }
     }
@@ -1425,20 +1425,20 @@ s32 ai_weigh_criteria(UnkAI *ai) {
     ai_eval_criterion(ai, 14, 0);
     ai_eval_criterion(ai, 15, 0);
     for (i = 0; i < 32; i++) {
-        UnkAIParam *param = &D_0048FDE0.ai.params[i];
-        UnkActor *actor = &D_004FEA30[i];
+        UnkAIParam *param = &g_battle_state.ai.params[i];
+        UnkActor *actor = &g_board_actors[i];
 
         switch (param->kind) {
         case 0x10:
-            if (param->arg < 32 && (D_004FEA30[param->arg].flags & 1) &&
-                !D_004FEA30[param->arg].info->bits10.bit4 && D_004FEA30[param->arg].info->bits10.bit3) {
+            if (param->arg < 32 && (g_board_actors[param->arg].flags & 1) &&
+                !g_board_actors[param->arg].info->bits10.bit4 && g_board_actors[param->arg].info->bits10.bit3) {
                 for (j = 0; j < 16; j++) {
                     ai->scores[i][j] = 0;
                 }
             }
             break;
         case 0x11:
-            if (D_0048FDE0.vars.round < param->arg) {
+            if (g_battle_state.vars.round < param->arg) {
                 for (j = 0; j < 16; j++) {
                     ai->scores[i][j] = 0;
                 }
@@ -1447,7 +1447,7 @@ s32 ai_weigh_criteria(UnkAI *ai) {
         case 0x12: {
             s16 n = 0;
             for (j = 0; j < 32; j++) {
-                if (D_004FEA30[j].info->bits10.bit4 && D_004FEA30[j].info->owner == actor->info->owner) {
+                if (g_board_actors[j].info->bits10.bit4 && g_board_actors[j].info->owner == actor->info->owner) {
                     n++;
                 }
             }
@@ -1459,7 +1459,7 @@ s32 ai_weigh_criteria(UnkAI *ai) {
             break;
         }
         case 0x13: {
-            UnkBoard *board = D_005033A0;
+            UnkBoard *board = g_board;
             UnkCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                           (s32)(actor->cur.pos.z / 10.0f) * board->sizes[board->size]->w];
             u16 hp = actor->info->unk0E;
@@ -1574,10 +1574,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CBEB0);
 
 #ifdef NON_MATCHING
 extern "C" u16 func_003CC4C0(UnkAI *ai, u8 index) {
-    UnkActor *actor = &D_004FEA30[index];
+    UnkActor *actor = &g_board_actors[index];
     s8 x = (s32)(actor->cur.pos.x / 10.0f);
     s8 z = (s32)(actor->cur.pos.z / 10.0f);
-    UnkSize *size = D_005033A0->sizes[D_005033A0->size];
+    UnkSize *size = g_board->sizes[g_board->size];
     s8 h = size->h;
     s8 w = size->w;
     UnkReachCell *map = (UnkReachCell *)func_0014F460(h * (w * sizeof(UnkReachCell)), 8);
@@ -1595,7 +1595,7 @@ extern "C" u16 func_003CC4C0(UnkAI *ai, u8 index) {
         last = 16;
     }
     best = 0xFFFF;
-    for (i = first, other = &D_004FEA30[i]; i < last; i++, other++) {
+    for (i = first, other = &g_board_actors[i]; i < last; i++, other++) {
         if ((other->flags & 1) && !other->info->bits10.bit4) {
             u16 steps;
             func_003D2490(ai, i, 8, 0, map);

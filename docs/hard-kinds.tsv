@@ -180,8 +180,8 @@ game/game_3B1960	func_003B2DF0	colour		190
 game/game_3B1960	func_003B4720	compiler	1	191
 game/game_2AB7A0	entry_find_free_id	struct		192
 game/game_2B2C00	camera_nodes_find	struct		193
-game/game_2B2C00	func_002B76A0	struct		194
-game/game_317E20	func_00318810	type		195
+game/game_2B2C00	next_power_of_two	struct		194
+game/game_317E20	flag_clear	type		195
 game/game_2A7270	func_002AA750	struct		196
 game/game_2A7270	func_002AA810	struct		197
 game/game_2AFC10	func_002B1F30	struct		198
@@ -196,12 +196,12 @@ game/game_340C20	func_00340E90,func_003411A0,func_00341640	type		206
 game/game_2AB7A0	fader_update	compiler	7	207
 game/game_2AB7A0	func_002AF9B0,func_002AFAA0	type		208
 game/game_2AB7A0	func_002AFB60	type		209
-game/game_3D4F40	func_003D4FA0,func_003D52B0,func_003D5760	type		210
+game/game_3D4F40	instantiateVtable__13ParticleArrayFv,instantiateVtable__13ParticleTimerFv,instantiateVtable__12ParticleInfoFv	type		210
 game/game_3D6B00	whole	struct		211
-game/game_3D6B00	func_003D7810,func_003D78D0,func_003D7C20,func_003D7DF0	colour		212
-game/game_3D6B00	func_003D7090,func_003D7E60,func_003D8200	sched		213
-game/game_3D6B00	func_003D7B40,func_003D7EB0,func_003D82D0	slot		214
-game/game_3D4F40	func_003D5F30	stack		215
+game/game_3D6B00	snd_stream_get_space,snd_stream_commit,snd_stream_copy,snd_set_master_volume	colour		212
+game/game_3D6B00	sort_alloc,snd_set_input_volume,stream_file_read	sched		213
+game/game_3D6B00	snd_stream_free_blocks,stream_file_open,gfx_build_block_upload	slot		214
+game/game_3D4F40	vfunc68__13ParticleArrayFUiUiPif	stack		215
 several	value_read,func_002C7AA0,func_002E7D50,func_002B27F0	struct		216
 game/game_36DCC0, game_36EB00	camera_set_state,func_00371F40	struct		217
 game/game_36DCC0	func_0036DF60,func_0036E010	compiler	21	218
@@ -243,10 +243,10 @@ game/game_32E630	func_00331F40	colour		253
 game/game_32E630	func_0032EF00,func_0032F580,func_0032FEF0,func_00330240,func_00330480,func_00330E70,func_00331660,func_00331780,func_00331990,func_00331E40,func_003320F0,func_003325D0,func_00333160,func_00333260,func_003336F0,func_003339E0,func_003347A0,func_00334EB0,func_00335730,func_00335D50,func_003360C0,func_00336380,func_00337180,func_00337D00	struct		254
 game/game_32E630	__dt__8UnkTrackFv	slot		255
 game/game_32E630	func_00336380	compiler	11	256
-game/game_3D3290	func_003D33C0,func_003D3A90,func_003D3B40,func_003D3BD0,func_003D3C80,func_003D3E00,func_003D4410,func_003D4610,func_003D4790,func_003D48A0,func_003D49B0	slot		257
-game/game_3D3290 (`func_003C4080`: game/game_3BC880)	func_003C4080,func_003D4AC0,func_003D4B80,func_003D4E10	struct		258
-game/game_3D3290 (`board_square_colour`: game/game_3BC880)	board_square_colour,func_003D4CA0,func_003D4CD0	type		259
-game/game_3D3290	func_003D3FC0	struct		260
+game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
+game/game_3D3290 (`func_003C4080`: game/game_3BC880)	func_003C4080,card_save_reset,card_sum_write,card_sum_check	struct		258
+game/game_3D3290 (`board_square_colour`: game/game_3BC880)	board_square_colour,card_play_time_start,card_play_time_stop	type		259
+game/game_3D3290	card_cmd_create	struct		260
 game/game_35A5E0	func_0035A690	compiler	11	261
 game/game_35A5E0	func_0035CB90,func_0035CD70,func_0035E3E0,func_0035E540,func_0035E650,func_0035E730,func_0035E810,func_0035E910,func_0035EA20,func_0035EC40,func_0035ECB0,func_0035EFE0,func_00360D70,func_00360DF0,func_00361A70,func_00363B20	compiler	28	262
 game/game_35A5E0	func_0035DFA0,func_0035E140,func_0035ED20,func_0035F250	compiler	28	263
@@ -315,16 +315,16 @@ game/game_2F9AF0	func_002FB390,func_002FB520	sched		325
 game/game_2F9AF0	func_002FB620,func_002FB870,func_002FB930,func_002FB9F0	struct		326
 game/game_2F9AF0	func_002FBB50	colour		327
 game/game_2F9AF0	func_002FBDC0	type		328
-game/game_30A050	func_0030A050	struct		330
-game/game_30A050	func_0030B790,func_0030B830	sched		331
-game/game_30A050	func_0030BB20,func_0030C3B0,func_00311D40	struct		332
-game/game_30A050	func_0030C410	compiler	11	333
-game/game_30A050	func_0030C5D0	struct		334
-game/game_30A050	func_0030F5A0,func_0030F600	compiler	8	335
-game/game_30A050	func_00311C20	colour		336
-game/game_30A050	func_0030BBE0	type		337
-game/game_30A050	func_0030A380,func_0030A570,func_0030A800,func_0030A9E0,func_0030AC60	struct		338
-game/game_30A050	func_0030F7B0	struct		339
+game/game_30A050	battle_find_free_obj	struct		330
+game/game_30A050	msg_buf_put_text,msg_buf_put_msg	sched		331
+game/game_30A050	msg_buf_skip_msg,msg_windows_update,msg_glyphs_clear	struct		332
+game/game_30A050	msg_window_init	compiler	11	333
+game/game_30A050	msg_window_set_text	struct		334
+game/game_30A050	msg_window_center_x,msg_window_center_y	compiler	8	335
+game/game_30A050	msg_glyphs_add_unit	colour		336
+game/game_30A050	msg_table_init	type		337
+game/game_30A050	msg_buf_put_number,msg_buf_put_number_marked,msg_buf_put_digits,msg_buf_put_digits_marked,func_0030AC60	struct		338
+game/game_30A050	msg_line_compile	struct		339
 game/game_312140	vtxwriter_put_quad	sched		340
 game/game_312140	func_00315820	colour		341
 game/game_312140	attrlist_remove_type,attrlist_find_type,func_00316EE0,func_00317000,func_003132A0,func_00317CB0	struct		342
@@ -333,7 +333,7 @@ game/game_312140	func_00316CA0	colour		344
 game/game_312140	func_003130B0	colour		345
 game/game_2D2310	func_002D8DA0	compiler	16	346
 game/game_312140	func_00316710,func_003168A0	sched		347
-game/game_30A050	func_0030F440	struct		348
+game/game_30A050	msg_line_length	struct		348
 game/game_2DF9B0	func_002DFBE0	compiler	7	349
 game/game_2DF9B0	func_002DFF50	colour		350
 game/game_2DF9B0	battle_script_end_turn	struct		351
@@ -810,9 +810,9 @@ game/game_312140	func_00312240	colour		822
 game/game_2B7750	func_002B7FB0	compiler	33	823
 game/game_2A7270	func_002A73B0	colour		824
 game/game_3B1960	func_003B4570	slot		825
-game/game_3D6B00	func_003D7980	compiler	19	826
+game/game_3D6B00	snd_stream_update	compiler	19	826
 game/game_3B8680	func_003BA8C0	compiler	15	827
-game/game_30A050	func_00311EB0	slot		828
+game/game_30A050	msg_glyph_place	slot		828
 game/game_38B320	func_0038B810	slot		829
 game/game_341B00	func_00349960	colour		830
 game/game_2F9AF0	func_002FA910	sched		831
@@ -827,7 +827,7 @@ game/game_2C3500	func_002CB230	sched		839
 game/game_2E7D50	func_002F5050	sched		840
 game/game_3B1960	func_003B2090	sched		841
 game/game_36EB00	func_003722A0,func_00372750	struct		847
-game/game_3D3290	func_003D3380	struct		848
+game/game_3D3290	card_buffer_free	struct		848
 game/game_31DE60	scene_draw_command	struct		849
 game/game_35A5E0	func_0035E0B0	struct		850
 game/game_35A5E0	func_0035CD70,func_0035E3E0,func_003618A0	struct		851
@@ -835,7 +835,7 @@ game/game_35A5E0	func_0035CD70	struct		852
 game/game_35A5E0	func_00364D60,func_00364ED0	struct		853
 game/game_31DE60	func_0031DED0	struct		854
 game/game_36EB00	func_003722A0,func_00372750	struct		855
-game/game_3D3290	func_003D3380	struct		856
+game/game_3D3290	card_buffer_free	struct		856
 game/game_35A5E0	func_0035E0B0	struct		857
 game/game_35A5E0	func_0035CD70,func_0035E3E0,func_003618A0	struct		858
 game/game_35A5E0	func_0035CD70	struct		859
@@ -1011,7 +1011,7 @@ game/game_353BD0	func_00357A50	struct		1033
 game/game_337FF0	func_0033B490	struct		1034
 game/game_337FF0	func_0033C210	struct		1035
 game/game_38C400	func_00396770	struct		1036
-game/game_3D6B00	func_003D71A0	struct		1037
+game/game_3D6B00	sort_run	struct		1037
 game/game_3BC880	func_003BE380	struct		1038
 game/game_37E970	func_0037F780	struct		1039
 game/game_2FC0B0	func_002FEC40	struct		1040

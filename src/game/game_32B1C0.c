@@ -14,7 +14,7 @@ typedef struct UnkVec4 {
     f32 v[4];
 } UnkVec4;
 
-/* A 16-byte cell of the board grid at D_005033A0->cells. */
+/* A 16-byte cell of the board grid at g_board->cells. */
 typedef struct UnkCell {
     /* 0x00 */ char pad00[2];
     /* 0x02 */ u16 flags;
@@ -29,7 +29,7 @@ typedef struct UnkSize {
     u8 h;
 } UnkSize;
 
-/* The board at D_005033A0: grid sizes at 0x04 (current at 0x24), cells at 0x30. */
+/* The board at g_board: grid sizes at 0x04 (current at 0x24), cells at 0x30. */
 typedef struct UnkBoard {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ UnkSize *sizes[8];
@@ -45,10 +45,10 @@ extern "C" {
 
 extern UnkVec4 D_004372F8;
 extern s16 D_00503240[];
-extern UnkBoard *D_005033A0;
+extern UnkBoard *g_board;
 extern u32 D_00493378;
 extern u32 D_0049337C;
-extern f32 D_0049339C;
+extern f32 g_frame_time;
 extern u16 D_004FE966;
 extern u8 D_005050B8[];
 extern UnkActor D_004FEC70[];
@@ -370,7 +370,7 @@ s32 func_0032C5C0(void) {
 void func_0032C5D0(void) {
     u8 color[4];
     u8 i;
-    UnkActor *actor = D_004FEA30;
+    UnkActor *actor = g_board_actors;
 
     color[0] = 0xFF;
     color[1] = 0xFF;
@@ -394,7 +394,7 @@ s32 func_0032D150(UnkActor *actor, s32 arg1) {
 
     func_0032C6C0(arg1);
     cell = func_00377B20(actor);
-    return D_005033A0->cells[cell].kind;
+    return g_board->cells[cell].kind;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D150);
@@ -408,9 +408,9 @@ void actors_init(void) {
 
     /* The 32 actors and the 0x18 bytes after them (D_00503238-D_00503247, one block in the
      * original). */
-    memset(D_004FEA30, 0, 0x4818);
+    memset(g_board_actors, 0, 0x4818);
     for (i = 0; i < 32; i++) {
-        actor = &D_004FEA30[i];
+        actor = &g_board_actors[i];
         actor->entry = 0xFFFF;
         actor->flags = 0;
         actor->ids0 = 0xFF;
@@ -437,7 +437,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actors_init);
 
 #ifdef NON_MATCHING
 void actor_reset(UnkActor *actor) {
-    s32 index = actor - D_004FEA30;
+    s32 index = actor - g_board_actors;
     s32 j;
 
     memset(actor, 0, sizeof(UnkActor));
@@ -450,7 +450,7 @@ void actor_reset(UnkActor *actor) {
         actor->ids4.v[j] = 0xFF;
     }
     actor->unk1FA = 0xFFFF;
-    actor->info = &D_0048FDE0.infos[index];
+    actor->info = &g_battle_state.infos[index];
     memset(actor->info, 0, sizeof(UnkActorInfo));
     actor->info->unk00 = 0xFFFF;
 }
@@ -470,14 +470,14 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
 
     if (slot == 0xFF) {
         for (i = 0; i < 32; i++) {
-            if (!(D_004FEA30[i].flags & 1)) {
+            if (!(g_board_actors[i].flags & 1)) {
                 slot = i;
-                actor = &D_004FEA30[i];
+                actor = &g_board_actors[i];
                 break;
             }
         }
     } else {
-        actor = &D_004FEA30[slot];
+        actor = &g_board_actors[slot];
     }
     if (!keep) {
         actor_reset(actor);
@@ -502,10 +502,10 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     actor->ids0 = 0xFF;
     actor->unk1FA = 0xFFFF;
     actor->unk204 = -1;
-    if (D_005033A0->unkD0 > 0) {
+    if (g_board->unkD0 > 0) {
         actor->unk204 = stage_entry_create(
             g_stage, -1,
-            func_0033A760(g_stage->entries[func_00341D70(D_005033A0->unkCC, 0)]), -2, 0, 0, 0);
+            func_0033A760(g_stage->entries[func_00341D70(g_board->unkCC, 0)]), -2, 0, 0, 0);
         actor->unk1BC = actor->unk204;
     }
     return slot;
@@ -515,11 +515,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actor_spawn);
 #endif
 
 void func_0032D640(u8 slot) {
-    func_0032A6F0(&D_004FEA30[slot]);
+    func_0032A6F0(&g_board_actors[slot]);
 }
 
 void func_0032D660(u8 slot, s32 on) {
-    UnkActor *actor = &D_004FEA30[slot];
+    UnkActor *actor = &g_board_actors[slot];
 
     if (actor->flags & 1) {
         if (on) {
@@ -540,7 +540,7 @@ s32 func_0032D6E0(void) {
  * qualifies wins; returns whether the remaining distance is within `range`. */
 #ifdef NON_MATCHING
 s32 func_0032D6F0(u8 slot, f32 range) {
-    UnkActor *actor = &D_004FEA30[slot];
+    UnkActor *actor = &g_board_actors[slot];
     s32 cell = func_00377B20(actor);
     UnkVec4 pos;
     UnkVec4 target;
@@ -561,7 +561,7 @@ s32 func_0032D6F0(u8 slot, f32 range) {
     target.v[1] = pos.v[1];
     target.v[2] = pos.v[2];
     target.v[3] = pos.v[3];
-    board = D_005033A0;
+    board = g_board;
     dist = (pos.v[0] - actor->cur.pos.x) * (pos.v[0] - actor->cur.pos.x) +
            (pos.v[1] - actor->cur.pos.y) * (pos.v[1] - actor->cur.pos.y) +
            (pos.v[2] - actor->cur.pos.z) * (pos.v[2] - actor->cur.pos.z);
@@ -627,7 +627,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D6F0);
 #endif
 
 f32 actor_facing_snap(u8 slot) {
-    f32 angle = func_002B0730(&D_004FEA30[slot])->v[1];
+    f32 angle = func_002B0730(&g_board_actors[slot])->v[1];
 
     if (angle >= -0.785398f && angle <= 0.785398f) {
         return 0.0f;
@@ -643,13 +643,13 @@ f32 actor_facing_snap(u8 slot) {
 
 #ifdef NON_MATCHING
 void func_0032DBD0(void) {
-    UnkActor *actor = D_004FEA30;
+    UnkActor *actor = g_board_actors;
     s32 i;
 
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 0x800) {
             if (actor->unk200 < 20.0f) {
-                actor->unk200 += D_0049339C;
+                actor->unk200 += g_frame_time;
             } else {
                 actor->flags &= ~0x800;
                 actor->flags |= 0x1000;
@@ -679,7 +679,7 @@ s32 func_0032DE20(void) {
 }
 
 void actor_remove(u8 slot) {
-    UnkActor *actor = &D_004FEA30[slot];
+    UnkActor *actor = &g_board_actors[slot];
     s32 i;
 
     if (actor->flags & 1) {
@@ -727,7 +727,7 @@ void func_0032DFF0(void) {
 }
 
 s32 func_0032E000(s32 slot, s32 from, s32 to) {
-    UnkActor *actor = &D_004FEA30[slot];
+    UnkActor *actor = &g_board_actors[slot];
     s32 owner = actor->owner;
 
     if (owner == from) {
@@ -737,7 +737,7 @@ s32 func_0032E000(s32 slot, s32 from, s32 to) {
 }
 
 s32 actor_find_free(s32 start) {
-    UnkActor *actor = &D_004FEA30[start];
+    UnkActor *actor = &g_board_actors[start];
     s32 i;
 
     for (i = start; i < 32; i++, actor++) {
@@ -749,7 +749,7 @@ s32 actor_find_free(s32 start) {
 }
 
 s32 actor_find_by_owner(s32 owner, s32 start) {
-    UnkActor *actor = &D_004FEA30[start];
+    UnkActor *actor = &g_board_actors[start];
     s32 i;
 
     for (i = start; i < 32; i++, actor++) {
@@ -764,12 +764,12 @@ s32 func_0032E100(s32 code) {
     switch (code) {
     case 0xFB:
         if (D_004FE0E0.target != NULL) {
-            return D_004FE0E0.target - D_004FEA30;
+            return D_004FE0E0.target - g_board_actors;
         }
         break;
     case 0xFC:
         if (D_004FE0E0.attacker != NULL) {
-            return D_004FE0E0.attacker - D_004FEA30;
+            return D_004FE0E0.attacker - g_board_actors;
         }
         break;
     case 0xFD:
@@ -846,7 +846,7 @@ void actors_update(void) {
 
     func_0032DBD0();
     for (i = 0; i < 32; i++) {
-        actor = &D_004FEA30[i];
+        actor = &g_board_actors[i];
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
             func_00378090(actor);
             actor->prev = actor->cur;
@@ -854,7 +854,7 @@ void actors_update(void) {
             func_003777F0(actor);
         }
     }
-    if (D_005033A0 != NULL) {
+    if (g_board != NULL) {
         func_00396B30();
     }
 }

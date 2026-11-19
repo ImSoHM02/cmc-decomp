@@ -23,16 +23,16 @@ extern u8 D_00416D10[];
 extern u8 D_00416D18[];
 extern u8 g_battle_player;
 /* Message functions declared per unit (game/message.h says why); the definitions take s32. */
-u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size);
+u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
-void func_0030A2E0(UnkTextBuf *buf, u16 value);
-void func_0030B290(UnkTextBuf *buf, s32 tag, s32 value);
+void msg_buf_put_u16(MsgBuf *buf, u16 value);
+void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
 s32 func_003189D0(u16 first, u16 count);
 s32 func_00318890(u16 flag);
 
 extern u8 D_004933B0[];
 extern u8 *D_004934B0;
-extern UnkBits8 D_00492640;
+extern UnkBits8 g_settings;
 extern u16 D_00493364;
 extern u8 D_0042416A[];
 extern u16 D_00509844;
@@ -56,9 +56,9 @@ void func_0038DF20(UnkActor *actor, u8 arg1, s32 arg2);
 void func_0038FBE0(UnkActor *actor, s32 arg1);
 void func_00390F30(UnkActor *actor);
 void func_0038D3B0(UnkActor *actor);
-s32 func_00359940(UnkTextBuf *pkt);
-s32 func_00359B50(UnkTextBuf *pkt);
-s32 func_0035A050(UnkTextBuf *pkt);
+s32 func_00359940(MsgBuf *pkt);
+s32 func_00359B50(MsgBuf *pkt);
+s32 func_0035A050(MsgBuf *pkt);
 extern u8 D_00424268[];
 extern u8 g_element_glyph[];
 extern u8 D_00424260[];
@@ -70,54 +70,54 @@ extern s32 D_00504080;
 extern u16 D_00504088;
 extern u8 D_004906B9[];
 
-s32 func_00353BD0(UnkTextBuf *pkt);
-s32 func_00353C80(UnkTextBuf *pkt);
-s32 func_003542F0(UnkTextBuf *pkt);
-s32 func_00355D00(UnkTextBuf *pkt);
-s32 func_003575E0(UnkTextBuf *pkt);
-s32 func_00357D80(UnkTextBuf *pkt, UnkTextBuf *text);
-s32 func_00353C30(UnkTextBuf *pkt);
-s32 func_00353DC0(UnkTextBuf *pkt, UnkTextBuf *text);
-s32 func_00353E80(UnkTextBuf *pkt);
-s32 func_00354F90(UnkTextBuf *pkt);
-s32 func_00355020(UnkTextBuf *pkt);
-s32 func_00356930(UnkTextBuf *pkt);
-s32 func_00357000(UnkTextBuf *pkt, UnkTextBuf *text);
-void shop_put_cursor(UnkTextBuf *pkt, s32 which);
-void shop_put_arrows(UnkTextBuf *pkt, s32 which, s32 value);
-s32 func_00357730(UnkTextBuf *pkt);
-s32 func_00357840(UnkTextBuf *pkt);
-s32 func_00357950(UnkTextBuf *pkt);
-s32 func_00357BF0(UnkTextBuf *pkt);
-s32 func_00357C50(UnkTextBuf *pkt, UnkTextBuf *text);
-s32 func_00357CE0(UnkTextBuf *pkt, UnkTextBuf *text);
-s32 func_00358160(UnkTextBuf *pkt);
-s32 func_00358AD0(UnkTextBuf *pkt);
-s32 func_003597E0(UnkTextBuf *pkt);
-s32 func_00359E30(UnkTextBuf *pkt);
-s32 func_00359F40(UnkTextBuf *pkt);
- s32 func_00353ED0(void);  s32 func_003543B0(UnkTextBuf *pkt);
-s32 func_00354A60(UnkTextBuf *pkt); s32 func_00355070(UnkTextBuf *pkt); s32 func_003555E0(void); s32 func_00355970(void);
- s32 func_00355E80(UnkTextBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
+s32 func_00353BD0(MsgBuf *pkt);
+s32 func_00353C80(MsgBuf *pkt);
+s32 func_003542F0(MsgBuf *pkt);
+s32 func_00355D00(MsgBuf *pkt);
+s32 func_003575E0(MsgBuf *pkt);
+s32 func_00357D80(MsgBuf *pkt, MsgBuf *text);
+s32 func_00353C30(MsgBuf *pkt);
+s32 func_00353DC0(MsgBuf *pkt, MsgBuf *text);
+s32 func_00353E80(MsgBuf *pkt);
+s32 func_00354F90(MsgBuf *pkt);
+s32 func_00355020(MsgBuf *pkt);
+s32 func_00356930(MsgBuf *pkt);
+s32 func_00357000(MsgBuf *pkt, MsgBuf *text);
+void shop_put_cursor(MsgBuf *pkt, s32 which);
+void shop_put_arrows(MsgBuf *pkt, s32 which, s32 value);
+s32 func_00357730(MsgBuf *pkt);
+s32 func_00357840(MsgBuf *pkt);
+s32 func_00357950(MsgBuf *pkt);
+s32 func_00357BF0(MsgBuf *pkt);
+s32 func_00357C50(MsgBuf *pkt, MsgBuf *text);
+s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text);
+s32 func_00358160(MsgBuf *pkt);
+s32 func_00358AD0(MsgBuf *pkt);
+s32 func_003597E0(MsgBuf *pkt);
+s32 func_00359E30(MsgBuf *pkt);
+s32 func_00359F40(MsgBuf *pkt);
+ s32 func_00353ED0(void);  s32 func_003543B0(MsgBuf *pkt);
+s32 func_00354A60(MsgBuf *pkt); s32 func_00355070(MsgBuf *pkt); s32 func_003555E0(void); s32 func_00355970(void);
+ s32 func_00355E80(MsgBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
 s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
-s32 func_00357A50(UnkTextBuf *pkt);  s32 func_00357FC0(void); s32 func_00357FD0(void);
-s32 func_00357FE0(void); s32 func_00357FF0(void); s32 func_00358000(void); s32 func_00358010(UnkTextBuf *pkt);
-s32 func_003581B0(void); s32 func_00358790(UnkTextBuf *pkt); s32 func_00358AF0(void); s32 func_00358D70(void);
-s32 func_00359380(UnkTextBuf *pkt, UnkTextBuf *text, u8 *flag); s32 func_003598C0(void); s32 func_003598D0(void); s32 func_003598E0(void);
+s32 func_00357A50(MsgBuf *pkt);  s32 func_00357FC0(void); s32 func_00357FD0(void);
+s32 func_00357FE0(void); s32 func_00357FF0(void); s32 func_00358000(void); s32 func_00358010(MsgBuf *pkt);
+s32 func_003581B0(void); s32 func_00358790(MsgBuf *pkt); s32 func_00358AF0(void); s32 func_00358D70(void);
+s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag); s32 func_003598C0(void); s32 func_003598D0(void); s32 func_003598E0(void);
 s32 func_003598F0(void); s32 func_00359900(void); s32 func_00359910(void); s32 func_00359920(void);
 s32 func_00359930(void);   
 s32 func_0035A240(void); s32 func_0035A250(void); s32 func_0035A260(void);
 
 }
 
-s32 func_00353BD0(UnkTextBuf *pkt) {
+s32 func_00353BD0(MsgBuf *pkt) {
     s32 code = (s8)D_004934B0[D_004933B0[g_actor_set.menu.index] * 6];
     pkt->data[pkt->writePos++] = code - 0x11C;
     return 1;
 }
 
-s32 func_00353C30(UnkTextBuf *pkt) {
-    if (D_0048FDE0.vars.side == 0) {
+s32 func_00353C30(MsgBuf *pkt) {
+    if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 6;
     } else {
         pkt->data[pkt->writePos++] = 7;
@@ -126,16 +126,16 @@ s32 func_00353C30(UnkTextBuf *pkt) {
 }
 
 #ifdef NON_MATCHING
-s32 func_00353C80(UnkTextBuf *pkt) {
+s32 func_00353C80(MsgBuf *pkt) {
     s32 i;
     u8 who;
 
-    who = D_0048FDE0.vars.side;
-    func_0030A800(pkt, D_004934B4->unk18, 3);
-    func_0030A800(pkt, D_004934B4->unk1A, 4);
+    who = g_battle_state.vars.side;
+    msg_buf_put_digits(pkt, D_004934B4->unk18, 3);
+    msg_buf_put_digits(pkt, D_004934B4->unk1A, 4);
     for (i = 0; i < 8; i++) {
-        func_0030A800(pkt, D_004934B4->unk00[i], 3);
-        func_0030A800(pkt, D_004934B4->unk08[i], 3);
+        msg_buf_put_digits(pkt, D_004934B4->unk00[i], 3);
+        msg_buf_put_digits(pkt, D_004934B4->unk08[i], 3);
     }
     {
         u8 *rec;
@@ -150,20 +150,20 @@ s32 func_00353C80(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00353C80);
 #endif
 
-s32 func_00353DC0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    u8 who = D_0048FDE0.vars.side;
+s32 func_00353DC0(MsgBuf *pkt, MsgBuf *text) {
+    u8 who = g_battle_state.vars.side;
     if ((u16)func_003189D0(0x445, 2) == 2) {
-        func_0030A2E0(pkt, 0x3F);
-        func_0030B790(text, (u8 *)&D_0048FDE0 + who * 0x54 + 0x8A0);
+        msg_buf_put_u16(pkt, 0x3F);
+        msg_buf_put_text(text, (u8 *)&g_battle_state + who * 0x54 + 0x8A0);
         text->data[text->writePos++] = 0x1F;
     } else {
-        func_0030A2E0(pkt, 1);
+        msg_buf_put_u16(pkt, 1);
     }
     return 1;
 }
 
-s32 func_00353E80(UnkTextBuf *pkt) {
-    if (D_0048FDE0.vars.side == 0) {
+s32 func_00353E80(MsgBuf *pkt) {
+    if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0xD;
     } else {
         pkt->data[pkt->writePos++] = 0xE;
@@ -174,7 +174,7 @@ s32 func_00353E80(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00353ED0);
 
 #ifdef NON_MATCHING
-s32 func_003542F0(UnkTextBuf *pkt) {
+s32 func_003542F0(MsgBuf *pkt) {
     s32 i;
     u8 pos = (g_actor_set.menu.values[0] + 6) % 8;
     for (i = 0; i < 5; i++) {
@@ -182,7 +182,7 @@ s32 func_003542F0(UnkTextBuf *pkt) {
         pkt->data[pkt->writePos++] = g_element_glyph[pos];
         pos++;
     }
-    if (D_0048FDE0.vars.side == 0) {
+    if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0x1E;
     } else {
         pkt->data[pkt->writePos++] = 0x1F;
@@ -224,7 +224,7 @@ typedef struct UnkActorTemp353 {
  * part D_004934B8[menu.index] (its level and exp, owner g_battle_player): its number (id / 5 + 30,
  * escaped with 0xF1/0xF2 above 0x80/0x100), table letters, level, exp, four stats and its two
  * elements; a 0xFF0 text and a row of blanks when the slot is 0xFFFF. */
-s32 func_003543B0(UnkTextBuf *pkt) {
+s32 func_003543B0(MsgBuf *pkt) {
     UnkActor *copy;
     UnkActorTemp353 tmp;
     UnkBattlePart *part;
@@ -246,7 +246,7 @@ s32 func_003543B0(UnkTextBuf *pkt) {
     id = D_004934B8[g_actor_set.menu.index];
     if (id == 0xFFFF) {
         pkt->data[pkt->writePos++] = 0xF0;
-        func_0030A2E0(pkt, 0xFF0);
+        msg_buf_put_u16(pkt, 0xFF0);
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0xF0;
@@ -282,7 +282,7 @@ s32 func_003543B0(UnkTextBuf *pkt) {
         return 1;
     }
     copy->info = &tmp.infoData;
-    part = &D_0048FDE0.parts[id];
+    part = &g_battle_state.parts[id];
     copy->info->level = part->unk0_8;
     copy->info->exp = part->unk0_1;
     copy->info->owner = who;
@@ -308,21 +308,21 @@ s32 func_003543B0(UnkTextBuf *pkt) {
     pkt->data[pkt->writePos++] = n + 0x56;
     pkt->data[pkt->writePos++] = 0xF0;
     if (copy->info->level < 9) {
-        func_0030A800(pkt, copy->info->exp, 3);
+        msg_buf_put_digits(pkt, copy->info->exp, 3);
     } else {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    func_0030A800(pkt, copy->unk13E, 4);
-    func_0030A800(pkt, copy->unk14A, 4);
-    func_0030A800(pkt, copy->unk14C, 4);
-    func_0030A800(pkt, copy->unk158, 3);
-    func_0030A800(pkt, (u16)copy->unk140, 3);
+    msg_buf_put_digits(pkt, copy->unk13E, 4);
+    msg_buf_put_digits(pkt, copy->unk14A, 4);
+    msg_buf_put_digits(pkt, copy->unk14C, 4);
+    msg_buf_put_digits(pkt, copy->unk158, 3);
+    msg_buf_put_digits(pkt, (u16)copy->unk140, 3);
     pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
-    func_0030A800(pkt, (u8)D_004215D0[copy->unk152], 2);
+    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->unk152], 2);
     pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
-    func_0030A800(pkt, (u8)D_004215F0[copy->unk153], 2);
+    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->unk153], 2);
     __dt__10UnkIntListFv(tmp.list, -1);
     return 1;
 }
@@ -332,8 +332,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003543B0);
 
 /* Message text: a ring of five entries (six once flag 0x4DC is set) from five letter tables,
  * centred on the first side's base: the one before it, it, and the one after it. */
-s32 func_00354A60(UnkTextBuf *pkt) {
-    UnkBattleSide *side = D_004FDFD0->sides[0];
+s32 func_00354A60(MsgBuf *pkt) {
+    UnkBattleSide *side = g_battle_mgr->sides[0];
     u8 count;
     u8 *mid;
     u8 *prevA;
@@ -363,75 +363,75 @@ s32 func_00354A60(UnkTextBuf *pkt) {
             u16 offset = -0x10;
 
             pkt->data[pkt->writePos++] = 0xF0;
-            func_0030A2E0(pkt, offset);
+            msg_buf_put_u16(pkt, offset);
             pkt->data[pkt->writePos++] = 0xF0;
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = prevA[count - 1];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = prevB[count - 1];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = curA[0];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = curB[0];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = mid[0];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = prevA[1];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = prevB[1];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
         } else {
             u8 prev = (pos + count - 1) % count;
             u8 next;
             u16 offset = -0x10;
 
             pkt->data[pkt->writePos++] = 0xF0;
-            func_0030A2E0(pkt, offset);
+            msg_buf_put_u16(pkt, offset);
             pkt->data[pkt->writePos++] = 0xF0;
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = prevA[prev];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = prevB[prev];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = curA[pos];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = curB[pos];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = mid[pos];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             next = (pos + 1) % count;
             pkt->data[pkt->writePos++] = prevA[next];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
             pkt->data[pkt->writePos++] = prevB[next];
-            func_0030A2E0(pkt, 0xFFF0);
+            msg_buf_put_u16(pkt, 0xFFF0);
         }
     } else {
         u16 offset = -0x10;
 
         pkt->data[pkt->writePos++] = 0xF0;
-        func_0030A2E0(pkt, offset);
+        msg_buf_put_u16(pkt, offset);
         pkt->data[pkt->writePos++] = 0xF0;
-        func_0030A2E0(pkt, 0xFFF0);
+        msg_buf_put_u16(pkt, 0xFFF0);
         pkt->data[pkt->writePos++] = prevA[count - 1];
-        func_0030A2E0(pkt, 0xFFF0);
+        msg_buf_put_u16(pkt, 0xFFF0);
         pkt->data[pkt->writePos++] = prevB[count - 1];
-        func_0030A2E0(pkt, 0xFFF0);
+        msg_buf_put_u16(pkt, 0xFFF0);
         pkt->data[pkt->writePos++] = curA[0];
-        func_0030A2E0(pkt, 0xFFF0);
+        msg_buf_put_u16(pkt, 0xFFF0);
         pkt->data[pkt->writePos++] = curB[0];
-        func_0030A2E0(pkt, 0xFFF0);
+        msg_buf_put_u16(pkt, 0xFFF0);
         pkt->data[pkt->writePos++] = mid[0];
-        func_0030A2E0(pkt, 0xFFF0);
+        msg_buf_put_u16(pkt, 0xFFF0);
         pkt->data[pkt->writePos++] = prevA[1];
-        func_0030A2E0(pkt, 0xFFF0);
+        msg_buf_put_u16(pkt, 0xFFF0);
         pkt->data[pkt->writePos++] = prevB[1];
-        func_0030A2E0(pkt, 0xFFF0);
+        msg_buf_put_u16(pkt, 0xFFF0);
     }
     return 1;
 }
 
-s32 func_00354F90(UnkTextBuf *pkt) {
-    if (D_0048FDE0.vars.side == 0) {
+s32 func_00354F90(MsgBuf *pkt) {
+    if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0xD;
     } else {
         pkt->data[pkt->writePos++] = 0xE;
@@ -442,8 +442,8 @@ s32 func_00354F90(UnkTextBuf *pkt) {
     return 1;
 }
 
-s32 func_00355020(UnkTextBuf *pkt) {
-    if (D_0048FDE0.vars.side == 0) {
+s32 func_00355020(MsgBuf *pkt) {
+    if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0x17;
     } else {
         pkt->data[pkt->writePos++] = 0x18;
@@ -454,7 +454,7 @@ s32 func_00355020(UnkTextBuf *pkt) {
 /* Message text: a stack actor made from item menu.values[1] * 10 + menu.values[2] of the battle
  * state (its card part's level and exp, owner g_battle_player), then its table letters, level, exp,
  * elements, four stats and two more values; a row of blanks when the item is empty. */
-s32 func_00355070(UnkTextBuf *pkt) {
+s32 func_00355070(MsgBuf *pkt) {
     UnkActor *copy;
     UnkActorTemp353 tmp;
     UnkBattleItem *item;
@@ -465,7 +465,7 @@ s32 func_00355070(UnkTextBuf *pkt) {
     __ct__12UnkActorBaseFv((u8 *)&tmp);
     __ct__10UnkIntListFv(tmp.list);
     who = g_battle_player;
-    item = &D_0048FDE0.items[g_actor_set.menu.values[1] * 10 + g_actor_set.menu.values[2]];
+    item = &g_battle_state.items[g_actor_set.menu.values[1] * 10 + g_actor_set.menu.values[2]];
     copy = (UnkActor *)&tmp;
     if (!item->present) {
         pkt->data[pkt->writePos++] = 0xF0;
@@ -503,7 +503,7 @@ s32 func_00355070(UnkTextBuf *pkt) {
     }
     copy->info = &tmp.infoData;
     id = item->id;
-    part = &D_0048FDE0.parts[id * 5 + item->sub];
+    part = &g_battle_state.parts[id * 5 + item->sub];
     copy->info->level = part->unk0_8;
     copy->info->exp = part->unk0_1;
     copy->info->owner = who;
@@ -512,23 +512,23 @@ s32 func_00355070(UnkTextBuf *pkt) {
     func_0038D3B0(copy);
     pkt->data[pkt->writePos++] = g_element_glyph[copy->unk136];
     pkt->data[pkt->writePos++] = D_00424260[copy->unk136];
-    func_0030A800(pkt, copy->info->level, 1);
+    msg_buf_put_digits(pkt, copy->info->level, 1);
     if (copy->info->level < 9) {
-        func_0030A800(pkt, copy->info->exp, 3);
+        msg_buf_put_digits(pkt, copy->info->exp, 3);
     } else {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
     pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
-    func_0030A800(pkt, (u8)D_004215D0[copy->unk152], 2);
+    msg_buf_put_digits(pkt, (u8)D_004215D0[copy->unk152], 2);
     pkt->data[pkt->writePos++] = D_00424280[copy->unk153];
-    func_0030A800(pkt, (u8)D_004215F0[copy->unk153], 2);
-    func_0030A800(pkt, copy->unk13E, 4);
-    func_0030A800(pkt, copy->unk14A, 4);
-    func_0030A800(pkt, copy->unk14C, 4);
-    func_0030A800(pkt, copy->unk158, 3);
-    func_0030A800(pkt, (u16)copy->unk140, 3);
+    msg_buf_put_digits(pkt, (u8)D_004215F0[copy->unk153], 2);
+    msg_buf_put_digits(pkt, copy->unk13E, 4);
+    msg_buf_put_digits(pkt, copy->unk14A, 4);
+    msg_buf_put_digits(pkt, copy->unk14C, 4);
+    msg_buf_put_digits(pkt, copy->unk158, 3);
+    msg_buf_put_digits(pkt, (u16)copy->unk140, 3);
     __dt__10UnkIntListFv(tmp.list, -1);
     return 1;
 }
@@ -537,22 +537,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003555E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00355970);
 
-s32 func_00355D00(UnkTextBuf *pkt) {
-    if (D_00492640.bit0) {
+s32 func_00355D00(MsgBuf *pkt) {
+    if (g_settings.bit0) {
         pkt->data[pkt->writePos++] = 0x16;
         pkt->data[pkt->writePos++] = 0xF0;
     } else {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0x16;
     }
-    if (D_00492640.bit1) {
+    if (g_settings.bit1) {
         pkt->data[pkt->writePos++] = 0x16;
         pkt->data[pkt->writePos++] = 0xF0;
     } else {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0x16;
     }
-    if (D_00492640.bit2) {
+    if (g_settings.bit2) {
         pkt->data[pkt->writePos++] = 0x16;
         pkt->data[pkt->writePos++] = 0xF0;
     } else {
@@ -564,8 +564,8 @@ s32 func_00355D00(UnkTextBuf *pkt) {
 
 /* Message text: func_00354A60's ring with two entries after the base, each letter followed by
  * its own text id (0x328-0x32F, 0x331 for the base's middle letter). */
-s32 func_00355E80(UnkTextBuf *pkt) {
-    UnkBattleSide *side = D_004FDFD0->sides[0];
+s32 func_00355E80(MsgBuf *pkt) {
+    UnkBattleSide *side = g_battle_mgr->sides[0];
     u8 count;
     u8 *mid;
     u8 *prevA;
@@ -593,74 +593,74 @@ s32 func_00355E80(UnkTextBuf *pkt) {
 
         if (pos == 0) {
             pkt->data[pkt->writePos++] = prevA[count - 1];
-            func_0030A2E0(pkt, 0x328);
+            msg_buf_put_u16(pkt, 0x328);
             pkt->data[pkt->writePos++] = prevB[count - 1];
-            func_0030A2E0(pkt, 0x329);
+            msg_buf_put_u16(pkt, 0x329);
             pkt->data[pkt->writePos++] = curA[0];
-            func_0030A2E0(pkt, 0x32A);
+            msg_buf_put_u16(pkt, 0x32A);
             pkt->data[pkt->writePos++] = curB[0];
-            func_0030A2E0(pkt, 0x32B);
+            msg_buf_put_u16(pkt, 0x32B);
             pkt->data[pkt->writePos++] = mid[0];
-            func_0030A2E0(pkt, 0x331);
+            msg_buf_put_u16(pkt, 0x331);
             pkt->data[pkt->writePos++] = prevA[1];
-            func_0030A2E0(pkt, 0x32C);
+            msg_buf_put_u16(pkt, 0x32C);
             pkt->data[pkt->writePos++] = prevB[1];
-            func_0030A2E0(pkt, 0x32D);
+            msg_buf_put_u16(pkt, 0x32D);
             pkt->data[pkt->writePos++] = prevA[2];
-            func_0030A2E0(pkt, 0x32E);
+            msg_buf_put_u16(pkt, 0x32E);
             pkt->data[pkt->writePos++] = prevB[2];
-            func_0030A2E0(pkt, 0x32F);
+            msg_buf_put_u16(pkt, 0x32F);
         } else {
             u8 i = (pos + count - 1) % count;
 
             pkt->data[pkt->writePos++] = prevA[i];
-            func_0030A2E0(pkt, 0x328);
+            msg_buf_put_u16(pkt, 0x328);
             pkt->data[pkt->writePos++] = prevB[i];
-            func_0030A2E0(pkt, 0x329);
+            msg_buf_put_u16(pkt, 0x329);
             i = pos;
             pkt->data[pkt->writePos++] = curA[i];
-            func_0030A2E0(pkt, 0x32A);
+            msg_buf_put_u16(pkt, 0x32A);
             pkt->data[pkt->writePos++] = curB[i];
-            func_0030A2E0(pkt, 0x32B);
+            msg_buf_put_u16(pkt, 0x32B);
             pkt->data[pkt->writePos++] = mid[i];
-            func_0030A2E0(pkt, 0x331);
+            msg_buf_put_u16(pkt, 0x331);
             i = (pos + 1) % count;
             pkt->data[pkt->writePos++] = prevA[i];
-            func_0030A2E0(pkt, 0x32C);
+            msg_buf_put_u16(pkt, 0x32C);
             pkt->data[pkt->writePos++] = prevB[i];
-            func_0030A2E0(pkt, 0x32D);
+            msg_buf_put_u16(pkt, 0x32D);
             i = (pos + 2) % count;
             pkt->data[pkt->writePos++] = prevA[i];
-            func_0030A2E0(pkt, 0x32E);
+            msg_buf_put_u16(pkt, 0x32E);
             pkt->data[pkt->writePos++] = prevB[i];
-            func_0030A2E0(pkt, 0x32F);
+            msg_buf_put_u16(pkt, 0x32F);
         }
     } else {
         pkt->data[pkt->writePos++] = prevA[count - 1];
-        func_0030A2E0(pkt, 0x328);
+        msg_buf_put_u16(pkt, 0x328);
         pkt->data[pkt->writePos++] = prevB[count - 1];
-        func_0030A2E0(pkt, 0x329);
+        msg_buf_put_u16(pkt, 0x329);
         pkt->data[pkt->writePos++] = curA[0];
-        func_0030A2E0(pkt, 0x32A);
+        msg_buf_put_u16(pkt, 0x32A);
         pkt->data[pkt->writePos++] = curB[0];
-        func_0030A2E0(pkt, 0x32B);
+        msg_buf_put_u16(pkt, 0x32B);
         pkt->data[pkt->writePos++] = mid[0];
-        func_0030A2E0(pkt, 0x331);
+        msg_buf_put_u16(pkt, 0x331);
         pkt->data[pkt->writePos++] = prevA[1];
-        func_0030A2E0(pkt, 0x32C);
+        msg_buf_put_u16(pkt, 0x32C);
         pkt->data[pkt->writePos++] = prevB[1];
-        func_0030A2E0(pkt, 0x32D);
+        msg_buf_put_u16(pkt, 0x32D);
         pkt->data[pkt->writePos++] = prevA[2];
-        func_0030A2E0(pkt, 0x32E);
+        msg_buf_put_u16(pkt, 0x32E);
         pkt->data[pkt->writePos++] = prevB[2];
-        func_0030A2E0(pkt, 0x32F);
+        msg_buf_put_u16(pkt, 0x32F);
     }
     return 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003563C0);
 
-s32 func_00356930(UnkTextBuf *pkt) {
+s32 func_00356930(MsgBuf *pkt) {
     switch ((u8)func_003189D0(0x445, 2)) {
     case 1:
     case 2:
@@ -683,17 +683,17 @@ s32 func_003569E0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003569F0);
 
-s32 func_00357000(UnkTextBuf *pkt, UnkTextBuf *text) {
-    s32 who = D_0048FDE0.vars.side * 0x54;
+s32 func_00357000(MsgBuf *pkt, MsgBuf *text) {
+    s32 who = g_battle_state.vars.side * 0x54;
     u8 *rec = D_004906B9 + who;
     pkt->data[pkt->writePos++] = g_element_glyph[*rec];
     pkt->data[pkt->writePos++] = D_00424260[*rec];
     if ((u16)func_003189D0(0x445, 2) == 2) {
-        func_0030A2E0(pkt, 0x3F);
-        func_0030B790(text, (u8 *)&D_0048FDE0 + who + 0x8A0);
+        msg_buf_put_u16(pkt, 0x3F);
+        msg_buf_put_text(text, (u8 *)&g_battle_state + who + 0x8A0);
         text->data[text->writePos++] = 0x1F;
     } else {
-        func_0030A2E0(pkt, 1);
+        msg_buf_put_u16(pkt, 1);
     }
     return 1;
 }
@@ -702,7 +702,7 @@ s32 func_00357120(void) {
     return 1;
 }
 
-void shop_put_cursor(UnkTextBuf *pkt, s32 which) {
+void shop_put_cursor(MsgBuf *pkt, s32 which) {
     if (g_actor_set.menu.values[0] == which) {
         if (g_actor_set.menu.values[2] == 2 || g_actor_set.menu.values[3] == 1) {
             pkt->data[pkt->writePos++] = 0xF0;
@@ -730,7 +730,7 @@ void shop_put_cursor(UnkTextBuf *pkt, s32 which) {
 }
 
 #ifdef NON_MATCHING
-void shop_put_arrows(UnkTextBuf *pkt, s32 which, s32 value) {
+void shop_put_arrows(MsgBuf *pkt, s32 which, s32 value) {
     u16 low;
     u16 high;
     if (which == 0) {
@@ -741,7 +741,7 @@ void shop_put_arrows(UnkTextBuf *pkt, s32 which, s32 value) {
         low = 0x64;
     } else {
         low = 1;
-        high = D_0042416A[D_0048FDE0.vars.unk149 * 6];
+        high = D_0042416A[g_battle_state.vars.unk149 * 6];
     }
     if (g_actor_set.menu.values[2] == 1) {
         if (g_actor_set.menu.values[0] == which) {
@@ -751,11 +751,11 @@ void shop_put_arrows(UnkTextBuf *pkt, s32 which, s32 value) {
                 pkt->data[pkt->writePos++] = 0xF0;
             }
             if (value >= 0x64) {
-                func_0030A2E0(pkt, 0xD8);
+                msg_buf_put_u16(pkt, 0xD8);
             } else if (value >= 0xA) {
-                func_0030A2E0(pkt, 0xE8);
+                msg_buf_put_u16(pkt, 0xE8);
             } else {
-                func_0030A2E0(pkt, 0xF8);
+                msg_buf_put_u16(pkt, 0xF8);
             }
             if (value < high) {
                 pkt->data[pkt->writePos++] = 0x39;
@@ -764,7 +764,7 @@ void shop_put_arrows(UnkTextBuf *pkt, s32 which, s32 value) {
             }
         } else {
             pkt->data[pkt->writePos++] = 0xF0;
-            func_0030A2E0(pkt, 0);
+            msg_buf_put_u16(pkt, 0);
             pkt->data[pkt->writePos++] = 0xF0;
         }
     } else if (g_actor_set.menu.values[3] == 1) {
@@ -775,11 +775,11 @@ void shop_put_arrows(UnkTextBuf *pkt, s32 which, s32 value) {
                 pkt->data[pkt->writePos++] = 0xF0;
             }
             if (value >= 0x64) {
-                func_0030A2E0(pkt, 0xD8);
+                msg_buf_put_u16(pkt, 0xD8);
             } else if (value >= 0xA) {
-                func_0030A2E0(pkt, 0xE8);
+                msg_buf_put_u16(pkt, 0xE8);
             } else {
-                func_0030A2E0(pkt, 0xF8);
+                msg_buf_put_u16(pkt, 0xF8);
             }
             if (value < high) {
                 pkt->data[pkt->writePos++] = 0x39;
@@ -788,12 +788,12 @@ void shop_put_arrows(UnkTextBuf *pkt, s32 which, s32 value) {
             }
         } else {
             pkt->data[pkt->writePos++] = 0xF0;
-            func_0030A2E0(pkt, 0);
+            msg_buf_put_u16(pkt, 0);
             pkt->data[pkt->writePos++] = 0xF0;
         }
     } else {
         pkt->data[pkt->writePos++] = 0xF0;
-        func_0030A2E0(pkt, 0);
+        msg_buf_put_u16(pkt, 0);
         pkt->data[pkt->writePos++] = 0xF0;
     }
 }
@@ -801,17 +801,17 @@ void shop_put_arrows(UnkTextBuf *pkt, s32 which, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", shop_put_arrows);
 #endif
 
-s32 func_003575E0(UnkTextBuf *pkt) {
+s32 func_003575E0(MsgBuf *pkt) {
     s32 value;
     shop_put_cursor(pkt, 0);
-    value = D_0048FDE0.players[0].unk0C;
+    value = g_battle_state.players[0].unk0C;
     if (value < 0x3E8) {
         pkt->data[pkt->writePos++] = 0;
-        func_0030A380(pkt, 6, D_0048FDE0.players[0].unk0C, 3);
+        msg_buf_put_number(pkt, 6, g_battle_state.players[0].unk0C, 3);
     } else {
         pkt->data[pkt->writePos++] = 1;
     }
-    shop_put_arrows(pkt, 0, D_0048FDE0.players[0].unk0C);
+    shop_put_arrows(pkt, 0, g_battle_state.players[0].unk0C);
     if (g_actor_set.menu.values[2] == 1) {
         if (g_actor_set.menu.values[0] == 0) {
             pkt->data[pkt->writePos++] = 0;
@@ -830,10 +830,10 @@ s32 func_003575E0(UnkTextBuf *pkt) {
     return 1;
 }
 
-s32 func_00357730(UnkTextBuf *pkt) {
+s32 func_00357730(MsgBuf *pkt) {
     shop_put_cursor(pkt, 1);
-    func_0030A380(pkt, 6, D_0048FDE0.players[0].unk02, 3);
-    shop_put_arrows(pkt, 1, D_0048FDE0.players[0].unk02);
+    msg_buf_put_number(pkt, 6, g_battle_state.players[0].unk02, 3);
+    shop_put_arrows(pkt, 1, g_battle_state.players[0].unk02);
     if (g_actor_set.menu.values[2] == 1) {
         if (g_actor_set.menu.values[0] == 1) {
             pkt->data[pkt->writePos++] = 0;
@@ -852,10 +852,10 @@ s32 func_00357730(UnkTextBuf *pkt) {
     return 1;
 }
 
-s32 func_00357840(UnkTextBuf *pkt) {
+s32 func_00357840(MsgBuf *pkt) {
     shop_put_cursor(pkt, 2);
-    func_0030A380(pkt, 6, D_0048FDE0.players[0].unk0E, 3);
-    shop_put_arrows(pkt, 2, D_0048FDE0.players[0].unk0E);
+    msg_buf_put_number(pkt, 6, g_battle_state.players[0].unk0E, 3);
+    shop_put_arrows(pkt, 2, g_battle_state.players[0].unk0E);
     if (g_actor_set.menu.values[2] == 1) {
         if (g_actor_set.menu.values[0] == 2) {
             pkt->data[pkt->writePos++] = 0;
@@ -874,7 +874,7 @@ s32 func_00357840(UnkTextBuf *pkt) {
     return 1;
 }
 
-s32 func_00357950(UnkTextBuf *pkt) {
+s32 func_00357950(MsgBuf *pkt) {
     shop_put_cursor(pkt, 3);
     if (g_actor_set.menu.values[2] == 1) {
         if (g_actor_set.menu.values[0] == 3) {
@@ -902,15 +902,15 @@ s32 func_00357A40(void) {
 /* NonMatching: the game keeps the else head (lui) as a pad after its copy in the bne slot, and orders the 156 divisor first; see docs/hard-functions.md */
 /* Packet writer: each side's id (0xF0 when unset, else id / 5 as hundred-fifty-sixes and the
  * rest), then 0 or 1 as func_00357950 writes it for option 3. */
-s32 func_00357A50(UnkTextBuf *pkt) {
+s32 func_00357A50(MsgBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
         if (D_00493350.ids[i] == 0xFFFF) {
-            func_0030A2E0(pkt, 0xF0);
+            msg_buf_put_u16(pkt, 0xF0);
         } else {
             u16 n = D_00493350.ids[i] / 5;
-            func_0030A2E0(pkt, (n / 156) << 8 | n % 156);
+            msg_buf_put_u16(pkt, (n / 156) << 8 | n % 156);
         }
     }
     if (g_actor_set.menu.values[2] == 1) {
@@ -934,47 +934,47 @@ s32 func_00357A50(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00357A50);
 #endif
 
-s32 func_00357BF0(UnkTextBuf *pkt) {
+s32 func_00357BF0(MsgBuf *pkt) {
     if (g_actor_set.menu.values[2] == 1 || g_actor_set.menu.values[3] == 1) {
-        func_0030A2E0(pkt, 0x20A);
+        msg_buf_put_u16(pkt, 0x20A);
     } else {
-        func_0030A2E0(pkt, 0xFFF0);
+        msg_buf_put_u16(pkt, 0xFFF0);
     }
     return 1;
 }
 
-s32 func_00357C50(UnkTextBuf *pkt, UnkTextBuf *text) {
+s32 func_00357C50(MsgBuf *pkt, MsgBuf *text) {
     func_0030B290(text, 0x4584, D_00504078);
     func_0030B290(text, 0x4585, D_00504080);
     func_0030B290(text, 0x4584, D_00504088);
-    func_0030A2E0(pkt, D_00504076 * 0x18 + 0x20);
+    msg_buf_put_u16(pkt, D_00504076 * 0x18 + 0x20);
     return 1;
 }
 
-s32 func_00357CE0(UnkTextBuf *pkt, UnkTextBuf *text) {
-    func_0030B290(text, 0x4282, D_0048FD40.regs[4].w);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[5].w);
-    func_0030A2E0(pkt, D_0048FD40.regs[5].w);
-    func_0030B290(text, 0x4281, D_0048FD40.regs[6].w);
-    func_0030A2E0(pkt, D_0048FD40.regs[7].w * 0x18 + 0x20);
+s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text) {
+    func_0030B290(text, 0x4282, g_script_data.regs[4].w);
+    func_0030B290(text, 0x4283, g_script_data.regs[5].w);
+    msg_buf_put_u16(pkt, g_script_data.regs[5].w);
+    func_0030B290(text, 0x4281, g_script_data.regs[6].w);
+    msg_buf_put_u16(pkt, g_script_data.regs[7].w * 0x18 + 0x20);
     return 1;
 }
 
-s32 func_00357D80(UnkTextBuf *pkt, UnkTextBuf *text) {
-    func_0030B290(text, 0x4282, D_0048FD40.regs[0].w);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[1].w);
+s32 func_00357D80(MsgBuf *pkt, MsgBuf *text) {
+    func_0030B290(text, 0x4282, g_script_data.regs[0].w);
+    func_0030B290(text, 0x4283, g_script_data.regs[1].w);
     func_0030B290(text, 0x4281, D_00509844 / 100);
     func_0030B290(text, 0x4182, D_00509844 % 100);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[2].w);
+    func_0030B290(text, 0x4283, g_script_data.regs[2].w);
     func_0030B290(text, 0x4281, D_00509846 / 100);
     func_0030B290(text, 0x4182, D_00509846 % 100);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[3].w);
+    func_0030B290(text, 0x4283, g_script_data.regs[3].w);
     func_0030B290(text, 0x4281, D_00509848 / 100);
     func_0030B290(text, 0x4182, D_00509848 % 100);
-    func_0030B290(text, 0x4283, D_0048FD40.regs[4].w);
+    func_0030B290(text, 0x4283, g_script_data.regs[4].w);
     func_0030B290(text, 0x4281, D_0050984A / 100);
     func_0030B290(text, 0x4182, D_0050984A % 100);
-    func_0030A2E0(pkt, D_0048FD40.regs[7].w * 0x18 + 0x20);
+    msg_buf_put_u16(pkt, g_script_data.regs[7].w * 0x18 + 0x20);
     return 1;
 }
 
@@ -1002,9 +1002,9 @@ s32 func_00358000(void) {
 /* Text code: writes the four 2-byte names of the current page (side 2's unk0A / 4) from message
  * group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number
  * and a 0xD. */
-s32 func_00358010(UnkTextBuf *pkt) {
-    UnkBattleSide *side = D_004FDFD0->sides[2];
-    u8 *names = func_0030BEF0(D_004FDFD0->msgs, 0xB, 1, 0);
+s32 func_00358010(MsgBuf *pkt) {
+    UnkBattleSide *side = g_battle_mgr->sides[2];
+    u8 *names = msg_get(g_battle_mgr->msgs, 0xB, 1, 0);
     s32 pos = 0;
     s32 page;
     s32 n;
@@ -1023,16 +1023,16 @@ s32 func_00358010(UnkTextBuf *pkt) {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0x21;
     }
-    func_0030A380(pkt, 2, page + 1, 2);
-    func_0030A380(pkt, 2, 0xD, 2);
+    msg_buf_put_number(pkt, 2, page + 1, 2);
+    msg_buf_put_number(pkt, 2, 0xD, 2);
     return 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358010);
 #endif
 
-s32 func_00358160(UnkTextBuf *pkt) {
-    if (D_0048FDE0.vars.side == 0) {
+s32 func_00358160(MsgBuf *pkt) {
+    if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0x20;
     } else {
         pkt->data[pkt->writePos++] = 0x21;
@@ -1045,7 +1045,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003581B0);
 #ifdef NON_MATCHING
 /* Message text: a stack actor made from the current player's card part D_004934B8[menu.index]
  * (level, exp, id / 5), then its side mark, level, exp and four stats, and its table letters. */
-s32 func_00358790(UnkTextBuf *pkt) {
+s32 func_00358790(MsgBuf *pkt) {
     UnkActorTemp353 tmp;
     UnkActor *copy;
     s32 side;
@@ -1055,7 +1055,7 @@ s32 func_00358790(UnkTextBuf *pkt) {
 
     __ct__12UnkActorBaseFv((u8 *)&tmp);
     __ct__10UnkIntListFv(tmp.list);
-    side = D_0048FDE0.vars.side;
+    side = g_battle_state.vars.side;
     tmp.info = &tmp.infoData;
     id = D_004934B8[g_actor_set.menu.index];
     part = &D_00493350.cur[side]->parts[id];
@@ -1074,16 +1074,16 @@ s32 func_00358790(UnkTextBuf *pkt) {
     n = copy->info->level;
     pkt->data[pkt->writePos++] = n + 0x56;
     if (copy->info->level < 9) {
-        func_0030A800(pkt, copy->info->exp, 3);
+        msg_buf_put_digits(pkt, copy->info->exp, 3);
     } else {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    func_0030A800(pkt, (u16)copy->unk140, 3);
-    func_0030A800(pkt, copy->unk13E, 4);
-    func_0030A800(pkt, copy->unk14A, 4);
-    func_0030A800(pkt, copy->unk14C, 4);
+    msg_buf_put_digits(pkt, (u16)copy->unk140, 3);
+    msg_buf_put_digits(pkt, copy->unk13E, 4);
+    msg_buf_put_digits(pkt, copy->unk14A, 4);
+    msg_buf_put_digits(pkt, copy->unk14C, 4);
     pkt->data[pkt->writePos++] = g_element_glyph[copy->unk136];
     pkt->data[pkt->writePos++] = D_00424270[copy->unk136];
     pkt->data[pkt->writePos++] = D_00424280[copy->unk152];
@@ -1099,7 +1099,7 @@ s32 func_00358790(UnkTextBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358790);
 #endif
 
-s32 func_00358AD0(UnkTextBuf *pkt) {
+s32 func_00358AD0(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 0xA;
     return 1;
 }
@@ -1112,7 +1112,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358D70);
 /* Message text: a row of glyphs in the colour of the menu's first value, its two table letters,
  * the current card part's number (D_004934B8[menu.index] + 0x1E in one of three pages, or none
  * past the list), then one of two endings by *flag. */
-s32 func_00359380(UnkTextBuf *pkt, UnkTextBuf *text, u8 *flag) {
+s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag) {
     u8 on = *flag;
     u8 sel = g_actor_set.menu.values[0];
     u8 lo = sel + 0x28;
@@ -1176,7 +1176,7 @@ s32 func_00359380(UnkTextBuf *pkt, UnkTextBuf *text, u8 *flag) {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    D_0048FD40.pos++;
+    g_script_data.pos++;
     return 1;
 }
 #else
@@ -1184,16 +1184,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359380);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_003597E0(UnkTextBuf *pkt) {
+s32 func_003597E0(MsgBuf *pkt) {
     u16 id = D_004934B8[g_actor_set.menu.index];
-    u8 *tab = func_0030BEF0(D_004FDFD0->msgs, 0xB, 0, 0);
+    u8 *tab = msg_get(g_battle_mgr->msgs, 0xB, 0, 0);
     s32 off;
-    func_0030A800(pkt, id, 3);
+    msg_buf_put_digits(pkt, id, 3);
     off = id * 8;
-    func_0030A800(pkt, ((s16 *)(off + tab))[1], 3);
-    func_0030A800(pkt, ((s16 *)(off + tab))[2], 3);
-    func_0030A800(pkt, ((s16 *)(off + tab))[3], 3);
-    func_0030A800(pkt, *(u16 *)(tab + off), 3);
+    msg_buf_put_digits(pkt, ((s16 *)(off + tab))[1], 3);
+    msg_buf_put_digits(pkt, ((s16 *)(off + tab))[2], 3);
+    msg_buf_put_digits(pkt, ((s16 *)(off + tab))[3], 3);
+    msg_buf_put_digits(pkt, *(u16 *)(tab + off), 3);
     return 1;
 }
 #else
@@ -1233,8 +1233,8 @@ s32 func_00359930(void) {
 }
 
 #ifdef NON_MATCHING
-s32 func_00359940(UnkTextBuf *pkt) {
-    UnkActor *actor = &D_004FEA30[D_00503230.current];
+s32 func_00359940(MsgBuf *pkt) {
+    UnkActor *actor = &g_board_actors[D_00503230.current];
     UnkActorInfo *info = actor->info;
     s32 id = info->id;
     s32 diff; /* the game reads it unset when the card has bit 3 set */
@@ -1242,15 +1242,15 @@ s32 func_00359940(UnkTextBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         func_0038D180(actor, (u16)id, 0);
-        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 1);
+        func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
         func_00390F30(actor);
         func_0038D3B0(actor);
         owner = (s8)actor->info->owner;
         pkt->data[pkt->writePos++] = owner + 0xA;
         pkt->data[pkt->writePos++] = 0x59;
-        func_0030A800(pkt, actor->unk14A, 4);
-        func_0030A800(pkt, actor->unk162, 4);
+        msg_buf_put_digits(pkt, actor->unk14A, 4);
+        msg_buf_put_digits(pkt, actor->unk162, 4);
         diff = actor->unk14A - actor->unk162;
     }
     if (diff < 0) {
@@ -1263,15 +1263,15 @@ s32 func_00359940(UnkTextBuf *pkt) {
     }
     x = actor->info->owner == 0 ? 0xE0 : 0x48;
     if (diff >= 0x3E8) {
-        func_0030A2E0(pkt, x);
+        msg_buf_put_u16(pkt, x);
     } else if (diff >= 0x64) {
-        func_0030A2E0(pkt, x + 0xC);
+        msg_buf_put_u16(pkt, x + 0xC);
     } else if (diff >= 0xA) {
-        func_0030A2E0(pkt, x + 0x18);
+        msg_buf_put_u16(pkt, x + 0x18);
     } else {
-        func_0030A2E0(pkt, x + 0x24);
+        msg_buf_put_u16(pkt, x + 0x24);
     }
-    func_0030A800(pkt, diff, 4);
+    msg_buf_put_digits(pkt, diff, 4);
     return 1;
 }
 #else
@@ -1279,8 +1279,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359940);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_00359B50(UnkTextBuf *pkt) {
-    UnkActor *actor = &D_004FEA30[D_00505220];
+s32 func_00359B50(MsgBuf *pkt) {
+    UnkActor *actor = &g_board_actors[D_00505220];
     UnkActorInfo *info = actor->info;
     u16 id = info->id;
     s32 diff;
@@ -1288,28 +1288,28 @@ s32 func_00359B50(UnkTextBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         func_0038D180(actor, id, 0);
-        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 1);
+        func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
         func_00390F30(actor);
         func_0038D3B0(actor);
         owner = (s8)actor->info->owner;
         pkt->data[pkt->writePos++] = owner + 0xA;
         pkt->data[pkt->writePos++] = 0x5A;
-        func_0030A800(pkt, actor->unk14C, 4);
-        func_0030A800(pkt, actor->unk164, 4);
+        msg_buf_put_digits(pkt, actor->unk14C, 4);
+        msg_buf_put_digits(pkt, actor->unk164, 4);
         diff = actor->unk14C - actor->unk164;
     } else {
         UnkCardStats *card = &D_00417800[D_00417800[id].unk11 + 0x116];
         func_0038D180(actor, id, 0);
-        func_0038DF20(actor, D_0048FDE0.vars.unk14E, 1);
+        func_0038DF20(actor, g_battle_state.vars.unk14E, 1);
         func_0038FBE0(actor, 1);
         func_00390F30(actor);
         func_0038D3B0(actor);
         owner = (s8)actor->info->owner;
         pkt->data[pkt->writePos++] = owner + 0xA;
         pkt->data[pkt->writePos++] = 0x5A;
-        func_0030A800(pkt, actor->unk148, 4);
-        func_0030A800(pkt, card->unk08, 4);
+        msg_buf_put_digits(pkt, actor->unk148, 4);
+        msg_buf_put_digits(pkt, card->unk08, 4);
         diff = actor->unk148 - card->unk08;
     }
     x = actor->info->owner == 0 ? 0xE0 : 0x48;
@@ -1322,15 +1322,15 @@ s32 func_00359B50(UnkTextBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x7F;
     }
     if (diff >= 0x3E8) {
-        func_0030A2E0(pkt, x);
+        msg_buf_put_u16(pkt, x);
     } else if (diff >= 0x64) {
-        func_0030A2E0(pkt, x + 0xC);
+        msg_buf_put_u16(pkt, x + 0xC);
     } else if (diff >= 0xA) {
-        func_0030A2E0(pkt, x + 0x18);
+        msg_buf_put_u16(pkt, x + 0x18);
     } else {
-        func_0030A2E0(pkt, x + 0x24);
+        msg_buf_put_u16(pkt, x + 0x24);
     }
-    func_0030A800(pkt, diff, 4);
+    msg_buf_put_digits(pkt, diff, 4);
     return 1;
 }
 #else
@@ -1338,9 +1338,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359B50);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_00359E30(UnkTextBuf *pkt) {
-    UnkActor *p = &D_004FEA30[D_00503230.current];
-    UnkActor *q = &D_004FEA30[D_00505220];
+s32 func_00359E30(MsgBuf *pkt) {
+    UnkActor *p = &g_board_actors[D_00503230.current];
+    UnkActor *q = &g_board_actors[D_00505220];
     u8 a = p->unk136;
     u8 b = q->unk136;
     if (D_00416CB0[a] == b) {
@@ -1360,9 +1360,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359E30);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_00359F40(UnkTextBuf *pkt) {
-    UnkActor *p = &D_004FEA30[D_00505220];
-    UnkActor *q = &D_004FEA30[D_00503230.current];
+s32 func_00359F40(MsgBuf *pkt) {
+    UnkActor *p = &g_board_actors[D_00505220];
+    UnkActor *q = &g_board_actors[D_00503230.current];
     u8 a = p->unk136;
     u8 b = q->unk136;
     if (D_00416CB0[a] == b) {
@@ -1382,9 +1382,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359F40);
 #endif
 
 #ifdef NON_MATCHING
-s32 func_0035A050(UnkTextBuf *pkt) {
-    UnkActor *attacker = &D_004FEA30[D_00503230.current];
-    UnkActor *target = &D_004FEA30[D_00505220];
+s32 func_0035A050(MsgBuf *pkt) {
+    UnkActor *attacker = &g_board_actors[D_00503230.current];
+    UnkActor *target = &g_board_actors[D_00505220];
     UnkSlotState hit;
     if (attacker->info->owner == 0) {
         pkt->data[pkt->writePos++] = 0;
@@ -1396,16 +1396,16 @@ s32 func_0035A050(UnkTextBuf *pkt) {
     func_0032C250(&hit, attacker, target, 0, 0);
     func_0032C290(&hit, attacker, target, 0, 0);
     if (attacker->info->owner == 0) {
-        func_0030A380(pkt, 0, hit.unk04, 4);
-        func_0030A380(pkt, 0, hit.unk04, 4);
-        func_0030A380(pkt, 0xA, hit.damage, 0x204);
+        msg_buf_put_number(pkt, 0, hit.unk04, 4);
+        msg_buf_put_number(pkt, 0, hit.unk04, 4);
+        msg_buf_put_number(pkt, 0xA, hit.damage, 0x204);
     } else {
-        func_0030A380(pkt, 0, hit.unk04, 0x204);
-        func_0030A380(pkt, 0, hit.unk04, 0x204);
-        func_0030A380(pkt, 0xA, hit.damage, 4);
+        msg_buf_put_number(pkt, 0, hit.unk04, 0x204);
+        msg_buf_put_number(pkt, 0, hit.unk04, 0x204);
+        msg_buf_put_number(pkt, 0xA, hit.damage, 4);
     }
-    func_0030A800(pkt, target->info->unk08, 4);
-    func_0030A800(pkt, target->unk138, 4);
+    msg_buf_put_digits(pkt, target->info->unk08, 4);
+    msg_buf_put_digits(pkt, target->unk138, 4);
     return 1;
 }
 #else

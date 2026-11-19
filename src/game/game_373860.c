@@ -58,7 +58,7 @@ typedef struct UnkVoiceBank {
     /* 0x44 */ u32 voiceCount;
     /* 0x48 */ u32 stateCount;
     /* 0x4C */ char padBank4C[0x80];
-    /* 0xCC */ s32 obj; /* an object of D_004FDFD0, -1 when none */
+    /* 0xCC */ s32 obj; /* an object of g_battle_mgr, -1 when none */
     /* 0xD0 */ void *unkD0; /* freed with func_0014F610 */
     /* 0xD4 */ char padBankD4[0x11];
     /* 0xE5 */ u8 camCount; /* camera nodes of g_camera_nodes */
@@ -175,7 +175,7 @@ typedef struct UnkVec3 {
 extern "C" {
 
 extern s32 D_005056F0;
-extern UnkBoard373 *D_005033A0;
+extern UnkBoard373 *g_board;
 
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 UnkShort3 func_00326BD0(f32 x, f32 z);
@@ -338,7 +338,7 @@ extern "C" void func_00373C20(UnkKeyItem *item) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00373D60);
 
-extern "C" void *func_0014F420(u32 size);
+extern "C" void *operator_new(u32 size);
 
 /* Makes item a copy of src: releases what it holds first (flags bit 0), then copies the key,
  * its data block and byte table into fresh allocations, and the fields around them. */
@@ -351,14 +351,14 @@ extern "C" void func_00374410(UnkKeyItem *item, UnkKeyItem *src) {
     item->flags = 0x4001;
     item->keyDC = src->keyDC;
     item->dataSize = src->dataSize;
-    item->data = func_0014F420(item->dataSize);
+    item->data = operator_new(item->dataSize);
     memcpy(item->data, src->data, item->dataSize);
     item->unkE6 = src->unkE6;
     item->unkE8 = src->unkE8;
     item->unkE4 = src->unkE4;
     item->unk54 = src->unk54;
     item->byteCount = src->byteCount;
-    item->bytes = (u8 *)func_0014F420(item->byteCount);
+    item->bytes = (u8 *)operator_new(item->byteCount);
     for (i = 0; i < item->byteCount; i++) {
         item->bytes[i] = src->bytes[i];
     }
@@ -670,11 +670,11 @@ extern "C" void *func_00376F00(UnkVoiceBank *bank, s32 priority) {
     return func_00371CA0(bank->voices, bank->voiceCount, priority);
 }
 
-/* The object manager at D_004FDFD0 (view): its objects at 0x000. */
+/* The object manager at g_battle_mgr (view): its objects at 0x000. */
 typedef struct UnkObjMgr373 {
     /* 0x000 */ void *objs[84];
 } UnkObjMgr373;
-extern "C" UnkObjMgr373 *D_004FDFD0;
+extern "C" UnkObjMgr373 *g_battle_mgr;
 extern "C" void func_00305D00(UnkObjMgr373 *mgr, s32 n);
 extern "C" void func_0014F610(void *p);
 /* Releases the bank's manager object and frees unkD0: -1 if the bank is not ready or holds
@@ -686,8 +686,8 @@ extern "C" s32 func_00376F60(UnkVoiceBank *bank) {
     if (!(bank->flags & 0x20000000)) {
         return -1;
     }
-    if (D_004FDFD0 != NULL && bank->obj >= 0 && D_004FDFD0->objs[(u8)bank->obj] != NULL) {
-        func_00305D00(D_004FDFD0, bank->obj);
+    if (g_battle_mgr != NULL && bank->obj >= 0 && g_battle_mgr->objs[(u8)bank->obj] != NULL) {
+        func_00305D00(g_battle_mgr, bank->obj);
     }
     bank->flags &= ~0x20040000;
     bank->obj = -1;
@@ -809,13 +809,13 @@ extern "C" void func_00377390(UnkKeyMgr *mgr, s32 handle, u32 *id, s32 arg3) {
     }
 }
 
-extern "C" void *func_0014F420(u32 size);
+extern "C" void *operator_new(u32 size);
 extern "C" void func_00373C20(UnkKeyItem *item);
 
 /* Creates item i if it is free (0x118 bytes, grey colour, func_00373C20) and counts it in. */
 extern "C" void func_00377430(UnkKeyMgr *mgr, s32 i) {
     if (mgr->items[i] == NULL) {
-        UnkKeyItem *item = (UnkKeyItem *)func_0014F420(sizeof(UnkKeyItem));
+        UnkKeyItem *item = (UnkKeyItem *)operator_new(sizeof(UnkKeyItem));
         if (item != NULL) {
             item->color[0] = 0xCD;
             item->color[1] = 0xCD;
@@ -973,7 +973,7 @@ extern "C" void func_00377940(UnkVec4f373 *out, s32 x, s32 y) {
     UnkVec3 pos;
     f32 py;
 
-    func_0035E140(&pos, D_005033A0, x, y);
+    func_0035E140(&pos, g_board, x, y);
     py = pos.y;
     out->x = pos.x;
     out->y = py + 0.2f;
@@ -988,7 +988,7 @@ extern "C" UnkVec4f373 *func_003779B0(UnkVec4f373 *out, UnkVec3 *pos) {
     f32 y;
     f32 z;
 
-    func_0035E140(&p, D_005033A0, pos->x / 10.0f, pos->z / 10.0f);
+    func_0035E140(&p, g_board, pos->x / 10.0f, pos->z / 10.0f);
     x = p.x;
     y = p.y;
     z = p.z;
@@ -1022,7 +1022,7 @@ void func_00377AD0(UnkShort3 *out, UnkVec3 *pos) {
 /* The board cell under the actor: x and z in tenths, row-major by the board's width. */
 extern "C" s32 func_00377B20(UnkActor *actor) {
     return (s16)(actor->cur.pos.x / 10.0f)
-         + (s16)(actor->cur.pos.z / 10.0f) * D_005033A0->sizes[D_005033A0->size]->w;
+         + (s16)(actor->cur.pos.z / 10.0f) * g_board->sizes[g_board->size]->w;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", func_00377B20);

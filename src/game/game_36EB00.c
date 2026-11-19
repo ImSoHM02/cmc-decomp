@@ -270,9 +270,9 @@ void func_002B0DA0(void *obj, UnkVec4f *target, s32 time, s32 mode);
 void func_003747E0(UnkKeyItem *owner);
 void func_0033EB40(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
 void func_0031BF50(UnkModel *record, s32 arg1);
-extern f32 D_0049339C;
+extern f32 g_frame_time;
 
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 UnkKeyMgr *func_003771E0(UnkKeyMgr *mgr);
 void func_00377260(UnkKeyMgr *mgr, s32 flags);
 void func_00370540(UnkKeyMgr *mgr);
@@ -383,7 +383,7 @@ void func_0036EB00(void) {
     UnkKeyMgr *mgr;
 
     if (D_00503A40 == NULL) {
-        mgr = (UnkKeyMgr *)func_0014F420(sizeof(UnkKeyMgr));
+        mgr = (UnkKeyMgr *)operator_new(sizeof(UnkKeyMgr));
         if (mgr != NULL) {
             mgr = func_003771E0(mgr);
         }
@@ -1430,7 +1430,7 @@ u32 func_00371840(UnkVoice ***voices, u32 *count, u32 newCount) {
     if (*count >= newCount) {
         return *count;
     }
-    array = (UnkVoice **)func_0014F420(newCount * sizeof(UnkVoice *));
+    array = (UnkVoice **)operator_new(newCount * sizeof(UnkVoice *));
     if (*voices != NULL) {
         memcpy(array, *voices, *count * sizeof(UnkVoice *));
         if (*voices != NULL) {
@@ -1439,7 +1439,7 @@ u32 func_00371840(UnkVoice ***voices, u32 *count, u32 newCount) {
     }
     added = newCount - *count;
     for (i = 0; i < added; i++) {
-        voice = (UnkVoice *)func_0014F420(sizeof(UnkVoice));
+        voice = (UnkVoice *)operator_new(sizeof(UnkVoice));
         if (voice != NULL) {
             voice->mode = 0;
             UnkVoice_Clear(voice);
@@ -1649,7 +1649,7 @@ u8 func_00372060(UnkKey *key, UnkKeyTarget *target) {
             UnkKey_Stop(key);
             UnkKey_Clear(key);
         } else {
-            key->value -= item->unkA0 * (D_0049339C / (60.0f / item->rate));
+            key->value -= item->unkA0 * (g_frame_time / (60.0f / item->rate));
         }
     }
     return ok;
@@ -1725,7 +1725,7 @@ UnkVoice *func_003722A0(UnkKey *key, void *target, UnkVoice *voice) {
             break;
         }
         if (key->value) {
-            key->value = D_0049339C + key->value * (60.0f / item->rate * item->unkA0);
+            key->value = g_frame_time + key->value * (60.0f / item->rate * item->unkA0);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
         break;
@@ -1821,7 +1821,7 @@ UnkVoice *func_00372750(UnkKey *key, void *target, UnkVoice *voice) {
             break;
         }
         if (key->value) {
-            key->value = D_0049339C + key->value * (60.0f / item->rate * item->unkA0);
+            key->value = g_frame_time + key->value * (60.0f / item->rate * item->unkA0);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
         break;
@@ -1893,7 +1893,7 @@ UnkVoice *func_00372D30(UnkKey *key, void *target, UnkVoice *voice) {
             break;
         }
         if (key->value) {
-            key->value = D_0049339C + key->value * (60.0f / item->rate * item->unkA0);
+            key->value = g_frame_time + key->value * (60.0f / item->rate * item->unkA0);
         }
         func_003716B0(voice, item, key->type, &key->arg, key->value);
         break;
@@ -2013,7 +2013,7 @@ u32 func_00373530(UnkKey ***keys, u32 *count, u32 newCount) {
     if (*count >= newCount) {
         return *count;
     }
-    array = (UnkKey **)func_0014F420(newCount * sizeof(UnkKey *));
+    array = (UnkKey **)operator_new(newCount * sizeof(UnkKey *));
     if (*keys != NULL) {
         memcpy(array, *keys, *count * sizeof(UnkKey *));
         if (*keys != NULL) {
@@ -2022,7 +2022,7 @@ u32 func_00373530(UnkKey ***keys, u32 *count, u32 newCount) {
     }
     added = newCount - *count;
     for (i = 0; i < added; i++) {
-        key = (UnkKey *)func_0014F420(sizeof(UnkKey));
+        key = (UnkKey *)operator_new(sizeof(UnkKey));
         if (key != NULL) {
             key->mode = 0;
             UnkKey_Clear(key);

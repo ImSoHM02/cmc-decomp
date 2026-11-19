@@ -29,7 +29,7 @@ typedef struct UnkEntry {
     /* 0xC */ u8 *text; /* set by func_003048C0 (a script string, func_002B7750 unit) */
 } UnkEntry;
 
-/* The 0x3A88-byte manager at D_004FDFD0, built by func_00305AD0. */
+/* The 0x3A88-byte manager at g_battle_mgr, built by func_00305AD0. */
 /* One of the manager's three 0x1210-byte lists. */
 typedef struct UnkList300 {
     /* 0x0000 */ char pad0000[0x1210];
@@ -63,16 +63,16 @@ typedef struct UnkMgrObj {
     /* 0x1470 */ char anim[4]; /* the tracked value's animation (func_002B6000) */
 } UnkMgrObj;
 
-/* A text window (view of game/message.h's UnkTextWindow): its size. */
+/* A text window (view of game/message.h's MsgWindow): its size. */
 typedef struct UnkMsgWindow300 {
     /* 0x0000 */ char pad0000[0x808];
-    /* 0x0808 */ struct UnkGlyphSet *glyphs; /* func_00311E40 */
+    /* 0x0808 */ struct GlyphSet *glyphs; /* msg_glyphs_show */
     /* 0x080C */ char pad080C[0x1220];
     /* 0x1A2C */ s16 width;
     /* 0x1A2E */ s16 height;
 } UnkMsgWindow300;
 
-/* The message table (view of game/message.h's UnkMsgTable): its windows. */
+/* The message table (view of game/message.h's MsgTable): its windows. */
 typedef struct UnkMsgTable300 {
     /* 0x000 */ char pad000[0x200];
     /* 0x200 */ UnkMsgWindow300 *windows[64];
@@ -87,7 +87,7 @@ typedef struct UnkSide300 {
 typedef struct UnkMgr3A88 {
     /* 0x0000 */ UnkMgrObj *objs[84]; /* the n-th has the message table's window n */
     /* 0x0150 */ UnkSide300 *sides[64];
-    /* 0x0250 */ UnkList300 lists[3]; /* built by func_0030A220, destroyed by func_0030A250 */
+    /* 0x0250 */ UnkList300 lists[3]; /* built by msg_buf_init, destroyed by msg_buf_delete */
     /* 0x3880 */ u8 unk3880; /* bit 0: func_00305DA0 does nothing */
     /* 0x3881 */ char pad3881[3];
     /* 0x3884 */ UnkMsgTable300 *msgs; /* the message table (game/message.h) */
@@ -147,9 +147,9 @@ extern "C" {
 
 extern u8 D_0049D6BA;
 extern UnkEntry D_004FDBD0[64];
-extern UnkMgr3A88 *D_004FDFD0;
+extern UnkMgr3A88 *g_battle_mgr;
 
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_002AFF50(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
 void func_002B6360(void *value, void (*callback)(void *, void *), void *arg);
 s32 func_00302BD0(void);
@@ -165,22 +165,22 @@ UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
 UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags);
 void func_0014F780(void *p);
 void func_00305D00(UnkMgr3A88 *mgr, s32 n);
-void func_0030A250(UnkList300 *list, s32 flags);
-void func_0030BC60(UnkMsgTable300 *table, s32 flags);
+void msg_buf_delete(UnkList300 *list, s32 flags);
+void msg_table_delete(UnkMsgTable300 *table, s32 flags);
 UnkMgrObj *func_00305EC0(UnkMgrObj *obj, s32 arg);
 UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags);
 void func_00309B60(UnkMgrObj *owner, s32 layer);
-UnkMsgWindow300 *func_0030BD40(UnkMsgTable300 *table, s32 index, s32 x, s32 y);
+UnkMsgWindow300 *msg_window_create(UnkMsgTable300 *table, s32 index, s32 x, s32 y);
 void func_00306430(UnkMgrObj *obj);
 void __dt__10UnkIntListFv(void *p, s32 flags);
 void func_003060A0(UnkMgrObj *obj, u8 a);
 void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
 void func_00306490(UnkMgrObj *obj);
-void func_0030BDC0(UnkMsgTable300 *table, s32 index);
-void func_0030C3B0(UnkMsgTable300 *table);
+void msg_window_remove(UnkMsgTable300 *table, s32 index);
+void msg_windows_update(UnkMsgTable300 *table);
 void func_0039FAE0(void);
 void func_0039FF70(void *arg);
-u8 *func_0030BEF0(UnkMsgTable300 *table, s32 group, u16 n, s32 *size);
+u8 *msg_get(UnkMsgTable300 *table, s32 group, u16 n, s32 *size);
 void func_0030A030(void *value, void *obj);
 
 }
@@ -263,13 +263,13 @@ extern "C" s32 func_00302FC0(void);
 extern "C" s32 func_002FE830(s32 arg0);
 
 /* Sets the volume level D_004FDAD4 from D_0049BE90 (at most 0x7F), sends it and the stereo flag
- * (bit 0 of D_00492640) to the sound driver, and drops the queued command. */
+ * (bit 0 of g_settings) to the sound driver, and drops the queued command. */
 extern "C" s32 func_00302530(void) {
     extern u8 D_0049BE90;
     extern s16 D_0049BF3C;
     extern s32 D_004FDAD0;
     extern s32 D_004FDAD4;
-    extern u8 D_00492640;
+    extern u8 g_settings;
     extern s32 D_0049D6C0;
     extern char D_0049D700[];
     extern s32 D_0049BE94;
@@ -287,7 +287,7 @@ extern "C" s32 func_00302530(void) {
     }
     sceSifCallRpc(D_0049D700, 0x04080000, 0, (void *)&D_004FDAD0, 0x40, (void *)&D_0049D6C0, 0x40,
                   NULL, NULL);
-    stereo = D_00492640 & 1;
+    stereo = g_settings & 1;
     while (sceSifCheckStatRpc(D_0049D700) != 0) {
     }
     D_0049D6C0 = stereo;
@@ -407,11 +407,11 @@ s32 sceSdRemote(s32 arg, s32 command, ...);
 }
 #ifdef NON_MATCHING
 /* Queue command: sets the song's volume to D_0049BE90 (at most 0x7F) on its two voices, both
- * sides each at full scale when bit 0 of D_00492640 is set (left voice left only, right voice
+ * sides each at full scale when bit 0 of g_settings is set (left voice left only, right voice
  * right only), else half on all four, then drops the command at the ring's read pointer. */
 extern "C" s32 func_00302C70(void) {
     extern UnkSong300 *D_0049BF34;
-    extern u8 D_00492640;
+    extern u8 g_settings;
     extern s32 D_0049BE94;
     extern u8 D_0049BD87;
     extern s32 *D_0049BD8C;
@@ -426,7 +426,7 @@ extern "C" s32 func_00302C70(void) {
     sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceL << 1) | 0x200, 0xEB3);
     sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceR << 1) | 0x200, 0xEB3);
     song = D_0049BF34;
-    if (D_00492640 & 1) {
+    if (g_settings & 1) {
         sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1), song->volume * 0x3FFF / 127);
         sceSdRemote(1, 0x8010, song->core | (song->voiceL << 1) | 0x100, 0);
         sceSdRemote(1, 0x8010, song->core | (song->voiceR << 1), 0);
@@ -620,26 +620,26 @@ void func_003059B0(s32 id, s32 show) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003059B0);
 #endif
 
-/* Recreates the manager: `delete D_004FDFD0; D_004FDFD0 = new UnkMgr3A88;` written out with
+/* Recreates the manager: `delete g_battle_mgr; g_battle_mgr = new UnkMgr3A88;` written out with
  * the calls the compiler makes (operator new, the constructor, the deleting destructor). */
 void func_00305A30(void) {
     UnkMgr3A88 *mgr;
 
-    if (D_004FDFD0 != NULL) {
-        func_00305B40(D_004FDFD0, 1);
-        D_004FDFD0 = NULL;
+    if (g_battle_mgr != NULL) {
+        func_00305B40(g_battle_mgr, 1);
+        g_battle_mgr = NULL;
     }
-    mgr = (UnkMgr3A88 *)func_0014F420(sizeof(UnkMgr3A88));
+    mgr = (UnkMgr3A88 *)operator_new(sizeof(UnkMgr3A88));
     if (mgr != NULL) {
         mgr = func_00305AD0(mgr);
     }
-    D_004FDFD0 = mgr;
+    g_battle_mgr = mgr;
 }
 
 void func_00305A90(void) {
-    if (D_004FDFD0 != NULL) {
-        func_00305B40(D_004FDFD0, 1);
-        D_004FDFD0 = NULL;
+    if (g_battle_mgr != NULL) {
+        func_00305B40(g_battle_mgr, 1);
+        g_battle_mgr = NULL;
     }
 }
 
@@ -656,11 +656,11 @@ UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags) {
             func_00305D00(mgr, i);
         }
         if (mgr->msgs != NULL) {
-            func_0030BC60(mgr->msgs, 1);
+            msg_table_delete(mgr->msgs, 1);
         }
-        func_0030A250(&mgr->lists[2], -1);
-        func_0030A250(&mgr->lists[1], -1);
-        func_0030A250(&mgr->lists[0], -1);
+        msg_buf_delete(&mgr->lists[2], -1);
+        msg_buf_delete(&mgr->lists[1], -1);
+        msg_buf_delete(&mgr->lists[0], -1);
         if (flags > 0) {
             func_0014F780(mgr);
         }
@@ -677,7 +677,7 @@ extern "C" UnkMgrObj *func_00305BF0(UnkMgr3A88 *mgr, s32 n, s32 x, s32 y, s32 ar
         func_00305FD0(mgr->objs[n], 1);
         mgr->objs[n] = NULL;
     }
-    obj = (UnkMgrObj *)func_0014F420(0x1470);
+    obj = (UnkMgrObj *)operator_new(0x1470);
     if (obj != NULL) {
         obj = func_00305EC0(obj, arg);
     }
@@ -688,7 +688,7 @@ extern "C" UnkMgrObj *func_00305BF0(UnkMgr3A88 *mgr, s32 n, s32 x, s32 y, s32 ar
         func_00309B60(mgr->objs[n], n & 0xFF);
     }
     if (n <= 48) {
-        func_0030BD40(mgr->msgs, n, x, y);
+        msg_window_create(mgr->msgs, n, x, y);
         delete mgr->sides[n];
         mgr->sides[n] = new UnkSide300;
     }
@@ -705,7 +705,7 @@ extern "C" void func_00305D00(UnkMgr3A88 *mgr, s32 n) {
         }
         mgr->objs[n] = NULL;
     }
-    func_0030BDC0(mgr->msgs, n);
+    msg_window_remove(mgr->msgs, n);
     delete mgr->sides[n];
     mgr->sides[n] = NULL;
 }
@@ -724,7 +724,7 @@ extern "C" void func_00305DA0(UnkMgr3A88 *mgr) {
                 func_00306490(mgr->objs[(u8)i]);
             }
         }
-        func_0030C3B0(mgr->msgs);
+        msg_windows_update(mgr->msgs);
         func_0039FAE0();
     }
 }
@@ -758,14 +758,14 @@ UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags) {
 
     if (obj != NULL) {
         i = 0;
-        while (D_004FDFD0->objs[i] != obj) {
+        while (g_battle_mgr->objs[i] != obj) {
             i++;
         }
         func_002B6000(obj, obj->anim);
-        func_0030BDC0(D_004FDFD0->msgs, i);
+        msg_window_remove(g_battle_mgr->msgs, i);
         func_00306430(obj);
         __dt__10UnkIntListFv(&obj->keys, -1);
-        func_0030A250(&obj->list, -1);
+        msg_buf_delete(&obj->list, -1);
         if (flags > 0) {
             func_0014F780(obj);
         }
@@ -777,7 +777,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305FD0);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" void func_00311E40(struct UnkGlyphSet *set, u8 on);
+extern "C" void msg_glyphs_show(struct GlyphSet *set, u8 on);
 /* Shows (on) or hides an object: sets or clears its flag bit 0, switches each of its units
  * (func_0031D490) and the glyphs of its message window (the manager's window at its index). */
 extern "C" void func_003060A0(UnkMgrObj *obj, u8 on) {
@@ -785,10 +785,10 @@ extern "C" void func_003060A0(UnkMgrObj *obj, u8 on) {
     s32 i = 0;
     UnkMsgWindow300 *window;
 
-    while (D_004FDFD0->objs[i] != obj) {
+    while (g_battle_mgr->objs[i] != obj) {
         i++;
     }
-    window = D_004FDFD0->msgs->windows[i];
+    window = g_battle_mgr->msgs->windows[i];
     if (on) {
         obj->flags |= 1;
     } else {
@@ -801,7 +801,7 @@ extern "C" void func_003060A0(UnkMgrObj *obj, u8 on) {
         }
     }
     if (window != NULL) {
-        func_00311E40(window->glyphs, on);
+        msg_glyphs_show(window->glyphs, on);
     }
 }
 #else
@@ -824,35 +824,35 @@ extern "C" void func_003061A0(void *obj, s16 x, s16 y, s32 time, s32 mode) {
 }
 
 #ifdef NON_MATCHING
-extern "C" UnkList300 *func_0030A220(UnkList300 *list);
-extern "C" void func_0030A2A0(UnkList300 *list);
+extern "C" UnkList300 *msg_buf_init(UnkList300 *list);
+extern "C" void msg_buf_clear(UnkList300 *list);
 /* Clears obj's two text buffers (by its index in the manager), creating them when missing. */
 extern "C" void func_00306210(UnkMgrObj *obj) {
     s32 i = 0;
     u8 n;
     UnkList300 *text;
 
-    while (D_004FDFD0->objs[i] != obj) {
+    while (g_battle_mgr->objs[i] != obj) {
         i++;
     }
     n = i;
-    if (D_004FDFD0->texts[n] == NULL) {
-        text = (UnkList300 *)func_0014F420(0x1210);
+    if (g_battle_mgr->texts[n] == NULL) {
+        text = (UnkList300 *)operator_new(0x1210);
         if (text != NULL) {
-            text = func_0030A220(text);
+            text = msg_buf_init(text);
         }
-        D_004FDFD0->texts[n] = text;
+        g_battle_mgr->texts[n] = text;
     } else {
-        func_0030A2A0(D_004FDFD0->texts[n]);
+        msg_buf_clear(g_battle_mgr->texts[n]);
     }
-    if (D_004FDFD0->texts2[n] == NULL) {
-        text = (UnkList300 *)func_0014F420(0x1210);
+    if (g_battle_mgr->texts2[n] == NULL) {
+        text = (UnkList300 *)operator_new(0x1210);
         if (text != NULL) {
-            text = func_0030A220(text);
+            text = msg_buf_init(text);
         }
-        D_004FDFD0->texts2[n] = text;
+        g_battle_mgr->texts2[n] = text;
     } else {
-        func_0030A2A0(D_004FDFD0->texts2[n]);
+        msg_buf_clear(g_battle_mgr->texts2[n]);
     }
 }
 #else
@@ -867,7 +867,7 @@ void func_00306310(UnkObj306310 *obj, const void *src, u32 size) {
 /* Loads the object's message (group 0xF, number unk3C) into its data and sets flag 4. */
 extern "C" void func_00306350(UnkObj306310 *obj) {
     s32 size;
-    u8 *msg = func_0030BEF0(D_004FDFD0->msgs, 0xF, obj->unk3C, &size);
+    u8 *msg = msg_get(g_battle_mgr->msgs, 0xF, obj->unk3C, &size);
     func_00306310(obj, msg, size);
     obj->flags |= 4;
 }
@@ -877,7 +877,7 @@ extern "C" void func_003063C0(UnkObj306310 *obj, u16 n) {
     s32 size;
     u8 *msg;
     obj->unk3C = n;
-    msg = func_0030BEF0(D_004FDFD0->msgs, 0xF, obj->unk3C, &size);
+    msg = msg_get(g_battle_mgr->msgs, 0xF, obj->unk3C, &size);
     func_00306310(obj, msg, size);
     obj->flags |= 2;
 }
@@ -893,13 +893,13 @@ typedef struct UnkObj306490 {
     /* 0x003C */ u16 msg; /* message number in group 0xF */
     /* 0x003E */ char pad003E[0x166];
     /* 0x01A4 */ u8 data[0x120C];
-    /* 0x13B0 */ u8 actor; /* index into D_004FEA30 */
+    /* 0x13B0 */ u8 actor; /* index into g_board_actors */
     /* 0x13B1 */ char pad13B1[3];
     /* 0x13B4 */ f32 dx;
     /* 0x13B8 */ f32 dy;
 } UnkObj306490;
 
-/* An actor record of D_004FEA30 (0x240 bytes): its position first. */
+/* An actor record of g_board_actors (0x240 bytes): its position first. */
 typedef struct UnkActor300 {
     /* 0x000 */ UnkVec4f300 pos;
     /* 0x010 */ char pad010[0x230];
@@ -912,7 +912,7 @@ typedef struct UnkCam300 {
 } UnkCam300;
 
 extern "C" {
-extern UnkActor300 D_004FEA30[];
+extern UnkActor300 g_board_actors[];
 extern UnkCam300 *g_camera;
 void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, void *matrix);
 void *func_002B3060(UnkCam300 *cam);
@@ -928,14 +928,14 @@ extern "C" void func_00306490(UnkMgrObj *obj) {
 
     if (o->flags & 8) {
         s32 size;
-        u8 *msg = func_0030BEF0(D_004FDFD0->msgs, 0xF, o->msg, &size);
+        u8 *msg = msg_get(g_battle_mgr->msgs, 0xF, o->msg, &size);
 
         memcpy(o->data, msg, size);
         o->flags |= 4;
         o->flags |= 2;
     }
     if (o->flags & 0x10) {
-        UnkVec4f300 *src = &D_004FEA30[o->actor].pos;
+        UnkVec4f300 *src = &g_board_actors[o->actor].pos;
         UnkVec4f300 pos;
         UnkVec4f300 target;
 
@@ -1056,10 +1056,10 @@ extern "C" void func_00309C80(UnkObj306310 *obj, u8 value, s32 time, u32 flags) 
  * (hard-functions.md: only the game's short-loop padding nop differs). */
 extern "C" f32 func_00309D50(UnkMgrObj *obj) {
     s32 i = 0;
-    while (D_004FDFD0->objs[i] != obj) {
+    while (g_battle_mgr->objs[i] != obj) {
         i++;
     }
-    f32 width = D_004FDFD0->msgs->windows[i]->width;
+    f32 width = g_battle_mgr->msgs->windows[i]->width;
     if (obj->flags & 0x10000) {
         return obj->x - width / 2.0f;
     }
@@ -1070,10 +1070,10 @@ extern "C" f32 func_00309D50(UnkMgrObj *obj) {
  * (hard-functions.md: only the game's short-loop padding nop differs). */
 extern "C" f32 func_00309DE0(UnkMgrObj *obj) {
     s32 i = 0;
-    while (D_004FDFD0->objs[i] != obj) {
+    while (g_battle_mgr->objs[i] != obj) {
         i++;
     }
-    f32 height = D_004FDFD0->msgs->windows[i]->height;
+    f32 height = g_battle_mgr->msgs->windows[i]->height;
     if (obj->flags & 0x20000) {
         return obj->y - height / 2.0f;
     }
@@ -1084,10 +1084,10 @@ extern "C" f32 func_00309DE0(UnkMgrObj *obj) {
  * the unit's -inline auto; hard-functions.md: only the short-loop padding nop differs). */
 extern "C" f32 func_00309E70(UnkMgrObj *obj) {
     s32 i = 0;
-    while (D_004FDFD0->objs[i] != obj) {
+    while (g_battle_mgr->objs[i] != obj) {
         i++;
     }
-    f32 width = D_004FDFD0->msgs->windows[i]->width;
+    f32 width = g_battle_mgr->msgs->windows[i]->width;
     return width + func_00309D50(obj);
 }
 
@@ -1095,10 +1095,10 @@ extern "C" f32 func_00309E70(UnkMgrObj *obj) {
  * the unit's -inline auto, as func_00309E70). */
 extern "C" f32 func_00309F50(UnkMgrObj *obj) {
     s32 i = 0;
-    while (D_004FDFD0->objs[i] != obj) {
+    while (g_battle_mgr->objs[i] != obj) {
         i++;
     }
-    f32 height = D_004FDFD0->msgs->windows[i]->height;
+    f32 height = g_battle_mgr->msgs->windows[i]->height;
     return height + func_00309DE0(obj);
 }
 

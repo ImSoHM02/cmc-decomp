@@ -5,7 +5,7 @@
 #include "game/battle.h"
 extern "C" s32 actor_resolve_code(s32 code, s32 start);
 
-/* The board D_005033A0 as this unit sees it (game/board.h has the full view). */
+/* The board g_board as this unit sees it (game/board.h has the full view). */
 typedef struct UnkCell38B {
     /* 0x00 */ u16 id;
     /* 0x02 */ char pad02[0xC];
@@ -28,7 +28,7 @@ typedef struct UnkBoard38B {
     /* 0x30 */ UnkCell38B *cells;
 } UnkBoard38B;
 
-extern "C" UnkBoard38B *D_005033A0;
+extern "C" UnkBoard38B *g_board;
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -94,15 +94,15 @@ s32 func_0038C3C0(void);
 s32 func_0038C3D0(void);
 s32 func_0038C3E0(void);
 s32 func_0038C3F0(void);
-void func_003D6FC0(void *obj, s32 value, s32 arg2);
+void actor_mask_sides(void *obj, s32 value, s32 arg2);
 s32 func_0038B810(void);
 extern u8 D_004933B0[];
-/* The actor sort of game_3D6B00 (func_003D7090 opens it for count entries). */
-void func_003D7090(u16 count);
-void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2);
-void func_003D71A0(s32 a, s32 b, s32 c);
-void func_003D7310(u8 *out);
-void func_003D73D0(void);
+/* The actor sort of game_3D6B00 (sort_alloc opens it for count entries). */
+void sort_alloc(u16 count);
+void sort_add(u16 id, s32 key0, s32 key1, s32 key2);
+void sort_run(s32 a, s32 b, s32 c);
+void sort_read_u8(u8 *out);
+void sort_free(void);
 
 }
 
@@ -110,39 +110,39 @@ void func_003D73D0(void);
  * mark bit 0 is set and actor 0 is the current one, or mark bit 16 and actor 16; otherwise
  * steps over the offset. */
 extern "C" s32 func_0038B320(void) {
-    u8 *p = &D_0048FD40.code[D_0048FD40.pos];
+    u8 *p = &g_script_data.code[g_script_data.pos];
 
     if ((g_actor_set.mask & 1) && D_00503230.current == 0) {
-        D_0048FD40.pos += (s16)((p[1] << 8) | p[0]);
+        g_script_data.pos += (s16)((p[1] << 8) | p[0]);
         return 1;
     }
     if ((g_actor_set.mask & 0x10000) && D_00503230.current == 16) {
-        D_0048FD40.pos += (s16)((p[1] << 8) | p[0]);
+        g_script_data.pos += (s16)((p[1] << 8) | p[0]);
         return 1;
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
 extern "C" s32 func_0038B400(void) {
-    func_003D6FC0(&g_actor_set, D_0048FD40.code[D_0048FD40.pos], 1);
-    D_0048FD40.pos++;
+    actor_mask_sides(&g_actor_set, g_script_data.code[g_script_data.pos], 1);
+    g_script_data.pos++;
     return 1;
 }
 
 s32 func_0038B460(void) {
-    func_003D6FC0(&g_actor_set.mask, D_0048FD40.code[D_0048FD40.pos], 0);
-    D_0048FD40.pos++;
+    actor_mask_sides(&g_actor_set.mask, g_script_data.code[g_script_data.pos], 0);
+    g_script_data.pos++;
     return 1;
 }
 
 /* Script opcode: sets bit i of g_actor_set for each placed actor i whose cell has the id read
  * from the script (two bytes, low first). */
 extern "C" s32 func_0038B4C0(void) {
-    UnkActor *actor = D_004FEA30;
+    UnkActor *actor = g_board_actors;
     s32 i;
-    u8 *p = &D_0048FD40.code[D_0048FD40.pos];
-    UnkBoard38B *board = D_005033A0;
+    u8 *p = &g_script_data.code[g_script_data.pos];
+    UnkBoard38B *board = g_board;
     s32 id = (u16)((p[1] << 8) | p[0]);
     UnkCell38B *cells = board->cells;
     s32 w = board->sizes[board->size]->w;
@@ -154,15 +154,15 @@ extern "C" s32 func_0038B4C0(void) {
             }
         }
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
 /* Sets bit i of g_actor_set for each placed actor i whose cell is not blocked. */
 extern "C" s32 func_0038B5C0(void) {
-    UnkActor *actor = D_004FEA30;
+    UnkActor *actor = g_board_actors;
     s32 i;
-    UnkBoard38B *board = D_005033A0;
+    UnkBoard38B *board = g_board;
     UnkCell38B *cells = board->cells;
     s32 w = board->sizes[board->size]->w;
 
@@ -179,15 +179,15 @@ extern "C" s32 func_0038B5C0(void) {
 /* Script opcode: jumps by the two-byte offset after its first byte when that byte is the
  * owner of the selected actor's card, else steps over the three bytes. */
 extern "C" s32 func_0038B690(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 *op = &g_script_data.code[g_script_data.pos];
     u8 slot = actor_resolve_code(D_00503230.selected, 0);
 
-    if (op[0] == D_004FEA30[slot].info->owner) {
-        D_0048FD40.pos += (u16)((op[2] << 8) | op[1]);
-        D_0048FD40.pos++;
+    if (op[0] == g_board_actors[slot].info->owner) {
+        g_script_data.pos += (u16)((op[2] << 8) | op[1]);
+        g_script_data.pos++;
         return 1;
     }
-    D_0048FD40.pos += 3;
+    g_script_data.pos += 3;
     return 1;
 }
 
@@ -238,7 +238,7 @@ s32 func_0038B800(void) {
 /* Script opcode: sorts the placed actors of the side whose turn it is (16 slots each) by the
  * board mode's key, writes the order to D_004933B0 and stores the count. */
 s32 func_0038B810(void) {
-    u8 *p = &D_0048FD40.code[D_0048FD40.pos];
+    u8 *p = &g_script_data.code[g_script_data.pos];
     u8 i;
     u8 start;
     u8 end;
@@ -252,13 +252,13 @@ s32 func_0038B810(void) {
     }
     start = 0;
     end = 16;
-    if (D_0048FDE0.vars.side) {
+    if (g_battle_state.vars.side) {
         start = end;
         end += 16;
     }
-    func_003D7090(32);
+    sort_alloc(32);
     count = 0;
-    actor = &D_004FEA30[start];
+    actor = &g_board_actors[start];
     for (i = start; i < end; i++, actor++) {
         if (actor->flags & 1) {
             UnkActorInfo *info = actor->info;
@@ -269,29 +269,29 @@ s32 func_0038B810(void) {
             special = id == 0x115 ? 1 : 0;
             switch (D_004934ED.value) {
             case 0:
-                func_003D70F0(i, special, info->level, id);
+                sort_add(i, special, info->level, id);
                 break;
             case 1:
-                func_003D70F0(i, special, 8 - actor->unk136, id);
+                sort_add(i, special, 8 - actor->unk136, id);
                 break;
             case 2:
-                func_003D70F0(i, special, actor->unk138, id);
+                sort_add(i, special, actor->unk138, id);
                 break;
             case 3:
             default:
-                func_003D70F0(i, special, (u16)actor->unk140, id);
+                sort_add(i, special, (u16)actor->unk140, id);
                 break;
             }
         }
     }
-    func_003D71A0(1, 1, 0);
-    func_003D7310(D_004933B0);
-    func_003D73D0();
+    sort_run(1, 1, 0);
+    sort_read_u8(D_004933B0);
+    sort_free();
     if (*p == 0) {
         D_00503230.current = D_004933B0[g_actor_set.menu.index];
     }
     g_actor_set.menu.count = count;
-    D_0048FD40.pos++;
+    g_script_data.pos++;
     return 1;
 }
 
@@ -311,15 +311,15 @@ typedef struct UnkCardListItem {
 extern "C" {
 extern UnkCardListItem *D_004934B0;
 void func_0038D180(UnkActorBase *actor, s32 id, s32 arg2);
-void func_003D71A0(s32 a, s32 b, s32 c);
-void func_003D7310(u8 *order);
-void func_003D73D0(void);
+void sort_run(s32 a, s32 b, s32 c);
+void sort_read_u8(u8 *order);
+void sort_free(void);
 }
 /* Script opcode: sorts the g_actor_set.menu.count cards of the list D_004934B0 by a key of the
  * side op[0]'s sort mode (0xFF: mode 0): modes 0-7 rank the card's 0x136 byte from that mode,
  * 8 to 12 pick a stat; writes the order to D_004933B0 and resets the menu position. */
 extern "C" s32 func_0038BA40(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     UnkSortActor temp;
     u8 mode;
     s32 i;
@@ -327,10 +327,10 @@ extern "C" s32 func_0038BA40(void) {
     if (op[0] == 0xFF) {
         mode = 0;
     } else {
-        mode = D_004FDFD0->sides[op[0]]->unk0A;
+        mode = g_battle_mgr->sides[op[0]]->unk0A;
     }
     temp.info = &temp.infoData;
-    func_003D7090(g_actor_set.menu.count);
+    sort_alloc(g_actor_set.menu.count);
     for (i = 0; i < g_actor_set.menu.count; i++) {
         u16 id = D_004934B0[i].id;
 
@@ -341,34 +341,34 @@ extern "C" s32 func_0038BA40(void) {
         temp.info->bits10.bit3 = 0;
         func_0038D180(&temp, id, 1);
         if (mode < 8) {
-            func_003D70F0(i, 8 - (temp.unk136 + 8 - mode) % 8, temp.unk158, id);
+            sort_add(i, 8 - (temp.unk136 + 8 - mode) % 8, temp.unk158, id);
         } else {
             switch (mode) {
             case 8:
-                func_003D70F0(i, temp.unk158, id, 0);
+                sort_add(i, temp.unk158, id, 0);
                 break;
             case 9:
-                func_003D70F0(i, temp.unk140, temp.unk158, id);
+                sort_add(i, temp.unk140, temp.unk158, id);
                 break;
             case 10:
-                func_003D70F0(i, temp.unk14A, temp.unk158, id);
+                sort_add(i, temp.unk14A, temp.unk158, id);
                 break;
             case 11:
-                func_003D70F0(i, temp.unk14C, temp.unk158, id);
+                sort_add(i, temp.unk14C, temp.unk158, id);
                 break;
             case 12:
             default:
-                func_003D70F0(i, temp.unk13E, temp.unk158, id);
+                sort_add(i, temp.unk13E, temp.unk158, id);
                 break;
             }
         }
     }
     g_actor_set.menu.index = 0;
     g_actor_set.menu.unk04 = 0;
-    func_003D71A0(1, 0, 0);
-    func_003D7310(D_004933B0);
-    func_003D73D0();
-    D_0048FD40.pos++;
+    sort_run(1, 0, 0);
+    sort_read_u8(D_004933B0);
+    sort_free();
+    g_script_data.pos++;
     return 1;
 }
 #else
@@ -430,7 +430,7 @@ s32 func_0038C0F0(void) {
 }
 
 s32 func_0038C100(void) {
-    return jtbl_00459710[D_0048FD40.args[0]]();
+    return jtbl_00459710[g_script_data.args[0]]();
 }
 
 s32 func_0038C130(void) {
@@ -440,7 +440,7 @@ s32 func_0038C130(void) {
 /* Script opcode: steps the board mode value (D_004934ED) up (op[0] == 0) or down, wrapping
  * within op[1] values. */
 extern "C" s32 func_0038C140(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 *op = &g_script_data.code[g_script_data.pos];
     s32 next;
 
     if (op[0] == 0) {
@@ -458,7 +458,7 @@ extern "C" s32 func_0038C140(void) {
             D_004934ED.value = op[1] - 1;
         }
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 

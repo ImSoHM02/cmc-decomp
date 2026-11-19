@@ -44,7 +44,7 @@ extern "C" {
 extern UnkCamAnim g_cam_anims[6];
 extern void *g_scene;
 
-void func_0015F5D0(igObject *object);
+void ig_object_release(igObject *object);
 void func_00321EC0(void *scene, s32 kind, igObject *object);
 void func_00321EE0(void *scene, s32 kind, igObject *object);
 
@@ -135,15 +135,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_003654D0);
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00365C60);
 
 s32 func_00366360(UnkBoardCell cell) {
-    return func_0036BF60(D_005033A0, cell.id) != 0;
+    return func_0036BF60(g_board, cell.id) != 0;
 }
 
 s32 func_003663B0(UnkBoardCell cell) {
-    return func_0036BE80(D_005033A0, cell.id) > 0;
+    return func_0036BE80(g_board, cell.id) > 0;
 }
 
 s32 func_00366400(UnkBoardCell *cells, s32 x, s32 y) {
-    return (s32)(1.25f * (f32)cells[x + y * D_005033A0->sizes[D_005033A0->size]->w].height);
+    return (s32)(1.25f * (f32)cells[x + y * g_board->sizes[g_board->size]->w].height);
 }
 
 s32 func_00366460(UnkBoardView *board, s32 arg1) {
@@ -164,16 +164,16 @@ s32 func_00366460(UnkBoardView *board, s32 arg1) {
         board->ref68 = NULL;
     }
     if (board->ref64 != NULL) {
-        func_00321EE0(g_scene, 8, D_005033A0->ref64);
+        func_00321EE0(g_scene, 8, g_board->ref64);
         board->ref64 = NULL;
     }
     if (arg1 < 0) {
         return 0;
     }
-    board->ref60 = func_003690F0(D_005033A0, 0x1000, 0, -1, 0x20000000, 0.1f);
-    board->ref68 = func_003690F0(D_005033A0, 0x2000, 0, -1, 0x20000000, 0.1f);
-    board->ref64 = func_00369FD0(D_005033A0, 0, 0x40000000, 0.1f);
-    board->ref58 = func_003690F0(D_005033A0, 0x8000, 0, arg1, 0x40000000, 0.1f);
+    board->ref60 = func_003690F0(g_board, 0x1000, 0, -1, 0x20000000, 0.1f);
+    board->ref68 = func_003690F0(g_board, 0x2000, 0, -1, 0x20000000, 0.1f);
+    board->ref64 = func_00369FD0(g_board, 0, 0x40000000, 0.1f);
+    board->ref58 = func_003690F0(g_board, 0x8000, 0, arg1, 0x40000000, 0.1f);
     func_00321EC0(g_scene, 8, board->ref60);
     func_00321EC0(g_scene, 8, board->ref68);
     func_00321EC0(g_scene, 8, board->ref64);
@@ -270,7 +270,7 @@ s32 func_00366B80(UnkBoardView *board, s32 arg1) {
     if (arg1 == -1) {
         return 0;
     }
-    board->ref58 = func_003690F0(D_005033A0, 0x4000, 0, arg1, 0x40000000, 0.2f);
+    board->ref58 = func_003690F0(g_board, 0x4000, 0, arg1, 0x40000000, 0.2f);
     func_00321EC0(g_scene, 9, board->ref58);
     return 0;
 }
@@ -293,8 +293,8 @@ void func_00366E50(UnkBoardView *board) {
 
 #ifdef NON_MATCHING
 s32 func_00366EC0(void *self, s16 id) {
-    UnkBoardCell *cell = D_005033A0->cells;
-    UnkBoardSize *size = D_005033A0->sizes[D_005033A0->size];
+    UnkBoardCell *cell = g_board->cells;
+    UnkBoardSize *size = g_board->sizes[g_board->size];
     s32 count = size->w * size->h;
     UnkBoardCell *shown = size->cells;
     s32 i;
@@ -651,7 +651,7 @@ s32 func_0036AA20(UnkBoardView *board, s32 tile, s32 side) {
 }
 
 s32 func_0036AA70(void *self, s32 side) {
-    s32 base = D_004206D0[D_0048FDE0.vars.unk14E][side];
+    s32 base = D_004206D0[g_battle_state.vars.unk14E][side];
     s32 value;
 
     if (base == 0) {
@@ -691,11 +691,11 @@ s32 func_0036C000(void *self, s32 id) {
 }
 
 s32 func_0036C050(void *self, s32 index) {
-    return g_tile_defs[tileIndex(D_005033A0->cells[index].id)].kind;
+    return g_tile_defs[tileIndex(g_board->cells[index].id)].kind;
 }
 
 s32 func_0036C0B0(void *self, s32 x, s32 y) {
-    return g_tile_defs[tileIndex(D_005033A0->cells[x + y * D_005033A0->sizes[D_005033A0->size]->w].id)].kind;
+    return g_tile_defs[tileIndex(g_board->cells[x + y * g_board->sizes[g_board->size]->w].id)].kind;
 }
 
 s32 func_0036C130(void *self, s32 id) {

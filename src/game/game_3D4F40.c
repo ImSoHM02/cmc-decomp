@@ -118,47 +118,47 @@ void func_0022EC60(igTraversalFunctionList *list, igMetaObject *meta,
 igTimeAttr *instantiateFromPool__10igTimeAttrFP12igMemoryPool(void *memoryPool);
 void *memset(void *dst, int value, unsigned int size);
 
-void func_003D5DD0(ParticleInfo *self, bool reset);
-void func_003D5E40(ParticleTimer *self);
-void func_003D5F00(ParticleArray *self);
+void vfunc30__12ParticleInfoFb(ParticleInfo *self, bool reset);
+void vfunc30__13ParticleTimerFb(ParticleTimer *self);
+void vfunc30__13ParticleArrayFb(ParticleArray *self);
 int func_003D69C0(UnkTimeTraversal *traversal, ParticleTimer *timer);
 int func_003D69D0(ParticleTimer *self, UnkTimeTraversal *traversal);
 
-void func_003D4F40(void);
-void func_003D4F70(void);
-void *func_003D5760(void);
-void *func_003D52B0(void);
-void *func_003D4FA0(void);
-void func_003D5050(void);
-igObjectRef func_003D5060(void);
-igMetaObject *func_003D5190(void);
-void func_003D51E0(void);
-void func_003D5390(void);
-igObjectRef func_003D53A0(void);
-igMetaObject *func_003D54D0(void);
-void func_003D5520(void);
-igMetaEnum *func_003D55E0(void);
-igMetaEnum *func_003D5640(void);
-igMetaEnum *func_003D56A0(void);
-igMetaEnum *func_003D5700(void);
-void func_003D59E0(void);
-igObjectRef func_003D59F0(void);
-igMetaObject *func_003D5B30(void);
+void particle_module_register(void);
+void particle_module_init(void);
+void *instantiateVtable__12ParticleInfoFv(void);
+void *instantiateVtable__13ParticleTimerFv(void);
+void *instantiateVtable__13ParticleArrayFv(void);
+void registerClass__13ParticleArrayFv(void);
+igObjectRef arkRegister__13ParticleArrayFv(void);
+igMetaObject *getClassMeta__13ParticleArrayFv(void);
+void arkRegisterFields__13ParticleArrayFv(void);
+void registerClass__13ParticleTimerFv(void);
+igObjectRef arkRegister__13ParticleTimerFv(void);
+igMetaObject *getClassMeta__13ParticleTimerFv(void);
+void arkRegisterFields__13ParticleTimerFv(void);
+igMetaEnum *getMetaEnum_IG_PARTICLE_TIME_TYPE(void);
+igMetaEnum *getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION(void);
+igMetaEnum *getMetaEnum_IG_PARTICLE_ALPHA_TYPE(void);
+igMetaEnum *getMetaEnum_IG_PARTICLE_EMITTER_TYPE(void);
+void registerClass__12ParticleInfoFv(void);
+igObjectRef arkRegister__12ParticleInfoFv(void);
+igMetaObject *getClassMeta__12ParticleInfoFv(void);
 igMetaObject *func_003D5B80(void);
-void func_003D5B90(void);
+void arkRegisterFields__12ParticleInfoFv(void);
 
 }
 
 /* The module's register function, called from func_002A76A0. */
-void func_003D4F40(void) {
-    func_003D59E0();
-    func_003D5390();
-    func_003D5050();
+void particle_module_register(void) {
+    registerClass__12ParticleInfoFv();
+    registerClass__13ParticleTimerFv();
+    registerClass__13ParticleArrayFv();
 }
 
 /* Module init: runs once, from each class registration. The flag and its guard are in .sbss
  * (D_0046EAA4, D_0046EAA8), so this links when the unit's data moves. */
-void func_003D4F70(void) {
+void particle_module_init(void) {
     static bool initialized = false;
 
     if (!initialized) {
@@ -168,32 +168,32 @@ void func_003D4F70(void) {
 
 /* ParticleArray's vtable probe: builds a temporary ParticleArray with new, deletes it and returns its
  * vtable pointer, for the class registration. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D4FA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", instantiateVtable__13ParticleArrayFv);
 
-/* Queues ParticleArray's registration (func_003D5060) with func_0015E780. */
-void func_003D5050(void) {
-    func_0015E780(func_003D5060);
+/* Queues ParticleArray's registration (arkRegister__13ParticleArrayFv) with func_0015E780. */
+void registerClass__13ParticleArrayFv(void) {
+    func_0015E780(arkRegister__13ParticleArrayFv);
 }
 
 /* Registers ParticleArray (a subclass of igParticleArray). */
-igObjectRef func_003D5060(void) {
-    func_003D4F70();
+igObjectRef arkRegister__13ParticleArrayFv(void) {
+    particle_module_init();
     igObjectRef meta = func_0015E830(0, &ParticleArray::_Meta, func_00194E30, func_0019C990,
-                                         func_003D5190, D_00459F20, sizeof(ParticleArray),
-                                         func_003D4FA0, 0, func_003D51E0, 0, NULL);
+                                         getClassMeta__13ParticleArrayFv, D_00459F20, sizeof(ParticleArray),
+                                         instantiateVtable__13ParticleArrayFv, 0, arkRegisterFields__13ParticleArrayFv, 0, NULL);
     return meta;
 }
 
 /* Returns ParticleArray::_Meta, registering the class first when it is not registered yet. */
-inline igMetaObject *func_003D5190(void) {
+inline igMetaObject *getClassMeta__13ParticleArrayFv(void) {
     if (ParticleArray::_Meta == NULL || !ParticleArray::_Meta->isRegistered()) {
-        func_003D5050();
+        registerClass__13ParticleArrayFv();
     }
     return ParticleArray::_Meta;
 }
 
 /* ParticleArray's fields: _xImageCount, _yImageCount (1.0) and _loopTime (true). */
-void func_003D51E0(void) {
+void arkRegisterFields__13ParticleArrayFv(void) {
     igMetaObject *meta = ParticleArray::_Meta;
     int base = func_0015E070(ParticleArray::_Meta);
 
@@ -205,32 +205,32 @@ void func_003D51E0(void) {
 }
 
 /* ParticleTimer's vtable probe: builds a temporary ParticleTimer and returns its vtable pointer. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D52B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", instantiateVtable__13ParticleTimerFv);
 
-/* Queues ParticleTimer's registration (func_003D53A0) with func_0015E780. */
-void func_003D5390(void) {
-    func_0015E780(func_003D53A0);
+/* Queues ParticleTimer's registration (arkRegister__13ParticleTimerFv) with func_0015E780. */
+void registerClass__13ParticleTimerFv(void) {
+    func_0015E780(arkRegister__13ParticleTimerFv);
 }
 
 /* Registers ParticleTimer (a subclass of igGeometry). */
-igObjectRef func_003D53A0(void) {
-    func_003D4F70();
+igObjectRef arkRegister__13ParticleTimerFv(void) {
+    particle_module_init();
     igObjectRef meta = func_0015E830(0, &ParticleTimer::_Meta, func_001EE610, func_001E9670,
-                                         func_003D54D0, D_00459F60, sizeof(ParticleTimer),
-                                         func_003D52B0, 0, func_003D5520, 0, NULL);
+                                         getClassMeta__13ParticleTimerFv, D_00459F60, sizeof(ParticleTimer),
+                                         instantiateVtable__13ParticleTimerFv, 0, arkRegisterFields__13ParticleTimerFv, 0, NULL);
     return meta;
 }
 
 /* Returns ParticleTimer::_Meta, registering the class first when it is not registered yet. */
-inline igMetaObject *func_003D54D0(void) {
+inline igMetaObject *getClassMeta__13ParticleTimerFv(void) {
     if (ParticleTimer::_Meta == NULL || !ParticleTimer::_Meta->isRegistered()) {
-        func_003D5390();
+        registerClass__13ParticleTimerFv();
     }
     return ParticleTimer::_Meta;
 }
 
 /* ParticleTimer's fields: _timeRunning (true), _timeBias and _time (0). */
-void func_003D5520(void) {
+void arkRegisterFields__13ParticleTimerFv(void) {
     igMetaObject *meta = ParticleTimer::_Meta;
     int base = func_0015E070(ParticleTimer::_Meta);
 
@@ -244,29 +244,29 @@ void func_003D5520(void) {
 /* The getMetaEnum functions of IG_PARTICLE_TIME_TYPE (3 values), IG_PARTICLE_ALPHA_FUNCTION (2),
  * IG_PARTICLE_ALPHA_TYPE (3) and IG_PARTICLE_EMITTER_TYPE (5), in that order: each makes the
  * enum's igMetaEnum from its value and name tables on first use and returns it. The pairing
- * comes from ParticleInfo's enum fields in func_003D5B90. */
-igMetaEnum *func_003D55E0(void) {
+ * comes from ParticleInfo's enum fields in arkRegisterFields__12ParticleInfoFv. */
+igMetaEnum *getMetaEnum_IG_PARTICLE_TIME_TYPE(void) {
     if (D_0050AA20 == NULL) {
         D_0050AA20 = func_0015BF90(D_0045A000, D_00424F18, D_00424F28, 3);
     }
     return D_0050AA20;
 }
 
-igMetaEnum *func_003D5640(void) {
+igMetaEnum *getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION(void) {
     if (D_0050AA28 == NULL) {
         D_0050AA28 = func_0015BF90(D_0045A060, D_00424F38, D_00424F40, 2);
     }
     return D_0050AA28;
 }
 
-igMetaEnum *func_003D56A0(void) {
+igMetaEnum *getMetaEnum_IG_PARTICLE_ALPHA_TYPE(void) {
     if (D_0050AA30 == NULL) {
         D_0050AA30 = func_0015BF90(D_0045A0E0, D_00424F48, D_00424F58, 3);
     }
     return D_0050AA30;
 }
 
-igMetaEnum *func_003D5700(void) {
+igMetaEnum *getMetaEnum_IG_PARTICLE_EMITTER_TYPE(void) {
     if (D_0050AA38 == NULL) {
         D_0050AA38 = func_0015BF90(D_0045A1A0, D_00424F70, D_00424F90, 5);
     }
@@ -275,30 +275,30 @@ igMetaEnum *func_003D5700(void) {
 
 /* ParticleInfo's vtable probe: builds a temporary ParticleInfo, destroys it with func_003D5830
  * and returns its vtable pointer. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5760);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", instantiateVtable__12ParticleInfoFv);
 
 /* igSceneInfo's destructor, an out-of-line inline copy: releases the references at 0x3C, 0x1C,
  * 0x18 and 0x14, then destroys the igInfo and igNamedObject parts. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5830);
 
-/* Queues ParticleInfo's registration (func_003D59F0) with func_0015E780. */
-void func_003D59E0(void) {
-    func_0015E780(func_003D59F0);
+/* Queues ParticleInfo's registration (arkRegister__12ParticleInfoFv) with func_0015E780. */
+void registerClass__12ParticleInfoFv(void) {
+    func_0015E780(arkRegister__12ParticleInfoFv);
 }
 
 /* Registers ParticleInfo (a subclass of igSceneInfo). */
-igObjectRef func_003D59F0(void) {
-    func_003D4F70();
+igObjectRef arkRegister__12ParticleInfoFv(void) {
+    particle_module_init();
     igObjectRef meta = func_0015E830(0, &ParticleInfo::_Meta, arkRegister__11igSceneInfoFv, func_003D5B80,
-                                         func_003D5B30, D_0045A1C0, sizeof(ParticleInfo),
-                                         func_003D5760, 0, func_003D5B90, 0, D_00424FA8);
+                                         getClassMeta__12ParticleInfoFv, D_0045A1C0, sizeof(ParticleInfo),
+                                         instantiateVtable__12ParticleInfoFv, 0, arkRegisterFields__12ParticleInfoFv, 0, D_00424FA8);
     return meta;
 }
 
 /* Returns ParticleInfo::_Meta, registering the class first when it is not registered yet. */
-inline igMetaObject *func_003D5B30(void) {
+inline igMetaObject *getClassMeta__12ParticleInfoFv(void) {
     if (ParticleInfo::_Meta == NULL || !ParticleInfo::_Meta->isRegistered()) {
-        func_003D59E0();
+        registerClass__12ParticleInfoFv();
     }
     return ParticleInfo::_Meta;
 }
@@ -311,7 +311,7 @@ igMetaObject *func_003D5B80(void) {
 /* ParticleInfo's fields: the curve points (192 floats) and control counts (32), _lifetime 10.0,
  * _count 10, _texture as an igImage reference, the four enum fields, _xImageCount and _yImageCount 1
  * and _startOffset 0.0. */
-void func_003D5B90(void) {
+void arkRegisterFields__12ParticleInfoFv(void) {
     igMetaObject *meta = ParticleInfo::_Meta;
     int base = func_0015E070(ParticleInfo::_Meta);
     igMetaField *field;
@@ -332,16 +332,16 @@ void func_003D5B90(void) {
     ((igObjectRefMetaField *)field)->_metaObject = _Meta__7igImage;
     field = func_0015DB30(meta, base + 5);
     func_0013F9F0(field, D_004250E8);
-    ((igEnumMetaField *)field)->_getMetaEnumFunction = func_003D56A0;
+    ((igEnumMetaField *)field)->_getMetaEnumFunction = getMetaEnum_IG_PARTICLE_ALPHA_TYPE;
     field = func_0015DB30(meta, base + 6);
     func_0013F9F0(field, D_004250F0);
-    ((igEnumMetaField *)field)->_getMetaEnumFunction = func_003D5640;
+    ((igEnumMetaField *)field)->_getMetaEnumFunction = getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION;
     field = func_0015DB30(meta, base + 9);
     func_0013F9F0(field, D_004250F8);
-    ((igEnumMetaField *)field)->_getMetaEnumFunction = func_003D55E0;
+    ((igEnumMetaField *)field)->_getMetaEnumFunction = getMetaEnum_IG_PARTICLE_TIME_TYPE;
     field = func_0015DB30(meta, base + 11);
     func_0013F9F0(field, D_00425100);
-    ((igEnumMetaField *)field)->_getMetaEnumFunction = func_003D5700;
+    ((igEnumMetaField *)field)->_getMetaEnumFunction = getMetaEnum_IG_PARTICLE_EMITTER_TYPE;
     func_0014CB20(func_0015DB30(meta, base + 13), 1);
     func_0014CB20(func_0015DB30(meta, base + 14), 1);
     func_001465F0(func_0015DB30(meta, base + 16), 0.0f);
@@ -354,7 +354,7 @@ igMetaObject *ParticleInfo::getMeta() {
 
 /* ParticleInfo's slot 0x30: the base's, then (when asked) clears the curve points and the
  * control counts. */
-void func_003D5DD0(ParticleInfo *self, bool reset) {
+void vfunc30__12ParticleInfoFb(ParticleInfo *self, bool reset) {
     self->igSceneInfo::vfunc30(reset);
     if (reset) {
         memset(self->_points, 0, sizeof(self->_points));
@@ -368,12 +368,12 @@ igMetaObject *ParticleTimer::getMeta() {
 
 /* ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function
  * func_003D69C0 for ParticleTimer with the traversal func_001F2690 returns. */
-void func_003D5E40(ParticleTimer *self) {
+void vfunc30__13ParticleTimerFb(ParticleTimer *self) {
     vfunc30__6igNodeFb(self);
     igRef<UnkTraversalHolder> traversal(func_001F2690(0), igTakeReference());
     igTraversalFunctionList *list = traversal._ptr->_travProcs;
 
-    func_0022EC60(list, func_003D54D0(), func_003D69C0);
+    func_0022EC60(list, getClassMeta__13ParticleTimerFv(), func_003D69C0);
 }
 
 igMetaObject *ParticleArray::getMeta() {
@@ -381,14 +381,14 @@ igMetaObject *ParticleArray::getMeta() {
 }
 
 /* ParticleArray's slot 0x30: the base's, then the particle data size (0xA0 bytes). */
-void func_003D5F00(ParticleArray *self) {
+void vfunc30__13ParticleArrayFb(ParticleArray *self) {
     vfunc30__15igParticleArrayFb(self);
     self->_particleDataSize = 0xA0;
 }
 
 /* ParticleArray's slot 0x68, igParticleArray's (num, offset, status, time) update: the largest
  * function of the module (atan2, vertex arrays, 13 virtual calls); not yet read in detail. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", func_003D5F30);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", vfunc68__13ParticleArrayFUiUiPif);
 
 /* ParticleTimer's traversal function. */
 int func_003D69C0(UnkTimeTraversal *traversal, ParticleTimer *timer) {

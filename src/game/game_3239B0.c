@@ -92,7 +92,7 @@ typedef struct UnkCellPos {
     inline void set(u16 newX, u16 newZ);
 } UnkCellPos;
 
-/* The grid sizes and cells of the board D_005033A0 (view; game_35A5E0 has the full one). */
+/* The grid sizes and cells of the board g_board (view; game_35A5E0 has the full one). */
 typedef struct UnkGridSize {
     /* 0x00 */ u8 w;
     /* 0x01 */ u8 h;
@@ -121,7 +121,7 @@ typedef struct UnkGridBoard {
     /* 0x30 */ UnkGridCell *cells;
 } UnkGridBoard;
 
-extern "C" UnkGridBoard *D_005033A0;
+extern "C" UnkGridBoard *g_board;
 
 /* An effect: particle pages, a blend amount and the scene object drawn with (0x4034 bytes). */
 struct UnkEffect {
@@ -167,7 +167,7 @@ typedef struct UnkMarker {
 inline void UnkCellPos::set(u16 newX, u16 newZ) {
     x = newX;
     z = newZ;
-    height = (D_005033A0->cells + (x + z * D_005033A0->sizes[D_005033A0->size]->w))->height;
+    height = (g_board->cells + (x + z * g_board->sizes[g_board->size]->w))->height;
 }
 
 /* Sets the four components (the arguments are read last to first). */
@@ -210,7 +210,7 @@ extern igMetaField *D_0046EF40;
 void *memset(void *dst, s32 value, u32 size);
 f32 sqrtf(f32 x);
 f32 acosf(f32 x);
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_0014F780(void *p);
 void func_00214250(igObject *group, void *child);
 void func_00214590(igObject *group, void *child);
@@ -762,7 +762,7 @@ s32 func_00325D30(UnkLightSet *set, s32 index, igVec4f *dir, u8 *color) {
     }
     light = *slot;
     if (!light) {
-        UnkLight *made = (UnkLight *)func_0014F420(sizeof(UnkLight));
+        UnkLight *made = (UnkLight *)operator_new(sizeof(UnkLight));
         if (made) {
             f32 x = dir->x;
             f32 y = dir->y;
@@ -815,7 +815,7 @@ s32 func_003260A0(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAt
         *slot = NULL;
         set->count--;
     }
-    light = (UnkLight *)func_0014F420(sizeof(UnkLight));
+    light = (UnkLight *)operator_new(sizeof(UnkLight));
     if (light) {
         light = func_003252B0(light, attr, state);
     }
@@ -951,7 +951,7 @@ void func_00326A50(void) {
     angles2.z = 0.0f;
     angles2.w = 1.0f;
     func_002B0870(to, &angles2, 0x32, 0);
-    actor = &D_004FEA30[actor_resolve_code(0x1D, 0)];
+    actor = &g_board_actors[actor_resolve_code(0x1D, 0)];
     if (actor->flags & 1) {
         angles3.x = 0.0f;
         angles3.y = angle;
@@ -973,7 +973,7 @@ void func_00326C60(UnkCellPos *pos, u16 x, u16 z) {
     UnkGridCell *cell;
     pos->x = x;
     pos->z = z;
-    cell = &D_005033A0->cells[pos->x + pos->z * D_005033A0->sizes[D_005033A0->size]->w];
+    cell = &g_board->cells[pos->x + pos->z * g_board->sizes[g_board->size]->w];
     pos->height = cell->height;
 }
 
@@ -983,7 +983,7 @@ s32 func_00326CB0(s32 x, s32 z) {
     if (x < 0 || z < 0) {
         return -1;
     }
-    size = D_005033A0->sizes[D_005033A0->size];
+    size = g_board->sizes[g_board->size];
     w = size->w;
     if (x > w - 1 || size->h - 1 < z) {
         return -1;
@@ -1021,7 +1021,7 @@ void func_00326E30(s32 arg0) {
                 UnkGridCell *cell;
                 D_004FE910.cell.x = D_004FE910.x / 10.0f;
                 D_004FE910.cell.z = z / 10.0f;
-                board = D_005033A0;
+                board = g_board;
                 cell = &board->cells[D_004FE910.cell.x + D_004FE910.cell.z * board->sizes[board->size]->w];
                 D_004FE910.cell.height = cell->height;
                 cellZ = (u16)(D_004FE910.z / 10.0f);
@@ -1051,7 +1051,7 @@ s32 func_00328830(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if (actor->flags & 1) {
             u16 x = (u32)(actor->cur.pos.x / 10.0f);
@@ -1138,8 +1138,8 @@ void func_00328AE0(s32 id) {
         id = D_004FE966;
     }
     D_004FE96B = 0;
-    igVec4f pos = func_00377A30(&D_004FEA30[id]);
-    pos.y = 0.4f + D_005033A0->worldHeight(pos);
+    igVec4f pos = func_00377A30(&g_board_actors[id]);
+    pos.y = 0.4f + g_board->worldHeight(pos);
     s32 oldX = (s16)(D_004FE940 / 10.0f);
     s32 oldZ = (s16)(D_004FE948 / 10.0f);
     s32 newX = (s16)(pos.x / 10.0f);
@@ -1149,8 +1149,8 @@ void func_00328AE0(s32 id) {
     }
     D_004FE920 = pos.x / 10.0f;
     D_004FE922 = pos.z / 10.0f;
-    D_004FE924 = D_005033A0->cellAt(pos)->height;
-    pos.y = 0.4f + D_005033A0->worldHeight(pos);
+    D_004FE924 = g_board->cellAt(pos)->height;
+    pos.y = 0.4f + g_board->worldHeight(pos);
     pos.x = 5.0f + 10.0f * D_004FE920;
     pos.z = 5.0f + 10.0f * D_004FE922;
     D_004FE940 = pos.x;

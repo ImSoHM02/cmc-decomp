@@ -6,11 +6,11 @@ typedef struct UnkVec3f3D7 {
 #include "game/actor.h"
 
 extern "C" {
-void func_003D6FC0(u64 *mask, u8 sides, s32 set);
+void actor_mask_sides(u64 *mask, u8 sides, s32 set);
 }
 
 extern "C" {
-void func_003D71A0(s32 desc0, s32 desc1, s32 desc2);
+void sort_run(s32 desc0, s32 desc1, s32 desc2);
 }
 /* The particle module file's tail (from 0x3D6B00): actor bit masks by board area or side, a
  * small three-key sort used by the AI and board code, the movie player's sound stream (an IOP
@@ -18,21 +18,21 @@ void func_003D71A0(s32 desc0, s32 desc1, s32 desc2);
  * opcode reads, and GS transfer packet builders. Compiled as C++; the functions keep their
  * func_XXXXXXXX names, declared extern "C".
  *
- * Its last function, func_003D8720, ends at 0x3D8748, where the VU1 microcode follows
+ * Its last function, gfx_dma_start_gif, ends at 0x3D8748, where the VU1 microcode follows
  * unaligned; tools/cc.py pads a unit's last function no further than the unit's end. */
 
-/* An entry of the table at D_0050AAD0 (func_003D70F0 adds one). */
-typedef struct UnkSortEntry {
+/* An entry of the table at g_sort_table (sort_add adds one). */
+typedef struct SortEntry {
     /* 0x00 */ s32 key0;
     /* 0x04 */ s32 key1;
     /* 0x08 */ s32 key2;
     /* 0x0C */ u16 id;
-} UnkSortEntry;
+} SortEntry;
 
 /* A sound stream: a small header buffer, then a ring buffer in EE memory (0x30..0x40) copied
  * through SIF DMA to a ring buffer in IOP memory (0x44..0x54), which the SPU2 block transfer
  * plays in a loop. zeroBuf is an IOP buffer of zeros, copied to SPU2 memory 0x4000 on stop. */
-typedef struct UnkSoundStream {
+typedef struct SoundStream {
     /* 0x00 */ s32 state;
     /* 0x04 */ u8 header[0x28];
     /* 0x2C */ u32 headerFill;
@@ -48,94 +48,94 @@ typedef struct UnkSoundStream {
     /* 0x54 */ s32 iopSent;
     /* 0x58 */ s32 zeroBuf;
     /* 0x5C */ s32 zeroSize;
-} UnkSoundStream;
+} SoundStream;
 
 /* One GS register write in a packet (data and register number, as four words). */
-typedef struct UnkGsRegWrite {
+typedef struct GsRegWrite {
     /* 0x00 */ u32 dataLo;
     /* 0x04 */ s32 dataHi;
     /* 0x08 */ s32 reg;
     /* 0x0C */ s32 pad;
-} UnkGsRegWrite;
+} GsRegWrite;
 
 /* A GIF tag, as four words. */
-typedef struct UnkGifTag {
+typedef struct GifTag {
     /* 0x00 */ u32 lo0;
     /* 0x04 */ u32 lo1;
     /* 0x08 */ u32 regsLo;
     /* 0x0C */ s32 regsHi;
-} UnkGifTag;
+} GifTag;
 
 /* A quadword of a DMA packet. */
-typedef union UnkQword {
+typedef union Qword {
     u64 dmaTag;
-    UnkGifTag gifTag;
-    UnkGsRegWrite reg;
-} UnkQword;
+    GifTag gifTag;
+    GsRegWrite reg;
+} Qword;
 
 /* The disc file record sceCdSearchFile fills (sceCdlFILE). */
-typedef struct UnkCdFile {
+typedef struct CdFile {
     /* 0x00 */ u32 lsn;
     /* 0x04 */ u32 size;
     /* 0x08 */ char name[16];
     /* 0x18 */ u8 date[8];
-} UnkCdFile;
+} CdFile;
 
 /* The disc read mode (sceCdRMode). */
-typedef struct UnkCdReadMode {
+typedef struct CdReadMode {
     /* 0x00 */ u8 trycount;
     /* 0x01 */ u8 spindlctrl;
     /* 0x02 */ u8 datapattern;
     /* 0x03 */ u8 pad;
-} UnkCdReadMode;
+} CdReadMode;
 
 /* The SIF DMA transfer descriptor (sceSifDmaData). */
-typedef struct UnkSifDmaData {
+typedef struct SifDmaData {
     /* 0x00 */ u32 data;
     /* 0x04 */ u32 addr;
     /* 0x08 */ s32 size;
     /* 0x0C */ s32 mode;
-} UnkSifDmaData;
+} SifDmaData;
 
 extern "C" {
 
-/* The sort table (func_003D7090 stores its count after its capacity, in statement order). */
-typedef struct UnkSortTable {
-    /* 0x0 */ UnkSortEntry *entries;
+/* The sort table (sort_alloc stores its count after its capacity, in statement order). */
+typedef struct SortTable {
+    /* 0x0 */ SortEntry *entries;
     /* 0x4 */ u16 *order;
     /* 0x8 */ u16 count;
     /* 0xA */ u16 capacity;
-} UnkSortTable;
+} SortTable;
 
-extern UnkSortTable D_0050AAD0;
+extern SortTable g_sort_table;
 
 /* The stream source: the disc stream or a file. */
-typedef struct UnkStreamSource {
+typedef struct StreamFile {
     /* 0x00 */ s32 cdReady;
     /* 0x04 */ char pad04[4];
     /* 0x08 */ s32 reading;
     /* 0x0C */ char pad0C[4];
     /* 0x10 */ s32 isCd;
     /* 0x14 */ s32 size;
-    /* 0x18 */ UnkCdFile file;
+    /* 0x18 */ CdFile file;
     /* 0x38 */ char pad38[4];
     /* 0x3C */ void *iopBuffer;
     /* 0x40 */ s32 fd;
-} UnkStreamSource;
+} StreamFile;
 
 #include "game/board.h"
 extern "C" {
-extern void *D_004FE0B8;
+extern void *g_pool_set;
 void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
-void func_003D6B00(s64 *mask, u8 *cells, s32 on);
+void actor_mask_cells(s64 *mask, u8 *cells, s32 on);
 }
-extern UnkStreamSource D_0050AAE0;
+extern StreamFile g_stream_file;
 
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_0014F610(void *p);
 void func_00289DA8(void *p);
 s32 sceSdRemote(s32 arg, s32 command, ...);
-s32 sceSifSetDma(UnkSifDmaData *data, s32 count);
+s32 sceSifSetDma(SifDmaData *data, s32 count);
 s32 sceSifDmaStat(s32 id);
 void FlushCache(s32 mode);
 s32 sceCdStRead(u32 sectors, void *buffer, u32 mode, u32 *error);
@@ -156,41 +156,41 @@ s32 sceCdMmode(s32 media);
 s32 sceCdDiskReady(s32 mode);
 void *SifAllocIopHeap(s32 size);
 s32 sceCdStInit(u32 bufmax, u32 bankmax, u32 buffer);
-s32 sceCdSearchFile(UnkCdFile *file, const char *name);
-s32 sceCdStStart(u32 lsn, UnkCdReadMode *mode);
+s32 sceCdSearchFile(CdFile *file, const char *name);
+s32 sceCdStStart(u32 lsn, CdReadMode *mode);
 void *memset(void *dst, int value, unsigned int size);
 
-void func_003D7090(u16 count);
-void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2);
-void func_003D7310(u8 *out);
-void func_003D7370(u16 *out);
-void func_003D73D0(void);
-s32 func_003D7660(UnkSoundStream *stream, u8 *ring, s32 ringSize, s32 iopBuf, s32 iopSize,
+void sort_alloc(u16 count);
+void sort_add(u16 id, s32 key0, s32 key1, s32 key2);
+void sort_read_u8(u8 *out);
+void sort_read_u16(u16 *out);
+void sort_free(void);
+s32 snd_stream_init(SoundStream *stream, u8 *ring, s32 ringSize, s32 iopBuf, s32 iopSize,
                   void *startData, s32 startAddr, s32 startSize);
-void func_003D7700(UnkSoundStream *stream);
-void func_003D7770(UnkSoundStream *stream);
-void func_003D7810(UnkSoundStream *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
-void func_003D78D0(UnkSoundStream *stream, s32 n);
-s32 func_003D7960(UnkSoundStream *stream);
-s32 func_003D7980(UnkSoundStream *stream);
-void func_003D7B40(u32 *p1, s32 *n1, u32 *p2, s32 *n2, UnkSoundStream *stream, s32 pos);
-s32 func_003D7C20(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2, s32 m2);
-s32 func_003D7D70(u32 dst, void *src, s32 size);
-void func_003D7DF0(s32 volume);
-void func_003D7E60(s32 volume);
-s32 func_003D7EB0(const char *path);
-s32 func_003D81B0(void);
-s32 func_003D8200(void *buffer, s32 size);
-s32 func_003D82B0(void *buffer, u32 src, s32 x, s32 y, s32 width, s32 height);
-s32 func_003D82D0(void *buffer, u32 src, s32 stride, s32 x, s32 y, s32 width, s32 height);
-void func_003D8530(UnkQword *q, u32 spr, u32 addr, u32 irq, u32 id, u32 pce, u32 qwc);
-void func_003D85A0(UnkQword *q, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, u32 eop,
+void snd_stream_play(SoundStream *stream);
+void snd_stream_stop(SoundStream *stream);
+void snd_stream_get_space(SoundStream *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
+void snd_stream_commit(SoundStream *stream, s32 n);
+s32 snd_stream_is_primed(SoundStream *stream);
+s32 snd_stream_update(SoundStream *stream);
+void snd_stream_free_blocks(u32 *p1, s32 *n1, u32 *p2, s32 *n2, SoundStream *stream, s32 pos);
+s32 snd_stream_copy(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2, s32 m2);
+s32 mem_copy_to_iop(u32 dst, void *src, s32 size);
+void snd_set_master_volume(s32 volume);
+void snd_set_input_volume(s32 volume);
+s32 stream_file_open(const char *path);
+s32 stream_file_close(void);
+s32 stream_file_read(void *buffer, s32 size);
+s32 gfx_build_macroblock_upload(void *buffer, u32 src, s32 x, s32 y, s32 width, s32 height);
+s32 gfx_build_block_upload(void *buffer, u32 src, s32 stride, s32 x, s32 y, s32 width, s32 height);
+void gfx_write_dma_tag(Qword *q, u32 spr, u32 addr, u32 irq, u32 id, u32 pce, u32 qwc);
+void gfx_write_gif_tag(Qword *q, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, u32 eop,
                    u32 nloop);
-void func_003D85F0(UnkQword *q, u32 dbp, u32 dbw, u32 dpsm);
-void func_003D8650(UnkQword *q, u32 dir, u32 dsax, u32 dsay);
-void func_003D86B0(UnkQword *q, u32 rrw, u32 rrh);
-void func_003D8700(UnkQword *q, u32 xdir);
-void func_003D8720(u32 addr);
+void gfx_write_bitbltbuf(Qword *q, u32 dbp, u32 dbw, u32 dpsm);
+void gfx_write_trxpos(Qword *q, u32 dir, u32 dsax, u32 dsay);
+void gfx_write_trxreg(Qword *q, u32 rrw, u32 rrh);
+void gfx_write_trxdir(Qword *q, u32 xdir);
+void gfx_dma_start_gif(u32 addr);
 
 }
 
@@ -199,27 +199,27 @@ void func_003D8720(u32 addr);
  * `cells` (x, y byte pairs ended by 0xFF 0xFF), using a scratch grid of the board's size;
  * setting takes only the actors with flag bit 0. */
 #ifdef NON_MATCHING
-void func_003D6B00(s64 *mask, u8 *cells, s32 on) {
+void actor_mask_cells(s64 *mask, u8 *cells, s32 on) {
     s32 i = 0;
-    UnkBoardSize *size = D_005033A0->sizes[D_005033A0->size];
-    u8 *grid = (u8 *)func_00319640(D_004FE0B8, -2, size->w * size->h, 0x10);
+    UnkBoardSize *size = g_board->sizes[g_board->size];
+    u8 *grid = (u8 *)func_00319640(g_pool_set, -2, size->w * size->h, 0x10);
     u8 x = cells[i];
     u8 y = cells[i + 1];
     UnkActor *actor;
 
     i += 2;
     while (x != 0xFF || y != 0xFF) {
-        grid[x + y * D_005033A0->sizes[D_005033A0->size]->w] = 1;
+        grid[x + y * g_board->sizes[g_board->size]->w] = 1;
         x = cells[i];
         y = cells[i + 1];
         i += 2;
     }
-    actor = D_004FEA30;
+    actor = g_board_actors;
     if (on) {
         for (i = 0; i < 0x20; i++, actor++) {
             if (actor->flags & 1) {
                 u8 ax = actor->cur.pos.x / 10.0f;
-                size = D_005033A0->sizes[D_005033A0->size];
+                size = g_board->sizes[g_board->size];
                 u8 az = actor->cur.pos.z / 10.0f;
                 if (grid[ax + az * size->w]) {
                     *mask |= 1 << i;
@@ -231,7 +231,7 @@ void func_003D6B00(s64 *mask, u8 *cells, s32 on) {
             s32 bit = 1 << i;
             if (*mask & bit) {
                 u8 ax = actor->cur.pos.x / 10.0f;
-                size = D_005033A0->sizes[D_005033A0->size];
+                size = g_board->sizes[g_board->size];
                 u8 az = actor->cur.pos.z / 10.0f;
                 if (grid[ax + az * size->w]) {
                     *mask &= ~bit;
@@ -244,18 +244,18 @@ void func_003D6B00(s64 *mask, u8 *cells, s32 on) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6B00);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", actor_mask_cells);
 #endif
 
 /* Sets (`on`) or clears in `*mask` the bit of each of the 32 actors whose cell (pos.x / 10,
  * pos.z / 10, through func_002A64E8) lies in the w x h rectangle at (x, y); setting takes only
  * the actors with flag bit 0. Read from the m2c draft. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D6D90);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", actor_mask_rect);
 
 /* Sets (`set`) or clears in `*mask` the bit of each of the 32 actors whose side bit is in
  * `sides`; setting takes only the actors with flag bit 0. */
-void func_003D6FC0(u64 *mask, u8 sides, s32 set) {
-    UnkActor *actor = D_004FEA30;
+void actor_mask_sides(u64 *mask, u8 sides, s32 set) {
+    UnkActor *actor = g_board_actors;
     s32 i;
 
     if (set) {
@@ -277,38 +277,38 @@ void func_003D6FC0(u64 *mask, u8 sides, s32 set) {
 
 /* Allocates the entry table and its order table for `count` entries. */
 #ifdef NON_MATCHING
-void func_003D7090(u16 count) {
-    D_0050AAD0.entries = (UnkSortEntry *)func_0014F420(count * sizeof(UnkSortEntry));
-    D_0050AAD0.order = (u16 *)func_0014F420(count * sizeof(u16));
-    D_0050AAD0.capacity = count;
-    D_0050AAD0.count = 0;
+void sort_alloc(u16 count) {
+    g_sort_table.entries = (SortEntry *)operator_new(count * sizeof(SortEntry));
+    g_sort_table.order = (u16 *)operator_new(count * sizeof(u16));
+    g_sort_table.capacity = count;
+    g_sort_table.count = 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7090);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", sort_alloc);
 #endif
 
 /* Appends an entry (id and three keys) to the sort table and to the end of its order. */
-void func_003D70F0(u16 id, s32 key0, s32 key1, s32 key2) {
-    D_0050AAD0.entries[D_0050AAD0.count].id = id;
-    D_0050AAD0.entries[D_0050AAD0.count].key0 = key0;
-    D_0050AAD0.entries[D_0050AAD0.count].key1 = key1;
-    D_0050AAD0.entries[D_0050AAD0.count].key2 = key2;
-    D_0050AAD0.order[D_0050AAD0.count] = D_0050AAD0.count;
-    D_0050AAD0.count++;
+void sort_add(u16 id, s32 key0, s32 key1, s32 key2) {
+    g_sort_table.entries[g_sort_table.count].id = id;
+    g_sort_table.entries[g_sort_table.count].key0 = key0;
+    g_sort_table.entries[g_sort_table.count].key1 = key1;
+    g_sort_table.entries[g_sort_table.count].key2 = key2;
+    g_sort_table.order[g_sort_table.count] = g_sort_table.count;
+    g_sort_table.count++;
 }
 
 #ifdef NON_MATCHING
 /* Sorts the order table by the entries' three keys, each descending when its flag is set
  * (an exchange sort: every later slot is compared with slot i and swapped into it). */
-void func_003D71A0(s32 desc0, s32 desc1, s32 desc2) {
-    u16 *order = D_0050AAD0.order;
+void sort_run(s32 desc0, s32 desc1, s32 desc2) {
+    u16 *order = g_sort_table.order;
     s32 i;
     s32 j;
 
-    for (i = 0; i < D_0050AAD0.count - 1; i++) {
-        for (j = i + 1; j < D_0050AAD0.count; j++) {
-            UnkSortEntry *a = &D_0050AAD0.entries[order[i]];
-            UnkSortEntry *b = &D_0050AAD0.entries[order[j]];
+    for (i = 0; i < g_sort_table.count - 1; i++) {
+        for (j = i + 1; j < g_sort_table.count; j++) {
+            SortEntry *a = &g_sort_table.entries[order[i]];
+            SortEntry *b = &g_sort_table.entries[order[j]];
             u16 tmp;
 
             if (a->key0 < b->key0) {
@@ -352,37 +352,37 @@ void func_003D71A0(s32 desc0, s32 desc1, s32 desc2) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D71A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", sort_run);
 #endif
 
 /* Writes the entries' ids in sorted order to `out` as bytes. */
-void func_003D7310(u8 *out) {
+void sort_read_u8(u8 *out) {
     s32 i;
-    for (i = 0; i < D_0050AAD0.count; i++) {
-        out[i] = D_0050AAD0.entries[D_0050AAD0.order[i]].id;
+    for (i = 0; i < g_sort_table.count; i++) {
+        out[i] = g_sort_table.entries[g_sort_table.order[i]].id;
     }
 }
 
 /* Writes the entries' ids in sorted order to `out` as halfwords. */
-void func_003D7370(u16 *out) {
+void sort_read_u16(u16 *out) {
     s32 i;
-    for (i = 0; i < D_0050AAD0.count; i++) {
-        out[i] = D_0050AAD0.entries[D_0050AAD0.order[i]].id;
+    for (i = 0; i < g_sort_table.count; i++) {
+        out[i] = g_sort_table.entries[g_sort_table.order[i]].id;
     }
 }
 
 /* Frees the sort table's entry and order tables. */
-void func_003D73D0(void) {
-    if (D_0050AAD0.entries != NULL) {
-        func_0014F610(D_0050AAD0.entries);
+void sort_free(void) {
+    if (g_sort_table.entries != NULL) {
+        func_0014F610(g_sort_table.entries);
     }
-    if (D_0050AAD0.order != NULL) {
-        func_0014F610(D_0050AAD0.order);
+    if (g_sort_table.order != NULL) {
+        func_0014F610(g_sort_table.order);
     }
 }
 
 /* dot(c, a - b): the signed distance of point a from the plane through b with unit normal c. */
-extern "C" f32 func_003D7420(UnkVec3f3D7 *a, UnkVec3f3D7 *b, UnkVec3f3D7 *c) {
+extern "C" f32 vec3_plane_distance(UnkVec3f3D7 *a, UnkVec3f3D7 *b, UnkVec3f3D7 *c) {
     return c->x * (a->x - b->x) + c->y * (a->y - b->y) + c->z * (a->z - b->z);
 }
 
@@ -393,7 +393,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7470);
 
 /* Sets up a sound stream on an EE ring and an IOP ring, clears the IOP zero buffer and sets the
  * master volume to 0x3FFF; returns 1. */
-s32 func_003D7660(UnkSoundStream *stream, u8 *ring, s32 ringSize, s32 iopBuf, s32 iopSize,
+s32 snd_stream_init(SoundStream *stream, u8 *ring, s32 ringSize, s32 iopBuf, s32 iopSize,
                   void *startData, s32 startAddr, s32 startSize) {
     stream->state = 0;
     stream->headerFill = 0;
@@ -410,15 +410,15 @@ s32 func_003D7660(UnkSoundStream *stream, u8 *ring, s32 ringSize, s32 iopBuf, s3
     stream->zeroBuf = startAddr;
     stream->zeroSize = startSize;
     memset(startData, 0, startSize);
-    func_003D7D70(stream->zeroBuf, startData, startSize);
-    func_003D7DF0(0x3FFF);
+    mem_copy_to_iop(stream->zeroBuf, startData, startSize);
+    snd_set_master_volume(0x3FFF);
     return 1;
 }
 
 /* Starts playback: input volume 0x7FFF, then the looped SPU2 block transfer of the IOP ring
  * from the saved play position (state 2). */
-void func_003D7700(UnkSoundStream *stream) {
-    func_003D7E60(0x7FFF);
+void snd_stream_play(SoundStream *stream) {
+    snd_set_input_volume(0x7FFF);
     sceSdRemote(1, 0x80E0, 0, 0x13, stream->iopBuf, stream->iopSize / 1024 * 1024,
                 stream->iopBuf + stream->playPos);
     stream->state = 2;
@@ -426,9 +426,9 @@ void func_003D7700(UnkSoundStream *stream) {
 
 /* Stops playback: input volume 0, keeps the play position, clears SPU2 memory from 0x4000 with
  * the zero buffer and resets the stream. */
-void func_003D7770(UnkSoundStream *stream) {
+void snd_stream_stop(SoundStream *stream) {
     stream->state = 3;
-    func_003D7E60(0);
+    snd_set_input_volume(0);
     stream->playPos = (sceSdRemote(1, 0x80E0, 0, 2, 0, 0) & 0xFFFFFF) - stream->iopBuf;
     sceSdRemote(1, 0x80D0, 0, 0, stream->zeroBuf, 0x4000, stream->zeroSize);
     stream->state = 0;
@@ -443,7 +443,7 @@ void func_003D7770(UnkSoundStream *stream) {
 
 /* The free space to write next: up to two pieces (the ring wraps). */
 #ifdef NON_MATCHING
-void func_003D7810(UnkSoundStream *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2) {
+void snd_stream_get_space(SoundStream *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2) {
     if (stream->state == 0) {
         *p1 = stream->header + stream->headerFill;
         *n1 = sizeof(stream->header) - stream->headerFill;
@@ -466,11 +466,11 @@ void func_003D7810(UnkSoundStream *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7810);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", snd_stream_get_space);
 #endif
 
 /* Accounts for `n` bytes written: the header first, then the ring. */
-void func_003D78D0(UnkSoundStream *stream, s32 n) {
+void snd_stream_commit(SoundStream *stream, s32 n) {
     if (stream->state == 0) {
         u32 count = sizeof(stream->header) - stream->headerFill;
 
@@ -489,7 +489,7 @@ void func_003D78D0(UnkSoundStream *stream, s32 n) {
 }
 
 /* 1 once the whole IOP ring has been sent, so playback can start. */
-s32 func_003D7960(UnkSoundStream *stream) {
+s32 snd_stream_is_primed(SoundStream *stream) {
     return stream->iopSent >= stream->iopSize;
 }
 
@@ -497,7 +497,7 @@ s32 func_003D7960(UnkSoundStream *stream) {
 /* Sends what the ring holds to the IOP ring buffer, in 1 KB blocks: from the start while
  * filling it (state 1), behind the play position while playing (state 2). Returns the bytes
  * sent. */
-s32 func_003D7980(UnkSoundStream *stream) {
+s32 snd_stream_update(SoundStream *stream) {
     u32 p1;
     u32 p2;
     s32 n1;
@@ -514,7 +514,7 @@ s32 func_003D7980(UnkSoundStream *stream) {
         n2 = 0;
         break;
     case 2:
-        func_003D7B40(&p1, &n1, &p2, &n2, stream,
+        snd_stream_free_blocks(&p1, &n1, &p2, &n2, stream,
                       (sceSdRemote(1, 0x8100, 0) & 0xFFFFFF) - stream->iopBuf);
         break;
     case 3:
@@ -530,7 +530,7 @@ s32 func_003D7980(UnkSoundStream *stream) {
         m1 = m1 < size ? m1 : size;
         m2 = size - m1;
         if (n1 + n2 >= 0x400 && m1 + m2 >= 0x400) {
-            sent = func_003D7C20(p1, n1, p2, n2, src, m1, stream->ring, m2);
+            sent = snd_stream_copy(p1, n1, p2, n2, src, m1, stream->ring, m2);
         }
     }
     stream->filled -= sent;
@@ -539,13 +539,13 @@ s32 func_003D7980(UnkSoundStream *stream) {
     return sent;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7980);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", snd_stream_update);
 #endif
 
 /* The free space in the IOP ring buffer behind the play position `pos`, in whole 1 KB
  * blocks and up to two pieces; none while the play position is less than 1 KB ahead. */
 #ifdef NON_MATCHING
-void func_003D7B40(u32 *p1, s32 *n1, u32 *p2, s32 *n2, UnkSoundStream *stream, s32 pos) {
+void snd_stream_free_blocks(u32 *p1, s32 *n1, u32 *p2, s32 *n2, SoundStream *stream, s32 pos) {
     s32 space = (pos + stream->iopSize - stream->iopPos - 0x400) % stream->iopSize;
     s32 ahead = pos - stream->iopPos;
 
@@ -570,12 +570,12 @@ void func_003D7B40(u32 *p1, s32 *n1, u32 *p2, s32 *n2, UnkSoundStream *stream, s
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7B40);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", snd_stream_free_blocks);
 #endif
 
 /* Copies the EE ring's two pieces (src1, m1 and src2, m2) into the IOP ring's two pieces
  * (dst1, n1 and dst2, n2), clipped to the room there; returns the bytes sent. */
-s32 func_003D7C20(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2, s32 m2) {
+s32 snd_stream_copy(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2, s32 m2) {
     s32 rest;
 
     if (n1 + n2 < m1 + m2) {
@@ -590,23 +590,23 @@ s32 func_003D7C20(u32 dst1, s32 n1, u32 dst2, s32 n2, u8 *src1, s32 m1, u8 *src2
     }
     rest = n1 - m1;
     if (m1 >= n1) {
-        func_003D7D70(dst1, src1, n1);
-        func_003D7D70(dst2, src1 + n1, m1 - n1);
-        func_003D7D70(dst2 + m1 - n1, src2, m2);
+        mem_copy_to_iop(dst1, src1, n1);
+        mem_copy_to_iop(dst2, src1 + n1, m1 - n1);
+        mem_copy_to_iop(dst2 + m1 - n1, src2, m2);
     } else if (m2 >= rest) {
-        func_003D7D70(dst1, src1, m1);
-        func_003D7D70(dst1 + m1, src2, rest);
-        func_003D7D70(dst2, src2 + n1 - m1, m2 - rest);
+        mem_copy_to_iop(dst1, src1, m1);
+        mem_copy_to_iop(dst1 + m1, src2, rest);
+        mem_copy_to_iop(dst2, src2 + n1 - m1, m2 - rest);
     } else {
-        func_003D7D70(dst1, src1, m1);
-        func_003D7D70(dst1 + m1, src2, m2);
+        mem_copy_to_iop(dst1, src1, m1);
+        mem_copy_to_iop(dst1 + m1, src2, m2);
     }
     return m1 + m2;
 }
 
 /* Copies `size` bytes to IOP memory at `dst` over SIF DMA and waits for it. */
-s32 func_003D7D70(u32 dst, void *src, s32 size) {
-    UnkSifDmaData dma;
+s32 mem_copy_to_iop(u32 dst, void *src, s32 size) {
+    SifDmaData dma;
     s32 id;
 
     if (size <= 0) {
@@ -624,7 +624,7 @@ s32 func_003D7D70(u32 dst, void *src, s32 size) {
 }
 
 #ifdef NON_MATCHING
-void func_003D7DF0(s32 volume) {
+void snd_set_master_volume(s32 volume) {
     s32 core;
 
     for (core = 0; core < 2; core++) {
@@ -633,26 +633,26 @@ void func_003D7DF0(s32 volume) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7DF0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", snd_set_master_volume);
 #endif
 
 #ifdef NON_MATCHING
-void func_003D7E60(s32 volume) {
+void snd_set_input_volume(s32 volume) {
     sceSdRemote(1, 0x8010, 0xF80, volume);
     sceSdRemote(1, 0x8010, 0x1080, volume);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7E60);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", snd_set_input_volume);
 #endif
 
 /* Opens a sound stream: "cdrom0:" paths go through the disc stream (upper case, '\\'
  * separators, ";1" added when missing), others through a file opened without waiting
  * ("host0:" when the path names no device). Returns 1 when open. */
 #ifdef NON_MATCHING
-s32 func_003D7EB0(const char *path) {
+s32 stream_file_open(const char *path) {
     char name[0x100];
     char device[0x48];
-    UnkCdReadMode mode;
+    CdReadMode mode;
     s32 status;
     char *colon = index(path, ':');
 
@@ -665,7 +665,7 @@ s32 func_003D7EB0(const char *path) {
             s32 i;
             s32 count = strlen(colon + 1);
 
-            D_0050AAE0.isCd = 1;
+            g_stream_file.isCd = 1;
             for (i = 0; i < count; i++) {
                 char *c = colon + i + 1;
 
@@ -676,64 +676,64 @@ s32 func_003D7EB0(const char *path) {
             }
             sprintf(name, "%s%s", colon + 1, index(path, ';') ? "" : ";1");
         } else {
-            D_0050AAE0.isCd = 0;
+            g_stream_file.isCd = 0;
             sprintf(name, "%s:%s", device, colon + 1);
         }
     } else {
         char host[] = "host0";
 
-        D_0050AAE0.isCd = 0;
+        g_stream_file.isCd = 0;
         sprintf(name, "%s:%s", host, path);
     }
-    if (D_0050AAE0.isCd != 0) {
-        if (D_0050AAE0.cdReady == 0) {
+    if (g_stream_file.isCd != 0) {
+        if (g_stream_file.cdReady == 0) {
             sceCdInit(0);
             sceCdMmode(2);
             sceCdDiskReady(0);
-            D_0050AAE0.cdReady = 1;
+            g_stream_file.cdReady = 1;
         }
-        D_0050AAE0.iopBuffer = SifAllocIopHeap(0x28010);
-        sceCdStInit(0x50, 5, ((u32)D_0050AAE0.iopBuffer + 0xF) & ~0xF);
-        if (!sceCdSearchFile(&D_0050AAE0.file, name)) {
+        g_stream_file.iopBuffer = SifAllocIopHeap(0x28010);
+        sceCdStInit(0x50, 5, ((u32)g_stream_file.iopBuffer + 0xF) & ~0xF);
+        if (!sceCdSearchFile(&g_stream_file.file, name)) {
             return 0;
         }
-        D_0050AAE0.size = D_0050AAE0.file.size;
+        g_stream_file.size = g_stream_file.file.size;
         mode.trycount = 0;
         mode.spindlctrl = 0;
         mode.datapattern = 0;
-        sceCdStStart(D_0050AAE0.file.lsn, &mode);
+        sceCdStStart(g_stream_file.file.lsn, &mode);
         return 1;
     }
-    D_0050AAE0.fd = fioOpen(name, 0x8001);
+    g_stream_file.fd = fioOpen(name, 0x8001);
     do {
-        fioIoctl(D_0050AAE0.fd, 1, &status);
+        fioIoctl(g_stream_file.fd, 1, &status);
     } while (status == 1);
-    if (D_0050AAE0.fd < 0) {
+    if (g_stream_file.fd < 0) {
         return 0;
     }
-    D_0050AAE0.size = fioLseek(D_0050AAE0.fd, 0, 2);
-    if (D_0050AAE0.size < 0) {
-        fioClose(D_0050AAE0.fd);
+    g_stream_file.size = fioLseek(g_stream_file.fd, 0, 2);
+    if (g_stream_file.size < 0) {
+        fioClose(g_stream_file.fd);
         return 0;
     }
-    if (fioLseek(D_0050AAE0.fd, 0, 0) < 0) {
-        fioClose(D_0050AAE0.fd);
+    if (fioLseek(g_stream_file.fd, 0, 0) < 0) {
+        fioClose(g_stream_file.fd);
         return 0;
     }
-    D_0050AAE0.reading = 0;
+    g_stream_file.reading = 0;
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D7EB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", stream_file_open);
 #endif
 
 /* Closes the stream source: the disc stream (and its IOP buffer) or the file. */
-s32 func_003D81B0(void) {
-    if (D_0050AAE0.isCd != 0) {
+s32 stream_file_close(void) {
+    if (g_stream_file.isCd != 0) {
         sceCdStStop();
-        func_00289DA8(D_0050AAE0.iopBuffer);
+        func_00289DA8(g_stream_file.iopBuffer);
     } else {
-        fioClose(D_0050AAE0.fd);
+        fioClose(g_stream_file.fd);
     }
     return 1;
 }
@@ -741,50 +741,50 @@ s32 func_003D81B0(void) {
 /* Reads `size` bytes from the stream source; a file read completes asynchronously and
  * returns 0 until it is done. */
 #ifdef NON_MATCHING
-s32 func_003D8200(void *buffer, s32 size) {
+s32 stream_file_read(void *buffer, s32 size) {
     u32 error;
     s32 status;
 
-    if (D_0050AAE0.isCd != 0) {
+    if (g_stream_file.isCd != 0) {
         return sceCdStRead(size >> 11, buffer, 0, &error) << 11;
     }
-    if (D_0050AAE0.reading == 0) {
-        fioRead(D_0050AAE0.fd, buffer, size);
-        D_0050AAE0.reading = 1;
+    if (g_stream_file.reading == 0) {
+        fioRead(g_stream_file.fd, buffer, size);
+        g_stream_file.reading = 1;
     }
-    fioIoctl(D_0050AAE0.fd, 1, &status);
+    fioIoctl(g_stream_file.fd, 1, &status);
     if (status == 0) {
-        D_0050AAE0.reading = 0;
+        g_stream_file.reading = 0;
         return size;
     }
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D8200);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", stream_file_read);
 #endif
 
-/* func_003D82D0 with 0x400-byte blocks (16 x 16 32-bit pixels packed one after another,
+/* gfx_build_block_upload with 0x400-byte blocks (16 x 16 32-bit pixels packed one after another,
  * probably the IPU's decoded macroblocks: the movie player func_003BB040 calls it). */
-s32 func_003D82B0(void *buffer, u32 src, s32 x, s32 y, s32 width, s32 height) {
-    return func_003D82D0(buffer, src, 0x400, x, y, width, height);
+s32 gfx_build_macroblock_upload(void *buffer, u32 src, s32 x, s32 y, s32 width, s32 height) {
+    return gfx_build_block_upload(buffer, src, 0x400, x, y, width, height);
 }
 
 /* Builds the DMA chain that uploads a width x height image to the GS at x, y (32-bit pixels,
  * buffer width 640) in 16 x 16 blocks, column by column, each block `stride` bytes after the
  * previous one in `src`; returns its size in bytes. */
 #ifdef NON_MATCHING
-s32 func_003D82D0(void *buffer, u32 src, s32 stride, s32 x, s32 y, s32 width, s32 height) {
+s32 gfx_build_block_upload(void *buffer, u32 src, s32 stride, s32 x, s32 y, s32 width, s32 height) {
     u32 base = ((u32)buffer & 0x0FFFFFFF) | 0x20000000;
-    UnkQword *p = (UnkQword *)base;
+    Qword *p = (Qword *)base;
     s32 cols = width >> 4;
     s32 rows = height >> 4;
     s32 i;
     s32 j;
 
-    func_003D8530(p, 0, 0, 0, 1, 0, 3);
-    func_003D85A0(p + 1, 0xE, 1, 0, 0, 0, 0, 2);
-    func_003D85F0(p + 2, 0, 10, 0);
-    func_003D86B0(p + 3, 16, 16);
+    gfx_write_dma_tag(p, 0, 0, 0, 1, 0, 3);
+    gfx_write_gif_tag(p + 1, 0xE, 1, 0, 0, 0, 0, 2);
+    gfx_write_bitbltbuf(p + 2, 0, 10, 0);
+    gfx_write_trxreg(p + 3, 16, 16);
     p += 4;
     for (i = 0; i < cols; i++) {
         for (j = 0; j < rows; j++) {
@@ -796,31 +796,31 @@ s32 func_003D82D0(void *buffer, u32 src, s32 stride, s32 x, s32 y, s32 width, s3
                 last = 0;
             }
 
-            func_003D8530(p, 0, 0, 0, 1, 0, 4);
-            func_003D85A0(p + 1, 0xE, 1, 0, 0, 0, 0, 2);
-            func_003D8650(p + 2, 0, x + i * 16, y + j * 16);
-            func_003D8700(p + 3, 0);
-            func_003D85A0(p + 4, 0, 0, 2, 0, 0, last, 0x40);
-            func_003D8530(p + 5, 0, src & 0x0FFFFFFF, 0, 3, 0, 0x40);
+            gfx_write_dma_tag(p, 0, 0, 0, 1, 0, 4);
+            gfx_write_gif_tag(p + 1, 0xE, 1, 0, 0, 0, 0, 2);
+            gfx_write_trxpos(p + 2, 0, x + i * 16, y + j * 16);
+            gfx_write_trxdir(p + 3, 0);
+            gfx_write_gif_tag(p + 4, 0, 0, 2, 0, 0, last, 0x40);
+            gfx_write_dma_tag(p + 5, 0, src & 0x0FFFFFFF, 0, 3, 0, 0x40);
             p += 6;
             src += stride;
         }
     }
-    func_003D8530(p, 0, 0, 0, 7, 0, 0);
+    gfx_write_dma_tag(p, 0, 0, 0, 7, 0, 0);
     return (u32)(p + 1) - base;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", func_003D82D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D6B00", gfx_build_block_upload);
 #endif
 
 /* Writes a DMA tag. */
-void func_003D8530(UnkQword *q, u32 spr, u32 addr, u32 irq, u32 id, u32 pce, u32 qwc) {
+void gfx_write_dma_tag(Qword *q, u32 spr, u32 addr, u32 irq, u32 id, u32 pce, u32 qwc) {
     q->dmaTag = ((u64)spr << 63) | ((u64)(addr & ~0xF) << 32) | ((u64)irq << 31) | ((u64)id << 28) |
                 ((u64)pce << 26) | (u64)qwc;
 }
 
 /* Writes a GIF tag. */
-void func_003D85A0(UnkQword *q, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, u32 eop,
+void gfx_write_gif_tag(Qword *q, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, u32 eop,
                    u32 nloop) {
     q->gifTag.lo0 = (eop << 15) | nloop;
     q->gifTag.lo1 = (pre << 14) | (prim << 15) | (flg << 26) | (nreg << 28);
@@ -829,7 +829,7 @@ void func_003D85A0(UnkQword *q, u64 regs, u32 nreg, u32 flg, u32 prim, u32 pre, 
 }
 
 /* BITBLTBUF (0x50) with the destination fields. */
-void func_003D85F0(UnkQword *q, u32 dbp, u32 dbw, u32 dpsm) {
+void gfx_write_bitbltbuf(Qword *q, u32 dbp, u32 dbw, u32 dpsm) {
     u64 data = ((u64)dpsm << 56) | ((u64)dbw << 48) | ((u64)dbp << 32);
 
     q->reg.dataLo = data & 0xFFFFFFFF;
@@ -839,7 +839,7 @@ void func_003D85F0(UnkQword *q, u32 dbp, u32 dbw, u32 dpsm) {
 }
 
 /* TRXPOS (0x51) with the destination fields. */
-void func_003D8650(UnkQword *q, u32 dir, u32 dsax, u32 dsay) {
+void gfx_write_trxpos(Qword *q, u32 dir, u32 dsax, u32 dsay) {
     u64 data = ((u64)dir << 59) | ((u64)dsay << 48) | ((u64)dsax << 32);
 
     q->reg.dataLo = data & 0xFFFFFFFF;
@@ -849,7 +849,7 @@ void func_003D8650(UnkQword *q, u32 dir, u32 dsax, u32 dsay) {
 }
 
 /* TRXREG (0x52). */
-void func_003D86B0(UnkQword *q, u32 rrw, u32 rrh) {
+void gfx_write_trxreg(Qword *q, u32 rrw, u32 rrh) {
     u64 data = ((u64)rrh << 32) | (u64)rrw;
 
     q->reg.dataLo = data & 0xFFFFFFFF;
@@ -859,7 +859,7 @@ void func_003D86B0(UnkQword *q, u32 rrw, u32 rrh) {
 }
 
 /* TRXDIR (0x53). */
-void func_003D8700(UnkQword *q, u32 xdir) {
+void gfx_write_trxdir(Qword *q, u32 xdir) {
     q->reg.dataLo = (u64)xdir & 0xFFFFFFFF;
     q->reg.dataHi = (u64)xdir >> 32;
     q->reg.reg = 0x53;
@@ -867,7 +867,7 @@ void func_003D8700(UnkQword *q, u32 xdir) {
 }
 
 /* Starts DMA channel 2 (GIF) in chain mode on the tag list at `addr`. */
-void func_003D8720(u32 addr) {
+void gfx_dma_start_gif(u32 addr) {
     *(volatile u32 *)0x1000A030 = addr & 0x0FFFFFFF;
     *(volatile u32 *)0x1000A020 = 0;
     *(volatile u32 *)0x1000A000 = 0x105;

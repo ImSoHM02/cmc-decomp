@@ -221,7 +221,7 @@ typedef struct UnkScene {
 extern "C" {
 
 extern s64 D_00493380;
-extern f32 D_0049339C;
+extern f32 g_frame_time;
 
 void *memset(void *dst, int c, u32 n);
 s64 __divdi3(s64 a, s64 b);
@@ -285,7 +285,7 @@ void func_00278E90(void);
 UnkLightSet *func_00335150(UnkLightSet *set, s32 flags);
 igResult func_00161CD0(void *list, igObject *object, s32 arg);
 s32 func_00335580(UnkLightSet *set, s32 index);
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_00161B00(void *list, igObject *object);
 s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
 UnkLight *func_00334A40(UnkLight *light, f32 *pos, f32 *color0, f32 *color1);
@@ -332,7 +332,7 @@ extern "C" u8 func_0032E640(s32 n) {
     u8 i;
 
     for (i = 0; i < 32; i++) {
-        if ((D_0048FDE0.cards[i].flags & 1) && D_0048FDE0.cards[i].unk2 == (u8)n) {
+        if ((g_battle_state.cards[i].flags & 1) && g_battle_state.cards[i].unk2 == (u8)n) {
             return i;
         }
     }
@@ -454,7 +454,7 @@ s32 func_0032F4B0(UnkTrack *track, f32 time) {
     f32 now = track->getTime();
     s32 result = 0;
 
-    if (!(time <= now - D_0049339C) && time <= now) {
+    if (!(time <= now - g_frame_time) && time <= now) {
         result = 1;
     }
     return result;
@@ -464,7 +464,7 @@ s32 func_0032F4B0(UnkTrack *track, f32 time) {
 s32 func_0032F510(UnkTrack *track) {
     f32 now = track->getTime();
 
-    if (!(now + D_0049339C <= track->unk94)) {
+    if (!(now + g_frame_time <= track->unk94)) {
         return 1;
     }
     if ((track->flags & 3) != 1) {
@@ -661,8 +661,8 @@ igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2) {
         func_0014F610(holder->buf28);
         holder->buf28 = NULL;
     }
-    func_0015B640(D_00473B30, holder, out0, D_00470AA0);
-    func_0015B640(D_00473B38, holder, out1, D_00470AA0);
+    func_0015B640(D_00473B30, holder, out0, g_default_mem_pool);
+    func_0015B640(D_00473B38, holder, out1, g_default_mem_pool);
     track->pause();
     return anim._ptr;
 }
@@ -913,7 +913,7 @@ s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color
     s32 i;
 
     if (light == NULL) {
-        light = (UnkLight *)func_0014F420(0x3C);
+        light = (UnkLight *)operator_new(0x3C);
         if (light != NULL) {
             light = func_00334A40(light, pos, color0, color1);
         }

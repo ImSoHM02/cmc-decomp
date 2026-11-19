@@ -42,7 +42,7 @@ typedef struct UnkRenderer {
 
 extern "C" {
 extern UnkRenderer *g_scene;
-s32 func_00160B00(igObject *object, igMetaObject *meta);
+s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B5B10(igPsx2VisualContext *context, s16 x, s16 y);
 }
 
@@ -109,7 +109,7 @@ extern s32 D_0048F844;
 
 void func_002B78D0(void *heap, void *start, void *end, s32 arg3, void *base, s32 arg5, s32 arg6);
 
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_0014F610(void *p);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void func_002AFD20(UnkCamNode *node);
@@ -129,7 +129,7 @@ s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node);
 void func_002B4C10(UnkCamNode *node, const void *target, s32 arg2, s32 arg3);
 void func_002B4C20(UnkCamNode *node, s32 target, s32 arg2, s32 arg3);
 void func_002B6340(UnkPair *pair, s32 a, s32 b);
-s32 func_002B76A0(s32 n);
+s32 next_power_of_two(s32 n);
 
 }
 
@@ -205,7 +205,7 @@ extern "C" void func_002B2DF0(UnkCamNode *cam) {
         offset.y = shifted.y;
     }
     current = g_scene->context;
-    if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+    if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
         cast = (igPsx2VisualContext *)current;
     } else {
         cast = NULL;
@@ -223,7 +223,7 @@ extern "C" void func_002B2F40(void) {
     igVisualContext *current;
 
     current = g_scene->context;
-    if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+    if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
         cast = (igPsx2VisualContext *)current;
     } else {
         cast = NULL;
@@ -475,7 +475,7 @@ extern "C" void func_002B3F50(UnkCamNode *cam) {
         u8 color[4];
 
         current = g_scene->context;
-        if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+        if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
             cast = (igPsx2VisualContext *)current;
         } else {
             cast = NULL;
@@ -589,7 +589,7 @@ UnkCamNode *func_002B4AE0(UnkCamNode **slots, s32 index) {
     if (*slot != NULL) {
         func_002B2A60(*slot, 1);
     }
-    node = (UnkCamNode *)func_0014F420(sizeof(UnkCamNode));
+    node = (UnkCamNode *)operator_new(sizeof(UnkCamNode));
     if (node != NULL) {
         node = func_002B28F0(node);
     }
@@ -1218,7 +1218,7 @@ extern "C" void func_002B6590(void) {
     registerClass__17igCommonTraversalFv();
 }
 
-extern "C" void func_003D3290(void);
+extern "C" void card_init(void);
 extern "C" void func_002AA850(void *obj, void *object);
 extern "C" void func_002B4C50(void);
 extern "C" void func_002A96B0(void);
@@ -1228,7 +1228,7 @@ extern "C" void func_00326DF0(void);
 extern "C" void actors_init(void);
 extern "C" void func_0035A5E0(void);
 extern "C" void func_003B84C0(void);
-extern "C" void *func_0014F420(u32 size);
+extern "C" void *operator_new(u32 size);
 extern "C" void *func_003B02E0(void *self);
 extern char D_00486550[];
 extern void *D_004864E8;
@@ -1237,13 +1237,13 @@ extern igLongTimer *D_0048FC50;
 extern s64 D_00493380;
 extern s32 D_004933A0;
 extern s64 D_004933A8;
-extern s32 D_0049339C;
+extern s32 g_frame_time;
 
 /* Sets up the game's systems, its clock and the option bits. */
 extern "C" void func_002B6B30(void) {
     void *p;
     igLongTimer *timer;
-    func_003D3290();
+    card_init();
     func_002AA850(D_00486550, D_004864E8);
     func_002B4C50();
     func_002A96B0();
@@ -1254,7 +1254,7 @@ extern "C" void func_002B6B30(void) {
     actors_init();
     func_0035A5E0();
     func_003B84C0();
-    p = func_0014F420(0xB0);
+    p = operator_new(0xB0);
     if (p != NULL) {
         p = func_003B02E0(p);
     }
@@ -1265,12 +1265,12 @@ extern "C" void func_002B6B30(void) {
     D_00493380 = 0;
     D_004933A0 = 0;
     D_004933A8 = 0;
-    D_0049339C = 0;
-    D_00493370.unk0_5 = 0;
-    D_00493370.unk0_6 = 0;
-    D_00493370.unk0_7 = 0;
-    D_00493370.unk28 = 0.0f;
-    D_00493370.unk18 = 0x100;
+    g_frame_time = 0;
+    g_script_options.unk0_5 = 0;
+    g_script_options.unk0_6 = 0;
+    g_script_options.unk0_7 = 0;
+    g_script_options.unk28 = 0.0f;
+    g_script_options.unk18 = 0x100;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B6C80);
@@ -1281,7 +1281,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", main);
 void func_002B7480(igObject *object) {
     object->_refCount--;
     if ((object->_refCount & 0x7FFFFF) == 0) {
-        func_0015F5D0(object);
+        ig_object_release(object);
     }
 }
 
@@ -1306,12 +1306,12 @@ extern "C" void func_002B7580(void) {
     D_0048FD28 = 0x60;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B75F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", rand_n);
 
 /* Misses on the loop layout (docs/hard-functions.md). */
 #ifdef NON_MATCHING
 /* The smallest power of two not below n. */
-s32 func_002B76A0(s32 n) {
+s32 next_power_of_two(s32 n) {
     s32 p = 1;
 
     while (p < n) {
@@ -1320,7 +1320,7 @@ s32 func_002B76A0(s32 n) {
     return p;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", func_002B76A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", next_power_of_two);
 #endif
 
 #ifdef NON_MATCHING

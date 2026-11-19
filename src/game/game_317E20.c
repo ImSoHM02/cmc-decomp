@@ -48,7 +48,7 @@ public:
     virtual void setPool(s32 index, igMemoryPool *pool); /* 0x5C */
 };
 
-/* The pool set (D_004FE0B8): the default pool at 0x40 and arena pools; four counted slots
+/* The pool set (g_pool_set): the default pool at 0x40 and arena pools; four counted slots
  * at 0x50 (func_00318E30 makes slot 1). */
 typedef struct UnkSlotSet {
     /* 0x00 */ char pad00[0x40];
@@ -98,7 +98,7 @@ void func_003188D0(u16 first, u16 count, u16 value);
 u16 func_003189D0(u16 first, u16 count);
 void func_00318A60(u16 first, u16 count);
 void func_00318C00(u16 first, u16 count);
-extern igObject *D_00470A98;
+extern igObject *g_current_mem_pool;
 /* The geometry func_00317E90 collects (static initialiser #12). */
 extern igRef<igGeometryList> D_004FE0B0;
 
@@ -107,7 +107,7 @@ extern UnkRenderer *g_scene;
 int printf(const char *fmt, ...);
 /* Byte 0x9A of the game flags (flag 0x4D2 picks the pool in func_00319760), split off by splat. */
 extern u8 D_0048FE7E[];
-extern UnkSlotSet *D_004FE0B8;
+extern UnkSlotSet *g_pool_set;
 s32 func_00153DC0(void);
 UnkPoolManager *func_001595F0(void);
 void func_00318E30(void);
@@ -140,7 +140,7 @@ s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, u8 *data, u32 flags);
  * declares count and mode u16; the callers here pass them unmasked). */
 void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode,
                    f32 time);
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags);
 UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags);
 void func_00322590(UnkRenderer *renderer, u16 layer, s32 *node);
@@ -206,7 +206,7 @@ igObject *func_00318350(igObject *object, s32 disable);
 void func_001D41C0(igAABox *box, igVec3f *corners);
 void func_001D4FB0(igAABox *box, igVec3f *point);
 igNode *func_003185C0(igNode *node, igMatrix44f *matrix, igAABox *box);
-s32 func_00160B00(igObject *object, igMetaObject *meta);
+s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_0033C190(UnkBuffers *buffers, igObject *object);
 s32 func_00317E20(void *traversal, igObject *object);
 void func_00317E90(igNode *root);
@@ -216,8 +216,8 @@ igObject *func_00318760(igObject *object, UnkBuffers *buffers);
 
 s32 func_00318730(void *arg0, u8 *found);
 void *func_00318740(void *arg0, s32 *count);
-void func_003187D0(u16 flag);
-void func_00318810(u16 flag);
+void flag_set(u16 flag);
+void flag_clear(u16 flag);
 void flag_toggle(u16 flag);
 s32 func_00318890(u16 flag);
 s32 func_00318DA0(u8 *bits, u16 bit);
@@ -297,7 +297,7 @@ void func_00317FB0(void) {
             for (j = 0; j < n; j++) {
                 igObject *attr = func_00279070(func_00279090(&geometry->_attributes), j);
 
-                if (func_00160B00(attr, igGeometryAttr::getStaticMeta())) {
+                if (ig_object_is_of_type(attr, igGeometryAttr::getStaticMeta())) {
                     if (func_00279030(func_00279050(attr)) > 0) {
                         func_00279020(geometry, 0);
                         found = 1;
@@ -315,8 +315,8 @@ void func_00317FB0(void) {
                         found = 1;
                         break;
                     }
-                } else if (!func_00160B00(attr, func_00278FB0())) {
-                    func_00160B00(attr, func_00278FA0());
+                } else if (!ig_object_is_of_type(attr, func_00278FB0())) {
+                    ig_object_is_of_type(attr, func_00278FA0());
                 }
             }
             if (found) {
@@ -363,7 +363,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", scene_prefix_textures);
 igObject *func_00318350(igObject *object, s32 disable) {
     igAttrSet *cast;
 
-    if (object != NULL && func_00160B00(object, _Meta__9igAttrSet)) {
+    if (object != NULL && ig_object_is_of_type(object, _Meta__9igAttrSet)) {
         cast = (igAttrSet *)object;
     } else {
         cast = NULL;
@@ -414,7 +414,7 @@ igNode *func_003185C0(igNode *node, igMatrix44f *matrix, igAABox *box) {
     igAABox *bound;
     s32 i;
 
-    if (volume != NULL && func_00160B00(volume, igAABox::_Meta)) {
+    if (volume != NULL && ig_object_is_of_type(volume, igAABox::_Meta)) {
         bound = (igAABox *)volume;
     } else {
         bound = NULL;
@@ -459,7 +459,7 @@ void *func_00318740(void *arg0, s32 *count) {
 igObject *func_00318760(igObject *object, UnkBuffers *buffers) {
     igSimpleShader *shader;
 
-    if (object != NULL && func_00160B00(object, igSimpleShader::_Meta)) {
+    if (object != NULL && ig_object_is_of_type(object, igSimpleShader::_Meta)) {
         shader = (igSimpleShader *)object;
     } else {
         shader = NULL;
@@ -471,7 +471,7 @@ igObject *func_00318760(igObject *object, UnkBuffers *buffers) {
     return object;
 }
 
-void func_003187D0(u16 flag) {
+void flag_set(u16 flag) {
     s32 mask = g_bit_masks[flag & 7];
 
     g_game_flags[flag >> 3] |= mask;
@@ -479,13 +479,13 @@ void func_003187D0(u16 flag) {
 
 /* Misses: the game loads the mask with lb and inverts it with xori/andi (docs/hard-functions.md). */
 #ifdef NON_MATCHING
-void func_00318810(u16 flag) {
+void flag_clear(u16 flag) {
     s32 mask = g_bit_masks[flag & 7];
 
     g_game_flags[flag >> 3] &= ~mask;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318810);
+INCLUDE_ASM("asm/nonmatchings/game/game_317E20", flag_clear);
 #endif
 
 void flag_toggle(u16 flag) {
@@ -514,9 +514,9 @@ void func_003188D0(u16 first, u16 count, u16 value) {
         }
         for (i = 0; i < count; i++) {
             if (value & bit) {
-                D_0048FDE0.vars.flags[first >> 3] |= g_bit_masks[first & 7];
+                g_battle_state.vars.flags[first >> 3] |= g_bit_masks[first & 7];
             } else {
-                D_0048FDE0.vars.flags[first >> 3] &= ~(s8)g_bit_masks[first & 7];
+                g_battle_state.vars.flags[first >> 3] &= ~(s8)g_bit_masks[first & 7];
             }
             first++;
             bit <<= 1;
@@ -537,7 +537,7 @@ u16 func_003189D0(u16 first, u16 count) {
     if (first + count < 0xA00 && count <= 16) {
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0.vars.flags[first >> 3] & g_bit_masks[first & 7]) {
+            if (g_battle_state.vars.flags[first >> 3] & g_bit_masks[first & 7]) {
                 value |= bit;
             }
             first++;
@@ -564,7 +564,7 @@ void func_00318A60(u16 first, u16 count) {
         flag = first;
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0.vars.flags[flag >> 3] & g_bit_masks[flag & 7]) {
+            if (g_battle_state.vars.flags[flag >> 3] & g_bit_masks[flag & 7]) {
                 value |= bit;
             }
             flag++;
@@ -581,9 +581,9 @@ void func_00318A60(u16 first, u16 count) {
             }
             for (i = 0; i < count; i++) {
                 if (next & bit) {
-                    D_0048FDE0.vars.flags[first >> 3] |= g_bit_masks[first & 7];
+                    g_battle_state.vars.flags[first >> 3] |= g_bit_masks[first & 7];
                 } else {
-                    D_0048FDE0.vars.flags[first >> 3] &= ~(s8)g_bit_masks[first & 7];
+                    g_battle_state.vars.flags[first >> 3] &= ~(s8)g_bit_masks[first & 7];
                 }
                 first++;
                 bit <<= 1;
@@ -609,7 +609,7 @@ void func_00318C00(u16 first, u16 count) {
         flag = first;
         bit = 1;
         for (i = 0; i < count; i++) {
-            if (D_0048FDE0.vars.flags[flag >> 3] & g_bit_masks[flag & 7]) {
+            if (g_battle_state.vars.flags[flag >> 3] & g_bit_masks[flag & 7]) {
                 value |= bit;
             }
             flag++;
@@ -626,9 +626,9 @@ void func_00318C00(u16 first, u16 count) {
             }
             for (i = 0; i < count; i++) {
                 if (next & bit) {
-                    D_0048FDE0.vars.flags[first >> 3] |= g_bit_masks[first & 7];
+                    g_battle_state.vars.flags[first >> 3] |= g_bit_masks[first & 7];
                 } else {
-                    D_0048FDE0.vars.flags[first >> 3] &= ~(s8)g_bit_masks[first & 7];
+                    g_battle_state.vars.flags[first >> 3] &= ~(s8)g_bit_masks[first & 7];
                 }
                 first++;
                 bit <<= 1;
@@ -646,13 +646,13 @@ s32 func_00318DA0(u8 *bits, u16 bit) {
 
 /* Prints the current and default memory pools and the allocated size. */
 void func_00318DD0(void) {
-    printf("currentMemPool = 0x%x\n", D_00470AA0);
-    printf("defaultMemPool = 0x%x\n", D_00470A98);
+    printf("currentMemPool = 0x%x\n", g_default_mem_pool);
+    printf("defaultMemPool = 0x%x\n", g_current_mem_pool);
     printf("   alloc size  = %d\n", func_00153DC0());
 }
 
 #ifdef NON_MATCHING
-/* Sets the memory pools up: grows the manager's pool 0, makes the pool set D_004FE0B8 with
+/* Sets the memory pools up: grows the manager's pool 0, makes the pool set g_pool_set with
  * the default pool and three arena pools (0x133333 bytes for every pool index but 3, 9
  * and 0x13, 0x40000 for index 3, 0x80000 for slot 1, which also becomes D_00470910's pool), then
  * makes the set's default current. */
@@ -668,28 +668,28 @@ void func_00318E30(void) {
     void *block3;
 
     root->vfunc9C(0x1A8CD00);
-    set = (UnkSlotSet *)func_0014F420(0x60);
+    set = (UnkSlotSet *)operator_new(0x60);
     if (set) {
         set = func_00319510(set);
     }
-    D_004FE0B8 = set;
-    D_004FE0B8->fallback = D_00470AA0;
-    def = D_00470AA0;
-    if (def != NULL && func_00160B00(def, igArenaMemoryPool::_Meta)) {
+    g_pool_set = set;
+    g_pool_set->fallback = g_default_mem_pool;
+    def = g_default_mem_pool;
+    if (def != NULL && ig_object_is_of_type(def, igArenaMemoryPool::_Meta)) {
         arena = (igMemoryPool *)def;
     } else {
         arena = NULL;
     }
-    D_004FE0B8->arena44 = arena;
+    g_pool_set->arena44 = arena;
 
     block1 = root->alloc(0x133333, 0x80);
-    UnkAllocator_create(&D_004FE0B8->arena48);
-    D_004FE0B8->arena48->init(block1, 0x133333, 1);
-    D_004FE0B8->arena48->vfunc9C(0x133333);
-    D_004FE0B8->arena48->vfunc84(0x133333);
-    D_004FE0B8->arena48->vfuncA4(0x133333);
-    D_004FE0B8->arena48->vfunc70();
-    pool = D_004FE0B8->arena48;
+    UnkAllocator_create(&g_pool_set->arena48);
+    g_pool_set->arena48->init(block1, 0x133333, 1);
+    g_pool_set->arena48->vfunc9C(0x133333);
+    g_pool_set->arena48->vfunc84(0x133333);
+    g_pool_set->arena48->vfuncA4(0x133333);
+    g_pool_set->arena48->vfunc70();
+    pool = g_pool_set->arena48;
     manager->setPool(0, pool);
     manager->setPool(1, pool);
     manager->setPool(2, pool);
@@ -712,23 +712,23 @@ void func_00318E30(void) {
     manager->setPool(0x16, pool);
 
     block2 = root->alloc(0x40000, 0x80);
-    UnkAllocator_create(&D_004FE0B8->arena4C);
-    D_004FE0B8->arena4C->init(block2, 0x40000, 1);
-    D_004FE0B8->arena4C->vfunc9C(0x40000);
-    D_004FE0B8->arena4C->vfunc84(0x40000);
-    D_004FE0B8->arena4C->vfuncA4(0x40000);
-    D_004FE0B8->arena4C->vfunc70();
-    manager->setPool(3, D_004FE0B8->arena4C);
+    UnkAllocator_create(&g_pool_set->arena4C);
+    g_pool_set->arena4C->init(block2, 0x40000, 1);
+    g_pool_set->arena4C->vfunc9C(0x40000);
+    g_pool_set->arena4C->vfunc84(0x40000);
+    g_pool_set->arena4C->vfuncA4(0x40000);
+    g_pool_set->arena4C->vfunc70();
+    manager->setPool(3, g_pool_set->arena4C);
 
     block3 = root->alloc(0x80000, 0x80);
-    UnkAllocator_create(&D_004FE0B8->slots[1]);
-    D_004FE0B8->slots[1]->init(block3, 0x80000, 1);
-    D_004FE0B8->slots[1]->vfunc9C(0x80000);
-    D_004FE0B8->slots[1]->vfunc84(0x80000);
-    D_004FE0B8->slots[1]->vfuncA4(0x80000);
-    D_004FE0B8->slots[1]->vfunc70();
-    D_00470910->setTemporaryMemoryPool(D_004FE0B8->slots[1]);
-    func_003196A0(D_004FE0B8, -1);
+    UnkAllocator_create(&g_pool_set->slots[1]);
+    g_pool_set->slots[1]->init(block3, 0x80000, 1);
+    g_pool_set->slots[1]->vfunc9C(0x80000);
+    g_pool_set->slots[1]->vfunc84(0x80000);
+    g_pool_set->slots[1]->vfuncA4(0x80000);
+    g_pool_set->slots[1]->vfunc70();
+    D_00470910->setTemporaryMemoryPool(g_pool_set->slots[1]);
+    func_003196A0(g_pool_set, -1);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318E30);
@@ -784,9 +784,9 @@ void *func_00319640(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
 
 void func_003196A0(UnkSlotSet *set, s32 index) {
     if (index >= 0 && set->slots[index] != NULL) {
-        D_00470A98 = set->slots[index];
+        g_current_mem_pool = set->slots[index];
     } else {
-        D_00470A98 = set->fallback;
+        g_current_mem_pool = set->fallback;
     }
 }
 
@@ -808,13 +808,13 @@ s32 func_003196E0(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
     return 1;
 }
 
-/* Makes `pool` (or slot 2 of D_004FE0B8 while game flag 0x4D2 is set) the pool of both
+/* Makes `pool` (or slot 2 of g_pool_set while game flag 0x4D2 is set) the pool of both
  * of D_00470910's references. */
 void func_00319760(igMemoryPool *pool) {
     if ((D_0048FE7E[0] & g_bit_masks[2]) ? 1 : 0) {
-        if (D_004FE0B8->slots[2] != NULL) {
-            D_00470910->setDataMemoryPool(D_004FE0B8->slots[2]);
-            D_00470910->setObjectMemoryPool(D_004FE0B8->slots[2]);
+        if (g_pool_set->slots[2] != NULL) {
+            D_00470910->setDataMemoryPool(g_pool_set->slots[2]);
+            D_00470910->setObjectMemoryPool(g_pool_set->slots[2]);
         }
     } else {
         if (pool == NULL) {
@@ -1011,7 +1011,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031B560);
 #ifdef NON_MATCHING
 /* UnkModel's constructor: loads the image file `data` (up to four images, a CLUT list and the
  * sprite records), makes a texture in the visual context for each image (from pool slot 0
- * of D_004FE0B8), a CLUT object per CLUT, and sets the textures' filtering by flag 2. */
+ * of g_pool_set), a CLUT object per CLUT, and sets the textures' filtering by flag 2. */
 UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
     s32 result;
     s32 i;
@@ -1076,9 +1076,9 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
         igPsx2VisualContext *cast;
         igVisualContext *current;
 
-        model->objects = (igObject **)func_0014F420(model->objectCount * 4);
+        model->objects = (igObject **)operator_new(model->objectCount * 4);
         current = g_scene->context;
-        if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+        if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
             cast = (igPsx2VisualContext *)current;
         } else {
             cast = NULL;
@@ -1093,17 +1093,17 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
                 model->objects[i] = func_001B3BE0(context, 0x100, 1);
             }
             clut = ((igObject **)((igDataList *)model->objectList._ptr)->_data)[i];
-            if (clut == NULL || !func_00160B00(clut, igClut::_Meta)) {
+            if (clut == NULL || !ig_object_is_of_type(clut, igClut::_Meta)) {
                 clut = NULL;
             }
             func_001B3E20(context, model->objects[i], (igClut *)clut);
         }
     }
-    func_003196A0(D_004FE0B8, 0);
+    func_003196A0(g_pool_set, 0);
     for (i = 0; i < model->textureCount; i++) {
         g_scene->context->loadTexture(model->values[i], model->images[i]);
     }
-    func_003196A0(D_004FE0B8, -1);
+    func_003196A0(g_pool_set, -1);
     igVisualContext *context = g_scene->context;
     for (i = 0; i < model->textureCount; i++) {
         if (flags & 2) {
@@ -1138,7 +1138,7 @@ UnkModel *func_0031BCC0(UnkModel *model, s32 flags) {
                 g_scene->context->freeTexture(model->values[i]);
             }
             current = g_scene->context;
-            if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+            if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
                 cast = (igPsx2VisualContext *)current;
             } else {
                 cast = NULL;
@@ -1702,7 +1702,7 @@ void func_0031D4C0(UnkUnit *unit, u8 type) {
     unit->flags &= ~0x70;
     unit->flags |= 0x20;
     unit->type = type;
-    unit->parent = (UnkUnit *)D_004FDFD0->objs[type]->unit;
+    unit->parent = (UnkUnit *)g_battle_mgr->objs[type]->unit;
 }
 
 /* The scroll animations' callback: keeps the value in [0, 1]. */
@@ -1830,13 +1830,13 @@ s32 func_0031D7E0(UnkLayer2D *set, s32 index, s32 *key, u8 *data, u32 flags) {
         if (i >= 0x140 || data == NULL) {
             return 1;
         }
-        model = (UnkModel *)func_0014F420(0x58);
+        model = (UnkModel *)operator_new(0x58);
         if (model) {
             model = func_0031B730(model, data, key, flags);
         }
         set->models[i] = model;
     }
-    unit = (UnkUnit *)func_0014F420(0xE0);
+    unit = (UnkUnit *)operator_new(0xE0);
     if (unit) {
         func_0031BFF0(unit, i, flags);
     }

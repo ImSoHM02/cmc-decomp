@@ -28,7 +28,7 @@ struct UnkTexture {
     /* 0x24 */ s32 *clutHandles;
     UnkTexture();  /* 0x33CB00 */
     ~UnkTexture(); /* 0x33CB50, deleting (short flag) */
-    static void *operator new(size_t size) { return func_0014F420(size); }
+    static void *operator new(size_t size) { return operator_new(size); }
     static void operator delete(void *object) { func_0014F780(object); }
 };
 

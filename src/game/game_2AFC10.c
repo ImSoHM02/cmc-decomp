@@ -645,7 +645,7 @@ extern "C" unsigned int strlen(const char *s);
 
 /* Loads the IOP module path with args (none: D_00440C98), retrying until SifLoadModule
  * succeeds. */
-extern "C" void func_002B1F70(const char *path, const char *args) {
+extern "C" void iop_load_module(const char *path, const char *args) {
     extern char D_00440C98[];
     s32 len = 0;
     s32 result;

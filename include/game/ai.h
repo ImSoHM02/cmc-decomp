@@ -34,7 +34,7 @@ typedef struct UnkAI {
     /* 0x2FCE */ char pad2FCE[6]; /* func_003BC880 allocates 0x2FD4 bytes */
 } UnkAI;
 
-/* An actor's AI settings in D_0048FDE0 (0x2E bytes from 0x948): a kind (0x10-0x13,
+/* An actor's AI settings in g_battle_state (0x2E bytes from 0x948): a kind (0x10-0x13,
  * ai_weigh_criteria), the level nibble that gates most handlers, and an argument. */
 typedef struct UnkAIParam {
     /* 0x00 */ u8 kind;

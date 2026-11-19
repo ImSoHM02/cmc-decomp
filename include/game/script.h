@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-/* A script register (D_0048FD40.regs): opcodes read it whole or by its low byte or halfword
- * (func_0030A0A0 returns them for the object references 0xF0-0xF7). */
+/* A script register (g_script_data.regs): opcodes read it whole or by its low byte or halfword
+ * (script_resolve_ref returns them for the object references 0xF0-0xF7). */
 typedef union UnkScriptReg {
     s32 w;
     s16 h;
@@ -13,7 +13,7 @@ typedef union UnkScriptReg {
 } UnkScriptReg;
 
 /* The event script interpreter's state (docs/game-engine.md, "Event scripts") as one object at
- * D_0048FD40: a load after a store into it is repeated, which separate labels don't give, and
+ * g_script_data: a load after a store into it is repeated, which separate labels don't give, and
  * event_window_open lays a saved thread out the same way. Opcode handlers read their operands at
  * code[pos], advance pos past them and return 1. */
 typedef struct UnkScriptState {
@@ -27,7 +27,7 @@ typedef struct UnkScriptState {
                           * they return 0x80 to be called again, 0x81 when done after waiting */
     /* 0x52 */ char pad52[2];
     /* 0x54 */ f32 timer2; /* the timed-wait opcodes' timer (func_002DFBE0, func_002DFDE0,
-                            * func_002DFF50), counted down by the frame time D_0049339C */
+                            * func_002DFF50), counted down by the frame time g_frame_time */
     /* 0x58 */ f32 timer; /* set, tested and randomised by func_002FB390-func_002FB520 */
     /* 0x5C */ s32 pos; /* offset of the next byte to read in code */
     /* 0x60 */ u8 op;
@@ -47,7 +47,7 @@ typedef struct UnkScriptState {
 extern "C" {
 #endif
 
-extern UnkScriptState D_0048FD40;
+extern UnkScriptState g_script_data;
 /* The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them;
  * a variable can stand for an operand when the opcode's indirect bit is set). */
 extern s32 *g_script_vars;

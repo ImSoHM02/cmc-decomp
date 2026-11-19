@@ -4929,7 +4929,7 @@ void igGeometryMaskAttr::vfunc60(igVisualContext* context) {
     _mask = context->vfunc10C()._mask;
 }
 
-extern "C" igObject* func_00160B00(igObject* object, igMetaObject* meta);
+extern "C" igObject* ig_object_is_of_type(igObject* object, igMetaObject* meta);
 
 extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context) {
     bool ok;
@@ -4944,7 +4944,7 @@ extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context)
     igGeometryAttr** it = (igGeometryAttr**)list->_data;
     igGeometryAttr** end = it + list->_count;
     for (; it < end; it++) {
-        if (!func_00160B00(*it, igGeometryAttr::_Meta)) {
+        if (!ig_object_is_of_type(*it, igGeometryAttr::_Meta)) {
             ok = false;
             break;
         }
@@ -5747,7 +5747,7 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     char* name;
     igRef<igObject> ref(object);
     igRef<igTextureAttr> attr(igDynamicCast<igTextureAttr>(ref));
-    igMemoryPool* pool = D_00470AA0;
+    igMemoryPool* pool = g_default_mem_pool;
     if (attr) {
         char* attrName = attr->vfunc8C(1, pool);
         igTextureList* list = _textureList;
@@ -5779,13 +5779,13 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 
 igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
-    char* name = (*attr)->vfunc8C(1, D_00470AA0);
+    char* name = (*attr)->vfunc8C(1, g_default_mem_pool);
     igRef<igTextureAttr> texture((igTextureAttr*)vfunc58(name));
     if (!texture) {
         func_00161B00(_textureList, *attr);
         texture = *attr;
     }
-    D_00470AA0->vfuncF4(name);
+    g_default_mem_pool->vfuncF4(name);
     return texture;
 }
 

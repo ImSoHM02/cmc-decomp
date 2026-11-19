@@ -5,10 +5,10 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igParticleArray.h"
 
-/* ParticleArray: meta 0x0050A9E0, size 0x5C, registered by func_003D5060.
+/* ParticleArray: meta 0x0050A9E0, size 0x5C, registered by arkRegister__13ParticleArrayFv.
    vtable 0x0046E580 (35 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x30: func_003D5F00  0x50: func_003D5EF0  0x68: func_003D5F30
+     0x30: vfunc30__13ParticleArrayFb  0x50: func_003D5EF0  0x68: vfunc68__13ParticleArrayFUiUiPif
 */
 class ParticleArray : public igParticleArray {
 public:

@@ -22,7 +22,7 @@ public:
     void *unk34;
 };
 
-extern "C" void *func_0014F420(u32 size); /* hand: rename6 */
+extern "C" void *operator_new(u32 size); /* hand: rename6 */
 extern "C" void func_0014F780(void *block);
 
 /* A growable array of object references with the list that owns it (refarray_clear clears it,

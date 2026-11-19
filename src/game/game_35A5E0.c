@@ -6,7 +6,7 @@
 #include "game/options.h"
 #include "game/stage.h"
 
-/* The board at D_005033A0 (0x500 bytes, func_0035A690 constructs it, func_0035AB40 is its
+/* The board at g_board (0x500 bytes, func_0035A690 constructs it, func_0035AB40 is its
  * deleting destructor; func_0035A5E0 recreates it).
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -159,7 +159,7 @@ typedef void (*UnkActorStep)(UnkActor *actor, s32 arg1);
 /* The objects of the table D_005055B8 (func_003A4780 is their deleting destructor). */
 typedef struct UnkObj3A4780 UnkObj3A4780;
 
-/* The board at D_005033A0 (0x500 bytes). */
+/* The board at g_board (0x500 bytes). */
 typedef struct UnkBoard {
     /* 0x000 */ u32 flags;
     /* 0x004 */ UnkSize *sizes[8];
@@ -222,9 +222,9 @@ typedef struct UnkBoard {
 
 extern "C" {
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
-void func_0030A2E0(UnkTextBuf *buf, u16 value);
+void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
-extern UnkBoard *D_005033A0;
+extern UnkBoard *g_board;
 extern void *D_005055C0;
 extern void *D_004869B8;
 extern void *g_scene;
@@ -244,12 +244,12 @@ void func_00341CB0(UnkIntList *list, s32 value);
 s32 func_00341D70(UnkIntList *list, s32 index);
 void func_003A4780(UnkObj3A4780 *obj, s32 flags);
 
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_0014F780(void *p);
 UnkIntNode *func_00341B00(UnkIntNode *node, s32 flags);
 UnkIntList *__ct__10UnkIntListFv(UnkIntList *list);
 UnkIntList *__dt__10UnkIntListFv(UnkIntList *list, s32 flags);
-void packet_put_box(UnkTextBuf *pkt, s32 x, s32 y, s32 w, s32 h);
+void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 void func_003A5010(void *p, s32 flags);
 
 void func_0035A5E0(void);
@@ -318,7 +318,7 @@ extern UnkTerrain D_00419978;
 extern UnkTerrain D_004199B0;
 UnkSize *func_003618A0(UnkSize *size, s32 flags);
 
-extern void *D_004FE0B8;
+extern void *g_pool_set;
 void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
 void func_00338EA0(UnkStageEntry *entry, s32 on);
 void func_00339030(UnkStageEntry *entry, s32 arg1);
@@ -352,16 +352,16 @@ void func_0035A5E0(void) {
     void *mem;
     UnkBoard *board;
 
-    if (D_005033A0 != NULL) {
-        func_0035AB40(D_005033A0, 1);
-        D_005033A0 = NULL;
+    if (g_board != NULL) {
+        func_0035AB40(g_board, 1);
+        g_board = NULL;
     }
-    mem = func_0014F420(0x500);
+    mem = operator_new(0x500);
     board = (UnkBoard *)mem;
     if (mem != NULL) {
         board = func_0035A690((UnkBoard *)mem);
     }
-    D_005033A0 = board;
+    g_board = board;
 }
 
 /* Deletes the board and the object at D_005055C0. */
@@ -370,8 +370,8 @@ void func_0035A640(void) {
         func_003A5010(D_005055C0, 1);
         D_005055C0 = NULL;
     }
-    func_0035AB40(D_005033A0, 1);
-    D_005033A0 = NULL;
+    func_0035AB40(g_board, 1);
+    g_board = NULL;
 }
 
 /* The board's inline constructor: clears every member and the entry table. */
@@ -521,16 +521,16 @@ void func_0035CB90(UnkBoard *board, u8 kind, s32 arg2, s32 arg3, UnkBoardData *d
     offset = data->offsets[2] + 8;
     if ((u32)((data->offsets[3] + 0xC) - offset) > 0x400) {
         p = (u8 *)data + offset;
-        D_005033A0->lists = (UnkIntList **)func_0014F420(
-            D_005033A0->sizes[0]->w * D_005033A0->sizes[0]->h * 16 * sizeof(UnkIntList *));
-        for (i = 0; i < D_005033A0->sizes[0]->w * D_005033A0->sizes[0]->h; i++) {
+        g_board->lists = (UnkIntList **)operator_new(
+            g_board->sizes[0]->w * g_board->sizes[0]->h * 16 * sizeof(UnkIntList *));
+        for (i = 0; i < g_board->sizes[0]->w * g_board->sizes[0]->h; i++) {
             for (j = 0; j < 16; j++) {
-                mem = func_0014F420(sizeof(UnkIntList));
+                mem = operator_new(sizeof(UnkIntList));
                 list = (UnkIntList *)mem;
                 if (mem != NULL) {
                     list = __ct__10UnkIntListFv((UnkIntList *)mem);
                 }
-                D_005033A0->lists[i * 16 + j] = list;
+                g_board->lists[i * 16 + j] = list;
                 while (*p != 0xFF) {
                     func_00341CB0(list, *p);
                     p++;
@@ -568,14 +568,14 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
             }
         }
     }
-    if (D_005033A0->lists != NULL) {
-        for (i = 0; i < D_005033A0->sizes[0]->w * D_005033A0->sizes[0]->h; i++) {
+    if (g_board->lists != NULL) {
+        for (i = 0; i < g_board->sizes[0]->w * g_board->sizes[0]->h; i++) {
             for (j = 0; j < 16; j++) {
-                __dt__10UnkIntListFv(D_005033A0->lists[i * 16 + j], 1);
+                __dt__10UnkIntListFv(g_board->lists[i * 16 + j], 1);
             }
         }
-        Board_free(D_005033A0->lists);
-        D_005033A0->lists = NULL;
+        Board_free(g_board->lists);
+        g_board->lists = NULL;
     }
     if (flags & 1) {
         for (i = 0; i < board->listCC.count; i++) {
@@ -597,7 +597,7 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
         stage_entry_stop(g_stage, board->unkD8);
         board->unkD8 = -1;
     }
-    for (i = 0; i < D_005033A0->idCount; i++) {
+    for (i = 0; i < g_board->idCount; i++) {
         if (Board_isValid(board, i)) {
             entry = Stage_entry(board->ids[i]);
             if (entry->unk170 != NULL) {
@@ -632,7 +632,7 @@ void func_0035CD70(UnkBoard *board, s32 flags) {
         func_00321EE0(g_scene, 0xA, board->ref5C);
         board->ref5C = NULL;
     }
-    if (D_005033A0->ref58 != NULL) {
+    if (g_board->ref58 != NULL) {
         func_00321EE0(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
@@ -702,7 +702,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035D610);
  * colours of its attached object and track. */
 #ifdef NON_MATCHING
 void func_0035DFA0(UnkBoard *board, u16 id, s32 index) {
-    UnkStageEntry *parent = Stage_entry(D_005033A0->unkD8);
+    UnkStageEntry *parent = Stage_entry(g_board->unkD8);
     UnkStageEntry *entry = g_stage->entries[index];
 
     if (func_002C4410(&entry->unk120) != NULL &&
@@ -773,7 +773,7 @@ void func_0035E1D0(UnkBoard *board, u8 *data) {
         if (start == ((s32 *)data)[i + 1] + (i + 1) * 4) {
             i = -2;
         } else {
-            mem = func_0014F420(0x58);
+            mem = operator_new(0x58);
             size = (UnkSize *)mem;
             if (mem != NULL) {
                 size = func_00360E80(mem, data + start);
@@ -782,7 +782,7 @@ void func_0035E1D0(UnkBoard *board, u8 *data) {
         }
     }
     board->size = 0;
-    board->cells = (UnkCell *)func_0014F420(
+    board->cells = (UnkCell *)operator_new(
         board->sizes[board->size]->w * board->sizes[board->size]->h * 16);
     memcpy(board->cells, board->sizes[0]->data,
            board->sizes[board->size]->w * board->sizes[board->size]->h * 16);
@@ -815,7 +815,7 @@ void func_0035E3E0(UnkBoard *board, s32 index) {
         Board_free(board->cells);
     }
     size = board->sizes[index];
-    board->cells = (UnkCell *)func_00319640(D_004FE0B8, -2, size->w * size->h * 16, 0x10);
+    board->cells = (UnkCell *)func_00319640(g_pool_set, -2, size->w * size->h * 16, 0x10);
     size = board->sizes[index];
     memcpy(board->cells, size->data, size->w * size->h * 16);
     board->size = index;
@@ -826,7 +826,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035E3E0);
 
 /* Creates grid `index` from its data. */
 void func_0035E490(UnkBoard *board, void *data, s32 index) {
-    void *mem = func_0014F420(0x58);
+    void *mem = operator_new(0x58);
     UnkSize *size = (UnkSize *)mem;
 
     if (mem != NULL) {
@@ -976,7 +976,7 @@ void func_0035ECB0(UnkBoard *board, u16 mask) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035ECB0);
 #endif
 
-/* Recreates the board's highlight objects (D_005033A0's func_003674E0): the one at 0x60 when
+/* Recreates the board's highlight objects (g_board's func_003674E0): the one at 0x60 when
  * `flags` has bit 14 or 15, then the one at 0x58, each released and re-added through
  * g_scene. */
 #ifdef NON_MATCHING
@@ -986,14 +986,14 @@ UnkObjRef func_0035ED20(UnkBoard *board, u32 flags, s32 arg3, s32 arg4) {
             func_00321EE0(g_scene, 8, board->ref60);
             board->ref60 = NULL;
         }
-        board->ref60 = func_003674E0(D_005033A0, 0x1000, 0, -1, arg4, 0.1f);
+        board->ref60 = func_003674E0(g_board, 0x1000, 0, -1, arg4, 0.1f);
         func_00321EC0(g_scene, 8, board->ref60);
     }
     if (board->ref58 != NULL) {
         func_00321EE0(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
-    board->ref58 = func_003674E0(D_005033A0, flags, 0, arg3, arg4, 0.1f);
+    board->ref58 = func_003674E0(g_board, flags, 0, arg3, arg4, 0.1f);
     func_00321EC0(g_scene, 9, board->ref58);
     return UnkObjRef();
 }
@@ -1002,7 +1002,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035ED20);
 #endif
 
 /* Clears cell flag bits 0, 4 and 6, releases the highlights at 0xB8 and 0x60, and remakes the
- * one at 0x58 when both option bits of D_00492640 are set. */
+ * one at 0x58 when both option bits of g_settings are set. */
 #ifdef NON_MATCHING
 void func_0035EFE0(UnkBoard *board) {
     UnkCell *cell = board->cells;
@@ -1015,8 +1015,8 @@ void func_0035EFE0(UnkBoard *board) {
     if (board->ref58 != NULL) {
         func_00321EE0(g_scene, 9, board->ref58);
         board->ref58 = NULL;
-        if (D_00492640.bit4 & D_00492640.bit5) {
-            board->ref58 = func_003674E0(D_005033A0, 0x20, 0, -1, 0x20000000, 0.1f);
+        if (g_settings.bit4 & g_settings.bit5) {
+            board->ref58 = func_003674E0(g_board, 0x20, 0, -1, 0x20000000, 0.1f);
             func_00321EC0(g_scene, 9, board->ref58);
         }
     }
@@ -1057,7 +1057,7 @@ void func_0035F250(UnkBoard *board, s32 show) {
             func_00321EE0(g_scene, 1, board->ref64);
             board->ref64 = NULL;
         }
-        flags = D_005033A0->flags;
+        flags = g_board->flags;
         mode = 0x20;
         if (flags & 0x40) {
             mode |= 0x600;
@@ -1068,8 +1068,8 @@ void func_0035F250(UnkBoard *board, s32 show) {
         if (flags & 0x100) {
             mode |= 0x80;
         }
-        board->ref58 = func_003674E0(D_005033A0, mode, 0, -1, 0x20000000, 0.1f);
-        board->ref64 = func_00369D30(D_005033A0, 0, 0x40000000, 0.2f);
+        board->ref58 = func_003674E0(g_board, mode, 0, -1, 0x20000000, 0.1f);
+        board->ref64 = func_00369D30(g_board, 0, 0x40000000, 0.2f);
         func_00321EC0(g_scene, 1, board->ref64);
         func_00321EC0(g_scene, kind, board->ref58);
         return;
@@ -1077,12 +1077,12 @@ void func_0035F250(UnkBoard *board, s32 show) {
     if (board->ref58 != NULL) {
         func_00321EE0(g_scene, oldKind, board->ref58);
         board->ref58 = NULL;
-        flags = D_005033A0->flags;
+        flags = g_board->flags;
         if (flags & 0x40) {
-            board->ref58 = func_003674E0(D_005033A0, 0x600, 0, -1, 0x20000000, 0.1f);
+            board->ref58 = func_003674E0(g_board, 0x600, 0, -1, 0x20000000, 0.1f);
             func_00321EC0(g_scene, kind, board->ref58);
         } else if (flags & 0x80) {
-            board->ref58 = func_003674E0(D_005033A0, 0xC0, 0, -1, 0x20000000, 0.1f);
+            board->ref58 = func_003674E0(g_board, 0xC0, 0, -1, 0x20000000, 0.1f);
             func_00321EC0(g_scene, kind, board->ref58);
         }
     }
@@ -1105,7 +1105,7 @@ void func_0035F770(UnkBoard *board) {
     s32 y;
     UnkCell *cell;
 
-    if (D_0048FDE0.vars.unk146 == 2 || D_0048FDE0.vars.unk146 == 0x17 || D_0048FDE0.vars.unk146 == 0x13 || D_0048FDE0.vars.unk146 == 0x31) {
+    if (g_battle_state.vars.unk146 == 2 || g_battle_state.vars.unk146 == 0x17 || g_battle_state.vars.unk146 == 0x13 || g_battle_state.vars.unk146 == 0x31) {
         h = board->sizes[board->size]->h;
         w = board->sizes[board->size]->w;
         for (y = 0; y < h; y++) {
@@ -1197,7 +1197,7 @@ void func_00361900(UnkSize *size, s32 arg1) {
 /* Resizes a grid to w x h, keeping the cells that still fit. */
 #ifdef NON_MATCHING
 void func_00361920(UnkSize *size, s32 w, s32 h) {
-    UnkCell *cells = (UnkCell *)func_00319640(D_004FE0B8, -2, h * (w * 16), 0x10);
+    UnkCell *cells = (UnkCell *)func_00319640(g_pool_set, -2, h * (w * 16), 0x10);
     s32 x;
     s32 y;
 
@@ -1262,12 +1262,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003631A0);
 /* Sets cell flag 0x40 on every cell of the current grid whose id func_0036BE80 counts. */
 #ifdef NON_MATCHING
 void func_00363B20(UnkActor *actor, s32 arg1) {
-    UnkCell *cell = D_005033A0->cells;
+    UnkCell *cell = g_board->cells;
     s32 i;
 
-    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
          i++) {
-        if (func_0036BE80(D_005033A0, cell->id) > 0) {
+        if (func_0036BE80(g_board, cell->id) > 0) {
             cell->flags |= 0x40;
         }
         cell++;
@@ -1285,18 +1285,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00364420);
  * func_00362380 on actor `index`; the step list is a local copy of the template D_00417150. */
 #ifdef NON_MATCHING
 void func_003646D0(u8 index) {
-    UnkActor *actor = &D_004FEA30[index];
+    UnkActor *actor = &g_board_actors[index];
     UnkActorStep1 steps[1] = { func_00362380 };
-    UnkCell *cell = D_005033A0->cells;
+    UnkCell *cell = g_board->cells;
     s32 i;
 
-    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
          i++) {
         cell->flags &= ~1;
         cell++;
     }
-    cell = D_005033A0->cells;
-    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+    cell = g_board->cells;
+    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
          i++) {
         cell->unk04 = 0xFF;
         cell->bits.bit0 = 0;
@@ -1320,13 +1320,13 @@ void func_00364D50(u8 index) {
  * level, as func_00349300 does. */
 #ifdef NON_MATCHING
 void func_00364D60(u8 index) {
-    UnkActor *actor = &D_004FEA30[index];
+    UnkActor *actor = &g_board_actors[index];
     UnkActorStep steps[1] = { func_00363BD0 };
-    UnkCell *cell = D_005033A0->cells;
+    UnkCell *cell = g_board->cells;
     s32 i;
     u16 kind;
 
-    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
          i++) {
         cell->flags &= ~0x80;
         cell++;
@@ -1347,18 +1347,18 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00364D60);
 #ifdef NON_MATCHING
 void func_00364ED0(UnkActor *actor) {
     UnkActorStep steps[2] = { func_003631A0, func_00363B20 };
-    UnkCell *cell = D_005033A0->cells;
+    UnkCell *cell = g_board->cells;
     s32 i;
     s32 x;
     s32 z;
 
-    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
          i++) {
         cell->flags &= ~0xC0;
         cell++;
     }
-    cell = D_005033A0->cells;
-    for (i = 0; i < D_005033A0->sizes[D_005033A0->size]->w * D_005033A0->sizes[D_005033A0->size]->h;
+    cell = g_board->cells;
+    for (i = 0; i < g_board->sizes[g_board->size]->w * g_board->sizes[g_board->size]->h;
          i++) {
         cell->unk04 = 0xFF;
         cell->bits.bit0 = 0;
@@ -1374,7 +1374,7 @@ void func_00364ED0(UnkActor *actor) {
     if (D_0041AB90[Actor_cardId(actor)].flags02 & 0x10) {
         x = actor->cur.pos.x / 10.0f;
         z = actor->cur.pos.z / 10.0f;
-        D_005033A0->cells[x + z * D_005033A0->sizes[D_005033A0->size]->w].flags &= ~0xC0;
+        g_board->cells[x + z * g_board->sizes[g_board->size]->w].flags &= ~0xC0;
     }
 }
 #else

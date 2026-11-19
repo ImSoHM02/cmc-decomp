@@ -307,7 +307,7 @@ extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long
 extern igMetaObjectList* D_00473BF8; /* the registered attribute metas */
 extern "C" void func_00200570(igMetaObject* meta);
 #include "alchemy/igLightAttr.h"
-extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
+extern "C" bool ig_object_is_of_type(igObject* object, igMetaObject* meta);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" const char* D_003F0408; /* the string used when a counted string is empty (hand: alch47) */
 extern const float D_004372C8[3]; /* the zero vector (hand: alch55, also alchemy_1C9820) */
@@ -376,7 +376,7 @@ extern "C" void func_0013B7C0(igDirectory* directory, const char* name);
 extern "C" bool func_00213EF0(igGraphPath* path);
 extern igIntList** D_00474028; /* hand: alch208. 9991 buckets of vertex indices, hashed by position (func_002317C0) */
 extern "C" int func_0013A770(igDataList* list, void* item, void* compare, int start); /* hand: alch208. Index of the element compare calls equal, -1 if none */
-extern "C" void* func_0014F420(size_t size);
+extern "C" void* operator_new(size_t size);
 extern igMetaField* D_00473D78;
 extern "C" int func_0020D830(igTraversal* traversal, igNode* node);
 extern "C" int func_0020D840(igTraversal* traversal, igNode* node);
@@ -444,7 +444,7 @@ extern "C" char D_0043AAC8[]; /* "empty" (hand: alch139) */
 extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const char* name);
 extern "C" int func_0015D920(igMetaObject* meta, bool recursive); /* hand: alch139 */
 extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base);
-inline bool igObject::isNotOfType(igMetaObject* meta) { return !func_00160B00(this, meta); } /* hand: isof1 */
+inline bool igObject::isNotOfType(igMetaObject* meta) { return !ig_object_is_of_type(this, meta); } /* hand: isof1 */
 inline bool igMetaObject::isNotSubclassOf(igMetaObject* base) { return !func_0015DE80(this, base); } /* hand: alch347 */
 extern "C" igMemoryPool* func_00160E30(igObject* object);
 extern "C" void func_001604D0(igObject* object, igObject* source); /* hand: alch321 */
@@ -470,7 +470,7 @@ extern igVertexArray* D_0047401C; /* hand: alch87. The vertex array func_0023108
 extern igIntList* D_00474020; /* hand: alch87. The vertex index list func_00231760 maps its keys through */
 extern "C" int func_00231080(const int* a, const int* b); /* hand: alch87. Compares two vertices attribute by attribute */
 extern igRenderPackageList* D_00473FB8; /* hand: alch84. The list igSorter::vfunc54 sorts */
-extern bool D_0046EA80; /* hand: alch84. The "useScratchPadForTraversal" registry flag */
+extern bool g_use_scratchpad_for_traversal; /* hand: alch84. The "useScratchPadForTraversal" registry flag */
 extern "C" char D_0042F108[]; /* "" for an unnamed track (hand: alch81) */
 
 /* hand: alch14. Module functions of this unit named by address; signatures read from the code. */
@@ -8754,8 +8754,8 @@ extern "C" void func_001FDFB0(igAnimationCombiner* combiner, igAnimationHierarch
         igObjectRef::release(list);
     }
     combiner->_boneInfoListBase->setCount(boneCount, sizeof(int));
-    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_animationCacheMatrixArray, combiner, boneCount, D_00470AA0);
-    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_resultQuaternionArray, combiner, boneCount, D_00470AA0);
+    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_animationCacheMatrixArray, combiner, boneCount, g_default_mem_pool);
+    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_resultQuaternionArray, combiner, boneCount, g_default_mem_pool);
     igMatrix44f* matrices = combiner->_animationCacheMatrixArray;
     for (int i = 0; i < boneCount; i++) {
         matrices->m[0][3] = 0.0f;
@@ -8772,9 +8772,9 @@ extern "C" void func_001FDFB0(igAnimationCombiner* combiner, igAnimationHierarch
         func_00160D80(combiner, combiner->_blendMatrixArray);
         combiner->_blendMatrixArray = NULL;
     }
-    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_boneMatrixArray, combiner, boneCount, D_00470AA0);
+    func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_boneMatrixArray, combiner, boneCount, g_default_mem_pool);
     if (blendCount) {
-        func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_blendMatrixArray, combiner, blendCount, D_00470AA0);
+        func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_blendMatrixArray, combiner, blendCount, g_default_mem_pool);
     }
 }
 
@@ -8799,10 +8799,10 @@ void igAnimationCombiner::vfunc40() {
         int blends = _animHierarchy->vfunc5C();
         if (bones) {
             if (!_boneMatrixArray) {
-                func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_boneMatrixArray, this, bones, D_00470AA0);
+                func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_boneMatrixArray, this, bones, g_default_mem_pool);
             }
             if (blends && !_blendMatrixArray) {
-                func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_blendMatrixArray, this, blends, D_00470AA0);
+                func_0015B640((igMemoryRefMetaField*)igAnimationCombiner_k_blendMatrixArray, this, blends, g_default_mem_pool);
             }
         }
     }
@@ -10166,7 +10166,7 @@ extern "C" bool func_00203090(igVolume* volume, igGeometry* geometry) {
     count = list->_count;
     for (i = 0; i < count; i++) {
         igAttr* attr = ((igAttr**)list->_data)[i];
-        if (func_00160B00(attr, igGeometryAttr::_Meta)) {
+        if (ig_object_is_of_type(attr, igGeometryAttr::_Meta)) {
             if (!func_00202E70(volume, (igGeometryAttr*)attr)) {
                 result = false;
             }
@@ -10203,7 +10203,7 @@ void igTransform::vfunc94(long time) {
    matrix from its starting extent and the union of the moved boxes replaces it. False when the
    object is not a transform sequence. */
 extern "C" bool func_00203220(igAABox* box, igObject* object) {
-    if (func_00160B00(object, igTransformSequence::_Meta)) {
+    if (ig_object_is_of_type(object, igTransformSequence::_Meta)) {
         igTransformSequence* sequence = (igTransformSequence*)object;
         igNewRef<igAABox> start(NULL);
         func_001D97D0(start, box);
@@ -10234,7 +10234,7 @@ extern "C" bool func_00203220(igAABox* box, igObject* object) {
 extern "C" bool func_00203400(igAABox* box, igAABox* skinnedBox, igNode* node, igNode* parent, bool useWholeAnimation, bool setBoundingBoxes, long time) {
     igVolume* existing = node->_bound;
     if (existing) {
-        if (func_00160B00(node, igPlanarShadowShader::_Meta)) {
+        if (ig_object_is_of_type(node, igPlanarShadowShader::_Meta)) {
             return false;
         }
         func_001D97D0(box, existing);
@@ -10245,7 +10245,7 @@ extern "C" bool func_00203400(igAABox* box, igAABox* skinnedBox, igNode* node, i
     igRef<igAABox> skinned(igAABox::instantiateFromPool(NULL), igTakeReference());
     skinned->makeEmpty();
     bool result = (node->_flags & 0x40) == 0x40 ? false : setBoundingBoxes;
-    if (func_00160B00(node, igGroup::_Meta)) {
+    if (ig_object_is_of_type(node, igGroup::_Meta)) {
         igGroup* group = (igGroup*)node;
         unsigned int count = 0;
         if (group->_childList) {
@@ -10255,12 +10255,12 @@ extern "C" bool func_00203400(igAABox* box, igAABox* skinnedBox, igNode* node, i
             result = func_00203400(bound, skinnedBox, ((igNode**)group->_childList->_data)[i], node, useWholeAnimation, setBoundingBoxes, time) && result;
         }
     }
-    if (func_00160B00(node, igGeometry::_Meta)) {
+    if (ig_object_is_of_type(node, igGeometry::_Meta)) {
         if (!func_00203090(bound, (igGeometry*)node)) {
             result = false;
             func_00203090(skinned, (igGeometry*)node);
         }
-    } else if (func_00160B00(node, igTransform::_Meta)) {
+    } else if (ig_object_is_of_type(node, igTransform::_Meta)) {
         igTransform* transform = (igTransform*)node;
         igTransformSource* input = transform->_transformInput;
         if (!transform->_target) {
@@ -10270,31 +10270,31 @@ extern "C" bool func_00203400(igAABox* box, igAABox* skinnedBox, igNode* node, i
             if (useWholeAnimation) {
                 if (input) {
                     bool whole = func_00203220(bound, input);
-                    if (func_00160B00(node, D_00473000)) {
-                        if (parent && func_00160B00(parent, D_00473000)) {
+                    if (ig_object_is_of_type(node, D_00473000)) {
+                        if (parent && ig_object_is_of_type(parent, D_00473000)) {
                             whole = false;
                         } else {
                             whole = false;
                         }
                     }
                     result = result && whole;
-                } else if (func_00160B00(node, D_00473000)) {
+                } else if (ig_object_is_of_type(node, D_00473000)) {
                     result = false;
                 } else {
                     func_00203180(bound, transform, 0);
                 }
-            } else if (func_00160B00(node, D_00473000)) {
+            } else if (ig_object_is_of_type(node, D_00473000)) {
                 result = false;
             } else {
                 func_00203180(bound, transform, time);
             }
         }
-    } else if (func_00160B00(node, igPlanarShadowShader::_Meta)) {
+    } else if (ig_object_is_of_type(node, igPlanarShadowShader::_Meta)) {
         if (bound->_min.x <= bound->_max.x && result) {
             node->_bound = bound;
         }
         result = false;
-    } else if (func_00160B00(node, igActor::_Meta)) {
+    } else if (ig_object_is_of_type(node, igActor::_Meta)) {
         igActor* actor = (igActor*)node;
         func_00203400(bound, skinnedBox, actor->_appearance->_skin->_skinnedGraph, node, useWholeAnimation, false, time);
         if (bound->_min.x <= bound->_max.x) {
@@ -10452,7 +10452,7 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
         func_001D9A70(&normalMatrix);
         for (j = 0; j < attrCount; j++) {
             igObject* attr = ((igObject**)(*(igDataList**)(node + 0x20))->_data)[j];
-            if (!func_00160B00(attr, igGeometryAttr::_Meta)) {
+            if (!ig_object_is_of_type(attr, igGeometryAttr::_Meta)) {
                 continue;
             }
             igVertexArray* array = ((igGeometryAttr*)attr)->_vertexArray;
@@ -12698,7 +12698,7 @@ extern "C" igObject* func_0020C600(igObject* a, igObject* b) {
         xform->_parentIdx = list->find(top);
         xform->_boneIndex = traversal->_currentBoneIndex;
         traversal->_currentBoneIndex++;
-        if (func_00160B00(transform, D_00473000)) {
+        if (ig_object_is_of_type(transform, D_00473000)) {
             if (traversal->_jointChainCount == 1) {
                 xform->_isJointChainStart = true;
             }
@@ -12820,7 +12820,7 @@ extern "C" int func_0020CCA0(igTraversal* t, igNode* node) {
     igAttrList* list = geometry->_attributes;
     for (int i = 0; i < count; i++) {
         igAttr* attr = ((igAttr**)list->_data)[i];
-        if (func_00160B00(attr, igGeometryAttr::_Meta)) {
+        if (ig_object_is_of_type(attr, igGeometryAttr::_Meta)) {
             func_00202AD0((igGeometryAttr*)attr, &amin, &amax);
             if (func_0020D820(&amin.x, 0) < *func_0020D810(&min.x, 0)) {
                 *func_0020D810(&min.x, 0) = func_0020D820(&amin.x, 0);
@@ -13334,7 +13334,7 @@ extern "C" int func_0020E680(igCompiledGraph* graph, igCompileTraversal* travers
     int count = graph->_compiledList->_count;
     for (int i = 0; i < count; i++) {
         igAttr* attr = ((igAttr**)graph->_compiledList->_data)[i];
-        if (func_00160B00(attr, igVertexBlendMatrixListAttr::_Meta)) {
+        if (ig_object_is_of_type(attr, igVertexBlendMatrixListAttr::_Meta)) {
             igBlendMatrixPaletteAttr* palette;
             igBlendListRecord* record;
             record = igBlendListRecord::instantiateFromPool(NULL);
@@ -13364,7 +13364,7 @@ extern "C" int func_0020E680(igCompiledGraph* graph, igCompileTraversal* travers
                 }
                 palette->_matrixIndices[j] = index;
             }
-        } else if (func_00160B00(attr, igBlendMatrixPaletteAttr::_Meta)) {
+        } else if (ig_object_is_of_type(attr, igBlendMatrixPaletteAttr::_Meta)) {
             igBlendListRecord* record = igBlendListRecord::instantiateFromPool(NULL);
             func_00161B00(graph->_bRecList, record);
             igObjectRef::release(record);
@@ -14492,7 +14492,7 @@ void igGeometry::vfunc64(const igMatrix44f* m) {
     unsigned int count = list->_count;
     for (unsigned int i = 0; i < count; i++) {
         igObject* item = ((igObject**)list->_data)[i];
-        if (item && func_00160B00(item, igGeometryAttr::_Meta)) {
+        if (item && ig_object_is_of_type(item, igGeometryAttr::_Meta)) {
             igGeometryAttr* attr = (igGeometryAttr*)item;
             unsigned char kind = (*attr->_vertexArray->vfunc5C() & 0xF0) >> 4;
             if (!kind) {
@@ -14906,8 +14906,8 @@ extern "C" const char D_00437958[]; /* hand: alch368, the source field's name lo
    driving that field to the factory's shader data (creating its pump info on first use). */
 extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igMetaField* field, igObject* value,
                               igDataPumpInterface* dpi) {
-    if (func_00160B00(field, igObjectRefMetaField::_Meta)) {
-        if (value && !func_00160B00(value, ((igObjectRefMetaField*)field)->_metaObject)) {
+    if (ig_object_is_of_type(field, igObjectRefMetaField::_Meta)) {
+        if (value && !ig_object_is_of_type(value, ((igObjectRefMetaField*)field)->_metaObject)) {
             return false;
         }
         func_00163050((igObjectRefMetaField*)field, object, value);
@@ -14964,7 +14964,7 @@ extern "C" void func_002194F0(igObject* owner, igObject* object, igObjectList* v
             igStringRef fieldName = func_0013D210(fieldNames, index);
             igObjectRefMetaField* field =
                 igDynamicCast<igObjectRefMetaField>(func_0015DB50(object->getMeta(), fieldName._string));
-            if (field && func_00160B00(value, field->_metaObject)) {
+            if (field && ig_object_is_of_type(value, field->_metaObject)) {
                 func_00163050(field, object, value);
             }
         }
@@ -14997,7 +14997,7 @@ extern "C" void func_002196D0(igObject* owner, igDriverDatabase* database, igObj
         if (!igIntObject::_Meta || !igIntObject::_Meta->isRegistered()) {
             igIntObject::registerClass();
         }
-        if (func_00160B00(value, igIntObject::_Meta)) {
+        if (ig_object_is_of_type(value, igIntObject::_Meta)) {
             func_0016B000(string, ((igIntObject*)value)->_value, D_0043A970);
             const char* text = string->_buffer;
             func_0013C940(database, 10, func_00163A60(map, i), text == NULL ? D_003F0408 : text);
@@ -15005,7 +15005,7 @@ extern "C" void func_002196D0(igObject* owner, igDriverDatabase* database, igObj
             if (!igFloatObject::_Meta || !igFloatObject::_Meta->isRegistered()) {
                 igFloatObject::registerClass();
             }
-            if (func_00160B00(value, igFloatObject::_Meta)) {
+            if (ig_object_is_of_type(value, igFloatObject::_Meta)) {
                 func_0016B010(string, ((igFloatObject*)value)->_value, D_0043A978);
                 const char* text = string->_buffer;
                 func_0013C940(database, 11, func_00163A60(map, i), text == NULL ? D_003F0408 : text);
@@ -15013,7 +15013,7 @@ extern "C" void func_002196D0(igObject* owner, igDriverDatabase* database, igObj
                 if (!igBoolObject::_Meta || !igBoolObject::_Meta->isRegistered()) {
                     igBoolObject::registerClass();
                 }
-                if (func_00160B00(value, igBoolObject::_Meta)) {
+                if (ig_object_is_of_type(value, igBoolObject::_Meta)) {
                     func_0016B050(string, ((igBoolObject*)value)->_value, 0);
                     const char* text = string->_buffer;
                     func_0013C940(database, 12, func_00163A60(map, i), text == NULL ? D_003F0408 : text);
@@ -15195,7 +15195,7 @@ extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const ch
     if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
         if (factory->_fileCachingMode == igShaderFactory::GLOBAL_CACHE) {
             igShaderInfo* info = (igShaderInfo*)func_001691F0(D_00470910, D_0042B208, D_00437EE8, 0);
-            if (!info || !func_00160B00(info, igShaderInfo::_Meta)) {
+            if (!info || !ig_object_is_of_type(info, igShaderInfo::_Meta)) {
                 return registry;
             }
             igIniShaderFactory* shared = (igIniShaderFactory*)func_00161F90(info->_factoryList, igIniShaderFactory_k_implementationName, name);
@@ -15208,7 +15208,7 @@ extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const ch
             cache = factory->_fileCache;
         }
         igRef<igRegistry> cached((igRegistry*)func_00163950(cache, name));
-        if (cached && func_00160B00(cached, igRegistry::_Meta)) {
+        if (cached && ig_object_is_of_type(cached, igRegistry::_Meta)) {
             loaded = cached;
         }
     }
@@ -15267,7 +15267,7 @@ extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const c
     if (factory->_fileCachingMode != igShaderFactory::NO_CACHING) {
         if (factory->_fileCachingMode == igShaderFactory::GLOBAL_CACHE) {
             igShaderInfo* info = (igShaderInfo*)func_001691F0(D_00470910, D_0042B208, D_00437EE8, 0);
-            if (!info || !func_00160B00(info, igShaderInfo::_Meta)) {
+            if (!info || !ig_object_is_of_type(info, igShaderInfo::_Meta)) {
                 return NULL;
             }
             igIniShaderFactory* shared = (igIniShaderFactory*)func_00161F90(info->_factoryList, igIniShaderFactory_k_implementationName, name);
@@ -15280,7 +15280,7 @@ extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const c
             cache = factory->_fileCache;
         }
         igObject* cached = func_00163950(cache, name);
-        if (cached && func_00160B00(cached, igStringObj::_Meta)) {
+        if (cached && ig_object_is_of_type(cached, igStringObj::_Meta)) {
             text = (igStringObj*)cached;
         }
     }
@@ -15478,7 +15478,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
     UnkGeometryAttr2* attr2;
     if (geom) {
         attr2 = NULL;
-    } else if (attr && func_00160B00(attr, D_0046EFE8)) {
+    } else if (attr && ig_object_is_of_type(attr, D_0046EFE8)) {
         attr2 = (UnkGeometryAttr2*)attr;
     } else {
         attr2 = NULL;
@@ -15705,7 +15705,7 @@ extern "C" int func_0021E480(igTraversal* t, igNode* node) {
             igObject* attr = geometry->_attributes->get(i);
             igVec3f amin;
             igVec3f amax;
-            if (func_00160B00(attr, igGeometryAttr::_Meta)) {
+            if (ig_object_is_of_type(attr, igGeometryAttr::_Meta)) {
                 unsigned int format = *((igGeometryAttr*)attr)->_vertexArray->vfunc5C();
                 if (!(unsigned char)((format & 0xF00) >> 8) && !(unsigned char)((format & 0xF0) >> 4)) {
                     found = true;
@@ -15729,7 +15729,7 @@ extern "C" int func_0021E480(igTraversal* t, igNode* node) {
                         maxZ = amax.z;
                     }
                 }
-            } else if (func_00160B00(attr, D_0046EFE8)) {
+            } else if (ig_object_is_of_type(attr, D_0046EFE8)) {
                 if (func_001A8930(func_00202E40((UnkGeometryAttr2*)attr), 5, 0)) {
                     found = true;
                     func_00202C60((UnkGeometryAttr2*)attr, &amin, &amax);
@@ -16435,7 +16435,7 @@ void func_002218E0(igMultiTextureShader* shader) {
         igAttr* a1 = data[next++];
         igAttr* a2 = data[next++];
         igAttr* a3 = data[next++];
-        if (next < all->_count && func_00160B00(data[next], D_0046EE78)) {
+        if (next < all->_count && ig_object_is_of_type(data[next], D_0046EE78)) {
             more = 1;
             total++;
             extra = ((igAttr**)all->_data)[next++];
@@ -16467,7 +16467,7 @@ void func_002218E0(igMultiTextureShader* shader) {
         igAttr* a1 = data[next++];
         igAttr* a2 = data[next++];
         igAttr* a3 = data[next++];
-        if (next < all->_count && func_00160B00(data[next], D_0046EE78)) {
+        if (next < all->_count && ig_object_is_of_type(data[next], D_0046EE78)) {
             more = 1;
             total++;
             extra = ((igAttr**)all->_data)[next++];
@@ -16500,7 +16500,7 @@ void func_002218E0(igMultiTextureShader* shader) {
                 igAttr* b1 = units[next++];
                 igAttr* b2 = units[next++];
                 igAttr* b3 = units[next++];
-                if (next < all->_count && func_00160B00(units[next], D_0046EE78)) {
+                if (next < all->_count && ig_object_is_of_type(units[next], D_0046EE78)) {
                     more = 1;
                     total++;
                     extra = ((igAttr**)all->_data)[next++];
@@ -18413,11 +18413,11 @@ igDisplayListAttr* igSorter::vfunc54(igAttrStackManager* attrStack) {
                     if (!igGeometrySetAttr::_Meta || !igGeometrySetAttr::_Meta->isRegistered()) {
                         igGeometrySetAttr::registerClass();
                     }
-                    if (!func_00160B00(attr, igGeometrySetAttr::_Meta)) {
+                    if (!ig_object_is_of_type(attr, igGeometrySetAttr::_Meta)) {
                         if (!igGeometryAttr::_Meta || !igGeometryAttr::_Meta->isRegistered()) {
                             igGeometryAttr::registerClass();
                         }
-                        if (!func_00160B00(attr, igGeometryAttr::_Meta)) {
+                        if (!ig_object_is_of_type(attr, igGeometryAttr::_Meta)) {
                             _tmpAttrs->append(attr);
                             continue;
                         }
@@ -18638,7 +18638,7 @@ igMetaObject* igStringKey::getMeta() {
 
 int igStringKey::vfunc58(igPropertyKey* other) {
     igStringKey* key;
-    if (other && func_00160B00(other, _Meta)) {
+    if (other && ig_object_is_of_type(other, _Meta)) {
         key = (igStringKey*)other;
     } else {
         key = NULL;
@@ -19567,7 +19567,7 @@ void igTraversal::vfunc20(int arg) {
 
 extern "C" void func_0022E9B0() {
     D_00473FF8 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
-    func_001668A0(D_00470908->_registry, 7, "useScratchPadForTraversal", &D_0046EA80, D_0046EA80, 1);
+    func_001668A0(D_00470908->_registry, 7, "useScratchPadForTraversal", &g_use_scratchpad_for_traversal, g_use_scratchpad_for_traversal, 1);
 }
 
 void func_0022EA10() {
@@ -19602,27 +19602,27 @@ void igTraversal::vfunc58(igNode* node) {
 }
 
 /* hand: tagref1. The traversal depth: the scratchpad stack is entered at the outermost apply. */
-extern int D_00474000;
+extern int g_traversal_depth;
 /* hand: tagref1. The game stack pointer saved while a traversal runs on the scratchpad. */
-extern long D_00474008;
+extern long g_traversal_saved_sp;
 /* hand: tagref1. The node of the running scratchpad traversal. */
-extern igNode* D_00474010;
+extern igNode* g_traversal_node;
 
 /* hand: tagref1 (ruling: orchestrator, owner delegation, 2026-11-20). Traverses node, on the
    scratchpad stack (0x70003FE0 down) when the "useScratchPadForTraversal" flag is set. */
 void igTraversal::apply(igNode* node) {
-    if (D_0046EA80) {
-        D_00474010 = node;
-        if (D_00474000 == 0) {
-            asm("sd $sp, 0(%0)\n\taddu $sp, %1, $zero" : : "r"(&D_00474008), "r"(0x70003FE0));
+    if (g_use_scratchpad_for_traversal) {
+        g_traversal_node = node;
+        if (g_traversal_depth == 0) {
+            asm("sd $sp, 0(%0)\n\taddu $sp, %1, $zero" : : "r"(&g_traversal_saved_sp), "r"(0x70003FE0));
         }
-        D_00474000++;
-        vfunc54(D_00474010);
-        func_0022EA60(this, D_00474010);
-        vfunc58(D_00474010);
-        D_00474000--;
-        if (D_00474000 == 0) {
-            asm("ld $sp, 0(%0)" : : "r"(&D_00474008));
+        g_traversal_depth++;
+        vfunc54(g_traversal_node);
+        func_0022EA60(this, g_traversal_node);
+        vfunc58(g_traversal_node);
+        g_traversal_depth--;
+        if (g_traversal_depth == 0) {
+            asm("ld $sp, 0(%0)" : : "r"(&g_traversal_saved_sp));
         }
     } else {
         vfunc54(node);
@@ -19754,7 +19754,7 @@ void igVertexArrayHelper::vfunc78(igGeometry* geometry) {
     for (unsigned int i = 0; i < count; i++) {
         igAttr* object = ((igAttr**)geometry->_attributes->_data)[i];
         igGeometryAttr* attr;
-        if (object && func_00160B00(object, igGeometryAttr::_Meta)) {
+        if (object && ig_object_is_of_type(object, igGeometryAttr::_Meta)) {
             attr = (igGeometryAttr*)object;
         } else {
             attr = NULL;
@@ -20038,7 +20038,7 @@ void igVertexArrayHelper::vfunc54(igGeometry* geometry, int limit) {
     for (int i = 0; i < count; i++) {
         igAttr* object = ((igAttr**)attributes->_data)[i];
         igGeometryAttr* attr;
-        if (object && func_00160B00(object, igGeometryAttr::_Meta)) {
+        if (object && ig_object_is_of_type(object, igGeometryAttr::_Meta)) {
             attr = (igGeometryAttr*)object;
         } else {
             attr = NULL;
@@ -20218,7 +20218,7 @@ extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va) {
     int found;
     igIntList* bucket;
     if (D_00474028 == NULL) {
-        D_00474028 = (igIntList**)func_0014F420(9991 * sizeof(igIntList*));
+        D_00474028 = (igIntList**)operator_new(9991 * sizeof(igIntList*));
         for (i = 0; i < 9991; i++) {
             D_00474028[i] = NULL;
         }
@@ -20290,7 +20290,7 @@ void igVertexArrayHelper::vfunc88(igGeometry* geometry) {
     for (int i = 0; i < attributes->_count; i++) {
         igAttr* object = ((igAttr**)attributes->_data)[i];
         igGeometryAttr* attr;
-        if (object && func_00160B00(object, igGeometryAttr::_Meta)) {
+        if (object && ig_object_is_of_type(object, igGeometryAttr::_Meta)) {
             attr = (igGeometryAttr*)object;
         } else {
             attr = NULL;
@@ -20702,7 +20702,7 @@ void igVertexArrayHelper::vfuncA0(igGeometry* geometry) {
     for (int i = 0; i < geometry->_attributes->_count; i++) {
         igAttr* object = ((igAttr**)geometry->_attributes->_data)[i];
         igGeometryAttr* attr;
-        if (object && func_00160B00(object, igGeometryAttr::_Meta)) {
+        if (object && ig_object_is_of_type(object, igGeometryAttr::_Meta)) {
             attr = (igGeometryAttr*)object;
         } else {
             attr = NULL;

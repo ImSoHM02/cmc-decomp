@@ -233,7 +233,7 @@ void func_0038D180(UnkActor *actor, s32 id, s32 mode) {
         actor->unk136 = card->attr;
     }
     if (id == 0x115) {
-        actor->unk136 = D_0048FDE0.players[actor->info->owner & 1].unk11;
+        actor->unk136 = g_battle_state.players[actor->info->owner & 1].unk11;
     }
     func_0038D4B0(actor);
     if (mode == 3) {
@@ -315,8 +315,8 @@ s32 func_0038DE80(UnkActor *actor, s32 id, s32 side, s32 scale) {
             return 0;
         }
     }
-    if (D_005033A0 != NULL) {
-        return scale * func_0036AA20(D_005033A0, (u8)id, side);
+    if (g_board != NULL) {
+        return scale * func_0036AA20(g_board, (u8)id, side);
     }
     return scale * D_004206D0[(u8)id][side];
 }
@@ -509,7 +509,7 @@ s32 func_00391660(UnkActor *actor) {
     UnkCardBase *card = &D_00417800[info->id];
 
     if (info->bits10.bit3) {
-        if (D_0048FDE0.players[info->owner].unk00 >= card->unk0A) {
+        if (g_battle_state.players[info->owner].unk00 >= card->unk0A) {
             return 1;
         }
     }
@@ -575,7 +575,7 @@ s32 func_00393150(UnkActor *actor) {
 
 #ifdef NON_MATCHING
 s32 func_00393370(UnkActor *actor) {
-    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * D_005033A0->sizes[D_005033A0->size]->w;
+    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * g_board->sizes[g_board->size]->w;
     s32 i;
     s32 j;
     s32 ok;
@@ -585,7 +585,7 @@ s32 func_00393370(UnkActor *actor) {
             if (actor->info->level >= D_00423CA0[i].level || func_00318890(0x4A6)) {
                 ok = 1;
                 for (j = 0; j < 8; j++) {
-                    s32 count = func_0036A6A0(D_005033A0, index, j) + func_0036AA70(D_005033A0, j);
+                    s32 count = func_0036A6A0(g_board, index, j) + func_0036AA70(g_board, j);
                     if (count < D_00423CA0[i].needA[j] || count < D_00423CA0[i].needB[j]) {
                         ok = 0;
                         break;
@@ -608,7 +608,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393370);
 
 #ifdef NON_MATCHING
 s32 func_00393540(UnkActor *actor) {
-    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * D_005033A0->sizes[D_005033A0->size]->w;
+    s32 index = (s32)(actor->cur.pos.x / 10.0f) + (s32)(actor->cur.pos.z / 10.0f) * g_board->sizes[g_board->size]->w;
     s32 i;
     s32 j;
     s32 ok;
@@ -619,7 +619,7 @@ s32 func_00393540(UnkActor *actor) {
                 if (func_00393B60(D_00423CA0[i].result, actor->info->owner)) {
                     ok = 1;
                     for (j = 0; j < 8; j++) {
-                        s32 count = func_0036A6A0(D_005033A0, index, j) + func_0036AA70(D_005033A0, j);
+                        s32 count = func_0036A6A0(g_board, index, j) + func_0036AA70(g_board, j);
                         if (count < D_00423CA0[i].needA[j] || count < D_00423CA0[i].needB[j]) {
                             ok = 0;
                             break;
@@ -647,7 +647,7 @@ s32 func_00393710(UnkActor *actor, s32 id, s32 percent) {
 
     id &= 0xFFFF;
     if (id == 0x115) {
-        sound = (u16)(D_0048FDE0.players[(u16)owner].unk12 + (D_0048FDE0.players[(u16)owner].unk13 * 8 + 0xC00));
+        sound = (u16)(g_battle_state.players[(u16)owner].unk12 + (g_battle_state.players[(u16)owner].unk13 * 8 + 0xC00));
         if (actor->unk138 != 0 && percent < 0x32) {
             sound = (u16)(sound + 0x80);
         }
@@ -668,7 +668,7 @@ u16 func_003937C0(UnkActor *actor, s32 id) {
 
     id &= 0xFFFF;
     if (id == 0x115) {
-        sound = D_0048FDE0.players[(u16)owner].unk12 + (D_0048FDE0.players[(u16)owner].unk13 * 8 + 0xC00);
+        sound = g_battle_state.players[(u16)owner].unk12 + (g_battle_state.players[(u16)owner].unk13 * 8 + 0xC00);
         if (actor->unk138 != 0 && (u16)(info->unk08 * 100 / actor->unk138) < 0x32) {
             sound += 0x80;
         }
@@ -744,10 +744,10 @@ s32 func_00393A40(u8 side) {
     if (side < 2) {
         actor = (UnkActor *)&temp;
         for (i = 0; i < 50; i++) {
-            if (D_0048FDE0.items[i].present && D_0048FDE0.items[i].flag1) {
-                item = &D_0048FDE0.items[i];
+            if (g_battle_state.items[i].present && g_battle_state.items[i].flag1) {
+                item = &g_battle_state.items[i];
                 actor->info->id = item->id;
-                actor->info->level = D_0048FDE0.items[i].level;
+                actor->info->level = g_battle_state.items[i].level;
                 func_0038D180(actor, item->id, 1);
                 total += actor->unk158;
             }
@@ -784,7 +784,7 @@ s32 func_00393B60(u16 id, u8 side) {
         return 1;
     }
     for (j = 0, off2 = base * 2; j < 5; j++, off2 += 2) {
-        if (!(((u8 *)&D_0048FDE0)[0xF08 + off2] & 1)) {
+        if (!(((u8 *)&g_battle_state)[0xF08 + off2] & 1)) {
             return 1;
         }
     }
@@ -902,7 +902,7 @@ void func_00396940(UnkActor *actor) {
     color[2] = 0xFF;
     color[3] = 0x80;
     if (actor->flags & 1) {
-        s32 player = D_0048FDE0.vars.side;
+        s32 player = g_battle_state.vars.side;
 
         if ((u8)player == actor->info->owner && !(actor->flags & 0x8000) && func_00396AC0(actor) == 0) {
             actor->info->bits11.bit2 = 1;
@@ -936,7 +936,7 @@ s32 func_00396AC0(UnkActor *actor) {
     if (info->bits11.bit0) {
         return 0;
     }
-    return D_0048FDE0.players[(u8)owner].unk00 >= (u16)actor->unk140;
+    return g_battle_state.players[(u8)owner].unk00 >= (u16)actor->unk140;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);
@@ -946,7 +946,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);
  * plain colour back over 30 frames; then func_003916E0(actor, 0) and info bit 1 cleared. */
 void func_00396DE0(void) {
     u8 i;
-    UnkActor *actor = D_004FEA30;
+    UnkActor *actor = g_board_actors;
 
     for (i = 0; i < 32; i++) {
         if (actor->flags & 1) {
@@ -996,7 +996,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A180);
 /* Lists the placed actors that belong to the other side of `actor`, are not card 0x115 and
  * stand on a cell with flag 0x40: their indices go to `list`, their number to `count`. */
 void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count) {
-    UnkActor *other = D_004FEA30;
+    UnkActor *other = g_board_actors;
     s32 i;
 
     *count = 0;
@@ -1004,7 +1004,7 @@ void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count) {
         if (other->flags & 1) {
             if (actor->info->owner != other->info->owner) {
                 if (other->info->id != 0x115) {
-                    UnkBoardView *board = D_005033A0;
+                    UnkBoardView *board = g_board;
                     if (board->cells[(s32)(other->cur.pos.x / 10.0f) + (s32)(other->cur.pos.z / 10.0f) * board->sizes[board->size]->w].flags & 0x40) {
                         list[(*count)++] = i;
                     }
@@ -1031,7 +1031,7 @@ s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count) {
             limit = (s16)actor->unk168;
         }
         for (i = 0; i < count; i++) {
-            UnkActor *target = &D_004FEA30[list[i]];
+            UnkActor *target = &g_board_actors[list[i]];
 
             if (owner != target->info->owner) {
                 state.damage = 0;
@@ -1134,7 +1134,7 @@ void func_0039B130(s32 index) {
 
 #ifdef NON_MATCHING
 void func_0039B190(s32 index) {
-    u8 player = D_0048FDE0.vars.side;
+    u8 player = g_battle_state.vars.side;
     UnkBattleItem *item;
 
     if ((u16)func_003189D0(0x445, 2) == 2) {
@@ -1144,7 +1144,7 @@ void func_0039B190(s32 index) {
             item->present = 0;
         }
     } else {
-        item = &D_0048FDE0.items[index];
+        item = &g_battle_state.items[index];
         if (item->present) {
             func_0039B2B0(item->sub + item->id * 5);
             item->present = 0;
@@ -1157,7 +1157,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B190);
 
 #ifdef NON_MATCHING
 void func_0039B2B0(s32 index) {
-    u8 player = D_0048FDE0.vars.side;
+    u8 player = g_battle_state.vars.side;
     UnkBattlePart *part;
 
     if ((u16)func_003189D0(0x445, 2) == 2) {
@@ -1167,7 +1167,7 @@ void func_0039B2B0(s32 index) {
             part->flag13 = 0;
         }
     } else {
-        part = &D_0048FDE0.parts[index];
+        part = &g_battle_state.parts[index];
         if (part->present) {
             part->present = 0;
         }
@@ -1182,7 +1182,7 @@ s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3) {
         UnkBattleCardBits *card;
 
         D_0048FF78[(u8)index].flags = 1;
-        card = (UnkBattleCardBits *)&D_0048FDE0.cards[(u8)index];
+        card = (UnkBattleCardBits *)&g_battle_state.cards[(u8)index];
         card->id = id;
         card->level = level;
         D_0048FF7B[(u8)index][0] = arg3;
@@ -1198,7 +1198,7 @@ s32 func_0039B390(s32 index, s32 id, s32 level, u8 arg3) {
  * flag 0x445) for card `id` and its first free part record (func_0039B770), and returns its
  * number, 50 when all are taken; card 0x115 takes only a part record and returns 50. */
 u8 func_0039B4A0(s32 id, s32 level, u8 value, s32 flag) {
-    u8 player = D_0048FDE0.vars.side;
+    u8 player = g_battle_state.vars.side;
     s32 i;
 
     if ((u16)id == 0x115) {
@@ -1227,8 +1227,8 @@ u8 func_0039B4A0(s32 id, s32 level, u8 value, s32 flag) {
     } else {
         i = 0;
         do {
-            if (!D_0048FDE0.items[i].present) {
-                UnkBattleItem *item = &D_0048FDE0.items[i];
+            if (!g_battle_state.items[i].present) {
+                UnkBattleItem *item = &g_battle_state.items[i];
 
                 item->present = 1;
                 item->flag1 = flag;
@@ -1253,12 +1253,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039B4A0);
  * takes its first. */
 s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag) {
     s32 i = 0;
-    u8 player = D_0048FDE0.vars.side;
+    u8 player = g_battle_state.vars.side;
     s32 id = (u16)card;
     s32 j;
 
     if (id == 0x115) {
-        UnkBattlePart *part = &D_0048FDE0.parts[id * 5];
+        UnkBattlePart *part = &g_battle_state.parts[id * 5];
 
         part->present = 1;
         part->flag12 = flag;
@@ -1284,8 +1284,8 @@ s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag) {
     } else {
         j = id * 5;
         do {
-            if (!D_0048FDE0.parts[j].present) {
-                UnkBattlePart *part = &D_0048FDE0.parts[j];
+            if (!g_battle_state.parts[j].present) {
+                UnkBattlePart *part = &g_battle_state.parts[j];
 
                 part->present = 1;
                 part->flag12 = flag;

@@ -128,7 +128,7 @@ UnkStageObj *instantiateFromPool__24igTextureMatrixStateAttrFP12igMemoryPool(s32
 UnkStageObj *instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(s32 pool);
 UnkStageObj *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(s32 pool);
 UnkStageRenderer *func_0011DC00(s32 pool);
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_0014F610(void *p);
 void func_0014F780(void *p);
 void func_00151B50(const char *name, void *data, s32 size);
@@ -303,7 +303,7 @@ static inline s32 UnkStage_freeSlot(UnkStage *stage) {
 
 /* A new entry with its members constructed (five copies). */
 static inline UnkStageEntry *UnkStageEntry_new(void) {
-    UnkStageEntry *entry = (UnkStageEntry *)func_0014F420(0x188);
+    UnkStageEntry *entry = (UnkStageEntry *)operator_new(0x188);
     if (entry) {
         func_00335790(entry);
         func_002AD180(&entry->node);
@@ -361,17 +361,17 @@ s32 game_objects_create(void) {
     UnkCamSlots *slots;
     void *p;
 
-    stage = (UnkStage *)func_0014F420(0x7634);
+    stage = (UnkStage *)operator_new(0x7634);
     if (stage) {
         stage = __ct__8UnkStageFv(stage);
     }
     g_stage = stage;
-    slots = (UnkCamSlots *)func_0014F420(0x1C);
+    slots = (UnkCamSlots *)operator_new(0x1C);
     if (slots) {
         slots = camera_nodes_init(slots);
     }
     g_camera_nodes = slots;
-    p = func_0014F420(0x218);
+    p = operator_new(0x218);
     if (p) {
         p = __ct__11UnkLightSetFv(p);
     }
@@ -1068,7 +1068,7 @@ s32 stage_entry_remove(UnkStage *stage, s32 slot) {
         func_00338C80(entry);
         scene_unlink(entry);
         entry->flags |= 0x400;
-        link = (UnkStageLink *)func_0014F420(0x18);
+        link = (UnkStageLink *)operator_new(0x18);
         if (link) {
             link = func_0033BC90(link, slot);
         }
@@ -1854,21 +1854,21 @@ u16 func_002AF9B0(u16 id) {
     }
     switch (id) {
     case 0xF000:
-        return D_0048FD40.regs[0].w;
+        return g_script_data.regs[0].w;
     case 0xF001:
-        return D_0048FD40.regs[1].w;
+        return g_script_data.regs[1].w;
     case 0xF002:
-        return D_0048FD40.regs[2].w;
+        return g_script_data.regs[2].w;
     case 0xF003:
-        return D_0048FD40.regs[3].w;
+        return g_script_data.regs[3].w;
     case 0xF004:
-        return D_0048FD40.regs[4].w;
+        return g_script_data.regs[4].w;
     case 0xF005:
-        return D_0048FD40.regs[5].w;
+        return g_script_data.regs[5].w;
     case 0xF006:
-        return D_0048FD40.regs[6].w;
+        return g_script_data.regs[6].w;
     case 0xF007:
-        return D_0048FD40.regs[7].w;
+        return g_script_data.regs[7].w;
     }
 }
 #else
@@ -1882,28 +1882,28 @@ void func_002AFAA0(u16 id, u16 slot) {
     if (id >= 0xE000 && id < 0xF000) {
         switch (slot) {
         case 0xF000:
-            D_0048FD40.regs[0].w = id;
+            g_script_data.regs[0].w = id;
             break;
         case 0xF001:
-            D_0048FD40.regs[1].w = id;
+            g_script_data.regs[1].w = id;
             break;
         case 0xF002:
-            D_0048FD40.regs[2].w = id;
+            g_script_data.regs[2].w = id;
             break;
         case 0xF003:
-            D_0048FD40.regs[3].w = id;
+            g_script_data.regs[3].w = id;
             break;
         case 0xF004:
-            D_0048FD40.regs[4].w = id;
+            g_script_data.regs[4].w = id;
             break;
         case 0xF005:
-            D_0048FD40.regs[5].w = id;
+            g_script_data.regs[5].w = id;
             break;
         case 0xF006:
-            D_0048FD40.regs[6].w = id;
+            g_script_data.regs[6].w = id;
             break;
         case 0xF007:
-            D_0048FD40.regs[7].w = id;
+            g_script_data.regs[7].w = id;
             break;
         }
     }

@@ -287,8 +287,8 @@ extern "C" char D_0042AD80[]; /* the reference line format (indent, name, pointe
 extern "C" void func_001602C0(igObject* object, int recurse, const char* indent); /* prints an object */
 extern "C" char D_0042AD90[]; /* the field line format (indent, name, value) */
 extern "C" char D_0046E83C; /* the default indent: a zero word in .sbss read as an empty string */
-extern "C" bool func_00160B00(igObject* object, igMetaObject* meta);
-inline bool igObject::isNotOfType(igMetaObject* meta) { return !func_00160B00(this, meta); } /* hand: isof1 */
+extern "C" bool ig_object_is_of_type(igObject* object, igMetaObject* meta);
+inline bool igObject::isNotOfType(igMetaObject* meta) { return !ig_object_is_of_type(this, meta); } /* hand: isof1 */
 extern "C" bool func_00160650(igObject* object1, igObject* object2);
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
 extern "C" bool func_00160850(igObject* object1, igObject* object2);
@@ -417,7 +417,7 @@ extern "C" igMetaEnum* func_00130AF0();
 extern "C" igMetaEnum* func_00130B50();
 extern "C" int D_003F0420;
 extern "C" int D_00470B40;
-extern "C" void* func_0014F420(size_t size);
+extern "C" void* operator_new(size_t size);
 extern "C" void func_0014F610(void* block);
 extern "C" void* func_0014F4F0(void* block, size_t size);
 extern "C" void func_0014CB20(igMetaField* field, int value);
@@ -456,7 +456,7 @@ struct igBufferNode {
     bool _empty; /* true while the whole block is free */
 };
 /* (alch262) The string block manager func_0014D040 builds: a table, the first block node, the
-   block size and the pool (func_00159600(4), else D_00470AA0) everything comes from. The node
+   block size and the pool (func_00159600(4), else g_default_mem_pool) everything comes from. The node
    list starts at _first; the names are invented. */
 struct UnkStringPool {
     UnkStringPoolTable* _table; /* 0x00 */
@@ -7997,7 +7997,7 @@ igAliasMemoryPool* igAliasMemoryPool::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igAliasMemoryPool::instantiateVtable() {
-    igAliasMemoryPool* object = new (0, D_00470AA0) igAliasMemoryPool;
+    igAliasMemoryPool* object = new (0, g_default_mem_pool) igAliasMemoryPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8116,7 +8116,7 @@ igArenaMemoryPool* igArenaMemoryPool::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igArenaMemoryPool::instantiateVtable() {
-    igArenaMemoryPool* object = new (0, D_00470AA0) igArenaMemoryPool;
+    igArenaMemoryPool* object = new (0, g_default_mem_pool) igArenaMemoryPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8213,7 +8213,7 @@ igStackMemoryPool* igStackMemoryPool::instantiateFromPool(igMemoryPool* pool) {
 }
 
 void* igStackMemoryPool::instantiateVtable() {
-    igStackMemoryPool* object = new (0, D_00470AA0) igStackMemoryPool;
+    igStackMemoryPool* object = new (0, g_default_mem_pool) igStackMemoryPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -8421,7 +8421,7 @@ extern "C" igMetaEnum* func_00131A60() {
 }
 
 void* igMallocMemoryPool::instantiateVtable() {
-    igMallocMemoryPool* object = new (0, D_00470AA0) igMallocMemoryPool;
+    igMallocMemoryPool* object = new (0, g_default_mem_pool) igMallocMemoryPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
     delete object;
     return vtable;
@@ -9867,7 +9867,7 @@ extern "C" void func_00135790(igArkCore* core) {
     }
     if (core->_unknown48) {
         core->_unknown44 = igStackMemoryPool::instantiateFromPool(NULL);
-        void* block = func_0014F420(core->_unknown48);
+        void* block = operator_new(core->_unknown48);
         memset(block, 0, core->_unknown48);
         core->_unknown44->init(block, core->_unknown48, true);
         core->_unknown44->vfunc84(core->_unknown44->vfuncA0());
@@ -10092,7 +10092,7 @@ extern "C" void func_00136880(igMetaObject* meta, int start, int end) {
     }
 }
 
-extern "C" igMemoryPool* D_00470A98;
+extern "C" igMemoryPool* g_current_mem_pool;
 extern "C" void func_00146060(const char* path);
 extern "C" __internalObjectList* func_0015DED0(igMetaObject* meta);
 extern "C" UnkStringPool* func_0014D0F0(UnkStringPool* pool, short flags);
@@ -10114,8 +10114,8 @@ extern "C" void func_00136910(igArkCore* core) {
     igMetaObject* fieldMeta;
     igMetaObject* objectMeta;
 
-    D_00470A98 = core->_unknown30;
-    D_00470AA0 = core->_unknown30;
+    g_current_mem_pool = core->_unknown30;
+    g_default_mem_pool = core->_unknown30;
     count = core->_unknown24->_count;
     for (i = 0; i < count; i++) {
         igRef<igObject>::release(core->_unknown24->_data[i]);
@@ -10162,7 +10162,7 @@ extern "C" void func_00136910(igArkCore* core) {
         data = core->_metaObjectList->_data;
         int total = core->_metaObjectList->_count;
         unsigned int size = func_0014F670(data);
-        metas = (igObject**)func_0014F420(size);
+        metas = (igObject**)operator_new(size);
         memcpy(metas, data, size);
         igRef<igObject>::release(core->_metaObjectList);
         for (j = 0; j < total; j++) {
@@ -11223,7 +11223,7 @@ int igContextExt::vfunc68(igContext* context) {
 
 extern "C" igContextExt* func_0013A2D0(igContext* context, igMetaObject* meta) {
     for (int i = 0; i < context->_pExtInstances->_count; i++) {
-        if (func_00160B00(((igObject**)context->_pExtInstances->_data)[i], meta)) {
+        if (ig_object_is_of_type(((igObject**)context->_pExtInstances->_data)[i], meta)) {
             return ((igContextExt**)context->_pExtInstances->_data)[i];
         }
     }
@@ -11720,7 +11720,7 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
     /* the game tests object again here and before func_001613B0 */
     if (object) {
         object->vfunc44();
-        if (func_00160B00(dir, igIGBFile::_Meta)) {
+        if (ig_object_is_of_type(dir, igIGBFile::_Meta)) {
             if (dir->_autoWriteFilePreProcessState == true) {
                 object->vfunc38();
             }
@@ -11786,7 +11786,7 @@ extern "C" void* func_0013C320(igObjectList* list, const char* name) {
     if (entry == NULL) {
         return NULL;
     }
-    if (func_00160B00(entry, igObjectDirEntry::_Meta)) {
+    if (ig_object_is_of_type(entry, igObjectDirEntry::_Meta)) {
         return entry->_ref;
     }
     return NULL;
@@ -11805,7 +11805,7 @@ extern "C" void func_0013C390(igDirectory* dir) {
     unsigned int count = dir->_count;
     for (unsigned int i = 0; i < count; i++) {
         igObjectDirEntry* entry = (igObjectDirEntry*)func_0013B450(dir, i);
-        if (entry && func_00160B00(entry, igObjectDirEntry::_Meta)) {
+        if (entry && ig_object_is_of_type(entry, igObjectDirEntry::_Meta)) {
             igMetaObject* meta = entry->_typeMeta;
             if (meta && meta->_abstractProxy) {
                 ((igObject*)entry->_ref)->vfunc4C(meta);
@@ -15050,9 +15050,9 @@ extern "C" igResult func_0014A9B0(igIGBFile* file) {
 
 /* Puts every pool back to the default pool. */
 void igIGBFile::vfunc30(bool reset) {
-    _temporaryMemoryPool = D_00470AA0;
-    _dataMemoryPool = D_00470AA0;
-    _objectMemoryPool = D_00470AA0;
+    _temporaryMemoryPool = g_default_mem_pool;
+    _dataMemoryPool = g_default_mem_pool;
+    _objectMemoryPool = g_default_mem_pool;
 }
 
 #ifdef NON_MATCHING
@@ -15133,19 +15133,19 @@ extern "C" igResult func_0014B0F0(igIGBFile* file) {
     int count = file->_count;
     int i;
     for (i = 0; i < count; i++) {
-        if (func_00160B00(((igObject**)file->_data)[i], igObjectDirEntry::_Meta)) {
+        if (ig_object_is_of_type(((igObject**)file->_data)[i], igObjectDirEntry::_Meta)) {
             func_0013B450(file, i)->vfunc70(file);
         }
     }
     if (file->_magicVersion < 4) {
         for (i = 0; i < count; i++) {
-            if (func_00160B00(((igObject**)file->_data)[i], igObjectDirEntry::_Meta)) {
+            if (ig_object_is_of_type(((igObject**)file->_data)[i], igObjectDirEntry::_Meta)) {
                 func_0013B450(file, i)->vfunc74(file);
             }
         }
     } else {
         for (i = 0; i < count; i++) {
-            if (func_00160B00(((igObject**)file->_data)[i], igObjectDirEntry::_Meta)) {
+            if (ig_object_is_of_type(((igObject**)file->_data)[i], igObjectDirEntry::_Meta)) {
                 igRef<igDirEntry> entry = func_0013B450(file, i);
                 entry->vfunc78(file);
             }
@@ -15540,7 +15540,7 @@ bool igInfo::vfunc54(igIGBFile* file, igObject* object) {
     igMetaObject* meta = getMeta();
     for (int i = 0; i < func_0015E070(meta); i++) {
         igMetaField* field = func_0015DB30(meta, i);
-        if (func_00160B00(field, igRefMetaField::_Meta) && *(igObject**)((char*)this + field->_offset) == object) {
+        if (ig_object_is_of_type(field, igRefMetaField::_Meta) && *(igObject**)((char*)this + field->_offset) == object) {
             func_00145B40(file, this, field->_fieldName._string, object);
             return true;
         }
@@ -15729,7 +15729,7 @@ extern "C" void* func_0014D040(void* object) {
     pool->_blockSize = 0x3FC00;
     pool->_pool = func_00159600(4);
     if (!pool->_pool) {
-        pool->_pool = D_00470AA0;
+        pool->_pool = g_default_mem_pool;
     }
     UnkStringPoolTable* table = (UnkStringPoolTable*)func_0016BCE0(sizeof(UnkStringPoolTable), pool->_pool);
     if (table) {
@@ -15785,7 +15785,7 @@ extern "C" char* func_0014D190(void* object, const char* string) {
 }
 
 extern "C" void* func_0014D240(size_t size) {
-    return func_0014F420(size);
+    return operator_new(size);
 }
 
 extern "C" void func_0014D250(void* block) {
@@ -16600,8 +16600,8 @@ extern "C" void func_0014F3E0(void* block) {
     func_00152580(block)->vfuncF4(block);
 }
 
-extern "C" void* func_0014F420(size_t size) {
-    return D_00470AA0->vfuncC4(size);
+extern "C" void* operator_new(size_t size) {
+    return g_default_mem_pool->vfuncC4(size);
 }
 
 extern "C" void* func_0014F440(size_t size, igMemoryPool* pool) {
@@ -16609,20 +16609,20 @@ extern "C" void* func_0014F440(size_t size, igMemoryPool* pool) {
 }
 
 extern "C" void* func_0014F460(size_t size, unsigned short alignment) {
-    return D_00470AA0->alloc(size, alignment);
+    return g_default_mem_pool->alloc(size, alignment);
 }
 
 extern "C" void* func_0014F490(unsigned int count, unsigned int size) {
-    return D_00470AA0->vfuncCC(count, size);
+    return g_default_mem_pool->vfuncCC(count, size);
 }
 
 extern "C" void* func_0014F4C0(unsigned int count, unsigned int size, unsigned short alignment) {
-    return D_00470AA0->vfuncD0(count, size, alignment);
+    return g_default_mem_pool->vfuncD0(count, size, alignment);
 }
 
 extern "C" void* func_0014F4F0(void* block, size_t size) {
     if (!block) {
-        return func_0014F420(size);
+        return operator_new(size);
     }
     igMemoryPool* pool = func_00152580(block);
     if (pool) {
@@ -16675,7 +16675,7 @@ extern "C" void* func_0014F6C0(void* block) {
 }
 
 extern "C" char* func_0014F730(const char* string) {
-    char* copy = (char*)func_0014F420(strlen(string) + 1);
+    char* copy = (char*)operator_new(strlen(string) + 1);
     strcpy(copy, string);
     return copy;
 }
@@ -17006,7 +17006,7 @@ extern "C" void func_00150E90(igMemoryDirEntry* entry, igMetaField* type) {
 }
 
 bool igMemoryDirEntry::vfunc98() {
-    return func_00160B00(_memType, igRefMetaField::_Meta);
+    return ig_object_is_of_type(_memType, igRefMetaField::_Meta);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEntryFP9igIGBFile);
@@ -17034,7 +17034,7 @@ void igMemoryDirEntry::vfunc94(igIGBFile* file) {
     while (done < size) {
         n = size - done;
         n = n < remaining ? n : remaining;
-        if (func_00160B00(type, igRefMetaField::_Meta)) {
+        if (ig_object_is_of_type(type, igRefMetaField::_Meta)) {
             int i;
             char* dst;
             int k = n / typeSize;
@@ -17172,7 +17172,7 @@ void igMemoryDirEntry::vfunc78(igIGBFile* file) {
     if (type->isNotOfType(igRefMetaField::_Meta) && file->_endianSwap) {
         type->vfuncC8(_ref, _memSize / type->_size);
     }
-    if (func_00160B00(type, igRefMetaField::_Meta)) {
+    if (ig_object_is_of_type(type, igRefMetaField::_Meta)) {
         int size;
         int count;
         char* data;
@@ -17183,7 +17183,7 @@ void igMemoryDirEntry::vfunc78(igIGBFile* file) {
         data = (char*)_ref;
         count = _memSize / size;
         saved = false;
-        isObjectRef = func_00160B00(type, igObjectRefMetaField::_Meta);
+        isObjectRef = ig_object_is_of_type(type, igObjectRefMetaField::_Meta);
         if (isObjectRef) {
             saved = ((igObjectRefMetaField*)type)->_refCounted;
             ((igObjectRefMetaField*)type)->_refCounted = _refCounted;
@@ -17834,7 +17834,7 @@ void igMemoryPool::vfunc134(void* block, unsigned int mask, const char* x2C, con
 }
 
 extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool);
-extern "C" igMemoryPool* D_00470A98;
+extern "C" igMemoryPool* g_current_mem_pool;
 
 extern "C" void func_00153C90(igMemoryPool* pool) {
     pool->vfunc168();
@@ -17843,8 +17843,8 @@ extern "C" void func_00153C90(igMemoryPool* pool) {
     func_0015AAC0(D_00470AB0, pool);
     pool->_countBytes._poolIndex = 0;
     D_00470AB8 = new igMemoryPoolArray;
-    D_00470A98 = pool;
-    D_00470AA0 = pool;
+    g_current_mem_pool = pool;
+    g_default_mem_pool = pool;
 }
 
 extern "C" void func_00153D40(igMemoryPool* pool) {
@@ -18132,7 +18132,7 @@ igResult igNamedPoolTable::vfunc88(int index, igMemoryPoolInfo* info) {
             info->_aliasedTo = record->_object84->_aliasedTo._string;
             igMemoryPool* pool = _records[index]._key;
             if (pool != NULL) {
-                if (func_00160B00(pool, igArenaMemoryPool::_Meta) && pool->vfuncA8()) {
+                if (ig_object_is_of_type(pool, igArenaMemoryPool::_Meta) && pool->vfuncA8()) {
                     if (((igArenaMemoryPool*)pool)->vfunc174() > pool->vfuncA8()) {
                         record->_object84->_size = ((igArenaMemoryPool*)pool)->vfunc174();
                     }
@@ -18249,7 +18249,7 @@ void igNamedPoolTable::vfunc98() {
         if (record->_key != NULL && (record->_key->_refCount & 0x7FFFFF) == 1) {
             if (record->_key->vfuncB4()) {
                 record->_key->vfunc148(NULL);
-                if (func_00160B00(record->_key, igArenaMemoryPool::_Meta)) {
+                if (ig_object_is_of_type(record->_key, igArenaMemoryPool::_Meta)) {
                     func_00170EE0((igArenaMemoryPool*)record->_key);
                 }
             }
@@ -18306,14 +18306,14 @@ void igNamedPoolTable::vfuncA0() {
     func_00159400(this);
     if (D_00470928) {
         if (strcmp(D_00470928, D_00428F20) == 0) {
-            D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
+            D_00470908->_unknown30 = new (0, g_default_mem_pool) igArenaMemoryPool;
         } else if (strcmp(D_00470928, D_004291B0) == 0) {
-            D_00470908->_unknown30 = new (0, D_00470AA0) igMallocMemoryPool;
+            D_00470908->_unknown30 = new (0, g_default_mem_pool) igMallocMemoryPool;
         } else {
-            D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
+            D_00470908->_unknown30 = new (0, g_default_mem_pool) igArenaMemoryPool;
         }
     } else {
-        D_00470908->_unknown30 = new (0, D_00470AA0) igArenaMemoryPool;
+        D_00470908->_unknown30 = new (0, g_default_mem_pool) igArenaMemoryPool;
     }
     func_00153C90(D_00470908->_unknown30);
     D_00470908->_metaObjectPool = D_00470908->_unknown30;
@@ -19454,7 +19454,7 @@ unsigned short igMemoryRefArrayMetaField::vfunc5C() {
 /* Visits the fields of every object in each of the field's memory blocks (object references
    only). */
 void igMemoryRefArrayMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
-    if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+    if (ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
         for (int i = 0; i < _num; i++) {
             igObject** memory = ((igObject***)((char*)object + _offset))[i];
             if (memory) {
@@ -19509,7 +19509,7 @@ void igMemoryRefMetaField::vfunc78(igObject* object) {
 }
 
 extern "C" void func_0015B000(igMemoryRefMetaField* field, igObject* object) {
-    if (field->_refCounted && field->_memType && func_00160B00(field->_memType, igObjectRefMetaField::_Meta)) {
+    if (field->_refCounted && field->_memType && ig_object_is_of_type(field->_memType, igObjectRefMetaField::_Meta)) {
         igObject** data = *(igObject***)((char*)object + field->_offset);
         if (data) {
             int count = func_0014F670(data) / sizeof(igObject*);
@@ -19525,7 +19525,7 @@ extern "C" void func_0015B000(igMemoryRefMetaField* field, igObject* object) {
 
 /* Releases every object in a counted object-reference block (the twin of func_0015B000). */
 extern "C" void func_0015B0B0(igMemoryRefMetaField* field, igObject* object) {
-    if (field->_refCounted && field->_memType && func_00160B00(field->_memType, igObjectRefMetaField::_Meta)) {
+    if (field->_refCounted && field->_memType && ig_object_is_of_type(field->_memType, igObjectRefMetaField::_Meta)) {
         igObject** data = *(igObject***)((char*)object + field->_offset);
         if (data) {
             int count = func_0014F670(data) / sizeof(igObject*);
@@ -19575,7 +19575,7 @@ void igMemoryRefMetaField::vfunc88(igObject* object, void* source) {
     }
     *(void**)((char*)object + _offset) = copy;
     if (_memType) {
-        if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+        if (ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
             igObject** objects = *(igObject***)((char*)source + _offset);
             igObject** copies = *(igObject***)((char*)object + _offset);
             if (objects && copies) {
@@ -19588,7 +19588,7 @@ void igMemoryRefMetaField::vfunc88(igObject* object, void* source) {
                     copies[i] = item;
                 }
             }
-        } else if (func_00160B00(_memType, igMemoryRefMetaField::_Meta)) {
+        } else if (ig_object_is_of_type(_memType, igMemoryRefMetaField::_Meta)) {
             void** blocks = *(void***)((char*)source + _offset);
             void** copies = *(void***)((char*)object + _offset);
             int count = func_0014F670(blocks) / sizeof(void*);
@@ -19635,7 +19635,7 @@ void igMemoryRefMetaField::vfunc9C(igObject* object, int recurse, const char* in
     if (recurse && memory) {
         int size = _memType->vfunc60();
         count = func_0014F670(memory) / size;
-        if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+        if (ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
             for (i = 0; i < count; i++) {
                 if (memory[i]) {
                     func_001602C0(memory[i], recurse, indent);
@@ -19648,7 +19648,7 @@ void igMemoryRefMetaField::vfunc9C(igObject* object, int recurse, const char* in
 /* Visits each object of the field's block when its element type is an object reference: slot
    0x44 on it, then func_00160930 with the visitor. */
 void igMemoryRefMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
-    if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+    if (ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
         igObject** memory = *(igObject***)((char*)object + _offset);
         if (memory) {
             int count = func_0014F670(memory) / sizeof(igObject*);
@@ -19695,7 +19695,7 @@ int igMemoryRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
     if (!memory) {
         return -1;
     }
-    if (func_00160B00(_memType, igMemoryRefMetaField::_Meta)) {
+    if (ig_object_is_of_type(_memType, igMemoryRefMetaField::_Meta)) {
         count = func_0014F670(memory) / sizeof(void*);
         int index = func_0013BF90(directory, memory, _memType, _alignmentType, 0, 0, true);
         for (int i = 0; i < count; i++) {
@@ -19705,7 +19705,7 @@ int igMemoryRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
         }
         return index;
     }
-    if (func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+    if (ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
         return func_0013BF90(directory, memory, _memType, _alignmentType, 0, 0, _refCounted);
     }
     return func_0013BF90(directory, memory, _memType, _alignmentType, 0, 0, true);
@@ -19719,7 +19719,7 @@ bool igMemoryRefMetaField::vfuncAC(igObject* object1, igObject* object2) {
 }
 
 bool igMemoryRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
-    if (!func_00160B00(_memType, igObjectRefMetaField::_Meta)) {
+    if (!ig_object_is_of_type(_memType, igObjectRefMetaField::_Meta)) {
         return vfuncB4(object1, object2);
     }
     int count;
@@ -20306,7 +20306,7 @@ igMetaObject::igMetaObject(igMetaObject* meta, int flag) : igObject(meta, flag) 
 }
 
 extern "C" igObject* func_0015D610(igMetaObject* meta) {
-    return func_0015D620(meta, D_00470AA0);
+    return func_0015D620(meta, g_default_mem_pool);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D620);
@@ -20333,10 +20333,10 @@ extern "C" igObject* func_0015D750(igMetaObject* meta, igMemoryPool* pool) {
         if (meta->_poolName._string && meta->_poolName._string[0]) {
             pool = func_00159640(meta->_poolName._string);
             if (!pool) {
-                pool = D_00470AA0;
+                pool = g_default_mem_pool;
             }
         } else {
-            pool = D_00470AA0;
+            pool = g_default_mem_pool;
         }
     }
     size = meta->_runTimeSize;
@@ -20891,13 +20891,13 @@ extern "C" void func_0015F2C0() {
 
 void* igObject::operator new(size_t size, int extra, igMemoryPool* pool) {
     if (pool == NULL) {
-        pool = D_00470AA0;
+        pool = g_default_mem_pool;
     }
     return (char*)pool->vfuncC4(size + extra) + extra;
 }
 
 void* igObject::operator new(size_t size, int extra) {
-    return (char*)D_00470AA0->vfuncC4(size + extra) + extra;
+    return (char*)g_default_mem_pool->vfuncC4(size + extra) + extra;
 }
 
 void igObject::operator delete(void* object) {
@@ -20912,7 +20912,7 @@ extern "C" igObject* func_0015F540(igMemoryPool* pool) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015F5D0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", ig_object_release);
 
 /* Calls slot 0x7C of each field the object's class adds to igObject's, when the class is
    registered or the ark core allows it. */
@@ -20968,7 +20968,7 @@ extern "C" void func_0015F8E0(igObject* object) {
     count = fields->_count;
     for (; i < count; i++) {
         igMetaField* field = (igMetaField*)fields->_data[i];
-        if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+        if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
             func_0015C5E0(field, object);
         }
     }
@@ -21060,12 +21060,12 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
         if (field->_isRunTime) {
             runTime++;
             field->vfunc74((igObject*)object);
-            if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+            if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
                 func_0015C5E0(field, (igObject*)object);
             }
         } else if (read >= ((int*)place)[2]) {
             field->vfunc74((igObject*)object);
-            if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+            if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
                 func_0015C5E0(field, (igObject*)object);
             }
         } else {
@@ -21077,7 +21077,7 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
             }
             if (i < *(short*)data + runTime) {
                 field->vfunc74((igObject*)object);
-                if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+                if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
                     func_0015C5E0(field, (igObject*)object);
                 }
                 if (endianSwap) {
@@ -21139,7 +21139,7 @@ extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaO
         igMetaField* field = func_0015DB30(meta, i);
         if (i < limit) {
             field->vfunc74((igObject*)object);
-            if (!func_00160B00(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
+            if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
                 func_0015C5E0(field, (igObject*)object);
             }
         } else {
@@ -21323,7 +21323,7 @@ extern "C" igObject* func_00160A90(igObject* object, int mode) {
     return copy;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00160B00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", ig_object_is_of_type);
 
 extern "C" void* func_00160B60(igObject* object) {
     return (char*)object - object->getMeta()->_runTimeSize;
@@ -21594,7 +21594,7 @@ extern "C" void func_00161BB0(igObjectList* list, int count) {
             if (object) {
                 object->_refCount--;
                 if ((object->_refCount & 0x7FFFFF) == 0) {
-                    func_0015F5D0(object);
+                    ig_object_release(object);
                 }
             }
         }
@@ -22449,7 +22449,7 @@ extern "C" void func_00161B00(igObjectList* list, igObject* object);
 /* Starts a service thread for the queue: func_00164A40 runs handler on each item it takes;
    the thread joins the queue's _serviceThreads once slot 0x70 starts it. */
 extern "C" igThread* func_00164AE0(igQueue* queue, igResult (*handler)(void* item), unsigned int stackSize) {
-    igQueueThreadArgs* args = (igQueueThreadArgs*)func_0014F420(sizeof(igQueueThreadArgs));
+    igQueueThreadArgs* args = (igQueueThreadArgs*)operator_new(sizeof(igQueueThreadArgs));
     args->handler = handler;
     args->queue = queue;
     igThread* thread = igThread::instantiateFromPool(func_00160E30(queue));
@@ -22664,7 +22664,7 @@ igStringRef igRefMetaField::vfuncE0(void* value, int count, int arg, const char*
         width = strlen(separator) + 5;
     }
     sprintf(format, D_0042AF38, width);
-    char* buffer = (char*)func_0014F420(count * (strlen(format) + 0x80));
+    char* buffer = (char*)operator_new(count * (strlen(format) + 0x80));
     char* place = buffer;
     for (int i = 0; i < count; i++) {
         sprintf(text, format, separator);
@@ -23683,7 +23683,7 @@ extern "C" void func_00169000(igResource* resource) {
 /* Releases and removes every IGB file from the resource's directory list, last first. */
 extern "C" void func_00169100(igResource* resource) {
     for (int i = resource->_directoryList->_count - 1; i >= 0; i--) {
-        if (func_00160B00(((igObject**)resource->_directoryList->_data)[i], igIGBFile::_Meta)) {
+        if (ig_object_is_of_type(((igObject**)resource->_directoryList->_data)[i], igIGBFile::_Meta)) {
             resource->_directoryList->removeAt(i);
         }
     }
@@ -23703,7 +23703,7 @@ extern "C" igInfo* func_001691F0(igResource* resource, const char* name, const c
     }
     int found = 0;
     for (unsigned int i = 0; i < func_0013C590(directory); i++) {
-        if (func_00160B00(func_0013B940(directory, i), meta)) {
+        if (ig_object_is_of_type(func_0013B940(directory, i), meta)) {
             if (found++ == index) {
                 return func_0013B940(directory, i);
             }
@@ -23733,7 +23733,7 @@ extern "C" igObject* func_00169420(igResource* resource, igDirectory* directory,
     if (info->getMeta()->isNotSubclassOf(field->_parentMetaObject)) {
         return NULL;
     }
-    if (func_00160B00(field, igObjectRefMetaField::_Meta)) {
+    if (ig_object_is_of_type(field, igObjectRefMetaField::_Meta)) {
         return *(igObject**)((char*)info + field->_offset);
     }
     return NULL;
@@ -23756,12 +23756,12 @@ extern "C" void func_00169540(igDirectory* directory, const char* fromName, cons
     for (int i = 0; i < count; i++) {
         igDirEntry* found = func_0013B450(directory, i);
         igObjectDirEntry* entry;
-        if (found && func_00160B00(found, igObjectDirEntry::_Meta)) {
+        if (found && ig_object_is_of_type(found, igObjectDirEntry::_Meta)) {
             entry = (igObjectDirEntry*)found;
         } else {
             entry = NULL;
         }
-        if (entry && func_00160B00((igObject*)entry->_ref, from)) {
+        if (entry && ig_object_is_of_type((igObject*)entry->_ref, from)) {
             if (!to) {
                 return;
             }
@@ -23777,7 +23777,7 @@ extern "C" void func_00169540(igDirectory* directory, const char* fromName, cons
                 }
             }
             func_0013B4D0(directory, object, created);
-            if (func_00160B00(created, igInfo::_Meta)) {
+            if (ig_object_is_of_type(created, igInfo::_Meta)) {
                 func_0013B8E0(directory, (igInfo*)(igObject*)created);
             }
         }
@@ -23807,7 +23807,7 @@ extern "C" void func_00169890(igDirectory* directory) {
     if (!found) {
         return;
     }
-    if (!func_00160B00(found, meta)) {
+    if (!ig_object_is_of_type(found, meta)) {
         return;
     }
     igMetaObject* infoMeta = func_0015E060(D_0042B218);
@@ -23860,7 +23860,7 @@ extern "C" igObject* func_00169BB0(igResource* resource, const char* name, const
     meta = func_0015E060(typeName);
     if (meta) {
         for (i = 0; i < count; i++) {
-            if (func_00160B00(func_0013B940(directory, i), meta)) {
+            if (ig_object_is_of_type(func_0013B940(directory, i), meta)) {
                 field = func_0015DB50(func_0013B940(directory, i)->getMeta(), fieldName);
                 return func_00169420(resource, directory, func_0013B940(directory, i), field);
             }
@@ -24350,7 +24350,7 @@ extern "C" void func_0016B740(int create) {
             D_00470B28 = NULL;
             semaphore->_refCount--;
             if ((semaphore->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(semaphore);
+                ig_object_release(semaphore);
             }
         }
     }
@@ -30070,13 +30070,13 @@ extern "C" char* func_00188930(const char* name, int kind) {
             func_001888A0(value);
             const char* text = value->_buffer;
             const char* folder = text == NULL ? D_003F0408 : text;
-            path = (char*)func_0014F420(strlen(folder) + strlen(name) + 2);
+            path = (char*)operator_new(strlen(folder) + strlen(name) + 2);
             sprintf(path, D_00429EB8, folder, name);
         } else if (D_00470C80) {
-            path = (char*)func_0014F420(strlen(name) + 10);
+            path = (char*)operator_new(strlen(name) + 10);
             sprintf(path, D_0042EF98, name);
         } else {
-            char* buffer = (char*)func_0014F420(strlen(name) + 0x28);
+            char* buffer = (char*)operator_new(strlen(name) + 0x28);
             const char* folders[3];
             if (kind == 1) {
                 folders[0] = D_0042EFB0;
@@ -30459,7 +30459,7 @@ void igPsx2Media::vfunc08(int arg) {
     _headAndTailBuffer = (unsigned char*)func_00160BE0(this, 0x80, 0x40);
     _commandBuffer = (unsigned char*)func_00160BE0(this, 0x90, 0x10);
     SyncDCache(_headAndTailBuffer, _headAndTailBuffer + 0x80);
-    igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)func_0014F420(sizeof(igPsx2MediaHandlePool));
+    igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)operator_new(sizeof(igPsx2MediaHandlePool));
     if (pool != NULL) {
         pool->_capacity = 8;
         pool->_freeCount = 8;
@@ -31271,7 +31271,7 @@ extern "C" igMemoryPool* func_0018BD60(int tag) {
     if (pool) {
         return pool;
     }
-    return D_00470AA0;
+    return g_default_mem_pool;
 }
 
 extern "C" void* func_0018BD90(int size, int tag) {

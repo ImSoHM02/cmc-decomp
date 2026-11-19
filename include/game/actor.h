@@ -6,7 +6,7 @@
 #include "game/placement.h"
 
 /* The battle actors (docs/game-engine.md, "Battle actors"): 32 records of 0x240 bytes at
- * D_004FEA30, one per monster on the board, each pointing to its card data (UnkActorInfo). */
+ * g_board_actors, one per monster on the board, each pointing to its card data (UnkActorInfo). */
 
 #ifdef __cplusplus
 class igObject;
@@ -45,7 +45,7 @@ typedef struct UnkTransform {
 } UnkTransform;
 
 /* The card data an actor points to at 0x130: entry `index` of the 0x28-byte records at
- * D_0048FDE0 + 0x3A0 (actor_reset). */
+ * g_battle_state + 0x3A0 (actor_reset). */
 typedef struct UnkActorInfo {
     /* 0x00 */ u16 unk00;
     /* 0x02 */ u16 id;
@@ -231,7 +231,7 @@ struct UnkActorBase {
     /* 0x210 */
 };
 
-/* One of the 32 battle actors at D_004FEA30. Its list is a member: the game's local actors
+/* One of the 32 battle actors at g_board_actors. Its list is a member: the game's local actors
  * (func_002D7320, func_002D8660) construct it after UnkActorBase, and func_002EF320 copies it
  * through UnkIntList's copy constructor. */
 struct UnkActor : UnkActorBase {
@@ -316,7 +316,7 @@ extern "C" {
 #endif
 
 /* The 32 actors. */
-extern UnkActor D_004FEA30[32];
+extern UnkActor g_board_actors[32];
 
 /* The 0x18 bytes after the actors (actors_init clears them with the actors), one object:
  * func_003ADD90 reloads `selected` after a store to the attack block. */

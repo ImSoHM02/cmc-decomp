@@ -134,12 +134,14 @@ def symbols():
 
 
 def other_symbol_names():
-    out = set()
+    """{name: address} of the generated symbol lists (not symbol_addrs.txt)."""
+    out = {}
     for f in ("functions_seed.txt", "vu1_symbols.txt", "sdk_names.txt", "alchemy_names.txt",
               "undefined_syms_auto.txt", "undefined_funcs_auto.txt"):
         p = ROOT / "config" / f
         if p.is_file():
-            out |= {m.group(1).strip('"') for m in SYM_LINE.finditer(rd(p))}
+            for m in SYM_LINE.finditer(rd(p)):
+                out.setdefault(m.group(1).strip('"'), int(m.group(2), 16))
     return out
 
 
@@ -233,7 +235,8 @@ def classify(rows, syms, texts):
         addr = address(r, syms)
         if kind == "function" and addr is not None and GAME[0] <= addr < GAME[1] and new.startswith("func_"):
             r["bad"] = "a game function's new name starts func_"
-        elif new in syms or new in others:
+        # (a generated list such as alchemy_names.txt naming the same address is no clash)
+        elif new in syms or (new in others and others[new] != addr):
             r["bad"] = f"new name {new} is already a symbol"
         elif new in words:
             r["bad"] = f"new name {new} is already a word in src/ or include/"
@@ -281,7 +284,9 @@ def update_symbol_addrs(text, rows, syms):
         if not m:
             continue
         kind = " // type:func" if m.group(1) == "func" else ""
-        add.append(f"{r['new']} = 0x{m.group(2)};{kind}")
+        line = f"{r['new']} = 0x{m.group(2)};{kind}"
+        if line not in add:  # the same row in two blocks adds one line
+            add.append(line)
     if add:
         if not text.endswith("\n"):
             text += "\n"

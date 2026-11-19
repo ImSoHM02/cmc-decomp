@@ -74,7 +74,7 @@ typedef struct UnkRenderer2 {
 } UnkRenderer2;
 
 extern UnkRenderer2 *g_scene;
-extern void *D_004FE0B8;
+extern void *g_pool_set;
 
 extern "C" igThreadManager *D_00470B30;
 
@@ -134,7 +134,7 @@ typedef struct UnkActor2 {
     /* 0x128 */ struct UnkActor2 *next;
 } UnkActor2;
 
-extern "C" void *func_0014F420(u32 size);
+extern "C" void *operator_new(u32 size);
 extern "C" void func_0014F780(void *p);
 
 /* One light (game_33D360's UnkLight, 0xA8 bytes); its destructor is func_0033E630. */
@@ -320,7 +320,7 @@ s32 func_003392E0(UnkActor2 *actor, s32 value) {
             if (old != NULL) {
                 old->_refCount--;
                 if ((old->_refCount & 0x7FFFFF) == 0) {
-                    func_0015F5D0(old);
+                    ig_object_release(old);
                 }
             }
             *slot = NULL;
@@ -329,7 +329,7 @@ s32 func_003392E0(UnkActor2 *actor, s32 value) {
             if (old != NULL) {
                 old->_refCount--;
                 if ((old->_refCount & 0x7FFFFF) == 0) {
-                    func_0015F5D0(old);
+                    ig_object_release(old);
                 }
             }
             *slot = NULL;
@@ -387,7 +387,7 @@ s32 func_00339460(UnkActor2 *actor, s32 value) {
         if (old != NULL) {
             old->_refCount--;
             if ((old->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(old);
+                ig_object_release(old);
             }
         }
         actor->unkC8 = NULL;
@@ -441,7 +441,7 @@ s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
             if (old != NULL) {
                 old->_refCount--;
                 if ((old->_refCount & 0x7FFFFF) == 0) {
-                    func_0015F5D0(old);
+                    ig_object_release(old);
                 }
             }
             actor->unkC8 = NULL;
@@ -457,7 +457,7 @@ s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
         if (old != NULL) {
             old->_refCount--;
             if ((old->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(old);
+                ig_object_release(old);
             }
         }
         actor->unkC8 = obj;
@@ -501,7 +501,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003396E0);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339770);
 
 extern "C" {
-s32 func_00160B00(igObject *object, igMetaObject *meta);
+s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_00161B00(igAttrList *list, igObject *object);
 igResult func_00161CD0(igAttrList *list, igObject *object, s32 arg);
 igObject *attrlist_find_type(igAttrSet *set, igMetaObject *meta);
@@ -515,7 +515,7 @@ void func_00339940(UnkActor2 *actor, s32 flags);
 
 /* The game's checked downcast to its blend function (meta D_00503338). */
 static inline ssBlendFunctionAttr *UnkBlend_cast(igObject *object) {
-    if (object != NULL && func_00160B00(object, D_00503338)) {
+    if (object != NULL && ig_object_is_of_type(object, D_00503338)) {
         return (ssBlendFunctionAttr *)object;
     }
     return NULL;
@@ -568,7 +568,7 @@ void func_00339940(UnkActor2 *actor, s32 flags) {
         if (old != NULL) {
             old->_refCount--;
             if ((old->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(old);
+                ig_object_release(old);
             }
         }
         function->_linkMaterial = link;
@@ -617,7 +617,7 @@ extern "C" s32 func_0033A790(UnkActor2 *actor, s32 *ids, s32 count) {
     if (actor->remap != NULL) {
         func_0014F610(actor->remap);
     }
-    actor->remap = (u16 *)func_0014F420(count * 2);
+    actor->remap = (u16 *)operator_new(count * 2);
     found = 0;
     for (i = 0; i < count; i++) {
         actor->remap[i] = func_00332D20(&g_stage->clips[actor->record])->indexOf(ids[i]);
@@ -867,13 +867,13 @@ extern "C" s32 func_0033B490(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
 
     if (actor->counter == NULL) {
         if (actor->unkFA < 0) {
-            mem = func_0014F420(0x60);
+            mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = func_00334EB0(mem, actor->unkC4, actor->unkD4);
             }
             actor->counter = (UnkCounter *)mem;
         } else {
-            mem = func_0014F420(0x60);
+            mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = func_00334EB0(mem, actor->unkC4, NULL);
             }
@@ -923,13 +923,13 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
 
     if (actor->counter == NULL) {
         if (actor->unkFA < 0) {
-            mem = func_0014F420(0x60);
+            mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = func_00334EB0(mem, actor->unkC4, actor->unkD4);
             }
             actor->counter = (UnkCounter *)mem;
         } else {
-            mem = func_0014F420(0x60);
+            mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = func_00334EB0(mem, actor->unkC4, NULL);
             }
@@ -979,7 +979,7 @@ UnkLists337 *func_00325020(UnkLists337 *lists, s32 flags);
 /* Makes the actor's lists from its scene (or unkC0 without one); if they hold anything the
  * actor gets flag 0x40000000 (func_00339940), else they are freed again. */
 extern "C" void func_0033B840(UnkActor2 *actor) {
-    void *mem = func_0014F420(0x20);
+    void *mem = operator_new(0x20);
     UnkLists337 *lists = (UnkLists337 *)mem;
 
     if (mem != NULL) {
@@ -1276,7 +1276,7 @@ void func_0033BE70(igResult *status, UnkStageJob *job) {
         if (old != NULL) {
             old->_refCount--;
             if ((old->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(old);
+                ig_object_release(old);
             }
         }
         file->ref8 = NULL;
@@ -1284,7 +1284,7 @@ void func_0033BE70(igResult *status, UnkStageJob *job) {
         if (old != NULL) {
             old->_refCount--;
             if ((old->_refCount & 0x7FFFFF) == 0) {
-                func_0015F5D0(old);
+                ig_object_release(old);
             }
         }
         file->ref4 = NULL;
@@ -1414,7 +1414,7 @@ void func_0033C380(void) {
     UnkSingleton *p;
 
     if (D_005032D0 == NULL) {
-        p = (UnkSingleton *)func_0014F420(sizeof(UnkSingleton));
+        p = (UnkSingleton *)operator_new(sizeof(UnkSingleton));
         if (p != NULL) {
             p = func_0033C4A0(p);
         }
@@ -1545,7 +1545,7 @@ extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF *rect)
         slot->depth = 0;
         break;
     }
-    pool = func_00319600(D_004FE0B8, -2);
+    pool = func_00319600(g_pool_set, -2);
     slot->image.instantiate((igMemoryPool *)pool);
     slot->image->vfunc70(source->_pfmt);
     slot->image->vfunc58(source, (s32)rect->unkC, (s32)rect->unk4, slot->width, slot->height);
@@ -1612,7 +1612,7 @@ extern "C" void func_0033D0B0(UnkTexture *set, igRef<igObjectList> cluts, u16 co
         set->clutCount = count;
         set->cluts = cluts;
         object = ((igObject **)set->cluts->_data)[0];
-        if (object != NULL && func_00160B00(object, igClut::_Meta)) {
+        if (object != NULL && ig_object_is_of_type(object, igClut::_Meta)) {
             cast = (igClut *)object;
         } else {
             cast = NULL;
@@ -1620,7 +1620,7 @@ extern "C" void func_0033D0B0(UnkTexture *set, igRef<igObjectList> cluts, u16 co
         set->clut = cast;
         set->clutHandles = (s32 *)func_0014F490(set->clutCount * 4, 1);
         current = g_scene->context;
-        if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+        if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
             psx2 = (igPsx2VisualContext *)current;
         } else {
             psx2 = NULL;
@@ -1635,7 +1635,7 @@ extern "C" void func_0033D0B0(UnkTexture *set, igRef<igObjectList> cluts, u16 co
                 set->clutHandles[i] = (s32)func_001B3BE0(context, 0x100, 1);
             }
             clut = ((igObject **)set->cluts->_data)[i];
-            if (clut == NULL || !func_00160B00(clut, igClut::_Meta)) {
+            if (clut == NULL || !ig_object_is_of_type(clut, igClut::_Meta)) {
                 clut = NULL;
             }
             func_001B3E20(context, set->clutHandles[i], (igClut *)clut);

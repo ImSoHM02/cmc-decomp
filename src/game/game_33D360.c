@@ -122,7 +122,7 @@ extern void *D_005032E8;
 int func_0015D920(igMetaObject *meta, bool recursive);
 extern igMetaObject *_Meta__19igBlendFunctionAttr;
 
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_0014F780(void *p);
 s32 anim_find_in_range(u32 start, u32 end);
 void func_0033D810(UnkSlot33D *slot);
@@ -171,7 +171,7 @@ typedef struct UnkRenderer33D {
 
 extern "C" {
 extern UnkRenderer33D *g_scene;
-s32 func_00160B00(igObject *object, igMetaObject *meta);
+s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B3A40(igPsx2VisualContext *context, int handle);
 void func_0014F610(void *p);
 void func_0033D360(UnkTexture *set);
@@ -184,7 +184,7 @@ void func_0033D360(UnkTexture *set) {
 
     if ((set->flags & 1) && (set->flags & 2)) {
         current = g_scene->context;
-        if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+        if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
             cast = (igPsx2VisualContext *)current;
         } else {
             cast = NULL;
@@ -224,7 +224,7 @@ extern "C" void func_0033D510(UnkTexture *set, igObjectList **cluts, s32 *handle
         set->flags = flags | 4;
         set->clutCount = count;
         object = ((igObject **)(*cluts)->_data)[0];
-        if (object != NULL && func_00160B00(object, igClut::_Meta)) {
+        if (object != NULL && ig_object_is_of_type(object, igClut::_Meta)) {
             cast = (igClut *)object;
         } else {
             cast = NULL;
@@ -540,7 +540,7 @@ UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
         igObject *object = ((igObject **)set->cluts->_data)[clut];
         igClut *cast;
 
-        if (object != NULL && func_00160B00(object, igClut::_Meta)) {
+        if (object != NULL && ig_object_is_of_type(object, igClut::_Meta)) {
             cast = (igClut *)object;
         } else {
             cast = NULL;
@@ -808,7 +808,7 @@ extern "C" void func_0033F3A0(UnkLight *light, UnkLight *from) {
         light->unk42 = from->unk42;
         light->unk3E = from->unk3E;
         n = light->unk3E;
-        light->entries = (UnkSlot33D *)func_001003A0(func_0014F420(n * sizeof(UnkSlot33D) + 0x10), func_0033D730,
+        light->entries = (UnkSlot33D *)func_001003A0(operator_new(n * sizeof(UnkSlot33D) + 0x10), func_0033D730,
                                                      func_0033D7B0, sizeof(UnkSlot33D), n);
         light->poseFlags |= 3;
         light->slots[0].unk4 |= 1;
@@ -882,7 +882,7 @@ extern "C" void func_0033FBD0(UnkLight *light) {
 }
 
 #ifdef NON_MATCHING
-extern f32 D_0049339C;
+extern f32 g_frame_time;
 extern "C" void func_002B04E0(UnkLight *light, s32 arg1, s32 arg2, f32 target);
 extern "C" void func_002B0540(UnkLight *light, s32 arg1, s32 arg2, f32 target);
 
@@ -931,7 +931,7 @@ extern "C" void func_0033FC60(UnkLight *light) {
                 if (light->wait <= 0.0f) {
                     light->wait = (u16)(op[1] | (op[2] << 8));
                 } else {
-                    light->wait -= D_0049339C;
+                    light->wait -= g_frame_time;
                 }
                 if (light->wait <= 0.0f) {
                     op += 3;
@@ -984,7 +984,7 @@ void func_00340030(UnkBitset *set, s32 arg1, u16 count) {
     set->unk0 = arg1;
     set->count = count;
     size = (count + 7) >> 3;
-    set->bits = (u8 *)func_0014F420(size);
+    set->bits = (u8 *)operator_new(size);
     memset(set->bits, 0, size);
 }
 

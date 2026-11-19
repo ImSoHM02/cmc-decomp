@@ -12,13 +12,13 @@ Rules:
 | `vfunc80__12igMemoryPoolFv`, `vfunc80__17igArenaMemoryPoolFv`, `vfunc80__17igAliasMemoryPoolFv`, `vfunc80__18igMallocMemoryPoolFv` | the same with `Fb` (`igResult vfunc80(bool enable)` in igMemoryPool.h and the three pool headers) | signature | igArenaMemoryPool's override reads `a2` (a bool: sets or clears `_poolOptionFlags` bit 8); `igArenaMemoryPool::vfunc70` passes the 1 it also stores in `_isActive` and is EXACT with the bool signature (`build/alch276/c4.txt`) | alch276; applied (rename8) |
 | `vfunc54__20igVertexArray2HelperFv` (0x1A92C0) | a signature with two parameters (`int* format`, `int count`); applied (rename40) as `int vfunc54(unsigned int* format, int count)`, `...FPUii` | signature | the body reads `a1` (`*a1 & 1`, `& 2` ... format bits) and `a2` (a count tested `>= 0` and passed to `func_0013A480`); the `Fv` name cannot reach them in C | alch411 |
 | `vfuncEC__20igVertexArray2HelperFv` (0x1ACBA0) | a signature with four parameters after an unused `a1` (the body reads `a2`..`a5`); applied (rename40) as `float vfuncEC(int kind, int size, bool isSigned, int shift, int index)`, `...Fiibii` (a1 is not unused: it goes to `func_001A8930` as the kind; the result is f21) | signature | the body reads argument registers the `Fv` name does not have | alch411 |
-| `D_0048FD40` | `g_script_data` | data | Script bytecode pointer: every opcode reads `D_0048FD40[D_0048FD9C]` (`func_0038B460`, `func_003A7320`) | game1 |
+| `D_0048FD40` | `g_script_data`; applied (rename.py) | data | Script bytecode pointer: every opcode reads `D_0048FD40[D_0048FD9C]` (`func_0038B460`, `func_003A7320`) | game1 |
 | `D_0048FD9C` | `g_script_pos`; applied (rename.py) | data | Script read offset, advanced by every opcode handler | game1 |
 | `D_0048FDA1` | `g_script_step`; applied (rename.py) | data | Indexes the per-step handler tables (`func_002C7CA0`, `func_002E8AE0`, `func_0038C100`) | game1 |
 | `D_0048FDE4` | `g_game_flags`; applied (rename.py) | data | 0x9A-byte bitset set, cleared and toggled by `func_003187D0`, `func_00318810`, `func_00318850` | game1 |
 | `D_00441978` | `g_bit_masks`; applied (rename.py) | data | Bytes 1, 2, 4 ... 0x80 indexed by `flag & 7` | game1 |
-| `func_003187D0` | `flag_set` | function | `g_game_flags[flag >> 3] \|= mask` | game1 |
-| `func_00318810` | `flag_clear` | function | `g_game_flags[flag >> 3] &= ~mask` | game1 |
+| `func_003187D0` | `flag_set`; applied (rename.py) | function | `g_game_flags[flag >> 3] \|= mask` | game1 |
+| `func_00318810` | `flag_clear`; applied (rename.py) | function | `g_game_flags[flag >> 3] &= ~mask` | game1 |
 | `func_00318850` | `flag_toggle`; applied (rename.py) | function | `g_game_flags[flag >> 3] ^= mask` | game1 |
 | `func_003A7320` | `script_op_jump`; applied (rename.py) | function | Adds a signed 16-bit operand to the script offset | game1 |
 | `D_00440CD8` | `g_value_type_sizes`; applied (rename.py) | data | Size per value type, read by `func_002B4DA0`'s default case | game1 |
@@ -30,10 +30,10 @@ Rules:
 | `func_002A8DB0` | `vec3_set`; applied (rename.py) | function | Stores three floats and returns the vector | game1 |
 | `func_002A8DE0` | `vec4_set`; applied (rename.py) | function | Stores four floats and returns the vector (twin `func_002B12D0`) | game1 |
 | `func_002A8AA0` | `ref_assign`; applied (rename.py) | function | Smart pointer assignment: counts the new object, releases the old | game1 |
-| `func_0015F5D0` | `ig_object_release` | function | Called when an Alchemy object's 23-bit reference count reaches 0 | game1 |
-| `func_00160B00` | `ig_object_is_of_type` | function | `(object, meta)` test before returning the object (`func_00317430`) | game1 |
-| `func_0014F420` | `operator_new` | function | Allocation before every constructor call (`func_00305A30`, `func_00305AD0`) | game1 |
-| `func_002B76A0` | `next_power_of_two` | function | `p = 1; while (p < n) p <<= 1;` | game1 |
+| `func_0015F5D0` | `ig_object_release`; applied (rename.py) | function | Called when an Alchemy object's 23-bit reference count reaches 0 | game1 |
+| `func_00160B00` | `ig_object_is_of_type`; applied (rename.py) | function | `(object, meta)` test before returning the object (`func_00317430`) | game1 |
+| `func_0014F420` | `operator_new`; applied (rename.py) | function | Allocation before every constructor call (`func_00305A30`, `func_00305AD0`) | game1 |
+| `func_002B76A0` | `next_power_of_two`; applied (rename.py) | function | `p = 1; while (p < n) p <<= 1;` | game1 |
 | `func_002AF930` | `entry_find_free_id`; applied (rename.py) | function | First id in 0xE000..0xEFFF that no entry uses | game1 |
 | `jtbl_00415500`, `jtbl_00415F00`, `jtbl_00459710` | `D_` names or step-table names | data | Handler tables the script calls through, not switch jump tables | game1 |
 | `D_004870E8`, `D_004870EC`, `D_004870EE` | (none: splat made them from address loads) | data | Fields 0x10/0x14/0x16 of `D_00486FD0.slots[0]` (`func_002B1770`-`func_002B17B0`); the C reaches them as `D_00486FD0` plus an offset, which objdiff and the build accept | game1 |
@@ -59,8 +59,8 @@ Rules:
 | `func_00370C90` | `sound_start_bank2`; applied (rename.py) | function | Allocates a handle in `D_00503A40` and plays `id` | game4 |
 | `func_00371E20` | `voice_compare_priority`; applied (rename.py) | function | `bsearch`/sort comparator: active first, byte 0x05 ascending | game4 |
 | `func_00371EB0` | `voice_compare_order`; applied (rename.py) | function | Comparator: active first, byte 0x06 descending | game4 |
-| `func_003D4F40` | `particle_module_register` | function | Queues the three particle class registrations with `func_0015E780` | game3 |
-| `func_003D4F70` | `particle_module_init` | function | Guarded one-time flag, called first by each registration | game3 |
+| `func_003D4F40` | `particle_module_register`; applied (rename.py) | function | Queues the three particle class registrations with `func_0015E780` | game3 |
+| `func_003D4F70` | `particle_module_init`; applied (rename.py) | function | Guarded one-time flag, called first by each registration | game3 |
 | `func_003D4FA0`, `func_003D5060`, `func_003D5190`, `func_003D51E0` | `ParticleArray::instantiateVtable`, `arkRegister`, `getClassMeta`, `arkRegisterFields` (static members) | function | Role names in `config/alchemy_names.txt`; the same four for `ParticleTimer` (`3D52B0`-`3D5520`) and `ParticleInfo` (`3D5760`, `3D59F0`, `3D5B30`, `3D5B90`) | game3 |
 | `func_003D55E0`, `func_003D5640`, `func_003D56A0`, `func_003D5700` | `getMetaEnum_IG_PARTICLE_TIME_TYPE`, `_ALPHA_FUNCTION`, `_ALPHA_TYPE`, `_EMITTER_TYPE` | function | `config/alchemy_names.txt` | game3 |
 | `func_003D5B80` | an `igSceneInfo` meta getter (out-of-line inline copy) | function | Returns `D_00472CE8`, igSceneInfo's meta; ParticleInfo's parent getter | game3 |
@@ -73,7 +73,7 @@ Rules:
 | `func_0030A2E0`, `func_0030A800`, `func_0030B790` | `packet_put_u16`, `packet_put_digits`, `packet_put_text` | function | Handbook 3.10 (every packet builder of `game_341B00`) | game6 |
 | `func_0030C410`, `func_0030C4F0`, `func_0030EBA0` | `font_init`, `font_delete`, `font_text_width` | function | Handbook 3.10 (`func_00343AF0`, `func_00349090`) | game6 |
 | `func_00349E60` | `packet_put_box`; applied (rename.py) | function | Handbook 3.10: a 16-pixel-cornered box from x, y, w, h | game6 |
-| `D_004FDFD0` | `g_battle_mgr` | data | Handbook 3.10 (also `func_00305A30` recreates it) | game6 |
+| `D_004FDFD0` | `g_battle_mgr`; applied (rename.py) | data | Handbook 3.10 (also `func_00305A30` recreates it) | game6 |
 | `func_0015E830` | igMetaObject register routine (`registerClass`-style static) | function | Every `arkRegister` calls it with the class's name, size, parent and callbacks; returns an igRef by value (docs/alchemy-classes.md) | alch1 |
 | `func_0015E780` | register-and-run-dependencies entry | function | Calls the function it gets, then each function in the list that function returns (`registerClass` of every class) | alch1 |
 | `func_0015D620` | `igMetaObject::createInstance(igMemoryPool*)` | function | `instantiateFromPool`: follows `_abstractProxy` of abstract classes, then creates an instance | alch1 |
@@ -88,7 +88,7 @@ Rules:
 | `func_0011F6F0`, `func_00103700` | `igObjectList::arkRegister`, `igObjectList::getStaticMeta` | function | Parent pair of the typed lists | alch1 |
 | `func_00191EC0` | `igVisualContext::registerClass` | function | igPsx2Window's dependency | alch1 |
 | `func_0018D5C0` | module init of `alchemy_18D5C0` | function | Sets the `.sbss` flag `0x46E9D0`; every `arkRegister` of the file calls it first | alch1 |
-| `D_004FEA30` | `g_board_actors` | data | 32 actors of 0x240 bytes, initialised by `func_0032D1A0`, spawned by `func_0032D420` | game5 |
+| `D_004FEA30` | `g_board_actors`; applied (rename.py) | data | 32 actors of 0x240 bytes, initialised by `func_0032D1A0`, spawned by `func_0032D420` | game5 |
 | `func_0032B1C0` | `actor_effect_add`; applied (rename.py) | function | Fills a free effect slot (0x218) with `func_0033ADA0`'s object for an id from the actor's tables | game5 |
 | `func_0032B350` | `actor_effect_remove`; applied (rename.py) | function | Finds the slot holding the id, hands it to `func_0033AEB0` and clears it | game5 |
 | `func_0032D1A0` | `actors_init`; applied (rename.py) | function | Clears the actor block and resets all 32 actors | game5 |
@@ -110,7 +110,7 @@ Rules:
 | `func_00336060` | `scene_unlink`; applied (rename.py) | function | Takes the object out of its list at 0x124/0x128 | game5 |
 | `func_003D3290`, `func_003D37F0`, `func_003D33C0`, `func_003D4D00`, `func_003D4DA0`, `func_003D4F10` | `memcard_init`, `memcard_update`, `memcard_poll_sync`, `memcard_queue`, `memcard_is_idle`, `memcard_queue_clear` | function | Handbook 3.10: module loads, `mcSync` polling, the 32-command ring | game7 |
 | `func_003D4B80`, `func_003D4E10` | `memcard_sum_write`, `memcard_sum_check` | function | 16-bit halfword sum and its complement in a file's first 4 bytes (3.10) | game7 |
-| `func_002B1F70` | `iop_load_module` | function | Retries `SifLoadModule(path, strlen(args), args)` until it succeeds | game7 |
+| `func_002B1F70` | `iop_load_module`; applied (rename.py) | function | Retries `SifLoadModule(path, strlen(args), args)` until it succeeds | game7 |
 | `D_00509930`, `D_0050A240`, `D_00424E60` | `g_save_image`, `g_memcard_buffer`, `g_memcard_handlers` | data | The 0x908-byte save image, the 0x7940-byte file buffer, the 13 command handlers (3.10) | game7 |
 | `func_003C6EB0` | `board_square_colour`; applied (rename.py) | function | 1 or -1 in a checkerboard over x 1-9, y 4-13; 0 off the board | game7 |
 | `func_0028EBE8` | `padInfoMode` | function | libpad call `(port, slot, term, offset)`: term 1 gives the current id, 2 the extended id (`igPsx2Controller::update`) | alch2 |
@@ -122,7 +122,7 @@ Rules:
 | `func_00161B00` | (igObjectList append) | function | `(list, object)`: adds a controller to `_controllers`, a device to `_devices` | alch2 |
 | `func_0014F610` | (block free) | function | frees the pad DMA buffer from `func_0014F460(0x100, 0x40)` | alch2 |
 | `D_00470A60` | (the counted-string pool) | data | created on first use by `igStringRef::operator=` (`0x14D240(0x10)`, `0x14D040`), passed to `0x14D190` | alch2 |
-| `D_005033A0` | `g_board` | data | the board object: recreated by `func_0035A5E0`, used by every function of `game_35A5E0` | game9 |
+| `D_005033A0` | `g_board`; applied (rename.py) | data | the board object: recreated by `func_0035A5E0`, used by every function of `game_35A5E0` | game9 |
 | `func_0035A690` | `Board_ctor` | function | the board's inline constructor (0x500 bytes, called after `func_0014F420(0x500)`) | game9 |
 | `func_0035AB40` | `Board_dtor` | function | deleting destructor: `func_0035CD70(board, 1)`, the members' destructors, `func_0014F780` | game9 |
 | `func_0035CD70` | `Board_clear` | function | releases the board's lists, entries, grids and references | game9 |
@@ -197,9 +197,9 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_0031FDC0` | `scene_draw_command`; applied (rename.py) | function | Applies a command's blend, texture and draws its primitives | game10 |
 | `func_00322760` | `scene_new_vertex_array`; applied (rename.py) | function | `igVertexArray::instantiateFromPool` with a format from four flag bits | game10 |
 | `func_00322BC0` | `sprite_set_size`; applied (rename.py) | function | Corners, centre and power-of-two texture size from a width and height | game10 |
-| `D_004FE0B8` | `g_pool_set` | data | Four memory pools and a default; `func_003196A0` makes one current (`D_00470A98`) | game11 |
-| `D_00470A98` | `g_current_mem_pool` | data | Printed as `currentMemPool` by `func_00318DD0`; set by `func_003196A0` | game11 |
-| `D_00470AA0` | `g_default_mem_pool` | data | Printed as `defaultMemPool` by `func_00318DD0`; stored as the pool set's default by `func_00318E30` | game11 |
+| `D_004FE0B8` | `g_pool_set`; applied (rename.py) | data | Four memory pools and a default; `func_003196A0` makes one current (`D_00470A98`) | game11 |
+| `D_00470A98` | `g_current_mem_pool`; applied (rename.py) | data | Printed as `currentMemPool` by `func_00318DD0`; set by `func_003196A0` | game11 |
+| `D_00470AA0` | `g_default_mem_pool`; applied (rename.py) | data | Printed as `defaultMemPool` by `func_00318DD0`; stored as the pool set's default by `func_00318E30` | game11 |
 | `func_00319A60` | `image_load`; applied (rename.py) | function | Dispatches on `q_`/`Q_`, `BM` and PNG magic to the loaders | game11 |
 | `func_0031A830` | `image_load_bmp`; applied (rename.py) | function | Called for the `BM` magic | game11 |
 | `func_003182B0` | `scene_prefix_textures`; applied (rename.py) | function | Its warning string `>> prefixTextures : warning : igSceneInfo is NULL` | game11 |
@@ -222,14 +222,14 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `D_0048FD90` | `g_script_step` | data | `u16` step of the battle opcodes' multi-step handlers (`func_002F9890`, `func_002F9B30`, `func_002FA000`) | game13 |
 | `D_0048FD98` | `g_script_timer`; applied (rename.py) | data | `f32` set, tested and randomised by `func_002FB390`-`func_002FB520` | game13 |
 | `D_004935B0` | `g_script_vars`; applied (rename.py) | data | `s32 *` script variables (`func_002FAE70`) | game13 |
-| `D_00493370` | `g_script_options` | data | Bit fields that skip waits and message text (handbook 3.1) | game13 |
-| `func_0030A0A0` | `script_resolve_ref` | function | Turns an object-reference byte into an id, 0xF0-0xF7 through `D_0048FDB4`-`D_0048FDD0` | game13 |
+| `D_00493370` | `g_script_options`; applied (rename.py) | data | Bit fields that skip waits and message text (handbook 3.1) | game13 |
+| `func_0030A0A0` | `script_resolve_ref`; applied (rename.py) | function | Turns an object-reference byte into an id, 0xF0-0xF7 through `D_0048FDB4`-`D_0048FDD0` | game13 |
 | `func_002F9B00`, `func_002FA6D0`, `func_002FB070`, `func_002FB5F0`, `func_002FBB20`, `func_002FBD00` | `script_op_msg`, `script_op_side`, `script_op_timer`, `script_op_text`, `script_op_options`, `script_op_fade` | function | Sub-opcode dispatchers by `D_0048FDA1` (handbook 3.1) | game13 |
 | `func_002FB390`, `func_002FB3E0`, `func_002FB520` | `script_timer_set`, `script_timer_wait`, `script_timer_random` | function | The timer handlers | game13 |
 | `func_0030A220`, `func_0030A2A0`, `func_0030A2E0`, `func_0030A320` | `text_buf_init`, `text_buf_clear`, `text_buf_add_u16`, `text_buf_add_u32` | function | The 0x1210-byte text buffers of the battle manager (handbook 3.1) | game13 |
-| `func_002B75F0` | `rand_n` | function | Random number below its argument (`func_002FB520`) | game13 |
+| `func_002B75F0` | `rand_n`; applied (rename.py) | function | Random number below its argument (`func_002FB520`) | game13 |
 | `D_0049BD90`, `D_0049BD87`, `D_0049BD8C` | `g_cmd_ring`, `g_cmd_count`, `g_cmd_read` | data | Ring of 64 queued command words (`func_002FA000`) | game13 |
-| `func_0030BEF0` | `msg_get` | function | Returns message `n` of a group through its self-relative offset table, with the size to message `n + 1` | game14 |
+| `func_0030BEF0` | `msg_get`; applied (rename.py) | function | Returns message `n` of a group through its self-relative offset table, with the size to message `n + 1` | game14 |
 | `func_0030F7B0` | `textline_compile` | function | Compiles message bytes (control codes 0x10-0x18, the 0x16 random choice, the 0x17 flag branch) into a 0x404-byte line, returns its length | game14 |
 | `func_0030A380` | `textbuf_put_number` | function | Writes a 64-bit value in decimal glyphs (`__umoddi3`/`__udivdi3` by 10) with width and padding flags | game14 |
 | `func_0030A2E0` | `textbuf_put_u16` | function | Appends two bytes, low first, at the write position 0x04 | game14 |
@@ -247,8 +247,8 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_00316080` | `attrlist_remove_type`; applied (rename.py) | function | Removes the first attribute whose `getMeta()` is the given meta | game14 |
 | `func_00316140` | `attrlist_find_type`; applied (rename.py) | function | Returns the first attribute whose `getMeta()` is the given meta | game14 |
 | `D_0048FD94` | `g_script_wait`; applied (rename.py) | data | `f32` wait timer of the timed-wait opcodes, counted down by `D_0049339C` (`func_002DFBE0`, `func_002DFDE0`, `func_002DFF50`) | game15 |
-| `D_0049339C` | `g_frame_time` | data | `f32` subtracted from every timer each frame (`func_002DFDE0`, `func_002FB3E0`) | game15 |
-| `D_00486810` | `g_pad` | data | Pad state pointer: buttons held at 0x100, pressed at 0x102 (`func_002DFD00`, `func_002DFD70`, `func_002DFED0`) | game15 |
+| `D_0049339C` | `g_frame_time`; applied (rename.py) | data | `f32` subtracted from every timer each frame (`func_002DFDE0`, `func_002FB3E0`) | game15 |
+| `D_00486810` | `g_pad`; applied (rename.py) | data | Pad state pointer: buttons held at 0x100, pressed at 0x102 (`func_002DFD00`, `func_002DFD70`, `func_002DFED0`) | game15 |
 | `D_0048FF2F` | `g_battle_turn`; applied (rename.py) | data | Turn number: cleared by `func_002E0110`, counted up to 99 by `func_002E0230`, compared by `func_002E0310`/`func_002E0540` | game15 |
 | `D_0048FF30` | `g_battle_player`; applied (rename.py) | data | Current player: cleared by `func_002E0110`, incremented by `func_002E02F0`, indexes the 0x54-byte player records (`func_002E06D0`, `func_002E2230`) | game15 |
 | `D_004FE0E0`, `D_004FE0E4` | `g_attacker`, `g_target` | data | Set by `func_002E1080` from two actor codes and passed to `func_0032C250`/`func_0032C290` | game15 |
@@ -258,7 +258,7 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002E0230` | `battle_script_end_turn`; applied (rename.py) | function | Counts every actor's 0x1F5 down and the turn up (to 99) | game15 |
 | `func_002E1080` | `battle_script_attack`; applied (rename.py) | function | Sets attacker, target and attack id and starts the side states (`func_0032C250`, `func_0032C290`) | game15 |
 | `D_004FE10C`, `D_004FE128` | `g_attacker_state`, `g_target_state` | data | The two `UnkSlotState` blocks `func_002E1080` passes to `func_0032C250`/`func_0032C290` with the attacker and the target (`include/game/battle.h`) | types3 |
-| `D_0048FDE0` | `g_battle_state` | data | `UnkBattleState`: game flags from 0x04, the actors' card records from 0x3A0, the player records from 0x8C8, the AI settings from 0x948 | types3 |
+| `D_0048FDE0` | `g_battle_state`; applied (rename.py) | data | `UnkBattleState`: game flags from 0x04, the actors' card records from 0x3A0, the player records from 0x8C8, the AI settings from 0x948 | types3 |
 | `UnkSlotState` | `AttackState` | type | Damage at 0x06 computed by `func_0032B620`, hit bits at 0x14 set by `func_0032C2A0` | types3 |
 | `func_00305E80` | `battle_mgr_get_panel`; applied (rename.py) | function | Returns the text panel (`UnkBattlePanel`, the 0x1A64-byte text window) for an object of the manager (`func_00341E40` and the other side handlers of `game_341B00`) | types3 |
 | `vfunc58__6igAttr...` (slot 0x58 of igAttr and subclasses) | `apply` | function | Applies the attribute to the visual context: every override calls the matching context setter with its fields | alch5 |
@@ -295,8 +295,8 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_002DE5B0` | `script_jump_table`; applied (rename.py) | function | Called with an entry index and the opcode's length by every table jump (`func_002F5FA0(value - low, 7)`, `func_002F6210`, `func_002F5D50(0, 9)`, `func_002D02F0`) | game16 |
 | `func_002DEC90` | `event_window_open`; applied (rename.py) | function | Opens window `id` with a script text (`func_002F66A0`, `func_002F69B0`) | game16 |
 | `func_002DEDC0` | `event_window_close`; applied (rename.py) | function | Called on a window id the opcodes found open (`func_002F6930`, `func_002F6BF0`) | game16 |
-| `func_002FE590` | `sound_queue_command` | function | Takes 32-bit sound commands whose top byte is the kind (song, volume, tempo, sound, voice; `func_002F6E00`-`func_002F82B0`) | game16 |
-| `func_002FE610` | `sound_queue_free` | function | Opcodes wait until it is at least 5 before a song (four commands) and above 0 before a sound | game16 |
+| `func_002FE590` | `sound_queue_command`; applied (rename.py) | function | Takes 32-bit sound commands whose top byte is the kind (song, volume, tempo, sound, voice; `func_002F6E00`-`func_002F82B0`) | game16 |
+| `func_002FE610` | `sound_queue_free`; applied (rename.py) | function | Opcodes wait until it is at least 5 before a song (four commands) and above 0 before a sound | game16 |
 | `D_0049C02A` | `g_sound_channels`; applied (rename.py) | data | Five `u16` sound ids, bit 15 a streamed sound (`func_002F7D60`, `func_002F7E50`, `func_002F8020`) | game16 |
 | `D_0048FF40` | `g_current_song`; applied (rename.py) | data | the group in the high byte and the song in the low byte, stored when a song starts (`func_002F6E00`, `func_002F82B0`) | game16 |
 | `func_002F59A0` | `script_op_var_arith`; applied (rename.py) | function | Adds, subtracts, multiplies, divides or masks a script variable by an operand (operation byte `D_0048FDA3`) | game16 |
@@ -313,7 +313,7 @@ The twins' mangled role names (alch1 ruling) and the `_Meta__`/`__vt__`/`__ct__`
 | `func_001A4290` | file-name extension finder | function | last `.` of the name or NULL; igClut 0x54 compares the result with a string | alch8 |
 | `func_001B34C0` | `igPsx2VisualContext` hardware-scissor update | function | called after the scissor box or type changes (0x2E4, 0x2EC) | alch8 |
 | `D_004877F0` | `g_camera_nodes`; applied (rename.py) | data | Six camera nodes and the current one's number at 0x18 (`UnkCamSlots`; `func_002AB7A0` makes it, `func_002B4AB0` returns a node) | types4 |
-| `D_00492640` | `g_settings` | data | Settings bits: bit 0 the stereo bit of sound command 0x15, bit 1 the voice opcodes' switch (`func_002F80B0`, `func_002F75E0`) | types4 |
+| `D_00492640` | `g_settings`; applied (rename.py) | data | Settings bits: bit 0 the stereo bit of sound command 0x15, bit 1 the voice opcodes' switch (`func_002F80B0`, `func_002F75E0`) | types4 |
 | `func_002B4960` | `camera_nodes_init`; applied (rename.py) | function | Clears the six node slots and sets the current number to 0xFFFF | types4 |
 | `func_002B4AB0` | `camera_nodes_get`; applied (rename.py) | function | Returns node `index` of the six, NULL from 6 | types4 |
 | `func_002B4B50` | `camera_nodes_find`; applied (rename.py) | function | Returns the slot holding a node, or -1 | types4 |

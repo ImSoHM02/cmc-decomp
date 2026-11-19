@@ -8,7 +8,7 @@
 
 /* The battle's shared state (docs/game-engine.md, "Event scripts" and "Battle actors"): the
  * attack in progress (attacker D_004FE0E0, target D_004FE0E4, a state block per side at
- * D_004FE10C/D_004FE128, the flags g_attack_flags) and the battle state block at D_0048FDE0. */
+ * D_004FE10C/D_004FE128, the flags g_attack_flags) and the battle state block at g_battle_state. */
 
 /* A side's attack state (0x1C bytes): D_004FE10C for the attacker and D_004FE128 for the target.
  * func_0032B620 computes an attack into it (the damage at 0x06), func_0032BFF0 and
@@ -72,7 +72,7 @@ typedef struct UnkPlayer {
     /* 0x14 */ u8 unk14;
     /* 0x15 */ u8 unk15; /* a count func_0039F910 raises up to a limit of D_00417640 */
     /* 0x16 */ char pad16[2];
-    /* 0x18 */ f32 unk18; /* a timer: func_0039F910 adds the frame time D_0049339C */
+    /* 0x18 */ f32 unk18; /* a timer: func_0039F910 adds the frame time g_frame_time */
     /* 0x1C */ UnkPlayerBits bits1C;
     /* 0x1D */ u8 unk1D;
     /* 0x1E */ s16 unk1E;
@@ -134,7 +134,7 @@ typedef struct UnkBattlePart {
     /* 0x0 */ u16 unk0_14 : 2;
 } UnkBattlePart;
 
-/* A duelist record of the battle state block (0x54 bytes from D_0048FDE0 + 0x8A0, split name
+/* A duelist record of the battle state block (0x54 bytes from g_battle_state + 0x8A0, split name
  * D_00490680; func_002F1650 clears both with 0xA8 bytes and writes them field by field). From
  * 0x28 on it is UnkPlayer: the code reads the points and the rest through the `players` view
  * at 0x8C8 + side * 0x54, and the names through this one (game_341B00, game_34A070). */
@@ -204,7 +204,7 @@ typedef struct UnkBattleVars {
     /* 0x0194 */ char pad0194[4];
 } UnkBattleVars;
 
-/* The battle state block at D_0048FDE0 (0x2868 bytes): the head (`vars`, game flags from
+/* The battle state block at g_battle_state (0x2868 bytes): the head (`vars`, game flags from
  * 0x04), the actors' card records from 0x3A0, the two duelist records (UnkDuelist) from 0x8A0
  * and 400 8-byte records from 0x19F8 (battle_script_begin clears them). The code indexes the
  * duelists two ways: their names from 0x8A0 (D_00490680) and everything else from 0x8C8 +
@@ -316,7 +316,7 @@ typedef struct UnkBattleCursor {
     /* 0x0C */ u16 unk0C; /* func_003B1B10 copies value here after each move */
 } UnkBattleCursor;
 
-/* The 0x3A88-byte battle manager at D_004FDFD0 (game_300F70). */
+/* The 0x3A88-byte battle manager at g_battle_mgr (game_300F70). */
 typedef struct UnkBattleMgr {
     /* 0x0000 */ UnkBattleObj *objs[84];
     /* 0x0150 */ UnkBattleSide *sides[3];
@@ -327,18 +327,18 @@ typedef struct UnkBattleMgr {
     /* 0x0170 */ char pad0170[0x14];
     /* 0x0184 */ UnkBattleSide *side184; /* func_0037BC20's three-way settings cursor */
     /* 0x0188 */ char pad0188[0x36FC];
-    /* 0x3884 */ UnkMsgTable *msgs;
-    /* 0x3888 */ UnkTextBuf *texts[64];
-    /* 0x3988 */ UnkTextBuf *texts2[64];
+    /* 0x3884 */ MsgTable *msgs;
+    /* 0x3888 */ MsgBuf *texts[64];
+    /* 0x3988 */ MsgBuf *texts2[64];
 } UnkBattleMgr;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-extern UnkBattleMgr *D_004FDFD0;
+extern UnkBattleMgr *g_battle_mgr;
 
-extern UnkBattleState D_0048FDE0;
+extern UnkBattleState g_battle_state;
 
 /* The battle's sound (script bank 0xFE; func_002E2CB0 and func_002E2E00 set it). One object:
  * func_002E2CB0 stores 0x83 before its zero, in statement order. */
@@ -367,7 +367,7 @@ typedef struct UnkAttack {
     /* 0x6A */ u8 unk6A;
     /* 0x6B */ u8 count; /* the actors in order (func_002E4680) */
     /* 0x6C */ char pad6C[4];
-    /* 0x70 */ u8 order[0x20]; /* D_004FEA30 indices */
+    /* 0x70 */ u8 order[0x20]; /* g_board_actors indices */
     /* 0x90 */ UnkSlotState saved[32]; /* attackerState per entry of order (func_002E4680) */
     /* 0x410 */ UnkSlotState saved2[32]; /* targetState per entry */
     /* 0x790 */ u8 index; /* the next entry of order */

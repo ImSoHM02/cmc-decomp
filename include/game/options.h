@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* The option bits at D_00493370 (docs/game-engine.md, "Event scripts"): byte 0 bit 2 skips the
+/* The option bits at g_script_options (docs/game-engine.md, "Event scripts"): byte 0 bit 2 skips the
  * timed waits (game_2DF9B0, game_2F9AF0); byte 1 bit 5 skips the message text and silences the
  * song and sound opcodes (game_2F5850, game_2F9AF0); func_002FBB50 and func_002FBC00
  * (game_2F9AF0) set and clear bits 3-7 of byte 1. */
@@ -29,7 +29,7 @@ typedef struct UnkOptions {
     /* 0x28 */ f32 unk28; /* D_00493398 (game_2FC0B0's step) */
 } UnkOptions;
 
-/* The settings byte at D_00492640: bit 0 is the stereo bit of sound command 0x15 and bit 1
+/* The settings byte at g_settings: bit 0 is the stereo bit of sound command 0x15 and bit 1
  * the voice opcodes' switch (game_2F5850); bits 4 and 5 together re-enable a board highlight
  * (func_0035EFE0, game_35A5E0). */
 typedef struct UnkSettings {
@@ -47,8 +47,8 @@ typedef struct UnkSettings {
 extern "C" {
 #endif
 
-extern UnkOptions D_00493370;
-extern UnkSettings D_00492640;
+extern UnkOptions g_script_options;
+extern UnkSettings g_settings;
 
 #ifdef __cplusplus
 }

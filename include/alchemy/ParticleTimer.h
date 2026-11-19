@@ -5,10 +5,10 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igGeometry.h"
 
-/* ParticleTimer: meta 0x0050AA00, size 0x40, registered by func_003D53A0.
+/* ParticleTimer: meta 0x0050AA00, size 0x40, registered by arkRegister__13ParticleTimerFv.
    vtable 0x0046E4E0 (36 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x30: func_003D5E40  0x50: func_003D5E30
+     0x30: vfunc30__13ParticleTimerFb  0x50: func_003D5E30
 */
 class ParticleTimer : public igGeometry {
 public:

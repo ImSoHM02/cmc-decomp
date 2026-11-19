@@ -54,7 +54,7 @@ extern UnkVec3 D_004FE9C0;
 extern void *_Meta__8igCamera;
 extern UnkCamEntry g_cam_anims[6];
 
-s32 func_00160B00(void *object, void *meta);
+s32 ig_object_is_of_type(void *object, void *meta);
 void func_003170D0(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
 
 UnkVec4 *func_002B0730(UnkCamNode *cam);
@@ -376,7 +376,7 @@ void *func_0036EA00(s32 index) {
     }
     rec = &g_stage->clips[id];
     func_003170D0(rec->ref04._ptr, _Meta__8igCamera, func_0036E500, &found);
-    if (found != NULL && func_00160B00(found, _Meta__8igCamera)) {
+    if (found != NULL && ig_object_is_of_type(found, _Meta__8igCamera)) {
         return found;
     }
     return NULL;

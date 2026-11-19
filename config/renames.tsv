@@ -306,18 +306,7 @@ func_003C3C10	ai_weigh_criteria	function	game12	`func_003C1000(ai, k, w)` for cr
 D_0048FD98	g_script_timer	data	game13	`f32` set, tested and randomised by `func_002FB390`-`func_002FB520`
 D_004935B0	g_script_vars	data	game13	`s32 *` script variables (`func_002FAE70`)
 D_00493370	g_script_options	data	game13	Bit fields that skip waits and message text (handbook 3.1)
-func_0030A0A0	script_resolve_ref	function	game13	Turns an object-reference byte into an id, 0xF0-0xF7 through `D_0048FDB4`-`D_0048FDD0`
 func_002B75F0	rand_n	function	game13	Random number below its argument (`func_002FB520`)
-func_0030BEF0	msg_get	function	game14	Returns message `n` of a group through its self-relative offset table, with the size to message `n + 1`
-func_0030F7B0	textline_compile	function	game14	Compiles message bytes (control codes 0x10-0x18, the 0x16 random choice, the 0x17 flag branch) into a 0x404-byte line, returns its length
-func_0030A380	textbuf_put_number	function	game14	Writes a 64-bit value in decimal glyphs (`__umoddi3`/`__udivdi3` by 10) with width and padding flags
-func_0030A2E0	textbuf_put_u16	function	game14	Appends two bytes, low first, at the write position 0x04
-func_0030A320	textbuf_put_u32	function	game14	Appends four bytes, low first
-func_0030B240	textbuf_get_u16	function	game14	Reads two bytes, low first, at the read position 0x00
-func_0030BB00	textbuf_put_end	function	game14	Appends the end code 0x1F
-func_0030BD40	msgtable_window_create	function	game14	Deletes window `i` of the message table and makes a new 0x1A64-byte one
-func_0030C5D0	textwin_layout	function	game14	Resets the lines, compiles the text and lays it out (`func_0030FB00`, `func_0030C750`)
-func_00311C20	glyphset_unit_create	function	game14	Makes a 2D-layer unit for a glyph (`func_0031D7E0`) and adds it to the set's list
 func_003153E0	vtxwriter_lock	function	game14	Locks a vertex array's position, colour and uv streams (slot 0x64) and keeps pointers and strides
 func_003155B0	vtxwriter_put_quad	function	game14	Writes four positions, colours and uvs through the locked streams
 func_00315520	vtxwriter_unlock	function	game14	Unlocks the streams (slot 0x68)

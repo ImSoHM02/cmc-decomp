@@ -91,7 +91,7 @@ extern "C" {
 
 extern UnkSceneView *g_scene;
 extern void *D_00486520;
-extern u8 D_00492640;
+extern u8 g_settings;
 extern f32 D_00493398;
 extern UnkVolume *D_0049BF34;
 extern UnkVolume D_0049BE9C[2];
@@ -165,7 +165,7 @@ s32 func_002FDBD0(u32 cmd, void *arg, s32 mode);
 void func_002FDCB0(s32 value);
 s32 func_002FDD20(s32 arg0, s32 arg1);
 
-s32 func_002FE590(s32 command);
+s32 sound_queue_command(s32 command);
 
 void func_002FEAB0(void);
 s32 func_002FF330(s32 arg0, f32 volume, u8 pan, u16 delay);
@@ -207,7 +207,7 @@ s32 func_002FCA90(void);
 s32 func_002FCB60(void);
 s32 func_002FCC80(void);
 s32 func_002FE4D0(void);
-s32 func_002FE610(void);
+s32 sound_queue_free(void);
 s32 func_002FE630(void);
 s32 func_002FF220(void);
 s32 func_002FF8B0(void);
@@ -220,7 +220,7 @@ s32 func_00300310(void);
 
 #ifdef NON_MATCHING
 s32 func_002FC0B0(void) {
-    u8 *op = D_0048FD40.code;
+    u8 *op = g_script_data.code;
     s32 rect[4];
     s16 x = op[3] | (op[4] << 8);
     s16 y = op[5] | (op[6] << 8);
@@ -229,7 +229,7 @@ s32 func_002FC0B0(void) {
     u8 index = op[2];
     u16 frames = op[11] | (op[12] << 8);
     u8 packed = op[13];
-    D_0048FD40.pos = 0xE;
+    g_script_data.pos = 0xE;
     rect[3] = x;
     rect[1] = y;
     rect[2] = x + w;
@@ -243,13 +243,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC0B0);
 
 #ifdef NON_MATCHING
 s32 func_002FC180(void) {
-    u8 *op = D_0048FD40.code;
+    u8 *op = g_script_data.code;
     UnkRgba color;
     color.r = op[3];
     color.g = op[4];
     color.b = op[5];
     color.a = op[6];
-    D_0048FD40.pos = 0xA;
+    g_script_data.pos = 0xA;
     func_003200A0(op[2], &color, (u16)(op[7] | (op[8] << 8)), op[9]);
     return 1;
 }
@@ -259,7 +259,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC180);
 
 #ifdef NON_MATCHING
 s32 func_002FC200(void) {
-    u8 *op = D_0048FD40.code;
+    u8 *op = g_script_data.code;
     UnkRgba colors[4];
     colors[0].r = op[6];
     colors[0].g = op[7];
@@ -277,7 +277,7 @@ s32 func_002FC200(void) {
     colors[3].g = op[19];
     colors[3].b = op[20];
     colors[3].a = op[21];
-    D_0048FD40.pos = 0x16;
+    g_script_data.pos = 0x16;
     func_00320250(op[2], colors, (u16)(op[3] | (op[4] << 8)), op[5]);
     return 1;
 }
@@ -287,9 +287,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC200);
 
 #ifdef NON_MATCHING
 s32 func_002FC300(void) {
-    u8 *op = D_0048FD40.code;
+    u8 *op = g_script_data.code;
     func_00320430(op[2], op[3], (u16)(op[4] | (op[5] << 8)), (u16)(op[6] | (op[7] << 8)));
-    D_0048FD40.pos = 8;
+    g_script_data.pos = 8;
     return 1;
 }
 #else
@@ -297,19 +297,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC300);
 #endif
 
 s32 func_002FC370(void) {
-    func_003204E0(D_0048FD40.code[2], (D_0048FD40.code[3] + 1) << 29);
-    D_0048FD40.pos = 4;
+    func_003204E0(g_script_data.code[2], (g_script_data.code[3] + 1) << 29);
+    g_script_data.pos = 4;
     return 1;
 }
 
 s32 func_002FC3B0(void) {
-    D_0048FD40.pos += 5;
+    g_script_data.pos += 5;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_002FC3D0(void) {
-    u8 *op = D_0048FD40.code;
+    u8 *op = g_script_data.code;
     s32 rect[4];
     UnkRgba color;
     s16 x = op[3] | (op[4] << 8);
@@ -336,7 +336,7 @@ s32 func_002FC3D0(void) {
         alpha = -1;
     }
     func_00320530(index, alpha, 0, 0);
-    D_0048FD40.pos += 0x10;
+    g_script_data.pos += 0x10;
     return 1;
 }
 #else
@@ -344,24 +344,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC3D0);
 #endif
 
 s32 func_002FC550(void) {
-    func_00320610(D_0048FD40.code[2], (s8)D_0048FD40.code[3]);
-    D_0048FD40.pos += 2;
+    func_00320610(g_script_data.code[2], (s8)g_script_data.code[3]);
+    g_script_data.pos += 2;
     return 1;
 }
 
 s32 func_002FC590(void) {
-    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
+    if (g_script_data.code[g_script_data.pos] != 0) {
         func_002AA630(g_scene, 0x280, 0x1C0, 0);
     } else {
         func_002AA750(g_scene, 0);
     }
-    D_0048FD40.pos += 1;
+    g_script_data.pos += 1;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_002FC610(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 *op = &g_script_data.code[g_script_data.pos];
     u8 alpha = op[0];
     u16 frames = op[1] | (op[2] << 8);
     u16 packed = op[3] | (op[4] << 8);
@@ -374,7 +374,7 @@ s32 func_002FC610(void) {
             func_00322AF0(g_scene->cursor, i, &color, frames, packed);
         }
     }
-    D_0048FD40.pos += 5;
+    g_script_data.pos += 5;
     return 1;
 }
 #else
@@ -387,7 +387,7 @@ s32 func_002FC740(void) {
 
 #ifdef NON_MATCHING
 s32 func_002FC750(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 *op = &g_script_data.code[g_script_data.pos];
     void *cursor = g_scene->cursor;
     s16 y = op[2] | (op[3] << 8);
     if (cursor) {
@@ -398,7 +398,7 @@ s32 func_002FC750(void) {
         scale.w = 1.0f;
         func_002AFF50(cursor, &scale, (u16)(op[4] | (op[5] << 8)), (u16)(op[6] | (op[7] << 8)));
     }
-    D_0048FD40.pos += 8;
+    g_script_data.pos += 8;
     return 1;
 }
 #else
@@ -407,7 +407,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FC750);
 
 #ifdef NON_MATCHING
 s32 func_002FC860(void) {
-    u8 *op = &D_0048FD40.code[D_0048FD40.pos];
+    u8 *op = &g_script_data.code[g_script_data.pos];
     void *cursor = g_scene->cursor;
     if (cursor) {
         igVec4f angles;
@@ -417,7 +417,7 @@ s32 func_002FC860(void) {
         angles.w = 1.0f;
         func_002B0870(cursor, &angles, (u16)(op[2] | (op[3] << 8)), (u16)(op[4] | (op[5] << 8)));
     }
-    D_0048FD40.pos += 6;
+    g_script_data.pos += 6;
     return 1;
 }
 #else
@@ -429,15 +429,15 @@ s32 func_002FC930(void) {
 }
 
 s32 func_002FC940(void) {
-    func_003247F0(D_00486520, (s8)D_0048FD40.code[D_0048FD40.pos]);
-    D_0048FD40.pos += 1;
+    func_003247F0(D_00486520, (s8)g_script_data.code[g_script_data.pos]);
+    g_script_data.pos += 1;
     return 1;
 }
 
 s32 func_002FC990(void) {
     UnkRgba color;
     s32 rect[4];
-    if (D_0048FD40.code[D_0048FD40.pos] != 0) {
+    if (g_script_data.code[g_script_data.pos] != 0) {
         color.r = 0x40;
         color.g = color.r;
         color.b = color.r;
@@ -456,7 +456,7 @@ s32 func_002FC990(void) {
         color.a = color.r;
         func_003200A0(0, &color, 0, 0);
     }
-    D_0048FD40.pos += 1;
+    g_script_data.pos += 1;
     return 1;
 }
 
@@ -506,7 +506,7 @@ s32 func_002FCB60(void) {
         }
         D_004FD740[1] = D_0049BF38.cur;
         func_002FDBD0(0x04080000, D_004FD740, 0);
-        func_002FDBD0(0x011E0000, (void *)(D_00492640 & 1), 0);
+        func_002FDBD0(0x011E0000, (void *)(g_settings & 1), 0);
     }
     return 1;
 }
@@ -537,7 +537,7 @@ s32 func_002FCC80(void) {
         }
         D_004FD780[1] = D_0049BF38.cur;
         func_002FDBD0(0x04080000, D_004FD780, 0);
-        func_002FDBD0(0x011E0000, (void *)(D_00492640 & 1), 0);
+        func_002FDBD0(0x011E0000, (void *)(g_settings & 1), 0);
     }
     return 1;
 }
@@ -601,9 +601,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FCE80);
 
 #ifdef NON_MATCHING
 /* Sets the volume of the two voices of a sound channel from its level (0-127 scaled to 0x3FFF):
- * full left and right in stereo (D_00492640 bit 0), else half on both sides of each voice. */
+ * full left and right in stereo (g_settings bit 0), else half on both sides of each voice. */
 void func_002FCF60(UnkVolume *volume) {
-    if (D_00492640 & 1) {
+    if (g_settings & 1) {
         sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1), volume->cur * 0x3FFF / 127);
         sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1) | 0x100, 0);
         sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1), 0);
@@ -714,7 +714,7 @@ s32 func_002FE4D0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FE4D0);
 #endif
 
-s32 func_002FE590(s32 command) {
+s32 sound_queue_command(s32 command) {
     s32 *p;
     if (D_0049BD87 == 0x3F) {
         return 0;
@@ -729,7 +729,7 @@ s32 func_002FE590(s32 command) {
     return 1;
 }
 
-s32 func_002FE610(void) {
+s32 sound_queue_free(void) {
     return 0x3F - D_0049BD87;
 }
 
@@ -873,7 +873,7 @@ s32 func_002FF370(s32 sound, u8 time, u8 volume, u8 pan, u16 delay) {
     id = sound >> 8;
     lo = sound;
 
-    if (!(D_00492640 & 1)) {
+    if (!(g_settings & 1)) {
         pan = 0x40;
     }
     for (i = 0; i < 5; i++) {
@@ -928,7 +928,7 @@ s32 func_002FF750(s32 sound, u8 time, u8 volume, u8 pan, u16 delay, u16 handle) 
     id = sound >> 8;
     lo = sound;
 
-    if (!(D_00492640 & 1)) {
+    if (!(g_settings & 1)) {
         pan = 0x40;
     }
     for (i = 0; i < 5; i++) {
@@ -1104,7 +1104,7 @@ s32 func_00300B60(void) {
     sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceL << 1) | 0x200, 0xEB3);
     sceSdRemote(1, 0x8010, D_0049BF34->core | (D_0049BF34->voiceR << 1) | 0x200, 0xEB3);
     volume = D_0049BF34;
-    if (D_00492640 & 1) {
+    if (g_settings & 1) {
         sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1), volume->cur * 0x3FFF / 127);
         sceSdRemote(1, 0x8010, volume->core | (volume->voiceL << 1) | 0x100, 0);
         sceSdRemote(1, 0x8010, volume->core | (volume->voiceR << 1), 0);

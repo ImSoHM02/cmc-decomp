@@ -105,7 +105,7 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   `tools/cc.py` also pads every function's section to 16 bytes with zeros, whatever the build, which is exactly the
   nop padding the original has before every Metrowerks function. The unit's last function
   (highest address) is padded no further than the unit's end, which `configure.py` passes
-  (`--end`): the game's last function, `func_003D8720`, ends at `0x3D8748`, where the VU1
+  (`--end`): the game's last function, `gfx_dma_start_gif`, ends at `0x3D8748`, where the VU1
   microcode follows unpadded.
 - **Dead-stripping.** The original linker dropped every function and data object nothing
   referenced (zlib and libpng are compiled whole) and kept one copy of each out-of-line inline

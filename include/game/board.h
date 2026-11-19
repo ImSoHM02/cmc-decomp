@@ -4,7 +4,7 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 
-/* The board (D_005033A0) as game_3654B0 sees it. game_35A5E0 has the full object as a local type;
+/* The board (g_board) as game_3654B0 sees it. game_35A5E0 has the full object as a local type;
  * a types lane can move it here. C++ only, like the game code that includes it. */
 
 class igGroup;
@@ -81,7 +81,7 @@ typedef struct UnkTileDef {
 } UnkTileDef;
 
 extern "C" {
-extern UnkBoardView *D_005033A0;
+extern UnkBoardView *g_board;
 extern u16 g_tile_set_first[];
 extern UnkTileDef g_tile_defs[];
 extern u8 D_0041BE60[][8];

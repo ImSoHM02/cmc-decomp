@@ -278,11 +278,11 @@ extern UnkTimedObj D_00486550;
 extern UnkTimedObj D_004866A8;
 /* The 16 keys whose bits func_002AA8E0 and func_002AA950 set and clear. */
 extern s32 D_00415130[16];
-extern UnkBits8 D_00492640;
+extern UnkBits8 g_settings;
 extern s64 D_00493380;
 
 void func_00340C20(void);
-void func_003D4F40(void);
+void particle_module_register(void);
 
 extern u8 D_004864C0;
 extern UnkSystem *D_004864C8;
@@ -450,7 +450,7 @@ extern "C" void func_002A7560(s32 arg0, UnkStickDevice *device, u16 stick, f32 x
 
 extern "C" void func_002A76A0(void) {
     func_00340C20();
-    func_003D4F40();
+    particle_module_register();
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A76D0);
@@ -567,7 +567,7 @@ UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object) {
     if (old != NULL) {
         old->refCount--;
         if ((old->refCount & 0x7FFFFF) == 0) {
-            func_0015F5D0((igObject *)old);
+            ig_object_release((igObject *)old);
         }
     }
     slot->object = object;
@@ -803,7 +803,7 @@ extern void *g_camera_nodes;
 extern void *D_005040E8;
 extern void *g_stage;
 extern void *D_005032D0;
-extern void *D_004FDFD0;
+extern void *g_battle_mgr;
 extern void *D_004FE0D0;
 void func_003776C0(void *p);
 void func_002B4A40(void *p);
@@ -834,8 +834,8 @@ extern "C" void func_002A9BB0(void) {
     if (D_005032D0 != NULL) {
         func_003402E0(D_005032D0);
     }
-    if (D_004FDFD0 != NULL) {
-        func_00305DA0(D_004FDFD0);
+    if (g_battle_mgr != NULL) {
+        func_00305DA0(g_battle_mgr);
     }
     func_00304800();
     if (D_004FE0D0 != NULL) {
@@ -966,7 +966,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA750);
 #endif
 
 extern "C" void func_002AA7D0(UnkTimedObj *obj, s32 index, s64 delay, s32 value) {
-    if (D_00492640.bit2) {
+    if (g_settings.bit2) {
         obj->slots[index].time = D_00493380 + delay;
         obj->slots[index].value = value;
     }
@@ -989,7 +989,7 @@ extern "C" void func_002AA850(void) {
     if (old != NULL) {
         old->refCount--;
         if ((old->refCount & 0x7FFFFF) == 0) {
-            func_0015F5D0((igObject *)old);
+            ig_object_release((igObject *)old);
         }
     }
     D_00486808 = object;

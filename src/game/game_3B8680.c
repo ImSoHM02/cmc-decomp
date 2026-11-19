@@ -77,14 +77,14 @@ typedef struct UnkRenderer3B8 {
 
 extern "C" {
 extern UnkRenderer3B8 *g_scene;
-s32 func_00160B00(igObject *object, igMetaObject *meta);
+s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001DAB70(igMatrix44f *m, f32 fovX, f32 fovY, f32 aspect, f32 nearZ, f32 farZ);
 
-extern void *D_004FE0B8;
+extern void *g_pool_set;
 extern char D_00459BC0[];
 extern char D_00459BD0[];
 
-void *func_0014F420(u32 size);
+void *operator_new(u32 size);
 void func_0014F610(void *p);
 s32 func_002B1720(u16 table, u16 index);
 s32 func_002B2500(void *p, s32 arg1);
@@ -109,8 +109,8 @@ void func_002B2DC0(void *node, s32 arg1, s32 arg2, f32 target);
 void func_002B3000(void *node, s32 arg1, s32 arg2, f32 target);
 void func_002B3030(void *node, s32 arg1, s32 arg2, f32 target);
 void *camera_nodes_get(void *slots, s32 index);
-void func_003D7810(void *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
-void func_003D78D0(void *stream, s32 size);
+void snd_stream_get_space(void *stream, u8 **p1, s32 *n1, u8 **p2, s32 *n2);
+void snd_stream_commit(void *stream, s32 size);
 void func_003B9430(void);
 void func_003B9440(void);
 UnkAudioBufs *movie_buffers_destroy(UnkAudioBufs *self, s32 flags);
@@ -296,7 +296,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8EC0);
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B8F60);
 
 s32 file_queue_grow(UnkFileQueue *q) {
-    UnkFileReq *items = (UnkFileReq *)func_0014F420((q->capacity + 0x40) << 5);
+    UnkFileReq *items = (UnkFileReq *)operator_new((q->capacity + 0x40) << 5);
     if (q->capacity != 0) {
         memcpy(items, q->items, q->capacity << 5);
     }
@@ -339,9 +339,9 @@ s32 func_003B9350(UnkFileReq *req, s32 *offset, s32 arg2) {
         arg2 = -2;
     }
     total = size + 0x200;
-    arg2 = (s32)func_00319640(D_004FE0B8, arg2, total, 0x10);
+    arg2 = (s32)func_00319640(g_pool_set, arg2, total, 0x10);
     if (arg2 == 0) {
-        arg2 = (s32)func_00319640(D_004FE0B8, -2, total, 0x10);
+        arg2 = (s32)func_00319640(g_pool_set, -2, total, 0x10);
     }
     *offset = func_002B2500((void *)arg2, req->unk0C) - arg2;
     return arg2;
@@ -470,7 +470,7 @@ s32 func_003B9450(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
  * was clear), 0x400000 (bit 1), 4 (bit 2) and 8 (bit 3) of the battle's message window (2 when
  * the battle has object 2, else 3), unless the owner has flag 0x200000. */
 s32 func_003B9880(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
-    UnkTextWindow *win;
+    MsgWindow *win;
 
     if (time > 0) {
         return 1;
@@ -478,10 +478,10 @@ s32 func_003B9880(UnkKeyItem *owner, s32 msg, u32 value, s32 time, f32 t) {
     if (owner->flags & 0x200000) {
         return 1;
     }
-    if (D_004FDFD0->objs[2]) {
-        win = D_004FDFD0->msgs->windows[2];
+    if (g_battle_mgr->objs[2]) {
+        win = g_battle_mgr->msgs->windows[2];
     } else {
-        win = D_004FDFD0->msgs->windows[3];
+        win = g_battle_mgr->msgs->windows[3];
     }
     if (value & 1) {
         win->flags &= ~0x800000;
@@ -621,13 +621,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA610);
 
 #ifdef NON_MATCHING
 extern "C" {
-void func_002FE590(u32 command);
+void sound_queue_command(u32 command);
 s32 func_002FDD20(u8 group, u8 song);
-void func_003187D0(u16 flag);
+void flag_set(u16 flag);
 }
 /* A sound-effect message handler: the high byte of msg's upper half picks the action. 0 and 1
  * play note (msg bits 8-15) at velocity (bits 0-7) and volume (bits 16-23, 0xFF: 0x3F below
- * note 0x80, else 0x46) when value is 0, as func_002FE590 commands; with value > 0 they stop
+ * note 0x80, else 0x46) when value is 0, as sound_queue_command commands; with value > 0 they stop
  * it. 0x10 sets the pitch from t (0xF..0xEF1) when value <= 0. Type 1 returns 0 while
  * D_0049BD87 is set. */
 extern "C" s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t) {
@@ -653,24 +653,24 @@ extern "C" s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t) {
             if (first) {
                 u8 key = note;
 
-                func_003187D0((key & 0x7F) + 0x980);
+                flag_set((key & 0x7F) + 0x980);
                 if (func_002FDD20(note, velocity) == 0) {
-                    func_002FE590(0x06003C00);
+                    sound_queue_command(0x06003C00);
                     if (key < 0x80) {
-                        func_002FE590((key << 8) + 0x02000000 + velocity);
-                        func_002FE590((key << 8) + 0x03000000 + velocity);
+                        sound_queue_command((key << 8) + 0x02000000 + velocity);
+                        sound_queue_command((key << 8) + 0x03000000 + velocity);
                     } else {
-                        func_002FE590((key << 8) + velocity);
-                        func_002FE590(velocity + 0x01000000);
+                        sound_queue_command((key << 8) + velocity);
+                        sound_queue_command(velocity + 0x01000000);
                     }
-                    func_002FE590(volume + 0x04000000);
+                    sound_queue_command(volume + 0x04000000);
                 }
             }
             if ((type & 1) && D_0049BD87 != 0) {
                 return 0;
             }
         } else {
-            func_002FE590(0x06003C00);
+            sound_queue_command(0x06003C00);
         }
         break;
     }
@@ -686,7 +686,7 @@ extern "C" s32 func_003BA8C0(s32 code, u32 msg, s32 value, f32 t) {
             if (pitch < 0xF) {
                 pitch = 0xF;
             }
-            func_002FE590((pitch << 8) + 0x06000000 + (u8)velocity);
+            sound_queue_command((pitch << 8) + 0x06000000 + (u8)velocity);
         }
         break;
     }
@@ -698,7 +698,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA8C0);
 #endif
 
 extern "C" {
-void func_002FE590(u32 command);
+void sound_queue_command(u32 command);
 void func_002FFA10(void);
 s32 func_002FF960(void);
 void func_002FFAC0(void);
@@ -707,7 +707,7 @@ void func_002FFAC0(void);
 #ifdef NON_MATCHING
 /* A voice message handler: the high byte of msg's upper half picks the action (0 and 0x10 play
  * voice id, the low half, as the voice opcodes do; 0x20 stops it), only when value <= 0 and
- * the voice switch (D_00492640 bit 1) is on (hard-functions.md: the 0xFFFF register). */
+ * the voice switch (g_settings bit 1) is on (hard-functions.md: the 0xFFFF register). */
 extern "C" s32 func_003BAAB0(s32 code, u32 msg, s32 value) {
     s32 on = value <= 0;
     u16 kind = (msg >> 16) & 0xFFFF;
@@ -715,21 +715,21 @@ extern "C" s32 func_003BAAB0(s32 code, u32 msg, s32 value) {
 
     switch ((u8)(kind >> 8)) {
     case 0:
-        if (on && id != 0xFFFF && D_00492640.bit1 == 1) {
-            func_002FE590(id + 0x0C000000);
+        if (on && id != 0xFFFF && g_settings.bit1 == 1) {
+            sound_queue_command(id + 0x0C000000);
             D_0049D6A8.unk00 = 1;
             D_0049D6A8.unk04 = 0;
         }
         break;
     case 0x10:
-        if (on && id != 0xFFFF && D_00492640.bit1 == 1) {
-            func_002FE590(id + 0x0C000000);
+        if (on && id != 0xFFFF && g_settings.bit1 == 1) {
+            sound_queue_command(id + 0x0C000000);
             D_0049D6A8.unk00 = 0;
             D_0049D6A8.unk04 = 0;
         }
         break;
     case 0x20:
-        if (on && (u16)msg != 0xFFFF && D_00492640.bit1 == 1) {
+        if (on && (u16)msg != 0xFFFF && g_settings.bit1 == 1) {
             func_002FFA10();
             if (func_002FF960()) {
                 func_002FFAC0();
@@ -751,18 +751,18 @@ UnkAudioBufs *func_003BABE0(UnkAudioBufs *self) {
     self->unkC = 0;
     self->unk10 = 0;
     size = 0x152F6C;
-    self->unk18 = func_00319640(D_004FE0B8, -2, size, 0x40);
+    self->unk18 = func_00319640(g_pool_set, -2, size, 0x40);
     self->unk18Size = size;
-    self->unk20 = func_00319640(D_004FE0B8, -2, 0x12C000, 0x40);
-    self->unk44 = func_00319640(D_004FE0B8, -2, 0x38600, 0x40);
-    self->unk24 = func_00319640(D_004FE0B8, -2, 0x30000, 0x40);
+    self->unk20 = func_00319640(g_pool_set, -2, 0x12C000, 0x40);
+    self->unk44 = func_00319640(g_pool_set, -2, 0x38600, 0x40);
+    self->unk24 = func_00319640(g_pool_set, -2, 0x30000, 0x40);
     self->unk24Size = 0x30000;
     size = 0xC000;
-    self->unk2C = func_00319640(D_004FE0B8, -2, size, 0x40);
+    self->unk2C = func_00319640(g_pool_set, -2, size, 0x40);
     self->unk2CSize = size;
     self->audio = iop_alloc_or_hang(0x6000, D_00459BC0);
     self->audioSize = 0x6000;
-    self->unk3C = func_00319640(D_004FE0B8, -2, 0x800, 0x40);
+    self->unk3C = func_00319640(g_pool_set, -2, 0x800, 0x40);
     self->zero = iop_alloc_or_hang(0x800, D_00459BD0);
     return self;
 }
@@ -826,7 +826,7 @@ void func_003BAEC0(igPsx2VideoMode *out) {
     igVisualContext *current;
 
     current = g_scene->context;
-    if (current != NULL && func_00160B00(current, igPsx2VisualContext::_Meta)) {
+    if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
         cast = (igPsx2VisualContext *)current;
     } else {
         cast = NULL;
@@ -888,7 +888,7 @@ s32 func_003BB970(void *owner, UnkAudioPacket *pkt) {
     s32 n1;
     s32 n2;
     s32 over;
-    func_003D7810(&D_00505700, &p1, &n1, &p2, &n2);
+    snd_stream_get_space(&D_00505700, &p1, &n1, &p2, &n2);
     pkt->size -= 4;
     pkt->data += 4;
     if ((u32)(n1 + n2) < pkt->size) {
@@ -901,7 +901,7 @@ s32 func_003BB970(void *owner, UnkAudioPacket *pkt) {
     } else {
         memcpy(p1, pkt->data, pkt->size);
     }
-    func_003D78D0(&D_00505700, pkt->size);
+    snd_stream_commit(&D_00505700, pkt->size);
     return 1;
 }
 

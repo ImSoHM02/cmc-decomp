@@ -15,7 +15,7 @@ typedef struct UnkSize {
     /* 0x1 */ s8 z;
 } UnkSize;
 
-/* The board at D_005033A0 (view, as game_2E1850). */
+/* The board at g_board (view, as game_2E1850). */
 typedef struct UnkBoard {
     /* 0x00 */ char pad00[4];
     /* 0x04 */ UnkSize *sizes[8];
@@ -42,7 +42,7 @@ extern u16 D_004FE968;
 extern u32 D_004FEAA8[];
 extern UnkActor D_00502DB0;
 extern s16 D_00504090;
-extern UnkBoard *D_005033A0;
+extern UnkBoard *g_board;
 extern UnkAI *g_battle_ai;
 extern u8 D_005097C1[];
 extern u8 D_005097C2[];
@@ -95,12 +95,12 @@ s32 func_002E2C60(void) {
 }
 
 s32 func_002E2C70(void) {
-    D_0048FD40.pos += 1;
+    g_script_data.pos += 1;
     return 1;
 }
 
 s32 func_002E2C90(void) {
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
@@ -119,15 +119,15 @@ s32 func_002E2CB0(void) {
 }
 
 s32 func_002E2D50(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[0], 0);
     s32 id = (u16)((op[2] << 8) | op[1]);
-    UnkActor *actor = &D_004FEA30[index];
+    UnkActor *actor = &g_board_actors[index];
 
     if (id == actor->info->id) {
-        D_0048FD40.pos = (s16)((op[4] << 8) | op[3]);
+        g_script_data.pos = (s16)((op[4] << 8) | op[3]);
     }
-    D_0048FD40.pos += 5;
+    g_script_data.pos += 5;
     return 1;
 }
 
@@ -180,18 +180,18 @@ s32 func_002E2F10(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (D_004FEA30[i].flags & 1) {
+        if (g_board_actors[i].flags & 1) {
             count++;
         }
     }
-    D_0048FDE0.players[0].unk0F = count;
+    g_battle_state.players[0].unk0F = count;
     count = 0;
     for (i = 16; i < 32; i++) {
-        if (D_004FEA30[i].flags & 1) {
+        if (g_board_actors[i].flags & 1) {
             count++;
         }
     }
-    D_0048FDE0.players[1].unk0F = count;
+    g_battle_state.players[1].unk0F = count;
     return 1;
 }
 #else
@@ -199,20 +199,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E2F10);
 #endif
 
 s32 func_002E2FB0(void) {
-    return jtbl_00415E10[D_0048FD40.args[0]]();
+    return jtbl_00415E10[g_script_data.args[0]]();
 }
 
 s32 script_op_attack_setup(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 a = actor_resolve_code(op[0], 0);
     s32 b = actor_resolve_code(op[1], 0);
     u8 attack = op[2];
     s32 counter = op[3];
-    UnkActor *attacker = &D_004FEA30[a];
+    UnkActor *attacker = &g_board_actors[a];
     UnkActor *target;
 
     D_004FE0E0.attacker = attacker;
-    target = &D_004FEA30[b];
+    target = &g_board_actors[b];
     D_004FE0E0.target = target;
     D_004FE0E0.attacker2 = attacker;
     D_004FE0E0.target2 = target;
@@ -227,7 +227,7 @@ s32 script_op_attack_setup(void) {
     } else {
         D_004FE0E0.flags.mode = 2;
     }
-    D_0048FD40.pos += 4;
+    g_script_data.pos += 4;
     return 1;
 }
 
@@ -248,7 +248,7 @@ s32 func_002E3180(void) {
 }
 
 s32 func_002E3190(void) {
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
@@ -256,16 +256,16 @@ s32 script_op_attack_select(void) {
     UnkActor *a;
     UnkActor *b;
 
-    switch (D_0048FD40.code[D_0048FD40.pos]) {
+    switch (g_script_data.code[g_script_data.pos]) {
     case 0:
         if (D_004FE968 != 0xFFFF) {
-            D_004FE0E0.target = &D_004FEA30[D_004FE966];
+            D_004FE0E0.target = &g_board_actors[D_004FE966];
         } else {
             D_004FE0E0.target = &D_00502DB0;
         }
         break;
     case 1:
-        D_004FE0E0.attacker = &D_004FEA30[D_00503230.current];
+        D_004FE0E0.attacker = &g_board_actors[D_00503230.current];
         break;
     case 2:
         a = D_004FE0E0.attacker;
@@ -280,25 +280,25 @@ s32 script_op_attack_select(void) {
     case 3:
         break;
     case 4:
-        D_004FE0E0.target = &D_004FEA30[D_004FE966];
+        D_004FE0E0.target = &g_board_actors[D_004FE966];
         break;
     }
-    D_0048FD40.pos += 1;
+    g_script_data.pos += 1;
     return 1;
 }
 
 #ifdef NON_MATCHING
 /* Jumps by the entry of a count-terminated table for op[0]'s actor. */
 s32 func_002E3300(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u32 index;
     s32 count;
     s32 i;
 
     if (op[0]) {
-        index = ((u32)D_004FE0E0.attacker - (u32)D_004FEA30) / sizeof(UnkActor);
+        index = ((u32)D_004FE0E0.attacker - (u32)g_board_actors) / sizeof(UnkActor);
     } else {
-        index = ((u32)D_004FE0E0.target - (u32)D_004FEA30) / sizeof(UnkActor);
+        index = ((u32)D_004FE0E0.target - (u32)g_board_actors) / sizeof(UnkActor);
     }
     count = 0;
     i = 0;
@@ -312,10 +312,10 @@ s32 func_002E3300(void) {
     if (D_004FE0E0.attackerState.damage < D_004FE0E0.attacker->info->unk08) {
         s32 next = index * 2;
 
-        D_0048FD40.stack[D_0048FD40.depth++] = op + (count + 1) * 2 + 1;
-        D_0048FD40.pos += next + (((s16)(op[next + 2] << 8)) | op[next + 1]) + 1;
+        g_script_data.stack[g_script_data.depth++] = op + (count + 1) * 2 + 1;
+        g_script_data.pos += next + (((s16)(op[next + 2] << 8)) | op[next + 1]) + 1;
     } else {
-        D_0048FD40.pos += (count + 1) * 2 + 1;
+        g_script_data.pos += (count + 1) * 2 + 1;
     }
     return 1;
 }
@@ -338,28 +338,28 @@ void *memset(void *p, s32 value, u32 size);
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E3E10);
 
 s32 func_002E43B0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
 
     if (op[0]) {
         if (D_004FE0E0.timer < (u16)((op[2] << 8) | op[1])) {
             return 0x80;
         }
-        D_0048FD40.pos += 3;
+        g_script_data.pos += 3;
         return 1;
     }
-    D_0048FD40.pos += 1;
+    g_script_data.pos += 1;
     D_004FE0E0.timer = 0;
     return 1;
 }
 
 s32 func_002E4430(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
 
     if (D_004FE0E0.flags.bit0) {
-        D_0048FD40.pos += ((s16)op[1] << 8) | op[0];
+        g_script_data.pos += ((s16)op[1] << 8) | op[0];
         return 1;
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
@@ -388,30 +388,30 @@ s32 func_002E4520(void) {
 }
 
 s32 func_002E4530(void) {
-    s32 i = D_0048FD40.code[D_0048FD40.pos];
+    s32 i = g_script_data.code[g_script_data.pos];
     UnkActor *actor;
 
     if (i == 0xFF) {
         actor = D_004FE0E0.target;
-        i = ((u32)actor - (u32)D_004FEA30) / sizeof(UnkActor);
+        i = ((u32)actor - (u32)g_board_actors) / sizeof(UnkActor);
     } else {
-        actor = &D_004FEA30[i];
+        actor = &g_board_actors[i];
     }
     if (actor->info->owner == 3) {
         actor_remove((u8)i);
-        D_0048FD40.pos += 1;
+        g_script_data.pos += 1;
         return 1;
     }
-    if (D_0048FD40.step != 0) {
+    if (g_script_data.step != 0) {
         return 0x80;
     }
     if (!(D_004FEAA8[i * 0x90] & 1)) {
-        D_0048FD40.pos += 1;
+        g_script_data.pos += 1;
         return 1;
     }
     func_002FED90(0x201, 0x78);
     actor_remove((u8)i);
-    D_0048FD40.pos += 1;
+    g_script_data.pos += 1;
     return 1;
 }
 
@@ -426,23 +426,23 @@ s32 func_002E4670(void) {
  * the attack of the attacker on it (mode 1 or 2 by which of the two works better); 3 saves the
  * two states for the entry, 4 restores them. */
 s32 func_002E4680(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
 
     switch (op[0]) {
     case 0:
-        D_0048FD40.pos += 1;
+        g_script_data.pos += 1;
         D_004FE0E0.index = 0;
         break;
     case 1:
         if (D_004FE0E0.index == D_004FE0E0.count) {
-            D_0048FD40.pos += ((s16)op[2] << 8) | op[1];
-            D_0048FD40.pos += 1;
+            g_script_data.pos += ((s16)op[2] << 8) | op[1];
+            g_script_data.pos += 1;
             break;
         }
-        D_004FE0E0.target = &D_004FEA30[D_004FE0E0.order[D_004FE0E0.index]];
+        D_004FE0E0.target = &g_board_actors[D_004FE0E0.order[D_004FE0E0.index]];
         D_004FE0E0.index++;
         if (func_0032E3D0(D_004FE0E0.target)) {
-            D_0048FD40.pos += 3;
+            g_script_data.pos += 3;
             break;
         }
         return 0;
@@ -477,18 +477,18 @@ s32 func_002E4680(void) {
         }
         func_0032C250(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
         func_0032C290(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
-        D_0048FD40.pos += 1;
+        g_script_data.pos += 1;
         break;
     }
     case 3:
         memcpy(&D_004FE0E0.saved[D_004FE0E0.index - 1], &D_004FE0E0.attackerState, 0x1C);
         memcpy(&D_004FE0E0.saved2[D_004FE0E0.index - 1], &D_004FE0E0.targetState, 0x1C);
-        D_0048FD40.pos += 1;
+        g_script_data.pos += 1;
         break;
     case 4:
         memcpy(&D_004FE0E0.attackerState, &D_004FE0E0.saved[D_004FE0E0.index - 1], 0x1C);
         memcpy(&D_004FE0E0.targetState, &D_004FE0E0.saved2[D_004FE0E0.index - 1], 0x1C);
-        D_0048FD40.pos += 1;
+        g_script_data.pos += 1;
         break;
     }
     return 1;
@@ -498,25 +498,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4680);
 #endif
 
 s32 func_002E4B40(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkActor *actor = &D_004FEA30[D_00503230.current];
+    u8 *op = g_script_data.code + g_script_data.pos;
+    UnkActor *actor = &g_board_actors[D_00503230.current];
     s32 n = (u16)func_0032C5C0(actor->skills[actor->unk1C4].id, 0x11) * 2;
 
-    D_0048FD40.pos += ((s16)op[n + 1] << 8) | op[n];
-    D_0048FD40.pos += n;
+    g_script_data.pos += ((s16)op[n + 1] << 8) | op[n];
+    g_script_data.pos += n;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_002E4C00(void) {
     UnkSlotState *state = &D_004FE0E0.attackerState;
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
 
     if (state->unk0A == 0 || !state->bit14_0) {
-        D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+        g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 #else
@@ -524,22 +524,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4C00);
 #endif
 
 s32 func_002E4C80(void) {
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
 s32 func_002E4CA0(void) {
-    if (D_0048FD40.args[0] != 0xFF) {
-        D_0048FDE0.vars.unk186 = D_0048FD40.args[0];
+    if (g_script_data.args[0] != 0xFF) {
+        g_battle_state.vars.unk186 = g_script_data.args[0];
     }
-    if (D_0048FD40.args[1] != 0xFF) {
-        D_0048FDE0.vars.unk187 = D_0048FD40.args[1];
+    if (g_script_data.args[1] != 0xFF) {
+        g_battle_state.vars.unk187 = g_script_data.args[1];
     }
     return 1;
 }
 
 s32 func_002E4CE0(void) {
-    return jtbl_00415E80[D_0048FD40.args[0]]();
+    return jtbl_00415E80[g_script_data.args[0]]();
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4D10);
@@ -548,36 +548,36 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E4D10);
 /* Sets an actor's AI kind op[1]. Kinds above 0x14 use byte 1 and clear byte 5; kind 3 takes the
  * actor's cell as the anchor unless the old kind was 10-15. */
 s32 func_002E6000(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 kind = op[1];
 
     if (i < 0x20) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             s32 k = kind;
 
             if (k >= 0x15) {
-                D_0048FDE0.ai.params[i].byte1 = kind;
-                D_0048FDE0.ai.params[i].byte5 = 0xFF;
+                g_battle_state.ai.params[i].byte1 = kind;
+                g_battle_state.ai.params[i].byte5 = 0xFF;
             } else {
                 if (k == 3) {
-                    s32 old = D_0048FDE0.ai.params[i].kind;
+                    s32 old = g_battle_state.ai.params[i].kind;
 
                     if (old < 10 || old > 0xF) {
                         f32 ten = 10.0f;
 
-                        D_0048FDE0.ai.params[i].x = actor->cur.pos.x / ten;
-                        D_0048FDE0.ai.params[i].z = actor->cur.pos.z / ten;
+                        g_battle_state.ai.params[i].x = actor->cur.pos.x / ten;
+                        g_battle_state.ai.params[i].z = actor->cur.pos.z / ten;
                     }
                 }
-                D_0048FDE0.ai.params[i].kind = kind;
-                D_0048FDE0.ai.params[i].arg = 0xFF;
+                g_battle_state.ai.params[i].kind = kind;
+                g_battle_state.ai.params[i].arg = 0xFF;
             }
         }
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 #else
@@ -585,70 +585,70 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6000);
 #endif
 
 s32 func_002E61A0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 kind = op[1];
     s32 x = (s8)op[2];
     s32 z = (s8)op[3];
 
     if (i < 0x20) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
-            D_0048FDE0.ai.params[i].kind = kind;
-            D_0048FDE0.ai.params[i].x = x;
-            D_0048FDE0.ai.params[i].z = z;
+            g_battle_state.ai.params[i].kind = kind;
+            g_battle_state.ai.params[i].x = x;
+            g_battle_state.ai.params[i].z = z;
         }
     }
-    D_0048FD40.pos += 4;
+    g_script_data.pos += 4;
     return 1;
 }
 
 s32 func_002E6270(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 kind = op[1];
     u8 arg = op[2];
 
     if (i < 0x20) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
-            D_0048FDE0.ai.params[i].kind = kind;
-            D_0048FDE0.ai.params[i].arg = arg;
+            g_battle_state.ai.params[i].kind = kind;
+            g_battle_state.ai.params[i].arg = arg;
         }
     }
-    D_0048FD40.pos += 3;
+    g_script_data.pos += 3;
     return 1;
 }
 
 /* Sets an actor's AI byte 2 to op[1]. */
 s32 func_002E6330(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 value = op[1];
 
     if (i < 0x20) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
-            D_0048FDE0.ai.params[i].byte2 = value;
+            g_battle_state.ai.params[i].byte2 = value;
         }
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
 s32 func_002E63E0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[2];
     s32 kind = op[3];
 
-    if (D_0048FDE0.ai.params[i].kind == kind) {
-        D_0048FD40.pos += (s16)((op[1] << 8) | op[0]);
+    if (g_battle_state.ai.params[i].kind == kind) {
+        g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    D_0048FD40.pos += 4;
+    g_script_data.pos += 4;
     return 1;
 }
 
@@ -658,7 +658,7 @@ s32 script_op_ai_reset(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        UnkAIParam *param = &D_0048FDE0.ai.params[i];
+        UnkAIParam *param = &g_battle_state.ai.params[i];
 
         param->kind = 0;
         param->byte1 = 0;
@@ -701,7 +701,7 @@ s32 func_002E6560(void) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        D_0048FDE0.ai.params[i].counts <<= 4;
+        g_battle_state.ai.params[i].counts <<= 4;
     }
     D_005098AD = D_005098AC;
     D_005098AC = 0;
@@ -717,25 +717,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E6A30);
 
 /* Sets an actor's AI byte 3 to op[1]. */
 s32 func_002E6F20(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 i = op[0];
     u8 value = op[1];
 
     if (i < 0x20) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
-            D_0048FDE0.ai.params[i].level = value;
+            g_battle_state.ai.params[i].level = value;
         }
     }
-    D_0048FD40.pos += 2;
+    g_script_data.pos += 2;
     return 1;
 }
 
 #ifdef NON_MATCHING
 /* Appends an order to the AI's list: actor op[0], kind op[1], arguments op[2..4]. */
 s32 script_op_ai_add_order(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     s32 actor = op[0];
     u8 a = op[2];
     u8 b = op[3];
@@ -777,7 +777,7 @@ s32 script_op_ai_add_order(void) {
         }
         D_00509842++;
     }
-    D_0048FD40.pos += 5;
+    g_script_data.pos += 5;
     return 1;
 }
 #else
@@ -786,23 +786,23 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_add_order);
 
 /* Jumps by op[2..3] when func_003BEF40 finds something for op[0..2] on the whole board. */
 s32 func_002E71B0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkBoard *board = D_005033A0;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    UnkBoard *board = g_board;
     UnkSize *size = board->sizes[board->size];
 
     if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], 0, 0, size->x, size->z)) {
-        D_0048FD40.pos = (s16)((op[3] << 8) | op[2]);
-        D_0048FD40.pos += 4;
+        g_script_data.pos = (s16)((op[3] << 8) | op[2]);
+        g_script_data.pos += 4;
         return 1;
     }
-    D_0048FD40.pos += 5;
+    g_script_data.pos += 5;
     return 1;
 }
 
 #ifdef NON_MATCHING
 s32 func_002E7280(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkBoard *board = D_005033A0;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    UnkBoard *board = g_board;
     s8 left = op[5];
     s8 top = op[6];
     s32 a = op[0];
@@ -835,11 +835,11 @@ s32 func_002E7280(void) {
         z2 = h;
     }
     if (func_003BEF40(g_battle_ai, a, b, c, x, z, x2, z2)) {
-        D_0048FD40.pos = (s16)((op[4] << 8) | op[3]);
-        D_0048FD40.pos += 5;
+        g_script_data.pos = (s16)((op[4] << 8) | op[3]);
+        g_script_data.pos += 5;
         return 1;
     }
-    D_0048FD40.pos += 7;
+    g_script_data.pos += 7;
     return 1;
 }
 #else
@@ -849,8 +849,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7280);
 #ifdef NON_MATCHING
 /* The same on the rectangle op[5..8] clamped to the board. */
 s32 func_002E7400(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkBoard *board = D_005033A0;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    UnkBoard *board = g_board;
     s8 x = op[5];
     s8 z = op[6];
     s8 x2 = (s8)op[7] + 1;
@@ -878,11 +878,11 @@ s32 func_002E7400(void) {
         z2 = h;
     }
     if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], x, z, x2, z2)) {
-        D_0048FD40.pos = (s16)((op[4] << 8) | op[3]);
-        D_0048FD40.pos += 5;
+        g_script_data.pos = (s16)((op[4] << 8) | op[3]);
+        g_script_data.pos += 5;
         return 1;
     }
-    D_0048FD40.pos += 9;
+    g_script_data.pos += 9;
     return 1;
 }
 #else
@@ -892,8 +892,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7400);
 #ifdef NON_MATCHING
 /* The same around actor op[5] within op[6] cells; the actor must be live and not bit 4. */
 s32 func_002E7580(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
-    UnkBoard *board = D_005033A0;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    UnkBoard *board = g_board;
     s32 i = op[5];
     s32 range = op[6];
     UnkSize *size = board->sizes[board->size];
@@ -901,7 +901,7 @@ s32 func_002E7580(void) {
     s8 h = size->z;
 
     if (i < 0x20) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             f32 ten = 10.0f;
@@ -931,13 +931,13 @@ s32 func_002E7580(void) {
                 z2 = h;
             }
             if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], x, z, x2, z2)) {
-                D_0048FD40.pos = (s16)((op[4] << 8) | op[3]);
-                D_0048FD40.pos += 5;
+                g_script_data.pos = (s16)((op[4] << 8) | op[3]);
+                g_script_data.pos += 5;
                 return 1;
             }
         }
     }
-    D_0048FD40.pos += 7;
+    g_script_data.pos += 7;
     return 1;
 }
 #else
@@ -947,10 +947,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E7580);
 #ifdef NON_MATCHING
 /* Clears an actor's two order lists. */
 s32 func_002E77A0(void) {
-    s32 i = D_0048FD40.code[D_0048FD40.pos];
+    s32 i = g_script_data.code[g_script_data.pos];
 
     if (i < 0x20) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             s32 j;
@@ -968,7 +968,7 @@ s32 func_002E77A0(void) {
             }
         }
     }
-    D_0048FD40.pos += 1;
+    g_script_data.pos += 1;
     return 1;
 }
 #else
@@ -977,68 +977,68 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", func_002E77A0);
 
 /* Adds (op[1], op[2]) to an actor's first order list, or to its second with bit 7 of op[0]. */
 s32 script_op_ai_list_add(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u8 order = op[1];
     u8 value = op[2];
     s32 code = op[0];
     s32 i = code & 0x7F;
 
     if (i < 0x20) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             s32 n;
 
             if (code < 0x80) {
-                n = D_0048FDE0.ai.params[i].byte9 & 0xF;
+                n = g_battle_state.ai.params[i].byte9 & 0xF;
 
                 if (n < 8) {
-                    D_0048FDE0.ai.params[i].orders[0][n] = order;
-                    D_0048FDE0.ai.params[i].values[0][n] = value;
-                    D_0048FDE0.ai.params[i].byte9++;
+                    g_battle_state.ai.params[i].orders[0][n] = order;
+                    g_battle_state.ai.params[i].values[0][n] = value;
+                    g_battle_state.ai.params[i].byte9++;
                 }
             } else {
-                n = D_0048FDE0.ai.params[i].byte9 >> 4;
+                n = g_battle_state.ai.params[i].byte9 >> 4;
 
                 if (n < 8) {
-                    D_0048FDE0.ai.params[i].orders[1][n] = order;
-                    D_0048FDE0.ai.params[i].values[1][n] = value;
-                    D_0048FDE0.ai.params[i].byte9 += 0x10;
+                    g_battle_state.ai.params[i].orders[1][n] = order;
+                    g_battle_state.ai.params[i].values[1][n] = value;
+                    g_battle_state.ai.params[i].byte9 += 0x10;
                 }
             }
         }
     }
-    D_0048FD40.pos += 3;
+    g_script_data.pos += 3;
     return 1;
 }
 
 /* Sets the end values of an actor's first order list, or of its second when op[1] has bit 7. */
 s32 func_002E7AC0(void) {
-    u8 *op = D_0048FD40.code + D_0048FD40.pos;
+    u8 *op = g_script_data.code + g_script_data.pos;
     u8 order = op[1];
     u8 value = op[2];
     s32 i = op[0] & 0x7F;
 
     if (i < 0x20) {
-        UnkActor *actor = &D_004FEA30[i];
+        UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !actor->info->bits10.bit4) {
             s32 o = order;
 
             if (o < 0x80) {
-                if ((D_0048FDE0.ai.params[i].byte9 & 0xF) > 0) {
-                    D_0048FDE0.ai.params[i].orderA = value;
-                    D_0048FDE0.ai.params[i].valueA = order;
+                if ((g_battle_state.ai.params[i].byte9 & 0xF) > 0) {
+                    g_battle_state.ai.params[i].orderA = value;
+                    g_battle_state.ai.params[i].valueA = order;
                 }
             } else {
-                if ((D_0048FDE0.ai.params[i].byte9 & 0xF0) > 0) {
-                    D_0048FDE0.ai.params[i].orderB = value;
-                    D_0048FDE0.ai.params[i].valueB = order;
+                if ((g_battle_state.ai.params[i].byte9 & 0xF0) > 0) {
+                    g_battle_state.ai.params[i].orderB = value;
+                    g_battle_state.ai.params[i].valueB = order;
                 }
             }
         }
     }
-    D_0048FD40.pos += 3;
+    g_script_data.pos += 3;
     return 1;
 }
 
@@ -1048,9 +1048,9 @@ s32 func_002E7C00(void) {
 
 s32 func_002E7C10(void) {
     if (g_pad_held & 1) {
-        if (func_00318890((u16)((D_0048FD40.args[3] << 8) | D_0048FD40.args[2]))) {
-            D_0048FD40.pos = (s16)((D_0048FD40.args[1] << 8) | D_0048FD40.args[0]);
-            D_0048FD40.pos += 1;
+        if (func_00318890((u16)((g_script_data.args[3] << 8) | g_script_data.args[2]))) {
+            g_script_data.pos = (s16)((g_script_data.args[1] << 8) | g_script_data.args[0]);
+            g_script_data.pos += 1;
         }
     }
     return 1;
@@ -1058,12 +1058,12 @@ s32 func_002E7C10(void) {
 
 #ifdef NON_MATCHING
 s32 func_002E7CA0(void) {
-    if (func_00318890((u16)((D_0048FD40.args[3] << 8) | D_0048FD40.args[2]))) {
-        s32 mask = (u16)((D_0048FD40.args[5] << 8) | D_0048FD40.args[4]);
+    if (func_00318890((u16)((g_script_data.args[3] << 8) | g_script_data.args[2]))) {
+        s32 mask = (u16)((g_script_data.args[5] << 8) | g_script_data.args[4]);
 
         if ((mask & g_pad_held) == mask) {
-            D_0048FD40.pos = (s16)((D_0048FD40.args[1] << 8) | D_0048FD40.args[0]);
-            D_0048FD40.pos += 1;
+            g_script_data.pos = (s16)((g_script_data.args[1] << 8) | g_script_data.args[0]);
+            g_script_data.pos += 1;
         }
     }
     return 1;

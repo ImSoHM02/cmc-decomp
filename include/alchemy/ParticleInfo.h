@@ -7,10 +7,10 @@
 
 class igImage;
 
-/* ParticleInfo: meta 0x0050AA40, size 0x3F8, registered by func_003D59F0.
+/* ParticleInfo: meta 0x0050AA40, size 0x3F8, registered by arkRegister__12ParticleInfoFv.
    vtable 0x0046E480 (21 slots; from factory + getMeta slot).
    Slots this class sets (offset: function):
-     0x30: func_003D5DD0  0x50: func_003D5DC0
+     0x30: vfunc30__12ParticleInfoFb  0x50: func_003D5DC0
 */
 class ParticleInfo : public igSceneInfo {
 public:
