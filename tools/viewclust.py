@@ -533,6 +533,8 @@ def holds(outer, inner):
 def conflicts(a, b, hard_only=False):
     """Field pairs of views a and b that overlap with different offsets or widths."""
     out = []
+    if a.kind == "union" or b.kind == "union":
+        return out   # members of a union overlap by design
     fa = [f for f in a.fields if f.off is not None and f.size and not is_pad(f) and f.bits is None]
     fb = [f for f in b.fields if f.off is not None and f.size and not is_pad(f) and f.bits is None]
     for x in fa:
@@ -750,6 +752,11 @@ def report(p, groups, why, minsize, out, refused=(), hints=()):
         hdrs = sorted({v.unit for v in views if v.is_header()})
         w(f"## {i}. {name or '(no real name)'}: {len(views)} views, {len(units)} files, {nnamed} named fields\n\n")
         w(f"Header: {', '.join(hdrs) if hdrs else 'none'}\n\n")
+        keys0 = {v.key for v in views}
+        gl = sorted({k[1] for k, lst in p.uses.items() if k[0] == "global" and "::" not in k[1]
+                     and any(it[1].key in keys0 for it in lst)})
+        if gl:
+            w(f"Reached through: {', '.join(gl[:8])}{' ...' if len(gl) > 8 else ''}\n\n")
         for v in sorted(views, key=lambda v: (not v.is_header(), v.unit)):
             sz = f"0x{v.size:X}" if v.size is not None else (f">=0x{v.known_end:X}" if getattr(v, 'known_end', None) else "?")
             w(f"- `{v.label}` ({v.kind}, size {sz}, line {v.line})\n")
@@ -770,6 +777,14 @@ def report(p, groups, why, minsize, out, refused=(), hints=()):
                 for (fa, fb) in conflicts(vs[x], vs[y]):
                     bad.add((vs[x].key, fa.off, fa.name))
                     bad.add((vs[y].key, fb.off, fb.name))
+        # Offsets where views give one field different real names: the names a fold must choose.
+        clash = []
+        for off in sorted(rows):
+            ns = sorted({f.name for (v, f) in rows[off] if named(f) and f.bits is None})
+            if len(ns) > 1:
+                clash.append(f"0x{off:X} {'/'.join(ns)}")
+        w(f"\nName clashes: {'; '.join(clash) if clash else 'none'}\n")
+        w(f"Layout conflicts: {len(bad) // 2 if bad else 0} field pairs (marked !)\n")
         w("\n| off | fields (view: type name) |\n|---|---|\n")
         for off in sorted(rows):
             cells = []
