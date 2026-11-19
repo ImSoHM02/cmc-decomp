@@ -9007,3 +9007,9 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - `func_0030A030` (8 words, the `flags |= 4; changed |= 3` callback) now ends game_300F70: it is referenced only by `func_003061A0`, `func_00309BE0` and `func_00309C80` and has no data. Cut moved `0x30A030` -> `0x30A050` (config offset `0x20A0B0` -> `0x20A0D0`), re-split, full build byte-identical. `UnkObj306310` gains `changed` (0x30).
 - Unit `game_309F50` renamed `game_30A050` (its start address): source file, `config/main.yaml`, `config/gate_known.txt` keys (fingerprints kept), `hard-functions.md`, `hard-functions-done.md`, `hard-kinds.tsv`, `units.md`, `game-engine.md` 3.17. Full build byte-identical.
 - `func_002FFBC0` (game_2FC0B0): three tries, still 2 diff; row updated.
+
+## kdlead2
+
+- `func_002CEAA0` (game_2CB350, 0x208 bytes): exact and bare. Every caller of `func_002C25C0` (8 calls in 7 functions) multiplies its result by 1.25, so the original had a board inline for the world height. Written as `UnkBoard::worldHeight(const UnkWorldPos &)` returning `1.25f * func_002C25C0(this, pos)` and called with the igVec4f target, the igVec4f-to-UnkWorldPos conversion is a caller temporary and the by-value copy belongs to the inline: slots and the copy constructor's argument order match. An `s8`/`s32` return without the 1.25 inside re-extends the byte (52). Full build byte-identical.
+- `func_002C24B0`: 2.3 expands an outer inline before an inline in its argument list (target slot under the copy). With the height inline in an earlier statement every slot matches, but the `target.x` store stays after the height call (43). Kept the old guarded body.
+- `func_00202F60`, `func_00135790`, `func_001C8800`: no candidate inline found in the headers; not compiled.
