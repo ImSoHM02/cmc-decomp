@@ -408,6 +408,22 @@ address, size, state, current and proposed name, callers and callees (with their
 globals it reads, writes or takes the address of, the strings it references, the handbook lines
 that name it and the comment above it. It quotes the game's strings, so it stays under `build/`.
 
+`python tools/namefill.py [--pass N] [--out FILE] [--sample K] [--write]` proposes rows for
+functions no lane has read, from structure the code already proves, one pass at a time. Each
+pass writes `build/namefill/PASS.tsv` (the TSV's columns, lane `namefill1`, the evidence in the
+row) and `PASS.skipped.tsv` (the candidates it left out and why). Pass 1 (`slots`) gives an
+Alchemy `vfuncXX__<class><sig>` the member name the other functions of the same virtual carry
+(same slot, shared with a base's vtable in `tools/alchemy_meta.py`'s model), for asm-only
+functions only. Pass 2 (`ops`) names a `func_` whose only reference is one entry of a table a
+dispatcher indexes with `g_script_step` `script_op_<table address>_<index>` (decimal index).
+Pass 3 (`accessors`) names a C function whose whole body reads or writes one named field of a
+named type `<type>_get_<field>`/`<type>_set_<field>`. Pass 4 (`forwards`) only reports
+functions that are a single tail jump to a named function. It skips the units in `SKIP_UNITS`
+(hand-named by open lanes), old names that already have a row and new names in use. `--sample K`
+prints K seeded random rows for the precision check (read their bodies and callers); `--write`
+appends one checked pass to `config/renames.tsv` as a `# namefill1, DATE` block. Then
+`python tools/rename.py --apply --dry-run` must refuse none of them.
+
 ## Troubleshooting
 
 - `orig/SLUS_209.40 is missing`: run `tools/extract.py` on your disc image.
