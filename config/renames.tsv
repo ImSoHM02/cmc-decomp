@@ -187,3 +187,8 @@ func_003113E0	msg_glyphs_add_glyph	function	read2	unpacks one 24x26 2-bit glyph 
 D_00416780	g_font_pixel_unpack	data	read2	func_003113E0 indexes it by each font byte; its four nibbles give four 2-bit pixels
 func_0030BFD0	msg_table_scale_glyphs	function	read2	fills the two glyph size tables at 0x30C from base tables times the window scale >> 8
 func_0030F040	msg_text_height	function	read2	sums the height of entry 0x1D times each line's largest glyph scale; func_0030F600 centres with it
+# tagref1, 2026-11-20
+D_0046EA80	g_use_scratchpad_for_traversal	data	tagref1	registry flag "useScratchPadForTraversal" (0x22E9B0 registers it); apply__11igTraversalFP6igNode switches $sp to the scratchpad when set
+D_00474000	g_traversal_depth	data	tagref1	apply increments it around the traversal; the scratchpad stack is entered at 0 and left when it returns to 0
+D_00474008	g_traversal_saved_sp	data	tagref1	apply stores $sp there (sd) before moving it to 0x70003FE0 and reloads it (ld) after the outermost traversal
+D_00474010	g_traversal_node	data	tagref1	apply stores its node there and passes it to vfunc54, func_0022EA60 and vfunc58 on the scratchpad path

@@ -9779,7 +9779,6 @@ inline void igRegistry::setRegistryFile(igFile* file) {
     }
     _registryFile._ptr = file;
 }
-#ifdef NON_MATCHING
 extern "C" void func_00135590(igArkCore* core);
 extern "C" int func_00165800();
 extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const char* path);
@@ -9813,25 +9812,28 @@ extern "C" void func_0016C4D0(igStringTable* table, int capacity);
 extern "C" void func_0016C4E0(igStringTable* table);
 extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name);
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory);
+/* hand: tagref1 (igNewRef). The ark core's second init stage: loads the registry, then creates
+   the media, driver database, plugin helper, system resource and directory, timer and class
+   string table. */
 extern "C" void func_00135790(igArkCore* core) {
     func_00135590(core);
     core->_registry = igRegistry::instantiateFromPool(NULL);
     if (D_0046E790 && func_00165800()) {
         if (D_00470C98) {
-            igRef<igPsx2File> file(igPsx2File::instantiateFromPool(NULL), igTakeReference());
+            igNewRef<igPsx2File> file(NULL);
             file->setPrefix(NULL);
             core->_registry->setRegistryFile(file);
             func_00165840(core->_registry, D_00470C98, D_00427ED0);
         } else {
             if (D_00470920) {
-                igRef<igMemoryFile> file(igMemoryFile::instantiateFromPool(NULL), igTakeReference());
+                igNewRef<igMemoryFile> file(NULL);
                 func_00151B50("alchemy.ini", D_00470920, strlen(D_00470920));
                 core->_registry->setRegistryFile(file);
             }
             func_00165840(core->_registry, D_00427ED0, D_00427ED0);
         }
     }
-    igRef<igPsx2Media> media(igPsx2Media::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igPsx2Media> media(NULL);
     if (media->_initialized == true) {
         func_0014DF40(media);
         func_0014DFB0(media);
@@ -9852,7 +9854,7 @@ extern "C" void func_00135790(igArkCore* core) {
     func_00167F50();
     core->_unknown40 = igResource::instantiateFromPool(NULL);
     D_00470910 = core->_unknown40;
-    igRef<igDirectory> directory(igDirectory::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igDirectory> directory(NULL);
     directory->setName(D_0042B208);
     func_001681C0(core->_unknown40, directory);
     directory->_loadedRefCount++;
@@ -9913,9 +9915,6 @@ extern "C" void func_00135790(igArkCore* core) {
     }
     func_0016B740(1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135790);
-#endif
 
 igMetaObject* igMediaFile::getStaticMeta() {
     return _Meta;
@@ -13984,7 +13983,7 @@ extern "C" void func_001461B0() {
     const char* defaultPath = D_003F0288;
     igRegistry* registry = D_00470908->_registry;
     if (registry) {
-        igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igStringObj> value(NULL);
         func_001661C0(registry, 2, D_00429E98, &value, defaultPath, 0);
         const char* path = value->_buffer;
         if (!path) {
@@ -23459,7 +23458,7 @@ extern "C" void func_00167F50() {
     igRegistry* registry = D_00470908->_registry;
     if (registry) {
         func_001668A0(registry, 2, D_0042B1B0, &D_0046E794, true, 0);
-        igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igStringObj> value(NULL);
         if (func_001661C0(registry, 2, D_0042B1C0, &value, D_00427ED0, 0)) {
             const char* text = value->_buffer;
             const char* name = text == NULL ? D_003F0408 : text;
@@ -30066,7 +30065,7 @@ extern "C" char* func_00188930(const char* name, int kind) {
     if (kind == 0) {
         path = func_0014F730(name);
     } else {
-        igRef<igStringObj> value(igStringObj::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igStringObj> value(NULL);
         if (func_001661C0(D_00470908->_registry, 2, kind == 1 ? D_0042EF68 : D_0042EF80, &value, D_00427ED0, 0)) {
             func_001888A0(value);
             const char* text = value->_buffer;
@@ -30228,8 +30227,8 @@ extern "C" void func_00188EF0() {
     if (enabled) {
         func_00163F30(NULL);
         func_00163FA0(NULL);
-        igRef<igPsx2File> first(igPsx2File::instantiateFromPool(NULL), igTakeReference());
-        igRef<igPsx2File> second(igPsx2File::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igPsx2File> first(NULL);
+        igNewRef<igPsx2File> second(NULL);
         if (D_00470C80) {
             first->setPrefix(D_00470CA0);
             second->setPrefix(D_00470CA0);

@@ -10127,7 +10127,7 @@ extern "C" igRef<igVertexArray2> func_00202E40(UnkGeometryAttr2* attr) {
 /* hand: alch397. Extends the volume by the attr's vertex bounds; true when the vertex format's
    bits 4..7 are zero (the kind igGeometry::vfunc64 tests). */
 extern "C" bool func_00202E70(igVolume* volume, igGeometryAttr* attr) {
-    igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igAABox> box(NULL);
     igVec3f min;
     igVec3f max;
     func_00202AD0(attr, &min, &max);
@@ -10137,12 +10137,10 @@ extern "C" bool func_00202E70(igVolume* volume, igGeometryAttr* attr) {
     unsigned char kind = (*attr->_vertexArray->vfunc5C() & 0xF0) >> 4;
     return kind <= 0;
 }
-
-#ifdef NON_MATCHING
-/* hand: alch397. func_00202E70's twin for an igVertexArray2 attr: extends the volume by its
-   vertex bounds; true when the array has no kind-5 data. */
+/* hand: alch397, tagref1 (igNewRef). func_00202E70's twin for an igVertexArray2 attr: extends
+   the volume by its vertex bounds; true when the array has no kind-5 data. */
 extern "C" bool func_00202F60(igVolume* volume, UnkGeometryAttr2* attr) {
-    igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igAABox> box(NULL);
     igVec3f min;
     igVec3f max;
     func_00202C60(attr, &min, &max);
@@ -10152,9 +10150,6 @@ extern "C" bool func_00202F60(igVolume* volume, UnkGeometryAttr2* attr) {
     void* data = func_001A8930(func_00202E40(attr), 5, 0);
     return !data;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00202F60);
-#endif
 
 extern igMetaObject* D_0046EFE8;
 extern "C" bool func_00202F60(igVolume* volume, UnkGeometryAttr2* attr);
@@ -10210,9 +10205,9 @@ void igTransform::vfunc94(long time) {
 extern "C" bool func_00203220(igAABox* box, igObject* object) {
     if (func_00160B00(object, igTransformSequence::_Meta)) {
         igTransformSequence* sequence = (igTransformSequence*)object;
-        igRef<igAABox> start(igAABox::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igAABox> start(NULL);
         func_001D97D0(start, box);
-        igRef<igAABox> total(igAABox::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igAABox> total(NULL);
         total->makeEmpty();
         unsigned int count = sequence->vfunc94();
         for (unsigned int i = 0; i < count; i++) {
@@ -16825,9 +16820,9 @@ extern "C" void func_00113D50(igTextureAttr* texture, igImage* image, int level)
 extern "C" void func_002234B0(UnkTransformNode* node) {
     D_00473E98->vfunc5C(0);
     {
-        igRef<igTextureAttr> texture(igTextureAttr::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igTextureAttr> texture(NULL);
         D_00473E98->vfunc7C(texture);
-        igRef<igImage> image(igImage::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igImage> image(NULL);
         func_00113D50(texture, image, 0);
         image->vfunc68(1);
         image->vfunc6C(1);
@@ -17244,7 +17239,7 @@ long igTransformSource::vfunc74() {
 /* hand: alch439. A new position-only geometry attr holding two triangles that cover the unit
    square from (-1, -1) to (1, 1) in the z = 0 plane. */
 extern "C" igRef<igGeometryAttr> func_00224B80() {
-    igRef<igGeometryAttr> attr(igGeometryAttr::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igGeometryAttr> attr(NULL);
     unsigned int format = 0;
     format |= 1;
     attr->vfunc78(&format, 6, 0, NULL);
@@ -19606,7 +19601,35 @@ void igTraversal::vfunc54(igNode* node) {
 void igTraversal::vfunc58(igNode* node) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", apply__11igTraversalFP6igNode);
+/* hand: tagref1. The traversal depth: the scratchpad stack is entered at the outermost apply. */
+extern int D_00474000;
+/* hand: tagref1. The game stack pointer saved while a traversal runs on the scratchpad. */
+extern long D_00474008;
+/* hand: tagref1. The node of the running scratchpad traversal. */
+extern igNode* D_00474010;
+
+/* hand: tagref1 (ruling: orchestrator, owner delegation, 2026-11-20). Traverses node, on the
+   scratchpad stack (0x70003FE0 down) when the "useScratchPadForTraversal" flag is set. */
+void igTraversal::apply(igNode* node) {
+    if (D_0046EA80) {
+        D_00474010 = node;
+        if (D_00474000 == 0) {
+            asm("sd $sp, 0(%0)\n\taddu $sp, %1, $zero" : : "r"(&D_00474008), "r"(0x70003FE0));
+        }
+        D_00474000++;
+        vfunc54(D_00474010);
+        func_0022EA60(this, D_00474010);
+        vfunc58(D_00474010);
+        D_00474000--;
+        if (D_00474000 == 0) {
+            asm("ld $sp, 0(%0)" : : "r"(&D_00474008));
+        }
+    } else {
+        vfunc54(node);
+        func_0022EA60(this, node);
+        vfunc58(node);
+    }
+}
 
 extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta, igTraversalFunction function) {
     if (func_0015DE80(meta, igNode::_Meta)) {
