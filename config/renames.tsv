@@ -1789,3 +1789,5 @@ func_003B8470	script_op_424B70_12	function	namefill1	only reference: entry 12 of
 func_003B8480	script_op_424B70_13	function	namefill1	only reference: entry 13 of jtbl_00424B70, indexed by g_script_step in func_003B7810
 func_003B8490	script_op_424B70_14	function	namefill1	only reference: entry 14 of jtbl_00424B70, indexed by g_script_step in func_003B7810
 func_003B84A0	script_op_424B70_15	function	namefill1	only reference: entry 15 of jtbl_00424B70, indexed by g_script_step in func_003B7810
+# worldh2, 2026-11-20
+func_00395A00	actor_cell_marker_update	function	worldh2	game_38C400 draft: reads the kind (1-4) of the cell under a board actor (func_0036C130 on the cell id), hops the actor down and back (func_002B03F0 with 1.25*height-0.5 then the height) and puts a stage entry from g_board->listCC under it, its alpha from the actor entry's track colour; returns 1 when an entry was placed

@@ -149,12 +149,39 @@ void func_002AFF50(void *entry, igVec4f *scale, s32 a2, s32 a3);
  void func_00390F30(UnkActor *actor); s32 func_003916E0(UnkActor *actor, s32 on);
 s32 func_003919D0(void); s32 func_00393150(UnkActor *actor); s32 func_00393370(UnkActor *actor); s32 func_00393540(UnkActor *actor);
 s32 func_00393A40(u8 side); s32 func_00393B60(u16 id, u8 side); s32 func_00393C50(void); s32 func_00395040(void);
-s32 func_00395310(void); s32 func_00395A00(void); void *func_00396470(void *node, UnkActor *actor); UnkNodeColor *func_00396770(void *node);
+s32 func_00395310(void); s32 func_00395A00(UnkActor *actor); void *func_00396470(void *node, UnkActor *actor); UnkNodeColor *func_00396770(void *node);
 void func_00396940(UnkActor *actor); s32 func_00396B30(void); void func_00396DE0(void); s32 func_00396FC0(void);
 s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 func_00399DE0(void);
 s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count); s32 func_0039A810(void);
 s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag);
 
+bool func_0032E3D0(UnkActor *actor);
+s32 func_0036C130(BoardView *board, s32 id);
+s32 func_002C2630(BoardView *board, UnkWorldPos pos);
+s8 func_002C25C0(BoardView *board, UnkWorldPos pos);
+s32 func_00341D70(UnkIntList *list, s32 index);
+s32 rand_n(s32 range);
+void func_002B03F0(void *pose, void *target, s32 time, s32 flags);
+void func_002B0540(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
+s32 func_0033A760(StageEntry *entry);
+void func_00338EA0(StageEntry *entry, s32 arg1);
+StageEntry *func_002C4410(void *link);
+s32 func_002C4400(void *link);
+void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
+void func_00338610(StageEntry *entry, u32 mask, s32 on);
+void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
+
+}
+
+inline f32 BoardView::worldHeight(const UnkWorldPos &pos) { return 1.25f * func_002C25C0(this, pos); }
+inline BoardCell *BoardView::cellAt(const UnkWorldPos &pos) { return &cells[func_002C2630(this, pos)]; }
+
+/* The board cell index under a position (func_002C2630 written inline). */
+static inline s32 board_cell_of(UnkActorVec4 pos) {
+    s32 x = pos.x;
+    s32 z = pos.z;
+    return x / 10 + z / 10 * g_board->sizes[g_board->size]->w;
 }
 
 s32 script_op_459710_30(void) {
@@ -797,7 +824,146 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395310);
 
+#ifdef NON_MATCHING
+/* Shows the marker of a board actor standing on a marked cell (kinds 1-4): hops the actor down and
+ * back onto its cell and puts a marker entry under it; returns 1 when a marker was placed. */
+s32 func_00395A00(UnkActor *actor) {
+    s32 index = actor - g_board_actors;
+    u32 flags = g_board->flags;
+    bool skip = false;
+
+    s32 kind;
+    s32 list;
+    s32 i;
+    StageEntry *entry;
+
+    if (!(flags & 1)) {
+        skip = true;
+    }
+    if (!(flags & 2)) {
+        skip = true;
+    }
+    if (flags & 0x10000) {
+        skip = true;
+    }
+    if (actor->flags & 0x5800) {
+        skip = true;
+    }
+    if (flags & 0x80000) {
+        skip = true;
+    }
+    if (skip) {
+        return 0;
+    }
+    if (!func_0032E3D0(actor)) {
+        return 0;
+    }
+
+    kind = (u8)func_0036C130(g_board, g_board->cellAt(actor->cur.pos)->id);
+    if (kind == 0) {
+        actor->flags &= ~0x2000;
+        return 0;
+    }
+    if (!(actor->flags & 0x2000)) {
+        f32 x = actor->cur.pos.x;
+        f32 z = actor->cur.pos.z;
+        igVec4f target(x, g_board->worldHeight(actor->cur.pos), z, 1.0f);
+
+        func_002B03F0(actor, &target, rand_n(20) * 4, 0x8004);
+        actor->flags |= 0x2000;
+        return 0;
+    }
+    if (!(actor->flags & 2)) {
+        return 0;
+    }
+    switch (kind) {
+    case 3:
+    case 4:
+        list = func_00341D70(&g_board->listCC, kind);
+        break;
+    default:
+        list = func_00341D70(&g_board->listCC, kind + 2);
+        break;
+    }
+    if (list < 0) {
+        return 0;
+    }
+    switch (kind) {
+    case 1:
+    case 2: {
+        f32 x = actor->cur.pos.x;
+        f32 z = actor->cur.pos.z;
+        igVec4f low(x, g_board->worldHeight(actor->cur.pos) - 0.5f, z, 1.0f);
+
+        func_002B03F0(actor, &low, 60, 0x808004);
+        igVec4f high(x, g_board->worldHeight(actor->cur.pos), z, 1.0f);
+        func_002B03F0(actor, &high, 60, 0xA004);
+        for (i = 0; i < 256; i++) {
+            entry = g_stage->entries[i];
+            if (entry != NULL && (entry->flags & 0x200000) && &g_board_actors[entry->actor17C] == actor) {
+                break;
+            }
+        }
+        if (i == 256) {
+            entry = g_stage->entries[stage_entry_create(g_stage, -1, func_0033A760(g_stage->entries[list]), -2, 0, 0, 0x20)];
+        }
+        func_00338EA0(entry, 1);
+        if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
+            func_002C4210(func_002C4410(entry->unk120), 0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
+        }
+        if (entry->track != NULL) {
+            entry->track->unk24(0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
+        }
+        func_00338610(entry, 0x20000, 1);
+        func_002B03F0(entry, actor, 0, 0);
+        func_002B0540(entry, 0, 0, 0.2f + actor->cur.pos.y);
+        func_00338610(entry, 0x200000, 1);
+        UnkColor color = g_stage->entries[actor->entry]->track->color;
+        func_0033A190(entry, color.a, 0, 0);
+        entry->actor17C = index;
+        return 1;
+    }
+    case 3:
+    case 4: {
+        list = func_00341D70(&g_board->listCC, kind);
+        for (i = 0; i < 256; i++) {
+            StageEntry *other = g_stage->entries[i];
+
+            if (other != NULL && board_cell_of(other->pose.t.pos) == board_cell_of(actor->cur.pos) &&
+                (other->flags & 0x200000) && other->actor17C == index) {
+                return 0;
+            }
+        }
+        f32 x = actor->cur.pos.x;
+        f32 z = actor->cur.pos.z;
+        igVec4f low(x, g_board->worldHeight(actor->cur.pos) - 0.5f, z, 1.0f);
+
+        func_002B03F0(actor, &low, 60, 0x808004);
+        igVec4f high(x, g_board->worldHeight(actor->cur.pos), z, 1.0f);
+        func_002B03F0(actor, &high, 58, 0xA004);
+        entry = g_stage->entries[stage_entry_create(g_stage, -1, func_0033A760(g_stage->entries[list]), -2, 0, 0, 0x20)];
+        func_00338EA0(entry, 1);
+        if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
+            func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+        }
+        if (entry->track != NULL) {
+            entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+        }
+        func_00338610(entry, 0x200000, 1);
+        func_00338610(entry, 0x40000, 1);
+        func_002B03F0(entry, actor, 0, 0);
+        func_002B0540(entry, 0, 0, 0.2f + g_board->worldHeight(actor->cur.pos));
+        UnkColor color = g_stage->entries[actor->entry]->track->color;
+        func_0033A190(entry, color.a, 0, 0);
+        entry->actor17C = index;
+        return 1;
+    }
+    }
+    return 0;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395A00);
+#endif
 
 /* Pulses the colour of the object under `node` with the frame counter D_00493374 (dark for 32
  * frames, up over 32 and down over 16): from (0x23, 0x1E, 2) towards a colour set by the
