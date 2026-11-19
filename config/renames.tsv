@@ -2927,3 +2927,62 @@ Anim2D.unkA0@game_373860	speed	field	renamefast1	read17: as game_36EB00's Anim2D
 Anim2D.unk4C@game_373860	time	field	renamefast1	read17: game_373860's view of Anim2D.time (0x4C)
 Anim2D.recs@game_373860	res	field	renamefast1	read17: the resource at 0x100
 UnkFileReq.unk0C	data	field	renamefast1	read17: passed as the loaded data to layer2d_unit_create (game_3B8680)
+# read21, 2026-11-20 (game_373860: the animation side of g_anim2d (Anim2D items, their instances and keys) and a block of actor and board helpers from 0x3777B0)
+func_00373890	anim2d_set_layer	function	read21	sets 0x98 while active; func_00377720 pushes the animation into scene list 0x98 (scene_list_push's layer)
+func_003738B0	anim2d_set_sort_key	function	read21	sets 0x9C and stores it as the sort key of each active instance's object (unit 0x38, image2d 0x78, nested animations in turn)
+func_00373AE0	anim2d_mgr_at	function	read21	whole body table[i]; func_003738B0 passes g_anim2d's items
+func_00373B30	layer2d_unit_at	function	read21	whole body table[i]; func_003738B0 passes g_layer2d's units
+func_00373B00	image2d_at	function	read21	&entries[i] (0xA8 bytes after a 0xC head); func_003738B0 passes D_005032D0
+func_00373B20	layer2d_unit_set_key	function	read21	store_s32 at 0x38, Layer2DUnit.key (the sort key)
+func_00373AF0	image2d_set_key	function	read21	store_s32 at 0x78 of an image2d object; func_003738B0's kind 1 twin of func_00373B20
+func_00373B40	anim2d_set_flags	function	read21	sets, clears or replaces the high half of flags 0x38 by mode (handbook game88); 0x1000000/0x2000000 passed to func_002B02D0/0360
+func_00373C20	anim2d_init	function	read21	read2's <type>_init: an unused animation's fields to defaults (rate 30, speed 1, grey colour, transforms reset)
+func_00373D60	anim2d_load	function	read21	func_00377390 builds an animation with it when no item has the data id yet (allocates the data and resource arrays)
+func_00374410	anim2d_copy	function	read21	copies data id, data block, camera bytes and resource arrays from another animation (func_00377390)
+func_00374520	anim2d_release	function	read21	~Anim2D's body: frees instances, keys, data, unshared resources, then anim2d_init; the item stays allocated
+func_003746B0	anim2d_groups_dealloc	function	read21	the dealloc func_00100110 gets for the group array 0x110; whole body func_0014F780
+func_003746C0	anim2d_res_dealloc	function	read21	the dealloc func_00100110 gets for the resource arrays 0x100 and 0x108; whole body func_0014F780
+func_003746D0	anim2d_res_create_marked	function	read21	anim2d_res_create_2d on resource i of an active animation, then flags bit 0 (as anim2d_res_on_loaded_mark)
+func_00377570	anim2d_mgr_find_id	function	read21	index of the item whose data id (0xDC) is id, or -1; func_00377390 copies that item
+func_003775E0	anim2d_mgr_find_id_flags	function	read21	as func_00377570 and the item's flags share a bit with mask
+func_00374750	anim2d_pass_res	function	read21	hands the resource arrays to the other item of the same data id with flag 0x4000, which loses the flag
+func_00376EA0	anim2d_find_inst_id	function	read21	anim2d_inst_find_id on the animation's instances when data is loaded and id is 0-255
+func_00376F00	anim2d_find_inst_order	function	read21	anim2d_inst_find_order likewise
+func_003747E0	anim2d_link_insts	function	read21	sets the parent (0x34) of each linked instance's object to the object of the instance whose id it names, else the animation
+func_00375870	anim2d_sort_insts	function	read21	qsort of the instances by anim2d_inst_compare_id and anim2d_link_insts while flags 0x800 is set
+func_00374A90	anim2d_step_keys	function	read21	reads keys from the data (anim2d_key_read), runs them on instances (anim2d_key_step, _run_res, _run_sub) and advances time 0x4C
+func_003758E0	anim2d_step_groups	function	read21	instances with flag 4: time 0xC wraps at the group's length and picks the member, whose unit model goes to the instance's unit
+func_003760D0	anim2d_update	function	read21	one frame of an active animation: anim2d_step_keys, anim2d_sort_insts, anim2d_step_groups, func_00375A80
+func_00376150	anim2d_draw	function	read21	scene_draw_object_lists' list type 5; draws the instances' units and image2d objects sorted with func_00376870
+func_003764C0	anim2d_texture_bytes	function	read21	anim2d_res_texture_bytes calls it for nested animations; func_00377310 sums it over g_anim2d
+func_003768F0	anim2d_start	function	read21	rewinds a stopped animation (data position 0); with 0x8000 runs it through once in load-only mode first; then sets bits by anim2d_set_flags
+func_003769C0	anim2d_rewind	function	read21	time 0, data position back to data, frees the instances' objects and clears instances and keys, resets camera nodes
+func_00376D60	anim2d_free_insts	function	read21	frees the instance and key arrays and switches the marked camera nodes back on
+func_00376F60	anim2d_release_battle_obj	function	read21	releases the g_battle_mgr object at 0xCC (func_00305D00) in slot mode 0x20000000 and frees 0xD0
+func_00377020	anim2d_alloc_inst	function	read21	first free instance, growing the array by 0x40 (anim2d_inst_array_grow)
+func_003770D0	anim2d_alloc_key	function	read21	first free key from index start, growing the array by 0x100 (anim2d_key_array_grow)
+func_00377180	anim2d_first_free_key	function	read21	index of the first key with bit 0 clear (keyCount when none)
+func_003771E0	anim2d_mgr_init	function	read21	clears the 32 items, the count, the 8 variables at 0x84 and the floats at 0xA4; returns the manager (anim2d_mgr_create)
+func_00377260	anim2d_mgr_delete	function	read21	deleting destructor: deletes every item, then the manager when flags > 0 (anim2d_mgr_destroy)
+func_00377310	anim2d_mgr_texture_bytes	function	read21	sum of func_003764C0 over the 32 items; anim2d_res_on_loaded keeps it under 0x200000
+func_00377390	anim2d_mgr_load	function	read21	creates item i for a data id, copying the item that has it (func_00374410) or loading it (func_00373D60)
+func_00377430	anim2d_mgr_alloc	function	read21	allocates item i when free (0x118 bytes, func_00373C20) and counts it in
+func_003774C0	anim2d_mgr_free	function	read21	deletes item i and counts it out (script_op_anim2d_free)
+func_00377530	anim2d_mgr_find_free	function	read21	highest empty slot of the 32, -1 when full (handbook game34)
+func_003776C0	anim2d_mgr_update	function	read21	func_003760D0 on every item; called from game_systems_update
+func_00377720	anim2d_mgr_queue_draw	function	read21	scene_list_push of each item without flag 0x800000 on its layer (0x98) with its list node 0xB0
+func_003777B0	actor_set_flags	function	read21	replaces, sets or clears actor flags by mode; script_op_actor_set_flags
+func_003777F0	actor_sync_entry	function	read21	copies the actor's position, scale and angles to its stage entry at once (func_002B03F0, func_002AFF50, func_002B0870)
+func_00377940	board_cell_point	function	read21	board_cell_pos of (x, y) with y + 0.2 and w 1 (z quirk in the handbook)
+func_003779B0	board_point_at	function	read21	board_cell_pos of the cell under pos (x / 10, z / 10), w 1
+func_00377AD0	board_cell_from_pos	function	read21	func_00326BD0(pos.x, pos.z), the cell script_op_415750_21 measures distance with
+func_00377B20	actor_cell_index	function	read21	(s16)(x / 10) + (s16)(z / 10) * the current grid's width
+func_00377C00	actor_set_alpha	function	read21	func_0033A190 on the actor's stage entry; script_op_actor_set_alpha
+func_00377C20	actor_fade_alpha	function	read21	func_0033A190 with first, then alpha over b, c; script_op_actor_fade_remove passes 100, 0, 30
+func_00377CD0	actor_facing_quarter	function	read21	the quarter turn 0-3 of the actor's heading plus pi + pi/4
+func_00377D50	actor_clip_slot_set	function	read21	puts a clip (refs at 0x28 counted up) in actor slot i at 0x108, clearing the old one
+func_00377DB0	actor_clip_slot_clear	function	read21	clip_tick(clip, 0) on slot i unless it is the stage entry's own clip, then empties the slot
+UnkVoice373	Anim2DInst	type	read21	game_373860's view of game_36EB00's instance (flags, kind 0x04, parent id 0x07, object index 0x0A)
+UnkVoiceBank	Anim2DLists	type	read21	game_373860's view of Anim2D for the instance and key arrays, data, camera bytes
+UnkKeyRec	Anim2DRes	type	read21	the 0x10-byte resource at Anim2D 0x100 (flags at 0x07)
+UnkKeyXform	Anim2DXform	type	read21	the transform at Anim2D 0x00 and 0x60 (change bits 0x30, parent 0x34; func_002AFD20 resets it)
