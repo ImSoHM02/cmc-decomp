@@ -12,9 +12,12 @@
 #include "game/anim.h"
 #include "game/layer2d.h"
 
-/* The 2D layer g_layer2d (game/layer2d.h): creating it, drawing its units, and the units'
- * animated values and colour channels. Compiled as C++ (configure.py), so functions that keep
- * their func_XXXXXXXX names are declared extern "C". */
+/* The 2D scene renderer. It holds the 2D layer g_layer2d (game/layer2d.h): creating it,
+ * drawing its units in batches, and the units' animated values and colour channels; then the
+ * scene object g_scene: its eight screen lights (coloured rectangles drawn as quads), its draw
+ * commands and their 64 lists, its cull traversals, the clear colour and blend modes, and the
+ * screen sprites. Compiled as C++ (configure.py), so functions that keep their
+ * func_XXXXXXXX names are declared extern "C". */
 
 /* A light (0x2C bytes; eight in UnkScene from 0x18478, the last one the ambient light). */
 typedef struct UnkLight {
@@ -48,9 +51,9 @@ typedef struct UnkDrawState {
     /* 0x04 */ struct UnkDrawState *next;
     /* 0x08 */ s32 type;
     /* 0x0C */ void *user;
-    /* 0x10 */ s32 prim; /* low half a primitive count, else a type in the high half */
+    /* 0x10 */ s32 prim; /* the primitive kind (4 for quads, two triangles of a strip) in the low half, else in the high half */
     /* 0x14 */ u16 firstVertex;
-    /* 0x16 */ u16 primType;
+    /* 0x16 */ u16 primCount;
     /* 0x18 */ s32 unk18;
     /* 0x1C */ u32 flags;
     /* 0x20 */ s32 texture;
@@ -672,9 +675,9 @@ void scene_draw_command(UnkDrawState *state) {
     }
     if (state->callback == NULL || !state->callback(state)) {
         if (state->prim & 0xFFFF) {
-            renderer->vfunc110(state->prim, state->primType, state->firstVertex);
+            renderer->vfunc110(state->prim, state->primCount, state->firstVertex);
         } else {
-            renderer->vfunc11C(state->prim >> 16, state->primType, state->firstVertex, state->unk18);
+            renderer->vfunc11C(state->prim >> 16, state->primCount, state->firstVertex, state->unk18);
         }
     }
 }
@@ -1281,7 +1284,7 @@ UnkDrawState *scene_add_quad(UnkScene *scene, u32 list, s32 index, UnkRGBA *colo
     start = scene->vertexCount;
     cmd->firstVertex = start;
     scene->vertexCount += 4;
-    cmd->primType = 2;
+    cmd->primCount = 2;
     cmd->texture = -1;
     cmd->unk24 = -1;
     cmd->flags = flags;
