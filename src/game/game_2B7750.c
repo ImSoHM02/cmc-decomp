@@ -114,11 +114,11 @@ extern UnkBank *D_005032D0;
 extern UnkKeyMgr *D_00503A40;
 void func_003774C0(UnkKeyMgr *mgr, s32 index);
 
-void func_0033E9C0(UnkBankEntry *entry, s32 value);
-void func_0033EB10(UnkBankEntry *entry, u16 value);
-void func_0033EB40(UnkBankEntry *entry, s32 channel, UnkRGBA *color, u16 frames, u16 packed);
-void func_0033EA00(UnkBankEntry *entry, u32 bits, s32 mode);
-s32 func_0033E690(UnkBankEntry *entry);
+void image2d_set_visible(UnkBankEntry *entry, s32 value);
+void image2d_set_level(UnkBankEntry *entry, u16 value);
+void image2d_set_color(UnkBankEntry *entry, s32 channel, UnkRGBA *color, u16 frames, u16 packed);
+void image2d_set_flags(UnkBankEntry *entry, u32 bits, s32 mode);
+s32 image2d_is_animating(UnkBankEntry *entry);
 void func_00340150(UnkBank *bank, s32 index);
 s32 script_op_layer2d(void); s32 script_op_415180_0(void); s32 script_op_415180_1(void); s32 script_op_415180_2(void);
 s32 script_op_415180_3(void); s32 script_op_415180_4(void); s32 script_op_415180_5(void); s32 script_op_415180_6(void);
@@ -846,7 +846,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_4151F0_1);
 
 s32 script_op_4151F0_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_0033E9C0(&D_005032D0->entries[op[0]], op[1]);
+    image2d_set_visible(&D_005032D0->entries[op[0]], op[1]);
     g_script_data.pos += 2;
     return 1;
 }
@@ -861,7 +861,7 @@ s32 script_op_4151F0_3(void) {
 s32 script_op_4151F0_4(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
-    func_0033EB10(&D_005032D0->entries[index], (op[2] << 8) | op[1]);
+    image2d_set_level(&D_005032D0->entries[index], (op[2] << 8) | op[1]);
     g_script_data.pos += 3;
     return 1;
 }
@@ -959,7 +959,7 @@ s32 script_op_4151F0_10(void) {
     color.g = op[3] * 205U / 255;
     color.b = op[4] * 205U / 255;
     color.a = op[5];
-    func_0033EB40(&D_005032D0->entries[index], (s8)op[1], &color, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
+    image2d_set_color(&D_005032D0->entries[index], (s8)op[1], &color, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
     g_script_data.pos += 10;
     return 1;
 }
@@ -970,7 +970,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_4151F0_10);
 s32 script_op_4151F0_11(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
-    func_0033EA00(&D_005032D0->entries[index], ((op[2] << 8) | op[1]) << 16, op[3]);
+    image2d_set_flags(&D_005032D0->entries[index], ((op[2] << 8) | op[1]) << 16, op[3]);
     g_script_data.pos += 4;
     return 1;
 }
@@ -987,7 +987,7 @@ s32 script_op_4151F0_13(void) {
 
 s32 script_op_4151F0_14(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if (func_0033E690(&D_005032D0->entries[op[0]]) == 0) {
+    if (image2d_is_animating(&D_005032D0->entries[op[0]]) == 0) {
         return 0x80;
     }
     g_script_data.pos += 1;

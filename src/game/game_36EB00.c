@@ -192,7 +192,7 @@ extern u8 D_00503D50[256];
 extern s16 D_00503E50[256];
 
 void func_0014F780(void *p);
-s32 func_0033E930(void *arg);
+s32 image2d_texture_bytes(void *arg);
 void func_00340150(UnkBank1Entry *bank, u16 handle);
 void layer2d_unit_free(Layer2D *bank, u16 handle);
 s32 layer2d_unit_create(Layer2D *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
@@ -217,7 +217,7 @@ void func_00370F50(UnkBuffer *buf);
 void func_00370F60(UnkBuffer *buf);
 void func_0014F610(void *p);
 s32 func_003401E0(UnkBank1Entry *bank);
-void func_00340090(UnkBank1Entry *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
+void image2d_load_or_copy(UnkBank1Entry *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
 s32 func_00377530(UnkKeyMgr *mgr);
 void func_00377390(UnkKeyMgr *mgr, s32 handle, u32 *id, s32 arg3);
 void func_003B8AF0(void *driver, UnkSoundReq *req);
@@ -231,9 +231,9 @@ void func_00371100(UnkVoice *voice, s32 arg1);
 void func_003711D0(UnkVoice *voice, s32 value);
 s32 func_00371350(UnkVoice *voice, UnkSound *sound);
 s32 func_00371580(UnkVoice *voice, UnkSound *sound);
-void func_0033E6D0(void *arg, f32 *out);
-void func_0033E9C0(void *arg, s32 on);
-void func_0033EA00(void *arg, u32 mask, s32 on);
+void image2d_get_corners(void *arg, f32 *out);
+void image2d_set_visible(void *arg, s32 on);
+void image2d_set_flags(void *arg, u32 mask, s32 on);
 void func_00373860(UnkKeyItem *item, s32 on);
 void func_003738B0(UnkKeyItem *item, s32 arg1);
 void func_00373B40(UnkKeyItem *item, u32 mask, s32 on);
@@ -268,7 +268,7 @@ void func_002B0160(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0210(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0DA0(void *obj, UnkVec4f *target, s32 time, s32 mode);
 void func_003747E0(UnkKeyItem *owner);
-void func_0033EB40(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
+void image2d_set_color(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
 void layer2d_model_prefix_textures(Layer2DModel *record, s32 arg1);
 extern f32 g_frame_time;
 
@@ -806,36 +806,36 @@ void func_0036FD50(UnkKeyItem *owner, UnkVoice *voice, UnkBank1Chan *chan, u8 ty
         func_002B0DA0(chan, &target, (s32)time, 0x200400);
         break;
     case 7:
-        func_0033EA00(chan, 0x60000000, 0);
+        image2d_set_flags(chan, 0x60000000, 0);
         switch (arg->b[1]) {
         case 0:
         case 1:
-            func_0033EA00(chan, 0x20000000, 1);
+            image2d_set_flags(chan, 0x20000000, 1);
             break;
         case 2:
         case 4:
-            func_0033EA00(chan, 0x40000000, 1);
+            image2d_set_flags(chan, 0x40000000, 1);
             break;
         case 3:
-            func_0033EA00(chan, 0x60000000, 1);
+            image2d_set_flags(chan, 0x60000000, 1);
             break;
         }
         grey[0] = 0xCD;
         grey[1] = 0xCD;
         grey[2] = 0xCD;
         grey[3] = (arg->b[0] << 7) / 16;
-        func_0033EB40(chan, -1, grey, (s32)time, 0x200400);
+        image2d_set_color(chan, -1, grey, (s32)time, 0x200400);
         break;
     case 8:
         if (arg->b[0]) {
-            func_0033EA00(chan, 0x10000, 1);
+            image2d_set_flags(chan, 0x10000, 1);
         } else {
-            func_0033EA00(chan, 0x10000, 0);
+            image2d_set_flags(chan, 0x10000, 0);
         }
         if (arg->b[1]) {
-            func_0033EA00(chan, 0x20000, 1);
+            image2d_set_flags(chan, 0x20000, 1);
         } else {
-            func_0033EA00(chan, 0x20000, 0);
+            image2d_set_flags(chan, 0x20000, 0);
         }
         break;
     case 10:
@@ -846,7 +846,7 @@ void func_0036FD50(UnkKeyItem *owner, UnkVoice *voice, UnkBank1Chan *chan, u8 ty
         colour[1] = arg->b[2] * 0xCD / 255;
         colour[2] = arg->b[3] * 0xCD / 255;
         colour[3] = (arg->b[4] << 7) / 255;
-        func_0033EB40(chan, arg->b[0], colour, (s32)time, 0x200400);
+        image2d_set_color(chan, arg->b[0], colour, (s32)time, 0x200400);
         break;
     case 14:
         voice->mode |= 2;
@@ -1037,7 +1037,7 @@ s32 func_00370970(UnkSound *sound, s32 arg1) {
         rec = g_layer2d->models[g_layer2d->units[handle]->model];
         return rec->widths[0] * rec->heights[0] * rec->bpp >> 3;
     case 1:
-        return func_0033E930(&D_005032D0[handle].chan);
+        return image2d_texture_bytes(&D_005032D0[handle].chan);
     case 2:
         if (arg1 == 0) {
             return func_003764C0(D_00503A40->items[handle], 0);
@@ -1103,7 +1103,7 @@ s32 sound_start_bank01(UnkSound *sound, u32 *id, s32 arg2) {
         if (handle < 0) {
             return 0;
         }
-        func_00340090(D_005032D0, handle, id, arg2, flags);
+        image2d_load_or_copy(D_005032D0, handle, id, arg2, flags);
         sound->kind = 1;
         sound->handle.index = handle;
     } else {
@@ -1228,7 +1228,7 @@ void func_00370FA0(UnkVoice *voice, s32 *out, s32 arg2) {
         }
         break;
     case 1:
-        func_0033E6D0(&D_005032D0[handle].chan, values);
+        image2d_get_corners(&D_005032D0[handle].chan, values);
         break;
     default:
         return;
@@ -1323,9 +1323,9 @@ s32 func_00371350(UnkVoice *voice, UnkSound *sound) {
         if (handle < 0) {
             return 0;
         }
-        func_00340090(D_005032D0, handle, &data, 0, 0);
-        func_0033EA00(&D_005032D0[handle].chan, 0x24080000, 1);
-        func_0033E9C0(&D_005032D0[handle].chan, 1);
+        image2d_load_or_copy(D_005032D0, handle, &data, 0, 0);
+        image2d_set_flags(&D_005032D0[handle].chan, 0x24080000, 1);
+        image2d_set_visible(&D_005032D0[handle].chan, 1);
         break;
     default:
         return 1;

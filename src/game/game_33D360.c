@@ -25,11 +25,11 @@ typedef struct UnkRec33D {
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* A colour with two words (func_0033E5C0 sets grey 0xCD, alpha 0x80). */
+/* A colour with two words (image2d_init sets grey 0xCD, alpha 0x80). */
 typedef struct UnkLightColor {
     /* 0x0 */ u8 r, g, b, a;
     /* 0x4 */ s32 unk4;
-    /* 0x8 */ struct UnkLightColor *next; /* a list of colours (func_0033F8A0) */
+    /* 0x8 */ struct UnkLightColor *next; /* a list of colours (colornode_list_changed) */
 } UnkLightColor;
 
 extern "C" void func_0014F780(void *p);
@@ -48,7 +48,7 @@ typedef struct UnkLight {
     /* 0x40 */ u16 unk40;
     /* 0x42 */ u16 unk42;
     /* 0x44 */ UnkLightColor slots[4];
-    /* 0x74 */ struct UnkSlot33D *entries; /* rectCount of them, 0x6C bytes each */
+    /* 0x74 */ struct Image2DRect *entries; /* rectCount of them, 0x6C bytes each */
     /* 0x78 */ s32 unk78;
     /* 0x7C */ char pad7C[4];
     /* 0x80 */ s32 unk80;
@@ -61,8 +61,8 @@ typedef struct UnkLight {
     /* 0x94 */ f32 unk94;
     /* 0x98 */ f32 unk98;
     /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ f32 wait; /* script wait in frames (func_0033FC60) */
-    /* 0xA4 */ u8 *script; /* light script, run by func_0033FC60 */
+    /* 0xA0 */ f32 wait; /* script wait in frames (image2d_run_script) */
+    /* 0xA4 */ u8 *script; /* light script, run by image2d_run_script */
     /* 0xA8 */ char anim[4]; /* tracked by func_002B6000 */
 
     ~UnkLight();
@@ -70,11 +70,11 @@ typedef struct UnkLight {
 } UnkLight;
 
 /* A bitset with its own storage. */
-typedef struct UnkBitset {
+typedef struct Bitset {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 *bits;
     /* 0x08 */ u16 count;
-} UnkBitset;
+} Bitset;
 
 /* A 0xA8-byte sound bank entry (game_2B7750 UnkBankEntry). */
 typedef struct UnkBankEntry33D {
@@ -83,7 +83,7 @@ typedef struct UnkBankEntry33D {
     /* 0x3C */ char pad3C[0x6C];
 } UnkBankEntry33D;
 
-/* A list of bank entry pointers (func_00340450, given D_005032D0). */
+/* A list of bank entry pointers (image2d_bank_step_stages, given D_005032D0). */
 typedef struct UnkBankList33D {
     /* 0x0 */ UnkBankEntry33D **entries;
     /* 0x4 */ char pad4[4];
@@ -102,9 +102,9 @@ typedef struct UnkVec4f33D {
     f32 x, y, z, w;
 } UnkVec4f33D;
 
-/* An object func_0033D810 resets while flags bit 0 is clear (view): a textured rectangle,
- * its bounds and four corners (func_0033D8E0). */
-typedef struct UnkSlot33D {
+/* An object image2d_rect_reset resets while flags bit 0 is clear (view): a textured rectangle,
+ * its bounds and four corners (image2d_rect_setup). */
+typedef struct Image2DRect {
     /* 0x00 */ u32 flags;
     /* 0x04 */ f32 unk4;
     /* 0x08 */ f32 unk8;
@@ -115,7 +115,7 @@ typedef struct UnkSlot33D {
     /* 0x18 */ UnkVec4f33D corners[4];
     /* 0x58 */ u8 colors[4][4]; /* one RGBA per corner, reset to grey 0xCD with alpha 0x80 */
     /* 0x68 */ UnkTexture *texture;
-} UnkSlot33D;
+} Image2DRect;
 
 extern "C" {
 
@@ -129,13 +129,13 @@ extern igMetaObject *_Meta__19igBlendFunctionAttr;
 void *operator_new(u32 size);
 void func_0014F780(void *p);
 s32 anim_find_in_range(u32 start, u32 end);
-void func_0033D810(UnkSlot33D *slot);
-void func_0033EC40(UnkLight *light);
-void func_0033F4F0(UnkLight *light);
-void func_0033F5C0(void *p);
-void func_0033E9C0(UnkLight *light, s32 on);
-void func_0033EB10(UnkLight *light, s32 level);
-void func_00340030(UnkBitset *set, s32 arg1, u16 count);
+void image2d_rect_reset(Image2DRect *slot);
+void image2d_reset(UnkLight *light);
+void image2d_free(UnkLight *light);
+void image2d_rects_dealloc(void *p);
+void image2d_set_visible(UnkLight *light, s32 on);
+void image2d_set_level(UnkLight *light, s32 level);
+void bitset_init(Bitset *set, s32 arg1, u16 count);
 
 }
 
@@ -178,12 +178,12 @@ extern UnkRenderer33D *g_scene;
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B3A40(igPsx2VisualContext *context, int handle);
 void func_0014F610(void *p);
-void func_0033D360(UnkTexture *set);
+void texture_free_clut_handles(UnkTexture *set);
 }
 /* Frees the context handles of a texture's CLUT set through the visual context
  * (igPsx2VisualContext) and drops the set's CLUT references. */
 #ifdef NON_MATCHING
-void func_0033D360(UnkTexture *set) {
+void texture_free_clut_handles(UnkTexture *set) {
     igPsx2VisualContext *cast;
     igVisualContext *current;
     s32 i;
@@ -214,13 +214,13 @@ void func_0033D360(UnkTexture *set) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D360);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", texture_free_clut_handles);
 #endif
 
 #include "alchemy/igClut.h"
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 2), takes the first CLUT as current and holds the list, and the handles if given. */
-extern "C" void func_0033D510(UnkTexture *set, igObjectList **cluts, s32 *handles, s16 count) {
+extern "C" void texture_set_cluts_with_handles(UnkTexture *set, igObjectList **cluts, s32 *handles, s16 count) {
     u32 flags = set->flags;
 
     if ((flags & 1) && !(flags & 6)) {
@@ -245,11 +245,11 @@ extern "C" void func_0033D510(UnkTexture *set, igObjectList **cluts, s32 *handle
 }
 
 extern "C" {
-UnkSlot33D *func_0033D730(UnkSlot33D *slot);
+Image2DRect *image2d_rect_init(Image2DRect *slot);
 }
 
 /* Drops both references and clears flag bit 2 when flag bits 0 and 2 are set. */
-extern "C" void func_0033D660(UnkTexture *obj) {
+extern "C" void texture_drop_cluts(UnkTexture *obj) {
     if ((obj->flags & 1) && (obj->flags & 4)) {
         obj->clutCount = 0;
         obj->clut = NULL;
@@ -261,18 +261,18 @@ extern "C" void func_0033D660(UnkTexture *obj) {
 }
 
 extern "C" {
-void func_0033DB70(UnkSlot33D *slot);
+void image2d_rect_release(Image2DRect *slot);
 }
 
-/* The rectangle constructor func_0033ED40 and func_0033F3A0 hand to the array new
- * (func_001003A0): resets the rectangle (func_0033D810) and returns it. */
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033D730);
+/* The rectangle constructor image2d_load and image2d_copy hand to the array new
+ * (func_001003A0): resets the rectangle (image2d_rect_reset) and returns it. */
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_init);
 
-/* Deleting destructor of a textured rectangle: releases it (func_0033DB70) and frees it when
- * `flags` > 0; func_0033F4F0 passes it to the array delete. Returns the rectangle. */
-extern "C" UnkSlot33D *func_0033D7B0(UnkSlot33D *obj, s32 flags) {
+/* Deleting destructor of a textured rectangle: releases it (image2d_rect_release) and frees it when
+ * `flags` > 0; image2d_free passes it to the array delete. Returns the rectangle. */
+extern "C" Image2DRect *image2d_rect_destroy(Image2DRect *obj, s32 flags) {
     if (obj) {
-        func_0033DB70(obj);
+        image2d_rect_release(obj);
         if ((s16)flags > 0) {
             func_0014F780(obj);
         }
@@ -298,7 +298,7 @@ static inline void func_0033D810_color(u8 *c) {
 
 /* Resets a rectangle that is not set up (flags bit 0): no texture, corners at the origin with
  * w 1.0, grey corner colours and empty bounds. */
-extern "C" void func_0033D810(UnkSlot33D *slot) {
+extern "C" void image2d_rect_reset(Image2DRect *slot) {
     if (!(slot->flags & 1)) {
         slot->flags = 0;
         slot->unk14 = 0;
@@ -319,7 +319,7 @@ extern "C" void func_0033D810(UnkSlot33D *slot) {
 }
 
 class igImage;
-extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF33D *rect);
+extern "C" void texture_cut_image(UnkTexture *slot, igImage *source, UnkRectF33D *rect);
 
 static inline void func_0033D8E0_set(UnkVec4f33D *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
@@ -329,7 +329,7 @@ static inline void func_0033D8E0_set(UnkVec4f33D *v, f32 x, f32 y, f32 z, f32 w)
 }
 
 /* Sets a texture's two visual-context modes (0x21C, 0x224) on or off. */
-static inline void func_0033D8E0_mode(UnkSlot33D *slot, int on) {
+static inline void func_0033D8E0_mode(Image2DRect *slot, int on) {
     igVisualContext *context = g_scene->context;
     UnkTexture *tex = slot->texture;
 
@@ -343,7 +343,7 @@ UnkTexture *__ct__10UnkTextureFv(void *mem); /* the constructor called for its r
 
 /* Sets a rectangle up once (flags bit 0): its bounds, four corners and a texture cut from the
  * image; flags bit 1 selects the texture's two visual-context modes. */
-extern "C" void func_0033D8E0(UnkSlot33D *slot, igImage *image, UnkRectF33D *rect, s32 flags) {
+extern "C" void image2d_rect_setup(Image2DRect *slot, igImage *image, UnkRectF33D *rect, s32 flags) {
     void *mem;
 
     UnkTexture *tex;
@@ -364,7 +364,7 @@ extern "C" void func_0033D8E0(UnkSlot33D *slot, igImage *image, UnkRectF33D *rec
             tex = __ct__10UnkTextureFv(mem);
         }
         slot->texture = tex;
-        func_0033CD70(slot->texture, image, rect);
+        texture_cut_image(slot->texture, image, rect);
         slot->texture->refs++;
         if (flags & 2) {
             func_0033D8E0_mode(slot, 1);
@@ -378,7 +378,7 @@ typedef struct UnkQuad33D {
     f32 x, y, z, w;
 } UnkQuad33D;
 
-/* A rectangle with its corners and a counted reference at 0x68 (func_0033DA90's view). */
+/* A rectangle with its corners and a counted reference at 0x68 (image2d_rect_copy's view). */
 typedef struct UnkRectRef33D {
     /* 0x00 */ u32 flags;
     /* 0x04 */ f32 top;
@@ -393,7 +393,7 @@ typedef struct UnkRectRef33D {
 
 /* Copies src into dst unless dst is in use (flags bit 0), marking it in use and counting the
  * reference. */
-extern "C" void func_0033DA90(UnkRectRef33D *dst, UnkRectRef33D *src) {
+extern "C" void image2d_rect_copy(UnkRectRef33D *dst, UnkRectRef33D *src) {
     if (!(dst->flags & 1)) {
         dst->flags = src->flags | 1;
         dst->top = src->top;
@@ -421,27 +421,27 @@ extern "C" void func_0033DA90(UnkRectRef33D *dst, UnkRectRef33D *src) {
     }
 }
 
-/* Releases a rectangle's texture (counted down by func_0033CFC0, deleted at 0) and resets the
- * rectangle (func_0033D810). */
-void func_0033DB70(UnkSlot33D *slot) {
+/* Releases a rectangle's texture (counted down by texture_release, deleted at 0) and resets the
+ * rectangle (image2d_rect_reset). */
+void image2d_rect_release(Image2DRect *slot) {
     if (slot->flags & 1) {
-        if (slot->texture && func_0033CFC0(slot->texture)) {
+        if (slot->texture && texture_release(slot->texture)) {
             delete slot->texture;
         }
         slot->flags &= ~1;
     }
-    func_0033D810(slot);
+    image2d_rect_reset(slot);
 }
 
-/* Hands the CLUT list `value` and its count on to the slot's texture (func_0033D0B0) while
- * the slot is in use (func_0033ED40 passes the count in a2; this function keeps it there). */
-extern "C" void func_0033DBE0(UnkSlot33D *slot, igRef<igObjectList> value, u16 count) {
+/* Hands the CLUT list `value` and its count on to the slot's texture (texture_set_cluts) while
+ * the slot is in use (image2d_load passes the count in a2; this function keeps it there). */
+extern "C" void image2d_rect_set_cluts(Image2DRect *slot, igRef<igObjectList> value, u16 count) {
     if (slot->flags & 1) {
-        func_0033D0B0(slot->texture, value, count);
+        texture_set_cluts(slot->texture, value, count);
     }
 }
 extern "C" {
-void func_0033DD40(UnkSlot33D *slot, u32 *colors, u16 arg2, u16 arg3);
+void func_0033DD40(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
 }
 
 #ifdef NON_MATCHING
@@ -464,7 +464,7 @@ extern "C" void func_001DB8C0(igMatrix44f *m, UnkCorner33D *out, UnkCorner33D *i
 
 /* When flags bit 0 is set: the rectangle's corners relative to pos, less half a pixel, at depth
  * 0, transformed in place by m (func_001DB8C0). */
-extern "C" void func_0033DC70(UnkRect33D *rect, igMatrix44f *m, f32 *pos) {
+extern "C" void image2d_rect_transform(UnkRect33D *rect, igMatrix44f *m, f32 *pos) {
     if (rect->flags & 1) {
         f32 x = rect->left - pos[0];
         f32 y = rect->bottom - pos[1];
@@ -492,10 +492,10 @@ extern "C" void func_0033DC70(UnkRect33D *rect, igMatrix44f *m, f32 *pos) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DC70);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_transform);
 #endif
 
-/* Per-frame update of one textured rectangle with the object's four colours (func_0033F5D0
+/* Per-frame update of one textured rectangle with the object's four colours (image2d_update
  * passes them); the rest of its 1504 bytes is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033DD40);
 
@@ -514,11 +514,11 @@ extern "C" {
 void func_00316A20(void *vertices, u16 start, f32 *uv, f32 *pos, void *arg4, s32 count, s32 arg6, f32 z);
 void store_s32(s32 *slot, s32 value);
 void scene_list_append(UnkRenderer33D *scene, s32 list, UnkDrawState33D *cmd);
-UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags);
+UnkDrawState33D *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags);
 }
 /* Draws a rectangle as a CLUT quad: four vertices, the CLUT picked by index, and a type-3 draw
  * command appended with scene_list_append. */
-UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags) {
+UnkDrawState33D *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags) {
     u16 start;
     f32 uv[8];
     f32 pos[8];
@@ -581,9 +581,9 @@ UnkDrawState33D *func_0033E320(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     return cmd;
 }
 
-/* UnkLight's constructor: grey colour slots, then the reset of func_0033EC40. Returns the
+/* UnkLight's constructor: grey colour slots, then the reset of image2d_reset. Returns the
  * object. */
-extern "C" UnkLight *func_0033E5C0(UnkLight *light) {
+extern "C" UnkLight *image2d_init(UnkLight *light) {
     UnkLightColor *c = light->slots;
     UnkLightColor *end = light->slots + 4;
 
@@ -597,34 +597,34 @@ extern "C" UnkLight *func_0033E5C0(UnkLight *light) {
         c++;
     } while (c != end);
     light->flags = 0;
-    func_0033EC40(light);
+    image2d_reset(light);
     return light;
 }
 
 UnkLight::~UnkLight() {
-    func_0033F4F0(this);
+    image2d_free(this);
 }
 
 /* 1 when the entry is in use (flag bit 0) and an animation runs on its address range
  * (anim_find_in_range), else 0. */
-extern "C" bool func_0033E690(UnkBankEntry33D *entry) {
+extern "C" bool image2d_is_animating(UnkBankEntry33D *entry) {
     if (!(entry->flags & 1)) {
         return false;
     }
     return anim_find_in_range((u32)entry, (u32)(entry + 1)) ? 1 : 0;
 }
 
-extern "C" void func_0033FAA0(UnkLight *light);
+extern "C" void image2d_update_pose(UnkLight *light);
 
 /* Copies the corner of each entry that sits at a corner of the light's area (0x40 by 0x42) to
  * that corner's slot of out. */
-extern "C" void func_0033E6D0(UnkLight *light, UnkVec4f33D *out) {
-    UnkSlot33D *e;
+extern "C" void image2d_get_corners(UnkLight *light, UnkVec4f33D *out) {
+    Image2DRect *e;
     s32 i;
 
     if (light->flags & 1) {
         e = light->entries;
-        func_0033FAA0(light);
+        image2d_update_pose(light);
         for (i = 0; i < light->rectCount; i++, e++) {
             if (e->unk10 == 0.0f && e->unk4 == 0.0f) {
                 out[0].x = e->corners[0].x;
@@ -655,7 +655,7 @@ extern "C" void func_0033E6D0(UnkLight *light, UnkVec4f33D *out) {
 /* NonMatching: 2.3 keeps rectCount in a register across the loop and lays the texture test out as
  * one beqz; see docs/hard-functions.md */
 /* Sums the texture bytes (unkA * unkC * unkE / 8) of every entry whose texture is set. */
-extern "C" s32 func_0033E930(UnkLight *light) {
+extern "C" s32 image2d_texture_bytes(UnkLight *light) {
     s32 sum;
     s32 i;
 
@@ -674,12 +674,12 @@ extern "C" s32 func_0033E930(UnkLight *light) {
     return sum;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033E930);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_texture_bytes);
 #endif
 
-/* Shows (on) or hides an object in use by setting or clearing flag 8, the bit func_00340390
+/* Shows (on) or hides an object in use by setting or clearing flag 8, the bit image2d_bank_queue_draw
  * needs. */
-void func_0033E9C0(UnkLight *light, s32 on) {
+void image2d_set_visible(UnkLight *light, s32 on) {
     if (light->flags & 1) {
         if (on) {
             light->flags |= 8;
@@ -694,7 +694,7 @@ extern "C" void func_002B0360(UnkLight *light, s32 flip);
 
 /* Replaces (mode < 0), sets (mode > 0) or clears (mode 0) the light's flag bits 16-30 given
  * in `bits`, then applies the changed bits (as layer2d_unit_set_flags does for a unit). */
-extern "C" void func_0033EA00(UnkLight *light, u32 bits, s32 mode) {
+extern "C" void image2d_set_flags(UnkLight *light, u32 bits, s32 mode) {
     if (light->flags & 1) {
         if (mode < 0) {
             light->flags = (light->flags & 0x8000FFFF) | (bits & 0x7FFF0000);
@@ -719,7 +719,7 @@ extern "C" void func_0033EA00(UnkLight *light, u32 bits, s32 mode) {
 }
 
 /* Misses: the game keeps the compare in $v1, 2.3 in $at (docs/hard-functions.md). */
-void func_0033EB10(UnkLight *light, s32 level) {
+void image2d_set_level(UnkLight *light, s32 level) {
     if (level < 0) {
         level = 0;
     }
@@ -733,7 +733,7 @@ extern "C" void colornode_set_color(UnkLightColor *slot, void *color, s32 frames
 
 /* Sets one of a light's four colour slots (colornode_set_color), or all four when `slot` is out of
  * range, then marks the colours changed (flags 0x40000). */
-extern "C" void func_0033EB40(UnkLight *light, s32 slot, void *color, s32 frames, s32 packed) {
+extern "C" void image2d_set_color(UnkLight *light, s32 slot, void *color, s32 frames, s32 packed) {
     s32 i;
     s32 last;
 
@@ -748,7 +748,7 @@ extern "C" void func_0033EB40(UnkLight *light, s32 slot, void *color, s32 frames
 }
 
 /* Resets an unused light (flags bit 0 clear): grey slots, its pose, depth 318. */
-void func_0033EC40(UnkLight *light) {
+void image2d_reset(UnkLight *light) {
     if (!(light->flags & 1)) {
         light->flags = 0;
         light->level = 0;
@@ -801,21 +801,21 @@ void func_0033EC40(UnkLight *light) {
 }
 
 /* Builds an object from an id: loads the image (image_load), cuts it into textured rectangles
- * (func_0033C690, func_0033D8E0), takes the CLUTs (func_0033D510, func_0033DBE0) and counts it
- * in D_005032D8. */
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033ED40);
+ * (func_0033C690, image2d_rect_setup), takes the CLUTs (texture_set_cluts_with_handles, image2d_rect_set_cluts) and counts it
+ * in g_image2d_live_count. */
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_load);
 
 extern "C" {
 void func_002B6000(UnkLight *light, char *anim);
-void func_00100110(UnkSlot33D *array, UnkSlot33D *(*destructor)(UnkSlot33D *, s32), void (*dealloc)(void *), s32 sized);
-extern s32 D_005032D8;
-void *func_001003A0(void *block, UnkSlot33D *(*constructor)(UnkSlot33D *), UnkSlot33D *(*destructor)(UnkSlot33D *, s32), s32 size, s32 count);
+void func_00100110(Image2DRect *array, Image2DRect *(*destructor)(Image2DRect *, s32), void (*dealloc)(void *), s32 sized);
+extern s32 g_image2d_live_count;
+void *func_001003A0(void *block, Image2DRect *(*constructor)(Image2DRect *), Image2DRect *(*destructor)(Image2DRect *, s32), s32 size, s32 count);
 }
 
 /* Copies a light into one that is off: its flags (bits 0-2, turned on), settings and an entry
  * array of the same size (the runtime's array new, func_001003A0), each entry copied with its
- * texture counted (func_0033DA90); marks the pose changed and counts the light in D_005032D8. */
-extern "C" void func_0033F3A0(UnkLight *light, UnkLight *from) {
+ * texture counted (image2d_rect_copy); marks the pose changed and counts the light in g_image2d_live_count. */
+extern "C" void image2d_copy(UnkLight *light, UnkLight *from) {
     s32 i;
     s32 off;
     u16 n;
@@ -833,23 +833,23 @@ extern "C" void func_0033F3A0(UnkLight *light, UnkLight *from) {
         light->unk42 = from->unk42;
         light->rectCount = from->rectCount;
         n = light->rectCount;
-        light->entries = (UnkSlot33D *)func_001003A0(operator_new(n * sizeof(UnkSlot33D) + 0x10), func_0033D730,
-                                                     func_0033D7B0, sizeof(UnkSlot33D), n);
+        light->entries = (Image2DRect *)func_001003A0(operator_new(n * sizeof(Image2DRect) + 0x10), image2d_rect_init,
+                                                     image2d_rect_destroy, sizeof(Image2DRect), n);
         light->poseFlags |= 3;
         light->slots[0].unk4 |= 1;
         i = 0;
         for (off = 0; i < light->rectCount; i++) {
-            func_0033DA90((UnkRectRef33D *)((u8 *)light->entries + off), (UnkRectRef33D *)((u8 *)from->entries + off));
-            off += sizeof(UnkSlot33D);
+            image2d_rect_copy((UnkRectRef33D *)((u8 *)light->entries + off), (UnkRectRef33D *)((u8 *)from->entries + off));
+            off += sizeof(Image2DRect);
         }
-        D_005032D8++;
+        g_image2d_live_count++;
     }
 }
 
-/* Turns a light off: stops its animation, releases each entry's texture (func_0033DB70) and
- * the entry array (the runtime's array delete, func_00100110), counts it out of D_005032D8,
- * then resets it (func_0033EC40). */
-extern "C" void func_0033F4F0(UnkLight *light) {
+/* Turns a light off: stops its animation, releases each entry's texture (image2d_rect_release) and
+ * the entry array (the runtime's array delete, func_00100110), counts it out of g_image2d_live_count,
+ * then resets it (image2d_reset). */
+extern "C" void image2d_free(UnkLight *light) {
     s32 i;
     s32 off;
 
@@ -858,47 +858,47 @@ extern "C" void func_0033F4F0(UnkLight *light) {
         if (light->entries != NULL) {
             i = 0;
             for (off = 0; i < light->rectCount; i++) {
-                func_0033DB70((UnkSlot33D *)((u8 *)light->entries + off));
-                off += sizeof(UnkSlot33D);
+                image2d_rect_release((Image2DRect *)((u8 *)light->entries + off));
+                off += sizeof(Image2DRect);
             }
-            func_00100110(light->entries, func_0033D7B0, func_0033F5C0, 0);
+            func_00100110(light->entries, image2d_rect_destroy, image2d_rects_dealloc, 0);
         }
         light->flags &= ~1;
-        D_005032D8--;
+        g_image2d_live_count--;
     }
-    func_0033EC40(light);
+    image2d_reset(light);
 }
 
-/* The deallocator func_0033F4F0 hands to the array delete for the rectangle array. */
-extern "C" void func_0033F5C0(void *p) {
+/* The deallocator image2d_free hands to the array delete for the rectangle array. */
+extern "C" void image2d_rects_dealloc(void *p) {
     func_0014F780(p);
 }
 
-extern "C" void func_0033FC60(UnkLight *light);
-extern "C" void func_0033FAA0(UnkLight *light);
-extern "C" u32 func_0033FA90(UnkLightColor *obj);
-extern "C" u32 func_0033F8A0(UnkLightColor *c);
-extern "C" void func_0033DD40(UnkSlot33D *slot, u32 *colors, u16 arg2, u16 arg3);
+extern "C" void image2d_run_script(UnkLight *light);
+extern "C" void image2d_update_pose(UnkLight *light);
+extern "C" u32 colornode_changed_bits(UnkLightColor *obj);
+extern "C" u32 colornode_list_changed(UnkLightColor *c);
+extern "C" void func_0033DD40(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
 extern "C" void colornode_get_color(UnkLightColor *c, u32 *out);
 
-/* Per-frame update of an object in use: script (func_0033FC60), pose (func_0033FAA0), then the
+/* Per-frame update of an object in use: script (image2d_run_script), pose (image2d_update_pose), then the
  * colours scaled by their parents passed to each rectangle (func_0033DD40). */
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F5D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_update);
 
-/* Whether any colour node of a list carries a change mark (func_0033FA90). */
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033F8A0);
+/* Whether any colour node of a list carries a change mark (colornode_changed_bits). */
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", colornode_list_changed);
 
 /* A colour node's change marks: bits 0-1 of its word at 4. */
-extern "C" u32 func_0033FA90(UnkLightColor *obj) {
+extern "C" u32 colornode_changed_bits(UnkLightColor *obj) {
     return obj->unk4 & 3;
 }
 
 /* Updates the object's pose and world matrix (layer2d_matrix_mul, layer2d_unit_world_matrix)
  * when it changed. */
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FAA0);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_update_pose);
 
-/* Draws each textured rectangle of an object as a CLUT quad (func_0033E320). */
-extern "C" void func_0033FBD0(UnkLight *light) {
+/* Draws each textured rectangle of an object as a CLUT quad (image2d_rect_draw). */
+extern "C" void image2d_draw(UnkLight *light) {
     u32 flags = light->flags;
     s32 i;
     s32 off;
@@ -907,8 +907,8 @@ extern "C" void func_0033FBD0(UnkLight *light) {
         i = 0;
         if (flags & 8) {
             for (off = 0; i < light->rectCount; i++) {
-                func_0033E320((UnkClutQuad33D *)((u8 *)light->entries + off), light->level, light->unk78, light->unk3D, light->flags);
-                off += sizeof(UnkSlot33D);
+                image2d_rect_draw((UnkClutQuad33D *)((u8 *)light->entries + off), light->level, light->unk78, light->unk3D, light->flags);
+                off += sizeof(Image2DRect);
             }
         }
     }
@@ -921,7 +921,7 @@ extern "C" void func_002B0540(UnkLight *light, s32 arg1, s32 arg2, f32 target);
 
 /* Runs the object's script (0xA4) while its frame wait (0xA0, counted down by g_frame_time) is
  * out. */
-extern "C" void func_0033FC60(UnkLight *light) {
+extern "C" void image2d_run_script(UnkLight *light) {
     u8 *op;
 
     if ((light->flags & 1) && !(light->flags & 0x08000000)) {
@@ -984,7 +984,7 @@ extern "C" void func_0033FC60(UnkLight *light) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_0033FC60);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_run_script);
 #endif
 
 /* Constructs the bank base: empty list, no block, count 0. Returns it. */
@@ -1015,7 +1015,7 @@ UnkRec33D::~UnkRec33D() {
 }
 
 /* Sets a bitset up for `count` bits: (count + 7) / 8 bytes allocated and zeroed. */
-void func_00340030(UnkBitset *set, s32 arg1, u16 count) {
+void bitset_init(Bitset *set, s32 arg1, u16 count) {
     s32 size;
 
     set->unk0 = arg1;
@@ -1025,12 +1025,12 @@ void func_00340030(UnkBitset *set, s32 arg1, u16 count) {
     memset(set->bits, 0, size);
 }
 
-extern "C" void func_0033F3A0(UnkLight *light, UnkLight *from);
-extern "C" void func_0033ED40(UnkLight *light, s32 arg1, u32 *id, u32 flags);
+extern "C" void image2d_copy(UnkLight *light, UnkLight *from);
+extern "C" void image2d_load(UnkLight *light, s32 arg1, u32 *id, u32 flags);
 
-/* Finds a live light whose id is *id: copies it into the light at handle (func_0033F3A0),
- * else sets that light up from id (func_0033ED40). */
-extern "C" void func_00340090(UnkRec33D *rec, s32 handle, u32 *id, s32 arg3, u32 flags) {
+/* Finds a live light whose id is *id: copies it into the light at handle (image2d_copy),
+ * else sets that light up from id (image2d_load). */
+extern "C" void image2d_load_or_copy(UnkRec33D *rec, s32 handle, u32 *id, s32 arg3, u32 flags) {
     s32 i;
     UnkLight *light;
 
@@ -1041,13 +1041,13 @@ extern "C" void func_00340090(UnkRec33D *rec, s32 handle, u32 *id, s32 arg3, u32
         }
     }
     if (i < rec->count) {
-        func_0033F3A0((UnkLight *)rec->unk0[handle], (UnkLight *)rec->unk0[i]);
+        image2d_copy((UnkLight *)rec->unk0[handle], (UnkLight *)rec->unk0[i]);
     } else {
-        func_0033ED40((UnkLight *)rec->unk0[handle], arg3, id, flags);
+        image2d_load((UnkLight *)rec->unk0[handle], arg3, id, flags);
     }
 }
 
-/* Frees the object at slot `index` of the bank (func_0033F4F0). */
+/* Frees the object at slot `index` of the bank (image2d_free). */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340150);
 
 /* Called by sound_start_bank01 and func_00371350 on the bank; not read yet. */
@@ -1058,11 +1058,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340270);
 
 /* NonMatching: the game makes 0xE000 with `li` and an `and` for the first test (ours `andi`); see docs/hard-functions.md */
 #ifdef NON_MATCHING
-extern "C" void func_0033F5D0(UnkLight *light);
+extern "C" void image2d_update(UnkLight *light);
 
 /* Per-frame update of the bank: objects at stage 0 (flags bits 13-15) are updated
- * (func_0033F5D0), objects past stage 2 freed (func_00340150). */
-extern "C" void func_003402E0(UnkRec33D *rec) {
+ * (image2d_update), objects past stage 2 freed (func_00340150). */
+extern "C" void image2d_bank_update(UnkRec33D *rec) {
     s32 i;
 
     for (i = 0; i < rec->count; i++) {
@@ -1070,12 +1070,12 @@ extern "C" void func_003402E0(UnkRec33D *rec) {
         if ((light->flags & 0xE000) > 0x4000) {
             func_00340150(rec, i);
         } else if ((light->flags & 0xE000) == 0) {
-            func_0033F5D0(light);
+            image2d_update(light);
         }
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003402E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_bank_update);
 #endif
 
 extern "C" void scene_list_push(UnkRenderer33D *scene, s32 list, s32 *node);
@@ -1087,7 +1087,7 @@ static inline bool func_00340390_shown(UnkLight *light) {
 
 /* Hands every light that is on and shown, at stage 0 and without flags 0x100000 or
  * 0x4000000, to the renderer's list at its level (scene_list_push). */
-extern "C" void func_00340390(UnkRec33D *rec) {
+extern "C" void image2d_bank_queue_draw(UnkRec33D *rec) {
     UnkLight *light;
     u8 shown;
     s32 i;
@@ -1106,7 +1106,7 @@ extern "C" void func_00340390(UnkRec33D *rec) {
 #ifdef NON_MATCHING
 /* Moves every entry at stage 1 or 2 (flags bits 13-15) on to the next stage. The game keeps
  * 0xE000 in a register for the stage test (docs/hard-functions.md). */
-extern "C" void func_00340450(UnkBankList33D *list) {
+extern "C" void image2d_bank_step_stages(UnkBankList33D *list) {
     s32 i;
     for (i = 0; i < list->count; i++) {
         u32 *p = &list->entries[i]->flags;
@@ -1118,7 +1118,7 @@ extern "C" void func_00340450(UnkBankList33D *list) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340450);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_bank_step_stages);
 #endif
 
 #ifdef NON_MATCHING
@@ -1126,10 +1126,10 @@ extern "C" {
 void scene_load_matrices(UnkRenderer33D *scene);
 }
 
-/* Draws the CLUT quads (func_0033E320, as func_0033FBD0) of every light that is on and shown,
+/* Draws the CLUT quads (image2d_rect_draw, as image2d_draw) of every light that is on and shown,
  * at stage 0 and with flag 0x100000, starting the renderer's frame (scene_load_matrices) before the
  * first; whether any was drawn. */
-extern "C" s32 func_003404D0(UnkRec33D *rec) {
+extern "C" s32 image2d_bank_draw_quads(UnkRec33D *rec) {
     UnkLight *light;
     u8 shown;
     s32 i;
@@ -1156,9 +1156,9 @@ extern "C" s32 func_003404D0(UnkRec33D *rec) {
                     j = 0;
                     if (flags & 8) {
                         for (off = 0; j < drawn->rectCount; j++) {
-                            func_0033E320((UnkClutQuad33D *)((u8 *)drawn->entries + off), drawn->level,
+                            image2d_rect_draw((UnkClutQuad33D *)((u8 *)drawn->entries + off), drawn->level,
                                           drawn->unk78, drawn->unk3D, drawn->flags);
-                            off += sizeof(UnkSlot33D);
+                            off += sizeof(Image2DRect);
                         }
                     }
                 }
@@ -1168,7 +1168,7 @@ extern "C" s32 func_003404D0(UnkRec33D *rec) {
     return context != NULL;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_003404D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_bank_draw_quads);
 #endif
 
 /* Points igBlendFunctionAttr's abstract proxy at this module's factory (D_005032F0) when there

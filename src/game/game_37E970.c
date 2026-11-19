@@ -65,7 +65,7 @@ extern const UnkTime37 D_00417630;
 extern igMatrix44f D_004FE880;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
-s32 func_0033A790(StageEntry *entry, UnkTime37 *time, s32 arg2);
+s32 actor_build_remap(StageEntry *entry, UnkTime37 *time, s32 arg2);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
 extern UnkSavedState D_00493350;
@@ -1154,7 +1154,7 @@ s32 script_op_4594B0_16(void) {
         matrix = &D_004FE8C0;
     }
     entry = g_stage->entries[actor->entry];
-    if (entry->unkB4 && func_0033A790(entry, &time, 1) > 0) {
+    if (entry->unkB4 && actor_build_remap(entry, &time, 1) > 0) {
         igMatrix44f copy(*matrix);
         entry_set_object_matrix(entry, NULL, &copy);
     }

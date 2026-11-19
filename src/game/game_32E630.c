@@ -16,7 +16,7 @@ u32 strlen(const char *s);
 int strncmp(const char *a, const char *b, u32 n);
 int atoi(const char *s);
 igNode *func_00213E60(igGraphPath *path);
-s32 func_00333160(igGraphPath **a, igGraphPath **b);
+s32 camera_path_compare(igGraphPath **a, igGraphPath **b);
 }
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -698,11 +698,11 @@ typedef struct UnkPlayTarget {
     /* 0x14 */ UnkPlayNodeList *nodes;
 } UnkPlayTarget;
 
-extern "C" s32 func_00331E40(AnimTrack *track, u32 mode);
+extern "C" s32 setMode__9AnimTrackFUi(AnimTrack *track, u32 mode);
 /* The animation track's setMode (slot 0x14 of __vt__9AnimTrack): returns 1 without a current
  * reference; else replaces flag bits 0, 1 and 5 with `mode` and gives every player node of the
  * reference the play mode `mode & 3`; returns 0. */
-s32 func_00331E40(AnimTrack *track, u32 mode) {
+s32 setMode__9AnimTrackFUi(AnimTrack *track, u32 mode) {
     UnkPlayTarget *target = (UnkPlayTarget *)track->data[track->unk28]._ptr;
     UnkPlayNodeList *nodes;
     UnkPlayState *state;
@@ -739,7 +739,7 @@ s32 func_00331E40(AnimTrack *track, u32 mode) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331E40);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", setMode__9AnimTrackFUi);
 #endif
 
 /* The animation track's setSpeed (slot 0x18): stores the speed at 0x98 and returns it. */
@@ -866,7 +866,7 @@ Clip::~Clip() {
     clip_tick(this, 0);
 }
 
-/* Returns a new reference to the clip's object at 0x18 (func_0033A790 uses it). */
+/* Returns a new reference to the clip's object at 0x18 (actor_build_remap uses it). */
 UnkObjRef func_00332D20(Clip *clip) {
     return clip->ref18;
 }
@@ -945,7 +945,7 @@ igObject *clip_object(Clip *clip, s32 index) {
  * the name of each path's last node, a name without the prefix as 0x7FFFFFFF; true when the
  * first path's number is the larger. The second prefix test reads the first path's name again,
  * as the game does. */
-s32 func_00333160(igGraphPath **a, igGraphPath **b) {
+s32 camera_path_compare(igGraphPath **a, igGraphPath **b) {
     u32 len = strlen("Camera");
     igGraphPath *pathB = *b;
     igNode *node;
@@ -1187,7 +1187,7 @@ UnkScene *func_00335A00(UnkScene *scene, s32 flags) {
     return scene;
 }
 
-/* Tears down an entry's scene on the loader thread (job type 1 of func_0033BE70): among other
+/* Tears down an entry's scene on the loader thread (job type 1 of stage_loader_job_run): among other
  * things it calls the track's reset() and then the track destructor on the track at 0xCC. Asm
  * only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_teardown);

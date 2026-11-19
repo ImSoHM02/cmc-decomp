@@ -159,8 +159,8 @@ void scene_queue_build(StageEntry *entry);
 void scene_poll_build(StageEntry *entry);
 s32 func_003374A0(StageEntry *entry);
 void func_0033BCC0(StageLink *link, s32 arg1);
-s32 func_0033BD50(StageLink *link);
-void func_0033BE70(void);
+s32 request_destroy_owned(StageLink *link);
+void stage_loader_job_run(void);
 
 s32 game_objects_create(void);
 s32 game_objects_delete(void);
@@ -213,11 +213,11 @@ void scene_unlink(StageEntry *entry);
 void func_00337FF0(StageEntry *entry);
 void func_00338600(StageEntry *entry);
 void func_00338610(StageEntry *entry, u32 mask, s32 arg2);
-void func_00338C80(StageEntry *entry);
-void func_00338D70(StageEntry *entry, s32 arg1);
+void actor_request_cancel(StageEntry *entry);
+void actor_request_anim(StageEntry *entry, s32 arg1);
 void func_00338EA0(StageEntry *entry, s32 arg1);
-void func_0033BBF0(StageEntry *entry);
-StageLink *func_0033BC90(StageLink *link, s32 slot);
+void actor_remove_lights(StageEntry *entry);
+StageLink *entryref_init(StageLink *link, s32 slot);
 void func_0033BD10(StageLink *link);
 extern void *D_00486520;
 extern void *_Meta__9igAttrSet;
@@ -247,10 +247,10 @@ void func_002B03F0(UnkPose *pose, StageEntry *target, s32 arg2, s32 arg3);
 UnkVec4 *func_002B0730(UnkPose *pose);
 void func_002B0870(UnkPose *pose, UnkVec4 *angles, s32 arg2, s32 arg3);
 void func_002B0BF0(UnkPose *pose, UnkVec4 *dir, s32 arg2, s32 arg3);
-void func_00339940(StageEntry *entry, u32 flags);
-s32 func_0033A760(StageEntry *entry);
-s32 func_0033A790(StageEntry *entry, UnkTime *time, s32 arg2);
-void func_0033A910(StageEntry *entry, igMatrix44f *out, s32 node);
+void actor_set_blend(StageEntry *entry, u32 flags);
+s32 actor_clip_owner(StageEntry *entry);
+s32 actor_build_remap(StageEntry *entry, UnkTime *time, s32 arg2);
+void actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 s32 pose_follow(UnkPose *pose, StageEntry *src);
 s32 entry_place_in_frame(StageEntry *entry, s32 slot);
 s32 entry_place_between(StageEntry *entry, s32 pair);
@@ -274,12 +274,12 @@ u16 special_id_get(u16 id);
 void special_id_set(u16 id, u16 slot);
 void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
-void func_0033AC60(StageEntry *entry, s32 target);
+void actor_show_entry(StageEntry *entry, s32 target);
 u16 entry_find_free_id(void);
 s32 flag_test(u16 flag);
 u8 *func_002AFC00(u8 *obj);
 UnkEntryNode *func_001F7270(s32 pool);
-s32 func_0033A8F0(StageEntry *entry, void *arg1);
+s32 actor_remap_index(StageEntry *entry, void *arg1);
 
 }
 
@@ -427,7 +427,7 @@ Stage::Stage() {
     renderer->vfunc70(0x60);
     renderer->vfunc78(0x60);
     renderer->vfunc54();
-    unk7614 = func_00164AE0(renderer, (void *)func_0033BE70, 0x20000);
+    unk7614 = func_00164AE0(renderer, (void *)stage_loader_job_run, 0x20000);
     func_002ABC60(1);
     unk7618 = 0;
     if (ref762C) {
@@ -621,7 +621,7 @@ void stage_update(Stage *stage) {
             }
         }
         link = &stage->links[i];
-        if (*link && ((*link)->flags & 0x400) && func_0033BD50(*link)) {
+        if (*link && ((*link)->flags & 0x400) && request_destroy_owned(*link)) {
             clip_tick(&stage->clips[(*link)->clip], 1);
             func_0033BCC0(*link, 1);
             *link = NULL;
@@ -1084,14 +1084,14 @@ s32 stage_entry_remove(Stage *stage, s32 slot) {
         if (D_00486520) {
             func_00324890(D_00486520, slot);
         }
-        func_0033BBF0(entry);
+        actor_remove_lights(entry);
         func_00338EA0(entry, 0);
-        func_00338C80(entry);
+        actor_request_cancel(entry);
         scene_unlink(entry);
         entry->flags |= 0x400;
         link = (StageLink *)operator_new(0x18);
         if (link) {
-            link = func_0033BC90(link, slot);
+            link = entryref_init(link, slot);
         }
         stage->links[slot] = link;
         stage->entries[slot] = NULL;
@@ -1146,7 +1146,7 @@ void func_002ADDE0(Stage *stage) {
     }
 }
 
-/* A draw pass over the entries scene_is_built accepts that have a track: func_00338D70(entry,
+/* A draw pass over the entries scene_is_built accepts that have a track: actor_request_anim(entry,
  * arg1) on each (func_002A9E20). */
 void func_002ADE70(Stage *stage, s32 arg1) {
     s32 i;
@@ -1154,7 +1154,7 @@ void func_002ADE70(Stage *stage, s32 arg1) {
     for (i = 0; i < 256; i++) {
         StageEntry *entry = stage->entryAt(i);
         if (entry && scene_is_built(entry) && entry->track) {
-            func_00338D70(entry, arg1);
+            actor_request_anim(entry, arg1);
         }
     }
 }
@@ -1424,7 +1424,7 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
         }
         entry->object._ptr = func_001E0130(0);
         object = entry->object;
-        value = func_0033A8F0(entry, arg1);
+        value = actor_remap_index(entry, arg1);
         node = entry->node;
         node->unk08 = value;
         node->object = object;
@@ -1622,7 +1622,7 @@ s32 entry_copy_node_matrix(StageEntry *entry, u32 pair) {
     StageEntry *src = g_stage->entries[pair & 0xFFFF];
     igMatrix44f matrix;
 
-    func_0033A910(src, &matrix, (pair >> 16) & 0xFFFF);
+    actor_node_matrix(src, &matrix, (pair >> 16) & 0xFFFF);
     func_001D9F90(&entry->pose.m, &matrix);
     return 1;
 }
@@ -1636,7 +1636,7 @@ s32 entry_copy_node_position(StageEntry *entry, s32 pair) {
     StageEntry *src = g_stage->entries[pair & 0xFFFF];
     igMatrix44f matrix;
 
-    func_0033A910(src, &matrix, (pair >> 16) & 0xFFFF);
+    actor_node_matrix(src, &matrix, (pair >> 16) & 0xFFFF);
     *(UnkVec4 *)entry->pose.m.m[3] = *(UnkVec4 *)matrix.m[3];
     return 1;
 }
@@ -1654,7 +1654,7 @@ s32 entry_copy_node_position_heading(StageEntry *entry, s32 pair) {
     f32 z;
     f32 w;
 
-    func_0033A910(src, &matrix, (pair >> 16) & 0xFFFF);
+    actor_node_matrix(src, &matrix, (pair >> 16) & 0xFFFF);
     x = matrix.m[3][0];
     y = matrix.m[3][1];
     z = matrix.m[3][2];
@@ -1728,16 +1728,16 @@ s32 fader_spawn(Fader *fader) {
     StageEntry *target = g_stage->entries[fader->target];
     StageEntry *entry;
     UnkTime time;
-    s32 owner = func_0033A760(target);
+    s32 owner = actor_clip_owner(target);
     UnkObjList *list = target->unkB4;
 
     slot = stage_entry_create_list(g_stage, -1, owner, 0x20000020, list);
     entry = g_stage->entries[slot];
-    func_00339940(entry, 0x40000000);
+    actor_set_blend(entry, 0x40000000);
     if (target->node) {
         time = D_00415170;
         if (entry->unkB4) {
-            if (func_0033A790(entry, &time, 1) > 0) {
+            if (actor_build_remap(entry, &time, 1) > 0) {
                 igMatrix44f matrix(target->object->m);
                 entry_set_object_matrix(entry, NULL, &matrix);
             }
@@ -1791,12 +1791,12 @@ s32 fader_update(Fader *fader) {
                 if (entry != NULL && target != NULL) {
                     u8 color[4];
 
-                    func_0033AC60(entry, fader->target);
+                    actor_show_entry(entry, fader->target);
                     func_00338EA0(entry, 1);
                     func_002B03F0(&entry->pose, target, 0, 0);
                     func_002B0870(&entry->pose, func_002B0730(&target->pose), 0, 0);
                     func_002AFF50(&entry->pose, &target->pose.t.scale.x, 0, 0);
-                    func_00339940(entry, 0x40000000);
+                    actor_set_blend(entry, 0x40000000);
                     color[0] = 0x40;
                     color[1] = 0x80;
                     color[2] = 0xFF;

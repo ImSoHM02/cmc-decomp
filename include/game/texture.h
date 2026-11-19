@@ -8,10 +8,10 @@
 #include "game/track.h"
 
 /* A texture cut from an image with its CLUTs (0x28 bytes; game_337FF0, game_33D360; types9).
- * func_0033D8E0 makes one with new; func_0033CD70 cuts the texture
- * into it; func_0033D0B0 makes context handles for a CLUT list (flags bit 1), func_0033D510
- * takes a list and its handles as given (bit 2); func_0033D360 and func_0033D660 drop them.
- * func_0033CFC0 counts it down and frees the texture, the destructor (0x33CB50,
+ * image2d_rect_setup makes one with new; texture_cut_image cuts the texture
+ * into it; texture_set_cluts makes context handles for a CLUT list (flags bit 1), texture_set_cluts_with_handles
+ * takes a list and its handles as given (bit 2); texture_free_clut_handles and texture_drop_cluts drop them.
+ * texture_release counts it down and frees the texture, the destructor (0x33CB50,
  * deleting) counts it down too. C++ only. */
 struct UnkTexture {
     /* 0x00 */ u32 flags; /* bit 0 texture set up, bit 1 CLUT handles made, bit 2 CLUTs given */
@@ -33,10 +33,10 @@ struct UnkTexture {
 };
 
 extern "C" {
-s32 func_0033CFC0(UnkTexture *tex);
-void func_0033D0B0(UnkTexture *tex, igRef<igObjectList> cluts, u16 count);
-void func_0033D510(UnkTexture *tex, igObjectList **cluts, s32 *handles, s16 count);
-void func_0033D660(UnkTexture *tex);
+s32 texture_release(UnkTexture *tex);
+void texture_set_cluts(UnkTexture *tex, igRef<igObjectList> cluts, u16 count);
+void texture_set_cluts_with_handles(UnkTexture *tex, igObjectList **cluts, s32 *handles, s16 count);
+void texture_drop_cluts(UnkTexture *tex);
 }
 
 #endif

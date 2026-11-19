@@ -589,7 +589,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", debugfont_create_quads);
  * bottom of each glyph (v = (16 * row + 12) / 128 and (16 * row - 1) / 128, or - 2 from
  * cell 0x60 on). */
 #ifdef NON_MATCHING
-extern "C" void func_002A89A0(f32 (*cells)[16][8]) {
+extern "C" void debugfont_set_glyph_uvs(f32 (*cells)[16][8]) {
     s32 row;
     s32 col;
     f32 y;
@@ -619,7 +619,7 @@ extern "C" void func_002A89A0(f32 (*cells)[16][8]) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A89A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", debugfont_set_glyph_uvs);
 #endif
 
 /* Assigns `object` to a reference slot: takes a reference on the new object and drops the one
@@ -1000,7 +1000,7 @@ void func_003776C0(void *p);
 void func_002B4A40(void *p);
 void func_003794F0(void *p);
 void stage_update(void *p);
-void func_003402E0(void *p);
+void image2d_bank_update(void *p);
 void func_00305DA0(void *p);
 void func_00304800(void);
 void layer2d_update(void *p);
@@ -1023,7 +1023,7 @@ extern "C" void game_systems_update(void) {
         stage_update(g_stage);
     }
     if (D_005032D0 != NULL) {
-        func_003402E0(D_005032D0);
+        image2d_bank_update(D_005032D0);
     }
     if (g_battle_mgr != NULL) {
         func_00305DA0(g_battle_mgr);

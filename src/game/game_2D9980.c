@@ -64,7 +64,7 @@ typedef struct UnkCardRow {
 extern "C" {
 
 extern UnkStageTable *g_board;
-void func_0033B490(StageEntry *entry, u8 *color, u16 time, u32 mode);
+void actor_fade_color(StageEntry *entry, u8 *color, u16 time, u32 mode);
 void func_0033B010(StageEntry *entry, u8 *color, u16 time, u32 mode);
 
 extern s32 (*jtbl_004158D8[])(void);
@@ -154,7 +154,7 @@ extern UnkModelFit D_00419A40[];
 extern const UnkTime2D9 D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
-s32 func_0033A790(StageEntry *entry, UnkTime2D9 *time, s32 arg2);
+s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 arg2);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
 extern "C" {
@@ -195,13 +195,13 @@ s32 stage_clips_loading(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 intlist_get(UnkIdList *list, s32 i);
 u32 scene_is_built(StageEntry *entry);
-void func_003396E0(StageEntry *entry);
+void actor_reapply_state(StageEntry *entry);
 s32 pose_follow(UnkPose *pose, StageEntry *src);
 StageEntry *func_002C4410(void *link);
 s32 func_002C4400(void *link);
 void func_002C4210(StageEntry *entry, s32 arg1, s32 arg2, f32 r, f32 g, f32 b, f32 a);
-u32 func_0033A760(StageEntry *entry);
-void func_00339460(StageEntry *entry, s32 anim);
+u32 actor_clip_owner(StageEntry *entry);
+void actor_set_clip(StageEntry *entry, s32 anim);
 }
 s32 script_op_4157B0_26(void) {
     UnkBattleCursor *cursor = g_battle_mgr->cursor;
@@ -332,15 +332,15 @@ s32 script_op_4157B0_31(void) {
                 }
                 second->prev = first;
                 first->next = second;
-                func_003396E0(first);
+                actor_reapply_state(first);
                 second->follow = pose_follow;
                 second->leader = first;
                 second->pose.t.flags |= 3;
                 __dt__7IntNodeFv(actor->list.head, 1);
                 actor->list.head = NULL;
                 actor->list.count = 0;
-                intlist_append((UnkIdList *)&actor->list, func_0033A760(first));
-                intlist_append((UnkIdList *)&actor->list, func_0033A760(second));
+                intlist_append((UnkIdList *)&actor->list, actor_clip_owner(first));
+                intlist_append((UnkIdList *)&actor->list, actor_clip_owner(second));
                 g_script_data.pos += 2;
                 return 1;
             }
@@ -363,17 +363,17 @@ s32 script_op_4157B0_31(void) {
                 }
                 entry->prev = lead;
                 lead->next = entry;
-                func_003396E0(lead);
+                actor_reapply_state(lead);
                 entry->follow = pose_follow;
                 entry->leader = lead;
                 entry->pose.t.flags |= 3;
                 UnkStageEntry_fade(entry, -1.0f);
-                func_00339460(entry, 9);
+                actor_set_clip(entry, 9);
                 __dt__7IntNodeFv(actor->list.head, 1);
                 actor->list.head = NULL;
                 actor->list.count = 0;
-                intlist_append((UnkIdList *)&actor->list, func_0033A760(lead));
-                intlist_append((UnkIdList *)&actor->list, func_0033A760(entry));
+                intlist_append((UnkIdList *)&actor->list, actor_clip_owner(lead));
+                intlist_append((UnkIdList *)&actor->list, actor_clip_owner(entry));
                 g_script_data.pos += 2;
                 return 1;
             }
@@ -601,7 +601,7 @@ s32 func_002DB680(void) {
             func_001DA270(&D_004FE8C0, &size);
             entry = g_stage->entries[actor->entry];
             if (entry->unkB4) {
-                if (func_0033A790(entry, &time, 1) > 0) {
+                if (actor_build_remap(entry, &time, 1) > 0) {
                     igMatrix44f matrix(D_004FE8C0);
                     entry_set_object_matrix(entry, NULL, &matrix);
                 } else {
@@ -1147,7 +1147,7 @@ s32 script_op_4157B0_57(void) {
             }
             entry->prev = lead;
             lead->next = entry;
-            func_003396E0(entry);
+            actor_reapply_state(entry);
             entry->follow = pose_follow;
             entry->leader = lead;
             entry->pose.t.flags |= 3;
@@ -1163,8 +1163,8 @@ s32 script_op_4157B0_57(void) {
             if (entry->track != NULL) {
                 entry->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
-            if ((func_0033A760(entry) & 0xFFFF) >= 0x1A0 && (func_0033A760(entry) & 0xFFFF) < 0x1A8) {
-                func_00339460(entry, 9);
+            if ((actor_clip_owner(entry) & 0xFFFF) >= 0x1A0 && (actor_clip_owner(entry) & 0xFFFF) < 0x1A8) {
+                actor_set_clip(entry, 9);
             }
             actor_spawn((u8)i, actor->entry, src->info->owner);
             mem_set_resource_pool(g_pool_set->slots[0]);
@@ -1212,8 +1212,8 @@ s32 script_op_4158D8_0(void) {
     sum = op[7] + stage[0x1E];
     to[2] = sum >= 0x100 ? 0xFF : sum;
     to[3] = op[8];
-    func_0033B490(g_stage->entries[actor->entry], from, 0, 0);
-    func_0033B490(g_stage->entries[actor->entry], to, time, mode);
+    actor_fade_color(g_stage->entries[actor->entry], from, 0, 0);
+    actor_fade_color(g_stage->entries[actor->entry], to, time, mode);
     g_script_data.pos += 15;
     return 1;
 }

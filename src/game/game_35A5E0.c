@@ -291,7 +291,7 @@ void board_restore_colors(Board *board);
 void board_grid_set_light(BoardGrid *size, s32 slot);
 void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3);
 void func_00325D30(void *arg0, s32 arg1, void *arg2, void *arg3);
-void func_0033B490(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
+void actor_fade_color(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
 void func_00363B20(UnkActor *actor, s32 arg1);
 void func_003631A0(UnkActor *actor, s32 arg1);
 void func_00364ED0(UnkActor *actor);
@@ -325,8 +325,8 @@ BoardGrid *board_grid_delete(BoardGrid *size, s32 flags);
 extern void *g_pool_set;
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_00338EA0(StageEntry *entry, s32 on);
-void func_00339030(StageEntry *entry, s32 arg1);
-void func_003391A0(StageEntry *entry, s32 arg1);
+void actor_show_part(StageEntry *entry, s32 arg1);
+void actor_hide_part(StageEntry *entry, s32 arg1);
 void func_00339E10(StageEntry *entry, UnkColor *color, s32 arg2, s32 arg3);
 void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void func_0033A450(StageEntry *entry, s32 arg1, s32 arg2, s32 arg3);
@@ -869,31 +869,31 @@ void board_show(Board *board, s32 on) {
     }
 }
 
-/* Shows part `part` of the board's stage entry and of every entry it made (func_00339030, as
+/* Shows part `part` of the board's stage entry and of every entry it made (actor_show_part, as
  * script opcode script_op_415470_7 does for one id). */
 void board_show_part(Board *board, s32 part) {
     s32 i;
 
     if (board->entrySlot >= 0) {
-        func_00339030(Stage_entry(board->entrySlot), part);
+        actor_show_part(Stage_entry(board->entrySlot), part);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_00339030(Stage_entry(board->ids[i]), part);
+            actor_show_part(Stage_entry(board->ids[i]), part);
         }
     }
 }
 
-/* Hides part `part` of the board's stage entry and of every entry it made (func_003391A0). */
+/* Hides part `part` of the board's stage entry and of every entry it made (actor_hide_part). */
 void board_hide_part(Board *board, s32 part) {
     s32 i;
 
     if (board->entrySlot >= 0) {
-        func_003391A0(Stage_entry(board->entrySlot), part);
+        actor_hide_part(Stage_entry(board->entrySlot), part);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_003391A0(Stage_entry(board->ids[i]), part);
+            actor_hide_part(Stage_entry(board->ids[i]), part);
         }
     }
 }
@@ -1249,11 +1249,11 @@ void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3) {
     size->color.b = color.b;
     size->color.a = color.a;
     if (board->entrySlot >= 0) {
-        func_0033B490(Stage_entry(board->entrySlot), &color, arg2, arg3);
+        actor_fade_color(Stage_entry(board->entrySlot), &color, arg2, arg3);
     }
     for (i = 0; i < board->idCount; i++) {
         if (Board_isValid(board, i)) {
-            func_0033B490(Stage_entry(board->ids[i]), &color, arg2, arg3);
+            actor_fade_color(Stage_entry(board->ids[i]), &color, arg2, arg3);
         }
     }
 }

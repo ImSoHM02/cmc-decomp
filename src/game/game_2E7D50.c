@@ -26,7 +26,7 @@ extern "C" void flag_set_number(u16 first, u16 count, u16 value);
 extern "C" s32 flag_test(u16 flag);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
-extern "C" void func_00339460(StageEntry *entry, s32 arg1);
+extern "C" void actor_set_clip(StageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> func_00361BA0(void *size);
 /* A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_4174A0_40 copy it
  * whole). A unit view; UnkBattleState now has the s64 too (vars.unk158). */
@@ -761,7 +761,7 @@ extern "C" s32 script_op_board_stage_rebuild(void) {
     stage_entry_stop(g_stage, g_board->slot);
     g_board->slot = stage_entry_create_list(g_stage, -1, g_board->unk44, 0,
                                      func_00361BA0(g_board->sizes[0]));
-    func_00339460(g_stage->entries[g_board->slot], 0);
+    actor_set_clip(g_stage->entries[g_board->slot], 0);
     return 1;
 }
 
@@ -1170,7 +1170,7 @@ extern "C" s32 script_op_random_jump(void) {
 extern "C" void board_destroy(void);
 extern "C" void func_0036EB50(void);
 extern "C" void func_00305A90(void);
-extern "C" void func_0033C3D0(void);
+extern "C" void image2d_bank_delete(void);
 extern "C" void layer2d_destroy(void);
 extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 extern "C" void scene_release_traversals(void *arg);
@@ -1178,7 +1178,7 @@ extern "C" s32 scene_objects_delete(void);
 extern "C" void func_002AA810(void *slot);
 extern "C" void scene_objects_create(void);
 extern "C" void layer2d_create(void);
-extern "C" void func_0033C380(void);
+extern "C" void image2d_bank_create(void);
 extern "C" void func_00305A30(void);
 extern "C" void func_0036EB00(void);
 extern "C" void board_recreate(void);
@@ -1198,7 +1198,7 @@ extern "C" s32 script_op_scene_rebuild(void) {
         board_destroy();
         func_0036EB50();
         func_00305A90();
-        func_0033C3D0();
+        image2d_bank_delete();
         layer2d_destroy();
         for (i = 0; i < 256; i++) {
             stage_entry_stop_chain(g_stage, i);
@@ -1234,7 +1234,7 @@ extern "C" s32 script_op_scene_rebuild(void) {
         func_002AA810(&g_pads);
         scene_objects_create();
         layer2d_create();
-        func_0033C380();
+        image2d_bank_create();
         func_00305A30();
         func_0036EB00();
         board_recreate();

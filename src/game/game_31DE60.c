@@ -215,7 +215,7 @@ s32 next_power_of_two(s32 n);
 void func_002AFD20(void *pose);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_0014F610(void *p);
-void func_0033FBD0(void *object);
+void image2d_draw(void *object);
 void func_00376150(void *object);
 void layer2d_draw_wave_unit(Layer2DUnit *unit);
 
@@ -1195,7 +1195,7 @@ void scene_draw_object_lists(UnkScene *scene) {
                 layer2d_draw_wave_unit((Layer2DUnit *)cmd->user);
                 break;
             case 2:
-                func_0033FBD0(cmd->user);
+                image2d_draw(cmd->user);
                 break;
             case 3:
             case 4:

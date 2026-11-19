@@ -240,7 +240,7 @@ game/game_32E630	track_set_alpha,track_play_cues	type		250
 game/game_32E630	clip_unlock,func_00333900	sched		251
 game/game_32E630	func_0032EB50,func_00331340,func_00331C80,clip_start,light_init,stage_entry_init	compiler	11	252
 game/game_32E630	anim_track_create_anim	colour		253
-game/game_32E630	func_0032EF00,func_0032F580,func_0032FEF0,func_00330240,func_00330480,func_00330E70,func_00331660,func_00331780,func_00331990,func_00331E40,func_003320F0,func_003325D0,func_00333160,func_00333260,clip_load_data,func_003339E0,func_003347A0,func_00334EB0,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,func_00337D00	struct		254
+game/game_32E630	func_0032EF00,func_0032F580,func_0032FEF0,func_00330240,func_00330480,func_00330E70,func_00331660,func_00331780,func_00331990,setMode__9AnimTrackFUi,func_003320F0,func_003325D0,camera_path_compare,func_00333260,clip_load_data,func_003339E0,func_003347A0,func_00334EB0,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,func_00337D00	struct		254
 game/game_32E630	__dt__5TrackFv	slot		255
 game/game_32E630	scene_build	compiler	11	256
 game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
@@ -636,7 +636,7 @@ game/game_32E630	func_00331780	struct		647
 game/game_3A63C0	script_op_4243C0_52	sched		648
 game/game_2B2C00	func_002B4710	colour		649
 game/game_3239B0	func_00324F70	struct		650
-game/game_33D360	func_00340450	colour		651
+game/game_33D360	image2d_bank_step_stages	colour		651
 game/game_373860	func_00376870	colour		652
 game/game_373860	func_003771E0	struct		653
 game/game_373860	func_00377720	slot		654
@@ -663,24 +663,24 @@ game/game_3B8680	func_003B8D80	compiler	32	674
 game/game_300F70	func_00304800	compiler	33	675
 game/game_3A63C0	script_op_4243C0_12	colour		676
 game/game_2AFC10	func_002B0A10	slot		677
-game/game_33D360	func_0033DC70	colour		678
+game/game_33D360	image2d_rect_transform	colour		678
 game/game_300F70	func_00305EC0	compiler	11	679
 game/game_3A63C0	script_op_4243C0_10	compiler	33	680
 game/game_3A63C0	script_op_4243C0_65	type		681
 game/game_300F70	func_00305FD0	slot		682
-game/game_33D360	func_0033F4F0	compiler	3	683
+game/game_33D360	image2d_free	compiler	3	683
 game/game_3A63C0	script_op_4243C0_66	sched		684
 game/game_2C3500	script_op_415470_11	compiler	20	685
 game/game_3A63C0	script_op_4243C0_7	compiler	20	686
 game/game_2AFC10	func_002AFC10	compiler	20	687
 game/game_2AFC10	func_002AFDA0	struct		688
-game/game_337FF0	func_0033B8E0	struct		689
+game/game_337FF0	actor_scene_add_light_enables	struct		689
 game/game_3B1960	script_op_424660_16	struct		690
 game/game_39B9F0	script_op_424320_8	compiler	16	691
 game/game_2B2C00	func_002B3540,func_002B3650	compiler	19	692
 game/game_2C3500	script_op_415470_1	compiler	19	693
 game/game_300F70	func_00303C40	type		694
-game/game_2A7270	func_002A89A0	slot		695
+game/game_2A7270	debugfont_set_glyph_uvs	slot		695
 alchemy/alchemy_1DDC30	func_001FCA40	sched		696
 alchemy/alchemy_1911B0	vfunc10C__19igPsx2VisualContextFv	struct		697
 game/game_3BC880	ai_crit21_score,ai_crit48_score	compiler	4	698
@@ -706,11 +706,11 @@ game/game_38C400	func_00393A40	stack		717
 game/game_2E7D50	script_op_415F80_28	compiler	3	718
 game/game_300F70	func_003060A0	colour		719
 game/game_300F70	func_00306210	slot		720
-game/game_33D360	func_0033FAA0	type		721
+game/game_33D360	image2d_update_pose	type		721
 game/game_2A7270	game_systems_update	colour		722
 game/game_3B8680	func_003B8C70	struct		723
 game/game_3A63C0	script_op_4243C0_63	slot		724
-game/game_337FF0	func_00338D70	sched		725
+game/game_337FF0	actor_request_anim	sched		725
 game/game_2B7750	func_002B8150	slot		726
 game/game_2E7D50	script_op_card_load_battle	colour		727
 game/game_2E7D50	script_op_card_save_battle	slot		728
@@ -796,14 +796,14 @@ game/game_38C400	func_0039B4A0	colour		808
 game/game_38C400	func_00395040	stack		809
 game/game_38C400	func_0039A4C0	compiler	33	810
 game/game_385700	script_op_4594B0_43	stack		811
-game/game_33D360	func_0033F8A0	compiler	17	812
-game/game_33D360	func_0033D360	compiler	3	813
+game/game_33D360	colornode_list_changed	compiler	17	812
+game/game_33D360	texture_free_clut_handles	compiler	3	813
 game/game_300F70	func_00306490	slot		814
 game/game_312140	func_003161F0	compiler	17	815
 game/game_3239B0	func_0032B020	compiler	19	816
 game/game_2AFC10	func_002B1080	colour		817
-game/game_33D360	func_0033F5D0	compiler	3	818
-game/game_33D360	func_0033FC60	compiler	19	819
+game/game_33D360	image2d_update	compiler	3	818
+game/game_33D360	image2d_run_script	compiler	19	819
 game/game_2AFC10	func_002B0DA0	compiler	33	820
 game/game_300F70	func_00303F90	stack		821
 game/game_312140	func_00312240	colour		822
@@ -816,11 +816,11 @@ game/game_30A050	msg_glyph_place	slot		828
 game/game_38B320	script_op_459650_32	slot		829
 game/game_341B00	script_op_framed_box	colour		830
 game/game_2F9AF0	script_op_416240_2	sched		831
-game/game_337FF0	func_003392E0	colour		832
-game/game_337FF0	func_0033AA10	type		833
-game/game_337FF0	func_0033C090	slot		834
-game/game_337FF0	func_0033C5F0	sched		835
-game/game_337FF0	func_0033C2C0	struct		836
+game/game_337FF0	actor_switch_clip	colour		832
+game/game_337FF0	camera_node_project	type		833
+game/game_337FF0	shaderbuf_collect	slot		834
+game/game_337FF0	image_rect_is_empty	sched		835
+game/game_337FF0	shaderbuf_restore_transparent	struct		836
 game/game_33D360	func_003406A0	slot		837
 game/game_3A63C0	script_op_4243C0_55	type		838
 game/game_2C3500	script_op_415500_9	sched		839
@@ -1008,8 +1008,8 @@ game/game_2B2C00	func_002B4A40	struct		1030
 game/game_33D360	__dt__9UnkRec33DFv	struct		1031
 game/game_32E630	refarray_copy	struct		1032
 game/game_353BD0	func_00357A50	struct		1033
-game/game_337FF0	func_0033B490	struct		1034
-game/game_337FF0	func_0033C210	struct		1035
+game/game_337FF0	actor_fade_color	struct		1034
+game/game_337FF0	shaderbuf_set_transparent	struct		1035
 game/game_38C400	func_00396770	struct		1036
 game/game_3D6B00	sort_run	struct		1037
 game/game_3BC880	ai_build_moves	struct		1038

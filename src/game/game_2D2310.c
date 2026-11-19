@@ -50,7 +50,7 @@ f32 func_0032B480(UnkActor *actor, s32 index);
 s32 actor_effect_add(UnkActor *actor, u8 kind, u8 index, s8 arg3);
 s32 actor_effect_remove(UnkActor *actor, u8 kind, u8 index);
 void actor_show(u8 slot, s32 on);
-s32 func_0033A760(StageEntry *entry);
+s32 actor_clip_owner(StageEntry *entry);
 void flag_set(u16 flag);
 void func_00364420(u8 slot);
 void func_0014F780(void *p);
@@ -66,7 +66,7 @@ s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s3
 s32 actor_find_free(s32 start);
 u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
-void func_00339460(StageEntry *entry, s32 anim);
+void actor_set_clip(StageEntry *entry, s32 anim);
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void func_0038D180(UnkActor *actor, s32 arg1, s32 arg2);
 extern void *g_scene;
@@ -316,8 +316,8 @@ s32 script_op_4155F0_82(void) {
     case 3:
         if (scene_is_built(g_stage->entries[D_00493688]) != 0) {
             actor_spawn(base + D_00493680, D_00493688, flags);
-            func_00339460(g_stage->entries[D_00493688], 6);
-            func_00339460(g_stage->entries[D_00493688], -1);
+            actor_set_clip(g_stage->entries[D_00493688], 6);
+            actor_set_clip(g_stage->entries[D_00493688], -1);
             func_00377E30(&g_board_actors[base + D_00493680], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             g_script_data.step = 2;
             D_00493680++;
@@ -900,8 +900,8 @@ s32 script_op_4157B0_0(void) {
     owner = (u8)actor_resolve_code(op[5], 0);
     src = &g_board_actors[owner];
     entry = g_stage->entries[src->entry];
-    id = func_0033A760(entry) & 0xFFFF;
-    unit = func_0033A760(entry);
+    id = actor_clip_owner(entry) & 0xFFFF;
+    unit = actor_clip_owner(entry);
 
     switch (g_script_data.step) {
     case 0:
@@ -920,8 +920,8 @@ s32 script_op_4157B0_0(void) {
             dst = &g_board_actors[made];
             dst->owner = (u8)level;
             dst->unk1FA = (u8)owner;
-            func_00339460(g_stage->entries[clip], 6);
-            func_00339460(g_stage->entries[clip], -1);
+            actor_set_clip(g_stage->entries[clip], 6);
+            actor_set_clip(g_stage->entries[clip], -1);
             func_00377E30(dst, 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             dst->unk124.x = 0;
             dst->unk124.z = 0;
@@ -1076,7 +1076,7 @@ s32 script_op_4157B0_4(void) {
 
             if (entryIndex != 0xFF) {
                 if (flag_test(0x4AC) == 0) {
-                    entryIndex = stage_entry_create(g_stage, -1, func_0033A760(g_stage->entries[entryIndex]), -2, 0, 0, 0x20000000);
+                    entryIndex = stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[entryIndex]), -2, 0, 0, 0x20000000);
                 } else {
                     func_00338610(g_stage->entries[entryIndex], 0x01000000, 1);
                 }
@@ -1129,9 +1129,9 @@ s32 script_op_4157B0_7(void) {
 
     g_script_data.regs[0].w = op[0];
     if (op[0] == 10) {
-        g_script_data.regs[1].w = func_0033A760(entry) & 0xFF;
+        g_script_data.regs[1].w = actor_clip_owner(entry) & 0xFF;
     } else {
-        g_script_data.regs[1].w = func_0033A760(entry) & 0xFFFF;
+        g_script_data.regs[1].w = actor_clip_owner(entry) & 0xFFFF;
     }
     g_script_data.regs[2].w = actor->info->owner;
     g_script_data.pos += 2;
@@ -1743,7 +1743,7 @@ extern u16 D_004937C0;
 extern s32 D_004937C8;
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
 s32 pose_follow(UnkPose *pose, StageEntry *src);
-void func_003396E0(StageEntry *entry);
+void actor_reapply_state(StageEntry *entry);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(void *list, s32 value);
 }
@@ -1809,7 +1809,7 @@ s32 script_op_4157B0_23(void) {
             }
             entry->prev = leader;
             leader->next = entry;
-            func_003396E0(g_stage->entries[D_004937C8]);
+            actor_reapply_state(g_stage->entries[D_004937C8]);
             entry = g_stage->entries[D_004937C8];
             entry->follow = pose_follow;
             entry->leader = leader;
@@ -1817,8 +1817,8 @@ s32 script_op_4157B0_23(void) {
             __dt__7IntNodeFv(actor->list.head, 1);
             actor->list.head = NULL;
             actor->list.count = 0;
-            intlist_append(&actor->list, func_0033A760(leader));
-            intlist_append(&actor->list, func_0033A760(g_stage->entries[D_004937C8]));
+            intlist_append(&actor->list, actor_clip_owner(leader));
+            intlist_append(&actor->list, actor_clip_owner(g_stage->entries[D_004937C8]));
             g_script_data.pos++;
             return 1;
         }

@@ -102,8 +102,8 @@ s32 scene_objects_delete(void);
 void scene_objects_create(void);
 void func_002F1610(void);
 void light_set_color(s32 arg0, UnkColor *color, s32 time, s32 arg3);
-void func_0033C380(void);
-void func_0033C3D0(void);
+void image2d_bank_create(void);
+void image2d_bank_delete(void);
 void func_0036EB00(void);
 void func_0036EB50(void);
 
@@ -1007,14 +1007,14 @@ s32 script_op_4162D0_5(void) {
     return 1;
 }
 
-/* op[0] == 0 calls func_0036EB50 and func_0033C3D0, otherwise func_0033C380 and
+/* op[0] == 0 calls func_0036EB50 and image2d_bank_delete, otherwise image2d_bank_create and
  * func_0036EB00: a pair of on/off switches whose subject is not known yet. Returns 1. */
 s32 script_op_4162D0_6(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         func_0036EB50();
-        func_0033C3D0();
+        image2d_bank_delete();
     } else {
-        func_0033C380();
+        image2d_bank_create();
         func_0036EB00();
     }
     g_script_data.pos += 1;

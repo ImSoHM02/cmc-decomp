@@ -214,7 +214,7 @@ void func_001D41C0(igAABox *box, igVec3f *corners);
 void func_001D4FB0(igAABox *box, igVec3f *point);
 igNode *scene_node_grow_box(igNode *node, igMatrix44f *matrix, igAABox *box);
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
-void func_0033C190(ShaderBuffers *buffers, igObject *object);
+void shaderbuf_add(ShaderBuffers *buffers, igObject *object);
 s32 scene_geometry_select(void *traversal, igObject *object);
 void scene_geometry_collect(igNode *root);
 igNode *scene_node_clear_bound(igNode *node);
@@ -462,13 +462,13 @@ s32 scene_node_set_found(void *arg0, u8 *found) {
 }
 
 /* A node walker's callback: counts the nodes it is given and returns the node
- * (func_0033C090 sizes its shader buffers with it). */
+ * (shaderbuf_collect sizes its shader buffers with it). */
 void *scene_node_count(void *arg0, s32 *count) {
     (*count)++;
     return arg0;
 }
 
-/* A node walker's callback: hands every igSimpleShader to func_0033C190 and counts it. */
+/* A node walker's callback: hands every igSimpleShader to shaderbuf_add and counts it. */
 igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers) {
     igSimpleShader *shader;
 
@@ -478,7 +478,7 @@ igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers) {
         shader = NULL;
     }
     if (shader != NULL) {
-        func_0033C190(buffers, shader);
+        shaderbuf_add(buffers, shader);
         buffers->unkC++;
     }
     return object;

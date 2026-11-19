@@ -117,24 +117,24 @@ typedef struct UnkActor2 {
     /* 0x0C8 */ igObject *heldObject;
     /* 0x0CC */ Track *track;
     /* 0x0D0 */ char pad0D0[4];
-    /* 0x0D4 */ igObject **unkD4; /* 11 objects (func_00338C80) */
-    /* 0x0D8 */ igObject **unkD8; /* 11 objects (func_003392E0) */
-    /* 0x0DC */ igRef<igOverrideAttrSet> attrs; /* func_00339940 */
+    /* 0x0D4 */ igObject **unkD4; /* 11 objects (actor_request_cancel) */
+    /* 0x0D8 */ igObject **unkD8; /* 11 objects (actor_switch_clip) */
+    /* 0x0DC */ igRef<igOverrideAttrSet> attrs; /* actor_set_blend */
     /* 0x0E0 */ igRef<igMaterialAttr> material;
     /* 0x0E4 */ char pad0E4[0xC];
     /* 0x0F0 */ u32 flagsF0;
     /* 0x0F4 */ char pad0F4[2];
     /* 0x0F6 */ u16 lightTag;
     /* 0x0F8 */ u16 record;
-    /* 0x0FA */ s16 clipSlot; /* read signed by func_00338C80 */
+    /* 0x0FA */ s16 clipSlot; /* read signed by actor_request_cancel */
     /* 0x0FC */ char pad0FC[2];
     /* 0x0FE */ u16 unkFE;
     /* 0x100 */ u16 *remap;
-    /* 0x104 */ u16 remapCount; /* func_0033A790 */
+    /* 0x104 */ u16 remapCount; /* actor_build_remap */
     /* 0x106 */ char pad106[6];
     /* 0x10C */ UnkCounter *counter;
     /* 0x110 */ char pad110[0xC];
-    /* 0x11C */ struct UnkLists337 *lists; /* made by func_0033B840 */
+    /* 0x11C */ struct UnkLists337 *lists; /* made by actor_make_lists */
     /* 0x120 */ char pad120[8];
     /* 0x128 */ struct UnkActor2 *next;
 } UnkActor2;
@@ -163,7 +163,7 @@ struct UnkRec33D {
 };
 
 /* The singleton at D_005032D0: 24 light slots and a pointer to each (func_0033C4A0). */
-struct UnkSingleton : UnkRec33D {
+struct Image2DBank : UnkRec33D {
     /* 0x00C */ UnkLightSlot lights[0x18];
     /* 0xFCC */ UnkLightSlot *slots[0x18];
 };
@@ -173,7 +173,7 @@ extern "C" {
 extern s32 D_00441A30[];
 extern void *_Meta__15igLightStateSet;
 extern void *_Meta__10igLightSet;
-extern UnkSingleton *D_005032D0;
+extern Image2DBank *D_005032D0;
 
 void func_0014F610(void *p);
 void func_00330E70(void *arg0);
@@ -181,25 +181,25 @@ void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16
 s32 flag_test(u16 flag);
 void lightset_delete(UnkCounter *counter, s32 flags);
 void lightset_remove_light(UnkCounter *counter, s32 arg1);
-s32 func_00339460(UnkActor2 *actor, s32 value);
-void func_00339590(UnkActor2 *arg0, s32 index);
-s32 func_0033A760(UnkActor2 *actor);
-s32 func_0033A8F0(UnkActor2 *actor, s32 value);
+s32 actor_set_clip(UnkActor2 *actor, s32 value);
+void actor_set_clip_by_index(UnkActor2 *arg0, s32 index);
+s32 actor_clip_owner(UnkActor2 *actor);
+s32 actor_remap_index(UnkActor2 *actor, s32 value);
 s32 func_0033AFB0(UnkActor2 *actor);
-igObject *func_0033B8E0(igObject *node, u16 arg);
-igObject *func_0033B9D0(igObject *node, u16 arg);
+igObject *actor_scene_add_light_enables(igObject *node, u16 arg);
+igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg);
 void func_0033BB80(UnkActor2 *actor);
-UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index);
+UnkEntryRef *entryref_init(UnkEntryRef *ref, s32 index);
 void func_0033BD10(UnkRequest *request);
-void func_0033C130(ShaderBuffers *buffers);
-void func_0033C380(void);
-UnkSingleton *func_0033C4A0(UnkSingleton *singleton);
-void *func_0033C5C0(void *obj);
+void shaderbuf_free(ShaderBuffers *buffers);
+void image2d_bank_create(void);
+Image2DBank *func_0033C4A0(Image2DBank *singleton);
+void *image2d_slot_init(void *obj);
 
 }
 
 /* Called by func_002ADD50 for a stage entry: starts animation values (anim_value_start) and
- * puts in a request (func_00338D70); not read yet. */
+ * puts in a request (actor_request_anim); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00337FF0);
 
 /* Passes the object at the actor's 0xCC to func_00330E70. */
@@ -210,19 +210,19 @@ extern "C" void func_00338600(UnkActor2 *actor) {
 /* Called whenever a stage entry stops or a fader updates (func_002C4410); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338610);
 
-/* Loads a clip for the actor (func_003392E0 with -1): makes an igGroup and fills the two
+/* Loads a clip for the actor (actor_switch_clip with -1): makes an igGroup and fills the two
  * 11-object tables; not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
 s32 scene_attrset_remove_node(UnkRenderer2 *scene, s32 index, void *obj);
-s32 func_00338C80(UnkActor2 *actor);
+s32 actor_request_cancel(UnkActor2 *actor);
 }
 
 /* Takes back a pending flag-4 request: the object at heldObject off the list at unkC0, else the
  * attribute slot clipSlot, else each of the 11 objects at unkD4; returns the result or the count. */
-s32 func_00338C80(UnkActor2 *actor) {
+s32 actor_request_cancel(UnkActor2 *actor) {
     s32 count;
     s32 i;
 
@@ -251,15 +251,15 @@ s32 func_00338C80(UnkActor2 *actor) {
 extern "C" {
 int func_00214250(igGroup *group, igNode *child);
 s32 scene_attrset_add_node(UnkRenderer2 *scene, s32 index, void *obj);
-s32 func_00338C80(UnkActor2 *actor);
-void func_00338D70(UnkActor2 *actor, s32 index);
+s32 actor_request_cancel(UnkActor2 *actor);
+void actor_request_anim(UnkActor2 *actor, s32 index);
 }
 
 /* NonMatching: two argument loads swap round the clipSlot call; see docs/hard-functions.md */
 /* Puts in a flag-4 request for animation `index` (any running one when negative) if it runs:
  * the object at heldObject under the group at unkC0, else attribute slot clipSlot, else each of the 11
  * objects at unkD4; otherwise, or when the clip's byte 0x43 is clear, takes it back. */
-void func_00338D70(UnkActor2 *actor, s32 index) {
+void actor_request_anim(UnkActor2 *actor, s32 index) {
     s32 i;
 
     if (actor->track->color.a != 0) {
@@ -279,18 +279,18 @@ void func_00338D70(UnkActor2 *actor, s32 index) {
                 actor->flagsF0 |= 4;
             }
         } else {
-            func_00338C80(actor);
+            actor_request_cancel(actor);
         }
     } else {
-        func_00338C80(actor);
+        actor_request_cancel(actor);
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338D70);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_request_anim);
 #endif
 
 /* Called when a stage entry is removed, shown (board_show) or updated; takes back a pending
- * request (func_00338C80); not read in detail. */
+ * request (actor_request_cancel); not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00338EA0);
 
 /* Returns the actor's first word. */
@@ -298,29 +298,29 @@ extern "C" s32 func_00339010(UnkActor2 *actor) {
     return actor->unk000;
 }
 
-/* Returns the actor's halfword at 0xFE (the six parts' shown bits, see func_003396E0). */
+/* Returns the actor's halfword at 0xFE (the six parts' shown bits, see actor_reapply_state). */
 extern "C" u16 func_00339020(UnkActor2 *actor) {
     return actor->unkFE;
 }
 
-/* Shows one of the actor's parts (func_003396E0 calls it for each set bit of 0xFE). */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00339030);
+/* Shows one of the actor's parts (actor_reapply_state calls it for each set bit of 0xFE). */
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_show_part);
 
-/* Hides one of the actor's parts (func_003396E0 calls it for each clear bit of 0xFE). */
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003391A0);
+/* Hides one of the actor's parts (actor_reapply_state calls it for each clear bit of 0xFE). */
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_hide_part);
 
 #ifdef NON_MATCHING
 extern "C" {
 s32 func_003387F0(UnkActor2 *actor);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
-s32 func_003392E0(UnkActor2 *actor, s32 value);
+s32 actor_switch_clip(UnkActor2 *actor, s32 value);
 }
 
 /* NonMatching: s1/s2 swapped in the release loop; see docs/hard-functions.md */
 /* Switches the actor's clip to `value`: -1 asks func_003387F0 to load one (1 when it cannot);
  * any other value releases the 11 objects of each set at unkD4 and unkD8 and frees both
  * tables. A running animation is stopped and restarted round the change. */
-s32 func_003392E0(UnkActor2 *actor, s32 value) {
+s32 actor_switch_clip(UnkActor2 *actor, s32 value) {
     igObject **slot;
     s32 i;
     igObject *old;
@@ -371,27 +371,27 @@ s32 func_003392E0(UnkActor2 *actor, s32 value) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003392E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_switch_clip);
 #endif
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
-s32 func_003392E0(UnkActor2 *actor, s32 value);
-void func_0033C090(ShaderBuffers *buffers, void *arg1);
+s32 actor_switch_clip(UnkActor2 *actor, s32 value);
+void shaderbuf_collect(ShaderBuffers *buffers, void *arg1);
 }
 
-/* Sets the actor's clip to `value` (func_003392E0) and passes it on down the chain at `next`:
+/* Sets the actor's clip to `value` (actor_switch_clip) and passes it on down the chain at `next`:
  * the shader buffers are cleared first and refilled after, and an object held at heldObject is
  * taken off its list and released, a running animation stopped and restarted round it. */
-s32 func_00339460(UnkActor2 *actor, s32 value) {
+s32 actor_set_clip(UnkActor2 *actor, s32 value) {
     bool restart;
     igObject *old;
     void *list;
     ShaderBuffers *buffers;
 
     if (actor->track != NULL) {
-        func_0033C130(&actor->track->buffers);
+        shaderbuf_free(&actor->track->buffers);
     }
     if (actor->heldObject != NULL) {
         func_00214590(actor->heldObject, actor->unkC0);
@@ -409,12 +409,12 @@ s32 func_00339460(UnkActor2 *actor, s32 value) {
         }
         actor->heldObject = NULL;
         actor->clipSlot = 0xB;
-        func_003392E0(actor, value);
+        actor_switch_clip(actor, value);
         if (restart) {
             func_00338EA0(actor, 1);
         }
     } else {
-        func_003392E0(actor, value);
+        actor_switch_clip(actor, value);
     }
     if (actor->track != NULL) {
         if (actor->scene != NULL) {
@@ -423,32 +423,32 @@ s32 func_00339460(UnkActor2 *actor, s32 value) {
             list = actor->unkC0;
         }
         buffers = &actor->track->buffers;
-        func_0033C090(buffers, list);
+        shaderbuf_collect(buffers, list);
     }
     if (actor->next != NULL) {
-        func_00339460(actor->next, value);
+        actor_set_clip(actor->next, value);
     }
     return 0;
 }
 
-/* Sets the actor's clip to D_00441A30[index] (func_00339460), or to -1 for a negative index. */
-void func_00339590(UnkActor2 *arg0, s32 index) {
+/* Sets the actor's clip to D_00441A30[index] (actor_set_clip), or to -1 for a negative index. */
+void actor_set_clip_by_index(UnkActor2 *arg0, s32 index) {
     if (index < 0) {
-        func_00339460(arg0, -1);
+        actor_set_clip(arg0, -1);
     } else {
-        func_00339460(arg0, D_00441A30[index]);
+        actor_set_clip(arg0, D_00441A30[index]);
     }
 }
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
-s32 func_003395D0(UnkActor2 *actor, igObject *obj);
+s32 actor_set_held_object(UnkActor2 *actor, igObject *obj);
 }
 
 /* Swaps the object held at heldObject: the old one is taken off the list at unkC0 and released, the
  * new one referenced; a running animation (unkFE) is stopped first and restarted after. */
-s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
+s32 actor_set_held_object(UnkActor2 *actor, igObject *obj) {
     bool restart = false;
     igObject *old;
 
@@ -489,31 +489,31 @@ s32 func_003395D0(UnkActor2 *actor, igObject *obj) {
 
 extern "C" {
 void func_00338610(UnkActor2 *actor, u32 mask, s32 arg2);
-void func_00339030(UnkActor2 *actor, s32 part);
-void func_003391A0(UnkActor2 *actor, s32 part);
+void actor_show_part(UnkActor2 *actor, s32 part);
+void actor_hide_part(UnkActor2 *actor, s32 part);
 }
 
 #ifdef NON_MATCHING
 /* NonMatching: the game copies the else arm's `move a0` into the branch slot and keeps the
  * original (slot filler in copy mode), and loads flagsF0 before saving the actor; see
  * docs/hard-functions.md */
-/* Applies the actor's state again: its flags (func_00338610), its clip (func_00339460) and
- * each of its six parts, shown (func_00339030) or hidden (func_003391A0) by unkFE's bits. */
-extern "C" void func_003396E0(UnkActor2 *actor) {
+/* Applies the actor's state again: its flags (func_00338610), its clip (actor_set_clip) and
+ * each of its six parts, shown (actor_show_part) or hidden (actor_hide_part) by unkFE's bits. */
+extern "C" void actor_reapply_state(UnkActor2 *actor) {
     s32 i;
 
     func_00338610(actor, actor->flagsF0, -1);
-    func_00339460(actor, actor->clipSlot);
+    actor_set_clip(actor, actor->clipSlot);
     for (i = 0; i < 6; i++) {
         if (actor->unkFE & (1 << i)) {
-            func_00339030(actor, i);
+            actor_show_part(actor, i);
         } else {
-            func_003391A0(actor, i);
+            actor_hide_part(actor, i);
         }
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003396E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_reapply_state);
 #endif
 
 /* Called by script opcode script_op_4155F0_15; stops an animation (func_002B6000); not read
@@ -530,7 +530,7 @@ void func_00317000(void *node, igObject *set);
 extern igMetaObject *D_00503338;
 extern s32 D_004419E0[];
 extern s32 D_004419E4[];
-void func_00339940(UnkActor2 *actor, s32 flags);
+void actor_set_blend(UnkActor2 *actor, s32 flags);
 }
 
 /* The game's checked downcast to its blend function (meta D_00503338). */
@@ -545,7 +545,7 @@ static inline ssBlendFunctionAttr *UnkBlend_cast(igObject *object) {
  * its material (white diffuse and ambient), then with a blend mode in flags bits 29-30 sets the
  * blend's source and destination from the mode's pair and links the material, else takes the
  * blend function out of the set again (and the set off the node when that empties it). */
-void func_00339940(UnkActor2 *actor, s32 flags) {
+void actor_set_blend(UnkActor2 *actor, s32 flags) {
     if (actor->attrs == NULL) {
         actor->attrs.instantiate(NULL);
         func_00316EE0(actor->unkC4, actor->attrs._ptr);
@@ -611,7 +611,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
 /* Returns the owner of the actor's clip record in g_stage. */
-s32 func_0033A760(UnkActor2 *actor) {
+s32 actor_clip_owner(UnkActor2 *actor) {
     Clip *clip = &g_stage->clips[actor->record];
 
     return clip->owner;
@@ -634,7 +634,7 @@ igRef<UnkClipObj337> func_00332D20(Clip *clip);
 
 /* Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object
  * gives for it (0xFFFF: none). Returns how many ids were found. */
-extern "C" s32 func_0033A790(UnkActor2 *actor, s32 *ids, s32 count) {
+extern "C" s32 actor_build_remap(UnkActor2 *actor, s32 *ids, s32 count) {
     s32 found;
     s32 i;
 
@@ -653,11 +653,11 @@ extern "C" s32 func_0033A790(UnkActor2 *actor, s32 *ids, s32 count) {
     return found;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A790);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_build_remap);
 #endif
 
 /* Maps an index through the actor's remap table, or returns it unchanged when there is none. */
-s32 func_0033A8F0(UnkActor2 *actor, s32 value) {
+s32 actor_remap_index(UnkActor2 *actor, s32 value) {
     if (actor->remap != NULL) {
         return actor->remap[value];
     }
@@ -681,7 +681,7 @@ void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 /* Matrix `index` of the actor's scene (mapped through the actor's remap table) times the
  * scene's two matrices at 0x7C and 0xBC, into `out`; 0 when done, 1 when the actor has no
  * remap table or the result's translation w is the 0xFFC00000 NaN. */
-extern "C" s32 func_0033A910(UnkActor2 *actor, igMatrix44f *out, s32 index) {
+extern "C" s32 actor_node_matrix(UnkActor2 *actor, igMatrix44f *out, s32 index) {
     igMatrix44f m;
     UnkActorScene *scene;
     igMatrix44f *matrices;
@@ -721,7 +721,7 @@ void func_001DD3F0(UnkVec4f337 *out, UnkVec4f337 *in, igMatrix44f *m);
 /* NonMatching: 1.0f and 2.0f in each other's FPR; see docs/hard-functions.md */
 /* Projects the point `pos` + `offset` through camera node `index` (0 when negative) onto the
  * 640x448 screen: out[0] and out[1] are its x and y. */
-extern "C" void func_0033AA10(UnkVec4f337 *pos, f32 *out, s32 index, UnkVec4f337 *offset) {
+extern "C" void camera_node_project(UnkVec4f337 *pos, f32 *out, s32 index, UnkVec4f337 *offset) {
     UnkVec4f337 v;
     UnkCamNode *cam;
 
@@ -744,7 +744,7 @@ extern "C" void func_0033AA10(UnkVec4f337 *pos, f32 *out, s32 index, UnkVec4f337
     out[1] = 448.0f * (1.0f - v.y / v.z) / 2.0f;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", camera_node_project);
 #endif
 
 extern "C" {
@@ -754,7 +754,7 @@ s32 refarray_set(RefArray *array, s32 index, igRef<igObject> value);
 
 /* Sets reference `index` of the actor's array, filling the array from its clip's first when it
  * is empty. */
-extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value) {
+extern "C" s32 actor_set_ref(UnkActor2 *actor, s32 index, igRef<igObject> value) {
     if (actor->track->count == 0) {
         Clip *clip = &g_stage->clips[actor->record];
         refarray_copy(actor->track, clip->refs);
@@ -763,7 +763,7 @@ extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value)
 }
 
 extern "C" {
-void func_0033E5C0(void *obj);
+void image2d_init(void *obj);
 StageEntry *func_002C4410(void *link);
 s32 func_002C4400(void *link);
 void func_002C5BD0(StageEntry *entry);
@@ -772,10 +772,10 @@ void func_002C5BD0(StageEntry *entry);
 /* Copies the current reference of entry `index`'s track into the actor's reference 0, sets the
  * actor's track to that track's time (unk20), runs func_002C5BD0 on the linked entry when its
  * link has flag 2, and pauses the actor's track. */
-extern "C" void func_0033AC60(UnkActor2 *actor, s32 index) {
+extern "C" void actor_show_entry(UnkActor2 *actor, s32 index) {
     UnkActor2 *src = (UnkActor2 *)g_stage->entries[index];
 
-    func_0033AB80(actor, 0, src->track->data[src->track->unk28]);
+    actor_set_ref(actor, 0, src->track->data[src->track->unk28]);
     actor->track->unk20(0, src->track->getTime(), 0.0f);
     if (func_002C4410(actor->pad120) && (func_002C4400(func_002C4410(actor->pad120)->unk120) & 2)) {
         func_002C5BD0(func_002C4410(actor->pad120));
@@ -791,7 +791,7 @@ void func_002001D0(void *list, igObject *object);
 /* Makes a bone select for matrix `index` (mapped through the entry's table when it has one)
  * holding `node`, adds it to the entry's object list and returns it; NULL for a negative
  * index. */
-extern "C" igRef<igObject> func_0033ADA0(StageEntry *entry, s32 index, igNode *node, u8 id) {
+extern "C" igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id) {
     s32 matrix = entry->unk100 != NULL ? entry->unk100[index] : index;
 
     if (matrix >= 0) {
@@ -807,12 +807,12 @@ extern "C" igRef<igObject> func_0033ADA0(StageEntry *entry, s32 index, igNode *n
 }
 
 extern "C" {
-s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part);
+s32 actor_part_detach(UnkActor2 *actor, UnkActorPart *part);
 }
 
 /* Detaches a part: counts down the wait of each clip it keys (flag 0x800 once it reaches 0),
  * then removes it from the scene's group. */
-extern "C" s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part) {
+extern "C" s32 actor_part_detach(UnkActor2 *actor, UnkActorPart *part) {
     s32 i;
     s32 offset;
     u32 index;
@@ -849,7 +849,7 @@ s32 func_0033AFB0(UnkActor2 *actor) {
     return 0;
 }
 
-/* Script opcode script_op_4158D8_1's work: starts the actor's counter like func_0033B6F0; not
+/* Script opcode script_op_4158D8_1's work: starts the actor's counter like actor_fade_to; not
  * read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
@@ -882,14 +882,14 @@ extern "C" {
 UnkCounter *func_00334EB0(void *mem, void *arg1, igObject **objects);
 void lightset_set_light(UnkCounter *counter, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
 void anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
-s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode);
+s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }
 
 #ifdef NON_MATCHING
 /* NonMatching: the red conversion takes f1 where the game converts in f0; see docs/hard-functions.md */
-/* func_0033B6F0's colour twin: starts the actor's counter (made on first use) towards the
+/* actor_fade_to's colour twin: starts the actor's counter (made on first use) towards the
  * colour `rgba` (red, green and blue over 255, alpha over 128) over `time`. */
-extern "C" s32 func_0033B490(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
+extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
     UnkAnim337 *anim;
     void *mem;
     UnkVec4f337b color;
@@ -941,12 +941,12 @@ extern "C" s32 func_0033B490(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B490);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_fade_color);
 #endif
 
 /* Starts the actor's counter (made on first use, from unkC4 and, with no clip set, the
  * objects at unkD4) towards `target` over `time`; with no time the target is applied at once. */
-s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
+s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
     UnkAnim337 *anim;
     void *mem;
 
@@ -1006,8 +1006,8 @@ UnkLists337 *func_00325020(UnkLists337 *lists, s32 flags);
 }
 
 /* Makes the actor's lists from its scene (or unkC0 without one); if they hold anything the
- * actor gets flag 0x40000000 (func_00339940), else they are freed again. */
-extern "C" void func_0033B840(UnkActor2 *actor) {
+ * actor gets flag 0x40000000 (actor_set_blend), else they are freed again. */
+extern "C" void actor_make_lists(UnkActor2 *actor) {
     void *mem = operator_new(0x20);
     UnkLists337 *lists = (UnkLists337 *)mem;
 
@@ -1017,21 +1017,21 @@ extern "C" void func_0033B840(UnkActor2 *actor) {
     actor->lists = lists;
     bool has = actor->lists->unk4 ? 1 : 0;
     if (has) {
-        func_00339940(actor, 0x40000000);
+        actor_set_blend(actor, 0x40000000);
     } else {
         func_00325020(actor->lists, 1);
         actor->lists = NULL;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B840);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_make_lists);
 #endif
 
 /* A light of the game's light set at D_004869B8 (game_3239B0's UnkLight, view). */
 typedef struct UnkLight337 {
     /* 0x00 */ char pad00[0x28];
     /* 0x28 */ u32 flags;
-    /* 0x2C */ class igTransform *transform; /* the light set's transform (func_0033B9D0) */
+    /* 0x2C */ class igTransform *transform; /* the light set's transform (actor_scene_hang_light_transforms) */
     /* 0x30 */ class igGroup *group;         /* a group holding it */
     /* 0x34 */ class igTimeTransform *time;  /* a time transform holding the group */
     /* 0x38 */ igLightAttr *attr;
@@ -1057,7 +1057,7 @@ s32 func_00326140(UnkLightSet337 *set, s32 index);
 
 /* Scene walk callback: for an igLightStateSet, adds each of its light enables to the game's light
  * set and tags the new light with `arg`. */
-igObject *func_0033B8E0(igObject *node, u16 arg) {
+igObject *actor_scene_add_light_enables(igObject *node, u16 arg) {
     if (node->hasMeta(igLightStateSet::_Meta)) {
         igLightStateSet *set = (igLightStateSet *)node;
         s32 i;
@@ -1071,14 +1071,14 @@ igObject *func_0033B8E0(igObject *node, u16 arg) {
     return node;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B8E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_scene_add_light_enables);
 #endif
 
 #ifdef NON_MATCHING
 /* Scene walk callback: for an igLightSet whose first child is a transform, hangs that transform
  * under a new group and time transform (igTimeTransform, started at the clock D_00493380) on
  * every game light (D_004869B8) of the set. */
-igObject *func_0033B9D0(igObject *node, u16 arg) {
+igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg) {
     if (node->hasMeta(igLightSet::_Meta)) {
         igLightSet *set = (igLightSet *)node;
         s32 i;
@@ -1111,15 +1111,15 @@ igObject *func_0033B9D0(igObject *node, u16 arg) {
     return node;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B9D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_scene_hang_light_transforms);
 #endif
 
 /* Misses on the order of the argument loads (docs/hard-functions.md). */
 #ifdef NON_MATCHING
 void func_0033BB80(UnkActor2 *actor) {
     if (!flag_test(0x443)) {
-        func_003174C0(actor->unkC0, _Meta__15igLightStateSet, func_0033B8E0, actor->lightTag);
-        func_003174C0(actor->unkC0, _Meta__10igLightSet, func_0033B9D0, actor->lightTag);
+        func_003174C0(actor->unkC0, _Meta__15igLightStateSet, actor_scene_add_light_enables, actor->lightTag);
+        func_003174C0(actor->unkC0, _Meta__10igLightSet, actor_scene_hang_light_transforms, actor->lightTag);
     }
 }
 #else
@@ -1127,7 +1127,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033BB80);
 #endif
 
 /* Removes from the game's light set every light of kind bit 2 tagged with the actor's lightTag. */
-extern "C" void func_0033BBF0(UnkActor2 *actor) {
+extern "C" void actor_remove_lights(UnkActor2 *actor) {
     s32 i;
 
     if (!flag_test(0x443)) {
@@ -1142,7 +1142,7 @@ extern "C" void func_0033BBF0(UnkActor2 *actor) {
 
 /* Fills a reference to stage entry `index`: the entry, its index and its clip. Returns the
  * reference. */
-UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index) {
+UnkEntryRef *entryref_init(UnkEntryRef *ref, s32 index) {
     StageEntry *entry = g_stage->entries[index];
 
     ref->entry = entry;
@@ -1191,12 +1191,12 @@ extern "C" {
 void fader_delete(void *p, s32 flags);
 void __dt__7IntListFv(void *p, s32 flags);
 void *func_00335A00(void *p, s32 flags);
-s32 func_0033BD50(UnkOwnerReq *req);
+s32 request_destroy_owned(UnkOwnerReq *req);
 }
 
 /* Destroys the owned object when flag 0x800 is set: its two parts, its references and its base
  * (func_00335A00), then frees it and clears flags 0x400 and 0x800. */
-s32 func_0033BD50(UnkOwnerReq *req) {
+s32 request_destroy_owned(UnkOwnerReq *req) {
     UnkOwned33B *obj = req->obj;
 
     if (req->flags & 0x800) {
@@ -1218,7 +1218,7 @@ s32 func_0033BD50(UnkOwnerReq *req) {
     return 0;
 }
 
-/* A job the loader thread runs for the stage (func_0033BE70; view). */
+/* A job the loader thread runs for the stage (stage_loader_job_run; view). */
 typedef struct UnkStageJob {
     /* 0x00 */ u8 type;
     /* 0x01 */ char pad01[3];
@@ -1255,12 +1255,12 @@ void func_003339E0(s32 *out, void *data);
 void scene_teardown(s32 value);
 void scene_build(StageEntry *entry);
 void func_0033C050(void);
-void func_0033BE70(igResult *status, UnkStageJob *job);
+void stage_loader_job_run(igResult *status, UnkStageJob *job);
 }
 
 /* The stage's loader-thread job callback (game_objects_create installs it): runs one job with the
  * stage marked busy (unk7618), then sets *status to D_0042B270 (D_0042B278 with no job). */
-void func_0033BE70(igResult *status, UnkStageJob *job) {
+void stage_loader_job_run(igResult *status, UnkStageJob *job) {
     if (job == NULL) {
         func_0033C050();
         status->_code = D_0042B278._code;
@@ -1347,7 +1347,7 @@ igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 /* NonMatching: two argument moves swap at the first call; see docs/hard-functions.md */
 /* Fills the shader buffers from the igSimpleShaders under `list`: counts them
  * (scene_node_count), then allocates the two tables and collects them (scene_shader_collect). */
-void func_0033C090(ShaderBuffers *buffers, void *list) {
+void shaderbuf_collect(ShaderBuffers *buffers, void *list) {
     buffers->unkC = 0;
     buffers->count = 0;
     buffers->data0 = NULL;
@@ -1360,11 +1360,11 @@ void func_0033C090(ShaderBuffers *buffers, void *list) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C090);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", shaderbuf_collect);
 #endif
 
 /* Frees both shader tables and zeroes the counts. */
-void func_0033C130(ShaderBuffers *buffers) {
+void shaderbuf_free(ShaderBuffers *buffers) {
     if (buffers->count > 0) {
         if (buffers->data4 != NULL) {
             func_0014F610(buffers->data4);
@@ -1389,11 +1389,11 @@ typedef struct UnkShaderList337 {
 extern "C" {
 extern char D_00459180[];
 igMetaField *func_0015DB50(igMetaObject *meta, const char *name);
-void func_0033C190(UnkShaderList337 *buffers, igObject *obj);
+void shaderbuf_add(UnkShaderList337 *buffers, igObject *obj);
 }
 
 /* Adds `obj` to the shader buffers at slot unkC, with its _isTransparent byte beside it. */
-void func_0033C190(UnkShaderList337 *buffers, igObject *obj) {
+void shaderbuf_add(UnkShaderList337 *buffers, igObject *obj) {
     igMetaField *field = func_0015DB50(obj->getMeta(), D_00459180);
 
     buffers->objects[buffers->used] = obj;
@@ -1401,9 +1401,9 @@ void func_0033C190(UnkShaderList337 *buffers, igObject *obj) {
 }
 
 #ifdef NON_MATCHING
-/* NonMatching: the loop offset's start and one addu order, as func_0033C2C0; see docs/hard-functions.md */
+/* NonMatching: the loop offset's start and one addu order, as shaderbuf_restore_transparent; see docs/hard-functions.md */
 /* Sets each collected shader's _isTransparent byte to whether `transparent` is set. */
-extern "C" void func_0033C210(UnkShaderList337 *buffers, s32 transparent) {
+extern "C" void shaderbuf_set_transparent(UnkShaderList337 *buffers, s32 transparent) {
     s32 i;
 
     for (i = 0; i < buffers->count; i++) {
@@ -1413,13 +1413,13 @@ extern "C" void func_0033C210(UnkShaderList337 *buffers, s32 transparent) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C210);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", shaderbuf_set_transparent);
 #endif
 
 #ifdef NON_MATCHING
 /* NonMatching: the loop offset's start and one addu order; see docs/hard-functions.md */
 /* Puts back each collected shader's _isTransparent byte from the saved table. */
-extern "C" void func_0033C2C0(UnkShaderList337 *buffers) {
+extern "C" void shaderbuf_restore_transparent(UnkShaderList337 *buffers) {
     s32 i;
 
     for (i = 0; i < buffers->count; i++) {
@@ -1429,7 +1429,7 @@ extern "C" void func_0033C2C0(UnkShaderList337 *buffers) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C2C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", shaderbuf_restore_transparent);
 #endif
 
 /* An empty slot of the base track's vtable (0x1C). */
@@ -1437,7 +1437,7 @@ extern "C" void func_0033C370(void) {
 }
 
 /* Deletes the singleton at D_005032D0. */
-extern "C" void func_0033C3D0(void) {
+extern "C" void image2d_bank_delete(void) {
     if (D_005032D0 != NULL) {
         delete D_005032D0;
     }
@@ -1445,11 +1445,11 @@ extern "C" void func_0033C3D0(void) {
 }
 
 /* Creates the singleton at D_005032D0 (`new`, written out with its calls) if there is none. */
-void func_0033C380(void) {
-    UnkSingleton *p;
+void image2d_bank_create(void) {
+    Image2DBank *p;
 
     if (D_005032D0 == NULL) {
-        p = (UnkSingleton *)operator_new(sizeof(UnkSingleton));
+        p = (Image2DBank *)operator_new(sizeof(Image2DBank));
         if (p != NULL) {
             p = func_0033C4A0(p);
         }
@@ -1457,13 +1457,13 @@ void func_0033C380(void) {
     }
 }
 
-/* Constructs the bank singleton: its base (func_0033FF40), the 24 slots (func_0033C5C0) and a
- * pointer to each (func_00340030 sets up its bitset). */
+/* Constructs the bank singleton: its base (func_0033FF40), the 24 slots (image2d_slot_init) and a
+ * pointer to each (bitset_init sets up its bitset). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C4A0);
 
-/* The compiler-made constructor of a bank slot: func_0033E5C0. Returns the slot. */
-void *func_0033C5C0(void *obj) {
-    func_0033E5C0(obj);
+/* The compiler-made constructor of a bank slot: image2d_init. Returns the slot. */
+void *image2d_slot_init(void *obj) {
+    image2d_init(obj);
     return obj;
 }
 
@@ -1478,7 +1478,7 @@ typedef struct UnkRectI337 {
 /* NonMatching: known difference 22 (mult1); see docs/hard-functions.md */
 /* 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a
  * row) is zero, or the rectangle is empty; 0 at the first set byte. */
-extern "C" s32 func_0033C5F0(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 *rect) {
+extern "C" s32 image_rect_is_empty(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 *rect) {
     s32 x0 = (rect->left * bits) >> 3;
     s32 x1 = (rect->right * bits) >> 3;
     s32 skip = pitch - (x1 - x0);
@@ -1505,29 +1505,29 @@ extern "C" s32 func_0033C5F0(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 *rect)
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C5F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", image_rect_is_empty);
 #endif
 
-/* Cuts an image into rectangles for func_0033ED40, skipping empty ones (func_0033C5F0); not
+/* Cuts an image into rectangles for image2d_load, skipping empty ones (image_rect_is_empty); not
  * read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
 extern "C" {
-void func_0033CC70(UnkTexture *tex);
+void texture_clear(UnkTexture *tex);
 }
 
 UnkTexture::UnkTexture() {
     flags = 0;
-    func_0033CC70(this);
+    texture_clear(this);
 }
 
-/* Counts the texture down (func_0033CFC0); the three references are then released. */
+/* Counts the texture down (texture_release); the three references are then released. */
 UnkTexture::~UnkTexture() {
-    func_0033CFC0(this);
+    texture_release(this);
 }
 
 /* Clears a binding unless bit 0 of its flags keeps it, releasing its three references. */
-extern "C" void func_0033CC70(UnkTexture *binding) {
+extern "C" void texture_clear(UnkTexture *binding) {
     if (!(binding->flags & 1)) {
         binding->refs = 0;
         binding->clutCount = 0;
@@ -1548,7 +1548,7 @@ void *pool_set_get(void *set, s32 index);
 }
 
 /* Makes the texture's igImage from a rectangle of the source image. */
-extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF *rect) {
+extern "C" void texture_cut_image(UnkTexture *slot, igImage *source, UnkRectF *rect) {
     void *pool;
     igVisualContext *context;
     unsigned int width;
@@ -1604,12 +1604,12 @@ extern "C" void func_0033CD70(UnkTexture *slot, igImage *source, UnkRectF *rect)
 }
 
 extern "C" {
-void func_0033D360(void);
+void texture_free_clut_handles(void);
 }
 
 /* Counts down a kept binding; at 0 frees its texture and image, drops the keep bit and clears it
- * (func_0033CC70). 0 while it is still counting, else 1. */
-extern "C" s32 func_0033CFC0(UnkTexture *binding) {
+ * (texture_clear). 0 while it is still counting, else 1. */
+extern "C" s32 texture_release(UnkTexture *binding) {
     if (!(binding->flags & 1)) {
         return 1;
     }
@@ -1617,8 +1617,8 @@ extern "C" s32 func_0033CFC0(UnkTexture *binding) {
     if (binding->refs > 0) {
         return 0;
     }
-    func_0033D360();
-    func_0033D660(binding);
+    texture_free_clut_handles();
+    texture_drop_cluts(binding);
     if (binding->texture >= 0) {
         g_scene->context->freeTexture(binding->texture);
     }
@@ -1626,7 +1626,7 @@ extern "C" s32 func_0033CFC0(UnkTexture *binding) {
         binding->image = NULL;
     }
     binding->flags &= ~1;
-    func_0033CC70(binding);
+    texture_clear(binding);
     return 1;
 }
 
@@ -1639,7 +1639,7 @@ void func_001B3E20(igPsx2VisualContext *context, s32 handle, igClut *clut);
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
  * (bit 1), holds the list and takes its first CLUT as current, then makes a context handle for
  * each CLUT (16 or 256 entries by the bit depth) and loads the CLUT into it. */
-extern "C" void func_0033D0B0(UnkTexture *set, igRef<igObjectList> cluts, u16 count) {
+extern "C" void texture_set_cluts(UnkTexture *set, igRef<igObjectList> cluts, u16 count) {
     u32 flags = set->flags;
 
     if ((flags & 1) && !(flags & 6)) {
@@ -1685,5 +1685,5 @@ extern "C" void func_0033D0B0(UnkTexture *set, igRef<igObjectList> cluts, u16 co
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033D0B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", texture_set_cluts);
 #endif

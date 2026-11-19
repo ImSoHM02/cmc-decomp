@@ -119,7 +119,7 @@ void func_0032E630(s32 arg0, s32 arg1, s32 arg2);
 s32 track_check_end(Track *track);
 void func_00338610(StageEntry *entry, u32 value, s32 arg);
 void func_00338EA0(StageEntry *entry, s32 arg1);
-void func_00339460(StageEntry *entry, s32 arg1);
+void actor_set_clip(StageEntry *entry, s32 arg1);
 void board_clear(Board *board, s32 flags);
 void board_set_grid(Board *board, s32 index);
 void board_show(Board *board, s32 on);
@@ -176,8 +176,8 @@ void func_00326870(void **set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 void actor_show(u8 slot, s32 on);
 s32 actor_find_by_owner(s32 owner, s32 start);
-void func_00339030(StageEntry *entry, u8 part);
-void func_003391A0(StageEntry *entry, u8 part);
+void actor_show_part(StageEntry *entry, u8 part);
+void actor_hide_part(StageEntry *entry, u8 part);
 void func_0033A190(StageEntry *entry, u8 alpha, s32 arg2, s32 arg3);
 void __dt__7IntNodeFv(void *node, s32 flags);
 UnkIdList *__ct__7IntListFv(UnkIdList *list);
@@ -386,7 +386,7 @@ s32 script_op_board_parts_load(void) {
         }
         case 3:
             if (scene_is_built(g_stage->entries[g_script_data.regs[2].w])) {
-                func_00339460(g_stage->entries[g_script_data.regs[2].w], 9);
+                actor_set_clip(g_stage->entries[g_script_data.regs[2].w], 9);
                 intlist_append(&g_board->listCC, g_script_data.regs[2].w);
                 g_script_data.regs[1].w++;
                 g_script_data.step = 2;
@@ -812,9 +812,9 @@ s32 script_op_board_slots_show_part(void) {
         StageEntry *entry = Board_entry(g_board, i);
 
         if (show) {
-            func_00339030(entry, part);
+            actor_show_part(entry, part);
         } else {
-            func_003391A0(entry, part);
+            actor_hide_part(entry, part);
         }
     }
     g_script_data.pos += 4;
@@ -982,7 +982,7 @@ s32 script_op_415540_41(void) {
 }
 
 #ifdef NON_MATCHING
-/* Sets the clip of board slot op[0]'s stage entry to op[1] (func_00339460), when the slot
+/* Sets the clip of board slot op[0]'s stage entry to op[1] (actor_set_clip), when the slot
  * holds an entry. */
 s32 script_op_board_slot_clip(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -991,7 +991,7 @@ s32 script_op_board_slot_clip(void) {
     Board *board = g_board;
 
     if (Board_isValid(board, i)) {
-        func_00339460(Stage_entry(board->ids[i]), arg);
+        actor_set_clip(Stage_entry(board->ids[i]), arg);
     }
     g_script_data.pos += 2;
     return 1;
@@ -1077,8 +1077,8 @@ s32 script_op_actor_add(void) {
         if (scene_is_built(g_stage->entries[D_0048FDD0])) {
             slot = actor_spawn(slot, D_0048FDD0, arg);
             D_0048FF80[slot].id = id;
-            func_00339460(g_stage->entries[D_0048FDD0], 6);
-            func_00339460(g_stage->entries[D_0048FDD0], -1);
+            actor_set_clip(g_stage->entries[D_0048FDD0], 6);
+            actor_set_clip(g_stage->entries[D_0048FDD0], -1);
             func_00377E30(&g_board_actors[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             if (kind == 10) {
                 StageEntry *entry = g_stage->entries[D_0048FDD0];

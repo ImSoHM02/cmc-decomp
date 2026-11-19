@@ -1173,7 +1173,7 @@ extern "C" {
 extern s32 D_004FE970[];
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 u32 scene_is_built(StageEntry *entry);
-void func_00339460(StageEntry *entry, s32 arg1);
+void actor_set_clip(StageEntry *entry, s32 arg1);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 s32 func_002C4400(void *link);
 StageEntry *func_002C4410(void *link);
@@ -1198,7 +1198,7 @@ s32 script_op_4243C0_4(void) {
         case 1:
             entry = g_stage->entries[D_004FE970[op[1]]];
             if (scene_is_built(entry)) {
-                func_00339460(entry, 2);
+                actor_set_clip(entry, 2);
                 func_00338EA0(entry, 1);
                 if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
                     func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);

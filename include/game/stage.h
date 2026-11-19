@@ -150,7 +150,7 @@ struct StageEntry {
     /* 0x0F8 */ u16 clip;
     /* 0x0FA */ u16 unkFA;
     /* 0x0FC */ char pad0FC[4];
-    /* 0x100 */ u16 *unk100; /* maps an index to a matrix index (func_0033ADA0) */
+    /* 0x100 */ u16 *unk100; /* maps an index to a matrix index (actor_bone_select_add) */
     /* 0x104 */ char pad104[8];
     /* 0x10C */ void *unk10C;
     /* 0x110 */ char pad110[8];

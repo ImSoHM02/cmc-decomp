@@ -62,8 +62,8 @@ UnkVec4 *func_002B0730(UnkActor *actor);
 igMatrix44f *func_002B3060(UnkCamNode *node);
 UnkCamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 class igNode;
-igRef<igObject> func_0033ADA0(StageEntry *entry, s32 index, igNode *node, u8 id);
-void func_0033AEB0(StageEntry *entry, igObject *effect);
+igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id);
+void actor_part_detach(StageEntry *entry, igObject *effect);
 s32 flag_test(u16 flag);
 u16 flag_get_number(u16 flag, s32 arg1);
 void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
@@ -80,7 +80,7 @@ s32 func_00377B20(UnkActor *actor);
 void func_00338EA0(StageEntry *entry, u8 on);
 void func_002AFF50(UnkActor *actor, f32 *color, s32 arg2, s32 arg3);
 s32 intlist_get(void *list, s32 arg1);
-s32 func_0033A760(StageEntry *entry);
+s32 actor_clip_owner(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void stage_entry_stop_chain(Stage *stage, u16 entry);
 void func_00377DB0(UnkActor *actor, s32 index);
@@ -150,7 +150,7 @@ static inline u8 *UnkActor_ids(UnkActor *actor, s32 kind) {
 }
 
 /* Starts the effect `id` of the actor's id table `kind` at `index` in a free effect slot (an
- * object from func_0033ADA0 on the actor's stage entry); returns the slot, or -1 when the id
+ * object from actor_bone_select_add on the actor's stage entry); returns the slot, or -1 when the id
  * is empty or all eight slots are taken. */
 #ifdef NON_MATCHING
 s32 actor_effect_add(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
@@ -173,14 +173,14 @@ s32 actor_effect_add(UnkActor *actor, s32 kind, s32 index, s32 arg3) {
     entry = g_stage->entries[id];
     actor->effectIds.v[i] = id;
     clip = (igNode *)g_stage->clips[entry->clip].ref04._ptr;
-    actor->effects[i] = func_0033ADA0(g_stage->entries[actor->entry], arg3, clip, id)._ptr;
+    actor->effects[i] = actor_bone_select_add(g_stage->entries[actor->entry], arg3, clip, id)._ptr;
     return i;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", actor_effect_add);
 #endif
 
-/* Stops the effect whose id is entry `index` of the actor's id table `kind` (func_0033AEB0)
+/* Stops the effect whose id is entry `index` of the actor's id table `kind` (actor_part_detach)
  * and frees its slot; returns the slot, or -1. */
 s32 actor_effect_remove(UnkActor *actor, s32 kind, s32 index) {
     s32 id = UnkActor_ids(actor, kind)[index];
@@ -197,7 +197,7 @@ s32 actor_effect_remove(UnkActor *actor, s32 kind, s32 index) {
     if (i >= 8) {
         return -1;
     }
-    func_0033AEB0(g_stage->entries[actor->entry], actor->effects[i]);
+    actor_part_detach(g_stage->entries[actor->entry], actor->effects[i]);
     actor->effects[i] = NULL;
     actor->effectIds.v[i] = 0xFF;
     return i;
@@ -549,7 +549,7 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     if (g_board->unkD0 > 0) {
         actor->unk204 = stage_entry_create(
             g_stage, -1,
-            func_0033A760(g_stage->entries[intlist_get(g_board->unkCC, 0)]), -2, 0, 0, 0);
+            actor_clip_owner(g_stage->entries[intlist_get(g_board->unkCC, 0)]), -2, 0, 0, 0);
         actor->unk1BC = actor->unk204;
     }
     return slot;

@@ -11,8 +11,8 @@ extern "C" u16 special_id_get(u16 id);
 extern "C" {
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 s32 script_op_415470_30(void);
-void func_00339030(StageEntry *entry, u8 part);
-void func_003391A0(StageEntry *entry, u8 part);
+void actor_show_part(StageEntry *entry, u8 part);
+void actor_hide_part(StageEntry *entry, u8 part);
 s32 track_check_end(Track *track);
 }
 
@@ -226,9 +226,9 @@ extern "C" s32 script_op_415470_5(void) {
     return 1;
 }
 
-extern "C" void func_00339460(StageEntry *entry, s32 arg1);
+extern "C" void actor_set_clip(StageEntry *entry, s32 arg1);
 
-/* Script opcode: func_00339460(entry, the third operand) on every stage entry with the id
+/* Script opcode: actor_set_clip(entry, the third operand) on every stage entry with the id
  * special_id_get maps the first (16-bit) operand to, when the third operand is below 11. */
 extern "C" s32 script_op_415470_6(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -239,7 +239,7 @@ extern "C" s32 script_op_415470_6(void) {
 
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
         if (arg < 11) {
-            func_00339460(g_stage->entries[i], arg);
+            actor_set_clip(g_stage->entries[i], arg);
         }
     }
     g_script_data.pos += 3;
@@ -260,9 +260,9 @@ extern "C" s32 script_op_415470_7(void) {
 
     for (slot = stage_find_id(g_stage, id, 0); slot >= 0; slot = stage_find_id(g_stage, id, slot + 1)) {
         if (show) {
-            func_00339030(g_stage->entries[slot], part);
+            actor_show_part(g_stage->entries[slot], part);
         } else {
-            func_003391A0(g_stage->entries[slot], part);
+            actor_hide_part(g_stage->entries[slot], part);
         }
     }
     g_script_data.pos += 4;
@@ -688,7 +688,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_27);
 
 #ifdef NON_MATCHING
 extern "C" s32 actor_resolve_code(s32 code, s32 start);
-extern "C" void func_0033A910(StageEntry *entry, igMatrix44f *out, s32 node);
+extern "C" void actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0]) moves (func_002B03F0, at
  * once) to node op[2] of actor op[1]'s entry, offset by the 16-bit op[3..4], op[5..6],
@@ -704,7 +704,7 @@ extern "C" s32 script_op_415470_28(void) {
     u8 id;
     s32 slot;
 
-    func_0033A910(g_stage->entries[actor->entry], &matrix, op[2]);
+    actor_node_matrix(g_stage->entries[actor->entry], &matrix, op[2]);
     UnkActorVec4 target(*(UnkActorVec4 *)matrix.m[3]);
     target.x += x;
     target.y += y;
@@ -729,7 +729,7 @@ void *func_002B1EA0(s32 handle);
 s32 func_002B1EF0(s32 handle);
 s32 func_002B1F30(s32 handle);
 s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index);
-void func_0033B840(StageEntry *entry);
+void actor_make_lists(StageEntry *entry);
 }
 #ifdef NON_MATCHING
 /* NonMatching (docs/hard-functions.md): step 2's argument scheduling. Script opcode: loads a
@@ -777,8 +777,8 @@ extern "C" s32 script_op_415470_29(void) {
     case 3:
         if (scene_is_built(g_stage->entries[g_script_data.regs[7].w])) {
             g_stage->entries[g_script_data.regs[7].w]->id = newId;
-            func_00339460(g_stage->entries[g_script_data.regs[7].w], 9);
-            func_0033B840(g_stage->entries[g_script_data.regs[7].w]);
+            actor_set_clip(g_stage->entries[g_script_data.regs[7].w], 9);
+            actor_make_lists(g_stage->entries[g_script_data.regs[7].w]);
             g_script_data.step = 2;
         }
         break;
@@ -878,7 +878,7 @@ extern "C" s32 script_op_415500_0(void) {
                 func_00338EA0(g_board_markers[g_script_data.regs[1].w], 1);
                 func_0033A190(g_board_markers[g_script_data.regs[1].w], 1, 0, 0);
             } else {
-                func_00339460(g_board_markers[g_script_data.regs[1].w], 9);
+                actor_set_clip(g_board_markers[g_script_data.regs[1].w], 9);
             }
             entry = g_board_markers[g_script_data.regs[1].w];
             if (func_002C4410((UnkLink2C *)entry->unk120) != NULL &&

@@ -34,7 +34,7 @@ f32 *func_002B0730(void *pose);
 s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_resolve_code(s32 code, s32 start);
 bool actor_is_idle(UnkActor *actor);
-void func_00339460(StageEntry *entry, s32 anim);
+void actor_set_clip(StageEntry *entry, s32 anim);
 void func_0032B020(UnkActor *actor, u8 arg1);
 void actor_set_current(void);
 void func_0032E6B0(u8 code);
@@ -44,8 +44,8 @@ s32 actor_stage_entry(UnkActor *actor);
 void func_0032E430(UnkActor *actor);
 s32 track_passing_frame(void *anim, u8 arg1, f32 frame);
 void func_0032DE10(UnkActor *actor, s32 a, s32 b, s32 c);
-void func_00339030(StageEntry *entry, u8 part);
-void func_003391A0(StageEntry *entry, u8 part);
+void actor_show_part(StageEntry *entry, u8 part);
+void actor_hide_part(StageEntry *entry, u8 part);
 s32 actor_change_owner(s32 slot, s32 from, s32 to);
 f32 actor_facing_snap(u8 slot);
 void func_0032DFF0(u8 cell, f32 *pos);
@@ -369,7 +369,7 @@ s32 script_op_4155F0_27(void) {
         UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000) && anim < 11) {
-            func_00339460(g_stage->entries[actor->entry], anim);
+            actor_set_clip(g_stage->entries[actor->entry], anim);
         }
         i++;
         if (code == 0xFF) {
@@ -843,9 +843,9 @@ s32 script_op_4155F0_73(void) {
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000) && actor != NULL && (actor->flags & 1)) {
             if (show) {
-                func_00339030(g_stage->entries[actor->entry], part);
+                actor_show_part(g_stage->entries[actor->entry], part);
             } else {
-                func_003391A0(g_stage->entries[actor->entry], part);
+                actor_hide_part(g_stage->entries[actor->entry], part);
             }
         }
         i++;

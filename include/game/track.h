@@ -17,7 +17,7 @@ public:
     virtual s32 count();
     virtual void *get(s32 index);
     char pad08[0x24];
-    void *unk2C; /* func_002001D0 adds a bone select to it (func_0033ADA0) */
+    void *unk2C; /* func_002001D0 adds a bone select to it (actor_bone_select_add) */
     char pad30[4];
     void *unk34;
 };
@@ -63,8 +63,8 @@ public:
     static void operator delete(void *object) { func_0014F780(object); }
 };
 
-/* The shader buffers at a track's 0x54 (game_337FF0's func_0033C090 fills them,
- * func_0033C130 frees them; game_317E20's scene_shader_collect walks them). */
+/* The shader buffers at a track's 0x54 (game_337FF0's shaderbuf_collect fills them,
+ * shaderbuf_free frees them; game_317E20's scene_shader_collect walks them). */
 typedef struct ShaderBuffers {
     /* 0x00 */ void *data0;
     /* 0x04 */ void *data4;

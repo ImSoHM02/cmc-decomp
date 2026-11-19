@@ -162,7 +162,7 @@ s32 rand_n(s32 range);
 void func_002B03F0(void *pose, void *target, s32 time, s32 flags);
 void func_002B0540(StageEntry *entry, s32 arg1, s32 arg2, f32 y);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
-s32 func_0033A760(StageEntry *entry);
+s32 actor_clip_owner(StageEntry *entry);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 StageEntry *func_002C4410(void *link);
 s32 func_002C4400(void *link);
@@ -900,7 +900,7 @@ s32 actor_cell_marker_update(UnkActor *actor) {
             }
         }
         if (i == 256) {
-            entry = g_stage->entries[stage_entry_create(g_stage, -1, func_0033A760(g_stage->entries[list]), -2, 0, 0, 0x20)];
+            entry = g_stage->entries[stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[list]), -2, 0, 0, 0x20)];
         }
         func_00338EA0(entry, 1);
         if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
@@ -936,7 +936,7 @@ s32 actor_cell_marker_update(UnkActor *actor) {
         func_002B03F0(actor, &low, 60, 0x808004);
         igVec4f high(x, g_board->worldHeight(actor->cur.pos), z, 1.0f);
         func_002B03F0(actor, &high, 58, 0xA004);
-        entry = g_stage->entries[stage_entry_create(g_stage, -1, func_0033A760(g_stage->entries[list]), -2, 0, 0, 0x20)];
+        entry = g_stage->entries[stage_entry_create(g_stage, -1, actor_clip_owner(g_stage->entries[list]), -2, 0, 0, 0x20)];
         func_00338EA0(entry, 1);
         if (func_002C4410(entry->unk120) != NULL && (func_002C4400(func_002C4410(entry->unk120)->unk120) & 2)) {
             func_002C4210(func_002C4410(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
