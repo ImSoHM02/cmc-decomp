@@ -26105,7 +26105,78 @@ extern "C" void func_0017BA70(igArenaMemoryPool* pool, int arg) {
     func_00173680(pool, arg);
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncAC__17igArenaMemoryPoolFP16igMemoryPoolInfo);
+extern "C" void func_0017DC50(igArenaMemoryPool* pool, int flags);
+
+igResult igArenaMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
+    igResult result;
+    int flags;
+    HeapIntegrityCheckLevel check;
+    MessageLevel level;
+    result = igMemoryPool::vfuncAC(info);
+    const char* options = info->_releaseOptions._string;
+    const char* checking = info->_releaseChecking._string;
+    const char* messages = info->_releaseMessages._string;
+    if (options) {
+        flags = 0;
+        if (strstr(options, "Fill")) {
+            flags |= 2;
+        }
+        if (strstr(options, "Zero")) {
+            flags |= 4;
+        }
+        if (strstr(options, "Sentinels")) {
+            flags |= 1;
+        }
+        if (strstr(options, "Contiguous")) {
+            flags |= 0x10;
+        }
+        if (strstr(options, "AutoLock")) {
+            flags |= 8;
+        }
+        if (strstr(options, "SystemMemoryExhausted")) {
+            flags |= 0x80;
+        }
+        if (strstr(options, "PreSizeReached")) {
+            flags |= 0x40;
+        }
+        if (strstr(options, "MaxSizeReached")) {
+            flags |= 0x20;
+        }
+        if (this == D_00470908->_unknown30) {
+            if ((flags & 1) != (_poolOptionFlags & 1)) {
+                flags ^= 1;
+            }
+        }
+        func_0017DC50(this, flags);
+    }
+    if (checking) {
+        check = _heapIntegrityCheckLevel;
+        if (strstr(checking, "NoChecking")) {
+            check = kNoChecking;
+        } else if (strstr(checking, "LightChecking")) {
+            check = kLightChecking;
+        } else if (strstr(checking, "ModerateChecking")) {
+            check = kModerateChecking;
+        } else if (strstr(checking, "HeavyChecking")) {
+            check = kHeavyChecking;
+        }
+        _heapIntegrityCheckLevel = check;
+    }
+    if (messages) {
+        level = _messageLevel;
+        if (strstr(messages, "NoMessages")) {
+            level = kNoMessages;
+        } else if (strstr(messages, "ErrorMessages")) {
+            level = kErrorMessages;
+        } else if (strstr(messages, "WarningMessages")) {
+            level = kWarningMessages;
+        } else if (strstr(messages, "Notifications")) {
+            level = kNotifications;
+        }
+        _messageLevel = level;
+    }
+    return result;
+}
 
 void igArenaMemoryPool::vfunc70() {
     if (!_isActive) {
