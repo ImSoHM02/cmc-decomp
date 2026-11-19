@@ -1040,7 +1040,7 @@ extern "C" s32 func_003B0DD0(s32 node, s32 arg1) {
 
 extern "C" u8 func_003B0E10(igVec3f *origin, igVec3f *direction, void *node, f32 arg4, s32 arg3) {
     if (node != NULL) {
-        igRef<igAABox> box(igAABox::instantiateFromPool(NULL), igTakeReference());
+        igNewRef<igAABox> box(NULL);
         igVec3f *unit;
         f32 inv;
 

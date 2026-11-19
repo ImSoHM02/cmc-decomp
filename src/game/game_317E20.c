@@ -259,7 +259,7 @@ void func_00317E90(igNode *root) {
         igRef<igGeometryList>::release(D_004FE0B0._ptr);
     }
     D_004FE0B0._ptr = igGeometryList::instantiateFromPool(NULL);
-    igRef<igTraversal> traversal(igTraversal::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igTraversal> traversal(NULL);
     traversal->_nodeSelectProcEnabled = true;
     traversal->_nodeSelectProc = (void *)func_00317E20;
     traversal->apply(root);
