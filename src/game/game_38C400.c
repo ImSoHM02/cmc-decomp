@@ -134,7 +134,7 @@ s32 func_003938E0(UnkActor *actor, u16 id, s32 percent);
 u16 func_00393950(UnkActor *actor, u16 id);
 void func_00393A00(UnkActor *actor, s32 level);
 void func_00396840(void);
-void func_00396850(UnkActor *actor, s32 arg1);
+void func_00396850(UnkActor *actor, s32 frames);
 s32 func_00396AC0(UnkActor *actor);
 s32 func_00396F00(UnkActor *actor, UnkActor *other);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
@@ -1059,8 +1059,10 @@ void func_00396840(void);
 void func_00396840(void) {
 }
 
+/* Dims a live actor that func_00396AC0 refuses: marks it with bit 2 of info byte 0x11 and fades
+ * its stage entry to grey (0x0F) over `frames` frames. func_00396DE0 undoes it. */
 #ifdef NON_MATCHING
-void func_00396850(UnkActor *actor, s32 arg1) {
+void func_00396850(UnkActor *actor, s32 frames) {
     u8 color[4];
 
     color[0] = 0xFF;
@@ -1073,7 +1075,7 @@ void func_00396850(UnkActor *actor, s32 arg1) {
         color[1] = 0xF;
         color[2] = 0xF;
         color[3] = 0x80;
-        func_00339E10(g_stage->entries[actor->entry], color, arg1, 0);
+        func_00339E10(g_stage->entries[actor->entry], color, frames, 0);
     }
 }
 #else
@@ -1113,6 +1115,9 @@ void func_00396940(UnkActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396940);
 #endif
 
+/* True when the actor is live, bit 0 of its info byte 0x11 is clear and its player's points
+ * (D_004906A8) reach the actor's value at 0x140; that bit 0 marks a spent actor and 0x140 a cost
+ * is a guess. */
 s32 func_00396AC0(UnkActor *actor) {
     UnkActorInfo *info = actor->info;
     s32 owner = info->owner;

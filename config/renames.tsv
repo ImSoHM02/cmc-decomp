@@ -2656,3 +2656,5 @@ func_00396F00	actor_card_mask_allows	function	read16	true when the card record's
 func_003A4A20	byte_rect_contains	function	read16	left <= x <= right and top <= y <= bottom on an UnkByteRect
 func_003A4B00	hit_area_clear	function	read16	memset of the 0x108-byte UnkHitArea, returns it
 func_003A4FC0	hit_area_init	function	read16	stores the rectangle and the count twice, clears the list at 0x0C and 0x30; returns the area
+func_00396AC0	actor_can_act	function	read16	live actor, info 0x11 bit 0 clear and its player's points >= actor 0x140; func_00396850 dims the actors it refuses (reading of bit 0 and 0x140 as acted/cost is a guess)
+func_00396850	actor_dim_if_cannot_act	function	read16	when func_00396AC0 refuses a live actor: info 0x11 bit 2 set and its entry coloured 0x0F grey over arg1 frames; func_00396DE0 undoes it
