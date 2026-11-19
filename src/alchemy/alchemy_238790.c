@@ -1273,9 +1273,10 @@ void igDataPumpSource::getKeys(long time, long* t, int* i0, long* t0, int* i1, l
     bool exact = false;
     igLongList* list = _timeList;
     bool backward = false;
+    long range;
     int count = list->_count;
-    long key = ((long*)list->_data)[0];
     int index = 0;
+    long key = ((long*)list->_data)[0];
 
     if (_timeMode == TIME_MODE_CLAMP) {
         if (_timeDuration < time) {
@@ -1287,7 +1288,7 @@ void igDataPumpSource::getKeys(long time, long* t, int* i0, long* t0, int* i1, l
             *t = time;
         }
     } else if (_timeMode == TIME_MODE_BOUNCE) {
-        long range = _timeDuration - _timeStart;
+        range = _timeDuration - _timeStart;
         *t = time - _timeStart;
         if (*t < 0) {
             *t = -*t;
@@ -1300,7 +1301,7 @@ void igDataPumpSource::getKeys(long time, long* t, int* i0, long* t0, int* i1, l
             *t = *t + _timeStart;
         }
     } else if (_timeMode == TIME_MODE_LOOP) {
-        long range = _timeDuration - _timeStart;
+        range = _timeDuration - _timeStart;
         *t = time - _timeStart;
         *t = *t % range;
         if (*t < 0) {
@@ -1308,7 +1309,7 @@ void igDataPumpSource::getKeys(long time, long* t, int* i0, long* t0, int* i1, l
         }
         *t = *t + _timeStart;
     } else {
-        long range = _timeDuration - _timeStart + 1;
+        range = _timeDuration - _timeStart + 1;
         *t = time - _timeStart;
         *t = *t % range;
         if (*t < 0) {
