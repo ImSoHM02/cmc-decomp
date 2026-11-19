@@ -2971,3 +2971,4 @@ func_0036DA40	camera_state_anim	function	read23	camera handler set by cam_anim_p
 D_004206D0	g_tile_side_bonus	data	read23	per tile type, per side bonus read by func_0036AA20/func_0036AA70 and actor_element_bonus
 D_0041BE60	g_tile_side_value	data	read23	per tile, per side base value of a cell (func_0036A6A0), g_cell_bonus adds to it
 D_00492458	g_side_bonus	data	read23	per side amount func_0036AA20 adds to g_tile_side_bonus; cleared with g_cell_bonus by script_op_4243C0_78
+func_0036C930	cam_anim_load_clips	function	read23	multi-step: starts stage clips (stage_start_clip_data), waits, fills free g_cam_anims clip slots with their animations

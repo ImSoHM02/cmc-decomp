@@ -1,11 +1,11 @@
 # read23 hand-off (game_3654B0 naming)
 
-Rows: `config/renames.tsv` block `# read23, 2026-11-20` (40 functions and 3 data). Comments are above every function in `src/game/game_3654B0.c`.
+Rows: `config/renames.tsv` block `# read23, 2026-11-20` (41 functions and 3 data). Comments are above every function in `src/game/game_3654B0.c`.
 
 Functions left unnamed, in order of value:
 - `func_00367E90`, `func_003687C0`: highlight builders like `func_003674E0` (same arguments, also use the grey colour); find what the flag mask and colours select (callers `func_00364420`, `script_op_4243C0_64`, `script_op_board_new_ref`).
 - `func_003654D0` and its wrappers `func_00366D30`/`func_00366E50` (board ref at 0x5C, scene kind 10), `func_00369FD0` (geometry over TileDef bit 3 cells), `func_00366B80` (cells flagged 0x4000, kind 9).
-- `func_0036AAD0` (named `board_timer_step` from its caller only; 5 KB, read the body), `func_0036C1C0`, `func_0036C930`, `func_0036D0F0`.
+- `func_0036AAD0` (named `board_timer_step` from its caller only; 5 KB, read the body), `func_0036C1C0`, `func_0036D0F0`; `func_0036C930` (named from the m2c draft only).
 - Tile bit getters `func_0036BEC0`/`func_0036BF10`/`func_0036BF60`/`func_0036BFB0`, `func_0036C130`, `func_0036C180` and the cell wrappers `func_00366360`/`func_003663B0`/`func_0036A640`/`func_0036A670`/`func_0036AA70`: name them once the TileDef bits have roles.
 - Empty `func_003654B0`, `func_003654C0`, `func_0036D0E0`.
 

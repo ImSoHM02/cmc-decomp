@@ -27,7 +27,10 @@ typedef struct UnkCamAnim {
     /* 0x0B0 */ f32 unkB0[3];
     /* 0x0BC */ char padBC[4];
     /* 0x0C0 */ f32 unkC0[3];
-    /* 0x0CC */ char padCC[0x4C];
+    /* 0x0CC */ char padCC[4];
+    /* 0x0D0 */ s32 loadState; /* func_0036C930's step */
+    /* 0x0D4 */ s32 loadCount; /* clips started so far */
+    /* 0x0D8 */ s32 loadClips[16]; /* stage clip numbers being loaded, -1 unused */
 } UnkCamAnim;
 
 /* A clip's animation view: clips[n]'s word 0, its list at 0x1C and that list's array at 0x10. */
@@ -834,7 +837,10 @@ s32 func_0036C770(s32 index, s32 clipIndex, s32 set, s32 unused) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C770);
 #endif
 
-/* Loads a stage clip (stage_start_clip_data) for a camera animation slot (script_op_415300_6); not read in detail yet. */
+/* Multi-step (loadState): starts the stage clips of a list (stage_start_clip_data) and returns -1 while one is
+ * loading (entry `arg3` of the list, or entries 0-15 when it is negative); then puts each clip's animations in the
+ * free clip slots of the current node's animation from slot `arg0` on and returns how many slots it filled (0 for a
+ * slot out of 0..15). Read from the m2c draft only (caller script_op_415300_6). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C930);
 
 #ifdef NON_MATCHING
