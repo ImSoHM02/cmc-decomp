@@ -99,7 +99,7 @@ void func_0014F610(void *p);
 s32 func_002B1720(u16 table, u16 index);
 s32 func_002B2500(void *p, s32 arg1);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
-void func_00373B40(void *item, s32 value, s32 arg);
+void anim2d_set_flags(void *item, s32 value, s32 arg);
 void *SifAllocIopHeap(s32 size);
 extern u8 g_movie_sound_stream[];
 extern s32 (*g_movie_read_fn)(u8 *buf, s32 size);
@@ -406,7 +406,7 @@ s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
         return anim2d_key_msg_window_flags(owner, msg, value, time, t);
     case 1:
         if (time == 0) {
-            func_00373B40(owner, 0x20000, 1);
+            anim2d_set_flags(owner, 0x20000, 1);
         }
         break;
     case 2:
@@ -414,8 +414,8 @@ s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     case 3:
         break;
     case 4:
-        func_00373B40(owner, 0x80000, 0);
-        func_00373B40(owner, 0x20000, 1);
+        anim2d_set_flags(owner, 0x80000, 0);
+        anim2d_set_flags(owner, 0x20000, 1);
         break;
     case 5:
         return func_003B9EB0(owner, msg, value, time);
@@ -497,9 +497,9 @@ s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
         return anim2d_key_msg_voice(msg, value, time);
     case 0x20:
         if (D_0049BD87) {
-            func_00373B40(owner, 0x20000, 1);
+            anim2d_set_flags(owner, 0x20000, 1);
         } else {
-            func_00373B40(owner, 0x20000, 0);
+            anim2d_set_flags(owner, 0x20000, 0);
         }
         break;
     }
@@ -559,9 +559,9 @@ s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time) {
     s32 now = time <= 0;
     if (mask != g_anim2d->data[6]) {
         if (now != 0) {
-            func_00373B40(owner, 0x200000, 1);
+            anim2d_set_flags(owner, 0x200000, 1);
         } else {
-            func_00373B40(owner, 0x200000, 0);
+            anim2d_set_flags(owner, 0x200000, 0);
             g_anim2d->data[0] = -1;
             g_anim2d->data[2] = -1;
         }

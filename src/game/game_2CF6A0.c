@@ -26,8 +26,8 @@ void func_00339770(StageEntry *entry, UnkMotionArgs *args);
 void func_002B03F0(UnkActor *actor, f32 *pos, u16 time, u32 mode);
 void func_002B0600(UnkActor *actor, f32 *pos, u16 time, u32 mode);
 void func_002B0870(void *pose, f32 *rot, u16 time, u32 mode);
-s32 func_00377CD0(UnkActor *actor, u8 index);
-void func_00377C00(UnkActor *actor, s32 alpha, s32 b, s32 c);
+s32 actor_facing_quarter(UnkActor *actor, u8 index);
+void actor_set_alpha(UnkActor *actor, s32 alpha, s32 b, s32 c);
 f32 *func_00377B90(UnkActor *actor);
 f32 *func_002B0730(void *pose);
 
@@ -549,7 +549,7 @@ s32 script_op_4155F0_42(void) {
     return 1;
 }
 
-/* Saves func_00377CD0 of actor op[0] (op[1] set), or jumps by comparing it with the saved one
+/* Saves actor_facing_quarter of actor op[0] (op[1] set), or jumps by comparing it with the saved one
  * (op[2..3] if different, op[4..5] if the same; absolute offsets plus 4 or 6). */
 s32 script_op_4155F0_43(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -557,11 +557,11 @@ s32 script_op_4155F0_43(void) {
     UnkActor *actor = &g_board_actors[index];
 
     if (op[1] != 0) {
-        D_00493670 = func_00377CD0(actor, index);
+        D_00493670 = actor_facing_quarter(actor, index);
         g_script_data.pos += 2;
         return 1;
     }
-    u8 now = func_00377CD0(actor, index);
+    u8 now = actor_facing_quarter(actor, index);
 
     if (D_00493670 != now) {
         g_script_data.pos = (s16)((op[3] << 8) | op[2]) + 4;
@@ -673,7 +673,7 @@ s32 script_op_4155F0_54(void) {
         actor = &g_board_actors[D_00503230.current];
     }
     if (actor->flags & 1) {
-        func_00377C00(actor, (s16)((op[2] << 8) | op[1]) * 255 / 100, 0, 0);
+        actor_set_alpha(actor, (s16)((op[2] << 8) | op[1]) * 255 / 100, 0, 0);
     }
     g_script_data.pos += 3;
     return 1;

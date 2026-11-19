@@ -14,7 +14,7 @@ typedef union ScriptReg {
 
 /* The event script interpreter's state (docs/game-engine.md, "Event scripts") as one object at
  * g_script_data: a load after a store into it is repeated, which separate labels don't give, and
- * event_window_open lays a saved thread out the same way. Opcode handlers read their operands at
+ * script_thread_new lays a saved thread out the same way. Opcode handlers read their operands at
  * code[pos], advance pos past them and return 1. */
 typedef struct ScriptState {
     /* 0x00 */ u8 *code; /* the script being run (bytecode) */
@@ -23,7 +23,7 @@ typedef struct ScriptState {
     /* 0x0C */ u8 *stack[16];
     /* 0x4C */ u16 depth;
     /* 0x4E */ u16 unk4E;
-    /* 0x50 */ u16 step; /* the step of a multi-step handler, reset to 0 when func_002DE070
+    /* 0x50 */ u16 step; /* the step of a multi-step handler, reset to 0 when script_run
                           * decodes an instruction (game_2F8650, game_2F9AF0, game_2CB350);
                           * they return 0x80 to be called again, 0x81 when done after waiting */
     /* 0x52 */ char pad52[2];
@@ -33,7 +33,7 @@ typedef struct ScriptState {
     /* 0x5C */ s32 pos; /* offset of the next byte to read in code */
     /* 0x60 */ u8 op;
     /* 0x61 */ u8 args[0xF]; /* op and args hold the instruction's first bytes (g_script_op_sizes[op] of
-                              * them, copied by func_002DE070 at decode, which leaves pos past
+                              * them, copied by script_run at decode, which leaves pos past
                               * them); handlers never store here. args[0] (g_script_subop) is the
                               * sub-opcode of the opcodes that call one handler from a table
                               * (script_op_marker, func_002E8AE0, func_0038C100, script_op_board);
@@ -77,9 +77,9 @@ extern UnkSceneAudio D_0049D6A8;
 s32 script_jump_table(s32 n, s32 base);
 /* The script variable blocks of g_script_var_blocks: 0 clears all four, 1 releases and clears them, 2
  * clears the current one, 3 releases and clears it, 4 releases it. */
-void func_002DE600(s32 mode);
+void script_vars_reset(s32 mode);
 /* Moves to the next (n = 1) or previous (n = -1) of the four variable blocks. */
-void func_002DE720(s32 n);
+void script_vars_switch(s32 n);
 
 #ifdef __cplusplus
 }

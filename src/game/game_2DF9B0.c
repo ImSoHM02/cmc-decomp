@@ -50,7 +50,7 @@ void pad_vibrate(UnkFlagsObj *obj, u8 slot, s64 time, u8 b);
 void app_request_quit(void);
 void scene_light_fade(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
-s32 func_002DE550(s32 arg0);
+s32 script_jump_switch(s32 arg0);
 void flag_clear(u16 flag);
 s32 flag_test(u16 flag);
 s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
@@ -60,7 +60,7 @@ void actors_end_turn(void);
 void actor_remove(u8 slot);
 s32 actor_resolve_code(s32 code, s32 start);
 bool actor_is_idle(UnkActor *actor);
-void func_00377C20(UnkActor *actor, s32 a, s32 b, s32 c, s32 d);
+void actor_fade_alpha(UnkActor *actor, s32 a, s32 b, s32 c, s32 d);
 s32 script_op_pads(void); s32 script_op_415DF0_0(void); s32 script_op_415DF0_1(void); s32 script_op_pads_set_flags(void);
 s32 script_op_vibrate(void); s32 script_op_vibrate_start(void); s32 script_op_415E00_1(void); s32 script_op_jump_if_held(void);
 s32 script_op_jump_if_pressed(void); s32 script_op_wait(void); s32 script_op_wait_button(void); s32 script_op_wait_or_button(void);
@@ -577,7 +577,7 @@ s32 script_op_actors_remove_all(void) {
     return 0x81;
 }
 
-/* Jumps (func_002DE550(0)) on bit 0 of the first word of the D_004FEAA8 record the operand names,
+/* Jumps (script_jump_switch(0)) on bit 0 of the first word of the D_004FEAA8 record the operand names,
  * set or clear by operand bit 7. */
 s32 script_op_4410D0_20(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -588,11 +588,11 @@ s32 script_op_4410D0_20(void) {
 
     if (code & 0x80) {
         if (D_004FEAA8[code & 0x7F][0] & 1) {
-            return func_002DE550(0);
+            return script_jump_switch(0);
         }
     } else {
         if (!(D_004FEAA8[code & 0x7F][0] & 1)) {
-            return func_002DE550(0);
+            return script_jump_switch(0);
         }
     }
     g_script_data.pos += 2;
@@ -639,7 +639,7 @@ s32 script_op_select_current(void) {
     return 1;
 }
 
-/* Fades an actor out (func_00377C20) and removes it once actor_is_idle; returns 0x80 until then,
+/* Fades an actor out (actor_fade_alpha) and removes it once actor_is_idle; returns 0x80 until then,
  * 0x81 when removed. */
 s32 script_op_actor_fade_remove(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -647,7 +647,7 @@ s32 script_op_actor_fade_remove(void) {
 
     switch (g_script_data.step) {
     case 0:
-        func_00377C20(actor, 100, 0, 30, 0);
+        actor_fade_alpha(actor, 100, 0, 30, 0);
         g_script_data.step++;
         break;
     case 1:
@@ -750,22 +750,22 @@ s32 script_op_4410D0_31(void) {
     return 0x80;
 }
 
-/* Jumps three ways on whether the acting side's attack hits (func_002DE550 entry 0 a hit, 1 a hit
+/* Jumps three ways on whether the acting side's attack hits (script_jump_switch entry 0 a hit, 1 a hit
  * in attack mode 2, 2 a miss); with attack flag bit 1 set the target's state decides (no entry 1). */
 s32 script_op_jump_on_attack_hit(void) {
     if (g_attack.flags.bit1) {
         if (g_attack.targetState.hit) {
-            return func_002DE550(0);
+            return script_jump_switch(0);
         }
-        return func_002DE550(2);
+        return script_jump_switch(2);
     }
     if (g_attack.attackerState.hit) {
         if (g_attack.flags.mode == 2) {
-            return func_002DE550(1);
+            return script_jump_switch(1);
         }
-        return func_002DE550(0);
+        return script_jump_switch(0);
     }
-    return func_002DE550(2);
+    return script_jump_switch(2);
 }
 
 /* Jumps through a 2-byte table by the attack flags' mode (bits 5-6), to an absolute offset. */

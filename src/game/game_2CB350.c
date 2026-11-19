@@ -192,8 +192,8 @@ void func_0014F610(void *p);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);
 void func_0036C1C0(f32 *pos, u8 arg);
-void func_003777B0(UnkActor *actor, s32 value, s8 arg);
-void func_00377C00(UnkActor *actor, u8 arg1, s32 arg2, s32 arg3);
+void actor_set_flags(UnkActor *actor, s32 value, s8 arg);
+void actor_set_alpha(UnkActor *actor, u8 arg1, s32 arg2, s32 arg3);
 
 s32 script_op_jump_if_selected(void); s32 script_op_jump_on_cursor(void); s32 script_op_markers_release(void); s32 script_op_select_actor(void);
 s32 script_op_board(void); s32 script_op_415540_0(void); s32 script_op_board_show(void); s32 script_op_board_slot_show(void);
@@ -1323,7 +1323,7 @@ s32 script_op_actor_wait(void) {
     return 0x80;
 }
 
-/* Applies the 32-bit mask op[1..4] in mode op[5] (func_003777B0: set, OR or clear) to the flags
+/* Applies the 32-bit mask op[1..4] in mode op[5] (actor_set_flags: set, OR or clear) to the flags
  * of the actors of code op[0]. */
 s32 script_op_actor_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1342,7 +1342,7 @@ s32 script_op_actor_set_flags(void) {
         UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
-            func_003777B0(actor, value, arg);
+            actor_set_flags(actor, value, arg);
         }
         i++;
         if (code == 0xFF) {
@@ -1436,7 +1436,7 @@ s32 script_op_4155F0_11(void) {
 }
 
 #ifdef NON_MATCHING
-/* Calls func_00377C00 (alpha op[1], two 16-bit operands) on the actors of code op[0]. */
+/* Calls actor_set_alpha (alpha op[1], two 16-bit operands) on the actors of code op[0]. */
 s32 script_op_actor_set_alpha(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i;
@@ -1454,7 +1454,7 @@ s32 script_op_actor_set_alpha(void) {
         UnkActor *actor = &g_board_actors[i];
 
         if ((actor->flags & 1) && !(actor->flags & 0x8000)) {
-            func_00377C00(actor, arg1, arg2, arg3);
+            actor_set_alpha(actor, arg1, arg2, arg3);
         }
         i++;
         if (code == 0xFF) {

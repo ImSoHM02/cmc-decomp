@@ -5,7 +5,7 @@
 #include "game/options.h"
 
 /* Event-script opcode handlers: the script variables (g_script_vars), the event windows of the
- * object at g_event_windows and the battle screen's start (docs/game-engine.md, "Event scripts").
+ * object at g_script_threads and the battle screen's start (docs/game-engine.md, "Event scripts").
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 /* The sound driver's state at D_0049BB80 (view): the sound on each of five channels (bit 15: a
@@ -40,12 +40,12 @@ extern s32 (*jtbl_00441450[])(void);
 
 extern s32 D_00503068;
 
-void func_002DF200(UnkScriptThreads *obj, u8 a, u8 b);
-s32 func_002DF250(UnkScriptThreads *obj, u8 a, u8 b);
-void func_002DF2B0(UnkScriptThreads *obj, s32 id, s32 b);
-s32 func_002DF330(UnkScriptThreads *obj, s32 id);
-s32 func_002DF3A0(UnkScriptThreads *obj, s32 id);
-s32 func_002DF430(UnkScriptThreads *obj, s32 a, s32 b);
+void script_thread_set_value(ScriptThreads *obj, u8 a, u8 b);
+s32 script_thread_value_reached(ScriptThreads *obj, u8 a, u8 b);
+void script_thread_set_owner(ScriptThreads *obj, s32 id, s32 b);
+s32 script_thread_find_owner(ScriptThreads *obj, s32 id);
+s32 script_thread_find_same(ScriptThreads *obj, s32 id);
+s32 script_thread_find_free(ScriptThreads *obj, s32 a, s32 b);
 s32 rand_n(s32 range);
 u16 flag_get_number(u16 first, u16 count);
 void mem_print_pools(void);
@@ -75,7 +75,7 @@ void func_00303D40(u32 sound, f32 *pos, s32 a, f32 volume);
 s32 script_op_416000_0(void); s32 script_op_416000_1(void); s32 script_op_416000_2(void); s32 script_op_416000_3(void);
 s32 script_op_var_arith(void); s32 script_op_416000_5(void); s32 script_op_var_compare(void); s32 script_op_416000_7(void);
 s32 script_op_var_random(void); s32 script_op_416000_9(void); s32 script_op_416000_10(void); s32 script_op_416000_11(void);
-s32 script_op_416000_12(void); s32 func_002F6620(void); s32 script_op_event_window(void); s32 script_op_416040_0(void);
+s32 script_op_416000_12(void); s32 func_002F6620(void); s32 script_op_thread(void); s32 script_op_416040_0(void);
 s32 script_op_416040_1(void); s32 script_op_416040_2(void); s32 script_op_416040_3(void); s32 script_op_416040_4(void);
 s32 script_op_416040_5(void); s32 script_op_416040_6(void); s32 script_op_416040_7(void); s32 script_op_416040_8(void);
 s32 script_op_416040_9(void); s32 script_op_416040_10(void); s32 script_op_416040_11(void); s32 func_002F6D40(void);
@@ -92,19 +92,19 @@ s32 script_op_416070_31(void); s32 func_002F8440(void); s32 script_op_4160F0_0(v
 }
 
 s32 script_op_416000_0(void) {
-    func_002DE600(g_script_data.args[1]);
+    script_vars_reset(g_script_data.args[1]);
     g_script_data.pos = 3;
     return 1;
 }
 
 s32 script_op_416000_1(void) {
-    func_002DE720(1);
+    script_vars_switch(1);
     g_script_data.pos = 2;
     return 1;
 }
 
 s32 script_op_416000_2(void) {
-    func_002DE720(-1);
+    script_vars_switch(-1);
     g_script_data.pos = 2;
     return 1;
 }
@@ -479,7 +479,7 @@ s32 func_002F6620(void) {
 
 /* Calls the handler for the current sub-opcode (g_script_subop); the table is a local copy of
  * D_00416040, which is in the data the image keeps as assembly. */
-s32 script_op_event_window(void) {
+s32 script_op_thread(void) {
     s32 (*handlers[12])(void) = {
         script_op_416040_0, script_op_416040_1, script_op_416040_2, script_op_416040_3,
         script_op_416040_4, script_op_416040_5, script_op_416040_6, script_op_416040_7,
@@ -496,15 +496,15 @@ s32 script_op_416040_0(void) {
     u8 *text = op + (s16)((op[2] << 8) | op[1]) + 1;
 
     if (id == 0xFF) {
-        id = (u8)func_002DF430(g_event_windows, 0x80, 0xFE);
+        id = (u8)script_thread_find_free(g_script_threads, 0x80, 0xFE);
     }
-    event_window_open(g_event_windows, (u8)id, text);
+    script_thread_new(g_script_threads, (u8)id, text);
     g_script_data.pos += 3;
     return 1;
 }
 
 s32 script_op_416040_1(void) {
-    event_window_close(g_event_windows, g_script_data.code[g_script_data.pos]);
+    script_thread_end(g_script_threads, g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 0x81;
 }
@@ -514,7 +514,7 @@ s32 script_op_416040_2(void) {
     u8 b = op[1];
     u8 a = op[0];
 
-    func_002DF200(g_event_windows, a, b);
+    script_thread_set_value(g_script_threads, a, b);
     g_script_data.pos += 2;
     return 1;
 }
@@ -524,7 +524,7 @@ s32 script_op_416040_3(void) {
     u8 b = op[1];
     u8 a = op[0];
 
-    if (func_002DF250(g_event_windows, a, b) != 0) {
+    if (script_thread_value_reached(g_script_threads, a, b) != 0) {
         g_script_data.pos += 2;
         return 1;
     }
@@ -534,13 +534,13 @@ s32 script_op_416040_3(void) {
 s32 script_op_416040_4(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    func_002DF2B0(g_event_windows, op[0], actor_resolve_code(op[1], 0));
+    script_thread_set_owner(g_script_threads, op[0], actor_resolve_code(op[1], 0));
     g_script_data.pos += 2;
     return 1;
 }
 
 s32 script_op_416040_5(void) {
-    if (func_002DF330(g_event_windows, func_002DF2F0(g_event_windows, g_script_data.code[g_script_data.pos])) >= 0) {
+    if (script_thread_find_owner(g_script_threads, script_thread_get_owner(g_script_threads, g_script_data.code[g_script_data.pos])) >= 0) {
         return 0x80;
     }
     g_script_data.pos += 1;
@@ -548,10 +548,10 @@ s32 script_op_416040_5(void) {
 }
 
 s32 script_op_416040_6(void) {
-    s32 window = func_002DF330(g_event_windows, actor_resolve_code(g_script_data.code[g_script_data.pos], 0));
+    s32 window = script_thread_find_owner(g_script_threads, actor_resolve_code(g_script_data.code[g_script_data.pos], 0));
 
     if (window >= 0) {
-        event_window_close(g_event_windows, window);
+        script_thread_end(g_script_threads, window);
     }
     g_script_data.pos += 1;
     return 0x81;
@@ -563,9 +563,9 @@ s32 script_op_416040_7(void) {
 
     actor_resolve_code(op[0], 0);
     text = op + (s16)((op[2] << 8) | op[1]) + 1;
-    if (g_event_windows->items[0x5D] == NULL && !(D_00503068 & 1)) {
-        event_window_open(g_event_windows, 0x5D, text);
-        func_002DF2B0(g_event_windows, 0x5D, 0x1F);
+    if (g_script_threads->items[0x5D] == NULL && !(D_00503068 & 1)) {
+        script_thread_new(g_script_threads, 0x5D, text);
+        script_thread_set_owner(g_script_threads, 0x5D, 0x1F);
     }
     g_script_data.pos += 3;
     return 1;
@@ -577,9 +577,9 @@ s32 script_op_416040_8(void) {
 
     actor_resolve_code(op[0], 0);
     text = op + (s16)((op[2] << 8) | op[1]) + 1;
-    if (g_event_windows->items[0x5E] == NULL) {
-        event_window_open(g_event_windows, 0x5E, text);
-        func_002DF2B0(g_event_windows, 0x5E, 0x1F);
+    if (g_script_threads->items[0x5E] == NULL) {
+        script_thread_new(g_script_threads, 0x5E, text);
+        script_thread_set_owner(g_script_threads, 0x5E, 0x1F);
     }
     g_script_data.pos += 3;
     return 1;
@@ -589,10 +589,10 @@ s32 script_op_416040_8(void) {
 s32 script_op_416040_9(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if (func_002DF3A0(g_event_windows, *op) >= 0) {
-        s32 window = func_002DF2F0(g_event_windows, *op);
+    if (script_thread_find_same(g_script_threads, *op) >= 0) {
+        s32 window = script_thread_get_owner(g_script_threads, *op);
 
-        if (func_002DF330(g_event_windows, window) != 0) {
+        if (script_thread_find_owner(g_script_threads, window) != 0) {
             g_script_data.pos = (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 3;
             return 1;
@@ -605,11 +605,11 @@ s32 script_op_416040_9(void) {
 s32 script_op_416040_10(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if (func_002DF3A0(g_event_windows, *op) < 0) {
-        s32 window = func_002DF330(g_event_windows, func_002DF2F0(g_event_windows, *op));
+    if (script_thread_find_same(g_script_threads, *op) < 0) {
+        s32 window = script_thread_find_owner(g_script_threads, script_thread_get_owner(g_script_threads, *op));
 
         if (window >= 0) {
-            event_window_close(g_event_windows, window);
+            script_thread_end(g_script_threads, window);
         }
     }
     g_script_data.pos += 1;
@@ -622,7 +622,7 @@ s32 script_op_416040_11(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 jump = 0;
 
-    if (g_event_windows->items[op[1]] != NULL) {
+    if (g_script_threads->items[op[1]] != NULL) {
         if (op[0] != 0) {
             jump = 1;
         }

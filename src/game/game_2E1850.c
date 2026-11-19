@@ -45,7 +45,7 @@ extern Board *g_board;
 
 void actors_end_turn(void);
 s32 actor_resolve_code(s32 code, s32 start);
-void func_003777F0(UnkActor *actor);
+void actor_sync_entry(UnkActor *actor);
 s32 script_op_4410D0_50(void); s32 script_op_actors_settle(void); s32 script_op_4410D0_52(void); s32 script_op_4410D0_53(void);
 s32 script_op_4410D0_54(void); s32 script_op_actors_end_turn(void); s32 script_op_4410D0_56(void); s32 script_op_4410D0_57(void);
 s32 script_op_actor_find_next(void); s32 script_op_4410D0_59(void); s32 script_op_4410D0_60(void); s32 script_op_4410D0_61(void);
@@ -70,7 +70,7 @@ s32 script_op_4410D0_50(void) {
 }
 
 /* Lowers every live actor that stands more than 1.0 above 1.25 times its cell's height by 1.0 a
- * call (func_003777F0); returns 0x80 while one moved, 0x81 when all are down. */
+ * call (actor_sync_entry); returns 0x80 while one moved, 0x81 when all are down. */
 #ifdef NON_MATCHING
 s32 script_op_actors_settle(void) {
     UnkActor *actor;
@@ -95,7 +95,7 @@ s32 script_op_actors_settle(void) {
                                  .height;
             if (pos.y - 1.0 > height) {
                 p->y -= 1.0f;
-                func_003777F0(actor);
+                actor_sync_entry(actor);
                 moving = 1;
             }
         }

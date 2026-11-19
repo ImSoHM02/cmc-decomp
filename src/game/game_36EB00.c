@@ -28,7 +28,7 @@ typedef struct Anim2D {
     /* 0x000 */ char pad00[0x38];
     /* 0x038 */ u32 flags;
     /* 0x03C */ char pad3C[0x10];
-    /* 0x04C */ f32 time; /* play position, advanced by speed each update (func_00374A90) */
+    /* 0x04C */ f32 time; /* play position, advanced by speed each update (anim2d_step_keys) */
     /* 0x050 */ char pad50[0x10];
     /* 0x060 */ char anim60[0x40];
     /* 0x0A0 */ f32 speed; /* script_op_anim2d_set_speed sets 100 / rate */
@@ -211,8 +211,8 @@ s32 image2d_texture_bytes(void *arg);
 void func_00340150(UnkBank1Entry *bank, u16 handle);
 void layer2d_unit_free(Layer2D *bank, u16 handle);
 s32 layer2d_unit_create(Layer2D *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
-s32 func_003764C0(void *item, s32 arg1);
-void func_003774C0(Anim2DMgr *mgr, u16 handle);
+s32 anim2d_texture_bytes(void *item, s32 arg1);
+void anim2d_mgr_free(Anim2DMgr *mgr, u16 handle);
 s32 file_queue_take_loaded(void *driver, UnkSoundReq *req, s32 arg2);
 void func_003B9430(u8 *banks, s16 *bases);
 void func_003B9440(u8 *banks, s16 *bases);
@@ -233,13 +233,13 @@ void func_00370F60(UnkBuffer *buf);
 void func_0014F610(void *p);
 s32 func_003401E0(UnkBank1Entry *bank);
 void image2d_load_or_copy(UnkBank1Entry *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
-s32 func_00377530(Anim2DMgr *mgr);
-void func_00377390(Anim2DMgr *mgr, s32 handle, u32 *id, s32 arg3);
+s32 anim2d_mgr_find_free(Anim2DMgr *mgr);
+void anim2d_mgr_load(Anim2DMgr *mgr, s32 handle, u32 *id, s32 arg3);
 void file_queue_add(void *driver, UnkSoundReq *req);
 s32 anim2d_res_on_loaded(UnkSoundReq *req);
 s32 anim2d_res_on_loaded_mark(UnkSoundReq *req);
 void file_queue_get_waiting(void *driver, UnkDriverInfo *info, s32 arg2);
-u32 func_00377310(Anim2DMgr *mgr);
+u32 anim2d_mgr_texture_bytes(Anim2DMgr *mgr);
 s32 anim2d_res_on_loaded_anim(UnkSoundReq *req);
 void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2);
 void func_00371100(Anim2DInst *voice, s32 arg1);
@@ -250,9 +250,9 @@ void image2d_get_corners(void *arg, f32 *out);
 void image2d_set_visible(void *arg, s32 on);
 void image2d_set_flags(void *arg, u32 mask, s32 on);
 void func_00373860(Anim2D *item, s32 on);
-void func_003738B0(Anim2D *item, s32 arg1);
-void func_00373B40(Anim2D *item, u32 mask, s32 on);
-void func_003768F0(Anim2D *item, u32 mask);
+void anim2d_set_sort_key(Anim2D *item, s32 arg1);
+void anim2d_set_flags(Anim2D *item, u32 mask, s32 on);
+void anim2d_start(Anim2D *item, u32 mask);
 void anim2d_inst_apply_key(Anim2DInst *voice, Anim2D *obj, u8 type, UnkKeyArg *arg, f32 value);
 void anim2d_key_apply_unit(Anim2D *obj, Anim2DInst *voice, Layer2DUnit *entry, u8 type, UnkKeyArg *arg,
                    f32 value);
@@ -276,20 +276,20 @@ s32 anim2d_can_acquire_all(Anim2D *item);
 Anim2DInst *anim2d_key_run_res(UnkKey *key, void *target, Anim2DInst *voice);
 Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice);
 Anim2DInst *anim2d_key_run_sub(UnkKey *key, void *target, Anim2DInst *voice);
-s32 func_00376EA0(Anim2D *item, u8 index);
+s32 anim2d_find_inst_id(Anim2D *item, u8 index);
 void func_002B04E0(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0540(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0160(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0210(void *obj, s32 time, s32 mode, f32 target);
 void func_002B0DA0(void *obj, UnkVec4f *target, s32 time, s32 mode);
-void func_003747E0(Anim2D *owner);
+void anim2d_link_insts(Anim2D *owner);
 void image2d_set_color(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
 void layer2d_model_prefix_textures(Layer2DModel *record, s32 arg1);
 extern f32 g_frame_time;
 
 void *operator_new(u32 size);
-Anim2DMgr *func_003771E0(Anim2DMgr *mgr);
-void func_00377260(Anim2DMgr *mgr, s32 flags);
+Anim2DMgr *anim2d_mgr_init(Anim2DMgr *mgr);
+void anim2d_mgr_delete(Anim2DMgr *mgr, s32 flags);
 void anim2d_file_tables_init(Anim2DMgr *mgr);
 
 void anim2d_mgr_create(void);
@@ -351,7 +351,7 @@ static inline void UnkVoice_Destroy(Anim2DInst *voice) {
                 func_00340150(D_005032D0, voice->handle);
                 break;
             case 2:
-                func_003774C0(g_anim2d, voice->handle);
+                anim2d_mgr_free(g_anim2d, voice->handle);
                 break;
             default:
                 return;
@@ -401,7 +401,7 @@ void anim2d_mgr_create(void) {
     if (g_anim2d == NULL) {
         mgr = (Anim2DMgr *)operator_new(sizeof(Anim2DMgr));
         if (mgr != NULL) {
-            mgr = func_003771E0(mgr);
+            mgr = anim2d_mgr_init(mgr);
         }
         g_anim2d = mgr;
         anim2d_file_tables_init(mgr);
@@ -411,7 +411,7 @@ void anim2d_mgr_create(void) {
 /* Deletes the animation manager g_anim2d. */
 void anim2d_mgr_destroy(void) {
     if (g_anim2d != NULL) {
-        func_00377260(g_anim2d, 1);
+        anim2d_mgr_delete(g_anim2d, 1);
     }
     g_anim2d = NULL;
 }
@@ -775,7 +775,7 @@ void anim2d_key_apply_unit(Anim2D *owner, Anim2DInst *voice, Layer2DUnit *entry,
     case 14:
         voice->mode |= 2;
         voice->unk07 = arg->b[0];
-        func_003747E0(owner);
+        anim2d_link_insts(owner);
         break;
     case 15:
         index = arg->b[0];
@@ -868,7 +868,7 @@ void anim2d_key_apply_image(Anim2D *owner, Anim2DInst *voice, UnkBank1Chan *chan
     case 14:
         voice->mode |= 2;
         voice->unk07 = arg->b[0];
-        func_003747E0(owner);
+        anim2d_link_insts(owner);
         break;
     case 15:
         index = arg->b[0];
@@ -885,8 +885,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_apply_image);
 #ifdef NON_MATCHING
 /* Applies a key of type `type` to a kind 2 sound item: 2-6 animate its values towards the
  * argument over `time` frames (6 as an angle in degrees), 8 sets item flags 0x1000000 and
- * 0x2000000, 10 sets the voice's byte 0x06, 14 marks the voice and calls func_003747E0,
- * 15 calls func_003738B0 when the owner's enable byte allows it, 30 and 31 animate the value
+ * 0x2000000, 10 sets the voice's byte 0x06, 14 marks the voice and calls anim2d_link_insts,
+ * 15 calls anim2d_set_sort_key when the owner's enable byte allows it, 30 and 31 animate the value
  * at 0x60 to minus the argument. */
 void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 type,
                    UnkKeyArg *arg, f32 time) {
@@ -915,14 +915,14 @@ void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 ty
         break;
     case 8:
         if (arg->b[0]) {
-            func_00373B40(item, 0x1000000, 1);
+            anim2d_set_flags(item, 0x1000000, 1);
         } else {
-            func_00373B40(item, 0x1000000, 0);
+            anim2d_set_flags(item, 0x1000000, 0);
         }
         if (arg->b[1]) {
-            func_00373B40(item, 0x2000000, 1);
+            anim2d_set_flags(item, 0x2000000, 1);
         } else {
-            func_00373B40(item, 0x2000000, 0);
+            anim2d_set_flags(item, 0x2000000, 0);
         }
         break;
     case 9:
@@ -933,12 +933,12 @@ void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 ty
     case 14:
         voice->mode |= 2;
         voice->unk07 = arg->b[0];
-        func_003747E0(owner);
+        anim2d_link_insts(owner);
         break;
     case 15:
         index = arg->b[0];
         if (index >= 0 && index < owner->enableCount && owner->enabled[index]) {
-            func_003738B0(item, index);
+            anim2d_set_sort_key(item, index);
         }
         break;
     case 30:
@@ -1065,7 +1065,7 @@ s32 anim2d_res_texture_bytes(Anim2DRes *sound, s32 arg1) {
         return image2d_texture_bytes(&D_005032D0[handle].chan);
     case 2:
         if (arg1 == 0) {
-            return func_003764C0(g_anim2d->items[handle], 0);
+            return anim2d_texture_bytes(g_anim2d->items[handle], 0);
         }
         break;
     }
@@ -1099,7 +1099,7 @@ inline void anim2d_res_release(Anim2DRes *sound) {
             func_00340150(D_005032D0, handle);
             break;
         case 2:
-            func_003774C0(g_anim2d, handle);
+            anim2d_mgr_free(g_anim2d, handle);
             break;
         }
     }
@@ -1162,11 +1162,11 @@ inline s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 arg2) {
     if (sound->handle.index != 0xFFFF) {
         return 0;
     }
-    handle = func_00377530(g_anim2d);
+    handle = anim2d_mgr_find_free(g_anim2d);
     if (handle < 0) {
         return 0;
     }
-    func_00377390(g_anim2d, handle, id, arg2);
+    anim2d_mgr_load(g_anim2d, handle, id, arg2);
     sound->kind = 2;
     sound->handle.index = handle;
     return 1;
@@ -1284,7 +1284,7 @@ void func_00371100(Anim2DInst *voice, s32 arg1) {
             store_s32(D_005032D0[handle].chan.unk78, arg1);
             break;
         case 2:
-            func_003738B0(g_anim2d->items[handle], arg1);
+            anim2d_set_sort_key(g_anim2d->items[handle], arg1);
             break;
         }
     }
@@ -1381,14 +1381,14 @@ s32 anim2d_inst_create_anim(Anim2DInst *voice, Anim2DRes *sound) {
     switch (sound->kind) {
     case 2:
         data = g_anim2d->items[sound->handle.index]->unkDC;
-        handle = func_00377530(g_anim2d);
+        handle = anim2d_mgr_find_free(g_anim2d);
         if (handle < 0) {
             return 0;
         }
-        func_00377390(g_anim2d, handle, &data, 0);
-        func_00373B40(g_anim2d->items[handle], 0x80800000, 1);
+        anim2d_mgr_load(g_anim2d, handle, &data, 0);
+        anim2d_set_flags(g_anim2d->items[handle], 0x80800000, 1);
         func_00373860(g_anim2d->items[handle], 1);
-        func_003768F0(g_anim2d->items[handle], 0x10000);
+        anim2d_start(g_anim2d->items[handle], 0x10000);
         break;
     default:
         return 1;
@@ -1726,7 +1726,7 @@ Anim2DInst *anim2d_key_run_res(UnkKey *key, void *target, Anim2DInst *voice) {
         if (key->arg.b[0] == 0xFF) {
             return anim2d_key_run_group(key, item, voice);
         }
-        if (!(item->flags & 0x20000000) || !func_00376EA0(item, key->unk05)) {
+        if (!(item->flags & 0x20000000) || !anim2d_find_inst_id(item, key->unk05)) {
             sound = &item->sounds[key->arg.b[0]];
             if (!(item->flags & 0x8000)) {
                 if (!anim2d_res_acquire(sound, 0)) {
@@ -1803,7 +1803,7 @@ Anim2DInst *anim2d_key_run_group(UnkKey *key, void *target, Anim2DInst *voice) {
         item->flags |= 0x800;
         break;
     case 1:
-        if (!(item->flags & 0x20000000) || !func_00376EA0(item, key->unk05)) {
+        if (!(item->flags & 0x20000000) || !anim2d_find_inst_id(item, key->unk05)) {
             group = &item->groups[key->arg.b[1]];
             if (!(item->flags & 0x8000)) {
                 for (i = 0; i < group->count; i++) {
@@ -1892,7 +1892,7 @@ Anim2DInst *anim2d_key_run_sub(UnkKey *key, void *target, Anim2DInst *voice) {
         item->flags |= 0x800;
         break;
     case 1:
-        if ((item->flags & 0x20000000) && func_00376EA0(item, key->unk05)) {
+        if ((item->flags & 0x20000000) && anim2d_find_inst_id(item, key->unk05)) {
             break;
         }
         sound = &item->subs[key->arg.b[0]];
@@ -1948,7 +1948,7 @@ s32 anim2d_res_on_loaded(UnkSoundReq *req) {
     if (info.priority < req->priority) {
         return -1;
     }
-    if (req->size + func_00377310(g_anim2d) >= 0x200000) {
+    if (req->size + anim2d_mgr_texture_bytes(g_anim2d) >= 0x200000) {
         return -1;
     }
     return anim2d_res_create_2d(sound, &id, req->unk0C) ? 1 : -1;
@@ -1967,7 +1967,7 @@ s32 anim2d_res_on_loaded_mark(UnkSoundReq *req) {
     file_queue_get_waiting(g_file_queue, &info, 0);
     if (info.priority < req->priority) {
         result = -1;
-    } else if (req->size + func_00377310(g_anim2d) >= 0x200000) {
+    } else if (req->size + anim2d_mgr_texture_bytes(g_anim2d) >= 0x200000) {
         result = -1;
     } else {
         if (!anim2d_res_create_2d(sound, &id, req->unk0C)) {

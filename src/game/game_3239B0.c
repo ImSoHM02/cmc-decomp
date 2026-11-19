@@ -220,7 +220,7 @@ void func_003240D0(UnkEffect *effect);
 void func_002B0870(void *pose, igVec4f *angles, s32 arg2, s32 arg3);
 void func_002B03F0(void *pose, igVec4f *pos, s32 arg2, s32 arg3);
 igVec4f *func_002B0730(UnkTransform *pose);
-void func_003777F0(UnkActor *actor);
+void actor_sync_entry(UnkActor *actor);
 s32 actor_resolve_code(s32 code, s32 start);
 void __ct__7IntListFv(void *p);
 void __dt__7IntListFv(void *p, s32 flags);
@@ -1260,7 +1260,7 @@ void func_0032A6F0(UnkActor *actor, igVec3f *pos, f32 angle) {
         actor->cur.scale.y = scale;
         actor->cur.scale.z = actor->cur.scale.x;
         actor->cur.scale.w = 1.0f;
-        func_003777F0(actor);
+        actor_sync_entry(actor);
     }
 }
 
@@ -1286,7 +1286,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_0032ACF0);
 
 extern "C" {
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
-void func_00377DB0(UnkActor *actor, s32 slot);
+void actor_clip_slot_clear(UnkActor *actor, s32 slot);
 void actor_effect_remove(UnkActor *actor, s32 slot, s32 index);
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 }
@@ -1329,7 +1329,7 @@ void func_0032B020(UnkActor *actor, s32 slot) {
             break;
         }
     }
-    func_00377DB0(actor, slot);
+    actor_clip_slot_clear(actor, slot);
     for (i = 0; i < 8; i++) {
         if (ids[i] != 0xFF) {
             stage_entry_stop_chain(g_stage, ids[i]);

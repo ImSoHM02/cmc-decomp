@@ -76,19 +76,19 @@ void __dl__FPv(void *p);
 void __ct__11igMatrix44fFv(void *p);
 void func_002D7760(void);
 s32 func_0032A6F0(UnkActor *actor);
-s32 func_00377B20(UnkActor *actor);
+s32 actor_cell_index(UnkActor *actor);
 void func_00338EA0(StageEntry *entry, u8 on);
 void func_002AFF50(UnkActor *actor, f32 *color, s32 arg2, s32 arg3);
 s32 intlist_get(void *list, s32 arg1);
 s32 actor_clip_owner(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void stage_entry_stop_chain(Stage *stage, u16 entry);
-void func_00377DB0(UnkActor *actor, s32 index);
+void actor_clip_slot_clear(UnkActor *actor, s32 index);
 void stage_entry_stop(Stage *stage, s32 id);
 void __dt__7IntNodeFv(void *object, s32 arg1);
 void __ct__7IntListFv(void *ref);
 void func_00378090(UnkActor *actor);
-void func_003777F0(UnkActor *actor);
+void actor_sync_entry(UnkActor *actor);
 void func_00396B30(void);
 s32 func_002B13B0(UnkActor *actor);
 s32 anim_find_in_range(u32 start, u32 end);
@@ -429,7 +429,7 @@ s32 func_0032D150(UnkActor *actor, s32 arg1) {
     s32 cell;
 
     func_0032C6C0(arg1);
-    cell = func_00377B20(actor);
+    cell = actor_cell_index(actor);
     return g_board->cells[cell].kind;
 }
 #else
@@ -588,7 +588,7 @@ s32 func_0032D6E0(void) {
 #ifdef NON_MATCHING
 s32 actor_step_to_free_cell(u8 slot, f32 range) {
     UnkActor *actor = &g_board_actors[slot];
-    s32 cell = func_00377B20(actor);
+    s32 cell = actor_cell_index(actor);
     UnkVec4 pos;
     UnkVec4 target;
     Board *board;
@@ -743,7 +743,7 @@ void actor_remove(u8 slot) {
             stage_entry_stop_chain(g_stage, actor->entry);
             for (i = 0; i < 4; i++) {
                 if (actor->unk108[i] != NULL) {
-                    func_00377DB0(actor, i);
+                    actor_clip_slot_clear(actor, i);
                 }
             }
             for (i = 0; i < 8; i++) {
@@ -847,7 +847,7 @@ s32 actor_resolve_special(s32 code) {
     case 0xF8:
         return g_selected_actor;
     case 0xF6:
-        return func_002DF2F0(g_event_windows, 0xFF);
+        return script_thread_get_owner(g_script_threads, 0xFF);
     case 0xEB:
     case 0xEC:
     case 0xED:
@@ -908,7 +908,7 @@ s32 func_0032E430(void) {
 }
 
 /* Per-frame update of the actors: the float (actors_update_float), then for each active actor that
- * is not frozen (0x8000) func_00378090, the copy of the transform to 0x80 and func_003777F0;
+ * is not frozen (0x8000) func_00378090, the copy of the transform to 0x80 and actor_sync_entry;
  * then func_00396B30 when there is a board. */
 #ifdef NON_MATCHING
 void actors_update(void) {
@@ -922,7 +922,7 @@ void actors_update(void) {
             func_00378090(actor);
             actor->prev = actor->cur;
             actor->prev.flags |= 3;
-            func_003777F0(actor);
+            actor_sync_entry(actor);
         }
     }
     if (g_board != NULL) {

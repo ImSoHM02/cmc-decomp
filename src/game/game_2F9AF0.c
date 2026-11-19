@@ -135,7 +135,7 @@ s32 script_op_msg(void) {
 #ifdef NON_MATCHING
 /* Two-step opcode (step D_0048FD90): loads message file op[3..2] of group op[1] and gives it to
  * the message table as page op[0] & 0x7F. A file number with bit 15 set is relative to
- * D_0048FF24. Skipped when bit 5 of D_00493371 is set. */
+ * g_script_file_id. Skipped when bit 5 of D_00493371 is set. */
 s32 script_op_msg_load_group(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 page = op[0] & 0x7F;

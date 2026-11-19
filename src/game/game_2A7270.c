@@ -996,7 +996,7 @@ extern void *g_stage;
 extern void *D_005032D0;
 extern void *g_battle_mgr;
 extern void *g_layer2d;
-void func_003776C0(void *p);
+void anim2d_mgr_update(void *p);
 void func_002B4A40(void *p);
 void func_003794F0(void *p);
 void stage_update(void *p);
@@ -1011,7 +1011,7 @@ void scene_lights_update(void);
  * has bits other than 0x20, flags bit 16 is clear (func_002A9B80) and unk185BF is 0. */
 extern "C" void game_systems_update(void) {
     if (g_anim2d != NULL) {
-        func_003776C0(g_anim2d);
+        anim2d_mgr_update(g_anim2d);
     }
     if (g_camera_nodes != NULL) {
         func_002B4A40(g_camera_nodes);

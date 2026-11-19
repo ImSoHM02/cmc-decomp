@@ -20,7 +20,7 @@ typedef struct UnkPair {
     u32 v[2];
 } UnkPair;
 
-/* A board cell's coordinates (func_00377AD0). */
+/* A board cell's coordinates (board_cell_from_pos). */
 typedef struct UnkShort3 {
     u16 x;
     u16 z;
@@ -76,7 +76,7 @@ extern u8 D_005098F1;
 extern u8 D_005098F2;
 s32 func_0032D6E0(void);
 s32 actor_step_to_free_cell(u8 slot, f32 range);
-s32 func_002DE550(s32 n);
+s32 script_jump_switch(s32 n);
 extern u16 D_00486652;
 extern u16 D_004FE920;
 extern u16 D_004FE922;
@@ -100,7 +100,7 @@ extern UnkVec3f D_00493830[2];
 extern s8 D_004937F0;
 extern s8 D_00493820;
 extern s8 D_00493848;
-void func_00377AD0(UnkShort3 *out, void *pos);
+void board_cell_from_pos(UnkShort3 *out, void *pos);
 s32 func_002B17D0(s32 a, s32 b, s32 c);
 s32 func_002B1F30(s32 handle);
 u8 *func_002B1EA0(s32 index);
@@ -117,7 +117,7 @@ s32 flag_get_number(u16 start, u16 count);
 s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_in_attack(UnkActor *actor);
 s32 actor_is_visible(UnkActor *actor);
-s32 func_002DE7A0(u8 slot, s32 size);
+s32 script_vars_alloc(u8 slot, s32 size);
 void *memset(void *dst, s32 value, u32 size);
 void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
@@ -649,7 +649,7 @@ s32 script_op_415750_15(void) {
     case 11:
     case 12:
     case 13:
-        return func_002DE550(g_script_data.step - 10);
+        return script_jump_switch(g_script_data.step - 10);
     }
     return 0x80;
 }
@@ -670,7 +670,7 @@ s32 script_op_415750_16(void) {
     op = g_script_data.code + g_script_data.pos;
     kinds = op[0];
     mode = op[1];
-    list = (u8 *)func_002DE7A0(0, 0x20);
+    list = (u8 *)script_vars_alloc(0, 0x20);
 
     memset(list, 0xFF, 0x20);
     for (i = 0; i < 32; i++) {
@@ -690,7 +690,7 @@ s32 script_op_415750_16(void) {
     }
     qsort(list, 0x20, 1, modes.v[mode]);
     g_script_vars[1] = 0;
-    func_002DE720(1);
+    script_vars_switch(1);
     g_script_data.pos += 2;
     return 1;
 }
@@ -750,7 +750,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D5220);
 #endif
 
 s32 script_op_415750_17(void) {
-    func_002DE720(-1);
+    script_vars_switch(-1);
     {
         s32 *regs = g_script_vars;
         u8 *data = (u8 *)regs[0];
@@ -759,20 +759,20 @@ s32 script_op_415750_17(void) {
         u8 value;
 
         if (index >= 0x20 || (value = data[index]) == 0xFF) {
-            func_002DE720(1);
+            script_vars_switch(1);
             return script_jump_table(0, 2);
         }
         D_00503230.selected = value;
         *pos += 1;
-        func_002DE720(1);
+        script_vars_switch(1);
     }
     g_script_data.pos += 2;
     return 1;
 }
 
 s32 script_op_415750_18(void) {
-    func_002DE720(-1);
-    func_002DE600(3);
+    script_vars_switch(-1);
+    script_vars_reset(3);
     return 1;
 }
 
@@ -840,11 +840,11 @@ s32 script_op_415750_21(void) {
                     s32 dz;
                     s32 dist;
 
-                    func_00377AD0(&a, actor);
-                    func_00377AD0(&b, other);
+                    board_cell_from_pos(&a, actor);
+                    board_cell_from_pos(&b, other);
                     dx = a.x - b.x;
-                    func_00377AD0(&c, actor);
-                    func_00377AD0(&d, other);
+                    board_cell_from_pos(&c, actor);
+                    board_cell_from_pos(&d, other);
                     dz = c.z - d.z;
                     if (dx < 0) {
                         dx = -dx;

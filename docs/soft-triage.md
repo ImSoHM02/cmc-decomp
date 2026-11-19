@@ -45,7 +45,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `cam_anim_get_view` | leftover `a4` at `func_003170D0` | fine | `func_003170D0` never reads `t0`; its callback `camera_search_found` takes two arguments. |
 | `entry_place_between` | stack addresses; four stack stores | fine | `dir` at another slot; the four differences and `dir.v[1] = 0` are the game's, operand for operand. |
 | `entry_place_at_camera` | stack; spill of `a0`; lost track | fine | The whole body read: same offsets, `scale`, and the normalise inlined. |
-| `script_op_4158D8_0`, `script_op_4158D8_1` | stack bytes | fine | `from` and `to` swap slots; saturation the same. |
+| `script_op_actor_fade_color`, `script_op_4158D8_1` | stack bytes | fine | `from` and `to` swap slots; saturation the same. |
 | `script_op_4162D0_17` | stack bytes against a word | fine | Ours copies the colour as a word, then sets `a`; the game copies four bytes. |
 | `track_set_alpha` | stack `sw` against `sb` | fine | The callee reads one byte (type 1) at that address: the low byte of `alpha` either way. |
 | `script_op_fog_off` | `sq` against four floats | fine | 16 bytes of `D_00493650`. |

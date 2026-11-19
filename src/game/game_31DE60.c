@@ -216,7 +216,7 @@ void func_002AFD20(void *pose);
 void *mem_alloc_zeroed(void *owner, s32 arg1, u32 size, s32 align);
 void func_0014F610(void *p);
 void image2d_draw(void *object);
-void func_00376150(void *object);
+void anim2d_draw(void *object);
 void layer2d_draw_wave_unit(Layer2DUnit *unit);
 
 void func_00161B00(void *list, void *item);
@@ -1201,7 +1201,7 @@ void scene_draw_object_lists(UnkScene *scene) {
             case 4:
                 break;
             case 5:
-                func_00376150(cmd->user);
+                anim2d_draw(cmd->user);
                 break;
             }
         }

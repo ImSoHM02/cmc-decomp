@@ -101,7 +101,7 @@ extern "C" {
 extern s32 (*jtbl_00415F00[])(void);
 extern UnkBoard2E7 *g_board;
 
-s32 func_002DE550(s32 n);
+s32 script_jump_switch(s32 n);
 /* The flag setters take an int here (signed compares, no truncation at the call). */
 void flag_set(s32 flag);
 void flag_clear(s32 flag);
@@ -149,7 +149,7 @@ s32 script_op_415ED0_2(void) {
 
 extern "C" {
 extern u16 D_00486652;
-extern u16 D_0048FF24;
+extern u16 g_script_file_id;
 extern u8 D_0048FF2A;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 UnkBattleObj *func_00305BF0(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
@@ -231,7 +231,7 @@ extern "C" s32 script_op_script_select(void) {
             script = 0;
         }
         if (D_00486652 & 0x4000) {
-            D_0048FF24 = file;
+            g_script_file_id = file;
             D_0048FF2A = file - 1;
             scene_light_fade(0, 10);
             g_script_data.step++;
@@ -1953,10 +1953,10 @@ extern "C" s32 D_0049BB40;
 extern "C" s32 D_0049BB48;
 extern "C" s8 D_0049BB50;
 extern "C" u16 D_0048FF4E[];
-extern "C" u16 D_0048FF24;
+extern "C" u16 g_script_file_id;
 
-/* Multi-step opcode (g_script_data.step): loads message file D_0048FF24 of group 4 from the
- * script's buffer, then file D_0048FF24 + 0x10 of group 0xE as message page 0x10, then the files
+/* Multi-step opcode (g_script_data.step): loads message file g_script_file_id of group 4 from the
+ * script's buffer, then file g_script_file_id + 0x10 of group 0xE as message page 0x10, then the files
  * D_0048FF4E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10. */
 extern "C" s32 script_op_msg_load_files(void) {
     void *data;
@@ -1968,7 +1968,7 @@ extern "C" s32 script_op_msg_load_files(void) {
     }
     switch (g_script_data.step) {
     case 0:
-        D_0049BB40 = func_002B17D0((s32)g_script_data.buf0, 4, D_0048FF24);
+        D_0049BB40 = func_002B17D0((s32)g_script_data.buf0, 4, g_script_file_id);
         if (D_0049BB40 != -1) {
             g_script_data.step++;
         }
@@ -1980,15 +1980,15 @@ extern "C" s32 script_op_msg_load_files(void) {
         break;
     case 2:
         D_0049BB48 = 0x10;
-        D_0049BB40 = func_002B17D0(0, 0xE, (u16)(D_0048FF24 + 0x10));
+        D_0049BB40 = func_002B17D0(0, 0xE, (u16)(g_script_file_id + 0x10));
         g_script_data.step++;
         break;
     case 3:
         if (func_002B1F30(D_0049BB40)) {
             data = func_002B1EA0(D_0049BB40);
-            size = func_002B16C0(0xE, D_0048FF24 + 0x10);
+            size = func_002B16C0(0xE, g_script_file_id + 0x10);
             UnkMsgKey key;
-            key.value = (0xE << 16) | (D_0048FF24 + 0x10);
+            key.value = (0xE << 16) | (g_script_file_id + 0x10);
             msg_group_load(g_battle_mgr->msgs, D_0049BB48, data, size, key);
             g_script_data.step++;
         }
@@ -2068,14 +2068,14 @@ extern "C" s32 script_op_context_restore(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_context_restore);
 #endif
 
-/* Script opcode: copies the battle state's unk146 to g_board->unk44 and calls func_002DE550
+/* Script opcode: copies the battle state's unk146 to g_board->unk44 and calls script_jump_switch
  * with 0 when the round is 0xFE, else 1 (meaning of either not known). */
 extern "C" void script_op_415F80_21(void) {
     g_board->unk44 = g_battle_state.vars.unk146;
     if (g_battle_state.vars.round == 0xFE) {
-        func_002DE550(0);
+        script_jump_switch(0);
     } else {
-        func_002DE550(1);
+        script_jump_switch(1);
     }
 }
 
@@ -2238,11 +2238,11 @@ extern "C" s32 script_op_415F80_29(void) {
 }
 
 /* Script opcode: when game number 0x445 (2 bits) is 3 and the first saved battle block's
- * unk158 equals the live one, returns func_002DE550(0); otherwise skips its 2 operand bytes
+ * unk158 equals the live one, returns script_jump_switch(0); otherwise skips its 2 operand bytes
  * and returns 1. */
 extern "C" s32 script_op_415F80_30(void) {
     if ((u16)flag_get_number(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
-        return func_002DE550(0);
+        return script_jump_switch(0);
     }
     g_script_data.pos += 2;
     return 1;

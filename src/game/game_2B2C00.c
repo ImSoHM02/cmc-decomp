@@ -1249,7 +1249,7 @@ extern "C" void func_002B6B30(void) {
     game_systems_create();
     func_002FDDB0();
     script_start(0);
-    func_002DE600(0);
+    script_vars_reset(0);
     func_00326DF0();
     actors_init();
     board_recreate();

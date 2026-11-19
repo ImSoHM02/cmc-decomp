@@ -175,7 +175,7 @@ typedef struct UnkDuelist {
 typedef struct UnkBattleVars {
     /* 0x0000 */ s32 unk0; /* kept over a restored save (script_op_context_restore) */
     /* 0x0004 */ u8 flags[0x140]; /* the game flags 0-0x9FF, one bit each (g_game_flags; game_317E20) */
-    /* 0x0144 */ u16 unk144; /* a message file base (split name D_0048FF24) */
+    /* 0x0144 */ u16 unk144; /* a message file base (split name g_script_file_id) */
     /* 0x0146 */ u16 unk146;
     /* 0x0148 */ u8 stage;
     /* 0x0149 */ u8 unk149;

@@ -112,7 +112,7 @@ extern "C" {
 
 extern UnkBank *D_005032D0;
 extern Anim2DMgr *g_anim2d;
-void func_003774C0(Anim2DMgr *mgr, s32 index);
+void anim2d_mgr_free(Anim2DMgr *mgr, s32 index);
 
 void image2d_set_visible(UnkBankEntry *entry, s32 value);
 void image2d_set_level(UnkBankEntry *entry, u16 value);
@@ -1052,7 +1052,7 @@ s32 script_op_anim2d_free(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = op[0];
     if (g_anim2d->items[index] != NULL ? true : false) {
-        func_003774C0(g_anim2d, index);
+        anim2d_mgr_free(g_anim2d, index);
     }
     g_script_data.pos += 1;
     return 1;

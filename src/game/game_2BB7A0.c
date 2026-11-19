@@ -70,13 +70,13 @@ s32 func_0036CED0(void);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 s32 func_00340270(UnkBankView *bank, s32 key);
 void func_00373860(Anim2D *item, s32 on);
-void func_00373890(Anim2D *item, u8 value);
-void func_003738B0(Anim2D *item, u8 value);
-void func_00373B40(Anim2D *item, u32 bits, s32 mode);
+void anim2d_set_layer(Anim2D *item, u8 value);
+void anim2d_set_sort_key(Anim2D *item, u8 value);
+void anim2d_set_flags(Anim2D *item, u32 bits, s32 mode);
 void func_00375A80(Anim2D *item, s32 arg);
 s32 func_00377660(Anim2DMgr *mgr);
 s32 func_00377690(Anim2DMgr *mgr);
-void func_003768F0(Anim2D *item, s32 flag);
+void anim2d_start(Anim2D *item, s32 flag);
 void cam_set_focus_actors(u8 arg);
 void func_0036CD80(s8 arg);
 void func_0036D760(u8 arg0, s16 arg1, u8 arg2);
@@ -101,7 +101,7 @@ s32 script_op_415300_16(void); s32 script_op_415300_17(void); s32 script_op_4153
 
 }
 
-/* Starts animation op[0] unless text is skipped: func_003768F0 with 0x8000, then func_00373860
+/* Starts animation op[0] unless text is skipped: anim2d_start with 0x8000, then func_00373860
  * sets its flag 2 (what 0x8000 does there is not known yet). */
 #ifdef NON_MATCHING
 s32 script_op_anim2d_start(void) {
@@ -111,7 +111,7 @@ s32 script_op_anim2d_start(void) {
         return 1;
     }
     if (g_anim2d->items[index] != NULL ? true : false) {
-        func_003768F0(g_anim2d->items[index], 0x8000);
+        anim2d_start(g_anim2d->items[index], 0x8000);
         func_00373860(g_anim2d->items[index], 1);
     }
     g_script_data.pos += 1;
@@ -167,7 +167,7 @@ s32 script_op_415250_7(void) {
 
 s32 script_op_415250_8(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_00373B40(g_anim2d->items[op[0]], (u16)(op[1] | (op[2] << 8)) << 16, (s8)op[3]);
+    anim2d_set_flags(g_anim2d->items[op[0]], (u16)(op[1] | (op[2] << 8)) << 16, (s8)op[3]);
     g_script_data.pos += 4;
     return 1;
 }
@@ -240,14 +240,14 @@ s32 script_op_415250_12(void) {
 
 s32 script_op_415250_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_003738B0(g_anim2d->items[op[0]], op[1]);
+    anim2d_set_sort_key(g_anim2d->items[op[0]], op[1]);
     g_script_data.pos += 2;
     return 1;
 }
 
 s32 script_op_415250_14(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    func_00373890(g_anim2d->items[op[0]], op[1]);
+    anim2d_set_layer(g_anim2d->items[op[0]], op[1]);
     g_script_data.pos += 2;
     return 1;
 }
