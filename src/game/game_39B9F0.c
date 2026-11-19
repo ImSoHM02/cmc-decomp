@@ -225,6 +225,7 @@ s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_4243C0
 
 }
 
+/* Sets the level and byte 3 of battle card slot `index` when the slot is in use; returns `index`. */
 s32 func_0039B9F0(s32 index, s32 arg1, s32 level, u8 arg3) {
     if (D_0048FF78[(u8)index].flags & 1) {
         ((UnkBattleCardBits *)&g_battle_state.cards[(u8)index])->word.level = level;
@@ -282,6 +283,9 @@ extern u8 D_00505200;
 void func_00306350(UnkBattleObj *obj);
 }
 
+/* Script opcode: edits a player's points (word 0x0, or the word 0x2 above it with 0x800 held)
+ * with the pad, keeping the points at most the word at 0x2; 0x6000 restores the saved player
+ * (D_00505200) and jumps by op[0..1] (docs/game-engine.md, pad-driven value setters). */
 s32 script_op_424320_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 side = op[2];
@@ -698,6 +702,8 @@ s32 script_op_424320_24(void) {
     return 1;
 }
 
+/* Script opcode: while game flag 0x4DD is set, returns from a called script (pops g_script_data's
+ * code stack and restarts at position 0), or starts script 2 when the stack is empty. Returns 1. */
 s32 script_op_424320_25(void) {
     if (flag_test(0x4DD)) {
         if (g_script_data.depth == 0) {
@@ -736,6 +742,9 @@ u16 flag_get_number(u16 first, u16 count);
 extern f32 g_frame_time;
 extern UnkLevelRec D_00417640[];
 }
+/* Runs the turn timer of the player whose turn it is (docs/game-engine.md, the player record):
+ * counts the float at 0x18 up by the frame time and, at each period from D_00417640, raises the
+ * count at 0x15 up to its limit, then sets bit 1 of 0x1C. */
 #ifdef NON_MATCHING
 void func_0039F910(void) {
     u8 side = g_battle_state.vars.side;
@@ -923,6 +932,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4640);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4780);
 
+/* True when (x, y) lies inside the rectangle, edges included. */
 #ifdef NON_MATCHING
 s32 func_003A4A20(UnkByteRect *rect, s32 x, s32 y) {
     if (x < rect->left) {
@@ -959,6 +969,7 @@ void func_003A4AE0(UnkActorSave *save) {
     save->hp = D_00502EE0->hp;
 }
 
+/* Clears the whole 0x108-byte hit area and returns it. */
 UnkHitArea *func_003A4B00(UnkHitArea *area) {
     memset(area, 0, 0x108);
     return area;
@@ -1062,6 +1073,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EA0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EF0);
 
+/* Sets up a hit area: the rectangle, the count in unk08 and unk0A, the list and unk30 cleared.
+ * Returns the area. */
 UnkHitArea *func_003A4FC0(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count) {
     area->left = left;
     area->top = top;

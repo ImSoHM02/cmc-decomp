@@ -2648,3 +2648,44 @@ Board.unk45@game_2BFB00	cameraMode	field	fieldren1	read4: as BoardView.cameraMod
 Board.unk46@game_2BFB00	nextCameraMode	field	fieldren1	read4: as BoardView.nextCameraMode 0x46
 Board.unk46@game_2CB350	nextCameraMode	field	fieldren1	read4: as BoardView.nextCameraMode 0x46
 Board.unkD8@game_2CB350	entrySlot	field	fieldren1	read4: the board's own stage entry, -1 when none (BoardView.entrySlot 0xD8)
+# read16, 2026-11-20
+func_0038C470	card_data_get	function	read16	returns &D_00417800[index] for card ids 0..312, else NULL; proposed Card_getBase
+D_00417800	g_card_data	data	read16	313 records of 0x1C bytes indexed by card id: element (func_0038D180), cost (func_00391660)
+UnkCardBase	CardData	type	read16	the record of g_card_data (D_00417800), one per card id
+func_0038D180	actor_set_card	function	read16	stores the card id in info, element from the card data, recomputes stats, fills HP by mode; proposed Actor_setCard
+func_0038D3B0	actor_clamp_stats	function	read16	raises stats to minimums 10/1/20 and caps info HP unk08 at unk138; proposed Actor_clampStats
+func_0038DE80	actor_element_bonus	function	read16	scale * D_004206D0[id][side] (or func_0036AA20 with the board), 0 for a matching effect element
+func_003915E0	actor_effect_start	function	read16	sets the effect values info 0x16-0x1D and the counter 0x1C (2 * e) that func_00391620 counts down
+func_00391620	actor_effect_tick	function	read16	counts info 0x1C down, clears the effect kind 0x18 at 0; steps 37/38 of jtbl_004243C0
+func_00390F30	actor_effect_apply	function	read16	applies the effect kind 0x18 / amount 0x1A to the actor's stats while the counter 0x1C is non-zero
+func_00391510	actor_level_reached	function	read16	info level >= the card record's minLevel (D_0041AB90) or game flag 0x464
+func_00391660	actor_can_pay_cost	function	read16	player points (D_004906A8) >= g_card_data cost, with info bit 3 of 0x10 set (role of that bit unknown)
+func_00393150	actor_can_evolve	function	read16	gamefresh12's reading: evolve bit clear, level reached (or flag 0x464), card type 4 and its count
+func_00393370	actor_cell_rule_result	function	read16	result id of the first D_00423CA0 rule for the actor's card met by level and per-side cell counts, else -1
+D_00423CA0	g_card_cell_rules	data	read16	19 rules of 0x14 bytes: card id, result id, level, per-side cell minimums (func_00393370, func_00393540)
+UnkCellRule	CardCellRule	type	read16	the record of D_00423CA0
+func_00393A00	actor_set_level	function	read16	info level = level clamped to 1..9; proposed Actor_setLevel
+func_00393B60	battle_card_parts_missing	function	read16	true when any of the card's five 0xF08 part records lacks bit 0, live or saved copy by flag 0x445
+func_0039AFA0	actor_add_exp	function	read16	adds amount (min 1) to 0x15C capped at 100 below level 9, else 0; proposed Actor_addExp
+func_00399DE0	battle_effect_damage_list	function	read16	type-1 card record: per target, power 0x168 (shared for form 3, battle_attack_calc for form 4) capped at target HP
+func_0039A180	battle_effect_heal_list	function	read16	type-2 card record: per target, power 0x168 (shared for form 3) capped at max HP 0x138 minus info HP 0x08
+func_0039B390	battle_card_add	function	read16	fills a free slot of D_0048FF78 (flags 1, id, level) and takes an item record for it (func_0039B4A0)
+func_0039B130	battle_card_remove	function	read16	frees the slot's item record (func_0039B190) and clears the slot's flags; pairs with func_0039B390 in script_op_424660_25/32
+func_0039B190	battle_item_free	function	read16	clears present on item record index (live or saved copy by flag 0x445) and frees its part record
+func_0039B2B0	battle_part_free	function	read16	clears present on part record index (live or saved copy by flag 0x445)
+func_0039B4A0	battle_item_take	function	read16	takes the first free of the 50 item records for a card and a part record for it; gamefresh10's reading
+func_0039B770	battle_part_take	function	read16	takes the first free of a card's five part records, 5 when all are taken; gamefresh10's reading
+func_0039B9F0	battle_card_set_level	function	read16	sets level and byte 3 of an in-use D_0048FF78 slot, as func_0039B390 fills them
+func_0039F910	battle_player_timer_update	function	read16	grows the active player's float 0x18 by g_frame_time and steps the count 0x15 per D_00417640 period (gamefresh3)
+func_00396DE0	actors_clear_marks	function	read16	every actor: info 0x11 bit 2 cleared with the colour restored over 30 frames, func_003916E0(actor, 0), bit 1 cleared; called by script_next_player
+script_op_424320_25	script_op_return	function	read16	under flag 0x4DD pops g_script_data.stack[--depth] into code with pos 0, or script_start(2) at depth 0
+script_op_424320_6	script_op_item_pick	function	read16	pad steps D_00504054 through card ids 0..0x114; 0x4000 stores it in the first free item record and jumps
+script_op_424320_2	script_op_pad_edit_points	function	read16	pad adds/takes 1 or 10 on a player's points D_004906A8 (or its cap at 0x2 with 0x800), clamps, jumps on 0x6000 (gamefresh9)
+func_00393540	actor_cell_rule_met	function	read16	true when a D_00423CA0 rule for the actor's card is met (level, func_00393B60 on its result, per-side cell counts; flag 0x4A6 overrides)
+func_00396F00	actor_card_mask_allows	function	read16	true when the card record's mask (D_0041AB90 byte 3) is 0 or has the bit of other->unk136
+func_003A4A20	byte_rect_contains	function	read16	left <= x <= right and top <= y <= bottom on an UnkByteRect
+func_003A4B00	hit_area_clear	function	read16	memset of the 0x108-byte UnkHitArea, returns it
+func_003A4FC0	hit_area_init	function	read16	stores the rectangle and the count twice, clears the list at 0x0C and 0x30; returns the area
+func_00396AC0	actor_can_act	function	read16	live actor, info 0x11 bit 0 clear and its player's points >= actor 0x140; func_00396850 dims the actors it refuses (reading of bit 0 and 0x140 as acted/cost is a guess)
+func_00396850	actor_dim_if_cannot_act	function	read16	when func_00396AC0 refuses a live actor: info 0x11 bit 2 set and its entry coloured 0x0F grey over arg1 frames; func_00396DE0 undoes it
+func_0039A4C0	battle_effect_defeats_any	function	read16	type-1 card record: true when its damage (as battle_effect_damage_list) reaches the HP of a listed actor of the other side
