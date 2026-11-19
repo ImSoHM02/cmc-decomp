@@ -2550,3 +2550,4 @@ UnkBitset@game_33D360	Bitset	type	read15	count, bits allocated (count + 7) / 8 (
 func_0033D730	image2d_rect_init	function	read15	the constructor func_0033ED40/func_0033F3A0 pass to the array new (func_001003A0); resets through func_0033D810
 func_00339030	actor_show_part	function	read15	func_003396E0 calls it for each set bit of 0xFE (read4: board_show_part)
 func_003391A0	actor_hide_part	function	read15	func_003396E0 calls it for each clear bit of 0xFE (read4: board_hide_part)
+UnkSingleton@game_337FF0	Image2DBank	type	read15	the 0x102C-byte singleton D_005032D0: base, 24 image2d slots and a pointer to each (func_0033C4A0)
