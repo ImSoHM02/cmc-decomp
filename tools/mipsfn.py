@@ -2326,14 +2326,55 @@ def anon_label_key(sym, elf):
     return "@" + data.hex()
 
 
+_CANON_ROWS = None
+
+
+def canon_names(text):
+    """Text with renamed symbols mapped back to their first names (config/renames.tsv,
+    newest row first, repeated for chains), so that a known finding's fingerprint stays
+    the same when tools/rename.py renames a symbol it names."""
+    global _CANON_ROWS
+    if _CANON_ROWS is None:
+        _CANON_ROWS = ()
+        try:
+            import sys
+            sys.path.insert(0, str(ROOT / "tools"))
+            import rename
+            rows = [r for r in rename.load_rows() if r.get("new") and not r.get("bad")]
+            back = {}
+            for r in rows:
+                back.setdefault(r["new"], r["old"])
+            first = {}
+            for new in back:            # follow chains a -> b -> c back to a
+                old, seen = back[new], {new}
+                while old in back and old not in seen:
+                    seen.add(old)
+                    old = back[old]
+                first[new] = old
+            types = [dict(r, old=r["new"], new=r["old"]) for r in reversed(rows) if r["kind"] == "type"]
+            if first:
+                _CANON_ROWS = (rename, first, rename.word_re(first), types)
+        except Exception:
+            _CANON_ROWS = ()
+    if not _CANON_ROWS:
+        return text
+    rename, first, pat, types = _CANON_ROWS
+    text = pat.sub(lambda m: first[m.group(1)], text)
+    for r in types:                     # mangled forms (<len>Name) of renamed types
+        if r["old"] in text:
+            text = rename.replace_all(text, [dict(r, kind="type")])
+    return text
+
+
 def code_of(func):
     """A function's bytes and relocations (offset, type, symbol, addend): what a known
     finding's fingerprint covers besides the finding's text. A numbered anonymous label
-    (@131) is named by the bytes it labels, not its number (anon_label_key)."""
+    (@131) is named by the bytes it labels, not its number (anon_label_key); a renamed
+    symbol by its first name (canon_names)."""
     out = bytearray(struct.pack(f"<{len(func.words)}I", *func.words))
     for off in sorted(func.relocs):
         for typ, sym, add in func.relocs[off]:
-            name = anon_label_key(sym, func.elf) if ANON_LABEL.fullmatch(sym.name) else sym.name
+            name = anon_label_key(sym, func.elf) if ANON_LABEL.fullmatch(sym.name) else canon_names(sym.name)
             out += f"|{off:x},{typ},{name},{add}".encode()
     return bytes(out)
 
@@ -2383,7 +2424,7 @@ class KnownFindings:
     def fingerprint(self, texts, code=b""):
         """12 hex digits over the failing items' texts, with the numbers of anonymous labels
         (@131 -> @) left out, and code (code_of)."""
-        h = self._sha1(ANON_LABEL.sub("@", "\n".join(texts)).encode("utf-8"))
+        h = self._sha1(canon_names(ANON_LABEL.sub("@", "\n".join(texts))).encode("utf-8"))
         h.update(b"\0" + code)
         return h.hexdigest()[:12]
 
