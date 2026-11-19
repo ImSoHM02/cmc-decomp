@@ -84,6 +84,17 @@ for item in "${TOOL_ITEMS[@]}"; do
 done
 took copy
 t0=$(date +%s)
+# The venv is the main checkout's, linked rather than made again: a fresh venv means a pip
+# download and install on every setup. download_tools.py below then finds it installed.
+if [[ ! -e build/tools-shared/venv && -d "$MAIN/build/tools-shared/venv" ]]; then
+    if [[ "${OS:-}" == "Windows_NT" ]]; then
+        python -I -c "import _winapi, sys; _winapi.CreateJunction(sys.argv[1], sys.argv[2])" \
+            "$(cygpath -w "$MAIN/build/tools-shared/venv")" "$(cygpath -w "$PWD/build/tools-shared/venv")" \
+            && echo "   venv: linked to the main checkout's (junction)"
+    else
+        ln -s "$MAIN/build/tools-shared/venv" build/tools-shared/venv && echo "   venv: linked to the main checkout's"
+    fi
+fi
 python tools/download_tools.py --only venv | tail -1 || fail "venv"
 [[ -x build/tools-shared/venv/Scripts/python.exe || -x build/tools-shared/venv/bin/python ]] || fail "no venv"
 took venv
