@@ -1,0 +1,10 @@
+# nametools1 (2026-11-20)
+
+Tools for the readability pipeline: `tools/rename.py` (apply `config/renames.tsv`), `tools/namepack.py` (evidence sheet per unit), `tools/score.py` maps baseline names through the TSV. Workflow in `docs/building.md` "Renaming symbols".
+
+- `config/renames.tsv` has a `# proposed-names, 2026-11-20` block: 200 plain old-to-new function and data rows from `docs/proposed-names.md` (single backticked name, snake_case, not yet applied). 165 are applied; 35 wait because they are defined in, or named by the C or asm of, game_3D3290, game_3D4F40, game_3D6B00, game_30A050, alchemy_18D5C0, alchemy_1DDC30 or alchemy_1169E0.
+- To apply the 35 after those lanes merge: `python tools/rename.py --apply --lane proposed-names`, `python configure.py --split`, the build, `python tools/fnindex.py`, `python tools/rename.py --check`.
+- Not converted (about 215 rows): signature rows, rows naming several symbols, role names in prose, names not in snake_case (`Board_load`, `board_sortCellsByHeight`), Alchemy mangled names, rows already applied by earlier lanes. They need a person to write the row.
+- `config/gate_known.txt` keys were renamed with their functions; the fingerprints cover relocation names, so the merge's gates may print a listed entry as WARN with a new `[fp ...]` (seen: equiv `game/game_2AB7A0:entry_find_free_id`, fp b8e4b2791c19 against the listed d2932b86dccd, because its relocation now names `g_stage`). A lasting fix is for `mipsfn.code_of` to map relocation names back through the TSV before hashing (not done: outside this lane's files). Check the finding is unchanged and copy the fingerprint.
+- `func_002C7CD0` (guarded) is 98.19% in a fresh build of this worktree with or without the renames (tested on the pristine source); the lane baseline's 98.43% came from another compile of the same source (game_2C3500 is a warm unit, not in stable_units.txt).
+- `rename.py` treats a `type` row as applied once the new word is in src/ or include/; type rows are untested on the real tree (the dry run of `UnkStage -> Stage` changed 26 files, not applied).
