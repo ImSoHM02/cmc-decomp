@@ -261,16 +261,16 @@ void func_00379360(UnkFogSet *fade, const UnkFadeColor *color, s32 arg2, s32 arg
 void func_00379400(UnkFogSet *fade, s32 arg1, s32 arg2, f32 x, f32 y) {
     f32 *anim;
     if (arg1 == 0) {
-        fade->x = x;
-        fade->y = y;
+        fade->fogNear = x;
+        fade->fogFar = y;
         fade->fog->setRange(x, y);
     } else {
         anim = 0;
-        if (anim_value_start(&fade->x, &x, arg1, 7, arg2) != 0) {
-            anim = &fade->x;
+        if (anim_value_start(&fade->fogNear, &x, arg1, 7, arg2) != 0) {
+            anim = &fade->fogNear;
         }
-        if (anim_value_start(&fade->y, &y, arg1, 7, arg2) != 0) {
-            anim = &fade->y;
+        if (anim_value_start(&fade->fogFar, &y, arg1, 7, arg2) != 0) {
+            anim = &fade->fogFar;
         }
         if (anim != 0) {
             func_002B6360(anim, func_003794E0, fade);
@@ -284,7 +284,7 @@ void func_003794E0(void *value, UnkFogSet *fade) {
 
 void func_003794F0(UnkFogSet *fade) {
     if (fade->state->_enabled) {
-        fade->fog->setRange(fade->x, fade->y);
+        fade->fog->setRange(fade->fogNear, fade->fogFar);
         fade->fog->_color.set(fade->r, fade->g, fade->b, 1.0f);
         fade->flags &= ~1;
     }

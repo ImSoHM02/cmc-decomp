@@ -22,9 +22,9 @@ public:
     /* 0x10 */ f32 g;
     /* 0x14 */ f32 b;
     /* 0x18 */ f32 a;
-    /* 0x1C */ f32 x;
-    /* 0x20 */ f32 y;
-    /* 0x24 */ s32 flags;
+    /* 0x1C */ f32 fogNear; /* copied into the fog's near and far distances */
+    /* 0x20 */ f32 fogFar;
+    /* 0x24 */ s32 flags; /* bit 0: copy colour and range into the fog when enabled */
     UnkFogSet();  /* 0x379030 */
     ~UnkFogSet(); /* 0x3791A0, deleting (short flag) */
     static void *operator new(size_t size) { return operator_new(size); }

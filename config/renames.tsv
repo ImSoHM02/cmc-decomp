@@ -1983,3 +1983,64 @@ vfuncF0__19igPsx2VisualContextFv	getIndexArray__19igPsx2VisualContextFv	function
 vfuncF0__22igTransformSequence1_5Fl	setKeyframeTimeOffset__22igTransformSequence1_5Fl	function	namefill2	whole body `jr $ra ; sd $a1, 0x50($a0)` sets igTransformSequence1_5::_keyframeTimeOffset (long, 0x50); C++ body
 vfuncF8__22igTransformSequence1_5Fl	setAnimationDuration__22igTransformSequence1_5Fl	function	namefill2	whole body `jr $ra ; sd $a1, 0x58($a0)` sets igTransformSequence1_5::_animationDuration (long, 0x58); C++ body
 vfuncFC__22igTransformSequence1_5Fv	getAnimationDuration__22igTransformSequence1_5Fv	function	namefill2	whole body `jr $ra ; ld $v0, 0x58($a0)` gets igTransformSequence1_5::_animationDuration (long, 0x58); C++ body
+# read7, 2026-11-20
+func_0031DE60	layer2d_step_model_phases	function	read7	steps model flag bits 13-15 from 1 to 2 and 2 to 3
+func_0031DED0	layer2d_draw_units	function	read7	sorts units, cuts batches on texture/sprite/key/flag changes, draws each with func_0031E0E0
+func_0031E0E0	layer2d_draw_unit_batch	function	read7	sole callee per batch of func_0031DED0 (vertex base, count); asm, read from callers
+func_0031E9E0	layer2d_find_unit_by_model_id	function	read7	first unit whose model id (model 0x04) matches; game10's unitmgr_find_unit_by_model_id with read5's layer2d_ prefix
+func_0031EAF0	layer2d_find_slot_by_model_id	function	read7	same search returning the slot index; game10's unitmgr_find_slot_by_model_id with the layer2d_ prefix
+func_0031EA60	layer2d_free_slot_below	function	read7	highest NULL unit slot below count (capped 0x4FF), else -1
+func_0031EAB0	layer2d_free_slot	function	read7	highest NULL unit slot of 0x500, else -1
+func_0031EB70	layer2d_create	function	read7	new 0x1904 + layer2d_init into g_layer2d (proposed-names row, game10/types2)
+func_0031EBB0	layer2d_destroy	function	read7	layer2d_delete + free of g_layer2d, pointer cleared (proposed-names row)
+func_0031EC00	layer2d_unit_new_wave	function	read7	new zeroed 0x10-byte wave block (span, amplitude, phase) into unit 0xDC, read by func_0031EC60
+func_0031EFE0	unit_wave_init	function	read7	memset of the 0x10-byte wave block
+func_0031F010	unit_wave_delete	function	read7	stops the wave block's animations, frees when (s16)flags > 0
+func_0031F070	unit_wave_set_shape	function	read7	anim_value_start on the wave's span (0x04) and amplitude (0x08), ORs flags
+func_0031F0F0	unit_wave_set_phase	function	read7	func_002B4E30 on the wave phase (0x0C) from start to target over frames
+func_0031F700	colornode_set_color	function	read7	sets or animates one ColorChannel colour (type 2), marks dirty
+func_0031F820	colornode_mark_dirty	function	read7	animation callback of func_0031F700: node bits |= 1
+func_0031FA10	rgba_init	function	read7	empty out-of-line constructor of the 4-byte colour colornode_get_color uses
+func_0031FA20	colornode4_set_color	function	read7	four nodes set or animated (type 14) to one colour
+func_0031FC20	colornode4_set_colors	function	read7	four nodes set or animated to four colours
+func_0031FD70	colornode4_mark_dirty	function	read7	animation callback of the four-node setters: bit 0 on four nodes
+func_0031FDB0	store_s32	function	read7	whole body *slot = value; called from script ops and draw code
+func_0031FF90	light_set_rect	function	read7	memcpy/animate 16 bytes at light 0x00 (proposed-names row, game10)
+func_003200A0	light_set_color	function	read7	colour 0 of the light; alpha 0 clears its on bit (proposed-names row)
+func_00320250	light_set_colors	function	read7	four colours of the light (proposed-names row)
+func_00320430	light_set_alpha	function	read7	keeps the colour, calls func_003200A0 with a new alpha (proposed-names row)
+func_003204E0	light_set_blend	function	read7	light flags bits 29-30 replaced
+func_00320530	light_set_list	function	read7	light 0x24 clamped to 63, passed as scene_add_quad's list
+func_00320610	light_set_pass	function	read7	light 0x28, passed as scene_add_quad's light index
+func_00320810	scene_lights_update	function	read7	called each frame from game_systems_update: colour copy and animating bit
+func_00320930	scene_lights_draw	function	read7	scene_add_quad per light that is on, z 318
+func_00321910	scene_unbind_arrays	function	read7	visual context slots E4/F4 and two others set to NULL/0
+func_00321990	scene_rebuild_traversals	function	read7	func_00321BA0 then func_003219C0
+func_003219C0	scene_create_traversals	function	read7	creates missing igAttrSets and igFrustCullTraversals (11)
+func_00321BA0	scene_release_traversals	function	read7	the 11 traversal refs set to NULL
+func_00321C30	scene_traversal_set_mode1	function	read7	D_00441A00 mask on traversal index, state mode 1
+func_00321C90	scene_traversal_set_mode2	function	read7	same with mode 2
+func_00321D60	scene_traversal_set_mode0	function	read7	same with mode 0
+func_00321CF0	scene_traversals_reset	function	read7	all 11 traversals, mode 1
+func_00321DB0	scene_apply_frame_state	function	read7	clear colour (animation stepped), alpha state and colour 0x80 sent to the visual context
+func_00321EC0	scene_attrset_add_node	function	read7	func_00214250 on attribute set index; callers add board and stage nodes
+func_00321EE0	scene_attrset_remove_node	function	read7	func_00214590 (igGroup remove by pointer, alch336) on attribute set index
+func_00321F00	scene_fade_clear_color	function	read7	anim_value_start on the clear colour, animating bit 31
+func_00321F60	scene_set_blend_mode	function	read7	draw flag bits 29-30 to the visual context through D_004419E0
+func_00322340	scene_draw_object_lists	function	read7	walks the 64 object lists by command type, then empties them
+func_003224B0	scene_load_matrices	function	read7	visual context vfunc320 slots 0 and 1 with matrices 0x00 and 0x40
+func_00322500	scene_list_append	function	read7	tail append to light list (proposed-names row)
+func_00322590	scene_list_push	function	read7	push in front, type 3 to light lists (proposed-names row)
+func_00322940	scene_draw_fullscreen_quad	function	read7	640 x 448 rectangle through func_00316CA0 and a 4-vertex draw
+func_003229E0	sprite_init	function	read7	constructs UnkSprite's ref array, then func_00322DA0
+func_00322A80	sprite_delete	function	read7	deleting destructor form of UnkSprite
+func_00322AF0	sprite_animate_corner_color	function	read7	func_002AFC10 on one corner colour, all four when out of range
+func_00322DA0	sprite_reset	function	read7	zero size, white transparent corners, two vertex arrays
+func_00322F80	sprite_stop_and_reset	function	read7	func_002B6000 over the sprite then func_00322DA0
+func_00322FC0	sprite_multitex_callback	function	read7	draw callback: igMultiTextureExt blend set-up, returns 0
+D_004FE0D8	g_scene_blend_bits	data	read7	blend bits 29-30 last applied by scene_draw_command
+D_00441A00	g_traversal_masks	data	read7	11 masks the scene's cull traversals get by index
+UnkDrawState	DrawCommand	type	read7	0x30-byte draw command of g_scene (only this unit defines it)
+UnkFogSet	FogSet	type	read7	the scene's fog g_fog_set
+func_0031EC60	layer2d_draw_wave_unit	function	read7	draw type 1: triangle strip of (width + 1) columns offset by amplitude * sin(phase + i * span / (n - 1)) (m2c draft, asm)
+func_003230F0	sprite_draw	function	read7	one UnkSprite: corners through func_00316A20, then a list-63 quad with callback func_00322FC0 or a direct draw (m2c draft, asm)
