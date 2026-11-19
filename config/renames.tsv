@@ -2479,16 +2479,12 @@ UnkBattleHead.unk185@game_2E7D50	playSeconds	field	fieldren1	read1: copy of UnkB
 SaveEntry.unk06	status	field	fieldren1	read1: the save entry status byte (func_002F3180; card_* entry checks)
 CardManager.unk010	recordIndex	field	fieldren1	read11: the card record index, file = unk010 / 3, record unk010 % 3 (game_2E7D50 card opcodes)
 UnkActorInfo.unk08	hp	field	fieldren1	read9 and read12: current HP (the attack settle lowers it; AI rates it)
-UnkActorBase.unk136	element	field	fieldren1	read10: the element (handbook, Element_affinity; card record 0x136 + 4 * element)
-UnkActorBase.unk140	cost	field	fieldren1	read10: the summon cost (handbook, script_op_4594B0_13)
 UnkActorBase.unk1C4	attackIndex	field	fieldren1	read12: the index in skills of the attack being used (battle_script_attack; header comment)
 AttackSideState.unk0E	hitChance	field	fieldren1	read9: the hit chance battle_attack_roll_hits rolls against
 AttackSideState.unk15	knockedOut	field	fieldren1	read9: set when the side is knocked out by the attack (battle_attack_settle)
 BoardView.sizes	grids	field	fieldren1	read4: the eight BoardGrid pointers, one per grid (all board views use the same pair)
 BoardView.size	gridIndex	field	fieldren1	read4: the index of the current grid in sizes
 BoardView.ids	entrySlots	field	fieldren1	read4: stage entry slot per index, -1 when none (script_op_4243C0_61)
-Board.sizes	grids	field	fieldren1	read4: local board views (game_2BFB00, 2CB350, 2E1850, 2E2C60) of BoardView.sizes
-Board.size	gridIndex	field	fieldren1	read4: local board views of BoardView.size
 Board.ids	entrySlots	field	fieldren1	read4: game_2CB350 board view of BoardView.ids
 UnkBoard2C.sizes@game_2C3500	grids	field	fieldren1	read4: local board view of BoardView.sizes
 UnkBoard2C.size@game_2C3500	gridIndex	field	fieldren1	read4: local board view of BoardView.size

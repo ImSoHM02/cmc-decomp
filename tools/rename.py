@@ -1166,6 +1166,7 @@ def main():
             for where in fleft.get(r["line"], ()):
                 print(f"{where}: {r['old']} (applied as {r['new']})")
                 bad += 1
+        nfield = sum(1 for r in applied if r["kind"] == "field")
         applied = [r for r in applied if r["kind"] != "field"]
         glob = [r for r in applied if not r.get("unit")]
         pat = word_re([r["old"] for r in glob]) if glob else None
@@ -1189,7 +1190,7 @@ def main():
                     for m in mp.finditer(t):
                         print(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start()) + 1}: mangled {r['old']}")
                         bad += 1
-        print(f"check: {len(applied)} applied rows, {bad} old names still present")
+        print(f"check: {len(applied) + nfield} applied rows ({nfield} field), {bad} old names still present")
         return 1 if bad else 0
 
     skip_src = {}
