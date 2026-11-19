@@ -606,7 +606,9 @@ u8 *func_0030BEF0(UnkMsgTable *table, s32 group, s32 n, s32 *size) {
     }
 }
 
-/* Not worked out yet: func_0030F040 calls it with the message table and a window. */
+/* Fills the message table's two glyph size tables for a window: widths from D_00416420 (first
+ * table) or D_00416540 (second) times scaleX >> 8, second bytes from D_00416660 times scaleY >> 8.
+ * Which glyph codes each base entry covers is not worked out. Called by func_0030F040. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030BFD0);
 
 /* Runs func_0030CC60 (the per-frame window step) on every window of the table. */
@@ -729,7 +731,7 @@ s32 func_0030C740(u8 *p) {
 }
 
 /* Draws the laid-out line into the window's glyph set: one func_003113E0 call per glyph code, with
- * its width from the table's glyphWidths and the colour and style that codes 0x18 set. */
+ * its width from the table's glyphSizes and the colour and style that codes 0x18 set. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", func_0030C750);
 
 /* The per-frame step of a text window (func_0030C3B0 runs it on every window); not worked out yet. */

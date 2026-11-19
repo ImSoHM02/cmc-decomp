@@ -66,3 +66,4 @@ UnkMsgInfo	MsgGroupInfo	type	read2	the 4-byte value kept per message group
 func_0030C750	msg_window_draw_glyphs	function	read2	one func_003113E0 call per glyph code of the laid-out line, width from the glyph width table
 func_003113E0	msg_glyphs_add_glyph	function	read2	unpacks one 24x26 2-bit glyph of the font buffer into the next record of the set
 D_00416780	g_font_pixel_unpack	data	read2	func_003113E0 indexes it by each font byte; its four nibbles give four 2-bit pixels
+func_0030BFD0	msg_table_scale_glyphs	function	read2	fills the two glyph size tables at 0x30C from base tables times the window scale >> 8
