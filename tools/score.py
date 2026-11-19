@@ -18,6 +18,8 @@ unit, bare or guarded under #ifdef NON_MATCHING, by name or by address (tools/gu
 fprcheck1 and count2: objdiff scores the base object, not what the build links). The
 baseline's INCLUDE_ASM functions are read from guarded_start.txt next to START (written with it
 by tools/lane/gates.sh --baseline); without that file the current source's are used for both.
+Names in START and guarded_start.txt are mapped through config/renames.tsv first, so a function
+tools/rename.py renamed since the baseline is the same function, not a lost one.
 """
 import argparse
 import json
@@ -28,10 +30,27 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import guarded  # noqa: E402
 
 
-def functions(path, asm):
+def rename_map():
+    """{old: new} from config/renames.tsv (function and data rows), so a baseline written
+    before tools/rename.py applied a row pairs with the renamed function."""
+    tsv = Path(__file__).resolve().parent.parent / "config" / "renames.tsv"
+    out = {}
+    if tsv.is_file():
+        for line in tsv.read_text(encoding="utf-8").splitlines():
+            parts = line.split("	")
+            if len(parts) >= 3 and not line.startswith("#") and parts[2].strip() in ("function", "data"):
+                out[parts[0].strip()] = parts[1].strip()
+    return out
+
+
+def functions(path, asm, names=None):
     """({(unit, address): (name, size, percent)}, the keys the build links from assembly);
-    `asm` is guarded.all_asm()'s map."""
+    `asm` is guarded.all_asm()'s map; `names` ({old: new}) renames the report's functions."""
     report = json.loads(Path(path).read_text())
+    if names:
+        for unit in report.get("units", []):
+            for f in unit.get("functions", []):
+                f["name"] = names.get(f["name"], f["name"])
     skip = guarded.not_matched(report, asm)
     out, linked_asm = {}, set()
     for unit in report.get("units", []):
@@ -52,7 +71,9 @@ def main():
 
     asm_now = guarded.all_asm()
     asm_start = guarded.load_baseline(Path(args.start).with_name("guarded_start.txt"), asm_now)
-    start, asm_before = functions(args.start, asm_start)
+    names = rename_map()  # the baseline may predate a tools/rename.py run
+    asm_start = {u: {names.get(n, n): v for n, v in labels.items()} for u, labels in asm_start.items()}
+    start, asm_before = functions(args.start, asm_start, names)
     now, asm_after = functions(args.report, asm_now)
     # Functions a re-cut moved to another unit: pair the leftovers by name.
     moved = {}
