@@ -9418,7 +9418,17 @@ void igAttrStackManager::vfunc20(int arg) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc24__18igAttrStackManagerFv);
+void igAttrStackManager::vfunc24() {
+    int index = D_00473C00->find(this);
+    if (index >= 0) {
+        func_0013AA20(D_00473C00, index);
+    }
+    if (D_00473C00->_count == 0) {
+        igObjectRef::release(D_00473C00);
+        D_00473C00 = NULL;
+    }
+    igObject::vfunc24();
+}
 
 extern "C" void func_00200510() {
     if (D_00473BF8) {
@@ -16540,7 +16550,20 @@ bool igNode::vfunc7C(igNode* parent) {
     return true;
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__6igNodeFP6igNode);
+bool igNode::vfunc80(igNode* parent) {
+    if (_parentList) {
+        igResult result;
+        int index = _parentList->find(parent);
+        if (index >= 0) {
+            func_0013AA20(_parentList, index);
+            result = D_0042B270;
+        } else {
+            result = D_0042B278;
+        }
+        return result == D_0042B270;
+    }
+    return false;
+}
 
 extern "C" int D_003F68B8;
 void func_00222830(igNode* node, int flags) {
