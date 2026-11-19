@@ -7,8 +7,11 @@
 #include "alchemy/igNonRefCountedAttrList.h"
 #include <math.h>
 
-/* The first functions of the game region. Compiled as C++ (configure.py), so functions that
- * keep their func_XXXXXXXX names are extern "C". */
+/* The start of the game code, built on Alchemy's application framework: the window, the
+ * interface and controller managers and their input callbacks (keys, pointer, sticks), a viewer
+ * trackball, a debug font, the creation, per-frame update and draw of the game's systems that
+ * main calls, and the two pad records with their vibration motors (D_00486550). Compiled as C++
+ * (configure.py), so functions that keep their func_XXXXXXXX names are extern "C". */
 
 /* A pointer position: func_002A8EC0 sets 0x00/0x04, the press and release handlers set
  * 0x28..0x3C. */
@@ -22,7 +25,7 @@ typedef struct UnkCursor {
     /* 0x30 */ s32 curX;
     /* 0x34 */ s32 curY;
     /* 0x38 */ s32 pressed;
-    /* 0x3C */ s32 unk3C;
+    /* 0x3C */ s32 moved;
 } UnkCursor;
 
 /* The object at D_004864C8, called through its vtable (first virtual function at 0x08). */
@@ -118,22 +121,25 @@ typedef struct UnkFlagsObj {
 
 extern "C" void func_0014F780(void *block);
 
+/* The view input (D_004864D0, 0x70 bytes, made by func_002A76D0): the window size, the
+ * trackball, the pointer drag modes (button 0 drags the trackball, button 1 turns `turn` by the
+ * vertical movement since dragY) and the stick values of func_002A7560. */
 typedef struct UnkMgr {
-    /* 0x00 */ s32 unk0;
-    /* 0x04 */ s32 unk4;
+    /* 0x00 */ s32 width;
+    /* 0x04 */ s32 height;
     /* 0x08 */ UnkCursor *cursor;
     /* 0x0C */ char pad0C[0x40];
-    /* 0x4C */ s32 unk4C;
+    /* 0x4C */ s32 dragY;
     /* 0x50 */ s32 unk50;
     /* 0x54 */ char pad54[4];
-    /* 0x58 */ u8 unk58;
-    /* 0x59 */ u8 unk59;
+    /* 0x58 */ u8 dragTrackball;
+    /* 0x59 */ u8 dragTurn;
     /* 0x5A */ char pad5A[2];
-    /* 0x5C */ f32 unk5C;
-    /* 0x60 */ f32 unk60;
-    /* 0x64 */ f32 unk64;
-    /* 0x68 */ f32 unk68;
-    /* 0x6C */ f32 unk6C;
+    /* 0x5C */ f32 turn;
+    /* 0x60 */ f32 turnSpeed;
+    /* 0x64 */ f32 stickX;
+    /* 0x68 */ f32 stickY;
+    /* 0x6C */ f32 turnScale;
 } UnkMgr;
 
 /* The window an event comes from: its virtual at 0x78 gives its width and height. */
@@ -320,62 +326,70 @@ void func_002AA950(s32 arg0, s32 key);
 u16 func_002AB2D0(UnkFlagsObj *obj, u16 value);
 u32 func_002AB2F0(UnkFlagsObj *obj, u32 mask, s32 mode);
 
-void func_002A7270(s32 arg0, s32 arg1, s32 arg2) {
+/* Window reshape callback (app_init installs it): keeps the new width and height in D_004864D0
+ * and gives them to the trackball (func_002A8EC0). */
+void func_002A7270(s32 arg0, s32 width, s32 height) {
     UnkMgr *mgr = D_004864D0;
 
-    mgr->unk0 = arg1;
-    mgr->unk4 = arg2;
-    func_002A8EC0(mgr->cursor, arg1, arg2);
+    mgr->width = width;
+    mgr->height = height;
+    func_002A8EC0(mgr->cursor, width, height);
 }
 
-void func_002A7290(s32 arg0, s32 arg1) {
-    switch (arg1) {
+/* Key-down callback: Esc (27) sets the quit flag D_004864C0; every key then sets the pad bits
+ * mapped to it (func_002AA8E0). */
+void func_002A7290(s32 arg0, s32 key) {
+    switch (key) {
     case 27:
         D_004864C0 = 1;
         break;
     }
-    func_002AA8E0(arg0, arg1);
+    func_002AA8E0(arg0, key);
 }
 
+/* Key-up callback: clears the pad bits mapped to the key (func_002AA950). */
 void func_002A72C0(s32 arg0, s32 key) {
     func_002AA950(arg0, key);
 }
 
+/* Pointer-press callback: button 0 starts a trackball drag, button 1 a vertical drag that turns
+ * the value at 0x5C (handbook 3.4). */
 void func_002A72D0(s32 arg0, UnkEvent *event, s32 mode) {
     s32 x = event->x;
     s32 y = event->y;
     UnkMgr *mgr = D_004864D0;
 
     mgr->unk50 = 1;
-    mgr->unk59 = 0;
-    mgr->unk58 = 0;
+    mgr->dragTurn = 0;
+    mgr->dragTrackball = 0;
     switch (mode) {
     case 0:
         func_002A8ED0(mgr->cursor, x, y);
-        mgr->unk58 = 1;
+        mgr->dragTrackball = 1;
         break;
     case 1:
-        mgr->unk4C = y;
-        mgr->unk59 = 1;
+        mgr->dragY = y;
+        mgr->dragTurn = 1;
         break;
     }
 }
 
+/* Pointer-release callback: ends the drag that func_002A72D0 started. */
 void func_002A7340(s32 arg0, UnkEvent *event, s32 mode) {
     s32 x = event->x;
     s32 y = event->y;
     UnkMgr *mgr = D_004864D0;
 
     mgr->unk50 = 1;
-    mgr->unk59 = 0;
-    mgr->unk58 = 0;
+    mgr->dragTurn = 0;
+    mgr->dragTrackball = 0;
     switch (mode) {
     case 0:
         func_002A8F00(mgr->cursor, x, y);
-        mgr->unk58 = 0;
+        mgr->dragTrackball = 0;
         break;
     case 1:
-        mgr->unk59 = 0;
+        mgr->dragTurn = 0;
         break;
     }
 }
@@ -406,14 +420,14 @@ extern "C" void func_002A73B0(s32 arg0, UnkEvent *event) {
     scaleEvent(event);
     scaleEvent(event);
     mgr = D_004864D0;
-    if (mgr->unk58) {
+    if (mgr->dragTrackball) {
         func_002A8EF0(mgr->cursor, x, y);
     }
-    if (mgr->unk59) {
-        f32 d = y - mgr->unk4C;
+    if (mgr->dragTurn) {
+        f32 d = y - mgr->dragY;
 
-        mgr->unk4C = y;
-        mgr->unk5C -= 0.01f * (d * mgr->unk6C);
+        mgr->dragY = y;
+        mgr->turn -= 0.01f * (d * mgr->turnScale);
     }
 }
 #else
@@ -429,30 +443,36 @@ extern "C" void func_002A7560(s32 arg0, UnkStickDevice *device, u16 stick, f32 x
     mgr = D_004864D0;
     if (stick == 0) {
         if (x > 0.25f || x < -0.25f) {
-            mgr->unk64 = x;
+            mgr->stickX = x;
         } else {
-            mgr->unk64 = 0.0f;
+            mgr->stickX = 0.0f;
         }
         if (y > 0.25f || y < -0.25f) {
-            mgr->unk68 = y;
+            mgr->stickY = y;
         } else {
-            mgr->unk68 = 0.0f;
+            mgr->stickY = 0.0f;
         }
     }
     if (stick == 1) {
         if (y > 0.25f || y < -0.25f) {
-            mgr->unk60 = 0.05f * (y * mgr->unk6C);
+            mgr->turnSpeed = 0.05f * (y * mgr->turnScale);
         } else {
-            mgr->unk60 = 0.0f;
+            mgr->turnSpeed = 0.0f;
         }
     }
 }
 
+/* Called first by main: queues the registration of the game's Alchemy classes (func_00340C20)
+ * and the particle module. */
 extern "C" void func_002A76A0(void) {
     func_00340C20();
     particle_module_register();
 }
 
+/* Called once by main after func_002A76A0: makes the igWindow (D_004864D8, exit() when it
+ * fails), the interface manager D_004864C8 with the input callbacks of this file, the
+ * controller manager D_004864E8, the visual context, the view-input object D_004864D0 with its
+ * trackball, and the debug font. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A76D0);
 
 /* Sets an orthographic projection for the 640x448 screen. */
@@ -460,6 +480,8 @@ void func_002A8120(UnkView *view) {
     func_001DAA00(&view->projection, 0.0f, 639.0f, 447.0f, 0.0f, -100.0f, 100.0f);
 }
 
+/* Makes the debug font's texture (an igImage from the font data at D_00401FB0); prints
+ * "couldn't create font texture." when it fails. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8160);
 
 #ifdef NON_MATCHING
@@ -553,6 +575,7 @@ extern "C" void func_002A83A0(UnkView *view) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A83A0);
 #endif
 
+/* Part of the debug font setup called by func_002A76D0; its role is not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A89A0);
 
 /* Assigns `object` to a reference slot: takes a reference on the new object and drops the one
@@ -574,17 +597,24 @@ UnkRefSlot *ref_assign(UnkRefSlot *slot, UnkRefObject *object) {
     return slot;
 }
 
+/* Returns its argument (an inline constructor left out of line). */
 extern "C" void *func_002A8B20(void *p) {
     return p;
 }
 
+/* Per-frame view step called by func_002A9E20: builds a view matrix from the trackball rotation
+ * (func_002A9560), the stick values of D_004864D0 and the frame time. The exact roles of its
+ * matrices are not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A8B30);
 
+/* Copies a matrix (func_001D9F90) and returns the destination. */
 extern "C" igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src) {
     func_001D9F90(dst, src);
     return dst;
 }
 
+/* Calls func_001DBAC0 with its two arguments swapped (a quaternion to matrix conversion, by its
+ * proposed name). */
 void func_002A8D60(s32 arg0, s32 arg1) {
     func_001DBAC0(arg1, arg0);
 }
@@ -604,6 +634,7 @@ UnkVec3 *vec3_set(UnkVec3 *v, f32 x, f32 y, f32 z) {
     return v;
 }
 
+/* Returns its argument (an inline constructor left out of line). */
 void *func_002A8DD0(void *arg0) {
     return arg0;
 }
@@ -616,26 +647,35 @@ UnkVec4 *vec4_set(UnkVec4 *v, f32 x, f32 y, f32 z, f32 w) {
     return v;
 }
 
+/* Returns the window D_004864D8 (the scene constructor asks for it). */
 s32 func_002A8E00(void) {
     return D_004864D8;
 }
 
+/* Returns D_004864E0, the object app_init gets from the window (the scene constructor asks for
+ * it). */
 s32 func_002A8E10(void) {
     return D_004864E0;
 }
 
+/* Returns the quit flag D_004864C0; main's loop runs until it is set. */
 u8 func_002A8E20(void) {
     return D_004864C0;
 }
 
+/* Sets the quit flag D_004864C0. */
 void func_002A8E30(void) {
     D_004864C0 = 1;
 }
 
+/* Calls the interface manager's virtual at 0x54 and returns its result; main calls
+ * func_002A8E30 when it reports the end. */
 s32 func_002A8E40(void) {
     return D_004864C8->unk54();
 }
 
+/* Sets up a trackball: clears the press state, stores the size and starts the rotation at the
+ * identity; returns the trackball. */
 extern "C" UnkCursor *func_002A8E60(UnkCursor *cursor, s32 x, s32 y) {
     f32 zero = 0.0f;
 
@@ -644,36 +684,42 @@ extern "C" UnkCursor *func_002A8E60(UnkCursor *cursor, s32 x, s32 y) {
     cursor->curX = 0;
     cursor->curY = 0;
     cursor->pressed = 0;
-    cursor->unk3C = 0;
+    cursor->moved = 0;
     cursor->x = x;
     cursor->y = y;
     func_002A8F20(cursor, cursor->rot, zero, zero, zero, zero);
     return cursor;
 }
 
+/* Stores the trackball's width and height. */
 void func_002A8EC0(UnkCursor *cursor, s32 x, s32 y) {
     cursor->x = x;
     cursor->y = y;
 }
 
+/* Trackball press: the press and current positions, pressed flag set. */
 void func_002A8ED0(UnkCursor *cursor, s32 x, s32 y) {
     cursor->pressX = cursor->curX = x;
     cursor->pressY = cursor->curY = y;
     cursor->pressed = 1;
 }
 
+/* Trackball move: the current position. */
 void func_002A8EF0(UnkCursor *cursor, s32 x, s32 y) {
     cursor->curX = x;
     cursor->curY = y;
 }
 
+/* Trackball release: clears the pressed flag. */
 void func_002A8F00(UnkCursor *cursor, s32 x, s32 y) {
     cursor->curX = x;
     cursor->curY = y;
     cursor->pressed = 0;
-    cursor->unk3C = 0;
+    cursor->moved = 0;
 }
 
+/* SGI trackball(): the rotation quaternion between two points on a virtual sphere of radius 0.8
+ * (handbook 3.4). */
 extern "C" void func_002A8F20(UnkCursor *cursor, f32 *q, f32 p1x, f32 p1y, f32 p2x, f32 p2y) {
     f32 a[3];
     f32 z1, z2, dx, dy, dz, len, t;
@@ -703,6 +749,7 @@ extern "C" void func_002A8F20(UnkCursor *cursor, f32 *q, f32 p1x, f32 p1y, f32 p
     func_002A9150(cursor, 2.0f * (f32)asin(t), a, q);
 }
 
+/* SGI axis_to_quat: normalises the axis in place and writes the quaternion for angle phi. */
 extern "C" void func_002A9150(UnkCursor *cursor, f32 phi, f32 *axis, f32 *q) {
     f64 len = sqrt((f64)axis[0] * axis[0] + (f64)axis[1] * axis[1] + (f64)axis[2] * axis[2]);
     if (len != 0.0) {
@@ -719,6 +766,7 @@ extern "C" void func_002A9150(UnkCursor *cursor, f32 phi, f32 *axis, f32 *q) {
     q[3] = cos(phi / 2.0f);
 }
 
+/* SGI tb_project_to_sphere: the height of (x, y) on the sphere, or on its hyperbolic sheet. */
 extern "C" f32 func_002A9350(UnkCursor *cursor, f32 r, f32 x, f32 y) {
     f32 d = sqrt(x * x + y * y);
     if (d < 0.70710677f * r) {
@@ -729,6 +777,7 @@ extern "C" f32 func_002A9350(UnkCursor *cursor, f32 r, f32 x, f32 y) {
     }
 }
 
+/* SGI add_quats: out = p * q, renormalised through func_002A94E0 every 98th call. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A93F0);
 
 /* Misses on multiply-add selection and the FPU hazard padding (docs/hard-functions.md). */
@@ -742,6 +791,7 @@ void func_002A94E0(void *arg0, UnkVec4 *v) {
     v->w = v->w / d;
 }
 
+/* Stores a rectangle (left, top, right, bottom) at 0x08. */
 void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom) {
     obj->left = left;
     obj->top = top;
@@ -764,14 +814,14 @@ extern "C" f32 *func_002A9560(UnkCursor *cursor, f32 *out) {
             func_002A8F20(cursor, cursor->drag, -(2.0f * (cursor->x - cursor->pressX) / w - 1.0f),
                           2.0f * cursor->pressY / h - 1.0f, -(2.0f * (cursor->x - cursor->curX) / w - 1.0f),
                           2.0f * cursor->curY / h - 1.0f);
-            cursor->unk3C = 1;
+            cursor->moved = 1;
         } else {
-            cursor->unk3C = 0;
+            cursor->moved = 0;
         }
         cursor->pressX = cursor->curX;
         cursor->pressY = cursor->curY;
     }
-    if (cursor->unk3C) {
+    if (cursor->moved) {
         func_002A93F0(cursor, cursor->drag, cursor->rot, cursor->rot);
     }
     out[0] = cursor->rot[0];
@@ -784,14 +834,22 @@ extern "C" f32 *func_002A9560(UnkCursor *cursor, f32 *out) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9560);
 #endif
 
+/* Creates the game's systems at start-up (func_002B6B30): the scene g_scene, the 2D layer, the
+ * battle manager, game_objects_create's objects, the fog set D_005040E8 and D_00486520. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A96B0);
 
+/* Deletes the scene, the stage objects (game_objects_delete), the fog set and D_00486520;
+ * func_002A9900 makes them again. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A97E0);
 
+/* Makes the scene, the stage objects, the fog set and D_00486520 again after func_002A97E0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9900);
 
+/* Sets a light's rectangle in the scene (func_003200A0); the meaning of its arguments is not
+ * worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9A00);
 
+/* True while bit 16 of the scene's flags at 0x185D8 is clear. */
 extern "C" bool func_002A9B80(void) {
     return !(g_scene->sub.flags & 0x10000);
 }
@@ -907,6 +965,8 @@ extern "C" void func_002A9CD0(void *arg0, UnkListNode2A *node, igCommonTraversal
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9CD0);
 #endif
 
+/* Main's per-frame draw: the view step (func_002A8B30), the stage entries' draw passes
+ * (func_002ADD50, func_002ADDE0, func_002ADE70), the scene lights and the 2D layer. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002A9E20);
 
 extern "C" {
@@ -942,6 +1002,8 @@ extern "C" void func_002AA4B0(UnkBig *scene, s32 light) {
     }
 }
 
+/* Makes one of the scene's two sprite objects at 0x185DC/0x185E0 (deleting the old one with
+ * func_002AA750) and sets its size. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA630);
 
 /* Misses: the game loads the pointer through a computed field address (docs/hard-functions.md). */
@@ -965,6 +1027,8 @@ void func_002AA750(UnkBig *big, s32 which) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA750);
 #endif
 
+/* Asks for vibration: motor `index` of a pad record runs at strength `value` until the clock
+ * D_00493380 plus `delay`, when the vibration setting (g_settings bit 2) is on. */
 extern "C" void func_002AA7D0(UnkTimedObj *obj, s32 index, s64 delay, s32 value) {
     if (g_settings.bit2) {
         obj->slots[index].time = D_00493380 + delay;
@@ -972,6 +1036,8 @@ extern "C" void func_002AA7D0(UnkTimedObj *obj, s32 index, s64 delay, s32 value)
     }
 }
 
+/* Called each frame and by func_002F2710 with the two pad records D_00486550 and D_004866A8;
+ * its role is not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA810);
 
 extern UnkRefObject *D_004864E8;
@@ -1022,6 +1088,8 @@ void func_002AA950(s32 mask, s32 key) {
     }
 }
 
+/* The interface manager's stick callback (stored at 0x24 by func_002A76D0); passes the stick to
+ * func_002A7560 (the rest, around D_00486804 and D_00486550, is not worked out). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AA9C0);
 
 #ifdef NON_MATCHING
@@ -1048,8 +1116,11 @@ extern "C" void func_002AAC30(void *ctx, UnkSlotOwner *obj, s32 bit) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AAC30);
 #endif
 
+/* Per-frame pad update (func_002B6C80): reads each igPsx2Controller's analog and lock state and
+ * runs the vibration motors (setActuator) until the times func_002AA7D0 stored. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AACA0);
 
+/* Stores the halfword at 0x2B0 of the pads object and returns the old value. */
 u16 func_002AB2D0(UnkFlagsObj *obj, u16 value) {
     u16 old = obj->unk2B0;
 
@@ -1057,6 +1128,7 @@ u16 func_002AB2D0(UnkFlagsObj *obj, u16 value) {
     return old;
 }
 
+/* Returns 0. */
 extern "C" s32 func_002AB2E0(void) {
     return 0;
 }
@@ -1076,6 +1148,8 @@ u32 func_002AB2F0(UnkFlagsObj *obj, u32 mask, s32 mode) {
     return old;
 }
 
+/* Reads the pads for the game (many callers, from scripts to message windows); its exact result
+ * is not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", func_002AB330);
 
 /* The deleting destructor: the reference at 0x2B8's inline destructor, then the block. */

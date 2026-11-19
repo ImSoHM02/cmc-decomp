@@ -382,3 +382,81 @@ func_003B92B0	file_queue_remove	function	game27
 func_003BAE10	iop_alloc_or_hang	function	game27	
 func_003BAD20	movie_buffers_destroy	function	game27	
 func_003BBC50	movie_read_pump	function	game27	
+# read3, 2026-11-20
+func_002A76A0	app_register_modules	function	read3	main calls it first: queues the ss* class registrations (func_00340C20) and the particle module
+func_002A76D0	app_init	function	read3	main calls it once: makes the igWindow, igDefaultInterfaceManager, igControllerManager, visual context and installs the input callbacks
+func_002A7270	app_on_reshape	function	read3	window callback stored by app_init: keeps width and height in D_004864D0 0x00/0x04 and the trackball size
+func_002A7290	app_on_key_down	function	read3	key callback: key 27 (Esc) sets the quit flag D_004864C0, then func_002AA8E0
+func_002A72C0	app_on_key_up	function	read3	key callback: func_002AA950 only
+func_002A72D0	app_on_mouse_press	function	read3	handbook 3.4: press handler; button 0 starts a trackball drag, button 1 a vertical drag
+func_002A7340	app_on_mouse_release	function	read3	handbook 3.4: release handler
+func_002A73B0	app_on_mouse_move	function	read3	handbook 3.4: pointer-move handler (gamefresh28)
+func_002A7560	app_on_stick	function	read3	handbook 3.4: stick handler (gamefree2), 0.25 dead zone
+func_002A8E00	app_get_window	function	read3	returns D_004864D8, the igWindow app_init instantiates
+func_002A8E20	app_quit_requested	function	read3	main's loop condition: returns D_004864C0
+func_002A8E30	app_request_quit	function	read3	sets D_004864C0; main calls it when the interface manager stops
+D_004864C0	g_app_quit	data	read3	set by Esc (func_002A7290) and func_002A8E30; main leaves its loop when set
+D_004864D8	g_window	data	read3	app_init stores igWindow::instantiateFromPool's result; exit() when null
+D_004864C8	g_interface_mgr	data	read3	app_init stores igDefaultInterfaceManager::instantiateFromPool's result; holds the input callbacks
+D_004864E8	g_controller_mgr	data	read3	app_init stores igControllerManager::instantiateFromPool's result; func_002AA850 holds it in the pads
+D_004864D0	g_view_input	data	read3	0x70-byte object app_init allocates: window size, trackball, mouse drag modes, stick values
+UnkMgr	ViewInput	type	read3	game_2A7270.c; D_004864D0: window size, trackball, mouse drag state, stick values
+UnkCursor	Trackball	type	read3	game_2A7270.c; SGI trackball.c state (handbook 3.4, game50)
+func_002A8E60	trackball_init	function	read3	clears the press state, stores the size, starts rot at the identity (func_002A8F20 with zero points)
+func_002A8EC0	trackball_set_size	function	read3	stores width and height at 0x00/0x04 (app_on_reshape)
+func_002A8ED0	trackball_press	function	read3	handbook 3.4: press position and pressed flag
+func_002A8EF0	trackball_move	function	read3	handbook 3.4: current position while dragging
+func_002A8F00	trackball_release	function	read3	handbook 3.4: clears the pressed flag
+func_002A8F20	trackball_rotation	function	read3	SGI trackball(): rotation quaternion between two points, radius 0.8 (game50)
+func_002A9150	trackball_axis_to_quat	function	read3	SGI axis_to_quat (game50)
+func_002A9350	trackball_project_to_sphere	function	read3	SGI tb_project_to_sphere (game50)
+func_002A93F0	trackball_add_quats	function	read3	SGI add_quats: quaternion product, renormalised every 98th call (game47)
+func_002A94E0	trackball_normalize_quat	function	read3	SGI normalize_quat: divides by the squared length (game47)
+func_002A9560	trackball_update	function	read3	per-frame step: composes the drag rotation into rot and copies it out (gamefree9)
+UnkView	DebugFont	type	read3	game_2A7270.c; a font texture (func_002A8160, "couldn't create font texture") and 80 character quads of 8x16 (func_002A83A0)
+func_002A8160	debugfont_create_texture	function	read3	builds an igImage for the font; prints "couldn't create font texture." on failure
+func_002A83A0	debugfont_create_quads	function	read3	80 quads of 8x16 along x in the vertex array at 0x1004 (one text line)
+func_002A8120	debugfont_set_projection	function	read3	640x448 orthographic projection at 0x100C (handbook 3.4)
+func_002A96B0	game_systems_create	function	read3	makes g_scene, layer2d, the battle manager, game_objects_create's objects, the fog set and D_00486520 (func_002B6B30)
+func_002A97E0	scene_objects_delete	function	read3	deletes the scene, game_objects_delete's objects, the fog set and D_00486520; twin of func_002A9900
+func_002A9900	scene_objects_create	function	read3	makes the scene, the stage objects, the fog set and D_00486520 again (the subset of func_002A96B0 that func_002A97E0 deletes)
+func_002A9BB0	game_systems_update	function	read3	per-frame update of each system that exists (stage_update, camera nodes, battle manager, layer2d, fog set...)
+D_005040E8	g_fog_set	data	read3	func_002A96B0 stores the new UnkFogSet (__ct__9UnkFogSetFv); func_002A97E0 deletes it
+D_00486550	g_pads	data	read3	two 0x158-byte pad records (the second at D_004866A8), flags at 0x2B4, controller manager ref at 0x2B8; g_pad_held is inside the first
+func_002AA8E0	pad_key_down	function	read3	sets the pad bits of every D_00415130 entry equal to a keyboard key (keyboard stands in for pad buttons)
+func_002AA950	pad_key_up	function	read3	clears them again
+func_002AABC0	pad_on_button_down	function	read3	interface callback 0x28: sets the button bit in the device's pad record (handbook 3.4, game67)
+func_002AAC30	pad_on_button_up	function	read3	interface callback 0x2C: clears it
+func_002AA7D0	pad_vibrate	function	read3	stores clock + duration and strength in motor slot `index` (0x138) when the vibration setting (g_settings bit 2) is on; func_002AACA0 drives setActuator
+func_002AACA0	pads_update	function	read3	per-frame (func_002B6C80): reads each igPsx2Controller (analog and lock state), drives the motors with setActuator
+func_002AB2F0	pads_set_flags	function	read3	sets, ORs or clears the pads' flags at 0x2B4, returns the old flags
+func_002AA850	pads_hold_controllers	function	read3	holds g_controller_mgr at 0x2B8 (D_00486808) and sets flags 6
+UnkStage	Stage	type	read3	include/game/stage.h; g_stage
+UnkStageEntry	StageEntry	type	read3	include/game/stage.h; the 0x188-byte entries of g_stage
+UnkStageLink	StageLink	type	read3	include/game/stage.h; the 0x18-byte links that play a removed entry's clip out
+UnkFader	Fader	type	read3	include/game/stage.h; fader_update's ring of fading copies
+UnkFadeSlot	FadeSlot	type	read3	include/game/stage.h; one fading copy (entry slot, alpha)
+UnkMemFile	MemFile	type	read3	include/game/stage.h; a g_memory_files slot
+UnkStageRenderer	StageRenderer	type	read3	include/game/stage.h; the stage's renderer at 0x7610 (func_0011DC00)
+func_002AF3E0	fader_set_target	function	read3	stores the target entry slot at 0x40 (handbook 3.12)
+func_002AF3F0	fader_start	function	read3	sets the on bit and clears the timer (handbook 3.12)
+func_002AC910	stage_start_clip_data	function	read3	stage_start_clip with clip data and size (func_002AD3D0)
+func_002ACA80	stage_start_clip_list	function	read3	stage_start_clip with an object list (func_002AD630, func_002AD940)
+func_002AD190	stage_entry_create_short	function	read3	stage_entry_create's body without its three unused arguments
+func_002AD3D0	stage_entry_create_data	function	read3	creates an entry whose clip comes from data and size (handbook 3.12)
+func_002AD940	stage_entry_create_list	function	read3	creates an entry from an object list (handbook 3.12; fader_spawn)
+func_002AD630	stage_entry_create_clip_list	function	read3	as func_002AD940 with the list of clip `source`
+func_002AE180	stage_entry_create_part	function	read3	one part of a packed clip set (stage_entry_create_parts), advances the index
+func_002AE720	entry_set_object_matrix	function	read3	makes the entry's node and object on first use and passes the matrix to the object (virtual 0x8C)
+func_002AE8D0	entry_place_in_frame	function	read3	puts an entry in the frame of another entry (handbook 3.12)
+func_002AEA30	entry_place_between	function	read3	puts an entry between two entries, facing from the first to the second
+func_002AEFE0	entry_take_camera_heading	function	read3	gives an entry the camera's heading plus pi (handbook 3.12)
+func_002AF070	entry_copy_node_matrix	function	read3	copies another entry's node matrix whole (func_0033A910)
+func_002AF0F0	entry_copy_node_position	function	read3	the same, position only
+func_002AF190	entry_copy_node_position_heading	function	read3	the position, with the source entry's heading
+func_002AF9B0	special_id_get	function	read3	proposed (game2), agrees: reads the eight slots for ids 0xF000-0xF007
+func_002AFAA0	special_id_set	function	read3	proposed (game2), agrees: stores an id of 0xE000-0xEFFF in one of the slots
+func_002AE550	stage_get_clip	function	read3	returns &stage->clips[index]
+func_002AE570	stage_entry_clip	function	read3	returns the entry's clip number (0xF8)
+func_002AE580	stage_entry_next	function	read3	returns the entry chained after it (0x128)
+func_002AE530	clip_set_flags	function	read3	ORs flags into a clip's flags (stage_entry_stop_chain sets 0x400)
