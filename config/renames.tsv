@@ -1789,3 +1789,84 @@ func_003B8470	script_op_424B70_12	function	namefill1	only reference: entry 12 of
 func_003B8480	script_op_424B70_13	function	namefill1	only reference: entry 13 of jtbl_00424B70, indexed by g_script_step in func_003B7810
 func_003B8490	script_op_424B70_14	function	namefill1	only reference: entry 14 of jtbl_00424B70, indexed by g_script_step in func_003B7810
 func_003B84A0	script_op_424B70_15	function	namefill1	only reference: entry 15 of jtbl_00424B70, indexed by g_script_step in func_003B7810
+
+# read5, 2026-11-20
+func_00317E20	scene_geometry_select	function	read5	func_00317E90's traversal callback: appends each igGeometry with node flag 4 to D_004FE0B0
+func_00317E90	scene_geometry_collect	function	read5	makes an igTraversal and a new igGeometryList at D_004FE0B0 and collects the flagged geometry under a root
+func_00317FB0	scene_build_render_lists	function	read5	walks D_004FE0B0's geometry and builds each render list; strings ">> buildRenderList error!!", ">> render list has been created"
+func_00318350	scene_node_set_depth_off	function	read5	adds a disabled igDepthStateAttr to an igAttrSet when its flag is set, else removes every igDepthStateAttr
+func_00318560	scene_node_clear_bound	function	read5	node callback: sets igNode::_bound to NULL and returns the node
+func_003185C0	scene_node_grow_box	function	read5	node callback: grows an igAABox by the node's igAABox bound moved by a matrix's translation
+func_00318730	scene_node_set_found	function	read5	node callback: stores 1 in its flag byte and returns 0
+func_00318740	scene_node_count	function	read5	node callback: adds one to its counter (func_0033C090 counts shaders with it)
+func_00318760	scene_shader_collect	function	read5	node callback: hands each igSimpleShader to func_0033C190 (a track's shader buffers)
+func_00318890	flag_test	function	read5	returns whether g_game_flags bit `flag` is set (g_bit_masks); the read beside flag_set/flag_clear/flag_toggle
+func_003188D0	flag_set_number	function	read5	game11's proposal kept: stores a number low bit first in a run of game flags
+func_003189D0	flag_get_number	function	read5	game11's proposal kept: reads a run of game flags as a number
+func_00318A60	flag_inc_number	function	read5	game11's proposal kept: adds one to such a number below its maximum
+func_00318C00	flag_dec_number	function	read5	game11's proposal kept: takes one from such a number above 0
+func_00318DA0	bitset_test	function	read5	flag_test's body on a caller's byte array: (g_bit_masks[bit & 7] & bits[bit >> 3]) != 0
+func_00318DD0	mem_print_pools	function	read5	prints "currentMemPool", "defaultMemPool" and the allocated size
+func_00318E30	mem_pools_init	function	read5	called once from main: makes the arena pools of g_pool_set and gives them to Alchemy's pool table and igResource
+func_00319510	pool_set_init	function	read5	g_pool_set's constructor (read2 ruling: <type>_init while extern "C")
+func_00319570	pool_slot_init	function	read5	constructor of the pool set's counted slot: clears its object
+func_00319580	pool_slot_delete	function	read5	the slot's deleting destructor: releases its object
+func_003196A0	pool_set_make_current	function	read5	stores pool `index` of the set (or its default) in g_current_mem_pool
+func_00319600	pool_set_get	function	read5	returns pool `index` (0-3) of the set, or its default when that slot is empty
+func_00319640	mem_alloc_zeroed	function	read5	allocates through the pool at 0x40 (the set's default) and clears the block; message and board units call it with g_pool_set
+func_003196E0	mem_can_alloc	function	read5	allocates, clears and frees `size` bytes to check they fit; image_load_bmp calls it first
+func_00319760	mem_set_resource_pool	function	read5	gives a pool to igResource's _dataMemoryPool and _objectMemoryPool (D_00470910), slot 2 while flag 0x4D2 is set
+func_00319910	image_copy_rect4	function	read5	copies a width x height block of 4-bit pixels into a page
+func_00319980	image_copy_rect8	function	read5	copies a width x height block of 8-bit pixels into a page
+func_00319B00	image_load_q	function	read5	image_load's loader for the "q_"/"Q_" magic (the game's own image format; calls image_copy_rect4/8)
+func_0031B3A0	image_loader_free	function	read5	releases a loader's two references and frees its buffer; called after image_load by func_0033ED40
+func_0031B470	sprite_record_init	function	read5	fills a sprite record's corners, uv rectangle, pivot, id and value index from a pixel rectangle of a page
+func_0031B560	sprite_record_get_corners	function	read5	writes the record's corners moved by an alignment per axis
+func_0031B730	layer2d_model_init	function	read5	the model's constructor: loads a file's images, CLUTs and sprite records (read2 ruling)
+func_0031BCC0	layer2d_model_delete	function	read5	the model's deleting destructor
+func_0031BF50	layer2d_model_prefix_textures	function	read5	passes each texture of a model to the visual context's slot 0x214, as scene_prefix_textures does for a scene
+func_0031BFF0	layer2d_unit_init	function	read5	the unit's constructor on a model
+func_0031C120	layer2d_unit_copy	function	read5	the unit's copy constructor
+func_0031C370	layer2d_unit_delete	function	read5	the unit's deleting destructor
+func_0031C3F0	layer2d_unit_set_model	function	read5	releases the unit's model (func_0031D720) and takes a reference to another
+func_0031C470	layer2d_unit_get_texture	function	read5	returns the texture handle (model 0x30) of the unit's record's value index
+func_0031C4C0	layer2d_unit_set_flags	function	read5	sets, clears or keeps flag bits 16-30 by mode and applies the mirror bits (func_002B02D0/func_002B0360)
+func_0031C5A0	layer2d_unit_update	function	read5	the unit's frame in func_0031DAF0: -1 while waiting on anim_find_in_range, 0 hidden, else rebuilt
+func_0031C6E0	layer2d_unit_rebuild	function	read5	recomputes the unit's corners from its record, alignment and matrices when it or a parent changed
+func_0031C830	layer2d_matrix_mul	function	read5	m = m * other through func_001D9B90 (igMatrix44f multiply)
+func_0031C840	layer2d_unit_world_matrix	function	read5	the unit's matrix times its parent's world matrix (parent's z dropped)
+func_0031C9C0	layer2d_unit_changed	function	read5	whether the unit or one of its parents changed
+func_0031CBB0	layer2d_unit_changed_self	function	read5	returns the unit's own change bits (0, 1 and 3)
+func_0031CBC0	layer2d_unit_setup	function	read5	sets layer, record, position, scale and flags in one call (script ops 415180_5/_20, glyphs, sounds)
+func_0031CD10	layer2d_unit_set_scale	function	read5	sets the scale in 1/256ths and the mirror bits
+func_0031CDB0	layer2d_unit_set_color	function	read5	sets one colour channel (func_0031F700) or all four (func_0031FA20)
+func_0031CE10	layer2d_unit_set_alpha	function	read5	sets the alpha of one channel or of all four
+func_0031CEE0	layer2d_unit_set_sprite_id	function	read5	stores a value at 0xC2, the record's id at 0x58 when negative; sorting and batching compare it
+func_0031CF30	layer2d_unit_scroll_u	function	read5	animates scrollU (0xC4) towards a target with func_0031D510 as clamp
+func_0031CFF0	layer2d_unit_scroll_v	function	read5	animates scrollV (0xC8) towards a target with func_0031D510 as clamp
+func_0031D0B0	layer2d_unit_move_offset	function	read5	sets the offset (0xCC) at once or animates it over frames
+func_0031D190	layer2d_unit_move_offset_x	function	read5	animates offset.x towards a target
+func_0031D1C0	layer2d_unit_move_offset_y	function	read5	animates offset.y towards a target
+func_0031D1F0	layer2d_unit_get_corners	function	read5	rebuilds the unit and copies out its four corners
+func_0031D2A0	layer2d_unit_record_corners	function	read5	the record's corners through the unit's matrix, less half a pixel
+func_0031D3A0	layer2d_unit_get_alpha	function	read5	mean alpha of one channel or of all four
+func_0031D490	layer2d_unit_show	function	read5	sets or clears flag 0x8 (shown)
+func_0031D4C0	layer2d_unit_attach_obj	function	read5	sets flag bits 4-6 to 0x20, stores the type at 0xD8 and makes g_battle_mgr->objs[type]'s unit the parent
+func_0031D510	layer2d_scroll_clamp	function	read5	the scroll animations' callback: keeps the value in [0, 1]
+func_0031D580	layer2d_init	function	read5	the layer's constructor (read2 ruling)
+func_0031D610	layer2d_delete	function	read5	the layer's deleting destructor: frees every unit and model
+func_0031D6D0	layer2d_model_release_pending	function	read5	whether any model is in release state 0x2000 (scene_objects_delete waits on it)
+func_0031D720	layer2d_model_release	function	read5	drops a reference to model `index`, marking or freeing it
+func_0031D7E0	layer2d_unit_create	function	read5	game11's proposal kept: creates unit `index`, loading its model when no slot has the key
+func_0031D990	layer2d_unit_free	function	read5	game11's proposal kept: frees unit `index` and releases its model
+func_0031DAF0	layer2d_update	function	read5	game11's proposal kept: the layer's frame, from game_systems_update
+func_0031DC70	layer2d_sort_units	function	read5	bubble-sorts a unit array by model, key and sprite id
+func_0031DD80	layer2d_draw	function	read5	game11's proposal kept: hands the shown units to the renderer's layer list (from func_002A9E20)
+D_004FE0D0	g_layer2d	data	read5	game10/game11's proposal kept: the 2D layer every unit function indexes
+D_004FE0B0	g_scene_geometry_list	data	read5	the igGeometryList scene_geometry_collect fills and scene_build_render_lists walks
+UnkLayer2D	Layer2D	type	read5	the 2D layer (0x1904): unit and model pointers
+UnkUnit	Layer2DUnit	type	read5	a unit of the 2D layer (0xE0): pose, sprite of a model, flags, channels
+UnkModel	Layer2DModel	type	read5	a model of the 2D layer (0x58): images, CLUTs and sprite records of one file
+UnkModelRecord	SpriteRecord	type	read5	a model's 0x60-byte sprite: corners, uv rectangle, pivot, id
+UnkChannel	ColorChannel	type	read5	one of a unit's four colour channels (colour, dirty bits, parent channel)
+UnkSlotSet	PoolSet	type	read5	g_pool_set: default pool at 0x40, arena pools, four pool slots at 0x50

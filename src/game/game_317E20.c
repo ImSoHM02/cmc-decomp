@@ -26,6 +26,13 @@
 #include "game/layer2d.h"
 #include "game/battle.h"
 
+/* The 2D layer and the engine glue around it (docs/game-engine.md 3.16): scene helpers that
+ * walk Alchemy node trees (geometry lists, render lists, depth attributes, bounds, shaders),
+ * the game flags read and written as numbers, the memory pool set g_pool_set, the image
+ * loaders ("q_" and BMP), and the 2D layer D_004FE0D0 with its models (an image file's
+ * textures and sprite records) and units (a sprite of a model placed, coloured and
+ * animated on screen). */
+
 /* The game's renderer (g_scene); only its visual context is known. */
 typedef struct UnkRenderer {
     /* 0x00 */ char pad00[0x94];
@@ -440,16 +447,22 @@ igNode *func_003185C0(igNode *node, igMatrix44f *matrix, igAABox *box) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_003185C0);
 #endif
 
+/* A node walker's callback: drops the node's bound, as func_00318560 does (a second copy
+ * the stage script opcodes use). Returns the node. */
 igNode *func_003186D0(igNode *node) {
     node->_bound = NULL;
     return node;
 }
 
+/* A node walker's callback: sets `*found` and returns 0 (the stage script opcodes use it
+ * to learn whether a walk met any node; what the 0 tells the walker is not known). */
 s32 func_00318730(void *arg0, u8 *found) {
     *found = 1;
     return 0;
 }
 
+/* A node walker's callback: counts the nodes it is given and returns the node
+ * (func_0033C090 sizes its shader buffers with it). */
 void *func_00318740(void *arg0, s32 *count) {
     (*count)++;
     return arg0;
@@ -471,13 +484,15 @@ igObject *func_00318760(igObject *object, UnkBuffers *buffers) {
     return object;
 }
 
+/* Sets game flag `flag` (bit flag & 7 of byte flag >> 3 of g_game_flags). */
 void flag_set(u16 flag) {
     s32 mask = g_bit_masks[flag & 7];
 
     g_game_flags[flag >> 3] |= mask;
 }
 
-/* Misses: the game loads the mask with lb and inverts it with xori/andi (docs/hard-functions.md). */
+/* Clears game flag `flag`. Misses: the game loads the mask with lb and inverts it with
+ * xori/andi (docs/hard-functions.md). */
 #ifdef NON_MATCHING
 void flag_clear(u16 flag) {
     s32 mask = g_bit_masks[flag & 7];
@@ -488,12 +503,14 @@ void flag_clear(u16 flag) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", flag_clear);
 #endif
 
+/* Flips game flag `flag`. */
 void flag_toggle(u16 flag) {
     s32 mask = g_bit_masks[flag & 7];
 
     g_game_flags[flag >> 3] ^= mask;
 }
 
+/* Returns whether game flag `flag` is set (1 or 0). */
 s32 func_00318890(u16 flag) {
     return (g_game_flags[flag >> 3] & g_bit_masks[flag & 7]) != 0;
 }
@@ -640,6 +657,8 @@ void func_00318C00(u16 first, u16 count) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00318C00);
 #endif
 
+/* Returns whether bit `bit` of the byte array `bits` is set, laid out as the game flags are
+ * (byte bit >> 3, mask g_bit_masks[bit & 7]). */
 s32 func_00318DA0(u8 *bits, u16 bit) {
     return (g_bit_masks[bit & 7] & bits[bit >> 3]) != 0;
 }
@@ -747,6 +766,7 @@ UnkSlotSet *func_00319510(UnkSlotSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319510);
 #endif
 
+/* UnkSlot4's constructor: an empty slot. Returns the slot. */
 UnkSlot4 *func_00319570(UnkSlot4 *slot) {
     slot->value = 0;
     return slot;
@@ -765,6 +785,8 @@ UnkSlot4 *func_00319580(UnkSlot4 *slot, s32 flags) {
     return slot;
 }
 
+/* Returns pool `index` (0-3) of the set, or its default pool when `index` is out of range
+ * or the slot is empty. */
 void *func_00319600(UnkSlotSet *set, s32 index) {
     if (index >= 0 && index < 4 && set->slots[index] != NULL) {
         return set->slots[index];
@@ -782,6 +804,8 @@ void *func_00319640(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
     return p;
 }
 
+/* Makes pool `index` of the set Alchemy's current pool (g_current_mem_pool), or the set's
+ * default pool when `index` is negative or its slot is empty. */
 void func_003196A0(UnkSlotSet *set, s32 index) {
     if (index >= 0 && set->slots[index] != NULL) {
         g_current_mem_pool = set->slots[index];
@@ -883,8 +907,13 @@ s32 image_load(void *arg0, void *arg1, void *arg2, u8 *data, s32 size) {
     return 0;
 }
 
+/* image_load's loader for the "q_"/"Q_" magic (the game's own image format): fills igImages,
+ * a CLUT list and sprite records (func_0031B470), copying pixel blocks with func_00319910
+ * and func_00319980. Not decompiled; the outputs are read from func_0031B730's use. */
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_00319B00);
 
+/* image_load's BMP loader ("BM"): checks the size fits first (func_003196E0), then fills
+ * the same outputs as func_00319B00. Not decompiled. */
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", image_load_bmp);
 
 /* Drops two references and frees a buffer (an image loader's clean-up). */
@@ -922,7 +951,7 @@ void func_0031B470(UnkModelRecord *rec, s32 u, s32 v, s32 w, s32 h, u16 id, s32 
     rec->pos[3].w = 1.0f;
     rec->u0 = (f32)u / texW;
     rec->v0 = (f32)v / texH;
-    rec->unk58 = id;
+    rec->id = id;
     rec->u1 = (f32)(u + w) / texW;
     rec->v1 = (f32)(v + h) / texH;
     rec->px = px;
@@ -1067,7 +1096,7 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
             model->widths[i] = model->images[i]->_px;
             model->heights[i] = model->images[i]->_py;
             model->textureCount++;
-            model->values[i] = g_scene->context
+            model->textures[i] = g_scene->context
                                    ->createTexture(model->images[i]->_px, model->images[i]->_py,
                                                    model->images[i]->_pfmt, 0, 0);
         }
@@ -1101,19 +1130,19 @@ UnkModel *func_0031B730(UnkModel *model, u8 *data, s32 *key, u32 flags) {
     }
     func_003196A0(g_pool_set, 0);
     for (i = 0; i < model->textureCount; i++) {
-        g_scene->context->loadTexture(model->values[i], model->images[i]);
+        g_scene->context->loadTexture(model->textures[i], model->images[i]);
     }
     func_003196A0(g_pool_set, -1);
     igVisualContext *context = g_scene->context;
     for (i = 0; i < model->textureCount; i++) {
         if (flags & 2) {
-            context->vfunc21C(model->values[i], 1);
-            context->vfunc224(model->values[i], 1);
+            context->vfunc21C(model->textures[i], 1);
+            context->vfunc224(model->textures[i], 1);
         } else {
-            context->vfunc21C(model->values[i], 0);
-            context->vfunc224(model->values[i], 0);
+            context->vfunc21C(model->textures[i], 0);
+            context->vfunc224(model->textures[i], 0);
         }
-        context->vfunc214(model->values[i], 0, 0);
+        context->vfunc214(model->textures[i], 0, 0);
     }
     return model;
 }
@@ -1135,7 +1164,7 @@ UnkModel *func_0031BCC0(UnkModel *model, s32 flags) {
 
             for (i = 0; i < model->textureCount; i++) {
                 model->images[i] = NULL;
-                g_scene->context->freeTexture(model->values[i]);
+                g_scene->context->freeTexture(model->textures[i]);
             }
             current = g_scene->context;
             if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
@@ -1182,7 +1211,7 @@ void func_0031BF50(UnkModel *model, s32 arg1) {
     s32 i;
 
     for (i = 0; i < model->textureCount; i++) {
-        context->vfunc214(model->values[i], arg1, arg1);
+        context->vfunc214(model->textures[i], arg1, arg1);
     }
 }
 #else
@@ -1206,7 +1235,7 @@ UnkUnit *func_0031BFF0(UnkUnit *unit, s32 model, u32 flags) {
     unit->flags = flags;
     unit->layer = 0;
     unit->record = 0;
-    unit->unkC2 = 0;
+    unit->spriteId = 0;
     unit->scrollU = 0.0f;
     unit->scrollV = 0.0f;
     unit->offset.x = 1.0f;
@@ -1253,7 +1282,7 @@ UnkUnit *func_0031C120(UnkUnit *unit, UnkUnit *other) {
     func_0031FDB0(&unit->key, other->key);
     unit->model = other->model;
     unit->record = other->record;
-    unit->unkC2 = other->unkC2;
+    unit->spriteId = other->spriteId;
     /* The game loads and stores this byte twice (probably two members or views at 0xD8). */
     unit->type = other->type;
     unit->scrollU = other->scrollU;
@@ -1328,11 +1357,13 @@ void func_0031C3F0(UnkUnit *unit, u16 model) {
     m->flags &= ~0xE000;
 }
 
+/* Returns the texture handle the unit's sprite record draws from (the model's handle at
+ * 0x30 for the record's value index). */
 s32 func_0031C470(UnkUnit *unit) {
     UnkModel *model = D_004FE0D0->models[unit->model];
     UnkModelRecord *record = &model->records[unit->record];
 
-    return model->values[record->index];
+    return model->textures[record->index];
 }
 
 #ifdef NON_MATCHING
@@ -1488,8 +1519,8 @@ void func_0031CBC0(UnkUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s
         record = 0;
     }
     unit->record = record;
-    unit->unkC2 = model->records[record].unk58;
-    unit->value = D_004FE0D0->models[unit->model]->values[D_004FE0D0->models[unit->model]->records[unit->record].index];
+    unit->spriteId = model->records[record].id;
+    unit->texture = D_004FE0D0->models[unit->model]->textures[D_004FE0D0->models[unit->model]->records[unit->record].index];
     unit->flags = flags | 0x88;
     pos.x = x;
     pos.y = y;
@@ -1552,12 +1583,13 @@ void func_0031CE10(UnkUnit *unit, s32 channel, u8 alpha, s32 arg3, s32 arg4) {
     }
 }
 
-/* Sets unkC2 to `value`, or to the record's default when `value` is negative. */
+/* Sets the unit's sprite id to `value`, or to its record's id when `value` is negative
+ * (func_0031DC70 and the renderer's batching in game_31DE60 compare it). */
 void func_0031CEE0(UnkUnit *unit, s32 value) {
     if (value < 0) {
-        value = D_004FE0D0->models[unit->model]->records[unit->record].unk58;
+        value = D_004FE0D0->models[unit->model]->records[unit->record].id;
     }
-    unit->unkC2 = value;
+    unit->spriteId = value;
 }
 
 /* Animates the unit's u scroll towards `target`, kept in [0, 1]. */
@@ -1594,7 +1626,7 @@ void func_0031D0B0(UnkUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed) {
     mode = (packed >> 8) & 0xFFFFFF;
 
     if (!(mode & 0x1028)) {
-        func_002B6000((u32)&unit->offset.x, (u32)&unit->value);
+        func_002B6000((u32)&unit->offset.x, (u32)&unit->texture);
     }
     if (frames == 0) {
         unit->offset.x = offset.x;
@@ -1690,6 +1722,7 @@ u8 func_0031D3A0(UnkUnit *unit, s32 channel) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031D3A0);
 #endif
 
+/* Shows the unit (flag 0x8) when `on` is set, else hides it. */
 void func_0031D490(UnkUnit *unit, s32 on) {
     if (on) {
         unit->flags |= 8;
@@ -1698,6 +1731,8 @@ void func_0031D490(UnkUnit *unit, s32 on) {
     }
 }
 
+/* Parents the unit to the unit of battle object `type` (g_battle_mgr->objs): stores the
+ * type at 0xD8 and sets flag bits 4-6 to 2 (their meaning is not known). */
 void func_0031D4C0(UnkUnit *unit, u8 type) {
     unit->flags &= ~0x70;
     unit->flags |= 0x20;
@@ -1917,7 +1952,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DAF0);
 #endif
 
 #ifdef NON_MATCHING
-/* Bubble-sorts `count` units: by model, then key (0x38), then for one model by record value
+/* Bubble-sorts `count` units: by model, then key (0x38), then for one model by sprite id
  * and flag bits 28-30. */
 void func_0031DC70(UnkLayer2D *set, UnkUnit **units, s32 count) {
     s32 limit = count - 1;
@@ -1937,7 +1972,7 @@ void func_0031DC70(UnkLayer2D *set, UnkUnit **units, s32 count) {
                 if (b->model < a->model || b->key < a->key) {
                     swap = 1;
                 } else if (a->model == b->model) {
-                    if (b->unkC2 < a->unkC2) {
+                    if (b->spriteId < a->spriteId) {
                         swap = 1;
                     } else if ((b->flags & 0x60000000) < (a->flags & 0x60000000)) {
                         swap = 1;
@@ -1977,7 +2012,7 @@ void func_0031DD80(UnkLayer2D *set) {
             left--;
         }
     }
-    set->unk1902 = 0;
+    set->vertexBase = 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", func_0031DD80);

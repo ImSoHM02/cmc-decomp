@@ -181,8 +181,8 @@ void func_0031E0E0(UnkLayer2D *mgr, UnkUnit **units, u16 base, u16 first, s32 co
 /* Whether two units need separate draw batches (their 0xD4, 0xC2, 0x38 or flag bits 28-30
  * differ); inlined in func_0031DED0. */
 static inline bool UnkUnit_newBatch(UnkUnit *a, UnkUnit *b) {
-    if (a->value == b->value) {
-        if (a->unkC2 == b->unkC2 && a->key == b->key) {
+    if (a->texture == b->texture) {
+        if (a->spriteId == b->spriteId && a->key == b->key) {
             if (((a->flags ^ b->flags) & 0x70000000) == 0) {
                 return false;
             }
@@ -351,7 +351,7 @@ void func_0031DED0(UnkLayer2D *mgr, UnkUnit **units, s32 count, s32 sort) {
     }
     renderer = g_scene->renderer;
     renderer->vfuncE4(g_scene->buffers.vertices);
-    base = mgr->unk1902;
+    base = mgr->vertexBase;
     prev = NULL;
     start = 0;
     for (i = 0; i < count; i++) {
@@ -364,7 +364,7 @@ void func_0031DED0(UnkLayer2D *mgr, UnkUnit **units, s32 count, s32 sort) {
     }
     renderer->vfuncE4(g_scene->buffers.vertices);
     func_0031E0E0(mgr, &units[start], base, UnkScene_takeVertices((i - start) * 4), i - start);
-    mgr->unk1902 += count;
+    mgr->vertexBase += count;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", func_0031DED0);
