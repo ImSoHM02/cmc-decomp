@@ -198,6 +198,22 @@ public:
 
 typedef igRef<igObject> igObjectRef;
 
+/* hand: tagref1. A reference that holds a new instance from the pool: its constructor makes
+   the creating call and takes the reference over with the tag as its own temporary, so 3.0b52
+   places the tag's zero byte after the caller's temporaries (stack-slot order, kdframe1;
+   init__23igPsx2ControllerManagerFP8igWindow, func_00202F60, func_00135790). A derived class
+   because the constructor must pass the tag to igRef's taking constructor (no delegating
+   constructors), and a maker returning igRef by value is not inlined (stackalch1). */
+template <class T> class igNewRef : public igRef<T> {
+public:
+    explicit igNewRef(igMemoryPool* pool)
+        : igRef<T>(T::instantiateFromPool(pool), igTakeReference()) {}
+    igNewRef& operator=(T* object) {
+        igRef<T>::operator=(object);
+        return *this;
+    }
+};
+
 /* hand: dcast1 (ruled after dslot2). Checked downcast: the object when it is an instance of T
    (func_00160B00, the meta walk at 0x160B00, returns 1 or 0), else NULL. The if/return form
    gives the original's store in each arm and no branch-to-`b` block (a ternary makes one,

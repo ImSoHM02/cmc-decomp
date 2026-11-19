@@ -9779,7 +9779,6 @@ inline void igRegistry::setRegistryFile(igFile* file) {
     }
     _registryFile._ptr = file;
 }
-#ifdef NON_MATCHING
 extern "C" void func_00135590(igArkCore* core);
 extern "C" int func_00165800();
 extern "C" bool func_00165840(igRegistry* registry, const char* fileName, const char* path);
@@ -9813,25 +9812,28 @@ extern "C" void func_0016C4D0(igStringTable* table, int capacity);
 extern "C" void func_0016C4E0(igStringTable* table);
 extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name);
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory);
+/* hand: tagref1 (igNewRef). The ark core's second init stage: loads the registry, then creates
+   the media, driver database, plugin helper, system resource and directory, timer and class
+   string table. */
 extern "C" void func_00135790(igArkCore* core) {
     func_00135590(core);
     core->_registry = igRegistry::instantiateFromPool(NULL);
     if (D_0046E790 && func_00165800()) {
         if (D_00470C98) {
-            igRef<igPsx2File> file(igPsx2File::instantiateFromPool(NULL), igTakeReference());
+            igNewRef<igPsx2File> file(NULL);
             file->setPrefix(NULL);
             core->_registry->setRegistryFile(file);
             func_00165840(core->_registry, D_00470C98, D_00427ED0);
         } else {
             if (D_00470920) {
-                igRef<igMemoryFile> file(igMemoryFile::instantiateFromPool(NULL), igTakeReference());
+                igNewRef<igMemoryFile> file(NULL);
                 func_00151B50("alchemy.ini", D_00470920, strlen(D_00470920));
                 core->_registry->setRegistryFile(file);
             }
             func_00165840(core->_registry, D_00427ED0, D_00427ED0);
         }
     }
-    igRef<igPsx2Media> media(igPsx2Media::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igPsx2Media> media(NULL);
     if (media->_initialized == true) {
         func_0014DF40(media);
         func_0014DFB0(media);
@@ -9852,7 +9854,7 @@ extern "C" void func_00135790(igArkCore* core) {
     func_00167F50();
     core->_unknown40 = igResource::instantiateFromPool(NULL);
     D_00470910 = core->_unknown40;
-    igRef<igDirectory> directory(igDirectory::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igDirectory> directory(NULL);
     directory->setName(D_0042B208);
     func_001681C0(core->_unknown40, directory);
     directory->_loadedRefCount++;
@@ -9913,9 +9915,6 @@ extern "C" void func_00135790(igArkCore* core) {
     }
     func_0016B740(1);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00135790);
-#endif
 
 igMetaObject* igMediaFile::getStaticMeta() {
     return _Meta;
