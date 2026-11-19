@@ -2769,3 +2769,4 @@ func_00337D00	scene_lighting_off	function	cdraft3	per render-list node: drops th
 # cdraft4, 2026-11-20
 func_00330E70	track_apply_colors	function	cdraft4	with flag 0x10 set: gives each colour or material attribute of the track's two attribute lists its colour from the 0x3C array, then clears the flag
 func_003320F0	anim_track_start	function	cdraft4	AnimTrack slot 0x34: starts animation `index` of the track on its combiner at a time with a blend, rebases the track time and frames, resets the last state's time scale to 1, clears the sound cues
+func_00331990	timed_track_update	function	cdraft4	TimedTrack slot 0x30: advances the time by the frame time and speed, loops (mode 0) or stops and pauses (mode 1) at the end, hands the time to the target and the data pump manager
