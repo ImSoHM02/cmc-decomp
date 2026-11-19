@@ -127,7 +127,7 @@ typedef struct UnkStreamSource {
 extern "C" {
 extern void *D_004FE0B8;
 void *func_00319640(void *owner, s32 arg1, u32 size, s32 align);
-void func_003D6B00(s64 *set, u8 *range, s32 on);
+void func_003D6B00(s64 *mask, u8 *cells, s32 on);
 }
 extern UnkStreamSource D_0050AAE0;
 
@@ -195,23 +195,23 @@ void func_003D8720(u32 addr);
 }
 
 
-/* Sets (`on`) or clears in `*set` the bit of each actor standing on one of the cells listed in
- * `range` (x, y byte pairs ended by 0xFF 0xFF), using a scratch grid of the board's size;
+/* Sets (`on`) or clears in `*mask` the bit of each actor standing on one of the cells listed in
+ * `cells` (x, y byte pairs ended by 0xFF 0xFF), using a scratch grid of the board's size;
  * setting takes only the actors with flag bit 0. */
 #ifdef NON_MATCHING
-void func_003D6B00(s64 *set, u8 *range, s32 on) {
+void func_003D6B00(s64 *mask, u8 *cells, s32 on) {
     s32 i = 0;
     UnkBoardSize *size = D_005033A0->sizes[D_005033A0->size];
     u8 *grid = (u8 *)func_00319640(D_004FE0B8, -2, size->w * size->h, 0x10);
-    u8 x = range[i];
-    u8 y = range[i + 1];
+    u8 x = cells[i];
+    u8 y = cells[i + 1];
     UnkActor *actor;
 
     i += 2;
     while (x != 0xFF || y != 0xFF) {
         grid[x + y * D_005033A0->sizes[D_005033A0->size]->w] = 1;
-        x = range[i];
-        y = range[i + 1];
+        x = cells[i];
+        y = cells[i + 1];
         i += 2;
     }
     actor = D_004FEA30;
@@ -222,19 +222,19 @@ void func_003D6B00(s64 *set, u8 *range, s32 on) {
                 size = D_005033A0->sizes[D_005033A0->size];
                 u8 az = actor->cur.pos.z / 10.0f;
                 if (grid[ax + az * size->w]) {
-                    *set |= 1 << i;
+                    *mask |= 1 << i;
                 }
             }
         }
     } else {
         for (i = 0; i < 0x20; i++, actor++) {
             s32 bit = 1 << i;
-            if (*set & bit) {
+            if (*mask & bit) {
                 u8 ax = actor->cur.pos.x / 10.0f;
                 size = D_005033A0->sizes[D_005033A0->size];
                 u8 az = actor->cur.pos.z / 10.0f;
                 if (grid[ax + az * size->w]) {
-                    *set &= ~bit;
+                    *mask &= ~bit;
                 }
             }
         }
