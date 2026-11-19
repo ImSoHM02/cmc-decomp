@@ -88,17 +88,18 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   the file includes to `OBJECT.d`; the `cc` and `cc_base` rules read it (`deps = gcc`), so
   editing a header rebuilds every linked and objdiff base object that includes it. An object
   with no recorded headers (a build from before this rule) is compiled again once.
-- **Compilers.** `configure.py` (`REGION_COMPILERS`) picks the compiler build and flags by
-  region: MWCC PS2 `3.0b38-030307` with `-O4,p -sdatathreshold 0` for Alchemy (`-str readonly
-  -lang c++ -Cpp_exceptions off -RTTI off`, "C++ sections" below), libpng and zlib (`-lang c`),
-  as `docs/compiler-id.md` found. The game and the runtime were
-  built with a build that is not public; they use the reconstructed compiler `2.3-991202-ra_sd`
-  (2.3-991202 plus the `ra_sd` patch, made by `tools/download_tools.py` with
-  `tools/mwcc_patch/patch.py`) with `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`, one
-  build for the whole region. Functions there that keep their `func_XXXXXXXX` name are
-  `extern "C"`. A file that needs other flags (some Alchemy files use a nonzero
-  `-sdatathreshold`; a plain C game file may use `-lang c`) gets a line in `config/cflags.txt`:
-  `src/alchemy/alchemy_1027D0.c  3.0b38-030307  -O4,p -sdatathreshold 4 -str readonly -lang c++ -Cpp_exceptions off -RTTI off`.
+- **Compilers.** `configure.py` (`REGION_COMPILERS`) picks a default compiler build and flags by
+  region, and `config/cflags.txt` gives every source file its own line, which wins: zlib and
+  libpng on MWCC PS2 `3.0b38-030307` (`-O4,p -sdatathreshold 0 -str readonly`, `-lang c`);
+  Alchemy on `3.0b52-030722` (`-O4,s -inline level=8,bottomup -prefix config/alchemy_prefix.h
+  -flag explicit_zero_data -str readonly -lang c++ -Cpp_exceptions off -RTTI off`, with each
+  unit's `-sdatathreshold`); Alchemy's PS2 layer on `3.0.3-020716-bn` (`-O4,s -sdatathreshold 1`).
+  The game and the runtime were built with a build that is not public; they use the
+  reconstructed compiler `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3` (2.3-991202
+  plus the project's patches, made by `tools/download_tools.py` with `tools/mwcc_patch/`) with
+  `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`. `docs/toolchain.md` describes every
+  build, flag and patch; `docs/compiler-id.md` holds the evidence. Functions that keep their
+  `func_XXXXXXXX` name are `extern "C"`.
 - **Function padding and alignment.** Metrowerks puts each function and each data object in its
   own section (16-aligned functions in 3.x, 4-aligned in 2.3-991202). The `main` segment has `subalign: null`, so the linker keeps every input
   section's own alignment (the assembly units are 4-aligned and laid out byte for byte).

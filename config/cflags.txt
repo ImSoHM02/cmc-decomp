@@ -6,7 +6,7 @@
 # "-c -Iinclude -Isrc" itself. Rerun python configure.py after editing.
 #
 # The game and the CodeWarrior runtime compile as C++ with exceptions off by default
-# (2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh, -O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off). A file there that
+# (2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3, -O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off). A file there that
 # needs another language setting keeps the same build and flags and changes only that option:
 #   src/game/example.c           2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3  -O4,p -sdatathreshold 0 -lang c
 #   src/game/example2.c          2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3  -O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions on
