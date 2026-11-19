@@ -15322,17 +15322,18 @@ igRef<UnkPathResolver> D_00473D98(NULL);
 extern "C" char D_0043AA10[];
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 /* The opened name of a file: the resolver's path for name, opened with "r"; NULL when there is
-   no resolver or the open fails. */
+   no resolver or the open fails. Draft (tagref2): igNewRef and the tagged instantiate give the
+   target's frame; only the two tag bytes are swapped (row). */
 extern "C" igRef<igStringObj> func_0021CA90(const char* name) {
     UnkPathResolver* resolver = D_00473D98;
     if (!resolver) {
         return NULL;
     }
-    igRef<igFile> file(igFile::instantiateFromPool(NULL), igTakeReference());
+    igNewRef<igFile> file(NULL);
     igRef<igStringObj> result(NULL);
     igFile* opened = file->vfunc5C(resolver->vfunc54(name)->getString(), D_0043AA10);
     if (opened) {
-        result.instantiate(NULL);
+        result.instantiate(NULL, igTakeReference());
         func_0016ACE0(result, file->_fileName._string);
         file->vfunc60();
     }
