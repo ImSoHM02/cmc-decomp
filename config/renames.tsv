@@ -2618,3 +2618,33 @@ func_0033D730	image2d_rect_init	function	read15	the constructor func_0033ED40/fu
 func_00339030	actor_show_part	function	read15	func_003396E0 calls it for each set bit of 0xFE (read4: board_show_part)
 func_003391A0	actor_hide_part	function	read15	func_003396E0 calls it for each clear bit of 0xFE (read4: board_hide_part)
 UnkSingleton@game_337FF0	Image2DBank	type	read15	the 0x102C-byte singleton D_005032D0: base, 24 image2d slots and a pointer to each (func_0033C4A0)
+# fieldren1, 2026-11-20 (field rows harvested from the read1-read12 hand-offs; tools/rename.py kind field)
+UnkBattleVars.unk182	playTimeState	field	fieldren1	read1: play-time clock state, 0 stopped, 1 running, 2 full (func_002B6C80; handbook 3.13 "Play time")
+UnkBattleVars.unk183	playHours	field	fieldren1	read1: play-time hours (func_002B6C80 carries into it; script_op_card_save_battle copies it to the save entry 0x0B)
+UnkBattleVars.unk184	playMinutes	field	fieldren1	read1: play-time minutes (func_002B6C80)
+UnkBattleVars.unk185	playSeconds	field	fieldren1	read1: play-time seconds, one per 30 frames (func_002B6C80)
+UnkBattleHead.unk183@game_2E7D50	playHours	field	fieldren1	read1: copy of UnkBattleVars 0x183 (script_op_card_save_battle reads it as the hours)
+UnkBattleHead.unk184@game_2E7D50	playMinutes	field	fieldren1	read1: copy of UnkBattleVars 0x184
+UnkBattleHead.unk185@game_2E7D50	playSeconds	field	fieldren1	read1: copy of UnkBattleVars 0x185
+SaveEntry.unk06	status	field	fieldren1	read1: the save entry status byte (func_002F3180; card_* entry checks)
+CardManager.unk010	recordIndex	field	fieldren1	read11: the card record index, file = unk010 / 3, record unk010 % 3 (game_2E7D50 card opcodes)
+UnkActorInfo.unk08	hp	field	fieldren1	read9 and read12: current HP (the attack settle lowers it; AI rates it)
+UnkActorBase.unk1C4	attackIndex	field	fieldren1	read12: the index in skills of the attack being used (battle_script_attack; header comment)
+AttackSideState.unk0E	hitChance	field	fieldren1	read9: the hit chance battle_attack_roll_hits rolls against
+AttackSideState.unk15	knockedOut	field	fieldren1	read9: set when the side is knocked out by the attack (battle_attack_settle)
+BoardView.sizes	grids	field	fieldren1	read4: the eight BoardGrid pointers, one per grid (all board views use the same pair)
+BoardView.size	gridIndex	field	fieldren1	read4: the index of the current grid in sizes
+BoardView.ids	entrySlots	field	fieldren1	read4: stage entry slot per index, -1 when none (script_op_4243C0_61)
+Board.ids	entrySlots	field	fieldren1	read4: game_2CB350 board view of BoardView.ids
+UnkBoard2C.sizes@game_2C3500	grids	field	fieldren1	read4: local board view of BoardView.sizes
+UnkBoard2C.size@game_2C3500	gridIndex	field	fieldren1	read4: local board view of BoardView.size
+UnkBoard2E7.sizes@game_2E7D50	grids	field	fieldren1	read4: local board view of BoardView.sizes
+UnkBoard2E7.size@game_2E7D50	gridIndex	field	fieldren1	read4: local board view of BoardView.size
+BoardView.unk45@game_2BB7A0	cameraMode	field	fieldren1	read4: as BoardView.cameraMode 0x45 (camera_set_state)
+BoardView.unk46@game_2BB7A0	nextCameraMode	field	fieldren1	read4: as BoardView.nextCameraMode 0x46 (script_op_415300_47)
+BoardView.unk45@game_3AC190	cameraMode	field	fieldren1	read4: as BoardView.cameraMode 0x45
+BoardView.unk46@game_3AC190	nextCameraMode	field	fieldren1	read4: as BoardView.nextCameraMode 0x46
+Board.unk45@game_2BFB00	cameraMode	field	fieldren1	read4: as BoardView.cameraMode 0x45 (camera_set_state, game_2BFB00)
+Board.unk46@game_2BFB00	nextCameraMode	field	fieldren1	read4: as BoardView.nextCameraMode 0x46
+Board.unk46@game_2CB350	nextCameraMode	field	fieldren1	read4: as BoardView.nextCameraMode 0x46
+Board.unkD8@game_2CB350	entrySlot	field	fieldren1	read4: the board's own stage entry, -1 when none (BoardView.entrySlot 0xD8)

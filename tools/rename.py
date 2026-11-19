@@ -6,8 +6,10 @@
     python tools/rename.py --list
 
 config/renames.tsv has one row per name: old<TAB>new<TAB>kind<TAB>lane<TAB>evidence, kind
-`function`, `data` or `type`; `#` lines are comments ("# LANE, DATE" opens a lane's block).
+`function`, `data`, `type` or `field`; `#` lines are comments ("# LANE, DATE" opens a lane's block).
 A `type` row's old name may name a unit, `UnkSlot4@game_317E20`: renamed in that unit's source only.
+A `field` row renames a struct field, `BoardView.sizes<TAB>grids<TAB>field` (`@unit` as for types):
+see field_edits() and docs/building.md "Renaming symbols".
 
 --apply replaces each row's old name, as a whole word, in the files that name symbols:
 config/ (symbol_addrs.txt, reloc_addrs.txt, gate_known.txt, the warm and stable unit lists and
@@ -85,8 +87,8 @@ def load_rows(tsv=TSV):
         rows.append({"line": n, "old": old, "new": parts[1].strip(), "kind": parts[2].strip(),
                      "lane": parts[3].strip() or lane, "block": lane, "evidence": parts[4].strip(), "bad": None,
                      "unit": unit.split("/")[-1] or None})
-        if unit and parts[2].strip() != "type":
-            rows[-1]["bad"] = "only a type row may be unit-scoped (old@unit)"
+        if unit and parts[2].strip() not in ("type", "field"):
+            rows[-1]["bad"] = "only a type or field row may be unit-scoped (old@unit)"
     return rows
 
 
@@ -257,7 +259,7 @@ def classify(rows, syms, texts):
     alltext = "\n".join(texts.values())
     by_new, by_old = {}, {}
     for r in rows:
-        if r["bad"]:
+        if r["bad"] or r["kind"] == "field":
             continue
         by_new.setdefault(r["new"], []).append(r)
         by_old.setdefault(r["old"], []).append(r)
@@ -265,8 +267,10 @@ def classify(rows, syms, texts):
         if r["bad"]:
             continue
         old, new, kind = r["old"], r["new"], r["kind"]
+        if kind == "field":
+            continue                    # classified by field_edits() (fieldren1)
         if kind not in ("function", "data", "type"):
-            r["bad"] = f"kind {kind!r} is not function, data or type"
+            r["bad"] = f"kind {kind!r} is not function, data, type or field"
             continue
         if r.get("unit"):
             unit_row(r, texts, words, by_new)
@@ -276,6 +280,11 @@ def classify(rows, syms, texts):
         else:  # the new name sits at the old name's address
             a = address({"old": old, "new": ""}, syms)
             r["applied"] = new in syms and old not in syms and (a is None or syms[new] == a)
+            if not r["applied"] and old not in syms and member_parts(new):
+                # a later type row rewrote the member's mangled class (fieldren1):
+                # setSpeed__13UnkTimedTrackFf is now setSpeed__10TimedTrackFf
+                now = replace_all(new, [x for x in rows if x["kind"] == "type" and not x["bad"] and not x.get("unit")])
+                r["applied"] = now != new and now in syms and (a is None or syms[now] == a)
         if not IDENT.match(new):
             r["bad"] = f"new name {new!r} is not a valid identifier"
         # several type rows may fold views of one object into one name (ruling read4)
@@ -373,6 +382,16 @@ class Classes:
                     self.typedef.setdefault(m.group(2), m.group(1))
                 for m in re.finditer(r"typedef\s+(?:class\s+|struct\s+)?(\w+)\s*\*\s*(\w+)\s*;", t):
                     self.typedef.setdefault(m.group(2), m.group(1))
+                # fieldren1: struct values (`extern UnkCardMgr g_card_manager;`, `UnkX D_X[4];`)
+                # and view typedefs (`typedef struct UnkA UnkB;`)
+                for m in re.finditer(r"^(?:static\s+)?(?:extern\s+(?:\"C\"\s+)?)?(?:const\s+)?(?:struct\s+|class\s+)?(\w+)\s+"
+                                     r"(\w+)\s*(?:\[[^\];]*\]\s*)*[;=]", t, re.M):
+                    if m.group(1) in self.bodies and m.group(1) not in ("return", "typedef"):
+                        self.globals.setdefault(m.group(2), m.group(1))
+                        here.setdefault(m.group(2), m.group(1))
+                for m in re.finditer(r"typedef\s+(?:class\s+|struct\s+)?(\w+)\s+(\w+)\s*;", t):
+                    if m.group(1) != m.group(2) and m.group(1) in self.bodies:
+                        self.typedef.setdefault(m.group(2), m.group(1))
 
     def chain(self, c):
         out = []
@@ -828,6 +847,191 @@ def member_edits(todo, texts, skip=()):
     return edits, refused
 
 
+# ---------------------------------------------------------------- field rows (fieldren1)
+
+FIELD_OLD = re.compile(r"^([A-Za-z_]\w*)\.([A-Za-z_]\w*)$")
+DECLARATOR = re.compile(r"(?<![\w.>:])([A-Za-z_]\w*)\s*(?:\[[^\];{}]*\]\s*)*(?::\s*\w+\s*)?(?=[;,])")
+
+
+def blanked(p):
+    """The text of p with its comments blanked (same length)."""
+    if p not in _CODE:
+        _CODE[p] = COMMENT.sub(lambda c: " " * len(c.group(0)), _TEXTS[p])
+    return _CODE[p]
+
+
+def body_fields(cl, c, only=None):
+    """{field: [(path, start, end)]} of the declarators in the bodies of class c (in file `only`)."""
+    out = defaultdict(list)
+    for p, s, e in cl.bodies.get(c, ()):
+        if only is None or p == only:
+            for m in DECLARATOR.finditer(blanked(p), s, e):
+                out[m.group(1)].append((p, m.start(1), m.end(1)))
+    return out
+
+
+def field_edits(rows, texts, skip=()):
+    """Classify the `field` rows (`Type.oldField` -> `newField`, `Type.oldField@unit` for that
+    unit's view only) and find their source-level renames: the declarator in every body of Type
+    (every header or unit-local view of that name; the unit's own with @unit), and each access
+    `x->oldField` / `x.oldField` (and a bare `oldField` in a member function of Type or a class
+    derived from it) whose object resolves to Type or a class derived from it. Marks each row
+    applied, or refused (row['bad']); returns ({row line: [(path, start, end, new)]}, {line:
+    leftover accesses of an applied row}, {line: why} for rows refused at their accesses)."""
+    _TEXTS.clear()
+    _TEXTS.update(texts)
+    cl = Classes(texts)
+    funcs = {}
+    srcs = [p for p in texts if p.parts[len(ROOT.parts)] in ("src", "include")]
+    for p in srcs:
+        for m in re.finditer(r"^(?:extern\s+\"C\"\s+)?(?:static\s+)?(?:ig\w*Ref<\s*(\w+)\s*>\s*|(\w+)\s*\*\s*)(\w+)\s*\([^;{)]*\)\s*[;{]",
+                             texts[p], re.M):
+            funcs.setdefault(m.group(3), m.group(1) or m.group(2))
+    decl = {}
+
+    def fdecl(c):
+        if c not in decl:
+            decl[c] = set(body_fields(cl, c))
+        return decl[c]
+
+    edits, left, refused, seen, inner_spans = defaultdict(list), {}, {}, {}, {}
+    heads = [q for q in srcs if q.suffix in (".h", ".inc")]
+    reach_memo, view_memo = {}, {}
+
+    def reach(p):
+        """p and the files it includes, transitively (matched by the include's path suffix)."""
+        if p not in reach_memo:
+            out, todo = {p}, [p]
+            while todo:
+                for inc in re.findall(r'^[ 	]*#[ 	]*include[ 	]*[<"]([^>"]+)[>"]', texts[todo.pop()], re.M):
+                    for q in heads:
+                        if q not in out and q.as_posix().endswith("/" + inc):
+                            out.add(q)
+                            todo.append(q)
+            reach_memo[p] = out
+        return reach_memo[p]
+
+    def view(c, p):
+        """The field names of the definitions of c that file p sees (None: it sees none)."""
+        if (c, p) not in view_memo:
+            seen_here = reach(p)
+            names = None
+            for q, s, e in cl.bodies.get(c, ()):
+                if q in seen_here:
+                    names = (names or set()) | {m.group(1) for m in DECLARATOR.finditer(blanked(q), s, e)}
+            view_memo[(c, p)] = names
+        return view_memo[(c, p)]
+    for r in rows:
+        if r["kind"] != "field" or r["bad"]:
+            continue
+        m = FIELD_OLD.match(r["old"])
+        if not m:
+            r["bad"] = "a field row's old name is Type.field"
+            continue
+        tname, old = m.groups()
+        new = r["new"]
+        unit_p = unit_source(texts, r["unit"]) if r.get("unit") else None
+        if r.get("unit") and unit_p is None:
+            r["bad"] = f"unit {r['unit']} has no source in src/"
+            continue
+        if not any(unit_p in (None, p) for p, _s, _e in cl.bodies.get(tname, ())):
+            r["bad"] = f"no struct {tname}" + (f" in {r['unit']}" if unit_p else " in src/ or include/")
+            continue
+        fields = body_fields(cl, tname, unit_p)
+        r["applied"] = new in fields and old not in fields
+        key = (tname, old, r.get("unit"))
+        if key in seen and seen[key] != new:
+            r["bad"] = f"{r['old']} has another row ({seen[key]})"
+            continue
+        seen[key] = new
+        if not IDENT.match(new):
+            r["bad"] = f"new name {new!r} is not a valid identifier"
+            continue
+        if not r["applied"]:
+            if old not in fields:
+                r["bad"] = f"{old} is not a field of {tname}" + (f" in {r['unit']}" if unit_p else "")
+                continue
+            have = [k for k in cl.chain(tname)[1:] if new in fdecl(k)] + (["it"] if new in fields else [])
+            if have:
+                r["bad"] = f"{new} is already a field of {have[0] if have[0] != 'it' else tname}"
+                continue
+            per_body = defaultdict(int)
+            for p, s, _e in fields[old]:
+                per_body[(p, max(b for q, b, _x in cl.bodies[tname] if q == p and b <= s))] += 1
+            if max(per_body.values()) > 1:
+                r["bad"] = f"{old} is declared more than once in a body of {tname} (nested struct): rename it by hand"
+                continue
+        hits = [] if r["applied"] else list(fields[old])
+        unresolved = []
+        visible = {}
+        acc = re.compile(r"(->|\.)\s*(" + re.escape(old) + r")(?![\w])(?!\s*\()")
+        bare = re.compile(r"(?<![\w.>:])" + re.escape(old) + r"(?![\w])(?!\s*\()")
+        for p in srcs:
+            if unit_p is not None and p != unit_p:
+                continue
+            t = texts[p]
+            if old not in t or view(tname, p) is None:
+                continue                        # (a file that cannot see the struct)
+            code = blanked(p)
+            if p not in inner_spans:
+                inner_spans[p] = [(s, e, c) for c, spans in cl.bodies.items() for (q, s, e) in spans if q == p]
+            inner_all = inner_spans[p]
+
+            def owner(ty, p=p):
+                for k in cl.chain(ty):
+                    names = view(k, p) or set()
+                    if k == tname:              # this file's view of it must have the field
+                        return "hit" if (new if r["applied"] else old) in names else None
+                    if old in names:
+                        return "other"
+                return None
+            for m in acc.finditer(code):
+                pos = m.start(1)
+                cls, fs = enclosing_function(t, pos)
+                if not fs:
+                    inner = [(s, c) for s, e, c in inner_all if s <= pos < e]
+                    if inner:
+                        fs, cls = max(inner)
+                ty = object_type(cl, t, pos, cls, fs, funcs) if fs else macro_object_type(cl, t, pos, funcs)
+                v = owner(ty) if ty else None
+                if v == "hit":
+                    hits.append((p, m.start(2), m.end(2)))
+                elif v is None:
+                    if p not in visible:
+                        visible[p] = [c for c in cl.bodies if c != tname and old in fdecl(c) and tname not in cl.chain(c)
+                                      and old in (view(c, p) or ())]
+                    where = f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, pos) + 1}"
+                    if visible[p]:
+                        unresolved.append(where)
+                    else:
+                        hits.append((p, m.start(2), m.end(2)))
+            for m in bare.finditer(code):         # implicit this in a member function
+                pos = m.start()
+                if code[:pos].rstrip()[-1:] in (".", ">", ":"):
+                    continue
+                cls, fs = enclosing_function(t, pos)
+                if not fs or not cls or owner(cls) != "hit":
+                    continue
+                if re.search(r"\b(?!return\b|case\b|else\b|do\b|sizeof\b)\w+\s*[*&]*\s*\b" + re.escape(old) + r"\s*[=;,)\[]", t[t.rfind("(", 0, fs):pos]):
+                    continue                    # a local or parameter of that name
+                hits.append((p, m.start(), m.end()))
+        if r["applied"]:
+            if hits:
+                left[r["line"]] = sorted({f"{p.relative_to(ROOT).as_posix()}:{texts[p].count(chr(10), 0, s) + 1}"
+                                          for p, s, _e in hits})
+        elif unresolved:
+            refused[r["line"]] = (f"{len(unresolved)} access(es) of {old} on an object of unknown type "
+                                  f"({', '.join(unresolved[:3])}) where another struct has a field {old}")
+            continue
+        held = sorted({p.stem for p, _s, _e in hits if p.stem in skip})
+        if held:
+            refused[r["line"]] = f"skipped: {old} is renamed in {', '.join(held)} (--skip-units)"
+            continue
+        for p, s, e in set(hits):
+            edits[r["line"]].append((p, s, e, new))
+    return edits, left, refused
+
+
 def apply_edits(text, spans):
     for s, e, new in sorted(set(spans), reverse=True):
         text = text[:s] + new + text[e:]
@@ -913,7 +1117,7 @@ def write_md(rows, syms, ranges):
            "search this table for them.", "",
            "| Old | New | Kind | Unit | Lane |", "|---|---|---|---|---|"]
     for r in rows:
-        if r["kind"] == "type":
+        if r["kind"] in ("type", "field"):
             unit = "-"
         else:
             a = syms.get(r["new"])
@@ -938,12 +1142,14 @@ def main():
     syms = symbols()
     fl = files()
     texts = {p: rd(p) for p in fl}
-    asm_hits = asm_units([r["old"] for r in rows if r["new"]],
+    asm_hits = asm_units([r["old"] for r in rows if r["new"] and r["kind"] != "field"],
                          [r["old"] for r in rows if r["kind"] == "type"]) if (ROOT / "asm").is_dir() else {}
     for r in rows:
         r["in_asm"] = bool(asm_hits.get(r["old"]))
     classify(rows, syms, texts)
     ranges = unit_ranges()
+    skip = {u.strip().split("/")[-1] for u in args.skip_units.split(",") if u.strip()}
+    fedits, fleft, frefused = field_edits(rows, texts, skip)
 
     if args.check or args.list:
         # the rulings in contributing.md keep the names they were written with
@@ -952,9 +1158,16 @@ def main():
         bad = 0
         if args.list:
             for r in rows:
-                state = "refused: " + r["bad"] if r["bad"] else ("applied" if r.get("applied") else "pending")
+                why = r["bad"] or frefused.get(r["line"]) if r["kind"] == "field" else r["bad"]
+                state = "refused: " + why if why else ("applied" if r.get("applied") else "pending")
                 print(f"{r['lane'] or '-'}\t{r['old']}\t{r['new']}\t{state}")
             return 0
+        for r in applied:                   # field rows: accesses still resolving to the old field
+            for where in fleft.get(r["line"], ()):
+                print(f"{where}: {r['old']} (applied as {r['new']})")
+                bad += 1
+        nfield = sum(1 for r in applied if r["kind"] == "field")
+        applied = [r for r in applied if r["kind"] != "field"]
         glob = [r for r in applied if not r.get("unit")]
         pat = word_re([r["old"] for r in glob]) if glob else None
         for p, t in texts.items():
@@ -977,10 +1190,9 @@ def main():
                     for m in mp.finditer(t):
                         print(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, m.start()) + 1}: mangled {r['old']}")
                         bad += 1
-        print(f"check: {len(applied)} applied rows, {bad} old names still present")
+        print(f"check: {len(applied) + nfield} applied rows ({nfield} field), {bad} old names still present")
         return 1 if bad else 0
 
-    skip = {u.strip().split("/")[-1] for u in args.skip_units.split(",") if u.strip()}
     skip_src = {}
     for u in skip:
         hit = list((ROOT / "src").rglob(u + ".c"))
@@ -992,7 +1204,10 @@ def main():
         if r["bad"]:
             print(f"refused: line {r['line']} {r['old']} -> {r['new']}: {r['bad']}")
             continue
-        if skip:
+        if r["kind"] == "field" and r["line"] in frefused:
+            print(f"refused: line {r['line']} {r['old']} -> {r['new']}: {frefused[r['line']]}")
+            continue
+        if skip and r["kind"] != "field":   # field_edits() held the field rows of skipped units
             a = r.get("addr") if not r.get("applied") else syms.get(r["new"])
             u = unit_of(a, ranges) if a is not None else None
             why = None
@@ -1022,11 +1237,19 @@ def main():
         return 0
     if edits:
         print(f"members: {sum(len(set(v)) for v in edits.values())} source-level renames in {len(edits)} files")
+    nf = set()
+    for r in todo:
+        for p, s_, e, new in fedits.get(r["line"], ()) if r["kind"] == "field" else ():
+            edits[p].append((s_, e, new))
+            nf.add(p)
+    if nf:
+        print(f"fields: {sum(len(fedits.get(r['line'], ())) for r in todo if r['kind'] == 'field')} "
+              f"source-level renames in {len(nf)} files")
     changed = []
     RULINGS = chr(10) + "## Rulings" + chr(10)
     for p, t in texts.items():
         t2 = apply_edits(t, edits.get(p, []))
-        here = [r for r in todo if in_scope(r, p)]
+        here = [r for r in todo if in_scope(r, p) and r["kind"] != "field"]
         if p.name == "contributing.md" and RULINGS in t2:
             # the rulings are a dated record: they keep the names they were written with
             head, tail = t2.split(RULINGS, 1)
@@ -1064,7 +1287,8 @@ def main():
     for p in fl:
         if p.parts[len(ROOT.parts)] in ("src", "include"):
             words |= set(code_words(rd(p)))
-    done = [r for r in rows if not r["bad"] and ((r["new"] in syms) if r["kind"] != "type" else (r["new"] in words))]
+    done = [r for r in rows if not r["bad"] and (r["kind"] == "field" and (r.get("applied") or r in todo) or
+            r["kind"] not in ("type", "field") and r["new"] in syms or r["kind"] == "type" and r["new"] in words)]
     write_md(done, syms, ranges)
     print(f"  wrote docs/renamed-symbols.md ({len(done)} rows); now run configure.py --split, the build, "
           "tools/fnindex.py")
