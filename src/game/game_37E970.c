@@ -1264,7 +1264,7 @@ s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data
 u8 *func_002B1EA0(s32 handle);
 s32 func_002B1F30(s32 handle);
 u8 *func_0032A880(UnkActor *actor, s32 kind);
-u32 func_003362F0(StageEntry *entry);
+u32 scene_is_built(StageEntry *entry);
 extern UnkActor D_00502FF0;
 extern u8 *D_00504158;
 extern void *D_004FE900;

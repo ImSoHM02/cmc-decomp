@@ -1162,7 +1162,7 @@ void board_save_colors(Board *board) {
 
     for (i = 0; i < board->idCount; i++) {
         if (board->ids[i] >= 0) {
-            UnkTrack *track = g_stage->entries[board->ids[i]]->track;
+            Track *track = g_stage->entries[board->ids[i]]->track;
 
             board->savedColors[i] = track->color;
         }

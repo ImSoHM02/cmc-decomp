@@ -556,7 +556,7 @@ s32 func_003C1980(UnkAI *ai, UnkActor *actor) {
             s32 level;
             u16 score;
 
-            func_0032B620(&hit, actor, target, 0, 0, move->x, move->z);
+            battle_attack_calc_at(&hit, actor, target, 0, 0, move->x, move->z);
             damage = hit.damage;
             if (damage < 0) {
                 damage = 0;

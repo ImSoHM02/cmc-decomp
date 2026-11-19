@@ -163,7 +163,7 @@ s32 script_op_424590_16(void); s32 script_op_424590_17(void); s32 script_op_4245
 s32 script_op_424590_20(void); s32 func_003ADFA0(void); s32 script_op_424610_0(void); s32 script_op_424610_1(void);
 s32 script_op_424610_2(void); s32 script_op_424610_3(void); s32 script_op_424610_4(void); s32 script_op_424610_5(void);
 s32 script_op_panel_call(void); s32 script_op_424610_7(void); s32 script_op_424610_8(void); s32 script_op_424610_9(void);
-s32 script_op_424610_10(void); s32 func_003AE940(void); s32 func_003AEC20(void); s32 func_003AF810(void);
+s32 script_op_424610_10(void); s32 func_003AE940(void); s32 board_marker_step(void); s32 func_003AF810(void);
 s32 script_op_424640_0(void); s32 script_op_cam_restore(void); s32 script_op_424640_2(void); s32 script_op_424640_3(void);
 s32 script_op_424640_4(void); s32 func_003AFC80(void); s32 func_003B02E0(void);
 s32 func_003B1040(void); s32 script_op_424660_1(void);
@@ -491,7 +491,7 @@ s32 script_op_424590_3(void) {
                         temp.pos.z = actor->cur.pos.z;
                         temp.pos.w = actor->cur.pos.w;
                         temp.info->level = 1;
-                        func_0032C250(&D_004FE0E0.attackerState, (UnkActor *)&temp, actor, 0, 0);
+                        battle_attack_calc(&D_004FE0E0.attackerState, (UnkActor *)&temp, actor, 0, 0);
                         if (D_004FE0E0.attackerState.damage > 0) {
                             D_004FE0E0.target = actor;
                             D_00503230.current = j;
@@ -625,7 +625,7 @@ s32 script_op_424590_7(void) {
     temp.pos.z = target->cur.pos.z;
     temp.pos.w = target->cur.pos.w;
     temp.info->level = 1;
-    func_0032C250(&D_004FE0E0.attackerState, (UnkActor *)&temp, target, 0, 0);
+    battle_attack_calc(&D_004FE0E0.attackerState, (UnkActor *)&temp, target, 0, 0);
     if (D_004FE0E0.attackerState.damage > 0) {
         D_004FE0E0.target = target;
         D_00503230.current = D_00503230.selected;
@@ -916,7 +916,7 @@ extern "C" s32 script_op_424610_10(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE940);
 
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AEC20);
+INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", board_marker_step);
 
 s32 func_003AF810(void) {
     return jtbl_00424640[g_script_data.args[0]]();

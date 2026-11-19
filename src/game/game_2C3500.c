@@ -13,7 +13,7 @@ s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 s32 script_op_415470_30(void);
 void func_00339030(StageEntry *entry, u8 part);
 void func_003391A0(StageEntry *entry, u8 part);
-s32 func_0032F510(UnkTrack *track);
+s32 track_check_end(Track *track);
 }
 
 /* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
@@ -182,7 +182,7 @@ extern "C" StageEntry *func_002C4410(UnkLink2C *link) {
 
 /* only a second nop before the inner loop's head is left (row in docs/hard-functions.md) */
 /* Script opcode: waits (0x80) while any stage entry with the id special_id_get(op[0..1]), or any
- * entry chained after one, has a track still running (func_0032F510 0). */
+ * entry chained after one, has a track still running (track_check_end 0). */
 extern "C" s32 script_op_415470_4(void) {
     s32 slot;
     StageEntry *entry;
@@ -192,7 +192,7 @@ extern "C" s32 script_op_415470_4(void) {
     for (slot = stage_find_id(g_stage, id, 0); slot >= 0; slot = stage_find_id(g_stage, id, slot + 1)) {
         entry = g_stage->entries[slot];
         do {
-            if (!func_0032F510(entry->track)) {
+            if (!track_check_end(entry->track)) {
                 return 0x80;
             }
             entry = entry->next;
@@ -578,7 +578,7 @@ extern "C" s32 script_op_415470_24(void) {
         for (slot = stage_find_id(g_stage, id, 0); slot >= 0; slot = stage_find_id(g_stage, id, slot + 1)) {
             entry = g_stage->entries[slot];
             do {
-                if (!func_0032F510(entry->track)) {
+                if (!track_check_end(entry->track)) {
                     return 0x80;
                 }
                 entry = entry->next;
@@ -590,7 +590,7 @@ extern "C" s32 script_op_415470_24(void) {
 }
 
 extern "C" {
-u32 func_003362F0(StageEntry *entry);
+u32 scene_is_built(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 }
 /* Script opcode: creates a stage entry for the owner (op[5] << 24 | op[2] << 16 | op[3..4]) in a
@@ -612,7 +612,7 @@ extern "C" s32 script_op_415470_25(void) {
         g_script_data.step++;
     case 1:
         entry = g_stage->entries[g_script_data.regs[7].w];
-        if (func_003362F0(entry)) {
+        if (scene_is_built(entry)) {
             entry->id = id;
             g_script_data.pos += 6;
             return 1;
@@ -722,7 +722,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_415470_28);
 
 extern "C" {
 void func_0014F610(void *p);
-u32 func_003362F0(StageEntry *entry);
+u32 scene_is_built(StageEntry *entry);
 s32 stage_clips_loading(Stage *stage);
 s32 func_002B17D0(s32 arg0, u16 arg1, u16 arg2);
 void *func_002B1EA0(s32 handle);
@@ -775,7 +775,7 @@ extern "C" s32 script_op_415470_29(void) {
         g_script_data.step++;
     } break;
     case 3:
-        if (func_003362F0(g_stage->entries[g_script_data.regs[7].w])) {
+        if (scene_is_built(g_stage->entries[g_script_data.regs[7].w])) {
             g_stage->entries[g_script_data.regs[7].w]->id = newId;
             func_00339460(g_stage->entries[g_script_data.regs[7].w], 9);
             func_0033B840(g_stage->entries[g_script_data.regs[7].w]);
@@ -871,7 +871,7 @@ extern "C" s32 script_op_415500_0(void) {
         }
     } break;
     case 3:
-        if (func_003362F0(g_board_markers[g_script_data.regs[1].w])) {
+        if (scene_is_built(g_board_markers[g_script_data.regs[1].w])) {
             StageEntry *entry;
 
             if (g_script_data.regs[1].w == 1) {

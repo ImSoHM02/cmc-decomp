@@ -214,12 +214,12 @@ void func_001D41C0(igAABox *box, igVec3f *corners);
 void func_001D4FB0(igAABox *box, igVec3f *point);
 igNode *scene_node_grow_box(igNode *node, igMatrix44f *matrix, igAABox *box);
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
-void func_0033C190(UnkBuffers *buffers, igObject *object);
+void func_0033C190(ShaderBuffers *buffers, igObject *object);
 s32 scene_geometry_select(void *traversal, igObject *object);
 void scene_geometry_collect(igNode *root);
 igNode *scene_node_clear_bound(igNode *node);
 igNode *func_003186D0(igNode *node);
-igObject *scene_shader_collect(igObject *object, UnkBuffers *buffers);
+igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 
 s32 scene_node_set_found(void *arg0, u8 *found);
 void *scene_node_count(void *arg0, s32 *count);
@@ -469,7 +469,7 @@ void *scene_node_count(void *arg0, s32 *count) {
 }
 
 /* A node walker's callback: hands every igSimpleShader to func_0033C190 and counts it. */
-igObject *scene_shader_collect(igObject *object, UnkBuffers *buffers) {
+igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers) {
     igSimpleShader *shader;
 
     if (object != NULL && ig_object_is_of_type(object, igSimpleShader::_Meta)) {
@@ -1617,7 +1617,7 @@ void layer2d_unit_scroll_v(Layer2DUnit *unit, s32 arg1, s32 arg2, f32 target) {
 }
 
 /* Moves the unit's offset to `offset` now, or animates it there over `frames` frames; the low
- * byte of `packed` is a count less one, the high bits a mode (as func_00331060). */
+ * byte of `packed` is a count less one, the high bits a mode (as track_set_alpha). */
 void layer2d_unit_move_offset(Layer2DUnit *unit, UnkLayerVec2 offset, s32 frames, s32 packed) {
     u32 mode;
     s32 count;

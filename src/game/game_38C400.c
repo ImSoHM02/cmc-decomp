@@ -155,7 +155,7 @@ s32 func_00397640(void); s32 func_00398200(void); s32 func_00398D90(void); s32 f
 s32 func_0039A180(void); void func_0039A3E0(UnkActor *actor, u8 *list, u16 *count); s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count); s32 func_0039A810(void);
 s32 func_0039B770(s32 card, s32 kind, s32 value, s32 flag);
 
-bool func_0032E3D0(UnkActor *actor);
+bool actor_is_idle(UnkActor *actor);
 s32 func_0036C130(BoardView *board, s32 id);
 s32 intlist_get(IntList *list, s32 index);
 s32 rand_n(s32 range);
@@ -850,7 +850,7 @@ s32 actor_cell_marker_update(UnkActor *actor) {
     if (skip) {
         return 0;
     }
-    if (!func_0032E3D0(actor)) {
+    if (!actor_is_idle(actor)) {
         return 0;
     }
 
@@ -1197,7 +1197,7 @@ s32 func_0039A4C0(UnkActor *actor, u8 *list, u16 count) {
             if (owner != target->info->owner) {
                 state.damage = 0;
                 if (D_0041AB90[Actor_cardId(actor)].sub == 4) {
-                    func_0032C250(&state, actor, target, 0, 1);
+                    battle_attack_calc(&state, actor, target, 0, 1);
                 } else {
                     u16 hp;
 

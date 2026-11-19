@@ -64,7 +64,7 @@ void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 actor_find_free(s32 start);
-u32 func_003362F0(StageEntry *entry);
+u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 void func_00339460(StageEntry *entry, s32 anim);
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
@@ -75,7 +75,7 @@ extern UnkAngles D_004158A0;
 extern u8 D_005098F1;
 extern u8 D_005098F2;
 s32 func_0032D6E0(void);
-s32 func_0032D6F0(u8 slot, f32 range);
+s32 actor_step_to_free_cell(u8 slot, f32 range);
 s32 func_002DE550(s32 n);
 extern u16 D_00486652;
 extern u16 D_004FE920;
@@ -115,8 +115,8 @@ u8 *func_0032A880(UnkActor *actor, s32 kind);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 start, u16 count);
 s32 actor_find_by_owner(s32 owner, s32 start);
-s32 func_0032B590(UnkActor *actor);
-s32 func_0032B5F0(UnkActor *actor);
+s32 actor_in_attack(UnkActor *actor);
+s32 actor_is_visible(UnkActor *actor);
 s32 func_002DE7A0(u8 slot, s32 size);
 void *memset(void *dst, s32 value, u32 size);
 void qsort(void *base, u32 count, u32 size, u32 compare);
@@ -314,7 +314,7 @@ s32 script_op_4155F0_82(void) {
         }
     } break;
     case 3:
-        if (func_003362F0(g_stage->entries[D_00493688]) != 0) {
+        if (scene_is_built(g_stage->entries[D_00493688]) != 0) {
             actor_spawn(base + D_00493680, D_00493688, flags);
             func_00339460(g_stage->entries[D_00493688], 6);
             func_00339460(g_stage->entries[D_00493688], -1);
@@ -638,12 +638,12 @@ s32 script_op_415750_15(void) {
         } else if (D_00486652 & 0x300) {
             g_script_data.step = 12;
         } else if (result < 0) {
-            func_0032D6F0(g_selected_actor, 1.0f);
+            actor_step_to_free_cell(g_selected_actor, 1.0f);
         }
     }
     switch (g_script_data.step) {
     case 10:
-        if (func_0032D6F0(g_selected_actor, 1.0f) != 0) {
+        if (actor_step_to_free_cell(g_selected_actor, 1.0f) != 0) {
             return 0x80;
         }
     case 11:
@@ -679,10 +679,10 @@ s32 script_op_415750_16(void) {
         actor = &g_board_actors[i];
 
         if (actor->flags & 1) {
-            if ((kinds & 1) && func_0032B590(actor) != 0) {
+            if ((kinds & 1) && actor_in_attack(actor) != 0) {
                 continue;
             }
-            if ((kinds & 2) && func_0032B5F0(actor) == 0) {
+            if ((kinds & 2) && actor_is_visible(actor) == 0) {
                 continue;
             }
             list[i] = i;
@@ -909,7 +909,7 @@ s32 script_op_4157B0_0(void) {
         g_script_data.step++;
         break;
     case 1:
-        if (func_003362F0(g_stage->entries[clip]) != 0) {
+        if (scene_is_built(g_stage->entries[clip]) != 0) {
             UnkActor *dst;
             s32 made;
 
@@ -989,13 +989,13 @@ s32 script_op_4157B0_2(void) {
     u8 kind = op[1];
     u8 index = op[2];
     u8 target = op[3];
-    UnkClip *clip = NULL;
+    Clip *clip = NULL;
 
     if (on != 0) {
         UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(op[0], 0)];
 
         if (kind & 0x80) {
-            clip = (UnkClip *)actor->unk108[kind & 0x7F];
+            clip = (Clip *)actor->unk108[kind & 0x7F];
         } else {
             u8 *list = func_0032A880(actor, kind);
             s32 entryIndex;
@@ -1091,7 +1091,7 @@ s32 script_op_4157B0_4(void) {
         case 1: {
             StageEntry *entry = g_stage->entries[g_script_data.regs[7].w];
 
-            if (func_003362F0(entry) != 0) {
+            if (scene_is_built(entry) != 0) {
                 entry->id = value;
                 func_0033BB80(entry);
                 g_script_data.pos += 5;
@@ -1800,7 +1800,7 @@ s32 script_op_4157B0_23(void) {
         D_004937C8 = stage_entry_create_short(g_stage, -1, (D_004937C0 | 0x10000) & 0x7FFFFFFF, 0);
         g_script_data.step++;
     case 1:
-        if (func_003362F0(g_stage->entries[D_004937C8]) != 0) {
+        if (scene_is_built(g_stage->entries[D_004937C8]) != 0) {
             leader = g_stage->entryAt(actor->entry);
             entry = g_stage->entryAt(D_004937C8);
             if (leader->next != NULL) {

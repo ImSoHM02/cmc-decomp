@@ -110,7 +110,7 @@ typedef struct UnkActor2 {
     /* 0x0C0 */ void *unkC0;
     /* 0x0C4 */ void *unkC4;
     /* 0x0C8 */ igObject *unkC8;
-    /* 0x0CC */ UnkTrack *unkCC;
+    /* 0x0CC */ Track *unkCC;
     /* 0x0D0 */ char pad0D0[4];
     /* 0x0D4 */ igObject **unkD4; /* 11 objects (func_00338C80) */
     /* 0x0D8 */ igObject **unkD8; /* 11 objects (func_003392E0) */
@@ -174,8 +174,8 @@ void func_0014F610(void *p);
 void func_00330E70(void *arg0);
 void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
 s32 flag_test(u16 flag);
-void func_00335150(UnkCounter *counter, s32 flags);
-void func_00335580(UnkCounter *counter, s32 arg1);
+void lightset_delete(UnkCounter *counter, s32 flags);
+void lightset_remove_light(UnkCounter *counter, s32 arg1);
 s32 func_00339460(UnkActor2 *actor, s32 value);
 void func_00339590(UnkActor2 *arg0, s32 index);
 s32 func_0033A760(UnkActor2 *actor);
@@ -186,7 +186,7 @@ igObject *func_0033B9D0(igObject *node, u16 arg);
 void func_0033BB80(UnkActor2 *actor);
 UnkEntryRef *func_0033BC90(UnkEntryRef *ref, s32 index);
 void func_0033BD10(UnkRequest *request);
-void func_0033C130(UnkBuffers *buffers);
+void func_0033C130(ShaderBuffers *buffers);
 void func_0033C380(void);
 UnkSingleton *func_0033C4A0(UnkSingleton *singleton);
 void *func_0033C5C0(void *obj);
@@ -361,7 +361,7 @@ extern "C" {
 s32 func_00214590(void *item, void *list);
 void func_00338EA0(UnkActor2 *actor, s32 arg1);
 s32 func_003392E0(UnkActor2 *actor, s32 value);
-void func_0033C090(UnkBuffers *buffers, void *arg1);
+void func_0033C090(ShaderBuffers *buffers, void *arg1);
 }
 
 /* Sets the actor's clip to `value` (func_003392E0) and passes it on down the chain at `next`:
@@ -371,7 +371,7 @@ s32 func_00339460(UnkActor2 *actor, s32 value) {
     bool restart;
     igObject *old;
     void *list;
-    UnkBuffers *buffers;
+    ShaderBuffers *buffers;
 
     if (actor->unkCC != NULL) {
         func_0033C130(&actor->unkCC->buffers);
@@ -588,7 +588,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A190);
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
 s32 func_0033A760(UnkActor2 *actor) {
-    UnkClip *clip = &g_stage->clips[actor->record];
+    Clip *clip = &g_stage->clips[actor->record];
 
     return clip->owner;
 }
@@ -605,7 +605,7 @@ public:
 };
 
 extern "C" {
-igRef<UnkClipObj337> func_00332D20(UnkClip *clip);
+igRef<UnkClipObj337> func_00332D20(Clip *clip);
 }
 
 /* Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object
@@ -723,16 +723,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033AA10);
 #endif
 
 extern "C" {
-void func_0032E9E0(UnkRefArray *array, UnkRefArray *from);
-s32 refarray_set(UnkRefArray *array, s32 index, igRef<igObject> value);
+void refarray_copy(RefArray *array, RefArray *from);
+s32 refarray_set(RefArray *array, s32 index, igRef<igObject> value);
 }
 
 /* Sets reference `index` of the actor's array, filling the array from its clip's first when it
  * is empty. */
 extern "C" s32 func_0033AB80(UnkActor2 *actor, s32 index, igRef<igObject> value) {
     if (actor->unkCC->count == 0) {
-        UnkClip *clip = &g_stage->clips[actor->record];
-        func_0032E9E0(actor->unkCC, clip->refs);
+        Clip *clip = &g_stage->clips[actor->record];
+        refarray_copy(actor->unkCC, clip->refs);
     }
     return refarray_set(actor->unkCC, index, value);
 }
@@ -796,7 +796,7 @@ extern "C" s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part) {
         for (i = 0, offset = 0; i < part->getKeyCount(); offset += 4, i++) {
             index = func_002AC750(g_stage, *(s32 *)(part->keys->getData() + offset));
             if (index < 320) {
-                UnkClip *clip = &g_stage->clips[index];
+                Clip *clip = &g_stage->clips[index];
 
                 if (clip->wait != 0) {
                     clip->wait--;
@@ -813,9 +813,9 @@ extern "C" s32 func_0033AEB0(UnkActor2 *actor, UnkActorPart *part) {
 
 s32 func_0033AFB0(UnkActor2 *actor) {
     if (actor->counter != NULL) {
-        func_00335580(actor->counter, 1);
+        lightset_remove_light(actor->counter, 1);
         if ((actor->counter->unk58 | actor->counter->unk5C) == 0) {
-            func_00335150(actor->counter, 1);
+            lightset_delete(actor->counter, 1);
             actor->counter = NULL;
         }
     }
@@ -851,7 +851,7 @@ typedef struct UnkVec4f337b {
 
 extern "C" {
 UnkCounter *func_00334EB0(void *mem, void *arg1, igObject **objects);
-void func_00335300(UnkCounter *counter, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
+void lightset_set_light(UnkCounter *counter, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
 void anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
 s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }
@@ -898,7 +898,7 @@ extern "C" s32 func_0033B490(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
         c.z = 0.0f;
         b.w = 1.0f;
         c.w = 1.0f;
-        func_00335300(counter, 1, &a, &b, &c);
+        lightset_set_light(counter, 1, &a, &b, &c);
     }
     color.x = (u32)rgba[0] / 255.0f;
     color.y = (u32)rgba[1] / 255.0f;
@@ -954,7 +954,7 @@ s32 func_0033B6F0(UnkActor2 *actor, void *target, s32 time, s32 mode) {
         c.z = 0.0f;
         b.w = 1.0f;
         c.w = 1.0f;
-        func_00335300(counter, 1, &a, &b, &c);
+        lightset_set_light(counter, 1, &a, &b, &c);
     }
     anim = (UnkAnim337 *)actor->counter->unk5C;
     anim_value_start(anim->value, target, time, 10, mode);
@@ -1219,8 +1219,8 @@ extern void *D_00486520;
 void *func_001689F0(void *core, const char *name);
 void func_00324890(void *p, s32 slot);
 void func_003339E0(s32 *out, void *data);
-void func_00335D50(s32 value);
-void func_00336380(StageEntry *entry);
+void scene_teardown(s32 value);
+void scene_build(StageEntry *entry);
 void func_0033C050(void);
 void func_0033BE70(igResult *status, UnkStageJob *job);
 }
@@ -1238,7 +1238,7 @@ void func_0033BE70(igResult *status, UnkStageJob *job) {
     case 0: {
         StageEntry *entry = (StageEntry *)job->data;
 
-        func_00336380(entry);
+        scene_build(entry);
         entry->flags |= 2;
         entry->flags |= 0x10;
         break;
@@ -1248,7 +1248,7 @@ void func_0033BE70(igResult *status, UnkStageJob *job) {
         s32 id = slot->unk00;
 
         g_stage->entries[slot->slot] = NULL;
-        func_00335D50(id);
+        scene_teardown(id);
         if (D_00486520 != NULL) {
             func_00324890(D_00486520, slot->slot);
         }
@@ -1308,13 +1308,13 @@ extern void *_Meta__14igSimpleShader;
 void *func_0014F490(u32 size, s32 arg1);
 s32 func_003170D0(void *list, void *meta, void *callback, void *arg);
 void *scene_node_count(void *arg0, s32 *count);
-igObject *scene_shader_collect(igObject *object, UnkBuffers *buffers);
+igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 }
 
 /* NonMatching: two argument moves swap at the first call; see docs/hard-functions.md */
 /* Fills the shader buffers from the igSimpleShaders under `list`: counts them
  * (scene_node_count), then allocates the two tables and collects them (scene_shader_collect). */
-void func_0033C090(UnkBuffers *buffers, void *list) {
+void func_0033C090(ShaderBuffers *buffers, void *list) {
     buffers->unkC = 0;
     buffers->count = 0;
     buffers->data0 = NULL;
@@ -1330,7 +1330,7 @@ void func_0033C090(UnkBuffers *buffers, void *list) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C090);
 #endif
 
-void func_0033C130(UnkBuffers *buffers) {
+void func_0033C130(ShaderBuffers *buffers) {
     if (buffers->count > 0) {
         if (buffers->data4 != NULL) {
             func_0014F610(buffers->data4);

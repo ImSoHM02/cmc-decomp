@@ -1393,8 +1393,8 @@ s32 func_0035A050(MsgBuf *pkt) {
     }
     pkt->data[pkt->writePos++] = g_element_glyph[attacker->unk136];
     pkt->data[pkt->writePos++] = g_element_glyph[target->unk136];
-    func_0032C250(&hit, attacker, target, 0, 0);
-    func_0032C290(&hit, attacker, target, 0, 0);
+    battle_attack_calc(&hit, attacker, target, 0, 0);
+    battle_attack_roll(&hit, attacker, target, 0, 0);
     if (attacker->info->owner == 0) {
         msg_buf_put_number(pkt, 0, hit.unk04, 4);
         msg_buf_put_number(pkt, 0, hit.unk04, 4);

@@ -11,8 +11,8 @@
  * D_004FE10C/D_004FE128, the flags g_attack_flags) and the battle state block at g_battle_state. */
 
 /* A side's attack state (0x1C bytes): D_004FE10C for the attacker and D_004FE128 for the target.
- * func_0032B620 computes an attack into it (the damage at 0x06), func_0032BFF0 and
- * func_0032C2A0 update it from an actor's record. The split names some members on their own
+ * battle_attack_calc_at computes an attack into it (the damage at 0x06), battle_attack_settle and
+ * battle_attack_roll_hits update it from an actor's record. The split names some members on their own
  * (D_004FE112, D_004FE11E, D_004FE120; D_004FE13A, D_004FE13C). */
 typedef struct UnkSlotState {
     /* 0x00 */ u16 unk00;
@@ -377,14 +377,14 @@ extern UnkAttack D_004FE0E0;
 
 
 /* Computes an attack of `actor` on `target` from cell (x, z) into `state`. */
-void func_0032B620(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4, s16 x,
+void battle_attack_calc_at(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4, s16 x,
                    s16 z);
-void func_0032BFF0(UnkSlotState *state, UnkActor *actor);
-/* func_0032B620 from the attacker's own cell. */
-void func_0032C250(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4);
-/* func_0032C2A0; the callers pass the attack id and 0, which it does not use. */
-void func_0032C290(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 attack, s32 arg4);
-void func_0032C2A0(UnkSlotState *state, UnkActor *actor, UnkActor *other);
+void battle_attack_settle(UnkSlotState *state, UnkActor *actor);
+/* battle_attack_calc_at from the attacker's own cell. */
+void battle_attack_calc(UnkSlotState *state, UnkActor *actor, UnkActor *target, s32 attack, s32 arg4);
+/* battle_attack_roll_hits; the callers pass the attack id and 0, which it does not use. */
+void battle_attack_roll(UnkSlotState *state, UnkActor *actor, UnkActor *other, s32 attack, s32 arg4);
+void battle_attack_roll_hits(UnkSlotState *state, UnkActor *actor, UnkActor *other);
 
 #ifdef __cplusplus
 }

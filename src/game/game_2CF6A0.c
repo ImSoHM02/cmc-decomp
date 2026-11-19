@@ -33,20 +33,20 @@ f32 *func_002B0730(void *pose);
 
 s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_resolve_code(s32 code, s32 start);
-bool func_0032E3D0(UnkActor *actor);
+bool actor_is_idle(UnkActor *actor);
 void func_00339460(StageEntry *entry, s32 anim);
 void func_0032B020(UnkActor *actor, u8 arg1);
-void func_0032DFD0(void);
+void actor_set_current(void);
 void func_0032E6B0(u8 code);
 void func_0032E6C0(u8 code);
 void func_002C53C0(s32 handle, u8 arg1, f32 value);
 s32 actor_stage_entry(UnkActor *actor);
 void func_0032E430(UnkActor *actor);
-s32 func_0032F4B0(void *anim, u8 arg1, f32 frame);
+s32 track_passing_frame(void *anim, u8 arg1, f32 frame);
 void func_0032DE10(UnkActor *actor, s32 a, s32 b, s32 c);
 void func_00339030(StageEntry *entry, u8 part);
 void func_003391A0(StageEntry *entry, u8 part);
-s32 func_0032E000(s32 slot, s32 from, s32 to);
+s32 actor_change_owner(s32 slot, s32 from, s32 to);
 f32 actor_facing_snap(u8 slot);
 void func_0032DFF0(u8 cell, f32 *pos);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
@@ -181,7 +181,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_16);
 
 /* Waits until actor op[0]'s motion is done. */
 s32 script_op_4155F0_17(void) {
-    if (func_0032E3D0(&g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)])) {
+    if (actor_is_idle(&g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)])) {
         g_script_data.pos += 1;
         return 1;
     }
@@ -318,7 +318,7 @@ s32 script_op_4155F0_23(void) {
 }
 
 s32 script_op_4155F0_24(void) {
-    func_0032DFD0();
+    actor_set_current();
     return 1;
 }
 
@@ -742,7 +742,7 @@ s32 script_op_4155F0_62(void) {
 s32 script_op_4155F0_63(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
-    if (func_0032E3D0(&g_board_actors[actor_resolve_code(op[0], 0)])) {
+    if (actor_is_idle(&g_board_actors[actor_resolve_code(op[0], 0)])) {
         if (op[0] != 0) {
             g_script_data.pos = (s16)((op[3] << 8) | op[2]) + 4;
         } else {
@@ -768,7 +768,7 @@ s32 script_op_4155F0_65(void) {
     u8 index = op[0];
     UnkActor *actor = &g_board_actors[index];
 
-    if (func_0032F4B0(g_stage->entries[actor->entry]->track, index, frame)) {
+    if (track_passing_frame(g_stage->entries[actor->entry]->track, index, frame)) {
         g_script_data.pos = (s16)((op[4] << 8) | op[3]) + 5;
     } else {
         g_script_data.pos += 5;
@@ -920,8 +920,8 @@ s32 script_op_4155F0_76(void) {
         }
     } else {
         for (i = 0; i < 32; i++) {
-            if (mode < 3 || owner != func_0032E000(i, owner, code)) {
-                func_0032E000(i, code, owner);
+            if (mode < 3 || owner != actor_change_owner(i, owner, code)) {
+                actor_change_owner(i, code, owner);
             }
         }
     }

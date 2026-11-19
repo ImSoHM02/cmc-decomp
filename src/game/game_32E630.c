@@ -1,4 +1,4 @@
-/* Tracks, clips and stage-entry lights: the reference array (UnkRefArray), the base track and its
+/* Tracks, clips and stage-entry lights: the reference array (RefArray), the base track and its
  * timed and animation tracks (time in nanoseconds, speed, pause, sound cues, alpha), the
  * clips of g_stage, the two-light sets of the stage entries and the entries' scene setup. */
 #include "common.h"
@@ -14,7 +14,7 @@
 
 /* The object a timed track drives (the reference at 0xA8 of the derived track): an Alchemy
  * object whose virtual function at 0x94 takes the track's time. */
-class UnkTimeTarget : public igObject {
+class TimeTarget : public igObject {
 public:
     virtual void unk54();
     virtual void unk58();
@@ -35,17 +35,17 @@ public:
     virtual void setTime(s64 time);
 };
 
-/* The derived track of vtable D_0046E270 (constructor func_00331340). */
-class UnkTimedTrack : public UnkTrack {
+/* The derived track of vtable __vt__10TimedTrack (constructor func_00331340). */
+class TimedTrack : public Track {
 public:
-    /* 0xA8 */ igRef<UnkTimeTarget> target;
+    /* 0xA8 */ igRef<TimeTarget> target;
     /* 0xAC */ char padAC[4];
     /* 0xB0 */ s64 unkB0;
     /* 0xB8 */ char unkB8[8];
-    UnkTimedTrack();
+    TimedTrack();
 };
 
-/* The object the track of vtable D_0046E230 holds at 0xA8 (built by func_00331F40). */
+/* The object the track of vtable __vt__9AnimTrack holds at 0xA8 (built by anim_track_create_anim). */
 class UnkAnimNode : public igObject {
 public:
     virtual void unk54();
@@ -53,7 +53,7 @@ public:
     virtual igObject *unk5C();
 };
 
-/* The playback state func_00332570 returns for an animation track (an igAnimationState:
+/* The playback state anim_track_last_state returns for an animation track (an igAnimationState:
  * 0x14 is its _status). */
 typedef struct UnkAnimState {
     /* 0x00 */ char pad00[0x14];
@@ -80,22 +80,22 @@ public:
 
 typedef igRef<UnkAnim> UnkAnimRef;
 
-class UnkAnimHolder : public igObject {
+class AnimHolder : public igObject {
 public:
     /* 0x08 */ char pad08[0x18];
     /* 0x20 */ UnkAnimRef anim;
     /* 0x24 */ void *buf24;
     /* 0x28 */ void *buf28;
-    UnkAnimHolder();
+    AnimHolder();
 };
 
-/* The derived track of vtable D_0046E230 (constructor func_00331C80). */
-class UnkAnimTrack : public UnkTrack {
+/* The derived track of vtable __vt__9AnimTrack (constructor func_00331C80). */
+class AnimTrack : public Track {
 public:
-    /* 0xA8 */ igRef<UnkAnimHolder> holder;
+    /* 0xA8 */ igRef<AnimHolder> holder;
     /* 0xAC */ char padAC[4];
     /* 0xB0 */ char unkB0[8];
-    UnkAnimTrack();
+    AnimTrack();
 };
 
 /* Points a light state at a light (as game_3239B0). */
@@ -103,7 +103,7 @@ inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
     state->_light = attr;
 }
 
-/* A light (constructor func_00334A40): position, two colour vectors, and three Alchemy
+/* A light (constructor light_init): position, two colour vectors, and three Alchemy
  * objects at 0x30-0x38 (func_001096F0 and func_00109100 make the first two). */
 typedef struct UnkLight {
     /* 0x00 */ f32 pos[4];
@@ -117,7 +117,7 @@ typedef struct UnkLight {
 } UnkLight;
 
 /* A scene graph node: virtual 0x58 returns a child; an attribute list at 0x20 (an
- * igAttrSet's _attributes, func_00335580). */
+ * igAttrSet's _attributes, lightset_remove_light). */
 class UnkSceneNode : public igObject {
 public:
     virtual void unk54();
@@ -128,15 +128,15 @@ public:
 
 typedef igRef<UnkSceneNode> UnkNodeRef;
 
-/* An object of the light set with an attribute list at 0x1C (func_00335580). */
+/* An object of the light set with an attribute list at 0x1C (lightset_remove_light). */
 class UnkLitObject : public igObject {
 public:
     /* 0x08 */ char pad08[0x14];
     /* 0x1C */ void *list1C;
 };
 
-/* The two lights at 0x58 of a stage entry's object at 0x10C (func_00335730, game_2AB7A0),
- * after eleven object references and eleven scene nodes (destructor func_00335150). */
+/* The two lights at 0x58 of a stage entry's object at 0x10C (lightset_clear_anims, game_2AB7A0),
+ * after eleven object references and eleven scene nodes (destructor lightset_delete). */
 typedef struct UnkLightSet {
     /* 0x00 */ igRef<UnkLitObject> refs[11];
     /* 0x2C */ UnkNodeRef nodes[11];
@@ -236,83 +236,83 @@ void func_002B6000(u32 start, u32 end);
 
 s32 func_0032E630(void);
 s32 func_0032E6B0(void);
-void refarray_clear(UnkRefArray *array);
-s32 refarray_set(UnkRefArray *array, s32 index, UnkObjRef *value);
-void func_0032F180(UnkTrack *track);
-s32 func_0032F4B0(UnkTrack *track, f32 time);
-s32 func_0032F510(UnkTrack *track);
-UnkObjRef func_00331110(UnkTrack *track);
-void func_003314F0(UnkTrack *track, UnkObjRef *ref);
-void func_00331570(UnkTimedTrack *track);
-f32 func_003315E0(UnkTimedTrack *track);
-s32 func_00331630(UnkTrack *track, u32 mode);
-s32 func_00331660(UnkTimedTrack *track, f32 frame);
-f32 func_00331650(UnkTrack *track, f32 speed);
-void track_pause(UnkTrack *track);
-s32 func_003322F0(UnkTrack *track, s32 arg, f32 start, f32 end);
-s32 func_003323E0(UnkTrack *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d);
-void track_resume(UnkTimedTrack *track);
-void track_set_frame(UnkTrack *track, f32 frame);
-void func_00331D80(UnkAnimTrack *track);
-f32 func_00331DF0(UnkAnimTrack *track);
-f32 func_00331F20(UnkTrack *track, f32 speed);
-void func_00331F30(UnkAnimTrack *track);
+void refarray_clear(RefArray *array);
+s32 refarray_set(RefArray *array, s32 index, UnkObjRef *value);
+void reset__5TrackFv(Track *track);
+s32 track_passing_frame(Track *track, f32 time);
+s32 track_check_end(Track *track);
+UnkObjRef func_00331110(Track *track);
+void func_003314F0(Track *track, UnkObjRef *ref);
+void reset__10TimedTrackFv(TimedTrack *track);
+f32 getTime__10TimedTrackFv(TimedTrack *track);
+s32 setMode__10TimedTrackFUi(Track *track, u32 mode);
+s32 func_00331660(TimedTrack *track, f32 frame);
+f32 setSpeed__10TimedTrackFf(Track *track, f32 speed);
+void track_pause(Track *track);
+s32 func_003322F0(Track *track, s32 arg, f32 start, f32 end);
+s32 func_003323E0(Track *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d);
+void track_resume(TimedTrack *track);
+void track_set_frame(Track *track, f32 frame);
+void reset__9AnimTrackFv(AnimTrack *track);
+f32 getTime__9AnimTrackFv(AnimTrack *track);
+f32 setSpeed__9AnimTrackFf(Track *track, f32 speed);
+void func_00331F30(AnimTrack *track);
 void func_001FECE0(igObject *anim);
-UnkObjRef func_00332D20(UnkClip *clip);
-s32 clip_tick(UnkClip *clip, s32 arg1);
-s32 clip_release(UnkClip *clip, s32 arg1);
-s32 func_00333090(UnkClip *clip);
-s32 func_003330F0(UnkClip *clip);
-igObject *func_00333140(UnkClip *clip, s32 index);
-UnkObjRef func_002AD910(UnkRefArray *refs);
+UnkObjRef func_00332D20(Clip *clip);
+s32 clip_tick(Clip *clip, s32 arg1);
+s32 clip_release(Clip *clip, s32 arg1);
+s32 clip_update(Clip *clip);
+s32 clip_unlock(Clip *clip);
+igObject *clip_object(Clip *clip, s32 index);
+UnkObjRef func_002AD910(RefArray *refs);
 void func_00313AC0(igObject *list, igObject *object, s32 arg2);
-void func_00333260(UnkClip *clip, igObject *object);
-s32 func_00333900(UnkClip *clip, igObject *object, s32 arg2);
-void func_00333FB0(UnkClip *clip, UnkObjRef *ref);
+void func_00333260(Clip *clip, igObject *object);
+s32 func_00333900(Clip *clip, igObject *object, s32 arg2);
+void func_00333FB0(Clip *clip, UnkObjRef *ref);
 UnkObjRef *func_00335130(UnkObjRef *ref);
 UnkObjRef *func_00335140(UnkObjRef *ref);
 void scene_unlink(UnkScene *scene);
-u32 func_003362F0(UnkScene *scene);
-s32 func_00336300(UnkScene *scene);
-void func_00336380(UnkScene *scene);
+u32 scene_is_built(UnkScene *scene);
+s32 scene_queue_build(UnkScene *scene);
+void scene_build(UnkScene *scene);
 UnkObjRef func_003370F0(UnkScene *scene);
-s32 func_00337120(UnkScene *scene);
-s32 func_00337140(UnkScene *scene);
+s32 scene_set_built(UnkScene *scene);
+s32 scene_poll_build(UnkScene *scene);
 
-UnkLight *func_00334D60(UnkLight *light, s32 flags);
+UnkLight *light_delete(UnkLight *light, s32 flags);
 void func_00317000(UnkSceneNode *parent, UnkSceneNode *node);
 void func_00214590(UnkSceneNode *parent, igObject *object);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00278E10(void);
 void func_00278E90(void);
-UnkLightSet *func_00335150(UnkLightSet *set, s32 flags);
+UnkLightSet *lightset_delete(UnkLightSet *set, s32 flags);
 igResult func_00161CD0(void *list, igObject *object, s32 arg);
-s32 func_00335580(UnkLightSet *set, s32 index);
+s32 lightset_remove_light(UnkLightSet *set, s32 index);
 void *operator_new(u32 size);
 void func_00161B00(void *list, igObject *object);
-s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
-UnkLight *func_00334A40(UnkLight *light, f32 *pos, f32 *color0, f32 *color1);
+s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
+UnkLight *light_init(UnkLight *light, f32 *pos, f32 *color0, f32 *color1);
 s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
-void func_00335730(UnkLightSet *set);
+void lightset_clear_anims(UnkLightSet *set);
 UnkScene *func_00335A00(UnkScene *scene, s32 flags);
-void func_003324D0(UnkAnimTrack *track);
-void func_00332530(UnkAnimTrack *track);
-UnkAnimState *func_00332570(UnkAnimTrack *track);
+void pause__9AnimTrackFv(AnimTrack *track);
+void resume__9AnimTrackFv(AnimTrack *track);
+UnkAnimState *anim_track_last_state(AnimTrack *track);
 UnkSceneList *func_00337F00(UnkScene *scene, UnkNodeRef *ref);
 UnkSceneList *func_001E8A50(s32 arg0);
 void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
 void func_00337D00(UnkScene *scene, UnkSceneList *list);
 extern u8 D_00503280;
-igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2);
+igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2);
 UnkAnim *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(s32 arg0);
 void func_001FDFB0(UnkAnim *anim, s32 arg1);
 void func_001FF4A0(UnkAnim *anim, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-UnkStatus func_0015B640(void *meta, UnkAnimHolder *holder, igObject *object, igMemoryPool *pool);
+UnkStatus func_0015B640(void *meta, AnimHolder *holder, igObject *object, igMemoryPool *pool);
 extern void *D_00473B30;
 extern void *D_00473B38;
-void func_00331140(UnkTrack *track);
+void track_play_cues(Track *track);
 void func_002FF330(u16 sound, s32 arg1, s32 arg2, f32 arg3);
-void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed);
+void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed);
 void func_002B4E30(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
 extern Stage *g_stage;
@@ -332,7 +332,7 @@ s32 func_0032E630(void) {
 }
 
 /* The slot of the present card record whose byte 2 is n, or 0xFF. */
-extern "C" u8 func_0032E640(s32 n) {
+extern "C" u8 battle_card_find(s32 n) {
     u8 i;
 
     for (i = 0; i < 32; i++) {
@@ -351,12 +351,12 @@ s32 func_0032E6B0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E6C0);
 
 /* Clears the array; the owner reference's destructor follows. */
-UnkRefArray::~UnkRefArray() {
+RefArray::~RefArray() {
     refarray_clear(this);
 }
 
 #ifdef NON_MATCHING
-void refarray_clear(UnkRefArray *array) {
+void refarray_clear(RefArray *array) {
     s32 i;
 
     if (array->data != NULL) {
@@ -375,7 +375,7 @@ void refarray_clear(UnkRefArray *array) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", refarray_clear);
 #endif
 
-s32 refarray_set(UnkRefArray *array, s32 index, UnkObjRef *value) {
+s32 refarray_set(RefArray *array, s32 index, UnkObjRef *value) {
     s32 count;
     u32 size;
 
@@ -400,8 +400,8 @@ s32 refarray_set(UnkRefArray *array, s32 index, UnkObjRef *value) {
 #ifdef NON_MATCHING
 /* NonMatching: the copy loop's value/offset colouring swapped; see docs/hard-functions.md */
 /* Grows the array's storage to hold `count` references, rounded up to 4 (refarray_set,
- * func_0032E9E0). */
-static inline void UnkRefArray_grow(UnkRefArray *array, s32 count) {
+ * refarray_copy). */
+static inline void UnkRefArray_grow(RefArray *array, s32 count) {
     u32 size;
     s32 rounded;
 
@@ -422,7 +422,7 @@ static inline void UnkRefArray_grow(UnkRefArray *array, s32 count) {
 }
 
 /* Copies `from`'s references into `array`, growing it to `from`'s length first. */
-extern "C" void func_0032E9E0(UnkRefArray *array, UnkRefArray *from) {
+extern "C" void refarray_copy(RefArray *array, RefArray *from) {
     s32 i;
 
     if (array->count < from->count) {
@@ -433,7 +433,7 @@ extern "C" void func_0032E9E0(UnkRefArray *array, UnkRefArray *from) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032E9E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", refarray_copy);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EB50);
@@ -441,25 +441,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032EB50);
 #ifdef NON_MATCHING
 /* The base track's destructor: the compiler stores the base vtable, then reset(); the
  * members' and the reference array's destructors follow. */
-UnkTrack::~UnkTrack() {
+Track::~Track() {
     reset();
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", __dt__8UnkTrackFv);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", __dt__5TrackFv);
 #endif
 
-/* The base track's reset (vtable slot 0x8 of __vt__8UnkTrack; the derived resets call it
+/* The base track's reset (vtable slot 0x8 of __vt__5Track; the derived resets call it
  * first). Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F180);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", reset__5TrackFv);
 
 /* Sets the track's time from a frame number: frames x 1,000,000,000 / 60 nanoseconds (slot
  * 0x10 of all three track vtables). */
-void track_set_frame(UnkTrack *track, f32 frame) {
+void track_set_frame(Track *track, f32 frame) {
     track->ticks = (s64)frame * 1000000000 / 60;
 }
 
 /* 1 while `time` lies in the last frame before the track's time. */
-s32 func_0032F4B0(UnkTrack *track, f32 time) {
+s32 track_passing_frame(Track *track, f32 time) {
     f32 now = track->getTime();
     s32 result = 0;
 
@@ -472,7 +472,7 @@ s32 func_0032F4B0(UnkTrack *track, f32 time) {
 /* Asks whether the track has run out: 1 when the next frame passes its end time (0x94), else
  * -1 when the play mode is not 1, else 0. The script wait opcodes poll it. */
 #ifdef NON_MATCHING
-s32 func_0032F510(UnkTrack *track) {
+s32 track_check_end(Track *track) {
     f32 now = track->getTime();
 
     if (!(now + g_frame_time <= track->endFrame)) {
@@ -484,7 +484,7 @@ s32 func_0032F510(UnkTrack *track) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F510);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_check_end);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F580);
@@ -501,7 +501,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330E70);
  * byte of `packed` is a count less one, the high bits a mode (0x1028 keeps animations
  * already running on the colour). */
 #ifdef NON_MATCHING
-void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed) {
+void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed) {
     u16 count = (packed & 0xFF) + 1;
     u16 mode = packed >> 8;
 
@@ -515,18 +515,18 @@ void func_00331060(UnkTrack *track, s8 alpha, s32 frames, u32 packed) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331060);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_set_alpha);
 #endif
 
 /* Returns a new reference to the object at 0x10. */
-UnkObjRef func_00331110(UnkTrack *track) {
+UnkObjRef func_00331110(Track *track) {
     return track->ref10;
 }
 
 /* Plays the sounds of the track's cue lists: cueSounds holds sound ids, cueFrames the frames they
  * start at (0xFFFF ends a list); cueSoundPos/cueFramePos are the positions, cueSoundCount/cueFrameCount the lengths (0: up to the 0xFFFF end). */
 #ifdef NON_MATCHING
-void func_00331140(UnkTrack *track) {
+void track_play_cues(Track *track) {
     s64 time;
     u16 count;
     u16 last;
@@ -561,45 +561,45 @@ void func_00331140(UnkTrack *track) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331140);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_play_cues);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331340);
 
 /* Sets the track's object reference at 0x10. */
-void func_003314F0(UnkTrack *track, UnkObjRef *ref) {
+void func_003314F0(Track *track, UnkObjRef *ref) {
     track->ref10 = *ref;
 }
 
-/* The timed track's reset (slot 0x8 of D_0046E270): the base reset, drop the target, and stop
+/* The timed track's reset (slot 0x8 of __vt__10TimedTrack): the base reset, drop the target, and stop
  * the animations on the track itself. */
-void func_00331570(UnkTimedTrack *track) {
-    func_0032F180(track);
+void reset__10TimedTrackFv(TimedTrack *track) {
+    reset__5TrackFv(track);
     track->target = NULL;
     func_002B6000((u32)track, (u32)track->unkB8);
 }
 
 /* The time in frames (60 a second) from the nanosecond count at 0x68. */
-f32 func_003315E0(UnkTimedTrack *track) {
+f32 getTime__10TimedTrackFv(TimedTrack *track) {
     return (f32)(track->ticks * 3 / 12500) / 4000.0f;
 }
 
 /* The timed track's setMode (slot 0x14): replaces flag bits 0, 1 and 5 with `mode`; returns
  * 0. */
-s32 func_00331630(UnkTrack *track, u32 mode) {
+s32 setMode__10TimedTrackFUi(Track *track, u32 mode) {
     track->flags = (track->flags & ~0x23) | mode;
     return 0;
 }
 
 /* The timed track's setSpeed (slot 0x18): stores the speed at 0x98; returns 0. */
-f32 func_00331650(UnkTrack *track, f32 speed) {
+f32 setSpeed__10TimedTrackFf(Track *track, f32 speed) {
     track->speed = speed;
     return 0.0f;
 }
 
 /* The timed track's seek (slot 0x20): sets its time to `frame` and its range to the target's
  * length, and unpauses it; returns 0. */
-s32 func_00331660(UnkTimedTrack *track, f32 frame) {
+s32 func_00331660(TimedTrack *track, f32 frame) {
     s64 ticks = (s64)frame * 1000000000 / 60;
 
     track->timeBase = ticks - D_00493380;
@@ -622,14 +622,14 @@ s32 func_00331660(UnkTimedTrack *track, f32 frame) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331780);
 
-/* Pauses the track (flag 8; slot 0x28 of D_0046E270). */
-void track_pause(UnkTrack *track) {
+/* Pauses the track (flag 8; slot 0x28 of __vt__10TimedTrack). */
+void track_pause(Track *track) {
     track->flags |= 8;
 }
 
 /* The timed track's resume (slot 0x2C): rebases the time on the clock D_00493380, hands it to
  * the target and clears the pause flag 8. */
-void track_resume(UnkTimedTrack *track) {
+void track_resume(TimedTrack *track) {
     track->timeBase = track->ticks - D_00493380;
     track->target->setTime(track->timeBase);
     track->flags &= ~8;
@@ -639,40 +639,40 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331990);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331C80);
 
-/* The animation track's reset (slot 0x8 of D_0046E230): the base reset, drop the holder, and
+/* The animation track's reset (slot 0x8 of __vt__9AnimTrack): the base reset, drop the holder, and
  * stop the animations on the track itself. */
-void func_00331D80(UnkAnimTrack *track) {
-    func_0032F180(track);
+void reset__9AnimTrackFv(AnimTrack *track) {
+    reset__5TrackFv(track);
     track->holder = NULL;
     func_002B6000((u32)track, (u32)track->unkB0);
 }
 
 /* The animation track's time in frames from the nanosecond count at 0x68 (slot 0xC). */
-f32 func_00331DF0(UnkAnimTrack *track) {
+f32 getTime__9AnimTrackFv(AnimTrack *track) {
     return (f32)(track->ticks * 3 / 12500) / 4000.0f;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331E40);
 
 /* The animation track's setSpeed (slot 0x18): stores the speed at 0x98 and returns it. */
-f32 func_00331F20(UnkTrack *track, f32 speed) {
+f32 setSpeed__9AnimTrackFf(Track *track, f32 speed) {
     track->speed = speed;
     return speed;
 }
 
 /* Slot 0x1C of the animation track: calls func_001FECE0 on the holder's animation. */
-void func_00331F30(UnkAnimTrack *track) {
+void func_00331F30(AnimTrack *track) {
     func_001FECE0(track->holder->anim._ptr);
 }
 
 /* Builds the holder's animation from `arg1`/`arg2`, binds its two outputs and pauses the
  * track (virtual 0x28); returns the new animation. */
 #ifdef NON_MATCHING
-igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2) {
+igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2) {
     UnkAnimRef anim(instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(0), igTakeReference());
     igObject *out0;
     igObject *out1;
-    UnkAnimHolder *holder;
+    AnimHolder *holder;
 
     func_001FDFB0(anim._ptr, arg1);
     func_001FF4A0(anim._ptr, arg2, 0, 4, 1);
@@ -694,13 +694,13 @@ igObject *func_00331F40(UnkAnimTrack *track, s32 arg1, s32 arg2) {
     return anim._ptr;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331F40);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_create_anim);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003320F0);
 
 /* Sets the track's range from start to end, given in frames (1/60 s), as nanoseconds. */
-s32 func_003322F0(UnkTrack *track, s32 arg, f32 start, f32 end) {
+s32 func_003322F0(Track *track, s32 arg, f32 start, f32 end) {
     track->setRange(arg, (s64)start * 1000000000 / 60, (s64)end * 1000000000 / 60);
     return 0;
 }
@@ -708,7 +708,7 @@ s32 func_003322F0(UnkTrack *track, s32 arg, f32 start, f32 end) {
 #ifdef NON_MATCHING
 /* Sets up the track: unk20(arg, a, d), the mode, unk90 = b, and a time of at least 0 (in frames,
  * kept as nanoseconds at unk80 too); clears flag 8. */
-s32 func_003323E0(UnkTrack *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d) {
+s32 func_003323E0(Track *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d) {
     track->unk20(arg, a, d);
     track->setMode(mode);
     track->unk90 = b;
@@ -724,8 +724,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003323E0);
 #endif
 
 #ifdef NON_MATCHING
-/* Pauses an animation track (vtable 0x28 of D_0046E230): every state's status to 1. */
-void func_003324D0(UnkAnimTrack *track) {
+/* Pauses an animation track (vtable 0x28 of __vt__9AnimTrack): every state's status to 1. */
+void pause__9AnimTrackFv(AnimTrack *track) {
     UnkAnimStateList *list = track->holder->anim->states;
     s32 i;
     for (i = list->count - 1; i >= 0; i--) {
@@ -737,18 +737,18 @@ void func_003324D0(UnkAnimTrack *track) {
     track->flags |= 8;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003324D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", pause__9AnimTrackFv);
 #endif
 
-/* Resumes an animation track (vtable 0x2C of D_0046E230). */
-void func_00332530(UnkAnimTrack *track) {
-    func_00332570(track)->unk14 = 0;
+/* Resumes an animation track (vtable 0x2C of __vt__9AnimTrack). */
+void resume__9AnimTrackFv(AnimTrack *track) {
+    anim_track_last_state(track)->unk14 = 0;
     track->flags &= ~8;
 }
 
 #ifdef NON_MATCHING
 /* The last state of the track's animation that is set, or NULL. */
-UnkAnimState *func_00332570(UnkAnimTrack *track) {
+UnkAnimState *anim_track_last_state(AnimTrack *track) {
     UnkAnimStateList *list = track->holder->anim->states;
     s32 i;
     for (i = list->count - 1; i >= 0; i--) {
@@ -760,13 +760,13 @@ UnkAnimState *func_00332570(UnkAnimTrack *track) {
     return NULL;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332570);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_last_state);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003325D0);
 
 /* The clip's constructor (the eight references start empty). */
-UnkClip::UnkClip() {
+Clip::Clip() {
     flags = 0;
     refs = NULL;
     unk4C = 0;
@@ -774,21 +774,21 @@ UnkClip::UnkClip() {
 
 /* The clip's destructor: the wait counts down once, then the compiler adds the eight
  * references' destructors and the delete. */
-UnkClip::~UnkClip() {
+Clip::~Clip() {
     clip_tick(this, 0);
 }
 
 /* Returns a new reference to the clip's object at 0x18 (func_0033A790 uses it). */
-UnkObjRef func_00332D20(UnkClip *clip) {
+UnkObjRef func_00332D20(Clip *clip) {
     return clip->ref18;
 }
 
 /* Starts a clip for an owner: stores the owner id at 0x24 and `flags | 1` at 0x20, with flag
  * 0x40 turned into 0x200 (handbook 3.12). Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00332D50);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_start);
 
 /* Counts the clip's wait down; at zero it is marked finished (0x800). */
-inline s32 clip_tick(UnkClip *clip, s32 arg1) {
+inline s32 clip_tick(Clip *clip, s32 arg1) {
     if (clip->wait != 0) {
         clip->wait--;
     }
@@ -799,7 +799,7 @@ inline s32 clip_tick(UnkClip *clip, s32 arg1) {
 }
 
 /* Releases everything the clip holds unless it still waits or is locked (bit 31). */
-s32 clip_release(UnkClip *clip, s32 arg1) {
+s32 clip_release(Clip *clip, s32 arg1) {
     if (clip->wait == 0 && !(clip->flags & 0x80000000)) {
         clip->ref00 = NULL;
         clip->ref08 = NULL;
@@ -821,7 +821,7 @@ s32 clip_release(UnkClip *clip, s32 arg1) {
 /* The stage's per-frame clip check: a finished clip (0x800) is released and gives 0; a clip
  * with flag 0x20 gives 0, or with 0x40 too has its state bits (0xF63) cleared and gives 1;
  * any other clip gives 1. */
-s32 func_00333090(UnkClip *clip) {
+s32 clip_update(Clip *clip) {
     u32 flags = clip->flags;
 
     if (flags & 0x800) {
@@ -840,7 +840,7 @@ s32 func_00333090(UnkClip *clip) {
 
 /* Unlocks the clip (clears bit 31) and, when it has no wait, counts it down at once
  * (clip_tick); returns 1 or clip_tick's result. */
-s32 func_003330F0(UnkClip *clip) {
+s32 clip_unlock(Clip *clip) {
     clip->flags &= 0x7FFFFFFF;
     if (clip->wait == 0) {
         return clip_tick(clip, 0);
@@ -849,7 +849,7 @@ s32 func_003330F0(UnkClip *clip) {
 }
 
 /* The object of the clip's reference array at `index`. */
-igObject *func_00333140(UnkClip *clip, s32 index) {
+igObject *clip_object(Clip *clip, s32 index) {
     return clip->refs->data[index]._ptr;
 }
 
@@ -860,10 +860,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
 /* Loads a clip from data in memory: registers the data as a memory file named mdl%08x, opens
  * it as an igFile and reads its infos through func_00334030 (the data and size come from
  * func_002B1EA0/func_002B1EF0). Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003336F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_load_data);
 
 #ifdef NON_MATCHING
-s32 func_00333900(UnkClip *clip, igObject *object, s32 arg2) {
+s32 func_00333900(Clip *clip, igObject *object, s32 arg2) {
     if (arg2 != 0) {
         func_00313AC0(func_002AD910(clip->refs)._ptr, object, arg2);
     }
@@ -877,7 +877,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333900);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003339E0);
 
-void func_00333FB0(UnkClip *clip, UnkObjRef *ref) {
+void func_00333FB0(Clip *clip, UnkObjRef *ref) {
     clip->ref10 = *ref;
 }
 
@@ -887,11 +887,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);
 
 /* A light's constructor: its position and two colours, an igLightAttr and two
  * igLightStateAttrs. Asm only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334A40);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", light_init);
 
 /* The deleting destructor: the body clears the object's animations and its first
  * reference, then the three references' inline destructors run. */
-UnkLight *func_00334D60(UnkLight *light, s32 flags) {
+UnkLight *light_delete(UnkLight *light, s32 flags) {
     if (light != NULL) {
         func_002B6000((u32)light, (u32)light->unk3C);
         light->ref30 = NULL;
@@ -921,7 +921,7 @@ UnkObjRef *func_00335140(UnkObjRef *ref) {
 /* The light set's deleting destructor written out: each node is detached from its parent
  * (child 0) with its reference and both are released, then the two lights are destroyed
  * and the two reference arrays' destructors run. */
-UnkLightSet *func_00335150(UnkLightSet *set, s32 flags) {
+UnkLightSet *lightset_delete(UnkLightSet *set, s32 flags) {
     if (set != NULL) {
         s32 i;
         for (i = 0; i < 11; i++) {
@@ -936,7 +936,7 @@ UnkLightSet *func_00335150(UnkLightSet *set, s32 flags) {
         }
         for (i = 0; i < 2; i++) {
             if (set->lights[i] != NULL) {
-                func_00334D60(set->lights[i], 1);
+                light_delete(set->lights[i], 1);
             }
         }
         __destroy_arr(set->nodes, func_00278E10, 4, 11);
@@ -952,14 +952,14 @@ UnkLightSet *func_00335150(UnkLightSet *set, s32 flags) {
  * attribute lists of all eleven objects and nodes and enables it; afterwards it animates the
  * light's direction and colours towards the new values (anim_value_start). */
 #ifdef NON_MATCHING
-s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1) {
+s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1) {
     UnkLight *light = set->lights[index];
     s32 i;
 
     if (light == NULL) {
         light = (UnkLight *)operator_new(0x3C);
         if (light != NULL) {
-            light = func_00334A40(light, pos, color0, color1);
+            light = light_init(light, pos, color0, color1);
         }
         set->lights[index] = light;
         for (i = 0; i < 11; i++) {
@@ -1011,13 +1011,13 @@ s32 func_00335300(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335300);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", lightset_set_light);
 #endif
 
 #ifdef NON_MATCHING
 /* Removes the light at index: each object and node of the set drops it from its attribute
  * list (the light's state made on first use), then the light is destroyed. */
-s32 func_00335580(UnkLightSet *set, s32 index) {
+s32 lightset_remove_light(UnkLightSet *set, s32 index) {
     if (set->lights[index] != NULL) {
         s32 i;
         for (i = 0; i < 11; i++) {
@@ -1033,17 +1033,17 @@ s32 func_00335580(UnkLightSet *set, s32 index) {
                 func_00161CD0(set->nodes[i]->list20, light->ref38, 0);
             }
         }
-        func_00334D60(set->lights[index], 1);
+        light_delete(set->lights[index], 1);
         set->lights[index] = NULL;
     }
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335580);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", lightset_remove_light);
 #endif
 
-/* Clears the animations of the set's two lights (func_00334D60's first step). */
-void func_00335730(UnkLightSet *set) {
+/* Clears the animations of the set's two lights (light_delete's first step). */
+void lightset_clear_anims(UnkLightSet *set) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
@@ -1055,7 +1055,7 @@ void func_00335730(UnkLightSet *set) {
 
 /* A stage entry's base constructor (0x188 bytes; every stage_entry_create* calls it). Asm
  * only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335790);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", stage_entry_init);
 
 /* The scene's deleting destructor: only the twelve references' inline destructors. */
 UnkScene *func_00335A00(UnkScene *scene, s32 flags) {
@@ -1082,7 +1082,7 @@ UnkScene *func_00335A00(UnkScene *scene, s32 flags) {
 /* Tears down an entry's scene on the loader thread (job type 1 of func_0033BE70): among other
  * things it calls the track's reset() and then the track destructor on the track at 0xCC. Asm
  * only. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00335D50);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_teardown);
 
 /* Takes the scene out of its list. */
 void scene_unlink(UnkScene *scene) {
@@ -1101,14 +1101,14 @@ void scene_unlink(UnkScene *scene) {
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003360C0);
 
 /* The scene's built flag (2). */
-u32 func_003362F0(UnkScene *scene) {
+u32 scene_is_built(UnkScene *scene) {
     return scene->flags & 2;
 }
 
-/* Builds the scene now when flag 0x20 is set (func_00336380, then the built flag), else marks
+/* Builds the scene now when flag 0x20 is set (scene_build, then the built flag), else marks
  * it queued (8) and posts its request at 0x134 to the stage renderer's loader (virtual 0x60);
  * returns 0. */
-s32 func_00336300(UnkScene *scene) {
+s32 scene_queue_build(UnkScene *scene) {
     if (!(scene->flags & 0x20)) {
         scene->flags |= 8;
         scene->active = 0;
@@ -1116,15 +1116,15 @@ s32 func_00336300(UnkScene *scene) {
         g_stage->renderer->unk60(&scene->active, 1);
         return 0;
     }
-    func_00336380(scene);
-    func_00337120(scene);
+    scene_build(scene);
+    scene_set_built(scene);
     return 0;
 }
 
 /* Builds an entry's scene on the loader thread (job type 0), including its track (an
- * UnkAnimTrack for a clip with an actor, else an UnkTimedTrack); 3440 bytes, asm only, so the
+ * AnimTrack for a clip with an actor, else an TimedTrack); 3440 bytes, asm only, so the
  * rest of its work is not listed yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00336380);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", scene_build);
 
 /* Returns a new reference to the scene's object at 0xA8. */
 UnkObjRef func_003370F0(UnkScene *scene) {
@@ -1132,14 +1132,14 @@ UnkObjRef func_003370F0(UnkScene *scene) {
 }
 
 /* Sets the scene's built flag (2); returns 0. */
-s32 func_00337120(UnkScene *scene) {
+s32 scene_set_built(UnkScene *scene) {
     scene->flags |= 2;
     return 0;
 }
 
 /* Polls a queued scene build: 0 while it is queued (8) and not loaded (0x10); once loaded
  * both flags are cleared; returns 1 when nothing is pending. */
-s32 func_00337140(UnkScene *scene) {
+s32 scene_poll_build(UnkScene *scene) {
     u32 flags = scene->flags;
 
     if (flags & 8) {

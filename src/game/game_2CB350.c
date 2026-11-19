@@ -56,7 +56,7 @@ extern "C" s8 func_002C25C0(Board *board, UnkWorldPos pos);
 typedef struct Board {
     /* World height of the cell under pos: every caller of func_002C25C0 scales its step count
      * by 1.25 (script_op_415300_54, func_00328AE0, func_00365C60, script_op_4594B0_68, actor_cell_marker_update,
-     * func_003AEC20). */
+     * board_marker_step). */
     f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * func_002C25C0(this, pos); }
 
     /* 0x000 */ u32 flags;
@@ -78,7 +78,7 @@ typedef struct Board {
     /* 0x0E0 */ s32 *ids;
 } Board;
 
-/* What a clip holds at 0x1C (views of UnkClip). */
+/* What a clip holds at 0x1C (views of Clip). */
 typedef struct UnkClipObj {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ void *unkC;
@@ -116,7 +116,7 @@ void actor_remove(s32 arg0);
 s32 actor_resolve_code(s32 code, s32 start);
 StageEntry *actor_stage_entry(UnkActor *actor);
 void func_0032E630(s32 arg0, s32 arg1, s32 arg2);
-s32 func_0032F510(UnkTrack *track);
+s32 track_check_end(Track *track);
 void func_00338610(StageEntry *entry, u32 value, s32 arg);
 void func_00338EA0(StageEntry *entry, s32 arg1);
 void func_00339460(StageEntry *entry, s32 arg1);
@@ -162,7 +162,7 @@ void scene_attrset_add_node(void *arg0, s32 kind, igObject *object);
 void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
 u16 func_0032C5C0(u16 id, s32 arg1);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
-u32 func_003362F0(StageEntry *entry);
+u32 scene_is_built(StageEntry *entry);
 void func_003651C0(u8 index, s32 mode);
 igRef<igObject> func_003687C0(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 void func_00377E30(UnkActor *actor, s32 state, s32 sub, s32 arg3, s32 arg4, f32 x, f32 y, f32 z, f32 w);
@@ -385,7 +385,7 @@ s32 script_op_board_parts_load(void) {
             break;
         }
         case 3:
-            if (func_003362F0(g_stage->entries[g_script_data.regs[2].w])) {
+            if (scene_is_built(g_stage->entries[g_script_data.regs[2].w])) {
                 func_00339460(g_stage->entries[g_script_data.regs[2].w], 9);
                 intlist_append(&g_board->listCC, g_script_data.regs[2].w);
                 g_script_data.regs[1].w++;
@@ -609,7 +609,7 @@ s32 script_op_board_slot_wait(void) {
     Board *board = g_board;
     s32 i = g_script_data.code[g_script_data.pos];
 
-    if (Board_isValid(board, i) && !func_0032F510(Stage_entry(board->ids[i])->track)) {
+    if (Board_isValid(board, i) && !track_check_end(Stage_entry(board->ids[i])->track)) {
         return 0x80;
     }
     g_script_data.pos += 1;
@@ -1074,7 +1074,7 @@ s32 script_op_actor_add(void) {
         D_0048FDD0 = stage_entry_create(g_stage, -1, ((u32)kind << 16 | id) & 0x7FFFFFFF, -2, 0, 0, 0);
         g_script_data.step += 1;
     case 1:
-        if (func_003362F0(g_stage->entries[D_0048FDD0])) {
+        if (scene_is_built(g_stage->entries[D_0048FDD0])) {
             slot = actor_spawn(slot, D_0048FDD0, arg);
             D_0048FF80[slot].id = id;
             func_00339460(g_stage->entries[D_0048FDD0], 6);
@@ -1316,7 +1316,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_actor_state);
 s32 script_op_actor_wait(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
 
-    if (func_0032F510(g_stage->entries[actor->entry]->track)) {
+    if (track_check_end(g_stage->entries[actor->entry]->track)) {
         g_script_data.pos += 1;
         return 1;
     }

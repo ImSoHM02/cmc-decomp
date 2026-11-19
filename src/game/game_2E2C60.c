@@ -331,7 +331,7 @@ s32 script_op_415E10_8(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_9);
 
 extern "C" {
-bool func_0032E3D0(UnkActor *actor);
+bool actor_is_idle(UnkActor *actor);
 void *memcpy(void *dst, const void *src, u32 size);
 void *memset(void *p, s32 value, u32 size);
 }
@@ -422,7 +422,7 @@ s32 script_op_415E10_20(void) {
 #ifdef NON_MATCHING
 /* Script opcode: runs the attack on each actor of D_004FE0E0.order in turn, by sub-op op[0]:
  * 0 starts at the first; 1 takes the next one as the target (op[2..1] jumps when none is left,
- * skips 2 more bytes when func_0032E3D0 accepts it, returns 0 to stop otherwise); 2 computes
+ * skips 2 more bytes when actor_is_idle accepts it, returns 0 to stop otherwise); 2 computes
  * the attack of the attacker on it (mode 1 or 2 by which of the two works better); 3 saves the
  * two states for the entry, 4 restores them. */
 s32 script_op_415E10_21(void) {
@@ -441,7 +441,7 @@ s32 script_op_415E10_21(void) {
         }
         D_004FE0E0.target = &g_board_actors[D_004FE0E0.order[D_004FE0E0.index]];
         D_004FE0E0.index++;
-        if (func_0032E3D0(D_004FE0E0.target)) {
+        if (actor_is_idle(D_004FE0E0.target)) {
             g_script_data.pos += 3;
             break;
         }
@@ -462,9 +462,9 @@ s32 script_op_415E10_21(void) {
             D_004FE0E0.flags.mode = 1;
         } else {
             D_004FE0E0.flags.mode = 1;
-            func_0032C250(&first, attacker, target, attack, 0);
+            battle_attack_calc(&first, attacker, target, attack, 0);
             D_004FE0E0.flags.mode = 2;
-            func_0032C250(&second, attacker, target, attack, 0);
+            battle_attack_calc(&second, attacker, target, attack, 0);
             if (first.unk0E >= 100) {
                 D_004FE0E0.flags.mode = 2;
             } else if (second.damage >= target->info->unk08) {
@@ -475,8 +475,8 @@ s32 script_op_415E10_21(void) {
                 D_004FE0E0.flags.mode = 2;
             }
         }
-        func_0032C250(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
-        func_0032C290(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
+        battle_attack_calc(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
+        battle_attack_roll(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, attack, 0);
         g_script_data.pos += 1;
         break;
     }

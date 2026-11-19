@@ -27,20 +27,20 @@ extern "C" void func_0014F780(void *block);
 
 /* A growable array of object references with the list that owns it (refarray_clear clears it,
  * refarray_set sets an element; its destructor clears it). */
-typedef struct UnkRefArray {
+typedef struct RefArray {
     /* 0x00 */ UnkObjRef *data;
     /* 0x04 */ s32 count;
     /* 0x08 */ igRef<UnkObjList> owner;
-    UnkRefArray();
-    ~UnkRefArray();
+    RefArray();
+    ~RefArray();
     static void operator delete(void *object) { func_0014F780(object); }
-} UnkRefArray;
+} RefArray;
 
 /* A clip (0x58 bytes): eight object references, flags (1 in use, 0x800 finished, bit 31
  * locked), its owner, a wait count, a reference array at 0x48 and the stage's data at 0x54.
- * The stage builds its 320 with __construct_array (constructor __ct__7UnkClipFv, deleting
- * destructor __dt__7UnkClipFv); game_32E630 has the clip's code. */ /* hand: rename5 */
-class UnkClip {
+ * The stage builds its 320 with __construct_array (constructor __ct__4ClipFv, deleting
+ * destructor __dt__4ClipFv); game_32E630 has the clip's code. */ /* hand: rename5 */
+class Clip {
 public:
     /* 0x00 */ UnkObjRef ref00;
     /* 0x04 */ UnkObjRef ref04;
@@ -54,29 +54,29 @@ public:
     /* 0x24 */ u32 owner;
     /* 0x28 */ u16 wait;
     /* 0x2A */ char pad2A[0x1E];
-    /* 0x48 */ UnkRefArray *refs;
+    /* 0x48 */ RefArray *refs;
     /* 0x4C */ s32 unk4C;
     /* 0x50 */ char pad50[4];
     /* 0x54 */ void *data;
-    UnkClip();
-    ~UnkClip();
+    Clip();
+    ~Clip();
     static void operator delete(void *object) { func_0014F780(object); }
 };
 
 /* The shader buffers at a track's 0x54 (game_337FF0's func_0033C090 fills them,
  * func_0033C130 frees them; game_317E20's scene_shader_collect walks them). */
-typedef struct UnkBuffers {
+typedef struct ShaderBuffers {
     /* 0x00 */ void *data0;
     /* 0x04 */ void *data4;
     /* 0x08 */ s32 count;
     /* 0x0C */ s32 unkC;
-} UnkBuffers;
+} ShaderBuffers;
 
 /* A track: the reference array as its base, then the class's own members; the vtable
- * pointer sits at 0xA4 (base vtable __vt__8UnkTrack, derived D_0046E270 and D_0046E230; the
+ * pointer sits at 0xA4 (base vtable __vt__5Track, derived __vt__10TimedTrack and __vt__9AnimTrack; the
  * base table has reset and setFrame at 0x8/0x10, 0x1C shared, the other slots 0). Its
- * destructor is not virtual: func_00335D50 calls reset() and then the destructor directly. */
-class UnkTrack : public UnkRefArray {
+ * destructor is not virtual: scene_teardown calls reset() and then the destructor directly. */
+class Track : public RefArray {
 public:
     /* 0x0C */ UnkObjRef ref0C;
     /* 0x10 */ UnkObjRef ref10;
@@ -98,7 +98,7 @@ public:
     /* 0x4E */ u16 cueFrameCount;
     /* 0x50 */ u16 cueSoundPos;
     /* 0x52 */ u16 cueFramePos; /* 0xFFFF: the list has ended */
-    /* 0x54 */ UnkBuffers buffers;
+    /* 0x54 */ ShaderBuffers buffers;
     /* 0x64 */ char pad64[4];
     /* 0x68 */ s64 ticks;
     /* 0x70 */ s64 unk70;
@@ -111,8 +111,8 @@ public:
     /* 0x9C */ f32 unk9C; /* script_op_4157B0_39 stores a script value here */
     /* 0xA0 */ s32 unkA0;
     /* 0xA4 vtable */
-    UnkTrack();
-    ~UnkTrack();
+    Track();
+    ~Track();
     virtual void reset();
     virtual f32 getTime();
     virtual void setFrame(f32 frame);

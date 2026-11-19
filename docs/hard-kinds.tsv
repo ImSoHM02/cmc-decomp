@@ -229,20 +229,20 @@ game/game_341B00	script_op_box	colour		239
 alchemy/alchemy_18D5C0	readPad__16igPsx2ControllerFP18igInterfaceManager	colour		240
 alchemy/alchemy_18D5C0	init__23igPsx2ControllerManagerFP8igWindow	stack		241
 game/game_32B1C0	actor_effect_add,actor_effect_remove	struct		242
-game/game_32B1C0	func_0032BFF0	compiler	24	243
-game/game_32B1C0	func_0032C250,func_0032C2A0,func_0032E100,func_0032DBD0	compiler	7	244
-game/game_32B1C0	func_0032C5D0,actors_init,actor_reset,actor_spawn,actor_remove,actor_find_free,actors_update	struct		245
+game/game_32B1C0	battle_attack_settle	compiler	24	243
+game/game_32B1C0	battle_attack_calc,battle_attack_roll_hits,actor_resolve_special,actors_update_float	compiler	7	244
+game/game_32B1C0	actors_end_turn,actors_init,actor_reset,actor_spawn,actor_remove,actor_find_free,actors_update	struct		245
 game/game_32B1C0	func_0032D150	sched		246
-game/game_32B1C0	func_0032B620,func_0032C6C0,func_0032D6F0	compiler	7	247
-game/game_32E630	func_0032E640,func_0032E6C0,refarray_clear,func_0032F180	struct		248
-game/game_32E630	func_0032F510	sched		249
-game/game_32E630	func_00331060,func_00331140	type		250
-game/game_32E630	func_003330F0,func_00333900	sched		251
-game/game_32E630	func_0032EB50,func_00331340,func_00331C80,func_00332D50,func_00334A40,func_00335790	compiler	11	252
-game/game_32E630	func_00331F40	colour		253
-game/game_32E630	func_0032EF00,func_0032F580,func_0032FEF0,func_00330240,func_00330480,func_00330E70,func_00331660,func_00331780,func_00331990,func_00331E40,func_003320F0,func_003325D0,func_00333160,func_00333260,func_003336F0,func_003339E0,func_003347A0,func_00334EB0,func_00335730,func_00335D50,func_003360C0,func_00336380,func_00337180,func_00337D00	struct		254
-game/game_32E630	__dt__8UnkTrackFv	slot		255
-game/game_32E630	func_00336380	compiler	11	256
+game/game_32B1C0	battle_attack_calc_at,func_0032C6C0,actor_step_to_free_cell	compiler	7	247
+game/game_32E630	battle_card_find,func_0032E6C0,refarray_clear,reset__5TrackFv	struct		248
+game/game_32E630	track_check_end	sched		249
+game/game_32E630	track_set_alpha,track_play_cues	type		250
+game/game_32E630	clip_unlock,func_00333900	sched		251
+game/game_32E630	func_0032EB50,func_00331340,func_00331C80,clip_start,light_init,stage_entry_init	compiler	11	252
+game/game_32E630	anim_track_create_anim	colour		253
+game/game_32E630	func_0032EF00,func_0032F580,func_0032FEF0,func_00330240,func_00330480,func_00330E70,func_00331660,func_00331780,func_00331990,func_00331E40,func_003320F0,func_003325D0,func_00333160,func_00333260,clip_load_data,func_003339E0,func_003347A0,func_00334EB0,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,func_00337D00	struct		254
+game/game_32E630	__dt__5TrackFv	slot		255
+game/game_32E630	scene_build	compiler	11	256
 game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
 game/game_3D3290 (`func_003C4080`: game/game_3BC880)	func_003C4080,card_save_reset,card_sum_write,card_sum_check	struct		258
 game/game_3D3290 (`board_square_colour`: game/game_3BC880)	board_square_colour,card_play_time_start,card_play_time_stop	type		259
@@ -586,7 +586,7 @@ alchemy/alchemy_1169E0	vfunc5C__15igLocationTableFiPUiPciPiPciPi	slot		597
 alchemy/alchemy_1169E0	vfunc140__17igAliasMemoryPoolFPv	stack		598
 alchemy/alchemy_1169E0	vfunc9C__17igRawRefMetaFieldFP8igObjectiPCc	type		599
 alchemy/alchemy_1169E0	vfuncA8__17igStringMetaFieldFP8igObjectP8igObject	sched		600
-game/game_32E630	func_003324D0,func_00332570	compiler	4	601
+game/game_32E630	pause__9AnimTrackFv,anim_track_last_state	compiler	4	601
 game/game_2A7270	pad_key_down,pad_key_up	compiler	3	602
 game/game_2B2C00	func_002B5E80	colour		603
 alchemy/alchemy_1DDC30	vfunc24__18igAttrStackManagerFv	stack		604
@@ -1006,7 +1006,7 @@ game/game_378090	script_op_417480_2	struct		1028
 game/game_2C3500	script_op_415470_12	struct		1029
 game/game_2B2C00	func_002B4A40	struct		1030
 game/game_33D360	__dt__9UnkRec33DFv	struct		1031
-game/game_32E630	func_0032E9E0	struct		1032
+game/game_32E630	refarray_copy	struct		1032
 game/game_353BD0	func_00357A50	struct		1033
 game/game_337FF0	func_0033B490	struct		1034
 game/game_337FF0	func_0033C210	struct		1035

@@ -113,7 +113,7 @@ u16 func_0039BA60(u16 id);
 void *memset(void *p, s32 value, u32 size);
 s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 code, s32 start);
-s32 func_0032F510(UnkTrack *track);
+s32 track_check_end(Track *track);
 void func_0033AFB0(StageEntry *entry);
 void func_00396940(UnkActor *actor);
 void flag_set(u16 flag);
@@ -194,7 +194,7 @@ void mem_set_resource_pool(void *slot);
 s32 stage_clips_loading(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 s32 intlist_get(UnkIdList *list, s32 i);
-u32 func_003362F0(StageEntry *entry);
+u32 scene_is_built(StageEntry *entry);
 void func_003396E0(StageEntry *entry);
 s32 pose_follow(UnkPose *pose, StageEntry *src);
 StageEntry *func_002C4410(void *link);
@@ -322,7 +322,7 @@ s32 script_op_4157B0_31(void) {
             D_00493868 = stage_entry_create_short(g_stage, -1, (D_00493860 | 0x10000) & 0x7FFFFFFF, 0);
             g_script_data.step++;
         case 1:
-            if (func_003362F0(g_stage->entries[D_00493868]) != 0) {
+            if (scene_is_built(g_stage->entries[D_00493868]) != 0) {
                 StageEntry *first = g_stage->entryAt(actor->entry);
                 StageEntry *second = g_stage->entryAt(D_00493868);
 
@@ -354,7 +354,7 @@ s32 script_op_4157B0_31(void) {
             g_script_data.step++;
             break;
         case 1:
-            if (func_003362F0(entries[g_script_data.regs[0].w]) != 0) {
+            if (scene_is_built(entries[g_script_data.regs[0].w]) != 0) {
                 StageEntry *entry = g_stage->entries[g_script_data.regs[0].w];
 
                 if (lead->next != NULL) {
@@ -633,7 +633,7 @@ s32 script_op_4157B0_38(void) {
     UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(op[0], 0)];
     s16 time = (op[2] << 8) | op[1];
 
-    if (func_0032F510(g_stage->entries[actor->entry]->track) != 0 || g_script_data.timer >= time) {
+    if (track_check_end(g_stage->entries[actor->entry]->track) != 0 || g_script_data.timer >= time) {
         g_script_data.pos += 3;
         return 1;
     }
@@ -643,7 +643,7 @@ s32 script_op_4157B0_38(void) {
 s32 script_op_4157B0_39(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[0], 0)];
-    UnkTrack *track = g_stage->entries[actor->entry]->track;
+    Track *track = g_stage->entries[actor->entry]->track;
 
     if (track != NULL) {
         track->unk9C = (s16)((op[2] << 8) | op[1]);
@@ -1125,7 +1125,7 @@ s32 script_op_4157B0_57(void) {
         actor->entry = stage_entry_create(g_stage, -1, intlist_get((UnkIdList *)&src->list, 0), -2, 0, 0, 0x08000000);
         g_script_data.step++;
     case 2:
-        if (func_003362F0(g_stage->entries[actor->entry]) == 0) {
+        if (scene_is_built(g_stage->entries[actor->entry]) == 0) {
             break;
         }
         g_script_data.step++;
@@ -1136,7 +1136,7 @@ s32 script_op_4157B0_57(void) {
         g_script_data.regs[1].w = stage_entry_create(g_stage, -1, intlist_get((UnkIdList *)&src->list, 1), -2, 0, 0, 0x08000000);
         g_script_data.step++;
     case 4:
-        if (func_003362F0(g_stage->entries[g_script_data.regs[1].w]) != 0) {
+        if (scene_is_built(g_stage->entries[g_script_data.regs[1].w]) != 0) {
 
             lead = g_stage->entryAt(actor->entry);
             entry = g_stage->entryAt(g_script_data.regs[1].w);

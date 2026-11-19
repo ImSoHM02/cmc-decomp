@@ -114,7 +114,7 @@ void func_0036CFD0(f32 seconds);
 void func_0036D560(UnkCamNode *node);
 s32 func_0036D760(s32 index, s64 speed, u32 flags);
 s32 func_0036D8E0(s32 index);
-void clip_tick(UnkClip *clip, s32 arg1);
+void clip_tick(Clip *clip, s32 arg1);
 s32 camera_set_state(s32 a, s32 b);
 s32 camera_nodes_find(UnkCamSlots *slots, UnkCamNode *node);
 s32 func_00213E80(s32 anim);
@@ -726,7 +726,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_0036C6F0);
 
 #ifdef NON_MATCHING
 s32 func_0036C770(s32 index, s32 clipIndex, s32 set, s32 unused) {
-    UnkClip *clip = &g_stage->clips[clipIndex];
+    Clip *clip = &g_stage->clips[clipIndex];
     u32 flags;
     s32 ready;
 

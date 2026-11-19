@@ -92,7 +92,7 @@ void func_003063C0(UnkBattleObj *obj, s32 arg);
 void func_00306210(UnkBattleObj *obj);
 void func_00306350(UnkBattleObj *obj);
 void func_00354A60(MsgBuf *a, MsgBuf *b, s32 arg);
-s32 func_0032F510(void *track);
+s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
 void func_00378090(UnkActor *actor);
@@ -149,7 +149,7 @@ void func_00378090(UnkActor *actor) {
     if (x >= 0) {
         s32 z = actor->unk124.z;
         if (z >= 0 && (actor->unk11C.x != x || actor->unk11C.z != z)) {
-            if (func_0032F510(g_stage->entries[actor->entry]->track) != 0) {
+            if (track_check_end(g_stage->entries[actor->entry]->track) != 0) {
                 func_00377E30(actor, actor->unk124.x, actor->unk124.z, 3, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             }
         }

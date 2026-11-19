@@ -37,7 +37,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_415300_23` | across a call; stack stores | fine | Exclusive paths; the y load is overwritten, and the corner constants are stored once the branch is taken. Same bits. |
 | `script_op_415300_48` | across a call; `?loop`; `f0` | fine | `unk84` is read in the other case of the switch. |
 | `script_op_416070_6` | across a call | fine | `op[3]` is read only on the other path; the call breaks out of the loop. |
-| `script_op_board_slot_wait` | leftover `a1` | fine | `func_0032F510` takes one argument and its callers leave `a1` unset (`script_op_415470_4`, `func_00378090`). |
+| `script_op_board_slot_wait` | leftover `a1` | fine | `track_check_end` takes one argument and its callers leave `a1` unset (`script_op_415470_4`, `func_00378090`). |
 | `func_0036D560` | one more read of `flags` | fine | Ours duplicates `lw v1,0(s0)` into both arms of the merge; each path reads it once. |
 | `script_op_4157B0_19` | loop; mask; compare 4 | fine | The mask is on a 9-bit field; case 4 merges with `default` in ours. All six calls checked. |
 | `removeDataPump__14igDataPumpInfoFP10igDataPump` | leftover `a2`, `a3` | fine | `ig_object_release` is a release: `this` only, its one virtual is the meta getter. |
@@ -47,16 +47,16 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `entry_place_at_camera` | stack; spill of `a0`; lost track | fine | The whole body read: same offsets, `scale`, and the normalise inlined. |
 | `script_op_4158D8_0`, `script_op_4158D8_1` | stack bytes | fine | `from` and `to` swap slots; saturation the same. |
 | `script_op_4162D0_17` | stack bytes against a word | fine | Ours copies the colour as a word, then sets `a`; the game copies four bytes. |
-| `func_00331060` | stack `sw` against `sb` | fine | The callee reads one byte (type 1) at that address: the low byte of `alpha` either way. |
+| `track_set_alpha` | stack `sw` against `sb` | fine | The callee reads one byte (type 1) at that address: the low byte of `alpha` either way. |
 | `script_op_fog_off` | `sq` against four floats | fine | 16 bytes of `D_00493650`. |
-| `func_0032D6F0` | stack store; `v0` | fine | All four neighbours and `dist` staying at 2.56e10 read and equal. |
+| `actor_step_to_free_cell` | stack store; `v0` | fine | All four neighbours and `dist` staying at 2.56e10 read and equal. |
 | `func_00325D30` | stack spill; lost track | fine | The spill is the inlined `made`; `c.w` goes through the stack in the game. |
 | `stage_entry_create_clip_list` | stack spill | fine | Inlined constructor's `this`. |
 | `flag_set_number`, `flag_get_number`, `flag_inc_number`, `flag_dec_number` | narrow parameter | fine | `u16` count. `max` fits in 16 bits for `count <= 16`. |
 | `script_resolve_ref` | switch bias | fine | Jump table in order; `arg` returned unmasked in both. |
 | `board_square_colour` | narrow parameter | fine | `x`, `y` are `u8`. |
 | `actor_spawn` and its callers `script_op_actor_add`, `script_op_4155F0_82`, `script_op_4157B0_0` | mask's place | fine | `u8` parameter. |
-| `func_0032BFF0` | `0 < bit` against `bit == 0` | fine | A one-bit field. |
+| `battle_attack_settle` | `0 < bit` against `bit == 0` | fine | A one-bit field. |
 | `func_00396F00` | return by `movz` | fine | `mask & (1 << x)`, operands the same. |
 | `script_op_4171B0_4` | lost track | fine | `pageBase` inlined; every mode read. |
 | `script_op_415E80_16` | loop unrolled | fine | Eight bytes each of four arrays, row stride 0x2E. |
@@ -78,7 +78,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_4157B0_2` | lost track | fine | `pick` semantics at the end of the walk read, including `pick > 0`. |
 | `script_op_4157B0_1` | walk | fine | All `continue` paths read. |
 | `script_op_4410D0_127` | `?loop` | fine | A `u8` count. |
-| `func_003330F0` | stores only in the original | fine | The game inlines `clip_tick` (row in `hard-functions.md`); ours calls it. |
+| `clip_unlock` | stores only in the original | fine | The game inlines `clip_tick` (row in `hard-functions.md`); ours calls it. |
 | `layer2d_unit_copy` | store only in the original | fine | The game stores the byte at 0xD8 twice; once is the same. |
 | `board_highlight_rebuild` | store only in the original | fine | `return UnkObjRef()`: the increment sits behind a test of a null it just stored. |
 | `card_poll_sync` | store only in ours | fine | Every case read against `jtbl_00459D20`. |
@@ -103,7 +103,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_4410D0_3` | walk one side | fine | Assembly read: `op` is re-read per pass in both. |
 | `script_op_416070_1`, `script_op_416070_27` | `ltu` against `lt` | fine | Both sides mask the value to 16 bits first. |
 | `script_op_416240_6` | range test against two compares | fine | `which == 3 \|\| which == 2`, folded by ours. |
-| `light_set_alpha`, `func_00331F40`, `func_0036FD50` | stack addresses | fine | Two locals in swapped slots. |
+| `light_set_alpha`, `anim_track_create_anim`, `func_0036FD50` | stack addresses | fine | Two locals in swapped slots. |
 | `sprite_animate_corner_color` | `?alt` | fine | The clamps read in full; `first` and `last` agree. |
 | `func_00349300` | a mask's place | fine | `text` is `u16`; masked at the merge in ours, at the compare in the game. |
 | `func_00373130`, `func_003731F0` | `ltu` against `lt` | fine | Two `u16`s: the game's `slt` on zero-extended values, our compiler's `sltu`. |

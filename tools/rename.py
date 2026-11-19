@@ -724,6 +724,8 @@ def main():
             n = replace_all(t2, todo)
         if p == SYMS:
             n = update_symbol_addrs(n, todo, syms)
+            # lines added for function rows may carry a renamed type in their mangled name
+            n = replace_all(n, [r for r in todo if r["kind"] == "type"])
         if n != t:
             changed.append(p)
             if not args.dry_run:

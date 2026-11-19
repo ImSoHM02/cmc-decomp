@@ -52,10 +52,10 @@ s32 flag_test(u16 flag);
 s32 func_003916E0(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 void func_00396850(UnkActor *actor, s32 arg1);
 void func_0032A620(UnkActor *actor);
-void func_0032C5D0(void);
+void actors_end_turn(void);
 void actor_remove(u8 slot);
 s32 actor_resolve_code(s32 code, s32 start);
-bool func_0032E3D0(UnkActor *actor);
+bool actor_is_idle(UnkActor *actor);
 void func_00377C20(UnkActor *actor, s32 a, s32 b, s32 c, s32 d);
 s32 func_002DF9B0(void); s32 script_op_415DF0_0(void); s32 script_op_415DF0_1(void); s32 script_op_415DF0_2(void);
 s32 func_002DFB10(void); s32 script_op_415E00_0(void); s32 script_op_415E00_1(void); s32 func_002DFD00(void);
@@ -262,7 +262,7 @@ s32 battle_script_end_turn(void) {
             actor->unk1F5--;
         }
     }
-    func_0032C5D0();
+    actors_end_turn();
     if (g_battle_state.vars.round < 99) {
         if (g_battle_state.vars.round != 0 && g_battle_state.vars.unk14C < 9999) {
             g_battle_state.vars.unk14C++;
@@ -590,7 +590,7 @@ s32 script_op_4410D0_23(void) {
         g_script_data.step++;
         break;
     case 1:
-        if (func_0032E3D0(actor)) {
+        if (actor_is_idle(actor)) {
             actor_remove(op[0]);
             g_script_data.pos += 1;
             return 0x81;
@@ -640,8 +640,8 @@ s32 battle_script_attack(void) {
     D_004FE0E0.flags.bit1 = 0;
     D_004FE0E0.flags.mode = 3;
     D_004FE0E0.flags.bit2 = 1;
-    func_0032C250(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, id, 0);
-    func_0032C290(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, id, 0);
+    battle_attack_calc(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, id, 0);
+    battle_attack_roll(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, id, 0);
     D_004FE0E0.attackerState.bit14_0 = 1;
     g_script_data.pos += 5;
     D_004FE0E0.attackerState.damage = 0;

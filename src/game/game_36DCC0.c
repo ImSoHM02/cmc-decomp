@@ -310,7 +310,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     char name[0x100];
     UnkVec3 v;
     s32 id = g_cam_anims[g_camera_nodes->current].slots[slot].id;
-    UnkClip *rec;
+    Clip *rec;
     UnkNode *node;
     UnkNode *child;
     const char *s;
@@ -386,7 +386,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", cam_anim_get_view);
 void *cam_anim_find_camera(s32 index) {
     void *found = NULL;
     s32 id = g_cam_anims[g_camera_nodes->current].slots[index].id;
-    UnkClip *rec;
+    Clip *rec;
 
     if (id == -1) {
         return NULL;

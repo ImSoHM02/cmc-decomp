@@ -42,7 +42,7 @@ extern u8 D_0049B898;
 extern u16 g_selected_actor;
 extern Board *g_board;
 
-void func_0032C5D0(void);
+void actors_end_turn(void);
 s32 actor_resolve_code(s32 code, s32 start);
 void func_003777F0(UnkActor *actor);
 s32 script_op_4410D0_50(void); s32 script_op_4410D0_51(void); s32 script_op_4410D0_52(void); s32 script_op_4410D0_53(void);
@@ -116,7 +116,7 @@ s32 script_op_4410D0_54(void) {
 }
 
 s32 script_op_4410D0_55(void) {
-    func_0032C5D0();
+    actors_end_turn();
     return 1;
 }
 
@@ -470,7 +470,7 @@ s32 script_op_4410D0_95(void) {
         state = &D_004FE0E0.targetState;
         break;
     }
-    func_0032BFF0(state, actor);
+    battle_attack_settle(state, actor);
     g_script_data.pos += 1;
     return 1;
 }
@@ -613,8 +613,8 @@ s32 script_op_4410D0_109(void) {
 }
 
 s32 script_op_4410D0_110(void) {
-    func_0032C250(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, 0, 0);
-    func_0032C290(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, 0, 0);
+    battle_attack_calc(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, 0, 0);
+    battle_attack_roll(&D_004FE0E0.attackerState, D_004FE0E0.attacker, D_004FE0E0.target, 0, 0);
     return 0x81;
 }
 

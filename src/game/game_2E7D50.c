@@ -1191,7 +1191,7 @@ extern "C" s32 func_002F2710(void) {
         g_script_data.step++;
     case 1:
         for (i = 0; i < 320; i++) {
-            UnkClip *clip = &g_stage->clips[(u32)i];
+            Clip *clip = &g_stage->clips[(u32)i];
             if (clip && (clip->flags & 1) == 1) {
                 break;
             }
