@@ -2272,7 +2272,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
  * (the level nibble at ai.params[].level): keeps an actor of its side in D_005098EE (0xFF none) across
  * calls while it is live and may act within the player's cost limit (players[].points), else picks
  * the side's actor with the highest ai_rank_attackers number (not card 0x115, up to three
- * tries), and lets func_003CB8F0 choose its move. Returns 0x8000 + that move, or `prev`. */
+ * tries), and lets func_003CB8F0 choose its move. Returns 0x8000 + that move, or `prev`.
+ * - The kept actor is passed over (returns `prev`) once it has acted (info + 0x11 bit 0) or while
+ *   its cost (0x140) is not below players[].points; it is dropped when it dies or its chooser finds nothing.
+ * - The first pick takes, among live actors without info bits 3 and 4, those with no live move in
+ *   ai->moves (flag bit 2 clear) to a cell whose threat is below their hp, so only actors
+ *   with no safe cell left; the highest rank number is the lowest attackShare.
+ * - Then up to three picks over all such actors by rank number alone, each through the chooser. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB3E0);
 
 /* Chooses a move for actor `index` for func_003CB3E0 by what it gains against what the other side
