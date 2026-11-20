@@ -22188,59 +22188,84 @@ igObject::igObject(igMetaObject* meta, int flag) {
     }
 }
 
+/* Empty hook run while an object is set up: func_0015F790 calls it with 1 for a new object,
+   func_0015F110 with 0 for one just read. */
 void igObject::vfunc08(int arg) {
 }
 
+/* Empty hook run when an object is torn down, before func_0015F9B0 clears its fields. */
 void igObject::vfunc0C() {
 }
 
+/* Empty hook the deep copy (func_001604D0) calls with the source after copying the fields. */
 void igObject::vfunc10(igObject* source) {
 }
 
+/* Empty hook run at the end of an object's set-up: with 0 for a new object, with 1 for one just
+   read (func_0015F110). */
 void igObject::vfunc20(int arg) {
 }
 
+/* Empty hook; the ark core's shutdown calls it on each class's child list after slot 0x44. */
 void igObject::vfunc24() {
 }
 
+/* Empty hook the shallow copy (func_001605A0) calls with the source after copying the fields. */
 void igObject::vfunc14(igObject* source) {
 }
 
+/* Last word of the deep compare (func_00160650) once every field matched: true. */
 bool igObject::vfunc18(igObject* other) {
     return true;
 }
 
+/* Last word of the shallow compare (func_00160750) once every field matched: true. */
 bool igObject::vfunc1C(igObject* other) {
     return true;
 }
 
+/* Empty hook run after the fields are reset to their defaults (true, func_0015F840) and after an
+   object is read (false, func_0015F110). */
 void igObject::vfunc30(bool reset) {
 }
 
+/* Empty hook run while a new object is set up, before slot 0x20; memory pools use it to register
+   themselves. */
 void igObject::vfunc28() {
 }
 
+/* Empty hook; memory pools use it to unregister themselves from the global pool arrays. */
 void igObject::vfunc2C() {
 }
 
+/* Empty hook run before an object is written to an IGB file (func_0015FBB0). */
 void igObject::vfunc34() {
 }
 
+/* Empty hook run on an object added to an IGB file whose auto pre-process state is set, before
+   it is written. */
 void igObject::vfunc38() {
 }
 
+/* Empty hook; igObjectDirEntry's slot 0x84 calls it on the entry's object. */
 void igObject::vfunc40() {
 }
 
+/* Empty hook run after an object's fields have been read from a file. */
 void igObject::vfunc3C() {
 }
 
+/* Empty hook run on an object as it is added to a directory, and by the ark core's shutdown on
+   each class's child list. */
 void igObject::vfunc44() {
 }
 
+/* Empty hook given the write proxy's meta object when an object with one is added to an IGB
+   file. */
 void igObject::vfunc48(igMetaObject* meta) {
 }
 
+/* Empty hook given the type meta object after a read, when that meta has an abstract proxy. */
 void igObject::vfunc4C(igMetaObject* meta) {
 }
 
