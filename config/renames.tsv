@@ -3862,3 +3862,5 @@ UnkOffsetEntry	FileTableEntry	type	read41	an archive table entry: 31-bit offset 
 UnkObj2B2860	CamTargetView	type	read41	a camera pose's look-at point (0x74) and distance (0x84)
 UnkObj2B2B40	CamNodeFlagsView	type	read41	a camera node's flags (0x14C) and the points at 0x180
 UnkCamStrip	CamNodeRefs	type	read41	a camera node's two references at 0x174 and 0x178 (camera_node_delete)
+func_002B1720	file_unpacked_size	function	read41	entry of D_004150B0[table]; func_002B17D0 allocates it plus 0x180 for a packed load; file_req_unpack
+D_004150B0	g_archive_unpacked_sizes	data	read41	per-archive tables of unpacked file sizes (-1: none); func_002B1720, func_002B17D0
