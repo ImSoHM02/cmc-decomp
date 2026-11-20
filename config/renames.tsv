@@ -4661,3 +4661,7 @@ func_001F9710	ig_animation_instantiate_from_pool	function	anames1	whole body: re
 func_0011F6F0	ig_object_list_ark_register	function	anames1	registerClass__12igObjectListFv hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on &_Meta__12igObjectList
 func_00194E30	ig_particle_array_ark_register	function	anames1	registerClass__15igParticleArrayFv hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on &_Meta__15igParticleArray
 func_001EE610	ig_geometry_ark_register	function	anames1	registerClass__10igGeometryFv hands it to 0x15E780; its body calls 0x15E830 (create the meta object) on &_Meta__10igGeometry
+# aread5, 2026-11-20
+func_002621D0	ig_ps2_watchdog_thread	function	aread5	thread entry at D_003FCC50+4 (CreateThread in 0x261F30); prints "watchdog started", loops on 0x260EF0(4) and aborts on a timeout
+func_00261F30	ig_ps2_watchdog_start	function	aread5	CreateThread/StartThread on the parameter block whose entry is 0x2621D0; id kept in D_003FCC38
+func_00261FD0	ig_ps2_watchdog_dump	function	aread5	only caller 0x2621D0 before abort(); prints the function tables and the "Timeouts:" bits of D_0047EC48
