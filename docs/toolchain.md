@@ -357,6 +357,19 @@ Kept in assembly by owner decision; only what the project met. `sd` callee saves
 | `tools/mwcc_patch/patch.py`, `port_passes.py`, `tools/download_tools.py` | rebuild every patched compiler from public bases with SHA-256 checks | needs `capstone` in the venv; run a new exe once alone with a timeout |
 | `tools/unguard.py`, `unguard_loop.sh`, `bytes_check.py`, `emit_order.py`, `split_scan.py`, `unit_ties.py` | drop guards of exact functions; check bytes outside relocations; function order; split candidates; unit cut tests | a data section with no proved address stops the build; `unguard_loop.sh` retries one at a time |
 | `tools/emu/launch.ps1` (PCSX2 v2.8.2) | boots the game or a rebuilt ELF on a scratch user dir with in-app screenshots | the only way to run the emulator here; one instance; scratch dir per task; never the owner's install |
+| `tools/clangast.py`, `tools/fieldref.py` (clang 18.1.8 from `$CLANG` or PATH) | parse the units with clang's front end: field uses, rename and nesting spans, record layouts (`docs/building.md`, "Field references from clang") | never a build step; see "Parsing CodeWarrior code with clang" below |
+
+### Parsing CodeWarrior code with clang
+
+clang 18 parses every game and runtime unit as MWCC 2.3 sees it (C++, `-DNON_MATCHING`) with these settings (clangref1):
+- `--target=mips64el-unknown-elf -mabi=n32` gives the PS2's sizes: 4-byte pointers and `long`, 8-byte aligned `long long`, and the 16-byte `__int128` the runtime uses (`mipsel` o32 refuses `__int128`). `sizeof` agrees with the header comments (CamNode 0x2D0, UnkCamSlots 0x1C, StageEntry 0x18C, UnkActor 0x240).
+- `-std=gnu++14`: C++98 refuses the unions with non-trivial members actor.h has (MWCC takes them), C++17 refuses the runtime's dynamic exception specifications.
+- MWCC takes templates inside `extern "C" { }` (game_3D6B00 includes board.h there); clang refuses. `clangast.py` then includes the refused header first by `-include`, so its guard skips the later include.
+- MWCC's `__abs` intrinsic (stdlib.h's inline `abs`) is declared by `tools/clang_shim.h`. CodeWarrior pragmas only warn.
+- Left: game_300F70's block-scope `extern` redeclarations with another type (8 errors; MWCC allows them) and game_32B1C0's `__destroy_arr` call passing a function to `void *` (1). clang drops one member expression for them, game_300F70:459 (`g_snd_voice_song->status`, the redeclared variable); every other `->f`/`.f` in src/game, src/cw and include/game has its member expression (a text scan against the AST, clangref1).
+- Layouts differ for polymorphic classes only: clang puts the vtable pointer at 0, MWCC after the members (Track's at 0xA4). Every other field offset comment in include/game and the unit views matches clang.
+- `-fdump-record-layouts-complete` crashes clang 18 on a class template pattern (igRef<T>); `clangast.py` instead takes `sizeof` of every named record in a probe file and uses plain `-fdump-record-layouts`.
+- The JSON AST writes a location's file and line only when they change, in output order: walk it in order. A MemberExpr has no `loc`; the member name is its range's end. A constructor's mem-initializer has no location at all (`fieldref.py` finds `name(` in the constructor's text).
 
 ## 13. From the GameCube project *(GC)*
 
