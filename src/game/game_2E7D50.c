@@ -22,8 +22,6 @@ extern "C" s32 actor_element_variant_id(UnkActor *actor, u16 id);
 #include "game/scene.h"
 extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
-extern "C" s32 flag_get_number(u16 first, u16 count);
-extern "C" void flag_set_number(u16 first, u16 count, u16 value);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
@@ -777,7 +775,7 @@ extern "C" s32 script_op_board_stage_rebuild(void) {
 /* The game flag functions the opcodes below call. */
 extern "C" {
 void flag_set_number(u16 first, u16 count, u16 value);
-s32 flag_get_number(u16 first, u16 count);
+u16 flag_get_number(u16 first, u16 count);
 }
 
 extern "C" s32 script_op_nop_415F10_19(void) {
@@ -1130,7 +1128,7 @@ extern "C" s32 script_op_flag_jump(void) {
 extern "C" s32 script_op_flag_compare_jump(void) {
     s32 value = (u16)((g_script_data.args[4] << 8) + g_script_data.args[3]);
     s32 id = (u16)((g_script_data.args[2] << 8) + g_script_data.args[1]);
-    s32 result = (u16)flag_get_number(id & 0x3FFF, g_script_data.args[0]);
+    s32 result = flag_get_number(id & 0x3FFF, g_script_data.args[0]);
 
     if (id < 0x4000) {
         if ((u16)result != (u16)value) {
@@ -1762,7 +1760,7 @@ extern "C" s32 script_op_card_list_input(void) {
 
     obj = g_battle_mgr->objs[n = g_script_data.code[g_script_data.pos]];
     side = g_battle_mgr->menus[n];
-    if ((u16)flag_get_number(0x445, 2) == 3) {
+    if (flag_get_number(0x445, 2) == 3) {
         D_004867CA = 0xF0;
         D_004867CE = 0x1E;
         D_004867D0 = 4;
@@ -2251,7 +2249,7 @@ extern "C" s32 script_op_card_list_cursor_to_record(void) {
  * unk158 equals the live one, returns script_jump_switch(0); otherwise skips its 2 operand bytes
  * and returns 1. */
 extern "C" s32 script_op_415F80_30(void) {
-    if ((u16)flag_get_number(0x445, 2) == 3 && g_battle_state_copies.saved[0]->vars.unk158 == g_battle_state.vars.unk158) {
+    if (flag_get_number(0x445, 2) == 3 && g_battle_state_copies.saved[0]->vars.unk158 == g_battle_state.vars.unk158) {
         return script_jump_switch(0);
     }
     g_script_data.pos += 2;
