@@ -223,6 +223,7 @@ typedef struct UnkBattleState {
     };
     /* 0x0F08 */ UnkBattlePart parts[0x578];
     /* 0x19F8 */ u8 records[0x190][8];
+    /* 0x2678 */ char pad2678[0x1F0]; /* the tail no unit reads by name (the copies are 0x2868 bytes: game_37E970's memcpy) */
 } UnkBattleState;
 
 /* A list node of an object's unit keys (battle_obj_set_layer, battle_obj_free_units). */
