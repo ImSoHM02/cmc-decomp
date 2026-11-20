@@ -805,10 +805,10 @@ s32 anim_track_set_frame_range(Track *track, s32 arg, f32 start, f32 end) {
 }
 
 #ifdef NON_MATCHING
-/* Sets up the track: unk20(arg, a, d), the mode, unk90 = b, and a time of at least 0 (in frames,
+/* Sets up the track: setFrameRange(arg, a, d), the mode, unk90 = b, and a time of at least 0 (in frames,
  * kept as nanoseconds at unk80 too); clears flag 8. */
 s32 anim_track_setup(Track *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d) {
-    track->unk20(arg, a, d);
+    track->setFrameRange(arg, a, d);
     track->setMode(mode);
     track->unk90 = b;
     if (!(time < 0.0f)) {

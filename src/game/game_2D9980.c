@@ -136,10 +136,6 @@ void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix)
 }
 extern "C" {
 extern u8 D_004933B0;
-extern StageEntry *g_board_markers[4];
-extern f32 D_004FE940;
-extern f32 D_004FE944;
-extern f32 D_004FE948;
 void func_002DBD90(u8 *x, u8 *z);
 void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 }
@@ -271,14 +267,14 @@ s32 script_op_4157B0_30(void) {
 }
 
 #ifdef NON_MATCHING
-/* Calls unk24(0, 0, 0, 0, b, 0) on an entry's track, and entry_chain_track_setup the same way on its
+/* Calls setup(0, 0, 0, 0, b, 0) on an entry's track, and entry_chain_track_setup the same way on its
  * linked entry when the link flags have bit 1. */
 inline void UnkStageEntry_fade(StageEntry *entry, f32 b) {
     if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
         entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, b, 0.0f);
     }
     if (entry->track != NULL) {
-        entry->track->unk24(0, 0, 0.0f, 0.0f, b, 0.0f);
+        entry->track->setup(0, 0, 0.0f, 0.0f, b, 0.0f);
     }
 }
 
@@ -754,17 +750,17 @@ s32 script_op_4157B0_43(void) {
             g_actor_set.menu.unk04 = 0;
             g_actor_set.menu.count = 1;
             func_002DBD90(&x, &z);
-            board_marker_move_to_cell(g_board_markers, x, z);
-            pos.x = D_004FE940;
-            pos.y = D_004FE944;
-            pos.z = D_004FE948;
+            board_marker_move_to_cell(&g_board_markers, x, z);
+            pos.x = g_board_markers.pos.x;
+            pos.y = g_board_markers.pos.y;
+            pos.z = g_board_markers.pos.z;
             pos.w = 1.0f;
-            xform_move_to(g_board_markers[0], &pos, 0, 0);
-            pos2.x = D_004FE940;
-            pos2.y = D_004FE944;
-            pos2.z = D_004FE948;
+            xform_move_to(g_board_markers.entries[0], &pos, 0, 0);
+            pos2.x = g_board_markers.pos.x;
+            pos2.y = g_board_markers.pos.y;
+            pos2.z = g_board_markers.pos.z;
             pos2.w = 1.0f;
-            xform_move_to(g_board_markers[1], &pos2, 0, 0);
+            xform_move_to(g_board_markers.entries[1], &pos2, 0, 0);
             g_script_data.pos += 4;
             return 0x81;
         }
@@ -1180,7 +1176,7 @@ s32 script_op_actor_card_restore(void) {
 /* NonMatching (docs/hard-functions.md): known difference 15 (ori/and mask), case 0's slot
  * index and two mov.s. Opcode: creates two stage entries from op[1]'s actor's id list (items 0
  * and 1; the first becomes op[0]'s actor's entry, the second is kept in regs[1]), then links
- * the second after the first, makes it follow it, fades both (track unk24) and gives the
+ * the second after the first, makes it follow it, fades both (track setup) and gives the
  * second animation 9 when its owner id is 0x1A0-0x1A7. Returns 0x80 while waiting, 1 when
  * done (pos += 3). */
 s32 script_op_actor_create_linked_pair(void) {
@@ -1233,13 +1229,13 @@ s32 script_op_actor_create_linked_pair(void) {
                 entry_chain_track_setup(entry_link_next(lead->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if (lead->track != NULL) {
-                lead->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+                lead->track->setup(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if (entry_link_next(entry->unk120) != NULL && (entry_link_flags(entry_link_next(entry->unk120)->unk120) & 2)) {
                 entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if (entry->track != NULL) {
-                entry->track->unk24(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
+                entry->track->setup(0, 0, 0.0f, 0.0f, -2.0f, 0.0f);
             }
             if ((actor_clip_owner(entry) & 0xFFFF) >= 0x1A0 && (actor_clip_owner(entry) & 0xFFFF) < 0x1A8) {
                 actor_set_clip(entry, 9);

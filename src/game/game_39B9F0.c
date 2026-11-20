@@ -130,7 +130,6 @@ extern u16 D_0050409A;
 extern u16 D_0050409E;
 extern UnkActor D_005002F0;
 extern UnkActor D_00500530;
-extern f32 D_004FE944;
 extern u16 g_cursor_cell_y;
 
 extern UnkActorInfo *D_00502EE0;
@@ -142,8 +141,6 @@ typedef struct UnkFlags21 {
     UnkMenuFlags b22;
 } UnkFlags21;
 extern UnkFlags21 D_00505221;
-extern void *g_board_markers;
-extern void *D_004FE914;
 
 s32 file_entry_size(u16 table, u16 index);
 void xform_move_to(void *a, void *b, s32 c, s32 d);
@@ -674,7 +671,7 @@ s32 script_op_set_attacker_card(void) {
     g_attack.attacker = actor;
     g_script_data.regs[2].w = 0;
     D_00503230.current = 0xB;
-    D_004FE944 += 10.0f;
+    g_board_markers.pos.y += 10.0f;
     g_cursor_cell_y++;
     return 1;
 }
@@ -1259,7 +1256,7 @@ static inline void func_003A5350_tint(StageEntry *entry, f32 r, f32 g) {
         entry_chain_track_setup(entry_link_next(entry->unk120), 0, 1, r, g, g, 0.0f);
     }
     if (entry->track != NULL) {
-        entry->track->unk24(0, 1, r, g, g, 0.0f);
+        entry->track->setup(0, 1, r, g, g, 0.0f);
     }
 }
 /* Toggles the hit area's cell at column x, row y (from 3, six to a row, from 2): the stage entry
@@ -1300,17 +1297,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_0);
  * (camera_node_set_near, scene_traversal_set_mode1/2, entry chains); not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_1);
 
-/* Script opcode: puts the board marker g_board_markers and D_004FE914 on actor op[0] (an actor code)
+/* Script opcode: puts the board marker entries[0] and [1] on actor op[0] (an actor code)
  * at once. Returns 1. */
 s32 script_op_markers_to_actor(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor = &g_board_actors[index];
 
-    if (g_board_markers != NULL) {
-        xform_move_to(g_board_markers, actor, 0, 0);
+    if (g_board_markers.entries[0] != NULL) {
+        xform_move_to(g_board_markers.entries[0], actor, 0, 0);
     }
-    if (D_004FE914 != NULL) {
-        xform_move_to(D_004FE914, actor, 0, 0);
+    if (g_board_markers.entries[1] != NULL) {
+        xform_move_to(g_board_markers.entries[1], actor, 0, 0);
     }
     g_script_data.pos++;
     return 1;
@@ -1327,7 +1324,6 @@ s32 script_op_board_entry_to_actor(void) {
 }
 
 extern "C" {
-extern s32 D_004FE970[];
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
 u32 scene_is_built(StageEntry *entry);
 void actor_set_clip(StageEntry *entry, s32 arg1);
@@ -1340,20 +1336,20 @@ s32 stage_entry_stop(Stage *stage, s32 slot);
 }
 #ifdef NON_MATCHING
 /* Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_markers into
- * slot D_004FE970[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track
+ * slot g_board_markers.slots[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track
  * reset; with op[0] clear, hides and frees that entry and clears the slot. */
 s32 script_op_marker_clip_show(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Clip *clip = &g_stage->clips[((StageEntry *)g_board_markers)->clip];
+    Clip *clip = &g_stage->clips[g_board_markers.entries[0]->clip];
     StageEntry *entry;
 
     if (op[0]) {
         switch (g_script_data.step) {
         case 0:
-            D_004FE970[op[1]] = stage_entry_create(g_stage, -1, clip->owner, -2, 0, 0, 0);
+            g_board_markers.slots[op[1]] = stage_entry_create(g_stage, -1, clip->owner, -2, 0, 0, 0);
             g_script_data.step++;
         case 1:
-            entry = g_stage->entries[D_004FE970[op[1]]];
+            entry = g_stage->entries[g_board_markers.slots[op[1]]];
             if (scene_is_built(entry)) {
                 actor_set_clip(entry, 2);
                 func_00338EA0(entry, 1);
@@ -1361,7 +1357,7 @@ s32 script_op_marker_clip_show(void) {
                     entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
                 }
                 if (entry->track != NULL) {
-                    entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+                    entry->track->setup(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
                 }
                 func_002AE8B0(entry, 1);
                 g_script_data.pos += 2;
@@ -1370,9 +1366,9 @@ s32 script_op_marker_clip_show(void) {
         }
         return 0x80;
     }
-    func_002AE8B0(g_stage->entries[D_004FE970[op[1]]], 0);
-    stage_entry_stop(g_stage, D_004FE970[op[1]]);
-    D_004FE970[op[1]] = -1;
+    func_002AE8B0(g_stage->entries[g_board_markers.slots[op[1]]], 0);
+    stage_entry_stop(g_stage, g_board_markers.slots[op[1]]);
+    g_board_markers.slots[op[1]] = -1;
     g_script_data.pos += 2;
     return 1;
 }

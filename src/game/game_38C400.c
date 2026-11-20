@@ -954,7 +954,7 @@ s32 actor_cell_marker_update(UnkActor *actor) {
             entry_chain_track_setup(entry_link_next(entry->unk120), 0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
         }
         if (entry->track != NULL) {
-            entry->track->unk24(0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
+            entry->track->setup(0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
         }
         func_00338610(entry, 0x20000, 1);
         xform_move_to(entry, actor, 0, 0);
@@ -989,7 +989,7 @@ s32 actor_cell_marker_update(UnkActor *actor) {
             entry_chain_track_setup(entry_link_next(entry->unk120), 0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
         }
         if (entry->track != NULL) {
-            entry->track->unk24(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
+            entry->track->setup(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
         }
         func_00338610(entry, 0x200000, 1);
         func_00338610(entry, 0x40000, 1);

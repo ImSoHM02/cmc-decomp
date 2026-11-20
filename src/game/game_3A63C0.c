@@ -28,8 +28,6 @@ void actor_list_foes_on_cells(UnkActor *actor, u8 *list, u16 *count);
 s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count);
 s32 script_op_jump_unless_list_player(void);
 s32 script_op_call_if_defeats_any(void);
-extern StageEntry *g_board_markers;
-extern s32 D_004FE970[];
 void xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_move_y_to(void *anim, s32 arg1, s32 arg2, f32 target);
 s32 script_op_entry_to_actor(void);
@@ -103,9 +101,9 @@ s32 script_op_entry_to_actor(void) {
     StageEntry *entry;
 
     if (slot == 0xFF) {
-        entry = g_board_markers;
+        entry = g_board_markers.entries[0];
     } else {
-        entry = g_stage->entries[D_004FE970[slot]];
+        entry = g_stage->entries[g_board_markers.slots[slot]];
     }
     xform_move_to(entry, actor, 0, 0);
     xform_move_y_to(entry, 0, 0, actor->cur.pos.y - 2.0f);
@@ -132,9 +130,9 @@ extern "C" s32 script_op_entry_scale_xz(void) {
     StageEntry *entry;
 
     if (slot == 0xFF) {
-        entry = g_board_markers;
+        entry = g_board_markers.entries[0];
     } else {
-        entry = g_stage->entries[D_004FE970[slot]];
+        entry = g_stage->entries[g_board_markers.slots[slot]];
     }
     from.x = (s16)(op[2] << 8 | op[1]) / 100.0f;
     from.y = 1.0f;
@@ -345,7 +343,6 @@ s32 script_op_4243C0_20(void) {
 extern "C" void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 extern "C" void board_marker_move_entries(s32 index, void *pos, s32 arg2, s32 arg3);
 extern "C" s32 func_003270B0(void);
-extern "C" f32 D_004FE940;
 
 /* Script opcode: moves the marker g_board_markers to the cell of the player in bit 1 of the battle
  * flags (operand 0) or of the other player. */
@@ -366,7 +363,7 @@ extern "C" s32 script_op_marker_to_player_cell(void) {
         }
     }
     board_marker_move_to_cell(&g_board_markers, g_battle_state.vars.unk18B[side], g_battle_state.vars.unk18D[side]);
-    board_marker_move_entries(-1, &D_004FE940, 0, 0);
+    board_marker_move_entries(-1, &g_board_markers.pos, 0, 0);
     func_003270B0();
     g_script_data.pos++;
     return 1;
@@ -433,7 +430,7 @@ extern "C" s32 func_002AE8B0(StageEntry *entry, s32 arg1);
 /* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand, which
  * through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets. */
 extern "C" s32 script_op_slot_entry_depth_reset(void) {
-    func_002AE8B0(g_stage->entries[D_004FE970[g_script_data.code[g_script_data.pos]]], 0);
+    func_002AE8B0(g_stage->entries[g_board_markers.slots[g_script_data.code[g_script_data.pos]]], 0);
     g_script_data.pos++;
     return 1;
 }

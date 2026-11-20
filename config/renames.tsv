@@ -5048,3 +5048,5 @@ vfunc54__6igNodeFv	getParentCount__6igNodeFv	function	aread9	igNode slot 0x54: w
 vfunc58__6igNodeFi	getParent__6igNodeFi	function	aread9	igNode slot 0x58: whole body returns ((igNode**)_parentList->_data)[index]; vfunc78 walks parents with it up to slot 0x54
 vfunc7C__6igNodeFP6igNode	addParent__6igNodeFP6igNode	function	aread9	igNode slot 0x7C: appends its argument to _parentList; igGroup::vfunc84 calls it on the child with the group before inserting the child
 vfunc80__6igNodeFP6igNode	removeParent__6igNodeFP6igNode	function	aread9	igNode slot 0x80: removes its argument from _parentList (find, then func_0013AA20), true when found; igGroup::vfunc24 calls it on each child with itself
+# fold14, 2026-11-20
+g_board_markers	g_board_marker	data	fold14	one BoardMarker object (0x80 bytes, board_marker_reset memsets it): the marker and cursor entries, the cursor cell and position, the selected actor and the marker flags

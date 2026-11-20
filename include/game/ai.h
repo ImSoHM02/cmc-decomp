@@ -17,6 +17,17 @@ typedef struct AIMove {
     /* 0x06 */ u16 score; /* set by criterion 16 (ai_crit16_value) */
 } AIMove;
 
+/* An actor's action scores (16 bytes, from 0xDC0 in BattleAI), one pair per action kind:
+ * ai_decide_actor_action sums two groups of the actor's criterion scores into each pair and
+ * scales each by 40 or 60 over a weight (D_00509844-D_0050984A), then picks the kind with the
+ * best total; func_003C8560 reads them again in the last stage. */
+typedef struct AIActionScores {
+    /* 0x0 */ s16 none[2];   /* the actor alone, no action kind */
+    /* 0x4 */ s16 attack[2]; /* decision 0x1000 */
+    /* 0x8 */ s16 walk[2];   /* decision 0x2000 */
+    /* 0xC */ s16 effect[2]; /* decision 0x3000, a card effect */
+} AIActionScores;
+
 /* The AI state at g_battle_ai (ai_reset clears it): a list of up to 32 actor indices at 0x00
  * (ai_select_actors) with a value each at 0x40 (ai_eval_criterion), 53 criterion scores per actor
  * from 0x80, the candidate moves from 0xFC0 and the summary fields ai_reset fills. */
@@ -24,7 +35,7 @@ typedef struct BattleAI {
     /* 0x0000 */ u16 actorIds[32]; /* the actors ai_select_actors selects, then 0xFFFF */
     /* 0x0040 */ s16 values[32];
     /* 0x0080 */ s16 scores[32][53];
-    /* 0x0DC0 */ char pad0DC0[0x200];
+    /* 0x0DC0 */ AIActionScores actionScores[32]; /* one per actor (16 bytes each) */
     /* 0x0FC0 */ AIMove moves[1024];
     /* 0x2FC0 */ u16 moveCount;
     /* 0x2FC2 */ u16 moveCount2; /* the second list, from moves[512] (ai_build_moves) */

@@ -33,9 +33,6 @@ extern s32 (*jtbl_004152E0[])(void);
 extern s32 (*jtbl_004152F0[])(void);
 extern s32 (*jtbl_00415300[])(void);
 
-extern f32 D_004FE940;
-extern f32 D_004FE944;
-extern f32 D_004FE948;
 extern UnkClock D_00503440[];
 extern UnkClock D_00503450[];
 
@@ -725,7 +722,7 @@ s32 script_op_nop_415300_1(void) {
     return 1;
 }
 
-/* Turns the camera to the board view over op[0..1] frames: target D_004FE940 (height 0 unless
+/* Turns the camera to the board view over op[0..1] frames: target g_board_markers.pos (height 0 unless
  * board flag 0 is set), pitch 40 degrees at distance 90 (state 11) when the board's next mode is
  * 11, else 50 degrees at distance 150 (state 12). */
 #ifdef NON_MATCHING
@@ -738,9 +735,9 @@ s32 script_op_cam_board_view(void) {
     g_camera->unk2C0.value = 0.0f;
     camera_set_state(11, 0);
     g_board->cameraMode = 11;
-    pos.x = D_004FE940;
-    pos.y = D_004FE944;
-    pos.z = D_004FE948;
+    pos.x = g_board_markers.pos.x;
+    pos.y = g_board_markers.pos.y;
+    pos.z = g_board_markers.pos.z;
     if (!(g_board->flags & 1)) {
         pos.y = 0.0f;
     }
