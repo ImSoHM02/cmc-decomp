@@ -86,7 +86,7 @@ s32 script_op_jump_on_part_count(void); s32 script_op_4594B0_61(void); s32 scrip
 s32 script_op_card_list_by_element(void); s32 script_op_list_card_to_regs(void); s32 script_op_4594B0_66(void); s32 script_op_actors_save_layout(void);
 s32 script_op_actors_restore_layout(void); s32 script_op_jump_if_leader_knocked_out(void); s32 script_op_jump_if_one_card_left(void); s32 script_op_menu_jump_if_empty(void);
 s32 script_op_4594B0_72(void); s32 script_op_jump_on_player_kind_mode(void); s32 script_op_jump_on_player_kind(void); s32 script_op_jump_unless_free_parts(void);
-s32 script_op_4594B0_76(void); s32 script_op_card_records_restore(void); s32 script_op_4594B0_78(void); s32 script_op_4594B0_79(void);
+s32 script_op_4594B0_76(void); s32 script_op_card_records_restore(void); s32 script_op_nop_4594B0_78(void); s32 script_op_nop_4594B0_79(void);
 s32 script_op_actorset(void); s32 script_op_actor_set_clear(void); s32 script_op_actor_set_next(void); s32 script_op_actor_set_advance(void);
 s32 script_op_actor_set_count_jump(void); s32 script_op_actor_set_add_cells(void); s32 script_op_actor_set_remove_cells(void); s32 script_op_actor_set_add_rect(void);
 s32 script_op_actor_set_remove_rect(void); s32 script_op_actor_set_add_side(void); s32 script_op_actor_set_remove_side(void); s32 script_op_actor_set_pop(void);
@@ -1289,12 +1289,12 @@ s32 script_op_card_records_restore(void) {
 }
 
 /* An opcode that does nothing. */
-s32 script_op_4594B0_78(void) {
+s32 script_op_nop_4594B0_78(void) {
     return 1;
 }
 
 /* An opcode that skips its one operand byte. */
-s32 script_op_4594B0_79(void) {
+s32 script_op_nop_4594B0_79(void) {
     g_script_data.pos += 1;
     return 1;
 }

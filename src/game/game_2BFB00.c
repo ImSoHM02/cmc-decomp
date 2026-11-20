@@ -122,9 +122,9 @@ s32 board_cell_index_at(Board *board, UnkWorldPos pos);
 s8 board_cell_height_at(Board *board, UnkWorldPos pos);
 void cam_set_focus_actors(u8 code);
 s32 script_op_camera_restore(void); s32 script_op_camera_anim_flags(void); s32 script_op_camera_anim_wait(void); s32 script_op_camera_turn_corner(void);
-s32 script_op_415300_24(void); s32 script_op_415300_25(void); s32 script_op_415300_26(void); s32 script_op_415300_27(void);
+s32 script_op_nop_415300_24(void); s32 script_op_nop_415300_25(void); s32 script_op_nop_415300_26(void); s32 script_op_nop_415300_27(void);
 s32 script_op_camera_move_to_state(void); s32 script_op_camera_set_on_node(void); s32 script_op_camera_select_node(void); s32 script_op_415300_31(void);
-s32 script_op_415300_32(void); s32 script_op_415300_33(void); s32 script_op_camera_move_target(void); s32 script_op_camera_turn(void);
+s32 script_op_nop_415300_32(void); s32 script_op_nop_415300_33(void); s32 script_op_camera_move_target(void); s32 script_op_camera_turn(void);
 s32 script_op_camera_set_distance(void); s32 script_op_camera_set_fov(void); s32 script_op_camera_stop(void); s32 script_op_415300_39(void);
 s32 script_op_415300_40(void); s32 script_op_415300_41(void); s32 script_op_camera_anim_time(void); s32 script_op_camera_anim_speed(void);
 s32 script_op_415300_44(void); s32 script_op_camera_shift_target(void); s32 script_op_camera_mode_store(void); s32 script_op_camera_mode_apply(void);
@@ -132,10 +132,10 @@ s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s
 s32 script_op_camera_turn_side(void); s32 script_op_camera_add_distance(void); s32 script_op_camera_target_actor_cell(void);
 s32 script_op_camera_node(void); s32 script_op_camera_reset_nodes(void); s32 script_op_camera_enable(void); s32 script_op_camera_set_points(void);
 s32 script_op_camera_set_flags(void); s32 script_op_4153F0_4(void); s32 script_op_4153F0_5(void); s32 script_op_4153F0_6(void);
-s32 script_op_4153F0_7(void); s32 script_op_light(void); s32 script_op_415410_0(void); s32 script_op_415410_1(void);
-s32 script_op_415410_2(void); s32 script_op_415410_3(void); s32 script_op_415410_4(void); s32 script_op_415410_5(void);
-s32 script_op_light_remove(void); s32 script_op_set_clear_color(void); s32 script_op_light_set_color(void); s32 script_op_415410_9(void);
-s32 script_op_415410_10(void); s32 script_op_415410_11(void);
+s32 script_op_4153F0_7(void); s32 script_op_light(void); s32 script_op_stall_415410_0(void); s32 script_op_nop_415410_1(void);
+s32 script_op_nop_415410_2(void); s32 script_op_nop_415410_3(void); s32 script_op_nop_415410_4(void); s32 script_op_nop_415410_5(void);
+s32 script_op_light_remove(void); s32 script_op_set_clear_color(void); s32 script_op_light_set_color(void); s32 script_op_nop_415410_9(void);
+s32 script_op_nop_415410_10(void); s32 script_op_nop_415410_11(void);
 }
 
 /* Script opcode: puts g_camera back to its saved copy at 0x234, at once (mask 0xFF, time 0) or
@@ -270,22 +270,22 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn_corner);
 #endif
 
 /* Script opcode: does nothing; returns 1. */
-s32 script_op_415300_24(void) {
+s32 script_op_nop_415300_24(void) {
     return 1;
 }
 
 /* Script opcode: does nothing; returns 1. */
-s32 script_op_415300_25(void) {
+s32 script_op_nop_415300_25(void) {
     return 1;
 }
 
 /* Script opcode: does nothing; returns 1. */
-s32 script_op_415300_26(void) {
+s32 script_op_nop_415300_26(void) {
     return 1;
 }
 
 /* Script opcode: does nothing; returns 1. */
-s32 script_op_415300_27(void) {
+s32 script_op_nop_415300_27(void) {
     return 1;
 }
 
@@ -508,12 +508,12 @@ s32 script_op_415300_31(void) {
 }
 
 /* Script opcode: does nothing; returns 1. */
-s32 script_op_415300_32(void) {
+s32 script_op_nop_415300_32(void) {
     return 1;
 }
 
 /* Script opcode: does nothing; returns 1. */
-s32 script_op_415300_33(void) {
+s32 script_op_nop_415300_33(void) {
     return 1;
 }
 
@@ -1037,36 +1037,36 @@ s32 script_op_light(void) {
 }
 
 /* Script opcode: waits forever (returns 0x80). */
-s32 script_op_415410_0(void) {
+s32 script_op_stall_415410_0(void) {
     return 0x80;
 }
 
 /* Script opcode: skips 2 operand bytes; returns 1. */
-s32 script_op_415410_1(void) {
+s32 script_op_nop_415410_1(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
 /* Script opcode: skips 1 operand byte; returns 1. */
-s32 script_op_415410_2(void) {
+s32 script_op_nop_415410_2(void) {
     g_script_data.pos += 1;
     return 1;
 }
 
 /* Script opcode: skips 2 operand bytes; returns 1. */
-s32 script_op_415410_3(void) {
+s32 script_op_nop_415410_3(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
 /* Script opcode: skips 4 operand bytes; returns 1. */
-s32 script_op_415410_4(void) {
+s32 script_op_nop_415410_4(void) {
     g_script_data.pos += 4;
     return 1;
 }
 
 /* Script opcode: skips 12 operand bytes; returns 1. */
-s32 script_op_415410_5(void) {
+s32 script_op_nop_415410_5(void) {
     g_script_data.pos += 12;
     return 1;
 }
@@ -1121,19 +1121,19 @@ s32 script_op_light_set_color(void) {
 }
 
 /* Script opcode: skips 2 operand bytes; returns 1. */
-s32 script_op_415410_9(void) {
+s32 script_op_nop_415410_9(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
 /* Script opcode: skips 6 operand bytes; returns 1. */
-s32 script_op_415410_10(void) {
+s32 script_op_nop_415410_10(void) {
     g_script_data.pos += 6;
     return 1;
 }
 
 /* Script opcode: skips 13 operand bytes; returns 1. */
-s32 script_op_415410_11(void) {
+s32 script_op_nop_415410_11(void) {
     g_script_data.pos += 13;
     return 1;
 }

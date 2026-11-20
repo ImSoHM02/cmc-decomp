@@ -845,7 +845,7 @@ game/game_317E20	mem_alloc_zeroed,mem_can_alloc	struct		862
 game/game_317E20	mem_pools_init,mem_set_resource_pool	struct		863
 game/game_317E20	layer2d_model_release	struct		864
 game/game_317E20	layer2d_model_delete	struct		865
-game/game_2E7D50	func_002F57F0	struct		866
+game/game_2E7D50	script_op_var	struct		866
 game/game_2E7D50	script_op_msg_load_files	struct		867
 game/game_300F70	battle_obj_free_units	struct		868
 game/game_300F70	layer2d_text_set_active	struct		869

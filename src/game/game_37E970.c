@@ -96,10 +96,10 @@ s32 script_op_cam_anim_play_table(void); s32 script_op_card_marks_clear(void); s
 s32 script_op_4174A0_29(void); s32 script_op_menu_parts_take(void); s32 script_op_stage_flag_count(void); s32 script_op_stage_values_load(void);
 s32 script_op_4174A0_33(void); s32 script_op_state_copies_alloc(void); s32 script_op_state_copies_free(void); s32 script_op_part_list_build(void);
 s32 script_op_part_lists_free(void); s32 script_op_side_pick_part(void); s32 script_op_state_restore(void); s32 script_op_state_save(void);
-s32 script_op_jump_if_stage_entry(void); s32 script_op_flags_merge_saved(void); s32 script_op_side_pick_clear(void); s32 script_op_4174A0_44(void);
-s32 script_op_4174A0_45(void); s32 script_op_4174A0_46(void); s32 script_op_4174A0_47(void); s32 func_00381930(void);
+s32 script_op_jump_if_stage_entry(void); s32 script_op_flags_merge_saved(void); s32 script_op_side_pick_clear(void); s32 script_op_nop_4174A0_44(void);
+s32 script_op_nop_4174A0_45(void); s32 script_op_nop_4174A0_46(void); s32 script_op_nop_4174A0_47(void); s32 func_00381930(void);
 s32 script_op_battle_cards_backup(void); s32 script_op_4594B0_1(void); s32 script_op_4594B0_2(void); s32 script_op_4594B0_3(void);
-s32 script_op_4594B0_4(void); s32 script_op_player_values_set(void); s32 script_op_points_add_actor_gain(void); s32 script_op_4594B0_7(void);
+s32 script_op_nop_4594B0_4(void); s32 script_op_player_values_set(void); s32 script_op_points_add_actor_gain(void); s32 script_op_4594B0_7(void);
 s32 script_op_4594B0_8(void); s32 script_op_jump_on_slot_count(void); s32 script_op_points_add_gain(void); s32 script_op_jump_on_cost(void);
 s32 script_op_points_pay_cost(void); s32 script_op_jump_if_none_affordable(void); s32 script_op_script_file_load(void); s32 script_op_4594B0_15(void);
 s32 script_op_scale_matrix_set(void); s32 script_op_actor_move_card_pos(void); s32 script_next_player(void); s32 script_op_first_player_turn(void);
@@ -639,22 +639,22 @@ s32 script_op_side_pick_clear(void) {
 }
 
 /* Empty script opcode; returns 1. */
-s32 script_op_4174A0_44(void) {
+s32 script_op_nop_4174A0_44(void) {
     return 1;
 }
 
 /* Empty script opcode; returns 1. */
-s32 script_op_4174A0_45(void) {
+s32 script_op_nop_4174A0_45(void) {
     return 1;
 }
 
 /* Empty script opcode; returns 1. */
-s32 script_op_4174A0_46(void) {
+s32 script_op_nop_4174A0_46(void) {
     return 1;
 }
 
 /* Empty script opcode; returns 1. */
-s32 script_op_4174A0_47(void) {
+s32 script_op_nop_4174A0_47(void) {
     return 1;
 }
 
@@ -705,7 +705,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_2);
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_3);
 
 /* Empty script opcode; returns 1. */
-s32 script_op_4594B0_4(void) {
+s32 script_op_nop_4594B0_4(void) {
     return 1;
 }
 

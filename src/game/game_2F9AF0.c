@@ -63,22 +63,22 @@ extern u16 D_00486678;
 extern u16 D_004867CA;
 extern u16 D_004867CE;
 extern u16 D_004867D0;
-s32 script_op_416100_63(void); s32 script_op_msg(void); s32 script_op_msg_load_group(void); s32 script_op_msg_show(void);
+s32 script_op_nop_416100_63(void); s32 script_op_msg(void); s32 script_op_msg_load_group(void); s32 script_op_msg_show(void);
 s32 script_op_msg_clear(void); s32 script_op_msg_put_number(void); s32 script_op_msg_wait(void); s32 script_op_msg_set_flags(void);
-s32 script_op_msg_move(void); s32 script_op_msg_reset(void); s32 script_op_msg_free_group(void); s32 script_op_416200_9(void);
-s32 script_op_416200_10(void); s32 script_op_416200_11(void); s32 script_op_416200_12(void); s32 script_op_416200_13(void);
-s32 script_op_msg_wait_page_end(void); s32 script_op_416200_15(void); s32 script_op_side(void); s32 script_op_side_setup(void);
+s32 script_op_msg_move(void); s32 script_op_msg_reset(void); s32 script_op_msg_free_group(void); s32 script_op_nop_416200_9(void);
+s32 script_op_nop_416200_10(void); s32 script_op_nop_416200_11(void); s32 script_op_nop_416200_12(void); s32 script_op_nop_416200_13(void);
+s32 script_op_msg_wait_page_end(void); s32 script_op_nop_416200_15(void); s32 script_op_side(void); s32 script_op_side_setup(void);
 s32 script_op_416240_1(void); s32 script_op_416240_2(void); s32 script_op_side_jump_table(void); s32 script_op_side_clear(void);
 s32 script_op_side_set_channels(void); s32 script_op_side_var_copy(void); s32 script_op_416240_7(void); s32 script_op_timer(void);
 s32 script_op_choice(void); s32 script_op_timer_set(void); s32 script_op_timer_wait(void); s32 script_op_timer_jump_if_nonneg(void);
 s32 script_op_timer_jump_if_below(void); s32 script_op_timer_set_random(void); s32 func_002FB5F0(void); s32 script_op_textbuf_clear(void);
-s32 script_op_416280_1(void); s32 script_op_416280_2(void); s32 script_op_416280_3(void); s32 script_op_416280_4(void);
-s32 script_op_416280_5(void); s32 script_op_416280_6(void); s32 script_op_416280_7(void); s32 script_op_textbuf_put_byte(void);
-s32 script_op_textbuf_put_u16(void); s32 script_op_textbuf_put_u32(void); s32 script_op_416280_11(void); s32 script_op_416280_12(void);
-s32 script_op_416280_13(void); s32 script_op_416280_14(void); s32 script_op_416280_15(void); s32 script_op_options(void);
+s32 script_op_416280_1(void); s32 script_op_416280_2(void); s32 script_op_416280_3(void); s32 script_op_nop_416280_4(void);
+s32 script_op_nop_416280_5(void); s32 script_op_nop_416280_6(void); s32 script_op_nop_416280_7(void); s32 script_op_textbuf_put_byte(void);
+s32 script_op_textbuf_put_u16(void); s32 script_op_textbuf_put_u32(void); s32 script_op_nop_416280_11(void); s32 script_op_nop_416280_12(void);
+s32 script_op_nop_416280_13(void); s32 script_op_nop_416280_14(void); s32 script_op_nop_416280_15(void); s32 script_op_options(void);
 s32 script_op_4162C0_0(void); s32 script_op_4162C0_1(void); s32 script_op_4162C0_2(void); s32 script_op_scene(void);
-s32 script_op_scene_light_fade(void); s32 script_op_scene_fade_wait(void); s32 script_op_scene_light_color(void); s32 script_op_4162D0_3(void);
-s32 script_op_4162D0_4(void); s32 script_op_4162D0_5(void); s32 script_op_4162D0_6(void); s32 script_op_scene_objects_reload(void);
+s32 script_op_scene_light_fade(void); s32 script_op_scene_fade_wait(void); s32 script_op_scene_light_color(void); s32 script_op_nop_4162D0_3(void);
+s32 script_op_nop_4162D0_4(void); s32 script_op_nop_4162D0_5(void); s32 script_op_4162D0_6(void); s32 script_op_scene_objects_reload(void);
 
 void func_0014F610(void *p);
 s32 file_entry_size(s32 group, s32 file);
@@ -124,7 +124,7 @@ inline MsgBuf *UnkBattleMgr_text(s32 i) {
     return text;
 }
 
-s32 script_op_416100_63(void) {
+s32 script_op_nop_416100_63(void) {
     return 1;
 }
 
@@ -360,23 +360,23 @@ s32 script_op_msg_free_group(void) {
     return 1;
 }
 
-s32 script_op_416200_9(void) {
+s32 script_op_nop_416200_9(void) {
     return 1;
 }
 
-s32 script_op_416200_10(void) {
+s32 script_op_nop_416200_10(void) {
     return 1;
 }
 
-s32 script_op_416200_11(void) {
+s32 script_op_nop_416200_11(void) {
     return 1;
 }
 
-s32 script_op_416200_12(void) {
+s32 script_op_nop_416200_12(void) {
     return 1;
 }
 
-s32 script_op_416200_13(void) {
+s32 script_op_nop_416200_13(void) {
     return 1;
 }
 
@@ -429,7 +429,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_msg_wait_page_end);
 #endif
 
 /* Steps over one operand byte and does nothing else. Returns 1. */
-s32 script_op_416200_15(void) {
+s32 script_op_nop_416200_15(void) {
     g_script_data.pos += 1;
     return 1;
 }
@@ -826,19 +826,19 @@ s32 script_op_416280_3(void) {
     return 1;
 }
 
-s32 script_op_416280_4(void) {
+s32 script_op_nop_416280_4(void) {
     return 1;
 }
 
-s32 script_op_416280_5(void) {
+s32 script_op_nop_416280_5(void) {
     return 1;
 }
 
-s32 script_op_416280_6(void) {
+s32 script_op_nop_416280_6(void) {
     return 1;
 }
 
-s32 script_op_416280_7(void) {
+s32 script_op_nop_416280_7(void) {
     return 1;
 }
 
@@ -882,23 +882,23 @@ s32 script_op_textbuf_put_u32(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_textbuf_put_u32);
 #endif
 
-s32 script_op_416280_11(void) {
+s32 script_op_nop_416280_11(void) {
     return 1;
 }
 
-s32 script_op_416280_12(void) {
+s32 script_op_nop_416280_12(void) {
     return 1;
 }
 
-s32 script_op_416280_13(void) {
+s32 script_op_nop_416280_13(void) {
     return 1;
 }
 
-s32 script_op_416280_14(void) {
+s32 script_op_nop_416280_14(void) {
     return 1;
 }
 
-s32 script_op_416280_15(void) {
+s32 script_op_nop_416280_15(void) {
     return 1;
 }
 
@@ -997,18 +997,18 @@ s32 script_op_scene_light_color(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_scene_light_color);
 #endif
 
-s32 script_op_4162D0_3(void) {
+s32 script_op_nop_4162D0_3(void) {
     return 1;
 }
 
 /* Steps over nine operand bytes and does nothing else. Returns 1. */
-s32 script_op_4162D0_4(void) {
+s32 script_op_nop_4162D0_4(void) {
     g_script_data.pos += 9;
     return 1;
 }
 
 /* Steps over seven operand bytes and does nothing else. Returns 1. */
-s32 script_op_4162D0_5(void) {
+s32 script_op_nop_4162D0_5(void) {
     g_script_data.pos += 7;
     return 1;
 }

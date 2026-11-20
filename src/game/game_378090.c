@@ -123,7 +123,7 @@ void fogset_apply(FogSet *fade);
 s32 fogset_attach_node(s32 *ref, s32 arg);
 s32 fogset_detach_node(s32 *ref);
 s32 func_003795D0(void);
-s32 script_op_4171B0_0(void);
+s32 script_op_nop_4171B0_0(void);
 s32 script_op_4171B0_1(void);
 s32 script_op_4171B0_2(void);
 s32 script_op_4171B0_3(void);
@@ -133,8 +133,8 @@ s32 script_op_side_cursor_to_value(void);
 s32 script_op_side_cursor_from_value(void);
 s32 script_op_4171B0_14(void);
 s32 script_op_4171B0_15(void);
-s32 script_op_4171B0_17(void);
-s32 script_op_4171B0_18(void);
+s32 script_op_nop_4171B0_17(void);
+s32 script_op_nop_4171B0_18(void);
 s32 script_op_menu(void);
 s32 script_op_ring_set_cursor(void);
 s32 func_0037C950(void);
@@ -351,7 +351,7 @@ s32 func_003795D0(void) {
 }
 
 /* Does nothing and returns 0x81. */
-s32 script_op_4171B0_0(void) {
+s32 script_op_nop_4171B0_0(void) {
     return 0x81;
 }
 
@@ -588,12 +588,12 @@ s32 script_op_attack_set_result_flags(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_attack_set_result_flags);
 #endif
 
-s32 script_op_4171B0_17(void) {
+s32 script_op_nop_4171B0_17(void) {
     g_script_data.pos += 1;
     return 1;
 }
 
-s32 script_op_4171B0_18(void) {
+s32 script_op_nop_4171B0_18(void) {
     g_script_data.pos += 1;
     return 1;
 }

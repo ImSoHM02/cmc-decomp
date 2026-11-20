@@ -24,7 +24,7 @@ The functions that other units call, most callers first. Functions reached only 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
 - `jtbl_00415300`: 35 functions, [`script_op_camera_restore`](#script_op_camera_restore) to [`script_op_camera_target_actor_cell`](#script_op_camera_target_actor_cell)
-- `jtbl_00415410`: 12 functions, [`script_op_415410_0`](#script_op_415410_0) to [`script_op_415410_11`](#script_op_415410_11)
+- `jtbl_00415410`: 12 functions, [`script_op_stall_415410_0`](#script_op_stall_415410_0) to [`script_op_nop_415410_11`](#script_op_nop_415410_11)
 - `jtbl_004153F0`: 8 functions, [`script_op_camera_reset_nodes`](#script_op_camera_reset_nodes) to [`script_op_4153F0_7`](#script_op_4153f0_7)
 - `g_script_ops`: [`script_op_camera_node`](#script_op_camera_node) and [`script_op_light`](#script_op_light)
 
@@ -123,7 +123,7 @@ Script opcode over several steps: turns g_camera to one of four diagonal y angle
 
 Listed in `jtbl_00415300`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles).
 
-### `script_op_415300_24`
+### `script_op_nop_415300_24`
 
 `0x2C0040`, 16 bytes, C.
 
@@ -131,7 +131,7 @@ Script opcode: does nothing; returns 1.
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_25`
+### `script_op_nop_415300_25`
 
 `0x2C0050`, 16 bytes, C.
 
@@ -139,7 +139,7 @@ Script opcode: does nothing; returns 1.
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_26`
+### `script_op_nop_415300_26`
 
 `0x2C0060`, 16 bytes, C.
 
@@ -147,7 +147,7 @@ Script opcode: does nothing; returns 1.
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_27`
+### `script_op_nop_415300_27`
 
 `0x2C0070`, 16 bytes, C.
 
@@ -185,7 +185,7 @@ Script opcode: calls func_0036D0E0(op[1]) with camera node op[0] selected, then 
 
 Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select), [`func_0036D0E0`](game_3654B0.md#func_0036d0e0).
 
-### `script_op_415300_32`
+### `script_op_nop_415300_32`
 
 `0x2C0900`, 16 bytes, C.
 
@@ -193,7 +193,7 @@ Script opcode: does nothing; returns 1.
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_33`
+### `script_op_nop_415300_33`
 
 `0x2C0910`, 16 bytes, C.
 
@@ -479,7 +479,7 @@ Script opcode dispatcher: runs handler g_script_subop of jtbl_00415410 and retur
 
 Listed in `g_script_ops`.
 
-### `script_op_415410_0`
+### `script_op_stall_415410_0`
 
 `0x2C3240`, 16 bytes, C.
 
@@ -487,7 +487,7 @@ Script opcode: waits forever (returns 0x80).
 
 Listed in `jtbl_00415410`.
 
-### `script_op_415410_1`
+### `script_op_nop_415410_1`
 
 `0x2C3250`, 32 bytes, C.
 
@@ -495,7 +495,7 @@ Script opcode: skips 2 operand bytes; returns 1.
 
 Listed in `jtbl_00415410`.
 
-### `script_op_415410_2`
+### `script_op_nop_415410_2`
 
 `0x2C3270`, 32 bytes, C.
 
@@ -503,7 +503,7 @@ Script opcode: skips 1 operand byte; returns 1.
 
 Listed in `jtbl_00415410`.
 
-### `script_op_415410_3`
+### `script_op_nop_415410_3`
 
 `0x2C3290`, 32 bytes, C.
 
@@ -511,7 +511,7 @@ Script opcode: skips 2 operand bytes; returns 1.
 
 Listed in `jtbl_00415410`.
 
-### `script_op_415410_4`
+### `script_op_nop_415410_4`
 
 `0x2C32B0`, 32 bytes, C.
 
@@ -519,7 +519,7 @@ Script opcode: skips 4 operand bytes; returns 1.
 
 Listed in `jtbl_00415410`.
 
-### `script_op_415410_5`
+### `script_op_nop_415410_5`
 
 `0x2C32D0`, 32 bytes, C.
 
@@ -551,7 +551,7 @@ Script opcode: fades light g_board 0x40 of g_light_set to RGB op[0..2] (stage_li
 
 Listed in `jtbl_00415410`. Calls in other units [`stage_light_set_color_rgb`](game_3239B0.md#stage_light_set_color_rgb).
 
-### `script_op_415410_9`
+### `script_op_nop_415410_9`
 
 `0x2C34A0`, 32 bytes, C.
 
@@ -559,7 +559,7 @@ Script opcode: skips 2 operand bytes; returns 1.
 
 Listed in `jtbl_00415410`.
 
-### `script_op_415410_10`
+### `script_op_nop_415410_10`
 
 `0x2C34C0`, 32 bytes, C.
 
@@ -567,7 +567,7 @@ Script opcode: skips 6 operand bytes; returns 1.
 
 Listed in `jtbl_00415410`.
 
-### `script_op_415410_11`
+### `script_op_nop_415410_11`
 
 `0x2C34E0`, 32 bytes, C.
 

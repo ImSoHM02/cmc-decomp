@@ -82,8 +82,8 @@ void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 s32 board_cell_side_value(Board *board, s32 index, s32 side);
 s32 func_0036AA70(Board *board, s32 side);
 
-s32 script_op_459710_30(void);
-s32 script_op_459710_31(void);
+s32 script_op_nop_459710_30(void);
+s32 script_op_nop_459710_31(void);
 UnkCardRec31 *func_0038C420(s32 index);
 UnkCardRec277 *func_0038C4C0(s32 index);
 s32 func_0038C510(s32 index, u16 value);
@@ -150,11 +150,11 @@ static inline s32 board_cell_of(UnkActorVec4 pos) {
     return x / 10 + z / 10 * g_board->grids[g_board->gridIndex]->w;
 }
 
-s32 script_op_459710_30(void) {
+s32 script_op_nop_459710_30(void) {
     return 1;
 }
 
-s32 script_op_459710_31(void) {
+s32 script_op_nop_459710_31(void) {
     return 1;
 }
 

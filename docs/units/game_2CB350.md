@@ -18,7 +18,7 @@ The functions that other units call, most callers first. Functions reached only 
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
-- `jtbl_00415540`: 44 functions, [`script_op_415540_0`](#script_op_415540_0) to [`script_op_board_slot_add_cells`](#script_op_board_slot_add_cells)
+- `jtbl_00415540`: 44 functions, [`script_op_nop_415540_0`](#script_op_nop_415540_0) to [`script_op_board_slot_add_cells`](#script_op_board_slot_add_cells)
 - `jtbl_004155F0`: 13 functions, [`script_op_actor_add`](#script_op_actor_add) to [`script_op_actor_set_alpha`](#script_op_actor_set_alpha)
 - `jtbl_00415500`: 4 functions, [`script_op_jump_if_selected`](#script_op_jump_if_selected) to [`script_op_select_actor`](#script_op_select_actor)
 - `g_script_ops`: [`script_op_board`](#script_op_board) and [`script_op_actor`](#script_op_actor)
@@ -104,7 +104,7 @@ The board opcode: calls the handler of jtbl_00415540 that the sub-opcode g_scrip
 
 Listed in `g_script_ops`.
 
-### `script_op_415540_0`
+### `script_op_nop_415540_0`
 
 `0x2CB640`, 16 bytes, C; no comment yet.
 
@@ -206,19 +206,19 @@ Fills a rectangle of board cells with one cell id, and sets flag 0x20 where the 
 
 Listed in `jtbl_00415540`. Calls in other units [`func_00366360`](game_3654B0.md#func_00366360), [`func_003663B0`](game_3654B0.md#func_003663b0).
 
-### `script_op_415540_13`
+### `script_op_nop_415540_13`
 
 `0x2CD160`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00415540`.
 
-### `script_op_415540_14`
+### `script_op_nop_415540_14`
 
 `0x2CD170`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00415540`.
 
-### `script_op_415540_15`
+### `script_op_nop_415540_15`
 
 `0x2CD180`, 16 bytes, C; no comment yet.
 
@@ -240,7 +240,7 @@ Clears the board's highlight.
 
 Listed in `jtbl_00415540`. Calls in other units [`board_highlight_clear`](game_35A5E0.md#board_highlight_clear).
 
-### `script_op_415540_18`
+### `script_op_nop_415540_18`
 
 `0x2CD3F0`, 16 bytes, C; no comment yet.
 
@@ -262,7 +262,7 @@ Clears the board (board_clear(g_board, 0)) and flag 0x4A5.
 
 Listed in `jtbl_00415540`. Calls in other units [`flag_clear`](game_317E20.md#flag_clear), [`board_clear`](game_35A5E0.md#board_clear).
 
-### `script_op_415540_21`
+### `script_op_nop_415540_21`
 
 `0x2CD510`, 32 bytes, C.
 
@@ -270,7 +270,7 @@ Skips a 1-byte operand and does nothing else.
 
 Listed in `jtbl_00415540`.
 
-### `script_op_415540_22`
+### `script_op_nop_415540_22`
 
 `0x2CD530`, 16 bytes, C; no comment yet.
 
@@ -284,7 +284,7 @@ Turns the fog off: range D_00493650, distances 10000, flag 1 of g_fog_set cleare
 
 Listed in `jtbl_00415540`. Calls in other units [`fogset_set_color`](game_378090.md#fogset_set_color), [`fogset_set_range`](game_378090.md#fogset_set_range).
 
-### `script_op_415540_24`
+### `script_op_nop_415540_24`
 
 `0x2CD5E0`, 16 bytes, C; no comment yet.
 
@@ -370,7 +370,7 @@ Calls board_entry_set_alpha on board slots op[0]..op[1].
 
 Listed in `jtbl_00415540`. Calls in other units [`board_entry_set_alpha`](game_35A5E0.md#board_entry_set_alpha).
 
-### `script_op_415540_35`
+### `script_op_nop_415540_35`
 
 `0x2CDFD0`, 32 bytes, C.
 
@@ -378,7 +378,7 @@ Skips a 5-byte operand and does nothing else.
 
 Listed in `jtbl_00415540`.
 
-### `script_op_415540_36`
+### `script_op_nop_415540_36`
 
 `0x2CDFF0`, 32 bytes, C.
 
@@ -394,7 +394,7 @@ Applies the current size's colours and floats to the board's object (op[0] == 0)
 
 Listed in `jtbl_00415540`. Calls in other units [`stage_light_set_color_rgb`](game_3239B0.md#stage_light_set_color_rgb), [`stage_light_set_direction`](game_3239B0.md#stage_light_set_direction), [`scene_set_clear_color`](game_3239B0.md#scene_set_clear_color).
 
-### `script_op_415540_38`
+### `script_op_nop_415540_38`
 
 `0x2CE140`, 32 bytes, C.
 
@@ -538,13 +538,13 @@ Passes op[0..2] to func_0032E630.
 
 Listed in `jtbl_004155F0`. Calls in other units [`func_0032E630`](game_32E630.md#func_0032e630).
 
-### `script_op_4155F0_10`
+### `script_op_nop_4155F0_10`
 
 `0x2CF520`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_11`
+### `script_op_nop_4155F0_11`
 
 `0x2CF530`, 16 bytes, C; no comment yet.
 

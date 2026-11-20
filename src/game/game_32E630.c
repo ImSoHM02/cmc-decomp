@@ -1437,7 +1437,7 @@ void scene_lighting_off(UnkScene *scene, UnkSceneList *list) {
         attrlist_remove_type(node, igLightingStateAttr::_Meta);
         attrlist_add_material_mode(node, 3);
         set = igLightStateSet::instantiateFromPool(NULL);
-        func_0015EC00(set, "lighting off");
+        ig_named_object_set_name(set, "lighting off");
         global = stage_light_off_state(*g_light_set);
         func_00161B00(set->_lightEnables, global);
         light = scene->lights->lights[0];

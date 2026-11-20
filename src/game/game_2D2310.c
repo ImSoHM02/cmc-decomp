@@ -143,20 +143,20 @@ void cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
 void cam_anim_clear_clips(s32 a);
 void camera_set_state(s32 a, s32 b);
 
-s32 script_op_4155F0_78(void);
+s32 script_op_nop_4155F0_78(void);
 s32 script_op_actor_move_local(void);
 s32 script_op_415750_1(void);
 s32 script_op_actor_clone(void);
 s32 script_op_actor_read_card(void);
-s32 script_op_4155F0_80(void);
+s32 script_op_nop_4155F0_80(void);
 s32 func_002D2A80(void);
 s32 script_op_415750_0(void);
 s32 script_op_415750_8(void);
-s32 script_op_415750_9(void);
-s32 script_op_415750_10(void);
-s32 script_op_415750_11(void);
-s32 script_op_415750_12(void);
-s32 script_op_415750_13(void);
+s32 script_op_nop_415750_9(void);
+s32 script_op_nop_415750_10(void);
+s32 script_op_nop_415750_11(void);
+s32 script_op_nop_415750_12(void);
+s32 script_op_nop_415750_13(void);
 s32 script_op_actor_save_transform(void);
 s32 actor_list_cmp_slot(u8 *a, u8 *b);
 s32 script_op_actor_list_next(void);
@@ -166,7 +166,7 @@ s32 script_op_actor_select_find(void);
 s32 func_002D57C0(void);
 s32 script_op_actor_effect(void);
 s32 script_op_4157B0_5(void);
-s32 script_op_4157B0_6(void);
+s32 script_op_nop_4157B0_6(void);
 s32 script_op_actor_read_clip(void);
 void *func_002D7760(void *object, s32 flags);
 void *__ct__12UnkActorBaseFv(u8 *object);
@@ -216,7 +216,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_move_local);
 #endif
 
 /* Does nothing but step over a one-byte operand. Returns 1. */
-s32 script_op_4155F0_78(void) {
+s32 script_op_nop_4155F0_78(void) {
     g_script_data.pos += 1;
     return 1;
 }
@@ -250,7 +250,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_turn);
 #endif
 
 /* Empty handler: returns 1 without moving the script position. */
-s32 script_op_4155F0_80(void) {
+s32 script_op_nop_4155F0_80(void) {
     return 1;
 }
 
@@ -588,27 +588,27 @@ s32 script_op_415750_8(void) {
 }
 
 /* Empty handler: returns 0x81. */
-s32 script_op_415750_9(void) {
+s32 script_op_nop_415750_9(void) {
     return 0x81;
 }
 
 /* Empty handler: returns 0x81. */
-s32 script_op_415750_10(void) {
+s32 script_op_nop_415750_10(void) {
     return 0x81;
 }
 
 /* Empty handler: returns 0x81. */
-s32 script_op_415750_11(void) {
+s32 script_op_nop_415750_11(void) {
     return 0x81;
 }
 
 /* Empty handler: returns 0x81. */
-s32 script_op_415750_12(void) {
+s32 script_op_nop_415750_12(void) {
     return 0x81;
 }
 
 /* Empty handler: returns 0x81. */
-s32 script_op_415750_13(void) {
+s32 script_op_nop_415750_13(void) {
     return 0x81;
 }
 
@@ -1184,7 +1184,7 @@ s32 script_op_4157B0_5(void) {
 }
 
 /* Does nothing but step over six operand bytes. */
-s32 script_op_4157B0_6(void) {
+s32 script_op_nop_4157B0_6(void) {
     g_script_data.pos += 6;
     return 1;
 }

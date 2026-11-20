@@ -23,6 +23,6 @@ public:
 };
 
 /* hand: sig26. Sets the object's name (0x15EC00, name unknown). */
-extern "C" void func_0015EC00(igNamedObject* object, const char* name);
+extern "C" void ig_named_object_set_name(igNamedObject* object, const char* name);
 
 #endif

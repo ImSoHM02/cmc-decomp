@@ -1375,13 +1375,13 @@ void igDataPump::setInterface(const igRef<igDataPumpInterface>& dpi) {
 static igMetaField* sInvarianceField;
 
 bool igDataPump::update(long time) {
-    igRef<igMetaField> field = _dpi->vfunc54();
+    igRef<igMetaField> field = _dpi->getValueMetaField();
     igMetaObject* destMeta = _destMeta->getMeta();
     bool mismatch = !func_0015DE80(field->getMeta(), destMeta);
     if (mismatch) {
         return false;
     }
-    _dpi->vfunc58(time);
+    _dpi->update(time);
     _destMeta->vfunc58(_destObj, (char*)(igDataPumpInterface*)_dpi + field->_offset);
     if (!sInvarianceField) {
         sInvarianceField = func_0015DB50(igMetaField::_Meta, "_invarianceFunction");
@@ -1412,7 +1412,7 @@ void igDataPump::vfunc34() {
 }
 
 /* Slot 0x54: returns the meta-field of `_tmp`, the float this interface computes. */
-igMetaField* igDataPumpFloatLinearInterface::vfunc54() {
+igMetaField* igDataPumpFloatLinearInterface::getValueMetaField() {
     return igDataPumpFloatLinearInterface_k_tmp;
 }
 
@@ -1423,7 +1423,7 @@ void igDataPumpFloatLinearInterface::setSource(const igRef<igDataPumpFloatSource
 
 /* Slot 0x58: sets `_tmp` to the linear blend of the two float keys around `time`. False without a
    source. */
-bool igDataPumpFloatLinearInterface::vfunc58(long time) {
+bool igDataPumpFloatLinearInterface::update(long time) {
     long t0;
     long t1;
     long t;
@@ -1657,7 +1657,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getKeys__16igDataPumpSour
 #endif
 
 /* Slot 0x54: returns the meta-field of `_tmp`, the igVec3f this interface computes. */
-igMetaField* igDataPumpVec3fLinearInterface::vfunc54() {
+igMetaField* igDataPumpVec3fLinearInterface::getValueMetaField() {
     return igDataPumpVec3fLinearInterface_k_tmp;
 }
 
@@ -1668,7 +1668,7 @@ void igDataPumpVec3fLinearInterface::setSource(const igRef<igDataPumpVec3fSource
 
 /* Slot 0x58: sets `_tmp` to the linear blend of the two igVec3f keys around `time` (the first key
    when both have the same time). False without a source. */
-bool igDataPumpVec3fLinearInterface::vfunc58(long time) {
+bool igDataPumpVec3fLinearInterface::update(long time) {
     long t0;
     long t1;
     long t;
@@ -1702,7 +1702,7 @@ igVec3f igDataPumpVec3fSource::getValue(int index) {
 }
 
 /* Slot 0x54: returns the meta-field of `_tmp`, the igVec4f this interface computes. */
-igMetaField* igDataPumpVec4fBezierInterface::vfunc54() {
+igMetaField* igDataPumpVec4fBezierInterface::getValueMetaField() {
     return igDataPumpVec4fBezierInterface_k_tmp;
 }
 
@@ -1714,7 +1714,7 @@ void igDataPumpVec4fBezierInterface::setSource(const igRef<igDataPumpVec4fSource
 /* Slot 0x58: sets `_tmp` to the cubic Bezier curve through key `i0`'s four control points at the
    key fraction of `time` (1 when both keys share a time), printing two debug lines. False without
    a source. */
-bool igDataPumpVec4fBezierInterface::vfunc58(long time) {
+bool igDataPumpVec4fBezierInterface::update(long time) {
     long t0;
     long t1;
     long t;
@@ -1749,7 +1749,7 @@ bool igDataPumpVec4fBezierInterface::vfunc58(long time) {
 }
 
 /* Slot 0x54: returns the meta-field of `_tmp`, the igVec4f this interface computes. */
-igMetaField* igDataPumpVec4fLinearInterface::vfunc54() {
+igMetaField* igDataPumpVec4fLinearInterface::getValueMetaField() {
     return igDataPumpVec4fLinearInterface_k_tmp;
 }
 
@@ -1760,7 +1760,7 @@ void igDataPumpVec4fLinearInterface::setSource(const igRef<igDataPumpVec4fSource
 
 /* Slot 0x58: sets `_tmp` to the linear blend of the two igVec4f keys around `time` (the first key
    when both have the same time). False without a source. */
-bool igDataPumpVec4fLinearInterface::vfunc58(long time) {
+bool igDataPumpVec4fLinearInterface::update(long time) {
     long t0;
     long t1;
     long t;

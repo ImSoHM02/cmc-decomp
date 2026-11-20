@@ -72,22 +72,22 @@ void cam_anim_clear_clips(s8 arg);
 void cam_anim_play(u8 arg0, s16 arg1, u8 arg2);
 void cam_anim_start(u8 arg);
 void camera_set_state(u8 mode, s32 arg);
-s32 script_op_anim2d_start(void); s32 script_op_415250_3(void); s32 script_op_anim2d_enable(void); s32 script_op_415250_5(void);
-s32 script_op_415250_6(void); s32 script_op_415250_7(void); s32 script_op_415250_8(void); s32 script_op_anim2d_move(void);
+s32 script_op_anim2d_start(void); s32 script_op_415250_3(void); s32 script_op_anim2d_enable(void); s32 script_op_nop_415250_5(void);
+s32 script_op_nop_415250_6(void); s32 script_op_nop_415250_7(void); s32 script_op_415250_8(void); s32 script_op_anim2d_move(void);
 s32 script_op_anim2d_scale(void); s32 script_op_anim2d_rotate(void); s32 script_op_415250_12(void); s32 script_op_415250_13(void);
 s32 script_op_415250_14(void); s32 script_op_anim2d_move_to_actor(void); s32 script_op_anim2d_set_parent(void); s32 script_op_anim2d_clear_parent(void);
-s32 script_op_415250_18(void); s32 script_op_415250_19(void); s32 script_op_anim2d_set_speed(void); s32 script_op_anim2d_fade_color(void);
-s32 script_op_415250_22(void); s32 script_op_415250_23(void); s32 script_op_anim2d_set_var(void); s32 script_op_anim2d_test_var_jump(void);
+s32 script_op_nop_415250_18(void); s32 script_op_415250_19(void); s32 script_op_anim2d_set_speed(void); s32 script_op_anim2d_fade_color(void);
+s32 script_op_415250_22(void); s32 script_op_nop_415250_23(void); s32 script_op_anim2d_set_var(void); s32 script_op_anim2d_test_var_jump(void);
 s32 script_op_anim2d_wait_var(void); s32 script_op_415250_27(void); s32 script_op_415250_28(void); s32 script_op_anim2d_borrow_object(void);
-s32 script_op_415250_30(void); s32 script_op_415250_31(void); s32 script_op_anim2d_exists_jump(void); s32 script_op_anim2d_test_time_jump(void);
+s32 script_op_nop_415250_30(void); s32 script_op_nop_415250_31(void); s32 script_op_anim2d_exists_jump(void); s32 script_op_anim2d_test_time_jump(void);
 s32 script_op_anim2d_wait_time(void); s32 func_002BD3B0(void); s32 script_op_4152E0_0(void); s32 script_op_4152E0_1(void);
-s32 script_op_4152E0_2(void); s32 script_op_4152E0_3(void); s32 func_002BE190(void); s32 script_op_4152F0_0(void);
-s32 script_op_4152F0_1(void); s32 script_op_4152F0_2(void); s32 script_op_4152F0_3(void); s32 script_op_camera(void);
-s32 script_op_415300_0(void); s32 script_op_415300_1(void); s32 script_op_415300_2(void); s32 script_op_415300_3(void);
+s32 script_op_4152E0_2(void); s32 script_op_4152E0_3(void); s32 func_002BE190(void); s32 script_op_nop_4152F0_0(void);
+s32 script_op_nop_4152F0_1(void); s32 script_op_nop_4152F0_2(void); s32 script_op_nop_4152F0_3(void); s32 script_op_camera(void);
+s32 script_op_415300_0(void); s32 script_op_nop_415300_1(void); s32 script_op_415300_2(void); s32 script_op_nop_415300_3(void);
 s32 script_op_415300_4(void); s32 script_op_415300_5(void); s32 script_op_415300_6(void); s32 script_op_415300_7(void);
 s32 script_op_415300_8(void); s32 script_op_415300_9(void); s32 script_op_415300_10(void); s32 script_op_415300_11(void);
-s32 script_op_415300_12(void); s32 script_op_415300_13(void); s32 script_op_415300_14(void); s32 script_op_415300_15(void);
-s32 script_op_415300_16(void); s32 script_op_415300_17(void); s32 script_op_415300_18(void); s32 script_op_cam_save(void);
+s32 script_op_415300_12(void); s32 script_op_415300_13(void); s32 script_op_nop_415300_14(void); s32 script_op_415300_15(void);
+s32 script_op_415300_16(void); s32 script_op_415300_17(void); s32 script_op_nop_415300_18(void); s32 script_op_cam_save(void);
 
 }
 
@@ -143,15 +143,15 @@ s32 script_op_anim2d_enable(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_enable);
 #endif
 
-s32 script_op_415250_5(void) {
+s32 script_op_nop_415250_5(void) {
     return 1;
 }
 
-s32 script_op_415250_6(void) {
+s32 script_op_nop_415250_6(void) {
     return 1;
 }
 
-s32 script_op_415250_7(void) {
+s32 script_op_nop_415250_7(void) {
     return 1;
 }
 
@@ -303,7 +303,7 @@ s32 script_op_anim2d_clear_parent(void) {
     return 1;
 }
 
-s32 script_op_415250_18(void) {
+s32 script_op_nop_415250_18(void) {
     g_script_data.pos += 4;
     return 1;
 }
@@ -357,7 +357,7 @@ s32 script_op_415250_22(void) {
     return 1;
 }
 
-s32 script_op_415250_23(void) {
+s32 script_op_nop_415250_23(void) {
     return 1;
 }
 
@@ -528,11 +528,11 @@ s32 script_op_anim2d_borrow_object(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_borrow_object);
 #endif
 
-s32 script_op_415250_30(void) {
+s32 script_op_nop_415250_30(void) {
     return 1;
 }
 
-s32 script_op_415250_31(void) {
+s32 script_op_nop_415250_31(void) {
     return 1;
 }
 
@@ -662,19 +662,19 @@ s32 func_002BE190(void) {
     return jtbl_004152F0[g_script_data.args[0]]();
 }
 
-s32 script_op_4152F0_0(void) {
+s32 script_op_nop_4152F0_0(void) {
     return 1;
 }
 
-s32 script_op_4152F0_1(void) {
+s32 script_op_nop_4152F0_1(void) {
     return 1;
 }
 
-s32 script_op_4152F0_2(void) {
+s32 script_op_nop_4152F0_2(void) {
     return 1;
 }
 
-s32 script_op_4152F0_3(void) {
+s32 script_op_nop_4152F0_3(void) {
     return 1;
 }
 
@@ -703,7 +703,7 @@ s32 script_op_415300_0(void) {
     return 1;
 }
 
-s32 script_op_415300_1(void) {
+s32 script_op_nop_415300_1(void) {
     g_script_data.pos += 1;
     return 1;
 }
@@ -751,7 +751,7 @@ s32 script_op_415300_2(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_2);
 #endif
 
-s32 script_op_415300_3(void) {
+s32 script_op_nop_415300_3(void) {
     g_script_data.pos += 1;
     return 1;
 }
@@ -849,7 +849,7 @@ s32 script_op_415300_13(void) {
     return 1;
 }
 
-s32 script_op_415300_14(void) {
+s32 script_op_nop_415300_14(void) {
     return 1;
 }
 
@@ -917,7 +917,7 @@ s32 script_op_415300_17(void) {
     return 1;
 }
 
-s32 script_op_415300_18(void) {
+s32 script_op_nop_415300_18(void) {
     return 1;
 }
 

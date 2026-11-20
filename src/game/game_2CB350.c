@@ -141,21 +141,21 @@ void actor_set_flags(UnkActor *actor, s32 value, s8 arg);
 void actor_set_alpha(UnkActor *actor, u8 arg1, s32 arg2, s32 arg3);
 
 s32 script_op_jump_if_selected(void); s32 script_op_jump_on_cursor(void); s32 script_op_markers_release(void); s32 script_op_select_actor(void);
-s32 script_op_board(void); s32 script_op_415540_0(void); s32 script_op_board_show(void); s32 script_op_board_slot_show(void);
+s32 script_op_board(void); s32 script_op_nop_415540_0(void); s32 script_op_board_show(void); s32 script_op_board_slot_show(void);
 s32 script_op_board_entry_load(void); s32 script_op_board_load(void); s32 script_op_board_parts_load(void); s32 script_op_415540_6(void);
 s32 script_op_board_slots_link(void); s32 script_op_415540_8(void); s32 script_op_415540_9(void); s32 script_op_415540_10(void);
-s32 script_op_415540_11(void); s32 script_op_board_fill_cells(void); s32 script_op_415540_13(void); s32 script_op_415540_14(void);
-s32 script_op_415540_15(void); s32 script_op_board_new_ref(void); s32 script_op_board_highlight_clear(void); s32 script_op_415540_18(void);
-s32 script_op_board_slot_wait(void); s32 script_op_board_clear(void); s32 script_op_415540_21(void); s32 script_op_415540_22(void);
-s32 script_op_fog_off(void); s32 script_op_415540_24(void); s32 script_op_board_cell_effect(void); s32 script_op_board_set_color(void);
+s32 script_op_415540_11(void); s32 script_op_board_fill_cells(void); s32 script_op_nop_415540_13(void); s32 script_op_nop_415540_14(void);
+s32 script_op_nop_415540_15(void); s32 script_op_board_new_ref(void); s32 script_op_board_highlight_clear(void); s32 script_op_nop_415540_18(void);
+s32 script_op_board_slot_wait(void); s32 script_op_board_clear(void); s32 script_op_nop_415540_21(void); s32 script_op_nop_415540_22(void);
+s32 script_op_fog_off(void); s32 script_op_nop_415540_24(void); s32 script_op_board_cell_effect(void); s32 script_op_board_set_color(void);
 s32 script_op_board_set_alpha(void); s32 script_op_415540_28(void); s32 script_op_board_flagged_alpha(void); s32 script_op_board_show_part(void);
 s32 script_op_board_slots_show_part(void); s32 script_op_board_slots_move(void); s32 script_op_board_slots_set_color(void); s32 script_op_board_slots_set_alpha(void);
-s32 script_op_415540_35(void); s32 script_op_415540_36(void); s32 script_op_board_apply_size(void); s32 script_op_415540_38(void);
+s32 script_op_nop_415540_35(void); s32 script_op_nop_415540_36(void); s32 script_op_board_apply_size(void); s32 script_op_nop_415540_38(void);
 s32 script_op_board_highlight(void); s32 script_op_board_set_grid(void); s32 script_op_415540_41(void); s32 script_op_board_slot_clip(void);
 s32 script_op_board_slot_add_cells(void); s32 script_op_actor(void); s32 script_op_actor_add(void); s32 script_op_actor_place(void);
 s32 script_op_actor_show(void); s32 script_op_actor_snap_to_cell(void); s32 script_op_actor_state(void); s32 script_op_actor_wait(void);
 s32 script_op_actor_set_flags(void); s32 script_op_actor_remove(void); s32 script_op_actor_track_run(void); s32 script_op_4155F0_9(void);
-s32 script_op_4155F0_10(void); s32 script_op_4155F0_11(void); s32 script_op_actor_set_alpha(void);
+s32 script_op_nop_4155F0_10(void); s32 script_op_nop_4155F0_11(void); s32 script_op_actor_set_alpha(void);
 
 }
 
@@ -245,7 +245,7 @@ s32 script_op_board(void) {
     return jtbl_00415540[g_script_data.args[0]]();
 }
 
-s32 script_op_415540_0(void) {
+s32 script_op_nop_415540_0(void) {
     return 1;
 }
 
@@ -490,15 +490,15 @@ s32 script_op_board_fill_cells(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_fill_cells);
 #endif
 
-s32 script_op_415540_13(void) {
+s32 script_op_nop_415540_13(void) {
     return 1;
 }
 
-s32 script_op_415540_14(void) {
+s32 script_op_nop_415540_14(void) {
     return 1;
 }
 
-s32 script_op_415540_15(void) {
+s32 script_op_nop_415540_15(void) {
     return 1;
 }
 
@@ -544,7 +544,7 @@ s32 script_op_board_highlight_clear(void) {
     return 1;
 }
 
-s32 script_op_415540_18(void) {
+s32 script_op_nop_415540_18(void) {
     return 1;
 }
 
@@ -572,12 +572,12 @@ s32 script_op_board_clear(void) {
 }
 
 /* Skips a 1-byte operand and does nothing else. */
-s32 script_op_415540_21(void) {
+s32 script_op_nop_415540_21(void) {
     g_script_data.pos += 1;
     return 1;
 }
 
-s32 script_op_415540_22(void) {
+s32 script_op_nop_415540_22(void) {
     return 1;
 }
 
@@ -597,7 +597,7 @@ s32 script_op_fog_off(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_fog_off);
 #endif
 
-s32 script_op_415540_24(void) {
+s32 script_op_nop_415540_24(void) {
     return 1;
 }
 
@@ -846,13 +846,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slots_set_alpha
 #endif
 
 /* Skips a 5-byte operand and does nothing else. */
-s32 script_op_415540_35(void) {
+s32 script_op_nop_415540_35(void) {
     g_script_data.pos += 5;
     return 1;
 }
 
 /* Skips a 1-byte operand and does nothing else. */
-s32 script_op_415540_36(void) {
+s32 script_op_nop_415540_36(void) {
     g_script_data.pos += 1;
     return 1;
 }
@@ -885,7 +885,7 @@ s32 script_op_board_apply_size(void) {
 }
 
 /* Skips an 8-byte operand and does nothing else. */
-s32 script_op_415540_38(void) {
+s32 script_op_nop_415540_38(void) {
     g_script_data.pos += 8;
     return 1;
 }
@@ -1373,11 +1373,11 @@ s32 script_op_4155F0_9(void) {
     return 1;
 }
 
-s32 script_op_4155F0_10(void) {
+s32 script_op_nop_4155F0_10(void) {
     return 1;
 }
 
-s32 script_op_4155F0_11(void) {
+s32 script_op_nop_4155F0_11(void) {
     return 1;
 }
 

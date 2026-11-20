@@ -95,10 +95,10 @@ void card_save_reset(void);
 void card_play_time_reset(void);
 s32 func_002E7D50(void);
 s32 script_op_415ED0_0(void);
-s32 script_op_415ED0_1(void);
-s32 script_op_415ED0_2(void);
+s32 script_op_nop_415ED0_1(void);
+s32 script_op_nop_415ED0_2(void);
 s32 func_002E8AE0(void);
-s32 script_op_415F70_2(void);
+s32 script_op_nop_415F70_2(void);
 s32 script_op_card_save_reset(void);
 void card_buffer_free(void);
 s32 card_queue(s32 cmd, s32 arg);
@@ -111,7 +111,7 @@ s32 script_op_play_time_reset(void);
  * assembly; it links from C once this unit's .rodata is split. */
 /* Calls the handler for the current state (g_script_subop). */
 s32 func_002E7D50(void) {
-    s32 (*handlers[3])(void) = { script_op_415ED0_0, script_op_415ED0_1, script_op_415ED0_2 };
+    s32 (*handlers[3])(void) = { script_op_415ED0_0, script_op_nop_415ED0_1, script_op_nop_415ED0_2 };
 
     return handlers[g_script_data.args[0]]();
 }
@@ -121,12 +121,12 @@ s32 script_op_415ED0_0(void) {
     return 1;
 }
 
-s32 script_op_415ED0_1(void) {
+s32 script_op_nop_415ED0_1(void) {
     g_script_data.pos++;
     return 1;
 }
 
-s32 script_op_415ED0_2(void) {
+s32 script_op_nop_415ED0_2(void) {
     return 1;
 }
 
@@ -337,11 +337,11 @@ extern "C" s32 script_op_actor_create(void) {
     return 1;
 }
 
-extern "C" s32 func_002E91B0(void) {
+extern "C" s32 script_op_nop_4158F0_249(void) {
     return 1;
 }
 
-extern "C" s32 func_002E91C0(void) {
+extern "C" s32 script_op_nop_4158F0_250(void) {
     return 1;
 }
 
@@ -353,19 +353,19 @@ extern "C" s32 func_002E91D0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_0);
 
-extern "C" s32 script_op_415F10_1(void) {
+extern "C" s32 script_op_stall_415F10_1(void) {
     return 0x80;
 }
 
-extern "C" s32 script_op_415F10_2(void) {
+extern "C" s32 script_op_stall_415F10_2(void) {
     return 0x80;
 }
 
-extern "C" s32 script_op_415F10_3(void) {
+extern "C" s32 script_op_nop_415F10_3(void) {
     return 1;
 }
 
-extern "C" s32 script_op_415F10_4(void) {
+extern "C" s32 script_op_nop_415F10_4(void) {
     return 1;
 }
 
@@ -734,7 +734,7 @@ UnkPlaceVec::UnkPlaceVec(const UnkPlaceVec &o) : x(o.x), y(o.y), z(o.z), w(o.w) 
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_16);
 
-extern "C" s32 script_op_415F10_17(void) {
+extern "C" s32 script_op_nop_415F10_17(void) {
     return 1;
 }
 
@@ -755,7 +755,7 @@ void flag_set_number(u16 first, u16 count, u16 value);
 s32 flag_get_number(u16 first, u16 count);
 }
 
-extern "C" s32 script_op_415F10_19(void) {
+extern "C" s32 script_op_nop_415F10_19(void) {
     return 1;
 }
 
@@ -786,11 +786,11 @@ extern u8 D_00490CE8[];
 
 }
 extern "C" s32 func_002F1610(void);
-extern "C" s32 script_op_415F70_1(void);
+extern "C" s32 script_op_nop_415F70_1(void);
 
 /* Calls the handler for the current state (g_script_subop). */
 extern "C" s32 func_002F15C0(void) {
-    s32 (*handlers[3])(void) = { func_002F1610, script_op_415F70_1, script_op_415F70_2 };
+    s32 (*handlers[3])(void) = { func_002F1610, script_op_nop_415F70_1, script_op_nop_415F70_2 };
 
     return handlers[g_script_data.args[0]]();
 }
@@ -799,11 +799,11 @@ extern "C" s32 func_002F1610(void) {
     return 1;
 }
 
-extern "C" s32 script_op_415F70_1(void) {
+extern "C" s32 script_op_nop_415F70_1(void) {
     return 1;
 }
 
-s32 script_op_415F70_2(void) {
+s32 script_op_nop_415F70_2(void) {
     g_script_data.pos++;
     return 1;
 }
@@ -1683,7 +1683,7 @@ extern "C" s32 script_op_card_close(void) {
     return 0x81;
 }
 
-extern "C" s32 script_op_415F80_9(void) {
+extern "C" s32 script_op_stall_415F80_9(void) {
     return 0x80;
 }
 
@@ -2229,4 +2229,4 @@ extern "C" s32 script_op_415F80_30(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", func_002F57F0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_var);

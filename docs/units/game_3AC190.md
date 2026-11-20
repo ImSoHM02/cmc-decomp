@@ -22,8 +22,8 @@ The functions that other units call, most callers first. Functions reached only 
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
-- `jtbl_00424590`: 21 functions, [`script_op_hit_waits_clear`](#script_op_hit_waits_clear) to [`script_op_424590_20`](#script_op_424590_20)
-- `jtbl_004243C0`: 11 functions, [`script_op_4243C0_69`](#script_op_4243c0_69) to [`script_op_4243C0_79`](#script_op_4243c0_79)
+- `jtbl_00424590`: 21 functions, [`script_op_hit_waits_clear`](#script_op_hit_waits_clear) to [`script_op_nop_424590_20`](#script_op_nop_424590_20)
+- `jtbl_004243C0`: 11 functions, [`script_op_nop_4243C0_69`](#script_op_nop_4243c0_69) to [`script_op_nop_4243C0_79`](#script_op_nop_4243c0_79)
 - `jtbl_00424610`: 11 functions, [`script_op_hit_areas_init`](#script_op_hit_areas_init) to [`script_op_hit_area_move_stage_id`](#script_op_hit_area_move_stage_id)
 - `jtbl_00424640`: 5 functions, [`script_op_board_cam_zoom`](#script_op_board_cam_zoom) to [`script_op_board_cam_mode_restore`](#script_op_board_cam_mode_restore)
 - `jtbl_00424660`: 5 functions, [`script_op_attack_test_setup`](#script_op_attack_test_setup) to [`script_op_exp_commit`](#script_op_exp_commit)
@@ -79,7 +79,7 @@ Not named yet (5): `D_00423AC0`, `jtbl_00424590`, `jtbl_00424610`, `jtbl_0042464
 
 In address order. State: C (compiled; the build's byte check covers it), guarded (a C draft behind `NON_MATCHING`, the assembly is linked) or assembly. Calls and callers are those inside this unit; calls to other units are counted.
 
-### `script_op_4243C0_69`
+### `script_op_nop_4243C0_69`
 
 `0x3AC190`, 16 bytes, C.
 
@@ -87,7 +87,7 @@ Script opcode with no effect: returns 1 (done).
 
 Listed in `jtbl_004243C0`.
 
-### `script_op_4243C0_70`
+### `script_op_nop_4243C0_70`
 
 `0x3AC1A0`, 16 bytes, C.
 
@@ -95,7 +95,7 @@ Script opcode with no effect: returns 1 (done).
 
 Listed in `jtbl_004243C0`.
 
-### `script_op_4243C0_71`
+### `script_op_nop_4243C0_71`
 
 `0x3AC1B0`, 16 bytes, C.
 
@@ -157,7 +157,7 @@ Script opcode on the board's timers: with op[0] clear, clears g_cell_bonus and g
 
 Listed in `jtbl_004243C0`. Calls in other units [`board_timer_step`](game_3654B0.md#board_timer_step).
 
-### `script_op_4243C0_79`
+### `script_op_nop_4243C0_79`
 
 `0x3AD4D0`, 16 bytes, C.
 
@@ -237,79 +237,79 @@ Script opcode: hits the selected actor D_00503230.selected with a stack actor of
 
 Listed in `jtbl_00424590`. Calls in other units [`__ct__12UnkActorBaseFv`](game_2D2310.md#__ct__12unkactorbasefv), [`battle_attack_calc`](game_32B1C0.md#battle_attack_calc), [`__ct__7IntListFv`](game_341B00.md#__ct__7intlistfv), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv), [`actor_set_card`](game_38C400.md#actor_set_card).
 
-### `script_op_424590_8`
+### `script_op_nop_424590_8`
 
 `0x3ADED0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_9`
+### `script_op_nop_424590_9`
 
 `0x3ADEE0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_10`
+### `script_op_nop_424590_10`
 
 `0x3ADEF0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_11`
+### `script_op_nop_424590_11`
 
 `0x3ADF00`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_12`
+### `script_op_nop_424590_12`
 
 `0x3ADF10`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_13`
+### `script_op_nop_424590_13`
 
 `0x3ADF20`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_14`
+### `script_op_nop_424590_14`
 
 `0x3ADF30`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_15`
+### `script_op_nop_424590_15`
 
 `0x3ADF40`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_16`
+### `script_op_nop_424590_16`
 
 `0x3ADF50`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_17`
+### `script_op_nop_424590_17`
 
 `0x3ADF60`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_18`
+### `script_op_nop_424590_18`
 
 `0x3ADF70`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_19`
+### `script_op_nop_424590_19`
 
 `0x3ADF80`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424590`.
 
-### `script_op_424590_20`
+### `script_op_nop_424590_20`
 
 `0x3ADF90`, 16 bytes, C; no comment yet.
 

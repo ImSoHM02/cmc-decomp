@@ -14,14 +14,14 @@ No function of this unit is called directly from another unit.
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
-- `jtbl_00416200`: 16 functions, [`script_op_msg_load_group`](#script_op_msg_load_group) to [`script_op_416200_15`](#script_op_416200_15)
-- `jtbl_00416280`: 16 functions, [`script_op_textbuf_clear`](#script_op_textbuf_clear) to [`script_op_416280_15`](#script_op_416280_15)
+- `jtbl_00416200`: 16 functions, [`script_op_msg_load_group`](#script_op_msg_load_group) to [`script_op_nop_416200_15`](#script_op_nop_416200_15)
+- `jtbl_00416280`: 16 functions, [`script_op_textbuf_clear`](#script_op_textbuf_clear) to [`script_op_nop_416280_15`](#script_op_nop_416280_15)
 - `D_00416240`: 8 functions, [`script_op_side_setup`](#script_op_side_setup) to [`script_op_416240_7`](#script_op_416240_7)
 - `jtbl_004162D0`: 8 functions, [`script_op_scene_light_fade`](#script_op_scene_light_fade) to [`script_op_scene_objects_reload`](#script_op_scene_objects_reload)
 - `g_script_ops`: 6 functions, [`script_op_msg`](#script_op_msg) to [`script_op_scene`](#script_op_scene)
 - `D_00416260`: 6 functions, [`script_op_choice`](#script_op_choice) to [`script_op_timer_set_random`](#script_op_timer_set_random)
 - `jtbl_004162C0`: 3 functions, [`script_op_4162C0_0`](#script_op_4162c0_0) to [`script_op_4162C0_2`](#script_op_4162c0_2)
-- `jtbl_00416100`: [`script_op_416100_63`](#script_op_416100_63)
+- `jtbl_00416100`: [`script_op_nop_416100_63`](#script_op_nop_416100_63)
 
 ## Types
 
@@ -64,7 +64,7 @@ Not named yet (11): `D_00486672`, `D_00486676`, `D_00486678`, `D_004867CA`, `D_0
 
 In address order. State: C (compiled; the build's byte check covers it), guarded (a C draft behind `NON_MATCHING`, the assembly is linked) or assembly. Calls and callers are those inside this unit; calls to other units are counted.
 
-### `script_op_416100_63`
+### `script_op_nop_416100_63`
 
 `0x2F9AF0`, 16 bytes, C; no comment yet.
 
@@ -148,31 +148,31 @@ Frees message page op[0] of the battle message table, the one script_op_msg_load
 
 Listed in `jtbl_00416200`. Calls in other units [`msg_group_free`](game_30A050.md#msg_group_free).
 
-### `script_op_416200_9`
+### `script_op_nop_416200_9`
 
 `0x2FA490`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416200`.
 
-### `script_op_416200_10`
+### `script_op_nop_416200_10`
 
 `0x2FA4A0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416200`.
 
-### `script_op_416200_11`
+### `script_op_nop_416200_11`
 
 `0x2FA4B0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416200`.
 
-### `script_op_416200_12`
+### `script_op_nop_416200_12`
 
 `0x2FA4C0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416200`.
 
-### `script_op_416200_13`
+### `script_op_nop_416200_13`
 
 `0x2FA4D0`, 16 bytes, C; no comment yet.
 
@@ -186,7 +186,7 @@ Multi-step opcode (step D_0048FD90): waits until panel op[0]'s current character
 
 Listed in `jtbl_00416200`. Calls in other units [`flag_clear`](game_317E20.md#flag_clear).
 
-### `script_op_416200_15`
+### `script_op_nop_416200_15`
 
 `0x2FA6B0`, 32 bytes, C.
 
@@ -362,25 +362,25 @@ Sets bit 1 of object op[0]'s flags. Returns 1.
 
 Listed in `jtbl_00416280`.
 
-### `script_op_416280_4`
+### `script_op_nop_416280_4`
 
 `0x2FB830`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416280`.
 
-### `script_op_416280_5`
+### `script_op_nop_416280_5`
 
 `0x2FB840`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416280`.
 
-### `script_op_416280_6`
+### `script_op_nop_416280_6`
 
 `0x2FB850`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416280`.
 
-### `script_op_416280_7`
+### `script_op_nop_416280_7`
 
 `0x2FB860`, 16 bytes, C; no comment yet.
 
@@ -406,31 +406,31 @@ Listed in `jtbl_00416280`. Calls in other units `operator_new` (Alchemy), [`msg_
 
 Listed in `jtbl_00416280`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_put_u32`](game_30A050.md#msg_buf_put_u32).
 
-### `script_op_416280_11`
+### `script_op_nop_416280_11`
 
 `0x2FBAD0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416280`.
 
-### `script_op_416280_12`
+### `script_op_nop_416280_12`
 
 `0x2FBAE0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416280`.
 
-### `script_op_416280_13`
+### `script_op_nop_416280_13`
 
 `0x2FBAF0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416280`.
 
-### `script_op_416280_14`
+### `script_op_nop_416280_14`
 
 `0x2FBB00`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00416280`.
 
-### `script_op_416280_15`
+### `script_op_nop_416280_15`
 
 `0x2FBB10`, 16 bytes, C; no comment yet.
 
@@ -494,13 +494,13 @@ Sets the scene's light 7 colour to op[1..4] over op[5..6] frames; op[0] picks th
 
 Listed in `jtbl_004162D0`. Calls in other units [`light_set_color`](game_31DE60.md#light_set_color).
 
-### `script_op_4162D0_3`
+### `script_op_nop_4162D0_3`
 
 `0x2FBEE0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004162D0`.
 
-### `script_op_4162D0_4`
+### `script_op_nop_4162D0_4`
 
 `0x2FBEF0`, 32 bytes, C.
 
@@ -508,7 +508,7 @@ Steps over nine operand bytes and does nothing else. Returns 1.
 
 Listed in `jtbl_004162D0`.
 
-### `script_op_4162D0_5`
+### `script_op_nop_4162D0_5`
 
 `0x2FBF10`, 32 bytes, C.
 

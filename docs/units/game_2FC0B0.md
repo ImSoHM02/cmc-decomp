@@ -121,7 +121,7 @@ Screen light opcode: sets light code[2]'s blend bits to (code[3] + 1) << 29 (lig
 
 Listed in `jtbl_004162D0`. Calls in other units [`light_set_blend`](game_31DE60.md#light_set_blend).
 
-### `script_op_4162D0_13`
+### `script_op_nop_4162D0_13`
 
 `0x2FC3B0`, 32 bytes, C.
 
@@ -157,7 +157,7 @@ Listed in `jtbl_004162D0`. Calls in other units [`func_002AA630`](game_2A7270.md
 
 Listed in `jtbl_004162D0`. Calls in other units [`sprite_animate_corner_color`](game_31DE60.md#sprite_animate_corner_color).
 
-### `script_op_4162D0_18`
+### `script_op_nop_4162D0_18`
 
 `0x2FC740`, 16 bytes, C; no comment yet.
 
@@ -175,7 +175,7 @@ Listed in `jtbl_004162D0`. Calls in other units [`xform_scale_to`](game_2AFC10.m
 
 Listed in `jtbl_004162D0`. Calls in other units [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles).
 
-### `script_op_4162D0_21`
+### `script_op_nop_4162D0_21`
 
 `0x2FC930`, 16 bytes, C; no comment yet.
 

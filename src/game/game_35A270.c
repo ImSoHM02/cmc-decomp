@@ -20,12 +20,12 @@ void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 s32 func_0035A270(MsgBuf *pkt, MsgBuf *text);
 s32 func_0035A3A0(MsgBuf *pkt, MsgBuf *text);
-s32 func_0035A580(void);
-s32 func_0035A590(void);
-s32 func_0035A5A0(void);
-s32 func_0035A5B0(void);
-s32 func_0035A5C0(void);
-s32 func_0035A5D0(void);
+s32 script_op_nop_417200_154(void);
+s32 script_op_nop_417200_155(void);
+s32 script_op_nop_417200_156(void);
+s32 script_op_nop_417200_157(void);
+s32 script_op_nop_417200_158(void);
+s32 script_op_nop_417200_159(void);
 /* unit prototypes end */
 }
 
@@ -77,26 +77,26 @@ s32 func_0035A3A0(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
-s32 func_0035A580(void) {
+s32 script_op_nop_417200_154(void) {
     return 1;
 }
 
-s32 func_0035A590(void) {
+s32 script_op_nop_417200_155(void) {
     return 1;
 }
 
-s32 func_0035A5A0(void) {
+s32 script_op_nop_417200_156(void) {
     return 1;
 }
 
-s32 func_0035A5B0(void) {
+s32 script_op_nop_417200_157(void) {
     return 1;
 }
 
-s32 func_0035A5C0(void) {
+s32 script_op_nop_417200_158(void) {
     return 1;
 }
 
-s32 func_0035A5D0(void) {
+s32 script_op_nop_417200_159(void) {
     return 1;
 }

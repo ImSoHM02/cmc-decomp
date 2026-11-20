@@ -14,7 +14,7 @@ No function of this unit is called directly from another unit.
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
-- `jtbl_004410D0`: 50 functions, [`battle_script_begin`](#battle_script_begin) to [`script_op_4410D0_49`](#script_op_4410d0_49)
+- `jtbl_004410D0`: 50 functions, [`battle_script_begin`](#battle_script_begin) to [`script_op_nop_4410D0_49`](#script_op_nop_4410d0_49)
 - `g_script_ops`: 9 functions, [`script_op_pads`](#script_op_pads) to [`script_op_battle`](#script_op_battle)
 - `jtbl_00415DF0`: 3 functions, [`script_op_415DF0_0`](#script_op_415df0_0) to [`script_op_pads_set_flags`](#script_op_pads_set_flags)
 - `jtbl_00415E00`: [`script_op_vibrate_start`](#script_op_vibrate_start) and [`script_op_415E00_1`](#script_op_415e00_1)
@@ -262,7 +262,7 @@ Makes the current actor the selected one and clears bit 1 of its card byte 0x11;
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_12`
+### `script_op_nop_4410D0_12`
 
 `0x2E0A70`, 16 bytes, C; no comment yet.
 
@@ -292,19 +292,19 @@ Calls actor_restore_pose on the current actor; returns 1.
 
 Listed in `jtbl_004410D0`. Calls in other units [`actor_restore_pose`](game_3239B0.md#actor_restore_pose).
 
-### `script_op_4410D0_16`
+### `script_op_nop_4410D0_16`
 
 `0x2E0C50`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_17`
+### `script_op_nop_4410D0_17`
 
 `0x2E0C60`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_18`
+### `script_op_nop_4410D0_18`
 
 `0x2E0C70`, 16 bytes, C; no comment yet.
 
@@ -382,19 +382,19 @@ Sets bit 1 of the attack flags from an operand byte (which makes the opcodes use
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_28`
+### `script_op_nop_4410D0_28`
 
 `0x2E1300`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_29`
+### `script_op_nop_4410D0_29`
 
 `0x2E1310`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_30`
+### `script_op_stall_4410D0_30`
 
 `0x2E1320`, 16 bytes, C; no comment yet.
 
@@ -440,19 +440,19 @@ Jumps when bit 1 of the attack flags is set.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_36`
+### `script_op_nop_4410D0_36`
 
 `0x2E1560`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_37`
+### `script_op_nop_4410D0_37`
 
 `0x2E1570`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_38`
+### `script_op_nop_4410D0_38`
 
 `0x2E1580`, 16 bytes, C; no comment yet.
 
@@ -466,13 +466,13 @@ Jumps when op[3] (0xFF: the current actor) is the current actor D_00503230.curre
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_40`
+### `script_op_nop_4410D0_40`
 
 `0x2E1660`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_41`
+### `script_op_nop_4410D0_41`
 
 `0x2E1670`, 16 bytes, C; no comment yet.
 
@@ -486,19 +486,19 @@ Jumps when the actor an actor code names was hit: it is the target and the attac
 
 Listed in `jtbl_004410D0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4410D0_43`
+### `script_op_nop_4410D0_43`
 
 `0x2E17D0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_44`
+### `script_op_nop_4410D0_44`
 
 `0x2E17E0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_45`
+### `script_op_nop_4410D0_45`
 
 `0x2E17F0`, 16 bytes, C; no comment yet.
 
@@ -510,19 +510,19 @@ Listed in `jtbl_004410D0`.
 
 Listed in `D_004027B0`, `jtbl_004410D0`.
 
-### `script_op_4410D0_47`
+### `script_op_nop_4410D0_47`
 
 `0x2E1810`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_48`
+### `script_op_nop_4410D0_48`
 
 `0x2E1820`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_49`
+### `script_op_nop_4410D0_49`
 
 `0x2E1830`, 32 bytes, C.
 

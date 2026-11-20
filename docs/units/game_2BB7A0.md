@@ -17,7 +17,7 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 - `D_00415250`: 33 functions, [`script_op_anim2d_start`](#script_op_anim2d_start) to [`script_op_anim2d_wait_time`](#script_op_anim2d_wait_time)
 - `jtbl_00415300`: 20 functions, [`script_op_415300_0`](#script_op_415300_0) to [`script_op_cam_save`](#script_op_cam_save)
 - `jtbl_004152E0`: 4 functions, [`script_op_4152E0_0`](#script_op_4152e0_0) to [`script_op_4152E0_3`](#script_op_4152e0_3)
-- `jtbl_004152F0`: 4 functions, [`script_op_4152F0_0`](#script_op_4152f0_0) to [`script_op_4152F0_3`](#script_op_4152f0_3)
+- `jtbl_004152F0`: 4 functions, [`script_op_nop_4152F0_0`](#script_op_nop_4152f0_0) to [`script_op_nop_4152F0_3`](#script_op_nop_4152f0_3)
 - `g_script_ops`: 3 functions, [`func_002BD3B0`](#func_002bd3b0) to [`script_op_camera`](#script_op_camera)
 
 ## Types
@@ -77,19 +77,19 @@ Sets (op[1] != 0) or clears flag 2 of animation op[0] through func_00373860.
 
 Listed in `D_00415250`. Calls in other units [`func_00373860`](game_373860.md#func_00373860).
 
-### `script_op_415250_5`
+### `script_op_nop_415250_5`
 
 `0x2BB970`, 16 bytes, C; no comment yet.
 
 Listed in `D_00415250`.
 
-### `script_op_415250_6`
+### `script_op_nop_415250_6`
 
 `0x2BB980`, 16 bytes, C; no comment yet.
 
 Listed in `D_00415250`.
 
-### `script_op_415250_7`
+### `script_op_nop_415250_7`
 
 `0x2BB990`, 16 bytes, C; no comment yet.
 
@@ -167,7 +167,7 @@ Detaches 2D animation item op[0] from its parent: clears the link that script_op
 
 Listed in `D_00415250`.
 
-### `script_op_415250_18`
+### `script_op_nop_415250_18`
 
 `0x2BC250`, 32 bytes, C; no comment yet.
 
@@ -201,7 +201,7 @@ Listed in `D_00415250`. Calls in other units [`colornode_set_color`](game_31DE60
 
 Listed in `D_00415250`. Calls in other units [`func_00375A80`](game_373860.md#func_00375a80).
 
-### `script_op_415250_23`
+### `script_op_nop_415250_23`
 
 `0x2BCB30`, 16 bytes, C; no comment yet.
 
@@ -251,13 +251,13 @@ Gives resource op[1] of animation op[0] an existing g_layer2d unit or image obje
 
 Listed in `D_00415250`. Calls in other units [`layer2d_find_slot_by_model_id`](game_31DE60.md#layer2d_find_slot_by_model_id), [`func_00340270`](game_33D360.md#func_00340270).
 
-### `script_op_415250_30`
+### `script_op_nop_415250_30`
 
 `0x2BD020`, 16 bytes, C; no comment yet.
 
 Listed in `D_00415250`.
 
-### `script_op_415250_31`
+### `script_op_nop_415250_31`
 
 `0x2BD030`, 16 bytes, C; no comment yet.
 
@@ -323,25 +323,25 @@ Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`fil
 
 Listed in `g_script_ops`.
 
-### `script_op_4152F0_0`
+### `script_op_nop_4152F0_0`
 
 `0x2BE1C0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004152F0`.
 
-### `script_op_4152F0_1`
+### `script_op_nop_4152F0_1`
 
 `0x2BE1D0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004152F0`.
 
-### `script_op_4152F0_2`
+### `script_op_nop_4152F0_2`
 
 `0x2BE1E0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004152F0`.
 
-### `script_op_4152F0_3`
+### `script_op_nop_4152F0_3`
 
 `0x2BE1F0`, 16 bytes, C; no comment yet.
 
@@ -359,7 +359,7 @@ Listed in `g_script_ops`.
 
 Listed in `jtbl_00415300`. Calls in other units [`camera_set_state`](game_36DCC0.md#camera_set_state).
 
-### `script_op_415300_1`
+### `script_op_nop_415300_1`
 
 `0x2BE2D0`, 32 bytes, C; no comment yet.
 
@@ -371,7 +371,7 @@ Listed in `jtbl_00415300`.
 
 Listed in `jtbl_00415300`. Calls in other units [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_move_target`](game_2AFC10.md#cam_move_target), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`camera_set_state`](game_36DCC0.md#camera_set_state).
 
-### `script_op_415300_3`
+### `script_op_nop_415300_3`
 
 `0x2BE500`, 32 bytes, C; no comment yet.
 
@@ -437,7 +437,7 @@ Listed in `jtbl_00415300`.
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_14`
+### `script_op_nop_415300_14`
 
 `0x2BF750`, 16 bytes, C; no comment yet.
 
@@ -461,7 +461,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_set_state`](game_36DCC0
 
 Listed in `jtbl_00415300`. Calls in other units [`cam_anim_play`](game_3654B0.md#cam_anim_play).
 
-### `script_op_415300_18`
+### `script_op_nop_415300_18`
 
 `0x2BFA00`, 16 bytes, C; no comment yet.
 

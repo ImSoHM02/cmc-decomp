@@ -43,9 +43,9 @@ void layer2d_text_remove(s32 index);
 s32 script_op_anim2d_start(void);
 s32 script_op_415250_3(void);
 s32 script_op_anim2d_enable(void);
-s32 script_op_415250_5(void);
-s32 script_op_415250_6(void);
-s32 script_op_415250_7(void);
+s32 script_op_nop_415250_5(void);
+s32 script_op_nop_415250_6(void);
+s32 script_op_nop_415250_7(void);
 s32 script_op_415250_8(void);
 s32 script_op_anim2d_move(void);
 s32 script_op_anim2d_scale(void);
@@ -56,20 +56,20 @@ s32 script_op_415250_14(void);
 s32 script_op_anim2d_move_to_actor(void);
 s32 script_op_anim2d_set_parent(void);
 s32 script_op_anim2d_clear_parent(void);
-s32 script_op_415250_18(void);
+s32 script_op_nop_415250_18(void);
 s32 script_op_415250_19(void);
 s32 script_op_anim2d_set_speed(void);
 s32 script_op_anim2d_fade_color(void);
 s32 script_op_415250_22(void);
-s32 script_op_415250_23(void);
+s32 script_op_nop_415250_23(void);
 s32 script_op_anim2d_set_var(void);
 s32 script_op_anim2d_test_var_jump(void);
 s32 script_op_anim2d_wait_var(void);
 s32 script_op_415250_27(void);
 s32 script_op_415250_28(void);
 s32 script_op_anim2d_borrow_object(void);
-s32 script_op_415250_30(void);
-s32 script_op_415250_31(void);
+s32 script_op_nop_415250_30(void);
+s32 script_op_nop_415250_31(void);
 s32 script_op_anim2d_exists_jump(void);
 s32 script_op_anim2d_test_time_jump(void);
 s32 script_op_anim2d_wait_time(void);
@@ -128,14 +128,14 @@ s32 script_op_layer2d(void); s32 script_op_layer2d_load(void); s32 script_op_lay
 s32 script_op_layer2d_load_range(void); s32 script_op_layer2d_free_range(void); s32 script_op_layer2d_setup(void); s32 script_op_layer2d_show(void);
 s32 script_op_layer2d_rotate(void); s32 script_op_layer2d_move(void); s32 script_op_layer2d_scale(void); s32 script_op_layer2d_fade_alpha(void);
 s32 script_op_layer2d_fade_color(void); s32 script_op_layer2d_set_record(void); s32 script_op_layer2d_set_key(void); s32 script_op_layer2d_set_layer(void);
-s32 script_op_layer2d_add_wave(void); s32 script_op_layer2d_set_text(void); s32 script_op_layer2d_clear_text(void); s32 script_op_415180_18(void);
-s32 script_op_415180_19(void); s32 script_op_layer2d_attach_image2d(void); s32 script_op_layer2d_copy_model(void); s32 script_op_layer2d_load_series(void);
-s32 script_op_layer2d_set_model_id(void); s32 script_op_layer2d_exists_jump(void); s32 script_op_415180_25(void); s32 script_op_layer2d_attach_stage_entry(void);
+s32 script_op_layer2d_add_wave(void); s32 script_op_layer2d_set_text(void); s32 script_op_layer2d_clear_text(void); s32 script_op_nop_415180_18(void);
+s32 script_op_nop_415180_19(void); s32 script_op_layer2d_attach_image2d(void); s32 script_op_layer2d_copy_model(void); s32 script_op_layer2d_load_series(void);
+s32 script_op_layer2d_set_model_id(void); s32 script_op_layer2d_exists_jump(void); s32 script_op_stall_415180_25(void); s32 script_op_layer2d_attach_stage_entry(void);
 s32 script_op_layer2d_detach(void); s32 script_op_image2d(void); s32 script_op_image2d_load(void); s32 script_op_image2d_free_range(void);
-s32 script_op_image2d_set_visible(void); s32 script_op_image2d_set_key(void); s32 script_op_image2d_set_level(void); s32 script_op_4151F0_5(void);
-s32 script_op_4151F0_6(void); s32 script_op_image2d_rotate(void); s32 script_op_image2d_move(void); s32 script_op_image2d_scale(void);
+s32 script_op_image2d_set_visible(void); s32 script_op_image2d_set_key(void); s32 script_op_image2d_set_level(void); s32 script_op_nop_4151F0_5(void);
+s32 script_op_nop_4151F0_6(void); s32 script_op_image2d_rotate(void); s32 script_op_image2d_move(void); s32 script_op_image2d_scale(void);
 s32 script_op_image2d_fade_color(void); s32 script_op_image2d_set_flags(void); s32 script_op_4151F0_12(void); s32 script_op_4151F0_13(void);
-s32 script_op_image2d_wait_animating(void); s32 script_op_4151F0_15(void); s32 script_op_image2d_set_script(void); s32 script_op_image2d_clear_script(void);
+s32 script_op_image2d_wait_animating(void); s32 script_op_nop_4151F0_15(void); s32 script_op_image2d_set_script(void); s32 script_op_image2d_clear_script(void);
 s32 script_op_movie(void); s32 script_op_movie_play(void); s32 script_op_anim2d(void); s32 script_op_anim2d_load(void);
 s32 script_op_anim2d_free(void);
 }
@@ -780,13 +780,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_clear_text);
 #endif
 
 /* Does nothing but skip two operand bytes. */
-s32 script_op_415180_18(void) {
+s32 script_op_nop_415180_18(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
 /* Does nothing but skip one operand byte. */
-s32 script_op_415180_19(void) {
+s32 script_op_nop_415180_19(void) {
     g_script_data.pos += 1;
     return 1;
 }
@@ -854,7 +854,7 @@ s32 script_op_layer2d_exists_jump(void) {
 }
 
 /* Always returns 0x80: the script stays on this opcode. */
-s32 script_op_415180_25(void) {
+s32 script_op_stall_415180_25(void) {
     return 0x80;
 }
 
@@ -938,11 +938,11 @@ s32 script_op_image2d_set_level(void) {
     return 1;
 }
 
-s32 script_op_4151F0_5(void) {
+s32 script_op_nop_4151F0_5(void) {
     return 1;
 }
 
-s32 script_op_4151F0_6(void) {
+s32 script_op_nop_4151F0_6(void) {
     return 1;
 }
 
@@ -1078,7 +1078,7 @@ s32 script_op_image2d_wait_animating(void) {
     return 1;
 }
 
-s32 script_op_4151F0_15(void) {
+s32 script_op_nop_4151F0_15(void) {
     return 1;
 }
 
@@ -1122,13 +1122,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_movie_play);
 s32 script_op_anim2d(void) {
     s32 (*steps[35])(void) = {
         script_op_anim2d_load, script_op_anim2d_free, script_op_anim2d_start, script_op_415250_3,
-        script_op_anim2d_enable, script_op_415250_5, script_op_415250_6, script_op_415250_7,
+        script_op_anim2d_enable, script_op_nop_415250_5, script_op_nop_415250_6, script_op_nop_415250_7,
         script_op_415250_8, script_op_anim2d_move, script_op_anim2d_scale, script_op_anim2d_rotate,
         script_op_415250_12, script_op_415250_13, script_op_415250_14, script_op_anim2d_move_to_actor,
-        script_op_anim2d_set_parent, script_op_anim2d_clear_parent, script_op_415250_18, script_op_415250_19,
-        script_op_anim2d_set_speed, script_op_anim2d_fade_color, script_op_415250_22, script_op_415250_23,
+        script_op_anim2d_set_parent, script_op_anim2d_clear_parent, script_op_nop_415250_18, script_op_415250_19,
+        script_op_anim2d_set_speed, script_op_anim2d_fade_color, script_op_415250_22, script_op_nop_415250_23,
         script_op_anim2d_set_var, script_op_anim2d_test_var_jump, script_op_anim2d_wait_var, script_op_415250_27,
-        script_op_415250_28, script_op_anim2d_borrow_object, script_op_415250_30, script_op_415250_31,
+        script_op_415250_28, script_op_anim2d_borrow_object, script_op_nop_415250_30, script_op_nop_415250_31,
         script_op_anim2d_exists_jump, script_op_anim2d_test_time_jump, script_op_anim2d_wait_time,
     };
     return steps[g_script_data.args[0]]();

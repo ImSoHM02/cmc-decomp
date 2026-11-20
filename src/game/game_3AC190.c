@@ -120,15 +120,15 @@ s32 hit_area_list_find_next(UnkPanelList *list, u8 a, s32 *out);
 s32 func_003A4EA0(UnkPanelList *list, u8 a, s32 *out);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_attack_test_setup(void);
-s32 script_op_4243C0_69(void); s32 script_op_4243C0_70(void); s32 script_op_4243C0_71(void); s32 script_op_4243C0_72(void);
+s32 script_op_nop_4243C0_69(void); s32 script_op_nop_4243C0_70(void); s32 script_op_nop_4243C0_71(void); s32 script_op_4243C0_72(void);
 s32 script_op_4243C0_73(void); s32 script_op_4243C0_74(void); s32 script_op_move_stage_id_random_cell(void); s32 script_op_4243C0_76(void);
-s32 script_op_4243C0_77(void); s32 script_op_board_timers_step(void); s32 script_op_4243C0_79(void); s32 script_op_scripted_hit(void);
+s32 script_op_4243C0_77(void); s32 script_op_board_timers_step(void); s32 script_op_nop_4243C0_79(void); s32 script_op_scripted_hit(void);
 s32 script_op_hit_waits_clear(void); s32 script_op_hit_wait_add(void); s32 script_op_hit_waits_join(void); s32 script_op_hit_waits_run(void);
 s32 script_op_hit_waits_mark(void); s32 script_op_hit_side_jump(void); s32 script_op_target_turn(void); s32 script_op_selected_hit(void);
-s32 script_op_424590_8(void); s32 script_op_424590_9(void); s32 script_op_424590_10(void); s32 script_op_424590_11(void);
-s32 script_op_424590_12(void); s32 script_op_424590_13(void); s32 script_op_424590_14(void); s32 script_op_424590_15(void);
-s32 script_op_424590_16(void); s32 script_op_424590_17(void); s32 script_op_424590_18(void); s32 script_op_424590_19(void);
-s32 script_op_424590_20(void); s32 script_op_hit_area(void); s32 script_op_hit_areas_init(void); s32 script_op_424610_1(void);
+s32 script_op_nop_424590_8(void); s32 script_op_nop_424590_9(void); s32 script_op_nop_424590_10(void); s32 script_op_nop_424590_11(void);
+s32 script_op_nop_424590_12(void); s32 script_op_nop_424590_13(void); s32 script_op_nop_424590_14(void); s32 script_op_nop_424590_15(void);
+s32 script_op_nop_424590_16(void); s32 script_op_nop_424590_17(void); s32 script_op_nop_424590_18(void); s32 script_op_nop_424590_19(void);
+s32 script_op_nop_424590_20(void); s32 script_op_hit_area(void); s32 script_op_hit_areas_init(void); s32 script_op_424610_1(void);
 s32 script_op_424610_2(void); s32 script_op_hit_area_jump_value(void); s32 script_op_hit_area_mask_actors(void); s32 script_op_424610_5(void);
 s32 script_op_panel_call(void); s32 script_op_hit_area_delete(void); s32 script_op_hit_area_select(void); s32 script_op_424610_9(void);
 s32 script_op_hit_area_move_stage_id(void); s32 func_003AE940(void); s32 board_marker_step(void); s32 script_op_board_cam(void);
@@ -140,17 +140,17 @@ s32 script_op_exp_jump_if_none(void); s32 script_op_exp_jump_if_below_100(void);
 }
 
 /* Script opcode with no effect: returns 1 (done). */
-s32 script_op_4243C0_69(void) {
+s32 script_op_nop_4243C0_69(void) {
     return 1;
 }
 
 /* Script opcode with no effect: returns 1 (done). */
-s32 script_op_4243C0_70(void) {
+s32 script_op_nop_4243C0_70(void) {
     return 1;
 }
 
 /* Script opcode with no effect: returns 1 (done). */
-s32 script_op_4243C0_71(void) {
+s32 script_op_nop_4243C0_71(void) {
     return 1;
 }
 
@@ -364,7 +364,7 @@ extern "C" s32 script_op_board_timers_step(void) {
 }
 
 /* Script opcode with no effect: returns 1 (done). */
-s32 script_op_4243C0_79(void) {
+s32 script_op_nop_4243C0_79(void) {
     return 1;
 }
 
@@ -612,55 +612,55 @@ s32 script_op_selected_hit(void) {
     return 1;
 }
 
-s32 script_op_424590_8(void) {
+s32 script_op_nop_424590_8(void) {
     return 1;
 }
 
-s32 script_op_424590_9(void) {
+s32 script_op_nop_424590_9(void) {
     return 1;
 }
 
-s32 script_op_424590_10(void) {
+s32 script_op_nop_424590_10(void) {
     return 1;
 }
 
-s32 script_op_424590_11(void) {
+s32 script_op_nop_424590_11(void) {
     return 1;
 }
 
-s32 script_op_424590_12(void) {
+s32 script_op_nop_424590_12(void) {
     return 1;
 }
 
-s32 script_op_424590_13(void) {
+s32 script_op_nop_424590_13(void) {
     return 1;
 }
 
-s32 script_op_424590_14(void) {
+s32 script_op_nop_424590_14(void) {
     return 1;
 }
 
-s32 script_op_424590_15(void) {
+s32 script_op_nop_424590_15(void) {
     return 1;
 }
 
-s32 script_op_424590_16(void) {
+s32 script_op_nop_424590_16(void) {
     return 1;
 }
 
-s32 script_op_424590_17(void) {
+s32 script_op_nop_424590_17(void) {
     return 1;
 }
 
-s32 script_op_424590_18(void) {
+s32 script_op_nop_424590_18(void) {
     return 1;
 }
 
-s32 script_op_424590_19(void) {
+s32 script_op_nop_424590_19(void) {
     return 1;
 }
 
-s32 script_op_424590_20(void) {
+s32 script_op_nop_424590_20(void) {
     return 1;
 }
 

@@ -189,19 +189,19 @@ void *memset(void *p, s32 value, u32 size);
 s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3);
 s32 func_0039BA60(s32 index);
 s32 func_0039BAB0(void);
-s32 script_op_424320_0(void);
-s32 script_op_424320_3(void);
-s32 script_op_424320_4(void);
+s32 script_op_nop_424320_0(void);
+s32 script_op_nop_424320_3(void);
+s32 script_op_nop_424320_4(void);
 s32 script_op_item_pick_reset(void);
-s32 script_op_424320_7(void);
-s32 script_op_424320_10(void);
-s32 script_op_424320_11(void);
-s32 script_op_424320_12(void);
-s32 script_op_424320_13(void);
-s32 script_op_424320_16(void);
-s32 script_op_424320_18(void);
+s32 script_op_nop_424320_7(void);
+s32 script_op_nop_424320_10(void);
+s32 script_op_nop_424320_11(void);
+s32 script_op_nop_424320_12(void);
+s32 script_op_nop_424320_13(void);
+s32 script_op_nop_424320_16(void);
+s32 script_op_nop_424320_18(void);
 s32 script_op_424320_21(void);
-s32 script_op_424320_24(void);
+s32 script_op_nop_424320_24(void);
 s32 script_op_return(void);
 void func_0039FDD0(void);
 s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y);
@@ -257,7 +257,7 @@ s32 func_0039BAB0(void) {
     return jtbl_00424320[g_script_data.args[0]]();
 }
 
-s32 script_op_424320_0(void) {
+s32 script_op_nop_424320_0(void) {
     return 1;
 }
 
@@ -370,11 +370,11 @@ s32 script_op_pad_edit_points(void) {
     return 0x80;
 }
 
-s32 script_op_424320_3(void) {
+s32 script_op_nop_424320_3(void) {
     return 1;
 }
 
-s32 script_op_424320_4(void) {
+s32 script_op_nop_424320_4(void) {
     return 1;
 }
 
@@ -444,7 +444,7 @@ s32 script_op_item_pick(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_item_pick);
 #endif
 
-s32 script_op_424320_7(void) {
+s32 script_op_nop_424320_7(void) {
     return 0x81;
 }
 
@@ -452,19 +452,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_8);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_9);
 
-s32 script_op_424320_10(void) {
+s32 script_op_nop_424320_10(void) {
     return 1;
 }
 
-s32 script_op_424320_11(void) {
+s32 script_op_nop_424320_11(void) {
     return 1;
 }
 
-s32 script_op_424320_12(void) {
+s32 script_op_nop_424320_12(void) {
     return 1;
 }
 
-s32 script_op_424320_13(void) {
+s32 script_op_nop_424320_13(void) {
     return 1;
 }
 
@@ -552,14 +552,14 @@ s32 script_op_424320_15(void) {
     return 1;
 }
 
-s32 script_op_424320_16(void) {
+s32 script_op_nop_424320_16(void) {
     return 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_17);
 
 /* Script opcode: steps over its one operand byte. Returns 1. */
-s32 script_op_424320_18(void) {
+s32 script_op_nop_424320_18(void) {
     g_script_data.pos++;
     return 1;
 }
@@ -714,7 +714,7 @@ s32 script_op_set_target_card(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_set_target_card);
 #endif
 
-s32 script_op_424320_24(void) {
+s32 script_op_nop_424320_24(void) {
     return 1;
 }
 

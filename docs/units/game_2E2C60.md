@@ -14,9 +14,9 @@ No function of this unit is called directly from another unit.
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
-- `jtbl_00415E10`: 25 functions, [`script_op_attack_setup`](#script_op_attack_setup) to [`script_op_415E10_24`](#script_op_415e10_24)
-- `jtbl_00415E80`: 20 functions, [`script_op_ai_turn`](#script_op_ai_turn) to [`script_op_415E80_19`](#script_op_415e80_19)
-- `jtbl_004410D0`: 14 functions, [`script_op_4410D0_114`](#script_op_4410d0_114) to [`script_op_count_live_actors`](#script_op_count_live_actors)
+- `jtbl_00415E10`: 25 functions, [`script_op_attack_setup`](#script_op_attack_setup) to [`script_op_nop_415E10_24`](#script_op_nop_415e10_24)
+- `jtbl_00415E80`: 20 functions, [`script_op_ai_turn`](#script_op_ai_turn) to [`script_op_nop_415E80_19`](#script_op_nop_415e80_19)
+- `jtbl_004410D0`: 14 functions, [`script_op_nop_4410D0_114`](#script_op_nop_4410d0_114) to [`script_op_count_live_actors`](#script_op_count_live_actors)
 - `g_script_ops`: 5 functions, [`script_op_attack`](#script_op_attack) to [`script_op_goto_if_flag_and_pad_held`](#script_op_goto_if_flag_and_pad_held)
 
 ## Types
@@ -49,7 +49,7 @@ Not named yet (30): `D_00490731`, `D_00490732`, `D_0049073A`, `D_00490742`, `D_0
 
 In address order. State: C (compiled; the build's byte check covers it), guarded (a C draft behind `NON_MATCHING`, the assembly is linked) or assembly. Calls and callers are those inside this unit; calls to other units are counted.
 
-### `script_op_4410D0_114`
+### `script_op_nop_4410D0_114`
 
 `0x2E2C60`, 16 bytes, C.
 
@@ -57,7 +57,7 @@ Empty battle opcode: returns 1.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_115`
+### `script_op_nop_4410D0_115`
 
 `0x2E2C70`, 32 bytes, C.
 
@@ -65,7 +65,7 @@ Battle opcode that only skips its one operand byte.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_116`
+### `script_op_nop_4410D0_116`
 
 `0x2E2C90`, 32 bytes, C.
 
@@ -97,43 +97,43 @@ The same as script_op_battle_sound_from_attacker with variant 1.
 
 Listed in `jtbl_004410D0`. Calls in other units [`flag_test`](game_317E20.md#flag_test).
 
-### `script_op_4410D0_120`
+### `script_op_nop_4410D0_120`
 
 `0x2E2EA0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_121`
+### `script_op_nop_4410D0_121`
 
 `0x2E2EB0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_122`
+### `script_op_nop_4410D0_122`
 
 `0x2E2EC0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_123`
+### `script_op_nop_4410D0_123`
 
 `0x2E2ED0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_124`
+### `script_op_nop_4410D0_124`
 
 `0x2E2EE0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_125`
+### `script_op_nop_4410D0_125`
 
 `0x2E2EF0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_126`
+### `script_op_nop_4410D0_126`
 
 `0x2E2F00`, 16 bytes, C; no comment yet.
 
@@ -163,7 +163,7 @@ Starts an attack: attacker actor code op[0] with attack index op[2], target op[1
 
 Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_states_reset`](game_3239B0.md#battle_attack_states_reset), [`func_0032D150`](game_32B1C0.md#func_0032d150), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_415E10_1`
+### `script_op_nop_415E10_1`
 
 `0x2E3150`, 16 bytes, C.
 
@@ -171,7 +171,7 @@ Empty attack opcode: returns 1.
 
 Listed in `jtbl_00415E10`.
 
-### `script_op_415E10_2`
+### `script_op_nop_415E10_2`
 
 `0x2E3160`, 16 bytes, C.
 
@@ -179,7 +179,7 @@ Empty attack opcode: returns 1.
 
 Listed in `jtbl_00415E10`.
 
-### `script_op_415E10_3`
+### `script_op_stall_415E10_3`
 
 `0x2E3170`, 16 bytes, C.
 
@@ -187,7 +187,7 @@ Attack opcode that stops the script for this frame (0x80) without moving on.
 
 Listed in `jtbl_00415E10`.
 
-### `script_op_415E10_4`
+### `script_op_nop_415E10_4`
 
 `0x2E3180`, 16 bytes, C.
 
@@ -195,7 +195,7 @@ Empty attack opcode: returns 1.
 
 Listed in `jtbl_00415E10`.
 
-### `script_op_415E10_5`
+### `script_op_nop_415E10_5`
 
 `0x2E3190`, 32 bytes, C.
 
@@ -259,7 +259,7 @@ Jumps by op[0..1] when bit 0 of the attack flags is set, else skips the two byte
 
 Listed in `jtbl_00415E10`.
 
-### `script_op_415E10_13`
+### `script_op_stall_415E10_13`
 
 `0x2E44A0`, 16 bytes, C.
 
@@ -275,7 +275,7 @@ Stops for this frame and moves on (0x81) when func_0032DE20 accepts the target's
 
 Listed in `jtbl_00415E10`. Calls in other units [`func_0032DE20`](game_32B1C0.md#func_0032de20).
 
-### `script_op_415E10_15`
+### `script_op_stall_415E10_15`
 
 `0x2E44F0`, 16 bytes, C.
 
@@ -283,7 +283,7 @@ Attack opcode that stops the script for this frame (0x80).
 
 Listed in `jtbl_00415E10`.
 
-### `script_op_415E10_16`
+### `script_op_stall_415E10_16`
 
 `0x2E4500`, 16 bytes, C.
 
@@ -291,7 +291,7 @@ Attack opcode that stops the script for this frame (0x80).
 
 Listed in `jtbl_00415E10`.
 
-### `script_op_415E10_17`
+### `script_op_stall_415E10_17`
 
 `0x2E4510`, 16 bytes, C.
 
@@ -299,7 +299,7 @@ Attack opcode that stops the script for this frame (0x80).
 
 Listed in `jtbl_00415E10`.
 
-### `script_op_415E10_18`
+### `script_op_stall_415E10_18`
 
 `0x2E4520`, 16 bytes, C.
 
@@ -315,7 +315,7 @@ Removes actor op[0] (0xFF: the target): at once when its card's owner is 3, othe
 
 Listed in `jtbl_00415E10`. Calls in other units [`snd_sound_play`](game_2FC0B0.md#snd_sound_play), [`actor_remove`](game_32B1C0.md#actor_remove).
 
-### `script_op_415E10_20`
+### `script_op_stall_415E10_20`
 
 `0x2E4670`, 16 bytes, C.
 
@@ -347,7 +347,7 @@ Jumps by op[0..1] when the attacker's attack missed (state word 0x0A zero or the
 
 Listed in `jtbl_00415E10`.
 
-### `script_op_415E10_24`
+### `script_op_nop_415E10_24`
 
 `0x2E4C80`, 32 bytes, C.
 
@@ -523,7 +523,7 @@ Sets the end order and value of actor op[0]'s first order list, or of its second
 
 Listed in `jtbl_00415E80`.
 
-### `script_op_415E80_19`
+### `script_op_nop_415E80_19`
 
 `0x2E7C00`, 16 bytes, C.
 

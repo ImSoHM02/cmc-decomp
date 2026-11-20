@@ -49,12 +49,12 @@ s32 script_op_marker(void);
 }
 
 /* Script opcode with no operands that does nothing; returns 1. */
-extern "C" s32 script_op_415410_12(void) {
+extern "C" s32 script_op_nop_415410_12(void) {
     return 1;
 }
 
 /* Script opcode that skips 0x13 bytes of operands unread; returns 1. */
-extern "C" s32 script_op_415410_13(void) {
+extern "C" s32 script_op_nop_415410_13(void) {
     g_script_data.pos += 0x13;
     return 1;
 }
@@ -89,29 +89,29 @@ extern "C" s32 script_op_light_direction(void) {
 }
 
 /* Script opcode that skips 0x17 bytes of operands unread; returns 1. */
-extern "C" s32 script_op_415410_15(void) {
+extern "C" s32 script_op_nop_415410_15(void) {
     g_script_data.pos += 0x17;
     return 1;
 }
 
-/* script_op_415410_16 to _20: empty opcodes that return 1. */
-extern "C" s32 script_op_415410_16(void) {
+/* script_op_nop_415410_16 to _20: empty opcodes that return 1. */
+extern "C" s32 script_op_nop_415410_16(void) {
     return 1;
 }
 
-extern "C" s32 script_op_415410_17(void) {
+extern "C" s32 script_op_nop_415410_17(void) {
     return 1;
 }
 
-extern "C" s32 script_op_415410_18(void) {
+extern "C" s32 script_op_nop_415410_18(void) {
     return 1;
 }
 
-extern "C" s32 script_op_415410_19(void) {
+extern "C" s32 script_op_nop_415410_19(void) {
     return 1;
 }
 
-extern "C" s32 script_op_415410_20(void) {
+extern "C" s32 script_op_nop_415410_20(void) {
     return 1;
 }
 
@@ -463,7 +463,7 @@ extern "C" s32 script_op_entry_track_run(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_pause);
 
 /* Empty opcode of the stage-entry table; returns 1. */
-extern "C" s32 script_op_415470_16(void) {
+extern "C" s32 script_op_nop_415470_16(void) {
     return 1;
 }
 
@@ -1030,7 +1030,7 @@ extern "C" s32 script_op_switch_on_cursor(void) {
 }
 
 /* Empty opcode of the marker table; returns 1. */
-extern "C" s32 script_op_415500_5(void) {
+extern "C" s32 script_op_nop_415500_5(void) {
     return 1;
 }
 
@@ -1100,7 +1100,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_marker_to_attacker);
 #endif
 
 /* Script opcode that skips one operand byte unread; returns 1. */
-extern "C" s32 script_op_415500_10(void) {
+extern "C" s32 script_op_nop_415500_10(void) {
     g_script_data.pos += 1;
     return 1;
 }

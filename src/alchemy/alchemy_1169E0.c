@@ -535,7 +535,7 @@ extern "C" igNamedPoolTable* D_00470AC8;
 extern "C" igNamedPoolTable* D_00470ACC[];
 /* The out-of-memory hook igMemoryPool::vfunc54 defers to when one is installed. */
 extern "C" bool (*D_00470A90)(igMemoryPool* pool, unsigned int size, int reason);
-extern "C" void func_0015D9B0(igMetaObject* meta, const char* name);
+extern "C" void ig_meta_object_set_name(igMetaObject* meta, const char* name);
 extern "C" int func_00167D90(int level, const char* message);
 /* The installed report handler, the report level and whether the level has been read. */
 extern "C" int (*D_003F0400)(int level, const char* message);
@@ -6545,19 +6545,19 @@ void igDependencyMetaField::vfunc28() {
     func_0012B170(_fieldList);
 }
 
-extern "C" void func_0015C570(igMetaField* field, igStringRef name);
+extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name);
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" char D_004288F8[];
 extern "C" char D_00428900[];
 extern "C" void func_0012B170(igObjectList* owner) {
     igMetaField* field = func_0011D500(func_001523F0());
-    func_0015C570(field, D_004288F8);
+    ig_meta_field_set_field_name(field, D_004288F8);
     field->_offset = 0;
     func_0015C6B0(field);
     func_00161B00(owner, field);
     igRef<igMetaField>::release(field);
     field = func_0011D500(func_001523F0());
-    func_0015C570(field, D_00428900);
+    ig_meta_field_set_field_name(field, D_00428900);
     field->_offset = 4;
     func_0015C6B0(field);
     func_00161B00(owner, field);
@@ -8547,12 +8547,12 @@ void igMemoryDescriptorMetaField::vfunc28() {
     func_001321B0(_fieldList);
 }
 
-extern "C" void func_0015C570(igMetaField* field, igStringRef name);
+extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name);
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" char D_004291F0[];
 extern "C" void func_001321B0(igObjectList* owner) {
     igMetaField* field = func_00117A90(func_001523F0());
-    func_0015C570(field, D_004291F0);
+    ig_meta_field_set_field_name(field, D_004291F0);
     field->_offset = 0;
     func_0015C6B0(field);
     func_00161B00(owner, field);
@@ -9534,7 +9534,7 @@ igArkCore::igArkCore() {
 
 extern "C" void func_00135010(igMetaObject** meta, const char* name) {
     *meta = func_00120590(NULL);
-    func_0015D9B0(*meta, name);
+    ig_meta_object_set_name(*meta, name);
 }
 
 /* (alch125) The object behind vtable 0x460A00 (slot 0x98 makes the ark core's arena pool) keeps
@@ -9542,7 +9542,7 @@ extern "C" void func_00135010(igMetaObject** meta, const char* name) {
 struct igNamedPoolRecord {
     igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
     char _name[0x80];
-    igMemoryPoolInfo* _object84; /* (alch128) passed to func_0015EC00 with the new name; the pool's info (alch387: func_00154A70 copies its fields) */
+    igMemoryPoolInfo* _object84; /* (alch128) passed to ig_named_object_set_name with the new name; the pool's info (alch387: func_00154A70 copies its fields) */
     unsigned int _flags88; /* (alch440) slot 0xC8 (func_001575E0) tests and clears bit 0 (frees the pool's block) and bit 1 (unmaps it through D_00470B60 slot 0x2C) */
     unsigned int _flags8C; /* bit 26: made on first lookup (func_00154050 calls slot 0xC4) */
 };
@@ -9646,16 +9646,16 @@ extern "C" void func_00135060(igArkCore* core) {
     D_00470AC8->vfuncA0();
     meta = func_00120590(NULL);
     igMetaObject::_Meta = meta;
-    func_0015D9B0(meta, D_00426DD0);
+    ig_meta_object_set_name(meta, D_00426DD0);
     meta = func_00120590(NULL);
     __internalObjectList::_Meta = meta;
-    func_0015D9B0(meta, D_00427600);
+    ig_meta_object_set_name(meta, D_00427600);
     meta = func_00120590(NULL);
     igObject::_Meta = meta;
-    func_0015D9B0(meta, D_00429880);
+    ig_meta_object_set_name(meta, D_00429880);
     meta = func_00120590(NULL);
     igMetaField::_Meta = meta;
-    func_0015D9B0(meta, D_00426FD0);
+    ig_meta_object_set_name(meta, D_00426FD0);
     func_00135010(&igBoolMetaField::_Meta, D_00428C40);
     func_00135010(&igCharMetaField::_Meta, D_00428BD0);
     func_00135010(&igShortMetaField::_Meta, D_00426800);
@@ -9793,7 +9793,7 @@ extern "C" void func_00167F50();
 extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value,
                              int defaultValue, int create);
 extern "C" igMemoryPool* func_00152170();
-extern "C" void func_0013FDF0(igEventTracker* tracker, int capacity);
+extern "C" void ig_event_tracker_set_capacity(igEventTracker* tracker, int capacity);
 extern "C" void func_001461B0();
 extern "C" int func_001670A0(igRegistry* registry);
 extern "C" igObject* func_00167080(igRegistry* registry, int index);
@@ -9807,8 +9807,8 @@ extern "C" const char* D_003EFFF0;
 extern "C" const char D_0042B208[];
 extern "C" const char* D_00470CA0;
 extern "C" int func_00165E70(igRegistry* registry, const char* name, int create);
-extern "C" void func_0016C4C0(igStringTable* table, int capacity);
-extern "C" void func_0016C4D0(igStringTable* table, int capacity);
+extern "C" void ig_string_table_set_capacity(igStringTable* table, int capacity);
+extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capacity);
 extern "C" void func_0016C4E0(igStringTable* table);
 extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name);
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory);
@@ -9873,7 +9873,7 @@ extern "C" void func_00135790(igArkCore* core) {
         core->_unknown44->vfunc84(core->_unknown44->vfuncA0());
         if (core->_unknown70 && core->_unknown71) {
             igEventTracker* tracker = igEventTracker::instantiateFromPool(func_00152170());
-            func_0013FDF0(tracker, 0x4000);
+            ig_event_tracker_set_capacity(tracker, 0x4000);
             tracker->vfunc54();
             core->_unknown44->vfunc150(tracker);
         }
@@ -9891,8 +9891,8 @@ extern "C" void func_00135790(igArkCore* core) {
         if (section != -1) {
             int count = func_001670A0(core->_registry);
             core->_unknown68 = igStringTable::instantiateFromPool(NULL);
-            func_0016C4C0(core->_unknown68, 0x200);
-            func_0016C4D0(core->_unknown68, 0x10);
+            ig_string_table_set_capacity(core->_unknown68, 0x200);
+            ig_string_table_set_hash_capacity(core->_unknown68, 0x10);
             func_0016C4E0(core->_unknown68);
             for (int i = 0; i < count; i++) {
                 igRegistryValue* value = (igRegistryValue*)func_00167080(core->_registry, i);
@@ -10066,7 +10066,7 @@ extern "C" void func_00136720(igArkCore* core) {
 }
 
 extern "C" void func_0014F3E0(void* block);
-/* Frees a meta object with its child, instance and field lists (func_0015D9B0 clears its name). */
+/* Frees a meta object with its child, instance and field lists (ig_meta_object_set_name clears its name). */
 extern "C" void func_00136800(igMetaObject* meta) {
     if (meta->_children) {
         func_0014F610(meta->_children->_data);
@@ -10076,7 +10076,7 @@ extern "C" void func_00136800(igMetaObject* meta) {
         func_0014F610(meta->_instances->_data);
         func_0014F3E0(meta->_instances);
     }
-    func_0015D9B0(meta, NULL);
+    ig_meta_object_set_name(meta, NULL);
     func_0014F610(meta->_metaFields->_data);
     func_0014F3E0(meta->_metaFields);
     func_0014F3E0(meta);
@@ -10094,7 +10094,7 @@ extern "C" void func_00136880(igMetaObject* meta, int start, int end) {
 
 extern "C" igMemoryPool* g_current_mem_pool;
 extern "C" void func_00146060(const char* path);
-extern "C" __internalObjectList* func_0015DED0(igMetaObject* meta);
+extern "C" __internalObjectList* ig_meta_object_get_children(igMetaObject* meta);
 extern "C" UnkStringPool* func_0014D0F0(UnkStringPool* pool, short flags);
 extern "C" void func_00186C90();
 
@@ -10128,7 +10128,7 @@ extern "C" void func_00136910(igArkCore* core) {
     }
     for (i = core->_unknown0C - 1; i >= 0; i--) {
         igMetaObject* meta = (igMetaObject*)core->_metaObjectList->_data[i];
-        __internalObjectList* children = func_0015DED0(meta);
+        __internalObjectList* children = ig_meta_object_get_children(meta);
         if (children) {
             children->vfunc44();
             children->vfunc24();
@@ -10168,13 +10168,13 @@ extern "C" void func_00136910(igArkCore* core) {
         for (j = 0; j < total; j++) {
             igMetaObject* meta = (igMetaObject*)metas[j];
             for (i = 0; i < func_0015E070(meta); i++) {
-                func_0015C570(func_0015DB30(meta, i), igStringRef());
+                ig_meta_field_set_field_name(func_0015DB30(meta, i), igStringRef());
             }
         }
         for (i = total - 1; i >= 3; i--) {
             meta = (igMetaObject*)metas[i];
             if (strcmp(meta->_name._string, D_00427600) != 0 && strcmp(meta->_name._string, D_00426C90) != 0) {
-                func_0015D9B0(meta, NULL);
+                ig_meta_object_set_name(meta, NULL);
                 igRef<igObject>::release(meta);
             } else if (strcmp(meta->_name._string, D_00427600) == 0) {
                 listMeta = meta;
@@ -10388,11 +10388,11 @@ int igBoolMetaField::vfunc64() {
     return 1;
 }
 
-extern "C" void func_00137620(igCallStackTable* table, int capacity) {
+extern "C" void ig_call_stack_table_set_capacity(igCallStackTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
-extern "C" void func_00137630(igCallStackTable* table, int hashCapacity) {
+extern "C" void ig_call_stack_table_set_hash_capacity(igCallStackTable* table, int hashCapacity) {
     table->_hashCapacity = hashCapacity;
 }
 
@@ -10594,7 +10594,7 @@ bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
 
 extern "C" const int D_003EFFF8;
 void igCallStackTable::vfunc74(int hashCapacity) {
-    func_00137630(this, hashCapacity);
+    ig_call_stack_table_set_hash_capacity(this, hashCapacity);
     if (hashCapacity) {
         if (!_hashIndex) {
             _hashIndex.instantiate(func_00160E30(this));
@@ -11460,7 +11460,7 @@ void igDirEntry::vfunc6C(igIGBFile* file) {
 
 void igDirEntry::vfunc28() {
     igObject::vfunc28();
-    func_0015EC00(this, NULL);
+    ig_named_object_set_name(this, NULL);
 }
 
 void igDirEntry::setRef(void* arg) {
@@ -11668,7 +11668,7 @@ extern "C" int func_0013BBF0(igDirectory* dir, igObject* object, const char* nam
     if (object) {
         func_00160930(object, func_0013BAF0, dir);
         int index = func_0013BC80(dir, igDirEntry_k_ref, object);
-        func_0015EC00(func_0013B450(dir, index), name);
+        ig_named_object_set_name(func_0013B450(dir, index), name);
         return index;
     }
     return -1;
@@ -11735,7 +11735,7 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
     entry->_index = index;
     dir->insert(index, entry);
     if (name) {
-        func_0015EC00(entry, name);
+        ig_named_object_set_name(entry, name);
     }
     entry->_resolveMethod = method;
     entry->_refType = igDirEntry::kObjectRef;
@@ -11760,7 +11760,7 @@ extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, i
         return -1;
     }
     igRef<igDirEntry> entry(igDirEntry::instantiateFromPool(func_00160E30(directory)), igTakeOver);
-    func_0015EC00(entry, (const char*)name);
+    ig_named_object_set_name(entry, (const char*)name);
     entry->_resolveMethod = (igDirEntry::ResolveMethod)arg3;
     entry->_refType = igDirEntry::kRawRef;
     entry->setRef(object);
@@ -11815,7 +11815,7 @@ extern "C" void func_0013C390(igDirectory* dir) {
     dir->_concreteState = 1;
 }
 
-extern "C" void func_0013C450(igDirectory* directory, const char* name) {
+extern "C" void ig_directory_set_name(igDirectory* directory, const char* name) {
     directory->_name = name;
 }
 
@@ -12632,11 +12632,11 @@ extern "C" void func_0013FC50(igEventTracker* tracker, int enable) {
     }
 }
 
-extern "C" void func_0013FDF0(igEventTracker* tracker, int capacity) {
+extern "C" void ig_event_tracker_set_capacity(igEventTracker* tracker, int capacity) {
     tracker->_capacity = capacity;
 }
 
-extern "C" int func_0013FE00(igEventTracker* tracker) {
+extern "C" int ig_event_tracker_get_count(igEventTracker* tracker) {
     return tracker->_count;
 }
 
@@ -12683,37 +12683,37 @@ extern "C" void func_0013FF20(igEventTracker* tracker, const char* name) {
     tracker->_flags &= ~2;
 }
 
-extern "C" void func_0016C4C0(igStringTable* table, int capacity);
-extern "C" void func_0016C4D0(igStringTable* table, int capacity);
+extern "C" void ig_string_table_set_capacity(igStringTable* table, int capacity);
+extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capacity);
 extern "C" void func_0016C4E0(igStringTable* table);
-extern "C" void func_0014D260(igLocationTable* table, int capacity);
-extern "C" void func_0014D270(igLocationTable* table, int hashCapacity);
+extern "C" void ig_location_table_set_capacity(igLocationTable* table, int capacity);
+extern "C" void ig_location_table_set_hash_capacity(igLocationTable* table, int hashCapacity);
 extern "C" void func_0014D280(igLocationTable* table);
 
 /* Sizes the string, call stack and location tables and the record list, rebuilds the hash
    index, records the code reference address and creates the lock. */
 void igEventTracker::vfunc54() {
-    func_0016C4C0(_groups, 0x100);
-    func_0016C4D0(_groups, 0x20);
+    ig_string_table_set_capacity(_groups, 0x100);
+    ig_string_table_set_hash_capacity(_groups, 0x20);
     func_0016C4E0(_groups);
-    func_0016C4C0(_classNames, 0x1000);
-    func_0016C4D0(_classNames, 0x100);
+    ig_string_table_set_capacity(_classNames, 0x1000);
+    ig_string_table_set_hash_capacity(_classNames, 0x100);
     func_0016C4E0(_classNames);
-    func_0016C4C0(_sourceFileNames, 0x200);
-    func_0016C4D0(_sourceFileNames, 0x20);
+    ig_string_table_set_capacity(_sourceFileNames, 0x200);
+    ig_string_table_set_hash_capacity(_sourceFileNames, 0x20);
     func_0016C4E0(_sourceFileNames);
-    func_0016C4C0(_annotations, 0x10000);
-    func_0016C4D0(_annotations, 0x1000);
+    ig_string_table_set_capacity(_annotations, 0x10000);
+    ig_string_table_set_hash_capacity(_annotations, 0x1000);
     func_0016C4E0(_annotations);
-    func_0016C4C0(_sourceFileNames, 0x2000);
-    func_0016C4D0(_sourceFileNames, 0x100);
+    ig_string_table_set_capacity(_sourceFileNames, 0x2000);
+    ig_string_table_set_hash_capacity(_sourceFileNames, 0x100);
     func_0016C4E0(_sourceFileNames);
-    func_00137620(_callStacks, 0x10000);
-    func_00137630(_callStacks, 0x1000);
+    ig_call_stack_table_set_capacity(_callStacks, 0x10000);
+    ig_call_stack_table_set_hash_capacity(_callStacks, 0x1000);
     func_00137640(_callStacks);
     if (_callStackTracer->vfunc5C()) {
-        func_0014D260(_locations, 0x4000);
-        func_0014D270(_locations, 0x4000);
+        ig_location_table_set_capacity(_locations, 0x4000);
+        ig_location_table_set_hash_capacity(_locations, 0x4000);
         func_0014D280(_locations);
     }
     _eventRecords->setCapacity(_capacity * 20, 1);
@@ -13444,7 +13444,7 @@ unsigned int igEventTracker::vfuncB8(unsigned int hash) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__14igEventTrackerFii);
 
 void igEventTracker::vfuncC0(int size) {
-    func_0013FDF0(this, size);
+    ig_event_tracker_set_capacity(this, size);
     _hashIndex->setCapacity(size, 4);
     _hashIndex->setCount(size, 4);
     igIntListNoClean* hash = _hashIndex;
@@ -13655,8 +13655,8 @@ extern "C" const char* D_003F0040[32];
 extern "C" const char* D_003F00C0[32];
 extern "C" const char* D_003F0140[16];
 extern "C" const char* D_003F0180[64];
-extern "C" void func_0016C4C0(igStringTable* table, int capacity);
-extern "C" void func_0016C4D0(igStringTable* table, int capacity);
+extern "C" void ig_string_table_set_capacity(igStringTable* table, int capacity);
+extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capacity);
 extern "C" void func_0016C4E0(igStringTable* table);
 extern "C" int func_0016C8A0(igStringTable* table, const char* string);
 
@@ -13674,8 +13674,8 @@ void igEventTracker::vfunc30(bool reset) {
         _notificationTypeFilterFlags = D_00470908->_unknown84;
         _notificationCodeFilterFlags = D_00470908->_unknown88;
     }
-    func_0016C4C0(_names, 0x1000);
-    func_0016C4D0(_names, 0x100);
+    ig_string_table_set_capacity(_names, 0x1000);
+    ig_string_table_set_hash_capacity(_names, 0x100);
     func_0016C4E0(_names);
     memset(_eventFormatOffsets, 0xFF, sizeof(_eventFormatOffsets));
     memset(_eventTypeNameOffsets, 0xFF, sizeof(_eventTypeNameOffsets));
@@ -13818,7 +13818,7 @@ void igExternalDirEntry::vfunc6C(igIGBFile* file) {
     func_0013B360(file, _index, (igObject*)_ref);
 }
 
-extern "C" void func_001454D0(igExternalDirEntry* entry, const char* name) {
+extern "C" void ig_external_dir_entry_set_directory_name(igExternalDirEntry* entry, const char* name) {
     entry->_directoryName = name;
 }
 
@@ -13869,7 +13869,7 @@ bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
     if (!directory) {
         pool = func_00160E30(this);
         directory.instantiate(pool);
-        func_0013C450(directory, _directoryName._string);
+        ig_directory_set_name(directory, _directoryName._string);
         func_001681C0(resource, directory);
     }
     directory->vfunc5C(this);
@@ -13882,7 +13882,7 @@ bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
     if (_ref) {
         igRef<igExternalDirEntry> entry = (igExternalDirEntry*)func_00160A90(this, 1);
         igRef<igObject>::release(entry);
-        func_0015EC00(entry, _entryName._string);
+        ig_named_object_set_name(entry, _entryName._string);
         entry->_refType = kObjectRef;
         entry->setRef(_ref);
         entry->_index = directory->_count;
@@ -13922,7 +13922,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145B40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145DC0);
 
-extern "C" void func_00145E90(igFile* file, const char* name) {
+extern "C" void ig_file_set_file_name(igFile* file, const char* name) {
     file->_fileName = name;
 }
 
@@ -14069,12 +14069,12 @@ extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::Ope
         if (file->_file == NULL) {
             return D_0042B278;
         }
-        func_00145E90(file->_file, name);
+        ig_file_set_file_name(file->_file, name);
         return file->_file->vfunc54(mode);
     }
     file->_file->vfunc58();
     file->_file = igRef<igFile>(igFile::instantiateFromPool(file->_temporaryMemoryPool), igTakeOver);
-    func_00145E90(file->_file, name);
+    ig_file_set_file_name(file->_file, name);
     return file->_file->vfunc54(mode);
 }
 
@@ -15792,16 +15792,16 @@ extern "C" void func_0014D250(void* block) {
     func_0014F610(block);
 }
 
-extern "C" void func_0014D260(igLocationTable* table, int capacity) {
+extern "C" void ig_location_table_set_capacity(igLocationTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
-extern "C" void func_0014D270(igLocationTable* table, int hashCapacity) {
+extern "C" void ig_location_table_set_hash_capacity(igLocationTable* table, int hashCapacity) {
     table->_hashCapacity = hashCapacity;
 }
 
-extern "C" void func_0016C4C0(igStringTable* table, int capacity);
-extern "C" void func_0016C4D0(igStringTable* table, int capacity);
+extern "C" void ig_string_table_set_capacity(igStringTable* table, int capacity);
+extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capacity);
 extern "C" void func_0016C4E0(igStringTable* table);
 
 extern "C" void func_0014D280(igLocationTable* table) {
@@ -15810,11 +15810,11 @@ extern "C" void func_0014D280(igLocationTable* table) {
         func_0013A370(table->_locations, capacity, 4);
     }
     table->vfunc78(table->_hashCapacity);
-    func_0016C4C0(table->_symbolNames, table->_capacity * 4);
-    func_0016C4D0(table->_symbolNames, table->_capacity);
+    ig_string_table_set_capacity(table->_symbolNames, table->_capacity * 4);
+    ig_string_table_set_hash_capacity(table->_symbolNames, table->_capacity);
     func_0016C4E0(table->_symbolNames);
-    func_0016C4C0(table->_sourceFileNames, 0x1000);
-    func_0016C4D0(table->_sourceFileNames, 0x100);
+    ig_string_table_set_capacity(table->_sourceFileNames, 0x1000);
+    ig_string_table_set_hash_capacity(table->_sourceFileNames, 0x100);
     func_0016C4E0(table->_sourceFileNames);
 }
 
@@ -16022,7 +16022,7 @@ bool igLocationTable::vfunc74(unsigned int key, int index) {
 }
 
 void igLocationTable::vfunc78(int capacity) {
-    func_0014D270(this, capacity);
+    ig_location_table_set_hash_capacity(this, capacity);
     _hashIndex->setCapacity(capacity, 4);
     _hashIndex->setCount(capacity, 4);
     igIntListNoClean* hash = _hashIndex;
@@ -16265,7 +16265,7 @@ extern "C" char D_0042A078[];
 extern "C" char D_0042A080[];
 igFile* igMediaFile::vfunc5C(const char* name, const char* mode) {
     igResult result;
-    func_00145E90(this, name);
+    ig_file_set_file_name(this, name);
     if (strcmp(mode, D_00429AE8) == 0) {
         result = vfunc54(kRead);
     } else if (strcmp(mode, D_0042A038) == 0) {
@@ -17212,7 +17212,7 @@ extern "C" void func_00151B50(const char* name, const char* data, int size) {
     igMemoryFile::registerClass();
     if (data) {
         igRef<igMemoryFileEntry> entry(igMemoryFileEntry::instantiateFromPool(func_00160E30(D_00470A88)), igTakeOver);
-        func_0015EC00(entry, name);
+        ig_named_object_set_name(entry, name);
         entry->_size = size;
         entry->_buffer = (void*)data;
         func_00161B00(D_00470A88, entry);
@@ -17283,7 +17283,7 @@ extern "C" char D_00429AE8[];
 extern "C" char D_0042A038[];
 igFile* igMemoryFile::vfunc5C(const char* name, const char* mode) {
     bool opened;
-    func_00145E90(this, name);
+    ig_file_set_file_name(this, name);
     if (strcmp(mode, D_00429AE8) == 0) {
         opened = vfunc54(kRead) == D_0042B270;
     } else if (strcmp(mode, D_0042A038) == 0) {
@@ -17986,7 +17986,7 @@ void igNamedPoolTable::vfunc68(int index, const char* name) {
         strncpy(record->_name, name, 0x7F);
         record->_name[0x7F] = 0;
         if (record->_object84 != NULL) {
-            func_0015EC00(record->_object84, name);
+            ig_named_object_set_name(record->_object84, name);
         }
     }
 }
@@ -18127,7 +18127,7 @@ igResult igNamedPoolTable::vfunc88(int index, igMemoryPoolInfo* info) {
     igResult result = D_0042B270;
     if (index >= 0 && index < 40) {
         igNamedPoolRecord* record = &_records[index];
-        func_0015EC00(info, record->_name);
+        ig_named_object_set_name(info, record->_name);
         if (record->_object84 != NULL) {
             info->_aliasedTo = record->_object84->_aliasedTo._string;
             igMemoryPool* pool = _records[index]._key;
@@ -18383,7 +18383,7 @@ igResult igNamedPoolTable::vfuncB8(igRegistry* registry, const char* section) {
     this->_contextInfo.instantiate(func_00159600(3));
     for (i = 0; i < 24; i++) {
         info = igMemoryPoolInfo::instantiateFromPool(func_00159600(3));
-        func_0015EC00(info, this->vfunc60(i));
+        ig_named_object_set_name(info, this->vfunc60(i));
         info->_handleName = D_003F02C0[i];
         switch (i) {
         case 5: {
@@ -18635,7 +18635,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncD0__16igNamedPoolTab
 
 extern "C" char D_0042A9F8[];
 /* Hands each pool's event tracker (once per tracker) its file name: the core's names for pools 0 and 3,
-   else D_0042A9F8 with the pool's name, through slot 0xA8 when func_0013FE00 allows. */
+   else D_0042A9F8 with the pool's name, through slot 0xA8 when ig_event_tracker_get_count allows. */
 void igNamedPoolTable::vfuncD4() {
     for (int i = 0; i < 40; i++) {
         igMemoryPool* pool = this->_records[i]._key;
@@ -18666,7 +18666,7 @@ void igNamedPoolTable::vfuncD4() {
                     if (!name[0]) {
                         sprintf(name, D_0042A9F8, this->vfunc60(i));
                     }
-                    if (func_0013FE00(tracker)) {
+                    if (ig_event_tracker_get_count(tracker)) {
                         tracker->vfuncA8(name);
                     }
                 }
@@ -19205,7 +19205,7 @@ igResult igMemoryPoolContextInfo::vfunc60(igRegistry* registry, int section) {
             }
             if (info->vfunc5C(registry, value->getString()) == D_0042B270) {
                 if (!info->getName() || !*info->getName()) {
-                    func_0015EC00(info, key->getString());
+                    ig_named_object_set_name(info, key->getString());
                 }
                 const char* handle = info->_handleName._string;
                 if (handle && *handle) {
@@ -19891,7 +19891,7 @@ unsigned short igMetaField::vfunc5C() {
 
 extern "C" void func_0015C490(igMetaField* field); /* hand: alch39; moved up by sig11 */
 extern "C" void func_0015C3A0(igMetaField* field, const char* name, igMetaField** slot, int offset, igMetaObject* meta) {
-    func_0015C570(field, name);
+    ig_meta_field_set_field_name(field, name);
     field->_externalEnumStorage = slot;
     field->_offset = offset;
     field->_parentMetaObject = meta;
@@ -19918,7 +19918,7 @@ void igMetaField::vfunc84(const void* value) {
     }
 }
 
-extern "C" void func_0015C570(igMetaField* field, igStringRef name) {
+extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name) {
     field->_fieldName = name;
 }
 
@@ -20382,7 +20382,7 @@ extern "C" int func_0015D920(igMetaObject* meta, bool recursive) {
     return total;
 }
 
-extern "C" void func_0015D9B0(igMetaObject* meta, const char* name) {
+extern "C" void ig_meta_object_set_name(igMetaObject* meta, const char* name) {
     meta->_name = name;
 }
 
@@ -20502,7 +20502,7 @@ extern "C" int func_0015DEB0(igMetaObject* meta) {
     return children->_count;
 }
 
-extern "C" __internalObjectList* func_0015DED0(igMetaObject* meta) {
+extern "C" __internalObjectList* ig_meta_object_get_children(igMetaObject* meta) {
     return meta->_children;
 }
 
@@ -20677,7 +20677,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E780);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E830);
 
-extern "C" void func_0015EC00(igNamedObject* object, const char* name) {
+extern "C" void ig_named_object_set_name(igNamedObject* object, const char* name) {
     object->_name = name;
 }
 
@@ -20873,7 +20873,7 @@ extern "C" void func_0015F2C0() {
     field->_offset = 4;
     field->_externalEnumStorage = &D_00470B00;
     func_0016DF50(field, 0);
-    func_0015C570(field, D_0042ADB0);
+    ig_meta_field_set_field_name(field, D_0042ADB0);
     field->_persistent = false;
     field->_resetMethod = 3;
     func_0015DA60(igObject::_Meta, field);
@@ -20883,7 +20883,7 @@ extern "C" void func_0015F2C0() {
     field->_offset = 4;
     field->_externalEnumStorage = &D_00470B08;
     func_0016DF50(field, 0);
-    func_0015C570(field, D_0042ADC0);
+    ig_meta_field_set_field_name(field, D_0042ADC0);
     field->_persistent = false;
     field->_resetMethod = 3;
     func_0015DA60(igObject::_Meta, field);
@@ -22138,7 +22138,7 @@ igObjectRefMetaField::igObjectRefMetaField(igMetaObject* meta, int flag) : igRef
 /* Adds object to the map under name: a new igNamedObject carries the name. */
 extern "C" void func_001638B0(igObjectStringMap* map, const char* name, igObject* object) {
     igRef<igNamedObject> entry(igNamedObject::instantiateFromPool(func_00160E30(map)), igTakeOver);
-    func_0015EC00(entry, name);
+    ig_named_object_set_name(entry, name);
     func_00161B00(map->_names, entry);
     func_00161B00(map->_data, object);
 }
@@ -22338,7 +22338,7 @@ extern "C" void func_001642B0() {
 
 extern "C" void func_00164300(igPluginHelper* helper, const char* name, const char* location, igPluginRepository::LOCATION_TYPE type) {
     igRef<igPluginRepository> repository(igPluginRepository::instantiateFromPool(func_00160E30(helper)), igTakeOver);
-    func_0015EC00(repository, name);
+    ig_named_object_set_name(repository, name);
     repository->setLocation(location);
     repository->_locationType = type;
     func_00161B00(helper->_repositoryList, repository);
@@ -22366,7 +22366,7 @@ extern "C" void func_00164420(igPluginHelper* helper, const char* name, const ch
         D_0046E830 = 1;
     }
     igRef<igPluginRepository> repository(igPluginRepository::instantiateFromPool(func_00160E30(helper)), igTakeOver);
-    func_0015EC00(repository, name);
+    ig_named_object_set_name(repository, name);
     if (strncmp(location, D_003F03E8, D_0042AE28) == 0) {
         repository->setLocation(location + D_0042AE28);
         repository->_locationType = igPluginRepository::ALCHEMY_BASE;
@@ -24716,11 +24716,11 @@ extern "C" void func_0016C390(igStringRefList* list, int count) {
     }
 }
 
-extern "C" void func_0016C4C0(igStringTable* table, int capacity) {
+extern "C" void ig_string_table_set_capacity(igStringTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
-extern "C" void func_0016C4D0(igStringTable* table, int capacity) {
+extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capacity) {
     table->_hashCapacity = capacity;
 }
 
@@ -24909,7 +24909,7 @@ bool igStringTable::vfunc58(char* string, int offset) {
 
 extern "C" const int D_003F0410;
 void igStringTable::vfunc5C(int hashCapacity) {
-    func_0016C4D0(this, hashCapacity);
+    ig_string_table_set_hash_capacity(this, hashCapacity);
     if (hashCapacity) {
         if (!_hashIndex) {
             _hashIndex.instantiate(func_00160E30(this));
@@ -24954,11 +24954,11 @@ int igStructMetaField::vfunc64() {
     return _alignment;
 }
 
-extern "C" void func_0016CE90(igSymbolTable* table, int capacity) {
+extern "C" void ig_symbol_table_set_capacity(igSymbolTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
-extern "C" void func_0016CEA0(igSymbolTable* table, int capacity) {
+extern "C" void ig_symbol_table_set_hash_capacity(igSymbolTable* table, int capacity) {
     table->_hashCapacity = capacity;
 }
 
@@ -24981,11 +24981,11 @@ extern "C" void func_0016CF30(igSymbolTable* table) {
         func_0013A370(table->_symbols, capacity, 4);
     }
     table->vfunc78(table->_hashCapacity);
-    func_0016C4C0(table->_symbolNames, table->_capacity * 4);
-    func_0016C4D0(table->_symbolNames, table->_capacity);
+    ig_string_table_set_capacity(table->_symbolNames, table->_capacity * 4);
+    ig_string_table_set_hash_capacity(table->_symbolNames, table->_capacity);
     func_0016C4E0(table->_symbolNames);
-    func_0016C4C0(table->_sourceFileNames, 0x1000);
-    func_0016C4D0(table->_sourceFileNames, 0x100);
+    ig_string_table_set_capacity(table->_sourceFileNames, 0x1000);
+    ig_string_table_set_hash_capacity(table->_sourceFileNames, 0x100);
     func_0016C4E0(table->_sourceFileNames);
 }
 
@@ -25185,7 +25185,7 @@ struct igSymbol {
     int file;
 };
 void igSymbolTable::vfunc78(int capacity) {
-    func_0016CEA0(this, capacity);
+    ig_symbol_table_set_hash_capacity(this, capacity);
     _hashIndex->setCapacity(capacity, 4);
     _hashIndex->setCount(capacity, 4);
     igIntListNoClean* hash = _hashIndex;
@@ -27203,8 +27203,8 @@ igResult igElfFile::vfunc68(igSymbolTable* table, int flag) {
         }
     }
     high = (high & ~0x3FF) + 0x400;
-    func_0016CE90(table, count);
-    func_0016CEA0(table, count * 4);
+    ig_symbol_table_set_capacity(table, count);
+    ig_symbol_table_set_hash_capacity(table, count * 4);
     func_0016CEB0(table, low & ~0x3FF, high);
     func_0016CF30(table);
     for (i = 0; i < _symbolCount; i++) {
@@ -28266,7 +28266,7 @@ igResult igProgramFile::vfunc58(const char* fileName) {
     vfunc54();
     _fileName = fileName;
     _file.instantiate(func_00160E30(this));
-    func_00145E90(_file, _fileName._string);
+    ig_file_set_file_name(_file, _fileName._string);
     if (_file->vfunc54(igFile::kReadBinary) == D_0042B278) {
         func_00164010(D_0042EA70, _fileName._string);
         func_00164260();
@@ -29557,7 +29557,7 @@ void igPsx2File::vfunc58() {
 
 igFile* igPsx2File::vfunc5C(const char* name, const char* mode) {
     igResult result;
-    func_00145E90(this, name);
+    ig_file_set_file_name(this, name);
     if (strcmp(mode, D_00429AE8) == 0) {
         result = vfunc54(kRead);
     } else if (strcmp(mode, D_0042A038) == 0) {

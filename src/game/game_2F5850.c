@@ -87,7 +87,7 @@ s32 script_op_416070_11(void); s32 script_op_416070_12(void); s32 script_op_4160
 s32 script_op_416070_15(void); s32 script_op_416070_16(void); s32 script_op_416070_17(void); s32 script_op_sound_play_at(void);
 s32 script_op_416070_19(void); s32 script_op_416070_20(void); s32 script_op_channel_play(void); s32 script_op_channel_stop(void);
 s32 script_op_416070_23(void); s32 script_op_416070_24(void); s32 script_op_416070_25(void); s32 script_op_416070_26(void);
-s32 script_op_416070_27(void); s32 script_op_416070_28(void); s32 script_op_416070_29(void); s32 script_op_416070_30(void);
+s32 script_op_416070_27(void); s32 script_op_nop_416070_28(void); s32 script_op_nop_416070_29(void); s32 script_op_416070_30(void);
 s32 script_op_416070_31(void); s32 func_002F8440(void); s32 script_op_4160F0_0(void); s32 script_op_battle_obj(void);
 
 }
@@ -1171,11 +1171,11 @@ s32 script_op_416070_27(void) {
     return 1;
 }
 
-s32 script_op_416070_28(void) {
+s32 script_op_nop_416070_28(void) {
     return 1;
 }
 
-s32 script_op_416070_29(void) {
+s32 script_op_nop_416070_29(void) {
     return 1;
 }
 

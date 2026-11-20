@@ -10074,7 +10074,7 @@ struct UnkGeometryAttr2 : public igVisualAttribute {
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual unsigned int vfunc88(); /* 0x88 vertex count */
     igRef<igVertexArray2> _vertexArray; /* 0x0C */
-    igRef<igIndexArray> _indexArray; /* 0x10 (func_0021E160 reads it; hand: alch406) */
+    igRef<igIndexArray> _indexArray; /* 0x10 (ig_geometry_attr_get_index_array reads it; hand: alch406) */
     unsigned char _unknown14[4];
     IG_GFX_DRAW _primType; /* 0x18 (func_0021D7D0; hand: alch406) */
     unsigned int _numPrims; /* 0x1C (func_0021D7D0; hand: alch406) */
@@ -14426,7 +14426,7 @@ extern "C" bool func_00213880(igFrustCullTraversal* traversal, float scale) {
     return false;
 }
 
-extern "C" void func_0015C570(igMetaField* field, igStringRef name);
+extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name);
 extern "C" void func_0015E2B0(igMetaObject* meta, igMetaField* field);
 extern "C" char D_0043A890[];
 
@@ -14436,7 +14436,7 @@ extern "C" void func_002138D0() {
     if (!D_00473D78) {
         igRef<igObjectRefMetaField> field((igObjectRefMetaField*)func_0011EDB0(func_001523F0()), igTakeOver);
         D_00473D78 = field;
-        func_0015C570(field, D_0043A890);
+        ig_meta_field_set_field_name(field, D_0043A890);
         field->_construct = true;
         field->_persistent = false;
         if (!igGeometrySetAttr::_Meta || !igGeometrySetAttr::_Meta->isRegistered()) {
@@ -14922,7 +14922,7 @@ extern "C" bool func_00215A90(igIniShaderFactory* factory, igObject* object, igM
         func_0015D1E0(field, object, source, (char*)value);
     }
     if (dpi) {
-        igMetaField* computed = dpi->vfunc54();
+        igMetaField* computed = dpi->getValueMetaField();
         igRef<igDataPump> pump(igDataPump::instantiateFromPool(func_00160E30(factory)), igTakeOver);
         if (computed->getMeta()->isNotSubclassOf(field->getMeta())) {
             return false;
@@ -15465,7 +15465,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D310);
 #ifdef NON_MATCHING
 class igRay;
 extern "C" float func_001D5100(igRay* ray, igVec3f* v0, igVec3f* v1, igVec3f* v2, igVec3f* hit, igVec3f* normal, int cull);
-extern "C" igRef<igIndexArray> func_0021E160(igGeometryAttr* attr);
+extern "C" igRef<igIndexArray> ig_geometry_attr_get_index_array(igGeometryAttr* attr);
 extern igMetaObject* D_0046EFE8;
 
 /* igIntersectTraversal's ray test of one geometry attr (an igGeometryAttr1_5 through its vertex
@@ -15527,9 +15527,9 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
         igVec3fList* list = igDynamicCast<igVec3fList>(((igVertexData*)func_001A8930(array, 1, 0))->_data);
         data = (unsigned char*)list->_data;
         stride = sizeof(igVec3f);
-        if (func_0021E160((igGeometryAttr*)attr2)) {
-            indices = func_0021E160((igGeometryAttr*)attr2)->vfunc5C(0, 0, -1);
-            indexArray = func_0021E160((igGeometryAttr*)attr2);
+        if (ig_geometry_attr_get_index_array((igGeometryAttr*)attr2)) {
+            indices = ig_geometry_attr_get_index_array((igGeometryAttr*)attr2)->vfunc5C(0, 0, -1);
+            indexArray = ig_geometry_attr_get_index_array((igGeometryAttr*)attr2);
         }
         lengths = geom->vfuncA4();
     } else {
@@ -15597,7 +15597,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D7D0);
 #endif
 
 /* igGeometryAttr's index array as a counted reference. */
-extern "C" igRef<igIndexArray> func_0021E160(igGeometryAttr* attr) {
+extern "C" igRef<igIndexArray> ig_geometry_attr_get_index_array(igGeometryAttr* attr) {
     return attr->_indexArray;
 }
 
@@ -17962,7 +17962,7 @@ void igShaderFactory::vfunc60() {
 void func_00226F10() {
     igShaderFactoryList::registerClass();
     igRef<igShaderInfo> info(igShaderInfo::instantiateFromPool(func_001523F0()), igTakeOver);
-    func_0015EC00(info, D_0043AAD0);
+    ig_named_object_set_name(info, D_0043AAD0);
     func_0013B8E0(func_00168110(D_00470910, D_0042B208), info);
 }
 

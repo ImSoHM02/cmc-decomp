@@ -208,7 +208,7 @@ extern int D_004356C0[]; /* alch65: stage type to texture function */
 extern unsigned int D_00471F30[]; /* alch65: 126 redundant-set counters; unsigned (vfunc400 converts them, alch369) */
 extern igMetaObject* D_00471DC0[]; /* alch65 */
 extern const char D_0042B1F0[]; /* alch65 */
-extern "C" void func_001454D0(igExternalDirEntry* entry, const char* name); /* alch65 */
+extern "C" void ig_external_dir_entry_set_directory_name(igExternalDirEntry* entry, const char* name); /* alch65 */
 extern int D_003F3900[]; /* alch65 */
 extern int D_003F3970[]; /* alch65 */
 extern "C" int func_00244D50(int handle); /* alch65 */
@@ -2766,27 +2766,27 @@ void igTrackedElementMetaField::vfunc28() {
     func_00196BD0(_fieldList);
 }
 
-extern "C" void func_0015C570(igMetaField* field, igStringRef name);
+extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name);
 extern "C" char D_00432C90[];
 extern "C" char D_00432C98[];
 extern "C" char D_00432CA0[];
 /* igTrackedElementMetaField's three fields: an enum at 0 (func_00196860's enum), ints at 4 and 8. */
 extern "C" void func_00196BD0(igMetaFieldList* list) {
     igEnumMetaField* field = (igEnumMetaField*)func_00128E30(func_001523F0());
-    func_0015C570(field, D_00432C90);
+    ig_meta_field_set_field_name(field, D_00432C90);
     field->_offset = 0;
     field->_getMetaEnumFunction = func_00196860;
     func_0015C6B0(field);
     func_00161B00(list, field);
     igRef<igMetaField>::release(field);
     igMetaField* field2 = func_001252B0(func_001523F0());
-    func_0015C570(field2, D_00432C98);
+    ig_meta_field_set_field_name(field2, D_00432C98);
     field2->_offset = 4;
     func_0015C6B0(field2);
     func_00161B00(list, field2);
     igRef<igMetaField>::release(field2);
     igMetaField* field3 = func_001252B0(func_001523F0());
-    func_0015C570(field3, D_00432CA0);
+    ig_meta_field_set_field_name(field3, D_00432CA0);
     field3->_offset = 8;
     func_0015C6B0(field3);
     func_00161B00(list, field3);
@@ -4542,7 +4542,7 @@ extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image) {
 
 void igExternalImageEntry::vfunc28() {
     igExternalDirEntry::vfunc28();
-    func_001454D0(this, D_0042B1F0);
+    ig_external_dir_entry_set_directory_name(this, D_0042B1F0);
 }
 
 int igGenericCapabilityManager::vfunc54(int capability) {
@@ -4640,7 +4640,7 @@ int igVisualContext::vfunc41C(igObject** objects, unsigned int count, const char
                 igStringRef fieldKey = func_0019ED80(field->_fieldName._string);
                 func_0016AD80(stateName, fieldKey._string, stateName->_length, strlen(fieldKey._string));
             }
-            func_0015EC00(state, stateName->_buffer == NULL ? D_003F0408 : stateName->_buffer);
+            ig_named_object_set_name(state, stateName->_buffer == NULL ? D_003F0408 : stateName->_buffer);
             int slot = _customFields->find((igCustomStateField*)NULL);
             if (slot < 0) {
                 func_00161B00(_customFields, state);
@@ -4908,7 +4908,7 @@ int func_001A0310(int value, int limit, float scale) {
     return result;
 }
 
-extern "C" void func_001A0350(igImage* image, igClut* clut) {
+extern "C" void ig_image_set_clut(igImage* image, igClut* clut) {
     image->_pClut = clut;
 }
 
@@ -5000,7 +5000,7 @@ void igImage::vfunc5C(int width, int height, igImage* source) {
     if (func_001A33F0(source->_pfmt) && source != this && source->_pClut) {
         igRef<igClut> clut(igClut::instantiateFromPool(func_00160E30(this)), igTakeOver);
         func_0019E5A0(clut, source->_pClut, true);
-        func_001A0350(this, clut);
+        ig_image_set_clut(this, clut);
     }
 }
 
@@ -8874,8 +8874,8 @@ extern igMemoryPool* D_00471DF0; /* image pool override */
 extern igMemoryPool* D_00471DF8; /* texture pool override */
 extern igMemoryPool* D_00471E00; /* statistics pool override */
 extern igMemoryPool* D_00471E08; /* list pool override */
-extern "C" igMemoryPool* func_001AEDC0(igVisualContext* context);
-extern "C" igMemoryPool* func_001AEDF0(igVisualContext* context);
+extern "C" igMemoryPool* ig_visual_context_get_internal_memory_pool(igVisualContext* context);
+extern "C" igMemoryPool* ig_visual_context_get_list_memory_pool(igVisualContext* context);
 
 /* Sets up the context's memory pools: each takes its global override when set, else the
    numbered system pool when it differs from pool 0, else this object's pool; then makes the
@@ -8934,10 +8934,10 @@ void igVisualContext::vfunc08(int arg) {
     } else {
         _listMemoryPool = func_00160E30(this);
     }
-    _timer = igTimer::instantiateFromPool(func_001AEDC0(this));
+    _timer = igTimer::instantiateFromPool(ig_visual_context_get_internal_memory_pool(this));
     _timer->vfunc74();
-    _customStates.instantiate(func_001AEDF0(this));
-    _customFields.instantiate(func_001AEDF0(this));
+    _customStates.instantiate(ig_visual_context_get_list_memory_pool(this));
+    _customFields.instantiate(ig_visual_context_get_list_memory_pool(this));
 }
 
 void igVisualContext::vfunc20(int arg) {
@@ -8979,27 +8979,27 @@ void igVisualContext::vfunc24() {
 void igVisualContext::vfunc84() {
 }
 
-extern "C" igMemoryPool* func_001AEDA0(igVisualContext* context) {
+extern "C" igMemoryPool* ig_visual_context_get_driver_data_memory_pool(igVisualContext* context) {
     return context->_driverDataMemoryPool;
 }
 
-extern "C" igMemoryPool* func_001AEDB0(igVisualContext* context) {
+extern "C" igMemoryPool* ig_visual_context_get_vertex_memory_pool(igVisualContext* context) {
     return context->_vertexMemoryPool;
 }
 
-extern "C" igMemoryPool* func_001AEDC0(igVisualContext* context) {
+extern "C" igMemoryPool* ig_visual_context_get_internal_memory_pool(igVisualContext* context) {
     return context->_internalMemoryPool;
 }
 
-extern "C" igMemoryPool* func_001AEDD0(igVisualContext* context) {
+extern "C" igMemoryPool* ig_visual_context_get_image_memory_pool(igVisualContext* context) {
     return context->_imageMemoryPool;
 }
 
-extern "C" igMemoryPool* func_001AEDE0(igVisualContext* context) {
+extern "C" igMemoryPool* ig_visual_context_get_statistics_memory_pool(igVisualContext* context) {
     return context->_statisticsMemoryPool;
 }
 
-extern "C" igMemoryPool* func_001AEDF0(igVisualContext* context) {
+extern "C" igMemoryPool* ig_visual_context_get_list_memory_pool(igVisualContext* context) {
     return context->_listMemoryPool;
 }
 
@@ -9038,7 +9038,7 @@ extern "C" void func_001DC620(igVec3f* out, const igVec3f* in, igMatrix44f* matr
 
 igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
     if (source) {
-        igVertexArray* copy = igVertexArray::instantiateFromPool(func_001AEDB0(this));
+        igVertexArray* copy = igVertexArray::instantiateFromPool(ig_visual_context_get_vertex_memory_pool(this));
         igVertexFormat format;
         format._value = *source->vfunc5C();
         format._value &= ~0xF0;
@@ -9318,7 +9318,7 @@ extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, i
 void igVisualContext::vfunc74() {
     igRegistry* registry = D_00470908->_registry;
     igDriverDatabase* database = D_00470908->_driverDatabase;
-    igRef<igContextList> list(igContextList::instantiateFromPool(func_001AEDC0(this)), igTakeOver);
+    igRef<igContextList> list(igContextList::instantiateFromPool(ig_visual_context_get_internal_memory_pool(this)), igTakeOver);
     bool ignore = false;
     func_001668A0(registry, 4, D_004351A0, &ignore, false, 1);
     if (ignore) {
@@ -9363,17 +9363,17 @@ int igVisualContext::vfunc88() {
 }
 
 #ifdef NON_MATCHING
-extern "C" igRef<igObject> func_001B01B0(igVertexArray2* array);
+extern "C" igRef<igObject> ig_vertex_array2_get_internal_buffer(igVertexArray2* array);
 
 /* NonMatching: the first temporary's release uses the held s0 where the target re-reads the
    slot (3 instructions); see docs/hard-functions.md. */
 void igVisualContext::vfunc408(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;
     if (array) {
-        if (!func_001B01B0(array)) {
+        if (!ig_vertex_array2_get_internal_buffer(array)) {
             array->vfunc54(0, 0, 0, NULL);
         }
-        vfuncE4((igVertexArray*)(igObject*)func_001B01B0(array));
+        vfuncE4((igVertexArray*)(igObject*)ig_vertex_array2_get_internal_buffer(array));
     }
 }
 #else
@@ -9381,7 +9381,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc408__15igVisualConte
 #endif
 
 /* Returns a counted reference to a vertex array's internal buffer (alch127). */
-extern "C" igRef<igObject> func_001B01B0(igVertexArray2* array) {
+extern "C" igRef<igObject> ig_vertex_array2_get_internal_buffer(igVertexArray2* array) {
     return array->_internalBuffer;
 }
 
@@ -10246,7 +10246,7 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
     func_001A3A70(image, data, texFormat, width, height);
     if (clut) {
         if (func_001A33F0(texFormat)) {
-            func_001A0350(image, clut);
+            ig_image_set_clut(image, clut);
         }
         igRef<igClut>::release(clut);
     }
@@ -10261,7 +10261,7 @@ extern "C" void func_001B2120(igPsx2VisualContext* context) {
     int count = 4;
     func_0023DA10(D_00470908->_registry, 4, D_004353A0, &count, count, 0);
     IG_REPORT_WARNING(D_0046EA00, D_004353C0, count);
-    igPsx2BufList* list = (igPsx2BufList*)func_0014F440(sizeof(igPsx2BufList), func_001AEDF0(context));
+    igPsx2BufList* list = (igPsx2BufList*)func_0014F440(sizeof(igPsx2BufList), ig_visual_context_get_list_memory_pool(context));
     if (list) {
         int n = count;
         if (n == 0) {
@@ -10702,7 +10702,7 @@ extern "C" void func_001B3800(igPsx2VisualContext* context) {
     int count = 64;
     func_0023DA10(D_00470908->_registry, 4, D_004353F0, &count, count, 0);
     IG_REPORT_WARNING(D_0046EA08, D_00435410, count);
-    igPsx2ClutList* list = (igPsx2ClutList*)func_0014F440(sizeof(igPsx2ClutList), func_001AEDF0(context));
+    igPsx2ClutList* list = (igPsx2ClutList*)func_0014F440(sizeof(igPsx2ClutList), ig_visual_context_get_list_memory_pool(context));
     if (list) {
         int n = count;
         if (n == 0) {
@@ -10825,7 +10825,7 @@ extern "C" void func_001B3E20(igPsx2VisualContext* context, int handle, igClut* 
         Ps2VramBlock* texture = func_00240860(slot->_node);
         func_00246550(2, func_0025EEE0(texture));
     } else if (!slot->_10) {
-        slot->_10 = func_001AEDD0(context)->alloc(count * 4, 0x80);
+        slot->_10 = ig_visual_context_get_image_memory_pool(context)->alloc(count * 4, 0x80);
     }
     if (slot->_10) {
         clut->_clutDirty = true;
@@ -10943,7 +10943,7 @@ void igPsx2VisualContext::vfunc20(int arg) {
     int count = 10;
     func_0023DA10(D_00470908->_registry, 4, D_00435450, &count, count, 0);
     IG_REPORT_WARNING(D_0046EA10, D_00435470, count);
-    Ps2DListTable* table = (Ps2DListTable*)func_0014F440(sizeof(Ps2DListTable), func_001AEDF0(this));
+    Ps2DListTable* table = (Ps2DListTable*)func_0014F440(sizeof(Ps2DListTable), ig_visual_context_get_list_memory_pool(this));
     if (table) {
         int n = count;
         if (n == 0) {
@@ -11042,8 +11042,8 @@ igResult igPsx2VisualContext::vfunc78() {
     int stencil;
     int depth;
     vfunc74();
-    igRef<igStringObj> config(igStringObj::instantiateFromPool(func_001AEDC0(this)), igTakeOver);
-    igRef<igStringObj> sym(igStringObj::instantiateFromPool(func_001AEDC0(this)), igTakeOver);
+    igRef<igStringObj> config(igStringObj::instantiateFromPool(ig_visual_context_get_internal_memory_pool(this)), igTakeOver);
+    igRef<igStringObj> sym(igStringObj::instantiateFromPool(ig_visual_context_get_internal_memory_pool(this)), igTakeOver);
     int size;
     int syncMode;
     int i;
@@ -11355,8 +11355,8 @@ int igPsx2VisualContext::vfunc2F4() {
     }
     int handle = table->_free[table->_freeCount - 1];
     table->_freeCount--;
-    Ps2DListEntry* entry = new (func_001AEDA0(this)) Ps2DListEntry;
-    Ps2DList* list = (Ps2DList*)igIntList::instantiateFromPool(func_001AEDA0(this));
+    Ps2DListEntry* entry = new (ig_visual_context_get_driver_data_memory_pool(this)) Ps2DListEntry;
+    Ps2DList* list = (Ps2DList*)igIntList::instantiateFromPool(ig_visual_context_get_driver_data_memory_pool(this));
     ((Ps2DListTable*)_pDLists)->_entries[handle] = entry;
     entry->_list = list;
     _dlistErrors = false;
@@ -11402,7 +11402,7 @@ bool igPsx2VisualContext::vfunc304(int handle) {
     return true;
 }
 
-extern "C" void func_001B5990(igPsx2VisualContext* context, int mode) {
+extern "C" void ig_psx2_visual_context_set_renderlist_mode(igPsx2VisualContext* context, int mode) {
     context->_renderlistMode = mode;
 }
 
@@ -12730,7 +12730,7 @@ extern "C" void func_001B8FF0(igPsx2VisualContext* context) {
     int count = 32;
     func_0023DA10(D_00470908->_registry, 4, D_00435710, &count, count, 0);
     IG_REPORT_WARNING(D_0046EA1C, D_00435730, count);
-    igPsx2LightList* list = (igPsx2LightList*)func_0014F440(sizeof(igPsx2LightList), func_001AEDF0(context));
+    igPsx2LightList* list = (igPsx2LightList*)func_0014F440(sizeof(igPsx2LightList), ig_visual_context_get_list_memory_pool(context));
     if (list) {
         int n = count;
         if (n == 0) {
@@ -12747,14 +12747,14 @@ extern "C" void func_001B8FF0(igPsx2VisualContext* context) {
         }
     }
     context->_pLightList = list;
-    igPsx2Material* material = (igPsx2Material*)func_0014F440(sizeof(igPsx2Material), func_001AEDC0(context));
+    igPsx2Material* material = (igPsx2Material*)func_0014F440(sizeof(igPsx2Material), ig_visual_context_get_internal_memory_pool(context));
     if (material) {
         func_001BA280(material);
     }
     context->_currentMaterial = material;
     func_001BA280((igPsx2Material*)context->_currentMaterial);
     D_00471EC0 = context->vfunc8C(9);
-    D_00471EC8 = (int*)func_001AEDC0(context)->vfuncC4(D_00471EC0 * sizeof(int));
+    D_00471EC8 = (int*)ig_visual_context_get_internal_memory_pool(context)->vfuncC4(D_00471EC0 * sizeof(int));
     for (int i = 0; i < D_00471EC0; i++) {
         D_00471EC8[i] = -1;
     }
@@ -13948,7 +13948,7 @@ void igPsx2VisualContext::vfunc354(int mask) {
     igMatrix44f m;
     func_001D9A20(&m);
     func_001BC9C0(this, 0xE, &m);
-    func_001B5990(this, 0);
+    ig_psx2_visual_context_set_renderlist_mode(this, 0);
     igVec4f color(0.50196075f, 0.50196075f, 0.50196075f, 1.0f);
     func_001BE000(this, color);
     func_001BDFA0(this, 1);
@@ -15401,7 +15401,7 @@ extern "C" void func_001C1090(igPsx2VisualContext* context, int arg) {
         do {
             next = node->_next;
             igRef<igObject>::release(node->_object);
-            func_001AEDE0(context)->vfuncF4(node);
+            ig_visual_context_get_statistics_memory_pool(context)->vfuncF4(node);
         } while (next != NULL);
     }
     context->_unknown610 = NULL;
@@ -15427,8 +15427,8 @@ static inline void insertString(igStringObj* string, const char* value, int at, 
 }
 /* Builds the context's node list from the registry: one node per section named D_004368D0 + n. */
 extern "C" void func_001C25B0(igPsx2VisualContext* context) {
-    igRef<igStringObj> name(igStringObj::instantiateFromPool(func_001AEDE0(context)), igTakeOver);
-    igRef<igStringObj> number(igStringObj::instantiateFromPool(func_001AEDE0(context)), igTakeOver);
+    igRef<igStringObj> name(igStringObj::instantiateFromPool(ig_visual_context_get_statistics_memory_pool(context)), igTakeOver);
+    igRef<igStringObj> number(igStringObj::instantiateFromPool(ig_visual_context_get_statistics_memory_pool(context)), igTakeOver);
     igRegistry* registry = D_00470908->_registry;
     int index = 0;
     int section;
@@ -15436,7 +15436,7 @@ extern "C" void func_001C25B0(igPsx2VisualContext* context) {
     func_0016B000(number, 0, D_004346F8);
     insertString(name, number->_buffer, name->_length, number->_length);
     while ((section = func_00165E70(registry, name->_buffer ? name->_buffer : D_003F0408, 0)) != -1) {
-        igPsx2ContextNode* node = (igPsx2ContextNode*)func_001AEDE0(context)->vfuncC4(0x3C0);
+        igPsx2ContextNode* node = (igPsx2ContextNode*)ig_visual_context_get_statistics_memory_pool(context)->vfuncC4(0x3C0);
         if (!node) {
             break;
         }
@@ -15444,7 +15444,7 @@ extern "C" void func_001C25B0(igPsx2VisualContext* context) {
         *(int*)node->_pad00 = index;
         func_0023DA10(registry, section, D_004368E8, &node->_04, 1, 0);
         func_0023DA10(registry, section, D_004368F8, &node->_08, -1 - node->_04, 0);
-        node->_object = igStringObj::instantiateFromPool(func_001AEDE0(context));
+        node->_object = igStringObj::instantiateFromPool(ig_visual_context_get_statistics_memory_pool(context));
         func_0023DA20(registry, section, D_00436908, (igRef<igStringObj>*)&node->_object, D_004328D0, 0);
         node->_next = context->_unknown610;
         context->_unknown610 = node;
@@ -15516,7 +15516,7 @@ extern "C" void func_001C2AB0(igPsx2VisualContext* context) {
     int count = 64;
     func_0023DA10(D_00470908->_registry, 4, D_00436920, &count, count, 0);
     IG_REPORT_WARNING(D_0046EA58, D_00436940, count);
-    igPsx2TexList* list = (igPsx2TexList*)func_0014F440(sizeof(igPsx2TexList), func_001AEDF0(context));
+    igPsx2TexList* list = (igPsx2TexList*)func_0014F440(sizeof(igPsx2TexList), ig_visual_context_get_list_memory_pool(context));
     if (list) {
         int n = count;
         if (n == 0) {
@@ -15538,7 +15538,7 @@ extern "C" void func_001C2AB0(igPsx2VisualContext* context) {
     for (int i = 0; i < 16; i++) {
         context->_texEnable[i] = false;
     }
-    context->_pTexLoadedList = igIntList::instantiateFromPool(func_001AEDF0(context));
+    context->_pTexLoadedList = igIntList::instantiateFromPool(ig_visual_context_get_list_memory_pool(context));
     igRef<igIntList>::release(context->_pTexLoadedList);
 }
 
@@ -15897,7 +15897,7 @@ extern "C" void func_001C3E40(igPsx2VisualContext* context, igPsx2TexEntry* entr
             int height = entry->_24;
             igRef<igImage> source = entry->_34;
             for (int i = 0; i < count; i++) {
-                igRef<igImage> image(igImage::instantiateFromPool(func_001AEDD0(context)), igTakeOver);
+                igRef<igImage> image(igImage::instantiateFromPool(ig_visual_context_get_image_memory_pool(context)), igTakeOver);
                 image->vfunc60(source);
                 entry->_38[i] = image;
                 psm = texturePsm(entry);
@@ -16056,7 +16056,7 @@ bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
     bool resize;
     if (entry->_00 != image->_pfmt) {
         if (temp == NULL) {
-            temp.instantiate(func_001AEDD0(this));
+            temp.instantiate(ig_visual_context_get_image_memory_pool(this));
             temp->vfunc54(image, true);
         }
         if (image->_pfmt == 10) {
@@ -16075,7 +16075,7 @@ bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
     }
     if (resize) {
         if (temp == NULL) {
-            temp.instantiate(func_001AEDD0(this));
+            temp.instantiate(ig_visual_context_get_image_memory_pool(this));
             temp->vfunc54(image, true);
         }
         temp->vfunc5C(entry->_20, entry->_24, temp);
@@ -17021,7 +17021,7 @@ extern "C" void func_001C8700(igPsx2VisualContext* context) {
                 func_00160D80(context, context->_inverseTranspose);
                 context->_inverseTranspose = NULL;
             }
-            context->_inverseTranspose = (igMatrix44f*)func_001AEDA0(context)->alloc(context->_blendMatricesCount * sizeof(igMatrix44f), 0x10);
+            context->_inverseTranspose = (igMatrix44f*)ig_visual_context_get_driver_data_memory_pool(context)->alloc(context->_blendMatricesCount * sizeof(igMatrix44f), 0x10);
             context->_inverseTransposeCount = context->_blendMatricesCount;
         }
         for (unsigned int i = 0; i < context->_blendMatricesCount; i++) {

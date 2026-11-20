@@ -198,15 +198,15 @@ s32 script_op_screen_light_set_color(void);
 s32 script_op_screen_light_set_colors(void);
 s32 script_op_screen_light_set_alpha(void);
 s32 script_op_screen_light_set_blend(void);
-s32 script_op_4162D0_13(void);
+s32 script_op_nop_4162D0_13(void);
 s32 script_op_screen_light_setup(void);
 s32 script_op_screen_light_set_pass(void);
 s32 script_op_4162D0_16(void);
 s32 script_op_4162D0_17(void);
-s32 script_op_4162D0_18(void);
+s32 script_op_nop_4162D0_18(void);
 s32 script_op_4162D0_19(void);
 s32 script_op_4162D0_20(void);
-s32 script_op_4162D0_21(void);
+s32 script_op_nop_4162D0_21(void);
 s32 script_op_4162D0_22(void);
 s32 script_op_4162D0_23(void);
 s32 snd_volume_ramps_update(void);
@@ -317,7 +317,7 @@ s32 script_op_screen_light_set_blend(void) {
 }
 
 /* Skips its one operand byte and does nothing else. */
-s32 script_op_4162D0_13(void) {
+s32 script_op_nop_4162D0_13(void) {
     g_script_data.pos += 5;
     return 1;
 }
@@ -399,7 +399,7 @@ s32 script_op_4162D0_17(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_17);
 #endif
 
-s32 script_op_4162D0_18(void) {
+s32 script_op_nop_4162D0_18(void) {
     return 1;
 }
 
@@ -442,7 +442,7 @@ s32 script_op_4162D0_20(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", script_op_4162D0_20);
 #endif
 
-s32 script_op_4162D0_21(void) {
+s32 script_op_nop_4162D0_21(void) {
     return 1;
 }
 

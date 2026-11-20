@@ -52,7 +52,7 @@ Changes the colour of each actor op[0] names to the bytes op[1..4] over the time
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00377CB0`](game_373860.md#func_00377cb0).
 
-### `script_op_4155F0_14`
+### `script_op_stall_4155F0_14`
 
 `0x2CF810`, 16 bytes, C.
 
@@ -92,7 +92,7 @@ Copies actor op[1]'s transform and matrix to actor op[0].
 
 Listed in `jtbl_004155F0`. Calls in other units `func_001D9F90` (Alchemy), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4155F0_19`
+### `script_op_nop_4155F0_19`
 
 `0x2CFC40`, 16 bytes, C.
 
@@ -148,7 +148,7 @@ A table of 3-byte entries (an actor index, a 16-bit offset) ended by 0xFF 0xFF: 
 
 Listed in `jtbl_004155F0`. Calls in other units [`script_jump_table`](game_2D9980.md#script_jump_table).
 
-### `script_op_4155F0_26`
+### `script_op_stall_4155F0_26`
 
 `0x2D03D0`, 16 bytes, C.
 
@@ -172,7 +172,7 @@ A stepped opcode that readies actor op[0]'s model for drawing: step 0 collects t
 
 Listed in `jtbl_004155F0`. Calls in other units [`scene_geometry_collect`](game_317E20.md#scene_geometry_collect), [`scene_build_render_lists`](game_317E20.md#scene_build_render_lists), [`scene_prefix_textures`](game_317E20.md#scene_prefix_textures), [`actor_id_table`](game_3239B0.md#actor_id_table), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4155F0_29`
+### `script_op_nop_4155F0_29`
 
 `0x2D0710`, 16 bytes, C.
 
@@ -204,7 +204,7 @@ Gives actor op[0] the card op[1] (actor_set_card, mode 1), first setting info by
 
 Listed in `jtbl_004155F0`. Calls in other units [`battle_card_find`](game_32E630.md#battle_card_find), [`actor_set_card`](game_38C400.md#actor_set_card).
 
-### `script_op_4155F0_33`
+### `script_op_nop_4155F0_33`
 
 `0x2D0BE0`, 16 bytes, C.
 
@@ -228,7 +228,7 @@ Three 2-byte jump offsets after the actor byte op[0]: takes the one actor op[0]'
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_36`
+### `script_op_nop_4155F0_36`
 
 `0x2D0DA0`, 32 bytes, C.
 
@@ -236,7 +236,7 @@ An empty handler: skips its 4 operand bytes.
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_37`
+### `script_op_nop_4155F0_37`
 
 `0x2D0DC0`, 16 bytes, C.
 
@@ -252,7 +252,7 @@ Sets the angles of actor op[2]'s stage entry at once (xform_turn_to_angles, time
 
 Listed in `jtbl_004155F0`. Calls in other units [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4155F0_39`
+### `script_op_nop_4155F0_39`
 
 `0x2D0F70`, 32 bytes, C.
 
@@ -268,7 +268,7 @@ Scales actor op[0]'s func_00377B90 vector by op[1..2] and moves it there over th
 
 Listed in `jtbl_004155F0`. Calls in other units [`xform_move_by`](game_2AFC10.md#xform_move_by), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`func_00377B90`](game_373860.md#func_00377b90).
 
-### `script_op_4155F0_41`
+### `script_op_nop_4155F0_41`
 
 `0x2D1110`, 32 bytes, C.
 
@@ -292,7 +292,7 @@ Saves actor_facing_quarter of actor op[0] (op[1] set), or jumps by comparing it 
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_facing_quarter`](game_373860.md#actor_facing_quarter).
 
-### `script_op_4155F0_44`
+### `script_op_nop_4155F0_44`
 
 `0x2D12F0`, 16 bytes, C.
 
@@ -316,7 +316,7 @@ Calls func_0032E6C0 (op[0] 0xFF) or func_0032E6B0 on op[0]; both are stubs, so t
 
 Listed in `jtbl_004155F0`. Calls in other units [`func_0032E6B0`](game_32E630.md#func_0032e6b0), [`func_0032E6C0`](game_32E630.md#func_0032e6c0).
 
-### `script_op_4155F0_47`
+### `script_op_nop_4155F0_47`
 
 `0x2D14A0`, 32 bytes, C.
 
@@ -324,7 +324,7 @@ An empty handler: skips its 3 operand bytes.
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_48`
+### `script_op_nop_4155F0_48`
 
 `0x2D14C0`, 32 bytes, C.
 
@@ -332,7 +332,7 @@ An empty handler: skips its 2 operand bytes.
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_49`
+### `script_op_stall_4155F0_49`
 
 `0x2D14E0`, 16 bytes, C.
 
@@ -340,7 +340,7 @@ An empty handler: waits for good (returns 0x80).
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_50`
+### `script_op_nop_4155F0_50`
 
 `0x2D14F0`, 32 bytes, C.
 
@@ -348,7 +348,7 @@ An empty handler: skips its 2 operand bytes.
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_51`
+### `script_op_nop_4155F0_51`
 
 `0x2D1510`, 32 bytes, C.
 
@@ -364,7 +364,7 @@ Jumps (absolute offset op[3..4], plus 3) when the owner of actor op[1] is op[2] 
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4155F0_53`
+### `script_op_nop_4155F0_53`
 
 `0x2D1600`, 32 bytes, C.
 
@@ -388,7 +388,7 @@ Resolves actor code op[0] and drops the result: in effect it only skips its oper
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4155F0_56`
+### `script_op_nop_4155F0_56`
 
 `0x2D1760`, 16 bytes, C.
 
@@ -404,7 +404,7 @@ Sets or clears flag 0x200 of actor op[1].
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_58`
+### `script_op_stall_4155F0_58`
 
 `0x2D17F0`, 16 bytes, C.
 
@@ -420,7 +420,7 @@ Sets the speed of actor op[0]'s stage entry and the entries chained to it to op[
 
 Listed in `D_00407000`, `jtbl_004155F0`. Calls in other units [`entry_chain_set_speed`](game_2C3500.md#entry_chain_set_speed), [`actor_stage_entry`](game_2CB350.md#actor_stage_entry), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4155F0_60`
+### `script_op_nop_4155F0_60`
 
 `0x2D18D0`, 16 bytes, C.
 
@@ -428,7 +428,7 @@ An empty handler: does nothing and moves on (returns 1).
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_61`
+### `script_op_nop_4155F0_61`
 
 `0x2D18E0`, 16 bytes, C.
 
@@ -452,7 +452,7 @@ Jumps (absolute offset op[2..3], plus 4) when actor op[0]'s motion is done (op[0
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`actor_is_idle`](game_32B1C0.md#actor_is_idle).
 
-### `script_op_4155F0_64`
+### `script_op_nop_4155F0_64`
 
 `0x2D1A50`, 16 bytes, C.
 
@@ -476,7 +476,7 @@ Jumps (absolute offset op[2..3], plus 4) when actor op[0]'s card id is op[1].
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4155F0_67`
+### `script_op_nop_4155F0_67`
 
 `0x2D1C00`, 16 bytes, C.
 
@@ -484,7 +484,7 @@ An empty handler: does nothing and moves on (returns 1).
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_68`
+### `script_op_nop_4155F0_68`
 
 `0x2D1C10`, 16 bytes, C.
 
@@ -492,7 +492,7 @@ An empty handler: does nothing and moves on (returns 1).
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_69`
+### `script_op_nop_4155F0_69`
 
 `0x2D1C20`, 16 bytes, C.
 
@@ -500,7 +500,7 @@ An empty handler: does nothing and moves on (returns 1).
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_70`
+### `script_op_nop_4155F0_70`
 
 `0x2D1C30`, 16 bytes, C.
 
@@ -508,7 +508,7 @@ An empty handler: does nothing and moves on (returns 1).
 
 Listed in `jtbl_004155F0`.
 
-### `script_op_4155F0_71`
+### `script_op_nop_4155F0_71`
 
 `0x2D1C40`, 32 bytes, C.
 
@@ -532,7 +532,7 @@ Shows (op[2] != 0) or hides part op[1] of the models of the actors op[0] names.
 
 Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B1C0.md#actor_find_by_owner), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code), [`actor_show_part`](game_337FF0.md#actor_show_part), [`actor_hide_part`](game_337FF0.md#actor_hide_part).
 
-### `script_op_4155F0_74`
+### `script_op_nop_4155F0_74`
 
 `0x2D1E80`, 16 bytes, C.
 

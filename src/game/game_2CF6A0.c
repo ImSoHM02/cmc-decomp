@@ -53,22 +53,22 @@ s32 actor_change_owner(s32 slot, s32 from, s32 to);
 f32 actor_facing_snap(u8 slot);
 void func_0032DFF0(u8 cell, f32 *pos);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
-s32 script_op_actor_set_color(void); s32 script_op_4155F0_14(void); s32 script_op_4155F0_15(void); s32 script_op_actor_move_to(void);
-s32 script_op_actor_wait_idle(void); s32 script_op_actor_copy_pose(void); s32 script_op_4155F0_19(void); s32 script_op_actors_move_by(void);
+s32 script_op_actor_set_color(void); s32 script_op_stall_4155F0_14(void); s32 script_op_4155F0_15(void); s32 script_op_actor_move_to(void);
+s32 script_op_actor_wait_idle(void); s32 script_op_actor_copy_pose(void); s32 script_op_nop_4155F0_19(void); s32 script_op_actors_move_by(void);
 s32 script_op_count_actors(void); s32 script_op_actor_clip_load(void); s32 script_op_actor_clip_release(void); s32 script_op_actor_set_current(void);
-s32 script_op_jump_by_current_actor(void); s32 script_op_4155F0_26(void); s32 script_op_actors_set_clip(void); s32 script_op_actor_build_render_lists(void);
-s32 script_op_4155F0_29(void); s32 script_op_actors_scale(void); s32 script_op_actor_copy_state(void); s32 script_op_actor_set_card(void);
-s32 script_op_4155F0_33(void); s32 script_op_actor_add_depth_write(void); s32 script_op_4155F0_35(void); s32 script_op_4155F0_36(void);
-s32 script_op_4155F0_37(void); s32 script_op_actor_entry_set_angles(void); s32 script_op_4155F0_39(void); s32 script_op_actor_move_forward(void);
-s32 script_op_4155F0_41(void); s32 script_op_actor_place_at_actor(void); s32 script_op_actor_facing_changed(void); s32 script_op_4155F0_44(void);
-s32 script_op_actor_set_heading(void); s32 script_op_4155F0_46(void); s32 script_op_4155F0_47(void); s32 script_op_4155F0_48(void);
-s32 script_op_4155F0_49(void); s32 script_op_4155F0_50(void); s32 script_op_4155F0_51(void); s32 script_op_actor_jump_on_owner(void);
-s32 script_op_4155F0_53(void); s32 script_op_actor_set_alpha_percent(void); s32 script_op_4155F0_55(void); s32 script_op_4155F0_56(void);
-s32 script_op_4155F0_57(void); s32 script_op_4155F0_58(void); s32 script_op_actor_set_speed(void); s32 script_op_4155F0_60(void);
-s32 script_op_4155F0_61(void); s32 script_op_4155F0_62(void); s32 script_op_actor_jump_on_idle(void); s32 script_op_4155F0_64(void);
-s32 script_op_actor_jump_on_frame(void); s32 script_op_actor_jump_on_card(void); s32 script_op_4155F0_67(void); s32 script_op_4155F0_68(void);
-s32 script_op_4155F0_69(void); s32 script_op_4155F0_70(void); s32 script_op_4155F0_71(void); s32 script_op_4155F0_72(void);
-s32 script_op_actors_show_part(void); s32 script_op_4155F0_74(void); s32 script_op_actor_face_actor(void); s32 script_op_actors_set_owner(void);
+s32 script_op_jump_by_current_actor(void); s32 script_op_stall_4155F0_26(void); s32 script_op_actors_set_clip(void); s32 script_op_actor_build_render_lists(void);
+s32 script_op_nop_4155F0_29(void); s32 script_op_actors_scale(void); s32 script_op_actor_copy_state(void); s32 script_op_actor_set_card(void);
+s32 script_op_nop_4155F0_33(void); s32 script_op_actor_add_depth_write(void); s32 script_op_4155F0_35(void); s32 script_op_nop_4155F0_36(void);
+s32 script_op_nop_4155F0_37(void); s32 script_op_actor_entry_set_angles(void); s32 script_op_nop_4155F0_39(void); s32 script_op_actor_move_forward(void);
+s32 script_op_nop_4155F0_41(void); s32 script_op_actor_place_at_actor(void); s32 script_op_actor_facing_changed(void); s32 script_op_nop_4155F0_44(void);
+s32 script_op_actor_set_heading(void); s32 script_op_4155F0_46(void); s32 script_op_nop_4155F0_47(void); s32 script_op_nop_4155F0_48(void);
+s32 script_op_stall_4155F0_49(void); s32 script_op_nop_4155F0_50(void); s32 script_op_nop_4155F0_51(void); s32 script_op_actor_jump_on_owner(void);
+s32 script_op_nop_4155F0_53(void); s32 script_op_actor_set_alpha_percent(void); s32 script_op_4155F0_55(void); s32 script_op_nop_4155F0_56(void);
+s32 script_op_4155F0_57(void); s32 script_op_stall_4155F0_58(void); s32 script_op_actor_set_speed(void); s32 script_op_nop_4155F0_60(void);
+s32 script_op_nop_4155F0_61(void); s32 script_op_4155F0_62(void); s32 script_op_actor_jump_on_idle(void); s32 script_op_nop_4155F0_64(void);
+s32 script_op_actor_jump_on_frame(void); s32 script_op_actor_jump_on_card(void); s32 script_op_nop_4155F0_67(void); s32 script_op_nop_4155F0_68(void);
+s32 script_op_nop_4155F0_69(void); s32 script_op_nop_4155F0_70(void); s32 script_op_nop_4155F0_71(void); s32 script_op_4155F0_72(void);
+s32 script_op_actors_show_part(void); s32 script_op_nop_4155F0_74(void); s32 script_op_actor_face_actor(void); s32 script_op_actors_set_owner(void);
 
 }
 
@@ -114,7 +114,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_actor_set_color);
 #endif
 
 /* An empty handler: waits for good (returns 0x80). */
-s32 script_op_4155F0_14(void) {
+s32 script_op_stall_4155F0_14(void) {
     return 0x80;
 }
 
@@ -210,7 +210,7 @@ s32 script_op_actor_copy_pose(void) {
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_19(void) {
+s32 script_op_nop_4155F0_19(void) {
     return 1;
 }
 
@@ -362,7 +362,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_jump_by_current_actor
 #endif
 
 /* An empty handler: waits for good (returns 0x80). */
-s32 script_op_4155F0_26(void) {
+s32 script_op_stall_4155F0_26(void) {
     return 0x80;
 }
 
@@ -412,7 +412,7 @@ s32 script_op_actors_set_clip(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_actor_build_render_lists);
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_29(void) {
+s32 script_op_nop_4155F0_29(void) {
     return 1;
 }
 
@@ -439,7 +439,7 @@ s32 script_op_actor_copy_state(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_actor_set_card);
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_33(void) {
+s32 script_op_nop_4155F0_33(void) {
     return 1;
 }
 
@@ -475,13 +475,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_4155F0_35);
 #endif
 
 /* An empty handler: skips its 4 operand bytes. */
-s32 script_op_4155F0_36(void) {
+s32 script_op_nop_4155F0_36(void) {
     g_script_data.pos += 4;
     return 1;
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_37(void) {
+s32 script_op_nop_4155F0_37(void) {
     return 1;
 }
 
@@ -518,7 +518,7 @@ s32 script_op_actor_entry_set_angles(void) {
 }
 
 /* An empty handler: skips its 9 operand bytes. */
-s32 script_op_4155F0_39(void) {
+s32 script_op_nop_4155F0_39(void) {
     g_script_data.pos += 9;
     return 1;
 }
@@ -552,7 +552,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CF6A0", script_op_actor_move_forward);
 #endif
 
 /* An empty handler: skips its 3 operand bytes. */
-s32 script_op_4155F0_41(void) {
+s32 script_op_nop_4155F0_41(void) {
     g_script_data.pos += 3;
     return 1;
 }
@@ -605,7 +605,7 @@ s32 script_op_actor_facing_changed(void) {
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_44(void) {
+s32 script_op_nop_4155F0_44(void) {
     return 1;
 }
 
@@ -647,30 +647,30 @@ s32 script_op_4155F0_46(void) {
 }
 
 /* An empty handler: skips its 3 operand bytes. */
-s32 script_op_4155F0_47(void) {
+s32 script_op_nop_4155F0_47(void) {
     g_script_data.pos += 3;
     return 1;
 }
 
 /* An empty handler: skips its 2 operand bytes. */
-s32 script_op_4155F0_48(void) {
+s32 script_op_nop_4155F0_48(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
 /* An empty handler: waits for good (returns 0x80). */
-s32 script_op_4155F0_49(void) {
+s32 script_op_stall_4155F0_49(void) {
     return 0x80;
 }
 
 /* An empty handler: skips its 2 operand bytes. */
-s32 script_op_4155F0_50(void) {
+s32 script_op_nop_4155F0_50(void) {
     g_script_data.pos += 2;
     return 1;
 }
 
 /* An empty handler: skips its operand byte. */
-s32 script_op_4155F0_51(void) {
+s32 script_op_nop_4155F0_51(void) {
     g_script_data.pos += 1;
     return 1;
 }
@@ -698,7 +698,7 @@ s32 script_op_actor_jump_on_owner(void) {
 }
 
 /* An empty handler: skips its operand byte. */
-s32 script_op_4155F0_53(void) {
+s32 script_op_nop_4155F0_53(void) {
     g_script_data.pos += 1;
     return 1;
 }
@@ -732,7 +732,7 @@ s32 script_op_4155F0_55(void) {
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_56(void) {
+s32 script_op_nop_4155F0_56(void) {
     return 1;
 }
 
@@ -751,7 +751,7 @@ s32 script_op_4155F0_57(void) {
 }
 
 /* An empty handler: waits for good (returns 0x80). */
-s32 script_op_4155F0_58(void) {
+s32 script_op_stall_4155F0_58(void) {
     return 0x80;
 }
 
@@ -771,12 +771,12 @@ s32 script_op_actor_set_speed(void) {
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_60(void) {
+s32 script_op_nop_4155F0_60(void) {
     return 1;
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_61(void) {
+s32 script_op_nop_4155F0_61(void) {
     return 1;
 }
 
@@ -807,7 +807,7 @@ s32 script_op_actor_jump_on_idle(void) {
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_64(void) {
+s32 script_op_nop_4155F0_64(void) {
     return 1;
 }
 
@@ -841,27 +841,27 @@ s32 script_op_actor_jump_on_card(void) {
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_67(void) {
+s32 script_op_nop_4155F0_67(void) {
     return 1;
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_68(void) {
+s32 script_op_nop_4155F0_68(void) {
     return 1;
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_69(void) {
+s32 script_op_nop_4155F0_69(void) {
     return 1;
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_70(void) {
+s32 script_op_nop_4155F0_70(void) {
     return 1;
 }
 
 /* An empty handler: skips its 0x15 operand bytes. */
-s32 script_op_4155F0_71(void) {
+s32 script_op_nop_4155F0_71(void) {
     g_script_data.pos += 0x15;
     return 1;
 }
@@ -925,7 +925,7 @@ s32 script_op_actors_show_part(void) {
 }
 
 /* An empty handler: does nothing and moves on (returns 1). */
-s32 script_op_4155F0_74(void) {
+s32 script_op_nop_4155F0_74(void) {
     return 1;
 }
 

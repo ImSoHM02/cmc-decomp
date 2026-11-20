@@ -225,7 +225,7 @@ s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data);
 s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index);
 void clip_set_flags(Clip *clip, u32 flags);
-s32 func_002AE540(Clip *clip);
+s32 clip_get_wait(Clip *clip);
 Clip *stage_get_clip(Stage *stage, s32 index);
 s32 stage_entry_clip(StageEntry *entry);
 StageEntry *stage_entry_next(StageEntry *entry);
@@ -1313,7 +1313,7 @@ s32 stage_entry_stop_chain(Stage *stage, s32 slot) {
             if (entry) {
                 func_00338610(entry, 0x10000000, 1);
                 clip = stage_get_clip(g_stage, stage_entry_clip(entry));
-                if (func_002AE540(clip) == 1) {
+                if (clip_get_wait(clip) == 1) {
                     clip_set_flags(clip, 0x400);
                 }
             }
@@ -1332,7 +1332,7 @@ void clip_set_flags(Clip *clip, u32 flags) {
 }
 
 /* Returns a clip's wait value (stage_entry_stop_chain sets flag 0x400 when it is 1). */
-s32 func_002AE540(Clip *clip) {
+s32 clip_get_wait(Clip *clip) {
     return clip->wait;
 }
 

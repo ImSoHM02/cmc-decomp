@@ -87,15 +87,15 @@ s32 script_op_element_relation(MsgBuf *pkt);
 s32 script_op_element_relation_reverse(MsgBuf *pkt);
  s32 func_00353ED0(void);  s32 func_003543B0(MsgBuf *pkt);
 s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *pkt); s32 func_003555E0(void); s32 func_00355970(void);
- s32 script_op_ring_text_ids(MsgBuf *pkt); s32 func_003563C0(void); s32 func_003569E0(void);
-s32 func_003569F0(void); s32 func_00357120(void);  s32 func_00357A40(void);
-s32 func_00357A50(MsgBuf *pkt);  s32 func_00357FC0(void); s32 func_00357FD0(void);
-s32 func_00357FE0(void); s32 func_00357FF0(void); s32 func_00358000(void); s32 func_00358010(MsgBuf *pkt);
+ s32 script_op_ring_text_ids(MsgBuf *pkt); s32 func_003563C0(void); s32 script_op_nop_417200_108(void);
+s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
+s32 func_00357A50(MsgBuf *pkt);  s32 script_op_nop_417200_122(void); s32 script_op_nop_417200_123(void);
+s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 func_00358000(void); s32 func_00358010(MsgBuf *pkt);
 s32 func_003581B0(void); s32 func_00358790(MsgBuf *pkt); s32 func_00358AF0(void); s32 func_00358D70(void);
-s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag); s32 func_003598C0(void); s32 func_003598D0(void); s32 func_003598E0(void);
-s32 func_003598F0(void); s32 func_00359900(void); s32 func_00359910(void); s32 func_00359920(void);
-s32 func_00359930(void);   
-s32 func_0035A240(void); s32 func_0035A250(void); s32 func_0035A260(void);
+s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag); s32 script_op_nop_417200_136(void); s32 script_op_nop_417200_137(void); s32 script_op_nop_417200_138(void);
+s32 script_op_nop_417200_139(void); s32 script_op_nop_417200_140(void); s32 script_op_nop_417200_141(void); s32 script_op_nop_417200_142(void);
+s32 script_op_nop_417200_143(void);   
+s32 script_op_nop_417200_149(void); s32 script_op_nop_417200_150(void); s32 script_op_nop_417200_151(void);
 
 }
 
@@ -675,7 +675,7 @@ s32 func_00356930(MsgBuf *pkt) {
     return 1;
 }
 
-s32 func_003569E0(void) {
+s32 script_op_nop_417200_108(void) {
     return 1;
 }
 
@@ -698,7 +698,7 @@ s32 script_op_side_colour_name(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
-s32 func_00357120(void) {
+s32 script_op_nop_417200_111(void) {
     return 1;
 }
 
@@ -901,7 +901,7 @@ s32 func_00357950(MsgBuf *pkt) {
     return 1;
 }
 
-s32 func_00357A40(void) {
+s32 script_op_nop_417200_116(void) {
     return 1;
 }
 
@@ -985,19 +985,19 @@ s32 func_00357D80(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
-s32 func_00357FC0(void) {
+s32 script_op_nop_417200_122(void) {
     return 1;
 }
 
-s32 func_00357FD0(void) {
+s32 script_op_nop_417200_123(void) {
     return 1;
 }
 
-s32 func_00357FE0(void) {
+s32 script_op_nop_417200_124(void) {
     return 1;
 }
 
-s32 func_00357FF0(void) {
+s32 script_op_nop_417200_125(void) {
     return 1;
 }
 
@@ -1207,35 +1207,35 @@ s32 func_003597E0(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003597E0);
 #endif
 
-s32 func_003598C0(void) {
+s32 script_op_nop_417200_136(void) {
     return 1;
 }
 
-s32 func_003598D0(void) {
+s32 script_op_nop_417200_137(void) {
     return 1;
 }
 
-s32 func_003598E0(void) {
+s32 script_op_nop_417200_138(void) {
     return 1;
 }
 
-s32 func_003598F0(void) {
+s32 script_op_nop_417200_139(void) {
     return 1;
 }
 
-s32 func_00359900(void) {
+s32 script_op_nop_417200_140(void) {
     return 1;
 }
 
-s32 func_00359910(void) {
+s32 script_op_nop_417200_141(void) {
     return 1;
 }
 
-s32 func_00359920(void) {
+s32 script_op_nop_417200_142(void) {
     return 1;
 }
 
-s32 func_00359930(void) {
+s32 script_op_nop_417200_143(void) {
     return 1;
 }
 
@@ -1426,14 +1426,14 @@ s32 script_op_attack_preview(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_attack_preview);
 #endif
 
-s32 func_0035A240(void) {
+s32 script_op_nop_417200_149(void) {
     return 1;
 }
 
-s32 func_0035A250(void) {
+s32 script_op_nop_417200_150(void) {
     return 1;
 }
 
-s32 func_0035A260(void) {
+s32 script_op_nop_417200_151(void) {
     return 1;
 }

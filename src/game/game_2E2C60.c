@@ -63,37 +63,37 @@ s32 actor_resolve_code(s32 code, s32 start);
 s32 func_003BEF40(BattleAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
 void snd_sound_play(s32 arg0, s32 arg1);
 
-s32 script_op_4410D0_114(void); s32 script_op_4410D0_115(void); s32 script_op_4410D0_116(void); s32 script_op_battle_sound_from_attacker(void);
-s32 script_op_goto_if_actor_card(void); s32 script_op_battle_sound_from_attacker_alt(void); s32 script_op_4410D0_120(void); s32 script_op_4410D0_121(void);
-s32 script_op_4410D0_122(void); s32 script_op_4410D0_123(void); s32 script_op_4410D0_124(void); s32 script_op_4410D0_125(void);
-s32 script_op_4410D0_126(void); s32 script_op_count_live_actors(void); s32 script_op_attack(void); s32 script_op_attack_setup(void);
-s32 script_op_415E10_1(void); s32 script_op_415E10_2(void); s32 script_op_415E10_3(void); s32 script_op_415E10_4(void);
-s32 script_op_415E10_5(void); s32 script_op_attack_select(void); s32 script_op_attack_call_by_actor(void); s32 script_op_attack_face_actors(void);
+s32 script_op_nop_4410D0_114(void); s32 script_op_nop_4410D0_115(void); s32 script_op_nop_4410D0_116(void); s32 script_op_battle_sound_from_attacker(void);
+s32 script_op_goto_if_actor_card(void); s32 script_op_battle_sound_from_attacker_alt(void); s32 script_op_nop_4410D0_120(void); s32 script_op_nop_4410D0_121(void);
+s32 script_op_nop_4410D0_122(void); s32 script_op_nop_4410D0_123(void); s32 script_op_nop_4410D0_124(void); s32 script_op_nop_4410D0_125(void);
+s32 script_op_nop_4410D0_126(void); s32 script_op_count_live_actors(void); s32 script_op_attack(void); s32 script_op_attack_setup(void);
+s32 script_op_nop_415E10_1(void); s32 script_op_nop_415E10_2(void); s32 script_op_stall_415E10_3(void); s32 script_op_nop_415E10_4(void);
+s32 script_op_nop_415E10_5(void); s32 script_op_attack_select(void); s32 script_op_attack_call_by_actor(void); s32 script_op_attack_face_actors(void);
 s32 script_op_415E10_9(void); s32 script_op_415E10_10(void); s32 script_op_attack_timer_wait(void); s32 script_op_jump_if_attack_flag0(void);
-s32 script_op_415E10_13(void); s32 script_op_415E10_14(void); s32 script_op_415E10_15(void); s32 script_op_415E10_16(void);
-s32 script_op_415E10_17(void); s32 script_op_415E10_18(void); s32 script_op_attack_remove_actor(void); s32 script_op_415E10_20(void);
-s32 script_op_attack_each(void); s32 script_op_attack_switch_attr(void); s32 script_op_jump_unless_attack_hit(void); s32 script_op_415E10_24(void);
+s32 script_op_stall_415E10_13(void); s32 script_op_415E10_14(void); s32 script_op_stall_415E10_15(void); s32 script_op_stall_415E10_16(void);
+s32 script_op_stall_415E10_17(void); s32 script_op_stall_415E10_18(void); s32 script_op_attack_remove_actor(void); s32 script_op_stall_415E10_20(void);
+s32 script_op_attack_each(void); s32 script_op_attack_switch_attr(void); s32 script_op_jump_unless_attack_hit(void); s32 script_op_nop_415E10_24(void);
 s32 func_002E4CA0(void); s32 script_op_ai(void); s32 script_op_ai_turn(void); s32 script_op_ai_set_kind(void);
 s32 script_op_ai_set_kind_anchor(void); s32 script_op_ai_set_kind_arg(void); s32 script_op_415E80_4(void); s32 script_op_jump_if_ai_kind(void);
 s32 script_op_ai_reset(void); s32 script_op_415E80_7(void); s32 script_op_ai_pick_actor(void); s32 script_op_ai_tuning_menu(void);
 s32 script_op_ai_set_level(void); s32 script_op_ai_add_order(void); s32 script_op_ai_find_on_board(void); s32 script_op_ai_find_in_cell(void);
 s32 script_op_ai_find_in_rect(void); s32 script_op_ai_find_near_actor(void); s32 script_op_ai_lists_clear(void); s32 script_op_ai_list_add(void);
-s32 script_op_ai_list_set_end(void); s32 script_op_415E80_19(void); s32 script_op_goto_if_flag_and_pad_bit0(void); s32 script_op_goto_if_flag_and_pad_held(void);
+s32 script_op_ai_list_set_end(void); s32 script_op_nop_415E80_19(void); s32 script_op_goto_if_flag_and_pad_bit0(void); s32 script_op_goto_if_flag_and_pad_held(void);
 }
 
 /* Empty battle opcode: returns 1. */
-s32 script_op_4410D0_114(void) {
+s32 script_op_nop_4410D0_114(void) {
     return 1;
 }
 
 /* Battle opcode that only skips its one operand byte. */
-s32 script_op_4410D0_115(void) {
+s32 script_op_nop_4410D0_115(void) {
     g_script_data.pos += 1;
     return 1;
 }
 
 /* Battle opcode that only skips its two operand bytes. */
-s32 script_op_4410D0_116(void) {
+s32 script_op_nop_4410D0_116(void) {
     g_script_data.pos += 2;
     return 1;
 }
@@ -143,31 +143,31 @@ s32 script_op_battle_sound_from_attacker_alt(void) {
     return 1;
 }
 
-s32 script_op_4410D0_120(void) {
+s32 script_op_nop_4410D0_120(void) {
     return 1;
 }
 
-s32 script_op_4410D0_121(void) {
+s32 script_op_nop_4410D0_121(void) {
     return 1;
 }
 
-s32 script_op_4410D0_122(void) {
+s32 script_op_nop_4410D0_122(void) {
     return 1;
 }
 
-s32 script_op_4410D0_123(void) {
+s32 script_op_nop_4410D0_123(void) {
     return 1;
 }
 
-s32 script_op_4410D0_124(void) {
+s32 script_op_nop_4410D0_124(void) {
     return 1;
 }
 
-s32 script_op_4410D0_125(void) {
+s32 script_op_nop_4410D0_125(void) {
     return 1;
 }
 
-s32 script_op_4410D0_126(void) {
+s32 script_op_nop_4410D0_126(void) {
     return 1;
 }
 
@@ -235,27 +235,27 @@ s32 script_op_attack_setup(void) {
 }
 
 /* Empty attack opcode: returns 1. */
-s32 script_op_415E10_1(void) {
+s32 script_op_nop_415E10_1(void) {
     return 1;
 }
 
 /* Empty attack opcode: returns 1. */
-s32 script_op_415E10_2(void) {
+s32 script_op_nop_415E10_2(void) {
     return 1;
 }
 
 /* Attack opcode that stops the script for this frame (0x80) without moving on. */
-s32 script_op_415E10_3(void) {
+s32 script_op_stall_415E10_3(void) {
     return 0x80;
 }
 
 /* Empty attack opcode: returns 1. */
-s32 script_op_415E10_4(void) {
+s32 script_op_nop_415E10_4(void) {
     return 1;
 }
 
 /* Attack opcode that only skips its two operand bytes. */
-s32 script_op_415E10_5(void) {
+s32 script_op_nop_415E10_5(void) {
     g_script_data.pos += 2;
     return 1;
 }
@@ -388,7 +388,7 @@ s32 script_op_jump_if_attack_flag0(void) {
 }
 
 /* Attack opcode that stops the script for this frame (0x80). */
-s32 script_op_415E10_13(void) {
+s32 script_op_stall_415E10_13(void) {
     return 0x80;
 }
 
@@ -399,22 +399,22 @@ s32 script_op_415E10_14(void) {
 }
 
 /* Attack opcode that stops the script for this frame (0x80). */
-s32 script_op_415E10_15(void) {
+s32 script_op_stall_415E10_15(void) {
     return 0x80;
 }
 
 /* Attack opcode that stops the script for this frame (0x80). */
-s32 script_op_415E10_16(void) {
+s32 script_op_stall_415E10_16(void) {
     return 0x80;
 }
 
 /* Attack opcode that stops the script for this frame (0x80). */
-s32 script_op_415E10_17(void) {
+s32 script_op_stall_415E10_17(void) {
     return 0x80;
 }
 
 /* Attack opcode that stops the script for this frame (0x80). */
-s32 script_op_415E10_18(void) {
+s32 script_op_stall_415E10_18(void) {
     return 0x80;
 }
 
@@ -450,7 +450,7 @@ s32 script_op_attack_remove_actor(void) {
 }
 
 /* Attack opcode that stops the script for this frame (0x80). */
-s32 script_op_415E10_20(void) {
+s32 script_op_stall_415E10_20(void) {
     return 0x80;
 }
 
@@ -563,7 +563,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_jump_unless_attack_hi
 #endif
 
 /* Attack opcode that only skips its two operand bytes. */
-s32 script_op_415E10_24(void) {
+s32 script_op_nop_415E10_24(void) {
     g_script_data.pos += 2;
     return 1;
 }
@@ -1110,7 +1110,7 @@ s32 script_op_ai_list_set_end(void) {
 }
 
 /* Empty AI opcode: returns 1. */
-s32 script_op_415E80_19(void) {
+s32 script_op_nop_415E80_19(void) {
     return 1;
 }
 

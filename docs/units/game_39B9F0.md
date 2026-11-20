@@ -32,7 +32,7 @@ The functions that other units call, most callers first (the first 15 of 22). Fu
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
-- `jtbl_00424320`: 27 functions, [`script_op_424320_0`](#script_op_424320_0) to [`script_op_424320_26`](#script_op_424320_26)
+- `jtbl_00424320`: 27 functions, [`script_op_nop_424320_0`](#script_op_nop_424320_0) to [`script_op_424320_26`](#script_op_424320_26)
 - `jtbl_004243C0`: 5 functions, [`script_op_4243C0_0`](#script_op_4243c0_0) to [`script_op_4243C0_4`](#script_op_4243c0_4)
 - `g_script_ops`: [`func_0039BAB0`](#func_0039bab0) and [`func_003A55B0`](#func_003a55b0)
 
@@ -109,7 +109,7 @@ Calls the step of jtbl_00424320 picked by g_script_subop and returns its result.
 
 Listed in `g_script_ops`.
 
-### `script_op_424320_0`
+### `script_op_nop_424320_0`
 
 `0x39BAE0`, 16 bytes, C; no comment yet.
 
@@ -131,13 +131,13 @@ Script opcode: edits a player's points (word 0x0, or the word 0x2 above it with 
 
 Listed in `jtbl_00424320`. Calls in other units [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg).
 
-### `script_op_424320_3`
+### `script_op_nop_424320_3`
 
 `0x39BF50`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424320`.
 
-### `script_op_424320_4`
+### `script_op_nop_424320_4`
 
 `0x39BF60`, 16 bytes, C; no comment yet.
 
@@ -159,7 +159,7 @@ Script opcode (debug item picker): with the 0x4000 button, puts the picked item 
 
 Listed in `jtbl_00424320`.
 
-### `script_op_424320_7`
+### `script_op_nop_424320_7`
 
 `0x39C160`, 16 bytes, C; no comment yet.
 
@@ -177,25 +177,25 @@ Listed in `jtbl_00424320`.
 
 Listed in `jtbl_00424320`. Calls in other units [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg), [`actor_set_card`](game_38C400.md#actor_set_card).
 
-### `script_op_424320_10`
+### `script_op_nop_424320_10`
 
 `0x39C5D0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424320`.
 
-### `script_op_424320_11`
+### `script_op_nop_424320_11`
 
 `0x39C5E0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424320`.
 
-### `script_op_424320_12`
+### `script_op_nop_424320_12`
 
 `0x39C5F0`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_00424320`.
 
-### `script_op_424320_13`
+### `script_op_nop_424320_13`
 
 `0x39C600`, 16 bytes, C; no comment yet.
 
@@ -215,7 +215,7 @@ Listed in `jtbl_00424320`.
 
 Listed in `jtbl_00424320`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_delete`](game_30A050.md#msg_buf_delete), [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`flag_test`](game_317E20.md#flag_test), [`flag_get_number`](game_317E20.md#flag_get_number).
 
-### `script_op_424320_16`
+### `script_op_nop_424320_16`
 
 `0x39C900`, 16 bytes, C; no comment yet.
 
@@ -227,7 +227,7 @@ Listed in `jtbl_00424320`.
 
 Listed in `jtbl_00424320`. Calls in other units `func_0014F610` (Alchemy), [`battle_obj_remove`](game_300F70.md#battle_obj_remove), [`battle_obj_clear_texts`](game_300F70.md#battle_obj_clear_texts), [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16) and 2 more.
 
-### `script_op_424320_18`
+### `script_op_nop_424320_18`
 
 `0x39D3B0`, 32 bytes, C.
 
@@ -271,7 +271,7 @@ Script opcode: the same for the target, D_00500530 (g_board_actors[12]) with car
 
 Listed in `jtbl_00424320`. Calls in other units [`actor_set_card`](game_38C400.md#actor_set_card), [`func_00393950`](game_38C400.md#func_00393950).
 
-### `script_op_424320_24`
+### `script_op_nop_424320_24`
 
 `0x39DAD0`, 16 bytes, C; no comment yet.
 

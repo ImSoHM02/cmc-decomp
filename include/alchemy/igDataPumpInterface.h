@@ -15,8 +15,8 @@ class igMetaField; /* hand: alch3 */
 class igDataPumpInterface : public igObject {
 public:
     IG_DECLARE_META(igDataPumpInterface)
-    virtual igMetaField* vfunc54() = 0; /* 0x54 hand: alch3, the field the interface computes (its _tmp) */
-    virtual bool vfunc58(long time) = 0; /* 0x58 hand: alch3, computes the value at a time */
+    virtual igMetaField* getValueMetaField() = 0; /* 0x54 hand: alch3, the field the interface computes (its _tmp) */
+    virtual bool update(long time) = 0; /* 0x58 hand: alch3, computes the value at a time */
 };
 
 #endif

@@ -67,16 +67,16 @@ s32 script_op_jump_if_pressed(void); s32 script_op_wait(void); s32 script_op_wai
 s32 script_op_quit(void); s32 script_op_battle(void); s32 battle_script_begin(void); s32 battle_script_end_turn(void);
 s32 script_op_next_player(void); s32 script_op_jump_on_turn(void); s32 script_op_jump_if_attack_actor(void); s32 script_op_jump_if_attack_pair(void);
 s32 script_op_jump_on_turn_compare(void); s32 script_op_current_from_selected(void); s32 script_op_4410D0_8(void); s32 script_op_4410D0_9(void);
-s32 script_op_4410D0_10(void); s32 script_op_4410D0_11(void); s32 script_op_4410D0_12(void); s32 script_op_jump_on_target_hp(void);
-s32 script_op_actor_save_pose(void); s32 script_op_4410D0_15(void); s32 script_op_4410D0_16(void); s32 script_op_4410D0_17(void);
-s32 script_op_4410D0_18(void); s32 script_op_actors_remove_all(void); s32 script_op_4410D0_20(void); s32 script_op_jump_on_actor_hp(void);
+s32 script_op_4410D0_10(void); s32 script_op_4410D0_11(void); s32 script_op_nop_4410D0_12(void); s32 script_op_jump_on_target_hp(void);
+s32 script_op_actor_save_pose(void); s32 script_op_4410D0_15(void); s32 script_op_nop_4410D0_16(void); s32 script_op_nop_4410D0_17(void);
+s32 script_op_nop_4410D0_18(void); s32 script_op_actors_remove_all(void); s32 script_op_4410D0_20(void); s32 script_op_jump_on_actor_hp(void);
 s32 script_op_select_current(void); s32 script_op_actor_fade_remove(void); s32 script_op_4410D0_24(void); s32 script_op_4410D0_25(void);
-s32 battle_script_attack(void); s32 script_op_4410D0_27(void); s32 script_op_4410D0_28(void); s32 script_op_4410D0_29(void);
-s32 script_op_4410D0_30(void); s32 script_op_4410D0_31(void); s32 script_op_jump_on_attack_hit(void); s32 script_op_jump_on_attack_mode(void);
-s32 script_op_4410D0_34(void); s32 script_op_4410D0_35(void); s32 script_op_4410D0_36(void); s32 script_op_4410D0_37(void);
-s32 script_op_4410D0_38(void); s32 script_op_jump_if_current_actor(void); s32 script_op_4410D0_40(void); s32 script_op_4410D0_41(void);
-s32 script_op_jump_if_actor_hit(void); s32 script_op_4410D0_43(void); s32 script_op_4410D0_44(void); s32 script_op_4410D0_45(void);
-s32 func_002E1800(void); s32 script_op_4410D0_47(void); s32 script_op_4410D0_48(void); s32 script_op_4410D0_49(void);
+s32 battle_script_attack(void); s32 script_op_4410D0_27(void); s32 script_op_nop_4410D0_28(void); s32 script_op_nop_4410D0_29(void);
+s32 script_op_stall_4410D0_30(void); s32 script_op_4410D0_31(void); s32 script_op_jump_on_attack_hit(void); s32 script_op_jump_on_attack_mode(void);
+s32 script_op_4410D0_34(void); s32 script_op_4410D0_35(void); s32 script_op_nop_4410D0_36(void); s32 script_op_nop_4410D0_37(void);
+s32 script_op_nop_4410D0_38(void); s32 script_op_jump_if_current_actor(void); s32 script_op_nop_4410D0_40(void); s32 script_op_nop_4410D0_41(void);
+s32 script_op_jump_if_actor_hit(void); s32 script_op_nop_4410D0_43(void); s32 script_op_nop_4410D0_44(void); s32 script_op_nop_4410D0_45(void);
+s32 func_002E1800(void); s32 script_op_nop_4410D0_47(void); s32 script_op_nop_4410D0_48(void); s32 script_op_nop_4410D0_49(void);
 
 }
 
@@ -502,7 +502,7 @@ s32 script_op_4410D0_11(void) {
     return 1;
 }
 
-s32 script_op_4410D0_12(void) {
+s32 script_op_nop_4410D0_12(void) {
     return 1;
 }
 
@@ -555,15 +555,15 @@ s32 script_op_4410D0_15(void) {
     return 1;
 }
 
-s32 script_op_4410D0_16(void) {
+s32 script_op_nop_4410D0_16(void) {
     return 1;
 }
 
-s32 script_op_4410D0_17(void) {
+s32 script_op_nop_4410D0_17(void) {
     return 1;
 }
 
-s32 script_op_4410D0_18(void) {
+s32 script_op_nop_4410D0_18(void) {
     return 1;
 }
 
@@ -729,15 +729,15 @@ s32 script_op_4410D0_27(void) {
     return 1;
 }
 
-s32 script_op_4410D0_28(void) {
+s32 script_op_nop_4410D0_28(void) {
     return 1;
 }
 
-s32 script_op_4410D0_29(void) {
+s32 script_op_nop_4410D0_29(void) {
     return 1;
 }
 
-s32 script_op_4410D0_30(void) {
+s32 script_op_stall_4410D0_30(void) {
     return 0x80;
 }
 
@@ -801,15 +801,15 @@ s32 script_op_4410D0_35(void) {
     return 1;
 }
 
-s32 script_op_4410D0_36(void) {
+s32 script_op_nop_4410D0_36(void) {
     return 1;
 }
 
-s32 script_op_4410D0_37(void) {
+s32 script_op_nop_4410D0_37(void) {
     return 1;
 }
 
-s32 script_op_4410D0_38(void) {
+s32 script_op_nop_4410D0_38(void) {
     return 1;
 }
 
@@ -834,11 +834,11 @@ s32 script_op_jump_if_current_actor(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_jump_if_current_actor);
 #endif
 
-s32 script_op_4410D0_40(void) {
+s32 script_op_nop_4410D0_40(void) {
     return 1;
 }
 
-s32 script_op_4410D0_41(void) {
+s32 script_op_nop_4410D0_41(void) {
     return 1;
 }
 
@@ -867,15 +867,15 @@ s32 script_op_jump_if_actor_hit(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", script_op_jump_if_actor_hit);
 #endif
 
-s32 script_op_4410D0_43(void) {
+s32 script_op_nop_4410D0_43(void) {
     return 1;
 }
 
-s32 script_op_4410D0_44(void) {
+s32 script_op_nop_4410D0_44(void) {
     return 1;
 }
 
-s32 script_op_4410D0_45(void) {
+s32 script_op_nop_4410D0_45(void) {
     return 1;
 }
 
@@ -883,16 +883,16 @@ s32 func_002E1800(void) {
     return 1;
 }
 
-s32 script_op_4410D0_47(void) {
+s32 script_op_nop_4410D0_47(void) {
     return 1;
 }
 
-s32 script_op_4410D0_48(void) {
+s32 script_op_nop_4410D0_48(void) {
     return 1;
 }
 
 /* Skips six operand bytes; returns 1. */
-s32 script_op_4410D0_49(void) {
+s32 script_op_nop_4410D0_49(void) {
     g_script_data.pos += 6;
     return 1;
 }
