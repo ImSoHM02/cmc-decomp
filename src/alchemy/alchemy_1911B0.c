@@ -7117,11 +7117,14 @@ int igParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVi
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__15igParticleArrayFP16igParticleFormatUiP15igVisualContextff);
 #endif
 
+/* Appends a particle copied from data after the last one; returns its index. */
 unsigned int igParticleArray::vfunc58(void* data) {
     vfunc5C(data, _arrayIndex);
     return _arrayIndex - 1;
 }
 
+/* Copies a particle from data into slot count, extending the used count past it when needed, and
+   marks the vertices for rebuilding. */
 void igParticleArray::vfunc5C(void* data, unsigned int count) {
     igParticle* particle = (igParticle*)((char*)_particleArray + count * _particleDataSize);
     *particle = *(igParticle*)data;
@@ -7134,6 +7137,7 @@ void igParticleArray::vfunc5C(void* data, unsigned int count) {
 
 
 
+/* Returns particle index's data, or NULL past the used count. */
 float* igParticleArray::vfunc60(unsigned int index) {
     if (index >= _arrayIndex) {
         return NULL;
@@ -7141,6 +7145,7 @@ float* igParticleArray::vfunc60(unsigned int index) {
     return (float*)((char*)_particleArray + index * _particleDataSize);
 }
 
+/* Marks the vertices for rebuilding (clears _setConstant); the particle is not read. */
 void igParticleArray::vfunc64(const igParticle& particle) {
     _setConstant = false;
 }
@@ -7316,6 +7321,9 @@ int igParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status,
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igParticleArrayFUiUiPif);
 #endif
 
+/* Draws the particles while the current time is inside the life span: through the point sprite
+   extension when there is one, else as the format's primitive type (strips through the prim
+   length array when it has more than one). */
 void igParticleArray::vfunc6C() {
     if (_currentTime > _particleLifeEnd || _currentTime < _particleLifeStart) {
         return;
@@ -7377,20 +7385,25 @@ void igParticleArray::vfunc6C() {
     _context->vfuncE4(NULL);
 }
 
+/* Sets the prim length array used for strip particles, with its strip count and first entry. */
 void igParticleArray::vfunc70(igPrimLengthArray* array, int num, int offset) {
     _primLengthArray = array;
     _primLengthArrayNum = num;
     _primLengthArrayOffset = offset;
 }
 
+/* Returns the particle format. */
 igParticleFormat* igParticleArray::getParticleFormat() {
     return _particleFormat;
 }
 
+/* Returns the particle capacity. */
 unsigned int igParticleArray::getMaxNum() {
     return _maxNum;
 }
 
+/* Frees the particle data and detaches the internal vertex array from the point sprite
+   extension. */
 void igParticleArray::vfunc2C() {
     if (_particleArray) {
         func_0014F610(_particleArray);
@@ -7402,10 +7415,13 @@ void igParticleArray::vfunc2C() {
     }
 }
 
+/* Clears the update function, so the next setup picks one again. */
 void igParticleArray::vfunc30(bool reset) {
     _updateFunction = 0;
 }
 
+/* Sets the array up again (slot 0x54) with its stored format, capacity and life span on the
+   first visual context, if there is one. */
 void igParticleArray::vfunc40() {
     igVisualContext* context = func_001AFDC0();
     if (context) {
@@ -7438,6 +7454,8 @@ extern "C" void func_001A5B90(igParticleArray* array, unsigned int* format) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A5B90);
 #endif
 
+/* Drops the context and the point sprite extension (detaching the internal vertex array from it)
+   and calls the vertex array's slot 0xDC. */
 void igParticleArray::vfunc90() {
     _context = NULL;
     igPointSpriteExt* sprites = _pointSpriteInterface;
@@ -18232,18 +18250,22 @@ igMetaObject* igPsx2ParticleArray::getMeta() {
     return _Meta;
 }
 
+/* Returns the current particle time. */
 float igParticleArray::getCurrentTime() {
     return _currentTime;
 }
 
+/* Sets the time the particles start being drawn. */
 void igParticleArray::setParticleLifeStart(float arg) {
     _particleLifeStart = arg;
 }
 
+/* Sets the time the particles stop being drawn. */
 void igParticleArray::setParticleLifeEnd(float arg) {
     _particleLifeEnd = arg;
 }
 
+/* Returns the time the particles start being drawn. */
 float igParticleArray::getParticleLifeStart() {
     return _particleLifeStart;
 }
