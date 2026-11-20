@@ -504,14 +504,26 @@ extern "C" s32 script_op_edit_board_size(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_board_size);
 #endif
 
+/* Debug editor of the current grid's light (g_board grid unk24): its colour bytes (lightColor,
+ * copied to D_0049B968) and direction (lightDir, D_0049B980.., shown times 100), changed by
+ * pad and written back to the grid; window 0 shows the values. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_7);
 
+/* Debug editor of the current grid's clear colour (clearColor, copied to D_0049B9B0): pad
+ * changes the three bytes, shown in window 0, and writes them back to the grid. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_8);
 
+/* Debug editor of the current grid's fog: the colour (fogColor, shown times 255 from
+ * D_0049B9D0..) and the range (fogNear, fogFar in D_0049B9E0, D_0049B9E8), changed by pad. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_9);
 
+/* Debug cell editor, apparently for heights: marks a rectangle of cells with the cursor and
+ * raises them through board_marked_cells_raise; the overlays are rebuilt as it goes. Not
+ * read in full. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_10);
 
+/* Debug cell editor, apparently for tiles: marks cells with the cursor and gives them a cell
+ * id through board_marked_cells_set_id. Not read in full. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_11);
 
 /* Loads board op[0] (0xFF: g_board->unk44, the current one) from file 0x20 + n of group 0xB,
@@ -795,6 +807,9 @@ extern "C" s32 script_op_board_clear_heights(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_board_clear_heights);
 #endif
 
+/* Debug editor of the current grid's colour (BoardGrid.color at 0x50, the one
+ * board_set_grid_color sets; copied to D_0049BB20): pad changes the three bytes, shown in
+ * window 0, and writes them back. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_22);
 
 extern "C" {

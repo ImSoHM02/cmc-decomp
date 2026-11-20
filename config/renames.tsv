@@ -4414,3 +4414,9 @@ func_002F1610	script_op_nop_415F70_0	function	read45	empty entry 0 of D_00415F70
 script_op_415F80_13	script_op_card_pick_used_record	function	read45	as script_op_card_pick_record but an empty record (0xFF) plays sound 3 and takes its own branch
 script_op_415F80_28	script_op_card_find_record	function	read45	game93's reading: the save-image record of the live battle id D_0048FF38, file into D_0050A25C
 script_op_415F80_29	script_op_card_list_cursor_to_record	function	read45	side 0x160's base/unk0A = D_0050A260 % 3 (4 when the operand is 0), redraws objects 6, 5, 4
+script_op_415F10_7	script_op_edit_grid_light	function	read45	pad edits the current BoardGrid's lightColor bytes and lightDir floats (shown x100) in window 0
+script_op_415F10_8	script_op_edit_grid_clear_color	function	read45	pad edits the current BoardGrid's clearColor bytes, writes them back, scene_set_clear_color
+script_op_415F10_9	script_op_edit_grid_fog	function	read45	pad edits the current BoardGrid's fogColor (shown x255), fogNear and fogFar
+script_op_415F10_22	script_op_edit_grid_color	function	read45	pad edits the current BoardGrid's color bytes (0x50, board_set_grid_color's) in window 0
+script_op_415F10_10	script_op_edit_cell_heights	function	read45	cursor-marked cells raised through board_marked_cells_raise, board_edit_overlays_rebuild
+script_op_415F10_11	script_op_edit_cell_ids	function	read45	cursor-marked cells given an id through board_marked_cells_set_id
