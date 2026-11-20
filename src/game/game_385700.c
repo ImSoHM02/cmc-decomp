@@ -13,10 +13,8 @@
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 #include "game/worldpos.h"
-struct BoardView;
+#include "game/board.h"
 extern "C" {
-extern BoardView *g_board;
-s8 board_cell_height_at(BoardView *board, UnkWorldPos pos);
 void func_002B03F0(UnkActor *actor, igVec4f *pos, s32 time, s32 flags);
 void func_002B0870(UnkActor *actor, igVec4f *rot, s32 time, s32 flags);
 void __dt__7IntNodeFv(void *node, s32 flags);
@@ -1025,7 +1023,7 @@ s32 script_op_actors_restore_layout(void) {
             pos.x = actor->info->x * 10 + 5;
             pos.z = actor->info->z * 10 + 5;
             pos.y = 0.0f;
-            BoardView *board = g_board;
+            Board *board = g_board;
             UnkWorldPos copy(pos);
             pos.y = 1.25f * board_cell_height_at(board, copy);
             func_002B03F0(actor, &pos, 0, 0);

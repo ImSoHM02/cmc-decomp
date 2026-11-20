@@ -4,6 +4,7 @@
 #include "game/ai.h"
 #include "game/battle.h"
 #include "game/ranks.h"
+#include "game/board.h"
 
 /* Event-script opcode handlers for battles: entries 114-127 of the battle opcode's table
  * jtbl_004410D0 (dispatcher script_op_battle; the battle sound and a live-actor count), the whole
@@ -12,19 +13,6 @@
  * script_op_ai: the actors' AI settings, the AI's order list and the AI's turn) and two pad-test
  * gotos of the main table g_script_ops (docs/game-engine.md, "Event scripts"). Compiled as C++,
  * so the func_XXXXXXXX names are declared extern "C" below. */
-
-/* A board size: its width and height in cells (view, as game_2E1850). */
-typedef struct BoardGrid {
-    /* 0x0 */ s8 x;
-    /* 0x1 */ s8 z;
-} BoardGrid;
-
-/* The board at g_board (view, as game_2E1850). */
-typedef struct Board {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ BoardGrid *grids[8];
-    /* 0x24 */ s32 gridIndex;
-} Board;
 
 extern u8 D_00490731[][0x2E];
 extern u8 D_00490732[][0x2E];
@@ -46,7 +34,6 @@ extern u16 D_004FE968;
 extern u32 D_004FEAA8[];
 extern UnkActor D_00502DB0;
 extern s16 D_00504090;
-extern Board *g_board;
 extern BattleAI *g_battle_ai;
 extern u8 D_005097C1[];
 extern u8 D_005097C2[];
@@ -868,7 +855,7 @@ s32 script_op_ai_find_on_board(void) {
     Board *board = g_board;
     BoardGrid *size = board->grids[board->gridIndex];
 
-    if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], 0, 0, size->x, size->z)) {
+    if (func_003BEF40(g_battle_ai, op[0], op[1], op[2], 0, 0, size->w, size->h)) {
         g_script_data.pos = (s16)((op[3] << 8) | op[2]);
         g_script_data.pos += 4;
         return 1;
@@ -890,8 +877,8 @@ s32 script_op_ai_find_in_cell(void) {
     BoardGrid *size = board->grids[board->gridIndex];
     s8 x = left;
     s8 z = top;
-    s8 w = size->x;
-    s8 h = size->z;
+    s8 w = size->w;
+    s8 h = size->h;
     s8 x2 = x + 1;
     s8 z2 = z + 1;
 
@@ -935,8 +922,8 @@ s32 script_op_ai_find_in_rect(void) {
     s8 x2 = (s8)op[7] + 1;
     s8 z2 = (s8)op[8] + 1;
     BoardGrid *size = board->grids[board->gridIndex];
-    s8 w = size->x;
-    s8 h = size->z;
+    s8 w = size->w;
+    s8 h = size->h;
 
     if (x < 0) {
         x = 0;
@@ -976,8 +963,8 @@ s32 script_op_ai_find_near_actor(void) {
     s32 i = op[5];
     s32 range = op[6];
     BoardGrid *size = board->grids[board->gridIndex];
-    s8 w = size->x;
-    s8 h = size->z;
+    s8 w = size->w;
+    s8 h = size->h;
 
     if (i < 0x20) {
         UnkActor *actor = &g_board_actors[i];
