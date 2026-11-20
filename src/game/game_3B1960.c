@@ -450,6 +450,19 @@ s32 script_op_424660_20(void) {
     return 1;
 }
 
+/* Script opcode (3 bytes): builds the list D_004933B0 of the actors the player may pick (the picks
+ * that script_op_424660_24 later turns into parts). op[0] 0 builds it; any other value only sorts the
+ * list again (outside the 0x445 mode) and steps one byte. op[1..2] is the jump taken when there is nothing to pick.
+ * - Game flag 0x445 is 2 (state copy per side): actor 0 takes the other side's pick from
+ *   g_battle_state_copies.picks (0xFFFF jumps): its card (pick / 5, actor_set_card), level and exp
+ *   from that part record (copy + 0xF08); it is marked picked (byte 0x134 bit 1), the list holds
+ *   only it, and g_menu_pick_count and g_menu_pick_max are both 1.
+ * - Otherwise actors 17-31 lose their pick marks and those of owner 1 with info bit 4 set (the bit
+ *   script_op_424660_20 sets; the AI skips such actors) are listed; g_menu_pick_count is 0 and
+ *   g_menu_pick_max is D_004242C0[battle number at g_battle_state + 0x149]. A listed actor gets
+ *   owner 0, info bit 3 cleared and its card again from g_battle_state, then the list is sorted by
+ *   the key D_004934ED (sort_alloc, sort_add, sort_run, sort_read_u8, sort_free) as
+ *   script_op_card_list_sort sorts. The cursor, top and key are reset. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_21);
 
 /* Script opcode: toggles the pick of the actor chosen in the menu (bit 1 at 0x134 of its record):

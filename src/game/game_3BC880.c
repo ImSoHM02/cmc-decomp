@@ -2371,5 +2371,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_reach_map);
 /* A variant of ai_reach_map for func_003C8560 and ai_choose_walk_move: fills `map` round by round for
  * actor `index` from its move pattern, the round count kept in the top nibble of each cell's
  * halfword 2; with `mark` set the cells of other live actors become 0xFFFD (own side) or 0xFFFE
- * (other side) first. The exact cell format is not read yet. */
+ * (other side) first. Each cell is two halfwords: the index of the cell it is best reached from
+ * (0xFFFF unreached; the caller sets the start cell to 0/0), and its cost, the round << 12 plus
+ * the summed |dx| + |dy| of the steps taken.
+ * - Each round n (up to `rounds`; 12 from both callers) takes the reached cells whose cost has
+ *   round n and walks the move pattern g_range_patterns[byte 0x152] from each, dz turned for
+ *   side 1, as board_mark_move_range does: a step on the board counts as passed when
+ *   board_tile_solid, func_0036BEC0 or (step flag 0x80) func_0036BF10 accepts the tile, its cell is
+ *   not 0xFFFE and the step it continues (byte 3, 0xFF none) was passed.
+ * - A step with flag 0x40 that board_tile_solid accepts also stops there: an unreached cell, or one
+ *   whose cost is higher than this cell's plus 0x1000 plus the step's |dx| + |dy|, takes this cell
+ *   and that cost; own-side actor cells (0xFFFD) are passed through but never taken. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003D2CD0);
