@@ -1,3 +1,10 @@
+/* Alchemy's core library (0x1169E0-0x18D5C0): the meta fields and meta objects of the reflection
+   system with their per-class registration, objects and reference counting, the typed lists,
+   the memory pools (arena, malloc, stack, alias) with the pool table, memory dictionary and
+   event tracker, directories and their entries, the IGB file reader and writer, files and
+   media (memory, media and PS2 fio files, the IOP media), strings and string tables, threads,
+   semaphores, queues and timers, the registry and the ark core that starts it all.
+   Handbook 2.1, 2.8, 2.11 and 2.12. */
 #include "common.h"
 #include <ctype.h>
 #include <stdarg.h>
