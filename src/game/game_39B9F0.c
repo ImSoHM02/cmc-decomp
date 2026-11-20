@@ -378,6 +378,7 @@ s32 script_op_424320_4(void) {
     return 1;
 }
 
+/* Script opcode: resets the item id D_00504054 that script_op_item_pick steps; returns 0x81. */
 s32 script_op_424320_5(void) {
     D_00504054 = 0;
     return 0x81;
@@ -557,6 +558,7 @@ s32 script_op_424320_16(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_17);
 
+/* Script opcode: steps over its one operand byte. Returns 1. */
 s32 script_op_424320_18(void) {
     g_script_data.pos++;
     return 1;
@@ -564,6 +566,8 @@ s32 script_op_424320_18(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_19);
 
+/* Script opcode: edits three values of player 0 with the pad (docs/game-engine.md, "Pad-driven
+ * value setters"), copying each to player 1; returns 1 once 0x4000 is pressed. */
 s32 script_op_424320_20(void) {
     s32 step = 1;
     BattleObj *obj = g_battle_mgr->objs[0];
@@ -658,6 +662,8 @@ s32 script_op_424320_21(void) {
     return 1;
 }
 
+/* Script opcode: makes D_005002F0 (g_board_actors[11]) the attacker with card D_0050409A at level 1
+ * (the card script_op_424320_17 picks), its value from func_00393950 in register 1. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_424320_22(void) {
     UnkActor *actor = &D_005002F0;
@@ -683,6 +689,8 @@ s32 script_op_424320_22(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_22);
 #endif
 
+/* Script opcode: the same for the target, D_00500530 (g_board_actors[12]) with card D_0050409E.
+ * Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_424320_23(void) {
     UnkActor *actor = &D_00500530;
@@ -1187,6 +1195,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_1);
 
+/* Script opcode: puts the board marker g_board_markers and D_004FE914 on actor op[0] (an actor code)
+ * at once. Returns 1. */
 s32 script_op_4243C0_2(void) {
     s32 index = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor = &g_board_actors[index];
@@ -1201,6 +1211,8 @@ s32 script_op_4243C0_2(void) {
     return 1;
 }
 
+/* Script opcode: puts the stage entry g_board->unkC8 names on actor op[1] (an actor code) at once.
+ * Returns 1. */
 s32 script_op_4243C0_3(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[1], 0);

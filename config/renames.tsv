@@ -3681,3 +3681,9 @@ func_003A4A80	hit_area_load_actor	function	read37	actor_reset on g_board_actors[
 func_003A4AE0	hit_area_store_actor	function	read37	area's 0x04 = hp of g_board_actors[30]'s info (D_00502EE0) (script_op_424610_2, op[0] clear)
 UnkPanelItem39	HitArea	type	read37	items of g_hit_areas (0x18 bytes): id, hp/maxHp, cell rectangle at 0x10
 UnkPanelList39	HitAreaList	type	read37	g_hit_areas: 64 HitArea pointers, count at 0x100, current at 0x104
+script_op_424320_5	script_op_item_pick_reset	function	read37	D_00504054 = 0, the id script_op_item_pick steps
+script_op_424320_20	script_op_pad_edit_player	function	read37	pad edits player 0's bytes 0xE, words 0x2/0xC (handbook, gamefresh9), copies to player 1; 0x4000 ends
+script_op_424320_22	script_op_set_attacker_card	function	read37	g_attack.attacker = g_board_actors[11] (D_005002F0) given card D_0050409A at level 1, owner 0
+script_op_424320_23	script_op_set_target_card	function	read37	g_attack.target = g_board_actors[12] (D_00500530) given card D_0050409E at level 1, owner 0
+script_op_4243C0_2	script_op_markers_to_actor	function	read37	func_002B03F0(time 0) of g_board_markers and D_004FE914 onto the actor of code op[0]
+D_00504054	g_item_pick_id	data	read37	item id script_op_item_pick steps through 0..0x114 and stores; script_op_424320_5 resets it
