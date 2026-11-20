@@ -130,10 +130,10 @@ typedef struct Board {
     /* 0x08C */ char pad8C[0x20];
     /* 0x0AC */ IntList listAC;
     /* 0x0B4 */ IntList **cellLists; /* 16 per cell, one per layer (board_load) */
-    /* 0x0B8 */ igRef<igObject> refB8;
-    /* 0x0BC */ igRef<igObject> refBC;
-    /* 0x0C0 */ igRef<igObject> refC0;
-    /* 0x0C4 */ igRef<igObject> refC4;
+    /* 0x0B8 */ igRef<igObject> attackRangeHighlight;
+    /* 0x0BC */ igRef<igObject> attackRangeTemplate;
+    /* 0x0C0 */ igRef<igObject> moveRangeHighlight;
+    /* 0x0C4 */ igRef<igObject> moveRangeTemplate;
     /* 0x0C8 */ s32 unkC8;
     /* 0x0CC */ IntList stageEntries; /* stage entries the script opcode script_op_board_parts_load adds */
     /* 0x0D4 */ u8 unkD4;

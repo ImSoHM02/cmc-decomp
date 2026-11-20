@@ -114,7 +114,7 @@ void xform_scale_to(void *entry, igVec4f *scale, s32 a2, s32 a3);
  void actor_effect_apply(UnkActor *actor); s32 actor_set_acted(UnkActor *actor, s32 on);
 s32 actor_can_use_card_effect(void); s32 actor_can_evolve(UnkActor *actor); s32 actor_cell_rule_result(UnkActor *actor); s32 actor_cell_rule_met(UnkActor *actor);
 s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 battle_find_card_combos(void); s32 func_00395040(void);
-s32 func_00395310(void); s32 actor_cell_marker_update(UnkActor *actor); void *actor_node_pulse_color(void *node, UnkActor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
+s32 actor_effect_mark_update(void); s32 actor_cell_marker_update(UnkActor *actor); void *actor_node_pulse_color(void *node, UnkActor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
 void actor_refresh_dim(UnkActor *actor); s32 func_00396B30(void); void actors_clear_marks(void); s32 actor_card_effect_can_target(void);
 s32 actor_card_effect_target_mask(void); s32 actor_card_effect_list_targets(void); s32 actor_card_effect_list_targets_at(void); s32 battle_effect_damage_list(void);
 s32 battle_effect_heal_list(void); void actor_list_foes_on_cells(UnkActor *actor, u8 *list, u16 *count); s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count); s32 func_0039A810(void);
@@ -872,7 +872,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395040);
  *   made once from it (stage_entry_create, flags 0x800000 and 0x40000, owner at 0x17E), takes
  *   the actor model's alpha (fade over 0x14), sits 4 units from the actor along the unit vector
  *   g_camera 0x74 - 0x00 (xform_move_to) and is scaled to 1.1 (xform_scale_to). */
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00395310);
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_effect_mark_update);
 
 #ifdef NON_MATCHING
 /* Shows the marker of a board actor standing on a marked cell (kinds 1-4): hops the actor down and
@@ -1166,7 +1166,7 @@ s32 actor_can_act(UnkActor *actor) {
     return g_battle_state.players[(u8)owner].points >= (u16)actor->cost;
 }
 
-/* The per-actor visual step of actors_update: scale and position moves, func_00395310,
+/* The per-actor visual step of actors_update: scale and position moves, actor_effect_mark_update,
  * actor_cell_marker_update, the colour pulse of actor_node_pulse_color and func_0039A810. Not read in
  * detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396B30);

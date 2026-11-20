@@ -154,7 +154,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 The stage's update: clips, entries (faders, scene updates), links that finished, then the entries waiting to be shown.
 
-Called from 1 function in other units (game_2A7270). Calls [`stage_load_queued_clip`](#stage_load_queued_clip), [`stage_entry_remove`](#stage_entry_remove), [`fader_update`](#fader_update), [`func_002AF8A0`](#func_002af8a0); in other units `func_001D9A20` (Alchemy), [`func_003250B0`](game_3239B0.md#func_003250b0), [`clip_tick`](game_32E630.md#clip_tick), [`clip_update`](game_32E630.md#clip_update), [`func_00334030`](game_32E630.md#func_00334030), [`scene_is_built`](game_32E630.md#scene_is_built) and 5 more.
+Called from 1 function in other units (game_2A7270). Calls [`stage_load_queued_clip`](#stage_load_queued_clip), [`stage_entry_remove`](#stage_entry_remove), [`fader_update`](#fader_update), [`func_002AF8A0`](#func_002af8a0); in other units `func_001D9A20` (Alchemy), [`func_003250B0`](game_3239B0.md#func_003250b0), [`clip_tick`](game_32E630.md#clip_tick), [`clip_update`](game_32E630.md#clip_update), [`clip_poll_load`](game_32E630.md#clip_poll_load), [`scene_is_built`](game_32E630.md#scene_is_built) and 5 more.
 
 ### `stage_find_clip`
 
@@ -634,6 +634,6 @@ Other sections that name its functions (most functions first):
 - [7.4 The board](../game-engine.md#74-the-board): 6 functions
 - [3.1 Start-up and the main loop](../game-engine.md#31-start-up-and-the-main-loop): 4 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 4 functions
-- [7.2 Tracks and clips](../game-engine.md#72-tracks-and-clips): 2 functions
+- [7.2 Tracks and clips](../game-engine.md#72-tracks-and-clips): 3 functions
 - [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers): 1 function
 - [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function

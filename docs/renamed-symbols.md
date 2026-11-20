@@ -757,7 +757,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003B4BE0` | `script_op_424660_35` | function | game/game_3B1960 | namefill1 |
 | `func_003B5C10` | `script_op_424660_37` | function | game/game_3B1960 | namefill1 |
 | `func_003B6E90` | `script_op_424660_44` | function | game/game_3B1960 | namefill1 |
-| `func_003B6F00` | `script_op_424660_45` | function | game/game_3B1960 | namefill1 |
 | `func_003B7C30` | `script_op_424B70_5` | function | game/game_3B1960 | namefill1 |
 | `D_00415CF0` | `g_script_op_sizes` | data | data_3FE1E4 | read6 |
 | `func_00377A30` | `cell_snap` | function | game/game_373860 | read6 |
@@ -3950,3 +3949,15 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkPlayer.unk00` | `points` | field | - | fold17 |
 | `UnkPlayer.unk02` | `pointsBound` | field | - | fold17 |
 | `D_0048FF78` | `g_battle_cards` | data | data_46E620 | orchestrator |
+| `Board.refC4` | `moveRangeTemplate` | field | - | bigname6 |
+| `Board.refBC` | `attackRangeTemplate` | field | - | bigname6 |
+| `Board.refC0` | `moveRangeHighlight` | field | - | bigname6 |
+| `Board.refB8` | `attackRangeHighlight` | field | - | bigname6 |
+| `func_00300FB0` | `snd_cmd_bank_load` | function | game/game_300F70 | bigname6 |
+| `func_00334030` | `clip_poll_load` | function | game/game_32E630 | bigname6 |
+| `func_00300430` | `snd_cmd_voice_song_load` | function | game/game_2FC0B0 | bigname6 |
+| `func_00300B60` | `snd_cmd_voice_song_play` | function | game/game_2FC0B0 | bigname6 |
+| `script_op_424660_45` | `script_op_name_entry_input` | function | game/game_3B1960 | bigname6 |
+| `func_00344590` | `script_op_cell_bonus_stat_diffs` | function | game/game_341B00 | bigname6 |
+| `func_002FFC60` | `snd_cmd_driver_song_load` | function | game/game_2FC0B0 | bigname6 |
+| `func_00395310` | `actor_effect_mark_update` | function | game/game_38C400 | bigname6 |

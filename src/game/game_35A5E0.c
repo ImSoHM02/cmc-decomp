@@ -267,10 +267,10 @@ Board *board_init(Board *board) {
     board->ref80._ptr = NULL;
     board->group84._ptr = NULL;
     __ct__7IntListFv(&board->listAC);
-    board->refB8._ptr = NULL;
-    board->refBC._ptr = NULL;
-    board->refC0._ptr = NULL;
-    board->refC4._ptr = NULL;
+    board->attackRangeHighlight._ptr = NULL;
+    board->attackRangeTemplate._ptr = NULL;
+    board->moveRangeHighlight._ptr = NULL;
+    board->moveRangeTemplate._ptr = NULL;
     __ct__7IntListFv(&board->stageEntries);
     board->refE4._ptr = NULL;
     board->refE8._ptr = NULL;
@@ -331,9 +331,9 @@ Board *board_init(Board *board) {
     board->unkFC = 0;
     board->refEC = NULL;
     board->refF0 = NULL;
-    board->refB8 = NULL;
-    board->refC4 = NULL;
-    board->refBC = NULL;
+    board->attackRangeHighlight = NULL;
+    board->moveRangeTemplate = NULL;
+    board->attackRangeTemplate = NULL;
     for (i = 0; i < 128; i++) {
         board->timers[i].used = 0;
     }
@@ -352,10 +352,10 @@ Board *board_delete(Board *board, s32 flags) {
         board->refE8.~igRef();
         board->refE4.~igRef();
         __dt__7IntListFv(&board->stageEntries, -1);
-        board->refC4.~igRef();
-        board->refC0.~igRef();
-        board->refBC.~igRef();
-        board->refB8.~igRef();
+        board->moveRangeTemplate.~igRef();
+        board->moveRangeHighlight.~igRef();
+        board->attackRangeTemplate.~igRef();
+        board->attackRangeHighlight.~igRef();
         __dt__7IntListFv(&board->listAC, -1);
         board->group84.~igRef();
         board->ref80.~igRef();
@@ -529,9 +529,9 @@ void board_clear(Board *board, s32 flags) {
         scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
-    if (board->refB8 != NULL) {
-        scene_attrset_remove_node(g_scene, 9, board->refB8);
-        board->refB8 = NULL;
+    if (board->attackRangeHighlight != NULL) {
+        scene_attrset_remove_node(g_scene, 9, board->attackRangeHighlight);
+        board->attackRangeHighlight = NULL;
     }
     if (board->ref60 != NULL) {
         scene_attrset_remove_node(g_scene, 8, board->ref60);
@@ -549,13 +549,13 @@ void board_clear(Board *board, s32 flags) {
         scene_attrset_remove_node(g_scene, 9, board->ref80);
         board->ref80 = NULL;
     }
-    if (board->refC4 != NULL) {
-        scene_attrset_remove_node(g_scene, 9, board->refC4);
-        board->refC4 = NULL;
+    if (board->moveRangeTemplate != NULL) {
+        scene_attrset_remove_node(g_scene, 9, board->moveRangeTemplate);
+        board->moveRangeTemplate = NULL;
     }
-    if (board->refBC != NULL) {
-        scene_attrset_remove_node(g_scene, 9, board->refBC);
-        board->refBC = NULL;
+    if (board->attackRangeTemplate != NULL) {
+        scene_attrset_remove_node(g_scene, 9, board->attackRangeTemplate);
+        board->attackRangeTemplate = NULL;
     }
     if (board->group84 != NULL) {
         scene_attrset_remove_node(g_scene, 1, board->group84);
@@ -937,9 +937,9 @@ void board_highlight_clear(Board *board) {
             scene_attrset_add_node(g_scene, 9, board->ref58);
         }
     }
-    if (board->refB8 != NULL) {
-        scene_attrset_remove_node(g_scene, 9, board->refB8);
-        board->refB8 = NULL;
+    if (board->attackRangeHighlight != NULL) {
+        scene_attrset_remove_node(g_scene, 9, board->attackRangeHighlight);
+        board->attackRangeHighlight = NULL;
     }
     if (board->ref60 != NULL) {
         scene_attrset_remove_node(g_scene, 8, board->ref60);
@@ -1263,20 +1263,20 @@ void board_move_range_show(u8 index) {
     }
     steps[0](actor);
     g_board->flags |= 4;
-    if (g_board->refC0 != NULL) {
+    if (g_board->moveRangeHighlight != NULL) {
         igRef<igObject> *ref;
         igObject *object;
 
-        scene_attrset_remove_node(g_scene, 9, g_board->refC0);
-        ref = &g_board->refC0;
+        scene_attrset_remove_node(g_scene, 9, g_board->moveRangeHighlight);
+        ref = &g_board->moveRangeHighlight;
         object = ref->_ptr;
         if (object != NULL) {
             igRef<igObject>::release(object);
         }
         ref->_ptr = NULL;
     }
-    g_board->refC0 = board_move_highlight_build(g_board, 1, 0, -1, 0x20000000, 0.1f);
-    scene_attrset_add_node(g_scene, 9, g_board->refC0);
+    g_board->moveRangeHighlight = board_move_highlight_build(g_board, 1, 0, -1, 0x20000000, 0.1f);
+    scene_attrset_add_node(g_scene, 9, g_board->moveRangeHighlight);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_move_range_show);

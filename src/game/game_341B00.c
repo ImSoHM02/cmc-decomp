@@ -956,7 +956,7 @@ s32 script_op_menu_box_width(MsgBuf *pkt) {
  *   0xF0 0x9B 0x9B 0x9B 0xF0 when 0, else as four digits (msg_buf_put_digits) whose first
  *   non-blank one gets the sign glyph before it (0x7F above, 0x9B below), as read48's
  *   stat-difference lines do. */
-INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344590);
+INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_bonus_stat_diffs);
 
 /* Screen op: the side bonuses of the cursor cell's tile (board_tile_side_bonus), one number per
  * side with the edited one marked (msg_buf_put_digits_marked). The board editor opcode

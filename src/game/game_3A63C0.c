@@ -1314,10 +1314,10 @@ extern "C" s32 script_op_list_actor_load_card(void) {
     }
     board_set_flags(g_board, 0x100000, 1);
     board_cells_keep_flags(g_board, 0xFFEE);
-    g_board->refC0 = board_move_highlight_build(g_board, 1, 0, -1, 0x20000000, 0.1f);
-    scene_attrset_add_node(g_scene, 9, g_board->refC0);
-    g_board->refB8 = board_attack_highlight_build(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
-    scene_attrset_add_node(g_scene, 9, g_board->refB8);
+    g_board->moveRangeHighlight = board_move_highlight_build(g_board, 1, 0, -1, 0x20000000, 0.1f);
+    scene_attrset_add_node(g_scene, 9, g_board->moveRangeHighlight);
+    g_board->attackRangeHighlight = board_attack_highlight_build(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
+    scene_attrset_add_node(g_scene, 9, g_board->attackRangeHighlight);
     return 1;
 }
 extern "C" {
@@ -1331,15 +1331,15 @@ extern "C" s32 script_op_board_overlays_remove(void) {
     Board *board;
 
     board_set_flags(g_board, 0x100000, 0);
-    if (g_board->refC0 != NULL) {
-        scene_attrset_remove_node(g_scene, 9, g_board->refC0);
+    if (g_board->moveRangeHighlight != NULL) {
+        scene_attrset_remove_node(g_scene, 9, g_board->moveRangeHighlight);
         board = g_board;
-        board->refC0 = NULL;
+        board->moveRangeHighlight = NULL;
     }
-    if (g_board->refB8 != NULL) {
-        scene_attrset_remove_node(g_scene, 9, g_board->refB8);
+    if (g_board->attackRangeHighlight != NULL) {
+        scene_attrset_remove_node(g_scene, 9, g_board->attackRangeHighlight);
         board = g_board;
-        board->refB8 = NULL;
+        board->attackRangeHighlight = NULL;
     }
     return 1;
 }

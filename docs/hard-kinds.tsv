@@ -989,7 +989,7 @@ game/game_37E970	script_op_script_file_call	struct		1011
 game/game_353BD0	script_op_status_preview_side_part	struct		1012
 game/game_2D9980	script_op_actor_create_linked_pair	struct		1013
 game/game_2D9980	script_op_actor_add_linked_entry	struct		1014
-game/game_2FC0B0	func_00300B60	struct		1015
+game/game_2FC0B0	snd_cmd_voice_song_play	struct		1015
 game/game_3A63C0	script_op_list_actor_load_card	struct		1016
 game/game_353BD0 (gamebig3)	func_00359380	struct		1017
 game/game_2E7D50	script_op_edit_board_size	struct		1018

@@ -25,7 +25,7 @@ int sprintf(char *buf, const char *format, ...);
 void func_00151B50(const char *name, void *data, s32 size);
 igMetaObject *memfile_get_meta(void);
 void *func_001689F0(void *core, const char *name);
-void func_00334030(Clip *clip);
+void clip_poll_load(Clip *clip);
 void track_apply_colors(Track *track);
 u32 strlen(const char *s);
 int strncmp(const char *a, const char *b, u32 n);
@@ -996,7 +996,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00333260);
 /* Loads a clip from data in memory: registers the data as a memory file named mdl%08x (keeping
  * igFile's abstract proxy at 0x50 and then setting memfile_get_meta), grows the reference array
  * to 4, and either queues a load request with the renderer (flag 0x200, set unless 0x4000) or
- * opens the file at once and reads its infos through func_00334030. Returns 1 when there is no
+ * opens the file at once and reads its infos through clip_poll_load. Returns 1 when there is no
  * data, else 0 (the data and size come from file_load_take/file_load_size). */
 extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
     UnkObjRef unused; /* never set: the game still releases it on both returns */
@@ -1032,7 +1032,7 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
         g_stage->renderer->vfunc60(&clip->active, 1);
     } else {
         clip->file = func_001689F0(D_00470910, clip->name);
-        func_00334030(clip);
+        clip_poll_load(clip);
     }
     return 0;
 }
@@ -1074,7 +1074,7 @@ void func_00333FB0(Clip *clip, UnkObjRef *ref) {
  *   func_003347A0, which reads its shaders.
  * - Then func_00168E40 and func_00151C80 on the name, igFile's proxy put back from 0x50, the data
  *   at 0x54 freed when flag 0x10 is set, flags 0x14 cleared and 0x100 set; returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00334030);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", clip_poll_load);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003347A0);
 

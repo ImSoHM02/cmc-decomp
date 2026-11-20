@@ -153,9 +153,9 @@ s32 board_edit_overlays_rebuild(Board *board, s32 arg1) {
         scene_attrset_remove_node(g_scene, 8, board->ref58);
         board->ref58 = NULL;
     }
-    if (board->refB8 != NULL) {
-        scene_attrset_remove_node(g_scene, 8, board->refB8);
-        board->refB8 = NULL;
+    if (board->attackRangeHighlight != NULL) {
+        scene_attrset_remove_node(g_scene, 8, board->attackRangeHighlight);
+        board->attackRangeHighlight = NULL;
     }
     if (board->ref60 != NULL) {
         scene_attrset_remove_node(g_scene, 8, board->ref60);
@@ -270,9 +270,9 @@ s32 func_00366B80(Board *board, s32 arg1) {
         scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
-    if (board->refB8 != NULL) {
-        scene_attrset_remove_node(g_scene, 9, board->refB8);
-        board->refB8 = NULL;
+    if (board->attackRangeHighlight != NULL) {
+        scene_attrset_remove_node(g_scene, 9, board->attackRangeHighlight);
+        board->attackRangeHighlight = NULL;
     }
     if (arg1 == -1) {
         return 0;

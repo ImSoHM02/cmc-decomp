@@ -104,9 +104,9 @@ extern "C" void snd_cmd_wait_ramp(void) {
  * - 5: when the uploads are done, records `id` in g_sound_channels[slot], frees the file, takes
  *   g_snd_buffer back and drops the command.
  * Whether the IOP plays anything once the bank is in is not read; nothing here starts a sound. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300FB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_bank_load);
 
-/* Sound command kind 0x09 (banks from 0x80): the twin of func_00300FB0 on the second buffer set
+/* Sound command kind 0x09 (banks from 0x80): the twin of snd_cmd_bank_load on the second buffer set
  * (D_004FDAA8..D_004FDAC8, jtbl_004416B0), uploading with 0x04170001 and 0x04160001 for driver
  * channel slot + 6 and without the per-sound address table. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00301730);

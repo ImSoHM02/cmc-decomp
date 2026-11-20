@@ -403,15 +403,15 @@ s32 script_op_move_range_fade_out(void) {
     case 1: {
         Board *board;
 
-        if (g_board->refC0 != NULL) {
-            scene_attrset_remove_node(g_scene, 9, g_board->refC0);
+        if (g_board->moveRangeHighlight != NULL) {
+            scene_attrset_remove_node(g_scene, 9, g_board->moveRangeHighlight);
             board = g_board;
-            board->refC0 = NULL;
+            board->moveRangeHighlight = NULL;
         }
-        if (g_board->refB8 != NULL) {
-            scene_attrset_remove_node(g_scene, 9, g_board->refB8);
+        if (g_board->attackRangeHighlight != NULL) {
+            scene_attrset_remove_node(g_scene, 9, g_board->attackRangeHighlight);
             board = g_board;
-            board->refB8 = NULL;
+            board->attackRangeHighlight = NULL;
         }
         board_set_flags(g_board, 12, 0);
         return 1;

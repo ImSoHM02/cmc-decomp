@@ -85,8 +85,8 @@ void snd_voice_songs_stop(void); s32 snd_sound_play(void);
 void snd_channel_stop(s32 sound, u16 time);
 s32 func_002FF750(s32 sound, u8 time, u8 volume, u8 pan, u16 delay, u16 handle);
 
-s32 snd_voice_count_queued(void); s32 func_002FFC60(void); 
-s32 func_00300430(void); s32 func_00300B60(void);  
+s32 snd_voice_count_queued(void); s32 snd_cmd_driver_song_load(void); 
+s32 snd_cmd_voice_song_load(void); s32 snd_cmd_voice_song_play(void);  
 
 s32 snd_voice_song_ramp_up(SndSong *volume);
 s32 snd_voice_song_ramp_down(SndSong *volume);
@@ -1186,7 +1186,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_count_queued);
  *   (0x04040001, block in D_0049BF50), and stores each song's IOP address in g_snd's table at
  *   0x3D0 from entry 1 on, the table snd_driver_song_play indexes by the song byte.
  * - 4: once loaded, frees the file, takes g_snd_buffer back and drops the command. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FFC60);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_cmd_driver_song_load);
 
 /* Command handler: plays driver song (low byte of the command) from its IOP block D_0049BF50[song]
  * with RPC 0x01050000, sets the driver song's status to 0x81 and drops the command from the queue.
@@ -1223,12 +1223,12 @@ s32 snd_driver_song_play(void) {
  *   D_004DD740 + set index * 0x10000 (file_load_start_at, source pointer 0x3C).
  * - 2: once read, takes the size into 0x40, fills the first half (snd_voice_song_fill), advances
  *   the half counters and drops the command from the ring. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300430);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_cmd_voice_song_load);
 
 #ifdef NON_MATCHING
 /* Sound command: sets channel g_snd_voice_song to level 0x46 (status 0x81), both voices' 0x200 parameter
  * to 0xEB3, applies the level as snd_voice_song_apply_volume does, and drops the command at the queue head. */
-s32 func_00300B60(void) {
+s32 snd_cmd_voice_song_play(void) {
     SndSong *volume;
 
     g_snd_voice_song->status = 0x81;
@@ -1261,7 +1261,7 @@ s32 func_00300B60(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300B60);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_cmd_voice_song_play);
 #endif
 
 /* Picks by the song group of D_0049D6A8: snd_cmd_voice_set_volume for a voice song (group below 0x80),

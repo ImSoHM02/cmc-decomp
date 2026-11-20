@@ -905,7 +905,7 @@ s32 script_op_424660_44(void) {
  * - Button 0x2000 deletes the last letter (sound 2; sound 3 when the name is empty).
  * - Start (8) ends the entry: a name of spaces only, or none, becomes a 16-letter default.
  * Ending sets D_004934EA and jumps by the s16 operand; the next call steps 2 bytes on. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_45);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_name_entry_input);
 
 /* Script opcode: jumps by the s16 operand when this side's leader (actor 0 or 16) is live. */
 s32 script_op_jump_if_leader_live(void) {

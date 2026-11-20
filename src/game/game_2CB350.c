@@ -497,20 +497,20 @@ s32 script_op_board_new_ref(void) {
     } else {
         g_board->flags |= 0x2000;
     }
-    if (g_board->refB8 != NULL) {
+    if (g_board->attackRangeHighlight != NULL) {
         igRef<igObject> *ref;
         igObject *object;
 
-        scene_attrset_remove_node(g_scene, 9, g_board->refB8);
-        ref = &g_board->refB8;
+        scene_attrset_remove_node(g_scene, 9, g_board->attackRangeHighlight);
+        ref = &g_board->attackRangeHighlight;
         object = ref->_ptr;
         if (object != NULL) {
             igRef<igObject>::release(object);
         }
         ref->_ptr = NULL;
     }
-    g_board->refB8 = board_attack_highlight_build(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
-    scene_attrset_add_node(g_scene, 9, g_board->refB8);
+    g_board->attackRangeHighlight = board_attack_highlight_build(g_board, 0x10, 0, -1, 0x20000000, 0.1f);
+    scene_attrset_add_node(g_scene, 9, g_board->attackRangeHighlight);
     g_board->flags |= 8;
     return 1;
 }

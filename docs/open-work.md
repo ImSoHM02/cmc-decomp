@@ -168,10 +168,10 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
 ### game/game_3BC880 (14, 26464 bytes)
-- `func_003C8560` 8416 B, commented; bigname1, bigname4, bigname5, read43; handoff/read43.md:12
-- `func_003C45C0` 3336 B, commented; bigname4, bigname5, read10, read13, read43; handoff/read43.md:10
+- `func_003C8560` 8416 B, commented; bigname1, bigname4, bigname5, bigname6, read43; handoff/read43.md:12
+- `func_003C45C0` 3336 B, commented; bigname4, bigname5, bigname6, read10, read13, read43; handoff/read43.md:10
 - `ai_add_effect_moves` 2804 B; ruling bigname1; docs/contributing.md:868
-- `func_003C6F30` 1752 B, commented; read43; handoff/read43.md:13
+- `func_003C6F30` 1752 B, commented; bigname6, read43; handoff/read43.md:13
 - `func_003CBEB0` 1540 B, commented; read13, read43; handoff/read43.md:15
 - `func_003D2CD0` 1472 B, commented; bigname1, read13, read43; handoff/read43.md:12
 - `func_003CB8F0` 1472 B, commented; read13, read43; handoff/read43.md:11
@@ -213,9 +213,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_001A3680` 56 B, commented; alch241; handoff/alch241.md:28
 - `func_001B0420` 16 B, commented; alch210; handoff/alch210.md:24
 
-### game/game_32E630 (16, 15508 bytes)
+### game/game_32E630 (15, 13616 bytes)
 - `scene_build` 3432 B; bigname2, read25; handoff/read25.md:7
-- `func_00334030` 1892 B; bigname5, read9; handoff/read9.md:7
 - `func_003339E0` 1476 B; read9; handoff/read9.md:7
 - `func_003374A0` 1460 B; read9; handoff/read9.md:7
 - `func_003325D0` 1204 B; cdraft3, cdraft4, muldi1, read9; handoff/read9.md:7
@@ -231,27 +230,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `clip_start` 200 B; cdraft2, cdraft3; handoff/cdraft3.md:6
 - `anim_track_last_state` 84 B, 97.6%; cdraft3; handoff/cdraft3.md:5
 
-### game/game_341B00 (9, 14656 bytes)
-- `battle_screen_card_stats` 6600 B; bigname1; handoff/bigname1.md:11
-- `battle_screen_put_card_effect_text` 1832 B; bigname2, bigname3; handoff/bigname3.md:11
-- `func_00344590` 1824 B, commented; bigname5, read8, read46; handoff/read46.md:7
-- `func_00347920` 1604 B, commented; bigname2, bigname3, read8, read46; handoff/read46.md:7
-- `func_00343610` 1248 B, commented; read8, read46; handoff/read46.md:7
-- `func_00342C40` 648 B, 93.7%; read8; handoff/read8.md:7
-- `func_00342ED0` 376 B, 47.4%; read8, read46; handoff/read46.md:7
-- `func_00343AF0` 332 B, 99.3%; close1, game29, nearmiss3, read46; handoff/read46.md:7
-- `intnode_delete_tail` 192 B; cdraft2; handoff/cdraft2.md:6
-
-### game/game_38C400 (6, 13588 bytes)
-- `actor_can_use_card_effect` 6008 B; ruling bigname1; docs/contributing.md:868
-- `actor_cell_marker_update` 2664 B, 85.0%; worldh3; handoff/worldh3.md:12
-- `func_00395310` 1776 B, commented; game47, game50, read44; handoff/read44.md:6
-- `func_0039A810` 1744 B, commented; read44; handoff/read44.md:6
-- `func_00395040` 712 B, commented; gamefresh, stackgame1; handoff/stackgame1.md:16
-- `func_00396B30` 684 B, commented; game26, read44; handoff/read44.md:5
-
 ### game/game_353BD0 (12, 13028 bytes)
-- `func_003543B0` 1700 B, 97.0%, commented; gamebig3, read32; handoff/read32.md:10
+- `func_003543B0` 1700 B, 97.0%, commented; bigname6, gamebig3, read32; handoff/read32.md:10
 - `func_003569F0` 1540 B; read32; handoff/read32.md:11
 - `func_00358D70` 1540 B; read32; handoff/read32.md:11
 - `func_003581B0` 1492 B; read32; handoff/read32.md:11
@@ -264,9 +244,26 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00357A50` 412 B, 95.5%, commented; game22, nearmiss7; handoff/nearmiss7.md:22
 - `func_00358010` 336 B, 96.9%, commented; game22, nearmiss6; handoff/nearmiss6.md:22
 
+### game/game_341B00 (8, 12832 bytes)
+- `battle_screen_card_stats` 6600 B; bigname1; handoff/bigname1.md:11
+- `battle_screen_put_card_effect_text` 1832 B; bigname2, bigname3; handoff/bigname3.md:11
+- `func_00347920` 1604 B, commented; bigname2, bigname3, read8, read46; handoff/read46.md:7
+- `func_00343610` 1248 B, commented; read8, read46; handoff/read46.md:7
+- `func_00342C40` 648 B, 93.7%; read8; handoff/read8.md:7
+- `func_00342ED0` 376 B, 47.4%; read8, read46; handoff/read46.md:7
+- `func_00343AF0` 332 B, 99.3%; close1, game29, nearmiss3, read46; handoff/read46.md:7
+- `intnode_delete_tail` 192 B; cdraft2; handoff/cdraft2.md:6
+
+### game/game_38C400 (5, 11812 bytes)
+- `actor_can_use_card_effect` 6008 B; ruling bigname1; docs/contributing.md:868
+- `actor_cell_marker_update` 2664 B, 85.0%; worldh3; handoff/worldh3.md:12
+- `func_0039A810` 1744 B, commented; bigname6, read44; handoff/read44.md:6
+- `func_00395040` 712 B, commented; gamefresh, stackgame1; handoff/stackgame1.md:16
+- `func_00396B30` 684 B, commented; game26, read44; handoff/read44.md:5
+
 ### game/game_3AC190 (8, 11540 bytes)
 - `board_marker_step` 3048 B; worldh3; handoff/worldh3.md:4
-- `ray_probe_test_geometry` 2404 B; bigname4; handoff/bigname4.md:15
+- `ray_probe_test_geometry` 2404 B; bigname4, ruling bigname6; docs/contributing.md:890
 - `geom_tri_push_sphere` 1620 B; bigname5; handoff/bigname5.md:9
 - `script_op_4243C0_74` 1520 B, commented; game20; handoff/game20.md:7
 - `script_op_4243C0_76` 1148 B; game20; handoff/game20.md:7
@@ -275,9 +272,9 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_424610_9` 248 B, 77.1%, commented; game20; handoff/game20.md:6
 
 ### game/game_378090 (9, 10488 bytes)
-- `script_op_4171B0_7` 1876 B; bigname5, game21, gamebig12, read33; handoff/read33.md:7
-- `script_op_4171B0_8` 1716 B; game21; handoff/game21.md:15
-- `script_op_417480_5` 1704 B; game21, read33; handoff/read33.md:7
+- `script_op_4171B0_7` 1876 B, commented; bigname5, bigname6, game21, gamebig12, read33, ruling bigname6; docs/contributing.md:890
+- `script_op_4171B0_8` 1716 B; bigname6, game21; handoff/game21.md:15
+- `script_op_417480_5` 1704 B; bigname6, game21, read33; handoff/read33.md:7
 - `battle_side_move_cursor` 1180 B; read33; handoff/read33.md:6
 - `script_op_4174A0_8` 1068 B; game21, read33; handoff/read33.md:7
 - `func_00378C20` 1028 B; game21, read33; handoff/read33.md:6
@@ -286,8 +283,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00378090` 168 B, 99.0%; game29, read33; handoff/read33.md:8
 
 ### game/game_300F70 (8, 9308 bytes)
-- `func_00300FB0` 1912 B, commented; bigname5, read28, read47; handoff/read47.md:13
-- `func_00301730` 1632 B, commented; read28, read47; handoff/read47.md:13
+- `snd_cmd_bank_load` 1912 B; bigname6; handoff/bigname6.md:10
+- `func_00301730` 1632 B, commented; bigname6, read28, read47; handoff/read47.md:13
 - `func_00302FC0` 1620 B; read28, read47; handoff/read47.md:13
 - `func_00301DB0` 1592 B; read28, read41, read47; handoff/read47.md:13
 - `func_00303620` 896 B; read28, read47; handoff/read47.md:14
@@ -316,6 +313,14 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_003A4260` 988 B, commented; read44; handoff/read44.md:10
 - `func_003A50D0` 640 B, commented; cdraft14, read37, read44; handoff/read44.md:10
 
+### game/game_35A5E0 (6, 8264 bytes)
+- `board_make_entries_from_nodes` 2448 B; bigname6; handoff/bigname6.md:14
+- `func_0035FE40` 1300 B; read4, read46; handoff/read46.md:6
+- `func_00360860` 1296 B; read4, read46; handoff/read46.md:6
+- `func_00360360` 1276 B; cdraft5, read4, read46; handoff/read46.md:6
+- `func_0035F950` 1260 B; cdraft5, read4, read46; handoff/read46.md:6
+- `func_00362940` 684 B, commented; cdraft3, cdraft4, cdraft5, cdraft6, read4, read46, tmpl1; handoff/tmpl1.md:8
+
 ### game/game_2D2310 (8, 8120 bytes)
 - `script_op_parts_reset_starting_set` 2232 B; bigname5; handoff/bigname5.md:13
 - `script_op_415750_7` 996 B, commented; game23; handoff/game23.md:8
@@ -332,18 +337,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_4594B0_2` 1052 B, commented; read50; handoff/read50.md:6
 - `script_op_4174A0_29` 992 B, commented; read50; handoff/read50.md:6
 - `script_op_4594B0_7` 800 B, commented; read50; handoff/read50.md:6
-
-### game/game_2FC0B0 (10, 7668 bytes)
-- `func_00300430` 1836 B, commented; bigname5, game24, read26; handoff/read26.md:7
-- `func_002FFC60` 1704 B, commented; game24, read26; handoff/read26.md:7
-- `func_002FD1B0` 1316 B, commented; game24, read26; handoff/read26.md:6
-- `func_00300B60` 848 B, 99.1%, commented; game24, gamenear2, read26, rpc1, sbank1; handoff/sbank1.md:13
-- `func_002FD830` 704 B, commented; game24, read26; handoff/read26.md:6
-- `snd_channel_play` 388 B, 97.9%; read26; handoff/read26.md:8
-- `snd_channel_stop` 380 B, 91.3%; cdraft7; handoff/cdraft7.md:11
-- `snd_voice_song_fill` 336 B, 73.1%; cdraft7, cdraft8, cdraft9, read26; handoff/read26.md:18
-- `func_002FDCB0` 112 B, 92.9%; game36, read26, rpc1, sbank1; handoff/sbank1.md:14
-- `func_002FF9E0` 44 B, 75.5%; game36, read26; handoff/read26.md:9
 
 ### game/game_3654B0 (3, 7664 bytes)
 - `board_timer_step` 5028 B; read23; handoff/read23.md:8
@@ -369,8 +362,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_001DBED0` 168 B, commented; alch217, alch219, alch221, alch223; handoff/alch223.md:21
 - `func_001C9EF0` 44 B, 94.5%; reread3; handoff/reread3.md:15
 
-### game/game_3B1960 (6, 6468 bytes)
-- `script_op_424660_45` 1876 B; bigname5; handoff/bigname5.md:11
+### game/game_3B1960 (6, 6312 bytes)
+- `script_op_424660_37` 1720 B; bigname6; handoff/bigname6.md:16
 - `script_op_424660_21` 1448 B; read47; handoff/read47.md:7
 - `script_op_424B70_5` 1392 B; read36, read47; handoff/read47.md:11
 - `script_op_424660_25` 768 B, 95.6%; gamemid3, nearmiss5, nearmiss7; handoff/nearmiss7.md:21
@@ -386,13 +379,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_4243C0_56` 344 B, 93.5%; gamefree9, gamefree10; handoff/gamefree10.md:18
 - `script_op_4243C0_10` 248 B, 91.7%; read40; handoff/read40.md:13
 - `script_op_4243C0_36` 156 B, 94.6%; game41, gametwin2, nearmiss8; handoff/nearmiss8.md:17
-
-### game/game_35A5E0 (5, 5816 bytes)
-- `func_0035FE40` 1300 B; read4, read46; handoff/read46.md:6
-- `func_00360860` 1296 B; read4, read46; handoff/read46.md:6
-- `func_00360360` 1276 B; cdraft5, read4, read46; handoff/read46.md:6
-- `func_0035F950` 1260 B; cdraft5, read4, read46; handoff/read46.md:6
-- `func_00362940` 684 B, commented; cdraft3, cdraft4, cdraft5, cdraft6, read4, read46, tmpl1; handoff/tmpl1.md:8
 
 ### game/game_2BB7A0 (6, 5556 bytes)
 - `script_op_415250_19` 1656 B; game20; handoff/game20.md:5
@@ -420,7 +406,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_4157B0_32` 536 B, 84.9%; read51; handoff/read51.md:6
 
 ### game/game_312140 (4, 4272 bytes)
-- `func_003133E0` 1752 B; read25, read50; handoff/read50.md:8
+- `func_003133E0` 1752 B; bigname6, read25, read50; handoff/read50.md:8
 - `func_00313CF0` 1592 B; read25, read50; handoff/read50.md:8
 - `func_00316A20` 628 B, commented; read25, read50; handoff/read50.md:8
 - `func_003174C0` 300 B, commented; read25, read50; handoff/read50.md:8
@@ -450,6 +436,15 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_003270B0` 696 B; game24, read42; handoff/read42.md:7
 - `__ct__11UnkLightSetFv` 480 B, 82.5%; ctor1; handoff/ctor1.md:14
 - `__ct__9UnkEffectFi` 344 B; ctor1; handoff/ctor1.md:16
+
+### game/game_2FC0B0 (7, 3280 bytes)
+- `func_002FD1B0` 1316 B, commented; game24, read26; handoff/read26.md:6
+- `func_002FD830` 704 B, commented; game24, read26; handoff/read26.md:6
+- `snd_channel_play` 388 B, 97.9%; read26; handoff/read26.md:8
+- `snd_channel_stop` 380 B, 91.3%; cdraft7; handoff/cdraft7.md:11
+- `snd_voice_song_fill` 336 B, 73.1%; cdraft7, cdraft8, cdraft9, read26; handoff/read26.md:18
+- `func_002FDCB0` 112 B, 92.9%; game36, read26, rpc1, sbank1; handoff/sbank1.md:14
+- `func_002FF9E0` 44 B, 75.5%; game36, read26; handoff/read26.md:9
 
 ### game/game_373860 (4, 2740 bytes)
 - `func_00375A80` 1604 B, commented; read21; handoff/read21.md:7
@@ -491,6 +486,9 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_416240_2` 936 B, 97.3%, commented; gamefresh_units, read14, read33; handoff/read33.md:6
 - `script_op_choice` 708 B; cdraft5; handoff/cdraft5.md:4
 - `script_op_4162C0_0` 172 B, 98.8%; read14; handoff/read14.md:8
+
+### game/game_34A070 (1, 1688 bytes)
+- `func_0034F8D0` 1688 B; bigname6; handoff/bigname6.md:17
 
 ### game/game_2E2C60 (2, 1596 bytes)
 - `script_op_415E10_10` 1432 B, commented; game19, read31; handoff/read31.md:7
@@ -821,4 +819,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 35 lines, 29 closed (renamed, applied or gone), 0 with a pending row, 6 open.
 Field proposals: 68 lines, 65 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3691 mentions, 2681 closed (renamed or matched), 324 commented only, 686 open; 552 distinct functions still open.
+Open targets: 3709 mentions, 2705 closed (renamed or matched), 317 commented only, 687 open; 548 distinct functions still open.

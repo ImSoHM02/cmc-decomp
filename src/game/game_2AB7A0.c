@@ -153,7 +153,7 @@ void clip_start(Clip *clip, s32 owner, u32 flags);
 void clip_tick(Clip *clip, s32 arg1);
 s32 clip_update(Clip *clip);
 void clip_unlock(Clip *clip);
-void func_00334030(Clip *clip);
+void clip_poll_load(Clip *clip);
 u32 scene_is_built(StageEntry *entry);
 void scene_queue_build(StageEntry *entry);
 void scene_poll_build(StageEntry *entry);
@@ -602,7 +602,7 @@ void stage_update(Stage *stage) {
         }
     }
     for (i = 0; i < 320; i++) {
-        func_00334030(&stage->clips[i]);
+        clip_poll_load(&stage->clips[i]);
     }
     if (stage->paused) {
         return;
