@@ -46,10 +46,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkSoundCur` | 0x18 | The driver song g_snd_driver_song (0x18 bytes; the same layout as SndSong's first fields). |
 | `SndLoad` | 0x40 | A queued load (0x40 bytes, eight at g_snd). |
 | `SndState` | 0x4B4 | The sound system's state at g_snd (view): the queued loads at 0x000, the sound command queue at 0x207, the songs at 0x31C, and at 0x3DC the eight started sound effects: the bank (a byte, 0xFF when free), the sound id (0xFF when free) and a level that snd_sound_play stores as a byte. game_2F5850 has another view of it. |
-| `UnkSceneView` | 0x185E0 | The renderer object g_scene (view). |
 
 Game headers it includes:
 
+- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 
 ## Globals
@@ -58,7 +58,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 
 | Global | Address | Comment |
 |---|---|---|
-| `g_scene` | `0x486518` | (no comment yet) |
 | `g_effect_list` | `0x486520` | (no comment yet) |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_snd` | `0x49BB80` | (no comment yet) |
@@ -580,6 +579,7 @@ Listed in `D_00416350`. Calls in other units [`func_00302900`](game_300F70.md#fu
 Sections of `docs/game-engine.md` that name the unit:
 
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter)
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame)
 - [9.2 Screen lights and fades](../game-engine.md#92-screen-lights-and-fades)
 - [12. Sound and movies](../game-engine.md#12-sound-and-movies)
 - [17.2 Codegen rules verified on this codebase](../game-engine.md#172-codegen-rules-verified-on-this-codebase)

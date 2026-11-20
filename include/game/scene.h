@@ -93,7 +93,7 @@ public:
  * the eight screen lights and two screen sprites. Field names from game_31DE60 (which defines
  * the scene functions); game_2A7270, game_2B2C00, game_2F9AF0, game_2FC0B0, game_312140,
  * game_317E20, game_3239B0, game_337FF0, game_33D360 and game_3B8680 use it too. Its
- * constructor and destructor keep the symbols __ct__8UnkSceneFv and __dt__8UnkSceneFv (asm)
+ * constructor and destructor keep the symbols __ct__5SceneFv and __dt__5SceneFv (asm)
  * until they are renamed with the type. */
 typedef struct Scene {
     /* 0x00000 */ igMatrix44f matrix00;
@@ -135,8 +135,8 @@ typedef struct Scene {
     /* 0x18478 */ SceneLightSet lights;
     /* 0x185DC */ UnkSprite *cursor; /* func_002AA630 makes it, func_002AA750(scene, 0) deletes it */
     /* 0x185E0 */ UnkSprite *sprite185E0; /* func_002AA750(scene, 1) deletes it */
-    Scene(); /* 0x320A10 (__ct__8UnkSceneFv), called by game_systems_create and scene_objects_create */
-    ~Scene(); /* 0x321470 (__dt__8UnkSceneFv) */
+    Scene(); /* 0x320A10 (__ct__5SceneFv), called by game_systems_create and scene_objects_create */
+    ~Scene(); /* 0x321470 (__dt__5SceneFv) */
     static void operator delete(void *object) { func_0014F780(object); }
 } Scene;
 

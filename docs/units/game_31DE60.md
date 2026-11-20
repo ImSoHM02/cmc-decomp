@@ -40,13 +40,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkLight` |  | A light (0x2C bytes; eight in UnkScene from 0x18478, the last one the ambient light). |
-| `UnkLightSet` |  | (no comment yet) |
-| `UnkVertexBuffers` |  | The scene's double-buffered vertex arrays (UnkScene 0x18448; its destructor destroys the members in reverse order, the two arrays with their element types' destructors). |
-| `DrawCommand` | 0x30 | A draw command (0x30 bytes; UnkScene keeps them from 0x43C, scene_add_quad makes one, scene_draw_command draws one). |
-| `UnkAttrState` | 0x50 | The attribute state an UnkAttr points to (0x0C flags, 0x4C mode). |
-| `UnkAttr` |  | A view of the scene's 11 igFrustCullTraversal objects (UnkScene 0xC8). |
-| `UnkScene` |  | (no comment yet) |
 | `UnkVec4f` |  | A screen sprite (sprite_init constructs, sprite_delete deletes): a quad of four vec4 corners at 0x38, its size at 0x88, two members at 0xA0 (destructor func_00106D50). |
 | `UnkSprite` |  | (no comment yet) |
 | `UnkPoolHolder` | 0x48 | The global at g_pool_set: the memory pool new scene objects come from at 0x44. |
@@ -55,6 +48,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
+- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnkUnitBlock`, `Layer2DUnit`, `Layer2D`.
 
@@ -65,7 +59,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_traversal_masks` | `0x441A00` | (no comment yet) |
-| `g_scene` | `0x486518` | (no comment yet) |
 | `g_pool_set` | `0x4FE0B8` | (no comment yet) |
 | `g_scene_blend_bits` | `0x4FE0D8` | (no comment yet) |
 
@@ -355,9 +348,9 @@ Queues a quad (z 318) for each light that is on.
 
 Called from 1 function in other units (game_2A7270). Calls [`scene_add_quad`](#scene_add_quad).
 
-### `__ct__8UnkSceneFv`
+### `__ct__5SceneFv`
 
-`UnkScene::UnkScene`: `0x320A10`, 2496 bytes, asm; no comment yet.
+`Scene::Scene`: `0x320A10`, 2496 bytes, asm; no comment yet.
 
 Called from 2 functions in other units (game_2A7270). Calls [`func_003213D0`](#func_003213d0), [`func_00321450`](#func_00321450), [`func_00321460`](#func_00321460), [`scene_create_traversals`](#scene_create_traversals), [`scene_draw_light_lists`](#scene_draw_light_lists), [`scene_new_vertex_array`](#scene_new_vertex_array); in other units [`__construct_array`](runtime.md#__construct_array), `instantiateFromPool__18igTextureStateAttrFP12igMemoryPool` (Alchemy), `__dt__22igRef<13igVertexArray>Fv` (Alchemy), `__dt__26igRef<17igPrimLengthArray>Fv` (Alchemy), `instantiateFromPool__16igAlphaStateAttrFP12igMemoryPool` (Alchemy), `instantiateFromPool__19igAlphaFunctionAttrFP12igMemoryPool` (Alchemy) and 12 more.
 
@@ -367,23 +360,23 @@ Called from 2 functions in other units (game_2A7270). Calls [`func_003213D0`](#f
 
 Deleting destructor of one counted reference: releases it and frees the holder when asked.
 
-Called by [`__ct__8UnkSceneFv`](#__ct__8unkscenefv), [`__dt__8UnkSceneFv`](#__dt__8unkscenefv). Calls in other units [`__dl__FPv`](runtime.md#__dl__fpv), `ig_object_release` (Alchemy).
+Called by [`__ct__5SceneFv`](#__ct__5scenefv), [`__dt__5SceneFv`](#__dt__5scenefv). Calls in other units [`__dl__FPv`](runtime.md#__dl__fpv), `ig_object_release` (Alchemy).
 
 ### `func_00321450`
 
 `0x321450`, 16 bytes, C; no comment yet.
 
-Called by [`__ct__8UnkSceneFv`](#__ct__8unkscenefv).
+Called by [`__ct__5SceneFv`](#__ct__5scenefv).
 
 ### `func_00321460`
 
 `0x321460`, 16 bytes, C; no comment yet.
 
-Called by [`__ct__8UnkSceneFv`](#__ct__8unkscenefv).
+Called by [`__ct__5SceneFv`](#__ct__5scenefv).
 
-### `__dt__8UnkSceneFv`
+### `__dt__5SceneFv`
 
-`UnkScene::~UnkScene`: `0x321470`, 1184 bytes, asm; no comment yet.
+`Scene::~Scene`: `0x321470`, 1184 bytes, asm; no comment yet.
 
 Called from 1 function in other units (game_2A7270). Calls [`func_003213D0`](#func_003213d0); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `__dt__22igRef<13igVertexArray>Fv` (Alchemy), `__dt__26igRef<17igPrimLengthArray>Fv` (Alchemy), `func_0014F780` (Alchemy), `ig_object_release` (Alchemy), `__dt__17igRef<9igAttrSet>Fv` (Alchemy).
 
@@ -409,7 +402,7 @@ Called from 1 function in other units (game_2A7270). Calls [`scene_create_traver
 
 Creates the attribute sets and cull traversals that are missing and sets each traversal's mask from g_traversal_masks.
 
-Called by [`__ct__8UnkSceneFv`](#__ct__8unkscenefv), [`scene_rebuild_traversals`](#scene_rebuild_traversals). Calls [`scene_traversals_reset`](#scene_traversals_reset); in other units `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `instantiateFromPool__20igFrustCullTraversalFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy), `func_00213830` (Alchemy), `func_00213880` (Alchemy).
+Called by [`__ct__5SceneFv`](#__ct__5scenefv), [`scene_rebuild_traversals`](#scene_rebuild_traversals). Calls [`scene_traversals_reset`](#scene_traversals_reset); in other units `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `instantiateFromPool__20igFrustCullTraversalFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy), `func_00213830` (Alchemy), `func_00213880` (Alchemy).
 
 ### `scene_release_traversals`
 
@@ -497,7 +490,7 @@ Called by [`scene_draw_command`](#scene_draw_command), [`sprite_draw`](#sprite_d
 
 Draws the queued quads of light pass `light`; with -1 it draws all, empties the lists and swaps the vertex buffers. Returns the new buffer index.
 
-Called by [`__ct__8UnkSceneFv`](#__ct__8unkscenefv). Called from 2 functions in other units (game_2A7270). Calls [`scene_draw_command`](#scene_draw_command); in other units `ig_object_release` (Alchemy).
+Called by [`__ct__5SceneFv`](#__ct__5scenefv). Called from 2 functions in other units (game_2A7270). Calls [`scene_draw_command`](#scene_draw_command); in other units `ig_object_release` (Alchemy).
 
 ### `scene_draw_object_lists`
 
@@ -543,7 +536,7 @@ Called by [`scene_lights_draw`](#scene_lights_draw). Calls [`scene_list_push`](#
 
 `0x322760`, 480 bytes, C; no comment yet.
 
-Called by [`__ct__8UnkSceneFv`](#__ct__8unkscenefv), [`sprite_reset`](#sprite_reset). Called from 1 function in other units (game_2B2C00). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__13igVertexArrayFP12igMemoryPool` (Alchemy).
+Called by [`__ct__5SceneFv`](#__ct__5scenefv), [`sprite_reset`](#sprite_reset). Called from 1 function in other units (game_2B2C00). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__13igVertexArrayFP12igMemoryPool` (Alchemy).
 
 ### `scene_draw_fullscreen_quad`
 

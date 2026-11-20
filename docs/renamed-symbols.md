@@ -3325,3 +3325,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc54__30igDataPumpVec3fLinearInterfaceFv` | `getValueMetaField__30igDataPumpVec3fLinearInterfaceFv` | function | alchemy/alchemy_238790 | aread1 |
 | `vfunc54__30igDataPumpVec4fLinearInterfaceFv` | `getValueMetaField__30igDataPumpVec4fLinearInterfaceFv` | function | alchemy/alchemy_238790 | aread1 |
 | `vfunc54__30igDataPumpVec4fBezierInterfaceFv` | `getValueMetaField__30igDataPumpVec4fBezierInterfaceFv` | function | alchemy/alchemy_238790 | aread1 |
+| `__ct__8UnkSceneFv` | `__ct__5SceneFv` | function | game/game_31DE60 | fold6 |
+| `__dt__8UnkSceneFv` | `__dt__5SceneFv` | function | game/game_31DE60 | fold6 |

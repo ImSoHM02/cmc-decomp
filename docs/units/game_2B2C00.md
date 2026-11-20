@@ -39,7 +39,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `VtxColor` | 0x4 | (no comment yet) |
 | `UnkVtxUv` | 0x8 | (no comment yet) |
 | `UnkStrip2B3` |  | A line strip drawn by camera_node_write_points: points at 0x17C, count at 0x180, colour at 0x184. |
-| `UnkRenderer` | 0x98 | The game's renderer (g_scene); only its visual context is known (as game_317E20's). |
 | `UnkNodeEx` |  | A camera node (game/stage.h) with more data after the 0x2D0-byte base. |
 | `UnkPair` | 0x24 | The callback pair of a tracked node (view of AnimNode for anim_node_set_callback). |
 | `UnkVec2f` |  | (no comment yet) |
@@ -53,6 +52,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
+- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
@@ -64,8 +64,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 
 | Global | Address | Comment |
 |---|---|---|
-| `g_controller_mgr` | `0x4864E8` | (no comment yet) |
-| `g_scene` | `0x486518` | (no comment yet) |
+| `g_controller_mgr` | `0x4864E8` | pads_hold_controllers keeps g_controller_mgr in D_00486808. (from `src/game/game_2A7270.c`) |
 | `g_pads` | `0x486550` | (no comment yet) |
 | `g_anim_heap_buffer` | `0x487810` | (no comment yet) |
 | `g_anim_heap` | `0x48F810` | (no comment yet) |

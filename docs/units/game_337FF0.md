@@ -44,7 +44,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkActorScene` |  | (no comment yet) |
 | `UnkActorPart` |  | A part an actor attaches (view): the clip keys it holds. |
 | `UnkRectF` | 0x10 | A rectangle of floats: right, left, bottom, top (view). |
-| `UnkRenderer2` | 0x98 | (no comment yet) |
 | `UnkEntryRef` | 0x18 | (no comment yet) |
 | `UnkRequest` | 0x14 | (no comment yet) |
 | `UnkCounter` | 0x60 | (no comment yet) |
@@ -71,6 +70,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
+- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/actorlists.h`](../../include/game/actorlists.h): no types.
 - [`game/texture.h`](../../include/game/texture.h): `UnkTexture`.
@@ -85,7 +85,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `_Meta__14igSimpleShader` | `0x472B88` | (no comment yet) |
 | `_Meta__15igLightStateSet` | `0x472FE0` | (no comment yet) |
 | `_Meta__10igLightSet` | `0x472FF0` | (no comment yet) |
-| `g_scene` | `0x486518` | (no comment yet) |
 | `g_effect_list` | `0x486520` | (no comment yet) |
 | `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_camera_nodes` | `0x4877F0` | (no comment yet) |

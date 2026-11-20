@@ -859,7 +859,7 @@ extern "C" {
 extern void *g_fog_set;
 extern void *g_effect_list;
 void __dt__6FogSetFv(void *fog, s32 flags);
-void __dt__8UnkSceneFv(void *scene, s32 flags);
+void __dt__5SceneFv(void *scene, s32 flags);
 s32 layer2d_model_release_pending(void *layer);
 void game_objects_delete(void);
 }
@@ -892,7 +892,7 @@ extern "C" s32 scene_objects_delete(void) {
         scene = g_scene;
         if (scene != NULL) {
             func_002AA750(scene, 0);
-            __dt__8UnkSceneFv(scene, 0);
+            __dt__5SceneFv(scene, 0);
             func_0014F780(scene);
         }
         g_scene = NULL;

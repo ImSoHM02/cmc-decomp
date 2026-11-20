@@ -30,12 +30,12 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `UnkColor` |  | (no comment yet) |
-| `UnkGame` | 0x18478 | The game's main object at g_scene (view). |
 | `UnkMsgKey` | 0x4 | A message file's key, passed by value: group and flag bits over the file number (game_30A050 takes it as its MsgGroupInfo). |
 | `UnkPadState` | 0x104 | (no comment yet) |
 
 Game headers it includes:
 
+- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
@@ -46,7 +46,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 
 | Global | Address | Comment |
 |---|---|---|
-| `g_scene` | `0x486518` | (no comment yet) |
 | `g_pads` | `0x486550` | (no comment yet) |
 | `g_pad` | `0x486810` | (no comment yet) |
 | `g_frame_time` | `0x49339C` | (no comment yet) |
@@ -528,7 +527,7 @@ Listed in `jtbl_004162D0`. Calls in other units [`image2d_bank_create`](game_337
 
 `0x2FBFB0`, 256 bytes, C.
 
-Multi-step: deletes the scene objects (scene_objects_delete until it returns 0), counts steps 1-4, then at step 5 runs func_002F1610, recreates them (scene_objects_create) and calls three virtuals of g_scene->unk94 16 times. Returns 0x80 while working and 0x81 when done.
+Multi-step: deletes the scene objects (scene_objects_delete until it returns 0), counts steps 1-4, then at step 5 runs func_002F1610, recreates them (scene_objects_create) and calls three virtuals of g_scene->context 16 times. Returns 0x80 while working and 0x81 when done.
 
 Listed in `jtbl_004162D0`. Calls in other units [`scene_objects_delete`](game_2A7270.md#scene_objects_delete), [`scene_objects_create`](game_2A7270.md#scene_objects_create), [`func_002F1610`](game_2E7D50.md#func_002f1610).
 
@@ -537,6 +536,7 @@ Listed in `jtbl_004162D0`. Calls in other units [`scene_objects_delete`](game_2A
 Sections of `docs/game-engine.md` that name the unit:
 
 - [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen)
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame)
 
 Other sections that name its functions (most functions first):
 

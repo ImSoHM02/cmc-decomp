@@ -810,7 +810,7 @@ void scene_lights_draw(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_lights_draw);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __ct__8UnkSceneFv);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __ct__5SceneFv);
 
 /* Deleting destructor of one counted reference: releases it and frees the holder when asked. */
 UnkRefHolder *func_003213D0(UnkRefHolder *holder, s32 flags) {
@@ -835,7 +835,7 @@ UnkSlot4 *func_00321460(UnkSlot4 *slot) {
     return slot;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __dt__8UnkSceneFv);
+INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", __dt__5SceneFv);
 
 /* Unbinds the scene's vertex arrays and textures from the visual context. */
 void scene_unbind_arrays(Scene *scene) {
