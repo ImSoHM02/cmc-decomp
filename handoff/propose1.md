@@ -6,7 +6,11 @@ AISettings.actionBits, BattleSound.variant, Transform, Pose, BoardColor, UnitWav
 (span/amplitude/phase), g_script_hit_area, UnkActor.value. Each was checked against the code
 (evidence cells). The merge applies them (stage.h/board.h rows after fold16).
 `docs/game-structs.md`: AISettings 0x08, Board 0xF4, the wave block's fields.
-
+Test-apply: 19 rows, 37 files, none refused; full build OK; `--check` lists none of these old
+names (only open-work.md's quotes). Reverted so the merge applies them. read44's row is on
+`UnkActorBase.unk158` (the field is in the base, not UnkActor). Comments in game_2D2310 and
+game_385700 still say unkF4/unk1C/unk1A (fix at the merge, ruling tools4); PartCounts 0x1E/0x20
+(owned, total from game_385700:1007) are left unnamed.
 Not named:
 - `D_0048FF78` is `g_battle_state + 0x198`, i.e. `g_battle_state.cards` itself (likewise
   `D_004900B8` = +0x2D8). Don't give it a global name: rewrite the uses in game_2E7D50 and
