@@ -253,7 +253,7 @@ Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler
 - A constant 4-pass `for` (`v[i] = src[i]`, `v[i] *= scale` on an igVec4f) is not unrolled; `v[i] *= scale` inside it multiplies `v * scale` (operand order of the source).
 - `memcpy(&local, &src, 4)` stays a call to `memcpy`; no builtin copy.
 - `void *meta = _Meta__X; if (node->getMeta() == meta)` reads the meta before the virtual call into a saved register and compares `bne v0,s3`; `_Meta__X == node->getMeta()` also reads it first but compares `bne s3,v0`; `node->getMeta() == _Meta__X` reads it after the call (datapump_info_move_tree).
-- A u32:31 bitfield used in arithmetic (`entry->offset + offset`, the size difference) is read as `dsll32 1`/`dsrl32 1`; the game also has `and 0x7FFFFFFF` (lui/ori) for a lone read of the same field (file_load_start, func_002B2300); which C gives the mask form is open.
+- A u32:31 bitfield used in arithmetic (`entry->offset + offset`, the size difference) is read as `dsll32 1`/`dsrl32 1`; the game also has `and 0x7FFFFFFF` (lui/ori) for a lone read of the same field (file_load_start, file_load_start_at); which C gives the mask form is open.
 
 ## 6. The CodeWarrior runtime
 

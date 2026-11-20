@@ -241,9 +241,9 @@ Called by [`snd_voice_song_ramp_up`](#snd_voice_song_ramp_up), [`snd_voice_song_
 
 `0x2FD1B0`, 1328 bytes, asm.
 
-Per-frame work of the sound driver on its queued loads (g_snd 0x000; file reads through func_002B1770, file_load_done, func_002B2300). Not yet read in detail.
+Per-frame work of the sound driver on its queued loads (g_snd 0x000; file reads through func_002B1770, file_load_done, file_load_start_at). Not yet read in detail.
 
-Called by [`snd_update`](#snd_update). Calls [`snd_voice_song_fill`](#snd_voice_song_fill), [`snd_rpc_call`](#snd_rpc_call), [`func_002FDCB0`](#func_002fdcb0); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`file_load_done`](game_2AFC10.md#file_load_done), [`func_002B2300`](game_2AFC10.md#func_002b2300).
+Called by [`snd_update`](#snd_update). Calls [`snd_voice_song_fill`](#snd_voice_song_fill), [`snd_rpc_call`](#snd_rpc_call), [`func_002FDCB0`](#func_002fdcb0); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`file_load_done`](game_2AFC10.md#file_load_done), [`file_load_start_at`](game_2AFC10.md#file_load_start_at).
 
 ### `snd_voice_song_fill`
 
@@ -535,7 +535,7 @@ Listed in `g_snd_cmd_handlers`.
 
 A sound command handler of g_snd_cmd_handlers (switch, jtbl_00441670) for the voice songs g_snd_voice_songs: file reads into IOP heap blocks and the commands 0x040B0000 and 0x040F0000. Not yet read in detail.
 
-Listed in `g_snd_cmd_handlers`. Calls [`snd_voice_song_fill`](#snd_voice_song_fill); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`file_load_done`](game_2AFC10.md#file_load_done), [`func_002B2300`](game_2AFC10.md#func_002b2300).
+Listed in `g_snd_cmd_handlers`. Calls [`snd_voice_song_fill`](#snd_voice_song_fill); in other units [`func_002B1770`](game_2AFC10.md#func_002b1770), [`file_load_done`](game_2AFC10.md#file_load_done), [`file_load_start_at`](game_2AFC10.md#file_load_start_at).
 
 ### `func_00300B60`
 

@@ -12225,3 +12225,4 @@ battle_screen_card_ranges = 0x00347F70; // type:func
 battle_screen_put_card_effect_text = 0x003471F0; // type:func
 script_op_target_status = 0x0034C640; // type:func
 hit_waits_update = 0x003A2460; // type:func
+file_load_start_at = 0x002B2300; // type:func

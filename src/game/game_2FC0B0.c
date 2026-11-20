@@ -574,7 +574,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_song_apply_volume);
 #endif
 
 /* Per-frame work of the sound driver on its queued loads (g_snd 0x000; file reads through
- * func_002B1770, file_load_done, func_002B2300). Not yet read in detail. */
+ * func_002B1770, file_load_done, file_load_start_at). Not yet read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FD1B0);
 
 /* Copies a voice song's data into its SPU2 stream buffer in 16-byte ADPCM blocks (left half at the

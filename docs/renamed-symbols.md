@@ -3801,6 +3801,7 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_415750_3` | `script_op_actor_move_to_cell` | function | game/game_2D2310 | bigname1 |
 | `func_00345820` | `battle_screen_card_stats` | function | game/game_341B00 | bigname1 |
 | `func_00393C50` | `battle_find_card_combos` | function | game/game_38C400 | bigname1 |
+| `func_003919D0` | `actor_can_use_card_effect` | function | game/game_38C400 | bigname1 |
 | `func_003CFEA0` | `ai_best_walk_move` | function | game/game_3BC880 | bigname1 |
 | `func_003322F0` | `anim_track_set_frame_range` | function | game/game_32E630 | fold13 |
 | `func_00331660` | `timed_track_set_frame_range` | function | game/game_32E630 | fold13 |
@@ -3877,3 +3878,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_4174A0_33` | `script_op_two_player_setup_menu` | function | game/game_37E970 | bigname2 |
 | `func_003A2460` | `hit_waits_update` | function | game/game_39B9F0 | bigname2 |
 | `script_op_424660_36` | `script_op_group_combo_anim` | function | game/game_3B1960 | bigname2 |
+| `func_002B2300` | `file_load_start_at` | function | game/game_2AFC10 | cdraft12 |

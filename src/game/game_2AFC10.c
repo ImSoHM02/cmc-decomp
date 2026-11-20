@@ -91,14 +91,14 @@ typedef struct FileLoad {
     /* 0x10 */ s32 size;
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
-    /* 0x18 */ u32 start; /* the file's offset in its archive plus the caller's offset (func_002B2300) */
+    /* 0x18 */ u32 start; /* the file's offset in its archive plus the caller's offset (file_load_start_at) */
 } FileLoad;
 
 /* g_file_loader: the 32 archives' disc positions (file_init), then the load slots. */
 typedef struct FileLoader {
     /* 0x000 */ char pad000[0x108];
     /* 0x108 */ FileLoad slots[64];
-    /* 0x808 */ u32 unk808; /* advanced modulo 64 by each load func_002B2300 starts */
+    /* 0x808 */ u32 unk808; /* advanced modulo 64 by each load file_load_start_at starts */
     /* 0x80C */ u32 searchStart; /* the slot the free-slot search starts from */
 } FileLoader;
 
@@ -734,7 +734,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_record_load);
  * the 64 (searching from searchStart) for file `index` of archive `table`, from `offset` bytes into
  * the file and at most `maxSize` bytes of its whole sectors. Returns the slot, -1 when none is free
  * or func_0014F460 fails for a NULL `dest` (its block is not kept), -2 when nothing is left to read. */
-extern "C" s32 func_002B2300(s32 dest, s32 table, u16 index, s32 offset, u32 maxSize) {
+extern "C" s32 file_load_start_at(s32 dest, s32 table, u16 index, s32 offset, u32 maxSize) {
     u32 slot = g_file_loader.searchStart;
     u32 i;
     FileTableEntry *entry;
@@ -779,7 +779,7 @@ extern "C" s32 func_002B2300(s32 dest, s32 table, u16 index, s32 offset, u32 max
     return -1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", func_002B2300);
+INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_load_start_at);
 #endif
 
 /* Unpacks `src` into `dest`: flag bytes pick literal bytes or copies from earlier output, an

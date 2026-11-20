@@ -4968,8 +4968,6 @@ func_003322F0	anim_track_set_frame_range	function	fold13	AnimTrack slot 0x20 (__
 func_00331660	timed_track_set_frame_range	function	fold13	TimedTrack slot 0x20 (__vt__10TimedTrack + 0x20): sets the time to the start frame and the end to the target length at 0xB0 (the end argument is unused), and unpauses (clears flag 8)
 func_003323E0	anim_track_setup	function	fold13	AnimTrack slot 0x24: calls slot 0x20 with the range, setMode, stores 0x90 and an end time of at least 0 (frames and nanoseconds), clears flag 8; read19 called it the set-up (entry_chain_track_setup)
 func_00331780	timed_track_setup	function	fold13	TimedTrack slot 0x24 (__vt__10TimedTrack + 0x24): calls slot 0x20 and setMode (mode & 3), then stores 0x90 and the end time at 0x94 (-1 when 0, -2 below -1) like anim_track_setup
-# orchestrator, 2026-11-20 (bigname1 review)
-actor_can_use_effect	actor_can_use_card_effect	function	bigname1	the card effect ability (as ai_add_effect_moves), kept apart from the timed visual effects (actor_effect_*)
 # aread8, 2026-11-20
 vfunc8C__17igArenaMemoryPoolFUs	setAlignment__17igArenaMemoryPoolFUs	function	aread8	slot 0x8C stores _alignment, which getAlignment (0x90) returns, in the arena, malloc, stack and alias pools; C++ body
 vfunc94__17igArenaMemoryPoolFUi	setElementSize__17igArenaMemoryPoolFUi	function	aread8	slot 0x94 stores _elementSize, which getElementSize (0x98) returns, in all four pools; C++ body
