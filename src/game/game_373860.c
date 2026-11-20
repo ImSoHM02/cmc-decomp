@@ -21,8 +21,10 @@ typedef struct Anim2DInst {
     /* 0x4 */ u8 kind;
     /* 0x5 */ char pad5[2];
     /* 0x7 */ u8 parentId; /* the id (Anim2DInst 0x05) of the instance it follows */
-    /* 0x8 */ char pad8[2];
+    /* 0x8 */ u8 group; /* resource group (Anim2D 0x110) it plays, with flags bit 2 */
+    /* 0x9 */ char pad9;
     /* 0xA */ u16 index;
+    /* 0xC */ f32 time; /* play time in its group (anim2d_step_groups) */
 } Anim2DInst;
 /* The parent pointer at 0x34 the three kinds of object share (view). */
 typedef struct UnkParented {
@@ -33,8 +35,23 @@ extern "C" u32 anim2d_inst_array_grow(void ***insts, u32 *count, u32 newCount);
 typedef struct Anim2DRes {
     /* 0x0 */ char padRec[7];
     /* 0x7 */ u8 flags7;
-    /* 0x8 */ char padRec8[8];
+    /* 0x8 */ u16 unit; /* its g_layer2d unit */
+    /* 0xA */ char padRecA[6];
 } Anim2DRes;
+/* A frame of a resource group: the resource shown (Anim2D 0x100), the record its unit gets
+ * (Layer2DUnit 0xBE) and how long it shows. */
+typedef struct Anim2DGroupFrame {
+    /* 0x0 */ u8 res;
+    /* 0x1 */ u8 record;
+    /* 0x2 */ char pad2[2];
+    /* 0x4 */ f32 length;
+} Anim2DGroupFrame;
+/* A resource group (Anim2D 0x110, 12 bytes): its frames played in a loop of `length`. */
+typedef struct Anim2DGroup {
+    /* 0x0 */ f32 length;
+    /* 0x4 */ s32 count;
+    /* 0x8 */ Anim2DGroupFrame *frames;
+} Anim2DGroup;
 typedef struct UnkVec4f373 {
     f32 x, y, z, w;
 } UnkVec4f373;
@@ -159,7 +176,7 @@ typedef struct Anim2D {
     /* 0x104 */ s32 subCount;
     /* 0x108 */ void *subs;
     /* 0x10C */ s32 groupCount;
-    /* 0x110 */ void *groups;
+    /* 0x110 */ struct Anim2DGroup *groups;
     /* 0x114 */ char unk114[2];
     /* 0x116 */ char pad116[2];
 } Anim2D;
@@ -575,7 +592,52 @@ extern "C" void anim2d_sort_insts(Anim2D *item) {
 
 /* Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time,
  * wrapping at the group's length, and shows the member that time falls in on its unit. */
+extern "C" f32 g_frame_time;
+
+#ifdef NON_MATCHING
+extern "C" void anim2d_step_groups(Anim2D *item) {
+    u32 i;
+    Anim2DInst *inst;
+    Layer2DUnit *unit;
+    Anim2DGroup *group;
+    Anim2DGroupFrame *frames;
+    f32 time;
+    s32 frame;
+
+    for (i = 0; i < item->instCount; i++) {
+        inst = (Anim2DInst *)item->insts[i];
+        if ((inst->flags & 1) && (inst->flags & 4)) {
+            unit = g_layer2d->units[inst->index];
+            group = &item->groups[inst->group];
+            time = g_frame_time + inst->time;
+            if (time >= group->length) {
+                time -= group->length;
+            }
+            inst->time = time;
+            frames = group->frames;
+            if (frames == NULL) {
+                frame = -1;
+            } else if (group->length <= 0.0f) {
+                frame = -1;
+            } else {
+                while (time >= group->length) {
+                    time -= group->length;
+                }
+                for (frame = 0; frame < group->count - 1; frame++) {
+                    if (time < group->frames[frame].length) {
+                        break;
+                    }
+                    time -= group->frames[frame].length;
+                }
+            }
+            unit->model = g_layer2d->units[item->res[frames[frame].res].unit]->model;
+            unit->record = group->frames[frame].record;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_step_groups);
+#endif
 
 /* In slot mode (flag 0x20000000) keeps the animation's g_battle_mgr object (0xCC) in step with
  * the three instances named at 0xD0 (corners, keys 2-5); the rest is not read yet. */

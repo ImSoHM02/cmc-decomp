@@ -21,7 +21,7 @@ typedef struct AIMove {
  * (ai_select_actors) with a value each at 0x40 (ai_eval_criterion), 53 criterion scores per actor
  * from 0x80, the candidate moves from 0xFC0 and the summary fields ai_reset fills. */
 typedef struct BattleAI {
-    /* 0x0000 */ s16 actorIds[32]; /* the actors ai_select_actors selects, then 0xFFFF */
+    /* 0x0000 */ u16 actorIds[32]; /* the actors ai_select_actors selects, then 0xFFFF */
     /* 0x0040 */ s16 values[32];
     /* 0x0080 */ s16 scores[32][53];
     /* 0x0DC0 */ char pad0DC0[0x200];

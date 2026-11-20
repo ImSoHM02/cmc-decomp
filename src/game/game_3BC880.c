@@ -123,7 +123,7 @@ s32 ai_crit33_value(BattleAI *ai, UnkActor *actor);
 extern u8 D_00500F66;
 s16 ai_dist_own_master(BattleAI *ai, UnkActor *actor);
 u16 ai_terrain_element(BattleAI *ai);
-void ai_select_actors(BattleAI *ai, s32 arg1);
+void ai_select_actors(BattleAI *ai, u16 mask);
 void ai_build_moves(BattleAI *ai, s32 second);
 void ai_eval_criterion(BattleAI *ai, s32 criterion, s32 weight);
 s32 ai_crit33_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value);
@@ -293,7 +293,48 @@ extern "C" BattleAI *battle_ai_delete(BattleAI *ai, s32 flags) {
  * actors whose cost (0x140) is
  * above the value at 0x8C8 of g_battle_player's 0x54-byte record in g_battle_state; pads the
  * list with 0xFFFF and zeroes the values. */
+extern "C" u8 g_battle_player;
+
+#ifdef NON_MATCHING
+void ai_select_actors(BattleAI *ai, u16 mask) {
+    s32 i;
+    s32 count = 0;
+    UnkActorInfo *info;
+    u16 id;
+    u8 player = g_battle_player;
+
+    for (i = 0; i < 32; i++) {
+        if ((i >= 16 && (mask & 0x10)) || (i < 16 && (mask & 8))) {
+            if (!(g_board_actors[i].flags & 1)) {
+                continue;
+            }
+            info = g_board_actors[i].info;
+            if (info->bits10.bit4) {
+                continue;
+            }
+            if (info->bits11.bit0) {
+                continue;
+            }
+            if ((u16)g_board_actors[i].cost > g_battle_state.players[player].unk00) {
+                continue;
+            }
+            id = info->id;
+            if ((id == 0x115 && (mask & 1)) || (info->bits10.bit3 && (mask & 2)) ||
+                (id != 0x115 && !info->bits10.bit3 && (mask & 4))) {
+                ai->actorIds[count] = i;
+                ai->values[count] = 0;
+                count++;
+            }
+        }
+    }
+    for (; count < 32; count++) {
+        ai->actorIds[count] = 0xFFFF;
+        ai->values[count] = 0;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_select_actors);
+#endif
 
 /* Adds a move (flags 3: live, moves) to `out` for each cell the actor can walk to this turn: the
  * steps of its move pattern g_range_patterns[byte 0x152] (dx, dz, flags, the step it continues or 0xFF;
