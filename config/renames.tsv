@@ -4665,3 +4665,30 @@ func_001EE610	ig_geometry_ark_register	function	anames1	registerClass__10igGeome
 func_002621D0	ig_ps2_watchdog_thread	function	aread5	thread entry at D_003FCC50+4 (CreateThread in 0x261F30); prints "watchdog started", loops on 0x260EF0(4) and aborts on a timeout
 func_00261F30	ig_ps2_watchdog_start	function	aread5	CreateThread/StartThread on the parameter block whose entry is 0x2621D0; id kept in D_003FCC38
 func_00261FD0	ig_ps2_watchdog_dump	function	aread5	only caller 0x2621D0 before abort(); prints the function tables and the "Timeouts:" bits of D_0047EC48
+func_0023DC20	ig_ps2_state_enable	function	aread5	sets bit `state` of the context's state word D_004742F0[D_0047A9D0], calls the applier 0x23E060(state, 1) only on a change
+func_0023DC70	ig_ps2_state_disable	function	aread5	clears bit `state` of the same word, calls 0x23E060(state, 0) only on a change
+func_0023DCD0	ig_ps2_state_is_enabled	function	aread5	returns (1 << state) & D_004742F0[D_0047A9D0] != 0
+func_0023E060	ig_ps2_state_apply	function	aread5	callers 0x23DC20/0x23DC70 (state, on) and 0x23DFE0 (all 28 off); jump table over the states
+func_0023E920	ig_ps2_gs_set_alpha	function	aread5	writes A/B/C/D/FIX of copy 0x110/0x118 (GS ALPHA_1/2, slot 0x22/0x23 = dirty bits 34/35 of D_0047C4E8)
+func_0023EB10	ig_ps2_gs_set_fba	function	aread5	bit 0 of copy 0x150/0x158 = GS FBA_1/2 (copies 0x100.. are GS regs 0x40.. in order: SCISSOR 0x100, ALPHA 0x110, FRAME 0x160, ZBUF 0x170)
+func_0023EC20	ig_ps2_gs_set_pabe	function	aread5	bit 0 of copy 0x148 = GS PABE (0x49), dirty bit 41
+func_0023EC80	ig_ps2_gs_set_alpha_test	function	aread5	ATST bits 1-3, AREF 4-11, AFAIL 12-13 of copy 0x138/0x140 (GS TEST_1/2)
+func_0023EE60	ig_ps2_gs_set_datm	function	aread5	bit 15 of TEST_1/2 (DATM)
+func_0023EF80	ig_ps2_gs_set_fog_color	function	aread5	r/g/b * 255 into bytes 0xE0-0xE2 (FOGCOL FCR/FCG/FCB); igPsx2VisualContext slot 0x3D0 passes an igVec4f
+func_0023F270	ig_ps2_gs_set_dimx	function	aread5	whole 64-bit copy 0x120 = GS DIMX (0x44), dirty bit 36
+func_0023F2B0	ig_ps2_gs_set_colclamp	function	aread5	bit 0 of copy 0x130 = GS COLCLAMP (0x46), dirty bit 38
+func_0023F0C0	ig_ps2_fog_send	function	aread5	appends the 0x30-byte packet with the fog scale/offset floats D_003F6C88-90; called by 0x23F1C0 and the state applier
+func_0023F1C0	ig_ps2_fog_set_mode	function	aread5	stores the fog mode D_00474338 and the linear (near/far) or density parameters, then 0x23F0C0
+func_00240350	ig_ps2_clear_screen	function	aread5	one full-screen sprite (PRIM 6, scissor = screen size) with RGBAQ = rgba and z, saved and restored registers; called by setDisplayMode
+func_00240830	ig_ps2_clut_init_pool	function	aread5	clears D_00474408 and fills it with 0x258E80(3, &D_00474408) (the CLUT list nodes popped by 0x240870)
+func_00240870	ig_ps2_clut_create	function	aread5	pops a list node, gives it a GS memory block of 8x2 PSM 13 or 16x16 PSM 14 (CLUT sizes) that points back at it (handbook ps2l2)
+func_00240CE0	ig_ps2_clut_free	function	aread5	pushes the node back on D_00474408, clears block and data
+func_00240860	ig_ps2_clut_get_block	function	aread5	returns node->_0C, the block 0x240870 stored
+func_00240FA0	ig_ps2_microcode_upload	function	aread5	MPG chunks of <= 256 instructions (addr += cnt * 8) into VU0/VU1 micro memory, capacities 0x200/0x800 (4 KB/16 KB of 8-byte instructions); sets the loaded bit 0 of word 0x0C
+func_00240E00	ig_ps2_microcode_reset_memory	function	aread5	zeroes the use count of unit `which`, keeps resident blocks (bit 2 of 0x28) counted, clears the loaded bit of the others
+func_00240E90	ig_ps2_microcode_upload_list	function	aread5	0x240FA0 over a list; on a miss 0x240E00(1) and upload again; returns 1/0/-1
+func_00241230	ig_ps2_microcode_get_address	function	aread5	returns word 0x20 of block i, the micro memory address 0x240FA0 stored; read for the MSCAL templates
+func_00241250	ig_ps2_microcode_set_parent	function	aread5	block a: parent pointer 0x18 = &block b, bit 1 of 0x28 (load after the parent in 0x240FA0)
+func_002417C0	ig_ps2_microcode_get_name	function	aread5	returns the heap name at 0x2C of block i; printed by the watchdog dump
+func_00241820	ig_ps2_microcode_is_loaded	function	aread5	returns bit 0 of word 0x0C of block i (set by 0x240FA0, cleared by 0x240E00)
+func_00241840	ig_ps2_microcode_find	function	aread5	strcmp over the names of blocks 0..D_0047A420, returns the index or -1

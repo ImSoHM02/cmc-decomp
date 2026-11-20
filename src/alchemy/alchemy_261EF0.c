@@ -83,9 +83,10 @@ extern char* D_003FCC80[];
 extern "C" char* func_002417C0(int i);
 extern "C" int func_00241820(int i);
 
-/* The watchdog's dump before it aborts: prints the three function tables of handles (counts
-   D_0047CFE8/EC/F0, handles in D_0047CEB0), each with its record's name (0x2417C0) and flag bit
-   (0x241820), then the names (D_003FCC80) of the bits 0-9 still set in D_0047EC48. */
+/* The watchdog's dump before it aborts: prints the three function tables (counts
+   D_0047CFE8/EC/F0, microcode block numbers in D_0047CEB0), each block with its name (0x2417C0)
+   and loaded flag (0x241820), then the names (D_003FCC80) of the bits 0-9 still set in
+   D_0047EC48. */
 extern "C" void func_00261FD0()
 {
     int handle = 0;
