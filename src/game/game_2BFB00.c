@@ -4,6 +4,7 @@
 #include "game/battle.h"
 #include "game/color.h"
 #include "game/worldpos.h"
+#include "game/camera.h"
 
 /* Event-script opcode handlers for the camera: the second half of the jtbl_00415300 table
  * (entries 20-54: restoring, moving, turning and zooming g_camera, its look-at target and
@@ -59,18 +60,6 @@ typedef struct UnkCam {
     /* 0x2C1 */ u8 focusEntry2;
 } UnkCam;
 
-/* An entry of the static array g_cam_anims (0x118 bytes, one per camera node; handbook 3.6). */
-typedef struct CamAnim {
-    /* 0x000 */ char pad000[4];
-    /* 0x004 */ s32 clip; /* index of the clip playing (game_3654B0) */
-    /* 0x008 */ char pad008[0x88];
-    /* 0x090 */ s64 pos; /* playback position, ns */
-    /* 0x098 */ char pad098[0x10];
-    /* 0x0A8 */ s64 speed;
-    /* 0x0B0 */ UnkCamVec unkB0;
-    /* 0x0C0 */ UnkCamVec unkC0;
-    /* 0x0D0 */ char pad0D0[0x48];
-} CamAnim;
 
 /* A board size (view): its width in cells. */
 typedef struct BoardGrid {
@@ -112,7 +101,6 @@ extern "C" {
 extern UnkCamSlots *g_camera_nodes;
 extern UnkCam *g_camera;
 extern void **g_light_set;
-extern CamAnim g_cam_anims[6];
 extern Board *g_board;
 
 extern s32 (*jtbl_004153F0[])(void);
@@ -258,7 +246,7 @@ s32 script_op_camera_anim_wait(void) {
         s32 index = g_script_data.regs[0].w;
         func_002B4B90(g_camera_nodes, index);
     }
-    if (g_cam_anims[g_camera_nodes->current].clip < count) {
+    if (g_cam_anims[g_camera_nodes->current].index < count) {
         return 0x80;
     }
     g_script_data.pos += 1;
@@ -615,10 +603,10 @@ s32 script_op_415300_40(void) {
     f32 x = (s16)(op[0] | (op[1] << 8));
     f32 y = (s16)(op[2] | (op[3] << 8));
     f32 z = (s16)(op[4] | (op[5] << 8));
-    entry->unkB0.x = x;
-    entry->unkB0.y = y;
-    entry->unkB0.z = z;
-    entry->unkB0.w = 0.0f;
+    entry->unkB0[0] = x;
+    entry->unkB0[1] = y;
+    entry->unkB0[2] = z;
+    entry->unkBC = 0.0f;
     g_script_data.pos += 6;
     return 1;
 }
@@ -632,8 +620,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_40);
 s32 script_op_415300_41(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     CamAnim *entry = &g_cam_anims[g_camera_nodes->current];
-    entry->unkC0.set((s16)(op[0] | (op[1] << 8)) / 1000.0f, (s16)(op[2] | (op[3] << 8)) / 1000.0f,
-                     (s16)(op[4] | (op[5] << 8)) / 1000.0f, 0.0f);
+    f32 x = (s16)(op[0] | (op[1] << 8)) / 1000.0f;
+    f32 y = (s16)(op[2] | (op[3] << 8)) / 1000.0f;
+    f32 z = (s16)(op[4] | (op[5] << 8)) / 1000.0f;
+    entry->unkC0[0] = x;
+    entry->unkC0[1] = y;
+    entry->unkC0[2] = z;
+    entry->unkCC = 0.0f;
     g_script_data.pos += 6;
     return 1;
 }
