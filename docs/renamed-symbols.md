@@ -637,7 +637,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00379A70` | `script_op_4171B0_6` | function | game/game_378090 | namefill1 |
 | `func_00379AD0` | `script_op_4171B0_7` | function | game/game_378090 | namefill1 |
 | `func_0037A230` | `script_op_4171B0_8` | function | game/game_378090 | namefill1 |
-| `func_0037AA10` | `script_op_4171B0_10` | function | game/game_378090 | namefill1 |
 | `func_0037AE80` | `script_op_4171B0_14` | function | game/game_378090 | namefill1 |
 | `func_0037AEF0` | `script_op_4171B0_15` | function | game/game_378090 | namefill1 |
 | `func_0037BFB0` | `script_op_417480_5` | function | game/game_378090 | namefill1 |
@@ -3900,3 +3899,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00150E90` | `ig_memory_dir_entry_set_mem_type` | function | alchemy/alchemy_1169E0 | aread10 |
 | `vfunc58__10igDirEntryFv` | `vfunc58__10igDirEntryFP8igObject` | function | alchemy/alchemy_1169E0 | fold15 |
 | `vfunc58__16igObjectDirEntryFv` | `vfunc58__16igObjectDirEntryFP8igObject` | function | alchemy/alchemy_1169E0 | fold15 |
+| `script_op_4171B0_10` | `script_op_side_script_voice_wait` | function | game/game_378090 | cdraft14 |

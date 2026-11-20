@@ -14,7 +14,7 @@ extern u8 D_00505387;
 extern u8 D_0050538E;
 extern f32 g_frame_time;
 s32 snd_voice_is_playing(void);
-s32 script_op_4171B0_10(void);
+s32 script_op_side_script_voice_wait(void);
 }
 
 /* Event-script opcode handlers: lists on the battle manager's sides, the shop menus and the
@@ -516,7 +516,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_turn_timer_reset);
  * at every step from 7 and at step 6; then, once no voice plays, step 6 ends the page of window
  * D_0050538E (byte 0x1E at the second line's start, or both func_0030EB60 and func_0030EB80) and
  * sets flag 4 of its object, and moves the step count (D_00505384) on. Returns 0x80 (wait) otherwise. */
-s32 script_op_4171B0_10(void) {
+s32 script_op_side_script_voice_wait(void) {
     static char initialized;
     static f32 wait;
     BattleObj *obj;
