@@ -5793,6 +5793,10 @@ void igImage::vfunc60(igImage* source) {
     }
 }
 
+/* The body of slot 0x60: rebuilds the image's pixels from source through an igImageConvert row
+   converter (its slot 0x54), unpacking packed formats through a row format first (func_001A3400,
+   func_001A4150) and sizing each buffer with func_001A27B0; flag is true when source's format
+   uses a CLUT. Read from its calls only (526 lines of asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc90__7igImageFP7igImageb);
 
 /* Points the image at caller-owned pixels of size bytes, freeing its own local pixels first, and
@@ -8393,6 +8397,7 @@ extern "C" void func_001A8A10(igVertexArray2* array, igRef<igVertexDataList> lis
     }
 }
 
+/* Returns the vertex count of position set index (an igVec3fList or igVec4fList), 0 otherwise. */
 int igVertexArray2::vfunc5C(int index) {
     igVertexData* data = (igVertexData*)func_001A8930(this, 1, index);
     if (data) {
@@ -10917,6 +10922,11 @@ extern "C" const unsigned char D_003F3170[];    /* flags by image kind: 1 has a 
 extern "C" const unsigned char D_003F3180[];    /* 5-bit to 8-bit channel expansion */
 extern "C" void* operator_new(size_t size);
 
+/* Loads a TGA file into image: reads the 18-byte header (rows run bottom-up unless descriptor
+   bit 0x20 is set), skips the ID field, reads the colour map into a CLUT of RGBA_8888_32
+   entries, picks the image format from the TGA type and pixel size (func_001B15F0), then reads
+   the rows raw or run-length decoded (func_001B1500) into the image, with the CLUT for an index
+   format. Returns false when the file cannot be opened or its type is not supported. */
 bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
     int kind;
     unsigned char* line;
@@ -11496,6 +11506,8 @@ void igPsx2VisualContext::vfunc2A4(int index, igImage* image, int c, int d, int 
     func_001B2DE0(this, index, image, c, d, width, height, 0);
 }
 
+/* Reads a width by height region at (c, d) of render buffer index into image; the body of slot
+   0x2A4 (last argument 0). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2DE0);
 
 /* Sets the viewport rectangle and depth range and sends them to the PS2 layer, updating the
@@ -12348,6 +12360,8 @@ int igPsx2VisualContext::vfunc2F4() {
     return handle;
 }
 
+/* Deletes display list handle: frees its render list (func_00244D00), releases its object, frees
+   the entry and puts the handle back on the free list. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2F8__19igPsx2VisualContextFi);
 
 /* Starts recording display list handle list, loading identity blend matrices when fewer than 16
@@ -12761,6 +12775,9 @@ void igPsx2VisualContext::vfunc11C(int mode, int count, int offset, int lengthIn
     }
 }
 
+/* Draws count vertices from first of the bound vertex array with draw, or with drawIndexed and
+   the index array when one is bound; in multistage mode it first hands over the further passes'
+   texture coordinates (func_001B6840). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6630);
 
 /* In multistage pixel pipeline mode with more than one pass, hands the PS2 layer (func_00246FF0)
@@ -12833,6 +12850,8 @@ void igPsx2VisualContext::vfunc2B0() {
     func_0025B2A0();
 }
 
+/* Makes a new igVertexArray in source's format (slot 0x58) and copies source's vertex components
+   into it through the get and set slots; returns it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc438__19igPsx2VisualContextFP13igVertexArray);
 
 /* Records sequence as the PS2 packet sequence the array's last used vertex buffer waits for
@@ -16372,8 +16391,16 @@ igVec2f* igPsx2PointSpriteExt::vfuncA8(int corner, int index) {
     }
 }
 
+/* Gets the PS2 layer ready to draw the bound vertex array, or a display list's packet when
+   packet is not -1: sends the vertex format (func_0023FD90, func_0023FDE0, func_0023FDF0), sets
+   or clears the PS2 states it needs and skins blended arrays on the CPU (func_001C8700,
+   func_001C8800). Returns the positions and normals to draw from and a state code; slot 0x304
+   skips the draw on 1 and 3. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BF7D0);
 
+/* The vertex stream's counterpart of func_001BF7D0: finds the stream's vertex data, sends each
+   component's list type to the PS2 layer (func_00241A10) and the vertex format, sets or clears
+   the PS2 states and returns a state code and flag. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BFC20);
 
 /* Returns slot 0x3F8's answer for format. */
@@ -16725,6 +16752,9 @@ extern "C" void func_001C1090(igPsx2VisualContext* context, int arg) {
     context->_unknown610 = NULL;
 }
 
+/* Writes a statistics node's report at the end of a frame: about 90 values from the counter
+   snapshots, the GS layer (func_00259480) and the heap (mallinfo), appended as text through
+   func_00164010 and func_00164260. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C1120);
 
 extern "C" void func_0016B000(igStringObj* string, int value, const char* format);
@@ -16988,6 +17018,8 @@ int igPsx2VisualContext::vfunc1D0(unsigned int width, unsigned int height, int f
     return func_001C3100(this, width, height, format, arg3, arg4, arg5);
 }
 
+/* Creates a texture slot of width by height in format and returns its handle; the body of
+   createTexture and slot 0x1D0. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C3100);
 
 /* Returns 0. */
@@ -17694,6 +17726,8 @@ extern "C" int func_001C5390(igPsx2VisualContext* context, int format, unsigned 
     return result;
 }
 
+/* Creates a CLUT slot and returns its handle, with the CLUT data through the last argument; the
+   context's own I8, A8 and IA16 CLUTs come from it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C54C0);
 
 /* Empty on the PS2. */
@@ -17901,6 +17935,8 @@ igVec2f* igPsx2VertexArray1_1::vfuncC8(int unit, int index) {
     return &((igVec2f*)_vdata[slot])[index];
 }
 
+/* Slot 0x64 (lock): fills lock from the array's format and waits for the PS2 packet sequence the
+   array was last drawn with (ig_ps2_packet_wait_sequence). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc64__20igPsx2VertexArray1_1FP17igVertexArrayLocki);
 
 /* Takes a vertex array lock (like slot 0x64); empty on the PS2. */
@@ -18206,6 +18242,9 @@ extern "C" void func_001C7050(igPsx2VisualContext* context, igVertexDataList* li
     }
 }
 
+/* Draws count primitives of type prim from a vertex data list through the PS2 layer's draw
+   functions, indexed when an index array is bound, sprites with their texture coordinates; the
+   stream counterpart of slot 0x110. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7260);
 
 #ifdef NON_MATCHING
@@ -18342,6 +18381,10 @@ void igPsx2VertexStream::vfunc40() {
     }
 }
 
+/* igPsx2VertexStream's slot 0x60: builds the stream from a vertex data list (colour alphas
+   converted for the GS by func_001C8420, extra vertex data added where needed), then records the
+   draw into a render list (func_002441D0, func_001C7260, func_00244350) and keeps the list's
+   stream. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7DE0);
 
 /* Returns the pixel pipeline mode. */
