@@ -1,3 +1,12 @@
+/* Data pumps, value objects and typed stacks (handbook 2.4). A data pump (igDataPump) writes a
+   value into a named field of another object at a given time; its interface (linear for float,
+   igVec3f and igVec4f, Bezier for igVec4f) computes the value from a source's keys
+   (igDataPumpSource: key times and a time mode; the typed sources add the values), and
+   igDataPumpManager updates a list of pumps. The file also holds the one-value objects
+   (igIntObject, igFloatObject, igBoolObject, igMatrixObject), the matrix-object lists, the long,
+   object and matrix stacks, and three registry thunks. Most functions are the classes' meta
+   registration: instantiateVtable, registerClass, arkRegister, getClassMeta, arkRegisterFields
+   and getMeta. */
 #include "common.h"
 /* First, so that their template bases are instantiated before igDataPumpList's and igLongStack's:
    MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation
@@ -100,12 +109,16 @@ extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* 
 /* The file's module-init flag (0x46EA88). */
 static bool sModuleInitialised;
 
+/* The file's module init, which every arkRegister in the file runs first. All that is left of it
+   in this build is setting its flag on the first call. */
 extern "C" void func_00238790() {
     if (!sModuleInitialised) {
         sModuleInitialised = true;
     }
 }
 
+/* Builds a throwaway igLongStack (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igLongStack::instantiateVtable() {
     igLongStack* object = new (0) igLongStack;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -113,10 +126,13 @@ void* igLongStack::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igLongStack by handing its arkRegister to the meta system (0x15E780). */
 void igLongStack::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igLongStack's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igLongStack::arkRegister() {
     func_00238790();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -125,6 +141,7 @@ igObjectRef igLongStack::arkRegister() {
     return list;
 }
 
+/* Returns igLongStack's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igLongStack::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -134,6 +151,8 @@ igMetaObject* igLongStack::getClassMeta() {
 
 igMetaField* igLongStack_k_data;
 
+/* Replaces the inherited `_data` field (igDataList's igMemoryRefMetaField) with a copy whose
+   element type is the long meta-field, so the stack's block is described as 64-bit longs. */
 void igLongStack::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
@@ -149,6 +168,8 @@ void igLongStack::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Builds a throwaway igNonRefCountedObjectStack (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igNonRefCountedObjectStack::instantiateVtable() {
     igNonRefCountedObjectStack* object = new (0) igNonRefCountedObjectStack;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -156,10 +177,13 @@ void* igNonRefCountedObjectStack::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igNonRefCountedObjectStack by handing its arkRegister to the meta system (0x15E780). */
 void igNonRefCountedObjectStack::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igNonRefCountedObjectStack's meta object
+   (base igDataList, instance size 0x14). */
 igObjectRef igNonRefCountedObjectStack::arkRegister() {
     func_00238790();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -169,6 +193,8 @@ igObjectRef igNonRefCountedObjectStack::arkRegister() {
     return list;
 }
 
+/* Returns igNonRefCountedObjectStack's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igNonRefCountedObjectStack::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -178,6 +204,8 @@ igMetaObject* igNonRefCountedObjectStack::getClassMeta() {
 
 igMetaField* igNonRefCountedObjectStack_k_data;
 
+/* Replaces the inherited `_data` field with a copy whose element type is the object-reference
+   meta-field: the block holds igObject pointers, which the stack does not count. */
 void igNonRefCountedObjectStack::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
@@ -194,6 +222,8 @@ void igNonRefCountedObjectStack::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Builds a throwaway igMatrixStack (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMatrixStack::instantiateVtable() {
     igMatrixStack* object = new (0) igMatrixStack;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -201,10 +231,13 @@ void* igMatrixStack::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMatrixStack by handing its arkRegister to the meta system (0x15E780). */
 void igMatrixStack::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMatrixStack's meta object (base
+   igDataList, instance size 0x14). */
 igObjectRef igMatrixStack::arkRegister() {
     func_00238790();
     igObjectRef list = func_0015E830(false, &_Meta, igDataList::arkRegister,
@@ -213,6 +246,7 @@ igObjectRef igMatrixStack::arkRegister() {
     return list;
 }
 
+/* Returns igMatrixStack's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igMatrixStack::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -222,6 +256,8 @@ igMetaObject* igMatrixStack::getClassMeta() {
 
 igMetaField* igMatrixStack_k_data;
 
+/* Replaces the inherited `_data` field with a copy whose element type is igMatrix44fMetaField:
+   the block holds whole 4x4 matrices. */
 void igMatrixStack::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
@@ -237,6 +273,8 @@ void igMatrixStack::arkRegisterFields() {
     func_0015DAA0(meta, index, field);
 }
 
+/* Builds a throwaway igNonRefCountedMatrixObjectList (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igNonRefCountedMatrixObjectList::instantiateVtable() {
     igNonRefCountedMatrixObjectList* object = new (0) igNonRefCountedMatrixObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -244,10 +282,14 @@ void* igNonRefCountedMatrixObjectList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igNonRefCountedMatrixObjectList by handing its arkRegister to the meta system
+   (0x15E780). */
 void igNonRefCountedMatrixObjectList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igNonRefCountedMatrixObjectList's meta
+   object (base igNonRefCountedObjectList, instance size 0x14; depends on igMatrixObject). */
 igObjectRef igNonRefCountedMatrixObjectList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMatrixObject::registerClass, NULL};
     func_00238790();
@@ -258,6 +300,8 @@ igObjectRef igNonRefCountedMatrixObjectList::arkRegister() {
     return list;
 }
 
+/* Returns igNonRefCountedMatrixObjectList's meta object, registering the class first when it is
+   not registered yet. */
 igMetaObject* igNonRefCountedMatrixObjectList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -265,6 +309,8 @@ igMetaObject* igNonRefCountedMatrixObjectList::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igMatrixObjectList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMatrixObjectList::instantiateVtable() {
     igMatrixObjectList* object = new (0) igMatrixObjectList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -272,10 +318,13 @@ void* igMatrixObjectList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMatrixObjectList by handing its arkRegister to the meta system (0x15E780). */
 void igMatrixObjectList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMatrixObjectList's meta object (base
+   igObjectList, instance size 0x14; depends on igMatrixObject). */
 igObjectRef igMatrixObjectList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMatrixObject::registerClass, NULL};
     func_00238790();
@@ -285,6 +334,8 @@ igObjectRef igMatrixObjectList::arkRegister() {
     return list;
 }
 
+/* Returns igMatrixObjectList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMatrixObjectList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -292,11 +343,14 @@ igMetaObject* igMatrixObjectList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igMatrixObject when needed and returns a new instance made in the given memory pool. */
 igMatrixObject* igMatrixObject::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igMatrixObject*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igMatrixObject (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igMatrixObject::instantiateVtable() {
     igMatrixObject* object = new (0) igMatrixObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -304,10 +358,13 @@ void* igMatrixObject::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igMatrixObject by handing its arkRegister to the meta system (0x15E780). */
 void igMatrixObject::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igMatrixObject's meta object (base
+   igObject, instance size 0x48). */
 igObjectRef igMatrixObject::arkRegister() {
     func_00238790();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -316,6 +373,8 @@ igObjectRef igMatrixObject::arkRegister() {
     return list;
 }
 
+/* Returns igMatrixObject's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igMatrixObject::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -325,6 +384,7 @@ igMetaObject* igMatrixObject::getClassMeta() {
 
 igMetaField* igMatrixObject_k_m;
 
+/* Adds igMatrixObject's own meta-fields after the inherited ones: `_m`. */
 void igMatrixObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool};
@@ -338,6 +398,8 @@ void igMatrixObject::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igIntObject (no pool), reads its vtable pointer at the core's vtable-pointer
+   offset, deletes the object and returns the vtable. */
 void* igIntObject::instantiateVtable() {
     igIntObject* object = new (0) igIntObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -345,10 +407,13 @@ void* igIntObject::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igIntObject by handing its arkRegister to the meta system (0x15E780). */
 void igIntObject::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igIntObject's meta object (base igObject,
+   instance size 0xC). */
 igObjectRef igIntObject::arkRegister() {
     func_00238790();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -357,6 +422,7 @@ igObjectRef igIntObject::arkRegister() {
     return list;
 }
 
+/* Returns igIntObject's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igIntObject::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -366,6 +432,7 @@ igMetaObject* igIntObject::getClassMeta() {
 
 igMetaField* igIntObject_k_value;
 
+/* Adds igIntObject's own meta-fields after the inherited ones: `_value`. */
 void igIntObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_value"};
@@ -378,6 +445,8 @@ void igIntObject::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igFloatObject (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igFloatObject::instantiateVtable() {
     igFloatObject* object = new (0) igFloatObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -385,10 +454,13 @@ void* igFloatObject::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igFloatObject by handing its arkRegister to the meta system (0x15E780). */
 void igFloatObject::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igFloatObject's meta object (base
+   igObject, instance size 0xC). */
 igObjectRef igFloatObject::arkRegister() {
     func_00238790();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -397,6 +469,7 @@ igObjectRef igFloatObject::arkRegister() {
     return list;
 }
 
+/* Returns igFloatObject's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igFloatObject::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -406,6 +479,7 @@ igMetaObject* igFloatObject::getClassMeta() {
 
 igMetaField* igFloatObject_k_value;
 
+/* Adds igFloatObject's own meta-fields after the inherited ones: `_value`. */
 void igFloatObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00127010};
     static const char* names[] = {"_value"};
@@ -418,6 +492,8 @@ void igFloatObject::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igDataPumpVec4fSource (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpVec4fSource::instantiateVtable() {
     igDataPumpVec4fSource* object = new (0) igDataPumpVec4fSource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -425,10 +501,13 @@ void* igDataPumpVec4fSource::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpVec4fSource by handing its arkRegister to the meta system (0x15E780). */
 void igDataPumpVec4fSource::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpVec4fSource's meta object (base
+   igDataPumpSource, instance size 0x38; depends on igVec4fList). */
 igObjectRef igDataPumpVec4fSource::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igVec4fList::registerClass, NULL};
     func_00238790();
@@ -439,6 +518,8 @@ igObjectRef igDataPumpVec4fSource::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpVec4fSource's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igDataPumpVec4fSource::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -446,12 +527,16 @@ igMetaObject* igDataPumpVec4fSource::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igDataPumpSource's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igDataPumpSource::getStaticMeta() {
     return _Meta;
 }
 
 igMetaField* igDataPumpVec4fSource_k_v4fList;
 
+/* Adds igDataPumpVec4fSource's own meta-fields after the inherited ones: `_v4fList` (object
+   references of igVec4fList). */
 void igDataPumpVec4fSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_v4fList"};
@@ -470,11 +555,15 @@ void igDataPumpVec4fSource::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igDataPumpVec4fLinearInterface when needed and returns a new instance made in the
+   given memory pool. */
 igDataPumpVec4fLinearInterface* igDataPumpVec4fLinearInterface::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDataPumpVec4fLinearInterface*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDataPumpVec4fLinearInterface (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpVec4fLinearInterface::instantiateVtable() {
     igDataPumpVec4fLinearInterface* object = new (0) igDataPumpVec4fLinearInterface;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -482,10 +571,14 @@ void* igDataPumpVec4fLinearInterface::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpVec4fLinearInterface by handing its arkRegister to the meta system
+   (0x15E780). */
 void igDataPumpVec4fLinearInterface::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpVec4fLinearInterface's meta
+   object (base igDataPumpInterface, instance size 0x1C; depends on igDataPumpVec4fSource). */
 igObjectRef igDataPumpVec4fLinearInterface::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPumpVec4fSource::registerClass, NULL};
     func_00238790();
@@ -496,6 +589,8 @@ igObjectRef igDataPumpVec4fLinearInterface::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpVec4fLinearInterface's meta object, registering the class first when it is
+   not registered yet. */
 igMetaObject* igDataPumpVec4fLinearInterface::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -503,6 +598,8 @@ igMetaObject* igDataPumpVec4fLinearInterface::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igDataPumpInterface's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igDataPumpInterface::getStaticMeta() {
     return _Meta;
 }
@@ -510,6 +607,8 @@ igMetaObject* igDataPumpInterface::getStaticMeta() {
 igMetaField* igDataPumpVec4fLinearInterface_k_tmp;
 igMetaField* igDataPumpVec4fLinearInterface_k_source;
 
+/* Adds igDataPumpVec4fLinearInterface's own meta-fields after the inherited ones: `_tmp`,
+   `_source` (object references of igDataPumpVec4fSource). */
 void igDataPumpVec4fLinearInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_0011EDB0};
@@ -532,11 +631,15 @@ void igDataPumpVec4fLinearInterface::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igDataPumpVec4fBezierInterface when needed and returns a new instance made in the
+   given memory pool. */
 igDataPumpVec4fBezierInterface* igDataPumpVec4fBezierInterface::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDataPumpVec4fBezierInterface*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDataPumpVec4fBezierInterface (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpVec4fBezierInterface::instantiateVtable() {
     igDataPumpVec4fBezierInterface* object = new (0) igDataPumpVec4fBezierInterface;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -544,10 +647,14 @@ void* igDataPumpVec4fBezierInterface::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpVec4fBezierInterface by handing its arkRegister to the meta system
+   (0x15E780). */
 void igDataPumpVec4fBezierInterface::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpVec4fBezierInterface's meta
+   object (base igDataPumpInterface, instance size 0x1C; depends on igDataPumpVec4fSource). */
 igObjectRef igDataPumpVec4fBezierInterface::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPumpVec4fSource::registerClass, NULL};
     func_00238790();
@@ -558,6 +665,8 @@ igObjectRef igDataPumpVec4fBezierInterface::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpVec4fBezierInterface's meta object, registering the class first when it is
+   not registered yet. */
 igMetaObject* igDataPumpVec4fBezierInterface::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -568,6 +677,8 @@ igMetaObject* igDataPumpVec4fBezierInterface::getClassMeta() {
 igMetaField* igDataPumpVec4fBezierInterface_k_tmp;
 igMetaField* igDataPumpVec4fBezierInterface_k_source;
 
+/* Adds igDataPumpVec4fBezierInterface's own meta-fields after the inherited ones: `_tmp`,
+   `_source` (object references of igDataPumpVec4fSource). */
 void igDataPumpVec4fBezierInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_0011EDB0};
@@ -590,6 +701,8 @@ void igDataPumpVec4fBezierInterface::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igDataPumpVec3fSource (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpVec3fSource::instantiateVtable() {
     igDataPumpVec3fSource* object = new (0) igDataPumpVec3fSource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -597,10 +710,13 @@ void* igDataPumpVec3fSource::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpVec3fSource by handing its arkRegister to the meta system (0x15E780). */
 void igDataPumpVec3fSource::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpVec3fSource's meta object (base
+   igDataPumpSource, instance size 0x38; depends on igVec3fList). */
 igObjectRef igDataPumpVec3fSource::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igVec3fList::registerClass, NULL};
     func_00238790();
@@ -611,6 +727,8 @@ igObjectRef igDataPumpVec3fSource::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpVec3fSource's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igDataPumpVec3fSource::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -620,6 +738,8 @@ igMetaObject* igDataPumpVec3fSource::getClassMeta() {
 
 igMetaField* igDataPumpVec3fSource_k_v3fList;
 
+/* Adds igDataPumpVec3fSource's own meta-fields after the inherited ones: `_v3fList` (object
+   references of igVec3fList). */
 void igDataPumpVec3fSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_v3fList"};
@@ -638,11 +758,15 @@ void igDataPumpVec3fSource::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igDataPumpVec3fLinearInterface when needed and returns a new instance made in the
+   given memory pool. */
 igDataPumpVec3fLinearInterface* igDataPumpVec3fLinearInterface::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDataPumpVec3fLinearInterface*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDataPumpVec3fLinearInterface (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpVec3fLinearInterface::instantiateVtable() {
     igDataPumpVec3fLinearInterface* object = new (0) igDataPumpVec3fLinearInterface;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -650,10 +774,14 @@ void* igDataPumpVec3fLinearInterface::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpVec3fLinearInterface by handing its arkRegister to the meta system
+   (0x15E780). */
 void igDataPumpVec3fLinearInterface::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpVec3fLinearInterface's meta
+   object (base igDataPumpInterface, instance size 0x18; depends on igDataPumpVec3fSource). */
 igObjectRef igDataPumpVec3fLinearInterface::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPumpVec3fSource::registerClass, NULL};
     func_00238790();
@@ -664,6 +792,8 @@ igObjectRef igDataPumpVec3fLinearInterface::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpVec3fLinearInterface's meta object, registering the class first when it is
+   not registered yet. */
 igMetaObject* igDataPumpVec3fLinearInterface::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -674,6 +804,8 @@ igMetaObject* igDataPumpVec3fLinearInterface::getClassMeta() {
 igMetaField* igDataPumpVec3fLinearInterface_k_tmp;
 igMetaField* igDataPumpVec3fLinearInterface_k_source;
 
+/* Adds igDataPumpVec3fLinearInterface's own meta-fields after the inherited ones: `_tmp`,
+   `_source` (object references of igDataPumpVec3fSource). */
 void igDataPumpVec3fLinearInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_0011EDB0};
@@ -698,6 +830,8 @@ void igDataPumpVec3fLinearInterface::arkRegisterFields() {
 
 static igMetaEnum* sTimeModeMetaEnum;
 
+/* Returns the TIME_MODE meta enum (REPEAT, CLAMP, BOUNCE, LOOP) that `_timeMode`'s field uses,
+   building it on the first call. */
 igMetaEnum* igDataPumpSource::getTimeModeMetaEnum() {
     static const char* names[] = {
         "TIME_MODE_REPEAT", "TIME_MODE_CLAMP", "TIME_MODE_BOUNCE", "TIME_MODE_LOOP"};
@@ -708,6 +842,8 @@ igMetaEnum* igDataPumpSource::getTimeModeMetaEnum() {
     return sTimeModeMetaEnum;
 }
 
+/* Builds a throwaway igDataPumpSource (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpSource::instantiateVtable() {
     igDataPumpSource* object = new (0) igDataPumpSource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -715,10 +851,13 @@ void* igDataPumpSource::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpSource by handing its arkRegister to the meta system (0x15E780). */
 void igDataPumpSource::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpSource's meta object (base
+   igObject, instance size 0x30; depends on igLongList). */
 igObjectRef igDataPumpSource::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLongList::registerClass, NULL};
     func_00238790();
@@ -728,6 +867,8 @@ igObjectRef igDataPumpSource::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpSource's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igDataPumpSource::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -741,6 +882,8 @@ igMetaField* igDataPumpSource_k_timeMode;
 igMetaField* igDataPumpSource_k_timeStart;
 igMetaField* igDataPumpSource_k_sourceCount;
 
+/* Adds igDataPumpSource's own meta-fields after the inherited ones: `_timeList`, `_timeDuration`,
+   `_timeMode`, `_timeStart`, `_sourceCount` (object references of igLongList). */
 void igDataPumpSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_0011EDB0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_00128E30,
@@ -774,11 +917,15 @@ void igDataPumpSource::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igDataPumpManager when needed and returns a new instance made in the given memory
+   pool. */
 igDataPumpManager* igDataPumpManager::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDataPumpManager*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDataPumpManager (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpManager::instantiateVtable() {
     igDataPumpManager* object = new (0) igDataPumpManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -786,10 +933,13 @@ void* igDataPumpManager::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpManager by handing its arkRegister to the meta system (0x15E780). */
 void igDataPumpManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpManager's meta object (base
+   igObject, instance size 0xC; depends on igDataPumpList). */
 igObjectRef igDataPumpManager::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPumpList::registerClass, NULL};
     func_00238790();
@@ -799,6 +949,8 @@ igObjectRef igDataPumpManager::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpManager's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igDataPumpManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -808,6 +960,8 @@ igMetaObject* igDataPumpManager::getClassMeta() {
 
 igMetaField* igDataPumpManager_k_dataPumpList;
 
+/* Adds igDataPumpManager's own meta-fields after the inherited ones: `_dataPumpList` (object
+   references of igDataPumpList). */
 void igDataPumpManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_dataPumpList"};
@@ -828,6 +982,8 @@ void igDataPumpManager::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igDataPumpList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpList::instantiateVtable() {
     igDataPumpList* object = new (0) igDataPumpList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -835,10 +991,13 @@ void* igDataPumpList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpList by handing its arkRegister to the meta system (0x15E780). */
 void igDataPumpList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpList's meta object (base
+   igObjectList, instance size 0x14; depends on igDataPump). */
 igObjectRef igDataPumpList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPump::registerClass, NULL};
     func_00238790();
@@ -848,6 +1007,8 @@ igObjectRef igDataPumpList::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igDataPumpList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -855,10 +1016,13 @@ igMetaObject* igDataPumpList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igDataPumpInterface by handing its arkRegister to the meta system (0x15E780). */
 void igDataPumpInterface::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns the meta object of the abstract
+   igDataPumpInterface (base igObject, instance size 0x8, no fields of its own). */
 igObjectRef igDataPumpInterface::arkRegister() {
     func_00238790();
     igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -866,6 +1030,8 @@ igObjectRef igDataPumpInterface::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpInterface's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igDataPumpInterface::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -873,11 +1039,14 @@ igMetaObject* igDataPumpInterface::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igDataPumpInfo when needed and returns a new instance made in the given memory pool. */
 igDataPumpInfo* igDataPumpInfo::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDataPumpInfo*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDataPumpInfo (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpInfo::instantiateVtable() {
     igDataPumpInfo* object = new (0) igDataPumpInfo;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -885,10 +1054,13 @@ void* igDataPumpInfo::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpInfo by handing its arkRegister to the meta system (0x15E780). */
 void igDataPumpInfo::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpInfo's meta object (base
+   igInfo, instance size 0x18; depends on igDataPumpList). */
 igObjectRef igDataPumpInfo::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPumpList::registerClass, NULL};
     func_00238790();
@@ -898,6 +1070,8 @@ igObjectRef igDataPumpInfo::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpInfo's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igDataPumpInfo::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -907,6 +1081,8 @@ igMetaObject* igDataPumpInfo::getClassMeta() {
 
 igMetaField* igDataPumpInfo_k_dataPumpList;
 
+/* Adds igDataPumpInfo's own meta-fields after the inherited ones: `_dataPumpList` (object
+   references of igDataPumpList). */
 void igDataPumpInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_dataPumpList"};
@@ -926,6 +1102,8 @@ void igDataPumpInfo::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igDataPumpFloatSource (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpFloatSource::instantiateVtable() {
     igDataPumpFloatSource* object = new (0) igDataPumpFloatSource;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -933,10 +1111,13 @@ void* igDataPumpFloatSource::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpFloatSource by handing its arkRegister to the meta system (0x15E780). */
 void igDataPumpFloatSource::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpFloatSource's meta object (base
+   igDataPumpSource, instance size 0x38; depends on igFloatList). */
 igObjectRef igDataPumpFloatSource::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igFloatList::registerClass, NULL};
     func_00238790();
@@ -947,6 +1128,8 @@ igObjectRef igDataPumpFloatSource::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpFloatSource's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igDataPumpFloatSource::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -956,6 +1139,8 @@ igMetaObject* igDataPumpFloatSource::getClassMeta() {
 
 igMetaField* igDataPumpFloatSource_k_floatList;
 
+/* Adds igDataPumpFloatSource's own meta-fields after the inherited ones: `_floatList` (object
+   references of igFloatList). */
 void igDataPumpFloatSource::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_floatList"};
@@ -974,11 +1159,15 @@ void igDataPumpFloatSource::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igDataPumpFloatLinearInterface when needed and returns a new instance made in the
+   given memory pool. */
 igDataPumpFloatLinearInterface* igDataPumpFloatLinearInterface::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDataPumpFloatLinearInterface*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDataPumpFloatLinearInterface (no pool), reads its vtable pointer at the
+   core's vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDataPumpFloatLinearInterface::instantiateVtable() {
     igDataPumpFloatLinearInterface* object = new (0) igDataPumpFloatLinearInterface;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -986,10 +1175,14 @@ void* igDataPumpFloatLinearInterface::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDataPumpFloatLinearInterface by handing its arkRegister to the meta system
+   (0x15E780). */
 void igDataPumpFloatLinearInterface::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPumpFloatLinearInterface's meta
+   object (base igDataPumpInterface, instance size 0x10; depends on igDataPumpFloatSource). */
 igObjectRef igDataPumpFloatLinearInterface::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPumpFloatSource::registerClass, NULL};
     func_00238790();
@@ -1000,6 +1193,8 @@ igObjectRef igDataPumpFloatLinearInterface::arkRegister() {
     return list;
 }
 
+/* Returns igDataPumpFloatLinearInterface's meta object, registering the class first when it is
+   not registered yet. */
 igMetaObject* igDataPumpFloatLinearInterface::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1010,6 +1205,8 @@ igMetaObject* igDataPumpFloatLinearInterface::getClassMeta() {
 igMetaField* igDataPumpFloatLinearInterface_k_tmp;
 igMetaField* igDataPumpFloatLinearInterface_k_source;
 
+/* Adds igDataPumpFloatLinearInterface's own meta-fields after the inherited ones: `_tmp`,
+   `_source` (object references of igDataPumpFloatSource). */
 void igDataPumpFloatLinearInterface::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00127010, func_0011EDB0};
     static const char* names[] = {"_tmp", "_source"};
@@ -1031,17 +1228,24 @@ void igDataPumpFloatLinearInterface::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igDataPump when needed and returns a new instance made in the given memory pool. */
 igDataPump* igDataPump::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDataPump*)func_0015D620(_Meta, pool);
 }
 
+/* As the other instantiateVtable functions, for igDataPump: a throwaway instance gives the
+   vtable. Still assembly: the destructors of its counted fields are out of line (hard-functions
+   row). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", instantiateVtable__10igDataPumpFv);
 
+/* Registers igDataPump by handing its arkRegister to the meta system (0x15E780). */
 void igDataPump::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDataPump's meta object (base igObject,
+   instance size 0x1C; depends on igDataPumpInterface). */
 igObjectRef igDataPump::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPumpInterface::registerClass, NULL};
     func_00238790();
@@ -1051,6 +1255,7 @@ igObjectRef igDataPump::arkRegister() {
     return list;
 }
 
+/* Returns igDataPump's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igDataPump::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1064,6 +1269,9 @@ igMetaField* igDataPump_k_destMetaClassName;
 igMetaField* igDataPump_k_destMetaFieldName;
 igMetaField* igDataPump_k_dpi;
 
+/* Adds igDataPump's own meta-fields after the inherited ones: `_destObj`, `_destMeta`,
+   `_destMetaClassName`, `_destMetaFieldName`, `_dpi` (object references of igObject, igMetaField,
+   igDataPumpInterface). */
 void igDataPump::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_0011EDB0, func_0011EDB0, func_0011AAF0, func_0011AAF0, func_0011EDB0,
@@ -1099,6 +1307,8 @@ void igDataPump::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a throwaway igBoolObject (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igBoolObject::instantiateVtable() {
     igBoolObject* object = new (0) igBoolObject;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -1106,10 +1316,13 @@ void* igBoolObject::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igBoolObject by handing its arkRegister to the meta system (0x15E780). */
 void igBoolObject::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igBoolObject's meta object (base
+   igObject, instance size 0xC). */
 igObjectRef igBoolObject::arkRegister() {
     func_00238790();
     igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -1118,6 +1331,7 @@ igObjectRef igBoolObject::arkRegister() {
     return list;
 }
 
+/* Returns igBoolObject's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igBoolObject::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -1127,6 +1341,7 @@ igMetaObject* igBoolObject::getClassMeta() {
 
 igMetaField* igBoolObject_k_value;
 
+/* Adds igBoolObject's own meta-fields after the inherited ones: `_value`. */
 void igBoolObject::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10};
     static const char* names[] = {"_value"};
@@ -1139,6 +1354,8 @@ void igBoolObject::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Points the pump at an object's field: keeps the object, looks the field up by name in the
+   object's meta, and keeps the field's class and field names so slot 0x40 can find it again. */
 void igDataPump::setDestination(const igObjectRef& object, const char* fieldName) {
     _destObj = object;
     _destMeta = func_0015DB50(object->getMeta(), fieldName);
@@ -1146,10 +1363,14 @@ void igDataPump::setDestination(const igObjectRef& object, const char* fieldName
     _destMetaFieldName = _destMeta->_fieldName._string;
 }
 
+/* Sets the interface (`_dpi`) that computes the pumped value. */
 void igDataPump::setInterface(const igRef<igDataPumpInterface>& dpi) {
     _dpi = dpi;
 }
 
+/* Pumps one value: when the interface's output field fits the destination field's type, the
+   interface computes its value at `time`, the value is stored into the destination object's field
+   and the field's invariance function, if any, runs on the object. False on a type mismatch. */
 #ifdef NON_MATCHING
 static igMetaField* sInvarianceField;
 
@@ -1176,6 +1397,8 @@ bool igDataPump::update(long time) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", update__10igDataPumpFl);
 #endif
 
+/* Slot 0x40: finds `_destMeta` again from the saved class and field names (the field pointer is
+   not persistent, so a loaded pump rebuilds it). Leaves it unchanged when the class is unknown. */
 void igDataPump::vfunc40() {
     igRef<igMetaObject> meta;
     meta = func_0015E060(_destMetaClassName._string);
@@ -1184,17 +1407,22 @@ void igDataPump::vfunc40() {
     }
 }
 
+/* Slot 0x34: empty. */
 void igDataPump::vfunc34() {
 }
 
+/* Slot 0x54: returns the meta-field of `_tmp`, the float this interface computes. */
 igMetaField* igDataPumpFloatLinearInterface::vfunc54() {
     return igDataPumpFloatLinearInterface_k_tmp;
 }
 
+/* Sets the float source whose keys the interface interpolates. */
 void igDataPumpFloatLinearInterface::setSource(const igRef<igDataPumpFloatSource>& source) {
     _source = source;
 }
 
+/* Slot 0x58: sets `_tmp` to the linear blend of the two float keys around `time`. False without a
+   source. */
 bool igDataPumpFloatLinearInterface::vfunc58(long time) {
     long t0;
     long t1;
@@ -1213,19 +1441,23 @@ bool igDataPumpFloatLinearInterface::vfunc58(long time) {
     return true;
 }
 
+/* Returns the float value of key `index`. */
 float igDataPumpFloatSource::getValue(int index) {
     return ((float*)_floatList->_data)[index];
 }
 
+/* Returns the info's pump list. */
 igDataPumpList* igDataPumpInfo::getDataPumpList() {
     return _dataPumpList;
 }
 
+/* Appends a pump to the info's list. Always true. */
 bool igDataPumpInfo::addDataPump(igDataPump* pump) {
     func_00161B00(_dataPumpList, pump);
     return true;
 }
 
+/* Removes a pump from the info's list; false when it is not there. */
 bool igDataPumpInfo::removeDataPump(igDataPump* pump) {
     igDataPumpList* list = _dataPumpList;
     int index = list->find(pump);
@@ -1236,6 +1468,7 @@ bool igDataPumpInfo::removeDataPump(igDataPump* pump) {
     return false;
 }
 
+/* Appends every pump of another list to the info's list. Always true. */
 bool igDataPumpInfo::addDataPumps(igDataPumpList* list) {
     int i;
     int count = list->_count;
@@ -1245,6 +1478,7 @@ bool igDataPumpInfo::addDataPumps(igDataPumpList* list) {
     return true;
 }
 
+/* Updates every pump in the manager's list to `time` (each result is ignored). Always true. */
 bool igDataPumpManager::update(long time) {
     int i;
     int count = _dataPumpList->_count;
@@ -1254,6 +1488,7 @@ bool igDataPumpManager::update(long time) {
     return true;
 }
 
+/* Appends every pump of a list to the manager's list. Always true. */
 bool igDataPumpManager::addDataPumps(igDataPumpList* list) {
     int i;
     int count = list->_count;
@@ -1263,11 +1498,16 @@ bool igDataPumpManager::addDataPumps(igDataPumpList* list) {
     return true;
 }
 
+/* Takes over the pumps of a loaded igDataPumpInfo (adds its list). Always true. */
 bool igDataPumpManager::addInfo(igDataPumpInfo* info) {
     addDataPumps(info->getDataPumpList());
     return true;
 }
 
+/* Maps `time` into the source's range by `_timeMode` (into `*t`), binary-searches the key times
+   and returns the two keys to blend between: indices `*i0`, `*i1` and their times `*t0`, `*t1`
+   (the same key twice on an exact hit in REPEAT and BOUNCE). In CLAMP the original loses the upper
+   clamp to `_timeDuration` (the next test overwrites it), so only `_timeStart` clamps. */
 #ifdef NON_MATCHING
 void igDataPumpSource::getKeys(long time, long* t, int* i0, long* t0, int* i1, long* t1) {
     bool exact = false;
@@ -1416,14 +1656,18 @@ void igDataPumpSource::getKeys(long time, long* t, int* i0, long* t0, int* i1, l
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_238790", getKeys__16igDataPumpSourceFlPlPiPlPiPl);
 #endif
 
+/* Slot 0x54: returns the meta-field of `_tmp`, the igVec3f this interface computes. */
 igMetaField* igDataPumpVec3fLinearInterface::vfunc54() {
     return igDataPumpVec3fLinearInterface_k_tmp;
 }
 
+/* Sets the igVec3f source whose keys the interface interpolates. */
 void igDataPumpVec3fLinearInterface::setSource(const igRef<igDataPumpVec3fSource>& source) {
     _source = source;
 }
 
+/* Slot 0x58: sets `_tmp` to the linear blend of the two igVec3f keys around `time` (the first key
+   when both have the same time). False without a source. */
 bool igDataPumpVec3fLinearInterface::vfunc58(long time) {
     long t0;
     long t1;
@@ -1452,18 +1696,24 @@ bool igDataPumpVec3fLinearInterface::vfunc58(long time) {
     return true;
 }
 
+/* Returns the igVec3f value of key `index`. */
 igVec3f igDataPumpVec3fSource::getValue(int index) {
     return ((igVec3f*)_v3fList->_data)[index];
 }
 
+/* Slot 0x54: returns the meta-field of `_tmp`, the igVec4f this interface computes. */
 igMetaField* igDataPumpVec4fBezierInterface::vfunc54() {
     return igDataPumpVec4fBezierInterface_k_tmp;
 }
 
+/* Sets the igVec4f source whose control points the interface evaluates. */
 void igDataPumpVec4fBezierInterface::setSource(const igRef<igDataPumpVec4fSource>& source) {
     _source = source;
 }
 
+/* Slot 0x58: sets `_tmp` to the cubic Bezier curve through key `i0`'s four control points at the
+   key fraction of `time` (1 when both keys share a time), printing two debug lines. False without
+   a source. */
 bool igDataPumpVec4fBezierInterface::vfunc58(long time) {
     long t0;
     long t1;
@@ -1498,14 +1748,18 @@ bool igDataPumpVec4fBezierInterface::vfunc58(long time) {
     return true;
 }
 
+/* Slot 0x54: returns the meta-field of `_tmp`, the igVec4f this interface computes. */
 igMetaField* igDataPumpVec4fLinearInterface::vfunc54() {
     return igDataPumpVec4fLinearInterface_k_tmp;
 }
 
+/* Sets the igVec4f source whose keys the interface interpolates. */
 void igDataPumpVec4fLinearInterface::setSource(const igRef<igDataPumpVec4fSource>& source) {
     _source = source;
 }
 
+/* Slot 0x58: sets `_tmp` to the linear blend of the two igVec4f keys around `time` (the first key
+   when both have the same time). False without a source. */
 bool igDataPumpVec4fLinearInterface::vfunc58(long time) {
     long t0;
     long t1;
@@ -1536,14 +1790,19 @@ bool igDataPumpVec4fLinearInterface::vfunc58(long time) {
     return true;
 }
 
+/* Returns the igVec4f value of key `index`. */
 igVec4f igDataPumpVec4fSource::getValue(int index) {
     return ((igVec4f*)_v4fList->_data)[index];
 }
 
+/* Returns key `index`'s run of `_sourceCount` igVec4f values (the Bezier interface's four control
+   points). */
 igVec4f* igDataPumpVec4fSource::getValues(int index) {
     return &((igVec4f*)_v4fList->_data)[_sourceCount * index];
 }
 
+/* Pushes a copy of the top pre-multiplied by `m` (0x1D9D70), or `m` itself on an empty stack.
+   Returns the new element's index. */
 int igMatrixStack::pushPreMultiply(const igMatrix44f* m) {
     if (getCount() == 0) {
         return push(m);
@@ -1553,6 +1812,8 @@ int igMatrixStack::pushPreMultiply(const igMatrix44f* m) {
     return index;
 }
 
+/* Pushes a copy of the top post-multiplied by `m` (0x1D9B90), or `m` itself on an empty stack.
+   Returns the new element's index. */
 int igMatrixStack::pushPostMultiply(const igMatrix44f* m) {
     if (getCount() == 0) {
         return push(m);
@@ -1562,106 +1823,133 @@ int igMatrixStack::pushPostMultiply(const igMatrix44f* m) {
     return index;
 }
 
+/* Pre-multiplies the top matrix by `m` in place (0x1D9D70). */
 void igMatrixStack::preMultiplyTop(const igMatrix44f* m) {
     func_001D9D70(getTop(), m);
 }
 
+/* Post-multiplies the top matrix by `m` in place (0x1D9B90). */
 void igMatrixStack::postMultiplyTop(const igMatrix44f* m) {
     func_001D9B90(getTop(), getTop(), m);
 }
 
+/* Reads an int setting from the registry (0x166100, arguments passed on unchanged); the PS2
+   visual context reads its sizes through it. Class and name unknown. */
 extern "C" bool func_0023DA10(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a) {
     return func_00166100(registry, section, name, value, defaultValue, a);
 }
 
+/* Reads a string setting from the registry (0x1661C0, arguments passed on unchanged). */
 extern "C" bool func_0023DA20(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a) {
     return func_001661C0(registry, section, name, value, defaultValue, a);
 }
 
+/* Reads a bool setting from the registry (0x1668A0, arguments passed on unchanged). */
 extern "C" bool func_0023DA30(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a) {
     return func_001668A0(registry, section, name, value, defaultValue, a);
 }
 
+/* Slot 0x50: returns igDataPumpVec4fLinearInterface's meta object. */
 igMetaObject* igDataPumpVec4fLinearInterface::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpVec4fBezierInterface's meta object. */
 igMetaObject* igDataPumpVec4fBezierInterface::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpVec3fLinearInterface's meta object. */
 igMetaObject* igDataPumpVec3fLinearInterface::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpFloatLinearInterface's meta object. */
 igMetaObject* igDataPumpFloatLinearInterface::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPump's meta object. */
 igMetaObject* igDataPump::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igBoolObject's meta object. */
 igMetaObject* igBoolObject::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpFloatSource's meta object. */
 igMetaObject* igDataPumpFloatSource::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpInfo's meta object. */
 igMetaObject* igDataPumpInfo::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpList's meta object. */
 igMetaObject* igDataPumpList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpManager's meta object. */
 igMetaObject* igDataPumpManager::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpVec3fSource's meta object. */
 igMetaObject* igDataPumpVec3fSource::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpInterface's meta object. */
 igMetaObject* igDataPumpInterface::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpVec4fSource's meta object. */
 igMetaObject* igDataPumpVec4fSource::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igDataPumpSource's meta object. */
 igMetaObject* igDataPumpSource::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igFloatObject's meta object. */
 igMetaObject* igFloatObject::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igIntObject's meta object. */
 igMetaObject* igIntObject::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMatrixObject's meta object. */
 igMetaObject* igMatrixObject::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMatrixObjectList's meta object. */
 igMetaObject* igMatrixObjectList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igNonRefCountedMatrixObjectList's meta object. */
 igMetaObject* igNonRefCountedMatrixObjectList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igMatrixStack's meta object. */
 igMetaObject* igMatrixStack::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igLongStack's meta object. */
 igMetaObject* igLongStack::getMeta() {
     return _Meta;
 }
