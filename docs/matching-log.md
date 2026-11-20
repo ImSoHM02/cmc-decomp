@@ -9154,3 +9154,11 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - func_00338EA0: not tried, waits for fold11's view fold of game_337FF0 (row).
 - script_op_4594B0_61 (game_385700): guarded at 135 from its twin script_op_jump_on_part_count; proposed name script_op_jump_on_element_part_count.
 - Screened and left: camera_node_init (game_2AFC10, 92 instructions: a constructor keeping `this` in a stack slot, known difference 11); func_002A8B30 (game_2A7270, 128: needs the matrix helpers' real prototypes first: math_cos_deg/math_sin_deg take a matrix and an axis in a0/a1, vec3_set's result passed on).
+
+## cdraft12 (2026-11-20, colour copy and move_forward tries, two small drafts)
+- script_op_actor_move_forward: one try, not kept: two `for` loops (`v[i] = src[i]`, `v[i] *= scale`) give `v * scale` but 2.3 leaves them as loops (40 against 7).
+- actor_markers_update_alpha: two tries, not kept: a unit-local colour with a member-wise converting constructor and `operator[]` is optimised away (94); `memcpy` stays a call (91). The game's byte 3 store and reload share one address register.
+- func_00338EA0: not tried; its row says why (a second out-of-line copy of the link inlines in game_337FF0).
+- func_002B2300 (game_2AFC10): guarded at 97 (kind: compiler 33b plus the start offset's bitfield read as `and 0x7FFFFFFF` against our `dsll32`/`dsrl32`); FileLoad fields 0x08/0x0C/0x18 and FileLoader 0x808/0x80C named; equiv KNOWN through a proposed gate_known entry; proposed name file_load_start_at.
+- datapump_info_move_tree (game_312140): guarded at 57 (the igAttrSet loop keeps `&_attributes` in a register); equiv NOTE, behav OK.
+- Screened and left: debugfont_create_texture (game_2A7270, 144: needs `loadTexture` to return vfunc208's bool, row); ai_pick_enemy and script_op_4171B0_10 not started (time).
