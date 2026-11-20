@@ -1021,9 +1021,6 @@ s32 script_op_4157B0_51(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_51);
 #endif
 
-/* g_battle_state.parts by its own split name (memset and memcpy of the 0xAF0-byte block use it). */
-extern UnkBattlePart D_00490CE8[];
-
 #ifdef NON_MATCHING
 /* Copies the level and experience of each of the first 16 board actors back into its battle card
  * record, the card's item record and that item's part record (cards with id 0x115 have no item:
@@ -1045,8 +1042,8 @@ s32 script_op_cards_store_actor_levels(void) {
                 exp = info->exp;
                 g_battle_state.cards[i].level = level;
                 g_battle_state.cards[i].exp = exp;
-                D_00490CE8[0x115 * 5].unk0_8 = level;
-                D_00490CE8[0x115 * 5].unk0_1 = exp;
+                g_battle_state.parts[0x115 * 5].unk0_8 = level;
+                g_battle_state.parts[0x115 * 5].unk0_1 = exp;
             } else {
                 info = actor->info;
                 item = &g_battle_state.items[g_battle_state.cards[i].unk4];
