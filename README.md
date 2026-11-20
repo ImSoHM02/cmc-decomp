@@ -12,7 +12,7 @@ No game data is included: you need your own copy of the game. Setup and build st
 
 <!-- progress:begin -->
 
-![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 44.78% of all code is linked from C.](progress/chunks.svg)
+![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 44.87% of all code is linked from C.](progress/chunks.svg)
 
 Percentages are of code bytes; function counts in brackets. Written by the build
 (`tools/progress.py`) from objdiff's report.
@@ -23,9 +23,9 @@ zlib, libpng and Alchemy are compiled with the CodeWarrior build their code was 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
 | zlib and libpng | 91 KB | 164 | 99.38% (149) | 99.38% (149) |
-| Alchemy | 1,362 KB | 7,570 | 67.22% (6,985) | 67.22% (6,985) |
+| Alchemy | 1,362 KB | 7,570 | 67.23% (6,986) | 67.23% (6,986) |
 | Sony SDK and libc (assembly for now) | 184 KB | 873 | 0.00% (0) | 0.00% (0) |
-| Total | 1,637 KB | 8,607 | 61.46% (7,134) | 61.46% (7,134) |
+| Total | 1,637 KB | 8,607 | 61.46% (7,135) | 61.46% (7,135) |
 
 The game and the CodeWarrior runtime were built with a CodeWarrior build that is not
 public. Their functions are matched with the reconstructed compiler, the public
@@ -34,11 +34,11 @@ public. Their functions are matched with the reconstructed compiler, the public
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 22.31% (2,117) | 22.31% (2,117) |
+| Game | 1,201 KB | 3,310 | 22.51% (2,124) | 22.51% (2,124) |
 | CodeWarrior runtime | 10 KB | 45 | 13.85% (25) | 13.85% (25) |
-| Total | 1,211 KB | 3,355 | 22.24% (2,142) | 22.24% (2,142) |
+| Total | 1,211 KB | 3,355 | 22.44% (2,149) | 22.44% (2,149) |
 
-All code: 2,847 KB in 11,962 functions, 44.78% linked (9,276) and 44.78% matched one by one (9,276).
+All code: 2,847 KB in 11,962 functions, 44.87% linked (9,284) and 44.87% matched one by one (9,284).
 
 Readability: a function counts as named unless it still has a placeholder name
 (`func_`, `vfuncXX`, `script_op_<table>_<n>`), and as commented when a comment ends
@@ -48,8 +48,8 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 
 | Part | Functions | Named | With a comment above | Types named (Unk* left) | Fields named (unkXX left) |
 |---|---:|---:|---:|---:|---:|
-| Game | 3,310 | 74.62% | 80.79% | 154 (288) | 1,550 (513) |
-| Alchemy | 7,570 | 47.24% | 17.44% | 671 (45) | 1,862 (1) |
+| Game | 3,310 | 81.66% | 85.44% | 164 (223) | 1,428 (427) |
+| Alchemy | 7,570 | 53.03% | 90.52% | 671 (45) | 1,862 (1) |
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
 <!-- progress:end -->
