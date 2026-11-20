@@ -357,6 +357,13 @@ def main():
     count_weak_functions()
     import mwccgap.mwccgap as gap
     gap.replace_sinit = replace_sinit
+    from mwccgap.preprocessor import Preprocessor
+    preprocess_s_file = Preprocessor.preprocess_s_file
+
+    def labelled_s_file(function_name, textio):
+        c_lines, rodata = preprocess_s_file(function_name, textio)
+        return label_stub_nops(c_lines), rodata
+    Preprocessor.preprocess_s_file = staticmethod(labelled_s_file)
     # mwccgap skips an INCLUDE_ASM file whose name its first compile defines, taking it for a
     # function written in C. A weak function there (binding WEAK, or 13 as 3.0b52 binds a
     # destructor copy) is only MWCC's out-of-line copy of an inline function the unit still
@@ -576,6 +583,30 @@ def plain_c_codegen(path, plain_bytes):
         if s.type == 2 and s.st_shndx in sec_map.values() and s.name.rstrip() in b_size:
             s.st_size = b_size[s.name.rstrip()]
     path.write_bytes(a.pack())
+
+
+# mwccgap's second compile gives each INCLUDE_ASM function an `asm void NAME() { nop ... }`
+# stub of its size. MWCC's time on an asm function grows with the cube of its length (2.3:
+# 1000 nops 0.5 s, 2000 3.4 s, 4000 27.6 s), and the long stubs were most of a unit's
+# compile (lane buildspeed1). A label line every STUB_LABEL_EVERY nops emits nothing (the
+# object is byte-identical: same 4000-nop object in 0.09 s), and keeps each stretch short.
+STUB_LABEL_EVERY = 64
+
+
+def label_stub_nops(c_lines):
+    """Put a label line before every STUB_LABEL_EVERY-th nop of each asm stub in c_lines."""
+    out, count = [], None
+    for line in c_lines:
+        if line.startswith("asm void ") and line.endswith("{"):
+            count = 0
+        elif line == "}":
+            count = None
+        elif count is not None and line == "nop":
+            if count and count % STUB_LABEL_EVERY == 0:
+                out.append(f"stub_nop_{count}:")
+            count += 1
+        out.append(line)
+    return out
 
 
 def replace_sinit(symbol_name, temp_file_name, c_file_name):
