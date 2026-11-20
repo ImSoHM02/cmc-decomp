@@ -2275,9 +2275,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
  * tries), and lets func_003CB8F0 choose its move. Returns 0x8000 + that move, or `prev`. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB3E0);
 
-/* Chooses a move for actor `index` for func_003CB3E0: rebuilds its move list (ai_select_actors,
- * ai_build_moves, ai_build_threat_map) and scores attacks with battle_attack_calc_at. Returns a
- * move index; the scoring is not read yet. */
+/* Chooses a move for actor `index` for func_003CB3E0 by what it gains against what the other side
+ * can answer: returns the index in ai->moves of the best-scored live move of the actor, or 0xFFFF
+ * when the best score is below 11500.
+ * - Per move: its attack's damage (battle_attack_calc_at) as a percent of the target's hp, and the
+ *   threat at the move's cell (threat map halfword 6 less byte 4 times actor 0x144) as a percent
+ *   of the actor's hp; percents are capped at 1000.
+ * - It then rebuilds the other side's moves from there (ai_select_actors mode 12, ai_build_moves,
+ *   ai_build_threat_map), and for every present foe without info bits 3 and 4, other than card
+ *   0x115, takes, among its attacks on the actor (the second list from moves[512]), the one whose cell is least threatened: that
+ *   threat as a percent of the foe's hp counts for the move, the foe's damage to the actor as a
+ *   percent of the actor's hp against it.
+ * - Score: 10000 + damage percent (11000 when it kills) + the foes' threat percents - the cell's
+ *   threat percent - the foes' damage percents. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB8F0);
 
 /* Scores actor `index` for ai_decide_actor_action (which compares the master's score with 5): for every
