@@ -21,11 +21,6 @@ typedef struct VtxColor {
     /* 0x03 */ u8 a;
 } VtxColor;
 
-typedef struct UnkVtxUv {
-    /* 0x00 */ f32 x;
-    /* 0x04 */ f32 y;
-} UnkVtxUv;
-
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B5B10(igPsx2VisualContext *context, s16 x, s16 y);
@@ -348,7 +343,7 @@ extern "C" void camera_node_free_points(CamNode *strip) {
 }
 
 extern "C" {
-void vtx_write_points_2d(void *device, s32 start, UnkVtxUv *points, VtxColor *colors, u32 count,
+void vtx_write_points_2d(void *device, s32 start, igVec2f *points, VtxColor *colors, u32 count,
                    s32 step, f32 z);
 }
 
@@ -366,8 +361,8 @@ extern igVec3f D_004372F8;
  * flag 0x40000 is set, else black. */
 extern "C" void camera_node_write_points(CamNode *strip) {
     VtxColor color;
-    UnkVtxUv *points;
-    UnkVtxUv *end;
+    igVec2f *points;
+    igVec2f *end;
 
     color.r = 0;
     color.g = 0;

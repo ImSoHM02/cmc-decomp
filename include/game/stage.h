@@ -51,7 +51,7 @@ struct CamNode {
     /* 0x170 */ UnkCamHandler handler;
     /* 0x174 */ igRef<igVertexArray> device; /* the line strip's vertex array camera_node_update draws (flag 0x20) */
     /* 0x178 */ igRef<igObject> unk178; /* camera_node_delete releases both */
-    /* 0x17C */ struct UnkVtxUv *points;
+    /* 0x17C */ igVec2f *points;
     /* 0x180 */ s32 count;
     /* 0x184 */ u8 color[4];
     /* 0x188 */ s32 color2; /* a second colour (type 2, four bytes; script_op_4153F0_5), use unknown */
