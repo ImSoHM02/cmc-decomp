@@ -76,7 +76,7 @@ typedef struct Bitset {
     /* 0x08 */ u16 count;
 } Bitset;
 
-/* A 0xA8-byte sound bank entry (game_2B7750 UnkBankEntry). */
+/* A 0xA8-byte image2d object of the bank g_image2d_bank (view; game_2B7750's Image2DEntry). */
 typedef struct UnkBankEntry33D {
     /* 0x00 */ char pad00[0x38];
     /* 0x38 */ u32 flags;

@@ -128,12 +128,33 @@ def load_renames():
     old = {}
     if not os.path.exists(path):
         return old
-    row = re.compile(r"^\| `((?:func|D|jtbl)_[0-9A-Fa-f]{8})` \| `([^`]+)` \| (\w+) \|")
+    # function and data rows, and type rows for the whole project (unit "-"); a unit-scoped or
+    # field row leaves the old name valid elsewhere, and a name some row reuses as a new name is
+    # not stale
+    row = re.compile(r"^\| `([A-Za-z_]\w*)` \| `([^`]+)` \| (\w+) \| ([^|]*) \|")
+    new = set()
     with open(path, encoding="utf-8") as f:
         for line in f:
             m = row.match(line)
-            if m and m.group(1) != m.group(2):
+            if not m or m.group(1) == m.group(2):
+                continue
+            new.add(m.group(2))
+            if m.group(3) in ("function", "data") or (m.group(3) == "type" and m.group(4).strip() == "-"):
                 old[m.group(1)] = m.group(2)
+    for name in new:
+        old.pop(name, None)
+    # a type name some source still defines is another type of the same name: not stale
+    types = [k for k in old if not re.match(r"(func|D|jtbl)_[0-9A-Fa-f]{8}$", k)]
+    if types:
+        define = re.compile(r"\b(?:struct|union|class|enum)\s+(%s)\b|\}\s*(%s)\s*;" %
+                            ("|".join(types), "|".join(types)))
+        for d in ("src", "include"):
+            for base, dirs, files in os.walk(os.path.join(ROOT, d)):
+                for fn in files:
+                    if fn.endswith((".c", ".cpp", ".h", ".hpp")):
+                        with open(os.path.join(base, fn), encoding="utf-8", errors="replace") as f:
+                            for m in define.finditer(f.read()):
+                                old.pop(m.group(1) or m.group(2), None)
     return old
 
 
@@ -142,7 +163,9 @@ OLDRE = None
 
 
 def strip_code(text):
-    return re.sub(r"`[^`]*`", "``", text)
+    """Drops code spans and short quotations: a quoted phrase is mentioned, not used."""
+    text = re.sub(r"`[^`]*`", "``", text)
+    return re.sub(r'"[^"]{1,80}"', '""', text)
 
 
 # ---------------------------------------------------------------- C comments
@@ -247,11 +270,12 @@ def check_text(rel, ln, text, out, stale=True):
         out.append((rel, ln, "empty-todo", text))
     if stale and OLDRE is not None:
         for m in OLDRE.finditer(text):
-            before = text[max(0, m.start() - 40):m.start()]
+            before = text[max(0, m.start() - 80):m.start()]
             after = text[m.end():m.end() + 40]
-            if OLDNAME_CONTEXT.search(before) or OLDNAME_CONTEXT.search(after) or RENAMED[m.group(0)] in text:
+            if (OLDNAME_CONTEXT.search(before) or OLDNAME_CONTEXT.search(after)
+                    or re.search(r"\b%s\b" % re.escape(RENAMED[m.group(0)]), text)):
                 continue
-            out.append((rel, ln, "stale-name", text))
+            out.append((rel, ln, "stale-name", "%s (now %s): %s" % (m.group(0), RENAMED[m.group(0)], text)))
             break
 
 
