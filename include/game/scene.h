@@ -46,7 +46,7 @@ typedef struct SceneVertexBuffers {
 } SceneVertexBuffers;
 
 /* A draw command (0x30 bytes; Scene keeps them from 0x43C, scene_add_quad makes one,
- * scene_draw_command draws one). game_31DE60; game_33D360 reads them as UnkDrawState33D. */
+ * scene_draw_command draws one). game_31DE60 and game_33D360. */
 typedef struct DrawCommand {
     /* 0x00 */ s32 index; /* the light, or -1 */
     /* 0x04 */ struct DrawCommand *next;
