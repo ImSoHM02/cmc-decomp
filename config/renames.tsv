@@ -4403,3 +4403,6 @@ UnkLevelRec	PlayerCharData	type	read44	game_39B9F0 view of the same D_00417640 r
 func_0038C4C0	card_model_fit_get	function	read44	record of D_00419A40 (277 of 16 bytes) for a card id, else NULL; proposed Card_getRec277
 D_00419A40	g_card_model_fit	data	read44	per-card model placement: a position at 0x02 (script_op_actor_move_card_pos), scale in hundredths at 0x08 and an offset at 0x0A (func_002DB680)
 UnkCardRec277	CardModelFit	type	read44	the record of D_00419A40 (g_card_model_fit)
+# cdraft7, 2026-11-20
+script_op_424660_10	script_op_side_level_sum	function	cdraft7	clears 0x156 of the 32 board actors, then D_00504188 = D_004242E0[stage] + (level + 1) of each live active-side actor after the first whose info bit 3 of 0x10 is clear, at most 100
+D_00504188	g_side_level_sum	data	cdraft7	u16 set by script_op_424660_10, written as a three-digit number in game_34A070
