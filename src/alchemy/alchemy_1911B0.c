@@ -13296,6 +13296,9 @@ igImageConvertFunc igPsx2ImageConvert::vfunc54(unsigned int order, IG_GFX_TEXTUR
     return result;
 }
 
+/* Expands count 8-bit CLUT indices to 32-bit colours through clut's entries (back to front, so
+   dst may overlap src) and marks the CLUT dirty. An index at or past the entry count reads entry
+   _numEntries, one past the last. */
 extern "C" void func_001B8370(unsigned int* dst, const unsigned char* src, int count, igClut* clut) {
     unsigned int* table;
     int max;
@@ -13312,6 +13315,8 @@ extern "C" void func_001B8370(unsigned int* dst, const unsigned char* src, int c
     }
 }
 
+/* Row converter RGBA_5551_16 to 32 bits (igPsx2ImageConvert slot 0x54, unpacking): the alpha bit
+   becomes the GS's 0x80, back to front. */
 extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int count) {
     unsigned int* d = dst + count - 1;
     const unsigned short* s = src + count - 1;
@@ -13323,6 +13328,7 @@ extern "C" void func_001B83E0(unsigned int* dst, const unsigned short* src, int 
     }
 }
 
+/* Row converter RGB_565_16 to RGB_888_24 (unpacking), back to front. */
 extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int count) {
     unsigned char* d;
     const unsigned short* s;
@@ -13340,6 +13346,8 @@ extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B84D0);
 
+/* Widens count RGB_888_24 pixels to 32 bits, all with one alpha: *alphaSrc halved for the GS, or
+   0x80 without it; back to front. */
 extern "C" void func_001B8580(unsigned int* dst, const unsigned char* src, int count, const unsigned char* alphaSrc) {
     unsigned int* d = dst + count - 1;
     const unsigned char* s = src + count * 3 - 3;
@@ -13356,6 +13364,8 @@ extern "C" void func_001B8580(unsigned int* dst, const unsigned char* src, int c
     }
 }
 
+/* Packs count RGB_888_24 pixels to 5551, all with one alpha bit: the top bit of *alphaSrc, or
+   set without it. */
 extern "C" void func_001B8610(unsigned short* dst, const unsigned char* src, int count, const unsigned char* alphaSrc) {
     unsigned int alpha = 0x8000;
     if (alphaSrc) {
@@ -13369,6 +13379,7 @@ extern "C" void func_001B8610(unsigned short* dst, const unsigned char* src, int
     }
 }
 
+/* Row converter RGB_888_24 to RGB_565_16 (packing). */
 extern "C" void func_001B8690(unsigned short* dst, const unsigned char* src, int count) {
     for (int i = 0; i < count; i++) {
         *dst = ((src[2] & 0xF8) << 8 | (src[1] & 0xFC) << 3) | (src[0] & 0xF8u) >> 3;
@@ -13377,6 +13388,7 @@ extern "C" void func_001B8690(unsigned short* dst, const unsigned char* src, int
     }
 }
 
+/* Narrows count 32-bit pixels to 24 bits, dropping alpha. */
 extern "C" void func_001B86F0(unsigned char* dst, const unsigned int* src, int count) {
     for (int i = 0; i < count; i++) {
         unsigned int pixel = *src;
@@ -13388,6 +13400,7 @@ extern "C" void func_001B86F0(unsigned char* dst, const unsigned int* src, int c
     }
 }
 
+/* Row converter 32 bits to RGBA_5551_16 (packing), alpha taken from the GS scale. */
 extern "C" void func_001B8740(unsigned short* dst, const unsigned int* src, int count) {
     for (int i = 0; i < count; i++, src++, dst++) {
         unsigned int pixel = *src;
@@ -13397,6 +13410,7 @@ extern "C" void func_001B8740(unsigned short* dst, const unsigned int* src, int 
     }
 }
 
+/* Row converter 32 bits to RGBA_4444_16 (packing), alpha taken from the GS scale. */
 extern "C" void func_001B87C0(unsigned short* dst, const unsigned int* src, int count) {
     for (int i = 0; i < count; i++, src++, dst++) {
         unsigned int pixel = *src;
@@ -13406,6 +13420,7 @@ extern "C" void func_001B87C0(unsigned short* dst, const unsigned int* src, int 
     }
 }
 
+/* Row converter LA_44_8 to 16 bits (unpacking), back to front. */
 extern "C" void func_001B8840(unsigned short* dst, const unsigned char* src, int count) {
     unsigned short* d;
     const unsigned char* s;
@@ -13425,6 +13440,7 @@ extern "C" void func_001B8840(unsigned short* dst, const unsigned char* src, int
     }
 }
 
+/* Row converter 16 bits to LA_44_8 (packing). */
 extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int count) {
     for (int i = 0; i < count; i++) {
         unsigned int pixel = *src;
@@ -13434,6 +13450,7 @@ extern "C" void func_001B88B0(unsigned char* dst, const unsigned short* src, int
     }
 }
 
+/* Expands count LA_88_16 pixels to grey 32-bit colours, alpha halved for the GS. */
 extern "C" void func_001B8900(unsigned int* dst, const unsigned short* src, int count) {
     for (int i = 0; i < count; i++) {
         unsigned int pixel = *src;
@@ -13446,6 +13463,7 @@ extern "C" void func_001B8900(unsigned int* dst, const unsigned short* src, int 
     }
 }
 
+/* Packs count LA_88_16 pixels to LA_44_8 (the top four bits of each). */
 extern "C" void func_001B8960(unsigned char* dst, const unsigned short* src, int count) {
     for (int i = 0; i < count; i++) {
         unsigned int pixel = *src;
@@ -13455,6 +13473,7 @@ extern "C" void func_001B8960(unsigned char* dst, const unsigned short* src, int
     }
 }
 
+/* Packs pairs of 16-bit two-channel pixels into one byte, two bits a channel. */
 extern "C" void func_001B89B0(unsigned char* dst, const unsigned short* src, int count) {
     for (int i = 0; i < count; i += 2) {
         unsigned int first = src[0];
@@ -13466,10 +13485,12 @@ extern "C" void func_001B89B0(unsigned char* dst, const unsigned short* src, int
     }
 }
 
+/* Copies size bytes (memcpy). */
 extern "C" void func_001B8A20(void* dst, const void* src, int size) {
     memcpy(dst, src, size);
 }
 
+/* Packs pairs of bytes into one, keeping bits 6-7 and 2-3 of each. */
 extern "C" void func_001B8A30(unsigned char* dst, const unsigned char* src, int count) {
     for (int i = 0; i < count; i += 2) {
         unsigned char a = src[0];
@@ -13480,6 +13501,7 @@ extern "C" void func_001B8A30(unsigned char* dst, const unsigned char* src, int 
     }
 }
 
+/* Packs pairs of bytes into one, keeping the top four bits of each. */
 extern "C" void func_001B8A90(unsigned char* dst, const unsigned char* src, int count) {
     for (int i = 0; i < count; i += 2) {
         *dst = (src[0] & 0xF0) | ((src[1] & 0xF0u) >> 4);
@@ -13488,12 +13510,14 @@ extern "C" void func_001B8A90(unsigned char* dst, const unsigned char* src, int 
     }
 }
 
+/* Moves size bytes unless dst is src (memmove). */
 extern "C" void func_001B8AE0(void* dst, const void* src, int size) {
     if (dst != src) {
         memmove(dst, src, size);
     }
 }
 
+/* Moves size bytes unless dst is src (memmove); a second copy of func_001B8AE0. */
 extern "C" void func_001B8B00(void* dst, const void* src, int size) {
     if (dst != src) {
         memmove(dst, src, size);
