@@ -41,7 +41,7 @@ struct CamNode {
     /* 0x158 */ f32 farZ;
     /* 0x15C */ f32 aspect;
     /* 0x160 */ f32 screenOffset[2]; /* x, y: camera_node_apply_screen_offset, camera_node_move_offset */
-    /* 0x168 */ f32 pointsOffset[2]; /* x, y: the line strip's screen offset (func_002B3F50) */
+    /* 0x168 */ f32 pointsOffset[2]; /* x, y: the line strip's screen offset (camera_node_draw_points) */
     /* 0x170 */ UnkCamHandler handler;
     /* 0x174 */ igRef<igVertexArray> device; /* the line strip's vertex array camera_node_update draws (flag 0x20) */
     /* 0x178 */ igRef<igObject> unk178; /* camera_node_delete releases both */

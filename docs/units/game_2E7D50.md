@@ -44,12 +44,13 @@ Game headers it includes:
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/cardman.h`](../../include/game/cardman.h): `CardManager`, `SaveChecksum`, `UnkCardRecord`, `CardFile`, `SaveEntry`, `SaveImage`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 - [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkFloat12`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`.
+- [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 
 ## Globals
 
@@ -59,7 +60,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 |---|---|---|
 | `g_tile_side_value` | `0x41BE60` | (no comment yet) |
 | `g_tile_side_bonus` | `0x4206D0` | (no comment yet) |
-| `g_scene` | `0x486518` | (no comment yet) |
 | `g_pads` | `0x486550` | (no comment yet) |
 | `g_pad_held` | `0x486650` | (no comment yet) |
 | `g_script_file_id` | `0x48FF24` | (no comment yet) |

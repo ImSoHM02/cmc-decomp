@@ -38,23 +38,19 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 |---|---|---|
 | `VtxColor` | 0x4 | (no comment yet) |
 | `UnkVtxUv` | 0x8 | (no comment yet) |
-| `UnkStrip2B3` |  | A line strip drawn by camera_node_write_points: points at 0x17C, count at 0x180, colour at 0x184. |
-| `UnkNodeEx` |  | A camera node (game/stage.h) with more data after the 0x2D0-byte base. |
 | `UnkPair` | 0x24 | The callback pair of a tracked node (view of AnimNode for anim_node_set_callback). |
 | `UnkVec2f` |  | (no comment yet) |
 | `AnimNode` | 0x1C | A tracked value (anim_set_callback sets its callback): the value's address at 0x04. |
 | `AnimSlot` | 0x8 | An entry of the table g_anim_heap points to (8 bytes each; D_0048F82C is the last index). |
 | `AnimHeap` | 0x30 | The track heap (block heap of heap_init, set up by anim_init). |
 | `AnimBitMap` | 0x4C | The 0x200-bit allocation map at D_0048F840 + 0xC (also D_0048F84C, 32 halfwords) with its search cursor at + 8 (D_0048F848). |
-| `UnkPos2B2` | 0x16C | An object with an animated 2D position at 0x160 (view). |
-| `UnkTint2B3` | 0x18C | An object with an animated colour at 0x184 (view). |
 | `UnkAngles` | 0x4C | Angles (view): a start and a target triple in radians. |
 
 Game headers it includes:
 
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `UnkAttrState`, `UnkAttr`, `Scene`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `UnkCamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
 

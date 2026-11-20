@@ -2841,9 +2841,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkSlot` | `FileLoad` | type | - | read41 |
 | `UnkSlotSys` | `FileLoader` | type | - | read41 |
 | `UnkOffsetEntry` | `FileTableEntry` | type | - | read41 |
-| `UnkObj2B2860` | `CamTargetView` | type | - | read41 |
-| `UnkObj2B2B40` | `CamNodeFlagsView` | type | - | read41 |
-| `UnkCamStrip` | `CamNodeRefs` | type | - | read41 |
 | `func_002B1720` | `file_unpacked_size` | function | game/game_2AFC10 | read41 |
 | `D_004150B0` | `g_archive_unpacked_sizes` | data | data_3FE1E4 | read41 |
 | `script_op_4243C0_5` | `script_op_entry_to_actor` | function | game/game_3A63C0 | read40 |
