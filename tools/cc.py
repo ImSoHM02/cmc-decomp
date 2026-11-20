@@ -288,10 +288,14 @@ def main():
             Path(out).unlink(missing_ok=True)
             if warm:
                 return warm_compile([mwcc, *flags, "-DNON_MATCHING"], src, out, cwd=ROOT,
-                                    env=env, stdin=subprocess.DEVNULL)
+                                    env=env, stdin=subprocess.DEVNULL, capture_output=True)
             return subprocess.run([mwcc, *flags, "-DNON_MATCHING", "-o", out, src], cwd=ROOT,
-                                  env=env, stdin=subprocess.DEVNULL)
+                                  env=env, stdin=subprocess.DEVNULL, capture_output=True)
         r = stable_compile(compile_base, out, src) if stable else compile_base()
+        # The compiler's messages once, from the run kept (stable_compile repeats the run).
+        sys.stdout.write(r.stdout.decode(errors="replace"))
+        sys.stderr.write(r.stderr.decode(errors="replace"))
+        sys.stdout.flush()
         if r.returncode == 0:
             sys.path.insert(0, str(MWCCGAP.parent))
             count_weak_functions()
