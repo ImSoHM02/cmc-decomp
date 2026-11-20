@@ -1246,6 +1246,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_marker_move_entries);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328FD0);
 
+/* Per-frame update of the board markers (game_frame), driven by g_board_marker_flags.
+ * Flag 0x20: shows or hides the entry at g_board_markers (func_00338EA0, flag 1).
+ * Flag 1 (camera state not 0xD): puts the cursor entry D_004FE914 at the cursor position 1.0
+ *   above a height blended from the four cells around it (1.25 per step); a neighbour that
+ *   func_0036A670 rejects snaps the position to the cell centre unless flag 0x42D is set.
+ * Flag 2 (and not flag 0x45F): turns the entry D_004FE91C slowly and keeps it shown, else hides
+ *   it and D_004FE918.
+ * Last, the cursor position (D_004FE940-D_004FE948) goes through the camera's matrix at 0xC8
+ *   into D_004FE958-D_004FE960. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00329340);
 
 /* Puts the actor back at its saved pose: copies it to cur and moves and turns the stage entry
