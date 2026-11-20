@@ -324,9 +324,25 @@ def model_parent(cls):
     return _PARENTS.get(cls) or None
 
 
+BODY_CHECK = {
+    "instantiateVtable": r"new \(0\) .*_vTablePointerOffset.*delete ",
+    "registerClass": r"\{ func_0015E780\(\w+(::arkRegister)?\); \}$",
+    "getClassMeta": r"\{ if \(!_Meta \|\| !_Meta->isRegistered\(\)\) \{ \w+(::registerClass)?\(\); \} return _Meta; \}$",
+    "getStaticMeta": r"\{ return _Meta; \}$",
+    "getMeta": r"\{ return _Meta; \}$",
+    "instantiateFromPool": r"\{ \w+(::registerClass)?\(\); return \(\w+\*\)func_0015D620\(_Meta, pool\); \}$",
+    "arkRegister": r"\{ (static igRegisterClassFunction dependencies\[\] = \{[^}]*\}; )?func_[0-9A-F]{8}\(\); "
+                   r"igObjectRef list = func_0015E830\(",
+    "arkRegisterFields": r"",
+}
+
+
 def meta_comment(cls, method, body):
-    """aread2's addcomments.py wording, unchanged."""
+    """aread2's addcomments.py wording, given only when the body has the boilerplate's shape
+    (BODY_CHECK), so that a hand-written member of the same name is not described wrongly."""
     b = _plain(body)
+    if method not in BODY_CHECK or not re.search(BODY_CHECK[method], b):
+        return None
     if method == "instantiateVtable":
         return ("Builds a throwaway %s (no pool), reads its vtable pointer at the core's "
                 "vtable-pointer offset, deletes the object and returns the vtable." % cls)
