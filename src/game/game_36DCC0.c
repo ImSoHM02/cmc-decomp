@@ -49,7 +49,7 @@ void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **
 
 UnkVec4 *xform_get_angles(CamNode *cam);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void camera_node_copy(CamNode *cam, CamNode *other);
+void camera_node_copy(CamPose *dst, CamPose *src);
 
 void camera_set_state(s32 mode, u8 index);
 s32 func_0036DEF0(CamNode *cam);
@@ -151,7 +151,7 @@ void camera_set_state(s32 mode, u8 index) {
 
 /* Camera state 6: camera_node_copy with camera node `cam->unk2C0.index` each frame; returns 0. */
 s32 func_0036DEF0(CamNode *cam) {
-    camera_node_copy(cam, camera_nodes_get(g_camera_nodes, cam->unk2C0.index));
+    camera_node_copy(&cam->cur, &camera_nodes_get(g_camera_nodes, cam->unk2C0.index)->cur);
     return 0;
 }
 

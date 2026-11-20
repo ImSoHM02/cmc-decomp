@@ -216,7 +216,7 @@ extern "C" void camera_reset_screen_offset(void) {
 }
 
 extern "C" {
-CamNode *camera_node_copy(CamNode *node, CamNode *other);
+CamPose *camera_node_copy(CamPose *dst, CamPose *src);
 void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 }
 
@@ -243,31 +243,32 @@ extern "C" igMatrix44f *camera_node_get_projection(CamNode *node) {
 
 /* Copies node `index` of g_camera_nodes into this node (camera_node_copy). */
 void camera_node_copy_slot(CamNode *node, s32 index) {
-    camera_node_copy(node, camera_nodes_get(g_camera_nodes, index));
+    camera_node_copy(&node->cur, &camera_nodes_get(g_camera_nodes, index)->cur);
 }
 
-/* Copies another node's pose, position and zoom (0x88 bytes, cam_state_copy's fields). */
-CamNode *camera_node_copy(CamNode *node, CamNode *other) {
-    node->cur.pose.t.pos.x = other->cur.pose.t.pos.x;
-    node->cur.pose.t.pos.y = other->cur.pose.t.pos.y;
-    node->cur.pose.t.pos.z = other->cur.pose.t.pos.z;
-    node->cur.pose.t.pos.w = other->cur.pose.t.pos.w;
-    node->cur.pose.t.rot.x = other->cur.pose.t.rot.x;
-    node->cur.pose.t.rot.y = other->cur.pose.t.rot.y;
-    node->cur.pose.t.rot.z = other->cur.pose.t.rot.z;
-    node->cur.pose.t.rot.w = other->cur.pose.t.rot.w;
-    node->cur.pose.t.scale.x = other->cur.pose.t.scale.x;
-    node->cur.pose.t.scale.y = other->cur.pose.t.scale.y;
-    node->cur.pose.t.scale.z = other->cur.pose.t.scale.z;
-    node->cur.pose.t.scale.w = other->cur.pose.t.scale.w;
-    node->cur.pose.t.flags = other->cur.pose.t.flags;
-    func_001D9F90(&node->cur.pose.m, &other->cur.pose.m);
-    node->cur.target.x = other->cur.target.x;
-    node->cur.target.y = other->cur.target.y;
-    node->cur.target.z = other->cur.target.z;
-    node->cur.target.w = other->cur.target.w;
-    node->cur.distance = other->cur.distance;
-    return node;
+/* Copies a camera pose: the transform, the look-at target and the distance (cam_state_copy's
+ * fields, written out); returns dst. */
+CamPose *camera_node_copy(CamPose *dst, CamPose *src) {
+    dst->pose.t.pos.x = src->pose.t.pos.x;
+    dst->pose.t.pos.y = src->pose.t.pos.y;
+    dst->pose.t.pos.z = src->pose.t.pos.z;
+    dst->pose.t.pos.w = src->pose.t.pos.w;
+    dst->pose.t.rot.x = src->pose.t.rot.x;
+    dst->pose.t.rot.y = src->pose.t.rot.y;
+    dst->pose.t.rot.z = src->pose.t.rot.z;
+    dst->pose.t.rot.w = src->pose.t.rot.w;
+    dst->pose.t.scale.x = src->pose.t.scale.x;
+    dst->pose.t.scale.y = src->pose.t.scale.y;
+    dst->pose.t.scale.z = src->pose.t.scale.z;
+    dst->pose.t.scale.w = src->pose.t.scale.w;
+    dst->pose.t.flags = src->pose.t.flags;
+    func_001D9F90(&dst->pose.m, &src->pose.m);
+    dst->target.x = src->target.x;
+    dst->target.y = src->target.y;
+    dst->target.z = src->target.z;
+    dst->target.w = src->target.w;
+    dst->distance = src->distance;
+    return dst;
 }
 
 /* Gives the node `count` 2D points (script_op_camera_set_points), moving them over `time` with
