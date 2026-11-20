@@ -1815,7 +1815,8 @@ extern "C" void func_0024E6D0(int index, void* light)
     D_003F94D8 |= 4;
 }
 
-/* Stores the ambient colour (four floats) in D_0047C580 and sets dirty bit 4. */
+/* Stores the four-float colour of igPsx2VisualContext's slot 0x1C0 (part of the lighting state)
+   in D_0047C580 and sets dirty bit 4. */
 extern "C" void func_0024E740(const igVec4f* color)
 {
     memcpy(D_0047C580, color, 0x10);
@@ -1917,7 +1918,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00250B40);
    0x24EF10, 0x250B40 and 0x251050. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00250E00);
 
-/* Fills the light data at D_0047C670 from the records D_0047C600 and D_0047C5E0 and the ambient
+/* Fills the light data at D_0047C670 from the records D_0047C600 and D_0047C5E0 and the
    colour D_0047C580, inverting a matrix with 0x251BA0. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00251050);
 

@@ -1629,8 +1629,8 @@ extern "C" void func_0025AF30()
     D_0047D4D8 = -1;
 }
 
-/* Timed callback queued at the frame start (0x25B1F0): requests a flip (D_0047D530) and adds the
-   frame time since D_0047D5B0 to the total, count, minimum and maximum frame times. */
+/* Timed callback queued by 0x25B1F0, run when the GS finishes: requests a flip (D_0047D530) and
+   adds the frame time since D_0047D5B0 to the total, count, minimum and maximum frame times. */
 extern "C" void func_0025AF60(Ps2Alarm* alarm, int arg)
 {
     unsigned int now;
@@ -1721,7 +1721,8 @@ extern "C" void func_0025B000()
     func_0025BC90(1);
 }
 
-/* Starts a frame: copies the frame count D_0047D578 to D_0047D580, notes the draw buffer, queues
+/* Asks for a flip once the GS has drawn the frame (igPsx2VisualContext's slot 0x2AC, just before
+   0x25B2E0): copies the vblank count D_0047D578 to D_0047D580, notes the draw buffer, queues
    0x25AF60 as a timed callback and flushes with 0x25BE80. */
 extern "C" void func_0025B1F0()
 {
