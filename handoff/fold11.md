@@ -15,7 +15,10 @@ Open, in order:
 2. Not started: the 0x60-byte entry light set (game_32E630's `UnkLightSet`, StageEntry.lights at 0x10C;
    also 2AB7A0, 2C3500, 337FF0 where `UnkActor2.counter`/`UnkCounter` is this set; constructor
    lightset_init, read51) into light.h as `EntryLightSet` (orchestrator). Leave game_3239B0's 64-slot class.
-   Watch names: game_31DE60's 0x2C screen `UnkLight` differs from image2d.h's `UnkLight`.
+   Watch names: game_31DE60's 0x2C screen `UnkLight` differs from image2d.h's `UnkLight`. The set needs
+   32E630's `EntryLight`, `UnkLitObject`, `UnkNodeRef` in light.h too; 337FF0 reads 0x58/0x5C as `s32`
+   (`(unk58 | unk5C) == 0`, `(UnkAnim337 *)counter->unk5C`): read those before typing them `EntryLight *`.
+   Guarded image2d_bank_draw_quads fell 98.67 -> 96.14 from UnkLight's true 0xA8 size (row updated).
 3. 33D360's `Bitset` view (0x0 s32, 0x4 bits, 0x8 count) is UnkRec33D: fold it.
 4. SndEmitter/SndPositional members are opaque (their code is asm): name them from snd_emitter_add.
 Scripts: build/fold11/edit*.py (one-shot edits), checks.py.
