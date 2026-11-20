@@ -17162,9 +17162,9 @@ void igPsx2VisualContext::freeTexture(int texture) {
     }
 }
 
-/* Loads image into texture as its base level (slot 0x208, level 0). */
-void igPsx2VisualContext::loadTexture(int texture, igImage* image) {
-    vfunc208(texture, image, 0);
+/* Loads image into texture as its base level (slot 0x208, level 0); returns its success. */
+bool igPsx2VisualContext::loadTexture(int texture, igImage* image) {
+    return vfunc208(texture, image, 0);
 }
 
 /* Points a type 2 texture's image at caller pixels and marks it for upload. Returns 1, or 0 for
