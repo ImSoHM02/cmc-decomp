@@ -2454,14 +2454,20 @@ igMetaObject* igPsx2Semaphore::getClassMeta() {
     return _Meta;
 }
 
+/* igRef<igCallStackTracer>'s destructor (the asm's label): drops the held object's reference,
+   releasing it at zero, and frees the ref itself when the delete flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BD20);
 
+/* igRef<igLocationTable>'s destructor (the asm's label), the same shape as the one above. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BDA0);
 
+/* igRef<igCallStackTable>'s destructor (the asm's label), the same shape as the one above. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BE20);
 
+/* igRef<igSemaphore>'s destructor (the asm's label), the same shape as the one above. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BEA0);
 
+/* igRef<igStringObj>'s destructor (the asm's label), the same shape as the one above. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011BF20);
 
 /* Registers igResource when needed and returns a new instance made in the given memory pool. */
@@ -3217,6 +3223,8 @@ void igPluginRepository::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igRef<igObjectStringMap>'s destructor (the asm's label): drops the held object's reference,
+   releasing it at zero, and frees the ref itself when the delete flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0011E950);
 
 /* Builds a throwaway igObjectStringMap (no pool), reads its vtable pointer at the core's
@@ -13125,6 +13133,9 @@ void igDirectory::vfunc2C() {
     igObject::vfunc2C();
 }
 
+/* The directory entry whose referenced object is object, or NULL: a binary search of the sorted
+   _refList when the directory keeps one, else a linear search on igDirEntry's _ref field
+   (func_001620C0). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B210);
 
 /* Returns the directory entry at index (func_0013B450). */
@@ -13141,6 +13152,9 @@ extern "C" void* func_0013B320(igDirectory* directory, int index) {
     return ((igDirEntry**)directory->_data)[index]->_ref;
 }
 
+/* Gives the directory's entry at index its object through the entry's slot 0x54. When the
+   directory keeps both _refList and _uniqueEntryList, the entry's slot 0x58 also takes a
+   reference and object is stored at the same index of _refList. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B360);
 
 /* Returns directory entry index. When the directory keeps its references in a separate list, the
@@ -13660,6 +13674,8 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
     return true;
 }
 
+/* igRef<UnkPathResolver>'s destructor (the asm's label): drops the held object's reference,
+   releasing it at zero, and frees the ref itself when the delete flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D960);
 
 /* Loads the driver database from text already in memory: records name as the database file name
@@ -13715,6 +13731,8 @@ public:
     virtual ~igDriverDatabaseEntry();
 };
 
+/* Frees the parsed database entries: deletes each entry through its deleting destructor (vtable
+   at 0x4, slot 0x8), clears its slot, then drops the list's reference. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DB20);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__21igDriverDatabaseEntryFv);
@@ -13746,8 +13764,13 @@ extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, i
     return 1;
 }
 
+/* Loads the driver database text from file: clears _rawDatabase (func_0013DA40), then reads the
+   file line by line into a 4 KB buffer (func_0013DF90), cuts each line at its first ';' and
+   appends it to _rawDatabase (func_0016AD80). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DD90);
 
+/* The same as func_0013DD90 for text already in memory: the lines come from a text cursor
+   (func_0013E070). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DE50);
 
 /* Sets string to the fixed text D_00429AF0; returns 1. */
@@ -13768,6 +13791,9 @@ extern "C" int func_0013DF60(igStringObj* string) {
     return 1;
 }
 
+/* Reads one line from file (slot 0x7C, one character at a time) into buffer, stopping at the end
+   of the file, a newline, a carriage return or a NUL, and ends it with a newline and a NUL
+   within size bytes. False only when the file ended before any character was read. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DF90);
 
 /* Reads one line from a text cursor into buf (at most size - 2 characters, then "\n"). */
@@ -14043,8 +14069,17 @@ extern "C" bool func_0013E950(igDriverDatabase* database, int* mode) {
     return result;
 }
 
+/* Parses a SETTINGS block's body into settings: an optional parenthesised name (func_0013EED0)
+   into _name, then a '{' and lines of a key (func_0013E800), a comparison word (func_0013E950,
+   checked but not kept) and a value (func_0013E8A0); each key and value pair goes into a two-
+   string entry (func_0013F440) appended to _values. True when a '}' closes the block; false on a
+   parse error or the end of the text. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EA10);
 
+/* Parses a section's body into section: a parenthesised word (func_0013EED0) into _unk18, a
+   comparison word (func_0013E950) into _unk14 and a value (func_0013E8A0) into _name, then a '{'
+   and nested entries (func_0013E110) appended to _values. True when a '}' closes the block;
+   false on a parse error or the end of the text. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013ED10);
 
 /* Reads a parenthesised word at the parse position: an opening '(' , the word (func_0013E800),
@@ -14194,8 +14229,12 @@ extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     return false;
 }
 
+/* Constructor of a SETTINGS key and value pair (func_0013EA10): two igStringObj (key at 0x0, value
+   at 0x4, both new from the default pool), with its vtable D_00461C28 at 0x8. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F440);
 
+/* That kind's destructor: puts back the vtable D_00461C28, releases both strings and clears
+   them, and frees the object when the delete flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013F490);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__24igDriverDatabaseSettingsFv);
@@ -14438,6 +14477,9 @@ void igEventTracker::vfunc58() {
 
 extern "C" void func_0016C5F0(igStringTable* table);
 
+/* igEventTracker slot 0x5C: empties the tracker under its lock: the record count, the string
+   tables (groups, class names, source file names, annotations), the call stacks (func_00137770)
+   and the record buffer, then rebuilds the hash index at its capacity (slot 0xC0). */
 void igEventTracker::vfunc5C() {
     igSemaphoreLock lock(_lock);
     _count = 0;
@@ -15353,6 +15395,9 @@ igResult igEventTracker::vfuncA8(const char* name) {
     return result;
 }
 
+/* igEventTracker slot 0xAC: looks up the symbol and source line of every address in the recorded
+   call stacks (slot 0x98) and sets flag 4 to say it was done; flag 2 is held for the run and put
+   back after. */
 void igEventTracker::vfuncAC() {
     int line;
     int x;
@@ -15766,6 +15811,10 @@ extern "C" const char* func_00146270() {
     return (*func_00145DC0())->_string;
 }
 
+/* Takes the next directory from a comma-separated search list: copies the text up to the comma
+   into buffer and moves *search past it (NULL after the last one). "." becomes the empty path;
+   any other gets a trailing '/' unless it ends in '/' or '\'. False when the list is empty or
+   the name does not fit in size - 2 bytes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001462A0);
 
 /* Sets the complete file name (a counted string) and returns name. */
@@ -17464,6 +17513,8 @@ __internalObjectList::__internalObjectList(igMetaObject* meta, int flag) : igObj
     _count = 0;
 }
 
+/* __internalObjectList slot 0x24: frees the pointer block back to the list's pool (slot 0xF4)
+   and clears _data; does nothing while the class's meta object is registered. */
 void __internalObjectList::vfunc24() {
     if (_Meta != NULL && _Meta->isRegistered()) {
         return;
@@ -17547,6 +17598,8 @@ extern "C" void func_0014CEC0(__internalObjectList* list, int count) {
     }
 }
 
+/* __internalObjectList slot 0x44: clears the unused slots of the pointer block, from _count up
+   to its capacity. */
 void __internalObjectList::vfunc44() {
     for (int i = _count; i < (_data ? (int)(func_0014F670(_data) / sizeof(igObject*)) : 0); i++) {
         _data[i] = NULL;
@@ -20391,6 +20444,11 @@ void igNamedPoolTable::vfuncA0() {
 void igNamedPoolTable::vfuncA4() {
 }
 
+/* igNamedPoolTable slot 0xA8, the memory system's shutdown: pops pool tables (func_00159480)
+   until one is left, swaps the core's _unknown30 and _metaObjectPool back when _unknown5C is
+   set, deletes the meta object pool (slot 0x16C first) when it is a separate pool, shuts the
+   memory system down from _unknown30 (func_00153D40), pops the last tables and deletes
+   _unknown30. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncA8__16igNamedPoolTableFv);
 
 extern "C" const char* D_003F02C0[];
@@ -20402,6 +20460,12 @@ void igNamedPoolTable::vfuncAC() {
     }
 }
 
+/* igNamedPoolTable slot 0xB0, the memory setup from registry section 2: reads
+   useAliasMemoryPoolRelease into flag 0x4 (slot 0x90) and the arena pools' option flags, message
+   level and heap check level; for the table D_00470AC8 with aliasing on, builds a memory
+   dictionary of memoryDictionarySize. It then makes the system pool (systemPoolPreSize, an
+   igArenaMemoryPool or igMallocMemoryPool by D_00470928), the default and non-tracked pools
+   (defaultPoolPreSize, nonTrackedPoolPreSize) and the driver pool (driverPoolSize). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncB0__16igNamedPoolTableFv);
 
 /* igNamedPoolTable slot 0xB4: slots 0xBC and 0xD0 (the dictionary is reset first for the table
@@ -20513,6 +20577,12 @@ igResult igNamedPoolTable::vfuncC0() {
     return D_0042B270;
 }
 
+/* igNamedPoolTable slot 0xC4: sets up record index's pool from its igMemoryPoolInfo. The info's
+   _scope words (LongTerm, Level, Frame; Create, Reset, OnDemand) become the record's flag bits;
+   a pool whose scope names a lifetime and Create or OnDemand is left for later (success) unless
+   the last argument forces it. The pool is then made or aliased (igAliasMemoryPool) by the
+   info's arena type (Dynamic, Fixed) and memory source (SystemMemory, Low, High, Virtual,
+   HighSpeed, Raw, Custom). Fails (D_0042B278) when the record has no info. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC4__16igNamedPoolTableFii);
 
 /* igNamedPoolTable slot 0xC8: takes record index's pool out of the table; when the table held its
@@ -20564,6 +20634,12 @@ void igNamedPoolTable::vfuncC8(int index) {
     }
 }
 
+/* igNamedPoolTable slot 0xCC, the event tracker setup from registry section 2: reads
+   useGlobalEventTracker and useSeparateEventTrackers into flags 0x1 and 0x2 (slot 0x90), the
+   exit reports (showLeaksOnExit, showMemoryStatisticsOnExit, showObjectStatisticsOnExit), the
+   tracker's capacity, filters, call stack depth, event formats (func_001370E0/150/1C0) and file
+   names, builds the symbol table from the symbols file (igElfFile), and gives the pools one
+   shared igEventTracker or one each ("%sEventTrackerInitialCapacity" per pool). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__16igNamedPoolTableFv);
 
 /* Compares two string pointers with strcmp (a sort or search callback). */
@@ -21130,6 +21206,8 @@ extern "C" igMemoryPool* func_00159600(int index) {
     return func_001595F0()->vfunc54(index);
 }
 
+/* The pool with the given name, asked of the named pool table (func_001595F0) through its slot
+   0x58. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159640);
 
 /* Returns the name the current named pool table gives pool. */
@@ -21167,6 +21245,8 @@ extern "C" void func_00159760(igMemoryPoolContextInfo* info, igMemoryPoolInfo* i
     func_00161CD0(info->_memoryPoolInfos, item, 0);
 }
 
+/* Empties the info's pool info list (_memoryPoolInfos at 0x14): drops each info's reference,
+   releasing it at zero, clears every slot and sets the count to 0. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159790);
 
 /* The pool info with the given name, or NULL (an unnamed info compares as D_0042F108). */
@@ -21944,6 +22024,9 @@ extern "C" igResult func_0015BD50(igMetaEnum* metaEnum, const char* name, int* v
     return D_0042B278;
 }
 
+/* igMetaEnum's name for a value, the reverse of func_0015BD50: walks the values and returns the
+   name at the first match (func_0013D210), or an empty string ref when the enum has no names or
+   no value matches. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015BE60);
 
 /* igMetaEnum's entry count (func_001712D0 walks the names with func_0015BEF0/BF40). */
@@ -22114,6 +22197,9 @@ extern "C" int func_0015C740(igMetaField* field, int offset) {
     return mask & end;
 }
 
+/* Writes one field of object into place for the IGB file: nothing (0) unless the field is
+   _persistent (0x26); otherwise the field's slot 0xC0 on the field's data (object plus _offset)
+   gives the size, returned rounded up to 4 bytes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015C780);
 
 /* Reads the object's field from memory placed after a 4-byte word, through slot 0xC4; returns
@@ -22503,6 +22589,12 @@ extern "C" igObject* func_0015D610(igMetaObject* meta) {
     return func_0015D620(meta, g_default_mem_pool);
 }
 
+/* Makes an instance of the meta object's class in pool (when NULL, the pool named by _poolName
+   through func_00159640, else the default pool). NULL until the class is laid out (_validity bit
+   4) or when it is abstract; an _abstractProxy makes the proxy's class instead. The class's
+   _instanceFunction builds it, unless the core's byte at 0x0 is set: then a block of
+   _runTimeSize plus _sizeofSize comes from the pool's slot 0xC4, the object starts _runTimeSize
+   bytes in, and func_0015EF40 sets it up. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015D620);
 
 extern "C" void func_0015F060(igObject* object, igMetaObject* meta);
@@ -22774,6 +22866,9 @@ extern "C" void func_0015E090(void (*function)(igMetaObject*)) {
     func_00136FE0(D_00470908, function);
 }
 
+/* igMetaObject slot 0x2C: releases the fields the class owns (those past the parent's field
+   count, func_0014CEC0, and the inherited slots it replaced), empties the field list and
+   releases the children list. */
 void igMetaObject::vfunc2C() {
     if (_parent) {
         func_0014CEC0(_metaFields, func_0015E070(_parent));
@@ -22827,6 +22922,8 @@ extern "C" void func_0015E2E0(igMetaObject* meta) {
     }
 }
 
+/* igMetaObject slot 0x40: adds a reference to the children list, the field list and every field
+   the class declares itself (_parentMetaObject is this). */
 void igMetaObject::vfunc40() {
     if (_children) {
         _children->_refCount++;
@@ -22885,8 +22982,13 @@ extern "C" void func_0015E580(igMetaObject* meta) {
     }
 }
 
+/* Copies the class's vtable (_vTablePointer: any leading zero words, then the entries up to the
+   next zero) into a block from pool (the default pool when NULL) and points _vTablePointer at
+   the copy. Fails without a vtable, for an abstract class or when the allocation fails. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E660);
 
+/* Registers a class through its arkRegister: runs it, calls each function in the list it returns
+   (the list func_0015E830 returned), then drops the list's reference. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E780);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E830);
@@ -23247,6 +23349,9 @@ extern "C" void func_0015FA50(igObject* object) {
     }
 }
 
+/* The bytes an object takes in an IGB file, the size func_0015FBB0 writes: 0 when its meta (or
+   the meta's _writeProxy) is not _persistent, else the 8-byte header plus each field the class
+   adds to igObject's (field slot 0xBC). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015FAE0);
 
 extern "C" int func_0015C780(igMetaField* field, igObject* object, char* place, igIGBFile* file, bool swap);
@@ -23900,6 +24005,9 @@ extern "C" void func_00161BB0(igObjectList* list, int count) {
     }
 }
 
+/* Removes object from the list: finds its index, drops the list's reference (releasing it at
+   zero), removes the slot (func_0013AA20) and clears the freed last slot. Fails (D_0042B278)
+   when the object is not in the list; arg is not used. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161CD0);
 
 /* Removes every occurrence of item at or after start, releasing each; returns the count. */
@@ -23940,6 +24048,8 @@ extern "C" igObject* func_00161F90(igObjectList* list, igMetaField* field, const
     return NULL;
 }
 
+/* The first element whose int field equals value, or NULL (also without a field); the int
+   counterpart of func_00161F90. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162050);
 
 extern "C" int func_00162150(igObjectList* list, igMetaField* field, int value);
@@ -24033,6 +24143,8 @@ void igObjectRefArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F798->vfuncC8(data, count * num);
 }
 
+/* Sets element index of the reference array in object to value: when the field is _refCounted
+   (0x3C) it adds a reference to value and drops the old element's, releasing it at zero. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00162460);
 
 /* Reads the _num references of the array one by one as igObjectRefMetaField does; returns the
@@ -24673,6 +24785,8 @@ extern "C" void func_001641A0(const char* format, va_list args) {
     }
 }
 
+/* Flushes the report output: the output file D_00470B10 through its slot 0x78 when one is set,
+   then stdout with fflush. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
 
 /* Flushes the log: the log file D_00470B18 when there is one (slot 0x78), then stderr. */
@@ -25212,6 +25326,7 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
     return -1;
 }
 
+/* Counts the registry's values (list at 0x8) whose section (0x8 in the value) is section. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00165FC0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00166020);
@@ -25723,6 +25838,11 @@ extern "C" const char* func_00167980(igRegistry* registry, int section) {
     return text == NULL ? D_003F0408 : text;
 }
 
+/* Handles a registry file's '#' line: for `# include "name"` or `# include <name>` (sscanf on
+   D_0042B0E0, matching quotes or angle brackets) it reads that file into a new igRegistry
+   (func_00165840), first in the including file's folder (func_0016B180) and then with an empty
+   base, and merges it into registry (func_00165CD0, with overwrite). Includes nest at most 12
+   deep (D_00470B20); other lines are ignored. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001679D0);
 
 extern "C" int func_00167ED0(int level, const char* format, va_list args);
@@ -25741,6 +25861,7 @@ extern "C" int func_00167C40(const char* format, ...) {
     return func_00167ED0(6, format, args);
 }
 
+/* Report at level 1 (func_00167ED0); the version check uses its answer. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167CB0);
 
 /* Sends a printf-style message at report level 2 (func_00167ED0). */
@@ -25915,6 +26036,10 @@ extern "C" igDirectory* func_00168400(igResource* resource) {
     return resource->_imageDirectory;
 }
 
+/* Stops the resource's asynchronous loading when it is on: clears _asyncLoadState, puts an empty
+   item into _loadQueue (slot 0x60, waiting), has the current thread wait for _loadThread, shuts
+   the queue's service threads down (func_00164CA0) and releases and clears _loadQueue and
+   _loadThread. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00168570);
 
 void igResource::vfunc2C() {
@@ -26563,6 +26688,10 @@ extern "C" void func_0016AD40(igStringObj* string) {
     string->_length = 0;
 }
 
+/* Inserts length bytes of text into the string at position (appended when position is at or past
+   the end): builds the new text in a block from the string's pool (func_00160BA0), frees the old
+   buffer and stores the new buffer and length. An empty string just takes the text
+   (func_0016AC40); NULL text or a zero length does nothing. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AD80);
 
 /* Turns the string object's text to lower case. */
@@ -27267,6 +27396,9 @@ extern "C" const char* func_0016C770(igStringTable* table, int offset) {
     return string;
 }
 
+/* Adds string to the string table and returns its offset: appends the text with its NUL to the
+   character list (0x10), which doubles when it must grow, and enters it in the hash (slot 0x58)
+   when the hash list (0x14) is not empty. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C7D0);
 
 extern "C" int func_0016C8F0(igStringTable* table, const char* string);
@@ -31489,6 +31621,7 @@ unsigned int igStackMemoryPool::vfunc13C(void* block) {
     return size - ((unsigned int)block - start);
 }
 
+/* True when block lies inside the pool's raw memory (_rawMemory, _totalSize bytes). */
 bool igStackMemoryPool::vfunc140(void* block) {
     return block >= _rawMemory && (unsigned long)block < (unsigned long)_rawMemory + _totalSize;
 }
@@ -31749,8 +31882,12 @@ unsigned int igStandardQueue::getMaxCapacity() {
     return _maxCapacity;
 }
 
+/* Constructor of a small object whose only setup is its vtable D_0045E850 at 0x0; returns the
+   object. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185920);
 
+/* That object's destructor: puts back the vtable D_0045E850 and frees the object when the delete
+   flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185940);
 
 extern "C" void* D_00470B70[];
@@ -32318,6 +32455,8 @@ extern "C" void func_00186C90() {
     }
 }
 
+/* igPsx2CallStackTracer slot 0x58: appends the one word D_003F06A8 to the tracer's list and
+   returns the list's data; the arguments are not used. */
 unsigned int* igPsx2CallStackTracer::vfunc58(int x, int depth) {
     int index = getCount();
     if (index < getCapacity()) {
@@ -32329,10 +32468,13 @@ unsigned int* igPsx2CallStackTracer::vfunc58(int x, int depth) {
     return (unsigned int*)_data;
 }
 
+/* igPsx2CallStackTracer slot 0x5C: igCallStackTracer's own answer. */
 bool igPsx2CallStackTracer::vfunc5C() {
     return igCallStackTracer::vfunc5C();
 }
 
+/* igPsx2CallStackTracer slot 0x74: appends the one word D_003F06B0 to the tracer's list and
+   returns the list's data. */
 unsigned int* igPsx2CallStackTracer::vfunc74() {
     int index = getCount();
     if (index < getCapacity()) {
@@ -32788,6 +32930,8 @@ extern "C" igStringRef func_00188020(const char* prefix, const char* name) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00188020);
 #endif
 
+/* igPsx2Folder slot 0x58: lists the names of the folder's entries that are not directories
+   (fioDopen/fioDread, fioGetstat on folder plus name); NULL when the folder does not open. */
 #ifdef NON_MATCHING
 igRef<igStringRefList> igPsx2Folder::vfunc58() {
     int fd = fioDopen(_folderName._string);
@@ -32816,6 +32960,8 @@ igRef<igStringRefList> igPsx2Folder::vfunc58() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc58__12igPsx2FolderFv);
 #endif
 
+/* igPsx2Folder slot 0x5C: lists the names of the folder's subdirectories (mode 0x1000 in
+   fioGetstat); NULL when the folder does not open. */
 #ifdef NON_MATCHING
 igRef<igStringRefList> igPsx2Folder::vfunc5C() {
     int fd = fioDopen(_folderName._string);
@@ -32844,6 +32990,8 @@ igRef<igStringRefList> igPsx2Folder::vfunc5C() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc5C__12igPsx2FolderFv);
 #endif
 
+/* igPsx2Folder slot 0x60: lists the names of all the folder's entries, files and directories
+   alike; NULL when the folder does not open. */
 igRef<igStringRefList> igPsx2Folder::vfunc60() {
     int fd = fioDopen(_folderName._string);
     if (fd < 0) {
@@ -34127,6 +34275,8 @@ extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result) {
     func_0018BB50(D_00470B30, thread);
 }
 
+/* igPsx2ThreadManager slot 0x54: the calling thread's igThread, found in _threadList by the
+   kernel thread id; the thread runs at priority 1 during the search. */
 igThread* igPsx2ThreadManager::vfunc54() {
     int priority;
     igThread* thread;
@@ -34140,6 +34290,8 @@ igThread* igPsx2ThreadManager::vfunc54() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0018BB50);
 
+/* igPsx2ThreadManager slot 0x58: adds thread to _threadList with a reference, the calling thread
+   running at priority 1 while it does. */
 #ifdef NON_MATCHING
 /* 10 diffs: registers (id s1 and index s0; the target has id s0 and index s1). See
    docs/hard-functions.md (alch136). */
