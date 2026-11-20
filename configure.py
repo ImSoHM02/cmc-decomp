@@ -13,6 +13,7 @@ with objcopy: the ELF header and the section-header tail are kept as binary blob
 so the output is the whole executable, byte for byte.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -31,6 +32,16 @@ TARGET_SHA1 = "7e40ec73e5d6c3f7712c144f50c2f37a44166cce"
 SPLIT_INPUTS = [SPLAT_CFG, "config/symbol_addrs.txt", "config/functions_seed.txt", "config/vu1_symbols.txt",
                 "config/ignored_addrs.txt", "config/reloc_addrs.txt", "tools/split.py", "orig/" + TARGET]
 SPLIT_STAMP = ROOT / "build" / "split.stamp"
+# What the split writes. A split again keeps the mtime of every file whose bytes are the same
+# as before (keep_split_mtimes), so ninja rebuilds only what the new split changed.
+SPLIT_OUTPUTS = ["asm", "assets", "linker", "config/undefined_funcs_auto.txt", "config/undefined_syms_auto.txt"]
+# A C unit's compile, objdiff base and expected object read the split only through the unit's
+# own asm (asm/nonmatchings/UNIT, asm/matchings/UNIT, asm/data/UNIT_*) and these files
+# (tools/cc.py, tools/expected.py). build/split/UNIT.stamp holds a hash of them and is
+# rewritten only when it changes (write_unit_stamps): those edges depend on it, not on
+# build/split.stamp, which every split rewrites.
+UNIT_STAMP_CONFIG = ["config/symbol_addrs.txt", "config/functions_seed.txt", "config/vu1_symbols.txt", SPLAT_CFG]
+UNIT_STAMP_DIR = ROOT / "build" / "split"
 
 AS_FLAGS = "-EL -march=r5900 -mabi=eabi -G 0 -no-pad-sections -Iinclude"
 # Compiler build and flags for C units, by region (docs/compiler-id.md). None = not known yet:
@@ -86,6 +97,7 @@ def run_split():
     if not VENV_PY.exists():
         sys.exit("tools are missing: run python tools/download_tools.py")
     import shutil
+    before = split_snapshot()
     for d in ("asm", "linker"):
         shutil.rmtree(ROOT / d, ignore_errors=True)
     log = ROOT / "build" / "split.log"
@@ -96,7 +108,65 @@ def run_split():
     if r.returncode:
         sys.exit(f"split failed, see {p(log.relative_to(ROOT))}")
     subprocess.run([sys.executable, "tools/fix_asm.py"], cwd=ROOT, check=True)
+    kept, changed = keep_split_mtimes(before)
+    print(f"split: {changed} files new or changed, {kept} unchanged (mtimes kept)")
     SPLIT_STAMP.write_text("ok\n")
+
+
+def split_files():
+    for item in SPLIT_OUTPUTS:
+        path = ROOT / item
+        if path.is_file():
+            yield path
+        elif path.is_dir():
+            yield from (f for f in path.rglob("*") if f.is_file())
+
+
+def split_snapshot():
+    """{path: (sha1 of the bytes, mtime_ns)} for the split's current outputs."""
+    return {f: (hashlib.sha1(f.read_bytes()).digest(), f.stat().st_mtime_ns) for f in split_files()}
+
+
+def keep_split_mtimes(before):
+    """Give every split output with the same bytes as before the split its old mtime."""
+    kept = changed = 0
+    for f in split_files():
+        old = before.get(f)
+        if old and hashlib.sha1(f.read_bytes()).digest() == old[0]:
+            os.utime(f, ns=(old[1], old[1]))
+            kept += 1
+        else:
+            changed += 1
+    return kept, changed
+
+
+def unit_stamp_hash(unit, config):
+    """Hash of what a C unit's edges read from the split: its asm files and UNIT_STAMP_CONFIG."""
+    h = hashlib.sha1(config)
+    asm = ROOT / "asm"
+    files = [f for d in ("nonmatchings", "matchings") for f in (asm / d / unit).glob("*.s")]
+    files += (asm / "data").glob(unit + "_*.s")
+    for f in sorted(files):
+        h.update(f.relative_to(ROOT).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def write_unit_stamps(units, fallback_ns):
+    """Write build/split/UNIT.stamp for each C unit whose split inputs changed (or are new).
+
+    A new stamp takes fallback_ns (the mtime build/split.stamp had before this run), so the
+    first configure with unit stamps does not make every object out of date."""
+    config = b"".join((ROOT / f).read_bytes() for f in UNIT_STAMP_CONFIG if (ROOT / f).exists())
+    for unit in units:
+        stamp = UNIT_STAMP_DIR / f"{unit}.stamp"
+        text = unit_stamp_hash(unit, config) + "\n"
+        if stamp.exists() and stamp.read_text() == text:
+            continue
+        new = not stamp.exists()
+        stamp.parent.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(text)
+        if new and fallback_ns:
+            os.utime(stamp, ns=(fallback_ns, fallback_ns))
 
 
 def unit_ranges():
@@ -182,7 +252,7 @@ def write_ninja():
     w("  description = CONFIGURE")
     w("")
 
-    all_objs, objdiff_objs = [], []
+    all_objs, objdiff_objs, c_units = [], [], []
     unit_vram = {name: lo for name, _, lo, _ in unit_ranges()}
     unit_end = {name: hi for name, _, _, hi in unit_ranges()}  # cc.py pads no further
     ld_text = (ROOT / "linker/main.ld").read_text()
@@ -196,14 +266,15 @@ def write_ninja():
             unit = src[len("src/"):-len(".c")]
             cc, flags = compiler_for(src, unit_vram.get(unit))
             mw = [f"  mwcc = {p(TOOLS / 'mwcps2' / cc / 'mwccps2.exe')}", f"  mwccflags = {COMMON_FLAGS} {flags}"]
-            w(f"build {o}: cc {src} | build/split.stamp tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/mwccgap.inc include/common.h")
+            w(f"build {o}: cc {src} | build/split/{unit}.stamp tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/mwccgap.inc include/common.h")
             lines.extend(mw)
             w(f"  unit_end = {unit_end[unit]:#x}")
-            w(f"build build/objdiff/{src}.o: cc_base {src} | build/split.stamp tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/common.h")
+            w(f"build build/objdiff/{src}.o: cc_base {src} | build/split/{unit}.stamp tools/cc.py config/cflags.txt config/warm_files.txt config/stable_units.txt tools/warm_up.c include/common.h")
             lines.extend(mw)
-            w(f"build build/expected/{unit}.o: expected | build/split.stamp tools/expected.py")
+            w(f"build build/expected/{unit}.o: expected | build/split/{unit}.stamp tools/expected.py")
             w(f"  unit = {unit}")
             objdiff_objs.extend([f"build/objdiff/{src}.o", f"build/expected/{unit}.o"])
+            c_units.append(unit)
         else:
             continue
         all_objs.append(o)
@@ -218,6 +289,7 @@ def write_ninja():
     w(f"build build.ninja: configure | configure.py {' '.join(f for f in SPLIT_INPUTS if not f.startswith('orig/'))}")
     w(f"default build/{TARGET}.ok progress")
     (ROOT / "build.ninja").write_text("\n".join(lines) + "\n")
+    return c_units
 
 
 def write_objdiff():
@@ -263,9 +335,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--split", action="store_true", help="split again")
     args = ap.parse_args()
+    fallback_ns = SPLIT_STAMP.stat().st_mtime_ns if SPLIT_STAMP.exists() else None
     if args.split or split_needed():
         run_split()
-    write_ninja()
+    c_units = write_ninja()
+    write_unit_stamps(c_units, fallback_ns)
     write_objdiff()
     print("wrote build.ninja and objdiff.json; now run ninja")
 
