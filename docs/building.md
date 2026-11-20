@@ -226,6 +226,11 @@ links from C while the rest of its unit's data is still assembly (lane data1):
   shared pieces (`asm/data/data_XXXXXX`, `bss_XXXXXX`); `place_data` places every kept data
   section of such a unit there. `data_place.py` keeps a piece's alignment on its first chunk
   (`data_43DB24` follows zlib's `inftrees.c` data, which ends unaligned).
+- All-zero local initialiser templates (lane tmpl1): our 2.3 build emits them in `.data`, the
+  game's put them in `.bss` (`docs/toolchain.md` 5.12). `name_data_refs` accepts an anonymous
+  (`@NNN`) all-zero `.data` object without relocations at the `.bss` address the original's
+  operand gives, and `place_data` makes that section a `.bss` one (`.cplace.bss.<VRAM>`), so it
+  is cut out of the shared `bss_XXXXXX` piece like any placed `.bss` object.
 
 ## Targets
 
