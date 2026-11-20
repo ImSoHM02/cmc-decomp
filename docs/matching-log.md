@@ -9189,3 +9189,7 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 
 - func_003A50D0 (game_39B9F0): guarded at 121 diff (154 vs 160); field-by-field BoardCell copy and `s32 w` took it from 135; the two branch-over returns (`beqz at` + `b`) have no C lever in three forms.
 - func_00358AF0 (game_353BD0): guarded at 106 diff (154 vs 160); first 0xC0 bytes exact; the game rematerialises 0xF0 in each copy loop and zero-extends the glyph index.
+
+## cdraft17
+
+- func_00396B30 (game_38C400, 684 bytes): exact. Levers: `entries[(u32)i]` (difference 3 rule) for the 256-entry loop, `entry` kept in one local with `&&` tests and `&=`, and the saved-pose fields read into f32 locals before the stack copy is changed. Headers: UnkActorBase 0x16C f32 unk16C, StageEntry 0x17E u8 actor17E; unit prototypes of func_00396840, actor_effect_mark_update, actor_attached_node_update now take the actor.

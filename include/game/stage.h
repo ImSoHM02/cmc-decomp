@@ -202,7 +202,9 @@ struct StageEntry {
     /* 0x170 */ IntList *unk170;
     /* 0x174 */ char pad174[8];
     /* 0x17C */ u8 actor17C; /* the board actor a marker entry belongs to (actor_cell_marker_update) */
-    /* 0x17D */ char pad17D[7];
+    /* 0x17D */ char pad17D[1];
+    /* 0x17E */ u8 actor17E; /* the board actor an effect-mark entry (flag 0x800000) belongs to (actor_effect_mark_update, func_00396B30) */
+    /* 0x17F */ char pad17F[5];
     /* 0x184 */ s32 unk184;
     /* 0x188 */ char end[1];
     StageEntry();
