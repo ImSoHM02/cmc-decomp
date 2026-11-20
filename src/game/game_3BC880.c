@@ -523,7 +523,90 @@ extern "C" s32 ai_pick_enemy(BattleAI *ai, u8 index, u8 mode, s8 *out) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_pick_enemy);
 #endif
 
+extern "C" {
+extern s32 (*g_ai_value_funcs[])(BattleAI *ai, UnkActor *actor);
+extern s32 (*g_ai_score_funcs[])(BattleAI *ai, UnkActor *actor, s32 rank, s32 value);
+}
+
+#ifdef NON_MATCHING
+/* Scores criterion `criterion` for every selected actor: its value handler
+ * (g_ai_value_funcs) fills ai->values, flags 1 sorts the list by value from the highest and 2 from
+ * the lowest, then the score handler (g_ai_score_funcs) gets each actor's rank (1 first) and value
+ * and its result goes to ai->scores[actor][criterion]. Flags 4 gives card 0x115 a value and score of 0. */
+void ai_eval_criterion(BattleAI *ai, u16 criterion, u16 flags) {
+    UnkActor *actor;
+    s32 i;
+    s32 j;
+    s32 rank;
+    u16 id;
+    s16 value;
+
+    for (i = 0; i < 32; i++) {
+        if (ai->actorIds[i] == 0xFFFF) {
+            continue;
+        }
+        actor = &g_board_actors[ai->actorIds[i]];
+        if ((flags & 4) && actor->info->id == 0x115) {
+            ai->values[i] = 0;
+        } else {
+            ai->values[i] = g_ai_value_funcs[criterion](g_battle_ai, actor);
+        }
+    }
+    if (flags & 1) {
+        for (i = 0; i < 31; i++) {
+            if (ai->actorIds[i] == 0xFFFF) {
+                break;
+            }
+            for (j = i + 1; j < 32; j++) {
+                if (ai->actorIds[j] == 0xFFFF) {
+                    break;
+                }
+                if (ai->values[i] < ai->values[j]) {
+                    value = ai->values[i];
+                    ai->values[i] = ai->values[j];
+                    ai->values[j] = value;
+                    id = ai->actorIds[i];
+                    ai->actorIds[i] = ai->actorIds[j];
+                    ai->actorIds[j] = id;
+                }
+            }
+        }
+    } else if (flags & 2) {
+        for (i = 0; i < 31; i++) {
+            if (ai->actorIds[i] == 0xFFFF) {
+                break;
+            }
+            for (j = i + 1; j < 32; j++) {
+                if (ai->actorIds[j] == 0xFFFF) {
+                    break;
+                }
+                if (ai->values[j] < ai->values[i]) {
+                    value = ai->values[i];
+                    ai->values[i] = ai->values[j];
+                    ai->values[j] = value;
+                    id = ai->actorIds[i];
+                    ai->actorIds[i] = ai->actorIds[j];
+                    ai->actorIds[j] = id;
+                }
+            }
+        }
+    }
+    for (rank = 0; rank < 32; rank++) {
+        id = ai->actorIds[rank];
+        if (id == 0xFFFF) {
+            break;
+        }
+        actor = &g_board_actors[id];
+        if ((flags & 4) && actor->info->id == 0x115) {
+            ai->scores[id][criterion] = 0;
+        } else {
+            ai->scores[id][criterion] = g_ai_score_funcs[criterion](g_battle_ai, actor, rank + 1, ai->values[rank]);
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_eval_criterion);
+#endif
 
 /* Criterion 0's value handler (g_ai_value_funcs[0]): the actor's halfword at 0x15A. */
 extern "C" s32 ai_crit00_value(BattleAI *ai, UnkActor *actor) {
@@ -2105,7 +2188,77 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_pick_effect_move);
  * that target's halfword 0x138, as a percentage of the targets' summed 0x138, stored at
  * D_005097C0 + 0xEE + index; then numbers the actors 1, 2, ... by that percentage, highest first,
  * at D_005097C0 + 0x10E + index (ai_pick_enemy mode 2 picks the lowest number). */
+#ifdef NON_MATCHING
+/* Rates every live actor that can attack (not card info bit 4, not card 0x115): the damage it would
+ * deal from its cell to each live actor of the other side (battle_attack_calc_at), each capped at
+ * that target's halfword 0x138, as a percentage of the targets' summed 0x138, stored at
+ * D_005097C0 + 0xEE + index; then numbers the actors 1, 2, ... by that percentage, highest first,
+ * at D_005097C0 + 0x10E + index (ai_pick_enemy mode 2 picks the lowest number). */
+extern "C" void ai_rank_attackers(void) {
+    AttackSideState hit;
+    UnkActor *actor;
+    UnkActor *target;
+    UnkActorInfo *info;
+    s32 i;
+    s32 j;
+    s32 end;
+    u16 dealt;
+    u16 total;
+    u16 best;
+    s32 bestIndex;
+
+    for (i = 0; i < 32; i++) {
+        D_005097C0.attackShare[i] = 0;
+        D_005097C0.ranks[i] = 0;
+    }
+    actor = g_board_actors;
+    for (i = 0; i < 32; i++, actor++) {
+        if (!(actor->flags & 1)) {
+            continue;
+        }
+        info = actor->info;
+        if (info->bits10.bit4 || info->id == 0x115) {
+            continue;
+        }
+        dealt = 0;
+        total = 0;
+        if (info->owner == 0) {
+            j = 16;
+            end = 32;
+        } else {
+            j = 0;
+            end = 16;
+        }
+        for (target = &g_board_actors[j]; j < end; j++, target++) {
+            if ((target->flags & 1) && !target->info->bits10.bit4) {
+                u16 damage;
+
+                battle_attack_calc_at(&hit, actor, target, 0, 0, (s8)(actor->cur.pos.x / 10.0f),
+                                      (s8)(actor->cur.pos.z / 10.0f));
+                damage = hit.damage;
+                if (damage >= target->maxHp) {
+                    damage = target->maxHp;
+                }
+                dealt += damage;
+                total += target->maxHp;
+            }
+        }
+        D_005097C0.attackShare[i] = dealt * 100 / total;
+    }
+    for (i = 0; i < 32; i++) {
+        best = 0;
+        for (j = 0; j < 32; j++) {
+            if (D_005097C0.ranks[j] == 0 && best < D_005097C0.attackShare[j]) {
+                best = D_005097C0.attackShare[j];
+                bestIndex = j;
+            }
+        }
+        D_005097C0.ranks[bestIndex] = i + 1;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
+#endif
 
 /* The third decision stage of script_op_ai_turn, only for an actor `index` of AI level 7 or more
  * (the level nibble at ai.params[].level): keeps an actor of its side in D_005098EE (0xFF none) across
