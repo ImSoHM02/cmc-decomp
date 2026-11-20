@@ -490,7 +490,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkBoardEntry` | `BoardTimer` | type | - | read4 |
 | `UnkTileDef` | `TileDef` | type | - | read4 |
 | `UnkCamEntry` | `CamAnim` | type | - | read4 |
-| `UnkCamSlot` | `CamAnimSlot` | type | - | read4 |
 | `func_0021CA90` | `ig_resolve_opened_file_name` | function | alchemy/alchemy_1DDC30 | tagref2 |
 | `func_002B95F0` | `script_op_415180_18` | function | game/game_2B7750 | namefill1 |
 | `func_002B9610` | `script_op_415180_19` | function | game/game_2B7750 | namefill1 |
