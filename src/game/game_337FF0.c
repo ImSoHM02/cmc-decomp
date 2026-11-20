@@ -1451,8 +1451,14 @@ extern "C" s32 image_rect_is_empty(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", image_rect_is_empty);
 #endif
 
-/* Cuts an image into rectangles for image2d_load, skipping empty ones (image_rect_is_empty); not
- * read in detail. */
+/* Cuts a w x h image into rectangles for image2d_load, skipping empty parts: returns an array of
+ * 16-byte float rectangles (from mem_alloc_zeroed on g_pool_set) and their number in *count.
+ * - The image is seen as a grid of 64-pixel blocks over the square next_power_of_two(max(w, h));
+ *   a block counts when image_rect_is_empty finds pixels in it (clipped to w and h).
+ * - From each block still marked, the run of marked blocks to the right and the rows below it
+ *   give a rectangle, its sides cut to powers of two (prev_power_of_two), at most 512 and at most
+ *   twice as long as wide; its blocks are unmarked. Each rectangle is stored as row end, row start,
+ *   column end, column start in pixels. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C690);
 
 extern "C" {
