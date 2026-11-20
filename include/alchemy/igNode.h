@@ -27,13 +27,13 @@ public:
     virtual void vfunc30(bool reset); /* 0x30 override; signature from igObject */ /* hand: toolsfix6 */
     virtual int getParentCount(); /* 0x54 */ /* hand: alch9 */
     virtual igNode* getParent(int index); /* 0x58 */ /* hand: alch9 */
-    virtual bool vfunc5C(); /* 0x5C */ /* hand: alch9 */
-    virtual bool vfunc60(); /* 0x60 */ /* hand: alch9 */
-    virtual void vfunc64(const igMatrix44f* m); /* 0x64 */ /* hand: alch9 */
-    virtual void vfunc68(int flags, bool on); /* 0x68 */ /* hand: alch9 */
+    virtual bool vfunc5C(); /* 0x5C whether the node has children (igGroup: _childList not empty) */ /* hand: alch9 */
+    virtual bool vfunc60(); /* 0x60 true when the node has at most one parent (igGroup also asks every child; igTransform asks its transform source's 0x6C; igCamera, igActor and igBillboard return false); open: no caller read yet, possibly whether slot 0x64 may bake a matrix into it */ /* hand: alch9 */
+    virtual void vfunc64(const igMatrix44f* m); /* 0x64 bakes the matrix into what the node holds (igGroup recurses, igGeometry its vertices, igLightSet its lights, igTransform its _m) */ /* hand: alch9 */
+    virtual void vfunc68(int flags, bool on); /* 0x68 sets (on) or clears the given _flags bits */ /* hand: alch9 */
     virtual void setFlags(int arg); /* 0x6C */ /* hand: alch14 */
-    virtual int vfunc70(); /* 0x70 */ /* hand: alch14 */
-    virtual void vfunc74(); /* 0x74 */ /* hand: alch9 */
+    virtual int vfunc70(); /* 0x70 the _flags bits slot 0x20 turns on in a new node */ /* hand: alch14 */
+    virtual void vfunc74(); /* 0x74 empty here; igAttrSet, igGeometry, igLightSet and igShader free what their attributes hold in the visual context (igAttr 0x68), igTransform has its transform source drop its state (0x7C) and resets _m; open: the callers */ /* hand: alch9 */
     virtual void vfunc78(igGroup* group); /* 0x78 puts group between the node and each parent (the parent's child slot gets group, then the node becomes group's child) */ /* hand: rename45 */
     virtual bool addParent(igNode* parent); /* 0x7C */ /* hand: alch9 */
     virtual bool removeParent(igNode* parent); /* 0x80 */ /* hand: alch9 */
