@@ -173,6 +173,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 - 2.3 holds back the code of a function that uses a class template member (any `igRef` user) until the next file-scope declaration that is not a function definition (an extern, a prototype, a typedef, a braced `extern "C" { }`, or `;;`). `INCLUDE_ASM` placeholders count as functions. `try.sh` reports `OUT OF ORDER` for a held body (game55, game81, order1; MN 5). Many.
 - An inline defined after an earlier call is emitted only where C calls it out of line; `cc.py` handles callers still in assembly (BU "Inline functions"). Many.
 - Function-local statics get a byte guard (module init); `-sdatathreshold 1` makes both `$gp`-relative (MN 5). Many.
+- A member array whose element class has a constructor, even an empty inline one, is built through `__construct_array` with an out-of-line element constructor, also inside an inlined constructor; 2.3 never writes the element loop inline. The game's scene creators' empty inline loops over the lights' colours (cdraft7) are therefore not member-array construction under this compiler. A class-scope `static void *operator new(u32 size) { return operator_new(size); }` does give `new`'s call to `operator_new` (cdraft11). Few.
 
 ### 5.7 Control flow, switches, branches
 
@@ -206,6 +207,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 - Hazard `nop`s: after `mtc1` (difference 21: 2.4 gives it, 2.3.3 doesn't; open), around `div.s` (dividefix).
 - `if (f)` gives `c.eq.s f, 0`; `f != 0.0f` gives `c.eq.s 0, f` (MN 4). Products in double are `(f64)a * a` with two `fptodp` per square; equal subexpressions such as `phi / 2.0f` are CSE'd (game50). Many.
 - 0.0f stored from the live compare register (`swc1 $f0` where 2.3 stores `sw zero`, difference 25) is open.
+- Operand order of a float multiply: a local (or a register-held copy) goes first and a memory read second, whichever way the C writes it: `v[0] * scale` with `f32 scale` gives `mul.s f, scale, v0`, while `f32 x = v[0]; x * scale` gives `mul.s f, x, scale` (cdraft11, `script_op_actor_move_forward`). Few.
 
 ### 5.11 Open known differences
 

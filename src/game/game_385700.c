@@ -861,8 +861,73 @@ s32 script_op_jump_on_part_count(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_jump_on_part_count);
 #endif
 
-/* Not read yet (asm): reads the card records and card data and jumps by the script. */
+#ifdef NON_MATCHING
+/* Counts the present parts (five per card) of every card of element op[2] and tests the count
+ * against op[4..5] with the mode op[3] the way script_op_jump_on_part_count does: jumps by
+ * op[0..1] when the test holds (mode bit 7 set) or fails (clear), else steps over the 6 bytes. */
+s32 script_op_4594B0_61(void) {
+    u8 *op = &g_script_data.code[g_script_data.pos];
+    u16 count = 0;
+    u8 on = 0;
+    u16 card;
+    s32 i;
+    u16 want = (op[5] << 8) | op[4];
+    u8 element = op[2];
+    u8 mode = op[3];
+
+    for (card = 0; card < 0x118; card++) {
+        if (g_card_data[card].element == element) {
+            for (i = card * 5; i < (card + 1) * 5; i++) {
+                if (g_battle_state.parts[i].present) {
+                    count++;
+                }
+            }
+        }
+    }
+    switch (mode & 0x7F) {
+    case 0:
+        if (count == want) {
+            on = 1;
+        }
+        break;
+    case 1:
+        if (count >= want) {
+            on = 1;
+        }
+        break;
+    case 2:
+        if (want >= count) {
+            on = 1;
+        }
+        break;
+    case 3:
+        if (want < count) {
+            on = 1;
+        }
+        break;
+    case 4:
+        if (count < want) {
+            on = 1;
+        }
+        break;
+    }
+    if (mode & 0x80) {
+        if (on) {
+            g_script_data.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+    } else {
+        if (!on) {
+            g_script_data.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+    }
+    g_script_data.pos += 6;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_61);
+#endif
 
 /* For each of the 16 game flags 0x3A0.. set without its twin at 0x3E0.., sets flag 0x385 (none of
  * 0x3E0..0x3EF set before) or 0x386, then copies flags 0x3A0-0x3BF into 0x3E0-0x3FF. */

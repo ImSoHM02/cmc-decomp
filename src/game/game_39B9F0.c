@@ -7,6 +7,7 @@
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 #include "common.h"
 #include "game/actor.h"
+#include "game/anim.h"
 #include "game/battle.h"
 #include "game/board.h"
 #include "game/script.h"
@@ -192,7 +193,8 @@ s32 script_op_cells_mark_solid(void); s32 script_op_pad_edit_points(void); s32 s
 s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 script_op_option_marks_text(void); s32 script_op_424320_17(void);
 s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
-s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); s32 func_003A3430(void);
+s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); void func_003A3430(void);
+void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
                               u8 arg7, u16 arg8, u8 arg9);
@@ -914,9 +916,64 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FF70);
  * func_003A3430; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A2460);
 
-/* Stops and restarts board actors' stage entries around func_003A2460 for board_update
- * (game_35A5E0); not read yet. */
+#ifdef NON_MATCHING
+/* For board_update (game_35A5E0), after func_003A2460: fades each actor marker entry (flag 0x200000,
+ * its actor at 0x17C) out over 30 frames once no animation runs on its track colour, or stops it when
+ * already transparent; a marker whose actor has flag 1 (and none of 0x5800) keeps its actor's entry
+ * alpha while board flags 1 and 2 are set and 0x10000 is clear. Actors with flag 0x8000 are skipped. */
+void func_003A3430(void) {
+    u8 mode = 0;
+    s32 slot;
+
+    if (g_stage != NULL) {
+        func_003A2460();
+        if (!(g_board->flags & 1)) {
+            mode = 1;
+        }
+        if (!(g_board->flags & 2)) {
+            mode = 1;
+        }
+        for (slot = 0; slot < 0x100; slot++) {
+            StageEntry *entry = g_stage->entryAt(slot);
+            if (entry != NULL && (entry->flags & 0x200000)) {
+                UnkActor *actor = &g_board_actors[entry->actor17C];
+                u32 flags;
+                mode &= ~2;
+                flags = actor->flags;
+                if (!(flags & 0x8000)) {
+                    if (flags & 0x5800) {
+                        mode |= 2;
+                    }
+                    if (mode || !(flags & 1)) {
+                        if (!anim_find_in_range((u32)&entry->track->color, (u32)(&entry->track->color + 1))) {
+                            UnkColor color = entry->track->color;
+                            if (color.a > 0) {
+                                func_0033A190(entry, 0, 30, 0);
+                            } else {
+                                stage_entry_stop(g_stage, slot);
+                            }
+                        }
+                    } else if (flags & 1) {
+                        if (g_board->flags & 0x10000) {
+                            if (!anim_find_in_range((u32)&entry->track->color, (u32)(&entry->track->color + 1))) {
+                                UnkColor color = entry->track->color;
+                                if (color.a > 0) {
+                                    func_0033A190(entry, 0, 30, 0);
+                                }
+                            }
+                        } else {
+                            UnkColor color = g_stage->entries[actor->entry]->track->color;
+                            func_0033A190(entry, color.a, 0, 0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3430);
+#endif
 
 /* Builds Alchemy geometry (igGeometry, igAttrSet, bounding boxes) for board actors on the 2D layer
  * for func_003A3C30; not read yet. */

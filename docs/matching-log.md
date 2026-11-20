@@ -9145,3 +9145,12 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - ai_select_actors: `u16 cost` local for the refused `(u16)` cast (80). script_op_cards_store_actor_levels: `g_battle_state.parts[0x115 * 5]` with four folded `%hi/%lo` pairs in config/reloc_addrs.txt (`g_battle_state + 0x19DB/0x19DA`); the split extern is gone (89, relocations equal).
 - func_003401E0 (game_33D360, 32 instructions): exact with `UnkRec33D.unk4` typed `u8 *` and the used bit as `x ? 1 : 0`; proposed name image2d_bank_find_free.
 - Screened and left (compiler differences): func_003C6A80 (64-bit `s8`/`s16` sign extension, difference 20), script_op_424660_19 (8-way unrolled loops, 16), file_record_load (load-slot field relocations `D_004870D8`..`D_004870F0` split inside g_file_loader, plus the loop `nop`), func_002AA9C0 (inline `cvt.w.s`, 7), ai_rate_heal_effect (`div`).
+
+## cdraft11 (2026-11-20, move_forward operand order, colour copies, the scene creators' C++ form)
+
+- script_op_actor_move_forward (3 tries, still 7): operand order follows the operand kind (a local first, a memory read second); temporaries give the order but lose the early `w * scale` (row).
+- func_003A3430 (game_39B9F0): guarded at 66 (control flow, `u8 mode`, `entryAt(slot)` exact; the three colour copies are the game's byte-by-byte copy with byte 3 read through a pointer); proposed name actor_markers_update_alpha.
+- Scene creators: a derived class with an inline constructor, light and colour classes with empty constructors and a class `operator new` calling `operator_new` gives `__construct_array` for the light array (and inside the light's constructor for the colours) on 2.3; the hand-written loops stay (toolchain 5.6).
+- func_00338EA0: not tried, waits for fold11's view fold of game_337FF0 (row).
+- script_op_4594B0_61 (game_385700): guarded at 135 from its twin script_op_jump_on_part_count; proposed name script_op_jump_on_element_part_count.
+- Screened and left: camera_node_init (game_2AFC10, 92 instructions: a constructor keeping `this` in a stack slot, known difference 11); func_002A8B30 (game_2A7270, 128: needs the matrix helpers' real prototypes first: math_cos_deg/math_sin_deg take a matrix and an axis in a0/a1, vec3_set's result passed on).
