@@ -4343,3 +4343,6 @@ vfunc54__30igDataPumpFloatLinearInterfaceFv	getValueMetaField__30igDataPumpFloat
 vfunc54__30igDataPumpVec3fLinearInterfaceFv	getValueMetaField__30igDataPumpVec3fLinearInterfaceFv	function	aread1	the same slot 0x54: returns igDataPumpVec3fLinearInterface_k_tmp (the _tmp field)
 vfunc54__30igDataPumpVec4fLinearInterfaceFv	getValueMetaField__30igDataPumpVec4fLinearInterfaceFv	function	aread1	the same slot 0x54: returns igDataPumpVec4fLinearInterface_k_tmp (the _tmp field)
 vfunc54__30igDataPumpVec4fBezierInterfaceFv	getValueMetaField__30igDataPumpVec4fBezierInterfaceFv	function	aread1	the same slot 0x54: returns igDataPumpVec4fBezierInterface_k_tmp (the _tmp field)
+# orchestrator, 2026-11-20 (from fold6)
+__ct__8UnkSceneFv	__ct__5SceneFv	function	fold6	the constructor of Scene (scene.h), allocated with 0x185E4 bytes by game_systems_create
+__dt__8UnkSceneFv	__dt__5SceneFv	function	fold6	the destructor of Scene (scene.h)
