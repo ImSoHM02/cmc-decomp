@@ -769,8 +769,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00377A30` | `cell_snap` | function | game/game_373860 | read6 |
 | `func_0032D660` | `actor_show` | function | game/game_32B1C0 | read6 |
 | `g_script_step` | `g_script_subop` | data | data_46E620 | read6 |
-| `D_004FE966` | `g_selected_actor` | data | data_46E620 | read6 |
-| `D_004FE96A` | `g_board_marker_flags` | data | data_46E620 | read6 |
 | `UnkScriptState` | `ScriptState` | type | - | read6 |
 | `UnkScriptReg` | `ScriptReg` | type | - | read6 |
 | `UnkColorWord` | `ColorWord` | type | - | read6 |
@@ -2343,7 +2341,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `D_00493830` | `g_attack_saved_angles` | data | data_46E620 | read30 |
 | `UnkAngles` | `ShakeAngles` | type | - | read30 |
 | `UnkPair` | `ActorListCompare` | type | - | read30 |
-| `UnkShort3` | `CellCoords` | type | - | read30 |
 | `func_002E2FB0` | `script_op_attack` | function | game/game_2E2C60 | read31 |
 | `script_op_4410D0_117` | `script_op_battle_sound_from_attacker` | function | game/game_2E2C60 | read31 |
 | `script_op_4410D0_119` | `script_op_battle_sound_from_attacker_alt` | function | game/game_2E2C60 | read31 |
@@ -3895,3 +3892,11 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0032F580` | `track_collect_tint_attrs` | function | game/game_32E630 | bigname3 |
 | `script_op_424660_41` | `script_op_points_edit_setup` | function | game/game_3B1960 | bigname3 |
 | `script_op_415E10_9` | `script_op_attack_show_damage` | function | game/game_2E2C60 | bigname3 |
+| `func_00137230` | `ig_ark_core_set_event_tracker_file_name` | function | alchemy/alchemy_1169E0 | aread10 |
+| `func_00137280` | `ig_ark_core_set_system_pool_event_tracker_file_name` | function | alchemy/alchemy_1169E0 | aread10 |
+| `func_001372D0` | `ig_ark_core_set_symbols_file_name` | function | alchemy/alchemy_1169E0 | aread10 |
+| `func_00145F90` | `ig_file_set_open_mode` | function | alchemy/alchemy_1169E0 | aread10 |
+| `func_001613B0` | `ig_object_dir_entry_set_type_meta` | function | alchemy/alchemy_1169E0 | aread10 |
+| `func_00150E90` | `ig_memory_dir_entry_set_mem_type` | function | alchemy/alchemy_1169E0 | aread10 |
+| `vfunc58__10igDirEntryFv` | `vfunc58__10igDirEntryFP8igObject` | function | alchemy/alchemy_1169E0 | fold15 |
+| `vfunc58__16igObjectDirEntryFv` | `vfunc58__16igObjectDirEntryFP8igObject` | function | alchemy/alchemy_1169E0 | fold15 |

@@ -708,7 +708,7 @@ extern "C" int ChangeThreadPriority(int id, int priority);
 extern unsigned int D_003F06A8;
 extern "C" void func_0016C540(igStringTable* table);
 extern unsigned int D_003F06B0;
-extern "C" void func_001613B0(igObjectDirEntry* entry, igMetaObject* meta);
+extern "C" void ig_object_dir_entry_set_type_meta(igObjectDirEntry* entry, igMetaObject* meta);
 extern "C" int func_0015E3E0(igMetaObjectList* list, igMetaObject* meta);
 extern "C" int func_0015FAE0(igObject* object);
 extern "C" int fioLseek(int fd, int offset, int whence);
@@ -11738,7 +11738,7 @@ extern "C" void func_001371C0(igArkCore* core, const char* format) {
 }
 
 /* Sets the core's event tracker file name (at most 127 characters; empty for NULL or ""). */
-extern "C" void func_00137230(igArkCore* core, const char* name) {
+extern "C" void ig_ark_core_set_event_tracker_file_name(igArkCore* core, const char* name) {
     if (name && *name) {
         strncpy(core->_eventTrackerFileName, name, 0x7F);
         core->_eventTrackerFileName[0x7F] = 0;
@@ -11749,7 +11749,7 @@ extern "C" void func_00137230(igArkCore* core, const char* name) {
 
 /* Sets the core's system pool event tracker file name (at most 127 characters; empty for NULL or
    ""). */
-extern "C" void func_00137280(igArkCore* core, const char* name) {
+extern "C" void ig_ark_core_set_system_pool_event_tracker_file_name(igArkCore* core, const char* name) {
     if (name && *name) {
         strncpy(core->_systemPoolEventTrackerFileName, name, 0x7F);
         core->_systemPoolEventTrackerFileName[0x7F] = 0;
@@ -11759,7 +11759,7 @@ extern "C" void func_00137280(igArkCore* core, const char* name) {
 }
 
 /* Sets the core's symbols file name (at most 127 characters; empty for NULL). */
-extern "C" void func_001372D0(igArkCore* core, const char* name) {
+extern "C" void ig_ark_core_set_symbols_file_name(igArkCore* core, const char* name) {
     if (name) {
         strncpy(core->_symbolsFileName, name, 0x7F);
         core->_symbolsFileName[0x7F] = 0;
@@ -13339,7 +13339,7 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
             return -1;
         }
     }
-    /* the game tests object again here and before func_001613B0 */
+    /* the game tests object again here and before ig_object_dir_entry_set_type_meta */
     if (object) {
         object->vfunc44();
         if (ig_object_is_of_type(dir, igIGBFile::_Meta)) {
@@ -13363,7 +13363,7 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
     entry->_refType = igDirEntry::kObjectRef;
     entry->setRef(object);
     if (object) {
-        func_001613B0(entry, object->getMeta());
+        ig_object_dir_entry_set_type_meta(entry, object->getMeta());
     }
     return index;
 }
@@ -15697,7 +15697,7 @@ void igFile::vfunc98(char c) {
 }
 
 /* Sets the file's open mode. */
-extern "C" void func_00145F90(igFile* file, igFile::OpenMode mode) {
+extern "C" void ig_file_set_open_mode(igFile* file, igFile::OpenMode mode) {
     file->_openMode = mode;
 }
 
@@ -15900,7 +15900,7 @@ extern "C" igResult func_00146B20(igIGBFile* file, const char* name) {
         return D_0042B278;
     }
     func_00146A20(file);
-    func_00145F90(file->_file, igFile::kWriteBinary);
+    ig_file_set_open_mode(file->_file, igFile::kWriteBinary);
     return D_0042B270;
 }
 
@@ -16472,7 +16472,7 @@ extern "C" igResult ig_igb_file_open_for_read(igIGBFile* file, const char* name)
         return D_0042B278;
     }
     func_00146A20(file);
-    func_00145F90(file->_file, igFile::kReadBinary);
+    ig_file_set_open_mode(file->_file, igFile::kReadBinary);
     return D_0042B270;
 }
 
@@ -18945,7 +18945,7 @@ igResult igMemoryDictionary::vfunc80(int capacity) {
 }
 
 /* Sets the memory entry's element type and its index in the type list D_00470AE8. */
-extern "C" void func_00150E90(igMemoryDirEntry* entry, igMetaField* type) {
+extern "C" void ig_memory_dir_entry_set_mem_type(igMemoryDirEntry* entry, igMetaField* type) {
     entry->_memType = type;
     if (type) {
         int i;
@@ -23706,7 +23706,7 @@ void igObjectDirEntry::vfunc68(igObject* object) {
 
 extern "C" char D_00426D68[];
 /* Sets the object entry's type meta and its type name (D_00426D68 for none). */
-extern "C" void func_001613B0(igObjectDirEntry* entry, igMetaObject* meta) {
+extern "C" void ig_object_dir_entry_set_type_meta(igObjectDirEntry* entry, igMetaObject* meta) {
     entry->_typeMeta = meta;
     if (meta) {
         entry->_typeMetaName = meta->_name._string;
@@ -23736,14 +23736,14 @@ void igObjectDirEntry::vfunc90(igIGBFile* file) {
     file->vfunc60(place + size);
 }
 
-/* Hands the entry the meta object of its object's write proxy (func_001613B0), when the object's
+/* Hands the entry the meta object of its object's write proxy (ig_object_dir_entry_set_type_meta), when the object's
    class has one. */
 void igObjectDirEntry::vfunc88(igIGBFile* file) {
     igObject* object = (igObject*)_ref;
     if (object != NULL) {
         igMetaObject* (*proxy)() = object->getMeta()->_writeProxy;
         if (proxy != NULL) {
-            func_001613B0(this, proxy());
+            ig_object_dir_entry_set_type_meta(this, proxy());
         }
     }
 }

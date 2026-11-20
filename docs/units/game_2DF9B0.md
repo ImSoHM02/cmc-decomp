@@ -33,6 +33,7 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `UnkOptions`, `UnkSettings`.
+- [`game/board.h`](../../include/game/board.h): `UnkBoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 
@@ -42,10 +43,8 @@ Declared in the C file (most live in the shared data sections, so other units us
 |---|---|---|
 | `g_pads` | `0x486550` | (no comment yet) |
 | `g_pad` | `0x486810` | (no comment yet) |
-| `g_side_bonus` | `0x492458` | (no comment yet) |
 | `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
 | `g_script_file_copy` | `0x4FE900` | (no comment yet) |
-| `g_selected_actor` | `0x4FE966` | (no comment yet) |
 
 Not named yet (11): `D_00492459`, `D_0049245A`, `D_0049245B`, `D_0049245C`, `D_0049245D`, `D_0049245E`, `D_0049245F`, `D_004FEAA8`, `jtbl_00415DF0`, `jtbl_00415E00`, `jtbl_004410D0`.
 
@@ -225,7 +224,7 @@ Listed in `jtbl_004410D0`.
 
 `0x2E0630`, 160 bytes, C.
 
-Makes g_selected_actor the current actor (D_00503230.current) and jumps when bit 0 of its card byte 0x11 is set.
+Makes g_board_marker.selectedActor the current actor (D_00503230.current) and jumps when bit 0 of its card byte 0x11 is set.
 
 Listed in `jtbl_004410D0`.
 

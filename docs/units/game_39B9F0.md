@@ -25,7 +25,7 @@ The functions that other units call, most callers first (the first 15 of 22). Fu
 | [`func_003A3C30`](#func_003a3c30) | 1 (game_2BB7A0) | Shows the board highlights and actor alphas for script_op_415300_8 (game_2BB7A0), with func_003A3680's geometry; not read yet. |
 | [`func_003A4260`](#func_003a4260) | 1 (game_2BB7A0) | Clears what func_003A3C30 shows (highlights, alphas) for script_op_415300_8, testing actor_can_pay_cost; not read yet. |
 | [`byte_rect_contains`](#byte_rect_contains) | 1 (game_3239B0) | True when (x, y) lies inside the rectangle, edges included. |
-| [`hit_area_load_actor`](#hit_area_load_actor) | 1 (game_3AC190) | Loads hit area `save` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives it the area's hit points and keeps maxHp (at least 0) in its 0x13E. |
+| [`hit_area_load_actor`](#hit_area_load_actor) | 1 (game_3AC190) | Loads hit area `area` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives it the area's value as hit points and keeps maxValue (at least 0) in its 0x13E. |
 | [`hit_area_store_actor`](#hit_area_store_actor) | 1 (game_3AC190) | Stores the stand-in actor's hit points (D_00502EE0, the info of g_board_actors[30]) back in the hit area. |
 | [`hit_area_list_clear`](#hit_area_list_clear) | 1 (game_3AC190) | Clears a new 0x108-byte hit area list (script_op_hit_areas_init) and returns it. |
 | [`hit_area_list_delete`](#hit_area_list_delete) | 1 (game_3AC190) | The hit area list's deleting destructor written out: deletes the 64 areas (hit_area_delete), then the list when flags > 0. |
@@ -46,7 +46,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkBattleCardBits` | 0xA | UnkBattleCard with that word (battle_card_set_level). |
 | `UnkHitArea` | 0x32 | The object hit_area_init builds: a rectangle, two more halfwords and a six-by-six grid of cell ids (hit_grid_test_point tests a point against it). Despite the name it is not an item of g_hit_areas; hit_area_list_clear takes this type but clears 0x108 bytes, the size of the list g_hit_areas. |
 | `UnkByteRect` | 0x14 | A rectangle of four bytes at 0x10 (byte_rect_contains tests a point against it). |
-| `UnkActorSave` | 0x8 | A hit area of g_hit_areas as hit_area_load_actor and hit_area_store_actor see it: its hit points. |
 | `UnkBits05221` | 0x1 | (no comment yet) |
 | `UnkMenuFlags` | 0x1 | A flag byte with a three-bit step (view of D_00505222, as game_378090's). |
 | `UnkBits5Top` | 0x1 | A byte whose top three bits pick a sound (D_00493372). |
@@ -76,7 +75,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_pad_held` | `0x486650` | (no comment yet) |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
-| `g_cursor_cell_y` | `0x4FE922` | (no comment yet) |
 | `g_item_pick_id` | `0x504054` | (no comment yet) |
 
 Not named yet (19): `D_00424390`, `D_00486652`, `D_0048FF78`, `D_0048FF7B`, `D_0048FFE9`, `D_0048FFEC`, `D_0048FFF3`, `D_0048FFF6`, `D_00493372`, `D_005002F0`, `D_00500530`, `D_00502DB0`, `D_00502EE0`, `D_0050409A`, `D_0050409E`, `D_00505200`, `D_00505221`, `jtbl_00424320`, `jtbl_004243C0`.
@@ -269,7 +267,7 @@ Listed in `jtbl_00424320`.
 
 ### `script_op_set_attacker_card`
 
-`0x39D8E0`, 272 bytes, guarded (49.3%).
+`0x39D8E0`, 272 bytes, guarded (55.3%).
 
 Script opcode: makes D_005002F0 (g_board_actors[11]) the attacker with card D_0050409A at level 1 (the card script_op_attack_test_menu picks), its value from actor_element_variant_id in register 1. Returns 1.
 
@@ -419,7 +417,7 @@ Called from 1 function in other units (game_3239B0).
 
 `0x3A4A80`, 96 bytes, guarded (95.4%).
 
-Loads hit area `save` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives it the area's hit points and keeps maxHp (at least 0) in its 0x13E.
+Loads hit area `area` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives it the area's value as hit points and keeps maxValue (at least 0) in its 0x13E.
 
 Called from 1 function in other units (game_3AC190). Calls in other units [`actor_reset`](game_32B1C0.md#actor_reset).
 
@@ -589,3 +587,4 @@ Other sections that name its functions (most functions first):
 - [7.4 The board](../game-engine.md#74-the-board): 3 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

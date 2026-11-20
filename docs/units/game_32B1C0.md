@@ -55,7 +55,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
-| `g_selected_actor` | `0x4FE966` | (no comment yet) |
 | `g_attack_streak` | `0x503240` | (no comment yet) |
 
 Not named yet (5): `D_004372F8`, `D_00493378`, `D_0049337C`, `D_004FEC70`, `D_005050B8`.
@@ -276,7 +275,7 @@ Called from 8 functions in other units (game_2CB350, game_2D9980, game_2DF9B0, g
 
 `0x32DFD0`, 32 bytes, C.
 
-Makes the selected actor (g_selected_actor) the current one.
+Makes the selected actor (g_board_marker.selectedActor) the current one.
 
 Called from 1 function in other units (game_2CF6A0).
 

@@ -1898,7 +1898,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_weigh_walk_criteria);
  * sets up its card effect with ai_choose_effect_targets); a met list 1 is cleared and returns 0x8000 or
  * 0xC000 + actor as modeB's bits 6-7 say (0x80, 0xC0; script_op_ai_turn records action 5 or 6 for them). Otherwise it
  * rates each actor's card effect into its criterion 52 (scores[actor][52], the effect pair of the
- * 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_effect) with bit 7 of its
+ * 0xDC0 record) and returns 0: an actor that can use it (actor_can_use_card_effect) with bit 7 of its
  * AISettings level gets its range shown (board_effect_range_show), its targets listed into
  * D_004933B0 (actor_card_effect_list_targets; a card that reads game flag 0x456 is tried with the
  * flag set and clear when func_00395040 gives 70 or more) and the rating of ai_rate_damage_effect

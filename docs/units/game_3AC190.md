@@ -14,7 +14,7 @@ The functions that other units call, most callers first. Functions reached only 
 
 | Function | Callers outside | Comment |
 |---|---|---|
-| [`func_003AE940`](#func_003ae940) | 1 (game_2C3500) | Board cursor step (asm only, called by script_op_board_cursor): reads the pad and the cursor cell g_cursor_cell_x/g_cursor_cell_y and sets g_selected_actor; not worked out further. |
+| [`func_003AE940`](#func_003ae940) | 1 (game_2C3500) | Board cursor step (asm only, called by script_op_board_cursor): reads the pad and the cursor cell g_board_marker.cell and sets g_board_marker.selectedActor; not worked out further. |
 | [`board_marker_step`](#board_marker_step) | 1 (game_2C3500) | Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3). |
 | [`ray_probe_create`](#ray_probe_create) | 1 (game_2B2C00) | Creates the 0xB0-byte ray probe game_init stores in g_ray_probe, with its igRay, igAABox, igIntersectTraversal and igProbe (asm only). |
 | [`func_003B0DD0`](#func_003b0dd0) | 1 (game_3A63C0) | Runs func_003B0460 over node with a context whose word 0xC is arg1; returns node. |
@@ -62,8 +62,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_target_turn_angles` | `0x4245F0` | (no comment yet) |
 | `g_cell_bonus` | `0x4917D8` | (no comment yet) |
 | `g_side_bonus` | `0x492458` | (no comment yet) |
-| `g_selected_actor` | `0x4FE966` | (no comment yet) |
-| `g_board_marker_flags` | `0x4FE96A` | (no comment yet) |
 | `g_current_actor` | `0x50323B` | (no comment yet) |
 | `g_hit_waits` | `0x5053B0` | (no comment yet) |
 | `g_hit_waits_active` | `0x5055B0` | (no comment yet) |
@@ -413,7 +411,7 @@ Listed in `jtbl_00424610`. Calls in other units [`stage_find_id`](game_2AB7A0.md
 
 `0x3AE940`, 736 bytes, asm.
 
-Board cursor step (asm only, called by script_op_board_cursor): reads the pad and the cursor cell g_cursor_cell_x/g_cursor_cell_y and sets g_selected_actor; not worked out further.
+Board cursor step (asm only, called by script_op_board_cursor): reads the pad and the cursor cell g_board_marker.cell and sets g_board_marker.selectedActor; not worked out further.
 
 Called from 1 function in other units (game_2C3500).
 
@@ -437,7 +435,7 @@ Listed in `g_script_ops`.
 
 `0x3AF840`, 688 bytes, C.
 
-Script opcode: in board camera modes 11 and 12 saves the camera (cam_pose_copy), tilts it by 10 degrees and moves it to distance 120 or 170 over 30 frames, plays sound 10 and sets bit 0x10 of g_board_marker_flags; nothing when that bit is already set.
+Script opcode: in board camera modes 11 and 12 saves the camera (cam_pose_copy), tilts it by 10 degrees and moves it to distance 120 or 170 over 30 frames, plays sound 10 and sets bit 0x10 of g_board_marker.flags; nothing when that bit is already set.
 
 Listed in `jtbl_00424640`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_set_distance`](game_2AFC10.md#cam_set_distance), [`cam_pose_copy`](game_2B2C00.md#cam_pose_copy), [`snd_channel_play_scaled`](game_2FC0B0.md#snd_channel_play_scaled), [`camera_set_state`](game_36DCC0.md#camera_set_state).
 
@@ -445,7 +443,7 @@ Listed in `jtbl_00424640`. Calls in other units [`xform_get_angles`](game_2AFC10
 
 `0x3AFAF0`, 288 bytes, C.
 
-Script opcode: when bit 0x10 of g_board_marker_flags is set, moves the camera back to the saved pose and distance over 12 frames and clears the bit.
+Script opcode: when bit 0x10 of g_board_marker.flags is set, moves the camera back to the saved pose and distance over 12 frames and clears the bit.
 
 Listed in `jtbl_00424640`. Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles), [`cam_set_distance`](game_2AFC10.md#cam_set_distance).
 
@@ -453,7 +451,7 @@ Listed in `jtbl_00424640`. Calls in other units [`xform_get_angles`](game_2AFC10
 
 `0x3AFC10`, 32 bytes, C.
 
-Script opcode: clears bit 0x10 of g_board_marker_flags, so script_op_cam_restore does nothing.
+Script opcode: clears bit 0x10 of g_board_marker.flags, so script_op_cam_restore does nothing.
 
 Listed in `jtbl_00424640`.
 

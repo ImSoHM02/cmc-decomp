@@ -68,9 +68,9 @@ public:
     char _unknown8C[0x80]; /* 0x8C a format string, set by func_001370E0, which points D_003F0018 (igEventTracker::vfunc90's first format) at it */ /* hand: alch266 */
     char _unknown10C[0x80]; /* 0x10C a format string, set by func_00137150 (D_003F0020) */ /* hand: alch266 */
     char _unknown18C[0x80]; /* 0x18C a format string, set by func_001371C0 (D_003F0028) */ /* hand: alch266 */
-    char _eventTrackerFileName[0x80]; /* 0x20C registry "eventTrackerFileName" (func_00157810), set by func_00137230 */ /* hand: alch244 */
-    char _systemPoolEventTrackerFileName[0x80]; /* 0x28C registry "systemPoolEventTrackerFileName", set by func_00137280 */ /* hand: alch244 */
-    char _symbolsFileName[0x80]; /* 0x30C registry "symbolsFileName", set by func_001372D0 */ /* hand: alch244 */
+    char _eventTrackerFileName[0x80]; /* 0x20C registry "eventTrackerFileName" (func_00157810), set by ig_ark_core_set_event_tracker_file_name */ /* hand: alch244 */
+    char _systemPoolEventTrackerFileName[0x80]; /* 0x28C registry "systemPoolEventTrackerFileName", set by ig_ark_core_set_system_pool_event_tracker_file_name */ /* hand: alch244 */
+    char _symbolsFileName[0x80]; /* 0x30C registry "symbolsFileName", set by ig_ark_core_set_symbols_file_name */ /* hand: alch244 */
     int _unknown38C; /* 0x38C registry "stringPoolStatisticsLevel" (func_00135790) */ /* hand: alch244, alch400 */
     int _vTablePointerOffset; /* 0x390 where an instance keeps its vtable pointer */
     igStringRef _unknown394; /* 0x394 a counted string: read by func_00135570, set lazily by func_00135590, cleared by func_00134F50, emptied by func_00135FF0 */ /* hand: alch72, alch438 */

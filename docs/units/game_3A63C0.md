@@ -48,9 +48,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_cell_id_choices` | `0x424580` | (no comment yet) |
 | `g_scene` | `0x486518` | (no comment yet) |
 | `g_snd_queue_count` | `0x49BD87` | A ring of 64 queued commands (g_snd_queue to g_snd_queue_current): count and read pointer. (from `src/game/game_2F9AF0.c`) |
-| `g_cursor_cell_x` | `0x4FE920` | The board cell the script works on (x, y). (from `src/game/game_2C3500.c`) |
-| `g_cursor_cell_y` | `0x4FE922` | (no comment yet) |
-| `g_selected_actor` | `0x4FE966` | (no comment yet) |
 
 Not named yet (11): `D_00423AC2`, `D_0048FF26`, `D_004933B0`, `D_004934C0`, `D_004934E2`, `D_0049C030`, `D_004FE112`, `D_004FE116`, `D_004FE120`, `D_00500E30`, `D_005055C0`.
 
@@ -310,7 +307,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 `0x3A9300`, 368 bytes, C.
 
-Script opcode: walks the actors from g_actor_set.menu.index (op[0] == 0: from 0, up to 0x20) and stops at the first live one whose card has unk18 0x10 or unk1C 1, keeping its index in g_selected_actor (operand size 3); each other live actor goes through actor_effect_tick. With none left, jumps by the s16 offset in op[1..2] + 1. menu.unk12 (D_004934E2) is cleared for each actor.
+Script opcode: walks the actors from g_actor_set.menu.index (op[0] == 0: from 0, up to 0x20) and stops at the first live one whose card has unk18 0x10 or unk1C 1, keeping its index in g_board_marker.selectedActor (operand size 3); each other live actor goes through actor_effect_tick. With none left, jumps by the s16 offset in op[1..2] + 1. menu.unk12 (D_004934E2) is cleared for each actor.
 
 Listed in `jtbl_004243C0`. Calls in other units [`actor_effect_tick`](game_38C400.md#actor_effect_tick).
 
@@ -356,7 +353,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 `0x3A9A30`, 400 bytes, guarded (93.9%).
 
-Script opcode: jumps by op[0..1] when the cursor cell (g_cursor_cell_x, g_cursor_cell_y) has flag 0x40 and no live actor stands on it; otherwise jumps by op[2..3] past the first offset.
+Script opcode: jumps by op[0..1] when the cursor cell g_board_marker.cell has flag 0x40 and no live actor stands on it; otherwise jumps by op[2..3] past the first offset.
 
 Listed in `jtbl_004243C0`.
 
@@ -380,7 +377,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 `0x3A9E90`, 560 bytes, C.
 
-Script opcode: when board_cursor_hit_test holds, jumps by the operand's first offset if the target actor (g_selected_actor) belongs to another owner than the current one, is not card 0x115 and stands on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2.
+Script opcode: when board_cursor_hit_test holds, jumps by the operand's first offset if the target actor (g_board_marker.selectedActor) belongs to another owner than the current one, is not card 0x115 and stands on a cell with flag 0x40 (counting D_004934E2 up); otherwise jumps by the second offset + 2.
 
 Listed in `jtbl_004243C0`. Calls in other units [`board_cursor_hit_test`](game_3239B0.md#board_cursor_hit_test).
 
@@ -412,7 +409,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 `0x3AA550`, 160 bytes, C.
 
-Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (g_cursor_cell_x, g_cursor_cell_y), else jumps by it.
+Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (g_board_marker.cell.x, g_board_marker.cell.z), else jumps by it.
 
 Listed in `jtbl_004243C0`. Calls in other units [`board_cell_solid_at`](game_3654B0.md#board_cell_solid_at).
 

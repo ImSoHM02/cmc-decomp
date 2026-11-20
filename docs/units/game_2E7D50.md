@@ -65,8 +65,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_script_saved` | `0x492460` | (no comment yet) |
 | `g_battle_state_copies` | `0x493350` | (no comment yet) |
 | `g_script_vars` | `0x4935B0` | The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them; a variable can stand for an operand when the opcode's indirect bit is set). (from `include/game/script.h`) |
-| `g_cursor_cell_x` | `0x4FE920` | The board cell the script works on (x, y). (from `src/game/game_2C3500.c`) |
-| `g_cursor_cell_y` | `0x4FE922` | (no comment yet) |
 
 Not named yet (33): `D_00486652`, `D_00486672`, `D_00486676`, `D_00486678`, `D_004867AA`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `D_00486818`, `D_0048FF2A`, `D_0048FF38`, `D_0048FF4E`, `D_0048FF78`, `D_004900B8`, `D_00490180`, `D_00490728`, `D_00490CE8`, `D_00493358`, `D_00493380`, `D_004933B0`, `D_0049B948`, `D_0049B950`, `D_0049BAF8`, `D_0049BB38`, `D_0049BB40`, `D_0049BB48`, `D_0049BB50`, `D_005099D0`, `D_0050A25C`, `D_0050A260`, `jtbl_00415F00`, `jtbl_00415F10`, `jtbl_00415F80`.
 

@@ -442,7 +442,7 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    on main comes back from a branch that still has it; a row whose old name is gone (no symbol,
    no word of code) and whose new name is in place counts as applied, and neither blocks nor is
    blocked by another row giving the same new name (tools4: the review row
-   `actor_can_use_effect` -> `actor_can_use_card_effect` beside bigname1's `func_003919D0` row).
+   `actor_can_use_effect` -> `actor_can_use_card_effect` beside bigname1's `actor_can_use_card_effect` row).
    Two live old names given one new name are still refused. `--apply` prints `stale:` lines apart from
    `refused:` ones, so the merge's `grep ^refused` shows only rows that need a fix.
 2. `python tools/rename.py --apply [--lane L] [--skip-units U,U] [--dry-run]` replaces the old

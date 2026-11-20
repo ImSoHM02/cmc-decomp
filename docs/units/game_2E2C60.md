@@ -39,7 +39,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_pad_held` | `0x486650` | (no comment yet) |
-| `g_selected_actor` | `0x4FE966` | (no comment yet) |
 | `g_battle_ai` | `0x5097B0` | (no comment yet) |
 | `g_ai_order_count` | `0x509842` | (no comment yet) |
 
