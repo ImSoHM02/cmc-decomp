@@ -15802,6 +15802,10 @@ extern "C" const char* func_00146270() {
     return (*func_00145DC0())->_string;
 }
 
+/* Takes the next directory from a comma-separated search list: copies the text up to the comma
+   into buffer and moves *search past it (NULL after the last one). "." becomes the empty path;
+   any other gets a trailing '/' unless it ends in '/' or '\\'. False when the list is empty or
+   the name does not fit in size - 2 bytes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001462A0);
 
 /* Sets the complete file name (a counted string) and returns name. */
@@ -25823,6 +25827,11 @@ extern "C" const char* func_00167980(igRegistry* registry, int section) {
     return text == NULL ? D_003F0408 : text;
 }
 
+/* Handles a registry file's '#' line: for `# include "name"` or `# include <name>` (sscanf on
+   D_0042B0E0, matching quotes or angle brackets) it reads that file into a new igRegistry
+   (func_00165840), first in the including file's folder (func_0016B180) and then with an empty
+   base, and merges it into registry (func_00165CD0, with overwrite). Includes nest at most 12
+   deep (D_00470B20); other lines are ignored. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001679D0);
 
 extern "C" int func_00167ED0(int level, const char* format, va_list args);
@@ -27376,6 +27385,9 @@ extern "C" const char* func_0016C770(igStringTable* table, int offset) {
     return string;
 }
 
+/* Adds string to the string table and returns its offset: appends the text with its NUL to the
+   character list (0x10), which doubles when it must grow, and enters it in the hash (slot 0x58)
+   when the hash list (0x14) is not empty. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C7D0);
 
 extern "C" int func_0016C8F0(igStringTable* table, const char* string);
@@ -31859,8 +31871,12 @@ unsigned int igStandardQueue::getMaxCapacity() {
     return _maxCapacity;
 }
 
+/* Constructor of a small object whose only setup is its vtable D_0045E850 at 0x0; returns the
+   object. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185920);
 
+/* That object's destructor: puts back the vtable D_0045E850 and frees the object when the delete
+   flag is positive. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185940);
 
 extern "C" void* D_00470B70[];
