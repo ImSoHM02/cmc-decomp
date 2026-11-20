@@ -12209,6 +12209,8 @@ extern "C" void func_00204AB0(igNode* node, igCommonTraversal* traversal) {
 }
 
 
+/* Sets or clears flag bit index (0..7) of the byte at 0x40 of the unnamed node; a larger index
+   does nothing. */
 extern "C" void func_00204B50(char* object, int index, int on) {
     if (index < 8) {
         if (on) {
@@ -12220,6 +12222,7 @@ extern "C" void func_00204B50(char* object, int index, int on) {
 }
 
 
+/* Returns flag bit index (0..7) of the byte at 0x40 of the unnamed node, 0 for a larger index. */
 extern "C" unsigned char func_00204BB0(char* object, int index) {
     if (index >= 8) {
         return 0;
@@ -12227,6 +12230,7 @@ extern "C" unsigned char func_00204BB0(char* object, int index) {
     return *(unsigned char*)(object + 0x40) & (1 << index);
 }
 
+/* Returns the whole flag byte at 0x40 of the unnamed node. */
 extern "C" int func_00204BE0(char* object) {
     return *(unsigned char*)(object + 0x40);
 }
@@ -12348,6 +12352,8 @@ extern "C" int func_00205670(igCommonTraversal* traversal, igGeometry* geometry)
    slot 0x9C (alch255); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205700);
 
+/* Class-registration callback of igCommonTraversal: gives the new class its slot in the common
+   function list D_00473CB0 (func_00207370). */
 void func_00207360(igMetaObject* meta) {
     func_00207370(D_00473CB0, meta);
 }
@@ -12365,6 +12371,8 @@ void igCommonTraversal::vfunc20(int arg) {
     }
 }
 
+/* Module start for igCommonTraversal: makes the common function list D_00473CB0 and registers
+   the attribute classes its node functions use. */
 extern "C" void func_002076C0() {
     D_00473CB0 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
     igAttr::registerClass();
@@ -12376,6 +12384,7 @@ extern "C" void func_002076C0() {
     igVertexBlendMatrixListAttr::registerClass();
 }
 
+/* Module end for igCommonTraversal: releases the common function list D_00473CB0. */
 void func_00207720() {
     if (D_00473CB0) {
         igObjectRef::release(D_00473CB0);
@@ -12417,6 +12426,7 @@ void igCommonTraversal::vfunc74() {
 
 extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src);
 
+/* Sets the traversal's view matrix and its inverse. */
 extern "C" void func_00207860(igCommonTraversal* traversal, const igMatrix44f* viewMat) {
     func_001D9F90(&traversal->_viewMat, viewMat);
     func_001DB2E0(&traversal->_viewMatInv, viewMat);
@@ -12911,6 +12921,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00208A10);
 
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
 
+/* Traverses the transform's children as a plain group (func_0022ED40), then pops the matrix
+   attribute its target pushed (model-view for 0, texture matrix unit target - 9 for 9..16, else
+   vertex blend matrix target - 1); returns the traversal's result. */
 extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
     int result;
     igAttrStackManager* manager = traversal->_attrStack._ptr; /* hand: ctor2, the held pointer read directly: operator T*() moves manager from s2 to s0 */
@@ -12953,6 +12966,7 @@ extern "C" int func_00209080(igObject* unused, igTransform* transform, igCommonT
     return 0;
 }
 
+/* igCommonTraversal's function for igActor: runs the actor's slot 0x8C. */
 extern "C" int func_002091E0(igTraversal* traversal, igObject* object) {
     return ((igActor*)object)->vfunc8C((igCommonTraversal*)traversal);
 }
@@ -13019,16 +13033,20 @@ int igActor::vfunc8C(igCommonTraversal* traversal) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc8C__7igActorFP17igCommonTraversal);
 #endif
 
+/* Drops the last entry of the traversal's bone palette, blend palette and blend palette length
+   lists, undoing an actor's push. */
 extern "C" void func_00209470(int unused, igCommonTraversal* traversal) {
     func_0013AA20(traversal->_boneMatrixPaletteList, traversal->_boneMatrixPaletteList->_count - 1);
     func_0013AA20(traversal->_blendMatrixPaletteList, traversal->_blendMatrixPaletteList->_count - 1);
     func_0013AA20(traversal->_blendMatrixPaletteLengths, traversal->_blendMatrixPaletteLengths->_count - 1);
 }
 
+/* Returns the word value points at (out-of-line inline accessor). */
 extern "C" int func_002094C0(int* value) {
     return *value;
 }
 
+/* Returns the word value points at (out-of-line inline accessor). */
 extern "C" int func_002094D0(int* value) {
     return *value;
 }
@@ -13070,6 +13088,8 @@ struct UnkWorldTransform : public igTransform {
 };
 extern "C" void func_0021E930(UnkWorldTransform* node, igCommonTraversal* traversal, igMatrix44f* matrix, long time);
 
+/* Hands the node the current model-view matrix (identity when the stack is empty) and the
+   traversal's time (func_0021E930); returns 0. */
 extern "C" int func_00209660(igCommonTraversal* traversal, igNode* node) {
     igAttrStackManager* manager = traversal->_attrStack._ptr;
     igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igModelViewMatrixAttr::_Meta->_id]];
@@ -13085,6 +13105,8 @@ extern "C" int func_00209660(igCommonTraversal* traversal, igNode* node) {
     return 0;
 }
 
+/* Pushes the transform's matrix for its target (func_00208A10) and copies the pushed matrix into
+   the node's field at D_00473030's offset. */
 extern "C" void func_00209740(igObject* a, igObject* b) {
     igCommonTraversal* traversal = (igCommonTraversal*)a;
     igObject* result = func_00208A10(b, traversal);
@@ -13488,6 +13510,8 @@ extern "C" int func_0020A490(igCommonTraversal* traversal, igShader* shader) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020A490);
 #endif
 
+/* igCommonTraversal's transform step: pushes the transform's matrix for its target
+   (func_00208A10), then traverses the children and pops it (func_00209080). */
 extern "C" void func_0020A800(igObject* a, igObject* b) {
     func_00209080(func_00208A10(b, a), (igTransform*)b, (igCommonTraversal*)a);
 }
@@ -13610,6 +13634,8 @@ extern "C" int func_0020AB40(igCommonTraversal* traversal, UnkLodGroup* lod) {
     return 0;
 }
 
+/* igCommonTraversal's function for the unnamed node that func_00204AB0 draws: pushes the matrix
+   optimization state as an override and runs func_00204AB0 on the node. */
 extern "C" int func_0020AC60(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
     igNode* node = (igNode*)o;
@@ -13619,6 +13645,8 @@ extern "C" int func_0020AC60(igTraversal* t, igObject* o) {
     return 0;
 }
 
+/* igCommonTraversal's function for the D_00473560 node: pushes the matrix optimization state and
+   runs func_00205700 on the node. */
 extern "C" int func_0020ACC0(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
     igNode* node = (igNode*)o;
@@ -13680,6 +13708,8 @@ extern "C" int func_0020AD20(igCommonTraversal* traversal, igMultiTextureShader*
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020AD20);
 #endif
 
+/* igCommonTraversal's function for igPlanarShadowShader: pushes the matrix optimization state
+   and draws the shader with its shadows (func_00223150). */
 extern "C" int func_0020B110(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
     igPlanarShadowShader* shader = (igPlanarShadowShader*)o;
@@ -13689,6 +13719,8 @@ extern "C" int func_0020B110(igTraversal* t, igObject* o) {
     return 0;
 }
 
+/* igCommonTraversal's function for the texture projector node: sets it up and updates it
+   (func_00224A60); returns 0. */
 extern "C" int func_0020B170(igObject* a, igObject* b) {
     func_00224A60((UnkTransformNode*)b, a);
     return 0;
@@ -13710,6 +13742,7 @@ extern "C" int func_0020B1A0(igCommonTraversal* traversal, UnkProjectorNode* nod
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B1A0);
 #endif
 
+/* Runs func_0020FF70 on the node with the traversal; returns 0. */
 extern "C" int func_0020B310(igObject* a, igObject* b) {
     func_0020FF70(b, a);
     return 0;
@@ -13815,12 +13848,16 @@ extern "C" int func_0020B5F0(igTraversal* t, igObject* o) {
 void igShader2::vfunc94(igTraversal* traversal) {
 }
 
+/* igCompileTraversal's environment-map step with mode 0: the shader's slot 0xB0, then slot 0xA8
+   with the traversal; returns 0. */
 extern "C" int func_0020B700(igCompileTraversal* traversal, igEnvironmentMapShader2* shader) {
     shader->vfuncB0(0);
     shader->vfuncA8(traversal);
     return 0;
 }
 
+/* igCompileTraversal's environment-map step with mode 1: the shader's slot 0xB0, then slot 0xA8
+   with the traversal; returns 0. */
 extern "C" int func_0020B760(igCompileTraversal* traversal, igEnvironmentMapShader2* shader) {
     shader->vfuncB0(1);
     shader->vfuncA8(traversal);
@@ -13919,6 +13956,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020B8F0);
 extern "C" void func_00208140(igCommonTraversal* traversal, const char* name, igNode* graph);
 extern "C" igNode* func_002082C0(igTraversal* traversal, const char* name);
 extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name);
+/* Segment override: when the named override stack for the node's name has a node on top,
+   traverses that node in its place (with an empty entry pushed around it); otherwise traverses
+   the node's children as a plain group. */
 extern "C" int func_0020BA80(igTraversal* traversal, igNode* node) {
     int result;
     igNode* found = func_002084F0(traversal, node->_name._string ? node->_name._string : D_0042F108);
@@ -13946,14 +13986,18 @@ extern "C" int func_0020BB60(igTraversal* traversal, UnkTimedSwitch* node) {
     return func_0022EA60(traversal, child);
 }
 
+/* Class-registration callback of igCompileTraversal: gives the new class its slot in the compile
+   function list D_00473CB8 (func_0020C020). */
 void func_0020BCC0(igMetaObject* meta) {
     func_0020C020(D_00473CB8, meta);
 }
 
+/* Makes igCompileTraversal's function list D_00473CB8 in the module pool. */
 void func_0020BCD0() {
     D_00473CB8 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
 }
 
+/* Releases igCompileTraversal's function list D_00473CB8. */
 void func_0020BD00() {
     if (D_00473CB8) {
         igObjectRef::release(D_00473CB8);
@@ -14025,6 +14069,8 @@ void igCompileTraversal::vfunc24() {
     vfunc74();
 }
 
+/* Fills igCompileTraversal's function for a new class: the common functions first
+   (func_00207370), then the compile versions for the classes it handles itself (alch422). */
 extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta) {
     func_00207370(list, meta);
     if (func_0015DE80(meta, D_00472D58)) {
@@ -14102,6 +14148,8 @@ void igCompileTraversal::vfunc58(igNode* node) {
     igTraversal::vfunc58(node);
 }
 
+/* igCompileTraversal's function for igTransform: pushes the transform's matrix and its compiled-
+   transform record (func_0020C600), then traverses and pops (func_0020CB10). */
 extern "C" int func_0020C5B0(igTraversal* traversal, igNode* node) {
     return func_0020CB10(func_0020C600(node, traversal), (igTransform*)node, (igCommonTraversal*)traversal);
 }
