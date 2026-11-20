@@ -74,8 +74,8 @@ s32 actor_in_attack(UnkActor *actor);
 s32 actor_is_visible(UnkActor *actor);
 s32 func_0032C5C0(void);
 void actors_end_turn(void);
-void func_0032C6C0(s32 arg0);
-s32 func_0032D150(UnkActor *actor, s32 arg1);
+void board_mark_sides_around(s32 arg0);
+s32 battle_attack_side(UnkActor *actor, s32 arg1);
 void actors_init(void);
 void actor_reset(UnkActor *actor);
 u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags);
@@ -398,20 +398,20 @@ void actors_end_turn(void) {
  * (widths 3, 5, 7, ... from the next row) and 2 in the wedge on the other side (widths 1, 3, 5, ...
  * from the row before the actor's). With yaw 0 facing +z, 0 is the wedge in front of the actor and
  * 2 the one behind it (the direction of yaw 0 is not checked here). */
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032C6C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", board_mark_sides_around);
 
-/* Marks the cell kinds round the target (func_0032C6C0) and returns the kind of the attacker's cell,
+/* Marks the cell kinds round the target (board_mark_sides_around) and returns the kind of the attacker's cell,
  * which the attack setup stores as g_attack.flags.side (0, 1 or 2, the scripts jump on it). */
 #ifdef NON_MATCHING
-s32 func_0032D150(UnkActor *actor, s32 arg1) {
+s32 battle_attack_side(UnkActor *actor, s32 arg1) {
     s32 cell;
 
-    func_0032C6C0(arg1);
+    board_mark_sides_around(arg1);
     cell = actor_cell_index(actor);
     return g_board->cells[cell].bits.kind;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", func_0032D150);
+INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", battle_attack_side);
 #endif
 
 /* Clears the actor block (the 32 actors and the globals after them) and resets every actor:

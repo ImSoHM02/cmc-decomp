@@ -39,7 +39,7 @@ extern u16 g_cursor_cell_x;
 extern u16 g_cursor_cell_y;
 extern u8 D_00504128;
 extern u8 D_00504130;
-extern u8 D_005051CC;
+extern u8 g_turn_order_winner;
 extern u8 D_004900B8[];
 extern u8 D_00490CE8[];
 extern u8 g_card_records_backup[];
@@ -142,18 +142,18 @@ s32 script_op_jump_if_player0_first(void) {
 }
 
 /* Script opcode: four-way jump. Game mode flag_get_number(0x445, 2) == 2 takes the offsets at
- * op[4..7], else op[0..3]; within each pair the menu side D_005051CC picks the second. */
+ * op[4..7], else op[0..3]; within each pair the menu side g_turn_order_winner picks the second. */
 s32 script_op_jump4_menu_side(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if ((u16)flag_get_number(0x445, 2) == 2) {
-        if (D_005051CC != 0) {
+        if (g_turn_order_winner != 0) {
             g_script_data.pos += 6;
             g_script_data.pos += (s16)((op[7] << 8) | op[6]);
         } else {
             g_script_data.pos += 4;
             g_script_data.pos += (s16)((op[5] << 8) | op[4]);
         }
-    } else if (D_005051CC != 0) {
+    } else if (g_turn_order_winner != 0) {
         g_script_data.pos += 2;
         g_script_data.pos += (s16)((op[3] << 8) | op[2]);
     } else {

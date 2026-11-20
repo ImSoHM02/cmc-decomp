@@ -65,17 +65,17 @@ extern UnkMenuFlags D_00505222;
 extern UnkBits8 D_00505221;
 extern u8 D_00505386;
 extern char g_side_sub_script[];
-extern u8 D_005051C4;
+extern u8 g_turn_order_page;
 extern Chance g_chance[2];
 extern u8 D_004933B0[];
 extern UnkActor g_board_actors[];
-extern u8 D_005051B0[];
+extern u8 g_turn_order_tiles[];
 extern u8 D_005051C0;
 extern u8 D_005051C1;
 extern u8 D_005051C2;
 extern u8 D_005051C3;
 extern u8 D_005051C5;
-extern f32 D_005051C8;
+extern f32 g_turn_order_cpu_timer;
 extern u8 D_005051CE;
 extern u8 D_005051CF;
 extern s32 (*g_battle_screen_ops[])(MsgBuf *, MsgBuf *, u8 *);
@@ -110,7 +110,7 @@ s32 script_op_actor_menu_skip_flagged(void);
 s32 script_op_attack_set_result_flags(void);
 s32 script_op_battle_screen(void);
 s32 script_op_roll_chances(void);
-s32 script_op_shuffle_init(void);
+s32 script_op_turn_order_init(void);
 void *operator_new(u32 size);
 void battle_side_clear(u8 side);
 void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *arg3);
@@ -146,8 +146,8 @@ s32 script_op_stage_entry_jump(void);
 s32 script_op_stage_entry_jump_if_flag(void);
 s32 script_op_stage_entry_set(void);
 s32 script_op_stage_page_jump(void);
-s32 script_op_shuffle_page_next(void);
-s32 script_op_shuffle_page_set(void);
+s32 script_op_turn_order_page_next(void);
+s32 script_op_turn_order_page_set(void);
 }
 
 /* Per-frame actor step (from actors_update): when the actor has a target cell (unk124) other
@@ -1224,42 +1224,42 @@ s32 script_op_roll_chances(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_roll_chances);
 #endif
 
-/* Starts the turn-order game: the eight tiles at D_005051B0, numbered 0-7, shuffled by 30 swaps
- * with the first one, the state bytes D_005051C0-D_005051CF reset (cursors 0 and 7, D_005051C8 =
+/* Starts the turn-order game: the eight tiles at g_turn_order_tiles, numbered 0-7, shuffled by 30 swaps
+ * with the first one, the state bytes D_005051C0-D_005051CF reset (cursors 0 and 7, g_turn_order_cpu_timer =
  * 20.0), and flag 0x4AA set on a 70 percent roll (the computer then picks only numbers below 4).
- * game_34A070 draws the tiles; script_op_4174A0_13 and _16 run the game. */
+ * game_34A070 draws the tiles; script_op_turn_order_pick and _16 run the game. */
 #ifdef NON_MATCHING
-s32 script_op_shuffle_init(void) {
+s32 script_op_turn_order_init(void) {
     s32 i;
-    D_005051B0[0] = 0;
-    D_005051B0[1] = 0;
-    D_005051B0[2] = 1;
-    D_005051B0[3] = 0;
-    D_005051B0[4] = 2;
-    D_005051B0[5] = 0;
-    D_005051B0[6] = 3;
-    D_005051B0[7] = 0;
-    D_005051B0[8] = 4;
-    D_005051B0[9] = 0;
-    D_005051B0[10] = 5;
-    D_005051B0[11] = 0;
-    D_005051B0[12] = 6;
-    D_005051B0[13] = 0;
-    D_005051B0[14] = 7;
-    D_005051B0[15] = 0;
+    g_turn_order_tiles[0] = 0;
+    g_turn_order_tiles[1] = 0;
+    g_turn_order_tiles[2] = 1;
+    g_turn_order_tiles[3] = 0;
+    g_turn_order_tiles[4] = 2;
+    g_turn_order_tiles[5] = 0;
+    g_turn_order_tiles[6] = 3;
+    g_turn_order_tiles[7] = 0;
+    g_turn_order_tiles[8] = 4;
+    g_turn_order_tiles[9] = 0;
+    g_turn_order_tiles[10] = 5;
+    g_turn_order_tiles[11] = 0;
+    g_turn_order_tiles[12] = 6;
+    g_turn_order_tiles[13] = 0;
+    g_turn_order_tiles[14] = 7;
+    g_turn_order_tiles[15] = 0;
     for (i = 0; i < 30; i++) {
-        u8 *p = &D_005051B0[randomBelow(8) * 2];
+        u8 *p = &g_turn_order_tiles[randomBelow(8) * 2];
         u8 v = *p;
-        *p = D_005051B0[0];
-        D_005051B0[0] = v;
+        *p = g_turn_order_tiles[0];
+        g_turn_order_tiles[0] = v;
     }
     D_005051C0 = 0;
     D_005051C1 = 7;
     D_005051C2 = 0;
     D_005051C3 = 0;
-    D_005051C4 = 0;
+    g_turn_order_page = 0;
     D_005051C5 = 5;
-    D_005051C8 = 20.0f;
+    g_turn_order_cpu_timer = 20.0f;
     D_005051CE = 0;
     D_005051CF = 0;
     g_battle_state.vars.bits18A.bit1 = 0;
@@ -1271,39 +1271,39 @@ s32 script_op_shuffle_init(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_shuffle_init);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_turn_order_init);
 #endif
 
 /* Runs the pick of the turn-order game: each side picks one of the eight hidden tiles, and the side
- * whose tile holds the higher number (D_005051B0[2 * tile], 0-7) wins. Returns 0x80 while nothing happens (and on other pages);
+ * whose tile holds the higher number (g_turn_order_tiles[2 * tile], 0-7) wins. Returns 0x80 while nothing happens (and on other pages);
  * a move, a pick or page 0 steps over the operand and returns 1.
- * Page 0 sets the timer D_005051C8 to 30 and moves to page 1.
+ * Page 0 sets the timer g_turn_order_cpu_timer to 30 and moves to page 1.
  * Page 1: pad D_00486652 moves side 0's cursor D_005051C0 round the 4 x 2 grid, cross picks
  * (D_005051C2; not the tile side 1 holds), circle takes the pick back; side 1 does the same with
  * D_005051C1/D_005051C3 on pad D_004867AA when switch 0x445 is 2, else the computer moves its cursor
- * each time the timer D_005051C8 runs out (rand_n, D_005051CE/D_005051CF set at side 0's pick) and,
+ * each time the timer g_turn_order_cpu_timer runs out (rand_n, D_005051CE/D_005051CF set at side 0's pick) and,
  * after D_005051C5 moves, picks; with flag 0x4AA it only stops on a number below 4.
- * When both have picked, D_005051CC and D_005051CD get the winner (side 0 also wins with flag 0x480),
+ * When both have picked, g_turn_order_winner and D_005051CD get the winner (side 0 also wins with flag 0x480),
  * the page moves on and the script jumps by the operand. Moves and picks play snd_channel_play_scaled. */
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_13);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_turn_order_pick);
 
-/* Adds one to D_005051C4 (the page script_op_menu_cursor_frames draws). */
-s32 script_op_shuffle_page_next(void) {
-    D_005051C4 += 1;
+/* Adds one to g_turn_order_page (the page script_op_menu_cursor_frames draws). */
+s32 script_op_turn_order_page_next(void) {
+    g_turn_order_page += 1;
     return 1;
 }
 
-/* Sets D_005051C4 to the operand. */
-s32 script_op_shuffle_page_set(void) {
-    D_005051C4 = g_script_data.code[g_script_data.pos];
+/* Sets g_turn_order_page to the operand. */
+s32 script_op_turn_order_page_set(void) {
+    g_turn_order_page = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
 }
 
-/* The winner of the turn-order game (side D_005051CC) chooses to play first (column D_005051CD 0) or
+/* The winner of the turn-order game (side g_turn_order_winner) chooses to play first (column D_005051CD 0) or
  * second (1); the choice sets bit 0 of g_battle_state.vars.bits18A (D_0048FF6A, the first player)
  * and the script jumps by the operand. Page 0 sets the computer's timer (20) and move count
  * (2 or 3); side 1 is the computer unless switch 0x445 is 2, and it toggles the column until its
  * moves run out and the column matches bit 7 of g_chance. Returns 0x80 while waiting. */
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_16);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_turn_order_choose);
 

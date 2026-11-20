@@ -427,15 +427,15 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_check_end);
 #endif
 
 /* Collects the colour and material attributes under node into the track's attribute lists for
- * func_00330480's tint, walking groups by recursion (an igActor through its pointers 0x2C, 0x0C,
+ * track_apply_tint's tint, walking groups by recursion (an igActor through its pointers 0x2C, 0x0C,
  * 0x0C).
  * An igAttrSet's igColorAttrs and igMaterialAttrs go to list 0x30. An igSimpleShader's igShaderData
  * gives its materials to list 0x34 and its colour attributes to 0x30 or 0x34; a shader data without
  * them gets a new igMaterialAttr and two igColorAttrs in its lists (with an igBlendStateAttr; the
  * list order is set with func_0013AA20), added to 0x30 and 0x34 the same way. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_0032F580);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_collect_tint_attrs);
 
-/* Makes an object's attributes transparent (its caller is func_00330480): with an object at 0x14,
+/* Makes an object's attributes transparent (its caller is track_apply_tint): with an object at 0x14,
  * adds a blend function, a blend state, a depth-write state (when asked) and a cull face to the
  * attribute list at 0xC and calls shaderbuf_set_transparent. Which type owns 0xC and 0x14 is
  * open. Asm only. */
@@ -446,7 +446,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", gfx_attrs_make_transparent);
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", gfx_attrs_undo_transparent);
 
 /* Tints a track's model by its RGBA bytes at 0x40 (0xFF, 0xFF, 0xFF, 0x80 is no tint); returns 0.
- * With a tint and apply set, the first call collects the attributes (func_0032F580 on the first child
+ * With a tint and apply set, the first call collects the attributes (track_collect_tint_attrs on the first child
  * of the attribute set at 0x0C, or on each of the 11 objects at 0xD4 of stage entry 0x2C when its
  * 0xFA is negative) and saves their colours at 0x3C (0x38 of them). Each colour of list 0x30 is set
  * to the saved one times rgb / 255 and alpha / 128 (igColorAttr slot 0x78, materials slot 0x7C);
@@ -455,7 +455,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", gfx_attrs_undo_transparent);
  * An alpha other than 0x80 also makes the attributes transparent (gfx_attrs_make_transparent).
  * Without a tint the transparency is undone (gfx_attrs_undo_transparent) and flag 0x10 set, so
  * track_apply_colors puts the saved colours back. */
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00330480);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", track_apply_tint);
 
 #ifdef NON_MATCHING
 /* Pushes the track's colours to its attributes when flag 0x10 asks for it (and clears the

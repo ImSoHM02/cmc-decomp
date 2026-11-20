@@ -12687,7 +12687,7 @@ extern "C" igNode* func_002084F0(igTraversal* traversal, const char* name) {
 }
 
 /* A view of the group class with meta D_00472980 (traversal-table index 28; its only other
-   user is game func_003147C0); the class name is unknown. */
+   user is game node_tree_clone); the class name is unknown. */
 struct UnkMaskGroup : public igGroup {
     igBitMask* _childMask; /* 0x20 */
 };

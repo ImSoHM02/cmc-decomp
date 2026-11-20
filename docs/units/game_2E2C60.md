@@ -159,9 +159,9 @@ Listed in `g_script_ops`.
 
 `0x2E2FE0`, 368 bytes, C.
 
-Starts an attack: attacker actor code op[0] with attack index op[2], target op[1] with op[3] (0xFF: no counter-attack, mode 2), after clearing both side states (battle_attack_states_reset); the side comes from func_0032D150. Returns 1.
+Starts an attack: attacker actor code op[0] with attack index op[2], target op[1] with op[3] (0xFF: no counter-attack, mode 2), after clearing both side states (battle_attack_states_reset); the side comes from battle_attack_side. Returns 1.
 
-Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_states_reset`](game_3239B0.md#battle_attack_states_reset), [`func_0032D150`](game_32B1C0.md#func_0032d150), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_states_reset`](game_3239B0.md#battle_attack_states_reset), [`battle_attack_side`](game_32B1C0.md#battle_attack_side), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_nop_415E10_1`
 
@@ -227,11 +227,11 @@ Turns the attacker and the target to face each other (battle_attack_face_actors;
 
 Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_face_actors`](game_3239B0.md#battle_attack_face_actors).
 
-### `script_op_415E10_9`
+### `script_op_attack_show_damage`
 
 `0x2E34A0`, 2416 bytes, asm.
 
-A long multi-step attack opcode (g_script_subop): it creates and frees 2D layer units, shows messages (msg_get, battle_obj_set_text), starts animations and reads the pad. Its role is not worked out yet.
+Shows a hit's damage and runs the target's HP down; the step g_script_subop follows a frame counter (D_0049B8D0). The operand picks the damage: the attack state's +0x0A on the attacker, else its +0x06 on the target. Without the hit bit (state 0x14 bit 0) it only steps over the operand. Step 0: keeps the HP (info 0x08) and HP less damage (at least 0), makes twelve 2D layer units at D_0049B8F0 and puts the number over the actor's screen point (camera_node_get_projection, 640 x 448) with a start value D_0049B8E0 by its digit count; func_0031F1A0 draws it each frame with that value, and the number fades out while it goes from 60 to 90. Steps 0xB4-0xBE: the battle object at g_battle_mgr 0x0C moves to that point (battle_obj_move_to) and anim_start runs the HP halfword down to the new value. Step 0xBF: waits for the animation (anim_find_value) or a press of 0x6800, which sets the HP at once; the units are freed and a message (msg_get) shown, returning 0x81 (step 0xC0 does the same once the animation has ended).
 
 Listed in `jtbl_00415E10`. Calls in other units `func_001D9A20` (Alchemy), `func_001DD3F0` (Alchemy), [`func_002AB330`](game_2A7270.md#func_002ab330), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 9 more.
 
@@ -329,7 +329,7 @@ Listed in `jtbl_00415E10`.
 
 Script opcode: runs the attack on each actor of g_attack.order in turn, by sub-op op[0]: 0 starts at the first; 1 takes the next one as the target (op[2..1] jumps when none is left, skips 2 more bytes when actor_is_idle accepts it, returns 0 to stop otherwise); 2 computes the attack of the attacker on it (mode 1 or 2 by which of the two works better); 3 saves the two states for the entry, 4 restores them.
 
-Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_calc`](game_32B1C0.md#battle_attack_calc), [`battle_attack_roll`](game_32B1C0.md#battle_attack_roll), [`func_0032D150`](game_32B1C0.md#func_0032d150), [`actor_is_idle`](game_32B1C0.md#actor_is_idle).
+Listed in `jtbl_00415E10`. Calls in other units [`battle_attack_calc`](game_32B1C0.md#battle_attack_calc), [`battle_attack_roll`](game_32B1C0.md#battle_attack_roll), [`battle_attack_side`](game_32B1C0.md#battle_attack_side), [`actor_is_idle`](game_32B1C0.md#actor_is_idle).
 
 ### `script_op_attack_switch_attr`
 

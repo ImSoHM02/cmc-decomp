@@ -851,7 +851,7 @@ s32 script_op_points_init(void) {
  * 999); pointsLeft counts them. Cross (0x4000) jumps by the first offset when no points are left,
  * else by the second; circle (0x2000) by the third. A move or change steps over the offsets and
  * returns 1, else 0x80. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_41);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_points_edit_setup);
 
 /* Script opcode: stores g_point_alloc's two sums in the first player's 0x1E and 0x20 and sets its
  * money to 400 plus the count at 0x04, at most 999. */

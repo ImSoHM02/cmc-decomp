@@ -546,7 +546,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", math_direction_to_angles);
  * their own cases, not read). For each segment the two tangents are scaled by 2.5 times the segment's length
  * times a share from their dot products with the segment's direction, and steps points of a cubic
  * between the two ends are written (the basis is not read). */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312540);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", effect_trail_curve);
 
 #ifdef NON_MATCHING
 /* Walks the tree under node: in each igAttrSet whose ssBlendFunctionAttr has _haveVertexColor set, links the set's igMaterialAttr (attrlist_find_type_inherited) as the blend's _linkMaterial. */
@@ -740,7 +740,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00313CF0);
  * igAppearance and igSkin, the skin's graph (src 0x2C) copied with node_tree_clone (same pump infos),
  * then the bone data through func_001FDFB0/func_001FF4A0 and the lists at 0x20-0x28 (this tail and
  * the pools D_00473B30/D_00473B38 are not read yet). */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00314330);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_clone_actor);
 
 /* Copies the scene graph under node into *out (scene_build's copy of a clip's graph); returns 0.
  * igGeometry and igInterpretedShader nodes are shared (out takes a reference); any other node becomes a
@@ -750,12 +750,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00314330);
  * one with the same pair, any other attribute shared; with a destination pump info (arg3) the pumps of
  * the source pump info (arg2) that drive the old colour or material are made again for the new one (func_003133E0).
  * igTransform (slot 0x8C with the matrix at 0x20, the reference at 0x68, slot 0x90 with 0x60),
- * igBillboard (0x20-0x38), igActor (func_00314330), igSimpleShader (func_00313CF0),
+ * igBillboard (0x20-0x38), igActor (node_clone_actor), igSimpleShader (func_00313CF0),
  * igModelViewMatrixBoneSelect (0x20), igBlendMatrixSelect (its index list at 0x28) and the bit-mask
  * switch D_00472980 (each bit appended with func_00202A00) copy their fields. A group's children are
  * copied by recursion and added with func_00214250; the D_00472958 group adds each copy with its
  * 64-bit key from the list at 0x20 (func_0022B160). */
-INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003147C0);
+INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_tree_clone);
 
 void vtxwriter_lock(VtxWriter *holder, UnkDevice *device, u32 flags, s32 first, s32 count) {
     holder->device = device;

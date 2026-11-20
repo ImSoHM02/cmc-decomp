@@ -477,7 +477,7 @@ s32 script_op_switch_card_kind(void) {
  * 3: clears the target info's 0x18 and 0x1C. 8: sets bit 6 of its 0x10.
  * 7, 9: actor_effect_start on the target with the variant, the power and record bytes 0x07 and 0x0B.
  * 10: variant 5 deals the power, variant 6 the value D_00423AC0[record 0x07], capped at the HP. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_29);
+INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_card_effect_result);
 
 extern "C" {
 s32 rand_n(s32 range);

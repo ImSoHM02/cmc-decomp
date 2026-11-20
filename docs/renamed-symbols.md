@@ -576,7 +576,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002E26F0` | `script_op_4410D0_102` | function | game/game_2E1850 | namefill1 |
 | `func_002E2710` | `script_op_4410D0_103` | function | game/game_2E1850 | namefill1 |
 | `func_002E27F0` | `script_op_4410D0_104` | function | game/game_2E1850 | namefill1 |
-| `func_002E34A0` | `script_op_415E10_9` | function | game/game_2E2C60 | namefill1 |
 | `func_002E3E10` | `script_op_415E10_10` | function | game/game_2E2C60 | namefill1 |
 | `func_002E44B0` | `script_op_415E10_14` | function | game/game_2E2C60 | namefill1 |
 | `func_002E6330` | `script_op_415E80_4` | function | game/game_2E2C60 | namefill1 |
@@ -643,8 +642,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0037AEF0` | `script_op_4171B0_15` | function | game/game_378090 | namefill1 |
 | `func_0037BFB0` | `script_op_417480_5` | function | game/game_378090 | namefill1 |
 | `func_0037D170` | `script_op_4174A0_8` | function | game/game_378090 | namefill1 |
-| `func_0037D990` | `script_op_4174A0_13` | function | game/game_378090 | namefill1 |
-| `func_0037E430` | `script_op_4174A0_16` | function | game/game_378090 | namefill1 |
 | `func_0037F3A0` | `script_op_4174A0_29` | function | game/game_37E970 | namefill1 |
 | `func_00381AC0` | `script_op_4594B0_2` | function | game/game_37E970 | namefill1 |
 | `func_00381EE0` | `script_op_4594B0_3` | function | game/game_37E970 | namefill1 |
@@ -722,7 +719,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0038C3D0` | `script_op_459710_27` | function | game/game_38B320 | namefill1 |
 | `func_0038C3E0` | `script_op_459710_28` | function | game/game_38B320 | namefill1 |
 | `func_0038C3F0` | `script_op_459710_29` | function | game/game_38B320 | namefill1 |
-| `func_0039C910` | `script_op_424320_17` | function | game/game_39B9F0 | namefill1 |
 | `func_0039D3D0` | `script_op_424320_19` | function | game/game_39B9F0 | namefill1 |
 | `func_0039D8A0` | `script_op_424320_21` | function | game/game_39B9F0 | namefill1 |
 | `func_003A55E0` | `script_op_4243C0_0` | function | game/game_39B9F0 | namefill1 |
@@ -735,7 +731,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003A7360` | `script_op_4243C0_20` | function | game/game_3A63C0 | namefill1 |
 | `func_003A7460` | `script_op_4243C0_22` | function | game/game_3A63C0 | namefill1 |
 | `func_003A7730` | `script_op_4243C0_25` | function | game/game_3A63C0 | namefill1 |
-| `func_003A8010` | `script_op_4243C0_29` | function | game/game_3A63C0 | namefill1 |
 | `func_003A9250` | `script_op_4243C0_35` | function | game/game_3A63C0 | namefill1 |
 | `func_003A9260` | `script_op_4243C0_36` | function | game/game_3A63C0 | namefill1 |
 | `func_003A96E0` | `script_op_4243C0_42` | function | game/game_3A63C0 | namefill1 |
@@ -767,7 +762,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003B48D0` | `script_op_424660_32` | function | game/game_3B1960 | namefill1 |
 | `func_003B4BE0` | `script_op_424660_35` | function | game/game_3B1960 | namefill1 |
 | `func_003B5C10` | `script_op_424660_37` | function | game/game_3B1960 | namefill1 |
-| `func_003B63A0` | `script_op_424660_41` | function | game/game_3B1960 | namefill1 |
 | `func_003B6E90` | `script_op_424660_44` | function | game/game_3B1960 | namefill1 |
 | `func_003B6F00` | `script_op_424660_45` | function | game/game_3B1960 | namefill1 |
 | `func_003B7C30` | `script_op_424B70_5` | function | game/game_3B1960 | namefill1 |
@@ -2449,7 +2443,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_4174A0_9` | `script_op_stage_entry_set` | function | game/game_378090 | read33 |
 | `script_op_4174A0_10` | `script_op_stage_page_jump` | function | game/game_378090 | read33 |
 | `script_op_4174A0_11` | `script_op_roll_chances` | function | game/game_378090 | read33 |
-| `script_op_4174A0_12` | `script_op_shuffle_init` | function | game/game_378090 | read33 |
 | `UnkChance` | `Chance` | type | - | read33 |
 | `UnkFadeColor` | `FogColor` | type | - | read33 |
 | `func_003AD4E0` | `script_op_scripted_hit` | function | game/game_3AC190 | read34 |
@@ -3389,8 +3382,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_4171B0_1` | `script_op_side_start_script` | function | game/game_378090 | read49 |
 | `script_op_4171B0_2` | `script_op_side_wait_script` | function | game/game_378090 | read49 |
 | `script_op_4171B0_9` | `script_op_turn_timer_reset` | function | game/game_378090 | read49 |
-| `script_op_4174A0_14` | `script_op_shuffle_page_next` | function | game/game_378090 | read49 |
-| `script_op_4174A0_15` | `script_op_shuffle_page_set` | function | game/game_378090 | read49 |
 | `D_00505380` | `g_side_sub_script` | data | data_46E620 | read49 |
 | `script_op_417480_3` | `script_op_side1_choice` | function | game/game_378090 | read49 |
 | `camera_node_copy` | `cam_pose_copy` | function | game/game_2B2C00 | fold9 |
@@ -3883,3 +3874,24 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc7C__6igNodeFP6igNode` | `addParent__6igNodeFP6igNode` | function | alchemy/alchemy_1DDC30 | aread9 |
 | `vfunc80__6igNodeFP6igNode` | `removeParent__6igNodeFP6igNode` | function | alchemy/alchemy_1DDC30 | aread9 |
 | `g_board_markers` | `g_board_marker` | data | data_46E620 | fold14 |
+| `func_003147C0` | `node_tree_clone` | function | game/game_312140 | bigname3 |
+| `func_00314330` | `node_clone_actor` | function | game/game_312140 | bigname3 |
+| `script_op_4174A0_13` | `script_op_turn_order_pick` | function | game/game_378090 | bigname3 |
+| `script_op_4174A0_16` | `script_op_turn_order_choose` | function | game/game_378090 | bigname3 |
+| `func_00350A90` | `script_op_turn_order_tiles` | function | game/game_34A070 | bigname3 |
+| `script_op_shuffle_init` | `script_op_turn_order_init` | function | game/game_378090 | bigname3 |
+| `script_op_shuffle_page_next` | `script_op_turn_order_page_next` | function | game/game_378090 | bigname3 |
+| `script_op_shuffle_page_set` | `script_op_turn_order_page_set` | function | game/game_378090 | bigname3 |
+| `D_005051B0` | `g_turn_order_tiles` | data | data_46E620 | bigname3 |
+| `D_005051C4` | `g_turn_order_page` | data | data_46E620 | bigname3 |
+| `D_005051CC` | `g_turn_order_winner` | data | data_46E620 | bigname3 |
+| `D_005051C8` | `g_turn_order_cpu_timer` | data | data_46E620 | bigname3 |
+| `script_op_4243C0_29` | `script_op_card_effect_result` | function | game/game_3A63C0 | bigname3 |
+| `script_op_424320_17` | `script_op_attack_test_menu` | function | game/game_39B9F0 | bigname3 |
+| `func_0032C6C0` | `board_mark_sides_around` | function | game/game_32B1C0 | bigname3 |
+| `func_0032D150` | `battle_attack_side` | function | game/game_32B1C0 | bigname3 |
+| `func_00312540` | `effect_trail_curve` | function | game/game_312140 | bigname3 |
+| `func_00330480` | `track_apply_tint` | function | game/game_32E630 | bigname3 |
+| `func_0032F580` | `track_collect_tint_attrs` | function | game/game_32E630 | bigname3 |
+| `script_op_424660_41` | `script_op_points_edit_setup` | function | game/game_3B1960 | bigname3 |
+| `script_op_415E10_9` | `script_op_attack_show_damage` | function | game/game_2E2C60 | bigname3 |

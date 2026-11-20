@@ -227,11 +227,11 @@ Listed in `jtbl_00424320`. Calls in other units `operator_new` (Alchemy), [`msg_
 
 Listed in `jtbl_00424320`.
 
-### `script_op_424320_17`
+### `script_op_attack_test_menu`
 
 `0x39C910`, 2720 bytes, asm.
 
-A 2720-byte step that picks the cards D_0050409A and D_0050409E (used by script_op_set_attacker_card and script_op_set_target_card) with the pad and fills the battle texts with digits; not read in detail.
+A test screen for one attack: the pad sets four three-digit numbers (D_00504092-D_00504098, 0-999, wrapping) and four switches (bits 0-3 of D_005040DC) on eight rows; returns 0x80 while it runs. Step 0 (g_script_subop) loads the message window of battle object 0 and writes the numbers (msg_buf_put_digits) and the switches (glyph 0x147 on, 0x146 off). Step 1: up/down (0x10/0x40) move the row (0x0A of g_battle_mgr's 0x150 record, wrapping 0-7); the other pad bits change the row's number or flip its switch; start (8) with nothing changed since the last run jumps by the first offset; otherwise the seven models at D_00504050 + 0x54 are freed, the values are kept in D_0050409A-D_005040A0 and bits 4-7 (the cards script_op_set_attacker_card and script_op_set_target_card use), actors 11 and 12 (D_005002F0, D_00500530) become the attacker and target with the first number (300-599 taken back by 300) and the third as their card ids, and the script jumps by the second offset (0x81). What the second and fourth numbers and the switches mean is not read.
 
 Listed in `jtbl_00424320`. Calls in other units `func_0014F610` (Alchemy), [`battle_obj_remove`](game_300F70.md#battle_obj_remove), [`battle_obj_clear_texts`](game_300F70.md#battle_obj_clear_texts), [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16) and 2 more.
 
@@ -271,7 +271,7 @@ Listed in `jtbl_00424320`.
 
 `0x39D8E0`, 272 bytes, guarded (49.3%).
 
-Script opcode: makes D_005002F0 (g_board_actors[11]) the attacker with card D_0050409A at level 1 (the card script_op_424320_17 picks), its value from actor_element_variant_id in register 1. Returns 1.
+Script opcode: makes D_005002F0 (g_board_actors[11]) the attacker with card D_0050409A at level 1 (the card script_op_attack_test_menu picks), its value from actor_element_variant_id in register 1. Returns 1.
 
 Listed in `jtbl_00424320`. Calls in other units [`actor_set_card`](game_38C400.md#actor_set_card), [`actor_element_variant_id`](game_38C400.md#actor_element_variant_id).
 

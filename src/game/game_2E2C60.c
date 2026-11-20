@@ -55,7 +55,7 @@ s32 flag_test(u16 flag);
 void battle_attack_states_reset(void);
 void battle_attack_face_actors(void);
 s32 func_0032C5C0(u16 id, s32 arg1);
-s32 func_0032D150(UnkActor *actor, UnkActor *target);
+s32 battle_attack_side(UnkActor *actor, UnkActor *target);
 s32 func_0032DE20(s32 arg0);
 void actor_remove(s32 arg0);
 s32 actor_resolve_code(s32 code, s32 start);
@@ -68,7 +68,7 @@ s32 script_op_nop_4410D0_122(void); s32 script_op_nop_4410D0_123(void); s32 scri
 s32 script_op_nop_4410D0_126(void); s32 script_op_count_live_actors(void); s32 script_op_attack(void); s32 script_op_attack_setup(void);
 s32 script_op_nop_415E10_1(void); s32 script_op_nop_415E10_2(void); s32 script_op_stall_415E10_3(void); s32 script_op_nop_415E10_4(void);
 s32 script_op_nop_415E10_5(void); s32 script_op_attack_select(void); s32 script_op_attack_call_by_actor(void); s32 script_op_attack_face_actors(void);
-s32 script_op_415E10_9(void); s32 script_op_415E10_10(void); s32 script_op_attack_timer_wait(void); s32 script_op_jump_if_attack_flag0(void);
+s32 script_op_attack_show_damage(void); s32 script_op_415E10_10(void); s32 script_op_attack_timer_wait(void); s32 script_op_jump_if_attack_flag0(void);
 s32 script_op_stall_415E10_13(void); s32 script_op_415E10_14(void); s32 script_op_stall_415E10_15(void); s32 script_op_stall_415E10_16(void);
 s32 script_op_stall_415E10_17(void); s32 script_op_stall_415E10_18(void); s32 script_op_attack_remove_actor(void); s32 script_op_stall_415E10_20(void);
 s32 script_op_attack_each(void); s32 script_op_attack_switch_attr(void); s32 script_op_jump_unless_attack_hit(void); s32 script_op_nop_415E10_24(void);
@@ -203,7 +203,7 @@ s32 script_op_attack(void) {
 
 /* Starts an attack: attacker actor code op[0] with attack index op[2], target op[1] with op[3]
  * (0xFF: no counter-attack, mode 2), after clearing both side states (battle_attack_states_reset); the side
- * comes from func_0032D150. Returns 1. */
+ * comes from battle_attack_side. Returns 1. */
 s32 script_op_attack_setup(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 attackerSlot = actor_resolve_code(op[0], 0);
@@ -221,7 +221,7 @@ s32 script_op_attack_setup(void) {
     attacker->attackIndex = attack;
     target->attackIndex = counter;
     battle_attack_states_reset();
-    g_attack.flags.side = func_0032D150(attacker, target);
+    g_attack.flags.side = battle_attack_side(attacker, target);
     attacker->unk1C5 = 0;
     target->unk1C5 = g_attack.flags.side;
     if (counter < 0xFF) {
@@ -355,7 +355,7 @@ s32 script_op_attack_face_actors(void) {
  * for the animation (anim_find_value) or a press of 0x6800, which sets the HP at once; the units
  * are freed and a message (msg_get) shown, returning 0x81 (step 0xC0 does the same once the
  * animation has ended). */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_attack_show_damage);
 
 extern "C" {
 bool actor_is_idle(UnkActor *actor);
@@ -500,7 +500,7 @@ s32 script_op_attack_each(void) {
         memset(&g_attack.attackerState, 0, 0x1C);
         memset(&g_attack.targetState, 0, 0x1C);
         g_attack.flags.bit1 = 0;
-        g_attack.flags.side = func_0032D150(attacker, target);
+        g_attack.flags.side = battle_attack_side(attacker, target);
         attack = attacker->skills[attacker->attackIndex].id;
         if (g_attack.flags.side == 2) {
             g_attack.flags.mode = 1;

@@ -97,7 +97,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 Called by func_002ADD50 for a stage entry: starts animation values (anim_value_start) and puts in a request (actor_request_anim); not read yet.
 
-Called from 1 function in other units (game_2AB7A0). Calls [`actor_request_anim`](#actor_request_anim); in other units [`anim_value_start`](game_2B2C00.md#anim_value_start), [`func_00330480`](game_32E630.md#func_00330480), [`func_00337180`](game_32E630.md#func_00337180).
+Called from 1 function in other units (game_2AB7A0). Calls [`actor_request_anim`](#actor_request_anim); in other units [`anim_value_start`](game_2B2C00.md#anim_value_start), [`track_apply_tint`](game_32E630.md#track_apply_tint), [`func_00337180`](game_32E630.md#func_00337180).
 
 ### `func_00338600`
 

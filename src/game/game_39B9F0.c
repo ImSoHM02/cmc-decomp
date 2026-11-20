@@ -187,7 +187,7 @@ s32 func_003A55B0(void);
 s32 script_op_markers_to_actor(void);
 s32 script_op_board_entry_to_actor(void);
 s32 script_op_cells_mark_solid(void); s32 script_op_pad_edit_points(void); s32 script_op_item_pick(void); s32 script_op_items_clear_bit1(void);
-s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 script_op_option_marks_text(void); s32 script_op_424320_17(void);
+s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 script_op_option_marks_text(void); s32 script_op_attack_test_menu(void);
 s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
 s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 battle_side_script_update(void); s32 hit_waits_update(void); void actor_markers_update_alpha(void);
@@ -551,7 +551,7 @@ s32 script_op_nop_424320_16(void) {
  * and target with the first number (300-599 taken back by 300) and the third as their card ids, and
  * the script jumps by the second offset (0x81). What the second and fourth numbers and the switches
  * mean is not read. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_17);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_attack_test_menu);
 
 /* Script opcode: steps over its one operand byte. Returns 1. */
 s32 script_op_nop_424320_18(void) {
@@ -662,7 +662,7 @@ s32 script_op_424320_21(void) {
 }
 
 /* Script opcode: makes D_005002F0 (g_board_actors[11]) the attacker with card D_0050409A at level 1
- * (the card script_op_424320_17 picks), its value from actor_element_variant_id in register 1. Returns 1. */
+ * (the card script_op_attack_test_menu picks), its value from actor_element_variant_id in register 1. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_set_attacker_card(void) {
     UnkActor *actor = &D_005002F0;

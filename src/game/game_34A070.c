@@ -43,7 +43,7 @@ extern u8 D_004906D4[];
 extern u8 D_00424260[];
 }
 extern "C" {
-extern u8 D_005051C4;
+extern u8 g_turn_order_page;
 }
 typedef struct UnkShopItem {
     /* 0x0 */ u16 id;
@@ -77,7 +77,7 @@ extern u16 g_money_reward_bonus;
 extern u16 g_money_reward;
 extern u8 D_005051AA;
 extern u8 D_005051C0[];
-extern u8 D_005051CC;
+extern u8 g_turn_order_winner;
 extern u8 D_005051CD;
 
 s32 script_op_attacker_name(MsgBuf *pkt, MsgBuf *text);
@@ -122,7 +122,7 @@ s32 script_op_target_status(void); s32 script_op_nop_417200_42(void); s32 script
 s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(void); s32 script_op_level_up_stats(MsgBuf *pkt);
 s32 func_0034E800(void); s32 script_op_nop_417200_55(void); s32 func_0034F160(void); s32 script_op_nop_417200_59(void);
 s32 script_op_nop_417200_63(void); s32 func_0034F8D0(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
-s32 script_op_status_preview_card(MsgBuf *pkt); s32 func_00350A90(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 func_00351EA0(void);
+s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 func_00351EA0(void);
 s32 func_00352650(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 func_00353190(void); s32 script_op_status_preview_part(MsgBuf *pkt);
 
 }
@@ -1087,27 +1087,27 @@ s32 func_00350A70(MsgBuf *pkt) {
     return 1;
 }
 
-/* Draws the turn-order game of script_op_4174A0_13: the eight tiles (four columns, 0x78 apart) and
- * the two sides' cursors D_005051C0/D_005051C1, by its page D_005051C4. Returns 1.
+/* Draws the turn-order game of script_op_turn_order_pick: the eight tiles (four columns, 0x78 apart) and
+ * the two sides' cursors D_005051C0/D_005051C1, by its page g_turn_order_page. Returns 1.
  * Tiles: page 0 frames 0x244 + i, page 1 none (0xFFF0), page 2 the two picked tiles turned over
- * (0x24F, number 0x250 + D_005051B0[2 * i]), page 3 every tile (0x25C top row, 0x25D bottom row,
+ * (0x24F, number 0x250 + g_turn_order_tiles[2 * i]), page 3 every tile (0x25C top row, 0x25D bottom row,
  * the picked ones with byte number + 4).
  * Cursors: page 1 shows a side's cursor (0x25E/0x258, 0x25F/0x259 or 0x25A by switch 0x445) until
  * it has picked (D_005051C2/C3), then a frame on its tile; pages 2 and 3 frames on both picks;
- * the winner's mark (0x24E on side D_005051CC's tile) on page 2. */
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00350A90);
+ * the winner's mark (0x24E on side g_turn_order_winner's tile) on page 2. */
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_turn_order_tiles);
 
-/* The cursor frames of the menu at D_005051C0 by its page D_005051C4 (0, 1 or other) and side
- * D_005051CC, at column D_005051CD; the second side's frame byte follows switch 0x445. */
+/* The cursor frames of the menu at D_005051C0 by its page g_turn_order_page (0, 1 or other) and side
+ * g_turn_order_winner, at column D_005051CD; the second side's frame byte follows switch 0x445. */
 s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
-    if (D_005051C4 == 0) {
+    if (g_turn_order_page == 0) {
         msg_buf_put_u16(pkt, 0x244);
         pkt->data[pkt->writePos++] = 2;
         msg_buf_put_u16(pkt, 0x244);
         msg_buf_put_u16(pkt, 0x24B);
         pkt->data[pkt->writePos++] = 3;
         msg_buf_put_u16(pkt, 0x24B);
-        if (D_005051CC == 0) {
+        if (g_turn_order_winner == 0) {
             pkt->data[pkt->writePos++] = 0xF0;
             msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xB8);
             msg_buf_put_u16(pkt, 0x70);
@@ -1124,7 +1124,7 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
             pkt->data[pkt->writePos++] = 0xF0;
             msg_buf_put_u16(pkt, 0xFFF0);
         }
-    } else if (D_005051C4 == 1) {
+    } else if (g_turn_order_page == 1) {
         u16 offset = -0x10;
 
         msg_buf_put_u16(pkt, offset);
@@ -1133,7 +1133,7 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
         msg_buf_put_u16(pkt, 0xFFF0);
         pkt->data[pkt->writePos++] = 3;
         msg_buf_put_u16(pkt, 0xFFF0);
-        if (D_005051CC == 0) {
+        if (g_turn_order_winner == 0) {
             pkt->data[pkt->writePos++] = 1;
             msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xB8);
             msg_buf_put_u16(pkt, 0x70);
@@ -1159,7 +1159,7 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
         msg_buf_put_u16(pkt, 0x25D);
         pkt->data[pkt->writePos++] = 3;
         msg_buf_put_u16(pkt, 0x25D);
-        if (D_005051CC == 0) {
+        if (g_turn_order_winner == 0) {
             pkt->data[pkt->writePos++] = 1;
             msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xB8);
             msg_buf_put_u16(pkt, 0x70);
@@ -1182,11 +1182,11 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
     return 1;
 }
 
-/* The position of side D_005051CC's entry in the menu D_005051C0 on a grid four wide: x = 0x8C + 0x78 *
+/* The position of side g_turn_order_winner's entry in the menu D_005051C0 on a grid four wide: x = 0x8C + 0x78 *
  * (entry & 3), y = 0x4C + 0x78 * (entry >> 2). Returns 1. */
 s32 script_op_menu_cursor_pos(MsgBuf *pkt) {
-    msg_buf_put_u16(pkt, (D_005051C0[D_005051CC] & 3) * 0x78 + 0x8C);
-    msg_buf_put_u16(pkt, (D_005051C0[D_005051CC] >> 2) * 0x78 + 0x4C);
+    msg_buf_put_u16(pkt, (D_005051C0[g_turn_order_winner] & 3) * 0x78 + 0x8C);
+    msg_buf_put_u16(pkt, (D_005051C0[g_turn_order_winner] >> 2) * 0x78 + 0x4C);
     return 1;
 }
 

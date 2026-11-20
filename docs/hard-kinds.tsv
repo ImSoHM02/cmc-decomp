@@ -174,7 +174,7 @@ game/game_378090	script_op_attack_set_result_flags	compiler	9	184
 game/game_378090	script_op_battle_screen	struct		185
 game/game_378090	script_op_stage_page_jump	colour		186
 game/game_378090	script_op_roll_chances	colour		187
-game/game_378090	script_op_shuffle_init	struct		188
+game/game_378090	script_op_turn_order_init	struct		188
 game/game_3B1960	script_op_exp_level_up	compiler	1	189
 game/game_3B1960	script_op_money_add_reward	colour		190
 game/game_3B1960	script_op_group_cycle_selected	compiler	1	191
@@ -232,15 +232,15 @@ game/game_32B1C0	actor_effect_add,actor_effect_remove	struct		242
 game/game_32B1C0	battle_attack_settle	compiler	24	243
 game/game_32B1C0	battle_attack_calc,battle_attack_roll_hits,actor_resolve_special,actors_update_float	compiler	7	244
 game/game_32B1C0	actors_end_turn,actors_init,actor_reset,actor_spawn,actor_remove,actor_find_free,actors_update	struct		245
-game/game_32B1C0	func_0032D150	sched		246
-game/game_32B1C0	battle_attack_calc_at,func_0032C6C0,actor_step_to_free_cell	compiler	7	247
+game/game_32B1C0	battle_attack_side	sched		246
+game/game_32B1C0	battle_attack_calc_at,board_mark_sides_around,actor_step_to_free_cell	compiler	7	247
 game/game_32E630	battle_card_find,func_0032E6C0,refarray_clear,reset__5TrackFv	struct		248
 game/game_32E630	track_check_end	sched		249
 game/game_32E630	track_set_alpha,track_play_cues	type		250
 game/game_32E630	clip_unlock,func_00333900	sched		251
 game/game_32E630	func_0032EB50,func_00331340,func_00331C80,clip_start,light_init,stage_entry_init	compiler	11	252
 game/game_32E630	anim_track_create_anim	colour		253
-game/game_32E630	func_0032EF00,func_0032F580,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,func_00330480,track_apply_colors,timed_track_set_frame_range,timed_track_setup,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,func_003325D0,camera_path_compare,func_00333260,clip_load_data,func_003339E0,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
+game/game_32E630	func_0032EF00,track_collect_tint_attrs,gfx_attrs_make_transparent,gfx_attrs_undo_transparent,track_apply_tint,track_apply_colors,timed_track_set_frame_range,timed_track_setup,timed_track_update,setMode__9AnimTrackFUi,anim_track_start,func_003325D0,camera_path_compare,func_00333260,clip_load_data,func_003339E0,func_003347A0,lightset_init,lightset_clear_anims,scene_teardown,func_003360C0,scene_build,func_00337180,scene_lighting_off	struct		254
 game/game_32E630	__dt__5TrackFv	slot		255
 game/game_32E630	scene_build	compiler	11	256
 game/game_3D3290	card_poll_sync,card_cmd_get_info,card_cmd_format,card_cmd_unformat,card_cmd_write_save,card_cmd_read_save,card_cmd_read_file,card_cmd_write_file,card_cmd_read_named,card_cmd_write_named,card_cmd_delete_file	slot		257
