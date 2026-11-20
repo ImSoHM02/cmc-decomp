@@ -9,6 +9,7 @@
 #include "game/stage.h"
 #include "game/actor.h"
 #include <math.h>
+#include "game/board.h"
 extern "C" u16 D_00486652;
 extern "C" s32 stage_find_id(Stage *stage, s32 id, s32 start);
 extern "C" void func_00338EA0(StageEntry *entry, s32 arg1);
@@ -58,26 +59,8 @@ extern "C" s32 script_op_415410_13(void) {
     return 1;
 }
 
-/* The board (g_board) as this opcode sees it; game_35A5E0 has the full object. */
-/* A board cell (BoardCell in game/board.h); flags at 0x02. */
-typedef struct UnkCell2C {
-    /* 0x00 */ u16 id;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ char pad04[0xC];
-} UnkCell2C;
-
-typedef struct UnkBoard2C {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ u8 *grids[8]; /* width and height first */
-    /* 0x24 */ s32 gridIndex;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ UnkCell2C *cells; /* sizes[size][0] wide */
-    /* 0x34 */ char pad34[0xC];
-    /* 0x40 */ s32 lightIndex; /* the light of g_light_set this board uses */
-} UnkBoard2C;
 
 extern "C" {
-extern UnkBoard2C *g_board;
 /* The board cell the script works on (x, y). */
 extern u16 D_004FE920;
 extern u16 D_004FE922;
@@ -996,8 +979,8 @@ extern "C" f32 D_004FE940;
 
 /* Script opcode: moves the marker g_board_markers to the middle of the board. */
 extern "C" s32 script_op_marker_to_center(void) {
-    u8 *dims = g_board->grids[g_board->gridIndex];
-    func_00326D20(g_board_markers, dims[0] / 2, dims[1] / 2);
+    BoardGrid *dims = g_board->grids[g_board->gridIndex];
+    func_00326D20(g_board_markers, dims->w / 2, dims->h / 2);
     func_00328EF0(-1, &D_004FE940, 0, 0);
     func_003270B0();
     return 1;
@@ -1072,7 +1055,7 @@ extern "C" s32 script_op_marker_to_actor(void) {
 extern "C" s32 script_op_jump_on_cell_flags(void) {
     u8 *p = g_script_data.code + g_script_data.pos;
     u16 mask = p[0] | (p[1] << 8);
-    UnkCell2C *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->grids[g_board->gridIndex][0]];
+    BoardCell *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->grids[g_board->gridIndex]->w];
 
     if (mask & cell->flags) {
         return script_jump_table(0, 4);

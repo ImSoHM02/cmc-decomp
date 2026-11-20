@@ -4,9 +4,11 @@
 #include "common.h"
 #include "alchemy/igObject.h"
 #include "game/actor.h"
+#include "game/color.h"
 
-/* The board (g_board) as game_3654B0 sees it. game_35A5E0 has the full object as a local type;
- * a types lane can move it here. C++ only, like the game code that includes it. */
+/* The board (g_board), its grids and its cells. game_35A5E0 builds and frees the board
+ * (board_load, board_delete); the script opcodes, the camera, the AI and the renderers read it.
+ * C++ only, like the game code that includes it. */
 
 class igGroup;
 
@@ -17,62 +19,144 @@ typedef struct UnkBoardColor {
     u8 a;
 } UnkBoardColor;
 
-/* A 16-byte cell of the board grid. */
+/* The cell's bit byte at 0x0E (func_003646D0 sets bit 0 and bit 1; game_32B1C0 reads a 2-bit
+ * kind at bits 2-3; game_38B320 tests bit 6). game_35A5E0 copies it as one byte. */
+typedef struct BoardCellBits {
+    u8 bit0 : 1;
+    u8 bit1 : 1;
+    u8 kind : 2;
+    u8 bit4 : 1;
+    u8 bit5 : 1;
+    u8 blocked : 1; /* script_op_* in game_38B320 skip such cells */
+    u8 bit7 : 1;
+} BoardCellBits;
+
+/* A 16-byte cell of the board grid (g_board->cells, and each grid's copy). Every board unit uses
+ * this one type; the threat fields are game_3BC880's names (ai_build_threat_map). */
 typedef struct BoardCell {
     /* 0x00 */ u16 id;
     /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 unk04;
-    /* 0x05 */ u8 unk05;
-    /* 0x06 */ u16 unk06;
+    /* 0x04 */ u8 threatCount; /* actors of the other side that can attack the cell (ai_build_threat_map) */
+    /* 0x05 */ u8 threatActor; /* the last of them, so each counts once */
+    /* 0x06 */ u16 threatDamage; /* board_add_terrain_bonus's terrain value plus their
+                                  * halfwords 0x142 (likely attack), at most 0x7FFF */
     /* 0x08 */ u16 unk08;
     /* 0x0A */ u16 unk0A;
     /* 0x0C */ s8 height;
     /* 0x0D */ u8 unk0D;
-    /* 0x0E */ u8 unk0E;
+    /* 0x0E */ BoardCellBits bits;
     /* 0x0F: padding, not copied with the cell (board_grid_resize) */
 } BoardCell;
 
-/* One grid size: the shown cells are a copy kept at `cells`. */
+/* A grid of the board (0x58 bytes; func_003613E0 constructs it, board_grid_delete is its deleting
+ * destructor; game_35A5E0 and game_2CB350 read the light, clear colour and fog fields). */
 typedef struct BoardGrid {
     /* 0x00 */ u8 w;
     /* 0x01 */ u8 h;
     /* 0x02 */ char pad02[2];
-    /* 0x04 */ BoardCell *cells;
+    /* 0x04 */ BoardCell *cells; /* copied into g_board->cells when the grid is shown */
+    /* 0x08 */ UnkColor lightColor; /* the light board_grid_set_light sets */
+    /* 0x0C */ f32 lightDir[4];
+    /* 0x1C */ UnkColor clearColor; /* scene_set_clear_color when grid 0 loads */
+    /* 0x20 */ UnkActorVec4 fogColor; /* fogset_set_color, when fogNear > 0 */
+    /* 0x30 */ f32 fogNear; /* fogset_set_range */
+    /* 0x34 */ f32 fogFar;
+    /* 0x38 */ char pad38[0x18];
+    /* 0x50 */ UnkColor color;
+    /* 0x54 */ char pad54[4];
 } BoardGrid;
 
-typedef struct BoardView {
+/* An 8-byte timed record of the board (128 at 0xFE): script_op_board_timers_step counts them down
+ * and hands the value of the first one at zero to the script (game_3AC190's fields; game_35A5E0
+ * clears `used`). */
+typedef struct BoardTimer {
+    /* 0x00 */ u8 used : 1;
+    /* 0x00 */ u8 unk0_1 : 7;
+    /* 0x01 */ u8 unk1_0 : 3;
+    /* 0x01 */ u8 count : 5;
+    /* 0x02 */ char pad02[2];
+    /* 0x04 */ u16 value;
+    /* 0x06 */ char pad06[2];
+} BoardTimer;
+
+/* A counted list of an Alchemy object (count at 0x08). */
+typedef struct UnkCountList {
+    /* 0x00 */ char pad00[8];
+    /* 0x08 */ s32 count;
+} UnkCountList;
+
+/* An Alchemy object with a list at 0x1C (the board's reference at 0xE4). */
+class AttrSetView : public igObject {
+public:
+    /* 0x08 */ char pad08[0x14];
+    /* 0x1C */ UnkCountList *list;
+};
+
+/* The board at g_board (0x500 bytes), game_35A5E0's layout (it reads the most fields). */
+typedef struct Board {
     /* 0x000 */ u32 flags;
     /* 0x004 */ BoardGrid *grids[8];
     /* 0x024 */ s32 gridIndex;
     /* 0x028 */ u8 unk28[8];
     /* 0x030 */ BoardCell *cells;
-    /* 0x034 */ char pad34[0x11];
+    /* 0x034 */ s32 unk34;
+    /* 0x038 */ s32 unk38;
+    /* 0x03C */ s32 unk3C;
+    /* 0x040 */ s32 lightIndex; /* the light of g_light_set the board uses (game_2C3500) */
+    /* 0x044 */ u8 unk44;
     /* 0x045 */ u8 cameraMode; /* the camera state camera_set_state applies (11, 12, 13: game_2BB7A0) */
-    /* 0x046 */ char pad46[0x12];
+    /* 0x046 */ u8 nextCameraMode; /* copied to cameraMode by script_op_camera_mode_apply */
+    /* 0x047 */ u8 unk47;
+    /* 0x048 */ u8 unk48;
+    /* 0x049 */ char pad49[3];
+    /* 0x04C */ s32 unk4C;
+    /* 0x050 */ u8 unk50[4];
+    /* 0x054 */ UnkColor *savedColors; /* one per entry in ids (board_save_colors) */
     /* 0x058 */ igRef<igObject> ref58;
     /* 0x05C */ igRef<igObject> ref5C;
     /* 0x060 */ igRef<igObject> ref60;
     /* 0x064 */ igRef<igObject> ref64;
     /* 0x068 */ igRef<igObject> ref68;
-    /* 0x06C */ char pad6C[0x18];
-    /* 0x084 */ igRef<igGroup> group84; /* the board's geometry group, one geometry per cell (board_cell_geometry_update) */
-    /* 0x088 */ char pad88[0x30];
+    /* 0x06C */ igRef<igObject> ref6C;
+    /* 0x070 */ igRef<igObject> ref70;
+    /* 0x074 */ igRef<igObject> ref74;
+    /* 0x078 */ igRef<igObject> ref78;
+    /* 0x07C */ s32 unk7C;
+    /* 0x080 */ igRef<igObject> ref80;
+    /* 0x084 */ igRef<igObject> group84; /* the board's geometry group, one geometry per cell (board_cell_geometry_update) */
+    /* 0x088 */ s32 unk88;
+    /* 0x08C */ char pad8C[0x20];
+    /* 0x0AC */ IntList listAC;
+    /* 0x0B4 */ IntList **cellLists; /* 16 per cell, one per layer (board_load) */
     /* 0x0B8 */ igRef<igObject> refB8;
     /* 0x0BC */ igRef<igObject> refBC;
     /* 0x0C0 */ igRef<igObject> refC0;
-    /* 0x0C4 */ char padC4[4];
+    /* 0x0C4 */ igRef<igObject> refC4;
     /* 0x0C8 */ s32 unkC8;
-    /* 0x0CC */ IntList listCC; /* stage entry ids by kind (intlist_get) */
-    /* 0x0D4 */ char padD4[0xC];
+    /* 0x0CC */ IntList stageEntries; /* stage entries the script opcode script_op_board_parts_load adds */
+    /* 0x0D4 */ u8 unkD4;
+    /* 0x0D5 */ u8 unkD5;
+    /* 0x0D6 */ char padD6[2];
+    /* 0x0D8 */ s32 entrySlot; /* the board's own stage entry, -1 when none */
+    /* 0x0DC */ s32 idCount;
     /* 0x0E0 */ s32 *entrySlots; /* stage entry slot per index, -1 when none (script_op_4243C0_61) */
-    /* 0x0E4 */ char padE4[0x10];
-    /* 0x0F4 */ f32 unkF4;
+    /* 0x0E4 */ igRef<AttrSetView> refE4;
+    /* 0x0E8 */ igRef<igObject> refE8;
+    /* 0x0EC */ igRef<igObject> refEC;
+    /* 0x0F0 */ igRef<igObject> refF0;
+    /* 0x0F4 */ f32 unkF4; /* raised 0 to 255 and lowered by script_op_415750_0 and its counterpart (game_2D2310) */
+    /* 0x0F8 */ s32 unkF8;
+    /* 0x0FC */ u8 unkFC;
+    /* 0x0FD */ u8 unkFD;
+    /* 0x0FE */ BoardTimer timers[128];
+    /* 0x4FE */ char pad4FE[2];
+    Board();
 
     /* World height of the cell under pos: board_cell_height_at's step count times 1.25. */
     inline f32 worldHeight(const UnkWorldPos &pos);
     /* The cell under pos (board_cell_index_at). */
     inline BoardCell *cellAt(const UnkWorldPos &pos);
-} BoardView;
+} Board;
 
 /* Tile definitions: g_tile_defs[(id & 0xFF) + g_tile_set_first[id >> 8]]; a cell's id names its tile set
  * in the high byte and the tile in the low byte. */
@@ -88,7 +172,7 @@ typedef struct TileDef {
 } TileDef;
 
 extern "C" {
-extern BoardView *g_board;
+extern Board *g_board;
 extern u16 g_tile_set_first[];
 extern TileDef g_tile_defs[];
 extern u8 g_tile_side_value[][8];
@@ -97,14 +181,14 @@ extern u8 g_tile_side_bonus[][8];
 extern s8 g_side_bonus[];
 /* The bonus of tile type `tile` (g_tile_side_bonus) for side `side` plus g_side_bonus[side],
  * kept at 0 or above; 0 when the tile gives none. The board is unused (game_3654B0). */
-s32 board_tile_side_bonus(BoardView *board, s32 tile, s32 side);
+s32 board_tile_side_bonus(Board *board, s32 tile, s32 side);
 /* The index of the board cell under pos (game_2BFB00). */
-s32 board_cell_index_at(BoardView *board, UnkWorldPos pos);
+s32 board_cell_index_at(Board *board, UnkWorldPos pos);
 /* The height step of the board cell under pos (game_2BFB00). */
-s8 board_cell_height_at(BoardView *board, UnkWorldPos pos);
+s8 board_cell_height_at(Board *board, UnkWorldPos pos);
 }
 
-inline f32 BoardView::worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
-inline BoardCell *BoardView::cellAt(const UnkWorldPos &pos) { return &cells[board_cell_index_at(this, pos)]; }
+inline f32 Board::worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
+inline BoardCell *Board::cellAt(const UnkWorldPos &pos) { return &cells[board_cell_index_at(this, pos)]; }
 
 #endif

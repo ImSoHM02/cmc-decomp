@@ -66,7 +66,7 @@ void __dt__7IntListFv(void *list, s32 flags);
 void func_002AFEB0(UnkActor *actor, igMatrix44f *m);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void func_002B0600(UnkActor *actor, igVec4f *pos, u16 time, s32 mode);
-void board_set_flags(BoardView *board, s32 arg1, s32 arg2);
+void board_set_flags(Board *board, s32 arg1, s32 arg2);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32 arg3, s32 arg4, s32 arg5, u32 flags);
@@ -406,7 +406,7 @@ s32 script_op_415750_1(void) {
         break;
     }
     case 1: {
-        BoardView *board;
+        Board *board;
 
         if (g_board->refC0 != NULL) {
             scene_attrset_remove_node(g_scene, 9, g_board->refC0);
@@ -440,7 +440,7 @@ s32 script_op_415750_2(void) {
     if (first) {
         BoardCell *cell = &g_board->cells[D_004FE920 + D_004FE922 * g_board->grids[g_board->gridIndex]->w];
 
-        if ((cell->flags & 1) && !(cell->unk0E & 1)) {
+        if ((cell->flags & 1) && !(cell->bits.bit0)) {
             g_script_data.pos += 3;
             return 1;
         }
@@ -645,14 +645,14 @@ s32 script_op_415750_15(void) {
         if (result > 0) {
             g_script_data.step = 13;
         } else if (D_00486652 & 0x4000) {
-            BoardView *board = g_board;
+            Board *board = g_board;
             UnkWorldPos pos;
 
             pos.x = actor->cur.pos.x;
             pos.y = actor->cur.pos.y;
             pos.z = actor->cur.pos.z;
             pos.w = actor->cur.pos.w;
-            if (!(board->cells[board_cell_index_at(board, pos)].unk0E & 1)) {
+            if (!(board->cells[board_cell_index_at(board, pos)].bits.bit0)) {
                 g_script_data.step = 10;
                 {
                     u16 from = actor->saved.pos.x / 10.0f;

@@ -39,30 +39,30 @@ igRef<igObject> func_003654D0(void);
 s32 func_00366360(BoardCell cell);
 s32 func_003663B0(BoardCell cell);
 s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y);
-s32 board_edit_overlays_rebuild(BoardView *board, s32 arg1);
-igRef<igObject> func_00369FD0(BoardView *board, s32 a, s32 b, f32 c);
-s32 board_cells_rect_set_flags(BoardView *board, s32 from, s32 to, s32 bits, s32 set);
-s32 board_marked_cells_raise(BoardView *board, s32 amount);
-s32 func_00366B80(BoardView *board, s32 arg1);
-void func_00366D30(BoardView *board);
-void func_00366E50(BoardView *board);
+s32 board_edit_overlays_rebuild(Board *board, s32 arg1);
+igRef<igObject> func_00369FD0(Board *board, s32 a, s32 b, f32 c);
+s32 board_cells_rect_set_flags(Board *board, s32 from, s32 to, s32 bits, s32 set);
+s32 board_marked_cells_raise(Board *board, s32 amount);
+s32 func_00366B80(Board *board, s32 arg1);
+void func_00366D30(Board *board);
+void func_00366E50(Board *board);
 s32 board_marked_cells_set_id(void *self, s16 id);
-void board_sort_cells_by_height(BoardView *board, u16 *list, s32 count);
+void board_sort_cells_by_height(Board *board, u16 *list, s32 count);
 void board_quad_color_none(UnkBoardColor *c);
 void board_quad_color_green(UnkBoardColor *c);
 void board_quad_color_green2(UnkBoardColor *c);
 void board_quad_color_blue(UnkBoardColor *c);
 void board_quad_color_dark_green(UnkBoardColor *c);
 void board_quad_color_grey(UnkBoardColor *c);
-igRef<igObject> board_flagged_cells_build(BoardView *board, s32 a, s32 b, s32 c, s32 d, f32 e);
-s32 board_cell_tile_at(BoardView *board, s32 x, s32 y);
-s32 board_cell_solid_at(BoardView *board, s32 x, s32 y);
-s32 func_0036A640(BoardView *board, s32 x, s32 y);
-s32 func_0036A670(BoardView *board, s32 x, s32 y);
-s32 board_cell_side_value(BoardView *board, s32 index, s32 side);
-void board_cell_side_value_add(BoardView *board, s32 index, s32 side, s8 amount);
-s32 board_cell_side_value_at(BoardView *board, s32 x, s32 y, s32 side);
-void board_cell_side_value_add_at(BoardView *board, s32 x, s32 y, s32 side, s8 amount);
+igRef<igObject> board_flagged_cells_build(Board *board, s32 a, s32 b, s32 c, s32 d, f32 e);
+s32 board_cell_tile_at(Board *board, s32 x, s32 y);
+s32 board_cell_solid_at(Board *board, s32 x, s32 y);
+s32 func_0036A640(Board *board, s32 x, s32 y);
+s32 func_0036A670(Board *board, s32 x, s32 y);
+s32 board_cell_side_value(Board *board, s32 index, s32 side);
+void board_cell_side_value_add(Board *board, s32 index, s32 side, s8 amount);
+s32 board_cell_side_value_at(Board *board, s32 x, s32 y, s32 side);
+void board_cell_side_value_add_at(Board *board, s32 x, s32 y, s32 side, s8 amount);
 s32 func_0036AA70(void *self, s32 side);
 s32 board_tile_solid(void *self, s32 id);
 s32 func_0036BEC0(void *self, s32 id);
@@ -145,7 +145,7 @@ s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y) {
 /* Removes the board's kind 8 scene references (0x58, 0xB8, 0x60, 0x68, 0x64); unless `arg1` is negative, rebuilds
  * 0x60, 0x68 and 0x58 from the cells flagged 0x1000, 0x2000 and 0x8000 (board_flagged_cells_build) and 0x64 from
  * func_00369FD0, and adds them to g_scene. Used by the debug board editor (script_op_415F10_10). Returns 0. */
-s32 board_edit_overlays_rebuild(BoardView *board, s32 arg1) {
+s32 board_edit_overlays_rebuild(Board *board, s32 arg1) {
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 8, board->ref58);
         board->ref58 = NULL;
@@ -183,7 +183,7 @@ s32 board_edit_overlays_rebuild(BoardView *board, s32 arg1) {
 #ifdef NON_MATCHING
 /* Sets `bits` in the flags of every cell of the rectangle between cell indices `from` and `to`, or with `set` 0
  * ANDs the flags with `bits` (the caller passes the mask to keep). Returns 0. */
-s32 board_cells_rect_set_flags(BoardView *board, s32 from, s32 to, s32 bits, s32 set) {
+s32 board_cells_rect_set_flags(Board *board, s32 from, s32 to, s32 bits, s32 set) {
     s32 w = board->grids[board->gridIndex]->w;
     s32 col0 = from % w;
     s32 col1 = to % w;
@@ -225,7 +225,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cells_rect_set_flags);
 
 #ifdef NON_MATCHING
 /* Raises every cell flagged 0x2000 by `amount`, kept within -99..99, and copies it to the shown grid. Returns 0. */
-s32 board_marked_cells_raise(BoardView *board, s32 amount) {
+s32 board_marked_cells_raise(Board *board, s32 amount) {
     BoardCell *cell = board->cells;
     BoardGrid *grid = board->grids[board->gridIndex];
     s32 count = grid->w * grid->h;
@@ -242,14 +242,14 @@ s32 board_marked_cells_raise(BoardView *board, s32 amount) {
             }
             shown->id = cell->id;
             shown->flags = cell->flags;
-            shown->unk04 = cell->unk04;
-            shown->unk05 = cell->unk05;
-            shown->unk06 = cell->unk06;
+            shown->threatCount = cell->threatCount;
+            shown->threatActor = cell->threatActor;
+            shown->threatDamage = cell->threatDamage;
             shown->unk08 = cell->unk08;
             shown->unk0A = cell->unk0A;
             shown->height = cell->height;
             shown->unk0D = cell->unk0D;
-            shown->unk0E = cell->unk0E;
+            shown->bits = cell->bits;
         }
         cell++;
         shown++;
@@ -262,7 +262,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_marked_cells_raise);
 
 /* Swaps the board's kind 9 reference at 0x58 for a new one from the cells flagged 0x4000 (board_flagged_cells_build), or only
  * removes it (and 0xB8) when `arg1` is -1. Returns 0. */
-s32 func_00366B80(BoardView *board, s32 arg1) {
+s32 func_00366B80(Board *board, s32 arg1) {
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
@@ -280,7 +280,7 @@ s32 func_00366B80(BoardView *board, s32 arg1) {
 }
 
 /* Replaces the board's kind 10 scene reference at 0x5C with a new one from func_003654D0. */
-void func_00366D30(BoardView *board) {
+void func_00366D30(Board *board) {
     if (board->ref5C != NULL) {
         scene_attrset_remove_node(g_scene, 10, board->ref5C);
         board->ref5C = NULL;
@@ -290,7 +290,7 @@ void func_00366D30(BoardView *board) {
 }
 
 /* Removes the board's kind 10 scene reference at 0x5C. */
-void func_00366E50(BoardView *board) {
+void func_00366E50(Board *board) {
     if (board->ref5C != NULL) {
         scene_attrset_remove_node(g_scene, 10, board->ref5C);
         board->ref5C = NULL;
@@ -322,7 +322,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_marked_cells_set_id);
 
 #ifdef NON_MATCHING
 /* Bubble sort of a list of cell indices by the cells' heights, lowest first. */
-void board_sort_cells_by_height(BoardView *board, u16 *list, s32 count) {
+void board_sort_cells_by_height(Board *board, u16 *list, s32 count) {
     s32 pass, i, last;
 
     last = count - 1;
@@ -590,28 +590,28 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_geometry_update);
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", func_00369FD0);
 
 /* Returns the tile number of cell (x, y). */
-s32 board_cell_tile_at(BoardView *board, s32 x, s32 y) {
+s32 board_cell_tile_at(Board *board, s32 x, s32 y) {
     return tileIndex(board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
 /* Returns board_tile_solid (the tile's solid bit) for cell (x, y). */
-s32 board_cell_solid_at(BoardView *board, s32 x, s32 y) {
+s32 board_cell_solid_at(Board *board, s32 x, s32 y) {
     return board_tile_solid(board, board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
 /* Returns func_0036BFB0 (TileDef bit 4) for cell (x, y). */
-s32 func_0036A640(BoardView *board, s32 x, s32 y) {
+s32 func_0036A640(Board *board, s32 x, s32 y) {
     return func_0036BFB0(board, board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
 /* Returns func_0036BF60 (TileDef bit 3) for cell (x, y). */
-s32 func_0036A670(BoardView *board, s32 x, s32 y) {
+s32 func_0036A670(Board *board, s32 x, s32 y) {
     return func_0036BF60(board, board->cells[x + y * board->grids[board->gridIndex]->w].id);
 }
 
 #ifdef NON_MATCHING
 /* Returns the value of cell `index` for side `side`: the tile's g_tile_side_value entry plus the cell's g_cell_bonus. */
-s32 board_cell_side_value(BoardView *board, s32 index, s32 side) {
+s32 board_cell_side_value(Board *board, s32 index, s32 side) {
     s32 id = board->cells[index].id;
     s32 bonus = g_cell_bonus[index][side];
 
@@ -623,7 +623,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value);
 
 #ifdef NON_MATCHING
 /* Adds `amount` to cell `index`'s g_cell_bonus for `side`, keeping the cell's value (board_cell_side_value) within 0..100. */
-void board_cell_side_value_add(BoardView *board, s32 index, s32 side, s8 amount) {
+void board_cell_side_value_add(Board *board, s32 index, s32 side, s8 amount) {
     s8 *bonus = &g_cell_bonus[index][side];
     s32 id = board->cells[index].id;
     s32 sum = *bonus + g_tile_side_value[tileIndex(id)][side] + amount;
@@ -642,7 +642,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_add);
 
 #ifdef NON_MATCHING
 /* Returns the value of cell (x, y) for `side`, as board_cell_side_value. */
-s32 board_cell_side_value_at(BoardView *board, s32 x, s32 y, s32 side) {
+s32 board_cell_side_value_at(Board *board, s32 x, s32 y, s32 side) {
     s32 index = x + y * board->grids[board->gridIndex]->w;
 
     return g_cell_bonus[index][side] + g_tile_side_value[tileIndex(board->cells[index].id)][side];
@@ -653,7 +653,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_at);
 
 #ifdef NON_MATCHING
 /* Adds `amount` to the g_cell_bonus of cell (x, y) for `side`, as board_cell_side_value_add. */
-void board_cell_side_value_add_at(BoardView *board, s32 x, s32 y, s32 side, s8 amount) {
+void board_cell_side_value_add_at(Board *board, s32 x, s32 y, s32 side, s8 amount) {
     s32 index = x + y * board->grids[board->gridIndex]->w;
     s8 *bonus = &g_cell_bonus[index][side];
     s32 sum = *bonus + g_tile_side_value[tileIndex(board->cells[index].id)][side] + amount;
@@ -670,7 +670,7 @@ void board_cell_side_value_add_at(BoardView *board, s32 x, s32 y, s32 side, s8 a
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_add_at);
 #endif
 
-s32 board_tile_side_bonus(BoardView *board, s32 tile, s32 side) {
+s32 board_tile_side_bonus(Board *board, s32 tile, s32 side) {
     s32 base = g_tile_side_bonus[tile][side];
     s32 value;
 

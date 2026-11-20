@@ -114,7 +114,7 @@ static inline void Mem_free(void *p) {
 #ifdef NON_MATCHING
 s32 script_op_4174A0_17(void) {
     s32 side = g_battle_state.vars.side;
-    BoardView *board = g_board;
+    Board *board = g_board;
     if ((board->cells[D_004FE920 + D_004FE922 * board->grids[board->gridIndex]->w].flags & 0x200) && side != 0) {
         g_battle_state.vars.bits18A.bit1 += 1;
         g_battle_state.vars.bits18A.bit1 = g_battle_state.vars.bits18A.bit1 & 1;
@@ -182,7 +182,7 @@ s32 script_op_4174A0_21(void) {
 s32 script_op_4174A0_22(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 side = g_battle_state.vars.side;
-    BoardView *board = g_board;
+    Board *board = g_board;
     BoardCell *cell = &board->cells[D_004FE920 + D_004FE922 * board->grids[board->gridIndex]->w];
     if ((cell->flags & 0x400) && side != 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);

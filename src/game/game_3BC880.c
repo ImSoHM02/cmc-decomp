@@ -4,6 +4,7 @@
 #include "game/ai.h"
 #include <stdlib.h>
 #include <string.h>
+#include "game/board.h"
 
 /* The battle AI (docs/game-engine.md, "Battle AI"), 0x3BC880-0x3D3290 (docs/units.md): the
  * entry points that the AI script handlers call (ai_create to func_003D1660) and their
@@ -23,32 +24,6 @@
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* A 16-byte cell of the board grid. */
-typedef struct BoardCell {
-    /* 0x00 */ u16 id;
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ u8 threatCount; /* actors of the other side that can attack the cell (ai_build_threat_map) */
-    /* 0x05 */ u8 threatActor; /* the last of them, so each counts once */
-    /* 0x06 */ u16 threatDamage; /* board_add_terrain_bonus's terrain value plus their
-                                  * halfwords 0x142 (likely attack), at most 0x7FFF */
-    /* 0x08 */ char pad08[8];
-} BoardCell;
-
-/* A grid of the board: width and height first. */
-typedef struct BoardGrid {
-    /* 0x00 */ u8 w;
-    /* 0x01 */ u8 h;
-} BoardGrid;
-
-/* The board at g_board (game_35A5E0). */
-typedef struct Board {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ BoardGrid *grids[8];
-    /* 0x24 */ s32 gridIndex;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ BoardCell *cells;
-} Board;
-
 /* One cell of a reach map from ai_reach_map: the fewest moves that reach the cell (0xFFFE where
  * another actor stands) and the fewest moves after which the cell can be attacked; 0xFFFF where
  * neither happens. */
@@ -59,7 +34,6 @@ typedef struct ReachCell {
 
 extern "C" {
 
-extern Board *g_board;
 void *func_0014F460(size_t size, unsigned short alignment);
 void func_0014F610(void *block);
 void ai_reach_map(BattleAI *ai, u8 index, s32 rounds, s32 blockActors, ReachCell *map);
@@ -68,8 +42,6 @@ void __dl__FPv(void *p);
 BattleAI *battle_ai_init(BattleAI *ai);
 BattleAI *battle_ai_delete(BattleAI *ai, s32 flags);
 extern const u8 D_00423AF0[];
-extern const u8 g_tile_side_value[][8];
-extern const u16 g_tile_set_first[];
 /* g_board_actors[16], the first actor of the second side. */
 extern UnkActor D_00500E30;
 
@@ -139,7 +111,6 @@ s32 ai_crit31_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 ai_crit32_value(BattleAI *ai, UnkActor *actor);
 s32 ai_crit32_score(BattleAI *ai, UnkActor *actor, s32 rank, s32 value);
 s32 ai_crit33_value(BattleAI *ai, UnkActor *actor);
-extern const u8 g_tile_side_bonus[][8];
 /* g_board_actors[16].unk136. */
 extern u8 D_00500F66;
 s16 ai_dist_own_master(BattleAI *ai, UnkActor *actor);
