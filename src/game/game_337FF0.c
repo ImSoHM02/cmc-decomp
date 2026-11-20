@@ -146,9 +146,8 @@ extern void *_Meta__10igLightSet;
 void func_0014F610(void *p);
 void track_apply_colors(void *arg0);
 void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
-s32 flag_test(u16 flag);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
-void lightset_remove_light(EntryLightSet *set, s32 arg1);
+s32 lightset_remove_light(EntryLightSet *set, s32 arg1);
 s32 actor_set_clip(UnkActor2 *actor, s32 value);
 void actor_set_clip_by_index(UnkActor2 *arg0, s32 index);
 s32 actor_clip_owner(UnkActor2 *actor);
@@ -225,7 +224,7 @@ s32 actor_request_cancel(UnkActor2 *actor) {
 #ifdef NON_MATCHING
 extern "C" {
 int func_00214250(igGroup *group, igNode *child);
-s32 scene_attrset_add_node(Scene *scene, s32 index, void *obj);
+void scene_attrset_add_node(Scene *scene, s32 index, void *obj);
 s32 actor_request_cancel(UnkActor2 *actor);
 void actor_request_anim(UnkActor2 *actor, s32 index);
 }
@@ -738,7 +737,7 @@ extern "C" s32 actor_set_ref(UnkActor2 *actor, s32 index, igRef<igObject> value)
 }
 
 extern "C" {
-void *image2d_init(void *obj);
+Image2D *image2d_init(void *obj);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_pause(StageEntry *entry);
@@ -834,8 +833,8 @@ typedef struct UnkVec4f337b {
 
 extern "C" {
 EntryLightSet *lightset_init(void *mem, void *arg1, igObject **objects);
-void lightset_set_light(EntryLightSet *set, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
-void anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
+s32 lightset_set_light(EntryLightSet *set, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
+s32 anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
 s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }
 
@@ -956,7 +955,7 @@ typedef struct UnkLists337 {
 } UnkLists337;
 
 extern "C" {
-UnkLists337 *int_list_pair_delete(UnkLists337 *lists, s32 flags);
+void *int_list_pair_delete(UnkLists337 *lists, s32 flags);
 }
 
 /* Makes the actor's lists from its scene (or unkC0 without one); if they hold anything the
@@ -1120,9 +1119,9 @@ typedef struct UnkOwnerReq {
 } UnkOwnerReq;
 
 extern "C" {
-void *fader_delete(void *p, s32 flags);
-void __dt__7IntListFv(void *p, s32 flags);
-void *stage_entry_delete(void *p, s32 flags);
+Fader *fader_delete(void *p, s32 flags);
+IntList *__dt__7IntListFv(void *p, s32 flags);
+StageEntry *stage_entry_delete(void *p, s32 flags);
 s32 request_destroy_owned(UnkOwnerReq *req);
 }
 

@@ -8,7 +8,6 @@
 #include "game/shop.h"
 #include "game/battle.h"
 #include "game/board.h"
-extern "C" s32 actor_resolve_code(s32 code, s32 start);
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */

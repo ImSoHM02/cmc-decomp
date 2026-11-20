@@ -798,6 +798,32 @@ The EE ABI passes float arguments in `$f12`.. whatever their position among the 
 a prototype with the float in the wrong place links and runs (game_2BB7A0's `cam_set_distance`);
 fixing it reorders the arguments at every call.
 
+Three options change or check the tree (each parses every unit, then exits):
+
+    python tools/protocheck.py --fix-returns [--dry-run] [--skip UNIT ...]
+    python tools/protocheck.py --hoist NAME ... [--header include/game/x.h] [--add-include]
+                               [--no-include UNIT ...] [--skip UNIT ...] [--dry-run]
+    python tools/protocheck.py --widths [--out FILE]
+
+- `--fix-returns` gives a unit's one-line prototype its C definition's return type where every
+  use of the name in that unit (comments and strings aside) is a call statement whose value is
+  dropped (ruling protocheck1). It keeps the line's other text and line ending, and leaves a
+  prototype alone when the definition is an `s32 ()` placeholder, when the definition's return
+  type names a type the unit doesn't know, or when a use reads the value or takes the address
+  (`keep` lines say which).
+- `--hoist` writes the definition's signature (its own text, one line) into the suggested header
+  (the REPEATS column) or `--header`, at the end of its last `extern "C"` block, and deletes the
+  file-scope copies that agree with it in units that already include the header, directly or
+  through another header. With `--add-include` it adds `#include` after a unit's last include
+  where it is missing (`--no-include` units are left as they are; not yet run on the tree, and a
+  header can bring types that clash with a unit's own, so build it). A copy that disagrees stays
+  and is listed; if a unit that includes the header has one, the name is not moved (C++ refuses
+  two `extern "C"` declarations with different types).
+- `--widths` lists globals with no C definition where a declared scalar or array type agrees with
+  none of the asm's `%lo`/`%gp_rel` loads and stores of the symbol (width; sign for `lb`/`lh`
+  against `lbu`/`lhu`; `lwc1`/`swc1` for `float`; offset 0 for a scalar, a multiple of the element
+  for an array). Accesses through a register the address was put in first are not seen.
+
 ## Troubleshooting
 
 - `orig/SLUS_209.40 is missing`: run `tools/extract.py` on your disc image.

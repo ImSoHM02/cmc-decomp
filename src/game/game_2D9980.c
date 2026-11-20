@@ -53,7 +53,7 @@ typedef struct UnkVarBlock {
 
 extern "C" {
 
-void actor_fade_color(StageEntry *entry, u8 *color, u16 time, u32 mode);
+s32 actor_fade_color(StageEntry *entry, u8 *color, u16 time, u32 mode);
 void func_0033B010(StageEntry *entry, u8 *color, u16 time, u32 mode);
 
 extern s32 (*jtbl_004158D8[])(void);
@@ -91,14 +91,13 @@ s32 actor_can_pay_cost(UnkActor *actor);
 void actor_dim_if_cannot_act(UnkActor *actor, s32 b);
 f64 sin(f64 x);
 f64 cos(f64 x);
-void xform_move_to(void *a, void *b, s32 c, s32 d);
+void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_scale_to(void *a, void *b, s32 c, s32 d);
-void actor_spawn(s32 a, s32 b, s32 c);
+u8 actor_spawn(s32 a, s32 b, s32 c);
 void actor_clip_slot_clear(UnkActor *actor, s32 i);
 void actor_remove(s32 i);
 u16 file_entry_check_small(u16 id);
 void *memset(void *p, s32 value, u32 size);
-s32 actor_resolve_code(s32 code, s32 start);
 s32 actor_find_by_owner(s32 code, s32 start);
 s32 track_check_end(Track *track);
 s32 func_0033AFB0(StageEntry *entry);

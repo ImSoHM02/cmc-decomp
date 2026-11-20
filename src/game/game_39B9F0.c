@@ -70,7 +70,7 @@ extern "C" {
 extern UnkBits8 g_settings;
 extern UnkBits5Top D_00493372;
 void flag_clear(u16 flag);
-void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 w, s32 h);
 }
 
@@ -117,13 +117,12 @@ typedef struct UnkFlags21 {
 extern UnkFlags21 D_00505221;
 
 s32 file_entry_size(u16 table, u16 index);
-void xform_move_to(void *a, void *b, s32 c, s32 d);
+void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void script_start(s32 arg);
 void flag_set(u16 flag);
 s32 flag_test(u16 flag);
 void __dl__FPv(void *p);
 void actor_reset(UnkActor *actor);
-s32 actor_resolve_code(u8 code, s32 arg1);
 void actor_set_card(UnkActor *actor, u16 id, s32 mode);
 s32 actor_element_variant_id(UnkActor *actor, u16 id);
 s32 script_op_set_attacker_card(void);

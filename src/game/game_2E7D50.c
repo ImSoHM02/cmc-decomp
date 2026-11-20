@@ -20,11 +20,10 @@ extern "C" s32 actor_element_variant_id(UnkActor *actor, u16 id);
 #include "game/card.h"
 #include "game/board.h"
 #include "game/scene.h"
-extern "C" u64 card_save_time(void);
+extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 flag_get_number(u16 first, u16 count);
 extern "C" void flag_set_number(u16 first, u16 count, u16 value);
-extern "C" s32 flag_test(u16 flag);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, UnkObjList *list);
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
@@ -776,7 +775,6 @@ extern "C" s32 script_op_board_stage_rebuild(void) {
 
 /* The game flag functions the opcodes below call. */
 extern "C" {
-s32 flag_test(u16 flag);
 void flag_set_number(u16 first, u16 count, u16 value);
 s32 flag_get_number(u16 first, u16 count);
 }
@@ -1747,7 +1745,7 @@ extern u16 D_004867CA;
 extern u16 D_004867CE;
 extern u16 D_004867D0;
 extern s32 D_0050A25C;
-void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_clear_texts(BattleObj *obj);
 void battle_obj_set_msg(BattleObj *obj, u16 n);
 }
@@ -1884,7 +1882,7 @@ extern "C" {
 extern UnkSlot2F4 D_005099D0[];
 extern s32 D_0050A25C;
 extern s32 D_0050A260;
-void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 }
 
 /* Battle opcode: picks the record of side op[0]'s base in group D_0050A25C (three per group);
@@ -1956,7 +1954,7 @@ typedef union UnkMsgKey {
     u32 value;
 } UnkMsgKey;
 extern "C" s32 file_entry_size(u16 table, u16 index);
-extern "C" void msg_group_load(MsgTable *msgs, s32 page, void *data, s32 size, UnkMsgKey key);
+extern "C" bool msg_group_load(MsgTable *msgs, s32 page, void *data, s32 size, UnkMsgKey key);
 extern "C" s32 D_0049BB40;
 extern "C" s32 D_0049BB48;
 extern "C" s8 D_0049BB50;

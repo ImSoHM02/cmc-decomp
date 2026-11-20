@@ -27,7 +27,7 @@ int sprintf(char *buf, const char *fmt, ...);
 
 void *func_0014F4C0(u32 size, s32 arg1, s32 align);
 void func_0014F610(void *p);
-s32 iop_load_module(const char *path, const char *args);
+void iop_load_module(const char *path, const char *args);
 u8 *file_load_take(s32 index);
 
 void card_init(void);

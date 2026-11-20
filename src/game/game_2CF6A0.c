@@ -26,7 +26,7 @@ extern u8 g_script_saved_quarter;
 
 void func_00377CB0(UnkActor *actor, ScriptColorArgs *args, u16 time, u16 mode);
 void func_00339770(StageEntry *entry, ScriptColorArgs *args);
-void xform_move_to(UnkActor *actor, f32 *pos, u16 time, u32 mode);
+void *xform_move_to(UnkActor *actor, f32 *pos, u16 time, u32 mode);
 void xform_move_by(UnkActor *actor, f32 *pos, u16 time, u32 mode);
 void xform_turn_to_angles(void *pose, f32 *rot, u16 time, u32 mode);
 s32 actor_facing_quarter(UnkActor *actor, u8 index);
@@ -35,13 +35,12 @@ f32 *func_00377B90(UnkActor *actor);
 f32 *xform_get_angles(void *pose);
 
 s32 actor_find_by_owner(s32 owner, s32 start);
-s32 actor_resolve_code(s32 code, s32 start);
 bool actor_is_idle(UnkActor *actor);
 s32 actor_set_clip(StageEntry *entry, s32 anim);
 void actor_clip_release(UnkActor *actor, u8 arg1);
 void actor_set_current(void);
 void func_0032E6B0(u8 code);
-void func_0032E6C0(u8 code);
+u8 func_0032E6C0(u8 code);
 void entry_chain_set_speed(s32 handle, u8 arg1, f32 value);
 s32 actor_stage_entry(UnkActor *actor);
 void func_0032E430(UnkActor *actor);

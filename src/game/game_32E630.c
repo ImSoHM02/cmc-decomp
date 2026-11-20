@@ -241,7 +241,7 @@ UnkStatus func_0015B640(void *meta, AnimHolder *holder, igObject *object, igMemo
 extern void *D_00473B30;
 extern void *D_00473B38;
 void track_play_cues(Track *track);
-void snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
+s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
 void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed);
 void anim_start(void *value, s32 arg1, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
