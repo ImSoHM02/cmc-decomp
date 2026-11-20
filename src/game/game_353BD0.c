@@ -99,12 +99,15 @@ s32 func_0035A240(void); s32 func_0035A250(void); s32 func_0035A260(void);
 
 }
 
+/* Writes the code of the selected list entry (byte 0 of its 6-byte D_004934B0 row, signed) less 0x11C.
+ * Returns 1. */
 s32 func_00353BD0(MsgBuf *pkt) {
     s32 code = (s8)D_004934B0[D_004933B0[g_actor_set.menu.index] * 6];
     pkt->data[pkt->writePos++] = code - 0x11C;
     return 1;
 }
 
+/* Writes 6 for side 0 (g_battle_state.vars.side), 7 for side 1. Returns 1. */
 s32 func_00353C30(MsgBuf *pkt) {
     if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 6;
@@ -139,6 +142,8 @@ s32 func_00353C80(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00353C80);
 #endif
 
+/* The name of player vars.side (g_battle_state + 0x8A0 + 0x54 * side) as text after command 0x3F when
+ * switch 0x445 is 2, else the halfword 1. Returns 1. */
 s32 func_00353DC0(MsgBuf *pkt, MsgBuf *text) {
     u8 who = g_battle_state.vars.side;
     if ((u16)flag_get_number(0x445, 2) == 2) {
@@ -151,6 +156,7 @@ s32 func_00353DC0(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* Writes 0xD for side 0 (g_battle_state.vars.side), 0xE for side 1. Returns 1. */
 s32 func_00353E80(MsgBuf *pkt) {
     if (g_battle_state.vars.side == 0) {
         pkt->data[pkt->writePos++] = 0xD;
@@ -526,6 +532,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003555E0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00355970);
 
+/* The settings screen's three two-way choices: for bits 0-2 of g_settings (bit 0 the stereo bit, bit 1
+ * the voice switch) the marker 0x16 goes in the first slot when the bit is set, else in the second.
+ * Returns 1. */
 s32 func_00355D00(MsgBuf *pkt) {
     if (g_settings.bit0) {
         pkt->data[pkt->writePos++] = 0x16;
@@ -672,6 +681,8 @@ s32 func_003569E0(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003569F0);
 
+/* The two colour glyphs of player vars.side (g_element_glyph and D_00424260 of its byte 0x39), then its
+ * name as func_00353DC0 writes it. Returns 1. */
 s32 func_00357000(MsgBuf *pkt, MsgBuf *text) {
     s32 who = g_battle_state.vars.side * 0x54;
     u8 *rec = D_004906B9 + who;
@@ -790,6 +801,9 @@ void shop_put_arrows(MsgBuf *pkt, s32 which, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", shop_put_arrows);
 #endif
 
+/* Row 0 of a four-row number menu (shop_put_cursor/shop_put_arrows): players[0].unk0C (digits below 1000,
+ * else flag 1; arrows between D_00493364 and 1000), then 1 while another row is being edited, else 0.
+ * Returns 1. */
 s32 func_003575E0(MsgBuf *pkt) {
     s32 value;
     shop_put_cursor(pkt, 0);
@@ -819,6 +833,7 @@ s32 func_003575E0(MsgBuf *pkt) {
     return 1;
 }
 
+/* Row 1 of func_003575E0's menu: players[0].unk02 (100 to 999). Returns 1. */
 s32 func_00357730(MsgBuf *pkt) {
     shop_put_cursor(pkt, 1);
     msg_buf_put_number(pkt, 6, g_battle_state.players[0].unk02, 3);
@@ -841,6 +856,8 @@ s32 func_00357730(MsgBuf *pkt) {
     return 1;
 }
 
+/* Row 2 of func_003575E0's menu: players[0].unk0E (1 to the limit in D_0042416A by vars.unk149).
+ * Returns 1. */
 s32 func_00357840(MsgBuf *pkt) {
     shop_put_cursor(pkt, 2);
     msg_buf_put_number(pkt, 6, g_battle_state.players[0].unk0E, 3);
@@ -863,6 +880,7 @@ s32 func_00357840(MsgBuf *pkt) {
     return 1;
 }
 
+/* Row 3 of func_003575E0's menu: only the cursor and the 0/1 mark. Returns 1. */
 s32 func_00357950(MsgBuf *pkt) {
     shop_put_cursor(pkt, 3);
     if (g_actor_set.menu.values[2] == 1) {
@@ -1326,6 +1344,9 @@ s32 func_00359B50(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359B50);
 #endif
 
+/* The element relation of the current actor (D_00503230.current) to actor D_00505220 through the table
+ * D_00416CB0: 0 0 when the table maps the current actor's element to the other's, 0 1 for the other way
+ * round, 1 0 for neither. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00359E30(MsgBuf *pkt) {
     UnkActor *p = &g_board_actors[D_00503230.current];
@@ -1348,6 +1369,7 @@ s32 func_00359E30(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359E30);
 #endif
 
+/* func_00359E30 with the two actors swapped (actor D_00505220 against the current one). Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00359F40(MsgBuf *pkt) {
     UnkActor *p = &g_board_actors[D_00505220];
@@ -1370,6 +1392,9 @@ s32 func_00359F40(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359F40);
 #endif
 
+/* The attack preview of the current actor (D_00503230.current) on actor D_00505220: the attacker's side,
+ * both element glyphs, the values battle_attack_calc and battle_attack_roll give (hit.unk04 twice and
+ * the damage, the field layout by the attacker's side), then the target's HP and maximum HP. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_0035A050(MsgBuf *pkt) {
     UnkActor *attacker = &g_board_actors[D_00503230.current];

@@ -125,6 +125,8 @@ s32 func_00352650(void); s32 func_00352C20(MsgBuf *pkt); s32 func_00353190(void)
 
 }
 
+/* A box as wide as the name of g_attack.attacker's monster (message group 2: its card id, or for card
+ * 0x115 the tier name 0x136 + 4 * element + tier), centred at x = 0x140, and the name as text. Returns 1. */
 s32 func_0034A070(MsgBuf *pkt, MsgBuf *text) {
     s32 msg;
     UnkActor *actor = g_attack.attacker;
@@ -166,6 +168,7 @@ s32 func_0034A070(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* func_0034A070 for the attack's target (g_attack.target). Returns 1. */
 s32 func_0034A210(MsgBuf *pkt, MsgBuf *text) {
     s32 msg;
     UnkActor *actor = g_attack.target;
@@ -207,6 +210,8 @@ s32 func_0034A210(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* A box as wide as message info->unk16 (group 2) of the attack's target, centred at x = 0x140, and that
+ * message as text; what unk16 names is not known yet. Returns 1. */
 s32 func_0034A3B0(MsgBuf *pkt, MsgBuf *text) {
     UnkActor *actor = g_attack.target;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
@@ -229,6 +234,8 @@ s32 func_0034A3B0(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* A two-line box for the attack's target: message 0x402 of group 6 above message info->unk16 (group 2)
+ * followed by 0x404, as wide as the wider line and centred at x = 0x140. Returns 1. */
 s32 func_0034A4F0(MsgBuf *pkt, MsgBuf *text) {
     u16 width1;
     UnkActor *actor = g_attack.target;
@@ -256,6 +263,7 @@ s32 func_0034A4F0(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* Writes 1 when the memory card manager has a slot set (g_card_manager.slot), else 2. Returns 1. */
 s32 func_0034A6D0(MsgBuf *pkt) {
     if (g_card_manager.slot != 0) {
         msg_buf_put_u16(pkt, 1);
@@ -265,6 +273,10 @@ s32 func_0034A6D0(MsgBuf *pkt) {
     return 1;
 }
 
+/* The part list window: like func_0034B490 over the list D_004933B0 with the same cursor, top row, count
+ * and sort key, but each row is a stack actor built from part slot n of player g_battle_player's record
+ * (func_0038D180, func_0038DF20), with a mark from the slot's bit at g_battle_state + 0x2D8 + 4n. Which
+ * screen shows it is not confirmed. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034A710);
 
 /* The name line of player g_battle_player: a window as wide as the player's name (or its message
@@ -341,8 +353,13 @@ s32 func_0034B050(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* The card list window (list D_004933B0, cursor D_004934D2, top row D_004934D4, count D_004934D6, sort
+ * key D_004934ED): the sort key, a height for up to five rows, "cursor + 1 / count" in digits, then the
+ * visible rows from the top row (wrapping) with mark 0x6F for an actor that actor_can_act allows, its
+ * level, card id and stats. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034B490);
 
+/* Writes 1 when game flag 0x441 or 0x4A7 is set, else 0. Returns 1. */
 s32 func_0034BA70(MsgBuf *pkt) {
     if (flag_test(0x441) != 0 || flag_test(0x4A7) != 0) {
         pkt->data[pkt->writePos++] = 1;
@@ -352,8 +369,13 @@ s32 func_0034BA70(MsgBuf *pkt) {
     return 1;
 }
 
+/* func_0034A710's part list window with each row's stack actor also placed at the board cursor cell
+ * (D_004FE920, D_004FE922) through func_0038FC80 before its stats are written. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034BAF0);
 
+/* The name-entry field: the pixel width of player 0's name D_00490680 (+0x28), led by the caret
+ * command 0x2D while the name is under 0x108 pixels and menu value 5 is 0 (0xF0 otherwise), and the
+ * name as text. Returns 1. */
 s32 func_0034C2E0(MsgBuf *pkt, MsgBuf *text) {
     u8 *name = D_00490680;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
@@ -377,6 +399,9 @@ s32 func_0034C2E0(MsgBuf *pkt, MsgBuf *text) {
     return 1;
 }
 
+/* The name-entry cursor on the letter grid D_00416BC0 (17 columns; menu value 1 is the column, 2 the
+ * row): command 0x31 at x = 0x202 on a blank (0x20) cell, else 0x30 at the column's x in one of three
+ * blocks of six. Returns 1. */
 s32 func_0034C400(MsgBuf *pkt) {
     s32 col = g_actor_set.menu.values[1];
     s32 row = g_actor_set.menu.values[2];
@@ -400,6 +425,7 @@ s32 func_0034C400(MsgBuf *pkt) {
     return 1;
 }
 
+/* Writes 0xAD when game flag 0x43C is set, else 0xAC. Returns 1. */
 s32 func_0034C5D0(MsgBuf *pkt) {
     if (flag_test(0x43C) != 0) {
         pkt->data[pkt->writePos++] = 0xAD;
@@ -411,6 +437,8 @@ s32 func_0034C5D0(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034C640);
 
+/* The side mark of actor D_00505220 (0x9D twice for owner 0, 0x9E for the other side), then the glyphs
+ * of its element through the tables D_00416CB0 and D_00416CC0. Returns 1. */
 s32 func_0034D4D0(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[D_00505220];
     if (actor->info->owner == 0) {
@@ -433,6 +461,7 @@ s32 func_0034D5F0(void) {
     return 1;
 }
 
+/* Writes D_00504188 as a three-digit number with glyph base 0x56. Returns 1. */
 s32 func_0034D600(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0x56, D_00504188, 3);
     return 1;
@@ -553,6 +582,8 @@ s32 func_0034D8A0(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034D8A0);
 #endif
 
+/* The exp of actor g_selected_actor (info->exp + byte 0x15C): an x of 0x1E, 0x14 or 0xE by its digit count,
+ * the value and 100. Returns 1. */
 s32 func_0034DB50(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[g_selected_actor];
     s32 value = (u16)(actor->info->exp + actor->unk15C);
@@ -568,6 +599,8 @@ s32 func_0034DB50(MsgBuf *pkt) {
     return 1;
 }
 
+/* Byte 0x15C of actor g_selected_actor (the part func_0034DB50 adds to the exp), with an x of 0x1E, 0x16
+ * or 0xE by its digit count. Returns 1. */
 s32 func_0034DC10(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[g_selected_actor];
     s32 value = actor->unk15C;
@@ -582,6 +615,7 @@ s32 func_0034DC10(MsgBuf *pkt) {
     return 1;
 }
 
+/* Command 3, the card id and the level of actor g_selected_actor. Returns 1. */
 s32 func_0034DCB0(MsgBuf *pkt) {
     UnkActor *actor = &g_board_actors[g_selected_actor];
     u16 id = actor->info->id;
@@ -620,6 +654,9 @@ void __dt__7IntListFv(void *list, s32 flags);
 void func_0038C590(UnkActor *actor, s32 arg1);
 s32 actor_level_reached(UnkActor *actor);
 }
+/* Writes 0 and the card record when actor g_selected_actor crosses a level threshold at the next level
+ * (actor_level_reached is false for it and true for a stack copy one level up) and the low nibble of
+ * its card row in D_0041AB90 is nonzero, else 1. Returns 1. */
 s32 func_0034DD40(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
     UnkActor *actor = &g_board_actors[g_selected_actor];
@@ -1108,18 +1145,24 @@ s32 func_00351630(MsgBuf *pkt) {
     return 1;
 }
 
+/* The position of side D_005051CC's entry in the menu D_005051C0 on a grid four wide: x = 0x8C + 0x78 *
+ * (entry & 3), y = 0x4C + 0x78 * (entry >> 2). Returns 1. */
 s32 func_00351B60(MsgBuf *pkt) {
     msg_buf_put_u16(pkt, (D_005051C0[D_005051CC] & 3) * 0x78 + 0x8C);
     msg_buf_put_u16(pkt, (D_005051C0[D_005051CC] >> 2) * 0x78 + 0x4C);
     return 1;
 }
 
+/* The position of column D_005051CD of func_00351630's menu: x = 0xF4 + 0x98 * column, y = 0x8C.
+ * Returns 1. */
 s32 func_00351BF0(MsgBuf *pkt) {
     msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xF4);
     msg_buf_put_u16(pkt, 0x8C);
     return 1;
 }
 
+/* Three times the same pair: players[0].unk00 in three digits and a bar length unk00 * 0x1400 / unk02
+ * (the HP bar's formula). Returns 1. */
 s32 func_00351C50(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk00, 3);
     msg_buf_put_u16(pkt, g_battle_state.players[0].unk00 * 0x1400 / g_battle_state.players[0].unk02);
@@ -1158,6 +1201,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351EA0);
 
+/* Player 0's name (D_00490680) as text after command 0x3F when switch 0x445 is 2, else the halfword 1.
+ * Returns 1. */
 s32 func_00352410(MsgBuf *pkt, MsgBuf *text) {
     if ((u16)flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
@@ -1271,6 +1316,8 @@ void textbuf_put_digits5(MsgBuf *pkt, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", textbuf_put_digits5);
 #endif
 
+/* Player 0's money after paying the menu amount (players[0].money - menu.amount, five digits), after
+ * a byte for game flag 0x463 and the two colour glyphs of players[0].unk11. Returns 1. */
 s32 func_00353000(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 0;
     if (flag_test(0x463) != 0) {
@@ -1294,6 +1341,8 @@ s32 func_00353100(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353190);
 
+/* func_003500B0's status line for a stack actor made from the listed part D_004934B8[menu.index]: card
+ * part / 5, level and exp from the part record in g_battle_state.parts, owner 0. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00353810(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
@@ -1341,6 +1390,8 @@ s32 func_00353810(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353810);
 #endif
 
+/* Player 0's money after receiving the menu amount (players[0].money + menu.amount, five digits), after
+ * the bytes 1, 0 and the two colour glyphs of players[0].unk11. Returns 1. */
 s32 func_00353B10(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 1;
     pkt->data[pkt->writePos++] = 0;
