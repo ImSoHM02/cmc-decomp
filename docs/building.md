@@ -532,6 +532,25 @@ game unit, the functions still under placeholder names (`func_`, `script_op_<tab
 `vfuncXX`) with address, size and state (C, guarded, asm), after a table of the units by
 placeholder bytes left. It reads the split, so run it after `configure.py --split`.
 
+`tools/anames.py` does the same work for Alchemy (lane anames1), also after a split:
+
+- `--survey [FILE]` sorts every Alchemy function still under `func_X` or `vfuncXX` by the
+  evidence that exists for it (vtable slot, only caller, accessor, thunk, empty or constant body,
+  strings, meta calls, a named twin) and writes `build/anames/survey.txt`. A template member's
+  asm file is named `func_ADDR`, so the tool takes each symbol from the file's `glabel` line.
+- `--names [--sample K] [--write]` proposes rows for C-linkage copies of the meta boilerplate
+  whose whole body has the shape: registerClass, instantiateFromPool and the arkRegister that a
+  named registerClass hands to 0x15E780. They are named `ig_<class>_<method>` (ruling
+  namefill3) into `build/anames/meta-names.tsv`.
+- `--comments [--dry-run] [--sample K] [UNIT ...]` puts aread2's one-line comments above the
+  meta members (instantiateVtable, registerClass, arkRegister, getClassMeta, getStaticMeta,
+  getMeta, instantiateFromPool, arkRegisterFields) that have no comment yet. A member gets one
+  only when its body has the boilerplate shape (`BODY_CHECK`). The core classes' plain
+  `getClassMeta`, the arkRegisters without a module init, and instantiateVtable with a pool keep
+  no comment. `alchemy_1027D0` is skipped.
+- `--report [FILE]` writes the named share of functions and the commented share of source heads,
+  per unit and per class, to `build/anames/report.txt`.
+
 ## Unit pages
 
 `docs/units/` holds one page per game unit and CodeWarrior runtime file, and an index

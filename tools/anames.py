@@ -66,7 +66,7 @@ def alchemy_functions(asm):
     for n, v in asm.func.items():
         if v[0].startswith("alchemy/"):
             m = _GLABEL.search(namefill.rd(v[1])[:400])
-            out[m.group(1) if m else n] = v
+            out[m.group(1) if m else n] = v + (n,)
     return out
 
 
@@ -148,7 +148,7 @@ def survey(asm, out_path):
     lines = []
     placeholders = sorted(n for n in fns if PLACEHOLDER.match(n))
     for n in placeholders:
-        unit, path, _ = fns[n]
+        unit, path, _, stem = fns[n]
         ins = namefill.body_ins(path)
         ev = []
         if n.startswith("vfunc"):
@@ -156,7 +156,7 @@ def survey(asm, out_path):
             g = group_named(n)
             if g:
                 ev.append("slot-named:" + g)
-        refs = asm.refs.get(n, [])
+        refs = asm.refs.get(stem, [])
         code = [r for r, k in refs if k == "code"]
         data = [r for r, k in refs if k == "data"]
         if len(refs) == 1 and code:
@@ -175,7 +175,7 @@ def survey(asm, out_path):
         if 0 < len(ins) <= 4 and re.match(r"^j \w", ins[-1] if not ins[-1].startswith("jr") else "") \
                 or (len(ins) >= 2 and len(ins) <= 4 and re.match(r"^j [A-Za-z_]", ins[-2])):
             ev.append("thunk")
-        targets = made.get(n, set())
+        targets = made.get(stem, set())
         if any(t.startswith("__vt__") for t in targets):
             ev.append("ctor-dtor")
         if targets & META_CALLS or any(t.startswith("_Meta__") for t in targets):
@@ -486,7 +486,7 @@ def report(asm, out_path):
     fns = alchemy_functions(asm)
     unit_named = defaultdict(lambda: [0, 0])
     cls_named = defaultdict(lambda: [0, 0])
-    for n, (unit, _, _) in fns.items():
+    for n, (unit, _, _, _) in fns.items():
         u = unit.split("/")[1]
         ok = not PLACEHOLDER.match(n)
         unit_named[u][0] += ok
