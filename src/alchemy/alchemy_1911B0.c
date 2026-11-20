@@ -4,7 +4,10 @@
    clear values, lights and material, matrix stacks, render state, fog, textures, display lists
    and statistics), images and CLUTs with their format helpers, loaders and the PS2 channel
    converter, vertex arrays (1.1, 2 and the helper), index and prim length arrays, vertex streams,
-   particle arrays and the point sprite and other context extensions. */
+   particle arrays and the point sprite and other context extensions (multi-texture, scissor,
+   disable switches, blend equation, decal, user microcode). The PS2 vertex stream records its
+   draw into a render list and saves it through a DMA buffer; vertex blending runs on the CPU
+   when the GS path needs skinned copies. */
 #include "common.h"
 /* First, so that igTObjectList<igVertexData> is instantiated before the custom state lists:
    MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation
