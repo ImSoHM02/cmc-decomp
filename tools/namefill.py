@@ -17,7 +17,7 @@ candidates it left out and why. The passes:
                (asm/matchings, or `Class::vfuncXX` written anywhere in src/ or include/) keeps
                its name until a lane renames the member in the sources (listed as skipped).
   2 ops        Script step handlers. A dispatcher is a function that loads the byte
-               g_script_step and indexes a table of code pointers with it (`jtbl_X[step]()`,
+               g_script_subop and indexes a table of code pointers with it (`jtbl_X[step]()`,
                or a local copy of a template table). A `func_XXXXXXXX` whose only reference in
                the whole image is one entry of such a table becomes
                `script_op_<table address>_<index>` (index in decimal): what it is and which
@@ -42,6 +42,16 @@ candidates it left out and why. The passes:
                vfunc of the same class keeps its class and signature (`method__<class><sig>`);
                a C-linkage `func_X` becomes snake_case `ig_class_method` (as `ig_object_release`).
                Constructors, destructors and game-code functions are left out.
+  7 nops       Empty script handlers (ruling read18): a `script_op_<table>_<index>` or `func_X`
+               that is one entry of a code table whose address a game function takes while it
+               reads the script's argument bytes and calls through a register, and whose whole
+               asm body sets $v0 to a constant and returns, at most after moving g_script_pos
+               forward by a constant, becomes `script_op_nop_<table>_<index>`; the evidence
+               gives the value and the operand bytes skipped.
+
+--report [FILE] lists each game unit's functions still under placeholder names (func_,
+script_op_<table>_<n>, vfuncXX) with address, size and state (default
+build/namefill/placeholders.txt).
 
 Rows of the units other lanes are naming by hand (SKIP_UNITS), names that already have a row in
 config/renames.tsv and new names that would collide are left out. --sample K prints K random
@@ -64,11 +74,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 import rename  # noqa: E402  (symbols(), load_rows(), the TSV path)
 
 OUT = ROOT / "build" / "namefill"
-LANE = "namefill4"
-# the units other lanes are editing now (read10, read11, cdraft1): their functions get no rows
-SKIP_UNITS = {"game/game_3BC880", "game/game_2E7D50", "game/game_2AB7A0", "game/game_2A7270", "game/game_30A050",
-              "game/game_3D4F40", "game/game_341B00", "game/game_3D6B00"}
-PASSES = {1: "slots", 2: "ops", 3: "accessors", 4: "forwards", 5: "alchemy-accessors", 6: "strings"}
+LANE = "namefill5"
+# the units other lanes are editing now (fold5, read40, read41): their functions get no rows
+SKIP_UNITS = {"game/game_38B320", "game/game_3B1960", "game/game_3B8680", "game/game_32B1C0", "game/game_300F70",
+              "game/game_3A63C0", "game/game_2AFC10"}
+PASSES = {1: "slots", 2: "ops", 3: "accessors", 4: "forwards", 5: "alchemy-accessors", 6: "strings", 7: "nops"}
 SPLAT_FUNC = re.compile(r"^func_[0-9A-F]{8}$")
 VFUNC = re.compile(r"^vfunc([0-9A-F]+)__(\d+)(.+)$")
 MANGLED = re.compile(r"^(\w+?)__(Q\d|\d)")
@@ -276,7 +286,7 @@ def pass_ops(asm, syms, texts):
         if not unit.startswith("game/"):
             continue
         text = rd(path)
-        if "%lo(g_script_step)" not in text or ("jalr" not in text and not re.search(r"\bjr\s+\$(?!ra)", text)):
+        if "%lo(g_script_subop)" not in text or ("jalr" not in text and not re.search(r"\bjr\s+\$(?!ra)", text)):
             continue
         if text.count("/*") > 60:
             continue
@@ -294,7 +304,7 @@ def pass_ops(asm, syms, texts):
                 continue
             refs = asm.refs.get(w, [])
             new = f"script_op_{addr:06X}_{i}"
-            ev = f"only reference: entry {i} of {t}, indexed by g_script_step in {', '.join(sorted(ds))}"
+            ev = f"only reference: entry {i} of {t}, indexed by g_script_subop in {', '.join(sorted(ds))}"
             unit = asm.func[w][0]
             if len(refs) != 1 or words.count(w) != 1:
                 skipped.append((w, new, f"{len(refs)} references: " + ", ".join(sorted({r[0] for r in refs}))[:200]))
@@ -308,9 +318,11 @@ def pass_ops(asm, syms, texts):
 # ---------------------------------------------------------------- pass 3: accessors
 
 FUNC_DEF = re.compile(
-    r"^[A-Za-z_][\w \*]*?\b(func_[0-9A-F]{8})\(\s*(?:const\s+)?(\w+)\s*\*\s*(\w+)\s*(?:,\s*([\w ]+?)\s*(\w+)\s*)?\)\s*\{\s*\n"
-    r"\s*(?:return\s+\3->(\w+)\s*;|\3->(\w+)\s*=\s*\5\s*;)\s*\n\}", re.M)
-UNNAMED = re.compile(r"^(unk|pad|field|f)_?[0-9A-Fa-f]*$|^unk", re.I)
+    r"^(?:extern \"C\" )?[A-Za-z_][\w \*<>]*?\b(func_[0-9A-F]{8})\(\s*(?:const\s+)?(\w+)\s*\*\s*(\w+)\s*"
+    r"(?:,\s*((?:const\s+)?\w+[\s\*]+?)\s*(\w+)\s*)?\)\s*\{\s*\n"
+    r"\s*(?:return\s+\3->(\w+)\s*;|\3->(\w+)\s*=\s*\*?\5\s*;)\s*\n\}", re.M)
+# placeholders: unkXX, padXX, fieldXX, and a kind plus its offset (ref10, ptrA8, bit6)
+UNNAMED = re.compile(r"^(unk|pad|field|f|ref|ptr|obj|val|word|byte|bit|flag|sub)_?[0-9A-Fa-f]*$|^unk", re.I)
 
 
 def snake(name):
@@ -328,7 +340,13 @@ def pass_accessors(asm, syms, texts):
             field = get or put
             if get and m.group(4):
                 continue
-            new = f"{snake(typ)}_{'get' if get else 'set'}_{snake(field)}"
+            # an Alchemy reflected field `_name` (Hungarian b/p prefix dropped, as in pass 5)
+            # gives `ig_<class>_get_<name>`, the C-linkage form of ruling namefill3
+            bare = re.sub(r"^_(?:[bp](?=[A-Z]))?", "", field) if field.startswith("_") else field
+            new = f"{snake(typ)}_{'get' if get else 'set'}_{snake(bare[:1].lower() + bare[1:])}"
+            if field.startswith("_") and (not typ.startswith("ig") or not re.match(r"[A-Za-z]", bare)):
+                skipped.append((fn, new, f"field {typ}::{field} is not a named reflected field"))
+                continue
             ev = f"whole body `{m.group(0).splitlines()[-2].strip()}` on {typ}::{field} ({p.relative_to(ROOT).as_posix()})"
             unit = asm.func.get(fn, ("?",))[0]
             if typ.startswith("Unk") or typ in ("void", "u8", "s8", "u16", "s16", "u32", "s32", "char"):
@@ -676,6 +694,177 @@ def pass_strings(asm, syms, texts):
     return rows, skipped
 
 
+# ---------------------------------------------------------------- pass 7: empty handlers
+
+PLACEHOLDER_OP = re.compile(r"^script_op_([0-9A-F]{6})_(\d+)$")
+ASM_INSN = re.compile(r"^\s*/\* [0-9A-F]+ [0-9A-F]{8} [0-9A-F]{8} \*/\s+([a-z0-9.]+)\s*(.*)$")
+SCRIPT_ARG = re.compile(r"%lo\((?:g_script_subop|g_script_data|D_0048FDA[0-9A-F]|D_0048FDB[0-9A-F])\)")
+POS_MEM = re.compile(r"%lo\(g_script_pos\)\((\$\w+)\)")
+
+
+def asm_body(path):
+    """The (mnemonic, operands) of a function up to its endlabel."""
+    out = []
+    for line in rd(path).split("endlabel", 1)[0].splitlines():
+        m = ASM_INSN.match(line)
+        if m:
+            out.append((m.group(1), re.sub(r"\s+", "", m.group(2))))
+    return out
+
+
+def empty_shape(ins):
+    """(return value, operand bytes skipped) when the body only moves g_script_pos forward by
+    a constant and returns, else (None, reason). The return value is the constant in $v0 at
+    `jr $ra` ('unset' when $v0 is not written)."""
+    regs, skip, done = {}, 0, False
+    for mn, ops in ins:
+        a = ops.split(",")
+        if mn == "nop":
+            if done == "slot":
+                done = True                   # a nop in the delay slot
+            continue
+        if done is True:
+            return None, f"code after the return: {mn} {ops}"
+        if mn == "jr" and ops == "$ra" and not done:
+            done = "slot"
+            continue
+        m = POS_MEM.fullmatch(a[1]) if len(a) == 2 else None
+        if mn == "lui" and len(a) == 2 and a[1] == "%hi(g_script_pos)":
+            regs[a[0]] = ("hi",)
+        elif mn == "lw" and m and regs.get(m.group(1)) == ("hi",):
+            regs[a[0]] = ("pos", 0)
+        elif mn in ("addiu", "daddiu", "ori") and len(a) == 3 and a[0] != "$zero":
+            try:
+                n = int(a[2], 0)
+            except ValueError:
+                return None, f"{mn} {ops}"
+            if a[1] == "$zero":
+                regs[a[0]] = ("k", n)
+            elif mn != "ori" and regs.get(a[1], ("",))[0] == "pos":
+                regs[a[0]] = ("pos", regs[a[1]][1] + n)
+            else:
+                return None, f"{mn} {ops}"
+        elif mn in ("addu", "daddu", "or") and len(a) == 3 and a[0] != "$zero" and a[2] == "$zero":
+            v = ("k", 0) if a[1] == "$zero" else regs.get(a[1])
+            if v is None:
+                return None, f"{mn} {ops}"
+            regs[a[0]] = v
+        elif mn == "sw" and m and regs.get(m.group(1)) == ("hi",) and regs.get(a[0], ("",))[0] == "pos":
+            skip = regs[a[0]][1]
+        else:
+            return None, f"{mn} {ops}"
+        if done == "slot":
+            done = True
+    if not done:
+        return None, "no jr $ra"
+    if skip < 0:
+        return None, f"moves g_script_pos back {-skip} bytes"
+    v0 = regs.get("$v0", ("unset",))
+    if v0[0] in ("pos", "hi"):
+        return None, "returns an address or g_script_pos"
+    return ("unset" if v0[0] == "unset" else v0[1]), skip
+
+
+def dispatch_tables(asm):
+    """{code table: dispatchers}: tables of code pointers whose address a game function takes
+    (%lo) while it reads the script's argument bytes (g_script_subop, g_script_data,
+    D_0048FDAx) and makes an indirect call or jump."""
+    code = {t for t, w in asm.tables.items()
+            if w and any(w) and all(x is None or x in asm.func for x in w)}
+    out = defaultdict(set)
+    for name, (unit, path, _m) in asm.func.items():
+        if not unit.startswith("game/"):
+            continue
+        text = rd(path)
+        if not SCRIPT_ARG.search(text) or ("jalr" not in text and not re.search(r"\bjr\s+\$(?!ra)", text)):
+            continue
+        for t in {m.group(1) for m in re.finditer(r"%lo\((\w+)\)", text)} & code:
+            out[t].add(name)
+    return out
+
+
+def pass_nops(asm, syms, texts):
+    rows, skipped = [], []
+    tables = dispatch_tables(asm)
+    entry = defaultdict(list)                 # function -> [(table, index)]
+    for t, words in asm.tables.items():
+        if t in tables:
+            for i, w in enumerate(words):
+                if w:
+                    entry[w].append((t, i))
+    for name, ents in sorted(entry.items()):
+        m = PLACEHOLDER_OP.match(name)
+        if not (m or SPLAT_FUNC.match(name)) or name not in asm.func:
+            continue
+        unit, path, _m = asm.func[name]
+        ret, skip = empty_shape(asm_body(path))
+        if ret is None:
+            continue                          # not empty: nothing to name here
+        refs = asm.refs.get(name, [])
+        tbl, idx = ents[0]
+        addr = asm.table_addr.get(tbl)
+        if m:
+            new = f"script_op_nop_{m.group(1)}_{m.group(2)}"
+        else:
+            new = f"script_op_nop_{addr:06X}_{idx}" if addr is not None else ""
+        what = (f"returns {ret}" if ret != "unset" else "returns without setting $v0") + \
+            (f" after moving g_script_pos past {skip} operand byte{'s' if skip != 1 else ''}" if skip
+             else ", g_script_pos untouched (skips no operand bytes)")
+        ev = (f"whole body (asm) {what}; entry {idx} of {tbl}, called by "
+              f"{', '.join(sorted(tables[tbl]))} (ruling read18)")
+        if len(refs) != 1 or len(ents) != 1:
+            skipped.append((name, new, f"{len(refs)} references: " + ", ".join(sorted({r[0] for r in refs}))[:200]))
+        elif m and addr is not None and (int(m.group(1), 16) != addr or int(m.group(2)) != idx):
+            skipped.append((name, new, f"name disagrees with its entry {tbl}[{idx}]"))
+        elif unit in SKIP_UNITS:
+            skipped.append((name, new, f"in {unit} (named by hand)"))
+        else:
+            rows.append((name, new, "function", ev))
+    return rows, skipped
+
+
+# ---------------------------------------------------------------- --report: placeholders left
+
+PLACEHOLDER = re.compile(r"^(?:func_[0-9A-F]{8}|script_op_[0-9A-F]{6}_\d+|vfunc[0-9A-F]+(?:__.*)?)$")
+
+
+def report(asm, out_path):
+    """Per game unit: the functions still under placeholder names (func_, script_op_<table>_<n>,
+    vfuncXX) with address, size and state (C, guarded, asm)."""
+    import fnindex
+    import guarded
+    import namepack
+    fns = namepack.all_functions()
+    size = {n: 4 * len(asm_body(asm.func[n][1])) if n in asm.func else v[2] for n, v in fns.items()}
+    lines, summary = [], []
+    for unit, _, is_c in sorted(fnindex.units()):
+        names = [n for n, v in fns.items() if v[0] == unit]
+        if not unit.startswith("game/") or not names:
+            continue
+        src_rel = f"src/{unit}.c"
+        linked = guarded.asm_linked(unit, src_rel) if is_c else {}
+        guards = guarded.guarded(unit, src_rel) if is_c else set()
+        left = []
+        for n in names:
+            if PLACEHOLDER.match(n):
+                state = "guarded" if n in guards else "asm" if (not is_c or n in linked) else "C"
+                left.append((fns[n][1], size[n], state, n))
+        summary.append((unit, len(names), len(left), sum(x[1] for x in left), sum(size[n] for n in names)))
+        if left:
+            lines.append(f"\n## {unit}: {len(left)} of {len(names)} functions under placeholder names "
+                         f"({summary[-1][3]} of {summary[-1][4]} bytes)")
+            lines += [f"  0x{v:06X}  {s:6d}  {st:7s}  {n}" for v, s, st, n in sorted(left)]
+    nf, nl, bl = (sum(s[i] for s in summary) for i in (1, 2, 3))
+    head = [f"# Placeholder names left in the game units: {nl} of {nf} functions, {bl} bytes", "",
+            "unit, functions, placeholders, placeholder bytes, unit bytes (most bytes left first):"]
+    head += [f"  {u}  {a}  {b}  {c}  {d}" for u, a, b, c, d in sorted(summary, key=lambda s: -s[3]) if b]
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(head + lines) + "\n")
+    print("\n".join(head[:13]))
+    print(f"  ... -> {out_path.relative_to(ROOT) if out_path.is_relative_to(ROOT) else out_path}")
+
+
 def sibling_slots(rows, asm, syms, skipped):
     """Pass 6's virtual rows carried to the other `vfuncXX__<class>` functions of the same
     virtual (pass 1's slot groups): a C++ override keeps its member name. A sibling in more than
@@ -759,7 +948,12 @@ def main():
     ap.add_argument("--sample", type=int, default=0, help="print K random proposals (seed 1)")
     ap.add_argument("--write", action="store_true", help="append the pass's rows to config/renames.tsv")
     ap.add_argument("--verbose", action="store_true", help="pass 1: print each named slot")
+    ap.add_argument("--report", nargs="?", const=str(OUT / "placeholders.txt"), metavar="FILE",
+                    help="list each game unit's functions still under placeholder names and stop")
     a = ap.parse_args()
+    if a.report:
+        report(Asm(), Path(a.report))
+        return
     passes = a.passes or sorted(PASSES)
     if a.write and (len(passes) != 1 or passes[0] == 4):
         ap.error("--write takes exactly one pass other than 4")
@@ -768,7 +962,7 @@ def main():
     asm = Asm()
     done_old, done_new = existing_rows()
     fns = {1: pass_slots, 2: pass_ops, 3: pass_accessors, 4: pass_forwards, 5: pass_alchemy_accessors,
-           6: pass_strings}
+           6: pass_strings, 7: pass_nops}
     for n in passes:
         rows, skipped = fns[n](asm, syms, texts, a.verbose) if n == 1 else fns[n](asm, syms, texts)
         rows, more = collide(rows, syms, texts, done_old, done_new) if n != 4 else (rows, [])

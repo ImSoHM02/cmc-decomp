@@ -475,7 +475,10 @@ Alchemy `vfuncXX__<class><sig>` the member name the other functions of the same 
 functions only. Pass 2 (`ops`) names a `func_` whose only reference is one entry of a table a
 dispatcher indexes with `g_script_subop` `script_op_<table address>_<index>` (decimal index).
 Pass 3 (`accessors`) names a C function whose whole body reads or writes one named field of a
-named type `<type>_get_<field>`/`<type>_set_<field>`. Pass 4 (`forwards`) only reports
+named type `<type>_get_<field>`/`<type>_set_<field>` (a setter may store `*param`); a field
+named by its kind and offset (`ref10`, `bit6`) counts as unnamed, and an Alchemy reflected field
+`_name` gives `ig_<class>_get_<name>` without the Hungarian prefix (`igImage::_pClut`:
+`ig_image_set_clut`). Pass 4 (`forwards`) only reports
 functions that are a single tail jump to a named function. Pass 5 (`alchemy-accessors`) names
 an Alchemy virtual `get<Field>`/`set<Field>` when the class that introduces the slot has a body
 of `jr $ra` and one load into `$v0`/`$f0` or one store of `$a1`/`$f12` at an offset where a
@@ -490,11 +493,21 @@ rename.py's member renaming applies them. Pass 6 (`strings`) names an Alchemy `f
 under a `dlabel` in `asm/data`) name exactly one `igClass::method`, no other function
 references them, and the class has no `method__...` symbol yet (else the string came inlined
 from that method). A vfunc of the same class keeps its class and signature; a C-linkage `func_`
-becomes `ig_class_method` in snake_case (as `ig_object_release`). It skips the units in `SKIP_UNITS`
+becomes `ig_class_method` in snake_case (as `ig_object_release`). Pass 7 (`nops`) names an empty
+handler `script_op_nop_<table>_<index>` (ruling read18): a `script_op_<table>_<index>` or
+`func_` that is one entry of a code table whose address a game function takes while it reads the
+script's argument bytes and calls through a register, and whose whole asm body sets `$v0` to a
+constant and returns, at most after moving `g_script_pos` forward by a constant (the row gives
+the value and the bytes skipped). A handler in several entries is left out. Each pass skips the units in `SKIP_UNITS`
 (hand-named by open lanes), old names that already have a row and new names in use. `--sample K`
 prints K seeded random rows for the precision check (read their bodies and callers); `--write`
 appends one checked pass to `config/renames.tsv` as a `# LANE, DATE` block. Then
 `python tools/rename.py --apply --dry-run` must refuse none of them.
+
+`python tools/namefill.py --report [FILE]` writes `build/namefill/placeholders.txt`: for each
+game unit, the functions still under placeholder names (`func_`, `script_op_<table>_<n>`,
+`vfuncXX`) with address, size and state (C, guarded, asm), after a table of the units by
+placeholder bytes left. It reads the split, so run it after `configure.py --split`.
 
 ## Unit pages
 
