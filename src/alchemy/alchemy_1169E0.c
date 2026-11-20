@@ -12368,6 +12368,7 @@ unsigned short igCharMetaField::vfunc5C() {
     return 1;
 }
 
+/* Sets a char field's default value (slot 0x84). */
 extern "C" void func_00138B10(igMetaField* field, char value) {
     field->vfunc84(&value);
 }
@@ -12801,6 +12802,8 @@ extern "C" void func_0013A370(igDataList* list, int capacity, unsigned int eleme
     list->_capacity = capacity;
 }
 
+/* Sets the list's count, growing its capacity first when needed: from at least 4, doubling below
+   1024 elements and adding 1024 at a time above. */
 extern "C" void func_0013A480(igDataList* list, int count, int elementSize) {
     int capacity = list->_capacity;
     capacity = capacity > 4 ? capacity : 4;
@@ -12815,8 +12818,11 @@ extern "C" void func_0013A480(igDataList* list, int count, int elementSize) {
     list->_count = count;
 }
 
+/* Inserts elements of elementSize bytes into the list at an index, growing it (func_0013A480)
+   and moving the tail up (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A500);
 
+/* Appends count elements of elementSize bytes from items to the list, growing it when needed. */
 extern "C" void func_0013A5F0(igDataList* list, int count, const void* items, int elementSize) {
     if (count >= 0 && count != 0) {
         int index = list->_count;
@@ -12830,14 +12836,19 @@ extern "C" void func_0013A5F0(igDataList* list, int count, const void* items, in
     }
 }
 
+/* Removes the element at index from a list of elementSize-byte elements, moving the tail down
+   (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A690);
 
+/* Appends one 4-byte value to the list. */
 extern "C" void func_0013A710(igDataList* list, int value) {
     int index = list->_count;
     func_0013A480(list, index + 1, sizeof(int));
     ((int*)list->_data)[index] = value;
 }
 
+/* Searches a list of 4-byte elements from index start for the first one compare finds equal to
+   arg (returns 0); returns its index or -1. */
 extern "C" int func_0013A770(igDataList* list, void* arg, int (*compare)(void*, void*), int start) {
     int count = list->_count;
     int* item = (int*)list->_data + start;
@@ -12849,8 +12860,11 @@ extern "C" int func_0013A770(igDataList* list, void* arg, int (*compare)(void*, 
     return -1;
 }
 
+/* Inserts 4-byte elements into the list at an index, growing it and moving the tail up (still
+   assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A800);
 
+/* Appends count 4-byte elements from items to the list, growing it when needed. */
 extern "C" void func_0013A8E0(igDataList* list, int count, const int* items) {
     if (count >= 0 && count != 0) {
         int index = list->_count;
@@ -12864,8 +12878,11 @@ extern "C" void func_0013A8E0(igDataList* list, int count, const int* items) {
     }
 }
 
+/* Removes count 4-byte elements starting at index (nothing when the range does not fit the
+   list), moving the tail down (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A970);
 
+/* Removes the 4-byte element at index, moving the tail down; an index out of range does nothing. */
 extern "C" void func_0013AA20(igDataList* list, int index) {
     int count = list->_count;
     if (count <= 0 || index < 0 || index >= count) {
@@ -12878,6 +12895,8 @@ extern "C" void func_0013AA20(igDataList* list, int index) {
     list->_count--;
 }
 
+/* Binary search of a sorted list of 4-byte elements: compare(element, key) below 0 searches the
+   upper half, above 0 the lower one. Returns the index of the match, or -1 (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AAA0);
 
 /* Binary search of a sorted list of 4-byte items for key: the index of a match, else the index
@@ -12944,6 +12963,7 @@ extern "C" void func_0013AC80(igDataList* list, int (*compare)(const void*, cons
     func_00160D80(list, temp);
 }
 
+/* Appends a string to the string list (the list takes its own reference). */
 extern "C" void func_0013ADA0(igStringRefList* list, const igStringRef* value) {
     int count = list->_count;
     func_0016C390(list, count + 1);
@@ -13093,10 +13113,13 @@ void igDirectory::vfunc2C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B210);
 
+/* Returns the directory entry at index (func_0013B450). */
 extern "C" igDirEntry* func_0013B310(igDirectory* dir, int index) {
     return func_0013B450(dir, index);
 }
 
+/* Returns the object or memory that entry index refers to: from the separate reference list when
+   the directory has one, else the entry's own _ref. */
 extern "C" void* func_0013B320(igDirectory* directory, int index) {
     if (directory->_refList) {
         return ((void**)directory->_refList->_data)[index];
@@ -13106,6 +13129,8 @@ extern "C" void* func_0013B320(igDirectory* directory, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B360);
 
+/* Returns directory entry index. When the directory keeps its references in a separate list, the
+   entry first takes its reference from that list and its index. */
 extern "C" igDirEntry* func_0013B450(igDirectory* dir, int index) {
     if (dir->_refList) {
         igDirEntry* entry = ((igDirEntry**)dir->_data)[index];
@@ -13462,6 +13487,7 @@ unsigned short igDoubleMetaField::vfunc5C() {
     return 8;
 }
 
+/* Sets a double field's default value (slot 0x84). */
 extern "C" void func_0013C700(igMetaField* field, double value) {
     field->vfunc84(&value);
 }
@@ -13498,12 +13524,14 @@ void igDriverDatabase::vfunc2C() {
 
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 
+/* Sets the driver database's current property index to value. */
 extern "C" void func_0013C8F0(igDriverDatabase* database, int index, const char* value) {
     func_0016ACE0(((igStringObj**)database->_currentProperties->_data)[index], value);
 }
 
 extern "C" const char* D_003F0408;
 
+/* Returns the driver database's current property index as text (D_003F0408 when unset). */
 extern "C" const char* func_0013C910(igDriverDatabase* database, int index) {
     const char* string = ((igStringObj**)database->_currentProperties->_data)[index]->_buffer;
     if (!string) {
@@ -13538,6 +13566,7 @@ extern "C" const char* func_0013CEF0(igDriverDatabase* database, int section, co
     return NULL;
 }
 
+/* Returns the string at index of the string list. */
 extern "C" igStringRef func_0013D210(igStringRefList* list, int index) {
     return ((igStringRef*)list->_data)[index];
 }
@@ -13616,6 +13645,8 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D960);
 
+/* Loads the driver database from text already in memory: records name as the database file name
+   and parses the text (func_0013DE50). False for NULL text. */
 extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char* name) {
     if (!text) {
         return false;
@@ -13627,10 +13658,13 @@ extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char
 
 extern "C" void func_0016AD40(igStringObj* string);
 
+/* Clears the driver database's raw text. */
 extern "C" void func_0013DA40(igDriverDatabase* database) {
     func_0016AD40(database->_rawDatabase);
 }
 
+/* Parses the driver database's raw text from line 1 into a new list of entries, one
+   func_0013E110 call per entry until none is left. */
 extern "C" igDataList* func_0013DA50(igDriverDatabase* database) {
     void* item;
     igDataList* list = igDataList::instantiateFromPool(func_00160E30(database));
@@ -13690,6 +13724,7 @@ extern "C" bool func_0013DC60(igDriverDatabase* database, igRegistry* registry, 
     return done;
 }
 
+/* Returns 1 and does nothing else. */
 extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, int section, int a) {
     return 1;
 }
@@ -13698,16 +13733,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DD90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DE50);
 
+/* Sets string to the fixed text D_00429AF0; returns 1. */
 extern "C" int func_0013DF00(igStringObj* string) {
     func_0016ACE0(string, D_00429AF0);
     return 1;
 }
 
+/* Sets string to the fixed text D_00429AF8; returns 1. */
 extern "C" int func_0013DF30(igStringObj* string) {
     func_0016ACE0(string, D_00429AF8);
     return 1;
 }
 
+/* Sets string to the fixed text D_00429AF0, as func_0013DF00 does; returns 1. */
 extern "C" int func_0013DF60(igStringObj* string) {
     func_0016ACE0(string, D_00429AF0);
     return 1;
@@ -13919,6 +13957,8 @@ extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name, igRe
     return func_00165E70(registry, text == NULL ? D_003F0408 : text, 1);
 }
 
+/* Skips white space at the database's parse position, counting the newlines it passes in
+   _currentLine. */
 extern "C" void func_0013E740(igDriverDatabase* database) {
     char c;
     while (isspace(c = *database->_dbIndex)) {
@@ -13929,12 +13969,15 @@ extern "C" void func_0013E740(igDriverDatabase* database) {
     }
 }
 
+/* Cuts trailing white space off text. */
 extern "C" void func_0013E7A0(igDriverDatabase* database, char* text) {
     for (int i = strlen(text) - 1; i >= 0 && isspace(text[i]); i--) {
         text[i] = 0;
     }
 }
 
+/* Reads one word at the parse position (after white space) into a new string object; false when
+   there is none. */
 extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string) {
     char buffer[0x1000];
     bool result = false;
@@ -13948,6 +13991,8 @@ extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string) 
     return result;
 }
 
+/* Reads the rest of the value at the parse position (scan format D_00429B58), trims trailing
+   white space and returns it as a new string object; false when there is none. */
 extern "C" bool func_0013E8A0(igDriverDatabase* database, igStringObj** string) {
     char buffer[0x1000];
     bool result = false;
@@ -13962,6 +14007,8 @@ extern "C" bool func_0013E8A0(igDriverDatabase* database, igStringObj** string) 
     return result;
 }
 
+/* Reads a word at the parse position and matches it against the three names in D_00429AB0,
+   storing the matching index in *mode; false when none matches. */
 extern "C" bool func_0013E950(igDriverDatabase* database, int* mode) {
     char buffer[0x1000];
     bool result = false;
@@ -13983,6 +14030,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EA10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013ED10);
 
+/* Reads a parenthesised word at the parse position: an opening '(' , the word (func_0013E800),
+   and one more character taken as the closing parenthesis. */
 extern "C" bool func_0013EED0(igDriverDatabase* database, igStringObj** string) {
     func_0013E740(database);
     if (*database->_dbIndex != '(') {
@@ -13997,6 +14046,7 @@ extern "C" bool func_0013EED0(igDriverDatabase* database, igStringObj** string) 
     return true;
 }
 
+/* Maps a section kind to a value type: 8 and 10 give 1, 11 gives 2, 12 gives 3, others 0. */
 extern "C" int func_0013EF60(igDriverDatabase* database, int section) {
     switch (section) {
     case 8:
@@ -14085,6 +14135,8 @@ extern "C" bool func_0013F270(void* unused, const char* name, int mode, const ch
     return 0;
 }
 
+/* Compares two ints with a driver database operator: 0 equal, 1 greater or equal, 2 not equal;
+   other operators give false. */
 extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
     switch (op) {
     case 0:
@@ -14097,6 +14149,8 @@ extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
     return false;
 }
 
+/* Compares two floats with a driver database operator: 0 equal, 1 greater or equal, 2 not equal;
+   other operators give false. */
 extern "C" bool func_0013F360(void* owner, float a, int op, float b) {
     switch (op) {
     case 0:
@@ -14109,6 +14163,8 @@ extern "C" bool func_0013F360(void* owner, float a, int op, float b) {
     return false;
 }
 
+/* Compares two bools with a driver database operator: 0 equal, 2 not equal; greater or equal (1)
+   and other operators give false. */
 extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     switch (op) {
     case 0:
@@ -14145,6 +14201,8 @@ unsigned short igEnumArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* Gives an enum array field a default value block (slot 0x84 with NULL) and sets each of its
+   _num elements to value. */
 extern "C" void func_0013F980(igEnumArrayMetaField* field, int value) {
     int* data;
     int i;
@@ -14156,6 +14214,7 @@ extern "C" void func_0013F980(igEnumArrayMetaField* field, int value) {
     }
 }
 
+/* Sets an enum field's default value (slot 0x84). */
 extern "C" void func_0013F9F0(igMetaField* field, int* value) {
     field->vfunc84(value);
 }
@@ -14241,10 +14300,12 @@ extern "C" void func_0013FC50(igEventTracker* tracker, int enable) {
     }
 }
 
+/* Sets the tracker's _capacity field. */
 extern "C" void ig_event_tracker_set_capacity(igEventTracker* tracker, int capacity) {
     tracker->_capacity = capacity;
 }
 
+/* Returns the tracker's _count field; the pool code logs through the tracker only when it is nonzero. */
 extern "C" int ig_event_tracker_get_count(igEventTracker* tracker) {
     return tracker->_count;
 }
