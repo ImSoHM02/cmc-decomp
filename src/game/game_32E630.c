@@ -1369,8 +1369,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337180);
  *   time less D_00493380; a changed pose (0x30 bits 0-1) rebuilds the matrix at 0x34
  *   (xform_build_matrix) and passes it to the igTransform nodes, then clears those bits.
  * - With flag 0x10000000: a part mask (0xFE) hides the entry, else flag 2 returns -1.
- * - The list at 0x114 gets a matrix of pose words 0x20-0x2C when they changed; then pose words 0x00-0x30 are
- *   kept at 0x7C-0xAC and the flags at 0xEC for the next frame. Returns 0. */
+ * - The list at 0x114 gets a matrix of pose words 0x20-0x2C when they changed; then pose words
+ *   0x00-0x30 are kept at 0x7C-0xAC and the flags at 0xEC for the next frame. Returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003374A0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00337A60);
