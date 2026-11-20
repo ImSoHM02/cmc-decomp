@@ -196,15 +196,11 @@ typedef struct BoardMarker {
     /* 0x00 */ StageEntry *entries[4]; /* 0 the marker, 1 the cursor entry, 2 and 3 the entries
                                         * board_markers_update shows with flag 2 */
     /* 0x10 */ CellPos cell; /* the cursor cell */
-    /* 0x16 */ u16 unk16;
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ char pad1A[2];
-    /* 0x1C */ u16 unk1C;
-    /* 0x1E */ u16 unk1E;
-    /* 0x20 */ char pad20[4];
-    /* 0x24 */ f32 unk24;
-    /* 0x28 */ char pad28[4];
-    /* 0x2C */ f32 unk2C;
+    /* 0x16 */ CellPos from; /* cell.x/z copied here when a step starts (script_op_board_cursor); height unread */
+    /* 0x1C */ CellPos to; /* the step's target, cell.x/z plus the step's -1/0/1 per axis; height unread */
+    /* 0x22 */ char pad22[2];
+    /* 0x24 */ igVec3f dir; /* x and z copied from D_00493638/D_00493640 under flag 0x10; past +-0.5 a step
+                             * goes that way (script_op_board_cursor); y unread */
     /* 0x30 */ igVec3f pos; /* the cursor's world position */
     /* 0x3C */ char pad3C[0xC];
     /* 0x48 */ f32 viewPos[3]; /* pos through the camera's matrix at 0xC8 (board_markers_update) */
@@ -212,8 +208,11 @@ typedef struct BoardMarker {
     /* 0x56 */ u16 selectedActor; /* the selected actor, 0xFFFF for none (board_cursor_hit_test sets it) */
     /* 0x58 */ u16 id2; /* the actor under the cursor (board_cursor_hit_test), 0xFFFF for none */
     /* 0x5A */ u8 flags; /* board_markers_update: 0x20 the marker entry shown, 1 the cursor entry placed, 2 entries[3] turning */
-    /* 0x5B */ s8 unk5B;
-    /* 0x5C */ u16 unk5C;
+    /* 0x5B */ s8 stepState; /* 1 once script_op_board_cursor starts a step (while not 0 no new one starts),
+                              * 2 when board_markers_update moves pos, 0 again from func_00328AE0 and
+                              * board_marker_set_mode */
+    /* 0x5C */ u16 markCell; /* the debug cell editors' first marked cell (board_cell_index), 0xFFFF for none
+                             * (script_op_edit_cell_ids, script_op_edit_cell_heights) */
     /* 0x5E */ char pad5E[2];
     /* 0x60 */ s32 slots[8]; /* stage entry indices (script_op_marker_clip_show), -1 for none */
 } BoardMarker;

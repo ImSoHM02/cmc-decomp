@@ -958,7 +958,7 @@ extern "C" s32 script_op_415500_1(void) {
     s32 a = (s8)g_script_data.code[2];
     s32 b = (s8)g_script_data.code[3];
     func_00328FD0(a, b);
-    g_board_marker.unk5B = 0;
+    g_board_marker.stepState = 0;
     if (a != 2 || b != 0) {
         func_003270B0();
     }

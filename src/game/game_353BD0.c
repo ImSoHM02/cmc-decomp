@@ -36,7 +36,6 @@ s32 flag_test(u16 flag);
 extern u8 D_004933B0[];
 extern u8 *g_shop_card_list;
 extern UnkBits8 g_settings;
-extern u16 D_00493364;
 extern u8 D_0042416A[];
 extern u16 D_00509844;
 extern u16 D_00509846;
@@ -197,15 +196,7 @@ s32 script_op_element_glyph_ring(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_element_glyph_ring);
 #endif
 
-/* The two sides' battle states (game_37E970's BattleStateCopies): current and saved, and an id each. */
-typedef struct UnkSavedState353 {
-    /* 0x00 */ BattleState *cur[2];
-    /* 0x08 */ BattleState *saved[2];
-    /* 0x10 */ u16 ids[2];
-} UnkSavedState353;
-
 extern "C" {
-extern UnkSavedState353 g_battle_state_copies;
 extern u8 D_00424270[];
 extern u8 D_00424280[];
 extern s8 D_004215D0[];
@@ -751,7 +742,7 @@ void shop_put_arrows(MsgBuf *pkt, s32 which, s32 value) {
     u16 low;
     u16 high;
     if (which == 0) {
-        low = D_00493364;
+        low = g_battle_state_copies.lowestValue;
         high = 0x3E8;
     } else if (which == 1) {
         high = 0x3E7;
@@ -819,7 +810,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", shop_put_arrows);
 #endif
 
 /* Row 0 of a four-row number menu (shop_put_cursor/shop_put_arrows): players[0].unk0C (digits below 1000,
- * else flag 1; arrows between D_00493364 and 1000), then 1 while another row is being edited, else 0.
+ * else flag 1; arrows between g_battle_state_copies.lowestValue and 1000), then 1 while another row is being edited, else 0.
  * Returns 1. */
 s32 func_003575E0(MsgBuf *pkt) {
     s32 value;
@@ -930,10 +921,10 @@ s32 func_00357A50(MsgBuf *pkt) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (g_battle_state_copies.ids[i] == 0xFFFF) {
+        if (g_battle_state_copies.picks[i] == 0xFFFF) {
             msg_buf_put_u16(pkt, 0xF0);
         } else {
-            u16 n = g_battle_state_copies.ids[i] / 5;
+            u16 n = g_battle_state_copies.picks[i] / 5;
             msg_buf_put_u16(pkt, (n / 156) << 8 | n % 156);
         }
     }

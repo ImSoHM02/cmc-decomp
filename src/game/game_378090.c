@@ -1099,7 +1099,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_5);
  * holds a card whose scratch actor value 0x158 is within a limit, else 0. For each such slot it
  * sets up a scratch actor with the slot's owner, level (actor_set_level, low nibble of byte 2)
  * and card (actor_set_card with the slot's id) and keeps the smallest 0x158 seen.
- * - Two-player mode (game flag 0x445 reads 2): the slots of g_battle_state_copies[g_battle_player]
+ * - Two-player mode (game flag 0x445 reads 2): the slots of g_battle_state_copies.cur[g_battle_player]
  *   and the limit players[].unk0C (value at most the limit).
  * - Otherwise: the slots of g_battle_state and the halfword of the 6-byte table at
  *   D_00424160 + 6 for vars.unk149 (value below it).
