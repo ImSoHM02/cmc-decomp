@@ -993,10 +993,10 @@ s32 board_cell_index(s32 x, s32 z) {
 #ifdef NON_MATCHING
 void board_marker_move_to_cell(BoardMarker *marker, u16 x, u16 z) {
     marker->cell.set(x, z);
-    marker->y = 1.25f * marker->cell.height;
-    marker->x = marker->cell.x * 10 + 5;
-    marker->z = marker->cell.z * 10 + 5;
-    marker->y = 0.4f + marker->y;
+    marker->pos.y = 1.25f * marker->cell.height;
+    marker->pos.x = marker->cell.x * 10 + 5;
+    marker->pos.z = marker->cell.z * 10 + 5;
+    marker->pos.y = 0.4f + marker->pos.y;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", board_marker_move_to_cell);
