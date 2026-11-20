@@ -61,8 +61,6 @@ extern s32 (*jtbl_00424590[])(void);
 extern s32 (*jtbl_00424610[])(void);
 extern s32 (*jtbl_00424640[])(void);
 
-extern u16 g_selected_actor;
-extern u8 g_board_marker_flags;
 extern UnkPanelFlags g_hit_sides;
 
 
@@ -444,7 +442,7 @@ s32 script_op_hit_waits_run(void) {
                             g_attack.target = actor;
                             D_00503230.current = j;
                             D_00503230.selected = j;
-                            g_selected_actor = j;
+                            g_board_marker.selectedActor = j;
                             if (actor->info->owner == 0) {
                                 g_hit_sides.bit0 = 1;
                             } else {
@@ -583,7 +581,7 @@ s32 script_op_selected_hit(void) {
     if (g_attack.attackerState.damage > 0) {
         g_attack.target = target;
         D_00503230.current = D_00503230.selected;
-        g_selected_actor = D_00503230.selected;
+        g_board_marker.selectedActor = D_00503230.selected;
     }
     g_script_data.pos += 1;
     __dt__7IntListFv(temp.list, -1);
@@ -889,7 +887,7 @@ extern "C" s32 script_op_hit_area_move_stage_id(void) {
 }
 
 /* Board cursor step (asm only, called by script_op_board_cursor): reads the pad and the cursor cell
- * g_cursor_cell_x/g_cursor_cell_y and sets g_selected_actor; not worked out further. */
+ * g_board_marker.cell and sets g_board_marker.selectedActor; not worked out further. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE940);
 
 /* Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3). */
@@ -902,11 +900,11 @@ s32 script_op_board_cam(void) {
 
 /* Script opcode: in board camera modes 11 and 12 saves the camera (cam_pose_copy), tilts it by
  * 10 degrees and moves it to distance 120 or 170 over 30 frames, plays sound 10 and sets bit 0x10
- * of g_board_marker_flags; nothing when that bit is already set. */
+ * of g_board_marker.flags; nothing when that bit is already set. */
 s32 script_op_board_cam_zoom(void) {
     igVec4f *src;
     igVec4f rot;
-    if (g_board_marker_flags & 0x10) {
+    if (g_board_marker.flags & 0x10) {
         return 1;
     }
     cam_pose_copy(&g_camera->saved, &g_camera->cur);
@@ -929,7 +927,7 @@ s32 script_op_board_cam_zoom(void) {
         cam_set_distance(g_camera, 30, 0, 120.0f);
         camera_set_state(g_board->cameraMode, 0);
         snd_channel_play_scaled(10, 0x40, 0, 120.0f);
-        g_board_marker_flags |= 0x10;
+        g_board_marker.flags |= 0x10;
         break;
     case 12:
         src = (igVec4f *)xform_get_angles((UnkPose *)g_camera);
@@ -949,7 +947,7 @@ s32 script_op_board_cam_zoom(void) {
         cam_set_distance(g_camera, 30, 0, 170.0f);
         camera_set_state(g_board->cameraMode, 0);
         snd_channel_play_scaled(10, 0x40, 0, 120.0f);
-        g_board_marker_flags |= 0x10;
+        g_board_marker.flags |= 0x10;
         break;
     case 13:
         break;
@@ -957,10 +955,10 @@ s32 script_op_board_cam_zoom(void) {
     return 1;
 }
 
-/* Script opcode: when bit 0x10 of g_board_marker_flags is set, moves the camera back to the saved
+/* Script opcode: when bit 0x10 of g_board_marker.flags is set, moves the camera back to the saved
  * pose and distance over 12 frames and clears the bit. */
 s32 script_op_cam_restore(void) {
-    if (!(g_board_marker_flags & 0x10)) {
+    if (!(g_board_marker.flags & 0x10)) {
         return 1;
     }
     switch (g_board->cameraMode) {
@@ -968,13 +966,13 @@ s32 script_op_cam_restore(void) {
     case 23:
         xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved.pose), 12, 0);
         cam_set_distance(g_camera, 12, 0, g_camera->saved.distance);
-        g_board_marker_flags &= 0xEF;
+        g_board_marker.flags &= 0xEF;
         break;
     case 12:
     case 24:
         xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved.pose), 12, 0);
         cam_set_distance(g_camera, 12, 0, g_camera->saved.distance);
-        g_board_marker_flags &= 0xEF;
+        g_board_marker.flags &= 0xEF;
         break;
     case 13:
         break;
@@ -982,9 +980,9 @@ s32 script_op_cam_restore(void) {
     return 1;
 }
 
-/* Script opcode: clears bit 0x10 of g_board_marker_flags, so script_op_cam_restore does nothing. */
+/* Script opcode: clears bit 0x10 of g_board_marker.flags, so script_op_cam_restore does nothing. */
 s32 script_op_board_cam_forget(void) {
-    g_board_marker_flags &= 0xEF;
+    g_board_marker.flags &= 0xEF;
     return 1;
 }
 
@@ -1077,7 +1075,7 @@ s32 script_op_attack_test_setup(void) {
     AttackSideState *state = &g_attack.attackerState;
     g_attack.attacker = &g_board_actors[0];
     g_attack.target = &g_board_actors[1];
-    g_selected_actor = 1;
+    g_board_marker.selectedActor = 1;
     state->hit = 1;
     state->damage = 10;
     g_battle_state.players[0].unk1D = 50;
@@ -1133,7 +1131,7 @@ s32 script_op_exp_award(void) {
                 actor_add_exp(actor, battle_exp_level_scale(otherInfo->level - info->level, card->exp / 10));
             }
         }
-        g_selected_actor = actor - g_board_actors;
+        g_board_marker.selectedActor = actor - g_board_actors;
     } else if (which == 1) {
         UnkActor *other = g_attack.attacker;
         UnkActor *actor;
@@ -1159,7 +1157,7 @@ s32 script_op_exp_award(void) {
                 actor_add_exp(actor, battle_exp_level_scale(other->info->level - actor->info->level, card->exp / 10));
             }
         }
-        g_selected_actor = actor - g_board_actors;
+        g_board_marker.selectedActor = actor - g_board_actors;
     } else if (which == 2) {
         UnkActor *actor = g_attack.attacker;
         if (actor == NULL) {
@@ -1193,7 +1191,7 @@ s32 script_op_exp_jump_if_none(void) {
     which = op[0];
     if (which == 0) {
         UnkActor *actor = g_attack.attacker;
-        g_selected_actor = actor - g_board_actors;
+        g_board_marker.selectedActor = actor - g_board_actors;
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
@@ -1201,14 +1199,14 @@ s32 script_op_exp_jump_if_none(void) {
         }
     } else if (which == 1) {
         UnkActor *actor = g_attack.target;
-        g_selected_actor = actor - g_board_actors;
+        g_board_marker.selectedActor = actor - g_board_actors;
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
             return 1;
         }
     } else {
-        UnkActor *actor = &g_board_actors[g_selected_actor];
+        UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
         if (actor->unk15C == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
@@ -1226,11 +1224,11 @@ s32 script_op_exp_jump_if_below_100(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 which = op[0];
     if (which == 0) {
-        g_selected_actor = g_attack.attacker - g_board_actors;
+        g_board_marker.selectedActor = g_attack.attacker - g_board_actors;
     } else if (which == 1) {
-        g_selected_actor = g_attack.target - g_board_actors;
+        g_board_marker.selectedActor = g_attack.target - g_board_actors;
     }
-    actor = &g_board_actors[g_selected_actor];
+    actor = &g_board_actors[g_board_marker.selectedActor];
     if (actor->info->exp < 100) {
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         g_script_data.pos += 1;
@@ -1250,7 +1248,7 @@ s32 script_op_exp_commit(void) {
     } else if (which == 1) {
         actor = g_attack.target;
     } else if (which != 0) {
-        actor = &g_board_actors[g_selected_actor];
+        actor = &g_board_actors[g_board_marker.selectedActor];
     }
     actor->info->exp += actor->unk15C;
     actor->unk15C = 0;

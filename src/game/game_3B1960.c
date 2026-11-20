@@ -5,6 +5,7 @@
 #include "game/battle.h"
 #include "game/ranks.h"
 #include "game/filequeue.h"
+#include "game/board.h"
 extern "C" void ai_rank_attackers(void);
 extern "C" UnkActor D_004FEC70[];
 
@@ -55,7 +56,6 @@ typedef struct UnkScreenEntry {
 
 extern "C" {
 extern UnkActor g_board_actors[];
-extern u16 g_selected_actor;
 extern u8 D_004933B0[];
 extern PointAlloc g_point_alloc;
 extern u16 g_money_reward;
@@ -132,7 +132,7 @@ s32 script_op_exp_level_up(void) {
     } else if (*op == 1) {
         actor = g_attack.target;
     } else {
-        actor = &g_board_actors[g_selected_actor];
+        actor = &g_board_actors[g_board_marker.selectedActor];
     }
     while (actor->info->exp >= 100) {
         actor->info->exp -= 100;
@@ -148,7 +148,7 @@ s32 script_op_exp_level_up(void) {
 /* Script opcode: jumps by the s16 operand when the selected actor is a leader (actor 0 or 0x10). */
 s32 script_op_jump_if_leader_selected(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if (g_selected_actor == 0 || g_selected_actor == 0x10) {
+    if (g_board_marker.selectedActor == 0 || g_board_marker.selectedActor == 0x10) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -175,7 +175,7 @@ s32 script_op_points_reset(void) {
 extern "C" s32 script_op_points_edit(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     WindowMenu *cursor = g_battle_mgr->menus[3];
-    u8 idx = g_selected_actor / 2;
+    u8 idx = g_board_marker.selectedActor / 2;
     u8 changed = 0;
 
     if (D_00486652 & 0x10) {
@@ -291,8 +291,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_points_edit);
  * script_op_exp_level_up). */
 #ifdef NON_MATCHING
 extern "C" s32 script_op_points_apply(void) {
-    UnkPlayer *player = &g_battle_state.players[(u8)(g_selected_actor / 2)];
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkPlayer *player = &g_battle_state.players[(u8)(g_board_marker.selectedActor / 2)];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
 
     player->unk24_4 += g_point_alloc.row0Points;
     player->unk25_0 += g_point_alloc.row1Points;
@@ -353,7 +353,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_12);
 
 #ifdef NON_MATCHING
 /* Script opcode: the first live actor of this side's sixteen with 100 experience or more
- * becomes g_selected_actor and the script goes on; with none it jumps by the operand
+ * becomes g_board_marker.selectedActor and the script goes on; with none it jumps by the operand
  * (hard-functions.md: the offset and actor registers swap). */
 extern "C" s32 script_op_424660_13(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -368,7 +368,7 @@ extern "C" s32 script_op_424660_13(void) {
     for (i = start; i < end; i++) {
         UnkActor *actor = &g_board_actors[i];
         if ((actor->flags & 1) && actor->info->exp >= 100) {
-            g_selected_actor = i;
+            g_board_marker.selectedActor = i;
             g_script_data.pos += 2;
             return 1;
         }
@@ -382,7 +382,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_13);
 
 /* Script opcode: sets the selected actor's experience to 0. */
 s32 script_op_exp_clear(void) {
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
     actor->info->exp = 0;
     return 1;
 }
@@ -509,7 +509,7 @@ s32 script_op_424660_25(void) {
     bool found;
     u8 side;
 
-    actor = &g_board_actors[g_selected_actor];
+    actor = &g_board_actors[g_board_marker.selectedActor];
     id = actor_cell_rule_result(actor);
     side = g_battle_player;
     D_005051AC = actor->cost;
@@ -531,16 +531,16 @@ s32 script_op_424660_25(void) {
     actor_clamp_stats(actor);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2) {
         UnkBattleState *state = g_battle_state_copies[side];
-        UnkBattleItem *item = &state->items[D_0048FF7C[g_selected_actor].item];
+        UnkBattleItem *item = &state->items[D_0048FF7C[g_board_marker.selectedActor].item];
         if (item->present && state->parts[item->sub + item->id * 5].flag13) {
             found = true;
         }
     }
-    battle_card_remove(g_selected_actor);
-    battle_card_add(g_selected_actor, id, 1, 0);
+    battle_card_remove(g_board_marker.selectedActor);
+    battle_card_add(g_board_marker.selectedActor, id, 1, 0);
     if ((flag_get_number(0x445, 2) & 0xFFFF) == 2 && found) {
         UnkBattleState *state = g_battle_state_copies[side];
-        s32 k = D_0048FF7C[g_selected_actor].item;
+        s32 k = D_0048FF7C[g_board_marker.selectedActor].item;
         if (state->items[k].present) {
             state->parts[state->items[k].sub + state->items[k].id * 5].flag13 = 1;
         }
@@ -621,7 +621,7 @@ extern "C" ActorGroups g_actor_groups;
 
 #ifdef NON_MATCHING
 extern "C" s32 script_op_group_find_selected(void);
-/* Finds the first set of g_actor_groups holding the current actor (g_selected_actor): lists the set's
+/* Finds the first set of g_actor_groups holding the current actor (g_board_marker.selectedActor): lists the set's
  * actors (actorCount of them, the current one at index current) and counts in hits the sets
  * from there on that hold the current actor. */
 s32 script_op_group_find_selected(void) {
@@ -632,13 +632,13 @@ s32 script_op_group_find_selected(void) {
 
     g_actor_groups.actorCount = 0;
     g_actor_groups.hits = 0;
-    bit = 1 << g_selected_actor;
+    bit = 1 << g_board_marker.selectedActor;
     for (i = 0; i < g_actor_groups.count; i++) {
         if (bit & g_actor_groups.sets[i].mask) {
             n = 0;
             for (j = 0; j < 32; j++) {
                 if ((1 << j) & g_actor_groups.sets[i].mask) {
-                    if (g_selected_actor == j) {
+                    if (g_board_marker.selectedActor == j) {
                         g_actor_groups.current = n;
                     }
                     g_actor_groups.actors[n] = j;
@@ -672,7 +672,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_group_find_selected);
 #ifdef NON_MATCHING
 /* Script opcode: steps through the actors of the group script_op_group_find_selected found: index D_005051AB
  * goes back (op[0] 0) or forward, wrapping at the group's actor count D_005051AA, and that actor
- * becomes g_selected_actor. */
+ * becomes g_board_marker.selectedActor. */
 s32 script_op_group_cycle_selected(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         if (D_005051AB > 0) {
@@ -687,7 +687,7 @@ s32 script_op_group_cycle_selected(void) {
             D_005051AB = 0;
         }
     }
-    g_selected_actor = D_005051A3[D_005051AB];
+    g_board_marker.selectedActor = D_005051A3[D_005051AB];
     g_script_data.pos += 1;
     return 1;
 }

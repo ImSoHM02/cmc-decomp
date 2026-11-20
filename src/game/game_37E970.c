@@ -35,8 +35,6 @@ extern "C" {
 extern u16 D_00417590[][6];
 extern u16 D_004175E0[][6];
 extern u8 D_00417560[][6];
-extern u16 g_cursor_cell_x;
-extern u16 g_cursor_cell_y;
 extern u8 D_00504128;
 extern u8 D_00504130;
 extern u8 g_turn_order_winner;
@@ -109,17 +107,17 @@ static inline void Mem_free(void *p) {
     }
 }
 
-/* Script opcode: flips bit 1 of g_battle_state.vars.bits18A when the cursor cell (g_cursor_cell_x,
- * g_cursor_cell_y) has flag 0x200 while side 1 plays, or flag 0x400 while side 0 plays. Returns 1. */
+/* Script opcode: flips bit 1 of g_battle_state.vars.bits18A when the cursor cell (g_board_marker.cell.x,
+ * g_board_marker.cell.z) has flag 0x200 while side 1 plays, or flag 0x400 while side 0 plays. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_cursor_cell_side_toggle(void) {
     s32 side = g_battle_state.vars.side;
     Board *board = g_board;
-    if ((board->cells[g_cursor_cell_x + g_cursor_cell_y * board->grids[board->gridIndex]->w].flags & 0x200) && side != 0) {
+    if ((board->cells[g_board_marker.cell.x + g_board_marker.cell.z * board->grids[board->gridIndex]->w].flags & 0x200) && side != 0) {
         g_battle_state.vars.bits18A.bit1 += 1;
         g_battle_state.vars.bits18A.bit1 = g_battle_state.vars.bits18A.bit1 & 1;
     }
-    if ((board->cells[g_cursor_cell_x + g_cursor_cell_y * board->grids[board->gridIndex]->w].flags & 0x400) && side == 0) {
+    if ((board->cells[g_board_marker.cell.x + g_board_marker.cell.z * board->grids[board->gridIndex]->w].flags & 0x400) && side == 0) {
         g_battle_state.vars.bits18A.bit1 += 1;
         g_battle_state.vars.bits18A.bit1 = g_battle_state.vars.bits18A.bit1 & 1;
     }
@@ -192,12 +190,12 @@ s32 script_op_jump_cursor_cell_side(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 side = g_battle_state.vars.side;
     Board *board = g_board;
-    BoardCell *cell = &board->cells[g_cursor_cell_x + g_cursor_cell_y * board->grids[board->gridIndex]->w];
+    BoardCell *cell = &board->cells[g_board_marker.cell.x + g_board_marker.cell.z * board->grids[board->gridIndex]->w];
     if ((cell->flags & 0x400) && side != 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }
-    cell = &board->cells[g_cursor_cell_x + g_cursor_cell_y * board->grids[board->gridIndex]->w];
+    cell = &board->cells[g_board_marker.cell.x + g_board_marker.cell.z * board->grids[board->gridIndex]->w];
     if ((cell->flags & 0x200) && side == 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;

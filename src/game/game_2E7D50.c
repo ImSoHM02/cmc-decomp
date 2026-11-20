@@ -534,8 +534,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_cell_ids);
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_board_load_number);
 
 extern "C" {
-extern u16 g_cursor_cell_x;
-extern u16 g_cursor_cell_y;
 extern u16 D_00486652;
 extern u8 g_tile_side_value[][8];
 void battle_obj_clear_texts(BattleObj *obj);
@@ -660,8 +658,8 @@ extern "C" s32 script_op_415F10_14(void) {
     BattleObj *obj = g_battle_mgr->objs[i];
     WindowMenu *side = g_battle_mgr->menus[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
-    u16 x = g_cursor_cell_x;
-    u16 y = g_cursor_cell_y;
+    u16 x = g_board_marker.cell.x;
+    u16 y = g_board_marker.cell.z;
     s32 row = board_cell_tile_at(g_board, x, y);
     bool changed = false;
     MsgBuf *text;

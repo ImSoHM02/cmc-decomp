@@ -50,7 +50,6 @@ extern "C" {
 extern s32 (*jtbl_00415750[])(void);
 extern s32 (*jtbl_004157B0[])(void);
 
-extern u16 g_selected_actor;
 extern f32 g_frame_time;
 
 /* A list of slots (cards, items or actors) that the list opcodes fill, sort and walk; its cursor
@@ -89,8 +88,6 @@ s32 func_0032D6E0(void);
 s32 actor_step_to_free_cell(u8 slot, f32 range);
 s32 script_jump_switch(s32 n);
 extern u16 D_00486652;
-extern u16 g_cursor_cell_x;
-extern u16 g_cursor_cell_y;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 func_003270B0(void);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
@@ -436,7 +433,7 @@ s32 script_op_move_range_fade_out(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_move_range_fade_out);
 #endif
 
-/* Tests the board cell g_cursor_cell_x/g_cursor_cell_y (op[0] 0) or D_005098F1/D_005098F2 against the current actor's
+/* Tests the board cell g_board_marker.cell (op[0] 0) or D_005098F1/D_005098F2 against the current actor's
  * cell; steps over three bytes when the test passes, else jumps (script_jump_table(0, 3)). */
 #ifdef NON_MATCHING
 s32 script_op_415750_2(void) {
@@ -444,14 +441,14 @@ s32 script_op_415750_2(void) {
     UnkActor *actor;
 
     if (first) {
-        BoardCell *cell = &g_board->cells[g_cursor_cell_x + g_cursor_cell_y * g_board->grids[g_board->gridIndex]->w];
+        BoardCell *cell = &g_board->cells[g_board_marker.cell.x + g_board_marker.cell.z * g_board->grids[g_board->gridIndex]->w];
 
         if ((cell->flags & 1) && !(cell->bits.bit0)) {
             g_script_data.pos += 3;
             return 1;
         }
         actor = &g_board_actors[D_00503230.current];
-        if (actor->info->fields11b.kind == 3 && g_cursor_cell_x == (s32)(actor->cur.pos.x / 10.0f) && g_cursor_cell_y == (s32)(actor->cur.pos.z / 10.0f)) {
+        if (actor->info->fields11b.kind == 3 && g_board_marker.cell.x == (s32)(actor->cur.pos.x / 10.0f) && g_board_marker.cell.z == (s32)(actor->cur.pos.z / 10.0f)) {
             g_script_data.pos += 3;
             return 1;
         }
@@ -628,9 +625,9 @@ s32 script_op_nop_415750_13(void) {
     return 0x81;
 }
 
-/* Copies g_selected_actor's current transform into its saved one and clears unk1F8. */
+/* Copies g_board_marker.selectedActor's current transform into its saved one and clears unk1F8. */
 s32 script_op_actor_save_transform(void) {
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
 
     actor->saved.pos.x = actor->cur.pos.x;
     actor->saved.pos.y = actor->cur.pos.y;
@@ -653,7 +650,7 @@ s32 script_op_actor_save_transform(void) {
  * pressed, it picks a branch 13, 10/11, 11 or 12 and jumps through script_jump_switch(step - 10). */
 #ifdef NON_MATCHING
 s32 script_op_415750_15(void) {
-    UnkActor *actor = &g_board_actors[g_selected_actor];
+    UnkActor *actor = &g_board_actors[g_board_marker.selectedActor];
 
     if (g_script_data.step == 0) {
         s32 result = func_0032D6E0();
@@ -695,12 +692,12 @@ s32 script_op_415750_15(void) {
         } else if (D_00486652 & 0x300) {
             g_script_data.step = 12;
         } else if (result < 0) {
-            actor_step_to_free_cell(g_selected_actor, 1.0f);
+            actor_step_to_free_cell(g_board_marker.selectedActor, 1.0f);
         }
     }
     switch (g_script_data.step) {
     case 10:
-        if (actor_step_to_free_cell(g_selected_actor, 1.0f) != 0) {
+        if (actor_step_to_free_cell(g_board_marker.selectedActor, 1.0f) != 0) {
             return 0x80;
         }
     case 11:
@@ -811,7 +808,7 @@ s32 actor_list_cmp_camera_distance(u8 *a, u8 *b) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", actor_list_cmp_camera_distance);
 #endif
 
-/* Takes the next slot of script_op_actor_list_sort's list into g_selected_actor; jumps (script_jump_table(0, 2))
+/* Takes the next slot of script_op_actor_list_sort's list into g_board_marker.selectedActor; jumps (script_jump_table(0, 2))
  * at the end of the list. */
 s32 script_op_actor_list_next(void) {
     script_vars_switch(-1);
@@ -841,7 +838,7 @@ s32 script_op_actor_list_end(void) {
     return 1;
 }
 
-/* Selects actor op[0] (actor_resolve_code) into g_selected_actor. */
+/* Selects actor op[0] (actor_resolve_code) into g_board_marker.selectedActor. */
 s32 script_op_actor_select(void) {
     D_00503230.selected = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos += 1;
@@ -868,7 +865,7 @@ s32 script_op_actor_select_find(void) {
     return script_jump_table(1, 4);
 }
 
-/* Works the slot list D_004933B0: op[0] 0 rewinds it, 1 takes the next slot into g_selected_actor (jumping
+/* Works the slot list D_004933B0: op[0] 0 rewinds it, 1 takes the next slot into g_board_marker.selectedActor (jumping
  * by op[1..2] at the end), 2 sorts it by board distance (Manhattan) from actor op[1]. */
 #ifdef NON_MATCHING
 s32 script_op_slot_list_nearest(void) {
@@ -1017,7 +1014,7 @@ s32 script_op_actor_clone(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_actor_clone);
 #endif
 
-/* Selects the next shown actor after g_selected_actor (from 0 when op[0] is set), skipping the current
+/* Selects the next shown actor after g_board_marker.selectedActor (from 0 when op[0] is set), skipping the current
  * actor or the attack's attacker and target as flags 0x49A, 0x481 and 0x4A3 say; jumps when none is left. */
 #ifdef NON_MATCHING
 s32 script_op_actor_select_next_other(void) {
@@ -1372,7 +1369,7 @@ s32 script_op_card_list_sort(void) {
         actor->info->bits10.bit3 = 0;
         actor_set_card(actor, g_battle_state.cards[slot].id, 0);
         actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
-        actor_add_cell_bonus_at(actor, 0, g_cursor_cell_x, g_cursor_cell_y, 0);
+        actor_add_cell_bonus_at(actor, 0, g_board_marker.cell.x, g_board_marker.cell.z, 0);
         switch (D_004934ED.value) {
         case 0:
             sort_add(slot, actor->unk158, actor->info->id, actor->info->level);

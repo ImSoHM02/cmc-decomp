@@ -130,7 +130,6 @@ extern u16 D_0050409A;
 extern u16 D_0050409E;
 extern UnkActor D_005002F0;
 extern UnkActor D_00500530;
-extern u16 g_cursor_cell_y;
 
 extern UnkActorInfo *D_00502EE0;
 extern UnkActor D_00502DB0;
@@ -681,7 +680,7 @@ s32 script_op_set_attacker_card(void) {
     g_script_data.regs[2].w = 0;
     D_00503230.current = 0xB;
     g_board_marker.pos.y += 10.0f;
-    g_cursor_cell_y++;
+    g_board_marker.cell.z++;
     return 1;
 }
 #else

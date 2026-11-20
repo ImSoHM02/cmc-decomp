@@ -189,12 +189,12 @@ typedef struct CellPos {
  * marker stage entries, the cursor cell, its world position (board_marker_set_mode,
  * func_00328AE0) and that position through the camera matrix (board_markers_update), the actor
  * ids board_cursor_hit_test finds and the stage entry slots of script_op_marker_clip_show.
- * The split names some fields on their own: g_cursor_cell_x/y (cell), g_selected_actor (id),
- * g_board_marker_flags (flags). */
+ * The split once named cell.x/z g_cursor_cell_x/y, selectedActor g_selected_actor and flags
+ * g_board_marker_flags; their references are written against the object (fold15). */
 typedef struct BoardMarker {
     /* 0x00 */ StageEntry *entries[4]; /* 0 the marker, 1 the cursor entry, 2 and 3 the entries
                                         * board_markers_update shows with flag 2 */
-    /* 0x10 */ CellPos cell;
+    /* 0x10 */ CellPos cell; /* the cursor cell */
     /* 0x16 */ u16 unk16;
     /* 0x18 */ u16 unk18;
     /* 0x1A */ char pad1A[2];
@@ -208,9 +208,9 @@ typedef struct BoardMarker {
     /* 0x3C */ char pad3C[0xC];
     /* 0x48 */ f32 viewPos[3]; /* pos through the camera's matrix at 0xC8 (board_markers_update) */
     /* 0x54 */ char pad54[2];
-    /* 0x56 */ u16 id;
+    /* 0x56 */ u16 selectedActor; /* the selected actor, 0xFFFF for none (board_cursor_hit_test sets it) */
     /* 0x58 */ u16 id2; /* the actor under the cursor (board_cursor_hit_test), 0xFFFF for none */
-    /* 0x5A */ u8 flags;
+    /* 0x5A */ u8 flags; /* board_markers_update: 0x20 the marker entry shown, 1 the cursor entry placed, 2 entries[3] turning */
     /* 0x5B */ s8 unk5B;
     /* 0x5C */ u16 unk5C;
     /* 0x5E */ char pad5E[2];
