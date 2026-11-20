@@ -5586,6 +5586,9 @@ void igGeometryAttr1_5::vfunc98(int index, unsigned int length) {
 #ifdef NON_MATCHING
 /* alch291: control flow matches; the target computes the lines/triangles/default counts in
    numPrims's register and copies them to count (s0 -> s2), and loads numPrims first. */
+/* Slot 0xA0: the number of vertices the geometry draws. With an index array that is the vertex
+   count past the offset; otherwise the sum of the strip lengths for strips, fans and line
+   strips, or the primitive count times 1, 2 or 3 for points, lines and triangles. */
 int igGeometryAttr1_5::vfuncA0() {
     int count;
     unsigned int numPrims = _numPrims;
