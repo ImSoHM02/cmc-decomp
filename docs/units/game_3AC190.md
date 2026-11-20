@@ -570,11 +570,11 @@ Listed in `jtbl_00424660`.
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [3.6 Camera states](../game-engine.md#36-camera-states)
-- [3.11 Board actors, tracks and clips (`game_32B1C0`, `game_32E630`; game5)](../game-engine.md#311-board-actors-tracks-and-clips-game_32b1c0-game_32e630-game5)
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
+- [7.1 Actors](../game-engine.md#71-actors)
+- [7.4 The board](../game-engine.md#74-the-board)
 
 Other sections that name its functions (most functions first):
 
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 2 functions
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92): 1 function
+- [4.1 The interpreter](../game-engine.md#41-the-interpreter): 6 functions
+- [10.2 2D animations](../game-engine.md#102-2d-animations): 1 function

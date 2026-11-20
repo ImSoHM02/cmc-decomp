@@ -344,10 +344,12 @@ Called from 1 function in other units (game_3B8680).
 Sections of `docs/game-engine.md` that name the unit:
 
 - [1. Overview](../game-engine.md#1-overview)
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
+- [7.4 The board](../game-engine.md#74-the-board)
 
 Other sections that name its functions (most functions first):
 
-- [3.9 Sound stream and GS upload helpers (lane game3; `src/game/game_3D6B00.c`)](../game-engine.md#39-sound-stream-and-gs-upload-helpers-lane-game3-srcgamegame_3d6b00c): 24 functions
-- [9.1 Turn-flow opcodes and file queues (`game_37E970`, `game_3B8680`, lane game27)](../game-engine.md#91-turn-flow-opcodes-and-file-queues-game_37e970-game_3b8680-lane-game27): 2 functions
-- [3.4 Input, objects and helpers (addresses for later lanes)](../game-engine.md#34-input-objects-and-helpers-addresses-for-later-lanes): 1 function
+- [12. Sound and movies](../game-engine.md#12-sound-and-movies): 11 functions
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 5 functions
+- [3.4 Math helpers](../game-engine.md#34-math-helpers): 1 function
+- [4.1 The interpreter](../game-engine.md#41-the-interpreter): 1 function

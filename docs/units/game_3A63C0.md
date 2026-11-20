@@ -522,14 +522,15 @@ Listed in `jtbl_004243C0`.
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [7. The original's bugs and quirks](../game-engine.md#7-the-originals-bugs-and-quirks)
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92)
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers)
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop)
+- [10.2 2D animations](../game-engine.md#102-2d-animations)
 
 Other sections that name its functions (most functions first):
 
-- [3.10 Battle-screen packets (lane game6; `src/game/game_341B00.c`)](../game-engine.md#310-battle-screen-packets-lane-game6-srcgamegame_341b00c): 1 function
-- [3.12 The stage: clips, entries and links (`game_2AB7A0`; game8)](../game-engine.md#312-the-stage-clips-entries-and-links-game_2ab7a0-game8): 1 function
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 1 function
-- [3.18 Vertex writers, attributes and node helpers (lane game14; `src/game/game_312140.c`)](../game-engine.md#318-vertex-writers-attributes-and-node-helpers-lane-game14-srcgamegame_312140c): 1 function
-- [10. Card parts and the deck screen (game25b)](../game-engine.md#10-card-parts-and-the-deck-screen-game25b): 1 function
+- [7.4 The board](../game-engine.md#74-the-board): 3 functions
+- [4.1 The interpreter](../game-engine.md#41-the-interpreter): 2 functions
+- [7.1 Actors](../game-engine.md#71-actors): 1 function
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function
+- [12. Sound and movies](../game-engine.md#12-sound-and-movies): 1 function

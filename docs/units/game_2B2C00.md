@@ -596,17 +596,18 @@ Called by [`func_002B41A0`](#func_002b41a0).
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [3.6 Camera states](../game-engine.md#36-camera-states)
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92)
+- [3.1 Start-up and the main loop](../game-engine.md#31-start-up-and-the-main-loop)
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers)
+- [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen)
+- [8. Cameras](../game-engine.md#8-cameras)
 
 Other sections that name its functions (most functions first):
 
-- [3.3 Animated values](../game-engine.md#33-animated-values): 30 functions
-- [3.4 Input, objects and helpers (addresses for later lanes)](../game-engine.md#34-input-objects-and-helpers-addresses-for-later-lanes): 4 functions
-- [3.12 The stage: clips, entries and links (`game_2AB7A0`; game8)](../game-engine.md#312-the-stage-clips-entries-and-links-game_2ab7a0-game8): 4 functions
-- [3.14 Scene renderer, lights and units (lane game10; `src/game/game_31DE60.c`)](../game-engine.md#314-scene-renderer-lights-and-units-lane-game10-srcgamegame_31de60c): 3 functions
-- [3.18 Vertex writers, attributes and node helpers (lane game14; `src/game/game_312140.c`)](../game-engine.md#318-vertex-writers-attributes-and-node-helpers-lane-game14-srcgamegame_312140c): 3 functions
-- [3.16 The 2D layer, memory pools and image loading (lane game11; `src/game/game_317E20.c`)](../game-engine.md#316-the-2d-layer-memory-pools-and-image-loading-lane-game11-srcgamegame_317e20c): 2 functions
+- [10.4 Animated values](../game-engine.md#104-animated-values): 18 functions
+- [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images): 7 functions
+- [4.1 The interpreter](../game-engine.md#41-the-interpreter): 3 functions
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 2 functions
+- [10.2 2D animations](../game-engine.md#102-2d-animations): 2 functions
+- [How the game works (handbook)](../game-engine.md#how-the-game-works-handbook): 1 function
 - [1. Overview](../game-engine.md#1-overview): 1 function
 - [2.2 Sony SDK and libc (lane sdknames1)](../game-engine.md#22-sony-sdk-and-libc-lane-sdknames1): 1 function

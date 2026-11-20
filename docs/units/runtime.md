@@ -354,13 +354,13 @@ Sections of `docs/game-engine.md` that name the unit:
 - [2. Engine layers](../game-engine.md#2-engine-layers)
 - [2.2 Sony SDK and libc (lane sdknames1)](../game-engine.md#22-sony-sdk-and-libc-lane-sdknames1)
 - [2.8 Core library: meta-field bootstrap (`alchemy_1169E0`, lane alch10)](../game-engine.md#28-core-library-meta-field-bootstrap-alchemy_1169e0-lane-alch10)
-- [8.1 Compilers and flags per region (summary; the evidence is in `docs/compiler-id.md`)](../game-engine.md#81-compilers-and-flags-per-region-summary-the-evidence-is-in-docscompiler-idmd)
-- [8.2 Codegen rules verified on this codebase](../game-engine.md#82-codegen-rules-verified-on-this-codebase)
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92)
+- [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets)
+- [17.1 Compilers and flags per region (summary; the evidence is in `docs/compiler-id.md`)](../game-engine.md#171-compilers-and-flags-per-region-summary-the-evidence-is-in-docscompiler-idmd)
+- [17.2 Codegen rules verified on this codebase](../game-engine.md#172-codegen-rules-verified-on-this-codebase)
 
 Other sections that name its functions (most functions first):
 
-- [3.12 The stage: clips, entries and links (`game_2AB7A0`; game8)](../game-engine.md#312-the-stage-clips-entries-and-links-game_2ab7a0-game8): 2 functions
-- [3.11 Board actors, tracks and clips (`game_32B1C0`, `game_32E630`; game5)](../game-engine.md#311-board-actors-tracks-and-clips-game_32b1c0-game_32e630-game5): 1 function
-- [8.3 The libraries' place in the game](../game-engine.md#83-the-libraries-place-in-the-game): 1 function
-- [11. Notes from the script handlers and camera animation (game23b)](../game-engine.md#11-notes-from-the-script-handlers-and-camera-animation-game23b): 1 function
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 2 functions
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
+- [7.1 Actors](../game-engine.md#71-actors): 1 function
+- [17.3 The libraries' place in the game](../game-engine.md#173-the-libraries-place-in-the-game): 1 function

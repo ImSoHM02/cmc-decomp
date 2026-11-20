@@ -444,16 +444,16 @@ Called from 3 functions in other units (game_2BFB00, game_373860). Calls in othe
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.12 The stage: clips, entries and links (`game_2AB7A0`; game8)](../game-engine.md#312-the-stage-clips-entries-and-links-game_2ab7a0-game8)
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92)
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries)
+- [8. Cameras](../game-engine.md#8-cameras)
 
 Other sections that name its functions (most functions first):
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts): 17 functions
-- [3.3 Animated values](../game-engine.md#33-animated-values): 6 functions
-- [3.4 Input, objects and helpers (addresses for later lanes)](../game-engine.md#34-input-objects-and-helpers-addresses-for-later-lanes): 4 functions
-- [3.18 Vertex writers, attributes and node helpers (lane game14; `src/game/game_312140.c`)](../game-engine.md#318-vertex-writers-attributes-and-node-helpers-lane-game14-srcgamegame_312140c): 4 functions
-- [9.1 Turn-flow opcodes and file queues (`game_37E970`, `game_3B8680`, lane game27)](../game-engine.md#91-turn-flow-opcodes-and-file-queues-game_37e970-game_3b8680-lane-game27): 4 functions
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 3 functions
-- [3.6 Camera states](../game-engine.md#36-camera-states): 2 functions
-- [3.7 2D animations, instances and keys](../game-engine.md#37-2d-animations-instances-and-keys): 2 functions
+- [10.4 Animated values](../game-engine.md#104-animated-values): 6 functions
+- [7.4 The board](../game-engine.md#74-the-board): 5 functions
+- [10.2 2D animations](../game-engine.md#102-2d-animations): 5 functions
+- [13.1 Archives, file requests and memory files](../game-engine.md#131-archives-file-requests-and-memory-files): 5 functions
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 4 functions
+- [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images): 4 functions
+- [7.1 Actors](../game-engine.md#71-actors): 3 functions
+- [3.4 Math helpers](../game-engine.md#34-math-helpers): 2 functions

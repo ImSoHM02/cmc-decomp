@@ -582,11 +582,10 @@ Listed in `jtbl_00415410`.
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92)
+- [8. Cameras](../game-engine.md#8-cameras)
 
 Other sections that name its functions (most functions first):
 
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 3 functions
-- [3.3 Animated values](../game-engine.md#33-animated-values): 1 function
-- [3.6 Camera states](../game-engine.md#36-camera-states): 1 function
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 3 functions
+- [7.4 The board](../game-engine.md#74-the-board): 2 functions
+- [4.1 The interpreter](../game-engine.md#41-the-interpreter): 1 function

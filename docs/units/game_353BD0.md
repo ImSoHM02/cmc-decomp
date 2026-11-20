@@ -491,5 +491,9 @@ Listed in `g_battle_screen_ops`.
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [3.10 Battle-screen packets (lane game6; `src/game/game_341B00.c`)](../game-engine.md#310-battle-screen-packets-lane-game6-srcgamegame_341b00c)
+- [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen)
+- [11. Messages, text and fonts](../game-engine.md#11-messages-text-and-fonts)
+
+Other sections that name its functions (most functions first):
+
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function

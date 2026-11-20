@@ -294,9 +294,8 @@ Called by [`func_003D69C0`](#func_003d69c0). Calls in other units `instantiateFr
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [How the game works (handbook)](../game-engine.md#how-the-game-works-handbook)
 - [1. Overview](../game-engine.md#1-overview)
-- [3.8 Particles (lane game3)](../game-engine.md#38-particles-lane-game3)
+- [9.5 Particles](../game-engine.md#95-particles)
 
 Other sections that name its functions (most functions first):
 

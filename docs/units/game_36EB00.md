@@ -440,12 +440,6 @@ Called by [`anim2d_key_run_sub`](#anim2d_key_run_sub). Calls [`anim2d_res_acquir
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.7 2D animations, instances and keys](../game-engine.md#37-2d-animations-instances-and-keys)
-- [3.14 Scene renderer, lights and units (lane game10; `src/game/game_31DE60.c`)](../game-engine.md#314-scene-renderer-lights-and-units-lane-game10-srcgamegame_31de60c)
-- [11. Notes from the script handlers and camera animation (game23b)](../game-engine.md#11-notes-from-the-script-handlers-and-camera-animation-game23b)
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92)
-
-Other sections that name its functions (most functions first):
-
-- [3.1 Event scripts](../game-engine.md#31-event-scripts): 5 functions
-- [7. The original's bugs and quirks](../game-engine.md#7-the-originals-bugs-and-quirks): 1 function
+- [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images)
+- [10.2 2D animations](../game-engine.md#102-2d-animations)
+- [10.3 The image bank](../game-engine.md#103-the-image-bank)

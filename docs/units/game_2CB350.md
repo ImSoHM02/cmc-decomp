@@ -566,10 +566,9 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_find_by_owner`](game_32B
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
+- [7.1 Actors](../game-engine.md#71-actors)
+- [7.4 The board](../game-engine.md#74-the-board)
 
 Other sections that name its functions (most functions first):
 
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 1 function
-- [9.1 Turn-flow opcodes and file queues (`game_37E970`, `game_3B8680`, lane game27)](../game-engine.md#91-turn-flow-opcodes-and-file-queues-game_37e970-game_3b8680-lane-game27): 1 function
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92): 1 function
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function

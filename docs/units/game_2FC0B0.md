@@ -578,11 +578,12 @@ Listed in `D_00416350`. Calls in other units [`func_00302900`](game_300F70.md#fu
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [6.1 Lights and the sound front end (game24)](../game-engine.md#61-lights-and-the-sound-front-end-game24)
-- [8.2 Codegen rules verified on this codebase](../game-engine.md#82-codegen-rules-verified-on-this-codebase)
+- [4.1 The interpreter](../game-engine.md#41-the-interpreter)
+- [9.2 Screen lights and fades](../game-engine.md#92-screen-lights-and-fades)
+- [12. Sound and movies](../game-engine.md#12-sound-and-movies)
+- [17.2 Codegen rules verified on this codebase](../game-engine.md#172-codegen-rules-verified-on-this-codebase)
 
 Other sections that name its functions (most functions first):
 
-- [3.11 Board actors, tracks and clips (`game_32B1C0`, `game_32E630`; game5)](../game-engine.md#311-board-actors-tracks-and-clips-game_32b1c0-game_32e630-game5): 1 function
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92): 1 function
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function
+- [7.2 Tracks and clips](../game-engine.md#72-tracks-and-clips): 1 function

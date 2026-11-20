@@ -1442,10 +1442,10 @@ Called by [`func_003C8560`](#func_003c8560), [`func_003CDF50`](#func_003cdf50). 
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.11 Board actors, tracks and clips (`game_32B1C0`, `game_32E630`; game5)](../game-engine.md#311-board-actors-tracks-and-clips-game_32b1c0-game_32e630-game5)
+- [5.2 The battle AI](../game-engine.md#52-the-battle-ai)
 
 Other sections that name its functions (most functions first):
 
-- [7. The original's bugs and quirks](../game-engine.md#7-the-originals-bugs-and-quirks): 2 functions
-- [3.1 Event scripts](../game-engine.md#31-event-scripts): 1 function
-- [3.4 Input, objects and helpers (addresses for later lanes)](../game-engine.md#34-input-objects-and-helpers-addresses-for-later-lanes): 1 function
+- [7.1 Actors](../game-engine.md#71-actors): 2 functions
+- [7.4 The board](../game-engine.md#74-the-board): 2 functions
+- [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 1 function
