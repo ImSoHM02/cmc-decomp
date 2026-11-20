@@ -168,12 +168,12 @@ extern "C" s32 script_op_entry_show(void) {
 }
 
 /* Script opcode: on every stage entry with the id special_id_get(op[0..1]) and the entries
- * chained after it, sets the track up (Track slot 0x24, as func_003323E0) with mode op[2] & 0xF
+ * chained after it, sets the track up (Track slot 0x24, as anim_track_setup) with mode op[2] & 0xF
  * and up to four s16 values and a byte that the bits of op[3] say follow; then func_00338610
  * with the flags op[2] >> 4 picks, as script_op_entry_track_mode. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_track_setup);
 
-/* Calls Track slot 0x24 (the set-up, as func_003323E0) with the six arguments on the entry's
+/* Calls Track slot 0x24 (the set-up, as anim_track_setup) with the six arguments on the entry's
  * track and, first, on every entry chained after it while their links have bit 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_track_setup);
 

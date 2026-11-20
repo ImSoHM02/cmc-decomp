@@ -1270,7 +1270,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_move_range_update);
 /* The effect-reach counterpart of board_move_range_show: clears cell flags 0x40 and 0x80, runs the
  * effect steps of D_00417158 (board_mark_effect_range, or board_mark_effect_range_all for a whole-board card) on actor
  * `index` and rebuilds the board's highlight through board_highlight_build for g_scene. The
- * command menu (func_003919D0) and the AI's effect choices call it. */
+ * command menu (actor_can_use_card_effect) and the AI's effect choices call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_effect_range_show);
 
 /* Runs board_effect_range_show on actor `index` with mode 0. */

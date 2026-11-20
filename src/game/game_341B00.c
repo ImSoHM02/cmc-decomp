@@ -32,7 +32,7 @@ Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
 Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
 s32 func_003270B0(void);
 void battle_find_card_combos(void);
-s32 func_003919D0(UnkActor *actor);
+s32 actor_can_use_card_effect(UnkActor *actor);
 s32 actor_cell_rule_met(UnkActor *actor);
 }
 extern "C" void func_0014F780(void *p);
@@ -327,7 +327,7 @@ extern "C" void msg_field_command_menu(MsgBuf *pkt) {
             g_command_menu_count++;
         }
         info = actor->info;
-        if (!info->bits11.bit1 && info->fields11b.kind != 3 && func_003919D0(actor)) {
+        if (!info->bits11.bit1 && info->fields11b.kind != 3 && actor_can_use_card_effect(actor)) {
             g_command_menu_entries |= 0x20;
             g_command_menu_count++;
         }

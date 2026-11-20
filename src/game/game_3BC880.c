@@ -1863,7 +1863,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_update_setting_kinds);
  * 0x8000): rates how badly each actor of side `side` with AI level 3 or more and HP under 71
  * percent of its 0x138 needs healing (the threat on its cell, plus 1000 when that threat would
  * defeat it). Then, for each healer of the side (card effect type 2, AISettings level bit 7,
- * func_003919D0) and each such actor its effect can take (board_effect_range_show, func_00396FC0), it
+ * actor_can_use_card_effect) and each such actor its effect can take (board_effect_range_show, func_00396FC0), it
  * collects that actor's walk moves without an attack onto cells the effect reaches, and picks
  * the move whose cell threat is lowest against that need. Returns 0x8000 + its move index, or
  * `prev`. The cell test sits in a part m2c could not render; it is read here as "in reach". */

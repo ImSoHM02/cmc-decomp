@@ -170,11 +170,11 @@ void func_003314F0(Track *track, UnkObjRef *ref);
 void reset__10TimedTrackFv(TimedTrack *track);
 f32 getTime__10TimedTrackFv(TimedTrack *track);
 s32 setMode__10TimedTrackFUi(Track *track, u32 mode);
-s32 func_00331660(TimedTrack *track, f32 frame);
+s32 timed_track_set_frame_range(TimedTrack *track, f32 frame);
 f32 setSpeed__10TimedTrackFf(Track *track, f32 speed);
 void track_pause(Track *track);
-s32 func_003322F0(Track *track, s32 arg, f32 start, f32 end);
-s32 func_003323E0(Track *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d);
+s32 anim_track_set_frame_range(Track *track, s32 arg, f32 start, f32 end);
+s32 anim_track_setup(Track *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d);
 void track_resume(TimedTrack *track);
 void track_set_frame(Track *track, f32 frame);
 void reset__9AnimTrackFv(AnimTrack *track);
@@ -577,7 +577,7 @@ f32 setSpeed__10TimedTrackFf(Track *track, f32 speed) {
 
 /* The timed track's seek (slot 0x20): sets its time to `frame` and its range to the target's
  * length, and unpauses it; returns 0. */
-s32 func_00331660(TimedTrack *track, f32 frame) {
+s32 timed_track_set_frame_range(TimedTrack *track, f32 frame) {
     s64 ticks = (s64)frame * 1000000000 / 60;
 
     track->timeBase = ticks - D_00493380;
@@ -598,7 +598,7 @@ s32 func_00331660(TimedTrack *track, f32 frame) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_00331780);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", timed_track_setup);
 
 /* Pauses the track (flag 8; slot 0x28 of __vt__10TimedTrack). */
 void track_pause(Track *track) {
@@ -799,7 +799,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_start);
 #endif
 
 /* Sets the track's range from start to end, given in frames (1/60 s), as nanoseconds. */
-s32 func_003322F0(Track *track, s32 arg, f32 start, f32 end) {
+s32 anim_track_set_frame_range(Track *track, s32 arg, f32 start, f32 end) {
     track->setRange(arg, (s64)start * 1000000000 / 60, (s64)end * 1000000000 / 60);
     return 0;
 }
@@ -807,7 +807,7 @@ s32 func_003322F0(Track *track, s32 arg, f32 start, f32 end) {
 #ifdef NON_MATCHING
 /* Sets up the track: unk20(arg, a, d), the mode, unk90 = b, and a time of at least 0 (in frames,
  * kept as nanoseconds at unk80 too); clears flag 8. */
-s32 func_003323E0(Track *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d) {
+s32 anim_track_setup(Track *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d) {
     track->unk20(arg, a, d);
     track->setMode(mode);
     track->unk90 = b;
@@ -819,7 +819,7 @@ s32 func_003323E0(Track *track, s32 arg, u32 mode, f32 a, f32 b, f32 time, f32 d
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_32E630", func_003323E0);
+INCLUDE_ASM("asm/nonmatchings/game/game_32E630", anim_track_setup);
 #endif
 
 #ifdef NON_MATCHING

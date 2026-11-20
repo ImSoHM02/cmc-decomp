@@ -1665,8 +1665,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkSoundHandle` | `Anim2DResSlot` | type | - | read17 |
 | `UnkKeySoundHandle` | `Anim2DResSlot` | type | - | read17 |
 | `UnkVoice` | `Anim2DInst` | type | - | read17 |
-| `UnkSoundGroup` | `Anim2DResGroup` | type | - | read17 |
-| `UnkSoundGroupMember` | `Anim2DResGroupMember` | type | - | read17 |
 | `script_op_sound` | `script_op_anim2d` | function | game/game_2B7750 | read17 |
 | `script_op_415250_1` | `script_op_anim2d_free` | function | game/game_2B7750 | read17 |
 | `script_op_sound_start` | `script_op_anim2d_start` | function | game/game_2BB7A0 | read17 |
@@ -1838,9 +1836,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkActorInfo.unk1C` | `effectCounter` | field | - | renamefast1 |
 | `Board.sizes` | `grids` | field | - | renamefast1 |
 | `Board.size` | `gridIndex` | field | - | renamefast1 |
-| `Anim2D.unkA0` | `speed` | field | - | renamefast1 |
-| `Anim2D.unk4C` | `time` | field | - | renamefast1 |
-| `Anim2D.recs` | `res` | field | - | renamefast1 |
 | `UnkFileReq.unk0C` | `data` | field | - | renamefast1 |
 | `script_op_event_window` | `script_op_thread` | function | game/game_2F5850 | read22 |
 | `func_00373890` | `anim2d_set_layer` | function | game/game_373860 | read21 |
@@ -1898,7 +1893,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00377D50` | `actor_clip_slot_set` | function | game/game_373860 | read21 |
 | `func_00377DB0` | `actor_clip_slot_clear` | function | game/game_373860 | read21 |
 | `UnkVoice373` | `Anim2DInst` | type | - | read21 |
-| `UnkVoiceBank` | `Anim2DLists` | type | - | read21 |
 | `UnkKeyRec` | `Anim2DRes` | type | - | read21 |
 | `UnkKeyXform` | `Anim2DXform` | type | - | read21 |
 | `func_002DE070` | `script_run` | function | game/game_2D9980 | read22 |
@@ -3809,4 +3803,9 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_415750_3` | `script_op_actor_move_to_cell` | function | game/game_2D2310 | bigname1 |
 | `func_00345820` | `battle_screen_card_stats` | function | game/game_341B00 | bigname1 |
 | `func_00393C50` | `battle_find_card_combos` | function | game/game_38C400 | bigname1 |
+| `func_003919D0` | `actor_can_use_card_effect` | function | game/game_38C400 | bigname1 |
 | `func_003CFEA0` | `ai_best_walk_move` | function | game/game_3BC880 | bigname1 |
+| `func_003322F0` | `anim_track_set_frame_range` | function | game/game_32E630 | fold13 |
+| `func_00331660` | `timed_track_set_frame_range` | function | game/game_32E630 | fold13 |
+| `func_003323E0` | `anim_track_setup` | function | game/game_32E630 | fold13 |
+| `func_00331780` | `timed_track_setup` | function | game/game_32E630 | fold13 |

@@ -50,8 +50,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkClipObj337` |  | The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. |
 | `UnkMatrixSource337` |  | What gives an actor scene's matrices when it keeps none itself (view). |
 | `UnkVec4f337` |  | (no comment yet) |
-| `UnkAnimTarget337` |  | (no comment yet) |
-| `UnkAnim337` | 0x34 | (no comment yet) |
 | `UnkVec4f337b` |  | (no comment yet) |
 | `UnkLists337` | 0x8 | Two int lists (game_3239B0's int_list_pair_init makes them); unk4 is the first one's count. |
 | `UnkLightSet337` | 0x100 | (no comment yet) |

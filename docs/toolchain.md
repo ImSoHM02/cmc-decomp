@@ -239,7 +239,7 @@ Numbers as in MN 2 "Known compiler differences"; rows in HF cite them as `kind: 
 | 34 | wrap-to-zero as `movz` on `$at` | provisional | |
 | 23, 26, 27 | split globals that are one object | not compiler differences: fixed in C with a one-object view | |
 
-Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler` candidate, types17; CO) and `colornode_set_color`'s copy order (compid3). A third candidate: a 64-bit multiply by a constant called through `__muldi3(x, K)` with `K` built by `lui`/`ori` in the call's slot (`func_00331780`, `timed_track_update`, `func_003325D0`, `script_op_actors_fader`; section 5.8, muldi1).
+Two more are classified but unproven: the flag-byte reuse shape (`kind: compiler` candidate, types17; CO) and `colornode_set_color`'s copy order (compid3). A third candidate: a 64-bit multiply by a constant called through `__muldi3(x, K)` with `K` built by `lui`/`ori` in the call's slot (`timed_track_setup`, `timed_track_update`, `func_003325D0`, `script_op_actors_fader`; section 5.8, muldi1).
 
 ### 5.12 Local initialiser templates
 

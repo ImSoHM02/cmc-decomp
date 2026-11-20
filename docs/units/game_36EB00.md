@@ -38,27 +38,20 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `Anim2DMgr` | 0xC4 | The 0xC4-byte animation manager at g_anim2d, created by anim2d_mgr_create: 32 animation slots and 8 variables (data, values) that keys write and event scripts test. |
-| `Anim2D` | 0x114 | A 2D animation: an item of g_anim2d (resource kind 2), and the target keys are applied to (key_store_slot, anim2d_key_step, anim2d_key_run_res, anim2d_key_run_sub). |
-| `UnkKeyTarget` | 0xD4 | The part of an item a key's target is read as (key_store_slot, anim2d_key_step). |
-| `Anim2DResGroupMember` | 0x8 | A member of a sound group: the index of a sound in the item's array, and a byte the first member passes to the bank entry at 0xBE. |
-| `Anim2DResGroup` | 0xC | A group of the item's sounds that one voice plays together (anim2d_key_run_group). |
 | `UnkKeyHeader` | 0x1 | A key's header byte: its value type (0-3) and the byte count of its data. |
 | `UnkKeyInfo` | 0x8 | What anim2d_key_read_format3 and anim2d_key_read_format7 read in front of a key's value. |
 | `UnkKeyArg` | 0x8 | What anim2d_key_read_format4 and anim2d_key_read_format6 read in front of a key's value, by key type. |
 | `UnkKey` | 0x14 | A key read from a script stream (anim2d_key_read): format 0-7 picks the reader. |
-| `Anim2DResSlot` | 0x4 | A resource's object slot word, read whole or by its low half. |
-| `Anim2DRes` | 0x10 | A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0 g_layer2d unit, 1 image object of g_image2d_bank, 2 animation of g_anim2d; 0xFF none), the object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is borrowed (script_op_anim2d_borrow_object) and is not freed with the resource. |
 | `UnkBuffer` | 0xC | A 0xC-byte object that owns an allocation at 0x08 (func_00370EC0 to func_00370F60). |
 | `UnkSoundReq` | 0x1C | The file request (game_3B8680's FileReq) anim2d_res_acquire and anim2d_res_request_load pass to the file queue g_file_queue: file table and index, the loaded data at 0x0C. |
 | `UnkDriverInfo` | 0x2C | The first loaded request of the file queue, as file_queue_get_waiting copies it (only its priority is read). |
 | `UnkVec4f` |  | (no comment yet) |
-| `Anim2DInst` | 0x10 | An instance of a resource on screen, the object keys act on (anim2d_inst_create_2d, anim2d_inst_create_anim create it as a copy of the resource's object): kind and slot as Anim2DRes, byte 0x05 the id keys find it by, byte 0x06 a sort order that key type 10 sets. |
 
 Game headers it includes:
 
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnkUnitBlock`, `Layer2DUnit`, `Layer2D`.
 - [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
+- [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
 
 ## Globals
 

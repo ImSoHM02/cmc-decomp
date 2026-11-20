@@ -114,7 +114,7 @@ u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag);
 s32 actor_calc_base_stats(void); void actor_set_card(UnkActor *actor, s32 id, s32 mode);
 void xform_scale_to(void *entry, igVec4f *scale, s32 a2, s32 a3);
  void actor_effect_apply(UnkActor *actor); s32 actor_set_acted(UnkActor *actor, s32 on);
-s32 func_003919D0(void); s32 actor_can_evolve(UnkActor *actor); s32 actor_cell_rule_result(UnkActor *actor); s32 actor_cell_rule_met(UnkActor *actor);
+s32 actor_can_use_card_effect(void); s32 actor_can_evolve(UnkActor *actor); s32 actor_cell_rule_result(UnkActor *actor); s32 actor_cell_rule_met(UnkActor *actor);
 s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 battle_find_card_combos(void); s32 func_00395040(void);
 s32 func_00395310(void); s32 actor_cell_marker_update(UnkActor *actor); void *actor_node_pulse_color(void *node, UnkActor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
 void actor_refresh_dim(UnkActor *actor); s32 func_00396B30(void); void actors_clear_marks(void); s32 func_00396FC0(void);
@@ -583,7 +583,7 @@ s32 actor_set_acted(UnkActor *actor, s32 on) {
  *   kind 6 tests board cell values by a sub-kind (board_cell_side_value, func_0036AA70, below
  *   100) and may store the side mask and value in D_004934E5/D_004934E6; kinds 0xC and 0xD look
  *   at cell and actor flags. */
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003919D0);
+INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_can_use_card_effect);
 
 /* Whether the actor can evolve now: bit 3 of its card data clear, its level reaching the
  * card's minimum (or game flag 0x464 set), a type-4 card and either no unk0A or unk15 above 0. */
@@ -1205,7 +1205,7 @@ s32 actor_card_mask_allows(UnkActor *actor, UnkActor *other) {
 }
 
 /* A test of an actor against another (their owners and the first actor's D_0041AB90 record,
- * card 0x115 mapped by element and level) that func_003919D0, func_00397640, func_00398200,
+ * card 0x115 mapped by element and level) that actor_can_use_card_effect, func_00397640, func_00398200,
  * func_00398D90 and the enemy AI run; not read past its start. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00396FC0);
 
