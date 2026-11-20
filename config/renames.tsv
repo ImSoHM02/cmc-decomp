@@ -5097,3 +5097,7 @@ func_00367E90	board_move_highlight_build	function	bigname4	quads over the cells 
 func_003687C0	board_attack_highlight_build	function	bigname4	the code of board_move_highlight_build on the attrset at board 0xBC; every caller passes mask 0x10 (the attack-range cell flag) and stores the result at board refB8
 script_op_415300_8	script_op_board_cam_next_view	function	bigname4	steps g_board->cameraMode 11 -> 12 (pitch +10 degrees, distance 150) -> 13 (from above over the grid centre, yaw quarter in flag 0x42E) -> 14 (back on the cursor cell, distance 90) -> 11, each with xform_turn_to_angles, cam_set_distance, camera_set_state and sound 0x0A
 func_0034E800	battle_screen_points_setup_panel	function	bigname4	battle screen op 54 (table 0x417200): writes g_point_alloc pointsLeft of 200 and the three rows of script_op_points_edit_setup (money 400 + unk04 of 999, row0Base + row0Points of 400, row1Base + row1Points of 999) as numbers and scaled bars, marking the row under the cursor unk0E
+# fold17, 2026-11-20
+UnkBattleState	BattleState	type	fold17	the battle state block at g_battle_state (0x2868 bytes; its copies at g_battle_state_copies and D_00493358 have the same size, game_37E970's memcpy)
+UnkPlayer.unk00	points	field	fold17	a player's points: game_37E970 adds the gain at 0x04 and clamps the sum to 0x02 (script_op_points_add_gain); actor_can_pay_cost compares it with the cost
+UnkPlayer.unk02	pointsBound	field	fold17	the upper bound of points (the clamp in game_37E970's points opcodes)

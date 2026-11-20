@@ -1,7 +1,7 @@
 fold17 (2026-11-20): g_battle_state sized 0x2868; its split labels fold into fields unit by unit.
 Done: `size:0x2868` on g_battle_state; every %hi/%lo to a D_ label inside it that no C names is a reloc
-line against g_battle_state + addend (block `// fold17` in config/reloc_addrs.txt, 1076 lines). Labels the
-C still names have plain symbol lines right after g_battle_state's (41, incl. fold16's D_00492459-F,
+line against g_battle_state + addend (blocks `// fold17` in config/reloc_addrs.txt, 1587 lines). Labels the
+C still names have plain symbol lines right after g_battle_state's (27 plus D_00490CE8, incl. fold16's D_00492459-F,
 which the merge with fold16 makes dead: drop those 7 lines). Converted: game_38C400, game_39B9F0,
 game_3B1960, game_2CB350 (cards[].exp/.unk4/.unk8), game_2E7D50 (memsets, unk14A, unk158, unk16E[]),
 game_37E970 (memcpys, players[0/1].unk08/0A/0C).
