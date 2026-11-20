@@ -1921,9 +1921,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB3E0);
  * move index; the scoring is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CB8F0);
 
-/* Scores actor `index` for func_003CC6A0 from an ai_reach_map map of the board (a func_0014F460
- * block, freed with func_0014F610) and battle_attack_calc_at. What the value means is not read
- * yet. */
+/* Scores actor `index` for func_003CC6A0 (which compares the master's score with 5): for every
+ * live actor of the other side an ai_reach_map map of 8 rounds (a func_0014F460 block, freed
+ * with func_0014F610) gives the moves it needs to attack the actor's cell, and
+ * battle_attack_calc_at the hits it needs to defeat it; when the fewest moves plus hits is
+ * under 3, 2 is added to a value worked out first, whose meaning is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", func_003CBEB0);
 
 /* The fewest moves after which some live actor of the other side can attack actor `index`'s
