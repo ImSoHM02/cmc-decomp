@@ -12,7 +12,7 @@ extern "C" {
 void anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
 }
 /* An instance of an animation (view of game_36EB00's Anim2DInst): flags bit 0 in use, bit 1
- * linked; its object is `kind` (0: a g_layer2d unit, 1: an image2d object of D_005032D0,
+ * linked; its object is `kind` (0: a g_layer2d unit, 1: an image2d object of g_image2d_bank,
  * 2: an animation of g_anim2d) number `index`. */
 typedef struct Anim2DInst {
     /* 0x0 */ u32 flags;
@@ -241,7 +241,7 @@ extern "C" void image2d_set_key(UnkKeySlots *obj, s32 value) {
     store_s32(&obj->imageKey, value);
 }
 
-/* Returns entry i of D_005032D0's image2d objects. */
+/* Returns entry i of g_image2d_bank's image2d objects. */
 extern "C" UnkEntryA8 *image2d_at(UnkEntryList *list, s32 i) {
     return &list->entries[i];
 }
@@ -497,7 +497,7 @@ extern "C" s32 anim2d_pass_res(Anim2D *item) {
 }
 
 #ifdef NON_MATCHING
-extern "C" UnkEntryList *D_005032D0;
+extern "C" UnkEntryList *g_image2d_bank;
 extern "C" void *anim2d_find_inst_id(Anim2DLists *anim, s32 id);
 static inline void *inst_object(Anim2DInst *inst) {
     if (!(inst->flags & 1)) {
@@ -511,7 +511,7 @@ static inline void *inst_object(Anim2DInst *inst) {
     case 0:
         return g_layer2d->units[index];
     case 1:
-        return &D_005032D0->entries[index];
+        return &g_image2d_bank->entries[index];
     case 2:
         return g_anim2d->items[index];
     default:
@@ -532,7 +532,7 @@ static inline void inst_set_parent(Anim2DInst *inst, void *parent) {
         ((UnkParented *)g_layer2d->units[index])->parent = parent;
         break;
     case 1:
-        ((UnkParented *)&D_005032D0->entries[index])->parent = parent;
+        ((UnkParented *)&g_image2d_bank->entries[index])->parent = parent;
         break;
     case 2:
         ((UnkParented *)g_anim2d->items[index])->parent = parent;
@@ -722,9 +722,9 @@ typedef struct UnkObjMgr373 {
     /* 0x000 */ void *objs[84];
 } UnkObjMgr373;
 extern "C" UnkObjMgr373 *g_battle_mgr;
-extern "C" void func_00305D00(UnkObjMgr373 *mgr, s32 n);
+extern "C" void battle_obj_remove(UnkObjMgr373 *mgr, s32 n);
 extern "C" void func_0014F610(void *p);
-/* Releases the animation's g_battle_mgr object (0xCC, func_00305D00) and frees 0xD0: -1 if no
+/* Releases the animation's g_battle_mgr object (0xCC, battle_obj_remove) and frees 0xD0: -1 if no
  * data is loaded or slot mode (0x20000000) is off, else 1. */
 extern "C" s32 anim2d_release_battle_obj(Anim2DLists *anim) {
     if (!anim->data) {
@@ -734,7 +734,7 @@ extern "C" s32 anim2d_release_battle_obj(Anim2DLists *anim) {
         return -1;
     }
     if (g_battle_mgr != NULL && anim->obj >= 0 && g_battle_mgr->objs[(u8)anim->obj] != NULL) {
-        func_00305D00(g_battle_mgr, anim->obj);
+        battle_obj_remove(g_battle_mgr, anim->obj);
     }
     anim->flags &= ~0x20040000;
     anim->obj = -1;

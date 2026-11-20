@@ -4,7 +4,7 @@
 
 /* The 2D animation player (read17). An animation (an item of g_anim2d, loaded from a file of
  * table 3) owns a list of resources (Anim2DRes): each is a file that becomes a g_layer2d unit
- * (kind 0), an image object of the bank D_005032D0 (kind 1) or a nested animation (kind 2).
+ * (kind 0), an image object of the bank g_image2d_bank (kind 1) or a nested animation (kind 2).
  * Timed keys read from the animation's data put instances (Anim2DInst) of those resources on
  * screen and move, scale, turn and colour them. The earlier sound, voice and driver names are
  * wrong: nothing here plays audio, and the "driver" g_file_queue is the file request queue of
@@ -108,7 +108,7 @@ typedef struct UnkKey {
 } UnkKey;
 
 /* A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0
- * g_layer2d unit, 1 image object of D_005032D0, 2 animation of g_anim2d; 0xFF none), the
+ * g_layer2d unit, 1 image object of g_image2d_bank, 2 animation of g_anim2d; 0xFF none), the
  * object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is
  * borrowed (script_op_anim2d_borrow_object) and is not freed with the resource. */
 typedef union Anim2DResSlot {
@@ -173,7 +173,7 @@ typedef struct Anim2DInst {
     /* 0x0C */ s32 count;
 } Anim2DInst;
 
-/* An entry of the D_005032D0 array (bank kind 1). */
+/* An entry of the g_image2d_bank array (bank kind 1). */
 /* The part of a bank 1 entry from 0x0C that the voice functions use. */
 typedef struct UnkBank1Chan {
     /* 0x00 */ char pad00[0x4C];
@@ -190,7 +190,7 @@ typedef struct UnkBank1Chan {
     /* 0x8C */ char pad8C[0x10];
 } UnkBank1Chan;
 
-/* An entry of the D_005032D0 array (bank kind 1). */
+/* An entry of the g_image2d_bank array (bank kind 1). */
 typedef struct UnkBank1Entry {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ UnkBank1Chan chan;
@@ -199,7 +199,7 @@ typedef struct UnkBank1Entry {
 extern "C" {
 
 extern Anim2DMgr *g_anim2d;
-extern UnkBank1Entry *D_005032D0;
+extern UnkBank1Entry *g_image2d_bank;
 extern void *g_file_queue;
 extern u8 g_anim2d_res_tables[256];
 extern s16 g_anim2d_res_bases[256];
@@ -348,7 +348,7 @@ static inline void UnkVoice_Destroy(Anim2DInst *voice) {
                 layer2d_unit_free(g_layer2d, voice->handle);
                 break;
             case 1:
-                func_00340150(D_005032D0, voice->handle);
+                func_00340150(g_image2d_bank, voice->handle);
                 break;
             case 2:
                 anim2d_mgr_free(g_anim2d, voice->handle);
@@ -1062,7 +1062,7 @@ s32 anim2d_res_texture_bytes(Anim2DRes *sound, s32 arg1) {
         rec = g_layer2d->models[g_layer2d->units[handle]->model];
         return rec->widths[0] * rec->heights[0] * rec->bpp >> 3;
     case 1:
-        return image2d_texture_bytes(&D_005032D0[handle].chan);
+        return image2d_texture_bytes(&g_image2d_bank[handle].chan);
     case 2:
         if (arg1 == 0) {
             return anim2d_texture_bytes(g_anim2d->items[handle], 0);
@@ -1096,7 +1096,7 @@ inline void anim2d_res_release(Anim2DRes *sound) {
             layer2d_unit_free(g_layer2d, handle);
             break;
         case 1:
-            func_00340150(D_005032D0, handle);
+            func_00340150(g_image2d_bank, handle);
             break;
         case 2:
             anim2d_mgr_free(g_anim2d, handle);
@@ -1112,7 +1112,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_res_release);
 #endif
 
 /* Creates the resource's object from the loaded file `id` (data `arg2`): an image object of
- * D_005032D0 (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and
+ * g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and
  * 16 become create flags 2 and 4. Returns 1, or 0 when there is no free slot. */
 s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 arg2) {
     u32 flags = 0;
@@ -1128,11 +1128,11 @@ s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 arg2) {
         if (sound->mode & 0x10000) {
             flags |= 4;
         }
-        handle = func_003401E0(D_005032D0);
+        handle = func_003401E0(g_image2d_bank);
         if (handle < 0) {
             return 0;
         }
-        image2d_load_or_copy(D_005032D0, handle, id, arg2, flags);
+        image2d_load_or_copy(g_image2d_bank, handle, id, arg2, flags);
         sound->kind = 1;
         sound->handle.index = handle;
     } else {
@@ -1257,7 +1257,7 @@ void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 arg2) {
         }
         break;
     case 1:
-        image2d_get_corners(&D_005032D0[handle].chan, values);
+        image2d_get_corners(&g_image2d_bank[handle].chan, values);
         break;
     default:
         return;
@@ -1281,7 +1281,7 @@ void func_00371100(Anim2DInst *voice, s32 arg1) {
             store_s32(&g_layer2d->units[handle]->key, arg1);
             break;
         case 1:
-            store_s32(D_005032D0[handle].chan.unk78, arg1);
+            store_s32(g_image2d_bank[handle].chan.unk78, arg1);
             break;
         case 2:
             anim2d_set_sort_key(g_anim2d->items[handle], arg1);
@@ -1306,10 +1306,10 @@ void func_003711D0(Anim2DInst *voice, s32 value) {
             g_layer2d->units[voice->handle]->channels[3].parent = (ColorChannel *)value;
             break;
         case 1:
-            D_005032D0[handle].chan.unk4C = value;
-            D_005032D0[voice->handle].chan.unk58 = value;
-            D_005032D0[voice->handle].chan.unk64 = value;
-            D_005032D0[voice->handle].chan.unk70 = value;
+            g_image2d_bank[handle].chan.unk4C = value;
+            g_image2d_bank[voice->handle].chan.unk58 = value;
+            g_image2d_bank[voice->handle].chan.unk64 = value;
+            g_image2d_bank[voice->handle].chan.unk70 = value;
             break;
         case 2:
             g_anim2d->items[handle]->unkAC = value;
@@ -1347,14 +1347,14 @@ s32 anim2d_inst_create_2d(Anim2DInst *voice, Anim2DRes *sound) {
         layer2d_unit_show(g_layer2d->units[handle], 1);
         break;
     case 1:
-        data = D_005032D0[sound->handle.index].chan.unk88;
-        handle = func_003401E0(D_005032D0);
+        data = g_image2d_bank[sound->handle.index].chan.unk88;
+        handle = func_003401E0(g_image2d_bank);
         if (handle < 0) {
             return 0;
         }
-        image2d_load_or_copy(D_005032D0, handle, &data, 0, 0);
-        image2d_set_flags(&D_005032D0[handle].chan, 0x24080000, 1);
-        image2d_set_visible(&D_005032D0[handle].chan, 1);
+        image2d_load_or_copy(g_image2d_bank, handle, &data, 0, 0);
+        image2d_set_flags(&g_image2d_bank[handle].chan, 0x24080000, 1);
+        image2d_set_visible(&g_image2d_bank[handle].chan, 1);
         break;
     default:
         return 1;
@@ -1438,7 +1438,7 @@ void anim2d_inst_apply_key(Anim2DInst *voice, Anim2D *obj, u8 type, UnkKeyArg *a
         anim2d_key_apply_unit(obj, voice, g_layer2d->units[voice->handle], type, arg, value);
         break;
     case 1:
-        anim2d_key_apply_image(obj, voice, &D_005032D0[voice->handle].chan, type, arg, value);
+        anim2d_key_apply_image(obj, voice, &g_image2d_bank[voice->handle].chan, type, arg, value);
         break;
     case 2:
         anim2d_key_apply_anim(obj, voice, g_anim2d->items[voice->handle], type, arg, value);

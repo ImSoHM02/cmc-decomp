@@ -234,7 +234,7 @@ typedef struct UnkBattleObj {
     /* 0x0030 */ u32 changed;
     /* 0x0034 */ struct UnkBattleObj *base;
     /* 0x0038 */ s32 flags;
-    /* 0x003C */ u16 msg; /* message number in group 0xF (func_003063C0) */
+    /* 0x003C */ u16 msg; /* message number in group 0xF (battle_obj_set_msg) */
     /* 0x003E */ char pad003E[2];
     /* 0x0040 */ u8 unit[0x1370]; /* starts with the parent of the 2D-layer units of this type
                                    * (layer2d_unit_attach_obj) */
@@ -340,8 +340,8 @@ extern UnkBattleMgr *g_battle_mgr;
 
 /* Objects of the battle manager on their windows (defined in game_300F70, which declares them
  * with its own object view). */
-f32 func_00309F50(UnkBattleObj *obj);
-void func_0030A030(void *arg0, UnkBattleObj *obj);
+f32 battle_obj_bottom(UnkBattleObj *obj);
+void battle_obj_on_anim_end(void *arg0, UnkBattleObj *obj);
 
 extern UnkBattleState g_battle_state;
 

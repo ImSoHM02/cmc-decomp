@@ -51,26 +51,26 @@ s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 func_002B1F30(s32 handle);
 void func_002B03F0(void *obj, UnkVec4 *pos, s32 arg2, s32 arg3);
-UnkBattleObj *func_00305BF0(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
-void func_00305D00(UnkBattleMgr *mgr, u8 side);
-s32 func_00305E40(UnkBattleMgr *mgr, UnkBattleObj *obj);
-void func_003060A0(UnkBattleObj *obj, u8 a);
-void func_003061A0(UnkBattleObj *obj, s16 x, s16 y, u16 c, s32 d);
-void func_00306310(UnkBattleObj *obj, const void *src, u32 size);
+UnkBattleObj *battle_obj_create(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
+void battle_obj_remove(UnkBattleMgr *mgr, u8 side);
+s32 battle_mgr_obj_index(UnkBattleMgr *mgr, UnkBattleObj *obj);
+void battle_obj_show(UnkBattleObj *obj, u8 a);
+void battle_obj_move_to(UnkBattleObj *obj, s16 x, s16 y, u16 c, s32 d);
+void battle_obj_set_text(UnkBattleObj *obj, const void *src, u32 size);
 void func_003066B0(UnkBattleObj *obj);
-void func_00309B60(UnkBattleObj *obj, u8 a);
-void func_00309BE0(UnkBattleObj *obj, u16 a, s32 b, f32 x, f32 y);
-void func_00309C40(UnkBattleObj *obj, s32 a, s32 b);
-void func_00309C80(UnkBattleObj *obj, u8 a, u16 b, u16 c);
-f32 func_00309D50(UnkBattleObj *obj);
-f32 func_00309DE0(UnkBattleObj *obj);
-f32 func_00309E70(UnkBattleObj *obj);
+void battle_obj_set_layer(UnkBattleObj *obj, u8 a);
+void battle_obj_scale_to(UnkBattleObj *obj, u16 a, s32 b, f32 x, f32 y);
+void battle_obj_set_flags(UnkBattleObj *obj, s32 a, s32 b);
+void battle_obj_fade_to(UnkBattleObj *obj, u8 a, u16 b, u16 c);
+f32 battle_obj_left(UnkBattleObj *obj);
+f32 battle_obj_top(UnkBattleObj *obj);
+f32 battle_obj_right(UnkBattleObj *obj);
 s32 actor_resolve_code(u8 arg0, s32 arg1);
 
 }
 
 /* Recreates manager object op[0] at (op[1..2], op[3..4]) with message op[5..6] of group 0xF as its
- * text (func_00305BF0, func_00306310) and sets its flags bit 1. Returns 1. */
+ * text (battle_obj_create, battle_obj_set_text) and sets its flags bit 1. Returns 1. */
 s32 script_op_obj_create(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 a = (u16)((op[2] << 8) | op[1]);
@@ -79,17 +79,17 @@ s32 script_op_obj_create(void) {
     u8 *text;
     s32 len;
 
-    obj = func_00305BF0(g_battle_mgr, script_resolve_ref(op[0]), a, b, (op[6] << 8) | op[5]);
+    obj = battle_obj_create(g_battle_mgr, script_resolve_ref(op[0]), a, b, (op[6] << 8) | op[5]);
     text = msg_get(g_battle_mgr->msgs, 0xF, (op[6] << 8) | op[5], &len);
     if (obj != NULL) {
-        func_00306310(obj, text, len);
+        battle_obj_set_text(obj, text, len);
         obj->flags |= 2;
     }
     g_script_data.pos += 7;
     return 1;
 }
 
-/* Calls func_003061A0 on object op[0] with the signed x, y at op[1..4] and the operands op[5..10]
+/* Calls battle_obj_move_to on object op[0] with the signed x, y at op[1..4] and the operands op[5..10]
  * (script_op_objs_move_by passes position + delta there, so probably a move to x, y). Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_obj_move_to(void) {
@@ -101,7 +101,7 @@ s32 script_op_obj_move_to(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
 
     if (obj != NULL) {
-        func_003061A0(obj, x, y, c, d);
+        battle_obj_move_to(obj, x, y, c, d);
     }
     g_script_data.pos += 11;
     return 1;
@@ -110,27 +110,27 @@ s32 script_op_obj_move_to(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_obj_move_to);
 #endif
 
-/* Calls func_003060A0(obj, op[1]) on object op[0]; the manager uses that call to stop an object
+/* Calls battle_obj_show(obj, op[1]) on object op[0]; the manager uses that call to stop an object
  * before deleting it, so op[1] is probably a stop mode. Returns 1. */
 s32 script_op_416100_2(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
 
     if (obj != NULL) {
-        func_003060A0(obj, op[1]);
+        battle_obj_show(obj, op[1]);
     }
     g_script_data.pos += 2;
     return 1;
 }
 
-/* Removes manager object op[0] (func_00305D00: object, message window and side record). Returns 1. */
+/* Removes manager object op[0] (battle_obj_remove: object, message window and side record). Returns 1. */
 s32 script_op_obj_delete(void) {
-    func_00305D00(g_battle_mgr, script_resolve_ref(g_script_data.code[g_script_data.pos]));
+    battle_obj_remove(g_battle_mgr, script_resolve_ref(g_script_data.code[g_script_data.pos]));
     g_script_data.pos += 1;
     return 1;
 }
 
-/* Calls func_00309BE0 on object op[0] with op[5..6], the 32-bit op[7..10] and op[1..2], op[3..4]
+/* Calls battle_obj_scale_to on object op[0] with op[5..6], the 32-bit op[7..10] and op[1..2], op[3..4]
  * as 8.8 fixed-point floats. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_416100_4(void) {
@@ -139,7 +139,7 @@ s32 script_op_416100_4(void) {
     s32 x = (op[2] << 8) | op[1];
     s32 y = (op[4] << 8) | op[3];
 
-    func_00309BE0(g_battle_mgr->objs[id], (op[6] << 8) | op[5],
+    battle_obj_scale_to(g_battle_mgr->objs[id], (op[6] << 8) | op[5],
                   (op[10] << 24) | (op[9] << 16) | (op[8] << 8) | op[7], x / 256.0f, y / 256.0f);
     g_script_data.pos += 11;
     return 1;
@@ -148,7 +148,7 @@ s32 script_op_416100_4(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_4);
 #endif
 
-/* Calls func_00309C80 on object op[0] with op[1] and the 16-bit op[2..3], op[4..5]. Returns 1. */
+/* Calls battle_obj_fade_to on object op[0] with op[1] and the 16-bit op[2..3], op[4..5]. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_416100_5(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -158,7 +158,7 @@ s32 script_op_416100_5(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
 
     if (obj != NULL) {
-        func_00309C80(obj, a, b, c);
+        battle_obj_fade_to(obj, a, b, c);
     }
     g_script_data.pos += 6;
     return 1;
@@ -178,14 +178,14 @@ s32 script_op_416100_6(void) {
     return 1;
 }
 
-/* Moves object op[0] to layer op[1] (func_00309B60). Returns 1. */
+/* Moves object op[0] to layer op[1] (battle_obj_set_layer). Returns 1. */
 s32 script_op_obj_set_layer(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 a = op[1];
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
 
     if (obj != NULL) {
-        func_00309B60(obj, a);
+        battle_obj_set_layer(obj, a);
     }
     /* The original advances the script pointer, not the offset (docs/game-engine.md, quirks). */
     g_script_data.code += 2;
@@ -231,7 +231,7 @@ s32 script_op_objs_move_by(void) {
         UnkBattleObj *obj = g_battle_mgr->objs[(u8)i];
 
         if (obj != NULL) {
-            func_003061A0(obj, dx + obj->x, dy + obj->y, c, d);
+            battle_obj_move_to(obj, dx + obj->x, dy + obj->y, c, d);
         }
     }
     g_script_data.pos += 10;
@@ -241,7 +241,7 @@ s32 script_op_objs_move_by(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_objs_move_by);
 #endif
 
-/* Calls func_00309C40 on object op[0] with op[1..2] << 16 and the signed op[3], then
+/* Calls battle_obj_set_flags on object op[0] with op[1..2] << 16 and the signed op[3], then
  * func_003066B0. Returns 1. */
 s32 script_op_416100_10(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -250,7 +250,7 @@ s32 script_op_416100_10(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
 
     if (obj != NULL) {
-        func_00309C40(obj, a, b);
+        battle_obj_set_flags(obj, a, b);
         func_003066B0(obj);
     }
     g_script_data.pos += 4;
@@ -275,18 +275,18 @@ s32 script_op_obj_place_relative(void) {
     if (obj != NULL && base != NULL && obj != base) {
         switch (ax) {
         case 1:
-            x += func_00309D50(base) - base->x;
+            x += battle_obj_left(base) - base->x;
             break;
         case 2:
-            x += func_00309E70(base) - base->x;
+            x += battle_obj_right(base) - base->x;
             break;
         }
         switch (ay) {
         case 1:
-            y += func_00309DE0(base) - base->y;
+            y += battle_obj_top(base) - base->y;
             break;
         case 2:
-            y += func_00309F50(base) - base->y;
+            y += battle_obj_bottom(base) - base->y;
             break;
         }
         obj->base = base;
@@ -312,7 +312,7 @@ s32 script_op_obj_fit_window(void) {
     UnkBattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
 
     if (obj != NULL) {
-        MsgWindow *panel = g_battle_mgr->msgs->windows[func_00305E40(g_battle_mgr, obj)];
+        MsgWindow *panel = g_battle_mgr->msgs->windows[battle_mgr_obj_index(g_battle_mgr, obj)];
         s32 x = msg_text_width(panel, panel->line.data);
         s32 y = msg_text_height(panel, panel->line.data);
 
@@ -342,7 +342,7 @@ s32 script_op_obj_find_free(void) {
 }
 
 /* Attaches object op[0] to the actor op[1] resolves to: sets its flag 0x10 (follow the actor,
- * see func_00306490 in the handbook), stores the actor byte and places its animation at the
+ * see battle_obj_update in the handbook), stores the actor byte and places its animation at the
  * signed offset op[2..5] with op[6..11]. Returns 1. */
 s32 script_op_obj_attach_actor(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -358,7 +358,7 @@ s32 script_op_obj_attach_actor(void) {
     c = (u16)((op[7] << 8) | op[6]);
     d = (op[11] << 24) | (op[10] << 16) | (op[9] << 8) | op[8];
 
-    func_00309C40(obj, 0x10, 1);
+    battle_obj_set_flags(obj, 0x10, 1);
     obj->kind = kind;
     pos.x = x;
     pos.y = y;

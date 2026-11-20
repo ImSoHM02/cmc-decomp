@@ -115,7 +115,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_415750_5` | lost track | fine | Both switches and the loop tail read. |
 | `script_op_415750_15` | a mask's place | fine | `u16` compares of `fptoui`. |
 | `func_002D5220` | `f0 at return` | fine | Comparator's three-way chain read; not a float return. |
-| `script_op_song_start`, `script_op_416070_31` | `?alt` | fine | All five `sound_queue_command` calls read; ours has the same values in the same order. |
+| `script_op_song_start`, `script_op_416070_31` | `?alt` | fine | All five `snd_queue_command` calls read; ours has the same values in the same order. |
 | `script_op_sound_play` | two calls swapped | fine | `kind >= 0x80` against the game's `kind < 0x80`: the arms are inverted, the values agree. |
 | `script_op_416070_5`, `script_op_msg_load_group`, `script_op_layer2d_load` | a mask's place | fine | `u16` variables, masked where they're set or where they're used. |
 | `stage_entry_create_parts` | `?alt` | fine | The same masked id on both sides. |
@@ -128,7 +128,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_layer2d_rotate`, `script_op_layer2d_move`, `script_op_layer2d_scale`, `script_op_415300_41`, `script_op_4162D0_19`, `script_op_4162D0_20`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
 | `script_op_camera_set_points` | a2 at `operator_new` | fine | A leftover register. |
 | `script_op_camera_anim_time`, `track_set_frame` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
-| `script_op_board_slots_move`, `func_00309F50` | `f0 at return` | fine | Assembly read; `func_00309F50` really returns the float. |
+| `script_op_board_slots_move`, `battle_obj_bottom` | `f0 at return` | fine | Assembly read; `battle_obj_bottom` really returns the float. |
 | `script_op_415E00_1` | `f0 at return` | fine | Ours has the same `c.le.s` and branch. The `> 0.0f` that returns 0x81 is the game's. |
 | `script_op_actors_remove_all` | `f0 at return` | fine | Status 0x81 on both sides. |
 | `board_grid_resize` | stores through a walk | fine | Field copies, same offsets. |

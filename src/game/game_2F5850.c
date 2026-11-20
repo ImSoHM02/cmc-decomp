@@ -54,8 +54,8 @@ s32 actor_resolve_code(s32 code, s32 start);
 void flag_set(u16 flag);
 void func_002FDCB0(s32 arg0);
 s32 snd_song_is_playing(u8 group, u8 song);
-void sound_queue_command(u32 command);
-s32 sound_queue_free(void);
+void snd_queue_command(u32 command);
+s32 snd_queue_free(void);
 void snd_effect_off(void);
 void snd_channel_free(s32 channel);
 s32 flag_test(u16 flag);
@@ -711,19 +711,19 @@ s32 script_op_song_start(void) {
         flag_set((group & 0x7F) + 0x980);
     }
     if (snd_song_is_playing(group, song) == 0) {
-        if (sound_queue_free() < 5) {
+        if (snd_queue_free() < 5) {
             return 0x80;
         }
-        sound_queue_command(0x06003C00);
-        sound_queue_command(0x07000000);
+        snd_queue_command(0x06003C00);
+        snd_queue_command(0x07000000);
         if (group < 0x80) {
-            sound_queue_command((group << 8) + 0x02000000 + song);
-            sound_queue_command((group << 8) + 0x03000000 + song);
+            snd_queue_command((group << 8) + 0x02000000 + song);
+            snd_queue_command((group << 8) + 0x03000000 + song);
         } else {
-            sound_queue_command((group << 8) + song);
-            sound_queue_command(song + 0x01000000);
+            snd_queue_command((group << 8) + song);
+            snd_queue_command(song + 0x01000000);
         }
-        sound_queue_command(volume + 0x04000000);
+        snd_queue_command(volume + 0x04000000);
     }
     g_script_data.pos += 4;
     return 1;
@@ -743,7 +743,7 @@ s32 script_op_song_set_tempo(void) {
     if (tempo < 0xF) {
         tempo = 0xF;
     }
-    sound_queue_command((tempo << 8) + 0x06000000 + b);
+    snd_queue_command((tempo << 8) + 0x06000000 + b);
     g_script_data.pos += 3;
     return 1;
 }
@@ -754,7 +754,7 @@ s32 script_op_416070_2(void) {
     if (volume >= 0x7F) {
         volume = 0x7E;
     }
-    sound_queue_command(volume + 0x04000000);
+    snd_queue_command(volume + 0x04000000);
     g_script_data.pos += 1;
     return 1;
 }
@@ -764,13 +764,13 @@ s32 script_op_416070_3(void) {
     case 0:
         if ((D_0049D6A8.songGroup < 0x80 && g_snd_voice_song->unk0E == 0x84) ||
             (!(D_0049D6A8.songGroup < 0x80) && g_snd_driver_song_status == 0x84)) {
-            sound_queue_command(0x05000003);
+            snd_queue_command(0x05000003);
         } else {
-            sound_queue_command(0x05000002);
+            snd_queue_command(0x05000002);
         }
         break;
     case 1:
-        sound_queue_command(0x05000004);
+        snd_queue_command(0x05000004);
         break;
     case 2:
     case 3:
@@ -793,13 +793,13 @@ s32 script_op_sound_play(void) {
         bank = D_0049BF58.bank;
         sound = D_0049BF58.sound;
     }
-    if (sound_queue_free() <= 0) {
+    if (snd_queue_free() <= 0) {
         return 0x80;
     }
     if (bank < 0x80) {
-        sound_queue_command(((bank & 0x7F) << 16) + 0x08000000 + sound);
+        snd_queue_command(((bank & 0x7F) << 16) + 0x08000000 + sound);
     } else {
-        sound_queue_command(((bank & 0x7F) << 16) + 0x09000000 + sound);
+        snd_queue_command(((bank & 0x7F) << 16) + 0x09000000 + sound);
     }
     g_script_data.pos += 3;
     return 1;
@@ -902,10 +902,10 @@ s32 script_op_voice_play(void) {
     s32 id = (u16)((g_script_data.code[g_script_data.pos + 1] << 8) | g_script_data.code[g_script_data.pos]);
 
     if (id != 0xFFFF && g_settings.bit1 == 1) {
-        if (sound_queue_free() <= 0) {
+        if (snd_queue_free() <= 0) {
             return 0x80;
         }
-        sound_queue_command((u16)(((id << 1) & 0xFF00) + (id & 0x7F)) + 0x0C000000);
+        snd_queue_command((u16)(((id << 1) & 0xFF00) + (id & 0x7F)) + 0x0C000000);
         D_0049D6A8.unk00 = 0;
         D_0049D6A8.unk04 = 0;
     }
@@ -927,10 +927,10 @@ s32 script_op_416070_11(void) {
     }
     cmd = id;
     if (cmd != 0xFFFF && g_settings.bit1 == 1) {
-        if (sound_queue_free() <= 0) {
+        if (snd_queue_free() <= 0) {
             return 0x80;
         }
-        sound_queue_command((u16)(((cmd << 1) & 0xFF00) + (cmd & 0x7F)) + 0x0C000000);
+        snd_queue_command((u16)(((cmd << 1) & 0xFF00) + (cmd & 0x7F)) + 0x0C000000);
         D_0049D6A8.unk00 = 1;
         D_0049D6A8.unk04 = 0;
     }
@@ -950,7 +950,7 @@ s32 script_op_416070_12(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_416070_13);
 
 s32 script_op_416070_14(void) {
-    sound_queue_command((u16)(g_script_data.code[g_script_data.pos] + (g_script_data.code[g_script_data.pos + 1] << 8)) + 0x0F000000);
+    snd_queue_command((u16)(g_script_data.code[g_script_data.pos] + (g_script_data.code[g_script_data.pos + 1] << 8)) + 0x0F000000);
     g_script_data.pos += 2;
     return 1;
 }
@@ -960,7 +960,7 @@ s32 script_op_416070_15(void) {
 }
 
 s32 script_op_416070_16(void) {
-    sound_queue_command(0x07000000);
+    snd_queue_command(0x07000000);
     return 1;
 }
 
@@ -1135,8 +1135,8 @@ s32 script_op_416070_26(void) {
 
     switch (g_script_data.step) {
     case 0:
-        sound_queue_command((u8)channel + 0x18000000);
-        sound_queue_command((g_settings.bit0 << 8) + 0x15000000);
+        snd_queue_command((u8)channel + 0x18000000);
+        snd_queue_command((g_settings.bit0 << 8) + 0x15000000);
         g_script_data.step++;
     case 1:
         if ((wait ? 1 : 0) && g_snd_queue_count != 0) {
@@ -1163,9 +1163,9 @@ s32 script_op_416070_27(void) {
         tempo = 0xF;
     }
     if (mode == 0) {
-        sound_queue_command((tempo << 8) + 0x12000000 + b);
+        snd_queue_command((tempo << 8) + 0x12000000 + b);
     } else {
-        sound_queue_command((tempo << 8) + 0x16000000 + b);
+        snd_queue_command((tempo << 8) + 0x16000000 + b);
     }
     g_script_data.pos += 4;
     return 1;
@@ -1180,7 +1180,7 @@ s32 script_op_416070_29(void) {
 }
 
 s32 script_op_416070_30(void) {
-    sound_queue_command((g_settings.bit0 << 8) + 0x15000000);
+    snd_queue_command((g_settings.bit0 << 8) + 0x15000000);
     return 1;
 }
 
@@ -1206,19 +1206,19 @@ s32 script_op_416070_31(void) {
     } else {
         flag_set((group & 0x7F) + 0x980);
     }
-    if (sound_queue_free() < 5) {
+    if (snd_queue_free() < 5) {
         return 0x80;
     }
-    sound_queue_command(0x06001E00);
-    sound_queue_command(0x07000000);
+    snd_queue_command(0x06001E00);
+    snd_queue_command(0x07000000);
     if (group < 0x80) {
-        sound_queue_command((group << 8) + 0x02000000 + song);
-        sound_queue_command((group << 8) + 0x03000000 + song);
+        snd_queue_command((group << 8) + 0x02000000 + song);
+        snd_queue_command((group << 8) + 0x03000000 + song);
     } else {
-        sound_queue_command((group << 8) + song);
-        sound_queue_command(song + 0x01000000);
+        snd_queue_command((group << 8) + song);
+        snd_queue_command(song + 0x01000000);
     }
-    sound_queue_command(volume + 0x04000000);
+    snd_queue_command(volume + 0x04000000);
     g_script_data.pos += 4;
     return 1;
 }
@@ -1259,21 +1259,21 @@ s32 script_op_4160F0_0(void) {
         group = 0x33;
     }
     if (snd_song_is_playing(group, song) == 0) {
-        if (sound_queue_free() < 5) {
+        if (snd_queue_free() < 5) {
             return 0x80;
         }
         if (group < 0x80) {
             if (op[0] == 0) {
-                sound_queue_command((group << 8) + 0x02000000 + song);
+                snd_queue_command((group << 8) + 0x02000000 + song);
             } else {
-                sound_queue_command((group << 8) + 0x03000000 + song);
-                sound_queue_command(0x0400003F);
+                snd_queue_command((group << 8) + 0x03000000 + song);
+                snd_queue_command(0x0400003F);
             }
         } else if (op[0] == 0) {
-            sound_queue_command((group << 8) + song);
+            snd_queue_command((group << 8) + song);
         } else {
-            sound_queue_command(song + 0x01000000);
-            sound_queue_command(0x0400003F);
+            snd_queue_command(song + 0x01000000);
+            snd_queue_command(0x0400003F);
         }
     }
     g_script_data.pos += 1;

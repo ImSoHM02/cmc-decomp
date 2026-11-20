@@ -152,12 +152,12 @@ extern u16 D_00486652;
 extern u16 g_script_file_id;
 extern u8 D_0048FF2A;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-UnkBattleObj *func_00305BF0(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
-void func_00305D00(UnkBattleMgr *mgr, u8 side);
+UnkBattleObj *battle_obj_create(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
+void battle_obj_remove(UnkBattleMgr *mgr, u8 side);
 MsgWindow *battle_mgr_get_panel(UnkBattleMgr *mgr, UnkBattleObj *obj);
-void func_003060A0(UnkBattleObj *obj, u8 a);
-void func_003061A0(UnkBattleObj *obj, s16 x, s16 y, u16 c, s32 d);
-void func_00306310(UnkBattleObj *obj, const void *src, u32 size);
+void battle_obj_show(UnkBattleObj *obj, u8 a);
+void battle_obj_move_to(UnkBattleObj *obj, s16 x, s16 y, u16 c, s32 d);
+void battle_obj_set_text(UnkBattleObj *obj, const void *src, u32 size);
 void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
 void scene_light_fade(u8 arg0, u16 arg1);
 bool func_002A9B80(void);
@@ -187,12 +187,12 @@ extern "C" s32 script_op_script_select(void) {
     g_script_data.pos = 6;
     switch (g_script_data.step) {
     case 0: {
-        UnkBattleObj *obj = func_00305BF0(g_battle_mgr, 0, 0xCC, 0x2C, 0x3FA);
+        UnkBattleObj *obj = battle_obj_create(g_battle_mgr, 0, 0xCC, 0x2C, 0x3FA);
 
-        func_00306310(obj, msg_get(g_battle_mgr->msgs, 0xF, 0x3FA, &size), size);
+        battle_obj_set_text(obj, msg_get(g_battle_mgr->msgs, 0xF, 0x3FA, &size), size);
         obj->flags |= 2;
-        func_003061A0(obj, 0x1A4, 0x10, 0, 0);
-        func_003060A0(obj, 1);
+        battle_obj_move_to(obj, 0x1A4, 0x10, 0, 0);
+        battle_obj_show(obj, 1);
         file = 0;
         script = 0;
         D_00486818->flags |= 0x50;
@@ -292,7 +292,7 @@ extern "C" s32 script_op_script_select(void) {
         break;
     }
     if (g_script_data.step == 9) {
-        func_00305D00(g_battle_mgr, 0);
+        battle_obj_remove(g_battle_mgr, 0);
         return 1;
     }
     g_script_data.regs[0].w = handle;
@@ -521,9 +521,9 @@ extern u16 D_004FE920;
 extern u16 D_004FE922;
 extern u16 D_00486652;
 extern u8 g_tile_side_value[][8];
-void func_00306210(UnkBattleObj *obj);
+void battle_obj_clear_texts(UnkBattleObj *obj);
 s32 board_cell_tile_at(void *board, u16 x, u16 y);
-void func_00306350(UnkBattleObj *obj);
+void battle_obj_load_msg(UnkBattleObj *obj);
 void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
 void func_00345060(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
@@ -617,12 +617,12 @@ extern "C" s32 script_op_415F10_13(void) {
                 win->speed = 0.0f;
             }
             msg_window_set_text(win, text->data);
-            func_00306350(obj);
+            battle_obj_load_msg(obj);
             obj->flags |= 2;
             msg_buf_delete(text, 1);
-            func_00306210(g_battle_mgr->objs[9]);
+            battle_obj_clear_texts(g_battle_mgr->objs[9]);
             func_00344CB0(g_battle_mgr->texts[9], g_battle_mgr->texts2[9], 0);
-            func_00306350(g_battle_mgr->objs[9]);
+            battle_obj_load_msg(g_battle_mgr->objs[9]);
             g_battle_mgr->objs[9]->flags |= 2;
         }
         break;
@@ -706,12 +706,12 @@ extern "C" s32 script_op_415F10_14(void) {
                 win->speed = 0.0f;
             }
             msg_window_set_text(win, text->data);
-            func_00306350(obj);
+            battle_obj_load_msg(obj);
             obj->flags |= 2;
             msg_buf_delete(text, 1);
-            func_00306210(g_battle_mgr->objs[8]);
+            battle_obj_clear_texts(g_battle_mgr->objs[8]);
             func_00345060(g_battle_mgr->texts[8], g_battle_mgr->texts2[8], 0);
-            func_00306350(g_battle_mgr->objs[8]);
+            battle_obj_load_msg(g_battle_mgr->objs[8]);
             g_battle_mgr->objs[8]->flags |= 2;
         }
         break;
@@ -1169,7 +1169,7 @@ extern "C" s32 script_op_random_jump(void) {
 
 extern "C" void board_destroy(void);
 extern "C" void anim2d_mgr_destroy(void);
-extern "C" void func_00305A90(void);
+extern "C" void battle_mgr_destroy(void);
 extern "C" void image2d_bank_delete(void);
 extern "C" void layer2d_destroy(void);
 extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
@@ -1179,7 +1179,7 @@ extern "C" void func_002AA810(void *slot);
 extern "C" void scene_objects_create(void);
 extern "C" void layer2d_create(void);
 extern "C" void image2d_bank_create(void);
-extern "C" void func_00305A30(void);
+extern "C" void battle_mgr_create(void);
 extern "C" void anim2d_mgr_create(void);
 extern "C" void board_recreate(void);
 extern "C" void *g_scene;
@@ -1197,7 +1197,7 @@ extern "C" s32 script_op_scene_rebuild(void) {
     case 0:
         board_destroy();
         anim2d_mgr_destroy();
-        func_00305A90();
+        battle_mgr_destroy();
         image2d_bank_delete();
         layer2d_destroy();
         for (i = 0; i < 256; i++) {
@@ -1235,7 +1235,7 @@ extern "C" s32 script_op_scene_rebuild(void) {
         scene_objects_create();
         layer2d_create();
         image2d_bank_create();
-        func_00305A30();
+        battle_mgr_create();
         anim2d_mgr_create();
         board_recreate();
         g_script_data.step++;
@@ -1741,8 +1741,8 @@ extern u16 D_004867CE;
 extern u16 D_004867D0;
 extern s32 D_0050A25C;
 void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
-void func_00306210(UnkBattleObj *obj);
-void func_003063C0(UnkBattleObj *obj, u16 n);
+void battle_obj_clear_texts(UnkBattleObj *obj);
+void battle_obj_set_msg(UnkBattleObj *obj, u16 n);
 }
 /* Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
  * op[0] by a row, wrapping when the side's object allows it; left/right (0x80/0x20) step the
@@ -1781,14 +1781,14 @@ extern "C" s32 script_op_card_list_input(void) {
             side->base -= side->unk06;
         }
         obj = g_battle_mgr->objs[(u8)(n + 2)];
-        func_00306210(obj);
-        func_003063C0(obj, obj->msg);
+        battle_obj_clear_texts(obj);
+        battle_obj_set_msg(obj, obj->msg);
         obj = g_battle_mgr->objs[(u8)(n + 1)];
-        func_00306210(obj);
-        func_003063C0(obj, obj->msg);
+        battle_obj_clear_texts(obj);
+        battle_obj_set_msg(obj, obj->msg);
         obj = g_battle_mgr->objs[n];
-        func_00306210(obj);
-        func_003063C0(obj, obj->msg);
+        battle_obj_clear_texts(obj);
+        battle_obj_set_msg(obj, obj->msg);
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (pad & 0x40) {
         if (side->unk04 - side->base <= side->unk06) {
@@ -1799,14 +1799,14 @@ extern "C" s32 script_op_card_list_input(void) {
             side->base += side->unk06;
         }
         obj = g_battle_mgr->objs[(u8)(n + 2)];
-        func_00306210(obj);
-        func_003063C0(obj, obj->msg);
+        battle_obj_clear_texts(obj);
+        battle_obj_set_msg(obj, obj->msg);
         obj = g_battle_mgr->objs[(u8)(n + 1)];
-        func_00306210(obj);
-        func_003063C0(obj, obj->msg);
+        battle_obj_clear_texts(obj);
+        battle_obj_set_msg(obj, obj->msg);
         obj = g_battle_mgr->objs[n];
-        func_00306210(obj);
-        func_003063C0(obj, obj->msg);
+        battle_obj_clear_texts(obj);
+        battle_obj_set_msg(obj, obj->msg);
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (pad & 0x80) {
         if (D_0050A25C != 0) {
@@ -1814,17 +1814,17 @@ extern "C" s32 script_op_card_list_input(void) {
             g_script_data.pos += (s16)((g_script_data.code[g_script_data.pos + 6] << 8) |
                                     g_script_data.code[g_script_data.pos + 5]) + 5;
             obj = g_battle_mgr->objs[(u8)(n - 1)];
-            func_00306210(obj);
-            func_003063C0(obj, obj->msg);
+            battle_obj_clear_texts(obj);
+            battle_obj_set_msg(obj, obj->msg);
             obj = g_battle_mgr->objs[(u8)(n + 2)];
-            func_00306210(obj);
-            func_003063C0(obj, obj->msg);
+            battle_obj_clear_texts(obj);
+            battle_obj_set_msg(obj, obj->msg);
             obj = g_battle_mgr->objs[(u8)(n + 1)];
-            func_00306210(obj);
-            func_003063C0(obj, obj->msg);
+            battle_obj_clear_texts(obj);
+            battle_obj_set_msg(obj, obj->msg);
             obj = g_battle_mgr->objs[n];
-            func_00306210(obj);
-            func_003063C0(obj, obj->msg);
+            battle_obj_clear_texts(obj);
+            battle_obj_set_msg(obj, obj->msg);
             snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             return 0x81;
         }
@@ -1834,17 +1834,17 @@ extern "C" s32 script_op_card_list_input(void) {
             g_script_data.pos += (s16)((g_script_data.code[g_script_data.pos + 6] << 8) |
                                     g_script_data.code[g_script_data.pos + 5]) + 5;
             obj = g_battle_mgr->objs[(u8)(n - 1)];
-            func_00306210(obj);
-            func_003063C0(obj, obj->msg);
+            battle_obj_clear_texts(obj);
+            battle_obj_set_msg(obj, obj->msg);
             obj = g_battle_mgr->objs[(u8)(n + 2)];
-            func_00306210(obj);
-            func_003063C0(obj, obj->msg);
+            battle_obj_clear_texts(obj);
+            battle_obj_set_msg(obj, obj->msg);
             obj = g_battle_mgr->objs[(u8)(n + 1)];
-            func_00306210(obj);
-            func_003063C0(obj, obj->msg);
+            battle_obj_clear_texts(obj);
+            battle_obj_set_msg(obj, obj->msg);
             obj = g_battle_mgr->objs[n];
-            func_00306210(obj);
-            func_003063C0(obj, obj->msg);
+            battle_obj_clear_texts(obj);
+            battle_obj_set_msg(obj, obj->msg);
             snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             return 0x81;
         }
@@ -2208,8 +2208,8 @@ extern "C" s32 script_op_card_var(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_28);
 
 extern "C" s32 D_0050A260;
-extern "C" void func_00306210(UnkBattleObj *obj);
-extern "C" void func_003063C0(UnkBattleObj *obj, u16 n);
+extern "C" void battle_obj_clear_texts(UnkBattleObj *obj);
+extern "C" void battle_obj_set_msg(UnkBattleObj *obj, u16 n);
 
 /* Sets two fields of the side at 0x160 to a random 0-2 (or 4 when the script byte is zero),
  * then reloads the messages of battle objects 6, 5 and 4. */
@@ -2225,14 +2225,14 @@ extern "C" s32 script_op_415F80_29(void) {
         side->unk0A = 4;
     }
     obj = g_battle_mgr->objs[6];
-    func_00306210(obj);
-    func_003063C0(obj, obj->msg);
+    battle_obj_clear_texts(obj);
+    battle_obj_set_msg(obj, obj->msg);
     obj = g_battle_mgr->objs[5];
-    func_00306210(obj);
-    func_003063C0(obj, obj->msg);
+    battle_obj_clear_texts(obj);
+    battle_obj_set_msg(obj, obj->msg);
     obj = g_battle_mgr->objs[4];
-    func_00306210(obj);
-    func_003063C0(obj, obj->msg);
+    battle_obj_clear_texts(obj);
+    battle_obj_set_msg(obj, obj->msg);
     g_script_data.pos++;
     return 1;
 }

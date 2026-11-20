@@ -1,6 +1,6 @@
 /* game_300F70: the handlers of the queued sound commands (waits, song and voice-set volume, song
  * start/pause/stop) and positional sound helpers; the script texts attached to 2D layer units
- * (D_004FDBD0); and the battle manager g_battle_mgr with its 0x1470-byte screen objects (create,
+ * (g_layer2d_texts); and the battle manager g_battle_mgr with its 0x1470-byte screen objects (create,
  * delete, show, move, fade, scale, layer, message text, edges). */
 #include "common.h"
 #include <string.h>
@@ -27,14 +27,14 @@ typedef struct UnkFlags30 {
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
 /* 16-byte entries of the table at 0x4FDBD0 (64 of them). */
-typedef struct UnkEntry {
+typedef struct Layer2DText {
     /* 0x0 */ u16 id;
-    /* 0x2 */ u16 flags; /* bit 0: in use; bit 1: set by func_003059B0 when its flag is 0 */
+    /* 0x2 */ u16 flags; /* bit 0: in use; bit 1: set by layer2d_text_set_active when its flag is 0 */
     /* 0x4 */ char pad4[8];
-    /* 0xC */ u8 *text; /* set by func_003048C0 (a script string, line2d_intersect unit) */
-} UnkEntry;
+    /* 0xC */ u8 *text; /* set by layer2d_text_attach (a script string, line2d_intersect unit) */
+} Layer2DText;
 
-/* A list node of unit keys (func_00309B60, func_00306430). */
+/* A list node of unit keys (battle_obj_set_layer, battle_obj_free_units). */
 typedef struct UnkKeyNode {
     /* 0x0 */ s32 key; /* a slot of g_layer2d */
     /* 0x4 */ char pad4[4];
@@ -48,19 +48,19 @@ typedef struct UnkKeyList {
 } UnkKeyList;
 
 /* An object the manager keeps (view): its position and flags (0x10000/0x20000: x/y centred). */
-typedef struct UnkMgrObj {
+typedef struct BattleObj {
     /* 0x00 */ f32 x;
     /* 0x04 */ f32 y;
     /* 0x08 */ char pad08[0x30];
     /* 0x38 */ s32 flags;
     /* 0x3C */ char pad3C[3];
-    /* 0x3F */ u8 layer; /* the units' layer base (func_00309B60) */
+    /* 0x3F */ u8 layer; /* the units' layer base (battle_obj_set_layer) */
     /* 0x40 */ char pad40[0x154];
-    /* 0x194 */ MsgBuf list; /* destroyed by func_00305FD0 */
+    /* 0x194 */ MsgBuf list; /* destroyed by battle_obj_delete */
     /* 0x13A4 */ char pad13A4[4];
     /* 0x13A8 */ UnkKeyList keys; /* destroyed by __dt__7IntListFv */
     /* 0x1470 */ char anim[4]; /* the tracked value's animation (func_002B6000) */
-} UnkMgrObj;
+} BattleObj;
 
 /* A side's 0x78-byte record (game/battle.h's UnkBattleSide). */
 typedef struct UnkSide300 {
@@ -68,28 +68,28 @@ typedef struct UnkSide300 {
     ~UnkSide300() {}
 } UnkSide300;
 
-/* The 0x3A88-byte manager at g_battle_mgr, built by func_00305AD0. */
-typedef struct UnkMgr3A88 {
-    /* 0x0000 */ UnkMgrObj *objs[84]; /* the n-th has the message table's window n */
+/* The 0x3A88-byte manager at g_battle_mgr, built by battle_mgr_init. */
+typedef struct BattleMgr {
+    /* 0x0000 */ BattleObj *objs[84]; /* the n-th has the message table's window n */
     /* 0x0150 */ UnkSide300 *sides[64];
     /* 0x0250 */ MsgBuf lists[3]; /* built by msg_buf_init, destroyed by msg_buf_delete */
-    /* 0x3880 */ u8 flags; /* bit 0: func_00305DA0 does nothing */
+    /* 0x3880 */ u8 flags; /* bit 0: battle_mgr_update does nothing */
     /* 0x3881 */ char pad3881[3];
     /* 0x3884 */ MsgTable *msgs; /* the message table (game/message.h) */
-    /* 0x3888 */ MsgBuf *texts[64]; /* func_00306210 */
+    /* 0x3888 */ MsgBuf *texts[64]; /* battle_obj_clear_texts */
     /* 0x3988 */ MsgBuf *texts2[64];
-} UnkMgr3A88;
+} BattleMgr;
 
 typedef struct UnkObj306310 {
     /* 0x000 */ char pad000[0x30];
-    /* 0x030 */ u32 changed; /* redraw bits, set by func_0030A030 */
+    /* 0x030 */ u32 changed; /* redraw bits, set by battle_obj_on_anim_end */
     /* 0x034 */ char pad034[4];
     /* 0x038 */ s32 flags;
-    /* 0x03C */ u16 msgNum; /* message number in group 0xF (func_003063C0) */
+    /* 0x03C */ u16 msgNum; /* message number in group 0xF (battle_obj_set_msg) */
     /* 0x03E */ char pad03E[0x3A];
     /* 0x078 */ char scale[0x20]; /* animated scale, set by func_002AFF50 */
     /* 0x098 */ char anim098[0x25];
-    /* 0x0BD */ u8 alpha; /* faded by func_00309C80 */
+    /* 0x0BD */ u8 alpha; /* faded by battle_obj_fade_to */
     /* 0x0BE */ char animBE[0xE6];
     /* 0x1A4 */ u8 data[1];
 } UnkObj306310;
@@ -131,52 +131,52 @@ typedef struct UnkSoundBank300 {
 extern "C" {
 
 extern u8 D_0049D6BA;
-extern UnkEntry D_004FDBD0[64];
-extern UnkMgr3A88 *g_battle_mgr;
+extern Layer2DText g_layer2d_texts[64];
+extern BattleMgr *g_battle_mgr;
 
 void func_002AFF50(void *item, UnkVec4f300 *scale, s32 time, s32 mode);
 void func_002B6360(void *value, void (*callback)(void *, void *), void *arg);
-s32 func_00302BD0(void);
-s32 func_003039A0(void);
-void func_003048C0(s32 id, u8 *text);
-void func_00304940(s32 id);
-UnkEntry *func_00304970(void);
-UnkEntry *func_003049C0(s32 id);
-void func_003059B0(s32 id, s32 show);
-void func_00305A30(void);
-void func_00305A90(void);
-UnkMgr3A88 *func_00305AD0(UnkMgr3A88 *mgr);
-UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags);
+s32 snd_cmd_wait_song_ramp(void);
+s32 snd_cmd_wait_voice_set_ramp(void);
+void layer2d_text_attach(s32 id, u8 *text);
+void layer2d_text_remove(s32 id);
+Layer2DText *layer2d_text_alloc(void);
+Layer2DText *layer2d_text_find(s32 id);
+void layer2d_text_set_active(s32 id, s32 show);
+void battle_mgr_create(void);
+void battle_mgr_destroy(void);
+BattleMgr *battle_mgr_init(BattleMgr *mgr);
+BattleMgr *battle_mgr_delete(BattleMgr *mgr, s16 flags);
 void func_0014F780(void *p);
-void func_00305D00(UnkMgr3A88 *mgr, s32 n);
-UnkMgrObj *func_00305EC0(UnkMgrObj *obj, s32 msgNum);
-UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags);
-void func_00309B60(UnkMgrObj *owner, s32 layer);
-void func_00306430(UnkMgrObj *obj);
+void battle_obj_remove(BattleMgr *mgr, s32 n);
+BattleObj *battle_obj_init(BattleObj *obj, s32 msgNum);
+BattleObj *battle_obj_delete(BattleObj *obj, s16 flags);
+void battle_obj_set_layer(BattleObj *owner, s32 layer);
+void battle_obj_free_units(BattleObj *obj);
 void __dt__7IntListFv(void *p, s32 flags);
-void func_003060A0(UnkMgrObj *obj, u8 a);
-void func_00306310(UnkObj306310 *obj, const void *src, u32 size);
-void func_00306490(UnkMgrObj *obj);
+void battle_obj_show(BattleObj *obj, u8 a);
+void battle_obj_set_text(UnkObj306310 *obj, const void *src, u32 size);
+void battle_obj_update(BattleObj *obj);
 void func_0039FAE0(void);
 void func_0039FF70(void *arg);
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-void func_0030A030(void *value, void *obj);
+void battle_obj_on_anim_end(void *value, void *obj);
 
 }
 
 /* Known difference 1 (docs/compiler-id.md): the game compares the u8 with slti, as 2.3.3
    promotes it; 2.3 gives sltiu. An s32 local would copy the difference into the source
    (refused, game19b; orchestrator at the game36 merge). */
-extern "C" void func_00300F70(void) {
+extern "C" void snd_cmd_wait_ramp(void) {
     if (D_0049D6BA < 0x80) {
-        func_003039A0();
+        snd_cmd_wait_voice_set_ramp();
     } else {
-        func_00302BD0();
+        snd_cmd_wait_song_ramp();
     }
 }
 
 /* A queued sound command (asm, 1920 bytes; a switch through jtbl_00441690): loads sound data
- * from the archive (func_002B17D0) for the IOP buffer D_0049D6A0. Its exact command is still open. */
+ * from the archive (func_002B17D0) for the IOP buffer g_snd_buffer. Its exact command is still open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00300FB0);
 
 /* The twin of func_00300FB0 on the second buffer set (D_004FDAA8..D_004FDAC8, jtbl_004416B0). */
@@ -209,7 +209,7 @@ extern "C" s32 sceSifCallRpc(void *client, u32 cmd, s32 mode, void *send, s32 se
                              s32 recvSize, void *done, void *arg);
 /* Counts the queue's delay (D_0049BD84, reloaded from g_snd_queue_current) down and drops the command at
  * the ring's read pointer when it runs out; with no delay set, drops it at once. */
-extern "C" s32 func_00302410(void) {
+extern "C" s32 snd_cmd_wait(void) {
     extern u16 g_snd_queue_current;
     extern u16 D_0049BD84;
     extern s32 D_0049BE94;
@@ -250,7 +250,7 @@ extern "C" s32 snd_channel_free(s32 arg0);
 
 /* Sets the volume level D_004FDAD4 from g_snd_queue_current (at most 0x7F), sends it and the stereo flag
  * (bit 0 of g_settings) to the sound driver, and drops the queued command. */
-extern "C" s32 func_00302530(void) {
+extern "C" s32 snd_cmd_song_volume(void) {
     extern u8 g_snd_queue_current;
     extern s16 D_0049BF3C;
     extern s32 D_004FDAD0;
@@ -294,7 +294,7 @@ extern "C" s32 func_00302530(void) {
  * func_00302FC0; 2 toggles the song state g_snd_driver_song_status between 0x81 and 0x84 (driver commands
  * 0x0106 and 0x0105); 4 sends 0x0107, calls snd_channel_free(0x80) and sets the state to 0x85. All
  * but 0 and 1 then drop the command. */
-extern "C" s32 func_003026B0(void) {
+extern "C" s32 snd_cmd_song(void) {
     extern u32 g_snd_queue_current;
     extern u16 g_snd_driver_song_status;
     extern s32 g_snd_rpc_buffer;
@@ -354,7 +354,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302900);
 #ifdef NON_MATCHING
 /* Drops the command at the read pointer of the queue ring (g_snd_queue-g_snd_queue_current) unless the
  * song g_snd_driver_song_status is 0x83 or 0x82. */
-extern "C" s32 func_00302BD0(void) {
+extern "C" s32 snd_cmd_wait_song_ramp(void) {
     extern u16 g_snd_driver_song_status;
     extern s32 D_0049BE94;
     extern u8 g_snd_queue_count;
@@ -375,7 +375,7 @@ extern "C" s32 func_00302BD0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302BD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_wait_song_ramp);
 #endif
 
 /* The song record g_snd_voice_song points to (view; game_2F5850's UnkSong reads 0x0E). */
@@ -395,7 +395,7 @@ s32 sceSdRemote(s32 arg, s32 command, ...);
 /* Queue command: sets the song's volume to g_snd_queue_current (at most 0x7F) on its two voices, both
  * sides each at full scale when bit 0 of g_settings is set (left voice left only, right voice
  * right only), else half on all four, then drops the command at the ring's read pointer. */
-extern "C" s32 func_00302C70(void) {
+extern "C" s32 snd_cmd_voice_set_volume(void) {
     extern UnkSong300 *g_snd_voice_song;
     extern u8 g_settings;
     extern s32 D_0049BE94;
@@ -434,7 +434,7 @@ extern "C" s32 func_00302C70(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302C70);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_voice_set_volume);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302FC0);
@@ -442,9 +442,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00302FC0);
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303620);
 
 #ifdef NON_MATCHING
-/* func_00302BD0 for the current volume (g_snd_voice_song): drops the queued command unless its
+/* snd_cmd_wait_song_ramp for the current volume (g_snd_voice_song): drops the queued command unless its
  * status is 0x83 or 0x82. */
-extern "C" s32 func_003039A0(void) {
+extern "C" s32 snd_cmd_wait_voice_set_ramp(void) {
     extern UnkVolume300 *g_snd_voice_song;
     extern s32 D_0049BE94;
     extern u8 g_snd_queue_count;
@@ -466,11 +466,11 @@ extern "C" s32 func_003039A0(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003039A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_wait_voice_set_ramp);
 #endif
 
 /* Makes volume g_snd_queue_current (0 or 1) the current one (g_snd_voice_song) and drops the queued command. */
-extern "C" s32 func_00303A40(void) {
+extern "C" s32 snd_cmd_select_voice_set(void) {
     extern UnkSoundBank300 g_snd;
     extern UnkVolume300 *g_snd_voice_song;
     extern s32 D_0049BE94;
@@ -499,16 +499,16 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303B00);
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303C40);
 
 /* Plays a sound at a world position (script_op_sound_play_at): measures it against the camera
- * g_camera with func_00303F40 and func_00303F10 (asm; the pan and volume math is open). */
+ * g_camera with vec4_sub and vec3_dot (asm; the pan and volume math is open). */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303D40);
 
 /* Returns the dot product of the 3-vectors a and b. */
-extern "C" f32 func_00303F10(UnkVec3f300 *a, UnkVec3f300 *b) {
+extern "C" f32 vec3_dot(UnkVec3f300 *a, UnkVec3f300 *b) {
     return b->x * a->x + b->y * a->y + b->z * a->z;
 }
 
 /* Stores a - b (all four components) in out and returns out. */
-extern "C" UnkVec4f300 *func_00303F40(UnkVec4f300 *out, UnkVec4f300 *a, UnkVec4f300 *b) {
+extern "C" UnkVec4f300 *vec4_sub(UnkVec4f300 *out, UnkVec4f300 *a, UnkVec4f300 *b) {
     f32 w = a->w - b->w;
     f32 z = a->z - b->z;
     f32 y = a->y - b->y;
@@ -525,21 +525,21 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303F90);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003041B0);
 
-extern "C" void func_00304A20(UnkEntry *entry);
-/* For every entry in use without bit 1: updates it through func_00304A20 while its unit
+extern "C" void layer2d_text_update(Layer2DText *entry);
+/* For every entry in use without bit 1: updates it through layer2d_text_update while its unit
  * exists, and drops it once it has no text or no unit. */
-extern "C" void func_00304800(void) {
+extern "C" void layer2d_texts_update(void) {
     s32 i;
-    UnkEntry *entry;
+    Layer2DText *entry;
 
     for (i = 0; i < 64; i++) {
-        if (((entry = &D_004FDBD0[i])->flags & 1) && !(entry->flags & 2)) {
+        if (((entry = &g_layer2d_texts[i])->flags & 1) && !(entry->flags & 2)) {
             Layer2DUnit *unit = g_layer2d->units[entry->id];
             if (unit != NULL) {
-                func_00304A20(entry);
+                layer2d_text_update(entry);
             }
             if (entry->text == NULL || unit == NULL) {
-                func_00304940(entry->id);
+                layer2d_text_remove(entry->id);
             }
         }
     }
@@ -547,36 +547,36 @@ extern "C" void func_00304800(void) {
 
 /* Attaches text to unit id: reuses the unit's entry or takes a free one, clears it, stores the id
  * and the text and marks it in use (bit 0). Does nothing when the table is full. */
-void func_003048C0(s32 id, u8 *text) {
-    UnkEntry *entry = func_003049C0(id);
+void layer2d_text_attach(s32 id, u8 *text) {
+    Layer2DText *entry = layer2d_text_find(id);
 
     if (entry == NULL) {
-        entry = func_00304970();
+        entry = layer2d_text_alloc();
         if (entry == NULL) {
             return;
         }
     }
-    memset(entry, 0, sizeof(UnkEntry));
+    memset(entry, 0, sizeof(Layer2DText));
     entry->id = id;
     entry->text = text;
     entry->flags |= 1;
 }
 
 /* Clears the entry of unit id, if it has one (layer2d_unit_free calls this). */
-void func_00304940(s32 id) {
-    UnkEntry *entry = func_003049C0(id);
+void layer2d_text_remove(s32 id) {
+    Layer2DText *entry = layer2d_text_find(id);
 
     if (entry != NULL) {
-        memset(entry, 0, sizeof(UnkEntry));
+        memset(entry, 0, sizeof(Layer2DText));
     }
 }
 
-/* Returns the first entry of D_004FDBD0 not in use, or NULL. */
-UnkEntry *func_00304970(void) {
+/* Returns the first entry of g_layer2d_texts not in use, or NULL. */
+Layer2DText *layer2d_text_alloc(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        UnkEntry *entry = &D_004FDBD0[i];
+        Layer2DText *entry = &g_layer2d_texts[i];
         if (!(entry->flags & 1)) {
             return entry;
         }
@@ -585,11 +585,11 @@ UnkEntry *func_00304970(void) {
 }
 
 /* Returns the entry in use for unit id, or NULL. */
-UnkEntry *func_003049C0(s32 id) {
+Layer2DText *layer2d_text_find(s32 id) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        UnkEntry *entry = &D_004FDBD0[i];
+        Layer2DText *entry = &g_layer2d_texts[i];
         if ((entry->flags & 1) && entry->id == id) {
             return entry;
         }
@@ -599,13 +599,13 @@ UnkEntry *func_003049C0(s32 id) {
 
 /* Updates one text entry while its unit exists (asm, 3984 bytes; uses rand_n, g_frame_time and
  * msg_window_at_line_end; what it draws is still open). */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00304A20);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", layer2d_text_update);
 
 #ifdef NON_MATCHING
-/* Clears bit 1 of unit id's entry when show is set, sets it otherwise; func_00304800 skips the
+/* Clears bit 1 of unit id's entry when show is set, sets it otherwise; layer2d_texts_update skips the
  * entries with bit 1, so this pauses or resumes the text. */
-void func_003059B0(s32 id, s32 show) {
-    UnkEntry *entry = func_003049C0(id);
+void layer2d_text_set_active(s32 id, s32 show) {
+    Layer2DText *entry = layer2d_text_find(id);
 
     if (entry != NULL) {
         if (show) {
@@ -616,46 +616,46 @@ void func_003059B0(s32 id, s32 show) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003059B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", layer2d_text_set_active);
 #endif
 
-/* Recreates the manager: `delete g_battle_mgr; g_battle_mgr = new UnkMgr3A88;` written out with
+/* Recreates the manager: `delete g_battle_mgr; g_battle_mgr = new BattleMgr;` written out with
  * the calls the compiler makes (operator new, the constructor, the deleting destructor). */
-void func_00305A30(void) {
-    UnkMgr3A88 *mgr;
+void battle_mgr_create(void) {
+    BattleMgr *mgr;
 
     if (g_battle_mgr != NULL) {
-        func_00305B40(g_battle_mgr, 1);
+        battle_mgr_delete(g_battle_mgr, 1);
         g_battle_mgr = NULL;
     }
-    mgr = (UnkMgr3A88 *)operator_new(sizeof(UnkMgr3A88));
+    mgr = (BattleMgr *)operator_new(sizeof(BattleMgr));
     if (mgr != NULL) {
-        mgr = func_00305AD0(mgr);
+        mgr = battle_mgr_init(mgr);
     }
     g_battle_mgr = mgr;
 }
 
-/* Deletes the manager g_battle_mgr (deleting destructor func_00305B40) and clears the pointer. */
-void func_00305A90(void) {
+/* Deletes the manager g_battle_mgr (deleting destructor battle_mgr_delete) and clears the pointer. */
+void battle_mgr_destroy(void) {
     if (g_battle_mgr != NULL) {
-        func_00305B40(g_battle_mgr, 1);
+        battle_mgr_delete(g_battle_mgr, 1);
         g_battle_mgr = NULL;
     }
 }
 
 /* The manager's constructor: builds the three MsgBufs at 0x250, clears the object and makes the
  * message table at 0x3884 (operator_new, msg_table_init). Returns mgr. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305AD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_mgr_init);
 
-/* The manager's deleting destructor written out: removes the 64 sides (func_00305D00), deletes
+/* The manager's deleting destructor written out: removes the 64 sides (battle_obj_remove), deletes
  * the message table, destroys the three lists in reverse order, then frees the manager when
  * flags > 0. */
-UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags) {
+BattleMgr *battle_mgr_delete(BattleMgr *mgr, s16 flags) {
     s32 i;
 
     if (mgr != NULL) {
         for (i = 0; i < 64; i++) {
-            func_00305D00(mgr, i);
+            battle_obj_remove(mgr, i);
         }
         if (mgr->msgs != NULL) {
             msg_table_delete(mgr->msgs, 1);
@@ -670,24 +670,24 @@ UnkMgr3A88 *func_00305B40(UnkMgr3A88 *mgr, s16 flags) {
     return mgr;
 }
 
-/* Creates object n: deletes the old one, makes a new one (func_00305EC0), sets its layer, and for
+/* Creates object n: deletes the old one, makes a new one (battle_obj_init), sets its layer, and for
  * n <= 48 also opens its message window and a fresh side record. */
-extern "C" UnkMgrObj *func_00305BF0(UnkMgr3A88 *mgr, s32 n, s32 x, s32 y, s32 msgNum) {
-    UnkMgrObj *obj;
+extern "C" BattleObj *battle_obj_create(BattleMgr *mgr, s32 n, s32 x, s32 y, s32 msgNum) {
+    BattleObj *obj;
 
     if (mgr->objs[n] != NULL) {
-        func_00305FD0(mgr->objs[n], 1);
+        battle_obj_delete(mgr->objs[n], 1);
         mgr->objs[n] = NULL;
     }
-    obj = (UnkMgrObj *)operator_new(0x1470);
+    obj = (BattleObj *)operator_new(0x1470);
     if (obj != NULL) {
-        obj = func_00305EC0(obj, msgNum);
+        obj = battle_obj_init(obj, msgNum);
     }
     mgr->objs[n] = obj;
     if (n >= 48) {
-        func_00309B60(mgr->objs[n], 0);
+        battle_obj_set_layer(mgr->objs[n], 0);
     } else {
-        func_00309B60(mgr->objs[n], n & 0xFF);
+        battle_obj_set_layer(mgr->objs[n], n & 0xFF);
     }
     if (n <= 48) {
         msg_window_create(mgr->msgs, n, x, y);
@@ -697,13 +697,13 @@ extern "C" UnkMgrObj *func_00305BF0(UnkMgr3A88 *mgr, s32 n, s32 x, s32 y, s32 ms
     return mgr->objs[n];
 }
 
-/* Removes side n: its object (func_003060A0, then the deleting destructor), its message
+/* Removes side n: its object (battle_obj_show, then the deleting destructor), its message
  * window and its record. */
-extern "C" void func_00305D00(UnkMgr3A88 *mgr, s32 n) {
+extern "C" void battle_obj_remove(BattleMgr *mgr, s32 n) {
     if (mgr->objs[n] != NULL) {
-        func_003060A0(mgr->objs[n], 0);
+        battle_obj_show(mgr->objs[n], 0);
         if (mgr->objs[n] != NULL) {
-            func_00305FD0(mgr->objs[n], 1);
+            battle_obj_delete(mgr->objs[n], 1);
         }
         mgr->objs[n] = NULL;
     }
@@ -715,7 +715,7 @@ extern "C" void func_00305D00(UnkMgr3A88 *mgr, s32 n) {
 /* The manager's per-frame update (game_systems_update): unless flags bit 0 is set, calls
  * func_0039FF70(D_00505380) when D_00505386 is set, updates the 64 objects, the message windows
  * and func_0039FAE0. */
-extern "C" void func_00305DA0(UnkMgr3A88 *mgr) {
+extern "C" void battle_mgr_update(BattleMgr *mgr) {
     extern u8 D_00505380[];
     extern u8 D_00505386;
     s32 i;
@@ -726,7 +726,7 @@ extern "C" void func_00305DA0(UnkMgr3A88 *mgr) {
         }
         for (i = 0; i < 64; i++) {
             if (mgr->objs[(u8)i] != NULL) {
-                func_00306490(mgr->objs[(u8)i]);
+                battle_obj_update(mgr->objs[(u8)i]);
             }
         }
         msg_windows_update(mgr->msgs);
@@ -735,7 +735,7 @@ extern "C" void func_00305DA0(UnkMgr3A88 *mgr) {
 }
 
 /* Returns obj's slot index in the manager (obj must be there). */
-extern "C" s32 func_00305E40(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
+extern "C" s32 battle_mgr_obj_index(BattleMgr *mgr, BattleObj *obj) {
     s32 i = 0;
 
     while (mgr->objs[i] != obj) {
@@ -745,7 +745,7 @@ extern "C" s32 func_00305E40(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
 }
 
 /* Returns the message window of obj's slot. */
-extern "C" MsgWindow *battle_mgr_get_panel(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
+extern "C" MsgWindow *battle_mgr_get_panel(BattleMgr *mgr, BattleObj *obj) {
     s32 i = 0;
 
     while (mgr->objs[i] != obj) {
@@ -756,13 +756,13 @@ extern "C" MsgWindow *battle_mgr_get_panel(UnkMgr3A88 *mgr, UnkMgrObj *obj) {
 
 /* The object's constructor: builds its MsgBuf (0x194) and key list (0x13A8), clears it, stores
  * message number msgNum, depth 318 (0x8), colour 0xFFFFFF with alpha 0x80. Returns obj. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305EC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_init);
 
 #ifdef NON_MATCHING
 /* The deleting destructor of a manager object written out: drops its tracked animation and its
  * message window (by its index in the manager), then destroys its parts and frees it when
  * flags > 0. */
-UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags) {
+BattleObj *battle_obj_delete(BattleObj *obj, s16 flags) {
     s32 i;
 
     if (obj != NULL) {
@@ -772,7 +772,7 @@ UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags) {
         }
         func_002B6000(obj, obj->anim);
         msg_window_remove(g_battle_mgr->msgs, i);
-        func_00306430(obj);
+        battle_obj_free_units(obj);
         __dt__7IntListFv(&obj->keys, -1);
         msg_buf_delete(&obj->list, -1);
         if (flags > 0) {
@@ -782,13 +782,13 @@ UnkMgrObj *func_00305FD0(UnkMgrObj *obj, s16 flags) {
     return obj;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00305FD0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_delete);
 #endif
 
 #ifdef NON_MATCHING
 /* Shows (on) or hides an object: sets or clears its flag bit 0, switches each of its units
  * (layer2d_unit_show) and the glyphs of its message window (the manager's window at its index). */
-extern "C" void func_003060A0(UnkMgrObj *obj, u8 on) {
+extern "C" void battle_obj_show(BattleObj *obj, u8 on) {
     UnkKeyNode *node = obj->keys.head;
     s32 i = 0;
     MsgWindow *window;
@@ -813,27 +813,27 @@ extern "C" void func_003060A0(UnkMgrObj *obj, u8 on) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003060A0);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_show);
 #endif
 
 extern "C" void *func_002B03F0(void *obj, UnkVec4f300 *target, s32 time, s32 mode);
 extern "C" void func_002B6340(void *value, void (*callback)(void *, void *), void *arg);
 
-/* Moves obj to (x, y) at depth 318 over time (func_002B03F0); func_0030A030 runs on the
+/* Moves obj to (x, y) at depth 318 over time (func_002B03F0); battle_obj_on_anim_end runs on the
  * result. */
-extern "C" void func_003061A0(void *obj, s16 x, s16 y, s32 time, s32 mode) {
+extern "C" void battle_obj_move_to(void *obj, s16 x, s16 y, s32 time, s32 mode) {
     UnkVec4f300 target;
 
     target.x = x;
     target.y = y;
     target.z = 318.0f;
     target.w = 1.0f;
-    func_002B6340(func_002B03F0(obj, &target, time, mode), func_0030A030, obj);
+    func_002B6340(func_002B03F0(obj, &target, time, mode), battle_obj_on_anim_end, obj);
 }
 
 #ifdef NON_MATCHING
 /* Clears obj's two text buffers (by its index in the manager), creating them when missing. */
-extern "C" void func_00306210(UnkMgrObj *obj) {
+extern "C" void battle_obj_clear_texts(BattleObj *obj) {
     s32 i = 0;
     u8 n;
     MsgBuf *text;
@@ -862,39 +862,39 @@ extern "C" void func_00306210(UnkMgrObj *obj) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306210);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_clear_texts);
 #endif
 
 /* Copies size bytes of message text into the object's buffer at 0x1A4 and sets flag 4. */
-void func_00306310(UnkObj306310 *obj, const void *src, u32 size) {
+void battle_obj_set_text(UnkObj306310 *obj, const void *src, u32 size) {
     memcpy(obj->data, src, size);
     obj->flags |= 4;
 }
 
 /* Loads the object's message (group 0xF, number msgNum) into its data and sets flag 4. */
-extern "C" void func_00306350(UnkObj306310 *obj) {
+extern "C" void battle_obj_load_msg(UnkObj306310 *obj) {
     s32 size;
     u8 *msg = msg_get(g_battle_mgr->msgs, 0xF, obj->msgNum, &size);
-    func_00306310(obj, msg, size);
+    battle_obj_set_text(obj, msg, size);
     obj->flags |= 4;
 }
 
 /* Sets the object's message number, loads it and sets flag 2. */
-extern "C" void func_003063C0(UnkObj306310 *obj, u16 n) {
+extern "C" void battle_obj_set_msg(UnkObj306310 *obj, u16 n) {
     s32 size;
     u8 *msg;
     obj->msgNum = n;
     msg = msg_get(g_battle_mgr->msgs, 0xF, obj->msgNum, &size);
-    func_00306310(obj, msg, size);
+    battle_obj_set_text(obj, msg, size);
     obj->flags |= 2;
 }
 
 /* Frees every 2D unit in the object's key list (layer2d_unit_free) and then the list's nodes,
  * leaving the list empty. */
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306430);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_free_units);
 
 #ifdef NON_MATCHING
-/* A message object as func_00306490 sees it (view of UnkMgrObj): its message number, data, the
+/* A message object as battle_obj_update sees it (view of BattleObj): its message number, data, the
  * actor it follows and the screen offset from that actor. */
 typedef struct UnkObj306490 {
     /* 0x0000 */ char pad0000[0x38];
@@ -925,14 +925,14 @@ extern UnkActor300 g_board_actors[];
 extern UnkCam300 *g_camera;
 void func_001DD3F0(UnkVec4f300 *out, UnkVec4f300 *in, void *matrix);
 void *func_002B3060(UnkCam300 *cam);
-void func_003066B0(UnkMgrObj *obj);
-void func_00306850(UnkMgrObj *obj);
+void func_003066B0(BattleObj *obj);
+void func_00306850(BattleObj *obj);
 }
 
 /* Per-frame update of a message object: flag 8 reloads its message (flags 4 and 2 set), flag 16
  * moves it to the screen position of its actor (projected with the camera, plus its offset),
  * then flag 1 or 2 runs func_003066B0 and, with flag 4 or 2 after it, func_00306850. */
-extern "C" void func_00306490(UnkMgrObj *obj) {
+extern "C" void battle_obj_update(BattleObj *obj) {
     UnkObj306490 *o = (UnkObj306490 *)obj;
 
     if (o->flags & 8) {
@@ -971,10 +971,10 @@ extern "C" void func_00306490(UnkMgrObj *obj) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306490);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_update);
 #endif
 
-/* Part of the object update (asm; func_00306490 and script_op_416100_10): reads the manager and
+/* Part of the object update (asm; battle_obj_update and script_op_416100_10): reads the manager and
  * animates through func_002B04E0/func_002B0540. Open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
 
@@ -983,7 +983,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_003066B0);
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00306850);
 
 /* Stores r, g, b, a in the four bytes at rgba. */
-extern "C" void func_00309AE0(u8 *rgba, u8 r, u8 g, u8 b, u8 a) {
+extern "C" void rgba_set(u8 *rgba, u8 r, u8 g, u8 b, u8 a) {
     rgba[0] = r;
     rgba[1] = g;
     rgba[2] = b;
@@ -1002,18 +1002,18 @@ extern "C" void func_00309B00(void *item, s32 time, s32 mode, f32 x, f32 y, f32 
 }
 
 /* Returns model i of a 2D layer (Layer2D's models at 0x1400; the callers pass g_layer2d). */
-extern "C" void *func_00309B40(UnkSlots1400 *layer, s32 i) {
+extern "C" void *layer2d_get_model(UnkSlots1400 *layer, s32 i) {
     return layer->slots[i];
 }
 
 /* Sets bits 1 and 2 of a 2D unit's dirty word (Layer2DUnit 0x30). */
-extern "C" void func_00309B50(UnkFlags30 *unit) {
+extern "C" void layer2d_unit_set_dirty(UnkFlags30 *unit) {
     unit->flags |= 3;
 }
 
 #ifdef NON_MATCHING
 /* Moves each of the object's units by the change of its layer byte, then stores the new layer. */
-void func_00309B60(UnkMgrObj *owner, s32 layer) {
+void battle_obj_set_layer(BattleObj *owner, s32 layer) {
     Layer2DUnit *unit;
     UnkKeyNode *node;
 
@@ -1029,11 +1029,11 @@ void func_00309B60(UnkMgrObj *owner, s32 layer) {
     owner->layer = layer;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00309B60);
+INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_set_layer);
 #endif
 
-/* Animates the object's scale to (x, y, 1) over time; func_0030A030 runs when it ends. */
-extern "C" void func_00309BE0(UnkObj306310 *obj, s32 time, s32 mode, f32 x, f32 y) {
+/* Animates the object's scale to (x, y, 1) over time; battle_obj_on_anim_end runs when it ends. */
+extern "C" void battle_obj_scale_to(UnkObj306310 *obj, s32 time, s32 mode, f32 x, f32 y) {
     UnkVec4f300 scale;
 
     scale.x = x;
@@ -1041,11 +1041,11 @@ extern "C" void func_00309BE0(UnkObj306310 *obj, s32 time, s32 mode, f32 x, f32 
     scale.z = 1.0f;
     scale.w = 1.0f;
     func_002AFF50(obj->scale, &scale, time, mode);
-    func_002B6360(obj->anim098, func_0030A030, obj);
+    func_002B6360(obj->anim098, battle_obj_on_anim_end, obj);
 }
 
 /* Changes the object's flags: mode < 0 assigns bits, mode > 0 sets them, 0 clears them. */
-extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s32 mode) {
+extern "C" void battle_obj_set_flags(UnkObj306310 *obj, s32 bits, s32 mode) {
     if (mode < 0) {
         obj->flags = bits;
     } else if (mode) {
@@ -1056,7 +1056,7 @@ extern "C" void func_00309C40(UnkObj306310 *obj, s32 bits, s32 mode) {
 }
 
 /* Fades obj's alpha (0xBD) to value over time (immediately when time is 0). */
-extern "C" void func_00309C80(UnkObj306310 *obj, u8 value, s32 time, u32 flags) {
+extern "C" void battle_obj_fade_to(UnkObj306310 *obj, u8 value, s32 time, u32 flags) {
     s32 steps = (u16)((u8)flags + 1);
     s32 mode = (u16)(flags >> 8);
 
@@ -1068,13 +1068,13 @@ extern "C" void func_00309C80(UnkObj306310 *obj, u8 value, s32 time, u32 flags) 
         obj->flags |= 4;
     } else {
         func_002B4E30((u32)&obj->alpha, 0, (u32)&obj->alpha, (u32)&value, 1, steps, mode | 0x8000, time);
-        func_002B6360(&obj->alpha, func_0030A030, obj);
+        func_002B6360(&obj->alpha, battle_obj_on_anim_end, obj);
     }
 }
 
 /* The object's left edge: x less half its window's width when it is centred
  * (hard-functions.md: only the game's short-loop padding nop differs). */
-extern "C" f32 func_00309D50(UnkMgrObj *obj) {
+extern "C" f32 battle_obj_left(BattleObj *obj) {
     s32 i = 0;
     while (g_battle_mgr->objs[i] != obj) {
         i++;
@@ -1088,7 +1088,7 @@ extern "C" f32 func_00309D50(UnkMgrObj *obj) {
 
 /* The object's top edge: y less half its window's height when it is centred
  * (hard-functions.md: only the game's short-loop padding nop differs). */
-extern "C" f32 func_00309DE0(UnkMgrObj *obj) {
+extern "C" f32 battle_obj_top(BattleObj *obj) {
     s32 i = 0;
     while (g_battle_mgr->objs[i] != obj) {
         i++;
@@ -1100,30 +1100,30 @@ extern "C" f32 func_00309DE0(UnkMgrObj *obj) {
     return obj->y;
 }
 
-/* The object's right edge: its window's width plus its left edge (func_00309D50, inlined by
+/* The object's right edge: its window's width plus its left edge (battle_obj_left, inlined by
  * the unit's -inline auto; hard-functions.md: only the short-loop padding nop differs). */
-extern "C" f32 func_00309E70(UnkMgrObj *obj) {
+extern "C" f32 battle_obj_right(BattleObj *obj) {
     s32 i = 0;
     while (g_battle_mgr->objs[i] != obj) {
         i++;
     }
     f32 width = g_battle_mgr->msgs->windows[i]->width;
-    return width + func_00309D50(obj);
+    return width + battle_obj_left(obj);
 }
 
-/* The object's bottom edge: its window's height plus its top edge (func_00309DE0, inlined by
- * the unit's -inline auto, as func_00309E70). */
-extern "C" f32 func_00309F50(UnkMgrObj *obj) {
+/* The object's bottom edge: its window's height plus its top edge (battle_obj_top, inlined by
+ * the unit's -inline auto, as battle_obj_right). */
+extern "C" f32 battle_obj_bottom(BattleObj *obj) {
     s32 i = 0;
     while (g_battle_mgr->objs[i] != obj) {
         i++;
     }
     f32 height = g_battle_mgr->msgs->windows[i]->height;
-    return height + func_00309DE0(obj);
+    return height + battle_obj_top(obj);
 }
 
 /* Animation-end callback (func_002B6340/func_002B6360): marks the object changed. */
-extern "C" void func_0030A030(void *value, void *arg) {
+extern "C" void battle_obj_on_anim_end(void *value, void *arg) {
     UnkObj306310 *obj = (UnkObj306310 *)arg;
     obj->flags |= 4;
     obj->changed |= 3;

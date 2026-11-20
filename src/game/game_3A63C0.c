@@ -78,7 +78,7 @@ extern u8 g_snd_queue_count;
 extern u16 D_0049C030;
 void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
 void func_003A5060(UnkHitAreaView *area, s32 x, s32 y);
-void sound_queue_command(s32 command);
+void snd_queue_command(s32 command);
 void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
 extern u16 D_004FE920;
@@ -967,7 +967,7 @@ extern "C" s32 script_op_4243C0_52(void) {
     z = cell.z;
     if (g_script_data.step == 0) {
         if (D_005055C0 != NULL) {
-            sound_queue_command(0x9030085);
+            snd_queue_command(0x9030085);
         }
         g_script_data.step++;
     } else {

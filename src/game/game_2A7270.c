@@ -993,7 +993,7 @@ extern void *g_anim2d;
 extern void *g_camera_nodes;
 extern void *g_fog_set;
 extern void *g_stage;
-extern void *D_005032D0;
+extern void *g_image2d_bank;
 extern void *g_battle_mgr;
 extern void *g_layer2d;
 void anim2d_mgr_update(void *p);
@@ -1001,8 +1001,8 @@ void func_002B4A40(void *p);
 void func_003794F0(void *p);
 void stage_update(void *p);
 void image2d_bank_update(void *p);
-void func_00305DA0(void *p);
-void func_00304800(void);
+void battle_mgr_update(void *p);
+void layer2d_texts_update(void);
 void layer2d_update(void *p);
 void scene_lights_update(void);
 }
@@ -1022,13 +1022,13 @@ extern "C" void game_systems_update(void) {
     if (g_stage != NULL) {
         stage_update(g_stage);
     }
-    if (D_005032D0 != NULL) {
-        image2d_bank_update(D_005032D0);
+    if (g_image2d_bank != NULL) {
+        image2d_bank_update(g_image2d_bank);
     }
     if (g_battle_mgr != NULL) {
-        func_00305DA0(g_battle_mgr);
+        battle_mgr_update(g_battle_mgr);
     }
-    func_00304800();
+    layer2d_texts_update();
     if (g_layer2d != NULL) {
         layer2d_update(g_layer2d);
     }

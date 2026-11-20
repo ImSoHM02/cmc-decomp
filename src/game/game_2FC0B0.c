@@ -138,10 +138,10 @@ void func_002B0870(void *pose, igVec4f *angles, s32 time, s32 mode);
 void func_003247F0(void *list, s32 index);
 void func_003041B0(void);
 void snd_voice_song_apply_volume(SndSong *volume);
-void func_00302C70(void);
-void func_00302530(void);
+void snd_cmd_voice_set_volume(void);
+void snd_cmd_song_volume(void);
 void func_00302FC0(void);
-void func_003026B0(void);
+void snd_cmd_song(void);
 void func_00303620(void);
 void func_00302900(void);
 void sprite_animate_corner_color(void *cursor, s32 index, UnkRgba *color, s32 frames, s32 packed);
@@ -171,7 +171,7 @@ s32 snd_rpc_call(u32 cmd, void *arg, s32 mode);
 void func_002FDCB0(s32 value);
 s32 snd_song_is_playing(s32 arg0, s32 arg1);
 
-s32 sound_queue_command(s32 command);
+s32 snd_queue_command(s32 command);
 
 void snd_driver_song_stop(void);
 s32 snd_channel_play_scaled(s32 arg0, f32 volume, u8 pan, u16 delay);
@@ -213,8 +213,8 @@ s32 snd_volume_ramps_update(void);
 s32 snd_driver_song_ramp_up(void);
 s32 snd_driver_song_ramp_down(void);
 s32 snd_update(void);
-s32 sound_queue_free(void);
-s32 sound_queue_dispatch(void);
+s32 snd_queue_free(void);
+s32 snd_queue_dispatch(void);
 s32 snd_sound_stop_all(void);
 s32 func_002FF8B0(void);
 s32 func_002FF910(void);
@@ -739,7 +739,7 @@ s32 snd_song_is_playing(s32 group, s32 song) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_init);
 
 /* The sound system's per-frame update: func_003041B0, the volume ramps (snd_volume_ramps_update), the load
- * work (func_002FD1B0, func_002FD830), one queued command (sound_queue_dispatch), and counts D_0049D6A8's
+ * work (func_002FD1B0, func_002FD830), one queued command (snd_queue_dispatch), and counts D_0049D6A8's
  * float timer down by the frame step. Returns 1. */
 #ifdef NON_MATCHING
 s32 snd_update(void) {
@@ -749,7 +749,7 @@ s32 snd_update(void) {
     snd_volume_ramps_update();
     func_002FD1B0();
     func_002FD830();
-    sound_queue_dispatch();
+    snd_queue_dispatch();
     step = D_00493398;
     if (step > 4.0f) {
         step = 4.0f;
@@ -769,7 +769,7 @@ s32 snd_update(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_update);
 #endif
 
-s32 sound_queue_command(s32 command) {
+s32 snd_queue_command(s32 command) {
     s32 *p;
     if (g_snd_queue_count == 0x3F) {
         return 0;
@@ -784,14 +784,14 @@ s32 sound_queue_command(s32 command) {
     return 1;
 }
 
-s32 sound_queue_free(void) {
+s32 snd_queue_free(void) {
     return 0x3F - g_snd_queue_count;
 }
 
 /* Runs the command at the read pointer of the sound command queue: copies it to g_snd_queue_current and
  * calls entry (top byte) of the 26-entry table D_00416350. Returns the handler's result, or 0 when
  * the queue is empty or the kind is out of range. */
-s32 sound_queue_dispatch(void) {
+s32 snd_queue_dispatch(void) {
     if (g_snd_queue_count != 0) {
         u32 kind;
         g_snd_queue_current[0] = *g_snd_queue_read;
@@ -1235,23 +1235,23 @@ s32 func_00300B60(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_00300B60);
 #endif
 
-/* Picks by the song group of D_0049D6A8: func_00302C70 for a voice song (group below 0x80),
- * func_00302530 (the driver song volume) otherwise. */
+/* Picks by the song group of D_0049D6A8: snd_cmd_voice_set_volume for a voice song (group below 0x80),
+ * snd_cmd_song_volume (the driver song volume) otherwise. */
 void func_00300EB0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
-        func_00302C70();
+        snd_cmd_voice_set_volume();
     } else {
-        func_00302530();
+        snd_cmd_song_volume();
     }
 }
 
-/* As func_00300EB0 for another command: func_00302FC0 for voice songs, func_003026B0 for the
+/* As func_00300EB0 for another command: func_00302FC0 for voice songs, snd_cmd_song for the
  * driver song. */
 void func_00300EF0(void) {
     if (D_0049D6A8.songGroup < 0x80) {
         func_00302FC0();
     } else {
-        func_003026B0();
+        snd_cmd_song();
     }
 }
 

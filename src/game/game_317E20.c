@@ -137,7 +137,7 @@ void func_002B03F0(Layer2DUnit *unit, UnkLayerVec4 *pos, s32 arg2, s32 arg3);
 void func_002AFF50(Layer2DUnit *unit, UnkLayerVec4 *scale, s32 arg2, s32 arg3);
 s32 layer2d_unit_changed_self(Layer2DUnit *unit);
 void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy);
-void func_00304940(s32 index);
+void layer2d_text_remove(s32 index);
 u8 layer2d_unit_get_alpha(Layer2DUnit *unit, s32 channel);
 void layer2d_scroll_clamp(UnkAnimRef *anim, Layer2DUnit *unit);
 s32 layer2d_model_release_pending(Layer2D *set);
@@ -1895,7 +1895,7 @@ s32 layer2d_unit_free(Layer2D *set, s32 index) {
     s32 model;
 
     if (*slot != NULL) {
-        func_00304940(index);
+        layer2d_text_remove(index);
         if ((*slot)->block) {
             unit_wave_delete((*slot)->block, 1);
         }

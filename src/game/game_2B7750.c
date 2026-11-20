@@ -5,7 +5,7 @@
 /* A 2D line intersection, a packed colour blend, a block heap (heap_init-heap_get_stats),
  * and four groups of event-script opcodes: script_op_layer2d on the units of the 2D layer
  * g_layer2d (loading models into slots, placing, colouring and animating units),
- * script_op_image2d on the entries of the image2d bank D_005032D0, script_op_movie playing the
+ * script_op_image2d on the entries of the image2d bank g_image2d_bank, script_op_movie playing the
  * MOVnnn.PSS movies, and script_op_anim2d on the 2D animations of g_anim2d, whose handlers run
  * on into game_2BB7A0 (docs/game-engine.md, "Event scripts"). Compiled as C++, so the
  * func_XXXXXXXX names are declared extern "C" below. */
@@ -37,8 +37,8 @@ void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
 UnkUnitBlock *layer2d_unit_new_wave(Layer2DUnit *unit);
 void unit_wave_set_shape(UnkUnitBlock *block, f32 x, f32 y, s32 arg1, s32 arg2, u32 flags);
 void unit_wave_set_phase(UnkUnitBlock *block, f32 start, f32 target, u32 frames, s32 mode);
-void func_003048C0(s32 index, u8 *text);
-void func_00304940(s32 index);
+void layer2d_text_attach(s32 index, u8 *text);
+void layer2d_text_remove(s32 index);
 /* Handlers of the next unit (game_2BB7A0) in script_op_anim2d's table. */
 s32 script_op_anim2d_start(void);
 s32 script_op_415250_3(void);
@@ -79,7 +79,7 @@ extern void *g_stage;
 
 }
 
-/* One of the 24 image2d objects of the bank D_005032D0 (view; game_33D360's UnkBankEntry33D):
+/* One of the 24 image2d objects of the bank g_image2d_bank (view; game_33D360's UnkBankEntry33D):
  * a pose the 2D units can hang from, four colour channels and a script position. */
 typedef struct Image2DEntry {
     /* 0x00 */ char pad00[0x38];
@@ -94,7 +94,7 @@ typedef struct Image2DEntry {
     /* 0xA4 */ u8 *script;
 } Image2DEntry;
 
-/* The image2d bank D_005032D0 (view; game_337FF0's Image2DBank). */
+/* The image2d bank g_image2d_bank (view; game_337FF0's Image2DBank). */
 typedef struct UnkBank {
     /* 0x0 */ char pad0[0xA];
     /* 0xA */ u16 unkA;
@@ -114,7 +114,7 @@ typedef struct Anim2DMgr {
 
 extern "C" {
 
-extern UnkBank *D_005032D0;
+extern UnkBank *g_image2d_bank;
 extern Anim2DMgr *g_anim2d;
 void anim2d_mgr_free(Anim2DMgr *mgr, s32 index);
 
@@ -746,8 +746,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_add_wave);
 #endif
 
 #ifdef NON_MATCHING
-/* Hands the text at a relative offset to func_003048C0 with the unit's slot, when the unit
- * exists; func_00304940 (script_op_layer2d_clear_text) clears that text entry again. */
+/* Hands the text at a relative offset to layer2d_text_attach with the unit's slot, when the unit
+ * exists; layer2d_text_remove (script_op_layer2d_clear_text) clears that text entry again. */
 s32 script_op_layer2d_set_text(void) {
     u8 *op = &g_script_data.code[2];
     u16 raw = g_script_data.code[2] | (g_script_data.code[3] << 8);
@@ -756,7 +756,7 @@ s32 script_op_layer2d_set_text(void) {
     s32 slot = (u16)(index + 0x20);
 
     if (g_layer2d->units[slot] != NULL ? true : false) {
-        func_003048C0(slot, text);
+        layer2d_text_attach(slot, text);
     }
     g_script_data.pos += 4;
     return 1;
@@ -766,11 +766,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_layer2d_set_text);
 #endif
 
 #ifdef NON_MATCHING
-/* Clears the slot's entry of the text table D_004FDBD0 (func_00304940) when the unit exists. */
+/* Clears the slot's entry of the text table g_layer2d_texts (layer2d_text_remove) when the unit exists. */
 s32 script_op_layer2d_clear_text(void) {
     s32 slot = (u16)(g_script_data.code[2] + 0x20);
     if (g_layer2d->units[slot] != NULL ? true : false) {
-        func_00304940(slot);
+        layer2d_text_remove(slot);
     }
     g_script_data.pos += 1;
     return 1;
@@ -793,7 +793,7 @@ s32 script_op_415180_19(void) {
 
 #ifdef NON_MATCHING
 /* Sets unit op[0] up with record op[1] and hangs its pose and its four colour channels from
- * entry op[2] of the image2d bank D_005032D0. */
+ * entry op[2] of the image2d bank g_image2d_bank. */
 s32 script_op_layer2d_attach_image2d(void) {
     s32 record = g_script_data.code[3];
     s32 slot = (u16)(g_script_data.code[2] + 0x20);
@@ -805,9 +805,9 @@ s32 script_op_layer2d_attach_image2d(void) {
         if (unit != NULL) {
             layer2d_unit_setup(unit, 0, record, 0, 0, 0x100, 0x100, 0x20000000);
         }
-        g_layer2d->units[slot]->parent = (Layer2DUnit *)&D_005032D0->entries[index];
+        g_layer2d->units[slot]->parent = (Layer2DUnit *)&g_image2d_bank->entries[index];
         for (i = 0; i < 4; i++) {
-            g_layer2d->units[slot]->channels[i].parent = &D_005032D0->entries[index].channels[i];
+            g_layer2d->units[slot]->channels[i].parent = &g_image2d_bank->entries[index].channels[i];
         }
     }
     g_script_data.pos += 3;
@@ -885,7 +885,7 @@ s32 script_op_layer2d_detach(void) {
 }
 
 /* Runs image2d opcode g_script_subop through jtbl_004151F0; the handlers work on the entries
- * of the image2d bank D_005032D0. */
+ * of the image2d bank g_image2d_bank. */
 s32 script_op_image2d(void) {
     return jtbl_004151F0[g_script_data.args[0]]();
 }
@@ -904,7 +904,7 @@ s32 script_op_image2d_free_range(void) {
 
     last = op[1];
     for (i = op[0]; i <= last && i < 24; i++) {
-        func_00340150(D_005032D0, i);
+        func_00340150(g_image2d_bank, i);
     }
     g_script_data.pos += 2;
     return 0x81;
@@ -916,7 +916,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_free_range);
 /* Shows or hides bank entry op[0] (image2d_set_visible). */
 s32 script_op_image2d_set_visible(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    image2d_set_visible(&D_005032D0->entries[op[0]], op[1]);
+    image2d_set_visible(&g_image2d_bank->entries[op[0]], op[1]);
     g_script_data.pos += 2;
     return 1;
 }
@@ -924,7 +924,7 @@ s32 script_op_image2d_set_visible(void) {
 /* Stores the signed byte op[1] in bank entry op[0]'s key word (store_s32). */
 s32 script_op_image2d_set_key(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    store_s32(&D_005032D0->entries[op[0]].key, (s8)op[1]);
+    store_s32(&g_image2d_bank->entries[op[0]].key, (s8)op[1]);
     g_script_data.pos += 2;
     return 1;
 }
@@ -933,7 +933,7 @@ s32 script_op_image2d_set_key(void) {
 s32 script_op_image2d_set_level(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
-    image2d_set_level(&D_005032D0->entries[index], (op[2] << 8) | op[1]);
+    image2d_set_level(&g_image2d_bank->entries[index], (op[2] << 8) | op[1]);
     g_script_data.pos += 3;
     return 1;
 }
@@ -953,7 +953,7 @@ s32 script_op_image2d_rotate(void) {
     f32 z = (s16)((op[2] << 8) | op[1]) / 1000.0f;
     s32 time = (u16)((op[4] << 8) | op[3]);
     s32 mode = (u16)((op[6] << 8) | op[5]);
-    Image2DEntry *item = &D_005032D0->entries[op[0]];
+    Image2DEntry *item = &g_image2d_bank->entries[op[0]];
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = z;
@@ -985,7 +985,7 @@ s32 script_op_image2d_move(void) {
     pos.y = y;
     pos.z = 318.0f;
     pos.w = 1.0f;
-    func_002B03F0(&D_005032D0->entries[index], &pos, time, mode);
+    func_002B03F0(&g_image2d_bank->entries[index], &pos, time, mode);
     g_script_data.pos += 9;
     return 1;
 }
@@ -1016,7 +1016,7 @@ s32 script_op_image2d_scale(void) {
     scale.y = f / 256.0f;
     scale.z = 1.0f;
     scale.w = 1.0f;
-    func_002AFF50(&D_005032D0->entries[(u8)(index & 0x7F)], &scale, op[5] | (op[6] << 8),
+    func_002AFF50(&g_image2d_bank->entries[(u8)(index & 0x7F)], &scale, op[5] | (op[6] << 8),
                   (u16)(op[7] | (op[8] << 8)));
     g_script_data.pos += 9;
     return 1;
@@ -1037,7 +1037,7 @@ s32 script_op_image2d_fade_color(void) {
     color.g = op[3] * 205U / 255;
     color.b = op[4] * 205U / 255;
     color.a = op[5];
-    image2d_set_color(&D_005032D0->entries[index], (s8)op[1], &color, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
+    image2d_set_color(&g_image2d_bank->entries[index], (s8)op[1], &color, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
     g_script_data.pos += 10;
     return 1;
 }
@@ -1049,7 +1049,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_fade_color);
 s32 script_op_image2d_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
-    image2d_set_flags(&D_005032D0->entries[index], ((op[2] << 8) | op[1]) << 16, op[3]);
+    image2d_set_flags(&g_image2d_bank->entries[index], ((op[2] << 8) | op[1]) << 16, op[3]);
     g_script_data.pos += 4;
     return 1;
 }
@@ -1071,7 +1071,7 @@ s32 script_op_4151F0_13(void) {
  * so the script waits until an animation runs on the entry. */
 s32 script_op_image2d_wait_animating(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if (image2d_is_animating(&D_005032D0->entries[op[0]]) == 0) {
+    if (image2d_is_animating(&g_image2d_bank->entries[op[0]]) == 0) {
         return 0x80;
     }
     g_script_data.pos += 1;
@@ -1086,7 +1086,7 @@ s32 script_op_4151F0_15(void) {
 s32 script_op_image2d_set_script(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 *script = op + (s16)(op[1] | (op[2] << 8)) + 1;
-    Image2DEntry *entry = &D_005032D0->entries[op[0]];
+    Image2DEntry *entry = &g_image2d_bank->entries[op[0]];
     entry->unk9C = 0;
     entry->unkA0 = 0;
     entry->script = script;
@@ -1097,7 +1097,7 @@ s32 script_op_image2d_set_script(void) {
 /* Clears bank entry op[0]'s script (0xA4) and the words 0x9C and 0xA0. */
 s32 script_op_image2d_clear_script(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Image2DEntry *entry = &D_005032D0->entries[op[0]];
+    Image2DEntry *entry = &g_image2d_bank->entries[op[0]];
     entry->unk9C = 0;
     entry->unkA0 = 0;
     entry->script = NULL;

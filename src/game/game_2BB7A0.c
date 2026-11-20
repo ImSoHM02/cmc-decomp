@@ -50,7 +50,7 @@ extern f32 D_004FE944;
 extern f32 D_004FE948;
 extern UnkClock D_00503440[];
 extern UnkClock D_00503450[];
-extern UnkBankView *D_005032D0;
+extern UnkBankView *g_image2d_bank;
 extern BoardView *g_board;
 
 void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
@@ -285,7 +285,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_move_to_actor)
 #endif
 
 /* Sets the parent (0x34) of animation op[0]: g_layer2d unit (op[1] 0), image object of
- * D_005032D0 (1) or another animation (2), number op[2..3]. */
+ * g_image2d_bank (1) or another animation (2), number op[2..3]. */
 s32 script_op_anim2d_set_parent(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
@@ -295,7 +295,7 @@ s32 script_op_anim2d_set_parent(void) {
         g_anim2d->items[index]->link = g_layer2d->units[value];
         break;
     case 1:
-        g_anim2d->items[index]->link = D_005032D0->items[value];
+        g_anim2d->items[index]->link = g_image2d_bank->items[value];
         break;
     case 2:
         g_anim2d->items[index]->link = g_anim2d->items[value];
@@ -518,7 +518,7 @@ s32 script_op_anim2d_borrow_object(void) {
         case 1: {
             UnkPlayKey key;
             key.bits = (kind << 24) | (group << 16) | id;
-            result = func_00340270(D_005032D0, key.all);
+            result = func_00340270(g_image2d_bank, key.all);
             break;
         }
         default:

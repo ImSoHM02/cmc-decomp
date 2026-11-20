@@ -1,4 +1,4 @@
-/* The 2D image objects of the bank D_005032D0 (the source still calls their type UnkLight):
+/* The 2D image objects of the bank g_image2d_bank (the source still calls their type UnkLight):
  * each is loaded from an id as textured rectangles with CLUTs, has a pose, four
  * colour slots, a draw level, flags and a small script, and is updated and drawn as CLUT
  * quads each frame. Also the ss* blend function attributes' slot functions. */
@@ -83,7 +83,7 @@ typedef struct UnkBankEntry33D {
     /* 0x3C */ char pad3C[0x6C];
 } UnkBankEntry33D;
 
-/* A list of bank entry pointers (image2d_bank_step_stages, given D_005032D0). */
+/* A list of bank entry pointers (image2d_bank_step_stages, given g_image2d_bank). */
 typedef struct UnkBankList33D {
     /* 0x0 */ UnkBankEntry33D **entries;
     /* 0x4 */ char pad4[4];

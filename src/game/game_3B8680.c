@@ -551,7 +551,7 @@ s32 anim2d_key_msg_window_flags(Anim2D *owner, s32 msg, u32 value, s32 time, f32
 }
 
 /* Message 2: moves the battle manager's objects at 0x8/0xC and 0x10 in or out over t
- * (func_003061A0 keys from or to x 0x280 or -0x280, side by value bit 3) and with bit 2 shows a
+ * (battle_obj_move_to keys from or to x 0x280 or -0x280, side by value bit 3) and with bit 2 shows a
  * message in the battle's message window; nothing while the item has flag 0x200000. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003B99D0);
 
@@ -670,18 +670,18 @@ s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
 }
 
 /* Messages 0x10-0x1C: play and stop sounds (snd_channel_play_scaled, snd_sound_play, snd_sound_stop,
- * snd_channel_stop, sound_queue_command), the sound id from value. */
+ * snd_channel_stop, snd_queue_command), the sound id from value. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_sound);
 
 #ifdef NON_MATCHING
 extern "C" {
-void sound_queue_command(u32 command);
+void snd_queue_command(u32 command);
 s32 snd_song_is_playing(u8 group, u8 song);
 void flag_set(u16 flag);
 }
 /* A sound-effect message handler: the high byte of msg's upper half picks the action. 0 and 1
  * play note (msg bits 8-15) at velocity (bits 0-7) and volume (bits 16-23, 0xFF: 0x3F below
- * note 0x80, else 0x46) when value is 0, as sound_queue_command commands; with value > 0 they stop
+ * note 0x80, else 0x46) when value is 0, as snd_queue_command commands; with value > 0 they stop
  * it. 0x10 sets the pitch from t (0xF..0xEF1) when value <= 0. Type 1 returns 0 while
  * g_snd_queue_count is set. */
 extern "C" s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t) {
@@ -709,22 +709,22 @@ extern "C" s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t) {
 
                 flag_set((key & 0x7F) + 0x980);
                 if (snd_song_is_playing(note, velocity) == 0) {
-                    sound_queue_command(0x06003C00);
+                    snd_queue_command(0x06003C00);
                     if (key < 0x80) {
-                        sound_queue_command((key << 8) + 0x02000000 + velocity);
-                        sound_queue_command((key << 8) + 0x03000000 + velocity);
+                        snd_queue_command((key << 8) + 0x02000000 + velocity);
+                        snd_queue_command((key << 8) + 0x03000000 + velocity);
                     } else {
-                        sound_queue_command((key << 8) + velocity);
-                        sound_queue_command(velocity + 0x01000000);
+                        snd_queue_command((key << 8) + velocity);
+                        snd_queue_command(velocity + 0x01000000);
                     }
-                    sound_queue_command(volume + 0x04000000);
+                    snd_queue_command(volume + 0x04000000);
                 }
             }
             if ((type & 1) && g_snd_queue_count != 0) {
                 return 0;
             }
         } else {
-            sound_queue_command(0x06003C00);
+            snd_queue_command(0x06003C00);
         }
         break;
     }
@@ -740,7 +740,7 @@ extern "C" s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t) {
             if (pitch < 0xF) {
                 pitch = 0xF;
             }
-            sound_queue_command((pitch << 8) + 0x06000000 + (u8)velocity);
+            snd_queue_command((pitch << 8) + 0x06000000 + (u8)velocity);
         }
         break;
     }
@@ -752,7 +752,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_music);
 #endif
 
 extern "C" {
-void sound_queue_command(u32 command);
+void snd_queue_command(u32 command);
 void snd_voice_cancel_queued(void);
 s32 snd_voice_is_playing(void);
 void snd_voice_stop(void);
@@ -770,14 +770,14 @@ extern "C" s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value) {
     switch ((u8)(kind >> 8)) {
     case 0:
         if (on && id != 0xFFFF && g_settings.bit1 == 1) {
-            sound_queue_command(id + 0x0C000000);
+            snd_queue_command(id + 0x0C000000);
             D_0049D6A8.unk00 = 1;
             D_0049D6A8.unk04 = 0;
         }
         break;
     case 0x10:
         if (on && id != 0xFFFF && g_settings.bit1 == 1) {
-            sound_queue_command(id + 0x0C000000);
+            snd_queue_command(id + 0x0C000000);
             D_0049D6A8.unk00 = 0;
             D_0049D6A8.unk04 = 0;
         }

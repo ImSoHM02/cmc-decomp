@@ -1,7 +1,7 @@
 /* Stage actors' looks and the 2D image bank's setup: an actor's clip, parts, blending
  * (igOverrideAttrSet with a blend function and a material), colour and alpha fades, lights
  * taken from its scene, node matrices and screen projection; a track's shader buffers
- * (_isTransparent); the bank singleton D_005032D0 and the textures (UnkTexture) of its
+ * (_isTransparent); the bank singleton g_image2d_bank and the textures (UnkTexture) of its
  * objects: images cut into rectangles, CLUT sets and their context handles. */
 #include "common.h"
 #include "game/stage.h"
@@ -162,7 +162,7 @@ struct UnkRec33D {
     void operator delete(void *p) { func_0014F780(p); }
 };
 
-/* The singleton at D_005032D0: 24 light slots and a pointer to each (func_0033C4A0). */
+/* The singleton at g_image2d_bank: 24 light slots and a pointer to each (func_0033C4A0). */
 struct Image2DBank : UnkRec33D {
     /* 0x00C */ UnkLightSlot lights[0x18];
     /* 0xFCC */ UnkLightSlot *slots[0x18];
@@ -173,7 +173,7 @@ extern "C" {
 extern s32 D_00441A30[];
 extern void *_Meta__15igLightStateSet;
 extern void *_Meta__10igLightSet;
-extern Image2DBank *D_005032D0;
+extern Image2DBank *g_image2d_bank;
 
 void func_0014F610(void *p);
 void track_apply_colors(void *arg0);
@@ -1436,24 +1436,24 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", shaderbuf_restore_transparent);
 extern "C" void func_0033C370(void) {
 }
 
-/* Deletes the singleton at D_005032D0. */
+/* Deletes the singleton at g_image2d_bank. */
 extern "C" void image2d_bank_delete(void) {
-    if (D_005032D0 != NULL) {
-        delete D_005032D0;
+    if (g_image2d_bank != NULL) {
+        delete g_image2d_bank;
     }
-    D_005032D0 = NULL;
+    g_image2d_bank = NULL;
 }
 
-/* Creates the singleton at D_005032D0 (`new`, written out with its calls) if there is none. */
+/* Creates the singleton at g_image2d_bank (`new`, written out with its calls) if there is none. */
 void image2d_bank_create(void) {
     Image2DBank *p;
 
-    if (D_005032D0 == NULL) {
+    if (g_image2d_bank == NULL) {
         p = (Image2DBank *)operator_new(sizeof(Image2DBank));
         if (p != NULL) {
             p = func_0033C4A0(p);
         }
-        D_005032D0 = p;
+        g_image2d_bank = p;
     }
 }
 

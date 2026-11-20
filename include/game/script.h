@@ -58,7 +58,7 @@ extern s32 *g_script_vars;
 /* One object in the game (its stores keep source order, which separate globals do not). Words 0
  * and 4 are set together by the voice opcodes (script_op_voice_play, script_op_416070_11, script_op_416070_12,
  * script_op_msg_wait) and read by func_00301DB0; the floats are written there and read by
- * func_00304A20. The two bytes are the battle's own song, which song 0xFF/0xFF plays. */
+ * layer2d_text_update. The two bytes are the battle's own song, which song 0xFF/0xFF plays. */
 typedef struct UnkSceneAudio {
     /* 0x00 */ s32 unk00;
     /* 0x04 */ s32 unk04;

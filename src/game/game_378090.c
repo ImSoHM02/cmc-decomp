@@ -88,9 +88,9 @@ void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
 void func_0039FE10(void *self, u8 a, u8 b);
-void func_003063C0(UnkBattleObj *obj, s32 arg);
-void func_00306210(UnkBattleObj *obj);
-void func_00306350(UnkBattleObj *obj);
+void battle_obj_set_msg(UnkBattleObj *obj, s32 arg);
+void battle_obj_clear_texts(UnkBattleObj *obj);
+void battle_obj_load_msg(UnkBattleObj *obj);
 void func_00354A60(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
@@ -582,10 +582,10 @@ s32 script_op_417480_0(void) {
     id = g_script_data.regs[7].w;
     g_battle_mgr->sides[0]->unk0A = id;
     g_battle_mgr->sides[0]->base = id;
-    func_003063C0(g_battle_mgr->objs[0], 0x31F);
-    func_00306210(g_battle_mgr->objs[0]);
+    battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
+    battle_obj_clear_texts(g_battle_mgr->objs[0]);
     func_00354A60(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
-    func_00306350(g_battle_mgr->objs[0]);
+    battle_obj_load_msg(g_battle_mgr->objs[0]);
     g_battle_mgr->objs[0]->flags |= 2;
     g_script_data.pos += 1;
     return 1;
@@ -699,10 +699,10 @@ s32 script_op_417480_2(void) {
         } else if (D_00486652 & 0x4008) {
             g_battle_mgr->sides[0]->unk0A = index;
             g_battle_mgr->sides[0]->base = index;
-            func_003063C0(g_battle_mgr->objs[0], 0x31F);
-            func_00306210(g_battle_mgr->objs[0]);
+            battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
+            battle_obj_clear_texts(g_battle_mgr->objs[0]);
             func_00354A60(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
-            func_00306350(g_battle_mgr->objs[0]);
+            battle_obj_load_msg(g_battle_mgr->objs[0]);
             g_battle_mgr->objs[0]->flags |= 2;
             g_script_data.step++;
         } else if (D_00486652 & 0x10) {
@@ -714,10 +714,10 @@ s32 script_op_417480_2(void) {
             }
             g_battle_mgr->sides[0]->unk0A = index;
             g_battle_mgr->sides[0]->base = index;
-            func_003063C0(g_battle_mgr->objs[0], 0x31E);
-            func_00306210(g_battle_mgr->objs[0]);
+            battle_obj_set_msg(g_battle_mgr->objs[0], 0x31E);
+            battle_obj_clear_texts(g_battle_mgr->objs[0]);
             func_00355E80(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
-            func_00306350(g_battle_mgr->objs[0]);
+            battle_obj_load_msg(g_battle_mgr->objs[0]);
             g_battle_mgr->objs[0]->flags |= 2;
             g_script_data.step = 10;
         } else if (D_00486652 & 0x41) {
@@ -729,10 +729,10 @@ s32 script_op_417480_2(void) {
             }
             g_battle_mgr->sides[0]->unk0A = index;
             g_battle_mgr->sides[0]->base = index;
-            func_003063C0(g_battle_mgr->objs[0], 0x31F);
-            func_00306210(g_battle_mgr->objs[0]);
+            battle_obj_set_msg(g_battle_mgr->objs[0], 0x31F);
+            battle_obj_clear_texts(g_battle_mgr->objs[0]);
             func_003563C0(g_battle_mgr->texts[0], g_battle_mgr->texts2[0], 0);
-            func_00306350(g_battle_mgr->objs[0]);
+            battle_obj_load_msg(g_battle_mgr->objs[0]);
             g_battle_mgr->objs[0]->flags |= 2;
             g_script_data.step = 10;
         }
@@ -788,7 +788,7 @@ s32 script_op_417480_3(void) {
             }
             g_battle_mgr->sides[1]->unk0A = index;
             g_battle_mgr->sides[1]->base = index;
-            func_003063C0(g_battle_mgr->objs[1], 0x290);
+            battle_obj_set_msg(g_battle_mgr->objs[1], 0x290);
             g_script_data.step = 1;
         } else if (D_00486652 & 0x41) {
             snd_channel_play_scaled(0, 0x40, 0, 120.0f);
@@ -799,7 +799,7 @@ s32 script_op_417480_3(void) {
             }
             g_battle_mgr->sides[1]->unk0A = index;
             g_battle_mgr->sides[1]->base = index;
-            func_003063C0(g_battle_mgr->objs[1], 0x290);
+            battle_obj_set_msg(g_battle_mgr->objs[1], 0x290);
             g_script_data.step = 1;
         }
         break;
@@ -822,7 +822,7 @@ typedef struct UnkPadView {
 } UnkPadView;
 
 extern "C" {
-void sound_queue_command(u32 command);
+void snd_queue_command(u32 command);
 void func_00355D00(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 script_op_417480_4(void);
 }
@@ -851,7 +851,7 @@ s32 script_op_417480_4(void) {
             switch (index) {
             case 0:
                 g_settings.bit0 = (g_settings.bit0 + 1) & 1;
-                sound_queue_command((g_settings.bit0 << 8) + 0x15000000);
+                snd_queue_command((g_settings.bit0 << 8) + 0x15000000);
                 break;
             case 1:
                 g_settings.bit1 = (g_settings.bit1 + 1) & 1;
@@ -860,9 +860,9 @@ s32 script_op_417480_4(void) {
                 g_settings.bit2 = (g_settings.bit2 + 1) & 1;
                 break;
             }
-            func_00306210(g_battle_mgr->objs[13]);
+            battle_obj_clear_texts(g_battle_mgr->objs[13]);
             func_00355D00(g_battle_mgr->texts[13], g_battle_mgr->texts2[13], 0);
-            func_00306350(g_battle_mgr->objs[13]);
+            battle_obj_load_msg(g_battle_mgr->objs[13]);
             g_battle_mgr->objs[13]->flags |= 2;
             g_script_data.step = 1;
         } else if (g_pad->pressed & 0x10) {
@@ -874,9 +874,9 @@ s32 script_op_417480_4(void) {
             }
             g_battle_mgr->side184->unk0A = index;
             g_battle_mgr->side184->base = index;
-            func_00306210(g_battle_mgr->objs[13]);
+            battle_obj_clear_texts(g_battle_mgr->objs[13]);
             func_00355D00(g_battle_mgr->texts[13], g_battle_mgr->texts2[13], 0);
-            func_00306350(g_battle_mgr->objs[13]);
+            battle_obj_load_msg(g_battle_mgr->objs[13]);
             g_battle_mgr->objs[13]->flags |= 2;
             g_script_data.step = 1;
         } else if (g_pad->pressed & 0x40) {
@@ -888,9 +888,9 @@ s32 script_op_417480_4(void) {
             }
             g_battle_mgr->side184->unk0A = index;
             g_battle_mgr->side184->base = index;
-            func_00306210(g_battle_mgr->objs[13]);
+            battle_obj_clear_texts(g_battle_mgr->objs[13]);
             func_00355D00(g_battle_mgr->texts[13], g_battle_mgr->texts2[13], 0);
-            func_00306350(g_battle_mgr->objs[13]);
+            battle_obj_load_msg(g_battle_mgr->objs[13]);
             g_battle_mgr->objs[13]->flags |= 2;
             g_script_data.step = 1;
         }

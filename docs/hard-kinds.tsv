@@ -644,8 +644,8 @@ game/game_373860	anim2d_mgr_find_id_flags,actor_clip_slot_clear	colour		655
 game/game_2B2C00	func_002B62B0	slot		656
 game/game_2E7D50	script_op_board_clear_heights	struct		657
 game/game_2FC0B0	snd_voice_count_queued	slot		658
-game/game_300F70	func_00302BD0	slot		659
-game/game_300F70	func_003039A0	slot		660
+game/game_300F70	snd_cmd_wait_song_ramp	slot		659
+game/game_300F70	snd_cmd_wait_voice_set_ramp	slot		660
 game/game_3B8680	file_queue_drop_all	compiler	33	661
 game/game_39B9F0	script_op_424320_14	struct		662
 game/game_39B9F0	func_003A4B30	compiler	33	663
@@ -660,14 +660,14 @@ game/game_3239B0	func_00324DA0	sched		671
 game/game_3AC190	script_op_424590_0	compiler	16	672
 game/game_373860	anim2d_alloc_inst	compiler	33	673
 game/game_3B8680	file_queue_get_waiting	compiler	32	674
-game/game_300F70	func_00304800	compiler	33	675
+game/game_300F70	layer2d_texts_update	compiler	33	675
 game/game_3A63C0	script_op_4243C0_12	colour		676
 game/game_2AFC10	func_002B0A10	slot		677
 game/game_33D360	image2d_rect_transform	colour		678
-game/game_300F70	func_00305EC0	compiler	11	679
+game/game_300F70	battle_obj_init	compiler	11	679
 game/game_3A63C0	script_op_4243C0_10	compiler	33	680
 game/game_3A63C0	script_op_4243C0_65	type		681
-game/game_300F70	func_00305FD0	slot		682
+game/game_300F70	battle_obj_delete	slot		682
 game/game_33D360	image2d_free	compiler	3	683
 game/game_3A63C0	script_op_4243C0_66	sched		684
 game/game_2C3500	script_op_entry_set_alpha	compiler	20	685
@@ -704,8 +704,8 @@ game/game_2B7750	heap_insert_slot	compiler	4	715
 game/game_2A7270	func_002AA630	struct		716
 game/game_38C400	func_00393A40	stack		717
 game/game_2E7D50	script_op_415F80_28	compiler	3	718
-game/game_300F70	func_003060A0	colour		719
-game/game_300F70	func_00306210	slot		720
+game/game_300F70	battle_obj_show	colour		719
+game/game_300F70	battle_obj_clear_texts	slot		720
 game/game_33D360	image2d_update_pose	type		721
 game/game_2A7270	game_systems_update	colour		722
 game/game_3B8680	file_queue_take_loaded	struct		723
@@ -788,7 +788,7 @@ game/game_385700	script_op_459650_8	slot		800
 game/game_312140	node_visit_tree_with_matrix	sched		801
 game/game_373860	anim2d_link_insts	compiler	10	802
 game/game_2E7D50	script_op_415F10_13	compiler	24	803
-game/game_300F70	func_00302C70	colour		804
+game/game_300F70	snd_cmd_voice_set_volume	colour		804
 game/game_2D2310	script_op_4157B0_20	stack		805
 game/game_3AC190	script_op_4243C0_77	type		806
 game/game_385700	script_op_4594B0_33	stack		807
@@ -798,7 +798,7 @@ game/game_38C400	battle_effect_defeats_any	compiler	33	810
 game/game_385700	script_op_4594B0_43	stack		811
 game/game_33D360	colornode_list_changed	compiler	17	812
 game/game_33D360	texture_free_clut_handles	compiler	3	813
-game/game_300F70	func_00306490	slot		814
+game/game_300F70	battle_obj_update	slot		814
 game/game_312140	attrlist_find_type_inherited	compiler	17	815
 game/game_3239B0	func_0032B020	compiler	19	816
 game/game_2AFC10	func_002B1080	colour		817
@@ -847,9 +847,9 @@ game/game_317E20	layer2d_model_release	struct		864
 game/game_317E20	layer2d_model_delete	struct		865
 game/game_2E7D50	func_002F57F0	struct		866
 game/game_2E7D50	script_op_msg_load_files	struct		867
-game/game_300F70	func_00306430	struct		868
-game/game_300F70	func_003059B0	struct		869
-game/game_300F70	func_00309B60	struct		870
+game/game_300F70	battle_obj_free_units	struct		868
+game/game_300F70	layer2d_text_set_active	struct		869
+game/game_300F70	battle_obj_set_layer	struct		870
 game/game_2C3500	script_op_stage	struct		871
 game/game_2A7270	pad_on_button_down,pad_on_button_up	struct		872
 game/game_33D360, game/game_373860	func_00340270,anim2d_mgr_find_id	struct		873

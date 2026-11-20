@@ -691,17 +691,17 @@ void func_002B6000(void *start, void *end);
 void func_002B4E30(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
 s32 func_002B6100(void *start, void *end, s32 arg2, f32 time);
 void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
-void func_003060A0(UnkBattleObj *obj, s32 arg1);
-void func_003061A0(UnkBattleObj *obj, s32 x, s32 y, s32 arg3, s32 arg4);
-void func_00306210(UnkBattleObj *obj);
-void func_00306350(UnkBattleObj *obj);
+void battle_obj_show(UnkBattleObj *obj, s32 arg1);
+void battle_obj_move_to(UnkBattleObj *obj, s32 x, s32 y, s32 arg3, s32 arg4);
+void battle_obj_clear_texts(UnkBattleObj *obj);
+void battle_obj_load_msg(UnkBattleObj *obj);
 void func_00349500(MsgBuf *text, MsgBuf *text2, s32 arg2);
 }
 
 static inline void UnkPanel_close(UnkBattleObj *obj) {
-    func_00306210(obj);
+    battle_obj_clear_texts(obj);
     func_00349500(g_battle_mgr->texts[1], g_battle_mgr->texts2[1], 0);
-    func_00306350(obj);
+    battle_obj_load_msg(obj);
     obj->flags |= 2;
 }
 s32 script_op_4594B0_6(void) {
@@ -720,11 +720,11 @@ s32 script_op_4594B0_6(void) {
         }
         if (icon != NULL) {
             if (owner) {
-                func_003061A0(icon, 0x242, 0x48, 0, 0);
+                battle_obj_move_to(icon, 0x242, 0x48, 0, 0);
             } else {
-                func_003061A0(icon, 0x14A, 0x48, 0, 0);
+                battle_obj_move_to(icon, 0x14A, 0x48, 0, 0);
             }
-            func_003060A0(icon, 1);
+            battle_obj_show(icon, 1);
         }
         snd_channel_play_scaled(5, 0x40, 0, 120.0f);
         {
@@ -817,11 +817,11 @@ s32 script_op_4594B0_10(void) {
         }
         if (icon != NULL) {
             if (side) {
-                func_003061A0(icon, 0x1FA, 0x48, 0, 0);
+                battle_obj_move_to(icon, 0x1FA, 0x48, 0, 0);
             } else {
-                func_003061A0(icon, 0x102, 0x48, 0, 0);
+                battle_obj_move_to(icon, 0x102, 0x48, 0, 0);
             }
-            func_003060A0(icon, 1);
+            battle_obj_show(icon, 1);
         }
         snd_channel_play_scaled(5, 0x40, 0, 120.0f);
         s16 sum = D_004906A8[side].unk00 + D_004906AC[side].gain;
