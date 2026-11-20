@@ -687,6 +687,15 @@ s32 script_op_nop_417200_108(void) {
     return 1;
 }
 
+/* Message text (entry 109 of the 0x417200 table): op[0] rows of a five-row menu with a highlight
+ * that fades in and out. The row list is D_00416D28 (0, -, -, 1, 2: rows 1 and 2 hidden) when the
+ * two-bit game flag 0x445 is 1, else D_00416D20 (0-4); 0xFF rows are skipped.
+ * - Each row writes three glyphs in the side's colours (0x16/0x15, 6/7, 8/9 for g_battle_player
+ *   0/1) between msg_buf_put_u16 codes that say how it is lit: the cursor's row D_004934EA gets
+ *   0x264/0x268 the first time and 0x266 while it stays, a row that was lit gets 0x265/0x269
+ *   once, the others 0xFFF0/0x26A. The lit state of row r is the byte D_004934E5[r].
+ * - Then the side's cursor glyph (4 or 5) at y = cursor * 0x30 + 0x84, and the script position
+ *   moves past op[0]. Which screen's menu this is (the flag 0x445 stage) is open. */
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003569F0);
 
 /* The two colour glyphs of player vars.side (g_element_glyph and D_00424260 of its byte 0x39), then its
