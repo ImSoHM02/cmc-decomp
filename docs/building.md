@@ -517,6 +517,33 @@ Rerun it after a merge that changes names or comments, as with `tools/fnindex.py
 are gone are deleted. `--alchemy` adds the Alchemy units (about 3 MB more, mostly uncommented
 library functions; not committed by default), and `--out DIR` writes somewhere else.
 
+## Prose check
+
+`tools/proselint.py` reads the comments of `src/` and `include/` and the Markdown of `docs/` and
+reports lines that break the writing rules for readers. zlib and libpng keep their upstream
+comments and are skipped, as are the logs (`docs/matching-log.md`, `docs/hard-functions-done.md`,
+`docs/renamed-symbols.md`, `docs/function-index.md`) and the generated `docs/units/`:
+
+```
+python tools/proselint.py                  # everything
+python tools/proselint.py src/game/game_3D3290.c docs/game-engine.md
+python tools/proselint.py --list           # the checks and their measured precision
+python tools/proselint.py --count          # hits per check
+python tools/proselint.py --check restates-name,stale-name
+```
+
+Each hit prints as `FILE:LINE: id: text`, and the exit code is 1 when there is one. The checks:
+`restates-name` (a function comment that only repeats the function's name), `stale-name` (a
+`func_`/`D_` name that `docs/renamed-symbols.md` has replaced; `docs/proposed-names.md` and the
+rulings keep old names on purpose and are not read for it), `empty-todo` (a TODO or FIXME with
+nothing to do), `bold-lead` (a list whose every item opens with a bold label), `name-the` ("Foo,
+the bar" titles), `not-x` (a heading built on ", not X", or "not just X but Y"), `canned-heading`,
+`tagline`, `self-ref` (text about the page itself), `filler`, `serves-as`, `intensifier` and
+`triad` (the common signs in Wikipedia's "Signs of AI writing" that apply to technical prose).
+The patterns are narrow, so a hit usually needs rewriting; the plain ", not X" of technical text
+("advances the pointer, not the offset") is not reported. Rewrite a hit in plain, specific words
+(comments only in sources; the build stays byte-identical), or leave it when the wording is right.
+
 ## Struct views of one object
 
 Each game unit was matched on its own and declared its own partial "view" of the structs it
