@@ -104,6 +104,8 @@ extern SndState g_snd;
 extern u16 D_0049D6B8;
 extern s32 D_004FD950[16];
 extern s32 D_004FD8D0[16];
+/* snd_channel_stop's RPC 0x04180000 command (0x40 bytes, after D_004FD8D0). */
+extern s32 D_004FD910[16];
 extern s32 D_0049C034[];
 extern s32 D_00441470[];
 extern u32 g_snd_load_count;
@@ -158,7 +160,7 @@ s32 func_002FD1B0(void); s32 snd_voice_song_fill(SndSong *song); s32 func_002FD8
 s32 snd_init(void);   
 
 void snd_voice_songs_stop(void); s32 snd_sound_play(void); 
-s32 snd_channel_stop(void); 
+void snd_channel_stop(s32 sound, u16 time);
 s32 func_002FF750(s32 sound, u8 time, u8 volume, u8 pan, u16 delay, u16 handle);
 
 s32 snd_voice_count_queued(void); s32 func_002FFC60(void); 
@@ -984,7 +986,39 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_channel_play);
 
 /* Stops the sound on the channel that holds sound: a time of 0xFFFF stops it at once (RPC
  * 0x04180000 word 0 = 2), any other time fades it out (word 0 = 1). */
+#ifdef NON_MATCHING
+void snd_channel_stop(s32 sound, u16 time) {
+    u16 id;
+    s32 i;
+    u8 lo;
+
+    id = sound >> 8;
+    lo = sound;
+    for (i = 0; i < 5; i++) {
+        if ((id | 0x8000) == g_snd.channelSounds[i]) {
+            if (time == 0xFFFF) {
+                D_004FD910[0] = 2;
+                D_004FD910[8] = i + 6;
+                D_004FD910[2] = 0x11223344;
+                while (sceSifCheckStatRpc(g_snd_rpc_client) != 0) {
+                }
+                sceSifCallRpc(g_snd_rpc_client, 0x04180000, 0, (void *)D_004FD910, 0x40, (void *)&g_snd_rpc_buffer, 0x40, NULL, NULL);
+            } else {
+                D_004FD910[0] = 1;
+                D_004FD910[8] = i + 6;
+                D_004FD910[2] = time + 0x11223344;
+                D_004FD910[1] = lo;
+                while (sceSifCheckStatRpc(g_snd_rpc_client) != 0) {
+                }
+                sceSifCallRpc(g_snd_rpc_client, 0x04180000, 0, (void *)D_004FD910, 0x40, (void *)&g_snd_rpc_buffer, 0x40, NULL, NULL);
+            }
+            return;
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_channel_stop);
+#endif
 
 /* Stops at once the sound of every channel that holds one (RPC 0x04180000, word 0 = 2). */
 void snd_channel_stop_all(void) {
