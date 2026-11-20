@@ -623,17 +623,16 @@ No callers and no table lists it (unused, or reached through a computed address)
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.5 The game's Alchemy classes (module file `game_340C20`; game2)](../game-engine.md#35-the-games-alchemy-classes-module-file-game_340c20-game2)
-- [3.16 The 2D layer, memory pools and image loading (lane game11; `src/game/game_317E20.c`)](../game-engine.md#316-the-2d-layer-memory-pools-and-image-loading-lane-game11-srcgamegame_317e20c)
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92)
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries)
+- [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images)
 
 Other sections that name its functions (most functions first):
 
-- [3.12 The stage: clips, entries and links (`game_2AB7A0`; game8)](../game-engine.md#312-the-stage-clips-entries-and-links-game_2ab7a0-game8): 39 functions
-- [3.1 Event scripts](../game-engine.md#31-event-scripts): 12 functions
-- [3.4 Input, objects and helpers (addresses for later lanes)](../game-engine.md#34-input-objects-and-helpers-addresses-for-later-lanes): 3 functions
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 2 functions
-- [3.2 Game flags](../game-engine.md#32-game-flags): 1 function
-- [3.11 Board actors, tracks and clips (`game_32B1C0`, `game_32E630`; game5)](../game-engine.md#311-board-actors-tracks-and-clips-game_32b1c0-game_32e630-game5): 1 function
-- [6.1 Lights and the sound front end (game24)](../game-engine.md#61-lights-and-the-sound-front-end-game24): 1 function
-- [11. Notes from the script handlers and camera animation (game23b)](../game-engine.md#11-notes-from-the-script-handlers-and-camera-animation-game23b): 1 function
+- [13.1 Archives, file requests and memory files](../game-engine.md#131-archives-file-requests-and-memory-files): 8 functions
+- [7.1 Actors](../game-engine.md#71-actors): 6 functions
+- [7.4 The board](../game-engine.md#74-the-board): 6 functions
+- [3.1 Start-up and the main loop](../game-engine.md#31-start-up-and-the-main-loop): 4 functions
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 4 functions
+- [7.2 Tracks and clips](../game-engine.md#72-tracks-and-clips): 2 functions
+- [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers): 1 function
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function

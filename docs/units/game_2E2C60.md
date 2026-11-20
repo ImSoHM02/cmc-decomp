@@ -556,9 +556,5 @@ Listed in `g_script_ops`. Calls in other units [`flag_test`](game_317E20.md#flag
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-
-Other sections that name its functions (most functions first):
-
-- [3.11 Board actors, tracks and clips (`game_32B1C0`, `game_32E630`; game5)](../game-engine.md#311-board-actors-tracks-and-clips-game_32b1c0-game_32e630-game5): 5 functions
-- [12. Attack block and battle sound (views1)](../game-engine.md#12-attack-block-and-battle-sound-views1): 3 functions
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
+- [5.2 The battle AI](../game-engine.md#52-the-battle-ai)

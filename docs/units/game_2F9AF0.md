@@ -536,9 +536,12 @@ Listed in `jtbl_004162D0`. Calls in other units [`scene_objects_delete`](game_2A
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
+- [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen)
 
 Other sections that name its functions (most functions first):
 
-- [7. The original's bugs and quirks](../game-engine.md#7-the-originals-bugs-and-quirks): 1 function
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92): 1 function
+- [4.1 The interpreter](../game-engine.md#41-the-interpreter): 14 functions
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 12 functions
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 3 functions
+- [12. Sound and movies](../game-engine.md#12-sound-and-movies): 1 function
+- [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function

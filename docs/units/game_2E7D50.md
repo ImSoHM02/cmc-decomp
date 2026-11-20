@@ -706,13 +706,15 @@ Listed in `g_script_ops`.
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [3.13 Memory card manager (lane game7; `src/game/game_3D3290.c`, 0x3D3290-0x3D4F40)](../game-engine.md#313-memory-card-manager-lane-game7-srcgamegame_3d3290c-0x3d3290-0x3d4f40)
-- [3.17 Messages and text windows (lane game14; `src/game/game_30A050.c`)](../game-engine.md#317-messages-and-text-windows-lane-game14-srcgamegame_30a050c)
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92)
+- [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers)
+- [4.1 The interpreter](../game-engine.md#41-the-interpreter)
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers)
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
+- [7.1 Actors](../game-engine.md#71-actors)
+- [7.4 The board](../game-engine.md#74-the-board)
+- [13.2 The memory card manager](../game-engine.md#132-the-memory-card-manager)
 
 Other sections that name its functions (most functions first):
 
-- [12. Attack block and battle sound (views1)](../game-engine.md#12-attack-block-and-battle-sound-views1): 7 functions
-- [3.18 Vertex writers, attributes and node helpers (lane game14; `src/game/game_312140.c`)](../game-engine.md#318-vertex-writers-attributes-and-node-helpers-lane-game14-srcgamegame_312140c): 3 functions
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 1 function
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 2 functions
+- [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 1 function

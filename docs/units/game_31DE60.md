@@ -619,15 +619,15 @@ Called from 1 function in other units (game_2A7270). Calls [`scene_set_blend_mod
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.16 The 2D layer, memory pools and image loading (lane game11; `src/game/game_317E20.c`)](../game-engine.md#316-the-2d-layer-memory-pools-and-image-loading-lane-game11-srcgamegame_317e20c)
-- [6.1 Lights and the sound front end (game24)](../game-engine.md#61-lights-and-the-sound-front-end-game24)
+- [9.2 Screen lights and fades](../game-engine.md#92-screen-lights-and-fades)
+- [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images)
 
 Other sections that name its functions (most functions first):
 
-- [3.14 Scene renderer, lights and units (lane game10; `src/game/game_31DE60.c`)](../game-engine.md#314-scene-renderer-lights-and-units-lane-game10-srcgamegame_31de60c): 49 functions
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 2 functions
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92): 2 functions
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 29 functions
+- [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 3 functions
+- [7.4 The board](../game-engine.md#74-the-board): 2 functions
+- [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 2 functions
+- [10.3 The image bank](../game-engine.md#103-the-image-bank): 2 functions
 - [2.9 Scene graph and traversal slots (`alchemy_1DDC30`, lane alch9)](../game-engine.md#29-scene-graph-and-traversal-slots-alchemy_1ddc30-lane-alch9): 1 function
-- [3.1 Event scripts](../game-engine.md#31-event-scripts): 1 function
-- [3.5 The game's Alchemy classes (module file `game_340C20`; game2)](../game-engine.md#35-the-games-alchemy-classes-module-file-game_340c20-game2): 1 function
-- [9.1 Turn-flow opcodes and file queues (`game_37E970`, `game_3B8680`, lane game27)](../game-engine.md#91-turn-flow-opcodes-and-file-queues-game_37e970-game_3b8680-lane-game27): 1 function
+- [10.2 2D animations](../game-engine.md#102-2d-animations): 1 function

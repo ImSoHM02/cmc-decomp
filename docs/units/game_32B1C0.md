@@ -383,13 +383,13 @@ Called by [`actor_init`](#actor_init). Calls in other units `func_001D9A20` (Alc
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.11 Board actors, tracks and clips (`game_32B1C0`, `game_32E630`; game5)](../game-engine.md#311-board-actors-tracks-and-clips-game_32b1c0-game_32e630-game5)
+- [7.1 Actors](../game-engine.md#71-actors)
 
 Other sections that name its functions (most functions first):
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts): 13 functions
-- [11. Notes from the script handlers and camera animation (game23b)](../game-engine.md#11-notes-from-the-script-handlers-and-camera-animation-game23b): 2 functions
-- [12. Attack block and battle sound (views1)](../game-engine.md#12-attack-block-and-battle-sound-views1): 2 functions
-- [3.10 Battle-screen packets (lane game6; `src/game/game_341B00.c`)](../game-engine.md#310-battle-screen-packets-lane-game6-srcgamegame_341b00c): 1 function
-- [9. Unused and leftover content](../game-engine.md#9-unused-and-leftover-content): 1 function
-- [9.1 Turn-flow opcodes and file queues (`game_37E970`, `game_3B8680`, lane game27)](../game-engine.md#91-turn-flow-opcodes-and-file-queues-game_37e970-game_3b8680-lane-game27): 1 function
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 11 functions
+- [5.2 The battle AI](../game-engine.md#52-the-battle-ai): 2 functions
+- [7.4 The board](../game-engine.md#74-the-board): 2 functions
+- [4.2 Script threads](../game-engine.md#42-script-threads): 1 function
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 1 function
+- [8. Cameras](../game-engine.md#8-cameras): 1 function

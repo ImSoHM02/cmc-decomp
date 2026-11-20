@@ -501,11 +501,12 @@ Listed in `jtbl_004243C0`. Calls in other units [`stage_entry_create`](game_2AB7
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [9. Unused and leftover content](../game-engine.md#9-unused-and-leftover-content)
+- [3.2 Pads, keyboard and pointer](../game-engine.md#32-pads-keyboard-and-pointer)
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop)
 
 Other sections that name its functions (most functions first):
 
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 3 functions
-- [7. The original's bugs and quirks](../game-engine.md#7-the-originals-bugs-and-quirks): 1 function
-- [10. Card parts and the deck screen (game25b)](../game-engine.md#10-card-parts-and-the-deck-screen-game25b): 1 function
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 3 functions
+- [7.4 The board](../game-engine.md#74-the-board): 3 functions
+- [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 1 function
+- [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function

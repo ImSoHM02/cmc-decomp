@@ -608,16 +608,18 @@ Called from 1 function in other units (game_33D360). Calls in other units `func_
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.11 Board actors, tracks and clips (`game_32B1C0`, `game_32E630`; game5)](../game-engine.md#311-board-actors-tracks-and-clips-game_32b1c0-game_32e630-game5)
-- [13. Manager objects, clip waits and texture bindings (game92)](../game-engine.md#13-manager-objects-clip-waits-and-texture-bindings-game92)
+- [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers)
+- [7.1 Actors](../game-engine.md#71-actors)
+- [7.2 Tracks and clips](../game-engine.md#72-tracks-and-clips)
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries)
+- [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets)
+- [10.3 The image bank](../game-engine.md#103-the-image-bank)
 
 Other sections that name its functions (most functions first):
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts): 11 functions
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c): 9 functions
-- [3.12 The stage: clips, entries and links (`game_2AB7A0`; game8)](../game-engine.md#312-the-stage-clips-entries-and-links-game_2ab7a0-game8): 8 functions
-- [3.4 Input, objects and helpers (addresses for later lanes)](../game-engine.md#34-input-objects-and-helpers-addresses-for-later-lanes): 5 functions
+- [7.4 The board](../game-engine.md#74-the-board): 6 functions
+- [13.1 Archives, file requests and memory files](../game-engine.md#131-archives-file-requests-and-memory-files): 4 functions
+- [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images): 3 functions
 - [2.9 Scene graph and traversal slots (`alchemy_1DDC30`, lane alch9)](../game-engine.md#29-scene-graph-and-traversal-slots-alchemy_1ddc30-lane-alch9): 2 functions
-- [3.18 Vertex writers, attributes and node helpers (lane game14; `src/game/game_312140.c`)](../game-engine.md#318-vertex-writers-attributes-and-node-helpers-lane-game14-srcgamegame_312140c): 2 functions
-- [3.2 Game flags](../game-engine.md#32-game-flags): 1 function
-- [3.3 Animated values](../game-engine.md#33-animated-values): 1 function
+- [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers): 2 functions
+- [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 1 function

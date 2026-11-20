@@ -478,6 +478,5 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_node_copy`](game_2B2C00
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [3.7 2D animations, instances and keys](../game-engine.md#37-2d-animations-instances-and-keys)
-- [11. Notes from the script handlers and camera animation (game23b)](../game-engine.md#11-notes-from-the-script-handlers-and-camera-animation-game23b)
+- [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images)
+- [10.2 2D animations](../game-engine.md#102-2d-animations)

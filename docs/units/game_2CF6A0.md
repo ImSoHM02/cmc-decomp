@@ -476,8 +476,8 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_change_owner`](game_32B1
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
+- [7.1 Actors](../game-engine.md#71-actors)
 
 Other sections that name its functions (most functions first):
 
-- [7. The original's bugs and quirks](../game-engine.md#7-the-originals-bugs-and-quirks): 6 functions
+- [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 6 functions

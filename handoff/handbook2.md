@@ -1,0 +1,8 @@
+# handbook2: the handbook by subsystem
+
+- `docs/game-engine.md` now has one chapter per part of the game (3 start-up and input, 4 event scripts and threads, 5 battle flow and AI, 6 cards and the shop, 7 board, actors and the stage, 8 cameras, 9 scene rendering, 10 the 2D layer and animations, 11 messages, 12 sound and movies, 13 memory card and files, 14 the game's Alchemy classes), each opening with a short summary. Engine sections 2.1-2.10 are unchanged; Alchemy notes that had landed in game sections are in 2.11-2.13. Quirks are 15, unused content 16, compiler facts 17.
+- New facts go under their subsystem's section; the headings are stable from commit 88d08a77.
+- Section 18 maps the old numbers (3.1-3.18, 4-13) to the new ones. Source comments, `config/renames.tsv`, `docs/proposed-names.md`, `docs/function-index.md` and `docs/contributing.md` ("handbook section 7", now 15) still cite old numbers.
+- Corrections folded in (lane tags kept): the 2D animation lines that game4 wrote as a sound system (read17), the script threads that game16 called event windows (read22, read24). Merges: 536 into 650 (actor constructors), 580 into 779 (`g_layer2d_texts`), by old line number.
+- Scripts (gitignored): `build/handbook2/restructure.py` (old file + `plan.md` + `edits.txt` to the new file), `check_facts.py` (every old fact line placed, merged or corrected), `check_links.py` (handbook anchors in docs resolve).
+- Open: `g_cam_anims` is described four times in 8 (game4, game17, game23) with 17 vs 16 slots from 0x08; one reading should settle it. The units README subsystem table in `tools/unitdoc.py` could take the chapter names.

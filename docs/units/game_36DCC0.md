@@ -180,6 +180,4 @@ No callers and no table lists it (unused, or reached through a computed address)
 
 Other sections that name its functions (most functions first):
 
-- [3.6 Camera states](../game-engine.md#36-camera-states): 10 functions
-- [3.1 Event scripts](../game-engine.md#31-event-scripts): 2 functions
-- [3.7 2D animations, instances and keys](../game-engine.md#37-2d-animations-instances-and-keys): 1 function
+- [8. Cameras](../game-engine.md#8-cameras): 11 functions

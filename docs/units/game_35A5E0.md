@@ -512,13 +512,14 @@ Called by [`func_0035B070`](#func_0035b070). Called from 2 functions in other un
 
 Sections of `docs/game-engine.md` that name the unit:
 
-- [3.1 Event scripts](../game-engine.md#31-event-scripts)
-- [3.15 The board (lane game9; `src/game/game_35A5E0.c`)](../game-engine.md#315-the-board-lane-game9-srcgamegame_35a5e0c)
-- [9.1 Turn-flow opcodes and file queues (`game_37E970`, `game_3B8680`, lane game27)](../game-engine.md#91-turn-flow-opcodes-and-file-queues-game_37e970-game_3b8680-lane-game27)
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
+- [7.4 The board](../game-engine.md#74-the-board)
+- [12. Sound and movies](../game-engine.md#12-sound-and-movies)
 
 Other sections that name its functions (most functions first):
 
-- [12. Attack block and battle sound (views1)](../game-engine.md#12-attack-block-and-battle-sound-views1): 2 functions
-- [3.6 Camera states](../game-engine.md#36-camera-states): 1 function
-- [3.11 Board actors, tracks and clips (`game_32B1C0`, `game_32E630`; game5)](../game-engine.md#311-board-actors-tracks-and-clips-game_32b1c0-game_32e630-game5): 1 function
-- [7. The original's bugs and quirks](../game-engine.md#7-the-originals-bugs-and-quirks): 1 function
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 3 functions
+- [5.2 The battle AI](../game-engine.md#52-the-battle-ai): 1 function
+- [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 1 function
+- [8. Cameras](../game-engine.md#8-cameras): 1 function
+- [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function
