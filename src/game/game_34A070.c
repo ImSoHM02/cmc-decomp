@@ -839,6 +839,15 @@ s32 script_op_level_up_stats(MsgBuf *pkt) {
     return 1;
 }
 
+/* Battle-screen command (entry 54 of the table at 0x417200) that writes the level-up points
+ * editor's three rows (g_point_alloc, edited by script_op_points_edit) into the text stream and
+ * returns 1. It starts with the points left (+0x10, msg_buf_put_number with 3 digits). Each row
+ * is a run of glyph codes, highlighted (0x16 0x23 0x25 ... 3 n 4) for the row whose number is in
+ * the halfword at +0x0E and plain (0xF0 0x24 0x26 ...) for the others, then bar lengths
+ * (msg_buf_put_u16) and numbers of a base plus the spent points: the first row starts from
+ * +0x04 plus 400, checked against 1000; the second is +0x0A plus +0x02 against 400; the third
+ * +0x08 plus +0x00 against 999. Which stat each row raises and the rest of the first row are
+ * not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034E800);
 
 s32 script_op_nop_417200_55(void) {
