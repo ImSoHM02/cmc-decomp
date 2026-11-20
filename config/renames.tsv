@@ -3530,3 +3530,42 @@ func_00353000	script_op_money_after_pay	function	read32	five digits of players[0
 func_00353B10	script_op_money_after_receive	function	read32	five digits of players[0].money + menu.amount
 func_00351B60	script_op_menu_cursor_pos	function	read32	x, y of side D_005051CC's entry of menu D_005051C0 on a four-wide grid (0x78 spacing)
 func_00351BF0	script_op_menu_column_pos	function	read32	x of column D_005051CD (0xF4 + 0x98n), y 0x8C
+# read34, 2026-11-20 (game_3AC190: four sub-opcode tables of event-script opcodes: scripted hits and their waits, the board's hit areas, the board camera, the experience award; plus the ray probe)
+func_003AD4E0	script_op_scripted_hit	function	read34	dispatcher of jtbl_00424590 by g_script_subop; its handlers keep the wait entries D_005053B0 and run hits from a stack actor (id + 0x12D)
+script_op_424590_0	script_op_hit_waits_clear	function	read34	clears flags and word 0xC of the 32 entries of D_005053B0 and both side bits of D_005055B2
+script_op_424590_1	script_op_hit_wait_add	function	read34	first free entry of D_005053B0 gets bit 0 and the code pointer op + s16 operand; sets bit 0 of D_005055B0
+script_op_424590_2	script_op_hit_waits_join	function	read34	0x80 (wait) while a used entry lacks bit 1; then clears D_005055B0 and returns 0x81
+script_op_424590_3	script_op_hit_waits_run	function	read34	for each used entry not yet run (bit 3) hits the live actor on its cell with stack actor id + 0x12D; first hit becomes the target
+script_op_424590_4	script_op_hit_waits_mark	function	read34	adds an entry (bits 0-2, cell, op[0] id) for each live actor whose element bit is in op[1] standing on a cell with id op[2..3]
+script_op_424590_5	script_op_hit_side_jump	function	read34	jumps by the s16 operand (returns 0x81) when D_005055B2's side bit op[2] is set (2: both)
+script_op_424590_6	script_op_target_turn	function	read34	sets g_attack.target's rotation z to D_004245F0[g_script_step] degrees, one step a call over six steps (0x80 until step 5)
+script_op_424590_7	script_op_selected_hit	function	read34	hits the selected actor D_00503230.selected with stack actor op[0] + 0x12D; on damage it becomes the target (handbook 3.1)
+D_005053B0	g_hit_waits	data	read34	32 0x10-byte entries (flags, id, cell x/z, code pointer) of the scripted-hit opcodes
+D_005055B0	g_hit_waits_active	data	read34	bit 0 set by script_op_424590_1/_4 when an entry is added, cleared by script_op_424590_2
+D_005055B2	g_hit_sides	data	read34	bit 0 when a scripted hit struck a side-0 actor, bit 1 for side 1 (script_op_424590_3, tested by _5)
+D_004245F0	g_target_turn_angles	data	read34	six angles in degrees that script_op_424590_6 sets one by one
+func_003ADFA0	script_op_hit_area	function	read34	dispatcher of jtbl_00424610 by g_script_subop; every handler works on the area list D_005055B8
+D_005055B8	g_hit_areas	data	read34	0x108-byte list of board areas (rect bytes 0x10-0x13); func_00328830 (game_3239B0) sets 0x104 to the area under the cursor
+script_op_424610_0	script_op_hit_areas_init	function	read34	op[0] set: new 0x108-byte list through hit_area_clear into D_005055B8; else func_003A4B30(list, 1)
+script_op_424610_3	script_op_hit_area_jump_value	function	read34	jumps to op[3..4] when the current area's 0x04 equals op[1..2] (mode 0) or 0x04 * 100 / 0x06 is below (1) or above (2) it
+script_op_424610_4	script_op_hit_area_mask_actors	function	read34	actor_mask_rect on g_actor_set.mask over the current area grown by op[0] cells, clamped to the board
+script_op_424610_7	script_op_hit_area_delete	function	read34	deletes the current area (func_003A4780, its deleting destructor) and clears the slot; op[0] set also calls func_00338EA0(entry, 0)
+script_op_424610_8	script_op_hit_area_select	function	read34	sets the list's current index from func_003A4E30 (mode 0), func_003A4EA0 (1) or op[1] itself (2)
+script_op_424610_10	script_op_hit_area_move_stage_id	function	read34	moves every stage entry with id special_id_get(op[0..1]) to the centre of the current area (func_002B03F0)
+script_op_4243C0_75	script_op_move_stage_id_random_cell	function	read34	moves every stage entry with id special_id_get(op[0..1]) to a random board cell with flag 0x40 (handbook 3.1, gamefree4)
+script_op_4243C0_78	script_op_board_timers_step	function	read34	counts the board's 128 timers down or scans them for one at zero (handbook 3.15, gamefree13)
+D_00505620	g_board_timer_scan	data	read34	index of the timer script_op_4243C0_78 scans next (-1 after the count-down)
+func_003AF810	script_op_board_cam	function	read34	dispatcher of jtbl_00424640 by g_script_subop; its handlers save, zoom and restore the board camera (modes 11/12 at g_board 0x45)
+script_op_424640_0	script_op_board_cam_zoom	function	read34	in board camera modes 11/12 saves the camera (camera_node_copy), tilts it 10 degrees and sets distance 120/170 over 30 frames, sound 10, flag 0x10
+script_op_424640_2	script_op_board_cam_forget	function	read34	clears bit 0x10 of g_board_marker_flags, so script_op_cam_restore leaves the camera as it is
+script_op_424640_3	script_op_board_cam_mode_save	function	read34	copies the board camera mode (g_board 0x45) to 0x47
+script_op_424640_4	script_op_board_cam_mode_restore	function	read34	sets the board camera mode back from 0x47 and calls camera_set_state with it
+func_003B1040	script_op_exp	function	read34	dispatcher of jtbl_00424660 by g_script_subop; its handlers award and commit experience after an attack
+script_op_424660_0	script_op_attack_test_setup	function	read34	fakes an attack: attacker actor 0, target actor 1, hit with damage 10, both players' 0x1D/0x1E/0x20 = 50/100/1000; no caller but the table
+script_op_424660_1	script_op_exp_award	function	read34	handbook 3.1 (gamefresh18): pending experience for the attacker or target through actor_add_exp
+script_op_424660_2	script_op_exp_jump_if_none	function	read34	jumps by op[1..2] when the attacker, target or selected actor has no pending experience (0x15C) or is not live
+script_op_424660_3	script_op_exp_jump_if_below_100	function	read34	selects attacker or target by op[0], jumps by op[1..2] when its info exp is below 100
+script_op_424660_4	script_op_exp_commit	function	read34	adds the attacker's, target's or selected actor's pending experience (0x15C) to its info exp and clears it
+func_003B02E0	ray_probe_create	function	read34	game_init stores its 0xB0-byte object in D_00505628; it makes the igRay, igAABox, igIntersectTraversal and igProbe the probe uses
+func_003B0E10	ray_probe_cast	function	read34	fills D_00505628 with origin, direction and length, walks node through node_visit_tree_with_matrix and returns the hit byte (handbook 3.6)
+D_00505628	g_ray_probe	data	read34	the ray probe of func_003B02E0, filled and read by func_003B0E10
