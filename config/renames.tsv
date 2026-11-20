@@ -4927,3 +4927,28 @@ UnkLight	Image2D	type	fold12	the 0xA8 2D image object of include/game/image2d.h 
 UnkLightSlot	Image2DSlot	type	fold12	an Image2DBank slot (image2d.h; __dt__12UnkLightSlotFv), ruling fold11
 UnkRec33D	Image2DBankBase	type	fold12	the image2d bank base (items, usedBits, count; func_0033FF40 builds it, image2d_bank_find_free scans usedBits), ruling fold11
 bitset_init	image2d_bank_base_init	function	fold12	fills the Image2DBankBase (items, usedBits, count) for the bank; its only users are the image2d bank (game_33D360), ruling fold11
+# aread7, 2026-11-20
+vfunc120__19igPsx2VisualContextFb	setLightingEnabled__19igPsx2VisualContextFb	function	aread7	slot 0x120 (pure in igVisualContext) stores its bool in _bLightingEnabled, which getLightingEnabled (0x124) returns; counts a redundant set, forced off by D_0046EA18; C++ body
+vfunc1AC__19igPsx2VisualContextFb	setMaterialSpecularState__19igPsx2VisualContextFb	function	aread7	slot 0x1AC stores _materialSpecularState, which getMaterialSpecularState (0x1B0) returns, and passes it to func_0024E440; C++ body
+vfunc1B8__19igPsx2VisualContextFb	setNormalizeNormalsState__19igPsx2VisualContextFb	function	aread7	slot 0x1B8 stores _bNormalizeNormalsState, which getNormalizeNormalsState (0x1BC) returns; C++ body
+vfunc254__19igPsx2VisualContextFb	setBlendingEnabled__19igPsx2VisualContextFb	function	aread7	slot 0x254 stores _bBlendingEnabled, which getBlendingEnabled (0x258) returns; forced off by D_0046EA24; C++ body
+vfunc278__19igPsx2VisualContextFi	setStencilRefVal__19igPsx2VisualContextFi	function	aread7	slot 0x278 stores _stencilRefVal, which getStencilRefVal (0x27C) returns, and sends its low bit to ig_ps2_gs_set_datm; C++ body
+vfunc280__19igPsx2VisualContextF23IG_GFX_STENCIL_FUNCTION	setStencilFunc__19igPsx2VisualContextF23IG_GFX_STENCIL_FUNCTION	function	aread7	slot 0x280 stores _stencilFunc, which getStencilFunc (0x284) returns, switching PS2 state 4; C++ body
+vfunc2C8__19igPsx2VisualContextFf	setClearDepth__19igPsx2VisualContextFf	function	aread7	slot 0x2C8 stores _clearDepth, which getClearDepth (0x2CC) returns, and its GS value _uiClearDepth; C++ body
+vfunc340__19igPsx2VisualContextFb	setVertexBlendingEnabled__19igPsx2VisualContextFb	function	aread7	slot 0x340 stores _bVertexBlendingEnabled, which getVertexBlendingEnabled (0x344) returns; forced off by D_0046EA28; C++ body
+vfunc358__19igPsx2VisualContextFb	setAlphaEnable__19igPsx2VisualContextFb	function	aread7	slot 0x358 stores _alphaEnable, which getAlphaEnable (0x35C) returns; forced off by D_0046EA2C; C++ body
+vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION	setAlphaFunc__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION	function	aread7	slot 0x360 stores _alphaFunc, which getAlphaFunc (0x364) returns, then func_001BD2E0; C++ body
+vfunc368__19igPsx2VisualContextFf	setAlphaVal__19igPsx2VisualContextFf	function	aread7	slot 0x368 stores _alphaVal, which getAlphaVal (0x36C) returns, then func_001BD2E0; C++ body
+vfunc370__19igPsx2VisualContextFb	setClippingEnable__19igPsx2VisualContextFb	function	aread7	slot 0x370 stores _clippingEnable, which getClippingEnable (0x374) returns; forced off by D_0046EA30; C++ body
+vfunc380__19igPsx2VisualContextFUi	setShadingMode__19igPsx2VisualContextFUi	function	aread7	slot 0x380 stores _shadingMode, which getShadingMode (0x384) returns, switching PS2 state 0x11; C++ body
+vfunc388__19igPsx2VisualContextFb	setCullFaceEnable__19igPsx2VisualContextFb	function	aread7	slot 0x388 stores _cullFaceEnable, which getCullFaceEnable (0x38C) returns; forced off by D_0046EA34; C++ body
+vfunc390__19igPsx2VisualContextF21IG_GFX_CULL_FACE_MODE	setCullFaceMode__19igPsx2VisualContextF21IG_GFX_CULL_FACE_MODE	function	aread7	slot 0x390 stores _cullFaceMode, which getCullFaceMode (0x394) returns, swapping the PS2 cull state; C++ body
+vfunc398__19igPsx2VisualContextFb	setDepthTestEnable__19igPsx2VisualContextFb	function	aread7	slot 0x398 stores _depthTestEnable, which getDepthTestEnable (0x39C) returns; forced off by D_0046EA38; C++ body
+vfunc3A0__19igPsx2VisualContextFi	setDepthTestFunc__19igPsx2VisualContextFi	function	aread7	slot 0x3A0 stores _depthTestFunc, which getDepthTestFunc (0x3A4) returns, then func_001BD8A0; C++ body
+vfunc3A8__19igPsx2VisualContextFb	setDepthWrite__19igPsx2VisualContextFb	function	aread7	slot 0x3A8 stores _bDepthWrite, which getDepthWrite (0x3AC) returns, then func_001BD8A0; C++ body
+vfunc3B0__19igPsx2VisualContextFi	setRenderMode__19igPsx2VisualContextFi	function	aread7	slot 0x3B0 stores _renderMode, which getRenderMode (0x3B4) returns, and passes 2, 1 or 0 to func_0024D150; C++ body
+vfunc3B8__19igPsx2VisualContextFb	setFogEnable__19igPsx2VisualContextFb	function	aread7	slot 0x3B8 stores _fogEnable, which getFogEnable (0x3BC) returns; forced off by D_0046EA3C; C++ body
+vfunc3C0__19igPsx2VisualContextFf	setFogDensity__19igPsx2VisualContextFf	function	aread7	slot 0x3C0 stores _fogDensity, which getFogDensity (0x3C4) returns, then ig_ps2_fog_set_mode; C++ body
+vfunc3C8__19igPsx2VisualContextFUi	setFogMode__19igPsx2VisualContextFUi	function	aread7	slot 0x3C8 stores _fogMode, which getFogMode (0x3CC) returns, then ig_ps2_fog_set_mode; C++ body
+vfunc3D8__19igPsx2VisualContextFf	setFogNear__19igPsx2VisualContextFf	function	aread7	slot 0x3D8 stores _fogNear, which getFogNear (0x3DC) returns, then ig_ps2_fog_set_mode; C++ body
+vfunc3E0__19igPsx2VisualContextFf	setFogFar__19igPsx2VisualContextFf	function	aread7	slot 0x3E0 stores _fogFar, which getFogFar (0x3E4) returns, then ig_ps2_fog_set_mode; C++ body
