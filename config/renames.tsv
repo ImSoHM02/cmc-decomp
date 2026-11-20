@@ -3413,3 +3413,52 @@ func_002B7580	rand_init	function	read29	fills the 97-entry table rand_n draws fr
 D_0048FC60	g_rand_table	data	read29	97 15-bit values from rand_init, drawn by rand_n
 D_0048FD28	g_rand_index	data	read29	index of rand_n into g_rand_table (96 after rand_init)
 func_002B76D0	prev_power_of_two	function	read29	largest power of two not above n; the mirror of next_power_of_two
+# read30, 2026-11-20 (game_2D2310: actor, card-list and item-list opcodes of tables 4155F0 (77-82), 415750 and 4157B0 (0-25))
+script_op_4155F0_77	script_op_actor_move_local	function	read30	func_002B0600 moves actor op[1] by the s16 offset op[2..7] turned into its own frame (func_002AFEB0 matrix, func_001DD370), time op[8..9], mode op[10..13]
+script_op_4155F0_79	script_op_actor_turn	function	read30	func_0032D640 turns actor op[0] to op[1..2] / 1000 rad, relative to its entry's y angle unless op[3..4] is set (handbook game46)
+script_op_4155F0_81	script_op_actor_view_angle	function	read30	mode 2 stores 1000 * func_0032B480(actor, node op[2]) (the actor's heading seen from a camera node) wrapped to [0, 2pi) in g_script_vars[8]
+script_op_4155F0_82	script_op_actors_spawn_from_file	function	read30	loads file (kind, id) through func_002B17D0 and spawns actor base + n for each record n (stage_entry_create_data, actor_spawn)
+script_op_415750_4	script_op_actor_turn_by_pad	function	read30	turns the current actor to the next quarter turn left or right when buttons 0x480 or 0x820 are just pressed in D_00486652 (func_0032D640)
+script_op_415750_5	script_op_actor_copy_transform	function	read30	copies one of cur/prev/saved (op[1] high nibble) into another (low nibble) on each actor op[0] names
+script_op_415750_14	script_op_actor_save_transform	function	read30	copies g_selected_actor's cur transform to saved, clears unk1F8
+script_op_415750_16	script_op_actor_list_sort	function	read30	lists present actors (filters by op[0] bits) in a 32-byte script-vars buffer and qsorts it with comparator D_004157A8[op[1]] (handbook)
+func_002D51F0	actor_list_cmp_slot	function	read30	qsort comparator of D_004157A8: slot bytes ascending
+func_002D5220	actor_list_cmp_camera_distance	function	read30	qsort comparator of D_004157A8: 0xFF last, then actors by squared x/z distance to the current camera node
+script_op_415750_17	script_op_actor_list_next	function	read30	selects the next slot of script_op_actor_list_sort's buffer into g_selected_actor; jumps when the list ends
+script_op_415750_18	script_op_actor_list_end	function	read30	switches back from the list's script-vars buffer and resets it (script_vars_reset(3))
+script_op_415750_19	script_op_actor_select	function	read30	g_selected_actor = actor_resolve_code(op[0])
+script_op_415750_20	script_op_actor_select_find	function	read30	g_selected_actor = first actor of code op[0] (after the selected one when op[1] is set); jump entry 0 when found, 1 when not
+script_op_415750_21	script_op_slot_list_nearest	function	read30	walks D_004933B0 (reset, next into g_selected_actor) and sorts it by board Manhattan distance from an actor (handbook)
+script_op_4157B0_0	script_op_actor_clone	function	read30	creates an entry from actor op[5]'s model and spawns an actor on it with its card, attack index and pose (UnkActor_copyPose)
+script_op_4157B0_1	script_op_actor_select_next_other	function	read30	g_selected_actor = next shown actor that is not the current actor / attacker / target (by flags 0x49A, 0x481, 0x4A3); jump when none
+script_op_4157B0_2	script_op_cam_anim_from_actor	function	read30	cam_anim_set_clip of slot op[3] from a clip of actor op[0]'s entry list (random entry when op[4] < 0); op[4] 0 clears (cam_anim_clear_clips)
+script_op_4157B0_3	script_op_actor_effect	function	read30	actor_effect_add or actor_effect_remove on actor op[0] by op[4]
+script_op_4157B0_4	script_op_actor_entry_set_id	function	read30	gives id op[3] to a copy of an entry of actor op[0]'s list (or the entry itself under flag 0x4AC); off clears that id (stage_find_id)
+script_op_4157B0_7	script_op_actor_read_clip	function	read30	registers 0-2 = op[0], actor op[1]'s clip owner (actor_clip_owner), its side
+script_op_4157B0_8	script_op_actor_shake	function	read30	rolls actor op[0] through the six angles of D_004158A0 one per step (func_002B0870), vibrating the pad at step 0
+script_op_4157B0_9	script_op_actor_second_entry_show	function	read30	sets or clears actor flag 0x400 and shows or hides the entry at actor +0x204 (func_00338EA0), placed on the actor
+script_op_4157B0_12	script_op_card_list_sort	function	read30	lists the side's present cards in D_004933B0 and sorts slots 1.. by key D_004934ED through a stack actor (sort_add, sort_run)
+script_op_4157B0_13	script_op_card_list_pick	function	read30	sets the card of list entry D_004934D0.index on its actor (0x115 for the leaders) and makes it the current actor; registers 0-3
+script_op_4157B0_15	script_op_actor_card_reload	function	read30	resets actor op[1]'s card record bits, level and exp and re-applies the card (actor_set_card) in one of four modes op[0]
+script_op_4157B0_16	script_op_card_list_show	function	read30	actor_show of the slot at D_004933B0[D_004934D0.index]
+script_op_4157B0_17	script_op_jump_no_unplaced_cards	function	read30	jumps by op[0..1] when no present card of the side lacks a present actor
+script_op_4157B0_18	script_op_actor_read_card	function	read30	registers 0-3 = 1, the slot's card id (+0x200 for side 1), owner | 0x80, slot
+script_op_4157B0_19	script_op_item_list_sort	function	read30	as script_op_card_list_sort for the 50 g_battle_state.items
+script_op_4157B0_20	script_op_item_list_toggle	function	read30	selects or unselects the listed item (flag1) against the player's count and cost limits, with a jump per outcome
+script_op_4157B0_22	script_op_list_sort_key_step	function	read30	steps the list sort key D_004934ED up, down (wrapping 0-4) or resets it
+script_op_4157B0_23	script_op_actor_add_card_model	function	read30	card model entry (clip 0x160-0x166 by kind) chained after the actor's entry (handbook gamefresh23)
+script_op_4157B0_24	script_op_jump_no_items_selected	function	read30	jumps by op[0..1] when none of the 50 items has flag1
+script_op_4157B0_25	script_op_attack_pose_save	function	read30	op 0 saves attacker's and target's position, angles and scale in D_004937D0/D_00493830/D_00493800; otherwise restores them
+D_004157A8	g_actor_list_compare	data	read30	the two qsort comparators of script_op_actor_list_sort (func_002D51F0, func_002D5220)
+D_004158A0	g_actor_shake_angles	data	read30	six angles in degrees (-4, 3, -2, ...) script_op_actor_shake steps through
+D_00493678	g_spawn_file	data	read30	file data script_op_actors_spawn_from_file reads its records from (func_002B1EA0)
+D_00493680	g_spawn_index	data	read30	record index of script_op_actors_spawn_from_file
+D_00493688	g_spawn_entry	data	read30	stage entry index of the record script_op_actors_spawn_from_file is building
+D_004937C0	g_card_model_clip	data	read30	clip id script_op_actor_add_card_model picks
+D_004937C8	g_card_model_entry	data	read30	stage entry index script_op_actor_add_card_model creates
+D_004937D0	g_attack_saved_pos	data	read30	attacker and target positions saved by script_op_attack_pose_save
+D_00493800	g_attack_saved_scale	data	read30	attacker and target scales saved by script_op_attack_pose_save
+D_00493830	g_attack_saved_angles	data	read30	attacker and target angles saved by script_op_attack_pose_save
+UnkAngles@game_2D2310	ShakeAngles	type	read30	the six shake angles of g_actor_shake_angles
+UnkPair@game_2D2310	ActorListCompare	type	read30	the two comparators of g_actor_list_compare
+UnkShort3@game_2D2310	CellCoords	type	read30	board_cell_from_pos's output, a cell's x, z, y
