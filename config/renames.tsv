@@ -4784,3 +4784,5 @@ func_00335A00	stage_entry_delete	function	read51	StageEntry's deleting destructo
 script_op_4157B0_47	script_op_actors_fader	function	read51	fader_* on the entry fader (0x144) of each present actor op[1] names: op[0] 1 makes (0x70 bytes) and starts it with times op[2]/op[3], 0 deletes it, 2 starts, 3 clears its bit 0
 func_0032FEF0	gfx_attrs_make_transparent	function	read51	adds blend function, blend state, depth-write state and cull-face attributes to the list at 0xC and calls shaderbuf_set_transparent; caller func_00330480
 func_00330240	gfx_attrs_undo_transparent	function	read51	removes the igBlendStateAttr entries (attrlist_remove_type) and calls shaderbuf_restore_transparent; func_0032FEF0 undone, caller func_00330480
+# cdraft11, 2026-11-20
+func_003A3430	actor_markers_update_alpha	function	cdraft11	after func_003A2460: fades each marker entry (flag 0x200000, actor at 0x17C) to alpha 0 over 30 frames through func_0033A190 or stops it with stage_entry_stop; a flag-1 actor keeps its entry alpha
