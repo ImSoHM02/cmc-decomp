@@ -19,6 +19,7 @@ extern "C" s32 func_003937C0(UnkActor *actor, s32 id);
 extern "C" s32 func_00393950(UnkActor *actor, u16 id);
 extern "C" UnkBattleState *D_00493350[2];
 #include "game/card.h"
+#include "game/board.h"
 extern "C" u64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 flag_get_number(u16 first, u16 count);
@@ -61,23 +62,6 @@ typedef struct ScriptSave {
     /* 0x1D8 */ u8 *code;
     /* 0x1DC */ u16 depth;
 } ScriptSave;
-/* A board cell (view of board.h's BoardCell, 16 bytes). */
-typedef struct UnkCell2E7 {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ s8 height;
-    /* 0x0D */ char pad0D[3];
-} UnkCell2E7;
-typedef struct UnkBoard2E7 {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ u8 *grids[8]; /* width and height first */
-    /* 0x24 */ s32 gridIndex;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ UnkCell2E7 *cells;
-    /* 0x34 */ char pad34[0x10];
-    /* 0x44 */ u8 unk44;
-    /* 0x45 */ char pad45[0x93];
-    /* 0xD8 */ s32 slot; /* a stage entry slot (script_op_board_stage_rebuild) */
-} UnkBoard2E7;
 typedef struct UnkFlags122 {
     /* 0x000 */ char padF122[0x122];
     /* 0x122 */ u16 flags;
@@ -99,7 +83,6 @@ extern "C" {
 
 /* Handlers of func_002E8AE0, one per state. */
 extern s32 (*jtbl_00415F00[])(void);
-extern UnkBoard2E7 *g_board;
 
 s32 script_jump_switch(s32 n);
 /* The flag setters take an int here (signed compares, no truncation at the call). */
@@ -393,8 +376,8 @@ void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
 extern s32 D_0049B948;
 extern s32 D_0049B950;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-void board_grid_resize(u8 *size, s32 width, s32 height);
-void board_set_grid(struct UnkBoard2E7 *board, s32 size);
+void board_grid_resize(BoardGrid *size, s32 width, s32 height);
+void board_set_grid(Board *board, s32 size);
 }
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_5);
 
@@ -407,7 +390,7 @@ extern "C" s32 script_op_edit_board_size(void) {
     BattleObj *obj = g_battle_mgr->objs[0];
     UnkBattleSide *side = g_battle_mgr->sides[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
-    u8 *size = g_board->grids[g_board->gridIndex];
+    BoardGrid *size = g_board->grids[g_board->gridIndex];
     u8 changed = 0;
     s32 step;
     MsgBuf *text;
@@ -420,8 +403,8 @@ extern "C" s32 script_op_edit_board_size(void) {
         flags->flags = 0x50;
         flags->unk126 = 10;
         flags->unk128 = 4;
-        D_0049B948 = g_board->grids[g_board->gridIndex][0];
-        D_0049B950 = g_board->grids[g_board->gridIndex][1];
+        D_0049B948 = g_board->grids[g_board->gridIndex]->w;
+        D_0049B950 = g_board->grids[g_board->gridIndex]->h;
         g_script_data.step++;
     }
     case 1:
@@ -758,10 +741,10 @@ extern "C" s32 script_op_415F10_17(void) {
 /* Script opcode: replaces the board's stage entry (slot at 0xD8) with a new one built on
  * func_00361BA0's list for the board's size record. */
 extern "C" s32 script_op_board_stage_rebuild(void) {
-    stage_entry_stop(g_stage, g_board->slot);
-    g_board->slot = stage_entry_create_list(g_stage, -1, g_board->unk44, 0,
+    stage_entry_stop(g_stage, g_board->entrySlot);
+    g_board->entrySlot = stage_entry_create_list(g_stage, -1, g_board->unk44, 0,
                                      func_00361BA0(g_board->grids[0]));
-    actor_set_clip(g_stage->entries[g_board->slot], 0);
+    actor_set_clip(g_stage->entries[g_board->entrySlot], 0);
     return 1;
 }
 
@@ -783,7 +766,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_20);
  * the loop test above the loop and leaves a nop after it). */
 extern "C" s32 script_op_board_clear_heights(void) {
     s32 i;
-    for (i = 0; i < g_board->grids[g_board->gridIndex][0] * g_board->grids[g_board->gridIndex][1]; i++) {
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h; i++) {
         g_board->cells[i].height = 0;
     }
     return 1;
@@ -800,8 +783,6 @@ extern u8 D_004900B8[];
 extern u8 D_00490180[];
 extern u8 D_00490728[];
 extern u8 D_00490CE8[];
-extern u8 g_cell_bonus[];
-extern u8 g_side_bonus[];
 
 }
 extern "C" s32 func_002F1610(void);

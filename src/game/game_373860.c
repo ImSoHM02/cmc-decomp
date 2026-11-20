@@ -8,6 +8,7 @@
 #include "game/orient.h"
 #include "string.h"
 #include "game/layer2d.h"
+#include "game/board.h"
 extern "C" {
 void anim2d_key_array_grow(u32 ***keys, u32 *count, u32 newCount);
 }
@@ -33,15 +34,6 @@ typedef struct Anim2DRes {
     /* 0x7 */ u8 flags7;
     /* 0x8 */ char padRec8[8];
 } Anim2DRes;
-typedef struct UnkBoardSize373 {
-    /* 0x0 */ u8 width;
-} UnkBoardSize373;
-/* g_board (view): the current grid's width. */
-typedef struct UnkBoard373 {
-    /* 0x00 */ u32 flagsBoard;
-    /* 0x04 */ UnkBoardSize373 *grids[8];
-    /* 0x24 */ s32 gridIndex;
-} UnkBoard373;
 typedef struct UnkVec4f373 {
     f32 x, y, z, w;
 } UnkVec4f373;
@@ -182,11 +174,10 @@ typedef struct UnkVec3 {
 extern "C" {
 
 extern s32 g_file_queue;
-extern UnkBoard373 *g_board;
 
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 UnkShort3 func_00326BD0(f32 x, f32 z);
-void board_cell_pos(UnkVec3 *out, UnkBoard373 *board, s32 x, s32 y);
+void board_cell_pos(UnkVec3 *out, Board *board, s32 x, s32 y);
 UnkVec4f373 *func_002B0730(UnkTransform *pose);
 s32 anim2d_res_create_2d(Anim2DRes *rec, s32 a, s32 b);
 s32 anim2d_inst_compare_id(const void *a, const void *b);
@@ -1084,7 +1075,7 @@ void board_cell_from_pos(UnkShort3 *out, UnkVec3 *pos) {
 /* The board cell under the actor: x and z in tenths, row-major by the board's width. */
 extern "C" s32 actor_cell_index(UnkActor *actor) {
     return (s16)(actor->cur.pos.x / 10.0f)
-         + (s16)(actor->cur.pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->width;
+         + (s16)(actor->cur.pos.z / 10.0f) * g_board->grids[g_board->gridIndex]->w;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_373860", actor_cell_index);

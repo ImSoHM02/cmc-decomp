@@ -13,6 +13,7 @@
 #include <string.h>
 #include "alchemy/igAABox.h"
 #include "game/card.h"
+#include "game/board.h"
 
 /* The ray probe state at g_ray_probe. */
 typedef struct RayProbe {
@@ -75,44 +76,6 @@ typedef struct UnkPanelList {
     /* 0x104 */ s32 current; /* the area the cursor is on (func_00328830) or the script picked */
 } UnkPanelList;
 
-/* A board cell (0x10 bytes; view): flag 0x40 marks the cells script_op_move_stage_id_random_cell picks from. */
-typedef struct UnkBoardCell3AC {
-    /* 0x00 */ u16 id; /* script_op_hit_waits_mark */
-    /* 0x02 */ u16 flags;
-    /* 0x04 */ char pad04[8];
-    /* 0x0C */ s8 height;
-    /* 0x0D */ char pad0D[3];
-} UnkBoardCell3AC;
-
-/* An 8-byte timed record of the board (128 at 0xFE): script_op_board_timers_step counts them down and hands the
- * value of the first one at zero to the script. */
-typedef struct UnkBoardTimer {
-    /* 0x00 */ u8 used : 1;
-    /* 0x00 */ u8 unk0_1 : 7;
-    /* 0x01 */ u8 unk1_0 : 3;
-    /* 0x01 */ u8 count : 5;
-    /* 0x02 */ char pad02[2];
-    /* 0x04 */ u16 value;
-    /* 0x06 */ char pad06[2];
-} UnkBoardTimer;
-
-/* The board g_board (view; game_35A5E0 has the full one). */
-typedef struct BoardView {
-    /* 0x000 */ u32 flags;
-    /* 0x004 */ u8 *grids[8]; /* width and height first */
-    /* 0x024 */ s32 gridIndex;
-    /* 0x028 */ char pad28[8];
-    /* 0x030 */ struct UnkBoardCell3AC *cells; /* width * height of them, row by row */
-    /* 0x034 */ char pad34[0x11];
-    /* 0x045 */ u8 cameraMode;
-    /* 0x046 */ u8 nextCameraMode;
-    /* 0x047 */ u8 unk47;
-    /* 0x048 */ char pad48[0x98];
-    /* 0x0E0 */ s32 *entrySlots;
-    /* 0x0E4 */ char padE4[0x1A];
-    /* 0x0FE */ UnkBoardTimer timers[128];
-} BoardView;
-
 extern "C" {
 
 extern s32 (*jtbl_00424590[])(void);
@@ -121,7 +84,6 @@ extern s32 (*jtbl_00424640[])(void);
 
 extern u16 g_selected_actor;
 extern u8 g_board_marker_flags;
-extern BoardView *g_board;
 extern UnkPanelFlags g_hit_sides;
 extern UnkPanelList *g_hit_areas;
 
@@ -233,7 +195,7 @@ extern "C" s32 script_op_move_stage_id_random_cell(void) {
     s32 ys[50];
     s8 x;
     s8 y;
-    UnkBoardCell3AC *cell;
+    BoardCell *cell;
     s32 pick;
     f32 fx;
     f32 fz;
@@ -243,8 +205,8 @@ extern "C" s32 script_op_move_stage_id_random_cell(void) {
 
     func_00364820(g_current_actor, 1);
     cell = g_board->cells;
-    for (y = 0; y < g_board->grids[g_board->gridIndex][1] && count < 50; y++) {
-        for (x = 0; x < g_board->grids[g_board->gridIndex][0] && count < 50; x++) {
+    for (y = 0; y < g_board->grids[g_board->gridIndex]->h && count < 50; y++) {
+        for (x = 0; x < g_board->grids[g_board->gridIndex]->w && count < 50; x++) {
             if (cell->flags & 0x40) {
                 xs[count] = x;
                 ys[count] = y;
@@ -256,7 +218,7 @@ extern "C" s32 script_op_move_stage_id_random_cell(void) {
     pick = rand_n(count);
     fx = xs[pick] * 10 + 5;
     fz = ys[pick] * 10 + 5;
-    fy = 1.25f * g_board->cells[(s32)(fz / 10.0f) * g_board->grids[g_board->gridIndex][0] + (s32)(fx / 10.0f)].height;
+    fy = 1.25f * g_board->cells[(s32)(fz / 10.0f) * g_board->grids[g_board->gridIndex]->w + (s32)(fx / 10.0f)].height;
     id = special_id_get(raw);
 
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
@@ -361,7 +323,7 @@ extern "C" {
 extern s8 g_cell_bonus[][8];
 extern s8 g_side_bonus[];
 extern s32 g_board_timer_scan;
-void board_timer_step(BoardView *board, UnkBoardTimer *timer);
+void board_timer_step(Board *board, BoardTimer *timer);
 }
 /* Script opcode on the board's timers: with op[0] clear, clears g_cell_bonus and g_side_bonus and
  * counts every used timer down by one (calling board_timer_step while it is above 1), then starts the
@@ -550,7 +512,7 @@ s32 script_op_hit_waits_mark(void) {
                 x = (u8)(actor->cur.pos.x / 10.0f);
                 z = (u8)(actor->cur.pos.z / 10.0f);
 
-                if ((u16)cell == g_board->cells[(u8)x + z * g_board->grids[g_board->gridIndex][0]].id) {
+                if ((u16)cell == g_board->cells[(u8)x + z * g_board->grids[g_board->gridIndex]->w].id) {
                     u8 j;
 
                     for (j = 0; j < 32; j++, e++) {
@@ -800,7 +762,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_hit_area_jump_value);
 s32 script_op_hit_area_mask_actors(void) {
     UnkPanelItem *item = g_hit_areas->items[g_hit_areas->current];
     s32 grow = g_script_data.code[g_script_data.pos];
-    u8 *size;
+    BoardGrid *size;
     s32 x0 = item->left - grow;
     s32 y0;
     s32 x1;
@@ -814,12 +776,12 @@ s32 script_op_hit_area_mask_actors(void) {
     }
     x1 = item->right + grow;
     size = g_board->grids[g_board->gridIndex];
-    if (x1 >= size[0]) {
-        x1 = size[0] - 1;
+    if (x1 >= size->w) {
+        x1 = size->w - 1;
     }
     y1 = item->bottom + grow;
-    if (y1 >= size[1]) {
-        y1 = size[1] - 1;
+    if (y1 >= size->h) {
+        y1 = size->h - 1;
     }
     actor_mask_rect(&g_actor_set.mask, (u8)x0, (u8)y0, (u8)(x1 - x0 + 1), (u8)(y1 - y0 + 1), 1);
     g_script_data.pos += 1;

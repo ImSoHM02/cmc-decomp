@@ -66,10 +66,17 @@ typedef struct BoardGrid {
     /* 0x54 */ char pad54[4];
 } BoardGrid;
 
-/* The board's 8-byte timers at 0xFE (script opcode script_op_board_timers_step counts them down). */
+/* An 8-byte timed record of the board (128 at 0xFE): script_op_board_timers_step counts them down
+ * and hands the value of the first one at zero to the script (game_3AC190's fields; game_35A5E0
+ * clears `used`). */
 typedef struct BoardTimer {
     /* 0x00 */ u8 used : 1;
-    /* 0x01 */ char pad01[7];
+    /* 0x00 */ u8 unk0_1 : 7;
+    /* 0x01 */ u8 unk1_0 : 3;
+    /* 0x01 */ u8 count : 5;
+    /* 0x02 */ char pad02[2];
+    /* 0x04 */ u16 value;
+    /* 0x06 */ char pad06[2];
 } BoardTimer;
 
 /* A counted list of an Alchemy object (count at 0x08). */

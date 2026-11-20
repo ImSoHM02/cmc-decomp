@@ -11,6 +11,7 @@
 #include "game/battle.h"
 #include "game/stage.h"
 #include "game/card.h"
+#include "game/board.h"
 typedef struct UnkIdList UnkIdList;
 extern "C" {
 extern u16 D_00493860;
@@ -33,15 +34,6 @@ s32 func_002B17D0(s32 arg0, s32 arg1, u16 arg2);
 s32 func_002B1F30(s32 handle);
 }
 
-/* The object at g_board (view): a table of stage records and the current index. */
-typedef struct UnkStageTable {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ u8 *items[8];
-    /* 0x24 */ s32 cur;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ u8 *cells;
-} UnkStageTable;
-
 /* One block of script variables, the unit of g_script_vars from g_script_var_blocks. */
 typedef struct UnkAngleTable {
     f32 values[6];
@@ -61,7 +53,6 @@ typedef struct UnkVarBlock {
 
 extern "C" {
 
-extern UnkStageTable *g_board;
 void actor_fade_color(StageEntry *entry, u8 *color, u16 time, u32 mode);
 void func_0033B010(StageEntry *entry, u8 *color, u16 time, u32 mode);
 
@@ -792,13 +783,13 @@ s32 script_op_actor_place_on_cell(void) {
     u8 x = op[1];
     u8 y = op[2];
     u8 id = actor_resolve_code(op[0], 0);
-    UnkStageTable *table = g_board;
+    Board *table = g_board;
     igVec4f pos;
     s32 angle;
 
     pos.x = x * 10 + 5;
     pos.z = y * 10 + 5;
-    pos.y = 1.25f * (s8)table->cells[(x + y * table->items[table->cur][0]) * 16 + 0xC];
+    pos.y = 1.25f * table->cells[x + y * table->grids[table->gridIndex]->w].height;
     g_board_actors[id].baseY = pos.y;
     if (id < 0x10) {
         if (!g_battle_state.vars.bits18A.bit1) {
@@ -1230,7 +1221,7 @@ s32 script_op_actor_color(void) {
 
 #ifdef NON_MATCHING
 /* Sets the tint of actor op[0]'s entry: to op[1..4] at once, then to op[5..8] over the time
- * op[9..10] with the mode op[11..14]. Colours are offset by the stage's and saturate. */
+ * op[9..10] with the mode op[11..14]. Colours are offset by the current grid's and saturate. */
 s32 script_op_actor_fade_color(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 from[4];
@@ -1238,22 +1229,22 @@ s32 script_op_actor_fade_color(void) {
     s32 i = actor_resolve_code(op[0], 0);
     u32 mode = (op[14] << 24) | (op[13] << 16) | (op[12] << 8) | op[11];
     UnkActor *actor = &g_board_actors[i];
-    u8 *stage = g_board->items[g_board->cur];
+    BoardGrid *grid = g_board->grids[g_board->gridIndex];
     u16 time = (op[10] << 8) | op[9];
     s32 sum;
 
-    sum = op[1] + stage[0x1C];
+    sum = op[1] + grid->clearColor.r;
     from[0] = sum >= 0x100 ? 0xFF : sum;
-    sum = op[2] + stage[0x1D];
+    sum = op[2] + grid->clearColor.g;
     from[1] = sum >= 0x100 ? 0xFF : sum;
-    sum = op[3] + stage[0x1E];
+    sum = op[3] + grid->clearColor.b;
     from[2] = sum >= 0x100 ? 0xFF : sum;
     from[3] = op[4];
-    sum = op[5] + stage[0x1C];
+    sum = op[5] + grid->clearColor.r;
     to[0] = sum >= 0x100 ? 0xFF : sum;
-    sum = op[6] + stage[0x1D];
+    sum = op[6] + grid->clearColor.g;
     to[1] = sum >= 0x100 ? 0xFF : sum;
-    sum = op[7] + stage[0x1E];
+    sum = op[7] + grid->clearColor.b;
     to[2] = sum >= 0x100 ? 0xFF : sum;
     to[3] = op[8];
     actor_fade_color(g_stage->entries[actor->entry], from, 0, 0);
@@ -1267,7 +1258,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_fade_color);
 
 #ifdef NON_MATCHING
 /* Sets the tint of actor op[0]'s entry: to op[1..4] at once, then to op[5..8] over the time
- * op[9..10] with the mode op[11..14]. Colours are offset by the stage's and saturate. */
+ * op[9..10] with the mode op[11..14]. Colours are offset by the current grid's and saturate. */
 s32 script_op_4158D8_1(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 from[4];
@@ -1275,22 +1266,22 @@ s32 script_op_4158D8_1(void) {
     s32 i = actor_resolve_code(op[0], 0);
     u32 mode = (op[14] << 24) | (op[13] << 16) | (op[12] << 8) | op[11];
     UnkActor *actor = &g_board_actors[i];
-    u8 *stage = g_board->items[g_board->cur];
+    BoardGrid *grid = g_board->grids[g_board->gridIndex];
     u16 time = (op[10] << 8) | op[9];
     s32 sum;
 
-    sum = op[1] + stage[8];
+    sum = op[1] + grid->lightColor.r;
     from[0] = sum >= 0x100 ? 0xFF : sum;
-    sum = op[2] + stage[9];
+    sum = op[2] + grid->lightColor.g;
     from[1] = sum >= 0x100 ? 0xFF : sum;
-    sum = op[3] + stage[0xA];
+    sum = op[3] + grid->lightColor.b;
     from[2] = sum >= 0x100 ? 0xFF : sum;
     from[3] = op[4];
-    sum = op[5] + stage[8];
+    sum = op[5] + grid->lightColor.r;
     to[0] = sum >= 0x100 ? 0xFF : sum;
-    sum = op[6] + stage[9];
+    sum = op[6] + grid->lightColor.g;
     to[1] = sum >= 0x100 ? 0xFF : sum;
-    sum = op[7] + stage[0xA];
+    sum = op[7] + grid->lightColor.b;
     to[2] = sum >= 0x100 ? 0xFF : sum;
     to[3] = op[8];
     func_0033B010(g_stage->entries[actor->entry], from, 0, 0);

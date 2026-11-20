@@ -6,6 +6,7 @@
 #include "game/stage.h"
 #include "game/layer2d.h"
 #include "game/keymgr.h"
+#include "game/board.h"
 
 /* Event-script opcode handlers for the 2D animations of g_anim2d (game_36EB00; earlier notes
  * call them sound objects, but they are screen objects: opcodes move, scale, turn, colour and
@@ -29,16 +30,6 @@ typedef struct UnkClock {
     /* 0x008 */ char pad008[0x110];
 } UnkClock;
 
-/* The board g_board (view; game_35A5E0 has the full one). */
-typedef struct BoardView {
-    /* 0x000 */ u32 flags;
-    /* 0x004 */ u8 *grids[8]; /* width and height first */
-    /* 0x024 */ s32 gridIndex;
-    /* 0x028 */ char pad28[0x1D];
-    /* 0x045 */ u8 cameraMode;
-    /* 0x046 */ u8 nextCameraMode;
-} BoardView;
-
 extern "C" {
 
 extern s32 (*jtbl_004152E0[])(void);
@@ -51,7 +42,6 @@ extern f32 D_004FE948;
 extern UnkClock D_00503440[];
 extern UnkClock D_00503450[];
 extern UnkBankView *g_image2d_bank;
-extern BoardView *g_board;
 
 void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
 void func_002AFF50(Anim2D *item, UnkLayerVec4 *scale, s32 time, s32 mode);
@@ -835,9 +825,9 @@ s32 script_op_415300_11(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 time = (u16)((op[7] << 8) | op[6]);
     s32 mode = (u16)((op[9] << 8) | op[8]);
-    pos.x = (s16)((op[1] << 8) | (op[0] + (g_board->grids[g_board->gridIndex][0] * 10) / 2));
+    pos.x = (s16)((op[1] << 8) | (op[0] + (g_board->grids[g_board->gridIndex]->w * 10) / 2));
     pos.y = (s16)((op[3] << 8) | op[2]);
-    half = (g_board->grids[g_board->gridIndex][1] * 10) / 2;
+    half = (g_board->grids[g_board->gridIndex]->h * 10) / 2;
     pos.z = (s16)((op[4] + half) | (op[5] << 8));
     cam_move_target(g_camera, &pos, time, mode);
     g_script_data.pos += 10;
