@@ -81,7 +81,7 @@ typedef struct UnkActorInfo {
     /* 0x1A */ u16 effectAmount;
     /* 0x1C */ u8 effectCounter;
     /* 0x1D */ u8 unk1D;
-    /* 0x1E */ u8 x; /* the board position, cells of ten units (script_op_4594B0_67) */
+    /* 0x1E */ u8 x; /* the board position, cells of ten units (script_op_actors_save_layout) */
     /* 0x1F */ u8 z;
     /* 0x20 */ u16 unk20;
     /* 0x22 */ u16 unk22;
@@ -336,7 +336,7 @@ typedef struct UnkActorBlock {
 extern UnkActorBlock D_00503230;
 
 /* A stack actor (__ct__12UnkActorBaseFv constructs it) with its id list and its own card data
- * behind it, `info` pointed at `infoData` (script_op_selected_hit, script_op_4594B0_43, func_00393A40,
+ * behind it, `info` pointed at `infoData` (script_op_selected_hit, script_op_shop_toggle_sell, func_00393A40,
  * script_op_item_list_toggle). */
 typedef struct UnkTempActor {
     /* 0x000 */ igVec4f pos;

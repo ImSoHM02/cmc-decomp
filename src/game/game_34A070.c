@@ -58,7 +58,7 @@ s32 flag_test(u16 flag);
 void *operator_new(u32 size);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
-extern UnkShopItem *D_004934B0;
+extern UnkShopItem *g_shop_card_list;
 extern u8 D_004933B0[];
 extern u8 D_00490680[];
 extern u8 D_00416BC0[];
@@ -1183,7 +1183,7 @@ s32 func_00351D60(MsgBuf *pkt) {
 #ifdef NON_MATCHING
 s32 func_00351DC0(MsgBuf *pkt) {
     CardData *card;
-    u16 id = D_004934B0[D_004933B0[g_actor_set.menu.index]].id;
+    u16 id = g_shop_card_list[D_004933B0[g_actor_set.menu.index]].id;
     pkt->data[pkt->writePos++] = 0;
     card = &g_card_data[id];
     {
@@ -1217,11 +1217,11 @@ s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text) {
 #ifdef NON_MATCHING
 s32 func_003524A0(MsgBuf *pkt) {
     s32 i;
-    msg_buf_put_digits(pkt, D_004934B4->unk18, 3);
-    msg_buf_put_digits(pkt, D_004934B4->unk1A, 4);
+    msg_buf_put_digits(pkt, g_part_counts->unk18, 3);
+    msg_buf_put_digits(pkt, g_part_counts->unk1A, 4);
     for (i = 0; i < 8; i++) {
-        msg_buf_put_digits(pkt, D_004934B4->unk00[i], 3);
-        msg_buf_put_digits(pkt, D_004934B4->unk08[i], 3);
+        msg_buf_put_digits(pkt, g_part_counts->unk00[i], 3);
+        msg_buf_put_digits(pkt, g_part_counts->unk08[i], 3);
     }
     pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].unk11];
     pkt->data[pkt->writePos++] = D_00424268[g_battle_state.players[0].unk11];
@@ -1233,10 +1233,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_003524A0);
 #endif
 
 s32 func_003525C0(MsgBuf *pkt) {
-    msg_buf_put_digits(pkt, D_004934B4->unk18, 0x202);
-    msg_buf_put_digits(pkt, D_004934B4->unk1A, 0x204);
+    msg_buf_put_digits(pkt, g_part_counts->unk18, 0x202);
+    msg_buf_put_digits(pkt, g_part_counts->unk1A, 0x204);
     pkt->data[pkt->writePos++] = 0x29;
-    msg_buf_put_number(pkt, 0x56, D_004934B4->unk1C, 0x203);
+    msg_buf_put_number(pkt, 0x56, g_part_counts->unk1C, 0x203);
     return 1;
 }
 
@@ -1253,7 +1253,7 @@ s32 script_op_status_preview_list_card(MsgBuf *pkt) {
     __ct__12UnkActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     tmp.info = &tmp.infoData;
-    id = D_004934B0[D_004933B0[g_actor_set.menu.index]].id;
+    id = g_shop_card_list[D_004933B0[g_actor_set.menu.index]].id;
     actor = (UnkActor *)&tmp;
     tmp.info->level = 1;
     tmp.info->exp = 0;
@@ -1332,16 +1332,16 @@ s32 script_op_money_after_pay(MsgBuf *pkt) {
 }
 
 s32 func_00353100(MsgBuf *pkt) {
-    msg_buf_put_digits(pkt, D_004934B4->unk18, 0x202);
-    msg_buf_put_digits(pkt, D_004934B4->unk1A, 0x204);
+    msg_buf_put_digits(pkt, g_part_counts->unk18, 0x202);
+    msg_buf_put_digits(pkt, g_part_counts->unk1A, 0x204);
     pkt->data[pkt->writePos++] = 0x38;
-    msg_buf_put_number(pkt, 0x56, D_004934B4->unk1C, 0x203);
+    msg_buf_put_number(pkt, 0x56, g_part_counts->unk1C, 0x203);
     return 1;
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353190);
 
-/* script_op_selected_actor_status's status line for a stack actor made from the listed part D_004934B8[menu.index]: card
+/* script_op_selected_actor_status's status line for a stack actor made from the listed part g_part_list[menu.index]: card
  * part / 5, level and exp from the part record in g_battle_state.parts, owner 0. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_status_preview_part(MsgBuf *pkt) {
@@ -1353,7 +1353,7 @@ s32 script_op_status_preview_part(MsgBuf *pkt) {
     __ct__12UnkActorBaseFv((u8 *)&tmp);
     __ct__7IntListFv(tmp.list);
     tmp.info = &tmp.infoData;
-    id = D_004934B8[g_actor_set.menu.index];
+    id = g_part_list[g_actor_set.menu.index];
     tmp.info->level = g_battle_state.parts[id].unk0_8;
     tmp.info->exp = g_battle_state.parts[id].unk0_1;
     tmp.info->owner = 0;

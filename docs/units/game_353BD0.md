@@ -38,7 +38,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `UnkShopStats`, `UnkShopFlags`, `UnkShopEntry`, `ScriptMarks`, `UnkBoardMode`.
+- [`game/shop.h`](../../include/game/shop.h): `UnkMenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `UnkBoardMode`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `UnkPlayerBits`, `UnkPlayer`, `UnkBattleAIParams`, `UnkBattleCard`, `UnkBattleItem`, `UnkBattlePart`, `UnkDuelist`, `UnkBattleVars`, `UnkBattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `UnkBattleSide`, `UnkBattleCursor`, `BattleMgr`, `BattleSound`, `BattleAttack`.
 - [`game/actor.h`](../../include/game/actor.h): `UnkBits8`, `UnkActorVec4`, `UnkTransform`, `UnkActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `UnkCellXZ`, `UnkActorBase`, `UnkActor`, `UnkActorBlock`, `UnkTempActor`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptState`, `UnkSceneAudio`.
@@ -53,8 +53,9 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_element_glyph` | `0x424258` | (no comment yet) |
 | `g_battle_player` | `0x48FF30` | (no comment yet) |
 | `g_settings` | `0x492640` | (no comment yet) |
+| `g_shop_card_list` | `0x4934B0` | (no comment yet) |
 
-Not named yet (32): `D_00416CB0`, `D_00416CD0`, `D_00416CD8`, `D_00416CE0`, `D_00416CE8`, `D_00416CF0`, `D_00416CF8`, `D_00416D00`, `D_00416D08`, `D_00416D10`, `D_00416D18`, `D_004215D0`, `D_004215F0`, `D_0042416A`, `D_00424260`, `D_00424268`, `D_00424270`, `D_00424280`, `D_004906B9`, `D_00493350`, `D_00493364`, `D_004933B0`, `D_004934B0`, `D_00504076`, `D_00504078`, `D_00504080`, `D_00504088`, `D_00505220`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
+Not named yet (31): `D_00416CB0`, `D_00416CD0`, `D_00416CD8`, `D_00416CE0`, `D_00416CE8`, `D_00416CF0`, `D_00416CF8`, `D_00416D00`, `D_00416D08`, `D_00416D10`, `D_00416D18`, `D_004215D0`, `D_004215F0`, `D_0042416A`, `D_00424260`, `D_00424268`, `D_00424270`, `D_00424280`, `D_004906B9`, `D_00493350`, `D_00493364`, `D_004933B0`, `D_00504076`, `D_00504078`, `D_00504080`, `D_00504088`, `D_00505220`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
 
 ## Functions
 
@@ -64,7 +65,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 `0x353BD0`, 96 bytes, C.
 
-Writes the code of the selected list entry (byte 0 of its 6-byte D_004934B0 row, signed) less 0x11C. Returns 1.
+Writes the code of the selected list entry (byte 0 of its 6-byte g_shop_card_list row, signed) less 0x11C. Returns 1.
 
 Listed in `g_battle_screen_ops`.
 
@@ -114,7 +115,7 @@ Listed in `g_battle_screen_ops`.
 
 `0x3543B0`, 1712 bytes, guarded (97.0%).
 
-Message text: the side mark (0x9D/0x9E by g_battle_player), then a stack actor made from the shop's part D_004934B8[menu.index] (its level and exp, owner g_battle_player): its number (id / 5 + 30, escaped with 0xF1/0xF2 above 0x80/0x100), table letters, level, exp, four stats and its two elements; a 0xFF0 text and a row of blanks when the slot is 0xFFFF.
+Message text: the side mark (0x9D/0x9E by g_battle_player), then a stack actor made from the shop's part g_part_list[menu.index] (its level and exp, owner g_battle_player): its number (id / 5 + 30, escaped with 0xF1/0xF2 above 0x80/0x100), table letters, level, exp, four stats and its two elements; a 0xFF0 text and a row of blanks when the slot is 0xFFFF.
 
 Listed in `g_battle_screen_ops`. Calls in other units [`__ct__12UnkActorBaseFv`](game_2D2310.md#__ct__12unkactorbasefv), [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`__ct__7IntListFv`](game_341B00.md#__ct__7intlistfv), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv), [`actor_set_card`](game_38C400.md#actor_set_card) and 1 more.
 
@@ -348,7 +349,7 @@ Listed in `g_battle_screen_ops`. Calls in other units [`__ct__12UnkActorBaseFv`]
 
 `0x358790`, 832 bytes, guarded (97.0%).
 
-Message text: a stack actor made from the current player's card part D_004934B8[menu.index] (level, exp, id / 5), then its side mark, level, exp and four stats, and its table letters.
+Message text: a stack actor made from the current player's card part g_part_list[menu.index] (level, exp, id / 5), then its side mark, level, exp and four stats, and its table letters.
 
 Listed in `g_battle_screen_ops`. Calls in other units [`__ct__12UnkActorBaseFv`](game_2D2310.md#__ct__12unkactorbasefv), [`msg_buf_put_digits`](game_30A050.md#msg_buf_put_digits), [`__ct__7IntListFv`](game_341B00.md#__ct__7intlistfv), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv), [`actor_set_card`](game_38C400.md#actor_set_card).
 
@@ -374,7 +375,7 @@ Listed in `g_battle_screen_ops`. Calls in other units [`msg_buf_put_u16`](game_3
 
 `0x359380`, 1120 bytes, guarded (97.8%).
 
-Message text: a row of glyphs in the colour of the menu's first value, its two table letters, the current card part's number (D_004934B8[menu.index] + 0x1E in one of three pages, or none past the list), then one of two endings by *flag.
+Message text: a row of glyphs in the colour of the menu's first value, its two table letters, the current card part's number (g_part_list[menu.index] + 0x1E in one of three pages, or none past the list), then one of two endings by *flag.
 
 Listed in `g_battle_screen_ops`.
 

@@ -63,8 +63,8 @@ s32 actor_build_remap(StageEntry *entry, UnkTime37 *time, s32 arg2);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
 extern UnkSavedState D_00493350;
-extern u8 *D_004934B0;
-extern s32 D_004FE87C;
+extern u8 *g_shop_card_list;
+extern s32 g_script_file_request;
 extern u16 D_00504092;
 extern u8 D_005051CD;
 extern UnkBits8 D_005051D1;
@@ -430,27 +430,27 @@ s32 script_op_4174A0_35(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4174A0_36);
 
 s32 script_op_4174A0_37(void) {
-    if (D_004934B0 != 0) {
-        Mem_free(D_004934B0);
+    if (g_shop_card_list != 0) {
+        Mem_free(g_shop_card_list);
     }
-    D_004934B0 = 0;
-    if (D_004934B4 != 0) {
-        Mem_free(D_004934B4);
+    g_shop_card_list = 0;
+    if (g_part_counts != 0) {
+        Mem_free(g_part_counts);
     }
-    D_004934B4 = 0;
-    if (D_004934B8 != 0) {
-        Mem_free(D_004934B8);
+    g_part_counts = 0;
+    if (g_part_list != 0) {
+        Mem_free(g_part_list);
     }
-    D_004934B8 = 0;
-    if (D_004934BC != 0) {
-        Mem_free(D_004934BC);
+    g_part_list = 0;
+    if (g_part_marks != 0) {
+        Mem_free(g_part_marks);
     }
-    D_004934BC = 0;
+    g_part_marks = 0;
     return 1;
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: takes the menu's chosen id (D_004934B8 at the menu index) and looks at its row
+/* Script opcode: takes the menu's chosen id (g_part_list at the menu index) and looks at its row
  * of five two-byte slots at 0xF08 of the other side's state; while any slot's bit 0 is clear,
  * stores the id as this side's and goes on, else jumps by the operand. */
 extern "C" s32 script_op_4174A0_38(void) {
@@ -458,7 +458,7 @@ extern "C" s32 script_op_4174A0_38(void) {
     u8 side = g_battle_state.vars.side;
     s32 count = 0;
     s32 i = 0;
-    s32 id = D_004934B8[g_actor_set.menu.index];
+    s32 id = g_part_list[g_actor_set.menu.index];
     s32 off = id / 5 * 10;
 
     for (; i < 5; i++, off += 2) {
@@ -1026,9 +1026,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_13);
 
 s32 script_op_4594B0_14(void) {
     if (flag_test(0x481) != 0) {
-        D_004FE87C = func_002B17D0(0, 0x16, (u16)(D_00504092 + 0x12C));
+        g_script_file_request = func_002B17D0(0, 0x16, (u16)(D_00504092 + 0x12C));
     } else {
-        D_004FE87C = func_002B17D0(0, 0x16, D_00504092);
+        g_script_file_request = func_002B17D0(0, 0x16, D_00504092);
     }
     return 1;
 }
@@ -1040,20 +1040,20 @@ s32 func_002B1F30(s32 handle);
 s32 func_0032A8F0(UnkActor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 arg5);
 extern UnkActor D_00502FF0;
 extern u8 *D_00504150;
-extern void *D_004FE900;
+extern void *g_script_file_copy;
 extern u16 D_00504090;
 }
 #ifdef NON_MATCHING
-/* Script opcode: with op[0] clear, loads the file D_004FE87C (step 0-1), copies its first part into
- * D_004FE900 and runs the rest through func_0032A8F0 for the actor D_00502FF0 until it returns -1
- * (step 2); with op[0] set, copies D_004FE900 back to buf1 and calls the script there. */
+/* Script opcode: with op[0] clear, loads the file g_script_file_request (step 0-1), copies its first part into
+ * g_script_file_copy and runs the rest through func_0032A8F0 for the actor D_00502FF0 until it returns -1
+ * (step 2); with op[0] set, copies g_script_file_copy back to buf1 and calls the script there. */
 s32 script_op_4594B0_15(void) {
     UnkActor *actor = &D_00502FF0;
 
     if (g_script_data.code[g_script_data.pos] == 0) {
         switch (g_script_data.step) {
         case 0:
-            if (func_002B1F30(D_004FE87C) == 0) {
+            if (func_002B1F30(g_script_file_request) == 0) {
                 break;
             }
             g_script_data.step++;
@@ -1062,13 +1062,13 @@ s32 script_op_4594B0_15(void) {
             s32 end;
             void *dst;
 
-            D_00504150 = func_002B1EA0(D_004FE87C);
+            D_00504150 = func_002B1EA0(g_script_file_request);
             start = ((s32 *)D_00504150)[0];
             end = ((s32 *)D_00504150)[1] + 4;
-            if (D_004FE900 == NULL) {
-                D_004FE900 = func_0014F490(0x1000, 1);
+            if (g_script_file_copy == NULL) {
+                g_script_file_copy = func_0014F490(0x1000, 1);
             }
-            dst = D_004FE900;
+            dst = g_script_file_copy;
             memcpy(dst, D_00504150 + start, end - start);
             g_script_data.step++;
             g_script_data.regs[1].w = 0;
@@ -1098,11 +1098,11 @@ s32 script_op_4594B0_15(void) {
     {
         u8 *buf;
 
-        memcpy(g_script_data.buf1, D_004FE900, 0x1000);
-        if (D_004FE900 != NULL) {
-            func_0014F610(D_004FE900);
+        memcpy(g_script_data.buf1, g_script_file_copy, 0x1000);
+        if (g_script_file_copy != NULL) {
+            func_0014F610(g_script_file_copy);
         }
-        D_004FE900 = NULL;
+        g_script_file_copy = NULL;
         buf = (u8 *)g_script_data.buf1;
         g_script_data.stack[g_script_data.depth++] = g_script_data.code + g_script_data.pos + 1;
         g_script_data.code = buf + (buf[0] | buf[1] << 8 | buf[2] << 16 | buf[3] << 24);
@@ -1252,7 +1252,7 @@ u8 *func_0032A880(UnkActor *actor, s32 kind);
 u32 scene_is_built(StageEntry *entry);
 extern UnkActor D_00502FF0;
 extern u8 *D_00504158;
-extern void *D_004FE900;
+extern void *g_script_file_copy;
 extern u16 D_00504090;
 }
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_4594B0_23);

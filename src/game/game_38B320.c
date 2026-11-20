@@ -309,13 +309,13 @@ typedef struct UnkCardListItem {
     /* 0x2 */ char pad2[4];
 } UnkCardListItem;
 extern "C" {
-extern UnkCardListItem *D_004934B0;
+extern UnkCardListItem *g_shop_card_list;
 void actor_set_card(UnkActorBase *actor, s32 id, s32 arg2);
 void sort_run(s32 a, s32 b, s32 c);
 void sort_read_u8(u8 *order);
 void sort_free(void);
 }
-/* Script opcode: sorts the g_actor_set.menu.count cards of the list D_004934B0 by a key of the
+/* Script opcode: sorts the g_actor_set.menu.count cards of the list g_shop_card_list by a key of the
  * side op[0]'s sort mode (0xFF: mode 0): modes 0-7 rank the card's 0x136 byte from that mode,
  * 8 to 12 pick a stat; writes the order to D_004933B0 and resets the menu position. */
 extern "C" s32 script_op_459650_33(void) {
@@ -332,7 +332,7 @@ extern "C" s32 script_op_459650_33(void) {
     temp.info = &temp.infoData;
     sort_alloc(g_actor_set.menu.count);
     for (i = 0; i < g_actor_set.menu.count; i++) {
-        u16 id = D_004934B0[i].id;
+        u16 id = g_shop_card_list[i].id;
 
         temp.info->id = id;
         temp.info->level = 1;

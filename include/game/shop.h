@@ -25,9 +25,9 @@ typedef struct UnkMenuState {
     /* 0x20 */ u8 unk20;
 } UnkMenuState;
 
-/* The shop's counts (0x22 bytes, made by game_385700 at D_004934B4): eight byte counts and eight
+/* The shop's counts (0x22 bytes, made by game_385700 at g_part_counts): eight byte counts and eight
  * u16 counts, one per kind, then the totals. */
-typedef struct UnkShopStats {
+typedef struct PartCounts {
     /* 0x00 */ u8 unk00[8];
     /* 0x08 */ u16 unk08[8];
     /* 0x18 */ u8 unk18;
@@ -36,28 +36,28 @@ typedef struct UnkShopStats {
     /* 0x1C */ u16 unk1C;
     /* 0x1E */ u16 unk1E;
     /* 0x20 */ u16 unk20;
-} UnkShopStats;
+} PartCounts;
 
-/* The flag byte of a shop entry: script_op_4594B0_43 keeps its address for the tests and stores. */
+/* The flag byte of a shop entry: script_op_shop_toggle_sell keeps its address for the tests and stores. */
 typedef struct UnkShopFlags {
     u8 bit0 : 1;
     u8 bit1 : 1;
     u8 bit2 : 1;
 } UnkShopFlags;
 
-/* An entry of the 0x578 at D_004934BC, one per card part. */
-typedef struct UnkShopEntry {
+/* An entry of the 0x578 at g_part_marks, one per card part. */
+typedef struct PartMark {
     /* 0x0 */ char pad0[2];
     /* 0x2 */ UnkShopFlags flags;
     /* 0x3 */ char pad3[3];
-} UnkShopEntry;
+} PartMark;
 
-extern UnkShopStats *D_004934B4;
-extern u16 *D_004934B8;
-extern UnkShopEntry *D_004934BC;
+extern PartCounts *g_part_counts;
+extern u16 *g_part_list;
+extern PartMark *g_part_marks;
 
 /* A set of actors, one bit each (the bits above 31 stay clear), followed by the menu state
- * D_004934D0 at +8: script_op_459650_1 reaches the counter through this object, so its store may
+ * D_004934D0 at +8: script_op_actor_set_next reaches the counter through this object, so its store may
  * alias the mask and the game reloads the mask every pass (hoist1, game60). Event scripts set
  * and test the bits (docs/game-engine.md, "Event scripts"). */
 typedef struct ScriptMarks {

@@ -45,9 +45,10 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_pad` | `0x486810` | (no comment yet) |
 | `g_side_bonus` | `0x492458` | (no comment yet) |
 | `g_frame_time` | `0x49339C` | (no comment yet) |
+| `g_script_file_copy` | `0x4FE900` | (no comment yet) |
 | `g_selected_actor` | `0x4FE966` | (no comment yet) |
 
-Not named yet (12): `D_00492459`, `D_0049245A`, `D_0049245B`, `D_0049245C`, `D_0049245D`, `D_0049245E`, `D_0049245F`, `D_004FE900`, `D_004FEAA8`, `jtbl_00415DF0`, `jtbl_00415E00`, `jtbl_004410D0`.
+Not named yet (11): `D_00492459`, `D_0049245A`, `D_0049245B`, `D_0049245C`, `D_0049245D`, `D_0049245E`, `D_0049245F`, `D_004FEAA8`, `jtbl_00415DF0`, `jtbl_00415E00`, `jtbl_004410D0`.
 
 ## Functions
 

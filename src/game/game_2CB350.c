@@ -55,7 +55,7 @@ extern "C" s8 board_cell_height_at(Board *board, UnkWorldPos pos);
 /* The board at g_board (view; game_35A5E0 has the full one). */
 typedef struct Board {
     /* World height of the cell under pos: every caller of board_cell_height_at scales its step count
-     * by 1.25 (script_op_camera_target_actor_cell, func_00328AE0, board_actors_update_shadows, script_op_4594B0_68, actor_cell_marker_update,
+     * by 1.25 (script_op_camera_target_actor_cell, func_00328AE0, board_actors_update_shadows, script_op_actors_restore_layout, actor_cell_marker_update,
      * board_marker_step). */
     f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
 

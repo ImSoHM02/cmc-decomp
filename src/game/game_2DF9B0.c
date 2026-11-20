@@ -38,7 +38,7 @@ extern u8 D_0049245C;
 extern u8 D_0049245D;
 extern u8 D_0049245E;
 extern u8 D_0049245F;
-extern s32 D_004FE900;
+extern s32 g_script_file_copy;
 extern u16 g_selected_actor;
 extern u32 D_004FEAA8[][0x90];
 
@@ -260,7 +260,7 @@ s32 battle_script_begin(void) {
         flag_clear(i);
     }
     flag_clear(0x43E);
-    D_004FE900 = 0;
+    g_script_file_copy = 0;
     g_battle_state.players[0].unk00 = 0;
     g_battle_state.players[1].unk00 = 0;
     for (i = 0; i < 0x190; i++) {

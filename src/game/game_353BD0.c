@@ -32,7 +32,7 @@ s32 flag_get_number(u16 first, u16 count);
 s32 flag_test(u16 flag);
 
 extern u8 D_004933B0[];
-extern u8 *D_004934B0;
+extern u8 *g_shop_card_list;
 extern UnkBits8 g_settings;
 extern u16 D_00493364;
 extern u8 D_0042416A[];
@@ -99,10 +99,10 @@ s32 func_0035A240(void); s32 func_0035A250(void); s32 func_0035A260(void);
 
 }
 
-/* Writes the code of the selected list entry (byte 0 of its 6-byte D_004934B0 row, signed) less 0x11C.
+/* Writes the code of the selected list entry (byte 0 of its 6-byte g_shop_card_list row, signed) less 0x11C.
  * Returns 1. */
 s32 func_00353BD0(MsgBuf *pkt) {
-    s32 code = (s8)D_004934B0[D_004933B0[g_actor_set.menu.index] * 6];
+    s32 code = (s8)g_shop_card_list[D_004933B0[g_actor_set.menu.index] * 6];
     pkt->data[pkt->writePos++] = code - 0x11C;
     return 1;
 }
@@ -123,11 +123,11 @@ s32 func_00353C80(MsgBuf *pkt) {
     u8 who;
 
     who = g_battle_state.vars.side;
-    msg_buf_put_digits(pkt, D_004934B4->unk18, 3);
-    msg_buf_put_digits(pkt, D_004934B4->unk1A, 4);
+    msg_buf_put_digits(pkt, g_part_counts->unk18, 3);
+    msg_buf_put_digits(pkt, g_part_counts->unk1A, 4);
     for (i = 0; i < 8; i++) {
-        msg_buf_put_digits(pkt, D_004934B4->unk00[i], 3);
-        msg_buf_put_digits(pkt, D_004934B4->unk08[i], 3);
+        msg_buf_put_digits(pkt, g_part_counts->unk00[i], 3);
+        msg_buf_put_digits(pkt, g_part_counts->unk08[i], 3);
     }
     {
         u8 *rec;
@@ -216,7 +216,7 @@ typedef struct UnkActorTemp353 {
 
 #ifdef NON_MATCHING
 /* Message text: the side mark (0x9D/0x9E by g_battle_player), then a stack actor made from the shop's
- * part D_004934B8[menu.index] (its level and exp, owner g_battle_player): its number (id / 5 + 30,
+ * part g_part_list[menu.index] (its level and exp, owner g_battle_player): its number (id / 5 + 30,
  * escaped with 0xF1/0xF2 above 0x80/0x100), table letters, level, exp, four stats and its two
  * elements; a 0xFF0 text and a row of blanks when the slot is 0xFFFF. */
 s32 func_003543B0(MsgBuf *pkt) {
@@ -238,7 +238,7 @@ s32 func_003543B0(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 0x9E;
     }
-    id = D_004934B8[g_actor_set.menu.index];
+    id = g_part_list[g_actor_set.menu.index];
     if (id == 0xFFFF) {
         pkt->data[pkt->writePos++] = 0xF0;
         msg_buf_put_u16(pkt, 0xFF0);
@@ -1050,7 +1050,7 @@ s32 func_00358160(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_003581B0);
 
 #ifdef NON_MATCHING
-/* Message text: a stack actor made from the current player's card part D_004934B8[menu.index]
+/* Message text: a stack actor made from the current player's card part g_part_list[menu.index]
  * (level, exp, id / 5), then its side mark, level, exp and four stats, and its table letters. */
 s32 func_00358790(MsgBuf *pkt) {
     UnkActorTemp353 tmp;
@@ -1064,7 +1064,7 @@ s32 func_00358790(MsgBuf *pkt) {
     __ct__7IntListFv(tmp.list);
     side = g_battle_state.vars.side;
     tmp.info = &tmp.infoData;
-    id = D_004934B8[g_actor_set.menu.index];
+    id = g_part_list[g_actor_set.menu.index];
     part = &D_00493350.cur[side]->parts[id];
     tmp.info->level = part->unk0_8;
     tmp.info->exp = part->unk0_1;
@@ -1117,7 +1117,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00358D70);
 
 #ifdef NON_MATCHING
 /* Message text: a row of glyphs in the colour of the menu's first value, its two table letters,
- * the current card part's number (D_004934B8[menu.index] + 0x1E in one of three pages, or none
+ * the current card part's number (g_part_list[menu.index] + 0x1E in one of three pages, or none
  * past the list), then one of two endings by *flag. */
 s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag) {
     u8 on = *flag;
@@ -1155,7 +1155,7 @@ s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag) {
     pkt->data[pkt->writePos++] = hi;
     pkt->data[pkt->writePos++] = g_element_glyph[sel];
     pkt->data[pkt->writePos++] = D_00424260[sel];
-    id = D_004934B8[g_actor_set.menu.index];
+    id = g_part_list[g_actor_set.menu.index];
     n = id + 0x1E;
     if (id != 0xFFFF && g_actor_set.menu.index < g_actor_set.menu.count) {
         if (n > 0x100) {
@@ -1192,7 +1192,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", func_00359380);
 
 #ifdef NON_MATCHING
 s32 func_003597E0(MsgBuf *pkt) {
-    u16 id = D_004934B8[g_actor_set.menu.index];
+    u16 id = g_part_list[g_actor_set.menu.index];
     u8 *tab = msg_get(g_battle_mgr->msgs, 0xB, 0, 0);
     s32 off;
     msg_buf_put_digits(pkt, id, 3);

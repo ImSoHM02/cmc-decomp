@@ -120,7 +120,7 @@ typedef struct UnkBattleItem {
     /* 0x0 */ u16 unk0_14 : 1;
     /* 0x0 */ u16 unk0_15 : 1;
     /* 0x2 */ u16 level : 4;
-    /* 0x2 */ u16 unk2_4 : 8; /* bits 1-7 of the part record (script_op_4594B0_54) */
+    /* 0x2 */ u16 unk2_4 : 8; /* bits 1-7 of the part record (script_op_slot_put_part) */
     /* 0x2 */ u16 unk2_12 : 4;
 } UnkBattleItem;
 
