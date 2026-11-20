@@ -5100,5 +5100,5 @@ UnkUnitBlock	UnitWave	type	read7	the 0x10-byte block of a wave unit (layer2d_uni
 UnkUnitBlock.x	span	field	read7	layer2d_draw_wave_unit: the phase step across the strip (0x04); unit_wave_set_shape animates it
 UnkUnitBlock.y	amplitude	field	read7	layer2d_draw_wave_unit: the factor of the sine (0x08); unit_wave_set_shape animates it
 UnkUnitBlock.value	phase	field	read7	layer2d_draw_wave_unit: the sine's start angle (0x0C); unit_wave_set_phase animates it
-D_005055C0	g_script_hit_area	data	read40	the hit area script_op_hit_area_set makes (hit_area_init(1, 2, 8, 9)) or deletes; script_op_hit_area_test_current tests it; board_destroy deletes it
+D_005055C0	g_hit_grid	data	read40	the HitGrid (fold16, hitarea.h; tested by hit_grid_test_point) script_op_hit_area_set makes (hit_area_init(1, 2, 8, 9)) or deletes; script_op_hit_area_test_current tests it; board_destroy deletes it
 UnkActorBase.unk158	value	field	read44	the base of actor_card_price (scaled by the card's nibble, at most 999); battle_side_items_value sums it; the card-list sorts use it as a key
