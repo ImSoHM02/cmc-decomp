@@ -103,16 +103,19 @@ static inline void UnkTextBuf_putNumber(MsgBuf *buf, s8 base, u64 value, u16 fla
 
     if (value == 0) {
         digits[n++] = base;
-    }
-    while (value != 0) {
-        digits[n++] = base + (s8)(value % 10);
-        value /= 10;
+    } else {
+        while (value != 0) {
+            s8 digit = value % 10;
+
+            digits[n++] = base + digit;
+            value /= 10;
+        }
     }
     if (flags & 0x200) {
         s32 count = 0;
 
-        for (i = n - 1; i >= 0; i--) {
-            buf->data[buf->writePos++] = digits[i];
+        for (n--; n >= 0; n--) {
+            buf->data[buf->writePos++] = digits[n];
             count++;
         }
         for (; count < width; count++) {
@@ -145,10 +148,13 @@ static inline void UnkTextBuf_putMarkedNumber(MsgBuf *buf, s8 base, u64 value, u
 
     if (value == 0) {
         digits[n++] = base;
-    }
-    while (value != 0) {
-        digits[n++] = base + (s8)(value % 10);
-        value /= 10;
+    } else {
+        while (value != 0) {
+            s8 digit = value % 10;
+
+            digits[n++] = base + digit;
+            value /= 10;
+        }
     }
     if (flags & 0x200) {
         s32 count = 0;
@@ -157,8 +163,8 @@ static inline void UnkTextBuf_putMarkedNumber(MsgBuf *buf, s8 base, u64 value, u
         count++;
         buf->data[buf->writePos++] = mark;
         buf->data[buf->writePos++] = mark >> 8;
-        for (i = n - 2; i >= 0; i--) {
-            buf->data[buf->writePos++] = digits[i];
+        for (n -= 2; n >= 0; n--) {
+            buf->data[buf->writePos++] = digits[n];
             count++;
         }
         for (; count < width; count++) {
