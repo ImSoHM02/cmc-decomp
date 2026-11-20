@@ -447,6 +447,11 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    `actor_can_use_effect` -> `actor_can_use_card_effect` beside bigname1's `actor_can_use_card_effect` row).
    Two live old names given one new name are still refused. `--apply` prints `stale:` lines apart from
    `refused:` ones, so the merge's `grep ^refused` shows only rows that need a fix.
+   A row whose old name a change removed before the row was applied (fold15 made `D_004FE966`
+   and `D_004FE96A` fields of `g_board_marker`) is retired, not deleted, since a deleted row
+   comes back through the union merge: add a last column `retired: why`. `--apply` and `--check`
+   skip it without a word, `--list` prints the reason, and an unmarked copy of the same row
+   (old name, new name and kind) that a merge brings back is retired with it (gatefp2).
 2. `python tools/rename.py --apply [--lane L] [--skip-units U,U] [--dry-run]` replaces the old
    names as whole words in `config/` (except the generated `functions_seed.txt`,
    `sdk_names.txt`, `alchemy_names.txt` and the split's `undefined_*_auto.txt`), `src/`,
@@ -532,7 +537,9 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
 itself. The fingerprints in `config/gate_known.txt` write every name the linked build places
 as its address (scheme 2, gatefp1; `tools/README-gates.md`, "Known findings"), so renaming a
 function, a callee or a global, or folding a split label into an object plus an addend, keeps
-an entry KNOWN. A name the build does not place (a local static) is mapped back to its first
+an entry KNOWN. equiv_check also compares data symbols by the address an access reaches through
+a base register holding a known address (gatefp2), so a field written where the game reads a
+label, or the reverse, is a `NOTE` and not a finding to list. A name the build does not place (a local static) is mapped back to its first
 name through the TSV's rows; renamed without a row, or when the C itself changes, the entry
 prints as WARN with a new `[fp ...]`: check the finding is the same and copy the new
 fingerprint. `--tsv FILE` reads the rows from
