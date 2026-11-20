@@ -112,7 +112,7 @@ void *iop_alloc_or_hang(s32 size, const char *name);
 void movie_hang(void);
 
  void file_queue_update(FileQueue *q); s32 file_queue_add(FileQueue *q, FileReq *req); s32 file_queue_take_loaded(FileQueue *q, FileReq *req, s32 remove);
-s32 file_queue_get_waiting(FileQueue *q, FileReq *out, s32 n); s32 file_queue_find(FileQueue *q, FileReq *req, s32 loadedOnly); s32 file_queue_compact(void);
+s32 file_queue_get_waiting(FileQueue *q, FileReq *out, s32 n); s32 file_queue_find(FileQueue *q, FileReq *req, s32 loadedOnly); s32 file_queue_compact(FileQueue *q, s32 maxMoves);
    
 /* Runs message `msg` of a 2D animation key for item `owner` (key_store_slot sends what it does
  * not store): the handlers below, or a flag change of the item; returns the handler's result or

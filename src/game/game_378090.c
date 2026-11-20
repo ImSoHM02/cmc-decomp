@@ -8,6 +8,14 @@
 #include "game/message.h"
 #include "game/anim.h"
 #include "game/fogset.h"
+extern "C" {
+extern u16 D_00505384;
+extern u8 D_00505387;
+extern u8 D_0050538E;
+extern f32 g_frame_time;
+s32 snd_voice_is_playing(void);
+s32 script_op_4171B0_10(void);
+}
 
 /* Event-script opcode handlers: lists on the battle manager's sides, the shop menus and the
  * script registers (docs/game-engine.md, "Event scripts"). Compiled as C++, so the
@@ -503,7 +511,71 @@ s32 script_op_turn_timer_reset(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_turn_timer_reset);
 #endif
 
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_10);
+/* Script step 10 of jtbl_004171B0: waits for the side sub-script g_side_sub_script (returns 1 once it is
+ * no longer active, D_00505386). A 250-frame wait (190 when its byte 7 is 5) runs at the first step,
+ * at every step from 7 and at step 6; then, once no voice plays, step 6 ends the page of window
+ * D_0050538E (byte 0x1E at the second line's start, or both func_0030EB60 and func_0030EB80) and
+ * sets flag 4 of its object, and moves the step count (D_00505384) on. Returns 0x80 (wait) otherwise. */
+s32 script_op_4171B0_10(void) {
+    static char initialized;
+    static f32 wait;
+    BattleObj *obj;
+    MsgWindow *win;
+
+    if (!initialized) {
+        wait = 0.0f;
+        initialized = 1;
+    }
+    obj = g_battle_mgr->objs[D_0050538E];
+    win = g_battle_mgr->msgs->windows[D_0050538E];
+    if (g_script_data.step == 0) {
+        if (D_00505387 == 5) {
+            wait = 190.0f;
+        } else {
+            wait = 250.0f;
+        }
+        g_script_data.step++;
+    }
+    if (D_00505386 == 0) {
+        return 1;
+    }
+    if (D_00505384 > 6) {
+        if (D_00505387 == 5) {
+            wait = 190.0f;
+        } else {
+            wait = 250.0f;
+        }
+    }
+    if (wait > 0.0f) {
+        wait -= g_frame_time;
+        return 0x80;
+    }
+    if (snd_voice_is_playing()) {
+        return 0x80;
+    }
+    if (D_00505384 < 6) {
+        return 0x80;
+    }
+    if (D_00505384 == 6) {
+        if (D_00505387 == 5) {
+            wait = 190.0f;
+        } else {
+            wait = 250.0f;
+        }
+        if (win->line2.data[win->line2.start] == 0x1E) {
+            win->b54_0 = 1;
+            win->bit7 = 0;
+            obj->flags |= 4;
+        } else {
+            if (func_0030EB60(win) && func_0030EB80(win)) {
+                win->bit7 = 0;
+                obj->flags |= 4;
+            }
+            D_00505384++;
+        }
+    }
+    return 0x80;
+}
 
 /* menu.values[op[1]] = side record op[0]'s cursor. */
 s32 script_op_side_cursor_to_value(void) {
