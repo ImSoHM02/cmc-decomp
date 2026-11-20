@@ -468,7 +468,7 @@ s32 script_op_415750_2(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_2);
 #endif
 
-/* Script opcode, run in steps (g_script_step): moves the current actor (g_current_actor) in an arc
+/* Script opcode, run in steps: moves the current actor (g_current_actor) in an arc
  * to a cell, the cursor cell when its operand byte is 0, else the cell in D_005098F1/D_005098F2;
  * at the end restores the camera state and skips the operand (returns 0x81).
  * 0: start and target positions and cell heights; func_00362940 fills D_00493748-D_00493760

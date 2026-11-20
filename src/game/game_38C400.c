@@ -852,7 +852,7 @@ s32 battle_card_parts_missing(u16 id, u8 side) {
  *   (18-byte records, card id in the low 9 bits, a level in the top 7 of byte 1); groups of 2, 3
  *   or 5 linked actors with those cards (and the level unless flag 0x4A6) whose result passes
  *   battle_card_parts_missing and whose summed words 0x140 stay within the player's 0x8C8 are
- *   added once each to D_005041A0 (16-byte records: actor mask, result at 0x08, cost at 0x0A,
+ *   added once each to g_actor_groups (16-byte records: actor mask, result at 0x08, cost at 0x0A,
  *   0 under flag 0x4A6), counted in D_005051A0.
  * Last, every actor in a listed group gets bit 7 of byte 0x134. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_00393C50);
