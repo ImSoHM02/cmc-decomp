@@ -3491,3 +3491,9 @@ func_0034BAF0	script_op_item_list_window_at_cursor	function	read32	func_0034A710
 func_00359E30	script_op_element_relation	function	read32	two bytes from D_00416CB0 relating the current actor's element to actor D_00505220's (0 0, 0 1 or 1 0)
 func_00359F40	script_op_element_relation_reverse	function	read32	func_00359E30 with the two actors swapped
 func_0035A050	script_op_attack_preview	function	read32	battle_attack_calc and battle_attack_roll of the current actor on D_00505220: element glyphs, damage, target HP and maximum HP
+func_00353810	script_op_status_preview_part	function	read32	the status line for a stack actor of the listed part D_004934B8[menu.index] (card part / 5, level and exp from g_battle_state.parts) (gamemid1)
+func_00352410	script_op_player_name	function	read32	player 0's name D_00490680 as text when switch 0x445 is 2, else the halfword 1
+func_00353000	script_op_money_after_pay	function	read32	five digits of players[0].money - menu.amount
+func_00353B10	script_op_money_after_receive	function	read32	five digits of players[0].money + menu.amount
+func_00351B60	script_op_menu_cursor_pos	function	read32	x, y of side D_005051CC's entry of menu D_005051C0 on a four-wide grid (0x78 spacing)
+func_00351BF0	script_op_menu_column_pos	function	read32	x of column D_005051CD (0xF4 + 0x98n), y 0x8C

@@ -1145,18 +1145,24 @@ s32 func_00351630(MsgBuf *pkt) {
     return 1;
 }
 
+/* The position of side D_005051CC's entry in the menu D_005051C0 on a grid four wide: x = 0x8C + 0x78 *
+ * (entry & 3), y = 0x4C + 0x78 * (entry >> 2). Returns 1. */
 s32 func_00351B60(MsgBuf *pkt) {
     msg_buf_put_u16(pkt, (D_005051C0[D_005051CC] & 3) * 0x78 + 0x8C);
     msg_buf_put_u16(pkt, (D_005051C0[D_005051CC] >> 2) * 0x78 + 0x4C);
     return 1;
 }
 
+/* The position of column D_005051CD of func_00351630's menu: x = 0xF4 + 0x98 * column, y = 0x8C.
+ * Returns 1. */
 s32 func_00351BF0(MsgBuf *pkt) {
     msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xF4);
     msg_buf_put_u16(pkt, 0x8C);
     return 1;
 }
 
+/* Three times the same pair: players[0].unk00 in three digits and a bar length unk00 * 0x1400 / unk02
+ * (the HP bar's formula). Returns 1. */
 s32 func_00351C50(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_battle_state.players[0].unk00, 3);
     msg_buf_put_u16(pkt, g_battle_state.players[0].unk00 * 0x1400 / g_battle_state.players[0].unk02);
@@ -1195,6 +1201,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351EA0);
 
+/* Player 0's name (D_00490680) as text after command 0x3F when switch 0x445 is 2, else the halfword 1.
+ * Returns 1. */
 s32 func_00352410(MsgBuf *pkt, MsgBuf *text) {
     if ((u16)flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
@@ -1308,6 +1316,8 @@ void textbuf_put_digits5(MsgBuf *pkt, s32 value) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", textbuf_put_digits5);
 #endif
 
+/* Player 0's money after paying the menu amount (players[0].money - menu.amount, five digits), after
+ * a byte for game flag 0x463 and the two colour glyphs of players[0].unk11. Returns 1. */
 s32 func_00353000(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 0;
     if (flag_test(0x463) != 0) {
@@ -1331,6 +1341,8 @@ s32 func_00353100(MsgBuf *pkt) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353190);
 
+/* func_003500B0's status line for a stack actor made from the listed part D_004934B8[menu.index]: card
+ * part / 5, level and exp from the part record in g_battle_state.parts, owner 0. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00353810(MsgBuf *pkt) {
     UnkActorTemp34A tmp;
@@ -1378,6 +1390,8 @@ s32 func_00353810(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00353810);
 #endif
 
+/* Player 0's money after receiving the menu amount (players[0].money + menu.amount, five digits), after
+ * the bytes 1, 0 and the two colour glyphs of players[0].unk11. Returns 1. */
 s32 func_00353B10(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 1;
     pkt->data[pkt->writePos++] = 0;
