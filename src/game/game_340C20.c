@@ -108,10 +108,12 @@ void func_00340C60(void) {
 
 /* ssTimeTransform (abstract, an igGroup) */
 
+/* Queues ssTimeTransform's registration with the ark core (registerClass). */
 void func_00340C90(void) {
     func_0015E780(func_00340CA0);
 }
 
+/* Registers ssTimeTransform (abstract, igGroup parent, 0x2C bytes) and returns the reference to its meta. */
 igObjectRef func_00340CA0(void) {
     func_00340C60();
     igObjectRef meta(func_0015E830(1, &D_00503300, arkRegister__7igGroupFv, getStaticMeta__7igGroupFv, func_00340DD0,
@@ -120,6 +122,7 @@ igObjectRef func_00340CA0(void) {
     return meta;
 }
 
+/* ssTimeTransform's getClassMeta: registers the class when its meta is missing or unregistered, then returns D_00503300. */
 igMetaObject *func_00340DD0(void) {
     if (D_00503300 == NULL || !D_00503300->isRegistered()) {
         func_00340C90();
@@ -127,6 +130,7 @@ igMetaObject *func_00340DD0(void) {
     return D_00503300;
 }
 
+/* ssTimeTransform's field setup: three float fields _bias, _scale and _duration at 0x20-0x28. */
 void func_00340E20(void) {
     static igMetaFieldFactory types[] = { func_00127010, func_00127010, func_00127010 };
     static const char *names[] = { "_bias", "_scale", "_duration" };
@@ -141,12 +145,15 @@ void func_00340E20(void) {
 
 /* ssExBlendFunctionAttr (an igBlendFunctionAttr) */
 
+/* ssExBlendFunctionAttr's instantiateVtable: builds a temporary instance (vtable D_0046E2F0) and returns its vtable word. */
 INCLUDE_ASM("asm/nonmatchings/game/game_340C20", func_00340E90);
 
+/* Queues ssExBlendFunctionAttr's registration (registerClass). */
 void func_00340F90(void) {
     func_0015E780(func_00340FA0);
 }
 
+/* Registers ssExBlendFunctionAttr (an igBlendFunctionAttr, 0x28 bytes) and returns the reference to its meta. */
 igObjectRef func_00340FA0(void) {
     func_00340C60();
     igObjectRef meta(func_0015E830(0, &D_00503320, arkRegister__19igBlendFunctionAttrFv, func_00341120, func_003410D0,
@@ -155,6 +162,7 @@ igObjectRef func_00340FA0(void) {
     return meta;
 }
 
+/* ssExBlendFunctionAttr's getClassMeta: registers on first use, returns D_00503320. */
 igMetaObject *func_003410D0(void) {
     if (D_00503320 == NULL || !D_00503320->isRegistered()) {
         func_00340F90();
@@ -162,10 +170,12 @@ igMetaObject *func_003410D0(void) {
     return D_00503320;
 }
 
+/* Out-of-line copy of the inline getter of igBlendFunctionAttr::_Meta, passed as the parent's meta getter. */
 igMetaObject *func_00341120(void) {
     return _Meta__19igBlendFunctionAttr;
 }
 
+/* ssExBlendFunctionAttr's field setup: the bool _haveVertexColor at 0x24. */
 void func_00341130(void) {
     static igMetaFieldFactory types[] = { func_0012FF10 };
     static const char *names[] = { "_haveVertexColor" };
@@ -180,14 +190,18 @@ void func_00341130(void) {
 
 /* ssCustomAnimationCombiner (an igAnimationCombiner) */
 
+/* ssCustomAnimationCombiner's instantiateVtable: builds a temporary instance (vtable D_0046E400), returns its vtable word and destroys it through func_00341260. */
 INCLUDE_ASM("asm/nonmatchings/game/game_340C20", func_003411A0);
 
+/* igAnimationCombiner's destructor, the copy this file keeps: releases the members, steps the vtable down to igAnimationSystem and igNamedObject, and frees the object when asked. */
 INCLUDE_ASM("asm/nonmatchings/game/game_340C20", func_00341260);
 
+/* Queues ssCustomAnimationCombiner's registration (registerClass). */
 void func_00341410(void) {
     func_0015E780(func_00341420);
 }
 
+/* Registers ssCustomAnimationCombiner (an igAnimationCombiner, 0x40 bytes, with a setup callback) and returns the reference to its meta. */
 igObjectRef func_00341420(void) {
     func_00340C60();
     igObjectRef meta(func_0015E830(0, &D_00503330, arkRegister__19igAnimationCombinerFv, func_003415B0, func_00341560,
@@ -196,6 +210,7 @@ igObjectRef func_00341420(void) {
     return meta;
 }
 
+/* ssCustomAnimationCombiner's getClassMeta: registers on first use, returns D_00503330. */
 igMetaObject *func_00341560(void) {
     if (D_00503330 == NULL || !D_00503330->isRegistered()) {
         func_00341410();
@@ -203,6 +218,7 @@ igMetaObject *func_00341560(void) {
     return D_00503330;
 }
 
+/* Out-of-line copy of the inline getter of igAnimationCombiner::_Meta, passed as the parent's meta getter. */
 igMetaObject *func_003415B0(void) {
     return _Meta__19igAnimationCombiner;
 }
@@ -212,14 +228,17 @@ void func_003415C0(void) {
     func_0015E080(func_003415F0, D_00503330->_writeProxy = getClassMeta__19igAnimationCombinerFv);
 }
 
+/* The setup callback passed to func_0015E830: creates the static object (func_00341A20). */
 void func_003415E0(void) {
     func_00341A20();
 }
 
+/* The cleanup callback registered through func_0015E080: releases the static object (func_00341AA0). */
 void func_003415F0(void) {
     func_00341AA0();
 }
 
+/* Makes an ssBlendFunctionAttr in the pool (the game's attribute makers call it), registering the class first. */
 ssBlendFunctionAttr *ssBlendFunctionAttr::instantiateFromPool(igMemoryPool *pool) {
     func_00341780();
     return (ssBlendFunctionAttr *)func_0015D620(D_00503338, pool);
@@ -227,12 +246,15 @@ ssBlendFunctionAttr *ssBlendFunctionAttr::instantiateFromPool(igMemoryPool *pool
 
 /* ssBlendFunctionAttr (an igBlendFunctionAttr) */
 
+/* ssBlendFunctionAttr's instantiateVtable: builds a temporary instance (vtable D_0046E380) and returns its vtable word. */
 INCLUDE_ASM("asm/nonmatchings/game/game_340C20", func_00341640);
 
+/* Queues ssBlendFunctionAttr's registration (registerClass). */
 void func_00341780(void) {
     func_0015E780(func_00341790);
 }
 
+/* Registers ssBlendFunctionAttr (an igBlendFunctionAttr, 0x30 bytes, needing igMaterialAttr first) and returns the reference to its meta. */
 igObjectRef func_00341790(void) {
     static igRegisterClassFunction dependencies[] = { registerClass__14igMaterialAttrFv };
 
@@ -243,6 +265,7 @@ igObjectRef func_00341790(void) {
     return meta;
 }
 
+/* ssBlendFunctionAttr's getClassMeta: registers on first use, returns D_00503338. */
 igMetaObject *func_003418D0(void) {
     if (D_00503338 == NULL || !D_00503338->isRegistered()) {
         func_00341780();
@@ -250,6 +273,7 @@ igMetaObject *func_003418D0(void) {
     return D_00503338;
 }
 
+/* ssBlendFunctionAttr's field setup: _alpha (default 1.0), _haveVertexColor, and _linkMaterial, a reference to an igMaterialAttr. */
 void func_00341920(void) {
     static igMetaFieldFactory types[] = { func_00127010, func_0012FF10, func_0011EDB0 };
     static const char *names[] = { "_alpha", "_haveVertexColor", "_linkMaterial" };
@@ -287,6 +311,7 @@ void func_00341A20(void) {
     D_00503368->active = 1;
 }
 
+/* Releases the static object D_00503368. */
 void func_00341AA0(void) {
     D_00503368 = NULL;
 }
