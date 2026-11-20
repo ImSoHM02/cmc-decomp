@@ -9779,26 +9779,32 @@ void igVisualContext::vfunc24() {
 void igVisualContext::vfunc84() {
 }
 
+/* Returns the context's driver data memory pool. */
 extern "C" igMemoryPool* ig_visual_context_get_driver_data_memory_pool(igVisualContext* context) {
     return context->_driverDataMemoryPool;
 }
 
+/* Returns the context's vertex memory pool. */
 extern "C" igMemoryPool* ig_visual_context_get_vertex_memory_pool(igVisualContext* context) {
     return context->_vertexMemoryPool;
 }
 
+/* Returns the context's internal memory pool. */
 extern "C" igMemoryPool* ig_visual_context_get_internal_memory_pool(igVisualContext* context) {
     return context->_internalMemoryPool;
 }
 
+/* Returns the context's image memory pool. */
 extern "C" igMemoryPool* ig_visual_context_get_image_memory_pool(igVisualContext* context) {
     return context->_imageMemoryPool;
 }
 
+/* Returns the context's statistics memory pool. */
 extern "C" igMemoryPool* ig_visual_context_get_statistics_memory_pool(igVisualContext* context) {
     return context->_statisticsMemoryPool;
 }
 
+/* Returns the context's list memory pool. */
 extern "C" igMemoryPool* ig_visual_context_get_list_memory_pool(igVisualContext* context) {
     return context->_listMemoryPool;
 }
@@ -10281,21 +10287,28 @@ unsigned int* igPrimLengthArray::vfunc58(int mode, unsigned int index) {
 void igPrimLengthArray::vfunc5C() {
 }
 
+/* libpng malloc callback of igFileImagePng: allocates size bytes from the pool of the image
+   being read (D_00471EB0). */
 void* func_001B0390(void* png, unsigned int size) {
     return func_00160BA0(D_00471EB0, size);
 }
 
+/* libpng free callback of igFileImagePng: frees data back to the image's pool (D_00471EB0). */
 void func_001B03A0(void* png, void* data) {
     func_00160D80(D_00471EB0, data);
 }
 
+/* libpng read callback of igFileImagePng: reads length bytes from the igFile set as the PNG's io
+   pointer. */
 void func_001B03B0(void* png, unsigned char* data, unsigned int length) {
     ((igFile*)png_get_io_ptr(png))->vfunc64(data, 1, length);
 }
 
+/* libpng error callback of igFileImagePng; empty. */
 void func_001B0400() {
 }
 
+/* libpng warning callback of igFileImagePng; empty. */
 void func_001B0410() {
 }
 
