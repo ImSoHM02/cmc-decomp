@@ -1289,8 +1289,14 @@ s32 func_003A55B0(void) {
     return jtbl_004243C0[g_script_data.args[0]]();
 }
 
-/* Script opcode: creates a stage entry with a depth-write attribute set for the board
- * (stage_entry_create, attrlist_add_depth_write_state, actor_set_clip); not read in detail. */
+/* Step 0 of func_003A55B0's table: sets the board's own stage entry (index at g_board 0xC8) from
+ * op[1], or with op[2] 0 stops it (stage_entry_stop) and sets 0xC8 to -1; 3 bytes, returns 1 when
+ * done and 0x80 while waiting.
+ * - step 0: creates entry 0x1A0000 | op[1] with bits 0x60000000 (stage_entry_create) into 0xC8;
+ * - step 1: once its scene is built (scene_is_built), turns depth writes off in its igAttrSet
+ *   (attrlist_add_depth_write_state) and sets its clip (actor_set_clip); on stage 0x31 (battle var
+ *   0x146) also clips six of the board entries listed at g_board 0xE0 (items 0, 1, 6, 7, 10 and 11)
+ *   and fades them to alpha 0 over 20 frames (func_0033A190). */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_0);
 
 /* Script opcode: moves the camera and scene traversal modes around g_current_actor
