@@ -297,7 +297,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_77);
 
 extern "C" {
 extern s8 g_cell_bonus[][8];
-extern s8 g_side_bonus[];
 extern s32 g_board_timer_scan;
 void board_timer_step(Board *board, BoardTimer *timer);
 }

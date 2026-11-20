@@ -11,6 +11,7 @@
 #include "game/battle.h"
 #include "game/worldpos.h"
 #include "game/card.h"
+#include "game/hitarea.h"
 
 /* Eight cell ids picked by a script operand's low nibble (g_cell_id_choices, script_op_board_cells_from_grid1). */
 typedef struct CellIdChoices {
@@ -39,16 +40,10 @@ s32 func_003663B0(BoardCell *cell);
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
-
-/* The object at D_005055C0: 16-bit values indexed by a script byte from 0x08. */
-typedef struct UnkValueTable {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ u16 values[256];
-} UnkValueTable;
+#include "game/hitarea.h"
 
 extern "C" {
 
-extern UnkValueTable *D_005055C0;
 extern char D_004934C0[];
 void func_00364D50(u8 index);
 void actor_card_effect_target_mask(UnkActor *actor, char *arg1);
@@ -68,18 +63,11 @@ s32 script_op_list_effect_tick_next(void);
 
 }
 
-/* The hit area at D_005055C0 as hit_grid_test_point sees it (game_39B9F0's UnkHitArea): 0x30 is set
- * when the last tested point was inside. */
-typedef struct UnkHitAreaView {
-    /* 0x00 */ char pad00[0x30];
-    /* 0x30 */ u8 hit;
-} UnkHitAreaView;
-
 extern "C" {
 extern u8 g_snd_queue_count;
 extern u16 D_0049C030;
 void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
-void hit_grid_test_point(UnkHitAreaView *area, s32 x, s32 y);
+void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 void snd_queue_command(s32 command);
 void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
@@ -957,7 +945,7 @@ extern "C" s32 script_op_jump_unless_cursor_solid(void) {
 }
 
 extern "C" {
-UnkHitAreaView *hit_area_init(void *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
+HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
 void func_003A5010(void *p, s32 flags);
 }
 
@@ -965,7 +953,7 @@ void func_003A5010(void *p, s32 flags);
  * (1, 2)-(8, 9) one; with zero, deletes it. */
 extern "C" s32 script_op_hit_area_set(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
-        UnkHitAreaView *area;
+        HitGrid *area;
         void *mem;
 
         if (D_005055C0 != NULL) {
@@ -973,11 +961,11 @@ extern "C" s32 script_op_hit_area_set(void) {
             D_005055C0 = NULL;
         }
         mem = operator new(0x32);
-        area = (UnkHitAreaView *)mem;
+        area = (HitGrid *)mem;
         if (mem != NULL) {
-            area = hit_area_init(mem, 1, 2, 8, 9, 0);
+            area = hit_area_init((HitGrid *)mem, 1, 2, 8, 9, 0);
         }
-        D_005055C0 = (UnkValueTable *)area;
+        D_005055C0 = area;
     } else if (D_005055C0 != NULL) {
         func_003A5010(D_005055C0, 1);
         D_005055C0 = NULL;
@@ -1007,8 +995,8 @@ extern "C" s32 script_op_hit_area_test_current(void) {
         if (g_snd_queue_count != 0) {
             return 0x80;
         }
-        hit_grid_test_point((UnkHitAreaView *)D_005055C0, (s16)x / 10, (s16)z / 10);
-        if (((UnkHitAreaView *)D_005055C0)->hit != 0) {
+        hit_grid_test_point(D_005055C0, (s16)x / 10, (s16)z / 10);
+        if (D_005055C0->hit != 0) {
             snd_channel_play_scaled(D_0049C030 << 8, 120.0f, 0x40, 0);
         }
         return 1;

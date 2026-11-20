@@ -34,19 +34,6 @@ typedef struct UnkBattleCardBits {
     /* 0x8 */ u16 unk8;
 } UnkBattleCardBits;
 
-/* The object hit_area_init builds: a rectangle, two more halfwords and a six-by-six grid of cell
- * ids (hit_grid_test_point tests a point against it). Despite the name it is not an item of g_hit_areas;
- * hit_area_list_clear takes this type but clears 0x108 bytes, the size of the list g_hit_areas. */
-typedef struct UnkHitArea {
-    /* 0x00 */ s16 left;
-    /* 0x02 */ s16 right;
-    /* 0x04 */ s16 top;
-    /* 0x06 */ s16 bottom;
-    /* 0x08 */ u16 unk08;
-    /* 0x0A */ u16 unk0A;
-    /* 0x0C */ u8 list[0x24];
-    /* 0x30 */ u8 unk30;
-} UnkHitArea;
 
 /* A rectangle of four bytes at 0x10 (byte_rect_contains tests a point against it). */
 typedef struct UnkByteRect {
@@ -171,10 +158,10 @@ void func_0039FDD0(void);
 s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y);
 void hit_area_load_actor(HitArea *area);
 void hit_area_store_actor(HitArea *area);
-UnkHitArea *hit_area_list_clear(UnkHitArea *area);
-UnkHitArea *hit_area_init(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
-void func_003A50D0(UnkHitArea *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
-void hit_grid_test_point(UnkHitArea *area, s32 x, s32 y);
+HitAreaList *hit_area_list_clear(HitAreaList *list);
+HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
+void func_003A50D0(HitGrid *area, s32 x, s32 y, s32 arg3, BoardCell *cells);
+void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 func_003A55B0(void);
 s32 script_op_markers_to_actor(void);
 s32 script_op_board_entry_to_actor(void);
@@ -1091,9 +1078,9 @@ void hit_area_store_actor(HitArea *area) {
 }
 
 /* Clears a new 0x108-byte hit area list (script_op_hit_areas_init) and returns it. */
-UnkHitArea *hit_area_list_clear(UnkHitArea *area) {
-    memset(area, 0, 0x108);
-    return area;
+HitAreaList *hit_area_list_clear(HitAreaList *list) {
+    memset(list, 0, 0x108);
+    return list;
 }
 
 /* The hit area list's deleting destructor written out: deletes the 64 areas (hit_area_delete), then
@@ -1201,17 +1188,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_list_find_key);
  * 0x10-0x13) holds a board cell with flag 0x10, else -1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_list_find_flagged);
 
-/* Sets up a hit area: the rectangle, the count in unk08 and unk0A, the list and unk30 cleared.
+/* Sets up a hit grid: the rectangle, the count in both values, the cells and hit cleared.
  * Returns the area. */
-UnkHitArea *hit_area_init(UnkHitArea *area, s16 left, s16 top, s16 right, s16 bottom, u16 count) {
+HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count) {
     area->left = left;
     area->top = top;
     area->right = right;
     area->bottom = bottom;
-    area->unk08 = count;
-    area->unk0A = count;
-    memset(area->list, 0, 0x24);
-    area->unk30 = 0;
+    area->values[0] = count;
+    area->values[1] = count;
+    memset(area->cells, 0, 0x24);
+    area->hit = 0;
     return area;
 }
 
@@ -1225,10 +1212,10 @@ extern "C" void *func_003A5010(void *obj, s32 flags) {
     return obj;
 }
 
-/* Clears the grid's unk30 and, when (x, y) lies strictly inside its rectangle, passes the point on
+/* Clears the grid's hit flag and, when (x, y) lies strictly inside its rectangle, passes the point on
  * to func_003A50D0 with the board's cells. */
-void hit_grid_test_point(UnkHitArea *area, s32 x, s32 y) {
-    area->unk30 = 0;
+void hit_grid_test_point(HitGrid *area, s32 x, s32 y) {
+    area->hit = 0;
     if (area->left < x && x < area->right && area->top < y && y < area->bottom) {
         func_003A50D0(area, x, y, 1, g_board->cells);
     }
@@ -1240,7 +1227,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
 
 
 #ifdef NON_MATCHING
-/* The six-by-six grid cell ids of the hit area's list (hit_grid_cell_highlight copies it to the stack). */
+/* The ids of the hit grid's six-by-six cells (hit_grid_cell_highlight copies it to the stack). */
 typedef struct UnkHitCellIds {
     u8 ids[0x24];
 } UnkHitCellIds;
@@ -1263,14 +1250,14 @@ static inline void func_003A5350_tint(StageEntry *entry, f32 r, f32 g) {
 /* Toggles the hit area's cell at column x, row y (from 3, six to a row, from 2): the stage entry
  * of the cell's id is highlighted (on) or dimmed (off), with its link and track, and both
  * play at speed 1. */
-extern "C" void hit_grid_cell_highlight(UnkHitArea *area, s32 x, s32 y) {
+extern "C" void hit_grid_cell_highlight(HitGrid *area, s32 x, s32 y) {
     s32 i = x + (y - 3) * 6 - 2;
     UnkHitCellIds cells = D_00424390;
 
 
     StageEntry *entry = g_board->entrySlots[cells.ids[i]] < 0 ? NULL : g_stage->entries[g_board->entrySlots[cells.ids[i]]];
 
-    if (area->list[i]) {
+    if (area->cells[i]) {
         func_003A5350_tint(entry, 42.0f, 80.0f);
     } else {
         func_003A5350_tint(entry, 0.0f, 40.0f);
@@ -1279,7 +1266,7 @@ extern "C" void hit_grid_cell_highlight(UnkHitArea *area, s32 x, s32 y) {
         entry_chain_set_speed(entry_link_next(entry->unk120), 1.0f);
     }
     entry->track->setSpeed(1.0f);
-    area->list[i] ^= 1;
+    area->cells[i] ^= 1;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_grid_cell_highlight);

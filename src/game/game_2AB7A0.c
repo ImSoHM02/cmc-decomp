@@ -313,7 +313,7 @@ static inline StageEntry *UnkStageEntry_new(void) {
         func_002AD030(&entry->object, NULL);
         entry->fader = NULL;
         entry->unk148 = 0xFF;
-        entry->unk16C = 0;
+        entry->linkedSlots = NULL;
         entry->unk170 = 0;
         entry->unk184 = 0;
     }
@@ -326,7 +326,7 @@ static inline void UnkStage_initEntry(Stage *stage, StageEntry *entry, u32 flags
 
     entry->flags |= 1;
     entry->id = 0xFFFF;
-    entry->unkFA = 6;
+    entry->clipSlot = 6;
     entry->flags = flags;
     entry->slot = 0xFFFF;
     for (i = 0; i < 256; i++) {
@@ -616,8 +616,8 @@ void stage_update(Stage *stage) {
             if (entry->fader) {
                 fader_update(entry->fader);
             }
-            if (entry->unk11C) {
-                func_003250B0(entry->unk11C);
+            if (entry->lists) {
+                func_003250B0(entry->lists);
             }
         }
         link = &stage->links[i];
