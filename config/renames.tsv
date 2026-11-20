@@ -3305,3 +3305,55 @@ sound_queue_command	snd_queue_command	function	read26	the sound driver's prefix 
 sound_queue_free	snd_queue_free	function	read26	the sound driver's prefix is snd_ (ruling read26)
 sound_queue_dispatch	snd_queue_dispatch	function	read26	the sound driver's prefix is snd_ (ruling read26)
 D_005032D0	g_image2d_bank	data	read15	the bank of 24 image-based 2D objects (read15); every script_op_image2d_* handler works on it (read27)
+# read28, 2026-11-20 (game_300F70: sound queue commands, layer2d unit texts, the battle manager and its objects)
+func_00302410	snd_cmd_wait	function	read28	counts the delay word D_0049BD84 (loaded from D_0049BE90) down, drops the queued command when it runs out
+func_00302530	snd_cmd_song_volume	function	read28	sends D_0049BE90 (at most 0x7F) as the song volume (0x4080000) and the stereo bit (0x11E0000), drops the command
+func_003026B0	snd_cmd_song	function	read28	switches on byte 1 of the command word: start (func_00302FC0), pause toggle 0x81/0x84, stop 0x85 (handbook 6.1)
+func_00302BD0	snd_cmd_wait_song_ramp	function	read28	drops the queued command only once the song state D_0049BF46 is no longer 0x82/0x83 (ramping up/down)
+func_003039A0	snd_cmd_wait_voice_set_ramp	function	read28	as sound_cmd_wait_song_ramp on the current voice set D_0049BF34's status
+func_00300F70	snd_cmd_wait_ramp	function	read28	picks sound_cmd_wait_voice_set_ramp or sound_cmd_wait_song_ramp by bit 7 of D_0049D6BA
+func_00302C70	snd_cmd_voice_set_volume	function	read28	sets the current voice set's volume (at most 0x7F) on its left and right voices, stereo or mono by g_settings bit 0
+func_00303A40	snd_cmd_select_voice_set	function	read28	points D_0049BF34 at voice set 0 or 1 of D_0049BB80 (handbook 6.1: two voice sets at D_0049BE9C)
+func_00303F10	vec3_dot	function	read28	returns a.x*b.x + a.y*b.y + a.z*b.z (handbook 3.4)
+func_00303F40	vec4_sub	function	read28	out = a - b component by component, returns out
+UnkEntry	Layer2DText	type	read28	16-byte entry {id of a g_layer2d unit, flags, text}; layer2d_unit_free drops it with func_00304940
+D_004FDBD0	g_layer2d_texts	data	read28	the 64 UnkEntry records keyed by g_layer2d unit id (handbook 3.18)
+func_003049C0	layer2d_text_find	function	read28	returns the in-use entry of g_layer2d_texts with that unit id, or NULL
+func_00304970	layer2d_text_alloc	function	read28	returns the first entry without the in-use bit, or NULL
+func_00304940	layer2d_text_remove	function	read28	clears the entry of a unit id; layer2d_unit_free calls it
+func_003048C0	layer2d_text_attach	function	read28	reuses or takes an entry, clears it, stores the unit id and the script text and marks it in use
+func_003059B0	layer2d_text_set_active	function	read28	clears flag bit 1 when active, sets it otherwise; func_00304800 skips entries with bit 1
+func_00304A20	layer2d_text_update	function	read28	the per-entry update func_00304800 runs while the entry's unit exists (body asm, details open)
+func_00304800	layer2d_texts_update	function	read28	per frame from game_systems_update: updates each active entry, drops it when its text or unit is gone
+func_00309B40	layer2d_get_model	function	read28	returns layer->models[i] (Layer2D 0x1400); func_00306850 and anim2d_texture_bytes pass g_layer2d
+func_00309B50	layer2d_unit_set_dirty	function	read28	sets bits 1 and 2 of a Layer2DUnit's dirty word (0x30); func_00306850 passes g_layer2d units
+func_00309AE0	rgba_set	function	read28	stores r, g, b, a in four bytes
+UnkMgr3A88	BattleMgr	type	read28	the 0x3A88-byte manager at g_battle_mgr: 84 objects, 64 side records, message table (handbook 3.4)
+UnkMgrObj	BattleObj	type	read28	the manager's 0x1470-byte object: position, flags 0x38, message number 0x3C, layer 0x3F, unit key list 0x13A8
+func_00305AD0	battle_mgr_init	function	read28	constructor of the manager (three MsgBufs, memset, message table), read2 ruling for _init
+func_00305B40	battle_mgr_delete	function	read28	deleting destructor: removes the 64 objects, the message table and the three MsgBufs, frees when flags > 0
+func_00305A30	battle_mgr_create	function	read28	deletes g_battle_mgr if any and stores a new constructed one; game_systems_create calls it
+func_00305A90	battle_mgr_destroy	function	read28	deletes g_battle_mgr and clears it; script_op_scene_rebuild calls it
+func_00305DA0	battle_mgr_update	function	read28	per frame from game_systems_update: updates the 64 objects and the message windows unless bit 0 of 0x3880
+func_00305E40	battle_mgr_obj_index	function	read28	returns the slot index of an object in the manager (the loop the edge and text functions inline)
+func_00305EC0	battle_obj_init	function	read28	constructor of the 0x1470-byte object: MsgBuf 0x194, IntList 0x13A8, memset, message number 0x3C, depth 318, white colour, alpha 0x80
+func_00305FD0	battle_obj_delete	function	read28	deleting destructor: stops its animation, removes its message window, frees its units, destroys its lists
+func_00305BF0	battle_obj_create	function	read28	recreates object n with message number msgNum, sets its layer, opens message window n and a side record for n <= 48 (handbook 13)
+func_00305D00	battle_obj_remove	function	read28	hides and deletes object n, removes message window n and side record n (script_op_obj_delete)
+func_00306430	battle_obj_free_units	function	read28	layer2d_unit_free on every key of the object's list at 0x13A8, then deletes the list nodes and clears the head
+func_003060A0	battle_obj_show	function	read28	sets or clears flag bit 0 and shows or hides the object's units and its message window's glyphs
+func_003061A0	battle_obj_move_to	function	read28	animates the object to (x, y, 318) over time; script_op_obj_move_to calls it
+func_00306210	battle_obj_clear_texts	function	read28	creates or clears the manager's two MsgBufs at the object's index (0x3888, 0x3988)
+func_00306310	battle_obj_set_text	function	read28	copies size bytes to the object's text at 0x1A4 and sets flag 4
+func_00306350	battle_obj_load_msg	function	read28	loads message 0x3C of group 0xF into the object's text (battle_obj_set_text), sets flag 4
+func_003063C0	battle_obj_set_msg	function	read28	stores the message number, loads it and sets flag 2
+func_00306490	battle_obj_update	function	read28	per-object update from battle_mgr_update: message reload (flag 8), actor follow (flag 0x10), then func_003066B0 and func_00306850
+func_00309B60	battle_obj_set_layer	function	read28	moves the object's units by the change of its layer byte 0x3F (script_op_obj_set_layer)
+func_00309BE0	battle_obj_scale_to	function	read28	animates the scale at 0x78 to (x, y, 1) over time with the anim-end callback
+func_00309C40	battle_obj_set_flags	function	read28	mode < 0 assigns the flags word 0x38, mode > 0 ors the bits in, 0 clears them
+func_00309C80	battle_obj_fade_to	function	read28	fades the alpha byte 0xBD to value over time, at once when time is 0
+func_00309D50	battle_obj_left	function	read28	x less half its message window's width when flag 0x10000 (centred) is set
+func_00309DE0	battle_obj_top	function	read28	y less half its message window's height when flag 0x20000 (centred) is set
+func_00309E70	battle_obj_right	function	read28	window width plus battle_obj_left
+func_00309F50	battle_obj_bottom	function	read28	window height plus battle_obj_top
+func_0030A030	battle_obj_on_anim_end	function	read28	animation-end callback: sets flag 4 and the changed bits 1 and 2
