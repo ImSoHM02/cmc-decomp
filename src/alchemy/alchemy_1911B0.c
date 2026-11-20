@@ -8347,6 +8347,9 @@ void igVertexStream::vfunc64() {
     _vertexDataList = NULL;
 }
 
+/* Builds the helper's igVertexArray2 for count vertices of the vertex format word, one
+   igVertexData per part the format names (handbook 2.7, rename40). Returns count, or 0 when the
+   array already exists. */
 int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
     if (_vertexArray) {
         return 0;
@@ -8442,6 +8445,8 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
 }
 
 
+/* Sets the vertex stream's access mode (write only with flag 1, else read-write), giving the
+   array a stream first when it has none. */
 void igVertexArray2Helper::vfunc60(unsigned int flags) {
     IG_VERTEX_ACCESS_MODE mode = IG_VERTEX_ACCESS_READ_WRITE;
     if (flags & 1) {
@@ -8461,6 +8466,7 @@ void igVertexArray2Helper::vfunc60(unsigned int flags) {
     }
 }
 
+/* Returns 1 when the array's vertex stream is write-only (IG_VERTEX_ACCESS_WRITE), else 0. */
 int igVertexArray2Helper::vfunc64() {
     int result = 0;
     if (_vertexArray && _vertexArray->_vertexStream && _vertexArray->_vertexStream->_accessMode == 2) {
@@ -8469,6 +8475,7 @@ int igVertexArray2Helper::vfunc64() {
     return result;
 }
 
+/* Sets position index (kind 1); ignored outside the list. */
 void igVertexArray2Helper::vfunc68(int index, const igVec3f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 1, 0))->_data;
     igVec3fList* list;
@@ -8485,6 +8492,7 @@ void igVertexArray2Helper::vfunc68(int index, const igVec3f* value) {
     }
 }
 
+/* Copies position index (kind 1) out. */
 void igVertexArray2Helper::vfunc6C(int index, igVec3f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 1, 0))->_data;
     igVec3fList* list;
@@ -8499,6 +8507,7 @@ void igVertexArray2Helper::vfunc6C(int index, igVec3f* out) {
     out->z = src->z;
 }
 
+/* Returns a pointer to position index (kind 1). */
 igVec3f* igVertexArray2Helper::vfunc70(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 1, 0))->_data;
     igVec3fList* list;
@@ -8510,6 +8519,7 @@ igVec3f* igVertexArray2Helper::vfunc70(int index) {
     return &((igVec3f*)list->_data)[index];
 }
 
+/* Sets normal index (kind 3); ignored outside the list. */
 void igVertexArray2Helper::vfunc74(int index, const igVec3f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 3, 0))->_data;
     igVec3fList* list;
@@ -8526,6 +8536,7 @@ void igVertexArray2Helper::vfunc74(int index, const igVec3f* value) {
     }
 }
 
+/* Copies normal index (kind 3) out. */
 void igVertexArray2Helper::vfunc78(int index, igVec3f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 3, 0))->_data;
     igVec3fList* list;
@@ -8540,6 +8551,7 @@ void igVertexArray2Helper::vfunc78(int index, igVec3f* out) {
     out->z = src->z;
 }
 
+/* Returns a pointer to normal index (kind 3). */
 igVec3f* igVertexArray2Helper::vfunc7C(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 3, 0))->_data;
     igVec3fList* list;
@@ -8551,6 +8563,7 @@ igVec3f* igVertexArray2Helper::vfunc7C(int index) {
     return &((igVec3f*)list->_data)[index];
 }
 
+/* Sets element index of the kind 7 vector set (format bit 22); ignored outside the list. */
 void igVertexArray2Helper::vfunc80(int index, const igVec3f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 7, 0))->_data;
     igVec3fList* list;
@@ -8567,6 +8580,7 @@ void igVertexArray2Helper::vfunc80(int index, const igVec3f* value) {
     }
 }
 
+/* Copies element index of the kind 7 vector set out. */
 void igVertexArray2Helper::vfunc84(int index, igVec3f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 7, 0))->_data;
     igVec3fList* list;
@@ -8581,6 +8595,7 @@ void igVertexArray2Helper::vfunc84(int index, igVec3f* out) {
     out->z = src->z;
 }
 
+/* Returns a pointer to element index of the kind 7 vector set. */
 igVec3f* igVertexArray2Helper::vfunc88(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 7, 0))->_data;
     igVec3fList* list;
@@ -8592,6 +8607,7 @@ igVec3f* igVertexArray2Helper::vfunc88(int index) {
     return &((igVec3f*)list->_data)[index];
 }
 
+/* Sets element index of the kind 8 vector set (format bit 23); ignored outside the list. */
 void igVertexArray2Helper::vfunc8C(int index, const igVec3f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 8, 0))->_data;
     igVec3fList* list;
@@ -8608,6 +8624,7 @@ void igVertexArray2Helper::vfunc8C(int index, const igVec3f* value) {
     }
 }
 
+/* Copies element index of the kind 8 vector set out. */
 void igVertexArray2Helper::vfunc90(int index, igVec3f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 8, 0))->_data;
     igVec3fList* list;
@@ -8622,6 +8639,7 @@ void igVertexArray2Helper::vfunc90(int index, igVec3f* out) {
     out->z = src->z;
 }
 
+/* Returns a pointer to element index of the kind 8 vector set. */
 igVec3f* igVertexArray2Helper::vfunc94(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 8, 0))->_data;
     igVec3fList* list;
@@ -8633,6 +8651,7 @@ igVec3f* igVertexArray2Helper::vfunc94(int index) {
     return &((igVec3f*)list->_data)[index];
 }
 
+/* Sets colour index (kind 2) from four bytes, in an igUnsignedIntList or igVec4ucList. */
 void igVertexArray2Helper::vfunc98(int index, igVec4uc colour) {
     igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
     if (igUnsignedIntList::_Meta == vertexData->_data->getMeta()) {
@@ -8642,6 +8661,7 @@ void igVertexArray2Helper::vfunc98(int index, igVec4uc colour) {
     }
 }
 
+/* Sets colour index (kind 2) from a float colour, packed. */
 void igVertexArray2Helper::vfunc9C(int index, const igVec4f* colour) {
     igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
     if (igUnsignedIntList::_Meta == vertexData->_data->getMeta()) {
@@ -8654,6 +8674,7 @@ void igVertexArray2Helper::vfunc9C(int index, const igVec4f* colour) {
     }
 }
 
+/* Returns colour index (kind 2) as a packed word. */
 unsigned int igVertexArray2Helper::vfuncA0(int index) {
     igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
     if (igUnsignedIntList::_Meta == vertexData->_data->getMeta()) {
@@ -8665,6 +8686,7 @@ unsigned int igVertexArray2Helper::vfuncA0(int index) {
     return 0;
 }
 
+/* Returns colour index (kind 2) as floats. */
 void igVertexArray2Helper::vfuncA4(int index, igVec4f* colour) {
     igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
     if (igUnsignedIntList::_Meta == vertexData->_data->getMeta()) {
@@ -8674,6 +8696,8 @@ void igVertexArray2Helper::vfuncA4(int index, igVec4f* colour) {
     }
 }
 
+/* Sets blend weight component of vertex index (kind 5), whichever float list type holds the
+   weights; ignored outside the list. */
 void igVertexArray2Helper::vfuncA8(int component, int index, float value) {
     igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, 5, 0);
     if (igFloatList::_Meta == data->_data->getMeta()) {
@@ -8737,6 +8761,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFiiUc);
 
+/* Returns blend index component of vertex index (kind 6), from an igUnsignedCharList or a
+   colour-style list; 0 for another list type. */
 unsigned char igVertexArray2Helper::vfuncB4(int component, int index) {
     igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, 6, 0);
     if (igUnsignedCharList::_Meta == data->_data->getMeta()) {
@@ -8764,6 +8790,7 @@ unsigned char igVertexArray2Helper::vfuncB4(int component, int index) {
     return 0;
 }
 
+/* Sets texture coordinate index of set unit (kind 4); ignored outside the list. */
 void igVertexArray2Helper::vfuncB8(int unit, int index, const igVec2f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 4, unit))->_data;
     igVec2fList* list;
@@ -8779,6 +8806,7 @@ void igVertexArray2Helper::vfuncB8(int unit, int index, const igVec2f* value) {
     }
 }
 
+/* Copies texture coordinate index of set unit (kind 4) out. */
 void igVertexArray2Helper::vfuncBC(int unit, int index, igVec2f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 4, unit))->_data;
     igVec2fList* list;
@@ -8792,6 +8820,7 @@ void igVertexArray2Helper::vfuncBC(int unit, int index, igVec2f* out) {
     out->y = src->y;
 }
 
+/* Returns a pointer to texture coordinate index of set unit (kind 4). */
 igVec2f* igVertexArray2Helper::vfuncC0(int unit, int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 4, unit))->_data;
     igVec2fList* list;
@@ -8803,6 +8832,7 @@ igVec2f* igVertexArray2Helper::vfuncC0(int unit, int index) {
     return &((igVec2f*)list->_data)[index];
 }
 
+/* Sets element index of kind 9 when it is an igFloatList; ignored outside the list. */
 void igVertexArray2Helper::vfuncC4(int index, float value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 9, 0))->_data;
     igFloatList* list;
@@ -8816,6 +8846,7 @@ void igVertexArray2Helper::vfuncC4(int index, float value) {
     }
 }
 
+/* Returns element index of kind 9 read as an igFloatList. */
 float igVertexArray2Helper::vfuncC8(int index) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 9, 0))->_data;
     igFloatList* list;
@@ -8827,6 +8858,7 @@ float igVertexArray2Helper::vfuncC8(int index) {
     return ((float*)list->_data)[index];
 }
 
+/* Sets element index of kind 9 when it is an igVec2fList; ignored outside the list. */
 void igVertexArray2Helper::vfuncCC(int index, const igVec2f* value) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 9, 0))->_data;
     igVec2fList* list;
@@ -8842,6 +8874,7 @@ void igVertexArray2Helper::vfuncCC(int index, const igVec2f* value) {
     }
 }
 
+/* Copies element index of kind 9 read as an igVec2fList out. */
 void igVertexArray2Helper::vfuncD0(int index, igVec2f* out) {
     igDataList* data = ((igVertexData*)func_001A8930(_vertexArray, 9, 0))->_data;
     igVec2fList* list;
@@ -8855,16 +8888,19 @@ void igVertexArray2Helper::vfuncD0(int index, igVec2f* out) {
     out->y = src->y;
 }
 
+/* Returns the number of blend weights per vertex (kind 5's component count). */
 int igVertexArray2Helper::vfunc58() {
     return func_001ABF80(func_001A8930(_vertexArray, 5, 0));
 }
 
+/* Returns the number of blend indices per vertex (kind 6's component count). */
 int igVertexArray2Helper::vfunc5C() {
     return func_001AC0D0(func_001A8930(_vertexArray, 6, 0));
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD8__20igVertexArray2HelperFiP13igVertexArrayiPUi);
 
+/* Returns 0. */
 int igVertexArray2Helper::vfuncDC() {
     return 0;
 }
@@ -8966,6 +9002,8 @@ extern "C" int func_001AC0D0(void* entry) {
     return 0;
 }
 
+/* Stores the smallest component over all elements of vertex data kind (set index) in *result,
+   1e23 when the kind has none. */
 void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
     igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, kind, index);
     *result = 1e23f;
@@ -9088,6 +9126,8 @@ void igVertexArray2Helper::vfuncE4(int kind, float* result, int index) {
     }
 }
 
+/* Stores the largest component over all elements of vertex data kind (set index) in *result,
+   -1e23 when the kind has none. */
 void igVertexArray2Helper::vfuncE8(int kind, float* result, int index) {
     igVertexData* data = (igVertexData*)func_001A8930(_vertexArray, kind, index);
     *result = -1e23f;
