@@ -33,6 +33,12 @@ anywhere; and a game `function` row whose new name starts `func_`. --lane applie
 rows only; --skip-units leaves out the rows whose symbol lies in, or is named by the source of,
 one of the listed units (game/game_3D3290 or game_3D3290), for units other lanes are editing.
 
+A template instance's member is named in its mangled form, `name__35igTObjectList<6igAttr>Fv`
+(rentool1). A row with nothing left to do prints as `stale:`, not `refused:`: both names of a
+type row gone from the code (folded away), a field row's struct gone, a second row for a name an
+earlier row applied. A field row's accesses the text resolver cannot type go to
+tools/fieldref.py (clang) when clang is available (RENAME_NO_CLANG=1 turns it off).
+
 --check lists every applied row's old name still present in those files (exit 1 if any).
 --list prints each row's state (applied, pending, refused and why).
 """
@@ -267,10 +273,15 @@ def unit_row(r, texts, words, by_new):
     same = [x for x in by_new[new] if x is not r]
     if not IDENT.match(new):
         r["bad"] = f"new name {new!r} is not a valid identifier"
+    elif old not in here and new not in here:
+        r["bad"] = (f"stale: both {old} and {new} are gone from {p.relative_to(ROOT).as_posix()} "
+                    "(folded into another type or renamed by hand)")
     elif old not in here:
         r["bad"] = f"old name {old} is not a word in {p.relative_to(ROOT).as_posix()}"
-    elif new in words:
-        r["bad"] = f"new name {new} is already a word in src/ or include/"
+    elif new in here or any(new in set(code_words(t)) for q, t in texts.items() if q.parts[len(ROOT.parts)] == "include"):
+        # rentool1: another unit's own local type may carry the name (two units' views of one
+        # object, ruling read4: game_337FF0's Image2DBank and game_2B7750's UnkBank)
+        r["bad"] = f"new name {new} is already a word in {p.relative_to(ROOT).as_posix()} or include/"
     elif len([x for x in same if x.get("unit") == r["unit"] and x["old"] == old]) > 0:
         r["bad"] = f"{old}@{r['unit']} has another row"
     else:
@@ -314,18 +325,26 @@ def classify(rows, syms, texts):
         else:  # the new name sits at the old name's address
             a = address({"old": old, "new": ""}, syms)
             r["applied"] = new in syms and old not in syms and (a is None or syms[new] == a)
-            if not r["applied"] and old not in syms and member_parts(new):
+            if not r["applied"] and old not in syms and "__" in new:
                 # a later type row rewrote the member's mangled class (fieldren1):
                 # setSpeed__13UnkTimedTrackFf is now setSpeed__10TimedTrackFf
+                # (and a vtable's, __vt__13UnkTimedTrack: rentool1)
                 now = replace_all(new, [x for x in rows if x["kind"] == "type" and not x["bad"] and not x.get("unit")])
                 r["applied"] = now != new and now in syms and (a is None or syms[now] == a)
-        if not IDENT.match(new):
+        if not symbol_name_ok(new):
             r["bad"] = f"new name {new!r} is not a valid identifier"
         # several type rows may fold views of one object into one name (ruling read4)
         elif len({x["old"] for x in by_new[new]}) > 1 and not all(x["kind"] == "type" for x in by_new[new]):
             r["bad"] = f"new name {new} is also given to " + ", ".join(x["old"] for x in by_new[new] if x["old"] != old)
         elif len({x["new"] for x in by_old[old]}) > 1:
-            r["bad"] = f"old name {old} has more than one new name"
+            # rentool1: once one of the rows is applied, the others are stale duplicates
+            done = [x for x in by_old[old] if x["new"] in syms and old not in syms]
+            if r["applied"]:
+                pass
+            elif done:
+                r["bad"] = f"stale: line {done[0]['line']} already renamed {old} to {done[0]['new']}"
+            else:
+                r["bad"] = f"old name {old} has more than one new name"
         elif new in by_old and kind != "type":
             if old not in syms and old not in words:
                 r["applied"] = True  # applied earlier; a later row renamed its result again
@@ -343,6 +362,10 @@ def classify(rows, syms, texts):
             r["bad"] = f"new name {new} is already a word in src/ or include/"
         elif kind != "type" and addr is None:
             r["bad"] = f"old name {old} has no address (not in symbol_addrs.txt and not func_/D_XXXXXXXX)"
+        elif kind == "type" and old not in words and not has_mangled(alltext, old) and not has_mangled(alltext, new):
+            # rentool1: applied once, then a fold took the type into another one (the docs
+            # may still name it)
+            r["bad"] = f"stale: both {old} and {new} are gone from the code (folded into another type or renamed by hand)"
         elif not (old in alltext and re.search(r"(?<![A-Za-z0-9_])" + re.escape(old) + r"(?![A-Za-z0-9_])", alltext)) and \
                 not r.get("in_asm") and not (kind == "type" and has_mangled(alltext, old)):
             r["bad"] = f"old name {old} is not found anywhere"
@@ -352,8 +375,10 @@ def classify(rows, syms, texts):
 
 # ---------------------------------------------------------------- C++ member rows
 
-MEMBER = re.compile(r"^([A-Za-z_]\w*?)__(\d+)([A-Za-z_]\w*)$")
-CLASS_HEAD = re.compile(r"^(?:typedef\s+)?(?:class|struct)\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)(?:<\s*(\w+)[^>]*>)?)?[^;{()]*\{", re.M)
+# rentool1: the class of a template instance carries its arguments in CodeWarrior's form,
+# `getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv` (the length counts `<6igAttr>`)
+MEMBER = re.compile(r"^([A-Za-z_]\w*?)__(\d+)([A-Za-z_][\w<>,*&]*)$")
+CLASS_HEAD = re.compile(r"^(?:template\s*<[^<>{};]*>\s*)?(?:typedef\s+)?(?:class|struct)\s+(\w+)\s*(?::\s*(?:public\s+)?(\w+)(?:<\s*(\w+)[^>]*>)?)?[^;{()]*\{", re.M)
 ANON_BODY = re.compile(r"\b(?:struct|union)\s*\{")
 ANON_TAIL = re.compile(r"\s*(\w+)\s*(?:\[[^\];]*\]\s*)*;")
 FIELD_DECL = re.compile(r"(?:^|(?<=[;{}]))\s*(?:const\s+)?(?:class\s+|struct\s+)?(?!return\b|delete\b|goto\b)"
@@ -370,7 +395,20 @@ def member_parts(name):
     n, rest = int(m.group(2)), m.group(3)
     if len(rest) < n:
         return None
-    return m.group(1), rest[:n], rest[n:]
+    c = rest[:n]
+    if c.count("<") != c.count(">") or ("<" in c and not c.endswith(">")):
+        return None
+    return m.group(1), c, rest[n:]
+
+
+def class_base(c):
+    """The class a mangled class names: the template for an instance (`igTObjectList<6igAttr>`)."""
+    return c.split("<", 1)[0]
+
+
+def symbol_name_ok(name):
+    """A C identifier, or a C++ member mangling whose class is a template instance (rentool1)."""
+    return bool(IDENT.match(name)) or (member_parts(name) is not None and "<" in name)
 
 
 class Classes:
@@ -856,12 +894,12 @@ def member_edits(todo, texts, skip=()):
         if r["kind"] != "function":
             continue
         a, b = member_parts(r["old"]), member_parts(r["new"])
-        if not a or not b or a[1:] != b[1:] or a[0] == b[0] or a[1] not in cl.bodies:
+        if not a or not b or a[1:] != b[1:] or a[0] == b[0] or class_base(a[1]) not in cl.bodies:
             continue
-        old_m, c, _sig = a
+        old_m, c, _sig = a[0], class_base(a[1]), a[2]
         top = c
         for k in cl.chain(c):
-            if cl.declares(k, old_m):
+            if cl.declares(k, b[0] if r.get("applied") else old_m):  # (an applied row: its new name)
                 top = k
         f = fam.setdefault((top, old_m), {"new": set(), "rows": []})
         f["new"].add(b[0])
@@ -878,15 +916,21 @@ def member_edits(todo, texts, skip=()):
             why = f"{top}::{old_m}'s family gets several names {sorted(f['new'])}"
         else:
             have = {r["old"] for r in f["rows"]}
-            sym_pat = re.compile(r"(?<![\w])" + re.escape(old_m) + r"__(\d+)(\w+)")
+            sym_pat = re.compile(r"(?<![\w])" + re.escape(old_m) + r"__(\d+)([\w<>,*&]+)")
             for p, t in sym_files:
                 for m in (sym_pat.finditer(t) if old_m + "__" in t else ()):
-                    c = m.group(2)[:int(m.group(1))]
+                    c = class_base(m.group(2)[:int(m.group(1))])
                     if c in members and m.group(0) not in have:
                         why = f"{m.group(0)} (same virtual) has no row"
                         break
+            # rentool1: once a row of the family is applied, the family's own classes carry
+            # the new name (re-applying converts old-name code merged later); only a base
+            # above the family that has it is a clash
+            done = any(r.get("applied") for r in f["rows"])
             for c in members:
                 for k in cl.chain(c):
+                    if done and top in cl.chain(k):
+                        continue
                     if new_m in cl.words.get(k, ()):
                         why = why or f"{k} already has a member {new_m}"
         hits = []
@@ -994,6 +1038,34 @@ def body_fields(cl, c, only=None):
     return out
 
 
+_CLANG_IX = []
+
+
+def clang_field_uses(texts, spec):
+    """rentool1: ({(file, byte offset)} of spec's declarations and uses, {(file, byte offset)} of
+    every field use clang saw) from tools/fieldref.py, or None without clang ($CLANG or clang++
+    on PATH; RENAME_NO_CLANG=1 turns it off). The index is built once per run."""
+    import os
+    import shutil
+    if os.environ.get("RENAME_NO_CLANG") or not (os.environ.get("CLANG") or shutil.which("clang++")):
+        return None
+    if not _CLANG_IX:
+        try:
+            sys.path.insert(0, str(ROOT / "tools"))
+            import fieldref
+            ix = fieldref.Index()
+        except (Exception, SystemExit) as e:          # (clangast exits when clang fails)
+            print(f"fields: clang unavailable ({e}); the text resolver alone decides")
+            _CLANG_IX.append(None)
+            return None
+        _CLANG_IX.extend([ix, fieldref, {k for u in ix.uses.values() for k in u}])
+    if _CLANG_IX[0] is None:
+        return None
+    ix, fieldref, seen = _CLANG_IX
+    sp, _bad = fieldref.spans(ix, ix.fields(spec))
+    return {(f, o) for f, o, *_ in sp}, seen
+
+
 def field_edits(rows, texts, skip=()):
     """Classify the `field` rows (`Type.oldField` -> `newField`, `Type.oldField@unit` for that
     unit's view only) and find their source-level renames: the declarator in every body of Type
@@ -1062,8 +1134,17 @@ def field_edits(rows, texts, skip=()):
             r["bad"] = f"unit {r['unit']} has no source in src/"
             continue
         if not any(unit_p in (None, p) for p, _s, _e in cl.bodies.get(tname, ())):
-            r["bad"] = f"no struct {tname}" + (f" in {r['unit']}" if unit_p else " in src/ or include/")
-            continue
+            # rentool1: a type row renamed the struct after this row was written: follow it
+            later = [x["new"] for x in rows if x["kind"] == "type" and not x["bad"] and x["old"] == tname
+                     and (not x.get("unit") or not r.get("unit") or x["unit"] == r["unit"])]
+            later = [n for n in later if any(unit_p in (None, p) for p, _s, _e in cl.bodies.get(n, ()))]
+            if len(later) == 1:
+                tname = later[0]
+            else:
+                # (a fold took the struct into another type: its fields went with it)
+                r["bad"] = (f"stale: no struct {tname}" + (f" in {r['unit']}" if unit_p else " in src/ or include/")
+                            + " (folded into another type or renamed by hand)")
+                continue
         fields = body_fields(cl, tname, unit_p)
         r["applied"] = new in fields and old not in fields
         key = (tname, old, r.get("unit"))
@@ -1089,7 +1170,7 @@ def field_edits(rows, texts, skip=()):
                 r["bad"] = f"{old} is declared more than once in a body of {tname} (nested struct): rename it by hand"
                 continue
         hits = [] if r["applied"] else list(fields[old])
-        unresolved = []
+        unresolved, unres_at = [], []
         visible = {}
         acc = re.compile(r"(->|\.)\s*(" + re.escape(old) + r")(?![\w])(?!\s*\()")
         bare = re.compile(r"(?<![\w.>:])" + re.escape(old) + r"(?![\w])(?!\s*\()")
@@ -1130,6 +1211,7 @@ def field_edits(rows, texts, skip=()):
                                       and old in (view(c, p) or ())]
                     if visible[p]:
                         unresolved.append(f"{p.relative_to(ROOT).as_posix()}:{t.count(chr(10), 0, pos) + 1}")
+                        unres_at.append((p, m.start(2), m.end(2)))
                     else:
                         hits.append((p, m.start(2), m.end(2)))
             for m in bare.finditer(code):         # implicit this in a member function
@@ -1145,6 +1227,29 @@ def field_edits(rows, texts, skip=()):
                 if re.search(r"\b(?!return\b|case\b|else\b|do\b|sizeof\b)\w+\s*[*&]*\s*\b" + re.escape(old) + r"\s*[=;,)\[]", t[t.rfind("(", 0, fs):pos]):
                     continue                    # a local or parameter of that name
                 hits.append((p, m.start(), m.end()))
+        if unresolved and not r["applied"]:
+            got = clang_field_uses(texts, f"{tname}.{old}" + (f"@{r['unit']}" if r.get("unit") else ""))
+            if got is not None:
+                # rentool1: clang types the accesses this resolver cannot. An access clang gives to
+                # this field is renamed, one it gives to another field is not; one clang never
+                # saw (an `#if 0` block) stays unresolved. A text hit clang gives to another
+                # field is a disagreement: refuse the row.
+                ours, seen_uses = got
+                key = lambda p, s: (p.relative_to(ROOT).as_posix(), len(texts[p][:s].encode("utf-8", "surrogateescape")))
+                odd = [h for h in hits if key(h[0], h[1]) in seen_uses and key(h[0], h[1]) not in ours]
+                if odd:
+                    refused[r["line"]] = ("clang gives these accesses to another field: "
+                                          + ", ".join(f"{p.relative_to(ROOT).as_posix()}:{texts[p].count(chr(10), 0, s) + 1}"
+                                                      for p, s, _e in odd[:3]))
+                    continue
+                left_un = []
+                for (p, s, e), u in zip(unres_at, unresolved):
+                    k = key(p, s)
+                    if k in ours:
+                        hits.append((p, s, e))
+                    elif k not in seen_uses:
+                        left_un.append(u)
+                unresolved = left_un
         if r["applied"]:
             if hits:
                 left[r["line"]] = sorted({f"{p.relative_to(ROOT).as_posix()}:{texts[p].count(chr(10), 0, s) + 1}"
@@ -1262,6 +1367,15 @@ def write_md(rows, syms, ranges):
     wr(OUT_MD, "\n".join(out) + "\n")
 
 
+def say(r, why):
+    """Print a row --apply leaves out: `stale:` (both names gone, or a duplicate of an applied
+    row: nothing to do, rentool1) or `refused:` (the row needs a fix)."""
+    if why.startswith("stale: "):
+        print(f"stale: line {r['line']} {r['old']} -> {r['new']}: {why[7:]}")
+    else:
+        print(f"refused: line {r['line']} {r['old']} -> {r['new']}: {why}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group(required=True)
@@ -1295,7 +1409,7 @@ def main():
         if args.list:
             for r in rows:
                 why = r["bad"] or frefused.get(r["line"]) if r["kind"] == "field" else r["bad"]
-                state = "refused: " + why if why else ("applied" if r.get("applied") else "pending")
+                state = (why if why.startswith("stale: ") else "refused: " + why) if why else ("applied" if r.get("applied") else "pending")
                 print(f"{r['lane'] or '-'}\t{r['old']}\t{r['new']}\t{state}")
             return 0
         for r in applied:                   # field rows: accesses still resolving to the old field
@@ -1339,7 +1453,7 @@ def main():
         if args.lane and args.lane not in (r["lane"], r.get("block")):
             continue
         if r["bad"]:
-            print(f"refused: line {r['line']} {r['old']} -> {r['new']}: {r['bad']}")
+            say(r, r["bad"])
             continue
         if r["kind"] == "field" and r["line"] in frefused:
             print(f"refused: line {r['line']} {r['old']} -> {r['new']}: {frefused[r['line']]}")
