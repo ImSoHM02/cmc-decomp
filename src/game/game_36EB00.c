@@ -15,14 +15,6 @@
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-/* The part of an item a key's target is read as (key_store_slot, anim2d_key_step). */
-typedef struct UnkKeyTarget {
-    /* 0x000 */ char pad00[0x38];
-    /* 0x038 */ u32 flags;
-    /* 0x03C */ char pad3C[0x94];
-    /* 0x0D0 */ s32 *data;
-} UnkKeyTarget;
-
 /* A key's header byte: its value type (0-3) and the byte count of its data. */
 typedef struct UnkKeyHeader {
     u8 type : 5;
@@ -160,7 +152,7 @@ Anim2DInst *anim2d_inst_find_id(Anim2DInst **voices, u32 count, u8 priority);
 Anim2DInst *anim2d_inst_find_order(Anim2DInst **voices, u32 count, u8 order);
 u8 *anim2d_key_read(UnkKey *key, u8 *src, u8 *def);
 s32 anim2d_key_compare(UnkKey **pa, UnkKey **pb);
-u8 anim2d_key_step(UnkKey *key, UnkKeyTarget *target);
+u8 anim2d_key_step(UnkKey *key, Anim2D *target);
 u32 anim2d_inst_array_grow(Anim2DInst ***voices, u32 *count, u32 newCount);
 u32 anim2d_inst_array_free(Anim2DInst ***voices, u32 *count);
 u32 anim2d_key_array_grow(UnkKey ***keys, u32 *count, u32 newCount);
@@ -191,8 +183,8 @@ u8 *anim2d_key_read_format3(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo 
 u8 *anim2d_key_read_format7(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyInfo *info);
 u8 *anim2d_key_read_format4(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
 u8 *anim2d_key_read_format6(u8 *src, UnkKeyHeader *header, f32 *out, UnkKeyArg *arg);
-s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value);
-s32 anim2d_key_message(UnkKeyTarget *target, u32 type, s32 data, s8 state, f32 value);
+s32 key_store_slot(Anim2D *target, u8 type, UnkKeyArg *arg, s8 state, f32 value);
+s32 anim2d_key_message(Anim2D *target, u32 type, s32 data, s8 state, f32 value);
 
 }
 
@@ -551,7 +543,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_read_format6);
 /* Stores a key's data in slot `index` (0-7): in the target's own table when flag 0x20000000
  * is set, else in g_anim2d with its value. Other slots, and negative values, go to
  * anim2d_key_message. */
-s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 value) {
+s32 key_store_slot(Anim2D *target, u8 type, UnkKeyArg *arg, s8 state, f32 value) {
     u32 index;
     s32 data;
 
@@ -569,7 +561,7 @@ s32 key_store_slot(UnkKeyTarget *target, u8 type, UnkKeyArg *arg, s8 state, f32 
     }
     if (target->flags & 0x20000000) {
         if (index < 8 && !(value < 0.0f)) {
-            target->data[index] = data;
+            target->vars[index] = data;
             return 1;
         }
     } else if (index < 8 && !(value < 0.0f)) {
@@ -1536,7 +1528,7 @@ u8 *anim2d_key_read(UnkKey *key, u8 *src, u8 *def) {
 /* Applies a read key to `target` once (state 1 when applied, -1 when refused), then counts its
  * value down by the frame time; resets the key when it runs out. */
 #ifdef NON_MATCHING
-u8 anim2d_key_step(UnkKey *key, UnkKeyTarget *target) {
+u8 anim2d_key_step(UnkKey *key, Anim2D *target) {
     f32 value;
     Anim2D *item;
     u8 ok;
