@@ -55,12 +55,12 @@ typedef struct UnkPlayerBits {
 } UnkPlayerBits;
 
 /* A player record of the battle state (0x54 bytes from 0x8C8, indexed by the player
- * g_battle_player; the split names members D_004906A8-D_0049070D). */
+ * g_battle_player; the split named members from 0x8C8 to 0x92D). */
 typedef struct UnkPlayer {
     /* 0x00 */ u16 points;
     /* 0x02 */ u16 pointsBound;
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ u16 unk06; /* the upper bound of unk04 (script_op_points_add_actor_gain) */
+    /* 0x04 */ u16 gain; /* added to the points up to pointsBound (script_op_points_add_gain) */
+    /* 0x06 */ u16 gainBound; /* the upper bound of gain (script_op_points_add_actor_gain) */
     /* 0x08 */ s16 unk08; /* set with unk0A by script_op_player_values_set */
     /* 0x0A */ s16 unk0A;
     /* 0x0C */ u16 unk0C;
@@ -136,7 +136,7 @@ typedef struct UnkBattlePart {
 } UnkBattlePart;
 
 /* A duelist record of the battle state block (0x54 bytes from g_battle_state + 0x8A0, split name
- * D_00490680; script_op_battle_init clears both with 0xA8 bytes and writes them field by field). From
+ * the split once named it D_00490680; script_op_battle_init clears both with 0xA8 bytes and writes them field by field). From
  * 0x28 on it is UnkPlayer: the code reads the points and the rest through the `players` view
  * at 0x8C8 + side * 0x54, and the names through this one (game_341B00, game_34A070). */
 typedef struct UnkDuelist {
@@ -209,7 +209,7 @@ typedef struct UnkBattleVars {
 /* The battle state block at g_battle_state (0x2868 bytes): the head (`vars`, game flags from
  * 0x04), the actors' card records from 0x3A0, the two duelist records (UnkDuelist) from 0x8A0
  * and 400 8-byte records from 0x19F8 (battle_script_begin clears them). The code indexes the
- * duelists two ways: their names from 0x8A0 (D_00490680) and everything else from 0x8C8 +
+ * duelists two ways: their names from 0x8A0 (unk8A0) and everything else from 0x8C8 +
  * side * 0x54, the `players` view, which starts 0x28 into each record. Only a named member
  * could overlay `duelists` at 0x8A0 on `players` (anonymous structs don't compile), so the
  * block keeps `players` and the head of the first record as `unk8A0`. */

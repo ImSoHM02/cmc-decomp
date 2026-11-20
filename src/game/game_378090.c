@@ -38,7 +38,7 @@ typedef struct UnkMenuFlags {
     u8 bit7 : 1;
 } UnkMenuFlags;
 
-/* Two records of 0x54 bytes (one object with the battle state; game_2E2C60's D_004906C0). */
+/* Two records of 0x54 bytes (one object with the battle state; g_battle_state + 0x8E0, players[0].unk18 on). */
 typedef struct UnkScriptTimer {
     /* 0x00 */ s32 value;
     /* 0x04 */ UnkBits8 bits;
@@ -1081,9 +1081,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_5);
  * sets up a scratch actor with the slot's owner, level (actor_set_level, low nibble of byte 2)
  * and card (actor_set_card with the slot's id) and keeps the smallest 0x158 seen.
  * - Two-player mode (game flag 0x445 reads 2): the slots of g_battle_state_copies[g_battle_player]
- *   and the limit D_004906B4 (value at most the limit).
+ *   and the limit players[].unk0C (value at most the limit).
  * - Otherwise: the slots of g_battle_state and the halfword of the 6-byte table at
- *   D_00424160 + 6 for D_0048FF29 (value below it).
+ *   D_00424160 + 6 for vars.unk149 (value below it).
  * script_op_two_player_setup_menu asks it before a pad may get ready (0 plays sound 3), and
  * script_op_4594B0_76 jumps when it returns 0 outside two-player mode. What actor 0x158 holds
  * (a sort key of the card lists too) is open, so no name yet. */
@@ -1401,7 +1401,7 @@ s32 script_op_turn_order_page_set(void) {
 }
 
 /* The winner of the turn-order game (side g_turn_order_winner) chooses to play first (column D_005051CD 0) or
- * second (1); the choice sets bit 0 of g_battle_state.vars.bits18A (D_0048FF6A, the first player)
+ * second (1); the choice sets bit 0 of g_battle_state.vars.bits18A (the first player)
  * and the script jumps by the operand. Page 0 sets the computer's timer (20) and move count
  * (2 or 3); side 1 is the computer unless switch 0x445 is 2, and it toggles the column until its
  * moves run out and the column matches bit 7 of g_chance. Returns 0x80 while waiting. */

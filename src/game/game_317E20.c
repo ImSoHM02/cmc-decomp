@@ -107,7 +107,6 @@ extern igRef<igGeometryList> g_scene_geometry_list;
 extern igMetaObject *_Meta__9igAttrSet; /* igAttrSet::_Meta */
 int printf(const char *fmt, ...);
 /* Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. */
-extern u8 D_0048FE7E[];
 extern PoolSet *g_pool_set;
 s32 func_00153DC0(void);
 UnkPoolManager *func_001595F0(void);
@@ -829,7 +828,7 @@ s32 mem_can_alloc(UnkAllocOwner *owner, s32 arg1, u32 size, s32 align) {
 /* Makes `pool` (or slot 2 of g_pool_set while game flag 0x4D2 is set) the pool of both
  * of D_00470910's references. */
 void mem_set_resource_pool(igMemoryPool *pool) {
-    if ((D_0048FE7E[0] & g_bit_masks[2]) ? 1 : 0) {
+    if ((g_battle_state.vars.flags[0x9A] & g_bit_masks[2]) ? 1 : 0) {
         if (g_pool_set->slots[2] != NULL) {
             D_00470910->setDataMemoryPool(g_pool_set->slots[2]);
             D_00470910->setObjectMemoryPool(g_pool_set->slots[2]);

@@ -16,10 +16,8 @@
 
 extern "C" {
 extern u8 g_battle_player;
-extern u8 D_004906B9[];
 }
 extern "C" {
-extern u8 D_0048FF2E;
 extern u8 D_00424220[];
 extern u8 D_00424240[];
 extern u8 D_00424270[];
@@ -40,7 +38,6 @@ extern u16 D_005051A8;
 void xform_move_to(UnkActor *actor, UnkActor *target, s32 c, s32 d);
 }
 extern "C" {
-extern u8 D_004906D4[];
 extern u8 D_00424260[];
 }
 extern "C" {
@@ -63,7 +60,6 @@ void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 extern UnkShopItem *g_shop_card_list;
 extern u8 D_004933B0[];
-extern u8 D_00490680[];
 extern u8 D_00416BC0[];
 extern u8 D_00416CB0[];
 extern u8 D_00416CC0[];
@@ -297,7 +293,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     }
     if (who == 0) {
         if ((u16)flag_get_number(0x445, 2) == 2) {
-            width = msg_line_width(font, D_00490680, 0);
+            width = msg_line_width(font, g_battle_state.unk8A0, 0);
         } else {
             width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, msg0, 0), 0);
         }
@@ -306,7 +302,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
         pkt->data[pkt->writePos++] = 0x9D;
     } else {
         if ((u16)flag_get_number(0x445, 2) == 2) {
-            width = msg_line_width(font, D_004906D4, 0);
+            width = msg_line_width(font, g_battle_state.players[0].unk2C, 0);
         } else {
             width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, msg1, 0), 0);
         }
@@ -326,13 +322,13 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     msg_buf_put_u16(pkt, width + 0x30);
     msg_buf_put_u16(pkt, width + 0x28);
     msg_buf_put_u16(pkt, width + 0x28);
-    pkt->data[pkt->writePos++] = g_element_glyph[D_004906B9[who * 0x54]];
-    pkt->data[pkt->writePos++] = D_00424260[D_004906B9[who * 0x54]];
-    msg_buf_put_digits(pkt, g_battle_state.players[who].unk04, 3);
+    pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[who].unk11];
+    pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[who].unk11];
+    msg_buf_put_digits(pkt, g_battle_state.players[who].gain, 3);
     if (who == 0) {
         if ((u16)flag_get_number(0x445, 2) == 2) {
             msg_buf_put_u16(pkt, 0x3F);
-            msg_buf_put_text(text, D_00490680);
+            msg_buf_put_text(text, g_battle_state.unk8A0);
             text->data[text->writePos++] = 0x1F;
         } else {
             msg_buf_put_u16(pkt, msg0);
@@ -340,7 +336,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     } else {
         if ((u16)flag_get_number(0x445, 2) == 2) {
             msg_buf_put_u16(pkt, 0x3F);
-            msg_buf_put_text(text, D_004906D4);
+            msg_buf_put_text(text, g_battle_state.players[0].unk2C);
             text->data[text->writePos++] = 0x1F;
         } else {
             msg_buf_put_u16(pkt, msg1);
@@ -375,11 +371,11 @@ s32 func_0034BA70(MsgBuf *pkt) {
  * g_board_marker.cell through actor_add_cell_bonus_at before its stats are written. Returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_item_list_window_at_cursor);
 
-/* The name-entry field: the pixel width of player 0's name D_00490680 (+0x28), led by the caret
+/* The name-entry field: the pixel width of player 0's name g_battle_state.unk8A0 (+0x28), led by the caret
  * command 0x2D while the name is under 0x108 pixels and menu value 5 is 0 (0xF0 otherwise), and the
  * name as text. Returns 1. */
 s32 script_op_name_entry_text(MsgBuf *pkt, MsgBuf *text) {
-    u8 *name = D_00490680;
+    u8 *name = g_battle_state.unk8A0;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     s32 width;
@@ -440,7 +436,7 @@ s32 func_0034C5D0(MsgBuf *pkt) {
 /* The status line of actor D_00505220 (the target of script_op_attack_preview), in the layout of
  * the status-line commands above; operand byte 0 is a mode 0-4. Returns 1.
  * Starts with the side mark (0x9D for owner 0, else 0x9E), then refreshes the actor's stats in
- *   place: actor_set_card (mode 0), the tile bonus of D_0048FF2E (D_0048FF26 9 and 0xE on cells
+ *   place: actor_set_card (mode 0), the tile bonus of vars.unk14E (vars.unk146 9 and 0xE on cells
  *   with byte 0x0E bit 6) and actor_clamp_stats; modes other than 4 add actor_add_cell_bonus and
  *   actor_effect_apply.
  * The line: owner + 0xA, the element glyphs (g_element_glyph/D_00424260 with code 0xF60, or
@@ -496,7 +492,7 @@ s32 script_op_player_first_actor_level(MsgBuf *pkt) {
     } else {
         pkt->data[pkt->writePos++] = 1;
     }
-    value = D_004906B9[who * 0x54];
+    value = g_battle_state.players[who].unk11;
     pkt->data[pkt->writePos++] = value;
     pkt->data[pkt->writePos++] = 0x19;
     msg_buf_put_u16(pkt, 0x179);
@@ -951,7 +947,7 @@ s32 script_op_selected_actor_status(MsgBuf *pkt) {
     s32 n;
 
     actor_set_card(actor, actor->info->id, 0);
-    actor_add_tile_bonus(actor, D_0048FF2E, 0);
+    actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
     actor_add_cell_bonus(actor, 1);
     actor_effect_apply(actor);
     actor_clamp_stats(actor);
@@ -1005,7 +1001,7 @@ s32 script_op_status_preview_cell(MsgBuf *pkt) {
     tmp.info->owner = actor->info->owner;
     tmp.info->bits10.bit3 = 0;
     actor_set_card(copy, id, 1);
-    actor_add_tile_bonus(copy, D_0048FF2E, 0);
+    actor_add_tile_bonus(copy, g_battle_state.vars.unk14E, 0);
     actor_add_cell_bonus(copy, 1);
     actor_clamp_stats(copy);
     pkt->data[pkt->writePos++] = 0xB;
@@ -1055,7 +1051,7 @@ s32 script_op_status_preview_card(MsgBuf *pkt) {
     tmp.info->level = 1;
     tmp.info->exp = 0;
     actor_set_card(copy, id, 0);
-    actor_add_tile_bonus(copy, D_0048FF2E, 0);
+    actor_add_tile_bonus(copy, g_battle_state.vars.unk14E, 0);
     xform_move_to(copy, &g_board_actors[D_00503230.current], 0, 0);
     actor_add_cell_bonus(copy, 1);
     actor_effect_apply(copy);
@@ -1205,7 +1201,7 @@ s32 script_op_menu_column_pos(MsgBuf *pkt) {
     return 1;
 }
 
-/* Three times the same pair: player 0's points (players[0].unk00, D_004906A8) in three digits and a bar
+/* Three times the same pair: player 0's points (g_battle_state.players[0].points) in three digits and a bar
  * length of points * 0x1400 / their bound (unk02). Returns 1. */
 s32 script_op_player_points_bar(MsgBuf *pkt) {
     msg_buf_put_digits(pkt, g_battle_state.players[0].points, 3);
@@ -1217,12 +1213,12 @@ s32 script_op_player_points_bar(MsgBuf *pkt) {
     return 1;
 }
 
-/* Player 0's points gain (players[0].unk04, D_004906AC, which script_op_points_add_gain adds to the points)
+/* Player 0's points gain (g_battle_state.players[0].gain, which script_op_points_add_gain adds to the points)
  * in three digits, three times. Returns 1. */
 s32 script_op_player_points_gain(MsgBuf *pkt) {
-    msg_buf_put_digits(pkt, g_battle_state.players[0].unk04, 3);
-    msg_buf_put_digits(pkt, g_battle_state.players[0].unk04, 3);
-    msg_buf_put_digits(pkt, g_battle_state.players[0].unk04, 3);
+    msg_buf_put_digits(pkt, g_battle_state.players[0].gain, 3);
+    msg_buf_put_digits(pkt, g_battle_state.players[0].gain, 3);
+    msg_buf_put_digits(pkt, g_battle_state.players[0].gain, 3);
     return 1;
 }
 
@@ -1250,12 +1246,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351EA0);
 
-/* Player 0's name (D_00490680) as text after command 0x3F when switch 0x445 is 2, else the halfword 1.
+/* Player 0's name (g_battle_state.unk8A0) as text after command 0x3F when switch 0x445 is 2, else the halfword 1.
  * Returns 1. */
 s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text) {
     if ((u16)flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
-        msg_buf_put_text(text, D_00490680);
+        msg_buf_put_text(text, g_battle_state.unk8A0);
         text->data[text->writePos++] = 0x1F;
     } else {
         msg_buf_put_u16(pkt, 1);

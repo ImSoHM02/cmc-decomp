@@ -18,7 +18,6 @@ extern "C" {
 extern u16 D_00493860;
 extern s32 D_00493868;
 extern u8 g_current_actor;
-extern u8 D_004906B9[];
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(UnkIdList *list, s32 value);
@@ -282,7 +281,7 @@ inline void UnkStageEntry_fade(StageEntry *entry, f32 b) {
  * group. Opcode: for actor op[0] other than 0 and 0x10 with op[1] == 0, creates the stage
  * entry 0x150 + its card record's byte 0x11 (+0x200 for owner 1), links it after the actor's
  * entry and refills the actor's id list with both; otherwise creates entry 0x1A0 + the owner
- * record's byte (D_004906B9) into regs[0], links it, fades it (-1) and gives it animation 9.
+ * record's byte (players[].unk11) into regs[0], links it, fades it (-1) and gives it animation 9.
  * Returns 0x80 while waiting, 1 when done (pos += 2). */
 s32 script_op_actor_add_linked_entry(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
@@ -329,7 +328,7 @@ s32 script_op_actor_add_linked_entry(void) {
     } else {
         switch (g_script_data.step) {
         case 0:
-            D_00493860 = D_004906B9[actor->info->owner * 0x54] + 0x1A0;
+            D_00493860 = g_battle_state.players[actor->info->owner].unk11 + 0x1A0;
             g_script_data.regs[0].w = stage_entry_create(g_stage, -1, (D_00493860 | 0x10000) & 0x7FFFFFFF, -2, 0, 0, 0);
             g_script_data.step++;
             break;

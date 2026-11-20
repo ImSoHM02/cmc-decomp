@@ -73,7 +73,6 @@ void snd_channel_play_scaled(s32 sound, f32 volume, s32 arg1, s32 arg2);
 s32 func_0039AEE0(UnkActor *actor, s32 mode);
 s32 board_cursor_hit_test(void);
 extern u16 D_004934E2;
-extern u16 D_0048FF26;
 }
 
 /* Script opcode: attaches stage entry op[0] (0xFF: the first of g_board_marker) to actor op[1] and
@@ -260,7 +259,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_10);
 #endif
 
 /* Script step: on step 0 sets the board's flag 0x40, keeps its cell flags 0xF9FF and rebuilds and
- * shows the highlight (variants picked by the operands and bit 1 of D_0048FF6A); step 1 raises
+ * shows the highlight (variants picked by the operands and bit 1 of vars.bits18A); step 1 raises
  * g_board's value at 0xF4 by 32 per second to 255 and waits (0x80); step 2 skips 2 operand bytes.
  * script_op_board_highlight_fade_out fades the same value back to 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_highlight_fade_in);
@@ -1167,7 +1166,7 @@ extern "C" s32 script_op_side_tile_effects(void) {
                     result = func_0039AEE0(actor, -1);
                     played = 1;
                 }
-                if ((D_0048FF26 == 14 || D_0048FF26 == 20) && result == 3) {
+                if ((g_battle_state.vars.unk146 == 14 || g_battle_state.vars.unk146 == 20) && result == 3) {
                     g_actor_set.mask |= 1 << i;
                 }
             }

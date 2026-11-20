@@ -400,8 +400,8 @@ s32 script_op_nop_424320_7(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_items_clear_bit1);
 
 /* Script opcode, pad-driven: 0x10 and 0x40 raise and lower the first byte of the current actor's
- * player record (D_004906BC, 0..100) and refresh battle object 0; 0x20 and 0x80 step the actor's
- * element (0x136, 0..7), copy it to the player's D_004906B9 and reload every live actor's card
+ * player record (players[].unk14, 0..100) and refresh battle object 0; 0x20 and 0x80 step the actor's
+ * element (0x136, 0..7), copy it to the player's players[].unk11 and reload every live actor's card
  * (actor_set_card mode 2), then jump by the first operand; 0x2000 jumps by the second. Read from
  * m2c only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_pad_edit_element);

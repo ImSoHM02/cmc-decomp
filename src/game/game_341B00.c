@@ -27,7 +27,6 @@ extern u8 g_command_menu_count;
 extern u8 g_current_actor;
 extern u8 D_0050323C;
 extern u8 g_battle_player;
-extern UnkPlayer D_004906A8[];
 
 Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
 Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
@@ -68,7 +67,6 @@ extern const u8 g_element_glyph[];
 extern const u8 D_00424260[];
 extern const u8 g_stage_chars[];
 extern const s8 D_00424270[];
-extern u8 D_00490680[];
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
@@ -294,7 +292,7 @@ extern "C" void msg_field_command_menu(MsgBuf *pkt) {
     g_command_menu_count = 0;
     func_003270B0();
     info = actor->info;
-    if ((u16)actor->cost > D_004906A8[info->owner].points) {
+    if ((u16)actor->cost > g_battle_state.players[info->owner].points) {
         over = 1;
     }
     if (notMine != 0 || info->bits11.bit0) {
@@ -723,7 +721,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", msg_buf_put_clamped_digits);
 /* Field: the last entry of g_msg_field_handlers; builds its text in a new MsgBuf (not studied). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343610);
 
-/* Screen op: on player 0's turn (vars.side 0) a box sized to player 0's name (D_00490680;
+/* Screen op: on player 0's turn (vars.side 0) a box sized to player 0's name (g_battle_state.unk8A0;
  * it grows with names wider than 0x74 pixels) with the name as its text, on the other side's turn a fixed box with
  * code 0x41. Returns 1. */
 #ifdef NON_MATCHING
@@ -737,13 +735,13 @@ s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text) {
         font = msg_window_init(mem, 0x280, 0x28);
     }
     if (g_battle_state.vars.side == 0) {
-        len = (u16)msg_line_width(font, D_00490680, 0);
+        len = (u16)msg_line_width(font, g_battle_state.unk8A0, 0);
         width = len < 0x74 ? 0x10 : (u16)(len - 0x64);
         msg_buf_put_u16(pkt, width * 16);
         msg_buf_put_u16(pkt, width + 0xA0);
         msg_buf_put_u16(pkt, width * 8 + 0x500);
         msg_buf_put_u16(pkt, 0x3F);
-        msg_buf_put_text(text, D_00490680);
+        msg_buf_put_text(text, g_battle_state.unk8A0);
         text->data[text->writePos++] = 0x1F;
     } else {
         msg_buf_put_u16(pkt, 0x100);
@@ -833,7 +831,7 @@ s32 func_00343EC0(MsgBuf *pkt) {
 }
 
 /* Screen op: player 0's element glyphs, then a title centred at x 0x98: the name at
- * D_00490680 in game mode 2 (copied to text), else text 1 of message group 1. */
+ * g_battle_state.unk8A0 in game mode 2 (copied to text), else text 1 of message group 1. */
 s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text) {
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
@@ -844,9 +842,9 @@ s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text) {
     pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].unk11];
     pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[0].unk11];
     if ((u16)flag_get_number(0x445, 2) == 2) {
-        msg_buf_put_u16(pkt, 0x98 - (u16)msg_line_width(font, D_00490680, 0) / 2);
+        msg_buf_put_u16(pkt, 0x98 - (u16)msg_line_width(font, g_battle_state.unk8A0, 0) / 2);
         msg_buf_put_u16(pkt, 0x3F);
-        msg_buf_put_text(text, D_00490680);
+        msg_buf_put_text(text, g_battle_state.unk8A0);
         text->data[text->writePos++] = 0x1F;
     } else {
         msg_buf_put_u16(pkt, 0x98 - (u16)msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, 1, 0), 0) / 2);
@@ -1062,8 +1060,8 @@ void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos) {
  * Source: 0/1 a battle-state card list entry (D_004933B0[D_004934D2]), 3 that actor's slot, 4,
  *   11 and others g_current_actor, 5 a g_shop_card_list entry, 6/7/9 the part lists
  *   (g_part_list), 8 entry D_004934E6 * 10 + D_004934E7; actor_set_card sets the card.
- * Stats: actor_recalc_stats_mode, the tile bonus (actor_add_tile_bonus_mode with D_0048FF2E, or
- *   with D_0048FF26 9/0xE when the cursor cell has bit 6 of byte 0x0E), for sources 1, 2, 4 and
+ * Stats: actor_recalc_stats_mode, the tile bonus (actor_add_tile_bonus_mode with vars.unk14E, or
+ *   with vars.unk146 9/0xE when the cursor cell has bit 6 of byte 0x0E), for sources 1, 2, 4 and
  *   11 the cell bonus at the cursor or the actor's cell (actor_add_cell_bonus_at), then
  *   actor_effect_apply.
  * Packet: code 0x12 and 0x56 + the card byte 5, then the actor's values as digits
@@ -1185,8 +1183,8 @@ s32 func_00349300(MsgBuf *pkt, s32 arg1) {
     return 1;
 }
 
-/* Screen op: the players' points panel (object 1): names (D_00490680, D_004906D4, with msg_get
- * and the game mode for another case), element glyphs and the points records at D_004906A8. The
+/* Screen op: the players' points panel (object 1): names (unk8A0, players[0].unk2C, with msg_get
+ * and the game mode for another case), element glyphs and the points records at g_battle_state.players. The
  * points opcodes (script_op_points_add_gain and its two neighbours) redraw object 1 with it
  * while they count. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_points_panel);

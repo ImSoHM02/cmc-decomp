@@ -8804,7 +8804,6 @@ jtbl_00441090 = 0x00441090; // size:0x34
 // Lane split2: the 0xAF0-byte state copied whole between these two (memcpy in game_37E970 and
 // game_385700, memsets of 0xAF0), and the 0xC80-byte board s8[][8] (memsets in script_op_battle_init
 // and script_op_board_timers_step; D_00492000 came from a number in data_3FE1E4's tables).
-D_00490CE8 = 0x00490CE8; // size:0xAF0
 g_part_records_backup = 0x00492858; // size:0xAF0
 g_cell_bonus = 0x004917D8; // size:0xC80
 // Lane relocscan1: tables of numbers whose values happen to equal a function or data address.
@@ -9280,26 +9279,8 @@ rand_n = 0x002B75F0; // type:func
 g_frame_time = 0x0049339C;
 g_pad = 0x00486810;
 g_battle_state = 0x0048FDE0; // size:0x2868
-D_0048FE7E = 0x0048FE7E;
-D_0048FF26 = 0x0048FF26;
-D_0048FF2E = 0x0048FF2E;
 g_battle_cards = 0x0048FF78;
-D_004900B8 = 0x004900B8;
-D_00490680 = 0x00490680;
-D_004906A8 = 0x004906A8;
-D_004906AA = 0x004906AA;
-D_004906AC = 0x004906AC;
 D_004906B9 = 0x004906B9;
-D_004906D4 = 0x004906D4;
-D_00490731 = 0x00490731;
-D_00490732 = 0x00490732;
-D_0049073A = 0x0049073A;
-D_00490742 = 0x00490742;
-D_0049074A = 0x0049074A;
-D_00490752 = 0x00490752;
-D_00490753 = 0x00490753;
-D_00490754 = 0x00490754;
-D_00490755 = 0x00490755;
 snd_queue_command = 0x002FE590; // type:func
 snd_queue_free = 0x002FE610; // type:func
 g_settings = 0x00492640;
