@@ -515,7 +515,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303C40);
 /* Puts a sound at a world position (script_op_sound_play_at: id, position, 0, volume) into the list
  * D_0049BF88 (0x20-byte entries, D_0049C028 used, at most 5). When the id is already listed it returns -1
  * if that entry has flag 0x100, and otherwise overwrites it only when the entry's squared camera
- * distance times its volume is at most the new one's; a new id is appended. Returns the index or -1. */
+ * distance times its volume is at most the new one's; a new id is appended while fewer than 5 are
+ * listed. Returns the index, -1 when the old entry stays, or 5 when the list is full. */
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", func_00303D40);
 
 /* Returns the dot product of the 3-vectors a and b. */

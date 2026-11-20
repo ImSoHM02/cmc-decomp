@@ -4443,3 +4443,7 @@ D_005041A0	g_actor_groups	data	read47	256 groups of 0x10 bytes (64-bit actor mas
 UnkActorSet	ActorGroup	type	read47	one 0x10-byte group of D_005041A0: a 64-bit mask of actors and two halfwords
 UnkActorSets	ActorGroups	type	read47	D_005041A0: the groups, their count and the found group's actor list
 func_003041B0	snd_positional_update	function	read47	snd_update's per-frame call: walks D_0049BF88 and the 128 emitter slots at g_snd+0xA9C (bits 0x1A9C) against g_camera, snd_channel_play/stop
+script_op_424660_22	script_op_menu_actor_toggle_pick	function	read47	toggles bit 1 at 0x134 of the menu's actor, counting D_00504192 down or up (up only below D_00504193), sound 2 or 1
+script_op_424660_23	script_op_jump_if_pick_count_below_max	function	read47	jumps by the s16 operand when D_00504192 (picks) is below D_00504193 (limit)
+D_00504192	g_menu_pick_count	data	read47	actors picked in the menu: script_op_424660_21 clears it, script_op_menu_actor_toggle_pick counts it up and down
+D_00504193	g_menu_pick_max	data	read47	pick limit: script_op_424660_21 loads it from D_004242C0[D_0048FF29]; the toggle stops counting up at it

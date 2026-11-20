@@ -419,9 +419,14 @@ s32 script_op_424660_20(void) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_21);
 
+/* Script opcode: toggles the pick of the actor chosen in the menu (bit 1 at 0x134 of its record):
+ * a picked actor is unpicked and D_00504192 counted down; otherwise it is picked and counted up
+ * while D_00504192 is below the limit D_00504193 (script_op_424660_21 sets both), with jumps by the
+ * operands when a group already has five or the limit is reached (asm; the group test is open). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_22);
 
-/* Script opcode: jumps by the s16 operand when D_00504192 is below D_00504193. */
+/* Script opcode: jumps by the s16 operand while fewer actors are picked (D_00504192) than the limit
+ * D_00504193 allows (script_op_424660_22). */
 s32 script_op_424660_23(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (D_00504192 < D_00504193) {
@@ -980,8 +985,9 @@ extern "C" s32 script_op_424B70_3(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: selects the live actor with the highest info byte 7 (none: 0xFF); jumps by the
- * operand when one was found. */
+/* Script opcode: selects the live actor with the highest info byte 7 (none: 0xFF). When one was
+ * found the operand is taken as an absolute script position (pos = operand + 2, as the game's
+ * asm stores it), where the other jumps add it to pos. */
 extern "C" s32 script_op_424B70_4(void) {
     s32 i;
     u8 *op = g_script_data.code + g_script_data.pos;
