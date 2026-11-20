@@ -7,6 +7,7 @@
 #include "game/stage.h"
 #include "game/actorlists.h"
 #include "game/texture.h"
+#include "game/light.h"
 #include "alchemy/igThreadManager.h"
 #include "alchemy/igThread.h"
 #include "alchemy/igImage.h"
@@ -1027,20 +1028,9 @@ extern "C" void actor_make_lists(UnkActor2 *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_make_lists);
 #endif
 
-/* A light of the game's light set at g_light_set (game_3239B0's UnkLight, view). */
-typedef struct UnkLight337 {
-    /* 0x00 */ char pad00[0x28];
-    /* 0x28 */ u32 flags;
-    /* 0x2C */ class igTransform *transform; /* the light set's transform (actor_scene_hang_light_transforms) */
-    /* 0x30 */ class igGroup *group;         /* a group holding it */
-    /* 0x34 */ class igTimeTransform *time;  /* a time transform holding the group */
-    /* 0x38 */ igLightAttr *attr;
-    /* 0x3C */ char pad3C[8];
-    /* 0x44 */ u16 unk44;
-} UnkLight337;
 
 typedef struct UnkLightSet337 {
-    /* 0x000 */ UnkLight337 *lights[64];
+    /* 0x000 */ Light *lights[64];
 } UnkLightSet337;
 
 extern "C" {
@@ -1065,7 +1055,7 @@ igObject *actor_scene_add_light_enables(igObject *node, u16 arg) {
             igLightStateAttr *enable = ((igLightStateAttr **)set->_lightEnables->_data)[i];
             s32 index = func_00325CF0(g_light_set);
             func_003260A0(g_light_set, index, enable->_light, enable);
-            g_light_set->lights[index]->unk44 = arg;
+            g_light_set->lights[index]->tag = arg;
         }
     }
     return node;
@@ -1089,20 +1079,20 @@ igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg) {
             s32 j;
 
             for (j = 0; j < 64; j++) {
-                UnkLight337 *light = g_light_set->lights[j];
+                Light *light = g_light_set->lights[j];
 
                 if (light != NULL && light->attr == attr) {
                     igNode *child = set->vfunc58(0);
 
                     if (child->hasMeta(igTransform::_Meta)) {
                         child->vfunc58(0);
-                        light->transform = (igTransform *)child;
-                        light->group = func_001E0130(NULL);
-                        light->time = igTimeTransform::instantiateFromPool(NULL);
-                        light->transform->vfunc74();
-                        light->transform->vfunc94(D_00493380);
-                        func_00214250(light->group, light->transform);
-                        func_00214250(light->time, light->group);
+                        light->transform._ptr = child;
+                        light->group._ptr = func_001E0130(NULL);
+                        light->time._ptr = igTimeTransform::instantiateFromPool(NULL);
+                        ((igTransform *)light->transform._ptr)->vfunc74();
+                        ((igTransform *)light->transform._ptr)->vfunc94(D_00493380);
+                        func_00214250((igGroup *)light->group._ptr, (igNode *)light->transform._ptr);
+                        func_00214250((igGroup *)light->time._ptr, (igNode *)light->group._ptr);
                     }
                 }
             }
@@ -1132,8 +1122,8 @@ extern "C" void actor_remove_lights(UnkActor2 *actor) {
 
     if (!flag_test(0x443)) {
         for (i = 0; i < 64; i++) {
-            UnkLight337 *light = g_light_set->lights[i];
-            if (light != NULL && (light->flags & 4) && light->unk44 == actor->lightTag) {
+            Light *light = g_light_set->lights[i];
+            if (light != NULL && (light->flags & 4) && light->tag == actor->lightTag) {
                 func_00326140(g_light_set, i);
             }
         }
