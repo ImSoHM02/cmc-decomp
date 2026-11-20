@@ -1,3 +1,10 @@
+/* Alchemy's graphics library (handbook 2.7 and 2.13): the IG_GFX_* enums, the base visual
+   context (custom state fields, blend matrices, software skinning, state resets, the frame-rate
+   counter) and its PS2 implementation igPsx2VisualContext (render buffers, viewport and scissor,
+   clear values, lights and material, matrix stacks, render state, fog, textures, display lists
+   and statistics), images and CLUTs with their format helpers, loaders and the PS2 channel
+   converter, vertex arrays (1.1, 2 and the helper), index and prim length arrays, vertex streams,
+   particle arrays and the point sprite and other context extensions. */
 #include "common.h"
 /* First, so that igTObjectList<igVertexData> is instantiated before the custom state lists:
    MWCC 3.0b52 emits a template's members at the file's end, in reverse order of instantiation
