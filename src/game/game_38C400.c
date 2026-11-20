@@ -572,9 +572,17 @@ s32 actor_set_acted(UnkActor *actor, s32 on) {
     return actor->info->bits11.bit0;
 }
 
-/* A 6008-byte builder the command menu (msg_field_command_menu) and the enemy AI call: it walks
- * board cells (board_cell_side_value, func_0036AA70) and asks actor_cell_rule_met and
- * func_00396FC0; not read yet. */
+/* Returns 1 when the actor can use its card's effect now (the command menu, the AI and
+ * script_op_4171B0_8 ask), else 0. The effect is the 14-byte D_0041AB90 record of its card (card
+ * 0x115 by element 0x136 and level band).
+ * Gates: the actor's level reaches the record's (top nibble of byte 0x0B) unless flag 0x464,
+ *   the owner's points (D_004906A8) reach its cost at 0x08, and a counted effect (0x0A) has uses
+ *   left (info 0x15).
+ * Targets, by the record's kind (low nibble of byte 0): kinds 1, 2, 7, 8 and 9 need an actor in
+ *   range (board_effect_range_show) that passes func_00396FC0 with kind-specific conditions;
+ *   kind 6 tests board cell values by a sub-kind (board_cell_side_value, func_0036AA70, below
+ *   100) and may store the side mask and value in D_004934E5/D_004934E6; kinds 0xC and 0xD look
+ *   at cell and actor flags. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_003919D0);
 
 /* Whether the actor can evolve now: bit 3 of its card data clear, its level reaching the
