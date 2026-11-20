@@ -14069,8 +14069,17 @@ extern "C" bool func_0013E950(igDriverDatabase* database, int* mode) {
     return result;
 }
 
+/* Parses a SETTINGS block's body into settings: an optional parenthesised name (func_0013EED0)
+   into _name, then a '{' and lines of a key (func_0013E800), a comparison word (func_0013E950,
+   checked but not kept) and a value (func_0013E8A0); each key and value pair goes into a two-
+   string entry (func_0013F440) appended to _values. True when a '}' closes the block; false on a
+   parse error or the end of the text. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EA10);
 
+/* Parses a section's body into section: a parenthesised word (func_0013EED0) into _unk18, a
+   comparison word (func_0013E950) into _unk14 and a value (func_0013E8A0) into _name, then a '{'
+   and nested entries (func_0013E110) appended to _values. True when a '}' closes the block;
+   false on a parse error or the end of the text. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013ED10);
 
 /* Reads a parenthesised word at the parse position: an opening '(' , the word (func_0013E800),
