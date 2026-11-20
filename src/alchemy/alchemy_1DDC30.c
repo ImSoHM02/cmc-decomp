@@ -14248,6 +14248,9 @@ extern "C" igObject* func_0020C600(igObject* a, igObject* b) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020C600);
 #endif
 
+/* igCompileTraversal's transform pop: traverses the children as a plain group, pops the model-
+   view matrix (target 0) or vertex blend matrix unit target - 1, and leaves one joint-chain
+   level; returns the traversal's result. */
 extern "C" int func_0020CB10(igObject* unused, igTransform* transform, igCommonTraversal* traversal) {
     int result;
     igAttrStackManager* manager;
@@ -14472,56 +14475,74 @@ extern "C" int func_0020CCA0(igTraversal* t, igNode* node) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0020CCA0);
 #endif
 
+/* Returns the address of values[index] (out-of-line inline accessor). */
 extern "C" float* func_0020D810(float* values, int index) {
     return &values[index];
 }
 
+/* Returns values[index] (out-of-line inline accessor). */
 extern "C" float func_0020D820(float* values, int index) {
     return values[index];
 }
 
+/* igCompileTraversal's function for the D_00472D58 node: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D830(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for the D_00473278 node: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D840(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for igMultiTextureShader: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D850(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for the D_00473560 node: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D860(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for the D_004735B0 node: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D870(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for igPlanarShadowShader: marks that the graph contains a shader
+   and returns 2. */
 extern "C" int func_0020D880(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for igShader: marks that the graph contains a shader and returns
+   2. */
 extern "C" int func_0020D890(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     compile->_containsShader = true;
     return 2;
 }
 
+/* igCompileTraversal's function for igEnvironmentMapShader2: adds the shader to the traversal's
+   environment shader list and lets it see the traversal (slot 0xA8). */
 extern "C" int func_0020D8A0(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     igEnvironmentMapShader2* shader = (igEnvironmentMapShader2*)node;
@@ -14603,6 +14624,8 @@ extern "C" int func_0020DA10(igTraversal* t, igNode* n) {
 /* igCompileTraversal's function for igCompiledGraph (registered by func_0020C020). */
 extern "C" int func_0022ED40(igTraversal* traversal, igNode* node);
 
+/* igCompileTraversal's function for igCompiledGraph: a graph with compiled data drops it first
+   (slot 0x74), then is traversed as a plain group; returns 2 when that does, else 0. */
 extern "C" int func_0020DB70(igTraversal* traversal, igNode* node) {
     igCompiledGraph* graph = (igCompiledGraph*)node;
     if (graph->_compiledList->_count > 0) {
@@ -14614,10 +14637,12 @@ extern "C" int func_0020DB70(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
+/* igCompileTraversal's function for igActor: nothing to compile, returns 0. */
 extern "C" int func_0020DBE0(igTraversal* traversal, igNode* node) {
     return 0;
 }
 
+/* igCompileTraversal's function for the D_00472CE0 node: returns 0. */
 extern "C" int func_0020DBF0(igTraversal* traversal, igNode* node) {
     return 0;
 }
@@ -14630,6 +14655,8 @@ void igCompiledGraph::vfunc28() {
     D_0046E7A0 = value;
 }
 
+/* Empties a compiled graph's lists, releasing each entry: the model-view matrices, the compiled
+   transforms, the bone records, the restore slots and the duplicated default attributes. */
 extern "C" void func_0020DC60(igCompiledGraph* graph) {
     {
         igObjectList* list = graph->_mvmList;
@@ -15855,14 +15882,18 @@ extern "C" void func_002127C0(float* dir, igImage* image, int* face, unsigned ch
     }
 }
 
+/* Class-registration callback of igFrustCullTraversal: gives the new class its slot in
+   D_00473D70 (func_00212D80). */
 void func_00212C10(igMetaObject* meta) {
     func_00212D80(D_00473D70, meta);
 }
 
+/* Makes igFrustCullTraversal's function list D_00473D70 in the module pool. */
 void func_00212C20() {
     D_00473D70 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
 }
 
+/* Releases igFrustCullTraversal's function list D_00473D70. */
 void func_00212C50() {
     if (D_00473D70) {
         igObjectRef::release(D_00473D70);
@@ -15884,6 +15915,8 @@ void igFrustCullTraversal::vfunc20(int arg) {
     }
 }
 
+/* Fills igFrustCullTraversal's function for a new class: the common functions first
+   (func_00207370), then its own for igNode (0x213700) and igPlanarShadowShader (0x213800). */
 extern "C" void func_00212D80(igTraversalFunctionList* list, igMetaObject* meta) {
     func_00207370(list, meta);
     if (!igNode::_Meta || !igNode::_Meta->isRegistered()) {
@@ -15905,6 +15938,8 @@ void igFrustCullTraversal::vfunc58(igNode* node) {
 }
 
 
+/* Keeps the model-view and projection matrices and stores their product in _compMat for the
+   culling tests. */
 extern "C" void func_00212E70(igFrustCullTraversal* traversal, igMatrix44f* modelView, igMatrix44f* projection) {
     func_001D9B90(&traversal->_compMat, modelView, projection);
     traversal->_curMVMat = modelView;
@@ -16056,6 +16091,8 @@ void igGeometry::vfunc74() {
     }
 }
 
+/* Sets the given usage flags on the vertex array of every geometry attribute when on is true;
+   when false it keeps only those bits (usage & flags), as the code is written. */
 extern "C" void func_00213D90(igGeometry* geometry, unsigned int flags, int on) {
     unsigned int count = geometry->_attributes->_count;
     for (unsigned int i = 0; i < count; i++) {
@@ -16101,6 +16138,8 @@ extern "C" int func_00213F20(igGraphPath* path) {
     return path->_path->_count;
 }
 
+/* Multiplies into matrix, from identity, the model-view transforms (target 0) among the path's
+   first count nodes, each at the time as mapped by the igTimeTransforms met before it. */
 extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix, long time) {
     func_001D9A20(matrix);
     for (int i = 0; i < count; i++) {
@@ -16334,6 +16373,8 @@ igResult igHashedUserInfo::vfunc94(igProperty* property) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__16igHashedUserInfoFP10igProperty);
 #endif
 
+/* Calls the function stored in the object's _invarianceFunction field (looked up once in
+   igMetaField's meta) with arg, when one is set. */
 extern "C" void func_00214CC0(igObject* object, void* arg) {
     static char initialized;
     static igMetaField* field;
@@ -16502,6 +16543,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00215EA0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00217420);
 
+/* Returns the factory's cached object map; the name is not used. */
 extern "C" igObjectStringMap* func_00218DC0(igIniShaderFactory* factory, const char* name) {
     return factory->_cachedObjects;
 }
@@ -16927,6 +16969,8 @@ extern "C" igObject* func_0021CE00(UnkSelectNode* node, int index) {
     return ((igObject**)node->_list->_data)[index];
 }
 
+/* Class-registration callback of igIntersectTraversal: gives the new class its slot in
+   D_00473DA0 (func_0021CF50). */
 void func_0021CE20(igMetaObject* meta) {
     func_0021CF50(D_00473DA0, meta);
 }
@@ -16942,16 +16986,20 @@ void igIntersectTraversal::vfunc24() {
     igTraversal::vfunc24();
 }
 
+/* Makes igIntersectTraversal's function list D_00473DA0 in the module pool. */
 void func_0021CED0() {
     D_00473DA0 = igTraversalFunctionList::instantiateFromPool(func_001523F0());
 }
 
+/* Releases igIntersectTraversal's function list D_00473DA0. */
 void func_0021CF00() {
     if (D_00473DA0) {
         igObjectRef::release(D_00473DA0);
     }
 }
 
+/* Fills igIntersectTraversal's function for a new class: the base functions first
+   (func_0022E840), then its own for the node classes it tests. */
 extern "C" void func_0021CF50(igTraversalFunctionList* list, igMetaObject* meta) {
     func_0022E840(list, meta);
     if (!igNode::_Meta || !igNode::_Meta->isRegistered()) {
@@ -17161,6 +17209,7 @@ extern "C" igRef<igIndexArray> ig_geometry_attr_get_index_array(igGeometryAttr* 
     return attr->_indexArray;
 }
 
+/* A traversal function that does nothing and returns 0. */
 extern "C" int func_0021E190(igTraversal* traversal, igNode* node) {
     return 0;
 }
@@ -17539,6 +17588,8 @@ extern "C" bool func_0021F110(igMorphInstance* instance, int count) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F4D0);
 
 
+/* Evaluates a morph instance at a time: its morph sequence into its coefficients, then the morph
+   itself (func_0021F4D0) when it has a morph vertex array. */
 extern "C" void func_0021FD90(igMorphInstance* instance, long time) {
     if (instance->_morphSeq) {
         func_00220ED0(instance->_morphSeq, instance, time);
@@ -17620,6 +17671,8 @@ extern "C" void func_002209F0(UnkMorphNode* node) {
 
 extern "C" void func_002209F0(UnkMorphNode* node);
 
+/* Evaluates the morph node's sequence into its coefficients at a time, then applies them
+   (func_002209F0). */
 extern "C" void func_00220BB0(UnkMorphNode* node, long time) {
     if (node->_morphSeq) {
         func_00220EE0(node->_morphSeq, node->_coef, time);
@@ -17683,6 +17736,7 @@ extern "C" void func_00220CF0(igMorphSequence* sequence, int* lo, int* hi, float
     }
 }
 
+/* Evaluates the sequence into the instance's coefficients at a time (func_00220EE0). */
 extern "C" void func_00220ED0(igMorphSequence* sequence, igMorphInstance* instance, long time) {
     func_00220EE0(sequence, instance->_coef, time);
 }
@@ -18150,6 +18204,8 @@ bool igNode::vfunc80(igNode* parent) {
 }
 
 extern "C" int D_003F68B8;
+/* Adds the inherited flag bits (mask D_003F68B8) to the node and, when any were missing, passes
+   the node's flags on to each parent in turn; func_00214650 is the reverse. */
 void func_00222830(igNode* node, int flags) {
     flags &= D_003F68B8;
     if ((flags & node->_flags) != flags) {
