@@ -369,11 +369,14 @@ s32 script_op_4171B0_1(void) {
     }
 }
 
-/* Returns 0x80 while D_00505386 is set, else 0x81. */
+/* Waits (0x80) while the sub-script slot D_00505380 that script_op_4171B0_1 starts is active
+ * (D_00505386 is its byte 0x06, UnkSubScript.active in game_39B9F0), then returns 0x81. */
 s32 script_op_4171B0_2(void) {
     return D_00505386 != 0 ? 0x80 : 0x81;
 }
 
+/* Clears bit 0 of D_00505222 (op[0] 0) or bit 3 of D_00505221 (op[0] 1); what the bits mean is not
+ * known yet. */
 s32 script_op_4171B0_3(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
@@ -439,6 +442,8 @@ s32 script_op_side_sync_menu(void) {
     return 1;
 }
 
+/* Clears (op[0] 0) or sets (1) bit 4 of D_00505222, which makes battle_mgr_update_turn slide battle
+ * object 1 out or in; any other operand clears the bit and resets the slide state (count) at once. */
 #ifdef NON_MATCHING
 s32 script_op_4171B0_5(void) {
     s32 op = g_script_data.code[g_script_data.pos];
@@ -457,6 +462,7 @@ s32 script_op_4171B0_5(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_5);
 #endif
 
+/* Clears bit 5 of D_00505222 when op[0] is 0; other operands only skip the byte. */
 s32 script_op_4171B0_6(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         D_00505222.bit5 = 0;
@@ -469,6 +475,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_7);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_8);
 
+/* Resets the turn timers (player record 0x18, which battle_player_timer_update counts up) and
+ * their done bit (bit 1 of 0x1C): op[0] 0 for player 0 only, also setting its bit 0; any other
+ * operand for both players, clearing bit 0. What bit 0 does is not known yet. */
 #ifdef NON_MATCHING
 s32 script_op_4171B0_9(void) {
     switch (g_script_data.code[g_script_data.pos]) {
@@ -543,6 +552,7 @@ s32 script_op_actor_menu_skip_flagged(void) {
     return 1;
 }
 
+/* Stores op[0] in option byte 2's low field (g_script_options.unk2_0) and sets flag 0x4B5. */
 s32 script_op_4171B0_14(void) {
     g_script_options.unk2_0 = g_script_data.code[g_script_data.pos];
     flag_set(0x4B5);
@@ -550,6 +560,7 @@ s32 script_op_4171B0_14(void) {
     return 1;
 }
 
+/* Stores op[0] in option byte 2's field at bit 5 (g_script_options.unk2_5). */
 s32 script_op_4171B0_15(void) {
     g_script_options.unk2_5 = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
