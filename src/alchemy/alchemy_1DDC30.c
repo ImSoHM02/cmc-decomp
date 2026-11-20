@@ -9764,6 +9764,8 @@ unsigned char igTransformSequence1_5::getDrivenChannels() {
     return _drivenChannels;
 }
 
+/* Attaches a hierarchy to an animation binding and allocates one track index per bone; false
+   when the hierarchy has no bones or the binding already has one (alch206). */
 #ifdef NON_MATCHING
 extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy) {
     int count = hierarchy->vfunc58();
@@ -10199,6 +10201,8 @@ void igAnimationCombiner::vfunc40() {
     }
 }
 
+/* Inserts a bone info into the bone's list sorted by priority and moves the bone's base entry to
+   match, an override above it becoming the new base (alch208). */
 void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* info, int bone) {
     igAnimationCombinerBoneInfoList* list =
         ((igAnimationCombinerBoneInfoList**)combiner->_boneInfoListList->_data)[bone];
@@ -12474,6 +12478,8 @@ void igCommonTraversal::vfunc68(igVisualContext* context) {
     }
 }
 
+/* Takes a model-view matrix attribute from the traversal's pool, sets it to m, pushes it and
+   returns it. */
 extern "C" igModelViewMatrixAttr* func_00207CB0(igCommonTraversal* traversal, const igMatrix44f& m) {
     igModelViewMatrixAttrPool* pool = traversal->_matrixPool;
     if (pool->_freeIndex >= pool->_count) {
@@ -12703,6 +12709,9 @@ extern "C" int func_00208650(igTraversal* traversal, igObject* object) {
     return 0;
 }
 
+/* igCommonTraversal's function for igMorphInstance: unless flag 0x20 is set, evaluates the morph
+   at the traversal's time (func_0021FD90) and then runs func_00209FF0 on it; a flagged instance
+   returns 0. */
 extern "C" int func_00208730(igTraversal* traversal, igMorphInstance* instance) {
     if (instance->_flags & 0x20) {
         return 0;
@@ -17098,6 +17107,8 @@ void igIntersectTraversal::vfunc58(igNode* node) {
     igTraversal::vfunc58(node);
 }
 
+/* igIntersectTraversal's geometry test: ray-tests each geometry attribute of the node
+   (func_0021D7D0, alch406); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D310);
 
 #ifdef NON_MATCHING
@@ -17619,6 +17630,8 @@ extern "C" bool func_0021F110(igMorphInstance* instance, int count) {
     return changed;
 }
 
+/* Applies a morph instance's coefficients to its vertex array when any changed: positions and
+   normals from each coefficient's index lists and displacements (alch402); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F4D0);
 
 
@@ -19414,6 +19427,8 @@ extern "C" int func_00226460() {
 }
 
 
+/* Says whether a meta is a light attribute: 1 for igLightAttr, func_00226460's answer for
+   igLightStateAttr, else 0. */
 extern "C" int func_002264F0(igMetaObject* meta) {
     if (meta == igLightAttr::_Meta) {
         return 1;
@@ -19948,6 +19963,7 @@ int igSkeleton::vfunc70(int index) {
 }
 
 
+/* Traverses the skin's skinned graph, when it has one; returns the traversal's result or 0. */
 extern "C" int func_00227E60(igSkin* skin, igTraversal* traversal) {
     int result = 0;
     if (skin->_skinnedGraph) {
@@ -19963,18 +19979,23 @@ void igAttrSet::vfunc8C(igAttrList* attributes) {
     _attributes = attributes;
 }
 
+/* qsort comparator over indices into the render package list D_00473FB8: farther packages first. */
 extern "C" int func_00227F90(const void* a, const void* b) {
     igRenderPackage* first = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)a];
     igRenderPackage* second = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)b];
     return second->_distance - first->_distance > 0.0f ? 1 : -1;
 }
 
+/* qsort comparator over indices into the render package list D_00473FB8: by the position of each
+   package's sorting cache entry (12 bytes each). */
 extern "C" int func_00227FF0(const void* a, const void* b) {
     igRenderPackage* first = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)a];
     igRenderPackage* second = ((igRenderPackage**)D_00473FB8->_data)[*(const int*)b];
     return ((char*)first->_sortingCache - (char*)second->_sortingCache) / 12;
 }
 
+/* qsort comparator over indices into the render package list D_00473FB8: by sorting cache entry,
+   later entries first, then nearer packages first. */
 extern "C" int func_00228050(const void* a, const void* b) {
     igRenderPackage* second;
     igRenderPackage* first;
@@ -19989,6 +20010,8 @@ extern "C" int func_00228050(const void* a, const void* b) {
 
 extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
 
+/* Sorts a lone attribute: puts it in the sorter's empty geometry, adds that geometry
+   (func_00229CC0) and empties its attribute list again. */
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager) {
     func_00161B00(sorter->_emptyGeometry->_attributes, attr);
     func_00229CC0(sorter, sorter->_emptyGeometry, manager);
@@ -20008,6 +20031,7 @@ extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager
 }
 
 
+/* Fills the sorter's display list contents from the attribute stack manager (func_00200C80). */
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager) {
     func_00200C80(manager, sorter->_dlist->_contents);
 }
@@ -20189,6 +20213,7 @@ igDisplayListAttr* igSorter::vfunc54(igAttrStackManager* attrStack) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__8igSorterFP18igAttrStackManager);
 #endif
 
+/* Appends the sorter's light attributes and first attributes to its display list contents. */
 extern "C" void func_00229AA0(igSorter* sorter) {
     igAttr* attr = sorter->_lightAttrs;
     int index = sorter->_dlist->_contents->getCount();
@@ -21352,6 +21377,8 @@ void func_0022EA10() {
     }
 }
 
+/* Traverses one node: the node-select callback, when enabled, may skip it or pass it through as
+   a plain group; otherwise the node's function from the traversal's function list runs. */
 extern "C" int func_0022EA60(igTraversal* traversal, igNode* node) {
     if (traversal->_nodeSelectProcEnabled) {
         int result = ((igTraversalFunction)traversal->_nodeSelectProc)(traversal, node);
@@ -21409,6 +21436,8 @@ void igTraversal::apply(igNode* node) {
     }
 }
 
+/* Sets the traversal function of a node class: the class's meta id is its index in the list
+   (given the next free index when unset), and the list grows to hold it. */
 extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta, igTraversalFunction function) {
     if (func_0015DE80(meta, igNode::_Meta)) {
         int index = meta->_id;
@@ -21426,6 +21455,7 @@ extern "C" void func_0022EC60(igTraversalFunctionList* list, igMetaObject* meta,
     }
 }
 
+/* A traversal function that does nothing and returns 0. */
 extern "C" int func_0022ED30(igTraversal* traversal, igNode* node) {
     return 0;
 }
@@ -22035,6 +22065,8 @@ extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va) {
 }
 
 extern "C" void func_0014F610(void* block);
+/* Frees the vertex hash table D_00474028: releases each of its 9991 bucket lists and the table
+   itself. */
 extern "C" void func_00231980() {
     if (D_00474028) {
         for (int i = 0; i < 9991; i++) {
@@ -22047,6 +22079,9 @@ extern "C" void func_00231980() {
     D_00474028 = NULL;
 }
 
+/* Adds a vertex index to the unique list through the vertex hash (func_002317C0): returns its
+   new place when the vertex is new, else drops it again and returns the index of the equal
+   vertex. */
 #ifdef NON_MATCHING
 extern "C" int func_00231A20(int value, igIntList* list, igVertexArray* arg) {
     int index = list->getCount();
