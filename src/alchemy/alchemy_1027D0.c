@@ -99,9 +99,11 @@
 
 /* Functions another file names by address, and the module-init function. */
 extern "C" void func_001027D0();
+/* Returns igObjectList's meta object as it is. */
 extern "C" igMetaObject* func_00103700();
 extern "C" void func_00105090();
 extern "C" void func_00105D40();
+/* Returns igObject's meta object as it is. */
 extern "C" igMetaObject* func_00107F30();
 extern "C" void func_00108430();
 extern "C" void func_0010E2C0();
@@ -155,12 +157,16 @@ extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
 #include "alchemy/igModelViewMatrixAttr.h"
 #include "alchemy/igAttrPool.h"
 extern "C" void func_00114520();
+/* Reads the registry flag "enableIgTextureAttrFastApply" (default false) and hands it to
+   0x114110. */
 extern "C" void func_001141C0();
 extern "C" void func_00113150();
 extern "C" void func_001131F0();
 extern "C" void func_0010FC10();
 extern "C" void func_0010FBB0();
 extern "C" void func_0010F290();
+/* Gives a non-abstract class derived from igAttr the next attribute index (the counter at
+   D_0046E804) in its meta `_id`; other classes are left alone. */
 extern "C" void func_0010F340(igMetaObject* meta);
 extern "C" void func_0010EBE0();
 extern "C" void func_00108430();
@@ -192,6 +198,8 @@ extern "C" const char D_00425880[]; /* "_image" */
 extern "C" char D_003ED758[]; /* "__T_IMG " */
 extern "C" const char D_00426358[]; /* "%s%s" */
 extern "C" igMemoryPool* func_00160E30(igObject* object);
+/* Returns the shared attribute pool (D_0046F2B8), creating it in the 0x1523F0 memory pool on
+   first use. */
 extern "C" igAttrPool* func_0010FB20();
 extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr);
 extern const float D_004373E0[4];
@@ -219,6 +227,8 @@ static bool sModuleInitialised;
 
 extern "C" void func_0014CB20(igMetaField* field, int value);
 extern "C" void func_0015E080(void (*function)());
+/* Builds a matrix from four rows and returns it by value (the default of the matrix meta fields
+   in the arkRegisterFields functions). */
 extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3);
 extern "C" igMetaEnum* func_00134EA0();
 extern "C" igMetaEnum* func_001916F0();
@@ -251,6 +261,8 @@ extern "C" void func_0013C700(igMetaField* field, double value);
 
 
 
+/* The file's module init, which every arkRegister in the file runs first. Only the flag that
+   makes it run once is left. */
 extern "C" void func_001027D0() {
     if (!sModuleInitialised) {
         sModuleInitialised = true;
@@ -436,8 +448,14 @@ void igViewportAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Deleting destructor of a counted string (igStringRef): drops one count in the string's header
+   and hands the string back to its pool block (0x16BEE0) at zero, then frees the holder when the
+   flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", __dt__11igStringRefFv);
 
+/* Deleting destructor of the template instance igRef<igUnsignedIntList>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001030C0);
 
 /* Builds a throwaway igVertexBlendStateAttr (no pool), reads its vtable pointer at the core's
@@ -581,6 +599,7 @@ void igVertexBlendMatrixListAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Returns igObjectList's meta object as it is. */
 extern "C" igMetaObject* func_00103700() {
     return igObjectList::_Meta;
 }
@@ -651,6 +670,8 @@ void igVertexBlendMatrixAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Builds a matrix from four rows and returns it by value (the default of the matrix meta fields
+   in the arkRegisterFields functions). */
 extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3) {
     return igMatrix44f(row0, row1, row2, row3);
 }
@@ -1119,6 +1140,8 @@ void igTextureFunctionAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igTextureFunctionAttr's arkRegister hook: runs 0x114520, which gives the `_mode` field its
+   enum. */
 void func_00105090() {
     func_00114520();
 }
@@ -1349,6 +1372,8 @@ void igTextureBindAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igTextureBindAttr's arkRegister hook: runs 0x1141C0, which picks the fast or the normal apply
+   path from the registry. */
 void func_00105D40() {
     func_001141C0();
 }
@@ -1755,6 +1780,9 @@ void igStencilFunctionAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Deleting destructor of the template instance igRef<igVertexArray>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00106D50);
 
 /* Builds a throwaway igShadeModelAttr (no pool), reads its vtable pointer at the core's
@@ -2106,12 +2134,22 @@ void igMultiPassStateAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Deleting destructor of the template instance igRef<igVec3fListList>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107DB0);
 
+/* Deleting destructor of the template instance igRef<igPointerList>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107E30);
 
+/* Deleting destructor of the template instance igRef<igFloatList>: drops the held reference (the
+   object is released when its count reaches zero) and frees the holder itself when the flags ask
+   for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107EB0);
 
+/* Returns igObject's meta object as it is. */
 extern "C" igMetaObject* func_00107F30() {
     return igObject::_Meta;
 }
@@ -2214,10 +2252,13 @@ void igModelViewMatrixAttr::arkRegisterFields() {
     func_0015E080(func_00108440);
 }
 
+/* igModelViewMatrixAttr's arkRegister hook: runs 0x113150, which is empty. */
 void func_00108430() {
     func_00113150();
 }
 
+/* igModelViewMatrixAttr's teardown hook: runs 0x1131F0, which drops the shared model-view matrix
+   attribute. */
 void func_00108440() {
     func_001131F0();
 }
@@ -2990,10 +3031,19 @@ void igGeometryMaskAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Deleting destructor of the template instance igRef<igPrimLengthArray>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A3D0);
 
+/* Deleting destructor of the template instance igRef<igIndexArray>: drops the held reference (the
+   object is released when its count reaches zero) and frees the holder itself when the flags ask
+   for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A450);
 
+/* Deleting destructor of the template instance igRef<igVertexArray2>: drops the held reference
+   (the object is released when its count reaches zero) and frees the holder itself when the flags
+   ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_0010A4D0);
 
 /* Builds a throwaway igGeometryAttr1_5 (no pool), reads its vtable pointer at the core's
@@ -4320,10 +4370,12 @@ void igAttrPool::arkRegisterFields() {
     func_0015E080(func_0010E2D0);
 }
 
+/* igAttrPool's arkRegister hook: runs 0x10FC10, which is empty. */
 void func_0010E2C0() {
     func_0010FC10();
 }
 
+/* igAttrPool's teardown hook: runs 0x10FBB0, which drops the shared attribute pool. */
 void func_0010E2D0() {
     func_0010FBB0();
 }
@@ -4508,6 +4560,8 @@ void igAttr::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* igAttr's arkRegister hook: runs the empty 0x10F290, then 0x10F340 over every meta object, which
+   numbers the attribute classes. */
 void func_0010EBE0() {
     func_0010F290();
     func_0015E090(func_0010F340);
@@ -4671,6 +4725,7 @@ void igAlphaStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Empty (called from igAttr's arkRegister hook). */
 void func_0010F290() {
 }
 
@@ -4679,6 +4734,8 @@ void igAttr::setCachedUnitID(short unitID) {
     _cachedUnitID = unitID;
 }
 
+/* Slot 0x40: igObject's 0x40, then clears `_cachedUnitID` and copies the class's attribute index
+   (meta `_id`) into `_cachedAttrIndex`. */
 void igAttr::vfunc40() {
     igObject::vfunc40();
     _cachedUnitID = 0;
@@ -4690,11 +4747,15 @@ igMetaObject* igAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x30: igObject's 0x30, then copies the class's attribute index (meta `_id`) into
+   `_cachedAttrIndex`. */
 void igAttr::vfunc30(bool reset) {
     igObject::vfunc30(reset);
     _cachedAttrIndex = getMeta()->_id;
 }
 
+/* Gives a non-abstract class derived from igAttr the next attribute index (the counter at
+   D_0046E804) in its meta `_id`; other classes are left alone. */
 extern "C" void func_0010F340(igMetaObject* meta) {
     if (!igAttr::_Meta || !igAttr::_Meta->isRegistered()) {
         igAttr::registerClass();
@@ -4705,6 +4766,8 @@ extern "C" void func_0010F340(igMetaObject* meta) {
     }
 }
 
+/* Slot 0x54: makes the default attribute of a class and unit through slot 0x58 and returns the
+   attribute pool's shared copy of it. */
 igRef<igAttr> igAttrDefaultManager::vfunc54(igMetaObject* meta, int unitID) {
     igRef<igAttr> attr = vfunc58(meta, unitID);
     igRef<igAttr> result = func_0010F4F0(func_0010FB20(), attr);
@@ -4750,6 +4813,8 @@ extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr) {
 
 extern "C" igMemoryPool* func_001523F0();
 
+/* Returns the shared attribute pool (D_0046F2B8), creating it in the 0x1523F0 memory pool on
+   first use. */
 extern "C" igAttrPool* func_0010FB20() {
     if (!D_0046F2B8) {
         D_0046F2B8.instantiate(func_001523F0());
@@ -4757,10 +4822,12 @@ extern "C" igAttrPool* func_0010FB20() {
     return D_0046F2B8;
 }
 
+/* Drops the shared attribute pool (D_0046F2B8). */
 void func_0010FBB0() {
     D_0046F2B8 = NULL;
 }
 
+/* Empty (igAttrPool's arkRegister hook). */
 void func_0010FC10() {
 }
 
@@ -4808,6 +4875,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc30__10igAttrPoolFb);
 /* The context's blend-equation extension, looked up on the first read-back (0x46F2C0). */
 static igBlendEquationExt* sBlendEquationExt;
 
+/* Slot 0x2C: when this is the last live igBlendFunctionAttr, forgets the cached blend-equation
+   extension; then igObject's 0x2C. */
 void igBlendFunctionAttr::vfunc2C() {
     if (!func_0015D920(getMeta(), true)) {
         sBlendEquationExt = NULL;
@@ -4820,6 +4889,8 @@ igMetaObject* igBlendFunctionAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x58 (apply): sets the blend function (`_src`, `_dst`, `_blendConstant`, `_blendStage`)
+   through 0x1BD000, and hands `_eq` to the blend-equation extension when the context has one. */
 void igBlendFunctionAttr::vfunc58(igVisualContext* context) {
     func_001BD000(context, _src, _dst, _blendConstant, _blendStage);
     if (sBlendEquationExt) {
@@ -4828,6 +4899,8 @@ void igBlendFunctionAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x60 (readFromContext): reads the source and destination factors back, and looks up the
+   context's "igBlendEquationExt" the first time. */
 void igBlendFunctionAttr::vfunc60(igVisualContext* context) {
     setSrc(context->vfunc260());
     setDst(context->vfunc268());
@@ -4852,16 +4925,20 @@ void igBlendFunctionAttr::blendStageInvariance(igBlendFunctionAttr* attr) {
     attr->_cachedUnitID = attr->_blendStage;
 }
 
+/* Slot 0x5C: the blend stage is the unit; sets `_blendStage` and igAttr's `_cachedUnitID`. */
 void igBlendFunctionAttr::setCachedUnitID(short unitID) {
     _blendStage = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_blendStage`. */
 void igBlendFunctionAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_blendStage);
 }
 
+/* Field callback for `_blendConstantFloat`: stores it as the byte `_blendConstant` (times 128,
+   the GS's 1.0). */
 void igBlendFunctionAttr::blendConstantFloatInvariance(igBlendFunctionAttr* attr) {
     attr->_blendConstant = 128.0f * attr->_blendConstantFloat;
 }
@@ -4910,6 +4987,8 @@ void igBlendStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58 (apply): sets the clear depth, colour and stencil, then clears the buffers
+   `_clearMode` names, when it names any. */
 void igClearAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2C8(_depthF);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2BC(_colorPacked);
@@ -4929,12 +5008,16 @@ void igClearAttr::vfunc60(igVisualContext* context) {
     _colorPacked = context->vfunc2C4();
 }
 
+/* Slot 0x28: igObject's 0x28, then packs `_color` into `_colorPacked` and copies `_depth` to
+   `_depthF`. */
 void igClearAttr::vfunc28() {
     igObject::vfunc28();
     _colorPacked = func_001DC8D0(&_color, 1);
     _depthF = _depth;
 }
 
+/* Slot 0x40: igAttr's 0x40, then packs `_color` into `_colorPacked` and copies `_depth` to
+   `_depthF`. */
 void igClearAttr::vfunc40() {
     igAttr::vfunc40();
     _colorPacked = func_001DC8D0(&_color, 1);
@@ -4957,11 +5040,13 @@ void igClippingStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x28: igObject's 0x28, then packs `_color` into `_colorPacked`. */
 void igColorAttr::vfunc28() {
     igObject::vfunc28();
     _colorPacked = func_001DC8D0(&_color, 1);
 }
 
+/* Slot 0x40: igAttr's 0x40, then packs `_color` into `_colorPacked`. */
 void igColorAttr::vfunc40() {
     igAttr::vfunc40();
     _colorPacked = func_001DC8D0(&_color, 1);
@@ -4978,10 +5063,12 @@ void igColorAttr::vfunc60(igVisualContext* context) {
     _colorPacked = context->vfunc104();
 }
 
+/* Field callback for `_color`: packs it into `_colorPacked` (0x1DC8D0). */
 void igColorAttr::colorInvariance(igColorAttr* attr) {
     attr->_colorPacked = func_001DC8D0(&attr->_color, 1);
 }
 
+/* Slot 0x78: sets the four channel write masks. */
 void igColorMaskAttr::vfunc78(bool red, bool green, bool blue, bool alpha) {
     _red = red;
     _green = green;
@@ -4995,6 +5082,7 @@ void igColorMaskAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc378(_red, _green, _blue, _alpha);
 }
 
+/* Slot 0x60 (readFromContext): reads the four channel write masks back from the context. */
 void igColorMaskAttr::vfunc60(igVisualContext* context) {
     bool red, green, blue, alpha;
     context->vfunc37C(&red, &green, &blue, &alpha);
@@ -5060,6 +5148,7 @@ void igDepthWriteStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58 (apply): applies every attribute in `_contents` in order. */
 void igDisplayListAttr::vfunc58(igVisualContext* context) {
     igNonRefCountedAttrList* contents = _contents;
     igAttr** attr = (igAttr**)contents->_data;
@@ -5073,6 +5162,7 @@ void igDisplayListAttr::vfunc58(igVisualContext* context) {
 void igAttr::vfunc58(igVisualContext* context) {
 }
 
+/* Slot 0x6C: runs slot 0x6C of every attribute in `_contents`. */
 void igDisplayListAttr::vfunc6C(igVisualContext* context) {
     igNonRefCountedAttrList* contents = _contents;
     igAttr** attr = (igAttr**)contents->_data;
@@ -5082,6 +5172,7 @@ void igDisplayListAttr::vfunc6C(igVisualContext* context) {
     }
 }
 
+/* Slot 0x6C: igAttr's default, which applies the attribute (slot 0x58). */
 void igAttr::vfunc6C(igVisualContext* context) {
     vfunc58(context);
 }
@@ -5125,6 +5216,8 @@ void igFogStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x58: checks the class derives from igAttr and returns a new attribute of it (0x15D2C0);
+   the unit is not used. */
 igRef<igAttr> igGenericAttrDefaultManager::vfunc58(igMetaObject* meta, int unitID) {
     func_0015DE80(meta, igAttr::_Meta);
     igObjectRef object = func_0015D2C0(meta);
@@ -5140,12 +5233,15 @@ void igGeometryAttr::setIndexArray(igIndexArray* indexArray) {
 void igGeometryAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x84: slot 0x88 over the whole geometry (first and count -1, last flag false). */
 bool igGeometryAttr::vfunc84(void* a, igVec3f* b, igVec3f* c, void* d) {
     int first = -1;
     int count = -1;
     return vfunc88(a, b, c, &first, &count, d, false);
 }
 
+/* Slot 0x68: frees what the vertex array (slot 0xDC) and the index array (slot 0x84) hold in the
+   context. */
 void igGeometryAttr::vfunc68() {
     if (_vertexArray) {
         _vertexArray->vfuncDC();
@@ -5155,9 +5251,11 @@ void igGeometryAttr::vfunc68() {
     }
 }
 
+/* Slot 0x84: empty in igIndexArray. */
 void igIndexArray::vfunc84() {
 }
 
+/* Returns the length of primitive `index` from `_primLengths`, 0 without the array. */
 unsigned int igGeometryAttr::getPrimLength(int index) {
     if (_primLengths) {
         return ((unsigned int*)_primLengths->_data)[index];
@@ -5165,10 +5263,13 @@ unsigned int igGeometryAttr::getPrimLength(int index) {
     return 0;
 }
 
+/* Slot 0x60 (readFromContext): igGeometryAttr's. */
 void igGeometryAttr1_5::vfunc60(igVisualContext* context) {
     igGeometryAttr::vfunc60(context);
 }
 
+/* Slot 0x78: creates the vertex array in the attribute's pool when there is none, then hands the
+   format, count, access and context to its slot 0x58. */
 int igGeometryAttr1_5::vfunc78(unsigned int* format, int count, int access, igVisualContext* context) {
     if (_vertexArray == NULL) {
         _vertexArray = igVertexArray::instantiateFromPool(func_00160E30(this));
@@ -5177,6 +5278,8 @@ int igGeometryAttr1_5::vfunc78(unsigned int* format, int count, int access, igVi
     return _vertexArray->vfunc58(format, count, access, context);
 }
 
+/* Slot 0x4C: after an old igGeometryAttr was read in, rebuilds `_stripLengths` from
+   `_primLengths`. */
 void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
     if (igGeometryAttr::_Meta == meta && _primLengths) {
         if (_stripLengths) {
@@ -5238,6 +5341,8 @@ void igGeometryAttr1_5::vfunc58(igVisualContext* context) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__17igGeometryAttr1_5FP15igVisualContext);
 #endif
 
+/* Slot 0x94: sets the primitive type, count and offset; strip and fan types (2, 4, 5) get a
+   `_stripLengths` array of at least that many entries. Always true. */
 bool igGeometryAttr1_5::vfunc94(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset) {
     _primType = primType;
     _numPrims = numPrims;
@@ -5458,6 +5563,7 @@ void igGeometryAttr1_5::vfunc7C(const igMatrix44f* matrix) {
     }
 }
 
+/* Slot 0x98: sets the length of strip `index`, growing `_stripLengths` as needed. */
 void igGeometryAttr1_5::vfunc98(int index, unsigned int length) {
     if (_stripLengths == NULL) {
         _stripLengths = igRef<igPrimLengthArray>(igPrimLengthArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -5547,6 +5653,8 @@ void igGeometryAttr1_5::vfunc80(igVec3f* min, igVec3f* max) {
     _vertexArray->vfunc68(&lock, 0);
 }
 
+/* Slot 0x40: moves the old `_dPdt` and `_dPds` lists into the vertex array (format bits 0x400000
+   and 0x800000) and drops the lists. */
 void igGeometryAttr1_5::vfunc40() {
     igAttr::vfunc40();
     if (_dPds || _dPdt) {
@@ -5578,6 +5686,8 @@ void igGeometryAttr1_5::vfunc40() {
     }
 }
 
+/* Slot 0x8C: copies a list of vectors into the vertex array's 0x800000 component (slot 0x90),
+   adding that component to the format; fails when the list is longer than the vertex count. */
 #ifdef NON_MATCHING
 igResult igGeometryAttr1_5::vfunc8C(igVec3fList* list) {
     unsigned int count = list->_count;
@@ -5598,6 +5708,8 @@ igResult igGeometryAttr1_5::vfunc8C(igVec3fList* list) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__17igGeometryAttr1_5FP11igVec3fList);
 #endif
 
+/* Slot 0x90: copies a list of vectors into the vertex array's 0x400000 component (slot 0x84),
+   adding that component to the format; fails when the list is longer than the vertex count. */
 #ifdef NON_MATCHING
 igResult igGeometryAttr1_5::vfunc90(igVec3fList* list) {
     unsigned int count = list->_count;
@@ -5636,6 +5748,8 @@ void igGeometryMaskAttr::vfunc60(igVisualContext* context) {
 
 extern "C" igObject* ig_object_is_of_type(igObject* object, igMetaObject* meta);
 
+/* Records the set's geometry into a new render list of the context (handbook 2.5); returns false
+   and drops to IMMEDIATE when that fails. */
 extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context) {
     bool ok;
     int handle = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2F4();
@@ -5679,6 +5793,8 @@ void igGeometrySetAttr::setVc(igVisualContext* vc) {
     _vc = vc;
 }
 
+/* Slot 0x58 (apply): draws the set from its render list (built on first use) when it has one,
+   otherwise applies each geometry attribute; nothing is drawn when `_drawState` is clear. */
 void igGeometrySetAttr::vfunc58(igVisualContext* context) {
     bool drawn = false;
     if (_renderListState) {
@@ -5699,17 +5815,21 @@ void igGeometrySetAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x6C: builds the render list when the set uses one and has none yet, without drawing. */
 void igGeometrySetAttr::vfunc6C(igVisualContext* context) {
     if (_renderListState && _renderListHandle == -1) {
         func_00112170(this, context);
     }
 }
 
+/* Slot 0x2C: frees its context data (slot 0x68), then igObject's 0x2C. */
 void igGeometrySetAttr::vfunc2C() {
     vfunc68();
     igObject::vfunc2C();
 }
 
+/* Slot 0x68: frees each geometry attribute's context data and the render list, then forgets the
+   context. */
 void igGeometrySetAttr::vfunc68() {
     if (_geometryAttrList) {
         for (int i = 0; i < _geometryAttrList->_count; i++) {
@@ -5728,6 +5848,9 @@ void igGeometrySetAttr::vfunc68() {
 void igGeometrySetAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x58 (apply): takes a light id of `_lightType` on first use, sends the colours and the
+   type's cone and attenuation when changed or not cacheable, and always the direction and
+   position (handbook 2.5). */
 void igLightAttr::vfunc58(igVisualContext* context) {
     if (_lightId == -1) {
         _lightId = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc128(_lightType);
@@ -5764,6 +5887,8 @@ void igLightAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x68: gives the light id back to the context (slot 0x12C) and resets the attribute to
+   unplaced and changed. */
 void igLightAttr::vfunc68() {
     if (_lightId != -1 && _vc) {
         _vc->vfunc12C(_lightId);
@@ -5774,61 +5899,75 @@ void igLightAttr::vfunc68() {
     _cacheable = true;
 }
 
+/* Slot 0x2C: frees its light (slot 0x68), then igObject's 0x2C. */
 void igLightAttr::vfunc2C() {
     vfunc68();
     igObject::vfunc2C();
 }
 
+/* Slot 0x60 (readFromContext): reads nothing back; marks the light unplaced and changed so the
+   next apply sends it again. */
 void igLightAttr::vfunc60(igVisualContext* context) {
     _lightId = -1;
     _changed = true;
     _cacheable = true;
 }
 
+/* Sets `_diffuse` and marks the light changed. */
 void igLightAttr::setDiffuse(const igVec4f& diffuse) {
     _diffuse = diffuse;
     _changed = true;
 }
 
+/* Sets `_ambient` and marks the light changed. */
 void igLightAttr::setAmbient(const igVec4f& ambient) {
     _ambient = ambient;
     _changed = true;
 }
 
+/* Sets `_specular` and marks the light changed. */
 void igLightAttr::setSpecular(const igVec4f& specular) {
     _specular = specular;
     _changed = true;
 }
 
+/* Sets `_position` and marks the light changed. */
 void igLightAttr::setPosition(const igVec3f& position) {
     _position = position;
     _changed = true;
 }
 
+/* Sets `_direction` and marks the light changed. */
 void igLightAttr::setDirection(const igVec3f& direction) {
     _direction = direction;
     _changed = true;
 }
 
+/* Sets `_cutoff` and marks the light changed. */
 void igLightAttr::setCutoff(float cutoff) {
     _cutoff = cutoff;
     _changed = true;
 }
 
+/* Sets `_falloff` and marks the light changed. */
 void igLightAttr::setFalloff(float falloff) {
     _falloff = falloff;
     _changed = true;
 }
 
+/* Sets `_attenuation` and marks the light changed. */
 void igLightAttr::setAttenuation(const igVec3f& attenuation) {
     _attenuation = attenuation;
     _changed = true;
 }
 
+/* Field callback for every igLightAttr field: marks the light changed. */
 void igLightAttr::markChanged(igLightAttr* attr) {
     attr->_changed = true;
 }
 
+/* Slot 0x58 (apply): applies `_light` first when it has no id yet, then switches that light on or
+   off by `_enabled`. */
 void igLightStateAttr::vfunc58(igVisualContext* context) {
     if (_light) {
         if (_light->_lightId == -1) {
@@ -5838,6 +5977,7 @@ void igLightStateAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x60 (readFromContext): reads back whether `_light`'s id is enabled. */
 void igLightStateAttr::vfunc60(igVisualContext* context) {
     if (_light) {
         setEnabled(context->vfunc134(_light->_lightId));
@@ -5849,6 +5989,7 @@ void igLightStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
+/* Slot 0x6C: forwards to `_light`'s slot 0x6C. */
 void igLightStateAttr::vfunc6C(igVisualContext* context) {
     if (_light) {
         _light->vfunc6C(context);
@@ -5876,6 +6017,8 @@ void igMaterialAttr::setShininess(float shininess) {
     _shininess = shininess;
 }
 
+/* Slot 0x7C: sets `_diffuse` to the colour, each component clamped to the range given by the
+   vectors at D_004373E0 (minimum) and D_004373F0 (maximum). */
 void igMaterialAttr::vfunc7C(const igVec4f& color) {
     _diffuse = color;
     if (_diffuse.x < D_004373E0[0]) _diffuse.x = D_004373E0[0];
@@ -5888,6 +6031,8 @@ void igMaterialAttr::vfunc7C(const igVec4f& color) {
     if (_diffuse.w > D_004373F0[3]) _diffuse.w = D_004373F0[3];
 }
 
+/* Slot 0x88: sets `_specular` to the colour, each component clamped to the range given by the
+   vectors at D_004373E0 (minimum) and D_004373F0 (maximum). */
 void igMaterialAttr::vfunc88(const igVec4f& color) {
     _specular = color;
     if (_specular.x < D_004373E0[0]) _specular.x = D_004373E0[0];
@@ -5900,6 +6045,8 @@ void igMaterialAttr::vfunc88(const igVec4f& color) {
     if (_specular.w > D_004373F0[3]) _specular.w = D_004373F0[3];
 }
 
+/* Slot 0x84: sets `_ambient` to the colour, each component clamped to the range given by the
+   vectors at D_004373E0 (minimum) and D_004373F0 (maximum). */
 void igMaterialAttr::vfunc84(const igVec4f& color) {
     _ambient = color;
     if (_ambient.x < D_004373E0[0]) _ambient.x = D_004373E0[0];
@@ -5912,6 +6059,8 @@ void igMaterialAttr::vfunc84(const igVec4f& color) {
     if (_ambient.w > D_004373F0[3]) _ambient.w = D_004373F0[3];
 }
 
+/* Slot 0x80: sets `_emission` to the colour, each component clamped to the range given by the
+   vectors at D_004373E0 (minimum) and D_004373F0 (maximum). */
 void igMaterialAttr::vfunc80(const igVec4f& color) {
     _emission = color;
     if (_emission.x < D_004373E0[0]) _emission.x = D_004373E0[0];
@@ -5924,10 +6073,13 @@ void igMaterialAttr::vfunc80(const igVec4f& color) {
     if (_emission.w > D_004373F0[3]) _emission.w = D_004373F0[3];
 }
 
+/* Slot 0x58 (apply): sets the material's ambient, diffuse, specular, emission and shininess. */
 void igMaterialAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1B4(_ambient, _diffuse, _specular, _emission, _shininess);
 }
 
+/* Slot 0x60 (readFromContext): reads the four material colours and the shininess back through the
+   clamping setters. */
 void igMaterialAttr::vfunc60(igVisualContext* context) {
     igVec4f color;
     context->vfunc1A0(color);
@@ -5952,10 +6104,12 @@ void igMaterialModeAttr::vfunc60(igVisualContext* context) {
     _mode = context->vfunc188();
 }
 
+/* Slot 0x58 (apply): sets the matrix optimisation flag (0x1BD340). */
 void igMatrixOptStateAttr::vfunc58(igVisualContext* context) {
     func_001BD340(context, _enabled);
 }
 
+/* Slot 0x60 (readFromContext): reads the matrix optimisation flag back (0x1BD3B0). */
 void igMatrixOptStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(func_001BD3B0(context));
 }
@@ -5971,9 +6125,12 @@ void igModelViewMatrixAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(1, &_m);
 }
 
+/* Empty (igModelViewMatrixAttr's arkRegister hook). */
 void func_00113150() {
 }
 
+/* Returns the shared model-view matrix attribute (D_0046F308), creating it in the 0x1523F0 memory
+   pool on first use. */
 extern "C" igModelViewMatrixAttr* func_00113160() {
     if (!D_0046F308) {
         D_0046F308.instantiate(func_001523F0());
@@ -5981,10 +6138,12 @@ extern "C" igModelViewMatrixAttr* func_00113160() {
     return D_0046F308;
 }
 
+/* Drops the shared model-view matrix attribute (D_0046F308). */
 void func_001131F0() {
     D_0046F308 = NULL;
 }
 
+/* Slot 0x60 (readFromContext): reads the model-view matrix (matrix 1) back. */
 void igModelViewMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f m;
     context->vfunc334(1, m);
@@ -6001,10 +6160,12 @@ void igVertexArray::setUsageFlags(unsigned int arg) {
     _usageFlags = arg;
 }
 
+/* Slot 0x58 (apply): sets the number of passes (0x1BE2B0). */
 void igMultiPassStateAttr::vfunc58(igVisualContext* context) {
     func_001BE2B0(context, _numPasses);
 }
 
+/* Slot 0x60 (readFromContext): reads igPsx2VisualContext's `_bMultiPassNum` back. */
 void igMultiPassStateAttr::vfunc60(igVisualContext* context) {
     setNumPasses(((igPsx2VisualContext*)context)->_bMultiPassNum);
 }
@@ -6052,6 +6213,7 @@ void igProjectionMatrixAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc320(0, &_m);
 }
 
+/* Slot 0x60 (readFromContext): reads the projection matrix (matrix 0) back. */
 void igProjectionMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f m;
     context->vfunc334(0, m);
@@ -6063,9 +6225,11 @@ void igProjectionMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
+/* Slot 0xB4: empty in igVisualContext. */
 void igVisualContext::vfuncB4(int id) {
 }
 
+/* Slot 0x58 (apply): draws the render list when the handle is valid. */
 void igRenderListAttr::vfunc58(igVisualContext* context) {
     if (_handle >= 0) {
         ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc304(_handle);
@@ -6076,11 +6240,13 @@ void igRenderListAttr::vfunc58(igVisualContext* context) {
 void igRenderListAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x2C: frees the render list (slot 0x68), then igObject's 0x2C. */
 void igRenderListAttr::vfunc2C() {
     vfunc68();
     igObject::vfunc2C();
 }
 
+/* Slot 0x68: gives the render-list handle back to the context and forgets both. */
 void igRenderListAttr::vfunc68() {
     if (_handle != -1) {
         _vc->vfunc2F8(_handle);
@@ -6165,20 +6331,24 @@ void igTexGenMatrixAttr::unitIDInvariance(igTexGenMatrixAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTexGenMatrixAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTexGenMatrixAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x58 (apply): loads `m` as the context's matrix 0xE. */
 void igTexGenMatrixAttr::vfunc58(igVisualContext* context) {
     func_001BC9C0((igPsx2VisualContext*)context, 0xE, &m);
 }
 
+/* Slot 0x60 (readFromContext): reads the context's matrix 0xE back into `m`. */
 void igTexGenMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f matrix;
     func_001BCAC0((igPsx2VisualContext*)context, 0xE, &matrix);
@@ -6200,6 +6370,8 @@ const char* getFileName(const char* path) {
     return p;
 }
 
+/* Slot 0x8C: returns a text description of the texture (image file name and fields) allocated
+   from the pool (handbook 2.5). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__13igTextureAttrFiP12igMemoryPool);
 
 extern "C" int sscanf(const char* string, const char* format, ...);
@@ -6235,6 +6407,7 @@ int igTextureAttr::vfunc90(const char* desc) {
 void igTextureAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x40: an `_imageCount` of 0 becomes 1, then igAttr's 0x40. */
 void igTextureAttr::vfunc40() {
     if (!_imageCount) {
         _imageCount = 1;
@@ -6242,10 +6415,15 @@ void igTextureAttr::vfunc40() {
     igAttr::vfunc40();
 }
 
+/* Slot 0x58 (apply): makes the context's texture from the images when there is no `_texId` yet
+   (still asm). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc58__13igTextureAttrFP15igVisualContext);
 
+/* Called with an attribute and two values (0, 0 from 0x114410's mode 2) by three traversal
+   functions; still asm, not read yet. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00113D50);
 
+/* Returns the image of a mip level: `_image` for level 0, else `_imageMipMaps[level - 1]`. */
 igImage* igTextureAttr::getImage(int level) {
     if (level == 0) {
         return _image;
@@ -6253,11 +6431,13 @@ igImage* igTextureAttr::getImage(int level) {
     return ((igImage**)_imageMipMaps->_data)[level - 1];
 }
 
+/* Slot 0x2C: frees its texture (slot 0x68), then igObject's 0x2C. */
 void igTextureAttr::vfunc2C() {
     vfunc68();
     igObject::vfunc2C();
 }
 
+/* Slot 0x68: frees `_texId` in the context it was made in and forgets both. */
 void igTextureAttr::vfunc68() {
     if (_texId != -1 && _vc) {
         _vc->freeTexture(_texId);
@@ -6277,22 +6457,27 @@ int igTextureBindAttr::vfunc74(igCapabilityManager* manager) {
 void igTextureBindAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x68: forwards to `_texture`'s slot 0x68. */
 void igTextureBindAttr::vfunc68() {
     if (_texture) {
         _texture->vfunc68();
     }
 }
 
+/* Slot 0x6C: forwards to `_texture`'s slot 0x6C. */
 void igTextureBindAttr::vfunc6C(igVisualContext* context) {
     if (_texture) {
         _texture->vfunc6C(context);
     }
 }
 
+/* Slot 0x78: binds `_texture`'s id (or -1 for none) to `_unitID` without applying the texture. */
 void igTextureBindAttr::vfunc78(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(_texture ? _texture->_texId : -1, _unitID);
 }
 
+/* Slot 0x58 (apply): applies `_texture` and binds its id to `_unitID`; with no texture it unbinds
+   the unit. */
 void igTextureBindAttr::vfunc58(igVisualContext* context) {
     if (!_texture) {
         ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(-1, _unitID);
@@ -6310,21 +6495,27 @@ void igTextureBindAttr::unitIDInvariance(igTextureBindAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureBindAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureBindAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Picks igTextureBindAttr's apply path from the fast-apply flag (one of two pointer-to-member
+   records, handbook 2.3); still asm. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00114110);
 
 extern "C" bool func_001668A0(igRegistry* registry, int section, const char* name, bool* value, bool defaultValue, int a);
 extern "C" void func_00114110(bool fastApply);
 
+/* Reads the registry flag "enableIgTextureAttrFastApply" (default false) and hands it to
+   0x114110. */
 extern "C" void func_001141C0() {
     bool fastApply = false;
     func_001668A0(D_00470908->_registry, 7, "enableIgTextureAttrFastApply", &fastApply, false, 0);
@@ -6349,16 +6540,19 @@ void igTextureCoordSourceAttr::unitIDInvariance(igTextureCoordSourceAttr* attr) 
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureCoordSourceAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureCoordSourceAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x60 (readFromContext): reads `_unitID`'s coordinate source and index back. */
 void igTextureCoordSourceAttr::vfunc60(igVisualContext* context) {
     IG_GFX_TEXTURE_COORD_SOURCE mode = _mode;
     int texCoordIndex;
@@ -6367,6 +6561,8 @@ void igTextureCoordSourceAttr::vfunc60(igVisualContext* context) {
     _texCoordIndex = texCoordIndex;
 }
 
+/* Slot 0x58 (apply): settles the apply type first (cube map when the context supports it and
+   there is a first face, else sphere map), then applies as a texture (handbook 2.5). */
 void igTextureCubeAttr::vfunc58(igVisualContext* context) {
     if (_texId < 0) {
         switch (_applyType) {
@@ -6395,10 +6591,12 @@ void igTextureCubeAttr::vfunc58(igVisualContext* context) {
     igTextureAttr::vfunc58(context);
 }
 
+/* Slot 0x2C: igTextureAttr's. */
 void igTextureCubeAttr::vfunc2C() {
     igTextureAttr::vfunc2C();
 }
 
+/* Mode 1 drops the six cube faces; mode 2 calls 0x113D50 on the attribute. */
 extern "C" void func_00114410(igTextureCubeAttr* attr, int mode) {
     if (mode == 1) {
         for (int i = 0; i < 6; i++) {
@@ -6422,11 +6620,13 @@ void igTextureFunctionAttr::unitIDInvariance(igTextureFunctionAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureFunctionAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureFunctionAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
@@ -6434,10 +6634,13 @@ void igTextureFunctionAttr::vfunc40() {
 
 extern "C" igMetaEnum* func_0019CB40();
 
+/* Gives igTextureFunctionAttr's `_mode` field its enum function (0x19CB40). */
 extern "C" void func_00114520() {
     ((igEnumMetaField*)igTextureFunctionAttr_k_mode)->_getMetaEnumFunction = func_0019CB40;
 }
 
+/* Slot 0x28: igObject's 0x28, then the defaults: texture and previous-stage arguments, a COMBINE2
+   stage on colour and alpha. */
 void igTextureFunctionAttr::vfunc28() {
     igObject::vfunc28();
     _arg0 = IG_MULTITEXTURE_ARGUMENT_TEXTURE;
@@ -6449,6 +6652,8 @@ void igTextureFunctionAttr::vfunc28() {
 /* The context's multitexture extension (0x46F320). */
 static igMultiTextureExt* sMultiTextureExt;
 
+/* Slot 0x2C: when this is the last live igTextureFunctionAttr, forgets the cached multitexture
+   extension; then igObject's 0x2C. */
 void igTextureFunctionAttr::vfunc2C() {
     if (!func_0015D920(getMeta(), true)) {
         sMultiTextureExt = NULL;
@@ -6461,6 +6666,8 @@ igMetaObject* igTextureFunctionAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x60 (readFromContext): reads `_unitID`'s texture function back, and looks up the
+   context's "igMultiTextureExt" the first time. */
 void igTextureFunctionAttr::vfunc60(igVisualContext* context) {
     _mode = context->vfunc248(_unitID);
     if (!sMultiTextureExt) {
@@ -6474,11 +6681,14 @@ int igTextureFunctionAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Sets `_type` and clears `_call_state`. */
 void igTextureFunctionAttr::setType(TEXTURE_STAGE_TYPE type) {
     _type = type;
     _call_state = 0;
 }
 
+/* Slot 0x58 (apply): sets `_unitID`'s texture function, through the multitexture extension when
+   there is one and `_call_state` is not 2. */
 void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
     if (sMultiTextureExt) {
         TEXTURE_FUNCTION_TYPE functionType = _functionType;
@@ -6495,6 +6705,8 @@ void igTextureFunctionAttr::vfunc58(igVisualContext* context) {
     }
 }
 
+/* Slot 0x58: finds a texture attribute of `_textureList` by description (its slot 0x90); a name
+   with the image prefix at D_003ED758 returns that attribute's image instead. */
 igObject* igTextureInfo::vfunc58(const char* name) {
     if (strncmp(name, D_003ED758, strlen(D_003ED758)) == 0) {
         name += strlen(D_003ED758);
@@ -6513,6 +6725,8 @@ igObject* igTextureInfo::vfunc58(const char* name) {
     return NULL;
 }
 
+/* Slot 0x54 (the IGB writer's hook): records a known texture attribute, or an image owned by one,
+   under its description (handbook 2.5). */
 bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     bool result = false;
     char* desc;
@@ -6550,6 +6764,8 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
 
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 
+/* Slot 0x5C: returns the texture of `_textureList` with the same description, or adds this one to
+   the list and returns it. */
 igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
     char* name = (*attr)->vfunc8C(1, g_default_mem_pool);
     igRef<igTextureAttr> texture((igTextureAttr*)vfunc58(name));
@@ -6574,11 +6790,13 @@ void igTextureMatrixAttr::unitIDInvariance(igTextureMatrixAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureMatrixAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureMatrixAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
@@ -6586,6 +6804,8 @@ void igTextureMatrixAttr::setCachedUnitID(short unitID) {
 
 extern "C" bool func_001C4FA0(igVisualContext* context, int unitID);
 
+/* Slot 0x60 (readFromContext): reads the texture matrix of `_unitID` (matrix 2 + unit) and
+   whether it is projective. */
 void igTextureMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f matrix;
     context->vfunc334(_unitID + 2, matrix);
@@ -6616,11 +6836,13 @@ void igTextureMatrixStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc338(_unitID, _enabled);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureMatrixStateAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureMatrixStateAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
@@ -6654,11 +6876,13 @@ void igTextureStateAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1C8(_unitID, _enabled);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureStateAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureStateAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
@@ -6680,6 +6904,7 @@ int igTextureStateAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Slot 0x58 (apply): frees `_texture`'s id in the context when it has one. */
 void igTextureUnloadAttr::vfunc58(igVisualContext* context) {
     if (_texture && _texture->_texId != -1) {
         ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1FC(_texture->_texId);
@@ -6692,11 +6917,13 @@ void igTextureUnloadAttr::unitIDInvariance(igTextureUnloadAttr* attr) {
     attr->_cachedUnitID = attr->_unitID;
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
 void igTextureUnloadAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_unitID);
 }
 
+/* Slot 0x5C: sets `_unitID` and igAttr's `_cachedUnitID`. */
 void igTextureUnloadAttr::setCachedUnitID(short unitID) {
     _unitID = unitID;
     igAttr::setCachedUnitID(unitID);
@@ -6713,6 +6940,7 @@ int igTextureUnloadAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0x16);
 }
 
+/* Slot 0x58 (apply): sets the context's `_renderingTime` to `_time`. */
 void igTimeAttr::vfunc58(igVisualContext* context) {
     context->_renderingTime = _time;
 }
@@ -6734,16 +6962,19 @@ void igVertexBlendMatrixAttr::blendMatIDInvariance(igVertexBlendMatrixAttr* attr
     attr->_cachedUnitID = attr->_blendMatID;
 }
 
+/* Slot 0x5C: sets `_blendMatID` and igAttr's `_cachedUnitID`. */
 void igVertexBlendMatrixAttr::setCachedUnitID(short unitID) {
     _blendMatID = unitID;
     igAttr::setCachedUnitID(unitID);
 }
 
+/* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_blendMatID`. */
 void igVertexBlendMatrixAttr::vfunc40() {
     igAttr::vfunc40();
     igAttr::setCachedUnitID(_blendMatID);
 }
 
+/* Slot 0x60 (readFromContext): reads blend matrix `_blendMatID` (matrix 10 + id) back. */
 void igVertexBlendMatrixAttr::vfunc60(igVisualContext* context) {
     igMatrix44f m;
     context->vfunc334(_blendMatID + 10, m);
@@ -6761,10 +6992,12 @@ int igVertexBlendMatrixAttr::vfunc74(igCapabilityManager* manager) {
     return manager->vfunc54(0xD);
 }
 
+/* True when v is within 1e-6 of 1. */
 static inline bool isNearOne(float v) {
     return v >= 0.999999f && v <= 1.000001f;
 }
 
+/* True when v is within 1e-6 of 0. */
 static inline bool isNearZero(float v) {
     return v >= -1e-6f && v <= 1e-6f;
 }
@@ -6789,6 +7022,8 @@ extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMa
 extern "C" void func_00115310(igVertexBlendMatrixListAttr* attr, igMatrix44f* transform, igMatrix44f* inverse);
 extern igMetaField* igMatrixObject_k_m;
 
+/* Slot 0x58 (apply): fills the matrix cache with each listed matrix (times the skeleton transform
+   unless it is the identity) and loads them as the blend matrices. */
 void igVertexBlendMatrixListAttr::vfunc58(igVisualContext* context) {
     int count = _matrixList->_count;
     if (!_isSkeletonTransformSet) {
@@ -6816,6 +7051,7 @@ void igVertexBlendMatrixListAttr::vfunc58(igVisualContext* context) {
 void igVertexBlendMatrixListAttr::vfunc60(igVisualContext* context) {
 }
 
+/* Slot 0x2C: frees the matrix cache, then igObject's 0x2C. */
 void igVertexBlendMatrixListAttr::vfunc2C() {
     func_00160D80(this, _matrixCache);
     igObject::vfunc2C();
@@ -6843,6 +7079,7 @@ void igViewportAttr::vfunc58(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2D8(_x, _y, _w, _h, _nearZ, _farZ);
 }
 
+/* Slot 0x60 (readFromContext): reads the viewport rectangle and depth range back. */
 void igViewportAttr::vfunc60(igVisualContext* context) {
     int x, y, w, h;
     float nearZ, farZ;
@@ -6855,6 +7092,8 @@ void igViewportAttr::vfunc60(igVisualContext* context) {
     _farZ = farZ;
 }
 
+/* Slot 0x58: makes an attribute of the class for the unit and fills it from the visual context's
+   current state (slot 0x60); NULL without a class or a context. */
 igRef<igAttr> igVisualContextAttrDefaultManager::vfunc58(igMetaObject* meta, int unitID) {
     if (!meta || !_visualContext) {
         return NULL;
@@ -6882,6 +7121,7 @@ igMetaObject* igViewportAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x78: sets the viewport rectangle and depth range. */
 void igViewportAttr::vfunc78(int x, int y, int w, int h, float nearZ, float farZ) {
     _x = x;
     _y = y;
@@ -6891,18 +7131,23 @@ void igViewportAttr::vfunc78(int x, int y, int w, int h, float nearZ, float farZ
     _farZ = farZ;
 }
 
+/* Slot 0x54: empty in igAttr. */
 void igAttr::vfunc54() {
 }
 
+/* Slot 0x64: empty in igAttr. */
 void igAttr::vfunc64() {
 }
 
+/* Slot 0x68: empty in igAttr (nothing held in the context). */
 void igAttr::vfunc68() {
 }
 
+/* Slot 0x70: empty in igAttr. */
 void igAttr::vfunc70() {
 }
 
+/* Slot 0x74: igAttr's answer to the capability check is always 1 (supported). */
 int igAttr::vfunc74(igCapabilityManager* manager) {
     return 1;
 }
@@ -6997,6 +7242,7 @@ void igTextureAttr::setWrapT(IG_GFX_TEXTURE_WRAP arg) {
     _wrapT = arg;
 }
 
+/* Slot 0x88: sets `_vc`, the context that holds the texture. */
 void igTextureAttr::vfunc88(igVisualContext* vc) {
     _vc = vc;
 }
@@ -7021,6 +7267,7 @@ igMetaObject* igTextureBindAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x7C: sets `_texture`. */
 void igTextureBindAttr::vfunc7C(igTextureAttr* texture) {
     _texture = texture;
 }
@@ -7035,6 +7282,7 @@ igMetaObject* igTexGenMatrixAttr::getMeta() {
     return _Meta;
 }
 
+/* Sets `m`. */
 void igTexGenMatrixAttr::setM(const igMatrix44f& matrix) {
     m = matrix;
 }
@@ -7054,6 +7302,7 @@ unsigned int igStencilFunctionAttr::getRefVal() {
     return _refVal;
 }
 
+/* Slot 0x84: sets the three stencil operations. */
 void igStencilFunctionAttr::vfunc84(IG_GFX_STENCIL_OPERATION stenFailOp, IG_GFX_STENCIL_OPERATION stenPassZPassOp,
                                     IG_GFX_STENCIL_OPERATION stenPassZFailOp) {
     _stenFailOp = stenFailOp;
@@ -7061,6 +7310,7 @@ void igStencilFunctionAttr::vfunc84(IG_GFX_STENCIL_OPERATION stenFailOp, IG_GFX_
     _stenPassZFailOp = stenPassZFailOp;
 }
 
+/* Slot 0x88: returns the three stencil operations through the pointers. */
 void igStencilFunctionAttr::vfunc88(IG_GFX_STENCIL_OPERATION* stenFailOp, IG_GFX_STENCIL_OPERATION* stenPassZPassOp,
                                     IG_GFX_STENCIL_OPERATION* stenPassZFailOp) {
     *stenFailOp = _stenFailOp;
@@ -7088,6 +7338,7 @@ igMetaObject* igRenderListAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x78: sets `_vc`, the context that holds the render list. */
 void igRenderListAttr::vfunc78(igVisualContext* vc) {
     _vc = vc;
 }
@@ -7147,6 +7398,7 @@ igMetaObject* igLightAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x98: sets `_vc`, the context that holds the light. */
 void igLightAttr::vfunc98(igVisualContext* vc) {
     _vc = vc;
 }
@@ -7166,10 +7418,12 @@ igMetaObject* igGeometryAttr1_5::getMeta() {
     return _Meta;
 }
 
+/* Slot 0xA4: returns `_stripLengths`. */
 igRef<igPrimLengthArray> igGeometryAttr1_5::vfuncA4() {
     return _stripLengths;
 }
 
+/* Returns the length of strip `index` from `_stripLengths` (its slot 0x64). */
 unsigned int igGeometryAttr1_5::getPrimLength(int index) {
     return _stripLengths->vfunc64(index);
 }
@@ -7199,6 +7453,7 @@ igMetaObject* igDisplayListAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x68: empties `_contents` (the count only). */
 void igDisplayListAttr::vfunc68() {
     _contents->_count = 0;
 }
@@ -7228,6 +7483,7 @@ igMetaObject* igColorAttr::getMeta() {
     return _Meta;
 }
 
+/* Sets `_color` and repacks it into `_colorPacked`. */
 void igColorAttr::setColor(const igVec4f& color) {
     _color.x = color.x;
     _color.y = color.y;
@@ -7256,6 +7512,7 @@ igMetaObject* igBlendMatrixPaletteAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x40: a `_capacity` of 0 becomes `_currentMatrixCount`. */
 void igBlendMatrixPaletteAttr::vfunc40() {
     if (_capacity == 0) {
         _capacity = _currentMatrixCount;
@@ -7267,6 +7524,7 @@ igMetaObject* igBlendMatricesAttr::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x40: a `_matrixCacheCapacity` of 0 becomes `_currentMatrixCount`. */
 void igBlendMatricesAttr::vfunc40() {
     if (_matrixCacheCapacity == 0) {
         _matrixCacheCapacity = _currentMatrixCount;
@@ -7298,6 +7556,7 @@ igMetaObject* igAttrList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x34: runs slot 0x44 (shrinks the storage to the count). */
 void igObjectList::vfunc34() {
     vfunc44();
 }
@@ -7312,6 +7571,7 @@ igMetaObject* igNonRefCountedAttrList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x34: runs slot 0x44 (shrinks the storage to the count). */
 void igNonRefCountedObjectList::vfunc34() {
     vfunc44();
 }
@@ -7321,6 +7581,7 @@ igMetaObject* igNonRefCountedObjectList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x58: the element class, igObject. */
 igMetaObject* igNonRefCountedObjectList::vfunc58() {
     return igObject::_Meta;
 }
@@ -7380,6 +7641,7 @@ igMetaObject* igNamedObject::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x58: the element class, igObject. */
 igMetaObject* igObjectList::vfunc58() {
     return igObject::_Meta;
 }
@@ -7389,12 +7651,18 @@ igMetaObject* igVisualAttribute::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x58 of igTNonRefCountedObjectList<igAttr>: returns the element class's meta object
+   (igAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116460);
 
+/* Slot 0x54 of igTDataList<igVec3f>: returns the element size, 12 bytes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116470);
 
+/* Slot 0x54 of igTDataList<igObject*>: returns the element size, 4 bytes. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116480);
 
+/* Binary search of an object list by element address: the index of an equal element, else where
+   the key would be inserted. */
 extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key) {
     int low = 0;
     int high = list->_count - 1;
@@ -7417,34 +7685,66 @@ extern "C" int func_00116490(igTDataList<igObject*>* list, igObject* const& key)
     return low;
 }
 
+/* Slot 0x58 of igTObjectList<igBlendMatrixPaletteAttr>: returns the element class's meta object
+   (igBlendMatrixPaletteAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116530);
 
+/* Slot 0x58 of igTObjectList<igLightStateAttr>: returns the element class's meta object
+   (igLightStateAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116540);
 
+/* Slot 0x58 of igTObjectList<igLightAttr>: returns the element class's meta object (igLightAttr),
+   the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116550);
 
+/* Slot 0x58 of igTObjectList<igModelViewMatrixAttr>: returns the element class's meta object
+   (igModelViewMatrixAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116560);
 
+/* Slot 0x58 of igTObjectList<igTextureAttr>: returns the element class's meta object
+   (igTextureAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116570);
 
+/* Slot 0x58 of igTObjectList<igGeometryAttr>: returns the element class's meta object
+   (igGeometryAttr), the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116580);
 
+/* Slot 0x58 of igTObjectList<igImage>: returns the element class's meta object (igImage), the
+   type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116590);
 
+/* Slot 0x58 of igTObjectList<igAttrList>: returns the element class's meta object (igAttrList),
+   the type the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001165A0);
 
+/* Slot 0x58 of igTObjectList<igAttr>: returns the element class's meta object (igAttr), the type
+   the list holds. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001165B0);
 
+/* Slot 0x44 of igTDataList<igVec3f>: shrinks the storage to the element count when the capacity
+   is larger (0x13A370 with 12-byte elements). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001165C0);
 
+/* Deleting destructor of the template instance igRef<igModelViewMatrixAttr>: drops the held
+   reference (the object is released when its count reaches zero) and frees the holder itself when
+   the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001165F0);
 
+/* Deleting destructor of an igRef<T> instance whose T the label does not name: drops the held
+   reference and frees the holder when the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116670);
 
+/* Deleting destructor of an igRef<T> instance whose T the label does not name: drops the held
+   reference and frees the holder when the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001166F0);
 
+/* Deleting destructor of an igRef<T> instance whose T the label does not name: drops the held
+   reference and frees the holder when the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116770);
 
+/* Deleting destructor of the template instance igRef<igThread>: drops the held reference (the
+   object is released when its count reaches zero) and frees the holder itself when the flags ask
+   for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_001167F0);
 
 /* Returns igDataList's meta object as it is, without registering (for subclasses' arkRegister). */
@@ -7452,6 +7752,7 @@ igMetaObject* igDataList::getStaticMeta() {
     return _Meta;
 }
 
+/* Slot 0x84: sets `_arg` unless the thread runs (slot 0x78); fails when it does. */
 igResult igThread::vfunc84(void* arg) {
     if (!vfunc78()) {
         _arg = arg;
@@ -7460,6 +7761,7 @@ igResult igThread::vfunc84(void* arg) {
     return D_0042B278;
 }
 
+/* Slot 0x7C: sets `_function` unless the thread runs (slot 0x78); fails when it does. */
 igResult igThread::vfunc7C(void* function) {
     if (!vfunc78()) {
         _function = function;
@@ -7468,4 +7770,6 @@ igResult igThread::vfunc7C(void* function) {
     return D_0042B278;
 }
 
+/* Deleting destructor of an igRef<T> instance whose T the label does not name: drops the held
+   reference and frees the holder when the flags ask for it. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00116960);
