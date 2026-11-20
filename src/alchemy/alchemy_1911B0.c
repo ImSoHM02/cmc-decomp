@@ -1301,6 +1301,8 @@ igVertexArray2* igVertexArray2::instantiateFromPool(igMemoryPool* pool) {
     return (igVertexArray2*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igVertexArray2 (no pool), reads its vtable pointer at the core's vtable-
+   pointer offset, destroys the object and returns the vtable. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__14igVertexArray2Fv);
 
 /* igRef<igVertexStream>'s destructor: releases the held stream and frees the igRef itself when
@@ -4856,6 +4858,9 @@ void igPsx2BlendEquationExt::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Writes the 27 capabilities into the driver database: for each id in D_003F2E40 it reads the
+   value (slot 0x54), prints it with the format D_004346F8 and stores the text under the
+   capability's name from D_003F2EB0 (func_0013C940, section 8). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc58__19igCapabilityManagerFP16igDriverDatabase);
 
 extern "C" int func_0019E490(int format, int count, int* size, int* stride);
@@ -6343,6 +6348,8 @@ extern "C" int func_001A27B0(igImage* image, IG_GFX_TEXTURE_FORMAT format, unsig
 void igImage::vfuncA4(int* bytesPerRow) {
 }
 
+/* Returns format's bits per channel (intensity, index, red, green, blue, alpha, depth), zero for
+   the channels it lacks; leaves them all untouched for UNINTERPRETED. */
 #ifdef NON_MATCHING
 extern "C" void func_001A2F10(IG_GFX_TEXTURE_FORMAT format, unsigned int* bitsInt, unsigned int* bitsIdx, unsigned int* bitsRed, unsigned int* bitsGrn, unsigned int* bitsBlu, unsigned int* bitsAlpha, unsigned int* bitsDepth) {
     if (func_001A36C0(format)) {
@@ -7916,6 +7923,9 @@ void igPrimLengthArray1_1::vfunc4C(igMetaObject* meta) {
    0x7C and 0x80, func_00202AD0). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FF0);
 
+/* Copies vertex srcIndex of src into vertex dstIndex of dst through the vertex arrays' get and
+   set slots, for each component in format: position, normal, colour, the blend weights and
+   indices, the texture-coordinate sets and the vectors of bits 0x400000 and 0x800000. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7020);
 
 /* Resets the object, then takes the object's own memory pool for the vertex buffers. */
@@ -8903,6 +8913,7 @@ float igVertexArray2Helper::vfuncAC(int component, int index) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncAC__20igVertexArray2HelperFii);
 #endif
 
+/* Sets blend index component of vertex index (kind 6); vfuncB4's setter twin. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncB0__20igVertexArray2HelperFiiUc);
 
 /* Returns blend index component of vertex index (kind 6), from an igUnsignedCharList or a
@@ -9042,6 +9053,8 @@ int igVertexArray2Helper::vfunc5C() {
     return func_001AC0D0(func_001A8930(_vertexArray, 6, 0));
 }
 
+/* Copies the format's components of source's vertex srcIndex into vertex dstIndex of the
+   helper's vertex array (header note, rename30). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD8__20igVertexArray2HelperFiP13igVertexArrayiPUi);
 
 /* Returns 0. */
