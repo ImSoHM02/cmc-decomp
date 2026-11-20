@@ -3300,6 +3300,8 @@ void igObjectRefMetaField::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Creates and returns igObjectRefMetaField's meta object (base igRefMetaField, instance size
+   0x44). */
 igObjectRef igObjectRefMetaField::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_0011F1C0, NULL};
     igObjectRef list = func_0015E830(false, &_Meta, igRefMetaField::arkRegister,
@@ -22295,8 +22297,8 @@ void igObject::vfunc40() {
 void igObject::vfunc3C() {
 }
 
-/* Empty hook run on an object as it is added to a directory, and by the ark core's shutdown on
-   each class's child list. */
+/* Empty hook run on an object before it is visited (func_00160930), copied by an object
+   reference field's copy method 0 or added to a directory, and by the ark core's shutdown on each class's child list. */
 void igObject::vfunc44() {
 }
 
@@ -22799,6 +22801,8 @@ extern "C" bool func_00160750(igObject* object1, igObject* object2) {
     return object1->vfunc1C(object2);
 }
 
+/* Exact compare of two objects: true when they have the same class and every field the class
+   adds to igObject's is alike by its exact compare method. */
 extern "C" bool func_00160850(igObject* object1, igObject* object2) {
     int i;
     __internalObjectList* fields;
@@ -23457,11 +23461,13 @@ bool igObjectRefArrayMetaField::vfuncB4(igObject* object1, igObject* object2) {
     return true;
 }
 
+/* Drops the default object (sets it to NULL), then runs igRefMetaField's slot 0x2C. */
 void igObjectRefMetaField::vfunc2C() {
     func_00163120(this, 0);
     igRefMetaField::vfunc2C();
 }
 
+/* Runs igMetaField's slot 0x28, then sizes the default block through slot 0x84. */
 void igObjectRefMetaField::vfunc28() {
     igMetaField::vfunc28();
     vfunc84(NULL);
@@ -23482,18 +23488,23 @@ extern "C" void func_00163050(igObjectRefMetaField* field, igObject* object, igO
     *(igObject**)((char*)object + field->_offset) = value;
 }
 
+/* Sets the object's field to the object pointer in value (func_00163050). */
 void igObjectRefMetaField::vfunc58(igObject* object, void* value) {
     func_00163050(this, object, *(igObject**)value);
 }
 
+/* An object reference holds one pointer: 4 bytes. */
 unsigned short igObjectRefMetaField::vfunc5C() {
     return 4;
 }
 
+/* Sets an object reference field's default value (a counted reference in the default block). */
 extern "C" void func_00163120(igMetaField* field, igObject* value) {
     *(igObjectRef*)field->_default = value;
 }
 
+/* Reads the reference as igRefMetaField does, then counts one reference to the object read when
+   the field is ref-counted or destructs; returns the bytes used. */
 int igObjectRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     int size = igRefMetaField::vfuncC4(data, memory, directory, swap);
     if (_refCounted || _destruct) {
@@ -23505,6 +23516,9 @@ int igObjectRefMetaField::vfuncC4(void* data, void* memory, igDirectory* directo
     return size;
 }
 
+/* Constructs the referenced object when the field is marked _construct: a new instance of
+   _metaObject from the pool named by _poolName (the object's own pool when the name is empty or
+   unknown), stored through func_00163050. */
 void igObjectRefMetaField::vfunc74(igObject* object) {
     if (_construct) {
         igMemoryPool* pool;
@@ -23524,6 +23538,8 @@ void igObjectRefMetaField::vfunc74(igObject* object) {
     }
 }
 
+/* Releases the referenced object when the field is marked _destruct (the pointer itself is left
+   in place). */
 void igObjectRefMetaField::vfunc78(igObject* object) {
     if (_destruct) {
         igObject* ref = *(igObject**)((char*)object + _offset);
@@ -23533,6 +23549,8 @@ void igObjectRefMetaField::vfunc78(igObject* object) {
     }
 }
 
+/* Releases the referenced object when the field is ref-counted, then runs igRefMetaField's slot
+   0x80. */
 void igObjectRefMetaField::vfunc80(igObject* object) {
     if (_refCounted) {
         igObject* ref = *(igObject**)((char*)object + _offset);
@@ -23543,6 +23561,8 @@ void igObjectRefMetaField::vfunc80(igObject* object) {
     igRefMetaField::vfunc80(object);
 }
 
+/* Reset method 0: resets the fields of the referenced object itself (func_0015F840), keeping the
+   reference. */
 void igObjectRefMetaField::vfunc68(igObject* object) {
     igObject* ref = *(igObject**)((char*)object + _offset);
     if (ref != NULL) {
@@ -23550,10 +23570,12 @@ void igObjectRefMetaField::vfunc68(igObject* object) {
     }
 }
 
+/* Reset method 2: stores the default object into the object's field. */
 void igObjectRefMetaField::vfunc70(igObject* object) {
     func_00163050(this, object, *(igObject**)_default);
 }
 
+/* Copy method 1: the object's field refers to the same object as the source's. */
 void igObjectRefMetaField::vfunc8C(igObject* object, void* source) {
     func_00163050(this, object, *(igObject**)((char*)source + _offset));
 }
@@ -23599,6 +23621,8 @@ void igObjectRefMetaField::vfunc90(igObject* object, void* source) {
     }
 }
 
+/* Copy method 3: resets the fields of the referenced object itself (func_0015F840) instead of
+   copying. */
 void igObjectRefMetaField::vfunc94(igObject* object, void* source) {
     igObject* ref = *(igObject**)((char*)object + _offset);
     if (ref != NULL) {
@@ -23606,6 +23630,8 @@ void igObjectRefMetaField::vfunc94(igObject* object, void* source) {
     }
 }
 
+/* Prints the field's name and the referenced object's address, then the referenced object itself
+   (func_001602C0) when recurse is set. */
 void igObjectRefMetaField::vfunc9C(igObject* object, int recurse, const char* indent) {
     func_00164010(D_0042AD80, indent, _fieldName._string, *(igObject**)((char*)object + _offset));
     func_00164260();
@@ -23617,6 +23643,7 @@ void igObjectRefMetaField::vfunc9C(igObject* object, int recurse, const char* in
     }
 }
 
+/* Visits the referenced object with the function (func_00160930), when there is one. */
 void igObjectRefMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction function, void* userData) {
     igObject* ref = *(igObject**)((char*)object + _offset);
     if (ref) {
@@ -23624,10 +23651,14 @@ void igObjectRefMetaField::vfuncA0(igObject* object, igMetaFieldVisitFunction fu
     }
 }
 
+/* Returns the difference of the two reference pointers (0 when both fields refer to the same
+   object). */
 int igObjectRefMetaField::vfuncA8(igObject* object1, igObject* object2) {
     return *(int*)((char*)object1 + _offset) - *(int*)((char*)object2 + _offset);
 }
 
+/* Compare method 0: true for the same object, false when only one is NULL, else the objects'
+   exact compare (func_00160850). */
 bool igObjectRefMetaField::vfuncAC(igObject* object1, igObject* object2) {
     igObject* field1 = *(igObject**)((char*)object1 + _offset);
     igObject* field2 = *(igObject**)((char*)object2 + _offset);
@@ -23640,6 +23671,8 @@ bool igObjectRefMetaField::vfuncAC(igObject* object1, igObject* object2) {
     return func_00160850(field1, field2);
 }
 
+/* Compare method 1: true for the same object, false when only one is NULL, else the objects'
+   deep compare (func_00160650). */
 bool igObjectRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
     igObject* field1 = *(igObject**)((char*)object1 + _offset);
     igObject* field2 = *(igObject**)((char*)object2 + _offset);
@@ -23652,6 +23685,8 @@ bool igObjectRefMetaField::vfuncB0(igObject* object1, igObject* object2) {
     return func_00160650(field1, field2);
 }
 
+/* Compare method 2: true for the same object, false when only one is NULL, else the objects'
+   shallow compare (func_00160750). */
 bool igObjectRefMetaField::vfuncB4(igObject* object1, igObject* object2) {
     igObject* field1 = *(igObject**)((char*)object1 + _offset);
     igObject* field2 = *(igObject**)((char*)object2 + _offset);
@@ -33541,6 +33576,7 @@ igMetaObject* igObjectRefMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the object reference field's type entry D_0046F798. */
 igMetaField* igObjectRefMetaField::vfunc54() {
     return D_0046F798;
 }
