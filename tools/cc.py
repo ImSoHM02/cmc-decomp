@@ -1007,7 +1007,7 @@ def name_data_refs(path, src, placement=None):
         placed[i] = vram
         sec = secs[i]
         size = sec.sh_size
-        if sec.sh_type == 8:  # SHT_NOBITS: .bss, .sbss
+        if sec.sh_type == 8 or (vram >= IMAGE_BSS[0] and zero_template(i)):  # SHT_NOBITS: .bss, .sbss
             ok = IMAGE_BSS[0] <= vram and vram + size <= IMAGE_BSS[1]
         elif not (IMAGE_DATA[0] <= vram and vram + size <= IMAGE_DATA[1]):
             ok = False
@@ -1028,6 +1028,16 @@ def name_data_refs(path, src, placement=None):
         if not ok:
             del placed[i]
         return ok
+
+    def zero_template(i):
+        """An anonymous (@NNN) .data object of zeros with no relocations, the template of a
+        local aggregate initialiser of zeros (`s8 heights[8] = {0};`). Our 2.3 build puts every
+        template in .data; the game's put the all-zero ones in .bss (D_005033A8, D_004FDFD8;
+        lane tmpl1), so where the original's operand points decides (place_data turns one
+        placed in .bss into a .bss section)."""
+        sec = secs[i]
+        return (sec.name == ".data" and not rels.get(i) and not any(sec.data[:sec.sh_size])
+                and any(s.st_shndx == i and s.name.startswith("@") for s in syms))
 
     def target_matches(sym, add, want):  # does sym + add point at vram `want` in the original?
         if sym.st_shndx == 0:
@@ -1227,6 +1237,12 @@ def place_data(path, src):
     pool_literal_symbols(elf, [i for i in wanted if elf.sections[i].name in LIT_KINDS], placement)
     for i in wanted:
         sec = elf.sections[i]
+        if sec.name == ".data" and placement[i] >= IMAGE_BSS[0]:
+            # An all-zero template the original has in .bss (name_data_refs, zero_template):
+            # made a .bss section, as the game's compiler emitted it (lane tmpl1).
+            from mwccgap.elf import BssSection, SHT_NOBITS
+            sec.__class__ = BssSection
+            sec.sh_type, sec.sh_flags, sec.name = SHT_NOBITS, 3, ".bss"  # SHF_WRITE | SHF_ALLOC
         sec.sh_name = elf.add_sh_symbol(f".cplace.{sec.name[1:]}.{placement[i]:08X}")
     path.write_bytes(elf.pack())
 
