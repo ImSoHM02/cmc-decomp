@@ -448,8 +448,15 @@ s32 script_op_nop_424320_7(void) {
     return 0x81;
 }
 
+/* Script opcode: clears bit 1 of the first byte of all 50 battle item records (g_battle_state
+ * 0x2D8, four bytes each). Returns 0x81. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_8);
 
+/* Script opcode, pad-driven: 0x10 and 0x40 raise and lower the first byte of the current actor's
+ * player record (D_004906BC, 0..100) and refresh battle object 0; 0x20 and 0x80 step the actor's
+ * element (0x136, 0..7), copy it to the player's D_004906B9 and reload every live actor's card
+ * (actor_set_card mode 2), then jump by the first operand; 0x2000 jumps by the second. Read from
+ * m2c only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_9);
 
 s32 script_op_nop_424320_10(void) {
@@ -490,6 +497,9 @@ void msg_buf_put_u16(MsgBuf *buf, u16 value);
 u16 flag_get_number(u16 first, u16 count);
 }
 
+/* Script opcode: rebuilds g_battle_mgr->texts[0] as a row of codes, 0x40 for the chosen value
+ * and 8 for the others, for two on/off flags (0x404, 0x402) and two three-way numbers
+ * (flag_get_number at 0x427 and 0x429). Returns 1. */
 s32 script_op_424320_15(void) {
     MsgBuf *text;
 
@@ -556,6 +566,9 @@ s32 script_op_nop_424320_16(void) {
     return 1;
 }
 
+/* A 2720-byte step that picks the cards D_0050409A and D_0050409E (used by
+ * script_op_set_attacker_card and script_op_set_target_card) with the pad and fills the battle
+ * texts with digits; not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_17);
 
 /* Script opcode: steps over its one operand byte. Returns 1. */
@@ -564,6 +577,9 @@ s32 script_op_nop_424320_18(void) {
     return 1;
 }
 
+/* Script opcode: waits 60 frames, then picks the live board actor (not 0 or 16) with the lowest
+ * level (info byte 5) and gives it experience through actor_add_exp, using the script stack
+ * D_0048FD4C; with none found it sets every live actor's level to 1. Read from m2c only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_19);
 
 /* Script opcode: edits three values of player 0 with the pad (docs/game-engine.md, "Pad-driven
@@ -656,6 +672,7 @@ s32 script_op_pad_edit_player(void) {
     return 0x80;
 }
 
+/* Script opcode: stores the operand byte in g_battle_state.vars.unk146. Returns 1. */
 s32 script_op_424320_21(void) {
     g_battle_state.vars.unk146 = g_script_data.code[g_script_data.pos];
     g_script_data.pos++;
@@ -733,8 +750,14 @@ s32 script_op_return(void) {
     return 1;
 }
 
+/* Script opcode: the pad steps the card id D_00505218 down (0x10) or up (0x40) through 0..0x118
+ * on the actor D_004FEC70 (actor_set_card, mode 1), skipping cards whose D_0041AB90 record has a
+ * zero low nibble; the leader card 0x115 takes a record by level. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_26);
 
+/* Picks the sub-script func_0039FE10 starts for a side, from the attack state, the turn, game
+ * flags, func_00395040's strength share and rand_n; returns through its pointer arguments. The
+ * rules are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039DE40);
 
 /* The player record's byte at 0x1C as battle_player_timer_update reads it: two flags and a 6-bit level. */
@@ -909,16 +932,28 @@ s32 func_0039FE10(UnkSubScript *sub, s32 side, u8 arg2) {
     return 0;
 }
 
+/* A 9452-byte per-frame step of the battle manager (battle_mgr_update): file loads, sound voices
+ * and moves of the 2D layer; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FF70);
 
+/* Creates and moves stage entries and the camera for the hit waits (g_hit_waits) of
+ * func_003A3430; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A2460);
 
+/* Stops and restarts board actors' stage entries around func_003A2460 for func_0035B070
+ * (game_35A5E0); not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3430);
 
+/* Builds Alchemy geometry (igGeometry, igAttrSet, bounding boxes) for board actors on the 2D layer
+ * for func_003A3C30; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3680);
 
+/* Shows the board highlights and actor alphas for script_op_415300_8 (game_2BB7A0), with
+ * func_003A3680's geometry; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3C30);
 
+/* Clears what func_003A3C30 shows (highlights, alphas) for script_op_415300_8, testing
+ * actor_can_pay_cost; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4260);
 
 #ifdef NON_MATCHING
@@ -1100,8 +1135,13 @@ s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_list_find_next);
 #endif
 
+/* Finds the first hit area of `list` (64 pointers) whose byte 0x01 (not the id at 0x00 that
+ * hit_area_list_find_next compares) is `id`: stores its index in *out and returns 1, or returns 0.
+ * Unlike hit_area_list_find_next it reads every slot without a NULL test. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EA0);
 
+/* Returns the index of the first hit area of `list` (64 pointers) whose rectangle (bytes
+ * 0x10-0x13) holds a board cell with flag 0x10, else -1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A4EF0);
 
 /* Sets up a hit area: the rectangle, the count in unk08 and unk0A, the list and unk30 cleared.
@@ -1137,6 +1177,8 @@ void func_003A5060(UnkHitArea *area, s32 x, s32 y) {
     }
 }
 
+/* Highlights the hit grid's cells around a point through func_003A5350 (from func_003A5060);
+ * not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A50D0);
 
 
@@ -1191,8 +1233,12 @@ s32 func_003A55B0(void) {
     return jtbl_004243C0[g_script_data.args[0]]();
 }
 
+/* Script opcode: creates a stage entry with a depth-write attribute set for the board
+ * (stage_entry_create, attrlist_add_depth_write_state, actor_set_clip); not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_0);
 
+/* Script opcode: moves the camera and scene traversal modes around g_current_actor
+ * (camera_node_set_near, scene_traversal_set_mode1/2, entry chains); not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_4243C0_1);
 
 /* Script opcode: puts the board marker g_board_markers and D_004FE914 on actor op[0] (an actor code)

@@ -4375,7 +4375,14 @@ func_003A5350	hit_grid_cell_highlight	function	read44	highlights or dims the sta
 script_op_4243C0_3	script_op_board_entry_to_actor	function	read44	moves the stage entry g_board->unkC8 names onto actor op[1] at once
 script_op_4243C0_4	script_op_marker_clip_show	function	read44	op[0] set: creates and shows a stage entry for g_board_markers' clip in slot D_004FE970[op[1]]; clear: hides and frees it
 func_00396940	actor_refresh_dim	function	read44	grey (info bit 2) for an active-side actor actor_can_act refuses, back to white for other live ones; script_op_4157B0_46
-func_003A4EA0	hit_area_list_find	function	read44	index of the area of the 64-pointer list whose byte 0x01 is the key, stored through the third argument; 1 found, 0 not; script_op_hit_area_select
+func_003A4EA0	hit_area_list_find_key	function	read44	first index (from 0, no NULL test) of the area of the 64-pointer list whose byte 0x01 is the key, stored through the third argument; 1 found, 0 not; script_op_hit_area_select
 func_003A4EF0	hit_area_list_find_flagged	function	read44	first area whose cell rectangle (0x10-0x13) holds a board cell with flag 0x10, else -1
 script_op_424320_26	script_op_pad_pick_card	function	read44	buttons 0x10/0x40 step D_00505218 through card ids 0..0x118 on actor D_004FEC70 with actor_set_card, skipping empty D_0041AB90 records
 script_op_424320_9	script_op_pad_edit_element	function	read44	buttons 0x20/0x80 step the current actor element 0x136 (0..7) into D_004906B9 and reload all cards; 0x10/0x40 the player byte D_004906BC (0..100)
+func_0038C420	player_char_data_get	function	read44	record of D_00417640 for an id a player record keeps at 0x10 (battle_player_timer_update) and D_004242A0 gives func_00344260 with msg group 1 title; proposed Card_getRec31
+D_00417640	g_player_char_data	data	read44	31 records of 14 bytes per player character: element at 0x06 (func_00344260), timer period 0x09 and limits 0x0A (battle_player_timer_update)
+UnkCardRec31	PlayerCharData	type	read44	the record of D_00417640 (g_player_char_data), one per player character; same record as UnkLevelRec
+UnkLevelRec	PlayerCharData	type	read44	game_39B9F0 view of the same D_00417640 record (time 0x09, limits 0x0A)
+func_0038C4C0	card_model_fit_get	function	read44	record of D_00419A40 (277 of 16 bytes) for a card id, else NULL; proposed Card_getRec277
+D_00419A40	g_card_model_fit	data	read44	per-card model placement: a position at 0x02 (script_op_actor_move_card_pos), scale in hundredths at 0x08 and an offset at 0x0A (func_002DB680)
+UnkCardRec277	CardModelFit	type	read44	the record of D_00419A40 (g_card_model_fit)
