@@ -555,7 +555,8 @@ s32 script_op_424660_28(void) {
     return 1;
 }
 
-/* A 0x10-byte entry of D_005041A0 (script_op_424660_29): a 64-bit mask of actors and two halves. */
+/* A group of actors, one 0x10-byte entry of D_005041A0 (script_op_424660_29): a 64-bit mask of
+ * actors and two halfwords. Which code fills the groups is still open. */
 typedef struct UnkActorSet {
     /* 0x00 */ u64 mask;
     /* 0x08 */ u16 unk08;
@@ -563,7 +564,8 @@ typedef struct UnkActorSet {
     /* 0x0C */ char pad0C[4];
 } UnkActorSet;
 
-/* D_005041A0: the actor sets and the set chosen from them (script_op_424660_29). */
+/* D_005041A0: the actor groups and the group found from them (script_op_424660_29); D_005051AA,
+ * D_005051AB and D_005051A3 are its actorCount, current and actors fields under their own symbols. */
 typedef struct UnkActorSets {
     /* 0x0000 */ UnkActorSet sets[0x100];
     /* 0x1000 */ u8 count;
@@ -629,6 +631,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_29);
 #endif
 
 #ifdef NON_MATCHING
+/* Script opcode: steps through the actors of the group script_op_424660_29 found: index D_005051AB
+ * goes back (op[0] 0) or forward, wrapping at the group's actor count D_005051AA, and that actor
+ * becomes g_selected_actor. */
 s32 script_op_424660_30(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         if (D_005051AB > 0) {
@@ -651,6 +656,8 @@ s32 script_op_424660_30(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_30);
 #endif
 
+/* Script opcode: picks one of three s16 jumps by the found group's actor count D_005051AA (2: the
+ * first, 3: the second, 5: the third); any other count skips all three. */
 s32 script_op_424660_31(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     switch (D_005051AA) {
@@ -724,7 +731,7 @@ s32 script_op_424660_32(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_32);
 #endif
 
-/* Script opcodes 33, 34, 38 and 39 do nothing and go on. */
+/* Script opcodes 33, 34, 38 and 39 do nothing and go on (they read no operand). */
 s32 script_op_424660_33(void) {
     return 1;
 }
@@ -762,8 +769,8 @@ s32 script_op_424660_39(void) {
     return 1;
 }
 
-/* Script opcode: sets the starting values of g_point_alloc (0xA0, 0x32, counts 0), the first player's
- * money to 400 and both D_00486672 entries to 0xCF0, 10, 3. */
+/* Script opcode: sets up g_point_alloc for a starting setup (200 points to spend, row bases 0x32 and
+ * 0xA0, counts 0), the first player's money to 400 and both D_00486672 entries to 0xCF0, 10, 3. */
 s32 script_op_424660_40(void) {
     g_point_alloc.row1Base = 0xA0;
     g_point_alloc.row0Base = 0x32;

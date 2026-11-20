@@ -4403,3 +4403,43 @@ UnkLevelRec	PlayerCharData	type	read44	game_39B9F0 view of the same D_00417640 r
 func_0038C4C0	card_model_fit_get	function	read44	record of D_00419A40 (277 of 16 bytes) for a card id, else NULL; proposed Card_getRec277
 D_00419A40	g_card_model_fit	data	read44	per-card model placement: a position at 0x02 (script_op_actor_move_card_pos), scale in hundredths at 0x08 and an offset at 0x0A (func_002DB680)
 UnkCardRec277	CardModelFit	type	read44	the record of D_00419A40 (g_card_model_fit)
+# read47, 2026-11-20 (game_300F70: empty sound commands, positional sounds; game_3B1960: empty and simple opcodes of jtbl_00424660 and jtbl_00424B70, the actor groups)
+D_00416350	g_snd_cmd_handlers	data	read47	26 handlers called by snd_queue_dispatch by the command word's top byte (snd_cmd_* entries)
+func_00301D90	snd_cmd_nop_416350_10	function	read47	whole body returns 1 and leaves the command at the read pointer; entry 10 of D_00416350 (ruling read18 form)
+func_00301DA0	snd_cmd_nop_416350_11	function	read47	whole body returns 1 and leaves the command at the read pointer; entry 11 of D_00416350 (ruling read18 form)
+func_003023F0	snd_cmd_nop_416350_13	function	read47	whole body returns 1 and leaves the command at the read pointer; entry 13 of D_00416350 (ruling read18 form)
+func_00302400	snd_cmd_nop_416350_14	function	read47	whole body returns 1 and leaves the command at the read pointer; entry 14 of D_00416350 (ruling read18 form)
+func_00303B00	snd_emitter_add	function	read47	script_op_416070_19's call: stores sound id, position, two bytes and two floats in the first free (id -1) of 128 0x20-byte slots at g_snd+0xA9C, clears its bit at g_snd+0x1A9C
+func_00303C40	snd_emitter_remove	function	read47	script_op_416070_20's call: for each of the 128 slots holding id (any when id is -1) snd_channel_stop, clears its bit at g_snd+0x1A9C, sets id -1
+func_00303D40	snd_positional_add	function	read47	script_op_sound_play_at's call (sound, pos, 0, volume): puts the sound into the list D_0049BF88 (at most 5, count D_0049C028), comparing camera distances when the id is already there; returns the index, -1 when it keeps the old entry, 5 when full
+D_0049BF88	g_snd_positional	data	read47	0x20-byte entries {position, volume 0x10, flags 0x14, id 0x18, arg 0x1C} filled by snd_positional_add
+D_0049C028	g_snd_positional_count	data	read47	entries used in D_0049BF88 (snd_positional_add appends while below 5)
+func_00309B00	xform_scale_to_xyz	function	read47	builds the vector (x, y, z, 1.0) and calls xform_scale_to(item, &v, time, mode)
+script_op_424660_15	script_op_jump_if_menu_leader_flagged	function	read47	jumps by the s16 operand when the menu's actor is 0 with flag 0x15C or 0x10 (the leaders) with flag 0x15D
+script_op_424660_29	script_op_group_find_selected	function	read47	finds the first group of D_005041A0 whose 64-bit mask holds g_selected_actor; lists its actors, its index and count, and counts the groups holding it
+script_op_424660_30	script_op_group_cycle_selected	function	read47	steps the index D_005051AB back (op 0) or forward through the found group's actors, wrapping, and makes that actor g_selected_actor
+script_op_424660_31	script_op_jump_by_group_size	function	read47	jumps by the operand pair picked by the found group's actor count D_005051AA (2, 3, 5; other counts skip all three)
+script_op_424660_33	script_op_nop_424660_33	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424660_34	script_op_nop_424660_34	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424660_38	script_op_nop_424660_38	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424660_39	script_op_nop_424660_39	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424660_40	script_op_points_init	function	read47	fills g_point_alloc with 200 points to spend, row bases 50 and 160, sets the first player's money to 400 (handbook read36: a starting setup)
+script_op_424660_42	script_op_points_store_player	function	read47	stores g_point_alloc's two row sums in the first player's 0x1E and 0x20 and its money as 400 plus the count at 0x04, at most 999
+script_op_424660_47	script_op_jump_if_actor_owned	function	read47	jumps by the s16 operand after the actor byte when the actor's info owner byte is non-zero; never while flag number 0x445 is 2
+script_op_424B70_0	script_op_nop_424B70_0	function	read47	whole body skips the 2-byte operand and returns 1 (ruling read18)
+script_op_424B70_2	script_op_actor_set_info_bit5	function	read47	sets bit 5 of the operand actor's info byte 0x10 to op[1]
+script_op_424B70_3	script_op_actor_counter_change	function	read47	clears, raises (to 0xFF) or lowers (to 0) info byte 7 on the actors op[1] selects
+script_op_424B70_4	script_op_select_highest_counter	function	read47	makes the live actor with the highest info byte 7 the selected one (none: 0xFF) and jumps when there is one
+script_op_424B70_6	script_op_actor_set_info_bit7	function	read47	sets or clears bit 7 of info byte 0x11 on the selected (0xFD), current (0xFE) or given actor
+script_op_424B70_7	script_op_jump_if_top_ranked_down	function	read47	after ai_rank_attackers, takes the side-0 actor of slots 1-15 with the lowest rank byte and jumps by the operand when its hp is 0
+script_op_424B70_9	script_op_nop_424B70_9	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424B70_10	script_op_nop_424B70_10	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424B70_11	script_op_nop_424B70_11	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424B70_12	script_op_nop_424B70_12	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424B70_13	script_op_nop_424B70_13	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424B70_14	script_op_nop_424B70_14	function	read47	whole body returns 1, skips no operand bytes (ruling read18)
+script_op_424B70_15	script_op_flag_clear_470	function	read47	whole body flag_clear(0x470), returns 1
+D_005041A0	g_actor_groups	data	read47	256 groups of 0x10 bytes (64-bit actor mask) and the group found from them (script_op_group_find_selected)
+UnkActorSet	ActorGroup	type	read47	one 0x10-byte group of D_005041A0: a 64-bit mask of actors and two halfwords
+UnkActorSets	ActorGroups	type	read47	D_005041A0: the groups, their count and the found group's actor list
+func_003041B0	snd_positional_update	function	read47	snd_update's per-frame call: walks D_0049BF88 and the 128 emitter slots at g_snd+0xA9C (bits 0x1A9C) against g_camera, snd_channel_play/stop
