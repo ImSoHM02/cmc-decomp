@@ -98,6 +98,11 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   start the compiler, which `cc.py: warning: could not start ...` reports. A line `cc.py:
   UNIT: mwccps2 gave 2 different objects in 5 runs; kept the one written 4 times` is that
   repeat at work, not an error.
+  A unit with a static initialiser and INCLUDE_ASM functions is compiled from mwccgap's
+  temporary copy, so MWCC names the initialiser's symbols after `tmpXXXX.c`; cc.py's
+  `replace_sinit` renames them to the unit's file name and `drop_temp_names` removes the old,
+  unused strings from `.strtab`, so the object is the same in every build (tools4;
+  alchemy_1169E0, alchemy_1DDC30).
 - **Header dependencies.** After each compile `tools/cc.py` runs the compiler again with
   `-M` and the same flags (both the 2.3 and the 3.0 builds have it) and writes the headers
   the file includes to `OBJECT.d`; the `cc` and `cc_base` rules read it (`deps = gcc`), so
@@ -433,7 +438,12 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    or a field row whose struct is gone (a fold took the type into another one, as fold4's
    `BoardView` into `Board`), and a second row for a name an earlier row already applied
    (`stage_light_get_transform`). A field row written on a type's old name follows the type row to the new
-   one (`UnkFileReq.unk0C` is `FileReq.data`). `--apply` prints `stale:` lines apart from
+   one (`UnkFileReq.unk0C` is `FileReq.data`). The table merges as a union, so a row deleted
+   on main comes back from a branch that still has it; a row whose old name is gone (no symbol,
+   no word of code) and whose new name is in place counts as applied, and neither blocks nor is
+   blocked by another row giving the same new name (tools4: the review row
+   `actor_can_use_effect` -> `actor_can_use_card_effect` beside bigname1's `func_003919D0` row).
+   Two live old names given one new name are still refused. `--apply` prints `stale:` lines apart from
    `refused:` ones, so the merge's `grep ^refused` shows only rows that need a fix.
 2. `python tools/rename.py --apply [--lane L] [--skip-units U,U] [--dry-run]` replaces the old
    names as whole words in `config/` (except the generated `functions_seed.txt`,

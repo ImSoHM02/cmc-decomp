@@ -308,6 +308,15 @@ def classify(rows, syms, texts):
             continue
         by_new.setdefault(r["new"], []).append(r)
         by_old.setdefault(r["old"], []).append(r)
+
+    def settled(x):
+        """tools4: the row's old name is gone (no symbol, no word of code) and its new name is
+        in place: the row is applied, or stale (a row deleted on main that a branch brought
+        back through the table's union merge). It gives its new name to nothing live."""
+        old, new = x["old"], x["new"]
+        if old in syms or old in words:
+            return False
+        return new in words if x["kind"] == "type" else new in syms
     for r in rows:
         if r["bad"]:
             continue
@@ -333,9 +342,12 @@ def classify(rows, syms, texts):
                 r["applied"] = now != new and now in syms and (a is None or syms[now] == a)
         if not symbol_name_ok(new):
             r["bad"] = f"new name {new!r} is not a valid identifier"
-        # several type rows may fold views of one object into one name (ruling read4)
-        elif len({x["old"] for x in by_new[new]}) > 1 and not all(x["kind"] == "type" for x in by_new[new]):
-            r["bad"] = f"new name {new} is also given to " + ", ".join(x["old"] for x in by_new[new] if x["old"] != old)
+        # several type rows may fold views of one object into one name (ruling read4); a
+        # settled row (applied or stale) neither blocks the others nor is refused (tools4)
+        elif not settled(r) and len({x["old"] for x in by_new[new] if not settled(x)}) > 1 \
+                and not all(x["kind"] == "type" for x in by_new[new]):
+            r["bad"] = f"new name {new} is also given to " + ", ".join(
+                sorted({x["old"] for x in by_new[new] if x["old"] != old and not settled(x)}))
         elif len({x["new"] for x in by_old[old]}) > 1:
             # rentool1: once one of the rows is applied, the others are stale duplicates
             done = [x for x in by_old[old] if x["new"] in syms and old not in syms]
