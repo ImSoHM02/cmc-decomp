@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "alchemy/igObject.h"
+#include "alchemy/igVertexArray.h"
 #include "game/actor.h"
 #include "game/track.h"
 
@@ -42,8 +43,8 @@ struct CamNode {
     /* 0x160 */ f32 screenOffset[2]; /* x, y: camera_node_apply_screen_offset, camera_node_move_offset */
     /* 0x168 */ f32 pointsOffset[2]; /* x, y: the line strip's screen offset (func_002B3F50) */
     /* 0x170 */ UnkCamHandler handler;
-    /* 0x174 */ void *device; /* the line strip camera_node_update draws (flag 0x20) */
-    /* 0x178 */ void *unk178;
+    /* 0x174 */ igRef<igVertexArray> device; /* the line strip's vertex array camera_node_update draws (flag 0x20) */
+    /* 0x178 */ igRef<igObject> unk178; /* camera_node_delete releases both */
     /* 0x17C */ struct UnkVtxUv *points;
     /* 0x180 */ s32 count;
     /* 0x184 */ u8 color[4];

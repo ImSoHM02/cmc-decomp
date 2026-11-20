@@ -103,16 +103,9 @@ typedef struct UnkVec3f {
     f32 x, y, z;
 } UnkVec3f;
 
-/* A camera node's line strip references (game_2B2C00's UnkStrip2B3 view of CamNode). */
-typedef struct CamNodeRefs {
-    /* 0x000 */ char pad000[0x174];
-    /* 0x174 */ igRef<igObject> device;
-    /* 0x178 */ igRef<igObject> ref178;
-} CamNodeRefs;
-
 extern "C" {
 
-void camera_node_free_points(CamNodeRefs *strip);
+void camera_node_free_points(CamNode *strip);
 void func_0014F780(void *block);
 
 extern const char *D_00470C98;
@@ -148,7 +141,7 @@ f32 cam_set_distance(CamNode *obj, s32 time, s32 mode, f32 target);
 f32 cam_add_distance(CamNode *obj, s32 time, s32 mode, f32 delta);
 void camera_node_enable(CamNode *obj, s32 on);
 u32 camera_node_set_flags(CamNode *obj, u32 bits, s32 mode);
-CamNodeRefs *camera_node_delete(CamNodeRefs *strip, s32 flags);
+CamNode *camera_node_delete(CamNode *strip, s32 flags);
 /* Registers `callback(value, arg)` on the animation of the value at `value`. */
 void anim_set_callback(void *value, void (*callback)(void *, XformFloats *), XformFloats *arg);
 void anim_set_elapsed_in_range(u8 *arg0, u8 *arg1, s32 arg2);
@@ -793,10 +786,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", camera_node_init);
 
 /* A camera node's deleting destructor: frees the strip, then the two references' inline
  * destructors in reverse order. */
-CamNodeRefs *camera_node_delete(CamNodeRefs *strip, s32 flags) {
+CamNode *camera_node_delete(CamNode *strip, s32 flags) {
     if (strip != NULL) {
         camera_node_free_points(strip);
-        strip->ref178.~igRef();
+        strip->unk178.~igRef();
         strip->device.~igRef();
         if ((s16)flags > 0) {
             func_0014F780(strip);

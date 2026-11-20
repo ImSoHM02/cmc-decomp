@@ -26,21 +26,6 @@ typedef struct UnkVtxUv {
     /* 0x04 */ f32 y;
 } UnkVtxUv;
 
-/* A line strip drawn by camera_node_write_points: points at 0x17C, count at 0x180, colour at 0x184. */
-typedef struct UnkStrip2B3 {
-    /* 0x000 */ char pad000[0x14C];
-    /* 0x14C */ u32 flags;
-    /* 0x150 */ char pad150[0x24];
-    /* 0x174 */ igRef<igObject> device;
-    /* 0x178 */ igRef<igObject> unk178;
-    /* 0x17C */ UnkVtxUv *points;
-    /* 0x180 */ s32 count;
-    /* 0x184 */ VtxColor color;
-} UnkStrip2B3;
-
-extern "C" void func_001DA0B0(igMatrix44f *m, igVec3f *in);
-extern "C" void func_001DA0D0(igMatrix44f *m, igVec3f *out);
-
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B5B10(igPsx2VisualContext *context, s16 x, s16 y);
@@ -296,7 +281,7 @@ extern "C" void *anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type,
 /* Sets point `index`'s x at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the
  * strip changed (flag 0x20). */
-extern "C" void camera_node_move_point_x(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags, f32 x) {
+extern "C" void camera_node_move_point_x(CamNode *strip, s32 index, s32 time, s32 flags, f32 x) {
     s32 steps = (u16)((u8)flags + 1);
     u16 mode = flags >> 8;
 
@@ -323,7 +308,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_move_point_x);
 /* Sets point `index`'s y at once (time 0) or moves it there over `time` in (flags & 0xFF) + 1
  * steps, mode flags >> 8; stops the running move first unless the mode has 0x1028. Marks the
  * strip changed (flag 0x20). */
-extern "C" void camera_node_move_point_y(UnkStrip2B3 *strip, s32 index, s32 time, s32 flags, f32 y) {
+extern "C" void camera_node_move_point_y(CamNode *strip, s32 index, s32 time, s32 flags, f32 y) {
     s32 steps = (u16)((u8)flags + 1);
     u16 mode = flags >> 8;
 
@@ -347,7 +332,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_move_point_y);
 
 /* Frees the strip's points (stopping their move first) and drops its two references; clears
  * flag bits 2 and 5. */
-extern "C" void camera_node_free_points(UnkStrip2B3 *strip) {
+extern "C" void camera_node_free_points(CamNode *strip) {
     if (strip->points) {
         anim_stop_in_range(strip->points, &strip->points[strip->count]);
         if (strip->points) {
@@ -378,7 +363,7 @@ void camera_node_apply_shake(CamNode *cam);
 extern igVec3f D_004372F8;
 /* Closes the strip (the point after the last is the first) and writes it into the vertex array at 0x174, in its colour when
  * flag 0x40000 is set, else black. */
-extern "C" void camera_node_write_points(UnkStrip2B3 *strip) {
+extern "C" void camera_node_write_points(CamNode *strip) {
     VtxColor color;
     UnkVtxUv *points;
     UnkVtxUv *end;
@@ -392,10 +377,10 @@ extern "C" void camera_node_write_points(UnkStrip2B3 *strip) {
     end->x = points[0].x;
     end->y = points[0].y;
     if (strip->flags & 0x40000) {
-        color.r = strip->color.r;
-        color.g = strip->color.g;
-        color.b = strip->color.b;
-        color.a = strip->color.a;
+        color.r = strip->color[0];
+        color.g = strip->color[1];
+        color.b = strip->color[2];
+        color.a = strip->color[3];
     }
     vtx_write_points_2d(strip->device, 0, strip->points, &color, strip->count + 1, 0, 0.0f);
 }
@@ -496,7 +481,7 @@ extern "C" void camera_node_draw_points(CamNode *cam) {
         color[2] = 0x80;
         color[3] = 0;
         scene_draw_fullscreen_quad(g_scene, color, 320.0f);
-        context->vfuncE4((igVertexArray *)cam->device);
+        context->vfuncE4(cam->device);
         context->vfunc110(5, cam->count - 2, 0);
         context->vfunc3A0(3);
         context->vfunc358(true);
@@ -504,6 +489,11 @@ extern "C" void camera_node_draw_points(CamNode *cam) {
         scene_set_blend_mode(g_scene, 0);
         func_002B41A0(cam);
     }
+}
+
+extern "C" {
+void func_001DA0B0(igMatrix44f *m, igVec3f *in);
+void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 }
 
 /* Second half of camera_node_draw_points (also called by func_002A9E20): works on the node's points with
