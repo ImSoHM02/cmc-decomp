@@ -1,11 +1,13 @@
-# Units whose every mwccps2 compile runs until one object leads by 3 (tools/cc.py,
-# stable_compile; CC_STABLE=all in the environment does it for every unit).
-# One source path per line; '#' starts a comment.
+# Units built by a compiler other than 2.3 whose every compile runs until one object leads
+# by 3 (tools/cc.py, stable_compile). One source path per line; '#' starts a comment.
 #
-# mwccps2 2.3 sometimes breaks a scheduling tie the other way from the same input, folder,
-# flags and environment (docs/matching-log.md, "## pathdep1").
-# Since flake1 (2026-11-20) cc.py does this for every compile by a 2.3 build anyway, until one
-# object leads by 3; this list adds units built with another compiler.
+# mwccps2 2.3 broke a scheduling tie the other way from the same input now and then, because
+# Windows loaded it at a random base (docs/matching-log.md, "## pathdep1"; handoff/flake3.md).
+# Since flake3 (2026-11-20) cc.py starts every 2.3 compile at a fixed base through
+# tools/fixedbase.py and runs it once, whether or not its unit is listed here. The repeat
+# runs for every 2.3 unit only when the launcher cannot start the compiler (cc.py warns), with
+# CC_FIXEDBASE=off, or with CC_STABLE=all (every unit; CC_STABLE=off for none). The 2.3 units
+# below are kept as the record of the units that flaked.
 src/game/game_37E970.c  # script_op_points_add_actor_gain: 18 bytes at 0x382508 swapped, about 1 compile in 100 (pathdep1)
 src/game/game_2B7750.c  # script_op_layer2d_add_wave: base object drifts 79.03% -> 78.90% at merges
 src/game/game_2CB350.c  # script_op_actor_add: base object drifted 93.68% -> 92.57% (det1)
