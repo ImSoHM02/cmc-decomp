@@ -113,12 +113,7 @@ extern "C" {
 extern s32 (*jtbl_00424320[])(void);
 extern s32 (*jtbl_004243C0[])(void);
 extern UnkBattleCardBits D_0048FF78[];
-extern u8 D_0048FF7B[][10];
 extern s32 g_item_pick_id;
-extern UnkCardWord D_0048FFEC;
-extern UnkCardWord D_0048FFF6;
-extern u8 D_0048FFE9;
-extern u8 D_0048FFF3;
 extern u16 D_0050409A;
 extern u16 D_0050409E;
 extern UnkActor D_005002F0;
@@ -199,7 +194,7 @@ s32 script_op_4243C0_0(void); s32 script_op_4243C0_1(void); s32 script_op_marker
 s32 battle_card_set_level(s32 index, s32 arg1, s32 level, u8 arg3) {
     if (D_0048FF78[(u8)index].flags & 1) {
         ((UnkBattleCardBits *)&g_battle_state.cards[(u8)index])->word.level = level;
-        D_0048FF7B[(u8)index][0] = arg3;
+        g_battle_state.cards[(u8)index].exp = arg3;
     }
     return index;
 }
@@ -658,11 +653,11 @@ s32 script_op_424320_21(void) {
 #ifdef NON_MATCHING
 s32 script_op_set_attacker_card(void) {
     UnkActor *actor = &D_005002F0;
-    UnkCardWord *word = &D_0048FFEC;
+    UnkCardWord *word = &((UnkBattleCardBits *)&g_battle_state.cards[11])->word;
 
     g_script_data.regs[0].w = 1;
     word->level = 1;
-    D_0048FFE9 = 0;
+    g_battle_state.cards[11].exp = 0;
     word->id = D_0050409A;
     actor->info->level = 1;
     actor->info->exp = 0;
@@ -685,11 +680,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_set_attacker_card);
 #ifdef NON_MATCHING
 s32 script_op_set_target_card(void) {
     UnkActor *actor = &D_00500530;
-    UnkCardWord *word = &D_0048FFF6;
+    UnkCardWord *word = &((UnkBattleCardBits *)&g_battle_state.cards[12])->word;
 
     g_script_data.regs[0].w = 1;
     word->level = 1;
-    D_0048FFF3 = 0;
+    g_battle_state.cards[12].exp = 0;
     word->id = D_0050409E;
     actor->info->level = 1;
     actor->info->exp = 0;

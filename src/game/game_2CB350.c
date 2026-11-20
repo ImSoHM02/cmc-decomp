@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
+#include "game/battle.h"
 #include "game/stage.h"
 #include "game/fogset.h"
 #include "game/worldpos.h"
@@ -25,11 +26,6 @@ typedef union ColorWord {
 
 extern "C" s8 board_cell_height_at(Board *board, UnkWorldPos pos);
 
-/* A 10-byte record of D_0048FF80, one per actor. */
-typedef struct UnkActorRecord {
-    /* 0x00 */ u16 id;
-    /* 0x02 */ char pad02[8];
-} UnkActorRecord;
 
 extern "C" {
 
@@ -76,7 +72,6 @@ extern u8 D_0048FDB4;
 extern u16 D_0048FDB8;
 extern u8 D_0048FDBC;
 extern s32 D_0048FDD0;
-extern UnkActorRecord D_0048FF80[];
 extern void **g_light_set;
 void *operator_new(u32 size);
 void pad_vibrate(void *obj, u8 a, s64 time, u8 b);
@@ -1004,7 +999,7 @@ s32 script_op_actor_add(void) {
     case 1:
         if (scene_is_built(g_stage->entries[D_0048FDD0])) {
             slot = actor_spawn(slot, D_0048FDD0, arg);
-            D_0048FF80[slot].id = id;
+            g_battle_state.cards[slot].unk8 = id;
             actor_set_clip(g_stage->entries[D_0048FDD0], 6);
             actor_set_clip(g_stage->entries[D_0048FDD0], -1);
             func_00377E30(&g_board_actors[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
