@@ -58,7 +58,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `UnkRGBA`, `ColorChannel`, `UnkUnitBlock`, `Layer2DUnit`, `Layer2D`.
-- [`game/image2d.h`](../../include/game/image2d.h): `UnkRec33D`, `UnkLight`, `UnkLightSlot`, `Image2DBank`.
+- [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 
 ## Globals
 

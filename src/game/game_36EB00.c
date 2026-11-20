@@ -234,7 +234,7 @@ void anim2d_start(Anim2D *item, u32 mask);
 void anim2d_inst_apply_key(Anim2DInst *voice, Anim2D *obj, u8 type, UnkKeyArg *arg, f32 value);
 void anim2d_key_apply_unit(Anim2D *obj, Anim2DInst *voice, Layer2DUnit *entry, u8 type, UnkKeyArg *arg,
                    f32 value);
-void anim2d_key_apply_image(Anim2D *obj, Anim2DInst *voice, UnkLight *chan, u8 type, UnkKeyArg *arg,
+void anim2d_key_apply_image(Anim2D *obj, Anim2DInst *voice, Image2D *chan, u8 type, UnkKeyArg *arg,
                    f32 value);
 void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 type, UnkKeyArg *arg,
                    f32 value);
@@ -773,7 +773,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_key_apply_unit);
  * arg.b[0] * 8, 8 sets bits 0x10000 and 0x20000, 10 sets the voice's byte 0x06, 11 fades to the
  * colour arg.b[1..3] * 205 / 255 with alpha arg.b[4] * 128 / 255, 14 marks the voice, 15 calls
  * store_s32 on the channel when the owner's enable byte allows it. */
-void anim2d_key_apply_image(Anim2D *owner, Anim2DInst *voice, UnkLight *chan, u8 type,
+void anim2d_key_apply_image(Anim2D *owner, Anim2DInst *voice, Image2D *chan, u8 type,
                    UnkKeyArg *arg, f32 time) {
     UnkVec4f target;
     u8 colour[4];

@@ -234,12 +234,12 @@ extern "C" s32 anim2d_mgr_at(s32 *table, s32 i) {
 }
 
 /* Stores an image2d object's sort key (0x78) through store_s32. */
-extern "C" void image2d_set_key(UnkLight *obj, s32 value) {
+extern "C" void image2d_set_key(Image2D *obj, s32 value) {
     store_s32(&obj->key, value);
 }
 
 /* Returns entry i of g_image2d_bank's image2d objects. */
-extern "C" UnkLight *image2d_at(Image2DBank *bank, s32 i) {
+extern "C" Image2D *image2d_at(Image2DBank *bank, s32 i) {
     return &bank->entries[i];
 }
 

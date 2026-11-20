@@ -46,7 +46,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkRectF` | 0x10 | A rectangle of floats: right, left, bottom, top (view). |
 | `UnkEntryRef` | 0x18 | (no comment yet) |
 | `UnkRequest` | 0x14 | (no comment yet) |
-| `UnkCounter` | 0x60 | (no comment yet) |
 | `UnkActor2` |  | (no comment yet) |
 | `UnkClipObj337` |  | The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. |
 | `UnkMatrixSource337` |  | What gives an actor scene's matrices when it keeps none itself (view). |
@@ -70,8 +69,8 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `UnkPose`, `CamPose`, `CamNode`, `UnkCamSlots`, `FadeSlot`, `Fader`, `UnkEntryObj`, `UnkEntryNode`, `UnkEntryXform`, `StageEntry`, `StageLink`, `UnkStageObj`, `StageRenderer`, `Stage`, `MemFile`.
 - [`game/actorlists.h`](../../include/game/actorlists.h): no types.
 - [`game/texture.h`](../../include/game/texture.h): `UnkTexture`.
-- [`game/light.h`](../../include/game/light.h): `Light`.
-- [`game/image2d.h`](../../include/game/image2d.h): `UnkRec33D`, `UnkLight`, `UnkLightSlot`, `Image2DBank`.
+- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `UnkSceneNode`, `UnkLitObject`, `EntryLightSet`.
+- [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 
 ## Globals
 
@@ -338,7 +337,7 @@ Called from 1 function in other units (game_32B1C0). Calls in other units `func_
 
 `0x33AFB0`, 96 bytes, C.
 
-Removes light 1 from the actor's counter (a light set: lightset_remove_light) and deletes the counter once its words at 0x58 and 0x5C are both 0; returns 0.
+Removes light 1 from the actor's light set (lightset_remove_light) and deletes the set once both its lights are gone; returns 0.
 
 Called from 1 function in other units (game_2D9980). Calls in other units [`lightset_delete`](game_32E630.md#lightset_delete), [`lightset_remove_light`](game_32E630.md#lightset_remove_light).
 
@@ -346,7 +345,7 @@ Called from 1 function in other units (game_2D9980). Calls in other units [`ligh
 
 `0x33B010`, 1152 bytes, asm.
 
-Script opcode script_op_4158D8_1's work: starts the actor's counter like actor_fade_to; not read yet.
+Script opcode script_op_4158D8_1's work: starts the actor's light set like actor_fade_to; not read yet.
 
 Called from 1 function in other units (game_2D9980). Calls in other units `operator_new` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`lightset_init`](game_32E630.md#lightset_init), [`lightset_set_light`](game_32E630.md#lightset_set_light).
 
@@ -354,7 +353,7 @@ Called from 1 function in other units (game_2D9980). Calls in other units `opera
 
 `0x33B490`, 608 bytes, guarded (99.7%).
 
-actor_fade_to's colour twin: starts the actor's counter (made on first use) towards the colour `rgba` (red, green and blue over 255, alpha over 128) over `time`.
+actor_fade_to's colour twin: starts the actor's light set (made on first use) towards the colour `rgba` (red, green and blue over 255, alpha over 128) over `time`.
 
 Called from 2 functions in other units (game_2D9980, game_35A5E0). Calls in other units `operator_new` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`lightset_init`](game_32E630.md#lightset_init), [`lightset_set_light`](game_32E630.md#lightset_set_light).
 
@@ -362,7 +361,7 @@ Called from 2 functions in other units (game_2D9980, game_35A5E0). Calls in othe
 
 `0x33B6F0`, 336 bytes, C.
 
-Starts the actor's counter (made on first use, from unkC4 and, with no clip set, the objects at unkD4) towards `target` over `time`; with no time the target is applied at once.
+Starts light 1 of the actor's light set (made on first use, from unkC4 and, with no clip set, the objects at unkD4) towards `target` over `time`; with no time the target is applied at once.
 
 Called from 1 function in other units (game_38C400). Calls in other units `operator_new` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`lightset_init`](game_32E630.md#lightset_init), [`lightset_set_light`](game_32E630.md#lightset_set_light).
 
@@ -516,21 +515,21 @@ Called from 3 functions in other units (game_2A7270, game_2E7D50, game_2F9AF0). 
 
 Deletes the singleton at g_image2d_bank.
 
-Called from 2 functions in other units (game_2E7D50, game_2F9AF0). Calls [`__dt__12UnkLightSlotFv`](#__dt__12unklightslotfv); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `func_0014F780` (Alchemy), [`__dt__9UnkRec33DFv`](game_33D360.md#__dt__9unkrec33dfv).
+Called from 2 functions in other units (game_2E7D50, game_2F9AF0). Calls [`__dt__11Image2DSlotFv`](#__dt__11image2dslotfv); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `func_0014F780` (Alchemy), [`__dt__15Image2DBankBaseFv`](game_33D360.md#__dt__15image2dbankbasefv).
 
-### `__dt__12UnkLightSlotFv`
+### `__dt__11Image2DSlotFv`
 
-`UnkLightSlot::~UnkLightSlot`: `0x33C440`, 96 bytes, C; no comment yet.
+`Image2DSlot::~Image2DSlot`: `0x33C440`, 96 bytes, C; no comment yet.
 
-Called by [`image2d_bank_delete`](#image2d_bank_delete), [`func_0033C4A0`](#func_0033c4a0). Calls in other units `func_0014F780` (Alchemy), [`__dt__8UnkLightFv`](game_33D360.md#__dt__8unklightfv).
+Called by [`image2d_bank_delete`](#image2d_bank_delete), [`func_0033C4A0`](#func_0033c4a0). Calls in other units `func_0014F780` (Alchemy), [`__dt__7Image2DFv`](game_33D360.md#__dt__7image2dfv).
 
 ### `func_0033C4A0`
 
 `0x33C4A0`, 288 bytes, asm.
 
-Constructs the bank singleton: its base (func_0033FF40), the 24 slots (image2d_slot_init) and a pointer to each (bitset_init sets up its bitset).
+Constructs the bank singleton: its base (func_0033FF40), the 24 slots (image2d_slot_init) and a pointer to each (image2d_bank_base_init sets up its bitset).
 
-Called by [`image2d_bank_create`](#image2d_bank_create). Calls [`__dt__12UnkLightSlotFv`](#__dt__12unklightslotfv), [`image2d_slot_init`](#image2d_slot_init); in other units [`__construct_array`](runtime.md#__construct_array), [`func_0033FF40`](game_33D360.md#func_0033ff40), [`bitset_init`](game_33D360.md#bitset_init).
+Called by [`image2d_bank_create`](#image2d_bank_create). Calls [`__dt__11Image2DSlotFv`](#__dt__11image2dslotfv), [`image2d_slot_init`](#image2d_slot_init); in other units [`__construct_array`](runtime.md#__construct_array), [`func_0033FF40`](game_33D360.md#func_0033ff40), [`image2d_bank_base_init`](game_33D360.md#image2d_bank_base_init).
 
 ### `image2d_slot_init`
 

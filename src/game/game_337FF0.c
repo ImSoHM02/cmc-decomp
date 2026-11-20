@@ -1411,7 +1411,7 @@ void image2d_bank_create(void) {
 }
 
 /* Constructs the bank singleton: its base (func_0033FF40), the 24 slots (image2d_slot_init) and a
- * pointer to each (bitset_init sets up its bitset). */
+ * pointer to each (image2d_bank_base_init sets up its bitset). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033C4A0);
 
 /* The compiler-made constructor of a bank slot: image2d_init. Returns the slot. */

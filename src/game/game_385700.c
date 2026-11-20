@@ -82,7 +82,7 @@ s32 script_op_shop_sell_marked(void); s32 script_op_menu_jump_unless_moved(void)
 s32 script_op_parts_menu_open(void); s32 script_op_parts_menu_close(void); s32 script_op_parts_count_by_element(void); s32 script_op_4594B0_51(void);
 s32 script_op_menu_cycle_element(void); s32 script_op_menu_cycle_slot_row(void); s32 script_op_slot_put_part(void); s32 script_op_slot_jump_on_confirm(void);
 s32 script_op_jump_if_side_under_half(void); s32 script_op_jump_if_side_room(void); s32 script_op_jump_on_play_hours(void); s32 script_op_jump_on_slot_card_count(void);
-s32 script_op_jump_on_part_count(void); s32 script_op_4594B0_61(void); s32 script_op_4594B0_62(void); s32 script_op_4594B0_63(void);
+s32 script_op_jump_on_part_count(void); s32 script_op_jump_on_element_part_count(void); s32 script_op_4594B0_62(void); s32 script_op_4594B0_63(void);
 s32 script_op_card_list_by_element(void); s32 script_op_list_card_to_regs(void); s32 script_op_4594B0_66(void); s32 script_op_actors_save_layout(void);
 s32 script_op_actors_restore_layout(void); s32 script_op_jump_if_leader_knocked_out(void); s32 script_op_jump_if_one_card_left(void); s32 script_op_menu_jump_if_empty(void);
 s32 script_op_4594B0_72(void); s32 script_op_jump_on_player_kind_mode(void); s32 script_op_jump_on_player_kind(void); s32 script_op_jump_unless_free_parts(void);
@@ -865,7 +865,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_jump_on_part_count);
 /* Counts the present parts (five per card) of every card of element op[2] and tests the count
  * against op[4..5] with the mode op[3] the way script_op_jump_on_part_count does: jumps by
  * op[0..1] when the test holds (mode bit 7 set) or fails (clear), else steps over the 6 bytes. */
-s32 script_op_4594B0_61(void) {
+s32 script_op_jump_on_element_part_count(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u16 count = 0;
     u8 on = 0;
@@ -926,7 +926,7 @@ s32 script_op_4594B0_61(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_61);
+INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_jump_on_element_part_count);
 #endif
 
 /* For each of the 16 game flags 0x3A0.. set without its twin at 0x3E0.., sets flag 0x385 (none of

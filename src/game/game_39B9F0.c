@@ -193,7 +193,7 @@ s32 script_op_cells_mark_solid(void); s32 script_op_pad_edit_points(void); s32 s
 s32 script_op_pad_edit_element(void); s32 script_op_cells_mark_all(void); s32 script_op_option_marks_text(void); s32 script_op_424320_17(void);
 s32 script_op_424320_19(void); s32 script_op_pad_edit_player(void);  
 s32 script_op_pad_pick_card(void); void battle_player_timer_update(void); void battle_mgr_update_turn(void);
-s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); void func_003A3430(void);
+s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2); s32 func_0039FF70(void); s32 func_003A2460(void); void actor_markers_update_alpha(void);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3); s32 stage_entry_stop(Stage *stage, s32 slot);
 s32 func_003A3680(void); s32 func_003A3C30(void); s32 func_003A4260(void);
 HitArea *hit_area_build(HitArea *item, u8 arg1, u8 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6,
@@ -913,7 +913,7 @@ s32 battle_side_start_script(UnkSubScript *sub, s32 side, u8 arg2) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_0039FF70);
 
 /* Creates and moves stage entries and the camera for the hit waits (g_hit_waits) of
- * func_003A3430; not read yet. */
+ * actor_markers_update_alpha; not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A2460);
 
 #ifdef NON_MATCHING
@@ -921,7 +921,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A2460);
  * its actor at 0x17C) out over 30 frames once no animation runs on its track colour, or stops it when
  * already transparent; a marker whose actor has flag 1 (and none of 0x5800) keeps its actor's entry
  * alpha while board flags 1 and 2 are set and 0x10000 is clear. Actors with flag 0x8000 are skipped. */
-void func_003A3430(void) {
+void actor_markers_update_alpha(void) {
     u8 mode = 0;
     s32 slot;
 
@@ -972,7 +972,7 @@ void func_003A3430(void) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", func_003A3430);
+INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", actor_markers_update_alpha);
 #endif
 
 /* Builds Alchemy geometry (igGeometry, igAttrSet, bounding boxes) for board actors on the 2D layer

@@ -10,23 +10,23 @@
 
 extern "C" void func_0014F780(void *p);
 
-/* The bank's base (0xC bytes; func_0033FF40 builds it, bitset_init fills it): `count` item
+/* The bank's base (0xC bytes; func_0033FF40 builds it, image2d_bank_base_init fills it): `count` item
  * pointers at items (func_00340150 releases one) and a bit per item at usedBits, set while the
  * item is in use (image2d_bank_find_free). */
-struct UnkRec33D {
+struct Image2DBankBase {
     /* 0x0 */ void **items;
     /* 0x4 */ u8 *usedBits;
     /* 0x8 */ u16 count;
     /* 0xA */ s16 unkA;
 
-    ~UnkRec33D();
+    ~Image2DBankBase();
     void operator delete(void *p) { func_0014F780(p); }
 };
 
-/* A 2D image object (0xA8 bytes; image2d_init constructs it, `__dt__8UnkLightFv` destroys it):
+/* A 2D image object (0xA8 bytes; image2d_init constructs it, `__dt__7Image2DFv` destroys it):
  * a pose 2D units can hang from, four colour channels, textured rectangles loaded from an id,
  * a draw level, flags, a key and a small script. */
-struct UnkLight {
+struct Image2D {
     /* 0x00 */ f32 x; /* a pose from 0x00 to 0x34 (xform_reset) */
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;
@@ -44,7 +44,7 @@ struct UnkLight {
     /* 0x78 */ s32 key; /* sort key (script_op_image2d_set_key) */
     /* 0x7C */ char pad7C[4];
     /* 0x80 */ s32 unk80;
-    /* 0x84 */ struct UnkLight *self;
+    /* 0x84 */ struct Image2D *self;
     /* 0x88 */ s32 unk88;
     /* 0x8C */ u16 unk8C;
     /* 0x8E */ u16 unk8E;
@@ -56,20 +56,20 @@ struct UnkLight {
     /* 0xA0 */ f32 wait; /* script wait in frames (image2d_run_script) */
     /* 0xA4 */ u8 *script; /* the script image2d_run_script runs */
 
-    ~UnkLight();
+    ~Image2D();
     void operator delete(void *p) { func_0014F780(p); }
 };
 
-/* A bank entry: an UnkLight with nothing added (compiler-made constructor image2d_slot_init and
- * destructor `__dt__12UnkLightSlotFv`). */
-struct UnkLightSlot : UnkLight {
+/* A bank entry: an Image2D with nothing added (compiler-made constructor image2d_slot_init and
+ * destructor `__dt__11Image2DSlotFv`). */
+struct Image2DSlot : Image2D {
 };
 
 /* The bank singleton g_image2d_bank (0x102C bytes; func_0033C4A0 constructs it): 24 entries and a
  * pointer to each, which the base's items point at. */
-struct Image2DBank : UnkRec33D {
-    /* 0x00C */ UnkLightSlot entries[0x18];
-    /* 0xFCC */ UnkLightSlot *slots[0x18];
+struct Image2DBank : Image2DBankBase {
+    /* 0x00C */ Image2DSlot entries[0x18];
+    /* 0xFCC */ Image2DSlot *slots[0x18];
 };
 
 extern "C" Image2DBank *g_image2d_bank;

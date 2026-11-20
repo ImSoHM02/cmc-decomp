@@ -1005,7 +1005,7 @@ game/game_378090	script_op_settings_menu	struct		1027
 game/game_378090	script_op_ring_choice	struct		1028
 game/game_2C3500	script_op_entry_set_color	struct		1029
 game/game_2B2C00	camera_nodes_update	struct		1030
-game/game_33D360	__dt__9UnkRec33DFv	struct		1031
+game/game_33D360	__dt__15Image2DBankBaseFv	struct		1031
 game/game_32E630	refarray_copy	struct		1032
 game/game_353BD0	func_00357A50	struct		1033
 game/game_337FF0	actor_fade_color	struct		1034

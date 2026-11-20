@@ -96,11 +96,11 @@ extern "C" {
 extern Anim2DMgr *g_anim2d;
 void anim2d_mgr_free(Anim2DMgr *mgr, s32 index);
 
-void image2d_set_visible(UnkLight *entry, s32 value);
-void image2d_set_level(UnkLight *entry, u16 value);
-void image2d_set_color(UnkLight *entry, s32 channel, UnkRGBA *color, u16 frames, u16 packed);
-void image2d_set_flags(UnkLight *entry, u32 bits, s32 mode);
-s32 image2d_is_animating(UnkLight *entry);
+void image2d_set_visible(Image2D *entry, s32 value);
+void image2d_set_level(Image2D *entry, u16 value);
+void image2d_set_color(Image2D *entry, s32 channel, UnkRGBA *color, u16 frames, u16 packed);
+void image2d_set_flags(Image2D *entry, u32 bits, s32 mode);
+s32 image2d_is_animating(Image2D *entry);
 void func_00340150(Image2DBank *bank, s32 index);
 s32 script_op_layer2d(void); s32 script_op_layer2d_load(void); s32 script_op_layer2d_set_flags(void); s32 script_op_layer2d_free(void);
 s32 script_op_layer2d_load_range(void); s32 script_op_layer2d_free_range(void); s32 script_op_layer2d_setup(void); s32 script_op_layer2d_show(void);
@@ -933,7 +933,7 @@ s32 script_op_image2d_rotate(void) {
     f32 z = (s16)((op[2] << 8) | op[1]) / 1000.0f;
     s32 time = (u16)((op[4] << 8) | op[3]);
     s32 mode = (u16)((op[6] << 8) | op[5]);
-    UnkLight *item = &g_image2d_bank->entries[op[0]];
+    Image2D *item = &g_image2d_bank->entries[op[0]];
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = z;
@@ -1066,7 +1066,7 @@ s32 script_op_nop_4151F0_15(void) {
 s32 script_op_image2d_set_script(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 *script = op + (s16)(op[1] | (op[2] << 8)) + 1;
-    UnkLight *entry = &g_image2d_bank->entries[op[0]];
+    Image2D *entry = &g_image2d_bank->entries[op[0]];
     entry->unk9C = 0;
     entry->wait = 0;
     entry->script = script;
@@ -1077,7 +1077,7 @@ s32 script_op_image2d_set_script(void) {
 /* Clears bank entry op[0]'s script (0xA4) and the words 0x9C and 0xA0. */
 s32 script_op_image2d_clear_script(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkLight *entry = &g_image2d_bank->entries[op[0]];
+    Image2D *entry = &g_image2d_bank->entries[op[0]];
     entry->unk9C = 0;
     entry->wait = 0;
     entry->script = NULL;

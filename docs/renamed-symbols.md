@@ -657,7 +657,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_00386460` | `script_op_4594B0_39` | function | game/game_385700 | namefill1 |
 | `func_00386950` | `script_op_4594B0_40` | function | game/game_385700 | namefill1 |
 | `func_003875F0` | `script_op_4594B0_51` | function | game/game_385700 | namefill1 |
-| `func_003886C0` | `script_op_4594B0_61` | function | game/game_385700 | namefill1 |
 | `func_00388900` | `script_op_4594B0_62` | function | game/game_385700 | namefill1 |
 | `func_003889F0` | `script_op_4594B0_63` | function | game/game_385700 | namefill1 |
 | `func_00389100` | `script_op_4594B0_66` | function | game/game_385700 | namefill1 |
@@ -1512,7 +1511,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_0033FAA0` | `image2d_update_pose` | function | game/game_33D360 | read15 |
 | `func_0033F5D0` | `image2d_update` | function | game/game_33D360 | read15 |
 | `func_0033FBD0` | `image2d_draw` | function | game/game_33D360 | read15 |
-| `func_00340030` | `bitset_init` | function | game/game_33D360 | read15 |
 | `func_00340090` | `image2d_load_or_copy` | function | game/game_33D360 | read15 |
 | `func_003402E0` | `image2d_bank_update` | function | game/game_33D360 | read15 |
 | `func_00340390` | `image2d_bank_queue_draw` | function | game/game_33D360 | read15 |
@@ -3775,3 +3773,9 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc58__44igTNonRefCountedObjectList<14igMatrixObject>Fv` | `getElementMeta__44igTNonRefCountedObjectList<14igMatrixObject>Fv` | function | alchemy/alchemy_238790 | anames2 |
 | `vfunc58__27igTObjectList<10igDataPump>Fv` | `getElementMeta__27igTObjectList<10igDataPump>Fv` | function | alchemy/alchemy_238790 | anames2 |
 | `vfunc58__31igTObjectList<14igMatrixObject>Fv` | `getElementMeta__31igTObjectList<14igMatrixObject>Fv` | function | alchemy/alchemy_238790 | anames2 |
+| `func_003A3430` | `actor_markers_update_alpha` | function | game/game_39B9F0 | cdraft11 |
+| `script_op_4594B0_61` | `script_op_jump_on_element_part_count` | function | game/game_385700 | cdraft11 |
+| `UnkLight` | `Image2D` | type | - | fold12 |
+| `UnkLightSlot` | `Image2DSlot` | type | - | fold12 |
+| `UnkRec33D` | `Image2DBankBase` | type | - | fold12 |
+| `bitset_init` | `image2d_bank_base_init` | function | game/game_33D360 | fold12 |

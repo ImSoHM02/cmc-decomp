@@ -673,7 +673,7 @@ The evidence, from the most to the least reliable:
   pose helpers' `UnkPose`), mangled engine functions and classes derived from an engine class
   are listed as hints at the end instead. Two types that three or more functions tie together
   join anyway (`StageEntry` and game_337FF0's `UnkActor2`); with fewer, a view under a quarter
-  of the other's extent is taken for a prefix and left out (game_33D360's 0xC-byte `UnkRec33D`
+  of the other's extent is taken for a prefix and left out (game_33D360's 0xC-byte `Image2DBankBase`
   against the image bank).
 
 Same names in two units join nothing; they are listed apart as a weak hint. Links refused for
