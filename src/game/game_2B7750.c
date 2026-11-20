@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/script.h"
 #include "game/layer2d.h"
+#include "game/image2d.h"
 
 /* A 2D line intersection, a packed colour blend, a block heap (heap_init-heap_get_stats),
  * and four groups of event-script opcodes: script_op_layer2d on the units of the 2D layer
@@ -79,28 +80,6 @@ extern void *g_stage;
 
 }
 
-/* One of the 24 image2d objects of the bank g_image2d_bank (view; game_33D360's UnkBankEntry33D):
- * a pose the 2D units can hang from, four colour channels and a script position. */
-typedef struct Image2DEntry {
-    /* 0x00 */ char pad00[0x38];
-    /* 0x38 */ u32 flags;
-    /* 0x3C */ char pad3C[8];
-    /* 0x44 */ ColorChannel channels[4];
-    /* 0x74 */ char pad74[4];
-    /* 0x78 */ s32 key;
-    /* 0x7C */ char pad7C[0x20];
-    /* 0x9C */ s32 unk9C;
-    /* 0xA0 */ s32 unkA0;
-    /* 0xA4 */ u8 *script;
-} Image2DEntry;
-
-/* The image2d bank g_image2d_bank (view; game_337FF0's Image2DBank). */
-typedef struct UnkBank {
-    /* 0x0 */ char pad0[0xA];
-    /* 0xA */ u16 unkA;
-    /* 0xC */ Image2DEntry entries[24];
-} UnkBank;
-
 /* A 2D animation, an item of g_anim2d (view; game_373860's Anim2D). */
 typedef struct Anim2D {
     /* 0x00 */ char pad00[0xE0];
@@ -114,16 +93,15 @@ typedef struct Anim2DMgr {
 
 extern "C" {
 
-extern UnkBank *g_image2d_bank;
 extern Anim2DMgr *g_anim2d;
 void anim2d_mgr_free(Anim2DMgr *mgr, s32 index);
 
-void image2d_set_visible(Image2DEntry *entry, s32 value);
-void image2d_set_level(Image2DEntry *entry, u16 value);
-void image2d_set_color(Image2DEntry *entry, s32 channel, UnkRGBA *color, u16 frames, u16 packed);
-void image2d_set_flags(Image2DEntry *entry, u32 bits, s32 mode);
-s32 image2d_is_animating(Image2DEntry *entry);
-void func_00340150(UnkBank *bank, s32 index);
+void image2d_set_visible(UnkLight *entry, s32 value);
+void image2d_set_level(UnkLight *entry, u16 value);
+void image2d_set_color(UnkLight *entry, s32 channel, UnkRGBA *color, u16 frames, u16 packed);
+void image2d_set_flags(UnkLight *entry, u32 bits, s32 mode);
+s32 image2d_is_animating(UnkLight *entry);
+void func_00340150(Image2DBank *bank, s32 index);
 s32 script_op_layer2d(void); s32 script_op_layer2d_load(void); s32 script_op_layer2d_set_flags(void); s32 script_op_layer2d_free(void);
 s32 script_op_layer2d_load_range(void); s32 script_op_layer2d_free_range(void); s32 script_op_layer2d_setup(void); s32 script_op_layer2d_show(void);
 s32 script_op_layer2d_rotate(void); s32 script_op_layer2d_move(void); s32 script_op_layer2d_scale(void); s32 script_op_layer2d_fade_alpha(void);
@@ -955,7 +933,7 @@ s32 script_op_image2d_rotate(void) {
     f32 z = (s16)((op[2] << 8) | op[1]) / 1000.0f;
     s32 time = (u16)((op[4] << 8) | op[3]);
     s32 mode = (u16)((op[6] << 8) | op[5]);
-    Image2DEntry *item = &g_image2d_bank->entries[op[0]];
+    UnkLight *item = &g_image2d_bank->entries[op[0]];
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = z;
@@ -1088,9 +1066,9 @@ s32 script_op_nop_4151F0_15(void) {
 s32 script_op_image2d_set_script(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 *script = op + (s16)(op[1] | (op[2] << 8)) + 1;
-    Image2DEntry *entry = &g_image2d_bank->entries[op[0]];
+    UnkLight *entry = &g_image2d_bank->entries[op[0]];
     entry->unk9C = 0;
-    entry->unkA0 = 0;
+    entry->wait = 0;
     entry->script = script;
     g_script_data.pos += 3;
     return 1;
@@ -1099,9 +1077,9 @@ s32 script_op_image2d_set_script(void) {
 /* Clears bank entry op[0]'s script (0xA4) and the words 0x9C and 0xA0. */
 s32 script_op_image2d_clear_script(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    Image2DEntry *entry = &g_image2d_bank->entries[op[0]];
+    UnkLight *entry = &g_image2d_bank->entries[op[0]];
     entry->unk9C = 0;
-    entry->unkA0 = 0;
+    entry->wait = 0;
     entry->script = NULL;
     g_script_data.pos += 1;
     return 1;

@@ -9,6 +9,7 @@
 #include "game/actorlists.h"
 #include "game/texture.h"
 #include "game/light.h"
+#include "game/image2d.h"
 #include "alchemy/igThreadManager.h"
 #include "alchemy/igThread.h"
 #include "alchemy/igImage.h"
@@ -138,38 +139,11 @@ typedef struct UnkActor2 {
 extern "C" void *operator_new(u32 size);
 extern "C" void func_0014F780(void *p);
 
-/* One light (game_33D360's UnkLight, 0xA8 bytes); its destructor is func_0033E630. */
-struct UnkLight {
-    /* 0x00 */ char pad00[0xA8];
-
-    ~UnkLight();
-    void operator delete(void *p) { func_0014F780(p); }
-};
-
-/* The singleton's light slots: an UnkLight with nothing added. */
-struct UnkLightSlot : UnkLight {
-};
-
-/* The singleton's base (game_33D360's UnkRec33D, 0xC bytes): func_0033FF40 builds it. */
-struct UnkRec33D {
-    /* 0x0 */ char pad0[0xC];
-
-    ~UnkRec33D();
-    void operator delete(void *p) { func_0014F780(p); }
-};
-
-/* The singleton at g_image2d_bank: 24 light slots and a pointer to each (func_0033C4A0). */
-struct Image2DBank : UnkRec33D {
-    /* 0x00C */ UnkLightSlot lights[0x18];
-    /* 0xFCC */ UnkLightSlot *slots[0x18];
-};
-
 extern "C" {
 
 extern s32 D_00441A30[];
 extern void *_Meta__15igLightStateSet;
 extern void *_Meta__10igLightSet;
-extern Image2DBank *g_image2d_bank;
 
 void func_0014F610(void *p);
 void track_apply_colors(void *arg0);
