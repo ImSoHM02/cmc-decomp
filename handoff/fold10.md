@@ -9,11 +9,12 @@ there; StageEntry 0x10C is now `struct UnkLightSet *lights` (game_2AB7A0's unk10
 Open, in order:
 1. Image2DBank (viewclust 11) into a header: entries are 0xA8 bytes from 0xC (24 of them, then 24 pointers at 0xFCC);
    game_2B7750's Image2DEntry is the fullest entry view (channels at 0x44, key 0x78, script 0xA4); game_36EB00's
-   UnkBank1Entry looks like the bank (0xC header) with `chan` as entries[0] (its 0x4C/0x58/0x64/0x70 match the
-   channels + 8; read its uses); game_2BB7A0 reads a `void **items` at bank 0x0 (the header);
+   UnkBank1Entry is the bank indexed as an array: `&g_image2d_bank[handle].chan` is `&bank->entries[handle]`
+   (another spelling of the address; check codegen), its 0x4C/0x58/0x64/0x70 are the channels + 8; game_2BB7A0 reads a `void **items` at bank 0x0 (the header);
    game_337FF0's Image2DBank derives from UnkRec33D and its entries are `UnkLightSlot : UnkLight` with destructors
    (its constructor/destructor need them): keep destructors in the header type and check 2B7750 still matches.
-2. WindowMenu field names (0x02 count, 0x06 columns, 0x0A cursor, 0x0C chosen, 0x0E scroll) by fieldref --rename.
+2. WindowMenu: 0x02 count, 0x06 columns, 0x0A cursor, 0x0E scroll done (fieldref --rename); 0x0C `base` is the
+   chosen item (the script jumps by it): rename it when a reader agrees.
 3. game_337FF0's UnkActor2/UnkOwned33B into StageEntry (fold8 item 2; 0x10C there is `UnkCounter *`, a clash with
    `lights`: read it).
 Scripts: build/fold10/checks.py R UNIT... (equiv+behav --no-detail), docstructs.py.
