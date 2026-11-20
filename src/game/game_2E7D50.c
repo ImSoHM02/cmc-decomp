@@ -1529,7 +1529,7 @@ extern "C" s32 script_op_card_load_battle(void) {
         if (card_is_idle()) {
             switch (g_card_manager.error) {
             case 0:
-                memcpy(&g_battle_state, &g_card_buffer->records[g_card_manager.recordIndex % 3], sizeof(UnkCardRecord));
+                memcpy(&g_battle_state, &g_card_buffer->records[g_card_manager.recordIndex % 3], sizeof(BattleState));
                 if (g_battle_state.vars.round == 0xFF) {
                     g_card_manager.error = 5;
                     return 1;
@@ -1570,7 +1570,7 @@ extern "C" s32 script_op_card_scan_files(void) {
     void *pack;
     s32 i;
     s32 off;
-    UnkCardRecord *rec;
+    BattleState *rec;
 
     switch (g_script_data.step) {
     case 0:
@@ -1600,9 +1600,9 @@ extern "C" s32 script_op_card_scan_files(void) {
                 card_queue(7, D_0049BB38);
                 g_card_buffer->sum.sum = 0x9999;
                 g_card_buffer->sum.check = 0x9999;
-                g_card_buffer->records[0].round = 0xFF;
-                g_card_buffer->records[1].round = 0xFF;
-                g_card_buffer->records[2].round = 0xFF;
+                g_card_buffer->records[0].vars.round = 0xFF;
+                g_card_buffer->records[1].vars.round = 0xFF;
+                g_card_buffer->records[2].vars.round = 0xFF;
                 card_queue(9, 0);
                 card_queue(5, 0);
                 g_script_data.step++;
@@ -1641,19 +1641,19 @@ extern "C" s32 script_op_card_scan_files(void) {
         if (card_is_idle()) {
             switch (g_card_manager.error) {
             case 0:
-                for (i = 0, off = 0; i < 3; i++, off += sizeof(UnkCardRecord)) {
+                for (i = 0, off = 0; i < 3; i++, off += sizeof(BattleState)) {
                     u8 *round;
 
                     g_save_image.entries[g_card_manager.recordIndex].status =
-                        card_record_status((UnkCardRecord *)((u8 *)g_card_buffer + off + 8));
+                        card_record_status((BattleState *)((u8 *)g_card_buffer + off + 8));
                     round = &g_save_image.entries[g_card_manager.recordIndex].round;
-                    rec = (UnkCardRecord *)((u8 *)g_card_buffer + off + 8);
-                    g_save_image.entries[g_card_manager.recordIndex].round = rec->round;
-                    g_save_image.entries[g_card_manager.recordIndex].unk09 = rec->unk14A;
-                    g_save_image.entries[g_card_manager.recordIndex].unk0A = rec->unk14B;
-                    g_save_image.entries[g_card_manager.recordIndex].unk0B[0] = rec->unk183;
-                    g_save_image.entries[g_card_manager.recordIndex].unk0B[1] = rec->unk184;
-                    g_save_image.entries[g_card_manager.recordIndex].unk0B[2] = rec->unk185;
+                    rec = (BattleState *)((u8 *)g_card_buffer + off + 8);
+                    g_save_image.entries[g_card_manager.recordIndex].round = rec->vars.round;
+                    g_save_image.entries[g_card_manager.recordIndex].unk09 = rec->vars.unk14A;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0A = rec->vars.unk14B;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0B[0] = rec->vars.playHours;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0B[1] = rec->vars.playMinutes;
+                    g_save_image.entries[g_card_manager.recordIndex].unk0B[2] = rec->vars.playSeconds;
                     if (*round != 0xFE && *round != 0xFD && *round > 99) {
                         *round = 0xFF;
                     }

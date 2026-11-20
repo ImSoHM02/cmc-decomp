@@ -556,9 +556,9 @@ s32 card_cmd_read_file(void) {
         sprintf(path, "%s/file%d", "/BASLUS-20940", g_card_manager.args[g_card_manager.head] / 3);
         g_card_buffer->sum.sum = 0x9999;
         g_card_buffer->sum.check = 0x9999;
-        g_card_buffer->records[0].round = 0xFF;
-        g_card_buffer->records[1].round = 0xFF;
-        g_card_buffer->records[2].round = 0xFF;
+        g_card_buffer->records[0].vars.round = 0xFF;
+        g_card_buffer->records[1].vars.round = 0xFF;
+        g_card_buffer->records[2].vars.round = 0xFF;
         return mcOpen(g_card_manager.port, g_card_manager.slot, path, 3) != 0 ? -2 : 1;
     case 1:
         return card_poll_sync();
@@ -774,7 +774,7 @@ void card_play_time_stop(void) {
 
 /* The status script_op_card_save_battle and script_op_card_scan_files store in a save entry's byte 0x06 for a card record;
  * this build always returns 1 (perhaps a stubbed validity check). */
-s32 card_record_status(UnkCardRecord *record) {
+s32 card_record_status(BattleState *record) {
     return 1;
 }
 
