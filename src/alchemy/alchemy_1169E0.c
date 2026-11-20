@@ -18624,10 +18624,13 @@ void igMemoryDirEntry::vfunc78(igIGBFile* file) {
     }
 }
 
+/* Creates the memory-file list D_00470A88 (an igMemoryFileEntryList from pool 3 of the pool
+   table). */
 extern "C" void func_00151AD0() {
     D_00470A88 = igMemoryFileEntryList::instantiateFromPool(func_001523F0());
 }
 
+/* Releases the memory-file list D_00470A88 and clears it. */
 extern "C" void func_00151B00() {
     igObjectRef::release(D_00470A88);
     D_00470A88 = NULL;
@@ -18646,6 +18649,8 @@ extern "C" void func_00151B50(const char* name, const char* data, int size) {
     }
 }
 
+/* Looks a registered memory file up by name in D_00470A88 and returns its data and size (NULL
+   and 0 when not found or without a list). */
 extern "C" void func_00151C10(const char* name, void** buffer, int* size) {
     *buffer = NULL;
     *size = 0;
@@ -18660,6 +18665,8 @@ extern "C" void func_00151C10(const char* name, void** buffer, int* size) {
 
 extern "C" int func_00161DD0(igObjectList* list, igObject* item, int start);
 
+/* Unregisters a memory file: removes the entry of that name from D_00470A88 (func_00161DD0),
+   releasing it. */
 extern "C" void func_00151C80(const char* name) {
     if (D_00470A88) {
         igObject* entry = func_00161F90(D_00470A88, igNamedObject_k_name, name);
@@ -18669,6 +18676,9 @@ extern "C" void func_00151C80(const char* name) {
     }
 }
 
+/* Opens the memory file for reading: looks its name up among the registered memory files and
+   reads from that data, starting at position 0. Write and append modes fail, as does an unknown
+   name; an open file succeeds at once. */
 igResult igMemoryFile::vfunc54(OpenMode mode) {
     if (_bIsOpen) {
         return D_0042B270;
@@ -18702,12 +18712,15 @@ igResult igMemoryFile::vfunc54(OpenMode mode) {
     }
 }
 
+/* Closes the file (clears _bIsOpen); the data stays with its registration. */
 void igMemoryFile::vfunc58() {
     _bIsOpen = false;
 }
 
 extern "C" char D_00429AE8[];
 extern "C" char D_0042A038[];
+/* fopen-style open: names the file and opens it for the text or binary read mode string; returns
+   the file, or NULL for another mode or a failed open. */
 igFile* igMemoryFile::vfunc5C(const char* name, const char* mode) {
     bool opened;
     ig_file_set_file_name(this, name);
@@ -18721,10 +18734,13 @@ igFile* igMemoryFile::vfunc5C(const char* name, const char* mode) {
     return opened ? this : NULL;
 }
 
+/* fclose-style close through slot 0x58. */
 void igMemoryFile::vfunc60() {
     vfunc58();
 }
 
+/* Reads size * count bytes from the current position (fewer at the end of the data) and moves
+   on; -1 for a closed file. */
 int igMemoryFile::vfunc64(void* buffer, int size, int count) {
     if (!_bIsOpen) {
         return -1;
@@ -18742,22 +18758,28 @@ int igMemoryFile::vfunc64(void* buffer, int size, int count) {
     return bytes / size;
 }
 
+/* Memory files are read-only: a write returns -1. */
 int igMemoryFile::vfunc6C(const void* buffer, int size, int count) {
     return -1;
 }
 
+/* Memory files are read-only: printf returns -1. */
 int igMemoryFile::vfunc70(const char* format, ...) {
     return -1;
 }
 
+/* Memory files are read-only: this printf form returns -1 too. */
 int igMemoryFile::vfunc74(const char* format, ...) {
     return -1;
 }
 
+/* Always 0. */
 int igMemoryFile::vfunc78() {
     return 0;
 }
 
+/* getc: returns the byte at the current position and moves on; -1 at the end of the data or for
+   a closed file. */
 int igMemoryFile::vfunc7C() {
     if (!_bIsOpen) {
         return -1;
@@ -18771,14 +18793,17 @@ int igMemoryFile::vfunc7C() {
     return c;
 }
 
+/* Memory files are read-only: putc returns -1. */
 int igMemoryFile::putc(int c) {
     return -1;
 }
 
+/* Line reads are not supported: returns NULL. */
 char* igMemoryFile::gets(char* buffer, int size) {
     return NULL;
 }
 
+/* Memory files are read-only: puts returns -1. */
 int igMemoryFile::puts(const char* s) {
     return -1;
 }
@@ -18802,10 +18827,12 @@ int igMemoryFile::vfunc90(int offset, int whence) {
     return _iSeekPosition > _iBufferSize ? -1 : 0;
 }
 
+/* Returns the current position (ftell). */
 int igMemoryFile::vfunc94() {
     return _iSeekPosition;
 }
 
+/* ungetc is not supported: returns -1. */
 int igMemoryFile::vfunc80(int c) {
     return -1;
 }
