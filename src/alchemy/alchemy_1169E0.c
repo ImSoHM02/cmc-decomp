@@ -14134,6 +14134,9 @@ void igEventTracker::vfunc54() {
     func_0013FC50(this, 1);
 }
 
+/* Clears the tracker unless it is already busy (flag 2, held while it runs): empties the group,
+   class name, source file and annotation string tables, the locations when the call stack tracer
+   has symbols, and the record buffer, then resets through func_0013FC50. */
 void igEventTracker::vfunc58() {
     if (!isFlagSet(2)) {
         _flags |= 2;
@@ -14216,6 +14219,8 @@ extern "C" const char* func_001452E0(igEventRecord* record, int i);
         p++; \
     }
 
+/* Adds an event record to the tracker's record buffer when its type is switched on (a marker,
+   type 13, also needs its marker type on); a switched-off type returns -1. */
 int igEventTracker::vfunc60(igEventRecord* record, int value) {
     unsigned int type = record->_type;
     if (!isEventTypeOn(type)) {
@@ -14529,8 +14534,12 @@ int igEventTracker::vfunc60(igEventRecord* record, int value) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__14igEventTrackerFP13igEventRecordi);
 #endif
 
+/* Decodes the record at a byte offset of the record buffer into an igEventRecord; fails for a
+   bad record. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc64__14igEventTrackerFiP13igEventRecord);
 
+/* Reads the record type at a byte offset (a 7-bit varint with the high bit as continuation);
+   fails for a type of 32 or more. */
 igResult igEventTracker::vfunc68(int offset, int* value) {
     const signed char* p = (const signed char*)_eventRecords->_data + offset;
     int result;
@@ -14552,6 +14561,9 @@ igResult igEventTracker::vfunc68(int offset, int* value) {
     return D_0042B270;
 }
 
+/* Reads a record's hash key: after the varint type and the length byte comes a varint flag word,
+   and when its bit 1 is set a 4-byte little-endian key follows. Fails for a bad type or length,
+   or without a key. */
 igResult igEventTracker::vfunc6C(int offset, int* value) {
     const signed char* p = (const signed char*)_eventRecords->_data + offset;
     int type;
@@ -14597,6 +14609,8 @@ igResult igEventTracker::vfunc6C(int offset, int* value) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc70__14igEventTrackerFiPi);
 
+/* Gathers statistics over the records first to last: record counts per type, bytes allocated and
+   freed, the current, peak and largest sizes, and the current size at two marker records. */
 void igEventTracker::vfunc78(int first, int last, int* count, int* typeCounts, int* otherCount, unsigned int* allocated, unsigned int* freed, unsigned int* current, unsigned int* peak, unsigned int* largest, unsigned int* mark1Current, int mark1, int mark1Hit, unsigned int* mark2Current, int mark2, int mark2Hit) {
     int i = 0;
     int offset = 0;
@@ -14695,6 +14709,8 @@ void igEventTracker::vfunc78(int first, int last, int* count, int* typeCounts, i
     }
 }
 
+/* Counts the type 6 and type 8 records first to last (last -1: up to the end) for name, with
+   their sizes. */
 void igEventTracker::vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8) {
     int i = 0;
     int offset = 0;
@@ -14730,6 +14746,8 @@ void igEventTracker::vfunc7C(int first, int last, const char* name, int* count6,
     } while (i < last && offset != -1);
 }
 
+/* Finds the record whose hash key is value in the hash index (linear probing from its bucket)
+   and returns its byte offset; -1 when absent. */
 int igEventTracker::vfunc74(int value) {
     int bucket = vfuncB8(value);
     int offset;
@@ -14753,6 +14771,8 @@ int igEventTracker::vfunc74(int value) {
     return -1;
 }
 
+/* Returns the byte offset of the record after the one at index (type, length byte, then length
+   bytes), or -1 at the end or for a bad record. */
 int igEventTracker::vfunc80(int index) {
     igCharListNoClean* records = _eventRecords;
     int count = records->_count;
@@ -14774,6 +14794,8 @@ int igEventTracker::vfunc80(int index) {
     return index;
 }
 
+/* Counts the live records in the hash index under the lock: those that are not frees (type 3)
+   and not of types 2, 7 or 8. */
 int igEventTracker::vfunc84() {
     igSemaphoreLock lock(_lock);
     int i;
@@ -14792,6 +14814,8 @@ int igEventTracker::vfunc84() {
     return live;
 }
 
+/* Iterator over the live records of slot 0x84's count: from hash bucket *index on, returns the
+   byte offset of the next one and moves *index past it; -1 at the end. */
 int igEventTracker::vfunc88(int* index) {
     igSemaphoreLock lock(_lock);
     int offset;
@@ -14812,6 +14836,9 @@ int igEventTracker::vfunc88(int* index) {
 
 extern "C" char D_00429D10[];
 
+/* Marks freed, under the lock, every tracked record whose call stack passes through a function
+   whose symbol contains name (up to the stop symbol D_00429D10): a type 3 copy of it goes
+   through slot 0x60. Needs the call stack tracer's symbols. */
 void igEventTracker::vfunc8C(const char* name) {
     igSemaphoreLock lock(_lock);
     int i;
@@ -14845,6 +14872,7 @@ void igEventTracker::vfunc8C(const char* name) {
     }
 }
 
+/* Returns the hash bucket of a key: the key modulo the hash index size (0 for an empty index). */
 unsigned int igEventTracker::vfuncB8(unsigned int hash) {
     if (_hashIndex->_count) {
         return hash % _hashIndex->_count;
@@ -14852,8 +14880,11 @@ unsigned int igEventTracker::vfuncB8(unsigned int hash) {
     return 0;
 }
 
+/* Enters a record's byte offset into the hash index under its key. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncBC__14igEventTrackerFii);
 
+/* Resizes the tracker: the record capacity and a hash index of size buckets, all emptied
+   (D_003F0280), then every keyed record already in the buffer is entered again. */
 void igEventTracker::vfuncC0(int size) {
     ig_event_tracker_set_capacity(this, size);
     _hashIndex->setCapacity(size, 4);
@@ -14879,6 +14910,7 @@ void igEventTracker::vfuncC0(int size) {
     }
 }
 
+/* Formats an event record as text into a buffer of the given size. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__14igEventTrackerFP13igEventRecordPci);
 
 extern "C" const char* func_00144400(igEventTracker* tracker, int type) {
@@ -14931,6 +14963,9 @@ extern "C" const char* func_00144540(igEventTracker* tracker, int code) {
     return 0;
 }
 
+/* Formats a code address into buffer: looks up its symbol, line and file (slot 0x98) and hands
+   them to the call stack tracer's slot 0x68 with name as the format; returns the lookup's
+   result. */
 igResult igEventTracker::vfunc94(unsigned int key, char* name, char* buffer, int size) {
     char symbol[0x100];
     char file[0x100];
@@ -14968,6 +15003,8 @@ igResult igEventTracker::vfunc98(unsigned int key, char* symbol, int symbolSize,
     return result;
 }
 
+/* Prints the record at a byte offset: formats it through slot 0x90, then prints the text under
+   the lock in 128-byte pieces. */
 void igEventTracker::vfunc9C(int offset) {
     igEventRecord record;
     if (vfunc64(offset, &record) != D_0042B270) {
@@ -14987,6 +15024,7 @@ void igEventTracker::vfunc9C(int offset) {
     }
 }
 
+/* Prints every record in the buffer, in order. */
 void igEventTracker::vfuncA0() {
     int i;
     for (i = 0; i != -1; i = vfunc80(i)) {
@@ -14994,6 +15032,7 @@ void igEventTracker::vfuncA0() {
     }
 }
 
+/* Prints every live record of the hash index (not frees, not types 2, 7 or 8). */
 void igEventTracker::vfuncA4() {
     int i;
     int count = _hashIndex->_count;
@@ -15010,6 +15049,8 @@ void igEventTracker::vfuncA4() {
 }
 
 extern "C" const char* D_003F0038;
+/* Saves the tracker to an IGB file of that name, with tracking paused (flag 2) meanwhile; slot
+   0xAC runs first unless flag 4 is set. Returns the write's result. */
 igResult igEventTracker::vfuncA8(const char* name) {
     bool locked = isFlagSet(2);
     igResult result;
@@ -15054,10 +15095,12 @@ void igEventTracker::vfuncAC() {
     }
 }
 
+/* Calls the call stack tracer's slot 0x6C. */
 void igEventTracker::vfuncB0() {
     _callStackTracer->vfunc6C();
 }
 
+/* Calls the call stack tracer's slot 0x70. */
 void igEventTracker::vfuncB4() {
     _callStackTracer->vfunc70();
 }
