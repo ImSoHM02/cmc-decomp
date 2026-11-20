@@ -88,7 +88,8 @@ typedef struct UnkCellPos {
 
 extern "C" BoardCell *func_00328E70(Board *board, UnkWorldPos pos);
 
-/* An effect: particle pages, a blend amount and the scene object drawn with (0x4034 bytes). */
+/* An effect: particle pages, a blend amount and the scene object drawn with (0x403C bytes:
+ * func_00324990 allocates that and writes bytes 0x4034-0x4037). */
 struct UnkEffect {
     /* 0x0000 */ char pad0000[0xC];
     /* 0x000C */ igObject *refC;
@@ -107,9 +108,9 @@ struct UnkEffect {
     UnkEffect(s32 arg); /* 0x323E30 */
 };
 
-/* The effects list (D_00486520): a value at 0x00, then 16 slots. */
+/* The effects list (D_00486520): the current stage entry, then 16 slots. */
 typedef struct UnkEffectList {
-    /* 0x00 */ s32 unk00;
+    /* 0x00 */ s32 entry; /* the stage entry new effects take as their id (func_00324990) */
     /* 0x04 */ UnkEffect *effects[16];
 } UnkEffectList;
 
@@ -281,7 +282,7 @@ UnkEffect *func_00323F90(UnkEffect *effect, s32 flags) {
  * g_frame_time, so it is likely a per-frame step. The body is not read in detail yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_003240D0);
 
-/* Clears an effects list: the value at 0x00 and its 16 slots. */
+/* Clears an effects list: the entry at 0x00 and its 16 slots. */
 void func_003247E0(void *p) {
     memset(p, 0, 0x44);
 }
@@ -337,6 +338,10 @@ void func_00324920(UnkEffectList *list) {
     }
 }
 
+/* The node_visit_tree callback of func_00324DA0: for a scene node whose name has one of two
+ * three-letter prefixes it makes an effect in the first free slot of D_00486520 (once, keeping
+ * the slot in *arg), stores bytes read from hex digit pairs of the name at 0x4034-0x4037, gives
+ * it an igTransformRecorder and wraps the node's children (group_wrap_children); m2c draft only. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00324990);
 
 #ifdef NON_MATCHING
@@ -346,7 +351,7 @@ extern "C" void func_00324DA0(UnkEffectList *list, s32 entry, s32 value) {
     s32 arg = -1;
     s32 i;
 
-    list->unk00 = entry;
+    list->entry = entry;
     node_visit_tree(g_stage->entries[entry]->unkC0, NULL, func_00324990, &arg);
     for (i = 0; i < 16; i++) {
         UnkEffect *effect = list->effects[i];
