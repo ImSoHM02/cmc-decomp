@@ -3,7 +3,9 @@
    the memory pools (arena, malloc, stack, alias) with the pool table, memory dictionary and
    event tracker, directories and their entries, the IGB file reader and writer, files and
    media (memory, media and PS2 fio files, the IOP media), strings and string tables, threads,
-   semaphores, queues and timers, the registry and the ark core that starts it all.
+   semaphores, queues and timers, the registry and the ark core that starts it all. Also the
+   debug lookup tables (call stacks, locations, symbols read from the ELF file through
+   igProgramFile), the call-stack tracer, the driver database and the context extensions.
    Handbook 2.1, 2.8, 2.11 and 2.12. */
 #include "common.h"
 #include <ctype.h>
@@ -1263,6 +1265,8 @@ extern "C" void func_001183F0() {
     }
 }
 
+/* Registers igUnsignedCharArrayMetaField when needed and returns a new field of that class from
+   pool. */
 extern "C" igMetaField* ig_unsigned_char_array_meta_field_instantiate_from_pool(igMemoryPool* pool) {
     igUnsignedCharArrayMetaField::registerClass();
     return (igMetaField*)func_0015D620(igUnsignedCharArrayMetaField::_Meta, pool);
@@ -1456,10 +1460,13 @@ igMetaObject* igPsx2ThreadManager::getClassMeta() {
     return _Meta;
 }
 
+/* Thread module start: creates the thread manager D_00470B30 with a master thread
+   (func_0016DAA0). */
 extern "C" void func_00118D00() {
     func_0016DAA0();
 }
 
+/* Thread module end: removes the master thread and releases the thread manager (func_0016DB50). */
 extern "C" void func_00118D10() {
     func_0016DB50();
 }
@@ -1470,6 +1477,7 @@ extern "C" char D_004264F8[];
 extern "C" const char* D_003ED860[];
 extern "C" int D_003ED880[];
 
+/* Returns the meta enum of igThread's _priority field, building it on first use (six values). */
 extern "C" igMetaEnum* func_00118D20() {
     if (!D_0046F430) {
         D_0046F430 = func_0015BF90(D_004264F8, D_003ED860, D_003ED880, 6);
@@ -1482,6 +1490,7 @@ extern "C" char D_00426528[];
 extern "C" const char* D_003ED898[];
 extern "C" int D_003ED8A0[];
 
+/* Returns the meta enum of igThread's _state field, building it on first use (two values). */
 extern "C" igMetaEnum* func_00118D80() {
     if (!D_0046F438) {
         D_0046F438 = func_0015BF90(D_00426528, D_003ED898, D_003ED8A0, 2);
@@ -1494,6 +1503,7 @@ extern "C" char D_00426550[];
 extern "C" const char* D_003ED8A8[];
 extern "C" int D_003ED8B8[];
 
+/* Returns the meta enum of igThread's _scope field, building it on first use (three values). */
 extern "C" igMetaEnum* func_00118DE0() {
     if (!D_0046F440) {
         D_0046F440 = func_0015BF90(D_00426550, D_003ED8A8, D_003ED8B8, 3);
@@ -1506,6 +1516,7 @@ extern "C" char D_00426568[];
 extern "C" const char* D_003ED8C8[];
 extern "C" int D_003ED8D0[];
 
+/* Returns the meta enum of igThread's _type field, building it on first use (two values). */
 extern "C" igMetaEnum* func_00118E40() {
     if (!D_0046F448) {
         D_0046F448 = func_0015BF90(D_00426568, D_003ED8C8, D_003ED8D0, 2);
@@ -2952,6 +2963,7 @@ extern "C" void func_0011DB70() {
     }
 }
 
+/* Registers igQueue when needed and returns a new queue from pool. */
 extern "C" igQueue* ig_queue_instantiate_from_pool(igMemoryPool* pool) {
     igQueue::registerClass();
     return (igQueue*)func_0015D620(igQueue::_Meta, pool);
@@ -3135,6 +3147,8 @@ extern "C" char D_00426C18[];
 extern "C" const char* D_003EDE98[];
 extern "C" int D_003EDEA8[];
 
+/* Returns the meta enum of igPluginRepository's _locationType field, building it on first use
+   (three values). */
 extern "C" igMetaEnum* func_0011E5D0() {
     if (!D_0046F758) {
         D_0046F758 = func_0015BF90(D_00426C18, D_003EDE98, D_003EDEA8, 3);
@@ -3461,6 +3475,8 @@ void igObjectList::registerClass() {
     func_0015E780(ig_object_list_ark_register);
 }
 
+/* Registers igObjectList with the meta system as a child of igDataList (no abstract proxy) and
+   returns the registration. */
 igObjectRef ig_object_list_ark_register() {
     func_001169E0();
     igObjectRef list = func_0015E830(false, &igObjectList::_Meta, igDataList::arkRegister,
@@ -3885,6 +3901,8 @@ extern "C" char D_00426FC0[];
 extern "C" const char* D_003EE1E0[];
 extern "C" int D_003EE1F0[];
 
+/* Returns the meta enum of igMemoryRefMetaField's _resetMethod field, building it on first use
+   (four values). */
 extern "C" igMetaEnum* func_00120B30() {
     if (!D_0046F918) {
         D_0046F918 = func_0015BF90(D_00426FC0, D_003EE1E0, D_003EE1F0, 4);
@@ -4525,10 +4543,12 @@ igMetaObject* igFile::getClassMeta() {
     return _Meta;
 }
 
+/* Memory-file module start: creates the memory-file list D_00470A88 (func_00151AD0). */
 extern "C" void func_00122B70() {
     func_00151AD0();
 }
 
+/* Memory-file module end: releases the memory-file list (func_00151B00). */
 extern "C" void func_00122B80() {
     func_00151B00();
 }
@@ -4927,10 +4947,12 @@ igMetaObject* igPsx2Media::getClassMeta() {
     return _Meta;
 }
 
+/* Media module start: creates the media list D_00470A80 (func_0014DED0). */
 extern "C" void func_00123E70() {
     func_0014DED0();
 }
 
+/* Media module end: forgets the default media and the media list (func_0014DF50). */
 extern "C" void func_00123E80() {
     func_0014DF50();
 }
@@ -5879,6 +5901,7 @@ void igIGBFile::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* IGB module start: reads the IGB file's registry setting (func_00149B60). */
 extern "C" void func_00126CE0() {
     func_00149B60();
 }
@@ -5946,6 +5969,7 @@ igMetaObject* igPsx2Folder::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igFloatMetaField when needed and returns a new field of that class from pool. */
 extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool) {
     igFloatMetaField::registerClass();
     return (igMetaField*)func_0015D620(igFloatMetaField::_Meta, pool);
@@ -5999,6 +6023,7 @@ extern "C" void func_00127250() {
     }
 }
 
+/* Registers igFloatArrayMetaField when needed and returns a new field of that class from pool. */
 extern "C" igMetaField* ig_float_array_meta_field_instantiate_from_pool(igMemoryPool* pool) {
     igFloatArrayMetaField::registerClass();
     return (igMetaField*)func_0015D620(igFloatArrayMetaField::_Meta, pool);
@@ -6080,6 +6105,7 @@ extern "C" char D_00427C28[];
 extern "C" const char* D_003EED88[];
 extern "C" int D_003EED98[];
 
+/* Returns the meta enum of igFile's _readMode field, building it on first use (three values). */
 extern "C" igMetaEnum* func_00127670() {
     if (!D_0046FF48) {
         D_0046FF48 = func_0015BF90(D_00427C28, D_003EED88, D_003EED98, 3);
@@ -6092,6 +6118,7 @@ extern "C" char D_00427CC8[];
 extern "C" const char* D_003EEDB0[];
 extern "C" int D_003EEDE0[];
 
+/* Returns the meta enum of igFile's _openMode field, building it on first use (nine values). */
 extern "C" igMetaEnum* func_001276D0() {
     if (!D_0046FF50) {
         D_0046FF50 = func_0015BF90(D_00427CC8, D_003EEDB0, D_003EEDE0, 9);
@@ -6631,10 +6658,12 @@ void igErrorHandler::arkRegisterFields() {
     func_0015E080(func_00128E20);
 }
 
+/* Error handler module start: creates the error handler (func_0013FB70). */
 extern "C" void func_00128E10() {
     func_0013FB70();
 }
 
+/* Error handler module end: releases the error handler for good (func_0013FB80). */
 extern "C" void func_00128E20() {
     func_0013FB80();
 }
@@ -6807,6 +6836,8 @@ extern "C" char D_004284A0[];
 extern "C" const char* D_003EF210[];
 extern "C" int D_003EF218[];
 
+/* Returns the meta enum of igDriverDatabase's _overrideMode field, building it on first use (two
+   values). */
 extern "C" igMetaEnum* func_001295E0() {
     if (!D_00470168) {
         D_00470168 = func_0015BF90(D_004284A0, D_003EF210, D_003EF218, 2);
@@ -7245,6 +7276,7 @@ void igDirectory::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Directory entry module start: registers the directory entry classes (func_0013AFD0). */
 extern "C" void func_0012AA20() {
     func_0013AFD0();
 }
@@ -7254,6 +7286,7 @@ extern "C" char D_00428888[];
 extern "C" const char* D_003EF460[];
 extern "C" int D_003EF470[];
 
+/* Returns the meta enum of igDirEntry's _refType field, building it on first use (three values). */
 extern "C" igMetaEnum* func_0012AA30() {
     if (!D_00470288) {
         D_00470288 = func_0015BF90(D_00428888, D_003EF460, D_003EF470, 3);
@@ -7266,6 +7299,8 @@ extern "C" char D_004288A0[];
 extern "C" const char* D_003EF480[];
 extern "C" int D_003EF490[];
 
+/* Returns the meta enum of igDirEntry's _resolveMethod field, building it on first use (three
+   values). */
 extern "C" igMetaEnum* func_0012AA90() {
     if (!D_00470290) {
         D_00470290 = func_0015BF90(D_004288A0, D_003EF480, D_003EF490, 3);
@@ -7408,10 +7443,12 @@ extern "C" void func_0012B0C0() {
     }
 }
 
+/* A dependency value takes 8 bytes (two member fields at offsets 0 and 4). */
 unsigned short igDependencyMetaField::vfunc5C() {
     return 8;
 }
 
+/* Builds the field's two member fields into its field list (func_0012B170). */
 void igDependencyMetaField::vfunc28() {
     func_0012B170(_fieldList);
 }
@@ -7420,6 +7457,8 @@ extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef nam
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" char D_004288F8[];
 extern "C" char D_00428900[];
+/* Builds igDependencyMetaField's member fields: two fields made by func_0011D500 at offsets 0
+   and 4, named D_004288F8 and D_00428900, typed and appended to owner. */
 extern "C" void func_0012B170(igObjectList* owner) {
     igMetaField* field = func_0011D500(func_001523F0());
     ig_meta_field_set_field_name(field, D_004288F8);
@@ -9225,6 +9264,8 @@ extern "C" char D_00428E30[];
 extern "C" const char* D_003EF7F0[];
 extern "C" int D_003EF820[];
 
+/* Returns the meta enum of igArenaMemoryPool's option flags (_poolOptionFlags, nine values),
+   building it on first use. */
 extern "C" igMetaEnum* func_00130A90() {
     if (!D_00470540) {
         D_00470540 = func_0015BF90(D_00428E30, D_003EF7F0, D_003EF820, 9);
@@ -9237,6 +9278,8 @@ extern "C" char D_00428E98[];
 extern "C" const char* D_003EF850[];
 extern "C" int D_003EF860[];
 
+/* Returns the meta enum of igArenaMemoryPool's _messageLevel field (four values), building it on
+   first use. */
 extern "C" igMetaEnum* func_00130AF0() {
     if (!D_00470548) {
         D_00470548 = func_0015BF90(D_00428E98, D_003EF850, D_003EF860, 4);
@@ -9249,6 +9292,8 @@ extern "C" char D_00428F00[];
 extern "C" const char* D_003EF870[];
 extern "C" int D_003EF880[];
 
+/* Returns the meta enum of igArenaMemoryPool's _heapIntegrityCheckLevel field (four values),
+   building it on first use. */
 extern "C" igMetaEnum* func_00130B50() {
     if (!D_00470550) {
         D_00470550 = func_0015BF90(D_00428F00, D_003EF870, D_003EF880, 4);
@@ -9611,6 +9656,8 @@ extern "C" igMetaEnum* D_004706F0;
 extern "C" const char* D_003EFC00[];
 extern "C" int D_003EFC10[];
 
+/* Returns the meta enum of igMallocMemoryPool's _messageLevel field (four values; its name
+   string is the one igArenaMemoryPool's message level enum uses), building it on first use. */
 extern "C" igMetaEnum* func_00131A60() {
     if (!D_004706F0) {
         D_004706F0 = func_0015BF90(D_00428E98, D_003EFC00, D_003EFC10, 4);
@@ -9758,10 +9805,12 @@ extern "C" void func_00132100() {
     }
 }
 
+/* A memory descriptor takes 4 bytes (one member field at offset 0). */
 unsigned short igMemoryDescriptorMetaField::vfunc5C() {
     return 4;
 }
 
+/* Builds the field's member field into its field list (func_001321B0). */
 void igMemoryDescriptorMetaField::vfunc28() {
     func_001321B0(_fieldList);
 }
@@ -9769,6 +9818,8 @@ void igMemoryDescriptorMetaField::vfunc28() {
 extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name);
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" char D_004291F0[];
+/* Builds igMemoryDescriptorMetaField's member field: one field made by func_00117A90 at offset
+   0, named D_004291F0, typed and appended to owner. */
 extern "C" void func_001321B0(igObjectList* owner) {
     igMetaField* field = func_00117A90(func_001523F0());
     ig_meta_field_set_field_name(field, D_004291F0);
@@ -10153,6 +10204,7 @@ igMetaObject* igLongTimer::getStaticMeta() {
     return _Meta;
 }
 
+/* igPsx2LongTimer's hook after registration: starts the PS2 timer (func_001895A0). */
 extern "C" void func_00133540() {
     func_001895A0();
 }
@@ -10301,6 +10353,7 @@ void igPsx2File::arkRegisterFields() {
     _Meta->_writeProxy = igFile::getClassMeta;
 }
 
+/* igPsx2File's hook after registration: picks the global device prefix (func_00187EB0). */
 extern "C" void func_00133C00() {
     func_00187EB0();
 }
@@ -10757,19 +10810,23 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
     return func_00134310(this, result);
 }
 
+/* Runs the CodeWarrior runtime's static constructor list (func_001027A0). */
 extern "C" void func_00134C70() {
     func_001027A0();
 }
 
+/* Runs the CodeWarrior runtime's func_00102790 (the counterpart of func_00134C70). */
 extern "C" void func_00134C80() {
     func_00102790();
 }
 
+/* Runs func_00134C70 and then func_00134C80. */
 extern "C" void func_00134C90() {
     func_00134C70();
     func_00134C80();
 }
 
+/* Does nothing; ig_ark_init hands it the two-slot table D_00462520. */
 extern "C" void func_00134CC0(void* table) {
 }
 
@@ -10823,6 +10880,8 @@ extern "C" void ig_ark_shutdown() {
 extern "C" igMetaEnum* D_00470900;
 extern "C" char D_00427ED0[];
 
+/* Returns an empty meta enum named D_00427ED0 (no values), building it on first use; enum fields
+   in other units use it. */
 extern "C" igMetaEnum* func_00134EA0() {
     if (!D_00470900) {
         D_00470900 = func_0015BF90(D_00427ED0, 0, 0, 0);
@@ -10834,6 +10893,8 @@ extern "C" int func_00167CB0(const char* format, ...);
 extern "C" const char D_00429720[];
 extern "C" bool D_0046E814;
 
+/* Checks the caller's Alchemy version against 3000. On a mismatch, when the core is set to fail
+   on version mismatches, asks through func_00167CB0; answer 2 stops further checks. */
 extern "C" void func_00134EF0(igArkCore* core, int version) {
     if (version != 3000 && core->_failOnDllVersionMismatch == 1 && !D_0046E814) {
         int answer = func_00167CB0(D_00429720, 3000, version);
@@ -10893,6 +10954,7 @@ igArkCore::igArkCore() {
     _unknown6C = NULL;
 }
 
+/* Makes a meta object (no pool) into *meta and gives it name. */
 extern "C" void func_00135010(igMetaObject** meta, const char* name) {
     *meta = func_00120590(NULL);
     ig_meta_object_set_name(*meta, name);
@@ -11102,14 +11164,17 @@ extern "C" void func_00135060(igArkCore* core) {
     D_00470AC8->vfuncA4();
 }
 
+/* Returns the int field's type entry D_0046FCC8. */
 igMetaField* igIntMetaField::vfunc54() {
     return D_0046FCC8;
 }
 
+/* Returns the core's first search path string (offset 0x394). */
 extern "C" const char* func_00135570(igArkCore* core) {
     return core->_unknown394.getString();
 }
 
+/* Returns the core's second search path string (offset 0x398). */
 extern "C" const char* func_00135580(igArkCore* core) {
     return core->_unknown398.getString();
 }
@@ -11285,6 +11350,8 @@ igMetaObject* igMediaFile::getStaticMeta() {
 extern "C" void func_0013FE10(igEventTracker* tracker, const char* name);
 extern "C" const char D_00429998[];
 
+/* Sets the core's flag at 0x15 and, with an event tracker, runs its slot 0xB0 and logs event
+   D_00429998. */
 extern "C" void func_00135F90(igArkCore* core) {
     core->_unknown15 = true;
     if (core->_eventTracker) {
@@ -11406,6 +11473,9 @@ extern "C" const char D_004299A0[];
 extern "C" const char D_004299B0[];
 extern "C" void func_001671A0(igRegistry* registry);
 
+/* Ends the core's tracking: runs the event tracker's slot 0xB4 and logs event D_004299A0, then
+   (when the core's flag at 0x71 is set) has the registry pool's event tracker run slot 0xA8 with
+   D_004299B0. */
 extern "C" void func_00136720(igArkCore* core) {
     if (core->_eventTracker) {
         core->_eventTracker->vfuncB4();
@@ -11444,6 +11514,7 @@ extern "C" void func_00136800(igMetaObject* meta) {
     func_0014F3E0(meta);
 }
 
+/* Frees the meta fields start to end - 1 of meta, each field's default value block first. */
 extern "C" void func_00136880(igMetaObject* meta, int start, int end) {
     for (int i = start; i < end; i++) {
         igMetaField* field = (igMetaField*)meta->_metaFields->_data[i];
@@ -11576,12 +11647,15 @@ extern "C" void func_00136910(igArkCore* core) {
     func_00186C90();
 }
 
+/* Appends a meta object to the core's meta object list. */
 extern "C" void func_00136F70(igArkCore* core, igObject* object) {
     func_0014CFB0(core->_metaObjectList, object);
 }
 
 extern "C" igObject* func_0014CD10(__internalObjectList* list, igMetaField* field, const char* value);
 
+/* Finds a meta object by name in the core's meta object list; NULL before the core's pools are
+   ready. */
 extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name) {
     if (core->_poolsReady) {
         return (igMetaObject*)func_0014CD10(core->_metaObjectList, igMetaObject_k_name, name);
@@ -11589,10 +11663,12 @@ extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name) {
     return 0;
 }
 
+/* Appends object to the core's list at 0x24. */
 extern "C" void func_00136FC0(igArkCore* core, igObject* object) {
     func_0014CFB0(core->_unknown24, object);
 }
 
+/* Appends a function to the core's function list at 0x28. */
 extern "C" void func_00136FD0(igArkCore* core, void (*function)()) {
     func_0014CFB0(core->_unknown28, (igObject*)function);
 }
@@ -11615,6 +11691,8 @@ extern "C" void func_00137060(igArkCore* core, void* arg) {
 
 extern "C" char* D_003F0018;
 
+/* Stores a text string in the core at 0x8C (at most 127 characters, empty for NULL); a nonempty
+   one also becomes the global D_003F0018. */
 extern "C" void func_001370E0(igArkCore* core, const char* format) {
     if (format) {
         strncpy(core->_unknown8C, format, 0x7F);
@@ -11629,6 +11707,8 @@ extern "C" void func_001370E0(igArkCore* core, const char* format) {
 
 extern "C" char* D_003F0020;
 
+/* Stores a text string in the core at 0x10C (at most 127 characters, empty for NULL); a nonempty
+   one also becomes the global D_003F0020. */
 extern "C" void func_00137150(igArkCore* core, const char* format) {
     if (format) {
         strncpy(core->_unknown10C, format, 0x7F);
@@ -11643,6 +11723,8 @@ extern "C" void func_00137150(igArkCore* core, const char* format) {
 
 extern "C" char* D_003F0028;
 
+/* Stores a text string in the core at 0x18C (at most 127 characters, empty for NULL); a nonempty
+   one also becomes the global D_003F0028. */
 extern "C" void func_001371C0(igArkCore* core, const char* format) {
     if (format) {
         strncpy(core->_unknown18C, format, 0x7F);
@@ -11655,6 +11737,7 @@ extern "C" void func_001371C0(igArkCore* core, const char* format) {
     }
 }
 
+/* Sets the core's event tracker file name (at most 127 characters; empty for NULL or ""). */
 extern "C" void func_00137230(igArkCore* core, const char* name) {
     if (name && *name) {
         strncpy(core->_eventTrackerFileName, name, 0x7F);
@@ -11664,6 +11747,8 @@ extern "C" void func_00137230(igArkCore* core, const char* name) {
     }
 }
 
+/* Sets the core's system pool event tracker file name (at most 127 characters; empty for NULL or
+   ""). */
 extern "C" void func_00137280(igArkCore* core, const char* name) {
     if (name && *name) {
         strncpy(core->_systemPoolEventTrackerFileName, name, 0x7F);
@@ -11673,6 +11758,7 @@ extern "C" void func_00137280(igArkCore* core, const char* name) {
     }
 }
 
+/* Sets the core's symbols file name (at most 127 characters; empty for NULL). */
 extern "C" void func_001372D0(igArkCore* core, const char* name) {
     if (name) {
         strncpy(core->_symbolsFileName, name, 0x7F);
@@ -11690,6 +11776,8 @@ void igArkCore::operator delete(void* block) {
     free(block);
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igBoolMetaField's slot
+   0xC8). */
 void igBoolArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_004704A8) {
@@ -11698,10 +11786,13 @@ void igBoolArrayMetaField::vfuncC8(void* data, int count) {
     D_004704A8->vfuncC8(data, count * num);
 }
 
+/* The array takes _num bools of 1 byte each. */
 unsigned short igBoolArrayMetaField::vfunc5C() {
     return _num;
 }
 
+/* Gives a bool array field a default value block (slot 0x84 with NULL) and sets each of its _num
+   elements to value. */
 extern "C" void func_001373B0(igBoolArrayMetaField* field, bool value) {
     bool* data;
     int i;
@@ -11747,6 +11838,7 @@ unsigned short igBoolMetaField::vfunc5C() {
     return 1;
 }
 
+/* Sets a bool field's default value (slot 0x84). */
 extern "C" void func_001375E0(igMetaField* field, bool value) {
     field->vfunc84(&value);
 }
@@ -11756,14 +11848,18 @@ int igBoolMetaField::vfunc64() {
     return 1;
 }
 
+/* Sets the number of call-stack words the table reserves when it is set up. */
 extern "C" void ig_call_stack_table_set_capacity(igCallStackTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
+/* Sets the hash index size the table builds when it is set up. */
 extern "C" void ig_call_stack_table_set_hash_capacity(igCallStackTable* table, int hashCapacity) {
     table->_hashCapacity = hashCapacity;
 }
 
+/* Sets igCallStackTable up: reserves _capacity words for the call-stack list when that is at
+   least its count, then builds the hash index at _hashCapacity (slot 0x74). */
 extern "C" void func_00137640(igCallStackTable* table) {
     int capacity = table->_capacity;
     if (capacity >= table->_callStacks->_count) {
@@ -11772,6 +11868,8 @@ extern "C" void func_00137640(igCallStackTable* table) {
     table->vfunc74(table->_hashCapacity);
 }
 
+/* Empties igCallStackTable: frees the call-stack word list and, when there is one, the hash
+   index. */
 extern "C" void func_001376A0(igCallStackTable* table) {
     table->_callStacks->setCount(0, sizeof(unsigned int));
     table->_callStacks->setCapacity(0, sizeof(unsigned int));
@@ -11782,10 +11880,13 @@ extern "C" void func_001376A0(igCallStackTable* table) {
     }
 }
 
+/* Drops every stored call stack (slot 0x58 with a count of 0). */
 extern "C" void func_00137770(igCallStackTable* table) {
     table->vfunc58(0);
 }
 
+/* Returns the number of stored call stacks: the list holds them back to back as zero-terminated
+   address runs, so this counts the zero words. */
 int igCallStackTable::vfunc54() {
     int zeros = 0;
     unsigned int* data = (unsigned int*)_callStacks->_data;
@@ -11798,6 +11899,8 @@ int igCallStackTable::vfunc54() {
     return zeros;
 }
 
+/* Keeps only the first count call stacks by cutting the word list after the count-th terminating
+   zero (0 empties it). Fails when the table holds fewer stacks. */
 igResult igCallStackTable::vfunc58(int count) {
     int i;
     int found;
@@ -11821,6 +11924,8 @@ igResult igCallStackTable::vfunc58(int count) {
     return D_0042B278;
 }
 
+/* Returns the call stack that starts at word index of the list, or NULL when index is out of
+   range or not the start of a stack. */
 unsigned int* igCallStackTable::vfunc5C(int index) {
     if (index < 0 || index >= _callStacks->_count || _callStacks->_data == NULL) {
         return NULL;
@@ -11834,6 +11939,9 @@ unsigned int* igCallStackTable::vfunc5C(int index) {
 
 extern "C" void func_0013A8E0(igDataList* list, int count, const int* items);
 
+/* Appends a zero-terminated call stack to the word list (doubling the list's capacity when it
+   would overflow), enters it in the hash index when there is one, and returns the word index it
+   starts at. */
 #ifdef NON_MATCHING
 int igCallStackTable::vfunc60(unsigned int* stack) {
     int length = 0;
@@ -11856,6 +11964,8 @@ int igCallStackTable::vfunc60(unsigned int* stack) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igCallStackTableFPUi);
 #endif
 
+/* Returns the word index of a call stack equal to stack, adding it first when the table does not
+   hold one yet. */
 int igCallStackTable::vfunc64(unsigned int* stack) {
     int index = vfunc68(stack);
     if (index != -1) {
@@ -11879,6 +11989,8 @@ static inline int compareCallStacks(const unsigned int* a, const unsigned int* b
     return 0;
 }
 
+/* Finds a stored call stack equal to stack and returns its word index, or -1. With a hash index
+   it probes linearly from the stack's hash; without one it walks the stacks in order. */
 int igCallStackTable::vfunc68(unsigned int* stack) {
     if (_hashIndex && _hashIndex->_count != 0) {
         int slot = vfunc6C(stack);
@@ -11924,6 +12036,8 @@ int igCallStackTable::vfunc68(unsigned int* stack) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__16igCallStackTableFPUi);
 #endif
 
+/* Hashes a call stack: the sum of its return addresses modulo the hash index size, or 0 when
+   there is no hash index. */
 unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
     unsigned int hash = 0;
     unsigned int count = _hashIndex ? _hashIndex->_count : 0;
@@ -11937,6 +12051,9 @@ unsigned int igCallStackTable::vfunc6C(unsigned int* stack) {
     return 0;
 }
 
+/* Enters a call stack's word index in the first free hash slot from its hash (linear probing).
+   After probing half the table without room it rebuilds the index at twice the size and returns
+   false. */
 bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
     int i = 0;
     int capacity = _hashIndex->_count;
@@ -11961,6 +12078,8 @@ bool igCallStackTable::vfunc70(unsigned int* stack, int index) {
 }
 
 extern "C" const int D_003EFFF8;
+/* Rebuilds the hash index at hashCapacity slots: creates the int list when missing, fills it
+   with -1 and enters every stored call stack again. A capacity of 0 releases the index. */
 void igCallStackTable::vfunc74(int hashCapacity) {
     ig_call_stack_table_set_hash_capacity(this, hashCapacity);
     if (hashCapacity) {
@@ -11996,12 +12115,15 @@ void igCallStackTable::vfunc74(int hashCapacity) {
     }
 }
 
+/* The base tracer cannot walk the stack: it returns its own list holding one zero word, an empty
+   call stack. */
 unsigned int* igCallStackTracer::vfunc58(int x, int depth) {
     setCount(1, sizeof(unsigned int));
     set(0, D_003F0000);
     return (unsigned int*)_data;
 }
 
+/* True when the core context has a symbol table and that table holds symbols (its slot 0x54). */
 bool igCallStackTracer::vfunc5C() {
     igSymbolTable* table = D_00470908->_symbolTable;
     if (table != NULL && table->vfunc54()) {
@@ -12010,6 +12132,8 @@ bool igCallStackTracer::vfunc5C() {
     return false;
 }
 
+/* Describes one return address as text: looks its symbol, offset and source file up (slot 0x64),
+   then formats them into buffer with the format string name (slot 0x68). */
 #ifdef NON_MATCHING
 igResult igCallStackTracer::vfunc60(unsigned int key, char* name, char* buffer, int size) {
     char symbol[0x100];
@@ -12027,6 +12151,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__17igCallStackTra
 #ifdef NON_MATCHING
 extern "C" const char D_004299F0[];
 
+/* Looks an address up in the core context's symbol table and returns the symbol name, the offset
+   from the symbol's start, the source file and the line (the last argument, printed by format
+   letter l). Without a match it writes the address as hex text in place of the name and zeroes
+   the rest. */
 igResult igCallStackTracer::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igSymbolTable* table = D_00470908->_symbolTable;
     if (table != NULL && table->vfunc54()) {
@@ -12063,6 +12191,11 @@ extern "C" char D_00429A20[];
 extern "C" char* strrchr(const char* s, int c);
 extern "C" char* strncat(char* dst, const char* src, size_t n);
 
+/* Formats one call-stack entry into buffer from a small format language: a = address, s =
+   symbol, o = offset, l = line, f = file name without its folder, p = full path, each optionally
+   followed by a printf format in single quotes; double-quoted text and backslash escapes are
+   copied, other characters pass through. An empty format falls back to the global one, then to a
+   built-in default. */
 igResult igCallStackTracer::vfunc68(unsigned int key, char* symbol, int offset, char* file, int line, char* name, char* buffer, int size) {
     igResult result = D_0042B270;
     char format[0x100];
@@ -12197,12 +12330,16 @@ igResult igCallStackTracer::vfunc68(unsigned int key, char* symbol, int offset, 
     return result;
 }
 
+/* Does nothing in the base tracer. */
 void igCallStackTracer::vfunc6C() {
 }
 
+/* Does nothing in the base tracer. */
 void igCallStackTracer::vfunc70() {
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igCharMetaField's slot
+   0xC8). */
 void igCharArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_00470450) {
@@ -12211,10 +12348,13 @@ void igCharArrayMetaField::vfuncC8(void* data, int count) {
     D_00470450->vfuncC8(data, count * num);
 }
 
+/* The array takes _num chars of 1 byte each. */
 unsigned short igCharArrayMetaField::vfunc5C() {
     return _num;
 }
 
+/* Sets element index of the field's default value block (made first when missing, slot 0x84 with
+   NULL) to value. */
 void igCharArrayMetaField::setDefault(int index, char value) {
     vfunc84(NULL);
     char* data = (char*)_default;
@@ -12243,6 +12383,7 @@ unsigned short igCharMetaField::vfunc5C() {
     return 1;
 }
 
+/* Sets a char field's default value (slot 0x84). */
 extern "C" void func_00138B10(igMetaField* field, char value) {
     field->vfunc84(&value);
 }
@@ -12523,9 +12664,12 @@ igStringRef igCompoundMetaField::vfuncDC(void* value, int arg) {
     return result;
 }
 
+/* The capability query of the base context has an empty body (no return value is set); derived
+   contexts answer it. */
 bool igContext::vfunc54(int capability) {
 }
 
+/* Returns 1 in the base context. */
 int igContext::vfunc58() {
     return 1;
 }
@@ -12564,6 +12708,8 @@ igMetaObject* igContext::getMeta() {
 }
 
 extern "C" void func_00139D80(igContext* context);
+/* Returns the list of known context extensions (one igContextExtInfo per class below
+   igContextExt), building it on first use; NULL when there are none. */
 igContextExtInfoList* igContext::vfunc5C() {
     if (!_pExtList) {
         func_00139D80(this);
@@ -12574,6 +12720,8 @@ igContextExtInfoList* igContext::vfunc5C() {
     return _pExtList;
 }
 
+/* Finds the context extension class with the given name in the context's extension info list
+   (built on first use) and returns its meta object, or NULL. */
 igMetaObject* func_0013A0B0(igContext* context, const char* name) {
     int i;
     bool searching;
@@ -12600,6 +12748,9 @@ igMetaObject* func_0013A0B0(igContext* context, const char* name) {
     return info->_pMeta;
 }
 
+/* Returns the context's instance of the extension class named name. A missing one is created
+   from the context's pool and kept when its slot 0x68 accepts the context, then its slot 0x6C
+   runs; NULL for an unknown name or a refused extension. */
 igContextExt* igContext::vfunc60(const char* name) {
     igMetaObject* meta = func_0013A0B0(this, name);
     if (meta == NULL) {
@@ -12629,6 +12780,7 @@ int igContextExt::vfunc68(igContext* context) {
     return 1;
 }
 
+/* Returns the context's extension instance that is of type meta, or NULL. */
 extern "C" igContextExt* func_0013A2D0(igContext* context, igMetaObject* meta) {
     for (int i = 0; i < context->_pExtInstances->_count; i++) {
         if (ig_object_is_of_type(((igObject**)context->_pExtInstances->_data)[i], meta)) {
@@ -12665,6 +12817,8 @@ extern "C" void func_0013A370(igDataList* list, int capacity, unsigned int eleme
     list->_capacity = capacity;
 }
 
+/* Sets the list's count, growing its capacity first when needed: from at least 4, doubling below
+   1024 elements and adding 1024 at a time above. */
 extern "C" void func_0013A480(igDataList* list, int count, int elementSize) {
     int capacity = list->_capacity;
     capacity = capacity > 4 ? capacity : 4;
@@ -12679,8 +12833,11 @@ extern "C" void func_0013A480(igDataList* list, int count, int elementSize) {
     list->_count = count;
 }
 
+/* Inserts elements of elementSize bytes into the list at an index, growing it (func_0013A480)
+   and moving the tail up (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A500);
 
+/* Appends count elements of elementSize bytes from items to the list, growing it when needed. */
 extern "C" void func_0013A5F0(igDataList* list, int count, const void* items, int elementSize) {
     if (count >= 0 && count != 0) {
         int index = list->_count;
@@ -12694,14 +12851,19 @@ extern "C" void func_0013A5F0(igDataList* list, int count, const void* items, in
     }
 }
 
+/* Removes the element at index from a list of elementSize-byte elements, moving the tail down
+   (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A690);
 
+/* Appends one 4-byte value to the list. */
 extern "C" void func_0013A710(igDataList* list, int value) {
     int index = list->_count;
     func_0013A480(list, index + 1, sizeof(int));
     ((int*)list->_data)[index] = value;
 }
 
+/* Searches a list of 4-byte elements from index start for the first one compare finds equal to
+   arg (returns 0); returns its index or -1. */
 extern "C" int func_0013A770(igDataList* list, void* arg, int (*compare)(void*, void*), int start) {
     int count = list->_count;
     int* item = (int*)list->_data + start;
@@ -12713,8 +12875,11 @@ extern "C" int func_0013A770(igDataList* list, void* arg, int (*compare)(void*, 
     return -1;
 }
 
+/* Inserts 4-byte elements into the list at an index, growing it and moving the tail up (still
+   assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A800);
 
+/* Appends count 4-byte elements from items to the list, growing it when needed. */
 extern "C" void func_0013A8E0(igDataList* list, int count, const int* items) {
     if (count >= 0 && count != 0) {
         int index = list->_count;
@@ -12728,8 +12893,11 @@ extern "C" void func_0013A8E0(igDataList* list, int count, const int* items) {
     }
 }
 
+/* Removes count 4-byte elements starting at index (nothing when the range does not fit the
+   list), moving the tail down (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013A970);
 
+/* Removes the 4-byte element at index, moving the tail down; an index out of range does nothing. */
 extern "C" void func_0013AA20(igDataList* list, int index) {
     int count = list->_count;
     if (count <= 0 || index < 0 || index >= count) {
@@ -12742,6 +12910,8 @@ extern "C" void func_0013AA20(igDataList* list, int index) {
     list->_count--;
 }
 
+/* Binary search of a sorted list of 4-byte elements: compare(element, key) below 0 searches the
+   upper half, above 0 the lower one. Returns the index of the match, or -1 (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013AAA0);
 
 /* Binary search of a sorted list of 4-byte items for key: the index of a match, else the index
@@ -12808,6 +12978,7 @@ extern "C" void func_0013AC80(igDataList* list, int (*compare)(const void*, cons
     func_00160D80(list, temp);
 }
 
+/* Appends a string to the string list (the list takes its own reference). */
 extern "C" void func_0013ADA0(igStringRefList* list, const igStringRef* value) {
     int count = list->_count;
     func_0016C390(list, count + 1);
@@ -12957,10 +13128,13 @@ void igDirectory::vfunc2C() {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B210);
 
+/* Returns the directory entry at index (func_0013B450). */
 extern "C" igDirEntry* func_0013B310(igDirectory* dir, int index) {
     return func_0013B450(dir, index);
 }
 
+/* Returns the object or memory that entry index refers to: from the separate reference list when
+   the directory has one, else the entry's own _ref. */
 extern "C" void* func_0013B320(igDirectory* directory, int index) {
     if (directory->_refList) {
         return ((void**)directory->_refList->_data)[index];
@@ -12970,6 +13144,8 @@ extern "C" void* func_0013B320(igDirectory* directory, int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B360);
 
+/* Returns directory entry index. When the directory keeps its references in a separate list, the
+   entry first takes its reference from that list and its index. */
 extern "C" igDirEntry* func_0013B450(igDirectory* dir, int index) {
     if (dir->_refList) {
         igDirEntry* entry = ((igDirEntry**)dir->_data)[index];
@@ -13298,6 +13474,8 @@ extern "C" int func_0013C590(igDirectory* directory) {
     return directory->_infoList->_count;
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igDoubleMetaField's
+   slot 0xC8). */
 void igDoubleArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_004701E0) {
@@ -13306,6 +13484,7 @@ void igDoubleArrayMetaField::vfuncC8(void* data, int count) {
     D_004701E0->vfuncC8(data, count * num);
 }
 
+/* The array takes _num elements of 8 bytes each. */
 unsigned short igDoubleArrayMetaField::vfunc5C() {
     return _num * 8;
 }
@@ -13326,6 +13505,7 @@ unsigned short igDoubleMetaField::vfunc5C() {
     return 8;
 }
 
+/* Sets a double field's default value (slot 0x84). */
 extern "C" void func_0013C700(igMetaField* field, double value) {
     field->vfunc84(&value);
 }
@@ -13362,12 +13542,14 @@ void igDriverDatabase::vfunc2C() {
 
 extern "C" void func_0016ACE0(igStringObj* string, const char* value);
 
+/* Sets the driver database's current property index to value. */
 extern "C" void func_0013C8F0(igDriverDatabase* database, int index, const char* value) {
     func_0016ACE0(((igStringObj**)database->_currentProperties->_data)[index], value);
 }
 
 extern "C" const char* D_003F0408;
 
+/* Returns the driver database's current property index as text (D_003F0408 when unset). */
 extern "C" const char* func_0013C910(igDriverDatabase* database, int index) {
     const char* string = ((igStringObj**)database->_currentProperties->_data)[index]->_buffer;
     if (!string) {
@@ -13402,6 +13584,7 @@ extern "C" const char* func_0013CEF0(igDriverDatabase* database, int section, co
     return NULL;
 }
 
+/* Returns the string at index of the string list. */
 extern "C" igStringRef func_0013D210(igStringRefList* list, int index) {
     return ((igStringRef*)list->_data)[index];
 }
@@ -13434,6 +13617,8 @@ extern "C" void func_0013D250(igDriverDatabase* database, igContextList* list) {
     }
 }
 
+/* Does nothing in the base context; derived contexts read their settings from the driver
+   database. */
 void igContext::vfunc64(igDriverDatabase* database) {
 }
 
@@ -13478,6 +13663,8 @@ extern "C" bool func_0013D410(igDriverDatabase* database, const char* fileName, 
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013D960);
 
+/* Loads the driver database from text already in memory: records name as the database file name
+   and parses the text (func_0013DE50). False for NULL text. */
 extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char* name) {
     if (!text) {
         return false;
@@ -13489,10 +13676,13 @@ extern "C" bool func_0013D9E0(igDriverDatabase* database, char* text, const char
 
 extern "C" void func_0016AD40(igStringObj* string);
 
+/* Clears the driver database's raw text. */
 extern "C" void func_0013DA40(igDriverDatabase* database) {
     func_0016AD40(database->_rawDatabase);
 }
 
+/* Parses the driver database's raw text from line 1 into a new list of entries, one
+   func_0013E110 call per entry until none is left. */
 extern "C" igDataList* func_0013DA50(igDriverDatabase* database) {
     void* item;
     igDataList* list = igDataList::instantiateFromPool(func_00160E30(database));
@@ -13552,6 +13742,7 @@ extern "C" bool func_0013DC60(igDriverDatabase* database, igRegistry* registry, 
     return done;
 }
 
+/* Returns 1 and does nothing else. */
 extern "C" int func_0013DD80(igDriverDatabase* database, igRegistry* registry, int section, int a) {
     return 1;
 }
@@ -13560,16 +13751,19 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DD90);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013DE50);
 
+/* Sets string to the fixed text D_00429AF0; returns 1. */
 extern "C" int func_0013DF00(igStringObj* string) {
     func_0016ACE0(string, D_00429AF0);
     return 1;
 }
 
+/* Sets string to the fixed text D_00429AF8; returns 1. */
 extern "C" int func_0013DF30(igStringObj* string) {
     func_0016ACE0(string, D_00429AF8);
     return 1;
 }
 
+/* Sets string to the fixed text D_00429AF0, as func_0013DF00 does; returns 1. */
 extern "C" int func_0013DF60(igStringObj* string) {
     func_0016ACE0(string, D_00429AF0);
     return 1;
@@ -13781,6 +13975,8 @@ extern "C" int func_0013E5B0(igDriverDatabase* database, igStringObj* name, igRe
     return func_00165E70(registry, text == NULL ? D_003F0408 : text, 1);
 }
 
+/* Skips white space at the database's parse position, counting the newlines it passes in
+   _currentLine. */
 extern "C" void func_0013E740(igDriverDatabase* database) {
     char c;
     while (isspace(c = *database->_dbIndex)) {
@@ -13791,12 +13987,15 @@ extern "C" void func_0013E740(igDriverDatabase* database) {
     }
 }
 
+/* Cuts trailing white space off text. */
 extern "C" void func_0013E7A0(igDriverDatabase* database, char* text) {
     for (int i = strlen(text) - 1; i >= 0 && isspace(text[i]); i--) {
         text[i] = 0;
     }
 }
 
+/* Reads one word at the parse position (after white space) into a new string object; false when
+   there is none. */
 extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string) {
     char buffer[0x1000];
     bool result = false;
@@ -13810,6 +14009,8 @@ extern "C" bool func_0013E800(igDriverDatabase* database, igStringObj** string) 
     return result;
 }
 
+/* Reads the rest of the value at the parse position (scan format D_00429B58), trims trailing
+   white space and returns it as a new string object; false when there is none. */
 extern "C" bool func_0013E8A0(igDriverDatabase* database, igStringObj** string) {
     char buffer[0x1000];
     bool result = false;
@@ -13824,6 +14025,8 @@ extern "C" bool func_0013E8A0(igDriverDatabase* database, igStringObj** string) 
     return result;
 }
 
+/* Reads a word at the parse position and matches it against the three names in D_00429AB0,
+   storing the matching index in *mode; false when none matches. */
 extern "C" bool func_0013E950(igDriverDatabase* database, int* mode) {
     char buffer[0x1000];
     bool result = false;
@@ -13845,6 +14048,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013EA10);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013ED10);
 
+/* Reads a parenthesised word at the parse position: an opening '(' , the word (func_0013E800),
+   and one more character taken as the closing parenthesis. */
 extern "C" bool func_0013EED0(igDriverDatabase* database, igStringObj** string) {
     func_0013E740(database);
     if (*database->_dbIndex != '(') {
@@ -13859,6 +14064,7 @@ extern "C" bool func_0013EED0(igDriverDatabase* database, igStringObj** string) 
     return true;
 }
 
+/* Maps a section kind to a value type: 8 and 10 give 1, 11 gives 2, 12 gives 3, others 0. */
 extern "C" int func_0013EF60(igDriverDatabase* database, int section) {
     switch (section) {
     case 8:
@@ -13947,6 +14153,8 @@ extern "C" bool func_0013F270(void* unused, const char* name, int mode, const ch
     return 0;
 }
 
+/* Compares two ints with a driver database operator: 0 equal, 1 greater or equal, 2 not equal;
+   other operators give false. */
 extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
     switch (op) {
     case 0:
@@ -13959,6 +14167,8 @@ extern "C" bool func_0013F310(void* owner, int a, int op, int b) {
     return false;
 }
 
+/* Compares two floats with a driver database operator: 0 equal, 1 greater or equal, 2 not equal;
+   other operators give false. */
 extern "C" bool func_0013F360(void* owner, float a, int op, float b) {
     switch (op) {
     case 0:
@@ -13971,6 +14181,8 @@ extern "C" bool func_0013F360(void* owner, float a, int op, float b) {
     return false;
 }
 
+/* Compares two bools with a driver database operator: 0 equal, 2 not equal; greater or equal (1)
+   and other operators give false. */
 extern "C" bool func_0013F3E0(void* owner, bool a, int op, bool b) {
     switch (op) {
     case 0:
@@ -13995,6 +14207,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __ct__23igDriverDatabaseS
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", __dt__23igDriverDatabaseSectionFv);
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igEnumMetaField's slot
+   0xC8). */
 void igEnumArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_00470140) {
@@ -14003,10 +14217,13 @@ void igEnumArrayMetaField::vfuncC8(void* data, int count) {
     D_00470140->vfuncC8(data, count * num);
 }
 
+/* The array takes _num elements of 4 bytes each. */
 unsigned short igEnumArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* Gives an enum array field a default value block (slot 0x84 with NULL) and sets each of its
+   _num elements to value. */
 extern "C" void func_0013F980(igEnumArrayMetaField* field, int value) {
     int* data;
     int i;
@@ -14018,6 +14235,7 @@ extern "C" void func_0013F980(igEnumArrayMetaField* field, int value) {
     }
 }
 
+/* Sets an enum field's default value (slot 0x84). */
 extern "C" void func_0013F9F0(igMetaField* field, int* value) {
     field->vfunc84(value);
 }
@@ -14039,6 +14257,7 @@ int igEnumMetaField::vfuncD8(void* value, const char* string, int arg) {
     return count;
 }
 
+/* Turns an enum value into the name the field's meta enum gives it. */
 igStringRef igEnumMetaField::vfuncDC(void* value, int arg) {
     return func_0015BE60(_getMetaEnumFunction(), *(int*)value);
 }
@@ -14047,18 +14266,23 @@ igEnumMetaField::igEnumMetaField(igMetaObject* meta, int flag) : igMetaField(met
     _size = 4;
 }
 
+/* An enum value takes 4 bytes. */
 unsigned short igEnumMetaField::vfunc5C() {
     return 4;
 }
 
+/* Enum values are 4-byte aligned. */
 int igEnumMetaField::vfunc64() {
     return 4;
 }
 
+/* Creates the error handler singleton (func_0013FBE0). */
 extern "C" void func_0013FB70() {
     func_0013FBE0();
 }
 
+/* Releases the error handler singleton D_00470938 and sets D_0046E818 so that it is not made
+   again. */
 extern "C" void func_0013FB80() {
     if (D_00470938) {
         igObjectRef::release(D_00470938);
@@ -14067,6 +14291,8 @@ extern "C" void func_0013FB80() {
     D_0046E818 = true;
 }
 
+/* Returns the error handler singleton D_00470938, creating it on first use once igErrorHandler
+   is registered and unless it was shut down. */
 extern "C" igErrorHandler* func_0013FBE0() {
     if (!D_00470938 && igErrorHandler::_Meta && !D_0046E818) {
         D_00470938 = igErrorHandler::instantiateFromPool(NULL);
@@ -14074,6 +14300,7 @@ extern "C" igErrorHandler* func_0013FBE0() {
     return D_00470938;
 }
 
+/* Does nothing. */
 extern "C" void func_0013FC40() {
 }
 
@@ -14094,10 +14321,13 @@ extern "C" void func_0013FC50(igEventTracker* tracker, int enable) {
     }
 }
 
+/* Sets the tracker's _capacity field. */
 extern "C" void ig_event_tracker_set_capacity(igEventTracker* tracker, int capacity) {
     tracker->_capacity = capacity;
 }
 
+/* Returns the tracker's _count field; the pool code logs through the tracker only when it is
+   nonzero. */
 extern "C" int ig_event_tracker_get_count(igEventTracker* tracker) {
     return tracker->_count;
 }
@@ -14964,6 +15194,8 @@ void igEventTracker::vfuncC0(int size) {
 /* Formats an event record as text into a buffer of the given size. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc90__14igEventTrackerFP13igEventRecordPci);
 
+/* Returns the format string the tracker keeps for event type (0-31) in its name table, or NULL
+   when there is none. */
 extern "C" const char* func_00144400(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 32) {
         int offset = tracker->_eventFormatOffsets[type];
@@ -14974,6 +15206,7 @@ extern "C" const char* func_00144400(igEventTracker* tracker, int type) {
     return 0;
 }
 
+/* Returns the name of event type (0-31) from the tracker's name table, or NULL. */
 extern "C" const char* func_00144450(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 32) {
         int offset = tracker->_eventTypeNameOffsets[type];
@@ -14984,6 +15217,7 @@ extern "C" const char* func_00144450(igEventTracker* tracker, int type) {
     return 0;
 }
 
+/* Returns the name of marker type (0-31) from the tracker's name table, or NULL. */
 extern "C" const char* func_001444A0(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 32) {
         int offset = tracker->_markerTypeNameOffsets[type];
@@ -14994,6 +15228,7 @@ extern "C" const char* func_001444A0(igEventTracker* tracker, int type) {
     return 0;
 }
 
+/* Returns the name of notification type (0-15) from the tracker's name table, or NULL. */
 extern "C" const char* func_001444F0(igEventTracker* tracker, int type) {
     if (type >= 0 && type < 16) {
         int offset = tracker->_notificationTypeNameOffsets[type];
@@ -15004,6 +15239,7 @@ extern "C" const char* func_001444F0(igEventTracker* tracker, int type) {
     return 0;
 }
 
+/* Returns the name of notification code (0-63) from the tracker's name table, or NULL. */
 extern "C" const char* func_00144540(igEventTracker* tracker, int code) {
     if (code >= 0 && code < 64) {
         int offset = tracker->_notificationCodeNameOffsets[code];
@@ -15244,10 +15480,13 @@ igEventRecord::igEventRecord(int markerId, int x18, const char* x1C, const char*
 igEventRecord::~igEventRecord() {
 }
 
+/* Clears an event record (0x90 bytes). */
 extern "C" void func_00145170(void* block) {
     memset(block, 0, 0x90);
 }
 
+/* Returns the number of arguments an event record holds: the first of its 16 two-bit argument
+   types that is 0 (none); 0 when all 16 are used. */
 extern "C" int func_00145180(igEventRecord* record) {
     for (int i = 0; i < 16; i++) {
         if ((record->_argTypes & (3 << (i * 2))) == 0) {
@@ -15257,6 +15496,7 @@ extern "C" int func_00145180(igEventRecord* record) {
     return 0;
 }
 
+/* Returns the type of argument i of an event record (0 none, 1 and 2 integers, 3 string). */
 extern "C" int func_001451D0(igEventRecord* record, int i) {
     if (i < 16) {
         return (record->_argTypes >> (i * 2)) & 3;
@@ -15264,6 +15504,7 @@ extern "C" int func_001451D0(igEventRecord* record, int i) {
     return 0;
 }
 
+/* Returns argument i of an event record as an integer (-1 past the 16th). */
 extern "C" int func_00145200(igEventRecord* record, int i) {
     if (i < 16) {
         return record->_args[i]._int;
@@ -15271,6 +15512,7 @@ extern "C" int func_00145200(igEventRecord* record, int i) {
     return -1;
 }
 
+/* Stores argument i of an event record as an integer of type 1. */
 extern "C" void func_00145220(igEventRecord* record, int i, int value) {
     if (i < 16) {
         record->_argTypes = (1 << (i * 2)) | (record->_argTypes & ~(3 << (i * 2)));
@@ -15278,6 +15520,7 @@ extern "C" void func_00145220(igEventRecord* record, int i, int value) {
     }
 }
 
+/* Returns argument i of an event record as an integer of type 2 (-1 past the 16th). */
 extern "C" int func_00145270(igEventRecord* record, int i) {
     if (i < 16) {
         return record->_args[i]._int;
@@ -15285,6 +15528,7 @@ extern "C" int func_00145270(igEventRecord* record, int i) {
     return -1;
 }
 
+/* Stores argument i of an event record as an integer of type 2. */
 extern "C" void func_00145290(igEventRecord* record, int i, int value) {
     if (i < 16) {
         record->_argTypes = (2 << (i * 2)) | (record->_argTypes & ~(3 << (i * 2)));
@@ -15292,6 +15536,7 @@ extern "C" void func_00145290(igEventRecord* record, int i, int value) {
     }
 }
 
+/* Returns argument i of an event record as a string (NULL past the 16th). */
 extern "C" const char* func_001452E0(igEventRecord* record, int i) {
     if (i < 16) {
         return record->_args[i]._string;
@@ -15299,6 +15544,7 @@ extern "C" const char* func_001452E0(igEventRecord* record, int i) {
     return NULL;
 }
 
+/* Stores argument i of an event record as a string (type 3). */
 extern "C" void func_00145300(igEventRecord* record, int i, const char* value) {
     if (i < 16) {
         record->_argTypes = (3 << (i * 2)) | (record->_argTypes & ~(3 << (i * 2)));
@@ -15306,6 +15552,7 @@ extern "C" void func_00145300(igEventRecord* record, int i, const char* value) {
     }
 }
 
+/* Copies three consecutive arguments of an event record, from i on, into out. */
 extern "C" void func_00145340(igEventRecord* record, int i, int* out) {
     if (out && i < 16) {
         out[0] = func_00145270(record, i);
@@ -15314,6 +15561,9 @@ extern "C" void func_00145340(igEventRecord* record, int i, int* out) {
     }
 }
 
+/* Resolves the external entry while its file is read: takes the file's base path as the place to
+   look, resolves the entry with the file's user load function (slot 0x9C), reports a failure
+   when nothing was found, and records the object at the entry's index (func_0013B360). */
 void igExternalDirEntry::vfunc6C(igIGBFile* file) {
     _externalFilePath = file->_basePath;
     vfunc9C(file->_userLoadFunction);
@@ -15323,10 +15573,13 @@ void igExternalDirEntry::vfunc6C(igIGBFile* file) {
     func_0013B360(file, _index, (igObject*)_ref);
 }
 
+/* Sets the name of the external directory the entry refers to. */
 extern "C" void ig_external_dir_entry_set_directory_name(igExternalDirEntry* entry, const char* name) {
     entry->_directoryName = name;
 }
 
+/* Makes arg (an igObject) the entry's referenced object, adding a reference to it and releasing
+   the old one. */
 void igExternalDirEntry::setRef(void* arg) {
     igObject* object = (igObject*)arg;
     if (object) {
@@ -15341,6 +15594,9 @@ void igExternalDirEntry::setRef(void* arg) {
 extern "C" void* func_0013C2E0(igObjectList* list, const char* name);
 extern "C" char D_00429E88[];
 extern "C" char D_00429E90[];
+/* Loads the external directory as an IGB file: reads _directoryName, or failing that the same
+   name under the external file path; then takes the object named like the entry, else the one
+   named D_00429E90. True when it found one. */
 bool igExternalDirEntry::vfuncA0(void* load) {
     igRef<igIGBFile> file(igIGBFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
     file->_userLoadFunction = load;
@@ -15397,12 +15653,14 @@ bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
     return false;
 }
 
+/* Runs igDirEntry's slot 0x28, then makes the entry a global object reference. */
 void igExternalDirEntry::vfunc28() {
     igDirEntry::vfunc28();
     _resolveMethod = kGlobal;
     _refType = kObjectRef;
 }
 
+/* Drops the entry's object (setRef(NULL)), then runs igObject's slot 0x2C. */
 void igExternalDirEntry::vfunc2C() {
     setRef(NULL);
     igObject::vfunc2C();
@@ -15427,6 +15685,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145B40);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00145DC0);
 
+/* Sets the file's name. */
 extern "C" void ig_file_set_file_name(igFile* file, const char* name) {
     file->_fileName = name;
 }
@@ -15438,10 +15697,12 @@ void igFile::vfunc98(char c) {
     } while (c != ch && ch != -1);
 }
 
+/* Sets the file's open mode. */
 extern "C" void func_00145F90(igFile* file, igFile::OpenMode mode) {
     file->_openMode = mode;
 }
 
+/* True when path is absolute: it starts with '/' or '\' or holds a ':' (a device or drive). */
 extern "C" bool func_00145FA0(const char* path) {
     if (path == NULL) {
         return false;
@@ -15452,6 +15713,7 @@ extern "C" bool func_00145FA0(const char* path) {
     return strchr(path, ':') != NULL;
 }
 
+/* True when path holds a folder separator ('/' or '\'). */
 extern "C" bool func_00146000(const char* path) {
     if (path == NULL) {
         return false;
@@ -15463,6 +15725,7 @@ extern "C" bool func_00146000(const char* path) {
 }
 
 extern "C" igStringRef** func_00145DC0();
+/* Sets the global default file path that func_00145DC0 keeps; NULL deletes it. */
 extern "C" void func_00146060(const char* path) {
     if (path == NULL) {
         igStringRef* ref = *func_00145DC0();
@@ -15499,6 +15762,7 @@ extern "C" void func_001461B0() {
 }
 
 extern "C" igStringRef** func_00145DC0();
+/* Returns the global default file path that func_00145DC0 keeps. */
 extern "C" const char* func_00146270() {
     return (*func_00145DC0())->_string;
 }
@@ -15511,10 +15775,13 @@ const char* igMediaFile::vfunc9C(const char* name) {
     return name;
 }
 
+/* The array takes _num elements of 4 bytes each. */
 unsigned short igFloatArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igFloatMetaField's
+   slot 0xC8). */
 void igFloatArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046FF28) {
@@ -15539,6 +15806,7 @@ unsigned short igFloatMetaField::vfunc5C() {
     return 4;
 }
 
+/* Sets a float field's default value (slot 0x84). */
 extern "C" void func_001465F0(igMetaField* field, float value) {
     field->vfunc84(&value);
 }
@@ -15557,6 +15825,8 @@ igRef<igStringObj> igFolder::vfunc54(const char* name) {
     return path;
 }
 
+/* Returns the second word of a record header in the IGB file, byte-swapped when the file needs
+   it. */
 extern "C" int func_001466F0(igIGBFile* file, int* header) {
     int value = header[1];
     if (file->_endianSwap) {
@@ -15568,6 +15838,9 @@ extern "C" int func_001466F0(igIGBFile* file, int* header) {
     return value;
 }
 
+/* Opens the IGB file's igFile in mode: reopens the current one without a name, otherwise makes
+   (or replaces) it from the temporary pool with the given name. Fails with neither a name nor a
+   file. */
 extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::OpenMode mode) {
     if (name == NULL && file->_file == NULL) {
         return D_0042B278;
@@ -15589,6 +15862,7 @@ extern "C" igResult func_00146750(igIGBFile* file, const char* name, igFile::Ope
     return file->_file->vfunc54(mode);
 }
 
+/* Closes and drops the IGB file's igFile. */
 extern "C" void func_001469A0(igIGBFile* file) {
     if (file->_file) {
         file->_file->vfunc58();
@@ -15596,6 +15870,8 @@ extern "C" void func_001469A0(igIGBFile* file) {
     }
 }
 
+/* Names the IGB directory after its file when it has no name yet: the file name without its
+   folder. */
 extern "C" void func_00146A20(igIGBFile* file) {
     if (file->_name._string == NULL || strcmp(file->_name._string, D_00427ED0) == 0) {
         char* path = file->_file->_fileName._string;
@@ -15647,6 +15923,8 @@ extern "C" igResult func_00146C40(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Numbers the directory entries in order and runs each one's slot 0x88 (an object entry applies
+   its object's write proxy). */
 extern "C" igResult func_00146D80(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
@@ -15656,6 +15934,8 @@ extern "C" igResult func_00146D80(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Clears the write totals (object and memory counts and buffer sizes) and lets every entry add
+   its share (slot 0x8C). */
 extern "C" igResult func_00146E10(igIGBFile* file) {
     int i;
     file->_objectCount = 0;
@@ -15836,6 +16116,8 @@ extern "C" igResult func_001475F0(igIGBFile* file) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001475F0);
 #endif
 
+/* Builds the external directory buffer for writing: size, version 1, count, each name's length,
+   then the names, byte-swapped when needed. A file without external directories gets none. */
 #ifdef NON_MATCHING
 extern "C" igResult func_00147840(igIGBFile* file) {
     int i;
@@ -15960,6 +16242,8 @@ extern "C" igResult func_00147FA0(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Allocates the object buffer at the size the entries asked for and has every entry write its
+   object into it (slot 0x90). */
 extern "C" igResult func_00148090(igIGBFile* file) {
     int i;
     int count;
@@ -16042,6 +16326,7 @@ extern "C" igResult func_00148290(igIGBFile* file) {
 
 extern "C" void func_001469A0(igIGBFile* file);
 
+/* Closes the file when the IGB file opened it itself. */
 extern "C" igResult func_001484C0(igIGBFile* file) {
     if (file->_autoOpened) {
         func_001469A0(file);
@@ -16071,6 +16356,8 @@ extern "C" igResult func_00148500(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Adds the file's info list to its directory, when it holds anything, and marks that the file
+   has info. */
 extern "C" igResult func_00148600(igIGBFile* file) {
     if (file->_infoList->_count > 0) {
         file->_infoListPlace = func_0013BBF0(file, file->_infoList, NULL, 0);
@@ -16266,6 +16553,8 @@ extern "C" igResult ig_igb_file_read_header(igIGBFile* file) {
 
 extern "C" igResult func_0014C620(igIGBFile* file, int size);
 
+/* Reads the meta-object buffer into the read chunk (grown to fit); fails when the chunk cannot
+   grow or the read comes up short. */
 extern "C" igResult func_00148E60(igIGBFile* file) {
     bool ok;
     if (func_0014C620(file, file->_metaObjectBufferSize) == D_0042B278) {
@@ -16290,6 +16579,8 @@ igMetaObject* igMetaField::getMeta() {
     return _Meta;
 }
 
+/* Keeps the IGB file's folder as its base path: a copy of the file name cut at the last '/' or
+   '\' (empty when there is none). */
 extern "C" igResult func_00149AB0(igIGBFile* file) {
     int i;
     file->_basePath = file->_temporaryMemoryPool->vfuncDC(file->_file->_fileName._string);
@@ -16306,6 +16597,8 @@ extern "C" igResult func_00149AB0(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Reads the IGB file's bool setting D_00429EF0 from section 2 of the core registry into
+   D_0046E820 (default false). */
 extern "C" void func_00149B60() {
     func_001668A0(D_00470908->_registry, 2, D_00429EF0, &D_0046E820, false, 0);
 }
@@ -16433,6 +16726,8 @@ extern "C" igResult func_0014A140(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Makes the read reference list (one slot per entry) and has every entry create its object for
+   the read (slot 0x6C). */
 extern "C" igResult func_0014A3B0(igIGBFile* file) {
     int count = file->_count;
     igMemoryPool* pool = file->_temporaryMemoryPool;
@@ -16483,6 +16778,8 @@ extern "C" igResult func_0014A4A0(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Returns the current place in the file's buffer: in the read chunk when reading, in the object
+   buffer when writing. */
 char* igIGBFile::vfunc64() {
     if (_file->_openMode == igFile::kReadBinary) {
         return _chunk + _chunkPlace;
@@ -16490,6 +16787,9 @@ char* igIGBFile::vfunc64() {
     return _objectBufferPlace;
 }
 
+/* Moves the current buffer place to place. When reading it advances the buffer position by the
+   same distance and loads the next chunk (func_00149B90) when the next record would run past the
+   end of the current one. */
 void igIGBFile::vfunc60(char* place) {
     if (_file->_openMode == igFile::kReadBinary) {
         char* old = _chunk + _chunkPlace;
@@ -16510,6 +16810,7 @@ void igIGBFile::vfunc60(char* place) {
     }
 }
 
+/* Frees the base path copy. */
 extern "C" igResult func_0014A960(igIGBFile* file) {
     file->_temporaryMemoryPool->vfuncF4(file->_basePath);
     file->_basePath = 0;
@@ -16567,6 +16868,8 @@ void igIGBFile::vfunc30(bool reset) {
     _objectMemoryPool = g_default_mem_pool;
 }
 
+/* Reads the alignment section: its header, then the alignment values and type names, which it
+   matches against the core's registered alignment types to build the file's alignment list. */
 #ifdef NON_MATCHING
 extern "C" igResult func_0014AD20(igIGBFile* file) {
     int header[3];
@@ -16666,6 +16969,8 @@ extern "C" igResult ig_igb_file_read_object_buffer(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Links every entry that is not an object entry: slot 0x70 for each, then slot 0x74 for files
+   before version 4 and slot 0x78 for later ones. */
 extern "C" igResult func_0014B300(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
@@ -16689,6 +16994,7 @@ extern "C" igResult func_0014B300(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Closes the file when the IGB file opened it itself. */
 extern "C" void func_0014B490(igIGBFile* file) {
     if (file->_autoOpened > 0) {
         func_001469A0(file);
@@ -16797,6 +17103,8 @@ extern "C" igResult func_0014B870(igIGBFile* file) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014B870);
 #endif
 
+/* Abandons a read: runs func_0014B4C0, clears the pending and valid states, closes a file the
+   IGB file opened itself, and returns -1. */
 extern "C" int func_0014BC00(igIGBFile* file) {
     func_0014B4C0(file);
     file->_loadPendingState = false;
@@ -16805,6 +17113,8 @@ extern "C" int func_0014BC00(igIGBFile* file) {
     return -1;
 }
 
+/* Runs every entry's slot 0x80 (an object entry finishes its read object), using the type meta
+   when the file is not concrete yet; the file is concrete afterwards. */
 extern "C" igResult func_0014BC40(igIGBFile* file) {
     int i;
     int count;
@@ -16821,6 +17131,8 @@ extern "C" igResult func_0014BC40(igIGBFile* file) {
     return D_0042B270;
 }
 
+/* Runs slot 0x84 on every directory entry of the file (an object entry runs its object's slot
+   0x40). */
 extern "C" igResult func_0014BCF0(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
@@ -16950,6 +17262,7 @@ int igIGBFile::readFile(const char* fileName) {
     return _count;
 }
 
+/* Makes the file's directory concrete (func_0013C390) unless it already is. */
 igResult igIGBFile::vfunc78() {
     if (!_concreteState) {
         func_0013C390(this);
@@ -16957,6 +17270,8 @@ igResult igIGBFile::vfunc78() {
     return D_0042B270;
 }
 
+/* Post-processes the read file once: runs every entry's slot 0x84 (func_0014BCF0), then tells
+   the managing resource the file's name when there is one. */
 igResult igIGBFile::vfunc70() {
     if (!_readFilePostProcessedState) {
         igResult result = func_0014BCF0(this);
@@ -16989,6 +17304,9 @@ igResult igIGBFile::vfunc74() {
     return result;
 }
 
+/* Writes the memory of every entry: allocates a write chunk (the forced size, else the file's
+   optimal write size, at most the memory-ref buffer size), runs each entry's slot 0x94, then
+   frees the chunk. Returns 1. */
 int igIGBFile::vfunc80() {
     _chunkSize = _forceChunkSize;
     if (_chunkSize < 0) {
@@ -17033,6 +17351,8 @@ extern "C" igResult func_0014C620(igIGBFile* file, int size) {
     return D_0042B270;
 }
 
+/* Reads the memory of every entry: resets the memory place counters and runs each entry's slot
+   0x7C. */
 igResult igIGBFile::vfunc7C() {
     int count;
     int i;
@@ -17073,6 +17393,8 @@ igObject* igInfo::vfunc58(const char* name) {
     return field == NULL ? NULL : *(igObject**)((char*)this + field->_offset);
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igIntMetaField's slot
+   0xC8). */
 void igIntArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046FCC8) {
@@ -17081,10 +17403,13 @@ void igIntArrayMetaField::vfuncC8(void* data, int count) {
     D_0046FCC8->vfuncC8(data, count * num);
 }
 
+/* The array takes _num elements of 4 bytes each. */
 unsigned short igIntArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* Gives an int array field a default value block (slot 0x84 with NULL) and sets each of its _num
+   elements to value. */
 extern "C" void func_0014C990(igIntArrayMetaField* field, int value) {
     int* data;
     int i;
@@ -17125,6 +17450,7 @@ igIntMetaField::igIntMetaField(igMetaObject* meta, int flag) : igMetaField(meta,
     _size = 4;
 }
 
+/* Sets an int field's default value (slot 0x84). */
 extern "C" void func_0014CB20(igMetaField* field, int value) {
     field->vfunc84(&value);
 }
@@ -17215,6 +17541,7 @@ extern "C" int ig_internal_object_list_remove(__internalObjectList* list, int in
     return -1;
 }
 
+/* Releases the list's objects from index count to the end. */
 extern "C" void func_0014CEC0(__internalObjectList* list, int count) {
     for (int i = count; i < list->_count; i++) {
         igObjectRef::release(list->_data[i]);
@@ -17227,6 +17554,8 @@ void __internalObjectList::vfunc44() {
     }
 }
 
+/* Appends object to the internal list, growing its block when full (func_0014CC20), and returns
+   its index. */
 extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object) {
     int count = list->_count;
     if (count >= (list->_data == NULL ? 0 : (int)(func_0014F670(list->_data) / sizeof(igObject*)))) {
@@ -17304,18 +17633,22 @@ extern "C" char* func_0014D190(void* object, const char* string) {
     return result;
 }
 
+/* Allocates size bytes from the default pool. */
 extern "C" void* func_0014D240(size_t size) {
     return operator_new(size);
 }
 
+/* Frees a block to the pool that owns it. */
 extern "C" void func_0014D250(void* block) {
     func_0014F610(block);
 }
 
+/* Sets the number of locations the table reserves when it is set up. */
 extern "C" void ig_location_table_set_capacity(igLocationTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
+/* Sets the hash index size the table builds when it is set up. */
 extern "C" void ig_location_table_set_hash_capacity(igLocationTable* table, int hashCapacity) {
     table->_hashCapacity = hashCapacity;
 }
@@ -17324,6 +17657,9 @@ extern "C" void ig_string_table_set_capacity(igStringTable* table, int capacity)
 extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capacity);
 extern "C" void func_0016C4E0(igStringTable* table);
 
+/* Sets igLocationTable up: reserves five words per location for _capacity locations, builds the
+   hash index at _hashCapacity (slot 0x78), and sizes the symbol-name string table (4 bytes and
+   one hash slot per location) and the source-file string table (4 KB, 256 hash slots). */
 extern "C" void func_0014D280(igLocationTable* table) {
     int capacity = table->_capacity * 5;
     if (capacity >= table->_locations->_count) {
@@ -17338,6 +17674,8 @@ extern "C" void func_0014D280(igLocationTable* table) {
     func_0016C4E0(table->_sourceFileNames);
 }
 
+/* Empties igLocationTable: frees the location words, the hash index when there is one, and both
+   string tables. */
 extern "C" void func_0014D320(igLocationTable* table) {
     table->_locations->setCount(0, sizeof(unsigned int));
     table->_locations->setCapacity(0, sizeof(unsigned int));
@@ -17349,14 +17687,18 @@ extern "C" void func_0014D320(igLocationTable* table) {
     func_0016C540(table->_sourceFileNames);
 }
 
+/* True when the location table has a nonzero capacity. */
 extern "C" bool func_0014D3E0(igLocationTable* table) {
     return table->_capacity != 0;
 }
 
+/* Returns the number of locations; each takes five words (address, symbol name index, line,
+   source file index, one more value). */
 int igLocationTable::vfunc54() {
     return _locations->_count / 5;
 }
 
+/* Sets the number of locations to count, growing the word list when needed. */
 igResult igLocationTable::vfunc58(int count) {
     igUnsignedIntListNoClean* locations = _locations;
     int size = count * 5;
@@ -17370,6 +17712,8 @@ igResult igLocationTable::vfunc58(int count) {
     return D_0042B270;
 }
 
+/* Copies location index out: its address, symbol name, line, source file name and fifth value.
+   Fails when index is out of range. */
 igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igResult result = D_0042B278;
     const char* name;
@@ -17397,6 +17741,8 @@ igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, in
     return result;
 }
 
+/* Finds the location with address key through the hash index (linear probing) and returns its
+   index, or -1. */
 int igLocationTable::vfunc60(unsigned int key) {
     int index = vfunc70(key);
     igIntListNoClean* hash = _hashIndex;
@@ -17427,6 +17773,8 @@ int igLocationTable::vfunc60(unsigned int key) {
     return found;
 }
 
+/* Looks the location with address key up through the hash index and copies its symbol name,
+   line, source file name and fifth value out. Fails when no location has that address. */
 igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     int index = vfunc70(key);
     igIntListNoClean* hash = _hashIndex;
@@ -17473,6 +17821,8 @@ igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize
     return result;
 }
 
+/* Returns the index of the location at address key, adding it with the given details when
+   missing. */
 int igLocationTable::vfunc68(unsigned int key, const char* symbol, int line, const char* file, int x) {
     int index = vfunc60(key);
     if (index != -1) {
@@ -17483,6 +17833,9 @@ int igLocationTable::vfunc68(unsigned int key, const char* symbol, int line, con
 
 extern "C" int func_0016C8A0(igStringTable* table, const char* string);
 
+/* Adds a location unless one with address key exists (then returns that one): stores the symbol
+   and file names in their string tables, appends the five words (doubling the capacity when
+   full), hashes it, and returns its index. */
 int igLocationTable::vfunc6C(unsigned int key, const char* symbol, int line, const char* file, int x) {
     int index = vfunc60(key);
     if (index != -1) {
@@ -17511,6 +17864,7 @@ int igLocationTable::vfunc6C(unsigned int key, const char* symbol, int line, con
     return index;
 }
 
+/* Hashes an address: key modulo _hashCapacity, or 0 when that is 0. */
 unsigned int igLocationTable::vfunc70(unsigned int key) {
     if (_hashCapacity != 0) {
         return key % _hashCapacity;
@@ -17518,6 +17872,9 @@ unsigned int igLocationTable::vfunc70(unsigned int key) {
     return 0;
 }
 
+/* Enters a location index in the first free hash slot from its address's hash (linear probing).
+   After probing half the table without room it rebuilds the index at twice the size and returns
+   false. */
 bool igLocationTable::vfunc74(unsigned int key, int index) {
     int i = 0;
     int capacity = _hashIndex->_count;
@@ -17541,6 +17898,7 @@ bool igLocationTable::vfunc74(unsigned int key, int index) {
     return true;
 }
 
+/* Rebuilds the hash index at capacity slots: fills it with -1 and enters every location again. */
 void igLocationTable::vfunc78(int capacity) {
     ig_location_table_set_hash_capacity(this, capacity);
     _hashIndex->setCapacity(capacity, 4);
@@ -17562,6 +17920,8 @@ void igLocationTable::vfunc78(int capacity) {
     }
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igLongMetaField's slot
+   0xC8). */
 void igLongArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046FC30) {
@@ -17570,6 +17930,7 @@ void igLongArrayMetaField::vfuncC8(void* data, int count) {
     D_0046FC30->vfuncC8(data, count * num);
 }
 
+/* The array takes _num elements of 8 bytes each. */
 unsigned short igLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
@@ -17590,6 +17951,7 @@ unsigned short igLongMetaField::vfunc5C() {
     return 8;
 }
 
+/* Sets a long field's default value (slot 0x84). */
 extern "C" void func_0014DDE0(igMetaField* field, long value) {
     field->vfunc84(&value);
 }
@@ -17616,14 +17978,17 @@ extern "C" void* func_0014DE20(const char* path) {
     return D_00470A68;
 }
 
+/* Creates the media list D_00470A80 in the default pool. */
 extern "C" void func_0014DED0() {
     D_00470A80.instantiate(func_001523F0());
 }
 
+/* Adds a media to the media list D_00470A80. */
 extern "C" void func_0014DF40(igMedia* media) {
     func_00161B00(D_00470A80, media);
 }
 
+/* Forgets the default media D_00470A68 and drops the media list D_00470A80. */
 extern "C" void func_0014DF50() {
     D_00470A68 = NULL;
     D_00470A80 = NULL;
@@ -17631,6 +17996,7 @@ extern "C" void func_0014DF50() {
 
 extern "C" void* D_00470A68;
 
+/* Sets the default media D_00470A68. */
 extern "C" void func_0014DFB0(void* value) {
     D_00470A68 = value;
 }
@@ -18135,38 +18501,48 @@ int igMediaFile::vfunc90(int offset, int whence) {
 /* ftell: the current place (asm; one media call for a binary file). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc94__11igMediaFileFv);
 
+/* Allocates size bytes from pool (func_0014F3C0 with a count of 1). */
 extern "C" void* func_0014F3A0(size_t size, igMemoryPool* pool) {
     return func_0014F3C0(1, size, pool);
 }
 
+/* Allocates size bytes from pool (slot 0xC4); the count is not used. */
 extern "C" void* func_0014F3C0(int count, size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
 }
 
+/* Frees a block to the pool that owns it. */
 extern "C" void func_0014F3E0(void* block) {
     func_00152580(block)->vfuncF4(block);
 }
 
+/* Allocates size bytes from the default pool. */
 extern "C" void* operator_new(size_t size) {
     return g_default_mem_pool->vfuncC4(size);
 }
 
+/* Allocates size bytes from pool. */
 extern "C" void* func_0014F440(size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
 }
 
+/* Allocates size bytes at alignment from the default pool. */
 extern "C" void* func_0014F460(size_t size, unsigned short alignment) {
     return g_default_mem_pool->alloc(size, alignment);
 }
 
+/* Allocates count elements of size bytes from the default pool (slot 0xCC). */
 extern "C" void* func_0014F490(unsigned int count, unsigned int size) {
     return g_default_mem_pool->vfuncCC(count, size);
 }
 
+/* Allocates count elements of size bytes at alignment from the default pool (slot 0xD0). */
 extern "C" void* func_0014F4C0(unsigned int count, unsigned int size, unsigned short alignment) {
     return g_default_mem_pool->vfuncD0(count, size, alignment);
 }
 
+/* Reallocates a block to size bytes in the pool that owns it; a NULL block is a new allocation
+   from the default pool. NULL when no pool owns the block. */
 extern "C" void* func_0014F4F0(void* block, size_t size) {
     if (!block) {
         return operator_new(size);
@@ -18178,6 +18554,8 @@ extern "C" void* func_0014F4F0(void* block, size_t size) {
     return NULL;
 }
 
+/* Reallocates a block to size bytes at alignment in the pool that owns it; a NULL block is a new
+   aligned allocation from the default pool. */
 extern "C" void* func_0014F570(void* block, size_t size, unsigned short alignment) {
     if (!block) {
         return func_0014F460(size, alignment);
@@ -18189,10 +18567,12 @@ extern "C" void* func_0014F570(void* block, size_t size, unsigned short alignmen
     return NULL;
 }
 
+/* Reallocates a block (func_0014F4F0). */
 extern "C" void* func_0014F600(void* block, size_t size) {
     return func_0014F4F0(block, size);
 }
 
+/* Frees a block to the pool that owns it; NULL and blocks no pool owns are ignored. */
 extern "C" void func_0014F610(void* block) {
     if (block) {
         igMemoryPool* pool = func_00152580(block);
@@ -18202,14 +18582,17 @@ extern "C" void func_0014F610(void* block) {
     }
 }
 
+/* Frees a block (func_0014F610). */
 extern "C" void func_0014F660(void* block) {
     func_0014F610(block);
 }
 
+/* Returns the size of a block, asked of the pool that owns it (slot 0x13C). */
 extern "C" unsigned int func_0014F670(void* block) {
     return func_00152580(block)->vfunc13C(block);
 }
 
+/* Returns the pool that owns block. */
 extern "C" igMemoryPool* func_0014F6B0(void* block) {
     return func_00152580(block);
 }
@@ -18221,16 +18604,19 @@ extern "C" void* func_0014F6C0(void* block) {
     return copy;
 }
 
+/* Returns a copy of string in a block from the default pool. */
 extern "C" char* func_0014F730(const char* string) {
     char* copy = (char*)operator_new(strlen(string) + 1);
     strcpy(copy, string);
     return copy;
 }
 
+/* Frees a block (func_0014F610). */
 extern "C" void func_0014F780(void* block) {
     func_0014F610(block);
 }
 
+/* Frees a block to the pool that owns it, without the NULL checks of func_0014F610. */
 extern "C" void func_0014F790(void* block) {
     func_0014F6B0(block)->vfuncF4(block);
 }
@@ -18334,6 +18720,8 @@ extern "C" void func_0014F7D0(unsigned int width, unsigned int perLine, unsigned
 
 extern "C" void func_0018ACA0();
 
+/* Allocates size bytes from the OS services object D_00470B60 (set on first use by
+   func_0018ACA0), or with malloc when there is none. */
 extern "C" void* func_001505C0(unsigned int size) {
     if (!D_00470B60) {
         func_0018ACA0();
@@ -18344,6 +18732,8 @@ extern "C" void* func_001505C0(unsigned int size) {
     return malloc(size);
 }
 
+/* Frees a block through the OS services object D_00470B60 (set on first use), or with free when
+   there is none. */
 extern "C" void func_00150630(void* block) {
     if (!D_00470B60) {
         func_0018ACA0();
@@ -18555,6 +18945,7 @@ igResult igMemoryDictionary::vfunc80(int capacity) {
     return D_0042B270;
 }
 
+/* Sets the memory entry's element type and its index in the type list D_00470AE8. */
 extern "C" void func_00150E90(igMemoryDirEntry* entry, igMetaField* type) {
     entry->_memType = type;
     if (type) {
@@ -19015,10 +19406,12 @@ void igMemoryPool::vfunc2C() {
     func_001524F0(this);
 }
 
+/* Returns the pool kept in D_00470AA8. */
 extern "C" igMemoryPool* func_00152170() {
     return D_00470AA8;
 }
 
+/* Keeps pool in D_00470AA8, releasing the pool held there before when it is a different one. */
 extern "C" void func_00152180(igMemoryPool* pool) {
     igMemoryPool* current = D_00470AA8;
     if (current && current != pool) {
@@ -19485,6 +19878,9 @@ void igMemoryPool::vfunc134(void* block, unsigned int mask, const char* x2C, con
 extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool);
 extern "C" igMemoryPool* g_current_mem_pool;
 
+/* Starts the memory system on its first pool: runs the pool's slots 0x168 and 0x70, makes the
+   two global pool arrays with the pool as entry 0 of D_00470AB0, and makes it the current and
+   default pool. */
 extern "C" void func_00153C90(igMemoryPool* pool) {
     pool->vfunc168();
     pool->vfunc70();
@@ -19496,6 +19892,8 @@ extern "C" void func_00153C90(igMemoryPool* pool) {
     g_default_mem_pool = pool;
 }
 
+/* Shuts the memory system down: deletes the two global pool arrays and runs the first pool's
+   slot 0x16C. */
 extern "C" void func_00153D40(igMemoryPool* pool) {
     delete D_00470AB0;
     delete D_00470AB8;
@@ -20169,6 +20567,7 @@ void igNamedPoolTable::vfuncC8(int index) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncCC__16igNamedPoolTableFv);
 
+/* Compares two string pointers with strcmp (a sort or search callback). */
 extern "C" int func_00158180(const char** a, const char** b) {
     return strcmp(*a, *b);
 }
@@ -20658,6 +21057,8 @@ void igNamedPoolTable::vfuncFC(const char* title) {
     D_00470B60->vfunc74();
 }
 
+/* Returns the current named pool table: the top of the pushed-table stack (up to 4 deep), or the
+   base table D_00470AC8 when nothing is pushed. */
 extern "C" igNamedPoolTable* func_001593A0() {
     int level = D_00470AE0;
     if (level > 0 && level < 4) {
@@ -20670,6 +21071,8 @@ extern "C" igNamedPoolTable* func_001593A0() {
 }
 
 extern "C" igNamedPoolTable* D_00470AD0[];
+/* Pushes a named pool table (adding a reference) so that it becomes the current one; fails when
+   the stack is full or table is NULL. */
 extern "C" igResult func_00159400(igNamedPoolTable* table) {
     if (table && D_00470AE0 >= 0 && D_00470AE0 < 4) {
         D_00470AD0[D_00470AE0] = table;
@@ -20680,6 +21083,8 @@ extern "C" igResult func_00159400(igNamedPoolTable* table) {
     return D_0042B278;
 }
 
+/* Pops the current named pool table, releasing the stack's reference, and returns it; NULL when
+   the stack is empty. */
 extern "C" igNamedPoolTable* func_00159480() {
     if (D_00470AE0 > 0 && D_00470AE0 <= 4) {
         igNamedPoolTable* table = D_00470AD0[--D_00470AE0];
@@ -20706,6 +21111,8 @@ void igNamedPoolTable::operator delete(void* block) {
     }
 }
 
+/* Has the base named pool table print the records that hold pool under title (slot 0xF8), or
+   every record's pool when pool is NULL (slot 0xFC). */
 extern "C" void func_00159590(const char* title, igMemoryPool* pool) {
     if (pool) {
         D_00470AC8->vfuncF8(title, pool);
@@ -20714,28 +21121,34 @@ extern "C" void func_00159590(const char* title, igMemoryPool* pool) {
     }
 }
 
+/* Returns the current named pool table (func_001593A0). */
 extern "C" igNamedPoolTable* func_001595F0() {
     return func_001593A0();
 }
 
+/* Returns the pool at index in the current named pool table. */
 extern "C" igMemoryPool* func_00159600(int index) {
     return func_001595F0()->vfunc54(index);
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00159640);
 
+/* Returns the name the current named pool table gives pool. */
 extern "C" const char* func_00159680(igMemoryPool* pool) {
     return func_001595F0()->vfunc64(pool);
 }
 
+/* Returns the number of pool infos in the context info. */
 extern "C" int func_001596C0(igMemoryPoolContextInfo* info) {
     return info->_memoryPoolInfos->_count;
 }
 
+/* Returns the pool info at index. */
 extern "C" igMemoryPoolInfo* func_001596D0(igMemoryPoolContextInfo* info, int index) {
     return ((igMemoryPoolInfo**)info->_memoryPoolInfos->_data)[index];
 }
 
+/* Appends a new pool info to the list and drops the caller's reference (the list keeps its own). */
 extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
     if (item) {
         func_00161B00(info->_memoryPoolInfos, item);
@@ -20743,12 +21156,14 @@ extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* i
     }
 }
 
+/* Appends a pool info to the list. */
 extern "C" void func_00159750(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
     func_00161B00(info->_memoryPoolInfos, item);
 }
 
 extern "C" igResult func_00161CD0(igObjectList* list, igObject* object, int arg);
 
+/* Removes a pool info from the list, releasing the list's reference (func_00161CD0). */
 extern "C" void func_00159760(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
     func_00161CD0(info->_memoryPoolInfos, item, 0);
 }
@@ -21062,6 +21477,7 @@ igMemoryPoolArray::~igMemoryPoolArray() {
     }
 }
 
+/* Returns the index of pool in the pool array, or -1. */
 extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool) {
     int count = array->_count;
     int i;
@@ -21073,6 +21489,8 @@ extern "C" int func_0015AA70(igMemoryPoolArray* array, igMemoryPool* pool) {
     return -1;
 }
 
+/* Appends pool to the pool array, growing it by four cleared slots (through the core's pool at
+   0x30) when full. */
 extern "C" void func_0015AAC0(igMemoryPoolArray* array, igMemoryPool* pool) {
     if (array->_count >= array->_capacity) {
         array->_capacity += 4;
@@ -21090,6 +21508,8 @@ void igMemoryPoolArray::operator delete(void* block) {
     D_00470908->_unknown30->vfuncF4(block);
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igMemoryRefMetaField's
+   slot 0xC8). */
 void igMemoryRefArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F9E0) {
@@ -21098,6 +21518,8 @@ void igMemoryRefArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F9E0->vfuncC8(data, count * num);
 }
 
+/* Reads the _num elements of the array one by one as igMemoryRefMetaField does; returns the
+   bytes used. */
 int igMemoryRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -21109,6 +21531,8 @@ int igMemoryRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* di
     return cur - start;
 }
 
+/* Writes the _num elements of the array one by one as igMemoryRefMetaField does; returns the
+   bytes written, rounded up to 4. */
 int igMemoryRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -21120,6 +21544,7 @@ int igMemoryRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* di
     return (cur - start + 3) & ~3;
 }
 
+/* The array takes _num elements of 4 bytes each. */
 unsigned short igMemoryRefArrayMetaField::vfunc5C() {
     return _num * 4;
 }
@@ -21148,6 +21573,7 @@ unsigned short igMemoryRefMetaField::vfunc5C() {
     return 4;
 }
 
+/* Sets an int field's default value (slot 0x84). */
 extern "C" void func_0015AEA0(igMetaField* field, int value) {
     field->vfunc84(&value);
 }
@@ -21526,6 +21952,8 @@ extern "C" int func_0015BEE0(igMetaEnum* metaEnum) {
     return metaEnum->_names->_count;
 }
 
+/* Returns the name of the enum's value at index, or an empty reference when index is out of
+   range. */
 extern "C" igStringRef func_0015BEF0(igMetaEnum* metaEnum, int index) {
     igStringRefList* names = metaEnum->_names;
     if (names && index >= 0 && index < names->_count) {
@@ -21534,6 +21962,7 @@ extern "C" igStringRef func_0015BEF0(igMetaEnum* metaEnum, int index) {
     return igStringRef();
 }
 
+/* Returns the enum's value at index, or 0 when index is out of range. */
 extern "C" int func_0015BF40(igMetaEnum* metaEnum, int index) {
     igIntList* values = metaEnum->_values;
     if (values && index >= 0 && index < values->_count) {
@@ -22070,6 +22499,7 @@ igMetaObject::igMetaObject(igMetaObject* meta, int flag) : igObject(meta, flag) 
     _poolName = NULL;
 }
 
+/* Makes an instance of meta's class in the default pool. */
 extern "C" igObject* func_0015D610(igMetaObject* meta) {
     return func_0015D620(meta, g_default_mem_pool);
 }
@@ -22147,10 +22577,12 @@ extern "C" int func_0015D920(igMetaObject* meta, bool recursive) {
     return total;
 }
 
+/* Sets the meta object's class name. */
 extern "C" void ig_meta_object_set_name(igMetaObject* meta, const char* name) {
     meta->_name = name;
 }
 
+/* Appends a field to the meta object's field list. */
 extern "C" void func_0015DA50(igMetaObject* meta, igMetaField* field) {
     func_0014CFB0(meta->_metaFields, field);
 }
@@ -22161,6 +22593,8 @@ extern "C" void func_0015DA60(igMetaObject* meta, igMetaField* field) {
     func_0015DA50(meta, field);
 }
 
+/* Puts a field at index of the meta object's field list (growing its block when needed), after
+   typing the field (func_0015C6B0). */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field) {
     func_0015C6B0(field);
     __internalObjectList* list = meta->_metaFields;
@@ -22170,10 +22604,12 @@ extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field)
     list->_data[index] = field;
 }
 
+/* Returns the meta object's field at index. */
 extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index) {
     return (igMetaField*)meta->_metaFields->_data[index];
 }
 
+/* Returns the meta object's field named name, or NULL. */
 extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name) {
     return (igMetaField*)func_0014CD10(meta->_metaFields, igMetaField_k_fieldName, name);
 }
@@ -22249,6 +22685,7 @@ extern "C" void func_0015DCC0(void* object) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015DCC0);
 #endif
 
+/* True when base is meta or one of its parents. */
 extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base) {
     while (meta) {
         if (base == meta) {
@@ -22259,6 +22696,7 @@ extern "C" bool func_0015DE80(igMetaObject* meta, igMetaObject* base) {
     return false;
 }
 
+/* Returns the number of direct child classes. */
 extern "C" int func_0015DEB0(igMetaObject* meta) {
     __internalObjectList* children = meta->_children;
     if (children == NULL) {
@@ -22267,10 +22705,12 @@ extern "C" int func_0015DEB0(igMetaObject* meta) {
     return children->_count;
 }
 
+/* Returns the list of direct child classes. */
 extern "C" __internalObjectList* ig_meta_object_get_children(igMetaObject* meta) {
     return meta->_children;
 }
 
+/* Returns the direct child class at index. */
 extern "C" igMetaObject* func_0015DEE0(igMetaObject* meta, int index) {
     return (igMetaObject*)meta->_children->_data[index];
 }
@@ -22297,6 +22737,7 @@ extern "C" igMetaObject* func_0015DF00(igMetaObject* meta, int index) {
     return NULL;
 }
 
+/* Returns the number of classes in meta's subtree, meta itself included. */
 extern "C" int func_0015DFD0(void* object) {
     igMetaObject* meta = (igMetaObject*)object;
     if (meta->_children == NULL) {
@@ -22312,20 +22753,24 @@ extern "C" int func_0015DFD0(void* object) {
 
 extern "C" igMetaObject* func_00136F80(igArkCore* core, const char* name);
 
+/* Finds a registered meta object by class name in the core. */
 extern "C" igMetaObject* func_0015E060(const char* name) {
     return func_00136F80(D_00470908, name);
 }
 
+/* Returns the number of fields in the meta object's field list. */
 extern "C" int func_0015E070(igMetaObject* meta) {
     return meta->_metaFields->_count;
 }
 
+/* Adds a function to the core's function list at 0x28. */
 extern "C" void func_0015E080(void (*function)()) {
     func_00136FD0(D_00470908, function);
 }
 
 extern "C" void func_00136FE0(igArkCore* core, void (*function)(igMetaObject*));
 
+/* Calls function on every meta object and keeps it for those made later. */
 extern "C" void func_0015E090(void (*function)(igMetaObject*)) {
     func_00136FE0(D_00470908, function);
 }
@@ -22368,11 +22813,14 @@ extern "C" void func_0015E1E0(igMetaObject* meta, igMetaField* field) {
     field->_refCount++;
 }
 
+/* Adds a field to a meta object (func_0015E1E0), then refreshes the meta object and every class
+   below it (func_0015E2E0). */
 extern "C" void func_0015E2B0(igMetaObject* meta, igMetaField* field) {
     func_0015E1E0(meta, field);
     func_0015E2E0(meta);
 }
 
+/* Runs func_0015DCC0 on meta and on every class in its subtree. */
 extern "C" void func_0015E2E0(igMetaObject* meta) {
     int count = func_0015DFD0(meta);
     for (int i = 0; i < count; i++) {
@@ -22415,6 +22863,8 @@ extern "C" int func_0015E3E0(igMetaObjectList* list, igMetaObject* meta) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E3E0);
 #endif
 
+/* Returns the number of the meta object's fields that are not run-time only (the fields a file
+   stores). */
 extern "C" int func_0015E510(igMetaObject* meta) {
     int count = 0;
     int i;
@@ -22442,10 +22892,13 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E780);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0015E830);
 
+/* Sets the object's name. */
 extern "C" void ig_named_object_set_name(igNamedObject* object, const char* name) {
     object->_name = name;
 }
 
+/* Returns the first object of the list whose int field equals value, or NULL (also for a NULL
+   field). */
 extern "C" igObject* func_0015ECA0(igDataList* list, igMetaField* field, int value) {
     int i;
     int count;
@@ -22597,6 +23050,8 @@ extern "C" void func_0015EF40(igObject* object, igMetaObject* meta) {
 
 extern "C" void func_0015F6C0(igObject* object);
 
+/* Sets a newly made object up from its meta object: the vtable pointer, a reference count of 1,
+   and the index of the pool its block came from, then runs func_0015F6C0. */
 extern "C" void func_0015F060(igObject* object, igMetaObject* meta) {
     *(void**)((char*)object + D_00470908->_vTablePointerOffset) = meta->_vTablePointer;
     object->_countBits._count = 1;
@@ -22632,6 +23087,8 @@ extern "C" void func_0015F110(void* ref, igMetaObject* meta) {
 
 extern "C" igObject* func_0015F540(igMemoryPool* pool);
 
+/* Completes igObject's meta object once: takes the vtable pointer from a throwaway igObject,
+   sets the instance function and size, and refreshes it (func_0015DCC0). */
 extern "C" void func_0015F1D0() {
     if (!igObject::_Meta->isRegistered()) {
         igObject* object = new (0) igObject;
@@ -22644,6 +23101,7 @@ extern "C" void func_0015F1D0() {
     }
 }
 
+/* Returns a new object made by func_00124F30 in the core's meta object pool. */
 extern "C" igObjectRef func_0015F280() {
     return igObjectRef(func_00124F30(D_00470908->_metaObjectPool), igTakeOver);
 }
@@ -22694,6 +23152,8 @@ void igObject::operator delete(void* object) {
     func_0014F610(object);
 }
 
+/* igObject's instance function: makes an igObject in pool, with its run-time size once the class
+   is registered. */
 extern "C" igObject* func_0015F540(igMemoryPool* pool) {
     if (igObject::_Meta->isRegistered()) {
         return new (igObject::_Meta->_runTimeSize, pool) igObject(igObject::_Meta);
@@ -23095,6 +23555,8 @@ extern "C" void func_00160930(igObject* object, igMetaFieldVisitFunction functio
     }
 }
 
+/* Copies source into object; mode picks the copy (0 func_001605A0, 1 func_001604D0, 2
+   func_00160430). */
 extern "C" void func_00160A30(igObject* object, igObject* source, int mode) {
     switch (mode) {
     case 1:
@@ -23109,6 +23571,8 @@ extern "C" void func_00160A30(igObject* object, igObject* source, int mode) {
     }
 }
 
+/* Returns a new object of the same class, in the object's pool, copied from it with mode
+   (func_00160A30). */
 extern "C" igObject* func_00160A90(igObject* object, int mode) {
     igObject* copy = (igObject*)func_0015D620(object->getMeta(), func_00160E30(object));
     func_00160A30(copy, object, mode);
@@ -23117,28 +23581,35 @@ extern "C" igObject* func_00160A90(igObject* object, int mode) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", ig_object_is_of_type);
 
+/* Returns the start of the object's memory block: the object address less its class's run-time
+   size. */
 extern "C" void* func_00160B60(igObject* object) {
     return (char*)object - object->getMeta()->_runTimeSize;
 }
 
 extern "C" igMemoryPool* func_00160E30(igObject* object);
 
+/* Allocates size bytes from the object's pool. */
 extern "C" void* func_00160BA0(igObject* object, unsigned int size) {
     return func_00160E30(object)->vfuncC4(size);
 }
 
+/* Allocates size bytes at align from the owner's pool. */
 extern "C" void* func_00160BE0(igObject* owner, unsigned int size, unsigned short align) {
     return func_00160E30(owner)->alloc(size, align);
 }
 
+/* Allocates count elements of size bytes from the object's pool. */
 extern "C" void* func_00160C30(igObject* object, unsigned int count, unsigned int size) {
     return func_00160E30(object)->vfuncCC(count, size);
 }
 
+/* Reallocates a block to size bytes in the object's pool. */
 extern "C" void* func_00160C80(igObject* object, void* block, unsigned int size) {
     return func_00160E30(object)->vfuncD4(block, size);
 }
 
+/* Reallocates a block to size bytes at alignment in the object's pool. */
 extern "C" void* func_00160CD0(igObject* object, void* block, unsigned int size, unsigned short alignment) {
     return func_00160E30(object)->vfuncD8(block, size, alignment);
 }
@@ -23157,6 +23628,7 @@ extern "C" void func_00160D80(igObject* object, void* block) {
     }
 }
 
+/* Returns a copy of string in a block from the object's pool. */
 extern "C" char* func_00160DD0(igObject* object, const char* string) {
     char* copy = (char*)func_00160BA0(object, strlen(string) + 1);
     strcpy(copy, string);
@@ -23164,6 +23636,7 @@ extern "C" char* func_00160DD0(igObject* object, const char* string) {
 }
 
 extern "C" igMemoryPool* func_00152790(int index);
+/* Returns the pool the object lives in, from the pool index in its header. */
 extern "C" igMemoryPool* func_00160E30(igObject* object) {
     return func_00152790(object->_countBytes._poolIndex);
 }
@@ -23233,6 +23706,7 @@ void igObjectDirEntry::vfunc68(igObject* object) {
 }
 
 extern "C" char D_00426D68[];
+/* Sets the object entry's type meta and its type name (D_00426D68 for none). */
 extern "C" void func_001613B0(igObjectDirEntry* entry, igMetaObject* meta) {
     entry->_typeMeta = meta;
     if (meta) {
@@ -23373,6 +23847,7 @@ extern "C" void func_00161A50(igObjectList* list) {
     }
 }
 
+/* Appends object to the object list, adding a reference. */
 extern "C" void func_00161B00(igObjectList* list, igObject* object) {
     if (object) {
         object->_refCount++;
@@ -23386,6 +23861,7 @@ extern "C" void func_00161B00(igObjectList* list, igObject* object) {
     }
 }
 
+/* Appends every object of other to list, adding a reference to each. */
 extern "C" void func_00161B60(igObjectList* list, igObjectList* other) {
     igObject** data = (igObject**)other->_data;
     int count = other->_count;
@@ -23399,6 +23875,7 @@ extern "C" void func_00161B60(igObjectList* list, igObjectList* other) {
     func_0013A8E0(list, other->_count, (const int*)other->_data);
 }
 
+/* Sets the object list's count: shrinking releases the objects cut off, growing adds NULL slots. */
 extern "C" void func_00161BB0(igObjectList* list, int count) {
     int oldCount = list->_count;
     if (count <= oldCount) {
@@ -24196,6 +24673,7 @@ extern "C" void func_001641A0(const char* format, va_list args) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164260);
 
+/* Flushes the log: the log file D_00470B18 when there is one (slot 0x78), then stderr. */
 extern "C" void func_001642B0() {
     if (D_00470B18) {
         D_00470B18->vfunc78();
@@ -24203,6 +24681,7 @@ extern "C" void func_001642B0() {
     fflush(stderr);
 }
 
+/* Adds a plugin repository to the helper's list: named name, at location, of location type type. */
 extern "C" void func_00164300(igPluginHelper* helper, const char* name, const char* location, igPluginRepository::LOCATION_TYPE type) {
     igRef<igPluginRepository> repository(igPluginRepository::instantiateFromPool(func_00160E30(helper)), igTakeOver);
     ig_named_object_set_name(repository, name);
@@ -24299,6 +24778,8 @@ struct igQueueThreadArgs {
     igQueue* queue;
 };
 
+/* The queue service thread's body: frees its argument block, then takes items from the queue
+   (waiting for each) and hands them to the handler until the handler fails. */
 extern "C" int func_00164A40(igQueueThreadArgs* args) {
     igQueue* queue = args->queue;
     igResult (*handler)(void* item) = args->handler;
@@ -24382,6 +24863,8 @@ void igQueue::vfunc2C() {
     func_00164CA0(this);
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igRawRefMetaField's
+   slot 0xC8). */
 void igRawRefArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F6F8) {
@@ -24390,6 +24873,8 @@ void igRawRefArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F6F8->vfuncC8(data, count * num);
 }
 
+/* Reads the _num elements of the array one by one as igRawRefMetaField does; returns the bytes
+   used. */
 int igRawRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -24401,6 +24886,8 @@ int igRawRefArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* direc
     return cur - start;
 }
 
+/* Writes the _num elements of the array one by one as igRawRefMetaField does; returns the bytes
+   written, rounded up to 4. */
 int igRawRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -24412,10 +24899,12 @@ int igRawRefArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* direc
     return (cur - start + 3) & ~3;
 }
 
+/* The array takes _num elements of 4 bytes each. */
 unsigned short igRawRefArrayMetaField::vfunc5C() {
     return _num * 4;
 }
 
+/* A raw reference takes 4 bytes (one pointer). */
 unsigned short igRawRefMetaField::vfunc5C() {
     return 4;
 }
@@ -24434,6 +24923,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc9C__17igRawRefMetaFi
 /* hand: alch56, adds an object to a directory as an igDirEntry; returns its index or -1 */
 extern "C" int func_0013C170(igDirectory* directory, void* object, void* name, int arg3);
 
+/* Adds the pointer the field holds to the directory as an igDirEntry when the field is
+   persistent and returns its index; returns -1 for a field that is not saved. */
 int igRawRefMetaField::vfuncA4(igObject* object, igDirectory* directory) {
     if (_persistent == true) {
         return func_0013C170(directory, *(void**)((char*)object + _offset), 0, 0);
@@ -24505,6 +24996,8 @@ igMetaObject* igRefMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the position just past the first c in s, or NULL when the string (ended by 0 or 0xFF)
+   has none. */
 extern "C" char* func_001653E0(char* s, char c) {
     while (*s != c && *s != 0 && *s != -1) {
         s++;
@@ -24613,6 +25106,7 @@ int igRefMetaField::vfunc64() {
     return 4;
 }
 
+/* Returns 1. */
 extern "C" int func_00165800() {
     return 1;
 }
@@ -24998,10 +25492,12 @@ extern "C" bool func_00166FA0(igRegistry* registry, int section, const char* nam
     return entry != NULL;
 }
 
+/* Returns the registry's value at index of its value table. */
 extern "C" igObject* func_00167080(igRegistry* registry, int index) {
     return ((igObject**)registry->_valueTable->_data)[index];
 }
 
+/* Returns the number of values in the registry's value table. */
 extern "C" int func_001670A0(igRegistry* registry) {
     return registry->_valueTable->getCount();
 }
@@ -25229,6 +25725,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_001679D0);
 
 extern "C" int func_00167ED0(int level, const char* format, va_list args);
 
+/* Sends a printf-style message at report level 4 (func_00167ED0). */
 extern "C" int func_00167BD0(const char* format, ...) {
     va_list args;
     va_start(args, format);
@@ -25244,6 +25741,7 @@ extern "C" int func_00167C40(const char* format, ...) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00167CB0);
 
+/* Sends a printf-style message at report level 2 (func_00167ED0). */
 extern "C" int func_00167D20(const char* format, ...) {
     va_list args;
     va_start(args, format);
@@ -25312,6 +25810,8 @@ extern "C" int func_00167D90(int level, const char* message) {
 }
 
 extern "C" int vsnprintf(char* buffer, size_t size, const char* format, va_list args);
+/* Formats a message (cut to 4 KB) and passes it with its level to the report handler D_003F0400;
+   returns the handler's answer, or 0 without a handler. */
 extern "C" int func_00167ED0(int level, const char* format, va_list args) {
     char buffer[0x1000];
     if (!D_003F0400) {
@@ -25332,6 +25832,9 @@ extern "C" char D_0042B1E0[];
 extern "C" char D_0042B1E8[];
 extern "C" char D_00427F18[];
 extern "C" char D_00427F28[];
+/* Reads the report settings from section 2 of the core registry: the bool D_0042B1B0 into
+   D_0046E794 (default true), and the report level by name (D_0042B1D8 6, D_0042B1E0 5,
+   D_0042B1E8 4, D_00427F18 2, D_00427F28 1). */
 extern "C" void func_00167F50() {
     D_0046E844 = true;
     igRegistry* registry = D_00470908->_registry;
@@ -25356,6 +25859,7 @@ extern "C" void func_00167F50() {
     }
 }
 
+/* Resets the report system: the default handler func_00167D90 and report level 5. */
 extern "C" void func_001680E0() {
     D_003F0400 = func_00167D90;
     D_003F03F8 = 5;
@@ -25372,6 +25876,7 @@ extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* na
     return (igDirectory*)func_00161F90(resource->_directoryList, igDirectory_k_name, name);
 }
 
+/* Adds a directory to the resource's directory list. */
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory) {
     func_00161B00(resource->_directoryList, directory);
 }
@@ -25568,6 +26073,7 @@ extern "C" void func_00169100(igResource* resource) {
     }
 }
 
+/* Returns the core's object at 0x40. */
 extern "C" void* func_001691E0() {
     return D_00470908->_unknown40;
 }
@@ -25712,6 +26218,9 @@ extern "C" void func_00169540(igDirectory* directory, const char* a, const char*
 extern "C" void func_00169890(igDirectory* directory);
 extern "C" char D_0042B260[];
 extern "C" char D_0042B218[];
+/* With auto compatibility on, makes the named directory compatible once read: runs the
+   conversions D_0042B260/D_0042B218 (func_00169540) and func_00169890 on it and marks it
+   compatible. */
 extern "C" void func_00169B10(igResource* resource, const char* name) {
     if (resource->_autoCompatibility) {
         igDirectory* directory = func_00168110(resource, name);
@@ -25748,6 +26257,8 @@ extern "C" igObject* func_00169BB0(igResource* resource, const char* name, const
     return NULL;
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values (igShortMetaField's
+   slot 0xC8). */
 void igShortArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F5C8) {
@@ -25756,6 +26267,7 @@ void igShortArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F5C8->vfuncC8(data, count * num);
 }
 
+/* The array takes _num elements of 2 bytes each. */
 unsigned short igShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
@@ -25780,6 +26292,7 @@ unsigned short igShortMetaField::vfunc5C() {
     return 2;
 }
 
+/* Sets a short field's default value (slot 0x84). */
 extern "C" void func_00169EA0(igMetaField* field, short value) {
     field->vfunc84(&value);
 }
@@ -25789,6 +26302,8 @@ int igShortMetaField::vfunc64() {
     return 2;
 }
 
+/* Byte-swaps count arrays of _num strings, as that many single strings (through
+   igStringMetaField's type entry, registering that class first when needed). */
 void igStringArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F588) {
@@ -25797,6 +26312,8 @@ void igStringArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F588->vfuncC8(data, count * num);
 }
 
+/* Reads the _num strings of the array one by one as igStringMetaField does; returns the bytes
+   used. */
 int igStringArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -25808,6 +26325,8 @@ int igStringArrayMetaField::vfuncC4(void* data, void* memory, igDirectory* direc
     return cur - start;
 }
 
+/* Writes the _num strings of the array one by one as igStringMetaField does; returns the bytes
+   written, rounded up to 4. */
 int igStringArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* directory, bool swap) {
     char* item = (char*)data;
     char* cur = (char*)memory;
@@ -25819,6 +26338,8 @@ int igStringArrayMetaField::vfuncC0(void* data, void* memory, igDirectory* direc
     return (cur - start + 3) & ~3;
 }
 
+/* Drops each string of the array (sets it to NULL, releasing its reference) when the field is
+   marked _destruct. */
 void igStringArrayMetaField::vfunc78(igObject* object) {
     if (_destruct) {
         igStringRef* slot = (igStringRef*)((char*)object + _offset);
@@ -25829,6 +26350,7 @@ void igStringArrayMetaField::vfunc78(igObject* object) {
     }
 }
 
+/* A string array takes 4 bytes per element: _num string pointers. */
 unsigned short igStringArrayMetaField::vfunc5C() {
     return _num * 4;
 }
@@ -26003,6 +26525,8 @@ igStringMetaField::igStringMetaField(igMetaObject* meta, int flag) : igRefMetaFi
     _destruct = true;
 }
 
+/* Sets the string object to the first length characters of value, in a new block from its pool
+   (empty for NULL or 0 length), and frees the old text. */
 extern "C" void func_0016AC40(igStringObj* string, const char* value, int length) {
     char* old = string->_buffer;
     if (!value || !length) {
@@ -26019,6 +26543,7 @@ extern "C" void func_0016AC40(igStringObj* string, const char* value, int length
     }
 }
 
+/* Sets the string object to value (empty for NULL). */
 extern "C" void func_0016ACE0(igStringObj* string, const char* value) {
     if (value) {
         func_0016AC40(string, value, strlen(value));
@@ -26027,6 +26552,7 @@ extern "C" void func_0016ACE0(igStringObj* string, const char* value) {
     }
 }
 
+/* Empties the string object, freeing its text. */
 extern "C" void func_0016AD40(igStringObj* string) {
     if (string->_buffer) {
         func_00160D80(string, string->_buffer);
@@ -26037,12 +26563,14 @@ extern "C" void func_0016AD40(igStringObj* string) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016AD80);
 
+/* Turns the string object's text to lower case. */
 extern "C" void func_0016AEE0(igStringObj* string) {
     if (string->_buffer) {
         strlwr(string->_buffer);
     }
 }
 
+/* Reads an int from the string object's text; true when one was read. */
 extern "C" bool func_0016AF10(igStringObj* string, int* value) {
     const char* buffer = string->_buffer;
     if (!buffer) {
@@ -26101,6 +26629,8 @@ extern "C" void func_0016B0C0(igStringObj* string, const char* format, ...) {
     va_end(args);
 }
 
+/* Sets the string object to formatted text (at most 2 KB); returns the length, or -1 when the
+   text was too long. */
 extern "C" int func_0016B120(igStringObj* string, const char* format, va_list args) {
     char buffer[0x800];
     int length = vsprintf(buffer, format, args);
@@ -26112,6 +26642,7 @@ extern "C" int func_0016B120(igStringObj* string, const char* format, va_list ar
     return length;
 }
 
+/* Cuts the string object's text at its last '/' or '\', leaving the folder part. */
 extern "C" void func_0016B180(igStringObj* string) {
     char* buffer = string->_buffer;
     if (buffer) {
@@ -26199,6 +26730,7 @@ extern "C" void func_0016B3C0(igStringObj* string, char separator, igStringRefLi
 
 extern "C" int strcasecmp(const char* a, const char* b);
 
+/* Compares two strings ignoring case. */
 extern "C" int func_0016B5B0(const char* a, const char* b) {
     return strcasecmp(a, b);
 }
@@ -26265,6 +26797,8 @@ extern "C" void func_0016B740(int create) {
     }
 }
 
+/* Looks string up in the shared string pool's sorted table under the pool lock D_00470B28;
+   returns the pooled copy or NULL. */
 extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
     int index = 0;
     char* found = NULL;
@@ -26278,6 +26812,8 @@ extern "C" char* func_0016B7E0(UnkStringPoolTable* table, const char* string) {
     return found;
 }
 
+/* Enters a new pooled string in the sorted table under the pool lock: the entry header records
+   its buffer node and a reference count of 1. */
 extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferNode* node, char* string) {
     if (D_00470B28) {
         D_00470B28->vfunc7C(true);
@@ -26294,6 +26830,7 @@ extern "C" char* func_0016B870(UnkStringPoolTable* table, char* block, igBufferN
     return block;
 }
 
+/* Removes a pooled string's entry from the sorted table under the pool lock. */
 extern "C" void func_0016B930(UnkStringPoolTable* table, void* block) {
     if (D_00470B28) {
         D_00470B28->vfunc7C(true);
@@ -26307,6 +26844,7 @@ extern "C" void func_0016B930(UnkStringPoolTable* table, void* block) {
     }
 }
 
+/* Unlinks a buffer node from the string pool's node chain under the pool lock. */
 extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
     if (D_00470B28) {
         D_00470B28->vfunc7C(true);
@@ -26331,6 +26869,8 @@ extern "C" void func_0016B9D0(UnkStringPoolTable* table, igBufferNode* node) {
     }
 }
 
+/* Binary search of the string pool's sorted table: stores the matching string (or NULL) and the
+   index where string is or belongs. */
 extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char** foundOut, int* indexOut) {
     int base = 0;
     for (unsigned int step = table->_step; step != 0; step >>= 1) {
@@ -26354,6 +26894,8 @@ extern "C" int func_0016BAA0(UnkStringPoolTable* table, const char* string, char
     return 0;
 }
 
+/* Removes slot index from the string pool's sorted table, halving the search step when the count
+   drops below it. */
 extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index) {
     UnkStringPoolEntry** slot = &table->_slots[index];
     table->_count--;
@@ -26363,6 +26905,8 @@ extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index) {
     }
 }
 
+/* Inserts an entry at index of the string pool's sorted table, doubling the slot block when
+   full. */
 extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* entry, int index) {
     if (table->_count == table->_size) {
         int size = table->_size;
@@ -26378,10 +26922,12 @@ extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* ent
     }
 }
 
+/* Allocates size bytes from pool. */
 extern "C" void* func_0016BCE0(size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
 }
 
+/* Frees a block (func_0014F660). */
 extern "C" void func_0016BD00(void* block) {
     func_0014F660(block);
 }
@@ -26595,10 +27141,12 @@ extern "C" void func_0016C120(igBufferNode* node, char* block, unsigned int leng
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C120);
 #endif
 
+/* Allocates size bytes from pool. */
 extern "C" void* func_0016C280(size_t size, igMemoryPool* pool) {
     return pool->vfuncC4(size);
 }
 
+/* Frees a block (func_0014F660). */
 extern "C" void func_0016C2A0(void* block) {
     func_0014F660(block);
 }
@@ -26612,6 +27160,7 @@ void igStringRefList::vfunc2C() {
     igObject::vfunc2C();
 }
 
+/* Sets the string list's count: shrinking drops the strings cut off, growing adds NULL strings. */
 extern "C" void func_0016C390(igStringRefList* list, int count) {
     int old = list->_count;
     if (count <= old) {
@@ -26625,10 +27174,12 @@ extern "C" void func_0016C390(igStringRefList* list, int count) {
     }
 }
 
+/* Sets the number of characters the string table reserves when it is set up. */
 extern "C" void ig_string_table_set_capacity(igStringTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
+/* Sets the hash index size the string table builds when it is set up. */
 extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capacity) {
     table->_hashCapacity = capacity;
 }
@@ -26639,6 +27190,7 @@ extern "C" void func_0016C4E0(igStringTable* table) {
     table->vfunc5C(table->_hashCapacity);
 }
 
+/* Empties the string table: frees its character list and, when there is one, its hash index. */
 extern "C" void func_0016C540(igStringTable* table) {
     table->_strings->setCount(0, sizeof(char));
     table->_strings->setCapacity(0, sizeof(char));
@@ -26649,6 +27201,7 @@ extern "C" void func_0016C540(igStringTable* table) {
 }
 
 extern "C" igResult func_0016C670(igStringTable* table, int capacity);
+/* Drops every string of the table (func_0016C670 with a count of 0). */
 extern "C" void func_0016C5F0(igStringTable* table) {
     func_0016C670(table, 0);
 }
@@ -26671,6 +27224,8 @@ extern "C" int func_0016C620(igStringTable* table) {
     return count;
 }
 
+/* Keeps only the first count strings by cutting the character list after the count-th
+   terminating zero (0 empties it). Fails when the table holds fewer strings. */
 extern "C" igResult func_0016C670(igStringTable* table, int count) {
     int i;
     int found;
@@ -26695,6 +27250,8 @@ extern "C" igResult func_0016C670(igStringTable* table, int count) {
     return D_0042B278;
 }
 
+/* Returns the string that starts at offset of the table's characters, or NULL when offset is out
+   of range or not the start of a string. */
 extern "C" const char* func_0016C770(igStringTable* table, int offset) {
     char* string;
     if (offset < 0 || offset >= table->_strings->_count || !table->_strings->_data) {
@@ -26712,6 +27269,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016C7D0);
 
 extern "C" int func_0016C8F0(igStringTable* table, const char* string);
 extern "C" int func_0016C7D0(igStringTable* table, const char* string);
+/* Returns the offset of string in the table, adding it when missing. */
 extern "C" int func_0016C8A0(igStringTable* table, const char* string) {
     int index = func_0016C8F0(table, string);
     if (index != -1) {
@@ -26792,6 +27350,8 @@ int igStringTable::vfunc54(const char* string) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableFPCc);
 #endif
 
+/* Enters a string's offset in the first free hash slot from its hash (linear probing). After
+   probing half the table without room it rebuilds the index at twice the size and returns false. */
 bool igStringTable::vfunc58(char* string, int offset) {
     int i = 0;
     int capacity = _hashIndex->_count;
@@ -26817,6 +27377,8 @@ bool igStringTable::vfunc58(char* string, int offset) {
 }
 
 extern "C" const int D_003F0410;
+/* Rebuilds the hash index at hashCapacity slots: creates the int list when missing, fills it
+   with -1 and enters every stored string again. A capacity of 0 releases the index. */
 void igStringTable::vfunc5C(int hashCapacity) {
     ig_string_table_set_hash_capacity(this, hashCapacity);
     if (hashCapacity) {
@@ -26847,30 +27409,39 @@ void igStringTable::vfunc5C(int hashCapacity) {
     }
 }
 
+/* The field takes its own _size bytes. */
 unsigned short igStructMetaField::vfunc5C() {
     return _size;
 }
 
+/* Structs have no text form to parse: consumes the whole string and stores nothing. */
 int igStructMetaField::vfuncD8(void* value, const char* string, int arg) {
     return strlen(string);
 }
 
+/* Structs have no text form: returns the field's name. */
 igStringRef igStructMetaField::vfuncDC(void* value, int arg) {
     return igStringRef(_fieldName._string);
 }
 
+/* A struct value is aligned to the field's own _alignment. */
 int igStructMetaField::vfunc64() {
     return _alignment;
 }
 
+/* Sets the number of symbols the table reserves when it is set up. */
 extern "C" void ig_symbol_table_set_capacity(igSymbolTable* table, int capacity) {
     table->_capacity = capacity;
 }
 
+/* Sets the hash index size the table builds when it is set up. */
 extern "C" void ig_symbol_table_set_hash_capacity(igSymbolTable* table, int capacity) {
     table->_hashCapacity = capacity;
 }
 
+/* Sets the address range the symbol table covers and the hash step: the range divided by
+   _hashCapacity, rounded up (1 without a hash capacity), so that hash slots follow address
+   order. */
 extern "C" void func_0016CEB0(igSymbolTable* table, unsigned int low, unsigned int high) {
     table->_lowAddress = low;
     table->_highAddress = high;
@@ -26884,6 +27455,9 @@ extern "C" void func_0016CEB0(igSymbolTable* table, unsigned int low, unsigned i
     }
 }
 
+/* Sets igSymbolTable up: reserves four words per symbol for _capacity symbols, builds the hash
+   index at _hashCapacity (slot 0x78), and sizes the symbol-name string table (4 bytes and one
+   hash slot per symbol) and the source-file string table (4 KB, 256 hash slots). */
 extern "C" void func_0016CF30(igSymbolTable* table) {
     int capacity = table->_capacity * 4;
     if (capacity >= table->_symbols->_count) {
@@ -26898,11 +27472,14 @@ extern "C" void func_0016CF30(igSymbolTable* table) {
     func_0016C4E0(table->_sourceFileNames);
 }
 
+/* Returns the number of symbols; each takes four words (name index, address, size, source file
+   index). */
 int igSymbolTable::vfunc54() {
     return _symbols->_count / 4;
 }
 
 extern "C" void func_0013A480(igDataList* list, int count, int elementSize);
+/* Sets the number of symbols to count, growing the word list when needed. */
 igResult igSymbolTable::vfunc58(int count) {
     igUnsignedIntListNoClean* symbols = _symbols;
     int size = count * 4;
@@ -26916,6 +27493,8 @@ igResult igSymbolTable::vfunc58(int count) {
     return D_0042B270;
 }
 
+/* Copies symbol index out: its name, start address, size and source file name. An index out of
+   range clears the outputs and fails. */
 igResult igSymbolTable::vfunc5C(int index, char* name, int nameSize, unsigned int* address, unsigned int* size, char* file, int fileSize) {
     igResult result = D_0042B278;
     const char* text;
@@ -26951,6 +27530,10 @@ igResult igSymbolTable::vfunc5C(int index, char* name, int nameSize, unsigned in
     return result;
 }
 
+/* Finds the symbol whose range holds address and returns its index, or -1. It probes the hash
+   index forward from the address's slot; when it meets an empty slot it walks back from the slot
+   before the start, since the symbol holding the address may begin in an earlier slot. A symbol
+   of size 0 covers its address and the next byte. */
 int igSymbolTable::vfunc60(unsigned int address) {
     int start = vfunc70(address);
     int index = start;
@@ -27010,6 +27593,8 @@ int igSymbolTable::vfunc60(unsigned int address) {
     return -1;
 }
 
+/* Looks up the symbol holding address and copies its name, start address, size and source file
+   out (slot 0x5C); the last output is always 0. Fails when no symbol covers the address. */
 igResult igSymbolTable::vfunc64(unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x) {
     int index = vfunc60(address);
     igResult result = D_0042B278;
@@ -27020,6 +27605,8 @@ igResult igSymbolTable::vfunc64(unsigned int address, char* name, int nameSize, 
     return result;
 }
 
+/* Returns the index of the symbol covering address, adding a new symbol with the given details
+   when none does. */
 int igSymbolTable::vfunc68(const char* name, unsigned int address, int size, const char* file) {
     int index = vfunc60(address);
     if (index != -1) {
@@ -27028,6 +27615,8 @@ int igSymbolTable::vfunc68(const char* name, unsigned int address, int size, con
     return vfunc6C(name, address, size, file);
 }
 
+/* Adds a symbol: stores its name and source file in the string tables, appends the four words
+   (doubling the capacity when full), hashes it by address, and returns its index. */
 int igSymbolTable::vfunc6C(const char* name, unsigned int address, int size, const char* file) {
     int nameIndex = -1;
     int fileIndex = -1;
@@ -27051,6 +27640,8 @@ int igSymbolTable::vfunc6C(const char* name, unsigned int address, int size, con
     return index;
 }
 
+/* Hashes an address: its distance from the table's low address divided by the hash step, modulo
+   _hashCapacity (0 without a capacity or step). */
 int igSymbolTable::vfunc70(unsigned int address) {
     int capacity = _hashCapacity;
     int index = 0;
@@ -27063,6 +27654,9 @@ int igSymbolTable::vfunc70(unsigned int address) {
     return index;
 }
 
+/* Enters a symbol index in the first free hash slot from its address's hash (linear probing).
+   After probing half the table without room it rebuilds the index at twice the size and returns
+   false. */
 bool igSymbolTable::vfunc74(unsigned int address, unsigned int size, int index) {
     int i = 0;
     int capacity = _hashIndex->_count;
@@ -27093,6 +27687,8 @@ struct igSymbol {
     int size; /* passed to vfunc74's unsigned size: the target evaluates it before the index */
     int file;
 };
+/* Rebuilds the hash index at capacity slots: fills it with -1, recomputes the hash step for the
+   address range, and enters every symbol again. */
 void igSymbolTable::vfunc78(int capacity) {
     ig_symbol_table_set_hash_capacity(this, capacity);
     _hashIndex->setCapacity(capacity, 4);
@@ -27178,6 +27774,8 @@ extern "C" void func_0016DB50() {
     D_00470B30 = NULL;
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values
+   (igUnsignedCharMetaField's slot 0xC8). */
 void igUnsignedCharArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F3F0) {
@@ -27186,6 +27784,7 @@ void igUnsignedCharArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F3F0->vfuncC8(data, count * num);
 }
 
+/* The array takes _num unsigned chars of 1 byte each. */
 unsigned short igUnsignedCharArrayMetaField::vfunc5C() {
     return _num;
 }
@@ -27208,6 +27807,7 @@ unsigned short igUnsignedCharMetaField::vfunc5C() {
     return 1;
 }
 
+/* Sets an unsigned char field's default value (slot 0x84). */
 extern "C" void func_0016DD70(igMetaField* field, unsigned char value) {
     field->vfunc84(&value);
 }
@@ -27217,6 +27817,8 @@ int igUnsignedCharMetaField::vfunc64() {
     return 1;
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values
+   (igUnsignedIntMetaField's slot 0xC8). */
 void igUnsignedIntArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F3C8) {
@@ -27225,6 +27827,7 @@ void igUnsignedIntArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F3C8->vfuncC8(data, count * num);
 }
 
+/* The array takes _num elements of 4 bytes each. */
 unsigned short igUnsignedIntArrayMetaField::vfunc5C() {
     return _num * 4;
 }
@@ -27249,6 +27852,7 @@ igUnsignedIntMetaField::igUnsignedIntMetaField(igMetaObject* meta, int flag) : i
     _size = 4;
 }
 
+/* Sets an unsigned int field's default value (slot 0x84). */
 extern "C" void func_0016DF50(igMetaField* field, unsigned int value) {
     field->vfunc84(&value);
 }
@@ -27258,6 +27862,8 @@ int igUnsignedIntMetaField::vfunc64() {
     return 4;
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values
+   (igUnsignedLongMetaField's slot 0xC8). */
 void igUnsignedLongArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F3A0) {
@@ -27266,6 +27872,7 @@ void igUnsignedLongArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F3A0->vfuncC8(data, count * num);
 }
 
+/* The array takes _num elements of 8 bytes each. */
 unsigned short igUnsignedLongArrayMetaField::vfunc5C() {
     return _num * 8;
 }
@@ -27290,6 +27897,7 @@ igUnsignedLongMetaField::igUnsignedLongMetaField(igMetaObject* meta, int flag) :
     _size = 8;
 }
 
+/* Sets an unsigned long field's default value (slot 0x84). */
 extern "C" void func_0016E130(igMetaField* field, unsigned long value) {
     field->vfunc84(&value);
 }
@@ -27299,6 +27907,8 @@ int igUnsignedLongMetaField::vfunc64() {
     return 8;
 }
 
+/* Byte-swaps count arrays of _num elements as count * _num single values
+   (igUnsignedShortMetaField's slot 0xC8). */
 void igUnsignedShortArrayMetaField::vfuncC8(void* data, int count) {
     int num = _num;
     if (!D_0046F378) {
@@ -27307,6 +27917,7 @@ void igUnsignedShortArrayMetaField::vfuncC8(void* data, int count) {
     D_0046F378->vfuncC8(data, count * num);
 }
 
+/* The array takes _num elements of 2 bytes each. */
 unsigned short igUnsignedShortArrayMetaField::vfunc5C() {
     return _num * 2;
 }
@@ -27341,18 +27952,25 @@ int igUnsignedShortMetaField::vfunc64() {
     return 2;
 }
 
+/* Parses a function pointer from text with the function-pointer scan format into value; returns
+   the count of characters read. */
 int igVirtualCFuncMetaField::vfuncD8(void* value, const char* string, int arg) {
     int count = 0;
     sscanf(string, D_0042B2B0, value, &count);
     return count;
 }
 
+/* Turns the stored function pointer into text (still assembly). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncDC__23igVirtualCFuncMetaFieldFPvi);
 
+/* A virtual C function field takes 4 bytes (one pointer). */
 unsigned short igVirtualCFuncMetaField::vfunc5C() {
     return 4;
 }
 
+/* Reset method 0: points the object's field at the entry of the object's own vtable whose byte
+   offset the default value holds, so the field names that virtual function of the object's
+   class. */
 void igVirtualCFuncMetaField::vfunc68(igObject* object) {
     if (object) {
         void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -27360,6 +27978,8 @@ void igVirtualCFuncMetaField::vfunc68(igObject* object) {
     }
 }
 
+/* Reset method 2: the same as method 0, the field again takes the object's vtable entry at the
+   default offset. */
 void igVirtualCFuncMetaField::vfunc70(igObject* object) {
     if (object) {
         void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -27367,6 +27987,7 @@ void igVirtualCFuncMetaField::vfunc70(igObject* object) {
     }
 }
 
+/* Virtual C function fields are 4-byte aligned. */
 int igVirtualCFuncMetaField::vfunc64() {
     return 4;
 }
@@ -27377,6 +27998,9 @@ extern "C" bool D_0046E84C;
 extern "C" char D_0042B2C0[];
 extern "C" char D_0042B300[];
 extern "C" void func_00186C60(void);
+/* Sets the arena allocator's state up: every bin an empty circular list, two thresholds of
+   0x40000, the smallest chunk size (at least 0x48), and the pool's raw memory as the arena (with
+   a warning when it has none). */
 extern "C" void func_0016E4E0(igArenaMemoryPool* pool) {
     igArenaState* state = pool->_arenaState;
     int i;
@@ -27425,6 +28049,9 @@ extern "C" void func_0016E4E0(igArenaMemoryPool* pool) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016E4E0);
 #endif
 
+/* Heap integrity check of a chunk (with check and message levels above 0): warns when a chunk
+   other than the top one lies outside the arena, or when the top chunk is smaller than the
+   smallest chunk size. */
 extern "C" void func_0016E9D0(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     igArenaState* state = pool->_arenaState;
     igArenaChunk* end;
@@ -27575,6 +28202,8 @@ extern "C" void func_0016ED50(igArenaMemoryPool* pool, igArenaChunk* chunk) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016ED50);
 #endif
 
+/* Heap integrity check of a chunk in use: the general chunk check, then warnings about its
+   neighbours' in-use bits. */
 extern "C" void func_0016F400(igArenaMemoryPool* pool, igArenaChunk* chunk) {
     igArenaState* state = pool->_arenaState;
     igArenaChunk* prev;
@@ -27637,6 +28266,9 @@ extern "C" char D_0042B800[];
 extern "C" char D_0042B840[];
 extern "C" char D_0042B870[];
 extern "C" char D_0042B8A0[];
+/* Heap integrity check of a chunk handed out for request bytes: the range checks of
+   func_0016E9D0, then warnings when it is marked free, smaller than the smallest chunk,
+   misaligned, smaller than the request, or larger than the request by a whole smallest chunk. */
 extern "C" void func_0016F880(igArenaMemoryPool* pool, igArenaChunk* chunk, unsigned int request) {
     igArenaState* state = pool->_arenaState;
     igArenaChunk* end;
@@ -27717,6 +28349,8 @@ extern "C" void func_0016F880(igArenaMemoryPool* pool, igArenaChunk* chunk, unsi
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0016F880);
 #endif
 
+/* Checks a newly allocated chunk (func_0016F880) and warns when its previous-in-use bit is
+   clear. */
 extern "C" void func_0016FE20(igArenaMemoryPool* pool, unsigned char* chunk, unsigned int request) {
     func_0016F880(pool, (igArenaChunk*)chunk, request);
     if (pool->_heapIntegrityCheckLevel > 0 && pool->_messageLevel > 0 && !(chunk[0] & 1)) {
@@ -27799,6 +28433,7 @@ void igArenaMemoryPool::vfunc1A0(void* address, int size) {
 }
 
 extern "C" void ig_arena_memory_pool_display_outstanding_allocations_block(igArenaMemoryPool* pool, int index, igArenaChunk* start, igArenaChunk* end);
+/* Prints the outstanding allocations of each memory range of the arena, then an end line. */
 extern "C" void func_00170EE0(igArenaMemoryPool* pool) {
     igArenaState* state = pool->_arenaState;
     if (state->_count7EC == 0 || state->_ranges7E4 == NULL || state->_capacity7E8 == 0) {
@@ -27839,6 +28474,7 @@ extern "C" char* func_001712D0(char* buffer, int size, int value, igMetaEnum* me
     return buffer;
 }
 
+/* Writes the name the meta enum gives value into buffer (cut to size) and returns buffer. */
 extern "C" char* func_001713F0(char* buffer, int size, int value, igMetaEnum* metaEnum) {
     igStringRef name = func_0015BE60(metaEnum, value);
     strncpy(buffer, name._string, size - 1);
@@ -28328,10 +28964,12 @@ unsigned long igArenaMemoryPool::getAllocedBytesHighWithOverhead() {
     return _allocedBytesHighWithOverhead;
 }
 
+/* Returns the number of memory ranges the arena covers (start and end word per range). */
 extern "C" int func_0017C320(igArenaMemoryPool* pool) {
     return pool->_arenaState->_count7EC / 2;
 }
 
+/* Returns the arena state's word at 0x7F0. */
 extern "C" int func_0017C340(igArenaMemoryPool* pool) {
     return pool->_arenaState->_value7F0;
 }
@@ -28967,6 +29605,7 @@ struct igElfSymbol {
     unsigned short st_shndx;
 };
 
+/* Byte-swaps the ELF file header's fields. */
 extern "C" void func_0017F650(igElfHeader* header) {
     func_0017F5E0(&header->e_type);
     func_0017F5E0(&header->e_machine);
@@ -28983,6 +29622,7 @@ extern "C" void func_0017F650(igElfHeader* header) {
     func_0017F5E0(&header->e_shstrndx);
 }
 
+/* Byte-swaps count ELF section headers. */
 extern "C" void func_0017F6D0(igElfSectionHeader* s, int count) {
     while (count > 0) {
         func_0017F610(&s->sh_name);
@@ -29000,6 +29640,7 @@ extern "C" void func_0017F6D0(igElfSectionHeader* s, int count) {
     }
 }
 
+/* Byte-swaps count ELF symbols (name, value, size and section index). */
 extern "C" void func_0017F750(igElfSymbol* s, int count) {
     while (count > 0) {
         func_0017F610(&s->st_name);
@@ -29096,6 +29737,8 @@ igResult igElfFile::vfunc5C() {
     return igProgramFile::vfunc5C();
 }
 
+/* Returns the ELF section header at index (e_shentsize bytes apart), or NULL without headers or
+   for an index out of range. */
 extern "C" unsigned char* func_0017FB50(igElfFile* file, int index) {
     if (file->_sectionHeaders != NULL && index >= 0 && index <= file->_sectionHeaderCount) {
         return file->_sectionHeaders + index * file->_header.e_shentsize;
@@ -29116,6 +29759,8 @@ extern "C" int func_0017FB90(igElfFile* file, unsigned int type, int n) {
     return -1;
 }
 
+/* Returns the ELF symbol at index (16 bytes apart), or NULL without symbols or for an index out
+   of range. */
 extern "C" unsigned char* func_0017FC20(igElfFile* file, int index) {
     unsigned char* symbol;
     if (file->_symbols != NULL && index >= 0 && index <= file->_symbolCount) {
@@ -29480,6 +30125,7 @@ struct igElfName {
     int value;
     const char* name;
 };
+/* Returns the name that a NULL-ended value/name table gives value, or an empty string. */
 extern "C" const char* func_001808C0(int value, igElfName* names) {
     for (; names->name; names++) {
         if (names->value == value) {
@@ -30316,6 +30962,7 @@ int igMallocMemoryPool::vfunc164(void* block) {
     return (header->_poolIndex + (header->_poolIndexHigh << 5)) << 1;
 }
 
+/* Forgets the program file: drops the file name and the open igFile. */
 void igProgramFile::vfunc54() {
     _fileName = (const char*)NULL;
     _file = NULL;
@@ -30338,6 +30985,7 @@ igResult igProgramFile::vfunc58(const char* fileName) {
     return D_0042B270;
 }
 
+/* Closes the file (its slot 0x58) and forgets it. */
 igResult igProgramFile::vfunc5C() {
     _file->vfunc58();
     vfunc54();
@@ -30376,24 +31024,32 @@ igResult igProgramFile::vfunc60(int offset, int size, void** buffer) {
     return D_0042B270;
 }
 
+/* The base program file has no symbol section to read: fails. igElfFile reads the ELF symbol and
+   string tables. */
 igResult igProgramFile::vfunc64() {
     return D_0042B278;
 }
 
+/* The base program file cannot fill a symbol table: fails. igElfFile adds its ELF symbols. */
 igResult igProgramFile::vfunc68(igSymbolTable* table, int flag) {
     return D_0042B278;
 }
 
+/* The base program file cannot demangle a symbol name: fails. igElfFile demangles CodeWarrior
+   names. */
 igResult igProgramFile::vfunc6C(const char* name, char* buffer, int bufferSize, int arg3) {
     return D_0042B278;
 }
 
+/* Does nothing in the base; igElfFile prints the ELF file header. */
 void igProgramFile::vfunc70() {
 }
 
+/* Does nothing in the base; igElfFile prints the section headers. */
 void igProgramFile::vfunc74() {
 }
 
+/* Does nothing in the base; igElfFile prints its symbols. */
 void igProgramFile::vfunc78() {
 }
 
@@ -31096,6 +31752,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185920);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00185940);
 
 extern "C" void* D_00470B70[];
+/* Frees each of the 64 blocks kept in D_00470B70 (slot 0x84) and clears the slots. */
 extern "C" void func_00185990(igOsServices* self) {
     for (unsigned int i = 0; i < 64; i++) {
         if (D_00470B70[i]) {
@@ -31105,14 +31762,17 @@ extern "C" void func_00185990(igOsServices* self) {
     }
 }
 
+/* The OS services' allocation through the C library: malloc. */
 extern "C" void* func_00185A10(void* self, size_t size) {
     return malloc(size);
 }
 
+/* The OS services' cleared allocation through the C library: calloc. */
 extern "C" void* func_00185A20(void* self, size_t count, size_t size) {
     return calloc(count, size);
 }
 
+/* The OS services' reallocation through the C library: realloc. */
 extern "C" void* func_00185A30(void* self, void* block, size_t size) {
     return realloc(block, size);
 }
@@ -31129,6 +31789,7 @@ extern "C" char* func_00185A40(igOsServices* self, const char* string) {
     return copy;
 }
 
+/* The OS services' free through the C library: free. */
 extern "C" void func_00185AB0(void* self, void* block) {
     free(block);
 }
@@ -31178,6 +31839,7 @@ int igOsServices::vfunc30() {
 
 extern "C" int D_003F06A0;
 
+/* Returns the low memory bound D_003F06A0, or 0 when it is unset (-1). */
 extern "C" int func_00185E70() {
     int value = D_003F06A0;
     if (value == -1) {
@@ -31186,20 +31848,24 @@ extern "C" int func_00185E70() {
     return value;
 }
 
+/* Returns 0x1000 (4 KB). */
 extern "C" int func_00185E90() {
     return 0x1000;
 }
 
+/* Returns 0x10000 (64 KB). */
 extern "C" int func_00185EA0() {
     return 0x10000;
 }
 
+/* Returns the low memory bound D_003F06A0. */
 extern "C" int func_00185EB0() {
     return D_003F06A0;
 }
 
 extern "C" unsigned int D_00470C70;
 
+/* Returns the high memory bound D_00470C70. */
 extern "C" unsigned int func_00185EC0() {
     return D_00470C70;
 }
@@ -31231,6 +31897,7 @@ extern "C" void func_00185ED0(igOsServices* self, int* info) {
     info[5] = -1;
 }
 
+/* Returns 0. */
 extern "C" int func_00185FD0() {
     return 0;
 }
@@ -31378,14 +32045,17 @@ extern "C" unsigned int func_00186280(igOsServices* self, unsigned int size) {
     return -1;
 }
 
+/* Returns -1. */
 extern "C" int func_00186400() {
     return -1;
 }
 
+/* Returns -1. */
 extern "C" int func_00186410() {
     return -1;
 }
 
+/* Sets all three outputs to -1. */
 extern "C" void func_00186420(void* self, int* a, int* b, int* c) {
     *a = -1;
     *b = -1;
@@ -31565,6 +32235,7 @@ extern "C" void func_00186770(igOsServices* self) {
     func_00164260();
 }
 
+/* Returns -1. */
 extern "C" int func_001869E0() {
     return -1;
 }
@@ -31584,6 +32255,7 @@ void igOsServices::vfunc84(void* block) {
     vfunc20(block);
 }
 
+/* Returns the two-bit entry index of a packed array (16 entries per word). */
 extern "C" unsigned int func_00186A60(unsigned int* bits, unsigned int index) {
     return (bits[index >> 4] >> ((index & 0xF) * 2)) & 3;
 }
@@ -31723,6 +32395,8 @@ void igPsx2File::vfunc60() {
     vfunc58();
 }
 
+/* Grows the PS2 file's buffer to hold at least size bytes: twice size, or size plus 1 MB above 1
+   MB; also records size as the file size. */
 extern "C" void func_001873A0(igPsx2File* file, int size) {
     if (file->_bufSize < size) {
         int bufSize;
@@ -32183,6 +32857,7 @@ igRef<igStringRefList> igPsx2Folder::vfunc60() {
     return list;
 }
 
+/* Cuts trailing spaces and tabs off a path string. */
 extern "C" void func_001888A0(igStringObj* path) {
     char* string = path->_buffer;
     if (!string) {
@@ -32361,6 +33036,7 @@ extern "C" void func_00188D50() {
 extern "C" void alchemy_set_ini_path();
 extern "C" void func_00188D50();
 
+/* Sets the ini path (alchemy_set_ini_path), then runs func_00188D50; ig_ark_init calls it first. */
 extern "C" void func_00188EC0() {
     alchemy_set_ini_path();
     func_00188D50();
@@ -32433,6 +33109,8 @@ struct sceSifClientData {
 };
 extern "C" int sceSifBindRpc(sceSifClientData* client, unsigned int rpcId, unsigned int mode);
 
+/* Binds the connection to IOP RPC server rpcId, retrying until the server answers, and allocates
+   its 32-byte aligned data block; fails when the bind fails. */
 extern "C" igResult func_001891E0(igPsx2IopRpcConnection* connection, int rpcId) {
     do {
         if (sceSifBindRpc((sceSifClientData*)connection->_sifData, rpcId, 0) < 0) {
@@ -32503,6 +33181,7 @@ extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int comman
     return result >= 0 ? D_0042B270 : D_0042B278;
 }
 
+/* Signals a semaphore from an interrupt handler (iSignalSema). */
 extern "C" void func_00189550(int semaId) {
     iSignalSema(semaId);
 }
@@ -32522,11 +33201,13 @@ long igPsx2LongTimer::vfunc58() {
 extern "C" unsigned char D_0046E9C8;
 extern "C" void ig_ps2_timer_start();
 
+/* Marks the PS2 timer as started (D_0046E9C8) and starts it. */
 extern "C" void func_00189590() {
     D_0046E9C8 = 1;
     ig_ps2_timer_start();
 }
 
+/* Starts the PS2 timer (func_00189590). */
 extern "C" void func_001895A0() {
     func_00189590();
 }
@@ -32919,6 +33600,9 @@ int igPsx2Media::vfunc64(void* handle, const void* buffer, int size) {
 }
 
 extern "C" igResult func_00189270(igPsx2IopRpcConnection* connection, int command, void* send, int sendSize, void* receive, int receiveSize, int wait);
+/* Sends a file command to the IOP (RPC call 6): the handle's file descriptor, buffer, size,
+   command, callback, data and result address, after writing the buffer back from the data cache.
+   Returns the first word of the answer. */
 extern "C" int func_0018A3B0(igPsx2Media* media, void* handle, void* buffer, int size, void* callback, int command, int data, int* result) {
     unsigned int* send = (unsigned int*)media->_commandBuffer;
     int* receive = (int*)(media->_commandBuffer + 32);
@@ -33138,6 +33822,7 @@ extern "C" void func_0018ACD0() {
     }
 }
 
+/* Returns 6. */
 extern "C" int func_0018AD10() {
     return 6;
 }
@@ -33419,6 +34104,8 @@ void igPsx2Thread::vfuncDC() {
     }
 }
 
+/* A PS2 thread's stopping point: when a stop was requested it hands the thread over with a NULL
+   result (func_0018BAB0); then marks it as at a stopping point. */
 extern "C" void func_0018BA60(igPsx2Thread* thread) {
     if (thread->_stopRequested) {
         func_0018BAB0(thread, NULL);
@@ -33426,10 +34113,13 @@ extern "C" void func_0018BA60(igPsx2Thread* thread) {
     thread->_atStoppingPoint = true;
 }
 
+/* Clears the thread's at-stopping-point mark. */
 extern "C" void func_0018BAA0(igPsx2Thread* thread) {
     thread->_atStoppingPoint = false;
 }
 
+/* Stores the PS2 thread's result and hands the thread to the thread manager's func_0018BB50 (the
+   stop path of func_0018BA60). */
 extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result) {
     thread->_result = result;
     func_0018BB50(D_00470B30, thread);
@@ -33487,6 +34177,7 @@ void igPsx2ThreadManager::vfunc5C(igThread* thread) {
     ChangeThreadPriority(id, priority);
 }
 
+/* Returns the pool the current named pool table has at index tag, or the default pool. */
 extern "C" igMemoryPool* func_0018BD60(int tag) {
     igMemoryPool* pool = func_00159600(tag);
     if (pool) {
@@ -33495,10 +34186,12 @@ extern "C" igMemoryPool* func_0018BD60(int tag) {
     return g_default_mem_pool;
 }
 
+/* Allocates size bytes at 16-byte alignment from the pool for tag. */
 extern "C" void* func_0018BD90(int size, int tag) {
     return func_0018BD60(tag)->alloc(size, 0x10);
 }
 
+/* Frees a block to the pool for tag. */
 extern "C" void func_0018BDD0(void* block, int tag) {
     func_0018BD60(tag)->vfuncF4(block);
 }
@@ -33841,6 +34534,7 @@ igMetaObject* igVirtualCFuncMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the virtual C function field's type entry D_0046F368. */
 igMetaField* igVirtualCFuncMetaField::vfunc54() {
     return D_0046F368;
 }
@@ -33860,6 +34554,7 @@ igMetaObject* igUnsignedShortArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the unsigned short array field's type entry D_0046F388. */
 igMetaField* igUnsignedShortArrayMetaField::vfunc54() {
     return D_0046F388;
 }
@@ -33879,6 +34574,7 @@ igMetaObject* igUnsignedLongArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the unsigned long array field's type entry D_0046F3B0. */
 igMetaField* igUnsignedLongArrayMetaField::vfunc54() {
     return D_0046F3B0;
 }
@@ -33898,6 +34594,7 @@ igMetaObject* igUnsignedIntArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the unsigned int array field's type entry D_0046F3D8. */
 igMetaField* igUnsignedIntArrayMetaField::vfunc54() {
     return D_0046F3D8;
 }
@@ -33917,6 +34614,7 @@ igMetaObject* igUnsignedCharArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the unsigned char array field's type entry D_0046F400. */
 igMetaField* igUnsignedCharArrayMetaField::vfunc54() {
     return D_0046F400;
 }
@@ -33948,6 +34646,7 @@ igMetaObject* igStructMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the struct field's type entry D_0046F510. */
 igMetaField* igStructMetaField::vfunc54() {
     return D_0046F510;
 }
@@ -33981,6 +34680,7 @@ igMetaObject* igStringArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the string array field's type entry D_0046F5B0. */
 igMetaField* igStringArrayMetaField::vfunc54() {
     return D_0046F5B0;
 }
@@ -34000,6 +34700,7 @@ igMetaObject* igShortArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the short array field's type entry D_0046F5D8. */
 igMetaField* igShortArrayMetaField::vfunc54() {
     return D_0046F5D8;
 }
@@ -34024,6 +34725,7 @@ igMetaObject* igRawRefMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the raw reference field's type entry D_0046F6F8. */
 igMetaField* igRawRefMetaField::vfunc54() {
     return D_0046F6F8;
 }
@@ -34033,6 +34735,7 @@ igMetaObject* igRawRefArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the raw ref array field's type entry D_0046F708. */
 igMetaField* igRawRefArrayMetaField::vfunc54() {
     return D_0046F708;
 }
@@ -34087,6 +34790,7 @@ igMetaObject* igMemoryRefArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the memory ref array field's type entry D_0046FA40. */
 igMetaField* igMemoryRefArrayMetaField::vfunc54() {
     return D_0046FA40;
 }
@@ -34142,6 +34846,7 @@ igMetaObject* igLongArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the long array field's type entry D_0046FC40. */
 igMetaField* igLongArrayMetaField::vfunc54() {
     return D_0046FC40;
 }
@@ -34166,6 +34871,7 @@ igMetaObject* igIntArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the int array field's type entry D_0046FCD8. */
 igMetaField* igIntArrayMetaField::vfunc54() {
     return D_0046FCD8;
 }
@@ -34203,6 +34909,7 @@ igMetaObject* igFloatArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the float array field's type entry D_0046FF38. */
 igMetaField* igFloatArrayMetaField::vfunc54() {
     return D_0046FF38;
 }
@@ -34241,6 +34948,7 @@ igMetaObject* igEnumMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the enum field's type entry D_00470140. */
 igMetaField* igEnumMetaField::vfunc54() {
     return D_00470140;
 }
@@ -34250,6 +34958,7 @@ igMetaObject* igEnumArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the enum array field's type entry D_00470158. */
 igMetaField* igEnumArrayMetaField::vfunc54() {
     return D_00470158;
 }
@@ -34274,6 +34983,7 @@ igMetaObject* igDoubleArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the double array field's type entry D_004701F0. */
 igMetaField* igDoubleArrayMetaField::vfunc54() {
     return D_004701F0;
 }
@@ -34298,6 +35008,7 @@ igMetaObject* igCharArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the char array field's type entry D_00470460. */
 igMetaField* igCharArrayMetaField::vfunc54() {
     return D_00470460;
 }
@@ -34327,6 +35038,7 @@ igMetaObject* igBoolArrayMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the bool array field's type entry D_004704B8. */
 igMetaField* igBoolArrayMetaField::vfunc54() {
     return D_004704B8;
 }
@@ -34370,6 +35082,7 @@ igMetaObject* igMemoryDescriptorMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the memory descriptor field's type entry D_00470788. */
 igMetaField* igMemoryDescriptorMetaField::vfunc54() {
     return D_00470788;
 }
@@ -34500,6 +35213,7 @@ igMetaObject* igDependencyMetaField::getMeta() {
     return _Meta;
 }
 
+/* Returns the dependency field's type entry D_004702C8. */
 igMetaField* igDependencyMetaField::vfunc54() {
     return D_004702C8;
 }
