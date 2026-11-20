@@ -248,25 +248,25 @@ void camera_node_copy_slot(CamNode *node, s32 index) {
 
 /* Copies another node's pose, position and zoom (0x88 bytes, cam_state_copy's fields). */
 CamNode *camera_node_copy(CamNode *node, CamNode *other) {
-    node->pose.t.pos.x = other->pose.t.pos.x;
-    node->pose.t.pos.y = other->pose.t.pos.y;
-    node->pose.t.pos.z = other->pose.t.pos.z;
-    node->pose.t.pos.w = other->pose.t.pos.w;
-    node->pose.t.rot.x = other->pose.t.rot.x;
-    node->pose.t.rot.y = other->pose.t.rot.y;
-    node->pose.t.rot.z = other->pose.t.rot.z;
-    node->pose.t.rot.w = other->pose.t.rot.w;
-    node->pose.t.scale.x = other->pose.t.scale.x;
-    node->pose.t.scale.y = other->pose.t.scale.y;
-    node->pose.t.scale.z = other->pose.t.scale.z;
-    node->pose.t.scale.w = other->pose.t.scale.w;
-    node->pose.t.flags = other->pose.t.flags;
-    func_001D9F90(&node->pose.m, &other->pose.m);
-    node->pos.x = other->pos.x;
-    node->pos.y = other->pos.y;
-    node->pos.z = other->pos.z;
-    node->unk80 = other->unk80;
-    node->distance = other->distance;
+    node->cur.pose.t.pos.x = other->cur.pose.t.pos.x;
+    node->cur.pose.t.pos.y = other->cur.pose.t.pos.y;
+    node->cur.pose.t.pos.z = other->cur.pose.t.pos.z;
+    node->cur.pose.t.pos.w = other->cur.pose.t.pos.w;
+    node->cur.pose.t.rot.x = other->cur.pose.t.rot.x;
+    node->cur.pose.t.rot.y = other->cur.pose.t.rot.y;
+    node->cur.pose.t.rot.z = other->cur.pose.t.rot.z;
+    node->cur.pose.t.rot.w = other->cur.pose.t.rot.w;
+    node->cur.pose.t.scale.x = other->cur.pose.t.scale.x;
+    node->cur.pose.t.scale.y = other->cur.pose.t.scale.y;
+    node->cur.pose.t.scale.z = other->cur.pose.t.scale.z;
+    node->cur.pose.t.scale.w = other->cur.pose.t.scale.w;
+    node->cur.pose.t.flags = other->cur.pose.t.flags;
+    func_001D9F90(&node->cur.pose.m, &other->cur.pose.m);
+    node->cur.target.x = other->cur.target.x;
+    node->cur.target.y = other->cur.target.y;
+    node->cur.target.z = other->cur.target.z;
+    node->cur.target.w = other->cur.target.w;
+    node->cur.distance = other->cur.distance;
     return node;
 }
 
@@ -403,14 +403,14 @@ extern "C" void camera_node_aim(CamNode *cam) {
     igMatrix44f m;
     igVec3f dir;
     igVec3f eye;
-    func_001DBE00((igQuaternionf *)&cam->pose.t.rot, &m);
+    func_001DBE00((igQuaternionf *)&cam->cur.pose.t.rot, &m);
     D_00487800.x = 0.0f;
     D_00487800.y = 0.0f;
     D_00487800.z = 1.0f;
     func_001DC620(&dir, &D_00487800, &m);
-    eye.x = cam->pose.t.pos.x;
-    eye.y = cam->pose.t.pos.y;
-    eye.z = cam->pose.t.pos.z;
+    eye.x = cam->cur.pose.t.pos.x;
+    eye.y = cam->cur.pose.t.pos.y;
+    eye.z = cam->cur.pose.t.pos.z;
     func_001DAFD0(&cam->matrix, &eye, &dir, &D_004372F8);
     cam->flags &= ~0x10;
 }

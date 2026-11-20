@@ -759,24 +759,24 @@ extern "C" void cam_move_target(CamNode *obj, UnkVec3f *v, s32 time, s32 mode) {
 
 /* Moves the camera's look-at point to `target` over `time` (anim_value_start, type 10). */
 void cam_move_target_vec4(CamNode *obj, UnkVec4 *target, s32 time, s32 mode) {
-    anim_value_start(&obj->pos, target, time, 10, mode);
+    anim_value_start(&obj->cur.target, target, time, 10, mode);
 }
 
 /* Moves the camera's distance from its target to `target` over `time`; returns the old
  * distance. */
 f32 cam_set_distance(CamNode *obj, s32 time, s32 mode, f32 target) {
-    f32 old = obj->distance;
+    f32 old = obj->cur.distance;
 
-    anim_value_start(&obj->distance, &target, time, 7, mode);
+    anim_value_start(&obj->cur.distance, &target, time, 7, mode);
     return old;
 }
 
 /* Moves the camera's distance by `delta` over `time`; returns the old distance. */
 f32 cam_add_distance(CamNode *obj, s32 time, s32 mode, f32 delta) {
-    f32 old = obj->distance;
+    f32 old = obj->cur.distance;
     f32 target = old + delta;
 
-    anim_value_start(&obj->distance, &target, time, 7, mode);
+    anim_value_start(&obj->cur.distance, &target, time, 7, mode);
     return old;
 }
 
