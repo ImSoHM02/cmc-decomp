@@ -857,6 +857,13 @@ s32 func_0034F110(MsgBuf *pkt) {
     return 1;
 }
 
+/* Message text for the points editor (g_point_alloc, script_op_points_edit): for the player
+ * g_board_marker 0x56 / 2 (first byte: its actor's owner + 10), three rows, each a stat of the
+ * player record (g_battle_state 0x8C8 + 0x54 each) that a nibble raises in tenths of the way to
+ * a cap: 0x1E to 400 by the high nibble of 0x24, 0x20 to 999 by the low nibble of 0x25, 0x1D to 100
+ * by the low nibble of 0x24. Each row shows the value now and with the row's new points
+ * (g_point_alloc +2, +0 and +0xC), text 0x21C when it rises or 0x21D when it stays, and a bar
+ * of ten: 0x32 per nibble step, 0x33 per new point, blanks after. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F160);
 
 /* The byte D_00504180 + 1. Returns 1. */

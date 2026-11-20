@@ -166,8 +166,15 @@ void *image2d_slot_init(void *obj);
 
 }
 
-/* Called by func_002ADD50 for a stage entry: starts animation values (anim_value_start) and
- * puts in a request (actor_request_anim); not read yet. */
+/* Applies a stage entry's tint, the RGBA bytes at 0x40 of its track 0xCC, in the draw pass
+ * func_002ADD50 runs over the shown entries with a track:
+ * - actor_request_anim(-1), then track_apply_tint(track, 0xD4, whether there is no material
+ *   attribute at 0xE0);
+ * - when the tint's colour is not white (func_00337180 first when 0x110 is unset), or when it is
+ *   white and 0x110 is set, starts a value animation over 10 (anim_value_start) of the colour
+ *   node at 0x10C->0x58 to the tint (rgb / 255, alpha / 128) less the g_scene colour at 0x80;
+ * - with a material attribute at 0xE0, sets its diffuse to the tint (and the same colour into
+ *   the attribute at 0xE4). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_00337FF0);
 
 /* Passes the object at the actor's 0xCC to track_apply_colors. */
