@@ -7825,6 +7825,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FF0);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7020);
 
+/* Resets the object, then takes the object's own memory pool for the vertex buffers. */
 void igVertexArray1_1::vfunc30(bool reset) {
     igObject::vfunc30(reset);
     _memPool = func_00160E30(this);
@@ -7897,6 +7898,8 @@ void func_001A75C0(unsigned int* format, unsigned int flags)
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A75C0);
 #endif
 
+/* Configures the array from component flags: turns them into a vertex format word
+   (func_001A75C0) and passes it to slot 0x58. */
 void igVertexArray1_1::vfunc54(unsigned int flags, int count, int access, igVisualContext* context) {
     unsigned int format;
     func_001A75C0(&format, flags);
@@ -7946,22 +7949,26 @@ void igVertexArray1_1::vfunc4C(igMetaObject* meta) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1_1FP12igMetaObject);
 #endif
 
+/* Empty. */
 void igVertexArray1_1::vfuncE4() {
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7940);
 
+/* Returns a pointer to the vertex format word. */
 unsigned int* igVertexArray1_1::vfunc5C() {
     return &_vertexFormat;
 }
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A7C10);
 
+/* Sets blend weight weight of vertex vertex (format bits 4-7 weights per vertex). */
 void igVertexArray1_1::vfuncAC(int weight, int vertex, float value) {
     float* weights = _blendWeights;
     weights[weight + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)] = value;
 }
 
+/* Returns blend weight weight of vertex vertex. */
 float igVertexArray1_1::vfuncB0(int weight, int vertex) {
     float* weights = _blendWeights;
     return weights[weight + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)];
@@ -7987,26 +7994,33 @@ void igVertexArray1_1::vfuncB4() {
     }
 }
 
+/* Sets blend matrix index index of vertex vertex (strided by the weight count, format bits 4-7). */
 void igVertexArray1_1::vfuncB8(int index, int vertex, unsigned char value) {
     unsigned char* indices = _blendIndices;
     indices[index + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)] = value;
 }
 
+/* Returns blend matrix index index of vertex vertex. */
 unsigned char igVertexArray1_1::vfuncBC(int index, int vertex) {
     unsigned char* indices = _blendIndices;
     return indices[index + vertex * (unsigned char)((*vfunc5C() & 0xF0) >> 4)];
 }
 
+/* Sets the one-float element index of _vdata[15] (format bits 20-21 = 1), stored halved. */
 void igVertexArray1_1::vfuncCC(int index, float value) {
     ((float*)_vdata[15])[index] = 0.5f * value;
 }
 
+/* Returns the one-float element index of _vdata[15], doubled back. */
 float igVertexArray1_1::vfuncD0(int index) {
     return 2.0f * ((float*)_vdata[15])[index];
 }
 
+/* Sets the two-float element index of _vdata[15] (format bits 20-21 = 2), stored halved like
+   slot 0xCC. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncD4__16igVertexArray1_1Fi7igVec2f);
 
+/* Copies the two-float element index of _vdata[15] out, doubled back. */
 void igVertexArray1_1::vfuncD8(int index, igVec2f* value) {
     igVec2f* in = &((igVec2f*)_vdata[15])[index];
     value->x = in->x;
@@ -8018,6 +8032,8 @@ void igVertexArray1_1::vfuncD8(int index, igVec2f* value) {
 extern "C" void func_001AE0F0(unsigned int* out, const unsigned int* format, const unsigned int* other);
 extern "C" void func_001A7020(igVertexArray* dst, int dstIndex, igVertexArray* src, int srcIndex, unsigned int* format);
 
+/* Makes a new array of count vertices in format and copies over the components it shares with
+   this one, for the vertices both have. */
 int igVertexArray1_1::vfuncE0(unsigned int* format, int count, int access, igVisualContext* context) {
     igRef<igVertexArray1_1> array(igVertexArray1_1::instantiateFromPool(func_00160E30(this)), igTakeOver);
     array->_memPool = _memPool;
@@ -8051,6 +8067,7 @@ int igVertexArray1_1::vfuncE0(unsigned int* format, int count, int access, igVis
     return result;
 }
 
+/* Sets element index of the format bit 22 vector set (_vdata[17]) when the format has it. */
 void igVertexArray1_1::vfunc84(int index, const igVec3f* value) {
     if (_vertexFormat & 0x400000) {
         igVec3f* out = &((igVec3f*)_vdata[17])[index];
@@ -8060,6 +8077,7 @@ void igVertexArray1_1::vfunc84(int index, const igVec3f* value) {
     }
 }
 
+/* Copies element index of the format bit 22 vector set out when the format has it. */
 void igVertexArray1_1::vfunc88(int index, igVec3f* value) {
     if (_vertexFormat & 0x400000) {
         igVec3f* in = &((igVec3f*)_vdata[17])[index];
@@ -8069,6 +8087,7 @@ void igVertexArray1_1::vfunc88(int index, igVec3f* value) {
     }
 }
 
+/* Returns a pointer to element index of the format bit 22 vector set, or NULL without it. */
 igVec3f* igVertexArray1_1::vfunc8C(int index) {
     if (_vertexFormat & 0x400000) {
         return &((igVec3f*)_vdata[17])[index];
@@ -8076,6 +8095,7 @@ igVec3f* igVertexArray1_1::vfunc8C(int index) {
     return NULL;
 }
 
+/* Sets element index of the format bit 23 vector set (_vdata[18]) when the format has it. */
 void igVertexArray1_1::vfunc90(int index, const igVec3f* value) {
     if (_vertexFormat & 0x800000) {
         igVec3f* out = &((igVec3f*)_vdata[18])[index];
@@ -8085,6 +8105,7 @@ void igVertexArray1_1::vfunc90(int index, const igVec3f* value) {
     }
 }
 
+/* Copies element index of the format bit 23 vector set out when the format has it. */
 void igVertexArray1_1::vfunc94(int index, igVec3f* value) {
     if (_vertexFormat & 0x800000) {
         igVec3f* in = &((igVec3f*)_vdata[18])[index];
@@ -8094,6 +8115,7 @@ void igVertexArray1_1::vfunc94(int index, igVec3f* value) {
     }
 }
 
+/* Returns a pointer to element index of the format bit 23 vector set, or NULL without it. */
 igVec3f* igVertexArray1_1::vfunc98(int index) {
     if (_vertexFormat & 0x800000) {
         return &((igVec3f*)_vdata[18])[index];
@@ -8101,6 +8123,7 @@ igVec3f* igVertexArray1_1::vfunc98(int index) {
     return NULL;
 }
 
+/* Frees the buffers of _vdata[16] and _vdata[15] (the format bits 20-21 data). */
 void igVertexArray1_1::vfuncE8() {
     void**& vdata = _vdata;
     if (vdata[16]) {
@@ -8127,6 +8150,7 @@ int igVertexArray1_1::vfuncF0() {
     return size;
 }
 
+/* Frees the format bit 22 and 23 vector sets (_vdata[17], _vdata[18]). */
 void igVertexArray1_1::vfuncEC() {
     void**& vdata = _vdata;
     if (vdata[17]) {
