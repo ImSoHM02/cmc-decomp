@@ -57,11 +57,11 @@ extern s32 (*jtbl_004594B0[])(void);
 void *operator_new(u32 size);
 void func_0014F610(void *p);
 s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
-void xform_move_to(void *pose, f32 *pos, s32 arg2, s32 arg3);
+void *xform_move_to(void *pose, f32 *pos, s32 arg2, s32 arg3);
 s32 bitset_test(u8 *bits, u16 bit);
 s32 actor_resolve_code(s32 code, s32 start);
 void board_move_range_show(u8 slot);
-void cam_anim_play(u8 arg0, s16 arg1, u8 arg2);
+s32 cam_anim_play(u8 arg0, s16 arg1, u8 arg2);
 void actors_clear_marks(void);
 
 
@@ -338,8 +338,8 @@ extern s8 D_004934EA;
 extern s8 D_004934EB;
 extern s8 D_004934EC;
 void *__ct__12UnkActorBaseFv(u8 *object);
-void __ct__7IntListFv(void *list);
-void __dt__7IntListFv(void *list, s32 flags);
+IntList *__ct__7IntListFv(void *list);
+IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_set_level(UnkActor *actor, s32 level);
 void actor_set_card(UnkActor *actor, s32 id, s32 arg2);
 }
@@ -742,7 +742,7 @@ extern u16 D_00504138;
 void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, s32 mode, f32 time);
 s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time);
-void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
+s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_show(BattleObj *obj, s32 arg1);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 arg3, s32 arg4);
 void battle_obj_clear_texts(BattleObj *obj);

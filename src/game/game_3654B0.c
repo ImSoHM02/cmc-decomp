@@ -1068,10 +1068,10 @@ igResult func_001DB2E0(igMatrix44f *dst, const igMatrix44f *src);
 void func_001DA0D0(const igMatrix44f *matrix, igVec3f *translation);
 void func_001DA810(igMatrix44f *matrix, const igVec3f *axis, float angle);
 void func_001DBAC0(igQuaternionf *q, const igMatrix44f *m);
-void xform_move_to(CamNode *node, igVec4f *pos, s32 time, s32 mode);
+void *xform_move_to(CamNode *node, igVec4f *pos, s32 time, s32 mode);
 void cam_move_target_vec4(CamNode *node, igVec4f *pos, s32 time, s32 mode);
 igQuaternionf *xform_get_quat(CamNode *node);
-void cam_set_distance(CamNode *node, f32 value, s32 time, s32 mode);
+f32 cam_set_distance(CamNode *node, f32 value, s32 time, s32 mode);
 }
 
 #ifdef NON_MATCHING
