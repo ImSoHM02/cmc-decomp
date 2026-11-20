@@ -42,7 +42,7 @@ public:
     virtual void vfunc34(); /* 0x34 placeholder, signature unknown */
     virtual void vfunc38(); /* 0x38 placeholder, signature unknown */
     virtual void vfunc3C(); /* 0x3C placeholder, signature unknown */
-    virtual void vfunc40(); /* 0x40 placeholder, signature unknown */
+    virtual void vfunc40(); /* 0x40 readFilePostProcess (avname2): run on each object of a read IGB file by the file's post-process (igIGBFile 0x70, func_0014BCF0, igObjectDirEntry 0x84), which the file's _readFilePostProcessedState and _autoReadFilePostProcessState gate; overrides derive state from the read fields */
     virtual void vfunc44(); /* 0x44 placeholder, signature unknown */
     virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::vfuncE0 on the new array and on this); no override reads it */ /* hand: sig15 */
     virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: sig3, overrides compare meta with a class _Meta */
