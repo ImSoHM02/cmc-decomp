@@ -734,6 +734,9 @@ extern "C" s32 script_op_415F10_14(void) {
     return 0x80;
 }
 
+/* Debug display: copies the attacker and the target, applies the tile bonus (terrain
+ * D_0048FF2E, actor_add_tile_bonus) and the cell bonus to the copies and shows their stats
+ * next to the live ones in window 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_15);
 
 IntList::IntList(const IntList &o) : head(o.head), count(o.count) {}
@@ -764,6 +767,9 @@ UnkPlacement::UnkPlacement(const UnkPlacement &o) : a(o.a), b(o.b), c(o.c), flag
 
 UnkPlaceVec::UnkPlaceVec(const UnkPlaceVec &o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
 
+/* Debug display: copies g_current_actor, applies the tile bonus (terrain D_0048FF2E) and the
+ * cell bonus to the copy and shows its maxHp, 0x142 and 0x144 next to the live ones in
+ * window 0; returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_16);
 
 extern "C" s32 script_op_nop_415F10_17(void) {

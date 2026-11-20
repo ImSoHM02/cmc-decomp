@@ -4420,3 +4420,5 @@ script_op_415F10_9	script_op_edit_grid_fog	function	read45	pad edits the current
 script_op_415F10_22	script_op_edit_grid_color	function	read45	pad edits the current BoardGrid's color bytes (0x50, board_set_grid_color's) in window 0
 script_op_415F10_10	script_op_edit_cell_heights	function	read45	cursor-marked cells raised through board_marked_cells_raise, board_edit_overlays_rebuild
 script_op_415F10_11	script_op_edit_cell_ids	function	read45	cursor-marked cells given an id through board_marked_cells_set_id
+script_op_415F10_15	script_op_show_attack_bonus_stats	function	read45	copies attacker and target, actor_add_tile_bonus/actor_add_cell_bonus on the copies, shows both sets of stats
+script_op_415F10_16	script_op_show_actor_bonus_stats	function	read45	the same for g_current_actor: copy with tile and cell bonus, maxHp/0x142/0x144 shown beside the live values
