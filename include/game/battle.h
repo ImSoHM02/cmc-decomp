@@ -377,6 +377,19 @@ void battle_obj_on_anim_end(void *value, void *obj);
 
 extern BattleState g_battle_state;
 
+/* Two saved copies of g_battle_state per side, each 0x2868 bytes on the heap (script_op_state_copies_alloc
+ * allocates them, script_op_state_copies_free frees them): cur is saved and restored piecewise by
+ * script_op_state_save/_restore and read in the second battle mode (game flag 0x445 equal to 2), saved
+ * takes the whole state (script_op_state_save op 3). */
+typedef struct BattleStateCopies {
+    /* 0x00 */ BattleState *cur[2];
+    /* 0x08 */ BattleState *saved[2];
+    /* 0x10 */ u16 picks[2]; /* each side's part pick (script_op_side_pick_part), 0xFFFF for none */
+    /* 0x14 */ u16 lowestValue; /* the lowest item value script_op_stage_values_load finds */
+} BattleStateCopies;
+
+extern BattleStateCopies g_battle_state_copies;
+
 /* The battle's sound (script bank 0xFE; script_op_battle_sound_from_attacker and script_op_battle_sound_from_attacker_alt set it). One object:
  * script_op_battle_sound_from_attacker stores 0x83 before its zero, in statement order. */
 typedef struct BattleSound {

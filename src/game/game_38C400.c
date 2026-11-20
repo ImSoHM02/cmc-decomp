@@ -68,7 +68,6 @@ extern CardCellRule g_card_cell_rules[19];
 
 extern const u8 D_004242F8[];
 extern UnkBattleCard g_battle_cards[];
-extern BattleState *g_battle_state_copies[2];
 
 s32 flag_get_number(u16 first, u16 count);
 s32 flag_test(u16 flag);
@@ -824,7 +823,7 @@ s32 battle_card_parts_missing(u16 id, u8 side) {
 
     if ((u16)flag_get_number(0x445, 2) == 2) {
         for (i = 0, off = base * 2; i < 5; i++, off += 2) {
-            if (!(((u8 *)g_battle_state_copies[side])[0xF08 + off] & 1)) {
+            if (!(((u8 *)g_battle_state_copies.cur[side])[0xF08 + off] & 1)) {
                 return 1;
             }
         }
@@ -1422,7 +1421,7 @@ void battle_item_free(s32 index) {
     UnkBattleItem *item;
 
     if ((u16)flag_get_number(0x445, 2) == 2) {
-        item = &g_battle_state_copies[player]->items[index];
+        item = &g_battle_state_copies.cur[player]->items[index];
         if (item->present) {
             battle_part_free(item->sub + item->id * 5);
             item->present = 0;
@@ -1447,7 +1446,7 @@ void battle_part_free(s32 index) {
     UnkBattlePart *part;
 
     if ((u16)flag_get_number(0x445, 2) == 2) {
-        part = &g_battle_state_copies[player]->parts[index];
+        part = &g_battle_state_copies.cur[player]->parts[index];
         if (part->present) {
             part->present = 0;
             part->flag13 = 0;
@@ -1494,7 +1493,7 @@ u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag) {
         return 0x32;
     }
     if ((u16)flag_get_number(0x445, 2) == 2) {
-        BattleState *state = g_battle_state_copies[player];
+        BattleState *state = g_battle_state_copies.cur[player];
 
         i = 0;
         do {
@@ -1553,7 +1552,7 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag) {
         part->unk0_8 = kind;
         part->unk0_1 = value;
     } else if ((u16)flag_get_number(0x445, 2) == 2) {
-        BattleState *state = g_battle_state_copies[player];
+        BattleState *state = g_battle_state_copies.cur[player];
 
         j = id * 5;
         do {

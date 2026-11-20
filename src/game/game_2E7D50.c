@@ -17,7 +17,6 @@ extern "C" u8 D_004933B0[];
 extern "C" void actor_set_card(UnkActor *actor, s32 arg1, s32 arg2);
 extern "C" s32 actor_card_variant_id(UnkActor *actor, s32 id);
 extern "C" s32 actor_element_variant_id(UnkActor *actor, u16 id);
-extern "C" BattleState *g_battle_state_copies[2];
 #include "game/card.h"
 #include "game/board.h"
 #include "game/scene.h"
@@ -30,15 +29,6 @@ extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 fl
 extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
 extern "C" s32 actor_set_clip(StageEntry *entry, s32 arg1);
 extern "C" igRef<UnkObjList> board_grid_make_model(void *size);
-/* A saved copy of the battle state block (0x2868 bytes; script_op_card_save_battle and script_op_state_save copy it
- * whole). A unit view; BattleState now has the s64 too (vars.unk158). */
-typedef struct UnkBattleSave {
-    /* 0x000 */ char pad000[0x158];
-    /* 0x158 */ s64 unk158;
-    /* 0x160 */ char pad160[0x2708];
-} UnkBattleSave;
-extern "C" UnkBattleSave *D_00493358[];
-/* g_battle_state + 0x158, the live copy of UnkBattleSave.unk158. */
 
 extern "C" s32 card_is_idle(void);
 
@@ -2262,7 +2252,7 @@ extern "C" s32 script_op_card_list_cursor_to_record(void) {
  * unk158 equals the live one, returns script_jump_switch(0); otherwise skips its 2 operand bytes
  * and returns 1. */
 extern "C" s32 script_op_415F80_30(void) {
-    if ((u16)flag_get_number(0x445, 2) == 3 && D_00493358[0]->unk158 == g_battle_state.vars.unk158) {
+    if ((u16)flag_get_number(0x445, 2) == 3 && g_battle_state_copies.saved[0]->vars.unk158 == g_battle_state.vars.unk158) {
         return script_jump_switch(0);
     }
     g_script_data.pos += 2;

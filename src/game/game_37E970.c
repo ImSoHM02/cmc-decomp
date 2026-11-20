@@ -19,14 +19,6 @@
  * (docs/game-engine.md 9.1). Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C" here. */
 
-/* Two copies of g_battle_state per side (script_op_state_copies_alloc allocates them): cur is saved and
- * restored piecewise by script_op_state_save/_39, saved takes the whole state. */
-typedef struct BattleStateCopies {
-    /* 0x00 */ u8 *cur[2];
-    /* 0x08 */ u8 *saved[2];
-    /* 0x10 */ u16 picks[2]; /* each side's part pick (script_op_side_pick_part), 0xFFFF for none */
-    /* 0x14 */ u16 lowestValue; /* the lowest item value script_op_stage_values_load finds */
-} BattleStateCopies;
 
 
 
@@ -54,7 +46,6 @@ void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
 s32 actor_build_remap(StageEntry *entry, UnkTime37 *time, s32 arg2);
 void entry_set_object_matrix(StageEntry *entry, void *arg1, igMatrix44f *matrix);
 }
-extern BattleStateCopies g_battle_state_copies;
 extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;
 extern u16 D_00504092;
@@ -397,12 +388,12 @@ s32 script_op_stage_values_load(void) {
     for (side = 0; side < 2; side++) {
         min = 999;
         for (i = 0; i < 50; i++) {
-            if (((BattleState *)g_battle_state_copies.cur[side])->items[i].present && !((BattleState *)g_battle_state_copies.cur[side])->items[i].unk0_14) {
+            if (g_battle_state_copies.cur[side]->items[i].present && !g_battle_state_copies.cur[side]->items[i].unk0_14) {
                 actor->info->owner = side;
-                actor_set_level(actor, ((BattleState *)g_battle_state_copies.cur[side])->items[i].level);
-                actor->info->exp = ((BattleState *)g_battle_state_copies.cur[side])->items[i].unk2_4;
+                actor_set_level(actor, g_battle_state_copies.cur[side]->items[i].level);
+                actor->info->exp = g_battle_state_copies.cur[side]->items[i].unk2_4;
                 actor->info->bits10.bit3 = 0;
-                actor_set_card(actor, ((BattleState *)g_battle_state_copies.cur[side])->items[i].id, 1);
+                actor_set_card(actor, g_battle_state_copies.cur[side]->items[i].id, 1);
                 if (actor->value < min) {
                     min = actor->value;
                 }
@@ -441,9 +432,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_two_player_setup_menu
 s32 script_op_state_copies_alloc(void) {
     s32 i;
     for (i = 0; i < 2; i++) {
-        u8 **slot = &g_battle_state_copies.cur[i];
-        slot[0] = (u8 *)operator_new(0x2868);
-        slot[2] = (u8 *)operator_new(0x2868);
+        BattleState **slot = &g_battle_state_copies.cur[i];
+        slot[0] = (BattleState *)operator_new(0x2868);
+        slot[2] = (BattleState *)operator_new(0x2868);
         memcpy(slot[0], &g_battle_state, 0x2868);
         g_battle_state_copies.picks[i] = 0xFFFF;
     }
@@ -457,7 +448,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_state_copies_alloc);
 s32 script_op_state_copies_free(void) {
     s32 i;
     for (i = 0; i < 2; i++) {
-        u8 **slot = &g_battle_state_copies.cur[i];
+        BattleState **slot = &g_battle_state_copies.cur[i];
         if (slot[0] != 0) {
             Mem_free(slot[0]);
         }
@@ -508,7 +499,7 @@ extern "C" s32 script_op_side_pick_part(void) {
     s32 off = id / 5 * 10;
 
     for (; i < 5; i++, off += 2) {
-        if (g_battle_state_copies.cur[1 - side][0xF08 + off] & 1) {
+        if (((u8 *)g_battle_state_copies.cur[1 - side])[0xF08 + off] & 1) {
             count++;
         }
     }
@@ -532,17 +523,17 @@ s32 script_op_state_restore(void) {
     s32 side = g_battle_state.vars.side;
     switch (g_script_data.code[g_script_data.pos]) {
     case 3:
-        memcpy((u8 *)&g_battle_state + side * 0xA0 + 0x198, g_battle_state_copies.cur[side] + 0x198, 0x140);
+        memcpy((u8 *)&g_battle_state + side * 0xA0 + 0x198, g_battle_state_copies.cur[side]->cards, 0x140);
         break;
     case 1:
-        memcpy(g_battle_state.items, g_battle_state_copies.cur[side] + 0x2D8, 0xC8);
+        memcpy(g_battle_state.items, g_battle_state_copies.cur[side]->items, 0xC8);
         break;
     case 0:
     default: {
-        u8 **saved = &g_battle_state_copies.cur[side];
-        memcpy(g_battle_state.items, *saved + 0x2D8, 0xC8);
-        memcpy(g_battle_state.parts, *saved + 0xF08, 0xAF0);
-        memcpy((u8 *)&g_battle_state + side * 0x54 + 0x8A0, *saved + 0x8A0, 0x54);
+        BattleState **saved = &g_battle_state_copies.cur[side];
+        memcpy(g_battle_state.items, (*saved)->items, 0xC8);
+        memcpy(g_battle_state.parts, (*saved)->parts, 0xAF0);
+        memcpy((u8 *)&g_battle_state + side * 0x54 + 0x8A0, (*saved)->unk8A0, 0x54);
         break;
     }
     }
@@ -567,30 +558,30 @@ s32 script_op_state_save(void) {
         memcpy(g_battle_state_copies.saved[side], &g_battle_state, 0x2868);
         break;
     case 2: {
-        u8 **cur = &g_battle_state_copies.cur[side];
-        memcpy(*cur + 0x198, g_battle_state.cards, 0x140);
-        memcpy(*cur + 0x2D8, g_battle_state.items, 0xC8);
-        memcpy(*cur + 0xF08, g_battle_state.parts, 0xAF0);
-        memcpy(*cur + 0x8A0, g_battle_state.unk8A0, 0x54);
+        BattleState **cur = &g_battle_state_copies.cur[side];
+        memcpy((*cur)->cards, g_battle_state.cards, 0x140);
+        memcpy((*cur)->items, g_battle_state.items, 0xC8);
+        memcpy((*cur)->parts, g_battle_state.parts, 0xAF0);
+        memcpy((*cur)->unk8A0, g_battle_state.unk8A0, 0x54);
         memcpy(*cur, &g_battle_state, 0x198);
         for (i = 0; i < 0x578; i++) {
-            if (((BattleState *)*cur)->parts[i].present && ((BattleState *)*cur)->parts[i].flag12) {
-                ((BattleState *)*cur)->parts[i].flag13 = 1;
+            if ((*cur)->parts[i].present && (*cur)->parts[i].flag12) {
+                (*cur)->parts[i].flag13 = 1;
             } else {
-                ((BattleState *)*cur)->parts[i].flag13 = 0;
+                (*cur)->parts[i].flag13 = 0;
             }
         }
         break;
     }
     case 1:
-        memcpy(g_battle_state_copies.cur[side] + 0x2D8, g_battle_state.items, 0xC8);
+        memcpy(g_battle_state_copies.cur[side]->items, g_battle_state.items, 0xC8);
         break;
     case 0:
     default: {
-        u8 **cur = &g_battle_state_copies.cur[side];
-        memcpy(*cur + 0x2D8, g_battle_state.items, 0xC8);
-        memcpy(*cur + 0xF08, g_battle_state.parts, 0xAF0);
-        memcpy(*cur + 0x8A0, (u8 *)&g_battle_state + side * 0x54 + 0x8A0, 0x54);
+        BattleState **cur = &g_battle_state_copies.cur[side];
+        memcpy((*cur)->items, g_battle_state.items, 0xC8);
+        memcpy((*cur)->parts, g_battle_state.parts, 0xAF0);
+        memcpy((*cur)->unk8A0, (u8 *)&g_battle_state + side * 0x54 + 0x8A0, 0x54);
         break;
     }
     }
@@ -619,11 +610,11 @@ s32 script_op_jump_if_stage_entry(void) {
 s32 script_op_flags_merge_saved(void) {
     s32 i;
     for (i = 0x321; i < 0x33A; i++) {
-        if (bitset_test(g_battle_state_copies.cur[0] + 4, i) != 0 || bitset_test(g_battle_state_copies.cur[1] + 4, i) != 0) {
+        if (bitset_test(g_battle_state_copies.cur[0]->vars.flags, i) != 0 || bitset_test(g_battle_state_copies.cur[1]->vars.flags, i) != 0) {
             flag_set(i);
         }
     }
-    if (bitset_test(g_battle_state_copies.cur[0] + 4, 0x500) != 0 || bitset_test(g_battle_state_copies.cur[1] + 4, 0x500) != 0) {
+    if (bitset_test(g_battle_state_copies.cur[0]->vars.flags, 0x500) != 0 || bitset_test(g_battle_state_copies.cur[1]->vars.flags, 0x500) != 0) {
         for (i = 0x321; i < 0x33A; i++) {
             flag_set(i);
         }
