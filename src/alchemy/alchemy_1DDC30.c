@@ -581,6 +581,8 @@ void func_00222830(igNode* node, int flags);
 /* The file's module-init flag (0x46EA64, the first word of the unit's .sbss). */
 static bool sModuleInitialised;
 
+/* The file's module init, which the file's arkRegisters run first. All that is left of it is the
+   flag that makes it run once. */
 extern "C" void func_001DDC30() {
     if (!sModuleInitialised) {
         sModuleInitialised = true;
@@ -658,8 +660,8 @@ igMetaObject* igGroup::getStaticMeta() {
 
 igMetaField* igUserInfo_k_propertyList;
 
-/* Adds igUserInfo's own meta-fields after the inherited ones: `_propertyList` (object references
-   of igPropertyList). */
+/* Adds igUserInfo's own meta-fields after the inherited ones, in order: `_propertyList`
+   (igPropertyList reference). */
 void igUserInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_propertyList"};
@@ -724,9 +726,9 @@ igMetaField* igTraversal_k_timeLong;
 igMetaField* igTraversal_k_userTimeState;
 igMetaField* igTraversal_k_travProcs;
 
-/* Adds igTraversal's own meta-fields after the inherited ones: `_nodeSelectProcEnabled`,
-   `_nodeSelectProc`, `_timeLong`, `_userTimeState`, `_travProcs` (object references of
-   igTraversalFunctionList). */
+/* Adds igTraversal's own meta-fields after the inherited ones, in order: `_nodeSelectProcEnabled`
+   (bool), `_nodeSelectProc` (raw pointer), `_timeLong` (long), `_userTimeState` (bool),
+   `_travProcs` (igTraversalFunctionList reference). */
 void igTraversal::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_0011D500, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0012FF10, func_0011EDB0};
     static const char* names[] = {"_nodeSelectProcEnabled", "_nodeSelectProc", "_timeLong", "_userTimeState", "_travProcs"};
@@ -934,11 +936,12 @@ igMetaField* igTransformSequence1_5_k_animationDuration;
 igMetaField* igTransformSequence1_5_k_compressedDataObject;
 
 igMetaField* D_00472840;
-/* Adds igTransformSequence1_5's own meta-fields after the inherited ones: `_timeListLong`,
-   `_interpolationDataTranslation`, `_interpolationDataRotation`, `_interpolationDataScale`,
-   `_drivenChannels`, `_interpolationMethod`, `_keyframeTimeOffset`, `_animationDuration`,
-   `_compressedDataObject` (object references of igLongList, igVec3fList, igVec3fList,
-   igVec3fList, igCompressedTransformSequence1_5Data). */
+/* Adds igTransformSequence1_5's own meta-fields after the inherited ones, in order:
+   `_timeListLong` (igLongList reference), `_interpolationDataTranslation` (igVec3fList
+   reference), `_interpolationDataRotation` (igVec3fList reference), `_interpolationDataScale`
+   (igVec3fList reference), `_drivenChannels` (unsigned char), `_interpolationMethod` (unsigned
+   char array), `_keyframeTimeOffset` (long), `_animationDuration` (long), `_compressedDataObject`
+   (igCompressedTransformSequence1_5Data reference). */
 void igTransformSequence1_5::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igUnsignedCharMetaField::instantiateFromPool, ig_unsigned_char_array_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0011EDB0};
     static const char* names[] = {"_timeListLong", "_interpolationDataTranslation", "_interpolationDataRotation", "_interpolationDataScale", "_drivenChannels", "_interpolationMethod", "_keyframeTimeOffset", "_animationDuration", "_compressedDataObject"};
@@ -1040,11 +1043,11 @@ igMetaField* igTransformSequence_k_playMode;
 igMetaField* igTransformSequence_k_lastTime;
 igMetaField* igTransformSequence_k_centerOfRotation;
 
-/* Adds igTransformSequence's own meta-fields after the inherited ones: `_xlateList`, `_quatList`,
-   `_scaleList`, `_timeList`, `_startTime`, `_uniformTimeEnabled`, `_playMode`, `_lastTime`,
-   `_centerOfRotation` (object references of igVec3fList, igQuaternionfList, igVec3fList,
-   igDoubleList). Sets the abstract proxy, so that instantiating igTransformSequence makes a
-   igTransformSequence1_5. */
+/* Adds igTransformSequence's own meta-fields after the inherited ones, in order: `_xlateList`
+   (igVec3fList reference), `_quatList` (igQuaternionfList reference), `_scaleList` (igVec3fList
+   reference), `_timeList` (igDoubleList reference), `_startTime` (double), `_uniformTimeEnabled`
+   (bool), `_playMode` (enum), `_lastTime` (int), `_centerOfRotation` (igVec3f). Sets the abstract
+   proxy, so that instantiating igTransformSequence makes a igTransformSequence1_5. */
 void igTransformSequence::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igDoubleMetaField::instantiateFromPool, func_0012FF10, func_00128E30, func_001252B0, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool};
     static const char* names[] = {"_xlateList", "_quatList", "_scaleList", "_timeList", "_startTime", "_uniformTimeEnabled", "_playMode", "_lastTime", "_centerOfRotation"};
@@ -1153,7 +1156,8 @@ igMetaObject* igTransformRecorder::getClassMeta() {
 igMetaField* igTransformRecorder_k_m;
 igMetaField* igTransformRecorder_k_mvm;
 
-/* Adds igTransformRecorder's own meta-fields after the inherited ones: `_m`, `_mvm`. */
+/* Adds igTransformRecorder's own meta-fields after the inherited ones, in order: `_m`
+   (igMatrix44f), `_mvm` (igMatrix44f). */
 void igTransformRecorder::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool};
     static const char* names[] = {"_m", "_mvm"};
@@ -1280,8 +1284,9 @@ igMetaField* igTransform_k_target;
 igMetaField* igTransform_k_mvm;
 igMetaField* igTransform_k_transformInput;
 
-/* Adds igTransform's own meta-fields after the inherited ones: `_m`, `_target`, `_mvm`,
-   `_transformInput` (object references of igVisualAttribute, igTransformSource). */
+/* Adds igTransform's own meta-fields after the inherited ones, in order: `_m` (igMatrix44f),
+   `_target` (int), `_mvm` (igVisualAttribute reference), `_transformInput` (igTransformSource
+   reference). */
 void igTransform::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_m", "_target", "_mvm", "_transformInput"};
@@ -1357,7 +1362,8 @@ igMetaObject* igTimeTransform::getStaticMeta() {
 igMetaField* igTimeTransform1_5_k_scaleFloat;
 igMetaField* igTimeTransform1_5_k_biasLong;
 
-/* Adds igTimeTransform1_5's own meta-fields after the inherited ones: `_scaleFloat`, `_biasLong`. */
+/* Adds igTimeTransform1_5's own meta-fields after the inherited ones, in order: `_scaleFloat`
+   (float), `_biasLong` (long). */
 void igTimeTransform1_5::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
     static const char* names[] = {"_scaleFloat", "_biasLong"};
@@ -1404,8 +1410,9 @@ igMetaObject* igTimeTransform::getClassMeta() {
 igMetaField* igTimeTransform_k_scale;
 igMetaField* igTimeTransform_k_bias;
 
-/* Adds igTimeTransform's own meta-fields after the inherited ones: `_scale`, `_bias`. Sets the
-   abstract proxy, so that instantiating igTimeTransform makes a igTimeTransform1_5. */
+/* Adds igTimeTransform's own meta-fields after the inherited ones, in order: `_scale` (double),
+   `_bias` (double). Sets the abstract proxy, so that instantiating igTimeTransform makes a
+   igTimeTransform1_5. */
 void igTimeTransform::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igDoubleMetaField::instantiateFromPool, (igMetaFieldFactory)igDoubleMetaField::instantiateFromPool};
     static const char* names[] = {"_scale", "_bias"};
@@ -1462,8 +1469,8 @@ igMetaField* igObjectPool_k_freeIndex;
 igMetaField* igObjectPool_k_capabilityIncrease;
 igMetaField* igObjectPool_k_resetMode;
 
-/* Adds igObjectPool's own meta-fields after the inherited ones: `_freeIndex`,
-   `_capabilityIncrease`, `_resetMode`. */
+/* Adds igObjectPool's own meta-fields after the inherited ones, in order: `_freeIndex` (int),
+   `_capabilityIncrease` (int), `_resetMode` (bool). */
 void igObjectPool::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_0012FF10};
     static const char* names[] = {"_freeIndex", "_capabilityIncrease", "_resetMode"};
@@ -1520,7 +1527,7 @@ igMetaObject* igPropertyValue::getStaticMeta() {
 
 igMetaField* igStringValue_k_value;
 
-/* Adds igStringValue's own meta-fields after the inherited ones: `_value`. */
+/* Adds igStringValue's own meta-fields after the inherited ones, in order: `_value` (string). */
 void igStringValue::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0};
     static const char* names[] = {"_value"};
@@ -1573,7 +1580,7 @@ igMetaObject* igPropertyKey::getStaticMeta() {
 
 igMetaField* igStringKey_k_value;
 
-/* Adds igStringKey's own meta-fields after the inherited ones: `_value`. */
+/* Adds igStringKey's own meta-fields after the inherited ones, in order: `_value` (string). */
 void igStringKey::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0};
     static const char* names[] = {"_value"};
@@ -1658,21 +1665,25 @@ igMetaField* igSorter_k_useZSort;
 igMetaField* igSorter_k_forceNoSeparate;
 igMetaField* igSorter_k_printOutputState;
 
-/* Adds igSorter's own meta-fields after the inherited ones: `_dlist`, `_mode`,
-   `_renderPackagePool`, `_tmpAttrs`, `_transpPackages`, `_opaquePackages`, `_firstPackages`,
-   `_lightAttrs`, `_firstAttrs`, `_transpAttrs`, `_opaqueAttrs`, `_firstPackageIndices`,
-   `_transpPackageIndices`, `_opaquePackageIndices`, `_depthWriteDisable`, `_cullFaceFront`,
-   `_cullFaceBack`, `_transparencyDrawMode`, `_emptyRenderPackage`, `_emptyRenderPackageList`,
-   `_emptyRenderPackageIndices`, `_lastEmptyRenderPackageAttrs`, `_firstEmptyRenderPackageAttrs`,
-   `_emptyGeometry`, `_curList`, `_prevList`, `_isCompoundPackageOpen`,
-   `_isCompoundPackageTransparent`, `_isCompoundPackageFirst`, `_compoundPackage`,
-   `_compoundPackageNestCount`, `_cachedPackage`, `_outputCreated`, `_useZSort`,
-   `_forceNoSeparate`, `_printOutputState` (object references of igDisplayListAttr,
-   igRenderPackagePool, igNonRefCountedAttrList, igRenderPackageList, igRenderPackageList,
-   igRenderPackageList, igDisplayListAttr, igDisplayListAttr, igDisplayListAttr,
-   igDisplayListAttr, igIntList, igIntList, igIntList, igDepthWriteStateAttr, igCullFaceAttr,
-   igCullFaceAttr, igRenderPackage, igRenderPackageList, igIntList, igDisplayListAttr,
-   igDisplayListAttr, igGeometry, igIntList, igIntList, igRenderPackage, igRenderPackage). */
+/* Adds igSorter's own meta-fields after the inherited ones, in order: `_dlist` (igDisplayListAttr
+   reference), `_mode` (int), `_renderPackagePool` (igRenderPackagePool reference), `_tmpAttrs`
+   (igNonRefCountedAttrList reference), `_transpPackages` (igRenderPackageList reference),
+   `_opaquePackages` (igRenderPackageList reference), `_firstPackages` (igRenderPackageList
+   reference), `_lightAttrs` (igDisplayListAttr reference), `_firstAttrs` (igDisplayListAttr
+   reference), `_transpAttrs` (igDisplayListAttr reference), `_opaqueAttrs` (igDisplayListAttr
+   reference), `_firstPackageIndices` (igIntList reference), `_transpPackageIndices` (igIntList
+   reference), `_opaquePackageIndices` (igIntList reference), `_depthWriteDisable`
+   (igDepthWriteStateAttr reference), `_cullFaceFront` (igCullFaceAttr reference), `_cullFaceBack`
+   (igCullFaceAttr reference), `_transparencyDrawMode` (int), `_emptyRenderPackage`
+   (igRenderPackage reference), `_emptyRenderPackageList` (igRenderPackageList reference),
+   `_emptyRenderPackageIndices` (igIntList reference), `_lastEmptyRenderPackageAttrs`
+   (igDisplayListAttr reference), `_firstEmptyRenderPackageAttrs` (igDisplayListAttr reference),
+   `_emptyGeometry` (igGeometry reference), `_curList` (igIntList reference), `_prevList`
+   (igIntList reference), `_isCompoundPackageOpen` (bool), `_isCompoundPackageTransparent` (bool),
+   `_isCompoundPackageFirst` (bool), `_compoundPackage` (igRenderPackage reference),
+   `_compoundPackageNestCount` (int), `_cachedPackage` (igRenderPackage reference),
+   `_outputCreated` (bool), `_useZSort` (bool), `_forceNoSeparate` (bool), `_printOutputState`
+   (bool). */
 void igSorter::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_0011EDB0, func_001252B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_dlist", "_mode", "_renderPackagePool", "_tmpAttrs", "_transpPackages", "_opaquePackages", "_firstPackages", "_lightAttrs", "_firstAttrs", "_transpAttrs", "_opaqueAttrs", "_firstPackageIndices", "_transpPackageIndices", "_opaquePackageIndices", "_depthWriteDisable", "_cullFaceFront", "_cullFaceBack", "_transparencyDrawMode", "_emptyRenderPackage", "_emptyRenderPackageList", "_emptyRenderPackageIndices", "_lastEmptyRenderPackageAttrs", "_firstEmptyRenderPackageAttrs", "_emptyGeometry", "_curList", "_prevList", "_isCompoundPackageOpen", "_isCompoundPackageTransparent", "_isCompoundPackageFirst", "_compoundPackage", "_compoundPackageNestCount", "_cachedPackage", "_outputCreated", "_useZSort", "_forceNoSeparate", "_printOutputState"};
@@ -1964,10 +1975,10 @@ igMetaField* igRenderPackage_k_sortingCache;
 igMetaField* igRenderPackage_k_distance;
 igMetaField* igRenderPackage_k_theMass;
 
-/* Adds igRenderPackage's own meta-fields after the inherited ones: `_stateAttrs`,
-   `_cachedStateAttrs`, `_geomAttrs`, `_sortingCache`, `_distance`, `_theMass` (object references
-   of igNonRefCountedAttrList, igNonRefCountedAttrList, igNonRefCountedAttrList,
-   igRenderPackageList). */
+/* Adds igRenderPackage's own meta-fields after the inherited ones, in order: `_stateAttrs`
+   (igNonRefCountedAttrList reference), `_cachedStateAttrs` (igNonRefCountedAttrList reference),
+   `_geomAttrs` (igNonRefCountedAttrList reference), `_sortingCache` (raw pointer), `_distance`
+   (float), `_theMass` (igRenderPackageList reference). */
 void igRenderPackage::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011D500, ig_float_meta_field_instantiate_from_pool, func_0011EDB0};
     static const char* names[] = {"_stateAttrs", "_cachedStateAttrs", "_geomAttrs", "_sortingCache", "_distance", "_theMass"};
@@ -2081,8 +2092,8 @@ igMetaObject* igSkin::getClassMeta() {
 igMetaField* igSkin_k_skinnedGraph;
 igMetaField* igSkin_k_bound;
 
-/* Adds igSkin's own meta-fields after the inherited ones: `_skinnedGraph`, `_bound` (object
-   references of igNode, igAABox). */
+/* Adds igSkin's own meta-fields after the inherited ones, in order: `_skinnedGraph` (igNode
+   reference), `_bound` (igAABox reference). */
 void igSkin::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_skinnedGraph", "_bound"};
@@ -2185,8 +2196,8 @@ igMetaField* igSkeleton_k_boneInfoList;
 igMetaField* igSkeleton_k_invJointArray;
 igMetaField* igSkeleton_k_jointCount;
 
-/* Adds igSkeleton's own meta-fields after the inherited ones: `_boneInfoList`, `_invJointArray`,
-   `_jointCount` (object references of igSkeletonBoneInfoList). */
+/* Adds igSkeleton's own meta-fields after the inherited ones, in order: `_boneInfoList`
+   (igSkeletonBoneInfoList reference), `_invJointArray` (memory reference), `_jointCount` (int). */
 void igSkeleton::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_00121250, func_001252B0};
     static const char* names[] = {"_boneInfoList", "_invJointArray", "_jointCount"};
@@ -2287,8 +2298,8 @@ igMetaField* igSkeletonBoneInfo_k_parentIdx;
 igMetaField* igSkeletonBoneInfo_k_bmIdx;
 igMetaField* igSkeletonBoneInfo_k_flags;
 
-/* Adds igSkeletonBoneInfo's own meta-fields after the inherited ones: `_parentIdx`, `_bmIdx`,
-   `_flags`. */
+/* Adds igSkeletonBoneInfo's own meta-fields after the inherited ones, in order: `_parentIdx`
+   (int), `_bmIdx` (int), `_flags` (int). */
 void igSkeletonBoneInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_001252B0, func_001252B0};
     static const char* names[] = {"_parentIdx", "_bmIdx", "_flags"};
@@ -2355,9 +2366,9 @@ igMetaField* igSimpleShader_k_processor;
 igMetaField* igSimpleShader_k_passMask;
 igMetaField* igSimpleShader_k_dataPumpManager;
 
-/* Adds igSimpleShader's own meta-fields after the inherited ones: `_shaderData`, `_processor`,
-   `_passMask`, `_dataPumpManager` (object references of igShaderData, igShaderProcessor,
-   igBitMask, igDataPumpManager). */
+/* Adds igSimpleShader's own meta-fields after the inherited ones, in order: `_shaderData`
+   (igShaderData reference), `_processor` (igShaderProcessor reference), `_passMask` (igBitMask
+   reference), `_dataPumpManager` (igDataPumpManager reference). */
 void igSimpleShader::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_shaderData", "_processor", "_passMask", "_dataPumpManager"};
@@ -2476,8 +2487,8 @@ igMetaObject* igShaderInfo::getClassMeta() {
 
 igMetaField* igShaderInfo_k_factoryList;
 
-/* Adds igShaderInfo's own meta-fields after the inherited ones: `_factoryList` (object references
-   of igShaderFactoryList). */
+/* Adds igShaderInfo's own meta-fields after the inherited ones, in order: `_factoryList`
+   (igShaderFactoryList reference). */
 void igShaderInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_factoryList"};
@@ -2601,8 +2612,9 @@ igMetaField* igShaderFactory_k_attrNames;
 igMetaField* igShaderFactory_k_attrTypes;
 igMetaField* igShaderFactory_k_fileCachingMode;
 
-/* Adds igShaderFactory's own meta-fields after the inherited ones: `_attrNames`, `_attrTypes`,
-   `_fileCachingMode` (object references of igNamedObjectList, igNamedObjectList). */
+/* Adds igShaderFactory's own meta-fields after the inherited ones, in order: `_attrNames`
+   (igNamedObjectList reference), `_attrTypes` (igNamedObjectList reference), `_fileCachingMode`
+   (enum). */
 void igShaderFactory::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_00128E30};
     static const char* names[] = {"_attrNames", "_attrTypes", "_fileCachingMode"};
@@ -2677,9 +2689,9 @@ igMetaField* igShaderData_k_attrPopLists;
 igMetaField* igShaderData_k_dataPumps;
 igMetaField* igShaderData_k_childLists;
 
-/* Adds igShaderData's own meta-fields after the inherited ones: `_attrPushLists`,
-   `_attrPopLists`, `_dataPumps`, `_childLists` (object references of igAttrListList,
-   igAttrListList, igDataPumpInfo, igNodeListList). */
+/* Adds igShaderData's own meta-fields after the inherited ones, in order: `_attrPushLists`
+   (igAttrListList reference), `_attrPopLists` (igAttrListList reference), `_dataPumps`
+   (igDataPumpInfo reference), `_childLists` (igNodeListList reference). */
 void igShaderData::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_attrPushLists", "_attrPopLists", "_dataPumps", "_childLists"};
@@ -2742,8 +2754,8 @@ igMetaField* igShader2_k_isTransparent;
 igMetaField* igShader2_k_configured;
 igMetaField* igShader2_k_useRenderPackage;
 
-/* Adds igShader2's own meta-fields after the inherited ones: `_isTransparent`, `_configured`,
-   `_useRenderPackage`. */
+/* Adds igShader2's own meta-fields after the inherited ones, in order: `_isTransparent` (bool),
+   `_configured` (bool), `_useRenderPackage` (bool). */
 void igShader2::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0012FF10, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_isTransparent", "_configured", "_useRenderPackage"};
@@ -2800,9 +2812,10 @@ igMetaField* igShader_k_mvmList;
 igMetaField* igShader_k_passMask;
 igMetaField* igShader_k_childMode;
 
-/* Adds igShader's own meta-fields after the inherited ones: `_attrLists`, `_defaultPass`,
-   `_passInherit`, `_transformList`, `_mvmList`, `_passMask`, `_childMode` (object references of
-   igAttrListList, igMatrix44fList, igModelViewMatrixAttrList, igBitMask). */
+/* Adds igShader's own meta-fields after the inherited ones, in order: `_attrLists`
+   (igAttrListList reference), `_defaultPass` (int), `_passInherit` (bool), `_transformList`
+   (igMatrix44fList reference), `_mvmList` (igModelViewMatrixAttrList reference), `_passMask`
+   (igBitMask reference), `_childMode` (enum). */
 void igShader::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_001252B0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00128E30};
     static const char* names[] = {"_attrLists", "_defaultPass", "_passInherit", "_transformList", "_mvmList", "_passMask", "_childMode"};
@@ -3253,9 +3266,10 @@ igMetaField* igSceneInfo_k_animationEnd;
 igMetaField* igSceneInfo_k_upVector;
 igMetaField* igSceneInfo_k_sceneGraphList;
 
-/* Adds igSceneInfo's own meta-fields after the inherited ones: `_sceneGraph`, `_textures`,
-   `_cameras`, `_animationBegin`, `_animationEnd`, `_upVector`, `_sceneGraphList` (object
-   references of igNode, igTextureList, igGraphPathList, igNodeList). */
+/* Adds igSceneInfo's own meta-fields after the inherited ones, in order: `_sceneGraph` (igNode
+   reference), `_textures` (igTextureList reference), `_cameras` (igGraphPathList reference),
+   `_animationBegin` (long), `_animationEnd` (long), `_upVector` (igVec3f), `_sceneGraphList`
+   (igNodeList reference). */
 void igSceneInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_0011EDB0};
     static const char* names[] = {"_sceneGraph", "_textures", "_cameras", "_animationBegin", "_animationEnd", "_upVector", "_sceneGraphList"};
@@ -3428,8 +3442,8 @@ igMetaObject* igProperty::getClassMeta() {
 igMetaField* igProperty_k_key;
 igMetaField* igProperty_k_value;
 
-/* Adds igProperty's own meta-fields after the inherited ones: `_key`, `_value` (object references
-   of igPropertyKey, igPropertyValue). */
+/* Adds igProperty's own meta-fields after the inherited ones, in order: `_key` (igPropertyKey
+   reference), `_value` (igPropertyValue reference). */
 void igProperty::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_key", "_value"};
@@ -3509,11 +3523,13 @@ igMetaField* igPlanarShadowShader_k_unused;
 igMetaField* igPlanarShadowShader_k_shadowColorAttr;
 igMetaField* igPlanarShadowShader_k_stencilState;
 
-/* Adds igPlanarShadowShader's own meta-fields after the inherited ones: `_lights`, `_mvmList`,
-   `_shadowPlane`, `_shadowColor`, `_shadowUseBlend`, `_shadowUseStencil`, `_mats`, `_geoms`,
-   `_blendmats`, `_savedBounds`, `_unused`, `_shadowColorAttr`, `_stencilState` (object references
-   of igLightList, igModelViewMatrixAttrList, igModelViewMatrixAttrList, igGeometryList,
-   igAttrList, igVolume, igVolume, igColorAttr, igStencilStateAttr). */
+/* Adds igPlanarShadowShader's own meta-fields after the inherited ones, in order: `_lights`
+   (igLightList reference), `_mvmList` (igModelViewMatrixAttrList reference), `_shadowPlane`
+   (igVec4f), `_shadowColor` (igVec4f), `_shadowUseBlend` (bool), `_shadowUseStencil` (bool),
+   `_mats` (igModelViewMatrixAttrList reference), `_geoms` (igGeometryList reference),
+   `_blendmats` (igAttrList reference), `_savedBounds` (igVolume reference), `_unused` (igVolume
+   reference), `_shadowColorAttr` (igColorAttr reference), `_stencilState` (igStencilStateAttr
+   reference). */
 void igPlanarShadowShader::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_lights", "_mvmList", "_shadowPlane", "_shadowColor", "_shadowUseBlend", "_shadowUseStencil", "_mats", "_geoms", "_blendmats", "_savedBounds", "_unused", "_shadowColorAttr", "_stencilState"};
@@ -3807,8 +3823,8 @@ igMetaField* igNode_k_parentList;
 igMetaField* igNode_k_flags;
 igMetaField* igNode_k_handle;
 
-/* Adds igNode's own meta-fields after the inherited ones: `_bound`, `_parentList`, `_flags`,
-   `_handle` (object references of igVolume, igNonRefCountedNodeList). */
+/* Adds igNode's own meta-fields after the inherited ones, in order: `_bound` (igVolume
+   reference), `_parentList` (igNonRefCountedNodeList reference), `_flags` (int), `_handle` (int). */
 void igNode::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_001252B0, func_001252B0};
     static const char* names[] = {"_bound", "_parentList", "_flags", "_handle"};
@@ -3890,8 +3906,9 @@ igMetaField* igMultiTextureShader_k_numTotalPasses;
 igMetaField* igMultiTextureShader_k_isOptimized;
 igMetaField* igMultiTextureShader_k_platformAttrLists;
 
-/* Adds igMultiTextureShader's own meta-fields after the inherited ones: `_numTextureStages`,
-   `_numTotalPasses`, `_isOptimized`, `_platformAttrLists` (object references of igAttrListList). */
+/* Adds igMultiTextureShader's own meta-fields after the inherited ones, in order:
+   `_numTextureStages` (unsigned short), `_numTotalPasses` (unsigned short), `_isOptimized`
+   (bool), `_platformAttrLists` (igAttrListList reference). */
 void igMultiTextureShader::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00116CD0, func_00116CD0, func_0012FF10, func_0011EDB0};
     static const char* names[] = {"_numTextureStages", "_numTotalPasses", "_isOptimized", "_platformAttrLists"};
@@ -3922,6 +3939,8 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001E9530);
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", __dt__10igGeometryFv);
 
+/* igGeometry's getStaticMeta written out of line: returns its meta object as it is (an
+   arkRegister passes it to 0x15E830 as the parent's meta getter). */
 igMetaObject* func_001E9670() {
     return igGeometry::_Meta;
 }
@@ -4016,10 +4035,11 @@ igMetaField* igMorphSequence_k_startTime;
 igMetaField* igMorphSequence_k_keyFrameTimeOffset;
 igMetaField* igMorphSequence_k_animationDuration;
 
-/* Adds igMorphSequence's own meta-fields after the inherited ones: `_playMode`,
-   `_interpolationMethod`, `_coefCount`, `_coefList`, `_keyCount`, `_timeList`, `_lastKey`,
-   `_unifTime`, `_startTime`, `_keyFrameTimeOffset`, `_animationDuration` (object references of
-   igMorphSequenceDataList, igUnsignedIntList). */
+/* Adds igMorphSequence's own meta-fields after the inherited ones, in order: `_playMode` (enum),
+   `_interpolationMethod` (enum), `_coefCount` (int), `_coefList` (igMorphSequenceDataList
+   reference), `_keyCount` (int), `_timeList` (igUnsignedIntList reference), `_lastKey` (int),
+   `_unifTime` (bool), `_startTime` (float), `_keyFrameTimeOffset` (long), `_animationDuration`
+   (unsigned int). */
 void igMorphSequence::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_00128E30, func_001252B0, func_0011EDB0, func_001252B0, func_0011EDB0, func_001252B0, func_0012FF10, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_00117A90};
     static const char* names[] = {"_playMode", "_interpolationMethod", "_coefCount", "_coefList", "_keyCount", "_timeList", "_lastKey", "_unifTime", "_startTime", "_keyFrameTimeOffset", "_animationDuration"};
@@ -4130,9 +4150,9 @@ igMetaField* igMorphSequenceData_k_interpList;
 igMetaField* igMorphSequenceData_k_lastKey;
 igMetaField* igMorphSequenceData_k_unifTime;
 
-/* Adds igMorphSequenceData's own meta-fields after the inherited ones: `_keyCount`, `_timeList`,
-   `_dataList`, `_interpList`, `_lastKey`, `_unifTime` (object references of igUnsignedIntList,
-   igFloatList, igFloatList). */
+/* Adds igMorphSequenceData's own meta-fields after the inherited ones, in order: `_keyCount`
+   (int), `_timeList` (igUnsignedIntList reference), `_dataList` (igFloatList reference),
+   `_interpList` (igFloatList reference), `_lastKey` (int), `_unifTime` (bool). */
 void igMorphSequenceData::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_0012FF10};
     static const char* names[] = {"_keyCount", "_timeList", "_dataList", "_interpList", "_lastKey", "_unifTime"};
@@ -4212,10 +4232,11 @@ igMetaField* igMorphInstance_k_morphSeq;
 igMetaField* igMorphInstance_k_privateBase;
 igMetaField* igMorphInstance_k_dirtyNormal;
 
-/* Adds igMorphInstance's own meta-fields after the inherited ones: `_base`, `_coef`, `_oldCoef`,
-   `_coefSource`, `_dirty`, `_morphVa`, `_morphSeq`, `_privateBase`, `_dirtyNormal` (object
-   references of igMorphBase, igFloatList, igFloatList, igUnsignedCharList, igBitMask,
-   igVertexArray, igMorphSequence, igMorphBase, igBitMask). */
+/* Adds igMorphInstance's own meta-fields after the inherited ones, in order: `_base` (igMorphBase
+   reference), `_coef` (igFloatList reference), `_oldCoef` (igFloatList reference), `_coefSource`
+   (igUnsignedCharList reference), `_dirty` (igBitMask reference), `_morphVa` (igVertexArray
+   reference), `_morphSeq` (igMorphSequence reference), `_privateBase` (igMorphBase reference),
+   `_dirtyNormal` (igBitMask reference). */
 void igMorphInstance::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_base", "_coef", "_oldCoef", "_coefSource", "_dirty", "_morphVa", "_morphSeq", "_privateBase", "_dirtyNormal"};
@@ -4332,11 +4353,12 @@ igMetaField* igMorphBase_k_offset;
 igMetaField* igMorphBase_k_primLengths;
 igMetaField* igMorphBase_k_stripLengths;
 
-/* Adds igMorphBase's own meta-fields after the inherited ones: `_vertexArray`, `_indexArray`,
-   `_vertCount`, `_coefCount`, `_posDispList`, `_posIndexList`, `_normDispList`, `_normIndexList`,
-   `_primType`, `_numPrims`, `_offset`, `_primLengths`, `_stripLengths` (object references of
-   igVertexArray, igIndexArray, igVec3fListList, igIntListList, igVec3fListList, igIntListList,
-   igUnsignedIntList, igPrimLengthArray). */
+/* Adds igMorphBase's own meta-fields after the inherited ones, in order: `_vertexArray`
+   (igVertexArray reference), `_indexArray` (igIndexArray reference), `_vertCount` (int),
+   `_coefCount` (int), `_posDispList` (igVec3fListList reference), `_posIndexList` (igIntListList
+   reference), `_normDispList` (igVec3fListList reference), `_normIndexList` (igIntListList
+   reference), `_primType` (enum), `_numPrims` (unsigned int), `_offset` (unsigned int),
+   `_primLengths` (igUnsignedIntList reference), `_stripLengths` (igPrimLengthArray reference). */
 void igMorphBase::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_001252B0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00128E30, func_00117A90, func_00117A90, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_vertexArray", "_indexArray", "_vertCount", "_coefCount", "_posDispList", "_posIndexList", "_normDispList", "_normIndexList", "_primType", "_numPrims", "_offset", "_primLengths", "_stripLengths"};
@@ -4472,7 +4494,8 @@ igMetaObject* igModelViewMatrixBoneSelect::getClassMeta() {
 
 igMetaField* igModelViewMatrixBoneSelect_k_matrixIndex;
 
-/* Adds igModelViewMatrixBoneSelect's own meta-fields after the inherited ones: `_matrixIndex`. */
+/* Adds igModelViewMatrixBoneSelect's own meta-fields after the inherited ones, in order:
+   `_matrixIndex` (int). */
 void igModelViewMatrixBoneSelect::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0};
     static const char* names[] = {"_matrixIndex"};
@@ -4528,8 +4551,8 @@ igMetaObject* igLightStateSet::getClassMeta() {
 
 igMetaField* igLightStateSet_k_lightEnables;
 
-/* Adds igLightStateSet's own meta-fields after the inherited ones: `_lightEnables` (object
-   references of igLightStateAttrList). */
+/* Adds igLightStateSet's own meta-fields after the inherited ones, in order: `_lightEnables`
+   (igLightStateAttrList reference). */
 void igLightStateSet::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_lightEnables"};
@@ -4595,8 +4618,8 @@ igMetaObject* igNode::getStaticMeta() {
 
 igMetaField* igLightSet_k_lights;
 
-/* Adds igLightSet's own meta-fields after the inherited ones: `_lights` (object references of
-   igLightList). */
+/* Adds igLightSet's own meta-fields after the inherited ones, in order: `_lights` (igLightList
+   reference). */
 void igLightSet::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_lights"};
@@ -4678,9 +4701,10 @@ igMetaField* igIntersectTraversal_k_hitProc;
 igMetaField* igIntersectTraversal_k_volumes;
 igMetaField* igIntersectTraversal_k_ray;
 
-/* Adds igIntersectTraversal's own meta-fields after the inherited ones: `_matStack`,
-   `_nodeStack`, `_probe`, `_mode`, `_hitProc`, `_volumes`, `_ray` (object references of
-   igMatrixStack, igNodeList, igProbe, igVolumeList, igRay). */
+/* Adds igIntersectTraversal's own meta-fields after the inherited ones, in order: `_matStack`
+   (igMatrixStack reference), `_nodeStack` (igNodeList reference), `_probe` (igProbe reference),
+   `_mode` (int), `_hitProc` (raw pointer), `_volumes` (igVolumeList reference), `_ray` (igRay
+   reference). */
 void igIntersectTraversal::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_0011D500, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_matStack", "_nodeStack", "_probe", "_mode", "_hitProc", "_volumes", "_ray"};
@@ -4780,8 +4804,8 @@ igMetaField* igProbe_k_volume;
 igMetaField* igProbe_k_rays;
 igMetaField* igProbe_k_intersectFaceType;
 
-/* Adds igProbe's own meta-fields after the inherited ones: `_volume`, `_rays`,
-   `_intersectFaceType` (object references of igVolume, igRayList, igIntList). */
+/* Adds igProbe's own meta-fields after the inherited ones, in order: `_volume` (igVolume
+   reference), `_rays` (igRayList reference), `_intersectFaceType` (igIntList reference). */
 void igProbe::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_volume", "_rays", "_intersectFaceType"};
@@ -4899,8 +4923,8 @@ igMetaObject* igTransientShaderData::getStaticMeta() {
 igMetaField* igInterpretedShaderData_k_factory;
 igMetaField* igInterpretedShaderData_k_objectMappings;
 
-/* Adds igInterpretedShaderData's own meta-fields after the inherited ones: `_factory`,
-   `_objectMappings` (object references of igShaderFactory, igObjectStringMap). */
+/* Adds igInterpretedShaderData's own meta-fields after the inherited ones, in order: `_factory`
+   (igShaderFactory reference), `_objectMappings` (igObjectStringMap reference). */
 void igInterpretedShaderData::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_factory", "_objectMappings"};
@@ -5039,10 +5063,11 @@ igMetaField* igIniShaderFactory_k_mp;
 igMetaField* igIniShaderFactory_k_data;
 igMetaField* igIniShaderFactory_k_cachedObjects;
 
-/* Adds igIniShaderFactory's own meta-fields after the inherited ones: `_implementationName`,
-   `_fileCache`, `_implementation`, `_interface`, `_interfaceFileName`, `_interfaceSection`,
-   `_mp`, `_data`, `_cachedObjects` (object references of igObjectStringMap, igRegistry,
-   igRegistry, igMemoryPool, igInterpretedShaderData, igObjectStringMap). */
+/* Adds igIniShaderFactory's own meta-fields after the inherited ones, in order:
+   `_implementationName` (string), `_fileCache` (igObjectStringMap reference), `_implementation`
+   (igRegistry reference), `_interface` (igRegistry reference), `_interfaceFileName` (string),
+   `_interfaceSection` (int), `_mp` (igMemoryPool reference), `_data` (igInterpretedShaderData
+   reference), `_cachedObjects` (igObjectStringMap reference). */
 void igIniShaderFactory::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011AAF0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011AAF0, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_implementationName", "_fileCache", "_implementation", "_interface", "_interfaceFileName", "_interfaceSection", "_mp", "_data", "_cachedObjects"};
@@ -5134,8 +5159,8 @@ igMetaObject* igHashedUserInfo::getClassMeta() {
 
 igMetaField* igHashedUserInfo_k_searchProperty;
 
-/* Adds igHashedUserInfo's own meta-fields after the inherited ones: `_searchProperty` (object
-   references of igProperty). */
+/* Adds igHashedUserInfo's own meta-fields after the inherited ones, in order: `_searchProperty`
+   (igProperty reference). */
 void igHashedUserInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_searchProperty"};
@@ -5196,8 +5221,8 @@ igMetaObject* igGroup::getClassMeta() {
 
 igMetaField* igGroup_k_childList;
 
-/* Adds igGroup's own meta-fields after the inherited ones: `_childList` (object references of
-   igNodeList). */
+/* Adds igGroup's own meta-fields after the inherited ones, in order: `_childList` (igNodeList
+   reference). */
 void igGroup::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_childList"};
@@ -5289,8 +5314,8 @@ igMetaField* igGraphPath_k_path;
 igMetaField* igGraphPath_k_center;
 igMetaField* igGraphPath_k_length;
 
-/* Adds igGraphPath's own meta-fields after the inherited ones: `_path`, `_center`, `_length`
-   (object references of igNodeList). */
+/* Adds igGraphPath's own meta-fields after the inherited ones, in order: `_path` (igNodeList
+   reference), `_center` (igVec3f), `_length` (float). */
 void igGraphPath::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_path", "_center", "_length"};
@@ -5400,8 +5425,8 @@ igMetaObject* igGeometry::getClassMeta() {
 igMetaField* igGeometry_k_renderList;
 
 igMetaField* D_00473170;
-/* Adds igGeometry's own meta-fields after the inherited ones: `_renderList` (object references of
-   igRenderListAttr). */
+/* Adds igGeometry's own meta-fields after the inherited ones, in order: `_renderList`
+   (igRenderListAttr reference). */
 void igGeometry::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_renderList"};
@@ -5489,9 +5514,10 @@ igMetaField* igFrustCullTraversal_k_outerFrustCullScale;
 igMetaField* igFrustCullTraversal_k_outerScissorWindowScale;
 igMetaField* igFrustCullTraversal_k_boundingBox;
 
-/* Adds igFrustCullTraversal's own meta-fields after the inherited ones: `_compMat`, `_curMVMat`,
-   `_curProjectionMat`, `_cd`, `_outerFrustCullScale`, `_outerScissorWindowScale`, `_boundingBox`
-   (object references of igClippingStateAttr, igAABox). */
+/* Adds igFrustCullTraversal's own meta-fields after the inherited ones, in order: `_compMat`
+   (igMatrix44f), `_curMVMat` (raw pointer), `_curProjectionMat` (raw pointer), `_cd`
+   (igClippingStateAttr reference), `_outerFrustCullScale` (float), `_outerScissorWindowScale`
+   (float), `_boundingBox` (igAABox reference). */
 void igFrustCullTraversal::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_0011D500, func_0011D500, func_0011EDB0, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, func_0011EDB0};
     static const char* names[] = {"_compMat", "_curMVMat", "_curProjectionMat", "_cd", "_outerFrustCullScale", "_outerScissorWindowScale", "_boundingBox"};
@@ -5619,17 +5645,20 @@ igMetaField* igEnvironmentMapShader2_k_glossMapTextureBind;
 igMetaField* igEnvironmentMapShader2_k_glossMapCoordSource;
 igMetaField* igEnvironmentMapShader2_k_glossMapTextureFunc;
 
-/* Adds igEnvironmentMapShader2's own meta-fields after the inherited ones: `_envMapTexture`,
-   `_diffuseTextureBind`, `_diffuseTextureCoordIndex`, `_reflectionAmount`, `_isTransparent`,
-   `_glossMapTexture`, `_glossTextureCoordIndex`, `_configured`, `_attrPushLists`,
-   `_attrPopLists`, `_useRenderPackage`, `_discardUnusedImages`, `_envMapTextureBind`,
-   `_envMapCoordSource`, `_envMapTextureFunc`, `_diffuseCoordSource`, `_diffuseTextureFunc`,
-   `_diffuseBlendState`, `_glossMapTextureBind`, `_glossMapCoordSource`, `_glossMapTextureFunc`
-   (object references of igTextureCubeAttr, igTextureBindAttr, igTextureAttr, igAttrListList,
-   igAttrListList, igTextureBindAttr, igTextureCoordSourceAttr, igTextureFunctionAttr,
-   igTextureCoordSourceAttr, igTextureFunctionAttr, igBlendStateAttr, igTextureBindAttr,
-   igTextureCoordSourceAttr, igTextureFunctionAttr). Sets the abstract proxy, so that
-   instantiating igEnvironmentMapShader2 makes a igPsx2EnvironmentMapShader. */
+/* Adds igEnvironmentMapShader2's own meta-fields after the inherited ones, in order:
+   `_envMapTexture` (igTextureCubeAttr reference), `_diffuseTextureBind` (igTextureBindAttr
+   reference), `_diffuseTextureCoordIndex` (int), `_reflectionAmount` (float), `_isTransparent`
+   (bool), `_glossMapTexture` (igTextureAttr reference), `_glossTextureCoordIndex` (int),
+   `_configured` (bool), `_attrPushLists` (igAttrListList reference), `_attrPopLists`
+   (igAttrListList reference), `_useRenderPackage` (bool), `_discardUnusedImages` (bool),
+   `_envMapTextureBind` (igTextureBindAttr reference), `_envMapCoordSource`
+   (igTextureCoordSourceAttr reference), `_envMapTextureFunc` (igTextureFunctionAttr reference),
+   `_diffuseCoordSource` (igTextureCoordSourceAttr reference), `_diffuseTextureFunc`
+   (igTextureFunctionAttr reference), `_diffuseBlendState` (igBlendStateAttr reference),
+   `_glossMapTextureBind` (igTextureBindAttr reference), `_glossMapCoordSource`
+   (igTextureCoordSourceAttr reference), `_glossMapTextureFunc` (igTextureFunctionAttr reference).
+   Sets the abstract proxy, so that instantiating igEnvironmentMapShader2 makes a
+   igPsx2EnvironmentMapShader. */
 void igEnvironmentMapShader2::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_001252B0, ig_float_meta_field_instantiate_from_pool, func_0012FF10, func_0011EDB0, func_001252B0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_envMapTexture", "_diffuseTextureBind", "_diffuseTextureCoordIndex", "_reflectionAmount", "_isTransparent", "_glossMapTexture", "_glossTextureCoordIndex", "_configured", "_attrPushLists", "_attrPopLists", "_useRenderPackage", "_discardUnusedImages", "_envMapTextureBind", "_envMapCoordSource", "_envMapTextureFunc", "_diffuseCoordSource", "_diffuseTextureFunc", "_diffuseBlendState", "_glossMapTextureBind", "_glossMapCoordSource", "_glossMapTextureFunc"};
@@ -5787,11 +5816,12 @@ igMetaField* igCompressedTransformSequence1_5Data_k_quatRange;
 igMetaField* igCompressedTransformSequence1_5Data_k_scaleBase;
 igMetaField* igCompressedTransformSequence1_5Data_k_scaleRange;
 
-/* Adds igCompressedTransformSequence1_5Data's own meta-fields after the inherited ones:
-   `_compressedTranslationList`, `_compressedQuatList`, `_compressedScaleList`,
-   `_compressedTimeList`, `_translationBase`, `_translationRange`, `_quatBase`, `_quatRange`,
-   `_scaleBase`, `_scaleRange` (object references of igUnsignedShortList, igUnsignedShortList,
-   igUnsignedShortList, igUnsignedShortList). */
+/* Adds igCompressedTransformSequence1_5Data's own meta-fields after the inherited ones, in order:
+   `_compressedTranslationList` (igUnsignedShortList reference), `_compressedQuatList`
+   (igUnsignedShortList reference), `_compressedScaleList` (igUnsignedShortList reference),
+   `_compressedTimeList` (igUnsignedShortList reference), `_translationBase` (float),
+   `_translationRange` (float), `_quatBase` (float), `_quatRange` (float), `_scaleBase` (float),
+   `_scaleRange` (float). */
 void igCompressedTransformSequence1_5Data::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_compressedTranslationList", "_compressedQuatList", "_compressedScaleList", "_compressedTimeList", "_translationBase", "_translationRange", "_quatBase", "_quatRange", "_scaleBase", "_scaleRange"};
@@ -5923,14 +5953,15 @@ igMetaField* igCompiledGraph_k_lastCompileResult;
 igMetaField* igCompiledGraph_k_matOptStateAttr;
 igMetaField* igCompiledGraph_k_environmentShader2List;
 
-/* Adds igCompiledGraph's own meta-fields after the inherited ones: `_compiledList`,
-   `_srcMvmAttrIdx`, `_destMvmAttrPtr`, `_instMvmAttrPtr`, `_bRecList`, `_priorStateUsage`,
-   `_destRestoreAttrPtr`, `_restoreAttrs`, `_dupDefaultAttrs`, `_mvmList`, `_xformInfoList`,
-   `_moCount`, `_lastCompileResult`, `_matOptStateAttr`, `_environmentShader2List` (object
-   references of igNonRefCountedAttrList, igIntList, igNonRefCountedAttrList,
-   igNonRefCountedAttrList, igBlendListRecordList, igNonRefCountedAttrList,
-   igNonRefCountedAttrList, igAttrList, igModelViewMatrixAttrList, igCompiledTransformList,
-   igMatrixOptStateAttr, igEnvironmentMapShader2List). */
+/* Adds igCompiledGraph's own meta-fields after the inherited ones, in order: `_compiledList`
+   (igNonRefCountedAttrList reference), `_srcMvmAttrIdx` (igIntList reference), `_destMvmAttrPtr`
+   (igNonRefCountedAttrList reference), `_instMvmAttrPtr` (igNonRefCountedAttrList reference),
+   `_bRecList` (igBlendListRecordList reference), `_priorStateUsage` (enum), `_destRestoreAttrPtr`
+   (igNonRefCountedAttrList reference), `_restoreAttrs` (igNonRefCountedAttrList reference),
+   `_dupDefaultAttrs` (igAttrList reference), `_mvmList` (igModelViewMatrixAttrList reference),
+   `_xformInfoList` (igCompiledTransformList reference), `_moCount` (int), `_lastCompileResult`
+   (enum), `_matOptStateAttr` (igMatrixOptStateAttr reference), `_environmentShader2List`
+   (igEnvironmentMapShader2List reference). */
 void igCompiledGraph::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00128E30, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_001252B0, func_00128E30, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_compiledList", "_srcMvmAttrIdx", "_destMvmAttrPtr", "_instMvmAttrPtr", "_bRecList", "_priorStateUsage", "_destRestoreAttrPtr", "_restoreAttrs", "_dupDefaultAttrs", "_mvmList", "_xformInfoList", "_moCount", "_lastCompileResult", "_matOptStateAttr", "_environmentShader2List"};
@@ -6116,8 +6147,8 @@ igMetaObject* igBlendListRecord::getClassMeta() {
 igMetaField* igBlendListRecord_k_attr;
 igMetaField* igBlendListRecord_k_fwdPtr;
 
-/* Adds igBlendListRecord's own meta-fields after the inherited ones: `_attr`, `_fwdPtr` (object
-   references of igBlendMatrixPaletteAttr, igAttr). */
+/* Adds igBlendListRecord's own meta-fields after the inherited ones, in order: `_attr`
+   (igBlendMatrixPaletteAttr reference), `_fwdPtr` (igAttr reference). */
 void igBlendListRecord::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_attr", "_fwdPtr"};
@@ -6202,12 +6233,13 @@ igMetaField* igCompileTraversal_k_jointChainCount;
 igMetaField* igCompileTraversal_k_jointBaseMvmIndex;
 igMetaField* igCompileTraversal_k_currentBoneIndex;
 
-/* Adds igCompileTraversal's own meta-fields after the inherited ones: `_mvmList`,
-   `_xformInfoList`, `_moList`, `_containsShader`, `_bound`, `_transformList`, `_isSkin`,
-   `_environmentShader2List`, `_bmpaList`, `_jointChainCount`, `_jointBaseMvmIndex`,
-   `_currentBoneIndex` (object references of igModelViewMatrixAttrList, igCompiledTransformList,
-   igNonRefCountedMatrixObjectList, igAABox, igNonRefCountedTransformList,
-   igEnvironmentMapShader2List, igBlendMatrixPaletteAttrList). */
+/* Adds igCompileTraversal's own meta-fields after the inherited ones, in order: `_mvmList`
+   (igModelViewMatrixAttrList reference), `_xformInfoList` (igCompiledTransformList reference),
+   `_moList` (igNonRefCountedMatrixObjectList reference), `_containsShader` (bool), `_bound`
+   (igAABox reference), `_transformList` (igNonRefCountedTransformList reference), `_isSkin`
+   (bool), `_environmentShader2List` (igEnvironmentMapShader2List reference), `_bmpaList`
+   (igBlendMatrixPaletteAttrList reference), `_jointChainCount` (int), `_jointBaseMvmIndex` (int),
+   `_currentBoneIndex` (int). */
 void igCompileTraversal::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0, func_001252B0, func_001252B0, func_001252B0};
     static const char* names[] = {"_mvmList", "_xformInfoList", "_moList", "_containsShader", "_bound", "_transformList", "_isSkin", "_environmentShader2List", "_bmpaList", "_jointChainCount", "_jointBaseMvmIndex", "_currentBoneIndex"};
@@ -6368,9 +6400,10 @@ igMetaField* igCompiledTransform_k_isNode;
 igMetaField* igCompiledTransform_k_isJointChainStart;
 igMetaField* igCompiledTransform_k_boneIndex;
 
-/* Adds igCompiledTransform's own meta-fields after the inherited ones: `_parentIdx`, `_source`,
-   `_moIdx`, `_invJoint`, `_name`, `_isNode`, `_isJointChainStart`, `_boneIndex` (object
-   references of igTransformSource, igStringObj). */
+/* Adds igCompiledTransform's own meta-fields after the inherited ones, in order: `_parentIdx`
+   (int), `_source` (igTransformSource reference), `_moIdx` (int), `_invJoint` (raw pointer),
+   `_name` (igStringObj reference), `_isNode` (bool), `_isJointChainStart` (bool), `_boneIndex`
+   (int). */
 void igCompiledTransform::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_001252B0, func_0011D500, func_0011EDB0, func_0012FF10, func_0012FF10, func_001252B0};
     static const char* names[] = {"_parentIdx", "_source", "_moIdx", "_invJoint", "_name", "_isNode", "_isJointChainStart", "_boneIndex"};
@@ -6490,22 +6523,26 @@ igMetaField* igCommonTraversal_k_jointMvmBase;
 igMetaField* igCommonTraversal_k_jointMvmInverseBase;
 igMetaField* igCommonTraversal_k_jointGraphRootTraversed;
 
-/* Adds igCommonTraversal's own meta-fields after the inherited ones: `_attrStack`,
-   `_transformStack`, `_vc`, `_capabilityManager`, `_defaultManager`, `_flushedAttrs`, `_sorter`,
-   `_matrixPool`, `_timePool`, `_blendMatrixPool`, `_texMatPool`, `_vertexBlendMatListPool`,
-   `_matrixObjectPool`, `_projectionMatrixPool`, `_viewMat`, `_viewMatInv`, `_modeMask`,
-   `_matrixOptimization`, `_normalizeNormalsEnable`, `_timeStack`, `_matrixObjectList`,
-   `_timeLongBuf`, `_timeBuffered`, `_boneMatrixPaletteList`, `_blendMatrixPaletteList`,
-   `_blendMatrixPaletteLengths`, `_segmentOverrideNames`, `_segmentOverrideStacks`,
-   `_blendMatricesAttrPool`, `_projMat`, `_defaultTimeAttr`, `_jointChainCount`, `_jointMvmBase`,
-   `_jointMvmInverseBase`, `_jointGraphRootTraversed` (object references of igAttrStackManager,
-   igTransformStack, igVisualContext, igCapabilityManager, igAttrDefaultManager,
-   igNonRefCountedAttrList, igSorter, igModelViewMatrixAttrPool, igTimeAttrPool,
-   igVertexBlendMatrixAttrPool, igTextureMatrixAttrPool, igVertexBlendMatrixListAttrPool,
-   igMatrixObjectPool, igProjectionMatrixAttrPool, igMatrixOptStateAttr,
-   igNormalizeNormalsStateAttr, igLongStack, igNonRefCountedMatrixObjectList,
-   igNonRefCountedTransformList, igNonRefCountedTransformList, igIntList, igStringObjList,
-   igNodeListList, igBlendMatricesAttrPool, igTimeAttr). */
+/* Adds igCommonTraversal's own meta-fields after the inherited ones, in order: `_attrStack`
+   (igAttrStackManager reference), `_transformStack` (igTransformStack reference), `_vc`
+   (igVisualContext reference), `_capabilityManager` (igCapabilityManager reference),
+   `_defaultManager` (igAttrDefaultManager reference), `_flushedAttrs` (igNonRefCountedAttrList
+   reference), `_sorter` (igSorter reference), `_matrixPool` (igModelViewMatrixAttrPool
+   reference), `_timePool` (igTimeAttrPool reference), `_blendMatrixPool`
+   (igVertexBlendMatrixAttrPool reference), `_texMatPool` (igTextureMatrixAttrPool reference),
+   `_vertexBlendMatListPool` (igVertexBlendMatrixListAttrPool reference), `_matrixObjectPool`
+   (igMatrixObjectPool reference), `_projectionMatrixPool` (igProjectionMatrixAttrPool reference),
+   `_viewMat` (igMatrix44f), `_viewMatInv` (igMatrix44f), `_modeMask` (int), `_matrixOptimization`
+   (igMatrixOptStateAttr reference), `_normalizeNormalsEnable` (igNormalizeNormalsStateAttr
+   reference), `_timeStack` (igLongStack reference), `_matrixObjectList`
+   (igNonRefCountedMatrixObjectList reference), `_timeLongBuf` (long), `_timeBuffered` (bool),
+   `_boneMatrixPaletteList` (igNonRefCountedTransformList reference), `_blendMatrixPaletteList`
+   (igNonRefCountedTransformList reference), `_blendMatrixPaletteLengths` (igIntList reference),
+   `_segmentOverrideNames` (igStringObjList reference), `_segmentOverrideStacks` (igNodeListList
+   reference), `_blendMatricesAttrPool` (igBlendMatricesAttrPool reference), `_projMat`
+   (igMatrix44f), `_defaultTimeAttr` (igTimeAttr reference), `_jointChainCount` (int),
+   `_jointMvmBase` (igMatrix44f), `_jointMvmInverseBase` (igMatrix44f), `_jointGraphRootTraversed`
+   (bool). */
 void igCommonTraversal::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_0011EDB0, func_001252B0, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_0012FF10};
     static const char* names[] = {"_attrStack", "_transformStack", "_vc", "_capabilityManager", "_defaultManager", "_flushedAttrs", "_sorter", "_matrixPool", "_timePool", "_blendMatrixPool", "_texMatPool", "_vertexBlendMatListPool", "_matrixObjectPool", "_projectionMatrixPool", "_viewMat", "_viewMatInv", "_modeMask", "_matrixOptimization", "_normalizeNormalsEnable", "_timeStack", "_matrixObjectList", "_timeLongBuf", "_timeBuffered", "_boneMatrixPaletteList", "_blendMatrixPaletteList", "_blendMatrixPaletteLengths", "_segmentOverrideNames", "_segmentOverrideStacks", "_blendMatricesAttrPool", "_projMat", "_defaultTimeAttr", "_jointChainCount", "_jointMvmBase", "_jointMvmInverseBase", "_jointGraphRootTraversed"};
@@ -6822,9 +6859,9 @@ igMetaField* igCamera_k_deadfield1;
 igMetaField* igCamera_k_deadfield2;
 igMetaField* igCamera_k_deadfield3;
 
-/* Adds igCamera's own meta-fields after the inherited ones: `_cameraType`,
-   `_horizontalFieldOfView`, `_nearPlane`, `_farPlane`, `_deadfield1`, `_deadfield2`,
-   `_deadfield3`. */
+/* Adds igCamera's own meta-fields after the inherited ones, in order: `_cameraType` (enum),
+   `_horizontalFieldOfView` (float), `_nearPlane` (float), `_farPlane` (float), `_deadfield1`
+   (bool), `_deadfield2` (float), `_deadfield3` (float). */
 void igCamera::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, func_0012FF10, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool};
     static const char* names[] = {"_cameraType", "_horizontalFieldOfView", "_nearPlane", "_farPlane", "_deadfield1", "_deadfield2", "_deadfield3"};
@@ -6912,10 +6949,10 @@ igMetaField* igBoundingBoxesMaker_k_preserveActorBoxes;
 igMetaField* igBoundingBoxesMaker_k_exclusionList;
 igMetaField* igBoundingBoxesMaker_k_metaObjectList;
 
-/* Adds igBoundingBoxesMaker's own meta-fields after the inherited ones: `_time`,
-   `_useWholeAnimation`, `_setBoundingBoxes`, `_skinnedBox`, `_bboxList`, `_preserveActorBoxes`,
-   `_exclusionList`, `_metaObjectList` (object references of igAABox, igObjectStringMap,
-   igStringObj, igMetaObjectList). */
+/* Adds igBoundingBoxesMaker's own meta-fields after the inherited ones, in order: `_time` (long),
+   `_useWholeAnimation` (bool), `_setBoundingBoxes` (bool), `_skinnedBox` (igAABox reference),
+   `_bboxList` (igObjectStringMap reference), `_preserveActorBoxes` (bool), `_exclusionList`
+   (igStringObj reference), `_metaObjectList` (igMetaObjectList reference). */
 void igBoundingBoxesMaker::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0012FF10, func_0012FF10, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_time", "_useWholeAnimation", "_setBoundingBoxes", "_skinnedBox", "_bboxList", "_preserveActorBoxes", "_exclusionList", "_metaObjectList"};
@@ -6993,8 +7030,9 @@ igMetaField* igBlendMatrixSelect_k_blendMatrixIndices;
 igMetaField* igBlendMatrixSelect_k_skeletonTransform;
 igMetaField* igBlendMatrixSelect_k_skeletonInverseTransform;
 
-/* Adds igBlendMatrixSelect's own meta-fields after the inherited ones: `_blendMatrixIndices`,
-   `_skeletonTransform`, `_skeletonInverseTransform` (object references of igIntList). */
+/* Adds igBlendMatrixSelect's own meta-fields after the inherited ones, in order:
+   `_blendMatrixIndices` (igIntList reference), `_skeletonTransform` (igMatrix44f),
+   `_skeletonInverseTransform` (igMatrix44f). */
 void igBlendMatrixSelect::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool};
     static const char* names[] = {"_blendMatrixIndices", "_skeletonTransform", "_skeletonInverseTransform"};
@@ -7048,7 +7086,8 @@ igMetaObject* igBitMask::getClassMeta() {
 
 igMetaField* igBitMask_k_bitCount;
 
-/* Adds igBitMask's own meta-fields after the inherited ones: `_bitCount`. */
+/* Adds igBitMask's own meta-fields after the inherited ones, in order: `_bitCount` (unsigned
+   int). */
 void igBitMask::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00117A90};
     static const char* names[] = {"_bitCount"};
@@ -7099,8 +7138,8 @@ igMetaField* igBillboard_k_axis;
 igMetaField* igBillboard_k_origin;
 igMetaField* igBillboard_k_mvm;
 
-/* Adds igBillboard's own meta-fields after the inherited ones: `_mode`, `_axis`, `_origin`,
-   `_mvm` (object references of igModelViewMatrixAttr). */
+/* Adds igBillboard's own meta-fields after the inherited ones, in order: `_mode` (int), `_axis`
+   (igVec3f), `_origin` (igVec3f), `_mvm` (igModelViewMatrixAttr reference). */
 void igBillboard::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_0011EDB0};
     static const char* names[] = {"_mode", "_axis", "_origin", "_mvm"};
@@ -7231,14 +7270,16 @@ igMetaField* igAttrStackManager_k_stackChanged;
 igMetaField* igAttrStackManager_k_attrStackIndexTable;
 igMetaField* igAttrStackManager_k_attrStackIndexTableSize;
 
-/* Adds igAttrStackManager's own meta-fields after the inherited ones: `_numAttrStacks`,
-   `_attrStacks`, `_attrDefaults`, `_attrIncrementalUpdateList`, `_attrRootUpdateList`,
-   `_nextAttrUpdateList`, `_lightAttrAddrs`, `_lightAttrStackAddrs`, `_updateLightAttrs`,
-   `_popProcData`, `_capabilityManager`, `_defaultManager`, `_simpleLightMgr`,
-   `_lightDisableAttrPool`, `_stackChanged`, `_attrStackIndexTable`, `_attrStackIndexTableSize`
-   (object references of igAttrStackList, igAttrList, igIntList, igIntList, igIntList,
-   igNonRefCountedAttrList, igIntList, igNonRefCountedAttrList, igCapabilityManager,
-   igAttrDefaultManager, igLightStateAttrPool). */
+/* Adds igAttrStackManager's own meta-fields after the inherited ones, in order: `_numAttrStacks`
+   (int), `_attrStacks` (igAttrStackList reference), `_attrDefaults` (igAttrList reference),
+   `_attrIncrementalUpdateList` (igIntList reference), `_attrRootUpdateList` (igIntList
+   reference), `_nextAttrUpdateList` (igIntList reference), `_lightAttrAddrs`
+   (igNonRefCountedAttrList reference), `_lightAttrStackAddrs` (igIntList reference),
+   `_updateLightAttrs` (igNonRefCountedAttrList reference), `_popProcData` (raw pointer),
+   `_capabilityManager` (igCapabilityManager reference), `_defaultManager` (igAttrDefaultManager
+   reference), `_simpleLightMgr` (bool), `_lightDisableAttrPool` (igLightStateAttrPool reference),
+   `_stackChanged` (bool), `_attrStackIndexTable` (memory reference), `_attrStackIndexTableSize`
+   (int). */
 void igAttrStackManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011D500, func_0011EDB0, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0012FF10, func_00121250, func_001252B0};
     static const char* names[] = {"_numAttrStacks", "_attrStacks", "_attrDefaults", "_attrIncrementalUpdateList", "_attrRootUpdateList", "_nextAttrUpdateList", "_lightAttrAddrs", "_lightAttrStackAddrs", "_updateLightAttrs", "_popProcData", "_capabilityManager", "_defaultManager", "_simpleLightMgr", "_lightDisableAttrPool", "_stackChanged", "_attrStackIndexTable", "_attrStackIndexTableSize"};
@@ -7418,10 +7459,11 @@ igMetaField* igAttrStack_k_hasChangedFromRoot;
 igMetaField* igAttrStack_k_lastFlushedAttr;
 igMetaField* igAttrStack_k_cachedRenderPackage;
 
-/* Adds igAttrStack's own meta-fields after the inherited ones: `_default`, `_cachedOverride`,
-   `_popProc`, `_hasChangedFromLastIncrementalFlush`, `_lastIncrementalFlushedAttr`,
-   `_hasChangedFromRoot`, `_lastFlushedAttr`, `_cachedRenderPackage` (object references of igAttr,
-   igAttr, igAttr, igRenderPackage). */
+/* Adds igAttrStack's own meta-fields after the inherited ones, in order: `_default` (igAttr
+   reference), `_cachedOverride` (int), `_popProc` (raw pointer),
+   `_hasChangedFromLastIncrementalFlush` (bool), `_lastIncrementalFlushedAttr` (igAttr reference),
+   `_hasChangedFromRoot` (bool), `_lastFlushedAttr` (igAttr reference), `_cachedRenderPackage`
+   (igRenderPackage reference). */
 void igAttrStack::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_001252B0, func_0011D500, func_0012FF10, func_0011EDB0, func_0012FF10, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_default", "_cachedOverride", "_popProc", "_hasChangedFromLastIncrementalFlush", "_lastIncrementalFlushedAttr", "_hasChangedFromRoot", "_lastFlushedAttr", "_cachedRenderPackage"};
@@ -7501,8 +7543,8 @@ igMetaObject* igAttrSet::getClassMeta() {
 igMetaField* igAttrSet_k_attributes;
 igMetaField* igAttrSet_k_trigger;
 
-/* Adds igAttrSet's own meta-fields after the inherited ones: `_attributes`, `_trigger` (object
-   references of igAttrList). */
+/* Adds igAttrSet's own meta-fields after the inherited ones, in order: `_attributes` (igAttrList
+   reference), `_trigger` (bool). */
 void igAttrSet::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0012FF10};
     static const char* names[] = {"_attributes", "_trigger"};
@@ -7603,9 +7645,10 @@ igMetaField* igAppearance_k_attachedGraphs;
 igMetaField* igAppearance_k_segmentOverrideNameList;
 igMetaField* igAppearance_k_segmentOverrideGraphList;
 
-/* Adds igAppearance's own meta-fields after the inherited ones: `_skin`, `_attachedSkins`,
-   `_attachedGraphs`, `_segmentOverrideNameList`, `_segmentOverrideGraphList` (object references
-   of igSkin, igSkinList, igModelViewMatrixBoneSelectList, igStringObjList, igNodeList). */
+/* Adds igAppearance's own meta-fields after the inherited ones, in order: `_skin` (igSkin
+   reference), `_attachedSkins` (igSkinList reference), `_attachedGraphs`
+   (igModelViewMatrixBoneSelectList reference), `_segmentOverrideNameList` (igStringObjList
+   reference), `_segmentOverrideGraphList` (igNodeList reference). */
 void igAppearance::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_skin", "_attachedSkins", "_attachedGraphs", "_segmentOverrideNameList", "_segmentOverrideGraphList"};
@@ -7676,8 +7719,8 @@ igMetaObject* igAnimationSystem::getClassMeta() {
 
 igMetaField* igAnimationSystem_k_animHierarchy;
 
-/* Adds igAnimationSystem's own meta-fields after the inherited ones: `_animHierarchy` (object
-   references of igAnimationHierarchy). */
+/* Adds igAnimationSystem's own meta-fields after the inherited ones, in order: `_animHierarchy`
+   (igAnimationHierarchy reference). */
 void igAnimationSystem::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_animHierarchy"};
@@ -7907,14 +7950,16 @@ igMetaField* igAnimationState_k_cycleMatchBaseDuration;
 igMetaField* igAnimationState_k_cycleMatchDurationRange;
 igMetaField* igAnimationState_k_cycleMatchTargetDuration;
 
-/* Adds igAnimationState's own meta-fields after the inherited ones: `_animation`, `_combineMode`,
-   `_transitionMode`, `_status`, `_baseState`, `_new`, `_currentBlendRatio`, `_localTime`,
-   `_baseTransitionTime`, `_timeScale`, `_timeBias`, `_blendStartTime`, `_blendStartRatio`,
-   `_blendRatioRange`, `_blendDuration`, `_animationStartTime`, `_cachedCycleTime`,
-   `_cachedCycleNumber`, `_cycleMatchTargetState`, `_isCycleMatchTarget`, `_cycleMatchDisable`,
-   `_manualCycleMatch`, `_cycleMatchBaseDuration`, `_cycleMatchDurationRange`,
-   `_cycleMatchTargetDuration` (object references of igAnimation, igAnimationState,
-   igAnimationState). */
+/* Adds igAnimationState's own meta-fields after the inherited ones, in order: `_animation`
+   (igAnimation reference), `_combineMode` (enum), `_transitionMode` (enum), `_status` (enum),
+   `_baseState` (igAnimationState reference), `_new` (bool), `_currentBlendRatio` (float),
+   `_localTime` (long), `_baseTransitionTime` (long), `_timeScale` (float), `_timeBias` (long),
+   `_blendStartTime` (long), `_blendStartRatio` (float), `_blendRatioRange` (float),
+   `_blendDuration` (long), `_animationStartTime` (long), `_cachedCycleTime` (long),
+   `_cachedCycleNumber` (unsigned long), `_cycleMatchTargetState` (igAnimationState reference),
+   `_isCycleMatchTarget` (bool), `_cycleMatchDisable` (bool), `_manualCycleMatch` (bool),
+   `_cycleMatchBaseDuration` (long), `_cycleMatchDurationRange` (long),
+   `_cycleMatchTargetDuration` (long). */
 void igAnimationState::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_00128E30, func_00128E30, func_00128E30, func_0011EDB0, func_0012FF10, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_001173B0, func_0011EDB0, func_0012FF10, func_0012FF10, func_0012FF10, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
     static const char* names[] = {"_animation", "_combineMode", "_transitionMode", "_status", "_baseState", "_new", "_currentBlendRatio", "_localTime", "_baseTransitionTime", "_timeScale", "_timeBias", "_blendStartTime", "_blendStartRatio", "_blendRatioRange", "_blendDuration", "_animationStartTime", "_cachedCycleTime", "_cachedCycleNumber", "_cycleMatchTargetState", "_isCycleMatchTarget", "_cycleMatchDisable", "_manualCycleMatch", "_cycleMatchBaseDuration", "_cycleMatchDurationRange", "_cycleMatchTargetDuration"};
@@ -7990,7 +8035,8 @@ igMetaObject* igAnimationHierarchy::getClassMeta() {
 
 igMetaField* igAnimationHierarchy_k_boneTranslationArray;
 
-/* Adds igAnimationHierarchy's own meta-fields after the inherited ones: `_boneTranslationArray`. */
+/* Adds igAnimationHierarchy's own meta-fields after the inherited ones, in order:
+   `_boneTranslationArray` (memory reference). */
 void igAnimationHierarchy::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250};
     static const char* names[] = {"_boneTranslationArray"};
@@ -8111,8 +8157,8 @@ igMetaField* igAnimationModifier_k_boneIndex;
 igMetaField* igAnimationModifier_k_transform;
 igMetaField* igAnimationModifier_k_type;
 
-/* Adds igAnimationModifier's own meta-fields after the inherited ones: `_boneIndex`,
-   `_transform`, `_type` (object references of igTransform). */
+/* Adds igAnimationModifier's own meta-fields after the inherited ones, in order: `_boneIndex`
+   (int), `_transform` (igTransform reference), `_type` (enum). */
 void igAnimationModifier::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_00128E30};
     static const char* names[] = {"_boneIndex", "_transform", "_type"};
@@ -8178,9 +8224,10 @@ igMetaField* igAnimationDatabase_k_skinList;
 igMetaField* igAnimationDatabase_k_appearanceList;
 igMetaField* igAnimationDatabase_k_combinerList;
 
-/* Adds igAnimationDatabase's own meta-fields after the inherited ones: `_skeletonList`,
-   `_animationList`, `_skinList`, `_appearanceList`, `_combinerList` (object references of
-   igSkeletonList, igAnimationList, igSkinList, igAppearanceList, igAnimationCombinerList). */
+/* Adds igAnimationDatabase's own meta-fields after the inherited ones, in order: `_skeletonList`
+   (igSkeletonList reference), `_animationList` (igAnimationList reference), `_skinList`
+   (igSkinList reference), `_appearanceList` (igAppearanceList reference), `_combinerList`
+   (igAnimationCombinerList reference). */
 void igAnimationDatabase::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_skeletonList", "_animationList", "_skinList", "_appearanceList", "_combinerList"};
@@ -8395,10 +8442,10 @@ igMetaField* igAnimationCombinerBoneInfo_k_useAnimationTranslation;
 igMetaField* igAnimationCombinerBoneInfo_k_lastKeyframe;
 igMetaField* igAnimationCombinerBoneInfo_k_reflect;
 
-/* Adds igAnimationCombinerBoneInfo's own meta-fields after the inherited ones: `_animationState`,
-   `_transformSource`, `_constantQuaternion`, `_constantTranslation`, `_priority`,
-   `_useAnimationTranslation`, `_lastKeyframe`, `_reflect` (object references of igAnimationState,
-   igTransformSource). */
+/* Adds igAnimationCombinerBoneInfo's own meta-fields after the inherited ones, in order:
+   `_animationState` (igAnimationState reference), `_transformSource` (igTransformSource
+   reference), `_constantQuaternion` (igVec4f), `_constantTranslation` (igVec3f), `_priority`
+   (int), `_useAnimationTranslation` (bool), `_lastKeyframe` (int), `_reflect` (int). */
 void igAnimationCombinerBoneInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool, func_001252B0, func_0012FF10, func_001252B0, func_001252B0};
     static const char* names[] = {"_animationState", "_transformSource", "_constantQuaternion", "_constantTranslation", "_priority", "_useAnimationTranslation", "_lastKeyframe", "_reflect"};
@@ -8522,11 +8569,12 @@ igMetaField* igAnimationCombiner_k_hierarchyUpdated;
 igMetaField* igAnimationCombiner_k_boneMatrixArray;
 igMetaField* igAnimationCombiner_k_blendMatrixArray;
 
-/* Adds igAnimationCombiner's own meta-fields after the inherited ones: `_boneInfoListList`,
-   `_boneInfoListBase`, `_animationStateList`, `_resultQuaternionArray`,
-   `_animationCacheMatrixArray`, `_cacheTime`, `_cacheValid`, `_hierarchyUpdated`,
-   `_boneMatrixArray`, `_blendMatrixArray` (object references of
-   igAnimationCombinerBoneInfoListList, igIntList, igAnimationStateList). */
+/* Adds igAnimationCombiner's own meta-fields after the inherited ones, in order:
+   `_boneInfoListList` (igAnimationCombinerBoneInfoListList reference), `_boneInfoListBase`
+   (igIntList reference), `_animationStateList` (igAnimationStateList reference),
+   `_resultQuaternionArray` (memory reference), `_animationCacheMatrixArray` (memory reference),
+   `_cacheTime` (long), `_cacheValid` (bool), `_hierarchyUpdated` (bool), `_boneMatrixArray`
+   (memory reference), `_blendMatrixArray` (memory reference). */
 void igAnimationCombiner::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_00121250, func_00121250, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0012FF10, func_0012FF10, func_00121250, func_00121250};
     static const char* names[] = {"_boneInfoListList", "_boneInfoListBase", "_animationStateList", "_resultQuaternionArray", "_animationCacheMatrixArray", "_cacheTime", "_cacheValid", "_hierarchyUpdated", "_boneMatrixArray", "_blendMatrixArray"};
@@ -8682,9 +8730,9 @@ igMetaField* igAnimationBinding_k_bindCount;
 igMetaField* igAnimationBinding_k_chainSwapList;
 igMetaField* igAnimationBinding_k_reflectTrack;
 
-/* Adds igAnimationBinding's own meta-fields after the inherited ones: `_hierarchy`,
-   `_boneTrackIdxArray`, `_bindCount`, `_chainSwapList`, `_reflectTrack` (object references of
-   igAnimationHierarchy, igIntList, igBitMask). */
+/* Adds igAnimationBinding's own meta-fields after the inherited ones, in order: `_hierarchy`
+   (igAnimationHierarchy reference), `_boneTrackIdxArray` (memory reference), `_bindCount` (int),
+   `_chainSwapList` (igIntList reference), `_reflectTrack` (igBitMask reference). */
 void igAnimationBinding::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_00121250, func_001252B0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_hierarchy", "_boneTrackIdxArray", "_bindCount", "_chainSwapList", "_reflectTrack"};
@@ -8805,10 +8853,11 @@ igMetaField* igAnimation_k_startTime;
 igMetaField* igAnimation_k_duration;
 igMetaField* igAnimation_k_useAnimationTransBoolArray;
 
-/* Adds igAnimation's own meta-fields after the inherited ones: `_priority`, `_bindingList`,
-   `_trackList`, `_transitionList`, `_keyFrameTimeOffset`, `_startTime`, `_duration`,
-   `_useAnimationTransBoolArray` (object references of igAnimationBindingList,
-   igAnimationTrackList, igAnimationTransitionDefinitionList, igBitMask). */
+/* Adds igAnimation's own meta-fields after the inherited ones, in order: `_priority` (int),
+   `_bindingList` (igAnimationBindingList reference), `_trackList` (igAnimationTrackList
+   reference), `_transitionList` (igAnimationTransitionDefinitionList reference),
+   `_keyFrameTimeOffset` (long), `_startTime` (long), `_duration` (long),
+   `_useAnimationTransBoolArray` (igBitMask reference). */
 void igAnimation::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_001252B0, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0011EDB0};
     static const char* names[] = {"_priority", "_bindingList", "_trackList", "_transitionList", "_keyFrameTimeOffset", "_startTime", "_duration", "_useAnimationTransBoolArray"};
@@ -8921,9 +8970,9 @@ igMetaField* igAnimationTransitionDefinition_k_baseAnimation;
 igMetaField* igAnimationTransitionDefinition_k_transitionPointList;
 igMetaField* igAnimationTransitionDefinition_k_params;
 
-/* Adds igAnimationTransitionDefinition's own meta-fields after the inherited ones:
-   `_baseAnimation`, `_transitionPointList`, `_params` (object references of igAnimation,
-   igAnimationTransitionPointList, igAnimationTransitionParams). */
+/* Adds igAnimationTransitionDefinition's own meta-fields after the inherited ones, in order:
+   `_baseAnimation` (igAnimation reference), `_transitionPointList`
+   (igAnimationTransitionPointList reference), `_params` (igAnimationTransitionParams reference). */
 void igAnimationTransitionDefinition::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_baseAnimation", "_transitionPointList", "_params"};
@@ -9026,8 +9075,8 @@ igMetaObject* igAnimationTransitionPoint::getClassMeta() {
 igMetaField* igAnimationTransitionPoint_k_transitionTime;
 igMetaField* igAnimationTransitionPoint_k_transitionParams;
 
-/* Adds igAnimationTransitionPoint's own meta-fields after the inherited ones: `_transitionTime`,
-   `_transitionParams` (object references of igAnimationTransitionParams). */
+/* Adds igAnimationTransitionPoint's own meta-fields after the inherited ones, in order:
+   `_transitionTime` (long), `_transitionParams` (igAnimationTransitionParams reference). */
 void igAnimationTransitionPoint::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {(igMetaFieldFactory)igLongMetaField::instantiateFromPool, func_0011EDB0};
     static const char* names[] = {"_transitionTime", "_transitionParams"};
@@ -9084,8 +9133,8 @@ igMetaField* igAnimationTransitionParams_k_endRatio;
 igMetaField* igAnimationTransitionParams_k_duration;
 igMetaField* igAnimationTransitionParams_k_targetStartTime;
 
-/* Adds igAnimationTransitionParams's own meta-fields after the inherited ones: `_startRatio`,
-   `_endRatio`, `_duration`, `_targetStartTime`. */
+/* Adds igAnimationTransitionParams's own meta-fields after the inherited ones, in order:
+   `_startRatio` (float), `_endRatio` (float), `_duration` (long), `_targetStartTime` (long). */
 void igAnimationTransitionParams::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {ig_float_meta_field_instantiate_from_pool, ig_float_meta_field_instantiate_from_pool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool, (igMetaFieldFactory)igLongMetaField::instantiateFromPool};
     static const char* names[] = {"_startRatio", "_endRatio", "_duration", "_targetStartTime"};
@@ -9171,8 +9220,9 @@ igMetaField* igAnimationTrack_k_source;
 igMetaField* igAnimationTrack_k_constantQuaternion;
 igMetaField* igAnimationTrack_k_constantTranslation;
 
-/* Adds igAnimationTrack's own meta-fields after the inherited ones: `_source`,
-   `_constantQuaternion`, `_constantTranslation` (object references of igTransformSource). */
+/* Adds igAnimationTrack's own meta-fields after the inherited ones, in order: `_source`
+   (igTransformSource reference), `_constantQuaternion` (igVec4f), `_constantTranslation`
+   (igVec3f). */
 void igAnimationTrack::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, (igMetaFieldFactory)igVec4fMetaField::instantiateFromPool, (igMetaFieldFactory)igVec3fMetaField::instantiateFromPool};
     static const char* names[] = {"_source", "_constantQuaternion", "_constantTranslation"};
@@ -9231,9 +9281,10 @@ igMetaField* igActorInfo_k_animationDatabase;
 igMetaField* igActorInfo_k_combinerList;
 igMetaField* igActorInfo_k_appearanceList;
 
-/* Adds igActorInfo's own meta-fields after the inherited ones: `_actor`, `_actorList`,
-   `_animationDatabase`, `_combinerList`, `_appearanceList` (object references of igActor,
-   igActorList, igAnimationDatabase, igAnimationCombinerList, igAppearanceList). */
+/* Adds igActorInfo's own meta-fields after the inherited ones, in order: `_actor` (igActor
+   reference), `_actorList` (igActorList reference), `_animationDatabase` (igAnimationDatabase
+   reference), `_combinerList` (igAnimationCombinerList reference), `_appearanceList`
+   (igAppearanceList reference). */
 void igActorInfo::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_actor", "_actorList", "_animationDatabase", "_combinerList", "_appearanceList"};
@@ -9362,11 +9413,13 @@ igMetaField* igActor_k_inverseViewWhenTraversed;
 igMetaField* igActor_k_update;
 igMetaField* igActor_k_render;
 
-/* Adds igActor's own meta-fields after the inherited ones: `_animationSystem`,
-   `_boneMatrixCacheArray`, `_blendMatrixCacheArray`, `_appearance`, `_animationDatabase`,
-   `_modifierList`, `_transform`, `_forceActorCacheUse`, `_actorCacheUsed`, `_mvmWhenTraversed`,
-   `_inverseViewWhenTraversed`, `_update`, `_render` (object references of igAnimationSystem,
-   igAppearance, igAnimationDatabase, igAnimationModifierList). */
+/* Adds igActor's own meta-fields after the inherited ones, in order: `_animationSystem`
+   (igAnimationSystem reference), `_boneMatrixCacheArray` (memory reference),
+   `_blendMatrixCacheArray` (memory reference), `_appearance` (igAppearance reference),
+   `_animationDatabase` (igAnimationDatabase reference), `_modifierList` (igAnimationModifierList
+   reference), `_transform` (igMatrix44f), `_forceActorCacheUse` (bool), `_actorCacheUsed` (bool),
+   `_mvmWhenTraversed` (igMatrix44f), `_inverseViewWhenTraversed` (igMatrix44f), `_update` (bool),
+   `_render` (bool). */
 void igActor::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_00121250, func_00121250, func_0011EDB0, func_0011EDB0, func_0011EDB0, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_0012FF10, func_0012FF10, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, (igMetaFieldFactory)igMatrix44fMetaField::instantiateFromPool, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_animationSystem", "_boneMatrixCacheArray", "_blendMatrixCacheArray", "_appearance", "_animationDatabase", "_modifierList", "_transform", "_forceActorCacheUse", "_actorCacheUsed", "_mvmWhenTraversed", "_inverseViewWhenTraversed", "_update", "_render"};
@@ -9503,9 +9556,9 @@ igMetaField* igPsx2EnvironmentMapShader_k_envMapBlendFunc;
 igMetaField* igPsx2EnvironmentMapShader_k_envMapTexGenMatrix;
 igMetaField* igPsx2EnvironmentMapShader_k_multiPassEnable;
 
-/* Adds igPsx2EnvironmentMapShader's own meta-fields after the inherited ones: `_envMapBlendFunc`,
-   `_envMapTexGenMatrix`, `_multiPassEnable` (object references of igBlendFunctionAttr,
-   igTexGenMatrixAttr, igMultiPassStateAttr). */
+/* Adds igPsx2EnvironmentMapShader's own meta-fields after the inherited ones, in order:
+   `_envMapBlendFunc` (igBlendFunctionAttr reference), `_envMapTexGenMatrix` (igTexGenMatrixAttr
+   reference), `_multiPassEnable` (igMultiPassStateAttr reference). */
 void igPsx2EnvironmentMapShader::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0, func_0011EDB0, func_0011EDB0};
     static const char* names[] = {"_envMapBlendFunc", "_envMapTexGenMatrix", "_multiPassEnable"};
@@ -15650,7 +15703,8 @@ extern "C" int func_00213800(igTraversal* traversal, igNode* node) {
     return ((igTraversalFunction*)D_00473CB0->_data)[shader->_handle](traversal, node);
 }
 
-
+/* Sets _outerFrustCullScale (and its reciprocal in D_003F6878) when the scale is at least 1 and
+   below _outerScissorWindowScale; returns whether it did. */
 extern "C" bool func_00213830(igFrustCullTraversal* traversal, float scale) {
     if (scale < traversal->_outerScissorWindowScale) {
         if (scale >= 1.0f) {
@@ -15662,7 +15716,8 @@ extern "C" bool func_00213830(igFrustCullTraversal* traversal, float scale) {
     return false;
 }
 
-
+/* Sets _outerScissorWindowScale (and its reciprocal in D_003F6880) when the scale is at least 1
+   and above _outerFrustCullScale; returns whether it did. */
 extern "C" bool func_00213880(igFrustCullTraversal* traversal, float scale) {
     if (traversal->_outerFrustCullScale < scale) {
         if (scale >= 1.0f) {
