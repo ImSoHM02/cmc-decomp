@@ -1066,7 +1066,8 @@ void func_003455E0(MsgBuf *pkt, s32 arg1, u8 flags, s32 id, s32 pos) {
  *   11 the cell bonus at the cursor or the actor's cell (actor_add_cell_bonus_at), then
  *   actor_effect_apply.
  * Packet: code 0x12 and 0x56 + the card byte 5, then the actor's values as digits
- *   (msg_buf_put_digits) and a gauge, 0xF00 * field 0x0E / 0x13E or 0x08 / 0x138 (msg_buf_put_u16). */
+ *   (msg_buf_put_digits) and a gauge, 0xF00 * field 0x0E / 0x13E or 0x08 / 0x138
+ *   (msg_buf_put_u16). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00345820);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_003471F0);
