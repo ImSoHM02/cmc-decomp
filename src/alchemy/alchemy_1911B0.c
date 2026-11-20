@@ -11741,6 +11741,11 @@ static inline void setDisplayMode(int mode, int colorBits, int depthBits, const 
                                   const igRef<igStringObj>& sym) {
     func_00242060(mode, colorBits, depthBits, config->getString(), sym->getString());
 }
+/* Opens the PS2 context: runs the driver database step (slot 0x74), picks the first render
+   buffer of type 0-2 when the current one is not, reads its registry settings (watchdog, slow
+   spot lights, eye-local lights, DMA locking, guard band and the like), sets the display mode
+   from the current buffer's colour, stencil and depth bits with the microcode names, and sets up
+   the PS2 layer. Fails (D_0042B278) when no render buffer has a usable type. */
 igResult igPsx2VisualContext::vfunc78() {
     bool watchdog;
     bool slowSpotLight;
@@ -13607,6 +13612,9 @@ void igPsx2VisualContext::vfunc12C(int lightId) {
     }
 }
 
+/* Turns light lightId on or off: turning on takes a free hardware light slot (of D_00471EC0),
+   sends the light and enables the slot; turning off frees the slot. True when the light ends in
+   the wanted state, false when no slot is free. */
 bool igPsx2VisualContext::vfunc130(int lightId, bool enabled) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (!light) {
@@ -15938,6 +15946,7 @@ bool igPsx2VisualContext::vfunc3F4(int format) {
     return vfunc3F8(format);
 }
 
+/* Whether the PS2 context supports state or format number format (a fixed list of cases). */
 bool igPsx2VisualContext::vfunc3F8(int format) {
     bool result = false;
     switch (format) {
