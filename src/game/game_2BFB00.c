@@ -756,7 +756,6 @@ s32 script_op_camera_apply_preset(void) {
 
 /* Script opcode: turns g_camera's y angle to one of four diagonals (op[0] 0-3) over a time;
  * returns 1. */
-#ifdef NON_MATCHING
 s32 script_op_camera_turn_side(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 side = op[0];
@@ -783,9 +782,6 @@ s32 script_op_camera_turn_side(void) {
     g_script_data.pos += 5;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn_side);
-#endif
 
 /* Script opcode: changes g_camera's distance by the s16 op[0..1] over a time (cam_add_distance).
  * It sets g_script_pos to 8 rather than adding 8, as the game does; returns 1. */
