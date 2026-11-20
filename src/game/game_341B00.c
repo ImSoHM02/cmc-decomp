@@ -500,6 +500,9 @@ void func_00342C10(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, g_battle_state.players[g_battle_state.vars.side].unk02);
 }
 
+/* Field: three glyph pairs for the side's choice `base` out of six, as a ring: the previous
+ * and the next choice from one glyph set (16-27), the chosen one from another (2-6 and 14 with
+ * 9-13 and 15). With no side it shows choice 0 between 5 and 1. */
 #ifdef NON_MATCHING
 void func_00342C40(MsgBuf *pkt, u8 *side) {
     UnkBattleSide *s = g_battle_mgr->sides[*side];
@@ -543,6 +546,8 @@ void func_00342C40(MsgBuf *pkt, u8 *side) {
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00342C40);
 #endif
 
+/* Field: five byte pairs, glyph i + 2 then i + 9 for the side's choice `base` (0xF0, blank, for
+ * the others and for every one when there is no side). */
 #ifdef NON_MATCHING
 void func_00342ED0(MsgBuf *pkt, u8 *side) {
     UnkBattleSide *s = g_battle_mgr->sides[*side];
@@ -723,6 +728,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", msg_buf_put_clamped_digits);
 /* Field: the last entry of g_msg_field_handlers; builds its text in a new MsgBuf (not studied). */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00343610);
 
+/* Screen op: on player 0's turn (vars.side 0) a box sized to player 0's name (D_00490680;
+ * it grows with names wider than 0x74 pixels) with the name as its text, on the other side's turn a fixed box with
+ * code 0x41. Returns 1. */
 #ifdef NON_MATCHING
 s32 func_00343AF0(MsgBuf *pkt, MsgBuf *text) {
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
@@ -875,8 +883,10 @@ s32 func_00344110(MsgBuf *pkt) {
     return 1;
 }
 
-/* Screen op: an element glyph pair and a title centred at x 0x98, for the card D_004242A0
- * gives for the second cursor's column and stage (player 1's in game mode 2). */
+/* Screen op: an element glyph pair and a name centred at x 0x98, for the player character
+ * D_004242A0 gives for the second cursor's column and stage (five per stage; its name is its
+ * message of group 1), or player 1's own in game mode 2, so most likely the opponent being
+ * picked. Returns 1. */
 s32 func_00344260(MsgBuf *pkt, MsgBuf *text) {
     UnkCardData *data;
     UnkBattleCursor *cursor = g_battle_mgr->cursor2;
@@ -940,10 +950,20 @@ s32 func_00344530(MsgBuf *pkt) {
     return 1;
 }
 
+/* Screen op: builds two stack copies of the selected actor (g_current_actor; actor_set_card,
+ * actor_recalc_stats_mode), adds tile and cell bonuses (actor_add_tile_bonus_mode,
+ * actor_add_cell_bonus_at) for the cursor cell to one of them, and writes numbers from both
+ * (msg_buf_put_digits); most likely the stats the actor would have on the cursor cell, not
+ * confirmed. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344590);
 
+/* Screen op: the side bonuses of the cursor cell's tile (board_tile_side_bonus), one number per
+ * side with the edited one marked (msg_buf_put_digits_marked). The board editor opcode
+ * script_op_415F10_13 redraws object 9 with it after each change. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00344CB0);
 
+/* Screen op: the side values of the cursor cell (board_cell_side_value), one number per side
+ * with the edited one marked; script_op_415F10_14 redraws object 8 with it after each change. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00345060);
 
 /* Screen op: the number at 0x02 of the side to play, 3 digits from glyph 0x70. */
@@ -1126,6 +1146,10 @@ s32 func_00349300(MsgBuf *pkt, s32 arg1) {
     return 1;
 }
 
+/* Screen op: the players' points panel (object 1): names (D_00490680, D_004906D4, with msg_get
+ * and the game mode for another case), element glyphs and the points records at D_004906A8. The
+ * points opcodes (script_op_points_add_gain and its two neighbours) redraw object 1 with it
+ * while they count. */
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", func_00349500);
 
 #ifdef NON_MATCHING

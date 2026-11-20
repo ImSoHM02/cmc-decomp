@@ -11,9 +11,11 @@
 /* The battle board at g_board (0x500 bytes, board_init constructs it, board_delete is its
  * deleting destructor; board_recreate recreates it): loading a board file into grids of 16-byte
  * cells, the stage entries the board made and their show, colour and alpha, the highlight
- * objects handed to g_scene, the board's geometry, and the per-actor steps that mark cells
- * (flags 1, 0x10, 0x40, 0x80 and the mark bytes at 0x04/0x05) for one actor, through
- * func_00362380 and its neighbours. What the marks mean in play is not settled yet.
+ * objects handed to g_scene, the board's geometry, and the reach passes that mark cells for
+ * one actor: flag 1 where it can move (func_00362380, move pattern 0x152), 0x10 where it can
+ * attack (func_00362BF0, attack pattern 0x153), 0x40 and 0x80 in reach of its card effect
+ * (func_003631A0, func_00363B20, func_00363BD0); the mark bytes at 0x04/0x05 hold the walk's
+ * state. What the 0x80 cells mean in play is not settled yet.
  *
  * Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -375,8 +377,16 @@ Board *board_delete(Board *board, s32 flags) {
     return board;
 }
 
+/* The board's step for one frame (game_frame calls it): reruns the reach passes of the selected
+ * actor (func_003646D0, func_003651C0, func_00364D60), rebuilds the highlights handed to
+ * g_scene, updates the actors' shadows (board_actors_update_shadows) and the cursor
+ * (func_0035C240), and moves the marker parts; the order and the conditions are not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035B070);
 
+/* Called by func_0035B070: casts an igRay through g_ray_probe from the camera (g_camera's
+ * angles in quarter turns) towards the marker position D_004FE940 and sets the alpha of board
+ * entries (func_0033A190, func_00338610) from the cell lists and the cursor cell; most likely
+ * fades what hides the cursor, which is not confirmed. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_0035C240);
 
 /* Loads a board: creates its stage entry from the data's first block, builds the grid from the
@@ -1055,8 +1065,15 @@ void board_restore_colors(Board *board) {
     }
 }
 
+/* Builds a 0x58-byte grid (BoardGrid) in `mem` from a grid block of a board file: its cells
+ * (mem_alloc_zeroed), colours and fog colour and range (fogset_set_color/fogset_set_range);
+ * returns the grid. board_build_grids and script_op_board_grid1_build call it after
+ * operator_new(0x58). */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00360E80);
 
+/* Builds a grid in `mem` like func_00360E80, but from text: fields and lines read with
+ * text_read_field and text_next_line. Its only caller is board_grid_create, used by the debug
+ * board opcode script_op_415F10_12; returns the grid. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003613E0);
 
 /* The grid's deleting destructor. */
@@ -1132,15 +1149,28 @@ void board_set_grid_color(Board *board, UnkColor color, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00361BA0);
 
+/* Marks the cells the actor can move to with cell flag 1: walks the steps of its move pattern
+ * (g_range_patterns[actor 0x152], g_range_pattern_counts) from its own cell, which gets 0 at
+ * byte 0x04, and marks each step whose tile board_tile_solid (or func_0036BEC0/func_0036BF10)
+ * lets through and whose earlier step was reached. Called through the one-entry step tables of
+ * func_003646D0 and func_00364420. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00362380);
 
+/* Reads the actor's move pattern (0x152) like func_00362380 and sets bits 0 and 1 of a byte
+ * it writes through a pointer; what script_op_415750_3 uses the result for is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00362940);
 
+/* Marks the cells the actor can attack with cell flag 0x10: the same walk as func_00362380
+ * over its attack pattern (g_range_patterns[actor 0x153]). Called through func_003651C0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00362BF0);
 
+/* Marks the cells in reach of the actor's card effect with cell flag 0x40, from the card's
+ * record in D_0041AB90 and the range patterns (tables D_004170D0 and D_00417130 pick the
+ * pattern); the second argument is the pass (func_00364ED0 runs passes 0 and 1). */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003631A0);
 
-/* Sets cell flag 0x40 on every cell of the current grid whose id board_tile_solid counts. */
+/* Sets cell flag 0x40 on every cell of the current grid whose id board_tile_solid counts: the
+ * effect reach of a card that covers the whole board (card type 0x15 in func_00364ED0). */
 #ifdef NON_MATCHING
 void func_00363B20(UnkActor *actor, s32 arg1) {
     BoardCell *cell = g_board->cells;
@@ -1158,6 +1188,9 @@ void func_00363B20(UnkActor *actor, s32 arg1) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00363B20);
 #endif
 
+/* Sets cell flag 0x80 on cells picked from the card's record in D_0041AB90 and the range
+ * patterns, reading D_004934EF/D_004934F0; only cards of record kind 3 run it
+ * (func_00364D60). How the 0x80 cells differ from the 0x40 ones is not read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00363BD0);
 
 /* Clears cell flag 1 and every cell's mark, runs func_00362380 on actor `index`, sets board
@@ -1234,9 +1267,13 @@ void func_003646D0(u8 index) {
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_003646D0);
 #endif
 
+/* The effect-reach counterpart of func_00364420: clears cell flags 0x40 and 0x80, runs the
+ * effect steps of D_00417158 (func_003631A0, or func_00363B20 for a whole-board card) on actor
+ * `index` and rebuilds the board's highlight through board_highlight_build for g_scene. The
+ * command menu (func_003919D0) and the AI's effect choices call it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00364820);
 
-/* Runs func_00364820 on actor `index` with 0. */
+/* Runs func_00364820 on actor `index` with mode 0. */
 void func_00364D50(u8 index) {
     func_00364820(index, 0);
 }
