@@ -348,14 +348,14 @@ s32 script_op_attack_face_actors(void) {
  * else its +0x06 on the target. Without the hit bit (state 0x14 bit 0) it only steps over
  * the operand.
  * Step 0: keeps the HP (info 0x08) and HP less damage (at least 0), makes twelve 2D layer units at
- * D_0049B8F0 and puts the number over the actor's screen point (camera_node_get_projection, 640 x 448)
- * with a start value D_0049B8E0 by its digit count; func_0031F1A0 draws it each frame with that
- * value, and the number fades out while it goes from 60 to 90.
- * Steps 0xB4-0xBE: the battle object at g_battle_mgr 0x0C moves to that point (battle_obj_move_to)
- * and anim_start runs the HP
- * halfword down to the new value. Step 0xBF: waits for the animation (anim_find_value) or a press
- * of 0x6800, which sets the HP at once; the units are freed and a message (msg_get) shown, returning
- * 0x81 (step 0xC0 does the same once the animation has ended). */
+ * D_0049B8F0 and puts the number over the actor's screen point (camera_node_get_projection,
+ * 640 x 448) with a start value D_0049B8E0 by its digit count; func_0031F1A0 draws it each frame
+ * with that value, and the number fades out while it goes from 60 to 90.
+ * Steps 0xB4-0xBE: the battle object at g_battle_mgr 0x0C moves to that point
+ * (battle_obj_move_to) and anim_start runs the HP halfword down to the new value. Step 0xBF: waits
+ * for the animation (anim_find_value) or a press of 0x6800, which sets the HP at once; the units
+ * are freed and a message (msg_get) shown, returning 0x81 (step 0xC0 does the same once the
+ * animation has ended). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E10_9);
 
 extern "C" {
