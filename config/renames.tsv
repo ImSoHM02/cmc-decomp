@@ -3845,3 +3845,6 @@ script_op_4243C0_66	script_op_board_rect_block	function	read40	sets or clears bi
 D_00424580	g_cell_id_choices	data	read40	the 8 cell ids script_op_4243C0_62 picks by an operand nibble
 UnkCellIds	CellIdChoices	type	read40	type of D_00424580, eight u16 cell ids
 UnkScale3A6	EntryScale	type	read40	the x/y/z/w scale script_op_4243C0_6 passes to func_002B12F0
+script_op_4243C0_7	script_op_slot_entry_alpha	function	read40	two func_0033A190 calls (the alpha setter of board_set_alpha) on stage entry op[0] (0xFF: g_board_markers), values from op[1..6]
+script_op_4243C0_12	script_op_board_highlight_fade_out	function	read40	step 0 lowers g_board 0xF4 by 32 * g_frame_time to 0; step 1 board_set_flags(0x4C, 0) and board_highlight_clear
+script_op_4243C0_11	script_op_board_highlight_fade_in	function	read40	step 0 board_set_flags 0x40, board_cells_keep_flags 0xF9FF, rebuilds and shows the highlight; step 1 raises g_board 0xF4 to 255 by 32 * g_frame_time
