@@ -508,6 +508,16 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    and other classes declare the same member (a call inside a `#define` body stays unknown).
    The build checks the rest: a call left out or renamed wrongly does not compile.
 
+   `python tools/slotfam.py [--unnamed | --named] [--family SYM]` lists these families as
+   rename.py sees them (tools5, from avname1's scripts): the introducing class and slot
+   (`vfuncXX`, or the `vfuncXX__` row that named it), every symbol with its address, and the
+   calls on an object of a family class per unit (counted per family, not per slot number), or
+   why rename.py would refuse the family. Unnamed families come first, ranked by symbols plus
+   calls; the whole list takes about 40 s (`--no-calls` skips the count).
+   `python tools/slotfam.py --rows OLD NEW --lane L --evidence TEXT >> rows.tsv` writes the rows
+   for OLD's whole family, NEW being the member name (`setFlagBits`): the introducing class's
+   row with the evidence and an "override of ..." row for every override.
+
    A template instance's members take rows in CodeWarrior's mangled form, the arguments inside
    the class length (`getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv` to
    `getElementMeta__35igTNonRefCountedObjectList<6igAttr>Fv`, rentool1). The instance belongs to
