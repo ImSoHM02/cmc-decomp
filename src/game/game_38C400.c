@@ -1071,9 +1071,9 @@ void func_00396840(void) {
 
 /* Dims a live actor that actor_can_act refuses: marks it with bit 2 of info byte 0x11 and fades
  * its stage entry to grey (0x0F) over `frames` frames. actors_clear_marks undoes it. */
-#ifdef NON_MATCHING
 void actor_dim_if_cannot_act(UnkActor *actor, s32 frames) {
     u8 color[4];
+    StageEntry *entry;
 
     color[0] = 0xFF;
     color[1] = 0xFF;
@@ -1081,16 +1081,14 @@ void actor_dim_if_cannot_act(UnkActor *actor, s32 frames) {
     color[3] = 0x80;
     if ((actor->flags & 1) && !(actor->flags & 0x8000) && actor_can_act(actor) == 0) {
         actor->info->bits11.bit2 = 1;
+        entry = g_stage->entries[actor->entry];
         color[0] = 0xF;
         color[1] = 0xF;
         color[2] = 0xF;
         color[3] = 0x80;
-        func_00339E10(g_stage->entries[actor->entry], color, frames, 0);
+        func_00339E10(entry, color, frames, 0);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_dim_if_cannot_act);
-#endif
 
 /* Refreshes the dimming of a live actor: one of the active side (g_battle_state.vars.side) that
  * actor_can_act refuses gets info bit 2 of 0x11 and fades to grey (0x0F) over 60 frames; any

@@ -9124,3 +9124,11 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - (cdraft7) `actor_refresh_dim` (game_38C400, guarded): the `return` after the grey fade that game26's draft lacked is back (read44); a function-scope `u8 side` read before the flags test and the stage entry read into a local before the colour stores give the game's order (78 -> 73 diff, all of it the shift of one missing `andi a1,a1,0xff`). equiv KNOWN (fingerprint refreshed), behav OK.
 - (cdraft7) game_2A7270 `game_systems_create` (292 bytes) and `scene_objects_create` (248 bytes) exact: the scene's `new` written out (operator_new, `__ct__5SceneFv`, then two nested `do`/`while` loops over the eight lights' four colours with the colour constructor compiled out, then the two sprite pointers cleared). Levers: `do`/`while` (a `for` adds the entry tests), an `end` local for the inner bound, and the declaration order scene, light, end, color, fog, list (declsweep).
 - (cdraft7) `anim2d_start` (game_373860, guarded): one instruction left, the game's `li v0,0x8000` + `and` for `bits & 0x8000` where ours has one `andi`; `u32`, `s32`, `u16` and `s64` parameters tried.
+
+## cdraft8 (2026-11-20, cdraft7's open targets)
+
+- (cdraft8) game_2B2C00 now declares `s32 game_systems_create(void)` (only unit declaring it); byte-identical.
+- (cdraft8) `actor_dim_if_cannot_act` (game_38C400, 236 bytes) exact and bare: the stage entry in a `StageEntry *entry` local read before the colour stores, cdraft7's `actor_refresh_dim` lever.
+- (cdraft8) `snd_voice_song_fill` (game_2FC0B0) left assembly after 3 tries (best 68 diff); SndSong 0x12/0x38/0x3C/0x40 named. The split's `%lo(D_20000001)` relocation on an `addiu` (the uncached segment constant read as a symbol) makes equiv WARN and behav HIT on any C: a split fix first.
+- (cdraft8) `snd_channel_stop` (game_2FC0B0) and `anim2d_key_msg_screen_rect` (game_3B8680) guarded: both stop at known difference 15 (`ori 0xFFFF; and` on a high half). The command buffer as one `s32 D_004FD910[16]` keeps the game's store order where four scalar externs let 2.3 reorder (toolchain 5.4 memory edges).
+- (cdraft8) `func_00338EA0` (game_337FF0) read only: a recursion inlined twice through accessor inlines; row written.
