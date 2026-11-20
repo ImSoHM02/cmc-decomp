@@ -321,11 +321,11 @@ void scene_build_render_lists(void) {
                 }
             }
             if (found) {
-                g_scene->context->vfunc340(1);
+                g_scene->context->setVertexBlendingEnabled(1);
                 if (func_00112170(list, g_scene->context) < 0) {
                     printf(">> buildRenderList error!!\n");
                 }
-                g_scene->context->vfunc340(0);
+                g_scene->context->setVertexBlendingEnabled(0);
             } else if (func_00112170(list, g_scene->context) < 0) {
                 printf(">> buildRenderList error!!\n");
             }

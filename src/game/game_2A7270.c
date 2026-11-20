@@ -1188,7 +1188,7 @@ extern "C" void func_002AA4B0(Scene *scene, s32 light) {
             scene->context->vfunc2B4(2);
         }
         scene_load_matrices(scene);
-        g_scene->context->vfunc370(false);
+        g_scene->context->setClippingEnable(false);
         scene_draw_light_lists(scene, light);
         if (g_layer2d != NULL) {
             layer2d_step_model_phases(g_layer2d);
@@ -1197,8 +1197,8 @@ extern "C" void func_002AA4B0(Scene *scene, s32 light) {
         g_scene->context->vfunc1C8(0, false);
         g_scene->context->vfunc25C(4);
         g_scene->context->vfunc264(5);
-        g_scene->context->vfunc398(true);
-        g_scene->context->vfunc370(true);
+        g_scene->context->setDepthTestEnable(true);
+        g_scene->context->setClippingEnable(true);
     }
 }
 

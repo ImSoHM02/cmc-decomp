@@ -9955,8 +9955,8 @@ void igVisualContext::vfunc354(int flags) {
     int mode;
     unsigned int mask;
     if (flags & 1) {
-        vfunc120(false);
-        vfunc1B8(false);
+        setLightingEnabled(false);
+        setNormalizeNormalsState(false);
         igVec4f zero(0.0f, 0.0f, 0.0f, 0.0f);
         vfunc1C0(&zero);
     }
@@ -9972,7 +9972,7 @@ void igVisualContext::vfunc354(int flags) {
         vfunc19C(ambient);
         igVec4f emission(0.0f, 0.0f, 0.0f, 1.0f);
         vfunc1A4(emission);
-        vfunc1AC(true);
+        setMaterialSpecularState(true);
         vfunc184(0);
     }
     if (flags & 4) {
@@ -9989,25 +9989,25 @@ void igVisualContext::vfunc354(int flags) {
         }
     }
     if (flags & 8) {
-        vfunc254(false);
+        setBlendingEnabled(false);
         vfunc26C(4, 5);
     }
     if (flags & 0x80) {
         vfunc270(false);
-        vfunc278(0);
-        vfunc280(IG_GFX_STENCIL_FUNCTION_ALWAYS);
+        setStencilRefVal(0);
+        setStencilFunc(IG_GFX_STENCIL_FUNCTION_ALWAYS);
         vfunc290(0xFFFFFFFF);
         vfunc298(0xFFFFFFFF);
         vfunc288(IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_KEEP);
     }
     if (flags & 0x10) {
-        vfunc3B8(false);
-        vfunc3C0(0.0f);
-        vfunc3C8(2);
+        setFogEnable(false);
+        setFogDensity(0.0f);
+        setFogMode(2);
         igVec4f fogColor(0.0f, 0.0f, 0.0f, 1.0f);
         vfunc3D0(fogColor);
-        vfunc3D8(1.0f);
-        vfunc3E0(1000.0f);
+        setFogNear(1.0f);
+        setFogFar(1000.0f);
     }
     if (flags & 0x20) {
         func_0023DA10(registry, 4, D_00435118, &shadingMode, 1, 1);
@@ -10015,26 +10015,26 @@ void igVisualContext::vfunc354(int flags) {
         vfunc108(&mask);
         igVec4f clearColor(0.0f, 0.0f, 0.0f, 1.0f);
         vfunc2B8(&clearColor);
-        vfunc2C8(1.0f);
+        setClearDepth(1.0f);
         setClearStencil(0);
-        vfunc340(false);
-        vfunc370(true);
+        setVertexBlendingEnabled(false);
+        setClippingEnable(true);
         vfunc378(true, true, true, true);
-        vfunc380(shadingMode);
+        setShadingMode(shadingMode);
     }
     if (flags & 0x40) {
         func_0023DA30(registry, 4, D_00435128, &cullEnable, false, 1);
         func_0023DA10(registry, 4, D_00435138, &cullMode, 0, 1);
         func_0023DA10(registry, 4, D_00435148, &mode, 0, 1);
-        vfunc358(false);
-        vfunc360(IG_GFX_ALPHA_FUNCTION_GEQUAL);
-        vfunc368(0.0f);
-        vfunc388(cullEnable);
-        vfunc390((IG_GFX_CULL_FACE_MODE)cullMode);
-        vfunc398(true);
-        vfunc3A0(3);
-        vfunc3A8(true);
-        vfunc3B0(mode);
+        setAlphaEnable(false);
+        setAlphaFunc(IG_GFX_ALPHA_FUNCTION_GEQUAL);
+        setAlphaVal(0.0f);
+        setCullFaceEnable(cullEnable);
+        setCullFaceMode((IG_GFX_CULL_FACE_MODE)cullMode);
+        setDepthTestEnable(true);
+        setDepthTestFunc(3);
+        setDepthWrite(true);
+        setRenderMode(mode);
         setDitherState(false);
         vfunc2EC(IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT);
         vfunc408(NULL, 0);
@@ -11241,9 +11241,9 @@ void igPsx2VisualContext::vfuncB8(int id) {
     _currentBuf = id;
     func_001B34C0(this);
     if (next->_0C <= 0) {
-        vfunc398(false);
+        setDepthTestEnable(false);
     } else {
-        vfunc398(true);
+        setDepthTestEnable(true);
     }
 }
 
@@ -11327,9 +11327,9 @@ void igPsx2VisualContext::vfuncBC(int index, int* handle) {
     ig_ps2_viewport_set(0, 0, buffer->_00, buffer->_04, 1.0f - _viewportNear, 1.0f - _viewportFar);
     func_001B34C0(this);
     if (buffer->_0C <= 0) {
-        vfunc398(false);
+        setDepthTestEnable(false);
     } else {
-        vfunc398(true);
+        setDepthTestEnable(true);
     }
 }
 
@@ -11486,7 +11486,7 @@ void igPsx2VisualContext::vfunc2C0(igVec4f* colour) {
 
 /* Sets the clear depth, keeping its 31-bit GS value (inverted unless the depth test function has
    bit 4 set). */
-void igPsx2VisualContext::vfunc2C8(float depth) {
+void igPsx2VisualContext::setClearDepth(float depth) {
     _clearDepth = depth;
     if (_depthTestFunc & 4) {
         _uiClearDepth = (unsigned int)(2147483648.0f * _clearDepth);
@@ -13760,7 +13760,7 @@ extern "C" void func_001B9200(igPsx2VisualContext* context, int keep) {
 }
 
 /* Turns lighting on or off (always off while the debug override D_0046EA18 is set). */
-void igPsx2VisualContext::vfunc120(bool enabled) {
+void igPsx2VisualContext::setLightingEnabled(bool enabled) {
     if (_bLightingEnabled == enabled) {
         D_00471EB8++;
     }
@@ -14332,7 +14332,7 @@ extern "C" void func_001BABC0(igPsx2VisualContext* context, int id) {
 }
 
 /* Turns material specular on or off. */
-void igPsx2VisualContext::vfunc1AC(bool on) {
+void igPsx2VisualContext::setMaterialSpecularState(bool on) {
     if (_materialSpecularState == on) {
         D_00471F80++;
     }
@@ -14998,7 +14998,7 @@ void igPsx2VisualContext::vfunc354(int mask) {
 }
 
 /* Turns normal renormalisation on or off. */
-void igPsx2VisualContext::vfunc1B8(bool enabled) {
+void igPsx2VisualContext::setNormalizeNormalsState(bool enabled) {
     if (_bNormalizeNormalsState == enabled) {
         D_00471F90++;
     }
@@ -15017,7 +15017,7 @@ bool igPsx2VisualContext::getNormalizeNormalsState() {
 
 /* Turns vertex blending (skinning) on or off; always off while the debug override D_0046EA28 is
    set. */
-void igPsx2VisualContext::vfunc340(bool begin) {
+void igPsx2VisualContext::setVertexBlendingEnabled(bool begin) {
     if (D_0046EA28) {
         begin = false;
     }
@@ -15033,7 +15033,7 @@ bool igPsx2VisualContext::getVertexBlendingEnabled() {
 }
 
 /* Turns alpha blending on or off; always off while the debug override D_0046EA24 is set. */
-void igPsx2VisualContext::vfunc254(bool enabled) {
+void igPsx2VisualContext::setBlendingEnabled(bool enabled) {
     if (D_0046EA24) {
         enabled = false;
     }
@@ -15149,7 +15149,7 @@ extern "C" void func_001BD130(igPsx2VisualContext* context, int unit) {
 }
 
 /* Turns the alpha test on or off; always off while the debug override D_0046EA2C is set. */
-void igPsx2VisualContext::vfunc358(bool enabled) {
+void igPsx2VisualContext::setAlphaEnable(bool enabled) {
     if (D_0046EA2C) {
         enabled = false;
     }
@@ -15171,7 +15171,7 @@ bool igPsx2VisualContext::getAlphaEnable() {
 }
 
 /* Sets the alpha test function and updates the GS test register (func_001BD2E0). */
-void igPsx2VisualContext::vfunc360(IG_GFX_ALPHA_FUNCTION func) {
+void igPsx2VisualContext::setAlphaFunc(IG_GFX_ALPHA_FUNCTION func) {
     if (_alphaFunc == func) {
         D_00472008++;
     }
@@ -15185,7 +15185,7 @@ IG_GFX_ALPHA_FUNCTION igPsx2VisualContext::getAlphaFunc() {
 }
 
 /* Sets the alpha test reference value and updates the GS test register. */
-void igPsx2VisualContext::vfunc368(float arg) {
+void igPsx2VisualContext::setAlphaVal(float arg) {
     if (_alphaVal == arg) {
         D_0047200C++;
     }
@@ -15222,7 +15222,7 @@ extern "C" bool ig_psx2_visual_context_get_matrix_optimization_enable(igVisualCo
 }
 
 /* Turns clipping on or off; always off while the debug override D_0046EA30 is set. */
-void igPsx2VisualContext::vfunc370(bool enabled) {
+void igPsx2VisualContext::setClippingEnable(bool enabled) {
     if (D_0046EA30) {
         enabled = false;
     }
@@ -15268,7 +15268,7 @@ void igPsx2VisualContext::vfunc37C(bool* red, bool* green, bool* blue, bool* alp
 }
 
 /* Sets the shading mode (IG_GFX_SHADING_MODE) and the GS shading state it maps to. */
-void igPsx2VisualContext::vfunc380(unsigned int mode) {
+void igPsx2VisualContext::setShadingMode(unsigned int mode) {
     if (_shadingMode == mode) {
         D_00471F20++;
     }
@@ -15286,7 +15286,7 @@ IG_GFX_SHADING_MODE igPsx2VisualContext::getShadingMode() {
 }
 
 /* Turns face culling on or off; always off while the debug override D_0046EA34 is set. */
-void igPsx2VisualContext::vfunc388(bool enabled) {
+void igPsx2VisualContext::setCullFaceEnable(bool enabled) {
     if (D_0046EA34) {
         enabled = false;
     }
@@ -15307,7 +15307,7 @@ bool igPsx2VisualContext::getCullFaceEnable() {
 }
 
 /* Sets which faces are culled, swapping the PS2 layer's cull state while culling is on. */
-void igPsx2VisualContext::vfunc390(IG_GFX_CULL_FACE_MODE mode) {
+void igPsx2VisualContext::setCullFaceMode(IG_GFX_CULL_FACE_MODE mode) {
     if (_cullFaceMode != mode && _cullFaceEnable) {
         ig_ps2_state_disable(D_003F31F8[_cullFaceMode]);
         ig_ps2_state_enable(D_003F31F8[mode]);
@@ -15324,7 +15324,7 @@ IG_GFX_CULL_FACE_MODE igPsx2VisualContext::getCullFaceMode() {
 }
 
 /* Turns the depth test on or off; always off while the debug override D_0046EA38 is set. */
-void igPsx2VisualContext::vfunc398(bool enabled) {
+void igPsx2VisualContext::setDepthTestEnable(bool enabled) {
     if (D_0046EA38) {
         enabled = false;
     }
@@ -15350,7 +15350,7 @@ bool igPsx2VisualContext::getDepthTestEnable() {
 extern int D_00472020; /* counts redundant depth-function sets */
 
 /* Sets the depth test function and updates the GS depth state (func_001BD8A0). */
-void igPsx2VisualContext::vfunc3A0(int func) {
+void igPsx2VisualContext::setDepthTestFunc(int func) {
     if (_depthTestFunc == func) {
         D_00472020++;
     }
@@ -15369,7 +15369,7 @@ int igPsx2VisualContext::getDepthTestFunc() {
 }
 
 /* Turns depth writes on or off and updates the GS depth state. */
-void igPsx2VisualContext::vfunc3A8(bool on) {
+void igPsx2VisualContext::setDepthWrite(bool on) {
     if (_bDepthWrite == on) {
         D_00472024++;
     }
@@ -15412,7 +15412,7 @@ bool igPsx2VisualContext::vfunc274() {
 }
 
 /* Sets the stencil reference value; its low bit goes to the GS destination alpha test (DATM). */
-void igPsx2VisualContext::vfunc278(int value) {
+void igPsx2VisualContext::setStencilRefVal(int value) {
     if (_stencilRefVal == value) {
         D_0047202C++;
     }
@@ -15427,7 +15427,7 @@ unsigned int igPsx2VisualContext::getStencilRefVal() {
 
 /* Sets the stencil function: ALWAYS turns PS2 state 4 off, any other turns it on while the
    stencil test is on. */
-void igPsx2VisualContext::vfunc280(IG_GFX_STENCIL_FUNCTION func) {
+void igPsx2VisualContext::setStencilFunc(IG_GFX_STENCIL_FUNCTION func) {
     switch (func) {
     case IG_GFX_STENCIL_FUNCTION_NEVER:
     case IG_GFX_STENCIL_FUNCTION_LESS:
@@ -15483,7 +15483,7 @@ int igPsx2VisualContext::vfunc29C() {
 
 /* Sets the render mode (0, 1 or 2) and passes the PS2 layer's matching value (2, 1 or 0) to
    func_0024D150. */
-void igPsx2VisualContext::vfunc3B0(int mode) {
+void igPsx2VisualContext::setRenderMode(int mode) {
     if (_renderMode == mode) {
         D_00472034++;
     }
@@ -15510,7 +15510,7 @@ extern "C" void func_001BDB80(igPsx2VisualContext* context, int sides) {
 }
 
 /* Turns fog on or off; always off while the debug override D_0046EA3C is set. */
-void igPsx2VisualContext::vfunc3B8(bool enabled) {
+void igPsx2VisualContext::setFogEnable(bool enabled) {
     if (D_0046EA3C) {
         enabled = false;
     }
@@ -15531,7 +15531,7 @@ bool igPsx2VisualContext::getFogEnable() {
 }
 
 /* Sets the fog density and sends the fog mode, near, far and density to the PS2 layer. */
-void igPsx2VisualContext::vfunc3C0(float density) {
+void igPsx2VisualContext::setFogDensity(float density) {
     if (_fogDensity == density) {
         D_00472040++;
     }
@@ -15546,7 +15546,7 @@ float igPsx2VisualContext::getFogDensity() {
 
 /* Sets the fog mode (IG_GFX_FOG_MODE, mapped through D_003F3220) and sends the fog settings to
    the PS2 layer. */
-void igPsx2VisualContext::vfunc3C8(unsigned int mode) {
+void igPsx2VisualContext::setFogMode(unsigned int mode) {
     if (_fogMode == mode) {
         D_00472044++;
     }
@@ -15580,7 +15580,7 @@ void igPsx2VisualContext::vfunc3D4(igVec4f& color) {
 }
 
 /* Sets the fog start distance and sends the fog settings to the PS2 layer. */
-void igPsx2VisualContext::vfunc3D8(float nearVal) {
+void igPsx2VisualContext::setFogNear(float nearVal) {
     if (_fogNear == nearVal) {
         D_0047204C++;
     }
@@ -15594,7 +15594,7 @@ float igPsx2VisualContext::getFogNear() {
 }
 
 /* Sets the fog end distance and sends the fog settings to the PS2 layer. */
-void igPsx2VisualContext::vfunc3E0(float farVal) {
+void igPsx2VisualContext::setFogFar(float farVal) {
     if (_fogFar == farVal) {
         D_00472050++;
     }

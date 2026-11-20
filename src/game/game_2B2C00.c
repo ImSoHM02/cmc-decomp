@@ -473,9 +473,9 @@ extern "C" void camera_node_draw_points(CamNode *cam) {
         context = g_scene->context;
         scene_load_matrices(g_scene);
         scene_set_blend_mode(g_scene, 0x20000000);
-        context->vfunc358(false);
-        context->vfunc3A0(7);
-        context->vfunc3A8(true);
+        context->setAlphaEnable(false);
+        context->setDepthTestFunc(7);
+        context->setDepthWrite(true);
         context->vfunc1C8(0, false);
         color[0] = 0;
         color[1] = 0;
@@ -484,8 +484,8 @@ extern "C" void camera_node_draw_points(CamNode *cam) {
         scene_draw_fullscreen_quad(g_scene, color, 320.0f);
         context->vfuncE4(cam->device);
         context->vfunc110(5, cam->count - 2, 0);
-        context->vfunc3A0(3);
-        context->vfunc358(true);
+        context->setDepthTestFunc(3);
+        context->setAlphaEnable(true);
         scene_set_blend_mode(g_scene, 0);
         scene_set_blend_mode(g_scene, 0);
         func_002B41A0(cam);

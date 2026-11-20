@@ -226,7 +226,7 @@ extern "C" igMetaEnum* func_00191510(); /* IG_GFX_TEXTURE_COORD_SOURCE */
 extern "C" {
 /* vtab10: kept by mangled name. As a member call the enum argument is loaded after the
    context moves to a0 (lw a1,12(s1)); the target loads it first (lw a1,12(a0)). */
-void vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(igVisualContext* context, unsigned int func);
+void setAlphaFunc__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(igVisualContext* context, unsigned int func);
 }
 
 /* The file's module-init flag (0x46E800). */
@@ -4697,8 +4697,8 @@ void igAlphaFunctionAttr::arkRegisterFields() {
 /* Slot 0x58 (apply): hands `_func` and `_refValue` to the visual context (igPsx2VisualContext's
    setters, called directly). */
 void igAlphaFunctionAttr::apply(igVisualContext* context) {
-    vfunc360__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(context, _func);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc368(_refValue);
+    setAlphaFunc__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(context, _func);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setAlphaVal(_refValue);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setFunc` and
@@ -4721,7 +4721,7 @@ void igAlphaFunctionAttr::setFunc(IG_GFX_ALPHA_FUNCTION func) {
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igAlphaStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc358(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setAlphaEnable(_enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
@@ -4983,7 +4983,7 @@ void igBlendMatrixPaletteAttr::readFromContext(igVisualContext* context) {
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igBlendStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc254(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setBlendingEnabled(_enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
@@ -4999,7 +4999,7 @@ void igBlendStateAttr::setEnabled(bool enabled) {
 /* Slot 0x58 (apply): sets the clear depth, colour and stencil, then clears the buffers
    `_clearMode` names, when it names any. */
 void igClearAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2C8(_depthF);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setClearDepth(_depthF);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2BC(_colorPacked);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::setClearStencil(_stencil);
     if (_clearMode) {
@@ -5036,7 +5036,7 @@ void igClearAttr::vfunc40() {
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igClippingStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc370(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setClippingEnable(_enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
@@ -5121,8 +5121,8 @@ void igCullFaceAttr::setEnabled(bool enabled) {
 /* Slot 0x58 (apply): hands `_enabled` and `_mode` to the visual context (igPsx2VisualContext's
    setters, called directly). */
 void igCullFaceAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc388(_enabled);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc390(_mode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setCullFaceEnable(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setCullFaceMode(_mode);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
@@ -5138,13 +5138,13 @@ void igDepthStateAttr::setEnabled(bool enabled) {
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igDepthStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc398(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setDepthTestEnable(_enabled);
 }
 
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igDepthWriteStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3A8(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setDepthWrite(_enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
@@ -5189,11 +5189,11 @@ void igAttr::vfunc6C(igVisualContext* context) {
 /* Slot 0x58 (apply): hands `_mode`, `_density`, `_color`, `_nearVal` and `_farVal` to the visual
    context (igPsx2VisualContext's setters, called directly). */
 void igFogAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3C8(_mode);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3C0(_density);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogMode(_mode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogDensity(_density);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3D0(_color);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3D8(_nearVal);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3E0(_farVal);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogNear(_nearVal);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogFar(_farVal);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back into `_mode`, `_density`,
@@ -5212,7 +5212,7 @@ void igFogAttr::readFromContext(igVisualContext* context) {
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igFogStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3B8(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogEnable(_enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
@@ -6008,7 +6008,7 @@ void igLightStateAttr::vfunc6C(igVisualContext* context) {
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igLightingStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc120(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightingEnabled(_enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
@@ -6187,7 +6187,7 @@ void igMultiPassStateAttr::setNumPasses(int numPasses) {
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igNormalizeNormalsStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1B8(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setNormalizeNormalsState(_enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back into `_enabled`. */
@@ -6272,7 +6272,7 @@ IG_GFX_SCISSOR_TYPE igVisualContext::getScissorType() {
 /* Slot 0x58 (apply): hands `_mode` to the visual context (igPsx2VisualContext's setters, called
    directly). */
 void igShadeModelAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc380(_mode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setShadingMode(_mode);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setMode`. */
@@ -6295,8 +6295,8 @@ void igPointSpriteExt::setSpriteSizeSpace(IG_GFX_SPRITE_SIZE_SPACE arg) {
    called directly). */
 void igStencilFunctionAttr::apply(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc288(_stenFailOp, _stenPassZPassOp, _stenPassZFailOp);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc278(_refVal);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc280(_func);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setStencilRefVal(_refVal);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setStencilFunc(_func);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc290(_readMask);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc298(_writeMask);
 }
@@ -7069,7 +7069,7 @@ void igVertexBlendMatrixListAttr::vfunc2C() {
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igVertexBlendStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc340(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setVertexBlendingEnabled(_enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */

@@ -980,9 +980,9 @@ void scene_apply_frame_state(Scene *scene) {
     if (!anim_find_value(&scene->clear)) {
         scene->flags18468 &= ~0x80000000;
     }
-    renderer->vfunc358(1);
-    renderer->vfunc368(0.015625f);
-    renderer->vfunc120(0);
+    renderer->setAlphaEnable(1);
+    renderer->setAlphaVal(0.015625f);
+    renderer->setLightingEnabled(0);
     renderer->vfunc1C0(scene->clearColor);
 }
 #else
@@ -1021,9 +1021,9 @@ void scene_set_blend_mode(Scene *scene, u32 bits) {
             func_001B8B80(attr, 1);
             func_001B8B90(attr, 2, 0, 0, 1, 0x80, 0);
         }
-        renderer->vfunc254(1);
+        renderer->setBlendingEnabled(1);
     } else {
-        renderer->vfunc254(0);
+        renderer->setBlendingEnabled(0);
     }
 }
 
