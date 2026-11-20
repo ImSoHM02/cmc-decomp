@@ -31,7 +31,8 @@ s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 layer2d_find_unit_by_model_id(Layer2D *set, s32 key);
 s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
-/* Pose animations (game_2AFC10): a unit's or a bank entry's pose. */
+/* Pose animations (game_2AFC10): a unit's or a bank entry's pose. A u16 `time` here: the
+ * original's declarations disagreed (the definitions take s32; an s32 one changes these calls). */
 void xform_scale_to(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
 void *xform_move_to(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
 void xform_turn_to_angles(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);
