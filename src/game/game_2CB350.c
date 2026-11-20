@@ -5,6 +5,7 @@
 #include "game/fogset.h"
 #include "game/worldpos.h"
 #include "game/board.h"
+#include "game/scene.h"
 
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below.
@@ -85,7 +86,6 @@ void fogset_set_range(FogSet *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
 
 extern u8 g_pads;
 extern u8 D_004866A8;
-extern void *g_scene;
 extern u8 D_0048FDB4;
 extern u16 D_0048FDB8;
 extern u8 D_0048FDBC;
@@ -103,8 +103,8 @@ s32 node_visit_tree(void *list, void *meta, void *(*callback)(void *), s32 arg);
 void *scene_node_clear_bound(void *node);
 s32 flag_test(u16 flag);
 s32 flag_get_number(u16 first, u16 count);
-void scene_attrset_add_node(void *arg0, s32 kind, igObject *object);
-void scene_attrset_remove_node(void *arg0, s32 kind, igObject *object);
+void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
+void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 u16 func_0032C5C0(u16 id, s32 arg1);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 u32 scene_is_built(StageEntry *entry);
