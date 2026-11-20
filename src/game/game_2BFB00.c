@@ -977,8 +977,14 @@ s32 script_op_4153F0_6(void) {
     return 1;
 }
 
-/* Script opcode (m2c draft): tests points with line2d_intersect and gives two camera nodes
- * (op[1], op[2]) complementary point lists of 3 to 5 points (camera_node_set_points), splitting the screen. */
+/* Script opcode, 15 bytes: cuts the 640 x 448 screen along a line and gives the two parts to camera
+ * nodes op[1] and op[2] as their point lists (camera_node_set_points on g_camera after
+ * camera_nodes_select; time op[11..12], mode op[13..14]), then selects the old current node again.
+ * - The line goes through the s16 point op[3..6] along op[7..10] (with op[0] set, op[7..10] less
+ *   the point is used instead).
+ * - line2d_intersect finds where it crosses the screen's edges; by which pair it crosses (left and
+ *   right, top and left, top and bottom) the parts are polygons of 3 to 5 corners that together
+ *   cover the screen, so the nodes' points are most likely their parts of a split screen. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_4153F0_7);
 
 /* Script opcode dispatcher: runs handler g_script_subop of jtbl_00415410 and returns its result.
