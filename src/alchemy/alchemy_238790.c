@@ -46,8 +46,8 @@
 #include "alchemy/igVec4fList.h"
 
 /* Functions another file names by address, and the module-init function. */
-extern "C" igMetaObject* func_00103700();
-extern "C" igMetaObject* func_00107F30();
+extern "C" igMetaObject* ig_object_list_get_static_meta();
+extern "C" igMetaObject* ig_object_get_static_meta();
 extern "C" igObjectRef ig_object_list_ark_register();
 extern "C" igObjectRef func_0015F280();
 extern "C" void func_00238790();
@@ -328,7 +328,7 @@ void igMatrixObjectList::registerClass() {
 igObjectRef igMatrixObjectList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMatrixObject::registerClass, NULL};
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igMatrixObjectList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -367,7 +367,7 @@ void igMatrixObject::registerClass() {
    igObject, instance size 0x48). */
 igObjectRef igMatrixObject::arkRegister() {
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igMatrixObject", 0x48, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -416,7 +416,7 @@ void igIntObject::registerClass() {
    instance size 0xC). */
 igObjectRef igIntObject::arkRegister() {
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igIntObject", 0xC, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -463,7 +463,7 @@ void igFloatObject::registerClass() {
    igObject, instance size 0xC). */
 igObjectRef igFloatObject::arkRegister() {
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igFloatObject", 0xC, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -861,7 +861,7 @@ void igDataPumpSource::registerClass() {
 igObjectRef igDataPumpSource::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLongList::registerClass, NULL};
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igDataPumpSource", 0x30, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -944,7 +944,7 @@ void igDataPumpManager::registerClass() {
 igObjectRef igDataPumpManager::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPumpList::registerClass, NULL};
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igDataPumpManager", 0xC, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -1002,7 +1002,7 @@ void igDataPumpList::registerClass() {
 igObjectRef igDataPumpList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPump::registerClass, NULL};
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igDataPumpList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -1026,7 +1026,7 @@ void igDataPumpInterface::registerClass() {
    igDataPumpInterface (base igObject, instance size 0x8, no fields of its own). */
 igObjectRef igDataPumpInterface::arkRegister() {
     func_00238790();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igDataPumpInterface", 0x8, NULL, NULL, NULL, NULL, NULL);
     return list;
 }
@@ -1250,7 +1250,7 @@ void igDataPump::registerClass() {
 igObjectRef igDataPump::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDataPumpInterface::registerClass, NULL};
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igDataPump", 0x1C, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -1326,7 +1326,7 @@ void igBoolObject::registerClass() {
    igObject, instance size 0xC). */
 igObjectRef igBoolObject::arkRegister() {
     func_00238790();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igBoolObject", 0xC, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;

@@ -27,9 +27,9 @@
 
 /* Registration functions of classes defined in other files (names unknown yet). */
 extern "C" igObjectRef func_0015F280(); /* igObject */
-extern "C" igMetaObject* func_00107F30(); /* igObject: returns its _Meta */
+extern "C" igMetaObject* ig_object_get_static_meta(); /* igObject: returns its _Meta */
 extern "C" igObjectRef ig_object_list_ark_register(); /* igObjectList */
-extern "C" igMetaObject* func_00103700(); /* igObjectList: returns its _Meta */
+extern "C" igMetaObject* ig_object_list_get_static_meta(); /* igObjectList: returns its _Meta */
 extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
 extern "C" igMetaField* func_0011D500(igMemoryPool* pool); /* makes the meta-field of a raw function pointer */
 extern "C" igMetaField* func_00121250(igMemoryPool* pool); /* makes an igMemoryRefMetaField */
@@ -157,7 +157,7 @@ void igInterfaceManager::registerClass() {
 igObjectRef igInterfaceManager::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEventProducerList::registerClass, NULL};
     func_0018D5C0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igInterfaceManager", 0xC, NULL, NULL, arkRegisterFields,
                                      NULL, dependencies);
     return list;
@@ -225,7 +225,7 @@ void igEventProducerList::registerClass() {
 igObjectRef igEventProducerList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEventProducer::registerClass, NULL};
     func_0018D5C0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igEventProducerList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -249,7 +249,7 @@ void igEventProducer::registerClass() {
    igObject, instance size 8, abstract). */
 igObjectRef igEventProducer::arkRegister() {
     func_0018D5C0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igEventProducer", 8, NULL, NULL, NULL, NULL, NULL);
     return list;
 }
@@ -288,7 +288,7 @@ void igControllerList::registerClass() {
 igObjectRef igControllerList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igController::registerClass, NULL};
     func_0018D5C0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igControllerList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;

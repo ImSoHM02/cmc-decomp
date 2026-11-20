@@ -529,7 +529,7 @@ Called by [`main`](#main). Calls [`anim_update_in_range`](#anim_update_in_range)
 
 The program entry: registers classes (app_register_classes), makes the window and visual context, runs game_init and then game_frame and the draw each frame until the app quits.
 
-No callers and no table lists it (unused, or reached through a computed address). Calls [`app_register_classes`](#app_register_classes), [`game_init`](#game_init), [`game_frame`](#game_frame), [`func_002B7480`](#func_002b7480), [`func_002B74C0`](#func_002b74c0), [`rand_init`](#rand_init); in other units `func_00134CD0` (Alchemy), `func_00134DA0` (Alchemy), `func_00159590` (Alchemy), `ig_object_release` (Alchemy), `func_00160E30` (Alchemy), `func_00161BB0` (Alchemy) and 13 more.
+No callers and no table lists it (unused, or reached through a computed address). Calls [`app_register_classes`](#app_register_classes), [`game_init`](#game_init), [`game_frame`](#game_frame), [`func_002B7480`](#func_002b7480), [`func_002B74C0`](#func_002b74c0), [`rand_init`](#rand_init); in other units `ig_ark_init` (Alchemy), `ig_ark_shutdown` (Alchemy), `func_00159590` (Alchemy), `ig_object_release` (Alchemy), `func_00160E30` (Alchemy), `func_00161BB0` (Alchemy) and 13 more.
 
 ### `func_002B7480`
 

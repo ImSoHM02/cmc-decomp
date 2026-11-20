@@ -107,11 +107,11 @@
 /* Functions another file names by address, and the module-init function. */
 extern "C" void func_001027D0();
 /* Returns igObjectList's meta object as it is. */
-extern "C" igMetaObject* func_00103700();
+extern "C" igMetaObject* ig_object_list_get_static_meta();
 extern "C" void func_00105090();
 extern "C" void func_00105D40();
 /* Returns igObject's meta object as it is. */
-extern "C" igMetaObject* func_00107F30();
+extern "C" igMetaObject* ig_object_get_static_meta();
 extern "C" void func_00108430();
 extern "C" void func_0010E2C0();
 extern "C" void func_0010EBE0();
@@ -607,7 +607,7 @@ void igVertexBlendMatrixListAttr::arkRegisterFields() {
 }
 
 /* Returns igObjectList's meta object as it is. */
-extern "C" igMetaObject* func_00103700() {
+extern "C" igMetaObject* ig_object_list_get_static_meta() {
     return igObjectList::_Meta;
 }
 
@@ -1562,7 +1562,7 @@ void igImageMipMapList::registerClass() {
 igObjectRef igImageMipMapList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igImage::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igImageMipMapList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -2157,7 +2157,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107E30);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", func_00107EB0);
 
 /* Returns igObject's meta object as it is. */
-extern "C" igMetaObject* func_00107F30() {
+extern "C" igMetaObject* ig_object_get_static_meta() {
     return igObject::_Meta;
 }
 
@@ -2180,7 +2180,7 @@ void igModelViewMatrixAttrList::registerClass() {
 igObjectRef igModelViewMatrixAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igModelViewMatrixAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igModelViewMatrixAttrList", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -2564,7 +2564,7 @@ void igLightStateAttrList::registerClass() {
 igObjectRef igLightStateAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLightStateAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igLightStateAttrList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -2668,7 +2668,7 @@ void igLightList::registerClass() {
 igObjectRef igLightList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLightAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igLightList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -3953,7 +3953,7 @@ void igBlendMatrixPaletteAttrList::registerClass() {
 igObjectRef igBlendMatrixPaletteAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igBlendMatrixPaletteAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igBlendMatrixPaletteAttrList", 0x14, instantiateVtable, NULL,
                                      NULL, NULL, dependencies);
     return list;
@@ -4245,7 +4245,7 @@ void igTextureList::registerClass() {
 igObjectRef igTextureList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igTextureAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igTextureList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -4285,7 +4285,7 @@ void igGeometryAttrList::registerClass() {
 igObjectRef igGeometryAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igGeometryAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igGeometryAttrList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -4325,7 +4325,7 @@ void igAttrPool::registerClass() {
 igObjectRef igAttrPool::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMetaObjectList::registerClass, igAttrListList::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igAttrPool", 0x14, instantiateVtable, NULL,
                                      arkRegisterFields, func_0010E2C0, dependencies);
     return list;
@@ -4398,7 +4398,7 @@ void igAttrDefaultManager::registerClass() {
    igObject, instance size 0x8, abstract). */
 igObjectRef igAttrDefaultManager::arkRegister() {
     func_001027D0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igAttrDefaultManager", 0x8, NULL, NULL, NULL, NULL, NULL);
     return list;
 }
@@ -4431,7 +4431,7 @@ void igAttrListList::registerClass() {
 igObjectRef igAttrListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAttrList::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igAttrListList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -4512,7 +4512,7 @@ void igAttrList::registerClass() {
 igObjectRef igAttrList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igAttr::registerClass, NULL};
     func_001027D0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igAttrList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -4535,7 +4535,7 @@ void igAttr::registerClass() {
    instance size 0xC, abstract). */
 igObjectRef igAttr::arkRegister() {
     func_001027D0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igAttr", 0xC, NULL, NULL, arkRegisterFields, func_0010EBE0,
                                      NULL);
     return list;
@@ -6120,7 +6120,7 @@ void igMatrixOptStateAttr::apply(igVisualContext* context) {
 
 /* Slot 0x60 (readFromContext): reads the matrix optimisation flag back (0x1BD3B0). */
 void igMatrixOptStateAttr::readFromContext(igVisualContext* context) {
-    setEnabled(func_001BD3B0(context));
+    setEnabled(ig_psx2_visual_context_get_matrix_optimization_enable(context));
 }
 
 /* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
@@ -6811,7 +6811,7 @@ void igTextureMatrixAttr::setCachedUnitID(short unitID) {
     igAttr::setCachedUnitID(unitID);
 }
 
-extern "C" bool func_001C4FA0(igVisualContext* context, int unitID);
+extern "C" bool ig_psx2_visual_context_get_current_texture_projective_state(igVisualContext* context, int unitID);
 
 /* Slot 0x60 (readFromContext): reads the texture matrix of `_unitID` (matrix 2 + unit) and
    whether it is projective. */
@@ -6819,7 +6819,7 @@ void igTextureMatrixAttr::readFromContext(igVisualContext* context) {
     igMatrix44f matrix;
     context->vfunc334(_unitID + 2, matrix);
     setM(matrix);
-    _isProjective = func_001C4FA0(context, _unitID);
+    _isProjective = ig_psx2_visual_context_get_current_texture_projective_state(context, _unitID);
 }
 
 /* Stores `_m`; the next apply (slot 0x58) hands it to the visual context. */

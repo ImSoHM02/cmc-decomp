@@ -104,8 +104,8 @@ igMetaEnum *func_0015BF90(int *values, const char **names, void **arg2, int coun
 igObjectRef ig_particle_array_ark_register(void);
 igObjectRef arkRegister__11igSceneInfoFv(void);
 igObjectRef ig_geometry_ark_register(void);
-igMetaObject *func_0019C990(void);
-igMetaObject *func_001E9670(void);
+igMetaObject *ig_particle_array_get_static_meta(void);
+igMetaObject *ig_geometry_get_static_meta(void);
 void vfunc30__15igParticleArrayFb(ParticleArray *self);
 UnkTraversalHolder *ig_common_traversal_instantiate_from_pool(int arg);
 void func_00201A90(igAttrStackManager *stack, igTimeAttr *attr);
@@ -178,7 +178,7 @@ void registerClass__13ParticleArrayFv(void) {
 /* Registers ParticleArray (a subclass of igParticleArray). */
 igObjectRef arkRegister__13ParticleArrayFv(void) {
     particle_module_init();
-    igObjectRef meta = func_0015E830(0, &ParticleArray::_Meta, ig_particle_array_ark_register, func_0019C990,
+    igObjectRef meta = func_0015E830(0, &ParticleArray::_Meta, ig_particle_array_ark_register, ig_particle_array_get_static_meta,
                                          getClassMeta__13ParticleArrayFv, D_00459F20, sizeof(ParticleArray),
                                          instantiateVtable__13ParticleArrayFv, 0, arkRegisterFields__13ParticleArrayFv, 0, NULL);
     return meta;
@@ -215,7 +215,7 @@ void registerClass__13ParticleTimerFv(void) {
 /* Registers ParticleTimer (a subclass of igGeometry). */
 igObjectRef arkRegister__13ParticleTimerFv(void) {
     particle_module_init();
-    igObjectRef meta = func_0015E830(0, &ParticleTimer::_Meta, ig_geometry_ark_register, func_001E9670,
+    igObjectRef meta = func_0015E830(0, &ParticleTimer::_Meta, ig_geometry_ark_register, ig_geometry_get_static_meta,
                                          getClassMeta__13ParticleTimerFv, D_00459F60, sizeof(ParticleTimer),
                                          instantiateVtable__13ParticleTimerFv, 0, arkRegisterFields__13ParticleTimerFv, 0, NULL);
     return meta;

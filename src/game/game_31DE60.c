@@ -108,8 +108,8 @@ void anim2d_draw(void *object);
 void layer2d_draw_wave_unit(Layer2DUnit *unit);
 
 void func_00161B00(void *list, void *item);
-void func_00213830(UnkAttr *attr, f32 value);
-void func_00213880(UnkAttr *attr, f32 value);
+void ig_frust_cull_traversal_set_outer_frust_cull_scale(UnkAttr *attr, f32 value);
+void ig_frust_cull_traversal_set_outer_scissor_window_scale(UnkAttr *attr, f32 value);
 void func_001EA350(void);
 void func_0010A3D0(void);
 /* __dt__17igRef<9igAttrSet>Fv (0x227E90, alchemy_1DDC30's copy); C can't spell the name. */
@@ -878,8 +878,8 @@ void scene_create_traversals(Scene *scene) {
             }
             scene->attrs[i]._ptr = (UnkAttr *)igFrustCullTraversal::instantiateFromPool(pool);
             scene->attrs[i]->vfunc68(scene->context);
-            func_00213830(scene->attrs[i], 1.2f);
-            func_00213880(scene->attrs[i], 1.2f);
+            ig_frust_cull_traversal_set_outer_frust_cull_scale(scene->attrs[i], 1.2f);
+            ig_frust_cull_traversal_set_outer_scissor_window_scale(scene->attrs[i], 1.2f);
             scene->attrs[i]->flagsE4 |= 0x200;
             state = scene->attrs[i]->state;
             mask = g_traversal_masks[i];

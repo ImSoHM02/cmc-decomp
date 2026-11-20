@@ -82,8 +82,8 @@
 #include "alchemy/igVolumeList.h"
 
 /* Functions another file names by address, and the module-init function. */
-extern "C" igMetaObject* func_00103700();
-extern "C" igMetaObject* func_00107F30();
+extern "C" igMetaObject* ig_object_list_get_static_meta();
+extern "C" igMetaObject* ig_object_get_static_meta();
 extern "C" igObjectRef ig_object_list_ark_register();
 extern "C" igObjectRef func_0015F280();
 extern "C" void func_001CF120();
@@ -1434,7 +1434,7 @@ void igVolume::registerClass() {
    instance size 0x8, abstract). */
 igObjectRef igVolume::arkRegister() {
     func_001CF120();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igVolume", 0x8, NULL, NULL, arkRegisterFields, func_001CF2B0,
                                      NULL);
     return list;
@@ -1492,7 +1492,7 @@ void igVolumeList::registerClass() {
 igObjectRef igVolumeList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igVolume::registerClass, NULL};
     func_001CF120();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igVolumeList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -1524,7 +1524,7 @@ void igVectorMorphing::registerClass() {
    igObject, instance size 0x8). */
 igObjectRef igVectorMorphing::arkRegister() {
     func_001CF120();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igVectorMorphing", 0x8, instantiateVtable, NULL, NULL,
                                      func_001CF6C0, NULL);
     return list;
@@ -1562,7 +1562,7 @@ void igVectorBlending::registerClass() {
    igObject, instance size 0x8). */
 igObjectRef igVectorBlending::arkRegister() {
     func_001CF120();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igVectorBlending", 0x8, instantiateVtable, NULL, NULL,
                                      func_001CF880, NULL);
     return list;
@@ -1948,7 +1948,7 @@ void igRayList::registerClass() {
 igObjectRef igRayList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igRay::registerClass, NULL};
     func_001CF120();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igRayList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -1986,7 +1986,7 @@ void igRay::registerClass() {
    instance size 0x24). */
 igObjectRef igRay::arkRegister() {
     func_001CF120();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igRay", 0x24, instantiateVtable, NULL, arkRegisterFields,
                                      NULL, NULL);
     return list;
@@ -2892,7 +2892,7 @@ void igVec3fListList::registerClass() {
 igObjectRef igVec3fListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igVec3fList::registerClass, NULL};
     func_001CF120();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igVec3fListList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -5336,7 +5336,7 @@ done:
 }
 
 /* Translation matrix. */
-extern "C" void func_001DA050(igMatrix44f* matrix, const igVec3f* translation) {
+extern "C" void ig_matrix44f_make_translation(igMatrix44f* matrix, const igVec3f* translation) {
     matrix->m[0][0] = 1.0f;
     matrix->m[0][1] = 0.0f;
     matrix->m[0][2] = 0.0f;

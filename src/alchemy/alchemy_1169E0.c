@@ -186,8 +186,8 @@
 #include "alchemy/igVirtualCFuncMetaField.h"
 
 /* Functions another file names by address, and the module-init function. */
-extern "C" igMetaObject* func_00103700();
-extern "C" igMetaObject* func_00107F30();
+extern "C" igMetaObject* ig_object_list_get_static_meta();
+extern "C" igMetaObject* ig_object_get_static_meta();
 extern "C" void func_001169E0();
 extern "C" void func_00116C40();
 extern "C" igObject* func_00116D70(igMemoryPool* pool);
@@ -1349,7 +1349,7 @@ void igTimer::registerClass() {
    instance size 0x8, abstract). */
 igObjectRef igTimer::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igTimer", 0x8, NULL, NULL, arkRegisterFields, NULL, NULL);
     return list;
 }
@@ -1391,7 +1391,7 @@ void igThreadManager::registerClass() {
 igObjectRef igThreadManager::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igNonRefCountedThreadList::registerClass, igSemaphore::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igThreadManager", 0x10, NULL, NULL, arkRegisterFields,
                                      func_00118D00, dependencies);
     return list;
@@ -1656,7 +1656,7 @@ void igThreadList::registerClass() {
 igObjectRef igThreadList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igThread::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igThreadList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -1696,7 +1696,7 @@ void igSymbolTable::registerClass() {
 igObjectRef igSymbolTable::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igUnsignedIntListNoClean::registerClass, igIntListNoClean::registerClass, igStringTable::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igSymbolTable", 0x2C, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -1871,7 +1871,7 @@ void igStringTable::registerClass() {
 igObjectRef igStringTable::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igCharListNoClean::registerClass, igIntListNoClean::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igStringTable", 0x18, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -1998,7 +1998,7 @@ void igStringObjList::registerClass() {
 igObjectRef igStringObjList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringObj::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igStringObjList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -2037,7 +2037,7 @@ void igStringObj::registerClass() {
    instance size 0x10). */
 igObjectRef igStringObj::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igStringObj", 0x10, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -2470,7 +2470,7 @@ void igResource::registerClass() {
 igObjectRef igResource::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDirectory::registerClass, igDirectoryList::registerClass, igQueue::registerClass, igThread::registerClass, igStringObjList::registerClass, igIntList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igResource", 0x48, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -2593,7 +2593,7 @@ void igRegistry::registerClass() {
 igObjectRef igRegistry::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igRegistryValueList::registerClass, igFile::registerClass, igStringObjList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igRegistry", 0x18, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -2667,7 +2667,7 @@ void igRegistryValueList::registerClass() {
 igObjectRef igRegistryValueList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igRegistryValue::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igRegistryValueList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -2707,7 +2707,7 @@ void igRegistryValue::registerClass() {
 igObjectRef igRegistryValue::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringObj::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igRegistryValue", 0x14, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -2957,7 +2957,7 @@ void igQueue::registerClass() {
 igObjectRef igQueue::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igThreadList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igQueue", 0xC, NULL, NULL, arkRegisterFields, NULL,
                                      dependencies);
     return list;
@@ -3031,7 +3031,7 @@ void igPluginHelper::registerClass() {
 igObjectRef igPluginHelper::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igPluginRepositoryList::registerClass, igLibraryLoader::registerClass, igLibraryList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igPluginHelper", 0x18, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -3105,7 +3105,7 @@ void igPluginRepositoryList::registerClass() {
 igObjectRef igPluginRepositoryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igPluginRepository::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igPluginRepositoryList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -3214,7 +3214,7 @@ void igObjectStringMap::registerClass() {
 igObjectRef igObjectStringMap::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igNamedObjectList::registerClass, igObjectList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igObjectStringMap", 0x10, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -3647,7 +3647,7 @@ void igNamedObjectList::registerClass() {
 igObjectRef igNamedObjectList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igNamedObject::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igNamedObjectList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -3686,7 +3686,7 @@ void igNamedObject::registerClass() {
    igObject, instance size 0xC). */
 igObjectRef igNamedObject::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igNamedObject", 0xC, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -3756,7 +3756,7 @@ void igMetaObject::registerClass() {
 }
 
 igObjectRef igMetaObject::arkRegister() {
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igMetaObject", 0x68, instantiateVtable, func_00120630,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -3889,7 +3889,7 @@ void igMetaField::registerClass() {
 }
 
 igObjectRef igMetaField::arkRegister() {
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igMetaField", 0x34, NULL, NULL, arkRegisterFields, NULL,
                                      NULL);
     return list;
@@ -3990,7 +3990,7 @@ void igMetaEnum::registerClass() {
 igObjectRef igMetaEnum::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringRefList::registerClass, igIntList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igMetaEnum", 0x14, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -4252,7 +4252,7 @@ void igMemoryPoolInfoList::registerClass() {
 igObjectRef igMemoryPoolInfoList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMemoryPoolInfo::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igMemoryPoolInfoList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -4414,7 +4414,7 @@ void igMemoryPool::registerClass() {
 }
 
 igObjectRef igMemoryPool::arkRegister() {
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igMemoryPool", 0x8, NULL, NULL, arkRegisterFields, NULL,
                                      NULL);
     return list;
@@ -4544,7 +4544,7 @@ void igMemoryFileEntryList::registerClass() {
 igObjectRef igMemoryFileEntryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMemoryFileEntry::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igMemoryFileEntryList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -4721,7 +4721,7 @@ void igMemoryDictionary::registerClass() {
 igObjectRef igMemoryDictionary::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igUnsignedIntListNoClean::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igMemoryDictionary", 0x18, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -4861,7 +4861,7 @@ void igMediaList::registerClass() {
 igObjectRef igMediaList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igMedia::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igMediaList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -4884,7 +4884,7 @@ void igMedia::registerClass() {
    instance size 0x8, abstract). */
 igObjectRef igMedia::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igMedia", 0x8, NULL, NULL, arkRegisterFields, func_00123E70,
                                      NULL);
     return list;
@@ -5122,7 +5122,7 @@ void igLocationTable::registerClass() {
 igObjectRef igLocationTable::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igUnsignedIntListNoClean::registerClass, igIntListNoClean::registerClass, igStringTable::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igLocationTable", 0x20, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -5194,7 +5194,7 @@ void igLibraryLoader::registerClass() {
    igObject, instance size 0x8, abstract). */
 igObjectRef igLibraryLoader::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igLibraryLoader", 0x8, NULL, NULL, NULL, NULL, NULL);
     return list;
 }
@@ -5227,7 +5227,7 @@ void igLibraryList::registerClass() {
 igObjectRef igLibraryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igLibrary::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igLibraryList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -5250,7 +5250,7 @@ void igLibrary::registerClass() {
    instance size 0xC, abstract). */
 igObjectRef igLibrary::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igLibrary", 0xC, NULL, NULL, arkRegisterFields, NULL, NULL);
     return list;
 }
@@ -5319,7 +5319,7 @@ void __internalObjectList::registerClass() {
 }
 
 igObjectRef __internalObjectList::arkRegister() {
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "__internalObjectList", 0x10, instantiateVtable,
                                      func_00124FD0, arkRegisterFields, NULL, NULL);
     return list;
@@ -5521,7 +5521,7 @@ void igInfoList::registerClass() {
 igObjectRef igInfoList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igInfo::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igInfoList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -5892,7 +5892,7 @@ void igFolder::registerClass() {
    instance size 0xC). */
 igObjectRef igFolder::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igFolder", 0xC, instantiateVtable, NULL, arkRegisterFields,
                                      NULL, NULL);
     return list;
@@ -6385,7 +6385,7 @@ void igEventTracker::registerClass() {
 igObjectRef igEventTracker::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringTable::registerClass, igCallStackTable::registerClass, igLocationTable::registerClass, igCharListNoClean::registerClass, igIntListNoClean::registerClass, igCallStackTracer::registerClass, igSemaphore::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igEventTracker", 0x252C, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -6597,7 +6597,7 @@ void igErrorHandler::registerClass() {
    igObject, instance size 0x8). */
 igObjectRef igErrorHandler::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igErrorHandler", 0x8, instantiateVtable, NULL,
                                      arkRegisterFields, func_00128E10, NULL);
     return list;
@@ -6826,7 +6826,7 @@ void igDriverDatabase::registerClass() {
 igObjectRef igDriverDatabase::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringObjList::registerClass, igStringRefListList::registerClass, igRegistry::registerClass, igFile::registerClass, igStringObj::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igDriverDatabase", 0x38, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -7099,7 +7099,7 @@ void igDirectoryList::registerClass() {
 igObjectRef igDirectoryList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDirectory::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igDirectoryList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -7140,7 +7140,7 @@ void igDirectory::registerClass() {
 igObjectRef igDirectory::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igDirEntry::registerClass, igDirectoryList::registerClass, igInfoList::registerClass, igResource::registerClass, igShortListList::registerClass, igPointerList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igDirectory", 0x44, instantiateVtable, NULL,
                                      arkRegisterFields, func_0012AA20, dependencies);
     return list;
@@ -7444,7 +7444,7 @@ void igDataList::registerClass() {
    instance size 0x14). */
 igObjectRef igDataList::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igDataList", 0x14, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -7504,7 +7504,7 @@ void igStringRefListList::registerClass() {
 igObjectRef igStringRefListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igStringRefList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igStringRefListList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -7538,7 +7538,7 @@ void igIntListList::registerClass() {
 igObjectRef igIntListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igIntList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igIntListList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -7576,7 +7576,7 @@ void igMetaFieldList::registerClass() {
    igObjectList, instance size 0x14). */
 igObjectRef igMetaFieldList::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igMetaFieldList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      NULL);
     return list;
@@ -7616,7 +7616,7 @@ void igMetaObjectList::registerClass() {
    igObjectList, instance size 0x14). */
 igObjectRef igMetaObjectList::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igMetaObjectList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      NULL);
     return list;
@@ -7872,7 +7872,7 @@ void igShortListList::registerClass() {
 igObjectRef igShortListList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igShortList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igShortListList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -8367,7 +8367,7 @@ void igContextExtList::registerClass() {
 igObjectRef igContextExtList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igContextExt::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igContextExtList", 0x14, instantiateVtable, NULL, NULL, NULL,
                                      dependencies);
     return list;
@@ -8408,7 +8408,7 @@ void igContextExtInfoList::registerClass() {
 igObjectRef igContextExtInfoList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igContextExtInfo::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, func_00103700, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, ig_object_list_ark_register, ig_object_list_get_static_meta, getClassMeta,
                                      "igContextExtInfoList", 0x14, instantiateVtable, NULL, NULL,
                                      NULL, dependencies);
     return list;
@@ -8448,7 +8448,7 @@ void igContextExtInfo::registerClass() {
    igObject, instance size 0x14). */
 igObjectRef igContextExtInfo::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igContextExtInfo", 0x14, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -8572,7 +8572,7 @@ void igContext::registerClass() {
 igObjectRef igContext::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igContextExtInfoList::registerClass, igContextExtList::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igContext", 0x14, NULL, NULL, arkRegisterFields, NULL,
                                      dependencies);
     return list;
@@ -8911,7 +8911,7 @@ void igCallStackTable::registerClass() {
 igObjectRef igCallStackTable::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igUnsignedIntListNoClean::registerClass, igIntListNoClean::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igCallStackTable", 0x18, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -9441,7 +9441,7 @@ void igProgramFile::registerClass() {
 igObjectRef igProgramFile::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igFile::registerClass, NULL};
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igProgramFile", 0x10, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, dependencies);
     return list;
@@ -10148,7 +10148,7 @@ void igPsx2IopRpcConnection::registerClass() {
    (base igObject, instance size 0x14). */
 igObjectRef igPsx2IopRpcConnection::arkRegister() {
     func_001169E0();
-    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, func_00107F30, getClassMeta,
+    igObjectRef list = func_0015E830(false, &_Meta, func_0015F280, ig_object_get_static_meta, getClassMeta,
                                      "igPsx2IopRpcConnection", 0x14, instantiateVtable, NULL,
                                      arkRegisterFields, NULL, NULL);
     return list;
@@ -10691,12 +10691,12 @@ extern "C" void func_00188EC0();
 extern "C" void func_00135060(igArkCore* core);
 extern "C" void func_00135790(igArkCore* core);
 extern "C" void func_00134EF0(igArkCore* core, int version);
-extern "C" long long D_00470918; /* how many times func_00134CD0 has run; the first run builds the ark core */
+extern "C" long long D_00470918; /* how many times ig_ark_init has run; the first run builds the ark core */
 extern "C" void* D_00462520[]; /* a two-slot table (func_00134C90, func_00134CC0) */
 
 /* The ark initialiser: on its first call sets the result words, makes the ark core and registers the
    core classes; every call then checks the caller's version (func_00134EF0). */
-extern "C" void func_00134CD0(int version) {
+extern "C" void ig_ark_init(int version) {
     if (D_00470918++ == 0) {
         const_cast<igResult&>(D_0042B270)._code = 0;
         const_cast<igResult&>(D_0042B278)._code = 1;
@@ -10721,8 +10721,8 @@ extern "C" void func_00135FF0(igArkCore* core);
 extern "C" void func_00136910(igArkCore* core);
 
 /* The ark shutdown: runs the exit hooks once (func_00135F90), and on the last of the
-   func_00134CD0 calls tears the core down and deletes it. */
-extern "C" void func_00134DA0() {
+   ig_ark_init calls tears the core down and deletes it. */
+extern "C" void ig_ark_shutdown() {
     if (!D_00470908->_unknown15) {
         func_00135F90(D_00470908);
     }
@@ -10760,7 +10760,7 @@ extern "C" void func_00134EF0(igArkCore* core, int version) {
     }
 }
 
-/* The ark core's constructor (func_00134CD0): the two counted strings start empty, the rest
+/* The ark core's constructor (ig_ark_init): the two counted strings start empty, the rest
    of the fields are cleared. */
 igArkCore::igArkCore() {
     _unknown14 = false;
@@ -15937,7 +15937,7 @@ int igIGBFile::vfunc68(const char* fileName) {
 }
 
 /* Opens the named file for a binary read; marks it auto-opened when this call opened it. */
-extern "C" igResult func_00148A90(igIGBFile* file, const char* name) {
+extern "C" igResult ig_igb_file_open_for_read(igIGBFile* file, const char* name) {
     if (file->_file == NULL && name == NULL) {
         return D_0042B278;
     }
@@ -15960,7 +15960,7 @@ extern "C" igResult func_00148A90(igIGBFile* file, const char* name) {
 
 extern "C" igResult func_0014C620(igIGBFile* file, int size);
 
-/* The IGB file header's 12 words as func_00148BB0 reads them (hand: alch349). */
+/* The IGB file header's 12 words as ig_igb_file_read_header reads them (hand: alch349). */
 struct UnkIGBHeader {
     int _entryBufferSize;      /* 0x00 */
     int _entryCount;           /* 0x04 */
@@ -15981,7 +15981,7 @@ struct UnkIGBHeader {
 
 /* Reads the IGB header into the chunk: swaps it when the magic cookie matches only swapped,
    fails on a wrong cookie or a version above 6, then takes the flags and the section sizes. */
-extern "C" igResult func_00148BB0(igIGBFile* file) {
+extern "C" igResult ig_igb_file_read_header(igIGBFile* file) {
     if (func_0014C620(file, 0xC0) == D_0042B278) {
         return D_0042B278;
     }
@@ -16402,7 +16402,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0014AD20);
 
 /* Reads the IGB file's object buffer: refills the chunk, then runs each object entry's slots
    0x70 and 0x74 (before version 4) or 0x78 (version 4 on) with the file. */
-extern "C" igResult func_0014B0F0(igIGBFile* file) {
+extern "C" igResult ig_igb_file_read_object_buffer(igIGBFile* file) {
     file->_objectBufferPlace = file->_objBuf;
     file->_chunkPlace = file->_chunkSize;
     file->_bufferPlace = 0;
@@ -16601,11 +16601,11 @@ extern "C" char D_00470960[];
 extern "C" char D_00429F00[];
 extern "C" char D_00429F10[];
 extern "C" bool D_0046E824;
-extern "C" igResult func_00148A90(igIGBFile* file, const char* fileName);
+extern "C" igResult ig_igb_file_open_for_read(igIGBFile* file, const char* fileName);
 extern "C" igResult func_00148F10(igIGBFile* file);
 extern "C" igResult func_0014B760(igIGBFile* file);
 extern "C" igResult func_0014B870(igIGBFile* file);
-extern "C" igResult func_00148BB0(igIGBFile* file);
+extern "C" igResult ig_igb_file_read_header(igIGBFile* file);
 extern "C" igResult func_0014A9B0(igIGBFile* file);
 extern "C" igResult func_0014AD20(igIGBFile* file);
 extern "C" igResult func_00148E60(igIGBFile* file);
@@ -16614,7 +16614,7 @@ extern "C" igResult func_00149F10(igIGBFile* file);
 extern "C" igResult func_0014A140(igIGBFile* file);
 extern "C" igResult func_0014A3B0(igIGBFile* file);
 extern "C" igResult func_0014A4A0(igIGBFile* file);
-extern "C" igResult func_0014B0F0(igIGBFile* file);
+extern "C" igResult ig_igb_file_read_object_buffer(igIGBFile* file);
 extern "C" igResult func_0014B300(igIGBFile* file);
 extern "C" igResult func_0014A960(igIGBFile* file);
 
@@ -16626,10 +16626,10 @@ int igIGBFile::readFile(const char* fileName) {
     _validState = false;
     _loadPendingState = true;
     _concreteState = false;
-    if (func_00148A90(this, fileName) == D_0042B278) {
+    if (ig_igb_file_open_for_read(this, fileName) == D_0042B278) {
         return func_0014BC00(this);
     }
-    if (func_00148BB0(this) == D_0042B278) {
+    if (ig_igb_file_read_header(this) == D_0042B278) {
         return func_0014BC00(this);
     }
     if (_magicVersion < 5 && _hasExternal) {
@@ -16678,7 +16678,7 @@ int igIGBFile::readFile(const char* fileName) {
             return func_0014BC00(this);
         }
     }
-    if (func_0014B0F0(this) == D_0042B278) {
+    if (ig_igb_file_read_object_buffer(this) == D_0042B278) {
         return func_0014BC00(this);
     }
     if (vfunc7C() == D_0042B278) {
@@ -16966,7 +16966,7 @@ extern "C" void func_0014CDB0(__internalObjectList* list, int index, igObject* o
 
 /* Removes the element at index without releasing it: shifts the rest down and returns index, or -1
    when index is past the end. */
-extern "C" int func_0014CE70(__internalObjectList* list, int index) {
+extern "C" int ig_internal_object_list_remove(__internalObjectList* list, int index) {
     int i;
     for (i = index; i < list->_count - 1; i++) {
         list->_data[i] = list->_data[i + 1];
@@ -23734,7 +23734,7 @@ extern "C" void func_00161B00(igObjectList* list, igObject* object);
 
 /* Starts a service thread for the queue: func_00164A40 runs handler on each item it takes;
    the thread joins the queue's _serviceThreads once slot 0x70 starts it. */
-extern "C" igThread* func_00164AE0(igQueue* queue, igResult (*handler)(void* item), unsigned int stackSize) {
+extern "C" igThread* ig_queue_start_service_thread(igQueue* queue, igResult (*handler)(void* item), unsigned int stackSize) {
     igQueueThreadArgs* args = (igQueueThreadArgs*)operator_new(sizeof(igQueueThreadArgs));
     args->handler = handler;
     args->queue = queue;

@@ -84,7 +84,7 @@ Called by [`particle_module_register`](#particle_module_register), [`getClassMet
 
 Registers ParticleArray (a subclass of igParticleArray).
 
-Called by [`registerClass__13ParticleArrayFv`](#registerclass__13particlearrayfv). Calls [`particle_module_init`](#particle_module_init), [`instantiateVtable__13ParticleArrayFv`](#instantiatevtable__13particlearrayfv), [`getClassMeta__13ParticleArrayFv`](#getclassmeta__13particlearrayfv), [`arkRegisterFields__13ParticleArrayFv`](#arkregisterfields__13particlearrayfv); in other units `func_0015E830` (Alchemy), `ig_object_release` (Alchemy), `ig_particle_array_ark_register` (Alchemy), `func_0019C990` (Alchemy).
+Called by [`registerClass__13ParticleArrayFv`](#registerclass__13particlearrayfv). Calls [`particle_module_init`](#particle_module_init), [`instantiateVtable__13ParticleArrayFv`](#instantiatevtable__13particlearrayfv), [`getClassMeta__13ParticleArrayFv`](#getclassmeta__13particlearrayfv), [`arkRegisterFields__13ParticleArrayFv`](#arkregisterfields__13particlearrayfv); in other units `func_0015E830` (Alchemy), `ig_object_release` (Alchemy), `ig_particle_array_ark_register` (Alchemy), `ig_particle_array_get_static_meta` (Alchemy).
 
 ### `getClassMeta__13ParticleArrayFv`
 
@@ -124,7 +124,7 @@ Called by [`particle_module_register`](#particle_module_register), [`getClassMet
 
 Registers ParticleTimer (a subclass of igGeometry).
 
-Called by [`registerClass__13ParticleTimerFv`](#registerclass__13particletimerfv). Calls [`particle_module_init`](#particle_module_init), [`instantiateVtable__13ParticleTimerFv`](#instantiatevtable__13particletimerfv), [`getClassMeta__13ParticleTimerFv`](#getclassmeta__13particletimerfv), [`arkRegisterFields__13ParticleTimerFv`](#arkregisterfields__13particletimerfv); in other units `func_0015E830` (Alchemy), `ig_object_release` (Alchemy), `func_001E9670` (Alchemy), `ig_geometry_ark_register` (Alchemy).
+Called by [`registerClass__13ParticleTimerFv`](#registerclass__13particletimerfv). Calls [`particle_module_init`](#particle_module_init), [`instantiateVtable__13ParticleTimerFv`](#instantiatevtable__13particletimerfv), [`getClassMeta__13ParticleTimerFv`](#getclassmeta__13particletimerfv), [`arkRegisterFields__13ParticleTimerFv`](#arkregisterfields__13particletimerfv); in other units `func_0015E830` (Alchemy), `ig_object_release` (Alchemy), `ig_geometry_get_static_meta` (Alchemy), `ig_geometry_ark_register` (Alchemy).
 
 ### `getClassMeta__13ParticleTimerFv`
 

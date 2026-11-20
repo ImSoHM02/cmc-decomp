@@ -26,7 +26,7 @@ public:
     int _unknown0C; /* 0x0C func_00135790 stores _metaObjectList's count after the system classes */ /* hand: alch400 */
     int _unknown10; /* 0x10 func_00135790 stores D_00470AE8's count */ /* hand: alch400 */
     bool _unknown14; /* 0x14 cleared by func_00134F50 */ /* hand: rename18 */
-    bool _unknown15; /* 0x15 set by func_00135F90 (before the event tracker's "exitPre"); func_00134DA0 calls that when it is clear */ /* hand: alch252 */
+    bool _unknown15; /* 0x15 set by func_00135F90 (before the event tracker's "exitPre"); ig_ark_shutdown calls that when it is clear */ /* hand: alch252 */
     bool _unknown16; /* 0x16 cleared by func_00134F50 */ /* hand: rename18 */
     unsigned char _unknown17; /* hand: rename18 */
     __internalObjectList* _metaObjectList; /* 0x18 func_00136F70 appends to it, func_00136F80 finds a meta object in it by name */ /* hand: alch78 */

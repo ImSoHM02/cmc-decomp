@@ -463,7 +463,7 @@ public:
 
 /* igPsx2VisualContext's implementations (alchemy_1911B0) that the attributes' apply and get
    slots (alchemy_1027D0) call directly with the generic context; each body casts.
-   func_001BD3B0 is called from igMatrixOptStateAttr::readFromContext and reads _matrixOptimizationEnable.
+   ig_psx2_visual_context_get_matrix_optimization_enable is called from igMatrixOptStateAttr::readFromContext and reads _matrixOptimizationEnable.
    An enum field passed to an `unsigned int` (or `int` from `short`) parameter is loaded before
    the context moves to a0: the conversion is the evidence for those parameter types (alch7). */
 extern "C" {
@@ -474,7 +474,7 @@ void func_001BCAC0(igPsx2VisualContext* context, int type, igMatrix44f* matrix);
 void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,
                    unsigned char blendConstant, int blendStage);
 void func_001BD340(igVisualContext* context, bool enabled);
-bool func_001BD3B0(igVisualContext* context);
+bool ig_psx2_visual_context_get_matrix_optimization_enable(igVisualContext* context);
 void func_001BE2B0(igVisualContext* context, int numPasses);
 void func_001C4F20(igVisualContext* context, int unitID, bool projective);
 }
