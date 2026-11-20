@@ -145,7 +145,7 @@ public:
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. The twelve references from 0xA8 to
  * 0xE8 are the ones game_32E630's entry destructor (stage_entry_delete) releases one by one; the
  * other units read 0xB0, 0xB4 and 0xC0 through `operator T *`. game_32E630 uses this type since fold10;
- * game_337FF0 (UnkActor2, UnkOwned33B) still keeps its own views (fold8). */
+ * game_337FF0 keeps one view, UnkActor2 (its comment says why); fold16 gave both the same names. */
 typedef struct StageEntry StageEntry;
 struct StageEntry {
     /* 0x000 */ UnkPose pose;
@@ -172,14 +172,16 @@ struct StageEntry {
     /* 0x0F4 */ u16 id;
     /* 0x0F6 */ u16 slot;
     /* 0x0F8 */ u16 clip;
-    /* 0x0FA */ u16 unkFA;
-    /* 0x0FC */ char pad0FC[4];
-    /* 0x100 */ u16 *unk100; /* maps an index to a matrix index (actor_bone_select_add) */
-    /* 0x104 */ char pad104[8];
+    /* 0x0FA */ s16 clipSlot; /* the attr set slot of its scene node (game_337FF0: scene_attrset_remove_node; read signed) */
+    /* 0x0FC */ char pad0FC[2];
+    /* 0x0FE */ u16 unkFE; /* a mask of part bits (1 << index, game_337FF0) */
+    /* 0x100 */ u16 *remap; /* maps an index to a matrix index (actor_build_remap, actor_bone_select_add) */
+    /* 0x104 */ u16 remapCount;
+    /* 0x106 */ char pad106[6];
     /* 0x10C */ struct EntryLightSet *lights; /* game/light.h; lightset_clear_anims (game_2AB7A0), game_32E630 and game_337FF0 */
     /* 0x110 */ char pad110[8];
     /* 0x118 */ s32 (*follow)(UnkPose *pose, StageEntry *leader);
-    /* 0x11C */ void *unk11C;
+    /* 0x11C */ struct UnkLists337 *lists; /* made by actor_make_lists (game_337FF0) */
     /* 0x120 */ char unk120[4]; /* entry_link_next takes its address */
     /* 0x124 */ StageEntry *prev;
     /* 0x128 */ StageEntry *next;
@@ -196,7 +198,7 @@ struct StageEntry {
     /* 0x144 */ Fader *fader;
     /* 0x148 */ u8 unk148;
     /* 0x14C */ u32 box[8];
-    /* 0x16C */ s32 unk16C;
+    /* 0x16C */ IntList *linkedSlots; /* the entry slots of the other entries in its group (script_op_board_slots_link) */
     /* 0x170 */ IntList *unk170;
     /* 0x174 */ char pad174[8];
     /* 0x17C */ u8 actor17C; /* the board actor a marker entry belongs to (actor_cell_marker_update) */

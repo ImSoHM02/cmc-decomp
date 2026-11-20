@@ -98,6 +98,10 @@ typedef struct UnkRequest {
     /* 0x10 */ struct UnkRequest *self;
 } UnkRequest;
 
+/* A view of StageEntry (stage.h; same names where the two agree). It stays a view because its
+ * matched users treat 0xC8 as a raw pointer they retain and release by hand (actor_set_held_object)
+ * where StageEntry has an igRef that stage_entry_delete releases, 0xD4/0xD8 as arrays of eleven
+ * objects where StageEntry has s32 words, and 0xB4/0xC0/0xC4 as raw pointers (fold16). */
 typedef struct UnkActor2 {
     /* 0x000 */ s32 unk000;
     /* 0x004 */ char pad004[0xB0];
@@ -113,10 +117,10 @@ typedef struct UnkActor2 {
     /* 0x0DC */ igRef<igOverrideAttrSet> attrs; /* actor_set_blend */
     /* 0x0E0 */ igRef<igMaterialAttr> material;
     /* 0x0E4 */ char pad0E4[0xC];
-    /* 0x0F0 */ u32 flagsF0;
+    /* 0x0F0 */ u32 flags;
     /* 0x0F4 */ char pad0F4[2];
-    /* 0x0F6 */ u16 lightTag;
-    /* 0x0F8 */ u16 record;
+    /* 0x0F6 */ u16 slot; /* also the tag of its lights (actor_remove_lights) */
+    /* 0x0F8 */ u16 clip;
     /* 0x0FA */ s16 clipSlot; /* read signed by actor_request_cancel */
     /* 0x0FC */ char pad0FC[2];
     /* 0x0FE */ u16 unkFE;
@@ -190,8 +194,8 @@ s32 actor_request_cancel(UnkActor2 *actor) {
     s32 count;
     s32 i;
 
-    if (actor->flagsF0 & 4) {
-        actor->flagsF0 &= ~4;
+    if (actor->flags & 4) {
+        actor->flags &= ~4;
         if (actor->heldObject != NULL) {
             return func_00214590(actor->heldObject, actor->unkC0);
         }
@@ -228,7 +232,7 @@ void actor_request_anim(UnkActor2 *actor, s32 index) {
 
     if (actor->track->color.a != 0) {
         if ((index < 0 && actor->unkFE != 0) || (index >= 0 && (actor->unkFE & (1 << index)))) {
-            if (!(actor->flagsF0 & 4)) {
+            if (!(actor->flags & 4)) {
                 if (actor->heldObject != NULL) {
                     func_00214250((igGroup *)actor->heldObject, (igNode *)actor->unkC0);
                 } else if (actor->clipSlot >= 0) {
@@ -240,7 +244,7 @@ void actor_request_anim(UnkActor2 *actor, s32 index) {
                         }
                     }
                 }
-                actor->flagsF0 |= 4;
+                actor->flags |= 4;
             }
         } else {
             actor_request_cancel(actor);
@@ -466,7 +470,7 @@ void actor_hide_part(UnkActor2 *actor, s32 part);
 extern "C" void actor_reapply_state(UnkActor2 *actor) {
     s32 i;
 
-    func_00338610(actor, actor->flagsF0, -1);
+    func_00338610(actor, actor->flags, -1);
     actor_set_clip(actor, actor->clipSlot);
     for (i = 0; i < 6; i++) {
         if (actor->unkFE & (1 << i)) {
@@ -576,7 +580,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033A450);
 
 /* Returns the owner of the actor's clip record in g_stage. */
 s32 actor_clip_owner(UnkActor2 *actor) {
-    Clip *clip = &g_stage->clips[actor->record];
+    Clip *clip = &g_stage->clips[actor->clip];
 
     return clip->owner;
 }
@@ -608,7 +612,7 @@ extern "C" s32 actor_build_remap(UnkActor2 *actor, s32 *ids, s32 count) {
     actor->remap = (u16 *)operator_new(count * 2);
     found = 0;
     for (i = 0; i < count; i++) {
-        actor->remap[i] = func_00332D20(&g_stage->clips[actor->record])->indexOf(ids[i]);
+        actor->remap[i] = func_00332D20(&g_stage->clips[actor->clip])->indexOf(ids[i]);
         if (actor->remap[i] != 0xFFFF) {
             found++;
         }
@@ -720,7 +724,7 @@ s32 refarray_set(RefArray *array, s32 index, igRef<igObject> value);
  * is empty. */
 extern "C" s32 actor_set_ref(UnkActor2 *actor, s32 index, igRef<igObject> value) {
     if (actor->track->count == 0) {
-        Clip *clip = &g_stage->clips[actor->record];
+        Clip *clip = &g_stage->clips[actor->clip];
         refarray_copy(actor->track, clip->refs);
     }
     return refarray_set(actor->track, index, value);
@@ -756,7 +760,7 @@ void func_002001D0(void *list, igObject *object);
  * holding `node`, adds it to the entry's object list and returns it; NULL for a negative
  * index. */
 extern "C" igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id) {
-    s32 matrix = entry->unk100 != NULL ? entry->unk100[index] : index;
+    s32 matrix = entry->remap != NULL ? entry->remap[index] : index;
 
     if (matrix >= 0) {
         igRef<igModelViewMatrixBoneSelect> select(igModelViewMatrixBoneSelect::instantiateFromPool(NULL),
@@ -1050,8 +1054,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_scene_hang_light_transfor
 #ifdef NON_MATCHING
 void func_0033BB80(UnkActor2 *actor) {
     if (!flag_test(0x443)) {
-        func_003174C0(actor->unkC0, _Meta__15igLightStateSet, actor_scene_add_light_enables, actor->lightTag);
-        func_003174C0(actor->unkC0, _Meta__10igLightSet, actor_scene_hang_light_transforms, actor->lightTag);
+        func_003174C0(actor->unkC0, _Meta__15igLightStateSet, actor_scene_add_light_enables, actor->slot);
+        func_003174C0(actor->unkC0, _Meta__10igLightSet, actor_scene_hang_light_transforms, actor->slot);
     }
 }
 #else
@@ -1065,7 +1069,7 @@ extern "C" void actor_remove_lights(UnkActor2 *actor) {
     if (!flag_test(0x443)) {
         for (i = 0; i < 64; i++) {
             Light *light = g_light_set->lights[i];
-            if (light != NULL && (light->flags & 4) && light->tag == actor->lightTag) {
+            if (light != NULL && (light->flags & 4) && light->tag == actor->slot) {
                 stage_lights_remove(g_light_set, i);
             }
         }
@@ -1101,20 +1105,9 @@ void func_0033BD10(UnkRequest *request) {
     g_stage->renderer->vfunc60(&request->active, 1);
 }
 
-/* An object a request may own (view): two references, then two parts with their own deleting
- * destructors; its base part is destroyed by stage_entry_delete. */
-typedef struct UnkOwned33B {
-    /* 0x000 */ char pad000[0x13C];
-    /* 0x13C */ igRef<igObject> ref13C;
-    /* 0x140 */ igRef<igObject> ref140;
-    /* 0x144 */ void *unk144; /* fader_delete */
-    /* 0x148 */ char pad148[0x24];
-    /* 0x16C */ void *unk16C; /* __dt__7IntListFv */
-} UnkOwned33B;
-
-/* A request that owns an object (flag 0x800). */
+/* A request that owns a stage entry (flag 0x800). */
 typedef struct UnkOwnerReq {
-    /* 0x00 */ UnkOwned33B *obj;
+    /* 0x00 */ StageEntry *obj;
     /* 0x04 */ char pad04[0x10];
     /* 0x14 */ u32 flags;
 } UnkOwnerReq;
@@ -1129,18 +1122,18 @@ s32 request_destroy_owned(UnkOwnerReq *req);
 /* Destroys the owned object when flag 0x800 is set: its two parts, its references and its base
  * (stage_entry_delete), then frees it and clears flags 0x400 and 0x800. */
 s32 request_destroy_owned(UnkOwnerReq *req) {
-    UnkOwned33B *obj = req->obj;
+    StageEntry *obj = req->obj;
 
     if (req->flags & 0x800) {
-        if (obj->unk144 != NULL) {
-            fader_delete(obj->unk144, 1);
+        if (obj->fader != NULL) {
+            fader_delete(obj->fader, 1);
         }
-        if (obj->unk16C != NULL) {
-            __dt__7IntListFv(obj->unk16C, 1);
+        if (obj->linkedSlots != NULL) {
+            __dt__7IntListFv(obj->linkedSlots, 1);
         }
         if (obj != NULL) {
-            obj->ref140.~igRef();
-            obj->ref13C.~igRef();
+            obj->object.~igRef();
+            obj->node.~igRef();
             stage_entry_delete(obj, 0);
             func_0014F780(obj);
         }

@@ -373,7 +373,7 @@ s32 script_op_board_slots_link(void) {
             StageEntry *entry = g_stage->entries[id];
 
             if (entry != NULL) {
-                IntList *list = (IntList *)entry->unk16C;
+                IntList *list = entry->linkedSlots;
                 s32 j;
 
                 if (list != NULL) {
@@ -385,11 +385,11 @@ s32 script_op_board_slots_link(void) {
                     if (list != NULL) {
                         list = __ct__7IntListFv(list);
                     }
-                    entry->unk16C = (s32)list;
+                    entry->linkedSlots = list;
                 }
                 for (j = 0; j < count; j++) {
                     if (i != j) {
-                        intlist_append((IntList *)entry->unk16C, g_board->entrySlots[slots[j]]);
+                        intlist_append(entry->linkedSlots, g_board->entrySlots[slots[j]]);
                     }
                 }
             }
