@@ -674,7 +674,7 @@ s32 script_op_audio(void) {
 }
 
 #ifdef NON_MATCHING
-/* Starts a song: op[0] the group (0xFF with op[1] 0xFF: the battle's own, D_0049D6A8.songGroup/song), op[1]
+/* Starts a song: op[0] the group (0xFF with op[1] 0xFF: the loaded song, D_0049D6A8.songGroup/song), op[1]
  * the song, op[2] the volume; sets its heard flag 0x980 + group. */
 s32 script_op_song_start(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];

@@ -684,7 +684,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_cell_rule_met);
 
 /* actor_card_variant_id's id with the HP percent given by the caller: card id + owner << 9, plus 0x800
  * under 50%; the leader card 0x115 takes 0xC00 + its player's bytes 0x12 and 0x13 (plus 0x80).
- * The handbook calls it a sound id; its callers only put it in a script register. */
+ * script_op_4157B0_36 passes the result to stage_entry_create, so it is a stage entry id. */
 s32 actor_card_variant_id_pct(UnkActor *actor, s32 id, s32 percent) {
     s32 owner = actor->info->owner;
     s32 sound;
