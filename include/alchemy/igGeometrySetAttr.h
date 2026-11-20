@@ -24,8 +24,8 @@ public:
     };
     IG_DECLARE_META(igGeometrySetAttr)
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
-    virtual void vfunc58(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual void setVc(igVisualContext* vc); /* 0x78 */ /* hand: alch5 */

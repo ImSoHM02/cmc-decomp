@@ -561,9 +561,9 @@ void actor_set_blend(UnkActor2 *actor, s32 flags) {
     if (found == NULL) {
         material.instantiate(NULL);
         igVec4f diffuse(1.0f, 1.0f, 1.0f, 1.0f);
-        material->vfunc7C(diffuse);
+        material->setDiffuse(diffuse);
         igVec4f ambient(1.0f, 1.0f, 1.0f, 1.0f);
-        material->vfunc84(ambient);
+        material->setAmbient(ambient);
         func_00161B00(actor->attrs->_attributes, material);
         actor->material = material;
     } else {

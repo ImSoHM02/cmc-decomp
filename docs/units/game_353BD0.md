@@ -50,7 +50,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_element_glyph` | `0x424258` | (no comment yet) |
-| `g_battle_player` | `0x48FF30` | (no comment yet) |
+| `g_battle_player` | `0x48FF30` | Fills ai->actorIds with the live actors that pass `mask` (8 side 0, 0x10 side 1; 1 card 0x115, 2 card info bit 3, 4 the others), skipping card info bit 4, bit 0 of info byte 0x11 and actors whose cost (0x140) is above the value at 0x8C8 of g_battle_player's 0x54-byte record in g_battle_state; pads the list with 0xFFFF and zeroes the values. (from `src/game/game_3BC880.c`) |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_battle_state_copies` | `0x493350` | (no comment yet) |
 | `g_shop_card_list` | `0x4934B0` | (no comment yet) |

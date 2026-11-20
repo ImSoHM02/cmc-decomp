@@ -25,8 +25,8 @@ public:
     igImage* getImage(int level); /* 0x113E80: _image for level 0, else a mipmap */ /* hand: alch5 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
-    virtual void vfunc58(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
-    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 override; signature from igAttr */ /* hand: toolsfix6 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void setMagFilter(IG_GFX_TEXTURE_FILTER arg); /* 0x78 */ /* hand: alch12 */
     virtual void setMinFilter(IG_GFX_TEXTURE_FILTER arg); /* 0x7C */ /* hand: alch12 */

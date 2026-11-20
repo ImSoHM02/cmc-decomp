@@ -13,8 +13,8 @@
 class igColorMaskAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igColorMaskAttr)
-    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc78(bool red, bool green, bool blue, bool alpha); /* 0x78 */ /* hand: alch5 */
     bool _red; /* 0x0C igBoolMetaField */
     bool _green; /* 0x0D igBoolMetaField */

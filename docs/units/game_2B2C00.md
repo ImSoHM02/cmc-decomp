@@ -66,7 +66,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_anim_heap` | `0x48F810` | (no comment yet) |
 | `g_rand_table` | `0x48FC60` | (no comment yet) |
 | `g_rand_index` | `0x48FD28` | (no comment yet) |
-| `g_frame_time` | `0x49339C` | (no comment yet) |
+| `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
 | `g_ray_probe` | `0x505628` | (no comment yet) |
 
 Not named yet (10): `D_004372F8`, `D_00487800`, `D_0048F840`, `D_0048F844`, `D_0048F848`, `D_0048F84C`, `D_0048FC50`, `D_00493380`, `D_004933A0`, `D_004933A8`.

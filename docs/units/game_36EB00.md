@@ -67,7 +67,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 
 | Global | Address | Comment |
 |---|---|---|
-| `g_frame_time` | `0x49339C` | (no comment yet) |
+| `g_frame_time` | `0x49339C` | Plays the resource groups: each instance with flag 4 advances its time (0xC) by g_frame_time, wrapping at the group's length, and shows the member that time falls in on its unit. (from `src/game/game_373860.c`) |
 | `g_image2d_bank` | `0x5032D0` | (no comment yet) |
 | `g_anim2d` | `0x503A40` | (no comment yet) |
 | `g_anim2d_res_tables` | `0x503A50` | (no comment yet) |

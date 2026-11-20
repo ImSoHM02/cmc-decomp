@@ -21,11 +21,11 @@ public:
     IG_DECLARE_META(igBlendFunctionAttr)
     static void blendConstantFloatInvariance(igBlendFunctionAttr* attr); /* field callback of _blendConstantFloat (igMetaField 0x30) */ /* hand: alch7 */
     static void blendStageInvariance(igBlendFunctionAttr* attr); /* field callback of _blendStage (igMetaField 0x30) */ /* hand: alch7 */
-    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
     virtual void vfunc40(); /* 0x40 */ /* hand: alch5 */
     virtual void setCachedUnitID(short unitID); /* 0x5C */ /* hand: alch5 */
-    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual int vfunc74(igCapabilityManager* manager); /* 0x74 */ /* hand: alch7, rename33 */
     virtual void setSrc(IG_GFX_BLENDING_FUNCTION src); /* 0x78 */ /* hand: alch5 */
     virtual void setDst(IG_GFX_BLENDING_FUNCTION dst); /* 0x7C */ /* hand: alch5 */

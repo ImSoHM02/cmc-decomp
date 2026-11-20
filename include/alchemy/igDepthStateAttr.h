@@ -15,8 +15,8 @@
 class igDepthStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igDepthStateAttr)
-    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void setEnabled(bool enabled); /* 0x78 */ /* hand: igref1 */
     bool _enabled; /* 0x0C igBoolMetaField */
     unsigned char _pad0D[0x3]; /* 0x0D not in the metadata */

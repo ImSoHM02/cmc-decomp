@@ -17,7 +17,7 @@ class igVertexArray; /* hand: igref1 */
 class igIndexArray; /* hand: alch8 */
 
 /* hand: alch86. Slot 0x10C's result, a 4-byte mask returned by value through a hidden pointer
-   (igGeometryMaskAttr::vfunc60 reads it into _mask; igPsx2VisualContext's 0x10C stores 0, then
+   (igGeometryMaskAttr::readFromContext reads it into _mask; igPsx2VisualContext's 0x10C stores 0, then
    _vMask). Class name unknown. */
 class igVisualMask {
 public:
@@ -190,9 +190,9 @@ public:
     virtual IG_GFX_STENCIL_FUNCTION getStencilFunc() = 0; /* 0x284 */ /* hand: alch5 */
     virtual void vfunc288(IG_GFX_STENCIL_OPERATION stenFail, IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail) = 0; /* 0x288 placeholder, pure (0 in the vtable) */ /* hand: igref1 */
     virtual void vfunc28C() = 0; /* 0x28C placeholder, pure (0 in the vtable) */ /* hand: igref1 */
-    virtual void vfunc290(unsigned int readMask) = 0; /* 0x290 stencil read mask (igStencilFunctionAttr::vfunc58), pure (0 in the vtable) */ /* hand: alch24 */
+    virtual void vfunc290(unsigned int readMask) = 0; /* 0x290 stencil read mask (igStencilFunctionAttr::apply), pure (0 in the vtable) */ /* hand: alch24 */
     virtual int vfunc294() = 0; /* 0x294 */ /* hand: alch8 */
-    virtual void vfunc298(unsigned int writeMask) = 0; /* 0x298 stencil write mask (igStencilFunctionAttr::vfunc58), pure (0 in the vtable) */ /* hand: alch24 */
+    virtual void vfunc298(unsigned int writeMask) = 0; /* 0x298 stencil write mask (igStencilFunctionAttr::apply), pure (0 in the vtable) */ /* hand: alch24 */
     virtual int vfunc29C() = 0; /* 0x29C */ /* hand: alch8 */
     virtual int vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8) = 0; /* 0x2A0 pure (0 in the vtable) */ /* hand: igref1, rename26 */
     virtual void vfunc2A4(int index, igImage* image, int c, int d, int width, int height) = 0; /* 0x2A4 reads render buffer index into image */ /* hand: rename29 */

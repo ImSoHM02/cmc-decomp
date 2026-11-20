@@ -22,7 +22,7 @@ class igPrimLengthArray; /* hand: alch12 */
 class igGeometryAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igGeometryAttr)
-    virtual void vfunc60(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand: toolsfix6 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 override; signature from igAttr */ /* hand: toolsfix6 */
     virtual void vfunc68(); /* 0x68 override (0x110A60; the vtable holds it, igGeometryAttr1_5 inherits it) */ /* hand: alch90 */
     void setIndexArray(igIndexArray* indexArray); /* 0x110990 */ /* hand: alch5 */
     virtual int vfunc78(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x78 */ /* hand: sig8, igGeometryAttr1_5 creates its vertex array and passes all four to igVertexArray::vfunc58 */

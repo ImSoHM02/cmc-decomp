@@ -11051,13 +11051,13 @@ void igCommonTraversal::vfunc54(igNode* node) {
         }
         igAttrStackManager* manager = _attrStack;
         igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igClearAttr::_Meta->_id]];
-        stack->_default->vfunc60(_vc);
+        stack->_default->readFromContext(_vc);
         if (!igProjectionMatrixAttr::_Meta || !igProjectionMatrixAttr::_Meta->isRegistered()) {
             igProjectionMatrixAttr::registerClass();
         }
         manager = _attrStack;
         stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igProjectionMatrixAttr::_Meta->_id]];
-        stack->_default->vfunc60(_vc);
+        stack->_default->readFromContext(_vc);
     }
     func_00207CB0(this, _viewMat);
     if (_userTimeState) {
@@ -12616,7 +12616,7 @@ void igCompileTraversal::vfunc54(igNode* node) {
     if (_vc) {
         igAttrStackManager* manager = _attrStack;
         igAttrStack* stack = ((igAttrStack**)manager->_attrStacks->_data)[manager->_attrStackIndexTable[igClearAttr::_Meta->_id]];
-        stack->_default->vfunc60(_vc);
+        stack->_default->readFromContext(_vc);
     }
     {
         igRef<igModelViewMatrixAttr> mvm(igModelViewMatrixAttr::instantiateFromPool(func_00160E30(this)), igTakeOver);

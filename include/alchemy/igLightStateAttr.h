@@ -18,8 +18,8 @@ class igObject;
 class igLightStateAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igLightStateAttr)
-    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc6C(igVisualContext* context); /* 0x6C */ /* hand: alch5 */
     virtual void setEnabled(bool enabled); /* 0x78 */ /* hand: alch5 */
     igRef<igObject> _internal; /* 0x0C igObjectRefMetaField (hand: twins1, counted reference) */

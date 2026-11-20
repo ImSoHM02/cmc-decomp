@@ -17,9 +17,9 @@ class igVisualContext;
 class igRenderListAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igRenderListAttr)
-    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
     virtual void vfunc2C(); /* 0x2C */ /* hand: alch5 */
-    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc68(); /* 0x68 placeholder, signature unknown */
     virtual void vfunc78(igVisualContext* vc); /* 0x78: _vc = vc */ /* hand: alch54 */
     int _handle; /* 0x0C igIntMetaField */

@@ -463,12 +463,12 @@ public:
 
 /* igPsx2VisualContext's implementations (alchemy_1911B0) that the attributes' apply and get
    slots (alchemy_1027D0) call directly with the generic context; each body casts.
-   func_001BD3B0 is called from igMatrixOptStateAttr::vfunc60 and reads _matrixOptimizationEnable.
+   func_001BD3B0 is called from igMatrixOptStateAttr::readFromContext and reads _matrixOptimizationEnable.
    An enum field passed to an `unsigned int` (or `int` from `short`) parameter is loaded before
    the context moves to a0: the conversion is the evidence for those parameter types (alch7). */
 extern "C" {
 /* A cast to igVisualContext* in the body moves the context from s2 to s1 or drops it for
-   &_texgenMat (sig24), so its caller (igTexGenMatrixAttr::vfunc58) casts. */
+   &_texgenMat (sig24), so its caller (igTexGenMatrixAttr::apply) casts. */
 void func_001BC9C0(igPsx2VisualContext* context, int matrix, igMatrix44f* m);
 void func_001BCAC0(igPsx2VisualContext* context, int type, igMatrix44f* matrix);
 void func_001BD000(igVisualContext* context, unsigned int src, unsigned int dst,

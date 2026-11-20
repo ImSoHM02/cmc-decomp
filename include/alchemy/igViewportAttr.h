@@ -17,8 +17,8 @@ class igScissorExt;
 class igViewportAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igViewportAttr)
-    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     virtual void vfunc78(int x, int y, int w, int h, float nearZ, float farZ); /* 0x78 */ /* hand: alch12 */
     int _x; /* 0x0C igIntMetaField */
     int _y; /* 0x10 igIntMetaField */

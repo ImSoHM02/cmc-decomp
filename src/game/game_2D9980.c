@@ -147,7 +147,7 @@ s32 script_op_4157B0_34(void); s32 script_op_4157B0_35(void); s32 script_op_4157
 s32 script_op_actor_wait_track(void); s32 script_op_4157B0_39(void); s32 script_op_4157B0_40(void); s32 script_op_4157B0_41(void);
 s32 script_op_4157B0_42(void); s32 script_op_4157B0_43(void); s32 script_op_actor_place_on_cell(void);
 s32 script_op_4157B0_45(void); s32 script_op_4157B0_46(void); s32 script_op_4157B0_47(void); s32 script_op_4157B0_48(void);
-s32 script_op_4157B0_49(void); s32 script_op_4157B0_50(void); s32 script_op_4157B0_51(void); s32 script_op_4157B0_52(void);
+s32 script_op_4157B0_49(void); s32 script_op_4157B0_50(void); s32 script_op_4157B0_51(void); s32 script_op_cards_store_actor_levels(void);
 s32 script_op_4157B0_53(void); s32 script_op_actor_flag_set(void); s32 script_op_4157B0_55(void); s32 script_op_4157B0_56(void);
 s32 script_op_4157B0_57(void); s32 script_op_actor_color(void); s32 script_op_actor_fade_color(void); s32 script_op_4158D8_1(void);
 s32 script_op_4158D8_2(void); s32 script_run(void); 
@@ -1028,7 +1028,7 @@ extern UnkBattlePart D_00490CE8[];
 /* Copies the level and experience of each of the first 16 board actors back into its battle card
  * record, the card's item record and that item's part record (cards with id 0x115 have no item:
  * their part record is the fixed 0x115 * 5). */
-s32 script_op_4157B0_52(void) {
+s32 script_op_cards_store_actor_levels(void) {
     UnkActor *actor = g_board_actors;
     s32 i;
     UnkActorInfo *info;
@@ -1065,7 +1065,7 @@ s32 script_op_4157B0_52(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_4157B0_52);
+INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_cards_store_actor_levels);
 #endif
 
 #ifdef NON_MATCHING

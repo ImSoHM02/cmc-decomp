@@ -1385,7 +1385,11 @@ def main():
     changed = []
     RULINGS = chr(10) + "## Rulings" + chr(10)
     for p, t in texts.items():
-        t2 = apply_edits(t, edits.get(p, []))
+        spans = edits.get(p, [])
+        if p.name == "contributing.md" and RULINGS in t:
+            # member and field edits stop at the rulings too
+            spans = [sp for sp in spans if sp[0] < t.index(RULINGS)]
+        t2 = apply_edits(t, spans)
         here = [r for r in todo if in_scope(r, p) and r["kind"] != "field"]
         if p.name == "contributing.md" and RULINGS in t2:
             # the rulings are a dated record: they keep the names they were written with

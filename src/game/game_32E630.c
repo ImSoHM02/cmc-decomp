@@ -561,7 +561,7 @@ void track_apply_colors(Track *track) {
             if (attr->hasMeta(igColorAttr::_Meta)) {
                 ((igColorAttr *)attr)->setColor(track->colors[i]);
             } else {
-                ((igMaterialAttr *)attr)->vfunc7C(track->colors[i]);
+                ((igMaterialAttr *)attr)->setDiffuse(track->colors[i]);
             }
         }
         for (j = 0; j < track->attrs34->getCount(); j++) {
@@ -569,9 +569,9 @@ void track_apply_colors(Track *track) {
             if (attr->hasMeta(igColorAttr::_Meta)) {
                 ((igColorAttr *)attr)->setColor(track->colors[count + j]);
             } else {
-                ((igMaterialAttr *)attr)->vfunc7C(track->colors[count + j]);
+                ((igMaterialAttr *)attr)->setDiffuse(track->colors[count + j]);
                 igVec4f one(1.0f, 1.0f, 1.0f, 1.0f);
-                ((igMaterialAttr *)attr)->vfunc84(one);
+                ((igMaterialAttr *)attr)->setAmbient(one);
             }
         }
         track->flags &= ~0x10;

@@ -13,8 +13,8 @@
 class igMaterialModeAttr : public igVisualAttribute {
 public:
     IG_DECLARE_META(igMaterialModeAttr)
-    virtual void vfunc58(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
-    virtual void vfunc60(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
+    virtual void apply(igVisualContext* context); /* 0x58 */ /* hand: alch7 */
+    virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand: alch5 */
     IG_GFX_MATERIAL_COMPONENT _mode; /* 0x0C igEnumMetaField enum IG_GFX_MATERIAL_COMPONENT */
 };
 

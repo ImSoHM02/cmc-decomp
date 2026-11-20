@@ -12,7 +12,7 @@ alchemy/alchemy_1911B0	vfunc78__16igPointSpriteExtFUiUi	type		22
 alchemy/alchemy_1911B0	vfunc58__7igImageFP7igImageiiUsUs	type		23
 alchemy/alchemy_1C9820	func_001D55A0	stack		24
 alchemy/alchemy_1C9820	func_001D5100	struct		25
-alchemy/alchemy_1027D0	vfunc58__13igTextureAttrFP15igVisualContext	struct		26
+alchemy/alchemy_1027D0	apply__13igTextureAttrFP15igVisualContext	struct		26
 alchemy/alchemy_1911B0	vfunc2F8__19igPsx2VisualContextFi	slot		27
 alchemy/alchemy_1911B0	func_001B6630	slot		28
 alchemy/alchemy_1911B0	func_001C54C0	colour		29
@@ -372,7 +372,7 @@ alchemy/alchemy_1911B0	igVertexArray2Helper::vfuncB0	stack		383
 alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc15C	type		384
 alchemy/alchemy_1911B0	func_001A7C10	colour		385
 alchemy/alchemy_1911B0	func_001B2270	struct		386
-alchemy/alchemy_1027D0	igGeometryAttr1_5::vfunc58	sched		387
+alchemy/alchemy_1027D0	igGeometryAttr1_5::apply	sched		387
 alchemy/alchemy_1027D0	igGeometryAttr1_5::vfunc8C,vfunc90	colour		388
 alchemy/alchemy_1027D0	igGeometryAttr1_5::vfuncA0	sched		389
 alchemy/alchemy_1027D0	igTextureAttr::vfunc8C	sched		390

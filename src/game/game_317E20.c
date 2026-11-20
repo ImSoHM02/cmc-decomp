@@ -347,7 +347,7 @@ void scene_prefix_textures(igSceneInfo *scene) {
 
         if (textures != NULL) {
             for (i = 0; i < textures->_count; i++) {
-                ((igTextureAttr **)textures->_data)[i]->vfunc58(g_scene->context);
+                ((igTextureAttr **)textures->_data)[i]->apply(g_scene->context);
             }
         }
     } else {
