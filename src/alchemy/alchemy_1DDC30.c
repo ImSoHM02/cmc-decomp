@@ -12319,6 +12319,8 @@ extern "C" void func_00204D80(char* object, igCommonTraversal* traversal) {
     }
 }
 
+/* Copies the node's light (0x88) into its vector at 0x38: a point light's position with w (0x44)
+   1, any other light's direction with w 0. */
 #ifdef NON_MATCHING
 extern "C" void func_00204FC0(char* object) {
     igLightAttr* light = *(igLightAttr**)(object + 0x88);
@@ -15359,6 +15361,12 @@ extern igAttr* D_00473D20;
 extern igAttr* D_00473D28;
 extern igAttr* D_00473D30;
 extern igAttr* D_00473D38;
+/* igCommonTraversal's work for the clear group (UnkClearGroup): when it has children, is enabled
+   and its scale is above 1, and the capability check (func_0020FF60, made once) passes, it
+   rebuilds its projections when dirty (func_0020FE20) copies the visual context's clear colour
+   and depth into the shared clear attribute, draws the children under the shared overrides and
+   the second projection (D_00473D18), then sorts the shared geometry D_00473CD8 under a second
+   set of overrides. */
 extern "C" void func_0020FF70(igObject* a, igObject* b) {
     UnkClearGroup* node = (UnkClearGroup*)a;
     igCommonTraversal* traversal = (igCommonTraversal*)b;
