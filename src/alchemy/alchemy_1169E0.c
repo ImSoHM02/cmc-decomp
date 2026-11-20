@@ -15576,8 +15576,8 @@ extern "C" void ig_external_dir_entry_set_directory_name(igExternalDirEntry* ent
     entry->_directoryName = name;
 }
 
-/* Takes object as the entry's referenced object, adding a reference to it and releasing the old
-   one. */
+/* Makes arg (an igObject) the entry's referenced object, adding a reference to it and releasing
+   the old one. */
 void igExternalDirEntry::setRef(void* arg) {
     igObject* object = (igObject*)arg;
     if (object) {
