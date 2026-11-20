@@ -158,6 +158,8 @@ typedef struct Board {
     inline f32 worldHeight(const UnkWorldPos &pos);
     /* The cell under pos (board_cell_index_at). */
     inline BoardCell *cellAt(const UnkWorldPos &pos);
+    /* The cell under pos, worked out from pos in place (func_00328E70). */
+    inline BoardCell *cellUnder(const UnkWorldPos &pos);
 } Board;
 
 /* Tile definitions: g_tile_defs[(id & 0xFF) + g_tile_set_first[id >> 8]]; a cell's id names its tile set
@@ -188,9 +190,12 @@ s32 board_tile_side_bonus(Board *board, s32 tile, s32 side);
 s32 board_cell_index_at(Board *board, UnkWorldPos pos);
 /* The height step of the board cell under pos (game_2BFB00). */
 s8 board_cell_height_at(Board *board, UnkWorldPos pos);
+/* The board cell under pos (game_3239B0). */
+BoardCell *func_00328E70(Board *board, UnkWorldPos pos);
 }
 
 inline f32 Board::worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
 inline BoardCell *Board::cellAt(const UnkWorldPos &pos) { return &cells[board_cell_index_at(this, pos)]; }
+inline BoardCell *Board::cellUnder(const UnkWorldPos &pos) { return func_00328E70(this, pos); }
 
 #endif
