@@ -1,3 +1,9 @@
+/* Windows, interface managers and controllers (handbook 2.3): Alchemy's input layer. A window
+   (igWindow, on the PS2 igPsx2Window) and a controller manager (igPsx2ControllerManager, which
+   opens the pads and keeps one igPsx2Controller per port and slot) are devices of an interface
+   manager. igInterfaceManager::update updates each device, the controllers read their pads with
+   libpad and send what changed to the manager, and igDefaultInterfaceManager hands each event to
+   an optional callback. The meta boilerplate of the eleven classes comes first. */
 #include "common.h"
 #include "alchemy/igArkCore.h"
 #include "alchemy/igIntMetaField.h" /* hand: alch17 */
@@ -85,21 +91,27 @@ extern "C" int printf(const char* format, ...);
 /* The file's module-init flag (0x46E9D0). */
 static bool sModuleInitialised;
 
+/* The file's module init, which every arkRegister in the file runs first. All that is left of it
+   is the flag that makes it run once. */
 extern "C" void func_0018D5C0() {
     if (!sModuleInitialised) {
         sModuleInitialised = true;
     }
 }
 
+/* Registers igWindow when needed and returns a new instance made in the given memory pool. */
 igWindow* igWindow::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igWindow*)func_0015D620(_Meta, pool);
 }
 
+/* Registers igWindow by handing its arkRegister to the meta system (0x15E780). */
 void igWindow::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igWindow's meta object (base
+   igEventProducer, instance size 8, abstract). */
 igObjectRef igWindow::arkRegister() {
     func_0018D5C0();
     igObjectRef list = func_0015E830(true, &_Meta, igEventProducer::arkRegister,
@@ -108,6 +120,7 @@ igObjectRef igWindow::arkRegister() {
     return list;
 }
 
+/* Returns igWindow's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igWindow::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -115,14 +128,18 @@ igMetaObject* igWindow::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igEventProducer's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igEventProducer::getStaticMeta() {
     return _Meta;
 }
 
+/* Sets the abstract proxy, so that instantiating igWindow makes an igPsx2Window. */
 void igWindow::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2Window::getClassMeta;
 }
 
+/* Returns igPsx2Window's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igPsx2Window::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -130,10 +147,13 @@ igMetaObject* igPsx2Window::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igInterfaceManager by handing its arkRegister to the meta system (0x15E780). */
 void igInterfaceManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igInterfaceManager's meta object (base
+   igObject, instance size 0xC, abstract; depends on igEventProducerList). */
 igObjectRef igInterfaceManager::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEventProducerList::registerClass, NULL};
     func_0018D5C0();
@@ -143,6 +163,8 @@ igObjectRef igInterfaceManager::arkRegister() {
     return list;
 }
 
+/* Returns igInterfaceManager's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igInterfaceManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -152,6 +174,9 @@ igMetaObject* igInterfaceManager::getClassMeta() {
 
 igMetaField* igInterfaceManager_k_devices;
 
+/* Adds igInterfaceManager's own meta-fields after the inherited ones: `_devices` (object
+   references of igEventProducerList). Sets the abstract proxy, so that instantiating
+   igInterfaceManager makes an igDefaultInterfaceManager. */
 void igInterfaceManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_devices"};
@@ -172,6 +197,8 @@ void igInterfaceManager::arkRegisterFields() {
     _Meta->_abstractProxy = igDefaultInterfaceManager::getClassMeta;
 }
 
+/* Returns igDefaultInterfaceManager's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igDefaultInterfaceManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -179,6 +206,8 @@ igMetaObject* igDefaultInterfaceManager::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igEventProducerList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igEventProducerList::instantiateVtable() {
     igEventProducerList* object = new (0) igEventProducerList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -186,10 +215,13 @@ void* igEventProducerList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igEventProducerList by handing its arkRegister to the meta system (0x15E780). */
 void igEventProducerList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igEventProducerList's meta object (base
+   igObjectList, instance size 0x14; depends on igEventProducer). */
 igObjectRef igEventProducerList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igEventProducer::registerClass, NULL};
     func_0018D5C0();
@@ -199,6 +231,8 @@ igObjectRef igEventProducerList::arkRegister() {
     return list;
 }
 
+/* Returns igEventProducerList's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igEventProducerList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -206,10 +240,13 @@ igMetaObject* igEventProducerList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igEventProducer by handing its arkRegister to the meta system (0x15E780). */
 void igEventProducer::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igEventProducer's meta object (base
+   igObject, instance size 8, abstract). */
 igObjectRef igEventProducer::arkRegister() {
     func_0018D5C0();
     igObjectRef list = func_0015E830(true, &_Meta, func_0015F280, func_00107F30, getClassMeta,
@@ -217,6 +254,8 @@ igObjectRef igEventProducer::arkRegister() {
     return list;
 }
 
+/* Returns igEventProducer's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igEventProducer::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -224,10 +263,14 @@ igMetaObject* igEventProducer::getClassMeta() {
     return _Meta;
 }
 
+/* Returns igNonRefCountedObjectStack's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igNonRefCountedObjectStack::getStaticMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igControllerList (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igControllerList::instantiateVtable() {
     igControllerList* object = new (0) igControllerList;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -235,10 +278,13 @@ void* igControllerList::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igControllerList by handing its arkRegister to the meta system (0x15E780). */
 void igControllerList::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igControllerList's meta object (base
+   igObjectList, instance size 0x14; depends on igController). */
 igObjectRef igControllerList::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igController::registerClass, NULL};
     func_0018D5C0();
@@ -248,6 +294,8 @@ igObjectRef igControllerList::arkRegister() {
     return list;
 }
 
+/* Returns igControllerList's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igControllerList::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -255,11 +303,15 @@ igMetaObject* igControllerList::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igDefaultInterfaceManager when needed and returns a new instance made in the given
+   memory pool. */
 igDefaultInterfaceManager* igDefaultInterfaceManager::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igDefaultInterfaceManager*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igDefaultInterfaceManager (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igDefaultInterfaceManager::instantiateVtable() {
     igDefaultInterfaceManager* object = new (0) igDefaultInterfaceManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -267,10 +319,13 @@ void* igDefaultInterfaceManager::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igDefaultInterfaceManager by handing its arkRegister to the meta system (0x15E780). */
 void igDefaultInterfaceManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igDefaultInterfaceManager's meta object
+   (base igInterfaceManager, instance size 0x4C). */
 igObjectRef igDefaultInterfaceManager::arkRegister() {
     func_0018D5C0();
     igObjectRef list = func_0015E830(false, &_Meta, igInterfaceManager::arkRegister,
@@ -280,6 +335,8 @@ igObjectRef igDefaultInterfaceManager::arkRegister() {
     return list;
 }
 
+/* Returns igInterfaceManager's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igInterfaceManager::getStaticMeta() {
     return _Meta;
 }
@@ -301,6 +358,14 @@ igMetaField* igDefaultInterfaceManager_k_controllerPointOfViewFunction;
 igMetaField* igDefaultInterfaceManager_k_keyDownFunction;
 igMetaField* igDefaultInterfaceManager_k_keyUpFunction;
 
+/* Adds igDefaultInterfaceManager's own meta-fields after the inherited ones:
+   `_mouseMotionFunction`, `_mouseButtonDownFunction`, `_mouseButtonUpFunction`,
+   `_windowMoveFunction`, `_windowResizeFunction`, `_windowCloseFunction`,
+   `_controllerJoystickMotionFunction`, `_controllerButtonDownFunction`,
+   `_controllerButtonUpFunction`, `_controllerButtonPressureFunction`,
+   `_controllerConnectionFunction`, `_controllerDisconnectionFunction`,
+   `_controllerSliderFunction`, `_controllerPointOfViewFunction`, `_keyDownFunction`,
+   `_keyUpFunction`. */
 void igDefaultInterfaceManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_0011D500, func_0011D500, func_0011D500, func_0011D500,
@@ -355,15 +420,20 @@ void igDefaultInterfaceManager::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Registers igControllerManager when needed and returns a new instance made in the given memory
+   pool. */
 igControllerManager* igControllerManager::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igControllerManager*)func_0015D620(_Meta, pool);
 }
 
+/* Registers igControllerManager by handing its arkRegister to the meta system (0x15E780). */
 void igControllerManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igControllerManager's meta object (base
+   igEventProducer, instance size 0xC, abstract; depends on igControllerList). */
 igObjectRef igControllerManager::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igControllerList::registerClass, NULL};
     func_0018D5C0();
@@ -374,6 +444,8 @@ igObjectRef igControllerManager::arkRegister() {
     return list;
 }
 
+/* Returns igControllerManager's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igControllerManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -383,6 +455,9 @@ igMetaObject* igControllerManager::getClassMeta() {
 
 igMetaField* igControllerManager_k_controllers;
 
+/* Adds igControllerManager's own meta-fields after the inherited ones: `_controllers` (object
+   references of igControllerList). Sets the abstract proxy, so that instantiating
+   igControllerManager makes an igPsx2ControllerManager. */
 void igControllerManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_0011EDB0};
     static const char* names[] = {"_controllers"};
@@ -403,6 +478,8 @@ void igControllerManager::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2ControllerManager::getClassMeta;
 }
 
+/* Returns igPsx2ControllerManager's meta object, registering the class first when it is not
+   registered yet. */
 igMetaObject* igPsx2ControllerManager::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -410,10 +487,13 @@ igMetaObject* igPsx2ControllerManager::getClassMeta() {
     return _Meta;
 }
 
+/* Registers igController by handing its arkRegister to the meta system (0x15E780). */
 void igController::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igController's meta object (base
+   igEventProducer, instance size 0x10, abstract). */
 igObjectRef igController::arkRegister() {
     func_0018D5C0();
     igObjectRef list = func_0015E830(true, &_Meta, igEventProducer::arkRegister,
@@ -422,6 +502,7 @@ igObjectRef igController::arkRegister() {
     return list;
 }
 
+/* Returns igController's meta object, registering the class first when it is not registered yet. */
 igMetaObject* igController::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -432,6 +513,8 @@ igMetaObject* igController::getClassMeta() {
 igMetaField* igController_k_buttonMap;
 igMetaField* igController_k_isMapped;
 
+/* Adds igController's own meta-fields after the inherited ones: `_buttonMap`, `_isMapped`. Sets
+   the abstract proxy, so that instantiating igController makes an igPsx2Controller. */
 void igController::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00121250, func_0012FF10};
     static const char* names[] = {"_buttonMap", "_isMapped"};
@@ -454,6 +537,8 @@ void igController::arkRegisterFields() {
     _Meta->_abstractProxy = igPsx2Controller::getClassMeta;
 }
 
+/* Returns igPsx2Controller's meta object, registering the class first when it is not registered
+   yet. */
 igMetaObject* igPsx2Controller::getClassMeta() {
     if (!_Meta || !_Meta->isRegistered()) {
         registerClass();
@@ -461,6 +546,8 @@ igMetaObject* igPsx2Controller::getClassMeta() {
     return _Meta;
 }
 
+/* Builds a throwaway igPsx2Window (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2Window::instantiateVtable() {
     igPsx2Window* object = new (0) igPsx2Window;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -468,10 +555,13 @@ void* igPsx2Window::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2Window by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2Window::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2Window's meta object (base
+   igWindow, instance size 0x38). */
 igObjectRef igPsx2Window::arkRegister() {
     static igRegisterClassFunction dependencies[] = {func_00191EC0, NULL};
     func_0018D5C0();
@@ -482,6 +572,7 @@ igObjectRef igPsx2Window::arkRegister() {
     return list;
 }
 
+/* Returns igWindow's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igWindow::getStaticMeta() {
     return _Meta;
 }
@@ -499,6 +590,9 @@ igMetaField* igPsx2Window_k_bpp;
 igMetaField* igPsx2Window_k_alpha;
 igMetaField* igPsx2Window_k_bppDepth;
 
+/* Adds igPsx2Window's own meta-fields after the inherited ones: `_width`, `_height`, `_originX`,
+   `_originY`, `_vc`, `_controllerEnabled`, `_winName`, `_renderDestinationHandle`, `_open`,
+   `_bpp`, `_alpha`, `_bppDepth` (object references of igVisualContext). */
 void igPsx2Window::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_001252B0, func_001252B0, func_001252B0, func_001252B0, func_0011EDB0, func_0012FF10,
@@ -541,6 +635,8 @@ void igPsx2Window::arkRegisterFields() {
 
 static igMetaEnum* sMultitapPortMetaEnum;
 
+/* Returns the MultitapPort enum (NONE, PORT0, PORT1, ALL) that describes `_multitap`, building it
+   on the first call. */
 igMetaEnum* igPsx2ControllerManager::getMultitapPortMetaEnum() {
     static const char* names[] = {"NONE", "PORT0", "PORT1", "ALL"};
     static int values[] = {NONE, PORT0, PORT1, ALL};
@@ -550,6 +646,8 @@ igMetaEnum* igPsx2ControllerManager::getMultitapPortMetaEnum() {
     return sMultitapPortMetaEnum;
 }
 
+/* Builds a throwaway igPsx2ControllerManager (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2ControllerManager::instantiateVtable() {
     igPsx2ControllerManager* object = new (0) igPsx2ControllerManager;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -557,10 +655,13 @@ void* igPsx2ControllerManager::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2ControllerManager by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2ControllerManager::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2ControllerManager's meta object
+   (base igControllerManager, instance size 0x14). */
 igObjectRef igPsx2ControllerManager::arkRegister() {
     func_0018D5C0();
     igObjectRef list = func_0015E830(false, &_Meta, igControllerManager::arkRegister,
@@ -570,6 +671,8 @@ igObjectRef igPsx2ControllerManager::arkRegister() {
     return list;
 }
 
+/* Returns igControllerManager's meta object as it is, without registering (for subclasses'
+   arkRegister). */
 igMetaObject* igControllerManager::getStaticMeta() {
     return _Meta;
 }
@@ -578,6 +681,8 @@ igMetaField* igPsx2ControllerManager_k_multitap;
 igMetaField* igPsx2ControllerManager_k_validControllerManager;
 igMetaField* igPsx2ControllerManager_k_loadIRXs;
 
+/* Adds igPsx2ControllerManager's own meta-fields after the inherited ones: `_multitap`,
+   `_validControllerManager`, `_loadIRXs`. */
 void igPsx2ControllerManager::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {func_00128E30, func_0012FF10, func_0012FF10};
     static const char* names[] = {"_multitap", "_validControllerManager", "_loadIRXs"};
@@ -602,6 +707,8 @@ void igPsx2ControllerManager::arkRegisterFields() {
 
 static igMetaEnum* sControllerPhaseMetaEnum;
 
+/* Returns the ControllerPhase enum (SET_TYPE to GET_DATA, the steps of update) that describes
+   `_phase`, building it on the first call. */
 igMetaEnum* igPsx2Controller::getControllerPhaseMetaEnum() {
     static const char* names[] = {
         "SET_TYPE", "SET_ANALOG_SWITCH", "WAIT_SET_ANALOG_SWITCH", "SET_ACTUATORS",
@@ -617,11 +724,15 @@ igMetaEnum* igPsx2Controller::getControllerPhaseMetaEnum() {
     return sControllerPhaseMetaEnum;
 }
 
+/* Registers igPsx2Controller when needed and returns a new instance made in the given memory
+   pool. */
 igPsx2Controller* igPsx2Controller::instantiateFromPool(igMemoryPool* pool) {
     registerClass();
     return (igPsx2Controller*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igPsx2Controller (no pool), reads its vtable pointer at the core's
+   vtable-pointer offset, deletes the object and returns the vtable. */
 void* igPsx2Controller::instantiateVtable() {
     igPsx2Controller* object = new (0) igPsx2Controller;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -629,10 +740,13 @@ void* igPsx2Controller::instantiateVtable() {
     return vtable;
 }
 
+/* Registers igPsx2Controller by handing its arkRegister to the meta system (0x15E780). */
 void igPsx2Controller::registerClass() {
     func_0015E780(arkRegister);
 }
 
+/* Runs the file's module init, then creates and returns igPsx2Controller's meta object (base
+   igController, instance size 0x6C; depends on igWindow). */
 igObjectRef igPsx2Controller::arkRegister() {
     static igRegisterClassFunction dependencies[] = {igWindow::registerClass, NULL};
     func_0018D5C0();
@@ -643,6 +757,7 @@ igObjectRef igPsx2Controller::arkRegister() {
     return list;
 }
 
+/* Returns igController's meta object as it is, without registering (for subclasses' arkRegister). */
 igMetaObject* igController::getStaticMeta() {
     return _Meta;
 }
@@ -670,6 +785,11 @@ igMetaField* igPsx2Controller_k_hasPressure;
 igMetaField* igPsx2Controller_k_phase;
 igMetaField* igPsx2Controller_k_reseting;
 
+/* Adds igPsx2Controller's own meta-fields after the inherited ones: `_id`, `_curr_id`,
+   `_term_id`, `_buttonCount`, `_joyCount`, `_attachedWindow`, `_x`, `_y`, `_connected`, `_type`,
+   `_slot`, `_port`, `_buttonState`, `_dmaBuffer`, `_oldJoyX`, `_oldJoyY`, `_analogState`,
+   `_lockState`, `_usePressure`, `_hasPressure`, `_phase`, `_reseting` (object references of
+   igWindow). */
 void igPsx2Controller::arkRegisterFields() {
     static igMetaFieldFactory factories[] = {
         func_00116CD0, func_00116CD0, func_00116CD0, func_001252B0, func_00116CD0, func_0011EDB0,
@@ -734,10 +854,13 @@ void igPsx2Controller::arkRegisterFields() {
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
+/* Returns the button a raw pad bit is mapped to (`_buttonMap[button]`). */
 int igController::getButtonMapping(int button) {
     return _buttonMap[button];
 }
 
+/* The reverse of getButtonMapping: returns the raw pad bit whose mapping is `mapped`, or -1 when
+   none of the 32 is. */
 int igController::findButtonMapping(int mapped) {
     for (int i = 0; i < 32; i++) {
         if (mapped == _buttonMap[i]) {
@@ -747,6 +870,8 @@ int igController::findButtonMapping(int mapped) {
     return -1;
 }
 
+/* Slot 0x54: updates every controller in the list, passing on the interface manager that receives
+   their events. */
 void igControllerManager::update(igInterfaceManager* manager) {
     int count = _controllers->_count;
     for (int i = 0; i < count; i++) {
@@ -754,36 +879,43 @@ void igControllerManager::update(igInterfaceManager* manager) {
     }
 }
 
+/* Mouse motion event: calls the `_mouseMotionFunction` callback when one is set. */
 void igDefaultInterfaceManager::mouseMotion(igWindow* source, int a) {
     if (_mouseMotionFunction) {
         _mouseMotionFunction(source, a);
     }
 }
 
+/* Mouse button press: calls the `_mouseButtonDownFunction` callback when one is set. */
 void igDefaultInterfaceManager::mouseButtonDown(igWindow* source, int a, int b) {
     if (_mouseButtonDownFunction) {
         _mouseButtonDownFunction(source, a, b);
     }
 }
 
+/* Mouse button release: calls the `_mouseButtonUpFunction` callback when one is set. */
 void igDefaultInterfaceManager::mouseButtonUp(igWindow* source, int a, int b) {
     if (_mouseButtonUpFunction) {
         _mouseButtonUpFunction(source, a, b);
     }
 }
 
+/* Window move event: calls the `_windowMoveFunction` callback when one is set. */
 void igDefaultInterfaceManager::windowMove(igWindow* source, int a, int b) {
     if (_windowMoveFunction) {
         _windowMoveFunction(source, a, b);
     }
 }
 
+/* Window resize event: calls the `_windowResizeFunction` callback when one is set. */
 void igDefaultInterfaceManager::windowResize(igWindow* source, int a, int b) {
     if (_windowResizeFunction) {
         _windowResizeFunction(source, a, b);
     }
 }
 
+/* Window close event: asks the `_windowCloseFunction` callback when one is set, and closes the
+   window unless it returned false. */
 void igDefaultInterfaceManager::windowClose(igWindow* source) {
     bool close = true;
     if (_windowCloseFunction) {
@@ -794,66 +926,85 @@ void igDefaultInterfaceManager::windowClose(igWindow* source) {
     }
 }
 
+/* Key press: calls the `_keyDownFunction` callback when one is set. */
 void igDefaultInterfaceManager::keyDown(igWindow* source, int a) {
     if (_keyDownFunction) {
         _keyDownFunction(source, a);
     }
 }
 
+/* Key release: calls the `_keyUpFunction` callback when one is set. */
 void igDefaultInterfaceManager::keyUp(igWindow* source, int a) {
     if (_keyUpFunction) {
         _keyUpFunction(source, a);
     }
 }
 
+/* A stick of a controller moved (stick 0 left, 1 right; x and y in -1..1): calls the
+   `_controllerJoystickMotionFunction` callback when one is set. */
 void igDefaultInterfaceManager::controllerJoystickMotion(igWindow* window, igController* controller, int stick, float x, float y) {
     if (_controllerJoystickMotionFunction) {
         _controllerJoystickMotionFunction(window, controller, stick, x, y);
     }
 }
 
+/* A controller button went down: calls the `_controllerButtonDownFunction` callback when one is
+   set. */
 void igDefaultInterfaceManager::controllerButtonDown(igWindow* window, igController* controller, int button) {
     if (_controllerButtonDownFunction) {
         _controllerButtonDownFunction(window, controller, button);
     }
 }
 
+/* A controller button came up: calls the `_controllerButtonUpFunction` callback when one is set. */
 void igDefaultInterfaceManager::controllerButtonUp(igWindow* window, igController* controller, int button) {
     if (_controllerButtonUpFunction) {
         _controllerButtonUpFunction(window, controller, button);
     }
 }
 
+/* The pressure of an analog button changed (0..1): calls the `_controllerButtonPressureFunction`
+   callback when one is set. */
 void igDefaultInterfaceManager::controllerButtonPressure(igWindow* window, igController* controller, int button, float pressure) {
     if (_controllerButtonPressureFunction) {
         _controllerButtonPressureFunction(window, controller, button, pressure);
     }
 }
 
+/* A controller was plugged in: calls the `_controllerConnectionFunction` callback when one is
+   set. */
 void igDefaultInterfaceManager::controllerConnection(igWindow* window, igController* controller) {
     if (_controllerConnectionFunction) {
         _controllerConnectionFunction(window, controller);
     }
 }
 
+/* A controller was pulled out: calls the `_controllerDisconnectionFunction` callback when one is
+   set. */
 void igDefaultInterfaceManager::controllerDisconnection(igWindow* window, igController* controller) {
     if (_controllerDisconnectionFunction) {
         _controllerDisconnectionFunction(window, controller);
     }
 }
 
+/* Slider event (no PS2 pad sends it): calls the `_controllerSliderFunction` callback when one is
+   set. */
 void igDefaultInterfaceManager::controllerSlider(igWindow* window, igController* controller, int a) {
     if (_controllerSliderFunction) {
         _controllerSliderFunction(window, controller, a);
     }
 }
 
+/* Point-of-view hat event (no PS2 pad sends it): calls the `_controllerPointOfViewFunction`
+   callback when one is set. */
 void igDefaultInterfaceManager::controllerPointOfView(igWindow* window, igController* controller, int a) {
     if (_controllerPointOfViewFunction) {
         _controllerPointOfViewFunction(window, controller, a);
     }
 }
 
+/* Updates every device in `_devices` (windows and controller managers), passing itself as the
+   manager that receives their events. */
 void igInterfaceManager::update() {
     int count = _devices->_count;
     for (int i = 0; i < count; i++) {
@@ -861,6 +1012,8 @@ void igInterfaceManager::update() {
     }
 }
 
+/* Clears the controller to its unplugged state: actuators, pressures, sticks and the old stick
+   bytes to zero, all buttons up (0xFFFF), not connected, phase SET_TYPE, analog and locked on. */
 void igPsx2Controller::resetState() {
     int i;
     for (i = 0; i < 6; i++) {
@@ -884,11 +1037,13 @@ void igPsx2Controller::resetState() {
     _analogState = true;
 }
 
+/* igObject's slot 0x28: runs igController's, then resets the pad state. */
 void igPsx2Controller::vfunc28() {
     igController::vfunc28();
     resetState();
 }
 
+/* igObject's slot 0x2C: closes the pad port, frees the DMA buffer, then runs igController's. */
 void igPsx2Controller::vfunc2C() {
     padPortClose(_port, _slot);
     if (_dmaBuffer) {
@@ -897,6 +1052,8 @@ void igPsx2Controller::vfunc2C() {
     igController::vfunc2C();
 }
 
+/* Slot 0x74: copies stick `index`'s position (-1..1) to x and y; leaves them alone for a stick
+   the pad does not have. */
 void igPsx2Controller::getJoystick(unsigned short index, float* x, float* y) {
     if (index < _joyCount) {
         *x = _x[index];
@@ -904,6 +1061,10 @@ void igPsx2Controller::getJoystick(unsigned short index, float* x, float* y) {
     }
 }
 
+/* Slot 0x54, run once a frame: steps the libpad set-up state machine (`_phase`: find the pad
+   type, set the analog mode, the actuators and pressure mode, each followed by a wait for the
+   request), then in GET_DATA reads the pad. Sends connection and disconnection events to the
+   manager, and goes back to SET_TYPE when the pad's type changes. */
 void igPsx2Controller::update(igInterfaceManager* manager) {
     int state = padGetState(_port, _slot);
     if (state == 0) {
@@ -1026,12 +1187,15 @@ void igPsx2Controller::update(igInterfaceManager* manager) {
     }
 }
 
+/* Asks for the analog mode to be switched on or off; update applies it from SET_TYPE. */
 void igPsx2Controller::setAnalogState(bool analog) {
     _reseting = true;
     _phase = SET_TYPE;
     _analogState = analog;
 }
 
+/* Writes whether the pad is in analog mode and returns true; returns false while a mode change is
+   under way. */
 bool igPsx2Controller::getAnalogState(bool* analog) {
     if (_reseting || _phase == WAIT_SET_ANALOG_SWITCH || !analog) {
         return false;
@@ -1040,6 +1204,8 @@ bool igPsx2Controller::getAnalogState(bool* analog) {
     return true;
 }
 
+/* Writes whether the analog mode is locked (the pad's mode button disabled) and returns true;
+   returns false while a mode change is under way. */
 bool igPsx2Controller::getLockState(bool* locked) {
     if (_reseting || _phase == WAIT_SET_ANALOG_SWITCH || !locked) {
         return false;
@@ -1048,6 +1214,8 @@ bool igPsx2Controller::getLockState(bool* locked) {
     return true;
 }
 
+/* Sets vibration motor `index` to a raw value and sends all six to the pad; returns success when
+   libpad took them. */
 igResult igPsx2Controller::setActuator(int index, unsigned char value) {
     _actuators[index] = value;
     if (padSetActDirect(_port, _slot, _actuators) == 1) {
@@ -1056,6 +1224,8 @@ igResult igPsx2Controller::setActuator(int index, unsigned char value) {
     return D_0042B278;
 }
 
+/* Slot 0x8C: sets vibration motor `index` (0..5) to a level from 0 to 1 and sends them to the
+   pad. */
 void igPsx2Controller::setActuatorLevel(int index, float level) {
     if (index >= 0 && index < 6) {
         _actuators[index] = level * 255.0f;
@@ -1063,6 +1233,8 @@ void igPsx2Controller::setActuatorLevel(int index, float level) {
     }
 }
 
+/* Returns the button (mapped when the controller is) whose pressure is at `index` in the pad's 12
+   pressure bytes. */
 int igPsx2Controller::getPressureButton(int index) {
     int button;
     switch (index) {
@@ -1106,6 +1278,8 @@ int igPsx2Controller::getPressureButton(int index) {
     return _isMapped ? getButtonMapping(button) : button;
 }
 
+/* The reverse of getPressureButton: returns the pressure byte of a button, or -1 for a button
+   without pressure. */
 int igPsx2Controller::getPressureIndex(int button) {
     switch (_isMapped ? findButtonMapping(button) : button) {
     case 5:
@@ -1149,6 +1323,9 @@ struct igPsx2PadData {
     unsigned char _unused[12];
 };
 
+/* Reads the pad with libpad and turns the changes since the last frame into the manager's events:
+   stick motion (analog types), button down and up for each changed bit, and pressure changes when
+   pressure mode is on (types 2, 4 and 6; type 1 sends buttons only, the others nothing). */
 #ifdef NON_MATCHING
 void igPsx2Controller::readPad(igInterfaceManager* manager) {
     unsigned char buffer[32];
@@ -1309,14 +1486,18 @@ void igPsx2ControllerManager::init(igWindow* window) {
     }
 }
 
+/* Slot 0x88: sets the window the controller's events are sent for. */
 void igPsx2Controller::setAttachedWindow(igWindow* window) {
     _attachedWindow = window;
 }
 
+/* Slot 0x7C: sets the controller's id (init gives port | slot << 1). */
 void igPsx2Controller::setId(unsigned short id) {
     _id = id;
 }
 
+/* Slot 0x5C: the most controllers there can be: 2 without a multitap, 8 with one on each port, 5
+   with one. */
 int igPsx2ControllerManager::getMaxControllers() {
     switch (_multitap) {
     case NONE:
@@ -1328,12 +1509,16 @@ int igPsx2ControllerManager::getMaxControllers() {
     }
 }
 
+/* igObject's slot 0x24: when this manager opened the pads, clears the flag so that the next init
+   opens them again. */
 void igPsx2ControllerManager::vfunc24() {
     if (_validControllerManager) {
         sControllersInitialised = false;
     }
 }
 
+/* Slot 0x60: forgets the render destination, the visual context and the name, and marks the
+   window closed. */
 void igPsx2Window::close() {
     _renderDestinationHandle = -1;
     _vc = NULL;
@@ -1341,6 +1526,7 @@ void igPsx2Window::close() {
     _open = false;
 }
 
+/* Slot 0x94: sets the visual context the window draws through; returns false for NULL. */
 bool igPsx2Window::setVisualContext(igVisualContext* vc) {
     if (vc) {
         _vc = vc;
@@ -1349,10 +1535,14 @@ bool igPsx2Window::setVisualContext(igVisualContext* vc) {
     return false;
 }
 
+/* Slot 0x5C: opens the window with its stored name and size. */
 bool igPsx2Window::open() {
     return open(_winName._string, _width, _height);
 }
 
+/* Slot 0x58: opens the window: names it ("Alchemy" without a name), makes a visual context when
+   it has none, makes or reuses the render destination of that size and reads the size back.
+   Returns false only when no visual context can be made. */
 bool igPsx2Window::open(const char* name, int width, int height) {
     if (!name) {
         _winName = "Alchemy";
@@ -1403,12 +1593,15 @@ bool igPsx2Window::open(const char* name, int width, int height) {
     return true;
 }
 
+/* Slot 0x64: renames the window, ignoring NULL and empty names. */
 void igPsx2Window::setName(const char* name) {
     if (name && *name) {
         _winName = name;
     }
 }
 
+/* Slot 0x80: stores the width, height and bit depth for the next open (the first argument is
+   unused); returns true. */
 bool igPsx2Window::vfunc80(int a, int width, int height, int bpp) {
     _width = width;
     _height = height;
@@ -1416,6 +1609,8 @@ bool igPsx2Window::vfunc80(int a, int width, int height, int bpp) {
     return true;
 }
 
+/* Slot 0x84: reads back what slot 0x80 stores; the flag is always true, and NULL pointers are
+   skipped. */
 void igPsx2Window::vfunc84(bool* a, int* width, int* height, int* bpp) {
     *a = true;
     if (width) {
@@ -1429,98 +1624,123 @@ void igPsx2Window::vfunc84(bool* a, int* width, int* height, int* bpp) {
     }
 }
 
+/* Slot 0x50: returns igPsx2Window's meta object. */
 igMetaObject* igPsx2Window::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x68: returns the window's name. */
 const char* igPsx2Window::getName() {
     return _winName._string;
 }
 
+/* Slot 0x6C: does nothing on the PS2. */
 void igPsx2Window::vfunc6C() {
 }
 
+/* Slot 0x70: the window is always at 0, 0. */
 void igPsx2Window::getPosition(int* x, int* y) {
     *x = 0;
     *y = 0;
 }
 
+/* Slot 0x74: does nothing on the PS2. */
 void igPsx2Window::vfunc74() {
 }
 
+/* Slot 0x78: returns 640 by 448, the PS2 screen. */
 void igPsx2Window::vfunc78(int* width, int* height) {
     *width = 640;
     *height = 448;
 }
 
+/* Slot 0x88: does nothing on the PS2. */
 void igPsx2Window::vfunc88() {
 }
 
+/* Slot 0x8C: returns true. */
 bool igPsx2Window::vfunc8C() {
     return true;
 }
 
+/* Slot 0x90: returns the window's visual context. */
 igVisualContext* igPsx2Window::getVisualContext() {
     return _vc;
 }
 
+/* Slot 0xA0: returns 0. */
 int igPsx2Window::vfuncA0() {
     return 0;
 }
 
+/* Slot 0x7C: returns 640 by 448, the same as slot 0x78. */
 void igPsx2Window::vfunc7C(int* width, int* height) {
     *width = 640;
     *height = 448;
 }
 
+/* Slot 0x98: not supported on the PS2; returns failure. */
 igResult igPsx2Window::vfunc98() {
     return D_0042B278;
 }
 
+/* Slot 0x9C: returns 0. */
 int igPsx2Window::vfunc9C() {
     return 0;
 }
 
+/* Slot 0x54: a PS2 window has no events to send, so this does nothing. */
 void igPsx2Window::update(igInterfaceManager* manager) {
 }
 
+/* Slot 0xA4: whether open has run since the last close. */
 bool igPsx2Window::isOpen() {
     return _open;
 }
 
+/* Slot 0x50: returns igPsx2ControllerManager's meta object. */
 igMetaObject* igPsx2ControllerManager::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igPsx2Controller's meta object. */
 igMetaObject* igPsx2Controller::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x58: returns `_buttonCount`. */
 int igPsx2Controller::getButtonCount() {
     return _buttonCount;
 }
 
+/* Slot 0x5C: sets `_buttonCount`. */
 void igPsx2Controller::setButtonCount(int count) {
     _buttonCount = count;
 }
 
+/* Slot 0x60: returns the number of sticks. */
 unsigned short igPsx2Controller::getJoystickCount() {
     return _joyCount;
 }
 
+/* Slot 0x64: sets the number of sticks. */
 void igPsx2Controller::setJoystickCount(unsigned short count) {
     _joyCount = count;
 }
 
+/* Slot 0x78: returns the controller's id. */
 unsigned short igPsx2Controller::getId() {
     return _id;
 }
 
+/* Slot 0x68: whether raw button bit `button` is held (libpad's bits are 0 while pressed). */
 bool igPsx2Controller::getButton(int button) {
     unsigned int state = _buttonState;
     return ((state >> button) & 1) == 0;
 }
 
+/* Slot 0x6C: the button's pressure from 0 to 1; for a button without pressure, 1 when held and 0
+   when not. */
 float igPsx2Controller::getButtonPressure(int button) {
     int index = getPressureIndex(button);
     if (index >= 0) {
@@ -1530,26 +1750,32 @@ float igPsx2Controller::getButtonPressure(int button) {
     return getButton(button) ? 1.0 : 0.0;
 }
 
+/* Slot 0x70: all buttons as one mask, a 1 bit for each held button. */
 unsigned short igPsx2Controller::getButtons() {
     return ~_buttonState;
 }
 
+/* Slot 0x80: whether a pad is plugged in and was found. */
 bool igPsx2Controller::isConnected() {
     return _connected;
 }
 
+/* Slot 0x84: returns the window the controller's events are sent for. */
 igWindow* igPsx2Controller::getAttachedWindow() {
     return _attachedWindow;
 }
 
+/* Slot 0x50: returns igInterfaceManager's meta object. */
 igMetaObject* igInterfaceManager::getMeta() {
     return _Meta;
 }
 
+/* Adds a device (a window or a controller manager) to the list that update runs. */
 void igInterfaceManager::addDevice(igEventProducer* device) {
     func_00161B00(_devices, device);
 }
 
+/* Releases every device in the list and empties it. */
 void igInterfaceManager::removeAllDevices() {
     igEventProducerList* list = _devices;
     int count = list->_count;
@@ -1567,34 +1793,42 @@ void igInterfaceManager::removeAllDevices() {
     list->_count = 0;
 }
 
+/* Slot 0x50: returns igDefaultInterfaceManager's meta object. */
 igMetaObject* igDefaultInterfaceManager::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igControllerManager's meta object. */
 igMetaObject* igControllerManager::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igController's meta object. */
 igMetaObject* igController::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igWindow's meta object. */
 igMetaObject* igWindow::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igControllerList's meta object. */
 igMetaObject* igControllerList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igNonRefCountedObjectStack's meta object. */
 igMetaObject* igNonRefCountedObjectStack::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igEventProducerList's meta object. */
 igMetaObject* igEventProducerList::getMeta() {
     return _Meta;
 }
 
+/* Slot 0x50: returns igEventProducer's meta object. */
 igMetaObject* igEventProducer::getMeta() {
     return _Meta;
 }
