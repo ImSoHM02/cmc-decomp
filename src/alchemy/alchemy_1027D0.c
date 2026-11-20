@@ -1,3 +1,10 @@
+/* Visual attributes (handbook 2.5): the render states of Alchemy's scene graph. Each state is an
+   igAttr object (alpha test, blending, culling, depth, fog, lights, material, matrices, textures,
+   viewport, geometry and so on) whose slot 0x58 applies it to a visual context and slot 0x60
+   reads the context's current state back into it. The file also holds the attribute lists, the
+   shared attribute pool that keeps one copy of each equal attribute, the default managers that
+   make an attribute class's default (from the visual context or plain), igTextureInfo (texture
+   names for the IGB writer) and the typed-list and igRef template instances these classes use. */
 #include "common.h"
 #include <math.h>
 /* tools/alchemy_twins.py: begin */
@@ -2257,7 +2264,8 @@ void func_00108430() {
     func_00113150();
 }
 
-/* igModelViewMatrixAttr's teardown hook: runs 0x1131F0, which drops the shared model-view matrix
+/* Queued on the ark core by igModelViewMatrixAttr's arkRegisterFields (0x15E080; when the core
+   runs that queue is not known): runs 0x1131F0, which drops the shared model-view matrix
    attribute. */
 void func_00108440() {
     func_001131F0();
@@ -4375,7 +4383,8 @@ void func_0010E2C0() {
     func_0010FC10();
 }
 
-/* igAttrPool's teardown hook: runs 0x10FBB0, which drops the shared attribute pool. */
+/* Queued on the ark core by igAttrPool's arkRegisterFields (0x15E080): runs 0x10FBB0, which drops
+   the shared attribute pool. */
 void func_0010E2D0() {
     func_0010FBB0();
 }
@@ -4699,12 +4708,12 @@ void igAlphaFunctionAttr::vfunc60(igVisualContext* context) {
     setRefValue(context->getAlphaVal());
 }
 
-/* Sets `_refValue`. */
+/* Stores `_refValue`; the next apply (slot 0x58) hands it to the visual context. */
 void igAlphaFunctionAttr::setRefValue(float refValue) {
     _refValue = refValue;
 }
 
-/* Sets `_func`. */
+/* Stores `_func`; the next apply (slot 0x58) hands it to the visual context. */
 void igAlphaFunctionAttr::setFunc(IG_GFX_ALPHA_FUNCTION func) {
     _func = func;
 }
@@ -4720,7 +4729,7 @@ void igAlphaStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getAlphaEnable());
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igAlphaStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -4729,7 +4738,7 @@ void igAlphaStateAttr::setEnabled(bool enabled) {
 void func_0010F290() {
 }
 
-/* Sets `_cachedUnitID`. */
+/* Slot 0x5C: stores the texture or matrix unit the attribute applies to (`_cachedUnitID`). */
 void igAttr::setCachedUnitID(short unitID) {
     _cachedUnitID = unitID;
 }
@@ -4909,12 +4918,12 @@ void igBlendFunctionAttr::vfunc60(igVisualContext* context) {
     }
 }
 
-/* Sets `_dst`. */
+/* Stores `_dst`; the next apply (slot 0x58) hands it to the visual context. */
 void igBlendFunctionAttr::setDst(IG_GFX_BLENDING_FUNCTION dst) {
     _dst = dst;
 }
 
-/* Sets `_src`. */
+/* Stores `_src`; the next apply (slot 0x58) hands it to the visual context. */
 void igBlendFunctionAttr::setSrc(IG_GFX_BLENDING_FUNCTION src) {
     _src = src;
 }
@@ -4982,7 +4991,7 @@ void igBlendStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getBlendingEnabled());
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igBlendStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -5035,7 +5044,7 @@ void igClippingStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getClippingEnable());
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igClippingStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -5099,12 +5108,12 @@ void igCullFaceAttr::vfunc60(igVisualContext* context) {
     setMode(context->getCullFaceMode());
 }
 
-/* Sets `_mode`. */
+/* Stores `_mode`; the next apply (slot 0x58) hands it to the visual context. */
 void igCullFaceAttr::setMode(IG_GFX_CULL_FACE_MODE mode) {
     _mode = mode;
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igCullFaceAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -5121,7 +5130,7 @@ void igDepthStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getDepthTestEnable());
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igDepthStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -5143,7 +5152,7 @@ void igDepthWriteStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getDepthWrite());
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igDepthWriteStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -5211,7 +5220,7 @@ void igFogStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getFogEnable());
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igFogStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -5224,7 +5233,7 @@ igRef<igAttr> igGenericAttrDefaultManager::vfunc58(igMetaObject* meta, int unitI
     return (igAttr*)object._ptr;
 }
 
-/* Sets `_indexArray`. */
+/* Stores the index array the geometry is drawn with (`_indexArray`). */
 void igGeometryAttr::setIndexArray(igIndexArray* indexArray) {
     _indexArray = indexArray;
 }
@@ -5788,7 +5797,7 @@ extern "C" bool func_00112170(igGeometrySetAttr* attr, igVisualContext* context)
     return ok;
 }
 
-/* Sets `_vc`. */
+/* Stores the visual context that holds the set's render list (`_vc`). */
 void igGeometrySetAttr::setVc(igVisualContext* vc) {
     _vc = vc;
 }
@@ -5984,7 +5993,7 @@ void igLightStateAttr::vfunc60(igVisualContext* context) {
     }
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igLightStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -6007,12 +6016,12 @@ void igLightingStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getLightingEnabled());
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igLightingStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
 
-/* Sets `_shininess`. */
+/* Stores `_shininess`; the next apply (slot 0x58) hands it to the visual context. */
 void igMaterialAttr::setShininess(float shininess) {
     _shininess = shininess;
 }
@@ -6114,7 +6123,7 @@ void igMatrixOptStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(func_001BD3B0(context));
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igMatrixOptStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -6150,12 +6159,12 @@ void igModelViewMatrixAttr::vfunc60(igVisualContext* context) {
     setM(m);
 }
 
-/* Sets `_m`. */
+/* Stores `_m`; the next apply (slot 0x58) hands it to the visual context. */
 void igModelViewMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
 
-/* Sets `_usageFlags`. */
+/* Stores the vertex array's usage flags (`_usageFlags`). */
 void igVertexArray::setUsageFlags(unsigned int arg) {
     _usageFlags = arg;
 }
@@ -6170,7 +6179,7 @@ void igMultiPassStateAttr::vfunc60(igVisualContext* context) {
     setNumPasses(((igPsx2VisualContext*)context)->_bMultiPassNum);
 }
 
-/* Sets `_numPasses`. */
+/* Stores `_numPasses`; the next apply (slot 0x58) hands it to the visual context. */
 void igMultiPassStateAttr::setNumPasses(int numPasses) {
     _numPasses = numPasses;
 }
@@ -6202,7 +6211,7 @@ void igPixelPipelineModeAttr::vfunc60(igVisualContext* context) {
     _pipelineMode = context->vfunc240();
 }
 
-/* Sets `_spriteSize`. */
+/* Stores the point-sprite size (`_spriteSize`). */
 void igPointSpriteExt::setSpriteSize(float arg) {
     _spriteSize = arg;
 }
@@ -6220,7 +6229,7 @@ void igProjectionMatrixAttr::vfunc60(igVisualContext* context) {
     setM(m);
 }
 
-/* Sets `_m`. */
+/* Stores `_m`; the next apply (slot 0x58) hands it to the visual context. */
 void igProjectionMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
@@ -6271,12 +6280,12 @@ void igShadeModelAttr::vfunc60(igVisualContext* context) {
     setMode(context->getShadingMode());
 }
 
-/* Sets `_mode`. */
+/* Stores `_mode`; the next apply (slot 0x58) hands it to the visual context. */
 void igShadeModelAttr::setMode(IG_GFX_SHADING_MODE mode) {
     _mode = mode;
 }
 
-/* Sets `_spriteSizeSpace`. */
+/* Stores the space the point-sprite size is measured in (`_spriteSizeSpace`). */
 void igPointSpriteExt::setSpriteSizeSpace(IG_GFX_SPRITE_SIZE_SPACE arg) {
     _spriteSizeSpace = arg;
 }
@@ -6299,12 +6308,12 @@ void igStencilFunctionAttr::vfunc60(igVisualContext* context) {
     setFunc(context->getStencilFunc());
 }
 
-/* Sets `_func`. */
+/* Stores `_func`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilFunctionAttr::setFunc(IG_GFX_STENCIL_FUNCTION func) {
     _func = func;
 }
 
-/* Sets `_refVal`. */
+/* Stores `_refVal`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilFunctionAttr::setRefVal(unsigned int refVal) {
     _refVal = refVal;
 }
@@ -6320,7 +6329,7 @@ void igStencilStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->vfunc274());
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -6813,7 +6822,7 @@ void igTextureMatrixAttr::vfunc60(igVisualContext* context) {
     _isProjective = func_001C4FA0(context, _unitID);
 }
 
-/* Sets `_m`. */
+/* Stores `_m`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
@@ -6853,7 +6862,7 @@ void igTextureMatrixStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->vfunc33C(_unitID));
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureMatrixStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -6893,7 +6902,7 @@ void igTextureStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->vfunc1CC(_unitID));
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -6981,7 +6990,7 @@ void igVertexBlendMatrixAttr::vfunc60(igVisualContext* context) {
     setM(m);
 }
 
-/* Sets `_m`. */
+/* Stores `_m`; the next apply (slot 0x58) hands it to the visual context. */
 void igVertexBlendMatrixAttr::setM(const igMatrix44f& m) {
     _m = m;
 }
@@ -7068,7 +7077,7 @@ void igVertexBlendStateAttr::vfunc60(igVisualContext* context) {
     setEnabled(context->getVertexBlendingEnabled());
 }
 
-/* Sets `_enabled`. */
+/* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
 void igVertexBlendStateAttr::setEnabled(bool enabled) {
     _enabled = enabled;
 }
@@ -7177,7 +7186,7 @@ igMetaObject* igTextureUnloadAttr::getMeta() {
     return _Meta;
 }
 
-/* Sets `_texture`. */
+/* Stores `_texture`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureUnloadAttr::setTexture(igTextureAttr* texture) {
     _texture = texture;
 }
@@ -7207,7 +7216,7 @@ igTextureFunctionAttr::TEXTURE_STAGE_TYPE igTextureFunctionAttr::getType() {
     return _type;
 }
 
-/* Sets `_functionType`. */
+/* Stores `_functionType`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureFunctionAttr::setFunctionType(TEXTURE_FUNCTION_TYPE arg) {
     _functionType = arg;
 }
@@ -7222,22 +7231,22 @@ igMetaObject* igTextureCubeAttr::getMeta() {
     return _Meta;
 }
 
-/* Sets `_magFilter`. */
+/* Stores `_magFilter`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureAttr::setMagFilter(IG_GFX_TEXTURE_FILTER arg) {
     _magFilter = arg;
 }
 
-/* Sets `_minFilter`. */
+/* Stores `_minFilter`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureAttr::setMinFilter(IG_GFX_TEXTURE_FILTER arg) {
     _minFilter = arg;
 }
 
-/* Sets `_wrapS`. */
+/* Stores `_wrapS`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureAttr::setWrapS(IG_GFX_TEXTURE_WRAP arg) {
     _wrapS = arg;
 }
 
-/* Sets `_wrapT`. */
+/* Stores `_wrapT`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureAttr::setWrapT(IG_GFX_TEXTURE_WRAP arg) {
     _wrapT = arg;
 }
@@ -7252,12 +7261,12 @@ igMetaObject* igTextureCoordSourceAttr::getMeta() {
     return _Meta;
 }
 
-/* Sets `_mode`. */
+/* Stores `_mode`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureCoordSourceAttr::setMode(IG_GFX_TEXTURE_COORD_SOURCE mode) {
     _mode = mode;
 }
 
-/* Sets `_texCoordIndex`. */
+/* Stores `_texCoordIndex`; the next apply (slot 0x58) hands it to the visual context. */
 void igTextureCoordSourceAttr::setTexCoordIndex(int arg) {
     _texCoordIndex = arg;
 }
@@ -7282,7 +7291,7 @@ igMetaObject* igTexGenMatrixAttr::getMeta() {
     return _Meta;
 }
 
-/* Sets `m`. */
+/* Stores `m`; the next apply (slot 0x58) hands it to the visual context. */
 void igTexGenMatrixAttr::setM(const igMatrix44f& matrix) {
     m = matrix;
 }
@@ -7318,12 +7327,12 @@ void igStencilFunctionAttr::vfunc88(IG_GFX_STENCIL_OPERATION* stenFailOp, IG_GFX
     *stenPassZFailOp = _stenPassZFailOp;
 }
 
-/* Sets `_readMask`. */
+/* Stores `_readMask`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilFunctionAttr::setReadMask(unsigned int arg) {
     _readMask = arg;
 }
 
-/* Sets `_writeMask`. */
+/* Stores `_writeMask`; the next apply (slot 0x58) hands it to the visual context. */
 void igStencilFunctionAttr::setWriteMask(unsigned int arg) {
     _writeMask = arg;
 }
