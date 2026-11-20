@@ -30,7 +30,9 @@ typedef struct SndSong {
     /* 0x0A */ s16 target;
     /* 0x0C */ u16 unk0C;
     /* 0x0E */ u16 status;
-    /* 0x10 */ char pad10[7];
+    /* 0x10 */ char pad10[2];
+    /* 0x12 */ s8 buffer; /* which half of the stream buffer (0x8000 bytes each) */
+    /* 0x13 */ char pad13[4];
     /* 0x17 */ u8 voiceL;
     /* 0x18 */ u8 voiceR;
     /* 0x19 */ u8 core;
@@ -39,7 +41,10 @@ typedef struct SndSong {
     /* 0x20 */ s32 unk20;
     /* 0x24 */ s32 unk24;
     /* 0x28 */ void *heap[4];
-    /* 0x38 */ char pad38[0x14];
+    /* 0x38 */ u8 *stream; /* SPU2 stream buffer base */
+    /* 0x3C */ __int128 *src; /* next 32 source bytes (left and right 16-byte ADPCM blocks) */
+    /* 0x40 */ s32 left; /* source bytes left */
+    /* 0x44 */ char pad44[8];
 } SndSong;
 
 /* The driver song g_snd_driver_song (0x18 bytes; the same layout as SndSong's first fields). */
@@ -148,7 +153,7 @@ s32 sceSdRemote(s32 arg, s32 command, ...);
 void *SifAllocIopHeap(s32 size);
 s32 func_00289DA8(void *p);
 
-s32 func_002FD1B0(void); s32 snd_voice_song_fill(void); s32 func_002FD830(void);
+s32 func_002FD1B0(void); s32 snd_voice_song_fill(SndSong *song); s32 func_002FD830(void);
 
 s32 snd_init(void);   
 

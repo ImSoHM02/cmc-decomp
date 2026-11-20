@@ -1235,7 +1235,7 @@ extern "C" void app_register_classes(void) {
 extern "C" void card_init(void);
 extern "C" void pads_hold_controllers(void *obj, void *object);
 extern "C" void anim_init(void);
-extern "C" void game_systems_create(void);
+extern "C" s32 game_systems_create(void);
 extern "C" s32 snd_init(void);
 extern "C" void script_start(s32 which);
 extern "C" void board_marker_reset(void);
