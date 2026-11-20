@@ -181,3 +181,4 @@ No callers and no table lists it (unused, or reached through a computed address)
 Other sections that name its functions (most functions first):
 
 - [8. Cameras](../game-engine.md#8-cameras): 11 functions
+- [10.2 2D animations](../game-engine.md#102-2d-animations): 1 function

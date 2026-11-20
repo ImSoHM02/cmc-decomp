@@ -64,7 +64,7 @@ extern "C" {
 extern UnkMenuFlags D_00505222;
 extern UnkBits8 D_00505221;
 extern u8 D_00505386;
-extern char D_00505380[];
+extern char g_side_sub_script[];
 extern u8 D_005051C4;
 extern Chance g_chance[2];
 extern u8 D_004933B0[];
@@ -105,7 +105,7 @@ void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list *
 void func_00378090(UnkActor *actor);
 void battle_side_setup_list(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
 s32 script_op_side_sync_menu(void);
-s32 script_op_4171B0_9(void);
+s32 script_op_turn_timer_reset(void);
 s32 script_op_actor_menu_skip_flagged(void);
 s32 script_op_attack_set_result_flags(void);
 s32 script_op_battle_screen(void);
@@ -124,8 +124,8 @@ s32 fogset_attach_node(s32 *ref, s32 arg);
 s32 fogset_detach_node(s32 *ref);
 s32 func_003795D0(void);
 s32 script_op_nop_4171B0_0(void);
-s32 script_op_4171B0_1(void);
-s32 script_op_4171B0_2(void);
+s32 script_op_side_start_script(void);
+s32 script_op_side_wait_script(void);
 s32 script_op_4171B0_3(void);
 s32 script_op_4171B0_5(void);
 s32 script_op_4171B0_6(void);
@@ -146,8 +146,8 @@ s32 script_op_stage_entry_jump(void);
 s32 script_op_stage_entry_jump_if_flag(void);
 s32 script_op_stage_entry_set(void);
 s32 script_op_stage_page_jump(void);
-s32 script_op_4174A0_14(void);
-s32 script_op_4174A0_15(void);
+s32 script_op_shuffle_page_next(void);
+s32 script_op_shuffle_page_set(void);
 }
 
 /* Per-frame actor step (from actors_update): when the actor has a target cell (unk124) other
@@ -355,23 +355,23 @@ s32 script_op_nop_4171B0_0(void) {
     return 0x81;
 }
 
-/* Unless flag 0x42D is set or game flags 0x445.. read 2, calls battle_side_start_script on D_00505380
+/* Unless flag 0x42D is set or game flags 0x445.. read 2, calls battle_side_start_script on g_side_sub_script
  * with the two operand bytes. Returns 0x81. */
-s32 script_op_4171B0_1(void) {
+s32 script_op_side_start_script(void) {
     if (flag_test(0x42D) != 0 || (flag_get_number(0x445, 2) & 0xFFFF) == 2) {
         g_script_data.pos += 2;
         return 0x81;
     } else {
         u8 *op = g_script_data.code + g_script_data.pos;
-        battle_side_start_script(D_00505380, op[0], op[1]);
+        battle_side_start_script(g_side_sub_script, op[0], op[1]);
         g_script_data.pos += 2;
         return 0x81;
     }
 }
 
-/* Waits (0x80) while the sub-script slot D_00505380 that script_op_4171B0_1 starts is active
+/* Waits (0x80) while the sub-script slot g_side_sub_script that script_op_side_start_script starts is active
  * (D_00505386 is its byte 0x06, UnkSubScript.active in game_39B9F0), then returns 0x81. */
-s32 script_op_4171B0_2(void) {
+s32 script_op_side_wait_script(void) {
     return D_00505386 != 0 ? 0x80 : 0x81;
 }
 
@@ -479,7 +479,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_8);
  * their done bit (bit 1 of 0x1C): op[0] 0 for player 0 only, also setting its bit 0; any other
  * operand for both players, clearing bit 0. What bit 0 does is not known yet. */
 #ifdef NON_MATCHING
-s32 script_op_4171B0_9(void) {
+s32 script_op_turn_timer_reset(void) {
     switch (g_script_data.code[g_script_data.pos]) {
     case 0:
         g_battle_state.players[0].bits1C.bit0 = 1;
@@ -500,7 +500,7 @@ s32 script_op_4171B0_9(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_turn_timer_reset);
 #endif
 
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_10);
@@ -831,13 +831,13 @@ s32 script_op_ring_choice(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_ring_choice);
 #endif
 
-extern "C" s32 script_op_417480_3(void);
+extern "C" s32 script_op_side1_choice(void);
 #ifdef NON_MATCHING
 /* Script opcode (steps in g_script_data.step): a five-way choice on the second side's cursor
  * (unk0A, mirrored in base). Right (0x10) and left (0x41) move it with wrap-around and a sound,
  * 0x2000 picks entry 5, 0x4008 confirms; then a jump through the table of 16-bit offsets after
  * the opcode, indexed by the cursor. */
-s32 script_op_417480_3(void) {
+s32 script_op_side1_choice(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = g_battle_mgr->sides[1]->unk0A;
 
@@ -889,7 +889,7 @@ s32 script_op_417480_3(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_3);
+INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_side1_choice);
 #endif
 
 /* The pad state g_pad points to (view of game_2DF9B0's): pressed buttons at 0x102. */
@@ -1276,13 +1276,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_shuffle_init);
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_13);
 
 /* Adds one to D_005051C4 (the page script_op_menu_cursor_frames draws). */
-s32 script_op_4174A0_14(void) {
+s32 script_op_shuffle_page_next(void) {
     D_005051C4 += 1;
     return 1;
 }
 
 /* Sets D_005051C4 to the operand. */
-s32 script_op_4174A0_15(void) {
+s32 script_op_shuffle_page_set(void) {
     D_005051C4 = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;

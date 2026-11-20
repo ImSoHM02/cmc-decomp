@@ -820,7 +820,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_set_clip);
 /* Multi-step (loadState): starts the stage clips of a list (stage_start_clip_data) and returns -1 while one is
  * loading (entry `arg3` of the list, or entries 0-15 when it is negative); then puts each clip's animations in the
  * free clip slots of the current node's animation from slot `arg0` on and returns how many slots it filled (0 for a
- * slot out of 0..15). Read from the m2c draft only (caller script_op_415300_6). */
+ * slot out of 0..15). Read from the m2c draft only (caller script_op_cam_load_clips). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_load_clips);
 
 #ifdef NON_MATCHING

@@ -733,16 +733,16 @@ extern "C" void battle_obj_remove(BattleMgr *mgr, s32 n) {
 }
 
 /* The manager's per-frame update (game_systems_update): unless flags bit 0 is set, calls
- * func_0039FF70(D_00505380) when D_00505386 is set, updates the 64 objects, the message windows
+ * func_0039FF70(g_side_sub_script) when D_00505386 is set, updates the 64 objects, the message windows
  * and battle_mgr_update_turn. */
 extern "C" void battle_mgr_update(BattleMgr *mgr) {
-    extern u8 D_00505380[];
+    extern u8 g_side_sub_script[];
     extern u8 D_00505386;
     s32 i;
 
     if (!(mgr->flags & 1)) {
         if (D_00505386 != 0) {
-            func_0039FF70(D_00505380);
+            func_0039FF70(g_side_sub_script);
         }
         for (i = 0; i < 64; i++) {
             if (mgr->objs[(u8)i] != NULL) {

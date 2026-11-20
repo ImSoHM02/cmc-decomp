@@ -168,7 +168,7 @@ game/game_3654B0	cam_anim_start	compiler	20	178
 game/game_378090	func_00378090	sched		179
 game/game_378090	battle_side_set_color	colour		180
 game/game_378090	script_op_4171B0_5	compiler	24	181
-game/game_378090	script_op_4171B0_9	compiler	24	182
+game/game_378090	script_op_turn_timer_reset	compiler	24	182
 game/game_378090	script_op_actor_menu_skip_flagged	struct		183
 game/game_378090	script_op_attack_set_result_flags	compiler	9	184
 game/game_378090	script_op_battle_screen	struct		185
@@ -510,11 +510,11 @@ game/game_2CB350	script_op_board_slots_move	compiler	9	521
 game/game_2CB350	script_op_board_slot_add_cells	type		522
 game/game_2CB350	script_op_actor_add	type		523
 game/game_2CB350	script_op_actor_state	colour		524
-game/game_2BB7A0	script_op_anim2d_start,script_op_415250_3,script_op_anim2d_enable,script_op_anim2d_set_speed,script_op_4152E0_0	colour		525
-game/game_2BB7A0	script_op_415300_4,script_op_415300_5	compiler	23	526
+game/game_2BB7A0	script_op_anim2d_start,script_op_anim2d_wait_end,script_op_anim2d_enable,script_op_anim2d_set_speed,script_op_4152E0_0	colour		525
+game/game_2BB7A0	script_op_cam_wait_anim,script_op_415300_5	compiler	23	526
 game/game_2BB7A0	script_op_anim2d_move_to_actor,script_op_anim2d_fade_color	compiler	7	527
 game/game_2BB7A0	script_op_anim2d_borrow_object	stack		528
-game/game_2BB7A0	script_op_415300_2,script_op_415300_11,script_op_415300_15	compiler	8	529
+game/game_2BB7A0	script_op_cam_board_view,script_op_cam_move_target,script_op_cam_move_to_focus	compiler	8	529
 game/game_3AC190	script_op_hit_area_jump_value,script_op_hit_area_mask_actors,script_op_exp_jump_if_none,script_op_exp_jump_if_below_100	slot		530
 game/game_3AC190	script_op_panel_call,script_op_hit_area_delete,script_op_424610_9,script_op_selected_hit	sched		531
 game/game_34A070	func_00351DC0	sched		532
@@ -733,7 +733,7 @@ game/game_2C3500	script_op_markers_load	sched		744
 game/game_36EB00	anim2d_key_run_res,anim2d_key_run_sub	struct		745
 alchemy/alchemy_1169E0	vfunc60__17igCallStackTracerFUiPcPci,vfunc64__17igCallStackTracerFUiPciPiPciPi,getMeta__12igMemoryFileFv,getMeta__6igFileFv	unknown		746
 game/game_39B9F0	battle_player_timer_update	slot		747
-game/game_378090	script_op_417480_3	struct		748
+game/game_378090	script_op_side1_choice	struct		748
 game/game_385700	script_op_slot_put_part	struct		749
 game/game_385700	script_op_jump_if_one_card_left	colour		750
 alchemy/alchemy_1DDC30	func_00232410	struct		751

@@ -81,7 +81,7 @@ equiv  game/game_2CB350:script_op_actor_set_alpha  97c43f5c5016  2026-11-08  kno
 equiv  game/game_2BB7A0:script_op_anim2d_fade_color  9b149f0111b0  2026-11-08  known difference 20: the game zero-extends the alpha byte with dsll32/dsrl32 0, a no-op on a lbu value (game20)
 equiv  game/game_3B1960:script_op_money_add_reward  806eee934019  2026-11-08  x > 99999 written x < 100000 unsigned: same test; the game keeps 99999 in a register (game21)
 behav  game/game_3B1960:script_op_money_add_reward  feb417f35c55  2026-11-08  x > 99999 written x < 100000 unsigned: same test; the game keeps 99999 in a register (game21)
-equiv  game/game_2BB7A0:script_op_415300_15  0167b032dfed  2026-11-08  same value: the game reads 0.5f from the pool word D_004153E0 into f1, ours lui/mtc1; literal by ruling (game20), 2.3 has no pool for it (game20b)
+equiv  game/game_2BB7A0:script_op_cam_move_to_focus  0167b032dfed  2026-11-08  same value: the game reads 0.5f from the pool word D_004153E0 into f1, ours lui/mtc1; literal by ruling (game20), 2.3 has no pool for it (game20b)
 equiv  game/game_34A070:textbuf_put_digits5  84ac646b40e2 2026-11-08 clamp written 0x1869F < value in the game, value < 0x186A0 with the arms swapped in ours; digit buffer at another stack offset; same stores (game22) (cpatch8b)
 behav  game/game_34A070:textbuf_put_digits5  47a114714d8b 2026-11-08 same clamp as the equiv line: a1 lt 0x186A0 with swapped arms against 0x1869F lt a1 (game22) (cpatch8b)
 equiv  game/game_353BD0:script_op_target_stat_diff  1b821fa518db 2026-11-08 g_card_data[id].unk11: our address folds +0x11 into the symbol, the game adds it in the load; the same byte (game22)

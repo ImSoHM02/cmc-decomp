@@ -41,18 +41,18 @@ void layer2d_text_attach(s32 index, u8 *text);
 void layer2d_text_remove(s32 index);
 /* Handlers of the next unit (game_2BB7A0) in script_op_anim2d's table. */
 s32 script_op_anim2d_start(void);
-s32 script_op_415250_3(void);
+s32 script_op_anim2d_wait_end(void);
 s32 script_op_anim2d_enable(void);
 s32 script_op_nop_415250_5(void);
 s32 script_op_nop_415250_6(void);
 s32 script_op_nop_415250_7(void);
-s32 script_op_415250_8(void);
+s32 script_op_anim2d_set_flags(void);
 s32 script_op_anim2d_move(void);
 s32 script_op_anim2d_scale(void);
 s32 script_op_anim2d_rotate(void);
-s32 script_op_415250_12(void);
-s32 script_op_415250_13(void);
-s32 script_op_415250_14(void);
+s32 script_op_anim2d_set_origin(void);
+s32 script_op_anim2d_set_sort_key(void);
+s32 script_op_anim2d_set_layer(void);
 s32 script_op_anim2d_move_to_actor(void);
 s32 script_op_anim2d_set_parent(void);
 s32 script_op_anim2d_clear_parent(void);
@@ -65,8 +65,8 @@ s32 script_op_nop_415250_23(void);
 s32 script_op_anim2d_set_var(void);
 s32 script_op_anim2d_test_var_jump(void);
 s32 script_op_anim2d_wait_var(void);
-s32 script_op_415250_27(void);
-s32 script_op_415250_28(void);
+s32 script_op_wait_file_queue_alloc(void);
+s32 script_op_wait_file_queue_free(void);
 s32 script_op_anim2d_borrow_object(void);
 s32 script_op_nop_415250_30(void);
 s32 script_op_nop_415250_31(void);
@@ -1121,14 +1121,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_movie_play);
  * D_00415250 (handlers in this unit and game_2BB7A0). */
 s32 script_op_anim2d(void) {
     s32 (*steps[35])(void) = {
-        script_op_anim2d_load, script_op_anim2d_free, script_op_anim2d_start, script_op_415250_3,
+        script_op_anim2d_load, script_op_anim2d_free, script_op_anim2d_start, script_op_anim2d_wait_end,
         script_op_anim2d_enable, script_op_nop_415250_5, script_op_nop_415250_6, script_op_nop_415250_7,
-        script_op_415250_8, script_op_anim2d_move, script_op_anim2d_scale, script_op_anim2d_rotate,
-        script_op_415250_12, script_op_415250_13, script_op_415250_14, script_op_anim2d_move_to_actor,
+        script_op_anim2d_set_flags, script_op_anim2d_move, script_op_anim2d_scale, script_op_anim2d_rotate,
+        script_op_anim2d_set_origin, script_op_anim2d_set_sort_key, script_op_anim2d_set_layer, script_op_anim2d_move_to_actor,
         script_op_anim2d_set_parent, script_op_anim2d_clear_parent, script_op_nop_415250_18, script_op_415250_19,
         script_op_anim2d_set_speed, script_op_anim2d_fade_color, script_op_415250_22, script_op_nop_415250_23,
-        script_op_anim2d_set_var, script_op_anim2d_test_var_jump, script_op_anim2d_wait_var, script_op_415250_27,
-        script_op_415250_28, script_op_anim2d_borrow_object, script_op_nop_415250_30, script_op_nop_415250_31,
+        script_op_anim2d_set_var, script_op_anim2d_test_var_jump, script_op_anim2d_wait_var, script_op_wait_file_queue_alloc,
+        script_op_wait_file_queue_free, script_op_anim2d_borrow_object, script_op_nop_415250_30, script_op_nop_415250_31,
         script_op_anim2d_exists_jump, script_op_anim2d_test_time_jump, script_op_anim2d_wait_time,
     };
     return steps[g_script_data.args[0]]();

@@ -72,22 +72,22 @@ void cam_anim_clear_clips(s8 arg);
 void cam_anim_play(u8 arg0, s16 arg1, u8 arg2);
 void cam_anim_start(u8 arg);
 void camera_set_state(u8 mode, s32 arg);
-s32 script_op_anim2d_start(void); s32 script_op_415250_3(void); s32 script_op_anim2d_enable(void); s32 script_op_nop_415250_5(void);
-s32 script_op_nop_415250_6(void); s32 script_op_nop_415250_7(void); s32 script_op_415250_8(void); s32 script_op_anim2d_move(void);
-s32 script_op_anim2d_scale(void); s32 script_op_anim2d_rotate(void); s32 script_op_415250_12(void); s32 script_op_415250_13(void);
-s32 script_op_415250_14(void); s32 script_op_anim2d_move_to_actor(void); s32 script_op_anim2d_set_parent(void); s32 script_op_anim2d_clear_parent(void);
+s32 script_op_anim2d_start(void); s32 script_op_anim2d_wait_end(void); s32 script_op_anim2d_enable(void); s32 script_op_nop_415250_5(void);
+s32 script_op_nop_415250_6(void); s32 script_op_nop_415250_7(void); s32 script_op_anim2d_set_flags(void); s32 script_op_anim2d_move(void);
+s32 script_op_anim2d_scale(void); s32 script_op_anim2d_rotate(void); s32 script_op_anim2d_set_origin(void); s32 script_op_anim2d_set_sort_key(void);
+s32 script_op_anim2d_set_layer(void); s32 script_op_anim2d_move_to_actor(void); s32 script_op_anim2d_set_parent(void); s32 script_op_anim2d_clear_parent(void);
 s32 script_op_nop_415250_18(void); s32 script_op_415250_19(void); s32 script_op_anim2d_set_speed(void); s32 script_op_anim2d_fade_color(void);
 s32 script_op_415250_22(void); s32 script_op_nop_415250_23(void); s32 script_op_anim2d_set_var(void); s32 script_op_anim2d_test_var_jump(void);
-s32 script_op_anim2d_wait_var(void); s32 script_op_415250_27(void); s32 script_op_415250_28(void); s32 script_op_anim2d_borrow_object(void);
+s32 script_op_anim2d_wait_var(void); s32 script_op_wait_file_queue_alloc(void); s32 script_op_wait_file_queue_free(void); s32 script_op_anim2d_borrow_object(void);
 s32 script_op_nop_415250_30(void); s32 script_op_nop_415250_31(void); s32 script_op_anim2d_exists_jump(void); s32 script_op_anim2d_test_time_jump(void);
 s32 script_op_anim2d_wait_time(void); s32 func_002BD3B0(void); s32 script_op_4152E0_0(void); s32 script_op_4152E0_1(void);
 s32 script_op_4152E0_2(void); s32 script_op_4152E0_3(void); s32 func_002BE190(void); s32 script_op_nop_4152F0_0(void);
 s32 script_op_nop_4152F0_1(void); s32 script_op_nop_4152F0_2(void); s32 script_op_nop_4152F0_3(void); s32 script_op_camera(void);
-s32 script_op_415300_0(void); s32 script_op_nop_415300_1(void); s32 script_op_415300_2(void); s32 script_op_nop_415300_3(void);
-s32 script_op_415300_4(void); s32 script_op_415300_5(void); s32 script_op_415300_6(void); s32 script_op_415300_7(void);
-s32 script_op_415300_8(void); s32 script_op_415300_9(void); s32 script_op_415300_10(void); s32 script_op_415300_11(void);
-s32 script_op_415300_12(void); s32 script_op_415300_13(void); s32 script_op_nop_415300_14(void); s32 script_op_415300_15(void);
-s32 script_op_415300_16(void); s32 script_op_415300_17(void); s32 script_op_nop_415300_18(void); s32 script_op_cam_save(void);
+s32 script_op_cam_set_state(void); s32 script_op_nop_415300_1(void); s32 script_op_cam_board_view(void); s32 script_op_nop_415300_3(void);
+s32 script_op_cam_wait_anim(void); s32 script_op_415300_5(void); s32 script_op_cam_load_clips(void); s32 script_op_cam_anim_start(void);
+s32 script_op_415300_8(void); s32 script_op_cam_restore_state(void); s32 script_op_cam_anim_clear_clips(void); s32 script_op_cam_move_target(void);
+s32 script_op_nop_415300_12(void); s32 script_op_415300_13(void); s32 script_op_nop_415300_14(void); s32 script_op_cam_move_to_focus(void);
+s32 script_op_415300_16(void); s32 script_op_cam_anim_play(void); s32 script_op_nop_415300_18(void); s32 script_op_cam_save(void);
 
 }
 
@@ -114,7 +114,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_start);
 /* Waits (0x80) while animation op[0] is active (flags bit 0) and its data position (0xF4) is not
  * 0, so until it has played to its end; anim2d_start treats position 0 as stopped. */
 #ifdef NON_MATCHING
-s32 script_op_415250_3(void) {
+s32 script_op_anim2d_wait_end(void) {
     u8 index = g_script_data.code[g_script_data.pos];
     Anim2D *item = g_anim2d->items[index];
     if (g_anim2d->items[index] != NULL ? true : false) {
@@ -126,7 +126,7 @@ s32 script_op_415250_3(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415250_3);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_anim2d_wait_end);
 #endif
 
 /* Sets (op[1] != 0) or clears flag 2 of animation op[0] through func_00373860. */
@@ -159,7 +159,7 @@ s32 script_op_nop_415250_7(void) {
 
 /* Changes the flag word of animation op[0] through anim2d_set_flags: bits op[1..2] in the high
  * half, mode op[3] (set, clear or replace). */
-s32 script_op_415250_8(void) {
+s32 script_op_anim2d_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     anim2d_set_flags(g_anim2d->items[op[0]], (u16)(op[1] | (op[2] << 8)) << 16, (s8)op[3]);
     g_script_data.pos += 4;
@@ -224,7 +224,7 @@ s32 script_op_anim2d_rotate(void) {
 
 /* Moves the animation's inner transform (0x60) to minus the point op[1..2], op[3..4] at once, so
  * that point of the content sits at the animation's position. */
-s32 script_op_415250_12(void) {
+s32 script_op_anim2d_set_origin(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 b = (s16)(u16)(op[3] | (op[4] << 8));
     Anim2D *item = g_anim2d->items[op[0]];
@@ -235,7 +235,7 @@ s32 script_op_415250_12(void) {
 }
 
 /* Sets the sort key of animation op[0] to op[1] (anim2d_set_sort_key). */
-s32 script_op_415250_13(void) {
+s32 script_op_anim2d_set_sort_key(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     anim2d_set_sort_key(g_anim2d->items[op[0]], op[1]);
     g_script_data.pos += 2;
@@ -243,7 +243,7 @@ s32 script_op_415250_13(void) {
 }
 
 /* Sets the scene list animation op[0] is drawn in to op[1] (anim2d_set_layer). */
-s32 script_op_415250_14(void) {
+s32 script_op_anim2d_set_layer(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     anim2d_set_layer(g_anim2d->items[op[0]], op[1]);
     g_script_data.pos += 2;
@@ -491,12 +491,12 @@ s32 script_op_anim2d_wait_var(void) {
 
 /* Waits (0x80) until func_00377660 reports that file_queue_alloc_buffer(g_file_queue, 0x600000, 0)
  * succeeds. */
-s32 script_op_415250_27(void) {
+s32 script_op_wait_file_queue_alloc(void) {
     return func_00377660(g_anim2d) != 0 ? 1 : 0x80;
 }
 
 /* Waits (0x80) until func_00377690 has shut g_file_queue down (file_queue_free). */
-s32 script_op_415250_28(void) {
+s32 script_op_wait_file_queue_free(void) {
     return func_00377690(g_anim2d) != 0 ? 1 : 0x80;
 }
 
@@ -703,7 +703,7 @@ s32 script_op_camera(void) {
 
 /* Sets camera state op[0] (camera_set_state; state 6 takes one more operand byte as its argument)
  * and, when op[1] is not 0, also stores it as the board's camera mode. */
-s32 script_op_415300_0(void) {
+s32 script_op_cam_set_state(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 mode = op[0];
     s32 on = op[1];
@@ -733,7 +733,7 @@ s32 script_op_nop_415300_1(void) {
  * board flag 0 is set), pitch 40 degrees at distance 90 (state 11) when the board's next mode is
  * 11, else 50 degrees at distance 150 (state 12). */
 #ifdef NON_MATCHING
-s32 script_op_415300_2(void) {
+s32 script_op_cam_board_view(void) {
     UnkLayerVec4 angles;
     UnkLayerVec4 angles2;
     UnkLayerVec4 pos;
@@ -772,7 +772,7 @@ s32 script_op_415300_2(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_2);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_cam_board_view);
 #endif
 
 s32 script_op_nop_415300_3(void) {
@@ -782,7 +782,7 @@ s32 script_op_nop_415300_3(void) {
 
 /* Waits (0x80) until the current camera node's animation is done (cam_anim_is_done), keeping the
  * node that was current at the first step selected. */
-s32 script_op_415300_4(void) {
+s32 script_op_cam_wait_anim(void) {
     if ((s32)g_script_data.step <= 0) {
         g_script_data.regs[0].w = g_camera_nodes->current;
         g_script_data.step += 1;
@@ -826,11 +826,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_5);
 
 /* Loads a camera clip file (file_load_start, file_load_take, file_load_done) and passes it to
  * cam_anim_load_clips for the camera node; asm only, its operands are not read yet. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_6);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_cam_load_clips);
 
 /* Sets the camera's focus actors from code op[1] (cam_set_focus_actors) and starts clip slot op[0]
  * (cam_anim_start). */
-s32 script_op_415300_7(void) {
+s32 script_op_cam_anim_start(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     cam_set_focus_actors(op[1]);
     cam_anim_start(op[0]);
@@ -841,7 +841,7 @@ s32 script_op_415300_7(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_8);
 
 /* Puts the camera back into the board's saved camera mode (camera_set_state). */
-s32 script_op_415300_9(void) {
+s32 script_op_cam_restore_state(void) {
     if (g_board != NULL) {
         camera_set_state(g_board->cameraMode, 0);
     }
@@ -850,7 +850,7 @@ s32 script_op_415300_9(void) {
 
 /* Frees clip slot op[0] of the current camera node's animation, or all of them when it is negative
  * (cam_anim_clear_clips). */
-s32 script_op_415300_10(void) {
+s32 script_op_cam_anim_clear_clips(void) {
     cam_anim_clear_clips((s8)g_script_data.code[g_script_data.pos]);
     g_script_data.pos += 1;
     return 1;
@@ -858,7 +858,7 @@ s32 script_op_415300_10(void) {
 
 /* Moves the camera target to the point op[0..5] taken from the board's centre (half the grid's
  * width and height times 10 added to the low bytes of x and z) over op[6..7] frames. */
-s32 script_op_415300_11(void) {
+s32 script_op_cam_move_target(void) {
     UnkLayerVec4 pos;
     s32 half;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -874,7 +874,7 @@ s32 script_op_415300_11(void) {
 }
 
 /* Skips its operands: 8 bytes when op[0] is not 0, else 1. Does nothing else. */
-s32 script_op_415300_12(void) {
+s32 script_op_nop_415300_12(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         g_script_data.pos += 8;
     } else {
@@ -896,7 +896,7 @@ s32 script_op_nop_415300_14(void) {
 /* Sets the camera's focus actors from code op[0] and moves the camera target to the first focus
  * entry, or the midpoint of both when there are two (origin when none), over op[1..2] frames. */
 #ifdef NON_MATCHING
-s32 script_op_415300_15(void) {
+s32 script_op_cam_move_to_focus(void) {
     UnkLayerVec4 pos;
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 time = (u16)(op[1] | (op[2] << 8));
@@ -937,7 +937,7 @@ s32 script_op_415300_15(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_15);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_cam_move_to_focus);
 #endif
 
 /* Sets the board's camera mode to 10 (op[0] bit 7 set) or 9 and enters it with argument op[0] &
@@ -956,7 +956,7 @@ s32 script_op_415300_16(void) {
 
 /* Plays clip slot op[0] of the current camera node's animation with speed op[1..2] and flags op[3]
  * (cam_anim_play). */
-s32 script_op_415300_17(void) {
+s32 script_op_cam_anim_play(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     cam_anim_play(op[0], (s16)((op[2] << 8) | op[1]), op[3]);
     g_script_data.pos += 4;

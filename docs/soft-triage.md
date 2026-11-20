@@ -74,7 +74,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_jump_no_unplaced_cards` | loop `u8` | fine | Counter and bound. |
 | `script_op_list_sort_key_step` | narrow compare | fine | `value >= 4` wraps to 0, `0` wraps to 4. |
 | `snd_voice_cancel_queued`, `script_op_msg_wait` | loop | fine | Ring walk, the same stride and wrap. |
-| `script_op_415250_3` | boolean | fine | `movz`, then the same two tests. |
+| `script_op_anim2d_wait_end` | boolean | fine | `movz`, then the same two tests. |
 | `script_op_cam_anim_from_actor` | lost track | fine | `pick` semantics at the end of the walk read, including `pick > 0`. |
 | `script_op_actor_select_next_other` | walk | fine | All `continue` paths read. |
 | `script_op_count_live_actors` | `?loop` | fine | A `u8` count. |
