@@ -348,8 +348,7 @@ s32 func_002D2A80(void) {
 }
 
 /* Unless the current actor's kind is 3 (then it sets flag 0x493), calls board_move_range_show for it and raises
- * g_board->unkF4 from 0 to 255 at 32 per second. Returns 1 when done, 0x80 while rising. That 0xF4 is the
- * highlight's alpha is likely (the battle steps fade it the same way) but not confirmed in game. */
+ * g_board->highlightAlpha from 0 to 255 at 32 per second. Returns 1 when done, 0x80 while rising. */
 #ifdef NON_MATCHING
 s32 script_op_move_range_fade_in(void) {
     switch (g_script_data.step) {
@@ -381,7 +380,7 @@ s32 script_op_move_range_fade_in(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_move_range_fade_in);
 #endif
 
-/* Counterpart of script_op_move_range_fade_in: lowers g_board->unkF4 to 0, then removes the board's two scene
+/* Counterpart of script_op_move_range_fade_in: lowers g_board->highlightAlpha to 0, then removes the board's two scene
  * nodes refC0 and refB8 (script_op_board_new_ref builds refB8 with board_attack_highlight_build) and calls
  * board_set_flags(12, 0). Returns 0x80 until done. */
 #ifdef NON_MATCHING

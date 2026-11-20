@@ -267,7 +267,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_39);
  * counters (flag_get_number, flag_dec_number). */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_40);
 
-/* Jumps by op[0..1] when no part is marked for sale (g_part_counts->unk1C), else steps over the offset. */
+/* Jumps by op[0..1] when no part is marked for sale (g_part_counts->markedCount), else steps over the offset. */
 s32 script_op_shop_jump_unless_marked(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
@@ -463,7 +463,7 @@ s32 script_op_parts_menu_close(void) {
 }
 
 /* Resets the menu and counts the present parts by their card's element into g_part_counts: slotted
- * parts in unk00[] and unk18, free ones in unk08[] and unk1A. */
+ * parts in slotted[] and slottedTotal, free ones in free[] and freeTotal. */
 #ifdef NON_MATCHING
 s32 script_op_parts_count_by_element(void) {
     s32 i;
@@ -1316,7 +1316,7 @@ s32 script_op_jump_on_player_kind(void) {
     }
 }
 
-/* Jumps by op[0..1] when there are no free parts (g_part_counts->unk1A), else steps over the offset. */
+/* Jumps by op[0..1] when there are no free parts (g_part_counts->freeTotal), else steps over the offset. */
 s32 script_op_jump_unless_free_parts(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
