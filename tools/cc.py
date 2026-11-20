@@ -357,6 +357,13 @@ def main():
     count_weak_functions()
     import mwccgap.mwccgap as gap
     gap.replace_sinit = replace_sinit
+    from mwccgap.preprocessor import Preprocessor
+    preprocess_s_file = Preprocessor.preprocess_s_file
+
+    def labelled_s_file(function_name, textio):
+        c_lines, rodata = preprocess_s_file(function_name, textio)
+        return label_stub_nops(c_lines), rodata
+    Preprocessor.preprocess_s_file = staticmethod(labelled_s_file)
     # mwccgap skips an INCLUDE_ASM file whose name its first compile defines, taking it for a
     # function written in C. A weak function there (binding WEAK, or 13 as 3.0b52 binds a
     # destructor copy) is only MWCC's out-of-line copy of an inline function the unit still
@@ -484,6 +491,9 @@ def count_weak_functions():
     import mwccgap.elf as gap_elf
     if 0x22 not in gap_elf.FUNCTION_ST_INFOS:  # STB_WEAK << 4 | STT_FUNC
         gap_elf.FUNCTION_ST_INFOS = (*gap_elf.FUNCTION_ST_INFOS, 0x22)
+    # Every caller of mwccgap's Elf (this function runs first in each) also gets pack_elf,
+    # the same bytes without mwccgap's copying `+=`.
+    gap_elf.Elf.pack = pack_elf
 
 
 def plain_c_codegen(path, plain_bytes):
@@ -576,6 +586,58 @@ def plain_c_codegen(path, plain_bytes):
         if s.type == 2 and s.st_shndx in sec_map.values() and s.name.rstrip() in b_size:
             s.st_size = b_size[s.name.rstrip()]
     path.write_bytes(a.pack())
+
+
+# mwccgap's second compile gives each INCLUDE_ASM function an `asm void NAME() { nop ... }`
+# stub of its size. MWCC's time on an asm function grows with the cube of its length (2.3:
+# 1000 nops 0.5 s, 2000 3.4 s, 4000 27.6 s), and the long stubs were most of a unit's
+# compile (lane buildspeed1). A label line every STUB_LABEL_EVERY nops emits nothing (the
+# object is byte-identical: same 4000-nop object in 0.09 s), and keeps each stretch short.
+STUB_LABEL_EVERY = 64
+
+
+def label_stub_nops(c_lines):
+    """Put a label line before every STUB_LABEL_EVERY-th nop of each asm stub in c_lines."""
+    out, count = [], None
+    for line in c_lines:
+        if line.startswith("asm void ") and line.endswith("{"):
+            count = 0
+        elif line == "}":
+            count = None
+        elif count is not None and line == "nop":
+            if count and count % STUB_LABEL_EVERY == 0:
+                out.append(f"stub_nop_{count}:")
+            count += 1
+        out.append(line)
+    return out
+
+
+def pack_elf(elf):
+    """The object's bytes, as mwccgap's Elf.pack (MIT, Mark Street) writes them, in a bytearray.
+
+    mwccgap's pack grows two bytes objects with `+=`, which copies them each time: 14 of
+    alchemy_1169E0's 34 s (lane buildspeed1). Same layout: sections from 0x40, each padded to
+    its alignment, the data padded to 4, then the section headers."""
+    import struct
+    headers, data = bytearray(), bytearray()
+    offset = 0x40
+    for section in elf.sections:
+        section.sh_offset = offset
+        header, body = section.pack()
+        headers += header
+        data += body
+        offset += len(body)
+        if section.sh_addralign and offset % section.sh_addralign:
+            pad = section.sh_addralign - offset % section.sh_addralign
+            data += bytes(pad)
+            offset += pad
+    if offset % 4:
+        data += bytes(4 - offset % 4)
+    head = struct.pack(type(elf).fmt, elf.e_ident, elf.e_type, elf.e_machine, elf.e_version,
+                       elf.e_entry, elf.e_phoff, len(data) + 0x40, elf.e_flags, elf.e_ehsize,
+                       elf.e_phentsize, elf.e_phnum, elf.e_shentsize, len(elf.sections),
+                       elf.e_shstrndx)
+    return head + bytes(0xC) + bytes(data) + bytes(headers)
 
 
 def replace_sinit(symbol_name, temp_file_name, c_file_name):
