@@ -6,8 +6,8 @@
 /* The animation one camera node plays: an entry of the static array g_cam_anims (6 entries of
  * 0x118 bytes, one per camera node; the row is g_camera_nodes's current node, handbook 3.6).
  * `clips` packs a stage clip number (low word) and a frame set (high word); -1 is free. Used by
- * game_2BFB00 (the script opcodes) and game_3654B0 (playback and clip loading); game_36DCC0
- * keeps its own view, which reads each clip as two words. */
+ * game_2BFB00 (the script opcodes), game_3654B0 (playback and clip loading) and game_36DCC0
+ * (the animated camera views; the static initialiser builds the entries through cam_anim_init). */
 typedef struct CamAnim {
     /* 0x000 */ u32 flags;
     /* 0x004 */ s32 index; /* the clip playing */

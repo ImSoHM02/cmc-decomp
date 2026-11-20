@@ -3,6 +3,7 @@
 #include "alchemy/igTypes.h"
 #include "game/stage.h"
 #include "game/orient.h"
+#include "game/camera.h"
 
 /* The camera's states: camera_set_state picks a mode or a per-frame handler for g_camera (the
  * handlers below, one per state, ease it towards the board marker or run the debug camera), and
@@ -18,21 +19,6 @@ typedef igVec3f UnkVec3;
 typedef struct UnkVec4 {
     f32 x, y, z, w;
 } UnkVec4;
-
-typedef struct CamAnimSlot {
-    s32 id;
-    s32 unk04;
-} CamAnimSlot;
-
-/* An entry of the static array g_cam_anims (6 entries of 0x118 bytes; the static initialiser
- * builds them through cam_anim_init). */
-typedef struct CamAnim {
-    /* 0x000 */ s32 unk000;
-    /* 0x004 */ s32 unk004;
-    /* 0x008 */ CamAnimSlot slots[17];
-    /* 0x090 */ s64 time;
-    /* 0x098 */ char pad098[0x80];
-} CamAnim;
 
 typedef struct UnkNode UnkNode;
 
@@ -57,7 +43,6 @@ extern UnkVec3 D_004FE940;
 extern u8 g_board_marker_flags;
 extern UnkVec3 D_004FE9C0;
 extern void *_Meta__8igCamera;
-extern CamAnim g_cam_anims[6];
 
 s32 ig_object_is_of_type(void *object, void *meta);
 void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **), void **out);
@@ -309,7 +294,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     UnkNode *found = NULL;
     char name[0x100];
     UnkVec3 v;
-    s32 id = g_cam_anims[g_camera_nodes->current].slots[slot].id;
+    s32 id = (s32)(g_cam_anims[g_camera_nodes->current].clips[slot] & 0xFFFFFFFFLL);
     Clip *rec;
     UnkNode *node;
     UnkNode *child;
@@ -346,7 +331,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     }
     igMatrix44f m;
     index = g_camera->unk2C0.index;
-    m = node_get_world_matrix(node, (f32)(g_cam_anims[g_camera_nodes->current].time * 3 / 12500) / 4000.0f);
+    m = node_get_world_matrix(node, (f32)(g_cam_anims[g_camera_nodes->current].pos * 3 / 12500) / 4000.0f);
     if (index != 0xFF) {
         entry = g_stage->entries[index];
         igMatrix44f rel0;
@@ -357,7 +342,7 @@ void cam_anim_get_view(s32 slot, UnkVec3 *pos, UnkVec3 *target, igVec4f *angles)
     pos->x = v.x;
     pos->y = v.y;
     pos->z = v.z;
-    m = node_get_world_matrix(found, (f32)(g_cam_anims[g_camera_nodes->current].time * 3 / 12500) / 4000.0f);
+    m = node_get_world_matrix(found, (f32)(g_cam_anims[g_camera_nodes->current].pos * 3 / 12500) / 4000.0f);
     if (index != 0xFF) {
         entry = g_stage->entries[index];
         igMatrix44f rel1;
@@ -385,7 +370,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", cam_anim_get_view);
 #ifdef NON_MATCHING
 void *cam_anim_find_camera(s32 index) {
     void *found = NULL;
-    s32 id = g_cam_anims[g_camera_nodes->current].slots[index].id;
+    s32 id = (s32)(g_cam_anims[g_camera_nodes->current].clips[index] & 0xFFFFFFFFLL);
     Clip *rec;
 
     if (id == -1) {

@@ -95,7 +95,7 @@ void func_00378300(u8 side, s32 channel, u16 value);
 void func_00378280(u8 side);
 s32 rand_n(s32 range);
 void *operator_new(u32 size);
-void battle_obj_load_msg(UnkBattleObj *obj);
+void battle_obj_load_msg(BattleObj *obj);
 void scene_light_fade(u8 arg0, u16 arg1);
 s32 func_002A9B80(void);
 s32 scene_objects_delete(void);
@@ -387,7 +387,7 @@ s32 script_op_416200_13(void) {
 s32 script_op_msg_wait_page_end(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     MsgWindow *panel = g_battle_mgr->msgs->windows[op[0]];
-    UnkBattleObj *obj = g_battle_mgr->objs[op[0]];
+    BattleObj *obj = g_battle_mgr->objs[op[0]];
     s32 c;
 
     switch (g_script_data.step) {
@@ -511,7 +511,7 @@ s32 script_op_416240_2(void) {
     u8 *code;
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 side = op[0];
-    UnkBattleObj *obj;
+    BattleObj *obj;
     u16 value;
     u16 mask;
     s32 pressed;

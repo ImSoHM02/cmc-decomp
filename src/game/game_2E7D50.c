@@ -152,12 +152,12 @@ extern u16 D_00486652;
 extern u16 g_script_file_id;
 extern u8 D_0048FF2A;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-UnkBattleObj *battle_obj_create(UnkBattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
-void battle_obj_remove(UnkBattleMgr *mgr, u8 side);
-MsgWindow *battle_mgr_get_panel(UnkBattleMgr *mgr, UnkBattleObj *obj);
-void battle_obj_show(UnkBattleObj *obj, u8 a);
-void battle_obj_move_to(UnkBattleObj *obj, s16 x, s16 y, u16 c, s32 d);
-void battle_obj_set_text(UnkBattleObj *obj, const void *src, u32 size);
+BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
+void battle_obj_remove(BattleMgr *mgr, u8 side);
+MsgWindow *battle_mgr_get_panel(BattleMgr *mgr, BattleObj *obj);
+void battle_obj_show(BattleObj *obj, u8 a);
+void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
+void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
 void scene_light_fade(u8 arg0, u16 arg1);
 bool func_002A9B80(void);
@@ -187,7 +187,7 @@ extern "C" s32 script_op_script_select(void) {
     g_script_data.pos = 6;
     switch (g_script_data.step) {
     case 0: {
-        UnkBattleObj *obj = battle_obj_create(g_battle_mgr, 0, 0xCC, 0x2C, 0x3FA);
+        BattleObj *obj = battle_obj_create(g_battle_mgr, 0, 0xCC, 0x2C, 0x3FA);
 
         battle_obj_set_text(obj, msg_get(g_battle_mgr->msgs, 0xF, 0x3FA, &size), size);
         obj->flags |= 2;
@@ -246,7 +246,7 @@ extern "C" s32 script_op_script_select(void) {
             }
         }
         if (old1 != file || old2 != script) {
-            UnkBattleObj *obj = g_battle_mgr->objs[0];
+            BattleObj *obj = g_battle_mgr->objs[0];
             MsgBuf *text = UnkTextBuf_create();
             MsgWindow *win;
 
@@ -404,7 +404,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_5);
  * changes (0xA0), changes it by one (0x10 up, 0x40 down; ten with 0x800 held, kept in 1..99)
  * and redraws window 0 with both, sets the size on 0x4000 and leaves on 0x2000. */
 extern "C" s32 script_op_edit_board_size(void) {
-    UnkBattleObj *obj = g_battle_mgr->objs[0];
+    BattleObj *obj = g_battle_mgr->objs[0];
     UnkBattleSide *side = g_battle_mgr->sides[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
     u8 *size = g_board->grids[g_board->gridIndex];
@@ -521,9 +521,9 @@ extern u16 D_004FE920;
 extern u16 D_004FE922;
 extern u16 D_00486652;
 extern u8 g_tile_side_value[][8];
-void battle_obj_clear_texts(UnkBattleObj *obj);
+void battle_obj_clear_texts(BattleObj *obj);
 s32 board_cell_tile_at(void *board, u16 x, u16 y);
-void battle_obj_load_msg(UnkBattleObj *obj);
+void battle_obj_load_msg(BattleObj *obj);
 void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
 void func_00345060(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
@@ -540,7 +540,7 @@ void func_00344CB0(MsgBuf *a, MsgBuf *b, s32 arg2);
  * 100, 0x40 down to 0) and redraws, and leaves on 0x2000. */
 extern "C" s32 script_op_415F10_13(void) {
     s32 i = 0;
-    UnkBattleObj *obj = g_battle_mgr->objs[i];
+    BattleObj *obj = g_battle_mgr->objs[i];
     UnkBattleSide *side = g_battle_mgr->sides[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
     bool changed = false;
@@ -640,7 +640,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F10_13);
  * manager pointer (`addu v0, v1, zero`) before loading objs[0], as a zero index in a register. */
 extern "C" s32 script_op_415F10_14(void) {
     s32 i = 0;
-    UnkBattleObj *obj = g_battle_mgr->objs[i];
+    BattleObj *obj = g_battle_mgr->objs[i];
     UnkBattleSide *side = g_battle_mgr->sides[0];
     MsgWindow *win = g_battle_mgr->msgs->windows[0];
     u16 x = D_004FE920;
@@ -1741,8 +1741,8 @@ extern u16 D_004867CE;
 extern u16 D_004867D0;
 extern s32 D_0050A25C;
 void snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
-void battle_obj_clear_texts(UnkBattleObj *obj);
-void battle_obj_set_msg(UnkBattleObj *obj, u16 n);
+void battle_obj_clear_texts(BattleObj *obj);
+void battle_obj_set_msg(BattleObj *obj, u16 n);
 }
 /* Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
  * op[0] by a row, wrapping when the side's object allows it; left/right (0x80/0x20) step the
@@ -1750,7 +1750,7 @@ void battle_obj_set_msg(UnkBattleObj *obj, u16 n);
  * op[3..4]. A card error branches by op[7..8]. */
 extern "C" s32 script_op_card_list_input(void) {
     s32 n;
-    UnkBattleObj *obj;
+    BattleObj *obj;
     UnkBattleSide *side;
     u16 pad;
 
@@ -2208,14 +2208,14 @@ extern "C" s32 script_op_card_var(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_415F80_28);
 
 extern "C" s32 D_0050A260;
-extern "C" void battle_obj_clear_texts(UnkBattleObj *obj);
-extern "C" void battle_obj_set_msg(UnkBattleObj *obj, u16 n);
+extern "C" void battle_obj_clear_texts(BattleObj *obj);
+extern "C" void battle_obj_set_msg(BattleObj *obj, u16 n);
 
 /* Sets two fields of the side at 0x160 to a random 0-2 (or 4 when the script byte is zero),
  * then reloads the messages of battle objects 6, 5 and 4. */
 extern "C" s32 script_op_415F80_29(void) {
     UnkBattleSide *side = g_battle_mgr->side160;
-    UnkBattleObj *obj;
+    BattleObj *obj;
 
     if (g_script_data.code[g_script_data.pos]) {
         side->base = D_0050A260 % 3;

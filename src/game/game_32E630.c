@@ -8,6 +8,7 @@
 #include "alchemy/igLightStateAttr.h"
 #include "alchemy/igLightStateSet.h"
 #include "alchemy/igLightingStateAttr.h"
+#include "game/light.h"
 #include "game/track.h"
 #include "game/battle.h"
 #include "alchemy/igNode.h"
@@ -130,9 +131,10 @@ inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
     state->_light = attr;
 }
 
-/* A light (constructor light_init): position, two colour vectors, and three Alchemy
+/* A light of a stage entry's light set (constructor light_init; not the 0x48-byte Light of
+ * g_light_set, game/light.h): position, two colour vectors, and three Alchemy
  * objects at 0x30-0x38 (func_001096F0 and func_00109100 make the first two). */
-typedef struct UnkLight {
+typedef struct EntryLight {
     /* 0x00 */ f32 pos[4];
     /* 0x10 */ igVec4f color0;
     /* 0x20 */ igVec4f color1;
@@ -140,8 +142,8 @@ typedef struct UnkLight {
     /* 0x34 */ igRef<igLightStateAttr> ref34;
     /* 0x38 */ igRef<igLightStateAttr> ref38;
     /* 0x3C */ char unk3C[4];
-    UnkLight();
-} UnkLight;
+    EntryLight();
+} EntryLight;
 
 /* A scene graph node: virtual 0x58 returns a child; an attribute list at 0x20 (an
  * igAttrSet's _attributes, lightset_remove_light). */
@@ -167,7 +169,7 @@ public:
 typedef struct UnkLightSet {
     /* 0x00 */ igRef<UnkLitObject> refs[11];
     /* 0x2C */ UnkNodeRef nodes[11];
-    /* 0x58 */ UnkLight *lights[2];
+    /* 0x58 */ EntryLight *lights[2];
 } UnkLightSet;
 
 /* The node list func_001E8A50 makes: a count at 0x08 and the nodes at 0x10. */
@@ -308,7 +310,7 @@ UnkObjRef func_003370F0(UnkScene *scene);
 s32 scene_set_built(UnkScene *scene);
 s32 scene_poll_build(UnkScene *scene);
 
-UnkLight *light_delete(UnkLight *light, s32 flags);
+EntryLight *light_delete(EntryLight *light, s32 flags);
 void group_take_children(UnkSceneNode *parent, UnkSceneNode *node);
 void func_00214590(UnkSceneNode *parent, igObject *object);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
@@ -320,7 +322,7 @@ s32 lightset_remove_light(UnkLightSet *set, s32 index);
 void *operator_new(u32 size);
 void func_00161B00(void *list, igObject *object);
 s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
-UnkLight *light_init(UnkLight *light, f32 *pos, f32 *color0, f32 *color1);
+EntryLight *light_init(EntryLight *light, f32 *pos, f32 *color0, f32 *color1);
 s32 anim_value_start(void *value, const void *target, s32 arg2, s32 type, s32 arg4);
 void lightset_clear_anims(UnkLightSet *set);
 UnkScene *func_00335A00(UnkScene *scene, s32 flags);
@@ -335,9 +337,9 @@ void func_00337A60(UnkSceneNode *node, UnkSceneList *list, u32 flags);
 void scene_lighting_off(UnkScene *scene, UnkSceneList *list);
 s32 attrlist_remove_type(UnkSceneNode *node, void *meta);
 void attrlist_add_material_mode(UnkSceneNode *node, s32 mode);
-igLightStateAttr *func_00325530(UnkLight *light);
+igLightStateAttr *func_00325530(Light *light);
 UnkSceneNode *group_wrap_children(UnkSceneNode *node, igObject *attr);
-extern UnkLight **g_light_set;
+extern Light **g_light_set; /* its first word: the light set's lights[0] */
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 arg1, s32 arg2);
 UnkAnim *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(s32 arg0);
@@ -1150,7 +1152,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32E630", light_init);
 
 /* The deleting destructor: the body clears the object's animations and its first
  * reference, then the three references' inline destructors run. */
-UnkLight *light_delete(UnkLight *light, s32 flags) {
+EntryLight *light_delete(EntryLight *light, s32 flags) {
     if (light != NULL) {
         anim_stop_in_range((u32)light, (u32)light->unk3C);
         light->ref30 = NULL;
@@ -1212,11 +1214,11 @@ UnkLightSet *lightset_delete(UnkLightSet *set, s32 flags) {
  * light's direction and colours towards the new values (anim_value_start). */
 #ifdef NON_MATCHING
 s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1) {
-    UnkLight *light = set->lights[index];
+    EntryLight *light = set->lights[index];
     s32 i;
 
     if (light == NULL) {
-        light = (UnkLight *)operator_new(0x3C);
+        light = (EntryLight *)operator_new(0x3C);
         if (light != NULL) {
             light = light_init(light, pos, color0, color1);
         }
@@ -1224,7 +1226,7 @@ s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *
         for (i = 0; i < 11; i++) {
             if (set->refs[i] != NULL) {
                 UnkSceneNode *node = set->nodes[i];
-                UnkLight *added = set->lights[index];
+                EntryLight *added = set->lights[index];
 
                 func_00161B00(set->refs[i]->list1C, added->ref30);
                 func_00161B00(node->list20, added->ref34);
@@ -1257,7 +1259,7 @@ s32 lightset_set_light(UnkLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *
         for (i = 0; i < 11; i++) {
             if (set->refs[i] != NULL) {
                 UnkSceneNode *node = set->nodes[i];
-                UnkLight *added = set->lights[index];
+                EntryLight *added = set->lights[index];
 
                 func_00161B00(set->refs[i]->list1C, added->ref30);
                 func_00161B00(node->list20, added->ref34);
@@ -1281,7 +1283,7 @@ s32 lightset_remove_light(UnkLightSet *set, s32 index) {
         s32 i;
         for (i = 0; i < 11; i++) {
             if (set->refs[i] != NULL) {
-                UnkLight *light;
+                EntryLight *light;
                 func_00161CD0(set->refs[i]->list1C, set->lights[index]->ref30, 0);
                 light = set->lights[index];
                 if (!light->ref38._ptr) {
@@ -1429,7 +1431,7 @@ void scene_lighting_off(UnkScene *scene, UnkSceneList *list) {
     for (i = 0; i < list->count; i++) {
         UnkSceneNode *node = list->nodes[i];
         igLightStateSet *set;
-        UnkLight *light;
+        EntryLight *light;
         igLightStateAttr *global;
 
         attrlist_remove_type(node, igLightingStateAttr::_Meta);

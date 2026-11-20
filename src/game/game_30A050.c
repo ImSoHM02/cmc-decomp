@@ -188,7 +188,7 @@ static inline void UnkTextBuf_putMarkedNumber(MsgBuf *buf, s8 base, u64 value, u
  * taken (a script opcode in game_2F8650 stores it in a variable through script_set_ref). */
 #ifdef NON_MATCHING
 u8 battle_find_free_obj(void) {
-    UnkBattleMgr *mgr = g_battle_mgr;
+    BattleMgr *mgr = g_battle_mgr;
     s32 slot = -1;
     s32 i;
 
@@ -752,14 +752,14 @@ s32 msg_window_at_line_end(MsgWindow *win) {
  * `reset`; otherwise advances the window's timer and returns 0. Handbook 3.17. */
 s32 msg_window_wait_page(MsgWindow *win, s32 reset) {
     s32 i = 0;
-    UnkBattleMgr *mgr = g_battle_mgr;
+    BattleMgr *mgr = g_battle_mgr;
     MsgTable *msgs = mgr->msgs;
-    UnkBattleObj *owner;
+    BattleObj *owner;
 
     while (msgs->windows[i] != win) {
         i++;
     }
-    owner = (UnkBattleObj *)mgr->objs[(u8)i];
+    owner = (BattleObj *)mgr->objs[(u8)i];
     if ((win->flags & 0x400000) || win->line2.data[win->line2.start] == 0x1F) {
         func_002AB330(g_pads, 0x12);
         flag_clear(0x4B4);

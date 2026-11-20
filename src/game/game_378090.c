@@ -88,9 +88,9 @@ void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);
 void func_0039FE10(void *self, u8 a, u8 b);
-void battle_obj_set_msg(UnkBattleObj *obj, s32 arg);
-void battle_obj_clear_texts(UnkBattleObj *obj);
-void battle_obj_load_msg(UnkBattleObj *obj);
+void battle_obj_set_msg(BattleObj *obj, s32 arg);
+void battle_obj_clear_texts(BattleObj *obj);
+void battle_obj_load_msg(BattleObj *obj);
 void script_op_ring_text(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
@@ -160,7 +160,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", func_00378090);
 #endif
 
 void func_00378140(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear) {
-    UnkBattleObj *obj = g_battle_mgr->objs[side];
+    BattleObj *obj = g_battle_mgr->objs[side];
     UnkBattleSide *s = g_battle_mgr->sides[side];
     if (clear != 0) {
         memset(s, 0, 0x78);
@@ -187,7 +187,7 @@ void func_00378140(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u
 }
 
 void func_00378280(u8 side) {
-    UnkBattleObj *obj = g_battle_mgr->objs[side];
+    BattleObj *obj = g_battle_mgr->objs[side];
     memset(g_battle_mgr->sides[side], 0, 0x78);
     obj->unk1464 = 0;
 }
@@ -346,7 +346,7 @@ s32 script_op_4171B0_3(void) {
 
 s32 script_op_4171B0_4(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkBattleObj *obj = g_battle_mgr->objs[op[0]];
+    BattleObj *obj = g_battle_mgr->objs[op[0]];
     UnkBattleSide *s = g_battle_mgr->sides[op[0]];
     s32 mode = op[1];
     if (mode == 0) {
