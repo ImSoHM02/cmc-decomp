@@ -6,6 +6,7 @@
 #include "game/ranks.h"
 #include "game/filequeue.h"
 #include "game/board.h"
+#include "game/flags.h"
 extern "C" void ai_rank_attackers(void);
 extern "C" UnkActor D_004FEC70[];
 
@@ -69,10 +70,6 @@ extern u8 D_005051A3[];
 extern s32 (*jtbl_00424B70[])(void);
 
 s32 actor_find_by_owner(s32 owner, s32 start);
-void flag_set(u16 flag);
-void flag_clear(u16 flag);
-s32 flag_test(u16 flag);
-s32 flag_get_number(u16 first, u16 count);
 s32 battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
 void battle_find_card_combos(void);
 void *__nw__FUi(u32 size);

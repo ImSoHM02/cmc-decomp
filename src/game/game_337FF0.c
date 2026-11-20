@@ -31,6 +31,7 @@
 #include "alchemy/igAttrList.h"
 #include "alchemy/igMaterialAttr.h"
 #include "alchemy/ssBlendFunctionAttr.h"
+#include "game/flags.h"
 
 /* The scene an actor draws into (view): the group its parts hang under. */
 class UnkMatrixSource337;

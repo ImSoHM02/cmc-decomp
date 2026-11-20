@@ -8,6 +8,7 @@
 #include "game/message.h"
 #include "game/anim.h"
 #include "game/fogset.h"
+#include "game/flags.h"
 extern "C" {
 extern u16 D_00505384;
 extern u8 D_00505387;
@@ -95,10 +96,6 @@ void *memset(void *dst, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
 s32 snd_channel_play_scaled(u16 sound, s32 arg1, s32 arg2, f32 arg3);
-s32 flag_test(u16 flag);
-s32 flag_get_number(u16 first, u16 count);
-void flag_set(u16 flag);
-void flag_clear(u16 flag);
 void func_00377E30(UnkActor *actor, s32 x, s32 z, s32 arg3, s32 arg4, f32 a, f32 b, f32 c, f32 d);
 void func_00214250(void *object, s32 arg);
 void func_00214590(void *object, s32 arg);

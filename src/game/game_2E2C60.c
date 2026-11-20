@@ -5,6 +5,7 @@
 #include "game/battle.h"
 #include "game/ranks.h"
 #include "game/board.h"
+#include "game/flags.h"
 
 /* Event-script opcode handlers for battles: entries 114-127 of the battle opcode's table
  * jtbl_004410D0 (dispatcher script_op_battle; the battle sound and a live-actor count), the whole
@@ -41,7 +42,6 @@ extern u8 D_005098EE;
 extern u8 D_005098EF;
 extern u8 D_005098F0;
 
-s32 flag_test(u16 flag);
 void battle_attack_states_reset(void);
 void battle_attack_face_actors(void);
 s32 func_0032C5C0(u16 id, s32 arg1);

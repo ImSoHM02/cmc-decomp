@@ -9,6 +9,7 @@
 #include "game/battle.h"
 #include "alchemy/igPsx2VisualContext.h"
 #include "game/filequeue.h"
+#include "game/flags.h"
 
 /* Three parts of the game: the file request queue g_file_queue that loads the 2D animations'
  * files into one shared buffer (file_queue_free-file_req_unpack); the key messages of the 2D
@@ -673,7 +674,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_sound);
 extern "C" {
 s32 snd_queue_command(u32 command);
 s32 snd_song_is_playing(u8 group, u8 song);
-void flag_set(u16 flag);
 }
 /* A sound-effect message handler: the high byte of msg's upper half picks the action. 0 and 1
  * play note (msg bits 8-15) at velocity (bits 0-7) and volume (bits 16-23, 0xFF: 0x3F below

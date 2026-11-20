@@ -4,6 +4,7 @@
 #include "game/actor.h"
 #include "game/script.h"
 #include "game/card.h"
+#include "game/flags.h"
 
 /* Script command handlers of the table at g_battle_screen_ops (docs/units.md): each builds the command
  * packet or the text of a battle screen in its two byte streams and returns 1. This unit has the
@@ -30,8 +31,6 @@ u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value (protos1 ruling). */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 void func_0030B290(MsgBuf *buf, s32 tag, s32 value);
-s32 flag_get_number(u16 first, u16 count);
-s32 flag_test(u16 flag);
 
 extern u8 D_004933B0[];
 extern u8 *g_shop_card_list;

@@ -26,6 +26,7 @@
 #include "alchemy/igClut.h"
 #include "game/layer2d.h"
 #include "game/battle.h"
+#include "game/flags.h"
 
 /* The 2D layer and the engine glue around it (docs/game-engine.md 3.16): scene helpers that
  * walk Alchemy node trees (geometry lists, render lists, depth attributes, bounds, shaders),
@@ -96,10 +97,6 @@ extern "C" {
 extern u8 g_bit_masks[8];
 /* The game's flags, one bit each (more than the 0x9A bytes the split gives: flags up to 0xA00). */
 extern u8 g_game_flags[];
-void flag_set_number(u16 first, u16 count, u16 value);
-u16 flag_get_number(u16 first, u16 count);
-void flag_inc_number(u16 first, u16 count);
-void flag_dec_number(u16 first, u16 count);
 extern igObject *g_current_mem_pool;
 /* The geometry scene_geometry_collect collects (static initialiser #12). */
 extern igRef<igGeometryList> g_scene_geometry_list;
@@ -216,9 +213,6 @@ igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 
 s32 scene_node_set_found(void *arg0, u8 *found);
 void *scene_node_count(void *arg0, s32 *count);
-void flag_set(u16 flag);
-void flag_clear(u16 flag);
-void flag_toggle(u16 flag);
 s32 bitset_test(u8 *bits, u16 bit);
 UnkSlot4 *pool_slot_init(UnkSlot4 *slot);
 void *pool_set_get(PoolSet *set, s32 index);

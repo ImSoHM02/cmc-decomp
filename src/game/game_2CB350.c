@@ -7,6 +7,7 @@
 #include "game/worldpos.h"
 #include "game/board.h"
 #include "game/scene.h"
+#include "game/flags.h"
 
 /* Event-script opcode handlers for the stage and the board (docs/game-engine.md, "Event
  * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below.
@@ -38,7 +39,6 @@ extern FogSet *g_fog_set;
 
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
 s32 stage_entry_stop(Stage *stage, s32 slot);
-void flag_clear(u16 flag);
 s32 board_cursor_hit_test(void);
 void actor_remove(s32 arg0);
 StageEntry *actor_stage_entry(UnkActor *actor);
@@ -78,7 +78,6 @@ s32 stage_entry_create(Stage *stage, s32 arg1, s32 record, s32 arg3, s32 arg4, s
 s32 battle_fit_target_model(void);
 s32 node_visit_tree(void *list, void *meta, void *(*callback)(void *), s32 arg);
 void *scene_node_clear_bound(void *node);
-s32 flag_get_number(u16 first, u16 count);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 u16 func_0032C5C0(u16 id, s32 arg1);

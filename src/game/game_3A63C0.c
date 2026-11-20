@@ -40,6 +40,7 @@ s32 func_003663B0(BoardCell *cell);
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 #include "game/hitarea.h"
+#include "game/flags.h"
 
 extern "C" {
 
@@ -473,8 +474,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_card_effect_result);
 
 extern "C" {
 s32 rand_n(s32 range);
-void flag_set(u16 flag);
-void flag_clear(u16 flag);
 void actor_card_effect_list_targets(UnkActor *actor, u8 *list, u16 *count);
 }
 
@@ -553,9 +552,6 @@ s32 script_op_jump_if_can_evolve(void) {
 }
 
 extern "C" u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-extern "C" void flag_set(u16 flag);
-extern "C" void flag_clear(u16 flag);
-extern "C" void flag_set_number(u16 flag, s32 bits, s32 value);
 extern "C" s32 script_op_player_card_flags(void);
 #ifdef NON_MATCHING
 /* Script opcode: sets the flags of the player's card (actor 0xFE) from byte 2 * id of message

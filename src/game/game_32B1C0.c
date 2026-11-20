@@ -10,6 +10,7 @@
 #include "game/ranks.h"
 #include "game/scriptthreads.h"
 #include "game/board.h"
+#include "game/flags.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -36,8 +37,6 @@ CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 class igNode;
 igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id);
 s32 actor_part_detach(StageEntry *entry, igObject *effect);
-s32 flag_test(u16 flag);
-u16 flag_get_number(u16 flag, s32 arg1);
 void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 s32 actor_set_acted(UnkActor *actor, s32 arg1); /* returns the flag it stores (game_38C400) */
 int rand(void);

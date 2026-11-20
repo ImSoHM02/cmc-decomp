@@ -521,13 +521,31 @@ def hoist(a, by_sym, records, asm_owner):
     hint_of, def_unit = header_hints(by_sym, records, asm_owner)
     skip, noinc = set(a.skip), set(a.no_include) | set(a.skip)
     need_inc = set()
+    # A unit that declares a name of the header (or one being hoisted) differently can't include it
+    # (C++ refuses two extern "C" declarations with different types): --add-include leaves it alone.
+    clash = defaultdict(set)
+    for name, ds in by_sym.items():
+        hk = {k[2] for k in ds if a.header and k[0] == a.header}
+        dk = {k[2] for k, (d, s, u) in ds.items() if d["def"]}
+        if not hk and name not in a.hoist:
+            continue
+        want = next(iter(hk or dk or {None}))
+        for (f, l, k), (d, s, u) in ds.items():
+            if want is not None and f.startswith("src/") and not d["def"] and k != want:
+                clash[Path(f).stem].add(name)
+    for unit in sorted(clash):
+        if a.add_include and unit not in noinc:
+            print(f"no include in {unit}: declares {' '.join(sorted(clash[unit]))} differently")
+    noinc |= set(clash)
     for name in a.hoist:
         ds = by_sym.get(name)
         if not ds:
             print(f"{name}: not declared")
             continue
-        if any(k[0].startswith("include/") for k in ds):
-            print(f"{name}: already in a header: {sorted({k[0] for k in ds if k[0].startswith('include/')})}")
+        heads = sorted({k[0] for k in ds if k[0].startswith("include/")})
+        there = heads == [a.header]             # already in --header: only drop copies, add includes
+        if heads and not there:
+            print(f"{name}: already in a header: {heads}")
             continue
         defs = [(k, d) for k, (d, s, u) in ds.items() if d["def"]]
         if defs:
@@ -567,8 +585,9 @@ def hoist(a, by_sym, records, asm_owner):
         if conflict:
             print(f"{name}: not moved; units that include {header} declare it differently: {' '.join(conflict)}")
             continue
-        print(f"{name} -> {header}: {line}")
-        add_header_decl(header, line)
+        print(f"{name} -> {header}: {line}" + (" (already there)" if there else ""))
+        if not there:
+            add_header_decl(header, line)
         for f, l, has in drop:
             src = Src.get(f)
             if not re.search(rf"\b{re.escape(name)}\b", src.lines[l - 1] or "") or not src.lines[l - 1].rstrip().endswith(";"):

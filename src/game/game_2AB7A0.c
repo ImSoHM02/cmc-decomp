@@ -4,6 +4,7 @@
 #include "alchemy/igMetaObject.h"
 #include "game/stage.h"
 #include "game/script.h"
+#include "game/flags.h"
 
 /* The stage (g_stage, 0x7634 bytes; game_objects_create creates it): 320 clips, 256 stage
  * entries and 256 links, and the scene objects it draws with. Also the table of memory
@@ -276,7 +277,6 @@ void func_00339E10(StageEntry *entry, u8 *color, s32 arg2, s32 arg3);
 void func_0033A190(StageEntry *entry, s32 alpha, s32 arg2, s32 arg3);
 void actor_show_entry(StageEntry *entry, s32 target);
 u16 entry_find_free_id(void);
-s32 flag_test(u16 flag);
 u8 *func_002AFC00(u8 *obj);
 UnkEntryNode *ig_animation_modifier_instantiate_from_pool(s32 pool);
 s32 actor_remap_index(StageEntry *entry, void *arg1);

@@ -13,6 +13,7 @@
 #include "game/worldpos.h"
 #include "game/card.h"
 #include "game/scene.h"
+#include "game/flags.h"
 
 /* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): entries 77-82 of
  * the main table jtbl_004155F0 (moving, turning and spawning actors), the whole sub-table
@@ -54,7 +55,6 @@ s32 actor_effect_add(UnkActor *actor, u8 kind, u8 index, s8 arg3);
 s32 actor_effect_remove(UnkActor *actor, u8 kind, u8 index);
 void actor_show(u8 slot, s32 on);
 s32 actor_clip_owner(StageEntry *entry);
-void flag_set(u16 flag);
 void board_move_range_show(u8 slot);
 void func_0014F780(void *p);
 IntList *__dt__7IntListFv(void *list, s32 flags);
@@ -112,7 +112,6 @@ extern ActorListCompare g_actor_list_compare;
 extern u8 g_pads;
 extern u8 D_004866A8;
 u8 *actor_id_table(UnkActor *actor, s32 kind);
-s32 flag_get_number(u16 start, u16 count);
 s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_in_attack(UnkActor *actor);
 s32 actor_is_visible(UnkActor *actor);

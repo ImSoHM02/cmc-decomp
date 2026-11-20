@@ -8,6 +8,7 @@
 #include "game/card.h"
 #include "game/board.h"
 #include "game/hitarea.h"
+#include "game/flags.h"
 
 /* The battle board at g_board (0x500 bytes, board_init constructs it, board_delete is its
  * deleting destructor; board_recreate recreates it): loading a board file into grids of 16-byte
@@ -183,7 +184,6 @@ void board_add_terrain_bonus(Board *board);
 void scene_set_clear_color(void *arg0, UnkColor color);
 void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 arg2, s32 arg3);
 void fogset_set_range(DebugFont *view, s32 arg1, s32 arg2, f32 arg3, f32 arg4);
-s32 flag_test(u16 flag);
 s32 board_cell_index_at(Board *board, UnkWorldPos pos);
 extern DebugFont *g_fog_set;
 extern UnkTerrain D_004198EC;

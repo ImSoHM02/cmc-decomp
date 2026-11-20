@@ -10,6 +10,7 @@
 #include "game/message.h"
 #include "game/battle.h"
 #include "game/script.h"
+#include "game/flags.h"
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -71,7 +72,6 @@ void func_002AB330(void *arg0, s32 arg1);
 void snd_voice_cancel_queued(void);
 s32 snd_voice_is_playing(void);
 s32 snd_voice_stop(void);
-void flag_clear(u16 flag);
 
 int rand(void);
 void srand(unsigned int seed);

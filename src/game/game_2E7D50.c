@@ -75,6 +75,7 @@ extern "C" {
 extern s32 (*jtbl_00415F00[])(void);
 
 s32 script_jump_switch(s32 n);
+s32 flag_test(u16 flag);
 /* The flag setters take an int here (signed compares, no truncation at the call). */
 void flag_set(s32 flag);
 void flag_clear(s32 flag);

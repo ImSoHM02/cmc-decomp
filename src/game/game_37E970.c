@@ -11,6 +11,7 @@
 #include "game/script.h"
 #include "game/stage.h"
 #include "game/card.h"
+#include "game/flags.h"
 
 /* Script opcodes of the battle flow, entries 17-47 of jtbl_004174A0 and 0-31 of the sub-opcode
  * table jtbl_004594B0: whose turn it is and the round, jumps on the cursor cell and the menu,
@@ -57,10 +58,6 @@ void *operator_new(u32 size);
 void func_0014F610(void *p);
 s32 file_load_start(s32 arg0, s32 arg1, s32 arg2);
 void xform_move_to(void *pose, f32 *pos, s32 arg2, s32 arg3);
-void flag_set(u16 flag);
-void flag_clear(u16 flag);
-s32 flag_test(u16 flag);
-s32 flag_get_number(u16 first, u16 count);
 s32 bitset_test(u8 *bits, u16 bit);
 s32 actor_resolve_code(s32 code, s32 start);
 void board_move_range_show(u8 slot);
