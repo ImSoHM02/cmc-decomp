@@ -6,9 +6,7 @@
 
 /* The image2d objects and their bank g_image2d_bank (game_33D360 owns the object and bank
  * functions, game_337FF0 creates and deletes the bank; game_2B7750, game_2BB7A0, game_36EB00
- * and game_373860 use its entries). C++ only: the classes have destructors.
- * The class names UnkLight, UnkLightSlot and UnkRec33D stay until their mangled symbols
- * (`__dt__8UnkLightFv`, `__dt__12UnkLightSlotFv`, `__dt__9UnkRec33DFv`) are renamed. */
+ * and game_373860 use its entries). C++ only: the classes have destructors. */
 
 extern "C" void func_0014F780(void *p);
 

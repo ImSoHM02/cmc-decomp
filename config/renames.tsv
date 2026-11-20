@@ -4922,3 +4922,8 @@ vfunc58__31igTObjectList<14igMatrixObject>Fv	getElementMeta__31igTObjectList<14i
 # cdraft11, 2026-11-20
 func_003A3430	actor_markers_update_alpha	function	cdraft11	after func_003A2460: fades each marker entry (flag 0x200000, actor at 0x17C) to alpha 0 over 30 frames through func_0033A190 or stops it with stage_entry_stop; a flag-1 actor keeps its entry alpha
 script_op_4594B0_61	script_op_jump_on_element_part_count	function	cdraft11	counts the present parts of every card of element op[2] and jumps by op[0..1] on the op[3] test against op[4..5], as script_op_jump_on_part_count
+# fold12, 2026-11-20
+UnkLight	Image2D	type	fold12	the 0xA8 2D image object of include/game/image2d.h (image2d_init constructs it; image2d_* in game_33D360 act on it; ruling fold11); mangled __dt__8UnkLightFv follows
+UnkLightSlot	Image2DSlot	type	fold12	an Image2DBank slot (image2d.h; __dt__12UnkLightSlotFv), ruling fold11
+UnkRec33D	Image2DBankBase	type	fold12	the image2d bank base (items, usedBits, count; func_0033FF40 builds it, image2d_bank_find_free scans usedBits), ruling fold11
+bitset_init	image2d_bank_base_init	function	fold12	fills the Image2DBankBase (items, usedBits, count) for the bank; its only users are the image2d bank (game_33D360), ruling fold11

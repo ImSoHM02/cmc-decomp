@@ -98,12 +98,6 @@ typedef struct UnkRequest {
     /* 0x10 */ struct UnkRequest *self;
 } UnkRequest;
 
-typedef struct UnkCounter {
-    /* 0x00 */ char pad00[0x58];
-    /* 0x58 */ s32 unk58;
-    /* 0x5C */ s32 unk5C;
-} UnkCounter;
-
 typedef struct UnkActor2 {
     /* 0x000 */ s32 unk000;
     /* 0x004 */ char pad004[0xB0];
@@ -129,7 +123,7 @@ typedef struct UnkActor2 {
     /* 0x100 */ u16 *remap;
     /* 0x104 */ u16 remapCount; /* actor_build_remap */
     /* 0x106 */ char pad106[6];
-    /* 0x10C */ UnkCounter *counter;
+    /* 0x10C */ EntryLightSet *lights;
     /* 0x110 */ char pad110[0xC];
     /* 0x11C */ struct UnkLists337 *lists; /* made by actor_make_lists */
     /* 0x120 */ char pad120[8];
@@ -149,8 +143,8 @@ void func_0014F610(void *p);
 void track_apply_colors(void *arg0);
 void func_003174C0(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
 s32 flag_test(u16 flag);
-void lightset_delete(UnkCounter *counter, s32 flags);
-void lightset_remove_light(UnkCounter *counter, s32 arg1);
+void lightset_delete(EntryLightSet *set, s32 flags);
+void lightset_remove_light(EntryLightSet *set, s32 arg1);
 s32 actor_set_clip(UnkActor2 *actor, s32 value);
 void actor_set_clip_by_index(UnkActor2 *arg0, s32 index);
 s32 actor_clip_owner(UnkActor2 *actor);
@@ -806,20 +800,20 @@ extern "C" s32 actor_part_detach(UnkActor2 *actor, UnkActorPart *part) {
     return 0;
 }
 
-/* Removes light 1 from the actor's counter (a light set: lightset_remove_light) and deletes the
- * counter once its words at 0x58 and 0x5C are both 0; returns 0. */
+/* Removes light 1 from the actor's light set (lightset_remove_light) and deletes the set once
+ * both its lights are gone; returns 0. */
 s32 func_0033AFB0(UnkActor2 *actor) {
-    if (actor->counter != NULL) {
-        lightset_remove_light(actor->counter, 1);
-        if ((actor->counter->unk58 | actor->counter->unk5C) == 0) {
-            lightset_delete(actor->counter, 1);
-            actor->counter = NULL;
+    if (actor->lights != NULL) {
+        lightset_remove_light(actor->lights, 1);
+        if (((u32)actor->lights->lights[0] | (u32)actor->lights->lights[1]) == 0) {
+            lightset_delete(actor->lights, 1);
+            actor->lights = NULL;
         }
     }
     return 0;
 }
 
-/* Script opcode script_op_4158D8_1's work: starts the actor's counter like actor_fade_to; not
+/* Script opcode script_op_4158D8_1's work: starts the actor's light set like actor_fade_to; not
  * read yet. */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_0033B010);
 
@@ -849,37 +843,37 @@ typedef struct UnkVec4f337b {
 } UnkVec4f337b;
 
 extern "C" {
-UnkCounter *lightset_init(void *mem, void *arg1, igObject **objects);
-void lightset_set_light(UnkCounter *counter, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
+EntryLightSet *lightset_init(void *mem, void *arg1, igObject **objects);
+void lightset_set_light(EntryLightSet *set, s32 arg1, UnkVec4f337b *a, UnkVec4f337b *b, UnkVec4f337b *c);
 void anim_value_start(void *value, void *target, s32 arg2, s32 kind, s32 arg4);
 s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode);
 }
 
 #ifdef NON_MATCHING
 /* NonMatching: the red conversion takes f1 where the game converts in f0; see docs/hard-functions.md */
-/* actor_fade_to's colour twin: starts the actor's counter (made on first use) towards the
+/* actor_fade_to's colour twin: starts the actor's light set (made on first use) towards the
  * colour `rgba` (red, green and blue over 255, alpha over 128) over `time`. */
 extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) {
     UnkAnim337 *anim;
     void *mem;
     UnkVec4f337b color;
 
-    if (actor->counter == NULL) {
+    if (actor->lights == NULL) {
         if (actor->clipSlot < 0) {
             mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = lightset_init(mem, actor->unkC4, actor->unkD4);
             }
-            actor->counter = (UnkCounter *)mem;
+            actor->lights = (EntryLightSet *)mem;
         } else {
             mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = lightset_init(mem, actor->unkC4, NULL);
             }
-            actor->counter = (UnkCounter *)mem;
+            actor->lights = (EntryLightSet *)mem;
         }
     }
-    if (actor->counter->unk5C == 0) {
+    if (actor->lights->lights[1] == NULL) {
         UnkVec4f337b a;
         UnkVec4f337b c;
         UnkVec4f337b b;
@@ -888,7 +882,7 @@ extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) 
         a.y = 0.0f;
         a.z = -1.0f;
         a.w = 1.0f;
-        UnkCounter *counter = actor->counter;
+        EntryLightSet *set = actor->lights;
         b.x = 0.0f;
         c.x = 0.0f;
         b.y = 0.0f;
@@ -897,13 +891,13 @@ extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) 
         c.z = 0.0f;
         b.w = 1.0f;
         c.w = 1.0f;
-        lightset_set_light(counter, 1, &a, &b, &c);
+        lightset_set_light(set, 1, &a, &b, &c);
     }
     color.x = (u32)rgba[0] / 255.0f;
     color.y = (u32)rgba[1] / 255.0f;
     color.z = (u32)rgba[2] / 255.0f;
     color.w = (u32)rgba[3] / 128.0f;
-    anim = (UnkAnim337 *)actor->counter->unk5C;
+    anim = (UnkAnim337 *)actor->lights->lights[1];
     anim_value_start(anim->value, &color, time, 10, mode);
     if (time == 0) {
         anim->target->vfunc7C(anim->value);
@@ -914,28 +908,28 @@ extern "C" s32 actor_fade_color(UnkActor2 *actor, u8 *rgba, s32 time, s32 mode) 
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_fade_color);
 #endif
 
-/* Starts the actor's counter (made on first use, from unkC4 and, with no clip set, the
+/* Starts light 1 of the actor's light set (made on first use, from unkC4 and, with no clip set, the
  * objects at unkD4) towards `target` over `time`; with no time the target is applied at once. */
 s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
     UnkAnim337 *anim;
     void *mem;
 
-    if (actor->counter == NULL) {
+    if (actor->lights == NULL) {
         if (actor->clipSlot < 0) {
             mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = lightset_init(mem, actor->unkC4, actor->unkD4);
             }
-            actor->counter = (UnkCounter *)mem;
+            actor->lights = (EntryLightSet *)mem;
         } else {
             mem = operator_new(0x60);
             if (mem != NULL) {
                 mem = lightset_init(mem, actor->unkC4, NULL);
             }
-            actor->counter = (UnkCounter *)mem;
+            actor->lights = (EntryLightSet *)mem;
         }
     }
-    if (actor->counter->unk5C == 0) {
+    if (actor->lights->lights[1] == NULL) {
         UnkVec4f337b a;
         UnkVec4f337b c;
         UnkVec4f337b b;
@@ -944,7 +938,7 @@ s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
         a.y = 0.0f;
         a.z = -1.0f;
         a.w = 1.0f;
-        UnkCounter *counter = actor->counter;
+        EntryLightSet *set = actor->lights;
         b.x = 0.0f;
         c.x = 0.0f;
         b.y = 0.0f;
@@ -953,9 +947,9 @@ s32 actor_fade_to(UnkActor2 *actor, void *target, s32 time, s32 mode) {
         c.z = 0.0f;
         b.w = 1.0f;
         c.w = 1.0f;
-        lightset_set_light(counter, 1, &a, &b, &c);
+        lightset_set_light(set, 1, &a, &b, &c);
     }
-    anim = (UnkAnim337 *)actor->counter->unk5C;
+    anim = (UnkAnim337 *)actor->lights->lights[1];
     anim_value_start(anim->value, target, time, 10, mode);
     if (time == 0) {
         anim->target->vfunc7C(anim->value);

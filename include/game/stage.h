@@ -176,7 +176,7 @@ struct StageEntry {
     /* 0x0FC */ char pad0FC[4];
     /* 0x100 */ u16 *unk100; /* maps an index to a matrix index (actor_bone_select_add) */
     /* 0x104 */ char pad104[8];
-    /* 0x10C */ struct UnkLightSet *lights; /* lightset_clear_anims (game_2AB7A0); game_32E630 reads its two lights */
+    /* 0x10C */ struct EntryLightSet *lights; /* game/light.h; lightset_clear_anims (game_2AB7A0), game_32E630 and game_337FF0 */
     /* 0x110 */ char pad110[8];
     /* 0x118 */ s32 (*follow)(UnkPose *pose, StageEntry *leader);
     /* 0x11C */ void *unk11C;
