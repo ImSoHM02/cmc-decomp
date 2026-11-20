@@ -273,6 +273,7 @@ void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
 UnkObjRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4);
 UnkObjRef board_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
+UnkObjRef func_00367E90(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
 void scene_attrset_add_node(void *arg0, s32 kind, igObject *object);
 void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 show);
@@ -288,6 +289,7 @@ void func_003631A0(UnkActor *actor, s32 arg1);
 void func_00364ED0(UnkActor *actor);
 void func_00364820(u8 index, s32 arg1);
 void func_00364D50(u8 index);
+void func_00364420(u8 index);
 void func_003646D0(u8 index);
 void func_00364D60(u8 index);
 void func_003651C0(u8 index, s32 mode);
@@ -1278,7 +1280,51 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00363B20);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00363BD0);
 
+#ifdef NON_MATCHING
+/* Clears cell flag 1 and every cell's mark, runs func_00362380 on actor `index`, sets board
+ * flag 4 and rebuilds the board's highlight object at 0xC0 (handed to g_scene as kind 9). */
+void func_00364420(u8 index) {
+    UnkActor *actor = &g_board_actors[index];
+    UnkActorStep1 steps[1] = { func_00362380 };
+    Board *board = g_board;
+    BoardCell *cell = board->cells;
+    s32 i = 0;
+
+    if (0 < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h) {
+        do {
+            cell->flags &= ~1;
+            i++;
+            cell++;
+        } while (i < board->grids[board->gridIndex]->w * board->grids[board->gridIndex]->h);
+    }
+    cell = g_board->cells;
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h;
+         i++) {
+        cell->unk04 = 0xFF;
+        cell->bits.bit0 = 0;
+        cell->bits.bit1 = 0;
+        cell++;
+    }
+    steps[0](actor);
+    g_board->flags |= 4;
+    if (g_board->refC0 != NULL) {
+        igRef<igObject> *ref;
+        igObject *object;
+
+        scene_attrset_remove_node(g_scene, 9, g_board->refC0);
+        ref = &g_board->refC0;
+        object = ref->_ptr;
+        if (object != NULL) {
+            igRef<igObject>::release(object);
+        }
+        ref->_ptr = NULL;
+    }
+    g_board->refC0 = func_00367E90(g_board, 1, 0, -1, 0x20000000, 0.1f);
+    scene_attrset_add_node(g_scene, 9, g_board->refC0);
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", func_00364420);
+#endif
 
 /* Clears cell flag 1 and every cell's mark (byte 0x04 = 0xFF, bits 0-1), then runs
  * func_00362380 on actor `index`; the step list is a local copy of the template D_00417150. */
