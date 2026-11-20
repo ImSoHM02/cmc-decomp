@@ -76,7 +76,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003D5DD0` | `vfunc30__12ParticleInfoFb` | function | game/game_3D4F40 | read1 |
 | `func_003D5E40` | `vfunc30__13ParticleTimerFb` | function | game/game_3D4F40 | read1 |
 | `func_003D5F00` | `vfunc30__13ParticleArrayFb` | function | game/game_3D4F40 | read1 |
-| `func_003D5F30` | `vfunc68__13ParticleArrayFUiUiPif` | function | game/game_3D4F40 | read1 |
 | `func_003D6B00` | `actor_mask_cells` | function | game/game_3D6B00 | read1 |
 | `func_003D6D90` | `actor_mask_rect` | function | game/game_3D6B00 | read1 |
 | `func_003D6FC0` | `actor_mask_sides` | function | game/game_3D6B00 | read1 |
@@ -3898,6 +3897,8 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_4171B0_10` | `script_op_side_script_voice_wait` | function | game/game_378090 | cdraft14 |
 | `atan2` | `fmod` | function | sdk/sdk | bigname4 |
 | `__ieee754_atan2` | `__ieee754_fmod` | function | sdk/sdk | bigname4 |
+| `vfunc68__15igParticleArrayFUiUiPif` | `update__15igParticleArrayFUiUiPif` | function | alchemy/alchemy_1911B0 | bigname4 |
+| `vfunc68__13ParticleArrayFUiUiPif` | `update__13ParticleArrayFUiUiPif` | function | game/game_3D4F40 | bigname4 |
 | `func_0035D610` | `board_make_entries_from_nodes` | function | game/game_35A5E0 | bigname4 |
 | `func_003B0460` | `ray_probe_test_geometry` | function | game/game_3AC190 | bigname4 |
 | `func_0035C240` | `board_fade_cursor_blockers` | function | game/game_35A5E0 | bigname4 |
@@ -3933,3 +3934,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003654D0` | `board_make_border` | function | game/game_3654B0 | bigname5 |
 | `func_003AFC80` | `geom_tri_push_sphere` | function | game/game_3AC190 | bigname5 |
 | `func_003D7470` | `geom_sphere_plane_time` | function | game/game_3D6B00 | bigname5 |
+| `vfunc68__19igPsx2ParticleArrayFUiUiPif` | `update__19igPsx2ParticleArrayFUiUiPif` | function | alchemy/alchemy_1911B0 | orchestrator |

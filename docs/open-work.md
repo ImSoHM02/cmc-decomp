@@ -163,10 +163,25 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `vfunc94__11igMediaFileFv` 68 B, commented; alch192; handoff/alch192.md:10
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
-### alchemy/alchemy_1911B0 (29, 26532 bytes)
+### game/game_3BC880 (14, 26464 bytes)
+- `func_003C8560` 8416 B, commented; bigname1, bigname4, bigname5, read43; handoff/read43.md:12
+- `func_003C45C0` 3336 B, commented; bigname4, bigname5, read10, read13, read43; handoff/read43.md:10
+- `ai_add_effect_moves` 2804 B; ruling bigname1; docs/contributing.md:868
+- `func_003C6F30` 1752 B, commented; read43; handoff/read43.md:13
+- `func_003CBEB0` 1540 B, commented; read13, read43; handoff/read43.md:15
+- `func_003D2CD0` 1472 B, commented; bigname1, read13, read43; handoff/read43.md:12
+- `func_003CB8F0` 1472 B, commented; read13, read43; handoff/read43.md:11
+- `func_003CA640` 1408 B, commented; read13, read43; handoff/read43.md:15
+- `func_003CB3E0` 1288 B, commented; read43; handoff/read43.md:11
+- `func_003C6690` 1008 B, commented; read43; handoff/read43.md:13
+- `func_003C6C40` 624 B, commented; cdraft14, read43; handoff/read43.md:13
+- `ai_crit16_value` 480 B, 85.5%; ruling read10; docs/contributing.md:817
+- `func_003C6A80` 448 B, commented; game40, read43; handoff/read43.md:13
+- `ai_select_actors` 416 B, 80.0%; cdraft7, cdraft8, cdraft9; handoff/cdraft9.md:7
+
+### alchemy/alchemy_1911B0 (28, 24000 bytes)
 - `func_001C1120` 5256 B; ruling rename46; docs/contributing.md:701
 - `vfuncEC__20igVertexArray2HelperFiibii` 3944 B, 99.2%; rename40; handoff/rename40.md:20
-- `vfunc68__15igParticleArrayFUiUiPif` 2532 B, 75.9%; stackalch2; handoff/stackalch2.md:5
 - `vfunc90__7igImageFP7igImageb` 1908 B; alch19; handoff/alch19.md:15
 - `func_001A0950` 1800 B, 99.3%; alch279, ruling alch379; docs/contributing.md:509
 - `vfunc20__19igPsx2VisualContextFi` 1480 B, 99.9%; alch19; handoff/alch19.md:21
@@ -193,22 +208,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `vfunc420__15igVisualContextFiUi` 108 B, 24.8%; alch210; handoff/alch210.md:21
 - `func_001A3680` 56 B; alch241; handoff/alch241.md:28
 - `func_001B0420` 16 B; alch210; handoff/alch210.md:24
-
-### game/game_3BC880 (14, 26464 bytes)
-- `func_003C8560` 8416 B, commented; bigname1, bigname4, bigname5, read43; handoff/read43.md:12
-- `func_003C45C0` 3336 B, commented; bigname4, bigname5, read10, read13, read43; handoff/read43.md:10
-- `ai_add_effect_moves` 2804 B; ruling bigname1; docs/contributing.md:868
-- `func_003C6F30` 1752 B, commented; read43; handoff/read43.md:13
-- `func_003CBEB0` 1540 B, commented; read13, read43; handoff/read43.md:15
-- `func_003D2CD0` 1472 B, commented; bigname1, read13, read43; handoff/read43.md:12
-- `func_003CB8F0` 1472 B, commented; read13, read43; handoff/read43.md:11
-- `func_003CA640` 1408 B, commented; read13, read43; handoff/read43.md:15
-- `func_003CB3E0` 1288 B, commented; read43; handoff/read43.md:11
-- `func_003C6690` 1008 B, commented; read43; handoff/read43.md:13
-- `func_003C6C40` 624 B, commented; cdraft14, read43; handoff/read43.md:13
-- `ai_crit16_value` 480 B, 85.5%; ruling read10; docs/contributing.md:817
-- `func_003C6A80` 448 B, commented; game40, read43; handoff/read43.md:13
-- `ai_select_actors` 416 B, 80.0%; cdraft7, cdraft8, cdraft9; handoff/cdraft9.md:7
 
 ### game/game_32E630 (16, 15508 bytes)
 - `scene_build` 3432 B; bigname2, read25; handoff/read25.md:7
@@ -448,10 +447,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `__ct__11UnkLightSetFv` 480 B, 82.5%; ctor1; handoff/ctor1.md:14
 - `__ct__9UnkEffectFi` 344 B; ctor1; handoff/ctor1.md:16
 
-### game/game_3D4F40 (2, 3136 bytes)
-- `vfunc68__13ParticleArrayFUiUiPif` 2704 B, commented; bigname3, bigname5; handoff/bigname5.md:10
-- `func_003D5830` 432 B, commented; cdraft2, read1; handoff/read1.md:5
-
 ### game/game_373860 (4, 2740 bytes)
 - `func_00375A80` 1604 B, commented; read21; handoff/read21.md:7
 - `func_00377E30` 604 B, commented; game29, read21, read33; handoff/read33.md:8
@@ -547,6 +542,9 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_2BFB00 (2, 436 bytes)
 - `script_op_415300_41` 228 B, 57.8%; game31, game32, refit33; handoff/refit33.md:16
 - `script_op_415300_40` 208 B, 36.3%; game31, game32, refit33; handoff/refit33.md:16
+
+### game/game_3D4F40 (1, 432 bytes)
+- `func_003D5830` 432 B, commented; cdraft2, read1; handoff/read1.md:5
 
 ### game/game_2DF9B0 (2, 344 bytes)
 - `script_op_415E00_1` 276 B, 98.2%; cpatch5, cpatch5b, game47, game50, nearmiss4, read12; handoff/read12.md:5
@@ -817,4 +815,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 35 lines, 28 closed (renamed, applied or gone), 0 with a pending row, 7 open.
 Field proposals: 68 lines, 65 closed, 0 with a pending row, 3 open or to check.
-Open targets: 3663 mentions, 2675 closed (renamed or matched), 279 commented only, 709 open; 545 distinct functions still open.
+Open targets: 3663 mentions, 2678 closed (renamed or matched), 277 commented only, 708 open; 543 distinct functions still open.

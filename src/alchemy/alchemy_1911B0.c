@@ -7192,7 +7192,7 @@ typedef void (*UnkParticleUpdate)(unsigned int num, unsigned int offset, float* 
    in stack slots, hard-functions row.)
    Updates particles offset..offset+num at time: *status 1 or 2 when time is outside the life span,
    0 when the vertices were written (through the update function when one is set). */
-int igParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status, float time) {
+int igParticleArray::update(unsigned int num, unsigned int offset, int* status, float time) {
     igVec3f pos;
     igVec4f colour;
     _currentTime = time;
@@ -7349,7 +7349,7 @@ int igParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status,
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc68__15igParticleArrayFUiUiPif);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", update__15igParticleArrayFUiUiPif);
 #endif
 
 /* Draws the particles while the current time is inside the life span: through the point sprite
@@ -15777,9 +15777,9 @@ extern long D_00471CD8; /* counts hardware particle updates */
    with it only the time and range are kept, the array is set up on the first visual context when
    it has none, and *status is 1 or 2 outside the life span (also 1 while the debug override
    D_0046EA44 is set). */
-int igPsx2ParticleArray::vfunc68(unsigned int num, unsigned int offset, int* status, float time) {
+int igPsx2ParticleArray::update(unsigned int num, unsigned int offset, int* status, float time) {
     if (!_hardwareSupport) {
-        return igParticleArray::vfunc68(num, offset, status, time);
+        return igParticleArray::update(num, offset, status, time);
     }
     _currentTime = time;
     if (time > _particleLifeEnd) {

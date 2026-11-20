@@ -403,7 +403,7 @@ void vfunc30__13ParticleArrayFb(ParticleArray *self) {
  *   func_001A6FA0) and two texture coordinates (0x6C/0x80/0x88 and 0x74/0x90/0x98, slot 0xA0
  *   units 0 and 1), these wrapped by fmod into 1 / _xImageCount and 1 / _yImageCount when the
  *   count is above 1 (a sprite-sheet frame). */
-INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", vfunc68__13ParticleArrayFUiUiPif);
+INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", update__13ParticleArrayFUiUiPif);
 
 /* ParticleTimer's traversal function. */
 int func_003D69C0(UnkTimeTraversal *traversal, ParticleTimer *timer) {

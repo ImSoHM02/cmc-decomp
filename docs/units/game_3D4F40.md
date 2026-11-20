@@ -18,7 +18,7 @@ The functions that other units call, most callers first. Functions reached only 
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
-- `__vt__13ParticleArray`: 3 functions, [`getMeta__13ParticleArrayFv`](#getmeta__13particlearrayfv) to [`vfunc68__13ParticleArrayFUiUiPif`](#vfunc68__13particlearrayfuiuipif)
+- `__vt__13ParticleArray`: 3 functions, [`getMeta__13ParticleArrayFv`](#getmeta__13particlearrayfv) to [`update__13ParticleArrayFUiUiPif`](#update__13particlearrayfuiuipif)
 - `D_0046E480`: [`getMeta__12ParticleInfoFv`](#getmeta__12particleinfofv) and [`vfunc30__12ParticleInfoFb`](#vfunc30__12particleinfofb)
 - `D_0046E4E0`: [`getMeta__13ParticleTimerFv`](#getmeta__13particletimerfv) and [`vfunc30__13ParticleTimerFb`](#vfunc30__13particletimerfb)
 
@@ -266,9 +266,9 @@ ParticleArray's slot 0x30: the base's, then the particle data size (0xA0 bytes).
 
 Listed in `__vt__13ParticleArray`. Calls in other units `vfunc30__15igParticleArrayFb` (Alchemy).
 
-### `vfunc68__13ParticleArrayFUiUiPif`
+### `update__13ParticleArrayFUiUiPif`
 
-`ParticleArray::vfunc68`: `0x3D5F30`, 2704 bytes, asm.
+`ParticleArray::update`: `0x3D5F30`, 2704 bytes, asm.
 
 ParticleArray's slot 0x68, igParticleArray's (num, offset, status, time) update: writes the point-sprite vertices of particles offset..offset + num - 1 for the time; returns 0 only when no visual context exists (status 1), else 1 with status 0, 1 (past _particleLifeEnd) or 2 (before _particleLifeStart).
 

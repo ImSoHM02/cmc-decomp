@@ -4,7 +4,7 @@
 unit	function	kind	difference	line
 alchemy/alchemy_251940 (ps2l19)	ig_ps2_pool_grow	slot		16
 alchemy/alchemy_251940 (ps2l19)	ig_ps2_gs_read_rect	colour		17
-alchemy/alchemy_1911B0	vfunc68__15igParticleArrayFUiUiPif	stack		18
+alchemy/alchemy_1911B0	update__15igParticleArrayFUiUiPif	stack		18
 alchemy/alchemy_1027D0	vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb	slot		19
 alchemy/alchemy_1911B0	vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext	type		20
 alchemy/alchemy_1911B0	func_001A0950	colour		21
@@ -201,7 +201,7 @@ game/game_3D6B00	whole	struct		211
 game/game_3D6B00	snd_stream_get_space,snd_stream_commit,snd_stream_copy,snd_set_master_volume	colour		212
 game/game_3D6B00	sort_alloc,snd_set_input_volume,stream_file_read	sched		213
 game/game_3D6B00	snd_stream_free_blocks,stream_file_open,gfx_build_block_upload	slot		214
-game/game_3D4F40	vfunc68__13ParticleArrayFUiUiPif	stack		215
+game/game_3D4F40	update__13ParticleArrayFUiUiPif	stack		215
 several	value_read,script_op_memfile,func_002E7D50,alchemy_set_ini_path	struct		216
 game/game_36DCC0, game_36EB00	camera_set_state,anim2d_key_read	struct		217
 game/game_36DCC0	camera_state_follow_marker,func_0036E010	compiler	21	218
