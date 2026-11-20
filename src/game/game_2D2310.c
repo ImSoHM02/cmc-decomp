@@ -9,11 +9,16 @@
 #include "game/worldpos.h"
 #include "game/card.h"
 
-/* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): actors, turn order and the
- * script's result registers D_0048FDB4.. Compiled as C++, so the func_XXXXXXXX names are declared
- * extern "C" below. */
+/* Event-script opcode handlers (docs/game-engine.md, "Event scripts"): entries 77-82 of
+ * the main table jtbl_004155F0 (moving, turning and spawning actors), the whole sub-table
+ * jtbl_00415750 (moving the current actor on the board by pad, saving its transform, building and
+ * walking sorted actor lists) and entries 0-25 of jtbl_004157B0 (cloning actors, the card and item
+ * lists in D_004933B0 with their sort key, camera clips from an actor, the attack
+ * pair's saved pose). The file ends with the actor's constructors and destructor. Compiled as C++,
+ * so the func_XXXXXXXX names are declared extern "C" below. */
 
-/* Six angles in degrees (D_004158A0) and two random-pick modes (D_004157A8): copied whole to the stack. */
+/* Six angles in degrees (D_004158A0, the shake of script_op_4157B0_8) and the two qsort
+ * comparators of the actor lists (D_004157A8): copied whole to the stack. */
 typedef struct UnkAngles {
     f32 v[6];
 } UnkAngles;
@@ -43,7 +48,8 @@ extern s32 (*jtbl_004157B0[])(void);
 extern u16 g_selected_actor;
 extern f32 g_frame_time;
 
-/* The script's result registers. */
+/* A list of slots (cards, items or actors) that the list opcodes fill, sort and walk; its cursor
+ * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */
 extern u8 D_004933B0[];
 
 s32 actor_resolve_code(s32 code, s32 start);
@@ -183,6 +189,8 @@ s32 script_op_4157B0_23(void); s32 script_op_4157B0_24(void); s32 script_op_4157
 
 }
 
+/* Moves actor op[1] by the s16 offset op[2..7], turned into the actor's own frame (its matrix from
+ * func_002AFEB0), over time op[8..9] with mode op[10..13] (func_002B0600). Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4155F0_77(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -207,6 +215,7 @@ s32 script_op_4155F0_77(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4155F0_77);
 #endif
 
+/* Does nothing but step over a one-byte operand. Returns 1. */
 s32 script_op_4155F0_78(void) {
     g_script_data.pos += 1;
     return 1;
@@ -240,10 +249,13 @@ s32 script_op_4155F0_79(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4155F0_79);
 #endif
 
+/* Empty handler: returns 1 without moving the script position. */
 s32 script_op_4155F0_80(void) {
     return 1;
 }
 
+/* Reads an angle of actor op[0]: mode op[1] 2 stores 1000 * func_0032B480(actor, op[2]) (the actor's
+ * heading seen from camera node op[2]), wrapped into [0, 2pi), in g_script_vars[8]; modes 0 and 1 do nothing. */
 #ifdef NON_MATCHING
 s32 script_op_4155F0_81(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -270,6 +282,9 @@ s32 script_op_4155F0_81(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4155F0_81);
 #endif
 
+/* Over several steps, loads the file (kind op[4], id op[5..6], or registers 0-2 when both are all ones)
+ * and for each record n in it creates a stage entry and spawns actor op[2] + n on it (flags op[3]).
+ * Returns 0x81 when the records end, 0x80 while working. */
 #ifdef NON_MATCHING
 s32 script_op_4155F0_82(void) {
     u8 *op = g_script_data.code;
@@ -333,10 +348,13 @@ s32 script_op_4155F0_82(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4155F0_82);
 #endif
 
+/* Dispatches sub-opcode g_script_subop through jtbl_00415750 (22 handlers, all in this file). */
 s32 func_002D2A80(void) {
     return jtbl_00415750[g_script_data.args[0]]();
 }
 
+/* Unless the current actor's kind is 3 (then it sets flag 0x493), calls func_00364420 for it and raises
+ * g_board->unkF4 from 0 to 255 at 32 per second. Returns 1 when done, 0x80 while rising. */
 #ifdef NON_MATCHING
 s32 script_op_415750_0(void) {
     switch (g_script_data.step) {
@@ -368,6 +386,8 @@ s32 script_op_415750_0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_0);
 #endif
 
+/* Counterpart of script_op_415750_0: lowers g_board->unkF4 to 0, then removes the board's two scene
+ * nodes refC0 and refB8 and calls board_set_flags(12, 0). */
 #ifdef NON_MATCHING
 s32 script_op_415750_1(void) {
     switch (g_script_data.step) {
@@ -410,6 +430,8 @@ s32 script_op_415750_1(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_1);
 #endif
 
+/* Tests the board cell D_004FE920/D_004FE922 (op[0] 0) or D_005098F1/D_005098F2 against the current actor's
+ * cell; steps over three bytes when the test passes, else jumps (script_jump_table(0, 3)). */
 #ifdef NON_MATCHING
 s32 script_op_415750_2(void) {
     u8 first = g_script_data.code[g_script_data.pos] != 0 ? 0 : 1;
@@ -440,8 +462,12 @@ s32 script_op_415750_2(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_2);
 #endif
 
+/* A long step machine (4592 bytes, asm) that moves the current actor over the board with the camera
+ * following (cam_move_target, entry_chain_*, board_cell_kind); not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_3);
 
+/* Turns the current actor to the next quarter turn when the buttons just pressed (D_00486652) have
+ * 0x820 (-90 degrees) or 0x480 (+90). Returns 0x81. */
 #ifdef NON_MATCHING
 s32 script_op_415750_4(void) {
     s32 angle;
@@ -468,6 +494,8 @@ s32 script_op_415750_4(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_4);
 #endif
 
+/* For each actor op[0] names, copies one transform (op[1] high nibble: 0 cur, 1 prev, 2 saved) into
+ * another (low nibble); a copy into cur also moves the actor there at once (func_002B03F0). */
 #ifdef NON_MATCHING
 s32 script_op_415750_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -544,10 +572,14 @@ s32 script_op_415750_5(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_5);
 #endif
 
+/* Asm step machine that moves the current actor towards a board cell (board_cell_point, cell_snap)
+ * with the camera following; not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_6);
 
+/* Asm step machine like script_op_415750_6, with camera_set_state; not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_7);
 
+/* Sets flag 0x1000 on the current actor. Returns 0x81. */
 s32 script_op_415750_8(void) {
     UnkActor *actor = &g_board_actors[D_00503230.current];
 
@@ -555,26 +587,32 @@ s32 script_op_415750_8(void) {
     return 0x81;
 }
 
+/* Empty handler: returns 0x81. */
 s32 script_op_415750_9(void) {
     return 0x81;
 }
 
+/* Empty handler: returns 0x81. */
 s32 script_op_415750_10(void) {
     return 0x81;
 }
 
+/* Empty handler: returns 0x81. */
 s32 script_op_415750_11(void) {
     return 0x81;
 }
 
+/* Empty handler: returns 0x81. */
 s32 script_op_415750_12(void) {
     return 0x81;
 }
 
+/* Empty handler: returns 0x81. */
 s32 script_op_415750_13(void) {
     return 0x81;
 }
 
+/* Copies g_selected_actor's current transform into its saved one and clears unk1F8. */
 s32 script_op_415750_14(void) {
     UnkActor *actor = &g_board_actors[g_selected_actor];
 
@@ -595,6 +633,8 @@ s32 script_op_415750_14(void) {
     return 1;
 }
 
+/* Pad step for the selected actor: on func_0032D6E0 > 0, or buttons 0x4000, 0x2000 or 0x300 just
+ * pressed, it picks a branch 13, 10/11, 11 or 12 and jumps through script_jump_switch(step - 10). */
 #ifdef NON_MATCHING
 s32 script_op_415750_15(void) {
     UnkActor *actor = &g_board_actors[g_selected_actor];
@@ -658,6 +698,8 @@ s32 script_op_415750_15(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_15);
 #endif
 
+/* Lists the present actors (op[0] bit 0 drops those in an attack, bit 1 keeps visible ones) in a
+ * 32-byte script-vars buffer (0xFF empty) and sorts it with the comparator D_004157A8[op[1]]. */
 #ifdef NON_MATCHING
 s32 script_op_415750_16(void) {
     UnkPair modes;
@@ -699,6 +741,7 @@ s32 script_op_415750_16(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_16);
 #endif
 
+/* qsort comparator (D_004157A8[0]): actor slot bytes in ascending order. */
 #ifdef NON_MATCHING
 s32 func_002D51F0(u8 *a, u8 *b) {
     s32 x = *a;
@@ -713,6 +756,8 @@ s32 func_002D51F0(u8 *a, u8 *b) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D51F0);
 #endif
 
+/* qsort comparator (D_004157A8[1]): empty slots (0xFF) last, then actors by squared x/z distance
+ * to the current camera node. */
 #ifdef NON_MATCHING
 s32 func_002D5220(u8 *a, u8 *b) {
     UnkCamNode *cam = camera_nodes_get(g_camera_nodes, g_camera_nodes->current);
@@ -750,6 +795,8 @@ s32 func_002D5220(u8 *a, u8 *b) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", func_002D5220);
 #endif
 
+/* Takes the next slot of script_op_415750_16's list into g_selected_actor; jumps (script_jump_table(0, 2))
+ * at the end of the list. */
 s32 script_op_415750_17(void) {
     script_vars_switch(-1);
     {
@@ -771,18 +818,22 @@ s32 script_op_415750_17(void) {
     return 1;
 }
 
+/* Ends a walk of script_op_415750_16's list: switches the script vars back and resets the buffer. */
 s32 script_op_415750_18(void) {
     script_vars_switch(-1);
     script_vars_reset(3);
     return 1;
 }
 
+/* Selects actor op[0] (actor_resolve_code) into g_selected_actor. */
 s32 script_op_415750_19(void) {
     D_00503230.selected = actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos += 1;
     return 1;
 }
 
+/* Selects the first actor of code op[0], after the selected one when op[1] is set, and jumps through
+ * entry 0 when one is found, entry 1 when not. */
 s32 script_op_415750_20(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 code = op[0];
@@ -801,6 +852,8 @@ s32 script_op_415750_20(void) {
     return script_jump_table(1, 4);
 }
 
+/* Works the slot list D_004933B0: op[0] 0 rewinds it, 1 takes the next slot into g_selected_actor (jumping
+ * by op[1..2] at the end), 2 sorts it by board distance (Manhattan) from actor op[1]. */
 #ifdef NON_MATCHING
 s32 script_op_415750_21(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -876,18 +929,22 @@ s32 script_op_415750_21(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_415750_21);
 #endif
 
+/* Dispatches sub-opcode g_script_subop through jtbl_004157B0 (this file has entries 0-25; the table goes
+ * on into game_2D9980). */
 s32 func_002D57C0(void) {
     return jtbl_004157B0[g_script_data.args[0]]();
 }
 
+/* Over two steps, creates a stage entry with actor op[5]'s model and spawns a new actor on it (slot
+ * op[2], or the first free one) with that actor's card, attack index and pose; op[3] is the copy's owner byte. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_0(void) {
     u8 *op;
     s32 clip;
     s32 slot;
-    s32 level;
+    s32 copyOwner;
     s32 param;
-    s32 owner;
+    s32 srcSlot;
     UnkActor *src;
     StageEntry *entry;
     s32 id;
@@ -896,10 +953,10 @@ s32 script_op_4157B0_0(void) {
     op = g_script_data.code;
     clip = g_script_data.regs[0].w;
     slot = op[2];
-    level = op[3];
+    copyOwner = op[3];
     param = g_script_data.regs[1].w;
-    owner = (u8)actor_resolve_code(op[5], 0);
-    src = &g_board_actors[owner];
+    srcSlot = (u8)actor_resolve_code(op[5], 0);
+    src = &g_board_actors[srcSlot];
     entry = g_stage->entries[src->entry];
     id = actor_clip_owner(entry) & 0xFFFF;
     unit = actor_clip_owner(entry);
@@ -919,8 +976,8 @@ s32 script_op_4157B0_0(void) {
             }
             made = (u8)actor_spawn(slot, clip, src->info->owner);
             dst = &g_board_actors[made];
-            dst->owner = (u8)level;
-            dst->unk1FA = (u8)owner;
+            dst->owner = (u8)copyOwner;
+            dst->unk1FA = (u8)srcSlot;
             actor_set_clip(g_stage->entries[clip], 6);
             actor_set_clip(g_stage->entries[clip], -1);
             func_00377E30(dst, 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
@@ -930,7 +987,7 @@ s32 script_op_4157B0_0(void) {
             actor_set_card(dst, made, 1);
             dst->attackIndex = src->attackIndex;
             UnkActor_copyPose(dst, src);
-            dst->info->fields11b.kind = g_board_actors[(u8)owner].info->fields11b.kind;
+            dst->info->fields11b.kind = g_board_actors[(u8)srcSlot].info->fields11b.kind;
             g_script_data.pos += 4;
             return 1;
         }
@@ -944,6 +1001,8 @@ s32 script_op_4157B0_0(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_0);
 #endif
 
+/* Selects the next shown actor after g_selected_actor (from 0 when op[0] is set), skipping the current
+ * actor or the attack's attacker and target as flags 0x49A, 0x481 and 0x4A3 say; jumps when none is left. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_1(void) {
     s32 i;
@@ -983,6 +1042,8 @@ s32 script_op_4157B0_1(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_1);
 #endif
 
+/* Gives camera-animation slot op[3] a clip from actor op[0]'s entry list (kind op[1], index op[2],
+ * a random entry of the chain when op[4] < 0); op[4] 0 clears the slot's clips instead. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1044,6 +1105,7 @@ s32 script_op_4157B0_2(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_2);
 #endif
 
+/* Adds (op[4] set) or removes effect (op[1], op[2]) on actor op[0] (actor_effect_add, actor_effect_remove). */
 s32 script_op_4157B0_3(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 code = op[0];
@@ -1062,6 +1124,8 @@ s32 script_op_4157B0_3(void) {
     return 1;
 }
 
+/* With op[4] set, gives id op[3] to a new copy of entry op[2] of actor op[0]'s list kind op[1] (under flag
+ * 0x4AC the entry itself, flagged 0x01000000); with op[4] 0, clears id op[3] from the entry that has it. */
 s32 script_op_4157B0_4(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 code = op[0];
@@ -1112,17 +1176,20 @@ s32 script_op_4157B0_4(void) {
     }
 }
 
+/* Resolves actor code op[0] and drops the result; steps over two bytes. */
 s32 script_op_4157B0_5(void) {
     actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     g_script_data.pos += 2;
     return 1;
 }
 
+/* Does nothing but step over six operand bytes. */
 s32 script_op_4157B0_6(void) {
     g_script_data.pos += 6;
     return 1;
 }
 
+/* Registers 0-2 = op[0], the clip owner of actor op[1]'s entry (low byte when op[0] is 10), the actor's side. */
 s32 script_op_4157B0_7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[actor_resolve_code(op[1], 0)];
@@ -1139,6 +1206,8 @@ s32 script_op_4157B0_7(void) {
     return 1;
 }
 
+/* Rolls actor op[0] through the six angles of D_004158A0, one per step, and vibrates the pad (the actor's
+ * side's in a two-player game) at step 0 when vibration is on. Returns 1 after step 5. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_8(void) {
     UnkAngles angles;
@@ -1178,6 +1247,8 @@ s32 script_op_4157B0_8(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_8);
 #endif
 
+/* Sets (op[0] set) or clears actor flag 0x400 on each actor op[1] names and shows or hides its entry
+ * at +0x204 (func_00338EA0), placing it on the actor when shown. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_9(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1231,6 +1302,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_10);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_11);
 
+/* Fills D_004933B0 with the present card slots of the side whose turn it is (op[0] < 0x80; 0 also
+ * rewinds the cursor D_004934D0) and sorts entries 1.. by the key D_004934ED, reading each card's
+ * stats through a stack actor. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_12(void) {
     u8 buffer[0x268];
@@ -1328,6 +1402,8 @@ s32 script_op_4157B0_12(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_12);
 #endif
 
+/* Deleting destructor of the 0x240-byte actor (board_actors_destroy): destroys the id list at 0x210 and
+ * frees the object when flags > 0. Returns the object. */
 void *func_002D7760(void *object, s32 flags) {
     if (object != NULL) {
         __dt__7IntListFv((u8 *)object + 0x210, -1);
@@ -1363,6 +1439,8 @@ u8 *__ct__12UnkPlacementFv(u8 *object) {
     return object;
 }
 
+/* Puts the card of list entry D_004934D0.index on its actor (id 0x115 for the leader slots 0 and 16),
+ * makes it the current actor and fills registers 0-3. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_13(void) {
     UnkActor *actor;
@@ -1392,8 +1470,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_13);
 extern "C" {
 extern UnkActorInfo *D_00503120;
 }
+/* Asm (880 bytes) on the list D_004933B0 and actor positions (func_0032D640); not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_14);
 
+/* Resets actor op[1]'s card record bits and copies its level and exp back, then re-applies the card
+ * (actor_set_card) in one of four ways chosen by op[0]. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_15(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1495,11 +1576,13 @@ s32 script_op_4157B0_15(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_15);
 #endif
 
+/* Shows the actor of the list slot under the cursor (D_004933B0[D_004934D0.index]). */
 s32 script_op_4157B0_16(void) {
     actor_show(D_004933B0[D_004934D0.index], 1);
     return 1;
 }
 
+/* Jumps by op[0..1] when the side has no present card whose actor is not on the board. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_17(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1529,6 +1612,7 @@ s32 script_op_4157B0_17(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_17);
 #endif
 
+/* Registers 0-3 = 1, actor op[0]'s card id (+0x200 for side 1), its owner | 0x80, its slot. */
 s32 script_op_4157B0_18(void) {
     s32 slot = (u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     UnkActor *actor = &g_board_actors[slot];
@@ -1546,6 +1630,7 @@ s32 script_op_4157B0_18(void) {
     return 1;
 }
 
+/* script_op_4157B0_12 for the 50 battle items: lists the present ones in D_004933B0 and sorts them. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_19(void) {
     u8 buffer[0x268];
@@ -1624,6 +1709,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_19);
 #endif
 
 extern "C" s32 func_00393A40(u8 side);
+/* Selects or unselects (flag1) the item under the list cursor, checking flag 0x476 and the player's
+ * count and cost limits, and jumps by one of the operand offsets for each outcome. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_20(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1695,8 +1782,10 @@ s32 script_op_4157B0_20(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_20);
 #endif
 
+/* Asm (896 bytes) on g_battle_state and flag numbers; not read in detail. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_21);
 
+/* Steps the list sort key D_004934ED up (op[0] 0) or down (1), wrapping over 0-4, or resets it. */
 s32 script_op_4157B0_22(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 value;
@@ -1811,6 +1900,7 @@ s32 script_op_4157B0_23(void) {
     return 0x80;
 }
 
+/* Jumps by op[0..1] when none of the 50 battle items is selected (flag1). */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_24(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1833,6 +1923,8 @@ s32 script_op_4157B0_24(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_24);
 #endif
 
+/* op[0] 0 saves the attacker's and target's positions, angles and scales in D_004937D0, D_00493830 and
+ * D_00493800; otherwise it puts them back. */
 #ifdef NON_MATCHING
 s32 script_op_4157B0_25(void) {
     f32 rot[4];
@@ -1900,6 +1992,7 @@ s32 script_op_4157B0_25(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", script_op_4157B0_25);
 #endif
 
+/* Empty constructor of UnkVec3f, used with __construct_array. */
 void *func_002D9970(void *object) {
     return object;
 }
