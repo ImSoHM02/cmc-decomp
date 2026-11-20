@@ -1303,6 +1303,8 @@ igVertexArray2* igVertexArray2::instantiateFromPool(igMemoryPool* pool) {
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", instantiateVtable__14igVertexArray2Fv);
 
+/* igRef<igVertexStream>'s destructor: releases the held stream and frees the igRef itself when
+   the delete flag is set. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001928D0);
 
 /* Registers igVertexArray2 by handing its arkRegister to the meta system (0x15E780). */
@@ -6511,6 +6513,10 @@ extern "C" bool func_001A33F0(IG_GFX_TEXTURE_FORMAT format) {
     return (unsigned int)(format - IG_GFX_TEXTURE_FORMAT_X_8) < 3;
 }
 
+/* Whether format packs or compresses its channels below a byte each: X_4, LA_44_8, RGB_332_8,
+   RGBA_2222_8, the 16-bit RGB and RGBA formats, the DXT formats and the GameCube tiled 5553, 565
+   and LA_44 formats. Image conversion goes through a row format for these (func_001A4150). The
+   body also compares format with 0x22 (TILED_DXT1_GAMECUBE), but that path returns false too. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3400);
 
 /* Whether format is the 4-bit CLUT index format X_4. */
@@ -6559,6 +6565,8 @@ extern "C" void func_001A3580(igImage* image) {
     }
 }
 
+/* Whether format has an alpha channel: A_8, the LA and RGBA formats and the GameCube tiled
+   RGBA_5553 and LA formats (the DXT formats do not count). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A3680);
 
 /* Whether format is UNINTERPRETED (raw data with no derived sizes). */
@@ -9490,6 +9498,8 @@ float igVertexArray2Helper::vfuncEC(int kind, int size, bool isSigned, int shift
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfuncEC__20igVertexArray2HelperFiibii);
 #endif
 
+/* igRef<igUnsignedShortList>'s destructor: releases the held list and frees the igRef itself
+   when the delete flag is set. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001ADB10);
 
 /* The list classes vertex data kind 1 (positions) may use, NULL-terminated, filled on first use
@@ -12534,6 +12544,7 @@ void igPsx2VisualContext::vfunc108(const unsigned int* mask) {
     _vMask = *mask;
 }
 
+/* Returns the visual mask (_vMask). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc10C__19igPsx2VisualContextFv);
 
 /* Binds the vertex array to draw from, counting a redundant bind. */
@@ -12718,6 +12729,9 @@ void igPsx2VisualContext::vfunc11C(int mode, int count, int offset, int lengthIn
 
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6630);
 
+/* In multistage pixel pipeline mode with more than one pass, hands the PS2 layer (func_00246FF0)
+   the texture coordinates of each further pass: the bound vertex array's set
+   _texCoordIndex[pass] from vertex first, or from vertex 0 when an index array is bound. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B6840);
 
 /* Begins a frame: notes the start time for the frame-rate display and counts down the active
@@ -13437,6 +13451,9 @@ extern "C" void func_001B8460(unsigned char* dst, const unsigned short* src, int
     }
 }
 
+/* Widens count 16-bit 4444 pixels from src into 32-bit pixels at dst: each nibble repeated to a
+   byte, the top nibble's alpha halved with rounding for the GS. It works from the last pixel
+   back, so dst may overlap src. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B84D0);
 
 /* Widens count RGB_888_24 pixels to 32 bits, all with one alpha: *alphaSrc halved for the GS, or
@@ -15296,6 +15313,8 @@ float igPsx2VisualContext::getAlphaVal() {
     return _alphaVal;
 }
 
+/* When the alpha test is on, sends it to the GS: the GS test for _alphaFunc (D_003F31C0) with
+   the reference _alphaVal times 128. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BD2E0);
 
 /* Turns matrix optimisation on or off (always off while the debug override D_0046EA40 is set);
