@@ -1025,7 +1025,7 @@ s32 script_op_nop_417200_126(void) {
 }
 
 #ifdef NON_MATCHING
-/* Text code: writes the four 2-byte names of the current page (side 2's unk0A / 4) from message
+/* Text code: writes the four 2-byte names of the current page (menu 2's cursor / 4) from message
  * group 0xB, n 1 (3-byte entries, at most 0x33), padding with 0xF0 0x21, then the page number
  * and a 0xD. */
 s32 func_00358010(MsgBuf *pkt) {
@@ -1037,7 +1037,7 @@ s32 func_00358010(MsgBuf *pkt) {
     s32 i;
 
     if (side != NULL) {
-        pos = side->unk0A;
+        pos = side->cursor;
     }
     page = pos / 4;
     n = page * 4;

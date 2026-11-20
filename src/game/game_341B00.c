@@ -805,7 +805,7 @@ s32 func_00343D10(MsgBuf *pkt) {
 
 /* Screen op: the second cursor's value + stage * 5 - 5, one byte. */
 s32 func_00343DB0(MsgBuf *pkt) {
-    s32 value = g_battle_mgr->menus[7]->unk0A;
+    s32 value = g_battle_mgr->menus[7]->cursor;
 
     pkt->data[pkt->writePos++] = value + g_battle_state.vars.stage * 5 - 5;
     return 1;
@@ -814,7 +814,7 @@ s32 func_00343DB0(MsgBuf *pkt) {
 /* Screen op: 1 when flag 0x31C + value + stage * 5 is set in game mode 0, else 0; then the
  * second cursor's value + 0x1E. */
 s32 func_00343E00(MsgBuf *pkt) {
-    u16 value = g_battle_mgr->menus[7]->unk0A;
+    u16 value = g_battle_mgr->menus[7]->cursor;
 
     if (flag_test(value + g_battle_state.vars.stage * 5 + 0x31C) && (u16)flag_get_number(0x445, 2) == 0) {
         pkt->data[pkt->writePos++] = 1;
@@ -864,7 +864,7 @@ s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text) {
 /* Screen op: three bytes for the second cursor's column (value % 5) on this stage, with
  * flag 0x321 + column + stage * 5 - 5 deciding the first in game mode 0. */
 s32 func_00344110(MsgBuf *pkt) {
-    s32 index = g_battle_mgr->menus[7]->unk0A % 5;
+    s32 index = g_battle_mgr->menus[7]->cursor % 5;
     s32 flag = index + g_battle_state.vars.stage * 5 - 5;
 
     if ((u16)flag_get_number(0x445, 2) == 2) {
@@ -897,7 +897,7 @@ s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text) {
     if (mem != NULL) {
         font = msg_window_init(mem, 0x280, 0x28);
     }
-    card = g_stage_chars[(u8)(cursor->unk0A % 5 + (g_battle_state.vars.stage * 5 - 5))];
+    card = g_stage_chars[(u8)(cursor->cursor % 5 + (g_battle_state.vars.stage * 5 - 5))];
     if ((u16)flag_get_number(0x445, 2) == 2) {
         pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[1].unk11];
         pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[1].unk11];

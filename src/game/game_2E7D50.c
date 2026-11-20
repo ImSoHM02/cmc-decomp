@@ -598,13 +598,13 @@ extern "C" s32 script_op_415F10_13(void) {
         }
         if (D_00486652 & 0x20) {
             side->base++;
-            if (side->base >= side->unk06) {
-                side->base -= side->unk06;
+            if (side->base >= side->columns) {
+                side->base -= side->columns;
             }
             changed = true;
         } else if (D_00486652 & 0x80) {
             if (side->base == 0) {
-                side->base = side->unk06 - 1;
+                side->base = side->columns - 1;
             } else {
                 side->base--;
             }
@@ -688,13 +688,13 @@ extern "C" s32 script_op_415F10_14(void) {
         }
         if (D_00486652 & 0x20) {
             side->base++;
-            if (side->base >= side->unk06) {
-                side->base -= side->unk06;
+            if (side->base >= side->columns) {
+                side->base -= side->columns;
             }
             changed = true;
         } else if (D_00486652 & 0x80) {
             if (side->base == 0) {
-                side->base = side->unk06 - 1;
+                side->base = side->columns - 1;
             } else {
                 side->base--;
             }
@@ -1799,12 +1799,12 @@ extern "C" s32 script_op_card_list_input(void) {
         return 0x81;
     }
     if (pad & 0x10) {
-        if (side->base < side->unk06) {
+        if (side->base < side->columns) {
             if (obj->unk1466) {
-                side->base += (u16)(side->unk04 / side->unk06 - 1);
+                side->base += (u16)(side->unk04 / side->columns - 1);
             }
         } else {
-            side->base -= side->unk06;
+            side->base -= side->columns;
         }
         obj = g_battle_mgr->objs[(u8)(n + 2)];
         battle_obj_clear_texts(obj);
@@ -1817,12 +1817,12 @@ extern "C" s32 script_op_card_list_input(void) {
         battle_obj_set_msg(obj, obj->msg);
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (pad & 0x40) {
-        if (side->unk04 - side->base <= side->unk06) {
+        if (side->unk04 - side->base <= side->columns) {
             if (obj->unk1466) {
-                side->base = side->unk04 % side->unk06;
+                side->base = side->unk04 % side->columns;
             }
         } else {
-            side->base += side->unk06;
+            side->base += side->columns;
         }
         obj = g_battle_mgr->objs[(u8)(n + 2)];
         battle_obj_clear_texts(obj);
@@ -2134,7 +2134,7 @@ extern "C" s32 script_op_side_set_cursor(void) {
     WindowMenu *side = g_battle_mgr->menus[op[0]];
 
     side->base = op[1];
-    side->unk0A = g_script_data.code[g_script_data.pos + 1];
+    side->cursor = g_script_data.code[g_script_data.pos + 1];
     g_script_data.pos += 2;
     return 1;
 }
@@ -2241,7 +2241,7 @@ extern "C" s32 D_0050A260;
 extern "C" void battle_obj_clear_texts(BattleObj *obj);
 extern "C" void battle_obj_set_msg(BattleObj *obj, u16 n);
 
-/* Puts the cursor of the card file list (side 0x160's base and unk0A) on the picked record's
+/* Puts the cursor of the card file list (menu 4's base and cursor) on the picked record's
  * row, D_0050A260 % 3 (4 when the operand byte is 0), and redraws battle objects 6, 5 and 4;
  * returns 1. */
 extern "C" s32 script_op_card_list_cursor_to_record(void) {
@@ -2250,10 +2250,10 @@ extern "C" s32 script_op_card_list_cursor_to_record(void) {
 
     if (g_script_data.code[g_script_data.pos]) {
         side->base = D_0050A260 % 3;
-        side->unk0A = D_0050A260 % 3;
+        side->cursor = D_0050A260 % 3;
     } else {
         side->base = 4;
-        side->unk0A = 4;
+        side->cursor = 4;
     }
     obj = g_battle_mgr->objs[6];
     battle_obj_clear_texts(obj);

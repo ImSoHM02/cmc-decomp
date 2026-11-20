@@ -304,19 +304,19 @@ typedef struct UnkBytes2 {
 typedef struct WindowMenu {
     /* 0x00 */ u8 unk00;
     /* 0x01 */ u8 unk01;
-    /* 0x02 */ u16 unk02;
+    /* 0x02 */ u16 count;
     /* 0x04 */ u16 unk04;
-    /* 0x06 */ u8 unk06;
+    /* 0x06 */ u8 columns;
     /* 0x07 */ u8 unk07;
     /* 0x08 */ u8 unk08;
     /* 0x09 */ u8 unk09;
     /* 0x0A */ union {
-        u16 unk0A; /* the cursor */
+        u16 cursor;
         u8 index;  /* its low byte, as game_341B00 reads it */
         s8 sindex;
     };
     /* 0x0C */ u16 base;
-    /* 0x0E */ u16 unk0E;
+    /* 0x0E */ u16 scroll;
     /* 0x10 */ s32 unk10;
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
@@ -337,10 +337,10 @@ typedef struct WindowMenu {
 
     /* The first visible row's offset of the cursor at 0x0A in a list scrolled to 0x0E. */
     s32 pageBase() {
-        if (unk0A < unk0E) {
-            return unk0A + ((unk02 + unk06 - 1) / unk06) * unk06 - unk0E;
+        if (cursor < scroll) {
+            return cursor + ((count + columns - 1) / columns) * columns - scroll;
         }
-        return unk0A - unk0E;
+        return cursor - scroll;
     }
 } WindowMenu;
 

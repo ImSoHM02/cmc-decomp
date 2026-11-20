@@ -196,7 +196,7 @@ s32 script_op_actor_ring_place(void) {
     } else {
         actor = &g_board_actors[20];
     }
-    dir = cursor->unk0A % 8;
+    dir = cursor->cursor % 8;
     for (i = 0; i < 8; i++, dir += 7) {
         f64 angle;
 
@@ -246,11 +246,11 @@ s32 script_op_cursor_restore(void) {
 
     g_script_data.regs[0].w = 1;
     if (op[0] == 0) {
-        cursor->unk0A = g_battle_state.players[player].unk13;
+        cursor->cursor = g_battle_state.players[player].unk13;
     } else if (op[0] == 1) {
-        cursor->unk0A = g_battle_state.players[player].unk11;
+        cursor->cursor = g_battle_state.players[player].unk11;
     } else {
-        cursor->unk0A = g_battle_state.players[player].unk12;
+        cursor->cursor = g_battle_state.players[player].unk12;
     }
     g_script_data.pos += 1;
     return 1;

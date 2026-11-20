@@ -510,7 +510,7 @@ s32 script_op_416240_2(void) {
 
     obj = g_battle_mgr->objs[side];
     rec = g_battle_mgr->menus[side];
-    value = rec->unk0A;
+    value = rec->cursor;
     code = g_script_data.code;
     mask = op[2] << 8 | op[1];
 
@@ -528,7 +528,7 @@ s32 script_op_416240_2(void) {
     if (pressed & 0xF0) {
         if (mask & 0x20) {
             func_00378830(side);
-            if (value != rec->unk0A) {
+            if (value != rec->cursor) {
                 g_script_data.pos += 7;
                 return 1;
             }
@@ -538,7 +538,7 @@ s32 script_op_416240_2(void) {
             } else {
                 battle_side_move_cursor(side);
             }
-            if ((mask & 0x8000) && value != rec->unk0A) {
+            if ((mask & 0x8000) && value != rec->cursor) {
                 g_script_data.pos += 7;
                 return 1;
             }
@@ -631,7 +631,7 @@ s32 script_op_side_var_copy(void) {
     switch (which) {
     case 0:
         size = 2;
-        field = &rec->unk0A;
+        field = &rec->cursor;
         break;
     case 1:
         size = 2;
@@ -639,7 +639,7 @@ s32 script_op_side_var_copy(void) {
         break;
     case 2:
         size = 2;
-        field = &rec->unk02;
+        field = &rec->count;
         break;
     case 3:
         field = &rec->unk04;
@@ -661,7 +661,7 @@ s32 script_op_side_var_copy(void) {
         *var = 0;
     }
     if (store && (which == 3 || which == 2)) {
-        battle_side_setup_list(side, rec->unk02, rec->unk00, rec->unk06, rec->unk18, rec->unk1A, rec->unk08,
+        battle_side_setup_list(side, rec->count, rec->unk00, rec->columns, rec->unk18, rec->unk1A, rec->unk08,
                       rec->unk09, 0);
     }
     g_script_data.pos += 3;
