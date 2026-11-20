@@ -232,6 +232,29 @@ links from C while the rest of its unit's data is still assembly (lane data1):
   operand gives, and `place_data` makes that section a `.bss` one (`.cplace.bss.<VRAM>`), so it
   is cut out of the shared `bss_XXXXXX` piece like any placed `.bss` object.
 
+## Numbers and pointers in data
+
+The split decides from a word's value alone whether it is a pointer (`docs/toolchain.md` 12,
+"Data words"): a number equal to a function or label address becomes `.word name`, and a pointer
+to an object without a label stays a number. The bytes match either way, but the relocation is
+false: the build would break once code moves, and `tools/rename.py` would rename a number.
+`tools/reloc_scan.py` (after `configure.py --split`) lists both kinds:
+- default: objects whose symbol words are probably numbers, ranked `certain` (more address-range
+  numbers than symbols, and every value a multiple of a common step such as 0x800) or `maybe`.
+  Read the words and the C users the row names; for a table of numbers add
+  `D_X = 0xX; // can_reference:False` (or the attribute on the object's existing line) to
+  `config/symbol_addrs.txt`.
+- `--reverse`: numbers in pointer tables (and every `.ctor` piece) that land on a function, a
+  label or inside an object. Give the target a label line in `config/symbol_addrs.txt`; for a
+  pointer into the middle of an object use a `config/reloc_addrs.txt` line instead.
+- `--outside`: symbols the split put in no section (`config/undefined_syms_auto.txt`). One past
+  16 MB or below the load address is a constant: `config/ignored_addrs.txt` bans that range.
+
+Re-split and check the OK line after each batch. Lane relocscan1 marked 45 number tables
+(data_3FE1E4, data_416C18, data_43DB24; `D_00409800` held 0x358000 as `func_00358000`), labelled
+the 13 static initialisers the game's `.ctor` entries point at and three runtime type records,
+and banned 0x00FFFFFF and 0x10000000 upwards.
+
 ## Targets
 
 | Command | What it does |

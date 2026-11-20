@@ -8810,8 +8810,8 @@ g_cell_bonus = 0x004917D8; // size:0xC80
 // Lane relocscan1: tables of numbers whose values happen to equal a function or data address.
 // can_reference:False makes the split write every word of the object as a number
 // (docs/building.md, "Numbers and pointers in data"; tools/reloc_scan.py lists the candidates).
-// data_3FE1E4: tables of 0x800-step values (sector offsets: D_00409800 held 0x358000 five
-// times as func_00358000); some labels in them are themselves invented from such numbers.
+// data_3FE1E4: tables of 0x800-step values (0x800 is a disc sector; their users are not read yet). D_00409800 held 0x358000 five
+// times as func_00358000. Some labels in them are themselves invented from such numbers.
 D_003FE968 = 0x003FE968; // can_reference:False
 D_003FEA38 = 0x003FEA38; // can_reference:False
 D_003FEC18 = 0x003FEC18; // can_reference:False

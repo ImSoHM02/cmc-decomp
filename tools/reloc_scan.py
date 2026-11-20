@@ -19,10 +19,16 @@ stays a number. Two modes:
   in objects whose other address-range words are mostly symbols. The fix is a size: change or a
   reloc line in config/reloc_addrs.txt; check the C users first.
 
+  Every .ctor piece is listed too: it holds only pointers.
+- --outside: the split's symbols that fall in no section (config/undefined_syms_auto.txt) with
+  the files that use them through %hi/%lo or .word. Most are byte addresses inside a labelled
+  object (a field read through its own label); one at or above 16 MB, or below 0x100000, is a
+  constant: ban its range in config/ignored_addrs.txt.
+
 Each row names the object, its counts, the C declarations of it in src/ and include/, and the
 words. Objects already marked can_reference:False are skipped.
 
-    python tools/reloc_scan.py [--all] [--reverse]
+    python tools/reloc_scan.py [--all] [--reverse] [--outside]
 """
 import argparse
 import re
@@ -226,11 +232,38 @@ def reverse(objs, funcs, extents, sized, top):
     return rows
 
 
+def outside():
+    """Names in config/undefined_syms_auto.txt (the split's symbols with no section) and their users."""
+    path = ROOT / "config" / "undefined_syms_auto.txt"
+    names = {}
+    for line in path.read_text().splitlines():
+        m = re.match(r"^\s*(\S+)\s*=\s*(0x[0-9A-Fa-f]+);", line)
+        if m and m.group(1) != "_stack_size":
+            names[m.group(1)] = int(m.group(2), 16)
+    pat = re.compile(r"(?:%(?:hi|lo)\(|\.word\s+)\"?([\w.$<>]+)")
+    users = {}
+    for p in sorted(ASM.rglob("*.s")):
+        for line in p.read_text(errors="replace").splitlines():
+            for m in pat.finditer(line):
+                if m.group(1) in names:
+                    kind = "word" if ".word" in m.group(0) else "hi/lo"
+                    users.setdefault(m.group(1), set()).add(f"{p.stem}:{kind}")
+    return [(names[n], n, sorted(users.get(n, ()))) for n in sorted(names, key=names.get)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--all", action="store_true", help="list every object with a symbol word")
     ap.add_argument("--reverse", action="store_true", help="list numbers that look like pointers")
+    ap.add_argument("--outside", action="store_true",
+                    help="list symbols outside every section (undefined_syms_auto) and their users")
     args = ap.parse_args()
+    if args.outside:
+        rows = outside()
+        for addr, name, used in rows:
+            print(f"{addr:08X} {name}  <- {', '.join(used[:6]) or '(no user)'}")
+        print(f"reloc_scan --outside: {len(rows)} symbols")
+        return
     attrs = symbol_attrs()
     skip = {n for n, (a, t) in attrs.items() if re.search(r"can_reference:\s*(False|false|no)", t)}
     objs = [o for o in data_objects() if o[1] not in skip]

@@ -358,6 +358,25 @@ Kept in assembly by owner decision; only what the project met. `sd` callee saves
 | `tools/unguard.py`, `unguard_loop.sh`, `bytes_check.py`, `emit_order.py`, `split_scan.py`, `unit_ties.py` | drop guards of exact functions; check bytes outside relocations; function order; split candidates; unit cut tests | a data section with no proved address stops the build; `unguard_loop.sh` retries one at a time |
 | `tools/emu/launch.ps1` (PCSX2 v2.8.2) | boots the game or a rebuilt ELF on a scratch user dir with in-app screenshots | the only way to run the emulator here; one instance; scratch dir per task; never the owner's install |
 
+**Data words in splat 0.50.1 / spimdisasm 1.42.4 (lane relocscan1).** For a word in a data
+section, spimdisasm's section analysis (`MipsSectionData.analyze`) makes a new label for any
+value inside the program's address range that is not inside a function or a sized symbol, and
+the output (`MipsSymbolBase.getNthWordAsWords`) writes any word equal to a known symbol's address
+as `.word symbol` (with `+ addend` when the symbol allows addends). Neither step knows whether the
+word is a number, so a table of numbers gets false references and false labels; and a pointer to
+an object with no label of its own (one the code never names) stays a number. The controls:
+- `can_reference:False` on the object's line in `config/symbol_addrs.txt` (splat's attribute,
+  spimdisasm's `allowedToReferenceSymbols`) writes every word of that object as a number. It
+  covers one label's extent only, and it does not stop the analysis from inventing labels from
+  the object's words: those labels stay, unreferenced (data_3FE1E4's 0x800-step tables).
+- `can_be_referenced:False` on a target symbol stops data words naming it (read in the data
+  path's source; not tried here, and not checked for code).
+- `ignore:true size:N` (`config/ignored_addrs.txt`) bans a range for both code and data: no
+  label, no `%hi/%lo` symbol; a banned `lui/addiu` pair prints as `(0x20000001 & 0xFFFF)`.
+- A `reloc:MIPS_NONE` line in `config/reloc_addrs.txt` keeps one word's raw value.
+- A label line (`D_X = 0xX;`) for a pointer's target makes the pointer a symbol word.
+`tools/reloc_scan.py` lists candidates in each direction and the split's out-of-section symbols.
+
 ## 13. From the GameCube project *(GC)*
 
 Kinds of rule to look for in MWCC PS2, from `.claude/playbooks/lessons.md`; none is checked here unless the line says so.
