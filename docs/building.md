@@ -282,7 +282,9 @@ and banned 0x00FFFFFF and 0x10000000 upwards.
 | `ninja` | Build, check, progress report |
 | `ninja build/SLUS_209.40.ok` | Build and check only |
 | `ninja progress` | Progress report (needs a passing check) |
-| `python configure.py --split` | Split again (after editing `config/*.txt` or the yaml) |
+| `python configure.py` | Write build.ninja; split first only when what the split reads changed (`tools/split_key.py`) |
+| `python configure.py --split` | Split again whatever the key says |
+| `bash tools/lane/ok.sh` | A lane's quick OK: `configure.py`, then the venv's ninja on `build/SLUS_209.40.ok` at `-j2` |
 | `python tools/split_check.py` | Report split problems: fallthroughs, branches leaving a function, unused seeds |
 | `python tools/unit_bounds.py --region game --list` | Data-reference evidence for file boundaries |
 | `python tools/unit_ties.py START END` | Tests whether an Alchemy unit can be cut: literal ties and section order per cut position (`docs/units.md` "Open questions") |
@@ -415,23 +417,32 @@ It ends with a `GATES LANE: ...` summary line and `EXIT <code>`; the build's log
 `build/LANE/gates.log`. `gates.sh LANE --baseline` saves a new `report_start.json`.
 
 For the OK line alone, a lane runs `nice -n 19 bash tools/lane/ok.sh`. It runs
-`configure.py --split` and then the venv's ninja at `-j2` on `build/SLUS_209.40.ok`, and
-prints the check's line, the number of units compiled and the time of each step (log
-`build/ok.log`). Use the venv's ninja (`build/tools-shared/venv/Scripts/ninja.exe`), never
-a plain `ninja`: an older ninja on the PATH (1.12 here) reads the venv ninja's version 7
-build log as "too new", deletes it and rebuilds everything. A split again rewrites every
-file under `asm/`, `assets/` and `linker/`; `configure.py` gives each file whose bytes did
-not change its old mtime, and each C unit's compile, objdiff base and expected object
-depend on `build/split/UNIT.stamp`, a hash of the unit's own asm
-(`asm/nonmatchings/UNIT`, `asm/matchings/UNIT`, `asm/data/UNIT_*`) and of the config files
-`cc.py` reads (`symbol_addrs.txt`, `functions_seed.txt`, `vu1_symbols.txt`, the yaml). The
-stamp is rewritten only when that hash changes, so a split again rebuilds only the units
-whose asm changed (before buildspeed1 it rebuilt all 90). An edit to `config/symbol_addrs.txt`
-still rebuilds every unit. Times at idle priority with `-j2` and other lanes running
-(buildspeed1): after a one-unit edit, split 68 s and ninja 12 s (was 84 s and 224 s); after
-an edit to `include/common.h` (all 90 units) ninja 71 s. The split is now most of it; it is
-needed after moving a function between C and `INCLUDE_ASM`, renaming an `INCLUDE_ASM` or
-editing `config/` (`ok.sh` always splits).
+`configure.py` and then the venv's ninja at `-j2` on `build/SLUS_209.40.ok`, and prints the
+check's line, the number of units compiled and the time of each step (log `build/ok.log`).
+Use the venv's ninja (`build/tools-shared/venv/Scripts/ninja.exe`), never a plain `ninja`:
+an older ninja on the PATH (1.12 here) reads the venv ninja's version 7 build log as "too
+new", deletes it and rebuilds everything.
+
+`configure.py` splits only when what the split reads changed: `tools/split_key.py` hashes
+the split's inputs (the yaml, the config lists, `tools/split.py`, `tools/fix_asm.py`, the
+original, splat's version) and, per `src/` file, the function definitions, `INCLUDE_ASM`
+calls and `INCLUDE_RODATA` calls splat finds in it, with splat's own functions. It compares
+the hash with `build/split.key`, written at the last split. An edit inside a function body
+keeps the key; removing or renaming an `INCLUDE_ASM` or editing `config/` changes it.
+`configure.py --split` still splits every time. A split rewrites every file under `asm/`,
+`assets/` and `linker/`; `configure.py` gives each file whose bytes did not change its old
+mtime, and each C unit's compile, objdiff base and expected object depend on
+`build/split/UNIT.stamp`, a hash of the unit's own asm (`asm/nonmatchings/UNIT`,
+`asm/matchings/UNIT`, `asm/data/UNIT_*`) and of the config files `cc.py` reads
+(`symbol_addrs.txt`, `functions_seed.txt`, `vu1_symbols.txt`, the yaml). The stamp is
+rewritten only when that hash changes, so a split rebuilds only the units whose asm changed
+(before buildspeed1 it rebuilt all 90). An edit to `config/symbol_addrs.txt` still rebuilds
+every unit.
+
+Times at idle priority with `-j2` and other lanes running (buildspeed1), for an edit inside
+one game unit: `configure.py --split` then ninja took 84 s and 224 s before; `ok.sh` takes
+4 s and 17 s (19 s when the key changed and the split ran: 97 s). An edit to
+`include/common.h` (all 90 units compile) takes about 71 s of ninja.
 
 Shared inputs in the main checkout's `build/tools-shared/` (gitignored, regenerated from
 the split):
