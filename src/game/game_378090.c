@@ -498,6 +498,17 @@ s32 script_op_4171B0_6(void) {
  *   target, else by the second. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_7);
 
+/* Script step 8 of jtbl_004171B0: the command menu of g_current_actor, by the low 2 bits of its
+ * operand byte.
+ * - 0, step 0: board_attack_range_update and battle_find_card_combos; step 1: builds the option mask
+ *   D_005040F8 and its count D_005040F0 from what the actor may do (whether its owner is
+ *   g_battle_player, its card record's bits at 0x130, the owner's points at D_004906A8 against 0x140, actor_can_use_card_effect for 0x20,
+ *   actor_cell_rule_met for 0x40, actor bit 0x134 for 0x80, flag 0x404 for 0x400) and sets the
+ *   menu text values D_00486672-D_004867D0.
+ * - 2: gives the menu record at g_battle_mgr 0x15C the option count and the first row D_0050323C.
+ * - 1: moves the cursor of side 3 (battle_side_move_cursor); a confirm (pad 0x4000) removes
+ *   battle objects 3 and 0xA and jumps by script_jump_switch with the bit number of the
+ *   cursor row's option in the mask, a cancel (0x2000) does the same with 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4171B0_8);
 
 /* Resets the turn timers (player record 0x18, which battle_player_timer_update counts up) and
@@ -1074,6 +1085,14 @@ s32 script_op_settings_menu(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_settings_menu);
 #endif
 
+/* Script step 5 of jtbl_00417480: a song choice from a list of 51, four to a row, the cursor at
+ * 0xA/0xC of the menu record at g_battle_mgr 0x158. The pad moves it one step inside its row of
+ * four (pad 0x10 back, 0x40 forward, wrapping in the row) or a row at a time (0x400 back, 0x800
+ * forward), redrawing the list (func_00358010) and playing the cursor sound. A confirm (0x4000)
+ * plays the confirm sound, turns every queued song command (kinds 0x00-0x03 in g_snd_queue) into
+ * 0x0F, sets the song group D_0049D6BA from the first byte of the row's 3-byte entry in the
+ * table msg_get gives for item 0xB of the manager's messages at 0x3884, and the song D_0049D6BB to 0, and jumps by the s16 operand; a cancel
+ * (0x2000) steps over it. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_417480_5);
 
 /* Returns 1 when at least one of the player's 50 item slots (state + 0x2D8: present, bit 14 clear)

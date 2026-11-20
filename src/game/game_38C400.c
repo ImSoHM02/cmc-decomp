@@ -1334,8 +1334,15 @@ s32 battle_effect_defeats_any(UnkActor *actor, u8 *list, u16 count) {
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", battle_effect_defeats_any);
 #endif
 
-/* Places and fades an actor's effect objects from its node's world matrix (node_get_world_matrix,
- * actor_fade_to) for func_00396B30; not read yet. */
+/* Keeps an actor on the board node it stands on (unk1B8, an igTransform that script_op_4243C0_54
+ * finds with a downward ray probe and stores with the actor's matrix relative to it at 0x178);
+ * func_00396B30 calls it each frame while unk1B8 is set.
+ * - Sets the matrix of the actor's entry and of each entry chained after it (0x128) to the node's
+ *   world matrix (node_get_world_matrix) times the relative matrix; with a board entry slot in
+ *   unk1C0 (g_board->entrySlots) each also takes that entry's colour (func_00339E10) and an offset
+ *   from it and the current grid's colour bytes 0x1C-0x1F (actor_fade_to).
+ * - Sets the entry at unk1BC (actor_spawn makes it from the board's first stage clip) the same way,
+ *   0.2 higher. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", func_0039A810);
 
 /* Sets the counter at info 0x11 (fields11b.kind) to `mode` when positive, adds one when

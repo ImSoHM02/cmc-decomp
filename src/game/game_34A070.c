@@ -904,6 +904,14 @@ s32 script_op_list_sort_key(MsgBuf *pkt) {
     }
 }
 
+/* Message text: the four visible rows of the card list D_004933B0 (count D_004934D6, the window
+ * from D_004934D4 wrapping round, the cursor row D_004934D2). Each row's actor is refreshed first
+ * (owner g_battle_player, card bit 3 cleared, actor_set_card with its own card); the row shows a
+ * mark that differs for the cursor row or a picked actor (0x134 bit 1), its number, its card glyph
+ * (or the owner's byte 0x8D9 of g_battle_state for card 0x115), the element letter, the level,
+ * the values at 0x158, 0x13E and 0x140, and the one-time text 0x216 (picked) or 0x217 when 0x156 is 1, which it then
+ * sets to 2. Empty rows are padded; it ends with g_menu_pick_count and g_menu_pick_max at row
+ * positions from the number of rows, and an arrow pair when the list has more than four cards. */
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_0034F8D0);
 
 /* A height for the list window by the list's count (g_actor_set.menu.count, D_004934D6): 0x1A0 for four

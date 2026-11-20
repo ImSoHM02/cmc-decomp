@@ -689,6 +689,11 @@ s32 node_tree_anim_duration(UnkRefObject *node, s32 depth) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_tree_anim_duration);
 #endif
 
+/* node_tree_clone's pump copy: for each data pump in the pump info src (arg1) whose _destObj is the
+ * old node (arg0), makes a new igDataPump that drives the same _destMetaFieldName of the new node
+ * (arg2, setDestination) and adds it to the pump info dest (arg3, addDataPump). Its interface ("_dpi")
+ * is a new object of the old one's kind (Vec4f linear, Float linear, Vec3f linear or Vec4f bezier)
+ * sharing the old "_source"; a pump with another interface kind is copied without one. */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003133E0);
 
 #ifdef NON_MATCHING
