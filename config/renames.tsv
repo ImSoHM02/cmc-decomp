@@ -3692,3 +3692,8 @@ script_op_424660_8	script_op_points_edit	function	read36	pad up/down moves the r
 script_op_424660_9	script_op_points_apply	function	read36	adds the three row points to the player's nibbles at 0x24/0x25, then levels the actor up as script_op_424660_5
 D_00504170	g_point_alloc	data	read36	the row points spent by script_op_424660_8 and added to the player's nibbles by script_op_424660_9
 UnkShopState@game_3B1960	PointAlloc	type	read36	type of D_00504170 (three row counts, two row bases, points left at 0x10)
+script_op_424660_16	script_op_money_reward_compute	function	read36	D_00504190 = table D_00424308[D_0048FF28] + live actors 16-31 * 5% of it + D_004906B0 (bonus at most 999)
+D_00504190	g_money_reward	data	read36	written by script_op_424660_16, added to players[0].money by script_op_424660_17
+D_0050418C	g_money_reward_base	data	read36	the reward's base, D_00424308[D_0048FF28] (script_op_424660_16)
+D_0050418E	g_money_reward_bonus	data	read36	the reward's bonus: live second-side actors * base * 5 / 100 + D_004906B0, at most 999
+D_00424308	g_money_reward_bases	data	read36	u16 table indexed by D_0048FF28 in script_op_424660_16

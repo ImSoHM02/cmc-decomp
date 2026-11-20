@@ -383,6 +383,9 @@ extern "C" s32 script_op_424660_15(void) {
     return 1;
 }
 
+/* Script opcode: works out the money reward D_00504190 (paid by script_op_424660_17): the base
+ * D_0050418C from the u16 table D_00424308 at D_0048FF28, plus D_0050418E = the second side's
+ * live actors (16-31, flags bit 0) times 5% of the base, plus D_004906B0, at most 999. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_424660_16);
 
 /* Script opcode: adds D_00504190 (set by script_op_424660_16) to the first player's money,
