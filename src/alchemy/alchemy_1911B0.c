@@ -163,7 +163,7 @@ extern "C" void func_0024D430();
 extern "C" int func_001C3100(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5);
 extern "C" void func_001B5B20();
 extern "C" void func_002400B0(int flags, unsigned int color, unsigned int depth);
-extern "C" int func_0025BC90(int arg);
+extern "C" int ig_ps2_gs_signal_issue(int arg);
 extern "C" void func_0025B2A0();
 extern "C" bool func_0019E650(igClut* clut);
 extern "C" bool func_0019E3E0(igClut* clut);
@@ -302,7 +302,7 @@ extern int D_004720AC[]; /* counts redundant projective-texture sets, per unit *
 extern "C" void func_001A7C10(igVertexArray1_1* array);
 extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array);
 extern "C" long D_00471CD0;
-extern "C" void func_00253710(void* format, unsigned int num, unsigned int offset, float time);
+extern "C" void ig_ps2_particle_draw(void* format, unsigned int num, unsigned int offset, float time);
 extern "C" bool D_0046EA40;
 extern "C" bool D_0046EA44;
 extern "C" bool D_0046EA48;
@@ -326,7 +326,7 @@ extern igParticleUpdateTable D_003F30A0;
 extern igVisualContextList* D_00471DC8; /* the visual contexts (alch132; was igObjectList*); func_001AFDC0 returns its first visual context (alch129) */
 extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" bool func_001ADF00(igVertexArray2* array, igVertexData* data);
-/* A particle record of 0x7C bytes (D_00472130 is one; func_00253320 fills its first three vectors) (alch129). */
+/* A particle record of 0x7C bytes (D_00472130 is one; ig_ps2_particle_get_positions fills its first three vectors) (alch129). */
 struct igPsx2Particle { igVec3f _00; igVec3f _0C; igVec3f _18; float _24; float _28; float _2C; float _30; float _34; float _38; float _3C; float _40; float _44; float _48; float _4C; float _50; float _54; float _58; float _5C; float _60; float _64; float _68; float _6C; float _70; float _74; float _78; };
 extern int D_003F31B0[]; /* render-list mode to packet kind (alch124) */
 extern "C" short* func_002441D0(int kind);
@@ -357,8 +357,8 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle);
 extern int D_00471F3C;
 extern int D_00471EC0; /* number of hardware light slots */
 extern int* D_00471EC8; /* slot -> light entry, -1 when free */
-extern "C" void func_0024E510(int slot);
-extern "C" void func_0024E590(int slot);
+extern "C" void ig_ps2_light_enable(int slot);
+extern "C" void ig_ps2_light_disable(int slot);
 extern int D_00471F40;
 extern int D_00471F44;
 extern "C" igMemoryPool* func_0014F6B0(void* owner);
@@ -11363,7 +11363,7 @@ extern "C" void func_001B3E20(igPsx2VisualContext* context, int handle, igClut* 
     }
     if (slot->_10 && slot->_node) {
         Ps2VramBlock* texture = ig_ps2_clut_get_block(slot->_node);
-        func_00246550(2, func_0025EEE0(texture));
+        ig_ps2_packet_wait_sequence(2, func_0025EEE0(texture));
     } else if (!slot->_10) {
         slot->_10 = ig_visual_context_get_image_memory_pool(context)->alloc(count * 4, 0x80);
     }
@@ -11381,7 +11381,7 @@ extern "C" bool func_001B3F80(igPsx2VisualContext* context, int handle) {
         if (slot->_node != NULL) {
             Ps2VramBlock* texture = ig_ps2_clut_get_block(slot->_node);
             func_002603A0(texture);
-            func_00246550(2, func_0025EEE0(texture));
+            ig_ps2_packet_wait_sequence(2, func_0025EEE0(texture));
             igClut* clut = slot->_04;
             clut->_clutDirty = true;
             func_001B3D90(context, slot->_0C, (unsigned int*)slot->_10, (unsigned int*)clut->_pData);
@@ -11405,7 +11405,7 @@ extern "C" void func_001B40C0(igPsx2VisualContext* context, int handle) {
         igPsx2ClutSlot* slot = list->at(handle);
         if (slot->_node != NULL) {
             Ps2VramBlock* texture = ig_ps2_clut_get_block(slot->_node);
-            func_00246550(2, func_0025EEE0(texture));
+            ig_ps2_packet_wait_sequence(2, func_0025EEE0(texture));
             ig_ps2_vram_block_free(texture);
             ig_ps2_clut_free(slot->_node);
         }
@@ -11551,7 +11551,7 @@ extern const char D_00435548[]; /* "lockDMAGif" */
 extern const char D_00435558[]; /* "showGuardBand" */
 extern "C" bool func_0023DA20(igRegistry* registry, int section, const char* name, igRef<igStringObj>* value, const char* defaultValue, int a);
 extern "C" bool func_00166100(igRegistry* registry, int section, const char* name, int* value, int defaultValue, int a);
-extern "C" void func_00258D90(int buffer, int size);
+extern "C" void ig_ps2_internal_buffer_set_size(int buffer, int size);
 extern "C" void func_00241FE0(int mode);
 extern "C" void p2SetDisplayFrameCount(int mode);
 extern "C" void func_0025B2C0(int enable);
@@ -11651,59 +11651,59 @@ igResult igPsx2VisualContext::vfunc78() {
     func_0023DA20(registry, 4, D_004354B8, &sym, D_004328D0, 0);
     func_0023DA10(registry, 4, D_00433030, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(3, size);
+        ig_ps2_internal_buffer_set_size(3, size);
     }
     func_0023DA10(registry, 4, D_00433060, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(7, size);
+        ig_ps2_internal_buffer_set_size(7, size);
     }
     func_0023DA10(registry, 4, D_00433090, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(8, size);
+        ig_ps2_internal_buffer_set_size(8, size);
     }
     func_0023DA10(registry, 4, D_004330C0, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(9, size);
+        ig_ps2_internal_buffer_set_size(9, size);
     }
     func_0023DA10(registry, 4, D_004330F0, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(10, size);
+        ig_ps2_internal_buffer_set_size(10, size);
     }
     func_0023DA10(registry, 4, D_004331B0, &size, -1, 0);
     if (size >= 0) {
-        func_00258D90(4, size);
+        ig_ps2_internal_buffer_set_size(4, size);
     }
     func_0023DA10(registry, 4, D_004331E0, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(5, size);
+        ig_ps2_internal_buffer_set_size(5, size);
     }
     func_0023DA10(registry, 4, D_00433210, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(6, size);
+        ig_ps2_internal_buffer_set_size(6, size);
     }
     func_0023DA10(registry, 4, D_00433120, &size, -1, 0);
     if (size >= 0) {
-        func_00258D90(0, size);
+        ig_ps2_internal_buffer_set_size(0, size);
     }
     func_0023DA10(registry, 4, D_00433150, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(1, size);
+        ig_ps2_internal_buffer_set_size(1, size);
     }
     func_0023DA10(registry, 4, D_00433180, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(2, size);
+        ig_ps2_internal_buffer_set_size(2, size);
     }
     func_0023DA10(registry, 4, D_00433240, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(11, size);
+        ig_ps2_internal_buffer_set_size(11, size);
     }
     func_0023DA10(registry, 4, D_00433270, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(12, size);
+        ig_ps2_internal_buffer_set_size(12, size);
     }
     func_0023DA10(registry, 4, D_004332A0, &size, -1, 0);
     if (size > 0) {
-        func_00258D90(13, size);
+        ig_ps2_internal_buffer_set_size(13, size);
     }
     func_00166100(registry, 4, D_004313C0, &_maxStageNum, 1, 0);
     _maxStageNum = _maxStageNum < 16 ? _maxStageNum : 16;
@@ -12143,17 +12143,17 @@ igIndexArray* igPsx2VisualContext::getIndexArray() {
     return _pIndexArray;
 }
 
-extern "C" void func_00247040(int count);
-extern "C" void func_002473E0(int count);
-extern "C" void func_00247790(int count);
-extern "C" void func_00247B40(int count);
-extern "C" void func_002490C0(int count, unsigned short* indices);
-extern "C" void func_00247F20(int count);
-extern "C" void func_00248CF0(int count, unsigned short* indices);
-extern "C" void func_002482E0(int count);
-extern "C" void func_002494B0(int count, unsigned short* indices);
-extern "C" void func_00249860(int count);
-extern "C" void func_00249C60(int count, unsigned short* indices);
+extern "C" void ig_ps2_draw_points(int count);
+extern "C" void ig_ps2_draw_lines(int count);
+extern "C" void ig_ps2_draw_line_strip(int count);
+extern "C" void ig_ps2_draw_triangles(int count);
+extern "C" void ig_ps2_draw_indexed_triangles(int count, unsigned short* indices);
+extern "C" void ig_ps2_draw_triangle_strip(int count);
+extern "C" void ig_ps2_draw_indexed_triangle_strip(int count, unsigned short* indices);
+extern "C" void ig_ps2_draw_triangle_fan(int count);
+extern "C" void ig_ps2_draw_indexed_triangle_fan(int count, unsigned short* indices);
+extern "C" void ig_ps2_draw_sprites(int count);
+extern "C" void ig_ps2_draw_indexed_sprites(int count, unsigned short* indices);
 extern "C" void func_001B6630(igPsx2VisualContext* context, int count, int first, char* positions, char* normals,
                               void (*draw)(int), void (*drawIndexed)(int, unsigned short*));
 extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count, int offset, int lengthIndex);
@@ -12169,22 +12169,22 @@ void igPsx2VisualContext::vfunc110(int prim, unsigned int count, unsigned int of
         func_001B59A0(this);
         switch (prim) {
         case 0:
-            func_001B6630(this, count, offset, positions, normals, func_00247040, NULL);
+            func_001B6630(this, count, offset, positions, normals, ig_ps2_draw_points, NULL);
             break;
         case 1:
-            func_001B6630(this, count * 2, offset, positions, normals, func_002473E0, NULL);
+            func_001B6630(this, count * 2, offset, positions, normals, ig_ps2_draw_lines, NULL);
             break;
         case 2:
-            func_001B6630(this, count + 1, offset, positions, normals, func_00247790, NULL);
+            func_001B6630(this, count + 1, offset, positions, normals, ig_ps2_draw_line_strip, NULL);
             break;
         case 3:
-            func_001B6630(this, count * 3, offset, positions, normals, func_00247B40, func_002490C0);
+            func_001B6630(this, count * 3, offset, positions, normals, ig_ps2_draw_triangles, ig_ps2_draw_indexed_triangles);
             break;
         case 4:
-            func_001B6630(this, count + 2, offset, positions, normals, func_00247F20, func_00248CF0);
+            func_001B6630(this, count + 2, offset, positions, normals, ig_ps2_draw_triangle_strip, ig_ps2_draw_indexed_triangle_strip);
             break;
         case 5:
-            func_001B6630(this, count + 2, offset, positions, normals, func_002482E0, func_002494B0);
+            func_001B6630(this, count + 2, offset, positions, normals, ig_ps2_draw_triangle_fan, ig_ps2_draw_indexed_triangle_fan);
             break;
         default:
             if (prim == 0x1000) {
@@ -12197,7 +12197,7 @@ void igPsx2VisualContext::vfunc110(int prim, unsigned int count, unsigned int of
                     texCoords = p + start * 8;
                 }
                 func_00246FF0(1, texCoords);
-                func_001B6630(this, count, offset, positions, sizes, func_00249860, func_00249C60);
+                func_001B6630(this, count, offset, positions, sizes, ig_ps2_draw_sprites, ig_ps2_draw_indexed_sprites);
             }
             break;
         }
@@ -12217,12 +12217,12 @@ extern "C" void func_001B6630(igPsx2VisualContext* context, int count, int first
                               void (*draw)(int), void (*drawIndexed)(int, unsigned short*));
 extern "C" void func_001B6840(igPsx2VisualContext* context, int first);
 extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count, int offset, int lengthIndex);
-extern "C" void func_00247790(int count);
-extern "C" void func_002482E0(int count);
-extern "C" void func_002494B0(int count, unsigned short* indices);
-extern "C" void func_00247F20(int count);
-extern "C" void func_00248CF0(int count, unsigned short* indices);
-extern "C" void func_00248680(int count, unsigned int* lengths);
+extern "C" void ig_ps2_draw_line_strip(int count);
+extern "C" void ig_ps2_draw_triangle_fan(int count);
+extern "C" void ig_ps2_draw_indexed_triangle_fan(int count, unsigned short* indices);
+extern "C" void ig_ps2_draw_triangle_strip(int count);
+extern "C" void ig_ps2_draw_indexed_triangle_strip(int count, unsigned short* indices);
+extern "C" void ig_ps2_draw_strips(int count, unsigned int* lengths);
 extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence);
 
 void igPsx2VisualContext::vfunc11C(int mode, int count, int offset, int lengthIndex) {
@@ -12235,14 +12235,14 @@ void igPsx2VisualContext::vfunc11C(int mode, int count, int offset, int lengthIn
         switch (mode) {
         case 0:
             for (int i = 0; i < count; i++) {
-                func_001B6630(this, *lengths, offset, positions, normals, func_00247790, NULL);
+                func_001B6630(this, *lengths, offset, positions, normals, ig_ps2_draw_line_strip, NULL);
                 offset += *lengths;
                 lengths++;
             }
             break;
         case 2:
             for (int i = 0; i < count; i++) {
-                func_001B6630(this, *lengths, offset, positions, normals, func_002482E0, func_002494B0);
+                func_001B6630(this, *lengths, offset, positions, normals, ig_ps2_draw_triangle_fan, ig_ps2_draw_indexed_triangle_fan);
                 offset += *lengths;
                 lengths++;
             }
@@ -12250,7 +12250,7 @@ void igPsx2VisualContext::vfunc11C(int mode, int count, int offset, int lengthIn
         case 1:
             if (_pIndexArray) {
                 for (int i = 0; i < count; i++) {
-                    func_001B6630(this, *lengths, offset, positions, normals, func_00247F20, func_00248CF0);
+                    func_001B6630(this, *lengths, offset, positions, normals, ig_ps2_draw_triangle_strip, ig_ps2_draw_indexed_triangle_strip);
                     offset += *lengths;
                     lengths++;
                 }
@@ -12268,7 +12268,7 @@ void igPsx2VisualContext::vfunc11C(int mode, int count, int offset, int lengthIn
                 }
                 func_001B6840(this, offset);
                 func_00247010(positions + offset * 12, normals + offset * 12, colors, texCoords);
-                func_00248680(count, lengths);
+                ig_ps2_draw_strips(count, lengths);
             }
             break;
         }
@@ -12317,8 +12317,8 @@ void igPsx2VisualContext::vfunc2AC() {
         time = _timer->vfunc5C();
         _timer->vfunc6C();
     }
-    func_0025B1F0();
-    func_0025B2E0();
+    ig_ps2_flip_request();
+    ig_ps2_frame_end();
     if (_showFrameRate) {
         vfunc68(time, time - _frameStartTime);
         vfunc6C(time);
@@ -12342,7 +12342,7 @@ extern "C" void func_001B6AF0(igPsx2VisualContext* context, bool on) {
 }
 
 void igPsx2VisualContext::vfunc2B0() {
-    func_0025BD00(func_0025BC90(1));
+    ig_ps2_gs_signal_wait(ig_ps2_gs_signal_issue(1));
     func_0025B2A0();
 }
 
@@ -13420,13 +13420,13 @@ bool igPsx2VisualContext::vfunc130(int lightId, bool enabled) {
                 D_00471EC8[i] = (int)light;
                 light->_enabled = true;
                 func_001BA250(this, light);
-                func_0024E510(i);
+                ig_ps2_light_enable(i);
                 return true;
             }
         }
         return false;
     }
-    func_0024E590(light->_00);
+    ig_ps2_light_disable(light->_00);
     light->_enabled = false;
     D_00471EC8[light->_00] = -1;
     return true;
@@ -13666,7 +13666,7 @@ float igPsx2VisualContext::vfunc168(int lightId) {
 
 extern "C" void func_001BA250(igPsx2VisualContext* context, igPsx2LightEntry* light) {
     if (light->_enabled) {
-        func_0024E6D0(light->_00, &light->_0C);
+        ig_ps2_light_set(light->_00, &light->_0C);
     }
 }
 
@@ -15258,7 +15258,7 @@ void igPsx2ParticleArray::vfunc6C() {
     if (ig_ps2_state_is_enabled(0x17)) {
         ig_ps2_state_disable(0x17);
     }
-    func_00253710(_ps2ParticleFormat, _particleNum, _particleOffset, _currentTime);
+    ig_ps2_particle_draw(_ps2ParticleFormat, _particleNum, _particleOffset, _currentTime);
     if (_bSynchronize) {
         _lSequence = func_00246520();
     }
@@ -15270,10 +15270,10 @@ unsigned int igPsx2ParticleArray::vfunc58(void* data) {
 }
 
 extern igPsx2Particle D_00472130; /* the record vfunc60 fills and returns */
-extern "C" void func_00253320(void* format, int index, float* v0, float* v1, float* v2);
-extern "C" void func_002533E0(void* format, int index, float* v0, float* v1, float* v2);
-extern "C" void func_00253530(void* format, int index, float* v0, float* v1, float* v2);
-extern "C" void func_002536A0(void* format, int index, float* v);
+extern "C" void ig_ps2_particle_get_positions(void* format, int index, float* v0, float* v1, float* v2);
+extern "C" void ig_ps2_particle_get_colors(void* format, int index, float* v0, float* v1, float* v2);
+extern "C" void ig_ps2_particle_get_size(void* format, int index, float* v0, float* v1, float* v2);
+extern "C" void ig_ps2_particle_get_texcoords(void* format, int index, float* v);
 
 float* igPsx2ParticleArray::vfunc60(unsigned int index) {
     if (!_hardwareSupport) {
@@ -15285,10 +15285,10 @@ float* igPsx2ParticleArray::vfunc60(unsigned int index) {
     func_001A4720(&D_00472130);
     _currentEditIndex = index;
     void* format = _ps2ParticleFormat;
-    func_00253320(format, index, &D_00472130._00.x, &D_00472130._0C.x, &D_00472130._18.x);
-    func_002533E0(format, index, &D_00472130._24, &D_00472130._34, &D_00472130._44);
-    func_00253530(format, index, &D_00472130._54, &D_00472130._5C, &D_00472130._64);
-    func_002536A0(format, index, &D_00472130._6C);
+    ig_ps2_particle_get_positions(format, index, &D_00472130._00.x, &D_00472130._0C.x, &D_00472130._18.x);
+    ig_ps2_particle_get_colors(format, index, &D_00472130._24, &D_00472130._34, &D_00472130._44);
+    ig_ps2_particle_get_size(format, index, &D_00472130._54, &D_00472130._5C, &D_00472130._64);
+    ig_ps2_particle_get_texcoords(format, index, &D_00472130._6C);
     return &D_00472130._00.x;
 }
 
@@ -15299,10 +15299,10 @@ void igPsx2ParticleArray::vfunc64(const igParticle& particle) {
 
 extern const float D_004373F0[4];
 struct Ps2ParticleFormat;
-extern "C" void func_00252F40(Ps2ParticleFormat* format, unsigned int index, const float* position, const float* velocity, const float* acceleration);
-extern "C" void func_00253000(Ps2ParticleFormat* format, unsigned int index, const float* color, const float* colorDelta, const float* colorDelta2);
-extern "C" void func_00253140(Ps2ParticleFormat* format, unsigned int index, const float* size, const float* sizeDelta, const float* sizeDelta2);
-extern "C" void func_002532B0(Ps2ParticleFormat* format, unsigned int index, const float* texCoord);
+extern "C" void ig_ps2_particle_set_positions(Ps2ParticleFormat* format, unsigned int index, const float* position, const float* velocity, const float* acceleration);
+extern "C" void ig_ps2_particle_set_colors(Ps2ParticleFormat* format, unsigned int index, const float* color, const float* colorDelta, const float* colorDelta2);
+extern "C" void ig_ps2_particle_set_size(Ps2ParticleFormat* format, unsigned int index, const float* size, const float* sizeDelta, const float* sizeDelta2);
+extern "C" void ig_ps2_particle_set_texcoords(Ps2ParticleFormat* format, unsigned int index, const float* texCoord);
 #ifdef NON_MATCHING
 void igPsx2ParticleArray::vfunc5C(void* data, unsigned int count) {
     if (!_hardwareSupport) {
@@ -15310,11 +15310,11 @@ void igPsx2ParticleArray::vfunc5C(void* data, unsigned int count) {
         return;
     }
     if (_bSynchronize) {
-        func_00246550(1, _lSequence);
+        ig_ps2_packet_wait_sequence(1, _lSequence);
     }
     igPsx2Particle* particle = (igPsx2Particle*)data;
     Ps2ParticleFormat* format = (Ps2ParticleFormat*)_ps2ParticleFormat;
-    func_00252F40(format, count, &particle->_00.x, &particle->_0C.x, &particle->_18.x);
+    ig_ps2_particle_set_positions(format, count, &particle->_00.x, &particle->_0C.x, &particle->_18.x);
     if (_particleFormat->_color) {
         if (_particleFormat->_color == 1) {
             igVec4f color;
@@ -15330,16 +15330,16 @@ void igPsx2ParticleArray::vfunc5C(void* data, unsigned int count) {
             if (color.y < D_004373F0[1]) color.y = D_004373F0[1];
             if (color.z < D_004373F0[2]) color.z = D_004373F0[2];
             if (color.w < D_004373F0[3]) color.w = D_004373F0[3];
-            func_00253000(format, count, &color.x, NULL, NULL);
+            ig_ps2_particle_set_colors(format, count, &color.x, NULL, NULL);
         } else {
-            func_00253000(format, count, &particle->_24, &particle->_34, &particle->_44);
+            ig_ps2_particle_set_colors(format, count, &particle->_24, &particle->_34, &particle->_44);
         }
     }
     if (_particleFormat->_height || _particleFormat->_width) {
-        func_00253140(format, count, &particle->_54, &particle->_5C, &particle->_64);
+        ig_ps2_particle_set_size(format, count, &particle->_54, &particle->_5C, &particle->_64);
     }
     if (_particleFormat->_textureCoord) {
-        func_002532B0(format, count, &particle->_6C);
+        ig_ps2_particle_set_texcoords(format, count, &particle->_6C);
     }
     if (_arrayIndex <= count) {
         _arrayIndex = count + 1;
@@ -15366,10 +15366,10 @@ struct Ps2ParticleFormat {
 };
 extern "C" int func_002526D0(Ps2ParticleFormat* format);
 extern "C" void func_00252B70(Ps2ParticleFormat* format);
-extern "C" void func_00252F40(Ps2ParticleFormat* format, unsigned int index, const float* position, const float* velocity, const float* acceleration);
-extern "C" void func_00253000(Ps2ParticleFormat* format, unsigned int index, const float* color, const float* colorDelta, const float* colorDelta2);
-extern "C" void func_00253140(Ps2ParticleFormat* format, unsigned int index, const float* size, const float* sizeDelta, const float* sizeDelta2);
-extern "C" void func_002532B0(Ps2ParticleFormat* format, unsigned int index, const float* texCoord);
+extern "C" void ig_ps2_particle_set_positions(Ps2ParticleFormat* format, unsigned int index, const float* position, const float* velocity, const float* acceleration);
+extern "C" void ig_ps2_particle_set_colors(Ps2ParticleFormat* format, unsigned int index, const float* color, const float* colorDelta, const float* colorDelta2);
+extern "C" void ig_ps2_particle_set_size(Ps2ParticleFormat* format, unsigned int index, const float* size, const float* sizeDelta, const float* sizeDelta2);
+extern "C" void ig_ps2_particle_set_texcoords(Ps2ParticleFormat* format, unsigned int index, const float* texCoord);
 extern "C" int func_001BEC20(igPsx2ParticleArray* array) {
     array->_ps2ParticleFormat = func_00160E30(array)->vfuncC4(0x3C);
     Ps2ParticleFormat* format = (Ps2ParticleFormat*)array->_ps2ParticleFormat;
@@ -15410,15 +15410,15 @@ extern "C" int func_001BEC20(igPsx2ParticleArray* array) {
     if (array->_particleArray) {
         for (unsigned int i = 0; i < array->_maxNum; i++) {
             float* particle = (float*)((char*)array->_particleArray + i * array->_particleDataSize);
-            func_00252F40(format, i, particle, particle + 3, particle + 6);
+            ig_ps2_particle_set_positions(format, i, particle, particle + 3, particle + 6);
             if (array->_particleFormat->_color) {
-                func_00253000(format, i, particle + 9, particle + 13, particle + 17);
+                ig_ps2_particle_set_colors(format, i, particle + 9, particle + 13, particle + 17);
             }
             if (array->_particleFormat->_height || array->_particleFormat->_width) {
-                func_00253140(format, i, particle + 21, particle + 23, particle + 25);
+                ig_ps2_particle_set_size(format, i, particle + 21, particle + 23, particle + 25);
             }
             if (array->_particleFormat->_textureCoord) {
-                func_002532B0(format, i, particle + 27);
+                ig_ps2_particle_set_texcoords(format, i, particle + 27);
             }
         }
         func_0014F610(array->_particleArray);
@@ -15449,7 +15449,7 @@ void igPsx2ParticleArray::vfunc48(igMetaObject* meta) {
 void igPsx2ParticleArray::vfunc2C() {
     if (_ps2ParticleFormat) {
         if (_bSynchronize && _lSequence) {
-            func_00246550(1, _lSequence);
+            ig_ps2_packet_wait_sequence(1, _lSequence);
         }
         func_0014F610(_ps2ParticleFormat);
     }
@@ -16498,7 +16498,7 @@ void igPsx2VisualContext::vfunc1FC(int texId) {
     } else if (entry->_48) {
         for (int i = 0; i < 8; i++) {
             if (entry->_48[i]) {
-                func_00246550(2, func_0025EEE0(entry->_48[i]));
+                ig_ps2_packet_wait_sequence(2, func_0025EEE0(entry->_48[i]));
                 ig_ps2_vram_block_free(entry->_48[i]);
                 entry->_48[i] = 0;
             }
@@ -16889,7 +16889,7 @@ void igPsx2VertexArray1_1::vfunc28() {
 
 void igPsx2VertexArray1_1::vfunc2C() {
     if (_usageFlags & 4) {
-        func_00246550(1, _lSequence);
+        ig_ps2_packet_wait_sequence(1, _lSequence);
     }
     if (_vdata) {
         func_001A7C10(this);
@@ -17058,7 +17058,7 @@ void igPsx2VertexArray1_1::vfunc68(igVertexArrayLock* lock, int arg) {
 
 void igPsx2VertexArray1_1::vfunc48(igMetaObject* meta) {
     if (_usageFlags & 4) {
-        func_00246550(1, _lSequence);
+        ig_ps2_packet_wait_sequence(1, _lSequence);
     }
     func_001C5AC0(this);
     if (_vertexFormat & 4) {
@@ -17544,7 +17544,7 @@ void* igVertexStream::getStream() {
 }
 
 extern "C" void func_001C86C0(igPsx2VertexStream* stream) {
-    func_00246550(1, stream->_syncSequence);
+    ig_ps2_packet_wait_sequence(1, stream->_syncSequence);
 }
 
 void igPsx2VisualContext::vfunc308(unsigned int count, igMatrix44f* matrices) {

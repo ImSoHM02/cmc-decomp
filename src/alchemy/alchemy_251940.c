@@ -28,7 +28,7 @@ extern volatile int D_0047D580;
 extern int D_0047D538;
 extern s64 D_0047D5D8;
 extern short D_0047A49E;
-extern "C" void func_0025BBC0(void (*fn)(Ps2Alarm*, int), int arg);
+extern "C" void ig_ps2_timed_callback_add(void (*fn)(Ps2Alarm*, int), int arg);
 extern "C" void func_0025BE80();
 
 struct Ps2Alarm { int _00; Ps2Alarm* _04; s64 _08; void (*_10)(Ps2Alarm*, int); int _14; };
@@ -126,13 +126,13 @@ extern int D_0047D5E8;
 
 /* Writes the adjugate (transposed cofactor matrix) of the 4x4 float matrix `m` to `adj`, for the
    inverse in 0x251BA0. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00251940);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", ig_ps2_matrix_adjugate);
 
-extern "C" void func_00251940(float* m, float* adj);
-extern "C" float func_00251D90(float a, float b, float c, float d, float e, float f, float g, float h, float i);
+extern "C" void ig_ps2_matrix_adjugate(float* m, float* adj);
+extern "C" float ig_ps2_det3(float a, float b, float c, float d, float e, float f, float g, float h, float i);
 /* Inverts the 4x4 float matrix `m` into `out`: the adjugate from 0x251940 divided by the
    determinant, expanded by cofactors along row 0 with 0x251D90. */
-extern "C" void func_00251BA0(float* m, float* out)
+extern "C" void ig_ps2_matrix_invert(float* m, float* out)
 {
     float adj[16];
     float m33, m23, m13, m03;
@@ -141,7 +141,7 @@ extern "C" void func_00251BA0(float* m, float* out)
     float m30, m20, m10, m00;
     float inv;
     int i;
-    func_00251940(m, adj);
+    ig_ps2_matrix_adjugate(m, adj);
     m00 = m[0];
     m01 = m[1];
     m02 = m[2];
@@ -159,10 +159,10 @@ extern "C" void func_00251BA0(float* m, float* out)
     m30 = m[12];
     m33 = m[15];
 /* Returns the determinant of the 3x3 matrix given as nine floats, column by column. */
-    inv = 1.0f / (m00 * func_00251D90(m11, m21, m31, m12, m22, m32, m13, m23, m33)
-                - m01 * func_00251D90(m10, m20, m30, m12, m22, m32, m13, m23, m33)
-                + m02 * func_00251D90(m10, m20, m30, m11, m21, m31, m13, m23, m33)
-                - m03 * func_00251D90(m10, m20, m30, m11, m21, m31, m12, m22, m32));
+    inv = 1.0f / (m00 * ig_ps2_det3(m11, m21, m31, m12, m22, m32, m13, m23, m33)
+                - m01 * ig_ps2_det3(m10, m20, m30, m12, m22, m32, m13, m23, m33)
+                + m02 * ig_ps2_det3(m10, m20, m30, m11, m21, m31, m13, m23, m33)
+                - m03 * ig_ps2_det3(m10, m20, m30, m11, m21, m31, m12, m22, m32));
     i = 0;
     do {
         out[i] = inv * adj[i];
@@ -170,7 +170,7 @@ extern "C" void func_00251BA0(float* m, float* out)
     } while (i < 16);
 }
 
-extern "C" float func_00251D90(float a, float b, float c, float d, float e, float f, float g, float h, float i)
+extern "C" float ig_ps2_det3(float a, float b, float c, float d, float e, float f, float g, float h, float i)
 {
     return a * (e * i - f * h) - d * (b * i - c * h) + g * (b * f - c * e);
 }
@@ -428,7 +428,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00252B70);
 
 /* Stores the position vectors (one to three, by the description's position kind) of particle `i`
    in the particle buffer described by `a`. */
-extern "C" void func_00252F40(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+extern "C" void ig_ps2_particle_set_positions(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
 {
     char* p = a->_10 + 12;
     int row = i / a->_24;
@@ -455,7 +455,7 @@ extern "C" void func_00252F40(Ps2Attr* a, int i, float* v0, float* v1, float* v2
 
 /* Stores the colours of particle `i` in the particle buffer, scaled to the GS range (RGB times
    255, alpha times 128). */
-extern "C" void func_00253000(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+extern "C" void ig_ps2_particle_set_colors(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
 {
     char* p = a->_10 + 12;
     int row = i / a->_24;
@@ -485,7 +485,7 @@ extern "C" void func_00253000(Ps2Attr* a, int i, float* v0, float* v1, float* v2
 
 /* Stores the size of particle `i` (width, or width and height by the description's kind), halved,
    in the particle buffer. */
-extern "C" void func_00253140(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+extern "C" void ig_ps2_particle_set_size(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
 {
     char* p = a->_10 + 12;
     int col = i % a->_24;
@@ -521,7 +521,7 @@ extern "C" void func_00253140(Ps2Attr* a, int i, float* v0, float* v1, float* v2
 }
 
 /* Stores the texture coordinates of particle `i` in the particle buffer. */
-extern "C" void func_002532B0(Ps2Attr* a, int i, float* v)
+extern "C" void ig_ps2_particle_set_texcoords(Ps2Attr* a, int i, float* v)
 {
     char* p = a->_10 + 12;
     int row = i / a->_24;
@@ -539,7 +539,7 @@ extern "C" void func_002532B0(Ps2Attr* a, int i, float* v)
 
 /* Reads the position vectors of particle `i` back from the particle buffer (the reverse of
    0x252F40). */
-extern "C" void func_00253320(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+extern "C" void ig_ps2_particle_get_positions(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
 {
     char* p = a->_10 + 12;
     int row = i / a->_24;
@@ -566,7 +566,7 @@ extern "C" void func_00253320(Ps2Attr* a, int i, float* v0, float* v1, float* v2
 
 /* Reads the colours of particle `i` back from the particle buffer, scaled back to 0..1 (the
    reverse of 0x253000). */
-extern "C" void func_002533E0(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+extern "C" void ig_ps2_particle_get_colors(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
 {
     char* p = a->_10 + 12;
     int row = i / a->_24;
@@ -595,7 +595,7 @@ extern "C" void func_002533E0(Ps2Attr* a, int i, float* v0, float* v1, float* v2
 }
 
 /* Reads the size of particle `i` back from the particle buffer (the reverse of 0x253140). */
-extern "C" void func_00253530(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
+extern "C" void ig_ps2_particle_get_size(Ps2Attr* a, int i, float* v0, float* v1, float* v2)
 {
     char* p = a->_10 + 12;
     int col = i % a->_24;
@@ -632,7 +632,7 @@ extern "C" void func_00253530(Ps2Attr* a, int i, float* v0, float* v1, float* v2
 
 /* Reads the texture coordinates of particle `i` back from the particle buffer (the reverse of
    0x2532B0). */
-extern "C" void func_002536A0(Ps2Attr* a, int i, float* v)
+extern "C" void ig_ps2_particle_get_texcoords(Ps2Attr* a, int i, float* v)
 {
     char* p = a->_10 + 12;
     int row = i / a->_24;
@@ -651,7 +651,7 @@ extern "C" void func_002536A0(Ps2Attr* a, int i, float* v)
 /* Draws an igPsx2ParticleArray (its slot 0x6C): sets the primitive and attribute state for the
    particle buffer, flushes the dirty state (0x2543B0, 0x2546F0) and writes the particles into the
    packet buffer. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00253710);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", ig_ps2_particle_draw);
 
 #ifdef NON_MATCHING
 extern s64 D_0047CB78;
@@ -1125,12 +1125,12 @@ extern "C" void func_00258290(void)
 
 /* Reads a rectangle of GS memory back to `addr` (handbook 2.10): waits for the GS, then a
    BITBLTBUF/TRXPOS/TRXREG/TRXDIR packet and the transfer through 0x246910. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258310);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", ig_ps2_gs_read_rect);
 
 /* Uploads an image to GS memory (handbook 2.10): checks the buffer's alignment, works out the
    quadword count from the format, writes the GIF tag and the transfer registers and the image
    data, and with `out` stores a signal id from 0x25BC90 there. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258890);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", ig_ps2_gs_upload_image);
 
 /* Clears the pool word of packet channel `which` (D_0047D060[which]). */
 extern "C" void func_00258D40(int which)
@@ -1152,7 +1152,7 @@ extern "C" void func_00258D40(int which)
    (D_003F9688..) or, for the packet channels, their slot counts D_003F8DF0 and D_0047D060.
    igPsx2VisualContext's open (slot 0x78) passes each positive IG_GFX_INTERNAL_STRUCT_*_PSX2
    registry size. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258D90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", ig_ps2_internal_buffer_set_size);
 
 struct Ps2PoolLink { void* _00; Ps2PoolLink* _04; };
 struct Ps2PoolObj { void* _00; Ps2PoolObj* _04; signed char _08; char _09[0x277]; void* _280; char _284[0xC]; };
@@ -1190,7 +1190,7 @@ extern "C" void func_00245890(Ps2Sched* c, int a, int b, int d);
 
 /* Grows pool `id` by the record count in its word at D_003F9688.., chaining the new records onto
    the free list at `head` (handbook 2.10). */
-extern "C" void func_00258E80(int id, void* arg)
+extern "C" void ig_ps2_pool_grow(int id, void* arg)
 {
     switch (id) {
     case 12:
@@ -1374,7 +1374,7 @@ extern "C" void func_00258E80(int id, void* arg)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_00258E80);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", ig_ps2_pool_grow);
 #endif
 
 /* Returns a pool statistic (the counts at D_0047D018..D_0047D050 and D_003F8DA0..) for
@@ -1414,7 +1414,7 @@ extern int D_003F8DF0[];
 extern Ps2ChanCfg D_003F8DA0[];
 
 /* Releases the chunks of pool kind `kind` (handbook 2.10). */
-extern "C" void func_00259590(unsigned int kind)
+extern "C" void ig_ps2_pool_release(unsigned int kind)
 {
     switch (kind) {
     case 11: {
@@ -1664,13 +1664,13 @@ extern int D_0047D568;
 extern char D_0043B5E0[];
 extern char D_0043B600[];
 extern "C" int CreateSema(Ps2SemaParam* param);
-extern "C" int func_0025B260(s64 value);
-extern "C" int func_0025B280(int value);
-extern "C" int func_0025BC90(int flag);
+extern "C" int swapbuffersPredicate(s64 value);
+extern "C" int swapbuffersDrawPredicate(int value);
+extern "C" int ig_ps2_gs_signal_issue(int flag);
 
 /* Initialises the layer's timing (handbook 2.10): three semaphores, the two swap-buffer wait
    conditions and the frame time counters. */
-extern "C" void func_0025B000()
+extern "C" void ig_ps2_timing_init()
 {
     Ps2SemaParam param = D_003F96F0;
     if (D_003F8C80 != 0) {
@@ -1686,8 +1686,8 @@ extern "C" void func_0025B000()
         *max = 1;
         *init = 1;
         D_0047D558 = CreateSema(&param);
-        func_00246400(func_0025B260, D_0043B5E0);
-        func_00246400((int (*)(s64))func_0025B280, D_0043B600);
+        ig_ps2_predicate_register(swapbuffersPredicate, D_0043B5E0);
+        ig_ps2_predicate_register((int (*)(s64))swapbuffersDrawPredicate, D_0043B600);
     }
     if (D_0047A4A2 != 0) {
         D_0047A4A0 = 0;
@@ -1699,7 +1699,7 @@ extern "C" void func_0025B000()
     D_0047D510 = 0;
     D_0047D518 = 0;
     D_0047D520 = 0;
-    func_00258E80(9, &D_0047D520);
+    ig_ps2_pool_grow(9, &D_0047D520);
     D_0047D5A8 = 0;
     D_0047D598 = 2;
     D_0047D5A0 = 1;
@@ -1720,31 +1720,31 @@ extern "C" void func_0025B000()
     D_0047D580 = -1;
     D_0047D588 = 1;
     D_0047D590 = 0;
-    func_0025BC90(1);
+    ig_ps2_gs_signal_issue(1);
 }
 
 /* Asks for a flip once the GS has drawn the frame (igPsx2VisualContext's slot 0x2AC, just before
    0x25B2E0): copies the vblank count D_0047D578 to D_0047D580, notes the draw buffer, queues
    0x25AF60 as a timed callback and flushes with 0x25BE80. */
-extern "C" void func_0025B1F0()
+extern "C" void ig_ps2_flip_request()
 {
     D_0047D580 = D_0047D578;
     D_0047D538 = D_0047A49E;
     D_0047D5D8 = D_0047D580 + 1;
-    func_0025BBC0(func_0025AF60, 0);
+    ig_ps2_timed_callback_add(func_0025AF60, 0);
     func_0025BE80();
 }
 
 /* Wait condition registered as "swapbuffersPredicate": returns whether the displayed frame count
    D_0047D540 plus one has reached `value`. */
-extern "C" int func_0025B260(s64 value)
+extern "C" int swapbuffersPredicate(s64 value)
 {
     return D_0047D540 + 1 >= value;
 }
 
 /* Wait condition registered as "swapbuffersDrawPredicate": returns whether `value` differs from
    the buffer D_0047A4A0. */
-extern "C" int func_0025B280(int value)
+extern "C" int swapbuffersDrawPredicate(int value)
 {
     return value != D_0047A4A0;
 }
@@ -1783,14 +1783,14 @@ extern Ps2Fbp D_0047C450;
 extern int D_0047D750;
 extern "C" void ig_ps2_packet_add_predicate(int a, int (*fn)(s64), s64 c);
 extern "C" void func_00260E50(unsigned int* out);
-extern "C" void func_0024DE90(int reg);
+extern "C" void ig_ps2_gs_priv_write(int reg);
 extern "C" void func_00261580();
 
 /* Ends a frame for igPsx2VisualContext's slot 0x2AC: counts it in D_0047D548, waits on semaphore
    D_0047D560 while the game is too many frames ahead of the display (handbook 2.10), then queues
    the flip: the swap-buffer wait conditions on channel 1, the display buffer registers and the
    frame registers of the new draw buffer. */
-extern "C" void func_0025B2E0()
+extern "C" void ig_ps2_frame_end()
 {
     unsigned int end;
     unsigned int start;
@@ -1812,19 +1812,19 @@ extern "C" void func_0025B2E0()
         D_0047EC40 &= ~4;
         D_0047EC48 &= ~4;
         EIntr();
-        ig_ps2_packet_add_predicate(1, func_0025B260, D_0047D548);
+        ig_ps2_packet_add_predicate(1, swapbuffersPredicate, D_0047D548);
     } else {
         D_0047D530 = 0;
         D_0047A4A0 ^= 1;
         D_0047C450.fbp = D_0047A4A0 ? D_0047A4A8 : 0;
         D_0047C448.fbp = D_0047A4A0 ? D_0047A4A8 : 0;
-        func_0024DE90(9);
-        func_0024DE90(7);
+        ig_ps2_gs_priv_write(9);
+        ig_ps2_gs_priv_write(7);
     }
     if (D_0047A4A2 == 0) {
         D_0047A49E = !D_0047A49E;
         if (D_0047A498 && (D_0047A49C == 1 || D_0047A49A == 0)) {
-            ig_ps2_packet_add_predicate(1, (int (*)(s64))func_0025B280, D_0047A49E);
+            ig_ps2_packet_add_predicate(1, (int (*)(s64))swapbuffersDrawPredicate, D_0047A49E);
         }
         if (D_0047A49A && D_0047A49C == 1) {
             if (D_0047A49E == 0) {
@@ -1848,7 +1848,7 @@ extern "C" void func_0025B2E0()
     }
 }
 
-extern "C" s64 func_0024DD50(int reg);
+extern "C" s64 p2readGSPrivRegister(int reg);
 extern "C" void func_002462E0(int ch);
 extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* info);
 extern "C" int iSignalSema(int sema);
@@ -1868,7 +1868,7 @@ static inline void Ps2FlipDone()
    vblank, or every second one while D_0047D5E0 is set) it counts the shown frame in D_0047D540,
    sets the done flag, notes the time in D_0047D5B0, signals semaphore D_0047D560 and writes the
    display buffer registers DISPFB1/DISPFB2; then it tries to start channel 1's next packet. */
-extern "C" void func_0025B670()
+extern "C" void ig_ps2_gs_vblank_handler()
 {
     Ps2SemaParam info;
     s64 v;
@@ -1876,7 +1876,7 @@ extern "C" void func_0025B670()
     D_0047D5E8++;
     D_0047D5B8++;
     if (D_0047D5A0) {
-        v = func_0024DD50(0x40);
+        v = p2readGSPrivRegister(0x40);
         if (D_0047A4A2) {
             Ps2FlipDone();
         } else if (D_0047A49C == 1) {
@@ -1907,8 +1907,8 @@ extern "C" void func_0025B670()
         if (info.count != info.max_count) {
             iSignalSema(D_0047D560);
         }
-        func_0024DE90(9);
-        func_0024DE90(7);
+        ig_ps2_gs_priv_write(9);
+        ig_ps2_gs_priv_write(7);
         func_002462E0(1);
     }
 }
@@ -1917,17 +1917,17 @@ extern "C" void func_0025B670()
    the head of the queue that share the first one's time stamp and returns their records to the
    free list D_0047D520, signals semaphore D_0047D558 and tries to start the next packets of
    channels 1 and 2 (0x2462E0). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", func_0025BAB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_251940", ig_ps2_gs_finish_handler);
 
 /* Queues `fn(record, arg)` as a timed callback: takes a 0x18-byte record from the free list
    D_0047D520 (refilled by 0x258E80), stamps it with the clock 0x246390 and appends it to the queue
    D_0047D518/D_0047D510 with interrupts off. */
-extern "C" void func_0025BBC0(void (*fn)(Ps2Alarm*, int), int arg)
+extern "C" void ig_ps2_timed_callback_add(void (*fn)(Ps2Alarm*, int), int arg)
 {
     Ps2Alarm* a;
     D_0047D570++;
     if (D_0047D520 == NULL) {
-        func_00258E80(9, &D_0047D520);
+        ig_ps2_pool_grow(9, &D_0047D520);
     }
     DIntr();
     a = D_0047D520;
@@ -1949,7 +1949,7 @@ extern "C" void func_0025BBC0(void (*fn)(Ps2Alarm*, int), int arg)
 
 /* Issues a new GS signal id (D_0047D588) into the current draw context's SIGNAL copy, counts it in
    D_0047D5A8, sends the register (mirror slot 0x35) when `flag` is set and returns the id. */
-extern "C" int func_0025BC90(int flag)
+extern "C" int ig_ps2_gs_signal_issue(int flag)
 {
     D_0047C420->_1A8 = ++D_0047D588;
     D_0047C420->_1AC = -1;
@@ -1962,7 +1962,7 @@ extern "C" int func_0025BC90(int flag)
 
 /* Waits until the GS has signalled `target` ids (D_0047D590): flushes with 0x25BE80, then sleeps
    on semaphore D_0047D550, adding the time spent to D_0047D754. */
-extern "C" void func_0025BD00(unsigned int target)
+extern "C" void ig_ps2_gs_signal_wait(unsigned int target)
 {
     unsigned int end;
     unsigned int start;

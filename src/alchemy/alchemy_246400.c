@@ -52,7 +52,7 @@ extern int D_0047C578;
 extern char D_0047C580[];
 extern "C" void func_0024C220(int a, int b, unsigned short* indices);
 extern "C" void func_0024A720(int a, int b, int c);
-extern "C" s64 func_0024DD50(int size);
+extern "C" s64 p2readGSPrivRegister(int size);
 extern "C" void* memcpy(void* dst, const void* src, unsigned int n);
 
 extern s64 D_0047A688;
@@ -75,7 +75,7 @@ extern "C" void func_0024D6B0();
 /* Registers a named wait condition: stores `condition` and `name` in the first free one of the 10
    slots at D_0047A870 (a slot is free while its function is 0). The registered names are the
    functions' own names, such as "textureLoadedPredicate". */
-extern "C" void func_00246400(int (*condition)(s64), const char* name)
+extern "C" void ig_ps2_predicate_register(int (*condition)(s64), const char* name)
 {
     int i = 0;
     while (i < 10 && D_0047A870[i]._00 != 0) {
@@ -87,14 +87,14 @@ extern "C" void func_00246400(int (*condition)(s64), const char* name)
 
 /* Wait condition registered as "textureDeferredPredicate": returns whether channel 1's finished
    packet sequence (D_0047A680[1]) has reached `value`. */
-extern "C" int func_00246460(s64 value)
+extern "C" int textureDeferredPredicate(s64 value)
 {
     return D_0047A688 >= value;
 }
 
 /* Wait condition registered as "textureLoadedPredicate": returns whether channel 2's (GIF)
    finished packet sequence (D_0047A680[2]) has reached `value`. */
-extern "C" int func_00246480(s64 value)
+extern "C" int textureLoadedPredicate(s64 value)
 {
     return D_0047A690 >= value;
 }
@@ -142,7 +142,7 @@ extern "C" s64 func_00246520()
    in D_0047A6E0[ch], sets bit 1 of D_0047EC40, flushes with 0x25BE80 and sleeps on semaphore
    D_0047A6D0 until the count is reached, adding the Timer 1 ticks spent waiting to D_0047D74C.
    igPsx2VertexArray1_1 calls it before it frees vertex data the GS may still read. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246550);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_packet_wait_sequence);
 
 /* Returns whether channel `i`'s finished packet sequence D_0047A680[i] has reached `value`. */
 extern "C" int func_002466C0(int i, s64 value)
@@ -164,7 +164,7 @@ extern "C" void func_00245E80(int i);
 /* Shuts down the three packet channels: for each it releases the pool (0x258D40), frees every
    packet's buffer and then the ring records (tag 0x13), and resets the channel's head, sequence
    counters, wait value and flags. */
-extern "C" void func_002466E0()
+extern "C" void ig_ps2_packet_channels_shutdown()
 {
     int i;
     Ps2Sched* cur;
@@ -213,7 +213,7 @@ extern "C" void func_002466E0()
     } while (i < 3);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_002466E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_packet_channels_shutdown);
 #endif
 
 /* Hand-written busy wait: loops on `bc0f` until COP0 condition 0 (the DMA-end flag) is set, then
@@ -237,7 +237,7 @@ loop:
    to go idle (with a timeout), turns the VIF1 FIFO round (VIF1_STAT FDR and the BUSDIR register
    0x44 through 0x24DE90), reads the data from the FIFO at 0x10005000 with a `sync` and 0x2468E0
    wait per transfer, then restores the direction and enables DMA again. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00246910);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_gs_readback_fifo);
 
 extern Ps2VifCode D_003F8F18;
 extern Ps2GifTag D_003F8F20;
@@ -438,7 +438,7 @@ static inline void countPrims(unsigned int count)
    (dirty bits), picks the writer from D_0047A8C8 bit 5 (0x24A060 after the attribute setup, else
    0x24A720 after a state flush), adds the count to the statistics and writes the vertices in
    chunks of D_003F9506. */
-extern "C" void func_00247040(unsigned int count)
+extern "C" void ig_ps2_draw_points(unsigned int count)
 {
     void* colors;
     int noColors;
@@ -494,7 +494,7 @@ extern "C" void func_00247040(unsigned int count)
 
 /* Draws `count` vertices as lines (primitive 1), as 0x247040 does, with an even chunk size so no
    line is split. */
-extern "C" void func_002473E0(unsigned int count)
+extern "C" void ig_ps2_draw_lines(unsigned int count)
 {
     void* colors;
     int noColors;
@@ -549,7 +549,7 @@ extern "C" void func_002473E0(unsigned int count)
 }
 
 /* Draws a line strip (primitive 2), as 0x247040 does, with an even chunk size. */
-extern "C" void func_00247790(unsigned int count)
+extern "C" void ig_ps2_draw_line_strip(unsigned int count)
 {
     void* colors;
     int noColors;
@@ -607,7 +607,7 @@ extern s64 D_0047A8F8;
 
 /* Draws `count` vertices as triangles (primitive 3), as 0x247040 does, with a chunk size that is a
    multiple of 3. */
-extern "C" void func_00247B40(unsigned int count)
+extern "C" void ig_ps2_draw_triangles(unsigned int count)
 {
     void* colors;
     int noColors;
@@ -680,7 +680,7 @@ extern "C" void func_00247B40(unsigned int count)
 }
 
 /* Draws a triangle strip (primitive 4), as 0x247040 does. */
-extern "C" void func_00247F20(unsigned int count)
+extern "C" void ig_ps2_draw_triangle_strip(unsigned int count)
 {
     void* colors;
     int noColors;
@@ -753,7 +753,7 @@ extern "C" void func_00247F20(unsigned int count)
 }
 
 /* Draws a triangle fan (primitive 5), as 0x247040 does. */
-extern "C" void func_002482E0(unsigned int count)
+extern "C" void ig_ps2_draw_triangle_fan(unsigned int count)
 {
     void* colors;
     int noColors;
@@ -841,7 +841,7 @@ static inline void checkSpace()
 
 /* Draws `count` strips whose vertex counts are in `lengths` (primitive 7), as 0x247040 does; a
    strip longer than the chunk size is split, and the packet buffer is flushed when it fills. */
-extern "C" void func_00248680(int count, int* lengths)
+extern "C" void ig_ps2_draw_strips(int count, int* lengths)
 {
     int sizes[16];
     int used = 0;
@@ -968,12 +968,12 @@ extern "C" void func_00248680(int count, int* lengths)
     D_003F8E70 = 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00248680);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_draw_strips);
 #endif
 
 /* Draws an indexed triangle strip (primitive 4): the prologue of 0x247040, then the 16-bit
    `indices` in chunks through the indexed writer 0x24C220. */
-extern "C" void func_00248CF0(unsigned int count, unsigned short* indices)
+extern "C" void ig_ps2_draw_indexed_triangle_strip(unsigned int count, unsigned short* indices)
 {
     void* colors;
     int noColors;
@@ -1045,7 +1045,7 @@ extern "C" void func_00248CF0(unsigned int count, unsigned short* indices)
 }
 
 /* Draws indexed triangles (primitive 3) through 0x24C220, in chunks that are a multiple of 3. */
-extern "C" void func_002490C0(unsigned int count, unsigned short* indices)
+extern "C" void ig_ps2_draw_indexed_triangles(unsigned int count, unsigned short* indices)
 {
     void* colors;
     int noColors;
@@ -1117,7 +1117,7 @@ extern "C" void func_002490C0(unsigned int count, unsigned short* indices)
 }
 
 /* Draws an indexed triangle fan (primitive 5) through 0x24C220. */
-extern "C" void func_002494B0(unsigned int count, unsigned short* indices)
+extern "C" void ig_ps2_draw_indexed_triangle_fan(unsigned int count, unsigned short* indices)
 {
     void* colors;
     int noColors;
@@ -1183,7 +1183,7 @@ extern "C" void func_002494B0(unsigned int count, unsigned short* indices)
 
 /* Draws `count` vertices as sprites (primitive 6), as 0x247040 does. */
 #ifdef NON_MATCHING
-extern "C" void func_00249860(unsigned int count)
+extern "C" void ig_ps2_draw_sprites(unsigned int count)
 {
     void* colors;
     int noColors;
@@ -1248,12 +1248,12 @@ extern "C" void func_00249860(unsigned int count)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00249860);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_draw_sprites);
 #endif
 
 /* Draws indexed sprites (primitive 6) through 0x24C220. */
 #ifdef NON_MATCHING
-extern "C" void func_00249C60(unsigned int count, unsigned short* indices)
+extern "C" void ig_ps2_draw_indexed_sprites(unsigned int count, unsigned short* indices)
 {
     void* colors;
     int noColors;
@@ -1333,7 +1333,7 @@ extern "C" void func_00249C60(unsigned int count, unsigned short* indices)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_00249C60);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_draw_indexed_sprites);
 #endif
 
 /* Chunk writer used after the attribute setup: the indexed writer 0x24C220 while a render list is
@@ -1353,26 +1353,26 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024A060);
 
 /* Pads a packet cursor to 16 bytes with the filler word D_0043B3B0. */
 #ifdef NON_MATCHING
-extern "C" void func_0024A0A0(int** cursor)
+extern "C" void ig_ps2_packet_pad16(int** cursor)
 {
     while (((int)*cursor & 0xF) != 0) {
         *(*cursor)++ = D_0043B3B0;
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024A0A0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_packet_pad16);
 #endif
 
 extern int D_003F8FA0;
 extern int D_003F8FA4;
 extern int D_003F8FA8;
 extern int D_003F8FAC;
-extern "C" void func_0024A0A0(int** cursor);
+extern "C" void ig_ps2_packet_pad16(int** cursor);
 
 /* Writes a VIF UNPACK of `count` elements of `size` bytes from `data` (in order, or picked by
    `index`) to VU address `addr`: with `qword` a DMA cnt tag (D_003F8FA0) first and the packet
    padded to 16 bytes and sized at the end (the tag is dropped when it carries nothing). */
-extern "C" void func_0024A0E0(unsigned int count, short* index, char* data, int addr, char** cursor,
+extern "C" void ig_ps2_vif_write_unpack(unsigned int count, short* index, char* data, int addr, char** cursor,
                               unsigned int size, Ps2VifCode code, signed char usn, int qword)
 {
     int* start = (int*)*cursor;
@@ -1406,7 +1406,7 @@ extern "C" void func_0024A0E0(unsigned int count, short* index, char* data, int 
         *(*cursor)++ = 0;
     }
     if (qword) {
-        func_0024A0A0((int**)cursor);
+        ig_ps2_packet_pad16((int**)cursor);
         n = (*cursor - (char*)start) / 16;
         *(unsigned short*)start = n - 1;
         if (*(unsigned short*)start == 0) {
@@ -1514,7 +1514,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D190);
 /* Prints the GS revision and id read from CSR (register 0x40). */
 extern "C" void func_0024D1D0()
 {
-    s64 v = func_0024DD50(0x40);
+    s64 v = p2readGSPrivRegister(0x40);
     printf(D_0043B3C0, (int)((v >> 24) & 0xFF), (int)((v >> 16) & 0xFF));
 }
 
@@ -1536,7 +1536,7 @@ extern "C" void func_0024D240(s64* p)
    its SIGNAL, FINISH and VSINT bits back to clear them, and unless D_0047A4C0 is set runs the
    finish work 0x25BAB0, the vblank handler 0x25B670 (counted in D_0047C4D0) and the signal handler
    0x25BE10 (counted in D_0047C4C8), then unmasks IMR. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024D270);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_gs_interrupt_handler);
 
 /* Sends the single GS register numbered `value` through 0x24D4D0. */
 extern "C" void func_0024D400(int value)
@@ -1586,7 +1586,7 @@ extern "C" void ig_ps2_packet_flush(int a);
 /* Sends `count` GS registers numbered in `regs` from the draw context's mirror through the GIF
    packet buffer, 16 per chunk: a DMA tag, a GIF tag with NREG n and A+D for each register, then
    value and address pairs; with `flush` it flushes a full buffer. */
-extern "C" void func_0024DB90(int count, int* regs, int flush)
+extern "C" void ig_ps2_gs_send_registers(int count, int* regs, int flush)
 {
     while (count > 0) {
         int n = count < 16 ? count : 16;
@@ -1626,7 +1626,7 @@ extern "C" void func_0024DB90(int count, int* regs, int flush)
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024DB90);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_gs_send_registers);
 #endif
 
 extern char D_0043B3E0[];
@@ -1634,7 +1634,7 @@ extern char D_0043B3E0[];
 /* Reads GS privileged register `reg` (0x00-0x0E at 0x12000000 + reg * 0x10, 0x40.. CSR, IMR,
    SIGLBLID and so on at 0x12001000) as a 64-bit value; prints "p2readGSPrivRegister(%d)" and
    returns 0 for others. */
-extern "C" s64 func_0024DD50(int reg)
+extern "C" s64 p2readGSPrivRegister(int reg)
 {
     switch (reg) {
     case 0x00: return *(volatile s64*)0x12000000;
@@ -1673,7 +1673,7 @@ extern s64 D_0047C4C0;
 
 /* Writes the layer's 64-bit mirror of GS privileged register `reg` to the register (the write twin
    of 0x24DD50). */
-extern "C" void func_0024DE90(int reg)
+extern "C" void ig_ps2_gs_priv_write(int reg)
 {
     switch (reg) {
     case 0x00: *(volatile s64*)0x12000000 = D_0047C490; break;
@@ -1697,13 +1697,13 @@ extern "C" void func_0024DE90(int reg)
 extern "C" void func_0024E020()
 {
     if (D_003F8C80 != 0) {
-        func_0024DD50(0x48);
+        p2readGSPrivRegister(0x48);
     }
 }
 
 /* Installs the GS interrupt handler 0x24D270 (AddIntcHandler, EnableIntc), builds the VIF code
    quads at D_0047C540/D_0047C550 and prints the GS revision (0x24D1D0). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", func_0024E050);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_246400", ig_ps2_gs_interrupt_init);
 
 /* Fills the byte table D_0047C4F0 with the GS register address for each mirror slot, the address
    half of the A+D pairs. */
@@ -1727,7 +1727,7 @@ extern "C" void func_0024E440(int on)
 /* Resets lighting: clears the 8 light slots D_0047C5E0 and the slots D_0047C600, turns render
    state 12 off, marks the light setup for rebuild (D_003F92E0) and turns the second lighting mode
    off (0x24E660). */
-extern "C" void func_0024E480(void)
+extern "C" void ig_ps2_lights_reset(void)
 {
     int i = 0;
     do {
@@ -1747,7 +1747,7 @@ extern "C" void func_0024E480(void)
 
 /* Enables light `i`: marks its record in use (0x80) and counts it in D_0047C590, then marks the
    light setup for rebuild. */
-extern "C" void func_0024E510(int i)
+extern "C" void ig_ps2_light_enable(int i)
 {
     int* used = &D_0047C5E0[i]->_80;
     if (*used == 0) {
@@ -1761,7 +1761,7 @@ extern "C" void func_0024E510(int i)
 
 /* Disables light `i`: clears its in-use flag and count, empties slot `i` and marks the light setup
    for rebuild. */
-extern "C" void func_0024E590(int i)
+extern "C" void ig_ps2_light_disable(int i)
 {
     int* used;
     Ps2Res** slot;
@@ -1803,7 +1803,7 @@ extern "C" void func_0024E660(void)
 
 /* Puts `light` in light slot `index` (D_0047C5E0), rebuilding the setup when its changed flag (bit
    3 of 0x7C) was set. */
-extern "C" void func_0024E6D0(int index, void* light)
+extern "C" void ig_ps2_light_set(int index, void* light)
 {
     Ps2Res* r = (Ps2Res*)light;
     if (r->_7C & 8) {

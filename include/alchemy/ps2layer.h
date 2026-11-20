@@ -54,7 +54,7 @@ extern volatile int D_003FCC40;
 /* The draw-completion semaphore id: 25BE10's interrupt handler signals it, 251940 waits on it
    and reads it again after storing it in D_0047A550 (sig28). */
 extern volatile int D_0047D550;
-/* The completed draw count (from func_0024DD50 in the interrupt handler); 251940 waits
+/* The completed draw count (from p2readGSPrivRegister in the interrupt handler); 251940 waits
    until it reaches its target, an unsigned compare (sig28). */
 extern unsigned int D_0047D590;
 /* CLUT upload kinds by mode, and the size argument func_001B3F80 passes with them (alch282). */
@@ -70,9 +70,9 @@ void ig_ps2_fog_set_mode(int mode, float fogNear, float fogFar, float density, f
 void ig_ps2_gs_set_dimx(s64 value);
 /* Registers a named wait condition in a 10-slot table (D_0047A870); the callback gets the
    64-bit count it waits for and returns nonzero once it is reached (sig27). */
-void func_00246400(int (*condition)(s64), const char* name);
+void ig_ps2_predicate_register(int (*condition)(s64), const char* name);
 s64 func_00246520();
-void func_00246550(int a, s64 sequence);
+void ig_ps2_packet_wait_sequence(int a, s64 sequence);
 int func_002466C0(int channel, s64 sequence);
 /* Sets the blend source for the VU0 matrix-blend routines (func_0023F780..0023FC10):
    positions or normals, the blend matrices, the per-vertex weights and matrix indices, and
@@ -84,7 +84,7 @@ void func_0023F750(void* source, void* matrices, float* weights, unsigned char* 
 int func_0023FCC0(int count, int weightCount, void* dest, int matrixCount);
 /* Sets the blend matrix palette (data, count of matrices) for the next upload (sig26). */
 void func_0023FE00(void* data, int count);
-void func_0025BD00(unsigned int target);
+void ig_ps2_gs_signal_wait(unsigned int target);
 /* Asm (0x24D4D0). Sends count GS registers of the current context, given by their ids
    (one 32-bit word each: the value comes from the context's 64-bit table, the address
    byte from D_0047C4F0), in GIF packets of up to 16 (sig27). */
@@ -103,14 +103,14 @@ void func_00260E70(long* out);
 /* Turns the colour scaler on or off; when on, queues a GIF packet with the colour (sig26). */
 int func_0023F310(int on, const igVec4f* color);
 /* Light slot index takes the light record (flag 8 at 0x7C marks it dirty) (sig26). */
-void func_0024E6D0(int index, void* light);
+void ig_ps2_light_set(int index, void* light);
 /* Copies the 16-byte ambient colour (sig26). */
 void func_0024E740(const igVec4f* color);
 /* Slot index takes the record (flag 2 at 0x44 marks it dirty) (sig26). */
 void func_0024E780(int index, void* record);
 /* Asm (0x258E80). The callers pass a small id and the address of a state word or
    list (sig26). */
-void func_00258E80(int id, void* arg);
+void ig_ps2_pool_grow(int id, void* arg);
 void func_002614B0(int value);
 /* GS memory blocks (0x48-byte records from the free list D_0047D6B8, 25BE10): the texture
    and frame-buffer areas. p2LoadTexture takes one and records the size and format;
@@ -123,7 +123,7 @@ void func_00260390(Ps2VramBlock* block, Ps2VramBlock* clut);
 void func_00244D00(int handle);
 void ig_ps2_vram_block_free(Ps2VramBlock* block);
 /* Returns the block's 64-bit word 0x00: the draw sequence that last used it, which
-   igPsx2VisualContext waits for (func_00246550(2, ...)) before freeing it (sig27, sig28). */
+   igPsx2VisualContext waits for (ig_ps2_packet_wait_sequence(2, ...)) before freeing it (sig27, sig28). */
 s64 func_0025EEE0(Ps2VramBlock* block);
 /* Called by 1911B0 on a type-3 texture entry's blocks (sig27). */
 void func_00260450(Ps2VramBlock* block);
@@ -143,8 +143,8 @@ void func_002603A0(Ps2VramBlock* block);
 /* Binds the block for drawing; func_001B3F80 tests the result for nonzero (alch282). */
 int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
 /* Called in this order at the end of igPsx2VisualContext::vfunc2AC's frame (rename17). */ /* hand: rename19 */
-void func_0025B1F0();
-void func_0025B2E0();
+void ig_ps2_flip_request();
+void ig_ps2_frame_end();
 }
 
 #endif

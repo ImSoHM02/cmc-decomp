@@ -2,8 +2,8 @@
 # Overrides (hand-edited, kept when the file is written again): "override<TAB>FUNCTION<TAB>KIND[<TAB>N]",
 # FUNCTION the first function the row names. A row's own "kind: KIND" Status tag still wins.
 unit	function	kind	difference	line
-alchemy/alchemy_251940 (ps2l19)	func_00258E80	slot		16
-alchemy/alchemy_251940 (ps2l19)	func_00258310	colour		17
+alchemy/alchemy_251940 (ps2l19)	ig_ps2_pool_grow	slot		16
+alchemy/alchemy_251940 (ps2l19)	ig_ps2_gs_read_rect	colour		17
 alchemy/alchemy_1911B0	vfunc68__15igParticleArrayFUiUiPif	stack		18
 alchemy/alchemy_1027D0	vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb	slot		19
 alchemy/alchemy_1911B0	vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext	type		20
@@ -64,20 +64,20 @@ cw/runtime	func_00102140	type		74
 alchemy/alchemy_23DC20	ig_ps2_state_enable,func_0024D240	slot		75
 alchemy/alchemy_23DC20	ig_ps2_state_disable	colour		76
 alchemy/alchemy_23DC20 (alch168)	func_0023E8F0	colour		77
-alchemy/alchemy_246400	func_0024A060,func_0024A0A0,func_0024D190	struct		78
+alchemy/alchemy_246400	func_0024A060,ig_ps2_packet_pad16,func_0024D190	struct		78
 alchemy/alchemy_251940	func_00259550	sched		79
 alchemy/alchemy_25BE10	func_0025C230,func_002603A0,func_002603E0	type		80
 alchemy/alchemy_25BE10	func_00260350	struct		81
 alchemy/alchemy_25BE10 (alch268)	func_0025DA80	struct		82
-alchemy/alchemy_23DC20 .. alchemy_25BE10	func_0023FD90,ig_ps2_render_list_free_chain,func_00245E80,func_0024E6D0,func_0024E780,func_00258D40,func_0025BE10,func_0025BE80,func_0025C1C0	slot		83
+alchemy/alchemy_23DC20 .. alchemy_25BE10	func_0023FD90,ig_ps2_render_list_free_chain,func_00245E80,ig_ps2_light_set,func_0024E780,func_00258D40,func_0025BE10,func_0025BE80,func_0025C1C0	slot		83
 alchemy/alchemy_241750	p2SetDisplayFrameCount	struct		84
 alchemy/alchemy_241750	func_00246390	type		85
-alchemy/alchemy_246400	func_0024E510,func_0024E590	sched		86
+alchemy/alchemy_246400	ig_ps2_light_enable,ig_ps2_light_disable	sched		86
 alchemy/alchemy_23DC20	ig_ps2_microcode_set_parent	sched		87
 alchemy/alchemy_25BE10	func_00261340	struct		88
 alchemy/alchemy_25BE10	func_00261B10	stack		89
 alchemy/alchemy_241750	func_00241AD0	sched		90
-alchemy/alchemy_246400, alchemy_241750	func_0024E660,func_0024E480,func_002462E0	struct		91
+alchemy/alchemy_246400, alchemy_241750	func_0024E660,ig_ps2_lights_reset,func_002462E0	struct		91
 alchemy/alchemy_25BE10	func_0025BED0	colour		92
 alchemy/alchemy_251940	func_00252510	struct		93
 game/game_2D9980	script_op_cursor_save	compiler	20	94
@@ -553,7 +553,7 @@ game_38C400/game_39B9F0 (game26)	actor_add_exp	compiler	1	564
 game_38C400/game_39B9F0 (game26)	script_op_set_attacker_card,script_op_set_target_card	sched		565
 game_38C400/game_39B9F0 (game26)	byte_rect_contains	compiler	9	566
 game_38C400/game_39B9F0 (game26)	hit_area_load_actor	struct		567
-alchemy_251940 (alch94)	func_0025BAB0	struct		568
+alchemy_251940 (alch94)	ig_ps2_gs_finish_handler	struct		568
 alchemy_246400 (alch97)	func_0024CF30	slot		569
 alchemy_246400 (alch97)	func_0024A260	slot		570
 alchemy_23DC20 (alch97)	ig_ps2_microcode_reset_memory	colour		571
@@ -571,7 +571,7 @@ alchemy_23DC20 (alch152)	func_0023FE30	struct		582
 alchemy_246400 (alch172)	func_0024DA70	colour		583
 alchemy_246400 (alch245, alch247, alch251)	func_00246C40	sched		584
 alchemy_241750 (alch251, alch253)	ig_ps2_packet_add_predicate	colour		585
-alchemy_246400 (alch261)	func_00246910	stack		586
+alchemy_246400 (alch261)	ig_ps2_gs_readback_fifo	stack		586
 alchemy_23DC20 (alch168)	ig_ps2_microcode_upload	struct		587
 alchemy_241750 (alch152)	func_00241C40	sched		588
 alchemy_23DC20 (alch151)	func_002412A0	sched		589
@@ -717,13 +717,13 @@ game/game_2E7D50	script_op_card_save_battle	slot		728
 game/game_2E7D50	script_op_card_scan_files	colour		729
 alchemy/alchemy_25BE10 (ps2l2)	func_0025F2C0	struct		730
 alchemy/alchemy_25BE10 (ps2l2)	ig_ps2_alarm_set	sched		731
-alchemy/alchemy_246400 (ps2l2)	func_0024D270	type		732
-alchemy/alchemy_246400 (ps2l3)	func_0024E050	stack		733
-alchemy/alchemy_246400 (ps2l3)	func_002466E0	slot		734
+alchemy/alchemy_246400 (ps2l2)	ig_ps2_gs_interrupt_handler	type		732
+alchemy/alchemy_246400 (ps2l3)	ig_ps2_gs_interrupt_init	stack		733
+alchemy/alchemy_246400 (ps2l3)	ig_ps2_packet_channels_shutdown	slot		734
 alchemy/alchemy_246400 (ps2l4)	func_0024D8E0	type		735
-alchemy/alchemy_246400 (ps2l4)	func_0024DB90	colour		736
-alchemy/alchemy_246400 (colour13)	func_00249860	colour		737
-alchemy/alchemy_246400 (colour14)	func_00248680	colour		738
+alchemy/alchemy_246400 (ps2l4)	ig_ps2_gs_send_registers	colour		736
+alchemy/alchemy_246400 (colour13)	ig_ps2_draw_sprites	colour		737
+alchemy/alchemy_246400 (colour14)	ig_ps2_draw_strips	colour		738
 alchemy/alchemy_251940 (ps2l4)	func_00256EB0	type		739
 game/game_2C3500	script_op_entry_track_run	compiler	33	740
 game/game_2C3500	script_op_415470_22	compiler	10	741
@@ -762,12 +762,12 @@ alchemy/alchemy_25BE10 (ps2l6)	`func_00260900()`	colour		774
 alchemy/alchemy_25BE10 (ps2l6)	`ig_ps2_gs_set_clamp(wms,	type		775
 alchemy/alchemy_1169E0	func_00135790	stack		776
 alchemy/alchemy_1169E0	vfunc64	sched		777
-alchemy/alchemy_251940 (ps2l7)	`func_00251940(m,	type		778
+alchemy/alchemy_251940 (ps2l7)	`ig_ps2_matrix_adjugate(m,	type		778
 alchemy/alchemy_1169E0	func_00148F10	stack		779
 alchemy/alchemy_251940 (ps2l7)	`func_002543B0(mask)`	colour		780
 alchemy/alchemy_251940 (ps2l8)	`func_00254CC0()`	slot		781
 alchemy/alchemy_251940 (ps2l10)	`func_002526D0(Ps2Attr*)`	colour		782
-alchemy/alchemy_251940 (ps2l10)	`func_00258890(int	colour		783
+alchemy/alchemy_251940 (ps2l10)	`ig_ps2_gs_upload_image(int	colour		783
 alchemy/alchemy_251940 (ps2l10)	`func_00252B70(Ps2Attr*)`	slot		784
 alchemy/alchemy_25BE10 (ps2l12)	`ig_ps2_vram_block_bind(Ps2VramBlock*	slot		785
 alchemy/alchemy_1DDC30	func_00225DF0	compiler	107	786

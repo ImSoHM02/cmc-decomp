@@ -545,7 +545,7 @@ extern "C" Ps2Node18* ig_ps2_render_list_node_alloc()
 {
     Ps2Node18* node;
     if (!D_0047A4D8) {
-        func_00258E80(13, &D_0047A4D8);
+        ig_ps2_pool_grow(13, &D_0047A4D8);
     }
     node = D_0047A4D8;
     D_0047A4D8 = node->_next;
@@ -561,7 +561,7 @@ extern "C" Ps2Node18* ig_ps2_render_list_node_alloc()
 extern "C" void func_002441B0()
 {
     D_0047A4D8 = 0;
-    func_00258E80(13, &D_0047A4D8);
+    ig_ps2_pool_grow(13, &D_0047A4D8);
 }
 
 /* Starts recording a render list: takes a node (0x244120), gives it a packet buffer from
@@ -689,7 +689,7 @@ extern "C" void ig_ps2_render_list_free_chain(Ps2Node18* node)
 extern "C" void func_00244D00(int handle)
 {
     Ps2Node18* node = (Ps2Node18*)handle;
-    func_00246550(1, node->_00);
+    ig_ps2_packet_wait_sequence(1, node->_00);
     if (node->_1Cb1) {
         ig_ps2_render_list_free_chain(node);
     }
@@ -840,7 +840,7 @@ extern "C" void ig_ps2_dma_channel_init(int ch)
     D_0047A7C0[ch] = -1;
     D_0047A5A0[ch] = 0;
     D_0047A5D0[ch] = 0;
-    func_00258E80(ch, &D_0047A5A0[ch]);
+    ig_ps2_pool_grow(ch, &D_0047A5A0[ch]);
     D_0047A680[ch] = -1;
     D_0047A630[ch] = -1;
     D_0047A6E0[ch] = 0;
@@ -865,9 +865,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_241750", func_00245BB0);
 extern "C" void func_00245D50()
 {
     D_0047A858 = 0;
-    func_00258E80(7, &D_0047A858);
+    ig_ps2_pool_grow(7, &D_0047A858);
     if (D_003F8C80) {
-        func_00246400(p2PreviousFinishFuncDonePredicate, D_0043B290);
+        ig_ps2_predicate_register(p2PreviousFinishFuncDonePredicate, D_0043B290);
     }
 }
 
@@ -881,7 +881,7 @@ extern "C" void ig_ps2_packet_add_predicate(int a, int (*fn)(s64), s64 c)
     Ps2Item* it;
     unsigned int status;
     if (!D_0047A858) {
-        func_00258E80(7, &D_0047A858);
+        ig_ps2_pool_grow(7, &D_0047A858);
     }
     asm("mfc0 %0, $12\n\tsrl $6, %0, 16\n\tand %0, %0, $6" : "=r"(status) : : "$6");
     if (status & 1) {
@@ -935,7 +935,7 @@ extern "C" int ig_ps2_packet_predicates_pass(int ch)
 extern "C" void func_00245F50()
 {
     D_0047A860 = 0;
-    func_00258E80(8, &D_0047A860);
+    ig_ps2_pool_grow(8, &D_0047A860);
 }
 
 /* Queues job `fn(c)` on the current packet record of channel `a`, to run when that packet's
@@ -946,7 +946,7 @@ extern "C" void ig_ps2_packet_add_job(int a, int (*fn)(int), int c)
     Ps2Link* l;
     unsigned int status;
     if (!D_0047A860) {
-        func_00258E80(8, &D_0047A860);
+        ig_ps2_pool_grow(8, &D_0047A860);
     }
     asm("mfc0 %0, $12\n\tsrl $6, %0, 16\n\tand %0, %0, $6" : "=r"(status) : : "$6");
     if (status & 1) {

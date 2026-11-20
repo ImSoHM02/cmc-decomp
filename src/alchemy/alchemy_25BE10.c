@@ -59,7 +59,7 @@ extern Ps2DrawMode* D_0047C420;
 extern int D_003F94D8;
 extern s64 D_0047C4E8;
 extern int D_0047D5F0;
-extern "C" s64 func_0024DD50(int size);
+extern "C" s64 p2readGSPrivRegister(int size);
 extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* param);
 extern "C" int iSignalSema(int sema);
 
@@ -93,7 +93,7 @@ extern "C" void func_0025BE10()
 {
     Ps2SemaParam st;
     D_0047D5F0++;
-    D_0047D590 = func_0024DD50(0x48);
+    D_0047D590 = p2readGSPrivRegister(0x48);
     iReferSemaStatus(D_0047D550, &st);
     if (st.count != st.max_count) {
         iSignalSema(D_0047D550);
@@ -138,7 +138,7 @@ extern "C" Ps2VramBlock* ig_ps2_vram_block_alloc(void)
 {
     Ps2VramBlock* t;
     if (!D_0047D6B8) {
-        func_00258E80(10, &D_0047D6B8);
+        ig_ps2_pool_grow(10, &D_0047D6B8);
     }
     D_0047D660++;
     t = D_0047D6B8;
@@ -182,8 +182,8 @@ extern char D_0043B640[];
 extern char D_0043B660[];
 extern "C" int printf(const char* fmt, ...);
 extern "C" void func_00243C10(int* out);
-extern "C" int func_00246460(s64 value);
-extern "C" int func_00246480(s64 value);
+extern "C" int textureDeferredPredicate(s64 value);
+extern "C" int textureLoadedPredicate(s64 value);
 extern "C" void ig_ps2_gs_set_texa(unsigned char a, unsigned char b, int c);
 
 extern "C" void func_0025C070()
@@ -198,7 +198,7 @@ extern "C" void func_0025C070()
         i++;
     } while (i < 17);
     D_0047D718 = 0;
-    func_00258E80(10, &D_0047D6B8);
+    ig_ps2_pool_grow(10, &D_0047D6B8);
     t = ig_ps2_vram_block_alloc();
     D_0047D6C0 = t;
     t->_18 = NULL;
@@ -209,8 +209,8 @@ extern "C" void func_0025C070()
     D_0047D668 = t->_38;
     if (D_003F8C80) {
         printf(D_0043B620, D_0047D668);
-        func_00246400(func_00246480, D_0043B640);
-        func_00246400(func_00246460, D_0043B660);
+        ig_ps2_predicate_register(textureLoadedPredicate, D_0043B640);
+        ig_ps2_predicate_register(textureDeferredPredicate, D_0043B660);
     }
     i = 0;
     do {

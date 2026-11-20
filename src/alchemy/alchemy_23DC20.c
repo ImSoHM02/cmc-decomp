@@ -63,7 +63,7 @@ extern Ps2DrawCtx* D_0047C420;
 extern short D_0047A490;
 extern short D_0047A492;
 extern int D_003F6D30[];
-extern "C" void func_0024DB90(int count, int* regs, int flush);
+extern "C" void ig_ps2_gs_send_registers(int count, int* regs, int flush);
 extern float D_0047D8B0;
 extern float D_0047D8B4;
 extern float D_0047D8B8;
@@ -627,7 +627,7 @@ extern "C" void ig_ps2_clear_screen(int rgba, int z)
     D_0047C420->_028 = (D_0047A490 << 4) + D_0047C420->_088;
     D_0047C420->_02A = D_0047C420->_08C;
     D_0047C420->_02C = z;
-    func_0024DB90(9, D_003F6D30, 0);
+    ig_ps2_gs_send_registers(9, D_003F6D30, 0);
     ig_ps2_packet_flush(2);
     {
         Ps2DrawCtx* c = D_0047C420;
@@ -704,7 +704,7 @@ extern "C" void ig_ps2_clut_init_pool()
 {
     D_00474408 = 0;
     D_00474400 = 0x400000;
-    func_00258E80(3, &D_00474408);
+    ig_ps2_pool_grow(3, &D_00474408);
 }
 
 /* Returns the GS memory block of a CLUT list node. */
@@ -718,7 +718,7 @@ static inline Ps2ListNode* Ps2ListPop()
 {
     Ps2ListNode* node;
     if (D_00474408 == NULL) {
-        func_00258E80(3, &D_00474408);
+        ig_ps2_pool_grow(3, &D_00474408);
     }
     node = D_00474408;
     D_00474408 = node->_next;
