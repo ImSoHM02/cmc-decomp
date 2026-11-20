@@ -9357,6 +9357,8 @@ igStackMemoryPool* igStackMemoryPool::instantiateFromPool(igMemoryPool* pool) {
     return (igStackMemoryPool*)func_0015D620(_Meta, pool);
 }
 
+/* Builds a throwaway igStackMemoryPool on the system heap to read its vtable pointer, deletes it
+   and returns the vtable. */
 void* igStackMemoryPool::instantiateVtable() {
     igStackMemoryPool* object = new (0, g_default_mem_pool) igStackMemoryPool;
     void* vtable = *(void**)((char*)object + D_00470908->_vTablePointerOffset);
@@ -29807,11 +29809,15 @@ void igProgramFile::vfunc74() {
 void igProgramFile::vfunc78() {
 }
 
+/* Configures the pool from its igMemoryPoolInfo as the base does (the maximum size, which this
+   pool refuses) and returns the result. */
 igResult igStackMemoryPool::vfuncAC(igMemoryPoolInfo* info) {
     igResult result(igMemoryPool::vfuncAC(info));
     return result;
 }
 
+/* Activates a pool that has its memory: the stack starts empty at the bottom of the block, and
+   the size-word table at the last 4-aligned word of it. */
 void igStackMemoryPool::vfunc70() {
     if (_rawMemory) {
         _stackPtr = (unsigned int)_rawMemory;
@@ -29821,47 +29827,59 @@ void igStackMemoryPool::vfunc70() {
     }
 }
 
+/* Empties the stack: the stack pointer back to the bottom of the block, the size-word table back
+   to its top word. */
 void igStackMemoryPool::vfunc74() {
     _stackPtr = (unsigned int)_rawMemory;
     _nextInt = _stackPtr + _totalSize - 4;
     _nextInt -= _nextInt & 3;
 }
 
+/* Empties the stack and clears _isActive. */
 void igStackMemoryPool::vfunc78() {
     vfunc74();
     _isActive = false;
 }
 
+/* Returns _isActive. */
 bool igStackMemoryPool::getIsActive() {
     return _isActive;
 }
 
+/* Not supported by stack pools: fails. */
 igResult igStackMemoryPool::vfunc84(unsigned long size) {
     return D_0042B278;
 }
 
+/* Returns the size of the pool's memory block. */
 unsigned long igStackMemoryPool::vfunc88() {
     return _totalSize;
 }
 
+/* Sets the default alignment and succeeds. */
 igResult igStackMemoryPool::vfunc8C(unsigned short alignment) {
     _alignment = alignment;
     return D_0042B270;
 }
 
+/* Returns the default alignment. */
 unsigned short igStackMemoryPool::getAlignment() {
     return _alignment;
 }
 
+/* Sets the element size that slot 0xC0 pushes, and succeeds. */
 igResult igStackMemoryPool::vfunc94(unsigned int elementSize) {
     _elementSize = elementSize;
     return D_0042B270;
 }
 
+/* Returns the element size. */
 unsigned int igStackMemoryPool::getElementSize() {
     return _elementSize;
 }
 
+/* Gives an inactive pool its memory block and size, keeping arg as _isAlchemyMemory; fails when
+   the pool is active. */
 igResult igStackMemoryPool::init(void* block, unsigned long size, bool arg) {
     if (!_isActive) {
         _rawMemory = block;
@@ -29872,14 +29890,17 @@ igResult igStackMemoryPool::init(void* block, unsigned long size, bool arg) {
     return D_0042B278;
 }
 
+/* Returns the pool's memory block. */
 void* igStackMemoryPool::vfunc60() {
     return _rawMemory;
 }
 
+/* Returns the size of the pool's memory block, which is also its maximum size. */
 unsigned long igStackMemoryPool::vfuncA0() {
     return _totalSize;
 }
 
+/* Returns the free bytes between the stack pointer and the size-word table (0 when they meet). */
 unsigned long igStackMemoryPool::vfuncB0() {
     long remaining = (long)_nextInt - (long)_stackPtr;
     if (remaining > 0) {
@@ -29888,6 +29909,8 @@ unsigned long igStackMemoryPool::vfuncB0() {
     return 0;
 }
 
+/* Returns the bytes taken by the blocks on the stack (padding included), summed from the size-
+   word table; 0 for an inactive pool. */
 unsigned long igStackMemoryPool::vfuncB4() {
     unsigned long total = 0;
     if (!_isActive) {
@@ -29904,10 +29927,12 @@ unsigned long igStackMemoryPool::vfuncB4() {
     return total;
 }
 
+/* Returns the bytes in use: the block size less the free bytes of slot 0xBC. */
 unsigned long igStackMemoryPool::vfuncB8() {
     return _totalSize - vfuncBC();
 }
 
+/* Same as slot 0xB0: the free bytes between the stack pointer and the size-word table. */
 unsigned long igStackMemoryPool::vfuncBC() {
     long remaining = (long)_nextInt - (long)_stackPtr;
     if (remaining > 0) {
@@ -29937,6 +29962,8 @@ static inline void* UnkStackPush(igStackMemoryPool* pool, unsigned int size) {
     return (void*)(stackPtr + padding);
 }
 
+/* Pushes one element (the pool's element size) as slot 0xC4 does; NULL for an inactive pool or a
+   zero element size. */
 void* igStackMemoryPool::vfuncC0() {
     if (!_isActive) {
         return NULL;
@@ -29950,6 +29977,9 @@ void* igStackMemoryPool::vfuncC0() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncC0__17igStackMemoryPoolFv);
 #endif
 
+/* Pushes a block of size bytes at the default alignment: the padding and size go on the stack,
+   the padded size into the size-word table growing down from the top. Returns NULL for size 0 or
+   when the stack and the table would cross. */
 void* igStackMemoryPool::vfuncC4(unsigned int size) {
     if (size == 0) {
         return NULL;
@@ -29969,6 +29999,8 @@ void* igStackMemoryPool::vfuncC4(unsigned int size) {
     return (void*)(stackPtr + padding);
 }
 
+/* Pushes a block of size bytes (at least 1) at the larger of the given and the default
+   alignment, as slot 0xC4 does. */
 void* igStackMemoryPool::alloc(unsigned int size, unsigned short align) {
     if (size == 0) {
         size = 1;
@@ -29994,6 +30026,7 @@ void* igStackMemoryPool::alloc(unsigned int size, unsigned short align) {
     return (void*)(stackPtr + padding);
 }
 
+/* Pushes a zeroed array of count elements (at least 1 byte) at the default alignment. */
 void* igStackMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     unsigned int total = count * size;
     if (total == 0) {
@@ -30019,6 +30052,8 @@ void* igStackMemoryPool::vfuncCC(unsigned int count, unsigned int size) {
     return block;
 }
 
+/* Pushes a zeroed array of count elements (at least 1 byte) at the larger of the given and the
+   default alignment. */
 void* igStackMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned short align) {
     unsigned int total = count * size;
     if (total == 0) {
@@ -30047,6 +30082,8 @@ void* igStackMemoryPool::vfuncD0(unsigned int count, unsigned int size, unsigned
     return block;
 }
 
+/* Reallocates by pushing a new block (none for size 0), copying the smaller of the two sizes
+   into it and freeing the old block; returns the new block. */
 void* igStackMemoryPool::vfuncD4(void* block, unsigned int size) {
     void* newBlock = size != 0 ? vfuncC4(size) : NULL;
     if (block != NULL) {
@@ -30062,6 +30099,7 @@ void* igStackMemoryPool::vfuncD4(void* block, unsigned int size) {
     return newBlock;
 }
 
+/* Reallocates as slot 0xD4 does, pushing the new block at the given alignment. */
 void* igStackMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short alignment) {
     void* newBlock = size != 0 ? alloc(size, alignment) : NULL;
     if (block != NULL) {
@@ -30077,6 +30115,8 @@ void* igStackMemoryPool::vfuncD8(void* block, unsigned int size, unsigned short 
     return newBlock;
 }
 
+/* Pushes count blocks of the given sizes, each with its own size word, and stores their
+   addresses in blocks; fails when they do not all fit. */
 #ifdef NON_MATCHING
 igResult igStackMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, void** blocks) {
     unsigned int total = 0;
@@ -30127,6 +30167,7 @@ igResult igStackMemoryPool::vfuncE4(unsigned short count, unsigned int* sizes, v
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE4__17igStackMemoryPoolFUsPUiPPv);
 #endif
 
+/* As slot 0xE4, with an alignment per block (each at least the default alignment). */
 #ifdef NON_MATCHING
 igResult igStackMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, void** blocks, unsigned short* alignments) {
     unsigned int total = 0;
@@ -30183,6 +30224,8 @@ igResult igStackMemoryPool::vfuncE8(unsigned short count, unsigned int* sizes, v
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfuncE8__17igStackMemoryPoolFUsPUiPPvPUs);
 #endif
 
+/* Returns the bytes from a block's address to the end of its stack entry, found by walking the
+   size-word table down from the top block; 0 for a block outside the pool. */
 unsigned int igStackMemoryPool::vfunc13C(void* block) {
     if (!vfunc140(block)) {
         return 0;
@@ -30204,6 +30247,9 @@ bool igStackMemoryPool::vfunc140(void* block) {
     return block >= _rawMemory && (unsigned long)block < (unsigned long)_rawMemory + _totalSize;
 }
 
+/* Frees a block list: when its last block is the top of the stack, pops the list's entries and
+   any entries below already marked free; otherwise marks the list's entries free (the high bit
+   of their size words) for a later pop. */
 void igStackMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     unsigned int* header = (unsigned int*)_nextInt + 1;
     unsigned int last = (unsigned int)blocks[count - 1];
@@ -30233,6 +30279,8 @@ void igStackMemoryPool::vfuncEC(unsigned int count, void** blocks) {
     }
 }
 
+/* Frees a block of this pool: the top block is popped together with any entries below it already
+   marked free; a block lower down only gets its size word marked free (high bit). */
 void igStackMemoryPool::vfuncF4(void* block) {
     if (block != NULL && vfunc140(block)) {
         unsigned int* header = (unsigned int*)_nextInt + 1;
@@ -30257,10 +30305,13 @@ void igStackMemoryPool::vfuncF4(void* block) {
     }
 }
 
+/* Returns the event tracker, without counting a reference. */
 igEventTracker* igStackMemoryPool::vfunc14C() {
     return _eventTracker;
 }
 
+/* Sets the event tracker as a counted reference, ignoring a tracker that was allocated from this
+   pool itself. */
 void igStackMemoryPool::vfunc150(igEventTracker* tracker) {
     if (tracker && func_00160E30(tracker) == this) {
         return;
@@ -30271,14 +30322,18 @@ void igStackMemoryPool::vfunc150(igEventTracker* tracker) {
 extern "C" void func_0014F7D0(unsigned int width, unsigned int perLine, unsigned int digits, void* memory,
                               unsigned long long size, const char* fileName);
 
+/* Dumps the used part of the pool's memory (from the bottom to the stack pointer) through
+   func_0014F7D0. */
 void igStackMemoryPool::dump(unsigned int a, int b, int c, const char* fileName) {
     func_0014F7D0(a, b, c, _rawMemory, _stackPtr - (unsigned int)_rawMemory, fileName);
 }
 
+/* Returns the pool handle stored by slot 0x158. */
 int igStackMemoryPool::vfunc154() {
     return _poolIndex;
 }
 
+/* Stores the pool handle. */
 void igStackMemoryPool::vfunc158(int arg) {
     _poolIndex = arg;
 }
@@ -32963,18 +33018,22 @@ igMetaObject* igStackMemoryPool::getMeta() {
     return _Meta;
 }
 
+/* Returns _isAlchemyMemory, the flag init was given. */
 bool igStackMemoryPool::vfunc5C() {
     return _isAlchemyMemory;
 }
 
+/* Always 1: stack pools live in the second global pool array (D_00470AB8). */
 int igStackMemoryPool::vfunc6C() {
     return 1;
 }
 
+/* A stack pool's maximum size is its block size: setting it fails. */
 igResult igStackMemoryPool::vfunc9C(unsigned long size) {
     return D_0042B278;
 }
 
+/* Always 1. */
 int igStackMemoryPool::vfunc138() {
     return 1;
 }
