@@ -1224,9 +1224,10 @@ s32 script_op_roll_chances(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_roll_chances);
 #endif
 
-/* Starts the menu block at D_005051B0: eight pairs numbered 0-7 shuffled by 30 swaps with the
- * first pair, the state bytes D_005051C0-D_005051CF reset (D_005051C8 = 20.0), and flag 0x4AA
- * set on a 70 percent roll. game_34A070 draws the menu; script_op_4174A0_13 and _16 run it. */
+/* Starts the turn-order game: the eight tiles at D_005051B0, numbered 0-7, shuffled by 30 swaps
+ * with the first one, the state bytes D_005051C0-D_005051CF reset (cursors 0 and 7, D_005051C8 =
+ * 20.0), and flag 0x4AA set on a 70 percent roll (the computer then picks only numbers below 4).
+ * game_34A070 draws the tiles; script_op_4174A0_13 and _16 run the game. */
 #ifdef NON_MATCHING
 s32 script_op_shuffle_init(void) {
     s32 i;
@@ -1273,6 +1274,17 @@ s32 script_op_shuffle_init(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_shuffle_init);
 #endif
 
+/* Runs the pick of the turn-order game: each side picks one of the eight hidden tiles, and the side
+ * whose tile holds the higher number (D_005051B0[2 * tile], 0-7) wins. Returns 0x80 while nothing happens (and on other pages);
+ * a move, a pick or page 0 steps over the operand and returns 1.
+ * Page 0 sets the timer D_005051C8 to 30 and moves to page 1.
+ * Page 1: pad D_00486652 moves side 0's cursor D_005051C0 round the 4 x 2 grid, cross picks
+ * (D_005051C2; not the tile side 1 holds), circle takes the pick back; side 1 does the same with
+ * D_005051C1/D_005051C3 on pad D_004867AA when switch 0x445 is 2, else the computer moves its cursor
+ * each time the timer D_005051C8 runs out (rand_n, D_005051CE/D_005051CF set at side 0's pick) and,
+ * after D_005051C5 moves, picks; with flag 0x4AA it only stops on a number below 4.
+ * When both have picked, D_005051CC and D_005051CD get the winner (side 0 also wins with flag 0x480),
+ * the page moves on and the script jumps by the operand. Moves and picks play snd_channel_play_scaled. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_13);
 
 /* Adds one to D_005051C4 (the page script_op_menu_cursor_frames draws). */
@@ -1288,5 +1300,10 @@ s32 script_op_shuffle_page_set(void) {
     return 1;
 }
 
+/* The winner of the turn-order game (side D_005051CC) chooses to play first (column D_005051CD 0) or
+ * second (1); the choice sets bit 0 of g_battle_state.vars.bits18A (D_0048FF6A, the first player)
+ * and the script jumps by the operand. Page 0 sets the computer's timer (20) and move count
+ * (2 or 3); side 1 is the computer unless switch 0x445 is 2, and it toggles the column until its
+ * moves run out and the column matches bit 7 of g_chance. Returns 0x80 while waiting. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_4174A0_16);
 

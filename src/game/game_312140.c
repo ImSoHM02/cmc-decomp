@@ -687,8 +687,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_312140", datapump_info_move_tree);
 
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00313CF0);
 
+/* Fills dest, the copy node_tree_clone made of the igActor src: a new igAnimationCombiner,
+ * igAppearance and igSkin, the skin's graph (src 0x2C) copied with node_tree_clone (same pump infos),
+ * then the bone data through func_001FDFB0/func_001FF4A0 and the lists at 0x20-0x28 (this tail and
+ * the pools D_00473B30/D_00473B38 are not read yet). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00314330);
 
+/* Copies the scene graph under node into *out (scene_build's copy of a clip's graph); returns 0.
+ * igGeometry and igInterpretedShader nodes are shared (out takes a reference); any other node becomes a
+ * new object of its own meta (func_0015D610) with its name (or ""), the 0x14 value (slot 0x6C) and 0x0C.
+ * igAttrSet: each attribute goes into the new set's list: an igColorAttr and an igMaterialAttr
+ * (ambient, diffuse, emission, specular) as new objects, an ssBlendFunctionAttr with 0x28 set as a new
+ * one with the same pair, any other attribute shared; with a destination pump info (arg3) the pumps of
+ * the source pump info (arg2) that drive the old colour or material are made again for the new one (func_003133E0).
+ * igTransform (slot 0x8C with the matrix at 0x20, the reference at 0x68, slot 0x90 with 0x60),
+ * igBillboard (0x20-0x38), igActor (func_00314330), igSimpleShader (func_00313CF0),
+ * igModelViewMatrixBoneSelect (0x20), igBlendMatrixSelect (its index list at 0x28) and the bit-mask
+ * switch D_00472980 (each bit appended with func_00202A00) copy their fields. A group's children are
+ * copied by recursion and added with func_00214250; the D_00472958 group adds each copy with its
+ * 64-bit key from the list at 0x20 (func_0022B160). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_003147C0);
 
 void vtxwriter_lock(VtxWriter *holder, UnkDevice *device, u32 flags, s32 first, s32 count) {
