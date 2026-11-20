@@ -4,7 +4,9 @@
    bindings, skeletons, morphs), the sorter, and the traversals (common, compile, frustum cull,
    intersect) with the per-class function lists they dispatch nodes through. Each traversal
    class has a module start that makes its function list and a class-registration callback that
-   fills a new node class's slot, indexed by the class's meta id kept in igNode::_handle. */
+   fills a new node class's slot, indexed by the class's meta id kept in igNode::_handle. The ini
+   shader factory builds shaders from implementation registry sections (handbook 2.13), and the
+   sorter writes render packages into display lists sorted by bound texture. */
 #include "common.h"
 /* First, in this order, so that the typed lists' template instances are instantiated in the
    order the original's tail shows (tmpl1: each template's members come out in reverse order
