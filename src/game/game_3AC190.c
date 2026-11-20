@@ -1,3 +1,8 @@
+/* Event-script opcodes of the battle board: the last entries of jtbl_004243C0 (stage entries moved
+ * to cells, the board timers), and four sub-opcode tables: scripted hits and their waits
+ * (jtbl_00424590), the board's hit areas D_005055B8 (jtbl_00424610), the board camera
+ * (jtbl_00424640) and the experience award after an attack (jtbl_00424660). It also holds the ray
+ * probe D_00505628 and the board cursor and marker stepping (func_003AE940, board_marker_step). */
 #include "common.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -39,9 +44,8 @@ extern UnkWaitEntry D_005053B0[32];
 extern u16 D_005055B0;
 }
 
-/* Event-script opcode handlers: most are stubs that return 1; the ones here work on the battle
- * cards' list object D_005055B8, the camera and the attack state (docs/game-engine.md, "Event
- * scripts"). Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
+/* Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below (docs/game-engine.md,
+ * "Event scripts"). */
 
 /* The flag byte at D_005055B2. */
 typedef struct UnkPanelFlags {
@@ -49,25 +53,26 @@ typedef struct UnkPanelFlags {
     u8 bit1 : 1;
 } UnkPanelFlags;
 
-/* An item of D_005055B8 (view). */
+/* A board area of D_005055B8 (view): a rectangle of cells, a value and its maximum, and a script
+ * script_op_panel_call runs. */
 typedef struct UnkPanelItem {
     /* 0x00 */ char pad00;
-    /* 0x01 */ u8 unk01;
+    /* 0x01 */ u8 entrySlot; /* index into g_board's entrySlots: the area's stage entry */
     /* 0x02 */ char pad02[2];
-    /* 0x04 */ u16 unk04;
-    /* 0x06 */ u16 unk06;
+    /* 0x04 */ u16 value;
+    /* 0x06 */ u16 maxValue; /* script_op_424610_3 compares value * 100 / maxValue */
     /* 0x08 */ char pad08[4];
     /* 0x0C */ u8 *script;
-    /* 0x10 */ u8 unk10;
-    /* 0x11 */ u8 unk11;
-    /* 0x12 */ u8 unk12;
-    /* 0x13 */ u8 unk13;
+    /* 0x10 */ u8 left;   /* cells, inclusive (byte_rect_contains in game_39B9F0) */
+    /* 0x11 */ u8 top;
+    /* 0x12 */ u8 right;
+    /* 0x13 */ u8 bottom;
 } UnkPanelItem;
 
-/* The 0x108-byte object at D_005055B8, created by script_op_424610_0. */
+/* The 0x108-byte list of board areas at D_005055B8, created by script_op_424610_0. */
 typedef struct UnkPanelList {
     /* 0x000 */ UnkPanelItem *items[65];
-    /* 0x104 */ s32 current;
+    /* 0x104 */ s32 current; /* the area the cursor is on (func_00328830) or the script picked */
 } UnkPanelList;
 
 /* A board cell (0x10 bytes; view): flag 0x40 marks the cells script_op_4243C0_75 picks from. */
@@ -172,18 +177,23 @@ s32 script_op_424660_2(void); s32 script_op_424660_3(void); s32 script_op_424660
 
 }
 
+/* Script opcode with no effect: returns 1 (done). */
 s32 script_op_4243C0_69(void) {
     return 1;
 }
 
+/* Script opcode with no effect: returns 1 (done). */
 s32 script_op_4243C0_70(void) {
     return 1;
 }
 
+/* Script opcode with no effect: returns 1 (done). */
 s32 script_op_4243C0_71(void) {
     return 1;
 }
 
+/* Script opcode: register 0 gets 0x120 plus byte `id * 2 + 1` of message table 11 kind 2, for the
+ * card of the current actor D_00503230.current (what the byte means is not known). */
 s32 script_op_4243C0_72(void) {
     u8 *msg = msg_get(g_battle_mgr->msgs, 11, 2, 0);
     UnkActor *actor = &g_board_actors[D_00503230.current];
@@ -191,11 +201,14 @@ s32 script_op_4243C0_72(void) {
     return 1;
 }
 
+/* Script opcode: only fetches message table 11 kind 2 (msg_get) and drops it. */
 s32 script_op_4243C0_73(void) {
     msg_get(g_battle_mgr->msgs, 11, 2, 0);
     return 1;
 }
 
+/* Script opcode (asm only): moves the stage entries with the id special_id_get(op[0..1]) (func_002B03F0)
+ * using the current actor and the board cells; not worked out further. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_4243C0_74);
 
 #ifdef NON_MATCHING
@@ -276,6 +289,8 @@ s32 actor_resolve_code(s32 arg0, s32 arg1);
 }
 
 #ifdef NON_MATCHING
+/* Script opcode: sorts the card of the actor actor_resolve_code(0xFE) by its D_0041AB90 type and
+ * sub-type and sets registers 0-2 to 0x83, 0x11 or 0x12, 0; returns 1. */
 s32 script_op_4243C0_77(void) {
     UnkActor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
     u8 type;
@@ -386,10 +401,12 @@ extern "C" s32 script_op_4243C0_78(void) {
     return 1;
 }
 
+/* Script opcode with no effect: returns 1 (done). */
 s32 script_op_4243C0_79(void) {
     return 1;
 }
 
+/* Script opcode: runs the scripted-hit handler jtbl_00424590[g_script_subop] and returns its result. */
 s32 func_003AD4E0(void) {
     return jtbl_00424590[g_script_data.args[0]]();
 }
@@ -430,6 +447,8 @@ s32 script_op_424590_1(void) {
     return 1;
 }
 
+/* Script opcode: waits (0x80) while a used wait entry is not done (bit 1); then clears D_005055B0
+ * and returns 0x81. */
 s32 script_op_424590_2(void) {
     UnkWaitEntry *e = D_005053B0;
     s32 i;
@@ -506,7 +525,7 @@ s32 script_op_424590_3(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: marks wait entries for the actors with bit unk136 set in op[1] standing on a
+/* Script opcode: marks wait entries for the actors whose element bit (1 << actor->element) is in op[1] standing on a
  * board cell whose id is op[2..3]: each such actor takes the next free entry (from where the last
  * one left off), with its cell and the attack id op[0]; then sets bit 0 of D_005055B0. */
 s32 script_op_424590_4(void) {
@@ -557,6 +576,8 @@ s32 script_op_424590_4(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_424590_4);
 #endif
 
+/* Script opcode: jumps by the s16 operand op[0..1] and returns 0x81 when the side bit op[2] of
+ * D_005055B2 is set (2: both sides); else skips its 3 operand bytes. */
 s32 script_op_424590_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 which = op[2];
@@ -580,6 +601,8 @@ s32 script_op_424590_5(void) {
     return 1;
 }
 
+/* Script opcode: turns g_attack.target to D_004245F0[g_script_step] degrees about z (func_002B0870),
+ * one step a call; waits (0x80) until step 5, then returns 1. */
 s32 script_op_424590_6(void) {
     UnkAngleTable table = D_004245F0;
     UnkActor *actor = g_attack.target;
@@ -600,6 +623,8 @@ s32 script_op_424590_6(void) {
     return 0x80;
 }
 
+/* Script opcode: hits the selected actor D_00503230.selected with a stack actor of card id
+ * op[0] + 0x12D (level 1, at the target's position); on damage it becomes the target and current actor. */
 s32 script_op_424590_7(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkTempActor temp;
@@ -677,10 +702,13 @@ s32 script_op_424590_20(void) {
     return 1;
 }
 
+/* Script opcode: runs the hit-area handler jtbl_00424610[g_script_subop] and returns its result. */
 s32 func_003ADFA0(void) {
     return jtbl_00424610[g_script_data.args[0]]();
 }
 
+/* Script opcode: op[0] set creates the area list D_005055B8 (0x108 bytes, hit_area_clear); op[0]
+ * clear calls func_003A4B30(list, 1) on it instead. */
 s32 script_op_424610_0(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         UnkPanelList *list = (UnkPanelList *)__nw__FUi(0x108);
@@ -695,6 +723,8 @@ s32 script_op_424610_0(void) {
     return 1;
 }
 
+/* Script opcode: passes the list D_005055B8 and ten operands (two 16-bit) to func_003A4BC0, which
+ * is likely the area adder; 11 operand bytes. */
 s32 script_op_424610_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     func_003A4BC0(D_005055B8, op[0], op[1], (u16)((op[3] << 8) | op[2]), op[6], op[7], op[8], op[9], (u16)((op[5] << 8) | op[4]), op[10]);
@@ -708,6 +738,7 @@ static inline StageEntry *UnkPanelList_entry(s32 index) {
     return id < 0 ? NULL : g_stage->entries[id];
 }
 
+/* Script opcode: calls func_003A4A80 (op[0] set) or func_003A4AE0 (clear) on the current area. */
 s32 script_op_424610_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (D_005055B8 != NULL) {
@@ -725,6 +756,8 @@ s32 script_op_424610_2(void) {
 }
 
 #ifdef NON_MATCHING
+/* Script opcode: jumps to op[3..4] + 5 when the current area's value equals op[1..2] (op[0] 0), or
+ * its percentage of maxValue is below (1) or above (2) it; else skips 5 bytes. */
 s32 script_op_424610_3(void) {
     s32 hit = 0;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -733,17 +766,17 @@ s32 script_op_424610_3(void) {
     if (item != NULL) {
         switch (op[0]) {
         case 0:
-            if (item->unk04 == value) {
+            if (item->value == value) {
                 hit = 1;
             }
             break;
         case 1:
-            if ((item->unk04 * 100) / item->unk06 < value) {
+            if ((item->value * 100) / item->maxValue < value) {
                 hit = 1;
             }
             break;
         case 2:
-            if ((item->unk04 * 100) / item->unk06 > value) {
+            if ((item->value * 100) / item->maxValue > value) {
                 hit = 1;
             }
             break;
@@ -762,27 +795,29 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_424610_3);
 #endif
 
 #ifdef NON_MATCHING
+/* Script opcode: marks the current area grown by op[0] cells, clamped to the board, in
+ * g_actor_set.mask (actor_mask_rect). */
 s32 script_op_424610_4(void) {
     UnkPanelItem *item = D_005055B8->items[D_005055B8->current];
     s32 grow = g_script_data.code[g_script_data.pos];
     u8 *size;
-    s32 x0 = item->unk10 - grow;
+    s32 x0 = item->left - grow;
     s32 y0;
     s32 x1;
     s32 y1;
     if (x0 < 0) {
         x0 = 0;
     }
-    y0 = item->unk11 - grow;
+    y0 = item->top - grow;
     if (y0 < 0) {
         y0 = 0;
     }
-    x1 = item->unk12 + grow;
+    x1 = item->right + grow;
     size = g_board->grids[g_board->gridIndex];
     if (x1 >= size[0]) {
         x1 = size[0] - 1;
     }
-    y1 = item->unk13 + grow;
+    y1 = item->bottom + grow;
     if (y1 >= size[1]) {
         y1 = size[1] - 1;
     }
@@ -794,6 +829,8 @@ s32 script_op_424610_4(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_424610_4);
 #endif
 
+/* Script opcode: passes op[0], op[1] and the script at op + 2 + the 32-bit offset op[2..5] to
+ * func_003A4CC0 on D_005055B8; 6 operand bytes. */
 s32 script_op_424610_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     func_003A4CC0(D_005055B8, op[0], op[1], op + ((op[5] << 24) | (op[4] << 16) | (op[3] << 8) | op[2]) + 2);
@@ -801,6 +838,8 @@ s32 script_op_424610_5(void) {
     return 1;
 }
 
+/* Script opcode: runs the current area's script as a subroutine (pushes the position on
+ * g_script_data.stack). */
 s32 script_op_panel_call(void) {
     UnkPanelItem *item = D_005055B8->items[D_005055B8->current];
     if (item != NULL) {
@@ -814,10 +853,12 @@ s32 script_op_panel_call(void) {
 }
 
 #ifdef NON_MATCHING
+/* Script opcode: deletes the current area (func_003A4780) and clears its slot; with op[0] set it
+ * first calls func_00338EA0(entry, 0) on the area's stage entry. */
 s32 script_op_424610_7(void) {
     UnkPanelItem **slot;
     if (g_script_data.code[g_script_data.pos] != 0) {
-        func_00338EA0(UnkPanelList_entry(D_005055B8->items[D_005055B8->current]->unk01), 0);
+        func_00338EA0(UnkPanelList_entry(D_005055B8->items[D_005055B8->current]->entrySlot), 0);
         slot = &D_005055B8->items[D_005055B8->current];
         if (*slot != NULL) {
             func_003A4780(*slot, 1);
@@ -837,6 +878,8 @@ s32 script_op_424610_7(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_424610_7);
 #endif
 
+/* Script opcode: sets the list's current area from func_003A4E30 (op[0] 0) or func_003A4EA0 (1) for
+ * op[1], or to op[1] itself (2). Does not advance g_script_pos. */
 s32 script_op_424610_8(void) {
     s32 out;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -860,12 +903,14 @@ s32 script_op_424610_8(void) {
 }
 
 #ifdef NON_MATCHING
+/* Script opcode: calls func_00338EA0 on the current area's stage entry with 1 when op[0] is set,
+ * else 0. */
 s32 script_op_424610_9(void) {
     UnkPanelItem *item = D_005055B8->items[D_005055B8->current];
     if (g_script_data.code[g_script_data.pos] != 0) {
-        func_00338EA0(UnkPanelList_entry(item->unk01), 1);
+        func_00338EA0(UnkPanelList_entry(item->entrySlot), 1);
     } else {
-        func_00338EA0(UnkPanelList_entry(item->unk01), 0);
+        func_00338EA0(UnkPanelList_entry(item->entrySlot), 0);
     }
     g_script_data.pos += 1;
     return 1;
@@ -886,8 +931,8 @@ extern "C" s32 script_op_424610_10(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u16 raw = op[0] | op[1] << 8;
     UnkPanelItem *item = D_005055B8->items[D_005055B8->current];
-    f32 x = (item->unk10 + item->unk12) * 10 / 2;
-    f32 z = (item->unk11 + item->unk13) * 10 / 2;
+    f32 x = (item->left + item->right) * 10 / 2;
+    f32 z = (item->top + item->bottom) * 10 / 2;
     u16 id = special_id_get(raw);
 
     for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
@@ -903,14 +948,21 @@ extern "C" s32 script_op_424610_10(void) {
     return 1;
 }
 
+/* Board cursor step (asm only, called by script_op_415500_3): reads the pad and the cursor cell
+ * D_004FE920/D_004FE922 and sets g_selected_actor; not worked out further. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AE940);
 
+/* Steps the board marker (asm only; docs/game-engine.md 3.15 has the reading, worldh3). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", board_marker_step);
 
+/* Script opcode: runs the board-camera handler jtbl_00424640[g_script_subop] and returns its result. */
 s32 func_003AF810(void) {
     return jtbl_00424640[g_script_data.args[0]]();
 }
 
+/* Script opcode: in board camera modes 11 and 12 saves the camera (camera_node_copy), tilts it by
+ * 10 degrees and moves it to distance 120 or 170 over 30 frames, plays sound 10 and sets bit 0x10
+ * of g_board_marker_flags; nothing when that bit is already set. */
 s32 script_op_424640_0(void) {
     igVec4f *src;
     igVec4f rot;
@@ -965,6 +1017,8 @@ s32 script_op_424640_0(void) {
     return 1;
 }
 
+/* Script opcode: when bit 0x10 of g_board_marker_flags is set, moves the camera back to the saved
+ * pose and distance over 12 frames and clears the bit. */
 s32 script_op_cam_restore(void) {
     if (!(g_board_marker_flags & 0x10)) {
         return 1;
@@ -988,16 +1042,19 @@ s32 script_op_cam_restore(void) {
     return 1;
 }
 
+/* Script opcode: clears bit 0x10 of g_board_marker_flags, so script_op_cam_restore does nothing. */
 s32 script_op_424640_2(void) {
     g_board_marker_flags &= 0xEF;
     return 1;
 }
 
+/* Script opcode: saves the board camera mode (0x45) in g_board 0x47. */
 s32 script_op_424640_3(void) {
     g_board->unk47 = g_board->cameraMode;
     return 1;
 }
 
+/* Script opcode: sets the board camera mode back from g_board 0x47 (camera_set_state). */
 s32 script_op_424640_4(void) {
     u8 mode = g_board->unk47;
     g_board->cameraMode = mode;
@@ -1005,10 +1062,15 @@ s32 script_op_424640_4(void) {
     return 1;
 }
 
+/* Geometry test for func_003B0460 (asm only): uses vec3_plane_distance and func_003D7470; not worked out. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003AFC80);
 
+/* Creates the 0xB0-byte ray probe game_init stores in D_00505628, with its igRay, igAABox,
+ * igIntersectTraversal and igProbe (asm only). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B02E0);
 
+/* Walks an Alchemy node tree for func_003B0DD0, testing igGeometry under igTransform nodes
+ * through func_003AFC80 and collecting results in an IntList (asm only; reading partial). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", func_003B0460);
 
 /* The context func_003B0460 reads: only unkC (a node) is used there. */
@@ -1020,6 +1082,7 @@ typedef struct UnkGeomVisit {
     /* 0x10 */ char pad10[0x40];
 } UnkGeomVisit;
 extern "C" s32 func_003B0460(s32 arg0, s32 node, UnkGeomVisit *ctx);
+/* Runs func_003B0460 over node with a context whose word 0xC is arg1; returns node. */
 extern "C" s32 func_003B0DD0(s32 node, s32 arg1) {
     UnkGeomVisit ctx;
     ctx.unk0C = arg1;
@@ -1027,6 +1090,8 @@ extern "C" s32 func_003B0DD0(s32 node, s32 arg1) {
     return node;
 }
 
+/* Casts the ray probe D_00505628 from origin along direction through node
+ * (node_visit_tree_with_matrix), copies the probe's direction back and returns its hit byte. */
 extern "C" u8 func_003B0E10(igVec3f *origin, igVec3f *direction, void *node, f32 arg4, s32 arg3) {
     if (node != NULL) {
         igNewRef<igAABox> box(NULL);
@@ -1061,10 +1126,13 @@ extern "C" u8 func_003B0E10(igVec3f *origin, igVec3f *direction, void *node, f32
    a function definition, so this one also keeps func_003B0E10 in its place (game55). */
 extern s32 (*jtbl_00424660[])(void);
 
+/* Script opcode: runs the experience handler jtbl_00424660[g_script_subop] and returns its result. */
 s32 func_003B1040(void) {
     return jtbl_00424660[g_script_data.args[0]]();
 }
 
+/* Script opcode that fakes an attack for testing: actor 0 hits actor 1 for 10 damage, and both
+ * players' fields 0x1D/0x1E/0x20 become 50/100/1000. */
 s32 script_op_424660_0(void) {
     AttackSideState *state = &g_attack.attackerState;
     g_attack.attacker = &g_board_actors[0];
@@ -1084,6 +1152,9 @@ s32 script_op_424660_0(void) {
 extern "C" s32 func_0038C510(s8 diff, u16 value);
 extern "C" void actor_add_exp(UnkActor *actor, u16 amount);
 
+/* Script opcode: the experience award after an attack (op[0] 0 attacker, 1 target, 2 clears the
+ * attacker's pending experience); skipped while
+ * flag_get_number(0x445, 2) is non-zero. See docs/game-engine.md 3.1. */
 s32 script_op_424660_1(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     AttackSideState *state = &g_attack.attackerState;
@@ -1168,6 +1239,9 @@ s32 script_op_424660_1(void) {
     return 1;
 }
 
+/* Script opcode: jumps by op[1..2] when the attacker (op[0] 0), the target (1) or the selected actor
+ * has no pending experience (0x15C) or is not live
+ * (always while flag_get_number(0x445, 2) is non-zero); else skips 3 bytes. */
 s32 script_op_424660_2(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 which;
@@ -1205,6 +1279,8 @@ s32 script_op_424660_2(void) {
     return 1;
 }
 
+/* Script opcode: selects the attacker (op[0] 0) or target (1), then jumps by op[1..2] when the
+ * selected actor's experience is below 100; else skips 3 bytes. */
 s32 script_op_424660_3(void) {
     UnkActor *actor;
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -1224,6 +1300,8 @@ s32 script_op_424660_3(void) {
     return 1;
 }
 
+/* Script opcode: adds the attacker's (op[0] 0), target's (1) or selected actor's pending experience
+ * (0x15C) to its card's experience and clears it. */
 s32 script_op_424660_4(void) {
     UnkActor *actor;
     s32 which = g_script_data.code[g_script_data.pos];
