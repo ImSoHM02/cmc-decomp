@@ -272,8 +272,15 @@ s32 script_op_shop_close(void) {
  * halfword per nibble at 0x08 and unk1A. */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_shop_list_build);
 
-/* Not read yet (asm): a shop menu step over g_shop_card_list and the money, with sounds; it moves the
- * script position and D_004934D8. */
+/* Marks or unmarks the shop item under the cursor (g_shop_card_list entry D_004933B0[D_004934D2],
+ * bit 1 of its byte 2), keeping the marked count (g_part_counts 0x1C) and the marked total
+ * D_004934D8 (the card's g_card_data halfword 0x0E) up to date; the operand holds three s16 jumps.
+ * - marked: unmarks it, sound 2, steps over the 6 bytes;
+ * - total plus this price above g_money: sound 3, jumps by op[2..3];
+ * - five of this card already owned (part bit 0 of the battle state's 0xF08 records) or marked:
+ *   sound 3, jumps by op[0..1];
+ * - otherwise marks it with sound 1 and jumps by op[4..5] when no unmarked item is left that the
+ *   money would still cover with fewer than five owned (else steps over the operand). */
 INCLUDE_ASM("asm/nonmatchings/game/game_385700", script_op_4594B0_39);
 
 /* Not read yet (asm): reads the shop card list g_shop_card_list and writes g_money, with game flag
