@@ -1030,12 +1030,12 @@ void board_marker_set_mode(s32 arg0) {
             g_board_marker.flags |= 1;
         } else if (mode == 2) {
             g_board_marker.flags &= 0xFE;
-            g_board_marker.unk5B = 0;
+            g_board_marker.stepState = 0;
         } else {
             g_board_marker.flags &= 0xFE;
             g_board_marker.flags &= 0xFB;
             g_board_marker.flags &= 0xFD;
-            g_board_marker.unk5B = 0;
+            g_board_marker.stepState = 0;
         }
     }
 }
@@ -1145,7 +1145,7 @@ void func_00328AE0(s32 id) {
     if (g_board_marker.selectedActor != 0xFFFF) {
         id = g_board_marker.selectedActor;
     }
-    g_board_marker.unk5B = 0;
+    g_board_marker.stepState = 0;
     igVec4f pos = cell_snap(&g_board_actors[id]);
     pos.y = 0.4f + g_board->worldHeight(pos);
     s32 oldX = (s16)(g_board_marker.pos.x / 10.0f);
