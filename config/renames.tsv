@@ -3609,3 +3609,63 @@ func_003B0E10	ray_probe_cast	function	read34	fills D_00505628 with origin, direc
 D_00505628	g_ray_probe	data	read34	the ray probe of func_003B02E0, filled and read by func_003B0E10
 UnkWaitEntry	HitWait	type	read34	the 0x10-byte entries of D_005053B0 (flags, id, cell x/z, code pointer); only game_3AC190
 UnkRayProbe	RayProbe	type	read34	the ray probe object D_00505628 filled by func_003B0E10; only game_3AC190
+# read35, 2026-11-20
+script_op_4594B0_32	script_op_script_file_request	function	read35	asks func_002B17D0(0, 0x16, 900) for a file and keeps the handle in D_004FE87C, which script_op_4594B0_33 polls
+script_op_4594B0_33	script_op_script_file_run	function	read35	waits for D_004FE87C (func_002B1F30), copies the file's script to D_004FE900 and runs it on D_00502FF0 (func_0032ACF0); op[0] set calls the copy instead (guarded C)
+script_op_4594B0_34	script_op_attack_set_damage	function	read35	sets g_attack.attackerState.damage to op[1] percent off the target's hp or to op[1..2] capped at the hp (guarded C)
+script_op_4594B0_35	script_op_attack_apply_damage	function	read35	target info hp -= g_attack.attackerState.damage (guarded C)
+script_op_4594B0_36	script_op_shop_open	function	read35	allocates and clears D_004934B0, D_004934B4, D_004934B8, D_004934BC; flag 0x492 sets money to 500
+script_op_4594B0_37	script_op_shop_close	function	read35	frees the four buffers script_op_4594B0_36 makes
+script_op_4594B0_41	script_op_shop_jump_unless_marked	function	read35	jumps by op[0..1] unless D_004934B4->unk1C (parts marked by script_op_4594B0_43) is above 0
+script_op_4594B0_42	script_op_parts_list_free	function	read35	lists the present parts without bit 12 (not in a slot) into D_004934B8 and resets the menu to that count (guarded C)
+script_op_4594B0_43	script_op_shop_toggle_sell	function	read35	toggles bit 1 of the listed part's D_004934BC entry, adding or taking its func_0039B000 price from menu.amount; refuses (sound 3, jump) below 11 parts kept (guarded C)
+script_op_4594B0_44	script_op_shop_sell_marked	function	read35	removes every part marked in D_004934BC (and its slot) and adds menu.amount to players[0].money, capped at 99999 (guarded C)
+script_op_4594B0_45	script_op_menu_jump_unless_moved	function	read35	jumps when menu.index equals the index kept at menu.unk10, else stores it there and steps on
+script_op_4594B0_46	script_op_jump_if_parts_under_10	function	read35	jumps when flag 0x463 is set and the three part counts of D_004934B4 add up to less than 10
+script_op_4594B0_47	script_op_jump_if_no_slotted_part	function	read35	jumps when no present part has bit 12 (in a slot); the offset's high byte is shifted by 2, not 8
+script_op_4594B0_48	script_op_parts_menu_open	function	read35	allocates and clears D_004934B4, D_004934B8, D_004934BC (script_op_4594B0_36 without the card list)
+script_op_4594B0_49	script_op_parts_menu_close	function	read35	frees the three buffers script_op_4594B0_48 makes
+script_op_4594B0_50	script_op_parts_count_by_element	function	read35	resets the menu and counts the present parts per card element into D_004934B4, slotted (bit 12) and free apart (guarded C)
+script_op_4594B0_52	script_op_menu_cycle_element	function	read35	pad 0x400/0x800 step menu.values[0] through 0-7 (the element filter of script_op_4594B0_64); jumps when it changed
+script_op_4594B0_53	script_op_menu_cycle_slot_row	function	read35	pad 0x400/0x800 step menu.values[1] through 0-4 with sound 0; values[1] is the slot row of script_op_4594B0_54
+script_op_4594B0_54	script_op_slot_put_part	function	read35	puts the listed part D_004934B8[menu.index] into item slot values[2] + values[1] * 10, freeing the slot's old part (guarded C)
+script_op_4594B0_55	script_op_slot_jump_on_confirm	function	read35	on pad 0x1000 jumps (sound 1) when the slot at the cursor is filled (op[2] 0) or a part is listed at the cursor, else sound 3
+script_op_4594B0_56	script_op_jump_if_side_under_half	function	read35	jumps when twice the placed actors of side op[0] (slots 1-15 or 17-31) is below players[side].unk0F (guarded C)
+script_op_4594B0_57	script_op_jump_if_side_room	function	read35	jumps when players[side].unk0F - 1 minus side op[0]'s placed actors is at least op[1]
+script_op_4594B0_58	script_op_jump_on_play_hours	function	read35	compares g_battle_state.vars.playHours with op[2..3] by mode op[4] (== >= <= > <, bit 7 inverts) and jumps (guarded C)
+script_op_4594B0_59	script_op_jump_on_slot_card_count	function	read35	counts the item slots holding card op[2..3] and compares with op[5] by mode op[4], then jumps (guarded C)
+script_op_4594B0_60	script_op_jump_on_part_count	function	read35	counts card op[2..3]'s present parts and compares with op[5] by mode op[4], then jumps (guarded C)
+script_op_4594B0_64	script_op_card_list_by_element	function	read35	lists the msg 9/8 card ids of element menu.values[0] into D_004934B8 (0xFFFF when no part is owned), with owned and total counts (guarded C)
+script_op_4594B0_65	script_op_list_card_to_regs	function	read35	puts op[0], the listed card D_004934B8[menu.index] and the side into regs 0-2, or jumps when the entry is 0xFFFF
+script_op_4594B0_67	script_op_actors_save_layout	function	read35	stores each board actor's in-use bit, cell x/z and first two int-list values in its info (guarded C)
+script_op_4594B0_68	script_op_actors_restore_layout	function	read35	re-places the actors saved by script_op_4594B0_67 at their cells with their scale and int list (guarded C)
+script_op_4594B0_69	script_op_jump_if_leader_knocked_out	function	read35	jumps when the attack knocked out card 0x115 (the leader) on side 0, or side 1 in mode 2 (op[0] 0x81) (guarded C)
+script_op_4594B0_70	script_op_jump_if_one_card_left	function	read35	jumps when the attack knocked out a non-leader and one of the other side's ten card slots stays in use (guarded C)
+script_op_4594B0_71	script_op_menu_jump_if_empty	function	read35	jumps by op[0..1] when menu.count is 0
+script_op_4594B0_73	script_op_jump_on_player_kind_mode	function	read35	ten-way jump by the player kind (byte 0x10 of the player record) and D_005051AA
+script_op_4594B0_74	script_op_jump_on_player_kind	function	read35	five-way jump by the player kind (byte 0x10 of the player record)
+script_op_4594B0_75	script_op_jump_unless_free_parts	function	read35	jumps by op[0..1] unless D_004934B4->unk1A (free parts) is above 0
+script_op_4594B0_77	script_op_card_records_restore	function	read35	copies back what script_op_4594B0_0 set aside (card records, 0x2D8 items, 0xF08 parts)
+script_op_459650_0	script_op_actor_set_clear	function	read35	clears g_actor_set's mask and its two cursor bytes
+script_op_459650_1	script_op_actor_set_next	function	read35	from cursor menu.unk00, selects the next actor in the mask (g_selected_actor) or jumps when none
+script_op_459650_2	script_op_actor_set_advance	function	read35	menu.unk00 += 1, the cursor of script_op_459650_1
+script_op_459650_3	script_op_actor_set_count_jump	function	read35	counts the mask bits into menu.unk01, compares with op[3] by op[2] (== >= <=) and jumps (guarded C)
+script_op_459650_4	script_op_actor_set_add_cells	function	read35	actor_mask_cells(&g_actor_set.mask, cell list, 1)
+script_op_459650_5	script_op_actor_set_remove_cells	function	read35	actor_mask_cells(&g_actor_set.mask, cell list, 0)
+script_op_459650_6	script_op_actor_set_add_rect	function	read35	actor_mask_rect(&g_actor_set.mask, op[0..3], 1)
+script_op_459650_7	script_op_actor_set_remove_rect	function	read35	actor_mask_rect(&g_actor_set.mask, op[0..3], 0)
+script_op_459650_8	script_op_actor_set_add_side	function	read35	sets the mask bits of side op[0]'s in-use actors (0, 1, 0xFF turn side, 0xFE other side) (guarded C)
+script_op_459650_9	script_op_actor_set_remove_side	function	read35	clears side op[0]'s 16 mask bits (0, 1, 0xFF turn side, 0xFE other side)
+script_op_459650_10	script_op_actor_set_pop	function	read35	takes the next mask bit out (from 0, or after D_00503230.selected) into D_00503230.selected; none: goes to op[1..2] absolute
+script_op_459650_11	script_op_actor_set_add_around	function	read35	adds the actors in the square of half-size op[1] around actor op[0]'s cell (actor_mask_rect) (guarded C)
+script_op_459650_12	script_op_actor_set_jump_if_any_of	function	read35	jumps when the mask shares a bit with the 32-bit op[2..5]
+script_op_459650_13	script_op_actor_set_jump_if_has	function	read35	jumps when actor op[2]'s (actor_resolve_code) bit is in the mask
+script_op_459650_14	script_op_actor_set_jump_if_any	function	read35	jumps when the mask has any of bits 0-31 set
+D_004FE87C	g_script_file_request	data	read35	load handle script_op_4594B0_32 makes and script_op_4594B0_33 polls
+D_004FE900	g_script_file_copy	data	read35	0x1000-byte buffer script_op_4594B0_33 copies the loaded script to, allocated on first use
+D_004934B0	g_shop_card_list	data	read35	0x5A0 bytes, 6-byte card items (card id first); allocated by script_op_4594B0_36, sorted by script_op_459650_33
+D_004934B4	g_part_counts	data	read35	UnkShopStats: part counts per element, slotted and free totals, marked count (script_op_4594B0_50, _43)
+D_004934B8	g_part_list	data	read35	u16 list of part numbers (script_op_4594B0_42) or card ids (script_op_4594B0_64) shown by the menu
+D_004934BC	g_part_marks	data	read35	one 6-byte entry per part (0x578); bit 1 marks the part for sale (script_op_4594B0_43, _44)
+UnkShopStats	PartCounts	type	read35	D_004934B4: part counts per element, slotted and free totals, marked count
+UnkShopEntry	PartMark	type	read35	entry of D_004934BC, one per part; flag bit 1 marks it for sale
