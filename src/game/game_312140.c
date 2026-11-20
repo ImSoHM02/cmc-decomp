@@ -534,7 +534,13 @@ void math_direction_to_angles(igVec4f *out, const igVec4f *direction) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", math_direction_to_angles);
 #endif
 
-/* Not read yet (2544 bytes; effect_update calls it). */
+/* Fills out with a smooth curve through the count points (16 bytes apart) of points: steps vec3s
+ * per segment, count - 1 segments; returns the number written. effect_update calls it twice with
+ * its two point rings (steps = 0x200 / count).
+ * Each point's tangent is half the sum of the unit directions to its neighbours (the end points have
+ * their own cases, not read). For each segment the two tangents are scaled by 2.5 times the segment's length
+ * times a share from their dot products with the segment's direction, and steps points of a cubic
+ * between the two ends are written (the basis is not read). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", func_00312540);
 
 #ifdef NON_MATCHING

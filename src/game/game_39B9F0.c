@@ -542,9 +542,18 @@ s32 script_op_nop_424320_16(void) {
     return 1;
 }
 
-/* A 2720-byte step that picks the cards D_0050409A and D_0050409E (used by
- * script_op_set_attacker_card and script_op_set_target_card) with the pad and fills the battle
- * texts with digits; not read in detail. */
+/* A test screen for one attack: the pad sets four three-digit numbers (D_00504092-D_00504098, 0-999,
+ * wrapping) and four switches (bits 0-3 of D_005040DC) on eight rows; returns 0x80 while it runs.
+ * Step 0 (g_script_subop) loads the message window of battle object 0 and writes the numbers
+ * (msg_buf_put_digits) and the switches (glyph 0x147 on, 0x146 off).
+ * Step 1: up/down (0x10/0x40) move the row (0x0A of g_battle_mgr's 0x150 record, wrapping 0-7); the other pad bits
+ * change the row's number or flip its switch; start (8) with nothing changed since the last run
+ * jumps by the first offset; otherwise the seven models at D_00504050 + 0x54 are freed, the values
+ * are kept in D_0050409A-D_005040A0 and bits 4-7 (the cards script_op_set_attacker_card and
+ * script_op_set_target_card use), actors 11 and 12 (D_005002F0, D_00500530) become the attacker
+ * and target with the first number (300-599 taken back by 300) and the third as their card ids, and
+ * the script jumps by the second offset (0x81). What the second and fourth numbers and the switches
+ * mean is not read. */
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", script_op_424320_17);
 
 /* Script opcode: steps over its one operand byte. Returns 1. */

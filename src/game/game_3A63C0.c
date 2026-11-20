@@ -468,6 +468,18 @@ s32 script_op_switch_card_kind(void) {
     return 1;
 }
 
+/* Works out the card effect of the current actor (code 0xFE) on the attack's target (0xFB) into the
+ * attack state D_004FE10C (damage D_004FE112, bit 0 of D_004FE120); returns 1. The record is the
+ * D_0041AB90 entry of the user's card (for card 0x115, 0x136 + 4 * element + level tier); its low
+ * nibble picks the case and bits 4-11 the variant. The power is the user's 0x168, split over the
+ * D_004934D6 listed targets (rounded up) for variant 3.
+ * 1: damage; variants 1 and 4 run battle_attack_calc/battle_attack_roll (mode 1), the others deal
+ *    the power capped at the target's HP (D_004FE121 set when it reaches it); none when bit 6 of the
+ *    target info's 0x10 is set.
+ * 2: healing as negative damage, cut so the HP stays within the maximum at target 0x138.
+ * 3: clears the target info's 0x18 and 0x1C. 8: sets bit 6 of its 0x10.
+ * 7, 9: actor_effect_start on the target with the variant, the power and record bytes 0x07 and 0x0B.
+ * 10: variant 5 deals the power, variant 6 the value D_00423AC0[record 0x07], capped at the HP. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_4243C0_29);
 
 extern "C" {
