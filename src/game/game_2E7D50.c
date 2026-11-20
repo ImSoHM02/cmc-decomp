@@ -39,7 +39,6 @@ typedef struct UnkBattleSave {
 } UnkBattleSave;
 extern "C" UnkBattleSave *D_00493358[];
 /* g_battle_state + 0x158, the live copy of UnkBattleSave.unk158. */
-extern "C" s64 D_0048FF38;
 
 extern "C" s32 card_is_idle(void);
 
@@ -136,7 +135,6 @@ s32 script_op_nop_415ED0_2(void) {
 extern "C" {
 extern u16 D_00486652;
 extern u16 g_script_file_id;
-extern u8 D_0048FF2A;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
@@ -221,7 +219,7 @@ extern "C" s32 script_op_script_select(void) {
         }
         if (D_00486652 & 0x4000) {
             g_script_file_id = file;
-            D_0048FF2A = file - 1;
+            g_battle_state.vars.unk14A = file - 1;
             scene_light_fade(0, 10);
             g_script_data.step++;
             break;
@@ -819,11 +817,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_board_clear_heights);
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_edit_grid_color);
 
 extern "C" {
-extern u8 D_0048FF78[];
-extern u8 D_004900B8[];
-extern u8 D_00490180[];
-extern u8 D_00490728[];
-extern u8 D_00490CE8[];
 
 }
 extern "C" s32 script_op_nop_415F70_0(void);
@@ -966,12 +959,12 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.vars.unk158 = 0;
     } else if (step == 1) {
         memset(g_battle_state.vars.flags, 0, 0x140);
-        memset(D_0048FF78, 0, 0x140);
-        memset(D_004900B8, 0, 0xC8);
-        memset(D_00490180, 0, 0x500);
+        memset(g_battle_state.cards, 0, 0x140);
+        memset(g_battle_state.items, 0, 0xC8);
+        memset(g_battle_state.infos, 0, 0x500);
         memset(g_battle_state.unk8A0, 0, 0xA8);
-        memset(D_00490728, 0, 0x5C0);
-        memset(D_00490CE8, 0, 0xAF0);
+        memset(&g_battle_state.ai.params, 0, 0x5C0);
+        memset(g_battle_state.parts, 0, 0xAF0);
         memset(g_cell_bonus, 0, 0xC80);
         memset(g_side_bonus, 0, 8);
         memset(&g_script_saved, 0, 0x1E0);
@@ -1066,12 +1059,12 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.vars.unk158 = 0;
     } else if (step == 2) {
         memset(g_battle_state.vars.flags, 0, 0x140);
-        memset(D_0048FF78, 0, 0x140);
-        memset(D_004900B8, 0, 0xC8);
-        memset(D_00490180, 0, 0x500);
+        memset(g_battle_state.cards, 0, 0x140);
+        memset(g_battle_state.items, 0, 0xC8);
+        memset(g_battle_state.infos, 0, 0x500);
         memset(g_battle_state.unk8A0, 0, 0xA8);
-        memset(D_00490728, 0, 0x5C0);
-        memset(D_00490CE8, 0, 0xAF0);
+        memset(&g_battle_state.ai.params, 0, 0x5C0);
+        memset(g_battle_state.parts, 0, 0xAF0);
         memset(g_cell_bonus, 0, 0xC80);
         memset(g_side_bonus, 0, 8);
         memset(&g_script_saved, 0, 0x1E0);
@@ -1977,12 +1970,11 @@ extern "C" void msg_group_load(MsgTable *msgs, s32 page, void *data, s32 size, U
 extern "C" s32 D_0049BB40;
 extern "C" s32 D_0049BB48;
 extern "C" s8 D_0049BB50;
-extern "C" u16 D_0048FF4E[];
 extern "C" u16 g_script_file_id;
 
 /* Multi-step opcode (g_script_data.step): loads message file g_script_file_id of group 4 from the
  * script's buffer, then file g_script_file_id + 0x10 of group 0xE as message page 0x10, then the files
- * D_0048FF4E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10. */
+ * g_battle_state.vars.unk16E[page] of group 0xE (0xFFFF skipped) while the page D_0049BB48 is below 10. */
 extern "C" s32 script_op_msg_load_files(void) {
     void *data;
     s32 size;
@@ -2022,8 +2014,8 @@ extern "C" s32 script_op_msg_load_files(void) {
         if (D_0049BB48 >= 10) {
             return 0x81;
         }
-        if (D_0048FF4E[D_0049BB48] != 0xFFFF) {
-            D_0049BB40 = file_load_start(0, 0xE, D_0048FF4E[D_0049BB48]);
+        if (g_battle_state.vars.unk16E[D_0049BB48] != 0xFFFF) {
+            D_0049BB40 = file_load_start(0, 0xE, g_battle_state.vars.unk16E[D_0049BB48]);
             g_script_data.step++;
             break;
         }
@@ -2032,9 +2024,9 @@ extern "C" s32 script_op_msg_load_files(void) {
     case 5:
         if (file_load_done(D_0049BB40)) {
             data = file_load_take(D_0049BB40);
-            size = file_entry_size(0xE, D_0048FF4E[D_0049BB48]);
+            size = file_entry_size(0xE, g_battle_state.vars.unk16E[D_0049BB48]);
             UnkMsgKey key;
-            key.value = (0xE << 16) | D_0048FF4E[D_0049BB48];
+            key.value = (0xE << 16) | g_battle_state.vars.unk16E[D_0049BB48];
             msg_group_load(g_battle_mgr->msgs, D_0049BB48, data, size, key);
             D_0049BB48++;
             g_script_data.step--;
@@ -2230,7 +2222,7 @@ extern "C" s32 script_op_card_var(void) {
     return 1;
 }
 
-/* Finds the save image record of the live battle id (D_0048FF38) with the highest level, or
+/* Finds the save image record of the live battle id (g_battle_state.vars.unk158) with the highest level, or
  * the first empty one when the id is 0, into D_0050A260 and its file into D_0050A25C; then
  * script_jump_switch(1), or (0) when none was found (handbook, game93). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_find_record);
@@ -2270,7 +2262,7 @@ extern "C" s32 script_op_card_list_cursor_to_record(void) {
  * unk158 equals the live one, returns script_jump_switch(0); otherwise skips its 2 operand bytes
  * and returns 1. */
 extern "C" s32 script_op_415F80_30(void) {
-    if ((u16)flag_get_number(0x445, 2) == 3 && D_00493358[0]->unk158 == D_0048FF38) {
+    if ((u16)flag_get_number(0x445, 2) == 3 && D_00493358[0]->unk158 == g_battle_state.vars.unk158) {
         return script_jump_switch(0);
     }
     g_script_data.pos += 2;

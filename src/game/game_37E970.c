@@ -38,14 +38,10 @@ extern u8 D_00417560[][6];
 extern u8 D_00504128;
 extern u8 D_00504130;
 extern u8 g_turn_order_winner;
-extern u8 D_004900B8[];
-extern u8 D_00490CE8[];
 extern u8 g_card_records_backup[];
 extern u8 g_item_records_backup[];
 extern u8 g_part_records_backup[];
 extern "C" {
-extern u8 D_0048FF78[];
-extern u8 D_00490680[];
 }
 typedef struct UnkTime37 {
     f32 value;
@@ -539,13 +535,13 @@ s32 script_op_state_restore(void) {
         memcpy((u8 *)&g_battle_state + side * 0xA0 + 0x198, g_battle_state_copies.cur[side] + 0x198, 0x140);
         break;
     case 1:
-        memcpy(D_004900B8, g_battle_state_copies.cur[side] + 0x2D8, 0xC8);
+        memcpy(g_battle_state.items, g_battle_state_copies.cur[side] + 0x2D8, 0xC8);
         break;
     case 0:
     default: {
         u8 **saved = &g_battle_state_copies.cur[side];
-        memcpy(D_004900B8, *saved + 0x2D8, 0xC8);
-        memcpy(D_00490CE8, *saved + 0xF08, 0xAF0);
+        memcpy(g_battle_state.items, *saved + 0x2D8, 0xC8);
+        memcpy(g_battle_state.parts, *saved + 0xF08, 0xAF0);
         memcpy((u8 *)&g_battle_state + side * 0x54 + 0x8A0, *saved + 0x8A0, 0x54);
         break;
     }
@@ -572,10 +568,10 @@ s32 script_op_state_save(void) {
         break;
     case 2: {
         u8 **cur = &g_battle_state_copies.cur[side];
-        memcpy(*cur + 0x198, D_0048FF78, 0x140);
-        memcpy(*cur + 0x2D8, D_004900B8, 0xC8);
-        memcpy(*cur + 0xF08, D_00490CE8, 0xAF0);
-        memcpy(*cur + 0x8A0, D_00490680, 0x54);
+        memcpy(*cur + 0x198, g_battle_state.cards, 0x140);
+        memcpy(*cur + 0x2D8, g_battle_state.items, 0xC8);
+        memcpy(*cur + 0xF08, g_battle_state.parts, 0xAF0);
+        memcpy(*cur + 0x8A0, g_battle_state.unk8A0, 0x54);
         memcpy(*cur, &g_battle_state, 0x198);
         for (i = 0; i < 0x578; i++) {
             if (((UnkBattleState *)*cur)->parts[i].present && ((UnkBattleState *)*cur)->parts[i].flag12) {
@@ -587,13 +583,13 @@ s32 script_op_state_save(void) {
         break;
     }
     case 1:
-        memcpy(g_battle_state_copies.cur[side] + 0x2D8, D_004900B8, 0xC8);
+        memcpy(g_battle_state_copies.cur[side] + 0x2D8, g_battle_state.items, 0xC8);
         break;
     case 0:
     default: {
         u8 **cur = &g_battle_state_copies.cur[side];
-        memcpy(*cur + 0x2D8, D_004900B8, 0xC8);
-        memcpy(*cur + 0xF08, D_00490CE8, 0xAF0);
+        memcpy(*cur + 0x2D8, g_battle_state.items, 0xC8);
+        memcpy(*cur + 0xF08, g_battle_state.parts, 0xAF0);
         memcpy(*cur + 0x8A0, (u8 *)&g_battle_state + side * 0x54 + 0x8A0, 0x54);
         break;
     }
@@ -676,8 +672,8 @@ s32 script_op_battle_cards_backup(void) {
         g_battle_state.players[1].unk0E = *op;
     }
     memcpy(g_card_records_backup, g_battle_state.cards, 0x140);
-    memcpy(g_item_records_backup, D_004900B8, 0xC8);
-    memcpy(g_part_records_backup, D_00490CE8, 0xAF0);
+    memcpy(g_item_records_backup, g_battle_state.items, 0xC8);
+    memcpy(g_part_records_backup, g_battle_state.parts, 0xAF0);
     g_script_data.pos += 1;
     return 1;
 }
@@ -713,12 +709,6 @@ s32 script_op_nop_4594B0_4(void) {
 }
 
 extern "C" {
-extern s16 D_004906B0;
-extern s16 D_004906B2;
-extern u16 D_004906B4;
-extern s16 D_00490704;
-extern s16 D_00490706;
-extern u16 D_00490708;
 }
 
 /* Script opcode: sets three halfwords of both player records from op[0..3] (the first 0). In game
@@ -727,26 +717,26 @@ extern u16 D_00490708;
 s32 script_op_player_values_set(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if ((u16)flag_get_number(0x445, 2) == 2) {
-        D_004906B0 = 0;
-        D_004906B2 = 0;
-        D_00490704 = 0;
-        D_00490706 = 0;
-        if (D_004906B4 > 999) {
-            D_004906B4 = 0x7FFF;
+        g_battle_state.players[0].unk08 = 0;
+        g_battle_state.players[0].unk0A = 0;
+        g_battle_state.players[1].unk08 = 0;
+        g_battle_state.players[1].unk0A = 0;
+        if (g_battle_state.players[0].unk0C > 999) {
+            g_battle_state.players[0].unk0C = 0x7FFF;
         }
-        if (D_00490708 > 999) {
-            D_00490708 = 0x7FFF;
+        if (g_battle_state.players[1].unk0C > 999) {
+            g_battle_state.players[1].unk0C = 0x7FFF;
         }
     } else {
-        D_004906B0 = 0;
-        D_004906B2 = (op[1] << 8) | op[0];
-        D_004906B4 = (op[3] << 8) | op[2];
-        D_00490704 = 0;
-        D_00490706 = (op[1] << 8) | op[0];
-        D_00490708 = (op[3] << 8) | op[2];
+        g_battle_state.players[0].unk08 = 0;
+        g_battle_state.players[0].unk0A = (op[1] << 8) | op[0];
+        g_battle_state.players[0].unk0C = (op[3] << 8) | op[2];
+        g_battle_state.players[1].unk08 = 0;
+        g_battle_state.players[1].unk0A = (op[1] << 8) | op[0];
+        g_battle_state.players[1].unk0C = (op[3] << 8) | op[2];
     }
     if (flag_test(0x472) != 0) {
-        D_004906B4 = 999;
+        g_battle_state.players[0].unk0C = 999;
     }
     g_script_data.pos += 4;
     return 1;
