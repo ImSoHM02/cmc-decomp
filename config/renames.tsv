@@ -3530,3 +3530,41 @@ func_00353000	script_op_money_after_pay	function	read32	five digits of players[0
 func_00353B10	script_op_money_after_receive	function	read32	five digits of players[0].money + menu.amount
 func_00351B60	script_op_menu_cursor_pos	function	read32	x, y of side D_005051CC's entry of menu D_005051C0 on a four-wide grid (0x78 spacing)
 func_00351BF0	script_op_menu_column_pos	function	read32	x of column D_005051CD (0xF4 + 0x98n), y 0x8C
+# read33, 2026-11-20
+func_00378140	battle_side_setup_list	function	read33	count, rows, columns, x, y of side record; rows rounded up; proposed BattleSide_setupList in snake_case
+func_00378280	battle_side_clear	function	read33	memsets the side's 0x78-byte record, clears the object's 0x1464; proposed BattleSide_clear
+func_003782D0	battle_side_set_color	function	read33	script_op_416240_1 passes op[5..8] as UnkColor, stored at side+0x1C with two u16 at 0x14/0x16
+func_00378300	battle_side_set_sound	function	read33	stores a sound id in side->unk6C[i]; script_op_side_setup sets 0xFFFF (none)
+func_00378330	battle_side_play_sound	function	read33	snd_channel_play_scaled(side->unk6C[i]) unless 0xFFFF; script_op_416240_2 plays 0 on confirm
+func_00378390	battle_side_move_cursor	function	read33	reads g_pad and moves the side's cursor; default mover of script_op_416240_2
+func_00379360	fogset_set_color	function	read33	sets FogSet colour 0x0C and the igFogAttr colour, or anim_value_start over arg2 frames
+func_00379400	fogset_set_range	function	read33	sets FogSet near/far and igFogAttr setRange, or animates both with fogset_range_done as callback
+func_003794E0	fogset_range_done	function	read33	animation callback of fogset_set_range: sets FogSet flags bit 0 (copy pending)
+func_003794F0	fogset_apply	function	read33	copies near/far and colour into the igFogAttr when the state is enabled, clears bit 0; proposed Fade_apply (type is FogSet now)
+func_00379550	fogset_attach_node	function	read33	func_00214250 (add child) of node under g_fog_set's attr set; returns the set as the root (func_002A9CD0)
+func_00379590	fogset_detach_node	function	read33	takes the set's first child back out (func_00214590) after the traversal in func_002A9CD0
+func_0037B090	script_op_battle_screen	function	read33	clears or creates text buffer pair args[1] and calls g_battle_screen_ops[args[0]] with them
+func_0037B1A0	script_op_menu	function	read33	dispatcher of jtbl_00417480: choice and settings menus (timed choice, ring choice, settings toggles)
+script_op_4171B0_4	script_op_side_sync_menu	function	read33	copies a side's cursor, count and scroll to or from g_actor_set.menu by mode op[1]
+script_op_4171B0_11	script_op_side_cursor_to_value	function	read33	menu.values[op1] = sides[op0]->unk0A
+script_op_4171B0_12	script_op_side_cursor_from_value	function	read33	sides[op0] cursor and base = menu.values[op1]
+script_op_4171B0_13	script_op_actor_menu_skip_flagged	function	read33	advances menu.index past actors of D_004933B0 with flags bit 0, then clamps the 5-row scroll
+script_op_4171B0_16	script_op_attack_set_result_flags	function	read33	flags 0x4CD-0x4D0 from attacker damage >= half target max HP or knock-out, card 0x115 apart
+script_op_417480_0	script_op_ring_set_cursor	function	read33	side 0 cursor from operand (and reg 7), msg 0x31F and script_op_ring_text redraw
+script_op_417480_1	script_op_choice_timed	function	read33	handbook 3.1: two-way choice with a 900-frame countdown, confirm stores option bits, then table jump
+script_op_417480_2	script_op_ring_choice	function	read33	side 0 cursor over 5 or 6 ring entries (flag 0x4DC), 900-frame timeout, ring text redraws, table jump
+script_op_417480_4	script_op_settings_menu	function	read33	three-row cursor on side184 toggles g_settings bits 0-2 (bit 0 also snd_queue_command), script_op_settings_marks redraw
+script_op_4174A0_0	script_op_stage_page_to_side	function	read33	side cursor = g_battle_state.vars.stage, count and rows 5
+script_op_4174A0_1	script_op_stage_page_from_side	function	read33	vars.stage = side cursor; vars.unk149 = stage * 5 - 5 (first entry of the page)
+script_op_4174A0_2	script_op_stage_page_set	function	read33	vars.stage = operand
+script_op_4174A0_3	script_op_stage_page_select	function	read33	pad cycles the side cursor through six pages whose flag 0x35A + page is set, table jumps
+script_op_4174A0_4	script_op_stage_entry_to_side	function	read33	handbook 3.1: side cursor = vars.unk149 % 5 when its flag is set, else the page's first entry
+script_op_4174A0_5	script_op_stage_entry_from_side	function	read33	vars.unk149 = side cursor + stage * 5 - 5
+script_op_4174A0_6	script_op_stage_entry_jump	function	read33	jumps through the 16-bit table after the opcode, indexed by vars.unk149
+script_op_4174A0_7	script_op_stage_entry_jump_if_flag	function	read33	jumps by the operand when flag 0x321 + vars.unk149 is set (and game flags 0x445 are 0)
+script_op_4174A0_9	script_op_stage_entry_set	function	read33	vars.unk149 = operand
+script_op_4174A0_10	script_op_stage_page_jump	function	read33	jumps through the 16-bit table after the opcode, indexed by vars.stage
+script_op_4174A0_11	script_op_roll_chances	function	read33	two operand percentages into g_chance, each rolled with rand_n(100) into its failed bit
+script_op_4174A0_12	script_op_shuffle_init	function	read33	resets the D_005051B0 block, shuffles its eight pairs with 30 random swaps, flag 0x4AA at 70%
+UnkChance	Chance	type	read33	local to game_378090: g_chance's seven-bit percentage and failed bit
+UnkFadeColor	FogColor	type	read33	local to game_378090: the four f32 colour passed to fogset_set_color
