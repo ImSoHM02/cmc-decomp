@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scene.h"
 #include "game/script.h"
 #include "game/battle.h"
 #include "string.h"
@@ -16,14 +17,6 @@ typedef struct UnkColor {
     u8 r, g, b, a;
 } UnkColor;
 
-
-/* The game's main object at g_scene (view). */
-typedef struct UnkGame {
-    /* 0x00000 */ char pad00000[0x94];
-    /* 0x00094 */ igVisualContext *unk94;
-    /* 0x00098 */ char pad00098[0x183DC];
-    /* 0x18474 */ s32 unk18474;
-} UnkGame;
 
 /* A message file's key, passed by value: group and flag bits over the file number (game_30A050
  * takes it as its MsgGroupInfo). */
@@ -45,7 +38,6 @@ extern s32 (*jtbl_00416280[])(void);
 extern s32 (*jtbl_004162C0[])(void);
 extern s32 (*jtbl_004162D0[])(void);
 
-extern UnkGame *g_scene;
 extern u16 D_0048FF2E[];
 extern s32 g_msg_load_handle;
 /* A ring of 64 queued commands (g_snd_queue to g_snd_queue_current): count and read pointer. */
@@ -974,7 +966,7 @@ s32 script_op_scene_light_color(void) {
     UnkColor color;
 
     if (op[0] != 0) {
-        g_scene->unk18474 = 0x80;
+        g_scene->fadeFlags = 0x80;
         if (time != 0) {
             color.r = op[1];
             color.g = op[2];
@@ -983,7 +975,7 @@ s32 script_op_scene_light_color(void) {
             light_set_color(7, &color, 0, 0);
         }
     } else {
-        g_scene->unk18474 = 0x40;
+        g_scene->fadeFlags = 0x40;
     }
     color.r = op[1];
     color.g = op[2];
@@ -1029,7 +1021,7 @@ s32 script_op_4162D0_6(void) {
 
 /* Multi-step: deletes the scene objects (scene_objects_delete until it returns 0), counts steps
  * 1-4, then at step 5 runs func_002F1610, recreates them (scene_objects_create) and calls three
- * virtuals of g_scene->unk94 16 times. Returns 0x80 while working and 0x81 when done. */
+ * virtuals of g_scene->context 16 times. Returns 0x80 while working and 0x81 when done. */
 s32 script_op_scene_objects_reload(void) {
     u16 step = g_script_data.step;
     s32 i;
@@ -1046,9 +1038,9 @@ s32 script_op_scene_objects_reload(void) {
         g_script_data.step = step;
         scene_objects_create();
         for (i = 0; i < 16; i++) {
-            g_scene->unk94->vfunc2A8();
-            g_scene->unk94->vfunc2B0();
-            g_scene->unk94->vfunc2AC();
+            g_scene->context->vfunc2A8();
+            g_scene->context->vfunc2B0();
+            g_scene->context->vfunc2AC();
         }
         return 0x81;
     default:

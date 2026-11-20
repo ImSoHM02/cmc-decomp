@@ -4,6 +4,7 @@
  * (_isTransparent); the bank singleton g_image2d_bank and the textures (UnkTexture) of its
  * objects: images cut into rectangles, CLUT sets and their context handles. */
 #include "common.h"
+#include "game/scene.h"
 #include "game/stage.h"
 #include "game/actorlists.h"
 #include "game/texture.h"
@@ -74,12 +75,6 @@ typedef struct UnkRectF {
     /* 0xC */ f32 unkC;
 } UnkRectF;
 
-typedef struct UnkRenderer2 {
-    /* 0x00 */ char pad00[0x94];
-    /* 0x94 */ igVisualContext *context;
-} UnkRenderer2;
-
-extern UnkRenderer2 *g_scene;
 extern void *g_pool_set;
 
 extern "C" igThreadManager *D_00470B30;
@@ -217,7 +212,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", func_003387F0);
 
 extern "C" {
 s32 func_00214590(void *item, void *list);
-s32 scene_attrset_remove_node(UnkRenderer2 *scene, s32 index, void *obj);
+s32 scene_attrset_remove_node(Scene *scene, s32 index, void *obj);
 s32 actor_request_cancel(UnkActor2 *actor);
 }
 
@@ -251,7 +246,7 @@ s32 actor_request_cancel(UnkActor2 *actor) {
 #ifdef NON_MATCHING
 extern "C" {
 int func_00214250(igGroup *group, igNode *child);
-s32 scene_attrset_add_node(UnkRenderer2 *scene, s32 index, void *obj);
+s32 scene_attrset_add_node(Scene *scene, s32 index, void *obj);
 s32 actor_request_cancel(UnkActor2 *actor);
 void actor_request_anim(UnkActor2 *actor, s32 index);
 }

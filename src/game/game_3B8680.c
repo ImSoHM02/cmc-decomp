@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scene.h"
 #include <string.h>
 #include "game/keymgr.h"
 #include "game/stage.h"
@@ -45,14 +46,7 @@ typedef struct MoviePacket {
     /* 0x0C */ u32 size;
 } MoviePacket;
 
-/* The game's renderer (g_scene); only its visual context is known (as game_2B2C00's). */
-typedef struct UnkRenderer3B8 {
-    /* 0x00 */ char pad00[0x94];
-    /* 0x94 */ igVisualContext *context;
-} UnkRenderer3B8;
-
 extern "C" {
-extern UnkRenderer3B8 *g_scene;
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001DAB70(igMatrix44f *m, f32 fovX, f32 fovY, f32 aspect, f32 nearZ, f32 farZ);
 

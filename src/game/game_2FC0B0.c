@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scene.h"
 #include "alchemy/igTypes.h"
 #include "game/script.h"
 
@@ -87,15 +88,8 @@ typedef struct SndState {
     /* 0x4AA */ u16 channelSounds[5]; /* g_sound_channels: 0xFFFF when none, bit 15 a streamed one */
 } SndState;
 
-/* The renderer object g_scene (view). */
-typedef struct UnkSceneView {
-    /* 0x00000 */ char pad00000[0x185DC];
-    /* 0x185DC */ void *cursor;
-} UnkSceneView;
-
 extern "C" {
 
-extern UnkSceneView *g_scene;
 extern void *D_00486520;
 extern u8 g_settings;
 extern f32 D_00493398;

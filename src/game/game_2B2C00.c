@@ -5,6 +5,7 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include "game/scene.h"
 #include <string.h>
 #include "game/anim.h"
 #include "game/stage.h"
@@ -40,14 +41,7 @@ typedef struct UnkStrip2B3 {
 extern "C" void func_001DA0B0(igMatrix44f *m, igVec3f *in);
 extern "C" void func_001DA0D0(igMatrix44f *m, igVec3f *out);
 
-/* The game's renderer (g_scene); only its visual context is known (as game_317E20's). */
-typedef struct UnkRenderer {
-    /* 0x00 */ char pad00[0x94];
-    /* 0x94 */ igVisualContext *context;
-} UnkRenderer;
-
 extern "C" {
-extern UnkRenderer *g_scene;
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B5B10(igPsx2VisualContext *context, s16 x, s16 y);
 }
@@ -486,9 +480,9 @@ extern "C" void camera_node_set_color(UnkTint2B3 *obj, u8 *color, s32 time, s32 
 }
 
 extern "C" {
-void scene_load_matrices(UnkRenderer *renderer);
-void scene_set_blend_mode(UnkRenderer *renderer, u32 bits);
-void scene_draw_fullscreen_quad(UnkRenderer *renderer, u8 *colors, f32 z);
+void scene_load_matrices(Scene *renderer);
+void scene_set_blend_mode(Scene *renderer, u32 bits);
+void scene_draw_fullscreen_quad(Scene *renderer, u8 *colors, f32 z);
 void func_002B41A0(UnkCamNode *cam);
 }
 
