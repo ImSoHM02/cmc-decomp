@@ -97,6 +97,8 @@ SELFREF = re.compile(r"\b(this (section|page|document|chapter|guide|handbook|fil
 CANNED = re.compile(r"^(overview|introduction|conclusion|conclusions|summary|in summary|key takeaways?|"
                     r"takeaways|why (this|it) matters|final thoughts|wrapping up|background and context|"
                     r"the big picture)$", re.I)
+GENERIC = re.compile(r"^(notes?|details|examples?|background|context|how it works|what it does|"
+                     r"key points|usage|discussion|remarks|caveats|summary|overview)$", re.I)
 TODO = re.compile(r"\b(TODO|FIXME|XXX|HACK)\b[\s:.\-!]*(fix( this| me)?|check( this)?|later|tbd|\?+)?[\s.!]*$")
 NAME_THE = re.compile(r"^`?[A-Za-z_][\w:.]*(\(\))?`?, the [a-z]")
 OLDNAME_CONTEXT = re.compile(r"\b(was|were|formerly|old name|renamed|previously|now)\b", re.I)
@@ -304,6 +306,12 @@ def check_md(path, rel, out):
             terms = sum(1 for x in top if re.match(r"^\s*(?:[-*+]|\d+\.)\s+\*\*[`\d]", lines[x[0] - 1]))
             if terms * 2 >= len(top):
                 return
+            # a bold sentence that states the item's finding is a summary, not a label: the tell
+            # is the short inline header ("**Split.**", "**Names:**")
+            labels = [re.match(r"^\s*(?:[-*+]|\d+\.)\s+\*\*([^*]+)\*\*", lines[x[0] - 1]).group(1) for x in top]
+            short = sum(1 for t in labels if len(t.split()) <= 5)
+            if short * 2 < len(top):
+                return
             out.append((rel, top[0][0], "bold-lead", lines[top[0][0] - 1].strip()))
 
     for idx, raw in enumerate(lines):
@@ -334,11 +342,12 @@ def check_md(path, rel, out):
             first = not any(x[1] >= 2 for x in headings)
             if level >= 2 and CANNED.match(bare) and not (first and re.match(r"(?i)(overview|summary|introduction)$", bare)):
                 out.append((rel, ln, "canned-heading", raw))
-            seen = [x for x in headings if x[1] == level and x[5] == bare.lower()]
-            if len(seen) == 2:
-                for x in seen:
-                    out.append((rel, x[0], "canned-heading", x[2]))
-            if len(seen) >= 2:
+            # a generic heading repeated in one file ("### Notes" under every section); a specific
+            # subsection name repeated per section ("### Blind spots" per gate) is structure
+            seen = [x for x in headings if x[1] == level and x[5] == text.strip().lower()]
+            if seen and GENERIC.match(bare):
+                if len(seen) == 1:
+                    out.append((rel, seen[0][0], "canned-heading", seen[0][2]))
                 out.append((rel, ln, "canned-heading", raw))
             check_text(rel, ln, raw, out, stale)
             # tagline: first paragraph after the heading is a single short line, then more text
@@ -355,7 +364,7 @@ def check_md(path, rel, out):
                         and not re.search(r"\d", para) and not HEADING.match(para)
                         and not LIST_ITEM.match(para) and not para.startswith("|")):
                     tag = True
-            headings.append((ln, level, raw, tag, j + 1, bare.lower()))
+            headings.append((ln, level, raw, tag, j + 1, text.strip().lower()))
             continue
         li = LIST_ITEM.match(raw)
         if li:
