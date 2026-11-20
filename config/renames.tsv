@@ -3715,3 +3715,57 @@ script_op_424320_22	script_op_set_attacker_card	function	read37	g_attack.attacke
 script_op_424320_23	script_op_set_target_card	function	read37	g_attack.target = g_board_actors[12] (D_00500530) given card D_0050409E at level 1, owner 0
 script_op_4243C0_2	script_op_markers_to_actor	function	read37	func_002B03F0(time 0) of g_board_markers and D_004FE914 onto the actor of code op[0]
 D_00504054	g_item_pick_id	data	read37	item id script_op_item_pick steps through 0..0x114 and stores; script_op_424320_5 resets it
+# read38, 2026-11-20
+script_op_4174A0_17	script_op_cursor_cell_side_toggle	function	read38	flips g_battle_state.vars bit 1 when the cursor cell (D_004FE920, D_004FE922) has flag 0x200 for side 1 or 0x400 for side 0
+script_op_4174A0_18	script_op_jump_if_player0_first	function	read38	jumps by op[0..1] when vars bit 0 (the first player) is 0, else steps over it
+script_op_4174A0_19	script_op_jump4_menu_side	function	read38	four-way jump: flag_get_number(0x445, 2) == 2 picks op 4..7 over 0..3, the menu side D_005051CC the second offset of each pair
+script_op_4174A0_20	script_op_jump_menu_column	function	read38	two-way jump on the menu column D_005051CD (zero: op[0..1], else op[2..3] + 2)
+script_op_4174A0_21	script_op_player_vars_set	function	read38	sets vars unk18B[i], unk18D[i] and the halfword unk190[i] of player op[0] from op[1..4]
+script_op_4174A0_22	script_op_jump_cursor_cell_side	function	read38	jumps by op[0..1] when the cursor cell has flag 0x400 for side 1 or 0x200 for side 0 (the reverse of the toggle opcode's test)
+script_op_4174A0_24	script_op_menu_values_reset	function	read38	zeroes g_actor_set.menu.values[0..4] and sets values[5] from the operand byte
+script_op_4174A0_25	script_op_cam_anim_play_table	function	read38	cam_anim_play of the D_00417560 entry at [D_00504128][D_00504130], +1000 or -1000 by comparing the D_00417590 and D_004175E0 entries
+script_op_4174A0_27	script_op_stage_flags_clear	function	read38	flag_clear of the stage's five flags 0x320 + (stage - 1) * 5 ..
+script_op_4174A0_31	script_op_stage_flag_count	function	read38	sets flag 0x47D when fewer than two of the stage's five flags (0x341.. or 0x321.. by game mode 0x445) are set; also moves vars.unk149 to the first set one
+script_op_4174A0_32	script_op_stage_values_load	function	read38	loads player 0's 0x0C, 0x02, 0x0E from the D_00424166 rows of vars.unk149 and raises 0x0C to the larger of the two sides' lowest item 0x158 (stack actor)
+script_op_4174A0_34	script_op_state_copies_alloc	function	read38	operator_new two 0x2868-byte copies of g_battle_state per side in D_00493350, the first filled; picks set to 0xFFFF
+script_op_4174A0_35	script_op_state_copies_free	function	read38	frees both copies per side of D_00493350 (only the first pointer cleared)
+script_op_4174A0_37	script_op_part_lists_free	function	read38	frees and clears g_shop_card_list, g_part_counts, g_part_list, g_part_marks
+script_op_4174A0_38	script_op_side_pick_part	function	read38	stores g_part_list[menu.index] as the side's pick in D_00493350.ids unless all five part records of it are taken in the other side's copy (then jumps)
+script_op_4174A0_39	script_op_state_restore	function	read38	copies parts of the side's saved copy back into g_battle_state by operand (cards 0x198, items 0x2D8, parts 0xF08, 0x8A0 block)
+script_op_4174A0_40	script_op_state_save	function	read38	copies parts of g_battle_state into the side's copy by operand; op 3 the whole state into the second copy
+script_op_4174A0_41	script_op_jump_if_stage_entry	function	read38	jumps by op[1..2] when vars.unk149 + 1 equals op[0]
+script_op_4174A0_42	script_op_flags_merge_saved	function	read38	flag_set of each flag 0x321..0x339 set in either side's copy (bitset at +4); flag 0x500 in either sets all
+script_op_4174A0_43	script_op_side_pick_clear	function	read38	D_00493350.ids[side] = 0xFFFF
+script_op_4594B0_0	script_op_battle_cards_backup	function	read38	copies the card records, items and part records to D_00492650, D_00492790, D_00492858; sets both players' 0x0E from the operand unless game mode 0x445 is 2
+script_op_4594B0_5	script_op_player_values_set	function	read38	sets three halfwords of both player records (D_004906B0..B4, D_00490704..08) from the operands; game mode 0x445 == 2 zeroes the first two and sets the third to 0x7FFF when above 999; flag 0x472 sets player 0's third to 999
+script_op_4594B0_6	script_op_points_add_actor_gain	function	read38	adds the current actor's 0x15A to its owner's points up to their bound, counted up on screen (icon, sound 5), skipped by pad 0x6800
+script_op_4594B0_9	script_op_jump_on_slot_count	function	read38	counts D_00502FF0's used ids3 slots; fewer than five: op[0..1] + 2, else op[2..3] + 4
+script_op_4594B0_10	script_op_points_add_gain	function	read38	adds player (op & 1)'s gain to its points up to their bound, counted up on screen unless op >= 2 (existing comment)
+script_op_4594B0_11	script_op_jump_on_cost	function	read38	branches (op[0] picks the sense) on: current actor live, the current player's, info bit 0 clear, and the player's points (D_004906A8) below the actor's cost
+script_op_4594B0_12	script_op_points_pay_cost	function	read38	takes a cost from the current actor's owner's points, counted down on screen (existing comment)
+script_op_4594B0_13	script_op_jump_if_none_affordable	function	read38	steps over op[0..1] when the side to play has a field actor whose cost is within the player's points, else jumps
+script_op_4594B0_14	script_op_script_file_load	function	read38	g_script_file_request = func_002B17D0(0, 0x16, D_00504092), plus 300 under flag 0x481; script_op_4594B0_15 and _23 wait on it
+script_op_4594B0_16	script_op_scale_matrix_set	function	read38	scale op[1..2] / 100 on D_004FE880 (actor code 0x1F) or D_004FE8C0 (0x1E), applied to that actor's entry objects
+script_op_4594B0_17	script_op_actor_move_card_pos	function	read38	func_002B03F0 (move to a position) with the D_00419A40 row of the actor's card, in tenths
+script_op_4594B0_19	script_op_first_player_turn	function	read38	g_battle_player = vars bit 0 (the first player), then jumps through the two-offset table by player
+script_op_4594B0_20	script_op_set_player	function	read38	g_battle_player = operand & 1
+script_op_4594B0_21	script_op_jump_on_bit1	function	read38	two-way jump on vars bit 1 (op[0] set inverts it), the bit the cursor-cell toggle flips
+script_op_4594B0_22	script_op_jump_if_first_player_turn	function	read38	jumps when g_battle_player is the first player (vars bit 0); op[0] set inverts
+script_op_4594B0_25	script_op_card_value_to_reg	function	read38	script register 0 = g_card_data[card].unk1B + 0xAF (0xB0 when zero) for actor code 0xFC or 0xFB
+script_op_4594B0_29	script_op_actors_clear_stats	function	read38	clears maxHp, hp, 0x13C/0x13E, info 0x0C/0x0E, bit flags and effectFlags of all 32 board actors
+script_op_4594B0_30	script_op_attack_save	function	read38	D_00503230.savedAttacker/savedTarget = g_attack's pair (handbook 913)
+script_op_4594B0_31	script_op_attack_restore	function	read38	g_attack's pair = D_00503230.savedAttacker/savedTarget
+D_00493350	g_battle_state_copies	data	read38	two 0x2868-byte copies of g_battle_state per side, the sides' picks and a lowest value (script_op_4174A0_34/_35/_39/_40)
+D_004FE920	g_cursor_cell_x	data	read38	cursor cell column: board cell index x + y * width (here, msg_field_cursor_cell, board_marker_step)
+D_004FE922	g_cursor_cell_y	data	read38	cursor cell row, paired with D_004FE920
+D_00492650	g_card_records_backup	data	read38	0x140-byte copy of the card records (script_op_4594B0_0)
+D_00492790	g_item_records_backup	data	read38	0xC8-byte copy of the item records at 0x2D8 (script_op_4594B0_0)
+D_00492858	g_part_records_backup	data	read38	0xAF0-byte copy of the part records at 0xF08 (script_op_4594B0_0)
+UnkSavedState@game_37E970	BattleStateCopies	type	read38	type of D_00493350: cur/saved copy pointers per side, picks, a lowest value
+UnkStageLimits@game_37E970	StageValues	type	read38	6-byte rows of D_00424166 read by vars.unk149 into player 0's record
+UnkCardScale@game_37E970	CardPosition	type	read38	0x10-byte rows of D_00419A40 per card: x, y, z in tenths passed as a position to func_002B03F0
+script_op_4174A0_26	script_op_card_marks_clear	function	read38	asm: for each present one of the 16 card records (0x198) clears bit 4 of +6 and bit 14 of the item record its byte +4 names
+script_op_4174A0_28	script_op_item_marks_rebuild	function	read38	asm: clears bit 14 of all 50 item records (0x2D8), then sets it on the item of each present card record with bit 4 set
+script_op_4174A0_30	script_op_menu_parts_take	function	read38	asm: for the three card ids in g_actor_set.menu.values (byte pairs) takes the first free part record (present, kind 1); jumps by op[0..1] when all three got one
+script_op_4174A0_36	script_op_part_list_build	function	read38	asm: allocates g_part_counts, g_part_list, g_part_marks, lists the side's copy's present part records without bit 12, sorts them (sort_run) and resets the menu; jumps when none
+script_op_4594B0_23	script_op_file_actor_model_load	function	read38	asm, multi-step: waits for g_script_file_request, copies its script to g_script_file_copy, makes a stage entry from the file's model for D_00502FF0 and waits on scene_is_built
