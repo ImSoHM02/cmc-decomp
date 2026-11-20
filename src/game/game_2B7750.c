@@ -214,6 +214,8 @@ typedef struct BlockHeap {
     /* 0x18 */ u32 alignMask; /* ~alignAdd */
     /* 0x1C */ s32 last; /* the last used slot */
     /* 0x20 */ u8 *top;  /* the end of the last block */
+    /* 0x24 */ s32 unk24; /* only cleared (heap_init's memset of 0x2C bytes) */
+    /* 0x28 */ s32 unk28; /* heap_init sets it to -1 when its last argument is non-zero */
 } BlockHeap;
 
 extern "C" s32 heap_find_slot(BlockHeap *heap, void *data);

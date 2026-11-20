@@ -26,11 +26,17 @@ typedef struct CamNode CamNode;
 /* A camera state handler: called with the camera, returns 5 (0 for func_0036DEF0). */
 typedef s32 (*UnkCamHandler)(CamNode *cam);
 
+/* A camera's pose, look-at point and distance from it (0x88 bytes): CamNode's current one at 0x000
+ * and its saved copy at 0x234. camera_node_copy and cam_state_copy copy one whole: the pose,
+ * then the target's four floats, then the distance. */
+typedef struct CamPose {
+    /* 0x00 */ UnkPose pose;
+    /* 0x74 */ igVec4f target; /* the look-at point, a 4-vector (cam_move_target_vec4 animates all four) */
+    /* 0x84 */ f32 distance; /* from the look-at point (cam_set_distance) */
+} CamPose;
+
 struct CamNode {
-    /* 0x000 */ UnkPose pose;
-    /* 0x074 */ igVec3f pos; /* the look-at point (with 0x80 its w: game_2BFB00 and game_2AFC10 read 0x74-0x83 as one 4-vector) */
-    /* 0x080 */ f32 unk80;
-    /* 0x084 */ f32 distance; /* from the look-at point (cam_set_distance) */
+    /* 0x000 */ CamPose cur;
     /* 0x088 */ igMatrix44f projection; /* camera_node_get_projection */
     /* 0x0C8 */ igMatrix44f matrix; /* game_32B1C0 */
     /* 0x108 */ igMatrix44f view; /* camera_node_update: matrix turned half a circle about D_004372F8 */
@@ -54,10 +60,7 @@ struct CamNode {
     /* 0x19C */ igVec3f shakeTo;
     /* 0x1A8 */ f32 shakeTimer; /* stepped down by 2 a frame */
     /* 0x1AC */ char pad1AC[0x88];
-    /* 0x234 */ UnkPose saved; /* the opcode script_op_cam_save saves parts of the pose here */
-    /* 0x2A8 */ igVec3f savedPos;
-    /* 0x2B4 */ f32 savedUnk80;
-    /* 0x2B8 */ f32 savedDistance;
+    /* 0x234 */ CamPose saved; /* script_op_cam_save and camera_node_copy save the current pose here */
     /* 0x2BC */ char pad2BC[4];
     /* 0x2C0 */ union {
         u8 index;

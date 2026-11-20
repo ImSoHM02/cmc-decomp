@@ -53,7 +53,7 @@ void cam_move_target(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_move_target_vec4(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
 igMatrix44f *camera_node_get_projection(CamNode *cam);
-void camera_node_copy(UnkPose *saved, CamNode *cam);
+void camera_node_copy(CamPose *dst, CamPose *src);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);
 s32 actor_resolve_code(u8 code, s32 start);
 s32 cam_anim_is_done(void);
@@ -970,24 +970,24 @@ s32 script_op_nop_415300_18(void) {
 s32 script_op_cam_save(void) {
     s32 bits = g_script_data.code[g_script_data.pos];
     if (bits == 0xFF) {
-        camera_node_copy(&g_camera->saved, g_camera);
+        camera_node_copy(&g_camera->saved, &g_camera->cur);
     } else {
         if (bits & 1) {
             CamNode *cam = g_camera;
-            cam->saved.t.rot.x = cam->pose.t.rot.x;
-            cam->saved.t.rot.y = cam->pose.t.rot.y;
-            cam->saved.t.rot.z = cam->pose.t.rot.z;
-            cam->saved.t.rot.w = cam->pose.t.rot.w;
+            cam->saved.pose.t.rot.x = cam->cur.pose.t.rot.x;
+            cam->saved.pose.t.rot.y = cam->cur.pose.t.rot.y;
+            cam->saved.pose.t.rot.z = cam->cur.pose.t.rot.z;
+            cam->saved.pose.t.rot.w = cam->cur.pose.t.rot.w;
         }
         if (bits & 2) {
             CamNode *cam = g_camera;
-            cam->savedPos.x = cam->pos.x;
-            cam->savedPos.y = cam->pos.y;
-            cam->savedPos.z = cam->pos.z;
-            cam->savedUnk80 = cam->unk80;
+            cam->saved.target.x = cam->cur.target.x;
+            cam->saved.target.y = cam->cur.target.y;
+            cam->saved.target.z = cam->cur.target.z;
+            cam->saved.target.w = cam->cur.target.w;
         }
         if (bits & 4) {
-            g_camera->savedDistance = g_camera->distance;
+            g_camera->saved.distance = g_camera->cur.distance;
         }
     }
     g_script_data.pos += 1;

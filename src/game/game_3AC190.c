@@ -74,7 +74,7 @@ typedef struct UnkAngleTable {
 extern const UnkAngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
-void camera_node_copy(UnkPose *saved, CamNode *cam);
+void camera_node_copy(CamPose *dst, CamPose *src);
 void __ct__12UnkActorBaseFv(UnkTempActor *actor);
 void snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
@@ -909,7 +909,7 @@ s32 script_op_board_cam_zoom(void) {
     if (g_board_marker_flags & 0x10) {
         return 1;
     }
-    camera_node_copy(&g_camera->saved, g_camera);
+    camera_node_copy(&g_camera->saved, &g_camera->cur);
     switch (g_board->cameraMode) {
     case 11:
         src = (igVec4f *)xform_get_angles((UnkPose *)g_camera);
@@ -966,14 +966,14 @@ s32 script_op_cam_restore(void) {
     switch (g_board->cameraMode) {
     case 11:
     case 23:
-        xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved), 12, 0);
-        cam_set_distance(g_camera, 12, 0, g_camera->savedDistance);
+        xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved.pose), 12, 0);
+        cam_set_distance(g_camera, 12, 0, g_camera->saved.distance);
         g_board_marker_flags &= 0xEF;
         break;
     case 12:
     case 24:
-        xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved), 12, 0);
-        cam_set_distance(g_camera, 12, 0, g_camera->savedDistance);
+        xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved.pose), 12, 0);
+        cam_set_distance(g_camera, 12, 0, g_camera->saved.distance);
         g_board_marker_flags &= 0xEF;
         break;
     case 13:

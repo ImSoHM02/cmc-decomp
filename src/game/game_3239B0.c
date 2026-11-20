@@ -80,7 +80,7 @@ typedef struct CellPos {
 } CellPos;
 
 /* An effect: particle pages, a blend amount and the scene object drawn with (0x403C bytes:
- * effect_list_add_node allocates that and writes bytes 0x4034-0x4037). */
+ * effect_list_add_node allocates that and fills the two colours at 0x4034 from the node name). */
 struct UnkEffect {
     /* 0x0000 */ char pad0000[0xC];
     /* 0x000C */ igObject *refC;
@@ -96,6 +96,8 @@ struct UnkEffect {
     /* 0x4028 */ u32 flags;
     /* 0x402C */ s32 unk402C;
     /* 0x4030 */ s32 id;
+    /* 0x4034 */ u8 color[4]; /* RGBA from hex digit pairs of the node name (effect_list_add_node); effect_update packs it into a colour word */
+    /* 0x4038 */ u8 color2[4]; /* a second RGBA read the same way */
     UnkEffect(s32 arg); /* 0x323E30 */
 };
 
@@ -105,7 +107,7 @@ typedef struct EffectList {
     /* 0x04 */ UnkEffect *effects[16];
 } EffectList;
 
-/* The board marker at g_board_markers (0x80 bytes). */
+/* The board marker at g_board_markers (0x80 bytes: board_marker_reset's memset). */
 typedef struct BoardMarker {
     /* 0x00 */ s32 entries[4];
     /* 0x10 */ CellPos cell;
@@ -118,6 +120,7 @@ typedef struct BoardMarker {
     /* 0x58 */ u16 id2;
     /* 0x5A */ u8 flags;
     /* 0x5B */ s8 unk5B;
+    /* 0x5C */ char pad5C[0x24]; /* other units read 0x5C and 0x60 under their own labels (D_004FE96C, D_004FE970) */
 } BoardMarker;
 
 /* Sets the coordinates and reads the cell's height. */

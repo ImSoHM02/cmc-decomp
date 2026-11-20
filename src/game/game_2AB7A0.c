@@ -1539,7 +1539,7 @@ s32 entry_place_at_camera(StageEntry *entry, s32 packed) {
     offset.v[1] += (s8)((lo >> 8) & 0xFF);
     offset.v[2] += (s8)(hi & 0xFF);
     scale = 1.0f + (s8)((hi >> 8) & 0xFF) / 100.0f;
-    func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->pose.m);
+    func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->cur.pose.m);
     row = (UnkVec4 *)matrix.m[3];
     x = row->v[0];
     y = row->v[1];
@@ -1590,7 +1590,7 @@ s32 entry_face_camera(StageEntry *entry) {
     UnkVec3 axis;
     UnkVec4 *row;
 
-    func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->pose.m);
+    func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->cur.pose.m);
     row = (UnkVec4 *)matrix.m[1];
     axis.v[0] = row->v[0];
     axis.v[1] = row->v[1];
@@ -1603,7 +1603,7 @@ s32 entry_face_camera(StageEntry *entry) {
 
 /* Gives `entry` the camera's heading turned by pi. */
 s32 entry_take_camera_heading(StageEntry *entry) {
-    f32 heading = xform_get_angles(&g_camera->pose)->v[1];
+    f32 heading = xform_get_angles(&g_camera->cur.pose)->v[1];
     UnkVec4 *src = xform_get_angles(&entry->pose);
     UnkVec4 angles;
 

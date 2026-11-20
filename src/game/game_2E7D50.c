@@ -35,6 +35,7 @@ extern "C" igRef<UnkObjList> func_00361BA0(void *size);
 typedef struct UnkBattleSave {
     /* 0x000 */ char pad000[0x158];
     /* 0x158 */ s64 unk158;
+    /* 0x160 */ char pad160[0x2708];
 } UnkBattleSave;
 extern "C" UnkBattleSave *D_00493358[];
 /* g_battle_state + 0x158, the live copy of UnkBattleSave.unk158. */

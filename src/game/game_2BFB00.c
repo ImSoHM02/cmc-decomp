@@ -6,6 +6,7 @@
 #include "game/worldpos.h"
 #include "game/camera.h"
 #include "game/board.h"
+#include "game/stage.h"
 
 /* Event-script opcode handlers for the camera: the second half of the jtbl_00415300 table
  * (entries 20-54: restoring, moving, turning and zooming g_camera, its look-at target and
@@ -15,51 +16,8 @@
  * (docs/game-engine.md, "Event scripts" and "Camera states"). Compiled as C++, so the
  * func_XXXXXXXX names are declared extern "C" below. */
 
-/* The camera nodes g_camera_nodes (view, as game_2AB7A0's): the current node's number at 0x18.
- * Until types4's stage.h. */
-typedef struct UnkCamSlots {
-    /* 0x00 */ char pad00[0x18];
-    /* 0x18 */ u16 current;
-} UnkCamSlots;
 
-/* A 4-float vector (Alchemy's igVec4f shape, with its inline setter). */
-struct UnkCamVec {
-    void set(f32 x_, f32 y_, f32 z_, f32 w_) {
-        x = x_;
-        y = y_;
-        z = z_;
-        w = w_;
-    }
-    f32 x, y, z, w;
-};
 
-/* The current camera g_camera (view; game_36DCC0's UnkCam). */
-/* A camera's pose, look-at target and distance from it (0x88): the current one at 0x000, a saved
- * copy at 0x234 (cam_state_copy copies one to the other). The target is the ".Target" point of
- * cam_anim_get_view and the distance the length from there to the camera (script_op_camera_move_to_state). */
-typedef struct CamPose {
-    /* 0x00 */ f32 t[12]; /* position, rotation, scale (game_2AB7A0's UnkPose) */
-    /* 0x30 */ u32 flags;
-    /* 0x34 */ igMatrix44f m;
-    /* 0x74 */ UnkCamVec target; /* the look-at point */
-    /* 0x84 */ f32 distance;
-} CamPose;
-
-typedef struct UnkCam {
-    /* 0x000 */ CamPose cur;
-    /* 0x088 */ char pad088[0xC0];
-    /* 0x148 */ s32 mode;
-    /* 0x14C */ u32 bits;
-    /* 0x150 */ char pad150[0x40];
-    /* 0x190 */ f32 unk190[3];
-    /* 0x19C */ f32 unk19C[3];
-    /* 0x1A8 */ f32 unk1A8;
-    /* 0x1AC */ char pad1AC[0x88];
-    /* 0x234 */ CamPose saved;
-    /* 0x2BC */ char pad2BC[4];
-    /* 0x2C0 */ u8 focusEntry; /* stage entries of the actors the camera states follow (cam_set_focus_actors); 0xFF none */
-    /* 0x2C1 */ u8 focusEntry2;
-} UnkCam;
 
 
 /* A camera preset (cam_anim_find_camera, handbook 3.6): an angle in degrees and the two projection values for 0x154 and 0x158. */
@@ -72,29 +30,27 @@ typedef struct CamPreset {
 
 extern "C" {
 
-extern UnkCamSlots *g_camera_nodes;
-extern UnkCam *g_camera;
 extern void **g_light_set;
 
 extern s32 (*jtbl_004153F0[])(void);
 extern s32 (*jtbl_00415410[])(void);
 
-void cam_stop_anims(UnkCam *cam);
-UnkCam *camera_nodes_get(UnkCamSlots *slots, s32 index);
+void cam_stop_anims(CamNode *cam);
+CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
 void camera_nodes_select(UnkCamSlots *slots, s32 index);
-void cam_move_target(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
-void cam_set_distance(UnkCam *cam, f32 value, u16 time, u16 mode);
-void cam_add_distance(UnkCam *cam, u16 time, u16 mode, f32 value);
-void camera_node_enable(UnkCam *cam, s32 on);
-void camera_node_set_flags(UnkCam *cam, u32 bits, s32 mask);
-void camera_node_set_fov(UnkCam *cam, u16 time, u16 mode, f32 angle);
-void camera_node_set_near(UnkCam *cam, f32 value);
-void camera_node_set_far(UnkCam *cam, f32 value);
-void camera_node_move_offset(UnkCam *cam, f32 *xy, u16 time, u16 mode);
-void camera_node_copy_slot(UnkCam *cam, s32 value);
-void camera_node_set_color(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
-void func_002B4C10(UnkCam *cam, u8 *color, s32 arg2, s32 arg3);
-void func_002B4C20(UnkCam *cam, s32 value, s32 arg2, s32 arg3);
+void cam_move_target(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
+void cam_set_distance(CamNode *cam, f32 value, u16 time, u16 mode);
+void cam_add_distance(CamNode *cam, u16 time, u16 mode, f32 value);
+void camera_node_enable(CamNode *cam, s32 on);
+void camera_node_set_flags(CamNode *cam, u32 bits, s32 mask);
+void camera_node_set_fov(CamNode *cam, u16 time, u16 mode, f32 angle);
+void camera_node_set_near(CamNode *cam, f32 value);
+void camera_node_set_far(CamNode *cam, f32 value);
+void camera_node_move_offset(CamNode *cam, f32 *xy, u16 time, u16 mode);
+void camera_node_copy_slot(CamNode *cam, s32 value);
+void camera_node_set_color(CamNode *cam, u8 *color, s32 arg2, s32 arg3);
+void func_002B4C10(CamNode *cam, u8 *color, s32 arg2, s32 arg3);
+void func_002B4C20(CamNode *cam, s32 value, s32 arg2, s32 arg3);
 void cam_anim_set_flags(u32 value, s32 arg1);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
@@ -106,17 +62,17 @@ typedef union ColorWord {
 } ColorWord;
 void scene_set_clear_color(void **set, u32 color);
 void stage_light_set_color_rgb(void *obj, u8 *color, s32 arg2, s32 arg3);
-void camera_node_set_points(UnkCam *cam, f32 *points, s32 count, u16 time, u16 mode);
-UnkCamVec *xform_get_angles(void *pose);
-void xform_turn_to_angles(void *pose, UnkCamVec *rot, u16 time, u16 mode);
-void cam_move_target_vec4(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
+void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
+igVec4f *xform_get_angles(void *pose);
+void xform_turn_to_angles(void *pose, igVec4f *rot, u16 time, u16 mode);
+void cam_move_target_vec4(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
 void cam_anim_set_end(f32 value);
 CamPreset *cam_anim_find_camera(s32 slot);
 void *operator_new(u32 size);
 void func_0014F610(void *p);
 s32 actor_resolve_code(s32 code, s32 start);
 void cam_state_copy(CamPose *dst, CamPose *src);
-UnkCamVec *vec4_copy(UnkCamVec *dst, UnkCamVec *src);
+igVec4f *vec4_copy(igVec4f *dst, igVec4f *src);
 CamPose *pose_copy(CamPose *dst, CamPose *src);
 s32 board_cell_index_at(Board *board, UnkWorldPos pos);
 s8 board_cell_height_at(Board *board, UnkWorldPos pos);
@@ -172,7 +128,7 @@ void cam_state_copy(CamPose *dst, CamPose *src) {
 }
 
 /* Copies four floats from src to dst; returns dst. */
-UnkCamVec *vec4_copy(UnkCamVec *dst, UnkCamVec *src) {
+igVec4f *vec4_copy(igVec4f *dst, igVec4f *src) {
     dst->x = src->x;
     dst->y = src->y;
     dst->z = src->z;
@@ -182,20 +138,20 @@ UnkCamVec *vec4_copy(UnkCamVec *dst, UnkCamVec *src) {
 
 /* Copies a pose's 12 floats, its flags and its matrix (func_001D9F90); returns dst. */
 CamPose *pose_copy(CamPose *dst, CamPose *src) {
-    dst->t[0] = src->t[0];
-    dst->t[1] = src->t[1];
-    dst->t[2] = src->t[2];
-    dst->t[3] = src->t[3];
-    dst->t[4] = src->t[4];
-    dst->t[5] = src->t[5];
-    dst->t[6] = src->t[6];
-    dst->t[7] = src->t[7];
-    dst->t[8] = src->t[8];
-    dst->t[9] = src->t[9];
-    dst->t[10] = src->t[10];
-    dst->t[11] = src->t[11];
-    dst->flags = src->flags;
-    func_001D9F90(&dst->m, &src->m);
+    dst->pose.t.pos.x = src->pose.t.pos.x;
+    dst->pose.t.pos.y = src->pose.t.pos.y;
+    dst->pose.t.pos.z = src->pose.t.pos.z;
+    dst->pose.t.pos.w = src->pose.t.pos.w;
+    dst->pose.t.rot.x = src->pose.t.rot.x;
+    dst->pose.t.rot.y = src->pose.t.rot.y;
+    dst->pose.t.rot.z = src->pose.t.rot.z;
+    dst->pose.t.rot.w = src->pose.t.rot.w;
+    dst->pose.t.scale.x = src->pose.t.scale.x;
+    dst->pose.t.scale.y = src->pose.t.scale.y;
+    dst->pose.t.scale.z = src->pose.t.scale.z;
+    dst->pose.t.scale.w = src->pose.t.scale.w;
+    dst->pose.t.flags = src->pose.t.flags;
+    func_001D9F90(&dst->pose.m, &src->pose.m);
     return dst;
 }
 
@@ -231,7 +187,7 @@ s32 script_op_camera_anim_wait(void) {
 #ifdef NON_MATCHING
 s32 script_op_camera_turn_corner(void) {
     u8 corner;
-    UnkCamVec rot;
+    igVec4f rot;
 
     if (g_script_data.step == 1) {
         g_camera->mode = 11;
@@ -293,33 +249,33 @@ s32 script_op_nop_415300_27(void) {
  * g_camera picked by the 16-bit mask there over a time (docs/game-engine.md, game57); returns 1. */
 #ifdef NON_MATCHING
 extern "C" {
-void xform_move_to(UnkCam *cam, UnkCamVec *pos, u16 time, u16 mode);
-UnkCamVec *xform_get_quat(UnkCam *cam);
-void xform_turn_to_quat(UnkCam *cam, UnkCamVec *scale, u16 time, u16 mode);
-void xform_turn_to_angles_wrapped(UnkCam *cam, UnkCamVec *rot, u16 time, u16 mode);
+void xform_move_to(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
+igVec4f *xform_get_quat(CamNode *cam);
+void xform_turn_to_quat(CamNode *cam, igVec4f *scale, u16 time, u16 mode);
+void xform_turn_to_angles_wrapped(CamNode *cam, igVec4f *rot, u16 time, u16 mode);
 void cam_anim_start(u8 index);
-void camera_state_anim(UnkCam *cam);
-void cam_anim_get_view(u8 index, UnkCamVec *target, UnkCamVec *pos, UnkCamVec *rot);
+void camera_state_anim(CamNode *cam);
+void cam_anim_get_view(u8 index, igVec4f *target, igVec4f *pos, igVec4f *rot);
 double sqrt(double x);
 }
 
 s32 script_op_camera_move_to_state(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkCamVec pos0;
-    UnkCamVec diff;
-    UnkCamVec rot0;
-    UnkCamVec rot;
-    UnkCamVec scale0;
-    UnkCamVec scale;
-    UnkCamVec target0;
-    UnkCamVec target;
+    igVec4f pos0;
+    igVec4f diff;
+    igVec4f rot0;
+    igVec4f rot;
+    igVec4f scale0;
+    igVec4f scale;
+    igVec4f target0;
+    igVec4f target;
     f32 distance0;
     f32 dist;
     f32 angle;
     f32 d;
     f32 turn;
     u16 flags;
-    UnkCamVec *r;
+    igVec4f *r;
     u8 cam;
     s32 index = op[0];
     u8 code = op[1];
@@ -344,10 +300,10 @@ s32 script_op_camera_move_to_state(void) {
         break;
     case 3:
         flags = mask & 0x47;
-        pos0.x = g_camera->cur.t[0];
-        pos0.y = g_camera->cur.t[1];
-        pos0.z = g_camera->cur.t[2];
-        pos0.w = g_camera->cur.t[3];
+        pos0.x = g_camera->cur.pose.t.pos.x;
+        pos0.y = g_camera->cur.pose.t.pos.y;
+        pos0.z = g_camera->cur.pose.t.pos.z;
+        pos0.w = g_camera->cur.pose.t.pos.w;
         r = xform_get_quat(g_camera);
         scale0.x = r->x;
         scale0.y = r->y;
@@ -384,13 +340,13 @@ s32 script_op_camera_move_to_state(void) {
         diff.z = pos0.z;
         diff.w = pos0.w;
         if (!(flags & 1)) {
-            diff.x = g_camera->cur.t[0];
+            diff.x = g_camera->cur.pose.t.pos.x;
         }
         if (!(flags & 2)) {
-            diff.y = g_camera->cur.t[1];
+            diff.y = g_camera->cur.pose.t.pos.y;
         }
         if (!(flags & 4)) {
-            diff.z = g_camera->cur.t[2];
+            diff.z = g_camera->cur.pose.t.pos.z;
         }
         xform_move_to(g_camera, &diff, time, mode);
     }
@@ -521,7 +477,7 @@ s32 script_op_nop_415300_33(void) {
  * time (cam_move_target); returns 1. */
 s32 script_op_camera_move_target(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkCamVec pos;
+    igVec4f pos;
     u16 time = (op[7] << 8) | op[6];
     u16 mode = (op[9] << 8) | op[8];
     pos.x = (s16)((op[1] << 8) | op[0]);
@@ -658,21 +614,21 @@ s32 script_op_415300_44(void) {
 void cam_set_focus_actors(u8 code) {
     switch (code) {
     case 0xC0:
-        g_camera->focusEntry = 0xFF;
-        g_camera->focusEntry2 = 0xFF;
+        g_camera->unk2C0.indices[0] = 0xFF;
+        g_camera->unk2C0.indices[1] = 0xFF;
         break;
     case 0xC1:
-        g_camera->focusEntry = g_attack.attacker->entry;
-        g_camera->focusEntry2 = g_attack.target->entry;
+        g_camera->unk2C0.indices[0] = g_attack.attacker->entry;
+        g_camera->unk2C0.indices[1] = g_attack.target->entry;
         break;
     case 0xC2:
-        g_camera->focusEntry2 = g_attack.attacker->entry;
-        g_camera->focusEntry = g_attack.target->entry;
+        g_camera->unk2C0.indices[1] = g_attack.attacker->entry;
+        g_camera->unk2C0.indices[0] = g_attack.target->entry;
         break;
     default:
         UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(code, 0)];
-        g_camera->focusEntry = actor->entry;
-        g_camera->focusEntry2 = 0xFF;
+        g_camera->unk2C0.indices[0] = actor->entry;
+        g_camera->unk2C0.indices[1] = 0xFF;
         break;
     }
 }
@@ -682,7 +638,7 @@ void cam_set_focus_actors(u8 code) {
 #ifdef NON_MATCHING
 s32 script_op_camera_shift_target(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    UnkCamVec pos;
+    igVec4f pos;
     u16 time = (op[7] << 8) | op[6];
     u16 mode = (op[9] << 8) | op[8];
     pos.x = 0.1f * (s16)((op[1] << 8) | op[0]);
@@ -726,7 +682,7 @@ s32 script_op_camera_store_var(void) {
     s32 value = 0;
     u8 what = op[1];
     s32 *var = &g_script_vars[op[0]];
-    UnkCam *cam = camera_nodes_get(g_camera_nodes, op[2]);
+    CamNode *cam = camera_nodes_get(g_camera_nodes, op[2]);
     f32 angle;
 
     switch (what) {
@@ -754,7 +710,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_store_var);
 s32 script_op_camera_target_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     UnkActor *actor = &g_board_actors[(u8)actor_resolve_code(op[0], 0)];
-    UnkCamVec pos;
+    igVec4f pos;
     u16 time = (op[8] << 8) | op[7];
     u16 mode = (op[10] << 8) | op[9];
 
@@ -800,13 +756,12 @@ s32 script_op_camera_apply_preset(void) {
 
 /* Script opcode: turns g_camera's y angle to one of four diagonals (op[0] 0-3) over a time;
  * returns 1. */
-#ifdef NON_MATCHING
 s32 script_op_camera_turn_side(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 side = op[0];
     u16 time = (op[2] << 8) | op[1];
     u16 mode = (op[4] << 8) | op[3];
-    UnkCamVec rot = *xform_get_angles(g_camera);
+    igVec4f rot = *xform_get_angles(g_camera);
 
     switch (side) {
     case 0:
@@ -827,9 +782,6 @@ s32 script_op_camera_turn_side(void) {
     g_script_data.pos += 5;
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_turn_side);
-#endif
 
 /* Script opcode: changes g_camera's distance by the s16 op[0..1] over a time (cam_add_distance).
  * It sets g_script_pos to 8 rather than adding 8, as the game does; returns 1. */
@@ -852,7 +804,7 @@ s32 script_op_camera_target_actor_cell(void) {
     Board *board;
     UnkActor *actor;
     UnkWorldPos pos;
-    UnkCamVec target;
+    igVec4f target;
 
     actor = &g_board_actors[(u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
     board = g_board;
@@ -966,7 +918,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_set_points);
 #ifdef NON_MATCHING
 s32 script_op_camera_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    u32 bits = g_camera->bits;
+    u32 bits = g_camera->flags;
     u32 mask = ((op[1] << 8) | op[0]) << 16;
     if ((u8)(op[2] != 0 ? 1 : 0)) {
         camera_node_set_flags(g_camera, bits | mask, -1);

@@ -761,8 +761,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D2310", actor_list_cmp_slot);
 #ifdef NON_MATCHING
 s32 actor_list_cmp_camera_distance(u8 *a, u8 *b) {
     CamNode *cam = camera_nodes_get(g_camera_nodes, g_camera_nodes->current);
-    f32 camX = cam->pos.x;
-    f32 camZ = cam->pos.z;
+    f32 camX = cam->cur.target.x;
+    f32 camZ = cam->cur.target.z;
     s32 slotA = *a;
     s32 slotB = *b;
     UnkActor *pa;

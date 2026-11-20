@@ -49,7 +49,7 @@ void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **
 
 UnkVec4 *xform_get_angles(CamNode *cam);
 CamNode *camera_nodes_get(UnkCamSlots *slots, s32 index);
-void camera_node_copy(CamNode *cam, CamNode *other);
+void camera_node_copy(CamPose *dst, CamPose *src);
 
 void camera_set_state(s32 mode, u8 index);
 s32 func_0036DEF0(CamNode *cam);
@@ -151,7 +151,7 @@ void camera_set_state(s32 mode, u8 index) {
 
 /* Camera state 6: camera_node_copy with camera node `cam->unk2C0.index` each frame; returns 0. */
 s32 func_0036DEF0(CamNode *cam) {
-    camera_node_copy(cam, camera_nodes_get(g_camera_nodes, cam->unk2C0.index));
+    camera_node_copy(&cam->cur, &camera_nodes_get(g_camera_nodes, cam->unk2C0.index)->cur);
     return 0;
 }
 
@@ -175,7 +175,7 @@ s32 func_0036DF50(CamNode *cam) {
 #ifdef NON_MATCHING
 s32 camera_state_follow_marker(CamNode *cam) {
     if (g_board_marker_flags & 5) {
-        UnkVec3 *pos = &cam->pos;
+        igVec4f *pos = &cam->cur.target;
         pos->x += 60.0f * ((D_004FE940.x - pos->x) / 4.0f) / 30.0f;
         pos->y += 60.0f * ((D_004FE940.y - pos->y) / 32.0f) / 30.0f;
         pos->z += 60.0f * ((D_004FE940.z - pos->z) / 4.0f) / 30.0f;
@@ -190,9 +190,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", camera_state_follow_marker);
  * returns 5. */
 #ifdef NON_MATCHING
 s32 func_0036E010(CamNode *cam) {
-    cam->pos.x += 60.0f * ((D_004FE9C0.x - cam->pos.x) / 4.0f) / 30.0f;
-    cam->pos.y += 60.0f * ((D_004FE9C0.y - cam->pos.y) / 32.0f) / 30.0f;
-    cam->pos.z += 60.0f * ((D_004FE9C0.z - cam->pos.z) / 4.0f) / 30.0f;
+    cam->cur.target.x += 60.0f * ((D_004FE9C0.x - cam->cur.target.x) / 4.0f) / 30.0f;
+    cam->cur.target.y += 60.0f * ((D_004FE9C0.y - cam->cur.target.y) / 32.0f) / 30.0f;
+    cam->cur.target.z += 60.0f * ((D_004FE9C0.z - cam->cur.target.z) / 4.0f) / 30.0f;
     return 5;
 }
 #else
@@ -232,24 +232,24 @@ s32 func_0036E140(CamNode *cam) {
 #ifdef NON_MATCHING
 s32 camera_debug_update(CamNode *cam) {
     if (g_pad_held & 0x800) {
-        cam->distance -= 1.0f;
+        cam->cur.distance -= 1.0f;
     } else if (g_pad_held & 0x200) {
-        cam->distance += 1.0f;
+        cam->cur.distance += 1.0f;
     }
     if (g_pad_held & 0x1000) {
-        cam->pos.z += 1.0f;
+        cam->cur.target.z += 1.0f;
     } else if (g_pad_held & 0x2000) {
-        cam->pos.z -= 1.0f;
+        cam->cur.target.z -= 1.0f;
     }
     if (g_pad_held & 0x4000) {
-        cam->pos.x += 1.0f;
+        cam->cur.target.x += 1.0f;
     } else if (g_pad_held & 0x8000) {
-        cam->pos.x -= 1.0f;
+        cam->cur.target.x -= 1.0f;
     }
     if (g_pad_held & 0x400) {
-        cam->pos.y += 1.0f;
+        cam->cur.target.y += 1.0f;
     } else if (g_pad_held & 0x100) {
-        cam->pos.y -= 1.0f;
+        cam->cur.target.y -= 1.0f;
     }
     if (g_pad_held & 0x10) {
         xform_get_angles(cam)->x += 0.1f;

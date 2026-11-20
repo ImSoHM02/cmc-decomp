@@ -107,15 +107,16 @@ typedef struct UnkKey {
     /* 0x0C */ UnkKeyArg arg;
 } UnkKey;
 
-/* A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0
- * g_layer2d unit, 1 image object of g_image2d_bank, 2 animation of g_anim2d; 0xFF none), the
- * object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is
- * borrowed (script_op_anim2d_borrow_object) and is not freed with the resource. */
+/* A resource's object slot word, read whole or by its low half. */
 typedef union Anim2DResSlot {
     s32 all;
     u16 index;
 } Anim2DResSlot;
 
+/* A resource of an animation (0x10 bytes): a file id, the kind of object it was created as (0
+ * g_layer2d unit, 1 image object of g_image2d_bank, 2 animation of g_anim2d; 0xFF none), the
+ * object's slot (0xFFFF in the low half when none) and a use count. flags bit 1: the object is
+ * borrowed (script_op_anim2d_borrow_object) and is not freed with the resource. */
 typedef struct Anim2DRes {
     /* 0x00 */ u32 mode;
     /* 0x04 */ u16 id;
