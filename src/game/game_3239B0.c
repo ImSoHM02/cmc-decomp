@@ -13,6 +13,7 @@
 #include "game/actorlists.h"
 #include "game/worldpos.h"
 #include "game/light.h"
+#include "game/board.h"
 extern "C" {
 extern u16 D_004FE920;
 extern u16 D_004FE922;
@@ -78,36 +79,7 @@ typedef struct UnkCellPos {
     inline void set(u16 newX, u16 newZ);
 } UnkCellPos;
 
-/* The grid sizes and cells of the board g_board (view; game_35A5E0 has the full one). */
-typedef struct UnkGridSize {
-    /* 0x00 */ u8 w;
-    /* 0x01 */ u8 h;
-} UnkGridSize;
-
-typedef struct UnkGridCell {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ s8 height;
-    /* 0x0D */ char pad0D[3];
-} UnkGridCell;
-
-struct UnkGridBoard;
-extern "C" s8 board_cell_height_at(UnkGridBoard *board, UnkWorldPos pos);
-extern "C" UnkGridCell *func_00328E70(UnkGridBoard *board, UnkWorldPos pos);
-
-typedef struct UnkGridBoard {
-    /* World height of the cell under pos (board_cell_height_at's step count times 1.25). */
-    f32 worldHeight(const UnkWorldPos &pos) { return 1.25f * board_cell_height_at(this, pos); }
-    /* The cell under pos. */
-    UnkGridCell *cellAt(const UnkWorldPos &pos) { return func_00328E70(this, pos); }
-
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ UnkGridSize *sizes[8];
-    /* 0x24 */ s32 size;
-    /* 0x28 */ char pad28[8];
-    /* 0x30 */ UnkGridCell *cells;
-} UnkGridBoard;
-
-extern "C" UnkGridBoard *g_board;
+extern "C" BoardCell *func_00328E70(Board *board, UnkWorldPos pos);
 
 /* An effect: particle pages, a blend amount and the scene object drawn with (0x4034 bytes). */
 struct UnkEffect {
@@ -153,7 +125,7 @@ typedef struct UnkMarker {
 inline void UnkCellPos::set(u16 newX, u16 newZ) {
     x = newX;
     z = newZ;
-    height = (g_board->cells + (x + z * g_board->sizes[g_board->size]->w))->height;
+    height = (g_board->cells + (x + z * g_board->grids[g_board->gridIndex]->w))->height;
 }
 
 /* Sets the four components (the arguments are read last to first). */
@@ -170,13 +142,13 @@ inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
 }
 
 /* The cell index of a position, -1 outside the current grid. */
-inline s32 UnkGridBoard_index(UnkGridBoard *board, s32 x, s32 z) {
-    UnkGridSize *size;
+inline s32 UnkGridBoard_index(Board *board, s32 x, s32 z) {
+    BoardGrid *size;
     s32 w;
     if (x < 0 || z < 0) {
         return -1;
     }
-    size = board->sizes[board->size];
+    size = board->grids[board->gridIndex];
     w = size->w;
     if (x > w - 1 || size->h - 1 < z) {
         return -1;
@@ -232,7 +204,7 @@ s32 func_00326210(void);
 
 s32 func_003270B0(void); s32 func_00327370(void); s32 func_00328830(void);
 igVec4f cell_snap(UnkActor *actor);
-void func_00328AE0(s32 id); UnkGridCell *func_00328E70(UnkGridBoard *board, UnkWorldPos pos); s32 func_00328FD0(void);
+void func_00328AE0(s32 id); BoardCell *func_00328E70(Board *board, UnkWorldPos pos); s32 func_00328FD0(void);
 s32 func_00329340(void);   
 s32 func_0032A8F0(void); s32 func_0032ACF0(void); void func_0032B020(UnkActor *actor, s32 slot);
 void *func_00325020(void *p, s32 flags);
@@ -956,20 +928,20 @@ void func_00326BD0(UnkCellPos *pos, f32 x, f32 z) {
 }
 
 void func_00326C60(UnkCellPos *pos, u16 x, u16 z) {
-    UnkGridCell *cell;
+    BoardCell *cell;
     pos->x = x;
     pos->z = z;
-    cell = &g_board->cells[pos->x + pos->z * g_board->sizes[g_board->size]->w];
+    cell = &g_board->cells[pos->x + pos->z * g_board->grids[g_board->gridIndex]->w];
     pos->height = cell->height;
 }
 
 s32 func_00326CB0(s32 x, s32 z) {
-    UnkGridSize *size;
+    BoardGrid *size;
     s32 w;
     if (x < 0 || z < 0) {
         return -1;
     }
-    size = g_board->sizes[g_board->size];
+    size = g_board->grids[g_board->gridIndex];
     w = size->w;
     if (x > w - 1 || size->h - 1 < z) {
         return -1;
@@ -1001,14 +973,14 @@ void func_00326E30(s32 arg0) {
         if (mode == 1) {
             if (!(g_board_markers.flags & 1)) {
                 f32 z = g_board_markers.z;
-                UnkGridBoard *board;
+                Board *board;
                 s32 cellZ;
                 s32 cellX;
-                UnkGridCell *cell;
+                BoardCell *cell;
                 g_board_markers.cell.x = g_board_markers.x / 10.0f;
                 g_board_markers.cell.z = z / 10.0f;
                 board = g_board;
-                cell = &board->cells[g_board_markers.cell.x + g_board_markers.cell.z * board->sizes[board->size]->w];
+                cell = &board->cells[g_board_markers.cell.x + g_board_markers.cell.z * board->grids[board->gridIndex]->w];
                 g_board_markers.cell.height = cell->height;
                 cellZ = (u16)(g_board_markers.z / 10.0f);
                 cellX = (u16)(g_board_markers.x / 10.0f);
@@ -1135,7 +1107,7 @@ void func_00328AE0(s32 id) {
     }
     D_004FE920 = pos.x / 10.0f;
     D_004FE922 = pos.z / 10.0f;
-    D_004FE924 = g_board->cellAt(pos)->height;
+    D_004FE924 = func_00328E70(g_board, pos)->height;
     pos.y = 0.4f + g_board->worldHeight(pos);
     pos.x = 5.0f + 10.0f * D_004FE920;
     pos.z = 5.0f + 10.0f * D_004FE922;
@@ -1154,9 +1126,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328AE0);
 #endif
 
 #ifdef NON_MATCHING
-/* The board cell under pos: cells are 10 units, rows sizes[size]->w wide. */
-UnkGridCell *func_00328E70(UnkGridBoard *board, UnkWorldPos pos) {
-    return &board->cells[(s32)pos.x / 10 + (s32)pos.z / 10 * board->sizes[board->size]->w];
+/* The board cell under pos: cells are 10 units, rows grids[gridIndex]->w wide. */
+BoardCell *func_00328E70(Board *board, UnkWorldPos pos) {
+    return &board->cells[(s32)pos.x / 10 + (s32)pos.z / 10 * board->grids[board->gridIndex]->w];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", func_00328E70);
